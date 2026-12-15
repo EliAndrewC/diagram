@@ -1,19 +1,19 @@
-//! THE FIX-UP TAKEN HUNK BY HUNK (468 T119): a batch's fix-up commit picked onto a set that is not the candidate it was made on - a
-//! hold's cut, a candidate formed again at the snapshot, a bisection's prefix - where `git cherry-pick` stops, each conflicted path
-//! is resolved to HEAD's side hunk by hunk (`git merge-file --ours`): every hunk of the fix-up that applies rides, and only the
-//! hunks over code the set lacks (a held, ejected or later change's lines) are left as HEAD has them. A path HEAD lacks stays
-//! absent; one the fix-up deleted that HEAD changed stays HEAD's. WHY: batch lane-125 (2026-12-03): its fix-up r177 (48c4a2da2d)
-//! fixed lint in six crates and coverage but also edited files only the cut's held changes made, so the cut dropped it whole; every
-//! later set ran without it, its lint came back and was blamed on 468 T93 - 1 of 28 landed after 13 runs and 41.6 minutes.
-//!
-//! A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T124): before it is committed, each crate the fix-up's `.rs` files lie in is checked
-//! by the tree's `make rust-compiles` (`cargo check --all-targets`: test code too, as the gate's `clippy --all-targets` builds it, review
-//! f192; one crate after another); a red one is not committed, the tree back at HEAD and the carry false - the fix-up DROPPED (code
-//! 1, the batch's one fix-up spent), its red read as its own. WHY: lane-127 (2026-12-03):
-//! its cut repicked r181 (1e65c8b68f) taking its `onto_candidate` signature and `Ok((first, gained, dropped))` hunks but not the two
-//! `let` lines binding `dropped` (E0308 and 2x E0425 at red.rs:225/253/349); the candidate did not build, the bisection placed the red
-//! on the take-main merge, and it was filed as integrate repair r182 on main. A whole pick (no stop) is not checked: it is the fix-up
-//! as its builder's gate passed it.
+// THE FIX-UP TAKEN HUNK BY HUNK (468 T119): a batch's fix-up commit picked onto a set that is not the candidate it was made on - a
+// hold's cut, a candidate formed again at the snapshot, a bisection's prefix - where `git cherry-pick` stops, each conflicted path
+// is resolved to HEAD's side hunk by hunk (`git merge-file --ours`): every hunk of the fix-up that applies rides, and only the
+// hunks over code the set lacks (a held, ejected or later change's lines) are left as HEAD has them. A path HEAD lacks stays
+// absent; one the fix-up deleted that HEAD changed stays HEAD's. WHY: batch lane-125 (2026-12-03): its fix-up r177 (48c4a2da2d)
+// fixed lint in six crates and coverage but also edited files only the cut's held changes made, so the cut dropped it whole; every
+// later set ran without it, its lint came back and was blamed on 468 T93 - 1 of 28 landed after 13 runs and 41.6 minutes.
+//
+// A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T124): before it is committed, each crate the fix-up's `.rs` files lie in is checked
+// by the tree's `make rust-compiles` (`cargo check --all-targets`: test code too, as the gate's `clippy --all-targets` builds it, review
+// f192; one crate after another); a red one is not committed, the tree back at HEAD and the carry false - the fix-up DROPPED (code
+// 1, the batch's one fix-up spent), its red read as its own. WHY: lane-127 (2026-12-03):
+// its cut repicked r181 (1e65c8b68f) taking its `onto_candidate` signature and `Ok((first, gained, dropped))` hunks but not the two
+// `let` lines binding `dropped` (E0308 and 2x E0425 at red.rs:225/253/349); the candidate did not build, the bisection placed the red
+// on the take-main merge, and it was filed as integrate repair r182 on main. A whole pick (no stop) is not checked: it is the fix-up
+// as its builder's gate passed it.
 
 use std::path::Path;
 use std::process::Command;
@@ -21,9 +21,9 @@ use std::process::Command;
 use super::super::super::{git, in_tree};
 use super::{clean, head};
 
-/// The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
-/// module's doc). False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile ([`compiles`]) or
-/// cannot be committed.
+// The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
+// module's doc). False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile ([`compiles`]) or
+// cannot be committed.
 pub(in crate::runner::run) fn carry(tree: &Path, fix: &str) -> bool {
     let at = head(tree);
     if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
@@ -45,7 +45,7 @@ pub(in crate::runner::run) fn carry(tree: &Path, fix: &str) -> bool {
     taken
 }
 
-/// The crates of the `.rs` files `fix` changed ([`crates_of`]) checked in `tree` by [`rust_compiles`].
+// The crates of the `.rs` files `fix` changed ([`crates_of`]) checked in `tree` by [`rust_compiles`].
 fn compiles(tree: &Path, fix: &str) -> bool {
     let files = git(
         tree,
@@ -55,8 +55,8 @@ fn compiles(tree: &Path, fix: &str) -> bool {
     rust_compiles(tree, &crates_of(tree, &files))
 }
 
-/// The crates of the `.rs` paths among `files` (one a line), each the nearest directory above the file whose `Cargo.toml` in `tree` is
-/// a `[package]`, once - also the ended batch's carry onto `staging` (468 T126).
+// The crates of the `.rs` paths among `files` (one a line), each the nearest directory above the file whose `Cargo.toml` in `tree` is
+// a `[package]`, once - also the ended batch's carry onto `staging` (468 T126).
 pub(crate) fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     let mut crates: Vec<String> = Vec::new();
     let of = |f: &str| {
@@ -81,7 +81,7 @@ pub(crate) fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     crates
 }
 
-/// `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.
+// `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.
 pub(crate) fn rust_compiles(tree: &Path, crates: &[String]) -> bool {
     if crates.is_empty() {
         return true;
@@ -97,7 +97,7 @@ pub(crate) fn rust_compiles(tree: &Path, crates: &[String]) -> bool {
     .is_ok_and(|s| s.success())
 }
 
-/// Conflicted path `p` resolved to HEAD's side where the two conflict and the fix-up's where only it changed, and staged.
+// Conflicted path `p` resolved to HEAD's side where the two conflict and the fix-up's where only it changed, and staged.
 fn ours(tree: &Path, p: &str) -> bool {
     let stages = git(tree, &["ls-files", "-u", "--", p]).1;
     let blob = |n: &str| {
@@ -119,15 +119,15 @@ fn ours(tree: &Path, p: &str) -> bool {
     })
 }
 
-/// One conflicted path as [`take`] resolves it: its text, or absent (HEAD lacks it).
+// One conflicted path as [`take`] resolves it: its text, or absent (HEAD lacks it).
 pub(crate) enum Taken {
     Text(Vec<u8>),
     Absent,
 }
 
-/// One conflicted path's text from its three sides' blobs in `repo` (`base`, HEAD's `mine`, the fix-up's `theirs`), resolved as the
-/// module's doc says: [`Taken::Absent`] where it stays absent (HEAD lacks it), None where a blob cannot be read or `merge-file` fails. Shared
-/// with the carry of an ended batch's fix-up onto `staging` (`end::carry`, 468 T123).
+// One conflicted path's text from its three sides' blobs in `repo` (`base`, HEAD's `mine`, the fix-up's `theirs`), resolved as the
+// module's doc says: [`Taken::Absent`] where it stays absent (HEAD lacks it), None where a blob cannot be read or `merge-file` fails. Shared
+// with the carry of an ended batch's fix-up onto `staging` (`end::carry`, 468 T123).
 pub(crate) fn take(
     repo: &Path,
     base: Option<&str>,
@@ -158,9 +158,9 @@ pub(crate) fn take(
     text.map(Taken::Text)
 }
 
-/// The `sides` (HEAD's, the base, the fix-up's blobs) merged, the fix-up's change laid on HEAD's and a conflict's hunks HEAD's
-/// (`git merge-file --ours`), each side read by `read` into a file of its own; none where one cannot be read or written, or
-/// merge-file fails.
+// The `sides` (HEAD's, the base, the fix-up's blobs) merged, the fix-up's change laid on HEAD's and a conflict's hunks HEAD's
+// (`git merge-file --ours`), each side read by `read` into a file of its own; none where one cannot be read or written, or
+// merge-file fails.
 fn merged(read: &dyn Fn(&str) -> Option<Vec<u8>>, sides: [&str; 3]) -> Option<Vec<u8>> {
     let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-hunks");
     let mut paths = Vec::new();

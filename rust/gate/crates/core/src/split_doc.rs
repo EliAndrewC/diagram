@@ -1,25 +1,25 @@
-//! A document split within the 20,000-byte bar and read whole (484 T36): the file keeps its path as a head - its opening, then a `##
-//! Parts` list - and its body goes to `<stem>/part-N.md` beside it, each part opening with a four-line header (its title, a blank, one
-//! line naming the head, a blank). A part's relative links gain the `../` its folder needs.
-//!
-//! WHY READ WHOLE: the Mode A procedure documents (`docs/guidance/maps/buildings.md`, `building-programs.md`) are the claims tools'
-//! units, keyed `<path>::<section>#<claim>` and fingerprinted by each section's text, and the programs page's tables are rendered into
-//! it between markers. Their sections run past the bar (the outer court's 24,044 bytes, each program's 40,000 and more), so a part
-//! cannot hold a section whole; read whole, the document is the original byte for byte, and every key, line number and fingerprint
-//! stands (`docs/generated/claims-index.json`'s 425 rows of the two moved none).
+// A document split within the 20,000-byte bar and read whole (484 T36): the file keeps its path as a head - its opening, then a `##
+// Parts` list - and its body goes to `<stem>/part-N.md` beside it, each part opening with a four-line header (its title, a blank, one
+// line naming the head, a blank). A part's relative links gain the `../` its folder needs.
+//
+// WHY READ WHOLE: the Mode A procedure documents (`docs/guidance/maps/buildings.md`, `building-programs.md`) are the claims tools'
+// units, keyed `<path>::<section>#<claim>` and fingerprinted by each section's text, and the programs page's tables are rendered into
+// it between markers. Their sections run past the bar (the outer court's 24,044 bytes, each program's 40,000 and more), so a part
+// cannot hold a section whole; read whole, the document is the original byte for byte, and every key, line number and fingerprint
+// stands (`docs/generated/claims-index.json`'s 425 rows of the two moved none).
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-/// The bar a `.md` file is held within (484 plan D5).
-/// PROCESS: GUESS
+// The bar a `.md` file is held within (484 plan D5).
+// PROCESS: GUESS
 pub const BAR: usize = 20_000;
-/// What a part is packed to, under the bar with room for its header (484 T05's splitter).
-/// PROCESS: GUESS
+// What a part is packed to, under the bar with room for its header (484 T05's splitter).
+// PROCESS: GUESS
 const BUDGET: usize = 18_500;
-/// The heading the head lists its parts under; the whole document is the head's text before it.
+// The heading the head lists its parts under; the whole document is the head's text before it.
 const PARTS: &str = "## Parts\n";
 
 static LINK: LazyLock<Regex> = LazyLock::new(|| re(r"\]\(([^)\n]*)\)"));
@@ -30,13 +30,13 @@ fn re(p: &str) -> Regex {
     l7r_shared::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// The `n`th part of the document at `rel` (1-based): `<dir>/<stem>/part-<n>.md`.
+// The `n`th part of the document at `rel` (1-based): `<dir>/<stem>/part-<n>.md`.
 #[must_use]
 pub fn part_path(rel: &str, n: usize) -> String {
     format!("{}/part-{n}.md", rel.strip_suffix(".md").unwrap_or(rel))
 }
 
-/// The head a part path belongs to (`<dir>/<stem>/part-N.md` gives `<dir>/<stem>.md`), or None for any other path.
+// The head a part path belongs to (`<dir>/<stem>/part-N.md` gives `<dir>/<stem>.md`), or None for any other path.
 #[must_use]
 pub fn head_of(rel: &str) -> Option<String> {
     let (dir, name) = rel.rsplit_once('/')?;
@@ -44,12 +44,12 @@ pub fn head_of(rel: &str) -> Option<String> {
     (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then(|| format!("{dir}.md"))
 }
 
-/// The document at `rel` whole, from its `head` and the parts `read` gives (`Ok(None)` for a part that is not there, which ends them):
-/// the head itself where it has no part.
-///
-/// # Errors
-///
-/// What `read` returns.
+// The document at `rel` whole, from its `head` and the parts `read` gives (`Ok(None)` for a part that is not there, which ends them):
+// the head itself where it has no part.
+//
+// # Errors
+//
+// What `read` returns.
 pub fn whole<E>(
     head: String,
     rel: &str,
@@ -62,8 +62,8 @@ pub fn whole<E>(
     Ok(stitch(head, &parts))
 }
 
-/// A head and its parts as the one document they were split from: the head before its `## Parts`, then each part past its header,
-/// each link's `../` taken off.
+// A head and its parts as the one document they were split from: the head before its `## Parts`, then each part past its header,
+// each link's `../` taken off.
 #[must_use]
 pub fn stitch(head: String, parts: &[String]) -> String {
     if parts.is_empty() {
@@ -76,9 +76,9 @@ pub fn stitch(head: String, parts: &[String]) -> String {
     out
 }
 
-/// Where each file's lines fall in the whole [`stitch`] gives, the head's first, then each part's: `(first, count, at)`, its lines
-/// `first..first + count` (1-based) the whole's lines `at..at + count`. Its other lines (the head's `## Parts` list, a part's
-/// four-line header) the whole leaves out (484 T44: a diff's lines found in the whole the claims tools show).
+// Where each file's lines fall in the whole [`stitch`] gives, the head's first, then each part's: `(first, count, at)`, its lines
+// `first..first + count` (1-based) the whole's lines `at..at + count`. Its other lines (the head's `## Parts` list, a part's
+// four-line header) the whole leaves out (484 T44: a diff's lines found in the whole the claims tools show).
 #[must_use]
 pub fn line_spans(head: &str, parts: &[String]) -> Vec<(usize, usize, usize)> {
     let count = |t: &str| t.split_inclusive('\n').count();
@@ -97,7 +97,7 @@ pub fn line_spans(head: &str, parts: &[String]) -> Vec<(usize, usize, usize)> {
     out
 }
 
-/// The length of a split head's opening, the text before its `## Parts`.
+// The length of a split head's opening, the text before its `## Parts`.
 fn opening(head: &str) -> usize {
     if head.starts_with(PARTS) {
         0
@@ -107,7 +107,7 @@ fn opening(head: &str) -> usize {
     }
 }
 
-/// A part's text past its four-line header.
+// A part's text past its four-line header.
 fn body(part: &str) -> &str {
     part.splitn(5, '\n').nth(4).unwrap_or_default()
 }
@@ -118,8 +118,8 @@ fn relative(target: &str) -> bool {
         && !SCHEME.is_match(target).unwrap_or(false)
 }
 
-/// Each line's heading level (2 or 3; 0 for none) where a cut may fall before it, outside a code fence and an HTML comment; None where
-/// no cut may.
+// Each line's heading level (2 or 3; 0 for none) where a cut may fall before it, outside a code fence and an HTML comment; None where
+// no cut may.
 fn marks(lines: &[&str]) -> Vec<Option<usize>> {
     let (mut fence, mut comment) = (false, false);
     let mut out = Vec::new();
@@ -145,7 +145,7 @@ fn marks(lines: &[&str]) -> Vec<Option<usize>> {
     out
 }
 
-/// The lines `from..to` cut before each line `cut` allows: `(start, end)` each.
+// The lines `from..to` cut before each line `cut` allows: `(start, end)` each.
 fn cut_at(from: usize, to: usize, cut: impl Fn(usize) -> bool) -> Vec<(usize, usize)> {
     let mut out = vec![(from, from)];
     for k in from..to {
@@ -159,7 +159,7 @@ fn cut_at(from: usize, to: usize, cut: impl Fn(usize) -> bool) -> Vec<(usize, us
     out
 }
 
-/// The lines `range` cut after each line `cut` allows, once the piece it ends is past 2,000 bytes.
+// The lines `range` cut after each line `cut` allows, once the piece it ends is past 2,000 bytes.
 fn chop(
     range: (usize, usize),
     size: &impl Fn((usize, usize)) -> usize,
@@ -179,9 +179,9 @@ fn chop(
     out
 }
 
-/// The document `text` at `rel` as the files to write, `(path, text)` each: itself alone within the bar, else its head and parts -
-/// cut at its level-2 headings, a section over the budget at its level-3 ones, then at blank lines outside fences and comments, and
-/// packed to the budget. `tag` names the task in each file's note. [`stitch`] gives `text` back.
+// The document `text` at `rel` as the files to write, `(path, text)` each: itself alone within the bar, else its head and parts -
+// cut at its level-2 headings, a section over the budget at its level-3 ones, then at blank lines outside fences and comments, and
+// packed to the budget. `tag` names the task in each file's note. [`stitch`] gives `text` back.
 #[must_use]
 pub fn split(text: &str, rel: &str, tag: &str) -> Vec<(String, String)> {
     if text.len() <= BAR {

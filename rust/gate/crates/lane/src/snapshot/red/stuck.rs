@@ -1,21 +1,21 @@
-//! A BISECTION STUCK ON A CHANGE IT CANNOT EJECT (feature 468 T76): where the first red prefix ends on a change the tier cannot eject
-//! (an earlier ejection, its revert), every later snapshot's bisection ends there again while that change stands in the chain
-//! (check-669, -670 and -671 on 2026-12-02, each on 475 T02 7207d05bfe, 3 to 5 minutes of prefixes each), `develop` holds, and the
-//! reds that sit later on `staging` are never named (468 T74's pipe-race line, `tests/hooks/test-sync-with-main.sh:992`).
-//!
-//! 1. THE FIRST SUCH END names each red's own SOURCE - every `<path>:<line>` the snapshot's output names that the snapshot holds (a
-//!    pipe-race line's file, a clippy `-->` path read under `rust/`), with the chain's commit that last touched it and its hand-in
-//!    (`develop's own` where none did) - asks the round arbiter ONCE (`make arbiter-ask SUBJECT=tier-<feature>-<tasks>-stuck` under
-//!    the change's feature, the snapshot's output its file) and writes its one owed line with `stuck` (the change), `trigger` and `sources` - the mark a later snapshot reads (an owed line,
-//!    not an event of its own: the lane log's events are the guard's list, `lane_log::write`).
-//! 2. A LATER SNAPSHOT whose chain still holds a `stuck` change is not bisected again nor asked again (the arbiter's ruling on
-//!    ask:tier-475-T02-stuck: "test a snapshot that runs through the fix, never re-blame or eject T02"): it is run whole, as every
-//!    snapshot is, a red one's record placement still ejecting what it places, else its sources named on its one owed line; the
-//!    snapshot that runs green through the fix moves `develop` over the change, and the chain no longer holds it.
-//!
-//! The cost, accepted: a red a bisection could have placed past the stuck change is named by its file, not ejected, until the whole
-//! snapshot is green - a bisection there charges the first change after it with the stuck change's own red wherever that red
-//! outlives it, an innocent change ejected.
+// A BISECTION STUCK ON A CHANGE IT CANNOT EJECT (feature 468 T76): where the first red prefix ends on a change the tier cannot eject
+// (an earlier ejection, its revert), every later snapshot's bisection ends there again while that change stands in the chain
+// (check-669, -670 and -671 on 2026-12-02, each on 475 T02 7207d05bfe, 3 to 5 minutes of prefixes each), `develop` holds, and the
+// reds that sit later on `staging` are never named (468 T74's pipe-race line, `tests/hooks/test-sync-with-main.sh:992`).
+//
+// 1. THE FIRST SUCH END names each red's own SOURCE - every `<path>:<line>` the snapshot's output names that the snapshot holds (a
+//    pipe-race line's file, a clippy `-->` path read under `rust/`), with the chain's commit that last touched it and its hand-in
+//    (`develop's own` where none did) - asks the round arbiter ONCE (`make arbiter-ask SUBJECT=tier-<feature>-<tasks>-stuck` under
+//    the change's feature, the snapshot's output its file) and writes its one owed line with `stuck` (the change), `trigger` and `sources` - the mark a later snapshot reads (an owed line,
+//    not an event of its own: the lane log's events are the guard's list, `lane_log::write`).
+// 2. A LATER SNAPSHOT whose chain still holds a `stuck` change is not bisected again nor asked again (the arbiter's ruling on
+//    ask:tier-475-T02-stuck: "test a snapshot that runs through the fix, never re-blame or eject T02"): it is run whole, as every
+//    snapshot is, a red one's record placement still ejecting what it places, else its sources named on its one owed line; the
+//    snapshot that runs green through the fix moves `develop` over the change, and the chain no longer holds it.
+//
+// The cost, accepted: a red a bisection could have placed past the stuck change is named by its file, not ejected, until the whole
+// snapshot is green - a bisection there charges the first change after it with the stuck change's own red wherever that red
+// outlives it, an innocent change ejected.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -26,11 +26,11 @@ use serde_json::{json, Value};
 use super::{git, hand_in, line, Snap, Tier, RED};
 use crate::log;
 
-/// The most sources an owed line names; the rest counted.
+// The most sources an owed line names; the rest counted.
 const MOST: usize = 8;
 
-/// The stuck change `chain` still holds: the newest owed line of the tier whose `stuck` names one of its commits (its id, change,
-/// trigger).
+// The stuck change `chain` still holds: the newest owed line of the tier whose `stuck` names one of its commits (its id, change,
+// trigger).
 pub(crate) fn standing(lane: &[Value], chain: &[String]) -> Option<(String, String, String)> {
     lane.iter()
         .rev()
@@ -44,8 +44,8 @@ pub(crate) fn standing(lane: &[Value], chain: &[String]) -> Option<(String, Stri
         })
 }
 
-/// Each `<path>:<line>` `output` names that `s` holds (a path read as given, else under `rust/`), once a path, with the commit of
-/// `d`..`s` that last touched it and its hand-in - `develop's own` where none did.
+// Each `<path>:<line>` `output` names that `s` holds (a path read as given, else under `rust/`), once a path, with the commit of
+// `d`..`s` that last touched it and its hand-in - `develop's own` where none did.
 pub(crate) fn sources(
     tree: &Path,
     output: &str,
@@ -110,7 +110,7 @@ pub(crate) fn sources(
     out
 }
 
-/// The sources said: the first [`MOST`], the rest counted; `none named` where the output names no file.
+// The sources said: the first [`MOST`], the rest counted; `none named` where the output names no file.
 fn said(sources: &[String]) -> String {
     if sources.is_empty() {
         return "none named (no line of its output names a file the snapshot holds)".to_owned();
@@ -128,8 +128,8 @@ fn said(sources: &[String]) -> String {
     text
 }
 
-/// Step 1: the bisection ended on `bad`, which it cannot eject - its sources named, the arbiter asked once, the one owed line
-/// written with its `stuck` mark.
+// Step 1: the bisection ended on `bad`, which it cannot eject - its sources named, the arbiter asked once, the one owed line
+// written with its `stuck` mark.
 pub(super) fn first(
     t: &Tier,
     snap: &Snap,
@@ -180,8 +180,8 @@ pub(super) fn first(
     )
 }
 
-/// Step 2: a red snapshot whose chain holds the stuck change `stuck` (its first id, change, trigger) - not bisected, its sources
-/// named on its one owed line.
+// Step 2: a red snapshot whose chain holds the stuck change `stuck` (its first id, change, trigger) - not bisected, its sources
+// named on its one owed line.
 pub(super) fn again(
     t: &Tier,
     snap: &Snap,

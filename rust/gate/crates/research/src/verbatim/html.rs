@@ -1,9 +1,9 @@
-//! The visible text of a page as `quote_verbatim._Visible` read it (feature 449 T145): `CPython` 3.14.4's `html.parser.HTMLParser`
-//! (`convert_charrefs=True`), fed the page once and closed, with only what `_Visible` handles - the data, and the start and end tags that
-//! open or close a skipped element or a block. Ported from the installed `/usr/lib/python3.14/html/parser.py` line by line, not from
-//! memory: 3.14 reads `script`, `style` and their kin as raw text, a comment closes at `--!>`, and an unterminated construct at the end
-//! is dropped, each of which decides what text a quotation is matched against. What the parser reports and `_Visible` ignores (comments,
-//! declarations, processing instructions, attributes' values) is skipped over exactly as the parser skips it, never reported.
+// The visible text of a page as `quote_verbatim._Visible` read it (feature 449 T145): `CPython` 3.14.4's `html.parser.HTMLParser`
+// (`convert_charrefs=True`), fed the page once and closed, with only what `_Visible` handles - the data, and the start and end tags that
+// open or close a skipped element or a block. Ported from the installed `/usr/lib/python3.14/html/parser.py` line by line, not from
+// memory: 3.14 reads `script`, `style` and their kin as raw text, a comment closes at `--!>`, and an unterminated construct at the end
+// is dropped, each of which decides what text a quotation is matched against. What the parser reports and `_Visible` ignores (comments,
+// declarations, processing instructions, attributes' values) is skipped over exactly as the parser skips it, never reported.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -57,16 +57,16 @@ static STARTTAGOPEN: LazyLock<Regex> = LazyLock::new(|| re(r"^<[a-zA-Z]"));
 static ENDTAGOPEN: LazyLock<Regex> = LazyLock::new(|| re(r"^</[a-zA-Z]"));
 static COMMENTCLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"--!?>"));
 static COMMENTABRUPT: LazyLock<Regex> = LazyLock::new(|| re(r"^-?>"));
-/// `[\t\n\r\f ]`, the parser's whitespace.
+// `[\t\n\r\f ]`, the parser's whitespace.
 fn ws(b: u8) -> bool {
     matches!(b, b'\t' | b'\n' | b'\r' | 0x0c | b' ')
 }
 
-/// THE TAG PATTERNS SCANNED BY HAND (feature 449 T145): `tagfind_tolerant`, `attrfind_tolerant` and `locatetagend` as regular expressions
-/// were run anchored at a tag through the regex crate's backtracking engine, which scanned the rest of the page from every start it was
-/// handed - a whole page's tags cost its length squared (two seconds for one Wikipedia page, the T145 differential's archive sweep). Each
-/// is a run of classes with one place a backtrack changes the match - a quoted value with no closing quote after whitespace, read as an
-/// empty bare value one whitespace earlier - and is written out here, byte for byte (every delimiter is ASCII, so a UTF-8 byte never is one).
+// THE TAG PATTERNS SCANNED BY HAND (feature 449 T145): `tagfind_tolerant`, `attrfind_tolerant` and `locatetagend` as regular expressions
+// were run anchored at a tag through the regex crate's backtracking engine, which scanned the rest of the page from every start it was
+// handed - a whole page's tags cost its length squared (two seconds for one Wikipedia page, the T145 differential's archive sweep). Each
+// is a run of classes with one place a backtrack changes the match - a quoted value with no closing quote after whitespace, read as an
+// empty bare value one whitespace earlier - and is written out here, byte for byte (every delimiter is ASCII, so a UTF-8 byte never is one).
 fn run_while(b: &[u8], mut at: usize, keep: impl Fn(u8) -> bool) -> usize {
     while at < b.len() && keep(b[at]) {
         at += 1;
@@ -74,7 +74,7 @@ fn run_while(b: &[u8], mut at: usize, keep: impl Fn(u8) -> bool) -> usize {
     at
 }
 
-/// `[\t\n\r\f ]*=[\t\n\r\f ]*('[^']*'|"[^"]*"|(?!['"])[^>\t\n\r\f ]*)` at `at`: its end, or None where it does not match.
+// `[\t\n\r\f ]*=[\t\n\r\f ]*('[^']*'|"[^"]*"|(?!['"])[^>\t\n\r\f ]*)` at `at`: its end, or None where it does not match.
 fn value_end(b: &[u8], at: usize) -> Option<usize> {
     let eq = run_while(b, at, ws);
     if b.get(eq) != Some(&b'=') {
@@ -91,7 +91,7 @@ fn value_end(b: &[u8], at: usize) -> Option<usize> {
     }
 }
 
-/// `(?:[\t\n\r\f ]|/(?!>))*` at `at`.
+// `(?:[\t\n\r\f ]|/(?!>))*` at `at`.
 fn gap_end(b: &[u8], mut at: usize) -> usize {
     while at < b.len() && (ws(b[at]) || (b[at] == b'/' && b.get(at + 1) != Some(&b'>'))) {
         at += 1;
@@ -99,28 +99,28 @@ fn gap_end(b: &[u8], mut at: usize) -> usize {
     at
 }
 
-/// An attribute's name, `[^\t\n\r\f />][^\t\n\r\f /=>]*`, at `at`: its end, or None.
+// An attribute's name, `[^\t\n\r\f />][^\t\n\r\f /=>]*`, at `at`: its end, or None.
 fn name_end(b: &[u8], at: usize) -> Option<usize> {
     let first = *b.get(at)?;
     (!ws(first) && first != b'/' && first != b'>')
         .then(|| run_while(b, at + 1, |c| !ws(c) && !matches!(c, b'/' | b'=' | b'>')))
 }
 
-/// `tagfind_tolerant` at `at` (a letter there): the tag name's end and the match's end.
+// `tagfind_tolerant` at `at` (a letter there): the tag name's end and the match's end.
 fn tagfind(raw: &str, at: usize) -> (usize, usize) {
     let b = raw.as_bytes();
     let name = run_while(b, at + 1, |c| !ws(c) && c != b'/' && c != b'>');
     (name, gap_end(b, name))
 }
 
-/// `attrfind_tolerant` at `at`, its look-behind tested by the caller: the match's end, or None.
+// `attrfind_tolerant` at `at`, its look-behind tested by the caller: the match's end, or None.
 fn attrfind(raw: &str, at: usize) -> Option<usize> {
     let b = raw.as_bytes();
     let name = name_end(b, at)?;
     Some(gap_end(b, value_end(b, name).unwrap_or(name)))
 }
 
-/// `locatetagend` at `at` (a letter there): the match's end.
+// `locatetagend` at `at` (a letter there): the match's end.
 fn locatetagend(raw: &str, at: usize) -> usize {
     let b = raw.as_bytes();
     let mut k = run_while(
@@ -142,7 +142,7 @@ fn locatetagend(raw: &str, at: usize) -> usize {
     k + usize::from(b.get(k) == Some(&b'>'))
 }
 
-/// The end of `pattern` matched at `at` (Python's `pattern.match(rawdata, at)`).
+// The end of `pattern` matched at `at` (Python's `pattern.match(rawdata, at)`).
 fn match_end(pattern: &Regex, raw: &str, at: usize) -> Option<usize> {
     pattern
         .find(raw.get(at..).unwrap_or(""))
@@ -151,7 +151,7 @@ fn match_end(pattern: &Regex, raw: &str, at: usize) -> Option<usize> {
         .map(|m| at + m.end())
 }
 
-/// `set_cdata_mode`'s `interesting`: the element's end tag, its letters matched in either case (`re.IGNORECASE | re.ASCII`).
+// `set_cdata_mode`'s `interesting`: the element's end tag, its letters matched in either case (`re.IGNORECASE | re.ASCII`).
 fn closing(tag: &str) -> Regex {
     let letters = tag.chars().fold(String::new(), |mut l, c| {
         let _ = write!(l, "[{}{}]", c.to_ascii_lowercase(), c.to_ascii_uppercase());
@@ -160,7 +160,7 @@ fn closing(tag: &str) -> Regex {
     re(&format!("</{letters}(?=[\\t\\n\\r\\x0c />])"))
 }
 
-/// What `_Visible` keeps, and the parser's state between `feed` and `close`.
+// What `_Visible` keeps, and the parser's state between `feed` and `close`.
 #[derive(Default)]
 struct Parser {
     out: String,
@@ -191,7 +191,7 @@ impl Parser {
         }
     }
 
-    /// Text found between constructs, unescaped unless a raw-text element holds it.
+    // Text found between constructs, unescaped unless a raw-text element holds it.
     fn text(&mut self, raw: &str) {
         let escapable = self.cdata.as_ref().is_none_or(|c| c.1);
         if escapable {
@@ -201,7 +201,7 @@ impl Parser {
         }
     }
 
-    /// `parse_starttag`: the end of a whole start tag, or None while it is unterminated.
+    // `parse_starttag`: the end of a whole start tag, or None while it is unterminated.
     fn starttag(&mut self, raw: &str, i: usize) -> Option<usize> {
         let endpos = locatetagend(raw, i + 1);
         if !raw[..endpos].ends_with('>') {
@@ -237,7 +237,7 @@ impl Parser {
         Some(endpos)
     }
 
-    /// `parse_endtag`: the end of a whole end tag (one with no name ignored or read as a comment), or None while unterminated.
+    // `parse_endtag`: the end of a whole end tag (one with no name ignored or read as a comment), or None while unterminated.
     fn endtag(&mut self, raw: &str, i: usize) -> Option<usize> {
         raw[i + 2..].find('>')?;
         if match_end(&ENDTAGOPEN, raw, i).is_none() {
@@ -256,7 +256,7 @@ impl Parser {
         Some(j)
     }
 
-    /// The construct opening with `<` at `i`: its end, or None while it is unterminated.
+    // The construct opening with `<` at `i`: its end, or None while it is unterminated.
     fn construct(&mut self, raw: &str, i: usize) -> Option<usize> {
         let rest = &raw[i..];
         let find =
@@ -285,7 +285,7 @@ impl Parser {
         }
     }
 
-    /// `goahead(end)` over `raw`: what is left unparsed.
+    // `goahead(end)` over `raw`: what is left unparsed.
     fn goahead(&mut self, raw: &str, end: bool) -> String {
         let n = raw.len();
         let mut i = 0;
@@ -355,7 +355,7 @@ impl Parser {
     }
 }
 
-/// `_Visible`'s text of `markup`, before `squeeze`: no script, style or comment; a space at every block boundary.
+// `_Visible`'s text of `markup`, before `squeeze`: no script, style or comment; a space at every block boundary.
 #[must_use]
 pub fn visible(markup: &str) -> String {
     let mut p = Parser::default();

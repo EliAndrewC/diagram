@@ -1,22 +1,22 @@
-//! A leader kept off other features (feature 449 T209): a swept seat whose leader would cross another feature's building is refused
-//! while a seat whose leader crosses none is within reach - the placer's CONVENTION, 0330 being silent on what a leader crosses.
-//!
-//! Research: the leader-crossing tests - NONE: tests of the leader rule claimed where the placer decides it, deciding nothing themselves
+// A leader kept off other features (feature 449 T209): a swept seat whose leader would cross another feature's building is refused
+// while a seat whose leader crosses none is within reach - the placer's CONVENTION, 0330 being silent on what a leader crosses.
+//
+// Research: the leader-crossing tests - NONE: tests of the leader rule claimed where the placer decides it, deciding nothing themselves
 
 use super::super::geom::{segments_cross, Pt};
 use super::super::search::How;
 use super::{block_at, of, seats, sheet, well};
 
-/// Does the segment `a`-`b` cross the box `(x0, y0, x1, y1)`'s edges or lie inside it?
+// Does the segment `a`-`b` cross the box `(x0, y0, x1, y1)`'s edges or lie inside it?
 fn crosses_box((a, b): (Pt, Pt), (x0, y0, x1, y1): (f64, f64, f64, f64)) -> bool {
     let c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)];
     let inside = |p: Pt| x0 < p.0 && p.0 < x1 && y0 < p.1 && p.1 < y1;
     (0..4).any(|i| segments_cross(a, b, c[i], c[(i + 1) % 4])) || inside(a) || inside(b)
 }
 
-/// A well hemmed in on every side: the nearest free seat, 35 px out to its right, would be tied back by a leader across the building
-/// on that side; 45 px straight up, past a slot too narrow for the name, the leader runs down the slot and crosses nothing - and that
-/// seat is taken.
+// A well hemmed in on every side: the nearest free seat, 35 px out to its right, would be tied back by a leader across the building
+// on that side; 45 px straight up, past a slot too narrow for the name, the leader runs down the slot and crosses nothing - and that
+// seat is taken.
 #[test]
 fn a_swept_seat_whose_leader_crosses_a_building_is_refused() {
     let right = (207, 100, 33, 100);
@@ -47,8 +47,8 @@ fn a_swept_seat_whose_leader_crosses_a_building_is_refused() {
     );
 }
 
-/// Every swept seat's leader crossing a building, a place at the usual gap covering only a road is taken: a leader across a building
-/// weighs as a building covered, and a road crossed weighs half one.
+// Every swept seat's leader crossing a building, a place at the usual gap covering only a road is taken: a leader across a building
+// weighs as a building covered, and a road crossed weighs half one.
 #[test]
 fn a_leader_across_a_building_weighs_more_than_a_road_covered() {
     let walls = [
@@ -74,11 +74,11 @@ fn a_leader_across_a_building_weighs_more_than_a_road_covered() {
     assert!((s.center.0 - 200.0).abs() < 1e-9);
 }
 
-/// The county example's stables' privy (449 T384): a privy at the foot of a 17 px lane between the stables and a lodging, the lane too
-/// narrow for its name and a wall below it, is named above the lane, and its leader runs down the lane's middle - where the name's
-/// block and the privy share a span, every point of it equally near, the leader ends at that span's middle - not 0.5 px off the
-/// stables' 2 px stroke from the privy's corner, read as the stables' own edge (the regenerated sheet's 57.6 px leader down the stables'
-/// east wall, observed 2026-11-23).
+// The county example's stables' privy (449 T384): a privy at the foot of a 17 px lane between the stables and a lodging, the lane too
+// narrow for its name and a wall below it, is named above the lane, and its leader runs down the lane's middle - where the name's
+// block and the privy share a span, every point of it equally near, the leader ends at that span's middle - not 0.5 px off the
+// stables' 2 px stroke from the privy's corner, read as the stables' own edge (the regenerated sheet's 57.6 px leader down the stables'
+// east wall, observed 2026-11-23).
 #[test]
 fn a_leader_down_a_lane_runs_its_middle_clear_of_both_walls() {
     let stroked = |kind: &str, (x, y, w, h): (u32, u32, u32, u32)| {
@@ -104,10 +104,10 @@ fn a_leader_down_a_lane_runs_its_middle_clear_of_both_walls() {
     );
 }
 
-/// A leader slid along its shared span (449 T384): where a post stands on the line from the span's middle, run through by less than a
-/// crossing - as at its middle the Ubame sheet's wood-kami altar's leader ran through the arch's post and 1 px from a fire-water tub's
-/// center - the seat the sweep takes on the middle's line keeps its place, and its leader is drawn on the line within the span that meets
-/// the least other ink, clear of the post, still upright and ending on the privy's top edge under the name.
+// A leader slid along its shared span (449 T384): where a post stands on the line from the span's middle, run through by less than a
+// crossing - as at its middle the Ubame sheet's wood-kami altar's leader ran through the arch's post and 1 px from a fire-water tub's
+// center - the seat the sweep takes on the middle's line keeps its place, and its leader is drawn on the line within the span that meets
+// the least other ink, clear of the post, still upright and ending on the privy's top edge under the name.
 #[test]
 fn a_leader_slides_along_its_span_past_a_post_on_its_middle() {
     let stroked = |kind: &str, (x, y, w, h): (u32, u32, u32, u32)| {

@@ -1,4 +1,4 @@
-//! The open plan's roll-over (477 T238) over scratch feature directories. `GUARD_EDIT_OK`: 477 T238 the roll-over's own tests.
+// The open plan's roll-over (477 T238) over scratch feature directories. `GUARD_EDIT_OK`: 477 T238 the roll-over's own tests.
 
 use std::fmt::Write as _;
 
@@ -6,7 +6,7 @@ use super::*;
 use crate::plan_text::task_sections;
 use crate::tempdir::TempDir;
 
-/// Task `n`'s section of about `bytes`: its heading, its Approach block and prose.
+// Task `n`'s section of about `bytes`: its heading, its Approach block and prose.
 fn section(n: usize, bytes: usize) -> String {
     format!(
         "### T{n} (a finding)\n\n- **Approach**: {}\n\n### T{n} Approach (checklist part A)\n\n1. **The goal.** a place\n\n",
@@ -14,7 +14,7 @@ fn section(n: usize, bytes: usize) -> String {
     )
 }
 
-/// A plan of `count` sections of `bytes` each under its head.
+// A plan of `count` sections of `bytes` each under its head.
 fn plan(count: usize, bytes: usize) -> String {
     let mut t = String::from(
         "# Implementation Plan: 999\n\n## Summary\n\nA scratch plan.\n\n## Task sections\n\n",
@@ -127,8 +127,8 @@ fn tidy_drops_an_emptied_part_and_the_list_with_the_last() {
     assert!(!tidy(&d).unwrap());
 }
 
-/// Every listed part still holding its sections, tidy changes nothing; a listed part already gone from the tree is dropped from the
-/// list, nothing removed for it; a plan past the bar holding one task's run alone moves nothing.
+// Every listed part still holding its sections, tidy changes nothing; a listed part already gone from the tree is dropped from the
+// list, nothing removed for it; a plan past the bar holding one task's run alone moves nothing.
 #[test]
 fn tidy_drops_a_listed_part_already_gone_and_one_run_stays_whole() {
     let (_t, d) = scratch("gone", &plan(16, 2_400));
@@ -160,8 +160,8 @@ fn a_fenced_heading_cuts_nothing_and_the_helpers_read_what_is_no_part_as_it_stan
     assert!(!tidy(&t.join("absent")).unwrap());
 }
 
-/// 477 T328: a writer about to append `adding` bytes rolls a plan within the bar over where the append would carry it past, and
-/// leaves one with room for it standing.
+// 477 T328: a writer about to append `adding` bytes rolls a plan within the bar over where the append would carry it past, and
+// leaves one with room for it standing.
 #[test]
 fn a_plan_the_append_would_carry_past_the_bar_rolls_over_first() {
     let text = plan(8, 2_200);
@@ -176,8 +176,8 @@ fn a_plan_the_append_would_carry_past_the_bar_rolls_over_first() {
     assert_eq!(full(&d), text);
 }
 
-/// 477 T329: a part is `specs/<feature>/plan/<name>.md`, by any path to it; plan.md, another directory's `plan/` or a part's
-/// non-Markdown file is none.
+// 477 T329: a part is `specs/<feature>/plan/<name>.md`, by any path to it; plan.md, another directory's `plan/` or a part's
+// non-Markdown file is none.
 #[test]
 fn a_part_is_a_markdown_file_under_a_feature_s_plan_directory() {
     assert!(is_part("specs/477-x/plan/01-t01-to-t31.md"));
@@ -192,9 +192,9 @@ fn a_part_is_a_markdown_file_under_a_feature_s_plan_directory() {
     }
 }
 
-/// 477 T331: an offset of the whole plan is placed by its own file and line - plan.md's head, a part below its opening line,
-/// plan.md's lines after the list's end - and a plan not split places nothing (the whole plan is plan.md); a listed part that
-/// cannot be read holds nothing.
+// 477 T331: an offset of the whole plan is placed by its own file and line - plan.md's head, a part below its opening line,
+// plan.md's lines after the list's end - and a plan not split places nothing (the whole plan is plan.md); a listed part that
+// cannot be read holds nothing.
 #[test]
 fn an_offset_of_the_whole_plan_is_placed_by_its_file_and_line() {
     let head = format!(
@@ -215,9 +215,9 @@ fn an_offset_of_the_whole_plan_is_placed_by_its_file_and_line() {
     assert_eq!(place_with(&plain, 0), None);
 }
 
-/// 477 T384: a plan shaped as 483's stood on 2026-12-11 - its head about 4,200 bytes, its `## Decisions` 14 decisions of about 1,190
-/// bytes (16,609 in 483's), one part listed and one open section after the list's end, T18's stub of about 2,450 - so its head
-/// alone is past the bar and no open section is left to move.
+// 477 T384: a plan shaped as 483's stood on 2026-12-11 - its head about 4,200 bytes, its `## Decisions` 14 decisions of about 1,190
+// bytes (16,609 in 483's), one part listed and one open section after the list's end, T18's stub of about 2,450 - so its head
+// alone is past the bar and no open section is left to move.
 fn heavy() -> String {
     let mut t = format!(
         "# Implementation Plan: 999\n\n## Summary\n\n{}\n\n## Decisions\n\nThe plan's choices, in order.\n\n",
@@ -238,7 +238,7 @@ fn heavy() -> String {
     t
 }
 
-/// [`heavy`] in a scratch feature directory, its one listed part written: (scratch, directory, the plan read whole).
+// [`heavy`] in a scratch feature directory, its one listed part written: (scratch, directory, the plan read whole).
 fn heavy_scratch(tag: &str) -> (TempDir, PathBuf, String) {
     let (t, d) = scratch(tag, &heavy());
     std::fs::create_dir_all(d.join(DIR)).unwrap();
@@ -347,8 +347,8 @@ fn a_decision_is_a_bold_paragraph_or_a_heading_led_by_its_id_in_the_decisions_se
     assert_eq!(cut, vec!["### D2", "### D3"]);
 }
 
-/// The head's decisions' parts leave no line behind a decision taken out (lane-411's r458: `HEAD.left` was reached by no test):
-/// only a blank part is emptied, never one holding a task section's leftover archive comment.
+// The head's decisions' parts leave no line behind a decision taken out (lane-411's r458: `HEAD.left` was reached by no test):
+// only a blank part is emptied, never one holding a task section's leftover archive comment.
 #[test]
 fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
     assert!(!(HEAD.left)("<!-- plan-archive: T1 -->"));
@@ -356,9 +356,9 @@ fn a_decisions_part_counts_no_line_as_a_taken_unit_s_remnant() {
     assert!((SERIES.left)("<!-- plan-archive: T1 -->"));
 }
 
-/// RED FIRST (477 T521): a section appended by hand to a part (r514's repair took 477's `plan/65-t487-to-t491.md` to 21,922 bytes,
-/// 2026-12-14) carries the part past the bar; the roll-over moves its newest sections whole into a new part listed right after it,
-/// so every part stands within the bar and the plan reads back byte for byte.
+// RED FIRST (477 T521): a section appended by hand to a part (r514's repair took 477's `plan/65-t487-to-t491.md` to 21,922 bytes,
+// 2026-12-14) carries the part past the bar; the roll-over moves its newest sections whole into a new part listed right after it,
+// so every part stands within the bar and the plan reads back byte for byte.
 #[test]
 fn a_part_appended_past_the_bar_rolls_its_newest_sections_into_a_part_listed_after_it() {
     let (_t, d) = scratch("part-past", &plan(16, 2_400));
@@ -393,7 +393,7 @@ fn a_part_appended_past_the_bar_rolls_its_newest_sections_into_a_part_listed_aft
     assert!(write(&d).unwrap().is_empty());
 }
 
-/// A part past the bar holding one section alone has nothing to move: it stands, for md-size to name.
+// A part past the bar holding one section alone has nothing to move: it stands, for md-size to name.
 #[test]
 fn a_part_of_one_section_past_the_bar_stands() {
     let (_t, d) = scratch("part-one", &plan(16, 2_400));

@@ -1,5 +1,5 @@
-//! How often a seed nobody has used fails, by settlement form and by cause (feature 417 T01; feature 449 T76, from `fresh_tally.py`). The fixed
-//! cohort passes because it is the landing gate; the real failure rate is on seeds the generator was never tuned on.
+// How often a seed nobody has used fails, by settlement form and by cause (feature 417 T01; feature 449 T76, from `fresh_tally.py`). The fixed
+// cohort passes because it is the landing gate; the real failure rate is on seeds the generator was never tuned on.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -39,7 +39,7 @@ fn failed(seed: &Value) -> bool {
     truthy(&seed["failures"]) || (seed.get("verdict").is_some() && seed["verdict"] != "pass")
 }
 
-/// A failure's cause without its count: `lane_knots 2` and `lane_knots` are one cause.
+// A failure's cause without its count: `lane_knots 2` and `lane_knots` are one cause.
 fn cause(name: &Value) -> String {
     let text = name.as_str().map_or_else(
         || {
@@ -53,7 +53,7 @@ fn cause(name: &Value) -> String {
     text.split(' ').next().unwrap_or_default().to_owned()
 }
 
-/// Each fresh seed once per engine commit, from the latest record that rolled it.
+// Each fresh seed once per engine commit, from the latest record that rolled it.
 fn pooled<'a>(
     records: &'a [Value],
     commit: &str,
@@ -137,7 +137,7 @@ fn render(seeds: &[&Value]) -> String {
     out
 }
 
-/// `l7r-gate measure fresh-tally [--log D] [--commit SHA] [--since UTC]`.
+// `l7r-gate measure fresh-tally [--log D] [--commit SHA] [--since UTC]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let flag = |name: &str| {
         args.windows(2)

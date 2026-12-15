@@ -1,4 +1,4 @@
-//! `claims backfill` and `claims backfill-sections`: rows recorded before their pages, or their sections, were snapshotted.
+// `claims backfill` and `claims backfill-sections`: rows recorded before their pages, or their sections, were snapshotted.
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use super::Out;
 use crate::record::repo::Fail;
 use crate::record::units::digest;
 
-/// Every procedure-section claim re-keyed to its own line's fingerprint without owing it; how many.
+// Every procedure-section claim re-keyed to its own line's fingerprint without owing it; how many.
 pub(super) fn backfill_sections(cur: &Cur, index: &mut Index, store: &mut Store) -> usize {
     let mut n = 0;
     for row in cur.iter() {
@@ -43,7 +43,7 @@ pub(super) fn backfill_sections(cur: &Cur, index: &mut Index, store: &mut Store)
     n
 }
 
-/// Every row checked at today's research given the pages it was checked at, and those pages snapshotted; how many.
+// Every row checked at today's research given the pages it was checked at, and those pages snapshotted; how many.
 pub(super) fn backfill(
     cur: &Cur,
     index: &mut Index,
@@ -77,7 +77,7 @@ pub(super) fn backfill(
     Ok(n)
 }
 
-/// `claims backfill` and `claims backfill-sections`: rows recorded before their pages, or before their sections, were.
+// `claims backfill` and `claims backfill-sections`: rows recorded before their pages, or before their sections, were.
 pub(super) fn backfill_cmd(
     cmd: &str,
     root: &Path,

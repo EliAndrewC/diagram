@@ -1,6 +1,6 @@
-//! Asking a tool the guards consult (plan T006 decision (a)): a program run in a directory, its stdin given, its exit code and its
-//! stdout and stderr kept - the shell's `$(...)`, which strips the trailing newlines, and its `$?`. A program that cannot start
-//! answers -1 with nothing, as a guard's `2>/dev/null || true` did; `ask_started` says why it could not (451 T268).
+// Asking a tool the guards consult (plan T006 decision (a)): a program run in a directory, its stdin given, its exit code and its
+// stdout and stderr kept - the shell's `$(...)`, which strips the trailing newlines, and its `$?`. A program that cannot start
+// answers -1 with nothing, as a guard's `2>/dev/null || true` did; `ask_started` says why it could not (451 T268).
 
 use std::fs::File;
 use std::io::{Read, Write};
@@ -9,7 +9,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-/// What a tool answered.
+// What a tool answered.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Said {
     pub code: i32,
@@ -18,32 +18,32 @@ pub struct Said {
 }
 
 impl Said {
-    /// Its exit was 0.
+    // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {
         self.code == 0
     }
 }
 
-/// `program`, as every asker here starts it: with `GIT_OPTIONAL_LOCKS=0`, so that a `git status` a guard asks - and one the script
-/// or gate it asks runs in turn - only READS the index. WHY (451 T304): `git status` takes `<git dir>/index.lock` for as long as it
-/// refreshes the index, to write the refreshed stat data back, and a `git add` or `git commit` that meets the lock dies ("Unable
-/// to create ... index.lock: File exists"). The guards ask `git -C <the session clone> status --porcelain` from every agent's calls
-/// (`clone_sync_hooks`' `dirty`, on each Bash call naming `make`), so three builders' hooks met the session's own commits three
-/// times on 2026-11-26; in a clone of this repository, three loops of that status beside 200 rounds of add and commit refused 190
-/// of them, and 0 with the variable. A lock a command NEEDS (an add, a commit, a merge) is still taken: the variable names only
-/// the optional ones. NOT covered: `git diff` against the work tree, which in git 2.53 writes its refresh back whatever the
-/// variable says, where a file's stat data is stale and its content unchanged (142 of 200 rounds refused with it, 154 without),
-/// and `git add --dry-run`, which takes the lock on every call and dies where it is held: those reads go through
-/// [`ask_git_private`] (451 T446). The guards' direct `Command::new("git")` calls refresh no index (`rev-parse`, `for-each-ref`, a
-/// tree-to-tree diff).
+// `program`, as every asker here starts it: with `GIT_OPTIONAL_LOCKS=0`, so that a `git status` a guard asks - and one the script
+// or gate it asks runs in turn - only READS the index. WHY (451 T304): `git status` takes `<git dir>/index.lock` for as long as it
+// refreshes the index, to write the refreshed stat data back, and a `git add` or `git commit` that meets the lock dies ("Unable
+// to create ... index.lock: File exists"). The guards ask `git -C <the session clone> status --porcelain` from every agent's calls
+// (`clone_sync_hooks`' `dirty`, on each Bash call naming `make`), so three builders' hooks met the session's own commits three
+// times on 2026-11-26; in a clone of this repository, three loops of that status beside 200 rounds of add and commit refused 190
+// of them, and 0 with the variable. A lock a command NEEDS (an add, a commit, a merge) is still taken: the variable names only
+// the optional ones. NOT covered: `git diff` against the work tree, which in git 2.53 writes its refresh back whatever the
+// variable says, where a file's stat data is stale and its content unchanged (142 of 200 rounds refused with it, 154 without),
+// and `git add --dry-run`, which takes the lock on every call and dies where it is held: those reads go through
+// [`ask_git_private`] (451 T446). The guards' direct `Command::new("git")` calls refresh no index (`rev-parse`, `for-each-ref`, a
+// tree-to-tree diff).
 fn command(program: &str) -> Command {
     let mut asked = Command::new(program);
     asked.env("GIT_OPTIONAL_LOCKS", "0");
     asked
 }
 
-/// Run `program args` in `dir`, `stdin` written to it.
+// Run `program args` in `dir`, `stdin` written to it.
 #[must_use]
 pub fn ask(dir: &Path, program: &str, args: &[&str], stdin: &str) -> Said {
     ask_started(dir, program, args, stdin).unwrap_or(Said {
@@ -52,15 +52,15 @@ pub fn ask(dir: &Path, program: &str, args: &[&str], stdin: &str) -> Said {
     })
 }
 
-/// `git -C <repo> <args>` run from `dir` on a private copy of the repository's index (`GIT_INDEX_FILE`), so the read takes no
-/// `index.lock` of the tree's own and leaves its index as it was; the answer is the plain call's. WHY (451 T446): a work-tree
-/// `git diff` writes its refresh back whatever `GIT_OPTIONAL_LOCKS` says where a file's stat data is stale, and `git add
-/// --dry-run` takes the lock on every call and dies where another holds it (measured 2026-11-27 in a scratch repository: both
-/// wrote or refused, `diff.autoRefreshIndex=false`, `diff-index` and `diff-files` each listed the stale file, and the copy's
-/// answers matched the plain ones for a stale, a modified, a staged, a deleted and an untracked file in a linked worktree). The
-/// copy keeps the index's mtime, which git's racy-entry test reads. Where no index can be copied (none yet, no repository) the
-/// plain call answers: there is then no lock of the tree's for it to meet. A copy of the session clone's 3.7 MB index cost
-/// 8.5 ms (20 copies, 2026-11-27).
+// `git -C <repo> <args>` run from `dir` on a private copy of the repository's index (`GIT_INDEX_FILE`), so the read takes no
+// `index.lock` of the tree's own and leaves its index as it was; the answer is the plain call's. WHY (451 T446): a work-tree
+// `git diff` writes its refresh back whatever `GIT_OPTIONAL_LOCKS` says where a file's stat data is stale, and `git add
+// --dry-run` takes the lock on every call and dies where another holds it (measured 2026-11-27 in a scratch repository: both
+// wrote or refused, `diff.autoRefreshIndex=false`, `diff-index` and `diff-files` each listed the stale file, and the copy's
+// answers matched the plain ones for a stale, a modified, a staged, a deleted and an untracked file in a linked worktree). The
+// copy keeps the index's mtime, which git's racy-entry test reads. Where no index can be copied (none yet, no repository) the
+// plain call answers: there is then no lock of the tree's for it to meet. A copy of the session clone's 3.7 MB index cost
+// 8.5 ms (20 copies, 2026-11-27).
 #[must_use]
 pub fn ask_git_private(dir: &Path, repo: &str, args: &[&str]) -> Said {
     let index = ask(
@@ -91,7 +91,7 @@ pub fn ask_git_private(dir: &Path, repo: &str, args: &[&str]) -> Said {
     })
 }
 
-/// `from` copied to `to` with its mtime kept; false where any step failed.
+// `from` copied to `to` with its mtime kept; false where any step failed.
 fn copied(from: &Path, to: &Path) -> bool {
     let kept = std::fs::metadata(from).and_then(|m| m.modified());
     kept.and_then(|t| {
@@ -101,33 +101,33 @@ fn copied(from: &Path, to: &Path) -> bool {
     .is_ok()
 }
 
-/// [`ask`], for a caller that tells a program that could not START from one that ran and failed (451 T268): `ask` answers both -1
-/// with nothing, so the clone-sync notice of a sync script the kernel refused to run ("Text file busy", T263) ended `FAILED: ` with
-/// no reason after it. A code of -1 with no output is not the test for it: a program a signal killed answers the same.
-///
-/// # Errors
-///
-/// The program could not be started: what the spawn said (a missing file, one not executable, one open for writing).
+// [`ask`], for a caller that tells a program that could not START from one that ran and failed (451 T268): `ask` answers both -1
+// with nothing, so the clone-sync notice of a sync script the kernel refused to run ("Text file busy", T263) ended `FAILED: ` with
+// no reason after it. A code of -1 with no output is not the test for it: a program a signal killed answers the same.
+//
+// # Errors
+//
+// The program could not be started: what the spawn said (a missing file, one not executable, one open for writing).
 pub fn ask_started(dir: &Path, program: &str, args: &[&str], stdin: &str) -> std::io::Result<Said> {
     asked(command(program), dir, args, stdin)
 }
 
 thread_local! {
-    /// The gate launcher whose call in this process exited 0, and the binary it runs (451 T494).
+    // The gate launcher whose call in this process exited 0, and the binary it runs (451 T494).
     static GATE_FRESH: std::cell::RefCell<Option<(std::path::PathBuf, std::path::PathBuf)>> = const { std::cell::RefCell::new(None) };
 }
 
-/// `bash <script> <args>`: a tree's gate launcher (`scripts/gates/l7r-gate.sh`) run by `bash`, not by its `#!/usr/bin/env bash`,
-/// whose `env` start cost 2.5 ms a call (451 T494, as 451 T456 took it out of `l7r-hook`). AND ITS SOURCE WALK ONCE A PROCESS: the
-/// launcher's `stale()` find over `rust/gate` and `rust/guard` (1,859 paths, 17.5 ms a call in T388's sandbox) runs before every
-/// call. A call of a plain subcommand that exited 0 means the launcher ran its binary, so that binary was fresh then or was built:
-/// its every failure to build exits 1 before the `exec`, and a stale binary it runs anyway (`L7R_GATE_STALE_OK`, an
-/// `L7R_GATE_FRESH` already exported) runs for the later call too, under the same environment. So a later call through the same
-/// launcher in this process passes `L7R_GATE_FRESH=<that binary>` (449 T205's seam), which the launcher honors only where it names
-/// its own binary and that binary is executable - a binary named wrongly here walks as before. The first call always walks. Not a
-/// kept stamp (`l7r-guard.sh`'s 451 T439 note says why none can stand for a walk): the proof lasts one hook process, tens of ms, so
-/// a source edited inside that window is missed by the later call as it would be by a call started that much earlier. A variant
-/// (`rust`, `browser`, `embed`, `mode-a`, `hamlet`) runs another binary from other sources and is neither proof nor proved.
+// `bash <script> <args>`: a tree's gate launcher (`scripts/gates/l7r-gate.sh`) run by `bash`, not by its `#!/usr/bin/env bash`,
+// whose `env` start cost 2.5 ms a call (451 T494, as 451 T456 took it out of `l7r-hook`). AND ITS SOURCE WALK ONCE A PROCESS: the
+// launcher's `stale()` find over `rust/gate` and `rust/guard` (1,859 paths, 17.5 ms a call in T388's sandbox) runs before every
+// call. A call of a plain subcommand that exited 0 means the launcher ran its binary, so that binary was fresh then or was built:
+// its every failure to build exits 1 before the `exec`, and a stale binary it runs anyway (`L7R_GATE_STALE_OK`, an
+// `L7R_GATE_FRESH` already exported) runs for the later call too, under the same environment. So a later call through the same
+// launcher in this process passes `L7R_GATE_FRESH=<that binary>` (449 T205's seam), which the launcher honors only where it names
+// its own binary and that binary is executable - a binary named wrongly here walks as before. The first call always walks. Not a
+// kept stamp (`l7r-guard.sh`'s 451 T439 note says why none can stand for a walk): the proof lasts one hook process, tens of ms, so
+// a source edited inside that window is missed by the later call as it would be by a call started that much earlier. A variant
+// (`rust`, `browser`, `embed`, `mode-a`, `hamlet`) runs another binary from other sources and is neither proof nor proved.
 #[must_use]
 pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
     gate_asked(script, args, |bash, all| {
@@ -138,12 +138,12 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
     })
 }
 
-/// [`ask_gate`] for a hook's state query (`own-make`, `lock held`), which runs the binary there is, stale or not, and never builds
-/// one (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): with none it answers 1 at once. WHY (477 T180): the prompt's `lock held` query of the
-/// coordinator's launcher, its `l7r-gate` stale after develop moved, rebuilt it in the foreground behind a build slot every builder
-/// held, and the `UserPromptSubmit` hook ran past its 60 s timeout (2026-12-08 12:43:58Z and 12:44:58Z, each killed at 60.0 s, the
-/// coordinator's gate rebuilt only at 12:47:09Z). A stale binary answers these queries as well as a fresh one. Its call proves no
-/// freshness (`GATE_FRESH`): the binary it ran may be stale.
+// [`ask_gate`] for a hook's state query (`own-make`, `lock held`), which runs the binary there is, stale or not, and never builds
+// one (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): with none it answers 1 at once. WHY (477 T180): the prompt's `lock held` query of the
+// coordinator's launcher, its `l7r-gate` stale after develop moved, rebuilt it in the foreground behind a build slot every builder
+// held, and the `UserPromptSubmit` hook ran past its 60 s timeout (2026-12-08 12:43:58Z and 12:44:58Z, each killed at 60.0 s, the
+// coordinator's gate rebuilt only at 12:47:09Z). A stale binary answers these queries as well as a fresh one. Its call proves no
+// freshness (`GATE_FRESH`): the binary it ran may be stale.
 // GUARD_EDIT_OK: 477 T180 - adding an operation: a hook's gate query that never builds, nothing loosened
 #[must_use]
 pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
@@ -160,15 +160,15 @@ pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
     })
 }
 
-/// [`ask_gate`] with no stdin and a limit, as [`ask_within`] asks a program (451 T500: the gate-write guard's tree check). A call
-/// killed at its limit answers -1 and proves nothing.
+// [`ask_gate`] with no stdin and a limit, as [`ask_within`] asks a program (451 T500: the gate-write guard's tree check). A call
+// killed at its limit answers -1 and proves nothing.
 #[must_use]
 pub fn ask_gate_within(dir: &Path, script: &Path, args: &[&str], limit: Duration) -> Said {
     gate_asked(script, args, |bash, all| said_within(bash, dir, all, limit))
 }
 
-/// The gate launcher's call made by `run` (the `bash` command and its arguments), its freshness proof passed and kept as
-/// [`ask_gate`] says.
+// The gate launcher's call made by `run` (the `bash` command and its arguments), its freshness proof passed and kept as
+// [`ask_gate`] says.
 fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -> Said) -> Said {
     let plain = !matches!(
         args.first().copied(),
@@ -193,14 +193,14 @@ fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -
     said
 }
 
-/// The binary `script`, a tree's `scripts/gates/l7r-gate.sh` named by its absolute path, runs for a plain subcommand, as the launcher
-/// names it: `${L7R_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<the tree's name>}/tool/l7r-gate`.
+// The binary `script`, a tree's `scripts/gates/l7r-gate.sh` named by its absolute path, runs for a plain subcommand, as the launcher
+// names it: `${L7R_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<the tree's name>}/tool/l7r-gate`.
 fn gate_binary(script: &Path) -> Option<std::path::PathBuf> {
     gate_binary_in(script, crate::env::opt("L7R_GATE_TARGET"))
 }
 
-/// [`gate_binary`] with `L7R_GATE_TARGET` as its caller's environment holds it (477 T174, review f388: the step-back's read of the
-/// judged tree's own build, a test's target its own).
+// [`gate_binary`] with `L7R_GATE_TARGET` as its caller's environment holds it (477 T174, review f388: the step-back's read of the
+// judged tree's own build, a test's target its own).
 #[must_use]
 pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path::PathBuf> {
     let tree = script
@@ -217,8 +217,8 @@ pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path
     Some(target.join("tool/l7r-gate"))
 }
 
-/// The account's home as `/etc/passwd` holds it for this process's user, which the launcher reads in place of `HOME` (a fixture may
-/// set that).
+// The account's home as `/etc/passwd` holds it for this process's user, which the launcher reads in place of `HOME` (a fixture may
+// set that).
 fn account_home() -> Option<std::path::PathBuf> {
     use std::os::unix::fs::MetadataExt;
     let uid = std::fs::metadata("/proc/self").ok()?.uid().to_string();
@@ -230,9 +230,9 @@ fn account_home() -> Option<std::path::PathBuf> {
     row.get(5).map(std::path::PathBuf::from)
 }
 
-/// [`ask_started`] for a command already made, its environment set; its start retried where it failed for a passing reason
-/// ([`crate::spawn`], 462 T647: under T638's shim failing every 300th git start, 8 of 8 runs of this crate's tests went red, the
-/// fixtures' `ask(.., "git", ["init"])` among them, observed 2026-12-02).
+// [`ask_started`] for a command already made, its environment set; its start retried where it failed for a passing reason
+// ([`crate::spawn`], 462 T647: under T638's shim failing every 300th git start, 8 of 8 runs of this crate's tests went red, the
+// fixtures' `ask(.., "git", ["init"])` among them, observed 2026-12-02).
 fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::io::Result<Said> {
     let mut child = crate::spawn::spawn(
         program
@@ -259,9 +259,9 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
     ))
 }
 
-/// Whether `program args`, run quiet in `dir`, exits 0 within `limit` - `timeout <limit> program args >/dev/null 2>&1`, its own
-/// process group sent TERM at the limit as `timeout` sends it, without `timeout`'s own start (106 ms a call against 1 ms, measured
-/// 2026-11-08 on `sh -c 'exit 1'`, five runs each; T013).
+// Whether `program args`, run quiet in `dir`, exits 0 within `limit` - `timeout <limit> program args >/dev/null 2>&1`, its own
+// process group sent TERM at the limit as `timeout` sends it, without `timeout`'s own start (106 ms a call against 1 ms, measured
+// 2026-11-08 on `sh -c 'exit 1'`, five runs each; T013).
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
     let Ok(mut child) = crate::spawn::spawn(
@@ -293,14 +293,14 @@ pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool
     }
 }
 
-/// [`ask`] with no stdin and a limit, past which the program is killed and what it said so far is its answer, its code -1
-/// (`subprocess.run(timeout=)`'s use here, without coreutils `timeout`'s 100 ms a call, measured in T013).
+// [`ask`] with no stdin and a limit, past which the program is killed and what it said so far is its answer, its code -1
+// (`subprocess.run(timeout=)`'s use here, without coreutils `timeout`'s 100 ms a call, measured in T013).
 #[must_use]
 pub fn ask_within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> Said {
     said_within(command(program), dir, args, limit)
 }
 
-/// [`ask_within`] for a command already made, its environment set.
+// [`ask_within`] for a command already made, its environment set.
 fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration) -> Said {
     let Ok(mut child) = crate::spawn::spawn(
         program
@@ -336,7 +336,7 @@ fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration)
     }
 }
 
-/// A pipe read to its end on a thread of its own, so that a full pipe cannot stall the wait on its writer.
+// A pipe read to its end on a thread of its own, so that a full pipe cannot stall the wait on its writer.
 fn collect<P: Read + Send + 'static>(pipe: Option<P>) -> std::thread::JoinHandle<String> {
     std::thread::spawn(move || {
         let mut out = Vec::new();
@@ -349,19 +349,19 @@ fn collect<P: Read + Send + 'static>(pipe: Option<P>) -> std::thread::JoinHandle
     })
 }
 
-/// `flock <mode> 0` on an open file handed over as stdin: the lock belongs to that open file, which the caller holds, as a shell's
-/// fd 9 did (`File::try_lock` is past this toolchain, T014 decision (b)). False both where another holds it and where no `flock` could
-/// be started: [`flock_within`] tells the two apart.
+// `flock <mode> 0` on an open file handed over as stdin: the lock belongs to that open file, which the caller holds, as a shell's
+// fd 9 did (`File::try_lock` is past this toolchain, T014 decision (b)). False both where another holds it and where no `flock` could
+// be started: [`flock_within`] tells the two apart.
 #[must_use]
 pub fn flock(lock: &File, mode: &str) -> bool {
     taken("flock", lock, mode).unwrap_or(false)
 }
 
-/// `program <mode> 0` on `lock`: whether it was taken (`flock(1)` exits 1 where another holds it), or the error where no answer came -
-/// the descriptor not cloned or the child not started (EAGAIN, EMFILE under load: 464 T26, behind T22's check-40 Busy), or the child
-/// ending by a signal or a code other than 0 or 1 (`flock(1)`'s usage and OS errors).
-/// Its start goes through the retried spawn ([`crate::spawn`], 462 T649): a start that failed for a passing reason is made again
-/// before it is the error.
+// `program <mode> 0` on `lock`: whether it was taken (`flock(1)` exits 1 where another holds it), or the error where no answer came -
+// the descriptor not cloned or the child not started (EAGAIN, EMFILE under load: 464 T26, behind T22's check-40 Busy), or the child
+// ending by a signal or a code other than 0 or 1 (`flock(1)`'s usage and OS errors).
+// Its start goes through the retried spawn ([`crate::spawn`], 462 T649): a start that failed for a passing reason is made again
+// before it is the error.
 fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
     let status = crate::spawn::spawn(
         Command::new(program)
@@ -378,20 +378,20 @@ fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
     }
 }
 
-/// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
-/// (the lock lasts as long as it does), or none when `timeout` seconds passed first. Its directory is made, the file opened `0o644`, as
-/// `claim-feature.py`'s, `reserve-prefix.py`'s and `sources.py`'s locks did; moved here from the gate's `core::record::repo` by feature
-/// 449 T145, so the attempts log the blocked-fetch guard writes in process takes the same lock (one copy, FR-003).
-///
-/// # Errors
-///
-/// The directory cannot be made or the file opened: what the Python's `mkdir` or `os.open` raised; or, at the deadline, no `flock`
-/// could be asked (not started, or no answer of taken or held: 464 T26) - never read as the lock held.
+// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
+// (the lock lasts as long as it does), or none when `timeout` seconds passed first. Its directory is made, the file opened `0o644`, as
+// `claim-feature.py`'s, `reserve-prefix.py`'s and `sources.py`'s locks did; moved here from the gate's `core::record::repo` by feature
+// 449 T145, so the attempts log the blocked-fetch guard writes in process takes the same lock (one copy, FR-003).
+//
+// # Errors
+//
+// The directory cannot be made or the file opened: what the Python's `mkdir` or `os.open` raised; or, at the deadline, no `flock`
+// could be asked (not started, or no answer of taken or held: 464 T26) - never read as the lock held.
 pub fn flock_within(path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
     within_by("flock", path, timeout)
 }
 
-/// [`flock_within`] by `program`, so a test can name one that cannot be started.
+// [`flock_within`] by `program`, so a test can name one that cannot be started.
 fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
     use std::os::unix::fs::OpenOptionsExt as _;
     use std::time::Instant;
@@ -426,12 +426,12 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
     Ok(Some(file))
 }
 
-/// `file`'s mtime moved to 2001 with its content kept, so the index's stat data for it goes stale: the case in which a work-tree
-/// `git diff` writes its refresh back (451 T446's fixtures).
-///
-/// # Panics
-///
-/// Where `file` cannot be opened or its mtime set: the fixture would prove nothing.
+// `file`'s mtime moved to 2001 with its content kept, so the index's stat data for it goes stale: the case in which a work-tree
+// `git diff` writes its refresh back (451 T446's fixtures).
+//
+// # Panics
+//
+// Where `file` cannot be opened or its mtime set: the fixture would prove nothing.
 #[cfg(any(test, feature = "test-env"))]
 pub fn stale(file: &Path) {
     let old = std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
@@ -517,9 +517,9 @@ mod tests {
         );
     }
 
-    /// RED FIRST (451 T304): with a bare `Command::new`, each asker's `git status` rewrites the index it refreshed - under
-    /// `index.lock`, which a commit beside it dies on. The file is rewritten with its own content and another mtime, so the index's
-    /// stat data for it is stale and a status that may lock writes it back.
+    // RED FIRST (451 T304): with a bare `Command::new`, each asker's `git status` rewrites the index it refreshed - under
+    // `index.lock`, which a commit beside it dies on. The file is rewritten with its own content and another mtime, so the index's
+    // stat data for it is stale and a status that may lock writes it back.
     #[test]
     fn a_git_asked_takes_no_optional_lock_so_a_status_leaves_the_index_as_it_was() {
         let dir = crate::tempdir::TempDir::new("tool-optional-locks");
@@ -622,8 +622,8 @@ mod tests {
         assert_eq!((ran.code, ran.out.as_str()), (3, "in"));
     }
 
-    /// A tree's gate launcher stub at `<d>/<tree>/scripts/gates/l7r-gate.sh` saying the `L7R_GATE_FRESH` it was given and its
-    /// first word, and failing on `fail`; not executable, as `bash` needs it not to be.
+    // A tree's gate launcher stub at `<d>/<tree>/scripts/gates/l7r-gate.sh` saying the `L7R_GATE_FRESH` it was given and its
+    // first word, and failing on `fail`; not executable, as `bash` needs it not to be.
     fn stub_gate(d: &Path, tree: &str) -> std::path::PathBuf {
         let script = d.join(tree).join("scripts/gates/l7r-gate.sh");
         std::fs::create_dir_all(script.parent().unwrap()).unwrap();
@@ -635,8 +635,8 @@ mod tests {
         script
     }
 
-    /// 451 T494: the launcher is run by bash, and after a plain call through it exits 0 the later calls in this process are told
-    /// its binary is fresh; a variant, another launcher, a failed call and an exported `L7R_GATE_FRESH` are not.
+    // 451 T494: the launcher is run by bash, and after a plain call through it exits 0 the later calls in this process are told
+    // its binary is fresh; a variant, another launcher, a failed call and an exported `L7R_GATE_FRESH` are not.
     #[test]
     fn a_gate_call_after_one_that_exited_0_skips_the_launcher_s_walk() {
         let d = crate::tempdir::TempDir::new("ask-gate");
@@ -661,8 +661,8 @@ mod tests {
         );
     }
 
-    /// 451 T500: the bounded asker runs the launcher by bash and shares the same proof both ways; a call killed at its limit
-    /// answers -1, a script that cannot start 127.
+    // 451 T500: the bounded asker runs the launcher by bash and shares the same proof both ways; a call killed at its limit
+    // answers -1, a script that cannot start 127.
     #[test]
     fn a_bounded_gate_call_shares_the_walk_and_stops_at_its_limit() {
         let d = crate::tempdir::TempDir::new("ask-gate-within");
@@ -690,9 +690,9 @@ mod tests {
         );
     }
 
-    /// The binary named is the launcher's: its `L7R_GATE_PRINT_FRESH` answer under a target, its own text for the default target, and
-    /// none for a launcher named by a relative path (the launcher resolves that, and a name it would not give is never wrong, only
-    /// slower).
+    // The binary named is the launcher's: its `L7R_GATE_PRINT_FRESH` answer under a target, its own text for the default target, and
+    // none for a launcher named by a relative path (the launcher resolves that, and a name it would not give is never wrong, only
+    // slower).
     #[test]
     fn the_gate_binary_named_is_the_one_the_launcher_runs() {
         let d = crate::tempdir::TempDir::new("gate-binary");
@@ -754,8 +754,8 @@ mod tests {
         assert_eq!(gate_binary(Path::new("scripts/gates/l7r-gate.sh")), None);
     }
 
-    /// 477 T180: a hook's state query through the real launcher, its binary stale (older than every source), runs that binary and
-    /// builds nothing - the cargo seam is never called; with no binary at all it answers 1 at once, never building one from nothing.
+    // 477 T180: a hook's state query through the real launcher, its binary stale (older than every source), runs that binary and
+    // builds nothing - the cargo seam is never called; with no binary at all it answers 1 at once, never building one from nothing.
     #[test]
     fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
         let d = crate::tempdir::TempDir::new("ask-gate-built");

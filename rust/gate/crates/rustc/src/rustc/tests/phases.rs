@@ -1,6 +1,6 @@
-//! The checks' phase lines (feature 451 T05, plan D4, FR-003): each step a check runs - a test binary's build, its run, a family's
-//! coverage build, a crate's coverage run, a lint, a format - writes one `Phase` line to the event log with its wall-clock span, so a
-//! `make static`'s compile and tests are told apart; a kept result ran nothing and writes none.
+// The checks' phase lines (feature 451 T05, plan D4, FR-003): each step a check runs - a test binary's build, its run, a family's
+// coverage build, a crate's coverage run, a lint, a format - writes one `Phase` line to the event log with its wall-clock span, so a
+// `make static`'s compile and tests are told apart; a kept result ran nothing and writes none.
 
 use serde_json::Value;
 
@@ -9,8 +9,8 @@ use super::*;
 use crate::Reply;
 use l7r_shared::guards::event_log_hooks::now_stamp;
 
-/// Every `Phase` line in the tree's event logs, in the order written (the log a line is filed in is the process's feature's, so every
-/// log is read).
+// Every `Phase` line in the tree's event logs, in the order written (the log a line is filed in is the process's feature's, so every
+// log is read).
 pub(super) fn phases(root: &Path) -> Vec<Value> {
     let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/l7r-events"))
         .into_iter()
@@ -31,7 +31,7 @@ pub(super) fn phases(root: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// The lines one call wrote: those past the `before` already there, each a rust phase of this tree whose span lies inside the call's.
+// The lines one call wrote: those past the `before` already there, each a rust phase of this tree whose span lies inside the call's.
 fn during(root: &Path, before: usize, go: impl FnOnce() -> Reply) -> (Reply, Vec<Value>) {
     let began = now_stamp(std::time::SystemTime::now());
     let reply = go();
@@ -50,7 +50,7 @@ fn during(root: &Path, before: usize, go: impl FnOnce() -> Reply) -> (Reply, Vec
     (reply, new)
 }
 
-/// Each line's step and crates, sorted (the side-by-side runs finish in any order).
+// Each line's step and crates, sorted (the side-by-side runs finish in any order).
 fn steps(lines: &[Value]) -> Vec<(String, Vec<String>, i64)> {
     let mut got: Vec<(String, Vec<String>, i64)> = lines
         .iter()
@@ -142,8 +142,8 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
     assert_eq!(lines, Vec::<Value>::new());
 }
 
-/// The counting-free run (`make counters-inert`'s `test-no-counters`) is split as a fresh run is, with its own features on both calls;
-/// a build that fails is booked `build` with its code, and nothing runs after it.
+// The counting-free run (`make counters-inert`'s `test-no-counters`) is split as a fresh run is, with its own features on both calls;
+// a build that fails is booked `build` with its code, and nothing runs after it.
 #[test]
 fn a_counting_free_run_books_its_build_apart_and_a_failed_build_runs_nothing() {
     let (root, world) = built("phases-no-counters");
@@ -178,8 +178,8 @@ fn a_counting_free_run_books_its_build_apart_and_a_failed_build_runs_nothing() {
     assert_eq!(calls(&broken).len(), 1, "{:?}", calls(&broken));
 }
 
-/// A build that named no binary (feature 451 T05): the binary key's build passed and wrote its `build` line, so the `cargo test` after
-/// it compiles nothing, is booked `test` alone, and no build is asked again.
+// A build that named no binary (feature 451 T05): the binary key's build passed and wrote its `build` line, so the `cargo test` after
+// it compiles nothing, is booked `test` alone, and no build is asked again.
 #[test]
 fn a_build_that_named_no_binary_is_booked_once_and_its_run_alone() {
     let (root, _, _) = kept_crates();

@@ -1,14 +1,14 @@
-//! The category table (feature 451 T03, D2), moved out of `event_log_hooks.rs` past its 1,000-line bar (462 T321), unchanged.
+// The category table (feature 451 T03, D2), moved out of `event_log_hooks.rs` past its 1,000-line bar (462 T321), unchanged.
 
-/// THE CATEGORY TABLE (feature 451 T03, FR-001, plan D2): a make target - and the gate's own `l7r-gate.sh rust <cmd>`, which
-/// `shared::make::invoked` reads as `rust-<cmd>` (D1) - to the bucket its minutes go to. The writer books a Bash call's `cat` by it and both
-/// readers (`where_time.rs`, `feature_report/tables.rs`) book a line by its `make` field through [`bucket_of`], so a past log re-books too.
-/// WHY: the old categorizer knew `quick`, `test-file`, `done` and three spec-kit targets, and booked 210 of a window's tool-minutes "other
-/// tool" - `static` 30.8, `format` 20.9, `hooks-test` 20.2, `rust-test` 16.6, `render-sync` 6.1, `map` 3.6 of them (observed 2026-11-20,
-/// method: the `ms` of the 449 log's `PostToolUse` lines since 2026-11-19T14:00Z, summed by `make`; research R1). Rows are
-/// `data-model.md`'s, finished from the Makefile's `## [tag]` lines; moving a target between buckets is a one-line change. `compile` is
-/// no target's: it is the `build`/`cover-build` phase lines inside a tests run (D4, T05), booked by the readers (T08). It feeds the
-/// task time breakdown (`make task-time`, 451 T243), which lists by name each target a row here leaves `other`.
+// THE CATEGORY TABLE (feature 451 T03, FR-001, plan D2): a make target - and the gate's own `l7r-gate.sh rust <cmd>`, which
+// `shared::make::invoked` reads as `rust-<cmd>` (D1) - to the bucket its minutes go to. The writer books a Bash call's `cat` by it and both
+// readers (`where_time.rs`, `feature_report/tables.rs`) book a line by its `make` field through [`bucket_of`], so a past log re-books too.
+// WHY: the old categorizer knew `quick`, `test-file`, `done` and three spec-kit targets, and booked 210 of a window's tool-minutes "other
+// tool" - `static` 30.8, `format` 20.9, `hooks-test` 20.2, `rust-test` 16.6, `render-sync` 6.1, `map` 3.6 of them (observed 2026-11-20,
+// method: the `ms` of the 449 log's `PostToolUse` lines since 2026-11-19T14:00Z, summed by `make`; research R1). Rows are
+// `data-model.md`'s, finished from the Makefile's `## [tag]` lines; moving a target between buckets is a one-line change. `compile` is
+// no target's: it is the `build`/`cover-build` phase lines inside a tests run (D4, T05), booked by the readers (T08). It feeds the
+// task time breakdown (`make task-time`, 451 T243), which lists by name each target a row here leaves `other`.
 pub const BUCKETS: [(&str, &[&str]); 7] = [
     // TESTS: what checks a change while iterating - the `[tests]`/`[static]` checks, the crates' tests and the gate's own crate-scoped
     // forms of them (`rust-test`, `rust-cover`, `rust-lint`, `rust-format`, ...; never a bare `rust-` prefix: `rust-hamlet` is a counting
@@ -169,7 +169,7 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
     ("other", &[]),
 ];
 
-/// The bucket a make target's minutes go to (D2): its [`BUCKETS`] row, else `other` - never dropped (spec edge case).
+// The bucket a make target's minutes go to (D2): its [`BUCKETS`] row, else `other` - never dropped (spec edge case).
 #[must_use]
 pub fn bucket_of(target: &str) -> &'static str {
     BUCKETS

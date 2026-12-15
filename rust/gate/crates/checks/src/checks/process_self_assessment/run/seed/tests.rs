@@ -1,4 +1,4 @@
-//! A seeded run from seed to close on a scratch repository (479 T14's fixtures: FR-029, SC-022, plan D25).
+// A seeded run from seed to close on a scratch repository (479 T14's fixtures: FR-029, SC-022, plan D25).
 
 use std::path::{Path, PathBuf};
 
@@ -8,17 +8,17 @@ use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, put, repo};
 
 const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
-/// The seeded run: named as an ordinary run is, the first day before the copied run's that no run holds.
+// The seeded run: named as an ordinary run is, the first day before the copied run's that no run holds.
 const SEEDED: &str = "docs/process/SOME_RULE/assessments/2026-12-06";
 const SEEDED_DATE: &str = "2026-12-06";
 
-/// The seed's key, under the git common directory, outside every tree and every bundle.
+// The seed's key, under the git common directory, outside every tree and every bundle.
 fn key_at(root: &Path) -> PathBuf {
     root.join(".git/l7r-seeds/SOME_RULE/2026-12-06.json")
 }
 const ITEM: &str = "No builder waited on a tree past ten minutes.";
 
-/// The checklist: two items, each with the evidence its MET needs, the open question last.
+// The checklist: two items, each with the evidence its MET needs, the open question last.
 const FORM: &str = "# SOME_RULE: self-assessment
 <!-- PROCESS: SOME_RULE -->
 
@@ -32,7 +32,7 @@ const FORM: &str = "# SOME_RULE: self-assessment
 ## What is wrong that no item covers?
 ";
 
-/// The measurer's figures, in `process-measurer`'s entry form.
+// The measurer's figures, in `process-measurer`'s entry form.
 const FIGURES: &str = "# Figures
 
 - The builder count stays under the machine's measured capacity.
@@ -45,7 +45,7 @@ const FIGURES: &str = "# Figures
   output: longest wait 9 minutes (tree b3)
 ";
 
-/// `FORM` filled with the two verdicts given.
+// `FORM` filled with the two verdicts given.
 fn filled(first: &str, second: &str) -> String {
     FORM.replace(
         "  origin: CR-1\n",
@@ -57,7 +57,7 @@ fn filled(first: &str, second: &str) -> String {
     ) + "\n- none\n"
 }
 
-/// The author's copy, every item MET.
+// The author's copy, every item MET.
 fn author() -> String {
     filled(
         "MET\n  evidence: AUTHOR-SAW-5-OF-6",
@@ -65,7 +65,7 @@ fn author() -> String {
     )
 }
 
-/// An ident with its checklist and its assessor's agent file, and a run of 2026-12-07 authored, measured and committed.
+// An ident with its checklist and its assessor's agent file, and a run of 2026-12-07 authored, measured and committed.
 fn measured(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = repo(tag);
     for (file, text) in [
@@ -104,7 +104,7 @@ fn planted(root: &Path) -> String {
     .unwrap()
 }
 
-/// Every file under `dir`, by its path under it, with its text.
+// Every file under `dir`, by its path under it, with its text.
 fn texts(dir: &Path) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut stack = vec![dir.to_path_buf()];
@@ -123,8 +123,8 @@ fn texts(dir: &Path) -> Vec<(String, String)> {
     out
 }
 
-/// A seeded run committed, its assessor's bundle written into `out` and the stand-in assessor's copy put, ruling the seeded
-/// item `verdict`.
+// A seeded run committed, its assessor's bundle written into `out` and the stand-in assessor's copy put, ruling the seeded
+// item `verdict`.
 fn assessed(root: &Path, out: &Path, verdict: &str) {
     planted(root);
     commit(root);

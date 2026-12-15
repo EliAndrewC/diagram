@@ -1,6 +1,6 @@
-//! What a call under a plan hold writes to the check state (451 T387): a Bash `true` wrote the whole 3.0 MB `checks-open.json`
-//! twice - its snapshot at the `PreToolUse`, its removal at the `PostToolUse` - 97 to 118 ms of CPU a call (T373's lever E). The state
-//! is saved now only where the call changed it; the hold still puts back held text a command overwrote.
+// What a call under a plan hold writes to the check state (451 T387): a Bash `true` wrote the whole 3.0 MB `checks-open.json`
+// twice - its snapshot at the `PreToolUse`, its removal at the `PostToolUse` - 97 to 118 ms of CPU a call (T373's lever E). The state
+// is saved now only where the call changed it; the hold still puts back held text a command overwrote.
 
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
@@ -17,7 +17,7 @@ fn state_file(root: &Path) -> std::path::PathBuf {
     root.join(".git/checks-open.json")
 }
 
-/// The state file's inode: `save` writes a temporary and renames it, so a save is a new inode.
+// The state file's inode: `save` writes a temporary and renames it, so a save is a new inode.
 fn inode(root: &Path) -> u64 {
     std::fs::metadata(state_file(root)).unwrap().ino()
 }
@@ -124,9 +124,9 @@ fn an_agent_launch_no_check_or_hold_names_writes_nothing() {
     assert_ne!(inode(&root), waiting);
 }
 
-/// A wave row that waits past its limit is waited on no more (451 T505): 14 rows `returned` with no reply, 861 to 863 hours old,
-/// had every `SubagentStop` of the clone book and rewrite the whole 2.6 MB state. A return no row names then writes nothing; a row
-/// inside the limit is still booked.
+// A wave row that waits past its limit is waited on no more (451 T505): 14 rows `returned` with no reply, 861 to 863 hours old,
+// had every `SubagentStop` of the clone book and rewrite the whole 2.6 MB state. A return no row names then writes nothing; a row
+// inside the limit is still booked.
 #[test]
 fn a_wave_row_past_its_wait_is_not_booked() {
     let root = held("wave-aged");
@@ -142,7 +142,7 @@ fn a_wave_row_past_its_wait_is_not_booked() {
     assert_ne!(inode(&root), before);
 }
 
-/// A return concerns the state where a wave's row still waits: pending, or returned with no reply yet (451 T387's `concerns`).
+// A return concerns the state where a wave's row still waits: pending, or returned with no reply yet (451 T387's `concerns`).
 #[test]
 fn a_return_concerns_a_wave_row_that_waits_for_its_reply() {
     let row = |state: &str, reply: Value| {
@@ -161,8 +161,8 @@ fn a_return_concerns_a_wave_row_that_waits_for_its_reply() {
     assert!(!at("returned", Value::Null, 1000.0 + 6.0 * 3600.0));
 }
 
-/// A call that reads no row parses no row (451 T490): a Bash call under a hold, its end, an Agent call no check or hold names and
-/// its return each parsed the whole 3.0 MB state, the 2.29 MB of `dispatches` and 0.51 MB of `versions` none of them reads.
+// A call that reads no row parses no row (451 T490): a Bash call under a hold, its end, an Agent call no check or hold names and
+// its return each parsed the whole 3.0 MB state, the 2.29 MB of `dispatches` and 0.51 MB of `versions` none of them reads.
 #[test]
 fn a_call_that_reads_no_row_parses_no_row() {
     let root = held("part-rows");
@@ -181,8 +181,8 @@ fn a_call_that_reads_no_row_parses_no_row() {
     assert_eq!(crate::checks::PARSES.with(std::cell::Cell::get), 0);
 }
 
-/// A running hold past `HOLD_MAX_S` is purged at the next call's start (451 T489): kept, every Bash call of the clone loaded the
-/// state and held text stayed refused without `PLAN_EDIT_OK`. Purged, it puts nothing back, and its review's late return books nothing.
+// A running hold past `HOLD_MAX_S` is purged at the next call's start (451 T489): kept, every Bash call of the clone loaded the
+// state and held text stayed refused without `PLAN_EDIT_OK`. Purged, it puts nothing back, and its review's late return books nothing.
 #[test]
 fn a_running_hold_past_its_limit_is_purged() {
     let root = held("hold-purged");

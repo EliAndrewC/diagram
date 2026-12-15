@@ -1,4 +1,4 @@
-//! `l7r-gate`: the gate's tools (feature 449 phase 2) - `lib::cli` decides; this prints its reply and exits with its code.
+// `l7r-gate`: the gate's tools (feature 449 phase 2) - `lib::cli` decides; this prints its reply and exits with its code.
 
 fn main() {
     // the arguments as bytes (feature 449 T143): `log guard` takes them as `guard_log`'s Python did, `cli_os` hands the rest on as text

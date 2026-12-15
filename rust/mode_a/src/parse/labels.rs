@@ -1,8 +1,8 @@
-//! The sheet's text labels with an ESTIMATED box (feature 449 T170, `parse.py`'s `_parse_labels`, `_bold_char_w` and `_unescape`): the
-//! box from the font size by the string's length, a wrapped caption one line per `<tspan>`, a quarter-turned label stood on its end.
-//!
-//! Research:
-//!     the labels' boxes - NONE: a caption's box estimated from its text, deciding nothing about a building
+// The sheet's text labels with an ESTIMATED box (feature 449 T170, `parse.py`'s `_parse_labels`, `_bold_char_w` and `_unescape`): the
+// box from the font size by the string's length, a wrapped caption one line per `<tspan>`, a quarter-turned label stood on its end.
+//
+// Research:
+//     the labels' boxes - NONE: a caption's box estimated from its text, deciding nothing about a building
 
 use std::sync::LazyLock;
 
@@ -27,14 +27,14 @@ static ROTATE: LazyLock<Regex> =
     LazyLock::new(|| py(r"rotate\(\s*([\-\d.]+)[\s,]+([\-\d.]+)[\s,]+([\-\d.]+)\s*\)"));
 static LETTER: LazyLock<Regex> = LazyLock::new(|| py(r"\A\p{L}\z"));
 
-/// A text's characters as drawn: the three entities the sheets write.
+// A text's characters as drawn: the three entities the sheets write.
 fn unescape(s: &str) -> String {
     s.replace("&amp;", "&")
         .replace("&lt;", "<")
         .replace("&gt;", ">")
 }
 
-/// Per-character advance for BOLD text: caps labels run wider than mixed-case ones (a letter is Python's `isalpha`, a Unicode letter).
+// Per-character advance for BOLD text: caps labels run wider than mixed-case ones (a letter is Python's `isalpha`, a Unicode letter).
 fn bold_char_w(text: &str) -> f64 {
     let letters: Vec<char> = text
         .chars()
@@ -52,18 +52,18 @@ fn bold_char_w(text: &str) -> f64 {
     }
 }
 
-/// A count as Python's `int` meets a float: exactly, a label being far shorter than 2^53 characters.
+// A count as Python's `int` meets a float: exactly, a label being far shorter than 2^53 characters.
 fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-/// Text labels with an estimated box (font size by string length) and their draw-order offset.
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.78 (font ascent figure)
-///
-/// # Errors
-/// A position, size, spacing, line drop or rotation the Python's `float()` refuses.
+// Text labels with an estimated box (font size by string length) and their draw-order offset.
+//
+// Research:
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.78 (font ascent figure)
+//
+// # Errors
+// A position, size, spacing, line drop or rotation the Python's `float()` refuses.
 pub fn parse_labels(text: &str) -> Result<Vec<Label>, Error> {
     let offsets = Offsets::new(text);
     let mut out = Vec::new();

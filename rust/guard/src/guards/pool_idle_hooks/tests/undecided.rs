@@ -1,8 +1,8 @@
-//! RED FIRST (470 T133; the GM 2026-12-05, his reading the session confirmed: the guard passes a DECISION and catches its absence): on
-//! 2026-12-05 from ~18:40Z the coordinator ended turns with `POOL_IDLE_OK: ... nothing else can be briefed` while the policy offered
-//! tasks builders had filed since (468 T209, T211, 470 T132), and they sat unbriefed until the GM asked. A pick that is briefed, or
-//! held by a recorded decision (its queue line's `waits=`, withdrawn, `make pool-hold`, a `SCHED_OK` naming why), passes; the
-//! coordinator's free-text `POOL_IDLE_OK` alone never clears a standing undecided pick.
+// RED FIRST (470 T133; the GM 2026-12-05, his reading the session confirmed: the guard passes a DECISION and catches its absence): on
+// 2026-12-05 from ~18:40Z the coordinator ended turns with `POOL_IDLE_OK: ... nothing else can be briefed` while the policy offered
+// tasks builders had filed since (468 T209, T211, 470 T132), and they sat unbriefed until the GM asked. A pick that is briefed, or
+// held by a recorded decision (its queue line's `waits=`, withdrawn, `make pool-hold`, a `SCHED_OK` naming why), passes; the
+// coordinator's free-text `POOL_IDLE_OK` alone never clears a standing undecided pick.
 // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK is no decision over a standing pick: its tests
 
 use serde_json::{json, Value};
@@ -101,8 +101,8 @@ fn the_guard_blocks_a_pool_idle_ok_over_a_standing_pick() {
 }
 
 // GUARD_EDIT_OK: feature 468 T130 - a pick the session holds for the GM's go (make pool-hold) is passed over by the policy
-/// 468 T130: a pick the session holds for the GM's go (`make pool-hold`) is passed over, the next named in its place; with every pick
-/// held, nothing holds the stop - and no `POOL_IDLE_OK` is asked, turn after turn; the hold cleared, the pick is named again.
+// 468 T130: a pick the session holds for the GM's go (`make pool-hold`) is passed over, the next named in its place; with every pick
+// held, nothing holds the stop - and no `POOL_IDLE_OK` is asked, turn after turn; the hold cleared, the pick is named again.
 #[test]
 fn a_pick_held_for_the_gm_s_go_is_passed_over_with_no_escape_said() {
     use crate::shared::pool_hold;
@@ -146,7 +146,7 @@ fn a_pick_held_for_the_gm_s_go_is_passed_over_with_no_escape_said() {
     assert!(matches!(at(), Said::Held(i) if i.tasks == "451 T3"));
 }
 
-/// An unlisted pick under a `POOL_IDLE_OK`: named by its task, with the `make queue-add` that records what it waits on.
+// An unlisted pick under a `POOL_IDLE_OK`: named by its task, with the `make queue-add` that records what it waits on.
 #[test]
 fn an_unlisted_pick_under_a_pool_idle_ok_is_named_with_its_queue_add() {
     let (_dir, clone) = world("undecided-unlisted", "T3 fix files=- waits=session\n");
@@ -166,8 +166,8 @@ fn an_unlisted_pick_under_a_pool_idle_ok_is_named_with_its_queue_add() {
 }
 
 // GUARD_EDIT_OK: feature 470 T139 - the queue-add route of an unlisted measurement pick carries its MEASURES=, as queue-add asks
-/// 470 T139 (lane-217's f267): an unlisted MEASUREMENT pick's `make queue-add` carries `MEASURES=` - its brief's own, since
-/// `queue-add` refuses a measurement without it ("a measurement names measures=...").
+// 470 T139 (lane-217's f267): an unlisted MEASUREMENT pick's `make queue-add` carries `MEASURES=` - its brief's own, since
+// `queue-add` refuses a measurement without it ("a measurement names measures=...").
 #[test]
 fn an_unlisted_measurement_pick_s_queue_add_carries_its_measures() {
     let (_dir, clone) = world("undecided-measure", "T3 fix files=- waits=session\n");

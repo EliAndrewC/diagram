@@ -1,16 +1,16 @@
-//! A BISECTION STUCK ON A CHANGE IT CANNOT EJECT (feature 468 T76): check-669, -670 and -671 on 2026-12-02 each ended on 475 T02
-//! (7207d05bfe, an earlier ejection whose revert could not be made), so `develop` held while the real reds - 468 T74's pipe-race
-//! line among them - sat later on `staging`, never named. The first such end names each red's own source (a line naming a file and
-//! its line, the chain's commit that last touched it), asks the round arbiter once and marks its owed line `stuck`; a later snapshot whose
-//! chain still holds the change is run whole, never bisected again nor asked again, and moves `develop` once it is green (the
-//! arbiter's ruling on ask:tier-475-T02-stuck: test a snapshot that runs through the fix, never re-blame or eject T02).
+// A BISECTION STUCK ON A CHANGE IT CANNOT EJECT (feature 468 T76): check-669, -670 and -671 on 2026-12-02 each ended on 475 T02
+// (7207d05bfe, an earlier ejection whose revert could not be made), so `develop` held while the real reds - 468 T74's pipe-race
+// line among them - sat later on `staging`, never named. The first such end names each red's own source (a line naming a file and
+// its line, the chain's commit that last touched it), asks the round arbiter once and marks its owed line `stuck`; a later snapshot whose
+// chain still holds the change is run whole, never bisected again nor asked again, and moves `develop` once it is green (the
+// arbiter's ruling on ask:tier-475-T02-stuck: test a snapshot that runs through the fix, never re-blame or eject T02).
 
 use std::fmt::Write as _;
 
 use super::pin::ASK;
 use super::*;
 
-/// A world whose base holds the ask's Makefile and the two features' spec directories.
+// A world whose base holds the ask's Makefile and the two features' spec directories.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     commit(&w.root, "Makefile", ASK);
@@ -22,7 +22,7 @@ fn world(tag: &str) -> World {
     w
 }
 
-/// `file` handed in as `feature task`: the commit on `staging` and its pool log's `done` line.
+// `file` handed in as `feature task`: the commit on `staging` and its pool log's `done` line.
 fn hand_in_as(w: &World, feature: &str, task: &str, file: &str) -> String {
     let sha = w.hand_in(file);
     let line = serde_json::json!({"event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha,
@@ -35,8 +35,8 @@ fn hand_in_as(w: &World, feature: &str, task: &str, file: &str) -> String {
     sha
 }
 
-/// The checks as the case had them: `rust-test` red on T02's own file until its fix lands (T02 alone red, the whole tip not), and
-/// `hooks-test` red on the pipe-race line of `tests/hooks/race.sh` until `race-fix.txt` lands, the line naming its file.
+// The checks as the case had them: `rust-test` red on T02's own file until its fix lands (T02 alone red, the whole tip not), and
+// `hooks-test` red on the pipe-race line of `tests/hooks/race.sh` until `race-fix.txt` lands, the line naming its file.
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();

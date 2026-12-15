@@ -1,10 +1,10 @@
-//! The embedder as the gate reaches it (feature 449 T138, `ask:449-phase4-slices` Q11): `l7r-embed serve` (the embedder crate,
-//! `rust/embed/`) run as a program through `scripts/gates/l7r-gate.sh embed`, so the gate never compiles ONNX Runtime's bindings. One
-//! process for a build or a search, started at the first texts there are to embed (`semantic_index.py` loaded `fastembed`'s model before
-//! anything else; an update with nothing new, or a search by terms alone, now starts no model at all - the outputs the same).
-//!
-//! The protocol is the embedder's (`rust/embed/src/serve.rs`): a request is a JSON array of texts on one line; the answer `ok <rows> <dim>`
-//! and the vectors as little-endian float32, or `err <message>`.
+// The embedder as the gate reaches it (feature 449 T138, `ask:449-phase4-slices` Q11): `l7r-embed serve` (the embedder crate,
+// `rust/embed/`) run as a program through `scripts/gates/l7r-gate.sh embed`, so the gate never compiles ONNX Runtime's bindings. One
+// process for a build or a search, started at the first texts there are to embed (`semantic_index.py` loaded `fastembed`'s model before
+// anything else; an update with nothing new, or a search by terms alone, now starts no model at all - the outputs the same).
+//
+// The protocol is the embedder's (`rust/embed/src/serve.rs`): a request is a JSON array of texts on one line; the answer `ok <rows> <dim>`
+// and the vectors as little-endian float32, or `err <message>`.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -12,12 +12,12 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use crate::{Error, Result};
 
-/// What turns texts into vectors (`semantic_index.Embed`): the program, or a test's stand-in.
+// What turns texts into vectors (`semantic_index.Embed`): the program, or a test's stand-in.
 pub trait Embed {
-    /// One vector per text, in order.
-    ///
-    /// # Errors
-    /// The embedder could not start or refused the texts.
+    // One vector per text, in order.
+    //
+    // # Errors
+    // The embedder could not start or refused the texts.
     fn embed(&mut self, texts: &[String]) -> Result<Vec<Vec<f32>>>;
 }
 
@@ -27,7 +27,7 @@ struct Running {
     from: BufReader<ChildStdout>,
 }
 
-/// `l7r-gate.sh embed serve --cache <cache>`, started on first use.
+// `l7r-gate.sh embed serve --cache <cache>`, started on first use.
 pub struct Program {
     launcher: PathBuf,
     cache: PathBuf,
@@ -85,7 +85,7 @@ impl Program {
     }
 }
 
-/// One answer: `rows` vectors of `dim` read from `from` after its `ok` line.
+// One answer: `rows` vectors of `dim` read from `from` after its `ok` line.
 fn answer(from: &mut dyn BufRead) -> Result<Vec<Vec<f32>>> {
     let mut head = String::new();
     // AN EMBEDDER GONE BEFORE IT ANSWERED IS SAID SO (found beside feature 449 T205): the test of an embedder that closed its input

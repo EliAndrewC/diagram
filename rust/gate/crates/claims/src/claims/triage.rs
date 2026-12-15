@@ -1,5 +1,5 @@
-//! The claims TRIAGE (`scripts/record/claims_triage.py`, ported by feature 449 T82): one cheap agent over what changed, so a claim is
-//! re-judged only when a change bears on it - a cited page's new, changed or removed blocks, a procedure section's, a unit's diff.
+// The claims TRIAGE (`scripts/record/claims_triage.py`, ported by feature 449 T82): one cheap agent over what changed, so a claim is
+// re-judged only when a change bears on it - a cited page's new, changed or removed blocks, a procedure section's, a unit's diff.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -18,12 +18,12 @@ use crate::record::bundle::py_str;
 use crate::record::repo::{fail, git, Fail};
 use crate::record::units::{digest, re};
 
-/// The page texts a snapshot was taken of, kept as git blobs in the clone (feature 375 T04): `{findings digest: blob sha}`.
+// The page texts a snapshot was taken of, kept as git blobs in the clone (feature 375 T04): `{findings digest: blob sha}`.
 pub const BLOBS: &str = "claims-page-blobs.json";
-/// What a claim cleared without a triage records (feature 432, FR-005 a, plan D7).
+// What a claim cleared without a triage records (feature 432, FR-005 a, plan D7).
 pub const CLEARED: &str =
     "mechanically: a page it cites moved and no block it rests on did (feature 432)";
-/// What a claim T186's filter cleared records (feature 451 T191).
+// What a claim T186's filter cleared records (feature 451 T191).
 pub const TOOL_CLEARED: &str =
     "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)";
 
@@ -31,7 +31,7 @@ static TOUCHES: LazyLock<Regex> = LazyLock::new(|| re(r"\ATOUCHES\s+(\S.*?)\s+-\
 pub static HUNK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@"));
 static QUESTION_PATH: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/[\w.-]+?\.html"));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 3] = [&TOUCHES, &HUNK, &QUESTION_PATH];
 
 mod kept;
@@ -40,7 +40,7 @@ pub use kept::{
     SECTION_TEXTS,
 };
 
-/// The newest commit of the claims index recording `key` checked at the code fingerprint `code`, or `origin/main`.
+// The newest commit of the claims index recording `key` checked at the code fingerprint `code`, or `origin/main`.
 pub fn checked_at(
     root: &Path,
     key: &str,
@@ -72,7 +72,7 @@ pub fn checked_at(
     "origin/main".to_owned()
 }
 
-/// The hunks of `git diff base -- path` whose new lines overlap [lo, hi].
+// The hunks of `git diff base -- path` whose new lines overlap [lo, hi].
 pub fn code_hunks(root: &Path, path: &str, lo: usize, hi: usize, base: &str) -> Vec<String> {
     let diff = git(root, &["diff", "-U3", base, "--", path]);
     let found: Vec<(usize, usize, usize)> = HUNK
@@ -98,8 +98,8 @@ pub fn code_hunks(root: &Path, path: &str, lo: usize, hi: usize, base: &str) -> 
     out
 }
 
-/// One changed page or procedure section as the claims citing it read it (feature 451 T191): what is left of its edit after the tool's
-/// clears ([`change::blocks_change`], T186's, shared), its blocks now, the pages its pointers reach, and the new findings it adds.
+// One changed page or procedure section as the claims citing it read it (feature 451 T191): what is left of its edit after the tool's
+// clears ([`change::blocks_change`], T186's, shared), its blocks now, the pages its pointers reach, and the new findings it adds.
 #[derive(Default)]
 struct Moved {
     change: change::Change,
@@ -109,9 +109,9 @@ struct Moved {
 }
 
 impl Moved {
-    /// Why this edit still owes the claim reading `claim` its triage, or None: T186's first filter, [`change::fires`], the claim the
-    /// reader (no note key is a claim's, so none gone counts), and the echo read from a rewrite's new side too,
-    /// [`change::echo_rewritten`].
+    // Why this edit still owes the claim reading `claim` its triage, or None: T186's first filter, [`change::fires`], the claim the
+    // reader (no note key is a claim's, so none gone counts), and the echo read from a rewrite's new side too,
+    // [`change::echo_rewritten`].
     fn fires(&self, claim: &str) -> Option<String> {
         if self.change.is_clear() {
             return None;
@@ -120,8 +120,8 @@ impl Moved {
             .or_else(|| change::echo_rewritten(&self.change, claim))
     }
 
-    /// Its blocks for the MANIFEST: (new or changed, removed or changed from, moved with an edit as shown); a block moved with an
-    /// edit to a page the pointers reach is shown as moved, with its diff, never as removed (451 T196, T194's for the pop-ups).
+    // Its blocks for the MANIFEST: (new or changed, removed or changed from, moved with an edit as shown); a block moved with an
+    // edit to a page the pointers reach is shown as moved, with its diff, never as removed (451 T196, T194's for the pop-ups).
     fn shown(&self) -> (Vec<String>, Vec<String>, Vec<String>) {
         let c = &self.change;
         (
@@ -140,22 +140,22 @@ impl Moved {
     }
 }
 
-/// What the triage bundle gathers of each kind of change.
+// What the triage bundle gathers of each kind of change.
 #[derive(Default)]
 struct Gathered {
-    /// (page, the snapshot its claims were checked at) -> the claims citing it.
+    // (page, the snapshot its claims were checked at) -> the claims citing it.
     by_page: BTreeMap<(String, String), Vec<String>>,
     pages: HashMap<String, Moved>,
     lost: HashMap<(String, String), bool>,
-    /// `path::section|snapshot` -> whether a removed block's words could not be found (451 T210).
+    // `path::section|snapshot` -> whether a removed block's words could not be found (451 T210).
     section_lost: HashMap<String, bool>,
     forced: BTreeSet<String>,
-    /// `path::section` -> (its change, the claims in it).
+    // `path::section` -> (its change, the claims in it).
     sections: BTreeMap<String, (Moved, Vec<String>)>,
     codes: BTreeMap<String, (Vec<String>, Vec<String>)>,
 }
 
-/// What a claim states, as the echo rule reads it: its label and account, without the question paths it cites.
+// What a claim states, as the echo rule reads it: its label and account, without the question paths it cites.
 fn claim_text(cur: &Cur, key: &str) -> String {
     let claim = &cur.get(key).unwrap_or_else(|| unreachable!()).claim;
     QUESTION_PATH
@@ -384,9 +384,9 @@ fn gather_pages(
     Ok(())
 }
 
-/// T186's first filter over the gathered changes, per claim (feature 451 T191; the GM 2026-11-23, the convergence talk): a page's or a
-/// section's edit stays in the MANIFEST only for the claims it still owes - a forced claim, or one [`Moved::fires`] names; the claims
-/// every edit of which is cleared, and no code hunk or forced check holds, are returned, cleared by the tool.
+// T186's first filter over the gathered changes, per claim (feature 451 T191; the GM 2026-11-23, the convergence talk): a page's or a
+// section's edit stays in the MANIFEST only for the claims it still owes - a forced claim, or one [`Moved::fires`] names; the claims
+// every edit of which is cleared, and no code hunk or forced check holds, are returned, cleared by the tool.
 fn filter(g: &mut Gathered, cur: &Cur, index: &Index) -> BTreeSet<String> {
     let (mut held, mut seen) = (HashSet::new(), BTreeSet::new());
     let mut owes = |m: &Moved, ks: &mut Vec<String>, forced: &BTreeSet<String>| {
@@ -496,8 +496,8 @@ fn manifest(g: &Gathered, cur: &Cur, index: &Index) -> String {
     parts.join("\n") + "\n"
 }
 
-/// The triage bundle for `keys`: MANIFEST.md, and triage.json (each claim's fingerprints now, today's snapshots, the forced claims;
-/// under `cleared`, the claims T186's filter cleared by the tool, feature 451 T191, which the MANIFEST does not name).
+// The triage bundle for `keys`: MANIFEST.md, and triage.json (each claim's fingerprints now, today's snapshots, the forced claims;
+// under `cleared`, the claims T186's filter cleared by the tool, feature 451 T191, which the MANIFEST does not name).
 pub fn triage_bundle(
     cur: &Cur,
     index: &Index,
@@ -598,13 +598,13 @@ pub fn triage_bundle(
     Ok(out.join("MANIFEST.md"))
 }
 
-/// The form of a triage reply's line, as a refusal names it (the agent file's `## Your reply`).
+// The form of a triage reply's line, as a refusal names it (the agent file's `## Your reply`).
 const FORM: &str = "`TOUCHES <key> - <which block, a few words>` (plain text: no bullet, no bold, an ASCII ` - `), or the one line `NONE`";
 
-/// Why a triage reply is refused, or `None` for a reply every line of which reads, FAIL CLOSED (feature 451 T195, gap audit item 3):
-/// a line not blank, not `NONE` and not in the form, a key not of this triage, or `NONE` beside a TOUCHES line refuses the whole
-/// reply, each line named with the form, before anything is recorded. WHY: a `- TOUCHES` bullet, `**TOUCHES**` or a non-ASCII dash
-/// matched nothing, and every claim it meant was cleared as triaged - its re-check skipped, durably, with no one told.
+// Why a triage reply is refused, or `None` for a reply every line of which reads, FAIL CLOSED (feature 451 T195, gap audit item 3):
+// a line not blank, not `NONE` and not in the form, a key not of this triage, or `NONE` beside a TOUCHES line refuses the whole
+// reply, each line named with the form, before anything is recorded. WHY: a `- TOUCHES` bullet, `**TOUCHES**` or a non-ASCII dash
+// matched nothing, and every claim it meant was cleared as triaged - its re-check skipped, durably, with no one told.
 #[must_use]
 pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
     let mut bad: Vec<String> = Vec::new();
@@ -639,9 +639,9 @@ pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
     })
 }
 
-/// A cleared row told the build that cleared it, kept only where it held uncommitted code, so the tracked index moves only then
-/// (feature 451 T197); every clear stamps it, the page-move clear too (T223: it kept the build of the answer before, so a mixed
-/// build's clear went unmarked and a clean build's stayed marked mixed).
+// A cleared row told the build that cleared it, kept only where it held uncommitted code, so the tracked index moves only then
+// (feature 451 T197); every clear stamps it, the page-move clear too (T223: it kept the build of the answer before, so a mixed
+// build's clear went unmarked and a clean build's stayed marked mixed).
 fn stamp_build(row: &mut Map<String, Value>) {
     match l7r_gate_core::build::current().filter(|b| !l7r_gate_core::build::dirty(b).is_empty()) {
         Some(b) => row.insert("build".into(), b),
@@ -649,7 +649,7 @@ fn stamp_build(row: &mut Map<String, Value>) {
     };
 }
 
-/// The index with a triage reply applied: a named or forced claim owed `impl-drift`, every other one cleared at the pages as they stand.
+// The index with a triage reply applied: a named or forced claim owed `impl-drift`, every other one cleared at the pages as they stand.
 pub fn record_triage(
     index: &Index,
     units: &Map<String, Value>,
@@ -702,8 +702,8 @@ pub fn record_triage(
     (out, msgs)
 }
 
-/// The index with the claims the filter cleared (a triage bundle's `cleared`) cleared at the text as it stands, as a triage clears
-/// them, each saying why (feature 451 T191).
+// The index with the claims the filter cleared (a triage bundle's `cleared`) cleared at the text as it stands, as a triage clears
+// them, each saying why (feature 451 T191).
 pub fn record_cleared(index: &Index, cleared: &Map<String, Value>, today: &str) -> Index {
     let (mut out, _) = record_triage(index, cleared, "", today, &[]);
     for k in cleared.keys() {
@@ -714,7 +714,7 @@ pub fn record_cleared(index: &Index, cleared: &Map<String, Value>, today: &str) 
     out
 }
 
-/// (the index with `keys` cleared, the page snapshots to store): each claim owed a triage only because a cited page moved while every block it rests on stands (feature 432).
+// (the index with `keys` cleared, the page snapshots to store): each claim owed a triage only because a cited page moved while every block it rests on stands (feature 432).
 pub fn clear_page_moves(
     cur: &Cur,
     index: &Index,
@@ -747,17 +747,17 @@ pub fn clear_page_moves(
     Ok((out, memo.snapshots()))
 }
 
-/// The form a DRIFTED note names its fix in (constitution XIV v2.36.0, feature 449 T196): the claim restated where the behavior is
-/// fine, the code only for a wrong outcome.
+// The form a DRIFTED note names its fix in (constitution XIV v2.36.0, feature 449 T196): the claim restated where the behavior is
+// fine, the code only for a wrong outcome.
 pub const FIX_FORM: &str = "`fix: claim` or `fix: code`, then `effect: <what a reader of the map would see differently, the finding contradicted, the check or tool that answers wrongly, or none>`, before the `[§...]`";
 
-/// Does a DRIFTED note say which side moves, the claim or the code?
+// Does a DRIFTED note say which side moves, the claim or the code?
 fn names_fix(note: &str) -> bool {
     note.contains("fix: claim") || note.contains("fix: code")
 }
 
-/// The reply without its VERDICT lines that cannot be recorded as written, and those lines; the outside-the-change rows filed; what was said.
-/// Its listed notes are kept in `home`, the feature the round names (477 T36), else the active one.
+// The reply without its VERDICT lines that cannot be recorded as written, and those lines; the outside-the-change rows filed; what was said.
+// Its listed notes are kept in `home`, the feature the round names (477 T36), else the active one.
 pub fn vet(
     reply: &str,
     units: &Map<String, Value>,
@@ -819,7 +819,7 @@ pub fn vet(
     Ok((keep.join("\n"), bad))
 }
 
-/// The reply `make <cmd>` is given, a transcript's last reply (`apply_edits.reply_of`, by command); with no text, the refusal said and "" returned.
+// The reply `make <cmd>` is given, a transcript's last reply (`apply_edits.reply_of`, by command); with no text, the refusal said and "" returned.
 pub fn read_reply(
     root: &Path,
     path: &str,

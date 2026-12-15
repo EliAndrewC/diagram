@@ -1,6 +1,6 @@
-//! Validation's lint in one wide slot (468 T225; the GM's option 2, 2026-12-05): `rust lint --wide`, which `make static` runs
-//! (`make done`, `make land`), runs every owed crate's passes side by side under one wide build slot, each in a target directory
-//! of its own, and never takes the small lane, which stays the builders'.
+// Validation's lint in one wide slot (468 T225; the GM's option 2, 2026-12-05): `rust lint --wide`, which `make static` runs
+// (`make done`, `make land`), runs every owed crate's passes side by side under one wide build slot, each in a target directory
+// of its own, and never takes the small lane, which stays the builders'.
 
 use std::path::Path;
 
@@ -12,8 +12,8 @@ use crate::rustc::slot::mark::FILE;
 use crate::rustc::World;
 use l7r_shared::tempdir::Held;
 
-/// A fake cargo whose clippy call waits (2 s at the most) for a second clippy call to be running beside it, and notes `overlap` or
-/// `alone` in `seen` and its target directory and slot mark in `dirs`.
+// A fake cargo whose clippy call waits (2 s at the most) for a second clippy call to be running beside it, and notes `overlap` or
+// `alone` in `seen` and its target directory and slot mark in `dirs`.
 const OVERLAP: &str = r#"[ "$1" = clippy ] || exit 0
 d=$(dirname "$0"); touch "$d/in-$$"
 running() { ls "$d" | grep -c '^in-'; }
@@ -22,7 +22,7 @@ if [ "$(running)" -ge 2 ]; then echo overlap >> "$d/seen"; else echo alone >> "$
 echo "$CARGO_TARGET_DIR ${L7R_BUILD_SLOT_HELD:-none}" >> "$d/dirs"
 sleep 0.1; rm -f "$d/in-$$"; exit 0"#;
 
-/// A fake cargo whose clippy calls over crate `a` fail, each pass with its own words on stderr.
+// A fake cargo whose clippy calls over crate `a` fail, each pass with its own words on stderr.
 const A_RED: &str = r#"[ "$1" = clippy ] || exit 0
 case "$*" in
   *--all-features*rust/a/*) echo 'second pass red' >&2; exit 101 ;;
@@ -42,7 +42,7 @@ fn lines(path: &Path) -> Vec<String> {
         .collect()
 }
 
-/// `world` with the knob `L7R_LINT_WIDE` set to `width` (the default is none since 468 T256).
+// `world` with the knob `L7R_LINT_WIDE` set to `width` (the default is none since 468 T256).
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
         root: l7r_shared::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
@@ -50,7 +50,7 @@ fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     })
 }
 
-/// The steps of the `Phase` lines written past the first `before`.
+// The steps of the `Phase` lines written past the first `before`.
 fn steps_since(root: &Path, before: usize) -> Vec<String> {
     phases(root)[before..]
         .iter()
@@ -169,7 +169,7 @@ fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     assert!(test.stderr.starts_with("usage:"), "{}", test.stderr);
 }
 
-/// The width's default is none (468 T256, from 468 T231's measurement): `--wide` with no knob set keeps the lane, a pass at a time.
+// The width's default is none (468 T256, from 468 T231's measurement): `--wide` with no knob set keeps the lane, a pass at a time.
 #[test]
 fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
     let (root, _) = fixture();

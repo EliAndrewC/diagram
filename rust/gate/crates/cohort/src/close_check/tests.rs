@@ -1,6 +1,6 @@
-//! `l7r-gate close-check` on scratch repositories: every form, the usage log, every raise (feature 449 T127). The same outputs as
-//! `scripts/gates/close_check.py` are the differential's (`scratchpad/t127/diff.py`); these pin the branches. The implementation check
-//! is handed in since feature 449 T132 (`claims::impl_check`, whose own tests hold its answers): these hand in stand-ins.
+// `l7r-gate close-check` on scratch repositories: every form, the usage log, every raise (feature 449 T127). The same outputs as
+// `scripts/gates/close_check.py` are the differential's (`scratchpad/t127/diff.py`); these pin the branches. The implementation check
+// is handed in since feature 449 T132 (`claims::impl_check`, whose own tests hold its answers): these hand in stand-ins.
 
 use std::path::Path;
 use std::process::Command;
@@ -28,18 +28,18 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-/// An implementation check that owes nothing.
+// An implementation check that owes nothing.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn nothing(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(vec![Vec::new(); dirs.len()])
 }
 
-/// An implementation check that raises.
+// An implementation check that raises.
 fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Err("ValueError: the claims are unreadable".to_owned())
 }
 
-/// A repository whose `origin/main` is its first commit.
+// A repository whose `origin/main` is its first commit.
 fn repo(tag: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     let tmp = scratch(tag);
     let root = std::fs::canonicalize(&tmp).unwrap();
@@ -64,7 +64,7 @@ fn run_with(root: &Path, words: &[&str], impl_check: ImplCheck) -> Reply {
     cli_in(&args, &tools, root)
 }
 
-/// The outcomes the usage log recorded, in order.
+// The outcomes the usage log recorded, in order.
 fn usage(root: &Path) -> Vec<String> {
     std::fs::read_to_string(root.join(".git/tool-usage.jsonl"))
         .unwrap_or_default()
@@ -149,8 +149,8 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
         .contains("speckit-todo --each-state"));
 }
 
-/// 461 T37: at a hand-in the push asks the features the work applied on the base it names touches - a feature a staged batch below
-/// that base closed is not the work's, and one the work closes, staged on the base uncommitted, is.
+// 461 T37: at a hand-in the push asks the features the work applied on the base it names touches - a feature a staged batch below
+// that base closed is not the work's, and one the work closes, staged on the base uncommitted, is.
 #[test]
 fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     let root = repo("close-hand-in");
@@ -251,8 +251,8 @@ fn the_process_form_reads_its_working_directory() {
     );
 }
 
-/// 477 T34: what a filing asks of the directories it would put on `staging` - each that reads closed and owes, with the push's
-/// reasons; one open, or closed and owing nothing, is not named.
+// 477 T34: what a filing asks of the directories it would put on `staging` - each that reads closed and owes, with the push's
+// reasons; one open, or closed and owing nothing, is not named.
 #[test]
 fn what_each_closed_directory_owes_is_the_push_s_reasons() {
     let root = repo("close-owed");

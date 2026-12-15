@@ -1,9 +1,9 @@
-//! A row naming a failing line's file names the change holding that file, not one holding a path its message cites (477 T194).
+// A row naming a failing line's file names the change holding that file, not one holding a path its message cites (477 T194).
 
 use super::{attribute, change, refusal, Refusal, Verdict, SPAN};
 use crate::attribute::reds;
 
-/// lane-328's push-checks row as `l7r-lane/attempts/lane-328-1.log` holds it (2026-12-08), its middle and its tail cut.
+// lane-328's push-checks row as `l7r-lane/attempts/lane-328-1.log` holds it (2026-12-08), its middle and its tail cut.
 const LANE_328: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: sync-with-main: a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation or a COVERED row names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix - it said: check-process-idents: 104 ident(s) | check-process-idents: rust/gate/crates/land/src/land/eject_revert.rs:622: the setting STOPS_NAMED (2) cites no process decision - write PROCESS: <IDENT>, PROCESS: GUESS or PROCESS: NONE in its doc comment (docs/process/process-idents.md, plan D13)\nmake: *** [Makefile:818: land] Error 2\n";
 
 fn lane_328() -> [crate::attribute::Change; 2] {

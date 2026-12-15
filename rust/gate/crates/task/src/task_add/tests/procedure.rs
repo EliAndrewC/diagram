@@ -1,5 +1,5 @@
-//! 485 T02 (plan D1): `make task-add PROCEDURE=<name>` writes `[procedure: <name>]` after the line's leading tags, its kind tag
-//! among them, accepting a name with a procedure file or on US3's list with none, refusing one with neither.
+// 485 T02 (plan D1): `make task-add PROCEDURE=<name>` writes `[procedure: <name>]` after the line's leading tags, its kind tag
+// among them, accepting a name with a procedure file or on US3's list with none, refusing one with neither.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -89,8 +89,8 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     );
 }
 
-/// 485 T17: a conversion's line is held to its opening check's ident rule at filing (483 T59's brief was refused for `names 0
-/// idents in backticks`): a bare ident with its directory is wrapped in backticks, none, two or one with no directory refused.
+// 485 T17: a conversion's line is held to its opening check's ident rule at filing (483 T59's brief was refused for `names 0
+// idents in backticks`): a bare ident with its directory is wrapped in backticks, none, two or one with no directory refused.
 #[test]
 fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     let (_dir, root) = quick_repo("task-add-conversion");
@@ -157,9 +157,9 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     assert!(!tasks().contains("T04"), "{}", tasks());
 }
 
-/// 485 T18: a conversion's filing writes its queue entry with the `files=` its opening check reads (483 T59's second brief was
-/// refused "its queue entries declare no files="): the ident's directory and every file citing it by `PROCESS:`, the procedure
-/// copied; from a tree that is not the clone, whose queue every reader reads, the entry is not written and its command said.
+// 485 T18: a conversion's filing writes its queue entry with the `files=` its opening check reads (483 T59's second brief was
+// refused "its queue entries declare no files="): the ident's directory and every file citing it by `PROCESS:`, the procedure
+// copied; from a tree that is not the clone, whose queue every reader reads, the entry is not written and its command said.
 #[test]
 fn a_conversion_s_filing_queues_it_with_its_files() {
     let (_dir, root) = quick_repo("task-add-conversion-queue");

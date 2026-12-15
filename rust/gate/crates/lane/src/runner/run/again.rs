@@ -1,28 +1,28 @@
-//! A REFUSAL BEFORE THE TICKS THE LANE ANSWERS ITSELF (feature 461 T117): the ledger row's (`land`'s `cheap.rs` `ledger_refusal`,
-//! asked by `land.rs` after a green gate) is answered by taking `origin/main` again and carrying the set anew, then running it once
-//! more - an [`Attempt::Again`], which both runners' loops meet as the push failure's first time is met: the next attempt on the tree
-//! brought to `origin/main`. WHY: batch 461-5 attempt 7 (`l7r-lane/attempts/461-5-7.log`, 2026-11-28) had its gate green and was
-//! refused only on "review passes with no ledger row" - its owed rows reached main at 12:28:59Z and 12:32:45Z (9a4c49f5ea,
-//! 264b72951b), after the 12:23:11Z carry - and the halving then ran on it and ejected ff74516187, a change whose rows were present.
-//! A ledger row is never the lane's to WRITE: `make ledger-owed WRITE=` records where the dispatcher recorded what it did, and the
-//! hand-in carries its tasks' rows and the landing files an earlier hand-in's owed rows onto `staging` (486 T09, `land`'s
-//! `rows_filed.rs`), which the check reads; so the lane's answer is the
-//! recarry, the algorithmically easier route of the line's two.
-//!
-//! ONCE A BATCH: an `again` line (`why` `ledger`, the attempt `n`, the refusal's `line` and its `attempt` file) is written before the
-//! rerun, and a batch whose lines already hold one - this runner's or a resumed batch's earlier runner's - stops as any refusal before
-//! the ticks does, its line saying the run was already repeated. Every other refusal before the ticks (the writer's, `writers.rs`)
-//! is no answer the lane has: it stops at once, the batch open, as since 461 T109.
+// A REFUSAL BEFORE THE TICKS THE LANE ANSWERS ITSELF (feature 461 T117): the ledger row's (`land`'s `cheap.rs` `ledger_refusal`,
+// asked by `land.rs` after a green gate) is answered by taking `origin/main` again and carrying the set anew, then running it once
+// more - an [`Attempt::Again`], which both runners' loops meet as the push failure's first time is met: the next attempt on the tree
+// brought to `origin/main`. WHY: batch 461-5 attempt 7 (`l7r-lane/attempts/461-5-7.log`, 2026-11-28) had its gate green and was
+// refused only on "review passes with no ledger row" - its owed rows reached main at 12:28:59Z and 12:32:45Z (9a4c49f5ea,
+// 264b72951b), after the 12:23:11Z carry - and the halving then ran on it and ejected ff74516187, a change whose rows were present.
+// A ledger row is never the lane's to WRITE: `make ledger-owed WRITE=` records where the dispatcher recorded what it did, and the
+// hand-in carries its tasks' rows and the landing files an earlier hand-in's owed rows onto `staging` (486 T09, `land`'s
+// `rows_filed.rs`), which the check reads; so the lane's answer is the
+// recarry, the algorithmically easier route of the line's two.
+//
+// ONCE A BATCH: an `again` line (`why` `ledger`, the attempt `n`, the refusal's `line` and its `attempt` file) is written before the
+// rerun, and a batch whose lines already hold one - this runner's or a resumed batch's earlier runner's - stops as any refusal before
+// the ticks does, its line saying the run was already repeated. Every other refusal before the ticks (the writer's, `writers.rs`)
+// is no answer the lane has: it stops at once, the batch open, as since 461 T109.
 
 use serde_json::json;
 
 use super::{log, stopped, Attempt, Lane};
 
-/// The ledger row's refusal, as `cheap.rs`'s `ledger_refusal` words it.
+// The ledger row's refusal, as `cheap.rs`'s `ledger_refusal` words it.
 pub const LEDGER: &str = "review passes with no ledger row";
 
-/// The refusal before the ticks `line` of attempt `n` (its file `at`) of batch `id`: the ledger row's, the batch's first, run again;
-/// any other, or the ledger row's met again, the runner stopped with the batch open.
+// The refusal before the ticks `line` of attempt `n` (its file `at`) of batch `id`: the ledger row's, the batch's first, run again;
+// any other, or the ledger row's met again, the runner stopped with the batch open.
 pub(super) fn before_ticks(
     l: &Lane,
     id: &str,
@@ -59,10 +59,10 @@ pub(super) fn before_ticks(
     )
 }
 
-/// THE CLAIMS ROUND'S STOP AFTER GREEN GATES (477 T239, `land`'s `CLAIMS_STOPPED`): its wait run out, or a refusal waiting cannot
-/// cure, is the session's to answer, no change's red - so the runner stops with batch `id` open at attempt `n` (its file `at`), its
-/// `line` (what is owed) and the session's commands said, nothing halved, bisected or ejected. WHY: lane-348 attempt 1 (2026-12-08)
-/// read its "did not finish in 20 min" as `red in ` and bisected it to 250701bec0, "a flaky red?".
+// THE CLAIMS ROUND'S STOP AFTER GREEN GATES (477 T239, `land`'s `CLAIMS_STOPPED`): its wait run out, or a refusal waiting cannot
+// cure, is the session's to answer, no change's red - so the runner stops with batch `id` open at attempt `n` (its file `at`), its
+// `line` (what is owed) and the session's commands said, nothing halved, bisected or ejected. WHY: lane-348 attempt 1 (2026-12-08)
+// read its "did not finish in 20 min" as `red in ` and bisected it to 250701bec0, "a flaky red?".
 pub(super) fn claims_stopped(
     l: &Lane,
     id: &str,
@@ -77,10 +77,10 @@ pub(super) fn claims_stopped(
     )
 }
 
-/// THE GREEN-GATE STAMP STILL REFUSING AFTER GREEN GATES (468 T218, `attribute::STAMP`): its stale `areas` are the lane's own red -
-/// what the gates it ran left unstamped, no change's - so the runner stops with batch `id` open at attempt `n` (its file `at`),
-/// nothing halved or ejected. WHY: lane-216 attempt 1 read it as a red the record does not hold, halved, and ejected 068f7e80e9
-/// as r259, its hooks-test having kept 35 suites across a fix-up with no hooks stamp written.
+// THE GREEN-GATE STAMP STILL REFUSING AFTER GREEN GATES (468 T218, `attribute::STAMP`): its stale `areas` are the lane's own red -
+// what the gates it ran left unstamped, no change's - so the runner stops with batch `id` open at attempt `n` (its file `at`),
+// nothing halved or ejected. WHY: lane-216 attempt 1 read it as a red the record does not hold, halved, and ejected 068f7e80e9
+// as r259, its hooks-test having kept 35 suites across a fix-up with no hooks stamp written.
 pub(super) fn stamp_refused(
     l: &Lane,
     id: &str,

@@ -1,4 +1,4 @@
-//! The delta's rules on fixture repositories; its answers against the Python over recorded commits are `m:t063-slice2`.
+// The delta's rules on fixture repositories; its answers against the Python over recorded commits are `m:t063-slice2`.
 
 use std::path::Path;
 use std::process::Command;
@@ -27,7 +27,7 @@ fn commit(dir: &Path) {
     git(dir, &["commit", "-qm", "c"]);
 }
 
-/// A repository with one engine module and a branch `base` at its first commit.
+// A repository with one engine module and a branch `base` at its first commit.
 fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
     let dir = l7r_shared::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
     // the repository `git init -b main` and the two settings make, written as git writes them, and `base` below as `git branch` writes
@@ -119,8 +119,8 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
     assert_eq!(wording["engine"], engine);
 }
 
-/// The second half of the delta's test, on a repository of its own (feature 449 T167: the two halves read nothing of each other's, and
-/// together they took over FR-008's tenth of a second).
+// The second half of the delta's test, on a repository of its own (feature 449 T167: the two halves read nothing of each other's, and
+// together they took over FR-008's tenth of a second).
 #[test]
 fn the_delta_names_each_engine_path_that_changed_and_its_base() {
     let dir = repo("delta-engine");
@@ -143,7 +143,7 @@ fn the_key_moves_with_what_runs_and_the_worktree_key_equals_the_tree_key() {
     assert_eq!(engine_key(&dir, "HEAD").unwrap(), head,);
 }
 
-/// The second part of the key's test, on a repository of its own (feature 449 T167: it reads nothing the first part wrote).
+// The second part of the key's test, on a repository of its own (feature 449 T167: it reads nothing the first part wrote).
 #[test]
 fn a_comment_alone_keeps_the_worktree_key() {
     let dir = repo("key-comment");
@@ -161,7 +161,7 @@ fn a_comment_alone_keeps_the_worktree_key() {
     assert_ne!(engine_key_worktree(&dir).unwrap(), with_py);
 }
 
-/// The last part of the key's test, on a repository of its own (feature 449 T167, as above).
+// The last part of the key's test, on a repository of its own (feature 449 T167, as above).
 #[test]
 fn an_untracked_engine_file_moves_the_key_and_its_commit_keeps_it() {
     let dir = repo("key-moved");
@@ -177,8 +177,8 @@ fn an_untracked_engine_file_moves_the_key_and_its_commit_keeps_it() {
     assert!(engine_key(&dir, "no-such-tree").is_err());
 }
 
-/// A tool's own key (feature 449 T224, the work-budget review's kept counts): it moves with a file under its paths, never with one
-/// outside them.
+// A tool's own key (feature 449 T224, the work-budget review's kept counts): it moves with a file under its paths, never with one
+// outside them.
 #[test]
 fn a_key_over_some_paths_moves_with_them_alone() {
     let dir = repo("key-some");

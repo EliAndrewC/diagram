@@ -1,4 +1,4 @@
-//! Feature 451 T522 (c): a landed task's counted lines listed, a pool tree's pre-warm booked by its own task.
+// Feature 451 T522 (c): a landed task's counted lines listed, a pool tree's pre-warm booked by its own task.
 
 use std::collections::HashMap;
 
@@ -21,7 +21,7 @@ fn ran(kind: Kind, step: &str, (t0, t1): (f64, f64), task: &str) -> Ran {
     }
 }
 
-/// A pre-warm in the window is booked under its line's task, one outside it under none; the listing names each kind in start order.
+// A pre-warm in the window is booked under its line's task, one outside it under none; the listing names each kind in start order.
 #[test]
 fn a_tasks_counted_lines_are_listed_by_start() {
     let runs = Runs {
@@ -72,8 +72,8 @@ fn a_tasks_counted_lines_are_listed_by_start() {
     assert_eq!(none, "");
 }
 
-/// 471 T05: a pool tree's pre-warm seconds are a category of their own under the task that held the tree (its line's task, which
-/// `held::retask` set from the pool's log), clipped to the window, as a page session's phases are - minutes, never blocking.
+// 471 T05: a pool tree's pre-warm seconds are a category of their own under the task that held the tree (its line's task, which
+// `held::retask` set from the pool's log), clipped to the window, as a page session's phases are - minutes, never blocking.
 #[test]
 fn a_pre_warm_is_booked_minutes_under_its_holder() {
     let runs = Runs {

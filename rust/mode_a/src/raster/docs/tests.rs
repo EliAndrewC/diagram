@@ -1,6 +1,6 @@
-//! The off-map rule's readings at their edges (feature 449 T150); part A's page lockstep held them to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every form.
-//!
-//! Research: the off-map rule's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The off-map rule's readings at their edges (feature 449 T150); part A's page lockstep held them to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every form.
+//
+// Research: the off-map rule's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{shape_box, subpath_box};
 

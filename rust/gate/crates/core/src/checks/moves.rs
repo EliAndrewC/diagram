@@ -1,4 +1,4 @@
-//! Which of a delta's changed files only moved: same bytes, new path (feature 329, from `scripts/reviews/moves.py`). A byte-identical blob at the base is exactly the claim "nothing in it changed".
+// Which of a delta's changed files only moved: same bytes, new path (feature 329, from `scripts/reviews/moves.py`). A byte-identical blob at the base is exactly the claim "nothing in it changed".
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -31,7 +31,7 @@ fn hash_objects(root: &Path, names: &[&String]) -> Option<Vec<String>> {
     Some(ids)
 }
 
-/// The subset of `names` whose working-tree content is a blob `base` already held; a missing file is never moved.
+// The subset of `names` whose working-tree content is a blob `base` already held; a missing file is never moved.
 #[must_use]
 pub fn moved_only(root: &Path, base: &str, names: &[String]) -> BTreeSet<String> {
     let mut present: Vec<&String> = names

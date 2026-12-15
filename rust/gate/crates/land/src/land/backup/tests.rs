@@ -1,5 +1,5 @@
-//! The backup push (461 T145), on a scratch repository with a bare origin: no push under the bound, one past it, none again until
-//! another bound's worth, a failing origin holding nothing, the entry cleared once main holds the branch.
+// The backup push (461 T145), on a scratch repository with a bare origin: no push under the bound, one past it, none again until
+// another bound's worth, a failing origin holding nothing, the entry cleared once main holds the branch.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ use super::{
 };
 use l7r_shared::lane_wake::DIR;
 
-/// A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it.
+// A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it.
 fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     let origin = dir.join("origin.git");
@@ -35,7 +35,7 @@ fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, origin)
 }
 
-/// `n` commits on the clone's `main`, `staging` moved to the last by the swap: its tip.
+// `n` commits on the clone's `main`, `staging` moved to the last by the swap: its tip.
 fn ahead(root: &Path, n: usize) -> String {
     let old = git(root, &["rev-parse", STAGING]);
     for i in 0..n {
@@ -47,7 +47,7 @@ fn ahead(root: &Path, n: usize) -> String {
     new
 }
 
-/// A tried push's commit and whether origin took it; anything else as its debug text.
+// A tried push's commit and whether origin took it; anything else as its debug text.
 fn tried(got: Result<Pushed, String>) -> (String, bool) {
     match got {
         Ok(Pushed::Tried {
@@ -214,14 +214,14 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
     drop(held);
 }
 
-/// The lock of `root`'s clone, taken without waiting.
+// The lock of `root`'s clone, taken without waiting.
 fn held_lock(root: &Path) -> std::fs::File {
     l7r_shared::tool::flock_within(&common(root).unwrap().join(DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap()
 }
 
-/// A clone whose staging was pushed, then main pushed and fetched, so main holds it: the push's time and the state file.
+// A clone whose staging was pushed, then main pushed and fetched, so main holds it: the push's time and the state file.
 fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
     let (dir, root, _origin) = with_origin(tag);
     let t = now_s() + STAGE_BACKUP_S + 5;
@@ -237,9 +237,9 @@ fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
     (dir, root, t, file)
 }
 
-/// 477 T403: the flake of the test above (1 of 703 under load, 2026-12-12) - the cleanup took the lock with no wait, and a copy of
-/// the push's freed lock that a fork from another test thread holds until its exec read as held, so the entry stayed. A lock free a
-/// moment after the call is waited for, as the push's own is (464 T22).
+// 477 T403: the flake of the test above (1 of 703 under load, 2026-12-12) - the cleanup took the lock with no wait, and a copy of
+// the push's freed lock that a fork from another test thread holds until its exec read as held, so the entry stayed. A lock free a
+// moment after the call is waited for, as the push's own is (464 T22).
 #[test]
 fn a_cleanup_lock_held_a_moment_past_the_call_is_waited_for_and_the_entry_cleared() {
     let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-moment");
@@ -256,8 +256,8 @@ fn a_cleanup_lock_held_a_moment_past_the_call_is_waited_for_and_the_entry_cleare
     child.wait().unwrap();
 }
 
-/// 477 T403: the child asks [`due`] holding the lock, so a cleanup that took it again read the child's own hold as another's and
-/// never cleared: under its own lock the entry is cleared.
+// 477 T403: the child asks [`due`] holding the lock, so a cleanup that took it again read the child's own hold as another's and
+// never cleared: under its own lock the entry is cleared.
 #[test]
 fn the_child_clears_the_entry_under_its_own_lock() {
     let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-own");
@@ -286,9 +286,9 @@ fn a_second_child_that_finds_the_lock_held_exits() {
     drop(held);
 }
 
-/// 464 T22: the correctness tier's check-40 (2026-11-29, load average 50 on 22 cores) read `Busy` on this scratch repository's own
-/// lock, which nothing else names: a process forked by another test thread holds a copy of the lock's file until its exec, and a
-/// `flock` child that could not be started reads as held. A lock free a moment after the call is waited for, never read as busy.
+// 464 T22: the correctness tier's check-40 (2026-11-29, load average 50 on 22 cores) read `Busy` on this scratch repository's own
+// lock, which nothing else names: a process forked by another test thread holds a copy of the lock's file until its exec, and a
+// `flock` child that could not be started reads as held. A lock free a moment after the call is waited for, never read as busy.
 #[test]
 fn a_lock_held_a_moment_past_the_call_is_waited_for_not_read_as_busy() {
     let (_dir, root, _origin) = with_origin("backup-moment");
@@ -321,8 +321,8 @@ fn a_lock_file_that_cannot_be_opened_is_an_error_not_busy() {
     assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
 }
 
-/// 464 T30: the cleanup's lock folded a lock that could not be taken (its file unopenable, its `flock` child never started) into
-/// "another holds it", so the entry stayed with nothing said; it is the error, the entry left for a later swap.
+// 464 T30: the cleanup's lock folded a lock that could not be taken (its file unopenable, its `flock` child never started) into
+// "another holds it", so the entry stayed with nothing said; it is the error, the entry left for a later swap.
 #[test]
 fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
     let (_dir, root, _origin) = with_origin("backup-cleanup-nolock");
@@ -443,7 +443,7 @@ fn a_branch_whose_history_git_cannot_read_is_never_due() {
     );
 }
 
-/// An https `origin` nothing listens on (port 9, discard: refused at once, no DNS, no network).
+// An https `origin` nothing listens on (port 9, discard: refused at once, no DNS, no network).
 fn https_origin(root: &Path) {
     git(
         root,

@@ -1,5 +1,5 @@
-//! The guard on a checkout whose registry holds a pool: a builder's dispatch held to its marker, a check, a reader of no pool tree and the
-//! claims round passed, the escape taken only on a line of its own.
+// The guard on a checkout whose registry holds a pool: a builder's dispatch held to its marker, a check, a reader of no pool tree and the
+// claims round passed, the escape taken only on a line of its own.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +13,7 @@ use crate::shared::session::Session;
 
 const T271: &str = "/m/.worktrees/b1";
 
-/// The pool under `.worktrees/`: `b1` held by 451 T334, `b2` free, `b3` held by a task that named no feature, `b4` by a bundle.
+// The pool under `.worktrees/`: `b1` held by 451 T334, `b2` free, `b3` held by a task that named no feature, `b4` by a bundle.
 fn pool() -> Vec<Tree> {
     let tree = |name: &str, feature: &str, tasks: &[&str]| Tree {
         tree: PathBuf::from(format!("/m/.worktrees/{name}")),
@@ -47,7 +47,7 @@ fn marker(kind: &str, jobs: usize, task: &str, tree: &str) -> Marker {
     }
 }
 
-/// A brief with the block's marker for `kind`, then `body`.
+// A brief with the block's marker for `kind`, then `body`.
 fn brief(kind: &str, body: &str) -> String {
     format!(
         "{}\nBlocks: none\nWork in {T271} only.\n{body}\n",
@@ -271,9 +271,9 @@ fn each_refusal_prints_the_command_that_makes_the_brief() {
     }
 }
 
-/// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry - the
-/// coordinator's entry first, then `b1` held by 451 T334 - and two worktrees under `.worktrees/`, each `.git` a FILE naming
-/// `.git/worktrees/<id>`, whose `commondir` is `../..`. Returns the checkout, the coordinator's tree and `b1`.
+// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry - the
+// coordinator's entry first, then `b1` held by 451 T334 - and two worktrees under `.worktrees/`, each `.git` a FILE naming
+// `.git/worktrees/<id>`, whose `commondir` is `../..`. Returns the checkout, the coordinator's tree and `b1`.
 pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
     let main = dir.join("m");
     let common = main.join(".git");
@@ -301,10 +301,10 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
     (main, coordinator, tree)
 }
 
-/// 463 T015 (FR-008), RED FIRST: in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>` and the registry is the
-/// checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
-/// with no marker is held; the old prefilter read only a prompt naming `.clones/`, so it passed unread. Through the hook the
-/// escape passes, a marker the registry bears out passes and one for a tree it holds not is refused, the log written.
+// 463 T015 (FR-008), RED FIRST: in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>` and the registry is the
+// checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
+// with no marker is held; the old prefilter read only a prompt naming `.clones/`, so it passed unread. Through the hook the
+// escape passes, a marker the registry bears out passes and one for a tree it holds not is refused, the log written.
 #[test]
 fn the_new_layout_s_pool_trees_are_read_and_held() {
     crate::shared::log::quiet();
@@ -354,8 +354,8 @@ mod agent;
 mod coverage;
 mod resume;
 
-/// RED FIRST (468 T242): on 2026-12-05 the session's brief told 468 T241's builder to build on 468 T240's commits, it moved its
-/// tree's HEAD there, and its hand-in met T240's changes as its own. Such a line is refused for every kind.
+// RED FIRST (468 T242): on 2026-12-05 the session's brief told 468 T241's builder to build on 468 T240's commits, it moved its
+// tree's HEAD there, and its hand-in met T240's changes as its own. Such a line is refused for every kind.
 #[test]
 fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     for kind in ["fix", "measurement", "build-half", "closing-half"] {
@@ -397,11 +397,11 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     }
 }
 
-/// RED FIRST (477 T386): four Notes lines the session sent on 2026-12-10/12 were refused as asking to build on another task's
-/// commit, each only naming one - a tag list "to build on", another task that "builds on" this one, the plan's "head" moved, a
-/// tree another task is "building on" - and re-sent reworded or escaped (the guard log's build-on-commit firings, 477 T343's
-/// brief, 483 T11's repair r448, 477 T384 twice, 477 T399). Each passes; the lines that did ask (468 T265 to 484 T11's
-/// briefs) and a check-out, merge or cherry-pick of a named commit or task branch are still refused.
+// RED FIRST (477 T386): four Notes lines the session sent on 2026-12-10/12 were refused as asking to build on another task's
+// commit, each only naming one - a tag list "to build on", another task that "builds on" this one, the plan's "head" moved, a
+// tree another task is "building on" - and re-sent reworded or escaped (the guard log's build-on-commit firings, 477 T343's
+// brief, 483 T11's repair r448, 477 T384 twice, 477 T399). Each passes; the lines that did ask (468 T265 to 484 T11's
+// briefs) and a check-out, merge or cherry-pick of a named commit or task branch are still refused.
 fn build_on_misreads() {
     let mut wrong = [
         "Notes: the GM's words are in specs/477-lane-builder-followups/request.md (2026-12-10, \"we should judge the ratio of tasks \

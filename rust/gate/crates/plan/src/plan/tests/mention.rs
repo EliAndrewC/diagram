@@ -1,7 +1,7 @@
-//! 451 T180: a heading that only names a task makes it no owner of another task's own section. 449 T377's filled heading names T351
-//! (`ask:glyph-occasions-emit-449-T351`); once T351 was ticked and its section archived, that mention was T351's whole "section", so
-//! each later tick of the landing, answering for the ticked T351, was refused on T377's open block (observed 2026-11-23,
-//! `/tmp/land351/land1.log`: T358 and six more refused on `### T377 (the round arbiter's ...`).
+// 451 T180: a heading that only names a task makes it no owner of another task's own section. 449 T377's filled heading names T351
+// (`ask:glyph-occasions-emit-449-T351`); once T351 was ticked and its section archived, that mention was T351's whole "section", so
+// each later tick of the landing, answering for the ticked T351, was refused on T377's open block (observed 2026-11-23,
+// `/tmp/land351/land1.log`: T358 and six more refused on `### T377 (the round arbiter's ...`).
 
 use super::super::tick_gate;
 use super::{current, feature_at, repo, run, write_json, PLAN_TASKS};

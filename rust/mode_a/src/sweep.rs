@@ -1,12 +1,12 @@
-//! ONE POOL SHEET THROUGH ITS TIER'S CHECKS (feature 449 T252): `l7r-mode-a sweep <map>...`, the reference step of `make maps`' Mode A
-//! row. The pool sweep ([`crate::pool_sweep`], a test) puts every Mode A sheet through every registered check its declared tier owes;
-//! this is the same judge on the sheets named, so a session mid-fix proves one sheet in well under a second before the whole crate's
-//! tests run (measured 2026-11-22: one sheet's audit 0.09 s, the crate's tests about 25 s fresh). A declared generated exception is
-//! composed in process from its `<map>.compound.json` and its captions placed, as `l7r-mode-a compound` writes it, never read from
-//! its svg on disk; a hand sheet is read as tracked. Each finding is a line, `<map>: <check>: <finding> - fix: <fix>`.
-//!
-//! Research:
-//!     the one-sheet sweep - NONE: a pool sheet put through the registered checks, deciding nothing about a building
+// ONE POOL SHEET THROUGH ITS TIER'S CHECKS (feature 449 T252): `l7r-mode-a sweep <map>...`, the reference step of `make maps`' Mode A
+// row. The pool sweep ([`crate::pool_sweep`], a test) puts every Mode A sheet through every registered check its declared tier owes;
+// this is the same judge on the sheets named, so a session mid-fix proves one sheet in well under a second before the whole crate's
+// tests run (measured 2026-11-22: one sheet's audit 0.09 s, the crate's tests about 25 s fresh). A declared generated exception is
+// composed in process from its `<map>.compound.json` and its captions placed, as `l7r-mode-a compound` writes it, never read from
+// its svg on disk; a hand sheet is read as tracked. Each finding is a line, `<map>: <check>: <finding> - fix: <fix>`.
+//
+// Research:
+//     the one-sheet sweep - NONE: a pool sheet put through the registered checks, deciding nothing about a building
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -19,14 +19,14 @@ use crate::audit::registry::{run_checks, Context};
 use crate::audit::report::read_form;
 use crate::types::{by_tier, tiers};
 
-/// The command's usage.
+// The command's usage.
 pub const USAGE: &str =
     "usage: l7r-mode-a sweep <map>... (a Mode A pool map's folder, a file in it, or its name)\n";
 
 const NO_SVG: &str =
     "no svg and not a declared generated exception - draw it, or declare it generated";
 
-/// One pool sheet as the checks read it: its tier, its svg's path (its notes beside it), its text, and whether it was composed.
+// One pool sheet as the checks read it: its tier, its svg's path (its notes beside it), its text, and whether it was composed.
 #[derive(Debug)]
 pub struct Sheet {
     pub tier: String,
@@ -35,10 +35,10 @@ pub struct Sheet {
     pub generated: bool,
 }
 
-/// `m`'s sheet: composed where its tier declares it a generated exception, else its svg read.
-///
-/// # Errors
-/// The spec does not compose, or there is no svg to read.
+// `m`'s sheet: composed where its tier declares it a generated exception, else its svg read.
+//
+// # Errors
+// The spec does not compose, or there is no svg to read.
 pub fn sheet(tree: &Path, m: &l7r_gate_pool::Map) -> Result<Sheet, Error> {
     let generated =
         by_tier(&m.tier, tree)?.is_some_and(|t| t.generated_exceptions.contains(&m.name));
@@ -57,20 +57,20 @@ pub fn sheet(tree: &Path, m: &l7r_gate_pool::Map) -> Result<Sheet, Error> {
     })
 }
 
-/// A generated exception's sheet as `l7r-mode-a compound` writes it: composed from its spec, its captions placed.
-///
-/// # Errors
-/// The spec does not load or compose, or its captions cannot be placed.
+// A generated exception's sheet as `l7r-mode-a compound` writes it: composed from its spec, its captions placed.
+//
+// # Errors
+// The spec does not load or compose, or its captions cannot be placed.
 pub fn compose(tree: &Path, spec: &Path) -> Result<String, Error> {
     let (program, bands) = crate::compound::cli::load(tree, &spec.to_string_lossy())?;
     let (text, _) = crate::compound::cli::compose(&program, &bands)?;
     crate::caption_place::placed(&text)
 }
 
-/// A sheet's context: `text` read as the sheet at `svg` (its notes' form and map declaration beside it) under `tier`, handed to `f`.
-///
-/// # Errors
-/// The sheet does not parse, the tier's type does not read, or `f` fails.
+// A sheet's context: `text` read as the sheet at `svg` (its notes' form and map declaration beside it) under `tier`, handed to `f`.
+//
+// # Errors
+// The sheet does not parse, the tier's type does not read, or `f` fails.
 pub fn with_context<T>(
     tree: &Path,
     tier: &str,
@@ -94,10 +94,10 @@ pub fn with_context<T>(
     f(&ctx)
 }
 
-/// Every check `tier` owes, run on the sheet: each finding as `<check>: <finding> - fix: <fix>`. Empty is a pass.
-///
-/// # Errors
-/// As [`with_context`], or a check fails to run.
+// Every check `tier` owes, run on the sheet: each finding as `<check>: <finding> - fix: <fix>`. Empty is a pass.
+//
+// # Errors
+// As [`with_context`], or a check fails to run.
 pub fn judge(tree: &Path, tier: &str, svg: &Path, text: &str) -> Result<Vec<String>, Error> {
     with_context(tree, tier, svg, text, |ctx| {
         Ok(run_checks(ctx, Some(tier))?
@@ -111,7 +111,7 @@ pub fn judge(tree: &Path, tier: &str, svg: &Path, text: &str) -> Result<Vec<Stri
     })
 }
 
-/// A map's lines - each finding, or its clean line - and whether it failed.
+// A map's lines - each finding, or its clean line - and whether it failed.
 #[must_use]
 pub fn listed(name: &str, found: &[String]) -> (String, bool) {
     if found.is_empty() {
@@ -124,8 +124,8 @@ pub fn listed(name: &str, found: &[String]) -> (String, bool) {
     (out, true)
 }
 
-/// `sweep <map>...`: each map named judged; exit 1 where any finding was made or a sheet could not be read, 2 where a name is no
-/// Mode A pool map.
+// `sweep <map>...`: each map named judged; exit 1 where any finding was made or a sheet could not be read, 2 where a name is no
+// Mode A pool map.
 #[must_use]
 pub fn main(args: &[String], tree: &Path) -> Reply {
     let said = |stdout: String, stderr: String, code: i32| Reply {

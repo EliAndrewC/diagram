@@ -1,8 +1,8 @@
-//! RED FIRST (477 T163): `make queue-add` read a task's box from the clone's own `tasks.md` alone, while at `hand-in-base` `staged`
-//! the ranking (`make builder-next`) reads it where the coordinator files it, `staging` (464 T154). So on 2026-12-08 `make queue-add
-//! F=484 T=T11 KIND=fix WAITS="T10"` in the coordinator's tree, which syncs from main alone, was refused "T11 has no box" while
-//! builder-next offered 484 T10-T13, filed onto develop by 484 T01's hand-in, and the coordinator held T11-T13 by `make pool-hold`
-//! instead. A box, open or archived, on the clone or on `staging` at `staged`, now counts for the entry's tasks and its waits alike.
+// RED FIRST (477 T163): `make queue-add` read a task's box from the clone's own `tasks.md` alone, while at `hand-in-base` `staged`
+// the ranking (`make builder-next`) reads it where the coordinator files it, `staging` (464 T154). So on 2026-12-08 `make queue-add
+// F=484 T=T11 KIND=fix WAITS="T10"` in the coordinator's tree, which syncs from main alone, was refused "T11 has no box" while
+// builder-next offered 484 T10-T13, filed onto develop by 484 T01's hand-in, and the coordinator held T11-T13 by `make pool-hold`
+// instead. A box, open or archived, on the clone or on `staging` at `staged`, now counts for the entry's tasks and its waits alike.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -71,9 +71,9 @@ fn at_staged_a_box_staging_holds_and_the_clone_lacks_is_queued() {
     );
 }
 
-/// RED FIRST (477 T164): T163 read the boxes from `staging` but found the feature's directory in the clone's `specs/` alone, so a
-/// feature filed onto `staging` whose `specs/<feature>-*` the coordinator's tree (synced from main) lacked was refused "no
-/// specs/<key>-* directory" by `make queue-add` and `make queue F=`. At `staged` the directory `staging` holds is the queue's.
+// RED FIRST (477 T164): T163 read the boxes from `staging` but found the feature's directory in the clone's `specs/` alone, so a
+// feature filed onto `staging` whose `specs/<feature>-*` the coordinator's tree (synced from main) lacked was refused "no
+// specs/<key>-* directory" by `make queue-add` and `make queue F=`. At `staged` the directory `staging` holds is the queue's.
 #[test]
 fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
     let (_dir, root) = layout_world("queue-add-staged-dir");

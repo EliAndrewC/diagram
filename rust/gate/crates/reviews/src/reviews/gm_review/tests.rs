@@ -1,5 +1,5 @@
-//! The GM-review queue's commands on scratch features: every verb, refusal and raise, and the queue's one writer (feature 449 T91). The
-//! same outputs as `scripts/gm_review.py` are the differential's (`scratchpad/t91/diff.py`); these pin the branches.
+// The GM-review queue's commands on scratch features: every verb, refusal and raise, and the queue's one writer (feature 449 T91). The
+// same outputs as `scripts/gm_review.py` are the differential's (`scratchpad/t91/diff.py`); these pin the branches.
 
 use std::path::{Path, PathBuf};
 
@@ -17,13 +17,13 @@ pub(super) fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// An implementation check that owes nothing (the closing check's, handed in since feature 449 T132).
+// An implementation check that owes nothing (the closing check's, handed in since feature 449 T132).
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 pub(super) fn nothing(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(vec![Vec::new(); dirs.len()])
 }
 
-/// `make gm-review ...` in `root` with the GM's `words`, at `cols` columns, the closing check's implementation check `impl_check`.
+// `make gm-review ...` in `root` with the GM's `words`, at `cols` columns, the closing check's implementation check `impl_check`.
 pub(super) fn run_with(
     root: &Path,
     words: &[&str],
@@ -54,7 +54,7 @@ fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
 
-/// The rows of a feature as written, parsed.
+// The rows of a feature as written, parsed.
 fn written(root: &Path, rel: &str) -> Vec<Value> {
     read(root, rel)
         .lines()
@@ -408,13 +408,13 @@ fn a_rows_review_alone() {
     );
 }
 
-/// An implementation check that owes `another` of each directory.
+// An implementation check that owes `another` of each directory.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn another(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(vec![vec!["another".to_owned()]; dirs.len()])
 }
 
-/// An implementation check that raises.
+// An implementation check that raises.
 fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Err("ValueError: the claims are unreadable".to_owned())
 }
@@ -581,8 +581,8 @@ fn the_push_refuses_a_question_still_owed() {
     assert_eq!(rs, vec![json!({})]);
 }
 
-/// 461 T37: at a hand-in the push asks the features the work changes on the base it names - a question a staged batch below that
-/// base left owed is not the work's, and one the work adds, uncommitted on the base, is.
+// 461 T37: at a hand-in the push asks the features the work changes on the base it names - a question a staged batch below that
+// base left owed is not the work's, and one the work adds, uncommitted on the base, is.
 #[test]
 fn at_a_hand_in_the_push_asks_the_questions_the_work_adds() {
     let d = dir("gm-owed-hand-in");
@@ -606,9 +606,9 @@ fn at_a_hand_in_the_push_asks_the_questions_the_work_adds() {
     assert!(got.stderr.contains("541#0: the work's") && !got.stderr.contains("staged"));
 }
 
-/// 468 T105 (the lane-123 livelock, 2026-12-03): a batch frozen with a question owed is settled by the verdict the session recorded
-/// after it on develop or staging - the same row of the same feature asking the same question, no longer owed - so the lane's first
-/// pass does not refuse it on every restart; a verdict on another question, or none, still refuses.
+// 468 T105 (the lane-123 livelock, 2026-12-03): a batch frozen with a question owed is settled by the verdict the session recorded
+// after it on develop or staging - the same row of the same feature asking the same question, no longer owed - so the lane's first
+// pass does not refuse it on every restart; a verdict on another question, or none, still refuses.
 #[test]
 fn a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question() {
     let d = dir("gm-owed-settled");
@@ -755,8 +755,8 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
     assert_eq!(got.stdout, "WHAT NEEDS YOUR DECISION: nothing - no question kept for you and no fix declined to you\n\nThe other 1 row(s) are decisions already made that you may overturn; nothing waits on them. Each in\nfull: make gm-review F=NNN EXPLAIN=1 [ROW=n].\n");
 }
 
-/// 477 T330: a tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's
-/// last open one and no closing check is asked; the box is ticked in tasks.md, where it stays.
+// 477 T330: a tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's
+// last open one and no closing check is asked; the box is ticked in tasks.md, where it stays.
 #[test]
 fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature() {
     use l7r_shared::speckit::archive::tasks_parts::{END, MARK};

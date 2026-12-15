@@ -1,5 +1,5 @@
-//! Applying a check's EDIT and GLOSSARY blocks, and the round's settling (feature 449 T145; the T145 differential holds them to
-//! `apply_edits.py` on the real record, these tests every branch on the testkit's).
+// Applying a check's EDIT and GLOSSARY blocks, and the round's settling (feature 449 T145; the T145 differential holds them to
+// `apply_edits.py` on the real record, these tests every branch on the testkit's).
 
 use std::path::Path;
 
@@ -15,7 +15,7 @@ mod variants;
 
 const ONCE: &str = "<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>";
 
-/// A scratch record's own file, spelled so the pointer check does not read it as a built page of the real record.
+// A scratch record's own file, spelled so the pointer check does not read it as a built page of the real record.
 pub(super) fn scratch(name: &str) -> String {
     format!("research/{name}.html")
 }
@@ -106,9 +106,9 @@ fn each_edit_is_applied_once_or_refused() {
         .contains(&format!("REFUSED - no file {}", scratch("none"))));
 }
 
-/// 477 T69: an EDIT whose new text sits inside a quotation in its file keeps the source's spelling - the house style stops at the
-/// quotation the file holds around it, not only at one the new text carries itself (`centre` in Ng 1980's quoted sentence, 0354's
-/// notes, was written back as `center`); a new text outside any quotation is still styled.
+// 477 T69: an EDIT whose new text sits inside a quotation in its file keeps the source's spelling - the house style stops at the
+// quotation the file holds around it, not only at one the new text carries itself (`centre` in Ng 1980's quoted sentence, 0354's
+// notes, was written back as `center`); a new text outside any quotation is still styled.
 #[test]
 fn a_quoted_source_s_spelling_is_kept_where_the_file_quotes_it() {
     let root = record("apply-edits-quoted");
@@ -303,7 +303,7 @@ fn a_modal_form_edit_keeps_what_research_fixed() {
     assert!(missing.stdout.contains("REFUSED - no file"));
 }
 
-/// The registry's fragments the record-format prepass assembles (the testkit's registry has neither front nor tail).
+// The registry's fragments the record-format prepass assembles (the testkit's registry has neither front nor tail).
 pub(super) fn assemblable(root: &Path) {
     put(root, "research/sources/_front.html", "<h1>Sources</h1>\n");
     put(root, "research/sources/_tail.html", "\n");
@@ -315,8 +315,8 @@ pub(super) fn assemblable(root: &Path) {
     let _ = std::fs::remove_file(root.join("research/sources/010-works-cited/README.md"));
 }
 
-/// A reply holding an EDIT line the parser cannot read is refused whole, the line and the form named, and nothing of it applied -
-/// never its readable blocks applied and the unread one dropped (feature 451 T195, gap audit item 12a).
+// A reply holding an EDIT line the parser cannot read is refused whole, the line and the form named, and nothing of it applied -
+// never its readable blocks applied and the unread one dropped (feature 451 T195, gap audit item 12a).
 #[test]
 fn a_reply_with_an_unread_edit_is_refused_and_applies_nothing() {
     let root = record("apply-edits-unread");

@@ -78,8 +78,8 @@ fn the_sessions_json_names_it_else_and_a_derived_name_is_the_mirrors() {
         .is_none());
 }
 
-/// The mirror is the main checkout (463 D2; 476 T03, step 11's unit R-G1): from the checkout itself and from any of its trees under
-/// `.worktrees/`; with no work tree, the tree the guard runs from.
+// The mirror is the main checkout (463 D2; 476 T03, step 11's unit R-G1): from the checkout itself and from any of its trees under
+// `.worktrees/`; with no work tree, the tree the guard runs from.
 #[test]
 fn the_mirror_is_the_checkout_from_any_tree_of_it() {
     let checkout = crate::checks::testkit::new_layout("guard-session-main", true);
@@ -140,9 +140,9 @@ fn the_gms_messages_are_read_once_and_the_rename_a_line_at_a_time() {
     assert!(session(&d, &d, "/no/such", "x").gm_messages().is_empty());
 }
 
-/// The guard log's name as `guard_log` took it from `clone-resolve.sh resolve`'s text (feature 449 T143): the claim map's last line after
-/// its last `/`, a NUL dropped and a byte that is not UTF-8 Python's surrogate, nothing for a map that cannot be read - while the clone
-/// itself still resolves as it did.
+// The guard log's name as `guard_log` took it from `clone-resolve.sh resolve`'s text (feature 449 T143): the claim map's last line after
+// its last `/`, a NUL dropped and a byte that is not UTF-8 Python's surrogate, nothing for a map that cannot be read - while the clone
+// itself still resolves as it did.
 #[test]
 fn the_logs_name_is_the_last_line_of_the_claim_maps_text() {
     let d = scratch("map-text");
@@ -188,8 +188,8 @@ fn a_map_that_cannot_be_read_names_nothing() {
     std::fs::set_permissions(map.join("sid"), std::fs::Permissions::from_mode(0o644)).unwrap();
 }
 
-/// What the Python's lookup did with odd records (feature 449 T143): a title or name that is not a string named by its `str()`, a dot
-/// file not globbed, `\r` a line's end, Python's whitespace in the kebab case, and a record that is no dict ending the lookup.
+// What the Python's lookup did with odd records (feature 449 T143): a title or name that is not a string named by its `str()`, a dot
+// file not globbed, `\r` a line's end, Python's whitespace in the kebab case, and a record that is no dict ending the lookup.
 #[test]
 fn the_name_sources_read_as_the_python_read_them() {
     let d = scratch("odd-names");
@@ -296,8 +296,8 @@ fn a_cwd_that_is_no_directory_has_no_top() {
     }
 }
 
-/// Feature 451 T385: the transcript is read from its end, so a line that is no JSON object standing BEFORE the last good record no
-/// longer ends the lookup; one standing after it still does, as the forward read's did.
+// Feature 451 T385: the transcript is read from its end, so a line that is no JSON object standing BEFORE the last good record no
+// longer ends the lookup; one standing after it still does, as the forward read's did.
 #[test]
 fn a_line_that_is_no_object_ends_the_lookup_only_after_the_last_good_record() {
     let d = scratch("no-object-before");
@@ -323,7 +323,7 @@ fn a_line_that_is_no_object_ends_the_lookup_only_after_the_last_good_record() {
     assert_eq!(named("[\"custom-title\"]\n"), "");
 }
 
-/// What a lookup found, as text a test can compare.
+// What a lookup found, as text a test can compare.
 fn said(f: &Found) -> String {
     match f {
         Found::Name((n, _)) => format!("name:{n}"),
@@ -332,8 +332,8 @@ fn said(f: &Found) -> String {
     }
 }
 
-/// The read before feature 451 T385, kept as the oracle: every line from the transcript's start, the last record winning and a
-/// line that is no object ending the lookup wherever it stands.
+// The read before feature 451 T385, kept as the oracle: every line from the transcript's start, the last record winning and a
+// line that is no object ending the lookup wherever it stands.
 fn forward(text: &[u8]) -> String {
     let mut last = "nothing".to_owned();
     for part in text.split(|b| matches!(*b, b'\n' | b'\r')) {
@@ -346,9 +346,9 @@ fn forward(text: &[u8]) -> String {
     last
 }
 
-/// Read backward at every block size from one byte to past the file's length, the name is the forward read's: a record split across
-/// a block's edge at each of its bytes, a character split, a transcript shorter than a block, one with no record, an empty one, and
-/// a last line with no newline - whole, or still being written.
+// Read backward at every block size from one byte to past the file's length, the name is the forward read's: a record split across
+// a block's edge at each of its bytes, a character split, a transcript shorter than a block, one with no record, an empty one, and
+// a last line with no newline - whole, or still being written.
 #[test]
 fn the_title_read_backward_is_the_forward_reads_at_every_block_size() {
     let d = scratch("backward");
@@ -423,14 +423,14 @@ fn the_title_read_backward_is_the_forward_reads_at_every_block_size() {
     );
 }
 
-/// A transcript that stands and cannot be read gives no name, as one that cannot be opened: a directory opens and its read fails.
+// A transcript that stands and cannot be read gives no name, as one that cannot be opened: a directory opens and its read fails.
 #[test]
 fn a_transcript_that_cannot_be_read_ends_the_lookup() {
     let d = scratch("unreadable");
     assert!(last_title(&mut std::fs::File::open(&*d).unwrap(), 8).is_err());
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common` (`gitdir` and `commondir`, as git writes them).
+// A worktree at `tree` of the repository whose common directory is `common` (`gitdir` and `commondir`, as git writes them).
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -439,9 +439,9 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-/// Feature 463 T003 (D2, D3): in the develop branch layout a tree is `<checkout>/.worktrees/<role>`, so the mirror is the common
-/// directory's parent, never the tree's top; and once the registry names the coordinator's tree, the name routing answers it
-/// before the claim map.
+// Feature 463 T003 (D2, D3): in the develop branch layout a tree is `<checkout>/.worktrees/<role>`, so the mirror is the common
+// directory's parent, never the tree's top; and once the registry names the coordinator's tree, the name routing answers it
+// before the claim map.
 #[test]
 fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordinator() {
     let d = scratch("layout");
@@ -497,8 +497,8 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     assert!(none.clone_dir().is_none());
 }
 
-/// Feature 463 T75: the guard log's name follows `clone_dir` - the claim map's (or the name's) clone while the registry names no
-/// coordinator, the coordinator's tree's own name once it does, for a claimed session and an unnamed one alike; no id, no name.
+// Feature 463 T75: the guard log's name follows `clone_dir` - the claim map's (or the name's) clone while the registry names no
+// coordinator, the coordinator's tree's own name once it does, for a claimed session and an unnamed one alike; no id, no name.
 #[test]
 fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
     let d = scratch("layout-name");

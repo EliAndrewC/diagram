@@ -1,4 +1,4 @@
-//! No tool lands recording none of its runs; `tests/hooks/test-check-tool-signals.sh` is the end-to-end suite.
+// No tool lands recording none of its runs; `tests/hooks/test-check-tool-signals.sh` is the end-to-end suite.
 
 use std::path::Path;
 

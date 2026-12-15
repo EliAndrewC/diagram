@@ -1,13 +1,13 @@
-//! 477 T481, RED FIRST: a snapshot of `staging` whose lane eject (`eject: revert <feature> <tasks> (<sha>) ...`) reverts a hand-in
-//! `develop` already holds - lane-446's ejects of 477 T461, T440 and T464, ticked onto develop by check-2518 - is held red with one
-//! owed line naming the task and its files, `develop` unmoved and nothing ejected; the files put back on `staging` move it.
+// 477 T481, RED FIRST: a snapshot of `staging` whose lane eject (`eject: revert <feature> <tasks> (<sha>) ...`) reverts a hand-in
+// `develop` already holds - lane-446's ejects of 477 T461, T440 and T464, ticked onto develop by check-2518 - is held red with one
+// owed line naming the task and its files, `develop` unmoved and nothing ejected; the files put back on `staging` move it.
 
 use super::*;
 
 use crate::snapshot::REVERTS;
 
 impl World {
-    /// A commit on `staging`'s tip writing `files` (a `None` text removes the file) under `msg`, `staging` moved to it.
+    // A commit on `staging`'s tip writing `files` (a `None` text removes the file) under `msg`, `staging` moved to it.
     fn on_staging(&self, files: &[(&str, Option<&str>)], msg: &str) -> String {
         let side = self.root.with_file_name("hand");
         if !side.is_dir() {
@@ -104,9 +104,9 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-/// An eject of a hand-in `develop` never took (the usual eject, of a red snapshot's own change) holds nothing; a reverted file a
-/// later commit edits again is held while a line the hand-in added is missing (the plan review of 477 T481), and moves once the
-/// hand-in's lines stand again beside the edit.
+// An eject of a hand-in `develop` never took (the usual eject, of a red snapshot's own change) holds nothing; a reverted file a
+// later commit edits again is held while a line the hand-in added is missing (the plan review of 477 T481), and moves once the
+// hand-in's lines stand again beside the edit.
 #[test]
 fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held() {
     let w = World::new("check-reverts-not");
@@ -143,8 +143,8 @@ fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held(
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-/// A hand-in that only removed lines, its eject putting them back and a later commit editing the file: held while the removed run
-/// stands again with its neighbors (the plan review of 477 T481, round 2), moved once it is gone.
+// A hand-in that only removed lines, its eject putting them back and a later commit editing the file: held while the removed run
+// stands again with its neighbors (the plan review of 477 T481, round 2), moved once it is gone.
 #[test]
 fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
     let w = World::new("check-reverts-removed");
@@ -170,10 +170,10 @@ fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-/// 477 T551, RED FIRST: an eject a later repair of the same task in the same snapshot cancels - lane-484's eject of 486 T12
-/// (afc8c82b28) and r526's re-apply (b9a5d2b6e2), which mended the hand-in's code (a line it added changed) - does not refuse;
-/// the net change against `develop` of the eject's files is written to the attempt as information. A repair a later eject reverts
-/// cancels nothing.
+// 477 T551, RED FIRST: an eject a later repair of the same task in the same snapshot cancels - lane-484's eject of 486 T12
+// (afc8c82b28) and r526's re-apply (b9a5d2b6e2), which mended the hand-in's code (a line it added changed) - does not refuse;
+// the net change against `develop` of the eject's files is written to the attempt as information. A repair a later eject reverts
+// cancels nothing.
 #[test]
 fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
     let w = World::new("check-reverts-repaired");

@@ -1,37 +1,37 @@
-//! `l7r-gate builder-tree layout move park` and `layout restore park` (`make layout-move STEP=park`, `make layout-restore STEP=park`)
-//! and `make layout-check STEP=park`'s list (feature 463 T120, step 6's unit M3a; step 12's unit V3 counts the move its job (1); plan
-//! D6, D8): THE SESSION CLONE PARKED, and its inverse on the same world. Not `builder_tree/park.rs`, the pool's own.
-//!
-//! The clone is the one the cutover moved out of: the `clone` of the last cutover `layout` line on the checkout's lane log (the log
-//! the cutover moved there, as T119's restore reads it), or, run from the clone, its own. [`grounds`] are step 12's precondition:
-//! the command run from a tree of the main checkout (the park removes the clone, so the clone is no place to run it from); the
-//! clone named; not parked already; the cutover's parked-pending marker in the clone; the clone's tree and each old worktree of it
-//! clean (`git status --porcelain`), a tree gone from disk named for `git worktree prune`; and every commit tip of the clone - each
-//! ref, each entry of its stash list (T189) and each worktree's HEAD - reachable from a ref of the main checkout (`git rev-list --not --glob=refs/*`, its remote-tracking
-//! refs standing for `origin` as last fetched). A clone of `.clones/` other than this one is no ground: one the GM has not ruled on
-//! is left standing (D8) and the list says so; parking the pages clone and the rest are step 12's run, V3's jobs (2) and (3).
-//!
-//! THE MOVE refuses, nothing written, while any ground does not stand (the form of the other steps' refusals); else, under the pool's
-//! lock of the checkout's common directory: (1) the park's record written, `<checkout>/.worktrees/.parked/<clone>.json` - the clone,
-//! the parked `.git`, each old tree's path, commit and branch - before anything is removed, so a move stopped part way is restored
-//! from it; (2) each old worktree removed from the clone, `git worktree remove` unforced (clean by the grounds), its build cache left
-//! to the sweep's dead-tree rule (V3's job (2)); (3) the clone's `.git` renamed to `<checkout>/.worktrees/.parked/<clone>.git`; (4) the
-//! clone's directory removed; (5) one `layout` line on the checkout's lane log. A step that fails stops the move there, said on the
-//! `layout` line, and the reply names the restore.
-//!
-//! THE RESTORE (step 12's rollback) reads the record. It is refused, nothing written, where there is no record, where neither the
-//! clone's `.git` nor the parked one stands, where the parked `.git` is to go back and the clone's path stands not empty, or where a
-//! tree's path stands and is no worktree of the clone. Else, under the same lock: the parked `.git` renamed back to `<clone>/.git` and
-//! its files checked out at its HEAD (`git reset --hard`, the index it kept); each old tree made again at its commit (`git worktree
-//! add`, on its branch where it held one and the branch stands, else detached), a tree that stands already left; each one's build
-//! cache counted warm or COLD (cold caches, counted: step 12's rollback); the record removed; one `layout` line. A clone restored
-//! whose `.git` still stands or a tree still standing is left, so a restore after a move stopped part way finishes it. Step 11 not
-//! yet run (steps 12 and 13 run before it since 2026-12-05), the tools still read the old shape: step 8's restore follows directly -
-//! said, not done.
-//!
-//! AFTER STEP 13 (463 T194): step 13 deletes the parked `.git`, the record and `.parked/` by hand, writing no line. Where the park's
-//! last `layout` line is a move that did not stop and none of the three stands, the check reads the park done and deleted - one NOT,
-//! so the move still refuses - and lists no action, and the restore refuses saying so, in place of reading as if the park never ran.
+// `l7r-gate builder-tree layout move park` and `layout restore park` (`make layout-move STEP=park`, `make layout-restore STEP=park`)
+// and `make layout-check STEP=park`'s list (feature 463 T120, step 6's unit M3a; step 12's unit V3 counts the move its job (1); plan
+// D6, D8): THE SESSION CLONE PARKED, and its inverse on the same world. Not `builder_tree/park.rs`, the pool's own.
+//
+// The clone is the one the cutover moved out of: the `clone` of the last cutover `layout` line on the checkout's lane log (the log
+// the cutover moved there, as T119's restore reads it), or, run from the clone, its own. [`grounds`] are step 12's precondition:
+// the command run from a tree of the main checkout (the park removes the clone, so the clone is no place to run it from); the
+// clone named; not parked already; the cutover's parked-pending marker in the clone; the clone's tree and each old worktree of it
+// clean (`git status --porcelain`), a tree gone from disk named for `git worktree prune`; and every commit tip of the clone - each
+// ref, each entry of its stash list (T189) and each worktree's HEAD - reachable from a ref of the main checkout (`git rev-list --not --glob=refs/*`, its remote-tracking
+// refs standing for `origin` as last fetched). A clone of `.clones/` other than this one is no ground: one the GM has not ruled on
+// is left standing (D8) and the list says so; parking the pages clone and the rest are step 12's run, V3's jobs (2) and (3).
+//
+// THE MOVE refuses, nothing written, while any ground does not stand (the form of the other steps' refusals); else, under the pool's
+// lock of the checkout's common directory: (1) the park's record written, `<checkout>/.worktrees/.parked/<clone>.json` - the clone,
+// the parked `.git`, each old tree's path, commit and branch - before anything is removed, so a move stopped part way is restored
+// from it; (2) each old worktree removed from the clone, `git worktree remove` unforced (clean by the grounds), its build cache left
+// to the sweep's dead-tree rule (V3's job (2)); (3) the clone's `.git` renamed to `<checkout>/.worktrees/.parked/<clone>.git`; (4) the
+// clone's directory removed; (5) one `layout` line on the checkout's lane log. A step that fails stops the move there, said on the
+// `layout` line, and the reply names the restore.
+//
+// THE RESTORE (step 12's rollback) reads the record. It is refused, nothing written, where there is no record, where neither the
+// clone's `.git` nor the parked one stands, where the parked `.git` is to go back and the clone's path stands not empty, or where a
+// tree's path stands and is no worktree of the clone. Else, under the same lock: the parked `.git` renamed back to `<clone>/.git` and
+// its files checked out at its HEAD (`git reset --hard`, the index it kept); each old tree made again at its commit (`git worktree
+// add`, on its branch where it held one and the branch stands, else detached), a tree that stands already left; each one's build
+// cache counted warm or COLD (cold caches, counted: step 12's rollback); the record removed; one `layout` line. A clone restored
+// whose `.git` still stands or a tree still standing is left, so a restore after a move stopped part way finishes it. Step 11 not
+// yet run (steps 12 and 13 run before it since 2026-12-05), the tools still read the old shape: step 8's restore follows directly -
+// said, not done.
+//
+// AFTER STEP 13 (463 T194): step 13 deletes the parked `.git`, the record and `.parked/` by hand, writing no line. Where the park's
+// last `layout` line is a move that did not stop and none of the three stands, the check reads the park done and deleted - one NOT,
+// so the move still refuses - and lists no action, and the restore refuses saying so, in place of reading as if the park never ran.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -46,10 +46,10 @@ use super::trees::common_of;
 use super::{canonical, git_in, short, Ground, World};
 use crate::reply;
 
-/// The directory under `.worktrees/` the parked repositories stand in (step 12: `/diagram/.worktrees/.parked/<clone>.git`).
+// The directory under `.worktrees/` the parked repositories stand in (step 12: `/diagram/.worktrees/.parked/<clone>.git`).
 pub(crate) const PARKED: &str = ".parked";
 
-/// An old worktree of the clone: its path, its HEAD, its branch (`refs/heads/<name>`) where it holds one.
+// An old worktree of the clone: its path, its HEAD, its branch (`refs/heads/<name>`) where it holds one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Old {
     tree: PathBuf,
@@ -57,7 +57,7 @@ struct Old {
     branch: Option<String>,
 }
 
-/// The park's world: the checkout's common directory, the clone, where its `.git` is parked and the record.
+// The park's world: the checkout's common directory, the clone, where its `.git` is parked and the record.
 struct Park {
     dest: PathBuf,
     clone: PathBuf,
@@ -86,7 +86,7 @@ impl Park {
     }
 }
 
-/// The clone the cutover moved out of, and whether this run stands in it (the module's doc); the refusal's text where none is named.
+// The clone the cutover moved out of, and whether this run stands in it (the module's doc); the refusal's text where none is named.
 fn clone_of(w: &World) -> Result<(PathBuf, bool), String> {
     let dest = common_of(w);
     if canonical(&dest) != canonical(&w.common) {
@@ -107,7 +107,7 @@ fn clone_of(w: &World) -> Result<(PathBuf, bool), String> {
         })
 }
 
-/// The worktrees `git --git-dir <git> worktree list` names, the first (the clone's own) apart: (the clone's HEAD, the old trees).
+// The worktrees `git --git-dir <git> worktree list` names, the first (the clone's own) apart: (the clone's HEAD, the old trees).
 fn listed(w: &World, git: &Path) -> (Option<String>, Vec<Old>) {
     let text = git_in(
         &w.checkout,
@@ -138,8 +138,8 @@ fn listed(w: &World, git: &Path) -> (Option<String>, Vec<Old>) {
     (own, all)
 }
 
-/// Every commit tip of the clone - each ref, each entry of its stash list (its reflog: `refs/stash` names only the top, 463 T189)
-/// and each worktree's HEAD - by commit, with the names that point at it.
+// Every commit tip of the clone - each ref, each entry of its stash list (its reflog: `refs/stash` names only the top, 463 T189)
+// and each worktree's HEAD - by commit, with the names that point at it.
 fn tips(w: &World, park: &Park, own: Option<&str>, olds: &[Old]) -> Vec<(String, Vec<String>)> {
     let git = park.git_dir().to_string_lossy().into_owned();
     let refs = git_in(
@@ -197,7 +197,7 @@ fn tips(w: &World, park: &Park, own: Option<&str>, olds: &[Old]) -> Vec<(String,
     out
 }
 
-/// `shas` reached from no ref of the checkout: one `rev-list` over them all, then one a commit only where that finds any.
+// `shas` reached from no ref of the checkout: one `rev-list` over them all, then one a commit only where that finds any.
 fn unreached<'a>(w: &World, tips: &'a [(String, Vec<String>)]) -> Vec<&'a (String, Vec<String>)> {
     let none = |shas: &[&str]| {
         let mut args = vec!["rev-list", "--count"];
@@ -212,9 +212,9 @@ fn unreached<'a>(w: &World, tips: &'a [(String, Vec<String>)]) -> Vec<&'a (Strin
     tips.iter().filter(|(s, _)| !none(&[s.as_str()])).collect()
 }
 
-/// THE PARK DONE AND DELETED (463 T194): the time of the park's last `layout` line on the checkout's lane log where that line is a
-/// move that did not stop and neither the clone, its parked `.git` nor its record stands - step 13 deleted the park by hand, no
-/// command writing a line for it, so this is the one shape the world is left in.
+// THE PARK DONE AND DELETED (463 T194): the time of the park's last `layout` line on the checkout's lane log where that line is a
+// move that did not stop and neither the clone, its parked `.git` nor its record stands - step 13 deleted the park by hand, no
+// command writing a line for it, so this is the one shape the world is left in.
 fn deleted(park: &Park) -> Option<String> {
     if park.clone.exists() || park.parked.exists() || park.record.exists() {
         return None;
@@ -229,15 +229,15 @@ fn deleted(park: &Park) -> Option<String> {
         .then(|| last["utc"].as_str().unwrap_or_default().to_owned())
 }
 
-/// The words a deleted park is read by (463 T194): the check's, the move's refusal and the restore's.
+// The words a deleted park is read by (463 T194): the check's, the move's refusal and the restore's.
 const DELETED: &str = "step 12 is done and step 13 deleted its park";
 
-/// `n` thing`s`.
+// `n` thing`s`.
 fn plural(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
-/// EVERY PRECONDITION of the park, in order (the module's doc).
+// EVERY PRECONDITION of the park, in order (the module's doc).
 pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     let mut out = Vec::new();
     let (clone, from_clone) = match clone_of(w) {
@@ -340,7 +340,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     out
 }
 
-/// The trees the park removes: the clone's and each old one's, each on disk and clean - one ground where all are, else one each.
+// The trees the park removes: the clone's and each old one's, each on disk and clean - one ground where all are, else one each.
 fn clean_grounds(park: &Park, olds: &[Old]) -> Vec<Ground> {
     let mut unclean = Vec::new();
     for at in std::iter::once(&park.clone).chain(olds.iter().map(|o| &o.tree)) {
@@ -379,7 +379,7 @@ fn clean_grounds(park: &Park, olds: &[Old]) -> Vec<Ground> {
     unclean
 }
 
-/// EVERY ACTION the park would take, in order (the module's doc).
+// EVERY ACTION the park would take, in order (the module's doc).
 pub(crate) fn actions(w: &World) -> Vec<String> {
     let Ok((clone, _)) = clone_of(w) else {
         return vec!["nothing: no clone is named to park".to_owned()];
@@ -434,7 +434,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
     out
 }
 
-/// The `layout` line on the checkout's lane log, and the line saying so.
+// The `layout` line on the checkout's lane log, and the line saying so.
 fn logged(park: &Park, env: &Env, verb: &str, line: &Value) -> String {
     let mut fields =
         json!({"verb": verb, "step": "park", "clone": park.clone, "parked": park.parked});
@@ -450,15 +450,15 @@ fn logged(park: &Park, env: &Env, verb: &str, line: &Value) -> String {
     }
 }
 
-/// `path`'s parent made and `text` written to it.
+// `path`'s parent made and `text` written to it.
 fn write(path: &Path, text: &str) -> Result<(), String> {
     let made = path.parent().map_or(Ok(()), std::fs::create_dir_all);
     made.and_then(|()| std::fs::write(path, text))
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// `git -C <dir> <args>`, its stderr the error where it did not exit 0; a git that did not start said by the crate's one
-/// [`crate::unstarted`] (no test can fail a start - lane-96's coverage, 463 T134).
+// `git -C <dir> <args>`, its stderr the error where it did not exit 0; a git that did not start said by the crate's one
+// [`crate::unstarted`] (no test can fail a start - lane-96's coverage, 463 T134).
 fn git_ok(dir: &Path, args: &[&str]) -> Result<(), String> {
     let o = crate::unstarted(
         crate::git_out(dir, args),
@@ -474,7 +474,7 @@ fn git_ok(dir: &Path, args: &[&str]) -> Result<(), String> {
     ))
 }
 
-/// The move's steps, each said in `done` (the module's doc).
+// The move's steps, each said in `done` (the module's doc).
 fn park_steps(
     w: &World,
     park: &Park,
@@ -520,7 +520,7 @@ fn park_steps(
     Ok(())
 }
 
-/// `layout move park` (the module's doc).
+// `layout move park` (the module's doc).
 pub(crate) fn r#move(p: &Pool, env: &Env) -> Reply {
     let w = World::of(p, env);
     let not: Vec<_> = grounds(&w)
@@ -567,7 +567,7 @@ pub(crate) fn r#move(p: &Pool, env: &Env) -> Reply {
     }
 }
 
-/// The record's old trees.
+// The record's old trees.
 fn recorded(record: &Value) -> Vec<Old> {
     record["trees"]
         .as_array()
@@ -581,7 +581,7 @@ fn recorded(record: &Value) -> Vec<Old> {
         .collect()
 }
 
-/// WHAT HOLDS THE RESTORE: each ground that does not stand (the module's doc).
+// WHAT HOLDS THE RESTORE: each ground that does not stand (the module's doc).
 fn restore_grounds(w: &World, park: &Park, olds: &[Old]) -> Vec<String> {
     let mut held = Vec::new();
     let back = !park.git_dir().exists();
@@ -617,7 +617,7 @@ fn restore_grounds(w: &World, park: &Park, olds: &[Old]) -> Vec<String> {
     held
 }
 
-/// The restore's steps, each said in `done` (the module's doc); the old trees made again and how many of their caches are cold.
+// The restore's steps, each said in `done` (the module's doc); the old trees made again and how many of their caches are cold.
 fn restore_steps(
     w: &World,
     park: &Park,
@@ -703,7 +703,7 @@ fn restore_steps(
     Ok((made, cold))
 }
 
-/// `layout restore park` (the module's doc).
+// `layout restore park` (the module's doc).
 pub(crate) fn restore(p: &Pool, env: &Env) -> Reply {
     let w = World::of(p, env);
     let clone = match clone_of(&w) {

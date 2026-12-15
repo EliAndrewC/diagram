@@ -1,17 +1,17 @@
-//! THE REPAIR'S HAND-IN OWES ITS REVIEW AGAIN (feature 461 T136, plan D21 step 3's rule (iv)): a change ejected by a revert keeps its
-//! record - its plan section stands on the branch (D21 step 3) - so its repair's builder could hand in the reverted code's section
-//! and its verdict unchanged. The first pass refuses a hand-in of a task whose newest EARLIER hand-in the lane's log reads ejected
-//! (`l7r_shared::lane_log::ejected_task`, asked of the pool's log without this hand-in, which is not yet on it) while the task's plan
-//! section in the applied tree is that ejected commit's, unchanged; a changed section's verdict is void by its text (the review
-//! record's own rule), so no verdict given to the reverted code passes the repair's.
-//!
-//! A task whose procedure replaces the plan review (485 T19) is asked of its close-out instead ([`close_out_again`]): its section is a
-//! stub, never rewritten, and the procedure's close-out stands for its review.
-//!
-//! Asked only at the builder's review tier (`review-tier` = `builder`, 461 T171): past it no builder writes a plan section, the
-//! repair's review is the tier's batched one over its own `Decisions:` list, and an unchanged stub would refuse every repair - a
-//! decision where D21 is silent, the easier route that keeps the rule's purpose. Asked at `hand-in-base` `staged` too, beside the
-//! record's and the Decisions list's asks, being the commit's own.
+// THE REPAIR'S HAND-IN OWES ITS REVIEW AGAIN (feature 461 T136, plan D21 step 3's rule (iv)): a change ejected by a revert keeps its
+// record - its plan section stands on the branch (D21 step 3) - so its repair's builder could hand in the reverted code's section
+// and its verdict unchanged. The first pass refuses a hand-in of a task whose newest EARLIER hand-in the lane's log reads ejected
+// (`l7r_shared::lane_log::ejected_task`, asked of the pool's log without this hand-in, which is not yet on it) while the task's plan
+// section in the applied tree is that ejected commit's, unchanged; a changed section's verdict is void by its text (the review
+// record's own rule), so no verdict given to the reverted code passes the repair's.
+//
+// A task whose procedure replaces the plan review (485 T19) is asked of its close-out instead ([`close_out_again`]): its section is a
+// stub, never rewritten, and the procedure's close-out stands for its review.
+//
+// Asked only at the builder's review tier (`review-tier` = `builder`, 461 T171): past it no builder writes a plan section, the
+// repair's review is the tier's batched one over its own `Decisions:` list, and an unchanged stub would refuse every repair - a
+// decision where D21 is silent, the easier route that keeps the rule's purpose. Asked at `hand-in-base` `staged` too, beside the
+// record's and the Decisions list's asks, being the commit's own.
 
 use std::path::Path;
 
@@ -21,8 +21,8 @@ use l7r_shared::speckit::archive::plan_parts;
 
 use super::Asked;
 
-/// Whether `task`'s section of the plan `now` is `then`'s, unchanged (whitespace at its ends aside): none in `then` is no section to
-/// carry, never unchanged.
+// Whether `task`'s section of the plan `now` is `then`'s, unchanged (whitespace at its ends aside): none in `then` is no section to
+// carry, never unchanged.
 #[must_use]
 pub(super) fn unchanged(now: &str, then: &str, task: &str) -> bool {
     let of = |text: &str| task_sections(text).remove(task);
@@ -32,10 +32,10 @@ pub(super) fn unchanged(now: &str, then: &str, task: &str) -> bool {
     }
 }
 
-/// Rule (iv) of a task whose procedure replaces the plan review (485 T19; 483 T59's repair r488, 2026-12-13): its section is a stub
-/// the repair never rewrites, and its review is the procedure's close-out, which follows the hand-in - so a close-out row standing at
-/// the repair's hand-in (`task` of the feature's directory `d`, named `name`) was given to the ejected change's code: the reason it
-/// is owed again; none recorded, none, the tick holding the task until its close-out is.
+// Rule (iv) of a task whose procedure replaces the plan review (485 T19; 483 T59's repair r488, 2026-12-13): its section is a stub
+// the repair never rewrites, and its review is the procedure's close-out, which follows the hand-in - so a close-out row standing at
+// the repair's hand-in (`task` of the feature's directory `d`, named `name`) was given to the ejected change's code: the reason it
+// is owed again; none recorded, none, the tick holding the task until its close-out is.
 fn close_out_again(d: &Path, name: &str, task: &str) -> Option<String> {
     if l7r_gate_plan::plan::procedure_owed(d, task).is_some() {
         return None;
@@ -44,8 +44,8 @@ fn close_out_again(d: &Path, name: &str, task: &str) -> Option<String> {
     Some(format!("{task} runs a procedure that replaces the plan review: its close-out row in {record} was given to the ejected change's code, so the repair owes the procedure's close-out again - drop the row (jq 'del(.tasks.{task})' {record} > {record}.new && mv {record}.new {record}), run make builder-done again, and the session runs the close-out after the hand-in"))
 }
 
-/// Rule (iv)'s reason for `asked`, the feature's spec directory `d` in the applied tree, or none; `at_builder` the review tier's
-/// reading.
+// Rule (iv)'s reason for `asked`, the feature's spec directory `d` in the applied tree, or none; `at_builder` the review tier's
+// reading.
 pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<String> {
     if !at_builder {
         return None;

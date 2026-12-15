@@ -1,13 +1,13 @@
-//! PROCESS: `FEATURE_FILED_WITH_GM_APPROVAL`
-//!
-//! `feature-approval-hooks` (feature 377; ported from the shell of the same name and the staging half of `lib/hm_approval.py`, feature 449
-//! T025): A NEW SPEC-KIT FEATURE IS FILED ONLY WITH THE GM'S APPROVAL (the GM, 2026-10-10: "spec kit features should not be filed without my
-//! explicit approval"). The `spec.md` of a new feature numbered 377 or above carries `**Approved**: the GM, YYYY-MM-DD, "<his words>"`, the
-//! quote three words or more and found in a message he wrote in this session. A push may not land a closed feature open, nor hide a task
-//! under a closed status line, without the same. There is no escape: the GM's approval is the way through.
-//!
-//! Plan T025's decisions: (a) the staging check in-process; (b) the push's check in-process too, a past revision read through git; (c) the library stays for its
-//! other importers until T051.
+// PROCESS: `FEATURE_FILED_WITH_GM_APPROVAL`
+//
+// `feature-approval-hooks` (feature 377; ported from the shell of the same name and the staging half of `lib/hm_approval.py`, feature 449
+// T025): A NEW SPEC-KIT FEATURE IS FILED ONLY WITH THE GM'S APPROVAL (the GM, 2026-10-10: "spec kit features should not be filed without my
+// explicit approval"). The `spec.md` of a new feature numbered 377 or above carries `**Approved**: the GM, YYYY-MM-DD, "<his words>"`, the
+// quote three words or more and found in a message he wrote in this session. A push may not land a closed feature open, nor hide a task
+// under a closed status line, without the same. There is no escape: the GM's approval is the way through.
+//
+// Plan T025's decisions: (a) the staging check in-process; (b) the push's check in-process too, a past revision read through git; (c) the library stays for its
+// other importers until T051.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -27,7 +27,7 @@ use crate::state::field;
 use crate::tool::{ask, ask_gate_within, Said};
 use crate::transcript::norm;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "feature-approval-hooks",
     events: &["PreToolUse"],
@@ -36,7 +36,7 @@ pub const GUARD: Guard = Guard {
 };
 
 pub const FIRST: u32 = 377;
-/// The approval line's form, for a refusal to print.
+// The approval line's form, for a refusal to print.
 pub const FORM: &str = "**Approved**: the GM, YYYY-MM-DD, \"<the GM's words, verbatim>\"";
 const MIN_WORDS: usize = 3;
 const STANDING: &str =
@@ -74,7 +74,7 @@ fn git(repo: &str, args: &[&str]) -> Said {
     ask(Path::new("."), "git", &all, "")
 }
 
-/// The quotes of every approval line in a spec's text.
+// The quotes of every approval line in a spec's text.
 fn quotes(text: &str) -> Vec<String> {
     LINE.captures_iter(text)
         .map_while(Result::ok)
@@ -86,8 +86,8 @@ fn long_enough(q: &str) -> bool {
     norm(q).split(' ').count() >= MIN_WORDS
 }
 
-/// spec-lint's check 6, the push's backstop (feature 377): nothing when the text holds a well-formed approval line, else `no-line` or
-/// `short`. The transcript the commit guard also reads is not there at the push.
+// spec-lint's check 6, the push's backstop (feature 377): nothing when the text holds a well-formed approval line, else `no-line` or
+// `short`. The transcript the commit guard also reads is not there at the push.
 #[must_use]
 pub fn form_problem(text: &str) -> &'static str {
     let found = quotes(text);
@@ -100,7 +100,7 @@ pub fn form_problem(text: &str) -> &'static str {
     }
 }
 
-/// Nothing when the spec's approval stands, else `no-line`, `short` or `not-found`.
+// Nothing when the spec's approval stands, else `no-line`, `short` or `not-found`.
 #[must_use]
 pub fn problem(text: &str, messages: &[String]) -> &'static str {
     let found = quotes(text);
@@ -121,7 +121,7 @@ pub fn problem(text: &str, messages: &[String]) -> &'static str {
     }
 }
 
-/// Is this `specs/NNN-slug/spec.md` a new feature, rather than one HEAD holds, at this path or renumbered?
+// Is this `specs/NNN-slug/spec.md` a new feature, rather than one HEAD holds, at this path or renumbered?
 pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     if git(top, &["cat-file", "-e", &format!("HEAD:{rel}")]).ok()
         || git(top, &["cat-file", "-e", &format!("MERGE_HEAD:{rel}")]).ok()
@@ -147,7 +147,7 @@ pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     })
 }
 
-/// The file as the command would commit it: the working tree's for `add` and `commit -a`, else the index's.
+// The file as the command would commit it: the working tree's for `add` and `commit -a`, else the index's.
 fn text_of(top: &str, rel: &str, worktree: bool) -> String {
     let on_disk = worktree
         .then(|| std::fs::read(Path::new(top).join(rel)).ok())
@@ -158,16 +158,16 @@ fn text_of(top: &str, rel: &str, worktree: bool) -> String {
     )
 }
 
-/// Does a spec of an issue gm-assistant filed for the GM quote his standing approval (2026-10-18)?
+// Does a spec of an issue gm-assistant filed for the GM quote his standing approval (2026-10-18)?
 pub(crate) fn standing(spec: &str, request: &str) -> bool {
     FILED_FOR_GM.is_match(request).unwrap_or(false)
         && request.contains("**[gm-assistant]**")
         && quotes(spec).iter().any(|q| norm(q).contains(STANDING))
 }
 
-/// (problem, path) for every new feature's spec this command would stage without an approval. `messages` is asked only for a new
-/// spec found (477 T284): the GM's messages are the whole transcript read, 4.2 to 6.9 s a commit on the coordinator's 763 MB one
-/// (2026-12-09), and a commit staging no new feature needs none of them.
+// (problem, path) for every new feature's spec this command would stage without an approval. `messages` is asked only for a new
+// spec found (477 T284): the GM's messages are the whole transcript read, 4.2 to 6.9 s a commit on the coordinator's 763 MB one
+// (2026-12-09), and a commit staging no new feature needs none of them.
 pub(crate) fn judge_staging<'m>(
     cmd: &str,
     base: &str,
@@ -208,7 +208,7 @@ pub(crate) fn judge_staging<'m>(
     out
 }
 
-/// The repository a `sync-with-main.sh done|push` runs in: the last `cd` before it, else the cwd.
+// The repository a `sync-with-main.sh done|push` runs in: the last `cd` before it, else the cwd.
 fn push_repo(cmd: &str, at: usize, base: &str) -> String {
     let last = CD
         .captures_iter(&cmd[..at])
@@ -222,25 +222,25 @@ fn push_repo(cmd: &str, at: usize, base: &str) -> String {
     git(&dest, &["rev-parse", "--show-toplevel"]).out
 }
 
-/// A feature's state at a revision: `make speckit-todo`'s reading of its status line and tasks, and what the guard compares; also
-/// `hm_approval._state_at` for the glyph clock's reopening walk (`l7r-gate reviews`, feature 449 T89, `ask:449-T89-reviews`).
+// A feature's state at a revision: `make speckit-todo`'s reading of its status line and tasks, and what the guard compares; also
+// `hm_approval._state_at` for the glyph clock's reopening walk (`l7r-gate reviews`, feature 449 T89, `ask:449-T89-reviews`).
 pub struct AtRev {
-    /// `closed`, `done - GM review pending` or `open`.
+    // `closed`, `done - GM review pending` or `open`.
     pub state: &'static str,
-    /// The spec's text at the revision.
+    // The spec's text at the revision.
     pub spec: String,
-    /// Its unticked tasks, by id where they have one.
+    // Its unticked tasks, by id where they have one.
     pub open: BTreeSet<String>,
-    /// Whether its status line closes it.
+    // Whether its status line closes it.
     pub status_closed: bool,
-    /// Whether it reads closed only because its close check could not be asked (477 T14).
+    // Whether it reads closed only because its close check could not be asked (477 T14).
     pub unasked: bool,
-    /// Whether it reads closed or pending only because its one open box is the GM review, which only the GM ticks (477 T15).
+    // Whether it reads closed or pending only because its one open box is the GM review, which only the GM ticks (477 T15).
     pub gm_box: bool,
 }
 
-/// What a feature's close check answered (477 T14): an answered empty list passes, an answered list or a raise the check itself reports
-/// owes, and a launcher that timed out, failed or answered no list left it unasked.
+// What a feature's close check answered (477 T14): an answered empty list passes, an answered list or a raise the check itself reports
+// owes, and a launcher that timed out, failed or answered no list left it unasked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Close {
     Passes,
@@ -248,16 +248,16 @@ enum Close {
     Unasked,
 }
 
-/// The close checks asked in this process, by tree and feature directory: a push's base and HEAD, and the glyph clock's walk over a
-/// feature's revisions, ask the same one.
+// The close checks asked in this process, by tree and feature directory: a push's base and HEAD, and the glyph clock's walk over a
+// feature's revisions, ask the same one.
 static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
-/// What `specs/<dir>` of the tree `top` answers its close check, which the state rule asks of a feature whose only open box is the GM
-/// review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
-/// its history, so no revision can answer it, and the guard and `make speckit-todo` then agree on the feature's state (477 T10).
-/// In the gate's process the check it handed in (`speckit::close_check`); in the guard's, the tree's gate launcher's
-/// `close-check --reasons-json`.
+// What `specs/<dir>` of the tree `top` answers its close check, which the state rule asks of a feature whose only open box is the GM
+// review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
+// its history, so no revision can answer it, and the guard and `make speckit-todo` then agree on the feature's state (477 T10).
+// In the gate's process the check it handed in (`speckit::close_check`); in the guard's, the tree's gate launcher's
+// `close-check --reasons-json`.
 fn close_owed(top: &str, dir: &str) -> Close {
     let key = (top.to_owned(), dir.to_owned());
     if let Some(owed) = CLOSE_ASKED.lock().ok().and_then(|m| m.get(&key).copied()) {
@@ -276,10 +276,10 @@ fn close_owed(top: &str, dir: &str) -> Close {
     owed
 }
 
-/// [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher, waited on `limit`.
-/// WHY a launcher that never answers leaves the check unasked, not owed (477 T14): read as owed, a feature whose only open box is the
-/// GM's read open at a push's base whenever the launcher timed out or rebuilt a stale gate, so a task added to the closed feature
-/// passed without the GM's approval, where `make speckit-todo` would have read it closed.
+// [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher, waited on `limit`.
+// WHY a launcher that never answers leaves the check unasked, not owed (477 T14): read as owed, a feature whose only open box is the
+// GM's read open at a push's base whenever the launcher timed out or rebuilt a stale gate, so a task added to the closed feature
+// passed without the GM's approval, where `make speckit-todo` would have read it closed.
 fn owes_close(
     top: &str,
     dir: &str,
@@ -312,7 +312,7 @@ fn owes_close(
     }
 }
 
-/// `specs/<dir>` at `rev` in the repository `top`, or None where it did not exist.
+// `specs/<dir>` at `rev` in the repository `top`, or None where it did not exist.
 #[must_use]
 pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let prefix = format!("specs/{dir}");
@@ -389,9 +389,9 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     })
 }
 
-/// Every feature CLOSED at the push's base and OPEN at HEAD, or with a task hidden under a status that still says closed, unless HEAD's
-/// spec adds an approval the GM wrote in this session (the GM, 2026-10-10). Reopened, worked and closed again within the delta passes.
-/// `messages` is asked only for a reopened feature that adds a quote (477 T284, as [`judge_staging`]).
+// Every feature CLOSED at the push's base and OPEN at HEAD, or with a task hidden under a status that still says closed, unless HEAD's
+// spec adds an approval the GM wrote in this session (the GM, 2026-10-10). Reopened, worked and closed again within the delta passes.
+// `messages` is asked only for a reopened feature that adds a quote (477 T284, as [`judge_staging`]).
 fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
     let base = git(top, &["merge-base", "HEAD", "origin/main"]).out;
     if base.is_empty() {
@@ -450,15 +450,15 @@ fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, 
     out
 }
 
-/// A reopened kind's suffix where the base read closed only because its close check could not be asked (477 T14).
+// A reopened kind's suffix where the base read closed only because its close check could not be asked (477 T14).
 const UNASKED: &str = "-unasked";
 
-/// A reopened kind's suffix where the base read closed or pending only because its one open box was the GM review (477 T15): that box
-/// is the GM's to tick, so the pusher cannot close the feature again; its tasks added can be ticked or removed.
+// A reopened kind's suffix where the base read closed or pending only because its one open box was the GM review (477 T15): that box
+// is the GM's to tick, so the pusher cannot close the feature again; its tasks added can be ticked or removed.
 const GM_BOX: &str = "-gm-box";
 
-/// WHY an unasked close check is kept in the kind, which the guard log records, but no longer said (477 T15): the GM-box reason says
-/// all the reader acts on, and message-check cut the line twice as mechanics.
+// WHY an unasked close check is kept in the kind, which the guard log records, but no longer said (477 T15): the GM-box reason says
+// all the reader acts on, and message-check cut the line twice as mechanics.
 fn why(kind: &str, path: &str) -> String {
     let kind = kind.strip_suffix(UNASKED).unwrap_or(kind);
     let (kind, gm) = kind

@@ -1,18 +1,18 @@
-//! The page writer's cases (feature 449 T150, part A's lockstep): each a function's name and its arguments, once handed to the Python as
-//! JSON too, now to the port's [`super::call::call`] alone, its answer held by `super` (pinned to the Python's, or by its outcome). Aimed at every line a pool sheet's page does not reach: the hamlet vocabulary and its card, the hit
-//! regions and the keep-clear clip on the pool hamlets' own manifests, the town and city counts on the legacy pool's, the merge's tiles,
-//! skips and refusals, the raster's documents and tiles, and the refusals the Python raised.
-//!
-//! Research: the page writer's lockstep cases - NONE: inputs, deciding nothing about a building
+// The page writer's cases (feature 449 T150, part A's lockstep): each a function's name and its arguments, once handed to the Python as
+// JSON too, now to the port's [`super::call::call`] alone, its answer held by `super` (pinned to the Python's, or by its outcome). Aimed at every line a pool sheet's page does not reach: the hamlet vocabulary and its card, the hit
+// regions and the keep-clear clip on the pool hamlets' own manifests, the town and city counts on the legacy pool's, the merge's tiles,
+// skips and refusals, the raster's documents and tiles, and the refusals the Python raised.
+//
+// Research: the page writer's lockstep cases - NONE: inputs, deciding nothing about a building
 
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
-/// The pool hamlets, whose manifests and notes the hamlet cases read.
+// The pool hamlets, whose manifests and notes the hamlet cases read.
 pub const HAMLETS: [&str; 5] = ["inashiro", "kashikawa", "kuwabata", "mizuguchi", "sawada"];
 
-/// The legacy pool's maps of every tier the card describes, their manifests and notes read as the hamlets' are.
+// The legacy pool's maps of every tier the card describes, their manifests and notes read as the hamlets' are.
 pub const LEGACY: [&str; 9] = [
     "hamlets/akagahara",
     "villages/hikari-no-sato",
@@ -33,7 +33,7 @@ fn meta(rel: &str) -> Value {
     json!({"file": rel, "key": "meta"})
 }
 
-/// `n` same-styled lines spread over cells, `every` of them a cell apart.
+// `n` same-styled lines spread over cells, `every` of them a cell apart.
 fn lines(n: usize, style: &str) -> String {
     let mut s = String::new();
     for i in 0..n {
@@ -48,7 +48,7 @@ fn lines(n: usize, style: &str) -> String {
     s
 }
 
-/// The merge's cases: tiles, skips, a blocked bucket, translucent and outlined refusals, and the Python's errors.
+// The merge's cases: tiles, skips, a blocked bucket, translucent and outlined refusals, and the Python's errors.
 fn merges() -> Vec<Value> {
     let blades = lines(230, "stroke=\"#6a5\" stroke-width=\"0.8\"");
     let mut skips = "<line x1=\"0\" y1=\"0\" x2=\"5\" y2=\"5\" stroke=\"#000\"/>".to_owned();
@@ -159,7 +159,7 @@ fn census() -> Vec<Value> {
     ]
 }
 
-/// Every key of the hamlet vocabulary the cases light, and their strings.
+// Every key of the hamlet vocabulary the cases light, and their strings.
 fn hamlet_page(registry: &[String]) -> (Vec<Value>, Vec<Value>, Vec<Value>) {
     let mut strings = vec![json!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" width=\"400\" height=\"300\">"), json!("<rect x=\"0\" y=\"0\" width=\"400\" height=\"300\" fill=\"#efe6cf\"/>")];
     let mut tags = vec![json!("-"), json!("-")];
@@ -497,8 +497,8 @@ fn raster_cases() -> Vec<Value> {
     out
 }
 
-/// The hit geometry on synthetic manifests: a lifted class's layer on a stand-in (`HIT_ON_TOP` is empty today), the keep-clear clip's
-/// rotations, polygons and skipped records, the regions' roles and covers, and their refusals.
+// The hit geometry on synthetic manifests: a lifted class's layer on a stand-in (`HIT_ON_TOP` is empty today), the keep-clear clip's
+// rotations, polygons and skipped records, the regions' roles and covers, and their refusals.
 fn geometry() -> Vec<Value> {
     let strings = json!([
         "<line x1=\"0\" y1=\"0\" x2=\"9\" y2=\"9\" stroke-width=\"0.5\"/>",
@@ -571,14 +571,14 @@ fn geometry() -> Vec<Value> {
     ]
 }
 
-/// A synthetic sheet with every form the pieces take: an id reopened, definitions, a part drawn elsewhere, text runs, a ruling.
+// A synthetic sheet with every form the pieces take: an id reopened, definitions, a part drawn elsewhere, text runs, a ruling.
 const SHEET: &str = "<?xml version=\"1.0\"?><!-- a note --><svg viewBox=\"0 0 40 30\" width=\"40\" height=\"30\"><defs><pattern id=\"p\"><rect/></pattern></defs><rect width=\"40\" height=\"30\" fill=\"#eee\" data-kind=\"-\"/><g id=\"court\" transform=\"translate(1,1)\" data-kind=\"inner court\"><rect x=\"0\" y=\"0\" width=\"9\" height=\"9\" fill=\"#ccc\"/><g data-kind=\"kitchen\"><rect x=\"1\" y=\"1\" width=\"3\" height=\"3\"/><circle cx=\"2\" cy=\"2\" r=\"1\" data-kind=\"hearth\"/></g>  text run  <rect data-kind=\"-\"/></g><rect x=\"20\" y=\"1\" width=\"2\" height=\"2\" data-kind=\"genkan\" data-part-of=\"residence\"/><text x=\"1\" y=\"28\">Ochiba's Manor</text></svg>";
 
-/// The parse fixtures the sheet's reader refuses (`fixtures.rs`): their pieces, census and page refused on both sides.
+// The parse fixtures the sheet's reader refuses (`fixtures.rs`): their pieces, census and page refused on both sides.
 const READER_REFUSALS: [&str; 4] = ["unbalanced", "unclosed", "no svg", "closing at the top"];
 
-/// The cases that SHOULD refuse, each the Python's refusal its input was written to reach: the case's name, a piece of its arguments' JSON
-/// that picks it out, and why. Every other case is asserted to succeed on both sides (`check`); a name marked `!` is asserted to refuse.
+// The cases that SHOULD refuse, each the Python's refusal its input was written to reach: the case's name, a piece of its arguments' JSON
+// that picks it out, and why. Every other case is asserted to succeed on both sides (`check`); a name marked `!` is asserted to refuse.
 const REFUSALS: [(&str, &str, &str); 30] = [
     (
         "merge",
@@ -708,7 +708,7 @@ const REFUSALS: [(&str, &str, &str); 30] = [
     ("hit_regions", "[0,null]", "a ring figure that is null"),
 ];
 
-/// Every case, in order.
+// Every case, in order.
 #[must_use]
 pub fn cases(hamlet_keys: &[String], sheet_keys: &[String], sheets: &[(&str, &str)]) -> Vec<Value> {
     let mut out = vec![json!(["consts"])];

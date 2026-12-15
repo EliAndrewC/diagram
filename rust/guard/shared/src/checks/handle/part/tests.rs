@@ -1,5 +1,5 @@
-//! The partial read against the whole parse (451 T490): every shape's value and rows, and every hook mode's answer and saved bytes,
-//! the same both ways.
+// The partial read against the whole parse (451 T490): every shape's value and rows, and every hook mode's answer and saved bytes,
+// the same both ways.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use crate::checks::handle::handle;
 use crate::checks::testkit::clone_at;
 use crate::checks::{falsy, parsed, save};
 
-/// A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`, as `concerns` read it.
+// A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`, as `concerns` read it.
 #[test]
 fn a_row_s_truths_are_the_whole_parse_s() {
     let values = [
@@ -48,7 +48,7 @@ fn a_row_s_truths_are_the_whole_parse_s() {
     }
 }
 
-/// Every shape the partial read cannot take, or takes in part, ends as the whole parse: its value once whole, and its rows.
+// Every shape the partial read cannot take, or takes in part, ends as the whole parse: its value once whole, and its rows.
 #[test]
 fn every_shape_reads_as_the_whole_parse() {
     let shapes = [
@@ -79,7 +79,7 @@ fn every_shape_reads_as_the_whole_parse() {
     }
 }
 
-/// The visitors' words, which serde shows only in an error: the three a shape reaches, and the scan's, which none can.
+// The visitors' words, which serde shows only in an error: the three a shape reaches, and the scan's, which none can.
 #[test]
 fn each_visitor_says_what_it_expects() {
     let err = |text: &str| serde_json::from_str::<Value>(text).map(|_| ()).err();
@@ -99,8 +99,8 @@ fn each_visitor_says_what_it_expects() {
 
 const PAGE: &str = "research/questions/0105-x.html";
 
-/// A clone whose state holds a running check on 0105, a pending dispatch, a wave row waiting for its agent, a plan hold, versions
-/// and seen, as the clone's state has each.
+// A clone whose state holds a running check on 0105, a pending dispatch, a wave row waiting for its agent, a plan hold, versions
+// and seen, as the clone's state has each.
 fn clone(tag: &str) -> crate::tempdir::Held<std::path::PathBuf> {
     crate::log::quiet();
     let root = clone_at(tag);
@@ -128,9 +128,9 @@ fn clone(tag: &str) -> crate::tempdir::Held<std::path::PathBuf> {
     root
 }
 
-/// The calls each arm makes, in order: a hold's first Bash call (its save), its end, an Edit of the frozen page, an `apply-edits`, a
-/// launch of the pending dispatch, a stranger's return while the wave row waits, the running check's return, a `TaskStop`, an
-/// Explore and a spec-fidelity and a counted check's dispatches, and an Edit of a plan.
+// The calls each arm makes, in order: a hold's first Bash call (its save), its end, an Edit of the frozen page, an `apply-edits`, a
+// launch of the pending dispatch, a stranger's return while the wave row waits, the running check's return, a `TaskStop`, an
+// Explore and a spec-fidelity and a counted check's dispatches, and an Edit of a plan.
 fn calls(root: &Path) -> Vec<(&'static str, Value)> {
     let bash = |cmd: &str, tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": cmd}});
     let agent = |sub: &str, prompt: String, tid: &str| json!({"cwd": root, "tool_name": "Agent", "tool_use_id": tid, "tool_input": {"subagent_type": sub, "prompt": prompt}});
@@ -185,7 +185,7 @@ fn calls(root: &Path) -> Vec<(&'static str, Value)> {
     ]
 }
 
-/// One arm's answers and the state's bytes after each call, its tree's path written as `<root>`.
+// One arm's answers and the state's bytes after each call, its tree's path written as `<root>`.
 fn arm(tag: &str, whole: bool, state: Option<&str>) -> Vec<(String, String)> {
     WHOLE.with(|w| w.set(whole));
     let root = clone(tag);
@@ -208,8 +208,8 @@ fn arm(tag: &str, whole: bool, state: Option<&str>) -> Vec<(String, String)> {
     out
 }
 
-/// Every hook mode's answer, and the state as saved after it, the same read in part as read whole: so every reader of the file,
-/// the gate's among them, reads what it read.
+// Every hook mode's answer, and the state as saved after it, the same read in part as read whole: so every reader of the file,
+// the gate's among them, reads what it read.
 #[test]
 fn every_mode_answers_and_saves_as_the_whole_read() {
     let part = arm("part-diff-a", false, None);

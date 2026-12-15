@@ -1,9 +1,9 @@
-//! Every phrase a hook, a gate or a script quotes from a CLAUDE.md is still in that CLAUDE.md (feature 383 amendment 6, FR-040, plan
-//! D44) - the port of `tests/test_claude_md_quotes.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
-//!
-//! CLAUDE.md is kept to an always-on core plus an index (the GM 2026-10-17), its detail moved verbatim into topic docs; a refusal that
-//! sends a session to `CLAUDE.md "Session clones"` must still find that section there. Three such pointers were already stale when the
-//! Python test was written - two copied from gm-assistant's hooks and one naming a heading the root no longer had.
+// Every phrase a hook, a gate or a script quotes from a CLAUDE.md is still in that CLAUDE.md (feature 383 amendment 6, FR-040, plan
+// D44) - the port of `tests/test_claude_md_quotes.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
+//
+// CLAUDE.md is kept to an always-on core plus an index (the GM 2026-10-17), its detail moved verbatim into topic docs; a refusal that
+// sends a session to `CLAUDE.md "Session clones"` must still find that section there. Three such pointers were already stale when the
+// Python test was written - two copied from gm-assistant's hooks and one naming a heading the root no longer had.
 
 use std::path::{Path, PathBuf};
 
@@ -18,8 +18,8 @@ const NESTED: [&str; 4] = [
     "scripts/CLAUDE.md",
 ];
 
-/// The tooling that may quote a CLAUDE.md: the scripts' shell, Python and text files, the agent files, the guard's sources, the
-/// settings and the Makefile.
+// The tooling that may quote a CLAUDE.md: the scripts' shell, Python and text files, the agent files, the guard's sources, the
+// settings and the Makefile.
 fn sources(root: &Path) -> Vec<PathBuf> {
     let scripts = root.join("scripts");
     let mut out: Vec<PathBuf> = [".sh", ".py", ".txt"]
@@ -40,7 +40,7 @@ fn sources(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// (the quoting file, the CLAUDE.md it names, the phrase) for each quote in the tooling.
+// (the quoting file, the CLAUDE.md it names, the phrase) for each quote in the tooling.
 fn quotes(root: &Path) -> Vec<(String, String, String)> {
     let quote = re(QUOTE);
     let mut out = Vec::new();

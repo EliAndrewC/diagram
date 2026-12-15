@@ -1,27 +1,27 @@
-//! A TAKING OF MAIN STALLED (477 T476): the step declines while a taking of `origin/main` is in flight (`super::main_in_flight`, 468
-//! T136, T150) - `develop`'s tip D does not hold main and does not merge clean with it - and waits for the correctness tier to move
-//! `develop` past it. Once that decline has stood [`declines::OWED_S`], the step reads the open repairs NAMING THE TAKING - those whose
-//! `main` is that tip, and any taking of any tip (`main` set, no `snapshot`: 477 T136's rule):
-//!
-//! - ONE OF THEM BUILDER-HELD (the task line's word): a pool tree holds it, or the lane's runner owns it with its builder started
-//!   (`RUNNER_OWNS`) - the queue's own `offer` read. The step stays silent, its holder at work. A repair merely due to the runner
-//!   (`RUNNER_DUE`) has no builder yet and is not held.
-//! - OPEN, NONE HELD (r489's state while it was open: filed 11:33Z, no builder dispatched since 11:22Z): nothing is filed beside
-//!   them - the queue already offers them - but ONE `owed` line [`OWED`] names them, said ONCE AN UNHELD SPELL: a repair found held
-//!   after it was said is marked by one [`HELD`] line, and found unheld again it is said again (its builder released the tree with
-//!   the repair still open: the handout at `staging` may hold nothing to merge, and only `develop`'s move closes it).
-//! - NONE OPEN: ONE `integrate` entry `why` `main` is filed, its ends D and main and its units the files `git merge-tree` finds in
-//!   conflict, as the lane's own `red::unmerged` files one, but `closes` `develop`
-//!   (`l7r_shared::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main, not once
-//!   `staging` holds both ends, which is how r489 closed with `develop` unmoved. ONE `owed` line [`OWED`] names it. Filed once a
-//!   (D, main) by its batch [`key`]: an entry of that key answered while the decline still stands is never filed again (the round
-//!   arbiter's ruling on `ask:take-main-stall-1a64a0691d`: no third re-file - the session asks the arbiter why it closed).
-//!
-//! Every `owed` line past the read mark wakes the session: the lane-wake path.
-//!
-//! WHY: on 2026-12-13 the lane formed no batch from 11:59Z, main unmoved 75+ minutes by the ask at 12:51Z, with 15 hand-ins waiting:
-//! staging had taken main 1a64a0691d, develop f835d0d3cb had not, r489 (lane-445's unmerged entry) had closed with staging holding
-//! both ends, and no make target files an integrate repair by hand.
+// A TAKING OF MAIN STALLED (477 T476): the step declines while a taking of `origin/main` is in flight (`super::main_in_flight`, 468
+// T136, T150) - `develop`'s tip D does not hold main and does not merge clean with it - and waits for the correctness tier to move
+// `develop` past it. Once that decline has stood [`declines::OWED_S`], the step reads the open repairs NAMING THE TAKING - those whose
+// `main` is that tip, and any taking of any tip (`main` set, no `snapshot`: 477 T136's rule):
+//
+// - ONE OF THEM BUILDER-HELD (the task line's word): a pool tree holds it, or the lane's runner owns it with its builder started
+//   (`RUNNER_OWNS`) - the queue's own `offer` read. The step stays silent, its holder at work. A repair merely due to the runner
+//   (`RUNNER_DUE`) has no builder yet and is not held.
+// - OPEN, NONE HELD (r489's state while it was open: filed 11:33Z, no builder dispatched since 11:22Z): nothing is filed beside
+//   them - the queue already offers them - but ONE `owed` line [`OWED`] names them, said ONCE AN UNHELD SPELL: a repair found held
+//   after it was said is marked by one [`HELD`] line, and found unheld again it is said again (its builder released the tree with
+//   the repair still open: the handout at `staging` may hold nothing to merge, and only `develop`'s move closes it).
+// - NONE OPEN: ONE `integrate` entry `why` `main` is filed, its ends D and main and its units the files `git merge-tree` finds in
+//   conflict, as the lane's own `red::unmerged` files one, but `closes` `develop`
+//   (`l7r_shared::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main, not once
+//   `staging` holds both ends, which is how r489 closed with `develop` unmoved. ONE `owed` line [`OWED`] names it. Filed once a
+//   (D, main) by its batch [`key`]: an entry of that key answered while the decline still stands is never filed again (the round
+//   arbiter's ruling on `ask:take-main-stall-1a64a0691d`: no third re-file - the session asks the arbiter why it closed).
+//
+// Every `owed` line past the read mark wakes the session: the lane-wake path.
+//
+// WHY: on 2026-12-13 the lane formed no batch from 11:59Z, main unmoved 75+ minutes by the ask at 12:51Z, with 15 hand-ins waiting:
+// staging had taken main 1a64a0691d, develop f835d0d3cb had not, r489 (lane-445's unmerged entry) had closed with staging holding
+// both ends, and no make target files an integrate repair by hand.
 
 use std::path::Path;
 
@@ -33,17 +33,17 @@ use super::{git, Lane};
 use crate::runner::run::declines;
 use crate::{log, repairs};
 
-/// The `why` of the `owed` line a stalled taking's repairs are said by.
+// The `why` of the `owed` line a stalled taking's repairs are said by.
 pub const OWED: &str = "main-stalled";
-/// The lane log's event marking a said repair found held: its unheld spell ended.
+// The lane log's event marking a said repair found held: its unheld spell ended.
 pub const HELD: &str = "stalled-held";
 
-/// The `batch` of the entry for develop's tip `d` and main's tip `main`.
+// The `batch` of the entry for develop's tip `d` and main's tip `main`.
 fn key(d: &str, main: &str) -> String {
     format!("stalled-{d}-{main}")
 }
 
-/// Whether repair `id` stands said in `lane`: an [`OWED`] line names it and no [`HELD`] line after it does.
+// Whether repair `id` stands said in `lane`: an [`OWED`] line names it and no [`HELD`] line after it does.
 fn said(lane: &[Value], id: &str) -> bool {
     let names = |x: &Value| {
         x["repairs"]
@@ -61,8 +61,8 @@ fn said(lane: &[Value], id: &str) -> bool {
     })
 }
 
-/// The open repairs `naming` the taking of main `main` over `develop`'s tip `d`, stood `stood` seconds (the module's doc): one held,
-/// each said one marked [`HELD`] and nothing said; none held, ONE `owed` line [`OWED`] naming those not said in this spell.
+// The open repairs `naming` the taking of main `main` over `develop`'s tip `d`, stood `stood` seconds (the module's doc): one held,
+// each said one marked [`HELD`] and nothing said; none held, ONE `owed` line [`OWED`] naming those not said in this spell.
 fn spell(
     l: &Lane,
     lane: &[Value],
@@ -108,12 +108,12 @@ fn spell(
     )
 }
 
-/// The step's decline `why`, a taking of main in flight over `develop`'s tip `d` (the module's doc): its entry and `owed` line
-/// where due.
-///
-/// # Errors
-///
-/// An entry or a line that could not be written.
+// The step's decline `why`, a taking of main in flight over `develop`'s tip `d` (the module's doc): its entry and `owed` line
+// where due.
+//
+// # Errors
+//
+// An entry or a line that could not be written.
 pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(), String> {
     let lane = log::read(l.common);
     // the decline is written after the step, so the state's first line is an earlier step's

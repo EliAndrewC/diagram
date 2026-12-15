@@ -1,6 +1,6 @@
-//! A hand landing's own hold (461 T160) on scratch repositories: placed where none stands and lifted at the end, the runner started
-//! where a hand-in waited under it; a hold placed by hand left standing, and so one that replaced the landing's own; nothing held
-//! outside a repository or where the placing failed.
+// A hand landing's own hold (461 T160) on scratch repositories: placed where none stands and lifted at the end, the runner started
+// where a hand-in waited under it; a hold placed by hand left standing, and so one that replaced the landing's own; nothing held
+// outside a repository or where the placing failed.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -14,7 +14,7 @@ use super::super::{standing, Hand};
 use super::{hand_in, placed};
 use crate::log;
 
-/// A hand hold over `common` serving hand-ins where `serve`, its lines into `said`, its starts counted in `calls`.
+// A hand hold over `common` serving hand-ins where `serve`, its lines into `said`, its starts counted in `calls`.
 fn hand<'a>(
     common: Option<&Path>,
     cwd: &Path,
@@ -33,7 +33,7 @@ fn hand<'a>(
     }
 }
 
-/// The events of the lane's log under `common`, in order.
+// The events of the lane's log under `common`, in order.
 fn events(common: &Path) -> Vec<String> {
     log::read(common)
         .iter()
@@ -164,8 +164,8 @@ fn nothing_is_held_outside_a_repository_or_where_the_placing_failed() {
     assert!(said.borrow().starts_with("lane: a hold states why"));
 }
 
-/// `make land-stop`'s lift (461 T186): the hold a hand landing of this tree placed is released, starting the runner where work waits;
-/// a hold of another reason or another tree stands, said; nothing standing, or no repository, says nothing.
+// `make land-stop`'s lift (461 T186): the hold a hand landing of this tree placed is released, starting the runner where work waits;
+// a hold of another reason or another tree stands, said; nothing standing, or no repository, says nothing.
 #[test]
 fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     let dir = repo("lane-hand-hold-stopped");
@@ -231,8 +231,8 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     assert_eq!(calls.get(), 1);
 }
 
-/// RED FIRST (468 T143): the hand-in's seam answers a repair moot as `make repair-moot R= REASON=` answers it, over the clone's
-/// common directory - an entry the lane does not hold refused by name - and outside a repository says so.
+// RED FIRST (468 T143): the hand-in's seam answers a repair moot as `make repair-moot R= REASON=` answers it, over the clone's
+// common directory - an entry the lane does not hold refused by name - and outside a repository says so.
 #[test]
 fn the_seam_s_moot_is_make_repair_moot_s_and_outside_a_repository_an_error() {
     let dir = repo("lane-hand-moot");

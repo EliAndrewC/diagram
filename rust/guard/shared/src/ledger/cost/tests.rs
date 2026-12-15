@@ -1,5 +1,5 @@
-//! The cost over hand-made transcripts: a streamed call counted once, the returns split, each raise the Python's, and the newest
-//! transcript found.
+// The cost over hand-made transcripts: a streamed call counted once, the returns split, each raise the Python's, and the newest
+// transcript found.
 
 use serde_json::json;
 
@@ -111,10 +111,10 @@ fn each_prompt_after_the_first_opens_a_return() {
     assert_eq!(segments(&[parts_prompt.as_str()]).len(), 1);
 }
 
-/// RED FIRST (477 T303): one agent's transcript is found by its name in each session's `subagents`, never by listing every
-/// transcript there - a `subagents` directory that cannot be listed (mode `--x`) still yields the file it holds. The listing of
-/// 22,620 transcripts on each of a commit notice's 14 plan-review lookups was 35.5% of ledger-owed's instructions (callgrind,
-/// 2026-12-09).
+// RED FIRST (477 T303): one agent's transcript is found by its name in each session's `subagents`, never by listing every
+// transcript there - a `subagents` directory that cannot be listed (mode `--x`) still yields the file it holds. The listing of
+// 22,620 transcripts on each of a commit notice's 14 plan-review lookups was 35.5% of ledger-owed's instructions (callgrind,
+// 2026-12-09).
 #[test]
 fn an_agent_s_transcript_is_found_without_listing_its_directory() {
     use std::os::unix::fs::PermissionsExt as _;
@@ -167,7 +167,7 @@ fn the_newest_transcript_is_found_and_costed() {
     assert!(last_cells("ab", &root).unwrap_err().contains("no object"));
 }
 
-/// The subagent transcripts under every project and session, each name `keep` takes, with its time.
+// The subagent transcripts under every project and session, each name `keep` takes, with its time.
 #[test]
 fn the_subagent_files_are_those_kept_with_their_times() {
     let root = TempDir::new("guard-ledger-subagents");

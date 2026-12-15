@@ -1,4 +1,4 @@
-//! The shared helpers and the command line.
+// The shared helpers and the command line.
 
 use std::process::Command;
 
@@ -87,8 +87,8 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     }
 }
 
-/// The self-tests that read a record, a registry or a delta of their own, by name (split from the test above, feature 449 T167:
-/// together they took 104 ms against FR-008's tenth of a second).
+// The self-tests that read a record, a registry or a delta of their own, by name (split from the test above, feature 449 T167:
+// together they took 104 ms against FR-008's tenth of a second).
 #[test]
 fn the_record_registry_and_delta_checks_answer_their_self_tests_by_name() {
     let dir = repo("cli-selftests");
@@ -102,8 +102,8 @@ fn the_record_registry_and_delta_checks_answer_their_self_tests_by_name() {
     }
 }
 
-/// The remaining checks by name, and each run recorded (split from the test above, feature 449 T167: the two halves together took
-/// 104 ms against FR-008's tenth of a second); `file-scale` is asked here again so its run is recorded beside `rust-tooling`'s.
+// The remaining checks by name, and each run recorded (split from the test above, feature 449 T167: the two halves together took
+// 104 ms against FR-008's tenth of a second); `file-scale` is asked here again so its run is recorded beside `rust-tooling`'s.
 #[test]
 fn a_tree_whose_registry_does_not_load_is_refused_and_each_run_is_recorded() {
     let dir = repo("cli-recorded");
@@ -141,8 +141,8 @@ fn a_refused_check_is_recorded_refused_and_a_failed_self_test_refuses() {
     );
 }
 
-/// T58's rebuild count pinned (feature 451 T66): a gate crate whose manifest names `l7r_guard` is refused, the refusal naming
-/// `l7r_shared` and its path from that crate, and the real tree, where no crate but the guard names it, passes.
+// T58's rebuild count pinned (feature 451 T66): a gate crate whose manifest names `l7r_guard` is refused, the refusal naming
+// `l7r_shared` and its path from that crate, and the real tree, where no crate but the guard names it, passes.
 #[test]
 fn a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passes() {
     let dir = repo("guard-deps");

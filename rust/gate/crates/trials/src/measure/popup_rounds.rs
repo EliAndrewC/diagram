@@ -1,9 +1,9 @@
-//! How many rounds a clone's pop-up checks took - feature 375 amendment 3, SC-012 (`m:375-a3-popup-rounds-before`; feature 449 T77, from
-//! `popup_rounds.py`).
-//!
-//! Amendment 3 orders a pop-up's checks (form, research, depiction) and lets a later check's applied edits settle the earlier ones, as a
-//! speculative fix measured afterwards (the GM, 2026-10-11). The baseline was counted from the kept dispatch records of two clones; this is
-//! that count, kept, so the after is counted by the same method. A UNIT is a (pop-up, check) pair and its rounds are its dispatches.
+// How many rounds a clone's pop-up checks took - feature 375 amendment 3, SC-012 (`m:375-a3-popup-rounds-before`; feature 449 T77, from
+// `popup_rounds.py`).
+//
+// Amendment 3 orders a pop-up's checks (form, research, depiction) and lets a later check's applied edits settle the earlier ones, as a
+// speculative fix measured afterwards (the GM, 2026-10-11). The baseline was counted from the kept dispatch records of two clones; this is
+// that count, kept, so the after is counted by the same method. A UNIT is a (pop-up, check) pair and its rounds are its dispatches.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -18,7 +18,7 @@ pub use l7r_gate_core::measure::popup_rounds::iso;
 
 const MODAL_CHECKS: [&str; 3] = ["modal-form", "modal-research", "modal-depiction"];
 
-/// Python's `round(x, 2)`: the nearest two-place decimal.
+// Python's `round(x, 2)`: the nearest two-place decimal.
 fn two_places(x: f64) -> f64 {
     format!("{x:.2}").parse().unwrap_or(x)
 }
@@ -41,7 +41,7 @@ fn row(values: &[i64]) -> Map<String, Value> {
     out
 }
 
-/// Units, dispatches, dispatches per unit, and the units with a second and a third round, overall and per check.
+// Units, dispatches, dispatches per unit, and the units with a second and a third round, overall and per check.
 pub fn counts(dispatches: &[&Value], since: f64) -> Value {
     let mut units: BTreeMap<(String, &str), i64> = BTreeMap::new();
     for d in dispatches {
@@ -83,8 +83,8 @@ fn dispatches(state: &Value) -> Vec<&Value> {
         .map_or_else(Vec::new, |m| m.values().collect())
 }
 
-/// The open checks' state in the git common directory of the tree holding `clone` - the resolver's, read from files alone (463 T067):
-/// a worktree's `.git` is a file, so it is never joined onto the tree; with no repository above, no state.
+// The open checks' state in the git common directory of the tree holding `clone` - the resolver's, read from files alone (463 T067):
+// a worktree's `.git` is a file, so it is never joined onto the tree; with no repository above, no state.
 fn state_of(clone: &Path) -> Value {
     l7r_shared::layout::common_dir(clone)
         .and_then(|dir| std::fs::read_to_string(dir.join("checks-open.json")).ok())
@@ -92,7 +92,7 @@ fn state_of(clone: &Path) -> Value {
         .unwrap_or_else(|| json!({}))
 }
 
-/// Write each `<label>=<snapshot>`'s counts into `key`'s value in the measurements file `path`.
+// Write each `<label>=<snapshot>`'s counts into `key`'s value in the measurements file `path`.
 fn record(path: &Path, key: &str, snapshots: &[&str], since: f64) -> Result<(), String> {
     let read = |p: &Path| -> Result<Value, String> {
         let t = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
@@ -140,7 +140,7 @@ fn refused(words: &str) -> crate::Reply {
     reply(String::new(), format!("popup_rounds: {words}\n"), 2)
 }
 
-/// `l7r-gate measure popup-rounds <clone> [--since ISO] [--json]`, or `--record <measurements.json> --key <key> <label>=<snapshot.json> ...`.
+// `l7r-gate measure popup-rounds <clone> [--since ISO] [--json]`, or `--record <measurements.json> --key <key> <label>=<snapshot.json> ...`.
 pub fn cli(args: &[String]) -> crate::Reply {
     let (mut named, mut plain, mut json_out) = (BTreeMap::new(), Vec::new(), false);
     let mut words = args.iter();

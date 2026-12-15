@@ -1,8 +1,8 @@
-//! `l7r-gate pool-hold` - `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]" REASON="<why>"`, `make pool-hold CLEAR=1 [TASKS=...]` and a bare `make
-//! pool-hold` that lists the hold (468 T130): the picks the session holds for the GM's go, recorded once in the git common directory
-//! (`l7r_shared::pool_hold`), which the scheduling policy passes over - `make builder-next` and the pool-idle Stop - until they are
-//! lifted here or a builder's tree is taken for one ([`go`], the GM's go acted on). WHY: the pool-idle Stop asked the same
-//! `POOL_IDLE_OK` line at every freed tree while 468 T108 waited on the GM's go (2026-12-03 ~11:10Z).
+// `l7r-gate pool-hold` - `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]" REASON="<why>"`, `make pool-hold CLEAR=1 [TASKS=...]` and a bare `make
+// pool-hold` that lists the hold (468 T130): the picks the session holds for the GM's go, recorded once in the git common directory
+// (`l7r_shared::pool_hold`), which the scheduling policy passes over - `make builder-next` and the pool-idle Stop - until they are
+// lifted here or a builder's tree is taken for one ([`go`], the GM's go acted on). WHY: the pool-idle Stop asked the same
+// `POOL_IDLE_OK` line at every freed tree while 468 T108 waited on the GM's go (2026-12-03 ~11:10Z).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -13,8 +13,8 @@ use l7r_shared::pool_hold::{self, soft_cap};
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
 
-/// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR` and
-/// `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FILINGS=`, the last [`filings`]).
+// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR` and
+// `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FILINGS=`, the last [`filings`]).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     cli_with(cwd, &|k: &str| {
@@ -22,7 +22,7 @@ pub fn cli(cwd: &Path) -> Reply {
     })
 }
 
-/// [`cli`] reading its words from `var` (`TASKS`, `REASON`, `CLEAR`, `FILINGS`: a test's own, never the process's).
+// [`cli`] reading its words from `var` (`TASKS`, `REASON`, `CLEAR`, `FILINGS`: a test's own, never the process's).
 fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let word = var("FILINGS");
     if !word.trim().is_empty() {
@@ -42,7 +42,7 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     )
 }
 
-/// The verb over the clone of `cwd`: a hold set, lifted or listed (the module's doc).
+// The verb over the clone of `cwd`: a hold set, lifted or listed (the module's doc).
 #[must_use]
 pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Reply {
     let p = match pool(cwd) {
@@ -129,9 +129,9 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     )
 }
 
-/// THE HOLD ON FILING (468 T146, `l7r_shared::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task
-/// `make task-add` files as it is filed while handouts run, until `FILINGS=off`; refused without a reason of two words or more, or a
-/// word neither `on` nor `off`.
+// THE HOLD ON FILING (468 T146, `l7r_shared::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task
+// `make task-add` files as it is filed while handouts run, until `FILINGS=off`; refused without a reason of two words or more, or a
+// word neither `on` nor `off`.
 #[must_use]
 pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
     let p = match pool(cwd) {
@@ -174,8 +174,8 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
     }
 }
 
-/// `l7r-gate pool-pause` from `cwd` (468 T140): `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`;
-/// `SOFT_CAP=1` (`POOL_PAUSE_SOFT_CAP`, 477 T401) the weekly soft cap's pause, read from the session's own usage reading.
+// `l7r-gate pool-pause` from `cwd` (468 T140): `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`;
+// `SOFT_CAP=1` (`POOL_PAUSE_SOFT_CAP`, 477 T401) the weekly soft cap's pause, read from the session's own usage reading.
 #[must_use]
 pub fn pause_cli(cwd: &Path) -> Reply {
     let env = |k: &str| std::env::var(k).ok();
@@ -188,21 +188,21 @@ pub fn pause_cli(cwd: &Path) -> Reply {
     )
 }
 
-/// THE POOL PAUSED (468 T140, `l7r_shared::pool_hold::pause`): the pool-idle Stop names no handout (its wake rules still hold, 477
-/// T400) and each task filed is held as it is filed, until `make pool-resume`; refused without a reason of two words or more.
+// THE POOL PAUSED (468 T140, `l7r_shared::pool_hold::pause`): the pool-idle Stop names no handout (its wake rules still hold, 477
+// T400) and each task filed is held as it is filed, until `make pool-resume`; refused without a reason of two words or more.
 #[must_use]
 pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
     pause_with(cwd, reason, None, utc)
 }
 
-/// The environment's reader [`pause_with`] takes for a soft cap's pause.
+// The environment's reader [`pause_with`] takes for a soft cap's pause.
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-/// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::pool_hold::soft_cap`): the session's reading
-/// (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap
-/// recorded with it, so the pause lifts itself once that cap is above the figure; its reason, where none is given, says so. Refused
-/// where the session has no live reading, or its figure is under the cap (no soft cap stops the run: a pause for another reason is
-/// `REASON=` alone).
+// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::pool_hold::soft_cap`): the session's reading
+// (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap
+// recorded with it, so the pause lifts itself once that cap is above the figure; its reason, where none is given, says so. Refused
+// where the session has no live reading, or its figure is under the cap (no soft cap stops the run: a pause for another reason is
+// `REASON=` alone).
 #[must_use]
 pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) -> Reply {
     let p = match pool(cwd) {
@@ -241,7 +241,7 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
     )
 }
 
-/// The soft cap's pause's reason (`reason` where given) and record, from the session's reading under `env` (477 T401).
+// The soft cap's pause's reason (`reason` where given) and record, from the session's reading under `env` (477 T401).
 fn soft_cap(
     reason: &str,
     env: &dyn Fn(&str) -> Option<String>,
@@ -291,8 +291,8 @@ fn soft_cap(
     ))
 }
 
-/// `l7r-gate pool-resume` from `cwd` (468 T140): the pause lifted; the tasks filed under it stay held, listed with the command that
-/// lifts them. A run list standing is ended too (477 T344): the pool returns to the scheduling policy.
+// `l7r-gate pool-resume` from `cwd` (468 T140): the pause lifted; the tasks filed under it stay held, listed with the command that
+// lifts them. A run list standing is ended too (477 T344): the pool returns to the scheduling policy.
 #[must_use]
 pub fn resume(cwd: &Path) -> Reply {
     let p = match pool(cwd) {
@@ -323,7 +323,7 @@ pub fn resume(cwd: &Path) -> Reply {
     said
 }
 
-/// The pause under `common` lifted, said ([`resume`]'s pause half).
+// The pause under `common` lifted, said ([`resume`]'s pause half).
 fn resume_pause(common: &Path) -> Reply {
     match pool_hold::resume(common) {
         Err(e) => reply(
@@ -357,8 +357,8 @@ fn resume_pause(common: &Path) -> Reply {
 // 477 T344: the run list, `make pool-run`
 pub mod run;
 
-/// THE GM'S GO ACTED ON: `tasks` of `feature` taken into a builder's tree are lifted from the hold under `common`; the line saying
-/// so, empty where none was held.
+// THE GM'S GO ACTED ON: `tasks` of `feature` taken into a builder's tree are lifted from the hold under `common`; the line saying
+// so, empty where none was held.
 #[must_use]
 pub fn go(common: &Path, tasks: &[String], feature: &str) -> String {
     let key = feature_key(feature);

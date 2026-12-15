@@ -1,11 +1,11 @@
-//! The crate's test record (feature 449 T144): a few questions, their notes and originals, a registry, the vocabularies and the lists,
-//! written into a scratch directory a test owns. Its expectations are the Python's answers on the same files.
+// The crate's test record (feature 449 T144): a few questions, their notes and originals, a registry, the vocabularies and the lists,
+// written into a scratch directory a test owns. Its expectations are the Python's answers on the same files.
 
 use std::path::Path;
 
 use l7r_gate_core::checks::{scratch, TempDir};
 
-/// Each file of the record and its text.
+// Each file of the record and its text.
 pub const FILES: &[(&str, &str)] = &[
     ("tags.json", "{\n \"subject\": {\n  \"farming\": {\n   \"name\": \"Farming\",\n   \"description\": \"growing\"\n  },\n  \"money\": {\n   \"name\": \"Money\"\n  }\n },\n \"setting\": {\n  \"countryside\": {\n   \"name\": \"Countryside\",\n   \"description\": \"fields\"\n  },\n  \"town\": {\n   \"name\": \"Town\",\n   \"description\": 3\n  }\n },\n \"level\": [\n  {\n   \"id\": \"foundational\",\n   \"name\": \"Foundational\"\n  },\n  {\n   \"id\": \"detail\",\n   \"name\": \"Detail\",\n   \"description\": \"fine\"\n  }\n ]\n}"),
     ("contents.json", "{\n \"opening\": \"<p>What it is for.</p>\",\n \"sections\": [\n  {\n   \"id\": \"land\",\n   \"title\": \"Land\",\n   \"description\": \"On land\",\n   \"drawing_description\": \"Drawn land\",\n   \"takes\": [\n    {\n     \"primary\": \"farming\"\n    }\n   ],\n   \"sections\": [\n    {\n     \"id\": \"fields\",\n     \"title\": \"Fields\",\n     \"takes\": [\n      {\n       \"subject\": [\n        \"farming\"\n       ],\n       \"level\": \"detail\"\n      }\n     ]\n    }\n   ]\n  },\n  {\n   \"id\": \"coin\",\n   \"title\": \"Coin\",\n   \"takes\": [\n    {\n     \"primary\": \"money\",\n     \"setting\": [\n      \"town\",\n      \"countryside\"\n     ]\n    }\n   ]\n  },\n  {\n   \"id\": \"later\",\n   \"title\": \"Later\",\n   \"awaiting\": \"the first request\",\n   \"takes\": [\n    {\n     \"level\": \"foundational\",\n     \"primary\": \"farming\"\n    }\n   ]\n  }\n ]\n}"),
@@ -30,7 +30,7 @@ pub const FILES: &[(&str, &str)] = &[
     ("archive/a1/a1b2c3d4e5f6.json", "{\"outcome\": \"archived\", \"captured\": \"2026-10-01T00:00:00Z\", \"path\": \"a1/x\"}"),
 ];
 
-/// The record, written into a new scratch directory.
+// The record, written into a new scratch directory.
 pub fn record() -> TempDir {
     let dir = scratch("research-record");
     for (rel, text) in FILES {
@@ -39,18 +39,18 @@ pub fn record() -> TempDir {
     dir
 }
 
-/// One file written, its directory made.
-///
-/// # Panics
-/// A file the test's temporary directory cannot hold.
+// One file written, its directory made.
+//
+// # Panics
+// A file the test's temporary directory cannot hold.
 pub fn put(dir: &Path, rel: &str, text: &str) {
     let path = dir.join(rel);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
-/// What the record's site is built from beside the record (feature 449 T148): the hand-written assets, the glossary and its term files, the
-/// derived variant index, the source-applicability contract.
+// What the record's site is built from beside the record (feature 449 T148): the hand-written assets, the glossary and its term files, the
+// derived variant index, the source-applicability contract.
 pub const TREE: &[(&str, &str)] = &[
     ("research/sources/_front.html", "<html><body><main>\n<h1 id=\"the-registry\">The <em>registry</em></h1>\n<p>Every work, and <a href=\"#works-cited\">the cited</a>.</p>\n<hr>\n"),
     ("research/sources/010-works-cited/0010-src-a.html", "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Src A, https://e.org/a READ <!-- READ 2026-10-01 at https://e.org/a2 --></p>\n<p><em>What it is:</em> a book</p>\n<p><em>Why it applies, and its limits:</em> it does</p>\n<p><em>Used for:</em> paddies (<a href=\"contents.json#land\">Land</a>)</p>\n<!-- tags: period=modern,premodern; region=japan; kind=book -->\n"),
@@ -72,11 +72,11 @@ pub const TREE: &[(&str, &str)] = &[
     (".claude/agents/source-applicability.md", "# contract\n<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->\nold\n<!-- /source-tags -->\nend\n"),
 ];
 
-/// The record under `research/` of a tree that builds its site cleanly: the crate's record less what its lists refuse (the blocked
-/// entry, the banned section, the archive's uncovered rows), with [`TREE`] beside it.
-///
-/// # Panics
-/// A record the crate's archive reader refuses, which the fixture never is.
+// The record under `research/` of a tree that builds its site cleanly: the crate's record less what its lists refuse (the blocked
+// entry, the banned section, the archive's uncovered rows), with [`TREE`] beside it.
+//
+// # Panics
+// A record the crate's archive reader refuses, which the fixture never is.
 pub fn tree() -> TempDir {
     let dir = scratch("research-tree");
     for (rel, text) in FILES {

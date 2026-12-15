@@ -4,7 +4,7 @@ fn items(n: usize) -> Vec<String> {
     (1..=n).map(|i| format!("  item {i}")).collect()
 }
 
-/// Items as long as a refusal's: a cap over them shortens the list even past a kept file's long path.
+// Items as long as a refusal's: a cap over them shortens the list even past a kept file's long path.
 fn long_items(n: usize) -> Vec<String> {
     (1..=n)
         .map(|i| format!("  item {i}: {}", "x".repeat(120)))

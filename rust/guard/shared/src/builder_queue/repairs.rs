@@ -1,66 +1,66 @@
-//! THE LANE'S REPAIR ENTRIES, OFFERED FIRST (feature 461 T16, plan D7; data-model.md, "A repair entry"; closes 451 T308's "repaired by
-//! whoever is cheapest"): a change the lane ejects is a line of `l7r-lane/repairs.jsonl` in the git common directory (the lane's
-//! `repairs.rs` its one writer, T15), and here it becomes the next dispatch - `make builder-next`, `make queue`, `make builder-done`'s
-//! next-dispatch line and the pool-idle Stop guard name an open entry where the scheduling policy ranks it (`policy::ranked`, 461
-//! T82: by its own task's class and feature, first within its feature; the knob `LANE_REPAIR_FIRST` that put it before every queue
-//! entry is retired, FR-011: no words of the GM's set it), with the command whose brief a FRESH builder needs: `make
-//! builder-brief ... REPAIR=<id>`, which names the gate's output (the attempt file) and the change to repair - for an arbiter's
-//! repair (`why` `arbiter`, T18), whose `attempt` is its trigger, the ruling's row and the two red attempts ([`Repair::read`], 461
-//! T67). The guard cannot reach
-//! the lane crate (the lane builds on `l7r_shared`, so the other way is a cycle): the three files are read here, by their names.
-//!
-//! OPEN, the first that holds decides (each the entry's id `r<n>`):
-//! 1. NOT YET EJECTED - no `eject` line of `l7r-lane/lane.jsonl` carries the id: the runner files the entry before its `eject` lines,
-//!    and a runner killed between them resumes what the log has not ejected, which may land a change the entry lists (461 T15's
-//!    Decision 7). So an entry is offered only once an `eject` line names it, and ITS CHANGES ARE THOSE LINES' `change`s, never the
-//!    entry's `ejected` alone; its tasks are those changes' done lines' tasks (the entry's `tasks` where no done line names one).
-//! 2. ANSWERED - a `done` line of the pool's log names it in `repair_of` (`make builder-done` copies it from the `brief` line that
-//!    `make builder-brief REPAIR=` wrote): built; or a `moot` line does (`make repair-moot`, 464 T97): its change already on main.
-//!    An entry a later ejection JOINED (468 T200, [`unanswered`]) is answered task by task: a done line answers the tasks it names,
-//!    and the entry stays open, its tasks the ones left.
-//! 3. SUPERSEDED - a hand-in (a `done` line with `"handed_in": true`) of its feature sharing one of its tasks, later than its
-//!    changes' own hand-ins (their done lines; the last `eject` line where none names them), so one made while the batch was still
-//!    open, before the eject, counts (461 T26, plan D14: the later hand-in waits for the open batch, then supersedes the ejected
-//!    one; asked against the eject alone, the entry stayed open, offered to a fresh builder beside the work that replaced it): data-model.md's "the earlier one's repair entry then read as closed (`superseded`)", the work handed in again
-//!    by a builder briefed without `REPAIR=`.
-//! 4. LANDED - every one of its tasks ticked on `origin/main` as the clone last fetched it (461 T79: 462 T278 landed by hand from its
-//!    closing half while its first hand-in's batch ran, its first pass refused `T278 is already ticked`, and the lane ejected it as
-//!    repair r2 - an entry with nothing to repair, offered first to every free builder). Never of an arbiter's entry (`why`
-//!    `arbiter`, T18): its ruling may ask a repair of the process, not of the task's code, which a tick does not answer (461 T79's
-//!    plan review), nor of one whose eject found its tasks ticked already (its `ticked`, 477 T264: 477 T241 ticked at its promotion
-//!    onto develop, its work reverted 5 minutes later, the tick left standing), or whose any `eject` line found them ticked (477 T279:
-//!    a later eject JOINED to the entry, 468 T200, writes its `ticked` to its line alone). Asked last, of the entries 1-3 leave open alone, so a Stop that reads no open entry runs no git: one `ls-tree`
-//!    and a `show` a tasks file a feature (2026-11-28, an entry of 462: three git calls).
-//!
-//! A BATCH'S FIX-UP ENTRY (kind `fixup`, 461 T120 and T155; [`fixup`]) is never ejected - its batch waits whole - so rules 1, 3 and
-//! 4 do not read it (rule 3 would close it at once: with no `eject` line every hand-in of the batch's own tasks is "later"). It is
-//! open while no done line answers it (rule 2), its batch reads `awaiting its fix-up` (`lane_log::BatchState::Fixing`) and the
-//! batch's ref still stands at its `fixup` line's `base` - no fix-up commit moved onto it yet. Its tasks are the entry's, as the
-//! lane filed them (`<feature>:<task>` in a batch of several features), and they hold its builder's tree: a DECISION of T155, the
-//! entry briefed as filed, as every repair is. One git read, asked only of a batch in that state.
-//!
-//! A RED ALONE BATCH'S ENTRY (465 T03, [`alone`]) - `why` `review`, `red` or `push` of a batch of develop's own commits - is filed
-//! with no `eject` line too, and is open by its own rule there.
-//!
-//! THE STAGED SETTING'S `why` `main` AND `why` `hold` ENTRIES (464 T03, T07; [`staged`]) are filed with no `eject` line - nothing is
-//! ejected - so rule 1 does not read them: each is open by its own rule there.
-//!
-//! The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
-//!
-//! Of the open ones, [`offer`] passes over these with a line, and the rest are READY:
-//! - IN FLIGHT - a pool tree is held for one of its tasks: a handout would hand that tree back to whoever holds it, and a repair is
-//!   a fresh builder's;
-//! - NOT A BRIEF'S KIND - a kind `make builder-brief` does not take: never offered as a command that refuses. An `integrate` entry
-//!   (T19, a push failed twice; T25, a carry stopped in conflict or failed) is briefed as a `fix` ([`Repair::brief_kind`], 461 T95),
-//!   read first from its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the
-//!   conflict in the tree for its builder (`builder_brief.rs`).
-//! - WAITING - a `with` entry whose revert is not on `develop` yet, an unmerged snapshot behind an open taking ([`staged::waits`]);
-//! - HELD, SET ASIDE OR WAITING ON A TOOLING FIX - `make pool-hold TASKS=r<n>`, a remembered `SCHED_OK` while the entry is
-//!   unchanged, or a round-arbiter tooling fix open on `origin/main` in its feature ([`set_aside`], 468 T163);
-//! - ITS APPLY EMPTY - at `staged`, every ejected change already on `staging`, so its handout would apply nothing
-//!   ([`staged::empty_apply`], 468 T53): named with the `make repair-moot` that closes it.
-//!
-//! A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
+// THE LANE'S REPAIR ENTRIES, OFFERED FIRST (feature 461 T16, plan D7; data-model.md, "A repair entry"; closes 451 T308's "repaired by
+// whoever is cheapest"): a change the lane ejects is a line of `l7r-lane/repairs.jsonl` in the git common directory (the lane's
+// `repairs.rs` its one writer, T15), and here it becomes the next dispatch - `make builder-next`, `make queue`, `make builder-done`'s
+// next-dispatch line and the pool-idle Stop guard name an open entry where the scheduling policy ranks it (`policy::ranked`, 461
+// T82: by its own task's class and feature, first within its feature; the knob `LANE_REPAIR_FIRST` that put it before every queue
+// entry is retired, FR-011: no words of the GM's set it), with the command whose brief a FRESH builder needs: `make
+// builder-brief ... REPAIR=<id>`, which names the gate's output (the attempt file) and the change to repair - for an arbiter's
+// repair (`why` `arbiter`, T18), whose `attempt` is its trigger, the ruling's row and the two red attempts ([`Repair::read`], 461
+// T67). The guard cannot reach
+// the lane crate (the lane builds on `l7r_shared`, so the other way is a cycle): the three files are read here, by their names.
+//
+// OPEN, the first that holds decides (each the entry's id `r<n>`):
+// 1. NOT YET EJECTED - no `eject` line of `l7r-lane/lane.jsonl` carries the id: the runner files the entry before its `eject` lines,
+//    and a runner killed between them resumes what the log has not ejected, which may land a change the entry lists (461 T15's
+//    Decision 7). So an entry is offered only once an `eject` line names it, and ITS CHANGES ARE THOSE LINES' `change`s, never the
+//    entry's `ejected` alone; its tasks are those changes' done lines' tasks (the entry's `tasks` where no done line names one).
+// 2. ANSWERED - a `done` line of the pool's log names it in `repair_of` (`make builder-done` copies it from the `brief` line that
+//    `make builder-brief REPAIR=` wrote): built; or a `moot` line does (`make repair-moot`, 464 T97): its change already on main.
+//    An entry a later ejection JOINED (468 T200, [`unanswered`]) is answered task by task: a done line answers the tasks it names,
+//    and the entry stays open, its tasks the ones left.
+// 3. SUPERSEDED - a hand-in (a `done` line with `"handed_in": true`) of its feature sharing one of its tasks, later than its
+//    changes' own hand-ins (their done lines; the last `eject` line where none names them), so one made while the batch was still
+//    open, before the eject, counts (461 T26, plan D14: the later hand-in waits for the open batch, then supersedes the ejected
+//    one; asked against the eject alone, the entry stayed open, offered to a fresh builder beside the work that replaced it): data-model.md's "the earlier one's repair entry then read as closed (`superseded`)", the work handed in again
+//    by a builder briefed without `REPAIR=`.
+// 4. LANDED - every one of its tasks ticked on `origin/main` as the clone last fetched it (461 T79: 462 T278 landed by hand from its
+//    closing half while its first hand-in's batch ran, its first pass refused `T278 is already ticked`, and the lane ejected it as
+//    repair r2 - an entry with nothing to repair, offered first to every free builder). Never of an arbiter's entry (`why`
+//    `arbiter`, T18): its ruling may ask a repair of the process, not of the task's code, which a tick does not answer (461 T79's
+//    plan review), nor of one whose eject found its tasks ticked already (its `ticked`, 477 T264: 477 T241 ticked at its promotion
+//    onto develop, its work reverted 5 minutes later, the tick left standing), or whose any `eject` line found them ticked (477 T279:
+//    a later eject JOINED to the entry, 468 T200, writes its `ticked` to its line alone). Asked last, of the entries 1-3 leave open alone, so a Stop that reads no open entry runs no git: one `ls-tree`
+//    and a `show` a tasks file a feature (2026-11-28, an entry of 462: three git calls).
+//
+// A BATCH'S FIX-UP ENTRY (kind `fixup`, 461 T120 and T155; [`fixup`]) is never ejected - its batch waits whole - so rules 1, 3 and
+// 4 do not read it (rule 3 would close it at once: with no `eject` line every hand-in of the batch's own tasks is "later"). It is
+// open while no done line answers it (rule 2), its batch reads `awaiting its fix-up` (`lane_log::BatchState::Fixing`) and the
+// batch's ref still stands at its `fixup` line's `base` - no fix-up commit moved onto it yet. Its tasks are the entry's, as the
+// lane filed them (`<feature>:<task>` in a batch of several features), and they hold its builder's tree: a DECISION of T155, the
+// entry briefed as filed, as every repair is. One git read, asked only of a batch in that state.
+//
+// A RED ALONE BATCH'S ENTRY (465 T03, [`alone`]) - `why` `review`, `red` or `push` of a batch of develop's own commits - is filed
+// with no `eject` line too, and is open by its own rule there.
+//
+// THE STAGED SETTING'S `why` `main` AND `why` `hold` ENTRIES (464 T03, T07; [`staged`]) are filed with no `eject` line - nothing is
+// ejected - so rule 1 does not read them: each is open by its own rule there.
+//
+// The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
+//
+// Of the open ones, [`offer`] passes over these with a line, and the rest are READY:
+// - IN FLIGHT - a pool tree is held for one of its tasks: a handout would hand that tree back to whoever holds it, and a repair is
+//   a fresh builder's;
+// - NOT A BRIEF'S KIND - a kind `make builder-brief` does not take: never offered as a command that refuses. An `integrate` entry
+//   (T19, a push failed twice; T25, a carry stopped in conflict or failed) is briefed as a `fix` ([`Repair::brief_kind`], 461 T95),
+//   read first from its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the
+//   conflict in the tree for its builder (`builder_brief.rs`).
+// - WAITING - a `with` entry whose revert is not on `develop` yet, an unmerged snapshot behind an open taking ([`staged::waits`]);
+// - HELD, SET ASIDE OR WAITING ON A TOOLING FIX - `make pool-hold TASKS=r<n>`, a remembered `SCHED_OK` while the entry is
+//   unchanged, or a round-arbiter tooling fix open on `origin/main` in its feature ([`set_aside`], 468 T163);
+// - ITS APPLY EMPTY - at `staged`, every ejected change already on `staging`, so its handout would apply nothing
+//   ([`staged::empty_apply`], 468 T53): named with the `make repair-moot` that closes it.
+//
+// A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
 // GUARD_EDIT_OK: feature 461 T16 - a new operation, the lane's repair entries offered first by the builders' queue and the pool-idle guard
 
 use std::path::Path;
@@ -69,10 +69,10 @@ use serde_json::Value;
 
 use crate::builder_pool::Tree;
 
-/// The repairs' file, in the lane's directory (`l7r_gate_lane::repairs::FILE`).
+// The repairs' file, in the lane's directory (`l7r_gate_lane::repairs::FILE`).
 pub const FILE: &str = "repairs.jsonl";
-/// The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`, whose list gained
-/// `format` with 461 T120: a copy, since this crate cannot build on the lane's).
+// The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`, whose list gained
+// `format` with 461 T120: a copy, since this crate cannot build on the lane's).
 const STEPS: [&str; 6] = [
     "test",
     "lint",
@@ -81,78 +81,78 @@ const STEPS: [&str; 6] = [
     "build",
     "format",
 ];
-/// The kind of a change the lane could not bring onto main whole - its push failed twice (T19), its carry stopped (T25).
+// The kind of a change the lane could not bring onto main whole - its push failed twice (T19), its carry stopped (T25).
 pub const INTEGRATE: &str = "integrate";
-/// The kind of a red batch's one fix-up entry (the lane's `runner/run/fixup.rs`, `KIND`), and its brief's.
+// The kind of a red batch's one fix-up entry (the lane's `runner/run/fixup.rs`, `KIND`), and its brief's.
 pub const FIXUP: &str = crate::builder_brief::FIXUP;
-/// The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
+// The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
 const NAMED: usize = 5;
 
-/// One line of an integrate repair's REST (461 T102; the task crate's `builder_done/rest.rs` writes them): the change `sha` applied
-/// onto the builder's tree uncommitted and stacked, through `make carry-stacked`. Through make because a builder's Bash call of the
-/// gate binary itself (`<exe>/l7r-gate land --carry ...`, the lines' first form) is refused by the make-only guard as `bare-binary`
-/// (batch lane-23's tier review); here, so the guard's suite pins the very line written (`make_only_hooks/tests.rs`).
+// One line of an integrate repair's REST (461 T102; the task crate's `builder_done/rest.rs` writes them): the change `sha` applied
+// onto the builder's tree uncommitted and stacked, through `make carry-stacked`. Through make because a builder's Bash call of the
+// gate binary itself (`<exe>/l7r-gate land --carry ...`, the lines' first form) is refused by the make-only guard as `bare-binary`
+// (batch lane-23's tier review); here, so the guard's suite pins the very line written (`make_only_hooks/tests.rs`).
 #[must_use]
 pub fn rest_line(sha: &str) -> String {
     format!("make carry-stacked COMMIT={sha}")
 }
 
-/// A repair entry the queue may offer.
+// A repair entry the queue may offer.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Repair {
-    /// `r<n>`.
+    // `r<n>`.
     pub id: String,
-    /// The feature's key, `461`, from the entry's spec directory name.
+    // The feature's key, `461`, from the entry's spec directory name.
     pub key: String,
     pub tasks: Vec<String>,
     pub kind: String,
     pub batch: String,
     pub why: String,
     pub units: Vec<String>,
-    /// The attempt file, the gate's output - but for `why` `arbiter` (T18's `file_ruled`), the trigger its ruling answers.
+    // The attempt file, the gate's output - but for `why` `arbiter` (T18's `file_ruled`), the trigger its ruling answers.
     pub attempt: String,
-    /// The ejected done commits, full shas, as the `eject` lines name them.
+    // The ejected done commits, full shas, as the `eject` lines name them.
     pub changes: Vec<String>,
-    /// For `why` `arbiter` (461 T67): its ruling's row, `specs/<spec>/arbiter.jsonl line <n>` under `clone` (the file alone where
-    /// no row holds the trigger), and the batch `stop` line's two attempt files; empty for any other.
+    // For `why` `arbiter` (461 T67): its ruling's row, `specs/<spec>/arbiter.jsonl line <n>` under `clone` (the file alone where
+    // no row holds the trigger), and the batch `stop` line's two attempt files; empty for any other.
     pub ruling: String,
     pub attempts: Vec<String>,
-    /// The clone, where the ruling is recorded uncommitted (a pool tree has no copy of it).
+    // The clone, where the ruling is recorded uncommitted (a pool tree has no copy of it).
     pub clone: String,
-    /// For a batch's fix-up (kind `fixup`, 461 T155): the batch as carried, the commit its `fixup` line names, and the ref it is
-    /// kept at, `refs/l7r/batch/<id>` - where its builder's tree is handed out and its one commit goes; empty for any other.
+    // For a batch's fix-up (kind `fixup`, 461 T155): the batch as carried, the commit its `fixup` line names, and the ref it is
+    // kept at, `refs/l7r/batch/<id>` - where its builder's tree is handed out and its one commit goes; empty for any other.
     pub base: String,
     pub at: String,
-    /// For a `why` `main` conflict the taking of main filed (464 T03, `staged.rs`): that tip of main; empty for any other.
+    // For a `why` `main` conflict the taking of main filed (464 T03, `staged.rs`): that tip of main; empty for any other.
     pub main: String,
-    /// For a `why` `main` entry the lane's `unmerged` filed (464 T51, `staged.rs`): develop's snapshot that did not merge clean with
-    /// [`Repair::main`]; empty for any other.
+    // For a `why` `main` entry the lane's `unmerged` filed (464 T51, `staged.rs`): develop's snapshot that did not merge clean with
+    // [`Repair::main`]; empty for any other.
     pub snapshot: String,
-    /// For a `why` `with` entry (464 T03): the revert that ejected its failing change, which must be on `develop` before it is
-    /// ready; empty for any other.
+    // For a `why` `with` entry (464 T03): the revert that ejected its failing change, which must be on `develop` before it is
+    // ready; empty for any other.
     pub revert: String,
-    /// For a batch's fix-up owed by a first-pass refusal (462 T627): the refusing rows whole, one a line, which its units cut;
-    /// empty for any other.
+    // For a batch's fix-up owed by a first-pass refusal (462 T627): the refusing rows whole, one a line, which its units cut;
+    // empty for any other.
     pub refused: String,
-    /// For a batch's fix-up (468 T60): the superseded fix-ups the lane folded into it, each with the commit its builder takes
-    /// first; empty for any other.
+    // For a batch's fix-up (468 T60): the superseded fix-ups the lane folded into it, each with the commit its builder takes
+    // first; empty for any other.
     pub folded: Vec<folded::Folded>,
-    /// For a batch's fix-up (468 T73): the lane's lint head start, clippy's machine fixes and the format of its red crates committed
-    /// on the batch as carried, which its builder takes first; none for any other.
+    // For a batch's fix-up (468 T73): the lane's lint head start, clippy's machine fixes and the format of its red crates committed
+    // on the batch as carried, which its builder takes first; none for any other.
     pub linted: Option<linted::Linted>,
 }
 
-/// A fix-up entry's key holding its first-pass rows whole ([`Repair::refused`], 462 T627).
+// A fix-up entry's key holding its first-pass rows whole ([`Repair::refused`], 462 T627).
 pub const REFUSED: &str = "refused";
 
 impl Repair {
-    /// As a reader names it: `461 T13 (repair r3)`.
+    // As a reader names it: `461 T13 (repair r3)`.
     #[must_use]
     pub fn name(&self) -> String {
         format!("{} {} (repair {})", self.key, self.tasks.join(","), self.id)
     }
 
-    /// The crate directories its red units name (`<dir> [<dir> ...] [(+<k> more)] <step>`); none for a suite, a row or a conflict.
+    // The crate directories its red units name (`<dir> [<dir> ...] [(+<k> more)] <step>`); none for a suite, a row or a conflict.
     #[must_use]
     pub fn crates(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
@@ -196,8 +196,8 @@ impl Repair {
         out
     }
 
-    /// What its fresh builder reads first, as the brief and the offer name it: the gate's output, or for an arbiter's repair the
-    /// ruling's row and the two red attempts (its `attempt` is the trigger, no file).
+    // What its fresh builder reads first, as the brief and the offer name it: the gate's output, or for an arbiter's repair the
+    // ruling's row and the two red attempts (its `attempt` is the trigger, no file).
     #[must_use]
     pub fn read(&self) -> String {
         if self.kind == INTEGRATE {
@@ -233,8 +233,8 @@ impl Repair {
         )
     }
 
-    /// The kind its brief takes (461 T95): an `integrate` entry's builder is a fix's - it brings the change onto main and makes it
-    /// green there - and `integrate` is no kind of `KINDS`, which the guard, the queue and the hand-in read; any other, its own.
+    // The kind its brief takes (461 T95): an `integrate` entry's builder is a fix's - it brings the change onto main and makes it
+    // green there - and `integrate` is no kind of `KINDS`, which the guard, the queue and the hand-in read; any other, its own.
     #[must_use]
     pub fn brief_kind(&self) -> &str {
         if self.kind == INTEGRATE {
@@ -244,9 +244,9 @@ impl Repair {
         }
     }
 
-    /// An integrate entry's reading (461 T95): its `attempt` is the push's output (`why` `push`, T19) or the carry's own log (T25),
-    /// and a conflict's `units` its conflicting files, the first `NAMED` of them - the rest in the log, so the brief stays under the
-    /// prefix guard's 2,000 characters however many conflict.
+    // An integrate entry's reading (461 T95): its `attempt` is the push's output (`why` `push`, T19) or the carry's own log (T25),
+    // and a conflict's `units` its conflicting files, the first `NAMED` of them - the rest in the log, so the brief stays under the
+    // prefix guard's 2,000 characters however many conflict.
     fn integrate_read(&self) -> String {
         // 465 T03: a red alone batch's entry, read from its review's findings or its gate's output
         if self.alone() {
@@ -316,8 +316,8 @@ impl Repair {
         format!("{log}; in conflict: {}{rest}", shown.join(" "))
     }
 
-    /// Whether it is a red alone batch's entry (465 T03, [`alone`]): an integrate entry held under `main` whose `why` is a review's,
-    /// a gate's or a push's - T19's push entries are held under their own feature.
+    // Whether it is a red alone batch's entry (465 T03, [`alone`]): an integrate entry held under `main` whose `why` is a review's,
+    // a gate's or a push's - T19's push entries are held under their own feature.
     #[must_use]
     pub fn alone(&self) -> bool {
         self.kind == INTEGRATE
@@ -325,8 +325,8 @@ impl Repair {
             && alone::WHYS.contains(&self.why.as_str())
     }
 
-    /// The command that briefs its fresh builder: one held under `main` (no feature of its own) by `REPAIR=` alone, its task,
-    /// feature and kind read from the entry (477 T108, the round arbiter's ruling ask:r329-unbriefable).
+    // The command that briefs its fresh builder: one held under `main` (no feature of its own) by `REPAIR=` alone, its task,
+    // feature and kind read from the entry (477 T108, the round arbiter's ruling ask:r329-unbriefable).
     #[must_use]
     pub fn command(&self) -> String {
         let crates = self.crates();
@@ -348,28 +348,28 @@ impl Repair {
     }
 
     // GUARD_EDIT_OK: feature 470 T158 - a repair's state, which a remembered SCHED_OK stands over (468 T163, in sched-pass.json)
-    /// Its state as a `SCHED_OK` remembers it (468 T163, `crate::sched_pass`): its command and its ejected changes - an entry read
-    /// otherwise since (another attempt, another change) is a new decision.
+    // Its state as a `SCHED_OK` remembers it (468 T163, `crate::sched_pass`): its command and its ejected changes - an entry read
+    // otherwise since (another attempt, another change) is a new decision.
     #[must_use]
     pub fn state(&self) -> String {
         format!("{} {}", self.command(), self.changes.join(" "))
     }
 }
 
-/// What the repair entries offer.
+// What the repair entries offer.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Offer {
-    /// The open entries a fresh builder can take now, in the order filed.
+    // The open entries a fresh builder can take now, in the order filed.
     pub ready: Vec<Repair>,
-    /// Each open entry passed over, with why.
+    // Each open entry passed over, with why.
     pub passed: Vec<(Repair, String)>,
 }
 
-/// A JSON-lines file's objects: none for a missing file, a torn line skipped.
+// A JSON-lines file's objects: none for a missing file, a torn line skipped.
 // GUARD_EDIT_OK: feature 477 T206 - the crate a red unit's word names, so no file path reaches a repair's CRATE=
-/// The crate a red unit's word names: a crate directory itself, or the path before `/src/` of a file a crate's source holds (461
-/// T155: a file the cover step lists, `<crate>/src/<file> cover-run`, went into `CRATE=` whole, a crate no check knows); none for
-/// any other file, its last part dotted (477 T206: `docs/a.md`, `rust/gate/crates/downloads/CLAUDE.md`).
+// The crate a red unit's word names: a crate directory itself, or the path before `/src/` of a file a crate's source holds (461
+// T155: a file the cover step lists, `<crate>/src/<file> cover-run`, went into `CRATE=` whole, a crate no check knows); none for
+// any other file, its last part dotted (477 T206: `docs/a.md`, `rust/gate/crates/downloads/CLAUDE.md`).
 fn crate_of(word: &str) -> Option<&str> {
     if let Some((c, _)) = word.split_once("/src/") {
         return Some(c);
@@ -391,16 +391,16 @@ fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-/// A done line's feature key and tasks.
+// A done line's feature key and tasks.
 fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
     let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
     Some((feature, tasks.split(',').map(str::to_owned).collect()))
 }
 
-/// An arbiter's repair's reading (461 T67): its ruling's row in the clone's `specs/<feature>/arbiter.jsonl` (the ask's own feature's
-/// first, `checks::arbiter::asked_feature`, 477 T152) - the last row holding
-/// `trigger`, as `checks::arbiter::rulings_of` reads it, named by its line (the file alone where none holds it) - and the attempt
-/// files of the batch's `stop` line for that trigger (T18's `trip` writes them space-joined), set on `r`.
+// An arbiter's repair's reading (461 T67): its ruling's row in the clone's `specs/<feature>/arbiter.jsonl` (the ask's own feature's
+// first, `checks::arbiter::asked_feature`, 477 T152) - the last row holding
+// `trigger`, as `checks::arbiter::rulings_of` reads it, named by its line (the file alone where none holds it) - and the attempt
+// files of the batch's `stop` line for that trigger (T18's `trip` writes them space-joined), set on `r`.
 fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the coordinator's tree, where the ruling is recorded (463 T010): today's clone, in the new layout the registry's entry
     let clone = crate::layout::Layout::from_common(common).coordinator();
@@ -441,9 +441,9 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
         .collect();
 }
 
-/// A BATCH'S FIX-UP ENTRY `e`, where it is open (the module's doc): unanswered, its batch awaiting its fix-up, the batch's ref
-/// still at the `fixup` line's base. Its changes are the batch's as carried.
-/// `batches` are the lane's lines by their batch, in the log's order ([`by_batch`]).
+// A BATCH'S FIX-UP ENTRY `e`, where it is open (the module's doc): unanswered, its batch awaiting its fix-up, the batch's ref
+// still at the `fixup` line's base. Its changes are the batch's as carried.
+// `batches` are the lane's lines by their batch, in the log's order ([`by_batch`]).
 // GUARD_EDIT_OK: feature 470 T135 - a fix-up's batch read from the lines gathered by batch once, not a pass of the lane an entry
 fn fixup(
     common: &Path,
@@ -506,10 +506,10 @@ fn fixup(
     })
 }
 
-/// The tasks an entry's ejected `changes` hand in, by their done lines, once each in order; the entry's own `tasks` where no done
-/// line names them (moved out of `open` at clippy's 100-line bar, 2026-11-29). A change whose done line is of a feature other than
-/// the entry's, `key`, names its tasks `<feature>:<task>` (464 T111): the entry is filed under its first change's feature, and a bare
-/// id there named another feature's task as this one's (T90's case: 462 T621 and 464 T82, briefed `T=T621,T82 F=462`).
+// The tasks an entry's ejected `changes` hand in, by their done lines, once each in order; the entry's own `tasks` where no done
+// line names them (moved out of `open` at clippy's 100-line bar, 2026-11-29). A change whose done line is of a feature other than
+// the entry's, `key`, names its tasks `<feature>:<task>` (464 T111): the entry is filed under its first change's feature, and a bare
+// id there named another feature's task as this one's (T90's case: 462 T621 and 464 T82, briefed `T=T621,T82 F=462`).
 fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<String> {
     let mut tasks: Vec<String> = Vec::new();
     for c in changes {
@@ -539,16 +539,16 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<S
 }
 
 // GUARD_EDIT_OK: feature 468 T200 - one hand-in a task of a joined promotion repair
-/// ONE HAND-IN A TASK (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for promotion's ejected
-/// commits"): the tasks of entry `id` (under `key`) no hand-in answers - none where it is answered whole. A done line naming it in
-/// `repair_of` answers the tasks its own detail names; a `moot` line, a done line naming no task, or one naming none of the
-/// entry's tasks answers it whole (the last as before T200: check-1211 found a hand-in under another task id). WHY: the
-/// correctness tier's later ejection JOINS the open repair (the lane's `snapshot/red.rs`), so an entry's tasks can grow after its
-/// builder was briefed; that builder's hand-in answers what it was briefed for and the entry stays open for the rest, never closed
-/// over a change no one repaired. An entry that never grew is answered whole by its one hand-in, as before: its brief's `T=` is
-/// its tasks.
-/// `answers` are the done and moot lines naming the entry in `repair_of`, in the log's order (470 T135: gathered once by
-/// [`by_repair`], not a pass of the pool's log an entry).
+// ONE HAND-IN A TASK (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for promotion's ejected
+// commits"): the tasks of entry `id` (under `key`) no hand-in answers - none where it is answered whole. A done line naming it in
+// `repair_of` answers the tasks its own detail names; a `moot` line, a done line naming no task, or one naming none of the
+// entry's tasks answers it whole (the last as before T200: check-1211 found a hand-in under another task id). WHY: the
+// correctness tier's later ejection JOINS the open repair (the lane's `snapshot/red.rs`), so an entry's tasks can grow after its
+// builder was briefed; that builder's hand-in answers what it was briefed for and the entry stays open for the rest, never closed
+// over a change no one repaired. An entry that never grew is answered whole by its one hand-in, as before: its brief's `T=` is
+// its tasks.
+// `answers` are the done and moot lines naming the entry in `repair_of`, in the log's order (470 T135: gathered once by
+// [`by_repair`], not a pass of the pool's log an entry).
 fn unanswered(tasks: Vec<String>, answers: &[&Value], key: &str) -> Option<Vec<String>> {
     if answers.is_empty() {
         return Some(tasks);
@@ -576,7 +576,7 @@ fn unanswered(tasks: Vec<String>, answers: &[&Value], key: &str) -> Option<Vec<S
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the lines answering each repair gathered in one pass
-/// The lines of `dones` answering each repair (their `repair_of`), in the log's order, gathered in one pass (470 T135).
+// The lines of `dones` answering each repair (their `repair_of`), in the log's order, gathered in one pass (470 T135).
 fn by_repair<'a>(dones: &[&'a Value]) -> std::collections::BTreeMap<&'a str, Vec<&'a Value>> {
     let mut by: std::collections::BTreeMap<&str, Vec<&Value>> = std::collections::BTreeMap::new();
     for d in dones {
@@ -587,7 +587,7 @@ fn by_repair<'a>(dones: &[&'a Value]) -> std::collections::BTreeMap<&'a str, Vec
     by
 }
 
-/// The lane's lines by their `batch`, in the log's order, gathered in one pass (470 T135: [`fixup`] read the whole lane an entry).
+// The lane's lines by their `batch`, in the log's order, gathered in one pass (470 T135: [`fixup`] read the whole lane an entry).
 fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
     let mut by: std::collections::BTreeMap<&str, Vec<&Value>> = std::collections::BTreeMap::new();
     for l in lane {
@@ -598,13 +598,13 @@ fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
     by
 }
 
-/// A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
+// A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
 fn key_of(feature: &str) -> String {
     feature.chars().take_while(char::is_ascii_digit).collect()
 }
 
-/// Whether task `t` of the feature `feature` is one of an entry's `tasks` under the entry's `key` (464 T111): a bare id of the
-/// entry's feature, `<feature>:<task>` of another.
+// Whether task `t` of the feature `feature` is one of an entry's `tasks` under the entry's `key` (464 T111): a bare id of the
+// entry's feature, `<feature>:<task>` of another.
 fn names(tasks: &[String], key: &str, feature: &str, t: &str) -> bool {
     let feature = key_of(feature);
     if feature == key {
@@ -614,8 +614,8 @@ fn names(tasks: &[String], key: &str, feature: &str, t: &str) -> bool {
     }
 }
 
-/// Each repair's `eject` lines of the lane's log `lane`, in the log's order, gathered in one pass, not a scan of the log an entry
-/// (470 T95).
+// Each repair's `eject` lines of the lane's log `lane`, in the log's order, gathered in one pass, not a scan of the log an entry
+// (470 T95).
 fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
     let mut ejects_of: std::collections::BTreeMap<&str, Vec<&Value>> =
         std::collections::BTreeMap::new();
@@ -627,8 +627,8 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
     ejects_of
 }
 
-/// The open repair entries under the git common directory `common`, every one: ejected, unanswered and not superseded (the
-/// module's 1-3), in the order filed.
+// The open repair entries under the git common directory `common`, every one: ejected, unanswered and not superseded (the
+// module's 1-3), in the order filed.
 #[must_use]
 pub fn open(common: &Path) -> Vec<Repair> {
     open_with(
@@ -637,9 +637,9 @@ pub fn open(common: &Path) -> Vec<Repair> {
     )
 }
 
-/// [`open`], rule 4 reading `origin/main`'s tasks from `ticks` (a reader of that rev under the same repository): `make lane`'s, whose
-/// own landed reading has already read most of the features this asks (470 T97: one `ls-tree` and the `cat-file`s a feature each
-/// asked twice, 2026-12-04).
+// [`open`], rule 4 reading `origin/main`'s tasks from `ticks` (a reader of that rev under the same repository): `make lane`'s, whose
+// own landed reading has already read most of the features this asks (470 T97: one `ls-tree` and the `cat-file`s a feature each
+// asked twice, 2026-12-04).
 #[must_use]
 pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> Vec<Repair> {
     let dir = common.join(crate::lane_wake::DIR);
@@ -655,15 +655,15 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
 // GUARD_EDIT_OK: 477 T323 - the entries asked counted in a test build
 #[cfg(test)]
 thread_local! {
-    /// How many repair entries [`open_in`] asked on this thread: a test's count of what a Stop's runners' count reads (477 T323).
-    /// PROCESS: NONE (a test build's counter)
+    // How many repair entries [`open_in`] asked on this thread: a test's count of what a Stop's runners' count reads (477 T323).
+    // PROCESS: NONE (a test build's counter)
     pub(crate) static OPENED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the repairs read over a ranking's own parsed logs
 // GUARD_EDIT_OK: feature 468 T234 (r267) - open_in's own empty check removed, unreachable: both callers answer no entries first
-/// [`open_with`] over the repair `entries` (never empty: each caller answers none before it reads a log), the lane's log `lane` and the pool's log `pool` as the caller parsed
-/// them: a ranking's [`super::facts::Reads`] (470 T135: the offer parsed both again, twice the lane's).
+// [`open_with`] over the repair `entries` (never empty: each caller answers none before it reads a log), the lane's log `lane` and the pool's log `pool` as the caller parsed
+// them: a ranking's [`super::facts::Reads`] (470 T135: the offer parsed both again, twice the lane's).
 fn open_in(
     common: &Path,
     ticks: &mut crate::speckit::tasks::TextsAt,
@@ -797,8 +797,8 @@ fn open_in(
     staged::uncovered(out)
 }
 
-/// Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule
-/// 4, each feature's tasks text read once into `ticks` (out of [`open`] for its length, 468 T65). No task is not landed.
+// Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule
+// 4, each feature's tasks text read once into `ticks` (out of [`open`] for its length, 468 T65). No task is not landed.
 fn landed(ticks: &mut crate::speckit::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
@@ -807,8 +807,8 @@ fn landed(ticks: &mut crate::speckit::tasks::TextsAt, tasks: &[String], key: &st
         })
 }
 
-/// The open entries sorted into what a fresh builder can take and what is passed over (the module's last two), `held` the pool's
-/// held trees.
+// The open entries sorted into what a fresh builder can take and what is passed over (the module's last two), `held` the pool's
+// held trees.
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     offer_in(held, &crate::lane_wake::Reading::new(common.to_path_buf()))
@@ -816,8 +816,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
 
 // GUARD_EDIT_OK: feature 470 T135 - the offer over a ranking's own parsed logs
 // GUARD_EDIT_OK: feature 470 T149 - the offer over the reading's open repairs, which the runners' count built already
-/// [`offer`] over the reading `read` a ranking shares ([`super::facts::Reads`], 470 T135): its logs, and since 470 T149 its open
-/// repairs ([`open_read`]), which the Stop's count of the runners' trees has built already.
+// [`offer`] over the reading `read` a ranking shares ([`super::facts::Reads`], 470 T135): its logs, and since 470 T149 its open
+// repairs ([`open_read`]), which the Stop's count of the runners' trees has built already.
 #[must_use]
 // GUARD_EDIT_OK: feature 477 T249 - reached by handout::owed_in over the Stop's one reading
 pub(crate) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer {

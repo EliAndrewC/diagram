@@ -1,6 +1,6 @@
-//! What subagents write to the prompt cache fresh, and what they could have read from it (feature 383 amendment 6, FR-036; feature 449 T76, from
-//! `subagent_cache.py`). A prompt is cached as a prefix, so what every dispatch of a check shares is read from the cache only while nothing
-//! that differs comes before it: this asks of the transcripts where each type's tokens are written against read.
+// What subagents write to the prompt cache fresh, and what they could have read from it (feature 383 amendment 6, FR-036; feature 449 T76, from
+// `subagent_cache.py`). A prompt is cached as a prefix, so what every dispatch of a check shares is read from the cache only while nothing
+// that differs comes before it: this asks of the transcripts where each type's tokens are written against read.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -16,9 +16,9 @@ const RATE_WRITE: f64 = 1.25;
 const RATE_READ: f64 = 0.1;
 const RATE_INPUT: f64 = 1.0;
 const RATE_OUTPUT: f64 = 5.0;
-/// A dispatch this soon after one of its type in the same session finds that one's prefix cached.
+// A dispatch this soon after one of its type in the same session finds that one's prefix cached.
 const WINDOW_S: f64 = 300.0;
-/// A manifest line counts toward repeated text from this length: shorter ones are headings and separators.
+// A manifest line counts toward repeated text from this length: shorter ones are headings and separators.
 const LINE_MIN: usize = 40;
 
 static NUMBERS: LazyLock<Regex> =
@@ -27,7 +27,7 @@ static WORDS: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"[a-z][a-z-]*").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// One subagent run.
+// One subagent run.
 struct Run {
     kind: String,
     session: String,
@@ -48,7 +48,7 @@ fn body_text(body: &Value) -> String {
     }
 }
 
-/// A general-purpose launch's family: its description's first two words, numbers dropped.
+// A general-purpose launch's family: its description's first two words, numbers dropped.
 fn family(description: &str) -> String {
     let bare = NUMBERS
         .replace_all(&description.to_lowercase(), " ")
@@ -176,7 +176,7 @@ fn runs(root: &Path, since: &str) -> Vec<Run> {
     out
 }
 
-/// Seconds since the epoch of an ISO time with its zone.
+// Seconds since the epoch of an ISO time with its zone.
 #[must_use]
 pub fn at(stamp: &str) -> f64 {
     let digits: Vec<f64> = stamp
@@ -206,7 +206,7 @@ pub fn at(stamp: &str) -> f64 {
     days * 86_400.0 + digits[3] * 3600.0 + digits[4] * 60.0 + digits[5]
 }
 
-/// Per type, the runs made under the window after one of their type in the same session.
+// Per type, the runs made under the window after one of their type in the same session.
 fn back_to_back(rs: &[Run]) -> HashMap<String, Vec<&Run>> {
     let mut last: HashMap<(String, String), f64> = HashMap::new();
     let mut out: HashMap<String, Vec<&Run>> = HashMap::new();
@@ -236,7 +236,7 @@ fn long_lines(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// Characters of the lines at least 80% of the manifests hold.
+// Characters of the lines at least 80% of the manifests hold.
 fn repeated(manifests: &[&str]) -> usize {
     if manifests.len() < 2 {
         return 0;
@@ -261,7 +261,7 @@ fn field(calls: &[Value], key: &str) -> i64 {
     calls.iter().map(|c| c[key].as_i64().unwrap_or(0)).sum()
 }
 
-/// (written, read, output, units).
+// (written, read, output, units).
 #[expect(
     clippy::cast_precision_loss,
     reason = "token counts, far inside f64's exact range"
@@ -363,7 +363,7 @@ fn report(rs: &[Run]) -> String {
     out + "b2b = dispatches under 5 minutes after one of their type in the same session; '1st write' is what such a one still wrote fresh (a defined agent: ~2.5-3.5k - its prompt and the environment block). 'repeated' = characters in 80% of its manifests: that text belongs in the agent's file (CLAUDE.md, the review checks)."
 }
 
-/// (family, launches, launches since `recent`, last date, an example), most since `recent` first.
+// (family, launches, launches since `recent`, last date, an example), most since `recent` first.
 fn families(rs: &[Run], recent: &str) -> Vec<(String, usize, usize, String, String)> {
     let mut out: Vec<(String, usize, usize, String, String)> = Vec::new();
     for r in rs
@@ -386,7 +386,7 @@ fn families(rs: &[Run], recent: &str) -> Vec<(String, usize, usize, String, Stri
     out
 }
 
-/// `l7r-gate measure subagent-cache [--since D] [--root D] [--families RECENT]`.
+// `l7r-gate measure subagent-cache [--since D] [--root D] [--families RECENT]`.
 pub fn cli(args: &[String], home: &Path, today: &str) -> crate::Reply {
     let flag = |name: &str| {
         args.windows(2)

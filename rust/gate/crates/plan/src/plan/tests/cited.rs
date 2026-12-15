@@ -1,7 +1,7 @@
-//! RED FIRST (477 T311): A TICK ASKS ITS OWN SECTION AND WHAT IT CITES, NEVER THE REST OF THE PLAN. Under review-tier builder each
-//! builder's review clears its own section alone, so the feature's other blocks - the preamble, its summary, another task's section -
-//! stay owed while builders write in parallel: check-2132 refused 477 T308's tick on `preamble, ## Summary, ## Task sections`
-//! (2026-12-09T15:22:03Z, the lane's log) though T308's own section was CLEAR in round 1.
+// RED FIRST (477 T311): A TICK ASKS ITS OWN SECTION AND WHAT IT CITES, NEVER THE REST OF THE PLAN. Under review-tier builder each
+// builder's review clears its own section alone, so the feature's other blocks - the preamble, its summary, another task's section -
+// stay owed while builders write in parallel: check-2132 refused 477 T308's tick on `preamble, ## Summary, ## Task sections`
+// (2026-12-09T15:22:03Z, the lane's log) though T308's own section was CLEAR in round 1.
 
 use std::path::PathBuf;
 
@@ -10,8 +10,8 @@ use super::{current, feature_at, repo, run, write_json};
 
 const T05: &str = "- the bath 10 x 8 ft (GUESS)";
 
-/// A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
-/// `t05`; then every block but T05's edited past a typo, nobody's review since.
+// A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
+// `t05`; then every block but T05's edited past a typo, nobody's review since.
 fn edited(t05: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let root = repo();
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();

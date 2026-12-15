@@ -1,13 +1,13 @@
-//! `make builder-next`'s lines past the pick: the lane's runners' builders said outside the count (468 T219), and (477 T240) the
-//! `SCHED_OK` set-asides kept over an hour, whatever its pick, so one outliving its reason is seen before its bound (477 T193, T197
-//! and T206 sat passed over ~12 hours, unnamed while other picks were named) - only those the ranking still sets aside (477 T247).
+// `make builder-next`'s lines past the pick: the lane's runners' builders said outside the count (468 T219), and (477 T240) the
+// `SCHED_OK` set-asides kept over an hour, whatever its pick, so one outliving its reason is seen before its bound (477 T193, T197
+// and T206 sat passed over ~12 hours, unnamed while other picks were named) - only those the ranking still sets aside (477 T247).
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, queued, run, words};
 use crate::builder_tree;
 
-/// The epoch seconds now, as a pass's `utc` is read.
+// The epoch seconds now, as a pass's `utc` is read.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -17,10 +17,10 @@ fn now() -> u64 {
     l7r_shared::checks::now() as u64
 }
 
-/// The queue with T02 on its own path, clear of T01 in flight, so the ranking offers it.
+// The queue with T02 on its own path, clear of T01 in flight, so the ranking offers it.
 const FREE_T02: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=docs/c.md\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
 
-/// The state a `SCHED_OK` keeps for 9001 T02, the fixture's READY entry: its handout command (no hand-in, no repair named).
+// The state a `SCHED_OK` keeps for 9001 T02, the fixture's READY entry: its handout command (no hand-in, no repair named).
 fn t02_state(root: &std::path::Path) -> String {
     put(root, "specs/9001-x/queue.txt", FREE_T02);
     let r = l7r_shared::builder_queue::policy::ranked(root, "9001");
@@ -28,13 +28,13 @@ fn t02_state(root: &std::path::Path) -> String {
     w.work.command.clone()
 }
 
-/// `name` kept by a `SCHED_OK` at `state` under `common`, its line `line`, at `utc`.
+// `name` kept by a `SCHED_OK` at `state` under `common`, its line `line`, at `utc`.
 fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str) {
     l7r_shared::sched_pass::record(common, &[(name.to_owned(), state.to_owned())], line, utc)
         .unwrap();
 }
 
-/// RED FIRST (477 T240): a pass kept two hours is listed with its age, its line and the command that ends it; one kept a minute is not.
+// RED FIRST (477 T240): a pass kept two hours is listed with its age, its line and the command that ends it; one kept a minute is not.
 #[test]
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-stale");
@@ -55,8 +55,8 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     assert!(!said.contains("9001 T06"), "{said}");
 }
 
-/// RED FIRST (477 T247, the tier review of lane-355's finding f419): a pass kept two hours whose pick's state has changed since
-/// stands no more - the ranking offers the pick - so it is not listed as set aside beside it; nor is one over work not offered.
+// RED FIRST (477 T247, the tier review of lane-355's finding f419): a pass kept two hours whose pick's state has changed since
+// stands no more - the ranking offers the pick - so it is not listed as set aside beside it; nor is one over work not offered.
 #[test]
 fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     let (_dir, root, _e, _tree) = queued("queue-next-changed");
@@ -96,8 +96,8 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     assert!(said.contains("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 the lane's runners started, outside the count), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1"), "{said}");
 }
 
-/// 477 T247's other reading (lane-357's coverage red, repair r417): a lane repair a `SCHED_OK` set aside two hours ago, its entry
-/// reading the same, is passed over by the repairs' offer rather than the ranking - and still listed as set aside.
+// 477 T247's other reading (lane-357's coverage red, repair r417): a lane repair a `SCHED_OK` set aside two hours ago, its entry
+// reading the same, is passed over by the repairs' offer rather than the ranking - and still listed as set aside.
 #[test]
 fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-repair-aside");
@@ -118,8 +118,8 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     assert!(said.contains(&want), "{said}");
 }
 
-/// 477 T344: a run list standing is said by `make builder-next` with what is left of it, the pick its first left; done (every
-/// listed task ticked), it is said done and nothing is picked.
+// 477 T344: a run list standing is said by `make builder-next` with what is left of it, the pick its first left; done (every
+// listed task ticked), it is said done and nothing is picked.
 #[test]
 fn builder_next_says_the_run_list_left_and_done() {
     let (_dir, root, _e, _tree) = queued("queue-next-run");
@@ -145,8 +145,8 @@ fn builder_next_says_the_run_list_left_and_done() {
     assert!(said.contains("builder-next: no pick"), "{said}");
 }
 
-/// 477 T419: at `run-dispatch=runner`, while the lane's runner lives, `make builder-next` names no run-list pick that runner briefs
-/// itself - it says it passed over, and names it again once no runner lives.
+// 477 T419: at `run-dispatch=runner`, while the lane's runner lives, `make builder-next` names no run-list pick that runner briefs
+// itself - it says it passed over, and names it again once no runner lives.
 #[test]
 fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     let (_dir, root, _e, _tree) = queued("queue-next-runner");

@@ -1,5 +1,5 @@
-//! The carry's rules for a feature's spec files (451 T300): a plan.md merged by section, a tasks.md whose every open box keeps the
-//! line under it, a request.md both sides added a dated section to - each a stop of 2026-11-26 the session resolved by hand.
+// The carry's rules for a feature's spec files (451 T300): a plan.md merged by section, a tasks.md whose every open box keeps the
+// line under it, a request.md both sides added a dated section to - each a stop of 2026-11-26 the session resolved by hand.
 
 use std::fmt::Write as _;
 
@@ -11,7 +11,7 @@ const PLAN: &str = "specs/451-x/plan.md";
 const REQUEST: &str = "specs/451-x/request.md";
 const RESEARCH: &str = "      research: rendering\n";
 
-/// A plan of a preamble and the sections named, each `(id, body)`.
+// A plan of a preamble and the sections named, each `(id, body)`.
 fn plan(sections: &[(&str, &str)]) -> String {
     let mut out = "# Plan\n\n## Task sections\n\n".to_owned();
     for (id, body) in sections {
@@ -86,7 +86,7 @@ fn a_plan_section_both_sides_changed_stops() {
     );
 }
 
-/// A tasks.md of the open boxes named, each with its research line unless listed in `bare`.
+// A tasks.md of the open boxes named, each with its research line unless listed in `bare`.
 fn boxes(ids: &[&str], bare: &[&str]) -> String {
     let mut out = "# Tasks\n\n".to_owned();
     for id in ids {
@@ -132,7 +132,7 @@ fn every_open_box_keeps_the_line_under_it_that_either_side_had() {
     );
 }
 
-/// A request of the dated sections named.
+// A request of the dated sections named.
 fn request(days: &[&str]) -> String {
     let mut out = "# Request\n\nHis words.\n".to_owned();
     for day in days {
@@ -417,7 +417,7 @@ fn a_tasks_md_of_a_pick_git_merged_wholly_cleanly_keeps_its_boxes_lines_too() {
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 
-/// A plan of the `### ` headings named, each section's body its heading's last word.
+// A plan of the `### ` headings named, each section's body its heading's last word.
 fn headed(heads: &[&str]) -> String {
     let mut out = "# Plan\n\n".to_owned();
     for head in heads {
@@ -576,7 +576,7 @@ fn keep_both_takes_whole_request_sections_both_sides_added() {
     );
 }
 
-/// An archive marker the landing writes where it moved sections out (feature 375 FR-044).
+// An archive marker the landing writes where it moved sections out (feature 375 FR-044).
 fn moved(range: &str) -> String {
     format!(
         "<!-- plan-archive: {range} moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->\n"

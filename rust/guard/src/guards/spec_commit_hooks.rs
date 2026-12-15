@@ -1,17 +1,17 @@
-//! `spec-commit-hooks` (467 T32): A SPEC AGENT'S COMMIT CARRIES ONLY ITS OWN FEATURE'S FILES. `spec-amend` and `spec-cycle` commit in
-//! the coordinating clone, and on 2026-12-01 several cycles ran there side by side (346, 358, 463 and 467-474): a plain `git commit`
-//! takes everything staged, so one cycle's commit could sweep in the files another had just staged (0 of 85 spec-agent commits had
-//! yet, 470 T04's count). So a `git commit` run by either agent (its payload's `agent_type`) is judged by what it would carry, asked
-//! of git: the staged paths (and the tracked changes under `-a`), or, given a pathspec, the changed paths it names (and the staged
-//! ones too under `-i`). Each must lie under `specs/<feature>-*/`, the feature the commit's message opens with (`<feature>:` or
-//! `<feature> <task>:`, the two agents' subjects), or, where no message is given, the one feature the carried paths name. Neither
-//! commits the review ledger (`docs/records/review-ledger/`, 484 T04) by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
-//! commit of it takes the other's uncommitted rows too, so `spec-cycle`'s rows are committed by `make ledger-owed ... COMMIT=`, its
-//! own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
-//! the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
-//! other session's and agent's commit passes, as does `SPEC_COMMIT_OK="<reason>"` in the command (recorded). The other side, the
-//! main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs` (477 T33). A commit of its own paths is
-//! read for the house style `make quick` holds, a British spelling outside a quotation refused (`style.rs`, 477 T512).
+// `spec-commit-hooks` (467 T32): A SPEC AGENT'S COMMIT CARRIES ONLY ITS OWN FEATURE'S FILES. `spec-amend` and `spec-cycle` commit in
+// the coordinating clone, and on 2026-12-01 several cycles ran there side by side (346, 358, 463 and 467-474): a plain `git commit`
+// takes everything staged, so one cycle's commit could sweep in the files another had just staged (0 of 85 spec-agent commits had
+// yet, 470 T04's count). So a `git commit` run by either agent (its payload's `agent_type`) is judged by what it would carry, asked
+// of git: the staged paths (and the tracked changes under `-a`), or, given a pathspec, the changed paths it names (and the staged
+// ones too under `-i`). Each must lie under `specs/<feature>-*/`, the feature the commit's message opens with (`<feature>:` or
+// `<feature> <task>:`, the two agents' subjects), or, where no message is given, the one feature the carried paths name. Neither
+// commits the review ledger (`docs/records/review-ledger/`, 484 T04) by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
+// commit of it takes the other's uncommitted rows too, so `spec-cycle`'s rows are committed by `make ledger-owed ... COMMIT=`, its
+// own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
+// the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
+// other session's and agent's commit passes, as does `SPEC_COMMIT_OK="<reason>"` in the command (recorded). The other side, the
+// main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs` (477 T33). A commit of its own paths is
+// read for the house style `make quick` holds, a British spelling outside a quotation refused (`style.rs`, 477 T512).
 // GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
 
 use std::path::Path;
@@ -25,7 +25,7 @@ use crate::shared::spelled::{command_at, names};
 use crate::shared::state::field;
 use crate::shared::tool::ask_git_private;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "spec-commit-hooks",
     // 477 T54: a Bash call's end settles the records it made (`swept::settle`)
@@ -35,12 +35,12 @@ pub const GUARD: Guard = Guard {
 };
 
 const TOKEN: &str = "SPEC_COMMIT_OK";
-/// The agents held, and the paths outside their feature's directory each may commit: none (`.claude/agents/spec-cycle.md` step 5: the
-/// task line in `tasks.md` is the feature's own; the review ledger's rows go by `make ledger-owed ... COMMIT=`, 467 T42).
+// The agents held, and the paths outside their feature's directory each may commit: none (`.claude/agents/spec-cycle.md` step 5: the
+// task line in `tasks.md` is the feature's own; the review ledger's rows go by `make ledger-owed ... COMMIT=`, 467 T42).
 const HELD: [(&str, &[&str]); 2] = [("spec-amend", &[]), ("spec-cycle", &[])];
-/// The review ledger's folder (484 T04), whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
+// The review ledger's folder (484 T04), whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
 const LEDGER: &str = crate::shared::ledger::folder::DIR;
-/// One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
+// One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Commit {
     pub(crate) repo: String,
@@ -52,12 +52,12 @@ fn joined(base: &str, tail: &str) -> String {
     Path::new(base).join(tail).to_string_lossy().into_owned()
 }
 
-/// Every `git commit` the command runs, each with the directory it runs in (a `cd` and `-C` followed). Heredoc bodies are payload.
+// Every `git commit` the command runs, each with the directory it runs in (a `cd` and `-C` followed). Heredoc bodies are payload.
 pub(crate) fn commits(cmd: &str, base: &str) -> Vec<Commit> {
     calls(cmd, base, "commit")
 }
 
-/// Every `git <wanted>` the command runs, as [`commits`] reads a commit (477 T33: `swept` reads `git add` the same way).
+// Every `git <wanted>` the command runs, as [`commits`] reads a commit (477 T33: `swept` reads `git add` the same way).
 pub(crate) fn calls(cmd: &str, base: &str, wanted: &str) -> Vec<Commit> {
     let mut here = base.to_owned();
     let mut out = Vec::new();
@@ -100,9 +100,9 @@ pub(crate) fn calls(cmd: &str, base: &str, wanted: &str) -> Vec<Commit> {
     out
 }
 
-/// The short options of `git commit` that take a value: attached (`-mtext`) or the next word (`-m text`, `-am text`).
+// The short options of `git commit` that take a value: attached (`-mtext`) or the next word (`-m text`, `-am text`).
 const SHORT_VALUED: [char; 4] = ['m', 'F', 'C', 'c'];
-/// The long options whose value may be the next word.
+// The long options whose value may be the next word.
 const LONG_VALUED: [&str; 10] = [
     "--message",
     "--file",
@@ -116,8 +116,8 @@ const LONG_VALUED: [&str; 10] = [
     "--trailer",
 ];
 
-/// One word of the commit's options: `Some((option, attached value))` where it takes a value, the option `-m` or `--message`
-/// style; the value None where it is the next word.
+// One word of the commit's options: `Some((option, attached value))` where it takes a value, the option `-m` or `--message`
+// style; the value None where it is the next word.
 fn valued(a: &str) -> Option<(String, Option<String>)> {
     if let Some(long) = a.strip_prefix("--") {
         let (name, value) = long
@@ -139,7 +139,7 @@ fn valued(a: &str) -> Option<(String, Option<String>)> {
     ))
 }
 
-/// The commit's first `-m`/`--message` value, in any of git's spellings.
+// The commit's first `-m`/`--message` value, in any of git's spellings.
 fn message_of(args: &[String]) -> Option<String> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -160,7 +160,7 @@ fn message_of(args: &[String]) -> Option<String> {
     None
 }
 
-/// The feature a message opens with: its leading digits, followed by `:` or a space.
+// The feature a message opens with: its leading digits, followed by `:` or a space.
 pub(crate) fn feature_of(message: &str) -> Option<String> {
     let t = message.trim_start();
     let digits: String = t.chars().take_while(char::is_ascii_digit).collect();
@@ -168,7 +168,7 @@ pub(crate) fn feature_of(message: &str) -> Option<String> {
     (!digits.is_empty() && matches!(next, Some(':' | ' '))).then_some(digits)
 }
 
-/// The pathspec words of a commit: what is left once options and their values are dropped (everything after `--`).
+// The pathspec words of a commit: what is left once options and their values are dropped (everything after `--`).
 pub(crate) fn pathspecs(args: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     let mut skip = false;
@@ -213,7 +213,7 @@ fn lines(repo: &str, args: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// What the commit would carry, as paths from the repository's root, asked of git.
+// What the commit would carry, as paths from the repository's root, asked of git.
 pub(crate) fn carried(c: &Commit) -> Vec<String> {
     let specs = pathspecs(&c.args);
     let mut out = Vec::new();
@@ -243,7 +243,7 @@ pub(crate) fn carried(c: &Commit) -> Vec<String> {
     out
 }
 
-/// The feature directory a path lies under (`specs/<dir>/...`), or None.
+// The feature directory a path lies under (`specs/<dir>/...`), or None.
 fn spec_dir(path: &str) -> Option<&str> {
     let mut parts = path.split('/');
     (parts.next() == Some("specs"))
@@ -259,7 +259,7 @@ fn of_feature(dir: &str, feature: &str) -> bool {
             .is_some_and(|r| r.starts_with('-'))
 }
 
-/// The feature the commit is the agent's for: its message's, else the one feature its paths name.
+// The feature the commit is the agent's for: its message's, else the one feature its paths name.
 pub(crate) fn feature_for(c: &Commit, paths: &[String]) -> Option<String> {
     if let Some(f) = c.message.as_deref().and_then(feature_of) {
         return Some(f);
@@ -279,7 +279,7 @@ pub(crate) fn feature_for(c: &Commit, paths: &[String]) -> Option<String> {
     (seen.len() == 1).then(|| seen.remove(0))
 }
 
-/// The carried paths that are not the agent's own.
+// The carried paths that are not the agent's own.
 pub(crate) fn strays(paths: &[String], feature: Option<&str>, extra: &[&str]) -> Vec<String> {
     paths
         .iter()
@@ -291,7 +291,7 @@ pub(crate) fn strays(paths: &[String], feature: Option<&str>, extra: &[&str]) ->
         .collect()
 }
 
-/// The feature's directory as the clone names it (`specs/467-guard-hook-correctness`), else a pattern.
+// The feature's directory as the clone names it (`specs/467-guard-hook-correctness`), else a pattern.
 fn dir_named(repo: &str, feature: &str) -> String {
     let root = lines(repo, &["rev-parse", "--show-toplevel"])
         .into_iter()
@@ -404,7 +404,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     Vec::new()
 }
 
-/// The refusal: the stray paths, the commit limited to the agent's own paths, the unstage, the escape.
+// The refusal: the stray paths, the commit limited to the agent's own paths, the unstage, the escape.
 pub(crate) fn refusal(
     c: &Commit,
     agent: &str,

@@ -1,7 +1,7 @@
-//! The lean bundle a plan review reads (feature 375 amendment 11, FR-046, plan D64; feature 449 T066, from `plan_bundle.py`). The GM,
-//! 2026-10-13: *"Is feature 374 growing too large in a way that eats tokens"*. A section's decisions answer to the requirements they
-//! cite, so the bundle carries those in full, a one-line index of the rest, the GM's own words whole, the blocks under review and their
-//! earlier text - built out of the repository, where no `CLAUDE.md` rides along.
+// The lean bundle a plan review reads (feature 375 amendment 11, FR-046, plan D64; feature 449 T066, from `plan_bundle.py`). The GM,
+// 2026-10-13: *"Is feature 374 growing too large in a way that eats tokens"*. A section's decisions answer to the requirements they
+// cite, so the bundle carries those in full, a one-line index of the rest, the GM's own words whole, the blocks under review and their
+// earlier text - built out of the repository, where no `CLAUDE.md` rides along.
 
 #![expect(
     clippy::format_collect,
@@ -20,40 +20,40 @@ use super::sections::{block_digest, blocks, digest, re, task_sections};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
 static IDS: LazyLock<Regex> = LazyLock::new(|| re(r"\b((?:FR|SC)-\d{3}[a-z]?|D\d+[a-z]?)\b"));
-/// A requirement or decision id, and a list of them run on with commas, "and" or "or", which one qualifier names whole ("feature 204's
-/// D5 and D6", "feature 204 spec D5, D6"; 451 T46).
+// A requirement or decision id, and a list of them run on with commas, "and" or "or", which one qualifier names whole ("feature 204's
+// D5 and D6", "feature 204 spec D5, D6"; 451 T46).
 const ID: &str = r"(?:(?:FR|SC)-\d{3}[a-z]?|D\d+[a-z]?)";
-/// Each id of a run may carry a gloss in parentheses that names no id, `D3 (the pid file names the sampler), D13 (...), D5` (461 T68:
-/// 461 T61's "451 T274's D3 (...), D13 (...), D5 (...)" ended its run at the first gloss, and D13 and D5 were read bare).
+// Each id of a run may carry a gloss in parentheses that names no id, `D3 (the pid file names the sampler), D13 (...), D5` (461 T68:
+// 461 T61's "451 T274's D3 (...), D13 (...), D5 (...)" ended its run at the first gloss, and D13 and D5 were read bare).
 const RUN_ON: &str = r"(?:(?:\s*\((?:(?!(?:FR|SC)-\d|\bD\d)[^()])*\))?(?:,\s*|,?\s+(?:and|or)\s+)(?:(?:FR|SC)-\d{3}[a-z]?|D\d+[a-z]?)\b)*";
-/// Another feature's requirements or decisions, named with its number (feature 385 T66, T71, T123; the `spec` form, the run-on list
-/// and a task's possessive after the number, "444 T20's FR-043", 451 T46): the number group 1, its run group 2. Or, group 3, a run no
-/// number names, followed by a clause naming a feature by its number ("FR-010 of feature 134", "D1 and D3 in 999's sections"), all of
-/// it that feature's (451 T48: 4 of the 5 real clauses over every plan carried the reviewed feature's same-named id, measured 2026-11-21).
+// Another feature's requirements or decisions, named with its number (feature 385 T66, T71, T123; the `spec` form, the run-on list
+// and a task's possessive after the number, "444 T20's FR-043", 451 T46): the number group 1, its run group 2. Or, group 3, a run no
+// number names, followed by a clause naming a feature by its number ("FR-010 of feature 134", "D1 and D3 in 999's sections"), all of
+// it that feature's (451 T48: 4 of the 5 real clauses over every plan carried the reviewed feature's same-named id, measured 2026-11-21).
 static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?<![-\w])(?:[Ff]eature\s+)?(\d{{3}})(?:'s|,)?\s+(?:amendment\s+\d+,?\s+)?(?:T\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+)?\d{{3}}\b)"
     ))
 });
-/// An id named with a possessive that is no feature number ("house style's D11", "the spec's FR-002"; 451 T46): the name before `'s`
-/// says whose it is, and only `OWN_NAMES` say this feature's.
+// An id named with a possessive that is no feature number ("house style's D11", "the spec's FR-002"; 451 T46): the name before `'s`
+// says whose it is, and only `OWN_NAMES` say this feature's.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?<![\w.-])(?:([A-Za-z][\w-]*)\s+)?([A-Za-z][\w.-]*)'s\s+({ID}\b{RUN_ON})"
     ))
 });
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \*\*((?:FR|SC)-\d{3}[a-z]?)\b"));
-/// A requirement in any form the specs write it: the list item `ITEM` reads, a bold paragraph with no list dash, `**FR-007** ...` or
-/// `**FR-004 - title.** ...`, which 24 specs of features 129 to 271 write some in and 21 write some id in alone, or an indented
-/// sub-item with its own id, `  - **FR-005a**`, 184's and 295's (451 T82, measured 2026-11-21 over every `specs/*/spec.md`);
-/// `spec_amendments` keeps `ITEM`, no spec writing a dashless id under an amendment heading.
+// A requirement in any form the specs write it: the list item `ITEM` reads, a bold paragraph with no list dash, `**FR-007** ...` or
+// `**FR-004 - title.** ...`, which 24 specs of features 129 to 271 write some in and 21 write some id in alone, or an indented
+// sub-item with its own id, `  - **FR-005a**`, 184's and 295's (451 T82, measured 2026-11-21 over every `specs/*/spec.md`);
+// `spec_amendments` keeps `ITEM`, no spec writing a dashless id under an amendment heading.
 static ANY_ITEM: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^(?:[ \t]*- )?\*\*((?:FR|SC)-\d{3}[a-z]?)\b"));
 static RANGE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(FR|SC)-(\d{3})\s*(?:-|to|through)\s*(?:(?:FR|SC)-)?(\d{3})\b"));
 static DRANGE: LazyLock<Regex> = LazyLock::new(|| re(r"\bD(\d+)\s*(?:-|to|through)\s*D(\d+)\b"));
-/// Every form the plans write a decision in (405 T133, D123; feature 449's plan's unbolded list item; a heading, `### D7 - title`, which
-/// 48 plans write, 461's every decision among them, measured 2026-11-27 over every `specs/*/plan.md`: 461 T68).
+// Every form the plans write a decision in (405 T133, D123; feature 449's plan's unbolded list item; a heading, `### D7 - title`, which
+// 48 plans write, 461's every decision among them, measured 2026-11-27 over every `specs/*/plan.md`: 461 T68).
 static DECISION: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?m)^(?:#{2,4} |- \*\*|\*\*|- (?=D\d+[a-z]? - ))(D\d+[a-z]?)(?: - |\*\*|\.| |$)")
 });
@@ -63,7 +63,7 @@ static SPEC_AMEND: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^### Amendment (\
 static KEY_AMEND: LazyLock<Regex> = LazyLock::new(|| re(r"\bAmendment (\d+)\b"));
 static BODY_AMEND: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*#+ Amendment (\d+)\b"));
 static NEXT_TOP: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,4} "));
-/// A heading of any level, where a cited decision or requirement ends (451 T37).
+// A heading of any level, where a cited decision or requirement ends (451 T37).
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6} "));
 static NEXT_TWO: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^##"));
 static MKEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
@@ -71,11 +71,11 @@ static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ (T\d+)\b"));
 
 const TOO_LONG: usize = 40;
 
-/// A task section's own decision label, `T256-D1` (451 T257's review, 2026-11-25): not the spec's D1, which `IDS` read in it - the `-` is a
-/// word boundary - so every task-section bundle carried the spec's D1 to D5 as cited; the label is dropped before the ids are read.
+// A task section's own decision label, `T256-D1` (451 T257's review, 2026-11-25): not the spec's D1, which `IDS` read in it - the `-` is a
+// word boundary - so every task-section bundle carried the spec's D1 to D5 as cited; the label is dropped before the ids are read.
 static TASK_LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?-D\d+[a-z]?\b"));
 
-/// `text` with each cited requirement or decision range written out id by id (at most 40 ids a range; a longer one is left as it is).
+// `text` with each cited requirement or decision range written out id by id (at most 40 ids a range; a longer one is left as it is).
 fn expand_ranges(text: &str) -> String {
     let text = &TASK_LABEL.replace_all(text, "");
     let first = RANGE.replace_all(text, |c: &Captures<'_>| {
@@ -104,8 +104,8 @@ fn expand_ranges(text: &str) -> String {
         .into_owned()
 }
 
-/// Where a list item's text ends inside `window` (which starts at the item): at the first blank line whose next line is not indented,
-/// so an item runs on into its own indented lines, a nested list or table among them, and stops before its siblings' text.
+// Where a list item's text ends inside `window` (which starts at the item): at the first blank line whose next line is not indented,
+// so an item runs on into its own indented lines, a nested list or table among them, and stops before its siblings' text.
 fn item_end(window: &str) -> usize {
     let mut from = 0;
     while let Some(p) = window[from..].find("\n\n") {
@@ -119,10 +119,10 @@ fn item_end(window: &str) -> usize {
     window.len()
 }
 
-/// `{id: its text}`, each carried whole (feature 451 T37: a cut at the first blank line stopped D15 at its colon and D16 at "Two things
-/// make the comparison real:", and a reviewer judged each without its bullets). Each match runs to the next match or the next heading;
-/// one written as a list item (`- **FR-NNN**`, `- **D7**`, an indented `  - **FR-005a**`) stops sooner, at a blank line its own
-/// indented lines do not follow.
+// `{id: its text}`, each carried whole (feature 451 T37: a cut at the first blank line stopped D15 at its colon and D16 at "Two things
+// make the comparison real:", and a reviewer judged each without its bullets). Each match runs to the next match or the next heading;
+// one written as a list item (`- **FR-NNN**`, `- **D7**`, an indented `  - **FR-005a**`) stops sooner, at a blank line its own
+// indented lines do not follow.
 fn paragraphs(text: &str, pattern: &Regex) -> Map<String, Value> {
     let starts: Vec<(usize, String)> = pattern
         .captures_iter(text)
@@ -151,11 +151,11 @@ fn paragraphs(text: &str, pattern: &Regex) -> Map<String, Value> {
     out
 }
 
-/// `{FR or SC id: its text}`: a `- **FR-NNN**` item as `paragraphs` carries it, a `### FR-NNN` heading to the next heading, and a
-/// `**FR-NNN**` paragraph with no list dash to the next requirement of any form or the next heading, as a dashless decision runs, and
-/// an indented sub-item as a list item (451 T82: each was NOT FOUND, 449's "FR-007 of feature 239" among them). An id the first two
-/// forms give keeps their text, a dashless line restating it being commentary: 170's `### FR-006` restated in bold under it, 177's
-/// "FR-006a, PROVEN" after its item.
+// `{FR or SC id: its text}`: a `- **FR-NNN**` item as `paragraphs` carries it, a `### FR-NNN` heading to the next heading, and a
+// `**FR-NNN**` paragraph with no list dash to the next requirement of any form or the next heading, as a dashless decision runs, and
+// an indented sub-item as a list item (451 T82: each was NOT FOUND, 449's "FR-007 of feature 239" among them). An id the first two
+// forms give keeps their text, a dashless line restating it being commentary: 170's `### FR-006` restated in bold under it, 177's
+// "FR-006a, PROVEN" after its item.
 fn requirements(spec: &str) -> Map<String, Value> {
     let mut out = paragraphs(spec, &ITEM);
     for c in HEAD_ITEM.captures_iter(spec).map_while(Result::ok) {
@@ -175,7 +175,7 @@ fn requirements(spec: &str) -> Map<String, Value> {
     out
 }
 
-/// `request.md` as (the original request, [(amendment number, its section)]).
+// `request.md` as (the original request, [(amendment number, its section)]).
 fn request_sections(text: &str) -> (&str, Vec<(u32, &str)>) {
     let starts: Vec<(usize, u32)> = AMEND
         .captures_iter(text)
@@ -198,7 +198,7 @@ fn request_sections(text: &str) -> (&str, Vec<(u32, &str)>) {
     (&text[..first.0], parts)
 }
 
-/// `{FR or SC id: the amendment whose spec section holds it}`.
+// `{FR or SC id: the amendment whose spec section holds it}`.
 fn spec_amendments(spec: &str) -> BTreeMap<String, u32> {
     let mut out = BTreeMap::new();
     for c in SPEC_AMEND.captures_iter(spec).map_while(Result::ok) {
@@ -217,7 +217,7 @@ fn spec_amendments(spec: &str) -> BTreeMap<String, u32> {
     out
 }
 
-/// The earliest amendment the blocks answer; None when any block answers none (the original plan, judged against the whole request).
+// The earliest amendment the blocks answer; None when any block answers none (the original plan, judged against the whole request).
 fn answered(under: &[(String, String)], spec: &str) -> Option<u32> {
     let of = spec_amendments(spec);
     let mut found = Vec::new();
@@ -244,7 +244,7 @@ fn answered(under: &[(String, String)], spec: &str) -> Option<u32> {
     found.into_iter().min()
 }
 
-/// (the request a review of amendment `n` reads, the index of what it leaves out). Every amendment from `n` on is kept.
+// (the request a review of amendment `n` reads, the index of what it leaves out). Every amendment from `n` on is kept.
 fn trimmed_request(text: &str, n: Option<u32>) -> (String, String) {
     let (head, parts) = request_sections(text);
     let Some(n) = n.filter(|_| !parts.is_empty()) else {
@@ -282,7 +282,7 @@ fn plans_of(dir: &Path) -> String {
     read(&dir.join("plan.md")) + &super::once::plan_done(dir)
 }
 
-/// Each `m:` figure the blocks cite, in full from the feature's `measurements.json`.
+// Each `m:` figure the blocks cite, in full from the feature's `measurements.json`.
 fn measured(spec_dir: &Path, bodies: &[&str]) -> String {
     let mut keys: Vec<String> = Vec::new();
     for body in bodies {
@@ -325,7 +325,7 @@ fn json_str(text: &str) -> String {
     serde_json::to_string(text).unwrap_or_default()
 }
 
-/// A Python `json.dumps` of a text: non-ASCII escaped.
+// A Python `json.dumps` of a text: non-ASCII escaped.
 fn ascii_json(text: &str) -> String {
     json_str(text)
         .chars()
@@ -342,14 +342,14 @@ fn ascii_json(text: &str) -> String {
         .collect()
 }
 
-/// The longest index line, in characters, before it is cut at a word and marked ` [...]` (451 T46, the coordinator 2026-11-20: the
-/// index is for grepping, and the defect was the SILENT cut, not the length). A CONVENTION, "about 400": 420 keeps FR-009's sentence,
-/// the defect's own line, whole at 418, measured 2026-11-20 (`/tmp/t46-scripts/idx2.py`: 267 of 4,686 lines marked at 420, 315 at 400).
+// The longest index line, in characters, before it is cut at a word and marked ` [...]` (451 T46, the coordinator 2026-11-20: the
+// index is for grepping, and the defect was the SILENT cut, not the length). A CONVENTION, "about 400": 420 keeps FR-009's sentence,
+// the defect's own line, whole at 418, measured 2026-11-20 (`/tmp/t46-scripts/idx2.py`: 267 of 4,686 lines marked at 420, 315 at 400).
 const INDEX_CAP: usize = 420;
 
-/// Whether the `.` before `after` ends no sentence: its next word starts lowercase (451 T46, the coordinator 2026-11-20: a real sentence
-/// starts with a capital, a digit, a backtick or a bold mark, so "(e.g. a well)", "... of things" and a plain word's ". then" run on and
-/// no cut is left unmarked).
+// Whether the `.` before `after` ends no sentence: its next word starts lowercase (451 T46, the coordinator 2026-11-20: a real sentence
+// starts with a capital, a digit, a backtick or a bold mark, so "(e.g. a well)", "... of things" and a plain word's ". then" run on and
+// no cut is left unmarked).
 fn runs_on(after: &str) -> bool {
     after
         .trim_start()
@@ -358,9 +358,9 @@ fn runs_on(after: &str) -> bool {
         .is_some_and(char::is_lowercase)
 }
 
-/// A requirement's index line: its first sentence, ending at a `.` before a space or the end, outside a code span and not before a
-/// lowercase word (`runs_on`), its hard-wrapped lines joined (451 T46: the first line alone cut FR-009 mid-sentence), past `INDEX_CAP`
-/// cut at a word and marked ` [...]`.
+// A requirement's index line: its first sentence, ending at a `.` before a space or the end, outside a code span and not before a
+// lowercase word (`runs_on`), its hard-wrapped lines joined (451 T46: the first line alone cut FR-009 mid-sentence), past `INDEX_CAP`
+// cut at a word and marked ` [...]`.
 fn lead(text: &str) -> String {
     let joined = paragraph(text);
     let mut code = false;
@@ -394,9 +394,9 @@ fn lead(text: &str) -> String {
     }
 }
 
-/// A requirement's lead paragraph on one line, its wrapped lines joined; a nested list, table or fence under it is the requirement's
-/// own text, not its index line; a heading requirement is its heading. A wrapped line opening with `#` is prose: since T37 no item's
-/// text holds a heading line.
+// A requirement's lead paragraph on one line, its wrapped lines joined; a nested list, table or fence under it is the requirement's
+// own text, not its index line; a heading requirement is its heading. A wrapped line opening with `#` is prose: since T37 no item's
+// text holds a heading line.
 fn paragraph(text: &str) -> String {
     let mut lines = text.lines();
     let mut out = lines.next().unwrap_or("").trim_end().to_owned();
@@ -422,7 +422,7 @@ fn paragraph(text: &str) -> String {
     out
 }
 
-/// `earlier.md`'s text: each changed block's text when last judged (`earlier`, `(key, text, verdict)`), with that verdict.
+// `earlier.md`'s text: each changed block's text when last judged (`earlier`, `(key, text, verdict)`), with that verdict.
 fn earlier_md(earlier: &[(String, String, String)]) -> String {
     let before: String = earlier
         .iter()
@@ -445,7 +445,7 @@ fn earlier_md(earlier: &[(String, String, String)]) -> String {
     format!("# Each changed block's text when last judged, with that verdict\n\n{before}")
 }
 
-/// Write the bundle for the blocks `under` and return its MANIFEST; `earlier` is `{key: (its text when last judged, the verdict it got)}`.
+// Write the bundle for the blocks `under` and return its MANIFEST; `earlier` is `{key: (its text when last judged, the verdict it got)}`.
 pub(super) fn build(
     spec_dir: &Path,
     out_root: &Path,
@@ -554,7 +554,7 @@ pub(super) fn build(
     Ok(manifest)
 }
 
-/// The tree a bundle is built from (451 T257): the spec directory's, absolute, where the reviewed text is and where its verdict records.
+// The tree a bundle is built from (451 T257): the spec directory's, absolute, where the reviewed text is and where its verdict records.
 pub(super) fn tree_of(spec_dir: &Path) -> String {
     let root = spec_dir
         .parent()
@@ -581,7 +581,7 @@ fn number_of(spec_dir: &Path) -> String {
         .to_owned()
 }
 
-/// `make decide`'s dispatch (FR-003(a)) on the bundle of one task's section.
+// `make decide`'s dispatch (FR-003(a)) on the bundle of one task's section.
 pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Result<String, String> {
     let plan = spec_dir.join("plan.md");
     let section = task_sections(&read(&plan)).remove(task).unwrap_or_default();
@@ -623,7 +623,7 @@ pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Resul
     Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} (a decision preflight, feature 375 FR-003a), on its bundle: read {} and the files beside it, and nothing in the repository.", manifest.display()))
 }
 
-/// `make plan-delta`'s dispatch (FR-043) on the bundle of the plan's changed blocks.
+// `make plan-delta`'s dispatch (FR-043) on the bundle of the plan's changed blocks.
 pub(super) fn delta_prompt(
     spec_dir: &Path,
     out_root: &Path,

@@ -1,4 +1,4 @@
-//! Each form of a dependency on the guard refused, each form that is not one passed (feature 451 T66).
+// Each form of a dependency on the guard refused, each form that is not one passed (feature 451 T66).
 
 use super::{cli, guard_lines, section, shared_path, uncommented, Section};
 

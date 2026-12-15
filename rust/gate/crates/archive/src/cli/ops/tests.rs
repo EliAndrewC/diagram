@@ -1,4 +1,4 @@
-//! `archive_ops.py`'s commands through `l7r-gate record archive` (feature 449 T147): flags, refusals and each command's lines.
+// `archive_ops.py`'s commands through `l7r-gate record archive` (feature 449 T147): flags, refusals and each command's lines.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -51,8 +51,8 @@ fn world(tag: &str) -> World {
     w
 }
 
-/// The inbox's lines and refusals: what was one test of every command, split into one a command - each its own world, the five
-/// commands' pushes together past FR-008's tenth of a second (feature 449 T167); the name kept on the first.
+// The inbox's lines and refusals: what was one test of every command, split into one a command - each its own world, the five
+// commands' pushes together past FR-008's tenth of a second (feature 449 T167); the name kept on the first.
 #[test]
 fn each_command_and_its_refusals() {
     let w = world("cli-ops");
@@ -107,7 +107,7 @@ fn find_and_its_refusals() {
     );
 }
 
-/// consulted: the flags read as int, refused as argparse refused them
+// consulted: the flags read as int, refused as argparse refused them
 #[test]
 fn consulted_and_its_refusals() {
     let w = world("cli-ops-consulted");

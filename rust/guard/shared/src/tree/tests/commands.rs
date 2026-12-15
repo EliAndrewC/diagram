@@ -1,4 +1,4 @@
-//! 451 T417: `commands`, every simple command a command runs as the walk splits it - the context cap's wrap-up band asks each one.
+// 451 T417: `commands`, every simple command a command runs as the walk splits it - the context cap's wrap-up band asks each one.
 
 use crate::spelled::program_of;
 use crate::tree::{command_head, commands, fed};
@@ -60,7 +60,7 @@ fn a_redirect_is_marked_apart_from_its_programs_own_write() {
     );
 }
 
-/// Where each redirect of `cmd` lands, standing in `/t`.
+// Where each redirect of `cmd` lands, standing in `/t`.
 fn redirected(cmd: &str) -> Vec<Option<String>> {
     crate::tree::walk(cmd, Some("/t"), "", "/h")
         .targets
@@ -146,7 +146,7 @@ fn a_cds_redirect_lands_where_the_shell_stood_before_it_moved() {
     );
 }
 
-/// 464 T132: `fed` pairs each command with the one a pipe feeds it straight from, and no other.
+// 464 T132: `fed` pairs each command with the one a pipe feeds it straight from, and no other.
 #[test]
 fn a_command_is_paired_with_the_command_piped_straight_into_it() {
     let feeders = |cmd: &str| -> Vec<Option<String>> {

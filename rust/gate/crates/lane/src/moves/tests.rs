@@ -1,6 +1,6 @@
-//! THE RUNNER'S ROUTINE MOOT (468 T77) on lane-78's shape (468 T62): a fix-up handed in after its batch ended, its done refs left
-//! standing. Closed by the runner itself where its commit is carried; left to the session where it is not, where its batch still
-//! runs, or where no done ref of it stands (an entry answered long ago).
+// THE RUNNER'S ROUTINE MOOT (468 T77) on lane-78's shape (468 T62): a fix-up handed in after its batch ended, its done refs left
+// standing. Closed by the runner itself where its commit is carried; left to the session where it is not, where its batch still
+// runs, or where no done ref of it stands (an entry answered long ago).
 
 use std::path::{Path, PathBuf};
 
@@ -26,7 +26,7 @@ fn lines(entries: &[Value]) -> String {
         .fold(String::new(), |t, l| t + &l.to_string() + "\n")
 }
 
-/// Fix-up r124 of batch lane-78 handed in as `fix`, its two done refs standing; `carried`: main holds it; `ended`: the batch ended.
+// Fix-up r124 of batch lane-78 handed in as `fix`, its two done refs standing; `carried`: main holds it; `ended`: the batch ended.
 fn world(tag: &str, carried: bool, ended: bool) -> World {
     let dir = repo(tag);
     let root = dir.path();
@@ -75,7 +75,7 @@ impl World {
         lines_of(&self.common.join("l7r-lane/lane.jsonl"))
     }
 
-    /// No move made: nothing written to either log, the done refs standing.
+    // No move made: nothing written to either log, the done refs standing.
     fn untouched(&self) {
         let (pool, lane) = (self.pool(), self.lane());
         assert!(sweep(&self.common, NOW).is_empty());
@@ -86,8 +86,8 @@ impl World {
     }
 }
 
-/// RED FIRST: the session was woken (its builders' hand-ins listing the done refs, `make repair-moot` named) for a repair the runner
-/// can close from what it reads. Now the runner closes it: the moot line, the done refs parked, and its own `move` line logged.
+// RED FIRST: the session was woken (its builders' hand-ins listing the done refs, `make repair-moot` named) for a repair the runner
+// can close from what it reads. Now the runner closes it: the moot line, the done refs parked, and its own `move` line logged.
 #[test]
 fn an_ended_batch_s_carried_fix_up_is_closed_moot_by_the_runner_and_logged() {
     let w = world("move-moot", true, true);
@@ -116,19 +116,19 @@ fn an_ended_batch_s_carried_fix_up_is_closed_moot_by_the_runner_and_logged() {
     assert_eq!(w.lane(), lane);
 }
 
-/// A commit no base carries may be lost work - the session's to carry or close - so the runner leaves it.
+// A commit no base carries may be lost work - the session's to carry or close - so the runner leaves it.
 #[test]
 fn a_fix_up_whose_commit_is_not_carried_is_left_to_the_session() {
     world("move-uncarried", false, true).untouched();
 }
 
-/// A batch still awaiting its fix-up is answered by the fix-up's own hand-in, never closed.
+// A batch still awaiting its fix-up is answered by the fix-up's own hand-in, never closed.
 #[test]
 fn a_fix_up_whose_batch_still_runs_is_left() {
     world("move-running", true, false).untouched();
 }
 
-/// An entry with no done ref standing at its commits (its carry spent them, or a moot parked them) is history: no move, no line.
+// An entry with no done ref standing at its commits (its carry spent them, or a moot parked them) is history: no move, no line.
 #[test]
 fn a_fix_up_with_no_done_ref_standing_is_history() {
     let w = world("move-history", true, true);
@@ -140,7 +140,7 @@ fn a_fix_up_with_no_done_ref_standing_is_history() {
     assert_eq!((w.pool(), w.lane()), (pool, lane));
 }
 
-/// Only a fix-up's entry is the runner's to close: an entry of another kind, its done refs standing, is left to the session.
+// Only a fix-up's entry is the runner's to close: an entry of another kind, its done refs standing, is left to the session.
 #[test]
 fn an_entry_of_another_kind_is_left() {
     let w = world("move-kind", true, true);
@@ -149,7 +149,7 @@ fn an_entry_of_another_kind_is_left() {
     w.untouched();
 }
 
-/// The runner's step keeps its own result, the moves made after it whatever it was.
+// The runner's step keeps its own result, the moves made after it whatever it was.
 #[test]
 fn after_a_step_the_moves_are_made_and_the_step_s_result_kept() {
     let w = world("move-after", true, true);
@@ -161,8 +161,8 @@ fn after_a_step_the_moves_are_made_and_the_step_s_result_kept() {
     assert_eq!(super::after(&w.common, Ok(true)), Ok(true));
 }
 
-/// RED FIRST (463 T156, step 9's unit B2i): a fix-up whose commit is kept on its handout's task branch alone (D5), no done ref
-/// standing, is closed moot by the runner as one under its done refs is.
+// RED FIRST (463 T156, step 9's unit B2i): a fix-up whose commit is kept on its handout's task branch alone (D5), no done ref
+// standing, is closed moot by the runner as one under its done refs is.
 #[test]
 fn an_ended_batch_s_carried_fix_up_kept_on_a_task_branch_is_closed_moot() {
     let w = world("move-moot-branch", true, true);
@@ -179,9 +179,9 @@ fn an_ended_batch_s_carried_fix_up_kept_on_a_task_branch_is_closed_moot() {
     assert_eq!(w.lane().last().unwrap()["move"], "moot");
 }
 
-/// A stand-in for a headless agent that will not exit (477 T05: lane-224's tier review, held open 10 h 46 min by a Stop hook's
-/// waiter): `sh` with a child `sleep` under it, in a process group of its own, the batch's marker on it, reaped by a thread so its
-/// end reads as ended. The test kills it itself at its end, whatever the sweep did.
+// A stand-in for a headless agent that will not exit (477 T05: lane-224's tier review, held open 10 h 46 min by a Stop hook's
+// waiter): `sh` with a child `sleep` under it, in a process group of its own, the batch's marker on it, reaped by a thread so its
+// end reads as ended. The test kills it itself at its end, whatever the sweep did.
 fn lingering(batch: &str) -> std::process::Child {
     use std::os::unix::process::CommandExt as _;
     std::process::Command::new("sh")
@@ -193,8 +193,8 @@ fn lingering(batch: &str) -> std::process::Child {
         .unwrap()
 }
 
-/// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
-/// never reads a timeout's own line as unreached (lane-242's r286).
+// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
+// never reads a timeout's own line as unreached (lane-242's r286).
 fn within_5s(done: impl Fn() -> bool) -> bool {
     let start = std::time::Instant::now();
     let mut held = false;
@@ -208,8 +208,8 @@ fn within_5s(done: impl Fn() -> bool) -> bool {
     held
 }
 
-/// The lingering agent's group killed whether or not the sweep ended it (a no-op where it did), before its waiter is joined - one
-/// line, so no arm of the test is left unreached while it passes (lane-242's r286).
+// The lingering agent's group killed whether or not the sweep ended it (a no-op where it did), before its waiter is joined - one
+// line, so no arm of the test is left unreached while it passes (lane-242's r286).
 fn end_group(pid: u32) {
     l7r_shared::signal::send(
         l7r_shared::signal::Target::Group(pid),
@@ -217,8 +217,8 @@ fn end_group(pid: u32) {
     );
 }
 
-/// RED FIRST (477 T05): the runner's tier-cycle agent whose reply was recorded hours ago, its process still alive (lane-224's
-/// review, pid 949677, alive 10 h 46 min after it started, killed by hand). The sweep now ends it and logs the reap.
+// RED FIRST (477 T05): the runner's tier-cycle agent whose reply was recorded hours ago, its process still alive (lane-224's
+// review, pid 949677, alive 10 h 46 min after it started, killed by hand). The sweep now ends it and logs the reap.
 #[test]
 fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() {
     let t = TempDir::new("t05-reap-red");
@@ -251,7 +251,7 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
     assert_eq!(reap["batch"], "lane-224");
 }
 
-/// RED FIRST (477 T05): a runner agent whose batch has ended (landed), its reply never recorded, lingers on: the sweep ends it too.
+// RED FIRST (477 T05): a runner agent whose batch has ended (landed), its reply never recorded, lingers on: the sweep ends it too.
 #[test]
 fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
     let t = TempDir::new("t05-reap-red-ended");
@@ -280,10 +280,10 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
     assert!(reaped, "{made:?}");
 }
 
-/// RED FIRST (477 T40, lane-254's r299): `make lane-end` carried the fix-up 00a315b30e onto staging as bdebc2702d - its delta on
-/// staging's tip, under the lane's own subject, so a patch-id of its own (other context) - and the correctness tier then ejected
-/// that copy (check-1522's revert, its own repair r300). No base held a copy by patch-id, so the runner left r299 to the session,
-/// and the hand-ins named it "none carries it". The lane's recorded carry is the evidence: closed, its done refs parked.
+// RED FIRST (477 T40, lane-254's r299): `make lane-end` carried the fix-up 00a315b30e onto staging as bdebc2702d - its delta on
+// staging's tip, under the lane's own subject, so a patch-id of its own (other context) - and the correctness tier then ejected
+// that copy (check-1522's revert, its own repair r300). No base held a copy by patch-id, so the runner left r299 to the session,
+// and the hand-ins named it "none carries it". The lane's recorded carry is the evidence: closed, its done refs parked.
 #[test]
 fn an_ended_batch_s_fix_up_carried_by_the_lane_s_end_is_closed_though_its_copy_s_patch_differs() {
     let w = world("move-moot-lane-end", false, true);
@@ -317,7 +317,7 @@ fn an_ended_batch_s_fix_up_carried_by_the_lane_s_end_is_closed_though_its_copy_s
     assert_eq!(carried["by"], "lane-end");
 }
 
-/// A lane-end carry of ANOTHER commit is no carry of this one: left to the session.
+// A lane-end carry of ANOTHER commit is no carry of this one: left to the session.
 #[test]
 fn a_lane_end_carry_of_another_commit_carries_nothing_of_this_one() {
     let w = world("move-moot-lane-end-other", false, true);

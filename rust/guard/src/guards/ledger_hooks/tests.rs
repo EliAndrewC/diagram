@@ -1,5 +1,5 @@
-//! The decider over a real tree: the lint and the cost run in process (`shared::ledger`), the gate's `reviews ledger-owed` is a `bash`
-//! stand-in printing a file's words (`tests/hooks/test-ledger-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a real tree: the lint and the cost run in process (`shared::ledger`), the gate's `reviews ledger-owed` is a `bash`
+// stand-in printing a file's words (`tests/hooks/test-ledger-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -14,7 +14,7 @@ const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | chec
 const GOOD: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | 412 s | 3100k in (2900k cached) / 4.2k out |";
 const SHORT: &str =
     "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | ~7 min | lots |";
-/// A whole row short of its cost cells, which `AGENT=` closes.
+// A whole row short of its cost cells, which `AGENT=` closes.
 const OPEN: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - |";
 
 fn git(dir: &str, args: &[&str]) {
@@ -34,8 +34,8 @@ fn git(dir: &str, args: &[&str]) {
     assert!(ask(Path::new("/"), "git", &all, "").ok());
 }
 
-/// A repository with a whole ledger, a tree whose gate wrapper prints a file's words as the owed report, and a projects directory where
-/// agent `a1` has a transcript.
+// A repository with a whole ledger, a tree whose gate wrapper prints a file's words as the owed report, and a projects directory where
+// agent `a1` has a transcript.
 fn world(tag: &str) -> (crate::shared::tempdir::TempDir, String, PathBuf) {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
@@ -207,9 +207,9 @@ fn a_pass_with_no_row_is_reported_never_refused() {
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("ledger-owed")));
 }
 
-/// RED FIRST (477 T284): the owed report runs the gate binary there is and never builds one (`ask_gate_built`'s `L7R_GATE_STALE_OK`,
-/// `L7R_GATE_NO_BUILD`) - a commit in a tree whose gate was stale rebuilt it inside the hook, 45.0 and 49.9 s (2026-12-09). The stale
-/// binary also skips the launcher's source walk, as 451 T500's fresh one did.
+// RED FIRST (477 T284): the owed report runs the gate binary there is and never builds one (`ask_gate_built`'s `L7R_GATE_STALE_OK`,
+// `L7R_GATE_NO_BUILD`) - a commit in a tree whose gate was stale rebuilt it inside the hook, 45.0 and 49.9 s (2026-12-09). The stale
+// binary also skips the launcher's source walk, as 451 T500's fresh one did.
 #[test]
 fn the_owed_report_never_builds_the_gate() {
     let (_dir, at, tree) = world("built");
@@ -267,7 +267,7 @@ fn the_escape_needs_a_reason_and_the_entry_runs() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// 451 T295: git spelled by its path is git; a program whose name only ends in git is not.
+// 451 T295: git spelled by its path is git; a program whose name only ends in git is not.
 #[test]
 fn a_commit_is_read_however_git_is_spelled() {
     assert_eq!(
@@ -281,8 +281,8 @@ fn a_commit_is_read_however_git_is_spelled() {
     assert_eq!(commit_root("/tmp/mygit commit -m x"), None);
 }
 
-/// 451 T446: a commit's reading of what it stages leaves the tree's index as it was where an entry is stale, so a commit of another
-/// call's in the same tree does not meet the guard's lock.
+// 451 T446: a commit's reading of what it stages leaves the tree's index as it was where an entry is stale, so a commit of another
+// call's in the same tree does not meet the guard's lock.
 #[test]
 fn what_a_commit_stages_is_read_without_rewriting_the_index() {
     let (_d, at, tree) = world("stale");
@@ -305,8 +305,8 @@ fn what_a_commit_stages_is_read_without_rewriting_the_index() {
     assert!(index() == before, "the commit's reading rewrote the index");
 }
 
-/// 484 T04: the ledger is the folder's month files - the r0 data beside it is no ledger, and an appended short row is named as the
-/// row appended, not by a line of a file it is not in yet.
+// 484 T04: the ledger is the folder's month files - the r0 data beside it is no ledger, and an appended short row is named as the
+// row appended, not by a line of a file it is not in yet.
 #[test]
 fn the_folders_month_files_are_the_ledger_and_its_neighbors_are_not() {
     let (_d, at, tree) = world("folder");

@@ -1,8 +1,8 @@
-//! The brook's fords (feature 444 T27 D4): the places along the brook's course where a way may cross it, on its straight reaches
-//! at their spacing, and the streams' segments gapped at each, so every later way is routed over the brook there and nowhere else.
-//!
-//! Research:
-//!     the fords - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
+// The brook's fords (feature 444 T27 D4): the places along the brook's course where a way may cross it, on its straight reaches
+// at their spacing, and the streams' segments gapped at each, so every later way is routed over the brook there and nowhere else.
+//
+// Research:
+//     the fords - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
 
 #![expect(
     clippy::many_single_char_names,
@@ -15,8 +15,8 @@ use super::tally;
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// The point `d` along a course of `legs` (each its start, end and length; `before[k]` the length of the legs before leg `k`) and
-/// the unit along the leg it lies on, the leg found by bisection; a point past the end is the last leg's far end.
+// The point `d` along a course of `legs` (each its start, end and length; `before[k]` the length of the legs before leg `k`) and
+// the unit along the leg it lies on, the leg found by bisection; a point past the end is the last leg's far end.
 fn at(legs: &[(Pt, Pt, f64)], before: &[f64], d: f64) -> (Pt, Pt) {
     let k = before
         .partition_point(|&r| r < d)
@@ -30,13 +30,13 @@ fn at(legs: &[(Pt, Pt, f64)], before: &[f64], d: f64) -> (Pt, Pt) {
     )
 }
 
-/// The fords along `brook`: points every `spacing` along its course, starting half a spacing in, where it runs straight for the
-/// crossing's length either side - the turn between the reaches `half` behind and `half` ahead under `bend_deg` - so a way
-/// crossing there crosses it square and lands on both banks. A bend is skipped, not moved: the next place is `spacing` on.
-///
-/// Research:
-///     crossing places along the brook - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses the brook only at a crossing place; every `spacing` along it (Python's `FORD_SPACING`, its claim there)
-///     only on a straight reach - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a bend skipped, so the crossing is square (Python's `FORD_BEND_DEG`, its claim there)
+// The fords along `brook`: points every `spacing` along its course, starting half a spacing in, where it runs straight for the
+// crossing's length either side - the turn between the reaches `half` behind and `half` ahead under `bend_deg` - so a way
+// crossing there crosses it square and lands on both banks. A bend is skipped, not moved: the next place is `spacing` on.
+//
+// Research:
+//     crossing places along the brook - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses the brook only at a crossing place; every `spacing` along it (Python's `FORD_SPACING`, its claim there)
+//     only on a straight reach - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a bend skipped, so the crossing is square (Python's `FORD_BEND_DEG`, its claim there)
 pub fn fords(
     brook: &[Pt],
     spacing: f64,
@@ -83,11 +83,11 @@ pub fn fords(
     out
 }
 
-/// The streams' segments with every stretch within `half` of a ford cut out, the pieces either side kept.
-///
-/// Research:
-///     the brook crossed only at a ford - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses the brook only at a crossing place, the stream's segments gapped at each
-///     the crossing place's length - UNRESEARCHED: 0035 sets the places and their spacing, not their length; a 60 ft gap, `half` either side (Python's `FORD_HALF`), so a deck crossing near square lands on both banks
+// The streams' segments with every stretch within `half` of a ford cut out, the pieces either side kept.
+//
+// Research:
+//     the brook crossed only at a ford - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses the brook only at a crossing place, the stream's segments gapped at each
+//     the crossing place's length - UNRESEARCHED: 0035 sets the places and their spacing, not their length; a 60 ft gap, `half` either side (Python's `FORD_HALF`), so a deck crossing near square lands on both banks
 pub fn gapped(
     streams: &[Vec<Pt>],
     fords: &[Pt],
@@ -128,7 +128,7 @@ pub fn gapped(
     out
 }
 
-/// The segment `a`-`b` with its stretch within `half` of `c` cut out: the pieces either side, or the segment whole.
+// The segment `a`-`b` with its stretch within `half` of `c` cut out: the pieces either side, or the segment whole.
 fn cut(a: Pt, b: Pt, c: Pt, half: f64) -> Vec<(Pt, Pt)> {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
     let n2 = dx * dx + dy * dy;

@@ -1,11 +1,11 @@
-//! THE GATES OF A REVIEWED BATCH THE GATE LOCK REFUSED (feature 464 T88; `runner/run/gate_lock.rs`): the gate beside an owed tier
-//! review refused by the lane's tree's gate lock is read neither green nor red - its `beside` line dropped, the attempt's landing
-//! gating afresh - and a red review's gated attempt refused so waits the live holder out and runs again, never read as a red.
+// THE GATES OF A REVIEWED BATCH THE GATE LOCK REFUSED (feature 464 T88; `runner/run/gate_lock.rs`): the gate beside an owed tier
+// review refused by the lane's tree's gate lock is read neither green nor red - its `beside` line dropped, the attempt's landing
+// gating afresh - and a red review's gated attempt refused so waits the live holder out and runs again, never read as a red.
 
 use super::*;
 use crate::runner::run::tests::busy_gate::lock_lines;
 
-/// [`review_world_with`] whose landing and gate read the `lock-at` counter ([`lock_lines`]) before [`GAP`].
+// [`review_world_with`] whose landing and gate read the `lock-at` counter ([`lock_lines`]) before [`GAP`].
 fn lock_world(tag: &str) -> World {
     review_world_with(tag, &format!("{}{GAP}", lock_lines("lock-at")))
 }

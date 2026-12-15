@@ -1,6 +1,6 @@
-//! The taking of main (feature 461 T131, plan D18) on a scratch repository: a clean merge, a conflict the carry's rules resolve, one
-//! they cannot (aborted, filed once, `staging` unmoved), a lost swap done again - and D18's "To confirm": the carry's rules and
-//! its verified end under a merge, each red first.
+// The taking of main (feature 461 T131, plan D18) on a scratch repository: a clean merge, a conflict the carry's rules resolve, one
+// they cannot (aborted, filed once, `staging` unmoved), a lost swap done again - and D18's "To confirm": the carry's rules and
+// its verified end under a merge, each red first.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ use super::super::carry::{self, Form};
 use super::super::unfinished::tests::{repo, TASKS};
 use super::{cli, take, take_main, verified, Sides, Took, MAIN, TAKE_TRIES};
 
-/// What the taking of main names in a failure: `origin/main` onto `staging`.
+// What the taking of main names in a failure: `origin/main` onto `staging`.
 const TAKEN: Sides = Sides {
     taken: MAIN,
     onto: "staging",
@@ -30,7 +30,7 @@ const PLAN: &str = "specs/451-x/plan.md";
 const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 const MAIN_REF: &str = "refs/remotes/origin/main";
 
-/// The scratch world: the clone (`main` checked out, `origin/main` at its HEAD), and a tool-owned tree detached beside it.
+// The scratch world: the clone (`main` checked out, `origin/main` at its HEAD), and a tool-owned tree detached beside it.
 struct World {
     _dir: TempDir,
     root: PathBuf,
@@ -38,7 +38,7 @@ struct World {
 }
 
 impl World {
-    /// The clone holding `files` beside the fixture's, `origin/main` and `staging` both at its HEAD.
+    // The clone holding `files` beside the fixture's, `origin/main` and `staging` both at its HEAD.
     fn new(tag: &str, files: &[(&str, &str)]) -> Self {
         let (dir, root) = repo(tag);
         for (rel, text) in files {
@@ -60,14 +60,14 @@ impl World {
         }
     }
 
-    /// A commit of `files` on main, `origin/main` moved to it: its sha.
+    // A commit of `files` on main, `origin/main` moved to it: its sha.
     fn on_main(&self, files: &[(&str, &str)]) -> String {
         commit(&self.root, files);
         git(&self.root, &["update-ref", MAIN_REF, "HEAD"]);
         self.main()
     }
 
-    /// A hand-in's stand-in: a commit of `files` on `staging`'s tip, made in the tool's tree, `staging` moved to it: its sha.
+    // A hand-in's stand-in: a commit of `files` on `staging`'s tip, made in the tool's tree, `staging` moved to it: its sha.
     fn on_staging(&self, files: &[(&str, &str)]) -> String {
         git(&self.tree, &["checkout", "-q", "--detach", STAGING]);
         commit(&self.tree, files);
@@ -95,12 +95,12 @@ impl World {
         self.root.join(".git")
     }
 
-    /// The lane log's lines.
+    // The lane log's lines.
     fn lines(&self) -> Vec<Value> {
         l7r_shared::lane_log::lines_of(&write::path(&self.common()))
     }
 
-    /// Another writer's move of `staging`, made with no tree: an empty commit on its tip.
+    // Another writer's move of `staging`, made with no tree: an empty commit on its tip.
     fn race(&self) -> String {
         let old = self.staging();
         let new = git(
@@ -119,7 +119,7 @@ impl World {
     }
 }
 
-/// A commit of `files` in `tree`, a file of no text removed.
+// A commit of `files` in `tree`, a file of no text removed.
 fn commit(tree: &Path, files: &[(&str, &str)]) {
     for (rel, text) in files {
         if text.is_empty() {
@@ -139,7 +139,7 @@ fn with_line(line: &str) -> String {
     )
 }
 
-/// A plan review record holding one more task's verdict.
+// A plan review record holding one more task's verdict.
 fn record(task: Option<&str>) -> String {
     let mut tasks = json!({"T1": {"verdict": "CLEAR", "reviewed": "2026-11-25"}});
     if let Some(t) = task {
@@ -148,7 +148,7 @@ fn record(task: Option<&str>) -> String {
     serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
-/// The taking that merged `main` into staging where it stands now, resolving `resolved`.
+// The taking that merged `main` into staging where it stands now, resolving `resolved`.
 fn merged(w: &World, main: String, resolved: Vec<String>) -> Took {
     Took::Merged {
         main,

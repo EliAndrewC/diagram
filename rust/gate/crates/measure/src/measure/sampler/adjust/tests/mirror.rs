@@ -1,6 +1,6 @@
-//! A MEMORY STEP IS GIVEN BACK (470 T61): on 2026-12-02 the sampler stepped 3 to 2 at 03:58:35Z on the shared cap (7.38 of 10.00
-//! GiB in use) and held 2 for nine hours while memory had room - the all-calm up never held (build-slot waits under their line in 31
-//! of 2,977 samples), and its 20-minute host window never filled (the sampler re-ran itself 111 times, a median 7.6 min apart).
+// A MEMORY STEP IS GIVEN BACK (470 T61): on 2026-12-02 the sampler stepped 3 to 2 at 03:58:35Z on the shared cap (7.38 of 10.00
+// GiB in use) and held 2 for nine hours while memory had room - the all-calm up never held (build-slot waits under their line in 31
+// of 2,977 samples), and its 20-minute host window never filled (the sampler re-ran itself 111 times, a median 7.6 min apart).
 
 use serde_json::json;
 
@@ -9,8 +9,8 @@ use super::super::{
 };
 use l7r_shared::builder_auto;
 
-/// A sample with room in the shared cap (2.6 of 10 GiB) and build-slot waits over their line but for one sample in ten (the
-/// 2026-12-02 shape: never held over for the down's window, never under for the up's).
+// A sample with room in the shared cap (2.6 of 10 GiB) and build-slot waits over their line but for one sample in ten (the
+// 2026-12-02 shape: never held over for the down's window, never under for the up's).
 fn roomy(at: u64) -> Seen {
     Seen {
         at,
@@ -130,8 +130,8 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
     );
 }
 
-/// An older record whose step down was on the handout's memory reading (no `mem_owed`) owes that step back too, as one on the
-/// shared cap does.
+// An older record whose step down was on the handout's memory reading (no `mem_owed`) owes that step back too, as one on the
+// shared cap does.
 #[test]
 fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
     let dir = l7r_shared::tempdir::TempDir::new("adjust-mirror-line");

@@ -1,6 +1,6 @@
-//! The report's tables over the events (`feature_report.py`'s `split_time`, `tool_detail`, `tripwires`, `verdicts`, `dispatches`,
-//! `task_rows` and `check_rows`, feature 449 T119): where the time went, what was dispatched and how often, what fired, each task's
-//! decision points and what each check cost per changed line.
+// The report's tables over the events (`feature_report.py`'s `split_time`, `tool_detail`, `tripwires`, `verdicts`, `dispatches`,
+// `task_rows` and `check_rows`, feature 449 T119): where the time went, what was dispatched and how often, what fired, each task's
+// decision points and what each check cost per changed line.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -17,9 +17,9 @@ use super::super::events::{
 };
 use super::super::task_phases::{by_sid, foreground_spans, in_span};
 
-/// The check categories the cascade ratio counts (plan D8).
+// The check categories the cascade ratio counts (plan D8).
 pub const CHECK_CATS: [&str; 3] = ["record check", "claims check", "review check"];
-/// The returns that are a task's decision points: a ruling on its plan, or the round arbiter's on its process.
+// The returns that are a task's decision points: a ruling on its plan, or the round arbiter's on its process.
 pub const DECISION_AGENTS: [&str; 3] = ["spec-fidelity", "spec-fidelity-verify", "round-arbiter"];
 
 static SUBJECT: LazyLock<Regex> = LazyLock::new(|| {
@@ -31,7 +31,7 @@ static TOKENS: LazyLock<Regex> =
     LazyLock::new(|| re(r"([\d.]+)([kM]?) in .*?/ ([\d.]+)([kM]?) out"));
 static WALL: LazyLock<Regex> = LazyLock::new(|| re(r"^([\d.]+)\s*s"));
 
-/// A tool call's category, an Agent call's as `dispatching: <category>` (`_tool_cat`).
+// A tool call's category, an Agent call's as `dispatching: <category>` (`_tool_cat`).
 #[must_use]
 pub fn tool_cat(e: &Event) -> String {
     let cat = or_text(get(e, "cat"), "other tool");
@@ -59,12 +59,12 @@ fn spec_edit(e: &Event, name: &str) -> bool {
     is(e, "cat", "edit") && or_s(e, "path").contains(&format!("specs/{name}/"))
 }
 
-/// Seconds per category over every session (`split_time`): a tool's call its category, a Stop to what wakes it WAITING, the rest
-/// THINKING, or WRITING THE SPEC when the call it leads to edits the feature's spec; past the hour cap the session left idle.
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// Seconds per category over every session (`split_time`): a tool's call its category, a Stop to what wakes it WAITING, the rest
+// THINKING, or WRITING THE SPEC when the call it leads to edits the feature's spec; past the hour cap the session left idle.
+//
+// # Errors
+//
+// An event time the Python could not read.
 pub fn split_time(events: &[Event], name: &str) -> Result<Tally<String>, Raised> {
     let mut out = Tally::default();
     let fg = foreground_spans(events)?;
@@ -104,11 +104,11 @@ pub fn split_time(events: &[Event], name: &str) -> Result<Tally<String>, Raised>
     Ok(out)
 }
 
-/// Seconds of each `other tool` call by its make target or tool name - what the coarse category hides (`tool_detail`).
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// Seconds of each `other tool` call by its make target or tool name - what the coarse category hides (`tool_detail`).
+//
+// # Errors
+//
+// An event time the Python could not read.
 pub fn tool_detail(events: &[Event]) -> Result<Tally<String>, Raised> {
     let mut out = Tally::default();
     let mut start: std::collections::HashMap<String, &Event> = std::collections::HashMap::new();
@@ -132,7 +132,7 @@ pub fn tool_detail(events: &[Event]) -> Result<Tally<String>, Raised> {
     Ok(out)
 }
 
-/// The checked thing a MANIFEST path names - `0105` for `/tmp/l7r-check/0105-quote-check/MANIFEST.md` (`subject`).
+// The checked thing a MANIFEST path names - `0105` for `/tmp/l7r-check/0105-quote-check/MANIFEST.md` (`subject`).
 #[must_use]
 pub fn subject(manifest: &str) -> String {
     if let Ok(Some(c)) = SUBJECT.captures(manifest) {
@@ -146,8 +146,8 @@ pub fn subject(manifest: &str) -> String {
     }
 }
 
-/// (time, what fired) for every tripwire the events would have tripped (FR-010, replayed): a check's third and later round on one
-/// subject, an Edit putting back replaced text, a round run on the GM's waiver, and a second red gate in a row (`tripwires`).
+// (time, what fired) for every tripwire the events would have tripped (FR-010, replayed): a check's third and later round on one
+// subject, an Edit putting back replaced text, a round run on the GM's waiver, and a second red gate in a row (`tripwires`).
 #[must_use]
 pub fn tripwires(events: &[Event], gate_results: &[(String, String)]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
@@ -211,7 +211,7 @@ pub fn tripwires(events: &[Event], gate_results: &[(String, String)]) -> Vec<(St
     out
 }
 
-/// Each agent type's returns by verdict (`verdicts`).
+// Each agent type's returns by verdict (`verdicts`).
 #[must_use]
 pub fn verdicts(events: &[Event]) -> Vec<(String, Tally<String>)> {
     let mut out: Vec<(String, Tally<String>)> = Vec::new();
@@ -232,14 +232,14 @@ pub fn verdicts(events: &[Event]) -> Vec<(String, Tally<String>)> {
     out
 }
 
-/// Dispatches per agent type, rounds per (check, subject).
+// Dispatches per agent type, rounds per (check, subject).
 pub type Dispatches = (Tally<String>, Tally<(String, String)>);
 
-/// (dispatches per agent type, rounds per (check, subject)) - a dispatch is an Agent call's `PreToolUse` (`dispatches`).
-///
-/// # Errors
-///
-/// An event with no `ev`: the Python's `KeyError`, which every report met here.
+// (dispatches per agent type, rounds per (check, subject)) - a dispatch is an Agent call's `PreToolUse` (`dispatches`).
+//
+// # Errors
+//
+// An event with no `ev`: the Python's `KeyError`, which every report met here.
 pub fn dispatches(events: &[Event]) -> Result<Dispatches, Raised> {
     let mut by_type = Tally::default();
     let mut rounds = Tally::default();
@@ -254,20 +254,20 @@ pub fn dispatches(events: &[Event]) -> Result<Dispatches, Raised> {
     Ok((by_type, rounds))
 }
 
-/// The rounds table's key of a dispatch - an Agent call's `PreToolUse` naming a MANIFEST: its agent and the subject the manifest names;
-/// none for any other line. `make where-time`'s plan re-rounds are read by the same key (feature 451 T11: one reader).
+// The rounds table's key of a dispatch - an Agent call's `PreToolUse` naming a MANIFEST: its agent and the subject the manifest names;
+// none for any other line. `make where-time`'s plan re-rounds are read by the same key (feature 451 T11: one reader).
 #[must_use]
 pub fn round_key(e: &Event) -> Option<(String, String)> {
     (is(e, "ev", "PreToolUse") && is(e, "tool", "Agent") && on(e, "manifest"))
         .then(|| (s(e, "agent"), subject(&s(e, "manifest"))))
 }
 
-/// One row per started task: start to tick (or to the last event, while open), its decision points, the time to the last and after it,
-/// and each segment between two (`task_rows`).
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// One row per started task: start to tick (or to the last event, while open), its decision points, the time to the last and after it,
+// and each segment between two (`task_rows`).
+//
+// # Errors
+//
+// An event time the Python could not read.
 pub fn task_rows(
     events: &[Event],
     starts: &[(String, f64)],
@@ -316,7 +316,7 @@ pub fn task_rows(
     Ok(rows)
 }
 
-/// `sorted(starts.items(), key=lambda kv: kv[1])`: by time, ties in the order first seen.
+// `sorted(starts.items(), key=lambda kv: kv[1])`: by time, ties in the order first seen.
 #[must_use]
 pub fn sorted_starts(starts: &[(String, f64)]) -> Vec<(&str, f64)> {
     let mut out: Vec<(&str, f64)> = starts.iter().map(|(k, t)| (k.as_str(), *t)).collect();
@@ -324,12 +324,12 @@ pub fn sorted_starts(starts: &[(String, f64)]) -> Vec<(&str, f64)> {
     out
 }
 
-/// `float(text)` of a figure `[\d.]+` matched, none where it is no number (the Python's `ValueError`, which the report caught).
+// `float(text)` of a figure `[\d.]+` matched, none where it is no number (the Python's `ValueError`, which the report caught).
 fn figure(text: &str) -> Option<f64> {
     super::super::events::py_float_text(text)
 }
 
-/// (tokens in, tokens out) of a ledger cell, none where a figure is no number (`_tokens`).
+// (tokens in, tokens out) of a ledger cell, none where a figure is no number (`_tokens`).
 fn tokens(cell: &str) -> Option<(f64, f64)> {
     let Ok(Some(m)) = TOKENS.captures(cell) else {
         return Some((0.0, 0.0));
@@ -342,8 +342,8 @@ fn tokens(cell: &str) -> Option<(f64, f64)> {
     Some((figure(&m[1])? * scale(&m[2]), figure(&m[3])? * scale(&m[4])))
 }
 
-/// One row per check kind: the feature's own passes (matched to its event log by agent id), their wall time and tokens, and each per
-/// changed line (FR-011, `check_rows`); none where a figure is no number, the `ValueError` the report caught.
+// One row per check kind: the feature's own passes (matched to its event log by agent id), their wall time and tokens, and each per
+// changed line (FR-011, `check_rows`); none where a figure is no number, the `ValueError` the report caught.
 #[must_use]
 pub fn check_rows(
     events: &[Event],
@@ -403,7 +403,7 @@ pub fn check_rows(
     )
 }
 
-/// `Path(text).name`.
+// `Path(text).name`.
 #[must_use]
 pub fn path_name(text: &str) -> String {
     super::super::events::py_path_parts(text)
@@ -412,7 +412,7 @@ pub fn path_name(text: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The feature's directory, for the tests that read a report's paths.
+// The feature's directory, for the tests that read a report's paths.
 #[must_use]
 pub fn under(root: &Path, d: &Path) -> String {
     d.strip_prefix(root).unwrap_or(d).display().to_string()

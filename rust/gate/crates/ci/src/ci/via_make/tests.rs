@@ -1,4 +1,4 @@
-//! The make check over a process table a test writes.
+// The make check over a process table a test writes.
 
 use std::collections::BTreeMap;
 use std::path::Path;

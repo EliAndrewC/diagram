@@ -1,4 +1,4 @@
-//! The decider over a real tree (`tests/hooks/test-conflict-marker-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a real tree (`tests/hooks/test-conflict-marker-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -39,7 +39,7 @@ fn git(dir: &str, args: &[&str]) {
     assert!(ask(Path::new("/"), "git", &all, "").ok());
 }
 
-/// A repository with a tracked file, committed clean.
+// A repository with a tracked file, committed clean.
 fn repo(tag: &str) -> crate::tempdir::Held<String> {
     crate::log::quiet();
     let d = crate::tempdir::TempDir::new(&format!("guard-conflict-{tag}"));
@@ -204,8 +204,8 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// 451 T446: what an add or a commit stages is read on a private index - with another's `index.lock` standing, the dry run no longer
-/// dies and leaves a conflicted file unseen, and with a stale entry the tree's index is left as it was.
+// 451 T446: what an add or a commit stages is read on a private index - with another's `index.lock` standing, the dry run no longer
+// dies and leaves a conflicted file unseen, and with a stale entry the tree's index is left as it was.
 #[test]
 fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
     let r = repo("locked");
@@ -222,8 +222,8 @@ fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
     assert!(index() == before, "the staged read rewrote the index");
 }
 
-/// 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
-/// and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
+// 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
+// and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
 #[test]
 fn a_half_removed_conflict_is_still_one() {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
@@ -236,8 +236,8 @@ fn a_half_removed_conflict_is_still_one() {
     assert!(!has_conflict(&format!("{close} x\n{mid}\n{open} y\n")));
 }
 
-/// 477 T578: a commit is judged by what its index holds - a conflict staged and then mended in the work tree alone still refuses,
-/// and a merge's `git commit --no-edit` over a half-resolved file staged by hand is refused.
+// 477 T578: a commit is judged by what its index holds - a conflict staged and then mended in the work tree alone still refuses,
+// and a merge's `git commit --no-edit` over a half-resolved file staged by hand is refused.
 #[test]
 fn a_commit_reads_the_index() {
     let r = repo("index");
@@ -290,8 +290,8 @@ fn a_merges_commit_over_a_half_resolved_file_is_refused() {
     assert!(refused(&run("git commit --no-edit", at), "a.md"));
 }
 
-/// 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named
-/// `x` as a pathspec, so the commit's index went unread.
+// 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named
+// `x` as a pathspec, so the commit's index went unread.
 #[test]
 fn a_clusters_message_is_not_a_path() {
     let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();

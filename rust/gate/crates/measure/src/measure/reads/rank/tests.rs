@@ -1,4 +1,4 @@
-//! The pieces of `measure reads --rank`; its whole run on a projects directory is `reads/tests.rs`'s.
+// The pieces of `measure reads --rank`; its whole run on a projects directory is `reads/tests.rs`'s.
 
 use serde_json::json;
 

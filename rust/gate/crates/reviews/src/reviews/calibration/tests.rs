@@ -1,6 +1,6 @@
-//! The calibration's figures from fixture records: a capped round by its ruling, an overturn only where its ruling's `reviewer` says so
-//! (479 T29), a wording-only fix and a regression mark each counted to their reviewer (479 T13's fixtures), a pass read from its rows' classes, what the records cannot say printed as such, and the
-//! command line.
+// The calibration's figures from fixture records: a capped round by its ruling, an overturn only where its ruling's `reviewer` says so
+// (479 T29), a wording-only fix and a regression mark each counted to their reviewer (479 T13's fixtures), a pass read from its rows' classes, what the records cannot say printed as such, and the
+// command line.
 
 use super::super::tests::{dir, put};
 use super::{cli, figures, read, report, wording, Figures, Reading};
@@ -16,8 +16,8 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// The fixture ledger's rows: spec-fidelity's two capped rounds and its pass, quote-check's four findings and glyph-check's three
-/// passes.
+// The fixture ledger's rows: spec-fidelity's two capped rounds and its pass, quote-check's four findings and glyph-check's three
+// passes.
 fn ledger() -> String {
     [
         row(
@@ -104,8 +104,8 @@ fn ledger() -> String {
     .concat()
 }
 
-/// A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
-/// glyph-check's pass of 470 T5 that a later task line marks a regression.
+// A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
+// glyph-check's pass of 470 T5 that a later task line marks a regression.
 fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger = ledger();
@@ -192,10 +192,10 @@ fn each_fixture_is_counted_to_its_reviewer() {
     assert_eq!(c.unread, ["471 T4"]);
 }
 
-/// Two real rulings (`specs/343-receiving-court-swept/arbiter.jsonl` lines 10 and 11, guest-quarters' capped rounds): each an
-/// `accept` that upheld its reviewer - modal-depiction's round 2 came back clean, modal-form's edits were applied and what it left
-/// was filed. Closing a unit is not overturning its reviewer, and these rulings, made before 479 T29, carry no `reviewer` field: each is
-/// counted silent, never as an overturn.
+// Two real rulings (`specs/343-receiving-court-swept/arbiter.jsonl` lines 10 and 11, guest-quarters' capped rounds): each an
+// `accept` that upheld its reviewer - modal-depiction's round 2 came back clean, modal-form's edits were applied and what it left
+// was filed. Closing a unit is not overturning its reviewer, and these rulings, made before 479 T29, carry no `reviewer` field: each is
+// counted silent, never as an overturn.
 const UPHELD: &str = include_str!("upheld.jsonl");
 
 #[test]
@@ -218,8 +218,8 @@ fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
     assert_eq!(v["silent_accepts"], 2);
 }
 
-/// Since 479 T29 a round's accept names whether it upheld its reviewer: the overturn share is read from that field alone, over the
-/// rulings that carry it, and past `HARSH_OVERTURNED` reads as too harsh.
+// Since 479 T29 a round's accept names whether it upheld its reviewer: the overturn share is read from that field alone, over the
+// rulings that carry it, and past `HARSH_OVERTURNED` reads as too harsh.
 #[test]
 fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
     let d = ledger_of("calibration-overturned");
@@ -261,7 +261,7 @@ fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
     ));
 }
 
-/// A ledger of 20"reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n"each for modal-depiction and modal-form, every one a finding fixed.
+// A ledger of 20"reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n"each for modal-depiction and modal-form, every one a finding fixed.
 fn ledger_of(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger: String = ["modal-depiction", "modal-form"]
@@ -338,7 +338,7 @@ fn the_report_names_what_the_records_cannot_give() {
     assert!(out.contains("glyph-check: 471 T1 (470 T5); 471 T2 (3f2a9c1d4e)\n"));
 }
 
-/// A reviewer known only from the arbiter's rounds has no pass rate, and an empty list says none.
+// A reviewer known only from the arbiter's rounds has no pass rate, and an empty list says none.
 #[test]
 fn a_reviewer_with_no_runs_and_no_marks() {
     let d = dir("calibration-empty");

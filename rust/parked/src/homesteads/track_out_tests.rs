@@ -1,7 +1,7 @@
-//! The seated parts' unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the seated parts' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The seated parts' unit tests (feature 444 T30).
+//
+// Research:
+//     the seated parts' tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::bundle::Bundle;
 use super::fixtures::Kind;

@@ -1,6 +1,6 @@
-//! What every guard reads, ported from `scripts/hooks/lib/` (feature 449 T003, plan D5-D6): the shell's shape (`hm_shape.py`'s
-//! heredoc and quote stripping), the escape rule (`hm_escape.py`), the session's facts read once a process, and the guard log
-//! (`guardlog.sh`), written in today's format.
+// What every guard reads, ported from `scripts/hooks/lib/` (feature 449 T003, plan D5-D6): the shell's shape (`hm_shape.py`'s
+// heredoc and quote stripping), the escape rule (`hm_escape.py`), the session's facts read once a process, and the guard log
+// (`guardlog.sh`), written in today's format.
 
 pub mod attempts;
 // GUARD_EDIT_OK: feature 470 T108 - adding an operation, the handout's base refusal recorded for the pool-idle Stop
@@ -91,9 +91,9 @@ pub mod wait;
 // GUARD_EDIT_OK: feature 477 T397 - adding an operation, the conditional waiter's conditions (make wait-for, make owe's WHEN=)
 pub mod wait_for;
 
-/// The guards whose code the gate's crates call (feature 451 T58): the event log and its readers (`measure`, `arbiter`, `land`, `rustc`,
-/// `bundle`, `reviews`), the house style's corrections, the feature approval's form, the set-down's performance tasks and the conflict
-/// markers. Each is a guard of the guard's fixed order still, which names it through its own `guards` module.
+// The guards whose code the gate's crates call (feature 451 T58): the event log and its readers (`measure`, `arbiter`, `land`, `rustc`,
+// `bundle`, `reviews`), the house style's corrections, the feature approval's form, the set-down's performance tasks and the conflict
+// markers. Each is a guard of the guard's fixed order still, which names it through its own `guards` module.
 pub mod guards {
     pub mod conflict_marker_hooks;
     pub mod event_log_hooks;
@@ -102,7 +102,7 @@ pub mod guards {
     pub mod set_down_hooks;
 }
 
-/// The suites' tooling the gate's `registry` tests read: what a Python file imports and quotes.
+// The suites' tooling the gate's `registry` tests read: what a Python file imports and quotes.
 pub mod suite_tools {
     pub mod pylex;
 }

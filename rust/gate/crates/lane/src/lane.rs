@@ -1,12 +1,12 @@
-//! `l7r-gate lane <verb>` (feature 461 T11, `contracts/lane-cli.md`): the lane's command line. T11 builds `status` (`make lane`):
-//! each hand-in on the lane and its state, each open batch and its state, the last landed batch's line and the repairs open, all
-//! COMPUTED (`log.rs`) from the pool's log, the done refs, `origin/main` and the lane's log (the repairs by the queue's reader, 461 T65). It only reads: no fetch (the
-//! `origin/main` the clone last fetched), nothing created, and an empty lane ends 0. T12 adds the runner's verbs (`runner.rs`):
-//! `start` (`make lane-start`), `stop [--now]` (`make lane-stop`, `NOW=1`) and the runner's own `--work <common>`; T20 `wait`
-//! (`make lane-wait`, `wake.rs`), the coordinator's wake-up; T152 `hold` and `release` (`make lane-hold REASON=`, `make lane-release`,
-//! `hold.rs`), and the standing hold on `status`'s first line; 464 T44 `end` (`make lane-end BATCH= REASON=`, `end.rs`), an open
-//! batch ended on the round arbiter's ruling; T130 `tiers` (`make tiers`, `tiers.rs`), the knobs of the three
-//! branches shown and set.
+// `l7r-gate lane <verb>` (feature 461 T11, `contracts/lane-cli.md`): the lane's command line. T11 builds `status` (`make lane`):
+// each hand-in on the lane and its state, each open batch and its state, the last landed batch's line and the repairs open, all
+// COMPUTED (`log.rs`) from the pool's log, the done refs, `origin/main` and the lane's log (the repairs by the queue's reader, 461 T65). It only reads: no fetch (the
+// `origin/main` the clone last fetched), nothing created, and an empty lane ends 0. T12 adds the runner's verbs (`runner.rs`):
+// `start` (`make lane-start`), `stop [--now]` (`make lane-stop`, `NOW=1`) and the runner's own `--work <common>`; T20 `wait`
+// (`make lane-wait`, `wake.rs`), the coordinator's wake-up; T152 `hold` and `release` (`make lane-hold REASON=`, `make lane-release`,
+// `hold.rs`), and the standing hold on `status`'s first line; 464 T44 `end` (`make lane-end BATCH= REASON=`, `end.rs`), an open
+// batch ended on the round arbiter's ruling; T130 `tiers` (`make tiers`, `tiers.rs`), the knobs of the three
+// branches shown and set.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -25,8 +25,8 @@ use crate::wake;
 
 const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
-/// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
-/// the process's environment (the runner's knobs).
+// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
+// the process's environment (the runner's knobs).
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let in_clone = |verb: &dyn Fn(&Path) -> Reply| {
@@ -156,7 +156,7 @@ fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> R
     }
 }
 
-/// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=`, `BY=` and `RULING=` read from `env`, a ruling read from `cwd`'s tree and the coordinator's.
+// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=`, `BY=` and `RULING=` read from `env`, a ruling read from `cwd`'s tree and the coordinator's.
 fn moot(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let (id, reason) = (env("R"), env("REASON"));
     let now = l7r_gate_core::record::repo::utc_now();
@@ -182,8 +182,8 @@ fn moot(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     crate::moot::moot(c, id.as_deref(), reason.as_deref(), &now)
 }
 
-/// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::land::cli_held` from `cwd`,
-/// the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
+// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::land::cli_held` from `cwd`,
+// the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
 #[must_use]
 pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
     held_by(
@@ -195,12 +195,12 @@ pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
     )
 }
 
-/// A landing run under a hand hold: `l7r_gate_land::land::cli_held`'s shape.
+// A landing run under a hand hold: `l7r_gate_land::land::cli_held`'s shape.
 type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land::land::HandHold) -> Reply + 'a;
 
-/// [`land_held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's
-/// in the binary, a stand-in in a test (a whole landing is no unit test's). A git that never answered starts no landing: run unheld,
-/// it would land beside a batch (462 T643).
+// [`land_held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's
+// in the binary, a stand-in in a test (a whole landing is no unit test's). A git that never answered starts no landing: run unheld,
+// it would land beside a batch (462 T643).
 fn held_by(
     args: &[String],
     cwd: &Path,
@@ -227,7 +227,7 @@ fn held_by(
     land(args, cwd, &hand)
 }
 
-/// The lane's runner started in the clone of `common` (else `cwd` is in none), as `make lane-release` starts it.
+// The lane's runner started in the clone of `common` (else `cwd` is in none), as `make lane-release` starts it.
 fn in_lane(common: Option<&Path>, cwd: &Path, exe: &Path) -> Reply {
     common.map_or_else(
         || nowhere(cwd),
@@ -242,24 +242,24 @@ fn in_lane(common: Option<&Path>, cwd: &Path, exe: &Path) -> Reply {
     )
 }
 
-/// A line of the hold's, on stderr.
+// A line of the hold's, on stderr.
 fn say(line: &str) {
     eprint!("{line}");
 }
 
-/// The absolute git common directory of the clone `cwd` belongs to, shared by its pool trees and the lane's tree: `Ok(None)` only on
-/// git's own word that `cwd` is in no repository. Why (462 T643): it read any failed git as no repository, so under load `make lane`,
-/// `lane-start`, `lane-release` and the hold's verbs said "is in no git repository" and did nothing, and a hand landing ran with no
-/// hold; it now asks as the hand-in's starts do (`runner::clone_of`, 462 T641), each start through the retried spawn (462 T638).
-///
-/// # Errors
-///
-/// Git gave no answer within `runner::clone_of::WAIT_S`: what it last said.
+// The absolute git common directory of the clone `cwd` belongs to, shared by its pool trees and the lane's tree: `Ok(None)` only on
+// git's own word that `cwd` is in no repository. Why (462 T643): it read any failed git as no repository, so under load `make lane`,
+// `lane-start`, `lane-release` and the hold's verbs said "is in no git repository" and did nothing, and a hand landing ran with no
+// hold; it now asks as the hand-in's starts do (`runner::clone_of`, 462 T641), each start through the retried spawn (462 T638).
+//
+// # Errors
+//
+// Git gave no answer within `runner::clone_of::WAIT_S`: what it last said.
 pub(crate) fn common_dir(cwd: &Path) -> Result<Option<PathBuf>, String> {
     runner::clone_of::of(cwd)
 }
 
-/// The clone git `found` ([`common_dir`]'s answer), else the verb's refusal: no repository, or a git that never answered.
+// The clone git `found` ([`common_dir`]'s answer), else the verb's refusal: no repository, or a git that never answered.
 fn clone_or(found: Result<Option<PathBuf>, String>, cwd: &Path) -> Result<PathBuf, Reply> {
     match found {
         Ok(Some(common)) => Ok(common),
@@ -268,7 +268,7 @@ fn clone_or(found: Result<Option<PathBuf>, String>, cwd: &Path) -> Result<PathBu
     }
 }
 
-/// A git that never said which clone `cwd` is in: an error, never read as an answer (462 T643).
+// A git that never said which clone `cwd` is in: an error, never read as an answer (462 T643).
 fn unanswered(cwd: &Path, e: &str) -> Reply {
     reply(
         String::new(),
@@ -288,7 +288,7 @@ fn nowhere(cwd: &Path) -> Reply {
     )
 }
 
-/// Two runners' replies as one: their words in order, the worse exit (461 T135).
+// Two runners' replies as one: their words in order, the worse exit (461 T135).
 fn both(a: Reply, b: &Reply) -> Reply {
     reply(
         a.stdout + &b.stdout,
@@ -305,7 +305,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// `git -C cwd args`'s stdout, where it succeeded.
+// `git -C cwd args`'s stdout, where it succeeded.
 pub(crate) fn git(cwd: &Path, args: &[&str]) -> Option<String> {
     let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(args));
     done.ok()
@@ -313,7 +313,7 @@ pub(crate) fn git(cwd: &Path, args: &[&str]) -> Option<String> {
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
-/// `make lane`: the lane as it stands, read from the clone `cwd` belongs to.
+// `make lane`: the lane as it stands, read from the clone `cwd` belongs to.
 fn status(cwd: &Path) -> Reply {
     let common = match clone_or(common_dir(cwd), cwd) {
         Ok(common) => common,
@@ -348,12 +348,12 @@ fn status(cwd: &Path) -> Reply {
     )
 }
 
-/// WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and its refs from `cwd`: the hand-ins on the lane, what
-/// `origin/main` holds of them, the batches and every hand-in's subject. One reading for `make lane` and the status segment's
-/// validation queue ([`waiting_now`], 470 T162), so the segment's `<m> queued` is `make lane`'s `<m> waiting`.
+// WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and its refs from `cwd`: the hand-ins on the lane, what
+// `origin/main` holds of them, the batches and every hand-in's subject. One reading for `make lane` and the status segment's
+// validation queue ([`waiting_now`], 470 T162), so the segment's `<m> queued` is `make lane`'s `<m> waiting`.
 struct Reading {
     tips: Tips,
-    /// The tools' branch as `make lane` names it, and its full ref.
+    // The tools' branch as `make lane` names it, and its full ref.
     name: &'static str,
     tools: String,
     lane: Vec<serde_json::Value>,
@@ -362,7 +362,7 @@ struct Reading {
     on_main: BTreeSet<String>,
     batches: Vec<log::Batch>,
     subjects: BTreeMap<String, String>,
-    /// origin/main's tasks read once a feature, shared by the landed reading and the repairs' (470 T97).
+    // origin/main's tasks read once a feature, shared by the landed reading and the repairs' (470 T97).
     texts: l7r_shared::speckit::tasks::TextsAt,
 }
 
@@ -434,14 +434,14 @@ impl Reading {
     }
 }
 
-/// `make lane`'s `<m> waiting` under `common`, its refs from `cwd` (470 T162): the status segment's validation queue.
+// `make lane`'s `<m> waiting` under `common`, its refs from `cwd` (470 T162): the status segment's validation queue.
 #[must_use]
 pub(crate) fn waiting_now(cwd: &Path, common: &Path) -> usize {
     let r = Reading::read(cwd, common);
     waiting(&log::states(&r.world()))
 }
 
-/// The hand-ins of `states` waiting: `make lane`'s `<m> waiting`.
+// The hand-ins of `states` waiting: `make lane`'s `<m> waiting`.
 fn waiting(states: &[HandInState]) -> usize {
     states
         .iter()
@@ -449,12 +449,12 @@ fn waiting(states: &[HandInState]) -> usize {
         .count()
 }
 
-/// The refs `make lane` reads, by ONE `git for-each-ref` (470 T97: four calls before - the done refs, the tools' branch, develop and
-/// staging): each ref's full name and the object it names.
+// The refs `make lane` reads, by ONE `git for-each-ref` (470 T97: four calls before - the done refs, the tools' branch, develop and
+// staging): each ref's full name and the object it names.
 struct Tips(Vec<(String, String)>);
 
 impl Tips {
-    /// `patterns`' refs under `cwd` (a `for-each-ref` pattern: a full name, or a prefix ending `/`); none where git fails.
+    // `patterns`' refs under `cwd` (a `for-each-ref` pattern: a full name, or a prefix ending `/`); none where git fails.
     fn read(cwd: &Path, patterns: &[&str]) -> Self {
         let mut args = vec!["for-each-ref", "--format=%(refname) %(objectname)"];
         args.extend(patterns);
@@ -468,7 +468,7 @@ impl Tips {
         )
     }
 
-    /// The commits the hand-in refs keep - a done ref or a task branch, read by `task_refs::names` as its reader does (463 T156).
+    // The commits the hand-in refs keep - a done ref or a task branch, read by `task_refs::names` as its reader does (463 T156).
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0
             .iter()
@@ -477,7 +477,7 @@ impl Tips {
             .collect()
     }
 
-    /// The object `name` (a full ref name) names, where it stands.
+    // The object `name` (a full ref name) names, where it stands.
     fn at(&self, name: &str) -> Option<&str> {
         self.0
             .iter()
@@ -486,10 +486,10 @@ impl Tips {
     }
 }
 
-/// A FIX-UP WHOSE BUILDER DID NOT START, SAID UNDER ITS BATCH (477 T513): where batch `b` awaits its fix-up and the last run-list
-/// dispatch of its repair in `log` is a refused brief or a failed start (`dispatch::run::REFUSED`), its time and what it said;
-/// "" where a later dispatch started it, or none was tried. WHY: lane-468 sat 40 minutes awaiting its fix-up r512, its builder
-/// never started and no line of `make lane` saying why.
+// A FIX-UP WHOSE BUILDER DID NOT START, SAID UNDER ITS BATCH (477 T513): where batch `b` awaits its fix-up and the last run-list
+// dispatch of its repair in `log` is a refused brief or a failed start (`dispatch::run::REFUSED`), its time and what it said;
+// "" where a later dispatch started it, or none was tried. WHY: lane-468 sat 40 minutes awaiting its fix-up r512, its builder
+// never started and no line of `make lane` saying why.
 fn unstarted(log: &[serde_json::Value], b: &log::Batch) -> String {
     let repair = b
         .lines
@@ -519,10 +519,10 @@ fn unstarted(log: &[serde_json::Value], b: &log::Batch) -> String {
         .unwrap_or_default()
 }
 
-/// What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its
-/// state; each open batch and, under it and under the last landed batch's line, each `flaky` line of that batch (461 T127); the repairs open (`repairs`, the queue's reader's, as
-/// [`log::repairs_open`] names them), and under them each batch's fix-up entry with the command that briefs its builder (461
-/// T169): a fix-up is briefed by that command alone, and its batch waits whole on it.
+// What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its
+// state; each open batch and, under it and under the last landed batch's line, each `flaky` line of that batch (461 T127); the repairs open (`repairs`, the queue's reader's, as
+// [`log::repairs_open`] names them), and under them each batch's fix-up entry with the command that briefs its builder (461
+// T169): a fix-up is briefed by that command alone, and its batch waits whole on it.
 #[must_use]
 pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]) -> String {
     let states = log::states(w);

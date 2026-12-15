@@ -1,32 +1,32 @@
-//! A URL's host as the record's blocked-domain list reads it: `blocked.host`, `CPython`'s `urllib.parse.urlsplit(u).hostname` with the
-//! record's fallback, ported exactly (feature 449 T148, the note T144's plan review owed: S1's `host` neither dropped tabs nor applied
-//! NFKC as `urlsplit` does, and live fetch URLs reach it - the blocked-fetch guard's `WebFetch` and `curl` URLs, the sources' page fetch,
-//! the archive's fetch and the uncited lane's list, each through [`super::blocked::blocked`]).
-//!
-//! The steps, each `urlsplit`'s in `CPython` 3.14.4: the URL stripped of Python's whitespace and read as https where it names no scheme
-//! (`^[a-z][a-z0-9+.-]*://`, case blind as `re.I` is, so `İ`, `ı`, `ſ` and the Kelvin sign pass as letters); then its leading C0 controls
-//! and spaces dropped and every tab, CR and LF removed; the scheme split at the first colon when ASCII letters and scheme characters lead
-//! to it; the network location up to the first `/`, `?` or `#`, refused (`ValueError`) for an unmatched bracket, a bracketed host that is
-//! not an IPv6 address or an `IPvFuture` one, or characters that NFKC turns into `/?#@:`; the host the part after the last `@`, inside
-//! its brackets or before its colon, lower-cased and its dots trimmed. A refused URL's host is the fallback's: the run of characters
-//! after `://` up to `/?#:`, lower-cased, dots and brackets trimmed. Each answer is pinned against `CPython`'s own on 3,844 URLs
-//! (`url_host/cpython.jsonl`).
+// A URL's host as the record's blocked-domain list reads it: `blocked.host`, `CPython`'s `urllib.parse.urlsplit(u).hostname` with the
+// record's fallback, ported exactly (feature 449 T148, the note T144's plan review owed: S1's `host` neither dropped tabs nor applied
+// NFKC as `urlsplit` does, and live fetch URLs reach it - the blocked-fetch guard's `WebFetch` and `curl` URLs, the sources' page fetch,
+// the archive's fetch and the uncited lane's list, each through [`super::blocked::blocked`]).
+//
+// The steps, each `urlsplit`'s in `CPython` 3.14.4: the URL stripped of Python's whitespace and read as https where it names no scheme
+// (`^[a-z][a-z0-9+.-]*://`, case blind as `re.I` is, so `İ`, `ı`, `ſ` and the Kelvin sign pass as letters); then its leading C0 controls
+// and spaces dropped and every tab, CR and LF removed; the scheme split at the first colon when ASCII letters and scheme characters lead
+// to it; the network location up to the first `/`, `?` or `#`, refused (`ValueError`) for an unmatched bracket, a bracketed host that is
+// not an IPv6 address or an `IPvFuture` one, or characters that NFKC turns into `/?#@:`; the host the part after the last `@`, inside
+// its brackets or before its colon, lower-cased and its dots trimmed. A refused URL's host is the fallback's: the run of characters
+// after `://` up to `/?#:`, lower-cased, dots and brackets trimmed. Each answer is pinned against `CPython`'s own on 3,844 URLs
+// (`url_host/cpython.jsonl`).
 
 use unicode_normalization::UnicodeNormalization as _;
 
 use super::py_text;
 
-/// Python's `str.lower` (which matched `char::to_lowercase` on every code point, the research crate's `pyre` measured) and `strip(chars)`.
+// Python's `str.lower` (which matched `char::to_lowercase` on every code point, the research crate's `pyre` measured) and `strip(chars)`.
 fn lower_strip(text: &str, chars: &[char]) -> String {
     text.to_lowercase().trim_matches(chars).to_owned()
 }
 
-/// Whether `c` is one Python's `[a-z]` takes under `re.I` on a `str` pattern.
+// Whether `c` is one Python's `[a-z]` takes under `re.I` on a `str` pattern.
 fn letter(c: char) -> bool {
     c.is_ascii_alphabetic() || matches!(c, '\u{130}' | '\u{131}' | '\u{17f}' | '\u{212a}')
 }
 
-/// `^[a-z][a-z0-9+.-]*://` with `re.I`: the length of the scheme where the URL opens with one.
+// `^[a-z][a-z0-9+.-]*://` with `re.I`: the length of the scheme where the URL opens with one.
 fn scheme_prefix(u: &str) -> Option<usize> {
     let mut chars = u.char_indices();
     let (_, first) = chars.next()?;
@@ -44,7 +44,7 @@ fn scheme_prefix(u: &str) -> Option<usize> {
     None
 }
 
-/// `urlsplit`'s network location, or its `ValueError`.
+// `urlsplit`'s network location, or its `ValueError`.
 fn netloc(u: &str) -> Result<String, ()> {
     let trimmed = u.trim_start_matches(|c: char| c <= ' ');
     let url: String = trimmed
@@ -78,7 +78,7 @@ fn netloc(u: &str) -> Result<String, ()> {
     Ok(net.to_owned())
 }
 
-/// `_check_bracketed_netloc`: no text before the bracket, none after it but a port, and the bracketed host an address.
+// `_check_bracketed_netloc`: no text before the bracket, none after it but a port, and the bracketed host an address.
 fn bracketed_netloc(net: &str) -> Result<(), ()> {
     let host_port = net.rsplit_once('@').map_or(net, |(_, h)| h);
     let host = match host_port.split_once('[') {
@@ -97,7 +97,7 @@ fn bracketed_netloc(net: &str) -> Result<(), ()> {
     bracketed_host(host)
 }
 
-/// `_check_bracketed_host`: an `IPvFuture` address (`v<hex>.<anything>`) or an IPv6 one, never an IPv4 one.
+// `_check_bracketed_host`: an `IPvFuture` address (`v<hex>.<anything>`) or an IPv6 one, never an IPv4 one.
 fn bracketed_host(host: &str) -> Result<(), ()> {
     if let Some(rest) = host.strip_prefix('v') {
         let hex = rest.chars().take_while(char::is_ascii_hexdigit).count();
@@ -111,8 +111,8 @@ fn bracketed_host(host: &str) -> Result<(), ()> {
     ipv6(host)
 }
 
-/// `ipaddress.IPv6Address(text)`: a scope id after one `%`, at most 45 characters, three to nine parts, an IPv4 tail, one `::`, hextets
-/// of one to four hex digits.
+// `ipaddress.IPv6Address(text)`: a scope id after one `%`, at most 45 characters, three to nine parts, an IPv4 tail, one `::`, hextets
+// of one to four hex digits.
 fn ipv6(text: &str) -> Result<(), ()> {
     let addr = match text.split_once('%') {
         Some((_, scope)) if scope.is_empty() || scope.contains('%') => return Err(()),
@@ -177,7 +177,7 @@ fn ipv6(text: &str) -> Result<(), ()> {
     }
 }
 
-/// `ipaddress.IPv4Address(text)`'s integer: four decimal octets, no leading zero, none past 255.
+// `ipaddress.IPv4Address(text)`'s integer: four decimal octets, no leading zero, none past 255.
 fn ipv4(text: &str) -> Result<u32, ()> {
     let octets: Vec<&str> = text.split('.').collect();
     if octets.len() != 4 {
@@ -201,7 +201,7 @@ fn ipv4(text: &str) -> Result<u32, ()> {
     Ok(out)
 }
 
-/// `_checknetloc`: a network location whose NFKC form gains one of `/?#@:` is refused.
+// `_checknetloc`: a network location whose NFKC form gains one of `/?#@:` is refused.
 fn check_nfkc(net: &str) -> Result<(), ()> {
     if net.is_ascii() {
         return Ok(());
@@ -217,7 +217,7 @@ fn check_nfkc(net: &str) -> Result<(), ()> {
     Ok(())
 }
 
-/// The host of a network location, as `SplitResult.hostname` reads it.
+// The host of a network location, as `SplitResult.hostname` reads it.
 fn hostname(net: &str) -> &str {
     let info = net.rsplit_once('@').map_or(net, |(_, h)| h);
     match info.split_once('[') {
@@ -226,7 +226,7 @@ fn hostname(net: &str) -> &str {
     }
 }
 
-/// The URL's host, lower-cased; a URL written without its scheme is read as https (`blocked.host`).
+// The URL's host, lower-cased; a URL written without its scheme is read as https (`blocked.host`).
 #[must_use]
 pub fn host(url: &str) -> String {
     let stripped = py_text::strip(url);

@@ -1,4 +1,4 @@
-//! A recording from the wrong tree names the tree that holds the reviewed text (451 T257).
+// A recording from the wrong tree names the tree that holds the reviewed text (451 T257).
 
 use serde_json::{json, Map, Value};
 
@@ -13,7 +13,7 @@ fn refusal<T: std::fmt::Debug>(got: Result<T, Stop>) -> String {
     }
 }
 
-/// The clone with its plan committed, and a worktree of it whose T05 section and a new block are a builder's.
+// The clone with its plan committed, and a worktree of it whose T05 section and a new block are a builder's.
 fn clone_and_worktree() -> (
     l7r_shared::tempdir::TempDir,
     std::path::PathBuf,

@@ -1,4 +1,4 @@
-//! The archived section's rule on texts (477 T501): which side's words go where, and the part's copy taken over.
+// The archived section's rule on texts (477 T501): which side's words go where, and the part's copy taken over.
 
 use super::super::{merged, merged_with, Carried, Whose};
 use super::into_part;
@@ -155,8 +155,8 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
     );
 }
 
-/// The tree route's own walk (477 T501): two sections carried into one part, the second read from the first's change; one the part
-/// already says left; and an archive file holding the heading only as a longer heading's start passed over for the part that holds it.
+// The tree route's own walk (477 T501): two sections carried into one part, the second read from the first's change; one the part
+// already says left; and an archive file holding the heading only as a longer heading's start passed over for the part that holds it.
 #[test]
 fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
     use l7r_gate_core::ci::fixtures::{git, put};

@@ -1,5 +1,5 @@
-//! The line and its log against a temporary clone; the verdicts against today's are the suite's
-//! (`tests/hooks/test-event-log-hooks.sh`, replayed through the shim).
+// The line and its log against a temporary clone; the verdicts against today's are the suite's
+// (`tests/hooks/test-event-log-hooks.sh`, replayed through the shim).
 
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
@@ -399,10 +399,10 @@ fn a_features_log_is_named_for_it() {
     );
 }
 
-/// T207: a payload that names no hook event is no hook's - the measure crate's test of an empty input (`l7r-gate measure event-log hook`
-/// given nothing) wrote a `{"sid": "", "ev": ""}` row into the clone's real log on every `make static` and `make rust-test` of that crate,
-/// 348 of them 2026-11-12 to 11-19 (18 more on 11-08 carried `--self-check`'s `"tool": "Bash"`), and `make where-time` read them as a
-/// session whose gaps were 379 minutes of "idle".
+// T207: a payload that names no hook event is no hook's - the measure crate's test of an empty input (`l7r-gate measure event-log hook`
+// given nothing) wrote a `{"sid": "", "ev": ""}` row into the clone's real log on every `make static` and `make rust-test` of that crate,
+// 348 of them 2026-11-12 to 11-19 (18 more on 11-08 carried `--self-check`'s `"tool": "Bash"`), and `make where-time` read them as a
+// session whose gaps were 379 minutes of "idle".
 #[test]
 fn a_payload_naming_no_event_writes_no_line() {
     let d = clone("no-event");
@@ -417,9 +417,9 @@ fn a_payload_naming_no_event_writes_no_line() {
     assert!(!d.join(".git/l7r-events").exists());
 }
 
-/// Feature 451 T03 (FR-001, D2): the old categorizer knew `quick`, `test-file`, `done` and three spec-kit targets, so `make static`,
-/// `make rust-test`, `make hooks-test` and the gate's own `l7r-gate.sh rust test` were all "other tool" - 210 of the window's tool-minutes
-/// (research R1). One table books a target by its bucket; a target it does not know is `other`, never dropped.
+// Feature 451 T03 (FR-001, D2): the old categorizer knew `quick`, `test-file`, `done` and three spec-kit targets, so `make static`,
+// `make rust-test`, `make hooks-test` and the gate's own `l7r-gate.sh rust test` were all "other tool" - 210 of the window's tool-minutes
+// (research R1). One table books a target by its bucket; a target it does not know is `other`, never dropped.
 #[test]
 fn the_category_table_books_a_target_by_its_bucket() {
     for (target, want) in [
@@ -466,7 +466,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
     }
 }
 
-/// Feature 451 T03 (D2): a line carries `task` where one is known - a `tick`, `task-start`, `decide` or `land` command's `T=` first.
+// Feature 451 T03 (D2): a line carries `task` where one is known - a `tick`, `task-start`, `decide` or `land` command's `T=` first.
 #[test]
 fn a_commands_task_is_its_t() {
     for (command, want) in [
@@ -484,8 +484,8 @@ fn a_commands_task_is_its_t() {
     }
 }
 
-/// 451 T286: a `make closing-checks` call that names its own `T=` says so (`own_t`), so the static-run count reads its run by the
-/// line its script writes under that task, and a call with none by its own line.
+// 451 T286: a `make closing-checks` call that names its own `T=` says so (`own_t`), so the static-run count reads its run by the
+// line its script writes under that task, and a call with none by its own line.
 #[test]
 fn a_closing_run_with_its_own_t_says_so() {
     for (command, want) in [
@@ -526,9 +526,9 @@ fn last_line(log: &Path) -> Value {
     serde_json::from_str(text.lines().last().unwrap()).unwrap()
 }
 
-/// Feature 451 T03 (D2): no `T=` - a subagent's line carries the `T<n>` its meta file's `description` names; else, and for the main
-/// session, the clone's last `task-starts.jsonl` entry for the log's feature. Nothing found, no field; a file that is missing or does not
-/// parse is no error.
+// Feature 451 T03 (D2): no `T=` - a subagent's line carries the `T<n>` its meta file's `description` names; else, and for the main
+// session, the clone's last `task-starts.jsonl` entry for the log's feature. Nothing found, no field; a file that is missing or does not
+// parse is no error.
 #[test]
 fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
     let d = clone("task");
@@ -598,8 +598,8 @@ fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
     assert_eq!(task(&call(None)), None);
 }
 
-/// Feature 451 T26: one clone working two features, `.specify/feature.json` naming `449-b`, the one whose task started last; a `451 T26`
-/// builder, a `449 T236` builder, briefs naming only a task, only a feature, or neither.
+// Feature 451 T26: one clone working two features, `.specify/feature.json` naming `449-b`, the one whose task started last; a `451 T26`
+// builder, a `449 T236` builder, briefs naming only a task, only a feature, or neither.
 struct Builders {
     d: crate::tempdir::TempDir,
     cwd: String,
@@ -655,7 +655,7 @@ impl Builders {
         p
     }
 
-    /// The log a payload's line went to, its task, and whether it is marked `fallback`.
+    // The log a payload's line went to, its task, and whether it is marked `fallback`.
     fn filed(&self, p: &Value) -> Filed {
         let log = append(p, "T", &self.d, &none).unwrap();
         let row = last_line(&log);
@@ -671,8 +671,8 @@ fn want(f: &str, t: &str, fb: bool) -> Filed {
     (f.to_owned(), Some(t.to_owned()), fb)
 }
 
-/// Each line is filed under the feature of the task it carries: a command's `F=`, the dispatch's brief, the task-start in force for
-/// its task.
+// Each line is filed under the feature of the task it carries: a command's `F=`, the dispatch's brief, the task-start in force for
+// its task.
 #[test]
 fn two_features_builders_in_one_clone_each_line_in_its_own_log() {
     let b = Builders::new("two-builders");
@@ -734,7 +734,7 @@ fn two_features_builders_in_one_clone_each_line_in_its_own_log() {
     assert_eq!(b.filed(&stop), want("451-a", "T26", false));
 }
 
-/// Where nothing on the line says: feature.json's feature, its task in force, the line marked `fallback`.
+// Where nothing on the line says: feature.json's feature, its task in force, the line marked `fallback`.
 #[test]
 fn a_line_nothing_names_is_filed_by_feature_json_and_marked() {
     let b = Builders::new("two-builders-fallback");
@@ -788,7 +788,7 @@ mod soft_cap;
 mod verdict;
 mod writes;
 
-/// Where a line is filed, nothing written, is where `append` writes it (451 T14's `filed_at`); a call that runs two targets names both.
+// Where a line is filed, nothing written, is where `append` writes it (451 T14's `filed_at`); a call that runs two targets names both.
 #[test]
 fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
     let d = clone("filed-at");
@@ -803,13 +803,13 @@ fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
 }
 
 // GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the mirror's case built in the develop branch layout, the claim map's gone
-/// A CALL FROM THE MAIN CHECKOUT IS FILED IN THE COORDINATOR'S TREE (451 T74, 476 T07): a builder whose shell was reset to the mirror
-/// wrote its lines to the mirror's `.git/l7r-events/` - 364 lines of 451's log, none in the clone's (observed 2026-11-21) - so
-/// `make where-time` in the clone missed them. In the develop branch layout every tree shares the checkout's `.git`, so the log's
-/// directory is one; what the session's tree (the registry's coordinator, `Session::clone_dir`) settles is the FEATURE the line is
-/// filed under - the coordinator's, never the checkout's - `append` and `filed_at` alike. A call naming no session keeps the cwd's
-/// tree, and one outside any tree still writes nothing. The session's NAME is never read (`tree_of`): a transcript renaming the
-/// session moves nothing.
+// A CALL FROM THE MAIN CHECKOUT IS FILED IN THE COORDINATOR'S TREE (451 T74, 476 T07): a builder whose shell was reset to the mirror
+// wrote its lines to the mirror's `.git/l7r-events/` - 364 lines of 451's log, none in the clone's (observed 2026-11-21) - so
+// `make where-time` in the clone missed them. In the develop branch layout every tree shares the checkout's `.git`, so the log's
+// directory is one; what the session's tree (the registry's coordinator, `Session::clone_dir`) settles is the FEATURE the line is
+// filed under - the coordinator's, never the checkout's - `append` and `filed_at` alike. A call naming no session keeps the cwd's
+// tree, and one outside any tree still writes nothing. The session's NAME is never read (`tree_of`): a transcript renaming the
+// session moves nothing.
 #[test]
 fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     let m = crate::checks::testkit::new_layout("guard-events-t74", true);
@@ -864,7 +864,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     assert!(filed_at(&call("s74", Path::new("/")), Path::new("/"), &none).is_none());
 }
 
-/// Feature 451 T153: every Phase line is one form - the checks' (T05) and the landing's (T06) keys, `t` its end.
+// Feature 451 T153: every Phase line is one form - the checks' (T05) and the landing's (T06) keys, `t` its end.
 #[test]
 fn a_phase_line_is_one_form() {
     let span = (
@@ -911,8 +911,8 @@ fn a_dispatch_or_a_command_carries_its_blocks_clue() {
     assert_eq!(super::blocks_line("x\nBlocks: T3"), Some("T3".to_owned()));
 }
 
-/// 451 T254: a tree's starts pass over a row another worktree's builder wrote; a row naming this tree, or none, is read, and
-/// `make events-refile`'s reading takes every row.
+// 451 T254: a tree's starts pass over a row another worktree's builder wrote; a row naming this tree, or none, is read, and
+// `make events-refile`'s reading takes every row.
 #[test]
 fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     let d = clone("starts-tree");
@@ -933,8 +933,8 @@ fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     assert_eq!(tasks(super::filed::every_start(&d)), ["T1", "T2", "T3"]);
 }
 
-/// 477 T278: a builder's own reversal rows are swept when its `make builder-done` returns - the rows hold only its dispatches, which
-/// end there, so nothing else rules or sweeps them (43 such rows in arbiter-owed.json, 2026-12-09). Another builder's row stays.
+// 477 T278: a builder's own reversal rows are swept when its `make builder-done` returns - the rows hold only its dispatches, which
+// end there, so nothing else rules or sweeps them (43 such rows in arbiter-owed.json, 2026-12-09). Another builder's row stays.
 #[test]
 fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
     let d = clone("reversal-swept");

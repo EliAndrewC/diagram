@@ -1,22 +1,22 @@
-//! A feature's open tasks read and written whole over its rolled-over parts (477 T330, `l7r_shared`'s
-//! `speckit::archive::tasks_parts`): a writer that edits the whole text - the tick, whose box, late notes and GM's box may stand in
-//! different files - reads it by [`read`] and writes it back by [`write`], each file taking its own stretch of the new text.
-//!
-//! THE STRETCHES: the whole text is tasks.md's head, each listed part's body in order, then what follows tasks.md's list. Every
-//! stretch but the head opens at a task's column-0 line, so each is found again in the edited text by the first of its old task
-//! lines the edit kept (an edit changes a box's mark, never its id). A stretch whose tasks are all gone is written empty, and
-//! `tasks_parts::tidy` drops its part.
+// A feature's open tasks read and written whole over its rolled-over parts (477 T330, `l7r_shared`'s
+// `speckit::archive::tasks_parts`): a writer that edits the whole text - the tick, whose box, late notes and GM's box may stand in
+// different files - reads it by [`read`] and writes it back by [`write`], each file taking its own stretch of the new text.
+//
+// THE STRETCHES: the whole text is tasks.md's head, each listed part's body in order, then what follows tasks.md's list. Every
+// stretch but the head opens at a task's column-0 line, so each is found again in the edited text by the first of its old task
+// lines the edit kept (an edit changes a box's mark, never its id). A stretch whose tasks are all gone is written empty, and
+// `tasks_parts::tidy` drops its part.
 
 use std::path::{Path, PathBuf};
 
 use l7r_shared::speckit::archive::tasks_parts::{self, END, MARK};
 use l7r_shared::speckit::tasks::{id_key, line_id, OPEN};
 
-/// The whole open tasks of feature directory `d`, its parts read in their place; tasks.md read strictly (a missing or unreadable
-/// one is an error, as `make tick` raised it).
-///
-/// # Errors
-/// A tasks.md that cannot be read.
+// The whole open tasks of feature directory `d`, its parts read in their place; tasks.md read strictly (a missing or unreadable
+// one is an error, as `make tick` raised it).
+//
+// # Errors
+// A tasks.md that cannot be read.
 pub fn read(d: &Path) -> Result<String, String> {
     let text = crate::read_strict(&d.join(OPEN))?;
     if tasks_parts::listed(&text).is_empty() {
@@ -25,7 +25,7 @@ pub fn read(d: &Path) -> Result<String, String> {
     Ok(tasks_parts::full(d))
 }
 
-/// A part's opening line and the blank line after it.
+// A part's opening line and the blank line after it.
 fn opening(part: &str) -> &str {
     if !part.starts_with("<!-- Part ") {
         return "";
@@ -35,13 +35,13 @@ fn opening(part: &str) -> &str {
     &part[..first + blank]
 }
 
-/// Where tasks.md's list ends, past the end line and the one blank line after it.
+// Where tasks.md's list ends, past the end line and the one blank line after it.
 fn past_end(text: &str, end: usize) -> usize {
     let line = text[end..].find('\n').map_or(text.len(), |n| end + n + 1);
     line + usize::from(text[line..].starts_with('\n'))
 }
 
-/// The byte where the column-0 line of task `key` starts in `text`.
+// The byte where the column-0 line of task `key` starts in `text`.
 fn line_at(text: &str, key: &str) -> Option<usize> {
     let mut at = 0;
     for line in text.split_inclusive('\n') {
@@ -53,7 +53,7 @@ fn line_at(text: &str, key: &str) -> Option<usize> {
     None
 }
 
-/// Where a stretch `old` opens in `new`: by its first task line `new` still holds, less the bytes before that line in `old`.
+// Where a stretch `old` opens in `new`: by its first task line `new` still holds, less the bytes before that line in `old`.
 fn anchor(old: &str, new: &str) -> Option<usize> {
     let mut at = 0;
     for line in old.split_inclusive('\n') {
@@ -67,11 +67,11 @@ fn anchor(old: &str, new: &str) -> Option<usize> {
     None
 }
 
-/// The whole open tasks `new` written back to feature directory `d`: tasks.md alone where it is not split, else each file its own
-/// stretch ([`read`]'s order) - the parts that were emptied dropped after.
-///
-/// # Errors
-/// A file that cannot be read or written.
+// The whole open tasks `new` written back to feature directory `d`: tasks.md alone where it is not split, else each file its own
+// stretch ([`read`]'s order) - the parts that were emptied dropped after.
+//
+// # Errors
+// A file that cannot be read or written.
 pub fn write(d: &Path, new: &str) -> Result<(), String> {
     let path = d.join(OPEN);
     let text = crate::read_strict(&path)?;

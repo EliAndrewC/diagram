@@ -1,4 +1,4 @@
-//! A filing that moves an ident's references commits them regenerated with it (483 T32).
+// A filing that moves an ident's references commits them regenerated with it (483 T32).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

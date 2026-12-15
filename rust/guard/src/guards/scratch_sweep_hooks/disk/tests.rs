@@ -1,5 +1,5 @@
-//! The floor, the cache's cleanup and the scratch worktrees on a fixture: a cargo root, a clones directory with one clone and a scratch
-//! worktree of it, a stand-in `/proc` (no build running unless a test plants one), and every entry's age set by hand.
+// The floor, the cache's cleanup and the scratch worktrees on a fixture: a cargo root, a clones directory with one clone and a scratch
+// worktree of it, a stand-in `/proc` (no build running unless a test plants one), and every entry's age set by hand.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -16,14 +16,14 @@ fn now() -> SystemTime {
     SystemTime::now()
 }
 
-/// Write `path`, and set it and every directory from it up to `top` to `h` hours ago.
+// Write `path`, and set it and every directory from it up to `top` to `h` hours ago.
 fn put(top: &Path, path: &Path, h: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, vec![b'x'; 8192]).unwrap();
     put_age(top, path, h);
 }
 
-/// `<cargo>/<name>/debug/x.d`, `h` hours old, naming a source tree that does not exist.
+// `<cargo>/<name>/debug/x.d`, `h` hours old, naming a source tree that does not exist.
 fn dead(cargo: &Path, name: &str, h: u64) {
     let d = cargo.join(name).join("debug/x.d");
     put(cargo, &d, h);
@@ -330,7 +330,7 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     assert!(blind.stdout.is_empty() && c.tmp.join("t161").exists());
 }
 
-/// Write `path` (and its parents up to `top`) built `m` hours ago, the file last read `a` hours ago (451 T515).
+// Write `path` (and its parents up to `top`) built `m` hours ago, the file last read `a` hours ago (451 T515).
 fn put_times(top: &Path, path: &Path, m: u64, a: u64) {
     put(top, path, m);
     let at = |h: u64| now() - Duration::from_secs(h * HOUR);
@@ -345,9 +345,9 @@ fn put_times(top: &Path, path: &Path, m: u64, a: u64) {
         .unwrap();
 }
 
-/// A pool tree's `debug/` profile (451 T515): `foo` built two ways, the old unread 100 h; `bar` built two ways, the old one's
-/// fingerprint read an hour ago by a no-op build and the older's only by a scan of its `.json`; `baz` built once, 100 h ago; two
-/// incremental directories of `foo`, one stale; the profile last used an hour ago.
+// A pool tree's `debug/` profile (451 T515): `foo` built two ways, the old unread 100 h; `bar` built two ways, the old one's
+// fingerprint read an hour ago by a no-op build and the older's only by a scan of its `.json`; `baz` built once, 100 h ago; two
+// incremental directories of `foo`, one stale; the profile last used an hour ago.
 fn stale_profile(c: &Config) -> PathBuf {
     let p = c.cargo.join("pool-tree/debug");
     let k = &c.cargo;
@@ -544,7 +544,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     assert!(blind.stdout.is_empty() && pad.join("t170").exists());
 }
 
-/// Registers `tree` as a worktree `id` of the repository at `repo`: its tree a directory, its admin directory's `gitdir` naming it.
+// Registers `tree` as a worktree `id` of the repository at `repo`: its tree a directory, its admin directory's `gitdir` naming it.
 fn register(repo: &Path, id: &str, tree: &Path) {
     let admin = repo.join(".git/worktrees").join(id);
     std::fs::create_dir_all(tree).unwrap();
@@ -552,7 +552,7 @@ fn register(repo: &Path, id: &str, tree: &Path) {
     std::fs::write(admin.join("gitdir"), format!("{}/.git\n", tree.display())).unwrap();
 }
 
-/// The develop branch layout's switch (463 T024, FR-008): the mirror's registry names the coordinator's tree.
+// The develop branch layout's switch (463 T024, FR-008): the mirror's registry names the coordinator's tree.
 fn coordinator_at(mirror: &Path, tree: &Path) {
     crate::shared::builder_pool::write(
         &mirror.join(".git"),
@@ -566,9 +566,9 @@ fn coordinator_at(mirror: &Path, tree: &Path) {
     .unwrap();
 }
 
-/// 463 T024 (FR-008, after T023's `sweep/trees.rs`): in the develop branch layout the main checkout's own trees under `.worktrees/`
-/// (the coordinator's, a builder's) are the pool's, never named as scratch at the floor; a worktree of the mirror elsewhere still is.
-/// In today's shape (no coordinator's entry) `.worktrees/` is no clones directory, so its trees are named as before.
+// 463 T024 (FR-008, after T023's `sweep/trees.rs`): in the develop branch layout the main checkout's own trees under `.worktrees/`
+// (the coordinator's, a builder's) are the pool's, never named as scratch at the floor; a worktree of the mirror elsewhere still is.
+// In today's shape (no coordinator's entry) `.worktrees/` is no clones directory, so its trees are named as before.
 #[test]
 fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_trees() {
     let (base, c) = world();
@@ -594,9 +594,9 @@ fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_
     }
 }
 
-/// 463 T143: step 7 (`make layout-move STEP=trees`) registers the new layout's trees in the mirror's registry FREE - no coordinator's
-/// hold, so the shape is still today's - and the notice named all eleven as idle scratch with a `worktree remove --force` for each
-/// (lane-110-2's attempt log, 2026-12-02). A tree the registry names is the pool's, never scratch; an unregistered one still is.
+// 463 T143: step 7 (`make layout-move STEP=trees`) registers the new layout's trees in the mirror's registry FREE - no coordinator's
+// hold, so the shape is still today's - and the notice named all eleven as idle scratch with a `worktree remove --force` for each
+// (lane-110-2's attempt log, 2026-12-02). A tree the registry names is the pool's, never scratch; an unregistered one still is.
 #[test]
 fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
     let (base, c) = world();

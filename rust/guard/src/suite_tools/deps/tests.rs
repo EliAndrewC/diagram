@@ -1,4 +1,4 @@
-//! The derivation over fixture trees, and the rules that matter over the real one. The failure that matters is UNDER-running, so every assertion is written in that direction.
+// The derivation over fixture trees, and the rules that matter over the real one. The failure that matters is UNDER-running, so every assertion is written in that direction.
 
 use std::path::Path;
 

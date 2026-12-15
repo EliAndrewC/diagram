@@ -1,5 +1,5 @@
-//! The warden's run (feature 462 T321, `under_load.rs`): the sentinel and its group, the burners and the copies' loops in it, the
-//! watch over the bound, the caller's pipe and the load, the group ended, the report and the `Phase` line.
+// The warden's run (feature 462 T321, `under_load.rs`): the sentinel and its group, the burners and the copies' loops in it, the
+// watch over the bound, the caller's pipe and the load, the group ended, the report and the `Phase` line.
 
 use std::fmt::Write as _;
 use std::fs::File;
@@ -19,16 +19,16 @@ use super::super::{phase, World};
 use super::{Ask, Knobs, STEP, WARDEN};
 use crate::Reply;
 
-/// How many red runs' logs the report names.
+// How many red runs' logs the report names.
 const NAMED: usize = 10;
 
-/// One run of CMD.
+// One run of CMD.
 struct Done {
     copy: usize,
     turn: usize,
-    /// Its exit code; None where a signal ended it or it never started.
+    // Its exit code; None where a signal ended it or it never started.
     code: Option<i32>,
-    /// Ended by the bound or by the caller's going (the group was being ended when its wait returned), and not green.
+    // Ended by the bound or by the caller's going (the group was being ended when its wait returned), and not green.
     cut: bool,
     log: PathBuf,
 }
@@ -50,7 +50,7 @@ impl Ended {
     }
 }
 
-/// The 1-minute load, 0 where it cannot be read.
+// The 1-minute load, 0 where it cannot be read.
 pub(in crate::rustc) fn load(proc_root: &Path) -> f64 {
     std::fs::read_to_string(proc_root.join("loadavg"))
         .ok()
@@ -58,8 +58,8 @@ pub(in crate::rustc) fn load(proc_root: &Path) -> f64 {
         .unwrap_or(0.0)
 }
 
-/// The sentinel: a process group's first member, which kills its whole group `after` its start whoever else is gone.
-/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`
+// The sentinel: a process group's first member, which kills its whole group `after` its start whoever else is gone.
+// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`
 pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Child> {
     Command::new(shell)
         .args(["-c", "sleep \"$0\"; kill -s KILL 0", &format!("{after:.3}")])
@@ -71,14 +71,14 @@ pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Chi
         .spawn()
 }
 
-/// `sig` to every process of `group`, by kill(2) through `l7r_shared::signal` (468 T190): no `kill` program, which cannot start at the
-/// container's process limit, and never group 0 (ours), 1 or one past `i32` - a group of 1 was the program's `kill -- -1`, every process.
+// `sig` to every process of `group`, by kill(2) through `l7r_shared::signal` (468 T190): no `kill` program, which cannot start at the
+// container's process limit, and never group 0 (ours), 1 or one past `i32` - a group of 1 was the program's `kill -- -1`, every process.
 pub(super) fn signal(group: i32, sig: i32) {
     let target = l7r_shared::signal::Target::Group(u32::try_from(group).unwrap_or(0));
     l7r_shared::signal::send(target, sig);
 }
 
-/// A run's standard output and error, both its log; nowhere where the log cannot be made.
+// A run's standard output and error, both its log; nowhere where the log cannot be made.
 fn logged(path: &Path) -> (Stdio, Stdio) {
     File::create(path)
         .and_then(|f| Ok((f.try_clone()?, f)))
@@ -92,7 +92,7 @@ fn stopped(gate: &Mutex<bool>) -> bool {
     gate.lock().map_or(true, |g| *g)
 }
 
-/// What a copy's thread needs.
+// What a copy's thread needs.
 struct Copy {
     shell: String,
     cmd: String,
@@ -105,7 +105,7 @@ struct Copy {
 }
 
 impl Copy {
-    /// Copy `copy`'s loops: each started under the gate's lock, so none starts once the group is being ended.
+    // Copy `copy`'s loops: each started under the gate's lock, so none starts once the group is being ended.
     fn run(&self, copy: usize) -> Vec<Done> {
         let mut done = Vec::new();
         for turn in 1..=self.loops {
@@ -145,7 +145,7 @@ impl Copy {
     }
 }
 
-/// The burners started in `group`, and the caller's pipe read to its end on a thread left behind: its end is the caller's going.
+// The burners started in `group`, and the caller's pipe read to its end on a thread left behind: its end is the caller's going.
 fn started(
     knobs: &Knobs,
     burners: usize,
@@ -175,7 +175,7 @@ fn started(
     (burners, gone)
 }
 
-/// The group ended - TERM and a grace for a run cut short, then KILL - and every copy's runs gathered.
+// The group ended - TERM and a grace for a run cut short, then KILL - and every copy's runs gathered.
 fn end(
     knobs: &Knobs,
     group: i32,
@@ -200,7 +200,7 @@ fn end(
         .collect()
 }
 
-/// The run: everything in the sentinel's group, watched until every loop ran, the bound or the caller's going, then the group ended.
+// The run: everything in the sentinel's group, watched until every loop ran, the bound or the caller's going, then the group ended.
 pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read + Send>) -> Reply {
     let (began, start) = (SystemTime::now(), Instant::now());
     let deadline = start + ask.max;
@@ -285,7 +285,7 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
     report.reply(world)
 }
 
-/// What the report and the `Phase` line say.
+// What the report and the `Phase` line say.
 struct Report<'a> {
     ask: &'a Ask,
     knobs: &'a Knobs,
@@ -293,7 +293,7 @@ struct Report<'a> {
     group: i32,
     dir: &'a Path,
     ended: Ended,
-    /// (at the start, the peak, at the end)
+    // (at the start, the peak, at the end)
     loads: (f64, f64, f64),
     span: (SystemTime, SystemTime),
 }

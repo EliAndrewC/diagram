@@ -1,5 +1,5 @@
-//! The low-disk trigger on a fixture: the disk's size and free bytes set (`Config::space`), a cargo root with an idle clone's profile,
-//! a stand-in `/proc`, and a stand-in sweeper that writes its arguments.
+// The low-disk trigger on a fixture: the disk's size and free bytes set (`Config::space`), a cargo root with an idle clone's profile,
+// a stand-in `/proc`, and a stand-in sweeper that writes its arguments.
 
 use std::fs::File;
 use std::path::Path;

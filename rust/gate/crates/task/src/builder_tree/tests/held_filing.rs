@@ -1,8 +1,8 @@
-//! 477 T219, RED FIRST: off a `develop` start, a held filing's own merges refused every handout. While 468 T13 holds a spec draft
-//! back, each `make file-staged` gives `staging` a one-parent copy of the filing less the held directory and moves the clone to its
-//! own commit merged with that copy (the land crate's `held::kept`), so `staging..HEAD` grows by the filing's commit and its merge
-//! each time though `staging` holds both changes: the clone on 2026-12-08 listed 14 (7 kept merges, 7 spec-only commits) where by
-//! content one commit, 482's held drafts, was lacked. Counted by content ([`crate::lacked`]), the draft still left out.
+// 477 T219, RED FIRST: off a `develop` start, a held filing's own merges refused every handout. While 468 T13 holds a spec draft
+// back, each `make file-staged` gives `staging` a one-parent copy of the filing less the held directory and moves the clone to its
+// own commit merged with that copy (the land crate's `held::kept`), so `staging..HEAD` grows by the filing's commit and its merge
+// each time though `staging` holds both changes: the clone on 2026-12-08 listed 14 (7 kept merges, 7 spec-only commits) where by
+// content one commit, 482's held drafts, was lacked. Counted by content ([`crate::lacked`]), the draft still left out.
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
@@ -11,8 +11,8 @@ use crate::builder_tree::run;
 
 const STAGING: &str = "refs/heads/staging";
 
-/// One held filing of the clone's HEAD: `staging` gets HEAD's tree less `specs/482-held` as a commit over its tip, and the clone
-/// moves to HEAD merged with it, the drafts kept in its tree.
+// One held filing of the clone's HEAD: `staging` gets HEAD's tree less `specs/482-held` as a commit over its tip, and the clone
+// moves to HEAD merged with it, the drafts kept in its tree.
 fn file_held(root: &std::path::Path) {
     let head = git(root, &["rev-parse", "HEAD"]);
     let head = head.trim();

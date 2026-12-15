@@ -1,7 +1,7 @@
-//! The compound generator's unit tests (feature 449 T152): the spec read, the rolls, the grid, the span search and the writer - each a rule of
-//! its module, on small programs built here.
-//!
-//! Research: the generator's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The compound generator's unit tests (feature 449 T152): the spec read, the rolls, the grid, the span search and the writer - each a rule of
+// its module, on small programs built here.
+//
+// Research: the generator's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::emit::{esc, n, paint, px, Svg};
 use super::grid::{overlaps, Grid, What};
@@ -9,7 +9,7 @@ use super::roll::{chance, choice, crc32, Rng};
 use super::span::{centered, insert, nearest, walk, Ask, Strip};
 use super::spec::{read, Court, Face, Wall};
 
-/// A small program: a 100 x 100 ft compound, its divider at 50, its main gate in the south wall; `extra` adds fields.
+// A small program: a 100 x 100 ft compound, its divider at 50, its main gate in the south wall; `extra` adds fields.
 pub fn small(extra: &str) -> String {
     format!(
         r#"{{"name": "t", "title": "T", "envelope": {{"w": 100, "h": 100, "divider": 50}},
@@ -165,7 +165,7 @@ fn a_face_knows_its_opposite_and_its_axis() {
     }
 }
 
-/// The rolls are Python's: zlib's CRC-32 and `random.Random(seed)` (values from `CPython` 3.14, `zlib.crc32` and `random.Random`).
+// The rolls are Python's: zlib's CRC-32 and `random.Random(seed)` (values from `CPython` 3.14, `zlib.crc32` and `random.Random`).
 #[test]
 fn the_rolls_are_the_docs_formula_as_python_draws_it() {
     assert_eq!(
@@ -317,7 +317,7 @@ fn the_writer_writes_feet_as_pixels_and_escapes_its_text() {
     assert!(text.ends_with("</svg>\n"), "{text}");
 }
 
-/// A corridor in pieces is one passage: its pieces' union traced as one ring, straight runs merged; apart, a ring each.
+// A corridor in pieces is one passage: its pieces' union traced as one ring, straight runs merged; apart, a ring each.
 #[test]
 fn a_union_of_boxes_is_traced_as_its_rings() {
     let corridor = [
@@ -347,8 +347,8 @@ fn a_union_of_boxes_is_traced_as_its_rings() {
     assert!(super::emit::union_rings(&[]).is_empty());
 }
 
-/// The hearing court's floor is a knob each plan takes (0099's drawing page): white gravel or river cobbles, drawn as the program says;
-/// a hearing court whose program names no floor is refused.
+// The hearing court's floor is a knob each plan takes (0099's drawing page): white gravel or river cobbles, drawn as the program says;
+// a hearing court whose program names no floor is refused.
 #[test]
 fn the_hearing_courts_floor_is_the_programs() {
     let court = |floor: &str| {
@@ -376,8 +376,8 @@ fn the_hearing_courts_floor_is_the_programs() {
         .contains("white gravel or river cobbles"));
 }
 
-/// A gate's posts stand past the wall's ink, so they read as posts (0092's drawing page draws them 2 ft square at the opening): a post
-/// drawn within the wall's 3 ft stroke, in the wall's own color, could not be seen.
+// A gate's posts stand past the wall's ink, so they read as posts (0092's drawing page draws them 2 ft square at the opening): a post
+// drawn within the wall's 3 ft stroke, in the wall's own color, could not be seen.
 #[test]
 fn a_gates_posts_stand_past_the_walls_ink() {
     let p = read(&small("")).unwrap();
@@ -400,8 +400,8 @@ fn a_gates_posts_stand_past_the_walls_ink() {
     assert!(h > 9.0, "{post}");
 }
 
-/// The small glyphs are drawn after the walls (0090's drawing page: small glyphs drawn last), so a privy's collection hatch through the
-/// wall is seen over the wall's ink.
+// The small glyphs are drawn after the walls (0090's drawing page: small glyphs drawn last), so a privy's collection hatch through the
+// wall is seen over the wall's ink.
 #[test]
 fn the_small_glyphs_are_drawn_over_the_walls() {
     let p = read(&small("")).unwrap();

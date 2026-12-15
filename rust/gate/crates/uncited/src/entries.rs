@@ -1,6 +1,6 @@
-//! The kept pages' registry entries (feature 312 FR-012 - FR-019, plan D9 - D14): a draft bundle's entries installed into
-//! `040-uncited-works/`, an entry moved to the works cited when a footnote first cites it, two entries for one work merged, a page
-//! requeued, a works-cited source no one can read retired - and where the set stands.
+// The kept pages' registry entries (feature 312 FR-012 - FR-019, plan D9 - D14): a draft bundle's entries installed into
+// `040-uncited-works/`, an entry moved to the works cited when a footnote first cites it, two entries for one work merged, a page
+// requeued, a works-cited source no one can read retired - and where the set stands.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -20,20 +20,20 @@ use crate::{
 };
 use crate::{Error, Result, KEPT, NOT_KEPT, SOURCES, UNCITED};
 
-/// The reservation `install` makes: the new entry's path for `(key, root, url)` (`record`'s `reserve`, handed in by its dispatch, which
-/// builds on this crate), or why not - a refusal is kind `Refusal`, its words the reservation's own.
+// The reservation `install` makes: the new entry's path for `(key, root, url)` (`record`'s `reserve`, handed in by its dispatch, which
+// builds on this crate), or why not - a refusal is kind `Refusal`, its words the reservation's own.
 pub type Reserve = dyn Fn(&str, &Path, &str) -> Result<PathBuf>;
 
 static KEY: LazyLock<Regex> = LazyLock::new(|| py(r"^[a-z0-9][a-z0-9-]*$"));
-/// A field's own label written into its text by the drafter (the pilot, 2026-10-02: "What it is: A database entry...") - the entry writes
-/// the label itself, so a leading one is dropped rather than doubled.
+// A field's own label written into its text by the drafter (the pilot, 2026-10-02: "What it is: A database entry...") - the entry writes
+// the label itself, so a leading one is dropped rather than doubled.
 static LABEL: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?i)^(?:What it is|Why it applies, and its limits)\s*:\s*"));
 
-/// The kept URLs that already have an uncited entry.
-///
-/// # Errors
-/// An entry that will not read.
+// The kept URLs that already have an uncited entry.
+//
+// # Errors
+// An entry that will not read.
 pub fn written(root: &Path) -> Result<HashSet<String>> {
     let mut out = HashSet::new();
     for f in l7r_gate_archive::ops::html_files(&base(root).join(UNCITED)) {
@@ -46,7 +46,7 @@ pub fn written(root: &Path) -> Result<HashSet<String>> {
     Ok(out)
 }
 
-/// One uncited entry's HTML.
+// One uncited entry's HTML.
 #[must_use]
 pub fn entry_html(key: &str, citation: &str, what: &str, why: &str, marker: &str) -> String {
     format!(
@@ -56,7 +56,7 @@ pub fn entry_html(key: &str, citation: &str, what: &str, why: &str, marker: &str
     )
 }
 
-/// What `install` counts.
+// What `install` counts.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Installed {
     pub written: usize,
@@ -66,14 +66,14 @@ pub struct Installed {
 }
 
 impl Installed {
-    /// As `make uncited DO=install` prints it.
+    // As `make uncited DO=install` prints it.
     #[must_use]
     pub fn json(&self) -> Value {
         json!({"written": self.written, "refused": self.refused, "already": self.already, "dropped": self.dropped})
     }
 }
 
-/// `e[k]` of a draft's line, as the Python's subscript raised: no mapping a `TypeError`, a missing field its `KeyError`.
+// `e[k]` of a draft's line, as the Python's subscript raised: no mapping a `TypeError`, a missing field its `KeyError`.
 fn sub<'v>(e: &'v Value, k: &str) -> Result<&'v Value> {
     match e {
         Value::Object(m) => m
@@ -97,7 +97,7 @@ fn sub<'v>(e: &'v Value, k: &str) -> Result<&'v Value> {
     }
 }
 
-/// One draft line read: its URL, key, citation, the two texts and the tags' marker; or why it is refused (the exception's words).
+// One draft line read: its URL, key, citation, the two texts and the tags' marker; or why it is refused (the exception's words).
 fn draft_line(
     raw: &str,
     ids: &Map<String, Value>,
@@ -145,12 +145,12 @@ fn draft_line(
     ])
 }
 
-/// A draft bundle's entries reserved and written into `040-uncited-works/`. A line is refused (and counted) when it names no known id,
-/// has an empty field, a key that is not one, or tags the vocabulary refuses; a key already taken gets `-2`, `-3`... The citation must
-/// carry the page's URL exactly. Each refusal is a line on `err`.
-///
-/// # Errors
-/// The bundle's ids, the vocabulary, the registry, the kept list; a reservation refused for another reason than a key held.
+// A draft bundle's entries reserved and written into `040-uncited-works/`. A line is refused (and counted) when it names no known id,
+// has an empty field, a key that is not one, or tags the vocabulary refuses; a key already taken gets `-2`, `-3`... The citation must
+// carry the page's URL exactly. Each refusal is a line on `err`.
+//
+// # Errors
+// The bundle's ids, the vocabulary, the registry, the kept list; a reservation refused for another reason than a key held.
 pub fn install(root: &Path, d: &Path, reserve: &Reserve, err: &mut String) -> Result<Installed> {
     let ids = match loads(&read_text(&d.join("ids.json"))?)? {
         Value::Object(m) => m,
@@ -227,14 +227,14 @@ pub fn install(root: &Path, d: &Path, reserve: &Reserve, err: &mut String) -> Re
     Ok(counts)
 }
 
-/// The placeholder `Used for:` line a cited entry gets, which the build refuses until it names a real section.
+// The placeholder `Used for:` line a cited entry gets, which the build refuses until it names a real section.
 pub const USED_FOR_PLACEHOLDER: &str = "<p><em>Used for:</em> TODO (<a href=\"contents.json#SECTION\">the section it serves</a>)</p>\n";
 
-/// FR-014, plan D11: an uncited entry moved to the works cited when a footnote first cites it, keeping its number, with a `Used for:` line
-/// placed before its tags marker. Returns where it went.
-///
-/// # Errors
-/// No uncited entry for the key (`ValueError`), a read or a write.
+// FR-014, plan D11: an uncited entry moved to the works cited when a footnote first cites it, keeping its number, with a `Used for:` line
+// placed before its tags marker. Returns where it went.
+//
+// # Errors
+// No uncited entry for the key (`ValueError`), a read or a write.
 pub fn cite(root: &Path, key: &str) -> Result<PathBuf> {
     let found = entry_files(&base(root).join(UNCITED), key);
     let Some(from) = found.first() else {
@@ -260,10 +260,10 @@ pub fn cite(root: &Path, key: &str) -> Result<PathBuf> {
     Ok(dest)
 }
 
-/// The key of the uncited entry whose citation carries this URL, if one was written.
-///
-/// # Errors
-/// An entry that will not read.
+// The key of the uncited entry whose citation carries this URL, if one was written.
+//
+// # Errors
+// An entry that will not read.
 pub fn entry_holding(root: &Path, raw: &str) -> Result<Option<String>> {
     for f in entries(&base(root).join(UNCITED)) {
         let name = name_of(&f);
@@ -279,11 +279,11 @@ pub fn entry_holding(root: &Path, raw: &str) -> Result<Option<String>> {
     Ok(None)
 }
 
-/// A page whose verdict was judged from another page's text (R5, a misfiled import confirmed by reading): its kept or not-kept line and
-/// its uncited entry go, so the filter judges it again from the live text. Returns the retired key.
-///
-/// # Errors
-/// The lists' rewrite; a page with no verdict and no entry (`ValueError`).
+// A page whose verdict was judged from another page's text (R5, a misfiled import confirmed by reading): its kept or not-kept line and
+// its uncited entry go, so the filter judges it again from the live text. Returns the retired key.
+//
+// # Errors
+// The lists' rewrite; a page with no verdict and no entry (`ValueError`).
 pub fn requeue(root: &Path, raw: &str) -> Result<Option<String>> {
     let hit = drop_verdicts(root, raw)?;
     let key = entry_holding(root, raw)?.filter(|k| !k.is_empty());
@@ -306,11 +306,11 @@ pub fn requeue(root: &Path, raw: &str) -> Result<Option<String>> {
     Ok(key)
 }
 
-/// Two entries for one work (a redirect and its target, a script variant): `key`'s uncited entry is retired and its page moves from the
-/// kept list to the not-kept list as a duplicate of `into` - an uncited or a cited entry - which stays. Returns the retired file.
-///
-/// # Errors
-/// Either entry missing, no kept page in the retired entry (`ValueError`); the move.
+// Two entries for one work (a redirect and its target, a script variant): `key`'s uncited entry is retired and its page moves from the
+// kept list to the not-kept list as a duplicate of `into` - an uncited or a cited entry - which stays. Returns the retired file.
+//
+// # Errors
+// Either entry missing, no kept page in the retired entry (`ValueError`); the move.
 pub fn merge(root: &Path, key: &str, into: &str) -> Result<PathBuf> {
     let group = Path::new(UNCITED)
         .file_name()
@@ -369,13 +369,13 @@ pub fn merge(root: &Path, key: &str, into: &str) -> Result<PathBuf> {
     Ok(gone)
 }
 
-/// FR-019 (plan D14): a works-cited source no one can read, its footnotes gone, leaves the works cited - its entry removed, a not-kept line
-/// (`unreadable`, its access state) and the access state recorded by hand with the reason, through the access tags in process (feature 449
-/// T147, where it ran `l7r-gate record access-tags set`). Refused while any question still cites it: its footnotes are removed or
-/// re-sourced first. Returns the removed file.
-///
-/// # Errors
-/// No entry, a question still citing it (`ValueError`); the line, the access tags' refusal (`ValueError`, their words).
+// FR-019 (plan D14): a works-cited source no one can read, its footnotes gone, leaves the works cited - its entry removed, a not-kept line
+// (`unreadable`, its access state) and the access state recorded by hand with the reason, through the access tags in process (feature 449
+// T147, where it ran `l7r-gate record access-tags set`). Refused while any question still cites it: its footnotes are removed or
+// re-sourced first. Returns the removed file.
+//
+// # Errors
+// No entry, a question still citing it (`ValueError`); the line, the access tags' refusal (`ValueError`, their words).
 pub fn retire_cited(root: &Path, key: &str, access: &str, note: &str) -> Result<PathBuf> {
     let found = entry_files(&base(root).join(SOURCES).join("010-works-cited"), key);
     let Some(entry) = found.first() else {
@@ -429,10 +429,10 @@ pub fn retire_cited(root: &Path, key: &str, access: &str, note: &str) -> Result<
     Ok(entry.clone())
 }
 
-/// Where the set stands, as `make uncited DO=report` prints it.
-///
-/// # Errors
-/// The lists, the set, the cache, an entry.
+// Where the set stands, as `make uncited DO=report` prints it.
+//
+// # Errors
+// The lists, the set, the cache, an entry.
 pub fn report(root: &Path) -> Result<String> {
     let nk = read(root, NOT_KEPT)?;
     let mut reasons: BTreeMap<String, usize> = BTreeMap::new();
@@ -483,7 +483,7 @@ pub fn report(root: &Path) -> Result<String> {
     ))
 }
 
-/// The JSON a count is printed as (`json.dumps`, its separators).
+// The JSON a count is printed as (`json.dumps`, its separators).
 #[must_use]
 pub fn shown(v: &Value) -> String {
     dumps(v, None, true)

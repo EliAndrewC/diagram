@@ -1,7 +1,7 @@
-//! A file's content id (feature 449 T062, from `scripts/gates/codeid.py` and `l7r-gate stamp`): what a gate actually exercised, so that a comment's edit keeps the engine key. A `.rs` file's id is its
-//! comment-free tokens; any other file's is its blob id. A `.py` file's id was Python's own `ast.dump` of its docstring-blind tree, asked of `codeid.py` once a run (the round arbiter's
-//! `ask:449-T062-py-id`), until T247 deleted that script with the last `.py` file outside `specs/` (`ask:449-T158-codeid`): no tree the gate keys holds a `.py` file now, so its id is its bytes'.
-//! The `.rs` ids are kept by raw blob id in one file.
+// A file's content id (feature 449 T062, from `scripts/gates/codeid.py` and `l7r-gate stamp`): what a gate actually exercised, so that a comment's edit keeps the engine key. A `.rs` file's id is its
+// comment-free tokens; any other file's is its blob id. A `.py` file's id was Python's own `ast.dump` of its docstring-blind tree, asked of `codeid.py` once a run (the round arbiter's
+// `ask:449-T062-py-id`), until T247 deleted that script with the last `.py` file outside `specs/` (`ask:449-T158-codeid`): no tree the gate keys holds a `.py` file now, so its id is its bytes'.
+// The `.rs` ids are kept by raw blob id in one file.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -12,12 +12,12 @@ use serde_json::Value;
 
 const CACHE_NAME: &str = "semantic-id-cache-2.json";
 
-/// Python's `str.isspace`: Rust's whitespace and the four information separators it leaves out.
+// Python's `str.isspace`: Rust's whitespace and the four information separators it leaves out.
 fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
 }
 
-/// A raw string's opening at `at` (`r"`, `r#"`, `br##"`...): its hash run and where its text starts.
+// A raw string's opening at `at` (`r"`, `r#"`, `br##"`...): its hash run and where its text starts.
 pub(crate) fn raw_open(s: &[char], at: usize) -> Option<(usize, usize)> {
     let mut i = at + usize::from(s[at] == 'b');
     if s.get(i) != Some(&'r') {
@@ -35,12 +35,12 @@ pub(crate) fn find(s: &[char], needle: &[char], from: usize) -> Option<usize> {
     (from..=s.len().saturating_sub(needle.len())).find(|&i| s[i..].starts_with(needle))
 }
 
-/// The tokens [`rust_tokens`] writes, each into one buffer behind a `\0` - not a `String` each, joined at the end: the allocations were
-/// half of the claims walk's tokenizing (462 T605).
+// The tokens [`rust_tokens`] writes, each into one buffer behind a `\0` - not a `String` each, joined at the end: the allocations were
+// half of the claims walk's tokenizing (462 T605).
 struct Tokens<'a> {
     s: &'a [char],
     out: String,
-    /// Where the identifier being read starts, if one is.
+    // Where the identifier being read starts, if one is.
     ident: Option<usize>,
 }
 
@@ -51,7 +51,7 @@ impl Tokens<'_> {
         }
     }
 
-    /// The identifier read up to `at`, if any, as a token.
+    // The identifier read up to `at`, if any, as a token.
     fn flush(&mut self, at: usize) {
         if let Some(from) = self.ident.take() {
             self.sep();
@@ -59,14 +59,14 @@ impl Tokens<'_> {
         }
     }
 
-    /// Chars `a..b` (`b` clipped to the end) as a token.
+    // Chars `a..b` (`b` clipped to the end) as a token.
     fn push(&mut self, a: usize, b: usize) {
         self.sep();
         self.out.extend(&self.s[a..b.min(self.s.len())]);
     }
 }
 
-/// What runs, for a `.rs` file: its tokens with every comment dropped, whitespace between them collapsed, strings and char literals kept whole, a lifetime a token. A file that is not UTF-8 is its bytes.
+// What runs, for a `.rs` file: its tokens with every comment dropped, whitespace between them collapsed, strings and char literals kept whole, a lifetime a token. A file that is not UTF-8 is its bytes.
 #[must_use]
 pub fn rust_tokens(data: &[u8]) -> Vec<u8> {
     let Ok(text) = std::str::from_utf8(data) else {
@@ -152,7 +152,7 @@ pub fn rust_tokens(data: &[u8]) -> Vec<u8> {
     toks.out.into_bytes()
 }
 
-/// The id git gives these bytes as a blob.
+// The id git gives these bytes as a blob.
 #[must_use]
 pub fn git_blob_id(data: &[u8]) -> String {
     let mut all = format!("blob {}\0", data.len()).into_bytes();
@@ -164,7 +164,7 @@ fn suffix(name: &str) -> &str {
     name.rsplit_once('.').map_or("", |(_, e)| e)
 }
 
-/// The ids kept beside a repository, by raw blob id (the file `codeid.py` shared until feature 449 T247).
+// The ids kept beside a repository, by raw blob id (the file `codeid.py` shared until feature 449 T247).
 pub struct Cache {
     path: Option<PathBuf>,
     table: BTreeMap<String, String>,
@@ -184,7 +184,7 @@ fn read_table(path: &Path) -> BTreeMap<String, String> {
         .collect()
 }
 
-/// The repository's common git directory (a worktree's and its parent's are the same one), or None outside a repository.
+// The repository's common git directory (a worktree's and its parent's are the same one), or None outside a repository.
 #[must_use]
 pub fn common_git_dir(root: &Path) -> Option<PathBuf> {
     let done = Command::new("git")
@@ -199,7 +199,7 @@ pub fn common_git_dir(root: &Path) -> Option<PathBuf> {
 }
 
 impl Cache {
-    /// The cache of the repository at `root`; with no repository, an empty one nothing is written to.
+    // The cache of the repository at `root`; with no repository, an empty one nothing is written to.
     #[must_use]
     pub fn at(root: &Path) -> Self {
         let path = common_git_dir(root).map(|d| d.join(CACHE_NAME));
@@ -211,13 +211,13 @@ impl Cache {
         }
     }
 
-    /// The id kept for this blob, if any.
+    // The id kept for this blob, if any.
     #[must_use]
     pub fn kept(&self, raw: &str) -> Option<&str> {
         self.table.get(raw).map(String::as_str)
     }
 
-    /// Written whole and renamed into place, the entries another writer added since this one read them kept.
+    // Written whole and renamed into place, the entries another writer added since this one read them kept.
     pub fn save(&mut self) {
         let (Some(path), true) = (self.path.as_deref(), self.dirty) else {
             return;
@@ -237,38 +237,38 @@ impl Cache {
     }
 }
 
-/// A fallible call's error as this crate's text, naming what was being done.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// A fallible call's error as this crate's text, naming what was being done.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn stated<T>(done: std::io::Result<T>, what: &str) -> Result<T, String> {
     done.map_err(said(what))
 }
 
-/// JSON text, or why not.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// JSON text, or why not.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn parsed(text: &str, what: &str) -> Result<Value, String> {
     serde_json::from_str(text).map_err(|e| format!("{what}: {e}"))
 }
 
-/// Outside the generic function, so the one closure is one piece of code to test rather than one for each `T`.
+// Outside the generic function, so the one closure is one piece of code to test rather than one for each `T`.
 fn said(what: &str) -> impl FnOnce(std::io::Error) -> String + '_ {
     move |e| format!("{what}: {e}")
 }
 
-/// The gate's own tree: the wrapper's (`L7R_GATE_TREE`), since a fixture repository the binary runs in is not it; without the wrapper, `root`.
+// The gate's own tree: the wrapper's (`L7R_GATE_TREE`), since a fixture repository the binary runs in is not it; without the wrapper, `root`.
 #[must_use]
 pub fn gate_tree(root: &Path) -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(|| root.to_path_buf(), PathBuf::from)
 }
 
-/// `(path, data)` of each file; each one's id, in order: a `.rs` file's the sha256 of its comment-free tokens, kept by its blob id;
-/// any other file's, a `.py` file among them, its blob id (feature 449 T247: `codeid.py`'s docstring-blind `ast.dump` left with the
-/// last `.py` file outside `specs/`, so a `.py` id is no longer looked up, and an AST id another tree kept for its blob is never read).
+// `(path, data)` of each file; each one's id, in order: a `.rs` file's the sha256 of its comment-free tokens, kept by its blob id;
+// any other file's, a `.py` file among them, its blob id (feature 449 T247: `codeid.py`'s docstring-blind `ast.dump` left with the
+// last `.py` file outside `specs/`, so a `.py` id is no longer looked up, and an AST id another tree kept for its blob is never read).
 pub fn content_ids(files: &[(PathBuf, Vec<u8>)], cache: &mut Cache) -> Vec<String> {
     let mut out = Vec::with_capacity(files.len());
     for (path, data) in files {

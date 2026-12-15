@@ -1,10 +1,10 @@
-//! A PART PAST THE BAR ROLLED OVER (477 T521): a unit's own edits are made in the part that holds it, and a repair's section is written
-//! after its task's section there by hand (`scripts/container/builder/fix.md`), so a part can grow past the md-size bar where no
-//! split of the file itself reaches it: r514's two sections took 477's `plan/65-t487-to-t491.md` to 21,922 bytes and lane-471's
-//! first pass refused the whole batch on it (2026-12-14), split by hand into `plan/80-t488-repair-r514.md`. Each listed part past
-//! [`MD_BOUND`] keeps its oldest units within [`FILL`] (never fewer than one) and its newer ones move, whole and in order, into new
-//! parts numbered after every part listed, their lines written right after its own, so the file reads back byte for byte. A part of
-//! one unit has nothing to move and stands, for md-size to name.
+// A PART PAST THE BAR ROLLED OVER (477 T521): a unit's own edits are made in the part that holds it, and a repair's section is written
+// after its task's section there by hand (`scripts/container/builder/fix.md`), so a part can grow past the md-size bar where no
+// split of the file itself reaches it: r514's two sections took 477's `plan/65-t487-to-t491.md` to 21,922 bytes and lane-471's
+// first pass refused the whole batch on it (2026-12-14), split by hand into `plan/80-t488-repair-r514.md`. Each listed part past
+// [`MD_BOUND`] keeps its oldest units within [`FILL`] (never fewer than one) and its newer ones move, whole and in order, into new
+// parts numbered after every part listed, their lines written right after its own, so the file reads back byte for byte. A part of
+// one unit has nothing to move and stands, for md-size to name.
 // GUARD_EDIT_OK: 477 T521 a part past the bar rolled over into a new part listed after it, adding no refusal
 
 use std::path::Path;
@@ -12,11 +12,11 @@ use std::path::Path;
 use super::{body, io, line_end, Series, FILL, MD_BOUND};
 
 impl Series {
-    /// Roll over each listed part of feature directory `d`'s file past [`MD_BOUND`], `text` the file as read: the file's text after,
-    /// and the new parts written, feature-relative, in order (none where every part stands within). The file and the parts are staged.
-    ///
-    /// # Errors
-    /// A file or part that cannot be written.
+    // Roll over each listed part of feature directory `d`'s file past [`MD_BOUND`], `text` the file as read: the file's text after,
+    // and the new parts written, feature-relative, in order (none where every part stands within). The file and the parts are staged.
+    //
+    // # Errors
+    // A file or part that cannot be written.
     pub(super) fn roll_parts(
         &self,
         d: &Path,

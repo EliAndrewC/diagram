@@ -1,6 +1,6 @@
-//! The task time breakdown's reading and booking, moved out of `task_time.rs` for its size (461 T210): [`gather`] reads the window's
-//! lines, the pool's logs, the transcripts and the runs once; [`booked`] books them to their tasks; [`waited`] and [`waited_in`] read a
-//! task's wait on a landing from the same gathering. [`super::run`] and [`super::figures`] both start here.
+// The task time breakdown's reading and booking, moved out of `task_time.rs` for its size (461 T210): [`gather`] reads the window's
+// lines, the pool's logs, the transcripts and the runs once; [`booked`] books them to their tasks; [`waited`] and [`waited_in`] read a
+// task's wait on a landing from the same gathering. [`super::run`] and [`super::figures`] both start here.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -10,8 +10,8 @@ use super::super::where_time::columns::{self, spent};
 use super::book::{self, Batch, Ledger, Page};
 use super::{all_logs, bases, cross, held, iso_of, load, pages, tiers, Loaded};
 
-/// What the report and [`waited`] both read (464 T14): the window's lines, the pool's logs and holds, the transcripts' subagents, the
-/// runs, the handouts, the carries and the landings' batches.
+// What the report and [`waited`] both read (464 T14): the window's lines, the pool's logs and holds, the transcripts' subagents, the
+// runs, the handouts, the carries and the landings' batches.
 pub(super) struct Gathered {
     pub(super) got: Loaded,
     pub(super) pools: Vec<String>,
@@ -23,13 +23,13 @@ pub(super) struct Gathered {
     pub(super) carried: Vec<tiers::Carry>,
     pub(super) batches: Vec<Batch>,
     pub(super) lanes: Vec<book::lane::LaneRun>,
-    /// The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count (461 T161).
+    // The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count (461 T161).
     pub(super) cap: usize,
-    /// The soft cap's windows, `(from, to)`, any session's (471 T15's `book::capped::windows`): cut out of the cross-blocking (471 T20).
+    // The soft cap's windows, `(from, to)`, any session's (471 T15's `book::capped::windows`): cut out of the cross-blocking (471 T20).
     pub(super) caps: Vec<(f64, f64)>,
 }
 
-/// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
+// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
 pub(super) fn gather(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
@@ -85,7 +85,7 @@ pub(super) fn gather(
     })
 }
 
-/// A task's wait on a landing over `window` (451 T510, `cross`), from the pool's log and the event log.
+// A task's wait on a landing over `window` (451 T510, `cross`), from the pool's log and the event log.
 pub(super) fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     let dones = cross::dones_in(&g.pools);
     let records = cross::Records {
@@ -107,12 +107,12 @@ pub(super) fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     )
 }
 
-/// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`
-/// prints for each piece, the logs and transcripts read once over the first piece's start to the last's end, `back_h` hours before it.
-///
-/// # Errors
-///
-/// A log, line or transcript the reader cannot read.
+// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`
+// prints for each piece, the logs and transcripts read once over the first piece's start to the last's end, `back_h` hours before it.
+//
+// # Errors
+//
+// A log, line or transcript the reader cannot read.
 pub fn waited(
     root: &Path,
     pieces: &[(f64, f64)],
@@ -129,8 +129,8 @@ pub fn waited(
     Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
 }
 
-/// What [`run`] and [`figures`] book from one [`Gathered`]: the window's ledger, the read-back's, the agents in flight and the page
-/// sessions' phases.
+// What [`run`] and [`figures`] book from one [`Gathered`]: the window's ledger, the read-back's, the agents in flight and the page
+// sessions' phases.
 pub(super) struct Booked {
     pub(super) l: Ledger,
     pub(super) whole: Ledger,
@@ -138,7 +138,7 @@ pub(super) struct Booked {
     pub(super) pages: Vec<Page>,
 }
 
-/// The booking of `g`: each line, run, agent and page phase booked to its task, inside the window and over the read-back.
+// The booking of `g`: each line, run, agent and page phase booked to its task, inside the window and over the read-back.
 pub(super) fn booked(g: &Gathered) -> Result<Booked, Raised> {
     let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
     let agent_lines: Vec<Event> = got

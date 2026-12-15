@@ -1,11 +1,11 @@
-//! The batch run end to end (feature 461 T14) on a scratch world: the main checkout, a bare `origin`, the coordinator's tree (the
-//! clone) and the lane's tree under its `.worktrees/` in the pool's registry (476 T35) and two pool trees, the landing a stand-in
-//! `make land` in the clone's own Makefile that ticks and pushes as the real one does. Two
-//! hand-ins, one batch, one push, both ticked, both done refs deleted, one `owed` line; a killed runner's batch resumed as attempt 2;
-//! a resumed batch already on `origin/main` landed with no run; a carry that stops (`conflict.rs`, 461 T25); the errors. T15's red path: a red the gate's
-//! record places ejected as a repair entry and the other change landed on the next run; a red it cannot place ejecting the whole
-//! batch as one entry; a killed `make` stopping the runner with the batch open. T19's failed push: twice, one `integrate` entry and
-//! one `owed` line; once, the set run again on the new `origin/main` and landed; a resumed batch's earlier failure counted.
+// The batch run end to end (feature 461 T14) on a scratch world: the main checkout, a bare `origin`, the coordinator's tree (the
+// clone) and the lane's tree under its `.worktrees/` in the pool's registry (476 T35) and two pool trees, the landing a stand-in
+// `make land` in the clone's own Makefile that ticks and pushes as the real one does. Two
+// hand-ins, one batch, one push, both ticked, both done refs deleted, one `owed` line; a killed runner's batch resumed as attempt 2;
+// a resumed batch already on `origin/main` landed with no run; a carry that stops (`conflict.rs`, 461 T25); the errors. T15's red path: a red the gate's
+// record places ejected as a repair entry and the other change landed on the next run; a red it cannot place ejecting the whole
+// batch as one entry; a killed `make` stopping the runner with the batch open. T19's failed push: twice, one `integrate` entry and
+// one `owed` line; once, the set run again on the new `origin/main` and landed; a resumed batch's earlier failure counted.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -26,24 +26,24 @@ use world::*;
 
 struct World {
     dir: TempDir,
-    /// The coordinator's tree, on `main`: where a test writes the clone's files (specs, rulings, the switch record) and commits and
-    /// pushes them, as the session does in the develop branch layout (476 T35).
+    // The coordinator's tree, on `main`: where a test writes the clone's files (specs, rulings, the switch record) and commits and
+    // pushes them, as the session does in the develop branch layout (476 T35).
     clone: PathBuf,
-    /// The main checkout, holding the git common directory, detached once the world is made; the trees under its `.worktrees/`.
+    // The main checkout, holding the git common directory, detached once the world is made; the trees under its `.worktrees/`.
     checkout: PathBuf,
     common: PathBuf,
 }
 
 impl World {
-    /// The lane's tree, `<checkout>/.worktrees/land`, where the pool's registry names it (476 T35).
+    // The lane's tree, `<checkout>/.worktrees/land`, where the pool's registry names it (476 T35).
     fn land(&self) -> PathBuf {
         self.checkout
             .join(l7r_shared::layout::WORKTREES)
             .join("land")
     }
 
-    /// A builder's hand-in of `task` from a pool tree of its own on `origin/main`: `file` written, committed, kept under its done ref
-    /// and on the pool's log as `make builder-done` keeps it.
+    // A builder's hand-in of `task` from a pool tree of its own on `origin/main`: `file` written, committed, kept under its done ref
+    // and on the pool's log as `make builder-done` keeps it.
     fn hand_in(&self, feature: &str, task: &str, file: &str, text: &str) -> String {
         self.hand_in_saying(
             feature,
@@ -53,7 +53,7 @@ impl World {
         )
     }
 
-    /// [`Self::hand_in`] with the commit's `message` (a measurement's `Completes:` and `Leaves open:` lines, 461 T247).
+    // [`Self::hand_in`] with the commit's `message` (a measurement's `Completes:` and `Leaves open:` lines, 461 T247).
     fn hand_in_saying(
         &self,
         feature: &str,
@@ -125,7 +125,7 @@ fn now() -> f64 {
     1000.0
 }
 
-/// A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`no_env`), so nothing sets it.
+// A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`no_env`), so nothing sets it.
 fn unmoved() -> &'static std::cell::RefCell<Option<crate::runner::Moved>> {
     Box::leak(Box::default())
 }
@@ -251,8 +251,8 @@ fn a_red_the_record_places_ejects_its_change_as_a_repair_entry_and_the_other_lan
     assert_eq!(step(&l), Ok(false));
 }
 
-/// A red the record cannot place is halved (461 T24, D6 step 3), not ejected whole as phase 2 did: here every landing is red, so each
-/// change is ejected `red` after its own one-change red run, one repair entry each, and forms no batch again.
+// A red the record cannot place is halved (461 T24, D6 step 3), not ejected whole as phase 2 did: here every landing is red, so each
+// change is ejected `red` after its own one-change red run, one repair entry each, and forms no batch again.
 #[test]
 fn a_red_the_record_cannot_place_is_halved_and_each_change_red_alone_is_ejected_after_its_own_run()
 {
@@ -348,9 +348,9 @@ fn a_make_killed_mid_landing_stops_the_runner_with_the_batch_open_and_ejects_not
     assert_eq!(w.lane().len(), before);
 }
 
-/// A runner killed after a repair entry was filed and before all its `eject` lines were written (461 T15, the decision this labels):
-/// the resume runs what the log has not ejected as a new attempt, so a change the entry lists may land. The entry is then no open
-/// repair of that change: only an `eject` line naming the entry's id makes a change the entry's, which T16's queue must read.
+// A runner killed after a repair entry was filed and before all its `eject` lines were written (461 T15, the decision this labels):
+// the resume runs what the log has not ejected as a new attempt, so a change the entry lists may land. The entry is then no open
+// repair of that change: only an `eject` line naming the entry's id makes a change the entry's, which T16's queue must read.
 #[test]
 fn a_kill_between_a_repair_entry_and_its_eject_lines_resumes_what_the_log_has_not_ejected() {
     let w = world("lane-run-entry-kill");
@@ -398,9 +398,9 @@ fn a_kill_between_a_repair_entry_and_its_eject_lines_resumes_what_the_log_has_no
     assert_eq!(ejected.len(), 1);
 }
 
-/// WHERE THE GATE'S OWN WRITER FILES A CHECK'S LINE IN THE LANE'S TREE (461 T15's closing half): a `Phase` line written through
-/// `append_row_with` with no task and no feature of its own, under the runner's `SPECIFY_FEATURE` and with a stale `feature.json`
-/// naming another feature, lands in the log the attribution reads - the registry's lane tree is no pool tree, so no holder files it.
+// WHERE THE GATE'S OWN WRITER FILES A CHECK'S LINE IN THE LANE'S TREE (461 T15's closing half): a `Phase` line written through
+// `append_row_with` with no task and no feature of its own, under the runner's `SPECIFY_FEATURE` and with a stale `feature.json`
+// naming another feature, lands in the log the attribution reads - the registry's lane tree is no pool tree, so no holder files it.
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
     use l7r_shared::guards::event_log_hooks::{append_row_with, log_path_in, now_stamp, phase_row};
@@ -435,9 +435,9 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
     assert_eq!(units, ["lib/two test"]);
 }
 
-/// 461 T15's plan review: a first-pass refusal naming no change of the batch (a lock) ejects nothing - the runner stops with the
-/// batch open, its line the runner's own `stopped` one; a refusal whose row names a task of the batch routes that change alone
-/// (`why` `refusal` since 461 T109).
+// 461 T15's plan review: a first-pass refusal naming no change of the batch (a lock) ejects nothing - the runner stops with the
+// batch open, its line the runner's own `stopped` one; a refusal whose row names a task of the batch routes that change alone
+// (`why` `refusal` since 461 T109).
 #[test]
 fn a_first_pass_refusal_naming_no_change_ejects_nothing_and_one_naming_a_task_ejects_its_change() {
     let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  @ROW@\n";
@@ -475,10 +475,10 @@ fn a_first_pass_refusal_naming_no_change_ejects_nothing_and_one_naming_a_task_ej
     assert_eq!(left, [one]);
 }
 
-/// 461 T15's plan review, round 2: a first-pass row naming two changes of the batch ejects those two as one entry and the rest runs
-/// again; a row naming one beside a row naming none stops the batch, nothing ejected.
-/// A first-pass row naming two changes routes each as a refusal of its own (461 T109, where 461 T24 halved it and ejected each `red`
-/// after its own one-change run): never a pin, and the change it does not name lands.
+// 461 T15's plan review, round 2: a first-pass row naming two changes of the batch ejects those two as one entry and the rest runs
+// again; a row naming one beside a row naming none stops the batch, nothing ejected.
+// A first-pass row naming two changes routes each as a refusal of its own (461 T109, where 461 T24 halved it and ejected each `red`
+// after its own one-change run): never a pin, and the change it does not name lands.
 #[test]
 fn a_first_pass_row_naming_two_changes_routes_each_as_a_refusal_and_the_rest_lands() {
     let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  @ROW@\n";
@@ -620,9 +620,9 @@ fn a_landing_that_pushed_with_other_edits_merged_is_landed_though_make_ends_two(
     assert_eq!(w.refs(), "");
 }
 
-/// A stand-in for the lane tree's `scripts/gates/l7r-gate.sh`, committed into the world so the reset keeps it: it "builds" where the
-/// tree's HEAD is not the one it last built at (a line in `<common>/builds`), or fails as cargo does where `<common>/build-fails`
-/// exists - its marks in the git common directory, which the reset's `clean` does not reach.
+// A stand-in for the lane tree's `scripts/gates/l7r-gate.sh`, committed into the world so the reset keeps it: it "builds" where the
+// tree's HEAD is not the one it last built at (a line in `<common>/builds`), or fails as cargo does where `<common>/build-fails`
+// exists - its marks in the git common directory, which the reset's `clean` does not reach.
 const LAUNCHER: &str = "#!/bin/sh\n\
 t=$(cd \"$(dirname \"$0\")/../..\" && pwd)\n\
 c=$(git -C \"$t\" rev-parse --path-format=absolute --git-common-dir)\n\
@@ -632,7 +632,7 @@ h=$(git -C \"$t\" rev-parse HEAD)\n\
 echo \"$0\"\n";
 
 impl World {
-    /// `origin/main` moved by a commit of `file` that no batch carries, as another landing moves it.
+    // `origin/main` moved by a commit of `file` that no batch carries, as another landing moves it.
     fn origin_moves(&self, file: &str) -> String {
         git(&self.clone, &["fetch", "-q", "origin"]);
         git(&self.clone, &["checkout", "-q", "--detach", "origin/main"]);
@@ -700,7 +700,7 @@ fn a_reset_with_nothing_to_carry_leaves_the_lane_tree_s_launcher_built_so_the_ne
     assert_eq!(w.builds().len(), before);
 }
 
-/// The push's own line the stand-in prints, as a repair entry of kind `integrate` names it.
+// The push's own line the stand-in prints, as a repair entry of kind `integrate` names it.
 const PUSH_FAILED: &str = "land: the push failed (exit 1) - its ticks reverted";
 
 #[test]

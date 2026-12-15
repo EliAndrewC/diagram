@@ -23,19 +23,35 @@
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/decisions.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -43,159 +59,143 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/history/index.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
     {
       "file": "rust/gate/crates/task/src/tick/briefed.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
       "file": "rust/gate/crates/task/src/tick/briefed.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
       "file": "rust/gate/crates/task/src/tick/refusal.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
       "file": "rust/gate/crates/task/src/tick/refusal.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/guard/shared/src/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "rust/guard/shared/src/procedure.rs",
-      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/guard/src/guards/builder_stop_hooks.rs",
-      "citation": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
       "file": "scripts/container/builder/build-half.md",

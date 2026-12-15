@@ -1,28 +1,28 @@
-//! PROCESS: `NO_POLLING`
+// PROCESS: `NO_POLLING`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
-//! `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
-//! HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
-//! given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is
-//! bracketed (a make wait scoped to this tree) or refused; a backgrounded periodic report is sent to a cron. `POLL_OK` and `CRON_OK`
-//! with a reason stand it aside. The refusals' words are the shell's; the reasons stand in its comments, kept in git history.
-//! Its rules (483 T33): `NO_POLLING.busy_waits` and `NO_POLLING.disguised_sleeps` (`block`), `NO_POLLING.file_waits` (`file_wait`),
-//! `NO_POLLING.patterns_bracketed`, `NO_POLLING.make_waits_scoped` and `NO_POLLING.escape_still_corrects` (`bracket_self_match`),
-//! `NO_POLLING.periodic_reports`, `NO_POLLING.untracked_runs` (`detach`), `NO_POLLING.slow_waits` (`pace.rs`) and
-//! `NO_POLLING.every_session` (the sanitized `scan`); the proof of life and the ceiling, `NO_POLLING.producer_elsewhere`.
-//!
-//! Plan T009's decisions: (a) `hm_shape.py`'s wait half is `shared::wait`; (b) the cron's minute is local, asked of `date +%M` on
-//! that branch alone; (c) a command's own process pattern is compiled by `fancy-regex`.
-//!
-//! A RUN THE HARNESS CANNOT TRACK (feature 451 T15, D12, FR-008): a make or cargo job detached by a lone `&` that no `wait` covers,
-//! started under `nohup` or `setsid`, or disowned, is refused naming the Bash tool's `run_in_background`; `DETACH_OK` escapes. The
-//! command is read by a small walk of its shell structure (`Shell`), never one pattern, since what covers a job is where its `wait`
-//! stands: the same shell, unconditional, not backgrounded.
-//!
-//! A MAIN-SESSION WAIT SLOWER THAN ITS CHECK (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and
-//! the file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, from a payload with no `agent_id`, is refused naming
-//! the same loop at the knob; `SLOW_POLL_OK` escapes, and a builder (a subagent) is not held to it.
+// `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
+// HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
+// given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is
+// bracketed (a make wait scoped to this tree) or refused; a backgrounded periodic report is sent to a cron. `POLL_OK` and `CRON_OK`
+// with a reason stand it aside. The refusals' words are the shell's; the reasons stand in its comments, kept in git history.
+// Its rules (483 T33): `NO_POLLING.busy_waits` and `NO_POLLING.disguised_sleeps` (`block`), `NO_POLLING.file_waits` (`file_wait`),
+// `NO_POLLING.patterns_bracketed`, `NO_POLLING.make_waits_scoped` and `NO_POLLING.escape_still_corrects` (`bracket_self_match`),
+// `NO_POLLING.periodic_reports`, `NO_POLLING.untracked_runs` (`detach`), `NO_POLLING.slow_waits` (`pace.rs`) and
+// `NO_POLLING.every_session` (the sanitized `scan`); the proof of life and the ceiling, `NO_POLLING.producer_elsewhere`.
+//
+// Plan T009's decisions: (a) `hm_shape.py`'s wait half is `shared::wait`; (b) the cron's minute is local, asked of `date +%M` on
+// that branch alone; (c) a command's own process pattern is compiled by `fancy-regex`.
+//
+// A RUN THE HARNESS CANNOT TRACK (feature 451 T15, D12, FR-008): a make or cargo job detached by a lone `&` that no `wait` covers,
+// started under `nohup` or `setsid`, or disowned, is refused naming the Bash tool's `run_in_background`; `DETACH_OK` escapes. The
+// command is read by a small walk of its shell structure (`Shell`), never one pattern, since what covers a job is where its `wait`
+// stands: the same shell, unconditional, not backgrounded.
+//
+// A MAIN-SESSION WAIT SLOWER THAN ITS CHECK (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and
+// the file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, from a payload with no `agent_id`, is refused naming
+// the same loop at the knob; `SLOW_POLL_OK` escapes, and a builder (a subagent) is not held to it.
 
 use std::path::PathBuf;
 use std::sync::LazyLock;
@@ -44,7 +44,7 @@ use crate::shared::wait::{
 };
 use pace::{longest_wait_sleep, slow_poll};
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "no-poll-hooks",
     events: &["PreToolUse"],
@@ -91,19 +91,19 @@ static QUOTED_JOB: LazyLock<Regex> = LazyLock::new(|| re(r#"(["'])(\$!|%[0-9]+)\
 static SHELL_C: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+$"));
 
-/// `grep -E`'s reading: a pattern matched against each line alone.
+// `grep -E`'s reading: a pattern matched against each line alone.
 fn grep(p: &Regex, text: &str) -> bool {
     text.split('\n').any(|l| p.is_match(l).unwrap_or(false))
 }
 
-/// What one decision reads: the event, its command, the sanitized form, the tree's helpers and the local minute's source.
+// What one decision reads: the event, its command, the sanitized form, the tree's helpers and the local minute's source.
 pub(crate) struct Ctx<'a> {
     pub event: &'a Event,
     pub session: &'a Session,
     pub cmd: String,
     pub scan: String,
     pub lib: PathBuf,
-    /// The local minute of the hour, for the periodic report's cron (`date +%M`, T009 decision (b)).
+    // The local minute of the hour, for the periodic report's cron (`date +%M`, T009 decision (b)).
     pub minute: fn() -> u64,
 }
 
@@ -124,7 +124,7 @@ impl Ctx<'_> {
         self.lib.join(name).to_string_lossy().into_owned()
     }
 
-    /// The call with its command (and, where asked, its backgrounding) replaced, and what it is told.
+    // The call with its command (and, where asked, its backgrounding) replaced, and what it is told.
     fn rewrite(&self, command: Option<&str>, background: bool, said: &str) -> Vec<Answer> {
         let mut ti = self
             .event
@@ -142,7 +142,7 @@ impl Ctx<'_> {
     }
 }
 
-/// The local minute of the hour (`date +%M`), 0 where it cannot be read.
+// The local minute of the hour (`date +%M`), 0 where it cannot be read.
 fn local_minute() -> u64 {
     ask(std::path::Path::new("/"), "date", &["+%M"], "")
         .out
@@ -151,7 +151,7 @@ fn local_minute() -> u64 {
         .unwrap_or(0)
 }
 
-/// PROCESS: `NO_POLLING.every_session`
+// PROCESS: `NO_POLLING.every_session`
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let tree = std::env::var("L7R_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
@@ -177,10 +177,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     })
 }
 
-/// PROCESS: `NO_POLLING.busy_waits`
-/// PROCESS: `NO_POLLING.disguised_sleeps`
-/// PROCESS: `NO_POLLING.periodic_reports`
-/// PROCESS: `NO_POLLING.escape_still_corrects`
+// PROCESS: `NO_POLLING.busy_waits`
+// PROCESS: `NO_POLLING.disguised_sleeps`
+// PROCESS: `NO_POLLING.periodic_reports`
+// PROCESS: `NO_POLLING.escape_still_corrects`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 // PROCESS: `NO_POLLING.producer_elsewhere`
 pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
@@ -280,8 +280,8 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     bracket_self_match(cx, "self-match", BRACKETED).unwrap_or_default()
 }
 
-/// A run the harness cannot track refused, or stood aside by `DETACH_OK` and its reason (D12); None where there is none.
-/// PROCESS: `NO_POLLING.untracked_runs`
+// A run the harness cannot track refused, or stood aside by `DETACH_OK` and its reason (D12); None where there is none.
+// PROCESS: `NO_POLLING.untracked_runs`
 fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
     let rule = detached(&cx.cmd)?;
     match escape_or_refuse(&cx.cmd, "DETACH_OK") {
@@ -307,11 +307,11 @@ fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
     }
 }
 
-/// The rule a command breaks by running make or cargo where the harness cannot track it (D12): `detached-nohup` (started under
-/// `nohup` or `setsid` at a command position), `detached-disown` (a `disown` after a make or cargo job's `&`, whatever `wait`
-/// follows, since a disowned job leaves the job table), `detached-amp` (a lone `&` no `wait` covers). Heredocs and quoted strings are
-/// payload, never commands (constitution XVIII); the string after `-c`, which a shell runs, is read as a shell of its own.
-/// PROCESS: `NO_POLLING.untracked_runs`
+// The rule a command breaks by running make or cargo where the harness cannot track it (D12): `detached-nohup` (started under
+// `nohup` or `setsid` at a command position), `detached-disown` (a `disown` after a make or cargo job's `&`, whatever `wait`
+// follows, since a disowned job leaves the job table), `detached-amp` (a lone `&` no `wait` covers). Heredocs and quoted strings are
+// payload, never commands (constitution XVIII); the string after `-c`, which a shell runs, is read as a shell of its own.
+// PROCESS: `NO_POLLING.untracked_runs`
 pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
     // NO RUNNER OR NO DETACHING WORD, NO WALK: most commands end here, before any pattern compiles (as `invoked` does)
     if !["make", "MAKE", "cargo", "l7r-gate"]
@@ -352,13 +352,13 @@ pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
     }
 }
 
-/// Whether `text` runs make or cargo: a make goal `invoked` reads (the one detector, D1), or a goal-less make or a cargo at a
-/// command position.
+// Whether `text` runs make or cargo: a make goal `invoked` reads (the one detector, D1), or a goal-less make or a cargo at a
+// command position.
 fn holds(text: &str) -> bool {
     !invoked(text).is_empty() || RUNNER.is_match(text).unwrap_or(false)
 }
 
-/// Where a list ends: the end of the command, a closing character (`)`, a quote, a backtick), or one of the reserved words.
+// Where a list ends: the end of the command, a closing character (`)`, a quote, a backtick), or one of the reserved words.
 #[derive(Clone, Copy, PartialEq)]
 enum Stop {
     Eof,
@@ -370,7 +370,7 @@ const IF: Stop = Stop::Words(&["then", "elif", "else", "fi"]);
 const LOOP: Stop = Stop::Words(&["do", "done"]);
 const ARM: Stop = Stop::Words(&[";;", ";&", "esac"]);
 
-/// A job put in the background: where its `&` stands, the list and item it is, and whether it runs make or cargo.
+// A job put in the background: where its `&` stands, the list and item it is, and whether it runs make or cargo.
 struct Job {
     amp: usize,
     list: usize,
@@ -378,7 +378,7 @@ struct Job {
     holds: bool,
 }
 
-/// A `wait` that may cover a job: the first command of its and-or list, alone in its pipeline, not backgrounded; its words.
+// A `wait` that may cover a job: the first command of its and-or list, alone in its pipeline, not backgrounded; its words.
 struct Wait {
     at: usize,
     list: usize,
@@ -386,8 +386,8 @@ struct Wait {
     args: Vec<String>,
 }
 
-/// The walk over a sanitized command: each list's place in the one above it while that keeps the shell (None: the top, or a shell
-/// of its own - a `( )`, a `$( )`, a backtick, a `-c` string, a pipeline's part or a backgrounded group), and what was found.
+// The walk over a sanitized command: each list's place in the one above it while that keeps the shell (None: the top, or a shell
+// of its own - a `( )`, a `$( )`, a backtick, a `-c` string, a pipeline's part or a backgrounded group), and what was found.
 struct Shell<'a> {
     src: &'a str,
     s: &'a [u8],
@@ -408,7 +408,7 @@ impl Shell<'_> {
         self.s[self.i..].starts_with(two)
     }
 
-    /// Whether the reserved word `w` stands here, a word of its own.
+    // Whether the reserved word `w` stands here, a word of its own.
     fn word_at(&self, w: &str) -> bool {
         self.s[self.i..].starts_with(w.as_bytes())
             && self
@@ -417,7 +417,7 @@ impl Shell<'_> {
                 .is_none_or(|b| b" \t\n;&|)".contains(b))
     }
 
-    /// Spaces, tabs, a line continuation, a comment, and newlines where asked, passed over.
+    // Spaces, tabs, a line continuation, a comment, and newlines where asked, passed over.
     fn blanks(&mut self, newlines: bool) {
         while let Some(&b) = self.s.get(self.i) {
             match b {
@@ -433,7 +433,7 @@ impl Shell<'_> {
         }
     }
 
-    /// A list, to its stop: the reserved word that ended it, or None at the end of the command.
+    // A list, to its stop: the reserved word that ended it, or None at the end of the command.
     fn list(&mut self, up: Option<(usize, usize)>, stop: Stop) -> Option<&'static str> {
         let id = self.lists.len();
         self.lists.push(up);
@@ -464,7 +464,7 @@ impl Shell<'_> {
         }
     }
 
-    /// Lists made since `mark` that hung from (`list`, `item`) cut from it: they run in a shell of their own.
+    // Lists made since `mark` that hung from (`list`, `item`) cut from it: they run in a shell of their own.
     fn unshell(&mut self, mark: usize, list: usize, item: usize) {
         for l in &mut self.lists[mark..] {
             if *l == Some((list, item)) {
@@ -473,8 +473,8 @@ impl Shell<'_> {
         }
     }
 
-    /// One and-or list, item `item` of list `list`: a job where a lone `&` ends it, a covering `wait`'s candidate where its first
-    /// pipeline is one.
+    // One and-or list, item `item` of list `list`: a job where a lone `&` ends it, a covering `wait`'s candidate where its first
+    // pipeline is one.
     fn and_or(&mut self, list: usize, item: usize, stop: Stop) {
         let (start, mark) = (self.i, self.lists.len());
         let wait = self.pipeline(list, item, stop);
@@ -504,7 +504,7 @@ impl Shell<'_> {
         }
     }
 
-    /// A pipeline: its first command's `wait` words where it is the only command; each part of a longer one its own shell.
+    // A pipeline: its first command's `wait` words where it is the only command; each part of a longer one its own shell.
     fn pipeline(&mut self, list: usize, item: usize, stop: Stop) -> Option<Vec<String>> {
         let mark = self.lists.len();
         let wait = self.command(list, item, stop);
@@ -520,8 +520,8 @@ impl Shell<'_> {
         None
     }
 
-    /// One command: a compound's body walked as lists of this shell (a `( )` as one of its own), then its words; a simple command's
-    /// `wait` words returned, its `disown` and its start under `nohup` or `setsid` noted.
+    // One command: a compound's body walked as lists of this shell (a `( )` as one of its own), then its words; a simple command's
+    // `wait` words returned, its `disown` and its start under `nohup` or `setsid` noted.
     fn command(&mut self, list: usize, item: usize, stop: Stop) -> Option<Vec<String>> {
         self.blanks(false);
         let (start, up) = (self.i, Some((list, item)));
@@ -596,7 +596,7 @@ impl Shell<'_> {
         })
     }
 
-    /// Whether the quote here opens a string a shell runs: one just after `sh`, `bash`, `dash` or `zsh` and its `-c`.
+    // Whether the quote here opens a string a shell runs: one just after `sh`, `bash`, `dash` or `zsh` and its `-c`.
     fn shell_runs(&self) -> bool {
         let before = &self.src[..self.i];
         let from = (before.len().saturating_sub(64)..=before.len())
@@ -605,7 +605,7 @@ impl Shell<'_> {
         SHELL_C.is_match(&before[from..]).unwrap_or(false)
     }
 
-    /// A quoted string no shell runs passed over to its close, a `\` escaping inside double quotes.
+    // A quoted string no shell runs passed over to its close, a `\` escaping inside double quotes.
     fn skip_quote(&mut self, q: u8) {
         self.i += 1;
         while let Some(&c) = self.s.get(self.i) {
@@ -619,7 +619,7 @@ impl Shell<'_> {
         }
     }
 
-    /// A `for` or `case` head's words passed over, to its `do` or `in`.
+    // A `for` or `case` head's words passed over, to its `do` or `in`.
     fn skip_to(&mut self, word: &str, stop: Stop) {
         loop {
             self.blanks(true);
@@ -633,7 +633,7 @@ impl Shell<'_> {
         }
     }
 
-    /// A `case`'s arms: each pattern passed over to its `)`, each arm walked to its `;;`, `;&` or the `esac`.
+    // A `case`'s arms: each pattern passed over to its `)`, each arm walked to its `;;`, `;&` or the `esac`.
     fn arms(&mut self, up: Option<(usize, usize)>) {
         loop {
             self.blanks(true);
@@ -651,8 +651,8 @@ impl Shell<'_> {
         }
     }
 
-    /// One word, a `$( )`, `( )`, backtick or quoted span inside it walked as a shell of its own (a quoted span left after the
-    /// blanking is the string after `-c`, or empty).
+    // One word, a `$( )`, `( )`, backtick or quoted span inside it walked as a shell of its own (a quoted span left after the
+    // blanking is the string after `-c`, or empty).
     fn word(&mut self, stop: Stop) -> String {
         let start = self.i;
         while let Some(&b) = self.s.get(self.i) {
@@ -673,9 +673,9 @@ impl Shell<'_> {
         self.src.get(start..self.i).unwrap_or_default().to_owned()
     }
 
-    /// Whether job `j` is covered: a `wait` later in its own list that waits for it - bare, `wait $!` with no other job's `&`
-    /// between, or `wait %N` naming its number among the command's jobs - or a bare `wait` in a list above it of the same shell
-    /// (after a loop or an `if`, `$!` and `%N` name one run of the job alone).
+    // Whether job `j` is covered: a `wait` later in its own list that waits for it - bare, `wait $!` with no other job's `&`
+    // between, or `wait %N` naming its number among the command's jobs - or a bare `wait` in a list above it of the same shell
+    // (after a loop or an `if`, `$!` and `%N` name one run of the job alone).
     fn covered(&self, j: usize) -> bool {
         let (mut list, mut item, mut own) = (self.jobs[j].list, self.jobs[j].item, true);
         loop {
@@ -717,12 +717,12 @@ after it covers it - in the same shell, unconditional, not itself backgrounded, 
     )
 }
 
-/// The permitted wait - a file watched - made safe: backgrounded, given a proof of life and a ceiling.
-/// PROCESS: `NO_POLLING.file_waits`
+// The permitted wait - a file watched - made safe: backgrounded, given a proof of life and a ceiling.
+// PROCESS: `NO_POLLING.file_waits`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
-/// PROCESS: `NO_POLLING.producer_elsewhere`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
     let proof = proof_of_life(&cx.cmd, &cx.helper("writer-alive.sh"));
     if let Some(refused) = refuse_self_match(cx, proof.as_deref().unwrap_or(&cx.cmd)) {
@@ -756,8 +756,8 @@ fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
     cx.rewrite(ceil.as_deref().or(proof.as_deref()), true, &said.join(" "))
 }
 
-/// A refusal naming what to do instead. 451 T177 (message-check): the fix names the Bash parameter and the escape its form, a reason
-/// of two words or more (`shared::escape`); the why each caller passed is cut, so none takes one.
+// A refusal naming what to do instead. 451 T177 (message-check): the fix names the Bash parameter and the escape its form, a reason
+// of two words or more (`shared::escape`); the why each caller passed is cut, so none takes one.
 fn block(cx: &Ctx, reason: &str, rule: &str) -> Vec<Answer> {
     cx.log("blocked", rule);
     vec![Answer::Refuse(format!(
@@ -767,9 +767,9 @@ waiting for, two words or more>\" in the command."
     ))]
 }
 
-/// A process pattern that matches `cmd`'s own text refused: the waiting shell finds itself and the wait never ends.
+// A process pattern that matches `cmd`'s own text refused: the waiting shell finds itself and the wait never ends.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
-/// PROCESS: `NO_POLLING.producer_elsewhere`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 fn refuse_self_match(cx: &Ctx, cmd: &str) -> Option<Vec<Answer>> {
     let hit = self_matching(cmd).into_iter().next()?;
     cx.log("blocked", "self-match-launch");
@@ -782,10 +782,10 @@ run_in_background, never detached (feature 451 D12)."
     ))])
 }
 
-/// A `pgrep -f`/`pkill -f` pattern bracketed so it cannot find its own shell, a make wait scoped to this tree, a ceiling added -
-/// the rewrite, or a refusal, or None where the command has no such pattern to fix.
-/// PROCESS: `NO_POLLING.patterns_bracketed`
-/// PROCESS: `NO_POLLING.make_waits_scoped`
+// A `pgrep -f`/`pkill -f` pattern bracketed so it cannot find its own shell, a make wait scoped to this tree, a ceiling added -
+// the rewrite, or a refusal, or None where the command has no such pattern to fix.
+// PROCESS: `NO_POLLING.patterns_bracketed`
+// PROCESS: `NO_POLLING.make_waits_scoped`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 // PROCESS: `NO_POLLING.producer_elsewhere`

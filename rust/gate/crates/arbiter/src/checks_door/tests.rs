@@ -1,8 +1,8 @@
 use super::{close_cli, close_in};
 
-/// The guard log of this test, never the live one (451 T309: each run of it wrote its two `CHECK_CLOSED` escapes into
-/// `~/.claude/guard-log`, 2,229 of them by 2026-11-26): one directory for the process, as the land, plan and task crates'
-/// `quiet_census`.
+// The guard log of this test, never the live one (451 T309: each run of it wrote its two `CHECK_CLOSED` escapes into
+// `~/.claude/guard-log`, 2,229 of them by 2026-11-26): one directory for the process, as the land, plan and task crates'
+// `quiet_census`.
 fn quiet_log() {
     static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {

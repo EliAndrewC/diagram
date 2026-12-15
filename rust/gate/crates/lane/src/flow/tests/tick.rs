@@ -1,8 +1,8 @@
-//! CASE 3, THE COORDINATOR'S TICK (486 T03, plan D1 and D5; spec US1 scenario 5, FR-005, SC-010): `make tick` in the coordinator's
-//! tree commits its tick and archive move and files that commit onto `staging` by the filing's own by-ref door, `main` and `develop`
-//! unmoved; in a pool tree it is refused, naming the hand-in. Red on a8aef3fa78's code: the tick wrote tasks.md and its archive and
-//! committed nothing, `staging` waiting on a `make file-staged` the session had to remember, and ticked in a pool tree too
-//! (both cases failed there, `make rust-test CRATE=rust/gate/crates/lane ONLY=flow::tests::tick`, 2026-12-13: staging unmoved; exit 0 for 2).
+// CASE 3, THE COORDINATOR'S TICK (486 T03, plan D1 and D5; spec US1 scenario 5, FR-005, SC-010): `make tick` in the coordinator's
+// tree commits its tick and archive move and files that commit onto `staging` by the filing's own by-ref door, `main` and `develop`
+// unmoved; in a pool tree it is refused, naming the hand-in. Red on a8aef3fa78's code: the tick wrote tasks.md and its archive and
+// committed nothing, `staging` waiting on a `make file-staged` the session had to remember, and ticked in a pool tree too
+// (both cases failed there, `make rust-test CRATE=rust/gate/crates/lane ONLY=flow::tests::tick`, 2026-12-13: staging unmoved; exit 0 for 2).
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use l7r_gate_core::Reply;
 
 use super::{World, DEVELOP, SPEC, STAGING};
 
-/// `make tick F=900 T=<task> NOTE=...` run in `tree` (`l7r-gate land --tick`), its note given on the line.
+// `make tick F=900 T=<task> NOTE=...` run in `tree` (`l7r-gate land --tick`), its note given on the line.
 fn tick(tree: &Path, task: &str) -> Reply {
     let words = [
         "900".to_owned(),

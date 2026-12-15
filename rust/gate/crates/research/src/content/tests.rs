@@ -1,4 +1,4 @@
-//! The page's content assets (feature 449 T144; `content.py` read the same files).
+// The page's content assets (feature 449 T144; `content.py` read the same files).
 
 use super::{content, ASSETS};
 use crate::fixture::put;

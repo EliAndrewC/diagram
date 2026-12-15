@@ -1,12 +1,12 @@
-//! The change runner's arm for `Attempt::Unowned` (468 T11), reached by no test before 468 T22.
+// The change runner's arm for `Attempt::Unowned` (468 T11), reached by no test before 468 T22.
 
 use serde_json::json;
 
 use super::{lane_of, step, world};
 
-/// The change runner's own end on a refusal of files no change holds (468 T11's `Attempt::Unowned`), met where the batch's line
-/// is a snapshot's - which only `snapshot`'s runner writes, so reached here by that line written by hand (468 T22): the batch ends,
-/// nothing ejected, its unowned line and its `landed` line written, the runner not stopped.
+// The change runner's own end on a refusal of files no change holds (468 T11's `Attempt::Unowned`), met where the batch's line
+// is a snapshot's - which only `snapshot`'s runner writes, so reached here by that line written by hand (468 T22): the batch ends,
+// nothing ejected, its unowned line and its `landed` line written, the runner not stopped.
 #[test]
 fn a_refusal_on_unowned_files_ends_the_change_runner_s_batch_where_its_line_is_a_snapshot_s() {
     let w = world("lane-run-unowned");
@@ -31,8 +31,8 @@ fn a_refusal_on_unowned_files_ends_the_change_runner_s_batch_where_its_line_is_a
         .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
 }
 
-/// The change runner's stop on the same row, its batch line a change batch's: the runner stopped, the batch open, each file the
-/// row names said with its owner (468 T11's line, reached by no test with a file named before 468 T22).
+// The change runner's stop on the same row, its batch line a change batch's: the runner stopped, the batch open, each file the
+// row names said with its owner (468 T11's line, reached by no test with a file named before 468 T22).
 #[test]
 fn a_refusal_on_unowned_files_stops_a_change_batch_naming_each_file_and_its_owner() {
     let w = world("lane-run-unowned-stop");

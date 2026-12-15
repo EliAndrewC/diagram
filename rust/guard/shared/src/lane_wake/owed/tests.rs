@@ -1,5 +1,5 @@
-//! The owed dispatch's durable mark (464 T85): an Agent call's launch line in any of the clone's event logs, read from the log's end
-//! back and stopped at the owed line's time.
+// The owed dispatch's durable mark (464 T85): an Agent call's launch line in any of the clone's event logs, read from the log's end
+// back and stopped at the owed line's time.
 
 use std::path::Path;
 
@@ -85,9 +85,9 @@ fn a_log_written_before_the_owed_line_no_directory_or_no_bundle_name_reads_as_no
     assert!(!logged(d.path(), "", SINCE));
 }
 
-/// 464 T155: the dispatch a lane owes - none with no lane, a batch past review or a reply recorded; the review's bundle, line and
-/// time while its open batch awaits a tier review no `reviewed` line answers, or a fix-up check no `fixed` or `voided` line of its
-/// commit does.
+// 464 T155: the dispatch a lane owes - none with no lane, a batch past review or a reply recorded; the review's bundle, line and
+// time while its open batch awaits a tier review no `reviewed` line answers, or a fix-up check no `fixed` or `voided` line of its
+// commit does.
 #[test]
 fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     use super::super::dir;
@@ -135,7 +135,7 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     }
 }
 
-/// 464 T155: a log read to its start with no mark and no line older than the owed one is no mark.
+// 464 T155: a log read to its start with no mark and no line older than the owed one is no mark.
 #[test]
 fn a_log_read_through_with_no_mark_is_none() {
     let d = TempDir::new("t155-owed-through");
@@ -150,8 +150,8 @@ fn a_log_read_through_with_no_mark_is_none() {
     assert!(!logged(d.path(), BUNDLE, SINCE));
 }
 
-/// 464 T155: a transcript's Agent or Task call whose prompt names the bundle is its dispatch; a mention, another tool, a user line
-/// or an unreadable transcript is none.
+// 464 T155: a transcript's Agent or Task call whose prompt names the bundle is its dispatch; a mention, another tool, a user line
+// or an unreadable transcript is none.
 #[test]
 fn a_transcript_s_agent_or_task_call_naming_the_bundle_is_the_dispatch() {
     use super::dispatched;
@@ -184,7 +184,7 @@ fn a_transcript_s_agent_or_task_call_naming_the_bundle_is_the_dispatch() {
     assert!(!dispatched(&d.path().join("missing.jsonl"), BUNDLE, ""));
 }
 
-/// An assistant's Agent call stamped `at` whose prompt names the bundle, and a filler record stamped `at` of `pad` bytes.
+// An assistant's Agent call stamped `at` whose prompt names the bundle, and a filler record stamped `at` of `pad` bytes.
 fn stamped(at: &str, prompt: &str) -> String {
     json!({"type": "assistant", "timestamp": at, "message": {"content": [
         {"type": "tool_use", "name": "Agent", "input": {"prompt": prompt}}
@@ -192,8 +192,8 @@ fn stamped(at: &str, prompt: &str) -> String {
     .to_string()
 }
 
-/// 477 T323: the dispatch is read from the transcript's END back to the owed line's time (`since`), never the whole file - the
-/// coordinator's 770 MB transcript was read into memory whole at every Stop an owed line stood (the pool-idle lane rule).
+// 477 T323: the dispatch is read from the transcript's END back to the owed line's time (`since`), never the whole file - the
+// coordinator's 770 MB transcript was read into memory whole at every Stop an owed line stood (the pool-idle lane rule).
 #[test]
 fn the_dispatch_is_read_from_the_transcript_s_end_back_to_the_owed_line() {
     use super::dispatched_read;
@@ -219,8 +219,8 @@ fn the_dispatch_is_read_from_the_transcript_s_end_back_to_the_owed_line() {
     assert!(read <= size / 4, "{read} of {size} bytes read");
 }
 
-/// 477 T323: a dispatch stamped before the owed line is an earlier ask's (a second fix-up's bundle repeats), as the event logs'
-/// mark is read (`logged`); one in the owed line's own second counts.
+// 477 T323: a dispatch stamped before the owed line is an earlier ask's (a second fix-up's bundle repeats), as the event logs'
+// mark is read (`logged`); one in the owed line's own second counts.
 #[test]
 fn a_dispatch_before_the_owed_line_is_an_earlier_ask_s() {
     let d = TempDir::new("t323-dispatched-before");

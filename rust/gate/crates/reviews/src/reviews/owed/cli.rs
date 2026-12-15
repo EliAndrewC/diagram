@@ -1,7 +1,7 @@
-//! `l7r-gate reviews owed`'s command line (split from `owed.rs` by feature 451 T164, past the 1,000-line bar): the modes, their
-//! parse and the run that answers each.
-//!
-//! Research: plumbing - NONE: parses and dispatches the owed tool's modes, deciding nothing about a map
+// `l7r-gate reviews owed`'s command line (split from `owed.rs` by feature 451 T164, past the 1,000-line bar): the modes, their
+// parse and the run that answers each.
+//
+// Research: plumbing - NONE: parses and dispatches the owed tool's modes, deciding nothing about a map
 
 use std::fmt::Write as _;
 
@@ -30,13 +30,13 @@ fn usage(why: &str) -> Reply {
     reply(String::new(), format!("l7r-gate reviews owed: {why}\n"), 2)
 }
 
-/// `review_owed.py`'s command line.
+// `review_owed.py`'s command line.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-/// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let specs = [

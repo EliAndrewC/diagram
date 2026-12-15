@@ -1,6 +1,6 @@
-//! Claude Code's hook protocol as the repository's guards speak it (`specs/449-rust-codebase/contracts/guard-protocol.md`, research
-//! R3): the event read once, each guard's answers, and their merge into one reply - every refusal together, the rewrites in order,
-//! the notices joined.
+// Claude Code's hook protocol as the repository's guards speak it (`specs/449-rust-codebase/contracts/guard-protocol.md`, research
+// R3): the event read once, each guard's answers, and their merge into one reply - every refusal together, the rewrites in order,
+// the notices joined.
 
 use std::path::Path;
 
@@ -8,14 +8,14 @@ use serde_json::{json, Value};
 
 use crate::session::Session;
 
-/// A hook event: its name (`PreToolUse`, `Stop`, ...) and the input Claude Code handed it, rewritten in place as guards rewrite it.
+// A hook event: its name (`PreToolUse`, `Stop`, ...) and the input Claude Code handed it, rewritten in place as guards rewrite it.
 pub struct Event {
     pub name: String,
     pub input: Value,
 }
 
 impl Event {
-    /// The tool the event is about, or "" for an event without one.
+    // The tool the event is about, or "" for an event without one.
     #[must_use]
     pub fn tool(&self) -> &str {
         self.input
@@ -25,34 +25,34 @@ impl Event {
     }
 }
 
-/// One guard's answer (data-model.md, "The answer").
+// One guard's answer (data-model.md, "The answer").
 #[derive(Debug, Clone, PartialEq)]
 pub enum Answer {
-    /// The call is refused: exit 2, the reason on stderr.
+    // The call is refused: exit 2, the reason on stderr.
     Refuse(String),
-    /// The tool's input is replaced (`updatedInput`): the guards after this one see it.
+    // The tool's input is replaced (`updatedInput`): the guards after this one see it.
     Rewrite(Value),
-    /// A line added to the session's context (`additionalContext`).
+    // A line added to the session's context (`additionalContext`).
     Notice(String),
-    /// A `Stop` or `SubagentStop` held: `decision: "block"` with the reason.
+    // A `Stop` or `SubagentStop` held: `decision: "block"` with the reason.
     StopBlock(String),
-    /// Plain text for a person, printed as it is: a hand-run mode's answer (`gate-hooks status`), never a hook event's.
+    // Plain text for a person, printed as it is: a hand-run mode's answer (`gate-hooks status`), never a hook event's.
     Print(String),
-    /// A write kept for the call's passing every guard (477 T566): applied once the merge finds no refusal and no stop-block, so
-    /// a count a guard keeps is never spent on a call another guard refused.
+    // A write kept for the call's passing every guard (477 T566): applied once the merge finds no refusal and no stop-block, so
+    // a count a guard keeps is never spent on a call another guard refused.
     OnPass(OnPass),
 }
 
-/// A guard's deferred write: the function and the facts it writes, held as data so the answer stays comparable (477 T566: a
-/// spec review's round, counted by `review-round-hooks`, was spent on a dispatch `agent-prefix-hooks` refused, 2026-12-15).
+// A guard's deferred write: the function and the facts it writes, held as data so the answer stays comparable (477 T566: a
+// spec review's round, counted by `review-round-hooks`, was spent on a dispatch `agent-prefix-hooks` refused, 2026-12-15).
 #[derive(Debug, Clone, PartialEq)]
 pub struct OnPass {
     pub apply: fn(&Value),
     pub with: Value,
 }
 
-/// A guard: its name as the guard log names it, the events it decides, the tools it takes (a settings matcher: `*`, or names joined
-/// by `|`), and its decider - a function of the event returning its answers, none for an allow.
+// A guard: its name as the guard log names it, the events it decides, the tools it takes (a settings matcher: `*`, or names joined
+// by `|`), and its decider - a function of the event returning its answers, none for an allow.
 pub struct Guard {
     pub name: &'static str,
     pub events: &'static [&'static str],
@@ -61,7 +61,7 @@ pub struct Guard {
 }
 
 impl Guard {
-    /// Does this guard decide `event`?
+    // Does this guard decide `event`?
     #[must_use]
     pub fn takes(&self, event: &Event) -> bool {
         // an event that carries no tool (Stop, UserPromptSubmit) is matched by its name alone, as Claude Code matches it
@@ -72,7 +72,7 @@ impl Guard {
     }
 }
 
-/// The reply to Claude Code: what goes to stdout and stderr, and the exit code.
+// The reply to Claude Code: what goes to stdout and stderr, and the exit code.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Reply {
     pub stdout: String,
@@ -80,10 +80,10 @@ pub struct Reply {
     pub code: i32,
 }
 
-/// Run `guards`, in their order, on `event`, merging their answers by the contract: a refusal wins and every refusal is reported;
-/// a rewrite replaces the tool's input before the next guard decides; notices are joined; a stop-block's reasons are joined, and
-/// win over a printed text, which they carry; a printed text beside a notice or a rewrite is said with them, first among the
-/// notices (461 T152); a write kept for the call's passing is applied only where nothing refused or held it (477 T566).
+// Run `guards`, in their order, on `event`, merging their answers by the contract: a refusal wins and every refusal is reported;
+// a rewrite replaces the tool's input before the next guard decides; notices are joined; a stop-block's reasons are joined, and
+// win over a printed text, which they carry; a printed text beside a notice or a rewrite is said with them, first among the
+// notices (461 T152); a write kept for the call's passing is applied only where nothing refused or held it (477 T566).
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -188,10 +188,10 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     }
 }
 
-/// EVERY MESSAGE A SUITE RENDERS IS KEPT FOR ITS BUDGET (451 T170): with `L7R_MESSAGE_CORPUS` set - by `tests/hooks/hookrun.sh`,
-/// for a suite's run, never by a session - each refusal, block, notice and prompt text is a line of `<dir>/messages.jsonl`, which
-/// `l7r-guard messages check` holds to its budget and its review (`suite_tools::messages`). A rewrite says nothing to the reader, and
-/// a hand-run mode's printed answer is no hook's.
+// EVERY MESSAGE A SUITE RENDERS IS KEPT FOR ITS BUDGET (451 T170): with `L7R_MESSAGE_CORPUS` set - by `tests/hooks/hookrun.sh`,
+// for a suite's run, never by a session - each refusal, block, notice and prompt text is a line of `<dir>/messages.jsonl`, which
+// `l7r-guard messages check` holds to its budget and its review (`suite_tools::messages`). A rewrite says nothing to the reader, and
+// a hand-run mode's printed answer is no hook's.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     let (kind, text) = match answer {
@@ -214,9 +214,9 @@ fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     }
 }
 
-/// 477 T129: an answer said outside [`run`] is kept as [`keep`] keeps a hook's: the Stop's background idle check
-/// (`l7r-guard --idle-check`, 451 T183) speaks set-down-hooks' block with no hook path, so its suite rendered none of it and its
-/// rows of `docs/records/guard-messages.tsv` could be neither judged nor pruned.
+// 477 T129: an answer said outside [`run`] is kept as [`keep`] keeps a hook's: the Stop's background idle check
+// (`l7r-guard --idle-check`, 451 T183) speaks set-down-hooks' block with no hook path, so its suite rendered none of it and its
+// rows of `docs/records/guard-messages.tsv` could be neither judged nor pruned.
 pub fn keep_said(guard: &str, event: &str, answer: &Answer) {
     if let Some(dir) = crate::env::opt("L7R_MESSAGE_CORPUS") {
         keep(Path::new(&dir), guard, event, answer);

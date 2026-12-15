@@ -1,4 +1,4 @@
-//! The Python's readings and arithmetic, each against the value the Python gave (the differential's figures, `diff.py`).
+// The Python's readings and arithmetic, each against the value the Python gave (the differential's figures, `diff.py`).
 
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
@@ -12,7 +12,7 @@ fn ev(v: &Value) -> Event {
     v.as_object().unwrap().clone()
 }
 
-/// A scratch repository with one commit.
+// A scratch repository with one commit.
 fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let run = |args: &[&str]| {
@@ -189,10 +189,10 @@ fn put(dir: &Path, name: &str, text: &str) -> PathBuf {
     p
 }
 
-/// A line with a call's id is kept once an id, a session's turn line once a second - and an agent's start or stop once a SECOND of
-/// that agent (feature 451 T324): a resumed agent stops again under its id, so its two stops a second apart are two lines (keyed by
-/// the agent alone, the second was dropped and with it every span but the agent's first), while the same stop read from two logs,
-/// in one second, is still one.
+// A line with a call's id is kept once an id, a session's turn line once a second - and an agent's start or stop once a SECOND of
+// that agent (feature 451 T324): a resumed agent stops again under its id, so its two stops a second apart are two lines (keyed by
+// the agent alone, the second was dropped and with it every span but the agent's first), while the same stop read from two logs,
+// in one second, is still one.
 #[test]
 fn events_load_deduplicated_and_in_time_order() {
     let d = crate::checks::scratch("measure-events-load");
@@ -258,8 +258,8 @@ fn events_load_deduplicated_and_in_time_order() {
         .starts_with("TypeError"));
 }
 
-/// Feature 451 T04 (D3, D4): a `BgEnd` and a `Phase` line are set aside from the stream, returned in time order inside the window, two
-/// `Phase` lines of one session and second both kept (the stream's key would have made them one), a line read twice kept once.
+// Feature 451 T04 (D3, D4): a `BgEnd` and a `Phase` line are set aside from the stream, returned in time order inside the window, two
+// `Phase` lines of one session and second both kept (the stream's key would have made them one), a line read twice kept once.
 #[test]
 fn the_new_line_kinds_are_set_aside_from_the_stream() {
     let d = crate::checks::scratch("measure-events-aside");
@@ -282,8 +282,8 @@ fn the_new_line_kinds_are_set_aside_from_the_stream() {
     assert_eq!(s(&got.aside[0], "step"), "build");
 }
 
-/// T09's turn reader: every feature's log of the root's common directory; a half line, another session's line, a tool line and a line
-/// outside the window left out; and `with_turns` keeps a line it already has once.
+// T09's turn reader: every feature's log of the root's common directory; a half line, another session's line, a tool line and a line
+// outside the window left out; and `with_turns` keeps a line it already has once.
 #[test]
 fn the_turn_lines_come_from_every_features_log() {
     let d = repo("measure-events-turns");
@@ -314,10 +314,10 @@ fn the_turn_lines_come_from_every_features_log() {
     assert_eq!(with_turns(&stream, got).len(), 1);
 }
 
-/// Feature 463 T054: the develop branch layout - the root a tree at `<checkout>/.worktrees/<role>`, whose `.git` FILE names
-/// `<checkout>/.git/worktrees/<id>` and its `commondir` the checkout's `.git`, the registry naming it the coordinator's - reads the
-/// checkout's log once, a repository of its own under `.clones` (the old shape's session clone) never read, and a root that is no
-/// tree's top reads nothing (476 T39, T79: the old shape's session clones, read beside the root until T79, removed).
+// Feature 463 T054: the develop branch layout - the root a tree at `<checkout>/.worktrees/<role>`, whose `.git` FILE names
+// `<checkout>/.git/worktrees/<id>` and its `commondir` the checkout's `.git`, the registry naming it the coordinator's - reads the
+// checkout's log once, a repository of its own under `.clones` (the old shape's session clone) never read, and a root that is no
+// tree's top reads nothing (476 T39, T79: the old shape's session clones, read beside the root until T79, removed).
 #[test]
 fn a_new_layout_tree_reads_the_checkout_s_log() {
     let d = repo("measure-events-layout");

@@ -1,5 +1,5 @@
-//! `Path.glob` as an `old-code:` line's patterns are matched (feature 449 T131): checked case by case against `CPython` 3.14 on the same
-//! tree in the differential (`scratchpad/t131/diff.py`, the `ts-phase-*` cases).
+// `Path.glob` as an `old-code:` line's patterns are matched (feature 449 T131): checked case by case against `CPython` 3.14 on the same
+// tree in the differential (`scratchpad/t131/diff.py`, the `ts-phase-*` cases).
 
 use std::path::{Path, PathBuf};
 

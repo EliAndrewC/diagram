@@ -1,27 +1,27 @@
-//! A LANDING REFUSAL THAT IS NO CHANGE'S RED, end to end (feature 461 T109; T117's halving part; the round arbiter's ruling on
-//! `ask:lane-T301`): a first-pass HOLD - a started task's mark holding the landing until that task lands - leaves the changes it
-//! holds waiting, never ejected, whether the set it refuses is the batch's first or a halving's half, and the rest runs; once only
-//! held changes are left the batch ends and the runner goes on, putting them off until `origin/main` moves or the recheck is due (461 T123). A refusal BEFORE THE TICKS,
-//! after a green gate, is never halved, ejected or pinned: the ledger row's is run again once on `origin/main` taken anew (461 T117),
-//! and any other, or the ledger row's met again, stops the runner with the batch open.
+// A LANDING REFUSAL THAT IS NO CHANGE'S RED, end to end (feature 461 T109; T117's halving part; the round arbiter's ruling on
+// `ask:lane-T301`): a first-pass HOLD - a started task's mark holding the landing until that task lands - leaves the changes it
+// holds waiting, never ejected, whether the set it refuses is the batch's first or a halving's half, and the rest runs; once only
+// held changes are left the batch ends and the runner goes on, putting them off until `origin/main` moves or the recheck is due (461 T123). A refusal BEFORE THE TICKS,
+// after a green gate, is never halved, ejected or pinned: the ledger row's is run again once on `origin/main` taken anew (461 T117),
+// and any other, or the ledger row's met again, stops the runner with the batch open.
 
 use super::*;
 use crate::runner::run::snapshot::HOLD_RECHECK_S;
 
-/// Batch 461-5 attempt 3's row (`l7r-lane/attempts/461-5-3.log`, 2026-11-28), cut, its tasks and path the world's: T09 the started
-/// task, T01 the change it holds, `f/T01.txt` the path the old reading placed it by.
+// Batch 461-5 attempt 3's row (`l7r-lane/attempts/461-5-3.log`, 2026-11-28), cut, its tasks and path the world's: T09 the started
+// task, T01 the change it holds, `f/T01.txt` the path the old reading placed it by.
 const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/T01.txt in this push: land it with make land F=461 T=T09 - and T01 cannot land beside it (451 T101): T01 was never started in this clone (make task-start F=461 T=T01); f/T01.txt in the delta holds T09's edit of 2026-11-28T11:49:10.260Z, not theirs - land them together (make land F=461 T=\"T01 T09\")
 make: *** [Makefile:662: land] Error 2
 ";
 
-/// Batch 461-5 attempt 7's end (`l7r-lane/attempts/461-5-7.log`): the gate green, then the landing's refusal before the ticks.
+// Batch 461-5 attempt 7's end (`l7r-lane/attempts/461-5-7.log`): the gate green, then the landing's refusal before the ticks.
 const TICKS: &str = "gate green (the whole suite and every pool map)
 land: refused before the ticks - nothing ticked, nothing pushed: review passes with no ledger row - make ledger-owed WRITE=\"<where you recorded what you did>\"
 make: *** [Makefile:662: land] Error 2
 ";
 
-/// T01's landing refused by the hold wherever its set holds it.
+// T01's landing refused by the hold wherever its set holds it.
 fn held(w: &World) {
     std::fs::write(w.common.join("refuse-T01"), HOLD).unwrap();
 }
@@ -71,8 +71,8 @@ fn lane_at<'a>(w: &'a World, now: &'a dyn Fn() -> f64) -> Lane<'a> {
     }
 }
 
-/// 461 T123: a held change waits with the runner going on - put off by every step, whichever runner, until `origin/main` moves or the
-/// recheck is due - so a later hand-in lands without a `make lane-start`, and a recheck held again says nothing new.
+// 461 T123: a held change waits with the runner going on - put off by every step, whichever runner, until `origin/main` moves or the
+// recheck is due - so a later hand-in lands without a `make lane-start`, and a recheck held again says nothing new.
 #[test]
 fn a_hold_leaves_its_change_waiting_the_rest_lands_and_the_runner_goes_on_forming_it_again_only_once_main_moves_or_the_recheck_is_due(
 ) {
@@ -129,8 +129,8 @@ fn a_hold_leaves_its_change_waiting_the_rest_lands_and_the_runner_goes_on_formin
     assert!(ejects(&w).is_empty());
 }
 
-/// 462 T636, lane-65's shape at `origin`: T01's closing tick refused for the feature's report alone is a filing's wait - T01 held,
-/// not ejected, no repair filed, its line naming the filing's command - and T01 lands once the filing clears the row.
+// 462 T636, lane-65's shape at `origin`: T01's closing tick refused for the feature's report alone is a filing's wait - T01 held,
+// not ejected, no repair filed, its line naming the filing's command - and T01 lands once the filing clears the row.
 #[test]
 fn a_closing_tick_owing_only_the_report_holds_its_change_for_the_filing_never_ejects_it() {
     let w = world("lane-run-hold-filing");
@@ -162,7 +162,7 @@ make: *** [Makefile:729: land] Error 2
     assert!(ejects(&w).is_empty());
 }
 
-/// Batch 461-5's r8 (attempt 6): the hold met a halving's half, where a red half is never read again.
+// Batch 461-5's r8 (attempt 6): the hold met a halving's half, where a red half is never read again.
 #[test]
 fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_halving_runs_on_without_it() {
     let w = world("lane-run-hold-halving");
@@ -185,15 +185,15 @@ fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_halving_runs_on
     assert!(!landed_in(&w, &shas[0]));
 }
 
-/// A refusal before the ticks that is the writer's (`land/writers.rs`): one the lane cannot answer itself.
+// A refusal before the ticks that is the writer's (`land/writers.rs`): one the lane cannot answer itself.
 const WRITER: &str = "gate green (the whole suite and every pool map)
 land: refused before the ticks - nothing ticked, nothing pushed: uncommitted changes in the clone, not this landing's: dev/x.md - commit them (or let their writer finish), then land
 make: *** [Makefile:662: land] Error 2
 ";
 
-/// Batch 461-5 attempt 7 (461 T117): the ledger row's refusal before the ticks, after a green gate, is the lane's to answer - its
-/// rows reached main after the carry - so the set is run again ONCE on the tree brought to `origin/main`, carried anew; green, it
-/// lands, nothing halved, ejected or pinned.
+// Batch 461-5 attempt 7 (461 T117): the ledger row's refusal before the ticks, after a green gate, is the lane's to answer - its
+// rows reached main after the carry - so the set is run again ONCE on the tree brought to `origin/main`, carried anew; green, it
+// lands, nothing halved, ejected or pinned.
 #[test]
 fn a_ledger_refusal_before_the_ticks_takes_main_again_recarries_and_runs_again_once_then_lands() {
     let w = world("lane-run-ticks-again");
@@ -222,8 +222,8 @@ fn a_ledger_refusal_before_the_ticks_takes_main_again_recarries_and_runs_again_o
     assert!(landed_in(&w, &shas[0]) && landed_in(&w, &shas[1]));
 }
 
-/// The ledger row's refusal met again on the run it was given: the runner stops with the batch open, as for any refusal before the
-/// ticks, saying it already ran again - and a resume that meets it once more runs no third time.
+// The ledger row's refusal met again on the run it was given: the runner stops with the batch open, as for any refusal before the
+// ticks, saying it already ran again - and a resume that meets it once more runs no third time.
 #[test]
 fn a_ledger_refusal_met_again_after_its_one_rerun_stops_the_runner_with_the_batch_open() {
     let w = world("lane-run-ticks");
@@ -250,8 +250,8 @@ fn a_ledger_refusal_met_again_after_its_one_rerun_stops_the_runner_with_the_batc
     assert_eq!(w.events().iter().filter(|e| *e == "again").count(), 1);
 }
 
-/// A refusal before the ticks the lane cannot answer (the writer's): the runner stops at once, the batch open, nothing run again,
-/// halved or ejected (461 T109, the ruling on `ask:lane-T301`).
+// A refusal before the ticks the lane cannot answer (the writer's): the runner stops at once, the batch open, nothing run again,
+// halved or ejected (461 T109, the ruling on `ask:lane-T301`).
 #[test]
 fn a_refusal_before_the_ticks_the_lane_cannot_answer_stops_the_runner_with_the_batch_open() {
     let w = world("lane-run-ticks-writer");
@@ -270,9 +270,9 @@ fn a_refusal_before_the_ticks_the_lane_cannot_answer_stops_the_runner_with_the_b
     assert!(open(&w).open());
 }
 
-/// Batch 462-10 attempt 2 (`l7r-lane/attempts/462-10-2.log`): a first-pass row naming its task, ejected `red` as repair r15 - a
-/// refusal is routed to its builder with its own command (`why` `refusal`), never a red, never a pin, however often it comes back. Its
-/// row owes the open tooling fix AND more (468 T164: the fix alone is an ordering wait, `snapshot/held_out.rs`).
+// Batch 462-10 attempt 2 (`l7r-lane/attempts/462-10-2.log`): a first-pass row naming its task, ejected `red` as repair r15 - a
+// refusal is routed to its builder with its own command (`why` `refusal`), never a red, never a pin, however often it comes back. Its
+// row owes the open tooling fix AND more (468 T164: the fix alone is an ordering wait, `snapshot/held_out.rs`).
 #[test]
 fn a_first_pass_row_naming_a_task_is_routed_as_a_refusal_never_a_red_or_a_pin() {
     let w = world("lane-run-refusal");
@@ -306,8 +306,8 @@ fn a_first_pass_row_naming_a_task_is_routed_as_a_refusal_never_a_red_or_a_pin() 
     assert!(!w.common.join("asked").exists());
 }
 
-/// 463 T051, the develop branch layout: the hold's `main` is `origin/main` as the coordinator's tree, a linked
-/// worktree, reads it, so the held change is put off while it stands and formed again once it moves - today's behavior.
+// 463 T051, the develop branch layout: the hold's `main` is `origin/main` as the coordinator's tree, a linked
+// worktree, reads it, so the held change is put off while it stands and formed again once it moves - today's behavior.
 #[test]
 fn in_the_new_layout_a_held_change_is_put_off_against_origin_main_read_in_the_coordinator_s_tree() {
     let w = world("lane-run-hold-layout");
@@ -335,8 +335,8 @@ fn in_the_new_layout_a_held_change_is_put_off_against_origin_main_read_in_the_co
     assert_eq!(batches(&w)[2], json!([shas[0]]));
 }
 
-/// Batch lane-216 attempt 1's end (`l7r-lane/attempts/lane-216-1.log`, 2026-12-05), cut: every gate it named green, then `make land`'s
-/// own re-check of the green-gate stamp refused (`land/long_runs.rs`).
+// Batch lane-216 attempt 1's end (`l7r-lane/attempts/lane-216-1.log`, 2026-12-05), cut: every gate it named green, then `make land`'s
+// own re-check of the green-gate stamp refused (`land/long_runs.rs`).
 const STAMP: &str = "hooks-test: 0 guard suites green, 39 unchanged since they last went green (35 kept across a fix-up, not run on the fixed code; no hooks stamp written)
 land: the gates it named are green, but the green-gate stamp still refuses - nothing landed:
 gate-stamp: refusing to push code that no green gate has seen (constitution Principle XIII):
@@ -347,9 +347,9 @@ gate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'
 make: *** [Makefile:786: land] Error 1
 ";
 
-/// 468 T218, batch lane-216 attempt 1 (code 2, `red` []): the stamp's refusal after green gates is the lane's own red - named on the
-/// `run` line by its stale area, the runner stopped with the batch open, nothing halved or ejected - where it was read as a red the
-/// record does not hold, halved, and 068f7e80e9 ejected as r259 under `red in  on 468 T210`.
+// 468 T218, batch lane-216 attempt 1 (code 2, `red` []): the stamp's refusal after green gates is the lane's own red - named on the
+// `run` line by its stale area, the runner stopped with the batch open, nothing halved or ejected - where it was read as a red the
+// record does not hold, halved, and 068f7e80e9 ejected as r259 under `red in  on 468 T210`.
 #[test]
 fn a_stamp_refusal_after_green_gates_is_the_lane_s_own_red_and_stops_the_runner_with_the_batch_open(
 ) {
@@ -374,17 +374,17 @@ fn a_stamp_refusal_after_green_gates_is_the_lane_s_own_red_and_stops_the_runner_
     assert!(open(&w).open());
 }
 
-/// Batch lane-348 attempt 1's end (`l7r-lane/attempts/lane-348-1.log`, 2026-12-08), cut: every gate green, then the landing's wait
-/// for the claims round ran out (`land`'s `claims_wait.rs`, `claims_stop_line`).
+// Batch lane-348 attempt 1's end (`l7r-lane/attempts/lane-348-1.log`, 2026-12-08), cut: every gate green, then the landing's wait
+// for the claims round ran out (`land`'s `claims_wait.rs`, `claims_stop_line`).
 const CLAIMS: &str = "hooks-test: 0 guard suites green, 38 unchanged since they last went green
 land: waiting for the claims round before the push - uncommitted changes: M docs/guidance/maps/building-programs/part-2.md
 land: the gates are green, but the claims round did not finish in 20 min - nothing landed: uncommitted changes: M docs/guidance/maps/building-programs/part-2.md
 make: *** [Makefile:822: land] Error 2
 ";
 
-/// 477 T239, batch lane-348 attempt 1 (code 2, `red` []): the claims round's stop after green gates is said as such - its line,
-/// what it owes and the session's commands - the runner stopped with the batch open, nothing halved, bisected or ejected, where it
-/// was read as `red in ` and bisected to 250701bec0 as "a flaky red?".
+// 477 T239, batch lane-348 attempt 1 (code 2, `red` []): the claims round's stop after green gates is said as such - its line,
+// what it owes and the session's commands - the runner stopped with the batch open, nothing halved, bisected or ejected, where it
+// was read as `red in ` and bisected to 250701bec0 as "a flaky red?".
 #[test]
 fn a_claims_round_stop_after_green_gates_is_said_as_such_and_never_bisected() {
     let w = world("lane-run-claims");

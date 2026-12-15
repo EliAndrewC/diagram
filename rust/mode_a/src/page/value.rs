@@ -1,17 +1,17 @@
-//! What the page writer's Python did with a value `json.load` made (feature 449 T150): `float()` of it, `for x in v or []`, `x, y = p`,
-//! `q[0]`, and `min`/`max` over a list - each failing as the Python failed.
-//!
-//! Research: plumbing - NONE
+// What the page writer's Python did with a value `json.load` made (feature 449 T150): `float()` of it, `for x in v or []`, `x, y = p`,
+// `q[0]`, and `min`/`max` over a list - each failing as the Python failed.
+//
+// Research: plumbing - NONE
 
 use l7r_gate_research::Error;
 use serde_json::Value;
 
 use crate::py::{iterate, max, min, type_name};
 
-/// `float(v)`.
-///
-/// # Errors
-/// Python's `ValueError` for text that is no number, `TypeError` naming the type for anything but a number, a bool or text.
+// `float(v)`.
+//
+// # Errors
+// Python's `ValueError` for text that is no number, `TypeError` naming the type for anything but a number, a bool or text.
 pub fn float_of(v: &Value) -> Result<f64, Error> {
     match v {
         Value::String(s) => crate::py::float(s),
@@ -27,10 +27,10 @@ pub fn float_of(v: &Value) -> Result<f64, Error> {
     }
 }
 
-/// What `for x in v or []` walks: nothing for an absent or falsy value, else the value's items.
-///
-/// # Errors
-/// A truthy value that is not iterable.
+// What `for x in v or []` walks: nothing for an absent or falsy value, else the value's items.
+//
+// # Errors
+// A truthy value that is not iterable.
 pub fn items(v: Option<&Value>) -> Result<Vec<Value>, Error> {
     match v {
         Some(v) if l7r_shared::pyjson::truthy(v) => iterate(v),
@@ -38,10 +38,10 @@ pub fn items(v: Option<&Value>) -> Result<Vec<Value>, Error> {
     }
 }
 
-/// `x, y = p`.
-///
-/// # Errors
-/// A value that is not iterable, or does not hold exactly two items.
+// `x, y = p`.
+//
+// # Errors
+// A value that is not iterable, or does not hold exactly two items.
 pub fn unpack2(p: &Value) -> Result<(Value, Value), Error> {
     let mut all = iterate(p).map_err(|_| {
         Error::new(
@@ -65,10 +65,10 @@ pub fn unpack2(p: &Value) -> Result<(Value, Value), Error> {
     }
 }
 
-/// `q[i]` of a list, a string or a dict.
-///
-/// # Errors
-/// An index past the end, a dict without the key, or a value that cannot be indexed.
+// `q[i]` of a list, a string or a dict.
+//
+// # Errors
+// An index past the end, a dict without the key, or a value that cannot be indexed.
 pub fn index(q: &Value, i: usize) -> Result<Value, Error> {
     let out_of_range = |what: &str| Error::new("IndexError", format!("{what} index out of range"));
     match q {
@@ -89,7 +89,7 @@ pub fn index(q: &Value, i: usize) -> Result<Value, Error> {
     }
 }
 
-/// `(min(values), max(values))` as Python's: the first of equals kept.
+// `(min(values), max(values))` as Python's: the first of equals kept.
 #[must_use]
 pub fn span(values: &[f64]) -> (f64, f64) {
     let lo = values.iter().copied().reduce(min).unwrap_or(f64::NAN);

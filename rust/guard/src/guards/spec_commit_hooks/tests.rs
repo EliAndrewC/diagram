@@ -1,4 +1,4 @@
-//! The decider over a real repository (`tests/hooks/test-spec-commit-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a real repository (`tests/hooks/test-spec-commit-hooks.sh`, replayed through the shim, is the verdict).
 // GUARD_EDIT_OK: 467 T32 - the spec-commit guard's tests
 
 use std::path::Path;
@@ -27,7 +27,7 @@ fn git(dir: &str, args: &[&str]) {
     assert!(ask(Path::new("/"), "git", &all, "").ok(), "git {args:?}");
 }
 
-/// A clone with two features' specs and a code file, committed clean.
+// A clone with two features' specs and a code file, committed clean.
 fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
@@ -271,9 +271,9 @@ fn the_parts_read_as_git_spells_them() {
     assert_eq!(GUARD.name, "spec-commit-hooks");
 }
 
-/// The readers' remaining branches (lane-74's fix-up r118: no test reached them): a piece shlex cannot split, a `git` with no
-/// subcommand, an option before `-m` and a `--` before it, a pathspec after `--`, a directory named outside any repository, the
-/// guard's entry, a held agent's command that commits nothing, and a refusal past ten paths with no message given.
+// The readers' remaining branches (lane-74's fix-up r118: no test reached them): a piece shlex cannot split, a `git` with no
+// subcommand, an option before `-m` and a `--` before it, a pathspec after `--`, a directory named outside any repository, the
+// guard's entry, a held agent's command that commits nothing, and a refusal past ten paths with no message given.
 #[test]
 fn the_readers_remaining_branches() {
     assert!(commits("echo 'unclosed", "/w").is_empty());
@@ -309,13 +309,13 @@ fn the_readers_remaining_branches() {
     assert!(text.contains("-- specs/467-*/ dev/extra.md\n"), "{text}");
 }
 
-/// A British word of the table, built so this file carries none bare (the push's delta check reads it).
+// A British word of the table, built so this file carries none bare (the push's delta check reads it).
 fn british(stem: &str) -> String {
     format!("{stem}{}r", "ou")
 }
 
-/// 477 T512: 488's pass copies were committed by a spec cycle with British spellings in its own prose (three, in pass notes), and
-/// `make quick` failed lane-467 on them.
+// 477 T512: 488's pass copies were committed by a spec cycle with British spellings in its own prose (three, in pass notes), and
+// `make quick` failed lane-467 on them.
 #[test]
 fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
     let r = repo("style");

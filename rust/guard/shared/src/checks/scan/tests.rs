@@ -1,5 +1,5 @@
-//! The stream against the whole-string read it replaced (451 T508): the same answer on every fixture at every chunk size, UTF-8
-//! checked as `read_to_string` checked it, one chunk held, the read stopped early only on a no.
+// The stream against the whole-string read it replaced (451 T508): the same answer on every fixture at every chunk size, UTF-8
+// checked as `read_to_string` checked it, one chunk held, the read stopped early only on a no.
 
 use std::cell::Cell;
 use std::io::{Cursor, Read};
@@ -9,7 +9,7 @@ use super::{after_first, found, held_after, holds, snaps, CHUNK};
 const HOLDS: &[u8] = b"\"plan_holds\":";
 const SNAPS: &[u8] = b"\"plan_snaps\"";
 
-/// The prefilters as they were before T508, the oracle: the whole file read into a string, a failed read no.
+// The prefilters as they were before T508, the oracle: the whole file read into a string, a failed read no.
 fn old(state: &[u8]) -> (bool, bool) {
     let Ok(text) = std::str::from_utf8(state) else {
         return (false, false);
@@ -71,7 +71,7 @@ fn the_stream_answers_as_the_whole_string_did_at_every_chunk_size() {
     }
 }
 
-/// A reader that counts what it is asked for and gives.
+// A reader that counts what it is asked for and gives.
 struct Counted<'a> {
     inner: Cursor<&'a [u8]>,
     widest: &'a Cell<usize>,
@@ -105,7 +105,7 @@ fn the_read_holds_one_chunk_and_stops_early_only_on_a_no() {
     }
 }
 
-/// A reader that gives what it holds and then fails.
+// A reader that gives what it holds and then fails.
 struct Failing<'a>(Cursor<&'a [u8]>);
 
 impl Read for Failing<'_> {

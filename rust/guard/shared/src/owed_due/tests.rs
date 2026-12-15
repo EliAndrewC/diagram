@@ -1,4 +1,4 @@
-//! The due rule moved from the escalation guard's `owed.rs` (its own tests still pin it there) and the open items due at a moment.
+// The due rule moved from the escalation guard's `owed.rs` (its own tests still pin it there) and the open items due at a moment.
 
 use serde_json::json;
 
@@ -16,7 +16,7 @@ fn a_date_is_the_gm_s_and_a_time_is_utc() {
     assert_eq!(stamp(86_400 + 61), "1970-01-02T00:01:01Z");
 }
 
-/// The knob `L7R_OWED_UTC_OFFSET_HOURS` moves the GM's clock; a value that is no number leaves the convention's -5.
+// The knob `L7R_OWED_UTC_OFFSET_HOURS` moves the GM's clock; a value that is no number leaves the convention's -5.
 #[test]
 fn the_offset_knob_overrides_and_a_bad_value_keeps_the_convention() {
     crate::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");

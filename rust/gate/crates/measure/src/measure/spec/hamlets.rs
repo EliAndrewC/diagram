@@ -1,9 +1,9 @@
-//! Feature 261's four measures of the pool hamlets (feature 449 T139, from `specs/261-northwest-wind-by-default/measure/board_well.py`,
-//! `brook_turn.py`, `fixtures_and_board.py` and `row_spread.py`, `ask:449-phase3-remainder` Q4).
-//!
-//! Each reads `pool/hamlets/<m>/<m>.json` from the working directory, or the old skill directory's where the working directory has no
-//! `pool/hamlets` (the Python's fallback, kept: its `--rev` form names that path too). A JSON number stays the int or float Python read,
-//! because `round(x, 1)` of an int prints `5` and of a float `5.0`; the arithmetic is Python's, `math.hypot` and float `%` included.
+// Feature 261's four measures of the pool hamlets (feature 449 T139, from `specs/261-northwest-wind-by-default/measure/board_well.py`,
+// `brook_turn.py`, `fixtures_and_board.py` and `row_spread.py`, `ask:449-phase3-remainder` Q4).
+//
+// Each reads `pool/hamlets/<m>/<m>.json` from the working directory, or the old skill directory's where the working directory has no
+// `pool/hamlets` (the Python's fallback, kept: its `--rev` form names that path too). A JSON number stays the int or float Python read,
+// because `round(x, 1)` of an int prints `5` and of a float `5.0`; the arithmetic is Python's, `math.hypot` and float `%` included.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use super::Ran;
 const OLD_POOL: &str = ".claude/skills/diagram/pool/hamlets";
 const MAPS: [&str; 5] = ["inashiro", "kashikawa", "kuwabata", "mizuguchi", "sawada"];
 
-/// A number as Python holds what `json.loads` made of it: an int (a bool among them) or a float.
+// A number as Python holds what `json.loads` made of it: an int (a bool among them) or a float.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Num {
     Int(i128),
@@ -45,7 +45,7 @@ impl Num {
         }
     }
 
-    /// `a * b`, exact for ints as Python's are; past what an i128 holds the floats' product, a divergence no map reaches.
+    // `a * b`, exact for ints as Python's are; past what an i128 holds the floats' product, a divergence no map reaches.
     fn mul(self, o: Self) -> Self {
         match (self, o) {
             (Self::Int(a), Self::Int(b)) => a
@@ -62,7 +62,7 @@ impl Num {
         }
     }
 
-    /// `round(x, 1)`: an int unchanged, a float to one place.
+    // `round(x, 1)`: an int unchanged, a float to one place.
     fn round1(self) -> String {
         match self {
             Self::Int(i) => i.to_string(),
@@ -70,7 +70,7 @@ impl Num {
         }
     }
 
-    /// `round(x)`: half to even, an int.
+    // `round(x)`: half to even, an int.
     #[expect(
         clippy::cast_possible_truncation,
         reason = "Python's round() of a coordinate, an int"
@@ -95,7 +95,7 @@ fn num(v: &Value) -> Result<Num, Raised> {
     }
 }
 
-/// `v[key]`: a dict's value, the Python's `KeyError` or `TypeError` otherwise.
+// `v[key]`: a dict's value, the Python's `KeyError` or `TypeError` otherwise.
 fn at<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     match v {
         Value::Object(m) => m.get(key).ok_or_else(|| format!("KeyError: {}", repr(key))),
@@ -103,7 +103,7 @@ fn at<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     }
 }
 
-/// `v.get(key)`; anything but a dict the Python's `AttributeError`.
+// `v.get(key)`; anything but a dict the Python's `AttributeError`.
 fn get<'a>(v: &'a Value, key: &str) -> Result<Option<&'a Value>, Raised> {
     match v {
         Value::Object(m) => Ok(m.get(key)),
@@ -111,8 +111,8 @@ fn get<'a>(v: &'a Value, key: &str) -> Result<Option<&'a Value>, Raised> {
     }
 }
 
-/// `for x in v`: a list's items; an empty dict or string none. A dict's keys or a string's characters are text every use of them here
-/// refuses, so a non-empty one is the failure the Python reached a line later.
+// `for x in v`: a list's items; an empty dict or string none. A dict's keys or a string's characters are text every use of them here
+// refuses, so a non-empty one is the failure the Python reached a line later.
 fn items(v: &Value) -> Result<&[Value], Raised> {
     match v {
         Value::Array(a) => Ok(a),
@@ -122,7 +122,7 @@ fn items(v: &Value) -> Result<&[Value], Raised> {
     }
 }
 
-/// `v[-1]`.
+// `v[-1]`.
 fn last(v: &Value) -> Result<&Value, Raised> {
     match v {
         Value::Array(a) => a
@@ -132,7 +132,7 @@ fn last(v: &Value) -> Result<&Value, Raised> {
     }
 }
 
-/// A point's `[0]` and `[1]`.
+// A point's `[0]` and `[1]`.
 fn xy(v: &Value) -> Result<(Num, Num), Raised> {
     match v {
         Value::Array(a) if a.len() >= 2 => Ok((num(&a[0])?, num(&a[1])?)),
@@ -153,9 +153,9 @@ fn load(cwd: &Path, m: &str) -> Result<Value, Raised> {
     serde_json::from_str(&read_text(&path)?).map_err(|e| format!("JSONDecodeError: {e}"))
 }
 
-/// `math.hypot(x, y)` as `CPython` computes it (`vector_norm`: lossless scaling and squaring, compensated sums and a differential
-/// correction), not the C library's `hypot`, which differed from it in the last place on 1,760 of 300,000 pairs of map coordinates
-/// (observed 2026-11-13, method: `ctypes` libm `hypot` against `math.hypot` in Python 3.14.4, `scratchpad/t139/`).
+// `math.hypot(x, y)` as `CPython` computes it (`vector_norm`: lossless scaling and squaring, compensated sums and a differential
+// correction), not the C library's `hypot`, which differed from it in the last place on 1,760 of 300,000 pairs of map coordinates
+// (observed 2026-11-13, method: `ctypes` libm `hypot` against `math.hypot` in Python 3.14.4, `scratchpad/t139/`).
 fn hypot(x: f64, y: f64) -> f64 {
     let (x, y) = (x.abs(), y.abs());
     let max = x.max(y);
@@ -187,7 +187,7 @@ fn hypot(x: f64, y: f64) -> f64 {
     h / scale
 }
 
-/// `frexp(x)[1]` of a positive finite float: `x = m * 2**e` with `0.5 <= m < 1`, a subnormal scaled up by `2**54` first.
+// `frexp(x)[1]` of a positive finite float: `x = m * 2**e` with `0.5 <= m < 1`, a subnormal scaled up by `2**54` first.
 fn frexp_exponent(x: f64) -> i32 {
     let biased = i32::try_from((x.to_bits() >> 52) & 0x7ff).unwrap_or(0);
     if biased == 0 {
@@ -197,7 +197,7 @@ fn frexp_exponent(x: f64) -> i32 {
     }
 }
 
-/// `ldexp(1.0, k)` for `-1074 <= k <= 1023`, built from its bits so no product rounds or underflows on the way.
+// `ldexp(1.0, k)` for `-1074 <= k <= 1023`, built from its bits so no product rounds or underflows on the way.
 fn pow2(k: i32) -> f64 {
     if k >= -1022 {
         f64::from_bits(u64::try_from(k + 1023).unwrap_or(0) << 52)
@@ -206,12 +206,12 @@ fn pow2(k: i32) -> f64 {
     }
 }
 
-/// `math.degrees(x)`: `x * (180.0 / pi)`, the constant computed as `CPython` computes it.
+// `math.degrees(x)`: `x * (180.0 / pi)`, the constant computed as `CPython` computes it.
 fn degrees(x: f64) -> f64 {
     x * (180.0 / std::f64::consts::PI)
 }
 
-/// Python's float `x % m` for a positive `m`: the sign of the divisor.
+// Python's float `x % m` for a positive `m`: the sign of the divisor.
 fn py_mod(x: f64, m: f64) -> f64 {
     let r = x % m;
     if r == 0.0 {
@@ -223,8 +223,8 @@ fn py_mod(x: f64, m: f64) -> f64 {
     }
 }
 
-/// `l7r-gate measure spec 261 board-well <map>...`: the recorded `meta.kosatsuba_well_ft` beside the drawn board's distance to its
-/// nearest well.
+// `l7r-gate measure spec 261 board-well <map>...`: the recorded `meta.kosatsuba_well_ft` beside the drawn board's distance to its
+// nearest well.
 pub(super) fn board_well(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     for m in maps {
         let map = load(cwd, m)?;
@@ -247,7 +247,7 @@ pub(super) fn board_well(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-/// `l7r-gate measure spec 261 brook-turn <map>...`: the sharpest turn, in degrees, at any vertex of each map's recorded brook.
+// `l7r-gate measure spec 261 brook-turn <map>...`: the sharpest turn, in degrees, at any vertex of each map's recorded brook.
 pub(super) fn brook_turn(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     for m in maps {
         let map = load(cwd, m)?;
@@ -273,7 +273,7 @@ pub(super) fn brook_turn(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-/// `cross(p, q, a, b)`: whether segment p-q (a fixture to its house) properly crosses lane segment a-b.
+// `cross(p, q, a, b)`: whether segment p-q (a fixture to its house) properly crosses lane segment a-b.
 fn cross(start: (Num, Num), end: (Num, Num), lane_a: (Num, Num), lane_b: (Num, Num)) -> bool {
     let o = |from: (Num, Num), to: (Num, Num), at: (Num, Num)| {
         to.0.sub(from.0)
@@ -286,8 +286,8 @@ fn cross(start: (Num, Num), end: (Num, Num), lane_a: (Num, Num), lane_b: (Num, N
             .negative()
 }
 
-/// Whether a fixture's line to its house crosses any lane, the lanes read as the Python's generator read them: each lane's points only
-/// while no earlier segment crossed.
+// Whether a fixture's line to its house crosses any lane, the lanes read as the Python's generator read them: each lane's points only
+// while no earlier segment crossed.
 fn across(map: &Value, of: &Value, r: &Value) -> Result<bool, Raised> {
     for lane in items(at(map, "lanes")?)? {
         let pts: &[Value] = match at(lane, "pts")? {
@@ -306,8 +306,8 @@ fn across(map: &Value, of: &Value, r: &Value) -> Result<bool, Raised> {
     Ok(false)
 }
 
-/// `l7r-gate measure spec 261 fixtures-and-board`: per pool hamlet, homestead plots, fixtures and persimmons across a lane from their
-/// house, unseated fixtures, the board's seat. The Python ran its five maps whatever it was given, so arguments are taken and ignored.
+// `l7r-gate measure spec 261 fixtures-and-board`: per pool hamlet, homestead plots, fixtures and persimmons across a lane from their
+// house, unseated fixtures, the board's seat. The Python ran its five maps whatever it was given, so arguments are taken and ignored.
 pub(super) fn fixtures_and_board(cwd: &Path, out: &mut String) -> Ran {
     let empty = Value::Array(Vec::new());
     for m in MAPS {
@@ -339,7 +339,7 @@ pub(super) fn fixtures_and_board(cwd: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-/// Runs of sorted values whose neighbors lie within 40 ft, each of three or more as `(count, spread)`.
+// Runs of sorted values whose neighbors lie within 40 ft, each of three or more as `(count, spread)`.
 fn groups(values: &[Value]) -> Result<String, Raised> {
     let mut vals = values.iter().map(num).collect::<Result<Vec<_>, _>>()?;
     vals.sort_by(|a, b| {
@@ -367,8 +367,8 @@ fn groups(values: &[Value]) -> Result<String, Raised> {
     Ok(format!("[{}]", shown.join(", ")))
 }
 
-/// `l7r-gate measure spec 261 row-spread [--rev <sha>] <map>...`: the farmhouses grouped into rows by y and columns by x, each group of
-/// three or more with its spread in feet (the settlement review's measure of a lattice: ranks of 5 ft or less).
+// `l7r-gate measure spec 261 row-spread [--rev <sha>] <map>...`: the farmhouses grouped into rows by y and columns by x, each group of
+// three or more with its spread in feet (the settlement review's measure of a lattice: ranks of 5 ft or less).
 pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
     let (rev, maps) = match args.first().map(String::as_str) {
         Some("--rev") => (

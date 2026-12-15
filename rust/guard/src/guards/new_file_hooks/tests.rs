@@ -1,4 +1,4 @@
-//! The decider over a fixture mirror and clone (`tests/hooks/test-new-file-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture mirror and clone (`tests/hooks/test-new-file-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::Path;
 
@@ -12,7 +12,7 @@ const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary";
 const REGISTRY: &str = "research/sources/010-works-cited";
 const QUESTIONS: &str = "research/questions";
 
-/// A mirror with one clone, an old file in each directory, and one reservation.
+// A mirror with one clone, an old file in each directory, and one reservation.
 fn world(tag: &str) -> crate::shared::tempdir::Held<String> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-newfile-{tag}"));

@@ -1,6 +1,6 @@
-//! 470 T107, RED FIRST: a marked builder's dispatch names the builder's own defined agent (`builder_brief::AGENT`, 470 T103), which
-//! loads no CLAUDE.md; sent as `general-purpose`, `claude` or no type it loads both (27,859 bytes) and is refused, naming the type.
-//! Before it only a note of `make builder-brief` asked for the type, so every refusal below passed.
+// 470 T107, RED FIRST: a marked builder's dispatch names the builder's own defined agent (`builder_brief::AGENT`, 470 T103), which
+// loads no CLAUDE.md; sent as `general-purpose`, `claude` or no type it loads both (27,859 bytes) and is refused, naming the type.
+// Before it only a note of `make builder-brief` asked for the type, so every refusal below passed.
 
 use serde_json::json;
 

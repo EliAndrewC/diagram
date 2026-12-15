@@ -1,7 +1,7 @@
-//! The re-file's BY THE LANE'S REPAIR rule (feature 471 T23): a line of a repair's work moved to the feature its entry in
-//! `l7r-lane/repairs.jsonl` names - the shapes of 2026-12-02: a repair builder's lines the writer filed by feature.json's fallback
-//! under 464 and 474 with the bare task its brief named (`Repair r56: T605's sha256 reds`, 462's T605), and the hand-in's own
-//! `Phase` lines booked to the repair's id (`r87`) in 461's log.
+// The re-file's BY THE LANE'S REPAIR rule (feature 471 T23): a line of a repair's work moved to the feature its entry in
+// `l7r-lane/repairs.jsonl` names - the shapes of 2026-12-02: a repair builder's lines the writer filed by feature.json's fallback
+// under 464 and 474 with the bare task its brief named (`Repair r56: T605's sha256 reds`, 462's T605), and the hand-in's own
+// `Phase` lines booked to the repair's id (`r87`) in 461's log.
 
 use std::path::Path;
 
@@ -30,7 +30,7 @@ fn rows(path: &Path) -> Vec<String> {
         .collect()
 }
 
-/// An agent's tool line of agent `by` (none: the main session's), booked to `task`, marked as the writer's fallback.
+// An agent's tool line of agent `by` (none: the main session's), booked to `task`, marked as the writer's fallback.
 fn line(id: &str, by: &str, task: &str, make: &str) -> String {
     let by = if by.is_empty() {
         String::new()

@@ -1,4 +1,4 @@
-//! The units a map not current hides, on scratch repositories (451 T164): the stale engine named, the last drawing's new elements named.
+// The units a map not current hides, on scratch repositories (451 T164): the stale engine named, the last drawing's new elements named.
 
 use std::path::PathBuf;
 
@@ -6,8 +6,8 @@ use super::super::super::tests::{commit, compound, hamlet, put, repo, sh};
 use super::super::all_owed;
 use super::*;
 
-/// RED FIRST (451 T164): a Mode A binary older than its sources left every compound not current, and the problem said only "not current"
-/// - the 449 T289 bundle's genkan units dropped with no word of the engine or of them. Now the line names the engine and the units.
+// RED FIRST (451 T164): a Mode A binary older than its sources left every compound not current, and the problem said only "not current"
+// - the 449 T289 bundle's genkan units dropped with no word of the engine or of them. Now the line names the engine and the units.
 #[test]
 fn a_stale_engine_is_named_with_the_units_it_hides() {
     let r = repo("hidden-stale");
@@ -33,7 +33,7 @@ fn a_stale_engine_is_named_with_the_units_it_hides() {
     assert!(line.contains(said), "{line}");
 }
 
-/// A hamlet not current whose record keeps no census shows no units, and its unclassed ink is no element.
+// A hamlet not current whose record keeps no census shows no units, and its unclassed ink is no element.
 #[test]
 fn a_hamlet_with_no_census_hides_what_it_cannot_show() {
     let r = repo("hidden-hamlet");
@@ -51,7 +51,7 @@ fn a_hamlet_with_no_census_hides_what_it_cannot_show() {
     assert!(last_drawing(&Folder::from(folder)).is_empty());
 }
 
-/// Each engine is asked once a run; a folder no engine draws asks none.
+// Each engine is asked once a run; a folder no engine draws asks none.
 #[test]
 fn each_engine_is_asked_once() {
     struct Counted(std::rc::Rc<std::cell::Cell<u32>>);

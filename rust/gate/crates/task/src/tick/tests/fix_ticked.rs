@@ -1,15 +1,15 @@
-//! 477 T204, read from the tracked rows since 486 T16 (plan D8): a round-arbiter fix pending on a task ticked in the tree is done
-//! there, and one pending on an open task is done once that task ticks - nothing written by the tick.
+// 477 T204, read from the tracked rows since 486 T16 (plan D8): a round-arbiter fix pending on a task ticked in the tree is done
+// there, and one pending on an open task is done once that task ticks - nothing written by the tick.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tick;
 use crate::tests::{ask, repo, root_of};
 
-/// RED FIRST (477 T204; ask:ticks-blocked-pending-fix, 2026-12-08): a round-arbiter fix made and pending on another feature's task
-/// whose box is ticked in THIS tree - 477 T187's, [x] in the clone's tasks-done.md alone - holds no tick of its home. One pending on
-/// a task still open (477 T175, `ask:t13-chain-split`) holds the tick until that task ticks. Since 486 T16 the pending state is the
-/// row in the home's log, read in the tree the tick judges: neither tick writes a row, and the log stands as it was.
+// RED FIRST (477 T204; ask:ticks-blocked-pending-fix, 2026-12-08): a round-arbiter fix made and pending on another feature's task
+// whose box is ticked in THIS tree - 477 T187's, [x] in the clone's tasks-done.md alone - holds no tick of its home. One pending on
+// a task still open (477 T175, `ask:t13-chain-split`) holds the tick until that task ticks. Since 486 T16 the pending state is the
+// row in the home's log, read in the tree the tick judges: neither tick writes a row, and the log stands as it was.
 #[test]
 fn a_fix_pending_on_a_task_ticked_here_holds_no_tick() {
     let dir = repo("fix-ticked");

@@ -1,4 +1,4 @@
-//! The reader alone, on transcripts written here (the context-cap guard's own tests drive it through the hook).
+// The reader alone, on transcripts written here (the context-cap guard's own tests drive it through the hook).
 
 use std::path::PathBuf;
 
@@ -10,7 +10,7 @@ use super::{
 };
 use crate::tempdir::TempDir;
 
-/// An assistant row of one model call whose context is `tokens`.
+// An assistant row of one model call whose context is `tokens`.
 fn call(tokens: u64) -> String {
     json!({"type": "assistant", "message": {"id": "msg_x", "usage": {
         "input_tokens": 2, "cache_read_input_tokens": tokens - 102, "cache_creation_input_tokens": 100, "output_tokens": 50}}})
@@ -62,9 +62,9 @@ fn the_context_is_the_last_assistant_rows_usage() {
     assert_eq!(usage_of(b"{\"type\": \"assistant\"}"), None);
 }
 
-/// A real advisor-carrying row's usage (a builder's of 2026-11-20, `agent-a8dade2aa6a99c5dd.jsonl` row 132, its counts alone): the
-/// top level sums the builder's own two `message` iterations, 149,686 before the advisor call and 151,198 after it, to 300,884;
-/// the `advisor_message` iteration's 140,114 is in neither (451 T68, measured 2026-11-21 on all 581 such rows of the session).
+// A real advisor-carrying row's usage (a builder's of 2026-11-20, `agent-a8dade2aa6a99c5dd.jsonl` row 132, its counts alone): the
+// top level sums the builder's own two `message` iterations, 149,686 before the advisor call and 151,198 after it, to 300,884;
+// the `advisor_message` iteration's 140,114 is in neither (451 T68, measured 2026-11-21 on all 581 such rows of the session).
 fn advisor_row() -> serde_json::Value {
     json!({"type": "assistant", "message": {"id": "msg_a", "usage": {
         "input_tokens": 4, "cache_creation_input_tokens": 3045, "cache_read_input_tokens": 297_835, "output_tokens": 982,
@@ -78,9 +78,9 @@ fn advisor_row() -> serde_json::Value {
              "type": "message"}]}}})
 }
 
-/// RED FIRST (451 T68): a row carrying an advisor call is read as the builder's own last iteration, 151,198, not the top level's
-/// 300,884 that refused 33 of the cap's 34 refusals since T12; a row with no `iterations`, none of type `message`, or a last own
-/// iteration of zero is read at its top level; the call's cost (`call_of`, the event log's `tok`) stays the top level's.
+// RED FIRST (451 T68): a row carrying an advisor call is read as the builder's own last iteration, 151,198, not the top level's
+// 300,884 that refused 33 of the cap's 34 refusals since T12; a row with no `iterations`, none of type `message`, or a last own
+// iteration of zero is read at its top level; the call's cost (`call_of`, the event log's `tok`) stays the top level's.
 #[test]
 fn an_advisor_rows_context_is_the_builders_own_last_iteration() {
     let adv = advisor_row().to_string();
@@ -126,8 +126,8 @@ fn a_call_is_its_ids_and_its_four_counts() {
     assert_eq!(call_of(b"no usage here"), None);
 }
 
-/// A builder's brief is its transcript's first row's text, a string or the first text block of a list; empty where the file will not
-/// read (470 T06's reader; lane-74's fix-up r118: no test of this crate reached it).
+// A builder's brief is its transcript's first row's text, a string or the first text block of a list; empty where the file will not
+// read (470 T06's reader; lane-74's fix-up r118: no test of this crate reached it).
 #[test]
 fn a_brief_is_the_first_rows_text() {
     let d = TempDir::new("context-brief");
@@ -145,8 +145,8 @@ fn a_brief_is_the_first_rows_text() {
     assert_eq!(brief(&own), "");
 }
 
-/// A headless session's transcript (`claude -p`, 468 T92) opens with rows carrying no `message` (the session's owner, the queue's
-/// operations, measured 2026-12-02 on the scratchpad probes' sdk-cli transcripts): its brief is the first row that carries one.
+// A headless session's transcript (`claude -p`, 468 T92) opens with rows carrying no `message` (the session's owner, the queue's
+// operations, measured 2026-12-02 on the scratchpad probes' sdk-cli transcripts): its brief is the first row that carries one.
 #[test]
 fn a_headless_transcripts_brief_is_its_first_message_row() {
     let d = TempDir::new("context-brief-headless");
@@ -170,8 +170,8 @@ fn a_headless_transcripts_brief_is_its_first_message_row() {
     assert_eq!(brief(&own), "");
 }
 
-/// THE BUILDER BEHIND A CALL (468 T92): a subagent's id and its own transcript; a session the lane's runner started (`lane`) with no
-/// `agent_id`, its session id and the session's transcript, only where its first prompt holds a `BUILDER-BRIEF` marker.
+// THE BUILDER BEHIND A CALL (468 T92): a subagent's id and its own transcript; a session the lane's runner started (`lane`) with no
+// `agent_id`, its session id and the session's transcript, only where its first prompt holds a `BUILDER-BRIEF` marker.
 #[test]
 fn a_headless_lane_builder_is_known_by_its_marker_and_its_first_prompt() {
     let d = TempDir::new("context-headless");

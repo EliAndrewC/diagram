@@ -1,16 +1,16 @@
-//! The review ledger's measured table and what one review run cost (features 294, 371, 375; ported from `scripts/reviews/ledger_lint.py`
-//! and `review_cost.py` by feature 449 T83, `ask:449-T83-scope`).
-//!
-//! WHY (feature 294, spec US7: "a review row without cost, class or check is refused at commit"). The ledger answered "is the review
-//! pulling its weight" by impression: 7 of 133 settlement-review rows recorded a wall time, none a token count, and the "author had
-//! missed?" column went empty from 2026-09-27 (research R0). From feature 294 on a review pass is a row of the MEASURED table
-//! (`MEASURED_HEADING`), whose cells a script can total (`make review-census`): the check that ran, the finding's class, and the run's
-//! wall time and tokens copied from `make review-cost AGENT=<id>` (`cost`).
-//!
-//! WHY HERE, IN THE GUARD (feature 449 T83, the port's one decision the ruling left open): the guards log every check's pass with its cost
-//! cells (`checks::passes`), refuse a commit of a short row (`ledger_hooks`) and read a review's rows (`escalation_hooks`), and the guard
-//! crate cannot depend on the gate's. One implementation (FR-003) therefore lives here, the guards call it in process, and the gate's
-//! `l7r-gate reviews ledger-lint`, `review-cost` and `ledger-owed` build on it, as T89 reused the guard's `at_rev`.
+// The review ledger's measured table and what one review run cost (features 294, 371, 375; ported from `scripts/reviews/ledger_lint.py`
+// and `review_cost.py` by feature 449 T83, `ask:449-T83-scope`).
+//
+// WHY (feature 294, spec US7: "a review row without cost, class or check is refused at commit"). The ledger answered "is the review
+// pulling its weight" by impression: 7 of 133 settlement-review rows recorded a wall time, none a token count, and the "author had
+// missed?" column went empty from 2026-09-27 (research R0). From feature 294 on a review pass is a row of the MEASURED table
+// (`MEASURED_HEADING`), whose cells a script can total (`make review-census`): the check that ran, the finding's class, and the run's
+// wall time and tokens copied from `make review-cost AGENT=<id>` (`cost`).
+//
+// WHY HERE, IN THE GUARD (feature 449 T83, the port's one decision the ruling left open): the guards log every check's pass with its cost
+// cells (`checks::passes`), refuse a commit of a short row (`ledger_hooks`) and read a review's rows (`escalation_hooks`), and the guard
+// crate cannot depend on the gate's. One implementation (FR-003) therefore lives here, the guards call it in process, and the gate's
+// `l7r-gate reviews ledger-lint`, `review-cost` and `ledger-owed` build on it, as T89 reused the guard's `at_rev`.
 
 pub mod cost;
 pub mod folder;
@@ -22,11 +22,11 @@ use fancy_regex::Regex;
 use crate::checks::reply::py_lines;
 use crate::py_text::{repr, strip};
 
-/// The measured table's heading: the rows under it, up to the next `## `, are the ones a script totals.
+// The measured table's heading: the rows under it, up to the next `## `, are the ones a script totals.
 pub const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)";
-/// The checks a row may name - the five map reviews (feature 294's occasions) and the record and plan checks the ledger also logs:
-/// `intro-check` (feature 311), `impl-drift` (feature 316), `work-budget` (feature 443 T05), and every agent that judges the work
-/// (feature 371, spec round 2: the three modal checks and `source-filter`).
+// The checks a row may name - the five map reviews (feature 294's occasions) and the record and plan checks the ledger also logs:
+// `intro-check` (feature 311), `impl-drift` (feature 316), `work-budget` (feature 443 T05), and every agent that judges the work
+// (feature 371, spec round 2: the three modal checks and `source-filter`).
 pub const CHECKS: [&str; 25] = [
     "building-review",
     "entry-drift",
@@ -56,10 +56,10 @@ pub const CHECKS: [&str; 25] = [
     "translation-check",
     "work-budget",
 ];
-/// A finding's class, in the sorted order the refusal lists them.
+// A finding's class, in the sorted order the refusal lists them.
 const CLASSES: [&str; 4] = ["geometric", "judgment", "nothing", "paperwork"];
 const MISSED: [&str; 3] = ["yes", "no", "-"];
-/// The table's columns, in order.
+// The table's columns, in order.
 pub const COLUMNS: [&str; 10] = [
     "date",
     "check",
@@ -72,7 +72,7 @@ pub const COLUMNS: [&str; 10] = [
     "wall",
     "tokens",
 ];
-/// Feature 375 FR-007: a row written from the rule's day on says in its `acted on` whether its finding is disposed or left for the GM.
+// Feature 375 FR-007: a row written from the rule's day on says in its `acted on` whether its finding is disposed or left for the GM.
 const RULE_FROM: &str = "2026-10-11";
 
 fn re(pattern: &str) -> Regex {
@@ -81,8 +81,8 @@ fn re(pattern: &str) -> Regex {
 
 static WALL: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+ s$"));
 static TOKENS: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+k in \(\d+k cached\) / [\d.]+k out$"));
-/// Feature 375 FR-007: what a row's `acted on` says - DISPOSED (fixed, verified, accepted with a reason, filed as a row, or nothing
-/// because nothing was found) or OPEN (left for the GM). Only an open finding owes `escalation-check`.
+// Feature 375 FR-007: what a row's `acted on` says - DISPOSED (fixed, verified, accepted with a reason, filed as a row, or nothing
+// because nothing was found) or OPEN (left for the GM). Only an open finding owes `escalation-check`.
 static DISPOSED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(fix|fixed|rewritten|reworded|amended|applied|verified|accepted|filed|found row|redrawn|recorded|corrected|retired|moved|withdrawn|answered)\b",
@@ -96,7 +96,7 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// A whole row's cell under `column`; "" for a column the table does not have.
+// A whole row's cell under `column`; "" for a column the table does not have.
 #[must_use]
 pub fn cell<'a>(cells: &'a [String], column: &str) -> &'a str {
     COLUMNS
@@ -106,7 +106,7 @@ pub fn cell<'a>(cells: &'a [String], column: &str) -> &'a str {
         .map_or("", String::as_str)
 }
 
-/// True when a review row's findings are all disposed, false when one is left for the GM, none when the words say neither (`disposed`).
+// True when a review row's findings are all disposed, false when one is left for the GM, none when the words say neither (`disposed`).
 #[must_use]
 pub fn disposed(cells: &[String]) -> Option<bool> {
     let acted = strip(cell(cells, "acted on"));
@@ -120,7 +120,7 @@ pub fn disposed(cells: &[String]) -> Option<bool> {
     hit(&DISPOSED, acted).then_some(true)
 }
 
-/// (line number, cells) of every data row under the measured table's heading (`measured_rows`).
+// (line number, cells) of every data row under the measured table's heading (`measured_rows`).
 #[must_use]
 pub fn measured_rows(text: &str) -> Vec<(usize, Vec<String>)> {
     measured_cells(text)
@@ -129,8 +129,8 @@ pub fn measured_rows(text: &str) -> Vec<(usize, Vec<String>)> {
         .collect()
 }
 
-/// [`measured_rows`], each cell borrowed from `text` (477 T336): a reader that keys every row of the 4.3 MB ledger (a commit's notice,
-/// `ledger-owed --brief`) copied each cell and each line's pipe-free copy, 208M of its 1.26G instructions (callgrind, 2026-12-09).
+// [`measured_rows`], each cell borrowed from `text` (477 T336): a reader that keys every row of the 4.3 MB ledger (a commit's notice,
+// `ledger-owed --brief`) copied each cell and each line's pipe-free copy, 208M of its 1.26G instructions (callgrind, 2026-12-09).
 #[must_use]
 pub fn measured_cells(text: &str) -> Vec<(usize, Vec<&str>)> {
     let lines = py_lines(text);
@@ -159,9 +159,9 @@ pub fn measured_cells(text: &str) -> Vec<(usize, Vec<&str>)> {
     out
 }
 
-/// A table's rule or a blank row: the line, its pipes dropped and stripped, all dashes and spaces (`strip(line.replace("|",
-/// "")) == all '-' or ' '`), read without the copy (477 T336). Another space than ' ' passes only at either end, where the strip
-/// drops it: one after a dash is outside the rule if a dash follows it.
+// A table's rule or a blank row: the line, its pipes dropped and stripped, all dashes and spaces (`strip(line.replace("|",
+// "")) == all '-' or ' '`), read without the copy (477 T336). Another space than ' ' passes only at either end, where the strip
+// drops it: one after a dash is outside the rule if a dash follows it.
 fn rule(line: &str) -> bool {
     let (mut dashed, mut odd) = (false, false);
     for c in line.chars().filter(|c| *c != '|') {
@@ -176,7 +176,7 @@ fn rule(line: &str) -> bool {
     true
 }
 
-/// Each measured row short of a cell, by line (`problems`).
+// Each measured row short of a cell, by line (`problems`).
 #[must_use]
 pub fn problems(text: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -224,9 +224,9 @@ pub fn problems(text: &str) -> Vec<String> {
     out
 }
 
-/// Whether every row of `check` among the whole rows after the first `from` (`int(from or 0)`, a negative one counted from the end as a
-/// slice counts) disposes of its findings, and there is at least one: the escalation guard's question of a review it armed (feature 375).
-/// A `from` `int()` refuses answers no, as the Python's raise did.
+// Whether every row of `check` among the whole rows after the first `from` (`int(from or 0)`, a negative one counted from the end as a
+// slice counts) disposes of its findings, and there is at least one: the escalation guard's question of a review it armed (feature 375).
+// A `from` `int()` refuses answers no, as the Python's raise did.
 #[must_use]
 pub fn disposed_since(text: &str, check: &str, from: &str) -> bool {
     let Some(from) = (if from.is_empty() {

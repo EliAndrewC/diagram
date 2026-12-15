@@ -1,14 +1,14 @@
-//! THE MD-SIZE BAR AT A HAND-IN ONTO `staging` (477 T411, RN-190). WHY: a builder's first tier runs no md-size (its checks are
-//! `make builder-checks`, `make quick` the lane's), so a .md a builder grew past the bar was first refused at the lane, after the work
-//! was done: lane-382 (`rust/gate/crates/lane/CLAUDE.md`, 477 T151 ejected) and 483 T25 (the quiz's own files), each a repair or a
-//! hand split and a lane round, about 20 to 60 minutes (2026-12-10 to -12). `l7r-gate check md-size`, the lane's own rule, is asked
-//! here in process over the .md files the work touches against the base it was applied onto - after the plan, the open tasks and the
-//! request rolled over (`plan.rs`), so what stands refused is a file no tool rolls, refused in the writer's tree.
+// THE MD-SIZE BAR AT A HAND-IN ONTO `staging` (477 T411, RN-190). WHY: a builder's first tier runs no md-size (its checks are
+// `make builder-checks`, `make quick` the lane's), so a .md a builder grew past the bar was first refused at the lane, after the work
+// was done: lane-382 (`rust/gate/crates/lane/CLAUDE.md`, 477 T151 ejected) and 483 T25 (the quiz's own files), each a repair or a
+// hand split and a lane round, about 20 to 60 minutes (2026-12-10 to -12). `l7r-gate check md-size`, the lane's own rule, is asked
+// here in process over the .md files the work touches against the base it was applied onto - after the plan, the open tasks and the
+// request rolled over (`plan.rs`), so what stands refused is a file no tool rolls, refused in the writer's tree.
 
 use super::Asked;
 
-/// The refusal `l7r-gate check md-size --base <base>` gives the work in its tree - its own lines, each naming the file and how to
-/// bring it within the bar - and the re-run; none where it is clean.
+// The refusal `l7r-gate check md-size --base <base>` gives the work in its tree - its own lines, each naming the file and how to
+// bring it within the bar - and the re-run; none where it is clean.
 pub(super) fn refusal(asked: &Asked) -> Option<String> {
     let args = ["md-size", "--base", asked.base].map(str::to_owned);
     let said = l7r_gate_checks::checks::cli(&args, asked.tree);
@@ -22,8 +22,8 @@ mod tests {
     use super::super::tests::pool;
     use super::{refusal, Asked};
 
-    /// RED FIRST (477 T411): a .md no tool rolls grown past the bar by the work is refused at the hand-in with md-size's own line;
-    /// one within the bar is not.
+    // RED FIRST (477 T411): a .md no tool rolls grown past the bar by the work is refused at the hand-in with md-size's own line;
+    // one within the bar is not.
     #[test]
     fn a_non_rolling_md_the_work_grows_past_the_bar_is_refused_at_the_hand_in() {
         let (_dir, _root, tree) = pool("hand-in-md-size");

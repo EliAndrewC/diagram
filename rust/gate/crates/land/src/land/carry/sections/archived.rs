@@ -1,18 +1,18 @@
-//! A SECTION ONE SIDE ARCHIVED, THE OTHER EDITED (477 T501): [`super::merged_with`] leaves it out of the merged plan and hands back
-//! the open side's words, which go into the archive part that holds the section - `specs/<feature>/archive/plan-done/<n>-...md`,
-//! or an older feature's `plan-done.md` - so the edit is kept where the section now lives and the merge never stops for it.
-//!
-//! WHICH SIDE ARCHIVED: the side whose commit's archive holds MORE copies of the heading as a line than the other side's - one
-//! where the other holds none, or a reopened task's second copy beside the older one both hold. Equal counts archive nothing.
-//!
-//! THE MERGES THAT ASK IT: the carry's plan rule (`carry.rs`'s `ruled`: the hand-in, `make file-staged`, `--merge-main`) and
-//! `pull_archive.rs` in a work tree ([`by_section`]); the fast track's merge-tree (`fast_track/spec_files.rs`: the promotion's
-//! merge under `staging`, a filing's lay onto `develop`) on the tree it writes ([`in_tree`]), after its archive parts are settled.
-//!
-//! WHAT THE PART TAKES: nothing where its copy says what the open side does; the open side's words where its copy is the base's;
-//! else both sides' changes against the base merged by words (`carry/words.rs`), and where those overlap, or the base held no
-//! copy, the open side's words - the copy that went on changing after the tick froze the part's. The part's own tail (its blank
-//! lines, the marker before the next section) is kept.
+// A SECTION ONE SIDE ARCHIVED, THE OTHER EDITED (477 T501): [`super::merged_with`] leaves it out of the merged plan and hands back
+// the open side's words, which go into the archive part that holds the section - `specs/<feature>/archive/plan-done/<n>-...md`,
+// or an older feature's `plan-done.md` - so the edit is kept where the section now lives and the merge never stops for it.
+//
+// WHICH SIDE ARCHIVED: the side whose commit's archive holds MORE copies of the heading as a line than the other side's - one
+// where the other holds none, or a reopened task's second copy beside the older one both hold. Equal counts archive nothing.
+//
+// THE MERGES THAT ASK IT: the carry's plan rule (`carry.rs`'s `ruled`: the hand-in, `make file-staged`, `--merge-main`) and
+// `pull_archive.rs` in a work tree ([`by_section`]); the fast track's merge-tree (`fast_track/spec_files.rs`: the promotion's
+// merge under `staging`, a filing's lay onto `develop`) on the tree it writes ([`in_tree`]), after its archive parts are settled.
+//
+// WHAT THE PART TAKES: nothing where its copy says what the open side does; the open side's words where its copy is the base's;
+// else both sides' changes against the base merged by words (`carry/words.rs`), and where those overlap, or the base held no
+// copy, the open side's words - the copy that went on changing after the tick froze the part's. The part's own tail (its blank
+// lines, the marker before the next section) is kept.
 
 use std::path::Path;
 
@@ -20,11 +20,11 @@ use super::super::words::{self, Prose};
 use super::super::{feature_dir, git};
 use super::{marker, merged_with, named, same_words, split, unmarked, Carried, Whose};
 
-/// The part's `text` with the section `carried` names holding its open words (the module's doc), or `None` where it is unchanged
-/// or holds no such section.
-///
-/// # Errors
-/// A part holding one heading twice.
+// The part's `text` with the section `carried` names holding its open words (the module's doc), or `None` where it is unchanged
+// or holds no such section.
+//
+// # Errors
+// A part holding one heading twice.
 pub(in crate::land) fn into_part(text: &str, carried: &Carried) -> Result<Option<String>, String> {
     let (opening, mut sections) = split(text)
         .map_err(|head| format!("an archive part holds the heading {} twice", named(&head)))?;
@@ -61,7 +61,7 @@ pub(in crate::land) fn into_part(text: &str, carried: &Carried) -> Result<Option
     Ok(Some(out))
 }
 
-/// The archive files of the feature directory `dir` (`specs/<feature>/`), as pathspecs.
+// The archive files of the feature directory `dir` (`specs/<feature>/`), as pathspecs.
 fn archive(dir: &str) -> [String; 2] {
     [
         format!("{dir}archive/plan-done"),
@@ -69,8 +69,8 @@ fn archive(dir: &str) -> [String; 2] {
     ]
 }
 
-/// `git grep -F -e <head>` with `flags` over `dir`'s archive at `at` (a commit or tree; none: the work tree): its lines, none
-/// where nothing matches.
+// `git grep -F -e <head>` with `flags` over `dir`'s archive at `at` (a commit or tree; none: the work tree): its lines, none
+// where nothing matches.
 fn grep(
     root: &Path,
     at: Option<&str>,
@@ -93,13 +93,13 @@ fn grep(
     }
 }
 
-/// How many lines of `rev`'s archive of `dir` are the heading `head`, a longer heading it begins aside.
+// How many lines of `rev`'s archive of `dir` are the heading `head`, a longer heading it begins aside.
 fn count(root: &Path, rev: &str, dir: &str, head: &str) -> Result<usize, String> {
     let out = grep(root, Some(rev), dir, head, "-h")?;
     Ok(out.lines().filter(|l| l.trim_end() == head).count())
 }
 
-/// The ask [`merged_with`] takes, on two commits: did `whose` side archive `head` (the module's doc)?
+// The ask [`merged_with`] takes, on two commits: did `whose` side archive `head` (the module's doc)?
 fn asked<'a>(
     root: &'a Path,
     clone: &'a str,
@@ -115,8 +115,8 @@ fn asked<'a>(
     }
 }
 
-/// The archive file of `dir` at `at` (none: the work tree) holding the heading `head` as a line, the last by name - a part after
-/// an older feature's `plan-done.md`.
+// The archive file of `dir` at `at` (none: the work tree) holding the heading `head` as a line, the last by name - a part after
+// an older feature's `plan-done.md`.
 fn holding(
     root: &Path,
     at: Option<&str>,
@@ -142,12 +142,12 @@ fn holding(
     ))
 }
 
-/// The plan file `path` merged by section from `sides` (the base, the clone's, the builder's) in the working tree `root`, the
-/// clone's commit `clone` and the builder's `builder` asked which archived a section, each section one archived carried into
-/// its part there and that part staged (the module's doc).
-///
-/// # Errors
-/// The rule's stop, a git call that fails, or an archived section whose part the tree lacks.
+// The plan file `path` merged by section from `sides` (the base, the clone's, the builder's) in the working tree `root`, the
+// clone's commit `clone` and the builder's `builder` asked which archived a section, each section one archived carried into
+// its part there and that part staged (the module's doc).
+//
+// # Errors
+// The rule's stop, a git call that fails, or an archived section whose part the tree lacks.
 pub(in crate::land) fn by_section(
     root: &Path,
     path: &str,
@@ -174,11 +174,11 @@ pub(in crate::land) fn by_section(
     Ok(text)
 }
 
-/// [`merged_with`] on the plan file `path`'s three texts (the base, the clone's, the builder's), the commits `clone` and
-/// `builder` asked which archived a section - for [`in_tree`] to carry after.
-///
-/// # Errors
-/// The rule's stop, or a git call that fails.
+// [`merged_with`] on the plan file `path`'s three texts (the base, the clone's, the builder's), the commits `clone` and
+// `builder` asked which archived a section - for [`in_tree`] to carry after.
+//
+// # Errors
+// The rule's stop, or a git call that fails.
 pub(in crate::land) fn of_commits(
     root: &Path,
     path: &str,
@@ -196,11 +196,11 @@ pub(in crate::land) fn of_commits(
     merged
 }
 
-/// Each of `carried` (the sections a merge of the plan file `path` archived) into its part in the tree `of`: each part changed,
-/// `(mode, path, text)`, for the caller to write into its tree.
-///
-/// # Errors
-/// A git call that fails, or an archived section whose part the tree lacks.
+// Each of `carried` (the sections a merge of the plan file `path` archived) into its part in the tree `of`: each part changed,
+// `(mode, path, text)`, for the caller to write into its tree.
+//
+// # Errors
+// A git call that fails, or an archived section whose part the tree lacks.
 pub(in crate::land) fn in_tree(
     root: &Path,
     of: &str,

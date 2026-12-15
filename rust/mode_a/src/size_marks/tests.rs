@@ -1,11 +1,11 @@
-//! Its unit tests (feature 449 T174).
-//!
-//! Research:
-//!     its tests - NONE: tests, deciding nothing about a building
+// Its unit tests (feature 449 T174).
+//
+// Research:
+//     its tests - NONE: tests, deciding nothing about a building
 
 use super::{mark_rows, render, untabled_kinds, MarkRow};
 
-/// Every figure below is `CPython` 3.14.4's on the same sheet.
+// Every figure below is `CPython` 3.14.4's on the same sheet.
 const SHEET: &str = r#"<svg><g data-kind="road" stroke-width="4.5px"><path d="M 10 10 L 40 50 L 41 52"/></g><circle cx="50" cy="50" r="7.3" data-kind="tree"/><circle cx="1" cy="1" r="1" data-kind="-"/><circle cx="2" cy="2" r="1"/><rect x="1" y="1" width="0" height="4" data-kind="flat"/><rect x="1" y="1" width="3" height="4" data-kind="box"/><g data-kind="landing"><rect x="1" y="1" width="3" height="3" data-kind="steps"/></g><text x="1" y="1" data-kind="alcove">a</text><rect x="1" y="1" width="2" height="2" data-kind="-"/></svg>"#;
 
 #[test]

@@ -1,4 +1,4 @@
-//! The cross-links (feature 449 T144; each expected value `xref.py`'s on the same record, 2026-11-16).
+// The cross-links (feature 449 T144; each expected value `xref.py`'s on the same record, 2026-11-16).
 
 use super::{link, pairs, Pair};
 use crate::fixture::record;

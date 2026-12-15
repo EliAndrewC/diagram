@@ -1,12 +1,12 @@
-//! A pool hamlet's spec, read from its `<name>.spec.json` (feature 444 T42, plan D5): the fields the deleted `HamletSpec` took
-//! that the stages through the cut read, nothing else.
-//!
-//! Research:
-//!     the spec - NONE: the driver's input, each value the GM's or the pool map's own
+// A pool hamlet's spec, read from its `<name>.spec.json` (feature 444 T42, plan D5): the fields the deleted `HamletSpec` took
+// that the stages through the cut read, nothing else.
+//
+// Research:
+//     the spec - NONE: the driver's input, each value the GM's or the pool map's own
 
 use std::collections::BTreeMap;
 
-/// One value of the spec's flat JSON: a string, a number, null, or (for `pins`) an object of strings.
+// One value of the spec's flat JSON: a string, a number, null, or (for `pins`) an object of strings.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Str(String),
@@ -15,17 +15,17 @@ pub enum Value {
     Obj(BTreeMap<String, String>),
 }
 
-/// The spec.
-///
-/// Research:
-///     the spec - NONE: the record's type
+// The spec.
+//
+// Research:
+//     the spec - NONE: the record's type
 #[derive(Debug, Clone, Default)]
 pub struct Spec {
     pub name: String,
     pub seed: i64,
     pub households: u32,
     pub down_deg: Option<f64>,
-    /// The water's bearing where the hamlet declares one, else its fall's (`plan::plan`).
+    // The water's bearing where the hamlet declares one, else its fall's (`plan::plan`).
     pub water_flow: Option<f64>,
     pub windward: Option<String>,
     pub water_sink: Option<String>,
@@ -39,7 +39,7 @@ pub struct Spec {
     pub pins: BTreeMap<String, String>,
 }
 
-/// Why a spec could not be read.
+// Why a spec could not be read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpecError(pub String);
 
@@ -152,10 +152,10 @@ impl Reader<'_> {
     }
 }
 
-/// Every key of a flat JSON object and its value.
-///
-/// # Errors
-/// When the text is not a flat object of strings, numbers, nulls and string-valued objects.
+// Every key of a flat JSON object and its value.
+//
+// # Errors
+// When the text is not a flat object of strings, numbers, nulls and string-valued objects.
 pub fn object(text: &str) -> Result<BTreeMap<String, Value>, SpecError> {
     let mut r = Reader {
         s: text.as_bytes(),
@@ -188,10 +188,10 @@ fn text(v: Option<&Value>) -> Option<String> {
     }
 }
 
-/// Whether a water bearing `flow` runs within a strict 90 degrees of the fall `fall` (degrees), as 0054 requires of a declared one.
-///
-/// Research:
-///     the water within 90 degrees of the fall - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a declared bearing diverges from the land's fall by a strict under 90 degrees
+// Whether a water bearing `flow` runs within a strict 90 degrees of the fall `fall` (degrees), as 0054 requires of a declared one.
+//
+// Research:
+//     the water within 90 degrees of the fall - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a declared bearing diverges from the land's fall by a strict under 90 degrees
 #[must_use]
 pub fn follows(flow: f64, fall: f64) -> bool {
     let d = (flow - fall).rem_euclid(360.0);
@@ -209,13 +209,13 @@ fn int(v: Option<&Value>) -> Option<i64> {
     }
 }
 
-/// The spec from its JSON text.
-///
-/// # Errors
-/// When the text is not an object, or `name` or `seed` is missing, or `households` lies outside 10-20.
-///
-/// Research:
-///     households at a hamlet's size - GUESS: the hamlet tier's ten to twenty households, the deleted `HamletSpec`'s bounds, 15 unless the spec says; no page sets the tier's bounds
+// The spec from its JSON text.
+//
+// # Errors
+// When the text is not an object, or `name` or `seed` is missing, or `households` lies outside 10-20.
+//
+// Research:
+//     households at a hamlet's size - GUESS: the hamlet tier's ten to twenty households, the deleted `HamletSpec`'s bounds, 15 unless the spec says; no page sets the tier's bounds
 pub fn parse(text_in: &str) -> Result<Spec, SpecError> {
     let o = object(text_in)?;
     let name = text(o.get("name")).ok_or_else(|| SpecError("`name` is required".into()))?;

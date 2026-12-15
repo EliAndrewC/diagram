@@ -1,27 +1,27 @@
-//! THE CORRECTNESS TIER'S RUNNER IS THE BUILD OF THE LANE'S TREE (461 T184; the lane runner's rule, 461 T153, `runner.rs`'s doc):
-//! the tier's runner is spawned through the lane's tree's launcher, and a landing that changes the lane's own code moves that tree
-//! and rebuilds its tool while the runner goes on as the binary before it. WHY: the runner started 2026-11-29T03:06Z ran that build
-//! for two hours - 461 T137's ejection, T180's tripwire and T182's hook-suite selection, all on main by 05:15Z, never ran in it, and
-//! check-20 to check-22 went red with nothing ejected until it was stopped and started by hand at ~05:20Z.
-//!
-//! So before each step ([`outrun`]) the runner compares its build's id (`L7R_GATE_BUILD`) with the lane tree's tool, through the
-//! lane runner's own comparison ([`crate::runner::tool_moved`]: the launcher run to build where stale, waited for, the ids compared,
-//! between its `rebuild` and `rebuilt` lines, 470 T134, [`crate::runner::tool_moved_said`]); where they differ it writes its `stop`
-//! line saying so and replaces itself, `exec(3)`, with the tree's launcher as the tier's runner ([`exec_live`]), its pid, process group and lock kept - the lock's descriptor handed down (`runner::LOCK_FD`).
-//!
-//! It asks only where it costs nothing to the lane and reads landed code: never while the lane's tree is held (`tree_lock`: a batch
-//! or a start writing it - the tree then holds carried, unlanded code - the ask put off to the next poll), never under a standing
-//! hold (a hand landing writes the tree), never where origin/main does not hold the tree's HEAD (an open batch's carry, its lock let
-//! go while the batch waits for its review or its fix-up: the ask put off, the HEAD not marked seen; lane-22's review, f31), and
-//! once a HEAD of the tree: the launcher rewrites the id only when it rebuilds, which a
-//! move of the tree's HEAD comes before. A build that FAILS leaves the runner on its own build (the lane's runner, which serves
-//! the tree, refuses its batch and says why): this tier writes neither main nor the lane's tree, so its snapshots go on.
+// THE CORRECTNESS TIER'S RUNNER IS THE BUILD OF THE LANE'S TREE (461 T184; the lane runner's rule, 461 T153, `runner.rs`'s doc):
+// the tier's runner is spawned through the lane's tree's launcher, and a landing that changes the lane's own code moves that tree
+// and rebuilds its tool while the runner goes on as the binary before it. WHY: the runner started 2026-11-29T03:06Z ran that build
+// for two hours - 461 T137's ejection, T180's tripwire and T182's hook-suite selection, all on main by 05:15Z, never ran in it, and
+// check-20 to check-22 went red with nothing ejected until it was stopped and started by hand at ~05:20Z.
+//
+// So before each step ([`outrun`]) the runner compares its build's id (`L7R_GATE_BUILD`) with the lane tree's tool, through the
+// lane runner's own comparison ([`crate::runner::tool_moved`]: the launcher run to build where stale, waited for, the ids compared,
+// between its `rebuild` and `rebuilt` lines, 470 T134, [`crate::runner::tool_moved_said`]); where they differ it writes its `stop`
+// line saying so and replaces itself, `exec(3)`, with the tree's launcher as the tier's runner ([`exec_live`]), its pid, process group and lock kept - the lock's descriptor handed down (`runner::LOCK_FD`).
+//
+// It asks only where it costs nothing to the lane and reads landed code: never while the lane's tree is held (`tree_lock`: a batch
+// or a start writing it - the tree then holds carried, unlanded code - the ask put off to the next poll), never under a standing
+// hold (a hand landing writes the tree), never where origin/main does not hold the tree's HEAD (an open batch's carry, its lock let
+// go while the batch waits for its review or its fix-up: the ask put off, the HEAD not marked seen; lane-22's review, f31), and
+// once a HEAD of the tree: the launcher rewrites the id only when it rebuilds, which a
+// move of the tree's HEAD comes before. A build that FAILS leaves the runner on its own build (the lane's runner, which serves
+// the tree, refuses its batch and says why): this tier writes neither main nor the lane's tree, so its snapshots go on.
 
 use std::path::{Path, PathBuf};
 
 use crate::runner::{tool_moved_said, Moved};
 
-/// The lane's tree, the pool's lane entry: the tree whose launcher spawned this runner (`runner::runner_exe`).
+// The lane's tree, the pool's lane entry: the tree whose launcher spawned this runner (`runner::runner_exe`).
 pub(super) fn lane_tree(common: &Path) -> Option<PathBuf> {
     l7r_shared::builder_pool::read_all(common)
         .into_iter()
@@ -29,8 +29,8 @@ pub(super) fn lane_tree(common: &Path) -> Option<PathBuf> {
         .map(|t| t.tree)
 }
 
-/// BEFORE A STEP, IS THIS RUNNER STILL THE LANE TREE'S BUILD (the module's doc)? `own` is its build's id, `seen` the tree's HEAD
-/// it last asked at (set here once asked). `Some` where the tree's tool moved.
+// BEFORE A STEP, IS THIS RUNNER STILL THE LANE TREE'S BUILD (the module's doc)? `own` is its build's id, `seen` the tree's HEAD
+// it last asked at (set here once asked). `Some` where the tree's tool moved.
 pub(super) fn outrun(
     common: &Path,
     tree: Option<&Path>,
@@ -81,14 +81,14 @@ pub(super) fn outrun(
         .flatten()
 }
 
-/// This process replaced by the tier's runner of `launcher` (`check::argv`'s words), the lock's descriptor `fd` handed down: it
-/// returns only where that failed.
+// This process replaced by the tier's runner of `launcher` (`check::argv`'s words), the lock's descriptor `fd` handed down: it
+// returns only where that failed.
 pub(super) fn exec_live(launcher: &Path, common: &Path, fd: i32) -> std::io::Error {
     crate::runner::exec_words(&super::argv(launcher, common), fd)
 }
 
-/// The runner replaced by the tier's runner of `launcher` through `exec`, the lock's descriptor left open across it and named to
-/// the new image; an `exec` that fails is a second `stop` line saying so, the lock let go, and the runner's end (exit 1).
+// The runner replaced by the tier's runner of `launcher` through `exec`, the lock's descriptor left open across it and named to
+// the new image; an `exec` that fails is a second `stop` line saying so, the lock let go, and the runner's end (exit 1).
 pub(super) fn go_on(
     common: &Path,
     pid: u32,

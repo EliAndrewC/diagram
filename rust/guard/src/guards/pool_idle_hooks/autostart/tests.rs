@@ -1,5 +1,5 @@
-//! RED FIRST (477 T488, owed #251): nothing started the coordinator's watchdog at a session's start - the coordinator's own session
-//! starts it and is woken by its wake; every other session, a lock held, a stop and a refusal start or wake nothing.
+// RED FIRST (477 T488, owed #251): nothing started the coordinator's watchdog at a session's start - the coordinator's own session
+// starts it and is woken by its wake; every other session, a lock held, a stop and a refusal start or wake nothing.
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the watchdog started at session start, its cases
 
 use std::path::{Path, PathBuf};
@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::{answer, cli, coordinator_tree, stand_by, GATE_VAR, STANDBY_VAR};
 use crate::shared::tempdir::TempDir;
 
-/// A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
+// A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-watchdog-start-{tag}"));
     let coord = dir.path().join("c");
@@ -69,7 +69,7 @@ fn a_wake_reaches_the_session_and_a_stop_a_refusal_or_an_error_is_silent() {
     }
 }
 
-/// A stand-in for the gate at `path`: it prints its args, its directory and the session id it was handed, exit 0.
+// A stand-in for the gate at `path`: it prints its args, its directory and the session id it was handed, exit 0.
 fn stub(path: &Path) {
     // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160, repair r538)
     crate::guards::write_executable(
@@ -108,7 +108,7 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
 }
 
-/// A tree the registry names that is gone is compared as written (it cannot be resolved), so it holds no session's tree.
+// A tree the registry names that is gone is compared as written (it cannot be resolved), so it holds no session's tree.
 #[test]
 fn a_gone_tree_the_registry_names_holds_no_session() {
     let (dir, coord, _builder) = world("gone");
@@ -119,7 +119,7 @@ fn a_gone_tree_the_registry_names_holds_no_session() {
     assert_eq!(coordinator_tree(&start(&coord), false), None);
 }
 
-/// The entry that runs it: a `SessionStart` hook of the project's settings, `asyncRewake`, so its exit 2 wakes the session.
+// The entry that runs it: a `SessionStart` hook of the project's settings, `asyncRewake`, so its exit 2 wakes the session.
 #[test]
 fn a_session_start_entry_runs_it_with_async_rewake() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/settings.json");
@@ -142,9 +142,9 @@ fn a_session_start_entry_runs_it_with_async_rewake() {
 }
 
 // GUARD_EDIT_OK: feature 477 T515 - the watchdog restarted at each Stop, its case
-/// RED FIRST (477 T515): the watchdog exits once it has woken the session, and only `SessionStart` started it - on 2026-12-14 it
-/// was down from 01:25Z, so nothing flagged three runner builders hung from ~04:10Z. A `Stop` entry of the project's settings
-/// runs the same start, `asyncRewake`, and a `Stop` input starts the watchdog as a session's start does.
+// RED FIRST (477 T515): the watchdog exits once it has woken the session, and only `SessionStart` started it - on 2026-12-14 it
+// was down from 01:25Z, so nothing flagged three runner builders hung from ~04:10Z. A `Stop` entry of the project's settings
+// runs the same start, `asyncRewake`, and a `Stop` input starts the watchdog as a session's start does.
 #[test]
 fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/settings.json");
@@ -176,8 +176,8 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
 }
 
 // GUARD_EDIT_OK: feature 477 T569 - the restart's stand-by, its cases
-/// THE STAND-BY (477 T569): a held lock is waited for up to the bound, and only a watchdog that ended on a wake is started again - a
-/// stop, a log with no line or a last line that is no wake (a killed watchdog's own start) is not, nor one still running at the bound.
+// THE STAND-BY (477 T569): a held lock is waited for up to the bound, and only a watchdog that ended on a wake is started again - a
+// stop, a log with no line or a last line that is no wake (a killed watchdog's own start) is not, nor one still running at the bound.
 #[test]
 fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     let (_dir, coord, _builder) = world("standby");

@@ -1,11 +1,11 @@
-//! `workflow-hooks` (feature 383 amendment 7, FR-045; ported from the shell of the same name and `lib/hm_workflow.py`, feature 449 T040): A WORKFLOW CALL IS
-//! HELD TO THE GUARDS ITS AGENTS WOULD MEET AS AGENT CALLS, because no Agent hook fires for an agent a workflow spawns (research R20). An untyped `agent(` is
-//! refused (`GP_OK` with a reason is the escape, its model decided as an ad-hoc Agent call's is: a reading tier named - an untyped stage may only read; a typed ad-hoc call the same, or no model and `SESSION_MODEL:` in the call where its type is measured to inherit, 451 T216, T217); a defined agent of this project runs through the saved `check-wave` workflow; and each unit of
-//! `check-wave` is put through every `PreToolUse` hook an Agent call meets, the first refusal refusing the whole run. A script the
-//! other rules pass has each ad-hoc `agent()` call put through `builder_brief_hooks::dispatched` (451 T360, 470 T116), so a builder sent into a pool
-//! tree from a workflow carries the brief's marker, and goes as the `builder` agent (no model, the one defined type not `GUARDED`), as an Agent dispatch must: its prompt is the call's first argument, read where it
-//! is a string literal or literals joined by `+`, escapes unescaped. NOT read: a prompt held in a variable or built by a call, and a
-//! tree or marker interpolated as `${...}` - such a call passes unseen.
+// `workflow-hooks` (feature 383 amendment 7, FR-045; ported from the shell of the same name and `lib/hm_workflow.py`, feature 449 T040): A WORKFLOW CALL IS
+// HELD TO THE GUARDS ITS AGENTS WOULD MEET AS AGENT CALLS, because no Agent hook fires for an agent a workflow spawns (research R20). An untyped `agent(` is
+// refused (`GP_OK` with a reason is the escape, its model decided as an ad-hoc Agent call's is: a reading tier named - an untyped stage may only read; a typed ad-hoc call the same, or no model and `SESSION_MODEL:` in the call where its type is measured to inherit, 451 T216, T217); a defined agent of this project runs through the saved `check-wave` workflow; and each unit of
+// `check-wave` is put through every `PreToolUse` hook an Agent call meets, the first refusal refusing the whole run. A script the
+// other rules pass has each ad-hoc `agent()` call put through `builder_brief_hooks::dispatched` (451 T360, 470 T116), so a builder sent into a pool
+// tree from a workflow carries the brief's marker, and goes as the `builder` agent (no model, the one defined type not `GUARDED`), as an Agent dispatch must: its prompt is the call's first argument, read where it
+// is a string literal or literals joined by `+`, escapes unescaped. NOT read: a prompt held in a variable or built by a call, and a
+// tree or marker interpolated as `${...}` - such a call passes unseen.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -24,7 +24,7 @@ use crate::shared::state::field;
 use crate::shared::tool::ask;
 use crate::shared::{builder_brief, builder_pool, layout};
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "workflow-hooks",
     events: &["PreToolUse"],
@@ -32,9 +32,9 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The jobs the appended system prompt authorizes a workflow for (`rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal). Not spec-fidelity: its round hook rewrites the
-/// prompt, which a workflow cannot carry. The GM, 2026-10-26: "I also do pre-authorize the translation check as a wave job";
-/// 2026-12-11, of process-format: "yes you may add that to the list" (483 T38).
+// The jobs the appended system prompt authorizes a workflow for (`rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal). Not spec-fidelity: its round hook rewrites the
+// prompt, which a workflow cannot carry. The GM, 2026-10-26: "I also do pre-authorize the translation check as a wave job";
+// 2026-12-11, of process-format: "yes you may add that to the list" (483 T38).
 pub(crate) const WAVE_JOBS: [&str; 17] = [
     "source-applicability",
     "quote-check",
@@ -66,7 +66,7 @@ static AGENT_TYPE: LazyLock<Regex> =
 static NAMES_WAVE: LazyLock<Regex> = LazyLock::new(|| re(r#"['"`]check-wave['"`]"#));
 static MODEL: LazyLock<Regex> = LazyLock::new(|| re(r"\bmodel\s*:\s*"));
 static MODEL_VALUE: LazyLock<Regex> = LazyLock::new(|| re(r#"^(?:(['"`])([\w.-]*)\1|(\S))"#));
-/// `SESSION_MODEL: <reason>` in a call's text - its prompt or a comment (451 T216, `agent_model_hooks`' marker).
+// `SESSION_MODEL: <reason>` in a call's text - its prompt or a comment (451 T216, `agent_model_hooks`' marker).
 static SESSION_MODEL: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\bSESSION_MODEL:[ \t]*([^\n'"`*]*)"#));
 
@@ -74,7 +74,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// The end of a call opened before `from`, its parentheses balanced (quotes and template strings skipped).
+// The end of a call opened before `from`, its parentheses balanced (quotes and template strings skipped).
 fn call_end(script: &[u8], from: usize) -> usize {
     let (mut depth, mut i, mut quote) = (1_usize, from, 0_u8);
     while i < script.len() && depth > 0 {
@@ -97,7 +97,7 @@ fn call_end(script: &[u8], from: usize) -> usize {
     i.min(script.len())
 }
 
-/// The text of each `name(...)` call in a script.
+// The text of each `name(...)` call in a script.
 fn calls(script: &str, name: &str) -> Vec<String> {
     let opening = re(&format!(r"(?<![\w.$]){name}\s*\("));
     let bytes = script.as_bytes();
@@ -108,14 +108,14 @@ fn calls(script: &str, name: &str) -> Vec<String> {
         .collect()
 }
 
-/// A call's `agentType`: its literal, `?` when it is an expression, None when the call names none.
+// A call's `agentType`: its literal, `?` when it is an expression, None when the call names none.
 fn agent_type(call: &str) -> Option<String> {
     let m = AGENT_TYPE.captures(call).ok().flatten()?;
     Some(m.get(2).map_or("?", |g| g.as_str()).to_owned())
 }
 
-/// The call with every string's contents blanked, byte for byte, its quotes kept: where a key of the options stands, apart from a
-/// prompt that only says `model: opus` (451 T216 - a prompt's words named the model, and a correct call was refused).
+// The call with every string's contents blanked, byte for byte, its quotes kept: where a key of the options stands, apart from a
+// prompt that only says `model: opus` (451 T216 - a prompt's words named the model, and a correct call was refused).
 fn strings_blanked(call: &str) -> String {
     let mut quote = 0_u8;
     let mut skip = false;
@@ -142,7 +142,7 @@ fn strings_blanked(call: &str) -> String {
     String::from_utf8(out).unwrap_or_default()
 }
 
-/// A call's `model` option: its literal, `?` when it is an expression, None when the call names none.
+// A call's `model` option: its literal, `?` when it is an expression, None when the call names none.
 fn model_of(call: &str) -> Option<String> {
     let blanked = strings_blanked(call);
     let at = MODEL.find(&blanked).ok().flatten()?.end();
@@ -150,7 +150,7 @@ fn model_of(call: &str) -> Option<String> {
     Some(m.get(2).map_or("?", |g| g.as_str()).to_owned())
 }
 
-/// Does the call carry `SESSION_MODEL:` with a reason that clears the escapes' floor?
+// Does the call carry `SESSION_MODEL:` with a reason that clears the escapes' floor?
 fn session_marked(call: &str) -> bool {
     SESSION_MODEL
         .captures_iter(call)
@@ -167,8 +167,8 @@ fn defined(root: &Path) -> Vec<String> {
         .collect()
 }
 
-/// A refused builder's call as its reader tells it apart: its prompt's first 40 characters, `...` where more follow (message-check,
-/// 2026-11-27: the whole call's 120 characters were a scratch path and a cut token).
+// A refused builder's call as its reader tells it apart: its prompt's first 40 characters, `...` where more follow (message-check,
+// 2026-11-27: the whole call's 120 characters were a scratch path and a cut token).
 fn opening(prompt: &str) -> String {
     let flat = prompt.replace('\n', " ");
     let head: String = flat.chars().take(40).collect();
@@ -186,7 +186,7 @@ fn short(call: &str) -> String {
         .replace('\n', " ")
 }
 
-/// Why an inline or file script is refused, or "".
+// Why an inline or file script is refused, or "".
 fn script_verdict(script: &str, root: &Path) -> String {
     if calls(script, "workflow")
         .iter()
@@ -245,8 +245,8 @@ fn script_verdict(script: &str, root: &Path) -> String {
     .to_owned()
 }
 
-/// The string literal opening at `text[0]` (a quote), unescaped - `\n`, `\t` and an escaped character read as JavaScript reads them, a
-/// template's `${...}` left as written - and the rest of `text` after it; none where `text` opens no literal or the literal is open.
+// The string literal opening at `text[0]` (a quote), unescaped - `\n`, `\t` and an escaped character read as JavaScript reads them, a
+// template's `${...}` left as written - and the rest of `text` after it; none where `text` opens no literal or the literal is open.
 fn literal(text: &str) -> Option<(String, &str)> {
     let quote = text
         .chars()
@@ -267,8 +267,8 @@ fn literal(text: &str) -> Option<(String, &str)> {
     None
 }
 
-/// An `agent(...)` call's prompt, its first argument, where that is a literal or literals joined by `+`; none where it is any other
-/// expression (a variable, a call), which this guard cannot read (451 T360).
+// An `agent(...)` call's prompt, its first argument, where that is a literal or literals joined by `+`; none where it is any other
+// expression (a variable, a call), which this guard cannot read (451 T360).
 fn prompt_of(call: &str) -> Option<String> {
     let mut rest = call[call.find('(')? + 1..].trim_start();
     let mut prompt = String::new();
@@ -282,10 +282,10 @@ fn prompt_of(call: &str) -> Option<String> {
     }
 }
 
-/// What `builder_brief_hooks` says of each ad-hoc `agent()` call whose prompt is a literal (451 T360): a builder sent from a workflow
-/// is held to the marker and to the builder agent's type as an Agent dispatch is (`dispatched`, 470 T116) - any other defined type is
-/// the `GUARDED` rule's. None of the pool's registries is read for
-/// a script that names no clone's tree, no marker and no STOP POINT line.
+// What `builder_brief_hooks` says of each ad-hoc `agent()` call whose prompt is a literal (451 T360): a builder sent from a workflow
+// is held to the marker and to the builder agent's type as an Agent dispatch is (`dispatched`, 470 T116) - any other defined type is
+// the `GUARDED` rule's. None of the pool's registries is read for
+// a script that names no clone's tree, no marker and no STOP POINT line.
 fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
     // a pool tree stands under the resolver's `.clones/` today and `.worktrees/` in the develop branch layout (463 T025, FR-008: a
     // script naming only `.worktrees/` passed unread before it)
@@ -312,7 +312,7 @@ fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
         .collect()
 }
 
-/// The builder-brief rule's answer on a script the other rules passed: its first refusal, each escape logged.
+// The builder-brief rule's answer on a script the other rules passed: its first refusal, each escape logged.
 fn brief_answers(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> {
     let script = script_of(event, ctx);
     // every registry from the resolver's main checkout: the checkout's own (the new layout's) first, then each clone's (463 T004)
@@ -348,7 +348,7 @@ fn brief_answers(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> {
     Vec::new()
 }
 
-/// The `PreToolUse` hook commands an Agent call meets, in order; an entry with no matcher takes every tool, Agent among them.
+// The `PreToolUse` hook commands an Agent call meets, in order; an entry with no matcher takes every tool, Agent among them.
 fn agent_hooks(settings: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(settings).unwrap_or_default();
     let data: Value = serde_json::from_str(&text).unwrap_or_default();
@@ -383,13 +383,13 @@ fn run_id(event: &Event) -> String {
     sha256::hex(input.as_bytes())[..12].to_owned()
 }
 
-/// What this guard needs from outside the call.
+// What this guard needs from outside the call.
 pub(crate) struct Ctx {
     pub(crate) root: PathBuf,
     pub(crate) settings: PathBuf,
 }
 
-/// One prompt the run can launch.
+// One prompt the run can launch.
 struct Launch {
     tag: String,
     kind: String,
@@ -397,7 +397,7 @@ struct Launch {
     label: String,
 }
 
-/// Every prompt a run can launch - each unit, and each verify step it declares - or why the args are refused.
+// Every prompt a run can launch - each unit, and each verify step it declares - or why the args are refused.
 fn launches(args: &Value, kind: &str) -> Result<Vec<Launch>, String> {
     let mut out = Vec::new();
     for (n, u) in args
@@ -447,12 +447,12 @@ fn launches(args: &Value, kind: &str) -> Result<Vec<Launch>, String> {
     Ok(out)
 }
 
-/// A refused run launches nothing: its dispatches the check tracking recorded go. `hm_checks` by path until T048 ports it, on a refused wave alone.
+// A refused run launches nothing: its dispatches the check tracking recorded go. `hm_checks` by path until T048 ports it, on a refused wave alone.
 fn drop_run(event: &Event, prefix: &str, _ctx: &Ctx) {
     crate::shared::checks::rounds::drop_run(field(&event.input, "cwd"), prefix);
 }
 
-/// Why a `check-wave` run is refused, or "": its args' form, then each unit through the Agent hooks.
+// Why a `check-wave` run is refused, or "": its args' form, then each unit through the Agent hooks.
 fn wave_verdict(event: &Event, ctx: &Ctx) -> String {
     let null = Value::Null;
     let args = event.input.pointer("/tool_input/args").unwrap_or(&null);
@@ -517,7 +517,7 @@ fn wave_verdict(event: &Event, ctx: &Ctx) -> String {
     String::new()
 }
 
-/// What the decider says: "", `WAVE-PASSED`, `ESCAPED`, `MARKED` (a call on the session's model), both, or the refusal's kind and words.
+// What the decider says: "", `WAVE-PASSED`, `ESCAPED`, `MARKED` (a call on the session's model), both, or the refusal's kind and words.
 pub(crate) fn verdict(event: &Event, ctx: &Ctx) -> String {
     let null = Value::Null;
     let ti = event.input.get("tool_input").unwrap_or(&null);
@@ -538,7 +538,7 @@ pub(crate) fn verdict(event: &Event, ctx: &Ctx) -> String {
     script_verdict(&script_of(event, ctx), &ctx.root)
 }
 
-/// The script a Workflow call runs: its file, its saved workflow's or its inline text ("" where a file cannot be read).
+// The script a Workflow call runs: its file, its saved workflow's or its inline text ("" where a file cannot be read).
 fn script_of(event: &Event, ctx: &Ctx) -> String {
     let null = Value::Null;
     let ti = event.input.get("tool_input").unwrap_or(&null);
@@ -560,9 +560,9 @@ fn script_of(event: &Event, ctx: &Ctx) -> String {
 const TRAILER: &str = "(rust/guard/src/guards/workflow_hooks.rs; feature 383 amendment 7)";
 const PASSED: &str = "check-wave: every unit passed the Agent guards. When this run finishes, `make wave-report` measures it - each agent's first-request cache read and write, and the main session's wakes - against the last hand-launched wave (feature 383 FR-046).";
 
-/// An ad-hoc call's two compliant forms, as `agent_model_hooks` holds an ad-hoc Agent call to them (451 T216). Printed only for a call whose type
-/// is in `INHERITS` (any other is `PINNED`), so it names no types; and no file
-/// (message-check, 451 T217). It ends unstopped: `MODEL` adds whose model the call then runs on, which `NAMED`'s own why line already says.
+// An ad-hoc call's two compliant forms, as `agent_model_hooks` holds an ad-hoc Agent call to them (451 T216). Printed only for a call whose type
+// is in `INHERITS` (any other is `PINNED`), so it names no types; and no file
+// (message-check, 451 T217). It ends unstopped: `MODEL` adds whose model the call then runs on, which `NAMED`'s own why line already says.
 const MODEL_RULE: &str = "Read, fetch, translate or extract: model: \"sonnet\". Judge or build: NO model and\n`SESSION_MODEL: <what it judges or builds, two words or more>` inside the call (prompt or comment)";
 
 fn bold(line: &str) -> String {

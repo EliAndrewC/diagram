@@ -1,19 +1,19 @@
-//! What makes a process claim owed (feature 479 T15; plan D14, `make claims-owed`'s rule reused): new; its unit's code moved; a
-//! triage named it; or what it cites moved since its last verdict - in full where its idents, an `ident.json` or a `decision.md`
-//! block the index's snapshot cannot show again changed, else a TRIAGE of the decision's changed blocks (`claims-triage`'s
-//! question). Not reused: the research rule's code triage (`code triage`, a unit's diff hunks for the triage agent), since D14 sends
-//! only a changed decision to triage and a changed citer to a full check; and the landing's mixed-build reading, since no landing
-//! waits on a process claim (D14).
+// What makes a process claim owed (feature 479 T15; plan D14, `make claims-owed`'s rule reused): new; its unit's code moved; a
+// triage named it; or what it cites moved since its last verdict - in full where its idents, an `ident.json` or a `decision.md`
+// block the index's snapshot cannot show again changed, else a TRIAGE of the decision's changed blocks (`claims-triage`'s
+// question). Not reused: the research rule's code triage (`code triage`, a unit's diff hunks for the triage agent), since D14 sends
+// only a changed decision to triage and a changed citer to a full check; and the landing's mixed-build reading, since no landing
+// waits on a process claim (D14).
 
 use serde_json::{Map, Value};
 
 use super::found::Claim;
 use crate::claims::index::{field, is, Index};
 
-/// Why a claim is owed only a triage.
+// Why a claim is owed only a triage.
 pub const TRIAGE: &str = "triage";
 
-/// Why `c`, whose last row is `was`, is owed, or `None` where it is not; `store` the decision blocks' kept texts.
+// Why `c`, whose last row is `was`, is owed, or `None` where it is not; `store` the decision blocks' kept texts.
 pub fn why(c: &Claim, was: Option<&Value>, store: &Map<String, Value>) -> Option<&'static str> {
     let Some(was) = was.filter(|w| w.is_object()) else {
         return Some("new");
@@ -43,7 +43,7 @@ pub fn why(c: &Claim, was: Option<&Value>, store: &Map<String, Value>) -> Option
     Some(if full { "decision changed" } else { TRIAGE })
 }
 
-/// (key, why) for every claim of `claims` owed, in key order.
+// (key, why) for every claim of `claims` owed, in key order.
 pub fn owed(claims: &[Claim], index: &Index, store: &Map<String, Value>) -> Vec<(String, String)> {
     claims
         .iter()

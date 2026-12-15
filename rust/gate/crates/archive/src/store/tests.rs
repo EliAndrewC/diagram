@@ -1,4 +1,4 @@
-//! The working copy (feature 449 T146), on a local bare remote: each write and its commit, the lock, the push.
+// The working copy (feature 449 T146), on a local bare remote: each write and its commit, the lock, the push.
 
 use std::path::Path;
 
@@ -73,8 +73,8 @@ fn a_capture_lands_once_in_its_own_directory_and_the_counter_counts_it() {
     assert!(git(&w.remote, &["log", "--format=%s"]).starts_with("third"));
 }
 
-/// A file once, a folder once, each committed with its bytes counted: apart from the captures above, whose commits and push it never
-/// read, on a world of its own - the two together were past FR-008's tenth of a second (feature 449 T167).
+// A file once, a folder once, each committed with its bytes counted: apart from the captures above, whose commits and push it never
+// read, on a world of its own - the two together were past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn the_gms_copy_lands_once_and_its_bytes_are_counted() {
     let w = World::new("store-copy");
@@ -126,9 +126,9 @@ fn ensure_clones_once_a_push_that_fails_says_why_and_the_lock_waits() {
     );
 }
 
-/// An empty remote: the clone is put on `main`, and a push with nothing committed is no failure. What was one test of the store's
-/// clone, its push and its lock is one of each, every part on a scratch directory of its own - the four clones and the lock's wait
-/// together were twice FR-008's tenth of a second (feature 449 T167).
+// An empty remote: the clone is put on `main`, and a push with nothing committed is no failure. What was one test of the store's
+// clone, its push and its lock is one of each, every part on a scratch directory of its own - the four clones and the lock's wait
+// together were twice FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn an_empty_remote_is_cloned_onto_main_and_its_push_is_no_failure() {
     let w = l7r_shared::tempdir::TempDir::new("archive-store-empty");
@@ -162,7 +162,7 @@ fn a_remote_that_is_not_there_is_not_cloned() {
     );
 }
 
-/// A push to a remote that is gone, the lock held and waited for, a git that fails.
+// A push to a remote that is gone, the lock held and waited for, a git that fails.
 #[test]
 fn a_push_that_fails_says_why_and_the_lock_waits() {
     let w = World::new("store-push");
@@ -292,9 +292,9 @@ fn a_write_the_disk_refuses_is_an_os_error() {
     assert_eq!(gone.ensure().unwrap_err().kind, "OSError");
 }
 
-/// RED FIRST (463 T041): the launcher's mirror, asked of the layout resolver: a tree under `<m>/.worktrees/` (its `.git` a FILE)
-/// stands in `<m>`, where the old derivation answered the tree itself, and so does `<m>` itself. The old shape's cases, a clone
-/// under `<m>/.clones/`, went with that shape (476 T26).
+// RED FIRST (463 T041): the launcher's mirror, asked of the layout resolver: a tree under `<m>/.worktrees/` (its `.git` a FILE)
+// stands in `<m>`, where the old derivation answered the tree itself, and so does `<m>` itself. The old shape's cases, a clone
+// under `<m>/.clones/`, went with that shape (476 T26).
 #[test]
 fn the_mirror_is_the_main_checkout() {
     let held = l7r_shared::tempdir::TempDir::new("archive-mirror-of");

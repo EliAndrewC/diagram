@@ -1,6 +1,6 @@
-//! 477 T526: a queue line's `waits=` adds to its task line's own `(waits: ...)`, never replaces it. Found 2026-12-14: `make queue-add
-//! F=486 T=T17 WAITS=T22` wrote a line whose `waits=T22` alone was read, T17's own `(waits: T01-T16 land)` dropped, and the runner
-//! dispatched 486 T17, the feature's closing audit, before T05-T16 landed.
+// 477 T526: a queue line's `waits=` adds to its task line's own `(waits: ...)`, never replaces it. Found 2026-12-14: `make queue-add
+// F=486 T=T17 WAITS=T22` wrote a line whose `waits=T22` alone was read, T17's own `(waits: T01-T16 land)` dropped, and the runner
+// dispatched 486 T17, the feature's closing audit, before T05-T16 landed.
 
 use super::*;
 
@@ -44,8 +44,8 @@ fn a_queue_line_s_waits_add_to_its_task_line_s_own() {
     assert_eq!((&b.states[0], &b.states[3]), (&State::Ready, &State::Ready));
 }
 
-/// The plan review's round 1 (BLOCKED, T526-day-form): a `(waits: a full day after ...)` clause holds its entry a day past its tasks'
-/// latest landing, as the set-down hook holds an unlisted task (451 T102), not only until they land.
+// The plan review's round 1 (BLOCKED, T526-day-form): a `(waits: a full day after ...)` clause holds its entry a day past its tasks'
+// latest landing, as the set-down hook holds an unlisted task (451 T102), not only until they land.
 #[test]
 fn a_day_after_clause_holds_its_entry_through_the_day() {
     let (_d, clone) = world("lined-day", "T11 fix files=f\n", POOL);

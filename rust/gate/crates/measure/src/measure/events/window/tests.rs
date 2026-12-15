@@ -1,4 +1,4 @@
-//! A log read for a window drops by its time read raw what the loader drops, and only that (462 T608).
+// A log read for a window drops by its time read raw what the loader drops, and only that (462 T608).
 
 use super::super::{load_cut, s, Event};
 use super::{dropped, text};

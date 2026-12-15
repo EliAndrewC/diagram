@@ -1,7 +1,7 @@
-//! Its unit tests (feature 449 T174).
-//!
-//! Research:
-//!     its tests - NONE: tests, deciding nothing about a building
+// Its unit tests (feature 449 T174).
+//
+// Research:
+//     its tests - NONE: tests, deciding nothing about a building
 
 use super::{
     coverage, grids, perimeter_band, perimeter_hugging_pct, region_density, top_vacant_rects,
@@ -10,7 +10,7 @@ use super::{
 use crate::parse::{parse_svg, ParsedPlan, Rect};
 use crate::py::uncaught;
 
-/// A court of 40 x 26 px on a half-pixel, one building, one divider (every figure below is `CPython` 3.14.4's on the same sheet).
+// A court of 40 x 26 px on a half-pixel, one building, one divider (every figure below is `CPython` 3.14.4's on the same sheet).
 const SHEET: &str = r##"<svg><rect id="precinct" x="0.5" y="0" width="40" height="26" fill="url(#court-earth)"/><rect x="0.5" y="0" width="25" height="21" fill="#DDB87A"/><g stroke="#3F3A30" stroke-width="2"><line x1="30" y1="0" x2="30" y2="26"/></g></svg>"##;
 
 fn rows(g: &[Vec<bool>]) -> Vec<String> {

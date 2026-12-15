@@ -1,11 +1,11 @@
-//! A document split within the bar reads back whole byte for byte, wherever its cuts fall (484 T36).
+// A document split within the bar reads back whole byte for byte, wherever its cuts fall (484 T36).
 
 use std::collections::HashMap;
 
 use super::{head_of, line_spans, part_path, split, stitch, whole, BAR};
 
-/// A document over the bar: an opening, a small section, a section over the budget with level-3 headings, one of them cut at its blank
-/// lines (one blank inside a fence, one inside a comment, neither cut), links of every kind.
+// A document over the bar: an opening, a small section, a section over the budget with level-3 headings, one of them cut at its blank
+// lines (one blank inside a fence, one inside a comment, neither cut), links of every kind.
 fn document() -> String {
     let para = |i: usize| {
         format!("Paragraph {i} [usage](usage.md) and [up](../../x.md#a), [web](https://e.org), [here](#walls).\n\n{}\n\n", "w ".repeat(400))
@@ -114,7 +114,7 @@ fn a_part_path_and_its_head() {
     }
 }
 
-/// Each file's kept lines are the whole's lines its spans name, its others (the parts list, a part's header) none of them (484 T44).
+// Each file's kept lines are the whole's lines its spans name, its others (the parts list, a part's header) none of them (484 T44).
 #[test]
 fn each_file_s_lines_fall_where_the_whole_holds_them() {
     let text = document();

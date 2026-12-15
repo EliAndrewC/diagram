@@ -1,19 +1,19 @@
-//! A HELD TREE THE WATCHDOG MENDS ITSELF (477 T547): a builder tree [`super::orphan`] finds held with no live builder is read
-//! against the lane's log for the run-list builder the runner started in it (`crate::dispatch::run`'s `run-dispatch` move naming
-//! its task and tree) and that builder's end (`run-ended`, at or after the hold's `since`):
-//!
-//! - ENDED, ITS REPORT WRITTEN, THE TREE CLEAN ([`Heal::Release`]): nothing stands in the tree to keep - the watchdog frees it as
-//!   `make builder-tree-release` does, one `release` line of its log, and goes on watching, waking no one;
-//! - ENDED OWING, THE TREE CARRYING WORK ([`Heal::Said`]): the end's `owed` line named the tree and woke the session already, and
-//!   477 T522's resume briefs it again there; no second wake;
-//! - anything else ([`Heal::Wake`]): the orphan finding as before, its line naming the command.
-//!
-//! WHY: on 2026-12-14/15 the watchdog woke the session 44 times, 13 of them naming 17 orphan holds, each wake a read and a restart;
-//! 9 of those holds had a run-list builder ended in them since the hold, every end owing and its `owed` line naming the tree 25 s
-//! to 14 minutes before the orphan line said it again (`l7r-lane/watchdog.jsonl` against the lane log's `run-*` moves, 2026-12-15).
-//! The GM's ask (477 T547): the watchdog releases such a tree itself, stays running, and wakes the session only for what no
-//! automation can do. LABEL: the rule's three cases are a decision (unmeasured beyond the count above); a clean tree is one `git
-//! status --porcelain` lists nothing in, untracked files included, so no builder's work is ever released by it.
+// A HELD TREE THE WATCHDOG MENDS ITSELF (477 T547): a builder tree [`super::orphan`] finds held with no live builder is read
+// against the lane's log for the run-list builder the runner started in it (`crate::dispatch::run`'s `run-dispatch` move naming
+// its task and tree) and that builder's end (`run-ended`, at or after the hold's `since`):
+//
+// - ENDED, ITS REPORT WRITTEN, THE TREE CLEAN ([`Heal::Release`]): nothing stands in the tree to keep - the watchdog frees it as
+//   `make builder-tree-release` does, one `release` line of its log, and goes on watching, waking no one;
+// - ENDED OWING, THE TREE CARRYING WORK ([`Heal::Said`]): the end's `owed` line named the tree and woke the session already, and
+//   477 T522's resume briefs it again there; no second wake;
+// - anything else ([`Heal::Wake`]): the orphan finding as before, its line naming the command.
+//
+// WHY: on 2026-12-14/15 the watchdog woke the session 44 times, 13 of them naming 17 orphan holds, each wake a read and a restart;
+// 9 of those holds had a run-list builder ended in them since the hold, every end owing and its `owed` line naming the tree 25 s
+// to 14 minutes before the orphan line said it again (`l7r-lane/watchdog.jsonl` against the lane log's `run-*` moves, 2026-12-15).
+// The GM's ask (477 T547): the watchdog releases such a tree itself, stays running, and wakes the session only for what no
+// automation can do. LABEL: the rule's three cases are a decision (unmeasured beyond the count above); a clean tree is one `git
+// status --porcelain` lists nothing in, untracked files included, so no builder's work is ever released by it.
 //
 // A REPAIR'S TREE (477 T582): a run-list repair's dispatch names its task `<holder> (repair <id>)` (`runner_name`), so its end is
 // read under the hold's holder too ([`ended_in`]); and a tree whose hold was briefed for a repair now CLOSED - a `done` or `moot`
@@ -31,22 +31,22 @@ use serde_json::Value;
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::run::{DISPATCHED, ENDED};
 
-/// The watchdog's log event of a tree it freed.
+// The watchdog's log event of a tree it freed.
 pub const EVENT: &str = "release";
 
-/// What the watchdog does with an orphaned tree.
+// What the watchdog does with an orphaned tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Heal {
-    /// Free it, no wake.
+    // Free it, no wake.
     Release,
-    /// Its builder's end said it; no wake.
+    // Its builder's end said it; no wake.
     Said,
-    /// The orphan finding.
+    // The orphan finding.
     Wake,
 }
 
-/// The run-list builder's end in `t` at or after its hold's `since`, from the lane's log `lines`: its dispatch's time, its report
-/// path and whether the end owed the session; the last such where there are several.
+// The run-list builder's end in `t` at or after its hold's `since`, from the lane's log `lines`: its dispatch's time, its report
+// path and whether the end owed the session; the last such where there are several.
 #[must_use]
 pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
     let since = l7r_shared::iso::parse(&t.since)?;
@@ -168,8 +168,8 @@ pub fn free_closed(
     closed
 }
 
-/// Whether the tree at `tree` carries no work: `git status --porcelain` lists nothing, untracked files included; a tree git cannot
-/// read carries work.
+// Whether the tree at `tree` carries no work: `git status --porcelain` lists nothing, untracked files included; a tree git cannot
+// read carries work.
 #[must_use]
 pub fn clean(tree: &Path) -> bool {
     crate::lane::git(tree, &["status", "--porcelain"]).is_some_and(|s| s.trim().is_empty())

@@ -1,7 +1,7 @@
-//! The seat's unit tests (feature 444 T27).
-//!
-//! Research:
-//!     the seat's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The seat's unit tests (feature 444 T27).
+//
+// Research:
+//     the seat's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 #![expect(
     clippy::many_single_char_names,
@@ -20,7 +20,7 @@ fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<Pt> {
     vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 }
 
-/// A field 1,000 ft square in a 6,000 ft canvas, the wind from the north-west, the land falling south.
+// A field 1,000 ft square in a 6,000 ft canvas, the wind from the north-west, the land falling south.
 fn inp() -> SeatIn {
     let field = square(2500.0, 2500.0, 3500.0, 3500.0);
     let s = 0.5f64.sqrt();
@@ -92,9 +92,9 @@ fn a_margin_that_breaks_a_rule_is_refused_and_a_site_with_none_named() {
     assert!(seat(&i).is_ok());
 }
 
-/// A BAND WITH AN END ON THE WET TOE IS REFUSED THERE, ITS CENTER AND MARGIN OFF IT (449 T432): with the toe cut at the fields'
-/// lower corners a margin at a corner can seat with its band swung under the fields' foot, and the toe was asked only of the
-/// band's center and its margin's midpoint - the band's own samples are asked it too, as the field is.
+// A BAND WITH AN END ON THE WET TOE IS REFUSED THERE, ITS CENTER AND MARGIN OFF IT (449 T432): with the toe cut at the fields'
+// lower corners a margin at a corner can seat with its band swung under the fields' foot, and the toe was asked only of the
+// band's center and its margin's midpoint - the band's own samples are asked it too, as the field is.
 #[test]
 fn a_band_with_an_end_on_the_toe_is_refused_on_the_toe() {
     let mut i = inp();
@@ -116,8 +116,8 @@ fn a_band_with_an_end_on_the_toe_is_refused_on_the_toe() {
     assert!(s.frames[0].out.0 < -0.5, "{:?}", s.frames[0]);
 }
 
-/// ...AND ITS RIM, WHERE THE TOE STOPS AT THE FIELDS' LOWER CORNERS (449 T432): a toe reaching in at the band's end between the
-/// samples refused the band (a comb's); a polder's toe, spanning its ring, is asked at the samples alone (`SeatIn::toe_rim`).
+// ...AND ITS RIM, WHERE THE TOE STOPS AT THE FIELDS' LOWER CORNERS (449 T432): a toe reaching in at the band's end between the
+// samples refused the band (a comb's); a polder's toe, spanning its ring, is asked at the samples alone (`SeatIn::toe_rim`).
 #[test]
 fn a_band_whose_end_corner_is_on_the_toe_is_refused_where_the_toe_is_cut() {
     let mut i = inp();
@@ -385,9 +385,9 @@ fn a_flank_turns_its_back_and_a_notch_or_a_cramped_belt_is_refused() {
     assert!(s.frames.iter().any(|f| f.out.0 < 0.0) && s.frames.iter().all(|f| !f.belt));
 }
 
-/// THE BAND HOLDS NO CORNER OF THE FIELD (449 T423): a tooth of the field 40 ft wide stands 150 ft into the band of each north
-/// margin beside it, between the points the band is sampled at (the middle and 0.6 of its half-length either side) - before T423
-/// both margins seated, a tenth of the houses' band on the paddy (14 of 446 seated rolls, measured 2026-11-24).
+// THE BAND HOLDS NO CORNER OF THE FIELD (449 T423): a tooth of the field 40 ft wide stands 150 ft into the band of each north
+// margin beside it, between the points the band is sampled at (the middle and 0.6 of its half-length either side) - before T423
+// both margins seated, a tenth of the houses' band on the paddy (14 of 446 seated rolls, measured 2026-11-24).
 #[test]
 fn a_band_holding_a_corner_of_the_field_between_its_samples_is_refused() {
     let mut i = inp();
@@ -417,10 +417,10 @@ fn a_band_holding_a_corner_of_the_field_between_its_samples_is_refused() {
     assert_eq!((s.frames.is_empty(), held), (false, 0));
 }
 
-/// THE BAND'S CORNERS OFF THE FIELD PAST ITS DIP (449 T435): the north margin, 500 ft, is shorter than the 600 ft band, and the
-/// field's next edge rises north-east across the band's east end with no corner of the field inside the band - before T435 the
-/// margin seated with that end's corner on the paddy past the tenth of the band's depth the seat allows (574 of 41,000 sweep
-/// rolls, measured 2026-11-25).
+// THE BAND'S CORNERS OFF THE FIELD PAST ITS DIP (449 T435): the north margin, 500 ft, is shorter than the 600 ft band, and the
+// field's next edge rises north-east across the band's east end with no corner of the field inside the band - before T435 the
+// margin seated with that end's corner on the paddy past the tenth of the band's depth the seat allows (574 of 41,000 sweep
+// rolls, measured 2026-11-25).
 #[test]
 fn a_band_whose_end_corner_a_rising_field_edge_crosses_is_refused() {
     let mut i = inp();
@@ -455,10 +455,10 @@ fn a_band_whose_end_corner_a_rising_field_edge_crosses_is_refused() {
     assert_eq!((s.frames.is_empty(), north, held), (false, false, 0));
 }
 
-/// A TONGUE OF THE FIELD ACROSS THE BAND (449 T435): a tongue 20 ft wide runs north through both north margins' bands, its tip past
-/// their far edge, its foot in the tenth of the band the seat lets the field dip into, between the band's samples - so no corner of
-/// either holds the field and no corner of the field stands in either; before T435 both margins seated with the tongue across
-/// their houses.
+// A TONGUE OF THE FIELD ACROSS THE BAND (449 T435): a tongue 20 ft wide runs north through both north margins' bands, its tip past
+// their far edge, its foot in the tenth of the band the seat lets the field dip into, between the band's samples - so no corner of
+// either holds the field and no corner of the field stands in either; before T435 both margins seated with the tongue across
+// their houses.
 #[test]
 fn a_band_a_tongue_of_the_field_crosses_is_refused() {
     let mut i = inp();

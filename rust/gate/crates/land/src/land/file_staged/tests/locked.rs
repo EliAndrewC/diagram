@@ -1,9 +1,9 @@
-//! 477 T211, RED FIRST on 2026-12-08's overlap (the coordinator's reflog, 13:18:36-13:19:41): the session's `make file-staged`
-//! merged the clone's 7a62e91696 in the clone itself (b5f41a34cd) while the tier-cycle's ledger-owed committed 27c441fab1 on that
-//! merge, and the tier-cycle's `make file-staged COMMITTED=1` that followed checked out `staging`'s 3891dc7f55 for its merge, stopped,
-//! and could not go back: 482's held drafts, left on disk untracked by the stopped merge, were in the way of the checkout of its own
-//! commit, so the clone stood at `staging`'s tip - 033bea7298 and 27c441fab1 on no ref, 482's directory dropped from HEAD. A filing
-//! holds the clone's commit lock while it runs, and goes back to its own commit over untracked copies of that commit's own files.
+// 477 T211, RED FIRST on 2026-12-08's overlap (the coordinator's reflog, 13:18:36-13:19:41): the session's `make file-staged`
+// merged the clone's 7a62e91696 in the clone itself (b5f41a34cd) while the tier-cycle's ledger-owed committed 27c441fab1 on that
+// merge, and the tier-cycle's `make file-staged COMMITTED=1` that followed checked out `staging`'s 3891dc7f55 for its merge, stopped,
+// and could not go back: 482's held drafts, left on disk untracked by the stopped merge, were in the way of the checkout of its own
+// commit, so the clone stood at `staging`'s tip - 033bea7298 and 27c441fab1 on no ref, 482's directory dropped from HEAD. A filing
+// holds the clone's commit lock while it runs, and goes back to its own commit over untracked copies of that commit's own files.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -14,12 +14,12 @@ use super::super::super::branches::STAGING;
 use super::super::{file, file_committed, onto};
 use super::{World, STAGED, TASKS_MD};
 
-/// The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
+// The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
 fn lock_of(tree: &Path) -> PathBuf {
     PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-clone-commit.lock")
 }
 
-/// Whether another writer could take the tree's commit lock now.
+// Whether another writer could take the tree's commit lock now.
 fn free(tree: &Path) -> bool {
     l7r_shared::tool::flock_within(&lock_of(tree), 0.0)
         .unwrap()
@@ -71,8 +71,8 @@ fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
     assert_eq!(kept, "# Another writer's\n");
 }
 
-/// A copy of the commit's own file that cannot be removed (its directory read-only) leaves the clone where it stands, the removal's
-/// failure said with its path.
+// A copy of the commit's own file that cannot be removed (its directory read-only) leaves the clone where it stands, the removal's
+// failure said with its path.
 #[test]
 fn a_copy_of_its_own_file_that_cannot_be_removed_is_said() {
     use std::os::unix::fs::PermissionsExt;

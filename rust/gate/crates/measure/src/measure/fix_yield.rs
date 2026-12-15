@@ -1,14 +1,14 @@
-//! `make fix-yield F=<feature>` - is each tooling fix doing anything, read by what its tools did since it was made (feature 385 T119;
-//! rebuilt on `make tool-yield` by feature 406 T06, D165; feature 449 T120, from `fix_yield.py`, under `ask:449-T83-scope`).
-//!
-//! WHY (the GM 2026-10-19): each fix's yield measured "so a fix that saves nothing is retired", and "Whether or not it's doing
-//! something for us should be a measurable question".
-//!
-//! A fix's tools are the guards, checks, targets, reviews and registered steps in the files of the commit that settled it (the settling
-//! note's leading hash, or the commit naming its trigger), mapped by `tool_yield::tools_of`. Each fix then takes the first reading that
-//! holds, in D166's order: too new to say (made under 7 days ago); doing something (a tool with interventions net of its misfires); no
-//! outcome record (a tool whose record cannot show one, or no tool found); record too new (a tool first seen under 7 days ago); doing
-//! nothing. The step-back bundle's `fix-yield.md` is this report, read in process (`stepback_bundle.rs`).
+// `make fix-yield F=<feature>` - is each tooling fix doing anything, read by what its tools did since it was made (feature 385 T119;
+// rebuilt on `make tool-yield` by feature 406 T06, D165; feature 449 T120, from `fix_yield.py`, under `ask:449-T83-scope`).
+//
+// WHY (the GM 2026-10-19): each fix's yield measured "so a fix that saves nothing is retired", and "Whether or not it's doing
+// something for us should be a measurable question".
+//
+// A fix's tools are the guards, checks, targets, reviews and registered steps in the files of the commit that settled it (the settling
+// note's leading hash, or the commit naming its trigger), mapped by `tool_yield::tools_of`. Each fix then takes the first reading that
+// holds, in D166's order: too new to say (made under 7 days ago); doing something (a tool with interventions net of its misfires); no
+// outcome record (a tool whose record cannot show one, or no tool found); record too new (a tool first seen under 7 days ago); doing
+// nothing. The step-back bundle's `fix-yield.md` is this report, read in process (`stepback_bundle.rs`).
 
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};
@@ -28,12 +28,12 @@ use super::turn_time::ts_of;
 use crate::Reply;
 
 const DAY: f64 = 86_400.0;
-/// A commit touching only these made no tool change.
+// A commit touching only these made no tool change.
 const RECORDS: [&str; 5] = ["specs/", "dev/", "docs/", "research/", "tests/"];
 
 type Row = Map<String, Value>;
 
-/// Every ruling naming a fix, with its settling (`fix_of` rows: done or declined): its status, when, and its note.
+// Every ruling naming a fix, with its settling (`fix_of` rows: done or declined): its status, when, and its note.
 #[must_use]
 pub fn fixes(rows: &[Row]) -> Vec<Row> {
     let mut settled: Vec<(String, &Row)> = Vec::new();
@@ -84,13 +84,13 @@ static NAMED: std::sync::LazyLock<[fancy_regex::Regex; 2]> = std::sync::LazyLock
     ]
 });
 
-/// The commits that may have made the fix, best first: the hash its settling note opens with; the commits up to its settling that
-/// name its trigger exactly (`@2` is not `@29`), the clone's own before a landing's; the commits up to then that touched the test its
-/// settling names.
-///
-/// # Errors
-///
-/// No git to run, or git output that is not UTF-8: the Python's raise.
+// The commits that may have made the fix, best first: the hash its settling note opens with; the commits up to its settling that
+// name its trigger exactly (`@2` is not `@29`), the clone's own before a landing's; the commits up to then that touched the test its
+// settling names.
+//
+// # Errors
+//
+// No git to run, or git output that is not UTF-8: the Python's raise.
 pub fn candidates(root: &Path, fix: &Row) -> Result<Vec<String>, Raised> {
     let mut out: Vec<String> = Vec::new();
     let note = or_s(fix, "note");
@@ -161,17 +161,17 @@ pub fn candidates(root: &Path, fix: &Row) -> Result<Vec<String>, Raised> {
     Ok(out)
 }
 
-/// The tools of the first candidate commit that changed code; one holding only records is passed over, and code that is no tool's
-/// reads as no tool found. With no commit found, the `scripts/` files and `make` targets its settling note names.
-///
-/// # Errors
-///
-/// As [`candidates`] and [`super::tool_yield::tools_of`].
+// The tools of the first candidate commit that changed code; one holding only records is passed over, and code that is no tool's
+// reads as no tool found. With no commit found, the `scripts/` files and `make` targets its settling note names.
+//
+// # Errors
+//
+// As [`candidates`] and [`super::tool_yield::tools_of`].
 pub fn tools_of_fix(root: &Path, fix: &Row) -> Result<BTreeSet<(String, String)>, Raised> {
     tools_of_fix_in(root, fix, &mut (None, None))
 }
 
-/// The inventory in `slot`, read there first if it is empty, from the refusing checks `slot` holds where it holds them.
+// The inventory in `slot`, read there first if it is empty, from the refusing checks `slot` holds where it holds them.
 fn inventory<'a>(
     root: &Path,
     slot: &'a mut (Option<Inventory>, Option<BTreeSet<PathBuf>>),
@@ -183,7 +183,7 @@ fn inventory<'a>(
     Ok(slot.0.insert(inv))
 }
 
-/// [`tools_of_fix`] with the tree's inventory read at most once across the calls that share `slot` (feature 449 T167).
+// [`tools_of_fix`] with the tree's inventory read at most once across the calls that share `slot` (feature 449 T167).
 fn tools_of_fix_in(
     root: &Path,
     fix: &Row,
@@ -229,7 +229,7 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// The `scripts/` files a settling note names, when no commit is found: `module.function`, `name.py` or `name.sh`.
+// The `scripts/` files a settling note names, when no commit is found: `module.function`, `name.py` or `name.sh`.
 #[must_use]
 pub fn named_files(root: &Path, note: &str) -> Vec<String> {
     let mut words = BTreeSet::new();
@@ -257,11 +257,11 @@ pub fn named_files(root: &Path, note: &str) -> Vec<String> {
     out
 }
 
-/// One fix's reading and its tools' numbers since it was made (D165, D166).
-///
-/// # Errors
-///
-/// A made fix whose settling time `fromisoformat` cannot read: the Python's `ValueError`.
+// One fix's reading and its tools' numbers since it was made (D165, D166).
+//
+// # Errors
+//
+// A made fix whose settling time `fromisoformat` cannot read: the Python's `ValueError`.
 pub fn verdict(
     fix: &Row,
     tools: &[(&(String, String), &Tally)],
@@ -316,7 +316,7 @@ pub fn verdict(
     Ok(row)
 }
 
-/// `time.strftime("%Y-%m-%d", time.gmtime(t)) if t else "-"`: the seconds floored, as `gmtime` floors them.
+// `time.strftime("%Y-%m-%d", time.gmtime(t)) if t else "-"`: the seconds floored, as `gmtime` floors them.
 fn day(t: f64) -> String {
     if t == 0.0 {
         return "-".to_owned();
@@ -382,11 +382,11 @@ pub fn table(rows: &[Value]) -> String {
         + "\n\n(the numbers are `make tool-yield`'s, counted from each fix's settling; an intervention is a refusal, a rewrite, a finding or a failed run)\n"
 }
 
-/// The yield table of a feature's fixes, read from its arbiter record and `make tool-yield`'s numbers.
-///
-/// # Errors
-///
-/// A record that cannot be read, or any raise of the readers above.
+// The yield table of a feature's fixes, read from its arbiter record and `make tool-yield`'s numbers.
+//
+// # Errors
+//
+// A record that cannot be read, or any raise of the readers above.
 pub fn report(
     root: &Path,
     feature_dir: &Path,
@@ -411,7 +411,7 @@ pub fn report(
     Ok(table(&rows))
 }
 
-/// `Path.resolve()`: absolute, each link resolved as far as the path exists, `..` taken lexically past it.
+// `Path.resolve()`: absolute, each link resolved as far as the path exists, `..` taken lexically past it.
 #[must_use]
 pub fn resolve(path: &Path) -> PathBuf {
     let whole = std::env::current_dir().unwrap_or_default().join(path);
@@ -435,7 +435,7 @@ pub fn resolve(path: &Path) -> PathBuf {
     out
 }
 
-/// `l7r-gate measure fix-yield <feature> [--root ROOT]`.
+// `l7r-gate measure fix-yield <feature> [--root ROOT]`.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> Reply {
     let p = match parse_with(args, &[Spec::value("--root")], 1) {

@@ -1,21 +1,21 @@
-//! A MEASUREMENT BRIEF'S TOOLS LINE (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing reusable
-//! metrics-gathering scripts, even if those scripts are rarely used"): the measure subcommands a measurement starts from, and the
-//! earlier records' scripts whose names share a word with the task's line, so a repeat analysis is run or promoted, not rewritten.
-//! WHY: 249 scripts were saved under `docs/records/measurements/` that month and none was reused as a tool; 461 T31's builder made 78 calls,
-//! 37 reads and 28 inline snippets, re-deriving what `make task-time` computes.
+// A MEASUREMENT BRIEF'S TOOLS LINE (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing reusable
+// metrics-gathering scripts, even if those scripts are rarely used"): the measure subcommands a measurement starts from, and the
+// earlier records' scripts whose names share a word with the task's line, so a repeat analysis is run or promoted, not rewritten.
+// WHY: 249 scripts were saved under `docs/records/measurements/` that month and none was reused as a tool; 461 T31's builder made 78 calls,
+// 37 reads and 28 inline snippets, re-deriving what `make task-time` computes.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
-/// The measure subcommands a measurement of the session's own time and load starts from, as the line names them.
+// The measure subcommands a measurement of the session's own time and load starts from, as the line names them.
 pub const TOOLS: &str = "`make task-time`, `make measure-compare A= B=`, `make census SECONDS=` (run_in_background), `make sampler-report`, `make tier-counts`, `make where-time F=`";
 
-/// The most earlier scripts the line names. GUESS, a knob: two keeps the block under its 2,000-character cap on a real tree's path.
-/// Three until 474 T31 folded the decision entry's place into the STOP POINT (+78 characters): the block then ran past 2,000 with
-/// three of the test's 80-character paths (real ones: median 55, longest 75 of 283 under docs/records/measurements/, counted 2026-12-02).
+// The most earlier scripts the line names. GUESS, a knob: two keeps the block under its 2,000-character cap on a real tree's path.
+// Three until 474 T31 folded the decision entry's place into the STOP POINT (+78 characters): the block then ran past 2,000 with
+// three of the test's 80-character paths (real ones: median 55, longest 75 of 283 under docs/records/measurements/, counted 2026-12-02).
 pub const MOST: usize = 2;
 
-/// Words too common in task lines and record names to tie a script to a question.
+// Words too common in task lines and record names to tie a script to a question.
 const COMMON: [&str; 16] = [
     "about",
     "after",
@@ -35,7 +35,7 @@ const COMMON: [&str; 16] = [
     "scripts",
 ];
 
-/// The words of `text` that can tie a script to a question: lowercased, five letters or more, letters only, not [`COMMON`].
+// The words of `text` that can tie a script to a question: lowercased, five letters or more, letters only, not [`COMMON`].
 fn words(text: &str) -> BTreeSet<String> {
     text.split(|c: char| !c.is_alphanumeric())
         .map(str::to_lowercase)
@@ -44,8 +44,8 @@ fn words(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The scripts of `docs/records/measurements/<date>/<record>/` under `clone` (`.py`, `.sh`) whose record or file name shares a word with
-/// `lines`, the most shared first, then the newest record, at most [`MOST`].
+// The scripts of `docs/records/measurements/<date>/<record>/` under `clone` (`.py`, `.sh`) whose record or file name shares a word with
+// `lines`, the most shared first, then the newest record, at most [`MOST`].
 #[must_use]
 pub fn earlier(clone: &Path, lines: &[String]) -> Vec<String> {
     let asked = words(&lines.join(" "));
@@ -91,7 +91,7 @@ pub fn earlier(clone: &Path, lines: &[String]) -> Vec<String> {
     found.into_iter().take(MOST).map(|(_, p)| p).collect()
 }
 
-/// The line, for a measurement brief over `clone` whose tasks' lines are `lines`.
+// The line, for a measurement brief over `clone` whose tasks' lines are `lines`.
 #[must_use]
 pub fn line(clone: &Path, lines: &[String]) -> String {
     let found = earlier(clone, lines);

@@ -1,7 +1,7 @@
-//! 470 T134: a runner rebuilding its tools reads so. On 2026-12-05 check-1249 moved develop at 20:23:55Z and the correctness tier's
-//! runner held the lane's tree "comparing its build with the lane's tree's tool" until its restart at 20:28:33Z, while the segment
-//! read a bare `promotion: 5 waiting` - nothing named - and the GM asked why nothing ran. Each runner's `rebuild` line opens the
-//! state and its `rebuilt` line, or its own `start` or `stop`, ends it.
+// 470 T134: a runner rebuilding its tools reads so. On 2026-12-05 check-1249 moved develop at 20:23:55Z and the correctness tier's
+// runner held the lane's tree "comparing its build with the lane's tree's tool" until its restart at 20:28:33Z, while the segment
+// read a bare `promotion: 5 waiting` - nothing named - and the GM asked why nothing ran. Each runner's `rebuild` line opens the
+// state and its `rebuilt` line, or its own `start` or `stop`, ends it.
 
 use serde_json::json;
 
@@ -11,7 +11,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 const MOVED: &str = "2026-12-05T20:23:55Z";
 const REBUILD: &str = "2026-12-05T20:23:56Z";
 
-/// The tier's line `event` with the runner's pid (`tier` `check` where `check`, else the lane runner's, which has none).
+// The tier's line `event` with the runner's pid (`tier` `check` where `check`, else the lane runner's, which has none).
 fn runner(event: &str, check: bool, extra: &serde_json::Value) -> serde_json::Value {
     let mut v = json!({"utc": REBUILD, "event": event, "pid": 9911});
     if check {

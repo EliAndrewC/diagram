@@ -1,6 +1,6 @@
-//! A hand-in carried with the changes it is built on (477 T175): the real case of 484 T13 (b39f875c33 ejected by lane-321, its
-//! repair r369's 91b6941ba5 built on it and batched alone as lane-323), a dependency ejected and unanswered, one landed, one off the
-//! lane and one already in the batch.
+// A hand-in carried with the changes it is built on (477 T175): the real case of 484 T13 (b39f875c33 ejected by lane-321, its
+// repair r369's 91b6941ba5 built on it and batched alone as lane-323), a dependency ejected and unanswered, one landed, one off the
+// lane and one already in the batch.
 
 use std::collections::BTreeSet;
 
@@ -20,7 +20,7 @@ fn done(detail: &str, commit: &str, built_on: &[&str]) -> Value {
     json!({"utc": "u", "event": "done", "tree": "/b", "detail": detail, "commit": commit, "handed_in": true, "base": "staged", "built_on": built_on})
 }
 
-/// The lane's log of lane-321: `change` ejected as `repair`.
+// The lane's log of lane-321: `change` ejected as `repair`.
 fn ejected(change: &str, repair: &str) -> Vec<Value> {
     vec![
         json!({"event": "batch", "batch": "lane-321", "changes": [change]}),
@@ -29,8 +29,8 @@ fn ejected(change: &str, repair: &str) -> Vec<Value> {
     ]
 }
 
-/// The batch `chained` makes of `pool`'s hand-ins over the lane's log `lane`, `on_main` read landed: its commits, and the wait's
-/// change, dependency and state.
+// The batch `chained` makes of `pool`'s hand-ins over the lane's log `lane`, `on_main` read landed: its commits, and the wait's
+// change, dependency and state.
 fn run(
     pool: &[Value],
     lane: &[Value],
@@ -39,7 +39,7 @@ fn run(
     run_off(pool, lane, on_main, &[])
 }
 
-/// [`run`] with the hand-ins `off` put off (`held::put_off`): in the pool, but not the batch's to form.
+// [`run`] with the hand-ins `off` put off (`held::put_off`): in the pool, but not the batch's to form.
 fn run_off(
     pool: &[Value],
     lane: &[Value],
@@ -80,9 +80,9 @@ fn run_off(
     )
 }
 
-/// THE REAL CASE (lane-323, 2026-12-08 11:30Z): 484 T13's b39f875c33, ejected by lane-321 as r369, is superseded by r369's
-/// 91b6941ba5, which is built on it (its `done` line's `built_on`) - batched alone, its carry stopped in conflict (r371). The batch
-/// carries the two in order.
+// THE REAL CASE (lane-323, 2026-12-08 11:30Z): 484 T13's b39f875c33, ejected by lane-321 as r369, is superseded by r369's
+// 91b6941ba5, which is built on it (its `done` line's `built_on`) - batched alone, its carry stopped in conflict (r371). The batch
+// carries the two in order.
 #[test]
 fn a_repair_built_on_its_ejected_change_is_batched_with_it_in_order() {
     let pool = [
@@ -94,8 +94,8 @@ fn a_repair_built_on_its_ejected_change_is_batched_with_it_in_order() {
     assert!(wait.is_none());
 }
 
-/// A DEPENDENCY EJECTED AND UNANSWERED: a hand-in of another task built on b39f875c33 while r369 is still open cannot be carried
-/// without it, nor with it (its red stands): the batch is cut short of it, the hand-ins before it batched, and the wait names both.
+// A DEPENDENCY EJECTED AND UNANSWERED: a hand-in of another task built on b39f875c33 while r369 is still open cannot be carried
+// without it, nor with it (its red stands): the batch is cut short of it, the hand-ins before it batched, and the wait names both.
 #[test]
 fn a_hand_in_built_on_an_ejected_change_its_repair_not_in_waits_and_cuts_the_batch() {
     let pool = [
@@ -116,7 +116,7 @@ fn a_hand_in_built_on_an_ejected_change_its_repair_not_in_waits_and_cuts_the_bat
     );
 }
 
-/// Nothing is added for a dependency already landed, one off the lane (no hand-in names it) or one the batch already carries ahead.
+// Nothing is added for a dependency already landed, one off the lane (no hand-in names it) or one the batch already carries ahead.
 #[test]
 fn a_landed_an_unknown_or_an_already_batched_dependency_adds_nothing() {
     let pool = [
@@ -129,7 +129,7 @@ fn a_landed_an_unknown_or_an_already_batched_dependency_adds_nothing() {
     assert!(wait.is_none());
 }
 
-/// A resume keeps the change a later one of the batch is built on, and that one alone.
+// A resume keeps the change a later one of the batch is built on, and that one alone.
 #[test]
 fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
     let pool = [
@@ -142,8 +142,8 @@ fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
     assert_eq!(kept, [B39]);
 }
 
-/// A DEPENDENCY WHOSE REPAIR WAS ANSWERED MOOT (477 T177; `make repair-moot`, 464 T97): its change already on origin/main, the
-/// ejected change is read landed though its state stays `Ejected` - nothing carried ahead, no wait, the dependent batched.
+// A DEPENDENCY WHOSE REPAIR WAS ANSWERED MOOT (477 T177; `make repair-moot`, 464 T97): its change already on origin/main, the
+// ejected change is read landed though its state stays `Ejected` - nothing carried ahead, no wait, the dependent batched.
 #[test]
 fn a_hand_in_built_on_an_ejected_change_whose_repair_is_moot_is_batched() {
     let pool = [
@@ -157,8 +157,8 @@ fn a_hand_in_built_on_an_ejected_change_whose_repair_is_moot_is_batched() {
     assert!(wait.is_none());
 }
 
-/// A SUPERSEDED DEPENDENCY WHOSE SUPERSEDER IS NOT IN THE BATCH (477 T178): b39f875c33's repair 91b6941ba5 put off (`held::put_off`),
-/// a hand-in of another task built on b39f875c33 waits - carried, b39f875c33's red stands with nothing to answer it.
+// A SUPERSEDED DEPENDENCY WHOSE SUPERSEDER IS NOT IN THE BATCH (477 T178): b39f875c33's repair 91b6941ba5 put off (`held::put_off`),
+// a hand-in of another task built on b39f875c33 waits - carried, b39f875c33's red stands with nothing to answer it.
 #[test]
 fn a_hand_in_built_on_a_superseded_change_its_superseder_put_off_waits() {
     let pool = [
@@ -175,7 +175,7 @@ fn a_hand_in_built_on_a_superseded_change_its_superseder_put_off_waits() {
     );
 }
 
-/// A dependency waiting ahead of its successor in hand-in order is batched once, where it stands: the successor adds nothing.
+// A dependency waiting ahead of its successor in hand-in order is batched once, where it stands: the successor adds nothing.
 #[test]
 fn a_dependency_waiting_ahead_in_the_batch_is_carried_once() {
     let pool = [done("484 T13", B39, &[]), done("484 T23", R369, &[B39])];
@@ -184,7 +184,7 @@ fn a_dependency_waiting_ahead_in_the_batch_is_carried_once() {
     assert!(wait.is_none());
 }
 
-/// A dependency handed in after its successor, still waiting, cuts the batch at the successor: the wait names its state.
+// A dependency handed in after its successor, still waiting, cuts the batch at the successor: the wait names its state.
 #[test]
 fn a_dependency_handed_in_later_cuts_the_batch_waiting() {
     let pool = [done("484 T23", R369, &[B39]), done("484 T13", B39, &[])];
@@ -196,10 +196,10 @@ fn a_dependency_handed_in_later_cuts_the_batch_waiting() {
     );
 }
 
-/// A SUPERSEDER FORMED BEHIND A HAND-IN THAT WAITS (477 T185, the tier review of lane-325's f386): b39f875c33's repair 91b6941ba5 is
-/// formed after a hand-in of another task built on b39f875c33, and itself built on fc8f56713b, ejected with no repair handed in. The
-/// repair waits, so b39f875c33 carried ahead of the first would land with nothing to answer its red: the batch is cut back to before
-/// that hand-in, and the wait names the repair's.
+// A SUPERSEDER FORMED BEHIND A HAND-IN THAT WAITS (477 T185, the tier review of lane-325's f386): b39f875c33's repair 91b6941ba5 is
+// formed after a hand-in of another task built on b39f875c33, and itself built on fc8f56713b, ejected with no repair handed in. The
+// repair waits, so b39f875c33 carried ahead of the first would land with nothing to answer its red: the batch is cut back to before
+// that hand-in, and the wait names the repair's.
 #[test]
 fn a_hand_in_whose_superseded_dependency_is_answered_only_past_a_wait_is_cut() {
     let pool = [

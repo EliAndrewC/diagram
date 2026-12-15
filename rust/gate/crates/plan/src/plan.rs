@@ -1,16 +1,16 @@
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
-//!
-//! A plan's decisions are reviewed before its tasks are ticked (feature 243; feature 449 T066, from `scripts/gates/plan_gate.py` and
-//! what it imports). Constitution XVI puts an independent check in front of every exception, and a plan is written after the spec's
-//! verdict: a plan decision that narrowed the spec reached ticked tasks and main unchecked (feature 239's P2). So `make tick` asks this
-//! before it ticks, and the push asks it over the features its delta touches. Both take `PLAN_REVIEW_OK="<reason>"`.
-//! Its rules (483 T40): `PLAN_REVIEWED_BEFORE_TICK.tick_held` and `PLAN_REVIEWED_BEFORE_TICK.escape_when_held` ([`tick_gate_in`]),
-//! `PLAN_REVIEWED_BEFORE_TICK.push_held` (`push`, for `scripts/gates/plan-gate.sh`), `PLAN_REVIEWED_BEFORE_TICK.tick_scope` and
-//! `PLAN_REVIEWED_BEFORE_TICK.push_scope` (`status::scope::cited_scope`, `status::scope::push_scope`), `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
-//! (`status`), `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` (`record`) and `PLAN_REVIEWED_BEFORE_TICK.builder_tier` ([`tier_review_owed`]).
-//!
-//! `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate, feature 449 T131,
-//! `ask:449-phase3-remainder`), where Python reached it through `scripts/plan_door.py`, deleted with them.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+//
+// A plan's decisions are reviewed before its tasks are ticked (feature 243; feature 449 T066, from `scripts/gates/plan_gate.py` and
+// what it imports). Constitution XVI puts an independent check in front of every exception, and a plan is written after the spec's
+// verdict: a plan decision that narrowed the spec reached ticked tasks and main unchecked (feature 239's P2). So `make tick` asks this
+// before it ticks, and the push asks it over the features its delta touches. Both take `PLAN_REVIEW_OK="<reason>"`.
+// Its rules (483 T40): `PLAN_REVIEWED_BEFORE_TICK.tick_held` and `PLAN_REVIEWED_BEFORE_TICK.escape_when_held` ([`tick_gate_in`]),
+// `PLAN_REVIEWED_BEFORE_TICK.push_held` (`push`, for `scripts/gates/plan-gate.sh`), `PLAN_REVIEWED_BEFORE_TICK.tick_scope` and
+// `PLAN_REVIEWED_BEFORE_TICK.push_scope` (`status::scope::cited_scope`, `status::scope::push_scope`), `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+// (`status`), `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` (`record`) and `PLAN_REVIEWED_BEFORE_TICK.builder_tier` ([`tier_review_owed`]).
+//
+// `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate, feature 449 T131,
+// `ask:449-phase3-remainder`), where Python reached it through `scripts/plan_door.py`, deleted with them.
 
 mod approach;
 mod bundle;
@@ -52,7 +52,7 @@ pub use task::touched_features;
 
 pub use l7r_gate_core::plan::*;
 
-/// `l7r-gate claims <words>`, as the binary answers it.
+// `l7r-gate claims <words>`, as the binary answers it.
 pub type Claims = dyn Fn(&[String]) -> crate::Reply;
 
 const BUNDLES: &str = "/tmp/l7r-check";
@@ -91,7 +91,7 @@ fn fail(text: impl Into<String>, code: i32) -> crate::Reply {
     reply(String::new(), text.into(), code)
 }
 
-/// One entry in the guard census.
+// One entry in the guard census.
 fn guard_log(event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
     let _ = log_write(&Entry {
@@ -105,19 +105,19 @@ fn guard_log(event: &str, detail: &str, rule: &str) {
     });
 }
 
-/// What the plan gate held when an escape was honored, as its record carries it: each feature, its rule and the blocks listed (their
-/// headings; none where the plan or its record is missing).
+// What the plan gate held when an escape was honored, as its record carries it: each feature, its rule and the blocks listed (their
+// headings; none where the plan or its record is missing).
 fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
     json!({"feature": feature, "rule": rule, "blocks": blocks})
 }
 
-/// The reason is kept in the run records' store (`l7r_shared::records`, the clone's `l7r-records/bypass-log/`, 462 T595), which
-/// `make audit` lists and `scripts/state-sync.sh` carries; a tree with no git directory records nothing. `held` is what the plan gate
-/// listed where `PLAN_REVIEW_OK` was honored ([`held_row`]). WHY (feature 451 T262, measured 2026-11-26 by 451 T261's builder,
-/// replaying 12 escape records at their commits): the reason is the session's wording, a standing one carried from push to push,
-/// and 155 of the 160 records of 2026-11-25/26 named a cause the gate never had - so a reader classifies an escape by `held`.
-/// `task` is the task a tick asked for (none at a push, which asks no one task): WHY (474 T12, from 451 T270) the place names only
-/// the feature, so `make audit` could not count a tick's escapes by the task that owned what was held.
+// The reason is kept in the run records' store (`l7r_shared::records`, the clone's `l7r-records/bypass-log/`, 462 T595), which
+// `make audit` lists and `scripts/state-sync.sh` carries; a tree with no git directory records nothing. `held` is what the plan gate
+// listed where `PLAN_REVIEW_OK` was honored ([`held_row`]). WHY (feature 451 T262, measured 2026-11-26 by 451 T261's builder,
+// replaying 12 escape records at their commits): the reason is the session's wording, a standing one carried from push to push,
+// and 155 of the 160 records of 2026-11-25/26 named a cause the gate never had - so a reader classifies an escape by `held`.
+// `task` is the task a tick asked for (none at a push, which asks no one task): WHY (474 T12, from 451 T270) the place names only
+// the feature, so `make audit` could not count a tick's escapes by the task that owned what was held.
 fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>, task: Option<&str>) {
     if !l7r_shared::checks::common_dir(root).is_dir() {
         return;
@@ -150,10 +150,10 @@ fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>, task:
     );
 }
 
-/// FR-001, FR-005 and FR-008 for `make tick` of `task`: (may tick, what to print) - the bypass recorded, with what was held, when
-/// `escaped` is a reason and the gate holds something, and an escape told to go where it holds nothing (feature 451 T262); the
-/// plan judged for `task`, the tasks ticked before it and the blocks outside every task's section (feature 451 T84, [`status::owed_for`]). Public since
-/// feature 449 T131: the tick's port (`l7r-gate tick`, the task gate's crate) asks it in process, where `tick-task.py` asked the door.
+// FR-001, FR-005 and FR-008 for `make tick` of `task`: (may tick, what to print) - the bypass recorded, with what was held, when
+// `escaped` is a reason and the gate holds something, and an escape told to go where it holds nothing (feature 451 T262); the
+// plan judged for `task`, the tasks ticked before it and the blocks outside every task's section (feature 451 T84, [`status::owed_for`]). Public since
+// feature 449 T131: the tick's port (`l7r-gate tick`, the task gate's crate) asks it in process, where `tick-task.py` asked the door.
 #[must_use]
 pub fn tick_gate(
     spec_dir: &Path,
@@ -164,10 +164,10 @@ pub fn tick_gate(
     tick_gate_in(spec_dir, root, escaped, task, None)
 }
 
-/// [`tick_gate`], the plan's task-free judgment kept in `shared` for every task asked through it (451 T464: a landing's first pass
-/// judges its feature's plan once, not once a task); what each task is told, and what the gate logs and records for it, unchanged.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
+// [`tick_gate`], the plan's task-free judgment kept in `shared` for every task asked through it (451 T464: a landing's first pass
+// judges its feature's plan once, not once a task); what each task is told, and what the gate logs and records for it, unchanged.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
 #[must_use]
 pub fn tick_gate_in(
     spec_dir: &Path,
@@ -229,13 +229,13 @@ fn stop_reply(prefix: &str, stop: Stop) -> crate::Reply {
     }
 }
 
-/// The line `make decide` and `make plan-delta` end with when the clone owes claims a triage (feature 430 T07, D7).
+// The line `make decide` and `make plan-delta` end with when the clone owes claims a triage (feature 430 T07, D7).
 fn triage_hint(root: &Path, claims: &Claims) -> String {
     let args = ["--root", &root.to_string_lossy(), "triage-owed"].map(str::to_owned);
     hint_of(&claims(&args).stdout)
 }
 
-/// The hint for `claims triage-owed`'s answer: the count it printed last, when above none.
+// The hint for `claims triage-owed`'s answer: the count it printed last, when above none.
 fn hint_of(out: &str) -> String {
     match out.lines().last().and_then(|l| l.trim().parse::<u64>().ok()) {
         Some(n) if n > 0 => format!("claims owed a triage: {n} - `make claims-triage`, and dispatch it beside this review (impl-drift waits for the verdict)\n"),
@@ -243,7 +243,7 @@ fn hint_of(out: &str) -> String {
     }
 }
 
-/// Where a verb's spec directory is, or the refusal saying it is not exactly one.
+// Where a verb's spec directory is, or the refusal saying it is not exactly one.
 fn dir_of(feature: &str, root: &Path, prefix: &str) -> Result<PathBuf, crate::Reply> {
     resolve(feature, root).ok_or_else(|| {
         fail(
@@ -357,16 +357,16 @@ fn decide(
     }
 }
 
-/// What `make decide` says of the verdict it asks for (feature 451 T308): which later edits void it. WHY: the verdict is recorded
-/// against the section's digest and kept across a typo alone ([`sections::typo_only`], `status::task_current`) where the reviewed text
-/// is found (`History::section`: kept by `record_task` since 467 T15, committed or not - pinned by
-/// `status::tests::a_task_verdict_survives_a_typo_committed_or_not`; before it, only once git held it), which no builder was
-/// told - of feature 451's 56 later plan review rounds from 2026-11-24 to 26, 16 were owed for a section edited after its CLEAR and 2
-/// for one edited while its review ran, and 8 of the 135 rounds had their record refused for that (observed 2026-11-26, method:
-/// `docs/records/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts).
+// What `make decide` says of the verdict it asks for (feature 451 T308): which later edits void it. WHY: the verdict is recorded
+// against the section's digest and kept across a typo alone ([`sections::typo_only`], `status::task_current`) where the reviewed text
+// is found (`History::section`: kept by `record_task` since 467 T15, committed or not - pinned by
+// `status::tests::a_task_verdict_survives_a_typo_committed_or_not`; before it, only once git held it), which no builder was
+// told - of feature 451's 56 later plan review rounds from 2026-11-24 to 26, 16 were owed for a section edited after its CLEAR and 2
+// for one edited while its review ran, and 8 of the 135 rounds had their record refused for that (observed 2026-11-26, method:
+// `docs/records/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts).
 const KEPT: &str = "decide: the verdict will stand for THIS text of the section. It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit; any other edit of the section VOIDS it and owes another round. An edit while the review runs gets its record refused. So write it all first - each figure and its label, item 9's result, each `Filed as T<n>` - dispatch once, and leave the section alone.\n";
 
-/// The tasks `T=` names, split at commas and spaces, each once (451 T141; `make land`'s form, 451 T18).
+// The tasks `T=` names, split at commas and spaces, each once (451 T141; `make land`'s form, 451 T18).
 fn bundle_members(words: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for t in words.split([',', ' ', '\t']).filter(|t| !t.is_empty()) {
@@ -377,8 +377,8 @@ fn bundle_members(words: &str) -> Vec<String> {
     out
 }
 
-/// Why `members` cannot be decided as one bundle (451 T141), or None: a member whose section is not the first's - its own headings, the
-/// template `make task-add` wrote, standing apart - or a `T=` that is not the list its bundle heading names.
+// Why `members` cannot be decided as one bundle (451 T141), or None: a member whose section is not the first's - its own headings, the
+// template `make task-add` wrote, standing apart - or a `T=` that is not the list its bundle heading names.
 fn bundle_refusal(
     members: &[String],
     section: &str,
@@ -536,8 +536,8 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
     done.map_or_else(|stop| stop_reply("plan-verdict", stop), said)
 }
 
-/// `plan approach withdraw <feature> <task> <trigger>` (`make approach-withdraw`, 461 T87): the owing withdrawn, its reason
-/// `APPROACH_WHY` recorded by the tool as `DEFER_FORM_OK` is (the guard log and the bypass records), or the refusal.
+// `plan approach withdraw <feature> <task> <trigger>` (`make approach-withdraw`, 461 T87): the owing withdrawn, its reason
+// `APPROACH_WHY` recorded by the tool as `DEFER_FORM_OK` is (the guard log and the bypass records), or the refusal.
 fn approach_withdraw(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let why = env("APPROACH_WHY").unwrap_or_default().trim().to_owned();
     if !escape::enough(&why) {
@@ -579,17 +579,17 @@ fn approach_verb(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::R
     said(answer.map_or(String::new(), |m| m + "\n"))
 }
 
-/// The cohort's trigger for part B of the active task (`approach::owe_in_flight`).
+// The cohort's trigger for part B of the active task (`approach::owe_in_flight`).
 #[must_use]
 pub fn owe_in_flight(root: &Path, trigger: &str, part: &str) -> Option<String> {
     approach::owe_in_flight(root, trigger, part, None)
 }
 
-/// `l7r-gate plan door bypass-record <root> <place> <why> [range]` (`plan-gate.sh`'s record of a push's `PLAN_REVIEW_OK`, with what
-/// the gate holds over `range` - feature 451 T262) and `plan door
-/// active-task <root>` (the review-round guard's question, `review_round_hooks.rs`): the two verbs left of the door `scripts/plan_door.py`
-/// called. Its other verbs left with that file and its last callers, `make tick` and `make task-start`, which ask the plan gate in
-/// process since feature 449 T131 (`ask:449-phase3-remainder`, `ask:449-T066-scope`: the door goes with its last caller).
+// `l7r-gate plan door bypass-record <root> <place> <why> [range]` (`plan-gate.sh`'s record of a push's `PLAN_REVIEW_OK`, with what
+// the gate holds over `range` - feature 451 T262) and `plan door
+// active-task <root>` (the review-round guard's question, `review_round_hooks.rs`): the two verbs left of the door `scripts/plan_door.py`
+// called. Its other verbs left with that file and its last callers, `make tick` and `make task-start`, which ask the plan gate in
+// process since feature 449 T131 (`ask:449-phase3-remainder`, `ask:449-T066-scope`: the door goes with its last caller).
 fn door(words: &[String]) -> crate::Reply {
     let word = |i: usize| words.get(i).map_or("", String::as_str);
     match word(0) {
@@ -618,25 +618,25 @@ fn door(words: &[String]) -> crate::Reply {
     }
 }
 
-/// Why `make tick` may not tick `task` for its approach (feature 385 D8, D9), or None (feature 449 T131).
+// Why `make tick` may not tick `task` for its approach (feature 385 D8, D9), or None (feature 449 T131).
 #[must_use]
 pub fn approach_refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String> {
     approach::refusal(spec_dir, root, task)
 }
 
-/// The plan's finished sections moved to plan-done.md; the task ids moved (feature 449 T131: the tick's archive, in process).
+// The plan's finished sections moved to plan-done.md; the task ids moved (feature 449 T131: the tick's archive, in process).
 #[must_use]
 pub fn archive_finished(dir: &Path) -> Vec<String> {
     task::archive(dir, None)
 }
 
-/// Does a task section declare wording only (feature 385 D137)? The tick's wording check asks it (feature 449 T131).
+// Does a task section declare wording only (feature 385 D137)? The tick's wording check asks it (feature 449 T131).
 #[must_use]
 pub fn section_wording_only(section: &str) -> bool {
     wording_only(section)
 }
 
-/// The verbs `answer` takes.
+// The verbs `answer` takes.
 pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <quiz>|unsampled <triage> | procedure-take <feature> <task>\n";
 
 #[expect(
@@ -816,27 +816,27 @@ fn answer(
     }
 }
 
-/// The close-out a task of `spec_dir` owes (485 T04, plan D5): a hold's reason where its procedure replaces the plan review and its
-/// close-out is unrecorded, else None. The tick asks it at every review tier, where past the builder's it asks no plan gate.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+// The close-out a task of `spec_dir` owes (485 T04, plan D5): a hold's reason where its procedure replaces the plan review and its
+// close-out is unrecorded, else None. The tick asks it at every review tier, where past the builder's it asks no plan gate.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 #[must_use]
 pub fn procedure_owed(spec_dir: &Path, task: &str) -> Option<String> {
     procedure::held(spec_dir, task)
 }
 
-/// Whether `task` of `spec_dir` runs a procedure that replaces the plan review, its close-out recorded or not (485 T04): the
-/// builder-stop hold, the hand-in and the tier's batched review leave it out.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+// Whether `task` of `spec_dir` runs a procedure that replaces the plan review, its close-out recorded or not (485 T04): the
+// builder-stop hold, the hand-in and the tier's batched review leave it out.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 #[must_use]
 pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
     procedure::replaces_review(spec_dir, task)
 }
 
-/// THE SEAM OF THE BATCHED REVIEW (FR-012 as amended 2026-11-28, late evening; 461 T173's seam, wired by 464 T09): what the plan
-/// gate owes at a review tier past the builder's - each row, its rule and its reason, as [`task::push_owed`]'s rows. A builder's task
-/// owes no plan section there; the tier's one batched review is owed in its place, and this asks it of the push the lane makes for a
-/// batch (`L7R_LANE_BATCH`, which the lane's landing is given): [`tier_review_owed_for`].
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
+// THE SEAM OF THE BATCHED REVIEW (FR-012 as amended 2026-11-28, late evening; 461 T173's seam, wired by 464 T09): what the plan
+// gate owes at a review tier past the builder's - each row, its rule and its reason, as [`task::push_owed`]'s rows. A builder's task
+// owes no plan section there; the tier's one batched review is owed in its place, and this asks it of the push the lane makes for a
+// batch (`L7R_LANE_BATCH`, which the lane's landing is given): [`tier_review_owed_for`].
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 #[must_use]
 pub fn tier_review_owed(
     root: &Path,
@@ -846,14 +846,14 @@ pub fn tier_review_owed(
     tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
 }
 
-/// [`tier_review_owed`] for the lane's `batch`: where `review-tier` is `develop-to-main`, `hand-in-base` is `staged` and the lane's
-/// log reads `batch` a snapshot batch (`"mode": "snapshot"`, the develop-to-main tier's), ONE row while its review is owed
-/// (`tier-review-owed`) or has findings open (`tier-review-red`, its units named) - "`main` moves only on a green batch, the review
-/// included". Nothing otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner
-/// asks the same state before it gates (`runner::run::snapshot::review`), so this refuses only a push that went round it. At
-/// `staged-to-develop` the review is the correctness tier's snapshot's that moved `develop` to the batch's tip ([`staged_review_owed`], 483 T55).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
+// [`tier_review_owed`] for the lane's `batch`: where `review-tier` is `develop-to-main`, `hand-in-base` is `staged` and the lane's
+// log reads `batch` a snapshot batch (`"mode": "snapshot"`, the develop-to-main tier's), ONE row while its review is owed
+// (`tier-review-owed`) or has findings open (`tier-review-red`, its units named) - "`main` moves only on a green batch, the review
+// included". Nothing otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner
+// asks the same state before it gates (`runner::run::snapshot::review`), so this refuses only a push that went round it. At
+// `staged-to-develop` the review is the correctness tier's snapshot's that moved `develop` to the batch's tip ([`staged_review_owed`], 483 T55).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
@@ -894,11 +894,11 @@ pub fn tier_review_owed_for(
     }
 }
 
-/// [`tier_review_owed_for`] at `staged-to-develop` (483 T55): the snapshot batch's `develop` tip `snapshot` was moved there by a
-/// correctness tier `moved` line of the lane's log `lane` that carried a review (its `review`, the snapshot's id, the lane's
-/// `snapshot/review.rs`) - ONE row `row` while that review is not green, a move made round the tier's own ask. A tip no reviewed move
-/// names (a move before the switch, a filing) owes nothing.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
+// [`tier_review_owed_for`] at `staged-to-develop` (483 T55): the snapshot batch's `develop` tip `snapshot` was moved there by a
+// correctness tier `moved` line of the lane's log `lane` that carried a review (its `review`, the snapshot's id, the lane's
+// `snapshot/review.rs`) - ONE row `row` while that review is not green, a move made round the tier's own ask. A tip no reviewed move
+// names (a move before the switch, a filing) owes nothing.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 fn staged_review_owed(
     common: &Path,
     lane: &[serde_json::Value],
@@ -925,22 +925,22 @@ fn staged_review_owed(
     }
 }
 
-/// `l7r-gate plan <verb> ...`.
-/// What an hour or red-gate ruling owes the active task's part B (`plan_door.approach_ruled`), for `l7r-gate arbiter`.
-/// The active task's feature directory, as `plan_door.active_task` answered it (the claims carry's, 449 T82).
+// `l7r-gate plan <verb> ...`.
+// What an hour or red-gate ruling owes the active task's part B (`plan_door.approach_ruled`), for `l7r-gate arbiter`.
+// The active task's feature directory, as `plan_door.active_task` answered it (the claims carry's, 449 T82).
 #[must_use]
 pub fn active_feature(root: &Path) -> Option<PathBuf> {
     task::active_task(root).0
 }
 
-/// A spec directory from a number or a name, as `plan_door.resolve` answered it (the claims carry's, 449 T82).
+// A spec directory from a number or a name, as `plan_door.resolve` answered it (the claims carry's, 449 T82).
 #[must_use]
 pub fn resolve_feature(feature: &str, root: &Path) -> Option<PathBuf> {
     resolve(feature, root)
 }
 
-/// [`approach_ruled`] for a ruling filed in `home`: a red gate's that names its landing's `tasks` owes part B in `home` by those of
-/// them still open, never by the clone's active task (461 T84); any other as [`approach_ruled`].
+// [`approach_ruled`] for a ruling filed in `home`: a red gate's that names its landing's `tasks` owes part B in `home` by those of
+// them still open, never by the clone's active task (461 T84); any other as [`approach_ruled`].
 #[must_use]
 pub fn approach_ruled_for(
     root: &Path,
@@ -956,14 +956,14 @@ pub fn approach_ruled(root: &Path, trigger: &str) -> Option<String> {
     approach::ruled(root, trigger, None)
 }
 
-/// The accept as the plan's verdict: the blocks recorded CLEAR (`plan_door.arbiter_accept`), for `l7r-gate arbiter`, which has just written the ruling it reads.
+// The accept as the plan's verdict: the blocks recorded CLEAR (`plan_door.arbiter_accept`), for `l7r-gate arbiter`, which has just written the ruling it reads.
 #[must_use]
 pub fn arbiter_accept_listed(dir: &Path, trigger: &str) -> Accepted {
     record::arbiter_accept(dir, trigger, None).unwrap_or_default()
 }
 
-/// `l7r-gate plan <verb> ...`; `claims` is `l7r-gate claims`, which the binary hands in (the claims crate reads the plan's, so the
-/// plan cannot name it - feature 449 T92), asked for the triage hint `decide` and `delta` end with.
+// `l7r-gate plan <verb> ...`; `claims` is `l7r-gate claims`, which the binary hands in (the claims crate reads the plan's, so the
+// plan cannot name it - feature 449 T92), asked for the triage hint `decide` and `delta` end with.
 pub fn cli(words: &[String], root: &Path, claims: &Claims) -> crate::Reply {
     answer(
         words,
@@ -975,7 +975,7 @@ pub fn cli(words: &[String], root: &Path, claims: &Claims) -> crate::Reply {
     )
 }
 
-/// A variable of the process's environment, as `DEFER_FORM_OK` reaches the binary from make's command line (feature 451 T17).
+// A variable of the process's environment, as `DEFER_FORM_OK` reaches the binary from make's command line (feature 451 T17).
 fn environment(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }

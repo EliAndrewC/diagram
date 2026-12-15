@@ -1,14 +1,14 @@
-//! The map declaration (feature 449 T175, `pack_audit/onmap.py` whole; feature 257, spec FR-003): a sheet whose subject already stands
-//! on a settlement map says so in its notes, and the map check holds the sheet to that map.
-//!
-//! ```text
-//! **On map**: <manifest path from the skill root> - <manifest key> at (<x>, <y>) = <sheet id>
-//! ```
-//!
-//! A sheet with no such line is on no map; one whose subject a map records opts out in so many words: `**On map**: none - <why>`.
-//!
-//! Research:
-//!     the map declaration - NONE: a notes line read by its grammar, deciding nothing about a building
+// The map declaration (feature 449 T175, `pack_audit/onmap.py` whole; feature 257, spec FR-003): a sheet whose subject already stands
+// on a settlement map says so in its notes, and the map check holds the sheet to that map.
+//
+// ```text
+// **On map**: <manifest path from the skill root> - <manifest key> at (<x>, <y>) = <sheet id>
+// ```
+//
+// A sheet with no such line is on no map; one whose subject a map records opts out in so many words: `**On map**: none - <why>`.
+//
+// Research:
+//     the map declaration - NONE: a notes line read by its grammar, deciding nothing about a building
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -21,8 +21,8 @@ use l7r_shared::py_text::repr;
 use crate::py::float;
 
 // `re.M`'s `$` is the end of any line: written out, since `pyre::py` reads `$` as the end of the text (feature 449 T175)
-/// FEATURE 449 T182: the spaces about the declaration stop at its line (`[ \t]`, not `\s`) - `\s*` took the line break after it and a
-/// blank line below, so a refused line was quoted with them and an empty one read the next line as its declaration.
+// FEATURE 449 T182: the spaces about the declaration stop at its line (`[ \t]`, not `\s`) - `\s*` took the line break after it and a
+// blank line below, so a refused line was quoted with them and an empty one read the next line as its declaration.
 static ON_MAP_LINE: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?m)^\*\*On map\*\*:[ \t]*(?P<rest>[^\n]*?)[ \t]*(?=\n|\z)"));
 static ON_MAP: LazyLock<Regex> = LazyLock::new(|| {
@@ -32,14 +32,14 @@ static ON_MAP: LazyLock<Regex> = LazyLock::new(|| {
 });
 static NONE: LazyLock<Regex> = LazyLock::new(|| py(r"^none\s+-\s+\S"));
 
-/// The declaration's grammar, as a refusal names it.
+// The declaration's grammar, as a refusal names it.
 pub const GRAMMAR: &str =
     "**On map**: <manifest path from the skill root> - <manifest key> at (<x>, <y>) = <sheet id>";
-/// The explicit opt-out (feature 294 B24): a sheet whose subject a map records, drawn to stand apart from it, says why.
+// The explicit opt-out (feature 294 B24): a sheet whose subject a map records, drawn to stand apart from it, says why.
 pub const OPT_OUT: &str = "**On map**: none - <why>";
 
-/// A sheet's declared map: the manifest (a path from the skill root, or absolute), the list the subject is recorded in, its center in
-/// the map's px, and the `id` of the sheet rect that is the subject.
+// A sheet's declared map: the manifest (a path from the skill root, or absolute), the list the subject is recorded in, its center in
+// the map's px, and the `id` of the sheet rect that is the subject.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OnMap {
     pub manifest: String,
@@ -49,10 +49,10 @@ pub struct OnMap {
     pub sheet_id: String,
 }
 
-/// The declaration in a notes file's text, None when there is none (or it is the opt-out).
-///
-/// # Errors
-/// A line that starts the declaration and does not follow the grammar, refused by name.
+// The declaration in a notes file's text, None when there is none (or it is the opt-out).
+//
+// # Errors
+// A line that starts the declaration and does not follow the grammar, refused by name.
 pub fn parse_on_map(notes: &str) -> Result<Option<OnMap>, Error> {
     let Some(m) = ON_MAP_LINE.captures(notes).ok().flatten() else {
         return Ok(None);
@@ -80,13 +80,13 @@ pub fn parse_on_map(notes: &str) -> Result<Option<OnMap>, Error> {
     }))
 }
 
-/// Whether the notes carry an `**On map**:` line at all - a declaration, or the explicit opt-out.
+// Whether the notes carry an `**On map**:` line at all - a declaration, or the explicit opt-out.
 #[must_use]
 pub fn declares(notes: &str) -> bool {
     ON_MAP_LINE.is_match(notes).unwrap_or(false)
 }
 
-/// The notes file beside a sheet (`<stem>.notes.md`), or nothing for a path that is no `.svg`.
+// The notes file beside a sheet (`<stem>.notes.md`), or nothing for a path that is no `.svg`.
 #[must_use]
 pub fn notes_path(svg_path: &str) -> Option<String> {
     svg_path
@@ -94,10 +94,10 @@ pub fn notes_path(svg_path: &str) -> Option<String> {
         .map(|stem| format!("{stem}.notes.md"))
 }
 
-/// The text of the sheet's notes file, None where there is none (`os.path.isfile`).
-///
-/// # Errors
-/// The file cannot be read: Python's `OSError` or `UnicodeDecodeError`.
+// The text of the sheet's notes file, None where there is none (`os.path.isfile`).
+//
+// # Errors
+// The file cannot be read: Python's `OSError` or `UnicodeDecodeError`.
 pub fn read_notes(svg_path: &str) -> Result<Option<String>, Error> {
     let Some(notes) = notes_path(svg_path) else {
         return Ok(None);
@@ -110,10 +110,10 @@ pub fn read_notes(svg_path: &str) -> Result<Option<String>, Error> {
         .map_err(|e| crate::py::os_error(&e, &notes))
 }
 
-/// The declaration of the sheet's notes file, or None.
-///
-/// # Errors
-/// The notes cannot be read, or their line breaks the grammar.
+// The declaration of the sheet's notes file, or None.
+//
+// # Errors
+// The notes cannot be read, or their line breaks the grammar.
 pub fn read_on_map(svg_path: &str) -> Result<Option<OnMap>, Error> {
     match read_notes(svg_path)? {
         Some(text) => parse_on_map(&text),

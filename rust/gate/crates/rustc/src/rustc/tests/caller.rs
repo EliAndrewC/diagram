@@ -1,12 +1,12 @@
-//! The caller's files (feature 451 T86): a red crate whose key reads none of the files of the task running `make closing-checks` is
-//! reported apart and not counted; a red crate the caller's files reach - its own, one that builds on it - still fails the check.
+// The caller's files (feature 451 T86): a red crate whose key reads none of the files of the task running `make closing-checks` is
+// reported apart and not counted; a red crate the caller's files reach - its own, one that builds on it - still fails the check.
 
 use std::process::Command;
 
 use super::*;
 use crate::rustc::{caller_reads, CALLER};
 
-/// Two crates in a repository, the fake cargo red on `red`'s manifest alone; `a` builds on `b` by path when `linked`.
+// Two crates in a repository, the fake cargo red on `red`'s manifest alone; `a` builds on `b` by path when `linked`.
 fn clone_with(red: &str, linked: bool) -> (TempDir, Held<World>) {
     let (root, ..) = two_crates();
     if linked {
@@ -30,7 +30,7 @@ fn clone_with(red: &str, linked: bool) -> (TempDir, Held<World>) {
     (root, world)
 }
 
-/// The world with the caller's listing: `files` written to a listing, its path in [`CALLER`].
+// The world with the caller's listing: `files` written to a listing, its path in [`CALLER`].
 fn as_caller(root: &Path, world: Held<World>, files: &[&str]) -> Held<World> {
     let listing = root.join("caller-files");
     std::fs::write(&listing, files.join("\n") + "\n").unwrap();

@@ -1,9 +1,9 @@
-//! The per-page limits (feature 451 T184, the GM 2026-11-23: *"an audit-based process that permits us to go past the size
-//! limit when an adversarial subagent check confirms that there don't seem to be a lot of good ways to do edits that would
-//! allow us to maintain the current amount of useful information ... so that we record a new limit for this specific
-//! entry"*). `research/size-limits.json` maps a question's path to its `limit`, the `date`, and the `size-exception`
-//! check's `verdict` (INDIVISIBLE) with its `ledger` row; an entry with no INDIVISIBLE verdict, or a limit not above the
-//! cap, is refused rather than read.
+// The per-page limits (feature 451 T184, the GM 2026-11-23: *"an audit-based process that permits us to go past the size
+// limit when an adversarial subagent check confirms that there don't seem to be a lot of good ways to do edits that would
+// allow us to maintain the current amount of useful information ... so that we record a new limit for this specific
+// entry"*). `research/size-limits.json` maps a question's path to its `limit`, the `date`, and the `size-exception`
+// check's `verdict` (INDIVISIBLE) with its `ledger` row; an entry with no INDIVISIBLE verdict, or a limit not above the
+// cap, is refused rather than read.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -16,7 +16,7 @@ fn field<'v>(e: &'v Value, name: &str) -> &'v str {
     e.get(name).and_then(Value::as_str).unwrap_or("")
 }
 
-/// Each recorded page's limit, or the problems that refuse the record.
+// Each recorded page's limit, or the problems that refuse the record.
 pub(super) fn read(root: &Path, cap: usize) -> Result<BTreeMap<String, usize>, Vec<String>> {
     let Ok(text) = std::fs::read_to_string(root.join(RECORD)) else {
         return Ok(BTreeMap::new());

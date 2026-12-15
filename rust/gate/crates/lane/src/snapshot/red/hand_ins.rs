@@ -1,26 +1,26 @@
-//! A RED THE HAND-INS LEFT BEHIND A RED MERGE OF MAIN (477 T79; the module's doc, step 3's merge): the bisection stops at the first
-//! red prefix, so where that is a merge that took main, every red of the snapshot was charged to main - and a red the hand-ins
-//! after the merge brought was nobody's. At check-1594 (2026-12-07, staging 2b515f7256) the merge 23edf0904f was red alone in
-//! `l7r-guard.sh` while the snapshot was red in `make-only-hooks.sh` and the land crate's tests too (479 T15's Makefile `$(KIND)`,
-//! T10's `dispute.rs` message), and the filed-once rule returned the merge's repair r315, handed in at 09:19: the owed line said
-//! "filed as integrate repair r315", `make lane` said "no repair open", and `develop` stood at d5b8a81e8b with nothing naming the red.
-//!
-//! So, at a red merge:
-//! - THE HAND-INS' RED is each red unit of the snapshot's output (`attribute::reds` of its attempt file) that the merge's own prefix
-//!   (`check-<n>-p<k>.log`) does not show; where the outputs name no unit, each red target of the snapshot the prefix's `run` line
-//!   does not hold. It is ONE `integrate` entry `why` [`WHY`], nothing ejected, held under `main` and handed out at `staging`'s tip
-//!   (the queue's `staged::WHY_HAND_INS`), so its builder sees the hand-ins' code, which `develop` lacks (477 T79's folded note:
-//!   479 T15's fix of check-1594 had to move its own tree from `develop` to `staging`); an owed repair ranks first of all (461 T234).
-//!   Its owed line names the hand-ins the record places the red on, where it places it.
-//! - A MERGE WHOSE REPAIR WAS HANDED IN (a `done` line of the pool's log answers the `main-<merge>` entry) is filed no more: its red
-//!   standing with the repair in the chain is no main repair's, and the whole red is the hand-ins' entry's. Only where the `done`
-//!   line's commit is on the snapshot's chain after the merge (477 T83, f342): a repair handed in after the snapshot was cut, or a
-//!   merge last in the chain, leaves main's red filed as before (filed once, onto the same entry), never the hand-ins'.
-//! - ONE ENTRY: an open [`WHY`] entry sharing a unit is joined by a line that owes nothing (`info`), no second entry or builder - the
-//!   next snapshot is red the same way until its hand-in lands on `staging`.
-//!
-//! DECISION (the easier route): the units are read from the two attempt files alone, never the event logs' Phase lines - the
-//! prefix's span is not kept - so a red only a Phase line names falls to the targets' comparison.
+// A RED THE HAND-INS LEFT BEHIND A RED MERGE OF MAIN (477 T79; the module's doc, step 3's merge): the bisection stops at the first
+// red prefix, so where that is a merge that took main, every red of the snapshot was charged to main - and a red the hand-ins
+// after the merge brought was nobody's. At check-1594 (2026-12-07, staging 2b515f7256) the merge 23edf0904f was red alone in
+// `l7r-guard.sh` while the snapshot was red in `make-only-hooks.sh` and the land crate's tests too (479 T15's Makefile `$(KIND)`,
+// T10's `dispute.rs` message), and the filed-once rule returned the merge's repair r315, handed in at 09:19: the owed line said
+// "filed as integrate repair r315", `make lane` said "no repair open", and `develop` stood at d5b8a81e8b with nothing naming the red.
+//
+// So, at a red merge:
+// - THE HAND-INS' RED is each red unit of the snapshot's output (`attribute::reds` of its attempt file) that the merge's own prefix
+//   (`check-<n>-p<k>.log`) does not show; where the outputs name no unit, each red target of the snapshot the prefix's `run` line
+//   does not hold. It is ONE `integrate` entry `why` [`WHY`], nothing ejected, held under `main` and handed out at `staging`'s tip
+//   (the queue's `staged::WHY_HAND_INS`), so its builder sees the hand-ins' code, which `develop` lacks (477 T79's folded note:
+//   479 T15's fix of check-1594 had to move its own tree from `develop` to `staging`); an owed repair ranks first of all (461 T234).
+//   Its owed line names the hand-ins the record places the red on, where it places it.
+// - A MERGE WHOSE REPAIR WAS HANDED IN (a `done` line of the pool's log answers the `main-<merge>` entry) is filed no more: its red
+//   standing with the repair in the chain is no main repair's, and the whole red is the hand-ins' entry's. Only where the `done`
+//   line's commit is on the snapshot's chain after the merge (477 T83, f342): a repair handed in after the snapshot was cut, or a
+//   merge last in the chain, leaves main's red filed as before (filed once, onto the same entry), never the hand-ins'.
+// - ONE ENTRY: an open [`WHY`] entry sharing a unit is joined by a line that owes nothing (`info`), no second entry or builder - the
+//   next snapshot is red the same way until its hand-in lands on `staging`.
+//
+// DECISION (the easier route): the units are read from the two attempt files alone, never the event logs' Phase lines - the
+// prefix's span is not kept - so a red only a Phase line names falls to the targets' comparison.
 
 use std::path::Path;
 
@@ -32,15 +32,15 @@ use super::{changes, hand_in, line, Snap, Tier, RED};
 use crate::attribute::{self, Verdict};
 use crate::log;
 
-/// The `why` of the hand-ins' repair entry (the queue's copy, which this crate builds on).
+// The `why` of the hand-ins' repair entry (the queue's copy, which this crate builds on).
 pub const WHY: &str = l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS;
 
-/// The red merge `merge`, the first red prefix of length `k` (the module's doc): main's own red filed as before, unless its repair
-/// was handed in, and the hand-ins' red filed or joined.
-///
-/// # Errors
-///
-/// An entry or line that could not be written.
+// The red merge `merge`, the first red prefix of length `k` (the module's doc): main's own red filed as before, unless its repair
+// was handed in, and the hand-ins' red filed or joined.
+//
+// # Errors
+//
+// An entry or line that could not be written.
 pub(super) fn merge_red(
     t: &Tier,
     snap: &Snap,
@@ -122,8 +122,8 @@ pub(super) fn merge_red(
     owe(t, snap, &units, &head, d)
 }
 
-/// The `main-<merge>` entry's id where a `done` line of the pool's log answers it with a commit of `after`, the snapshot's chain
-/// after the merge.
+// The `main-<merge>` entry's id where a `done` line of the pool's log answers it with a commit of `after`, the snapshot's chain
+// after the merge.
 fn answered(common: &Path, merge: &str, after: &[String]) -> Option<String> {
     let batch = format!("main-{merge}");
     let dones = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
@@ -144,7 +144,7 @@ fn answered(common: &Path, merge: &str, after: &[String]) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// The red targets of the first red prefix's run (length `k`, not run alone) of snapshot `id`, from its `run` line.
+// The red targets of the first red prefix's run (length `k`, not run alone) of snapshot `id`, from its `run` line.
 fn targets(lane: &[Value], id: &str, k: usize) -> Vec<String> {
     lane.iter()
         .rev()
@@ -161,7 +161,7 @@ fn targets(lane: &[Value], id: &str, k: usize) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The hand-ins' red `units` filed as ONE [`WHY`] entry, or the open one sharing a unit joined (the module's doc).
+// The hand-ins' red `units` filed as ONE [`WHY`] entry, or the open one sharing a unit joined (the module's doc).
 fn owe(t: &Tier, snap: &Snap, units: &[String], head: &str, d: &str) -> Result<(), String> {
     let open = l7r_shared::builder_queue::repairs::open(t.common)
         .into_iter()

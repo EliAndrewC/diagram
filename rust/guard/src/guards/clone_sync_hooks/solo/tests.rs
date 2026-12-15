@@ -1,12 +1,12 @@
-//! Who counts as another session, and the five-minute cache.
+// Who counts as another session, and the five-minute cache.
 
 use std::cell::Cell;
 use std::path::Path;
 
 use super::{alone, chain, others, processes, session, solo, Procs};
 
-/// A tmux server (1) running a parent session (10), which started this session (20); this session's hook (21) and a page session it started (22, under a bash 23); an unrelated
-/// session (30); a process of another name (40).
+// A tmux server (1) running a parent session (10), which started this session (20); this session's hook (21) and a page session it started (22, under a bash 23); an unrelated
+// session (30); a process of another name (40).
 fn tree() -> Procs {
     [
         (1, 0, "tmux: server"),
@@ -118,10 +118,10 @@ fn the_forced_answer_and_the_look() {
     );
 }
 
-/// RED FIRST (477 T301): a `claude` the lane's runner started (its environment's `L7R_LANE_AGENT` marker set), or one ended (a zombie), is no other session -
-/// it moves neither main nor the session's tree - so the prompt's sync is not run for it; a marker left empty marks nothing. WHY:
-/// while the runner's headless builders and tier-cycles stood, the coordinator's every prompt ran `sync-with-main.sh` (clone-sync
-/// 0.7-3.3 s a prompt, 477 T288's probe, 2026-12-09).
+// RED FIRST (477 T301): a `claude` the lane's runner started (its environment's `L7R_LANE_AGENT` marker set), or one ended (a zombie), is no other session -
+// it moves neither main nor the session's tree - so the prompt's sync is not run for it; a marker left empty marks nothing. WHY:
+// while the runner's headless builders and tier-cycles stood, the coordinator's every prompt ran `sync-with-main.sh` (clone-sync
+// 0.7-3.3 s a prompt, 477 T288's probe, 2026-12-09).
 #[test]
 fn a_claude_the_lane_s_runner_started_is_no_other_session() {
     let (proc, cache) = (dir("runner"), dir("runner-cache"));

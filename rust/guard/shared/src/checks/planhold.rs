@@ -1,7 +1,7 @@
-//! A plan section or block is held while its review runs (feature 385 T85, from `hm_planhold.py`): a write that would change held text is refused, naming the running review, with no escape; a dead hold refuses nothing
-//! (`purge` drops it at a hooked call's start, 451 T489, so 451 T496 retired the `PLAN_EDIT_OK` that passed one).
-//! A hold is the tree's it was taken in (451 T123): a clone's worktrees share its check state (`state_path` reads the common dir, by
-//! design), so a hold taken in the clone was written back - and refused - on the landing worktree's or a scratch worktree's own plan.
+// A plan section or block is held while its review runs (feature 385 T85, from `hm_planhold.py`): a write that would change held text is refused, naming the running review, with no escape; a dead hold refuses nothing
+// (`purge` drops it at a hooked call's start, 451 T489, so 451 T496 retired the `PLAN_EDIT_OK` that passed one).
+// A hold is the tree's it was taken in (451 T123): a clone's worktrees share its check state (`state_path` reads the common dir, by
+// design), so a hold taken in the clone was written back - and refused - on the landing worktree's or a scratch worktree's own plan.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use super::{map_mut, resolved, text};
 use crate::plan_text::blocks;
 
-/// A plan review returns in about 1-4 minutes (the evening's 42); past half an hour its hold is dead.
+// A plan review returns in about 1-4 minutes (the evening's 42); past half an hour its hold is dead.
 const HOLD_MAX_S: f64 = 1800.0;
 const PENDING_S: f64 = 60.0;
 
@@ -21,8 +21,8 @@ fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A task's bundle is `plan-<feature>-<task>-<8 hex>`, the hex its tree's (451 T288); the bare `plan-<feature>-<task>` of a bundle
-/// built before it still matches.
+// A task's bundle is `plan-<feature>-<task>-<8 hex>`, the hex its tree's (451 T288); the bare `plan-<feature>-<task>` of a bundle
+// built before it still matches.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(\S*/plan-(\d{3}-[a-z0-9-]+?)-(?:(T\d+[a-z]?)(?:-[0-9a-f]{8})?|blocks-[\w-]+))/MANIFEST\.md",
@@ -34,25 +34,25 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
         r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*plan(?:\.md|/\S+\.md)|\btee\b"#,
     )
 });
-/// A blocks bundle's key comment, `<!-- block "<the heading as plan.md holds it>" sha256 <hex> -->` (461 T70: it was JSON-escaped,
-/// so a reviewer copying it into `make plan-verdict` was refused on a `\"`), read to the digest's fixed tail, never to a quote.
+// A blocks bundle's key comment, `<!-- block "<the heading as plan.md holds it>" sha256 <hex> -->` (461 T70: it was JSON-escaped,
+// so a reviewer copying it into `make plan-verdict` was refused on a `\"`), read to the digest's fixed tail, never to a quote.
 static BLOCK_KEY: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)^<!-- block "(.*)" sha256 [0-9a-f]{64} -->$"#));
 static QUOTED: LazyLock<Regex> =
     LazyLock::new(|| re(r#""((?:[^"\\\n]|\\.){12,})"|'([^'\n]{12,})'"#));
 
-/// The tree a bundle's MANIFEST says it was built from (`Built from the tree`, 451 T257), or None where it names none.
+// The tree a bundle's MANIFEST says it was built from (`Built from the tree`, 451 T257), or None where it names none.
 fn built_from(bundle: &str) -> Option<PathBuf> {
     let text = std::fs::read_to_string(Path::new(bundle).join("MANIFEST.md")).ok()?;
     let rest = text.split_once("Built from the tree `")?.1;
     Some(PathBuf::from(rest.split_once('`')?.0))
 }
 
-/// Record the hold a plan review's dispatch takes (at its `PreToolUse`): its tree is the one its bundle was built from - the plan
-/// the review reads, and the one tree its write-back runs in (451 T123) - else `root`, the tree its call ran in. WHY the bundle's
-/// (451 T295): a builder's dispatch runs with the session's clone as its cwd and its bundle is built from its worktree, so the
-/// call's tree was the clone - a `make task-add` there was blamed for changing the worktree's reviewed section, and the clone's
-/// text of it written back over the clone's own plan (seen 2026-11-26, T292's review).
+// Record the hold a plan review's dispatch takes (at its `PreToolUse`): its tree is the one its bundle was built from - the plan
+// the review reads, and the one tree its write-back runs in (451 T123) - else `root`, the tree its call ran in. WHY the bundle's
+// (451 T295): a builder's dispatch runs with the session's clone as its cwd and its bundle is built from its worktree, so the
+// call's tree was the clone - a `make task-add` there was blamed for changing the worktree's reviewed section, and the clone's
+// text of it written back over the clone's own plan (seen 2026-11-26, T292's review).
 pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&Path>) {
     let Ok(Some(m)) = BUNDLE.captures(prompt) else {
         return;
@@ -78,20 +78,20 @@ pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&
     map_mut(state, "plan_holds").insert(tid.to_owned(), h);
 }
 
-/// The tree hold `h` was taken in, or None for a hold taken before 451 T123 recorded it.
+// The tree hold `h` was taken in, or None for a hold taken before 451 T123 recorded it.
 fn taken_in(h: &Value) -> Option<PathBuf> {
     let r = text(h, "root");
     (!r.is_empty()).then(|| resolved(Path::new(r)))
 }
 
-/// Whether a call in `root` is written back for hold `h`: a call in the tree the hold was taken in, or in any tree for a hold that
-/// recorded none (today's, until it returns). A call in another worktree of the clone changes another plan than the one reviewed:
-/// written back, the hold refused that tree's own work and wrote one tree's text into the other (451 T123, measured 2026-11-21).
+// Whether a call in `root` is written back for hold `h`: a call in the tree the hold was taken in, or in any tree for a hold that
+// recorded none (today's, until it returns). A call in another worktree of the clone changes another plan than the one reviewed:
+// written back, the hold refused that tree's own work and wrote one tree's text into the other (451 T123, measured 2026-11-21).
 fn reaches(h: &Value, root: &Path) -> bool {
     taken_in(h).is_none_or(|t| t == resolved(root))
 }
 
-/// A hold's launch: its agent id.
+// A hold's launch: its agent id.
 pub fn launched(state: &mut Value, tid: &str, agent_id: &str) {
     if let Some(h) = state
         .get_mut("plan_holds")
@@ -103,7 +103,7 @@ pub fn launched(state: &mut Value, tid: &str, agent_id: &str) {
     }
 }
 
-/// A review's return: its holds go, and the text kept for them.
+// A review's return: its holds go, and the text kept for them.
 pub fn returned(state: &mut Value, agent_id: &str) {
     if let Some(holds) = state.get_mut("plan_holds").and_then(Value::as_object_mut) {
         holds.retain(|_, h| h.get("aid").and_then(Value::as_str) != Some(agent_id));
@@ -111,14 +111,14 @@ pub fn returned(state: &mut Value, agent_id: &str) {
     prune_snaps(state);
 }
 
-/// The key a tree's held text is kept under in `plan_snaps` (451 T387), beside the call-keyed snapshots an earlier build wrote:
-/// `tree:` and the tree's path, which no `tool_use_id` begins with.
+// The key a tree's held text is kept under in `plan_snaps` (451 T387), beside the call-keyed snapshots an earlier build wrote:
+// `tree:` and the tree's path, which no `tool_use_id` begins with.
 fn tree_key(root: &Path) -> String {
     format!("tree:{}", resolved(root).display())
 }
 
-/// Each kept snapshot of a hold no longer open goes, and `plan_snaps` with the last of them: a stale entry kept `checks-hooks`
-/// loading the state on every call's end.
+// Each kept snapshot of a hold no longer open goes, and `plan_snaps` with the last of them: a stale entry kept `checks-hooks`
+// loading the state on every call's end.
 fn prune_snaps(state: &mut Value) {
     let open: BTreeSet<String> = state.get("plan_holds").map_or_else(BTreeSet::new, set_of);
     if let Some(all) = state.get_mut("plan_snaps").and_then(Value::as_object_mut) {
@@ -142,19 +142,19 @@ fn dead(h: &Value, now: f64) -> bool {
     (text(h, "state") == "pending" && now - t_of(h) > PENDING_S) || now - t_of(h) > HOLD_MAX_S
 }
 
-/// What a write is judged against: the hold's plan as `root` holds it, and each place its text stands there (each held block, or
-/// each place a held task's section stands), or None where it holds none. WHY each place (451 T120, found by T80 on 2026-11-21):
-/// the section joined as `task_sections` reads it stands nowhere in the plan for a task whose own headings stand apart, so a Write
-/// of the plan unchanged was refused, an Edit running into a place past the first went unseen, and a live foreground shell write on
-/// text every section shares was refused for such a section alone (red on HEAD: `a_split_section_is_judged_in_each_place`).
+// What a write is judged against: the hold's plan as `root` holds it, and each place its text stands there (each held block, or
+// each place a held task's section stands), or None where it holds none. WHY each place (451 T120, found by T80 on 2026-11-21):
+// the section joined as `task_sections` reads it stands nowhere in the plan for a task whose own headings stand apart, so a Write
+// of the plan unchanged was refused, an Edit running into a place past the first went unseen, and a live foreground shell write on
+// text every section shares was refused for such a section alone (red on HEAD: `a_split_section_is_judged_in_each_place`).
 fn held(root: &Path, h: &Value) -> Option<(String, Vec<(usize, usize)>)> {
     let body = std::fs::read_to_string(plan_of(root, h)).ok()?;
     let spans = places(&body, h);
     (!spans.is_empty()).then_some((body, spans))
 }
 
-/// The file of `root`'s plan a hold's text stands in: plan.md, or the rolled-over part holding a place of it (477 T238, T329: a
-/// section moved to `plan/` is edited there, so its hold is judged and written back there); plan.md where none does.
+// The file of `root`'s plan a hold's text stands in: plan.md, or the rolled-over part holding a place of it (477 T238, T329: a
+// section moved to `plan/` is edited there, so its hold is judged and written back there); plan.md where none does.
 fn plan_of(root: &Path, h: &Value) -> PathBuf {
     let dir = root.join("specs").join(text(h, "feature"));
     let files = crate::speckit::archive::plan_parts::files(&dir);
@@ -166,17 +166,17 @@ fn plan_of(root: &Path, h: &Value) -> PathBuf {
         .unwrap_or_else(|| dir.join("plan.md"))
 }
 
-/// A hold whose review was launched and has not died (`hm_planhold.live`).
+// A hold whose review was launched and has not died (`hm_planhold.live`).
 #[must_use]
 pub fn live(h: &Value, now: f64) -> bool {
     text(h, "state") == "running" && !dead(h, now)
 }
 
-/// A dead hold goes - a pending one past `PENDING_S` never launched and never will, a running one past `HOLD_MAX_S` lost its return
-/// (a session killed, a stop no hook saw) - so an empty state starts nothing; and the text kept for a hold gone. WHY the running one too
-/// (451 T489): kept, it held `plan_holds` non-empty, so every Bash call of the clone paid the state's load (about 40 ms after 451 T387)
-/// and its held text stayed refused without `PLAN_EDIT_OK`. Purged, it puts nothing back: `prune_snaps` drops its kept text, so a call
-/// begun under it writes nothing back at its end, and its review's late return names no hold or dispatch and is booked by nothing.
+// A dead hold goes - a pending one past `PENDING_S` never launched and never will, a running one past `HOLD_MAX_S` lost its return
+// (a session killed, a stop no hook saw) - so an empty state starts nothing; and the text kept for a hold gone. WHY the running one too
+// (451 T489): kept, it held `plan_holds` non-empty, so every Bash call of the clone paid the state's load (about 40 ms after 451 T387)
+// and its held text stayed refused without `PLAN_EDIT_OK`. Purged, it puts nothing back: `prune_snaps` drops its kept text, so a call
+// begun under it writes nothing back at its end, and its review's late return names no hold or dispatch and is booked by nothing.
 pub fn purge(state: &mut Value, now: f64) {
     if let Some(holds) = state.get_mut("plan_holds").and_then(Value::as_object_mut) {
         holds.retain(|_, h| !dead(h, now));
@@ -184,12 +184,12 @@ pub fn purge(state: &mut Value, now: f64) {
     prune_snaps(state);
 }
 
-/// Before a write: the texts each live hold holds, kept ONCE a hold and tree (451 T387), at the first call there - never retaken at a
-/// later call's start. WHY: a snapshot under each call's id made every Bash call under a hold save the whole check state twice (3.0 MB,
-/// 97 to 118 ms of CPU, T373's lever E); and a call begun while another's change stood took the changed text as its own, so its end
-/// wrote that change back over the first call's restore (red on HEAD: `a_command_that_overwrote_held_text_is_still_written_back`).
-/// A change no hooked call made (an editor, a command past its one `PostToolUse`) is written back at the next call's end, where it
-/// was taken as held before.
+// Before a write: the texts each live hold holds, kept ONCE a hold and tree (451 T387), at the first call there - never retaken at a
+// later call's start. WHY: a snapshot under each call's id made every Bash call under a hold save the whole check state twice (3.0 MB,
+// 97 to 118 ms of CPU, T373's lever E); and a call begun while another's change stood took the changed text as its own, so its end
+// wrote that change back over the first call's restore (red on HEAD: `a_command_that_overwrote_held_text_is_still_written_back`).
+// A change no hooked call made (an editor, a command past its one `PostToolUse`) is written back at the next call's end, where it
+// was taken as held before.
 pub fn snapshot(state: &mut Value, root: Option<&Path>, now: f64) {
     purge(state, now);
     let Some(root) = root else {
@@ -217,8 +217,8 @@ pub fn snapshot(state: &mut Value, root: Option<&Path>, now: f64) {
     }
 }
 
-/// The places a hold's text stands in `body`, as byte spans in document order: each place a held task's section stands
-/// (`plan_text::section_places`, its own headings' spans with adjacent ones joined), or each held block.
+// The places a hold's text stands in `body`, as byte spans in document order: each place a held task's section stands
+// (`plan_text::section_places`, its own headings' spans with adjacent ones joined), or each held block.
 fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
     let task = text(h, "task");
     if !task.is_empty() {
@@ -236,8 +236,8 @@ fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
         .collect()
 }
 
-/// What the write-back keeps of a hold: one text a place it stands (451 T80; a write is judged against the same places, [`held`],
-/// 451 T120).
+// What the write-back keeps of a hold: one text a place it stands (451 T80; a write is judged against the same places, [`held`],
+// 451 T120).
 fn held_places(root: &Path, h: &Value) -> Vec<String> {
     let Ok(body) = std::fs::read_to_string(plan_of(root, h)) else {
         return Vec::new();
@@ -270,7 +270,7 @@ fn describe(h: &Value) -> String {
     }
 }
 
-/// A place's heading line, shown at most 60 characters.
+// A place's heading line, shown at most 60 characters.
 fn head_of(place: &str) -> String {
     place
         .lines()
@@ -282,12 +282,12 @@ fn head_of(place: &str) -> String {
         .collect()
 }
 
-/// Where each place held when the call began stands now: the same place by order where the plan holds as many, else the place its
-/// heading heads - never one whose old text holds a place's heading past its own first line, since writing it back would stand text
-/// twice: a held heading gone leaves the text under it in another place or outside the section (HEAD wrote the joined text over the
-/// one place left and stood the far part twice, and with the first heading gone wrote its text over the place the next heading
-/// heads, measured 2026-11-21 by `a_place_no_write_back_can_find_is_named` and `a_first_heading_gone_is_not_written_twice`), and a
-/// snapshot taken before 451 T80 holds a split section joined.
+// Where each place held when the call began stands now: the same place by order where the plan holds as many, else the place its
+// heading heads - never one whose old text holds a place's heading past its own first line, since writing it back would stand text
+// twice: a held heading gone leaves the text under it in another place or outside the section (HEAD wrote the joined text over the
+// one place left and stood the far part twice, and with the first heading gone wrote its text over the place the next heading
+// heads, measured 2026-11-21 by `a_place_no_write_back_can_find_is_named` and `a_first_heading_gone_is_not_written_twice`), and a
+// snapshot taken before 451 T80 holds a split section joined.
 fn paired(body: &str, now: &[(usize, usize)], before: &[String]) -> Vec<Option<usize>> {
     let heads: Vec<&str> = now
         .iter()
@@ -322,9 +322,9 @@ fn paired(body: &str, now: &[(usize, usize)], before: &[String]) -> Vec<Option<u
     out
 }
 
-/// Writes back each held place a call changed, and says which it wrote back; one it could not find, or a place new since the call
-/// began, it names, and a call that restored nothing says so (451 T80: the joined section was replaced, and stands nowhere whole for a
-/// task whose own headings stand apart, so nothing was restored and "the held text is written back" said all the same).
+// Writes back each held place a call changed, and says which it wrote back; one it could not find, or a place new since the call
+// began, it names, and a call that restored nothing says so (451 T80: the joined section was replaced, and stands nowhere whole for a
+// task whose own headings stand apart, so nothing was restored and "the held text is written back" said all the same).
 fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
     // the file the held text stands in: plan.md or a rolled-over part (477 T329), named as it is
     let plan = plan_of(root, h);
@@ -402,9 +402,9 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
     ))
 }
 
-/// After the write: any held text it changed is written back and the change refused, naming the review; or "".
-/// A call's own snapshot (an earlier build's, under its id) is read first, then its tree's kept text; after a write-back the tree's
-/// kept text is retaken, so a place no write-back could find is named once, not at every later call (451 T387).
+// After the write: any held text it changed is written back and the change refused, naming the review; or "".
+// A call's own snapshot (an earlier build's, under its id) is read first, then its tree's kept text; after a write-back the tree's
+// kept text is retaken, so a place no write-back could find is named once, not at every later call (451 T387).
 pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
     let own = state
         .get_mut("plan_snaps")
@@ -456,9 +456,9 @@ pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
     String::new()
 }
 
-/// Whether the held places `spans` of `body` would change under an Edit of the plan with `old`: the edit's text overlaps a place,
-/// both ends exclusive (451 T77: `a <= start + t.len()` read an edit of the next section's heading as inside the held one, and an edit
-/// starting before the section and ending inside it went unseen), or `old` stands in a held place (a `replace_all`).
+// Whether the held places `spans` of `body` would change under an Edit of the plan with `old`: the edit's text overlaps a place,
+// both ends exclusive (451 T77: `a <= start + t.len()` read an edit of the next section's heading as inside the held one, and an edit
+// starting before the section and ending inside it went unseen), or `old` stands in a held place (a `replace_all`).
 fn edit_hits(body: &str, spans: &[(usize, usize)], old: &str) -> bool {
     if old.is_empty() {
         return false;
@@ -469,7 +469,7 @@ fn edit_hits(body: &str, spans: &[(usize, usize)], old: &str) -> bool {
     })
 }
 
-/// The plan with each held place cut out, a NUL in its place so the text on either side never joins into a match.
+// The plan with each held place cut out, a NUL in its place so the text on either side never joins into a match.
 fn outside(body: &str, spans: &[(usize, usize)]) -> String {
     let mut rest = body.to_owned();
     for &(a, b) in spans.iter().rev() {
@@ -478,8 +478,8 @@ fn outside(body: &str, spans: &[(usize, usize)]) -> String {
     rest
 }
 
-/// Whether a shell command writes the plan through held text: a held heading, a held line of 16 or more characters, or a quoted
-/// string held text contains; with `rest` (the plan outside the held text), only one that `rest` does not hold too (451 T78).
+// Whether a shell command writes the plan through held text: a held heading, a held line of 16 or more characters, or a quoted
+// string held text contains; with `rest` (the plan outside the held text), only one that `rest` does not hold too (451 T78).
 fn bash_hits(cmd: &str, feature: &str, texts: &[String], rest: Option<&str>) -> bool {
     // plan.md, or a rolled-over part under `plan/` (477 T329)
     let plan = cmd.contains("plan.md") || cmd.contains("/plan/");
@@ -513,8 +513,8 @@ fn bash_hits(cmd: &str, feature: &str, texts: &[String], rest: Option<&str>) -> 
             .any(|q| held_only(q) && texts.iter().any(|t| t.contains(q)))
 }
 
-/// Why this write is refused while a plan review holds what it would change, or "". A dead hold is skipped, as `purge` would
-/// have dropped it (451 T496).
+// Why this write is refused while a plan review holds what it would change, or "". A dead hold is skipped, as `purge` would
+// have dropped it (451 T496).
 pub fn refusal(state: &Value, root: Option<&Path>, tool: &str, ti: &Value, now: f64) -> String {
     let Some(root) = root else {
         return String::new();

@@ -1,7 +1,7 @@
-//! The test-derived scenario check (feature 483 T44; the GM 2026-12-12, 483 request.md): the `process-format` bundle lists, for an
-//! ident whose rules cite code, the tests of that code - each Rust test's name, doc comment, comments and the cases its body
-//! asserts on, each guard suite's cases with the outcome each expects - for the judged rule `tested_behaviors_stated`; an ident
-//! citing no code, or code with no test found, is told the rule reads history.md's decided cases instead.
+// The test-derived scenario check (feature 483 T44; the GM 2026-12-12, 483 request.md): the `process-format` bundle lists, for an
+// ident whose rules cite code, the tests of that code - each Rust test's name, doc comment, comments and the cases its body
+// asserts on, each guard suite's cases with the outcome each expects - for the judged rule `tested_behaviors_stated`; an ident
+// citing no code, or code with no test found, is told the rule reads history.md's decided cases instead.
 
 use std::path::Path;
 
@@ -10,13 +10,13 @@ use super::super::DIR;
 use super::layouts::new_ident;
 use crate::checks::tests::{put, repo};
 
-/// The section of `md` the tests stand in.
+// The section of `md` the tests stand in.
 fn section(md: &str) -> &str {
     md.split_once("\n## The tests of the code citing it\n")
         .map_or("", |(_, s)| s)
 }
 
-/// The test or case block of `section` naming `words`, whole.
+// The test or case block of `section` naming `words`, whole.
 fn block<'a>(section: &'a str, words: &str) -> &'a str {
     section
         .split("\n- ")
@@ -24,10 +24,10 @@ fn block<'a>(section: &'a str, words: &str) -> &'a str {
         .unwrap_or("")
 }
 
-/// 483 T44's pin: the pilot's four last gaps in its quiz of 2026-12-12T14-37-41Z (`grades.md`: Q17 `replace_all` refused, Q19 a
-/// rewrap passing, Q24 a diff-then-apply judged by its paths, Q28 the git directory not held against a subagent), each a tested
-/// behavior its bundle lists, so the agent ruling `tested_behaviors_stated` sees each and asks where its card or why.md states it.
-/// The ident's name is joined here, never written whole, so this file is not among its `refs.json` `named_by`.
+// 483 T44's pin: the pilot's four last gaps in its quiz of 2026-12-12T14-37-41Z (`grades.md`: Q17 `replace_all` refused, Q19 a
+// rewrap passing, Q24 a diff-then-apply judged by its paths, Q28 the git directory not held against a subagent), each a tested
+// behavior its bundle lists, so the agent ruling `tested_behaviors_stated` sees each and asks where its card or why.md states it.
+// The ident's name is joined here, never written whole, so this file is not among its `refs.json` `named_by`.
 #[test]
 fn the_pilot_s_bundle_lists_the_four_behaviors_its_quiz_left_cannot_tell() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -60,7 +60,7 @@ fn the_pilot_s_bundle_lists_the_four_behaviors_its_quiz_left_cannot_tell() {
     );
 }
 
-/// `NEW_RULE`'s refs.json naming `code` as its citing files.
+// `NEW_RULE`'s refs.json naming `code` as its citing files.
 fn cited_by(root: &Path, code: &[&str]) {
     let citations: Vec<serde_json::Value> = code
         .iter()
@@ -73,7 +73,7 @@ fn cited_by(root: &Path, code: &[&str]) {
     );
 }
 
-/// The `NEW_RULE` bundle's tests section.
+// The `NEW_RULE` bundle's tests section.
 fn tests_of(root: &Path) -> String {
     let md = bundle_text(root, "NEW_RULE", Path::new("b.md"));
     section(&md).to_owned()
@@ -107,7 +107,7 @@ fn the_tests_are_found_from_each_citing_file_and_listed_with_their_cases() {
     put(
         &root,
         "rust/guard/src/guards/x_hooks.rs",
-        "fn f() {}\n#[cfg(test)]\nmod t {\n    // the doc, its first line\n    /// and its second\n    #[test]\n    #[ignore]\n    fn an_inline_case() {\n        // it says so\n        let _ = ('\"', '\\n', r#\"a raw \"quoted\" case\"#, \"an \\\"escaped\\\" case\");\n    }\n}\n",
+        "fn f() {}\n#[cfg(test)]\nmod t {\n    // the doc, its first line\n    // and its second\n    #[test]\n    #[ignore]\n    fn an_inline_case() {\n        // it says so\n        let _ = ('\"', '\\n', r#\"a raw \"quoted\" case\"#, \"an \\\"escaped\\\" case\");\n    }\n}\n",
     );
     put(
         &root,

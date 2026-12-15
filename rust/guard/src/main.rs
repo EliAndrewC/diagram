@@ -1,4 +1,4 @@
-//! `l7r-guard`: the guards' one process (feature 449 phase 1) - `lib::cli` decides; this prints its reply and exits with its code.
+// `l7r-guard`: the guards' one process (feature 449 phase 1) - `lib::cli` decides; this prints its reply and exits with its code.
 
 use std::io::Read;
 
@@ -38,8 +38,8 @@ fn main() {
     std::process::exit(reply.code);
 }
 
-/// THE SELF-CHECK TOUCHES NOTHING (T012, 2026-11-08): it runs every guard on a fixed input, and the event log wrote six real lines
-/// into the log of the tree the rebuild stood in - so it runs from a fresh empty directory, every guard's log and state there.
+// THE SELF-CHECK TOUCHES NOTHING (T012, 2026-11-08): it runs every guard on a fixed input, and the event log wrote six real lines
+// into the log of the tree the rebuild stood in - so it runs from a fresh empty directory, every guard's log and state there.
 fn sandbox() -> TempDir {
     let dir = TempDir::new("guard-self-check");
     let _ = std::env::set_current_dir(&dir);

@@ -1,5 +1,5 @@
-//! Several workers (`--jobs`, feature 449 T173): the same report, kept results, lines and errors as one worker gives, each worker in a
-//! world of its own, the workers clamped to the owed sides, and a count of zero or a non-number refused.
+// Several workers (`--jobs`, feature 449 T173): the same report, kept results, lines and errors as one worker gives, each worker in a
+// world of its own, the workers clamped to the owed sides, and a count of zero or a non-number refused.
 
 use std::path::Path;
 
@@ -9,9 +9,9 @@ use super::Fx;
 use crate::cases::load;
 use crate::runner::{execute, Opts};
 
-/// A case that writes its world's path outside the world (the kept result reads `<WORLD>`, so only this shows which world ran it), then
-/// sleeps on its new side `ms` - longer the earlier the case, so the sides finish in another order than they start - and says hello, all
-/// in one `sh` (a program a side costs about 2 ms of FR-008's tenth of a second).
+// A case that writes its world's path outside the world (the kept result reads `<WORLD>`, so only this shows which world ran it), then
+// sleeps on its new side `ms` - longer the earlier the case, so the sides finish in another order than they start - and says hello, all
+// in one `sh` (a program a side costs about 2 ms of FR-008's tenth of a second).
 fn timed(name: &str, ms: u32) -> Value {
     let note = format!(
         "echo \"$DIFF_RUN_WORLD\" > \"$ROOTDIR/seen/{name}-$DIFF_RUN_SIDE\"; [ \"$DIFF_RUN_SIDE\" = old ] || [ {ms} = 0 ] || sleep 0.0{ms:02}; exec \"$@\""
@@ -19,13 +19,13 @@ fn timed(name: &str, ms: u32) -> Value {
     json!({"name": name, "steps": [["sh", "-c", note, "sh", "{CMD}", "hello", name]]})
 }
 
-/// Three timed cases, the first sleeping longest.
+// Three timed cases, the first sleeping longest.
 fn three() -> Value {
     Fx::base(&json!([timed("c0", 15), timed("c1", 5), timed("c2", 0)]))
 }
 
-/// A run of `jobs` workers from an empty state: its report and kept results with the clock's fields taken out, its lines with their
-/// times masked, and the world each side ran in.
+// A run of `jobs` workers from an empty state: its report and kept results with the clock's fields taken out, its lines with their
+// times masked, and the world each side ran in.
 fn run(fx: &Fx, v: &Value, opts: &Opts) -> (Value, Vec<String>, Vec<(String, String)>) {
     let state = fx.root().join("cases.diff-run");
     let _ = std::fs::remove_dir_all(&state);
@@ -72,7 +72,7 @@ fn run(fx: &Fx, v: &Value, opts: &Opts) -> (Value, Vec<String>, Vec<(String, Str
     (report, lines, seen(fx.root()))
 }
 
-/// Each side's world, as `<case>-<side>` and the world's last part.
+// Each side's world, as `<case>-<side>` and the world's last part.
 fn seen(root: &Path) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = std::fs::read_dir(root.join("seen"))
         .unwrap()

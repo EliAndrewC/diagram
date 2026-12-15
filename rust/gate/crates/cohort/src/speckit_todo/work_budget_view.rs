@@ -1,9 +1,9 @@
-//! The work budget's standing record, in view (feature 443 T04, FR-007, plan D8), under feature 444's row of the report: the whole roll's
-//! line of `docs/generated/work-budget.md`, every stage's status, and the stages whose counted operations at 40 households moved between the two
-//! newest runs in `docs/records/work-budget/`.
-//!
-//! Ported from `scripts/measure/work_budget_view.py` by feature 449 T118 because the report it prints in is ported here; the Rust land
-//! prints it too (`l7r-gate land`, T121, `ask:449-T83-scope`), one implementation for both, the `.py` deleted with `land.py`.
+// The work budget's standing record, in view (feature 443 T04, FR-007, plan D8), under feature 444's row of the report: the whole roll's
+// line of `docs/generated/work-budget.md`, every stage's status, and the stages whose counted operations at 40 households moved between the two
+// newest runs in `docs/records/work-budget/`.
+//
+// Ported from `scripts/measure/work_budget_view.py` by feature 449 T118 because the report it prints in is ported here; the Rust land
+// prints it too (`l7r-gate land`, T121, `ask:449-T83-scope`), one implementation for both, the `.py` deleted with `land.py`.
 
 use std::path::Path;
 
@@ -17,14 +17,14 @@ const RECORD: &str = "docs/generated/work-budget.md";
 const RUNS: &str = "docs/records/work-budget";
 const ROLL: &str = "| **the whole roll** |";
 
-/// A file read as `read_text(encoding="utf-8")`: strict, every `\r\n` and `\r` a `\n`.
+// A file read as `read_text(encoding="utf-8")`: strict, every `\r\n` and `\r` a `\n`.
 fn read_utf8(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-/// A table row's cells: `line.strip().strip("|").split("|")`, each stripped.
+// A table row's cells: `line.strip().strip("|").split("|")`, each stripped.
 fn cells(line: &str) -> Vec<String> {
     strip(line)
         .trim_matches('|')
@@ -33,7 +33,7 @@ fn cells(line: &str) -> Vec<String> {
         .collect()
 }
 
-/// Each stage's counted operations at 40 households, in the run's order.
+// Each stage's counted operations at 40 households, in the run's order.
 fn ops40(run: &Value) -> Result<Vec<(String, Value)>, String> {
     let Value::Object(run) = run else {
         return Err("AttributeError: a work-budget run is not an object".to_owned());
@@ -74,7 +74,7 @@ fn ops40(run: &Value) -> Result<Vec<(String, Value)>, String> {
     Ok(out)
 }
 
-/// `f"{x:,.0f}"`: the number rounded half to even, its thousands grouped.
+// `f"{x:,.0f}"`: the number rounded half to even, its thousands grouped.
 fn grouped(v: &Value) -> Result<String, String> {
     let x = match v {
         Value::Number(n) => n.as_f64().unwrap_or_default(),
@@ -99,7 +99,7 @@ fn grouped(v: &Value) -> Result<String, String> {
     Ok(format!("{sign}{out}"))
 }
 
-/// Python's `!=` between two numbers of a run (`1 == 1.0`), or two absent ones.
+// Python's `!=` between two numbers of a run (`1 == 1.0`), or two absent ones.
 fn differ(a: Option<&Value>, b: Option<&Value>) -> bool {
     match (a, b) {
         (Some(Value::Number(x)), Some(Value::Number(y))) => x.as_f64() != y.as_f64(),
@@ -107,7 +107,7 @@ fn differ(a: Option<&Value>, b: Option<&Value>) -> bool {
     }
 }
 
-/// `<stage> <before> -> <after>` for each stage whose operations at 40 households differ between the two newest runs.
+// `<stage> <before> -> <after>` for each stage whose operations at 40 households differ between the two newest runs.
 fn moved(root: &Path) -> Result<Vec<String>, String> {
     let mut runs: Vec<_> = std::fs::read_dir(root.join(RUNS))
         .into_iter()
@@ -151,10 +151,10 @@ fn moved(root: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-/// The record's summary, or one line saying there is none yet.
-///
-/// # Errors
-/// A record or run the Python raised on.
+// The record's summary, or one line saying there is none yet.
+//
+// # Errors
+// A record or run the Python raised on.
 pub fn lines(root: &Path) -> Result<Vec<String>, String> {
     let path = root.join(RECORD);
     if !path.is_file() {

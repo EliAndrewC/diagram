@@ -1,5 +1,5 @@
-//! The per-clone leftovers on a fixture: a mirror and a clone with their git directories and generation caches, a worktree whose
-//! `.git` is a file, every entry's age set by hand up to the fixture's root.
+// The per-clone leftovers on a fixture: a mirror and a clone with their git directories and generation caches, a worktree whose
+// `.git` is a file, every entry's age set by hand up to the fixture's root.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ use crate::shared::tempdir::TempDir;
 
 const DAY: u64 = 86_400;
 
-/// Write `path`, and set it and every directory from it up to `top` to `days` days ago.
+// Write `path`, and set it and every directory from it up to `top` to `days` days ago.
 fn put(top: &Path, path: &Path, days: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, "x").unwrap();
@@ -99,14 +99,14 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     assert_eq!(gits, 2);
 }
 
-/// The content key of a sheet's drawing and notes, as the reviews crate's `files_key` hashes them, written out here so the test pins
-/// the formula rather than calling the code it checks.
+// The content key of a sheet's drawing and notes, as the reviews crate's `files_key` hashes them, written out here so the test pins
+// the formula rather than calling the code it checks.
 fn sheet_key(sheet: &str, svg: &str, notes: &str) -> String {
     let data = format!("{sheet}.svg\0{svg}\0{sheet}.notes.md\0{notes}\0");
     crate::shared::sha256::hex(data.as_bytes())[..16].to_owned()
 }
 
-/// A review tree's snapshot of `unit` on sheet `s` (its copy's drawing and notes both `x`), `days` idle, and its verdict where given.
+// A review tree's snapshot of `unit` on sheet `s` (its copy's drawing and notes both `x`), `days` idle, and its verdict where given.
 fn tree_snap(top: &Path, git: &Path, unit: &str, days: u64, verdict: Option<&str>) {
     let dir = git.join("review-snapshot").join(unit);
     put(top, &dir.join("clone/s.svg"), days);
@@ -128,9 +128,9 @@ fn tree_snap(top: &Path, git: &Path, unit: &str, days: u64, verdict: Option<&str
     }
 }
 
-/// 473 T09: a review tree's snapshot is kept, whatever its age, only while a verdict is carried by its copy (`prereq::carried`: a
-/// PASS or NEEDS-WORK whose content key, or whose clean change-scoped round's `to`, is the copy's key); one carrying none goes idle
-/// past the snapshot age like any other - 33 of the mirror's 58 had no verdict at all and 10 a verdict on another key (2026-12-03).
+// 473 T09: a review tree's snapshot is kept, whatever its age, only while a verdict is carried by its copy (`prereq::carried`: a
+// PASS or NEEDS-WORK whose content key, or whose clean change-scoped round's `to`, is the copy's key); one carrying none goes idle
+// past the snapshot age like any other - 33 of the mirror's 58 had no verdict at all and 10 a verdict on another key (2026-12-03).
 #[test]
 fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
     let (base, c) = world();
@@ -166,8 +166,8 @@ fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
     );
 }
 
-/// A stand-in for the gate at `<base>/gate`: `reviews owed --root <tree> --units --landing` prints, one a line, the units the file
-/// `<tree>/owes` lists (none where it is missing), and exits `<tree>/rc`'s code where that file is there.
+// A stand-in for the gate at `<base>/gate`: `reviews owed --root <tree> --units --landing` prints, one a line, the units the file
+// `<tree>/owes` lists (none where it is missing), and exits `<tree>/rc`'s code where that file is there.
 fn stub_gate(base: &Path) -> PathBuf {
     let gate = base.join("gate");
     // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the
@@ -181,9 +181,9 @@ fn stub_gate(base: &Path) -> PathBuf {
     gate
 }
 
-/// 473 T10: a review tree's snapshot carried by its verdict goes idle past the snapshot age once no tree owes its unit (12 of the
-/// mirror's 58 on 2026-12-03, about 48 MB, their live sheets moved since): every tree is asked `reviews owed --units --landing`, the
-/// mirror (never a workspace) excepted; a tree that cannot answer keeps every carried one, and so does no gate to ask.
+// 473 T10: a review tree's snapshot carried by its verdict goes idle past the snapshot age once no tree owes its unit (12 of the
+// mirror's 58 on 2026-12-03, about 48 MB, their live sheets moved since): every tree is asked `reviews owed --units --landing`, the
+// mirror (never a workspace) excepted; a tree that cannot answer keeps every carried one, and so does no gate to ask.
 #[test]
 fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     let (base, mut c) = world();
@@ -220,8 +220,8 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
 }
 
-/// 473 T10: with no gate named, the newest gate any tree has built (`<cargo>/<tree>/tool/l7r-gate`) is the one asked - never a
-/// launcher, which would build one.
+// 473 T10: with no gate named, the newest gate any tree has built (`<cargo>/<tree>/tool/l7r-gate`) is the one asked - never a
+// launcher, which would build one.
 #[test]
 fn the_gate_asked_is_the_newest_built() {
     let (base, mut c) = world();
@@ -236,9 +236,9 @@ fn the_gate_asked_is_the_newest_built() {
     assert_eq!(gate(&c), Some(base.join("named")));
 }
 
-/// 473 T09: a hand-made copy of an event log beside it (`449-rust-codebase.jsonl.pre-t168`, 27 MB, made before a refile on
-/// 2026-11-23 and read by nothing since) goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`
-/// files outside the event logs' directory, never.
+// 473 T09: a hand-made copy of an event log beside it (`449-rust-codebase.jsonl.pre-t168`, 27 MB, made before a refile on
+// 2026-11-23 and read by nothing since) goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`
+// files outside the event logs' directory, never.
 #[test]
 fn an_event_log_s_copy_goes_idle_and_the_log_never() {
     let (base, c) = world();
@@ -474,8 +474,8 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     assert_eq!(open_elsewhere(&starts, "461", &[22, 40, 50]), [22]);
 }
 
-/// 464 T60: the GitHub credential file, and a directory holding it, are never an entry of any plan - here a landed task's scratch
-/// directory holding one (a dummy) is left while its neighbor goes.
+// 464 T60: the GitHub credential file, and a directory holding it, are never an entry of any plan - here a landed task's scratch
+// directory holding one (a dummy) is left while its neighbor goes.
 #[test]
 fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     let (base, c) = world();
@@ -496,7 +496,7 @@ fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     assert!(git.join("t204").join(CREDENTIALS).exists());
 }
 
-/// The coordinator's entry in the registry of the common directory `common`: the develop branch layout's switch (463 D3).
+// The coordinator's entry in the registry of the common directory `common`: the develop branch layout's switch (463 D3).
 fn name_coordinator(common: &Path, tree: &Path) {
     crate::shared::builder_pool::write(
         common,
@@ -510,8 +510,8 @@ fn name_coordinator(common: &Path, tree: &Path) {
     .unwrap();
 }
 
-/// 463 T023 (FR-008): in the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming
-/// the mirror's common directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
+// 463 T023 (FR-008): in the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming
+// the mirror's common directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
 #[test]
 fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
     let (base, c) = world();
@@ -544,8 +544,8 @@ fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
     );
 }
 
-/// 463 T023 (FR-008): in the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the
-/// main checkout - not where the open boxes are read: the coordinator's tree, the layout resolver's word, holds the live `specs/`.
+// 463 T023 (FR-008): in the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the
+// main checkout - not where the open boxes are read: the coordinator's tree, the layout resolver's word, holds the live `specs/`.
 #[test]
 fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     let base = TempDir::new("guard-sweep-open-layout");

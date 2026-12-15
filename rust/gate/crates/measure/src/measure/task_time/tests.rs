@@ -1,5 +1,5 @@
-//! The command over the one store's logs of two features: one table across them, the landed tasks each with its tables, the rest of the
-//! window apart, and the programs read from the session's and its builder's transcripts.
+// The command over the one store's logs of two features: one table across them, the landed tasks each with its tables, the rest of the
+// window apart, and the programs read from the session's and its builder's transcripts.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -324,7 +324,7 @@ fn waiting_on_the_gm_is_out_of_every_other_percentage() {
     assert!(!is_gm("tests") && is_gm("the GM away"));
 }
 
-/// Work waited on that blocked no task is named in the header, largest first, never in the blocking (451 T243).
+// Work waited on that blocked no task is named in the header, largest first, never in the blocking (451 T243).
 #[test]
 fn waited_on_work_blocking_no_task_is_named_apart() {
     let mut l = Ledger::default();
@@ -344,7 +344,7 @@ fn waited_on_work_blocking_no_task_is_named_apart() {
     assert!(text.contains("## The hand-ins (`make builder-done`), by step (462 T587)\n\nNo hand-in ended in the window.\n"));
 }
 
-/// Feature 462 T587: the command reads the window's hand-in lines into the hand-ins' table, one ended before it left out.
+// Feature 462 T587: the command reads the window's hand-in lines into the hand-ins' table, one ended before it left out.
 #[test]
 fn the_window_hand_ins_are_tabled_by_step() {
     let (d, root) = world();
@@ -386,8 +386,8 @@ fn the_window_hand_ins_are_tabled_by_step() {
     }
 }
 
-/// Feature 462 T585: the command reads the window's red lint lines into the lint reds' table, a red's seconds to its crate's next
-/// lint line in its tree.
+// Feature 462 T585: the command reads the window's red lint lines into the lint reds' table, a red's seconds to its crate's next
+// lint line in its tree.
 #[test]
 fn the_window_lint_reds_are_tabled_by_lint() {
     let (d, root) = world();
@@ -427,8 +427,8 @@ fn the_window_lint_reds_are_tabled_by_lint() {
     }
 }
 
-/// Feature 470 T77: the command reads the coordinator's wake lines (470 T60's `coordinator-wake` `Phase` lines) into one line of
-/// wakes by kind, each with its median and mean turns and calls a wake; a wake ended outside the window is left out.
+// Feature 470 T77: the command reads the coordinator's wake lines (470 T60's `coordinator-wake` `Phase` lines) into one line of
+// wakes by kind, each with its median and mean turns and calls a wake; a wake ended outside the window is left out.
 #[test]
 fn the_coordinators_wakes_are_counted_by_kind() {
     let (d, root) = world();
@@ -467,8 +467,8 @@ fn the_coordinators_wakes_are_counted_by_kind() {
     assert!(r.stdout.contains(want), "{want}\n---\n{}", r.stdout);
 }
 
-/// Feature 451 T426: a measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not
-/// the compile whose span holds it - and the footnote counts the window's, a line in the read-back left out of that count.
+// Feature 451 T426: a measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not
+// the compile whose span holds it - and the footnote counts the window's, a line in the read-back left out of that count.
 #[test]
 fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     let (d, root) = world();
@@ -511,9 +511,9 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     assert!(!out.contains("| waiting on a build slot |"), "{out}");
 }
 
-/// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no session clone
-/// is read (476 T79), and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory, however
-/// many trees reach it (476 T41: the session clone's case of one clone and its pool trees removed with that shape).
+// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no session clone
+// is read (476 T79), and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory, however
+// many trees reach it (476 T41: the session clone's case of one clone and its pool trees removed with that shape).
 #[test]
 fn a_layout_tree_reads_the_checkout_s_logs_once() {
     let d = crate::checks::scratch("task-time-layout");
@@ -567,9 +567,9 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
     assert!(bases(&d.join("nowhere")).is_empty());
 }
 
-/// Feature 471 T10: a test build's link heal (451 T336's `link-heal` line, inside its `build` line's span) is counted by task with
-/// its seconds - in the landed tasks' table, the task's line and its listing - and booked to no category, so the compile minutes
-/// stay the build's.
+// Feature 471 T10: a test build's link heal (451 T336's `link-heal` line, inside its `build` line's span) is counted by task with
+// its seconds - in the landed tasks' table, the task's line and its listing - and booked to no category, so the compile minutes
+// stay the build's.
 #[test]
 fn a_link_heal_is_counted_by_task_with_its_seconds() {
     let (d, root) = world();

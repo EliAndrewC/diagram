@@ -1,14 +1,14 @@
-//! A dispatch a guard refused is sent again or recorded dropped before a turn ends (feature 385 T22, plan D44; ported from `hm_dropped.py`, feature 449 T051).
+// A dispatch a guard refused is sent again or recorded dropped before a turn ends (feature 385 T22, plan D44; ported from `hm_dropped.py`, feature 449 T051).
 // GUARD_EDIT_OK: 477 T288 - the window read from the transcript's end, no decision changed
-//!
-//! WHY. Measured on feature 385 T05 (2026-10-18, the session transcript): of seven agents sent at 03:57, the decide-first guard refused four with identical lines that named
-//! no check. The session re-sent three at 04:02; the fourth, impl-drift round 2, was never re-sent, and the session ended its turn "waiting on" it - about 5 h idle until the
-//! GM came back.
-//!
-//! WHAT IS READ. The Stop payload's transcript, from its last TURN END - a `system` entry of subtype `turn_duration`, which the harness writes only for a turn that ended (a
-//! turn end this guard blocks writes none, so a refusal stays in the window until answered) - never from the GM's last prompt: the incident's refusals came after a prompt
-//! queued and taken into the running turn, so that window would have missed them. A refusal is answered by a later Agent call of the same type and key that was not refused,
-//! or by `make dispatch-dropped`, which appends to `<gitdir>/dropped-dispatches.jsonl`.
+//
+// WHY. Measured on feature 385 T05 (2026-10-18, the session transcript): of seven agents sent at 03:57, the decide-first guard refused four with identical lines that named
+// no check. The session re-sent three at 04:02; the fourth, impl-drift round 2, was never re-sent, and the session ended its turn "waiting on" it - about 5 h idle until the
+// GM came back.
+//
+// WHAT IS READ. The Stop payload's transcript, from its last TURN END - a `system` entry of subtype `turn_duration`, which the harness writes only for a turn that ended (a
+// turn end this guard blocks writes none, so a refusal stays in the window until answered) - never from the GM's last prompt: the incident's refusals came after a prompt
+// queued and taken into the running turn, so that window would have missed them. A refusal is answered by a later Agent call of the same type and key that was not refused,
+// or by `make dispatch-dropped`, which appends to `<gitdir>/dropped-dispatches.jsonl`.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -33,9 +33,9 @@ static BLOCKED: LazyLock<Regex> = LazyLock::new(|| re(r"BLOCKED: ([^\n]*)"));
 const REFUSED: &str = "PreToolUse:Agent hook error";
 const DROPPED: &str = "dropped-dispatches.jsonl";
 
-/// The git common directory of the tree at `root`, where the drops are kept: the layout resolver's answer from the files alone (463
-/// T020; a worktree's `.git` is a file - the coordinator's tree in the develop branch layout - so it is never `<root>/.git` there),
-/// and `<root>/.git` where no `.git` stands at or above it, as `git rev-parse --git-common-dir` answered before.
+// The git common directory of the tree at `root`, where the drops are kept: the layout resolver's answer from the files alone (463
+// T020; a worktree's `.git` is a file - the coordinator's tree in the develop branch layout - so it is never `<root>/.git` there),
+// and `<root>/.git` where no `.git` stands at or above it, as `git rev-parse --git-common-dir` answered before.
 fn gitdir(root: &Path) -> PathBuf {
     crate::shared::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
@@ -48,10 +48,10 @@ fn key_of(input: &Value) -> String {
     }
 }
 
-/// The rows this guard reads, a line at a time and only those kept: a session's transcript reached 658 MB on 2026-11-08, and held whole, every row parsed, the guard grew to 2.3 GB at a turn's end and the laptop's
-/// memory guard killed it. FROM THE END BACK TO THE LAST TURN END ALONE (477 T288): only the window after it is judged, and the whole
-/// 765 MB transcript read took the Stop 1.6 to 6.6 s (2026-12-09); with no turn end, the whole of it. Its rows in order, and the bytes
-/// read.
+// The rows this guard reads, a line at a time and only those kept: a session's transcript reached 658 MB on 2026-11-08, and held whole, every row parsed, the guard grew to 2.3 GB at a turn's end and the laptop's
+// memory guard killed it. FROM THE END BACK TO THE LAST TURN END ALONE (477 T288): only the window after it is judged, and the whole
+// 765 MB transcript read took the Stop 1.6 to 6.6 s (2026-12-09); with no turn end, the whole of it. Its rows in order, and the bytes
+// read.
 fn rows_of(transcript: &Path) -> (Vec<Value>, u64) {
     let mut rows = Vec::new();
     let read = crate::shared::transcript::backward::lines(transcript, &mut |raw| {
@@ -74,7 +74,7 @@ fn rows_of(transcript: &Path) -> (Vec<Value>, u64) {
     (rows, read.unwrap_or(0))
 }
 
-/// A turn's end, an `Agent` call or a failed tool result: all that `last_turn_end` and `calls` read.
+// A turn's end, an `Agent` call or a failed tool result: all that `last_turn_end` and `calls` read.
 fn wanted(row: &Value) -> bool {
     (row["type"] == "system" && row["subtype"] == "turn_duration")
         || content(row).iter().any(|b| {
@@ -107,7 +107,7 @@ pub(crate) struct Call {
     pub(crate) why: String,
 }
 
-/// Every Agent call in order.
+// Every Agent call in order.
 fn calls(rows: &[Value]) -> Vec<Call> {
     let (mut out, mut by_id): (Vec<Call>, HashMap<&str, usize>) = (Vec::new(), HashMap::new());
     for row in rows {
@@ -175,8 +175,8 @@ fn unanswered(rows: &[Value], since: &str, gone: &HashSet<(String, String)>) -> 
     left
 }
 
-/// The refusal: each dispatch left and its drop command - the first few of each and the file holding them all past them (451 T170: a
-/// turn's three left reached a session at 1,591 characters, 2026-11-23, and the list grows a pair of lines a dispatch).
+// The refusal: each dispatch left and its drop command - the first few of each and the file holding them all past them (451 T170: a
+// turn's three left reached a session at 1,591 characters, 2026-11-23, and the list grows a pair of lines a dispatch).
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal(left: &[Call], git_dir: &Path) -> String {
     let sent: Vec<String> = left
@@ -209,7 +209,7 @@ pub(crate) fn refusal(left: &[Call], git_dir: &Path) -> String {
     .join("\n")
 }
 
-/// The refusal for a turn's end, or None when every refused dispatch is answered.
+// The refusal for a turn's end, or None when every refused dispatch is answered.
 pub(crate) fn refusal_for(root: &Path, payload: &Value) -> Option<String> {
     let transcript = Path::new(field(payload, "transcript_path"));
     if !transcript.is_file() {
@@ -239,7 +239,7 @@ fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     }
 }
 
-/// `l7r-guard dropped drop --root <clone> --type <t> --bundle <key> --why "<reason>"`.
+// `l7r-guard dropped drop --root <clone> --type <t> --bundle <key> --why "<reason>"`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let value = |flag: &str| {

@@ -1,4 +1,4 @@
-//! An assert's message a format pass put on a line of its own (feature 451 T114): named by `make format`, where it is written.
+// An assert's message a format pass put on a line of its own (feature 451 T114): named by `make format`, where it is written.
 
 use std::path::Path;
 
@@ -9,8 +9,8 @@ fn lines(text: &str) -> Vec<usize> {
     scan(text).iter().map(|h| h.line).collect()
 }
 
-/// T108's three asserts as `make format` left them (`git show 9a11c3b6a4^`: `wait/tests.rs` 324-327 and 352-356,
-/// `house_style_hooks/tests.rs` 375-379), each message on a line of its own; its landing's cover named 326, 357 and 378.
+// T108's three asserts as `make format` left them (`git show 9a11c3b6a4^`: `wait/tests.rs` 324-327 and 352-356,
+// `house_style_hooks/tests.rs` 375-379), each message on a line of its own; its landing's cover named 326, 357 and 378.
 const T108: &str = r#"    let said = String::from_utf8_lossy(&out.stdout);
     assert!(
         done.is_some_and(|s| s.success()),
@@ -116,7 +116,7 @@ fn only_a_message_the_pass_made_is_reported() {
     assert!(FIX.starts_with("bind the values to locals first so the assert fits one line"));
 }
 
-/// The one-line assert `make format` will split, and what the fake format pass writes in its place.
+// The one-line assert `make format` will split, and what the fake format pass writes in its place.
 const ONE: &str = "fn t() {\n    assert_eq!(a, b, \"{a}\");\n}\n";
 const SPLIT: &str =
     "fn t() {\n    assert_eq!(\n        a,\n        b,\n        \"{a}\"\n    );\n}\n";

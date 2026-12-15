@@ -1,8 +1,8 @@
-//! The third step, past the usual gap (feature 449 T202; T209's leader rule): the sweep outward from the feature's drawn box, a chunk at
-//! a time per ranked direction, the nearest free seat winning - one tied back by a leader across another feature's building refused
-//! while a seat whose leader crosses none is within reach.
-//!
-//! Research: the sweep's module - NONE: the third step split from `search.rs` at the file-size bar, deciding nothing itself; its rules are claimed where they are decided
+// The third step, past the usual gap (feature 449 T202; T209's leader rule): the sweep outward from the feature's drawn box, a chunk at
+// a time per ranked direction, the nearest free seat winning - one tied back by a leader across another feature's building refused
+// while a seat whose leader crosses none is within reach.
+//
+// Research: the sweep's module - NONE: the third step split from `search.rs` at the file-size bar, deciding nothing itself; its rules are claimed where they are decided
 
 use super::super::captions::Caption;
 use super::super::geom::{bbox, grow, length_inside, ring, turn, Pt, EPS};
@@ -13,33 +13,33 @@ use super::{mid, seat_center};
 use super::{Frame, Placer, CHUNK_PX, LEADER_PAST_GAPS, RANKS, SWEEP_REACH_GAPS, SWEEP_START_GAPS};
 use crate::work_counts::count;
 
-/// How far a leader may run inside another building, in usual gaps, before it crosses it.
-///
-/// Research: a corner clipped - GUESS: twice the usual gap; no page sizes it - a leader clipping a building's corner still reads as passing beside it, one run through it reads as tying the name to it (the coordinator's ruling 2026-11-19: a pool sheet's latrine leader clipping the gatehouse's corner read fine, and refused it was led along the stables' wall instead)
+// How far a leader may run inside another building, in usual gaps, before it crosses it.
+//
+// Research: a corner clipped - GUESS: twice the usual gap; no page sizes it - a leader clipping a building's corner still reads as passing beside it, one run through it reads as tying the name to it (the coordinator's ruling 2026-11-19: a pool sheet's latrine leader clipping the gatehouse's corner read fine, and refused it was led along the stables' wall instead)
 pub const CLIP_ALLOWED_GAPS: f64 = 2.0;
 
-/// How near a building's or wall's drawn edge a leader runs along it, at least: a stroke's width, never under this.
-///
-/// Research: along an edge - CONVENTION: a leader within a stroke's width of a building's or wall's drawn edge (at least 1 px, a hairline's band either side as the index files one) for more than a usual gap cannot be told from the edge, and is refused as one crossing it (the coordinator's ruling 2026-11-19: a pool sheet's latrine leader run down the stables' wall line read as part of the stables)
+// How near a building's or wall's drawn edge a leader runs along it, at least: a stroke's width, never under this.
+//
+// Research: along an edge - CONVENTION: a leader within a stroke's width of a building's or wall's drawn edge (at least 1 px, a hairline's band either side as the index files one) for more than a usual gap cannot be told from the edge, and is refused as one crossing it (the coordinator's ruling 2026-11-19: a pool sheet's latrine leader run down the stables' wall line read as part of the stables)
 pub const ALONG_MIN_PX: f64 = 1.0;
 
-/// One sweep asked: the block, each direction's start center (offset 0) and the offsets it may take, where to start and how far to go.
+// One sweep asked: the block, each direction's start center (offset 0) and the offsets it may take, where to start and how far to go.
 struct Sweep {
     wh: (f64, f64),
     starts: [Pt; 8],
     spans: [(f64, f64); 8],
     from: f64,
     reach: f64,
-    /// The offset past which the seat is tied back by a leader, whose run is asked of each candidate past it.
+    // The offset past which the seat is tied back by a leader, whose run is asked of each candidate past it.
     lead: f64,
 }
 
-/// Is an index entry another feature's ink a leader in `lb` could meet: a building or fixture's ink near the leader, not its own feature,
-/// nor ink its caption stands to as `Stance::Skip` (`Own::stance`), nor a caption (a leader past another name's
-/// letters was tried and sent a pool sheet's "Fox Clan lands" across the border it names, onto the far side's road), ground, a way or a
-/// named area.
-///
-/// Research: the ink a leader is kept off - CONVENTION: a building's or fixture's ink alone (an index entry of `Weight::Block`), never the caption's own feature, ink the caption stands to as `Stance::Skip` (the cases `Own::stance` lists), another caption's letters, ground, a way or a named area (every weight but `Block`) - the rule `Placer::leader_crosses` states, which the slide (`Placer::led`) shares
+// Is an index entry another feature's ink a leader in `lb` could meet: a building or fixture's ink near the leader, not its own feature,
+// nor ink its caption stands to as `Stance::Skip` (`Own::stance`), nor a caption (a leader past another name's
+// letters was tried and sent a pool sheet's "Fox Clan lands" across the border it names, onto the far side's road), ground, a way or a
+// named area.
+//
+// Research: the ink a leader is kept off - CONVENTION: a building's or fixture's ink alone (an index entry of `Weight::Block`), never the caption's own feature, ink the caption stands to as `Stance::Skip` (the cases `Own::stance` lists), another caption's letters, ground, a way or a named area (every weight but `Block`) - the rule `Placer::leader_crosses` states, which the slide (`Placer::led`) shares
 fn other_ink(
     lb: super::super::geom::Bx,
     e: &super::super::index::Entry,
@@ -54,11 +54,11 @@ fn other_ink(
 }
 
 impl Placer<'_> {
-    /// Would a leader from `a` to `b` cross another feature: run through a building or fixture's ink past a clipped corner's allowance
-    /// ([`CLIP_ALLOWED_GAPS`]), or along its drawn edge ([`ALONG_MIN_PX`]) - not another caption, open ground, a way, a named area drawn
-    /// by no ink of its own, nor the caption's own feature (`exact_test`, one an entry's segment, for each of the two tests).
-    ///
-    /// Research: a leader kept off other features - CONVENTION: 0330 fixes where a leader ends and says nothing of what it crosses; a leader run across another building reads as tying the name to that one (observed 2026-11-19 on a pool sheet: with T209's fix the bounty board's name was swept beside the notice board, its leader across the notice board's roof), so a swept seat whose leader would cross one is refused while a seat whose leader crosses none is within reach; ground, ways and named areas are crossed as a caption may lie on them, and another caption's letters too (refusing a leader across them sent a pool sheet's "Fox Clan lands" across the border it names)
+    // Would a leader from `a` to `b` cross another feature: run through a building or fixture's ink past a clipped corner's allowance
+    // ([`CLIP_ALLOWED_GAPS`]), or along its drawn edge ([`ALONG_MIN_PX`]) - not another caption, open ground, a way, a named area drawn
+    // by no ink of its own, nor the caption's own feature (`exact_test`, one an entry's segment, for each of the two tests).
+    //
+    // Research: a leader kept off other features - CONVENTION: 0330 fixes where a leader ends and says nothing of what it crosses; a leader run across another building reads as tying the name to that one (observed 2026-11-19 on a pool sheet: with T209's fix the bounty board's name was swept beside the notice board, its leader across the notice board's roof), so a swept seat whose leader would cross one is refused while a seat whose leader crosses none is within reach; ground, ways and named areas are crossed as a caption may lie on them, and another caption's letters too (refusing a leader across them sent a pool sheet's "Fox Clan lands" across the border it names)
     fn leader_crosses(&mut self, (a, b): (Pt, Pt), gap: f64, own: &Own<'_>) -> bool {
         // the leader's box out by the widest band an edge is read within, so an edge the leader runs beside is met
         let lb = grow(bbox(&[a, b]), (2.0 * self.ix.widest_edge).max(ALONG_MIN_PX));
@@ -83,12 +83,12 @@ impl Placer<'_> {
         false
     }
 
-    /// The leader drawn for a seated caption's tie: where it ends at a shared span's middle and another feature's ink stands on that line,
-    /// slid along the span, a pixel at a time, to the line meeting the least other ink - the middle of that run of lines nearest the
-    /// span's middle (the lower offset on a tie) - unless that line crosses a feature (`leader_crosses`) the middle's does not; else the
-    /// tie as drawn. The sweep asks its seats with the middle's line, so the slide moves no caption, only its leader.
-    ///
-    /// Research: a leader slid along its shared span - CONVENTION: 0330 leaves open which of a span's equally near points a leader ends at; the span's middle is taken (`leader::block_pair`) unless another feature's ink stands on that line, when the lines within the span a pixel apart are weighed by the ink each runs through or along and the middle of the run of least-ink lines nearest the span's middle is drawn, kept at the middle instead where that line crosses a feature (`Placer::leader_crosses`) the middle's does not (449 T384: at its middle the Ubame sheet's wood-kami altar's leader ran 1 px from a fire-water tub's center, where from the span's end it had passed the tub); the seat itself is chosen on the middle's line, the algorithmically easier route (a slide asked of every swept seat moved the Ochiba sheet's latrine name to a 164 px leader 1.75 px under the retainers' quarters' wall, observed 2026-11-23)
+    // The leader drawn for a seated caption's tie: where it ends at a shared span's middle and another feature's ink stands on that line,
+    // slid along the span, a pixel at a time, to the line meeting the least other ink - the middle of that run of lines nearest the
+    // span's middle (the lower offset on a tie) - unless that line crosses a feature (`leader_crosses`) the middle's does not; else the
+    // tie as drawn. The sweep asks its seats with the middle's line, so the slide moves no caption, only its leader.
+    //
+    // Research: a leader slid along its shared span - CONVENTION: 0330 leaves open which of a span's equally near points a leader ends at; the span's middle is taken (`leader::block_pair`) unless another feature's ink stands on that line, when the lines within the span a pixel apart are weighed by the ink each runs through or along and the middle of the run of least-ink lines nearest the span's middle is drawn, kept at the middle instead where that line crosses a feature (`Placer::leader_crosses`) the middle's does not (449 T384: at its middle the Ubame sheet's wood-kami altar's leader ran 1 px from a fire-water tub's center, where from the span's end it had passed the tub); the seat itself is chosen on the middle's line, the algorithmically easier route (a slide asked of every swept seat moved the Ochiba sheet's latrine name to a 164 px leader 1.75 px under the retainers' quarters' wall, observed 2026-11-23)
     pub(super) fn led(
         &mut self,
         (a, b, slide): (Pt, Pt, Slide),
@@ -135,11 +135,11 @@ impl Placer<'_> {
         slid
     }
 
-    /// How much of another building's or fixture's ink a leader meets: its length through each, and along within a stroke's width of
-    /// each drawn edge - the two tests `leader_crosses` makes, summed.
-    ///
-    /// Research: the slide's measure - CONVENTION: the ink a line meets, through and along, summed over the features `other_ink` names;
-    /// `Placer::led` draws the line along the span that meets the least
+    // How much of another building's or fixture's ink a leader meets: its length through each, and along within a stroke's width of
+    // each drawn edge - the two tests `leader_crosses` makes, summed.
+    //
+    // Research: the slide's measure - CONVENTION: the ink a line meets, through and along, summed over the features `other_ink` names;
+    // `Placer::led` draws the line along the span that meets the least
     fn ink_met(&mut self, (a, b): (Pt, Pt), own: &Own<'_>) -> f64 {
         let lb = grow(bbox(&[a, b]), (2.0 * self.ix.widest_edge).max(ALONG_MIN_PX));
         let mut met = 0.0;
@@ -159,7 +159,7 @@ impl Placer<'_> {
         met
     }
 
-    /// The offsets along `r` from `c0` at which the block stays wholly on the sheet.
+    // The offsets along `r` from `c0` at which the block stays wholly on the sheet.
     fn view_span(&self, fr: &Frame, c0: Pt, (w, h): (f64, f64), r: (i8, i8)) -> (f64, f64) {
         let u = turn((f64::from(r.0), f64::from(r.1)), fr.angle);
         let v = self.ix.view;
@@ -186,9 +186,9 @@ impl Placer<'_> {
         (lo, hi)
     }
 
-    /// The obstacles' intervals along one direction over one chunk `[d0, d1]` (`sweep_interval`, one an obstacle's box).
-    ///
-    /// Research: a wall ahead - CONVENTION: no swept place lies past a wall standing between the feature and it, unless the wall runs through the feature's middle (a gate in the wall, which has a side each way); 0242 and 0330 say nothing of walls, and a caption beyond one names the wrong court
+    // The obstacles' intervals along one direction over one chunk `[d0, d1]` (`sweep_interval`, one an obstacle's box).
+    //
+    // Research: a wall ahead - CONVENTION: no swept place lies past a wall standing between the feature and it, unless the wall runs through the feature's middle (a gate in the wall, which has a side each way); 0242 and 0330 say nothing of walls, and a caption beyond one names the wrong court
     fn intervals(
         &mut self,
         fr: &Frame,
@@ -231,13 +231,13 @@ impl Placer<'_> {
         (fresh, wall)
     }
 
-    /// A sweep: per direction, the intervals its obstacles cover, a chunk at a time, stopped at the first chunk where any direction is
-    /// free; the nearest free offset wins, rank breaking ties, a seat whose leader would cross another feature only where no other is
-    /// within reach. `(center in the frame, offset, rank, whether its leader crosses another feature)`.
-    ///
-    /// Research:
-    ///     the caption's seat - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: when every place at the usual gap is taken, the same ranked places are tried a step further out, and the nearer free place always wins - ties going to the higher rank; never a place off the edge of the picture (the view's span), nor one past a wall (`intervals`' claim)
-    ///     a leader kept off other features - CONVENTION: past twice the gap, where a leader is drawn, a direction whose nearest free seat's leader would cross another building (`leader_crosses`) is given up rather than swept on - the algorithmically easier route, the record silent: a seat further out the same way is led back past the same building - and the first such seat is kept, returned only where no seat within reach is led clear, for `search` to weigh against covering least
+    // A sweep: per direction, the intervals its obstacles cover, a chunk at a time, stopped at the first chunk where any direction is
+    // free; the nearest free offset wins, rank breaking ties, a seat whose leader would cross another feature only where no other is
+    // within reach. `(center in the frame, offset, rank, whether its leader crosses another feature)`.
+    //
+    // Research:
+    //     the caption's seat - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: when every place at the usual gap is taken, the same ranked places are tried a step further out, and the nearer free place always wins - ties going to the higher rank; never a place off the edge of the picture (the view's span), nor one past a wall (`intervals`' claim)
+    //     a leader kept off other features - CONVENTION: past twice the gap, where a leader is drawn, a direction whose nearest free seat's leader would cross another building (`leader_crosses`) is given up rather than swept on - the algorithmically easier route, the record silent: a seat further out the same way is led back past the same building - and the first such seat is kept, returned only where no seat within reach is led clear, for `search` to weigh against covering least
     fn sweep(&mut self, s: &Sweep, fr: &Frame, own: &Own<'_>) -> Option<(Pt, f64, usize, bool)> {
         let mut kept: Vec<Vec<(f64, f64)>> = vec![Vec::new(); RANKS.len()];
         // per direction, the nearest offset at which a wall ahead begins: no place past it
@@ -314,7 +314,7 @@ impl Placer<'_> {
         crossing
     }
 
-    /// The third step, past the usual gap: the sweep outward from the feature's drawn box.
+    // The third step, past the usual gap: the sweep outward from the feature's drawn box.
     pub(super) fn beyond(
         &mut self,
         cap: &Caption,
@@ -340,8 +340,8 @@ impl Placer<'_> {
     }
 }
 
-/// The nearest of the free seats taken out of the list, the higher rank winning a tie: the list keeps its rank order, so a tie after a
-/// seat is taken out still goes to the higher rank.
+// The nearest of the free seats taken out of the list, the higher rank winning a tie: the list keeps its rank order, so a tie after a
+// seat is taken out still goes to the higher rank.
 fn nearest_first(free: &mut Vec<(f64, usize)>) -> Option<(f64, usize)> {
     let k = (0..free.len()).reduce(|i, j| if free[j].0 < free[i].0 - EPS { j } else { i })?;
     Some(free.remove(k))
@@ -354,9 +354,9 @@ mod tests {
     use super::nearest_first;
     use crate::labels::hand_sheet::read_sheet;
 
-    /// A leader crosses a building it runs through, and not one whose box it meets but whose ink it passes, nor one whose corner it
-    /// clips by no more than twice the usual gap; and a leader running along a building's drawn edge for more than a gap is refused as
-    /// one crossing it (4 px gaps: a 7.07 px clip passes, a 20 px run through and a 40 px run along the edge do not).
+    // A leader crosses a building it runs through, and not one whose box it meets but whose ink it passes, nor one whose corner it
+    // clips by no more than twice the usual gap; and a leader running along a building's drawn edge for more than a gap is refused as
+    // one crossing it (4 px gaps: a 7.07 px clip passes, a 20 px run through and a 40 px run along the edge do not).
     #[test]
     fn a_leader_crosses_only_the_ink_it_runs_through() {
         let src = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="100" y="100" width="40" height="40" fill="#C9A57A" stroke="#5A3F1E" stroke-width="1" data-kind="storehouse"/></svg>"##;
@@ -379,7 +379,7 @@ mod tests {
         assert!(!placer.leader_crosses(((146.0, 100.0), (146.0, 140.0)), 4.0, &own));
     }
 
-    /// A caption that owns no drawn part, its leader asked of every other feature's ink.
+    // A caption that owns no drawn part, its leader asked of every other feature's ink.
     fn bare(met: &Met) -> Own<'_> {
         Own {
             parts: &[],
@@ -396,10 +396,10 @@ mod tests {
         }
     }
 
-    /// A slide is not kept where its line crosses a feature the middle's line does not (449 T384): the middle meets two small
-    /// sheds, 7 px through each (under twice the 4 px gap) and across their ends, while every other line within its 3 px of span
-    /// runs along a drawn edge for more than the gap (a 7 x 6 px store's face 3 px each side, the sheds' own sides 1.5 px off) - less
-    /// ink, but a crossing; so the middle's line is drawn.
+    // A slide is not kept where its line crosses a feature the middle's line does not (449 T384): the middle meets two small
+    // sheds, 7 px through each (under twice the 4 px gap) and across their ends, while every other line within its 3 px of span
+    // runs along a drawn edge for more than the gap (a 7 x 6 px store's face 3 px each side, the sheds' own sides 1.5 px off) - less
+    // ink, but a crossing; so the middle's line is drawn.
     #[test]
     fn a_slide_onto_a_crossing_keeps_the_middle() {
         let rect = |x: f64, y: f64, w: f64, h: f64| {
@@ -436,7 +436,7 @@ mod tests {
         assert_eq!(got, mid);
     }
 
-    /// The nearest free seat first, a tie to the higher rank even after a nearer seat is taken out of the list.
+    // The nearest free seat first, a tie to the higher rank even after a nearer seat is taken out of the list.
     #[test]
     fn the_nearest_seat_first_rank_breaking_ties() {
         let mut free = vec![(5.0, 0), (7.0, 1), (6.0, 2), (7.0, 7)];

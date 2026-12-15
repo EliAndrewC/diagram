@@ -1,6 +1,6 @@
-//! A ticked task whose newest hand-in is ejected is named while its eject's repair reads open; one whose later hand-in stands, an
-//! open one, a landed one and one whose repair no longer reads open (answered, superseded or landed) are not; a repair a later eject
-//! joined reads open while the joined line found its task ticked (477 T287).
+// A ticked task whose newest hand-in is ejected is named while its eject's repair reads open; one whose later hand-in stands, an
+// open one, a landed one and one whose repair no longer reads open (answered, superseded or landed) are not; a repair a later eject
+// joined reads open while the joined line found its task ticked (477 T287).
 
 use std::collections::BTreeSet;
 
@@ -30,9 +30,9 @@ fn ids(of: &[&str]) -> BTreeSet<String> {
     of.iter().map(|r| (*r).to_owned()).collect()
 }
 
-/// 477 T241's shape: ticked at its promotion, its newest hand-in ejected after it; T5's ejected hand-in has a later one standing,
-/// T6 is ejected but open, T7 ticked and landed, 464's T82 (a task of another feature's hand-in) ticked and ejected, and T8 a held
-/// change's eject, naming no repair.
+// 477 T241's shape: ticked at its promotion, its newest hand-in ejected after it; T5's ejected hand-in has a later one standing,
+// T6 is ejected but open, T7 ticked and landed, 464's T82 (a task of another feature's hand-in) ticked and ejected, and T8 a held
+// change's eject, naming no repair.
 #[test]
 fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     let dir = repo("ticked-ejected");
@@ -86,11 +86,11 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     assert_eq!(line(&all[..7], &log, &BTreeSet::new(), &mut texts), "");
 }
 
-/// 477 T287 (the tier review of lane-368, f428): the listing reads the queue's own `open` (477 T274), so a repair a later eject
-/// JOINED (468 T200, the correctness tier's `joinable`) is listed while its joined `eject` line found its task ticked: the join
-/// writes that `ticked` to its line alone, never to the entry, and the queue's rule 4 (LANDED) once closed it on the standing tick
-/// (lane-364's f425, 477 T279), dropping both tasks here while the work stayed reverted. A joined line whose `ticked` is empty
-/// (its task not yet ticked at the eject) leaves the entry to rule 4, closed once both boxes tick.
+// 477 T287 (the tier review of lane-368, f428): the listing reads the queue's own `open` (477 T274), so a repair a later eject
+// JOINED (468 T200, the correctness tier's `joinable`) is listed while its joined `eject` line found its task ticked: the join
+// writes that `ticked` to its line alone, never to the entry, and the queue's rule 4 (LANDED) once closed it on the standing tick
+// (lane-364's f425, 477 T279), dropping both tasks here while the work stayed reverted. A joined line whose `ticked` is empty
+// (its task not yet ticked at the eject) leaves the entry to rule 4, closed once both boxes tick.
 #[test]
 fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
     let dir = repo("ticked-joined");

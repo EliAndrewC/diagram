@@ -1,17 +1,17 @@
-//! The screen against the full parse (feature 451 T383): what it keeps, what it never parses, and the paths JSON spells several ways;
-//! and the log read a chunk at a time as bytes (451 T392): every chunk size, a failed read, and a line that is not UTF-8.
+// The screen against the full parse (feature 451 T383): what it keeps, what it never parses, and the paths JSON spells several ways;
+// and the log read a chunk at a time as bytes (451 T392): every chunk size, a failed read, and a line that is not UTF-8.
 
 use serde_json::{json, Value};
 
 use super::{candidate, needle, replaced, reversal, CHUNK};
 
-/// One log line as the hook's writer writes it (`write_line`: serde's compact text).
+// One log line as the hook's writer writes it (`write_line`: serde's compact text).
 pub(super) fn row(ev: &str, tool: &str, path: &Value, old: &str) -> String {
     json!({"t": "T", "sid": "s", "ev": ev, "tool": tool, "id": "i", "path": path, "old": old, "new": "n"})
         .to_string()
 }
 
-/// The `old` digests the parse of EVERY line keeps for `path`: the read before the screen, the oracle.
+// The `old` digests the parse of EVERY line keeps for `path`: the read before the screen, the oracle.
 pub(super) fn parse_all(text: &str, path: &Value) -> Vec<Value> {
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
@@ -24,7 +24,7 @@ pub(super) fn parse_all(text: &str, path: &Value) -> Vec<Value> {
         .collect()
 }
 
-/// The paths a screen could get wrong: plain, a quote, a backslash, non-ASCII, a control character, DEL, empty, and no string at all.
+// The paths a screen could get wrong: plain, a quote, a backslash, non-ASCII, a control character, DEL, empty, and no string at all.
 pub(super) fn odd_paths() -> Vec<Value> {
     vec![
         json!("/c/docs/guidance/maps/usage.md"),
@@ -146,8 +146,8 @@ fn a_put_back_is_a_reversal_whatever_the_path() {
     }
 }
 
-/// A reader that hands out its text a few bytes at a time, says `Interrupted` before every other read, and fails once `fail_at`
-/// bytes are out where that is set.
+// A reader that hands out its text a few bytes at a time, says `Interrupted` before every other read, and fails once `fail_at`
+// bytes are out where that is set.
 struct Halting {
     text: Vec<u8>,
     at: usize,
@@ -171,8 +171,8 @@ impl std::io::Read for Halting {
     }
 }
 
-/// A log whose lines a chunk's edge can cut anywhere: a line longer than most chunks, a `\r\n` ending, spaces round a line, a blank
-/// line, and a last Edit with no newline after it.
+// A log whose lines a chunk's edge can cut anywhere: a line longer than most chunks, a `\r\n` ending, spaces round a line, a blank
+// line, and a last Edit with no newline after it.
 pub(super) fn edged(p: &Value) -> String {
     let long = "x".repeat(700);
     [

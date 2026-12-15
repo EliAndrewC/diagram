@@ -1,12 +1,12 @@
-//! 485 T04 (plan D6): the close-out holds the task's hand-in diff to the opening check's scope - the ident's directory and the
-//! make targets' records by path, any other file only where declared or citing and changing comment lines alone.
+// 485 T04 (plan D6): the close-out holds the task's hand-in diff to the opening check's scope - the ident's directory and the
+// make targets' records by path, any other file only where declared or citing and changing comment lines alone.
 
 use std::fmt::Write as _;
 
 use super::super::super::super::tests::{feature_at, git, repo};
 use super::{carries, cites, opener, out_of_scope, refusals, Scope};
 
-/// A `git diff -U0` section of `path` adding `added` and removing `removed`.
+// A `git diff -U0` section of `path` adding `added` and removing `removed`.
 fn section(path: &str, added: &[&str], removed: &[&str]) -> String {
     let mut s = format!("diff --git a/{path} b/{path}\nindex 1..2 100644\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n");
     for r in removed {
@@ -94,8 +94,8 @@ fn the_scope_by_path_comment_lines_and_citation() {
     assert!(check("stray\n").is_empty());
 }
 
-/// 485 T14: the close-out takes by path the one list the opening check reads (`l7r_shared::procedure::conversion_records`), and
-/// another feature's records stay out.
+// 485 T14: the close-out takes by path the one list the opening check reads (`l7r_shared::procedure::conversion_records`), and
+// another feature's records stay out.
 #[test]
 fn the_records_in_scope_by_path_are_the_shared_list() {
     let scope = Scope {
@@ -111,9 +111,9 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
     }
 }
 
-/// 485 T15: what `make task-add` writes beyond tasks.md and plan.md - its roll-over's `plan/` and `tasks/` parts (477 T328, T330)
-/// and its archive step's flat tails and `archive/` parts (484 T59) - is a make target's write, in scope by its path; a part of
-/// another feature, or a file beside the parts' directories, is not.
+// 485 T15: what `make task-add` writes beyond tasks.md and plan.md - its roll-over's `plan/` and `tasks/` parts (477 T328, T330)
+// and its archive step's flat tails and `archive/` parts (484 T59) - is a make target's write, in scope by its path; a part of
+// another feature, or a file beside the parts' directories, is not.
 #[test]
 fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
     let scope = Scope {
@@ -155,7 +155,7 @@ fn citations_and_openers() {
     assert_eq!(opener("a/b.json"), None);
 }
 
-/// End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.
+// End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.
 #[test]
 fn the_hand_in_diff_read_from_its_refs() {
     let root = repo();
@@ -202,9 +202,9 @@ fn the_hand_in_diff_read_from_its_refs() {
     assert!(refusals(&bare, &dir, "T06", "X_Y")[0].starts_with("the task's diff could not be read"));
 }
 
-/// 485 T21: a carry settles the hand-in's ref away (483 T59, 7237f27e26), so the close-out reads the commits that carry the task -
-/// each whose subject opens `<number> <task>` - its queue entry's line (`make queue-add`'s write) in scope by path; another task's
-/// commit (`375 T060`) is not read.
+// 485 T21: a carry settles the hand-in's ref away (483 T59, 7237f27e26), so the close-out reads the commits that carry the task -
+// each whose subject opens `<number> <task>` - its queue entry's line (`make queue-add`'s write) in scope by path; another task's
+// commit (`375 T060`) is not read.
 #[test]
 fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     let root = repo();
@@ -261,11 +261,11 @@ fn a_subject_carries_its_own_task_alone() {
     assert!(!carries("x 483 T59", "483", "T59"));
 }
 
-/// 485 T29 (ask:t24-procedure-close's tooling fix (a)): a hand-in ref is read for the task's own commits, from where it left the
-/// integration branches (`staging`, `develop`, `origin/main`), never its tip against its first parent - 485 T24's task branch stood
-/// at its handout's base, a `take main` merge (a1a61ea2a2), whose diff from its first parent is main's whole merge (lane-486's
-/// r530 `rust/gate/crates/land/**`), refused as T24's. A merge on the branch is no commit of the task, and the hand-in on top of it
-/// is read alone.
+// 485 T29 (ask:t24-procedure-close's tooling fix (a)): a hand-in ref is read for the task's own commits, from where it left the
+// integration branches (`staging`, `develop`, `origin/main`), never its tip against its first parent - 485 T24's task branch stood
+// at its handout's base, a `take main` merge (a1a61ea2a2), whose diff from its first parent is main's whole merge (lane-486's
+// r530 `rust/gate/crates/land/**`), refused as T24's. A merge on the branch is no commit of the task, and the hand-in on top of it
+// is read alone.
 #[test]
 fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     let root = repo();
@@ -299,7 +299,7 @@ fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
 }
 
-/// 485 T29: a hand-in ref whose own commits git cannot walk (a parent's object gone) is said, never read as none.
+// 485 T29: a hand-in ref whose own commits git cannot walk (a parent's object gone) is said, never read as none.
 #[test]
 fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     let root = repo();

@@ -1,24 +1,24 @@
-//! THE TIER REVIEW WIRED INTO THE SNAPSHOT BATCH end to end (feature 464 T09; FR-012 as amended 2026-11-28: "`main` moves only on
-//! a green batch, the review included"): at `review-tier` `develop-to-main` an owed review holds the batch before its gate - its
-//! bundle written, ONE `owed` line naming the dispatch, neither a step nor a resume running it and no death read while it waits - and a
-//! CLEAR reply recorded lets the next step land it; a red review's findings join the gate's one-pass reds to ONE fix-up builder,
-//! whose commit's arrival owes its CHECK (464 T28): answered, the batch lands whole; a finding left open ejects its change; and a
-//! fix-up a hold-out drops is voided, so its findings are red again and their change ejected.
+// THE TIER REVIEW WIRED INTO THE SNAPSHOT BATCH end to end (feature 464 T09; FR-012 as amended 2026-11-28: "`main` moves only on
+// a green batch, the review included"): at `review-tier` `develop-to-main` an owed review holds the batch before its gate - its
+// bundle written, ONE `owed` line naming the dispatch, neither a step nor a resume running it and no death read while it waits - and a
+// CLEAR reply recorded lets the next step land it; a red review's findings join the gate's one-pass reds to ONE fix-up builder,
+// whose commit's arrival owes its CHECK (464 T28): answered, the batch lands whole; a finding left open ejects its change; and a
+// fix-up a hold-out drops is voided, so its findings are red again and their change ejected.
 
 use super::*;
 use crate::review::cli as review_cli;
 use l7r_gate_reviews::reviews::tier_review::{self, State};
 
-/// T120's stand-in cover step: red with the `gap` file's text while the tree holds no `fixed.txt` - in the landing and in the gate
-/// (`make done`) alike.
+// T120's stand-in cover step: red with the `gap` file's text while the tree holds no `fixed.txt` - in the landing and in the gate
+// (`make done`) alike.
 const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
 
-/// A staged world at `review-tier` `develop-to-main` whose landing and gate read [`GAP`].
+// A staged world at `review-tier` `develop-to-main` whose landing and gate read [`GAP`].
 fn review_world(tag: &str) -> World {
     review_world_with(tag, GAP)
 }
 
-/// [`review_world`] whose landing and gate run `gap`.
+// [`review_world`] whose landing and gate run `gap`.
 fn review_world_with(tag: &str, gap: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -39,7 +39,7 @@ fn of(w: &World, event: &str) -> Vec<Value> {
         .collect()
 }
 
-/// The reviewer's `reply` recorded for batch `id`, as `make tier-review DO=record` records it.
+// The reviewer's `reply` recorded for batch `id`, as `make tier-review DO=record` records it.
 fn record(w: &World, id: &str, reply: &str) {
     let file = w.dir.path().join(format!("reply-{id}.md"));
     std::fs::write(&file, reply).unwrap();
@@ -52,7 +52,7 @@ fn record(w: &World, id: &str, reply: &str) {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// The fix-up check's `reply` for batch `id`'s fix-up `commit`, as `make tier-review DO=fixed ... REPLY=` records it; its exit.
+// The fix-up check's `reply` for batch `id`'s fix-up `commit`, as `make tier-review DO=fixed ... REPLY=` records it; its exit.
 fn check(w: &World, id: &str, commit: &str, reply: &str) -> i32 {
     let file = w.dir.path().join(format!("check-{id}.md"));
     std::fs::write(&file, reply).unwrap();
@@ -66,12 +66,12 @@ fn check(w: &World, id: &str, commit: &str, reply: &str) -> i32 {
     said.code
 }
 
-/// The fix-up builder's one commit on the batch's ref, adding `fixed.txt`.
+// The fix-up builder's one commit on the batch's ref, adding `fixed.txt`.
 fn fix_up(w: &World, id: &str) -> String {
     fix_up_with(w, id, &[("fixed.txt", "fixed\n")])
 }
 
-/// [`fix_up`] writing each of `files`.
+// [`fix_up`] writing each of `files`.
 fn fix_up_with(w: &World, id: &str, files: &[(&str, &str)]) -> String {
     let name = format!("refs/l7r/batch/{id}");
     let tree = w.dir.path().join(format!("fix-{id}"));
@@ -151,8 +151,8 @@ fn an_owed_review_holds_the_batch_before_its_gate_with_its_bundle_and_one_owed_l
     assert_eq!(of(&w, "run").len(), 1);
 }
 
-/// lane-25 (464 T77): a batch formed from develop's snapshot whose every change reached `origin/main` by another route while it waited
-/// on its review ends at once - landed with no run and no gate, so its red gate ejects nothing and reverts nothing on `staging`.
+// lane-25 (464 T77): a batch formed from develop's snapshot whose every change reached `origin/main` by another route while it waited
+// on its review ends at once - landed with no run and no gate, so its red gate ejects nothing and reverts nothing on `staging`.
 #[test]
 fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_gated() {
     let w = review_world("lane-snapshot-stale");
@@ -192,8 +192,8 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     assert_eq!(w.refs(), "");
 }
 
-/// 464 T77: a batch ONE of whose changes reached `origin/main` by another route while it waited on its review lands that one with
-/// no gate and gates the rest, landing both.
+// 464 T77: a batch ONE of whose changes reached `origin/main` by another route while it waited on its review lands that one with
+// no gate and gates the rest, landing both.
 #[test]
 fn a_batch_one_of_whose_changes_reached_main_while_it_waited_gates_the_rest() {
     let w = review_world("lane-snapshot-part-on-main");
@@ -210,11 +210,11 @@ fn a_batch_one_of_whose_changes_reached_main_while_it_waited_gates_the_rest() {
     assert_eq!(w.origin_holds("b.txt"), "b");
 }
 
-/// A RESUMED SNAPSHOT BATCH RUNS THE SNAPSHOT ITS REVIEW READ (464 T78, the decision: FR-004's freeze kept, no re-forming at a
-/// resume): develop moves while lane-1 waits on its review, as lane-25's develop moved about 20 times in its 78 minutes; the
-/// reply recorded, a restarted runner's resume lands lane-1's two changes alone, and the next step forms lane-2 from develop's tip as
-/// it now stands, with the later hand-in. WHY not re-formed: a new snapshot at each resume would void the review (and any fix-up)
-/// the batch waited for, and develop moving faster than a review ends would land nothing; the stale snapshot's two harms are T77's.
+// A RESUMED SNAPSHOT BATCH RUNS THE SNAPSHOT ITS REVIEW READ (464 T78, the decision: FR-004's freeze kept, no re-forming at a
+// resume): develop moves while lane-1 waits on its review, as lane-25's develop moved about 20 times in its 78 minutes; the
+// reply recorded, a restarted runner's resume lands lane-1's two changes alone, and the next step forms lane-2 from develop's tip as
+// it now stands, with the later hand-in. WHY not re-formed: a new snapshot at each resume would void the review (and any fix-up)
+// the batch waited for, and develop moving faster than a review ends would land nothing; the stale snapshot's two harms are T77's.
 #[test]
 fn a_resumed_snapshot_batch_runs_the_snapshot_its_review_read_and_develop_s_new_tip_forms_the_next()
 {
@@ -322,9 +322,9 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
 }
 
-/// A RED REVIEW BESIDE A GATE RED THE RECORD PLACES ON NO CHANGE (464 T20, batch lane-15 at 11:02Z on 2026-11-29: its cover step
-/// listed `lane.rs`, which no change of the batch touched) is still ONE fix-up's - every red one pass fixes - never a bisection,
-/// whose prefixes `make land` pushes with the review's findings open.
+// A RED REVIEW BESIDE A GATE RED THE RECORD PLACES ON NO CHANGE (464 T20, batch lane-15 at 11:02Z on 2026-11-29: its cover step
+// listed `lane.rs`, which no change of the batch touched) is still ONE fix-up's - every red one pass fixes - never a bisection,
+// whose prefixes `make land` pushes with the review's findings open.
 #[test]
 fn a_red_review_beside_a_gate_red_placed_on_no_change_goes_to_one_fix_up_not_a_bisection() {
     let w = review_world("lane-snapshot-review-unplaced");
@@ -350,8 +350,8 @@ fn a_red_review_beside_a_gate_red_placed_on_no_change_goes_to_one_fix_up_not_a_b
     assert!(of(&w, "push").is_empty() && of(&w, "eject").is_empty());
 }
 
-/// A SPENT RED REVIEW BESIDE A GATE RED PLACED ON NO CHANGE (464 T32): the finding's change is ejected FIRST, before any bisection -
-/// which gates prefixes and reads no review unit, so it pushed a prefix with the finding open - and the rest runs again.
+// A SPENT RED REVIEW BESIDE A GATE RED PLACED ON NO CHANGE (464 T32): the finding's change is ejected FIRST, before any bisection -
+// which gates prefixes and reads no review unit, so it pushed a prefix with the finding open - and the rest runs again.
 #[test]
 fn a_spent_red_review_beside_a_gate_red_placed_on_no_change_ejects_the_finding_s_change_before_any_bisection(
 ) {
@@ -398,8 +398,8 @@ fn a_spent_red_review_beside_a_gate_red_placed_on_no_change_ejects_the_finding_s
     assert_eq!(of(&w, "fixup").len(), 1);
 }
 
-/// A FINDING ON A CHANGE THE BATCH EJECTED HOLDS NOTHING before the fix-up too (464 T32): its change ejected ahead of a bisection,
-/// the next attempt asks no fix-up to answer it - with no other finding open, the attempt runs as a green review's.
+// A FINDING ON A CHANGE THE BATCH EJECTED HOLDS NOTHING before the fix-up too (464 T32): its change ejected ahead of a bisection,
+// the next attempt asks no fix-up to answer it - with no other finding open, the attempt runs as a green review's.
 #[test]
 fn a_finding_on_a_change_the_batch_ejected_asks_no_fix_up() {
     let w = review_world_with("lane-snapshot-review-ejected", "\t@true\n");
@@ -446,10 +446,10 @@ fn a_red_review_beside_a_green_gate_is_the_fix_up_s_alone() {
     assert!(owed.last().unwrap().contains("KIND=fixup"), "{owed:?}");
 }
 
-/// THE FIRST PASS BESIDE THE GATED ATTEMPT (464 T67, batch lane-24 on 2026-11-29: an open arbiter fix, two `Built here` hosts and
-/// an audit entry met only at attempts 2 and 3, the one fix-up spent): under a red review the candidate's `make land` first pass runs
-/// with its `make done`, at the attempt the fix-up is owed from - a row naming no change stops the runner there, no fix-up asked; a
-/// row naming a change ejects that change `refusal` at that attempt, and the rest's one-pass reds go to the one fix-up.
+// THE FIRST PASS BESIDE THE GATED ATTEMPT (464 T67, batch lane-24 on 2026-11-29: an open arbiter fix, two `Built here` hosts and
+// an audit entry met only at attempts 2 and 3, the one fix-up spent): under a red review the candidate's `make land` first pass runs
+// with its `make done`, at the attempt the fix-up is owed from - a row naming no change stops the runner there, no fix-up asked; a
+// row naming a change ejects that change `refusal` at that attempt, and the rest's one-pass reds go to the one fix-up.
 #[test]
 fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() {
     let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  @ROW@\n";
@@ -500,10 +500,10 @@ fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() 
     assert_eq!(of(&w, "run")[0]["n"], 1);
 }
 
-/// THE BATCH'S OWN TIER-REVIEW ROW ROUTES TO ITS FIX-UP (464 T113; batches lane-28, lane-31 and lane-32 on 2026-11-30, the last's
-/// attempt log `lane-32-1.log`): the gated attempt's first pass refuses with the plan gate's row `lane batch <id> (tier-review-red)`
-/// alone - its findings the review's units the attempt already carries - so the one fix-up is owed with them, never a runner stopped
-/// on a row naming no change; a plan-gate row that owes another entry beside it still stops it, as before.
+// THE BATCH'S OWN TIER-REVIEW ROW ROUTES TO ITS FIX-UP (464 T113; batches lane-28, lane-31 and lane-32 on 2026-11-30, the last's
+// attempt log `lane-32-1.log`): the gated attempt's first pass refuses with the plan gate's row `lane batch <id> (tier-review-red)`
+// alone - its findings the review's units the attempt already carries - so the one fix-up is owed with them, never a runner stopped
+// on a row naming no change; a plan-gate row that owes another entry beside it still stops it, as before.
 #[test]
 fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
     let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: with ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 scope; review f2 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28)@MORE@ | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
@@ -558,10 +558,10 @@ fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
     assert!(of(&w, "fixup").is_empty());
 }
 
-/// THE BATCH'S OWN REVIEW ROW, WHATEVER ITS WORDING (464 T127; batch lane-36 on 2026-11-30, attempt log `lane-36-1.log`): the first
-/// pass shows a refusal's last 600 characters, so seven findings cut the row's head `lane batch <id> (tier-review-red)` to
-/// `ew-red)` and T113's reading by that head stopped the runner on it. A plan-gate row naming the batch's own id, its review red, is
-/// the review's whatever survives of its text: the one fix-up is owed with the findings, never a stop.
+// THE BATCH'S OWN REVIEW ROW, WHATEVER ITS WORDING (464 T127; batch lane-36 on 2026-11-30, attempt log `lane-36-1.log`): the first
+// pass shows a refusal's last 600 characters, so seven findings cut the row's head `lane batch <id> (tier-review-red)` to
+// `ew-red)` and T113's reading by that head stopped the runner on it. A plan-gate row naming the batch's own id, its review red, is
+// the review's whatever survives of its text: the one fix-up is owed with the findings, never a stop.
 #[test]
 fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
     // lane-36's row verbatim, but its batch id the world's
@@ -597,11 +597,11 @@ fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
     assert!(open(&w).open());
 }
 
-/// THE EJECTION ANSWERS ITS FINDING (464 T138; batch lane-41 on 2026-11-30, attempt logs `lane-41-1.log` and `lane-41-2.log`):
-/// attempt 1 ejected the change the review's one finding was on (f71 on 464 T129, repair r77) and the rest ran again, but the batch's
-/// review still read red - so attempt 2's landing, whose plan gate asks that state, refused `lane batch lane-41 (tier-review-red)`,
-/// a row naming no change, and the runner stopped. Once the batch ejects it, the finding is answered: `make tier-review DO=state`
-/// (the state the plan gate reads) is green, a finding on the change still in the batch red as before.
+// THE EJECTION ANSWERS ITS FINDING (464 T138; batch lane-41 on 2026-11-30, attempt logs `lane-41-1.log` and `lane-41-2.log`):
+// attempt 1 ejected the change the review's one finding was on (f71 on 464 T129, repair r77) and the rest ran again, but the batch's
+// review still read red - so attempt 2's landing, whose plan gate asks that state, refused `lane batch lane-41 (tier-review-red)`,
+// a row naming no change, and the runner stopped. Once the batch ejects it, the finding is answered: `make tier-review DO=state`
+// (the state the plan gate reads) is green, a finding on the change still in the batch red as before.
 #[test]
 fn a_finding_whose_change_the_batch_ejected_leaves_its_review_green() {
     let w = review_world("lane-snapshot-review-ejected-green");
@@ -640,8 +640,8 @@ fn a_finding_whose_change_the_batch_ejected_leaves_its_review_green() {
     assert_eq!(tier_review::standing(&w.common, "lane-1"), State::Green);
 }
 
-/// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
-/// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
+// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
+// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
 #[test]
 fn a_finding_the_fix_up_check_leaves_open_ejects_its_change_and_the_rest_lands() {
     let w = review_world("lane-snapshot-review-check-open");
@@ -679,10 +679,10 @@ fn a_finding_the_fix_up_check_leaves_open_ejects_its_change_and_the_rest_lands()
     assert!(!main.lines().any(|p| p == "b.txt"), "{main}");
 }
 
-/// A FIX-UP CHECK RECORDED UNDER THE COMMIT'S SHORT NAME (464 T57, batch lane-23 on 2026-11-29: `make tier-review DO=fixed
-/// COMMIT=5efd9245cc`, its `fixed` line naming the ten characters while the `owed` line named the forty) is the check of that
-/// fix-up: a restarted runner takes T28's next step - the change the open finding is on ejected by revert, the rest gated and landed
-/// - where the batch read as still awaiting its check and every resume passed it by, writing nothing.
+// A FIX-UP CHECK RECORDED UNDER THE COMMIT'S SHORT NAME (464 T57, batch lane-23 on 2026-11-29: `make tier-review DO=fixed
+// COMMIT=5efd9245cc`, its `fixed` line naming the ten characters while the `owed` line named the forty) is the check of that
+// fix-up: a restarted runner takes T28's next step - the change the open finding is on ejected by revert, the rest gated and landed
+// - where the batch read as still awaiting its check and every resume passed it by, writing nothing.
 #[test]
 fn a_restarted_runner_ejects_the_open_finding_s_change_when_the_check_names_the_fix_up_short() {
     let w = review_world("lane-snapshot-review-check-short");
@@ -721,9 +721,9 @@ fn a_restarted_runner_ejects_the_open_finding_s_change_when_the_check_names_the_
     assert_eq!(of(&w, "fixup").len(), 1);
 }
 
-/// A FIX-UP A HOLD-OUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f; a cut's until 468 T176): its `fixed` line answers
-/// nothing, so the finding on a change of the rest is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
-/// with its fix gone.
+// A FIX-UP A HOLD-OUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f; a cut's until 468 T176): its `fixed` line answers
+// nothing, so the finding on a change of the rest is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
+// with its fix gone.
 #[test]
 fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
     let w = review_world("lane-snapshot-review-voided");
@@ -776,9 +776,9 @@ fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
     assert_eq!(landed[0]["ejected"], json!([one]));
 }
 
-/// AN INTEGRATE REPAIR'S COMMIT IS REVIEW-ONLY (464 T28, the tier review's 0118756191): its hand-in asked no first pass on the ground
-/// that this review reads it, and with no `handed_in` it is no change of the batch - so the snapshot's batch line lists it under
-/// `review_only`, the bundle shows it with its repair, a finding may name it, and it is never ticked.
+// AN INTEGRATE REPAIR'S COMMIT IS REVIEW-ONLY (464 T28, the tier review's 0118756191): its hand-in asked no first pass on the ground
+// that this review reads it, and with no `handed_in` it is no change of the batch - so the snapshot's batch line lists it under
+// `review_only`, the bundle shows it with its repair, a finding may name it, and it is never ticked.
 #[test]
 fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never_ticked() {
     let w = review_world("lane-snapshot-review-integrate");
@@ -850,8 +850,8 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
     );
 }
 
-/// A finding on the change the gate's own red is placed on rides with that red on the change (`gated`'s `Placed` arm), one fix-up
-/// for both.
+// A finding on the change the gate's own red is placed on rides with that red on the change (`gated`'s `Placed` arm), one fix-up
+// for both.
 #[test]
 fn a_finding_on_the_change_the_gate_s_red_is_placed_on_rides_with_it() {
     let w = review_world("lane-snapshot-review-same");
@@ -874,7 +874,7 @@ fn a_finding_on_the_change_the_gate_s_red_is_placed_on_rides_with_it() {
     );
 }
 
-/// A gate red two changes both touch is read as candidates; a finding's change joins them (`gated`'s `Candidates` arm).
+// A gate red two changes both touch is read as candidates; a finding's change joins them (`gated`'s `Candidates` arm).
 #[test]
 fn a_finding_beside_a_gate_red_two_changes_touch_joins_its_candidates() {
     let w = review_world("lane-snapshot-review-candidates");
@@ -897,8 +897,8 @@ fn a_finding_beside_a_gate_red_two_changes_touch_joins_its_candidates() {
     );
 }
 
-/// `make done` killed beside the review (464 T66): no exit code, read at the red reply's step - the runner stopped with the batch
-/// open, its line the step's error.
+// `make done` killed beside the review (464 T66): no exit code, read at the red reply's step - the runner stopped with the batch
+// open, its line the step's error.
 #[test]
 fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
     let kill =
@@ -924,8 +924,8 @@ fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
     assert!(open(&w).open());
 }
 
-/// The helpers' own edges: an owed line already naming the bundle, or the fix-up's check, writes no second; a state that is not
-/// red places nothing; two of the review's units on one change go out together.
+// The helpers' own edges: an owed line already naming the bundle, or the fix-up's check, writes no second; a state that is not
+// red places nothing; two of the review's units on one change go out together.
 #[test]
 fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_out_by_change() {
     use crate::attribute::Verdict;

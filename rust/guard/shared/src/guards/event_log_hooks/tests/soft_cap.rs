@@ -1,5 +1,5 @@
-//! 471 T15: the soft cap's stop and its raise written as `Phase` lines of `src` `soft-cap` beside a main session's `Stop` or
-//! `UserPromptSubmit` line, each once, from the cap's own state (`soft_cap.rs`).
+// 471 T15: the soft cap's stop and its raise written as `Phase` lines of `src` `soft-cap` beside a main session's `Stop` or
+// `UserPromptSubmit` line, each once, from the cap's own state (`soft_cap.rs`).
 
 use serde_json::{json, Value};
 
@@ -22,9 +22,9 @@ fn capped(lines: &[Value]) -> Vec<(String, Value)> {
         .collect()
 }
 
-/// The wind-down note's file is a `stop` at its own time with its cap, week end and account; each account's cap set a `cap` line at
-/// its `set_at`; a second turn edge with nothing new writes nothing; a raise writes its new cap; a subagent's line and a tool call's
-/// read nothing; no cap state, no line.
+// The wind-down note's file is a `stop` at its own time with its cap, week end and account; each account's cap set a `cap` line at
+// its `set_at`; a second turn edge with nothing new writes nothing; a raise writes its new cap; a subagent's line and a tool call's
+// read nothing; no cap state, no line.
 #[test]
 fn the_soft_caps_stop_and_raise_are_lines_of_the_log_each_once() {
     let d = clone("soft-cap");

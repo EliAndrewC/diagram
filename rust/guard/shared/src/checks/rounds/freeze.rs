@@ -1,4 +1,4 @@
-//! The freeze on a page while its checks run, the reversal test and what a cascade counts (from `hm_checks.py`, split from `rounds.rs` at the file-scale bar).
+// The freeze on a page while its checks run, the reversal test and what a cascade counts (from `hm_checks.py`, split from `rounds.rs` at the file-scale bar).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -40,7 +40,7 @@ fn proposed(state: &Value, subject: &str, old: &str, new: &str) -> bool {
         })
 }
 
-/// Why an Edit to `path` is refused now (FR-003(b)), or "".
+// Why an Edit to `path` is refused now (FR-003(b)), or "".
 #[must_use]
 #[expect(
     clippy::similar_names,
@@ -78,7 +78,7 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
     }
 }
 
-/// Why `make apply-edits FROM=<reply>` is refused now, or "".
+// Why `make apply-edits FROM=<reply>` is refused now, or "".
 #[must_use]
 pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
     // a call `shared::make::invoked` reads, never a mention (467 T03: 37 commands of the transcripts to 2026-12-01 - a heredoc, a task
@@ -133,7 +133,7 @@ fn shares(a: &BTreeSet<String>, b: &BTreeSet<String>, base: usize) -> bool {
     have >= need
 }
 
-/// A block of the latest version that is a block an earlier version had and a later one had dropped; its first words, or "".
+// A block of the latest version that is a block an earlier version had and a later one had dropped; its first words, or "".
 #[must_use]
 pub fn oscillation(versions: &[Vec<String>]) -> String {
     if versions.len() < 3 {
@@ -165,7 +165,7 @@ pub fn oscillation(versions: &[Vec<String>]) -> String {
     String::new()
 }
 
-/// The `origin/main` merge-base commit time of the clone; 0 where it cannot be had (`hm_checks.window_start`).
+// The `origin/main` merge-base commit time of the clone; 0 where it cannot be had (`hm_checks.window_start`).
 #[must_use]
 pub fn window_start(root: &Path) -> f64 {
     let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
@@ -177,7 +177,7 @@ pub fn window_start(root: &Path) -> f64 {
         .unwrap_or(0.0)
 }
 
-/// The check dispatches made at or after `since`; a pre-write source-reader read is not counted.
+// The check dispatches made at or after `since`; a pre-write source-reader read is not counted.
 #[must_use]
 pub fn dispatches_since(state: &Value, since: f64) -> u64 {
     let n = dispatches(state)
@@ -192,13 +192,13 @@ thread_local! {
     static COUNTED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// How many times this thread has counted changed lines ([`changed_lines`], its work-tree diff), for the tests (451 T492).
+// How many times this thread has counted changed lines ([`changed_lines`], its work-tree diff), for the tests (451 T492).
 #[cfg(test)]
 pub(crate) fn counted() -> usize {
     COUNTED.with(std::cell::Cell::get)
 }
 
-/// Hand-written lines the clone's delta changed against the merge base; the cascade ratio's base (FR-010).
+// Hand-written lines the clone's delta changed against the merge base; the cascade ratio's base (FR-010).
 #[must_use]
 pub fn changed_lines(root: &Path) -> u64 {
     #[cfg(test)]
@@ -230,13 +230,13 @@ pub fn changed_lines(root: &Path) -> u64 {
     total
 }
 
-/// The `Close` answer: how many dispatches `close` closed and how many remain running.
+// The `Close` answer: how many dispatches `close` closed and how many remain running.
 pub struct Closed {
     pub closed: usize,
     pub still_running: usize,
 }
 
-/// `make check-closed`: close the checks on `subject` that went silent, or the one a session stopped itself. The state is saved by the caller.
+// `make check-closed`: close the checks on `subject` that went silent, or the one a session stopped itself. The state is saved by the caller.
 pub fn close_dispatches(
     state: &mut Value,
     subject: &str,

@@ -1,4 +1,4 @@
-//! The decider over a fixture repository, the Agent hooks stubbed (`tests/hooks/test-workflow-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture repository, the Agent hooks stubbed (`tests/hooks/test-workflow-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -74,7 +74,7 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
     assert_eq!(script("agent('x', {agentType: t})", &d, &ctx), "GUARDED ?");
 }
 
-/// The rest of a script's agent calls held to the rules, split from the test above for its length (lane-170's lint).
+// The rest of a script's agent calls held to the rules, split from the test above for its length (lane-170's lint).
 #[test]
 fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
     let (d, ctx) = world("script-model", "exit 0");
@@ -264,7 +264,7 @@ fn the_call_scanner_balances_and_skips_strings() {
     assert_eq!(agent_type("{}"), None);
 }
 
-/// 451 T217: the marker passes only on a type measured to inherit; any other ad-hoc call, an untyped one included, reads or is refused.
+// 451 T217: the marker passes only on a type measured to inherit; any other ad-hoc call, an untyped one included, reads or is refused.
 #[test]
 fn the_marker_passes_only_on_a_type_measured_to_inherit() {
     let (d, ctx) = world("inherits", "exit 0");

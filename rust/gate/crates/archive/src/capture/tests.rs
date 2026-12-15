@@ -1,4 +1,4 @@
-//! One capture in the order of plan D2 (feature 449 T146): each branch's outcome, files and record as `archive.py` made them.
+// One capture in the order of plan D2 (feature 449 T146): each branch's outcome, files and record as `archive.py` made them.
 
 use serde_json::json;
 

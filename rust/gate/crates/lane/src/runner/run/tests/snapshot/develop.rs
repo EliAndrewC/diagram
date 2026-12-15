@@ -1,23 +1,23 @@
-//! A FIRST-PASS ROW DEVELOP ANSWERS (477 T151; the round arbiter's ruling `ask:t151-hold-three-occurrences`): a snapshot batch's
-//! first pass refused on rows naming no change and no file of the batch waits on `develop`, never run again on its frozen snapshot;
-//! once `develop` moves, those rows' checks run once on its tip - passing there, the batch ends and re-forms on it by itself (once);
-//! refused there too, or refused again on the re-formed batch, it waits for the session's hold-and-ask, no hand-in running it again.
-//! A row naming a change of the batch beside it stops the runner as before (`unowned.rs`'s
-//! `a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names`).
+// A FIRST-PASS ROW DEVELOP ANSWERS (477 T151; the round arbiter's ruling `ask:t151-hold-three-occurrences`): a snapshot batch's
+// first pass refused on rows naming no change and no file of the batch waits on `develop`, never run again on its frozen snapshot;
+// once `develop` moves, those rows' checks run once on its tip - passing there, the batch ends and re-forms on it by itself (once);
+// refused there too, or refused again on the re-formed batch, it waits for the session's hold-and-ask, no hand-in running it again.
+// A row naming a change of the batch beside it stops the runner as before (`unowned.rs`'s
+// `a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names`).
 
 use super::*;
 use crate::runner::run::unowned::develop::{REFORMED, WAIT};
 
-/// Lane-292's record row alone (`l7r-lane/attempts/lane-292-1.log`, 2026-12-07): it names no change and no file of the batch.
+// Lane-292's record row alone (`l7r-lane/attempts/lane-292-1.log`, 2026-12-07): it names no change and no file of the batch.
 const PATHLESS: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed | translation-check:0018#wuhurec-wanchun-5  - a translated quotation is new or changed | (+13 more line(s)) | RECORD_CHECKS_OK=\"<why>\" every unit.
 ";
 
-/// The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`world.rs`'s `RED_LINES`).
+// The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`world.rs`'s `RED_LINES`).
 const PART: &str = "specs/461-x/archive/refuse.md";
 
 impl World {
-    /// The lane's lines of `event`.
+    // The lane's lines of `event`.
     fn of_event(&self, event: &str) -> Vec<Value> {
         self.lane()
             .into_iter()
@@ -25,7 +25,7 @@ impl World {
             .collect()
     }
 
-    /// The `run` lines of batch `id`.
+    // The `run` lines of batch `id`.
     fn runs_of(&self, id: &str) -> usize {
         self.lane()
             .iter()
@@ -33,7 +33,7 @@ impl World {
             .count()
     }
 
-    /// The first passes the stand-in ran alone (`world.rs`'s `FIRST_LINES`).
+    // The first passes the stand-in ran alone (`world.rs`'s `FIRST_LINES`).
     fn first_passes(&self) -> usize {
         std::fs::read_to_string(self.common.join("first-passes"))
             .unwrap_or_default()
@@ -42,7 +42,7 @@ impl World {
     }
 }
 
-/// A batch refused on [`PATHLESS`] at its first attempt: the world, its one change, and the stop.
+// A batch refused on [`PATHLESS`] at its first attempt: the world, its one change, and the stop.
 fn refused(tag: &str) -> (World, String, String) {
     let w = world(tag);
     w.staged();
@@ -52,8 +52,8 @@ fn refused(tag: &str) -> (World, String, String) {
     (w, one, stop)
 }
 
-/// The first fixture: lane-375's case (`ask:lane-375-plan-gate-answered-on-develop`, 2026-12-10), the row answered on `develop`
-/// after the refusal - the batch waits while `develop` stands, then re-forms on its tip by itself and lands.
+// The first fixture: lane-375's case (`ask:lane-375-plan-gate-answered-on-develop`, 2026-12-10), the row answered on `develop`
+// after the refusal - the batch waits while `develop` stands, then re-forms on its tip by itself and lands.
 #[test]
 fn a_pathless_row_develop_answers_re_forms_the_batch_once_by_itself_and_lands_it() {
     let (w, one, stop) = refused("lane-develop-answers");
@@ -98,9 +98,9 @@ fn a_pathless_row_develop_answers_re_forms_the_batch_once_by_itself_and_lands_it
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
-/// The second fixture: `develop`'s tip refuses the rows too - the batch waits, the session woken once for its hold-and-ask, no
-/// hand-in running it; each later tip is re-checked once, and the first that answers re-forms it (lane-369, 2026-12-09: 8
-/// attempts over about 100 minutes, each a hand-in's restart into the same refusal).
+// The second fixture: `develop`'s tip refuses the rows too - the batch waits, the session woken once for its hold-and-ask, no
+// hand-in running it; each later tip is re-checked once, and the first that answers re-forms it (lane-369, 2026-12-09: 8
+// attempts over about 100 minutes, each a hand-in's restart into the same refusal).
 #[test]
 fn a_pathless_row_develop_s_tip_refuses_too_waits_with_no_hand_in_running_it_until_a_tip_answers_it(
 ) {
@@ -142,9 +142,9 @@ fn a_pathless_row_develop_s_tip_refuses_too_waits_with_no_hand_in_running_it_unt
     );
 }
 
-/// The rebuild is once: the batch re-formed on `develop`'s tip, refused again on a row naming no change and no file, is not
-/// re-formed a second time - it waits, no hand-in running it, each later tip re-checked once, and the tip that answers it wakes
-/// the session once, ending the wait.
+// The rebuild is once: the batch re-formed on `develop`'s tip, refused again on a row naming no change and no file, is not
+// re-formed a second time - it waits, no hand-in running it, each later tip re-checked once, and the tip that answers it wakes
+// the session once, ending the wait.
 #[test]
 fn a_re_formed_batch_refused_again_on_a_pathless_row_is_not_re_formed_twice() {
     let (w, one, _) = refused("lane-develop-rebuilt");
@@ -188,10 +188,10 @@ fn a_re_formed_batch_refused_again_on_a_pathless_row_is_not_re_formed_twice() {
     assert_eq!(open(&w).id, "lane-2");
 }
 
-/// The third fixture: a row beside the pathless one names a change of the batch (lane-292's push-checks row on 454 T17's
-/// `client.rs:25`) - refused as today: the runner stopped naming that change, no wait on `develop` (477 T153's stop); a resume,
-/// `develop` moved past the snapshot, ends the batch to re-form on its tip, no attempt and no re-check run (477 T511, T579,
-/// `stale.rs`).
+// The third fixture: a row beside the pathless one names a change of the batch (lane-292's push-checks row on 454 T17's
+// `client.rs:25`) - refused as today: the runner stopped naming that change, no wait on `develop` (477 T153's stop); a resume,
+// `develop` moved past the snapshot, ends the batch to re-form on its tip, no attempt and no re-check run (477 T511, T579,
+// `stale.rs`).
 #[test]
 fn a_row_beside_naming_a_batch_change_is_refused_as_today_with_no_wait_on_develop() {
     let w = world("lane-develop-beside");

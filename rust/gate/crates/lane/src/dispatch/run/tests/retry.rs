@@ -1,6 +1,6 @@
-//! RED FIRST (477 T453): a refused run-list brief is tried again on a later sweep - its first refusal under a run list wakes the
-//! session, a repeat writes its `run-refused` move alone - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
-//! 477 T446) starts its builder with no re-set of the list.
+// RED FIRST (477 T453): a refused run-list brief is tried again on a later sweep - its first refusal under a run list wakes the
+// session, a repeat writes its `run-refused` move alone - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
+// 477 T446) starts its builder with no re-set of the list.
 
 use l7r_shared::lane_wake::take_unread;
 
@@ -24,7 +24,7 @@ fn a_refused_brief_is_tried_again_and_only_its_first_refusal_wakes() {
     assert_eq!(moves_named(&common, REFUSED).len(), 2);
 }
 
-/// A refusal move of `task` under run `run` at `utc`, its heads `heads` (none where empty).
+// A refusal move of `task` under run `run` at `utc`, its heads `heads` (none where empty).
 fn refusal(task: &str, run: &str, utc: &str, heads: &str) -> serde_json::Value {
     let mut l =
         serde_json::json!({"utc": utc, "event": "move", "move": REFUSED, "task": task, "run": run});
@@ -140,8 +140,8 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     assert_eq!(moves_named(&common, super::super::ENDED).len(), 1);
 }
 
-/// 477 T482: a lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by
-/// the repair's.
+// 477 T482: a lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by
+// the repair's.
 #[test]
 fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {
     use l7r_shared::handout::Pick;

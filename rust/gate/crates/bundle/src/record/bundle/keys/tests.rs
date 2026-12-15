@@ -1,4 +1,4 @@
-//! Source bundles, the intro-check batch and the parts a question bundle borrows.
+// Source bundles, the intro-check batch and the parts a question bundle borrows.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ fn bundle(root: &Path, extra: &[&str]) -> Reply {
     crate::record::bundle::check::cli(&args(&a))
 }
 
-/// The scratch record a source bundle is built on: `key-a`'s write-up and a citation note, committed as `origin/main`.
+// The scratch record a source bundle is built on: `key-a`'s write-up and a citation note, committed as `origin/main`.
 fn key_record(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch(tag);
     put(
@@ -30,7 +30,7 @@ fn key_record(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// ...with every kind of edit since, `key-b`'s write-up, and a source-reader's earlier round returned and another running.
+// ...with every kind of edit since, `key-b`'s write-up, and a source-reader's earlier round returned and another running.
 fn key_record_edited(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = key_record(tag);
     edit_everything(&root);
@@ -48,8 +48,8 @@ fn key_record_edited(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// A key's bundle refused, not owed or not there. What was one test of a source bundle end to end is five, each on a scratch record
-/// of its own - its six bundles together were past FR-008's tenth of a second (feature 449 T167); the name kept on the first.
+// A key's bundle refused, not owed or not there. What was one test of a source bundle end to end is five, each on a scratch record
+// of its own - its six bundles together were past FR-008's tenth of a second (feature 449 T167); the name kept on the first.
 #[test]
 fn a_source_bundle_end_to_end() {
     let root = key_record("bundle-key");
@@ -72,7 +72,7 @@ fn a_source_bundle_end_to_end() {
     );
 }
 
-/// A key's bundle escaped, with the quotes its notes hold.
+// A key's bundle escaped, with the quotes its notes hold.
 #[test]
 fn a_source_bundle_escaped_holds_its_quotes() {
     let root = key_record("bundle-key-escaped");
@@ -101,7 +101,7 @@ fn a_source_bundle_escaped_holds_its_quotes() {
     );
 }
 
-/// A key's whole bundle for a question: the claims to read, what changed since the last round, the images given.
+// A key's whole bundle for a question: the claims to read, what changed since the last round, the images given.
 #[test]
 fn a_source_bundle_whole_for_a_question() {
     let root = key_record_edited("bundle-key-whole");
@@ -132,7 +132,7 @@ fn a_source_bundle_whole_for_a_question() {
     );
 }
 
-/// A source-pages helper that fails fails the bundle with its words; below, a key whose write-up has no pointer still bundles.
+// A source-pages helper that fails fails the bundle with its words; below, a key whose write-up has no pointer still bundles.
 #[test]
 fn a_source_bundle_whose_helper_fails() {
     let root = key_record_edited("bundle-key-fails");
@@ -218,8 +218,8 @@ fn several_keys_and_the_intro_batch() {
         .contains("IndexError"));
 }
 
-/// The intro-check batch of several questions. What was one test with the keys' bundles above is four, each on a scratch record of its
-/// own - its nine bundles together were past FR-008's tenth of a second (feature 449 T167).
+// The intro-check batch of several questions. What was one test with the keys' bundles above is four, each on a scratch record of its
+// own - its nine bundles together were past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn the_intro_batch() {
     let root = scratch("bundle-intro");
@@ -269,7 +269,7 @@ fn an_intro_check_not_owed_or_of_no_question_is_refused() {
         .contains("IndexError"));
 }
 
-/// One question's intro-check, owed once its intro is edited.
+// One question's intro-check, owed once its intro is edited.
 #[test]
 fn an_edited_intro_is_owed_its_check() {
     let root = scratch("bundle-intro-one");
@@ -391,8 +391,8 @@ fn what_changed_since_a_source_readers_last_round() {
     assert!(whole, "{text}");
 }
 
-/// A bundle with no out directory is named for its keys or its questions: apart from the rounds above on a scratch record of its own,
-/// the three bundles and the rounds together past FR-008's tenth of a second (feature 449 T167).
+// A bundle with no out directory is named for its keys or its questions: apart from the rounds above on a scratch record of its own,
+// the three bundles and the rounds together past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn a_bundle_with_no_out_directory_is_named_for_its_keys_or_questions() {
     let root = scratch("bundle-keys-named");
@@ -430,9 +430,9 @@ fn a_bundle_with_no_out_directory_is_named_for_its_keys_or_questions() {
     assert!(one.stdout.contains("intro-0095 "));
 }
 
-/// Two sources' page images of one file name (pdf-p2-02.png in 454 C3's quote-check bundle, 2026-12-07) are each named by their
-/// source key: `<key>=<file|dir>` names its key, a source bundle's own key names an entry without one, and two unkeyed images of one
-/// name are refused with the fix, never one copied over the other (477 T68).
+// Two sources' page images of one file name (pdf-p2-02.png in 454 C3's quote-check bundle, 2026-12-07) are each named by their
+// source key: `<key>=<file|dir>` names its key, a source bundle's own key names an entry without one, and two unkeyed images of one
+// name are refused with the fix, never one copied over the other (477 T68).
 #[test]
 fn page_images_are_named_by_their_source() {
     let root = scratch("bundle-keys-images-by-source");

@@ -1,6 +1,6 @@
-//! The arbiter's bundle end to end, on a scratch record with a check state, an owed record and a feature.
+// The arbiter's bundle end to end, on a scratch record with a check state, an owed record and a feature.
 
-/// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
+// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
 fn own(root: &std::path::Path) -> l7r_shared::env::Rooted {
     l7r_shared::env::Rooted::with(root.to_path_buf(), &[])
 }
@@ -38,8 +38,8 @@ fn owed(root: &Path, value: &serde_json::Value) {
     .unwrap();
 }
 
-/// The bundle's tests give the capped round's owed list instead of computing it (T99): the owed crate tests that computation, about
-/// 35 `git` calls a time, and these test the bundle around it.
+// The bundle's tests give the capped round's owed list instead of computing it (T99): the owed crate tests that computation, about
+// 35 `git` calls a time, and these test the bundle around it.
 fn no_owed() {
     super::sections::GIVEN.with(|g| *g.borrow_mut() = Some(Ok(Vec::new())));
 }
@@ -169,8 +169,8 @@ fn an_ask_s_bundle_and_a_busy_out() {
     );
 }
 
-/// The reversals, a red gate and the review rounds, split from the ask's test (T99): together they took 0.123 s run alone,
-/// over FR-008's bar.
+// The reversals, a red gate and the review rounds, split from the ask's test (T99): together they took 0.123 s run alone,
+// over FR-008's bar.
 #[test]
 fn reversals_red_gates_and_reviews() {
     no_owed();
@@ -436,9 +436,9 @@ fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_fo
     );
 }
 
-/// A red-gate trigger no guard owes is refused, naming the owed ones (451 T477: the session derived
-/// red-gate@2026-11-27T09:39:16Z from a Phase line where the tripwire owed red-gate@2026-11-27T09:39:13Z; the ruling on the
-/// mis-keyed id discharged nothing and the next landing was refused for the real one).
+// A red-gate trigger no guard owes is refused, naming the owed ones (451 T477: the session derived
+// red-gate@2026-11-27T09:39:16Z from a Phase line where the tripwire owed red-gate@2026-11-27T09:39:13Z; the ruling on the
+// mis-keyed id discharged nothing and the next landing was refused for the real one).
 #[test]
 fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     no_owed();
@@ -482,8 +482,8 @@ fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     assert!(again.stderr.contains("is already ruled"));
 }
 
-/// 468 T50: where no feature resolves - no owed row naming one, no active feature - the bundle still reads the feature a round
-/// trigger's unit names (`trigger_feature_dir`), the fallback behind `home::resolve`.
+// 468 T50: where no feature resolves - no owed row naming one, no active feature - the bundle still reads the feature a round
+// trigger's unit names (`trigger_feature_dir`), the fallback behind `home::resolve`.
 #[test]
 fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     no_owed();

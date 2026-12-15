@@ -1,4 +1,4 @@
-//! The decider over a fixture store (`tests/hooks/test-agent-prefix-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture store (`tests/hooks/test-agent-prefix-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::Path;
 

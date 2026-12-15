@@ -1,16 +1,16 @@
-//! A DEFERRED FIX-UP NEVER BRIEFED (feature 468 T97; lane-123's r173, 2026-12-03): at `lane-dispatch` `runner` a fix-up owed while
-//! the gate beside the owed tier review ran is held for the runner's brief at the gate's end - but that gate's end ran no brief, and
-//! lane-123's runner re-exec'd in place a second later ("the lane's tree's tool moved under this runner"), so no headless builder
-//! started and every owed line of r173 stood moved and deferred. The runner's next start or poll briefs it.
-//!
-//! THE BUILDER STARTED AT THE OWED LINE (468 T206; lane-213's r254, 2026-12-05): a gate beside the owed review makes no lint head
-//! start at its end, so its early fix-up's builder is started at once, while that gate still runs - lane-213's lint was owed at
-//! 18:33:08Z and its builder started at 18:39:19Z, once hooks-test and the rest ended. A log an older runner left deferred is still
-//! briefed at the next poll.
+// A DEFERRED FIX-UP NEVER BRIEFED (feature 468 T97; lane-123's r173, 2026-12-03): at `lane-dispatch` `runner` a fix-up owed while
+// the gate beside the owed tier review ran is held for the runner's brief at the gate's end - but that gate's end ran no brief, and
+// lane-123's runner re-exec'd in place a second later ("the lane's tree's tool moved under this runner"), so no headless builder
+// started and every owed line of r173 stood moved and deferred. The runner's next start or poll briefs it.
+//
+// THE BUILDER STARTED AT THE OWED LINE (468 T206; lane-213's r254, 2026-12-05): a gate beside the owed review makes no lint head
+// start at its end, so its early fix-up's builder is started at once, while that gate still runs - lane-213's lint was owed at
+// 18:33:08Z and its builder started at 18:39:19Z, once hooks-test and the rest ended. A log an older runner left deferred is still
+// briefed at the next poll.
 
 use super::*;
 
-/// The knob at `runner` in `w`, a brief's stand-in naming a pool tree and a `claude` that only echoes: the pool tree and the env.
+// The knob at `runner` in `w`, a brief's stand-in naming a pool tree and a `claude` that only echoes: the pool tree and the env.
 fn runner_dispatch(w: &World) -> (std::path::PathBuf, impl Fn(&str) -> Option<String>) {
     l7r_shared::tiers::set(
         &w.clone,
@@ -47,7 +47,7 @@ fn runner_dispatch(w: &World) -> (std::path::PathBuf, impl Fn(&str) -> Option<St
     (pool, env)
 }
 
-/// Batch `id`'s `owed` lines of repair `r` the gate's end writes: not deferred.
+// Batch `id`'s `owed` lines of repair `r` the gate's end writes: not deferred.
 fn ended(w: &World, id: &str, r: &str) -> Vec<Value> {
     w.lane()
         .into_iter()
@@ -56,7 +56,7 @@ fn ended(w: &World, id: &str, r: &str) -> Vec<Value> {
         .collect()
 }
 
-/// Repair `r`'s dispatch moves among `lines`.
+// Repair `r`'s dispatch moves among `lines`.
 fn dispatched(lines: &[Value], r: &str) -> Vec<usize> {
     let at = |(i, x): (usize, &Value)| {
         (x["event"] == "move" && x["move"] == "dispatch" && x["repair"] == r).then_some(i)
@@ -94,7 +94,7 @@ fn a_fix_up_owed_beside_the_review_starts_its_builder_while_that_gate_still_runs
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
 }
 
-/// Batch lane-1's log as a runner before 468 T206 left it: repair `r`'s early owed line moved and deferred, no builder started.
+// Batch lane-1's log as a runner before 468 T206 left it: repair `r`'s early owed line moved and deferred, no builder started.
 fn as_deferred(w: &World, r: &str) {
     let file = w.common.join("l7r-lane").join("lane.jsonl");
     let kept: Vec<String> = w
@@ -165,7 +165,7 @@ fn a_fix_up_deferred_beside_the_review_with_no_builder_is_briefed_at_the_runner_
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
 }
 
-/// At the knob's `session` the early line woke the session already: nothing for the poll to brief.
+// At the knob's `session` the early line woke the session already: nothing for the poll to brief.
 #[test]
 fn at_lane_dispatch_session_the_poll_briefs_nothing() {
     let w = reviewed_streaming("lane-unbriefed-session");
@@ -185,11 +185,11 @@ fn at_lane_dispatch_session_the_poll_briefs_nothing() {
         .all(|x| x["move"] != "dispatch" || x["repair"] != "r1"));
 }
 
-/// A crate of the tooling's (468 T93, `fixup::head::WHOLE`).
+// A crate of the tooling's (468 T93, `fixup::head::WHOLE`).
 const TOOL: &str = "rust/gate/crates/x";
 
-/// A world whose gate beside the owed review is red in [`TOOL`]'s lint, the lint fix's stand-in appending a line to the crate's
-/// `a.txt`, the batch's one change that file.
+// A world whose gate beside the owed review is red in [`TOOL`]'s lint, the lint fix's stand-in appending a line to the crate's
+// `a.txt`, the batch's one change that file.
 fn beside_tool_lint(tag: &str) -> World {
     let w = reviewed_streaming(tag);
     std::fs::write(w.common.join("stream-red"), phase_of(TOOL, "lint")).unwrap();
@@ -203,9 +203,9 @@ fn beside_tool_lint(tag: &str) -> World {
     w
 }
 
-/// 468 T207, review finding f262 of lane-215: beside the review a lint red in a tooling crate, which the lane's lint fix - made in a
-/// tree of its own while the gate runs - leaves clean, starts no builder: the head start is held through the gate's end and taken
-/// as the fix-up's commit once the review's reply is in.
+// 468 T207, review finding f262 of lane-215: beside the review a lint red in a tooling crate, which the lane's lint fix - made in a
+// tree of its own while the gate runs - leaves clean, starts no builder: the head start is held through the gate's end and taken
+// as the fix-up's commit once the review's reply is in.
 #[test]
 fn a_lint_red_beside_the_review_the_head_start_fixes_whole_starts_no_builder() {
     let w = beside_tool_lint("lane-beside-whole");
@@ -252,7 +252,7 @@ fn a_lint_red_beside_the_review_the_head_start_fixes_whole_starts_no_builder() {
     assert!(lines.iter().any(|x| x["event"] == "landed"), "{lines:?}");
 }
 
-/// The same head start held, a red reply joined to its repair: the builder is started, the head start its first pick.
+// The same head start held, a red reply joined to its repair: the builder is started, the head start its first pick.
 #[test]
 fn a_held_head_start_a_red_reply_joins_starts_the_builder() {
     let w = beside_tool_lint("lane-beside-whole-red");
@@ -279,9 +279,9 @@ fn a_held_head_start_a_red_reply_joins_starts_the_builder() {
         .all(|x| x["event"] != "linted" || x["fixup"].is_null()));
 }
 
-/// 468 T227 with T93, lane-220's uncovered brief: at the knob's `runner` an early lint red in [`TOOL`], which the head start takes
-/// whole, is held and starts no builder; a `lib` lint red joining it before the gate ends, which the lint fix leaves red, makes the
-/// attempt's end's head start no longer whole - so that end starts the runner's builder, its line naming the gate's whole red.
+// 468 T227 with T93, lane-220's uncovered brief: at the knob's `runner` an early lint red in [`TOOL`], which the head start takes
+// whole, is held and starts no builder; a `lib` lint red joining it before the gate ends, which the lint fix leaves red, makes the
+// attempt's end's head start no longer whole - so that end starts the runner's builder, its line naming the gate's whole red.
 #[test]
 fn an_early_red_held_whole_then_joined_by_one_the_head_start_leaves_starts_the_builder_at_the_gate_s_end(
 ) {

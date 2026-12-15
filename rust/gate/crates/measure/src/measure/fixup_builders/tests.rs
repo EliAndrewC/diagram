@@ -1,4 +1,4 @@
-//! `measure fixup-builders` (468 T264) over a fixture git common directory and transcripts, each figure worked by hand below.
+// `measure fixup-builders` (468 T264) over a fixture git common directory and transcripts, each figure worked by hand below.
 
 use super::transcript::{crates, named_clean, phases, runs, steps, union, Lint, Phase, Run};
 use super::{cli, report};
@@ -6,9 +6,9 @@ use l7r_shared::checks::arbiter::epoch_iso;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// The lane's log: r0's fix-up dispatched before the window; r1's in it (tree /w/b9), a red `fixed` line then its green one; r3 a
-/// repair of another kind (no `fixup` line); a move that is no dispatch; r2's fix-up in the window, its tree with no transcripts and
-/// no `fixed` line.
+// The lane's log: r0's fix-up dispatched before the window; r1's in it (tree /w/b9), a red `fixed` line then its green one; r3 a
+// repair of another kind (no `fixup` line); a move that is no dispatch; r2's fix-up in the window, its tree with no transcripts and
+// no `fixed` line.
 const LANE: &str = r#"{"utc":"2026-12-05T08:00:00Z","event":"fixup","batch":"lane-0","repair":"r0"}
 {"utc":"2026-12-05T08:01:00Z","event":"move","move":"dispatch","batch":"lane-0","repair":"r0","pid":5,"builder":"/w/b7"}
 {"utc":"2026-12-05T09:50:00Z","event":"fixup","batch":"lane-1","repair":"r1"}
@@ -22,45 +22,45 @@ not json
 {"utc":"2026-12-05T11:00:00Z","event":"move","move":"dispatch","batch":"lane-2","repair":"r2","pid":9,"builder":"/w/b6"}
 "#;
 
-/// The pool's log: r1 briefed twice before its dispatch (the later read) and once after (not read).
+// The pool's log: r1 briefed twice before its dispatch (the later read) and once after (not read).
 const POOL: &str = r#"{"utc":"2026-12-05T09:00:00Z","event":"brief","repair":"r1"}
 {"utc":"2026-12-05T09:59:55Z","event":"brief","repair":"r1"}
 {"utc":"2026-12-05T10:05:00Z","event":"brief","repair":"r1"}
 {"utc":"2026-12-05T10:00:00Z","event":"done","repair_of":"r1"}
 "#;
 
-/// A Bash call at `t`.
+// A Bash call at `t`.
 fn bash(t: &str, id: &str, cmd: &str) -> Value {
     json!({"type": "assistant", "timestamp": t, "message": {"content": [
         {"type": "tool_use", "id": id, "name": "Bash", "input": {"command": cmd}}
     ]}})
 }
 
-/// A call's result at `t`, `extra` its `toolUseResult`.
+// A call's result at `t`, `extra` its `toolUseResult`.
 fn result(t: &str, id: &str, content: &Value, error: bool, extra: &Value) -> Value {
     json!({"type": "user", "timestamp": t, "toolUseResult": extra, "message": {"content": [
         {"type": "tool_result", "tool_use_id": id, "is_error": error, "content": content}
     ]}})
 }
 
-/// A task notification at `t`.
+// A task notification at `t`.
 fn notice(t: &str, id: &str, status: &str) -> Value {
     let text = format!("<task-notification>\n<task-id>bg</task-id>\n<tool-use-id>{id}</tool-use-id>\n<status>{status}</status>\n</task-notification>");
     json!({"type": "queue-operation", "operation": "enqueue", "timestamp": t, "content": text})
 }
 
-/// r1's transcript, session s1, first stamped 10:00:03. Its runs:
-/// 1. u1 lint-fix (x/a x/b) 10:01-10:05, 240 s, done; beside it a Read and a plain `ls`, neither a run.
-/// 2. u2 crate-checks (x/a x/b) 10:06, moved to the background at its timeout (10:16), its notice 10:20 completed: 840 s.
-/// 3. u3 the same, started in the background, killed at 10:31: 600 s, a repeat of 2 (a later notice of it not read).
-/// 4. u4 the same again, in the background, no notice: no end, a repeat of 3 after a kill.
-/// 5. u5 builder-done 10:33-10:34, an error (its result a list of parts).
-/// -  u6 builder-done blocked by a hook; u7 tick with no result; a call and a result with no stamp: none a run.
-/// 6. u8 builder-done 10:38-10:39, done, a repeat of 5.
-///
-/// Its edits (468 T266): 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a `NotebookEdit` under
-/// the tree in no crate; 10:05:50 a Write outside the tree (none); 10:06:10 a `MultiEdit` with no result (none); 10:24 a `sed -i` of
-/// x/a a hook blocked (none); 10:25 a `sed -i` of x/a.
+// r1's transcript, session s1, first stamped 10:00:03. Its runs:
+// 1. u1 lint-fix (x/a x/b) 10:01-10:05, 240 s, done; beside it a Read and a plain `ls`, neither a run.
+// 2. u2 crate-checks (x/a x/b) 10:06, moved to the background at its timeout (10:16), its notice 10:20 completed: 840 s.
+// 3. u3 the same, started in the background, killed at 10:31: 600 s, a repeat of 2 (a later notice of it not read).
+// 4. u4 the same again, in the background, no notice: no end, a repeat of 3 after a kill.
+// 5. u5 builder-done 10:33-10:34, an error (its result a list of parts).
+// -  u6 builder-done blocked by a hook; u7 tick with no result; a call and a result with no stamp: none a run.
+// 6. u8 builder-done 10:38-10:39, done, a repeat of 5.
+//
+// Its edits (468 T266): 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a `NotebookEdit` under
+// the tree in no crate; 10:05:50 a Write outside the tree (none); 10:06:10 a `MultiEdit` with no result (none); 10:24 a `sed -i` of
+// x/a a hook blocked (none); 10:25 a `sed -i` of x/a.
 fn transcript() -> Vec<Value> {
     let none = json!({});
     let mut rows = vec![
@@ -148,7 +148,7 @@ fn transcript() -> Vec<Value> {
     rows
 }
 
-/// The transcript's edits, after its runs.
+// The transcript's edits, after its runs.
 fn edit_rows() -> Vec<Value> {
     let none = json!({});
     let edit = |t: &str, id: &str, name: &str, input: Value| {
@@ -219,18 +219,18 @@ fn edit_rows() -> Vec<Value> {
     ]
 }
 
-/// A `Phase` line of session `sid`.
+// A `Phase` line of session `sid`.
 fn phase(sid: &str, make: &str, step: &str, t0: &str, t1: &str, krate: &str) -> String {
     json!({"ev": "Phase", "sid": sid, "make": make, "step": step, "t0": format!("2026-12-05T{t0}Z"),
         "t1": format!("2026-12-05T{t1}Z"), "crates": [krate]})
     .to_string()
 }
 
-/// s1's `Phase` lines. Run 1's lint: from its first slot-small (10:01:30) to the run's end (10:05), 3.5 min - x/a 10:01:30-10:03 and
-/// 10:04-10:05 (2.5), x/b 10:03-10:04 (1.0) - and its slot wait 0.5. Run 2's: lint 10:06:30 to its first build (10:08), 1.5 (a
-/// slot-small after the build not counted), builds 10:08-10:10 and 10:09-10:12 (4.0 as a union), test 1.0, cover-build 2.0, cover-run
-/// 0.5; a rust-test line inside it not its own. Run 4's (no end): lint 10:32:10 to its build 10:33 (0.8), the build 1.5. Beside them
-/// another session's line, a line naming `"Phase"` that is no Phase line, a torn one, and one of a session whose id holds s1's.
+// s1's `Phase` lines. Run 1's lint: from its first slot-small (10:01:30) to the run's end (10:05), 3.5 min - x/a 10:01:30-10:03 and
+// 10:04-10:05 (2.5), x/b 10:03-10:04 (1.0) - and its slot wait 0.5. Run 2's: lint 10:06:30 to its first build (10:08), 1.5 (a
+// slot-small after the build not counted), builds 10:08-10:10 and 10:09-10:12 (4.0 as a union), test 1.0, cover-build 2.0, cover-run
+// 0.5; a rust-test line inside it not its own. Run 4's (no end): lint 10:32:10 to its build 10:33 (0.8), the build 1.5. Beside them
+// another session's line, a line naming `"Phase"` that is no Phase line, a torn one, and one of a session whose id holds s1's.
 fn events() -> String {
     let s = "s1";
     [
@@ -299,8 +299,8 @@ fn events() -> String {
     .join("\n")
 }
 
-/// The fixture: the common directory under `dir`, and the projects directory with r1's tree's transcripts - s1, one first stamped
-/// later inside the launch's 5 minutes, one past them, one before the dispatch, one with no stamp and a file that is no transcript.
+// The fixture: the common directory under `dir`, and the projects directory with r1's tree's transcripts - s1, one first stamped
+// later inside the launch's 5 minutes, one past them, one before the dispatch, one with no stamp and a file that is no transcript.
 fn world(dir: &Path) -> (std::path::PathBuf, std::path::PathBuf) {
     let common = dir.join("common");
     let projects = dir.join("projects");
@@ -413,8 +413,8 @@ fn a_builder_not_yet_fixed_has_no_rest() {
     assert!(got.contains(rest), "{got}");
 }
 
-/// 468 T273 (f297): the window's sums cover only builders fixed with their transcript read; an unfixed builder's runs and crate
-/// lints stay on its own rows, and the window lines say how many builders they cover.
+// 468 T273 (f297): the window's sums cover only builders fixed with their transcript read; an unfixed builder's runs and crate
+// lints stay on its own rows, and the window lines say how many builders they cover.
 #[test]
 fn the_window_adds_up_finished_builders_only() {
     let dir = crate::checks::scratch("fixup-builders-window-finished");
@@ -545,7 +545,7 @@ fn the_door() {
     assert_eq!(rooted.stdout, out);
 }
 
-/// A crate's lint over `start`..`end`.
+// A crate's lint over `start`..`end`.
 fn lint(krate: &str, start: f64, end: f64, clean: bool) -> Lint {
     Lint {
         krate: krate.to_owned(),
@@ -688,7 +688,7 @@ fn edits_follow_the_shell_s_directory() {
     );
 }
 
-/// A `Phase` line at `t0`..`t1` seconds, its step, crate and verdict.
+// A `Phase` line at `t0`..`t1` seconds, its step, crate and verdict.
 fn said(step: &str, t0: f64, t1: f64, krate: &str, verdict: Option<&str>) -> Phase {
     Phase {
         step: step.to_owned(),

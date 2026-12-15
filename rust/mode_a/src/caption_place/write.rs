@@ -1,11 +1,11 @@
-//! The seated captions written into the sheet's text (feature 449 T202): each declared line element rewritten in place at its seat -
-//! `x`, `y` and a middle anchor, its own attributes kept but the declaration's marks (`data-cont`, `data-names`), a turn where the caption
-//! turns - and a leader written after the caption's last line, marked `data-leader="1"` as the sheet reader knows it and carrying the
-//! caption's own `data-kind` where the caption carries one (a leader is ink, and the census refuses ink with no kind). Everything else of
-//! the sheet is left as it was. Coordinates are written in the element's parent frame, as the caption writer before T202 wrote them
-//! (`labels/svg.rs`, deleted with the old placer: lines 1.15 em apart, the block turned about its center).
-//!
-//! Research: the placed text - NONE: seats written as text, deciding nothing about where a caption stands
+// The seated captions written into the sheet's text (feature 449 T202): each declared line element rewritten in place at its seat -
+// `x`, `y` and a middle anchor, its own attributes kept but the declaration's marks (`data-cont`, `data-names`), a turn where the caption
+// turns - and a leader written after the caption's last line, marked `data-leader="1"` as the sheet reader knows it and carrying the
+// caption's own `data-kind` where the caption carries one (a leader is ink, and the census refuses ink with no kind). Everything else of
+// the sheet is left as it was. Coordinates are written in the element's parent frame, as the caption writer before T202 wrote them
+// (`labels/svg.rs`, deleted with the old placer: lines 1.15 em apart, the block turned about its center).
+//
+// Research: the placed text - NONE: seats written as text, deciding nothing about where a caption stands
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -22,7 +22,7 @@ use crate::py::fixed;
 
 static ATTR: LazyLock<Regex> = LazyLock::new(|| py(r#"([^\s=/<>"']+)\s*=\s*("[^"]*"|'[^']*')"#));
 
-/// The attributes a placed caption no longer carries: its seat is written anew, and it is no longer a declaration.
+// The attributes a placed caption no longer carries: its seat is written anew, and it is no longer a declaration.
 const DROPPED: [&str; 8] = [
     "x",
     "y",
@@ -40,7 +40,7 @@ fn esc(s: &str) -> String {
         .replace('>', "&gt;")
 }
 
-/// The start tag's name as written (with its prefix, if any) and its kept attributes as written, in order.
+// The start tag's name as written (with its prefix, if any) and its kept attributes as written, in order.
 fn tag_parts(start: &str) -> (String, Vec<String>, Option<String>, Option<String>) {
     let name: String = start[1..]
         .chars()
@@ -63,8 +63,8 @@ fn tag_parts(start: &str) -> (String, Vec<String>, Option<String>, Option<String
     (name, kept, fill, kind)
 }
 
-/// Where a tagged group closes - the byte of its closing tag - and whether each of `children` (start tags' bytes) is a child of the
-/// group itself rather than of an element within it; `None` for a group written `<g .../>`.
+// Where a tagged group closes - the byte of its closing tag - and whether each of `children` (start tags' bytes) is a child of the
+// group itself rather than of an element within it; `None` for a group written `<g .../>`.
 #[must_use]
 pub fn group_end(
     src: &str,
@@ -118,7 +118,7 @@ pub fn group_end(
     None
 }
 
-/// A byte offset for each code point offset of the text.
+// A byte offset for each code point offset of the text.
 #[must_use]
 pub fn byte_at(src: &str) -> Vec<usize> {
     src.char_indices()
@@ -127,8 +127,8 @@ pub fn byte_at(src: &str) -> Vec<usize> {
         .collect()
 }
 
-/// A caption's head element as the leader is written after it: its tag's name, ink and kind, its frame's inverse, its letter size, and
-/// where its start tag begins.
+// A caption's head element as the leader is written after it: its tag's name, ink and kind, its frame's inverse, its letter size, and
+// where its start tag begins.
 struct Head {
     name: String,
     fill: Option<String>,
@@ -138,7 +138,7 @@ struct Head {
     at: usize,
 }
 
-/// One line element written at its seat: `x` and the first baseline `y` in its frame, `turn` its angle there, its lines `pitch` apart.
+// One line element written at its seat: `x` and the first baseline `y` in its frame, `turn` its angle there, its lines `pitch` apart.
 fn element(
     name: &str,
     kept: &[String],
@@ -185,9 +185,9 @@ fn element(
     )
 }
 
-/// A caption's leader, on its own line at the head's indent, in the head's frame.
-///
-/// Research: the leader's stroke - CONVENTION: a leader is drawn in its caption's ink, 0.08 of its letter size wide and at least 0.6 px, round-capped, the leader the caption writer before T202 drew (`labels/svg.rs`'s `leader_svg`, deleted with the old placer); a drawn size on the sheet, not in the world
+// A caption's leader, on its own line at the head's indent, in the head's frame.
+//
+// Research: the leader's stroke - CONVENTION: a leader is drawn in its caption's ink, 0.08 of its letter size wide and at least 0.6 px, round-capped, the leader the caption writer before T202 drew (`labels/svg.rs`'s `leader_svg`, deleted with the old placer); a drawn size on the sheet, not in the world
 fn leader_line(src: &str, head: &Head, (a, b): (Pt, Pt)) -> String {
     let line = head
         .name
@@ -213,12 +213,12 @@ fn leader_line(src: &str, head: &Head, (a, b): (Pt, Pt)) -> String {
     )
 }
 
-/// The sheet's text with every caption written at its seat: in place, or - a caption declared inside its tagged group - at the group's
-/// end, so it paints after its own feature.
-///
-/// Research:
-///     written last in its group - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: captions are placed last, once the map is finished - and drawn last in their own group, after the feature they name (a caption declared before its building's shapes was painted over by them: observed 2026-11-19, a pool sheet's RESIDENCE); kept in its group, so it keeps its kind
-///     the block written - CONVENTION: a caption's elements are stacked as one block centered on its seat, each line 1.15 em below the last (`PITCH_EM`) and its baseline 0.85 em below its line's top (`BASELINE_EM`), so the block drawn is the block the placer seated
+// The sheet's text with every caption written at its seat: in place, or - a caption declared inside its tagged group - at the group's
+// end, so it paints after its own feature.
+//
+// Research:
+//     written last in its group - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: captions are placed last, once the map is finished - and drawn last in their own group, after the feature they name (a caption declared before its building's shapes was painted over by them: observed 2026-11-19, a pool sheet's RESIDENCE); kept in its group, so it keeps its kind
+//     the block written - CONVENTION: a caption's elements are stacked as one block centered on its seat, each line 1.15 em below the last (`PITCH_EM`) and its baseline 0.85 em below its line's top (`BASELINE_EM`), so the block drawn is the block the placer seated
 #[must_use]
 pub fn write(src: &str, shapes: &[Shape], seated: &[(Caption, Seat)]) -> String {
     let spans = crate::hand_sheet::start_tags(src);

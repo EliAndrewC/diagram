@@ -1,6 +1,6 @@
-//! 470 T108: while the handout's own base check stands refused for `develop` and `origin/main` as they are
-//! (`shared::base_refused`), a free tree and a READY pick hold no Stop - every handout would be refused - and the wait is named once;
-//! a moved tip, or a pick a handout starts past develop's base (a lane repair, a `[blocking]` line staging holds), holds it again.
+// 470 T108: while the handout's own base check stands refused for `develop` and `origin/main` as they are
+// (`shared::base_refused`), a free tree and a READY pick hold no Stop - every handout would be refused - and the wait is named once;
+// a moved tip, or a pick a handout starts past develop's base (a lane repair, a `[blocking]` line staging holds), holds it again.
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use crate::shared::base_refused::{record, DEVELOP, MAIN};
 const D: &str = "1111111111111111111111111111111111111111";
 const M: &str = "2222222222222222222222222222222222222222";
 
-/// The clone's `develop` and `origin/main` at `D` and `M`, the handout refused over them.
+// The clone's `develop` and `origin/main` at `D` and `M`, the handout refused over them.
 fn refused(clone: &Path) {
     let common = clone.join(".git");
     put(&common.join(DEVELOP), &format!("{D}\n"));
@@ -98,9 +98,9 @@ fn the_guard_names_the_wait_once_and_holds_nothing() {
     assert_eq!(second, "");
 }
 
-/// RED FIRST (470 T157): a `[bugfix]` naming a stopped lane RANKS blocking (461 T248) but is no `[blocking]` line, so its handout
-/// starts at `develop` (`staging_start`, the handout's own rule) and the refused base refuses it - the old code read the ranking's
-/// flag in place of the handout's start and held the Stop (1 of 1), as it held the coordinator's over 468 T245 at ~01:35Z.
+// RED FIRST (470 T157): a `[bugfix]` naming a stopped lane RANKS blocking (461 T248) but is no `[blocking]` line, so its handout
+// starts at `develop` (`staging_start`, the handout's own rule) and the refused base refuses it - the old code read the ranking's
+// flag in place of the handout's start and held the Stop (1 of 1), as it held the coordinator's over 468 T245 at ~01:35Z.
 #[test]
 fn a_pick_that_only_ranks_blocking_starts_at_develop_and_holds_no_stop_over_a_refused_base() {
     let (_dir, clone) = world("base-refused-ranks", "T3 fix crates=rust/guard files=-\n");

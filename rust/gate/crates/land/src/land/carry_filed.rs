@@ -1,16 +1,16 @@
-//! THE CARRIES AND THE KNOWN DRIFTS A LANDING RECORDS ARE FILED ONTO `staging` (486 T25; plan D7, spec FR-008: a landing writes no
-//! tracked file onto main). The first pass and the claims wait still run `claims carry` and `claims known` in the landing's tree, which
-//! write their rows there (`claims-carried.jsonl` with a new open box in tasks.md, `gm-review.jsonl` with the GM's box); what they
-//! wrote is then read off - each row of a written record its HEAD lacks - the tree put back to its HEAD for those files, and the rows
-//! written again by the same writers (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new box
-//! takes the next id of `staging`'s tasks.md, never the landing's. That one commit goes under `staging` by `make file-staged`'s own
-//! steps (`file_staged::file_rows`, as `pool_filed.rs` and `rows_filed.rs` file), reaching main with the next batch. The claims gate
-//! the landing re-runs reads `staging`'s rows beside its own tree's (`claims`' `carry/staged.rs`), so the wait does not re-meet its
-//! own `carry:` or `known:` refusal. Where there is no `staging`, or the filing stops, the rows are put back all the same and said:
-//! the gate then refuses as it would on an unfiled carry.
-//!
-//! At a hand-in the rows stay in the tree uncommitted, and its own commit takes them with the work (461 T06, D4): `land.rs`'s
-//! `record_commit`, which committed them onto the landing's HEAD otherwise, is gone.
+// THE CARRIES AND THE KNOWN DRIFTS A LANDING RECORDS ARE FILED ONTO `staging` (486 T25; plan D7, spec FR-008: a landing writes no
+// tracked file onto main). The first pass and the claims wait still run `claims carry` and `claims known` in the landing's tree, which
+// write their rows there (`claims-carried.jsonl` with a new open box in tasks.md, `gm-review.jsonl` with the GM's box); what they
+// wrote is then read off - each row of a written record its HEAD lacks - the tree put back to its HEAD for those files, and the rows
+// written again by the same writers (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new box
+// takes the next id of `staging`'s tasks.md, never the landing's. That one commit goes under `staging` by `make file-staged`'s own
+// steps (`file_staged::file_rows`, as `pool_filed.rs` and `rows_filed.rs` file), reaching main with the next batch. The claims gate
+// the landing re-runs reads `staging`'s rows beside its own tree's (`claims`' `carry/staged.rs`), so the wait does not re-meet its
+// own `carry:` or `known:` refusal. Where there is no `staging`, or the filing stops, the rows are put back all the same and said:
+// the gate then refuses as it would on an unfiled carry.
+//
+// At a hand-in the rows stay in the tree uncommitted, and its own commit takes them with the work (461 T06, D4): `land.rs`'s
+// `record_commit`, which committed them onto the landing's HEAD otherwise, is gone.
 
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
@@ -19,14 +19,14 @@ use serde_json::Value;
 
 use super::Land;
 
-/// The ref the rows are filed onto.
+// The ref the rows are filed onto.
 const STAGING: &str = "refs/heads/staging";
-/// The carry record's name (`claims`' `carry::RECORD`).
+// The carry record's name (`claims`' `carry::RECORD`).
 const CARRIED: &str = "claims-carried.jsonl";
 
 impl Land {
-    /// The rows the carry or the known drifts wrote into `paths` (relative to the root), filed onto `staging` under `message` and the
-    /// tree put back to its HEAD for `paths`; at a hand-in left in the tree for its commit.
+    // The rows the carry or the known drifts wrote into `paths` (relative to the root), filed onto `staging` under `message` and the
+    // tree put back to its HEAD for `paths`; at a hand-in left in the tree for its commit.
     pub(super) fn file_records(&self, paths: &[String], message: &str) -> Result<(), String> {
         if self.hand_in.borrow().is_some() {
             return Ok(());
@@ -71,7 +71,7 @@ impl Land {
         Ok(())
     }
 
-    /// `rel`'s text at HEAD, None where HEAD lacks it.
+    // `rel`'s text at HEAD, None where HEAD lacks it.
     fn at_head(&self, rel: &str) -> Result<Option<String>, String> {
         let spec = format!("HEAD:{rel}");
         if self.run(&["git", "cat-file", "-e", &spec], &[])?.0 != 0 {
@@ -81,7 +81,7 @@ impl Land {
         Ok(Some(self.run(&["git", "show", &spec], &[])?.1))
     }
 
-    /// Each of `paths` put back as HEAD holds it, removed where HEAD lacks it.
+    // Each of `paths` put back as HEAD holds it, removed where HEAD lacks it.
     fn put_back(&self, paths: &[String]) -> Result<(), String> {
         for rel in paths {
             if self.at_head(rel)?.is_some() {
@@ -94,8 +94,8 @@ impl Land {
         Ok(())
     }
 
-    /// `rows` written again in a scratch tree at `tip`, committed and filed: None where filed (or where nothing was to write), else
-    /// the stop.
+    // `rows` written again in a scratch tree at `tip`, committed and filed: None where filed (or where nothing was to write), else
+    // the stop.
     fn filed_records(
         &self,
         scratch: &Path,

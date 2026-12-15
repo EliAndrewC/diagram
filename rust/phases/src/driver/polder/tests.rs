@@ -1,8 +1,8 @@
-//! The polder's tests: the sluices across their channels, the waterside strips off the cuts, the seat's ring and its ground off
-//! the dike, the landward shore and the banks' denser reeds.
-//!
-//! Research:
-//!     the polder's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
+// The polder's tests: the sluices across their channels, the waterside strips off the cuts, the seat's ring and its ground off
+// the dike, the landward shore and the banks' denser reeds.
+//
+// Research:
+//     the polder's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
 
 use super::{draw_sluices, sluice_channel, sluice_frame, Svg, SLUICE_SPAN_FT, SLUICE_TIMBER_FT};
 use crate::driver::{roll, spec::parse};
@@ -13,7 +13,7 @@ fn dot(a: Pt, b: Pt) -> f64 {
     a.0 * b.0 + a.1 * b.1
 }
 
-/// A ring's extent along `d` about `at`: its least and greatest projection.
+// A ring's extent along `d` about `at`: its least and greatest projection.
 fn extent(ring: &[Pt], at: Pt, d: Pt) -> (f64, f64) {
     ring.iter()
         .map(|p| dot((p.0 - at.0, p.1 - at.1), d))
@@ -22,8 +22,8 @@ fn extent(ring: &[Pt], at: Pt, d: Pt) -> (f64, f64) {
         })
 }
 
-/// The frame lies across its channel: its span `span`, the board running post to post across `dir` and thin along it, each
-/// post at a span's end and wholly on its bank, the crossbeam across, the drum up the channel from the board.
+// The frame lies across its channel: its span `span`, the board running post to post across `dir` and thin along it, each
+// post at a span's end and wholly on its bank, the crossbeam across, the drum up the channel from the board.
 fn assert_across(at: Pt, dir: Pt, w: f64, span: f64) {
     let f = sluice_frame(at, dir, w);
     let across = (-dir.1, dir.0);
@@ -44,8 +44,8 @@ fn assert_across(at: Pt, dir: Pt, w: f64, span: f64) {
     assert!(extent(&f.drum, at, dir).1 < 0.0);
 }
 
-/// THE GATE SPANS ITS CHANNEL, ACROSS IT (449 T234): a field channel's sluice 20 ft post to post, a wider channel's bank to bank,
-/// on a channel running obliquely.
+// THE GATE SPANS ITS CHANNEL, ACROSS IT (449 T234): a field channel's sluice 20 ft post to post, a wider channel's bank to bank,
+// on a channel running obliquely.
 #[test]
 fn a_sluice_spans_its_channel_across_its_direction() {
     let dir = (30f64.to_radians().cos(), 30f64.to_radians().sin());
@@ -70,9 +70,9 @@ fn a_sluice_finds_the_channel_through_its_point() {
     assert_eq!(sluice_channel((5.0, 0.0), &channels), None);
 }
 
-/// THE OLD SQUARE IS GONE (449 T234): on a rolled polder falling obliquely and on Kuwabata, both sluices are drawn as frames
-/// across their channels - the inlet across the feeder, the outfall across its drain's diagonal leg, two different
-/// directions - each of five marks (board, beam, two posts, drum), and the deleted 8 ft square on the point is drawn nowhere.
+// THE OLD SQUARE IS GONE (449 T234): on a rolled polder falling obliquely and on Kuwabata, both sluices are drawn as frames
+// across their channels - the inlet across the feeder, the outfall across its drain's diagonal leg, two different
+// directions - each of five marks (board, beam, two posts, drum), and the deleted 8 ft square on the point is drawn nowhere.
 #[test]
 fn a_rolled_polder_draws_its_sluices_across_their_channels_not_as_the_old_square() {
     for spec in [
@@ -113,7 +113,7 @@ fn a_rolled_polder_draws_its_sluices_across_their_channels_not_as_the_old_square
     }
 }
 
-/// Whether segments `ab` and `cd` cross or touch.
+// Whether segments `ab` and `cd` cross or touch.
 fn crosses(a: Pt, b: Pt, c: Pt, d: Pt) -> bool {
     let side = |p: Pt, q: Pt, r: Pt| (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0);
     let (d1, d2) = (side(c, d, a), side(c, d, b));
@@ -121,7 +121,7 @@ fn crosses(a: Pt, b: Pt, c: Pt, d: Pt) -> bool {
     d1 * d2 <= 0.0 && d3 * d4 <= 0.0
 }
 
-/// The least distance between segments `ab` and `cd`: nothing where they cross.
+// The least distance between segments `ab` and `cd`: nothing where they cross.
 fn seg_seg(a: Pt, b: Pt, c: Pt, d: Pt) -> f64 {
     let apart = [
         seg_dist(a, c, d),
@@ -134,7 +134,7 @@ fn seg_seg(a: Pt, b: Pt, c: Pt, d: Pt) -> f64 {
     f64::from(u8::from(!crosses(a, b, c, d))) * apart
 }
 
-/// The segment `a` to `b` walked every foot, both ends included.
+// The segment `a` to `b` walked every foot, both ends included.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -148,7 +148,7 @@ fn walk(a: Pt, b: Pt) -> impl Iterator<Item = Pt> {
     })
 }
 
-/// Feet of a channel's course (each of its segments walked every foot) lying in a strip or within its half-width of one.
+// Feet of a channel's course (each of its segments walked every foot) lying in a strip or within its half-width of one.
 fn feet_under(strip: &[Pt], course: &[Pt], w: f64) -> usize {
     let edges: Vec<(Pt, Pt)> = (0..strip.len())
         .map(|i| (strip[i], strip[(i + 1) % strip.len()]))
@@ -165,12 +165,12 @@ fn feet_under(strip: &[Pt], course: &[Pt], w: f64) -> usize {
         .count()
 }
 
-/// THE REEDS STOP AT THE CUT (449 T236): on Kuwabata and a polder falling obliquely, no waterside strip crosses a sluice's
-/// channel - the feeder into the inlet, the outfall's drain out of the tail - or comes within its half-width of one; no strip
-/// lies on the dike: each strip's edges, walked every foot, stay off the band inside its outer face (half a foot of rounding
-/// allowed); and on Kuwabata the foot's reeds reach the outfall's bank. Red before T236: Kuwabata's west strip had 57 ft of
-/// the feeder and 45 ft of the outfall under its reeds and its foot strip 341 ft of the outfall, and its three strips 258, 258
-/// and 259 ft of edge on the dike.
+// THE REEDS STOP AT THE CUT (449 T236): on Kuwabata and a polder falling obliquely, no waterside strip crosses a sluice's
+// channel - the feeder into the inlet, the outfall's drain out of the tail - or comes within its half-width of one; no strip
+// lies on the dike: each strip's edges, walked every foot, stay off the band inside its outer face (half a foot of rounding
+// allowed); and on Kuwabata the foot's reeds reach the outfall's bank. Red before T236: Kuwabata's west strip had 57 ft of
+// the feeder and 45 ft of the outfall under its reeds and its foot strip 341 ft of the outfall, and its three strips 258, 258
+// and 259 ft of edge on the dike.
 #[test]
 fn the_waterside_strips_stop_at_the_sluices_channels_and_keep_off_the_dike() {
     let (mut got, mut want) = (Vec::new(), Vec::new());
@@ -237,8 +237,8 @@ fn the_waterside_strips_stop_at_the_sluices_channels_and_keep_off_the_dike() {
     assert_eq!(got, want);
 }
 
-/// The settlement's ground walked on a one-foot grid: the square feet of it inside the dike's outer face (deeper than half a
-/// foot past it, the rounding allowed), and those within the head canal's half-width of its course.
+// The settlement's ground walked on a one-foot grid: the square feet of it inside the dike's outer face (deeper than half a
+// foot past it, the rounding allowed), and those within the head canal's half-width of its course.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "a grid's bounds in whole feet"
@@ -279,7 +279,7 @@ fn ground_over(ground: &[Pt], s: &crate::field::staged::PolderStage) -> (usize, 
     (dike, canal)
 }
 
-/// The ring off the dike holds the whole outer face, each side touching it at its widest, on a block turned obliquely.
+// The ring off the dike holds the whole outer face, each side touching it at its widest, on a block turned obliquely.
 #[test]
 fn the_ring_off_the_dike_holds_the_outer_face_and_touches_it() {
     let (c, sn) = (30f64.to_radians().cos(), 30f64.to_radians().sin());
@@ -328,10 +328,10 @@ fn the_ring_off_the_dike_holds_the_outer_face_and_touches_it() {
     }
 }
 
-/// A POLDER SEAT'S BELT STANDS TO WINDWARD ON ITS DRY SIDE (449 T292): Kuwabata backs onto its landward shore (east) with the
-/// polder to the west, under the northwest wind, so its belt takes the windward side the polder leaves dry, the band's north end -
-/// the settlement's ground reaches past the band's half-length there, never toward the dike. Red before T292: the ground ran the
-/// band's half-length either way, the belt's room asked of the shore's way.
+// A POLDER SEAT'S BELT STANDS TO WINDWARD ON ITS DRY SIDE (449 T292): Kuwabata backs onto its landward shore (east) with the
+// polder to the west, under the northwest wind, so its belt takes the windward side the polder leaves dry, the band's north end -
+// the settlement's ground reaches past the band's half-length there, never toward the dike. Red before T292: the ground ran the
+// band's half-length either way, the belt's room asked of the shore's way.
 #[test]
 fn a_polder_seats_belt_stands_to_windward_on_its_dry_side() {
     let r = roll(&parse(r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#).unwrap()).unwrap();
@@ -352,10 +352,10 @@ fn a_polder_seats_belt_stands_to_windward_on_its_dry_side() {
     assert!(toward > -1e-6, "{toward}");
 }
 
-/// THE SETTLEMENT STANDS OFF THE DIKE (449 T239): on Kuwabata and on a grid polder falling obliquely, no square foot of the
-/// settlement's ground lies inside the dike's outer face - on the dike, the ring canal or the fields - nor within the head
-/// canal's half-width of its course. Red before T239, the seat handed the plots' edge as its ring: Kuwabata's ground had
-/// 27,322 ft2 inside the outer face and 2,784 ft2 on the head canal, the oblique polder's 26,583 and 3,168.
+// THE SETTLEMENT STANDS OFF THE DIKE (449 T239): on Kuwabata and on a grid polder falling obliquely, no square foot of the
+// settlement's ground lies inside the dike's outer face - on the dike, the ring canal or the fields - nor within the head
+// canal's half-width of its course. Red before T239, the seat handed the plots' edge as its ring: Kuwabata's ground had
+// 27,322 ft2 inside the outer face and 2,784 ft2 on the head canal, the oblique polder's 26,583 and 3,168.
 #[test]
 fn the_settlement_stands_off_the_dike_and_the_head_canal() {
     let (mut got, mut want) = (Vec::new(), Vec::new());
@@ -382,8 +382,8 @@ fn the_settlement_stands_off_the_dike_and_the_head_canal() {
     assert_eq!(got, want);
 }
 
-/// THE SLUICES ON TOP (449 T416): on a rolled polder no reeds and no water are drawn after the first sluice mark, so nothing
-/// the frame stands over is painted across it - only the settlement's ground mark follows.
+// THE SLUICES ON TOP (449 T416): on a rolled polder no reeds and no water are drawn after the first sluice mark, so nothing
+// the frame stands over is painted across it - only the settlement's ground mark follows.
 #[test]
 fn the_sluices_are_drawn_after_the_water_and_the_reeds() {
     for spec in [
@@ -407,7 +407,7 @@ fn the_sluices_are_drawn_after_the_water_and_the_reeds() {
     }
 }
 
-/// A sluice whose channel is not known is not drawn: the gap is named, not guessed.
+// A sluice whose channel is not known is not drawn: the gap is named, not guessed.
 #[test]
 fn a_sluice_with_no_channel_is_named_not_drawn() {
     let r = roll(&parse(r#"{"name": "R", "seed": 5, "households": 12, "down_deg": 30, "field_archetype": "polder_grid"}"#).unwrap()).unwrap();
@@ -420,10 +420,10 @@ fn a_sluice_with_no_channel_is_named_not_drawn() {
     assert_eq!(svg.census().get("sluice gate"), Some(&5));
 }
 
-/// THE VILLAGE ON THE LANDWARD SHORE (449 T240): on Kuwabata the settlement's back faces east, the dry landward shore of 0019's
-/// drawing, and the waterside reeds lie along the west flank and the low south foot; on a grid polder falling obliquely its back
-/// faces the cross flank turned away from the wild pond. Red before T240: both seats faced the head, their backs up the fall
-/// beside the wild pond - Kuwabata's to the north, its reeds on the west, east and south.
+// THE VILLAGE ON THE LANDWARD SHORE (449 T240): on Kuwabata the settlement's back faces east, the dry landward shore of 0019's
+// drawing, and the waterside reeds lie along the west flank and the low south foot; on a grid polder falling obliquely its back
+// faces the cross flank turned away from the wild pond. Red before T240: both seats faced the head, their backs up the fall
+// beside the wild pond - Kuwabata's to the north, its reeds on the west, east and south.
 #[test]
 fn the_seat_stands_on_the_landward_shore() {
     let mut got = Vec::new();
@@ -460,9 +460,9 @@ fn the_seat_stands_on_the_landward_shore() {
     assert_eq!(got, want);
 }
 
-/// THE DENSER REEDS ON EACH BANK (449 T240): on Kuwabata the feeder and the outfall's drain, where they run through the reeds,
-/// are lined on both banks by a band of denser reeds, each band in the reeds and none on the wild pond's water. Red before T240:
-/// nothing drew the band, though 98 ft of the feeder and 319 ft of the outfall ran through the reeds.
+// THE DENSER REEDS ON EACH BANK (449 T240): on Kuwabata the feeder and the outfall's drain, where they run through the reeds,
+// are lined on both banks by a band of denser reeds, each band in the reeds and none on the wild pond's water. Red before T240:
+// nothing drew the band, though 98 ft of the feeder and 319 ft of the outfall ran through the reeds.
 #[test]
 #[expect(
     clippy::many_single_char_names,
@@ -516,8 +516,8 @@ fn a_channel_through_the_reeds_is_lined_on_each_bank() {
     assert_eq!(census, marks);
 }
 
-/// THE TIE (449 T240): a wild pond standing square on the head's middle names neither cross flank, so the shore is the one nearer
-/// the wind - west under Kuwabata's north-west wind, east under an east wind.
+// THE TIE (449 T240): a wild pond standing square on the head's middle names neither cross flank, so the shore is the one nearer
+// the wind - west under Kuwabata's north-west wind, east under an east wind.
 #[test]
 fn a_pond_on_the_heads_middle_turns_the_shore_to_the_wind() {
     let mut rolled = roll(&parse(r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#).unwrap()).unwrap();
@@ -535,8 +535,8 @@ fn a_pond_on_the_heads_middle_turns_the_shore_to_the_wind() {
     assert_eq!(got, (-1.0, 1.0));
 }
 
-/// The rolls the bank bands are pinned on (449 T250): Kuwabata, and the budget run's grid polder on its four seeds at 10 and 20
-/// households (`hamlet --budget polder`).
+// The rolls the bank bands are pinned on (449 T250): Kuwabata, and the budget run's grid polder on its four seeds at 10 and 20
+// households (`hamlet --budget polder`).
 fn bank_rolls() -> Vec<crate::driver::Rolled> {
     let mut specs = vec![r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#.to_owned()];
     for households in [10, 20] {
@@ -550,9 +550,9 @@ fn bank_rolls() -> Vec<crate::driver::Rolled> {
         .collect()
 }
 
-/// THE BANDS DRAWN AS THEY WERE (449 T250): each roll's bank bands, their points and a weighted sum of them, as T240 drew them
-/// before the bands' search was cut to the reeds' boxes - the cheaper search keeps every point; Kuwabata re-pinned by 449 T431, its feeder and run
-/// widened to its ring canal's 6.2 ft.
+// THE BANDS DRAWN AS THEY WERE (449 T250): each roll's bank bands, their points and a weighted sum of them, as T240 drew them
+// before the bands' search was cut to the reeds' boxes - the cheaper search keeps every point; Kuwabata re-pinned by 449 T431, its feeder and run
+// widened to its ring canal's 6.2 ft.
 #[test]
 fn the_bank_bands_hold_their_points() {
     let mut got = Vec::new();
@@ -586,10 +586,10 @@ fn the_bank_bands_hold_their_points() {
     assert_eq!(got, want);
 }
 
-/// THE BANDS' SEARCH IS THE REEDS' REACH, NOT THE CHANNEL'S (449 T250): every test the bands make - the reeds' boxes, each ring's
-/// edges crossed by a reach, each sample's crossings read, the pond's rim - is at most ten for each point they draw, so the work follows the reach of bank in the reeds
-/// and not the outfall's whole run to the canvas edge. Red before T250: about 46 tests a point, each of a 2,000 ft outfall's
-/// samples asked of every ring of reeds.
+// THE BANDS' SEARCH IS THE REEDS' REACH, NOT THE CHANNEL'S (449 T250): every test the bands make - the reeds' boxes, each ring's
+// edges crossed by a reach, each sample's crossings read, the pond's rim - is at most ten for each point they draw, so the work follows the reach of bank in the reeds
+// and not the outfall's whole run to the canvas edge. Red before T250: about 46 tests a point, each of a 2,000 ft outfall's
+// samples asked of every ring of reeds.
 #[test]
 #[cfg(feature = "counters")]
 fn the_bank_bands_search_only_the_reeds() {
@@ -615,9 +615,9 @@ fn the_bank_bands_search_only_the_reeds() {
     assert!(broke.is_empty(), "{got:#?}");
 }
 
-/// THE CLIPPED SEARCH FINDS THE BANDS EVERY SAMPLE WOULD (449 T250): on grid polders at falls off the axes, and on Kuwabata, the
-/// bands equal those of the plain search - each bank sampled at `BANK_STEP_FT` along its whole run, every sample asked of every
-/// ring of reeds and of the pond's rim, the runs of two samples or more kept - and every roll lined somewhere, so none passes empty.
+// THE CLIPPED SEARCH FINDS THE BANDS EVERY SAMPLE WOULD (449 T250): on grid polders at falls off the axes, and on Kuwabata, the
+// bands equal those of the plain search - each bank sampled at `BANK_STEP_FT` along its whole run, every sample asked of every
+// ring of reeds and of the pond's rim, the runs of two samples or more kept - and every roll lined somewhere, so none passes empty.
 #[test]
 fn the_clipped_bank_search_equals_the_plain_one() {
     let mut specs = vec![r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#.to_owned()];
@@ -652,7 +652,7 @@ fn the_clipped_bank_search_equals_the_plain_one() {
     assert_eq!(got, want);
 }
 
-/// The bank bands by the plain search: every sample of each bank asked of every ring and of the pond's rim.
+// The bank bands by the plain search: every sample of each bank asked of every ring and of the pond's rim.
 #[expect(
     clippy::many_single_char_names,
     clippy::cast_possible_truncation,
@@ -700,11 +700,11 @@ fn plain_bands(s: &crate::field::staged::PolderStage, strips: &[Vec<Pt>]) -> Vec
     bands
 }
 
-/// THE REEDS LAID AS THEY WERE (449 T250): each roll's waterside strips, their points and a weighted sum of them, on Kuwabata, the
-/// budget run's grid polders and grid polders falling off the axes, as the fringe laid them before its dike corners were filed once
-/// for all the flanks - filing them once moves no reed; Kuwabata re-pinned by 449 T431 (its feeder and run 6.2 ft); seeds 5, 11 and 19
-/// re-pinned by 449 T417, a row or a scattered settlement's canvas keeping no belt's reach, every strip and point as before, each
-/// carried 150 ft (each sum moved by its points times 2.3 times 150 ft, the canvas 300 ft smaller).
+// THE REEDS LAID AS THEY WERE (449 T250): each roll's waterside strips, their points and a weighted sum of them, on Kuwabata, the
+// budget run's grid polders and grid polders falling off the axes, as the fringe laid them before its dike corners were filed once
+// for all the flanks - filing them once moves no reed; Kuwabata re-pinned by 449 T431 (its feeder and run 6.2 ft); seeds 5, 11 and 19
+// re-pinned by 449 T417, a row or a scattered settlement's canvas keeping no belt's reach, every strip and point as before, each
+// carried 150 ft (each sum moved by its points times 2.3 times 150 ft, the canvas 300 ft smaller).
 #[test]
 fn the_waterside_strips_hold_their_points() {
     let mut rolls = bank_rolls();
@@ -749,8 +749,8 @@ fn the_waterside_strips_hold_their_points() {
     assert_eq!(got, want);
 }
 
-/// THE SAMPLES EACH ONCE, IN ORDER (449 T250): the met rings' spans, out of order, overlapping, abutting and apart, merge into the
-/// runs they hold, a comparison a sort step and a test a span counted.
+// THE SAMPLES EACH ONCE, IN ORDER (449 T250): the met rings' spans, out of order, overlapping, abutting and apart, merge into the
+// runs they hold, a comparison a sort step and a test a span counted.
 #[test]
 fn the_met_spans_merge_into_runs_each_sample_once() {
     let mut tests = 0;
@@ -762,7 +762,7 @@ fn the_met_spans_merge_into_runs_each_sample_once() {
     assert_eq!(got, want);
 }
 
-/// The drawn map's unfilled strokes, each its course as written: the channels, read back off the SVG rather than off the records.
+// The drawn map's unfilled strokes, each its course as written: the channels, read back off the SVG rather than off the records.
 fn drawn_strokes(svg: &str) -> Vec<Vec<Pt>> {
     svg.lines()
         .filter(|l| l.starts_with("<path d=\"M") && l.contains("fill=\"none\""))
@@ -778,10 +778,10 @@ fn drawn_strokes(svg: &str) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-/// THE WATER RUNS ON THROUGH THE SLUICE (449 T263): on Kuwabata and a polder falling obliquely, each sluice's point is joined by a
-/// drawn stroke to the ring canal's corner it opens on - the head canal's at the inlet, the drain trunk's at the outfall - 8.5 ft
-/// in from it, on the field side of the dike's inner face where the dike's band does not cover it; before 449 T263 nothing was
-/// drawn across that hop, the feeder and the outfall stopping at their sluices with the ring's strokes starting 8.5 ft on.
+// THE WATER RUNS ON THROUGH THE SLUICE (449 T263): on Kuwabata and a polder falling obliquely, each sluice's point is joined by a
+// drawn stroke to the ring canal's corner it opens on - the head canal's at the inlet, the drain trunk's at the outfall - 8.5 ft
+// in from it, on the field side of the dike's inner face where the dike's band does not cover it; before 449 T263 nothing was
+// drawn across that hop, the feeder and the outfall stopping at their sluices with the ring's strokes starting 8.5 ft on.
 #[test]
 fn each_sluice_is_joined_to_its_ring_canal_corner_by_a_drawn_reach() {
     for spec in [
@@ -813,10 +813,10 @@ fn each_sluice_is_joined_to_its_ring_canal_corner_by_a_drawn_reach() {
     }
 }
 
-/// THE WATER RUNS THROUGH THE DIKE, NOT UNDER IT (449 T419): on Kuwabata and a polder falling obliquely the feeder and the
-/// outfall each run some feet between the dike's two faces, the dike's band is drawn before every channel's stroke - so the water
-/// reads through a cut in the earthwork its own width - and no crown of the dike's rows stands on either channel; before 449 T419
-/// the band was painted after the water, unbroken over both crossings, and the rows were cut only round the sluice's point.
+// THE WATER RUNS THROUGH THE DIKE, NOT UNDER IT (449 T419): on Kuwabata and a polder falling obliquely the feeder and the
+// outfall each run some feet between the dike's two faces, the dike's band is drawn before every channel's stroke - so the water
+// reads through a cut in the earthwork its own width - and no crown of the dike's rows stands on either channel; before 449 T419
+// the band was painted after the water, unbroken over both crossings, and the rows were cut only round the sluice's point.
 #[test]
 fn the_dikes_band_and_rows_are_cut_where_the_feeder_and_the_outfall_cross() {
     for spec in [
@@ -859,8 +859,8 @@ fn the_dikes_band_and_rows_are_cut_where_the_feeder_and_the_outfall_cross() {
     }
 }
 
-/// THE DIKE AND THE BANKS MOTTLED (449 T422): 0027's band is mottled with patches of earth of different ages, never one flat
-/// fill, and 0018's bank is mottled earth like it - painted on the band's fill, under the channels that cut the dike.
+// THE DIKE AND THE BANKS MOTTLED (449 T422): 0027's band is mottled with patches of earth of different ages, never one flat
+// fill, and 0018's bank is mottled earth like it - painted on the band's fill, under the channels that cut the dike.
 #[test]
 fn a_polder_s_dike_and_its_ponds_banks_are_mottled_under_their_water() {
     for (spec, groups) in [

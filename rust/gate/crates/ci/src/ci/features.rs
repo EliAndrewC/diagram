@@ -1,6 +1,6 @@
-//! FR-011: the gated route needs a named, complete spec-kit feature (from `ci/features.py`). Which open box holds a landing is the guard's
-//! `shared::speckit::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of `speckit-todo.py` call
-//! it in process); a spec's fidelity verdict is the arbiter's `spec_verdict`.
+// FR-011: the gated route needs a named, complete spec-kit feature (from `ci/features.py`). Which open box holds a landing is the guard's
+// `shared::speckit::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of `speckit-todo.py` call
+// it in process); a spec's fidelity verdict is the arbiter's `spec_verdict`.
 
 use std::path::Path;
 
@@ -55,7 +55,7 @@ impl FeatureStatus {
     }
 }
 
-/// `SPECIFY_FEATURE`, or the last part of `.specify/feature.json`'s `feature_directory`.
+// `SPECIFY_FEATURE`, or the last part of `.specify/feature.json`'s `feature_directory`.
 pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
     let named = from_env.map(str::trim).filter(|v| !v.is_empty());
     if let Some(name) = named {
@@ -73,8 +73,8 @@ pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// The named feature's directory, verdict and the open tasks that hold the landing; an unreadable `tasks.md` holds nothing, as the Python's
-/// traceback printed nothing.
+// The named feature's directory, verdict and the open tasks that hold the landing; an unreadable `tasks.md` holds nothing, as the Python's
+// traceback printed nothing.
 #[must_use]
 pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let Some(name) = name else {

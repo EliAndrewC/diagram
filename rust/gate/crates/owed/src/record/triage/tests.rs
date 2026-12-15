@@ -1,4 +1,4 @@
-//! The pop-up triage on a scratch record.
+// The pop-up triage on a scratch record.
 
 use serde_json::{json, Value};
 
@@ -11,8 +11,8 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// The fixture with its pop-ups repeating the page's words, committed as the base, so an edit of those words owes them a triage under
-/// the echo rule (feature 451 T186).
+// The fixture with its pop-ups repeating the page's words, committed as the base, so an edit of those words owes them a triage under
+// the echo rule (feature 451 T186).
 fn echoing(tag: &str) -> l7r_gate_core::checks::TempDir {
     let root = fixture(tag);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard, a short way apart.\n\nIt is deep, as an unmarked claim of the page says.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
@@ -32,8 +32,8 @@ fn moved_pages(root: &std::path::Path) {
     put(root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart, they say.<sup class=\"fn\" data-note=\"k\"></sup> Changed.</p>\n");
 }
 
-/// A record with nothing moved owes no pop-up a triage, and no bundle is written. Split from the test below (feature 449 T164: the one
-/// test took 121 ms, over FR-008's tenth of a second).
+// A record with nothing moved owes no pop-up a triage, and no bundle is written. Split from the test below (feature 449 T164: the one
+// test took 121 ms, over FR-008's tenth of a second).
 #[test]
 fn a_record_with_nothing_moved_owes_no_triage() {
     let root = fixture("triage-none");
@@ -92,9 +92,9 @@ fn a_triage_bundles_the_moved_pages_and_records_a_reply() {
     assert!(s.join("modal-triage-touched.json").is_file());
 }
 
-/// A pop-up whose pages moved and that no check has read owes only a triage, a broken record of what was touched is refused, and a
-/// bundle goes under the default root. Split from the test above, on the same moved pages and an empty store (feature 449 T164: the
-/// one test took 129 ms, over FR-008's tenth of a second).
+// A pop-up whose pages moved and that no check has read owes only a triage, a broken record of what was touched is refused, and a
+// bundle goes under the default root. Split from the test above, on the same moved pages and an empty store (feature 449 T164: the
+// one test took 129 ms, over FR-008's tenth of a second).
 #[test]
 fn a_moved_pop_up_owes_only_a_triage_and_a_broken_touched_record_is_refused() {
     let root = fixture("triage-owes");
@@ -159,9 +159,9 @@ fn the_command_line() {
     );
 }
 
-/// The command line's refusals: a bundle's data that is not its own, arguments it does not take, a root that is not there, and a
-/// modal file that cannot be read. Split from the test above, on the same bundle (feature 449 T164: the one test took 111 ms, over
-/// FR-008's tenth of a second).
+// The command line's refusals: a bundle's data that is not its own, arguments it does not take, a root that is not there, and a
+// modal file that cannot be read. Split from the test above, on the same bundle (feature 449 T164: the one test took 111 ms, over
+// FR-008's tenth of a second).
 #[test]
 fn the_command_line_s_refusals() {
     let root = fixture("triage-cli-refusals");
@@ -208,8 +208,8 @@ fn the_command_line_s_refusals() {
     assert_eq!(cli(&args(&["--root", &r, "bundle", "--out", &out])).code, 1);
 }
 
-/// A page that is not there is kept as no blob, and a bundle with no `--out` owes nothing on a record with nothing moved. Split from the
-/// test below (feature 449 T164: the one test took 94 ms, at FR-008's tenth of a second).
+// A page that is not there is kept as no blob, and a bundle with no `--out` owes nothing on a record with nothing moved. Split from the
+// test below (feature 449 T164: the one test took 94 ms, at FR-008's tenth of a second).
 #[test]
 fn a_missing_page_keeps_no_blob_and_a_bare_bundle_owes_nothing() {
     let root = fixture("triage-edges-none");
@@ -271,8 +271,8 @@ fn units_of(root: &std::path::Path, uid: &str) -> Vec<String> {
         .collect()
 }
 
-/// Feature 451 T186, red first: a page edit of only a footnote marker, a link and a comment re-owed the pop-up's checks and sent it to
-/// the agent; the tool now clears it, answering its units with no agent and writing no bundle.
+// Feature 451 T186, red first: a page edit of only a footnote marker, a link and a comment re-owed the pop-up's checks and sent it to
+// the agent; the tool now clears it, answering its units with no agent and writing no bundle.
 #[test]
 fn a_marker_link_or_comment_edit_is_cleared_by_the_tool() {
     let root = fixture("triage-tool-clear");
@@ -311,9 +311,9 @@ fn a_marker_link_or_comment_edit_is_cleared_by_the_tool() {
     );
 }
 
-/// Feature 451 T185, red first: a split - a block moved verbatim to a new page, the source pointing to it - re-owed every pop-up
-/// citing the source; now it re-owes nothing, and the moved block is read where it lives, so a later edit of it there re-owes the
-/// pop-up with the change paired.
+// Feature 451 T185, red first: a split - a block moved verbatim to a new page, the source pointing to it - re-owed every pop-up
+// citing the source; now it re-owes nothing, and the moved block is read where it lives, so a later edit of it there re-owes the
+// pop-up with the change paired.
 #[test]
 fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_owes() {
     let root = echoing("triage-split");
@@ -348,8 +348,8 @@ fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_ow
     );
 }
 
-/// A block moved with no pointer is a removal, and the session is told the pointer's form; a marker gone whose key the pop-up's
-/// Sources names is sent to the agent (rule C), not cleared.
+// A block moved with no pointer is a removal, and the session is told the pointer's form; a marker gone whose key the pop-up's
+// Sources names is sent to the agent (rule C), not cleared.
 #[test]
 fn a_move_with_no_pointer_and_a_cited_key_gone_go_to_the_agent() {
     let root = fixture("triage-unpointed");
@@ -372,7 +372,7 @@ fn a_move_with_no_pointer_and_a_cited_key_gone_go_to_the_agent() {
     );
 }
 
-/// Feature 451 T186's replay over a landing: the whole filter, a pop-up read at the landing's parent.
+// Feature 451 T186's replay over a landing: the whole filter, a pop-up read at the landing's parent.
 #[test]
 fn a_landing_replays_through_the_filter() {
     let root = echoing("triage-replay");
@@ -394,9 +394,9 @@ fn a_landing_replays_through_the_filter() {
     ));
 }
 
-/// T184's shape (feature 451 T194): a page split to a new one with its pointer - a marked block moved verbatim, a block moved with a
-/// small edit, a block moved with a gloss inserted. `hamlet/well` cites the moved key and repeats only unchanged words; `bamboo--both`
-/// repeats the glossed sentence's neighbors.
+// T184's shape (feature 451 T194): a page split to a new one with its pointer - a marked block moved verbatim, a block moved with a
+// small edit, a block moved with a gloss inserted. `hamlet/well` cites the moved key and repeats only unchanged words; `bamboo--both`
+// repeats the glossed sentence's neighbors.
 fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
     let root = fixture(tag);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard. It is lined with cedar planks.\nGuesses: - a guess\nSources: k2\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
@@ -409,8 +409,8 @@ fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
     root
 }
 
-/// Feature 451 T194, red first: T184's split re-owed every pop-up reading the source - its cited key read as gone though it moved with
-/// its block, and a block moved with an edit compared with an unrelated sentence - and the MANIFEST showed the moved blocks as removed.
+// Feature 451 T194, red first: T184's split re-owed every pop-up reading the source - its cited key read as gone though it moved with
+// its block, and a block moved with an edit compared with an unrelated sentence - and the MANIFEST showed the moved blocks as removed.
 #[test]
 fn a_split_like_t184_s_owes_only_the_pop_up_repeating_changed_words() {
     let root = split_like_t184("triage-t184");
@@ -424,7 +424,7 @@ fn a_split_like_t184_s_owes_only_the_pop_up_repeating_changed_words() {
     assert!(!text.contains("Note keys no longer on the page"));
 }
 
-/// Feature 451 T194, red first: the replay of a landing follows the source page's pointers, so it models a split as the bundle does.
+// Feature 451 T194, red first: the replay of a landing follows the source page's pointers, so it models a split as the bundle does.
 #[test]
 fn a_landing_s_replay_follows_a_split_s_pointers() {
     let root = split_like_t184("triage-t184-replay");
@@ -445,8 +445,8 @@ fn a_landing_s_replay_follows_a_split_s_pointers() {
     assert_eq!(got, (true, true), "{out}");
 }
 
-/// A reply line the parser cannot read refuses the whole reply, the line and the form named, and nothing is recorded: never a pop-up
-/// answered `triage: untouched` because its TOUCHES line wore a bullet, bold or a non-ASCII dash (feature 451 T195, gap audit item 3).
+// A reply line the parser cannot read refuses the whole reply, the line and the form named, and nothing is recorded: never a pop-up
+// answered `triage: untouched` because its TOUCHES line wore a bullet, bold or a non-ASCII dash (feature 451 T195, gap audit item 3).
 #[test]
 fn a_triage_reply_the_parser_cannot_read_is_refused_and_records_nothing() {
     let root = fixture("triage-fail-closed");
@@ -496,9 +496,9 @@ fn a_triage_reply_the_parser_cannot_read_is_refused_and_records_nothing() {
     ));
 }
 
-/// Feature 451 T226, red first: a form unit owed by a labeled item new on a pop-up's drawing page is triaged on that drawing page, and
-/// the tool's filter - which reads what the pop-up states, where the item is what it does not state - never clears it: the agent gets
-/// the item named under the page, for its rule (D).
+// Feature 451 T226, red first: a form unit owed by a labeled item new on a pop-up's drawing page is triaged on that drawing page, and
+// the tool's filter - which reads what the pop-up states, where the item is what it does not state - never clears it: the agent gets
+// the item named under the page, for its rule (D).
 #[test]
 fn a_new_labeled_item_s_form_unit_reaches_the_agent_with_the_item_named() {
     let root = fixture("triage-labeled-item");

@@ -1,7 +1,7 @@
-//! `make building-programs`'s port: the table, the blocks, the command line and the command (feature 449 T168).
-//!
-//! Research:
-//!     the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building
+// `make building-programs`'s port: the table, the blocks, the command line and the command (feature 449 T168).
+//
+// Research:
+//     the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
@@ -229,7 +229,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
     );
 }
 
-/// 484 T36: a page split into a head and parts is rendered whole - its blocks found in the parts - and checked whole.
+// 484 T36: a page split into a head and parts is rendered whole - its blocks found in the parts - and checked whole.
 #[test]
 fn a_split_page_is_rendered_and_checked_whole() {
     let dir = kinds_tree("mode-a-split");
@@ -317,8 +317,8 @@ fn a_split_page_is_rendered_and_checked_whole() {
     laid_unread_and_unmade(tree, &page, &parts, &whole, &shown);
 }
 
-/// The split page of [`a_split_page_is_rendered_and_checked_whole`] laid as the split lays it, then a part it cannot read and a
-/// part's folder it cannot make.
+// The split page of [`a_split_page_is_rendered_and_checked_whole`] laid as the split lays it, then a part it cannot read and a
+// part's folder it cannot make.
 fn laid_unread_and_unmade(tree: &Path, page: &Path, parts: &Path, whole: &str, shown: &str) {
     // laid as the split lays it: a write finds it current and writes nothing
     let r = main(&args(&[]), tree);

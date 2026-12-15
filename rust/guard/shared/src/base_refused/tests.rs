@@ -1,5 +1,5 @@
-//! 470 T108: the handout's base refusal stands while `develop` and `origin/main` are the pair it was asked of, read from loose refs
-//! or `packed-refs`; a moved tip, no record or a damaged one holds nothing.
+// 470 T108: the handout's base refusal stands while `develop` and `origin/main` are the pair it was asked of, read from loose refs
+// or `packed-refs`; a moved tip, no record or a damaged one holds nothing.
 
 use super::{path, record, standing, tip, tips, Refused, DEVELOP, MAIN};
 use crate::tempdir::TempDir;

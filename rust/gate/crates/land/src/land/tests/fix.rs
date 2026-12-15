@@ -1,14 +1,14 @@
-//! A round-arbiter tooling fix pending on the task being landed (feature 451 T182; read from its tracked row since 486 T16, plan D8):
-//! `make arbiter-fix-done ... LANDING=<task>` writes a `pending` row naming the task, which holds no first pass of that task, and
-//! the landing settles nothing - no row of its own, no commit of its own (until 486 T16 it wrote the fix's done row in a commit before
-//! the push): the fix is done where the task's hand-in carries its tick, and that commit reaches main with its work.
+// A round-arbiter tooling fix pending on the task being landed (feature 451 T182; read from its tracked row since 486 T16, plan D8):
+// `make arbiter-fix-done ... LANDING=<task>` writes a `pending` row naming the task, which holds no first pass of that task, and
+// the landing settles nothing - no row of its own, no commit of its own (until 486 T16 it wrote the fix's done row in a commit before
+// the push): the fix is done where the task's hand-in carries its tick, and that commit reaches main with its work.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{fx, land, tasks, Fx, NOTE};
 
-/// An open fix in `home`'s log and its pending row naming 449-x's `task` (`449 <task>`), committed.
+// An open fix in `home`'s log and its pending row naming 449-x's `task` (`449 <task>`), committed.
 fn pending_fix(fx: &Fx, home: &str, task: &str) {
     put(
         &fx.root,
@@ -24,7 +24,7 @@ fn pending_fix(fx: &Fx, home: &str, task: &str) {
     git(&fx.root, &["commit", "-qm", "the fix and its test"]);
 }
 
-/// `home`'s log as HEAD holds it.
+// `home`'s log as HEAD holds it.
 fn log_at_head(fx: &Fx, home: &str) -> String {
     git(
         &fx.root,
@@ -62,8 +62,8 @@ fn a_fix_whose_home_is_another_feature_is_carried_and_one_the_landing_does_not_t
     assert!(said.contains("made, pending on 449 T2"), "{said}");
 }
 
-/// The closing check at the feature's last tick reads the open fixes too: a landing of the feature's last tasks is not refused by
-/// the fix one of them carries.
+// The closing check at the feature's last tick reads the open fixes too: a landing of the feature's last tasks is not refused by
+// the fix one of them carries.
 #[test]
 fn a_landing_that_closes_its_feature_carries_its_fix() {
     let fx = fx("land-fix-close");
@@ -78,7 +78,7 @@ fn a_landing_that_closes_its_feature_carries_its_fix() {
     );
 }
 
-/// A failed push lands nothing and has nothing of its own to put back (486 T16: no fix rows' commit).
+// A failed push lands nothing and has nothing of its own to put back (486 T16: no fix rows' commit).
 #[test]
 fn a_landing_that_does_not_push_says_nothing_landed() {
     let push = fx("land-fix-push");

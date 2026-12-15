@@ -101,8 +101,8 @@ fn the_route_rewrites_or_refuses() {
     assert!(call(&e, &root, &root).is_empty());
 }
 
-/// 451 T500: the route is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
-/// no shebang and no exec bit still answers.
+// 451 T500: the route is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
+// no shebang and no exec bit still answers.
 #[test]
 fn the_route_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     crate::shared::log::quiet();

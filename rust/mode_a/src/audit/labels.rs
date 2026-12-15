@@ -1,9 +1,9 @@
-//! A program item paired with the footprint that draws it (feature 449 T175, `pack_audit/labels.py` whole; feature 254, D7): the
-//! pairing the band check makes, BY THE TAGS, never by where a caption stands (feature 286: a caption's position is the placer's
-//! output) - the same tags `make size-table` names each rect by, so the size table and the band check cannot drift apart.
-//!
-//! Research:
-//!     the program's labels - NONE: a declared item found on a sheet by its tag or its label, deciding nothing the declaration does not
+// A program item paired with the footprint that draws it (feature 449 T175, `pack_audit/labels.py` whole; feature 254, D7): the
+// pairing the band check makes, BY THE TAGS, never by where a caption stands (feature 286: a caption's position is the placer's
+// output) - the same tags `make size-table` names each rect by, so the size table and the band check cannot drift apart.
+//
+// Research:
+//     the program's labels - NONE: a declared item found on a sheet by its tag or its label, deciding nothing the declaration does not
 
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::Error;
@@ -15,8 +15,8 @@ use crate::parse::{Label, ParsedPlan, Rect};
 use crate::py::fixed;
 use crate::types::{classification, BuildingType, Kinds, RequiredItem};
 
-/// The footprint the sheet draws under `kind`: the LARGEST structure tagged with it (a building's parts carry its tag and are smaller,
-/// a stepped building is measured on its main block), None when no structure is.
+// The footprint the sheet draws under `kind`: the LARGEST structure tagged with it (a building's parts carry its tag and are smaller,
+// a stepped building is measured on its main block), None when no structure is.
 #[must_use]
 pub fn footprint<'p>(plan: &'p ParsedPlan, kind: &str) -> Option<&'p Rect> {
     first_max(
@@ -27,8 +27,8 @@ pub fn footprint<'p>(plan: &'p ParsedPlan, kind: &str) -> Option<&'p Rect> {
     )
 }
 
-/// The sheet's labels a LABELED item's pattern finds, case-blind, over the whole text, its runs of space read as one (a kind item,
-/// feature 262, is found by its tag and never by a label).
+// The sheet's labels a LABELED item's pattern finds, case-blind, over the whole text, its runs of space read as one (a kind item,
+// feature 262, is found by its tag and never by a label).
 #[must_use]
 pub fn matches<'p>(item: &RequiredItem, labels: &'p [Label]) -> Vec<&'p Label> {
     // a kind item never asks: `types.py`'s `_item` gives every item a label or a kind, and the callers ask a kind first
@@ -42,8 +42,8 @@ pub fn matches<'p>(item: &RequiredItem, labels: &'p [Label]) -> Vec<&'p Label> {
         .collect()
 }
 
-/// Whether the sheet draws `item`: by an element DECLARED with its id (the no-obvious-labels rule), else a kind item by any element
-/// tagged with its kind, a labeled one by a label its pattern finds.
+// Whether the sheet draws `item`: by an element DECLARED with its id (the no-obvious-labels rule), else a kind item by any element
+// tagged with its kind, a labeled one by a label its pattern finds.
 fn present(item: &RequiredItem, plan: &ParsedPlan) -> bool {
     if plan.ids.contains(&item.id) {
         return true;
@@ -54,7 +54,7 @@ fn present(item: &RequiredItem, plan: &ParsedPlan) -> bool {
     !matches(item, &plan.labels).is_empty()
 }
 
-/// How the sheet shows an item, in the words a missing-item finding uses.
+// How the sheet shows an item, in the words a missing-item finding uses.
 fn how_found(item: &RequiredItem) -> String {
     match &item.kind {
         Some(kind) => format!("an element tagged data-kind=\"{kind}\""),
@@ -65,9 +65,9 @@ fn how_found(item: &RequiredItem) -> String {
     }
 }
 
-/// Every required item of the type's program is on the sheet; an item a knob or the declared form makes absent is not asked for, and a
-/// SITE item (feature 257) only where `site` - the classes the declared map shows inside the sheet's frame - says the map has its class
-/// there (None: no declaration, every site item asked for; the GM 2026-09-20: the map shows none of that class, the sheet draws none).
+// Every required item of the type's program is on the sheet; an item a knob or the declared form makes absent is not asked for, and a
+// SITE item (feature 257) only where `site` - the classes the declared map shows inside the sheet's frame - says the map has its class
+// there (None: no declaration, every site item asked for; the GM 2026-09-20: the map shows none of that class, the sheet draws none).
 #[must_use]
 pub fn check_program(
     plan: &ParsedPlan,
@@ -97,8 +97,8 @@ pub fn check_program(
     out
 }
 
-/// The kinds the sheet draws `item` under, in document order: a kind item's own; a labeled item's, the kinds its matching labels are
-/// tagged with (an untagged label names nothing the check can measure).
+// The kinds the sheet draws `item` under, in document order: a kind item's own; a labeled item's, the kinds its matching labels are
+// tagged with (an untagged label names nothing the check can measure).
 #[must_use]
 pub fn kinds_of(item: &RequiredItem, plan: &ParsedPlan) -> Vec<String> {
     if let Some(kind) = &item.kind {
@@ -115,11 +115,11 @@ pub fn kinds_of(item: &RequiredItem, plan: &ParsedPlan) -> Vec<String> {
     out
 }
 
-/// Every required item's footprint lies in its declared band (feet, either orientation); one footprint an item, the first kind the
-/// sheet draws one under.
-///
-/// # Errors
-/// [`classification`]'s refusal of an item whose band fails: a kind the Mode A registry does not know.
+// Every required item's footprint lies in its declared band (feet, either orientation); one footprint an item, the first kind the
+// sheet draws one under.
+//
+// # Errors
+// [`classification`]'s refusal of an item whose band fails: a kind the Mode A registry does not know.
 pub fn check_bands(
     plan: &ParsedPlan,
     btype: &BuildingType,

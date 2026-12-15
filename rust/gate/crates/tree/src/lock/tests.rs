@@ -1,4 +1,4 @@
-//! The gate's lock and the make a waiter waits for, over a process table of the test's own.
+// The gate's lock and the make a waiter waits for, over a process table of the test's own.
 
 use std::path::Path;
 

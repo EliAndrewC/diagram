@@ -1,5 +1,5 @@
-//! 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named;
-//! 477 T548: and while the clone's watchdog runs.
+// 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named;
+// 477 T548: and while the clone's watchdog runs.
 
 use std::path::Path;
 
@@ -24,9 +24,9 @@ fn ask(tool: &str, command: &str, transcript: &Path) -> Reply {
     run(&mut event, &[GUARD])
 }
 
-/// RED FIRST (468 T216): two starts of the clone's wait - the first passes, the second, the first running in `/proc`, is refused
-/// naming its pid; the escape with its reason passes it, a bare one is refused; another tool, another command and a wait of another
-/// tree pass; a background wait the transcript says still runs is named by its task.
+// RED FIRST (468 T216): two starts of the clone's wait - the first passes, the second, the first running in `/proc`, is refused
+// naming its pid; the escape with its reason passes it, a bare one is refused; another tool, another command and a wait of another
+// tree pass; a background wait the transcript says still runs is named by its task.
 #[test]
 fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     crate::shared::log::quiet();

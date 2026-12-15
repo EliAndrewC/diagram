@@ -1,4 +1,4 @@
-//! The EARLIER ROUNDS of a record or pop-up check, handed to its next round in the bundle (from `earlier_rounds.py`, feature 393, the GM 2026-10-18: "give each reviewer the earlier rounds' verdicts and reasons to prevent reviewer loops"). Reads the check state and the rulings and never writes them; it keeps what each round was bundled, so the next round is handed the change since (451 T189).
+// The EARLIER ROUNDS of a record or pop-up check, handed to its next round in the bundle (from `earlier_rounds.py`, feature 393, the GM 2026-10-18: "give each reviewer the earlier rounds' verdicts and reasons to prevent reviewer loops"). Reads the check state and the rulings and never writes them; it keeps what each round was bundled, so the next round is handed the change since (451 T189).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -22,7 +22,7 @@ const INTRO: &str = "Earlier rounds of this check on this subject in this featur
 
 static OWED: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?m)^owed-checks: (.+)$"));
 
-/// When the active feature began (its `spec.md`'s first commit), or 0.0.
+// When the active feature began (its `spec.md`'s first commit), or 0.0.
 fn feature_start(root: &Rooted) -> f64 {
     let Some(d) = core::feature_dir_in(root, "", root.reader()) else {
         return 0.0;
@@ -61,7 +61,7 @@ fn strs(v: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The dispatches of the check state, oldest first.
+// The dispatches of the check state, oldest first.
 pub fn dispatches(state: &Value) -> Vec<&Value> {
     let mut all: Vec<&Value> = state
         .get("dispatches")
@@ -72,7 +72,7 @@ pub fn dispatches(state: &Value) -> Vec<&Value> {
     all
 }
 
-/// The returned dispatches of `check` on `subject` since `since`, oldest first; a note-scoped bundle's only where they read one of its notes or the page.
+// The returned dispatches of `check` on `subject` since `since`, oldest first; a note-scoped bundle's only where they read one of its notes or the page.
 fn rounds<'a>(
     state: &'a Value,
     check: &str,
@@ -146,9 +146,9 @@ fn ruling_lines(
 
 const CHANGE_INTRO: &str = "This is a later round: judge ONLY whether this change made something wrong. Each pair is a run of lines changed since that round was bundled - by an EDIT or by hand - its text before and after; the whole unit is in the bundle for context. Re-open nothing the change did not touch - a finding on other text goes under OUTSIDE THE CHANGE - and raise no wording preference against words a round settled (451 T189, a rule the GM approved 2026-11-23).";
 
-/// Where what each round of `check` on `subject` was bundled is kept (451 T189): `<git dir>/record-checks/seen/<check>-<subject>.json`,
-/// `{"<round>": {"<file>": "<text>"}}`, the bundle for round `n` written under `n`, a regeneration before its dispatch overwriting
-/// it, and the rounds before the last kept dropped.
+// Where what each round of `check` on `subject` was bundled is kept (451 T189): `<git dir>/record-checks/seen/<check>-<subject>.json`,
+// `{"<round>": {"<file>": "<text>"}}`, the bundle for round `n` written under `n`, a regeneration before its dispatch overwriting
+// it, and the rounds before the last kept dropped.
 fn seen_path(root: &Path, check: &str, subject: &str) -> std::path::PathBuf {
     // `section_in` reads the check state first, so its git directory is there whenever this is asked
     let state = state_path(&root.to_string_lossy()).unwrap_or_default();
@@ -159,7 +159,7 @@ fn seen_path(root: &Path, check: &str, subject: &str) -> std::path::PathBuf {
         .join(format!("{name}.json"))
 }
 
-/// Each file's text as round `n` was bundled, where it was kept.
+// Each file's text as round `n` was bundled, where it was kept.
 fn seen_at(
     root: &Path,
     check: &str,
@@ -170,7 +170,7 @@ fn seen_at(
     kept.get(n.to_string()).and_then(Value::as_object).cloned()
 }
 
-/// Keep `files` as the bundle for round `n` now writes them, dropping every round before `n - 1`.
+// Keep `files` as the bundle for round `n` now writes them, dropping every round before `n - 1`.
 fn keep_seen(
     root: &Path,
     check: &str,
@@ -193,12 +193,12 @@ fn keep_seen(
     write(&path, &Value::Object(kept).to_string())
 }
 
-/// The pairs of what changed in `files` since `was` (each file's text as the last round was bundled): every run of lines that differs,
-/// whoever changed it - an EDIT or a hand edit (451 T189).
-///
-/// A file the last round was not bundled - a split's target (451 T196) - is diffed against the pages whose pointers reach it as they
-/// were then: a line moved verbatim is no change, a line moved with an edit pairs with its old self, and what left those pages is
-/// theirs to show, so no deletion is shown here.
+// The pairs of what changed in `files` since `was` (each file's text as the last round was bundled): every run of lines that differs,
+// whoever changed it - an EDIT or a hand edit (451 T189).
+//
+// A file the last round was not bundled - a split's target (451 T196) - is diffed against the pages whose pointers reach it as they
+// were then: a line moved verbatim is no change, a line moved with an edit pairs with its old self, and what left those pages is
+// theirs to show, so no deletion is shown here.
 fn pairs_since(root: &Path, was: &serde_json::Map<String, Value>, files: &[String]) -> Vec<String> {
     let read = |f: &str| std::fs::read_to_string(root.join(f)).unwrap_or_default();
     let mut out = Vec::new();
@@ -224,7 +224,7 @@ fn pairs_since(root: &Path, was: &serde_json::Map<String, Value>, files: &[Strin
     out
 }
 
-/// The change section for round `n`'s successor, none where nothing changed.
+// The change section for round `n`'s successor, none where nothing changed.
 fn change_lines(n: usize, pairs: Vec<String>) -> Vec<String> {
     if pairs.is_empty() {
         return Vec::new();
@@ -240,8 +240,8 @@ fn change_lines(n: usize, pairs: Vec<String>) -> Vec<String> {
     lines
 }
 
-/// The lines for one check on one subject, its replies written beside the MANIFEST; none with no earlier round or ruling. And whether
-/// it is a later round whose last round was bundled with no snapshot kept, so it reads the whole unit (451 T249).
+// The lines for one check on one subject, its replies written beside the MANIFEST; none with no earlier round or ruling. And whether
+// it is a later round whose last round was bundled with no snapshot kept, so it reads the whole unit (451 T249).
 #[expect(clippy::too_many_arguments, reason = "the Python's own parameters")]
 fn unit_section(
     root: &Path,
@@ -316,33 +316,33 @@ fn unit_section(
     Ok((lines, unscoped))
 }
 
-/// The MANIFEST's Earlier rounds section for the checks and subjects `manifest` owes, or "".
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// The MANIFEST's Earlier rounds section for the checks and subjects `manifest` owes, or "".
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn section(root: &Path, out: &Path, manifest: &str) -> Result<String, Fail> {
     section_in(&Rooted::process(root), out, manifest)
 }
 
-/// [`section`] with the root's environment carried (feature 451 T38): the active feature and its rulings read through it.
-///
-/// # Errors
-///
-/// Where what it reads or writes fails: the error says which and why.
+// [`section`] with the root's environment carried (feature 451 T38): the active feature and its rulings read through it.
+//
+// # Errors
+//
+// Where what it reads or writes fails: the error says which and why.
 pub fn section_in(root: &Rooted, out: &Path, manifest: &str) -> Result<String, Fail> {
     Ok(parts_in(root, out, manifest)?.0)
 }
 
-/// A MANIFEST `text` with its Earlier rounds section after it (feature 393), and, where a later round's last round kept no snapshot,
-/// one line under its title saying the round judges the whole unit (451 T249). Measured 2026-11-25 (451 T232): the guest-quarters
-/// round of 2026-11-24 10:56 had no change section, its last round bundled before 451 T189 kept one, and with nothing saying so it
-/// judged only "the bullet that changed", missing the alcove gap the next round found - against the Earlier rounds paragraph, which
-/// says a round with no change section judges as a first round.
-///
-/// # Errors
-///
-/// Where what it reads or writes fails: the error says which and why.
+// A MANIFEST `text` with its Earlier rounds section after it (feature 393), and, where a later round's last round kept no snapshot,
+// one line under its title saying the round judges the whole unit (451 T249). Measured 2026-11-25 (451 T232): the guest-quarters
+// round of 2026-11-24 10:56 had no change section, its last round bundled before 451 T189 kept one, and with nothing saying so it
+// judged only "the bullet that changed", missing the alcove gap the next round found - against the Earlier rounds paragraph, which
+// says a round with no change section judges as a first round.
+//
+// # Errors
+//
+// Where what it reads or writes fails: the error says which and why.
 pub fn headed_in(root: &Rooted, out: &Path, text: &str) -> Result<String, Fail> {
     let (section, unscoped) = parts_in(root, out, text)?;
     if unscoped.is_empty() {
@@ -355,7 +355,7 @@ pub fn headed_in(root: &Rooted, out: &Path, text: &str) -> Result<String, Fail> 
     Ok(format!("{title}\n\n{line}\n\n{rest}{section}"))
 }
 
-/// [`section_in`] and the later rounds whose last bundle kept no snapshot.
+// [`section_in`] and the later rounds whose last bundle kept no snapshot.
 fn parts_in(root: &Rooted, out: &Path, manifest: &str) -> Result<(String, Vec<String>), Fail> {
     let owed = OWED
         .captures(manifest)

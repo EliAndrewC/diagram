@@ -1,8 +1,8 @@
-//! ONE TREE, ONE LAUNCHED BUILDER (477 T556): the runner's two launches of a builder into a pool tree - the batch step's fix-up
-//! (`dispatch::builder::send`) and the run list's sweep ([`next`]) - each run `make builder-brief`, which hands back the tree a task
-//! already holds, so on 2026-12-15 repair r530 ran as two `claude -p` on b6 at once (pid 4127475, the fix-up's, at 05:27:30Z; pid
-//! 4177026, the run list's, at 05:27:44Z). A launch into a tree a live builder the runner started still works is refused, whichever
-//! path comes second. No real `claude` is ever started: the program is a stand-in this test started and kills itself.
+// ONE TREE, ONE LAUNCHED BUILDER (477 T556): the runner's two launches of a builder into a pool tree - the batch step's fix-up
+// (`dispatch::builder::send`) and the run list's sweep ([`next`]) - each run `make builder-brief`, which hands back the tree a task
+// already holds, so on 2026-12-15 repair r530 ran as two `claude -p` on b6 at once (pid 4127475, the fix-up's, at 05:27:30Z; pid
+// 4177026, the run list's, at 05:27:44Z). A launch into a tree a live builder the runner started still works is refused, whichever
+// path comes second. No real `claude` is ever started: the program is a stand-in this test started and kills itself.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ use crate::dispatch::run::{next, DISPATCHED, REFUSED};
 use crate::dispatch::PROGRAM;
 use crate::log;
 
-/// The repair's name as the run list's walk names it, and its brief command printing a block whose marker names `tree`.
+// The repair's name as the run list's walk names it, and its brief command printing a block whose marker names `tree`.
 fn r530(tree: &Path) -> (String, String) {
     (
         "477 477:T537,486:T25 (repair r530)".to_owned(),
@@ -27,14 +27,14 @@ fn r530(tree: &Path) -> (String, String) {
     )
 }
 
-/// A stand-in builder that lives until killed, and the environment naming it.
+// A stand-in builder that lives until killed, and the environment naming it.
 fn stub(t: &Path) -> String {
     let stub = t.join("stub");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
     stub.to_string_lossy().into_owned()
 }
 
-/// The test's own started builder's group killed (fix.md, 468 T190: a pid its own spawn returned, above 1).
+// The test's own started builder's group killed (fix.md, 468 T190: a pid its own spawn returned, above 1).
 fn kill(pid: u32) {
     l7r_shared::signal::send(
         l7r_shared::signal::Target::Group(pid),

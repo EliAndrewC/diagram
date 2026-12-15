@@ -1,6 +1,6 @@
-//! What was spent beside the critical path (feature 451 T10, plan D7; FR-005): two agents overlapping one wait of the main session,
-//! the wait booked once on the critical path and each agent's span and tokens under its own task; a refused landing and a plan re-round
-//! as rework - each through the command's own reading (`booked`, then `tables`, then `render`).
+// What was spent beside the critical path (feature 451 T10, plan D7; FR-005): two agents overlapping one wait of the main session,
+// the wait booked once on the critical path and each agent's span and tokens under its own task; a refused landing and a plan re-round
+// as rework - each through the command's own reading (`booked`, then `tables`, then `render`).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use super::super::super::feature_report::tests::put;
 use super::super::{booked, render, tables};
 
-/// T06's plan review bundle, which a2 and a3 were dispatched on.
+// T06's plan review bundle, which a2 and a3 were dispatched on.
 const PLAN: &str = "/tmp/l7r-plan-delta/plan-901-s-T06/MANIFEST.md";
 
 fn at(hms: &str) -> String {
@@ -29,7 +29,7 @@ fn jsonl(lines: &[Value]) -> String {
     lines.iter().map(|l| l.to_string() + "\n").collect()
 }
 
-/// An assistant row of a subagent's transcript: its message id and usage.
+// An assistant row of a subagent's transcript: its message id and usage.
 fn usage(t: &str, id: &str, (fresh, cached, created, out): (u64, u64, u64, u64)) -> String {
     json!({"type": "assistant", "timestamp": at(t), "message": {"id": id, "usage": {
         "input_tokens": fresh, "cache_read_input_tokens": cached, "cache_creation_input_tokens": created, "output_tokens": out}}})
@@ -37,9 +37,9 @@ fn usage(t: &str, id: &str, (fresh, cached, created, out): (u64, u64, u64, u64))
         + "\n"
 }
 
-/// An assistant row carrying an advisor call, its usage as Claude Code wrote one (451 T69: `agent-a0234478442863bca.jsonl`'s
-/// `msg_011ChAbHEgmj2kXEyQ9QXkyb`, 2026-11-18): `iterations` the builder's own call, the advisor's (its `model` named), the builder's
-/// own again; the top level the builder's two summed, the advisor's in neither.
+// An assistant row carrying an advisor call, its usage as Claude Code wrote one (451 T69: `agent-a0234478442863bca.jsonl`'s
+// `msg_011ChAbHEgmj2kXEyQ9QXkyb`, 2026-11-18): `iterations` the builder's own call, the advisor's (its `model` named), the builder's
+// own again; the top level the builder's two summed, the advisor's in neither.
 fn advised(t: &str, id: &str) -> String {
     json!({"type": "assistant", "timestamp": at(t), "message": {"id": id, "model": "claude-opus-5-5", "usage": {
         "input_tokens": 4, "cache_creation_input_tokens": 10940, "cache_read_input_tokens": 50695, "output_tokens": 1852,
@@ -54,8 +54,8 @@ fn advised(t: &str, id: &str) -> String {
         + "\n"
 }
 
-/// Feature 901's log (`own`), feature 900's (`other`) and the session's transcripts (`files`, under `home/-proj`), read with no SINCE to
-/// 08:30, booked by start (`named`, as the command books) or by the mark, and rendered for `order`.
+// Feature 901's log (`own`), feature 900's (`other`) and the session's transcripts (`files`, under `home/-proj`), read with no SINCE to
+// 08:30, booked by start (`named`, as the command books) or by the mark, and rendered for `order`.
 fn report(
     tag: &str,
     own: &[Value],
@@ -67,7 +67,7 @@ fn report(
     report_since(tag, (own, other), files, (named, ""), order)
 }
 
-/// [`report`], its window opening at `since`.
+// [`report`], its window opening at `since`.
 fn report_since(
     tag: &str,
     (own, other): (&[Value], &[Value]),
@@ -104,10 +104,10 @@ fn report_since(
     render(&t, &order)
 }
 
-/// The window: a builder (a1, task T05, 20 min) and a plan review (a2, task T06, 10 min) launched in one turn and overlapping its wait;
-/// a second plan review of T06's plan (a3), its dispatch naming the same MANIFEST (T11: a re-round is a later round on one subject), whose
-/// start sits only in feature 900's log; a landing of T05 and T06 refused (`landed` false), and
-/// one that exited 3 with its ticks standing (`landed` true), which is no rework.
+// The window: a builder (a1, task T05, 20 min) and a plan review (a2, task T06, 10 min) launched in one turn and overlapping its wait;
+// a second plan review of T06's plan (a3), its dispatch naming the same MANIFEST (T11: a re-round is a later round on one subject), whose
+// start sits only in feature 900's log; a landing of T05 and T06 refused (`landed` false), and
+// one that exited 3 with its ticks standing (`landed` true), which is no rework.
 fn window() -> (Vec<Value>, Vec<Value>, Vec<(&'static str, String)>) {
     let own = vec![
         line("08:00:00", "UserPromptSubmit", &json!({"gm": true})),
@@ -191,7 +191,7 @@ fn window() -> (Vec<Value>, Vec<Value>, Vec<(&'static str, String)>) {
     (own, other, vec![("s/subagents/agent-a1.jsonl", a1)])
 }
 
-/// `text` holds `want`, the text shown where it does not.
+// `text` holds `want`, the text shown where it does not.
 fn has(text: &str, want: &str) {
     assert!(text.contains(want), "{want}\nnot in:\n{text}");
 }
@@ -289,9 +289,9 @@ fn a_landing_naming_no_tasks_and_a_row_naming_no_message_are_read_as_far_as_they
     assert_eq!((sums.len(), sums["a9"].out), (1, 7.0));
 }
 
-/// An agent's minutes are its spans inside the window: one started before `since` cut at it, one stopped after the window's end cut
-/// there, one started twice with no stop between counted once (the union of its spans), never twice, and one started after the window's
-/// end, its span empty, not counted.
+// An agent's minutes are its spans inside the window: one started before `since` cut at it, one stopped after the window's end cut
+// there, one started twice with no stop between counted once (the union of its spans), never twice, and one started after the window's
+// end, its span empty, not counted.
 #[test]
 fn an_agents_minutes_are_its_spans_inside_the_window_counted_once() {
     let start = |t: &str, aid: &str| {
@@ -332,11 +332,11 @@ fn an_agents_minutes_are_its_spans_inside_the_window_counted_once() {
     assert_eq!(text.matches("| a7 |").count(), 0);
 }
 
-/// A plan re-round is a later round of one review on one subject (T11; T10's plan review, 2026-11-21): the rounds table's key, a
-/// `spec-fidelity` dispatch's agent and the subject its MANIFEST names (`feature_report::tables::round_key`), booked to the task its line
-/// names, else the mark. Of T07's four `spec-fidelity` dispatches - its plan reviewed twice, a block bundle reviewed once, one with no
-/// manifest - one is a re-round, never every agent after the first; a quote-check's second round on its subject is no plan's re-round;
-/// the plan's third round, its line naming no task, goes to the mark, T05. The `all` row is the rounds table's own sum.
+// A plan re-round is a later round of one review on one subject (T11; T10's plan review, 2026-11-21): the rounds table's key, a
+// `spec-fidelity` dispatch's agent and the subject its MANIFEST names (`feature_report::tables::round_key`), booked to the task its line
+// names, else the mark. Of T07's four `spec-fidelity` dispatches - its plan reviewed twice, a block bundle reviewed once, one with no
+// manifest - one is a re-round, never every agent after the first; a quote-check's second round on its subject is no plan's re-round;
+// the plan's third round, its line naming no task, goes to the mark, T05. The `all` row is the rounds table's own sum.
 #[test]
 fn a_plan_re_round_is_a_later_round_of_one_review_on_one_subject() {
     let plan = "/tmp/l7r-plan-delta/plan-901-s-T07/MANIFEST.md";
@@ -430,11 +430,11 @@ fn a_plan_re_round_is_a_later_round_of_one_review_on_one_subject() {
     has(&text, "rework: 0 refused landings, 2 plan re-rounds");
 }
 
-/// An agent goes to the task its stop names - the agent's meta file, its launch's brief (D6) - before the one its start carries, which the
-/// hook filed by the clone's mark until 451 T53's `dispatches.rs` landed (2026-11-21T04:04:23Z): of the 165 agents the 451 log dispatched
-/// to 2026-11-21T04:10:44Z, 57 started under another task than their dispatch and their stop named (T15's plan reviews started under T18,
-/// T46's under T44), every one before that landing, and none of the 22 started after it that had stopped by 07:23Z, measured 2026-11-21
-/// (T11's plan section). An agent with no stop yet keeps its start's.
+// An agent goes to the task its stop names - the agent's meta file, its launch's brief (D6) - before the one its start carries, which the
+// hook filed by the clone's mark until 451 T53's `dispatches.rs` landed (2026-11-21T04:04:23Z): of the 165 agents the 451 log dispatched
+// to 2026-11-21T04:10:44Z, 57 started under another task than their dispatch and their stop named (T15's plan reviews started under T18,
+// T46's under T44), every one before that landing, and none of the 22 started after it that had stopped by 07:23Z, measured 2026-11-21
+// (T11's plan section). An agent with no stop yet keeps its start's.
 #[test]
 fn an_agent_goes_to_the_task_its_stop_names_before_the_mark_its_start_carries() {
     let own = [
@@ -483,11 +483,11 @@ fn an_agent_goes_to_the_task_its_stop_names_before_the_mark_its_start_carries() 
     );
 }
 
-/// A re-round inside the window is one whose key ANY earlier dispatch of the feature's log holds, inside the window or before SINCE (T11's
-/// plan review, 2026-11-21: "a second round run inside the window is rework done inside the window"). SINCE is 08:00: plan A's first
-/// round fell at 07:50 and its second at 08:05, one re-round; plan B's two rounds both fell before SINCE, none of the window's; plan C's
-/// first round is the window's own, none; plan D's first round fell at 07:53 and its second at 08:00:00, SINCE itself, inside the window
-/// by `load_all`'s cut (`t < since` is outside), one re-round.
+// A re-round inside the window is one whose key ANY earlier dispatch of the feature's log holds, inside the window or before SINCE (T11's
+// plan review, 2026-11-21: "a second round run inside the window is rework done inside the window"). SINCE is 08:00: plan A's first
+// round fell at 07:50 and its second at 08:05, one re-round; plan B's two rounds both fell before SINCE, none of the window's; plan C's
+// first round is the window's own, none; plan D's first round fell at 07:53 and its second at 08:00:00, SINCE itself, inside the window
+// by `load_all`'s cut (`t < since` is outside), one re-round.
 #[test]
 fn a_re_round_inside_the_window_counts_a_first_round_before_since() {
     let plan = |p: &str| format!("/tmp/l7r-plan-delta/plan-901-s-{p}/MANIFEST.md");
@@ -524,10 +524,10 @@ fn a_re_round_inside_the_window_counts_a_first_round_before_since() {
     has(&text, "| all | 0 | 0 | - | - | - | - | 0 | 2 | |");
 }
 
-/// An advisor call's own tokens beside the builder's (451 T69): an agent's `k tokens in` and `out` stay its own model calls' top level,
-/// and its advisor calls' `advisor_message` iterations, which no top level holds, are their own columns - from its transcript, each
-/// message id once (b1: m1's two rows counted once, m3 after the window not counted), else from its last stop's `adv` (b2, no
-/// transcript); a stop written before T69 carries no `adv`, its agent's advisor tokens uncounted (b3), not zero.
+// An advisor call's own tokens beside the builder's (451 T69): an agent's `k tokens in` and `out` stay its own model calls' top level,
+// and its advisor calls' `advisor_message` iterations, which no top level holds, are their own columns - from its transcript, each
+// message id once (b1: m1's two rows counted once, m3 after the window not counted), else from its last stop's `adv` (b2, no
+// transcript); a stop written before T69 carries no `adv`, its agent's advisor tokens uncounted (b3), not zero.
 #[test]
 fn an_advisor_calls_tokens_are_booked_beside_the_builders_own() {
     let own = [
@@ -605,8 +605,8 @@ fn an_advisor_calls_tokens_are_booked_beside_the_builders_own() {
     );
 }
 
-/// A usage row's time read raw first (462 T608): a row whose every `"timestamp":` lies outside the window, or is no text, is passed
-/// over unscanned; one a value inside the window or an escaped text leaves unsettled is read whole, its top-level time deciding.
+// A usage row's time read raw first (462 T608): a row whose every `"timestamp":` lies outside the window, or is no text, is passed
+// over unscanned; one a value inside the window or an escaped text leaves unsettled is read whole, its top-level time deciding.
 #[test]
 fn a_usage_row_outside_the_window_is_passed_over_by_its_raw_time() {
     let row = |top: Value, nested: Value, id: &str| {

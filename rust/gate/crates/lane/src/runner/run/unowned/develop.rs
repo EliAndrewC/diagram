@@ -1,25 +1,25 @@
-//! A FIRST-PASS ROW DEVELOP ANSWERS (477 T151; the round arbiter's ruling `ask:t151-hold-three-occurrences`): a snapshot batch's
-//! first pass refused on rows naming no change and no file of the batch - and no other row of the refusal naming a change of it
-//! ([`super::beside`]) - WAITS ON `develop` ([`WAIT`], `pending`): the runner stops as before, but no resume runs the frozen
-//! snapshot again, which no run can pass (`snapshot`'s doc, 464 T78). Once `develop`'s tip is past the snapshot - read at a
-//! resume and at each step's poll of the open batch - those rows' checks run ONCE on each tip ([`recheck`]: `make land`'s first pass
-//! alone, `L7R_LAND_FIRST_PASS`, over the refused attempt's set, in the lane's tree brought onto `origin/main` at that tip):
-//!
-//! - none of those checks refusing there, the batch ENDS, nothing landed or ejected, one [`REFORMED`] line naming the rows and
-//!   `develop`'s answering tip, and the next step forms the batch on a fresh snapshot of `develop`'s tip by itself - the hand route
-//!   lane-375 took (`ask:lane-375-plan-gate-answered-on-develop`), with no hold, no ask and no `make lane-end`;
-//! - refused there too (`refused`), it waits, no hand-in or start running it: the first such tip stops the runner with the
-//!   session's hold-and-ask as its fallback, and each later tip of `develop` is re-checked once - the row's own check is the
-//!   answer the T151 line names (the record gate's is `record-owed`), so the batch re-forms by itself on the first tip that answers;
-//! - the batch the one before it re-formed, refused so again (`rebuilt`: re-formed ONCE), waits the same way, each later tip
-//!   re-checked once, but a tip that answers it is not a second re-form: one `owed` line wakes the session (`answered`), which
-//!   ends it with `make lane-end`, and the wait is over.
-//!
-//! Each check is told by its row's unit up to its first `:` (`first-pass plan-gate.sh`), so a row whose words differ at the tip
-//! (another feature named) is the same check refusing. WHY: three batches were refused so and ended by hand under a ruling each -
-//! lane-292 (2026-12-07, 3 attempts and about 13 minutes by hand), lane-369 (2026-12-09, 8 attempts over about 100 minutes, 19
-//! changes and 10 hand-ins held off main) and lane-375 (2026-12-10, 2 attempts, 13 changes held) - each row answered on `develop`
-//! but unreachable from the frozen snapshot, and every hand-in restarting the runner into the same refusal.
+// A FIRST-PASS ROW DEVELOP ANSWERS (477 T151; the round arbiter's ruling `ask:t151-hold-three-occurrences`): a snapshot batch's
+// first pass refused on rows naming no change and no file of the batch - and no other row of the refusal naming a change of it
+// ([`super::beside`]) - WAITS ON `develop` ([`WAIT`], `pending`): the runner stops as before, but no resume runs the frozen
+// snapshot again, which no run can pass (`snapshot`'s doc, 464 T78). Once `develop`'s tip is past the snapshot - read at a
+// resume and at each step's poll of the open batch - those rows' checks run ONCE on each tip ([`recheck`]: `make land`'s first pass
+// alone, `L7R_LAND_FIRST_PASS`, over the refused attempt's set, in the lane's tree brought onto `origin/main` at that tip):
+//
+// - none of those checks refusing there, the batch ENDS, nothing landed or ejected, one [`REFORMED`] line naming the rows and
+//   `develop`'s answering tip, and the next step forms the batch on a fresh snapshot of `develop`'s tip by itself - the hand route
+//   lane-375 took (`ask:lane-375-plan-gate-answered-on-develop`), with no hold, no ask and no `make lane-end`;
+// - refused there too (`refused`), it waits, no hand-in or start running it: the first such tip stops the runner with the
+//   session's hold-and-ask as its fallback, and each later tip of `develop` is re-checked once - the row's own check is the
+//   answer the T151 line names (the record gate's is `record-owed`), so the batch re-forms by itself on the first tip that answers;
+// - the batch the one before it re-formed, refused so again (`rebuilt`: re-formed ONCE), waits the same way, each later tip
+//   re-checked once, but a tip that answers it is not a second re-form: one `owed` line wakes the session (`answered`), which
+//   ends it with `make lane-end`, and the wait is over.
+//
+// Each check is told by its row's unit up to its first `:` (`first-pass plan-gate.sh`), so a row whose words differ at the tip
+// (another feature named) is the same check refusing. WHY: three batches were refused so and ended by hand under a ruling each -
+// lane-292 (2026-12-07, 3 attempts and about 13 minutes by hand), lane-369 (2026-12-09, 8 attempts over about 100 minutes, 19
+// changes and 10 hand-ins held off main) and lane-375 (2026-12-10, 2 attempts, 13 changes held) - each row answered on `develop`
+// but unreachable from the frozen snapshot, and every hand-in restarting the runner into the same refusal.
 
 use std::path::Path;
 
@@ -35,20 +35,20 @@ use super::super::{
 use crate::attribute;
 use crate::log::{self, Batch};
 
-/// The lane log's event of a batch waiting on `develop` (its `state` `pending`, `refused` or `rebuilt`).
+// The lane log's event of a batch waiting on `develop` (its `state` `pending`, `refused` or `rebuilt`).
 pub const WAIT: &str = "develop-wait";
-/// The lane log's event of a batch ended to re-form on `develop`'s tip, which answered its rows.
+// The lane log's event of a batch ended to re-form on `develop`'s tip, which answered its rows.
 pub const REFORMED: &str = "reformed";
 const PENDING: &str = "pending";
 const REBUILT: &str = "rebuilt";
 const ANSWERED: &str = "answered";
 
-/// The check a row's unit names: its words up to the first `:` (`first-pass plan-gate.sh`).
+// The check a row's unit names: its words up to the first `:` (`first-pass plan-gate.sh`).
 fn check_of(unit: &str) -> &str {
     unit.split(':').next().unwrap_or(unit)
 }
 
-/// Whether batch `id` is the one the snapshot batch before it re-formed ([`REFORMED`]): it is not re-formed again.
+// Whether batch `id` is the one the snapshot batch before it re-formed ([`REFORMED`]): it is not re-formed again.
 pub(super) fn rebuilt(lines: &[Value], id: &str) -> bool {
     let snapshots: Vec<&str> = lines
         .iter()
@@ -63,12 +63,12 @@ pub(super) fn rebuilt(lines: &[Value], id: &str) -> bool {
     })
 }
 
-/// THE REFUSAL (the module's doc): batch `id`, frozen at `d`, refused at attempt `n` on `rows` (attempt file `at`) - its wait, the
-/// runner stopped.
-///
-/// # Errors
-///
-/// The stop's own, or a line that could not be written.
+// THE REFUSAL (the module's doc): batch `id`, frozen at `d`, refused at attempt `n` on `rows` (attempt file `at`) - its wait, the
+// runner stopped.
+//
+// # Errors
+//
+// The stop's own, or a line that could not be written.
 pub(in crate::runner::run) fn waits(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
@@ -89,13 +89,13 @@ pub(in crate::runner::run) fn waits(
     stopped(l, id, format!("{head} - the runner stopped, the batch open, nothing ejected, and it waits for develop to move past its snapshot: no resume runs the snapshot again, and each tip of develop past it runs those rows' checks once, the batch re-forming by itself on the first where they pass (477 T151): {at}"))
 }
 
-/// The session's hold-and-ask, the route a wait falls back to.
+// The session's hold-and-ask, the route a wait falls back to.
 fn hold_and_ask(id: &str) -> String {
     format!("the session's hold-and-ask - `make arbiter-ask` with this line, then `make lane-end BATCH={id}` on its ruling")
 }
 
-/// Whether open batch `b` waits on `develop` (the module's doc): its last [`WAIT`] line, where it has one and no change was asked
-/// ejected after it - the session's ruling acted on (`make lane-eject`, 477 T146), which the batch's next run carries out.
+// Whether open batch `b` waits on `develop` (the module's doc): its last [`WAIT`] line, where it has one and no change was asked
+// ejected after it - the session's ruling acted on (`make lane-eject`, 477 T146), which the batch's next run carries out.
 fn state(b: &Batch) -> Option<&Value> {
     let at = b.lines.iter().rposition(|x| x["event"] == WAIT)?;
     let asked = b.lines[at..]
@@ -104,17 +104,17 @@ fn state(b: &Batch) -> Option<&Value> {
     (!asked).then(|| &b.lines[at])
 }
 
-/// Whether open batch `b` waits on `develop`: no attempt of it runs.
+// Whether open batch `b` waits on `develop`: no attempt of it runs.
 pub(in crate::runner::run) fn held(b: &Batch) -> bool {
     state(b).is_some()
 }
 
-/// THE POLL of open batch `b` (a resume's, a step's; the lane's tree's lock the caller's): a wait not yet `answered` whose `develop` tip is
-/// past its snapshot and the tip last re-checked, re-checked once there; true where it was.
-///
-/// # Errors
-///
-/// `develop` unreadable, the re-check's own, the stop, or a line that could not be written.
+// THE POLL of open batch `b` (a resume's, a step's; the lane's tree's lock the caller's): a wait not yet `answered` whose `develop` tip is
+// past its snapshot and the tip last re-checked, re-checked once there; true where it was.
+//
+// # Errors
+//
+// `develop` unreadable, the re-check's own, the stop, or a line that could not be written.
 pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(wait) = state(b).filter(|x| x["state"] != ANSWERED) else {
         return Ok(false);
@@ -173,7 +173,7 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
     stopped(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(&tip), hold_and_ask(&b.id)))
 }
 
-/// The set of batch `b`'s refused attempt (its last `run` line's), as the pool's log's hand-ins.
+// The set of batch `b`'s refused attempt (its last `run` line's), as the pool's log's hand-ins.
 fn set_of(l: &Lane, b: &Batch) -> Vec<HandIn> {
     let all = all_hand_ins(l.common);
     let last = b.lines.iter().rev().find(|x| x["event"] == "run");
@@ -185,9 +185,9 @@ fn set_of(l: &Lane, b: &Batch) -> Vec<HandIn> {
         .collect()
 }
 
-/// THE RE-CHECK (the module's doc): `make land`'s first pass alone over `set`, in the lane's tree brought onto `origin/main` at
-/// `tip` - whether none of `rows`' checks refused there, and its attempt file. A tip that does not merge clean, or a first pass that
-/// ended with no exit code or with no row read, is refused.
+// THE RE-CHECK (the module's doc): `make land`'s first pass alone over `set`, in the lane's tree brought onto `origin/main` at
+// `tip` - whether none of `rows`' checks refused there, and its attempt file. A tip that does not merge clean, or a first pass that
+// ended with no exit code or with no row read, is refused.
 fn recheck(
     l: &Lane,
     id: &str,
@@ -214,7 +214,7 @@ fn recheck(
     Ok((read && !still, at))
 }
 
-/// `make land`'s first pass alone over `todo` in `tree`, into `out`: its exit code, -1 where it has none.
+// `make land`'s first pass alone over `todo` in `tree`, into `out`: its exit code, -1 where it has none.
 fn first_pass(
     tree: &Path,
     id: &str,

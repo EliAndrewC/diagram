@@ -1,5 +1,5 @@
-//! The audit over one small tree holding a case of every section and every rule: a citer live, history, an open and a closed task's
-//! line, the excluded file itself, a sibling's link, a binary record and a symbolic link naming a page, a tracked file gone from disk.
+// The audit over one small tree holding a case of every section and every rule: a citer live, history, an open and a closed task's
+// line, the excluded file itself, a sibling's link, a binary record and a symbolic link naming a page, a tracked file gone from disk.
 
 use std::path::Path;
 

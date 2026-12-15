@@ -1,6 +1,6 @@
-//! The correctness tier's runner (feature 461 T135, plan D20): its own lock and stop request, a start with no tiers' branches that
-//! starts nothing, the start and both stops of a real detached process, its loop's ends, `make lane`'s lines, and the lane's wake
-//! blind to its `start` and `stop` lines.
+// The correctness tier's runner (feature 461 T135, plan D20): its own lock and stop request, a start with no tiers' branches that
+// starts nothing, the start and both stops of a real detached process, its loop's ends, `make lane`'s lines, and the lane's wake
+// blind to its `start` and `stop` lines.
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ use crate::snapshot::{lines, TIER};
 
 const WAIT_S: f64 = 3.0;
 
-/// `make lane`'s lines of the tier, each branch's tip read as `make lane`'s one `for-each-ref` reads it: its commit, or none.
+// `make lane`'s lines of the tier, each branch's tip read as `make lane`'s one `for-each-ref` reads it: its commit, or none.
 fn status(common: &Path) -> String {
     super::status(common, &|r| {
         crate::lane::git(common, &["rev-parse", "-q", "--verify", &snapshot_ref(r)])
@@ -29,7 +29,7 @@ struct World {
     common: PathBuf,
 }
 
-/// A clone one directory down; with `branches`, `staging`, `develop` and `origin/main` at its one commit.
+// A clone one directory down; with `branches`, `staging`, `develop` and `origin/main` at its one commit.
 fn world(tag: &str, branches: bool) -> World {
     let dir = l7r_shared::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
@@ -55,8 +55,8 @@ fn world(tag: &str, branches: bool) -> World {
     }
 }
 
-/// A stand-in for the launcher run as the tier's runner: `$5` is the common directory ([`argv`]); it takes the tier's lock and
-/// holds it, reading no stop request.
+// A stand-in for the launcher run as the tier's runner: `$5` is the common directory ([`argv`]); it takes the tier's lock and
+// holds it, reading no stop request.
 fn fake_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-fake.sh");
     l7r_gate_core::write_executable(
@@ -193,7 +193,7 @@ fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     assert!(said.stderr.contains("check-stop-request"));
 }
 
-/// The loop driven on a clock of its own: `steps` answered in turn, then false.
+// The loop driven on a clock of its own: `steps` answered in turn, then false.
 fn drive(
     w: &World,
     steps: Vec<Result<bool, String>>,
@@ -281,7 +281,7 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
     );
 }
 
-/// The lock handed down by the image this one replaced (461 T184) is adopted: the runner works under it and lets it go at its end.
+// The lock handed down by the image this one replaced (461 T184) is adopted: the runner works under it and lets it go at its end.
 #[test]
 fn the_detached_runner_adopts_the_lock_handed_down() {
     use std::os::fd::IntoRawFd as _;
@@ -360,7 +360,7 @@ fn the_lane_s_wake_reads_none_of_the_tier_s_lines() {
     assert_eq!(crate::wake::lane_only(all.clone()), all[..1]);
 }
 
-/// A stand-in runner that ignores TERM (`trap '' TERM`, kept across its `exec`) and holds the tier's lock.
+// A stand-in runner that ignores TERM (`trap '' TERM`, kept across its `exec`) and holds the tier's lock.
 fn deaf_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-deaf.sh");
     l7r_gate_core::write_executable(
@@ -370,7 +370,7 @@ fn deaf_launcher(dir: &Path) -> PathBuf {
     exe
 }
 
-/// A stand-in runner that holds the tier's lock until its stop request is left, then ends.
+// A stand-in runner that holds the tier's lock until its stop request is left, then ends.
 fn heeding_launcher(dir: &Path) -> PathBuf {
     let exe = dir.join("l7r-gate-heeds.sh");
     l7r_gate_core::write_executable(
@@ -424,8 +424,8 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
     );
 }
 
-/// 468 T99: a repair builder the runner started (its tier `owed` line moved, its tree named) that still runs counts as work, so the
-/// runner does not idle out under it - it is there to wake the coordinator if the builder ends with nothing handed in.
+// 468 T99: a repair builder the runner started (its tier `owed` line moved, its tree named) that still runs counts as work, so the
+// runner does not idle out under it - it is there to wake the coordinator if the builder ends with nothing handed in.
 #[test]
 fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
     use l7r_shared::lane_wake::agent::{ENV, LOG, MOVED, PID};

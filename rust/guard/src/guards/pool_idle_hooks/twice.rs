@@ -1,14 +1,14 @@
-//! ONE TIER-CYCLE A BATCH (477 T216): an `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
-//! `PreToolUse` where the lane already has that batch's review or fix-up check in hand - the batch's last `owed` line carrying a
-//! bundle (the prompt's `BUNDLE=` where it names one, so a review and its fix-up's check are told apart) was MOVED by the lane's
-//! runner and its agent still lives (`shared::lane_wake::agent::lives`), or its reply is recorded (`owed::replied`). The refusal
-//! names the runner's agent (pid and output) or the record. WHY: on 2026-12-08 the runner's tier-cycle for lane-331 (17:56:14Z,
-//! spec-fidelity 870 s) and the session's own (993 s, 6.95M tokens in) both reviewed the batch and recorded it (findings.jsonl
-//! 18:11:01Z f398-f403, 18:18:15Z f404), the second overwriting `lane-331.reply.md`.
-//!
-//! IT PASSES: an ended runner agent with no reply recorded (the runner's sweep writes the line again unmoved, which wakes the session:
-//! its dispatch is then the one asked), a line the runner did not move, another agent type, a prompt naming no batch or one with no
-//! bundle line. THE ESCAPE: `TIER_CYCLE_OK: <why, two words or more>` in the prompt (`shared::escape`), recorded.
+// ONE TIER-CYCLE A BATCH (477 T216): an `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
+// `PreToolUse` where the lane already has that batch's review or fix-up check in hand - the batch's last `owed` line carrying a
+// bundle (the prompt's `BUNDLE=` where it names one, so a review and its fix-up's check are told apart) was MOVED by the lane's
+// runner and its agent still lives (`shared::lane_wake::agent::lives`), or its reply is recorded (`owed::replied`). The refusal
+// names the runner's agent (pid and output) or the record. WHY: on 2026-12-08 the runner's tier-cycle for lane-331 (17:56:14Z,
+// spec-fidelity 870 s) and the session's own (993 s, 6.95M tokens in) both reviewed the batch and recorded it (findings.jsonl
+// 18:11:01Z f398-f403, 18:18:15Z f404), the second overwriting `lane-331.reply.md`.
+//
+// IT PASSES: an ended runner agent with no reply recorded (the runner's sweep writes the line again unmoved, which wakes the session:
+// its dispatch is then the one asked), a line the runner did not move, another agent type, a prompt naming no batch or one with no
+// bundle line. THE ESCAPE: `TIER_CYCLE_OK: <why, two words or more>` in the prompt (`shared::escape`), recorded.
 // GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
 
 use std::path::Path;
@@ -26,27 +26,27 @@ use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The escape token, in the dispatch's prompt.
+// The escape token, in the dispatch's prompt.
 const TOKEN: &str = "TIER_CYCLE_OK";
 
 static BATCH: LazyLock<Regex> = LazyLock::new(|| re(r"\bBATCH=([^\s`]+)"));
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"\bBUNDLE=([^\s`]+)"));
 
-/// The first capture of `pattern` in `text`.
+// The first capture of `pattern` in `text`.
 fn named(pattern: &Regex, text: &str) -> Option<String> {
     let caps = pattern.captures(text).ok()??;
     caps.get(1).map(|m| m.as_str().to_owned())
 }
 
-/// What the lane already has in hand for a batch's owed line: its runner's agent at work, or the reply recorded.
+// What the lane already has in hand for a batch's owed line: its runner's agent at work, or the reply recorded.
 #[derive(Debug, PartialEq, Eq)]
 enum Held {
     Running { pid: u64, log: String },
     Recorded,
 }
 
-/// The lane's hold, under `common` (`proc` its `/proc`), on batch `batch`'s last `owed` line carrying a bundle - `bundle`'s where
-/// one is named - and that line's work (a review, or a fix-up check where it names its commit).
+// The lane's hold, under `common` (`proc` its `/proc`), on batch `batch`'s last `owed` line carrying a bundle - `bundle`'s where
+// one is named - and that line's work (a review, or a fix-up check where it names its commit).
 fn held(
     common: &Path,
     proc: &Path,
@@ -80,7 +80,7 @@ fn held(
     })
 }
 
-/// The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it dispatches a second tier-cycle.
+// The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it dispatches a second tier-cycle.
 pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     let input = event.input.get("tool_input");
     let kind = input.map_or("", |t| field(t, "subagent_type"));
@@ -120,7 +120,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     }
 }
 
-/// The refusal of a second tier-cycle for `batch`'s `work`, already `hold`.
+// The refusal of a second tier-cycle for `batch`'s `work`, already `hold`.
 fn refusal(batch: &str, work: &str, hold: &Held) -> String {
     let why = match hold {
         Held::Running { pid, log } => format!(

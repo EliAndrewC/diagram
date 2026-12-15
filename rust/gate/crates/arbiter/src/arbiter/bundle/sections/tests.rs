@@ -1,6 +1,6 @@
-//! The arbiter bundle's sections, each on a scratch repository.
+// The arbiter bundle's sections, each on a scratch repository.
 
-/// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
+// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
 fn own(root: &std::path::Path) -> l7r_shared::env::Rooted {
     l7r_shared::env::Rooted::with(root.to_path_buf(), &[])
 }
@@ -343,7 +343,7 @@ fn evidence_pool_and_claims() {
     );
     assert!(pool_unstated("does the route regress the maps?", &[b]).is_empty());
     // the claims the section reads, a Rust file's (the stub runner's `.py` units left with the engine's Python, feature 449 T158)
-    put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    /// Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n\n/// Research: o - GUESS: about 3 households\npub fn other() {}\n\n/// Research: t - CONVENTION: nothing named\npub struct Third;\n");
+    put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    // Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n\n// Research: o - GUESS: about 3 households\npub fn other() {}\n\n// Research: t - CONVENTION: nothing named\npub struct Third;\n");
     put(
         &root,
         "docs/generated/claims-index.json",
@@ -394,13 +394,13 @@ fn the_sections_rare_paths() {
     let e = root.join("e.txt").to_string_lossy().into_owned();
     evidence_section(&out, std::slice::from_ref(&e)).unwrap();
     assert!(evidence_section(&out, &[e]).unwrap()[0].contains("e-2.txt"));
-    put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    /// Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n");
+    put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    // Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n");
     let got = claims_section(&root, &["the ROUND_CAP of it".to_owned()]).unwrap();
     assert!(got[0].contains("ROUND_CAP"), "{got:?}");
 }
 
-/// RED FIRST (451 T275): the pair guard counts a unit's rounds in the clone's `review-rounds.json`, in its common git directory; a
-/// linked worktree's `.git` is a file, so joined onto it the counter was never read and the bundle carried no round count.
+// RED FIRST (451 T275): the pair guard counts a unit's rounds in the clone's `review-rounds.json`, in its common git directory; a
+// linked worktree's `.git` is a file, so joined onto it the counter was never read and the bundle carried no round count.
 #[test]
 fn a_linked_worktree_reads_the_clones_round_counter() {
     let root = scratch("arbiter-counters-linked");

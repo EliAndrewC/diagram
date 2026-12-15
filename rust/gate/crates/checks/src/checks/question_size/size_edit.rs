@@ -1,19 +1,19 @@
-//! A size edit never changes a claim (feature 451 T184; the GM 2026-11-23, request.md "the convergence talk": *"no edit to
-//! maintain entry size should ever be substantive"*). The 2026-11-23 cuts of 0009 and 0059 under the cap (cce80ca436)
-//! dropped a quantifier, a body's restatement of its source and a source's term; a page over its limit is split, never cut.
-//!
-//! A SIZE EDIT is a change to a page whose prose (the one measure of the cap and `make question-sizes`, 451 T238) was over its
-//! limit before it, or that the words it removed would put back over it -the add-then-trim of one session included, which a test of "the page shrank" would miss. Of such an edit the
-//! CLAIM-BEARING tokens of every block it changed must still stand: a number, a label, a quoted passage and a proper name
-//! anywhere on the page or on a page it now links to (a split's new page), a negation or qualifier in the block itself (a
-//! "not" or an "every" stands somewhere on any page, so page-wide it would excuse every cut).
+// A size edit never changes a claim (feature 451 T184; the GM 2026-11-23, request.md "the convergence talk": *"no edit to
+// maintain entry size should ever be substantive"*). The 2026-11-23 cuts of 0009 and 0059 under the cap (cce80ca436)
+// dropped a quantifier, a body's restatement of its source and a source's term; a page over its limit is split, never cut.
+//
+// A SIZE EDIT is a change to a page whose prose (the one measure of the cap and `make question-sizes`, 451 T238) was over its
+// limit before it, or that the words it removed would put back over it -the add-then-trim of one session included, which a test of "the page shrank" would miss. Of such an edit the
+// CLAIM-BEARING tokens of every block it changed must still stand: a number, a label, a quoted passage and a proper name
+// anywhere on the page or on a page it now links to (a split's new page), a negation or qualifier in the block itself (a
+// "not" or an "every" stands somewhere on any page, so page-wide it would excuse every cut).
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-/// What makes a token claim-bearing.
+// What makes a token claim-bearing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Kind {
     Number,
@@ -35,7 +35,7 @@ impl Kind {
     }
 }
 
-/// A claim-bearing token a changed block held that the page no longer does.
+// A claim-bearing token a changed block held that the page no longer does.
 #[derive(Debug)]
 pub(super) struct Lost {
     pub(super) block: String,
@@ -43,7 +43,7 @@ pub(super) struct Lost {
     pub(super) token: String,
 }
 
-/// The negations, quantifiers, frequencies and hedges whose loss changes what a sentence claims.
+// The negations, quantifiers, frequencies and hedges whose loss changes what a sentence claims.
 const QUALIFIERS: [&str; 35] = [
     "not",
     "no",
@@ -104,13 +104,13 @@ fn all<'r, 't>(pattern: &'r Regex, text: &'t str) -> impl Iterator<Item = &'t st
         .map(|m| m.as_str())
 }
 
-/// A block's words as a reader meets them: no footnote marks, comments or tags.
+// A block's words as a reader meets them: no footnote marks, comments or tags.
 pub(super) fn text(block: &str) -> String {
     let bare = SUP.replace_all(block, "");
     TAG.replace_all(&bare, " ").into_owned()
 }
 
-/// A page's blocks: the record writes one `<p>`, `<li>` or heading per line.
+// A page's blocks: the record writes one `<p>`, `<li>` or heading per line.
 pub(super) fn blocks(page: &str) -> Vec<&str> {
     page.lines()
         .map(str::trim)
@@ -155,7 +155,7 @@ fn words(block: &str) -> BTreeMap<String, usize> {
     counts
 }
 
-/// The block of `pool` most like `old` by shared words: where a changed block's words went.
+// The block of `pool` most like `old` by shared words: where a changed block's words went.
 fn nearest<'p>(old: &str, pool: &[&'p str]) -> &'p str {
     let mine = words(old);
     let score = |b: &str| {
@@ -183,7 +183,7 @@ fn heading(block: &str) -> String {
     t.chars().take(70).collect()
 }
 
-/// The claim-bearing tokens the change from `old` to `new` dropped, `linked` the pages `new` now points to.
+// The claim-bearing tokens the change from `old` to `new` dropped, `linked` the pages `new` now points to.
 pub(super) fn lost(old: &str, new: &str, linked: &[String]) -> Vec<Lost> {
     let mut pool: Vec<&str> = blocks(new);
     for page in linked {
@@ -220,7 +220,7 @@ pub(super) fn lost(old: &str, new: &str, linked: &[String]) -> Vec<Lost> {
     out
 }
 
-/// The bytes of the words the change removed: each changed block's words its nearest new block no longer holds.
+// The bytes of the words the change removed: each changed block's words its nearest new block no longer holds.
 pub(super) fn removed_bytes(old: &str, new: &str) -> usize {
     let pool = blocks(new);
     changed(old, &pool)
@@ -235,7 +235,7 @@ pub(super) fn removed_bytes(old: &str, new: &str) -> usize {
         .sum()
 }
 
-/// Was the change made to fit the limit: the page's prose over it before, or the removed words putting it back over?
+// Was the change made to fit the limit: the page's prose over it before, or the removed words putting it back over?
 pub(super) const fn is_size_edit(
     old_prose: usize,
     new_prose: usize,

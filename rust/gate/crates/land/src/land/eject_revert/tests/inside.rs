@@ -1,8 +1,8 @@
-//! THE TICK INSIDE THE EJECTED COMMIT (486 T08, plan D4; spec US1 scenario 4, FR-004, SC-004, edge case 2): once the hand-in carries
-//! its task's tick (486 T05), the change an eject reverts holds the tick itself - its box, its archive move, its plan section's move
-//! and the fix's `done` row - and the revert keeps the record as the tip has it ([`super::super::kept`]), so before this the box
-//! stood ticked over reverted work. The tick inside the change is taken back as a tick after it is, in the one revert commit, the
-//! rest of the record (a later filing) kept; on `staging` before its promotion and on `develop` after it.
+// THE TICK INSIDE THE EJECTED COMMIT (486 T08, plan D4; spec US1 scenario 4, FR-004, SC-004, edge case 2): once the hand-in carries
+// its task's tick (486 T05), the change an eject reverts holds the tick itself - its box, its archive move, its plan section's move
+// and the fix's `done` row - and the revert keeps the record as the tip has it ([`super::super::kept`]), so before this the box
+// stood ticked over reverted work. The tick inside the change is taken back as a tick after it is, in the one revert commit, the
+// rest of the record (a later filing) kept; on `staging` before its promotion and on `develop` after it.
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::eject;
@@ -21,7 +21,7 @@ const DONE_ROW: &str =
 const HEAD: &str = "# Plan\n\n## Decisions\n\nD1 a decision.\n\n";
 const T2: &str = "### T2 c\n\nT2's plan.\n\n";
 
-/// The world after T2's hand-in carrying its work and its tick in one commit, then a later filing (T4) on `staging`: the change.
+// The world after T2's hand-in carrying its work and its tick in one commit, then a later filing (T4) on `staging`: the change.
 fn handed(tag: &str) -> (World, String) {
     let w = World::new(
         tag,

@@ -1,7 +1,7 @@
-//! 451 T193: A BUILDER WAITING ON A WATCH THAT NEVER FIRES IS SEEN AND WOKEN (the GM 2026-11-23: "I don't see any work happening").
-//! Today's shape: 451 T184's builder (`a676c53072fd7258b`) ended its turn at 20:27:39Z waiting on its Monitor `bx5gtybg3`; the watch
-//! ended at 20:39 and the Stop's `background_tasks` stopped naming it, but its notice reached the builder's transcript only after the
-//! coordinator's message at 21:35, and the idle check stayed silent under 451's hold ("451 starts no new task").
+// 451 T193: A BUILDER WAITING ON A WATCH THAT NEVER FIRES IS SEEN AND WOKEN (the GM 2026-11-23: "I don't see any work happening").
+// Today's shape: 451 T184's builder (`a676c53072fd7258b`) ended its turn at 20:27:39Z waiting on its Monitor `bx5gtybg3`; the watch
+// ended at 20:39 and the Stop's `background_tasks` stopped naming it, but its notice reached the builder's transcript only after the
+// coordinator's message at 21:35, and the idle check stayed silent under 451's hold ("451 starts no new task").
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -14,8 +14,8 @@ use super::super::stalls::{stalled, STALL_SECS};
 use super::super::{idle_check, idle_check_with, status, Procs};
 use super::{append, common, notice, own, world, WAITING};
 
-/// The builder's own transcript: its Monitor launched (the tool's own record, `{"taskId": ..., "timeoutMs": ...}`), its turn ended
-/// on its last line.
+// The builder's own transcript: its Monitor launched (the tool's own record, `{"taskId": ..., "timeoutMs": ...}`), its turn ended
+// on its last line.
 fn builder(tr: &Path, id: &str, watch: &str) {
     own(
         tr,
@@ -34,12 +34,12 @@ fn builder(tr: &Path, id: &str, watch: &str) {
     );
 }
 
-/// Agent `id`'s own transcript and meta, last written `ago` seconds before now.
+// Agent `id`'s own transcript and meta, last written `ago` seconds before now.
 fn age(tr: &Path, id: &str, ago: u64) {
     aged(tr, id, Duration::from_secs(ago));
 }
 
-/// [`age`], by any length of time.
+// [`age`], by any length of time.
 fn aged(tr: &Path, id: &str, ago: Duration) {
     let dir = tr.with_extension("").join("subagents");
     let at = SystemTime::now() - ago;
@@ -60,9 +60,9 @@ fn meta(tr: &Path, id: &str, description: &str) {
     .unwrap();
 }
 
-/// Today's shape, red before T193: a held feature, the Stop's list empty after the watch ended, the builder's last word an interim
-/// notice and its transcript silent past the bound - the idle check names it, with its last line and the wake command, through the
-/// hold; said once while unchanged.
+// Today's shape, red before T193: a held feature, the Stop's list empty after the watch ended, the builder's last word an interim
+// notice and its transcript silent past the bound - the idle check names it, with its last line and the wake command, through the
+// hold; said once while unchanged.
 #[test]
 fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
     let (_dir, c, tr) = world("stalled", "no");
@@ -107,8 +107,8 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
     crate::env::unset("SET_DOWN_ROOT");
 }
 
-/// An agent with live work, or one whose transcript moved within the bound, is never named; nor one the Stop lists itself, one that
-/// ended, or a shell. A child the harness lists, or a child whose transcript moves, is its parent's live work.
+// An agent with live work, or one whose transcript moved within the bound, is never named; nor one the Stop lists itself, one that
+// ended, or a shell. A child the harness lists, or a child whose transcript moves, is its parent's live work.
 #[test]
 fn only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled() {
     let (_dir, c, tr) = world("stall-rules", "no");
@@ -204,8 +204,8 @@ fn only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled() {
     );
 }
 
-/// The idle check with a run listed still looks for a stalled agent (a builder may sit stuck while another works), but names no
-/// open task; with no list at all (a harness before the field) live work cannot be told, and no agent is named.
+// The idle check with a run listed still looks for a stalled agent (a builder may sit stuck while another works), but names no
+// open task; with no list at all (a harness before the field) live work cannot be told, and no agent is named.
 #[test]
 fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     let (_dir, c, tr) = world("stall-listed", "no");
@@ -252,23 +252,23 @@ fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     crate::env::unset("SET_DOWN_ROOT");
 }
 
-/// A stand-in process table: the writers each look sees, in turn (the last repeated), and the dead-producer waiters. Its clock is a
-/// stand-in too (451 T339): a wait asked of it is noted and passes at once, the time it tells moved on by that much.
+// A stand-in process table: the writers each look sees, in turn (the last repeated), and the dead-producer waiters. Its clock is a
+// stand-in too (451 T339): a wait asked of it is noted and passes at once, the time it tells moved on by that much.
 pub(super) struct Table {
     looks: Vec<Option<HashMap<String, Vec<u32>>>>,
     seen: Cell<usize>,
     stale: Vec<(u32, String)>,
-    /// The live command lines, each with its pid.
+    // The live command lines, each with its pid.
     cmds: Vec<(u32, String)>,
-    /// When the table was made, by the machine's clock.
+    // When the table was made, by the machine's clock.
     made: Instant,
-    /// Each wait the idle check asked for, in order.
+    // Each wait the idle check asked for, in order.
     pub(super) waits: RefCell<Vec<Duration>>,
-    /// What happens while a wait passes, given the whole time waited so far.
+    // What happens while a wait passes, given the whole time waited so far.
     meanwhile: Box<dyn Fn(Duration)>,
 }
 
-/// The waits past which a stand-in clock fails its test: a check that never stops looking must fail, not spin (a CONVENTION).
+// The waits past which a stand-in clock fails its test: a check that never stops looking must fail, not spin (a CONVENTION).
 const MOST_WAITS: usize = 50;
 
 impl Table {
@@ -284,12 +284,12 @@ impl Table {
         }
     }
 
-    /// The whole time waited so far.
+    // The whole time waited so far.
     fn waited(&self) -> Duration {
         self.waits.borrow().iter().sum()
     }
 
-    /// This table, `meanwhile` happening while each of its waits passes.
+    // This table, `meanwhile` happening while each of its waits passes.
     pub(super) fn meanwhile(mut self, meanwhile: impl Fn(Duration) + 'static) -> Self {
         self.meanwhile = Box::new(meanwhile);
         self
@@ -339,17 +339,17 @@ pub(super) fn table(looks: &[&[(&str, u32)]], stale: &[(u32, &str)]) -> Table {
     )
 }
 
-/// [`table`], with live command lines.
+// [`table`], with live command lines.
 fn running(mut t: Table, cmds: &[(u32, &str)]) -> Table {
     t.cmds = cmds.iter().map(|(p, c)| (*p, (*c).to_owned())).collect();
     t
 }
 
-/// T184's watch `bx5gtybg3` as the harness ran it: a Monitor, listed as a `shell` (451's event log, 2026-11-23), its command line.
+// T184's watch `bx5gtybg3` as the harness ran it: a Monitor, listed as a `shell` (451's event log, 2026-11-23), its command line.
 const WATCH: &str = "until grep -q '^ALL DONE' /c/.git/page-session.log; do sleep 60; done";
 const WATCH_LINE: &str = "/bin/bash -c eval 'until grep -q '\"'\"'^ALL DONE'\"'\"' /c/.git/page-session.log; do sleep 60; done' < /dev/null";
 
-/// One builder of 385 T02 waiting on its own shell `bx5`, silent `ago` seconds.
+// One builder of 385 T02 waiting on its own shell `bx5`, silent `ago` seconds.
 fn waiting_builder(tr: &Path, ago: u64) {
     append(tr, r#"{"toolUseResult": {"agentId": "a676"}}"#);
     builder(tr, "a676", "bx5");
@@ -358,12 +358,12 @@ fn waiting_builder(tr: &Path, ago: u64) {
     age(tr, "a676", ago);
 }
 
-/// Today's shape, red before the re-read (MODE 4 D12, the gap audit's item 2): the Stop listed the builder's watch - T184's
-/// `bx5gtybg3`, a Monitor the harness lists as a `shell`, its stream a pipe - alive then; it ended while the idle check waited, and no
-/// Stop came after. The list read at the Stop said the builder had live work, so it was never named (HEAD's reading, the opening
-/// assertion); read again after the wait - no process writes its file, none runs its command - the watch has ended, and the builder
-/// is named. While its command still runs, or a shell still writes its file, it is live; a command too short to tell, or a table that
-/// cannot be read, keeps the entry; an entry typed `monitor` is read the same way.
+// Today's shape, red before the re-read (MODE 4 D12, the gap audit's item 2): the Stop listed the builder's watch - T184's
+// `bx5gtybg3`, a Monitor the harness lists as a `shell`, its stream a pipe - alive then; it ended while the idle check waited, and no
+// Stop came after. The list read at the Stop said the builder had live work, so it was never named (HEAD's reading, the opening
+// assertion); read again after the wait - no process writes its file, none runs its command - the watch has ended, and the builder
+// is named. While its command still runs, or a shell still writes its file, it is live; a command too short to tell, or a table that
+// cannot be read, keeps the entry; an entry typed `monitor` is read the same way.
 #[test]
 fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop() {
     let (_dir, c, tr) = world("stall-reread", "no");
@@ -421,11 +421,11 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
     crate::env::unset("SET_DOWN_ROOT");
 }
 
-/// While it waits (`L7R_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
-/// `L7R_IDLE_RECHECK_SECS` while a builder's own run still goes - so a watch that ends after the first look, or a builder that goes
-/// quiet as the session's last Stop is written, is named with no Stop after; a turn of the session's own during the wait silences it,
-/// and past the budget a run still going is handed on (451 T201). The seconds are a stand-in clock's (451 T339, [`Table`]): each
-/// wait is read as asked, and none is waited.
+// While it waits (`L7R_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
+// `L7R_IDLE_RECHECK_SECS` while a builder's own run still goes - so a watch that ends after the first look, or a builder that goes
+// quiet as the session's last Stop is written, is named with no Stop after; a turn of the session's own during the wait silences it,
+// and past the budget a run still going is handed on (451 T201). The seconds are a stand-in clock's (451 T339, [`Table`]): each
+// wait is read as asked, and none is waited.
 #[test]
 fn the_idle_check_looks_again_until_its_budget() {
     let secs = |waits: &[u64]| -> Vec<Duration> {
@@ -522,9 +522,9 @@ fn the_idle_check_looks_again_until_its_budget() {
     }
 }
 
-/// The gap audit's item 1: a page session's runner that dies never writes `ALL DONE`, so the wait it printed spins for good. A listed
-/// shell whose writer waits on a dead producer is named, with the file and the stop command, once - and is no live work, so the
-/// builder it held reads as stalled beside it. A dead-producer waiter that is not this session's listed shell is not named.
+// The gap audit's item 1: a page session's runner that dies never writes `ALL DONE`, so the wait it printed spins for good. A listed
+// shell whose writer waits on a dead producer is named, with the file and the stop command, once - and is no live work, so the
+// builder it held reads as stalled beside it. A dead-producer waiter that is not this session's listed shell is not named.
 #[test]
 fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
     let (_dir, c, tr) = world("stall-waiter", "no");
@@ -561,8 +561,8 @@ fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
     crate::env::unset("SET_DOWN_ROOT");
 }
 
-/// MODE 4 D10b (FR-006): a builder past the context cap is resumed only by a fresh dispatch from its handoff, so its line says that
-/// and no `SendMessage`.
+// MODE 4 D10b (FR-006): a builder past the context cap is resumed only by a fresh dispatch from its handoff, so its line says that
+// and no `SendMessage`.
 #[test]
 fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     let (_dir, c, tr) = world("stall-capped", "no");
@@ -593,7 +593,7 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     crate::env::unset("SET_DOWN_ROOT");
 }
 
-/// Both waits sit under the Idle hook entry's timeout, with a minute for the reads (451 T193): the harness kills a hook past it.
+// Both waits sit under the Idle hook entry's timeout, with a minute for the reads (451 T193): the harness kills a hook past it.
 #[test]
 fn the_hook_timeout_holds_both_waits() {
     let settings = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.claude/settings.json");
@@ -624,9 +624,9 @@ fn the_hook_timeout_holds_both_waits() {
     );
 }
 
-/// THE STATUS PROBE (MODE 4 D11, the task line: "the coordinator's status of a builder comes from that probe, never from its last
-/// message"): the list the session's last Stop gave, kept by the idle check, re-read now - each builder of an open task working or
-/// stalled, and each dead-producer waiter; no list kept yet, or no clone, says so.
+// THE STATUS PROBE (MODE 4 D11, the task line: "the coordinator's status of a builder comes from that probe, never from its last
+// message"): the list the session's last Stop gave, kept by the idle check, re-read now - each builder of an open task working or
+// stalled, and each dead-producer waiter; no list kept yet, or no clone, says so.
 #[test]
 fn the_status_probe_says_each_builder_working_or_stalled() {
     let (dir, c, tr) = world("stall-status", "no");
@@ -704,10 +704,10 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
     crate::env::unset("SET_DOWN_ROOT");
 }
 
-/// The longest `timeout` Claude Code was measured to honor for an `asyncRewake` hook, in seconds (451 T201, 2026-11-23, Claude Code
-/// 2.1.330, `/tmp/t201m/`: a nested session's Stop hooks sleeping past their timeouts; `plan.md` T201 has each run). The docs name no
-/// cap ("Claude Code still enforces `timeout` on a hook you run with `asyncRewake`", hooks reference, read 2026-11-23), and the binary
-/// sets a background hook's limit to `timeout * 1000` with no clamp; the Idle entry's `timeout` is held under this measured figure.
+// The longest `timeout` Claude Code was measured to honor for an `asyncRewake` hook, in seconds (451 T201, 2026-11-23, Claude Code
+// 2.1.330, `/tmp/t201m/`: a nested session's Stop hooks sleeping past their timeouts; `plan.md` T201 has each run). The docs name no
+// cap ("Claude Code still enforces `timeout` on a hook you run with `asyncRewake`", hooks reference, read 2026-11-23), and the binary
+// sets a background hook's limit to `timeout * 1000` with no clamp; the Idle entry's `timeout` is held under this measured figure.
 const MEASURED_TIMEOUT_SECS: u64 = 2_900;
 
 // 451 T201: the idle check's wait covers a Monitor's own cap (its launch's `timeoutMs`, 1,800,000) and the bound after it, so a
@@ -717,7 +717,7 @@ const _: () = assert!(
     "WAIT_SECS covers a Monitor's 1,800 s and the bound"
 );
 
-/// The ids `stalled` names in the clone `c` for the session's transcript `tr`, nothing listed.
+// The ids `stalled` names in the clone `c` for the session's transcript `tr`, nothing listed.
 fn named_in(tr: &Path, c: &Path) -> Vec<String> {
     stalled(
         tr,
@@ -731,12 +731,12 @@ fn named_in(tr: &Path, c: &Path) -> Vec<String> {
     .collect()
 }
 
-/// 451 T201, the coordinator's live false positives (2026-11-23): the landed T193 rule named 451 T51's builder - at its cap on
-/// 2026-11-22, its line `(waits: T138 lands)`, T138 still open - and 449 T158's - done 2026-11-22 07:33, its task started 06:12 and
-/// 449 set down at 2026-11-23T10:34:24Z since - because both tasks were open. A builder is named only while its task is IN PROGRESS:
-/// started (a `task-starts.jsonl` row, or the active mark) since its last landing, not waiting on an open task, not held by name, and
-/// its feature not set down since that start. T184's shape - started 19:22, after 451's 11:06 set-down, under 451's new-work hold -
-/// is still named (the hold holds new tasks, never a started one).
+// 451 T201, the coordinator's live false positives (2026-11-23): the landed T193 rule named 451 T51's builder - at its cap on
+// 2026-11-22, its line `(waits: T138 lands)`, T138 still open - and 449 T158's - done 2026-11-22 07:33, its task started 06:12 and
+// 449 set down at 2026-11-23T10:34:24Z since - because both tasks were open. A builder is named only while its task is IN PROGRESS:
+// started (a `task-starts.jsonl` row, or the active mark) since its last landing, not waiting on an open task, not held by name, and
+// its feature not set down since that start. T184's shape - started 19:22, after 451's 11:06 set-down, under 451's new-work hold -
+// is still named (the hold holds new tasks, never a started one).
 #[test]
 fn only_a_builder_of_a_task_in_progress_now_is_named() {
     let (_dir, c, tr) = world("in-progress", "no");

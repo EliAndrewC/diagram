@@ -1,7 +1,7 @@
-//! The sheet reader's own tests (feature 449 T202: its old tests went with the placer they tested): transforms, path steps and curves,
-//! dash patterns, paint inherited, and the shapes each drawn element is read as.
-//!
-//! Research: the sheet reader's tests - NONE: the reader's reading pinned, deciding nothing about where a caption stands
+// The sheet reader's own tests (feature 449 T202: its old tests went with the placer they tested): transforms, path steps and curves,
+// dash patterns, paint inherited, and the shapes each drawn element is read as.
+//
+// Research: the sheet reader's tests - NONE: the reader's reading pinned, deciding nothing about where a caption stands
 
 use super::super::{char_w_of, render, Attrs, Cap, Join, Shape, CAPS_W_EM, CHAR_W_EM};
 use super::{apply, parse_transform, path_points, read_sheet, Pt};
@@ -16,8 +16,8 @@ fn near(a: Pt, b: Pt) -> bool {
     (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9
 }
 
-/// Translate, scale (one value and two), rotate about a point and matrix multiply out in order; a transform SVG has that the reader does
-/// not is passed over.
+// Translate, scale (one value and two), rotate about a point and matrix multiply out in order; a transform SVG has that the reader does
+// not is passed over.
 #[test]
 fn a_transform_list_multiplies_out_in_order() {
     let m = parse_transform(Some("translate(10) scale(2) matrix(1 0 0 1 3 4) skewX(5)")).unwrap();
@@ -32,7 +32,7 @@ fn a_transform_list_multiplies_out_in_order() {
     ));
 }
 
-/// A transform short of its values is Python's `IndexError`; a value that is no number its `ValueError`.
+// A transform short of its values is Python's `IndexError`; a value that is no number its `ValueError`.
 #[test]
 fn a_transform_short_of_its_values_or_no_number_is_refused() {
     assert_eq!(
@@ -49,8 +49,8 @@ fn a_transform_short_of_its_values_or_no_number_is_refused() {
     );
 }
 
-/// Horizontal and vertical steps, a `Z` closing the subpath, and a step after it starting a new one at the closed one's start; a path
-/// starting with no move starts at the origin.
+// Horizontal and vertical steps, a `Z` closing the subpath, and a step after it starting a new one at the closed one's start; a path
+// starting with no move starts at the origin.
 #[test]
 fn a_step_after_a_close_starts_a_new_subpath() {
     let subs = path_points("M0 0 H10 V10 Z L5 5", 0.05).unwrap();
@@ -72,8 +72,8 @@ fn a_step_after_a_close_starts_a_new_subpath() {
     );
 }
 
-/// The Beziers flattened, each ending on its end point; `S` reflects the cubic's second control point and `T` the quadratic's control
-/// point, so the smooth halves bow the other way; a smooth step with no curve before it takes its start as its control point.
+// The Beziers flattened, each ending on its end point; `S` reflects the cubic's second control point and `T` the quadratic's control
+// point, so the smooth halves bow the other way; a smooth step with no curve before it takes its start as its control point.
 #[test]
 fn the_beziers_flatten_and_the_smooth_forms_reflect() {
     let subs = path_points("M0 0 C0 10 10 10 10 0 S20 -10 20 0 Q25 10 30 0 T40 0", 0.1).unwrap();
@@ -95,9 +95,9 @@ fn the_beziers_flatten_and_the_smooth_forms_reflect() {
     assert_eq!(relative[0].0.last(), Some(&(10.0, 0.0)));
 }
 
-/// An arc ends on its end point; its two flags choose which of the four arcs it is, the large ones reaching far past the small ones and
-/// the two sweeps bowing to opposite sides; radii too small to reach are scaled up; an arc of no radius is a straight step, and one ending
-/// where it starts draws nothing.
+// An arc ends on its end point; its two flags choose which of the four arcs it is, the large ones reaching far past the small ones and
+// the two sweeps bowing to opposite sides; radii too small to reach are scaled up; an arc of no radius is a straight step, and one ending
+// where it starts draws nothing.
 #[test]
 fn an_arc_is_the_one_its_flags_name() {
     let reach = |large: u8, sweep: u8| {
@@ -125,8 +125,8 @@ fn an_arc_is_the_one_its_flags_name() {
     );
 }
 
-/// A dash pattern as SVG reads it, inherited from the group: `none` and lengths of no sum solid, an odd count doubled, and a value SVG
-/// does not read - a negative, no number, nothing - ignored, so the group's pattern stands.
+// A dash pattern as SVG reads it, inherited from the group: `none` and lengths of no sum solid, an odd count doubled, and a value SVG
+// does not read - a negative, no number, nothing - ignored, so the group's pattern stands.
 #[test]
 fn a_dash_pattern_is_read_as_svg_reads_it() {
     let dash = |v: &str| {
@@ -144,8 +144,8 @@ fn a_dash_pattern_is_read_as_svg_reads_it() {
     }
 }
 
-/// A stroke's join and miter limit inherited, a join SVG does not know and a limit under 1 ignored so the inherited one stands; a closed
-/// stroke drawn back to its start; a fill set on a polyline making it an outline.
+// A stroke's join and miter limit inherited, a join SVG does not know and a limit under 1 ignored so the inherited one stands; a closed
+// stroke drawn back to its start; a fill set on a polyline making it an outline.
 #[test]
 fn a_stroke_s_paint_is_inherited_as_svg_inherits_it() {
     let shapes = sheet(concat!(
@@ -166,8 +166,8 @@ fn a_stroke_s_paint_is_inherited_as_svg_inherits_it() {
     assert!(!filled.line && filled.filled);
 }
 
-/// Each drawn element read as its shape: an ellipse by its two radii, a polygon of two points as its box, a path of one point not at all,
-/// an element of another namespace drawing nothing while what it holds is read.
+// Each drawn element read as its shape: an ellipse by its two radii, a polygon of two points as its box, a path of one point not at all,
+// an element of another namespace drawing nothing while what it holds is read.
 #[test]
 fn each_element_is_read_as_its_shape() {
     let shapes = sheet(concat!(
@@ -188,7 +188,7 @@ fn each_element_is_read_as_its_shape() {
     assert_eq!(shapes[2].tag, "rect");
 }
 
-/// A caption's lines are its `<tspan>`s', its block measured at its face and set by its anchor.
+// A caption's lines are its `<tspan>`s', its block measured at its face and set by its anchor.
 #[test]
 fn a_caption_reads_its_tspans_and_its_anchor() {
     let shapes = sheet(concat!(
@@ -203,7 +203,7 @@ fn a_caption_reads_its_tspans_and_its_anchor() {
     assert!((left - 50.0).abs() < 1e-9, "{left}");
 }
 
-/// A view box short of its four numbers is Python's `IndexError`; a coordinate that is no finite number is refused.
+// A view box short of its four numbers is Python's `IndexError`; a coordinate that is no finite number is refused.
 #[test]
 fn a_sheet_with_no_view_or_an_infinite_coordinate_is_refused() {
     let short = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10"/>"#;
@@ -212,7 +212,7 @@ fn a_sheet_with_no_view_or_an_infinite_coordinate_is_refused() {
     assert_eq!(read_sheet(infinite).unwrap_err().kind, "ValueError");
 }
 
-/// The stroke values SVG knows, and none for one it does not.
+// The stroke values SVG knows, and none for one it does not.
 #[test]
 fn a_cap_and_a_join_are_read_from_their_svg_words() {
     assert_eq!(
@@ -232,7 +232,7 @@ fn a_cap_and_a_join_are_read_from_their_svg_words() {
     );
 }
 
-/// A face's letter-spacing is a share of its size, so a text of no size takes the plain width; a text with no attributes takes its letters'.
+// A face's letter-spacing is a share of its size, so a text of no size takes the plain width; a text with no attributes takes its letters'.
 #[test]
 fn a_text_of_no_size_takes_no_letter_spacing() {
     let attrs: Attrs = [("letter-spacing".to_owned(), "2".to_owned())].into();
@@ -242,7 +242,7 @@ fn a_text_of_no_size_takes_no_letter_spacing() {
     assert!((char_w_of(None, "AB", 10.0) - CAPS_W_EM).abs() < 1e-12);
 }
 
-/// A picture that cannot be written is refused with the reason.
+// A picture that cannot be written is refused with the reason.
 #[test]
 fn a_picture_that_cannot_be_written_is_refused() {
     let src = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>"#;

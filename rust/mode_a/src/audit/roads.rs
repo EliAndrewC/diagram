@@ -1,12 +1,12 @@
-//! Where a sheet's roads go (feature 449 T175, `pack_audit/roads.py` whole; feature 294, plan B21 and B23): a road leaves the frame or
-//! arrives somewhere ([`roads_leave_the_frame`]: a MAP DRAWING CONVENTION, the approach runs off the viewBox edge, never a stub stopping
-//! short), and a lane into a side gate is no wider than the gate it feeds ([`gate_feeds_its_road`], research 0088; one-sided; the road at
-//! the main gate is the road the compound stands on, at its own width, since feature 449 T177).
-//!
-//! A road is a stroked path or line tagged `road` or `footpath`, its ink width its stroke; a road drawn twice is one road.
-//!
-//! Research:
-//!     the roads - NONE: a sheet's tagged ways measured against the conventions and the tolerance whose claim stands on it, deciding nothing more
+// Where a sheet's roads go (feature 449 T175, `pack_audit/roads.py` whole; feature 294, plan B21 and B23): a road leaves the frame or
+// arrives somewhere ([`roads_leave_the_frame`]: a MAP DRAWING CONVENTION, the approach runs off the viewBox edge, never a stub stopping
+// short), and a lane into a side gate is no wider than the gate it feeds ([`gate_feeds_its_road`], research 0088; one-sided; the road at
+// the main gate is the road the compound stands on, at its own width, since feature 449 T177).
+//
+// A road is a stroked path or line tagged `road` or `footpath`, its ink width its stroke; a road drawn twice is one road.
+//
+// Research:
+//     the roads - NONE: a sheet's tagged ways measured against the conventions and the tolerance whose claim stands on it, deciding nothing more
 
 use std::sync::LazyLock;
 
@@ -22,28 +22,28 @@ use crate::parse::ParsedPlan;
 use crate::py::{fixed, float, hypot, max, min};
 use crate::tagged::Mark;
 
-/// The kinds a road is drawn under: the hand manors' `road`, the shrine's `footpath`.
+// The kinds a road is drawn under: the hand manors' `road`, the shrine's `footpath`.
 pub const ROAD_KINDS: [&str; 2] = ["road", "footpath"];
-/// The kinds an arch is drawn under (a shrine's way ends at its torii).
+// The kinds an arch is drawn under (a shrine's way ends at its torii).
 pub const ARCH_KINDS: [&str; 1] = ["torii"];
-/// The places a way inside a precinct is walked TO (drawing convention, feature 294 escalation-check 2026-10-01).
-///
-/// Research:
-///     a way walked to a well or clearing - UNRESEARCHED: a way inside a precinct may end at a well or a precinct clearing, the places it is walked to, as a road may end at a gate or a door; which places a path leads to is how the place was lived in, and no page asks it.
+// The places a way inside a precinct is walked TO (drawing convention, feature 294 escalation-check 2026-10-01).
+//
+// Research:
+//     a way walked to a well or clearing - UNRESEARCHED: a way inside a precinct may end at a well or a precinct clearing, the places it is walked to, as a road may end at a gate or a door; which places a path leads to is how the place was lived in, and no page asks it.
 pub const DESTINATION_KINDS: [&str; 2] = ["well", "precinct clearing"];
-/// A road may be this much wider than the gate it feeds: the 3 px authoring grain.
-///
-/// Research:
-///     road wider than gate - NONE: a road may be 1 ft wider than the gate it feeds, the 3 px authoring grain.
+// A road may be this much wider than the gate it feeds: the 3 px authoring grain.
+//
+// Research:
+//     road wider than gate - NONE: a road may be 1 ft wider than the gate it feeds, the 3 px authoring grain.
 pub const ROAD_GATE_TOL_FT: f64 = 1.0;
 
 static VIEWBOX: LazyLock<Regex> =
     LazyLock::new(|| py(r#"viewBox="\s*([\-\d.]+)\s+([\-\d.]+)\s+([\d.]+)\s+([\d.]+)\s*""#));
 
-/// A box `(x0, y0, x1, y1)`.
+// A box `(x0, y0, x1, y1)`.
 pub type Frame = (f64, f64, f64, f64);
 
-/// One road: its points in order and its ink width (px).
+// One road: its points in order and its ink width (px).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Road {
     pub pts: Vec<(f64, f64)>,
@@ -56,7 +56,7 @@ impl Road {
         self.width / 2.0
     }
 
-    /// From (px, py) to the road's centerline.
+    // From (px, py) to the road's centerline.
     #[must_use]
     pub fn distance(&self, px: f64, py: f64) -> f64 {
         if self.pts.len() == 1 {
@@ -69,7 +69,7 @@ impl Road {
     }
 }
 
-/// From a point to a segment.
+// From a point to a segment.
 pub(crate) fn seg(px: f64, py: f64, a: (f64, f64), b: (f64, f64)) -> f64 {
     let ((ax, ay), (bx, by)) = (a, b);
     let (dx, dy) = (bx - ax, by - ay);
@@ -91,10 +91,10 @@ fn box_distance(px: f64, py: f64, b: Frame) -> f64 {
     )
 }
 
-/// Every road on the sheet, each drawn path once (the widest where one line is inked twice), in the order first drawn.
-///
-/// # Errors
-/// The sheet's marks refused.
+// Every road on the sheet, each drawn path once (the widest where one line is inked twice), in the order first drawn.
+//
+// # Errors
+// The sheet's marks refused.
 pub fn roads(svg: &Sheet) -> Result<Vec<Road>, Error> {
     let mut out: Vec<Road> = Vec::new();
     for m in svg.marks()? {
@@ -115,7 +115,7 @@ pub fn roads(svg: &Sheet) -> Result<Vec<Road>, Error> {
     Ok(out)
 }
 
-/// A wall opening's gateway rect: the gap along the wall by the ink's thickness.
+// A wall opening's gateway rect: the gap along the wall by the ink's thickness.
 #[must_use]
 pub fn opening_box(o: &WallOpening) -> Frame {
     if o.horiz {
@@ -125,7 +125,7 @@ pub fn opening_box(o: &WallOpening) -> Frame {
     }
 }
 
-/// The box the `main gate`'s posts bound - its passage and the posts themselves; None without posts.
+// The box the `main gate`'s posts bound - its passage and the posts themselves; None without posts.
 #[must_use]
 pub fn gate_passage_box(plan: &ParsedPlan) -> Option<Frame> {
     let posts = &plan.gate_posts;
@@ -140,7 +140,7 @@ pub fn gate_passage_box(plan: &ParsedPlan) -> Option<Frame> {
     ))
 }
 
-/// The widths (ft) of every gate an end at `end` meets within `reach` px: a wall opening's gateway, the main gate's passage.
+// The widths (ft) of every gate an end at `end` meets within `reach` px: a wall opening's gateway, the main gate's passage.
 #[must_use]
 pub fn gates_met(end: (f64, f64), reach: f64, plan: &ParsedPlan) -> Vec<f64> {
     let (px, py) = end;
@@ -162,13 +162,13 @@ fn meets_a_mark<'m>(end: (f64, f64), reach: f64, ms: impl IntoIterator<Item = &'
         .any(|m| box_distance(end.0, end.1, (m.x, m.y, m.x2(), m.y2())) <= reach)
 }
 
-/// The sheet's viewBox as a box, None without one.
-///
-/// Research:
-///     the sheet's frame - NONE: the viewBox's four numbers read as a box, deciding nothing about the place
-///
-/// # Errors
-/// A viewBox number `float()` refuses (the pattern takes `1.2.3`).
+// The sheet's viewBox as a box, None without one.
+//
+// Research:
+//     the sheet's frame - NONE: the viewBox's four numbers read as a box, deciding nothing about the place
+//
+// # Errors
+// A viewBox number `float()` refuses (the pattern takes `1.2.3`).
 pub fn frame(svg: &str) -> Result<Option<Frame>, Error> {
     let Some(found) = VIEWBOX.captures(svg).ok().flatten() else {
         return Ok(None);
@@ -178,14 +178,14 @@ pub fn frame(svg: &str) -> Result<Option<Frame>, Error> {
     Ok(Some((left, top, left + width, top + height)))
 }
 
-/// What the road's end at `end` meets - 'the frame', 'a gate', 'a door', 'an arch', 'a road', 'a well or clearing' - or None.
-///
-/// Research:
-///     a road running off the sheet - CONVENTION: a road's end may meet the frame, the approach running off the viewBox edge rather than stopping short, a drawing rule of the building plans; no page gives it.
-///     where a road arrives - UNRESEARCHED: a road's other end meets a gate, a door, an arch, another road, a well or a clearing, never a dead end in the open; that a way leads somewhere is how the place was laid out, and no page asks it.
-///
-/// # Errors
-/// The viewBox or the sheet's marks refused.
+// What the road's end at `end` meets - 'the frame', 'a gate', 'a door', 'an arch', 'a road', 'a well or clearing' - or None.
+//
+// Research:
+//     a road running off the sheet - CONVENTION: a road's end may meet the frame, the approach running off the viewBox edge rather than stopping short, a drawing rule of the building plans; no page gives it.
+//     where a road arrives - UNRESEARCHED: a road's other end meets a gate, a door, an arch, another road, a well or a clearing, never a dead end in the open; that a way leads somewhere is how the place was laid out, and no page asks it.
+//
+// # Errors
+// The viewBox or the sheet's marks refused.
 pub fn end_meets(
     end: (f64, f64),
     road: &Road,
@@ -226,11 +226,11 @@ pub fn end_meets(
     Ok(None)
 }
 
-/// Each end of every road meets the frame (within half its ink of the edge, or past it), a gate, a door, an arch, or another road's ink;
-/// an end that meets none is a stub stopping short.
-///
-/// # Errors
-/// The viewBox or the sheet's marks refused.
+// Each end of every road meets the frame (within half its ink of the edge, or past it), a gate, a door, an arch, or another road's ink;
+// an end that meets none is a stub stopping short.
+//
+// # Errors
+// The viewBox or the sheet's marks refused.
 pub fn roads_leave_the_frame(svg: &Sheet, plan: &ParsedPlan) -> Result<Vec<String>, Error> {
     let rs = roads(svg)?;
     let mut out = Vec::new();
@@ -259,11 +259,11 @@ fn boxes_touch(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
     a.0 <= b.2 && b.0 <= a.2 && a.1 <= b.3 && b.1 <= a.3
 }
 
-/// The widths (ft) of every side gate an end at `end` meets within `reach` px - a wall opening that is not the main gate's - or None
-/// when the end meets the main gate: its passage, or the wall opening its posts stand in (feature 449 T177).
-///
-/// Research:
-///     the road at the front gate at its own width - research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: the road at a compound's front gate is the road the compound stands on, at that road's width, so an end meeting the main gate's passage, or the wall opening its posts stand in, is not held to a side gate's width
+// The widths (ft) of every side gate an end at `end` meets within `reach` px - a wall opening that is not the main gate's - or None
+// when the end meets the main gate: its passage, or the wall opening its posts stand in (feature 449 T177).
+//
+// Research:
+//     the road at the front gate at its own width - research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: the road at a compound's front gate is the road the compound stands on, at that road's width, so an end meeting the main gate's passage, or the wall opening its posts stand in, is not held to a side gate's width
 #[must_use]
 pub fn side_gates_met(end: (f64, f64), reach: f64, plan: &ParsedPlan) -> Option<Vec<f64>> {
     let (px, py) = end;
@@ -286,16 +286,16 @@ pub fn side_gates_met(end: (f64, f64), reach: f64, plan: &ParsedPlan) -> Option<
     Some(out)
 }
 
-/// A road ending at a side gate is no wider than the widest side gate that end meets, plus `tol_ft`; a road at the main gate is the
-/// road the compound stands on, at its own width, and is not judged here (feature 449 T177: it was refused when wider than the main
-/// gate, against 0088's drawing page).
-///
-/// Research:
-///     a lane no wider than its side gate - GUESS research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: a lane ending at a side gate or a cart gate is no wider than the widest such opening it meets, plus the claimed tolerance; the page draws a lane to a side gate or cart gate about 6 ft where carts use it, a GUESS, and records that no page gives the width of a lane to a side gate.
-///     the road at the front gate at its own width - research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: the road at a compound's front gate is the road the compound stands on, at that road's width, so a road meeting the main gate's passage, or the wall opening its posts stand in, is not held to the gate's width.
-///
-/// # Errors
-/// The sheet's marks refused.
+// A road ending at a side gate is no wider than the widest side gate that end meets, plus `tol_ft`; a road at the main gate is the
+// road the compound stands on, at its own width, and is not judged here (feature 449 T177: it was refused when wider than the main
+// gate, against 0088's drawing page).
+//
+// Research:
+//     a lane no wider than its side gate - GUESS research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: a lane ending at a side gate or a cart gate is no wider than the widest such opening it meets, plus the claimed tolerance; the page draws a lane to a side gate or cart gate about 6 ft where carts use it, a GUESS, and records that no page gives the width of a lane to a side gate.
+//     the road at the front gate at its own width - research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: the road at a compound's front gate is the road the compound stands on, at that road's width, so a road meeting the main gate's passage, or the wall opening its posts stand in, is not held to the gate's width.
+//
+// # Errors
+// The sheet's marks refused.
 pub fn gate_feeds_its_road(
     svg: &Sheet,
     plan: &ParsedPlan,

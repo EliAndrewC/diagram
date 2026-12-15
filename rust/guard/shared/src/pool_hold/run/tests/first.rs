@@ -1,14 +1,14 @@
-//! 477 T436, red first (the GM 2026-12-12: "when I ask for something to be prioritized that's not something our tooling supports,
-//! i.e. you need to remember to do something about it?"): a block put first moves to the run list's head, the rest kept in their
-//! order and every record of the run kept; the names prioritized are carried; a follow-up of a prioritized task joins beside it, not
-//! at the end, and is prioritized in turn; a re-set keeps the prioritized names it lists.
+// 477 T436, red first (the GM 2026-12-12: "when I ask for something to be prioritized that's not something our tooling supports,
+// i.e. you need to remember to do something about it?"): a block put first moves to the run list's head, the rest kept in their
+// order and every record of the run kept; the names prioritized are carried; a follow-up of a prioritized task joins beside it, not
+// at the end, and is prioritized in turn; a re-set keeps the prioritized names it lists.
 
 use std::collections::BTreeMap;
 
 use super::super::super::hold_filed_by;
 use super::*;
 
-/// A run of `477 T1` to `477 T5`, FOLLOW on at depth 2.
+// A run of `477 T1` to `477 T5`, FOLLOW on at depth 2.
 fn five(tag: &str) -> (crate::tempdir::TempDir, std::path::PathBuf) {
     let (d, common) = common(tag);
     set(
@@ -89,8 +89,8 @@ fn a_prioritized_task_s_follow_up_joins_beside_it_not_at_the_end() {
     assert_eq!(r.joined, ["477 T40", "477 T41", "477 T42", "477 T43"]);
 }
 
-/// 477 T436 round 2: with no run standing, a prioritized task's follow-up joins the priority beside it, after its follow-ups
-/// already there, and is prioritized in turn; a filing by no prioritized task's builder is left as it was.
+// 477 T436 round 2: with no run standing, a prioritized task's follow-up joins the priority beside it, after its follow-ups
+// already there, and is prioritized in turn; a filing by no prioritized task's builder is left as it was.
 #[test]
 fn with_no_run_a_prioritized_task_s_follow_up_joins_the_priority_beside_it() {
     let (_d, common) = common("alone");
@@ -122,7 +122,7 @@ fn with_no_run_a_prioritized_task_s_follow_up_joins_the_priority_beside_it() {
     assert_eq!(standing_priority(&common), ["477 T3", "477 T41", "477 T44"]);
 }
 
-/// A priority file that cannot be written or removed - a directory standing in its place - is an error naming its path.
+// A priority file that cannot be written or removed - a directory standing in its place - is an error naming its path.
 #[test]
 fn a_priority_that_cannot_be_written_or_removed_is_an_error_naming_its_file() {
     let (_d, common) = common("priority-stuck");

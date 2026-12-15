@@ -1,18 +1,18 @@
-//! A red test run's output is kept (feature 469 T15, `failed.rs`): its failing tests, its panics and its whole output in a file under
-//! the common git directory's event logs, named on the crate's FAILED output and on its `test` Phase line.
+// A red test run's output is kept (feature 469 T15, `failed.rs`): its failing tests, its panics and its whole output in a file under
+// the common git directory's event logs, named on the crate's FAILED output and on its `test` Phase line.
 
 use super::phases::phases;
 use super::side::built;
 use super::*;
 
-/// What libtest prints for a run with one failing test.
+// What libtest prints for a run with one failing test.
 const RED: &str = "\nrunning 2 tests\ntest tests::fine ... ok\ntest tests::broken ... FAILED\n\nfailures:\n\n---- tests::broken stdout ----\nthread 'tests::broken' panicked at src/lib.rs:5:9:\nassertion `left == right` failed\n  left: 1\n right: 2\n\nfailures:\n    tests::broken\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored\n";
 
 fn failed_dir(root: &Path) -> PathBuf {
     root.join(".git/l7r-events/rust-failed")
 }
 
-/// The one record in `dir`, its path and text.
+// The one record in `dir`, its path and text.
 fn the_record(dir: &Path) -> (PathBuf, String) {
     let got: Vec<PathBuf> = std::fs::read_dir(dir)
         .unwrap()
@@ -37,7 +37,7 @@ fn says_what_failed(text: &str) {
     assert!(text.contains("on stderr\n"), "{text}");
 }
 
-/// The `test` Phase line of `krate`, its kept record's field.
+// The `test` Phase line of `krate`, its kept record's field.
 fn phase_names(root: &Path, krate: &str) -> Vec<String> {
     phases(root)
         .into_iter()

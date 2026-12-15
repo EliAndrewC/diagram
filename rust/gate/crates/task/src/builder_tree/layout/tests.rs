@@ -1,6 +1,6 @@
-//! `make layout-check` on a scratch world (463 T115, step 6's unit M1a): a checkout and its bare `origin`, the checkout the resolver's
-//! main checkout (no `.clones/` above it). Each precondition of step 7 is shown standing or not with its fix, every action the move
-//! would take is listed, FR-007's four places are shown as they stand, and nothing is written (D6).
+// `make layout-check` on a scratch world (463 T115, step 6's unit M1a): a checkout and its bare `origin`, the checkout the resolver's
+// main checkout (no `.clones/` above it). Each precondition of step 7 is shown standing or not with its fix, every action the move
+// would take is listed, FR-007's four places are shown as they stand, and nothing is written (D6).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -12,7 +12,7 @@ use super::ROLES;
 use crate::builder_tree::run;
 use crate::builder_tree::tests::{env, words, world};
 
-/// Every file and directory under `dir`, as relative paths, sorted: what "nothing written" is measured against.
+// Every file and directory under `dir`, as relative paths, sorted: what "nothing written" is measured against.
 pub(super) fn files(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut stack = vec![dir.to_path_buf()];
@@ -29,7 +29,7 @@ pub(super) fn files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// `root`'s `main` made ready for step 7 and pushed: S1's `.gitignore` line, H3 ticked, the record's line for every tree.
+// `root`'s `main` made ready for step 7 and pushed: S1's `.gitignore` line, H3 ticked, the record's line for every tree.
 pub(super) fn ready(root: &Path) {
     put(root, ".gitignore", ".clones/\n.worktrees/\n");
     put(
@@ -45,7 +45,7 @@ pub(super) fn ready(root: &Path) {
     git(root, &["push", "-q", "origin", "main"]);
 }
 
-/// Each of `wants` is in `out`, the first missing one and `out` said where not.
+// Each of `wants` is in `out`, the first missing one and `out` said where not.
 pub(super) fn has(out: &str, wants: &[&str]) {
     for w in wants {
         assert!(out.contains(w), "{w}\n{out}");

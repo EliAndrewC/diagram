@@ -1,8 +1,8 @@
-//! What a make target has actually been costing, from the recorded runs (feature 162; feature 449 T75, from `gatecost.py`).
-//!
-//! WHY (GM 2026-08-30): "I think those numbers for `make quick` are wrong and outdated." A number typed into a shell string in August is
-//! wrong in September and nothing tells anybody, so no guard message states one: it asks here, and says nothing when the log cannot answer.
-//! Green runs only: a failed gate's elapsed time measures where it stopped, not what it costs.
+// What a make target has actually been costing, from the recorded runs (feature 162; feature 449 T75, from `gatecost.py`).
+//
+// WHY (GM 2026-08-30): "I think those numbers for `make quick` are wrong and outdated." A number typed into a shell string in August is
+// wrong in September and nothing tells anybody, so no guard message states one: it asks here, and says nothing when the log cannot answer.
+// Green runs only: a failed gate's elapsed time measures where it stopped, not what it costs.
 
 use std::path::Path;
 
@@ -12,9 +12,9 @@ use super::{json_files, median, reply};
 
 const RECENT: usize = 25;
 
-/// What this tree's run log holds, the green runs of `target` in the class asked, oldest first. Every tree's log is the store of the
-/// git common directory it shares with the main checkout (`l7r_shared::records`), so one log holds them all: the main checkout's
-/// second store that a session clone read beside its own went with the old shape (476 T40).
+// What this tree's run log holds, the green runs of `target` in the class asked, oldest first. Every tree's log is the store of the
+// git common directory it shares with the main checkout (`l7r_shared::records`), so one log holds them all: the main checkout's
+// second store that a session clone read beside its own went with the old shape (476 T40).
 fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> Vec<Value> {
     let log = l7r_shared::records::log_dir(root, l7r_shared::records::RUN);
     let mut all: Vec<Value> = json_files(&log)
@@ -35,7 +35,7 @@ fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> 
     all.split_off(start)
 }
 
-/// The median of recent green runs, of one roll-cache class when asked: "recent" means the last 25 of that class.
+// The median of recent green runs, of one roll-cache class when asked: "recent" means the last 25 of that class.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "Python's int() of a duration in seconds"
@@ -57,13 +57,13 @@ pub fn median_seconds(
     Some(median(&mut seconds) as i64)
 }
 
-/// How many recent green runs the class holds: what the ratchet's below-sample rule reads.
+// How many recent green runs the class holds: what the ratchet's below-sample rule reads.
 #[must_use]
 pub fn class_count(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> usize {
     runs(root, target, scope, cache).len()
 }
 
-/// `l7r-gate measure gatecost <target> [scope] [cache] | --count <target> [scope] [cache]`; nothing printed when the log cannot answer.
+// `l7r-gate measure gatecost <target> [scope] [cache] | --count <target> [scope] [cache]`; nothing printed when the log cannot answer.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let (count, words) = match args.first().map(String::as_str) {
         Some("--count") => (true, &args[1..]),

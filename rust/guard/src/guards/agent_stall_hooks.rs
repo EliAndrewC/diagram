@@ -1,11 +1,11 @@
-//! `agent-stall-hooks` (feature 143; ported from the shell of the same name, feature 449 T015): A BACKGROUND SUBAGENT THAT HAS SILENTLY
-//! STALLED IS REPORTED, NEVER ASSUMED RUNNING. A `source-reader` hit a bad TLS certificate and the harness sent no completion
-//! notification; the session assumed it was still running for ten hours, until the GM asked (2026-08-28). A stall's shape: a subagent
-//! transcript whose LAST record is a `user` record (a `tool_result` waiting for the next turn) and whose mtime has not moved for
-//! `AGENT_STALE_S`; a finished agent ends on an `assistant` record. The harness gives no other liveness signal.
-//!
-//! Plan T015's decisions: (a) every mode ported, `prompt` the guard and the rest [`cli`]; (b) `scripts/hooks/agent-stall-hooks.sh`
-//! stays as a forwarder, because a session runs the `ack` these messages print by hand; (c) `AGENT_WATCH_TICKS` ends a watch in a test.
+// `agent-stall-hooks` (feature 143; ported from the shell of the same name, feature 449 T015): A BACKGROUND SUBAGENT THAT HAS SILENTLY
+// STALLED IS REPORTED, NEVER ASSUMED RUNNING. A `source-reader` hit a bad TLS certificate and the harness sent no completion
+// notification; the session assumed it was still running for ten hours, until the GM asked (2026-08-28). A stall's shape: a subagent
+// transcript whose LAST record is a `user` record (a `tool_result` waiting for the next turn) and whose mtime has not moved for
+// `AGENT_STALE_S`; a finished agent ends on an `assistant` record. The harness gives no other liveness signal.
+//
+// Plan T015's decisions: (a) every mode ported, `prompt` the guard and the rest [`cli`]; (b) `scripts/hooks/agent-stall-hooks.sh`
+// stays as a forwarder, because a session runs the `ack` these messages print by hand; (c) `AGENT_WATCH_TICKS` ends a watch in a test.
 
 use std::collections::HashSet;
 use std::fs::File;
@@ -20,7 +20,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "agent-stall-hooks",
     events: &["UserPromptSubmit"],
@@ -28,7 +28,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// How long a transcript must stand still, how old one may be and still count, and the watch's pace.
+// How long a transcript must stand still, how old one may be and still count, and the watch's pace.
 pub(crate) struct Limits {
     pub stale: u64,
     pub recent: u64,
@@ -49,27 +49,27 @@ impl Limits {
         }
     }
 
-    /// The limits from the environment, through `shared::env` (a test's own, feature 451 T32).
+    // The limits from the environment, through `shared::env` (a test's own, feature 451 T32).
     fn read() -> Self {
         Self::from_env(&crate::shared::env::opt)
     }
 }
 
-/// The first read back from a transcript's end: two of the median last line (2.1 KB, 477 T303's count).
-/// PROCESS: GUESS - a knob: a short last record in one read, a long one in a few doubling reads.
+// The first read back from a transcript's end: two of the median last line (2.1 KB, 477 T303's count).
+// PROCESS: GUESS - a knob: a short last record in one read, a long one in a few doubling reads.
 const FIRST_STEP: u64 = 4_096;
-/// The largest read back from a transcript's end, the fixed step before 477 T303.
-/// PROCESS: GUESS - a knob: a long last record in few reads, little memory a read.
+// The largest read back from a transcript's end, the fixed step before 477 T303.
+// PROCESS: GUESS - a knob: a long last record in few reads, little memory a read.
 const MAX_STEP: u64 = 65_536;
 
-/// A transcript's last JSON record, read back from its end until that line is whole; `None` when unreadable.
+// A transcript's last JSON record, read back from its end until that line is whole; `None` when unreadable.
 pub(crate) fn last_record(path: &Path) -> Option<Value> {
     serde_json::from_slice(&last_line(path)?.0).ok()
 }
 
-/// A file's last non-empty line and the bytes read from its end to find it: a first step of [`FIRST_STEP`], each later one twice
-/// the last, up to [`MAX_STEP`] (477 T303: the 470 transcripts a prompt read on the coordinator, 2026-12-09, ended on lines of 2.1
-/// KB at the median and 26.6 KB at most, and a fixed 64 KiB step read 30 MB a prompt).
+// A file's last non-empty line and the bytes read from its end to find it: a first step of [`FIRST_STEP`], each later one twice
+// the last, up to [`MAX_STEP`] (477 T303: the 470 transcripts a prompt read on the coordinator, 2026-12-09, ended on lines of 2.1
+// KB at the median and 26.6 KB at most, and a fixed 64 KiB step read 30 MB a prompt).
 // GUARD_EDIT_OK: 477 T303 - the same last record read in fewer bytes, no decision changed
 fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
     let mut f = File::open(path).ok()?;
@@ -96,7 +96,7 @@ fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
     Some((line.to_vec(), read))
 }
 
-/// The `type` of a transcript's last record.
+// The `type` of a transcript's last record.
 fn last_type(path: &Path) -> Option<String> {
     let doc = last_record(path)?;
     doc.get("type")
@@ -105,7 +105,7 @@ fn last_type(path: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// One transcript no older than `recent`: its id, its age, and the `type` of its last record, read only when `age >= stale`.
+// One transcript no older than `recent`: its id, its age, and the `type` of its last record, read only when `age >= stale`.
 fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
@@ -147,7 +147,7 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     out
 }
 
-/// The line for each stalled transcript; with `seen`, each stall once until its transcript moves again.
+// The line for each stalled transcript; with `seen`, each stall once until its transcript moves again.
 fn report(dir: &Path, l: &Limits, mut seen: Option<&mut HashSet<String>>) -> Vec<String> {
     let mut out = Vec::new();
     for (id, age, kind) in scan(dir, l.stale, l.recent) {
@@ -217,8 +217,8 @@ fn watch(dir: &Path, l: &Limits) {
     }
 }
 
-/// `--agent-stall check <dir>`, `watch <dir>`, `pending <dir>` (one id per line for every agent still awaiting a reply) and
-/// `ack <dir> <id>` (the session has handled this stall: never report it again).
+// `--agent-stall check <dir>`, `watch <dir>`, `pending <dir>` (one id per line for every agent still awaiting a reply) and
+// `ack <dir> <id>` (the session has handled this stall: never report it again).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let say = |stdout: String, code: i32| Reply {

@@ -1,4 +1,4 @@
-//! The record checks a delta owes, decided over plain text (from `record_units.py`, feature 449 T87): what counts as changed, what each change owes, and each unit's fingerprint. A pure function of the record's text, read by [`crate::record::owed`], which reads the repository.
+// The record checks a delta owes, decided over plain text (from `record_units.py`, feature 449 T87): what counts as changed, what each change owes, and each unit's fingerprint. A pure function of the record's text, read by [`crate::record::owed`], which reads the repository.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -10,19 +10,19 @@ use l7r_shared::py_text::strip;
 use l7r_shared::sha256;
 use serde_json::{json, Value};
 
-/// The record's directory, its questions, and every directory of registry write-ups a check can be owed on.
+// The record's directory, its questions, and every directory of registry write-ups a check can be owed on.
 pub const QUESTIONS: &str = "research/questions";
 pub const SOURCE_DIRS: [&str; 2] = [
     "research/sources/010-works-cited",
     "research/sources/040-uncited-works",
 ];
-/// The words `record-owed --unanswered` opens its line with for units answered only at `develop`'s content (477 T127), which the
-/// lane's runner reads in a record gate's refusal to end a snapshot batch frozen before that content: one string, writer and reader.
+// The words `record-owed --unanswered` opens its line with for units answered only at `develop`'s content (477 T127), which the
+// lane's runner reads in a record gate's refusal to end a snapshot batch frozen before that content: one string, writer and reader.
 pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
-/// An absence note's own words: it cites no page, so no source-reader round is owed on it.
+// An absence note's own words: it cites no page, so no source-reader round is owed on it.
 const ABSENCE: &str = "no publicly readable source";
 
-/// Compiles a pattern the source spells out (`record_units`' own).
+// Compiles a pattern the source spells out (`record_units`' own).
 #[must_use]
 pub fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -51,7 +51,7 @@ static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
     re("\u{300c}([^\u{300c}\u{300d}]+)\u{300d}|\"([^\"]+)\"|\u{201c}([^\u{201d}]+)\u{201d}")
 });
 
-/// `re.findall` of a one- or two-group pattern, each match's group 1 (and 2).
+// `re.findall` of a one- or two-group pattern, each match's group 1 (and 2).
 #[must_use]
 pub fn pairs_of(pattern: &Regex, text: &str) -> Vec<(String, String)> {
     pattern
@@ -66,7 +66,7 @@ pub fn pairs_of(pattern: &Regex, text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// A dict: insertion order kept, a key set again keeps its place.
+// A dict: insertion order kept, a key set again keeps its place.
 #[derive(Debug, Clone)]
 pub struct Keyed<V> {
     keys: Vec<String>,
@@ -95,7 +95,7 @@ impl<V> Keyed<V> {
         self.map.insert(key, value);
     }
 
-    /// Inserts each `(key, value)` in turn.
+    // Inserts each `(key, value)` in turn.
     pub fn extend<I: IntoIterator<Item = (String, V)>>(&mut self, items: I) {
         for (k, v) in items {
             self.insert(k, v);
@@ -112,7 +112,7 @@ impl<V> Keyed<V> {
     }
 }
 
-/// `hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]`.
+// `hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]`.
 #[must_use]
 pub fn digest(parts: &[&str]) -> String {
     sha256::hex(parts.join("\x1f").as_bytes())
@@ -125,13 +125,13 @@ fn digest_of<S: AsRef<str>>(parts: &[S]) -> String {
     digest(&parts.iter().map(AsRef::as_ref).collect::<Vec<_>>())
 }
 
-/// `dict(findall)` of a stored-originals file: the last of a key wins (also `originals.restore`'s table, the research crate's, feature 449 T144).
+// `dict(findall)` of a stored-originals file: the last of a key wins (also `originals.restore`'s table, the research crate's, feature 449 T144).
 #[must_use]
 pub fn stored_table(originals: &str) -> HashMap<String, String> {
     pairs_of(&ORIG_STORED, originals).into_iter().collect()
 }
 
-/// The notes with their originals put back, token by token.
+// The notes with their originals put back, token by token.
 #[must_use]
 pub fn restored<S: std::hash::BuildHasher>(
     notes: &str,
@@ -144,7 +144,7 @@ pub fn restored<S: std::hash::BuildHasher>(
         .into_owned()
 }
 
-/// key -> the note's words, with its originals put back (a changed original is a changed note).
+// key -> the note's words, with its originals put back (a changed original is a changed note).
 #[must_use]
 pub fn read_notes(notes: &str, originals: &str) -> Keyed<String> {
     let body = restored(notes, &stored_table(originals));
@@ -155,7 +155,7 @@ pub fn read_notes(notes: &str, originals: &str) -> Keyed<String> {
     out
 }
 
-/// What `source-reader` reads of a note: the pages it opens and the passages it looks for on them; "" where it quotes nothing it can find.
+// What `source-reader` reads of a note: the pages it opens and the passages it looks for on them; "" where it quotes nothing it can find.
 pub fn reading<S: std::hash::BuildHasher>(
     body: &str,
     originals: &HashMap<String, String, S>,
@@ -184,7 +184,7 @@ pub fn reading<S: std::hash::BuildHasher>(
     digest_of(&parts)
 }
 
-/// What one notes file holds: its notes' words, the keys each cites, what `source-reader` reads of each, the URLs each links.
+// What one notes file holds: its notes' words, the keys each cites, what `source-reader` reads of each, the URLs each links.
 #[derive(Clone)]
 pub struct NotesParse {
     notes: Keyed<String>,
@@ -219,7 +219,7 @@ fn notes_parse(text: &str, originals: &str) -> NotesParse {
     }
 }
 
-/// The subject of a `STEM` match: its number, `.drawing` where it has it.
+// The subject of a `STEM` match: its number, `.drawing` where it has it.
 fn subject_of(c: &Captures) -> String {
     format!(
         "{}{}",
@@ -228,7 +228,7 @@ fn subject_of(c: &Captures) -> String {
     )
 }
 
-/// The subject a file name's stem names, and its slug, or None for no question page's name.
+// The subject a file name's stem names, and its slug, or None for no question page's name.
 pub fn stem_of(name: &str) -> Option<(String, String)> {
     STEM.captures(name)
         .ok()
@@ -236,18 +236,18 @@ pub fn stem_of(name: &str) -> Option<(String, String)> {
         .map(|c| (subject_of(&c), c[2].to_owned()))
 }
 
-/// THE PARSES OF A RUN, KEPT BY THEIR TEXT (feature 449 T87, measured 2026-11-10 on this clone: `record-owed` read the record four times -
-/// the merge base and the tree, for the listing and again for what is unanswered - 7.5 s against the Python's 2.5 s with its disk cache;
-/// the base and the tree share nearly every file). In memory only, for the process: a text is its own key, so nothing kept is stale.
+// THE PARSES OF A RUN, KEPT BY THEIR TEXT (feature 449 T87, measured 2026-11-10 on this clone: `record-owed` read the record four times -
+// the merge base and the tree, for the listing and again for what is unanswered - 7.5 s against the Python's 2.5 s with its disk cache;
+// the base and the tree share nearly every file). In memory only, for the process: a text is its own key, so nothing kept is stale.
 static PAGES: LazyLock<std::sync::Mutex<HashMap<String, Page>>> = LazyLock::new(Default::default);
-/// A notes file and its originals, the key of its kept parse.
+// A notes file and its originals, the key of its kept parse.
 type NotesKey = (String, String);
 static NOTES: LazyLock<std::sync::Mutex<HashMap<NotesKey, std::sync::Arc<NotesParse>>>> =
     LazyLock::new(Default::default);
-/// Past this many texts a kept table starts again: the door lives a whole run, and a run reads two revisions.
+// Past this many texts a kept table starts again: the door lives a whole run, and a run reads two revisions.
 const KEPT: usize = if cfg!(test) { 8 } else { 20_000 };
 
-/// A kept table, locked only to look a text up and to keep its parse, never while it parses (T115: the pages are parsed side by side).
+// A kept table, locked only to look a text up and to keep its parse, never while it parses (T115: the pages are parsed side by side).
 fn kept_or<K: std::hash::Hash + Eq, V: Clone>(
     table: &std::sync::Mutex<HashMap<K, V>>,
     key: K,
@@ -281,16 +281,16 @@ fn notes_kept(text: &str, originals: &str) -> std::sync::Arc<NotesParse> {
     })
 }
 
-/// The originals file beside a notes file's stem, or none.
+// The originals file beside a notes file's stem, or none.
 fn originals_of<'a>(files: &'a Keyed<String>, stem: &str) -> &'a str {
     files
         .get(&format!("{stem}.originals.html"))
         .map_or("", String::as_str)
 }
 
-/// THE PAGES PARSED SIDE BY SIDE (feature 449 T115; the GM 2026-11-11): every question page and notes page parsed into the kept tables,
-/// the pages dealt round the cores, before `Record::of` reads them in order. One after another, a `record-owed` with nothing changed
-/// took 1.45-1.51 s and each record gate of the entry-gate suite about 2 s, the record's 1,652 pages parsed on one core (2026-11-12).
+// THE PAGES PARSED SIDE BY SIDE (feature 449 T115; the GM 2026-11-11): every question page and notes page parsed into the kept tables,
+// the pages dealt round the cores, before `Record::of` reads them in order. One after another, a `record-owed` with nothing changed
+// took 1.45-1.51 s and each record gate of the entry-gate suite about 2 s, the record's 1,652 pages parsed on one core (2026-11-12).
 fn warm(files: &Keyed<String>) {
     let entries: Vec<(&String, &String)> = files.iter().collect();
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
@@ -309,7 +309,7 @@ fn warm(files: &Keyed<String>) {
     });
 }
 
-/// The record as the checks read it (`record_units.Record`): pages by their stem, notes by stem, write-ups by key.
+// The record as the checks read it (`record_units.Record`): pages by their stem, notes by stem, write-ups by key.
 #[derive(Default)]
 pub struct Record {
     pub pages: Keyed<Page>,
@@ -322,7 +322,7 @@ pub struct Record {
 }
 
 impl Record {
-    /// From each question file's name and text, and each write-up's key and text (`record_units.Record.of`).
+    // From each question file's name and text, and each write-up's key and text (`record_units.Record.of`).
     #[must_use]
     pub fn of(files: &Keyed<String>, sources: &Keyed<String>) -> Self {
         warm(files);
@@ -351,7 +351,7 @@ impl Record {
     }
 }
 
-/// Every heading, block and note's words in a record: what "stands nowhere at the base" is asked of.
+// Every heading, block and note's words in a record: what "stands nowhere at the base" is asked of.
 #[derive(Default)]
 struct Index {
     headings: HashSet<String>,
@@ -372,14 +372,14 @@ fn index_of(rec: &Record) -> Index {
     ix
 }
 
-/// The question a subject belongs to: `0094.drawing#k` -> `0094`.
+// The question a subject belongs to: `0094.drawing#k` -> `0094`.
 #[must_use]
 pub fn question(subject: &str) -> String {
     let head = subject.split('#').next().unwrap_or("");
     head.split('.').next().unwrap_or("").to_owned()
 }
 
-/// One owed check on one subject: `<check>:<subject>`, with what made it due and its fingerprint.
+// One owed check on one subject: `<check>:<subject>`, with what made it due and its fingerprint.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Unit {
     pub slug: String,
@@ -401,7 +401,7 @@ impl Unit {
         self.slug.split_once(':').map_or("", |p| p.1)
     }
 
-    /// The unit for a Python caller; a slug with no colon has no `subject`, which the Python's raised on reading.
+    // The unit for a Python caller; a slug with no colon has no `subject`, which the Python's raised on reading.
     #[must_use]
     pub fn json(&self) -> Value {
         let mut v = json!({
@@ -418,7 +418,7 @@ impl Unit {
     }
 }
 
-/// What the units owed so far say: the first occasion of each slug, and the slugs owed because a link moved.
+// What the units owed so far say: the first occasion of each slug, and the slugs owed because a link moved.
 #[derive(Default)]
 struct Owing {
     out: Vec<(String, String)>,
@@ -498,7 +498,7 @@ fn owe_page(now: &Record, base: &Record, ix: &Index, stem: &str, page: &Page, ow
     }
 }
 
-/// THE DECISION: every unit `now` owes against `base`, each with its occasion and fingerprint, sorted by slug (`record_units.owed`).
+// THE DECISION: every unit `now` owes against `base`, each with its occasion and fingerprint, sorted by slug (`record_units.owed`).
 pub fn owed(now: &Record, base: &Record) -> Vec<Unit> {
     let ix = index_of(base);
     let mut owing = Owing::default();
@@ -563,7 +563,7 @@ pub fn owed(now: &Record, base: &Record) -> Vec<Unit> {
     out
 }
 
-/// The sentences of a block that carry `[^note]`: what a quote-check of that note judges the quotation against.
+// The sentences of a block that carry `[^note]`: what a quote-check of that note judges the quotation against.
 pub fn claims_of(block_words: &str, note: &str) -> Vec<String> {
     let (mut out, mut start) = (Vec::new(), 0);
     let mark = format!("[^{note}]");
@@ -602,7 +602,7 @@ fn stem_note(subject: &str) -> (&str, &str) {
     subject.split_once('#').unwrap_or((subject, ""))
 }
 
-/// A unit's `reading`, the narrower words an answer still holds for under another fingerprint; "" for every other check.
+// A unit's `reading`, the narrower words an answer still holds for under another fingerprint; "" for every other check.
 #[must_use]
 pub fn reading_of(rec: &Record, slug: &str) -> String {
     let (check, subject) = slug.split_once(':').unwrap_or(("", ""));
@@ -628,7 +628,7 @@ pub fn reading_of(rec: &Record, slug: &str) -> String {
     String::new()
 }
 
-/// A quote-check note's QUOTATION AND ITS CLAIM, and nothing else (feature 399).
+// A quote-check note's QUOTATION AND ITS CLAIM, and nothing else (feature 399).
 pub fn quotation_key(rec: &Record, slug: &str) -> String {
     let (stem, note) = stem_note(slug.split_once(':').map_or("", |p| p.1));
     let w = note_of(rec, stem, note);
@@ -651,7 +651,7 @@ pub fn quotation_key(rec: &Record, slug: &str) -> String {
     digest_of(&parts)
 }
 
-/// A hash of exactly the words the unit's check reads.
+// A hash of exactly the words the unit's check reads.
 pub fn fingerprint(rec: &Record, slug: &str) -> String {
     let (check, subject) = slug.split_once(':').unwrap_or(("", ""));
     let (stem, note) = stem_note(subject);

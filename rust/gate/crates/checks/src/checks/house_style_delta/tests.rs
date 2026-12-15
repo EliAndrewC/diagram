@@ -1,4 +1,4 @@
-//! What this change wrote, and what it did not.
+// What this change wrote, and what it did not.
 
 use super::super::tests::{based, commit, put, repo};
 use super::{british, cli, exempt_path, findings, inside_a_name, words};

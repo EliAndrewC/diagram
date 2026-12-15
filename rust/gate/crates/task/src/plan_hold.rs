@@ -1,14 +1,14 @@
-//! A held feature's tasks refused at `make task-start` - feature 417 T02 (plan D4, D9; FR-010); `gates/plan_hold.py`, ported by feature
-//! 449 T131.
-//!
-//! WHY. The GM, 2026-10-24: "we might want to put our claims work on hold and then open a new feature whose goal is 'all seeds passing'" -
-//! and 417's FR-010: no task of a claims feature that changes the engine starts until 417 closes. A hold written only in a status line is
-//! remembered, not made; `make task-start` is the one place a task becomes active, so the hold is asked there.
-//!
-//! A feature is HELD when its spec's `**Status**:` paragraph says `ON HOLD` and `until feature NNN`, while NNN is open by `make
-//! speckit-todo`'s own rule. A held feature's ENGINE task has no escape; any other starts with `HOLD_OK="<reason>"`. A task is NOT an
-//! engine task only when it is sure: it names a path outside the engine and no engine path or module, and is not `research: physical`;
-//! anything else - a task not found, a task that names nothing - is unsure, and unsure counts as engine (plan D9).
+// A held feature's tasks refused at `make task-start` - feature 417 T02 (plan D4, D9; FR-010); `gates/plan_hold.py`, ported by feature
+// 449 T131.
+//
+// WHY. The GM, 2026-10-24: "we might want to put our claims work on hold and then open a new feature whose goal is 'all seeds passing'" -
+// and 417's FR-010: no task of a claims feature that changes the engine starts until 417 closes. A hold written only in a status line is
+// remembered, not made; `make task-start` is the one place a task becomes active, so the hold is asked there.
+//
+// A feature is HELD when its spec's `**Status**:` paragraph says `ON HOLD` and `until feature NNN`, while NNN is open by `make
+// speckit-todo`'s own rule. A held feature's ENGINE task has no escape; any other starts with `HOLD_OK="<reason>"`. A task is NOT an
+// engine task only when it is sure: it names a path outside the engine and no engine path or module, and is not `research: physical`;
+// anything else - a task not found, a task that names nothing - is unsure, and unsure counts as engine (plan D9).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -23,13 +23,13 @@ use crate::tick::text::{lstrip, re};
 use crate::tick::Raise;
 
 static HOLD: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)ON HOLD\b.*?\buntil feature (\d{3,})"));
-/// The status PARAGRAPH, not its first line: 384's wraps, and its hold is on the second.
+// The status PARAGRAPH, not its first line: 384's wraps, and its hold is on the second.
 static STATUS: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?ms)^\*\*Status\*\*:[{SPACE_CLASS}]*(.*?)(?:\n[{SPACE_CLASS}]*\n|\z)"
     ))
 });
-/// `rust/`: the rebuilt phases' crates (feature 444 T17).
+// `rust/`: the rebuilt phases' crates (feature 444 T17).
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w/.-])(?:l7r|pool|rust)/"));
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?<![\w/.-])(?:scripts|tests|research|docs|specs|dev|\.claude)/|\bMakefile\b")
@@ -42,7 +42,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// Every path under `dir` as `rglob("*")` walks it: symlinked directories not entered.
+// Every path under `dir` as `rglob("*")` walks it: symlinked directories not entered.
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -57,9 +57,9 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Every engine module's name, longer than three characters: `l7r/**/*.py` and `pool/**/*.py` stems (`fixture_seats`, a `.gen` suffix
-/// dropped), packages included, `__init__` not; and the Rust phases' `rust/**/*.rs` stems, `lib`, `mod` and `main` not (feature 444
-/// T17), read under the gate's own tree, where the Python file stood.
+// Every engine module's name, longer than three characters: `l7r/**/*.py` and `pool/**/*.py` stems (`fixture_seats`, a `.gen` suffix
+// dropped), packages included, `__init__` not; and the Rust phases' `rust/**/*.rs` stems, `lib`, `mod` and `main` not (feature 444
+// T17), read under the gate's own tree, where the Python file stood.
 fn engine_modules(tree: &Path) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let stem = |p: &Path| {
@@ -107,7 +107,7 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
     names
 }
 
-/// The open feature that `d` waits on, or None.
+// The open feature that `d` waits on, or None.
 fn holder(d: &Path) -> Raise<Option<PathBuf>> {
     let spec = d.join("spec.md");
     if !spec.is_file() {
@@ -139,7 +139,7 @@ fn holder(d: &Path) -> Raise<Option<PathBuf>> {
     Ok((state(&by)? != "closed").then_some(by))
 }
 
-/// The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
+// The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
 fn task_lines(d: &Path, task: &str) -> Raise<String> {
     // the whole open tasks, a rolled-over part's too (477 T330)
     let text = l7r_shared::speckit::tasks::open_text(d)?;
@@ -182,7 +182,7 @@ fn is_engine_task(tree: &Path, d: &Path, task: &str, section: Option<&str>) -> R
     Ok(!found(&OUTSIDE, &text)) // sure only when it names somewhere outside the engine
 }
 
-/// '' when the task may start, else why not and what to do; `tree` is where the engine's modules are read.
+// '' when the task may start, else why not and what to do; `tree` is where the engine's modules are read.
 pub(crate) fn refusal(
     tree: &Path,
     d: &Path,

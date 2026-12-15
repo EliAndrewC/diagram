@@ -1,14 +1,14 @@
-//! An ident's adversarial reviewer criteria (479 T11; spec FR-020, SC-013; plan D17): kept in the ident's own `criteria.md`, each a
-//! `## <criterion>` heading and the text under it, and fed to the shared reviewer agent that applies it in that agent's bundle.
-//!
-//! An `enforcement` entry of kind `reviewer` names its criterion in `what` (the heading's text) and the existing agent that applies
-//! it in `agent` (a file `.claude/agents/<agent>.md`). The check ([`check`]) refuses one with no agent, an agent with no file, and a
-//! criterion `criteria.md` lacks. A bundle writer finds the idents a change cites ([`cited`]) and takes, of each, the criteria whose
-//! entries name its agent ([`for_agent`]). A `self_assessment` entry of kind `reviewer` is the assessor's (plan D18), not read here.
-//!
-//! WHY in the ident's directory and fed in the bundle, not in the agent's brief: the GM asked whether "the shared standard
-//! subagent(s) get a detailed structural brief and then are fed additional context per process decision" (2026-12-07), and the
-//! session's answer he approved was few shared agents, each decision's criteria fed in its bundle (impl-drift's pattern).
+// An ident's adversarial reviewer criteria (479 T11; spec FR-020, SC-013; plan D17): kept in the ident's own `criteria.md`, each a
+// `## <criterion>` heading and the text under it, and fed to the shared reviewer agent that applies it in that agent's bundle.
+//
+// An `enforcement` entry of kind `reviewer` names its criterion in `what` (the heading's text) and the existing agent that applies
+// it in `agent` (a file `.claude/agents/<agent>.md`). The check ([`check`]) refuses one with no agent, an agent with no file, and a
+// criterion `criteria.md` lacks. A bundle writer finds the idents a change cites ([`cited`]) and takes, of each, the criteria whose
+// entries name its agent ([`for_agent`]). A `self_assessment` entry of kind `reviewer` is the assessor's (plan D18), not read here.
+//
+// WHY in the ident's directory and fed in the bundle, not in the agent's brief: the GM asked whether "the shared standard
+// subagent(s) get a detailed structural brief and then are fed additional context per process decision" (2026-12-07), and the
+// session's answer he approved was few shared agents, each decision's criteria fed in its bundle (impl-drift's pattern).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -18,16 +18,16 @@ use serde_json::Value;
 use super::DIR;
 use crate::checks::process_coverage::ledger::ident_form;
 
-/// A criterion as a reviewer is fed it: its heading's text and the section whole, its heading included.
+// A criterion as a reviewer is fed it: its heading's text and the section whole, its heading included.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Criterion {
     pub name: String,
     pub text: String,
 }
 
-/// Every ident of D8's form a unified `diff` cites on a line of its hunks (added, removed or context), in a file under `CITED`
-/// whose kind cites; GUESS and NONE are no ident. A file is named by its `+++ b/` line, or its `--- a/` line where it was deleted;
-/// a hunk's lines run from its `@@` to the next `diff --git`, so a removed line reading like a header is still the hunk's.
+// Every ident of D8's form a unified `diff` cites on a line of its hunks (added, removed or context), in a file under `CITED`
+// whose kind cites; GUESS and NONE are no ident. A file is named by its `+++ b/` line, or its `--- a/` line where it was deleted;
+// a hunk's lines run from its `@@` to the next `diff --git`, so a removed line reading like a header is still the hunk's.
 #[must_use]
 pub fn cited(diff: &str) -> BTreeSet<String> {
     let mut files: Vec<(String, String)> = Vec::new();
@@ -71,7 +71,7 @@ pub fn cited(diff: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The `##` sections of a `criteria.md`, each its heading's text and the section whole.
+// The `##` sections of a `criteria.md`, each its heading's text and the section whole.
 fn sections(text: &str) -> Vec<Criterion> {
     let mut out: Vec<Criterion> = Vec::new();
     for line in text.lines() {
@@ -94,7 +94,7 @@ fn sections(text: &str) -> Vec<Criterion> {
     out
 }
 
-/// The `reviewer` entries of `v`'s `enforcement`, each its criterion (`what`) and its 1-based place.
+// The `reviewer` entries of `v`'s `enforcement`, each its criterion (`what`) and its 1-based place.
 fn reviewers(v: &Value) -> Vec<(usize, &Value)> {
     v.get("enforcement")
         .and_then(Value::as_array)
@@ -113,9 +113,9 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|s| !s.is_empty())
 }
 
-/// Of ident `ident`, the criteria its `enforcement`'s `reviewer` entries naming `agent` name, each as its `criteria.md` holds it;
-/// `read` gives a file's text by its path from the tree's root (a commit's or a checkout's). A named criterion `criteria.md`
-/// lacks feeds nothing: the check refuses it.
+// Of ident `ident`, the criteria its `enforcement`'s `reviewer` entries naming `agent` name, each as its `criteria.md` holds it;
+// `read` gives a file's text by its path from the tree's root (a commit's or a checkout's). A named criterion `criteria.md`
+// lacks feeds nothing: the check refuses it.
 #[must_use]
 pub fn for_agent(
     read: &dyn Fn(&str) -> Option<String>,
@@ -141,8 +141,8 @@ pub fn for_agent(
         .collect()
 }
 
-/// The check of ident `name`'s `ident.json` `v` at `root`: each `enforcement` `reviewer` entry names an agent with a file and a
-/// criterion `criteria.md` holds (an entry with no `what` is the declaration's own refusal).
+// The check of ident `name`'s `ident.json` `v` at `root`: each `enforcement` `reviewer` entry names an agent with a file and a
+// criterion `criteria.md` holds (an entry with no `what` is the declaration's own refusal).
 pub(super) fn check(root: &Path, name: &str, v: &Value, problems: &mut Vec<String>) {
     let file = format!("{DIR}/{name}/criteria.md");
     let held = sections(&std::fs::read_to_string(root.join(&file)).unwrap_or_default());

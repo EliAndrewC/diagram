@@ -1,25 +1,25 @@
-//! The batches and the carries read from the logs, for the booking's second tier (feature 451 T298; the rule is `book/tier.rs`'s doc).
-//!
-//! A BATCH is found from the landing's own `Phase` lines, never from its run's label: each `src: land`, `step: end` line carries its
-//! `tasks` and whether it `landed`, its `gate` step the gate's seconds. Attempts over the same tasks of one feature join one batch
-//! until one lands. A `make land` run with no end line (in flight at the window's end, or killed) is an open attempt, its tasks
-//! read from its command's `T=`, else the task its line names.
-//!
-//! A CARRY's task is not on its line (the mark names whatever the session last started: on 2026-11-26 T309's and T289's carries were
-//! both logged under T305). It is read from the command's `FROM=<tree>` and the builder pool's log (`builder-pool.log` in the clone's
-//! git directory, `make builder-tree`'s record): the task holding that tree when the carry's run BEGAN. Read at the run's end it was
-//! the next task's wherever a landing's release and the next handout retook the tree in the run's last second: on 2026-11-26 the carry
-//! from diagram-backlog-t271 that ended 19:40:54Z was booked to T308, which took the tree at 19:40:54Z, where T301 had held it until
-//! then (451 T346).
-//!
-//! WHICH DONE IT CARRIED (471 T11). Since 451 T394's dispatch-first order a tree is released at `make builder-done` and handed to
-//! the next task BEFORE its carry, so the holder at the run's start was the NEXT task's for a `make carry FROM=<tree>`, and a
-//! `make carry COMMIT=<sha>` (no `FROM`) was no carry at all (72 main-session carries over 2026-11-27T02:00Z to 14:29Z; found by
-//! 451 T510's builder). The pool's `done` rows name the commit and the tree each hand-in kept, so a carry is read from them first:
-//! `COMMIT=` names the done row whose commit it opens (or the done ref `refs/l7r/done/<feature>-<task>` names its task, or a task
-//! branch `task/<feature>-<T1>[+<T2>...]` its tasks, 463 T154), and a
-//! `FROM=` alone the tree's last done row at or before the run's start. The holder at the run's start stands only where neither
-//! is found (a tree with no done row yet: the log before 2026-11-27T01:59Z).
+// The batches and the carries read from the logs, for the booking's second tier (feature 451 T298; the rule is `book/tier.rs`'s doc).
+//
+// A BATCH is found from the landing's own `Phase` lines, never from its run's label: each `src: land`, `step: end` line carries its
+// `tasks` and whether it `landed`, its `gate` step the gate's seconds. Attempts over the same tasks of one feature join one batch
+// until one lands. A `make land` run with no end line (in flight at the window's end, or killed) is an open attempt, its tasks
+// read from its command's `T=`, else the task its line names.
+//
+// A CARRY's task is not on its line (the mark names whatever the session last started: on 2026-11-26 T309's and T289's carries were
+// both logged under T305). It is read from the command's `FROM=<tree>` and the builder pool's log (`builder-pool.log` in the clone's
+// git directory, `make builder-tree`'s record): the task holding that tree when the carry's run BEGAN. Read at the run's end it was
+// the next task's wherever a landing's release and the next handout retook the tree in the run's last second: on 2026-11-26 the carry
+// from diagram-backlog-t271 that ended 19:40:54Z was booked to T308, which took the tree at 19:40:54Z, where T301 had held it until
+// then (451 T346).
+//
+// WHICH DONE IT CARRIED (471 T11). Since 451 T394's dispatch-first order a tree is released at `make builder-done` and handed to
+// the next task BEFORE its carry, so the holder at the run's start was the NEXT task's for a `make carry FROM=<tree>`, and a
+// `make carry COMMIT=<sha>` (no `FROM`) was no carry at all (72 main-session carries over 2026-11-27T02:00Z to 14:29Z; found by
+// 451 T510's builder). The pool's `done` rows name the commit and the tree each hand-in kept, so a carry is read from them first:
+// `COMMIT=` names the done row whose commit it opens (or the done ref `refs/l7r/done/<feature>-<task>` names its task, or a task
+// branch `task/<feature>-<T1>[+<T2>...]` its tasks, 463 T154), and a
+// `FROM=` alone the tree's last done row at or before the run's start. The holder at the run's start stands only where neither
+// is found (a tree with no done row yet: the log before 2026-11-27T01:59Z).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -37,10 +37,10 @@ static DONE_REF: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|/)done/(\d+)-(T\d+
 static TASKS: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\bland\b[^\n;&|]*?\sT=(?:"([^"]*)"|'([^']*)'|(\S+))"#));
 
-/// One tree handed to a task: (when, the tree's directory name, `<feature number> <task> ...`).
+// One tree handed to a task: (when, the tree's directory name, `<feature number> <task> ...`).
 pub type Take = (f64, String, String);
 
-/// A path's last part: a tree's directory name.
+// A path's last part: a tree's directory name.
 pub(super) fn dir_name(path: &str) -> String {
     path.trim_end_matches('/')
         .rsplit('/')
@@ -49,13 +49,13 @@ pub(super) fn dir_name(path: &str) -> String {
         .to_owned()
 }
 
-/// Every handout of every tree's pool log ([`super::held::opens`]), in time order.
+// Every handout of every tree's pool log ([`super::held::opens`]), in time order.
 #[must_use]
 pub fn takes(bases: &[std::path::PathBuf]) -> Vec<Take> {
     takes_in(&super::held::logs(bases))
 }
 
-/// Every handout of the pool logs `texts` ([`super::held::logs`]), in time order.
+// Every handout of the pool logs `texts` ([`super::held::logs`]), in time order.
 #[must_use]
 pub fn takes_in(texts: &[String]) -> Vec<Take> {
     let mut out: Vec<Take> = Vec::new();
@@ -81,10 +81,10 @@ pub fn takes_in(texts: &[String]) -> Vec<Take> {
     out
 }
 
-/// One hand-in's `done` row: (when, the tree's directory name, the commit kept, `<feature number> <task> ...`).
+// One hand-in's `done` row: (when, the tree's directory name, the commit kept, `<feature number> <task> ...`).
 pub type HandIn = (f64, String, String, String);
 
-/// Every `done` row of the pool logs `texts` ([`super::held::logs`]) that names a commit, in time order.
+// Every `done` row of the pool logs `texts` ([`super::held::logs`]) that names a commit, in time order.
 #[must_use]
 pub fn hand_ins_in(texts: &[String]) -> Vec<HandIn> {
     let mut out: Vec<HandIn> = Vec::new();
@@ -104,8 +104,8 @@ pub fn hand_ins_in(texts: &[String]) -> Vec<HandIn> {
     out
 }
 
-/// The task a carry's command carried, from the hand-ins `handed` before `t0` (the module's doc): its `COMMIT=`'s done row (or
-/// done ref), else its `FROM=` tree's last done row; `None` where neither names one.
+// The task a carry's command carried, from the hand-ins `handed` before `t0` (the module's doc): its `COMMIT=`'s done row (or
+// done ref), else its `FROM=` tree's last done row; `None` where neither names one.
 fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
     let arg = |re: &Regex| re.captures(command).ok().flatten().map(|m| m[1].to_owned());
     if let Some(commit) = arg(&COMMIT) {
@@ -128,9 +128,9 @@ fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
         .map(|h| h.3.clone())
 }
 
-/// The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried,
-/// as a `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `task_refs::names`
-/// (463 T154); `None` for any other name.
+// The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried,
+// as a `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `task_refs::names`
+// (463 T154); `None` for any other name.
 fn branch_tasks(commit: &str) -> Option<String> {
     let full = if commit.starts_with("refs/") {
         commit.to_owned()
@@ -153,11 +153,11 @@ fn branch_tasks(commit: &str) -> Option<String> {
     Some(format!("{lead} {}", tasks.join(",")))
 }
 
-/// A carry found: its run's id, when it ended, and the pool's detail of what it carried (`451 T309`).
+// A carry found: its run's id, when it ended, and the pool's detail of what it carried (`451 T309`).
 pub type Carry = (String, f64, String);
 
-/// Each main session's `make carry` whose task a hand-in's `done` row names, else the holder of its tree when the run began (the
-/// module's doc).
+// Each main session's `make carry` whose task a hand-in's `done` row names, else the holder of its tree when the run began (the
+// module's doc).
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
 pub fn carries(
@@ -190,7 +190,7 @@ pub fn carries(
     out
 }
 
-/// The tasks a landing's command names (`make land ... T="A B"` or `T=A,B`).
+// The tasks a landing's command names (`make land ... T="A B"` or `T=A,B`).
 fn named(command: &str) -> Vec<String> {
     let Ok(Some(c)) = TASKS.captures(command) else {
         return Vec::new();
@@ -206,11 +206,11 @@ fn named(command: &str) -> Vec<String> {
         .collect()
 }
 
-/// The batches of the lines read (the module's doc): `aside` the set-aside lines, `stream` the calls' (a run's feature is its call's).
-///
-/// # Errors
-///
-/// A line's time the reader cannot read.
+// The batches of the lines read (the module's doc): `aside` the set-aside lines, `stream` the calls' (a run's feature is its call's).
+//
+// # Errors
+//
+// A line's time the reader cannot read.
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
 #[expect(
     clippy::too_many_lines,

@@ -1,5 +1,5 @@
-//! The coordinator's heartbeat (464 T160): main unmoved past the ceiling while the lane has work stands as a stall naming what it
-//! waits on, said once a ceiling; main moved within it, no `origin/main`, or a lane with no work, is quiet.
+// The coordinator's heartbeat (464 T160): main unmoved past the ceiling while the lane has work stands as a stall naming what it
+// waits on, said once a ceiling; main moved within it, no `origin/main`, or a lane with no work, is quiet.
 
 use std::path::Path;
 use std::process::Command;
@@ -21,8 +21,8 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A repository whose `origin/main` is its first commit, moved at the test's own time; `ahead` commits on `develop` past it.
-/// Returns main's tip and when it moved (its committer time, seconds).
+// A repository whose `origin/main` is its first commit, moved at the test's own time; `ahead` commits on `develop` past it.
+// Returns main's tip and when it moved (its committer time, seconds).
 fn repo(t: &TempDir, ahead: usize) -> (String, f64) {
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
@@ -127,7 +127,7 @@ fn no_origin_main_says_nothing() {
     assert_eq!(quiet(t.path(), 1e12, 3600.0), None);
 }
 
-/// A waiting hand-in `origin/main` does not contain stands as work, one it contains does not; a standing hold is named beside it.
+// A waiting hand-in `origin/main` does not contain stands as work, one it contains does not; a standing hold is named beside it.
 #[test]
 fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
     let t = TempDir::new("heartbeat-hand-in");
@@ -160,7 +160,7 @@ fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
     assert!(named.starts_with("the lane is HELD (") && named.ends_with(", by t: a test)"));
 }
 
-/// The ceiling's knob: a positive number of seconds, else the default.
+// The ceiling's knob: a positive number of seconds, else the default.
 #[test]
 fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
     for (value, want) in [
@@ -175,8 +175,8 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
     assert!((super::bound() - super::HEARTBEAT_S).abs() < f64::EPSILON);
 }
 
-/// 464 T168: the Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once
-/// written, the ceiling is said and a second call writes nothing.
+// 464 T168: the Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once
+// written, the ceiling is said and a second call writes nothing.
 #[test]
 fn a_shown_stall_is_recorded_once_a_ceiling() {
     let t = TempDir::new("heartbeat-shown");
@@ -208,7 +208,7 @@ fn a_shown_stall_is_recorded_once_a_ceiling() {
     assert_eq!(log().len(), 1);
 }
 
-/// `s` epoch seconds as a log line's `utc`.
+// `s` epoch seconds as a log line's `utc`.
 fn utc(s: f64) -> String {
     #[allow(
         clippy::cast_possible_truncation,
@@ -219,9 +219,9 @@ fn utc(s: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-/// RED FIRST (468 T145): main idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
-/// oldest waiting work's arrival, not main's last move, so it is quiet until that work has waited the ceiling; then it stands, its
-/// minutes and its ceiling counted from the arrival, and its key carries that arrival.
+// RED FIRST (468 T145): main idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
+// oldest waiting work's arrival, not main's last move, so it is quiet until that work has waited the ceiling; then it stands, its
+// minutes and its ceiling counted from the arrival, and its key carries that arrival.
 #[test]
 fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
     let t = TempDir::new("heartbeat-arrival");
@@ -247,8 +247,8 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
     assert_eq!(s.fields()["since"].as_f64(), Some(arrived));
 }
 
-/// 468 T145: a batch forming - open and carrying, opened within the ceiling - wakes no one, though the work it gathers is older; a
-/// batch carrying past the ceiling is stuck, and stands.
+// 468 T145: a batch forming - open and carrying, opened within the ceiling - wakes no one, though the work it gathers is older; a
+// batch carrying past the ceiling is stuck, and stands.
 #[test]
 fn a_batch_forming_wakes_no_one() {
     let t = TempDir::new("heartbeat-forming");
@@ -262,9 +262,9 @@ fn a_batch_forming_wakes_no_one() {
     assert_eq!(s.waits_on[0], "batch lane-150 carrying");
 }
 
-/// RED FIRST (477 T249): the Stop's ancestry questions - which waiting hand-ins `origin/main` already holds - cost the same git
-/// spawns for 20 hand-ins as for 3, where they cost one `merge-base --is-ancestor` each, twice a Stop (576 spawns, 20.9 s of a 44 s
-/// pool-idle Stop on 2026-12-09); every hand-in but the tip is on main, and the tip alone is named waiting by both readers.
+// RED FIRST (477 T249): the Stop's ancestry questions - which waiting hand-ins `origin/main` already holds - cost the same git
+// spawns for 20 hand-ins as for 3, where they cost one `merge-base --is-ancestor` each, twice a Stop (576 spawns, 20.9 s of a 44 s
+// pool-idle Stop on 2026-12-09); every hand-in but the tip is on main, and the tip alone is named waiting by both readers.
 #[test]
 fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
     let spawns = |k: usize| {
@@ -317,9 +317,9 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
 }
 
 // GUARD_EDIT_OK: feature 477 T515 - the stall line naming a silent builder, its case
-/// RED FIRST (477 T515): on 2026-12-14 lane-469 owed its fix-up 320 minutes, its builder hung since ~04:10Z on a DNS outage, and
-/// the stall line named the batch alone. A stall whose open batch's fix-up builder lives with its transcript unwritten past the
-/// bound names that builder, its tree, pid and silent minutes.
+// RED FIRST (477 T515): on 2026-12-14 lane-469 owed its fix-up 320 minutes, its builder hung since ~04:10Z on a DNS outage, and
+// the stall line named the batch alone. A stall whose open batch's fix-up builder lives with its transcript unwritten past the
+// bound names that builder, its tree, pid and silent minutes.
 #[test]
 fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     use std::os::unix::process::CommandExt as _;

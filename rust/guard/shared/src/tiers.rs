@@ -1,21 +1,21 @@
-//! THE KNOBS OF THE THREE BRANCHES, ONE RECORD READ IN ONE PLACE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is
-//! one recorded setting with its reason, changed in one place"). Each knob is an axis of `docs/settings/switches.json` - `{"state", "why",
-//! "who", "utc"}`, as the research switch's is - set by `make tiers SET=<knob>=<value> REASON="<why>"` and read HERE, from the
-//! CLONE'S file: the main worktree's, the parent of the git common directory every tree of the clone shares. Never a tree's own
-//! checkout (a builder's tree stands at an older commit than the coordinator's) and never the environment (a variable on one
-//! `make` line reaches one process: before T130 `HAND_IN_BASE=clone` on `make builder-done` moved the hand-in and left the Stop
-//! rule, `make lane-wait` and the handout on `origin`). In the guard's library because the Stop rule reads it and the guard
-//! reaches no gate crate; it spawns no git, the Stop hook paying for it every turn.
-//!
-//! A MISSING FILE OR ENTRY READS THE KNOB'S DEFAULT - today's behavior, so nothing moves for a running session until a knob is
-//! set. A file missing from a tree of this project is no unset record (477 T176: a layout moved it past the build reading it,
-//! `crate::settings`), and is refused. A file or an entry that does not parse,
-//! and a value the knob does not take, are REFUSED with the knob's values: each
-//! caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
-//!
-//! Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
-//! 464's) and `develop` (T134), which the set refuses beside a hand-in base of `origin` ([`set`]). Each knob's audit entry is under
-//! `docs/process/audits/` (464 T24).
+// THE KNOBS OF THE THREE BRANCHES, ONE RECORD READ IN ONE PLACE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is
+// one recorded setting with its reason, changed in one place"). Each knob is an axis of `docs/settings/switches.json` - `{"state", "why",
+// "who", "utc"}`, as the research switch's is - set by `make tiers SET=<knob>=<value> REASON="<why>"` and read HERE, from the
+// CLONE'S file: the main worktree's, the parent of the git common directory every tree of the clone shares. Never a tree's own
+// checkout (a builder's tree stands at an older commit than the coordinator's) and never the environment (a variable on one
+// `make` line reaches one process: before T130 `HAND_IN_BASE=clone` on `make builder-done` moved the hand-in and left the Stop
+// rule, `make lane-wait` and the handout on `origin`). In the guard's library because the Stop rule reads it and the guard
+// reaches no gate crate; it spawns no git, the Stop hook paying for it every turn.
+//
+// A MISSING FILE OR ENTRY READS THE KNOB'S DEFAULT - today's behavior, so nothing moves for a running session until a knob is
+// set. A file missing from a tree of this project is no unset record (477 T176: a layout moved it past the build reading it,
+// `crate::settings`), and is refused. A file or an entry that does not parse,
+// and a value the knob does not take, are REFUSED with the knob's values: each
+// caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
+//
+// Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
+// 464's) and `develop` (T134), which the set refuses beside a hand-in base of `origin` ([`set`]). Each knob's audit entry is under
+// `docs/process/audits/` (464 T24).
 // GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
 // GUARD_EDIT_OK: feature 477 T176 - the header's account of a missing file brought in line with the fix
 
@@ -26,22 +26,22 @@ use serde_json::{json, Map, Value};
 use crate::builder_pool::Base;
 use crate::switches::FILE;
 
-/// What a knob takes.
+// What a knob takes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Takes {
-    /// One of these words.
+    // One of these words.
     Words(&'static [&'static str]),
-    /// A whole number of seconds.
+    // A whole number of seconds.
     Seconds,
-    /// Make targets, in order, a space between.
+    // Make targets, in order, a space between.
     Targets,
-    /// A whole number of builders, at least one (461 T161).
+    // A whole number of builders, at least one (461 T161).
     Count,
-    /// A whole number, 0 or more (477 T344).
+    // A whole number, 0 or more (477 T344).
     Whole,
 }
 
-/// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
+// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Knob {
     pub name: &'static str,
@@ -50,77 +50,77 @@ pub struct Knob {
     pub sets: &'static str,
 }
 
-/// Where a hand-in applies the work (plan D3, D17): `crate::builder_pool::Base`.
+// Where a hand-in applies the work (plan D3, D17): `crate::builder_pool::Base`.
 pub const HAND_IN_BASE: &str = "hand-in-base";
-/// Where a builder's tree starts (plan D18): [`Start`].
+// Where a builder's tree starts (plan D18): [`Start`].
 pub const START_BASE: &str = "start-base";
-/// The correctness tier's checks (plan D20).
+// The correctness tier's checks (plan D20).
 pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
-/// The seconds the correctness tier waits before a snapshot (plan D20).
+// The seconds the correctness tier waits before a snapshot (plan D20).
 pub const CHECK_TIER_WAIT_S: &str = "check-tier-wait-s";
-/// The landing tier's checks (plan D22; FR-008 keeps them whole).
+// The landing tier's checks (plan D22; FR-008 keeps them whole).
 pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
-/// The seconds the lane waits before a batch forms (plan D5's `LANE_WAIT_S`).
+// The seconds the lane waits before a batch forms (plan D5's `LANE_WAIT_S`).
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
-/// Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
-///
-/// PROCESS: `BUILDER_PRE_REVIEW` - set to `builder` in `docs/settings/switches.json` as a measured trial (477 T290).
+// Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
+//
+// PROCESS: `BUILDER_PRE_REVIEW` - set to `builder` in `docs/settings/switches.json` as a measured trial (477 T290).
 pub const REVIEW_TIER: &str = "review-tier";
 
-/// The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.
+// The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.
 pub const BUILDER_COUNT: &str = "builders";
 
-/// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task (462 T588): [`Reuse`].
+// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task (462 T588): [`Reuse`].
 pub const BUILDER_REUSE: &str = "builder-reuse";
 
-/// Who dispatches a batch's owed tier review or fix-up check (468 T78): [`runner_dispatches`].
+// Who dispatches a batch's owed tier review or fix-up check (468 T78): [`runner_dispatches`].
 pub const LANE_DISPATCH: &str = "lane-dispatch";
 
-/// Whether the build-slot waits only report, stepping no builder down and holding none up (470 T106): [`slot_wait_report_only`].
+// Whether the build-slot waits only report, stepping no builder down and holding none up (470 T106): [`slot_wait_report_only`].
 pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
 
-/// Whether the host's io full only reports, stepping no builder down and holding none up (470 T119): [`host_io_report_only`].
+// Whether the host's io full only reports, stepping no builder down and holding none up (470 T119): [`host_io_report_only`].
 pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
-/// Where a hand-in's commit is kept: under a done ref a task, or on its handout's task branch (463 T158, D5): [`hand_in_branch`].
+// Where a hand-in's commit is kept: under a done ref a task, or on its handout's task branch (463 T158, D5): [`hand_in_branch`].
 pub const HAND_IN_REF: &str = "hand-in-ref";
 
 // GUARD_EDIT_OK: feature 477 T344 - the run list's two follow-up knobs (make pool-run FOLLOW=1)
 // GUARD_EDIT_OK: feature 477 T360 - the two knobs cite the policy that limits them to a task with no kind
-/// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1` (477 T344) for a task with no kind
-/// of change - a tagged task takes its kind's (477 T348, T360) - a task's own `:<n>` in the list over either: the GM's default of 2
-/// (2026-12-10), unmeasured, a GUESS.
-///
-/// PROCESS: `BUILDER_SCHEDULING_POLICY`
+// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1` (477 T344) for a task with no kind
+// of change - a tagged task takes its kind's (477 T348, T360) - a task's own `:<n>` in the list over either: the GM's default of 2
+// (2026-12-10), unmeasured, a GUESS.
+//
+// PROCESS: `BUILDER_SCHEDULING_POLICY`
 pub const RUN_FOLLOW_DEPTH: &str = "run-follow-depth";
-/// How many follow-ups of the tasks with no kind of change may join a run list before the next is held (477 T344; a tagged task's
-/// follow-ups count against its kind's cap, 477 T348, T360): the GM's 10, unmeasured, a GUESS.
-///
-/// PROCESS: `BUILDER_SCHEDULING_POLICY`
+// How many follow-ups of the tasks with no kind of change may join a run list before the next is held (477 T344; a tagged task's
+// follow-ups count against its kind's cap, 477 T348, T360): the GM's 10, unmeasured, a GUESS.
+//
+// PROCESS: `BUILDER_SCHEDULING_POLICY`
 pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 
 // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the lane's runner taking its next task as a tree frees
-/// Who dispatches the run list's next task (`make pool-run`) as a pool tree frees (477 T416, RN-191): [`run_dispatches`].
+// Who dispatches the run list's next task (`make pool-run`) as a pool tree frees (477 T416, RN-191): [`run_dispatches`].
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RUN_DISPATCH: &str = "run-dispatch";
 
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the dead runner's restart knobs (plan D9, US4 scenarios 2 and 4)
-/// The seconds within which a dead lane or tier runner is started again by its supervisor (486 T12, US4 scenario 2): five minutes,
-/// unmeasured, a GUESS. The supervisor's own wait is `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S` (5 s), under it.
-///
-/// PROCESS: GUESS
+// The seconds within which a dead lane or tier runner is started again by its supervisor (486 T12, US4 scenario 2): five minutes,
+// unmeasured, a GUESS. The supervisor's own wait is `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S` (5 s), under it.
+//
+// PROCESS: GUESS
 pub const RESTART_S: &str = "restart-s";
-/// How many restarts of one runner within [`RESTART_WINDOW_S`] its supervisor makes before it gives up and wakes the session once
-/// (486 T12, US4 scenario 4: a runner that dies on start every time would otherwise restart forever): three, unmeasured, a GUESS.
-///
-/// PROCESS: GUESS
+// How many restarts of one runner within [`RESTART_WINDOW_S`] its supervisor makes before it gives up and wakes the session once
+// (486 T12, US4 scenario 4: a runner that dies on start every time would otherwise restart forever): three, unmeasured, a GUESS.
+//
+// PROCESS: GUESS
 pub const RESTART_MAX: &str = "restart-max";
-/// The window [`RESTART_MAX`] counts restarts in (486 T12, US4 scenario 4): an hour, unmeasured, a GUESS.
-///
-/// PROCESS: GUESS
+// The window [`RESTART_MAX`] counts restarts in (486 T12, US4 scenario 4): an hour, unmeasured, a GUESS.
+//
+// PROCESS: GUESS
 pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
-/// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
+// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
 pub const KNOBS: [Knob; 19] = [
     Knob {
         name: HAND_IN_BASE,
@@ -265,37 +265,37 @@ pub const KNOBS: [Knob; 19] = [
     },
 ];
 
-/// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
-/// common directory is `common`; a record that does not read is the done refs, the rule before the knob.
+// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
+// common directory is `common`; a record that does not read is the done refs, the rule before the knob.
 #[must_use]
 pub fn hand_in_branch(common: &Path) -> bool {
     value(&clone_of(common), HAND_IN_REF).is_ok_and(|v| v == "branch")
 }
 
-/// Whether the lane's runner dispatches a batch's tier-cycle agent itself ([`LANE_DISPATCH`] `runner`); a record that does not
-/// read is the session's dispatch, the rule before the knob.
+// Whether the lane's runner dispatches a batch's tier-cycle agent itself ([`LANE_DISPATCH`] `runner`); a record that does not
+// read is the session's dispatch, the rule before the knob.
 #[must_use]
 pub fn runner_dispatches(common: &Path) -> bool {
     value(&clone_of(common), LANE_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
 // GUARD_EDIT_OK: feature 477 T416 - adding an operation, the run list's dispatch knob read
-/// Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`, 477 T416); a record
-/// that does not read is the session's dispatch, the rule before the knob.
+// Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`, 477 T416); a record
+// that does not read is the session's dispatch, the rule before the knob.
 #[must_use]
 pub fn run_dispatches(common: &Path) -> bool {
     value(&clone_of(common), RUN_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
-/// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`] `fixup-partial`,
-/// 468 T203); a record that does not read is the whole gate, the rule before the value.
+// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`] `fixup-partial`,
+// 468 T203); a record that does not read is the whole gate, the rule before the value.
 #[must_use]
 pub fn fixup_partial(common: &Path) -> bool {
     value(&clone_of(common), LAND_TIER_CHECKS).is_ok_and(|v| v == "fixup-partial")
 }
 
 impl Knob {
-    /// The knob's values in words: its list, or what kind of value it takes.
+    // The knob's values in words: its list, or what kind of value it takes.
     #[must_use]
     pub fn values(&self) -> String {
         match self.takes {
@@ -307,10 +307,10 @@ impl Knob {
         }
     }
 
-    /// `value` as the knob takes it, else the refusal naming its values.
-    ///
-    /// # Errors
-    /// A value the knob does not take, in words that list what it takes.
+    // `value` as the knob takes it, else the refusal naming its values.
+    //
+    // # Errors
+    // A value the knob does not take, in words that list what it takes.
     pub fn takes(&self, value: &str) -> Result<(), String> {
         let fits = match self.takes {
             Takes::Words(words) => words.contains(&value),
@@ -329,15 +329,15 @@ impl Knob {
     }
 }
 
-/// Is `word` a make target's name: letters, digits and hyphens, at least one.
+// Is `word` a make target's name: letters, digits and hyphens, at least one.
 fn target(word: &str) -> bool {
     !word.is_empty() && word.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
 
-/// The knob `name`, else the refusal listing every knob.
-///
-/// # Errors
-/// A name the record does not hold, in words that list the ones it does.
+// The knob `name`, else the refusal listing every knob.
+//
+// # Errors
+// A name the record does not hold, in words that list the ones it does.
 pub fn knob(name: &str) -> Result<&'static Knob, String> {
     match KNOBS.iter().find(|k| k.name == name) {
         Some(knob) => Ok(knob),
@@ -348,16 +348,16 @@ pub fn knob(name: &str) -> Result<&'static Knob, String> {
     }
 }
 
-/// The tree whose `docs/settings/switches.json` is the record every tree of the repository whose git common directory is `common` reads: the
-/// layout resolver's switch home (463 T003, D2) - the common directory's parent today (the clone), the coordinator's tree once the
-/// registry names it, never the main checkout `/diagram` (FR-006).
+// The tree whose `docs/settings/switches.json` is the record every tree of the repository whose git common directory is `common` reads: the
+// layout resolver's switch home (463 T003, D2) - the common directory's parent today (the clone), the coordinator's tree once the
+// registry names it, never the main checkout `/diagram` (FR-006).
 #[must_use]
 pub fn clone_of(common: &Path) -> PathBuf {
     crate::layout::Layout::from_common(common).switch_home()
 }
 
-/// The record's file parsed: an empty object where there is none - but refused where `clone` is a tree of this project, which
-/// tracks the record (477 T176, [`crate::settings::missing`]).
+// The record's file parsed: an empty object where there is none - but refused where `clone` is a tree of this project, which
+// tracks the record (477 T176, [`crate::settings::missing`]).
 fn record(clone: &Path) -> Result<Map<String, Value>, String> {
     // GUARD_EDIT_OK: feature 477 T176 - fixing a reading that took a moved record for an unset one
     if let Some(why) = crate::settings::missing(clone, FILE) {
@@ -376,16 +376,16 @@ fn record(clone: &Path) -> Result<Map<String, Value>, String> {
     }
 }
 
-/// How a knob is set, the fix every refusal of a value ends on.
+// How a knob is set, the fix every refusal of a value ends on.
 fn setting(name: &str) -> String {
     format!("make tiers SET={name}=<value> REASON=\"<why>\"")
 }
 
-/// The knob `name`'s value in the clone `clone`'s record: its entry's `state`, the default where the file or the entry is
-/// missing.
-///
-/// # Errors
-/// A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
+// The knob `name`'s value in the clone `clone`'s record: its entry's `state`, the default where the file or the entry is
+// missing.
+//
+// # Errors
+// A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
 pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     let knob = knob(name)?;
     let Some(entry) = record(clone)?.remove(name) else {
@@ -406,29 +406,29 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     }
 }
 
-/// THE HAND-IN'S BASE, read for every tree of the clone whose git common directory is `common`: the one reading the hand-in, its
-/// runner start, the handout, `make lane-wait` and the Stop rule share (plan D17's table).
-///
-/// # Errors
-/// [`value`]'s.
+// THE HAND-IN'S BASE, read for every tree of the clone whose git common directory is `common`: the one reading the hand-in, its
+// runner start, the handout, `make lane-wait` and the Stop rule share (plan D17's table).
+//
+// # Errors
+// [`value`]'s.
 pub fn hand_in_base(common: &Path) -> Result<Base, String> {
     let state = value(&clone_of(common), HAND_IN_BASE)?;
     crate::builder_pool::hand_in_base(Some(&state))
 }
 
-/// Where a builder's tree starts ([`START_BASE`], plan D18).
+// Where a builder's tree starts ([`START_BASE`], plan D18).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Start {
-    /// `origin`: the clone's HEAD, which the handout holds equal to `origin/main` (plan D13) - today's.
+    // `origin`: the clone's HEAD, which the handout holds equal to `origin/main` (plan D13) - today's.
     Origin,
-    /// `develop`: `develop`'s tip, with main taken into the tree's own base (built by 461 T134).
+    // `develop`: `develop`'s tip, with main taken into the tree's own base (built by 461 T134).
     Develop,
 }
 
-/// The builder's start base, read as [`hand_in_base`] is.
-///
-/// # Errors
-/// [`value`]'s.
+// The builder's start base, read as [`hand_in_base`] is.
+//
+// # Errors
+// [`value`]'s.
 pub fn start_base(common: &Path) -> Result<Start, String> {
     let state = value(&clone_of(common), START_BASE)?;
     Ok(if state == "develop" {
@@ -438,27 +438,27 @@ pub fn start_base(common: &Path) -> Result<Start, String> {
     })
 }
 
-/// WHERE A TASK'S REVIEW IS ASKED ([`REVIEW_TIER`]; FR-012 as amended 2026-11-28, late evening; 461 T171, T173).
+// WHERE A TASK'S REVIEW IS ASKED ([`REVIEW_TIER`]; FR-012 as amended 2026-11-28, late evening; 461 T171, T173).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewTier {
-    /// `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in - the
-    /// process before the amendment.
+    // `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in - the
+    // process before the amendment.
     Builder,
-    /// `staged-to-develop` (483 T55): nothing of the review is a builder's; the correctness tier asks it of each snapshot before it
-    /// moves `develop` (the lane's `snapshot/review.rs`).
+    // `staged-to-develop` (483 T55): nothing of the review is a builder's; the correctness tier asks it of each snapshot before it
+    // moves `develop` (the lane's `snapshot/review.rs`).
     StagedToDevelop,
-    /// `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
+    // `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
     DevelopToMain,
 }
 
 impl ReviewTier {
-    /// Is the review the builder's own: a plan section, `make decide` and the plan review owed of each task.
+    // Is the review the builder's own: a plan section, `make decide` and the plan review owed of each task.
     #[must_use]
     pub fn at_builder(self) -> bool {
         self == Self::Builder
     }
 
-    /// The knob's word for the tier.
+    // The knob's word for the tier.
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {
@@ -469,10 +469,10 @@ impl ReviewTier {
     }
 }
 
-/// The review tier, read as [`hand_in_base`] is.
-///
-/// # Errors
-/// [`value`]'s.
+// The review tier, read as [`hand_in_base`] is.
+//
+// # Errors
+// [`value`]'s.
 pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
     Ok(match value(&clone_of(common), REVIEW_TIER)?.as_str() {
         "builder" => ReviewTier::Builder,
@@ -481,16 +481,16 @@ pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
     })
 }
 
-/// The git common directory of the tree holding `path`, found from the files alone - the layout resolver's
-/// [`common_dir`](crate::layout::common_dir) (463 T003), so a reader on a gate's or a hook's path spawns no git.
+// The git common directory of the tree holding `path`, found from the files alone - the layout resolver's
+// [`common_dir`](crate::layout::common_dir) (463 T003), so a reader on a gate's or a hook's path spawns no git.
 #[must_use]
 pub fn common_of(path: &Path) -> Option<PathBuf> {
     crate::layout::common_dir(path)
 }
 
-/// THE REVIEW TIER OF THE TREE HOLDING `path`, as every reader of 461 T173 asks it (the plan gate, `make decide`, the tick's plan
-/// ask, the hand-in, the brief). No git directory reads the default, as a missing record does; a record that does not read is
-/// [`ReviewTier::Builder`] - the stricter reading, the review asked as before the amendment.
+// THE REVIEW TIER OF THE TREE HOLDING `path`, as every reader of 461 T173 asks it (the plan gate, `make decide`, the tick's plan
+// ask, the hand-in, the brief). No git directory reads the default, as a missing record does; a record that does not read is
+// [`ReviewTier::Builder`] - the stricter reading, the review asked as before the amendment.
 #[must_use]
 pub fn review_tier_at(path: &Path) -> ReviewTier {
     match common_of(path) {
@@ -499,17 +499,17 @@ pub fn review_tier_at(path: &Path) -> ReviewTier {
     }
 }
 
-/// A BUILDER KEPT WARM OR FRESH ([`BUILDER_REUSE`], 462 T588).
+// A BUILDER KEPT WARM OR FRESH ([`BUILDER_REUSE`], 462 T588).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reuse {
-    /// `fresh`, the default: a builder ends at its report, the next task a new agent - the rule before the knob.
+    // `fresh`, the default: a builder ends at its report, the next task a new agent - the rule before the knob.
     Fresh,
-    /// `warm`: the session may send the next task's brief to a builder that has reported, by `SendMessage`.
+    // `warm`: the session may send the next task's brief to a builder that has reported, by `SendMessage`.
     Warm,
 }
 
 impl Reuse {
-    /// The knob's word for it, as the brief's line of the pool's log records it.
+    // The knob's word for it, as the brief's line of the pool's log records it.
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {
@@ -519,10 +519,10 @@ impl Reuse {
     }
 }
 
-/// The builder reuse, read as [`hand_in_base`] is.
-///
-/// # Errors
-/// [`value`]'s.
+// The builder reuse, read as [`hand_in_base`] is.
+//
+// # Errors
+// [`value`]'s.
 pub fn builder_reuse(common: &Path) -> Result<Reuse, String> {
     Ok(match value(&clone_of(common), BUILDER_REUSE)?.as_str() {
         "warm" => Reuse::Warm,
@@ -530,8 +530,8 @@ pub fn builder_reuse(common: &Path) -> Result<Reuse, String> {
     })
 }
 
-/// THE BUILDER REUSE OF THE CLONE HOLDING `path`, any tree of it: no git directory, or a record that does not read, is
-/// [`Reuse::Fresh`] - the rule before the knob, which no reading keeps a builder warm past.
+// THE BUILDER REUSE OF THE CLONE HOLDING `path`, any tree of it: no git directory, or a record that does not read, is
+// [`Reuse::Fresh`] - the rule before the knob, which no reading keeps a builder warm past.
 #[must_use]
 pub fn builder_reuse_at(path: &Path) -> Reuse {
     common_of(path)
@@ -539,65 +539,65 @@ pub fn builder_reuse_at(path: &Path) -> Reuse {
         .unwrap_or(Reuse::Fresh)
 }
 
-/// THE BUILD-SLOT WAITS ONLY REPORTED ([`SLOT_WAIT_REPORT_ONLY`] `on`, 470 T106) in the clone whose git common directory is
-/// `common`; a record that does not read is `off`, the rule before the knob.
+// THE BUILD-SLOT WAITS ONLY REPORTED ([`SLOT_WAIT_REPORT_ONLY`] `on`, 470 T106) in the clone whose git common directory is
+// `common`; a record that does not read is `off`, the rule before the knob.
 #[must_use]
 pub fn slot_wait_report_only(common: &Path) -> bool {
     value(&clone_of(common), SLOT_WAIT_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
-/// THE HOST'S IO ONLY REPORTED ([`HOST_IO_REPORT_ONLY`] `on`, 470 T119) in the clone whose git common directory is `common`; a
-/// record that does not read is `off`, the rule before the knob.
+// THE HOST'S IO ONLY REPORTED ([`HOST_IO_REPORT_ONLY`] `on`, 470 T119) in the clone whose git common directory is `common`; a
+// record that does not read is `off`, the rule before the knob.
 #[must_use]
 pub fn host_io_report_only(common: &Path) -> bool {
     value(&clone_of(common), HOST_IO_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
-/// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.
-///
-/// # Errors
-/// [`value`]'s.
+// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.
+//
+// # Errors
+// [`value`]'s.
 pub fn seconds(common: &Path, name: &str) -> Result<u64, String> {
     let state = value(&clone_of(common), name)?;
     Ok(state.parse().unwrap_or_default())
 }
 
 // GUARD_EDIT_OK: feature 477 T344 - the whole-number knobs' reader (run-follow-depth, run-follow-cap)
-/// A whole-number knob's value ([`RUN_FOLLOW_DEPTH`], [`RUN_FOLLOW_CAP`]), read as [`seconds`] reads.
-///
-/// # Errors
-/// [`value`]'s.
+// A whole-number knob's value ([`RUN_FOLLOW_DEPTH`], [`RUN_FOLLOW_CAP`]), read as [`seconds`] reads.
+//
+// # Errors
+// [`value`]'s.
 pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
     seconds(common, name)
 }
 
-/// THE BUILDER COUNT RECORDED IN THE CLONE HOLDING `at` (461 T161; `make builders-set N= REASON=`), any tree of it: its value, the
-/// knob's default where the record has none. None where `at` is in no git tree or the record does not read - each reader then keeps
-/// its own default (`builder_queue::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
+// THE BUILDER COUNT RECORDED IN THE CLONE HOLDING `at` (461 T161; `make builders-set N= REASON=`), any tree of it: its value, the
+// knob's default where the record has none. None where `at` is in no git tree or the record does not read - each reader then keeps
+// its own default (`builder_queue::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
 #[must_use]
 pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
     value(&clone_of(&common), BUILDER_COUNT).ok()?.parse().ok()
 }
 
-/// A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).
-///
-/// # Errors
-/// [`value`]'s.
+// A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).
+//
+// # Errors
+// [`value`]'s.
 pub fn targets(common: &Path, name: &str) -> Result<Vec<String>, String> {
     let state = value(&clone_of(common), name)?;
     Ok(state.split(' ').map(str::to_owned).collect())
 }
 
-/// `HAND_IN_BASE` GIVEN IN THE ENVIRONMENT IS REFUSED (plan D19), naming the command that sets the knob: `var` is the variable's
-/// value where a command still got one. Before T130 it was the knob itself, and a value on one command line reached one process.
+// `HAND_IN_BASE` GIVEN IN THE ENVIRONMENT IS REFUSED (plan D19), naming the command that sets the knob: `var` is the variable's
+// value where a command still got one. Before T130 it was the knob itself, and a value on one command line reached one process.
 #[must_use]
 pub fn env_refusal(var: Option<&str>) -> Option<String> {
     let given = var.filter(|v| !v.is_empty())?;
     Some(format!("HAND_IN_BASE={given} is no longer read from the environment (461 T130): the hand-in base is one recorded setting every tree of the clone reads - make tiers SET={HAND_IN_BASE}={given} REASON=\"<why>\" in the clone, then this again without HAND_IN_BASE="))
 }
 
-/// What a set changed: the knob, the value it had and the value it has.
+// What a set changed: the knob, the value it had and the value it has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
     pub knob: &'static str,
@@ -605,7 +605,7 @@ pub struct Change {
     pub to: String,
 }
 
-/// Who sets a knob, why and when.
+// Who sets a knob, why and when.
 #[derive(Debug, Clone, Copy)]
 pub struct By<'a> {
     pub why: &'a str,
@@ -613,10 +613,10 @@ pub struct By<'a> {
     pub utc: &'a str,
 }
 
-/// THE ONE PAIR OF VALUES REFUSED TOGETHER (461 T134, plan D18): `start-base` = `develop` with `hand-in-base` = `origin`, refused
-/// whichever of the two is set second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started
-/// at `develop` rests on work `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on
-/// `origin/main` every other tree's work would skip the tiers. Why `name` = `to` is refused beside the other knob, none where it is not.
+// THE ONE PAIR OF VALUES REFUSED TOGETHER (461 T134, plan D18): `start-base` = `develop` with `hand-in-base` = `origin`, refused
+// whichever of the two is set second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started
+// at `develop` rests on work `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on
+// `origin/main` every other tree's work would skip the tiers. Why `name` = `to` is refused beside the other knob, none where it is not.
 // GUARD_EDIT_OK: feature 461 T134 - a new operation, the set-time refusal of start-base develop with hand-in-base origin
 fn clash(clone: &Path, name: &str, to: &str) -> Option<String> {
     let other = match (name, to) {
@@ -632,11 +632,11 @@ fn clash(clone: &Path, name: &str, to: &str) -> Option<String> {
     refused.then(|| format!("{START_BASE} develop with {HAND_IN_BASE} origin makes no sense, and {other} is {stands}: a tree started at develop's tip rests on work develop holds and origin/main may lack, so its hand-in must go onto staging, while the hand-in base origin lands every other hand-in on origin/main past the tiers - set {HAND_IN_BASE}=staged before {START_BASE}=develop, and {START_BASE}=origin before {HAND_IN_BASE}=origin"))
 }
 
-/// `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
-///
-/// # Errors
-/// No reason; a name that is no knob; a value it does not take; the value it already has; a file that does not parse or cannot
-/// be written.
+// `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
+//
+// # Errors
+// No reason; a name that is no knob; a value it does not take; the value it already has; a file that does not parse or cannot
+// be written.
 pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String> {
     if by.why.trim().is_empty() {
         return Err("a reason is required (REASON=...) - a reason someone will READ is a decision you have to defend".to_owned());
@@ -672,7 +672,7 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     }
 }
 
-/// One knob's line of [`describe`]: its value, its reason where it was set, what it takes and what it sets.
+// One knob's line of [`describe`]: its value, its reason where it was set, what it takes and what it sets.
 fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
     let state = match value(clone, k.name) {
         Ok(state) => state,
@@ -696,7 +696,7 @@ fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
     )
 }
 
-/// The knobs of the clone's record as `make tiers` and `make switches` show them.
+// The knobs of the clone's record as `make tiers` and `make switches` show them.
 #[must_use]
 pub fn describe(clone: &Path) -> String {
     let all = record(clone).unwrap_or_default();

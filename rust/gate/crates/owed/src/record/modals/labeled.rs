@@ -1,13 +1,13 @@
-//! A drawing page's NEW labeled item owes the pop-ups that read the page a look at their Guesses tab (feature 451 T226). A pop-up's
-//! `Drawing:` page moving owes it `modal-depiction` alone (`owed_row`), whose contract is the Depiction tab; the figure the map draws as a
-//! guess is a Guesses bullet (docs/guidance/maps/modals.md M8, M11), which `modal-form` judges. So page session P7's two new GUESS items on 0097's
-//! drawing page (`barracks-length-ceiling`, `row-of-48-ft`) and P15's new UNRESEARCHED `toe-shoulder-past-corner` on 0057's reached no
-//! check of `sheet/barracks`' or `hamlet/marsh`'s Guesses tab. An item whose tag is new on the page, or whose label changed, to one of
-//! [`LABELS`], in a block whose words did not stand on the page before (a tag added to standing words is T192's tagging, which owes
-//! nothing; a relabel rewrites its block, whose prose carries the label word, `items::faults`) now owes `modal-form` of each About-form pop-up whose `Drawing:` names the page, unless its Guesses tab references the item
-//! (`{NNNN#<id>}`: the registry fills that bullet from the tag, so it cascades by regeneration, T187). The occasion opens "a page its ",
-//! so the unit goes to `make modal-triage` first, as every page-moved unit does (feature 375 FR-001), and the triage reads the pop-up's
-//! drawing pages for it.
+// A drawing page's NEW labeled item owes the pop-ups that read the page a look at their Guesses tab (feature 451 T226). A pop-up's
+// `Drawing:` page moving owes it `modal-depiction` alone (`owed_row`), whose contract is the Depiction tab; the figure the map draws as a
+// guess is a Guesses bullet (docs/guidance/maps/modals.md M8, M11), which `modal-form` judges. So page session P7's two new GUESS items on 0097's
+// drawing page (`barracks-length-ceiling`, `row-of-48-ft`) and P15's new UNRESEARCHED `toe-shoulder-past-corner` on 0057's reached no
+// check of `sheet/barracks`' or `hamlet/marsh`'s Guesses tab. An item whose tag is new on the page, or whose label changed, to one of
+// [`LABELS`], in a block whose words did not stand on the page before (a tag added to standing words is T192's tagging, which owes
+// nothing; a relabel rewrites its block, whose prose carries the label word, `items::faults`) now owes `modal-form` of each About-form pop-up whose `Drawing:` names the page, unless its Guesses tab references the item
+// (`{NNNN#<id>}`: the registry fills that bullet from the tag, so it cascades by regeneration, T187). The occasion opens "a page its ",
+// so the unit goes to `make modal-triage` first, as every page-moved unit does (feature 375 FR-001), and the triage reads the pop-up's
+// drawing pages for it.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -19,19 +19,19 @@ use super::super::repo::read_universal;
 use super::super::units::digest;
 use super::{followed, refs, Modal};
 
-/// The labels a new or relabeled item owes on: a guess, an unresearched figure, a deviation and a convention (the five labels but
-/// ATTESTED, 451 T236). Only GUESS and UNRESEARCHED are Guesses bullets (M8, M11); a DEVIATION is told in About and a CONVENTION on the
-/// Depiction tab (M13), which `modal-form` judges too (M13 is its rule), so all four owe its look.
+// The labels a new or relabeled item owes on: a guess, an unresearched figure, a deviation and a convention (the five labels but
+// ATTESTED, 451 T236). Only GUESS and UNRESEARCHED are Guesses bullets (M8, M11); a DEVIATION is told in About and a CONVENTION on the
+// Depiction tab (M13), which `modal-form` judges too (M13 is its rule), so all four owe its look.
 pub const LABELS: [&str; 4] = ["GUESS", "UNRESEARCHED", "DEVIATION", "CONVENTION"];
 
-/// Each drawing page's items whose tag is new on it since the base, or whose label changed, to one of [`LABELS`].
+// Each drawing page's items whose tag is new on it since the base, or whose label changed, to one of [`LABELS`].
 pub type Gained = BTreeMap<String, Vec<Item>>;
 
-/// The items each of `pages` gained against `base` (read through `delta`); none where there is no base.
-///
-/// # Errors
-///
-/// Where a page cannot be read: the error says which and why.
+// The items each of `pages` gained against `base` (read through `delta`); none where there is no base.
+//
+// # Errors
+//
+// Where a page cannot be read: the error says which and why.
 pub fn gained(delta: &mut Delta, base: &str, pages: &[String]) -> Result<Gained, String> {
     let mut out = Gained::new();
     if base.is_empty() || pages.is_empty() {
@@ -59,7 +59,7 @@ pub fn gained(delta: &mut Delta, base: &str, pages: &[String]) -> Result<Gained,
     Ok(out)
 }
 
-/// Every page each pop-up's `Drawing:` names (split pointers followed), sorted, each once.
+// Every page each pop-up's `Drawing:` names (split pointers followed), sorted, each once.
 #[must_use]
 pub fn drawing_pages(root: &Path, modals: &[Modal]) -> Vec<String> {
     let mut all: Vec<String> = modals
@@ -71,7 +71,7 @@ pub fn drawing_pages(root: &Path, modals: &[Modal]) -> Vec<String> {
     all
 }
 
-/// The items of `gained` on the pages `m`'s `Drawing:` names that its Guesses tab does not reference, `(page, item)` in page order.
+// The items of `gained` on the pages `m`'s `Drawing:` names that its Guesses tab does not reference, `(page, item)` in page order.
 #[must_use]
 pub fn owed_items(root: &Path, m: &Modal, gained: &Gained) -> Vec<(String, Item)> {
     let referenced = refs::references(m.tag("Guesses"));
@@ -90,7 +90,7 @@ pub fn owed_items(root: &Path, m: &Modal, gained: &Gained) -> Vec<(String, Item)
         .collect()
 }
 
-/// The occasion: "a page its Drawing: names gained a labeled item (<page>#<id> <LABEL>, ...)".
+// The occasion: "a page its Drawing: names gained a labeled item (<page>#<id> <LABEL>, ...)".
 #[must_use]
 pub fn occasion(owed: &[(String, Item)]) -> String {
     let named: Vec<String> = owed
@@ -110,8 +110,8 @@ pub fn occasion(owed: &[(String, Item)]) -> String {
     )
 }
 
-/// The form unit's fingerprint while such items are owed: the form fingerprint and the items, so an answer covers these items and a
-/// later item owes again; with none, the form fingerprint itself.
+// The form unit's fingerprint while such items are owed: the form fingerprint and the items, so an answer covers these items and a
+// later item owes again; with none, the form fingerprint itself.
 #[must_use]
 pub fn fingerprint(fp_form: &str, owed: &[(String, Item)]) -> String {
     if owed.is_empty() {
@@ -125,11 +125,11 @@ pub fn fingerprint(fp_form: &str, owed: &[(String, Item)]) -> String {
     digest(&parts.iter().map(String::as_str).collect::<Vec<_>>())
 }
 
-/// [`owed_items`] for one pop-up against `base`, read afresh: what its form bundle shows and the triage holds for it.
-///
-/// # Errors
-///
-/// Where a page cannot be read: the error says which and why.
+// [`owed_items`] for one pop-up against `base`, read afresh: what its form bundle shows and the triage holds for it.
+//
+// # Errors
+//
+// Where a page cannot be read: the error says which and why.
 pub fn of_modal(root: &Path, base: &str, m: &Modal) -> Result<Vec<(String, Item)>, String> {
     let pages = followed(root, &m.drawing_files());
     let gained = gained(&mut Delta::new(root), base, &pages)?;

@@ -1,19 +1,19 @@
-//! An item's label as data (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk": *"Shouldn't attested versus guess be
-//! something that cascades mechanically rather than requiring a review, though?"*): a finding of a page carries a TAG, an empty token
-//! inside its block, naming the item and its label once:
-//!
-//! `<span class="item" data-item="<id>" data-label="<ATTESTED|GUESS|UNRESEARCHED|CONVENTION|DEVIATION>" data-guess="<the Guesses bullet>"></span>`
-//!
-//! What reads the label reads it from here: a pop-up's Guesses bullet `{NNNN#<id>}` is filled from the tag at build
-//! (`l7r_gate_registry::items`), and an engine claim naming `research/questions/NNNN-<slug>.drawing.html#<id>` is held to it
-//! (`l7r_gate_claims`, `item_labels`). So a relabel is one edit on the page, and what reads it regenerates.
-//!
-//! The token is EMPTY and sits INSIDE the block, never as an attribute of its `<li>`: `<li>\s*<strong>` is matched bare by the style
-//! prepass (`style.rs`) and the triage's findings (`owed::record::triage::change`), which an attribute would silently stop. Empty, it adds
-//! no word to the block (`pages::words` drops markup), so tagging a page changes nothing a page check reads. `data-guess` is the bullet a
-//! pop-up shows while the item is a GUESS, written once on the page, and owed only from the item's first `{NNNN#<id>}` reference (451 T192,
-//! the GM 2026-11-24's cheap route: the registry refuses a reference to a GUESS tag without one); the block's own prose must carry the label word the tag names
-//! ([`faults`]), so the page never says one label and its tag another.
+// An item's label as data (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk": *"Shouldn't attested versus guess be
+// something that cascades mechanically rather than requiring a review, though?"*): a finding of a page carries a TAG, an empty token
+// inside its block, naming the item and its label once:
+//
+// `<span class="item" data-item="<id>" data-label="<ATTESTED|GUESS|UNRESEARCHED|CONVENTION|DEVIATION>" data-guess="<the Guesses bullet>"></span>`
+//
+// What reads the label reads it from here: a pop-up's Guesses bullet `{NNNN#<id>}` is filled from the tag at build
+// (`l7r_gate_registry::items`), and an engine claim naming `research/questions/NNNN-<slug>.drawing.html#<id>` is held to it
+// (`l7r_gate_claims`, `item_labels`). So a relabel is one edit on the page, and what reads it regenerates.
+//
+// The token is EMPTY and sits INSIDE the block, never as an attribute of its `<li>`: `<li>\s*<strong>` is matched bare by the style
+// prepass (`style.rs`) and the triage's findings (`owed::record::triage::change`), which an attribute would silently stop. Empty, it adds
+// no word to the block (`pages::words` drops markup), so tagging a page changes nothing a page check reads. `data-guess` is the bullet a
+// pop-up shows while the item is a GUESS, written once on the page, and owed only from the item's first `{NNNN#<id>}` reference (451 T192,
+// the GM 2026-11-24's cheap route: the registry refuses a reference to a GUESS tag without one); the block's own prose must carry the label word the tag names
+// ([`faults`]), so the page never says one label and its tag another.
 
 use std::sync::LazyLock;
 
@@ -23,10 +23,10 @@ use l7r_shared::html_text::unescape;
 
 use crate::re;
 
-/// The labels a tag takes: the claim grammar's classes for a decision (`GUESS`, `UNRESEARCHED`, `CONVENTION`, `DEVIATION`) and
-/// `ATTESTED` for a pointer claim's, historically accurate. `UNRESEARCHED` is not yet searched, a `GUESS` searched and silent (feature
-/// 451 T236, the GM 2026-11-25: "unresearched would mean that we know we have not yet checked"). An untagged item is UNKNOWN, never
-/// attested.
+// The labels a tag takes: the claim grammar's classes for a decision (`GUESS`, `UNRESEARCHED`, `CONVENTION`, `DEVIATION`) and
+// `ATTESTED` for a pointer claim's, historically accurate. `UNRESEARCHED` is not yet searched, a `GUESS` searched and silent (feature
+// 451 T236, the GM 2026-11-25: "unresearched would mean that we know we have not yet checked"). An untagged item is UNKNOWN, never
+// attested.
 pub const LABELS: [&str; 5] = [
     "ATTESTED",
     "GUESS",
@@ -35,8 +35,8 @@ pub const LABELS: [&str; 5] = [
     "DEVIATION",
 ];
 
-/// The labels a pop-up shows on its Guesses tab, never as a fact: a `GUESS` and an `UNRESEARCHED` decision are both our own best guess
-/// to the map's reader, the one searched and silent, the other not yet searched (feature 451 T236).
+// The labels a pop-up shows on its Guesses tab, never as a fact: a `GUESS` and an `UNRESEARCHED` decision are both our own best guess
+// to the map's reader, the one searched and silent, the other not yet searched (feature 451 T236).
 pub const GUESSED: [&str; 2] = ["GUESS", "UNRESEARCHED"];
 
 // a comment inside the token adds no word and is read as part of it (451 T226: P15's `toe-shoulder-past-corner` on 0057's drawing page
@@ -54,7 +54,7 @@ static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\z"));
 static CONVENTION_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bconvention"));
 static DEVIATION_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bdeviation"));
 
-/// One tagged item: its id, label and Guesses bullet, and the words of the block it sits in.
+// One tagged item: its id, label and Guesses bullet, and the words of the block it sits in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Item {
     pub id: String,
@@ -70,7 +70,7 @@ fn attr(attrs: &str, name: &str) -> String {
         .map_or_else(String::new, |c| unescape(&c[2]))
 }
 
-/// The words of the `<li>` or `<p>` that holds the byte at `at`.
+// The words of the `<li>` or `<p>` that holds the byte at `at`.
 fn block_at(html: &str, at: usize) -> String {
     let start = OPEN
         .find_iter(&html[..at])
@@ -85,7 +85,7 @@ fn block_at(html: &str, at: usize) -> String {
     words(&html[start..end])
 }
 
-/// Every tagged item of a page, in page order.
+// Every tagged item of a page, in page order.
 #[must_use]
 pub fn items(html: &str) -> Vec<Item> {
     TAG.captures_iter(html)
@@ -102,8 +102,8 @@ pub fn items(html: &str) -> Vec<Item> {
         .collect()
 }
 
-/// The words of every `<li>` or `<p>` block of a page, as [`Item::block`] reads its own: whether a tagged item's block stood on the page
-/// before, word for word (451 T226: a tag added to standing words owes no pop-up, new or reworded words do).
+// The words of every `<li>` or `<p>` block of a page, as [`Item::block`] reads its own: whether a tagged item's block stood on the page
+// before, word for word (451 T226: a tag added to standing words owes no pop-up, new or reworded words do).
 #[must_use]
 pub fn blocks(html: &str) -> std::collections::HashSet<String> {
     OPEN.find_iter(html)
@@ -112,15 +112,15 @@ pub fn blocks(html: &str) -> std::collections::HashSet<String> {
         .collect()
 }
 
-/// The page with every well-formed tag taken out (feature 451 T192): what a pop-up's fingerprint reads of a page, so tagging an item
-/// moves no pop-up that cites the page. A tag's `data-guess` is read where a pop-up shows it, by reference (`owed`'s `modals::refs`);
-/// a malformed tag is left in, so it stays visible.
+// The page with every well-formed tag taken out (feature 451 T192): what a pop-up's fingerprint reads of a page, so tagging an item
+// moves no pop-up that cites the page. A tag's `data-guess` is read where a pop-up shows it, by reference (`owed`'s `modals::refs`);
+// a malformed tag is left in, so it stays visible.
 #[must_use]
 pub fn strip(html: &str) -> String {
     TAG.replace_all(html, "").into_owned()
 }
 
-/// Whether the block's own words carry the label its tag names.
+// Whether the block's own words carry the label its tag names.
 fn says(item: &Item) -> bool {
     let guess = item.block.contains("GUESS");
     let unresearched = item.block.contains("UNRESEARCHED");
@@ -135,7 +135,7 @@ fn says(item: &Item) -> bool {
     }
 }
 
-/// What is wrong with a page's tags, each fault with its fix; `name` is the page's file name.
+// What is wrong with a page's tags, each fault with its fix; `name` is the page's file name.
 #[must_use]
 pub fn faults(name: &str, html: &str) -> Vec<String> {
     let mut out = Vec::new();

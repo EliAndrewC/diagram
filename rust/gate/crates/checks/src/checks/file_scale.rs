@@ -1,6 +1,6 @@
-//! PROCESS: `FILE_LINE_CAP`
-//!
-//! No source file past the ~1,000-line bar, and no directory past 5,000 files (constitution Principle X clause 13; feature 449 T065, from `check-file-scale.py`). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// PROCESS: `FILE_LINE_CAP`
+//
+// No source file past the ~1,000-line bar, and no directory past 5,000 files (constitution Principle X clause 13; feature 449 T065, from `check-file-scale.py`). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -15,8 +15,8 @@ const MAX_LINES: usize = 1000;
 const MARKER: &str = "FILE_SIZE_OK:";
 const MIN_REASON: usize = 40;
 const HEADER_LINES: usize = 40;
-/// The trees under the checkout's `.worktrees/` (463 T042, the layout resolver's name) - each another tree's copy of the files, never
-/// this one's.
+// The trees under the checkout's `.worktrees/` (463 T042, the layout resolver's name) - each another tree's copy of the files, never
+// this one's.
 const SKIP_PARTS: [&str; 6] = [
     "legacy-hand-authored-pool",
     WORKTREES,
@@ -30,12 +30,12 @@ const DIR_SKIP_PARTS: [&str; 3] = [WORKTREES, ".git", "node_modules"];
 const GUIDANCE: &str = "\n  Each file above is past the ~1,000-line bar of constitution Principle X clause 13. The clone\n  doing this work splits it before the work can merge - that is the rule the GM gated on\n  2026-08-31, and it is not deferrable to a later pass.\n\n  SPLIT IT - NEVER TRIM IT TO JUST UNDER THE BAR (the GM, 2026-10-21, feature 405 T53): folding or\n  cutting lines to land at 1,000 leaves the file at the bar, and the next edit pays again.\n\n  THE PRESCRIBED SHAPE: the file becomes a DIRECTORY-MODULE - `hamletgen/ways.py` becomes\n  `hamletgen/ways/` with sub-modules of about 666 lines each (2/3 of the bar, a guideline,\n  not a check), its `__init__.py` re-exporting every name importers used, so no importer changes -\n  carrying a CLAUDE.md that indexes them with a \"look here when\" line each, so a future session\n  loads only the part it needs. A `.rs` file splits the same way: `ways.rs` becomes `ways/` with a `mod.rs`\n  (or `ways.rs` beside the folder) declaring its sub-modules and `pub use`-ing what callers named.\n\n  Read, in this order:\n    - .specify/memory/constitution.md, Principle X clause 13 (the rule and both carve-outs)\n    - CLAUDE.md, \"Verification and iteration\" (the operational mirror)\n    - the deleted engine's structures/ package - a worked exemplar (git history): its\n      __init__.py composes the sub-mixins back into the one class its caller imports, and its\n      CLAUDE.md is the index format. Seventeen more packages in this tree follow it.\n\n  TWO CARVE-OUTS, before you split:\n    - ORDERED DATA (clause 13): one cohesive ordered dataset whose row order IS the execution\n      contract may stay large - say so in the first 40 lines with `FILE_SIZE_OK: <reason>`,\n      at least 40 characters. `make audit` lists every file that takes this.\n    - A DERIVED ROSTER (clause 14): if the bulk restates what code elsewhere already declares,\n      splitting is the WRONG fix - duplicated information does not shrink by being divided.\n      Derive the surface instead (feature 027 took 3,148 lines to 63 that way).\n";
 const DIR_GUIDANCE: &str = "\n  Each directory above holds more than 5,000 files of its own. Split it into subdirectories by a\n  key the files already carry - a month for a log (the run records' `run-log/<YYYY-MM>/`, the worked example), a leading\n  number range or a kind for content - and make every reader search recursively, so nothing written in the old\n  layout is lost. A shell glob over one flat folder fails outright near 25,000 files (\"Argument list too long\").\n";
 
-/// Raw lines, as `wc -l` and `nl -b a` count them, which is what clause 13 means: a last line with no newline counts.
+// Raw lines, as `wc -l` and `nl -b a` count them, which is what clause 13 means: a last line with no newline counts.
 fn raw_lines(data: &[u8]) -> usize {
     data.split(|b| *b == b'\n').count() - 1 + usize::from(data.last().is_some_and(|b| *b != b'\n'))
 }
 
-/// The stated reason from a marker in the file's first lines.
+// The stated reason from a marker in the file's first lines.
 fn justification(data: &[u8]) -> Option<String> {
     let text = String::from_utf8_lossy(data);
     text.lines()
@@ -54,7 +54,7 @@ fn walk(dir: &Path, into: &mut Vec<PathBuf>) {
     }
 }
 
-/// Files of the tree as repository-relative text: tracked and not ignored in a git tree, else a walk.
+// Files of the tree as repository-relative text: tracked and not ignored in a git tree, else a walk.
 fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
     let mut args = vec![
         "ls-files",
@@ -111,7 +111,7 @@ fn run(root: &Path) -> Scan {
     scan
 }
 
-/// Files directly in each directory.
+// Files directly in each directory.
 fn dir_counts(root: &Path) -> BTreeMap<String, usize> {
     let mut counts = BTreeMap::new();
     let mut rels = listed(root, &[]);
@@ -126,7 +126,7 @@ fn dir_counts(root: &Path) -> BTreeMap<String, usize> {
     counts
 }
 
-/// Largest first, a tie by name.
+// Largest first, a tie by name.
 fn crowded(root: &Path, limit: usize) -> Vec<(String, usize)> {
     let mut found: Vec<(String, usize)> = dir_counts(root)
         .into_iter()
@@ -189,9 +189,9 @@ fn signed(n: usize, limit: usize) -> String {
     )
 }
 
-/// The files past the bar, said: largest first, the procedure, and LAST one line a file naming it, its lines and the fix - the
-/// landing's first pass shows a row's last 600 characters (`land/cheap.rs`, `every_row_said`), which the procedure alone filled, so a
-/// hand-in was refused for a file its refusal did not name (feature 462 T586). Nothing where none is past it.
+// The files past the bar, said: largest first, the procedure, and LAST one line a file naming it, its lines and the fix - the
+// landing's first pass shows a row's last 600 characters (`land/cheap.rs`, `every_row_said`), which the procedure alone filled, so a
+// hand-in was refused for a file its refusal did not name (feature 462 T586). Nothing where none is past it.
 fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String {
     let mut err = String::new();
     if over.is_empty() {
@@ -226,8 +226,8 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
     err
 }
 
-/// The files the tree's delta names: changed against the base its landing is judged from (a hand-in's named base, else the merge
-/// base with origin/main, else HEAD), and those not yet tracked.
+// The files the tree's delta names: changed against the base its landing is judged from (a hand-in's named base, else the merge
+// base with origin/main, else HEAD), and those not yet tracked.
 pub(super) fn delta_files(root: &Path) -> Vec<String> {
     let merge = || git_z(root, &["merge-base", "HEAD", "origin/main"]).map(|v| v.concat());
     let base = l7r_gate_core::delta_base::named(root)
@@ -242,12 +242,12 @@ fn listed_others(root: &Path) -> Vec<String> {
     git_z(root, &["ls-files", "-z", "--others", "--exclude-standard"]).unwrap_or_default()
 }
 
-/// `--delta ROOT` (feature 462 T586, `make builder-checks`): THE SAME BAR, ASKED BEFORE THE HAND-IN. The push's table asks the bar of
-/// the whole tree, and a builder first met it at `make builder-done` - 461 T110's test file at 1,037 lines and T153's `run.rs` at
-/// 1,018 each refused a first hand-in, about 1.8 minutes of split, format, check and re-run
-/// (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 5). The first tier asks it of the files the tree's delta names -
-/// the one scan, the one refusal ([`over_said`]) - so another task's file is never this tree's red; the directory ceiling stays the
-/// push's.
+// `--delta ROOT` (feature 462 T586, `make builder-checks`): THE SAME BAR, ASKED BEFORE THE HAND-IN. The push's table asks the bar of
+// the whole tree, and a builder first met it at `make builder-done` - 461 T110's test file at 1,037 lines and T153's `run.rs` at
+// 1,018 each refused a first hand-in, about 1.8 minutes of split, format, check and re-run
+// (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 5). The first tier asks it of the files the tree's delta names -
+// the one scan, the one refusal ([`over_said`]) - so another task's file is never this tree's red; the directory ceiling stays the
+// push's.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
     let named = delta_files(root);
     let over: Vec<(String, usize)> = run(root)
@@ -295,7 +295,7 @@ fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String) -> Outcome {
     }
 }
 
-/// Prove the checker bites: oversize fires, justified passes, a bare marker fires, a late marker fires, and a crowded directory fires.
+// Prove the checker bites: oversize fires, justified passes, a bare marker fires, a late marker fires, and a crowded directory fires.
 fn selftest() -> Outcome {
     let base = super::scratch("file-scale");
     let body = "x = 1\n".repeat(MAX_LINES + 1);
@@ -338,7 +338,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// A path as the caller's own root names it.
+// A path as the caller's own root names it.
 fn shown_path(label: &str, rel: &str) -> String {
     if label == "." {
         rel.to_owned()
@@ -347,7 +347,7 @@ fn shown_path(label: &str, rel: &str) -> String {
     }
 }
 
-/// `l7r-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`.
+// `l7r-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let (list, rest): (bool, &[&str]) = if words.first() == Some(&"--list") {

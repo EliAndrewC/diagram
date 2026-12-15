@@ -1,12 +1,12 @@
-//! The landed line's run count (470 T132) and minutes (470 T137): every gate run of the batch, as the status segment counts them
-//! (`crate::segment`), and every gate's minutes.
+// The landed line's run count (470 T132) and minutes (470 T137): every gate run of the batch, as the status segment counts them
+// (`crate::segment`), and every gate's minutes.
 
 use serde_json::{json, Value};
 
 use super::landed_line;
 
-/// Lane-214's lines (2026-12-05) that bear on its runs: a gate beside its review (18:57-19:07Z), the fix-up, the re-run beside the
-/// fix-up check (19:24-19:27Z), the review taken and the landing's `run` on that gate's stamp (19:27-19:29Z).
+// Lane-214's lines (2026-12-05) that bear on its runs: a gate beside its review (18:57-19:07Z), the fix-up, the re-run beside the
+// fix-up check (19:24-19:27Z), the review taken and the landing's `run` on that gate's stamp (19:27-19:29Z).
 fn lane_214() -> Vec<Value> {
     vec![
         json!({"event": "batch", "batch": "lane-214"}),

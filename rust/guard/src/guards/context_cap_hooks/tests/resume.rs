@@ -1,5 +1,5 @@
-//! A builder resumed past the cap or after its task landed, and the handoff a refusal names (split from `tests.rs`, which
-//! passed the file-scale bar of 1,000 lines at 451 T417).
+// A builder resumed past the cap or after its task landed, and the handoff a refusal names (split from `tests.rs`, which
+// passed the file-scale bar of 1,000 lines at 451 T417).
 
 use super::*;
 
@@ -62,8 +62,8 @@ fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
     assert_eq!(sent(&outside), None);
 }
 
-/// D2's chain, never the latest start: a builder whose brief names no `T<n>` is read by its FIRST line's task, else the start in force
-/// at its dispatch - the Agent line's time, else its first line's, else its transcript's first row.
+// D2's chain, never the latest start: a builder whose brief names no `T<n>` is read by its FIRST line's task, else the start in force
+// at its dispatch - the Agent line's time, else its first line's, else its transcript's first row.
 #[test]
 fn a_resumed_builders_task_is_its_first_line_or_the_start_at_its_dispatch() {
     let f = resumed("r-chain", 120_000, "a builder");
@@ -110,7 +110,7 @@ fn a_resumed_builders_task_is_its_first_line_or_the_start_at_its_dispatch() {
     assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
 }
 
-/// No task found: under the cap it passes with a `no task` record; past the cap the cap check still refuses.
+// No task found: under the cap it passes with a `no task` record; past the cap the cap check still refuses.
 #[test]
 fn a_resumed_builder_with_no_task_passes_under_the_cap_only() {
     let f = Fixture::new("r-none", &[call(120_000)], None);
@@ -130,7 +130,7 @@ fn a_resumed_builder_with_no_task_passes_under_the_cap_only() {
     );
 }
 
-/// The escape, in the `SendMessage`'s summary, in the form the refusal prints; a bare one refused.
+// The escape, in the `SendMessage`'s summary, in the form the refusal prints; a bare one refused.
 #[test]
 fn context_ok_in_the_summary_escapes_a_resume() {
     let f = resumed("r-escape", 310_000, "451 T05: build it");
@@ -161,7 +161,7 @@ fn context_ok_in_the_summary_escapes_a_resume() {
     assert!(matches!(verdict(&own), Some(Said::Refused { .. })));
 }
 
-/// A lone refusal's text, else what was answered.
+// A lone refusal's text, else what was answered.
 fn refused(answers: &[Answer]) -> String {
     match answers {
         [Answer::Refuse(t)] => t.clone(),
@@ -169,7 +169,7 @@ fn refused(answers: &[Answer]) -> String {
     }
 }
 
-/// The refusals' text and records: the fresh dispatch with the handoff file, the escape in the summary, the permit for what follows.
+// The refusals' text and records: the fresh dispatch with the handoff file, the escape in the summary, the permit for what follows.
 #[test]
 fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     crate::shared::log::quiet();
@@ -234,8 +234,8 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     assert!(ask(g.send("a0000000000000000", "go on")).is_empty());
 }
 
-/// D9's permit, end to end: the resume escaped, `make context-ok`'s grant (the guard-edit permit's store, keyed
-/// `<clone>/context-cap:<agent id>`), and the builder's next call past the cap passing, recorded; another agent's permit is no permit.
+// D9's permit, end to end: the resume escaped, `make context-ok`'s grant (the guard-edit permit's store, keyed
+// `<clone>/context-cap:<agent id>`), and the builder's next call past the cap passing, recorded; another agent's permit is no permit.
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     crate::shared::log::quiet();
@@ -316,7 +316,7 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
 // ---- 451 T60: the handoff under the session's tree, whatever the call's cwd ----
 
 impl Fixture {
-    /// The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
+    // The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
     fn coordinator_at(&self, tree: &Path) {
         let entry = crate::shared::builder_pool::Tree {
             tree: tree.to_path_buf(),
@@ -327,8 +327,8 @@ impl Fixture {
         crate::shared::builder_pool::write(&self.common(), &[entry]).unwrap();
     }
 
-    /// The session of `input`, its seams this fixture's: an empty sessions directory, no real `HOME`; its main checkout the one
-    /// its cwd stands in.
+    // The session of `input`, its seams this fixture's: an empty sessions directory, no real `HOME`; its main checkout the one
+    // its cwd stands in.
     fn seated(&self, input: &Value) -> Session {
         let seam = |p: PathBuf| Some(p.display().to_string());
         Session::with_env(input, |k| match k {
@@ -340,10 +340,10 @@ impl Fixture {
     }
 }
 
-/// RED FIRST (451 T60): a builder whose shell was reset to the main checkout is named its handoff for the task of the SESSION's
-/// tree (the registry's coordinator tree, as `clone_sync_hooks` routes an edit) and its Write there passes; a resume sent from the
-/// checkout names the same file, and `make context-ok`'s grant from the coordinator's tree lets the call through. Where the
-/// registry's coordinator tree is no work tree, the call's cwd gives the tree, whose common directory holds the same file.
+// RED FIRST (451 T60): a builder whose shell was reset to the main checkout is named its handoff for the task of the SESSION's
+// tree (the registry's coordinator tree, as `clone_sync_hooks` routes an edit) and its Write there passes; a resume sent from the
+// checkout names the same file, and `make context-ok`'s grant from the coordinator's tree lets the call through. Where the
+// registry's coordinator tree is no work tree, the call's cwd gives the tree, whose common directory holds the same file.
 #[test]
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     crate::shared::log::quiet();
@@ -406,7 +406,7 @@ fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     ));
 }
 
-/// 451 T359: a start undone by `make task-unstart` is not the start in force at a builder's dispatch - the one before it is.
+// 451 T359: a start undone by `make task-unstart` is not the start in force at a builder's dispatch - the one before it is.
 #[test]
 fn a_start_undone_is_not_the_start_in_force_at_a_dispatch() {
     let f = resumed("r-undone", 120_000, "a builder");

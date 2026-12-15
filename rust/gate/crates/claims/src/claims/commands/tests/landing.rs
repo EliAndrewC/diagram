@@ -1,5 +1,5 @@
-//! A landing alone and the answers a mixed build gave (feature 451 T223, `ask:mixed-build-241-claims`): each read at its answer
-//! before, triaged again by the landing's build, and owed impl-drift only where the index's history holds no answer before.
+// A landing alone and the answers a mixed build gave (feature 451 T223, `ask:mixed-build-241-claims`): each read at its answer
+// before, triaged again by the landing's build, and owed impl-drift only where the index's history holds no answer before.
 
 use l7r_gate_core::build::with;
 use serde_json::Value;
@@ -12,8 +12,8 @@ const MIXED: &str = "{\"commit\": \"c1\", \"dirty\": {\"rust/gate/x.rs\": \"b7\"
 const WALLS: &str = "docs/guidance/maps/buildings.md::Walls#walls";
 const HEIGHT: &str = "docs/guidance/maps/buildings.md::Walls#wall height";
 
-/// [`changed`] with every claim its change owes cleared by a build holding another builder's file: the tool's clear of the walls'
-/// claim and a `NONE` reply for the four sent on.
+// [`changed`] with every claim its change owes cleared by a build holding another builder's file: the tool's clear of the walls'
+// claim and a `NONE` reply for the four sent on.
 fn mixed_clears(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = changed(tag);
     let to = root.join("t").to_string_lossy().into_owned();
@@ -33,8 +33,8 @@ fn text(root: &std::path::Path) -> String {
     std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap()
 }
 
-/// The landing's build triages a mixed build's clears again from the answer before them: listed as owed a triage with the build's
-/// files named, the tool's clear made again and recorded clean, the rest bundled for the agent, and what the agent names sent on.
+// The landing's build triages a mixed build's clears again from the answer before them: listed as owed a triage with the build's
+// files named, the tool's clear made again and recorded clean, the rest bundled for the agent, and what the agent names sent on.
 #[test]
 fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
     let root = mixed_clears("claims-landing-retriage");
@@ -94,7 +94,7 @@ fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
     );
 }
 
-/// A mixed answer with the tree back where the answer before it judged it owes nothing: the landing's build finds no change to triage.
+// A mixed answer with the tree back where the answer before it judged it owes nothing: the landing's build finds no change to triage.
 #[test]
 fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
     let root = mixed_clears("claims-landing-put-back");
@@ -129,8 +129,8 @@ fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
         .contains("a mixed build"));
 }
 
-/// A mixed answer the index's history holds no answer before - the newest commit of the index has no row of the claim - is owed
-/// impl-drift, the build's files named, and stays as recorded.
+// A mixed answer the index's history holds no answer before - the newest commit of the index has no row of the claim - is owed
+// impl-drift, the build's files named, and stays as recorded.
 #[test]
 fn a_mixed_clear_with_no_answer_before_it_owes_impl_drift() {
     let root = mixed_clears("claims-landing-no-base");
@@ -159,8 +159,8 @@ fn a_mixed_clear_with_no_answer_before_it_owes_impl_drift() {
     );
 }
 
-/// The page-move clear (feature 432) stamps its build as every clear does: a build holding uncommitted code is recorded on the row, and
-/// a clean build's clear drops the stamp an earlier answer left.
+// The page-move clear (feature 432) stamps its build as every clear does: a build holding uncommitted code is recorded on the row, and
+// a clean build's clear drops the stamp an earlier answer left.
 #[test]
 fn a_page_move_clear_stamps_or_drops_its_build() {
     let root = recorded("claims-landing-page-move");

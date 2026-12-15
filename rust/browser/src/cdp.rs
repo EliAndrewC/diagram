@@ -1,10 +1,10 @@
-//! The `DevTools` protocol over Chromium's pipe (feature 449 T146): Chromium started with `--remote-debugging-pipe` reads commands on its
-//! fd 3 and writes replies and events on its fd 4, one JSON message each, NUL-terminated - the transport Playwright drove it by (its
-//! launch line, observed 2026-11-16 with `DEBUG=pw:browser`). A shell puts the child's stdin on fd 3 and its stdout on fd 4 before
-//! it execs Chromium, so no `unsafe` `dup2` is needed here.
-//!
-//! A reader thread splits the stream into messages; [`Cdp::call`] waits for its reply by id and keeps the events that arrive meanwhile
-//! for [`Cdp::wait_event`].
+// The `DevTools` protocol over Chromium's pipe (feature 449 T146): Chromium started with `--remote-debugging-pipe` reads commands on its
+// fd 3 and writes replies and events on its fd 4, one JSON message each, NUL-terminated - the transport Playwright drove it by (its
+// launch line, observed 2026-11-16 with `DEBUG=pw:browser`). A shell puts the child's stdin on fd 3 and its stdout on fd 4 before
+// it execs Chromium, so no `unsafe` `dup2` is needed here.
+//
+// A reader thread splits the stream into messages; [`Cdp::call`] waits for its reply by id and keeps the events that arrive meanwhile
+// for [`Cdp::wait_event`].
 
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -15,44 +15,44 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
-/// How long a protocol command may take to answer. A command that waits on the page (a navigation, an evaluation that awaits a promise)
-/// has its own deadline; this one only bounds a browser that stopped answering.
+// How long a protocol command may take to answer. A command that waits on the page (a navigation, an evaluation that awaits a promise)
+// has its own deadline; this one only bounds a browser that stopped answering.
 pub const ANSWER: Duration = Duration::from_secs(90);
 
-/// The events kept for [`Cdp::wait_event`] at most: the oldest are dropped past it (an event nobody waits for, from a long page).
+// The events kept for [`Cdp::wait_event`] at most: the oldest are dropped past it (an event nobody waits for, from a long page).
 #[cfg(not(test))]
 const KEPT_EVENTS: usize = 20_000;
 #[cfg(test)]
 const KEPT_EVENTS: usize = 2;
-/// How long a closing browser has to answer and then to exit before it is killed.
+// How long a closing browser has to answer and then to exit before it is killed.
 #[cfg(not(test))]
 const CLOSE_WAIT: Duration = Duration::from_secs(5);
-/// The test build's, a minute as `lit`'s `READY_WAIT` (462 T575): the wait ends at the browser's exit, so one that closes pays nothing
-/// for the ceiling, and no load reaches it. It was 300 ms: the fake is this test binary, which under coverage writes its profile as it
-/// exits, and beside a busy disk (the kernel holding writers back) that write outlasted the wait - the fake was killed mid-write, and
-/// the report refused the cut profiles (`file header is corrupt`, `no profile can be merged`) with every test green and none named:
-/// 1 of T572's 4 coverage runs and a landing's gate on 2026-11-28, and 2 of 8 runs beside three disk writers.
+// The test build's, a minute as `lit`'s `READY_WAIT` (462 T575): the wait ends at the browser's exit, so one that closes pays nothing
+// for the ceiling, and no load reaches it. It was 300 ms: the fake is this test binary, which under coverage writes its profile as it
+// exits, and beside a busy disk (the kernel holding writers back) that write outlasted the wait - the fake was killed mid-write, and
+// the report refused the cut profiles (`file header is corrupt`, `no profile can be merged`) with every test green and none named:
+// 1 of T572's 4 coverage runs and a landing's gate on 2026-11-28, and 2 of 8 runs beside three disk writers.
 #[cfg(test)]
 const CLOSE_WAIT: Duration = Duration::from_secs(60);
-/// How often a browser whose pipe has ended is asked for: the pipe's end comes an instant before the process is there to reap.
+// How often a browser whose pipe has ended is asked for: the pipe's end comes an instant before the process is there to reap.
 const REAP_STEP: Duration = Duration::from_millis(1);
 
-/// Moves fd 0 to 3 and fd 1 to 4, then execs the browser with its arguments (`$0` and `$@`).
+// Moves fd 0 to 3 and fd 1 to 4, then execs the browser with its arguments (`$0` and `$@`).
 const EXEC_ON_PIPES: &str = "exec 3<&0 4>&1 </dev/null >/dev/null; exec \"$0\" \"$@\"";
 
-/// A running browser and the pipe to it.
+// A running browser and the pipe to it.
 pub struct Cdp {
     child: Child,
     to: Option<ChildStdin>,
     from: Receiver<Value>,
     next: u64,
     events: VecDeque<Value>,
-    /// `CLOSE_WAIT`; a field so the test of a browser that will not close waits milliseconds (feature 449 T160: it waited out 300 ms twice,
-    /// 1.2 s against FR-008's tenth of a second), every other close - the real Chromium's in its end-to-end test among them - its own.
+    // `CLOSE_WAIT`; a field so the test of a browser that will not close waits milliseconds (feature 449 T160: it waited out 300 ms twice,
+    // 1.2 s against FR-008's tenth of a second), every other close - the real Chromium's in its end-to-end test among them - its own.
     pub(crate) close_wait: Duration,
 }
 
-/// Splits the browser's output into messages and sends each on; ends when the browser closes its end.
+// Splits the browser's output into messages and sends each on; ends when the browser closes its end.
 fn read_messages(out: impl Read, to: &std::sync::mpsc::Sender<Value>) {
     let mut reader = BufReader::new(out);
     let mut raw = Vec::new();
@@ -70,18 +70,18 @@ fn read_messages(out: impl Read, to: &std::sync::mpsc::Sender<Value>) {
 }
 
 impl Cdp {
-    /// Starts `exe` with `args` (which must hold `--remote-debugging-pipe`), its stderr discarded.
-    ///
-    /// # Errors
-    /// The shell or the browser cannot be started.
+    // Starts `exe` with `args` (which must hold `--remote-debugging-pipe`), its stderr discarded.
+    //
+    // # Errors
+    // The shell or the browser cannot be started.
     pub fn launch(exe: &Path, args: &[String]) -> Result<Self, String> {
         Self::launch_with(Path::new("/bin/sh"), exe, args, None)
     }
 
-    /// [`Cdp::launch`] through the shell at `shell`, its temporary files under `tmp` where one is named.
-    ///
-    /// # Errors
-    /// As [`Cdp::launch`].
+    // [`Cdp::launch`] through the shell at `shell`, its temporary files under `tmp` where one is named.
+    //
+    // # Errors
+    // As [`Cdp::launch`].
     pub fn launch_with(
         shell: &Path,
         exe: &Path,
@@ -118,10 +118,10 @@ impl Cdp {
         })
     }
 
-    /// Sends `method` with `params` (to the page `session`, or the browser) and returns its result.
-    ///
-    /// # Errors
-    /// The protocol's own error message, or that the browser closed or stopped answering within `wait`.
+    // Sends `method` with `params` (to the page `session`, or the browser) and returns its result.
+    //
+    // # Errors
+    // The protocol's own error message, or that the browser closed or stopped answering within `wait`.
     pub fn call_within(
         &mut self,
         method: &str,
@@ -168,10 +168,10 @@ impl Cdp {
         }
     }
 
-    /// [`Cdp::call_within`] with the usual deadline.
-    ///
-    /// # Errors
-    /// As [`Cdp::call_within`].
+    // [`Cdp::call_within`] with the usual deadline.
+    //
+    // # Errors
+    // As [`Cdp::call_within`].
     #[expect(
         clippy::needless_pass_by_value,
         reason = "every caller builds its params inline with `json!`, which a reference would only make it borrow"
@@ -194,7 +194,7 @@ impl Cdp {
         }
     }
 
-    /// The first event (kept or arriving) that `want` accepts, taken off the queue; none once `deadline` passes or the browser closes.
+    // The first event (kept or arriving) that `want` accepts, taken off the queue; none once `deadline` passes or the browser closes.
     pub fn wait_event(
         &mut self,
         deadline: Instant,
@@ -213,7 +213,7 @@ impl Cdp {
         }
     }
 
-    /// Asks the browser to close, then waits for it (killing it after a few seconds).
+    // Asks the browser to close, then waits for it (killing it after a few seconds).
     pub fn close(&mut self) {
         let _ = self.call_within("Browser.close", &json!({}), None, self.close_wait);
         self.to = None;

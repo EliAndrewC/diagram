@@ -1,5 +1,5 @@
-//! `ledger-owed` end to end over a scratch repository, its pass log, a projects directory of transcripts and a gate tree whose usage
-//! log records a write; `world` is shared with the submodules' tests.
+// `ledger-owed` end to end over a scratch repository, its pass log, a projects directory of transcripts and a gate tree whose usage
+// log records a write; `world` is shared with the submodules' tests.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ pub(super) fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// A transcript of one return: `prompt`, then a reply of `reply` 12 seconds on with 1,650 output tokens over two streamed lines.
+// A transcript of one return: `prompt`, then a reply of `reply` 12 seconds on with 1,650 output tokens over two streamed lines.
 pub(super) fn transcript(prompt: &serde_json::Value, reply: &str) -> String {
     [
         json!({"type": "user", "timestamp": "2026-11-01T00:00:00Z", "message": {"role": "user", "content": prompt}}),
@@ -29,7 +29,7 @@ pub(super) fn transcript(prompt: &serde_json::Value, reply: &str) -> String {
     .join("\n")
 }
 
-/// A log line read as the log reader reads it: every value its `str()`.
+// A log line read as the log reader reads it: every value its `str()`.
 pub(super) fn as_pass(line: &str) -> super::Pass {
     serde_json::from_str::<serde_json::Value>(line)
         .unwrap()
@@ -40,7 +40,7 @@ pub(super) fn as_pass(line: &str) -> super::Pass {
         .collect()
 }
 
-/// A pass's log line.
+// A pass's log line.
 pub(super) fn pass(check: &str, agent: &str, subject: &str, extra: &serde_json::Value) -> String {
     let mut v = json!({"date": "2026-11-01", "check": check, "subject": subject, "agent": agent, "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     for (k, x) in extra.as_object().unwrap() {
@@ -49,8 +49,8 @@ pub(super) fn pass(check: &str, agent: &str, subject: &str, extra: &serde_json::
     v.to_string()
 }
 
-/// The scratch world: `<d>/repo` (a repository with its ledger, the feature's records and the pass log), `<d>/tree` (the gate's tree,
-/// a repository), `<d>/home/.claude/projects` (the transcripts).
+// The scratch world: `<d>/repo` (a repository with its ledger, the feature's records and the pass log), `<d>/tree` (the gate's tree,
+// a repository), `<d>/home/.claude/projects` (the transcripts).
 pub(super) fn world(tag: &str, log: &[String]) -> (l7r_shared::tempdir::Held<PathBuf>, Env) {
     let d = dir(&format!("ledger-{tag}"));
     let (repo, tree) = (d.join("repo"), d.join("tree"));
@@ -248,11 +248,11 @@ fn a_sessions_write_takes_only_its_own_agents() {
     assert_eq!(got.stdout, "ledger-owed: 1 row(s) written for s; 1 pass(es) not traced to it stay owed for the feature that ran them\n");
 }
 
-/// A CHECK-WAVE UNIT IS ITS LAUNCHING SESSION'S (451 T151): a Workflow agent's transcript sits under `<session>/subagents/workflows/<run>/`,
-/// and its reply is the run's journal's result line (the transcript ends in a `StructuredOutput` call), so a session's write takes its own
-/// wave's units, each row's place (the unit's label, its bundle), verdict and first line from the journal, and leaves another session's
-/// wave owed. Its cost cells stay the logged ones: the costing finds no wave transcript, so the ~340 wave rows already written still
-/// answer their passes.
+// A CHECK-WAVE UNIT IS ITS LAUNCHING SESSION'S (451 T151): a Workflow agent's transcript sits under `<session>/subagents/workflows/<run>/`,
+// and its reply is the run's journal's result line (the transcript ends in a `StructuredOutput` call), so a session's write takes its own
+// wave's units, each row's place (the unit's label, its bundle), verdict and first line from the journal, and leaves another session's
+// wave owed. Its cost cells stay the logged ones: the costing finds no wave transcript, so the ~340 wave rows already written still
+// answer their passes.
 #[test]
 fn a_sessions_write_takes_its_own_check_wave_units_from_the_journal() {
     let framing = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script.";
@@ -334,8 +334,8 @@ fn a_plan_review_that_recorded_itself_gets_its_row() {
     assert_eq!(again.stdout, "ledger-owed: 0 plan review row(s) written\n");
 }
 
-/// 451 T105: a hand write (`make ledger-owed WRITE=`, `--by-hand`) refuses a recorded plan review's row as the landing's own, every push
-/// route writing it itself, and writes the rest; the same write without it (the landing's, the page-session runner's) writes both.
+// 451 T105: a hand write (`make ledger-owed WRITE=`, `--by-hand`) refuses a recorded plan review's row as the landing's own, every push
+// route writing it itself, and writes the rest; the same write without it (the landing's, the page-session runner's) writes both.
 #[test]
 fn a_hand_write_refuses_the_landing_s_plan_review_rows() {
     let log = [
@@ -453,9 +453,9 @@ fn a_path_resolves_as_pathlib_resolves_it() {
     assert_eq!(resolve(Path::new("")), PathBuf::new());
 }
 
-/// 464 T87: a write by hand filtered to one cycle's passes - by the prompt's head (`--subject`, `make ledger-owed SUBJECT=`) or by
-/// agent ids (`--agent`, `AGENT=`) - writes those under its words and leaves the session's other owed passes owed, so a spec-cycle or
-/// tier-cycle agent (464 T84) writes its own rows beside the session's.
+// 464 T87: a write by hand filtered to one cycle's passes - by the prompt's head (`--subject`, `make ledger-owed SUBJECT=`) or by
+// agent ids (`--agent`, `AGENT=`) - writes those under its words and leaves the session's other owed passes owed, so a spec-cycle or
+// tier-cycle agent (464 T84) writes its own rows beside the session's.
 #[test]
 fn a_filtered_write_takes_only_the_passes_it_names() {
     let prompt_head = format!(
@@ -557,7 +557,7 @@ fn a_filter_is_refused_without_a_write() {
     );
 }
 
-/// `git <args>` in `root`, its stdout.
+// `git <args>` in `root`, its stdout.
 fn git_out(root: &Path, args: &[&str]) -> String {
     let o = std::process::Command::new("git")
         .args(args)
@@ -670,8 +670,8 @@ fn a_commit_carries_only_its_own_rows() {
     );
 }
 
-/// 484 T04: the default ledger is the folder of month files - a row written goes to its own month's file, opened with the table's
-/// head, and the folder is read back whole, so the pass is owed no more.
+// 484 T04: the default ledger is the folder of month files - a row written goes to its own month's file, opened with the table's
+// head, and the folder is read back whole, so the pass is owed no more.
 #[test]
 fn the_default_ledger_is_the_folder_of_month_files() {
     let log = [pass(

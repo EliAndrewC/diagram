@@ -1,9 +1,9 @@
-//! The dry hem (feature 444 T28): the hamlet's dry plots laid after the seat, from what the field handed on, with the settlement's
-//! ground kept - the houses between the paddy's canal and the dry fields where the settlement stands on the paddy's high edge, the
-//! hem just upslope of the canal along the rest (0006).
-//!
-//! Research:
-//!     the hem's stage - NONE: the stage's machinery; each rule's claim is at the unit that keeps it (`field::dry`)
+// The dry hem (feature 444 T28): the hamlet's dry plots laid after the seat, from what the field handed on, with the settlement's
+// ground kept - the houses between the paddy's canal and the dry fields where the settlement stands on the paddy's high edge, the
+// hem just upslope of the canal along the rest (0006).
+//
+// Research:
+//     the hem's stage - NONE: the stage's machinery; each rule's claim is at the unit that keeps it (`field::dry`)
 
 use std::collections::HashMap;
 
@@ -12,36 +12,36 @@ use crate::field::dry::{hem, DryPlot, PLOT_FT};
 use crate::field::fan::Pt;
 use crate::field::index::Index;
 
-/// The square feet in an acre.
-///
-/// Research:
-///     an acre - NONE: a unit's conversion
+// The square feet in an acre.
+//
+// Research:
+//     an acre - NONE: a unit's conversion
 pub const SQ_FT_PER_ACRE: f64 = 43_560.0;
 
-/// How near the water a dry plot may come, past the water's half-width (feet), as the field laid the hem.
-///
-/// Research:
-///     off the water - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on how near the water a dry plot may come; 1 ft past a filed water's half-width
+// How near the water a dry plot may come, past the water's half-width (feet), as the field laid the hem.
+//
+// Research:
+//     off the water - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on how near the water a dry plot may come; 1 ft past a filed water's half-width
 pub const CLEAR_FT: f64 = 1.0;
 
-/// What the hem stage laid: the dry plots, the grain they hold and the room the hem left (acres), and the counters.
+// What the hem stage laid: the dry plots, the grain they hold and the room the hem left (acres), and the counters.
 #[derive(Debug, Default)]
 pub struct Laid {
-    /// The dry plots.
+    // The dry plots.
     pub plots: Vec<DryPlot>,
-    /// The grain drawn and the room the hem did not take (acres).
+    // The grain drawn and the room the hem did not take (acres).
     pub grain: (f64, f64),
-    /// The counters (D5).
+    // The counters (D5).
     pub counts: HashMap<String, u64>,
 }
 
 use crate::counts::tally as add;
 
-/// The hem laid from `h` along the field's `ring`, kept off its `water` (each segment at its width) and off the settlement's
-/// ground `keep`.
-///
-/// Research:
-///     the dry fields behind the houses - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the hem drawn behind the settlement where it stands on the paddy's high edge, the houses between the canal and the dry fields; just upslope of the canal along the rest
+// The hem laid from `h` along the field's `ring`, kept off its `water` (each segment at its width) and off the settlement's
+// ground `keep`.
+//
+// Research:
+//     the dry fields behind the houses - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the hem drawn behind the settlement where it stands on the paddy's high edge, the houses between the canal and the dry fields; just upslope of the canal along the rest
 #[must_use]
 pub fn lay(h: &HemIn, ring: &[Pt], water: &[(Pt, Pt, f64)], keep: &[Vec<Pt>]) -> Laid {
     let mut counts = HashMap::new();

@@ -1,6 +1,6 @@
-//! The two layouts of an ident's directory (feature 483 T01; spec US3 scenarios 1-3, FR-009, SC-006; plan D2): the old, decision.md
-//! beside ident.json and history.md, read as today; the new, CLAUDE.md and why.md in decision.md's place; a mix of the two, or
-//! neither's decision files, refused naming both.
+// The two layouts of an ident's directory (feature 483 T01; spec US3 scenarios 1-3, FR-009, SC-006; plan D2): the old, decision.md
+// beside ident.json and history.md, read as today; the new, CLAUDE.md and why.md in decision.md's place; a mix of the two, or
+// neither's decision files, refused naming both.
 
 use std::path::Path;
 
@@ -8,10 +8,10 @@ use super::super::DIR;
 use super::{ident, refused, run, with, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// A new-layout ident's summary, its CLAUDE.md's first line (483 plan D5 as amended 2026-12-09).
+// A new-layout ident's summary, its CLAUDE.md's first line (483 plan D5 as amended 2026-12-09).
 pub(super) const NEW_SUMMARY: &str = "the rule's summary";
 
-/// A new-layout ident's `ident.json`: `GOOD` with a summary and a self-assessment that names its measure (483 plan D2 as amended).
+// A new-layout ident's `ident.json`: `GOOD` with a summary and a self-assessment that names its measure (483 plan D2 as amended).
 pub(super) fn new_json() -> String {
     let with_summary = with("summary", &format!("\"{NEW_SUMMARY}\""));
     let mut v: serde_json::Value = serde_json::from_str(&with_summary).unwrap();
@@ -20,8 +20,8 @@ pub(super) fn new_json() -> String {
     v.to_string()
 }
 
-/// A new-layout ident that passes: CLAUDE.md opening with the summary alone, ident.json, why.md, history.md and one run under
-/// `measurements/results/` (483 plan D2 and D5 as amended 2026-12-09).
+// A new-layout ident that passes: CLAUDE.md opening with the summary alone, ident.json, why.md, history.md and one run under
+// `measurements/results/` (483 plan D2 and D5 as amended 2026-12-09).
 pub(super) fn new_ident(root: &Path, name: &str) {
     put(
         root,

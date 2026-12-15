@@ -1,15 +1,15 @@
-//! `make cover-builds` over a fixture event log, sample files and memwatch notices (470 T73): which `cover-build` lines are
-//! workspace builds, the peak in each and in the window, the OOM kills from the samples' counter and memguard's kill notices -
-//! each figure worked by hand below.
+// `make cover-builds` over a fixture event log, sample files and memwatch notices (470 T73): which `cover-build` lines are
+// workspace builds, the peak in each and in the window, the OOM kills from the samples' counter and memguard's kill notices -
+// each figure worked by hand below.
 
 use super::{cli, report, Dirs};
 use l7r_shared::checks::arbiter::epoch_iso;
 use std::path::Path;
 
-/// Two logs: workspace build A (12 crates, 25 compiled, 10:10:00 to 10:12:00, the lane's tree) in both - counted once; build B
-/// (10 crates, 20 compiled - at both bounds, 10:30:00 to 10:31:30, a pool tree); a one-crate build, a 10-crate one that compiled 5,
-/// a workspace build at 09:00 (before the window), a `Phase` line of another step, a `cover-build` line of another event and lines
-/// that are not JSON - none counted; and build C (10 crates, 20 compiled, 10:56:00 to 10:57:00, after the last sample: peak `-`).
+// Two logs: workspace build A (12 crates, 25 compiled, 10:10:00 to 10:12:00, the lane's tree) in both - counted once; build B
+// (10 crates, 20 compiled - at both bounds, 10:30:00 to 10:31:30, a pool tree); a one-crate build, a 10-crate one that compiled 5,
+// a workspace build at 09:00 (before the window), a `Phase` line of another step, a `cover-build` line of another event and lines
+// that are not JSON - none counted; and build C (10 crates, 20 compiled, 10:56:00 to 10:57:00, after the last sample: peak `-`).
 const LOG_A: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:12:00.000Z","clone":"/t/land","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"],"compiled":25}
 {"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:30.000Z","clone":"/t/b2","crates":["c1"],"compiled":1}
 {"ev":"Phase","step":"cover-build","t0":"2026-12-01T09:00:00.000Z","t1":"2026-12-01T09:02:00.000Z","clone":"/t/land","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":30}
@@ -33,10 +33,10 @@ fn sample(utc: &str, used_gib_x10: u64, oom: u64) -> String {
     )
 }
 
-/// The older file then the newer: 09:59 (9.5 GiB, before the window), 10:05 (5.0), 10:11 (7.5, inside A), 10:20 (6.0, the counter
-/// up 1), 10:30:30 (8.0, inside B - the window's peak), 10:40 (the counter fell to 0: the cgroup was made again, no kill), 10:50
-/// (the counter up 2), and one line with no `shared` (no memory reading, its counter 2 again - no rise). Six samples with a
-/// reading in the window; OOM kills 1 + 2 = 3.
+// The older file then the newer: 09:59 (9.5 GiB, before the window), 10:05 (5.0), 10:11 (7.5, inside A), 10:20 (6.0, the counter
+// up 1), 10:30:30 (8.0, inside B - the window's peak), 10:40 (the counter fell to 0: the cgroup was made again, no kill), 10:50
+// (the counter up 2), and one line with no `shared` (no memory reading, its counter 2 again - no rise). Six samples with a
+// reading in the window; OOM kills 1 + 2 = 3.
 fn samples(dir: &Path) {
     let s = dir.join("samples");
     std::fs::create_dir_all(&s).unwrap();
@@ -58,8 +58,8 @@ fn samples(dir: &Path) {
     std::fs::write(s.join("mem-samples.jsonl"), new).unwrap();
 }
 
-/// memwatch's notices, each at its file's time: 1.txt a kill at 10:15Z; 2.txt a warning at 10:20Z (no kill); 3.txt a kill at
-/// 08:00Z (before the window); 4.txt a kill at 10:45Z; 1.mine.txt the killed session's own copy (not the notice - never counted).
+// memwatch's notices, each at its file's time: 1.txt a kill at 10:15Z; 2.txt a warning at 10:20Z (no kill); 3.txt a kill at
+// 08:00Z (before the window); 4.txt a kill at 10:45Z; 1.mine.txt the killed session's own copy (not the notice - never counted).
 fn memwatch(dir: &Path) {
     let e = dir.join("events");
     std::fs::create_dir_all(&e).unwrap();

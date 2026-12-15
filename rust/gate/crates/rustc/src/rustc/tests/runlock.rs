@@ -1,4 +1,4 @@
-//! One run at a time in a target directory (feature 451 T23).
+// One run at a time in a target directory (feature 451 T23).
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -13,11 +13,11 @@ use crate::rustc::runlock::{
     ceiling_of, dirs_of, mutex, run_of, take, Clock, Proc, Taker, Wall, MUTEX, RECORD,
 };
 
-/// A fake cargo that notes when it is entered while another call is inside it: `mkdir` is atomic, so of two calls at once one finds
-/// the directory made.
+// A fake cargo that notes when it is entered while another call is inside it: `mkdir` is atomic, so of two calls at once one finds
+// the directory made.
 const OVERLAP: &str = "d=\"$(dirname \"$0\")\"\nif mkdir \"$d/busy\" 2>/dev/null; then sleep 0.1; rmdir \"$d/busy\"; else echo overlap >> \"$d/overlaps\"; sleep 0.1; fi\nexit 0";
 
-/// This process: its pid and its start, read as the lock reads them.
+// This process: its pid and its start, read as the lock reads them.
 pub(super) fn me() -> Proc {
     let pid = u64::from(std::process::id());
     let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
@@ -30,7 +30,7 @@ pub(super) fn me() -> Proc {
     Proc { pid, start }
 }
 
-/// A taker of run `run` in this process, under the live `/proc`, quick to give up.
+// A taker of run `run` in this process, under the live `/proc`, quick to give up.
 pub(super) fn taker(run: u64, ceiling_ms: u64) -> Taker {
     Taker {
         proc_root: "/proc".into(),
@@ -45,8 +45,8 @@ pub(super) fn taker(run: u64, ceiling_ms: u64) -> Taker {
     }
 }
 
-/// A clock that moves only when slept on, by the sleep (feature 451 T35): a wait's lines are counted against the ceiling over the
-/// poll, not against how long the host took to run them. A wait that never ends reads it past `READS` and panics, not hangs.
+// A clock that moves only when slept on, by the sleep (feature 451 T35): a wait's lines are counted against the ceiling over the
+// poll, not against how long the host took to run them. A wait that never ends reads it past `READS` and panics, not hangs.
 #[derive(Default)]
 pub(super) struct Stepped {
     at_ns: AtomicU64,
@@ -71,7 +71,7 @@ impl Clock for Stepped {
     }
 }
 
-/// A live member of run `run` written into `dir`'s record: this process, as another run's check would be.
+// A live member of run `run` written into `dir`'s record: this process, as another run's check would be.
 pub(super) fn stage(dir: &Path, run: u64, start: u64) {
     let m = me();
     std::fs::write(
@@ -246,9 +246,9 @@ fn every_directory_a_run_writes_is_taken_once_in_order() {
     assert_eq!(dirs_of(&world).len(), 2);
 }
 
-/// RED FIRST (451 T440): a run given `CARGO_TARGET_DIR` takes that directory as its target - its run lock and record there, its
-/// coverage families under it - and the home cache only where none (or an empty one) is given: a test run with HOME elsewhere and a
-/// scratch target wrote both files under HOME's `.cache/l7r-cargo-target/<tree>/` (451 T312's empty-HOME proof, 2026-11-27).
+// RED FIRST (451 T440): a run given `CARGO_TARGET_DIR` takes that directory as its target - its run lock and record there, its
+// coverage families under it - and the home cache only where none (or an empty one) is given: a test run with HOME elsewhere and a
+// scratch target wrote both files under HOME's `.cache/l7r-cargo-target/<tree>/` (451 T312's empty-HOME proof, 2026-11-27).
 #[test]
 fn a_target_directory_given_is_the_run_s_target() {
     let home = Path::new("/h");
@@ -310,8 +310,8 @@ fn a_one_file_format_takes_no_lock_and_never_waits_on_another_run() {
     assert!(done.stdout.contains("already formatted"), "{}", done.stdout);
 }
 
-/// A fake `/proc` entry: `comm`, its parent, its command line and, where given, its working directory (a link); its start is
-/// `pid * 100 + 19`, so a lower pid started first.
+// A fake `/proc` entry: `comm`, its parent, its command line and, where given, its working directory (a link); its start is
+// `pid * 100 + 19`, so a lower pid started first.
 fn fake_proc(proc_root: &Path, pid: u64, comm: &str, parent: u64, line: &str, cwd: Option<&Path>) {
     let d = proc_root.join(pid.to_string());
     std::fs::create_dir_all(&d).unwrap();
@@ -328,9 +328,9 @@ fn fake_proc(proc_root: &Path, pid: u64, comm: &str, parent: u64, line: &str, cw
     }
 }
 
-/// RED FIRST (477 T402): a second run of one make command in one tree is refused at once, naming the first, never left to take
-/// turns with it step by step - on 2026-12-12 two `make builder-checks` in tree b5 waited on each other's steps 8+ minutes, read
-/// as a deadlock and killed by hand. The first run is not refused, nor a run of another command or in another tree.
+// RED FIRST (477 T402): a second run of one make command in one tree is refused at once, naming the first, never left to take
+// turns with it step by step - on 2026-12-12 two `make builder-checks` in tree b5 waited on each other's steps 8+ minutes, read
+// as a deadlock and killed by hand. The first run is not refused, nor a run of another command or in another tree.
 #[test]
 fn a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first() {
     let proc_root = scratch("runlock-twin");

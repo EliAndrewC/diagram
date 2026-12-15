@@ -1,5 +1,5 @@
-//! 486 T25: the rows a carry or a known drift wrote, filed onto `staging` from a scratch tree and the landing's tree put back - each
-//! stop said, nothing committed onto the landing's HEAD.
+// 486 T25: the rows a carry or a known drift wrote, filed onto `staging` from a scratch tree and the landing's tree put back - each
+// stop said, nothing committed onto the landing's HEAD.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -9,7 +9,7 @@ use super::STAGING;
 const CARRIED: &str = "specs/449-x/claims-carried.jsonl";
 const TASKS: &str = "specs/449-x/tasks.md";
 
-/// A fixture with `staging` at its HEAD.
+// A fixture with `staging` at its HEAD.
 fn staged(tag: &str) -> Fx {
     let fx = fx(tag);
     git(&fx.root, &["update-ref", STAGING, "HEAD"]);

@@ -1,6 +1,6 @@
-//! The runner (feature 461 T12) on scratch repositories: a second start a no-op naming the first's pid, the stop at once and after the
-//! batch in flight, the idle stop, a killed runner's open batch resumed from the log, the runner's own lines naming no batch, the
-//! detached process's command line and its start from a hand-in.
+// The runner (feature 461 T12) on scratch repositories: a second start a no-op naming the first's pid, the stop at once and after the
+// batch in flight, the idle stop, a killed runner's open batch resumed from the log, the runner's own lines naming no batch, the
+// detached process's command line and its start from a hand-in.
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
@@ -15,8 +15,8 @@ use super::{
 };
 use crate::log::{self, BatchState};
 
-/// A stand-in for `l7r-gate`: called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
-/// sleeps holding it; `exit 0` where the lock is held already (the runner's own race).
+// A stand-in for `l7r-gate`: called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
+// sleeps holding it; `exit 0` where the lock is held already (the runner's own race).
 fn fake_exe(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-l7r-gate");
     l7r_gate_core::write_executable(
@@ -34,7 +34,7 @@ fn no_env(_: &str) -> Option<String> {
     None
 }
 
-/// The fast knobs: the runner asks only `LANE_IDLE_S` and `LANE_POLL_S`, so every other name is `LANE_POLL_S`'s.
+// The fast knobs: the runner asks only `LANE_IDLE_S` and `LANE_POLL_S`, so every other name is `LANE_POLL_S`'s.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the runner's env seam is an Option"
@@ -43,17 +43,17 @@ fn quick(k: &str) -> Option<String> {
     Some(if k == "LANE_IDLE_S" { "0.05" } else { "0.01" }.to_owned())
 }
 
-/// A resume that fails: where the loop must resume nothing, `work` ending `Ok` shows it never called this.
+// A resume that fails: where the loop must resume nothing, `work` ending `Ok` shows it never called this.
 fn refuse_resume(_: &log::Batch, _: &[String]) -> Result<(), String> {
     Err("no tree".to_owned())
 }
 
-/// A [`Run::moved`] that never finds the tree's tool moved.
+// A [`Run::moved`] that never finds the tree's tool moved.
 fn unmoved() -> Option<String> {
     None
 }
 
-/// A batch step that runs no batch.
+// A batch step that runs no batch.
 #[expect(clippy::unnecessary_wraps, reason = "the loop's step seam is a Result")]
 fn idle_step() -> Result<bool, String> {
     Ok(false)
@@ -128,7 +128,7 @@ fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
     assert_eq!(stop(&common, true, 5.0).code, 0);
 }
 
-/// A stand-in runner with its own `body` after the lock is taken and its pid written.
+// A stand-in runner with its own `body` after the lock is taken and its pid written.
 fn runner_like(dir: &Path, name: &str, body: &str) -> PathBuf {
     let exe = dir.join(name);
     let head = "#!/bin/sh\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\n";
@@ -173,8 +173,8 @@ fn a_runner_deaf_to_term_is_killed_and_one_that_reads_the_request_ends_after_its
     );
 }
 
-/// 461 T62: a runner holds the lock before it writes its pid, so in that window the file still names the last runner, killed. The
-/// window forced: the lock held here with the file naming a dead pid, then a live pid that holds no lock, then this process's own.
+// 461 T62: a runner holds the lock before it writes its pid, so in that window the file still names the last runner, killed. The
+// window forced: the lock held here with the file naming a dead pid, then a live pid that holds no lock, then this process's own.
 #[test]
 fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     let dir = repo("lane-holder");
@@ -221,7 +221,7 @@ fn the_runner_s_argv_is_its_own_verb_and_the_common_directory() {
     );
 }
 
-/// A loop's world: a clock that moves by each sleep, the hand-ins seen at each tick, and what the seams were asked.
+// A loop's world: a clock that moves by each sleep, the hand-ins seen at each tick, and what the seams were asked.
 struct Fake {
     clock: Cell<f64>,
     ticks: RefCell<Vec<BTreeSet<String>>>,
@@ -423,9 +423,9 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
     assert_eq!(log::read(common).pop().unwrap()["pid"], 12);
 }
 
-/// 461 T62: the detached runner's real sleep between polls - with a 0.05 s idle a slow first batch step outlasts the idle and the loop
-/// ends before it sleeps, so here the idle is a minute and a stop request naming this process ends it once the runner is up and has
-/// polled a while.
+// 461 T62: the detached runner's real sleep between polls - with a 0.05 s idle a slow first batch step outlasts the idle and the loop
+// ends before it sleeps, so here the idle is a minute and a stop request naming this process ends it once the runner is up and has
+// polled a while.
 #[test]
 fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
     let dir = repo("lane-work-sleeps");
@@ -448,8 +448,8 @@ fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
     assert!(!held(&common));
 }
 
-/// The loop on `f`'s clock and hand-ins with `resume`, a step that runs no batch, and a second's idle and poll: its closures
-/// are shared by every test that calls it, so each is reached by one that sleeps.
+// The loop on `f`'s clock and hand-ins with `resume`, a step that runs no batch, and a second's idle and poll: its closures
+// are shared by every test that calls it, so each is reached by one that sleeps.
 fn work_on(common: &Path, pid: u32, f: &Fake, resume: &mut Resume<'_>) -> Result<String, String> {
     let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
     let hand_ins = || f.hand_ins();
@@ -694,10 +694,10 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     assert_eq!(tools.and_then(|(_, v)| v), Some(std::ffi::OsStr::new("1")));
 }
 
-/// A copy of the probe's or the runner's descriptor kept past its close - as a child another thread forks holds one until its `exec`
-/// (the test binary's other tests spawn `git`, `make` and `sh` all the while) - must not keep the lock: a probe that found no runner,
-/// and a runner that ended, each let the lock go themselves (461 T14: 2 red runs in 10 of `make rust-test ONLY="runner"`, load 20-27,
-/// at this module's `stop NOW` and `work_cli` tests).
+// A copy of the probe's or the runner's descriptor kept past its close - as a child another thread forks holds one until its `exec`
+// (the test binary's other tests spawn `git`, `make` and `sh` all the while) - must not keep the lock: a probe that found no runner,
+// and a runner that ended, each let the lock go themselves (461 T14: 2 red runs in 10 of `make rust-test ONLY="runner"`, load 20-27,
+// at this module's `stop NOW` and `work_cli` tests).
 #[test]
 fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor() {
     let dir = repo("lane-lock-copies");
@@ -720,8 +720,8 @@ fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor()
     drop(copy);
 }
 
-/// 461 T153: the loop asks after the resume and after each step whether either found the tree's tool no longer this runner's
-/// build, and ends with that why as its `stop` line; its `start` line carries the commit it was built from.
+// 461 T153: the loop asks after the resume and after each step whether either found the tree's tool no longer this runner's
+// build, and ends with that why as its `stop` line; its `start` line carries the commit it was built from.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_resume() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-moved");
@@ -856,9 +856,9 @@ fn a_build_s_id_names_its_commit_or_none() {
     assert_eq!(built_from(""), "");
 }
 
-/// 461 T153: a stop asked of a runner after it read its request for the last time before replacing itself names the pid the new
-/// image keeps, so the new image's loop finds the request at its start - kept, not dropped as another runner's - and ends on it
-/// before any step.
+// 461 T153: a stop asked of a runner after it read its request for the last time before replacing itself names the pid the new
+// image keeps, so the new image's loop finds the request at its start - kept, not dropped as another runner's - and ends on it
+// before any step.
 #[test]
 fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_step() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-request-at-start");
@@ -875,8 +875,8 @@ fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_
     assert!(!stop_path(common).exists());
 }
 
-/// 463 T049: the start's `builder-tree lane` runs from the coordinator's tree - in the develop branch layout the registry's entry,
-/// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
+// 463 T049: the start's `builder-tree lane` runs from the coordinator's tree - in the develop branch layout the registry's entry,
+// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
 #[test]
 fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("runner-layout");
@@ -887,8 +887,8 @@ fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
     assert_ne!(super::home(&common), dir.path());
 }
 
-/// 468 T190: a runner pid of 0, 1 or past `i32` sends nothing - the target read through the guard's `arg`, nothing sent (the old
-/// group kill sent kill(0), the runner's own group, for 0 and kill(-1), every process, for 1).
+// 468 T190: a runner pid of 0, 1 or past `i32` sends nothing - the target read through the guard's `arg`, nothing sent (the old
+// group kill sent kill(0), the runner's own group, for 0 and kill(-1), every process, for 1).
 #[test]
 fn a_group_kill_never_targets_init_or_every_process() {
     for pid in [0_u32, 1, u32::MAX] {

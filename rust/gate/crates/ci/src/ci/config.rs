@@ -1,4 +1,4 @@
-//! The push's credential, from the secrets file; the only thing the repository still reads from it.
+// The push's credential, from the secrets file; the only thing the repository still reads from it.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -10,9 +10,9 @@ pub struct Secrets {
     pub github_pat: String,
 }
 
-/// Where the secrets file is looked for: the environment's, the tree's own, the main checkout's as the layout resolver names it
-/// (463 T044: the checkout for its own `.worktrees/<role>` trees in the develop branch layout; none for a directory in no
-/// repository), then the host's.
+// Where the secrets file is looked for: the environment's, the tree's own, the main checkout's as the layout resolver names it
+// (463 T044: the checkout for its own `.worktrees/<role>` trees in the develop branch layout; none for a directory in no
+// repository), then the host's.
 fn candidates(root: &Path, from_env: Option<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = from_env
         .into_iter()
@@ -31,7 +31,7 @@ fn candidates(root: &Path, from_env: Option<PathBuf>) -> Vec<PathBuf> {
     out
 }
 
-/// `section -> key -> value`, as `configparser` reads this file: `key = value` or `key: value`, a `#` or `;` line a comment.
+// `section -> key -> value`, as `configparser` reads this file: `key = value` or `key: value`, a `#` or `;` line a comment.
 #[must_use]
 pub fn ini(text: &str) -> HashMap<String, HashMap<String, String>> {
     let mut sections: HashMap<String, HashMap<String, String>> = HashMap::new();
@@ -53,7 +53,7 @@ pub fn ini(text: &str) -> HashMap<String, HashMap<String, String>> {
     sections
 }
 
-/// The first readable candidate wins; a missing file is an error naming every place looked.
+// The first readable candidate wins; a missing file is an error naming every place looked.
 fn load_from(places: &[PathBuf]) -> Result<Secrets, String> {
     let Some(text) = places.iter().find_map(|p| std::fs::read_to_string(p).ok()) else {
         let looked = places
@@ -76,9 +76,9 @@ fn load_from(places: &[PathBuf]) -> Result<Secrets, String> {
     })
 }
 
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn load_secrets(root: &Path) -> Result<Secrets, String> {
     load_from(&candidates(
         root,
@@ -86,7 +86,7 @@ pub fn load_secrets(root: &Path) -> Result<Secrets, String> {
     ))
 }
 
-/// `l7r-gate github-token`: the push's credential, from the same file; a tree with no secrets answers nothing, and the push then reports its own failure.
+// `l7r-gate github-token`: the push's credential, from the same file; a tree with no secrets answers nothing, and the push then reports its own failure.
 #[must_use]
 pub fn github_token(root: &Path) -> crate::Reply {
     token_reply(load_secrets(root))

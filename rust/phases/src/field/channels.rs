@@ -1,11 +1,11 @@
-//! The comb's channels (feature 444 T16): the head race from the intake to the fork, the two supply canals along the fan's high
-//! margins, the delivery ditches leaving them at their offtakes, and the drain down the low middle to the foot. Written from
-//! `phases/field.md`'s "The comb's design, next" and the record's pages; the old field code unread.
-//!
-//! Research:
-//!     the comb's layout - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins, delivery ditches leaving them, one drain along the lowest line
-//!     the widths - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: head race 6.0, supply 4.5 and 4.0 to 1.5, delivery 2.5 to 1.2, drain 1.2 to 5.5 ft
-//!     the sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every turn on a sweep of about 2.5 channel widths
+// The comb's channels (feature 444 T16): the head race from the intake to the fork, the two supply canals along the fan's high
+// margins, the delivery ditches leaving them at their offtakes, and the drain down the low middle to the foot. Written from
+// `phases/field.md`'s "The comb's design, next" and the record's pages; the old field code unread.
+//
+// Research:
+//     the comb's layout - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins, delivery ditches leaving them, one drain along the lowest line
+//     the widths - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: head race 6.0, supply 4.5 and 4.0 to 1.5, delivery 2.5 to 1.2, drain 1.2 to 5.5 ft
+//     the sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every turn on a sweep of about 2.5 channel widths
 
 use super::fan::EDGE_STEP_FT;
 use super::fan::{Fan, Pt};
@@ -13,11 +13,11 @@ use super::geom::{dist, unit};
 use super::lattice::Lines;
 use crate::pyrand::knob_rng;
 
-/// One channel: its role (`main` for the head race and each leg of a supply canal, `branch` for a delivery ditch, `drain`; the
-/// manifest's `field_ditches` roles), its course from head to tail, and its width at each end (feet).
-///
-/// Research:
-///     a channel's record - NONE: the record's type, holding what `channels` decides
+// One channel: its role (`main` for the head race and each leg of a supply canal, `branch` for a delivery ditch, `drain`; the
+// manifest's `field_ditches` roles), its course from head to tail, and its width at each end (feet).
+//
+// Research:
+//     a channel's record - NONE: the record's type, holding what `channels` decides
 #[derive(Debug, Clone, PartialEq)]
 pub struct Channel {
     pub role: &'static str,
@@ -26,69 +26,69 @@ pub struct Channel {
     pub w_tail: f64,
 }
 
-/// The head race's width (feet).
-///
-/// Research:
-///     head race - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 6.0 ft, the small end of the main-canal rung
+// The head race's width (feet).
+//
+// Research:
+//     head race - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 6.0 ft, the small end of the main-canal rung
 pub const HEAD_W: f64 = 6.0;
-/// Supply canal A's width at its head and B's, both tapering to `THREAD_W` (feet).
-///
-/// Research:
-///     supply canals - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 4.5 -> 1.5 along the upper edge, 4.0 -> 1.5 along the far edge - the 4.5 ft canal A's, along the head and down the far flank; the 4.0 ft canal B's, down the brook's flank (the page's "far edge" is the brook's flank here)
+// Supply canal A's width at its head and B's, both tapering to `THREAD_W` (feet).
+//
+// Research:
+//     supply canals - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 4.5 -> 1.5 along the upper edge, 4.0 -> 1.5 along the far edge - the 4.5 ft canal A's, along the head and down the far flank; the 4.0 ft canal B's, down the brook's flank (the page's "far edge" is the brook's flank here)
 pub const SUPPLY_W: (f64, f64) = (4.5, 4.0);
-/// The width a supply canal tapers to (feet).
-///
-/// Research:
-///     the canal's tail - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread, about 1.5 ft across
+// The width a supply canal tapers to (feet).
+//
+// Research:
+//     the canal's tail - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread, about 1.5 ft across
 pub const THREAD_W: f64 = 1.5;
-/// A delivery ditch's width at its head and its tail (feet).
-///
-/// Research:
-///     delivery ditch - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 2.5 -> 1.2
+// A delivery ditch's width at its head and its tail (feet).
+//
+// Research:
+//     delivery ditch - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 2.5 -> 1.2
 pub const DELIVERY_W: (f64, f64) = (2.5, 1.2);
-/// A delivery ditch's head at most this share of its canal's width where it leaves it.
-///
-/// Research:
-///     the delivery's cap - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: a delivery ditch's head is capped at 0.8 of its canal's local width where it leaves it
+// A delivery ditch's head at most this share of its canal's width where it leaves it.
+//
+// Research:
+//     the delivery's cap - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: a delivery ditch's head is capped at 0.8 of its canal's local width where it leaves it
 pub const DELIVERY_CAP: f64 = 0.8;
-/// The drain's width at its head and at its outfall (feet).
-///
-/// Research:
-///     drain - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 1.2 -> 5.5, a field ditch gathering to a branch drain
+// The drain's width at its head and at its outfall (feet).
+//
+// Research:
+//     drain - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: 1.2 -> 5.5, a field ditch gathering to a branch drain
 pub const DRAIN_W: (f64, f64) = (1.2, 5.5);
-/// A sweep's radius in channel widths.
-///
-/// Research:
-///     sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a radius of about two and a half channel widths
+// A sweep's radius in channel widths.
+//
+// Research:
+//     sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a radius of about two and a half channel widths
 pub const SWEEP_WIDTHS: f64 = 2.5;
-/// The points an arc of a sweep is drawn with (a CONVENTION of the drawing: enough that a quarter turn reads round).
-///
-/// Research:
-///     the sweep's points - CONVENTION: four segments a turn
+// The points an arc of a sweep is drawn with (a CONVENTION of the drawing: enough that a quarter turn reads round).
+//
+// Research:
+//     the sweep's points - CONVENTION: four segments a turn
 const SWEEP_STEPS: usize = 4;
-/// A turn under this is left sharp (degrees), and a bend's radius at most this share of the straight run on either side.
-///
-/// Research:
-///     the sweep's limits - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a turn of under about 8 degrees is left sharp, and a bend's radius is capped at 35% of the straight run on either side
+// A turn under this is left sharp (degrees), and a bend's radius at most this share of the straight run on either side.
+//
+// Research:
+//     the sweep's limits - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a turn of under about 8 degrees is left sharp, and a bend's radius is capped at 35% of the straight run on either side
 pub const SWEEP_LIMITS: (f64, f64) = (8.0, 0.35);
 
-/// How a supply canal ends: running past its last offtake as a thread to the edge of the crop, or handing its whole flow to that
-/// offtake's ditch and stopping at the junction; both attested, so a knob rolled from the seed's `canal_tail` stream.
-///
-/// Research:
-///     the canal's tail - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread and ends at the edge of the crop (Inashiro, Kashikawa, Mizuguchi); where it ends at its offtake it stops at the junction (Sawada)
-///     the endings' odds - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on how often each ending was dug; even odds
+// How a supply canal ends: running past its last offtake as a thread to the edge of the crop, or handing its whole flow to that
+// offtake's ditch and stopping at the junction; both attested, so a knob rolled from the seed's `canal_tail` stream.
+//
+// Research:
+//     the canal's tail - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread and ends at the edge of the crop (Inashiro, Kashikawa, Mizuguchi); where it ends at its offtake it stops at the junction (Sawada)
+//     the endings' odds - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on how often each ending was dug; even odds
 #[must_use]
 pub fn tail_runs_on(seed: i64) -> bool {
     knob_rng(seed, "canal_tail").randbelow(2) == 0
 }
 
-/// `pts` with every interior corner rounded on a sweep of `SWEEP_WIDTHS` times `w`, cut back so it never overruns either leg's
-/// middle.
-///
-/// Research:
-///     sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every ditch turns on a sweep, never a sharp corner
-///     a bend's radius - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: about two and a half channel widths (`SWEEP_WIDTHS`), capped at 35% of the straight run on either side, a turn under about 8 degrees left sharp (`SWEEP_LIMITS`); the setback never past either leg's middle
+// `pts` with every interior corner rounded on a sweep of `SWEEP_WIDTHS` times `w`, cut back so it never overruns either leg's
+// middle.
+//
+// Research:
+//     sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every ditch turns on a sweep, never a sharp corner
+//     a bend's radius - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: about two and a half channel widths (`SWEEP_WIDTHS`), capped at 35% of the straight run on either side, a turn under about 8 degrees left sharp (`SWEEP_LIMITS`); the setback never past either leg's middle
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -129,13 +129,13 @@ pub fn swept(pts: &[Pt], w: f64) -> Vec<Pt> {
     out
 }
 
-/// Each offtake's row line: the one its fraction of the fan's length falls on, or the nearest where the flank leans in, so the
-/// ditch leaves its canal leaning downstream (D7: the rule held where it is decided); a fraction with no such line within three
-/// rows draws no ditch.
-///
-/// Research:
-///     the lean - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a delivery ditch in the comb follows its row's bund, leaving nearly square to its canal, drawn only where that bund leans downstream off the canal's flank; the 35 degrees a branch's where nothing on the ground sets the angle
-///     where an offtake goes - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on moving an offtake to a leaning row; the nearest within three rows, never the first or last row, none where no row leans
+// Each offtake's row line: the one its fraction of the fan's length falls on, or the nearest where the flank leans in, so the
+// ditch leaves its canal leaning downstream (D7: the rule held where it is decided); a fraction with no such line within three
+// rows draws no ditch.
+//
+// Research:
+//     the lean - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a delivery ditch in the comb follows its row's bund, leaving nearly square to its canal, drawn only where that bund leans downstream off the canal's flank; the 35 degrees a branch's where nothing on the ground sets the angle
+//     where an offtake goes - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on moving an offtake to a leaning row; the nearest within three rows, never the first or last row, none where no row leans
 fn offtake_lines(fan: &Fan, lines: &Lines, fracs: &[f64], s: f64, probes: &mut u64) -> Vec<usize> {
     let mut lines_at: Vec<usize> = Vec::new();
     for &f in fracs {
@@ -163,36 +163,36 @@ fn offtake_lines(fan: &Fan, lines: &Lines, fracs: &[f64], s: f64, probes: &mut u
     lines_at
 }
 
-/// The division point, where the head race forks into the two supply canals: the head corner on the brook's flank (`brook_side`
-/// +1 the fan's right looking downhill, -1 its left), so the race is short and the brook keeps outside the crop beside it.
-///
-/// Research:
-///     the fork - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race splits into a supply canal along the upper edge and one along the far edge - canal A along the head and down the far flank, canal B (the page's far-edge canal, the 4.0 ft one) down the brook's flank
-///     the fork's place - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the race runs from the intake down to the fork at the head of the fan - at the head's corner on the brook's side where the intake stands at that shoulder, at its middle where the intake does
+// The division point, where the head race forks into the two supply canals: the head corner on the brook's flank (`brook_side`
+// +1 the fan's right looking downhill, -1 its left), so the race is short and the brook keeps outside the crop beside it.
+//
+// Research:
+//     the fork - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race splits into a supply canal along the upper edge and one along the far edge - canal A along the head and down the far flank, canal B (the page's far-edge canal, the 4.0 ft one) down the brook's flank
+//     the fork's place - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the race runs from the intake down to the fork at the head of the fan - at the head's corner on the brook's side where the intake stands at that shoulder, at its middle where the intake does
 #[must_use]
 pub fn division(fan: &Fan, brook_side: f64, center: bool) -> Pt {
     fan.at(0.0, if center { 0.0 } else { brook_side })
 }
 
-/// The comb's channels on `fan`, its head race from `intake` to the `division`; `offtakes` are the delivery ditches' fractions down each flank
-/// (canal A along the upper edge and down the far flank, B down the brook's flank), from the plan's `offtakes_a` and `offtakes_b`. A delivery ditch
-/// leaves its canal along the bund of the row its fraction falls on and runs across the fall to the drain; the fan's taper turns
-/// the flank inward, so the ditch leaves its canal leaning downstream.
-///
-/// Research:
-///     the comb - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins, delivery ditches leaving them nearly at right angles, one drain gathering the water along the lowest line - each delivery along its row's bund, leaning downstream as the bund does (research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a delivery ditch in the comb follows its row's bund; `offtake_lines`)
-///     the canals taper - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: every drawn canal tapers from its head toward its tail - never widening, at the thread from its last offtake on
-///     the delivery's head - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: capped at 0.8 of its canal's local width where it leaves it (`DELIVERY_CAP`), biting wherever the canal is under about 3.1 ft - low in the net, and at every offtake of a canal with only one or two - its tail no wider than its head; at the canal's last offtake, narrowed to 1.5 ft, that last delivery leaves at 1.2 ft and runs flat
-///     the canals' courses - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins - canal A along the head to the far corner, swept, then down the far flank; canal B down the brook's flank from a corner fork, or swept along the head to its own corner from a middle one
-///     the head race - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race 6.0 ft, the whole fan's above the fork - at that width throughout
-///     the head race's course - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the race runs from the intake down to the fork at the head of the fan - one straight run
-///     the widths by role - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race 6.0, supply 4.5 to 1.5 along the upper edge and 4.0 to 1.5 along the other, delivery 2.5 to 1.2, drain 1.2 to 5.5 ft - canal A the upper edge's, along the head and down the far flank, canal B the other edge's, down the brook's flank (`HEAD_W`, `SUPPLY_W`, `DELIVERY_W`, `DRAIN_W`)
-///     the first canal with no offtake - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on a first canal its fractions leave no offtake; canal A runs on to the crop's edge
-///     the second canal with none - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on a second canal its fractions leave no offtake (the page has it feed at least one delivery ditch on every hamlet map); canal B runs half way down its edge - a case no seed has rolled (6,000 cohort seeds and the pool's four comb hamlets, feature 449 T424)
-///     the canal's steps - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: a canal narrows in equal steps from its head to 1.5 ft at its last offtake - an equal step a leg from its head's width to the thread there, the leg a canal runs on past it to the crop's edge flat at the thread
-///     a delivery's course - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: delivery ditches leaving the supply canals - each along its row's bund from the flank to the drain at the middle, bowed as the bund is
-///     the canal's end - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread and ends at the edge of the crop, or stops at its last offtake's junction (`tail_runs_on`) - at the thread from its last offtake either way
-///     the second canal partway - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: the second canal feeds at least one delivery ditch, so it is drawn partway down its edge - stopping at its last offtake's junction, the first canal taking either ending
+// The comb's channels on `fan`, its head race from `intake` to the `division`; `offtakes` are the delivery ditches' fractions down each flank
+// (canal A along the upper edge and down the far flank, B down the brook's flank), from the plan's `offtakes_a` and `offtakes_b`. A delivery ditch
+// leaves its canal along the bund of the row its fraction falls on and runs across the fall to the drain; the fan's taper turns
+// the flank inward, so the ditch leaves its canal leaning downstream.
+//
+// Research:
+//     the comb - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins, delivery ditches leaving them nearly at right angles, one drain gathering the water along the lowest line - each delivery along its row's bund, leaning downstream as the bund does (research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a delivery ditch in the comb follows its row's bund; `offtake_lines`)
+//     the canals taper - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: every drawn canal tapers from its head toward its tail - never widening, at the thread from its last offtake on
+//     the delivery's head - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: capped at 0.8 of its canal's local width where it leaves it (`DELIVERY_CAP`), biting wherever the canal is under about 3.1 ft - low in the net, and at every offtake of a canal with only one or two - its tail no wider than its head; at the canal's last offtake, narrowed to 1.5 ft, that last delivery leaves at 1.2 ft and runs flat
+//     the canals' courses - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins - canal A along the head to the far corner, swept, then down the far flank; canal B down the brook's flank from a corner fork, or swept along the head to its own corner from a middle one
+//     the head race - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race 6.0 ft, the whole fan's above the fork - at that width throughout
+//     the head race's course - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the race runs from the intake down to the fork at the head of the fan - one straight run
+//     the widths by role - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race 6.0, supply 4.5 to 1.5 along the upper edge and 4.0 to 1.5 along the other, delivery 2.5 to 1.2, drain 1.2 to 5.5 ft - canal A the upper edge's, along the head and down the far flank, canal B the other edge's, down the brook's flank (`HEAD_W`, `SUPPLY_W`, `DELIVERY_W`, `DRAIN_W`)
+//     the first canal with no offtake - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on a first canal its fractions leave no offtake; canal A runs on to the crop's edge
+//     the second canal with none - GUESS: research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html silent on a second canal its fractions leave no offtake (the page has it feed at least one delivery ditch on every hamlet map); canal B runs half way down its edge - a case no seed has rolled (6,000 cohort seeds and the pool's four comb hamlets, feature 449 T424)
+//     the canal's steps - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: a canal narrows in equal steps from its head to 1.5 ft at its last offtake - an equal step a leg from its head's width to the thread there, the leg a canal runs on past it to the crop's edge flat at the thread
+//     a delivery's course - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: delivery ditches leaving the supply canals - each along its row's bund from the flank to the drain at the middle, bowed as the bund is
+//     the canal's end - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread and ends at the edge of the crop, or stops at its last offtake's junction (`tail_runs_on`) - at the thread from its last offtake either way
+//     the second canal partway - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: the second canal feeds at least one delivery ditch, so it is drawn partway down its edge - stopping at its last offtake's junction, the first canal taking either ending
 #[must_use]
 pub fn channels(
     fan: &Fan,

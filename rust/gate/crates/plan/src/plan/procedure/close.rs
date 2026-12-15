@@ -1,16 +1,16 @@
-//! `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>` (485 T04,
-//! plan D6): a procedure task's close-out recorded as the plan review's verdict is - its row in the feature's `plan-review.json`,
-//! `"as": "procedure"`, CLEAR, its evidence paths beside - after each piece of evidence is checked. A refusal names the evidence
-//! missing and writes nothing; there is no escape, as `reviewer_records` has none.
-//!
-//! Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
-//! findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run) - or, a third run or later,
-//! every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
-//! `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
-//! reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
-//! A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
-//! refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format, quiz and triage stand.
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+// `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>` (485 T04,
+// plan D6): a procedure task's close-out recorded as the plan review's verdict is - its row in the feature's `plan-review.json`,
+// `"as": "procedure"`, CLEAR, its evidence paths beside - after each piece of evidence is checked. A refusal names the evidence
+// missing and writes nothing; there is no escape, as `reviewer_records` has none.
+//
+// Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
+// findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run) - or, a third run or later,
+// every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); QUIZ, `summary.md`'s bar line reading PASS, `unsampled` refused while the kind is on trial (plan D7: the knob
+// `conversion-quiz-every` is 1 then, every conversion quizzed - the knob itself filed, not built); TRIAGE, the claims-triage
+// reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
+// A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
+// refusals of the files its `what` names by path, recorded in the row as `ruled` and `waived`; the format, quiz and triage stand.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::path::Path;
 
@@ -19,23 +19,23 @@ use serde_json::{json, Map, Value};
 use super::super::status::RECORD;
 use super::AS;
 
-/// A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`): on the format
-/// trigger each binds as the process-format verdict (`docs/process/process-format.md`'s `old_text_to_arbiter`, 485 T29); an
-/// hour's `change-route` is none of them.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
+// A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`): on the format
+// trigger each binds as the process-format verdict (`docs/process/process-format.md`'s `old_text_to_arbiter`, 485 T29); an
+// hour's `change-route` is none of them.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
-/// The word `QUIZ=` takes for a conversion left out of the quiz's sample (plan D7).
+// The word `QUIZ=` takes for a conversion left out of the quiz's sample (plan D7).
 pub(super) const UNSAMPLED: &str = "unsampled";
 
-/// The evidence `make procedure-close` is given: each a path but QUIZ, which may be [`UNSAMPLED`].
+// The evidence `make procedure-close` is given: each a path but QUIZ, which may be [`UNSAMPLED`].
 pub(super) struct Evidence<'a> {
     pub format: &'a str,
     pub quiz: &'a str,
     pub triage: &'a str,
 }
 
-/// The one ident a task line names in backticks: an upper-case word of letters, digits and underscores (plan D4).
+// The one ident a task line names in backticks: an upper-case word of letters, digits and underscores (plan D4).
 pub(super) fn ident_of(line: &str) -> Option<String> {
     let named: Vec<&str> = line
         .split('`')
@@ -54,13 +54,13 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
     }
 }
 
-/// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `common` (the
-/// git common directory, `l7r-process-format/<UTC>/` its bundles): a round arbiter's reply on the format trigger, whatever its ruling
-/// ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
-/// ask:gpf-format-run3's `continue` was refused, holding 485 T24's finished close-out), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
-/// the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
-/// on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
-/// (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
+// Whether the process-format verdict `text` passes for `ident` as the last of the stopping rule's runs, read under `common` (the
+// git common directory, `l7r-process-format/<UTC>/` its bundles): a round arbiter's reply on the format trigger, whatever its ruling
+// ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
+// ask:gpf-format-run3's `continue` was refused, holding 485 T24's finished close-out), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
+// the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
+// on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
+// (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
 fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
     if serde_json::from_str::<Value>(text).is_ok_and(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
     {
@@ -114,8 +114,8 @@ fn format_refusal(common: &Path, ident: &str, text: &str) -> Option<String> {
     (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its ruling (old_text_to_arbiter)", old.join("; ")))
 }
 
-/// Each BROKEN block of a process-format reply: its `AT:` file (the line's text before its first `, `) and its `WORDS:` (the
-/// quotation's inside), either None where the block has none.
+// Each BROKEN block of a process-format reply: its `AT:` file (the line's text before its first `, `) and its `WORDS:` (the
+// quotation's inside), either None where the block has none.
 fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
     let mut out: Vec<(Option<&str>, Option<&str>)> = Vec::new();
     for line in text.lines().map(str::trim) {
@@ -132,9 +132,9 @@ fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
     out
 }
 
-/// Whether a finding `(file, words)` is new ground under `third_run_classed`: its words, whitespace collapsed, found in no
-/// earlier bundle's section of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
-/// file or words cannot be classed, so is not.
+// Whether a finding `(file, words)` is new ground under `third_run_classed`: its words, whitespace collapsed, found in no
+// earlier bundle's section of its file joined to one line (text a fix wrote, or a file new to the bundle). A finding with no
+// file or words cannot be classed, so is not.
 fn new_ground(seen: &[String], (file, words): &(Option<&str>, Option<&str>)) -> bool {
     let (Some(file), Some(words)) = (file, words) else {
         return false;
@@ -146,8 +146,8 @@ fn new_ground(seen: &[String], (file, words): &(Option<&str>, Option<&str>)) -> 
         .any(|bundle| one(&section(bundle, file)).contains(&words))
 }
 
-/// The fenced text a bundle holds under its `### <file>` heading (`checks::process_idents::review`'s `bundle_text`), empty where
-/// it holds none.
+// The fenced text a bundle holds under its `### <file>` heading (`checks::process_idents::review`'s `bundle_text`), empty where
+// it holds none.
 fn section(bundle: &str, file: &str) -> String {
     let mut lines = bundle
         .lines()
@@ -167,26 +167,26 @@ fn section(bundle: &str, file: &str) -> String {
         .join("\n")
 }
 
-/// Whether the quiz's `summary.md` reads the bar PASS: its bar line (`checks::decision_quiz::record::summary`, "The bar (spec US8
-/// scenario 4), the reader's answers: PASS - ..."), not a grade word elsewhere.
+// Whether the quiz's `summary.md` reads the bar PASS: its bar line (`checks::decision_quiz::record::summary`, "The bar (spec US8
+// scenario 4), the reader's answers: PASS - ..."), not a grade word elsewhere.
 fn quiz_passes(text: &str) -> bool {
     text.lines()
         .any(|l| l.starts_with("The bar ") && l.contains(": PASS"))
 }
 
-/// Whether `word` names `ident` as a whole word (a claim key `<path>::<unit>#<IDENT>[+<IDENT>...]` names each it cites).
+// Whether `word` names `ident` as a whole word (a claim key `<path>::<unit>#<IDENT>[+<IDENT>...]` names each it cites).
 fn names(word: &str, ident: &str) -> bool {
     word.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
         .any(|w| w == ident)
 }
 
-/// Why the claims triage's reply `text`, read from `path`, does not stand for `ident`'s claims, none where it does: a `TOUCHES`
-/// line (`.claude/agents/claims-triage.md`'s "Your reply") whose key names the ident, or the one line `NONE` saved beside its
-/// bundle's `triage.json` (`make claims-triage KIND=process`'s, its `units` the claims shown), one of whose claims names the ident -
-/// so a `NONE` of another ident's triage is refused. Either form stands where that `triage.json` names a claim of the ident among
-/// those `checked`, owed nothing when the triage ran (485 T20: a triage owing nothing writes its own `NONE` and `triage.json`), or
-/// among those `cited`, every claim it read, with none of the ident's among the `units` it was owed (485 T21: a claim never judged
-/// is owed process-drift and no triage, so is neither `checked` nor a unit).
+// Why the claims triage's reply `text`, read from `path`, does not stand for `ident`'s claims, none where it does: a `TOUCHES`
+// line (`.claude/agents/claims-triage.md`'s "Your reply") whose key names the ident, or the one line `NONE` saved beside its
+// bundle's `triage.json` (`make claims-triage KIND=process`'s, its `units` the claims shown), one of whose claims names the ident -
+// so a `NONE` of another ident's triage is refused. Either form stands where that `triage.json` names a claim of the ident among
+// those `checked`, owed nothing when the triage ran (485 T20: a triage owing nothing writes its own `NONE` and `triage.json`), or
+// among those `cited`, every claim it read, with none of the ident's among the `units` it was owed (485 T21: a claim never judged
+// is owed process-drift and no triage, so is neither `checked` nor a unit).
 fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
     let bundle = path.with_file_name("triage.json");
     let beside = std::fs::read_to_string(&bundle)
@@ -213,8 +213,8 @@ fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }
 
-/// Each refusal of `evidence` for a task naming `ident`, read under `root` (a relative path is the tree's).
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
+// Each refusal of `evidence` for a task naming `ident`, read under `root` (a relative path is the tree's).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<String> {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
     let mut why = Vec::new();
@@ -249,15 +249,15 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
     why
 }
 
-/// A round arbiter's accept of a close-out's scope (485 T31, `RULED=<trigger>`): its trigger and the text naming what it waives.
+// A round arbiter's accept of a close-out's scope (485 T31, `RULED=<trigger>`): its trigger and the text naming what it waives.
 struct Waiver {
     trigger: String,
     what: String,
 }
 
 impl Waiver {
-    /// Whether the ruling names `path`: the path itself, whole, as a word of its `what` - never a bare file name, which would reach
-    /// a file of that name the ruling never waived (485 T31's plan review: a waiver matches the ruling's file set exactly).
+    // Whether the ruling names `path`: the path itself, whole, as a word of its `what` - never a bare file name, which would reach
+    // a file of that name the ruling never waived (485 T31's plan review: a waiver matches the ruling's file set exactly).
     fn names(&self, path: &str) -> bool {
         let part = |c: char| c.is_ascii_alphanumeric() || "_-./".contains(c);
         self.what
@@ -267,10 +267,10 @@ impl Waiver {
     }
 }
 
-/// The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
-/// tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
-/// names the task as a whole word; the refusal otherwise.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
+// The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
+// tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
+// names the task as a whole word; the refusal otherwise.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
     root: &Path,
     dir: &Path,
@@ -303,7 +303,7 @@ fn waiver(
     })
 }
 
-/// `review` with `task`'s close-out row written: CLEAR, `as` [`AS`], its evidence and when.
+// `review` with `task`'s close-out row written: CLEAR, `as` [`AS`], its evidence and when.
 pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: &str) -> Value {
     if !review.is_object() {
         review = Value::Object(Map::new());
@@ -320,7 +320,7 @@ pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: 
     review
 }
 
-/// `l7r-gate plan procedure-close <feature> <task> <format> <quiz> <triage>`: (code, what to print).
+// `l7r-gate plan procedure-close <feature> <task> <format> <quiz> <triage>`: (code, what to print).
 pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     let (feature, task, format, quiz, triage, ruled) = match words {
         [f, t, fo, q, tr] => (f, t, fo, q, tr, None),

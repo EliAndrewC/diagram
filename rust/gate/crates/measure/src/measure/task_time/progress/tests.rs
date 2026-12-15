@@ -1,5 +1,5 @@
-//! The view over fixture logs and a fixture pool (feature 451 T293): a builder mid-compile, a builder stopped on its plan review, a
-//! landing in its gate, a free tree, a staged task - and the gaps: a resumed builder, a cut-off agent, a pool tree's mis-tasked phase.
+// The view over fixture logs and a fixture pool (feature 451 T293): a builder mid-compile, a builder stopped on its plan review, a
+// landing in its gate, a free tree, a staged task - and the gaps: a resumed builder, a cut-off agent, a pool tree's mis-tasked phase.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -22,7 +22,7 @@ fn put(dir: &Path, rel: &str, lines: &[Value]) {
     std::fs::write(p, text).unwrap();
 }
 
-/// A tool line of agent `by` ("" the session) under `task`.
+// A tool line of agent `by` ("" the session) under `task`.
 fn call(ev: &str, t: &str, tool: &str, id: &str, by: &str, task: &str) -> Value {
     let mut v = json!({"t": at(t), "sid": "s", "ev": ev, "tool": tool, "id": id, "task": task});
     if !by.is_empty() {
@@ -54,11 +54,11 @@ fn phase(
            "clone": format!("/c/{tree}"), "sid": "s", "task": task})
 }
 
-/// The moment 20:30:00: tree b1 held by T1, its builder `aaaaaaaa1` in a foreground `make builder-checks` since 20:28 whose build
-/// phase ended 20:29 and test phase 20:29:30 (the lines mis-tasked T9, as 451 T332 finds them); tree b2 held by T2, its builder `bbbbbbbb2` stopped at 20:20
-/// with its `spec-fidelity` child running; tree b3 free; b4 held by T8, no builder; a `make land` of T3 in the background since
-/// 20:25, its claims phase ended 20:25:50 and its cheap phase 20:26; T4 carried from b2 at 20:05 (before T2 took the tree) and never landed; a `spec-fidelity`
-/// cut off at 20:02.
+// The moment 20:30:00: tree b1 held by T1, its builder `aaaaaaaa1` in a foreground `make builder-checks` since 20:28 whose build
+// phase ended 20:29 and test phase 20:29:30 (the lines mis-tasked T9, as 451 T332 finds them); tree b2 held by T2, its builder `bbbbbbbb2` stopped at 20:20
+// with its `spec-fidelity` child running; tree b3 free; b4 held by T8, no builder; a `make land` of T3 in the background since
+// 20:25, its claims phase ended 20:25:50 and its cheap phase 20:26; T4 carried from b2 at 20:05 (before T2 took the tree) and never landed; a `spec-fidelity`
+// cut off at 20:02.
 #[expect(clippy::too_many_lines, reason = "one moment's whole world, listed")]
 fn world() -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress");
@@ -407,12 +407,12 @@ fn the_command_line() {
     assert_eq!(run(&["--root", &root, "--at", "never"]).code, 1);
 }
 
-/// The moment 20:30:00, the arms `world()` leaves: tree c1 held by T1, carried twice (20:05:00 and 20:08:30), its builder
-/// `cccccccc1` cut off (no stop, and the session's `Stop` at 20:25:30 does not name it), a landing of T1 landed at 20:07 between
-/// the two carries and a later one naming T1 red at 20:12; tree c2
-/// held by T2, its builder `dddddddd2` in an open Read with a `make builder-checks` of its own in the background; tree c4 free, a
-/// phase of it naming T6; a builder `eeeeeeee3` of T6 no tree is held for, in a foreground `make builder-checks` whose build phase
-/// its own checkout wrote; and the session's foreground `make land` of T3 open, its end line already written.
+// The moment 20:30:00, the arms `world()` leaves: tree c1 held by T1, carried twice (20:05:00 and 20:08:30), its builder
+// `cccccccc1` cut off (no stop, and the session's `Stop` at 20:25:30 does not name it), a landing of T1 landed at 20:07 between
+// the two carries and a later one naming T1 red at 20:12; tree c2
+// held by T2, its builder `dddddddd2` in an open Read with a `make builder-checks` of its own in the background; tree c4 free, a
+// phase of it naming T6; a builder `eeeeeeee3` of T6 no tree is held for, in a foreground `make builder-checks` whose build phase
+// its own checkout wrote; and the session's foreground `make land` of T3 open, its end line already written.
 fn gaps() -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress-gaps");
     let make = |v: Value, target: &str| with(v, &json!({"make": target}));
@@ -596,8 +596,8 @@ fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
     assert!(text.contains(head), "{text}");
 }
 
-/// Every start and stop of an agent is read (feature 451 T324): resumed by a start it is running, with no stop behind it, and its
-/// second stop is the one it stands stopped at - the reader kept the first of each, and such a builder read as stopped at 12:00.
+// Every start and stop of an agent is read (feature 451 T324): resumed by a start it is running, with no stop behind it, and its
+// second stop is the one it stands stopped at - the reader kept the first of each, and such a builder read as stopped at 12:00.
 #[test]
 fn a_resumed_agent_is_read_to_its_last_stop() {
     let line = |v: Value| v.as_object().unwrap().clone();

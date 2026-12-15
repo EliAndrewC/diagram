@@ -1,5 +1,5 @@
-//! A Rust unit's bundle context (feature 449 T165): the first bundle's callees and constants, a distance claim's two calls down, a
-//! CANNOT-TELL's chase, and how a name resolves - its own file, its crate, a path's module or type - on a scratch crate.
+// A Rust unit's bundle context (feature 449 T165): the first bundle's callees and constants, a distance claim's two calls down, a
+// CANNOT-TELL's chase, and how a name resolves - its own file, its crate, a path's module or type - on a scratch crate.
 
 use std::path::Path;
 
@@ -251,7 +251,7 @@ fn a_method_is_read_where_the_tokens_tell_its_receiver_s_type() {
     );
 }
 
-/// A `use` names a word as `\b{name}\b` matches it (462 T560): scanned in ASCII, by the pattern otherwise.
+// A `use` names a word as `\b{name}\b` matches it (462 T560): scanned in ASCII, by the pattern otherwise.
 #[test]
 fn a_use_names_a_whole_word_scanned_as_the_pattern_matched() {
     use super::names_word;
@@ -263,7 +263,7 @@ fn a_use_names_a_whole_word_scanned_as_the_pattern_matched() {
     assert!(names_word("a::b.c", "b.c") && names_word("a::bxc", "b.c"));
 }
 
-/// A crate holding a file whose newlines the walk made universal builds its table from the file as it stands (462 T560).
+// A crate holding a file whose newlines the walk made universal builds its table from the file as it stands (462 T560).
 #[test]
 fn a_crate_with_a_carriage_return_is_read_by_its_own_table() {
     let root = crate::checks::scratch("claims-context-cr");

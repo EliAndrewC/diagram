@@ -1,9 +1,9 @@
-//! RED FIRST (477 T543): r526 (486 T12's re-apply after lane-484's eject) was briefed by the runner three times from 03:04Z
-//! 2026-12-15, each builder reaped 900 s after its start and its end read `handed in, nothing owed` - from `486-T12.md`, r525's
-//! report written before any of them began - while r526 stayed open and the correctness tier waited on it 40+ minutes, no line
-//! waking the session. A report older than its builder's start is none of its own: it neither ends the builder ([`outlived`]) nor
-//! answers its end ([`ended`]). And a repair's builder that ends with its entry still open handed nothing in: at its second such
-//! end the line wakes the session, naming the repair.
+// RED FIRST (477 T543): r526 (486 T12's re-apply after lane-484's eject) was briefed by the runner three times from 03:04Z
+// 2026-12-15, each builder reaped 900 s after its start and its end read `handed in, nothing owed` - from `486-T12.md`, r525's
+// report written before any of them began - while r526 stayed open and the correctness tier waited on it 40+ minutes, no line
+// waking the session. A report older than its builder's start is none of its own: it neither ends the builder ([`outlived`]) nor
+// answers its end ([`ended`]). And a repair's builder that ends with its entry still open handed nothing in: at its second such
+// end the line wakes the session, naming the repair.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ use crate::{log, moves};
 
 const NAME: &str = "486 T12 (repair r526)";
 
-/// r526's open entry under `common`.
+// r526's open entry under `common`.
 fn open_entry(common: &Path) {
     let dir = common.join("l7r-lane");
     std::fs::create_dir_all(&dir).unwrap();
@@ -33,7 +33,7 @@ fn open_entry(common: &Path) {
     .unwrap();
 }
 
-/// A report saying `handed in, nothing owed` at `path`, written now.
+// A report saying `handed in, nothing owed` at `path`, written now.
 fn quiet_report(path: &Path) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(
@@ -43,7 +43,7 @@ fn quiet_report(path: &Path) {
     .unwrap();
 }
 
-/// A dispatch of `name` at `utc`, its builder `pid` with marker `mark`, output `out` and report `report`.
+// A dispatch of `name` at `utc`, its builder `pid` with marker `mark`, output `out` and report `report`.
 fn dispatched(
     common: &Path,
     utc: &str,

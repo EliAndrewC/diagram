@@ -1,4 +1,4 @@
-//! `l7r-browser serve` (feature 449 T146): each op answered a line at a time, on the tests' Chromium.
+// `l7r-browser serve` (feature 449 T146): each op answered a line at a time, on the tests' Chromium.
 
 use std::io::Write;
 
@@ -56,7 +56,7 @@ fn each_line_is_answered_until_close() {
     assert_eq!(lines[5]["error"], "unknown op \"\"");
 }
 
-/// A writer that takes this many bytes, then fails.
+// A writer that takes this many bytes, then fails.
 struct Broken(usize);
 
 impl Write for Broken {
@@ -72,7 +72,7 @@ impl Write for Broken {
     }
 }
 
-/// A reader that always fails.
+// A reader that always fails.
 struct Unreadable;
 
 impl std::io::Read for Unreadable {

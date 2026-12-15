@@ -1,22 +1,22 @@
-//! What a Bash call that runs no booked make target was (451 T243): its program, so the task time breakdown names every minute.
-//!
-//! WHY. `make where-time` booked 528.8 of 449's run minutes "other" on 2026-11-25 (`make where-time F=449 SINCE=2026-11-24T13:20Z`). Read
-//! with their commands (the session's and its subagents' transcripts) across every clone's logs from 2026-11-24T13:20Z to
-//! 2026-11-25T13:20Z, the unbooked Bash calls were 6,481 runs, 3,183 minutes: the main session's `until grep -q '^ALL DONE'
-//! .../page-sessions/run-*.log` waits 1,247 (24 runs, in the background), the builders' `until [ -s ... ]` and `sleep N` waits 71, shell
-//! reads and file edits 96, `for` loops over `pdftotext`, `make apply-edits` and `make reserve` 72, the builders' scratch `run.sh` cohort
-//! sweeps 32, `python3` 12.5, `git` 6.3, and Makefile targets the guard's table does not book (`source-pages` 12.7, `research-search` 11.9,
-//! `crate-checks` 8.8, ...), measured 2026-11-25 (a scratch reader over the logs and transcripts, the ends as `where_time::columns` finds
-//! them). So the classes below are those, first first: a wait before anything it waits on, a scratch sweep before the makes it runs, a
-//! make target before the programs around it.
+// What a Bash call that runs no booked make target was (451 T243): its program, so the task time breakdown names every minute.
+//
+// WHY. `make where-time` booked 528.8 of 449's run minutes "other" on 2026-11-25 (`make where-time F=449 SINCE=2026-11-24T13:20Z`). Read
+// with their commands (the session's and its subagents' transcripts) across every clone's logs from 2026-11-24T13:20Z to
+// 2026-11-25T13:20Z, the unbooked Bash calls were 6,481 runs, 3,183 minutes: the main session's `until grep -q '^ALL DONE'
+// .../page-sessions/run-*.log` waits 1,247 (24 runs, in the background), the builders' `until [ -s ... ]` and `sleep N` waits 71, shell
+// reads and file edits 96, `for` loops over `pdftotext`, `make apply-edits` and `make reserve` 72, the builders' scratch `run.sh` cohort
+// sweeps 32, `python3` 12.5, `git` 6.3, and Makefile targets the guard's table does not book (`source-pages` 12.7, `research-search` 11.9,
+// `crate-checks` 8.8, ...), measured 2026-11-25 (a scratch reader over the logs and transcripts, the ends as `where_time::columns` finds
+// them). So the classes below are those, first first: a wait before anything it waits on, a scratch sweep before the makes it runs, a
+// make target before the programs around it.
 
 use super::super::events::re;
 use fancy_regex::Regex;
 use std::sync::LazyLock;
 
-/// A wait loop: it does no work; the time it holds is booked, as blocking, to what it waited on.
+// A wait loop: it does no work; the time it holds is booked, as blocking, to what it waited on.
 pub const WAIT: &str = "wait loops (held open, no work)";
-/// The main session's wait on a detached page-session queue.
+// The main session's wait on a detached page-session queue.
 pub const PAGE_WAIT: &str = "wait loops on page sessions (held open, no work)";
 
 static WAIT_LOOP: LazyLock<Regex> =
@@ -29,7 +29,7 @@ static WORD: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// The class a command's run is booked to when it runs no booked make target, and the label it is listed by in the per-target table.
+// The class a command's run is booked to when it runs no booked make target, and the label it is listed by in the per-target table.
 #[must_use]
 pub fn class(command: &str) -> (&'static str, String) {
     // each pattern asked only of a command holding the literal it cannot match without, `sleep` or `run.sh` (462 T559): the two

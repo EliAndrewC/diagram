@@ -1,4 +1,4 @@
-//! The log read, the passes costed and kept, the repeats folded, the answered ones dropped.
+// The log read, the passes costed and kept, the repeats folded, the answered ones dropped.
 
 use std::path::{Path, PathBuf};
 

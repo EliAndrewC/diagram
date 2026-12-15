@@ -1,10 +1,10 @@
-//! 467 T10: a `cd` (or `pushd`) under a `CDPATH` - one the command sets or exports, or the environment's - goes where bash takes
-//! it, as bash 5.3.9 does (measured 2026-12-01, `t10-bash` in the builders' scratchpad): a word led by `/`, `./`, `../` or that is
-//! `.` or `..` reads no `CDPATH`; any other word tries each entry in order (an empty one, or `.`, where the shell stands; a
-//! relative one from there) and goes to the first that is a directory, else where the shell stands. The walk reads the disk as the
-//! hook runs, so it places the `cd` only where the FIRST entry's directory is there already - an entry missing now could be made
-//! by the command before its `cd` runs - and leaves it unplaced otherwise, never where the shell stands (the finding: from `/tmp/q`,
-//! `CDPATH=/diagram/.clones cd s && printf x > Makefile` writes the clone's `Makefile`, the walk placed it at `/tmp/q/s/Makefile`).
+// 467 T10: a `cd` (or `pushd`) under a `CDPATH` - one the command sets or exports, or the environment's - goes where bash takes
+// it, as bash 5.3.9 does (measured 2026-12-01, `t10-bash` in the builders' scratchpad): a word led by `/`, `./`, `../` or that is
+// `.` or `..` reads no `CDPATH`; any other word tries each entry in order (an empty one, or `.`, where the shell stands; a
+// relative one from there) and goes to the first that is a directory, else where the shell stands. The walk reads the disk as the
+// hook runs, so it places the `cd` only where the FIRST entry's directory is there already - an entry missing now could be made
+// by the command before its `cd` runs - and leaves it unplaced otherwise, never where the shell stands (the finding: from `/tmp/q`,
+// `CDPATH=/diagram/.clones cd s && printf x > Makefile` writes the clone's `Makefile`, the walk placed it at `/tmp/q/s/Makefile`).
 
 use super::super::walk;
 use super::mirror;
@@ -126,10 +126,10 @@ fn a_cds_own_options_are_no_directory() {
     }
 }
 
-/// 467 T35: a `pushd`'s own options are no directory, as bash 5.3.9 takes them (measured 2026-12-01, `t35-bash` in the builders'
-/// scratchpad): `-n` (anywhere among its leading options) moves the shell nowhere; a stack index `+N`/`-N`, or no directory at all
-/// (the stack's top two swapped), moves it to a place of the stack the walk does not keep, so it is unplaced; any other option is
-/// refused and the shell stays; `--` ends the options. Before, `pushd -n x` moved the walk to `<here>/-n` and a bare `pushd` home.
+// 467 T35: a `pushd`'s own options are no directory, as bash 5.3.9 takes them (measured 2026-12-01, `t35-bash` in the builders'
+// scratchpad): `-n` (anywhere among its leading options) moves the shell nowhere; a stack index `+N`/`-N`, or no directory at all
+// (the stack's top two swapped), moves it to a place of the stack the walk does not keep, so it is unplaced; any other option is
+// refused and the shell stays; `--` ends the options. Before, `pushd -n x` moved the walk to `<here>/-n` and a bare `pushd` home.
 #[test]
 fn a_pushds_own_options_are_no_directory() {
     let (dir, main, _clone) = mirror("pushd-options");

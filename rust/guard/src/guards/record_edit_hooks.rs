@@ -1,6 +1,6 @@
-//! `record-edit-hooks` (feature 258, FR-028; feature 449 T011, T86): an edit aimed at an ASSEMBLED record page goes to its fragment, and a page or pop-up is frozen while its checks run (feature 375 FR-003(b)).
-//! The freeze runs first, for an Edit, a Write and a Bash `make apply-edits`; a Write of an assembled page, which cannot be routed, is refused, every refusal naming the command that fixes it. `record_edit_gate::mode_for`
-//! answers without a process for a call that cannot concern it, so a plain call starts nothing.
+// `record-edit-hooks` (feature 258, FR-028; feature 449 T011, T86): an edit aimed at an ASSEMBLED record page goes to its fragment, and a page or pop-up is frozen while its checks run (feature 375 FR-003(b)).
+// The freeze runs first, for an Edit, a Write and a Bash `make apply-edits`; a Write of an assembled page, which cannot be routed, is refused, every refusal naming the command that fixes it. `record_edit_gate::mode_for`
+// answers without a process for a call that cannot concern it, so a plain call starts nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -14,7 +14,7 @@ use crate::shared::session::Session;
 use crate::shared::state::field;
 use crate::shared::tool::ask_gate;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "record-edit-hooks",
     events: &["PreToolUse"],
@@ -36,7 +36,7 @@ fn fire(event: &Event, kind: &str, detail: &str, rule: &str, context: &str, sess
     });
 }
 
-/// The route's verdict, for a verdict the shell guard acted on: a rewrite's answers or a refusal, recorded.
+// The route's verdict, for a verdict the shell guard acted on: a rewrite's answers or a refusal, recorded.
 fn routed(verdict: &Value, event: &Event, session: &Session) -> Vec<Answer> {
     let shown = verdict.to_string();
     match field(verdict, "verdict") {

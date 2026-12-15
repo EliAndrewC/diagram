@@ -1,4 +1,4 @@
-//! The attribution's readers and its phase-2 verdict (feature 461 T15).
+// The attribution's readers and its phase-2 verdict (feature 461 T15).
 
 use std::path::Path;
 
@@ -79,8 +79,8 @@ fn a_red_phase_line_in_the_attempt_s_span_and_tree_names_its_crates_once() {
     );
 }
 
-/// A red `cover-build` is one compile of a crate family: its red names the family, never a change under each crate of it, so two
-/// changes under two of its crates are unplaced, and a change under one of them alone is placed with the one unit.
+// A red `cover-build` is one compile of a crate family: its red names the family, never a change under each crate of it, so two
+// changes under two of its crates are unplaced, and a change under one of them alone is placed with the one unit.
 #[test]
 fn a_red_line_naming_several_crates_is_one_unit_over_all_of_them() {
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
@@ -290,8 +290,8 @@ fn a_red_no_unit_or_no_single_change_places_is_unplaced() {
     );
 }
 
-/// Batch 462-2's first pass (461 T76; `l7r-lane/attempts/462-2-1.log`, 2026-11-28): ONE refusal of T278's over five lines, as `make
-/// land` prints it since T76 - a row's own continuation lines four spaces deeper than the rows ([`super::ROWS`]).
+// Batch 462-2's first pass (461 T76; `l7r-lane/attempts/462-2-1.log`, 2026-11-28): ONE refusal of T278's over five lines, as `make
+// land` prints it since T76 - a row's own continuation lines four spaces deeper than the rows ([`super::ROWS`]).
 const T278: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   T278: tick: refused - 
       (1) tick: refused - 462-efficiency-backlog's plan decisions have no current CLEAR review (feature 243).
@@ -349,9 +349,9 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
     assert!(matches!(refusal(&r, &batch), Refusal::Unnamed(rows) if rows.len() == 4));
 }
 
-/// Batch 462-3's coverage red (461 T86; `l7r-lane/attempts/462-3-1.log`, 2026-11-28): the gate's lines no test reaches, verbatim,
-/// under the lane's tree. Both crates' `cover-run` Phase lines were `code` 0, so the record held no red unit and the batch of six
-/// was ejected unplaced; each file is touched by 462 T545/T555's change alone.
+// Batch 462-3's coverage red (461 T86; `l7r-lane/attempts/462-3-1.log`, 2026-11-28): the gate's lines no test reaches, verbatim,
+// under the lane's tree. Both crates' `cover-run` Phase lines were `code` 0, so the record held no red unit and the batch of six
+// was ejected unplaced; each file is touched by 462 T545/T555's change alone.
 const LANE: &str = "/diagram/.clones/diagram-backlog-land";
 const T545: &str = "rust-checks: cover FAILED on rust/gate/crates/plan
 /diagram/.clones/diagram-backlog-land/rust/gate/crates/plan/src/plan/split.rs - lines no test reaches: 88, 208
@@ -454,15 +454,15 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
     );
 }
 
-/// Batch 461-4 attempt 1's failing test, as cargo prints it (`l7r-lane/attempts/461-4-1.log`, 2026-11-28): its file from the
-/// workspace's root, `rust/`.
+// Batch 461-4 attempt 1's failing test, as cargo prints it (`l7r-lane/attempts/461-4-1.log`, 2026-11-28): its file from the
+// workspace's root, `rust/`.
 const PANIC: &str = "---- record::bundle::depiction::tests::a_depiction_bundle_with_its_crop stdout ----
 
 thread 'record::bundle::depiction::tests::a_depiction_bundle_with_its_crop' panicked at gate/crates/bundle/src/record/bundle/depiction/tests.rs:63:5:
 ";
 
-/// The round arbiter's ruling on `ask:lane-T301`, its second half (461 T109): a failing test is placed on the change whose delta holds
-/// its file, where its crate's red alone names every change under the crate.
+// The round arbiter's ruling on `ask:lane-T301`, its second half (461 T109): a failing test is placed on the change whose delta holds
+// its file, where its crate's red alone names every change under the crate.
 #[test]
 fn a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others() {
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
@@ -499,8 +499,8 @@ fn a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others()
     assert_eq!(refusal(&r, &batch), Refusal::None);
 }
 
-/// A ROW OF A LANDING OF SEVERAL FEATURES NAMES ITS TASK WITH ITS FEATURE (461 T101): `462:T1`'s row names 462's change and not
-/// 461's task of the same id; a head that is no task - a word before the colon - names none by task.
+// A ROW OF A LANDING OF SEVERAL FEATURES NAMES ITS TASK WITH ITS FEATURE (461 T101): `462:T1`'s row names 462's change and not
+// 461's task of the same id; a head that is no task - a word before the colon - names none by task.
 #[test]
 fn a_row_naming_a_task_with_its_feature_names_that_feature_s_change_alone() {
     let batch = [
@@ -516,8 +516,8 @@ fn a_row_naming_a_task_with_its_feature_names_that_feature_s_change_alone() {
     assert!(matches!(refusal(&r, &named_gate), Refusal::Unnamed(rows) if rows.len() == 1));
 }
 
-/// 461 T120 (FR-004 as amended 2026-11-28): what one pass of a fix-up builder fixes is a file the cover step lists, a lint and a
-/// format - the last read as a unit at all only since then - and never a failed run, a failing test, a suite or a row.
+// 461 T120 (FR-004 as amended 2026-11-28): what one pass of a fix-up builder fixes is a file the cover step lists, a lint and a
+// format - the last read as a unit at all only since then - and never a failed run, a failing test, a suite or a row.
 #[test]
 fn what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format() {
     let (a, b) = SPAN;
@@ -544,8 +544,8 @@ fn what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format() {
     );
 }
 
-/// 464 T127: the batch's own review row is read by the batch id it names, its head cut or whole (lane-36's `ew-red)`), never another
-/// batch's, and never where another owed entry's head stands beside it.
+// 464 T127: the batch's own review row is read by the batch id it names, its head cut or whole (lane-36's `ew-red)`), never another
+// batch's, and never where another owed entry's head stands beside it.
 #[test]
 fn the_own_review_row_is_read_by_its_batch_id() {
     let lane36 = "plan-gate.sh: ew-red) | batch lane-36 has tier review findings open (review f57 edge; review f58 edge; review f59 edge; review f60 edge; review f61 prose; review f62 edge; review f63 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-36 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.";
@@ -579,8 +579,8 @@ fn the_own_review_row_is_read_by_its_batch_id() {
     assert!(!drop_own_review_row(&mut reds, "lane-36"));
 }
 
-/// Two of the nine wordings batch lane-42's gate named, as `l7r-lane/attempts/lane-42-1.log` holds them (464 T142), and the third
-/// form, one whose review failed.
+// Two of the nine wordings batch lane-42's gate named, as `l7r-lane/attempts/lane-42-1.log` holds them (464 T142), and the third
+// form, one whose review failed.
 const LANE_42: &str = "\u{1b}[1m== hooks-test ==\u{1b}[0m\n\
 GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n\
   | BLOCKED (no-branch): the guard cannot read what `git update-ref --stdin` moves `staging` to, so cannot tell whether it\n\
@@ -592,9 +592,9 @@ GUARD MESSAGE FAILED ITS REVIEW: review-gate refuse, key 97006cc2c4e7d582, 715 c
   | BLOCKED (review-gate): ...\n\
 guard-messages: 3 of 410 wordings owe a review or a cut (451 T170)\n\n\u{1b}[1mhooks-test FAILED: guard-messages\u{1b}[0m\n";
 
-/// A GUARD MESSAGE THE GATE NAMES IS A UNIT (464 T142): batch lane-42's nine no-branch-hooks wordings were read as no unit, a red
-/// the record does not hold; each is one now, naming its change as its guard's suite does - and none of lane-42's seven changes
-/// held the guard, so its wordings are the base's, placed on no change.
+// A GUARD MESSAGE THE GATE NAMES IS A UNIT (464 T142): batch lane-42's nine no-branch-hooks wordings were read as no unit, a red
+// the record does not hold; each is one now, naming its change as its guard's suite does - and none of lane-42's seven changes
+// held the guard, so its wordings are the base's, placed on no change.
 #[test]
 fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_guard() {
     let read = reds(&[], SPAN, Path::new("/lane"), LANE_42);
@@ -631,13 +631,13 @@ fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_g
     assert!(units(&[], "GUARD MESSAGE: nothing\nGUARD MESSAGE X: y z\n").is_empty());
 }
 
-/// Batch lane-42's push-checks row, as `l7r-lane/attempts/lane-42-1.log` line 5 holds it (464 T146): the audit register's refusal cut
-/// to its last 600 characters, the entry's skeleton with `covers: TRIES` and no path.
+// Batch lane-42's push-checks row, as `l7r-lane/attempts/lane-42-1.log` line 5 holds it (464 T146): the audit register's refusal cut
+// to its last 600 characters, the entry's skeleton with `covers: TRIES` and no path.
 const LANE_42_AUDIT: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: <the measurement that would show it costs more than it saves> | threshold: <the falsifier's number (GUESS where no record states one)> | cost: <where make task-time books its cost> | last-audited: <YYYY-MM-DD, or never> | cadence-days: <a whole number of days between audits> | covers: TRIES | --- | <the reasoning: why it exists, what was weighed> | audit-register: an optimization or procedure that costs time or tokens arrives with its measurement and its falsifier (451 T259, the GM 2026-11-25); `make audits` lists the register. A thing this misreads as one: AUDIT_ENTRY_OK=\"<reason>\" (recorded) | sync-with-main: a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (docs/process/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)\nmake: *** [Makefile:729: land] Error 2\n";
 
-/// AN AUDIT-REGISTER ROW IS ROUTED TO THE CHANGE ADDING ITS ITEM (464 T146): lane-42's row named no path, so it named no change and
-/// stopped the runner; the refusal now ends with the item's line naming the file adding it, so it routes to the change holding that
-/// file, never a stop.
+// AN AUDIT-REGISTER ROW IS ROUTED TO THE CHANGE ADDING ITS ITEM (464 T146): lane-42's row named no path, so it named no change and
+// stopped the runner; the refusal now ends with the item's line naming the file adding it, so it routes to the change holding that
+// file, never a stop.
 #[test]
 fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
     let changes = [
@@ -659,8 +659,8 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
     );
 }
 
-/// 464 T166 (lane-45's f81): only a crate's red `test` line names crates the correctness tier probes on `develop` alone (464 T103);
-/// a crate's red line of any other step names none.
+// 464 T166 (lane-45's f81): only a crate's red `test` line names crates the correctness tier probes on `develop` alone (464 T103);
+// a crate's red line of any other step names none.
 #[test]
 fn only_a_crate_s_red_test_line_names_crates_to_probe() {
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
@@ -675,9 +675,9 @@ fn only_a_crate_s_red_test_line_names_crates_to_probe() {
     assert!(format.tested_crates().is_empty(), "{found:?}");
 }
 
-/// 462 T627: a `push-checks` first-pass row red in spec-lint alone is one a fix-up's one pass fixes, read by its refusing rows
-/// though its cut text names no path (lane-63); a row with another refusing row beside it, a row naming none, and another gate's
-/// row are not, and the unit is cut where the row's text stays whole.
+// 462 T627: a `push-checks` first-pass row red in spec-lint alone is one a fix-up's one pass fixes, read by its refusing rows
+// though its cut text names no path (lane-63); a row with another refusing row beside it, a row naming none, and another gate's
+// row are not, and the unit is cut where the row's text stays whole.
 #[test]
 fn a_push_checks_row_red_in_spec_lint_alone_is_one_pass() {
     let row = |text: &str| {
@@ -700,10 +700,10 @@ fn a_push_checks_row_red_in_spec_lint_alone_is_one_pass() {
     assert_eq!(suite.row_text(), None);
 }
 
-/// Batch lane-65's first pass (462 T636; `l7r-lane/attempts/lane-65-1.log`, 2026-12-01), its rows verbatim: 358 T15's tick would
-/// close 358 with no report.md, and its polder.rs claim was owed a check with none in flight - both answered by a filing the session
-/// made within minutes, yet the change was ejected `refusal` and repair r101 owed a fresh builder only to hand the same commit in
-/// again. The plan gate's row is the batch's own tier review's (464 T113), dropped before the refusal is read.
+// Batch lane-65's first pass (462 T636; `l7r-lane/attempts/lane-65-1.log`, 2026-12-01), its rows verbatim: 358 T15's tick would
+// close 358 with no report.md, and its polder.rs claim was owed a check with none in flight - both answered by a filing the session
+// made within minutes, yet the change was ejected `refusal` and repair r101 owed a fresh builder only to hand the same commit in
+// again. The plan gate's row is the batch's own tier review's (464 T113), dropped before the refusal is read.
 const LANE_65: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   358:T15: tick: refused - this tick would close the feature, and:
       358-found-feature280-settlement-reviews-measured-fixed has no report.md - `make feature-report F=358 WRITE=1` writes it (FR-009)
@@ -712,9 +712,9 @@ const LANE_65: &str = "land: refused before anything ran - nothing landed, nothi
 make: *** [Makefile:729: land] Error 2
 ";
 
-/// 462 T636: a refusal whose every row naming a change is a FILING - the feature's report owed at its closing tick, a claim owed its
-/// check with none in flight - holds that change, the rows' commands named, never ejecting it; a closing tick owing anything else
-/// beside the report, a change another row also names, and a claims refusal a check cannot cure are routed as before.
+// 462 T636: a refusal whose every row naming a change is a FILING - the feature's report owed at its closing tick, a claim owed its
+// check with none in flight - holds that change, the rows' commands named, never ejecting it; a closing tick owing anything else
+// beside the report, a change another row also names, and a claims refusal a check cannot cure are routed as before.
 #[test]
 fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
     let batch = [
@@ -807,7 +807,7 @@ fn a_red_static_step_s_kept_log_and_findings_are_read_in_span_and_tree_and_a_gre
     );
 }
 
-/// check-558's failing test (`l7r-lane/attempts/check-558.log`, 2026-12-01), its panic message whole.
+// check-558's failing test (`l7r-lane/attempts/check-558.log`, 2026-12-01), its panic message whole.
 const FILE_SCALE: &str = "\
 ---- checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths stdout ----
 
@@ -822,7 +822,7 @@ failures:
     checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
 ";
 
-/// check-560's failing test (`l7r-lane/attempts/check-560.log`, 2026-12-01), its panic message whole.
+// check-560's failing test (`l7r-lane/attempts/check-560.log`, 2026-12-01), its panic message whole.
 const REGEX_SCANS: &str = "\
 ---- checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error stdout ----
 
@@ -833,8 +833,8 @@ assertion `left == right` failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ";
 
-/// The correctness tier's snapshot of 2026-12-01 as these two reds met it: 463 T043 touched only the checks crate the repo-wide
-/// tests live in, 467 T06 grew `tree.rs` past the bar, 467 T38 wrote `readers.rs`'s `Regex::new`.
+// The correctness tier's snapshot of 2026-12-01 as these two reds met it: 463 T043 touched only the checks crate the repo-wide
+// tests live in, 467 T06 grew `tree.rs` past the bar, 467 T38 wrote `readers.rs`'s `Regex::new`.
 fn snapshot_558_560() -> [Change; 3] {
     [
         change(
@@ -849,9 +849,9 @@ fn snapshot_558_560() -> [Change; 3] {
     ]
 }
 
-/// A REPO-WIDE CHECK'S RED NAMES THE PATHS ITS FAILURE NAMES (468 T48): check-558 (`file_scale` naming `tree.rs` at 1005 lines) and
-/// check-560 (`regex_scans` naming `readers.rs:94`) both ejected 463 T043, whose one link was the checks crate the tests live in;
-/// a path the panic's message names that a change holds is placed on that change before the test's crate.
+// A REPO-WIDE CHECK'S RED NAMES THE PATHS ITS FAILURE NAMES (468 T48): check-558 (`file_scale` naming `tree.rs` at 1005 lines) and
+// check-560 (`regex_scans` naming `readers.rs:94`) both ejected 463 T043, whose one link was the checks crate the tests live in;
+// a path the panic's message names that a change holds is placed on that change before the test's crate.
 #[test]
 fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_over_the_test_s_crate()
 {
@@ -917,11 +917,11 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
     assert_eq!(named.len(), 1);
 }
 
-/// Lane-170's first pass (468 T164; `l7r-lane/attempts/lane-170-1.log`, 2026-12-05 04:05Z), its rows' heads verbatim: 463's and
-/// 468's ticks refused while the round arbiter's tooling fix was open - an ORDERING wait, which held 463 T151 out of the batch by a
-/// revert that failed and landed none of its 24 changes. Each change every row naming which is such a row waits, held OUT (the rest
-/// land past it); one beside a filing or a task's hold waits too, but the batch is cut as before, and a tick refused for that and
-/// something more is routed.
+// Lane-170's first pass (468 T164; `l7r-lane/attempts/lane-170-1.log`, 2026-12-05 04:05Z), its rows' heads verbatim: 463's and
+// 468's ticks refused while the round arbiter's tooling fix was open - an ORDERING wait, which held 463 T151 out of the batch by a
+// revert that failed and landed none of its 24 changes. Each change every row naming which is such a row waits, held OUT (the rest
+// land past it); one beside a filing or a task's hold waits too, but the batch is cut as before, and a tick refused for that and
+// something more is routed.
 const LANE_170: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   463:T151, 463:T150: tick: refused - the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379
         ask:tier-463-T149-T153-T155-stuck: In the lane's correctness tier (rust/gate/crates/lane, its check attribute/eject path)
@@ -964,7 +964,7 @@ fn a_tick_refused_for_an_open_arbiter_fix_alone_holds_its_changes_out_never_rout
     assert!(waits(got).is_empty());
 }
 
-/// A hold's waiting changes; none for a refusal of another kind.
+// A hold's waiting changes; none for a refusal of another kind.
 fn waits(r: Refusal) -> Vec<usize> {
     match r {
         Refusal::Held { waiting, .. } => waiting,
@@ -972,7 +972,7 @@ fn waits(r: Refusal) -> Vec<usize> {
     }
 }
 
-/// An ordering wait is read from a row's first line alone: the open fix said on a later line of a row is no such wait.
+// An ordering wait is read from a row's first line alone: the open fix said on a later line of a row is no such wait.
 #[test]
 fn an_ordering_wait_is_read_from_the_row_s_first_line() {
     let open = "468:T153: tick: refused - the round arbiter's tooling fix is open - make it";

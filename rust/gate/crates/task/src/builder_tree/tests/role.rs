@@ -1,7 +1,7 @@
-//! 476 T92: a tree named for a tools' role is never a builder's. 463 step 7's move named every tree it made FREE in the registry,
-//! `review` and `pages` among them, and the cutover reserved only the coordinator's, the lane's and the correctness tier's; so at
-//! 2026-12-06T18:59:58Z `make builder-brief T=T65 F=476` was handed `.worktrees/review`, the map reviews' tree, and
-//! `make builder-trees` counted 8 of 5.
+// 476 T92: a tree named for a tools' role is never a builder's. 463 step 7's move named every tree it made FREE in the registry,
+// `review` and `pages` among them, and the cutover reserved only the coordinator's, the lane's and the correctness tier's; so at
+// 2026-12-06T18:59:58Z `make builder-brief T=T65 F=476` was handed `.worktrees/review`, the map reviews' tree, and
+// `make builder-trees` counted 8 of 5.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_shared::builder_pool::{self, Tree};

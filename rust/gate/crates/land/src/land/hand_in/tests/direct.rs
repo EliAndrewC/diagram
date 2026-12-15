@@ -1,6 +1,6 @@
-//! RED FIRST (468 T46): a [blocking] hand-in of tooling only, `staging` moved to it, is landed on main at once by land-tooling's
-//! route in the coordinator's tree - its commit and files named - and a route that refuses leaves it in the queue, said; a hand-in
-//! not tagged, or not tooling only, never runs the route. The production route over a stand-in script.
+// RED FIRST (468 T46): a [blocking] hand-in of tooling only, `staging` moved to it, is landed on main at once by land-tooling's
+// route in the coordinator's tree - its commit and files named - and a route that refuses leaves it in the queue, said; a hand-in
+// not tagged, or not tooling only, never runs the route. The production route over a stand-in script.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
 type Calls = Rc<RefCell<Vec<(PathBuf, Vec<String>, String)>>>;
 
-/// The route's seam set for the test's thread, answering `said` and keeping each call; cleared at the end.
+// The route's seam set for the test's thread, answering `said` and keeping each call; cleared at the end.
 struct Seam(Calls);
 
 impl Seam {
@@ -39,7 +39,7 @@ impl Drop for Seam {
     }
 }
 
-/// [`pool`]'s world whose feature 9001 holds T01 titled `title`, `staging` at the clone's HEAD and the tree handed out there.
+// [`pool`]'s world whose feature 9001 holds T01 titled `title`, `staging` at the clone's HEAD and the tree handed out there.
 fn world(tag: &str, title: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
     let tasks = format!("# Tasks\n\n- [ ] T01 {title}\n- [ ] T02 [blocking] another's\n");

@@ -1,4 +1,4 @@
-//! The pool's log read as holds, and a `Phase` line re-tasked by them (feature 451 T391, T393).
+// The pool's log read as holds, and a `Phase` line re-tasked by them (feature 451 T391, T393).
 
 use serde_json::{json, Value};
 
@@ -20,7 +20,7 @@ fn row(hm: &str, event: &str, tree: &str, detail: &str) -> String {
     )
 }
 
-/// A clone at `d/<name>` whose pool log holds `rows`.
+// A clone at `d/<name>` whose pool log holds `rows`.
 fn clone_with(d: &std::path::Path, name: &str, rows: &[String]) -> std::path::PathBuf {
     let base = d.join(name);
     std::fs::create_dir_all(base.join(".git")).unwrap();

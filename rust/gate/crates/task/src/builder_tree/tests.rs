@@ -1,5 +1,5 @@
-//! The builder pool on a real repository and its worktrees (feature 451 T285): a tree handed out warm, a landed tree's edits no
-//! hold, a cold tree made only when none is free, the cap, the release that never fails a landing, the drop and the adoption.
+// The builder pool on a real repository and its worktrees (feature 451 T285): a tree handed out warm, a landed tree's edits no
+// hold, a cold tree made only when none is free, the cap, the release that never fails a landing, the drop and the adoption.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -428,7 +428,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     assert!(pool_of(&root)[1].free());
 }
 
-/// The fixture's clone with a gate wrapper too, which notes its words in `<tree>.prewarm` beside the tree it runs from.
+// The fixture's clone with a gate wrapper too, which notes its words in `<tree>.prewarm` beside the tree it runs from.
 pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let (dir, root) = layout_world(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
@@ -441,7 +441,7 @@ pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     (dir, root)
 }
 
-/// The pre-warms the pool's log says were started.
+// The pre-warms the pool's log says were started.
 fn prewarms(root: &Path) -> usize {
     std::fs::read_to_string(common_of(root).join("builder-pool.log"))
         .unwrap()
@@ -460,7 +460,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     assert!(!cold.stderr.contains("pre-warm"), "{}", cold.stderr);
     let first = git(&root, &["rev-parse", "HEAD"]);
     // others land a crate's edit; the release brings the tree to it, so the tree's HEAD at the next handout says nothing moved
-    commit(&root, "rust/a/src/lib.rs", "//! x\n");
+    commit(&root, "rust/a/src/lib.rs", "// x\n");
     run(&words(&["release", "T01", "9001"]), &root, &e);
     assert_eq!(
         git(&b1, &["rev-parse", "HEAD"]),
@@ -501,7 +501,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     assert!(same.stderr.contains("builder-tree: nothing to pre-warm - no crate's build moved since the tree's cache was last warm ("), "{}", same.stderr);
     assert_eq!(prewarms(&root), 1);
     // off at the knob: none, whatever moved
-    commit(&root, "rust/a/src/lib.rs", "//! y\n");
+    commit(&root, "rust/a/src/lib.rs", "// y\n");
     run(&words(&["release", "T03", "9001"]), &root, &e);
     e.prewarm = false;
     let off = run(&words(&["take", "T04", "9001"]), &root, &e);
@@ -516,7 +516,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     assert_eq!(prewarms(&root), 1);
     e.prewarm = true;
     // a tree with no handout on record is measured from where it stood: brought on by its release, nothing
-    commit(&root, "rust/a/src/lib.rs", "//! z\n");
+    commit(&root, "rust/a/src/lib.rs", "// z\n");
     run(&words(&["release", "T04", "9001"]), &root, &e);
     std::fs::remove_file(common_of(&root).join("worktrees/b1/prewarm-base")).unwrap();
     std::fs::remove_file(common_of(&root).join("worktrees/b1/prewarm-built")).unwrap();
@@ -529,7 +529,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     // a pre-warm that cannot start - the tree has no gate wrapper - fails no handout
     std::fs::remove_file(root.join("scripts/gates/l7r-gate.sh")).unwrap();
     git(&root, &["add", "-A"]);
-    commit(&root, "rust/a/src/lib.rs", "//! w\n");
+    commit(&root, "rust/a/src/lib.rs", "// w\n");
     run(&words(&["release", "T05", "9001"]), &root, &e);
     let broken = run(&words(&["take", "T06", "9001"]), &root, &e);
     assert_eq!(
@@ -656,8 +656,8 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
     );
 }
 
-/// 461 T130, plan D19 and D17's table: the handout reads the CLONE'S switch record - D13 on at every hand-in base but `clone`
-/// (so at `staged`), a start base of `develop` read (built by T134), the old variable refused naming `make tiers`.
+// 461 T130, plan D19 and D17's table: the handout reads the CLONE'S switch record - D13 on at every hand-in base but `clone`
+// (so at `staged`), a start base of `develop` read (built by T134), the old variable refused naming `make tiers`.
 #[test]
 fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     let (dir, root) = layout_world("pool-knobs");
@@ -734,9 +734,9 @@ mod staging_start;
 mod turn;
 mod unstarted;
 
-/// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and
-/// builds on no done commit: the batch's tasks' done refs wait on the lane, and applied over the batch they would stand twice. A
-/// ref naming no commit hands nothing out.
+// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and
+// builds on no done commit: the batch's tasks' done refs wait on the lane, and applied over the batch they would stand twice. A
+// ref naming no commit hands nothing out.
 #[test]
 fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit() {
     let (dir, root) = layout_world("at-batch");
@@ -830,8 +830,8 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
     );
 }
 
-/// The stand-in for the gate binary's `land --keep` door (464 T03): its words written to `keep-args` beside the tree's clone, the
-/// path `rust/lib.rs` on stdout and `code` its exit.
+// The stand-in for the gate binary's `land --keep` door (464 T03): its words written to `keep-args` beside the tree's clone, the
+// path `rust/lib.rs` on stdout and `code` its exit.
 fn keep_door(dir: &Path, code: i32) -> Vec<String> {
     let script = dir.join(format!("keep-door-{code}"));
     let args = dir.join("keep-args");
@@ -845,9 +845,9 @@ fn keep_door(dir: &Path, code: i32) -> Vec<String> {
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
-/// 464 T03: a staged integrate repair's handout stands AT `staging` (`at=refs/heads/staging`), builds on no done commit - a
-/// revert's failing change's would be applied - and runs the land crate's `--keep` door in the tree, its conflict left and said;
-/// a door that refuses, or a keep of no form, hands nothing out and holds nothing, cold or warm.
+// 464 T03: a staged integrate repair's handout stands AT `staging` (`at=refs/heads/staging`), builds on no done commit - a
+// revert's failing change's would be applied - and runs the land crate's `--keep` door in the tree, its conflict left and said;
+// a door that refuses, or a keep of no form, hands nothing out and holds nothing, cold or warm.
 #[test]
 fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_conflict() {
     let (dir, root) = layout_world("keep-staged");
@@ -927,7 +927,7 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
 }
 
-/// 462 T640: a git that did not start is said as that, and refused; no repository is said as that, and only the caller refuses it.
+// 462 T640: a git that did not start is said as that, and refused; no repository is said as that, and only the caller refuses it.
 #[test]
 fn a_git_that_did_not_start_is_never_read_as_no_repository() {
     let gone = super::NoPool::NoStart("Bad address (os error 14) (started 3 times)".to_owned());

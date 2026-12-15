@@ -1,9 +1,9 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE`
+// PROCESS: `COORDINATOR_KEPT_AWAKE`
 // PROCESS: `LANE_HOLD_RELEASED`
-//!
-//! THE LANE RULE of the pool-idle Stop (461 T21, D9; the owed dispatch, 464 T66; the heartbeat, 464 T160; the owed list's wake
-//! source, 477 T385, T398) - the module's doc in `pool_idle_hooks.rs` says each - moved whole out of `pool_idle_hooks.rs` by 477
-//! T398, which took that file past the 1,000-line bar.
+//
+// THE LANE RULE of the pool-idle Stop (461 T21, D9; the owed dispatch, 464 T66; the heartbeat, 464 T160; the owed list's wake
+// source, 477 T385, T398) - the module's doc in `pool_idle_hooks.rs` says each - moved whole out of `pool_idle_hooks.rs` by 477
+// T398, which took that file past the 1,000-line bar.
 // GUARD_EDIT_OK: feature 477 T398 - the lane rule moved whole to its own module, past the 1,000-line bar
 
 use std::path::{Path, PathBuf};
@@ -21,41 +21,41 @@ use crate::shared::guards::event_log_hooks;
 use crate::shared::lane_wake;
 use crate::shared::state::field;
 
-/// The lane rule's escape, which starts its line as [`ESCAPE`] does.
+// The lane rule's escape, which starts its line as [`ESCAPE`] does.
 static LANE_ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*LANE_WAIT_OK[ \t]*[=:][ \t]*(.*)$"));
 
 pub(super) const LANE_TOKEN: &str = "LANE_WAIT_OK";
 
-/// What the lane rule (461 T21, D9) says of one stop: its `Held` and `Stalled` holds are `COORDINATOR_KEPT_AWAKE.lane_wait_running`,
-/// its `Unwoken` hold `COORDINATOR_KEPT_AWAKE.unwoken_stop`, its `Owed` hold `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`.
+// What the lane rule (461 T21, D9) says of one stop: its `Held` and `Stalled` holds are `COORDINATOR_KEPT_AWAKE.lane_wait_running`,
+// its `Unwoken` hold `COORDINATOR_KEPT_AWAKE.unwoken_stop`, its `Owed` hold `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Lane {
-    /// Not held, nothing recorded.
+    // Not held, nothing recorded.
     Quiet,
-    /// Not held, recorded: the escape's reason.
+    // Not held, recorded: the escape's reason.
     Escaped(String),
-    /// The escape with no reason: held.
+    // The escape with no reason: held.
     NoReason,
-    /// Held: what the lane holds, and the clone whose `make lane-wait` would wake the session.
+    // Held: what the lane holds, and the clone whose `make lane-wait` would wake the session.
     Held { why: String, clone: PathBuf },
     // GUARD_EDIT_OK: feature 464 T66 - an owed tier review or fix-up check dispatch holds the Stop
-    /// Held: a tier review or fix-up check is owed and this session has not dispatched it - the lane's `owed` line naming it.
+    // Held: a tier review or fix-up check is owed and this session has not dispatched it - the lane's `owed` line naming it.
     Owed(String),
     // GUARD_EDIT_OK: feature 464 T160 - origin/main unmoved past the heartbeat's ceiling while the lane has work holds the Stop
-    /// Held: `origin/main` has not moved for the heartbeat's ceiling while the lane has work (`shared::lane_wake::heartbeat`) and no
-    /// `make lane-wait` of the clone runs, or a `LANE_WAIT_OK` claims the runners will wake the session - the stall's line, the clone.
+    // Held: `origin/main` has not moved for the heartbeat's ceiling while the lane has work (`shared::lane_wake::heartbeat`) and no
+    // `make lane-wait` of the clone runs, or a `LANE_WAIT_OK` claims the runners will wake the session - the stall's line, the clone.
     Stalled { line: String, clone: PathBuf },
     // GUARD_EDIT_OK: feature 477 T385 - adding an operation: open owed items with nothing to wake the session hold the Stop
-    /// Held: the owed list holds open items (their ids) and nothing runs to wake the session - no `make lane-wait` of the clone, no
-    /// agent or background task of the session's own (477 T385) - the ids, and the clone whose `make lane-wait` would wake it.
+    // Held: the owed list holds open items (their ids) and nothing runs to wake the session - no `make lane-wait` of the clone, no
+    // agent or background task of the session's own (477 T385) - the ids, and the clone whose `make lane-wait` would wake it.
     Unwoken { ids: Vec<usize>, clone: PathBuf },
 }
 
-/// Whether a `LANE_WAIT_OK` reason names what passes an owed dispatch (464 T66, FR-012: "save a stop the GM asked for or the soft
-/// cap's set-down"): the GM, or the soft cap or its set-down.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// Whether a `LANE_WAIT_OK` reason names what passes an owed dispatch (464 T66, FR-012: "save a stop the GM asked for or the soft
+// cap's set-down"): the GM, or the soft cap or its set-down.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 fn excuses(why: &str) -> bool {
     let low = why.to_lowercase();
     why.contains("GM")
@@ -70,10 +70,10 @@ fn excuses(why: &str) -> bool {
         .any(|w| low.contains(w))
 }
 
-/// The verdict of the lane rule on one stop of the session whose clone is `clone`, `/proc` at `proc`: held where the clone's lane holds
-/// an open batch or a waiting hand-in (`shared::lane_wake::holds`) and no `make lane-wait` of the clone runs - its `make` (from its
-/// start, while `l7r-gate.sh` may still build the binary) or `l7r-gate lane wait` itself, its working directory in the clone. Any
-/// process of the clone counts, not only the session's own: one session a clone (the plan's Scale; several, feature 459).
+// The verdict of the lane rule on one stop of the session whose clone is `clone`, `/proc` at `proc`: held where the clone's lane holds
+// an open batch or a waiting hand-in (`shared::lane_wake::holds`) and no `make lane-wait` of the clone runs - its `make` (from its
+// start, while `l7r-gate.sh` may still build the binary) or `l7r-gate lane wait` itself, its working directory in the clone. Any
+// process of the clone counts, not only the session's own: one session a clone (the plan's Scale; several, feature 459).
 #[cfg(test)]
 pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> Lane {
     let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
@@ -81,10 +81,10 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the lane rule asks the Stop's one reading of the lane (`read`, the clone's), parsed once a Stop
-/// [`judge_lane`] asking `read`, the Stop's one reading of the clone's lane (470 T141), which the hold rule shares.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
+// [`judge_lane`] asking `read`, the Stop's one reading of the clone's lane (470 T141), which the hold rule shares.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub(super) fn judge_lane_in(
     input: &Value,
     clone: Option<&Path>,
@@ -175,18 +175,18 @@ pub(super) fn judge_lane_in(
 
 // GUARD_EDIT_OK: feature 477 T385 - adding an operation: the owed list's open items need a wake source at the coordinator's Stop
 // GUARD_EDIT_OK: feature 477 T399 - citations only (here, the module's and the lane rule's): the wake rules cite COORDINATOR_KEPT_AWAKE
-/// PROCESS: `COORDINATOR_KEPT_AWAKE`
-///
-/// THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `COORDINATOR_KEPT_AWAKE.unwoken_stop`): where the lane is otherwise quiet and the
-/// owed list under `read`'s common directory holds an open item - due or not: one that waits on an event is the session's to act on when the event comes - the Stop is held
-/// unless something runs to wake the session: a `make lane-wait` of `clone` (`waiting`: `/proc`, or the transcript's background
-/// call with no notice yet), a `make watchdog` of the clone (477 T398: its lock held; it wakes the session when it finds it idle
-/// over work), or an agent or background task of the session's own (`set_down_hooks::running_briefs`), whose notice
-/// wakes it. The cheap reads first: the list (one file), then the wait, then the transcript's kept reading. A scheduled wakeup is not
-/// read: `wakeup_hooks` refuses one outside a live `/loop`, and a cron is said by `LANE_WAIT_OK`. WHY: on 2026-12-11 the coordinator
-/// ended its turn about 12:50Z with owed #234 waiting on 477 T384's line reaching develop, no builder and no wait running, and sat
-/// idle about 15 hours until the GM asked (477 request.md).
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE`
+//
+// THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `COORDINATOR_KEPT_AWAKE.unwoken_stop`): where the lane is otherwise quiet and the
+// owed list under `read`'s common directory holds an open item - due or not: one that waits on an event is the session's to act on when the event comes - the Stop is held
+// unless something runs to wake the session: a `make lane-wait` of `clone` (`waiting`: `/proc`, or the transcript's background
+// call with no notice yet), a `make watchdog` of the clone (477 T398: its lock held; it wakes the session when it finds it idle
+// over work), or an agent or background task of the session's own (`set_down_hooks::running_briefs`), whose notice
+// wakes it. The cheap reads first: the list (one file), then the wait, then the transcript's kept reading. A scheduled wakeup is not
+// read: `wakeup_hooks` refuses one outside a live `/loop`, and a cron is said by `LANE_WAIT_OK`. WHY: on 2026-12-11 the coordinator
+// ended its turn about 12:50Z with owed #234 waiting on 477 T384's line reaching develop, no builder and no wait running, and sat
+// idle about 15 hours until the GM asked (477 request.md).
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 fn unwoken(
     read: &lane_wake::Reading,
     clone: &Path,
@@ -212,14 +212,14 @@ fn unwoken(
     }
 }
 
-/// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone` (461 T47's and T12's matchers).
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone` (461 T47's and T12's matchers).
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 fn waits(proc: &Path, clone: &Path) -> bool {
     waiter(proc, clone).is_some()
 }
 
 // GUARD_EDIT_OK: feature 468 T216 - the running wait's pid, which a second start's refusal names
-/// The lowest pid of a `make lane-wait`, or the `l7r-gate lane wait` it runs, working in `clone` (the make, which starts first).
+// The lowest pid of a `make lane-wait`, or the `l7r-gate lane wait` it runs, working in `clone` (the make, which starts first).
 pub(super) fn waiter(proc: &Path, clone: &Path) -> Option<u64> {
     process(proc, clone, &|argv| {
         pass::waits_on_lane(argv) || pass::lane_wait_make(argv)
@@ -227,7 +227,7 @@ pub(super) fn waiter(proc: &Path, clone: &Path) -> Option<u64> {
 }
 
 // GUARD_EDIT_OK: feature 477 T253 - the /proc reading shared by the lane-wait and the brief, each naming the argv it wants
-/// The lowest pid in `proc` whose argv `is` takes and whose working directory lies in `clone`.
+// The lowest pid in `proc` whose argv `is` takes and whose working directory lies in `clone`.
 pub(super) fn process(proc: &Path, clone: &Path, is: &dyn Fn(&[String]) -> bool) -> Option<u64> {
     let all = std::fs::read_dir(proc).into_iter().flatten().flatten();
     all.filter_map(|d| {
@@ -246,10 +246,10 @@ pub(super) fn process(proc: &Path, clone: &Path, is: &dyn Fn(&[String]) -> bool)
     .min()
 }
 
-/// The lane rule's block; none where the stop passes.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
+// The lane rule's block; none where the stop passes.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
     match lane {
         Lane::Quiet | Lane::Escaped(_) => None,

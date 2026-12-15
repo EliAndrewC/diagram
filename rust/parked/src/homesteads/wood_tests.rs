@@ -1,7 +1,7 @@
-//! The wood share's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the wood's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The wood share's unit tests (feature 444 T30).
+//
+// Research:
+//     the wood's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::ground::Ground;
 use super::wood::{crown_cells, in_keepouts, keepouts, Shares, WoodSite, CANOPY, WOOD};

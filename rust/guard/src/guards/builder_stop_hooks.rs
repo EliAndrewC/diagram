@@ -1,32 +1,32 @@
-//! `builder-stop-hooks` (feature 451 T84): A BUILDER STOPS READY TO LAND. WHY: over the night of 2026-11-20/21 (29 tasks, 43 builders)
-//! about 16 builder reports asked the session to file a task and every MODE 4 plan review was left to it, each BLOCK answered by a fresh
-//! builder re-reading a handoff; a builder can dispatch its own review (measured 2026-11-21, the session's subagent transcripts: 27 of 205
-//! builders did, 35 calls, every one launched, none refused by a guard), so nothing but the briefs stood in the way.
-//!
-//! WHO IS HELD: a `SubagentStop` of a builder - `agent_id` present, its `agent_type` no `.claude/agents/<type>.md` of the clone, as
-//! `context_cap_hooks` reads one (D8) - dispatched by the session itself (its meta file's `spawnDepth` 1: a builder's own helper is not
-//! held), whose brief names a feature and a task (its meta `description` opening `<feature> T<n>`, or a bundle's, its first member - 449 T268), that task started
-//! (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes before any file but the meta is read.
-//!
-//! WHAT HOLDS IT: the gate's own reading of the verdict store `make plan-verdict` writes, asked per task (`l7r-gate plan decided <root>
-//! <feature> <task>`, `task::task_refusal`): the task's plan section carries no current CLEAR verdict (a wording-only section, its task
-//! verdict typo aside, or every block CLEAR), or a found-and-left deferral in it names no filed open task. The stop is answered with
-//! `decision: block` and that reason, so the builder keeps working: the refusal names `make decide F= T=` and the review to dispatch.
-//!
-//! THE EXITS, in order: `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`), recorded; a builder past
-//! `CONTEXT_CAP_TOKENS`, whose every call but its handoff is refused, passes, recorded; a spec-fidelity review the builder launched and
-//! whose notification has not come passes, recorded - its notification wakes the builder, whose next stop is judged again (measured
-//! 2026-11-21: T71's builder stopped at 12:20:50Z, its review's notification woke it at 12:21:24Z, it stopped again at 12:21:28Z); a
-//! gate that cannot answer within [`ASK_LIMIT`] passes, recorded.
-//!
-//! ONLY AT REVIEW-TIER `builder` (464 T117): past it (`tiers::review_tier_at` of the tree) a builder writes no plan section and runs no
-//! `make decide`, so the not-ready rule holds nothing and the gate is not asked; the background rule below still holds.
-//!
-//! FIRST, ANY BUILDER THE SESSION DISPATCHED (464 T83, `background.rs`): its stop is held while a background shell it launched still
-//! runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
-//!
-//! PROCESS: `BUILDER_STOPS_READY_TO_LAND`
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
+// `builder-stop-hooks` (feature 451 T84): A BUILDER STOPS READY TO LAND. WHY: over the night of 2026-11-20/21 (29 tasks, 43 builders)
+// about 16 builder reports asked the session to file a task and every MODE 4 plan review was left to it, each BLOCK answered by a fresh
+// builder re-reading a handoff; a builder can dispatch its own review (measured 2026-11-21, the session's subagent transcripts: 27 of 205
+// builders did, 35 calls, every one launched, none refused by a guard), so nothing but the briefs stood in the way.
+//
+// WHO IS HELD: a `SubagentStop` of a builder - `agent_id` present, its `agent_type` no `.claude/agents/<type>.md` of the clone, as
+// `context_cap_hooks` reads one (D8) - dispatched by the session itself (its meta file's `spawnDepth` 1: a builder's own helper is not
+// held), whose brief names a feature and a task (its meta `description` opening `<feature> T<n>`, or a bundle's, its first member - 449 T268), that task started
+// (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes before any file but the meta is read.
+//
+// WHAT HOLDS IT: the gate's own reading of the verdict store `make plan-verdict` writes, asked per task (`l7r-gate plan decided <root>
+// <feature> <task>`, `task::task_refusal`): the task's plan section carries no current CLEAR verdict (a wording-only section, its task
+// verdict typo aside, or every block CLEAR), or a found-and-left deferral in it names no filed open task. The stop is answered with
+// `decision: block` and that reason, so the builder keeps working: the refusal names `make decide F= T=` and the review to dispatch.
+//
+// THE EXITS, in order: `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`), recorded; a builder past
+// `CONTEXT_CAP_TOKENS`, whose every call but its handoff is refused, passes, recorded; a spec-fidelity review the builder launched and
+// whose notification has not come passes, recorded - its notification wakes the builder, whose next stop is judged again (measured
+// 2026-11-21: T71's builder stopped at 12:20:50Z, its review's notification woke it at 12:21:24Z, it stopped again at 12:21:28Z); a
+// gate that cannot answer within [`ASK_LIMIT`] passes, recorded.
+//
+// ONLY AT REVIEW-TIER `builder` (464 T117): past it (`tiers::review_tier_at` of the tree) a builder writes no plan section and runs no
+// `make decide`, so the not-ready rule holds nothing and the gate is not asked; the background rule below still holds.
+//
+// FIRST, ANY BUILDER THE SESSION DISPATCHED (464 T83, `background.rs`): its stop is held while a background shell it launched still
+// runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
+//
+// PROCESS: `BUILDER_STOPS_READY_TO_LAND`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -45,7 +45,7 @@ use crate::shared::session::Session;
 use crate::shared::state::field;
 use crate::shared::tool::ask_gate_within;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-stop-hooks",
     events: &["SubagentStop"],
@@ -55,25 +55,25 @@ pub const GUARD: Guard = Guard {
 
 const TOKEN: &str = "STOP_OK";
 
-/// How long the gate is given to answer: GUESS, 40 s - under the hook's 60 s, above the gate wrapper's rebuild of a changed plan crate.
+// How long the gate is given to answer: GUESS, 40 s - under the hook's 60 s, above the gate wrapper's rebuild of a changed plan crate.
 pub const ASK_LIMIT: Duration = Duration::from_secs(40);
 
-/// What the guard says of one stop.
+// What the guard says of one stop.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Said {
-    /// Not held, nothing recorded.
+    // Not held, nothing recorded.
     Quiet,
-    /// Not held, recorded: (rule, detail).
+    // Not held, recorded: (rule, detail).
     Passed(&'static str, String),
-    /// Held: (the reason the builder reads, the detail recorded).
+    // Held: (the reason the builder reads, the detail recorded).
     Held(String, String),
-    /// Held while the builder's own background work runs (464 T83): (the reason, the detail recorded).
+    // Held while the builder's own background work runs (464 T83): (the reason, the detail recorded).
     Running(String, String),
-    /// An escape token with no reason: held, its refusal the escape's - (the token, the refusal).
+    // An escape token with no reason: held, its refusal the escape's - (the token, the refusal).
     NoReason(&'static str, String),
 }
 
-/// The gate's answer: (exit code, its stdout), asked from `root` with `args`.
+// The gate's answer: (exit code, its stdout), asked from `root` with `args`.
 pub(crate) type Ask<'a> = &'a dyn Fn(&Path, &[&str]) -> (i32, String);
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -126,7 +126,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
 }
 
-/// An id no path can take is no agent's.
+// An id no path can take is no agent's.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
@@ -140,7 +140,7 @@ fn tree_of(cwd: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-/// The verdict on one stop, on the real `/proc`.
+// The verdict on one stop, on the real `/proc`.
 #[cfg(test)]
 pub(crate) fn judge(input: &Value, here: &Path, clone: Option<PathBuf>, ask: Ask<'_>) -> Said {
     let procs = Procs {
@@ -150,8 +150,8 @@ pub(crate) fn judge(input: &Value, here: &Path, clone: Option<PathBuf>, ask: Ask
     judge_at(input, here, clone, ask, &procs)
 }
 
-/// The verdict on one stop. `clone` is the session's clone (451 T60: a builder's shell may stand in the mirror); `ask` the gate;
-/// `procs` the process table the builder's background shells are looked up in.
+// The verdict on one stop. `clone` is the session's clone (451 T60: a builder's shell may stand in the mirror); `ask` the gate;
+// `procs` the process table the builder's background shells are looked up in.
 pub(crate) fn judge_at(
     input: &Value,
     here: &Path,
@@ -260,10 +260,10 @@ pub(crate) fn judge_at(
     }
 }
 
-/// (feature, task) the builder's brief names, read from its meta file - only a builder the session dispatched (`spawnDepth` 1) - by the
-/// Stop hook's own reader (`set_down_hooks::builder_brief`, 449 T268): a bundle's builder is held on its first member, whose section
-/// is every member's (451 T141). WHY: this guard's `<feature> T<n>` brief matched no bundle description (`449 bundle T258, T268, T269:
-/// ...`, `449 record bundle: ...`, both live on 2026-11-22), so a bundle's builder stopped unheld (found by 449 T268, fixed here).
+// (feature, task) the builder's brief names, read from its meta file - only a builder the session dispatched (`spawnDepth` 1) - by the
+// Stop hook's own reader (`set_down_hooks::builder_brief`, 449 T268): a bundle's builder is held on its first member, whose section
+// is every member's (451 T141). WHY: this guard's `<feature> T<n>` brief matched no bundle description (`449 bundle T258, T268, T269:
+// ...`, `449 record bundle: ...`, both live on 2026-11-22), so a bundle's builder stopped unheld (found by 449 T268, fixed here).
 fn brief_of(own: &Path) -> Option<(String, String)> {
     let id = own
         .file_stem()?
@@ -274,7 +274,7 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
     Some((feature, tasks.into_iter().next()?))
 }
 
-/// The one `specs/<feature>-*` directory with a tasks.md.
+// The one `specs/<feature>-*` directory with a tasks.md.
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
     let mut found = std::fs::read_dir(tree.join("specs"))
         .ok()?
@@ -290,7 +290,7 @@ fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
     found.next().is_none().then_some(one)
 }
 
-/// The task has a start in the clone's `task-starts.jsonl` and an open box in its tasks.md.
+// The task has a start in the clone's `task-starts.jsonl` and an open box in its tasks.md.
 fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
     let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
     // a start and its `make task-unstart` read as no start (451 T359)
@@ -314,8 +314,8 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
             .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
 }
 
-/// Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
-/// file, or a file the reader refuses, runs the default.
+// Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
+// file, or a file the reader refuses, runs the default.
 // GUARD_EDIT_OK: 485 T04 (plan D5) the builder-stop hold quiet for a procedure task, read by T02's l7r_shared::procedure
 fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
     use crate::shared::procedure::{find, of, Replaces};
@@ -333,16 +333,16 @@ fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
         })
 }
 
-/// A spec-fidelity review the builder launched whose notification has not come: its id and, where the launch named it, its output
-/// file, the transcript `make wait-reply` reads (477 T413).
+// A spec-fidelity review the builder launched whose notification has not come: its id and, where the launch named it, its output
+// file, the transcript `make wait-reply` reads (477 T413).
 pub(crate) struct InFlight {
     pub(crate) id: String,
     pub(crate) output: Option<String>,
 }
 
-/// The spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched
-/// agent (`agentId: <id>`) and its transcript (`output_file: <path>`), its completion a `<task-id><id></task-id>` notification
-/// later in the transcript.
+// The spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched
+// agent (`agentId: <id>`) and its transcript (`output_file: <path>`), its completion a `<task-id><id></task-id>` notification
+// later in the transcript.
 pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
     let text = std::fs::read_to_string(own).ok()?;
     let mut calls: Vec<String> = Vec::new();
@@ -392,17 +392,17 @@ pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
         .find(|l| !text.contains(&format!("<task-id>{}</task-id>", l.id)))
 }
 
-/// The tail of the gate's no-CLEAR why (`task::task_refusal`): the review to dispatch and the fix, which the block says once, with
-/// the review's type, its wake and the deferrals.
+// The tail of the gate's no-CLEAR why (`task::task_refusal`): the review to dispatch and the fix, which the block says once, with
+// the review's type, its wake and the deferrals.
 const NO_CLEAR_TAIL: &str =
     " and dispatch the MODE 4 review it prints yourself, then fix what it finds";
 
-/// The block: the gate's why, which names the decide, the review to dispatch and the fix, then what it does not. 451 T177
-/// (message-check): the block had said the decide and the review twice; "A builder ends ready to land (feature 451 T84)" and
-/// "(recorded)" were cut - the feature is this module's, the record the guard log's. Its second round (the round arbiter's
-/// ask:guard-wordings-third-round) put "its notification wakes you" back, since without it a builder may poll or end its turn, and
-/// merged the why's review into one sentence; a why without that tail (a deferral alone, which names its own `make task-add`) owes
-/// no review, so it is said as the gate gave it.
+// The block: the gate's why, which names the decide, the review to dispatch and the fix, then what it does not. 451 T177
+// (message-check): the block had said the decide and the review twice; "A builder ends ready to land (feature 451 T84)" and
+// "(recorded)" were cut - the feature is this module's, the record the guard log's. Its second round (the round arbiter's
+// ask:guard-wordings-third-round) put "its notification wakes you" back, since without it a builder may poll or end its turn, and
+// merged the why's review into one sentence; a why without that tail (a deferral alone, which names its own `make task-add`) owes
+// no review, so it is said as the gate gave it.
 fn refusal(why: &str, feature: &str, _task: &str) -> String {
     let review = format!(", then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} TITLE=\"...\"`");
     let said = why.replacen(NO_CLEAR_TAIL, &review, 1);

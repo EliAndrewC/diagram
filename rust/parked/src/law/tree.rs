@@ -1,19 +1,19 @@
-//! The access tree drawn as lanes, and the one question asked of each household's way before it is admitted (feature 444 T30):
-//! would the tree, the way added as a lane, keep the lane law - the new lane's own ground and its meetings with the lanes near it
-//! (`settle/lawful.py` `Lawful.fault`), in the whole tree and in the chain the web draws for it alone; no needle of grass among the
-//! tree's lanes or with its ends joined; no farmhouse discharging more than two free ends; its way out crossing each brook at most
-//! once; no way beside another past a pitch (`ways/tree.py` `admits`, `laid_run`, `rejoined`, `lane_record`, `hosts`, `chain_of`,
-//! `lanes_chain`, `way_out_once`, `records_of`; `tree_base.py` `TreeBase`).
-//!
-//! Research:
-//!     tree keeps the lane law - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way, laid once the last house stands, admitted with no hook, fold, hairpin or dangling end among the tree's lanes
-//!     no sliver between the tree's lanes - research/questions/0081-village-lanes.drawing.html: ends within 25 ft are joined (`as_joined`), two paths side by side are drawn as one (no needle, `needle_loops`), no stub run on past a crossing (no doubled tail)
-//!     way out crosses each brook once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
-//!     track out's width as judged - research/questions/0081-village-lanes.drawing.html: the track out's stub judged at 6 ft, the track out as drawn
-//!     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square, squared where it is laid
-//!     a corridor judged as the web will lay it - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way, laid once the last house stands
-//!     the record's rounding - NONE: every point at 0.1 ft, as the web draws it
-//!     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.2 (floor on sin, a divide-by-zero guard); 1.5 (a point on the tree, the record's rounding room); 60 (the lanes a run is asked to meet, past every joint rule's reach)
+// The access tree drawn as lanes, and the one question asked of each household's way before it is admitted (feature 444 T30):
+// would the tree, the way added as a lane, keep the lane law - the new lane's own ground and its meetings with the lanes near it
+// (`settle/lawful.py` `Lawful.fault`), in the whole tree and in the chain the web draws for it alone; no needle of grass among the
+// tree's lanes or with its ends joined; no farmhouse discharging more than two free ends; its way out crossing each brook at most
+// once; no way beside another past a pitch (`ways/tree.py` `admits`, `laid_run`, `rejoined`, `lane_record`, `hosts`, `chain_of`,
+// `lanes_chain`, `way_out_once`, `records_of`; `tree_base.py` `TreeBase`).
+//
+// Research:
+//     tree keeps the lane law - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way, laid once the last house stands, admitted with no hook, fold, hairpin or dangling end among the tree's lanes
+//     no sliver between the tree's lanes - research/questions/0081-village-lanes.drawing.html: ends within 25 ft are joined (`as_joined`), two paths side by side are drawn as one (no needle, `needle_loops`), no stub run on past a crossing (no doubled tail)
+//     way out crosses each brook once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
+//     track out's width as judged - research/questions/0081-village-lanes.drawing.html: the track out's stub judged at 6 ft, the track out as drawn
+//     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square, squared where it is laid
+//     a corridor judged as the web will lay it - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way, laid once the last house stands
+//     the record's rounding - NONE: every point at 0.1 ft, as the web draws it
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.2 (floor on sin, a divide-by-zero guard); 1.5 (a point on the tree, the record's rounding room); 60 (the lanes a run is asked to meet, past every joint rule's reach)
 #![expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -33,20 +33,20 @@ use crate::field::geom::{dist, seg_dist};
 use crate::ways::squaring::{square_run, LEG_PAD_FT};
 use crate::ways::track::{poly_box, seg_intersect, segments_cross, Box4};
 
-/// A household's way's tread, the track out's as judged, how far off its host a way's end is set on its foot, and the pad past
-/// the square leg a run is given a vertex at either side of a crossing (ft).
-///
-/// Research:
-///     a drawn corridor's tread - research/questions/0081-village-lanes.drawing.html: a footpath, 3 ft
-///     track out's width as judged - research/questions/0081-village-lanes.drawing.html: the track out's stub judged at 6 ft
-///     a way's end set on its host - GUESS: no source could speak to it, a value of ours; within 20 ft it is carried onto its host's foot
-///     the rejoin pad - NONE: past the squaring's elbow pass, so the vertex stands clear of the water - 4 ft
+// A household's way's tread, the track out's as judged, how far off its host a way's end is set on its foot, and the pad past
+// the square leg a run is given a vertex at either side of a crossing (ft).
+//
+// Research:
+//     a drawn corridor's tread - research/questions/0081-village-lanes.drawing.html: a footpath, 3 ft
+//     track out's width as judged - research/questions/0081-village-lanes.drawing.html: the track out's stub judged at 6 ft
+//     a way's end set on its host - GUESS: no source could speak to it, a value of ours; within 20 ft it is carried onto its host's foot
+//     the rejoin pad - NONE: past the squaring's elbow pass, so the vertex stands clear of the water - 4 ft
 pub const TREE: (f64, f64, f64, f64) = (3.0, 6.0, 20.0, 4.0);
 
-/// How near a point must stand to a run to be on it (ft): the record's rounding room.
+// How near a point must stand to a run to be on it (ft): the record's rounding room.
 pub const ON_TREE_FT: f64 = 1.5;
 
-/// The lanes a run is asked to meet: those whose box comes within this of its box (ft).
+// The lanes a run is asked to meet: those whose box comes within this of its box (ft).
 pub const MEET_REACH_FT: f64 = 60.0;
 
 fn rounded(run: &[Pt]) -> Vec<Pt> {
@@ -69,8 +69,8 @@ fn on(q: Pt, run: &[Pt]) -> bool {
         .any(|w| seg_dist(q, w[0], w[1]) <= ON_TREE_FT)
 }
 
-/// `run` with a vertex set either side of each crossing of the water it would be squared at, far enough out to stand clear of it,
-/// so the squaring moves the run only about its crossing.
+// `run` with a vertex set either side of each crossing of the water it would be squared at, far enough out to stand clear of it,
+// so the squaring moves the run only about its crossing.
 #[must_use]
 pub fn rejoined(run: &[Pt], waters: &[(Vec<Pt>, f64)]) -> Vec<Pt> {
     let mut out: Vec<Pt> = run.first().copied().into_iter().collect();
@@ -108,8 +108,8 @@ pub fn rejoined(run: &[Pt], waters: &[(Vec<Pt>, f64)]) -> Vec<Pt> {
     dedup(&out)
 }
 
-/// A way's end set on its host: where it stands off the host, carried onto the host's foot - its last point moved there within
-/// reach, else a leg added to it.
+// A way's end set on its host: where it stands off the host, carried onto the host's foot - its last point moved there within
+// reach, else a leg added to it.
 #[must_use]
 pub fn carried_onto(mut pts: Vec<Pt>, host: &[Pt]) -> Vec<Pt> {
     let n = pts.len();
@@ -130,10 +130,10 @@ pub fn carried_onto(mut pts: Vec<Pt>, host: &[Pt]) -> Vec<Pt> {
     rounded(&pts)
 }
 
-/// Each run laid, by its points' bits.
+// Each run laid, by its points' bits.
 type Laid = std::collections::HashMap<Vec<(u64, u64)>, Vec<Pt>>;
 
-/// A household's way in the tree: its run as reserved, its household, its host (-1 the track out) and its lane as drawn.
+// A household's way in the tree: its run as reserved, its household, its host (-1 the track out) and its lane as drawn.
 #[derive(Clone)]
 struct Record {
     pts: Vec<Pt>,
@@ -141,19 +141,19 @@ struct Record {
     lane: Lane,
 }
 
-/// The access tree: the track out as its root, every household's way admitted, and the ground and destinations the law reads.
+// The access tree: the track out as its root, every household's way admitted, and the ground and destinations the law reads.
 pub struct Tree<'a> {
-    /// The ground the law reads, the houses and yards seated so far among it.
+    // The ground the law reads, the houses and yards seated so far among it.
     pub ground: LawGround,
-    /// What a lane's end may reach.
+    // What a lane's end may reach.
     pub destinations: Destinations,
-    /// The farmhouses and their steadings, for the doorstep count.
+    // The farmhouses and their steadings, for the doorstep count.
     pub steadings: Vec<Steading>,
-    /// The waters a run is squared against.
+    // The waters a run is squared against.
     pub waters: &'a [(Vec<Pt>, f64)],
-    /// The brooks a way out crosses once.
+    // The brooks a way out crosses once.
     pub brooks: &'a [Vec<Pt>],
-    /// Their boxes, read once.
+    // Their boxes, read once.
     brook_boxes: Vec<Box4>,
     root: Vec<Pt>,
     recs: Vec<Record>,
@@ -162,7 +162,7 @@ pub struct Tree<'a> {
 }
 
 impl<'a> Tree<'a> {
-    /// The tree of the track out `root`, on the ground given.
+    // The tree of the track out `root`, on the ground given.
     #[must_use]
     pub fn new(
         root: Vec<Pt>,
@@ -184,7 +184,7 @@ impl<'a> Tree<'a> {
         }
     }
 
-    /// The run as the web lays it: rejoined either side of its crossings and squared at them.
+    // The run as the web lays it: rejoined either side of its crossings and squared at them.
     #[must_use]
     pub fn laid(&self, run: &[Pt], tests: &mut Counts) -> Vec<Pt> {
         let key: Vec<(u64, u64)> = run.iter().map(|p| (p.0.to_bits(), p.1.to_bits())).collect();
@@ -205,7 +205,7 @@ impl<'a> Tree<'a> {
         }
     }
 
-    /// The host of a run ending at `q`: -1 on the track out, else the earliest way it stands on, else None.
+    // The host of a run ending at `q`: -1 on the track out, else the earliest way it stands on, else None.
     fn host_of(&self, q: Pt) -> Option<i64> {
         if on(q, &self.root) {
             return Some(-1);
@@ -220,7 +220,7 @@ impl<'a> Tree<'a> {
         usize::try_from(h).map_or(&self.root, |k| &self.recs[k].lane.pts)
     }
 
-    /// The lane a run of household `of`, hosted on `h`, is drawn as: laid, rounded, its end set on its host's foot within reach.
+    // The lane a run of household `of`, hosted on `h`, is drawn as: laid, rounded, its end set on its host's foot within reach.
     fn lane_for(&self, run: &[Pt], of: Pt, h: i64, tests: &mut Counts) -> Lane {
         let pts = carried_onto(rounded(&self.laid(run, tests)), self.drawn_of(h));
         Lane {
@@ -231,8 +231,8 @@ impl<'a> Tree<'a> {
         }
     }
 
-    /// The first rule the run breaks as a new lane beside `lanes`, by name, or None: its ground half, then its meetings with the
-    /// lanes near it - a needle, a fold, the track's hairpin, a dangling end, a doubled tail.
+    // The first rule the run breaks as a new lane beside `lanes`, by name, or None: its ground half, then its meetings with the
+    // lanes near it - a needle, a fold, the track's hairpin, a dangling end, a doubled tail.
     pub fn fault(
         &self,
         lanes: &[Lane],
@@ -306,14 +306,14 @@ impl<'a> Tree<'a> {
         doubled.then_some("doubled_tails")
     }
 
-    /// Would the tree, the way `run` of household `of` added, keep the lane law among its lanes?
+    // Would the tree, the way `run` of household `of` added, keep the lane law among its lanes?
     pub fn admits(&mut self, run: &[Pt], of: Pt, tests: &mut Counts) -> bool {
         self.refusal(run, of, None, tests).is_none()
     }
 
-    /// The first rule the tree refuses the way `run` of household `of` by, named, or None where it admits it - its threshing yard
-    /// `yard` (as the least that will be drawn of it) standing among the steadings a lane's end reaches while it is asked, as
-    /// `tree.admits` judges a corridor against its household's records-to-be (`records_of`).
+    // The first rule the tree refuses the way `run` of household `of` by, named, or None where it admits it - its threshing yard
+    // `yard` (as the least that will be drawn of it) standing among the steadings a lane's end reaches while it is asked, as
+    // `tree.admits` judges a corridor against its household's records-to-be (`records_of`).
     pub fn refusal(
         &mut self,
         run: &[Pt],
@@ -388,8 +388,8 @@ impl<'a> Tree<'a> {
         None
     }
 
-    /// The whole tree's own rules with the new lane: no needle with the track or with the ends joined, at most two free ends a
-    /// farmhouse, the way out across each brook once, no way beside another past a pitch.
+    // The whole tree's own rules with the new lane: no needle with the track or with the ends joined, at most two free ends a
+    // farmhouse, the way out across each brook once, no way beside another past a pitch.
     fn whole_fault(
         &self,
         lanes: &[Lane],
@@ -443,7 +443,7 @@ impl<'a> Tree<'a> {
         .then_some("shadows")
     }
 
-    /// Reserve the admitted way `run` of household `of` in the tree.
+    // Reserve the admitted way `run` of household `of` in the tree.
     pub fn append(&mut self, run: &[Pt], of: Pt, tests: &mut Counts) {
         let run = dedup(run);
         let h = run.last().and_then(|&q| self.host_of(q)).unwrap_or(-1);
@@ -455,7 +455,7 @@ impl<'a> Tree<'a> {
         });
     }
 
-    /// The ways drawn, in the order admitted.
+    // The ways drawn, in the order admitted.
     #[must_use]
     pub fn lanes(&self) -> Vec<Lane> {
         self.recs.iter().map(|r| r.lane.clone()).collect()

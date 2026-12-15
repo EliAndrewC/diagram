@@ -1,7 +1,7 @@
-//! The append-only rows of a feature that every clone writes (477 T565): `specs/*/arbiter.jsonl` (the round arbiter's rulings) and
-//! `specs/*/claims-carried.jsonl` (the claims carries) merge by git's union driver under the tree's own `.gitattributes`, so a
-//! criss-cross of two filings, each side appending a row, merges clean - on 2026-12-15 an `arbiter.jsonl` stopped three such merges
-//! (the coordinator's sync-in and file-staged, and the runner's handout for 485 T53).
+// The append-only rows of a feature that every clone writes (477 T565): `specs/*/arbiter.jsonl` (the round arbiter's rulings) and
+// `specs/*/claims-carried.jsonl` (the claims carries) merge by git's union driver under the tree's own `.gitattributes`, so a
+// criss-cross of two filings, each side appending a row, merges clean - on 2026-12-15 an `arbiter.jsonl` stopped three such merges
+// (the coordinator's sync-in and file-staged, and the runner's handout for 485 T53).
 
 use std::path::Path;
 use std::process::Command;
@@ -10,20 +10,20 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::unfinished::tests::repo;
 
-/// The tree's own `.gitattributes`, the rules every clone merges by.
+// The tree's own `.gitattributes`, the rules every clone merges by.
 fn attributes() -> String {
     let at = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.gitattributes");
     std::fs::read_to_string(at).unwrap()
 }
 
-/// `path` with `row` appended, committed on the branch checked out.
+// `path` with `row` appended, committed on the branch checked out.
 fn append(root: &Path, path: &str, row: &str) {
     let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
     put(root, path, &format!("{text}{row}\n"));
     git(root, &["commit", "-qam", row]);
 }
 
-/// Whether `git merge` of `other` into the branch checked out ended clean.
+// Whether `git merge` of `other` into the branch checked out ended clean.
 fn merged(root: &Path, other: &str) -> bool {
     let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "merge",
@@ -35,8 +35,8 @@ fn merged(root: &Path, other: &str) -> bool {
     done.status.success()
 }
 
-/// A criss-cross of `path`: two branches each append a row, each merges the other's first row, each appends again, and the one
-/// merges the other - two merge bases. Every merge's outcome, then the file's sorted rows.
+// A criss-cross of `path`: two branches each append a row, each merges the other's first row, each appends again, and the one
+// merges the other - two merge bases. Every merge's outcome, then the file's sorted rows.
 fn criss_cross(tag: &str, path: &str) -> (Vec<bool>, Vec<String>) {
     let (_dir, root) = repo(tag);
     put(&root, ".gitattributes", &attributes());

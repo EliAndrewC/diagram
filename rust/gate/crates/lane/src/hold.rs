@@ -1,29 +1,29 @@
-//! THE LANE'S HOLD, ITS VERBS (feature 461 T152): `l7r-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and
-//! `l7r-gate lane release` behind `make lane-release`. The hold itself - its file `l7r-lane/hold.json`, its reader and why it exists
-//! (the three restarts of 2026-11-28 under a hand landing) - is `l7r_shared::lane_hold`, which the pool-idle Stop guard reads too;
-//! here are the two writers, each a line of the lane's log (`hold`, `release`; never a `batch` field, which would file the line
-//! under a batch), and the lines the other verbs say of a standing hold.
-//!
-//! WHO ENFORCES IT: `runner::start` starts no runner under a hold (asked before its reset and build and again after them, a build
-//! taking minutes), `runner::on_hand_in` says the hand-in is queued instead of starting one, and THE RUNNER ITSELF reads the hold -
-//! `runner::work_cli` leaves before its lock, `runner::work`'s loop ends between batches, its `stop` line `why` `make lane-hold`. So
-//! THE HOLD ASKS THE STOP ITSELF: a caller runs no `make lane-stop` beside it (a decision; a stop request names one pid and is
-//! dropped by the next runner, where the hold is read by every runner at every tick), and the batch in flight finishes first, as
-//! `make lane-stop` leaves it. `make lane-stop NOW=1` still ends that batch at once; it is resumed after the release.
-//!
-//! THE RELEASE STARTS THE RUNNER where work waits for one (a decision): from phase 2's base, an open batch or a waiting hand-in.
-//! The hand-ins made under the hold started no runner, so without it they would lie unserved until the next hand-in, and `make
-//! lane-wait` would call it a fault thirty seconds later. A hold left standing over waiting work wakes `make lane-wait` once
-//! at `LANE_HOLD_STALE_S` (`wake::held_stale`).
-//!
-//! A HAND LANDING HOLDS THE LANE ITSELF (461 T160, [`Hand`]): `make land` let through outside the lane's tree (`LAND_HERE_OK`, the land
-//! crate's `route.rs`) places the hold at its start where none stands, through [`hold`] (so it waits for the runner's batch in flight
-//! as `make lane-hold` does), and at its end, red or green, lifts what it placed through [`release`] (so the runner starts where
-//! hand-ins wait). A hold already standing - placed by hand, on purpose - is left standing (a decision: the hand that placed it lifts
-//! it), and so is one that replaced the landing's own while it ran. A landing ended by TERM exits from its signal handler without its
-//! end, so `make land-stop`, once the landing it stopped has ended, lifts a hold standing whose reason is a hand landing's and whose
-//! holder is its own tree (461 T186, `lift_stopped`: before it the hold stood until the pool-idle Stop rule named it stale); a TERM
-//! sent another way still leaves it to that rule.
+// THE LANE'S HOLD, ITS VERBS (feature 461 T152): `l7r-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and
+// `l7r-gate lane release` behind `make lane-release`. The hold itself - its file `l7r-lane/hold.json`, its reader and why it exists
+// (the three restarts of 2026-11-28 under a hand landing) - is `l7r_shared::lane_hold`, which the pool-idle Stop guard reads too;
+// here are the two writers, each a line of the lane's log (`hold`, `release`; never a `batch` field, which would file the line
+// under a batch), and the lines the other verbs say of a standing hold.
+//
+// WHO ENFORCES IT: `runner::start` starts no runner under a hold (asked before its reset and build and again after them, a build
+// taking minutes), `runner::on_hand_in` says the hand-in is queued instead of starting one, and THE RUNNER ITSELF reads the hold -
+// `runner::work_cli` leaves before its lock, `runner::work`'s loop ends between batches, its `stop` line `why` `make lane-hold`. So
+// THE HOLD ASKS THE STOP ITSELF: a caller runs no `make lane-stop` beside it (a decision; a stop request names one pid and is
+// dropped by the next runner, where the hold is read by every runner at every tick), and the batch in flight finishes first, as
+// `make lane-stop` leaves it. `make lane-stop NOW=1` still ends that batch at once; it is resumed after the release.
+//
+// THE RELEASE STARTS THE RUNNER where work waits for one (a decision): from phase 2's base, an open batch or a waiting hand-in.
+// The hand-ins made under the hold started no runner, so without it they would lie unserved until the next hand-in, and `make
+// lane-wait` would call it a fault thirty seconds later. A hold left standing over waiting work wakes `make lane-wait` once
+// at `LANE_HOLD_STALE_S` (`wake::held_stale`).
+//
+// A HAND LANDING HOLDS THE LANE ITSELF (461 T160, [`Hand`]): `make land` let through outside the lane's tree (`LAND_HERE_OK`, the land
+// crate's `route.rs`) places the hold at its start where none stands, through [`hold`] (so it waits for the runner's batch in flight
+// as `make lane-hold` does), and at its end, red or green, lifts what it placed through [`release`] (so the runner starts where
+// hand-ins wait). A hold already standing - placed by hand, on purpose - is left standing (a decision: the hand that placed it lifts
+// it), and so is one that replaced the landing's own while it ran. A landing ended by TERM exits from its signal handler without its
+// end, so `make land-stop`, once the landing it stopped has ended, lifts a hold standing whose reason is a hand landing's and whose
+// holder is its own tree (461 T186, `lift_stopped`: before it the hold stood until the pool-idle Stop rule named it stale); a TERM
+// sent another way still leaves it to that rule.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -37,13 +37,13 @@ use serde_json::json;
 use crate::log::{self, Batch};
 use crate::runner;
 
-/// The hold standing under `common`, where one does.
+// The hold standing under `common`, where one does.
 #[must_use]
 pub fn standing(common: &Path) -> Option<Hold> {
     lane_hold::read(common)
 }
 
-/// Seconds since the epoch.
+// Seconds since the epoch.
 #[must_use]
 pub fn now() -> f64 {
     SystemTime::now()
@@ -60,7 +60,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// `make lane`'s first line of a standing hold at `now`, with the runner still finishing its batch where one lives; empty with none.
+// `make lane`'s first line of a standing hold at `now`, with the runner still finishing its batch where one lives; empty with none.
 #[must_use]
 pub fn status_line(common: &Path, now: f64) -> String {
     let Some(h) = standing(common) else {
@@ -77,7 +77,7 @@ pub fn status_line(common: &Path, now: f64) -> String {
     )
 }
 
-/// What a start refused under `h` says at `now`: `make lane-start`'s stderr, and the reason no runner follows a build.
+// What a start refused under `h` says at `now`: `make lane-start`'s stderr, and the reason no runner follows a build.
 #[must_use]
 pub fn refusal(h: &Hold, now: f64) -> String {
     format!(
@@ -86,8 +86,8 @@ pub fn refusal(h: &Hold, now: f64) -> String {
     )
 }
 
-/// What `make lane-start` under `h` says at `now` (461 T184): the lane's runner not started, the correctness tier's started alone -
-/// the hold does not hold that tier (`runner::check`'s doc), so a start under it is no refusal.
+// What `make lane-start` under `h` says at `now` (461 T184): the lane's runner not started, the correctness tier's started alone -
+// the hold does not hold that tier (`runner::check`'s doc), so a start under it is no refusal.
 #[must_use]
 pub fn alone(h: &Hold, now: f64) -> String {
     format!(
@@ -96,7 +96,7 @@ pub fn alone(h: &Hold, now: f64) -> String {
     )
 }
 
-/// What a hand-in made under `h` is told at `now`, in one line.
+// What a hand-in made under `h` is told at `now`, in one line.
 #[must_use]
 pub fn queued(h: &Hold, now: f64) -> String {
     format!(
@@ -105,7 +105,7 @@ pub fn queued(h: &Hold, now: f64) -> String {
     )
 }
 
-/// Who holds, where the caller named no one: the tree the command ran in, by its top directory's name.
+// Who holds, where the caller named no one: the tree the command ran in, by its top directory's name.
 fn tree_of(cwd: &Path) -> String {
     let top = crate::lane::git(cwd, &["rev-parse", "--show-toplevel"]).unwrap_or_default();
     let name = Path::new(top.trim()).file_name().map_or_else(
@@ -115,9 +115,9 @@ fn tree_of(cwd: &Path) -> String {
     format!("the tree {name}")
 }
 
-/// `make lane-hold REASON=`: the hold recorded under `common` by `who` (else the tree of `cwd`), its `hold` line written, and the
-/// running runner waited for `wait_s` - it ends after its batch in flight, reading the hold itself. Exit 2 with no reason of two
-/// words, 1 where a hold stands already (kept as it is) or the file or line cannot be written.
+// `make lane-hold REASON=`: the hold recorded under `common` by `who` (else the tree of `cwd`), its `hold` line written, and the
+// running runner waited for `wait_s` - it ends after its batch in flight, reading the hold itself. Exit 2 with no reason of two
+// words, 1 where a hold stands already (kept as it is) or the file or line cannot be written.
 #[must_use]
 pub fn hold(
     common: &Path,
@@ -181,9 +181,9 @@ pub fn hold(
     reply(out, String::new(), 0)
 }
 
-/// `make lane-release`: the hold under `common` removed and its `release` line written; then, where `serve` (phase 2's base) and
-/// a batch is open or a hand-in waits, the runner started through `start`, whose reply follows and whose exit is this one's. With no
-/// hold, says so, exit 0.
+// `make lane-release`: the hold under `common` removed and its `release` line written; then, where `serve` (phase 2's base) and
+// a batch is open or a hand-in waits, the runner started through `start`, whose reply follows and whose exit is this one's. With no
+// hold, says so, exit 0.
 #[must_use]
 pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
     let Some(h) = standing(common) else {
@@ -211,21 +211,21 @@ pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
     reply(out + &started.stdout, started.stderr, started.code)
 }
 
-/// A hand landing's hold on the lane (461 T160, the module's doc): placed where none stands, lifted only where it is the one placed.
+// A hand landing's hold on the lane (461 T160, the module's doc): placed where none stands, lifted only where it is the one placed.
 pub struct Hand<'a> {
-    /// The clone's git common directory; none where the landing runs in no repository (nothing is held then).
+    // The clone's git common directory; none where the landing runs in no repository (nothing is held then).
     pub common: Option<PathBuf>,
-    /// The tree the landing runs in, which names the holder.
+    // The tree the landing runs in, which names the holder.
     pub cwd: PathBuf,
-    /// Phase 2's base: the release starts the runner where work waits.
+    // Phase 2's base: the release starts the runner where work waits.
     pub serve: bool,
-    /// The runner's start, as `make lane-release` runs it.
+    // The runner's start, as `make lane-release` runs it.
     pub start: &'a dyn Fn() -> Reply,
-    /// How long the placing waits for a running runner's batch in flight.
+    // How long the placing waits for a running runner's batch in flight.
     pub wait_s: f64,
-    /// Where each line is said (the landing's stderr).
+    // Where each line is said (the landing's stderr).
     pub say: &'a dyn Fn(&str),
-    /// The hold this landing placed, while it stands.
+    // The hold this landing placed, while it stands.
     pub placed: RefCell<Option<Hold>>,
 }
 

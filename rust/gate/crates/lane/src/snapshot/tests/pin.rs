@@ -1,18 +1,18 @@
-//! THE CORRECTNESS TIER'S SECOND PIN (feature 461 T180, plan D6 step 4): a task the tier ejected red once, its repair red again on
-//! `staging`, is ejected by the revert and HELD for the round arbiter - no second repair, the ejection's `eject` line naming the
-//! trigger, a `stop` line the lane's `file_ruled` reads, `make arbiter-ask` run in the tier's tree, one owed line naming the ask -
-//! as the lane's runner does for a batch (`runner::run::eject`'s `file_groups` and `trip`).
+// THE CORRECTNESS TIER'S SECOND PIN (feature 461 T180, plan D6 step 4): a task the tier ejected red once, its repair red again on
+// `staging`, is ejected by the revert and HELD for the round arbiter - no second repair, the ejection's `eject` line naming the
+// trigger, a `stop` line the lane's `file_ruled` reads, `make arbiter-ask` run in the tier's tree, one owed line naming the ask -
+// as the lane's runner does for a batch (`runner::run::eject`'s `file_groups` and `trip`).
 
 use super::*;
 
-/// The round arbiter's ask as the tier runs it in its tree: its words kept in the common directory's `asked` file, a bundle named.
+// The round arbiter's ask as the tier runs it in its tree: its words kept in the common directory's `asked` file, a bundle named.
 pub(super) const ASK: &str = concat!(
     "arbiter-ask:\n\t",
     r#"@c=$$(git rev-parse --git-common-dir); printf '%s\n' "SUBJECT=$(SUBJECT) FILES=$(FILES) spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" >> "$$c/asked"; echo "bundle: /tmp/arbiter-$(SUBJECT)/MANIFEST.md""#,
     "\n"
 );
 
-/// A world whose base holds the ask's Makefile and the feature's spec directory.
+// A world whose base holds the ask's Makefile and the feature's spec directory.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     commit(&w.root, "Makefile", ASK);
@@ -23,7 +23,7 @@ fn world(tag: &str) -> World {
     w
 }
 
-/// `file` handed in as 461 `task`: the commit on `staging` and its pool log's `done` line.
+// `file` handed in as 461 `task`: the commit on `staging` and its pool log's `done` line.
 fn hand_in_as(w: &World, task: &str, file: &str) -> String {
     let sha = w.hand_in(file);
     let line = serde_json::json!({"event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": sha,

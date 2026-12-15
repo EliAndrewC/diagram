@@ -1,4 +1,4 @@
-//! The timing of each row, the skip and the total.
+// The timing of each row, the skip and the total.
 
 use std::process::Command;
 

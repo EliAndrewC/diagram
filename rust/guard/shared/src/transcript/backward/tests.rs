@@ -7,7 +7,7 @@ fn file(tag: &str, body: &[u8]) -> (crate::tempdir::TempDir, std::path::PathBuf)
     (dir, path)
 }
 
-/// Every line, last first, whole across the steps' seams - one longer than a step among them - and an empty one skipped.
+// Every line, last first, whole across the steps' seams - one longer than a step among them - and an empty one skipped.
 #[test]
 fn every_line_is_read_last_first_whole_across_the_steps() {
     let long = "y".repeat(usize::try_from(CHUNK).unwrap() + 7);
@@ -27,7 +27,7 @@ fn every_line_is_read_last_first_whole_across_the_steps() {
     assert_eq!(read, std::fs::metadata(&path).unwrap().len());
 }
 
-/// A visit that answers stops the read: a step's bytes, not the file's; an absent file is an error.
+// A visit that answers stops the read: a step's bytes, not the file's; an absent file is an error.
 #[test]
 fn a_visit_that_answers_stops_the_read() {
     let body = "z\n".repeat(usize::try_from(3 * CHUNK).unwrap());

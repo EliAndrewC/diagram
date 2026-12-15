@@ -1,14 +1,14 @@
-//! A spec-cycle's ask frozen at its start (477 T389; RN-187, the GM 2026-12-12): a later round whose prompt names
-//! `REQUEST_AT=<sha>` is handed no hunk of `request.md` or its `request/` parts, the words the GM added since being the next
-//! amendment's. Measured: 483 T29-T31's round-3 reviewer read an uncommitted request.md hunk "because the preamble's diff
-//! includes it" (/diagram/.git/l7r-spec-cycle/483-t29-r3-fidelity.md).
+// A spec-cycle's ask frozen at its start (477 T389; RN-187, the GM 2026-12-12): a later round whose prompt names
+// `REQUEST_AT=<sha>` is handed no hunk of `request.md` or its `request/` parts, the words the GM added since being the next
+// amendment's. Measured: 483 T29-T31's round-3 reviewer read an uncommitted request.md hunk "because the preamble's diff
+// includes it" (/diagram/.git/l7r-spec-cycle/483-t29-r3-fidelity.md).
 
 use serde_json::json;
 
 use super::{verdict, Ctx};
 
-/// The prompt a later round is rewritten to, its feature's request changed since the first round; `frozen` is appended to both
-/// rounds' prompts.
+// The prompt a later round is rewritten to, its feature's request changed since the first round; `frozen` is appended to both
+// rounds' prompts.
 fn later_prompt(tag: &str, frozen: &str) -> String {
     crate::shared::log::quiet();
     let held = crate::shared::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));

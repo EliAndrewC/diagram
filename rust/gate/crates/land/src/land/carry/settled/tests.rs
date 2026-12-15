@@ -1,8 +1,8 @@
-//! The tick's rule over a tasks.md hunk both sides changed (464 T118), through the carry's own `keep_both`.
+// The tick's rule over a tasks.md hunk both sides changed (464 T118), through the carry's own `keep_both`.
 
 use super::super::{keep_both, Kind};
 
-/// A merged tasks.md holding one diff3 conflict.
+// A merged tasks.md holding one diff3 conflict.
 fn hunk(ours: &str, base: &str, theirs: &str) -> String {
     format!("top\n<<<<<<< a\n{ours}||||||| o\n{base}=======\n{theirs}>>>>>>> b\nend\n")
 }
@@ -133,8 +133,8 @@ fn anything_the_tick_s_rule_does_not_decide_still_stops() {
     assert_eq!(tasks("- [ ]\n", "- [ ] \n", ""), changed);
 }
 
-/// 477 T26, RED FIRST: a finding `make task-add FOLD_INTO=` wrote under an open box is never dropped with that box: where the other
-/// side removed or ticked the box, the hunk stops naming the note, either side.
+// 477 T26, RED FIRST: a finding `make task-add FOLD_INTO=` wrote under an open box is never dropped with that box: where the other
+// side removed or ticked the box, the hunk stops naming the note, either side.
 #[test]
 fn a_note_folded_under_a_box_the_other_side_removed_or_ticked_stops() {
     let folded = format!("{OPEN}      folded in: a quote drops its mark\n");

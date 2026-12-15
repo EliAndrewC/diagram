@@ -1,5 +1,5 @@
-//! Every reason the tick refuses (feature 449 T131): the plan gate unescaped, a spec waiting on an open feature, an open tooling fix,
-//! several together, and a "landed" note over work not on main.
+// Every reason the tick refuses (feature 449 T131): the plan gate unescaped, a spec waiting on an open feature, an open tooling fix,
+// several together, and a "landed" note over work not on main.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
@@ -108,8 +108,8 @@ fn every_refusal_is_said_together_numbered() {
     assert!(refusal(&ask(&root, &d, "T03", "n"), true, false).is_err());
 }
 
-/// 477 T200: `tasks_text` is read in place of `dir`'s tasks.md - the lane batch's snapshot's, where the task's line is - so an
-/// unreadable tasks.md raises nothing, and the line it holds alone is asked.
+// 477 T200: `tasks_text` is read in place of `dir`'s tasks.md - the lane batch's snapshot's, where the task's line is - so an
+// unreadable tasks.md raises nothing, and the line it holds alone is asked.
 #[test]
 fn a_given_tasks_text_is_read_in_place_of_the_feature_s() {
     let dir = repo("tasks-text");
@@ -184,8 +184,8 @@ fn a_landed_note_over_work_off_main_refuses() {
     assert_eq!(landed("landed"), "");
 }
 
-/// The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start (feature
-/// 449 T167: each `landed` reading fetches `origin`, and the one test that read them all took over FR-008's tenth of a second).
+// The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start (feature
+// 449 T167: each `landed` reading fetches `origin`, and the one test that read them all took over FR-008's tenth of a second).
 fn worked(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -300,8 +300,8 @@ fn python_s_reading_of_a_row() {
     assert!(files_of(&json!({"files": true})).is_err());
 }
 
-/// A clone whose git fails (lane-74's fix-up r118): whether the lane ejected the task cannot be ruled out, so it is refused naming
-/// git's words.
+// A clone whose git fails (lane-74's fix-up r118): whether the lane ejected the task cannot be ruled out, so it is refused naming
+// git's words.
 #[test]
 fn an_ejection_unreadable_where_git_fails_refuses() {
     let dir = repo("tick-ejected-git-fails");

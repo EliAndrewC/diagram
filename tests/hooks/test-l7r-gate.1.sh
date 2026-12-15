@@ -334,6 +334,10 @@ while IFS= read -r p; do
   case $OUT in *"\"$p\": \"$want\""*) : ;; *) ok=1; echo "FAIL  the uncommitted $p at its blob $want: $OUT" ;; esac
 done < <(git -C "$REPO" status --porcelain=v1 -uall -- rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/config.toml | cut -c4- | sed 's/.* -> //')
 check "build id: every uncommitted source at its blob" 0 $ok
+# an id past the environment's cap (477 T580) is written as one entry, its count and digest, and the binary still runs
+rm -f "$BT/tool/l7r-gate"
+OUT=$(L7R_GATE_BUILD_CAP=10 L7R_GATE_TARGET="$BT" L7R_GATE_CARGO="$TMP/cargo-id" "$STAMP" x 2>&1); check "build id: one past the cap runs" 0 $?
+case $OUT in "{\"commit\": \"$(git -C "$REPO" rev-parse HEAD)\", \"dirty\": {\"("*" uncommitted files, too many to name)\": \""*"\"}}") : ;; *) echo "FAIL  an id past the cap is one entry: $OUT"; FAILED=1 ;; esac
 rm -f "$BT/tool/l7r-gate.build.json"; touch -d '2100-01-01' "$BT/tool/l7r-gate"
 OUT=$(L7R_GATE_TARGET="$BT" L7R_GATE_CARGO="$TMP/cargo-id" "$STAMP" x 2>&1); check "build id: a binary built before T197 runs" 0 $?
 [ -z "$OUT" ]; check "build id: ...and is handed none ($OUT)" 0 $?

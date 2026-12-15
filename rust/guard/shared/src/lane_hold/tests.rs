@@ -1,5 +1,5 @@
-//! The lane's hold (feature 461 T152): the file written whole, read and removed; a file that does not parse still a hold; its age
-//! and words; and the Stop rule's reading - the hand-ins waiting under it, stale only with one waiting past the bound.
+// The lane's hold (feature 461 T152): the file written whole, read and removed; a file that does not parse still a hold; its age
+// and words; and the Stop rule's reading - the hand-ins waiting under it, stale only with one waiting past the bound.
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold: its tests
 
 use std::path::Path;
@@ -10,7 +10,7 @@ use serde_json::json;
 use super::{path, read, remove, standing, write, Hold, FILE, STALE_S};
 use crate::tempdir::TempDir;
 
-/// 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
+// 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
 const AT: f64 = 1_795_892_400.0;
 
 fn hold() -> Hold {

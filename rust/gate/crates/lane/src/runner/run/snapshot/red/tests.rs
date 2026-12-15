@@ -1,7 +1,7 @@
-//! The snapshot batch's red helpers on their own (feature 464 T42, the night's coverage debt): the candidate's revert when the
-//! ejection's commits do not pick (the change reverted alone, or neither, or its commit refused, or the ref moved), the candidate
-//! formed again where a pick stops (a fix-up's own red's, a cut's until 468 T176; a hold-out's, 468 T176), a span's revert at a prefix's gate, the pool's line that cannot be written, the trees
-//! no ejection touches, a merge that took main found red, and a checkout that fails.
+// The snapshot batch's red helpers on their own (feature 464 T42, the night's coverage debt): the candidate's revert when the
+// ejection's commits do not pick (the change reverted alone, or neither, or its commit refused, or the ref moved), the candidate
+// formed again where a pick stops (a fix-up's own red's, a cut's until 468 T176; a hold-out's, 468 T176), a span's revert at a prefix's gate, the pool's line that cannot be written, the trees
+// no ejection touches, a merge that took main found red, and a checkout that fails.
 
 use std::path::{Path, PathBuf};
 
@@ -13,8 +13,8 @@ use super::super::super::{Lane, Redden};
 use super::*;
 use crate::attribute::Verdict;
 
-/// A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
-/// with `r1` (made at `y`) and `r2` (made at `z`) each its deletion, the stand-in of an ejection's revert.
+// A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
+// with `r1` (made at `y`) and `r2` (made at `z`) each its deletion, the stand-in of an ejection's revert.
 struct World {
     _dir: l7r_shared::tempdir::TempDir,
     root: PathBuf,
@@ -187,9 +187,9 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_wh
     assert!(e.contains("could not be moved"), "{e}");
 }
 
-/// A HOLD-OUT TAKES THE BATCH'S OWN REVERT AGAIN (468 T176): a revert of an earlier ejection whose pick stops without the held change
-/// is never read as built on it - its change reverted alone, passed by where that change left with the held ones, and an error where
-/// it cannot be reverted (the ejected code would return).
+// A HOLD-OUT TAKES THE BATCH'S OWN REVERT AGAIN (468 T176): a revert of an earlier ejection whose pick stops without the held change
+// is never read as built on it - its change reverted alone, passed by where that change left with the held ones, and an error where
+// it cannot be reverted (the ejected code would return).
 #[test]
 fn a_hold_out_takes_the_batch_s_own_revert_again_and_says_what_it_cannot() {
     let w = world("lane-red-hold-out");
@@ -229,10 +229,10 @@ fn a_hold_out_takes_the_batch_s_own_revert_again_and_says_what_it_cannot() {
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
 
-/// A HOLD-OUT LAYS NO BOX MAIN HOLDS AGAIN (477 T183; lane-324, 2026-12-08): `origin/main` holds a change's box where its landing
-/// put it, and the chain's filing and that change re-picked onto it append the box at the file's end - git's clean text merge laid
-/// 484 T27 twice and spec-lint refused the batch. The change's copy is still made (its subject kept, read as its change), the box
-/// once.
+// A HOLD-OUT LAYS NO BOX MAIN HOLDS AGAIN (477 T183; lane-324, 2026-12-08): `origin/main` holds a change's box where its landing
+// put it, and the chain's filing and that change re-picked onto it append the box at the file's end - git's clean text merge laid
+// 484 T27 twice and spec-lint refused the batch. The change's copy is still made (its subject kept, read as its change), the box
+// once.
 #[test]
 fn a_hold_out_lays_no_box_main_already_holds_again() {
     let w = world("lane-red-hold-out-box");
@@ -262,8 +262,8 @@ fn a_hold_out_lays_no_box_main_already_holds_again() {
     assert_eq!(subject(&tip), subject(&change));
 }
 
-/// The tasks.md of T183's hold-out case: `[b0, main, filing, change]` - `main` holds T27 mid-file, and `filing` (T26 appended at
-/// `b0`) then `change` (T27 appended after it), picked onto `main`, are git's clean merge laying T27 at the end again.
+// The tasks.md of T183's hold-out case: `[b0, main, filing, change]` - `main` holds T27 mid-file, and `filing` (T26 appended at
+// `b0`) then `change` (T27 appended after it), picked onto `main`, are git's clean merge laying T27 at the end again.
 fn boxed_twice(w: &World) -> [String; 4] {
     let rel = "specs/461-x/tasks.md";
     git(&w.root, &["checkout", "-q", "--detach", &w.base]);
@@ -281,15 +281,15 @@ fn boxed_twice(w: &World) -> [String; 4] {
     [b0, main, filing, change]
 }
 
-/// T27's count in `rel` at batch `id`'s candidate ref.
+// T27's count in `rel` at batch `id`'s candidate ref.
 fn t27_at(w: &World, id: &str) -> usize {
     let tip = git(&w.root, &["rev-parse", &ref_of(id)]);
     let text = git(&w.root, &["show", &format!("{tip}:specs/461-x/tasks.md")]);
     text.matches("T27").count()
 }
 
-/// AN EJECTION TAKEN OUT OF THE CANDIDATE LAYS NO BOX THE CANDIDATE HOLDS AGAIN (477 T186): `take_out`'s pick of the commits the
-/// ejection made, onto a candidate holding T27 mid-file, goes through `land`'s `pick_copy` as the hold-out's does (477 T183).
+// AN EJECTION TAKEN OUT OF THE CANDIDATE LAYS NO BOX THE CANDIDATE HOLDS AGAIN (477 T186): `take_out`'s pick of the commits the
+// ejection made, onto a candidate holding T27 mid-file, goes through `land`'s `pick_copy` as the hold-out's does (477 T183).
 #[test]
 fn an_ejection_s_pick_onto_the_candidate_lays_no_box_it_holds_again() {
     let w = world("lane-red-onto-box");
@@ -307,8 +307,8 @@ fn an_ejection_s_pick_onto_the_candidate_lays_no_box_it_holds_again() {
     assert_eq!(t27_at(&w, "lane-6"), 1);
 }
 
-/// A CUT'S CANDIDATE TAKES AN EJECTION AGAIN LAYING NO BOX THE CUT HOLDS (477 T186): `retake`'s pick of a revert line's `commits`
-/// at a cut holding T27 mid-file goes through `land`'s `pick_copy`.
+// A CUT'S CANDIDATE TAKES AN EJECTION AGAIN LAYING NO BOX THE CUT HOLDS (477 T186): `retake`'s pick of a revert line's `commits`
+// at a cut holding T27 mid-file goes through `land`'s `pick_copy`.
 #[test]
 fn an_ejection_taken_again_at_the_cut_lays_no_box_it_holds_again() {
     let w = world("lane-red-reform-box");
@@ -406,7 +406,7 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
 }
 
-/// A red merge's [`Redden`] of `units`.
+// A red merge's [`Redden`] of `units`.
 fn red_of(units: &[&str]) -> Redden {
     Redden {
         n: 1,
@@ -606,8 +606,8 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
     assert!(named, "{said}");
 }
 
-/// 464 T133: a prefix brought onto main where main's tick and the prefix's each numbered an archive part alike - the merge stopped on
-/// the archive's index and note alone - is finished by the archive's rule, the prefix's part renumbered after main's.
+// 464 T133: a prefix brought onto main where main's tick and the prefix's each numbered an archive part alike - the merge stopped on
+// the archive's index and note alone - is finished by the archive's rule, the prefix's part renumbered after main's.
 #[test]
 fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
     let dir = l7r_shared::tempdir::TempDir::new("lane-red-archive");
@@ -643,8 +643,8 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
     assert_eq!(git(&root, &["rev-parse", "HEAD^1"]), tip);
 }
 
-/// THE FIX-UP PICKED AGAIN (468 T110, T119, [`repick`]): clean where nothing below it moved; past a revert of `e`, or any change it
-/// edits that HEAD lacks, its stop on that file taken as HEAD has it; a commit refused leaves the tree where it was.
+// THE FIX-UP PICKED AGAIN (468 T110, T119, [`repick`]): clean where nothing below it moved; past a revert of `e`, or any change it
+// edits that HEAD lacks, its stop on that file taken as HEAD has it; a commit refused leaves the tree where it was.
 #[test]
 fn the_fix_up_picked_again_takes_its_stops_as_head_has_them() {
     let w = world("lane-red-repick");
@@ -666,7 +666,7 @@ fn the_fix_up_picked_again_takes_its_stops_as_head_has_them() {
     std::fs::remove_file(&hook).unwrap();
 }
 
-/// Ten numbered lines, line 1 and line 9 as given.
+// Ten numbered lines, line 1 and line 9 as given.
 fn ten(one: &str, nine: &str) -> String {
     (1..=10)
         .map(|i| match i {
@@ -677,8 +677,8 @@ fn ten(one: &str, nine: &str) -> String {
         .collect()
 }
 
-/// THE FIX-UP TAKEN HUNK BY HUNK (468 T119, lane-125, `hunks`): of a file both changed, the fix-up's hunk HEAD's side does not
-/// touch rides and the conflicting one is HEAD's; a file both added, and one the fix-up deleted that HEAD changed, stay HEAD's.
+// THE FIX-UP TAKEN HUNK BY HUNK (468 T119, lane-125, `hunks`): of a file both changed, the fix-up's hunk HEAD's side does not
+// touch rides and the conflicting one is HEAD's; a file both added, and one the fix-up deleted that HEAD changed, stay HEAD's.
 #[test]
 fn the_fix_up_rides_with_each_hunk_that_applies() {
     let w = world("lane-red-hunks");
@@ -710,8 +710,8 @@ fn the_fix_up_rides_with_each_hunk_that_applies() {
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
 
-/// A crate's file, its fix-up mending lines 1 and 9 where the set rewrote line 9 (lane-127's r181 at red.rs: its signature's hunk
-/// rode, the `let` lines' did not), and the tree's `make rust-compiles` as `rule` gives it: the fix-up's sha, and the set's.
+// A crate's file, its fix-up mending lines 1 and 9 where the set rewrote line 9 (lane-127's r181 at red.rs: its signature's hunk
+// rode, the `let` lines' did not), and the tree's `make rust-compiles` as `rule` gives it: the fix-up's sha, and the set's.
 fn crate_carry(w: &World, rule: &str) -> (String, String) {
     reset(w, &w.y);
     put(&w.root, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
@@ -735,9 +735,9 @@ fn crate_carry(w: &World, rule: &str) -> (String, String) {
     (fix, git(&w.root, &["rev-parse", "HEAD"]))
 }
 
-/// 468 T124 (lane-127, repair r182): a fix-up taken hunk by hunk that does not compile is not committed - the tree back at the set,
-/// clean, the carry false (the fix-up dropped, code 1, never a red blamed on a change or main); one that compiles rides, its crates
-/// checked once each.
+// 468 T124 (lane-127, repair r182): a fix-up taken hunk by hunk that does not compile is not committed - the tree back at the set,
+// clean, the carry false (the fix-up dropped, code 1, never a red blamed on a change or main); one that compiles rides, its crates
+// checked once each.
 #[test]
 fn a_fix_up_taken_hunk_by_hunk_that_does_not_compile_is_not_carried() {
     let w = world("lane-red-hunks-build");

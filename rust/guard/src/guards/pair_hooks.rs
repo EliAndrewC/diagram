@@ -1,15 +1,15 @@
-//! PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_OWED_ON_OCCASION`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `GLYPH_CHECK_HOURLY`, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `PORT_DEFERRED_REVIEWS_RECORDED`
-//!
-//! `pair-hooks` (feature 151; ported from `scripts/hooks/pair-hooks.sh`, feature 449 T006): THE GATE AND THE INDEPENDENT REVIEW RUN
-//! TOGETHER, OR NEITHER RUNS. A gate invocation runs as typed, its engine key recorded; a review check's dispatch is held to one unit
-//! an agent, a decided plan, a glyph unit's hour, its prerequisites, the round cap and a green gate for the content it reviews; the
-//! step-back refuses both past its hour; a turn may not end with a refused dispatch never re-sent. The reasons behind each rule
-//! stand in the shell's comments, kept in git history; the refusals' words are the shell's.
-//!
-//! Plan T006's decisions: (a) the tools it consults - the plan gate, the gate stamp, `make engine-key` - stay theirs, asked by path; the
-//! checkpoint and the review lookups (`l7r-gate reviews`, feature 449 T89) are the gate binary's, asked by command as the plan gate is
-//! (the gate crate depends on this one, not the reverse), and the arbiter is in-process (T86); a plain Bash call asks none;
-//! (b) the engine key is asked only on the branches that read it; (c) its own state is in-process (`state`).
+// PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_OWED_ON_OCCASION`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `GLYPH_CHECK_HOURLY`, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `PORT_DEFERRED_REVIEWS_RECORDED`
+//
+// `pair-hooks` (feature 151; ported from `scripts/hooks/pair-hooks.sh`, feature 449 T006): THE GATE AND THE INDEPENDENT REVIEW RUN
+// TOGETHER, OR NEITHER RUNS. A gate invocation runs as typed, its engine key recorded; a review check's dispatch is held to one unit
+// an agent, a decided plan, a glyph unit's hour, its prerequisites, the round cap and a green gate for the content it reviews; the
+// step-back refuses both past its hour; a turn may not end with a refused dispatch never re-sent. The reasons behind each rule
+// stand in the shell's comments, kept in git history; the refusals' words are the shell's.
+//
+// Plan T006's decisions: (a) the tools it consults - the plan gate, the gate stamp, `make engine-key` - stay theirs, asked by path; the
+// checkpoint and the review lookups (`l7r-gate reviews`, feature 449 T89) are the gate binary's, asked by command as the plan gate is
+// (the gate crate depends on this one, not the reverse), and the arbiter is in-process (T86); a plain Bash call asks none;
+// (b) the engine key is asked only on the branches that read it; (c) its own state is in-process (`state`).
 
 pub mod dropped;
 pub(crate) mod review;
@@ -23,7 +23,7 @@ use crate::protocol::{Answer, Event, Guard};
 use crate::shared::log::{self, Entry};
 use crate::shared::session::Session;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "pair-hooks",
     events: &["PreToolUse", "Stop"],
@@ -31,7 +31,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The five review checks, each owed on its occasion (feature 294).
+// The five review checks, each owed on its occasion (feature 294).
 pub(crate) const REVIEW_AGENTS: [&str; 5] = [
     "settlement-review",
     "building-review",
@@ -40,13 +40,13 @@ pub(crate) const REVIEW_AGENTS: [&str; 5] = [
     "fix-check",
 ];
 
-/// What one decision reads: the hook input, the session, the clone it judges and the tree the guard runs from.
+// What one decision reads: the hook input, the session, the clone it judges and the tree the guard runs from.
 pub(crate) struct Ctx<'a> {
     pub event: &'a Event,
     pub session: &'a Session,
     pub clone: PathBuf,
     pub tree: PathBuf,
-    /// No clone resolved and the shell's tree is main's (feature 231's amendment): said in the refusal that judges it.
+    // No clone resolved and the shell's tree is main's (feature 231's amendment): said in the refusal that judges it.
     pub fell_back: bool,
 }
 
@@ -60,7 +60,7 @@ impl Ctx<'_> {
             .unwrap_or("")
     }
 
-    /// Record a firing under the shell's name for this guard, `pair`.
+    // Record a firing under the shell's name for this guard, `pair`.
     pub fn log(&self, event: &str, detail: &str, rule: &str) {
         let _ = log::write(&Entry {
             guard: "pair",
@@ -74,26 +74,26 @@ impl Ctx<'_> {
     }
 }
 
-/// `l7r-gate reviews <args>` from the guard's tree (feature 449 T89): the review lookups, the glyph hour and the checkpoint.
+// `l7r-gate reviews <args>` from the guard's tree (feature 449 T89): the review lookups, the glyph hour and the checkpoint.
 pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> crate::shared::tool::Said {
     let mut all = vec!["reviews"];
     all.extend_from_slice(args);
     gate(cx, &all)
 }
 
-/// `l7r-gate <args>` from the guard's tree, its walk shared with the process's other gate calls (451 T494, `tool::ask_gate`).
+// `l7r-gate <args>` from the guard's tree, its walk shared with the process's other gate calls (451 T494, `tool::ask_gate`).
 pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> crate::shared::tool::Said {
     let script = cx.tree.join("scripts/gates/l7r-gate.sh");
     crate::shared::tool::ask_gate(&cx.clone, &script, args, "")
 }
 
-/// The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
+// The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
 fn tree(seam: Option<String>, cwd: &Path) -> PathBuf {
     seam.map_or_else(|| cwd.to_path_buf(), PathBuf::from)
 }
 
-/// THIS SESSION'S CLONE, the work tree `cwd` stands in only when none resolves (`find_root`, features 204 and 231), and whether that
-/// fell back onto main's tree.
+// THIS SESSION'S CLONE, the work tree `cwd` stands in only when none resolves (`find_root`, features 204 and 231), and whether that
+// fell back onto main's tree.
 fn find_root(session: &Session, cwd: &Path) -> Option<(PathBuf, bool)> {
     if let Some(c) = session.clone_dir().filter(|c| c.join(".git").exists()) {
         return Some((c.to_path_buf(), false));
@@ -106,8 +106,8 @@ fn find_root(session: &Session, cwd: &Path) -> Option<(PathBuf, bool)> {
     Some((top, main))
 }
 
-/// Whether the work tree `top` is main's: in the develop branch layout (463 T020, FR-008) the layout resolver's main checkout,
-/// whether or not a `.clones/` stands in it; in today's shape a tree outside `.clones/` that holds one, as before.
+// Whether the work tree `top` is main's: in the develop branch layout (463 T020, FR-008) the layout resolver's main checkout,
+// whether or not a `.clones/` stands in it; in today's shape a tree outside `.clones/` that holds one, as before.
 fn is_main(top: &Path) -> bool {
     use crate::shared::layout::{Layout, Shape};
     match Layout::of(top).filter(|l| l.shape() == Shape::Layout) {
@@ -121,7 +121,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     resolved(event, session, &cwd, std::env::var("L7R_GUARD_TREE").ok())
 }
 
-/// The verdict where the hook runs in `cwd` with the tree `seam` names: none where no clone resolves.
+// The verdict where the hook runs in `cwd` with the tree `seam` names: none where no clone resolves.
 fn resolved(event: &Event, session: &Session, cwd: &Path, seam: Option<String>) -> Vec<Answer> {
     find_root(session, cwd).map_or_else(Vec::new, |(clone, fell_back)| {
         judge(&Ctx {
@@ -134,7 +134,7 @@ fn resolved(event: &Event, session: &Session, cwd: &Path, seam: Option<String>) 
     })
 }
 
-/// The verdict on one event, its clone and tree resolved.
+// The verdict on one event, its clone and tree resolved.
 fn judge(cx: &Ctx) -> Vec<Answer> {
     if cx.event.name == "Stop" {
         return stop(cx);
@@ -142,8 +142,8 @@ fn judge(cx: &Ctx) -> Vec<Answer> {
     pretool(cx)
 }
 
-/// An INVOCATION of the gate, not a mention of one (`is_gate_invocation`): `done` among the targets `shared::make::invoked` reads (feature
-/// 451 D1 - its own pattern took `echo make done` for the gate and missed a shell's `-c` string), a dry run excepted.
+// An INVOCATION of the gate, not a mention of one (`is_gate_invocation`): `done` among the targets `shared::make::invoked` reads (feature
+// 451 D1 - its own pattern took `echo make done` for the gate and missed a shell's `-c` string), a dry run excepted.
 #[must_use]
 pub fn is_gate_invocation(cmd: &str) -> bool {
     use crate::shared::shape::{strip_heredocs, strip_quotes};
@@ -209,7 +209,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     Vec::new()
 }
 
-/// A turn may not END with a refused dispatch never re-sent (feature 375; `dropped.rs`), and it asks no review lookup.
+// A turn may not END with a refused dispatch never re-sent (feature 375; `dropped.rs`), and it asks no review lookup.
 fn stop(cx: &Ctx) -> Vec<Answer> {
     let Some(why) = dropped::refusal_for(&cx.clone, &cx.event.input) else {
         return Vec::new();

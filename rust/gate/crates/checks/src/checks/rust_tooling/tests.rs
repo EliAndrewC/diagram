@@ -1,4 +1,4 @@
-//! Every reader of source and every Python-only recipe has its row.
+// Every reader of source and every Python-only recipe has its row.
 
 use super::super::tests::{commit, put, repo};
 use super::{cli, fnmatches, keys, problems, tool_targets, unproven, INVENTORY};
@@ -9,10 +9,10 @@ fn say(dir: &std::path::Path) -> Vec<String> {
     problems(dir)
 }
 
-/// One repository for every kind (feature 449 T167: a repository and two commits a kind took 230 ms against FR-008's tenth of a
-/// second). The check lists the index (`ls-files`) and reads each listed file from disk, and the inventory under `dev/` is never a
-/// reader, so `scripts/x.py` staged once is what each kind's two commits gave it: each kind is its text written there, its row added
-/// and taken away again.
+// One repository for every kind (feature 449 T167: a repository and two commits a kind took 230 ms against FR-008's tenth of a
+// second). The check lists the index (`ls-files`) and reads each listed file from disk, and the inventory under `dev/` is never a
+// reader, so `scripts/x.py` staged once is what each kind's two commits gave it: each kind is its text written there, its row added
+// and taken away again.
 #[test]
 fn a_reader_of_each_kind_with_no_row_fails_and_a_row_clears_it() {
     let dir = repo("reader");
@@ -136,9 +136,9 @@ fn no_inventory_names_nothing_and_the_command_line_says_how_to_add_a_row() {
     );
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the check's detector over the live repository's tracked files, which must find
-/// a real reader of source (`tests/hooks/test-make-only-hooks.sh`'s `*.rs` find, pinned since feature 449 T247 deleted
-/// `scripts/gates/codeid.py`, the reader pinned before); its time grows with the tree, held by SC-003's suite total, not the bar.
+// FR-008's one end-to-end test (ask:449-T167-realtree): the check's detector over the live repository's tracked files, which must find
+// a real reader of source (`tests/hooks/test-make-only-hooks.sh`'s `*.rs` find, pinned since feature 449 T247 deleted
+// `scripts/gates/codeid.py`, the reader pinned before); its time grows with the tree, held by SC-003's suite total, not the bar.
 #[test]
 fn the_detector_finds_a_real_reader_on_the_real_tree() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

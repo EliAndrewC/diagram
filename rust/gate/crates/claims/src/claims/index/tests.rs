@@ -1,4 +1,4 @@
-//! What a tree owes: each reason a claim is owed, the moved rows, the live rows, a unit's source span and body.
+// What a tree owes: each reason a claim is owed, the moved rows, the live rows, a unit's source span and body.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -311,7 +311,7 @@ fn a_key_with_no_unit_moves_nowhere_and_a_page_with_no_rests_is_triaged() {
     assert_eq!(due[0].1, "triage");
 }
 
-/// 0027 as `off_the_dike`'s account cites it, a page its backing never names.
+// 0027 as `off_the_dike`'s account cites it, a page its backing never names.
 const DIKES: &str = "research/questions/0027-polder-dikes.drawing.html";
 
 #[test]
@@ -353,7 +353,7 @@ fn an_edit_of_a_page_a_claim_cites_only_in_its_account_owes_the_claim() {
 
 const MAG: &str = "research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html";
 const WELLS: &str = "research/questions/0196-communal-wells-ido.drawing.html";
-/// The 12 claims 451 T192's sample named: label, class, drawing page, the item named.
+// The 12 claims 451 T192's sample named: label, class, drawing page, the item named.
 const SAMPLE: [(&str, &str, &str, &str); 12] = [
     (
         "divider gate on the axis",
@@ -429,9 +429,9 @@ const SAMPLE: [(&str, &str, &str, &str); 12] = [
     ),
 ];
 
-/// Feature 451 T204: the 12 claims 451 T192's sample named (10 doc sections, 2 Rust items; GUESS or DEVIATION on the drawing pages of
-/// 0090 and 0196), each recorded before it named its item, so the stored claim holds its class word: naming the item, the class kept,
-/// owes nothing, where all 12 owed `code changed`; the class changed with the naming, or the account, still owes.
+// Feature 451 T204: the 12 claims 451 T192's sample named (10 doc sections, 2 Rust items; GUESS or DEVIATION on the drawing pages of
+// 0090 and 0196), each recorded before it named its item, so the stored claim holds its class word: naming the item, the class kept,
+// owes nothing, where all 12 owed `code changed`; the class changed with the naming, or the account, still owes.
 #[test]
 fn naming_the_item_of_a_classed_claim_owes_nothing() {
     let root = fixture("claims-index-relabel");
@@ -481,9 +481,9 @@ fn naming_the_item_of_a_classed_claim_owes_nothing() {
     }
 }
 
-/// Feature 451 T213 (the cascade test's T400 miss, `emit.rs::grounds#office front, residence rear`): a MISLABELED claim whose body is
-/// unchanged passes as relabeled only where its backing alone changed - the class or the question cited, its account kept; an account
-/// restated with the relabel is owed its check, as any claim's would be. A row storing no claim is no relabel.
+// Feature 451 T213 (the cascade test's T400 miss, `emit.rs::grounds#office front, residence rear`): a MISLABELED claim whose body is
+// unchanged passes as relabeled only where its backing alone changed - the class or the question cited, its account kept; an account
+// restated with the relabel is owed its check, as any claim's would be. A row storing no claim is no relabel.
 #[test]
 fn a_mislabeled_claim_s_restated_account_is_owed() {
     let root = fixture("claims-index-relabel");
@@ -525,10 +525,10 @@ fn a_mislabeled_claim_s_restated_account_is_owed() {
     assert!(!relabeled_only(&bare, &r, &root).unwrap());
 }
 
-/// Feature 451 T221 (the shrine-tree trio and `audit/palette.rs`, `make claims-report` of 2026-11-24: four MISLABELED lines printed
-/// beside `owed 0`, each claim corrected since its verdict). A finding's row keeps the claim as it was said, class word and all, and its
-/// unit's claim labels: a relabel the fingerprint cannot see - a claim on a tagged item drops its class word - answers its MISLABELED
-/// verdict, a unit that gained a claim since owes the finding again, and a MISLABELED claim that only named its item stands.
+// Feature 451 T221 (the shrine-tree trio and `audit/palette.rs`, `make claims-report` of 2026-11-24: four MISLABELED lines printed
+// beside `owed 0`, each claim corrected since its verdict). A finding's row keeps the claim as it was said, class word and all, and its
+// unit's claim labels: a relabel the fingerprint cannot see - a claim on a tagged item drops its class word - answers its MISLABELED
+// verdict, a unit that gained a claim since owes the finding again, and a MISLABELED claim that only named its item stands.
 #[test]
 fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
     let root = fixture("claims-index-relabel");

@@ -1,9 +1,9 @@
-//! PROCESS: `EVERYTHING_RUNS_THROUGH_MAKE`, `WHO_MAY_WRITE_WHERE`
-//! `make-only-hooks` (feature 127; features 164, 212, 385, 444; ported from the shell of the same name and the deciding half of `lib/hm_make.py`, feature 449 T028): EVERY OPERATION GOES THROUGH ITS MAKE
-//! TARGET, so an expensive run can ask whether the cheap one would do first. An engine entry point, a bare cargo or a replacement's binary, a foreign makefile, an inline override and a guard file
-//! written from the shell are refused; an entry point a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a reason is the escape. The bare-pytest branch
-//! (refused, or a targeted run rewritten to `make test-file`) left with pytest and its targets (feature 449 T213); with it went T214's defect, a pytest MENTION in a
-//! quoted `python3 -c` program refused as a run.
+// PROCESS: `EVERYTHING_RUNS_THROUGH_MAKE`, `WHO_MAY_WRITE_WHERE`
+// `make-only-hooks` (feature 127; features 164, 212, 385, 444; ported from the shell of the same name and the deciding half of `lib/hm_make.py`, feature 449 T028): EVERY OPERATION GOES THROUGH ITS MAKE
+// TARGET, so an expensive run can ask whether the cheap one would do first. An engine entry point, a bare cargo or a replacement's binary, a foreign makefile, an inline override and a guard file
+// written from the shell are refused; an entry point a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a reason is the escape. The bare-pytest branch
+// (refused, or a targeted run rewritten to `make test-file`) left with pytest and its targets (feature 449 T213); with it went T214's defect, a pytest MENTION in a
+// quoted `python3 -c` program refused as a run.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -24,7 +24,7 @@ use crate::shared::tree::{walk_scripts, Target, Walk};
 
 pub(crate) mod interp;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "make-only-hooks",
     events: &["PreToolUse"],
@@ -32,12 +32,12 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The guard files by name, for the patterns over a command's text; T229 added the guards' own sources (every file there but a test file),
-/// 451 T169 the hook entries' launcher `l7r-hook`. The dispatcher and the launcher are whole names: a word or a dash before
-/// `l7r-guard.sh` made the dispatcher's suite `tests/hooks/test-l7r-guard.sh` a guard file (observed 2026-11-23, T169's own suite edit).
+// The guard files by name, for the patterns over a command's text; T229 added the guards' own sources (every file there but a test file),
+// 451 T169 the hook entries' launcher `l7r-hook`. The dispatcher and the launcher are whole names: a word or a dash before
+// `l7r-guard.sh` made the dispatcher's suite `tests/hooks/test-l7r-guard.sh` a guard file (observed 2026-11-23, T169's own suite edit).
 const GUARD_FILE: &str = r"[\w./-]*(?:Makefile|[\w-]*-hooks\.sh|settings\.json|tests/rolls\.py|docs/settings/(?:switches|work-budget)\.json|rust/guard/(?:shared/)?src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:shared/)?Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
-/// The names a command must hold before its writes are resolved: each guard file's last part, so a `cd` into its directory still
-/// names it (T227: `cd dev && cat > switches.json` held none of the old list, which had `tests/rolls.py` and no `dev/` file).
+// The names a command must hold before its writes are resolved: each guard file's last part, so a `cd` into its directory still
+// names it (T227: `cd dev && cat > switches.json` held none of the old list, which had `tests/rolls.py` and no `dev/` file).
 const GUARD_NAMES: [&str; 6] = [
     "Makefile",
     "-hooks.sh",
@@ -46,9 +46,9 @@ const GUARD_NAMES: [&str; 6] = [
     "switches.json",
     "work-budget.json",
 ];
-/// What else makes a command worth walking (T229): the guards' own sources, whose names are a directory and a script, not a suffix. They
-/// never "clear" a write by its name the way `GUARD_NAMES` do - a `.rs` overrules a pattern only where the walk placed it in scratch,
-/// for its own statement (451 T87). `l7r-hook` (451 T169) is the launcher's whole name, distinct enough to screen by.
+// What else makes a command worth walking (T229): the guards' own sources, whose names are a directory and a script, not a suffix. They
+// never "clear" a write by its name the way `GUARD_NAMES` do - a `.rs` overrules a pattern only where the walk placed it in scratch,
+// for its own statement (451 T87). `l7r-hook` (451 T169) is the launcher's whole name, distinct enough to screen by.
 const SOURCE_NAMES: [&str; 5] = [
     "guard/src",
     "shared/src",
@@ -56,7 +56,7 @@ const SOURCE_NAMES: [&str; 5] = [
     "l7r-guard.sh",
     "l7r-hook",
 ];
-/// The tools that change a file's mode, times or directory but never its text: a guard file `chmod +x`ed is not rewritten.
+// The tools that change a file's mode, times or directory but never its text: a guard file `chmod +x`ed is not rewritten.
 const NOT_TEXT: [&str; 5] = ["chmod", "chown", "touch", "mkdir", "rmdir"];
 const SUITE_NAME: &str = "<a-suite>";
 
@@ -104,7 +104,7 @@ lazy!(
     RUSTFMT_INFO,
     r"(?:\S*/)?rustfmt\s+(?:--version|-V|--help|-h)(?=\s*(?:$|[;&|\n)]))"
 );
-/// The replacement binaries, by name.
+// The replacement binaries, by name.
 const BINARIES: &str =
     r"(?:l7r-guard|l7r-gate|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?![\w.-])";
 // a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing (467 T26); a whole `$(...)` is a
@@ -140,8 +140,8 @@ lazy!(RUN_LINE, r"^\$\(RUN\)\.([\w.]+)\s*(.*)$");
 lazy!(LABEL_MODULE, r"-m\s+(l7r\.diagram\.[\w.]+)");
 lazy!(LABEL_TARGET, r"\bmake\s+([a-z][\w-]*(?:\s+[A-Z_]+=\S*)*)");
 
-/// The patterns over the text, for what the shell walk cannot see (a write inside `find -exec`, a loop's body); a name ends at a
-/// space, the end, or a separator - `do sed -i s/a/b/ Makefile; done` once passed for its `;` (T227).
+// The patterns over the text, for what the shell walk cannot see (a write inside `find -exec`, a loop's body); a name ends at a
+// space, the end, or a separator - `do sed -i s/a/b/ Makefile; done` once passed for its `;` (T227).
 static SHELL_WRITES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     [
         re(&format!(r"(?<![-\w])>>?\s*{GUARD_FILE}(?:[\s;&|)]|$)")),
@@ -166,7 +166,7 @@ static BINDS: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     ]
 });
 
-/// A name bound to a guard path, and that same name writing: proximity tied by the variable.
+// A name bound to a guard path, and that same name writing: proximity tied by the variable.
 fn write_via_name(raw: &str) -> bool {
     BINDS
         .iter()
@@ -187,7 +187,7 @@ fn write_via_name(raw: &str) -> bool {
         })
 }
 
-/// The variable one make invocation assigns twice, else "".
+// The variable one make invocation assigns twice, else "".
 fn doubled_var(clean: &str) -> String {
     for m in MAKE_ARGS.captures_iter(clean).map_while(Result::ok) {
         let mut seen = Vec::new();
@@ -215,8 +215,8 @@ fn replace_suites(text: &str) -> String {
     out + &text[from..]
 }
 
-/// `cmd` with its body gone when the whole call is one storing `cat` or `tee` (the shape `STORED_HEREDOC` closes, and the terminator as bash reads it): text being stored names a guard without writing
-/// one, and no other command in the call can run it (T029's constitution XIV fix; the round arbiter on `ask:449-T029-stored`).
+// `cmd` with its body gone when the whole call is one storing `cat` or `tee` (the shape `STORED_HEREDOC` closes, and the terminator as bash reads it): text being stored names a guard without writing
+// one, and no other command in the call can run it (T029's constitution XIV fix; the round arbiter on `ask:449-T029-stored`).
 fn without_stored_text(cmd: &str) -> String {
     let Ok(Some(m)) = STORED_HEREDOC.captures(cmd) else {
         return cmd.to_owned();
@@ -241,16 +241,16 @@ fn without_stored_text(cmd: &str) -> String {
     format!("{}{}", &cmd[..start], &cmd[end..])
 }
 
-/// The verdict of a command whose working directory is not known: its relative paths are read from `/`, so a path's own parts
-/// (`docs/settings/switches.json`, `cd dev && ... switches.json`) still name the file. The tests' and the refusal corpus's entry; a live call
-/// knows its directory and goes through `classify_at`.
+// The verdict of a command whose working directory is not known: its relative paths are read from `/`, so a path's own parts
+// (`docs/settings/switches.json`, `cd dev && ... switches.json`) still name the file. The tests' and the refusal corpus's entry; a live call
+// knows its directory and goes through `classify_at`.
 #[cfg(test)]
 pub(crate) fn classify(cmd: &str) -> String {
     classify_at(cmd, "/")
 }
 
-/// Whether a Python program the command runs that writes - from a script file among them - names a guard file in its text
-/// (`names`), so a command naming none in its own text is still judged (467 T02).
+// Whether a Python program the command runs that writes - from a script file among them - names a guard file in its text
+// (`names`), so a command naming none in its own text is still judged (467 T02).
 fn script_names(cmd: &str, here: &str, names: &dyn Fn(&str) -> bool) -> bool {
     let home = std::env::var("HOME").unwrap_or_default();
     walk_scripts(cmd, Some(here), "", &home)
@@ -259,13 +259,13 @@ fn script_names(cmd: &str, here: &str, names: &dyn Fn(&str) -> bool) -> bool {
         .any(|t| t.program.as_deref().is_some_and(names))
 }
 
-/// What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through its own
-/// `cd`s - judged by THE guard file list (`guard_file_hooks::held`): (a write lands on a guard file, a write named like one lands
-/// on a file that is not one, the programs whose guard files' names all land in scratch). The walk reads a command at its head, so the
-/// patterns over the text still judge what it cannot see (`find -exec sed -i`); the second answer is what lets it overrule them - a
-/// `settings.json` in a scratch directory, a suite written after a `cd` into `tests/hooks` (T227), a guard file's name written in
-/// scratch (451 T87) - and the third the programs it read, each marked where its guard files' names all land in scratch, which the
-/// Python patterns no longer read (the rest they read as code alone, 467 T11).
+// What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through its own
+// `cd`s - judged by THE guard file list (`guard_file_hooks::held`): (a write lands on a guard file, a write named like one lands
+// on a file that is not one, the programs whose guard files' names all land in scratch). The walk reads a command at its head, so the
+// patterns over the text still judge what it cannot see (`find -exec sed -i`); the second answer is what lets it overrule them - a
+// `settings.json` in a scratch directory, a suite written after a `cd` into `tests/hooks` (T227), a guard file's name written in
+// scratch (451 T87) - and the third the programs it read, each marked where its guard files' names all land in scratch, which the
+// Python patterns no longer read (the rest they read as code alone, 467 T11).
 fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
     let home = std::env::var("HOME").unwrap_or_default();
     // the judged walk (451 T33): a Python program run from stdin that writes is a write where the shell stands, as a `-c` one is,
@@ -320,14 +320,14 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
     (on_guard, scratch_hits_placed(&c, &targets, kept), programs)
 }
 
-/// Whether each hit of the text patterns in `c` (the command, its quotes and heredoc bodies blanked) is a write the walk placed in
-/// scratch (451 T87): the hit's statement, its stretch of `c` between two separators, pairs with a segment of the walk whose writes
-/// all landed on no guard file, one of them a guard file's name, and with no segment that is not so. A segment pairs with a statement
-/// whose words, quotes dropped, it holds in order under the same head, so however the walk renders a quoted word (kept, `''`) they
-/// pair; a hit the walk did not see (an `xargs`'s, a `find -exec`'s) or could not place (`$F/Makefile`) pairs with none freed. A
-/// name like a guard file's on a file that is none (a `GUARD_NAMES` suffix, not `named`: `web/settings.json`) frees its segment too
-/// (467 T09, once a clear of the whole command), even where `kept` (a `CDPATH`, a `worktree add`) holds a guard file's name in
-/// scratch to HEAD's reading.
+// Whether each hit of the text patterns in `c` (the command, its quotes and heredoc bodies blanked) is a write the walk placed in
+// scratch (451 T87): the hit's statement, its stretch of `c` between two separators, pairs with a segment of the walk whose writes
+// all landed on no guard file, one of them a guard file's name, and with no segment that is not so. A segment pairs with a statement
+// whose words, quotes dropped, it holds in order under the same head, so however the walk renders a quoted word (kept, `''`) they
+// pair; a hit the walk did not see (an `xargs`'s, a `find -exec`'s) or could not place (`$F/Makefile`) pairs with none freed. A
+// name like a guard file's on a file that is none (a `GUARD_NAMES` suffix, not `named`: `web/settings.json`) frees its segment too
+// (467 T09, once a clear of the whole command), even where `kept` (a `CDPATH`, a `worktree add`) holds a guard file's name in
+// scratch to HEAD's reading.
 fn scratch_hits_placed(c: &str, targets: &[Target], kept: bool) -> bool {
     let like = |p: &str| !named(p) && GUARD_NAMES.iter().any(|n| p.ends_with(n));
     let mut segments: Vec<(&str, bool, bool)> = Vec::new();
@@ -362,8 +362,8 @@ fn scratch_hits_placed(c: &str, targets: &[Target], kept: bool) -> bool {
         })
 }
 
-/// The stretch of `c` holding byte `at`, between two separators - `;`, a newline, `|`, `(`, `)`, a backquote, an `&` that is no
-/// redirect's (`2>&1`, and an `&>`'s, its command's as the walk reads it since 451 T433) - as byte offsets.
+// The stretch of `c` holding byte `at`, between two separators - `;`, a newline, `|`, `(`, `)`, a backquote, an `&` that is no
+// redirect's (`2>&1`, and an `&>`'s, its command's as the walk reads it since 451 T433) - as byte offsets.
 fn statement(c: &str, at: usize) -> (usize, usize) {
     let b = c.as_bytes();
     let sep = |i: usize| match b[i] {
@@ -376,14 +376,14 @@ fn statement(c: &str, at: usize) -> (usize, usize) {
     (from, to)
 }
 
-/// The shell's reserved words a statement may open with, which the walk's segment, starting at its command, does not hold.
+// The shell's reserved words a statement may open with, which the walk's segment, starting at its command, does not hold.
 const RESERVED: [&str; 10] = [
     "then", "do", "else", "elif", "if", "while", "until", "!", "{", "}",
 ];
 
-/// A statement's or a segment's words for pairing the two: each `<` and `>` a word of its own, quotes dropped, a word that was only
-/// quotes gone, a leading reserved word skipped, and a redirect to `/dev/null` or onto a descriptor (`2>&1`, `>&2`) gone with its
-/// descriptor, as the walk's segment drops them.
+// A statement's or a segment's words for pairing the two: each `<` and `>` a word of its own, quotes dropped, a word that was only
+// quotes gone, a leading reserved word skipped, and a redirect to `/dev/null` or onto a descriptor (`2>&1`, `>&2`) gone with its
+// descriptor, as the walk's segment drops them.
 fn pair_words(text: &str) -> Vec<String> {
     let spaced = text.replace('>', " > ").replace('<', " < ");
     let out: Vec<String> = spaced
@@ -421,14 +421,14 @@ fn pair_words(text: &str) -> Vec<String> {
     kept
 }
 
-/// Whether a segment's words hold a statement's, in order, under the same head.
+// Whether a segment's words hold a statement's, in order, under the same head.
 fn holds(segment: &[String], said: &[String]) -> bool {
     let mut rest = segment.iter();
     segment.first() == said.first() && said.iter().all(|w| rest.any(|s| s == w))
 }
 
-/// Whether a name `clean` binds to a binary's path is run at a command position of `text` (its quotes kept, so `"$b"` is read):
-/// `b=~/x/l7r-guard; $b --version` runs the binary its path only names (467 T26).
+// Whether a name `clean` binds to a binary's path is run at a command position of `text` (its quotes kept, so `"$b"` is read):
+// `b=~/x/l7r-guard; $b --version` runs the binary its path only names (467 T26).
 fn bound_run(clean: &str, text: &str) -> bool {
     BOUND
         .captures_iter(clean)
@@ -442,7 +442,7 @@ fn bound_run(clean: &str, text: &str) -> bool {
         })
 }
 
-/// The verdict: `ok`, the rule broken, or `make-dup-var:<name>`; `here` is where the command starts.
+// The verdict: `ok`, the rule broken, or `make-dup-var:<name>`; `here` is where the command starts.
 pub(crate) fn classify_at(cmd: &str, here: &str) -> String {
     if cmd.is_empty() {
         return "ok".to_owned();
@@ -494,9 +494,9 @@ pub(crate) fn classify_at(cmd: &str, here: &str) -> String {
     "ok".to_owned()
 }
 
-/// Whether the command writes a guard file from the shell: the walk's writes, the patterns over the text, and (451 T33) what it
-/// writes through an interpreter - a shell's body judged as a command, another's by the files it names - and a `for` loop's
-/// variable read once per word, `depth` deep.
+// Whether the command writes a guard file from the shell: the walk's writes, the patterns over the text, and (451 T33) what it
+// writes through an interpreter - a shell's body judged as a command, another's by the files it names - and a `for` loop's
+// variable read once per word, `depth` deep.
 fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
     let names = |text: &str| {
         GUARD_NAMES
@@ -544,7 +544,7 @@ fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
     shell || PY_WRITES.iter().any(|p| hit(p, &raw)) || write_via_name(&raw) || deeper()
 }
 
-/// `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.
+// `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.
 fn masked(cmd: &str) -> String {
     let blank = |text: &str, spans: Vec<(usize, usize)>| {
         let mut bytes = text.as_bytes().to_vec();
@@ -566,12 +566,12 @@ fn masked(cmd: &str) -> String {
     blank(&text, quotes)
 }
 
-/// The quoted strings `masked` blanks, each its opening and its closing quote's byte: shape's `quoted_spans`, but a quote just after
-/// `-c ` or `-c\t` opens none, the reading going on from the character after it - as the pattern it replaced, `MASK_QUOTE`
-/// (`(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1`), found them. Read by the scan (451 T113): the pattern took a backslash with the
-/// character after it or alone, so its backtracking search tried 2^n readings of the n backslashes after a quote nothing closes, and
-/// the guard gave no answer in 10 s on forty (measured 2026-11-21, the T113 plan section). A pass of the text, and one more from each
-/// quote a `-c` passes over; a test holds the two equal on every text of up to 5 pieces (`tests.rs`).
+// The quoted strings `masked` blanks, each its opening and its closing quote's byte: shape's `quoted_spans`, but a quote just after
+// `-c ` or `-c\t` opens none, the reading going on from the character after it - as the pattern it replaced, `MASK_QUOTE`
+// (`(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1`), found them. Read by the scan (451 T113): the pattern took a backslash with the
+// character after it or alone, so its backtracking search tried 2^n readings of the n backslashes after a quote nothing closes, and
+// the guard gave no answer in 10 s on forty (measured 2026-11-21, the T113 plan section). A pass of the text, and one more from each
+// quote a `-c` passes over; a test holds the two equal on every text of up to 5 pieces (`tests.rs`).
 fn mask_quotes(text: &str) -> Vec<(usize, usize)> {
     let after_dash_c =
         |at: usize| at >= 3 && matches!(&text.as_bytes()[at - 3..at], b"-c " | b"-c\t");
@@ -589,7 +589,7 @@ fn mask_quotes(text: &str) -> Vec<(usize, usize)> {
     }
 }
 
-/// The text after the invocation split at its first unquoted separator: (segment, rest).
+// The text after the invocation split at its first unquoted separator: (segment, rest).
 fn split_segment(tail: &str) -> (&str, &str) {
     let bytes = tail.as_bytes();
     let (mut i, mut quote) = (0, 0_u8);
@@ -618,7 +618,7 @@ fn split_segment(tail: &str) -> (&str, &str) {
     (tail, "")
 }
 
-/// Shell-ish word split: (raw word, its unquoted value).
+// Shell-ish word split: (raw word, its unquoted value).
 fn words(seg: &str) -> Vec<(String, String)> {
     let chars: Vec<char> = seg.chars().collect();
     let (len, mut start, mut out) = (chars.len(), 0, Vec::new());
@@ -645,7 +645,7 @@ fn words(seg: &str) -> Vec<(String, String)> {
     out
 }
 
-/// One token of a recipe's arguments.
+// One token of a recipe's arguments.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Token {
     Args,
@@ -654,7 +654,7 @@ enum Token {
     Literal(String),
 }
 
-/// Each target's recipe lines, comments left out.
+// Each target's recipe lines, comments left out.
 fn recipes(text: &str) -> Vec<(String, Vec<String>)> {
     let (mut out, mut current): (Vec<(String, Vec<String>)>, Option<usize>) = (Vec::new(), None);
     for line in text.split('\n') {
@@ -685,7 +685,7 @@ fn group(pattern: &Regex, text: &str) -> Option<String> {
 
 type Table = BTreeMap<String, Vec<(String, Vec<Token>)>>;
 
-/// Module to (target, recipe tokens) for every one-line `$(RUN).<module>` recipe.
+// Module to (target, recipe tokens) for every one-line `$(RUN).<module>` recipe.
 fn wrapped_modules(text: &str) -> Table {
     let mut out: Table = BTreeMap::new();
     for (target, lines) in recipes(text) {
@@ -724,7 +724,7 @@ fn wrapped_modules(text: &str) -> Table {
     out
 }
 
-/// The `VAR=value` assignments that reproduce `args` through `tokens`, or None.
+// The `VAR=value` assignments that reproduce `args` through `tokens`, or None.
 fn lay(args: &[String], tokens: &[Token]) -> Option<Vec<String>> {
     let (mut out, mut i) = (Vec::new(), 0);
     for token in tokens {
@@ -763,7 +763,7 @@ fn lay(args: &[String], tokens: &[Token]) -> Option<Vec<String>> {
     (i == args.len()).then_some(out)
 }
 
-/// The Makefile of the tree the command runs in, walking up from `cwd`, else this tree's own.
+// The Makefile of the tree the command runs in, walking up from `cwd`, else this tree's own.
 fn makefile_for(cwd: &str, tree: &Path) -> String {
     let start = if cwd.is_empty() {
         None
@@ -779,7 +779,7 @@ fn makefile_for(cwd: &str, tree: &Path) -> String {
     std::fs::read_to_string(found.unwrap_or_else(|| tree.join("Makefile"))).unwrap_or_default()
 }
 
-/// The make target an engine entry point becomes, or why not.
+// The make target an engine entry point becomes, or why not.
 pub(crate) fn wrapped(cmd: &str, makefile: &str) -> Result<String, String> {
     let view = masked(cmd);
     let Ok(Some(found)) = ENTRY_RUN.captures(&view) else {
@@ -845,7 +845,7 @@ fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
     vec![Answer::Rewrite(updated), Answer::Notice(context)]
 }
 
-/// What this guard needs from outside the call.
+// What this guard needs from outside the call.
 pub(crate) struct Ctx {
     pub(crate) tree: PathBuf,
     pub(crate) here: PathBuf,

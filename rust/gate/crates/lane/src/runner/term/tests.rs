@@ -1,7 +1,7 @@
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-/// Only a TERM, and only to a process leading its own group, is passed on to the group.
+// Only a TERM, and only to a process leading its own group, is passed on to the group.
 #[test]
 fn only_a_term_to_a_group_leader_reaches_the_group() {
     assert!(super::whole(15, 4242, 4242));
@@ -14,7 +14,7 @@ fn only_a_term_to_a_group_leader_reaches_the_group() {
     assert!(!ended(&std::process::id().to_string()));
 }
 
-/// Is the process `pid` gone, or a zombie no one has reaped yet?
+// Is the process `pid` gone, or a zombie no one has reaped yet?
 fn ended(pid: &str) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/stat")).map_or(true, |s| {
         s.rsplit_once(')')
@@ -22,9 +22,9 @@ fn ended(pid: &str) -> bool {
     })
 }
 
-/// A plain `kill <pid>` of a runner (464 T89): this test runs itself as a runner would stand - its own group's leader, as `setsid`
-/// starts it, the catch made, a child running in its group as `make land` does - and sends TERM to that pid alone: the child ends
-/// with it.
+// A plain `kill <pid>` of a runner (464 T89): this test runs itself as a runner would stand - its own group's leader, as `setsid`
+// starts it, the catch made, a child running in its group as `make land` does - and sends TERM to that pid alone: the child ends
+// with it.
 #[test]
 fn a_term_to_the_runner_alone_ends_its_group() {
     use std::os::unix::process::CommandExt as _;

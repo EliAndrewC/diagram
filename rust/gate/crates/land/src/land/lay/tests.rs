@@ -1,5 +1,5 @@
-//! A change laid onto another writer's text (468 T139): the three-way merge where it is clean, the inserted lines beside their line
-//! where it is not, and nothing where the change does more than insert or its place cannot be told.
+// A change laid onto another writer's text (468 T139): the three-way merge where it is clean, the inserted lines beside their line
+// where it is not, and nothing where the change does more than insert or its place cannot be told.
 
 use l7r_gate_core::ci::fixtures::scratch;
 

@@ -1,6 +1,6 @@
-//! The GM's format standards, the checked ones (feature 483 T14; spec US7 scenarios 4 and 5, FR-026, FR-027, SC-015, SC-016;
-//! plan D13): each checked rule of `docs/process/process-format.md` held by a module, and each this module holds refused on a test
-//! ident breaking it, the refusal naming the rule; an old-layout ident not read but for `no_ok_ident`.
+// The GM's format standards, the checked ones (feature 483 T14; spec US7 scenarios 4 and 5, FR-026, FR-027, SC-015, SC-016;
+// plan D13): each checked rule of `docs/process/process-format.md` held by a module, and each this module holds refused on a test
+// ident breaking it, the refusal naming the rule; an old-layout ident not read but for `no_ok_ident`.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// `NEW_RULE`, passing, with `file` of its directory replaced by `text` and its refs.json written again.
+// `NEW_RULE`, passing, with `file` of its directory replaced by `text` and its refs.json written again.
 fn with_file(name: &str, file: &str, text: &str) -> l7r_shared::tempdir::TempDir {
     let root = repo(name);
     new_ident(&root, "NEW_RULE");
@@ -19,7 +19,7 @@ fn with_file(name: &str, file: &str, text: &str) -> l7r_shared::tempdir::TempDir
     root
 }
 
-/// The run's refusals, each holding `says` and naming `rule`.
+// The run's refusals, each holding `says` and naming `rule`.
 fn refused_by(root: &Path, says: &str, rule: &str) {
     let out = run(root, &[]);
     refused(&out, says);
@@ -27,7 +27,7 @@ fn refused_by(root: &Path, says: &str, rule: &str) {
     assert!(line.contains(&format!("({STANDARDS} `{rule}`)")), "{line}");
 }
 
-/// The standards file names each checked rule once, and the check holds every one: written once, refused where it is testable.
+// The standards file names each checked rule once, and the check holds every one: written once, refused where it is testable.
 #[test]
 fn the_standards_file_s_checked_rules_are_each_held_by_the_check() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

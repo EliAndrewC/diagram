@@ -1,4 +1,4 @@
-//! The claims wait: what waiting cannot cure, the carries filed while it waits, the gate's own lint committed, the wait's bound.
+// The claims wait: what waiting cannot cure, the carries filed while it waits, the gate's own lint committed, the wait's bound.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -90,8 +90,8 @@ fn the_wait_runs_out_naming_what_still_stands() {
         .contains("land: waiting for the claims round before the push - claims-gate.sh: owed"));
 }
 
-/// The wait running out on a dirty tree, apart from the refusing gate above (feature 449 T167: the two waits in one test ran over
-/// FR-008's tenth of a second); the fixture's clock moves only when the wait sleeps.
+// The wait running out on a dirty tree, apart from the refusing gate above (feature 449 T167: the two waits in one test ran over
+// FR-008's tenth of a second); the fixture's clock moves only when the wait sleeps.
 #[test]
 fn a_passing_gate_over_a_dirty_tree_waits_on_the_tree() {
     let fx = fx("wait-dirty");

@@ -1,8 +1,8 @@
-//! Settled choices stay settled (451 T190, the GM 2026-11-23, request.md "the convergence talk"): an EDIT that puts back the words an
-//! earlier round's EDIT replaced - the A -> B -> A the event log's reversal wire names, here read off the rounds' own EDIT blocks - is
-//! refused before it is applied, unless its finding states the factual error with its evidence. Measured 2026-11-23 over the 1,670 EDIT
-//! blocks the clone's kept replies hold: 3 put back an earlier EDIT's words exactly. The looser test the round marks use (`near_reversal`,
-//! two content words back) named 17 more, most of them a factual round widening a sentence, so it marks a round and never refuses one.
+// Settled choices stay settled (451 T190, the GM 2026-11-23, request.md "the convergence talk"): an EDIT that puts back the words an
+// earlier round's EDIT replaced - the A -> B -> A the event log's reversal wire names, here read off the rounds' own EDIT blocks - is
+// refused before it is applied, unless its finding states the factual error with its evidence. Measured 2026-11-23 over the 1,670 EDIT
+// blocks the clone's kept replies hold: 3 put back an earlier EDIT's words exactly. The looser test the round marks use (`near_reversal`,
+// two content words back) named 17 more, most of them a factual round widening a sentence, so it marks a round and never refuses one.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -26,7 +26,7 @@ static EVIDENCE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// An earlier round's EDIT: its file, its old and new text, and its check.
+// An earlier round's EDIT: its file, its old and new text, and its check.
 struct Earlier {
     file: PathBuf,
     old: String,
@@ -34,7 +34,7 @@ struct Earlier {
     check: String,
 }
 
-/// Every EDIT of the rounds the check state holds but `report`'s own.
+// Every EDIT of the rounds the check state holds but `report`'s own.
 fn earlier(root: &Path, report: &str) -> Vec<Earlier> {
     let Some(path) = state_path(&root.to_string_lossy()).filter(|p| p.is_file()) else {
         return Vec::new();
@@ -70,7 +70,7 @@ fn earlier(root: &Path, report: &str) -> Vec<Earlier> {
         .collect()
 }
 
-/// The earlier EDIT whose words `e` puts back: its new text replaced by that EDIT's old, exactly.
+// The earlier EDIT whose words `e` puts back: its new text replaced by that EDIT's old, exactly.
 fn reversed<'a>(root: &Path, e: &Edit, earlier: &'a [Earlier]) -> Option<&'a Earlier> {
     let file = resolve(root, &e.path)?;
     earlier.iter().find(|x| {
@@ -81,8 +81,8 @@ fn reversed<'a>(root: &Path, e: &Edit, earlier: &'a [Earlier]) -> Option<&'a Ear
     })
 }
 
-/// Whether `e`'s finding states a factual error with its evidence: `REVERSES round <n>:`, an `evidence:` quoting the words or naming
-/// the page, and a factual category of its reply's check (a reply naming no check counts as factual, as T188 reads it).
+// Whether `e`'s finding states a factual error with its evidence: `REVERSES round <n>:`, an `evidence:` quoting the words or naming
+// the page, and a factual category of its reply's check (a reply naming no check counts as factual, as T188 reads it).
 fn stated(e: &Edit, checks: &[String]) -> bool {
     let hit = |r: &Regex| r.is_match(&e.finding).unwrap_or(false);
     hit(&REVERSES)
@@ -90,7 +90,7 @@ fn stated(e: &Edit, checks: &[String]) -> bool {
         && (checks.is_empty() || checks.iter().all(|c| factual(c, &e.category)))
 }
 
-/// The refusal of each EDIT of `found` (by its number) that puts back what an earlier round replaced and states no factual error.
+// The refusal of each EDIT of `found` (by its number) that puts back what an earlier round replaced and states no factual error.
 pub(super) fn refusals(
     root: &Path,
     report: &str,

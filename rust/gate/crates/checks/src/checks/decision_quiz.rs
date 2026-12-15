@@ -1,39 +1,39 @@
-//! `l7r-gate check decision-quiz <IDENT> <ROOT>` behind `make decision-quiz IDENT=` (feature 483 T16, T30; spec US7 scenario 6,
-//! US8 scenarios 1-3, FR-028, FR-030, SC-017, SC-018; plan D14, D15): the decision quiz of one ident, each run of the command taking it
-//! one step on.
-//!
-//! WHY: the GM, 2026-12-11, of the pilot's terse history.md: "that's only good if future sessions are able to learn what they need.
-//! How would we test whether they are, do you think? Spin up a subagent and ask it to answer questions we believe are answerable by
-//! understanding the history file?" So a question-writer writes questions and their answer key from the source - task lines,
-//! request.md and arbiter rulings first, transcripts only for the pilot or as an answer's only record - never from history.md, or
-//! the quiz would measure history.md against itself; blind readers answer them from the ident's directory alone (the directory
-//! whole, a control without history.md, and on the pilot alone a control with the full source), each answering or saying it cannot
-//! tell; a separate grader scores each answer right, cannot tell or confidently wrong. The agents are the session's dispatches, as
-//! any check bundle's are: this tool writes each one's bundle, names the defined type it is dispatched as ([`WRITER`], [`READER`],
-//! [`GRADER`], 483 T18), takes in what it wrote and records the run.
-//!
-//! RENAMED BY 483 T30, the GM, 2026-12-12: "the goal is to have a quiz which determines whether or not our process decision conveys
-//! enough information about the process decision and its associated rules to not be misunderstood". The history quiz became the
-//! decision quiz, no alias kept: about half its questions are scenarios on the rules themselves (given a situation, what the guard
-//! does, which escape applies, what to do instead), keyed to the rule's exits in its citing code and its task lines, never the
-//! decision's own files (`form.rs`, `intake.rs`); a run names its readers and a rerun takes the reader and the grader alone
-//! (`runs.rs`, 483 T28 folded in).
-//!
-//! The steps, one a run of the command: (1) with no `measurements/quiz/questions.md`, the writer's bundle (its source the `specs/`
-//! files naming the ident and the tasks `trace.rs` traces from before it had a name), or its questions taken in
-//! once written and well formed (`form.rs`); (2) a run started, `measurements/quiz/<UTC>Z/` holding `run.json` (the decision's files and
-//! questions.md it read, by blob, and its readers), and the readers' bundles written; (3) each reader's answers taken in, complete,
-//! as `answers-<reader>.md`, then the grader's bundle; (4) its `grades.md` taken in; (5) with `AGENTS=`, each agent's token counts
-//! (`tokens.tsv`, its transcript read as `make review-cost` reads one) and the scores (`summary.md`) recorded, closing the run. A run
-//! is outside `results/` and no history.md entry lists it (US7 scenario 6's exception: a quiz tests history.md, a record, and informs
-//! no decision an entry weighs). A closed run is followed by another once a file of the decision or its questions change (`runs.rs`), its stored questions
-//! reused, more scenarios first asked beside a set short of them (`intake.rs`).
-//! The questions, answers and grades are stored in parts within the md-size bar and read back whole (`parts.rs`, 483 T25).
-//!
-//! Every bundle is written outside the tree, under the git common directory (`l7r-decision-quiz/<IDENT>/<role>/`), so no reader's
-//! files sit beside the answer key and no copy of the directory is committed; each agent writes into its own bundle and the next run
-//! of the command takes the file in. A new-layout ident's `refs.json` is written again after each change to its directory, as `make
-//! process-refs` writes it, since the quiz's files are its own files.
+// `l7r-gate check decision-quiz <IDENT> <ROOT>` behind `make decision-quiz IDENT=` (feature 483 T16, T30; spec US7 scenario 6,
+// US8 scenarios 1-3, FR-028, FR-030, SC-017, SC-018; plan D14, D15): the decision quiz of one ident, each run of the command taking it
+// one step on.
+//
+// WHY: the GM, 2026-12-11, of the pilot's terse history.md: "that's only good if future sessions are able to learn what they need.
+// How would we test whether they are, do you think? Spin up a subagent and ask it to answer questions we believe are answerable by
+// understanding the history file?" So a question-writer writes questions and their answer key from the source - task lines,
+// request.md and arbiter rulings first, transcripts only for the pilot or as an answer's only record - never from history.md, or
+// the quiz would measure history.md against itself; blind readers answer them from the ident's directory alone (the directory
+// whole, a control without history.md, and on the pilot alone a control with the full source), each answering or saying it cannot
+// tell; a separate grader scores each answer right, cannot tell or confidently wrong. The agents are the session's dispatches, as
+// any check bundle's are: this tool writes each one's bundle, names the defined type it is dispatched as ([`WRITER`], [`READER`],
+// [`GRADER`], 483 T18), takes in what it wrote and records the run.
+//
+// RENAMED BY 483 T30, the GM, 2026-12-12: "the goal is to have a quiz which determines whether or not our process decision conveys
+// enough information about the process decision and its associated rules to not be misunderstood". The history quiz became the
+// decision quiz, no alias kept: about half its questions are scenarios on the rules themselves (given a situation, what the guard
+// does, which escape applies, what to do instead), keyed to the rule's exits in its citing code and its task lines, never the
+// decision's own files (`form.rs`, `intake.rs`); a run names its readers and a rerun takes the reader and the grader alone
+// (`runs.rs`, 483 T28 folded in).
+//
+// The steps, one a run of the command: (1) with no `measurements/quiz/questions.md`, the writer's bundle (its source the `specs/`
+// files naming the ident and the tasks `trace.rs` traces from before it had a name), or its questions taken in
+// once written and well formed (`form.rs`); (2) a run started, `measurements/quiz/<UTC>Z/` holding `run.json` (the decision's files and
+// questions.md it read, by blob, and its readers), and the readers' bundles written; (3) each reader's answers taken in, complete,
+// as `answers-<reader>.md`, then the grader's bundle; (4) its `grades.md` taken in; (5) with `AGENTS=`, each agent's token counts
+// (`tokens.tsv`, its transcript read as `make review-cost` reads one) and the scores (`summary.md`) recorded, closing the run. A run
+// is outside `results/` and no history.md entry lists it (US7 scenario 6's exception: a quiz tests history.md, a record, and informs
+// no decision an entry weighs). A closed run is followed by another once a file of the decision or its questions change (`runs.rs`), its stored questions
+// reused, more scenarios first asked beside a set short of them (`intake.rs`).
+// The questions, answers and grades are stored in parts within the md-size bar and read back whole (`parts.rs`, 483 T25).
+//
+// Every bundle is written outside the tree, under the git common directory (`l7r-decision-quiz/<IDENT>/<role>/`), so no reader's
+// files sit beside the answer key and no copy of the directory is committed; each agent writes into its own bundle and the next run
+// of the command takes the file in. A new-layout ident's `refs.json` is written again after each change to its directory, as `make
+// process-refs` writes it, since the quiz's files are its own files.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -58,17 +58,17 @@ use runs::owed;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-decision-quiz";
 
-/// The defined agent types the quiz's roles are dispatched as (483 T18), each a file of `.claude/agents/` with its tools and model:
-/// the question-writer and the grader judge, on the session's model (`documents/agent_models.rs`' `SESSION_TIER`); every reader
-/// reads, on sonnet, with Read and Write alone so a blind reader cannot search the repository for its key. WHY typed: dispatched as
-/// `general-purpose`, each carried the root CLAUDE.md and every tool, and its model was the dispatcher's call each time.
+// The defined agent types the quiz's roles are dispatched as (483 T18), each a file of `.claude/agents/` with its tools and model:
+// the question-writer and the grader judge, on the session's model (`documents/agent_models.rs`' `SESSION_TIER`); every reader
+// reads, on sonnet, with Read and Write alone so a blind reader cannot search the repository for its key. WHY typed: dispatched as
+// `general-purpose`, each carried the root CLAUDE.md and every tool, and its model was the dispatcher's call each time.
 pub const WRITER: &str = "decision-quiz-writer";
-/// The readers' type: the reader, the no-history control and the pilot's full-source control.
+// The readers' type: the reader, the no-history control and the pilot's full-source control.
 pub const READER: &str = "decision-quiz-reader";
-/// The grader's type.
+// The grader's type.
 pub const GRADER: &str = "decision-quiz-grader";
 
-/// A dispatch line's ask: the role, the type it is dispatched as, and its bundle.
+// A dispatch line's ask: the role, the type it is dispatched as, and its bundle.
 fn dispatch(role: &str, kind: &str, bundle: &Path) -> String {
     format!(
         "dispatch the {role}, a `{kind}` agent, on {}",
@@ -76,24 +76,24 @@ fn dispatch(role: &str, kind: &str, bundle: &Path) -> String {
     )
 }
 
-/// The pilot, the one ident whose quiz has the full-source control (spec FR-028: "on the pilot alone", for the GM's cost concern).
+// The pilot, the one ident whose quiz has the full-source control (spec FR-028: "on the pilot alone", for the GM's cost concern).
 pub const PILOT: &str = "COORDINATOR_ONLY_ORCHESTRATES";
 
-/// A reader of the quiz (spec US7 scenario 6).
+// A reader of the quiz (spec US7 scenario 6).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Reader {
-    /// The blind reader: the ident's directory whole.
+    // The blind reader: the ident's directory whole.
     Blind,
-    /// The control: the directory without history.md.
+    // The control: the directory without history.md.
     NoHistory,
-    /// The pilot's second control: the directory and the full source.
+    // The pilot's second control: the directory and the full source.
     FullSource,
 }
 
 impl Reader {
     const ALL: [Self; 3] = [Self::Blind, Self::NoHistory, Self::FullSource];
 
-    /// Its role's word: its bundle's directory, its grade's key, its answers' file.
+    // Its role's word: its bundle's directory, its grade's key, its answers' file.
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {
@@ -103,7 +103,7 @@ impl Reader {
         }
     }
 
-    /// The defined agent type its bundle is dispatched to: one for every reader, its bundle saying what it may read.
+    // The defined agent type its bundle is dispatched to: one for every reader, its bundle saying what it may read.
     #[must_use]
     pub fn agent(self) -> &'static str {
         match self {
@@ -115,7 +115,7 @@ impl Reader {
         Self::ALL.into_iter().find(|r| r.word() == word)
     }
 
-    /// The readers of `ident`'s quiz.
+    // The readers of `ident`'s quiz.
     fn of(ident: &str) -> Vec<Self> {
         if ident == PILOT {
             vec![Self::Blind, Self::NoHistory, Self::FullSource]
@@ -125,8 +125,8 @@ impl Reader {
     }
 }
 
-/// One step's inputs: the tree, the ident, where its bundles go, the time a new run is named for, the agents to record and where
-/// their transcripts are.
+// One step's inputs: the tree, the ident, where its bundles go, the time a new run is named for, the agents to record and where
+// their transcripts are.
 pub(super) struct Step<'a> {
     pub root: &'a Path,
     pub ident: &'a str,
@@ -134,7 +134,7 @@ pub(super) struct Step<'a> {
     pub stamp: String,
     pub agents: Option<&'a str>,
     pub readers: Option<&'a str>,
-    /// The question-writer's agent (`WRITER=`), whose transcript `blind.rs` reads; none, the newest naming the writer's bundle.
+    // The question-writer's agent (`WRITER=`), whose transcript `blind.rs` reads; none, the newest naming the writer's bundle.
     pub writer: Option<&'a str>,
     pub transcripts: PathBuf,
 }
@@ -151,7 +151,7 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
 }
 
-/// A file's blob id as git would store it, the record of what a run read.
+// A file's blob id as git would store it, the record of what a run read.
 fn blob(root: &Path, path: &Path) -> String {
     git(root, &["hash-object", "--", &path.to_string_lossy()]).unwrap_or_default()
 }
@@ -162,7 +162,7 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
         .map_err(|e| format!("{} cannot be written: {e}", path.display()))
 }
 
-/// A run's directory name, `YYYY-MM-DDTHH-MM-SSZ`, as `measurements/results/`'s runs are named (483 plan D2).
+// A run's directory name, `YYYY-MM-DDTHH-MM-SSZ`, as `measurements/results/`'s runs are named (483 plan D2).
 fn stamp_form(name: &str) -> bool {
     let b = name.as_bytes();
     b.len() == 20
@@ -175,7 +175,7 @@ fn stamp_form(name: &str) -> bool {
         })
 }
 
-/// The latest run under `quiz`, by its name, with its `run.json`.
+// The latest run under `quiz`, by its name, with its `run.json`.
 fn latest(quiz: &Path) -> Option<(String, PathBuf, Value)> {
     let name = std::fs::read_dir(quiz)
         .into_iter()
@@ -192,12 +192,12 @@ fn latest(quiz: &Path) -> Option<(String, PathBuf, Value)> {
     Some((name, dir, run))
 }
 
-/// A refusal's text with its problems, one a line.
+// A refusal's text with its problems, one a line.
 fn problems(at: &str, list: &[String]) -> String {
     format!("{at}:\n  {}", list.join("\n  "))
 }
 
-/// A new-layout ident's `refs.json` written again, as `make process-refs` writes it; an old-layout ident has none and is left.
+// A new-layout ident's `refs.json` written again, as `make process-refs` writes it; an old-layout ident has none and is left.
 fn refresh(root: &Path, ident: &str) -> String {
     let refs = super::process_idents::write_refs(root, ident);
     if refs.code == 0 {
@@ -207,7 +207,7 @@ fn refresh(root: &Path, ident: &str) -> String {
     }
 }
 
-/// One step of the quiz (the module's header): what it did and what the session dispatches next.
+// One step of the quiz (the module's header): what it did and what the session dispatches next.
 pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
     let (root, ident) = (s.root, s.ident);
     if !ident_form(ident) {
@@ -289,8 +289,8 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
     result.map(|next| said + &next)
 }
 
-/// A new run started with its readers, their bundles written - refused where no file of the decision and none of its questions
-/// changed since the last run (`runs.rs`).
+// A new run started with its readers, their bundles written - refused where no file of the decision and none of its questions
+// changed since the last run (`runs.rs`).
 fn start(
     s: &Step<'_>,
     dir: &Path,
@@ -345,7 +345,7 @@ fn start(
     Ok(said)
 }
 
-/// `run.json`'s readers, the pilot's three or another ident's two where it names none it knows.
+// `run.json`'s readers, the pilot's three or another ident's two where it names none it knows.
 fn readers_of(record: &Value, ident: &str) -> Vec<Reader> {
     let named: Vec<Reader> = record
         .get("readers")
@@ -361,7 +361,7 @@ fn readers_of(record: &Value, ident: &str) -> Vec<Reader> {
     }
 }
 
-/// An open run taken on: answers and grades taken in, the next bundle written, or the run recorded.
+// An open run taken on: answers and grades taken in, the next bundle written, or the run recorded.
 fn go_on(
     s: &Step<'_>,
     at: &str,
@@ -460,7 +460,7 @@ fn go_on(
     Ok(said + &record_run(s, at, run_dir, questions, &readers, touched)?)
 }
 
-/// A graded run recorded with `AGENTS=` (its `tokens.tsv` and `summary.md`), or the line asking for them.
+// A graded run recorded with `AGENTS=` (its `tokens.tsv` and `summary.md`), or the line asking for them.
 fn record_run(
     s: &Step<'_>,
     at: &str,
@@ -495,7 +495,7 @@ fn record_run(
     ))
 }
 
-/// Where the bundles go with no `--out`: under the git common directory, outside every tree.
+// Where the bundles go with no `--out`: under the git common directory, outside every tree.
 fn default_out(root: &Path, ident: &str) -> Result<PathBuf, String> {
     let common = git(
         root,
@@ -508,7 +508,7 @@ fn default_out(root: &Path, ident: &str) -> Result<PathBuf, String> {
 
 const USAGE: &str = "usage: l7r-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--writer <agent id>] [--out <dir>] [--transcripts <dir>]\n";
 
-/// `check decision-quiz <IDENT> <ROOT> ...`.
+// `check decision-quiz <IDENT> <ROOT> ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let mut words: Vec<&str> = Vec::new();
     let (mut agents, mut readers, mut writer, mut out, mut transcripts) =

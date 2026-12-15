@@ -1,7 +1,7 @@
-//! RED FIRST (461 T144): a builder's task holds the round arbiter's tooling fix, made in `rust/`. Observed 2026-11-28 (461 T125): the
-//! hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` wanted the fix committed, and a builder makes no
-//! commit by hand in a pool tree - so the session carried it by hand. The hand-in takes the fix: since 486 T11 its done row rides in
-//! the hand-in's commit.
+// RED FIRST (461 T144): a builder's task holds the round arbiter's tooling fix, made in `rust/`. Observed 2026-11-28 (461 T125): the
+// hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` wanted the fix committed, and a builder makes no
+// commit by hand in a pool tree - so the session carried it by hand. The hand-in takes the fix: since 486 T11 its done row rides in
+// the hand-in's commit.
 
 use std::path::Path;
 
@@ -18,7 +18,7 @@ use super::{
 const FIX_TEST: &str = "rust/x/src/tests.rs";
 const PENDING: &str = ".git/arbiter-fix-landing.json";
 
-/// `make builder-done T=T1 F=449 ARBITER_FIX=ask:449-fix NOTE= TEST=`, the real first pass over the fixture's landing.
+// `make builder-done T=T1 F=449 ARBITER_FIX=ask:449-fix NOTE= TEST=`, the real first pass over the fixture's landing.
 fn handed_in_with(fx: &Fx, tree: &Path, test: &str) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
     let fix = Fix {
@@ -83,10 +83,10 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     assert!(changed.lines().any(|l| l == FIX_TEST), "{changed}");
 }
 
-/// 461 T151's case under 486 T11: the row is written before the first pass and stands across a refusal - in the TREE, uncommitted,
-/// never in the clone's git directory, so no other hand-in or landing reads it; the rerun, `ARBITER_FIX=` given or not, is excused
-/// by it and commits it with the work. (A tree released uncommitted takes the row with its work: the next handout refuses a dirty
-/// tree, `builder_tree`'s `DISCARD=`.)
+// 461 T151's case under 486 T11: the row is written before the first pass and stands across a refusal - in the TREE, uncommitted,
+// never in the clone's git directory, so no other hand-in or landing reads it; the rerun, `ARBITER_FIX=` given or not, is excused
+// by it and commits it with the work. (A tree released uncommitted takes the row with its work: the next handout refuses a dirty
+// tree, `builder_tree`'s `DISCARD=`.)
 #[test]
 fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     let (fx, tree) = at_hand_in("hand-in-fix-unended");

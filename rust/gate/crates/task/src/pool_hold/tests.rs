@@ -1,5 +1,5 @@
-//! `make pool-hold` (468 T130): a hold set with its reason, listed, lifted by name or whole, refused without a reason or with words
-//! that name no task, outside a repository; and a builder's tree taken for a held task - cold, then warm - lifting it.
+// `make pool-hold` (468 T130): a hold set with its reason, listed, lifted by name or whole, refused without a reason or with words
+// that name no task, outside a repository; and a builder's tree taken for a held task - cold, then warm - lifting it.
 
 use l7r_shared::pool_hold;
 
@@ -119,8 +119,8 @@ fn a_tree_taken_for_a_held_task_lifts_it() {
     assert_eq!(super::go(&common, &["T09".to_owned()], "9001"), "");
 }
 
-/// 468 T140: `make pool-pause` refused without a reason and outside a repository, set and listed; `make pool-resume` lifts it once,
-/// naming the tasks filed under it, which stay held.
+// 468 T140: `make pool-pause` refused without a reason and outside a repository, set and listed; `make pool-resume` lifts it once,
+// naming the tasks filed under it, which stay held.
 #[test]
 fn the_pool_is_paused_listed_and_resumed() {
     let (_dir, root) = layout_world("pool-pause-verb");
@@ -182,8 +182,8 @@ fn the_pool_is_paused_listed_and_resumed() {
     assert_eq!(super::resume(&none).code, 2);
 }
 
-/// 468 T146: `make pool-hold FILINGS=on REASON=` set and listed, refused without a reason, a word neither on nor off, or outside a
-/// repository; `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
+// 468 T146: `make pool-hold FILINGS=on REASON=` set and listed, refused without a reason, a word neither on nor off, or outside a
+// repository; `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
 #[test]
 fn the_hold_on_filing_is_set_listed_and_lifted() {
     let (_dir, root) = layout_world("pool-hold-filings-verb");
@@ -256,9 +256,9 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
     );
 }
 
-/// RED FIRST (477 T401): `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure
-/// and its cap with the pause, its reason saying so where none is given; the pause lifts itself once that account's cap is raised
-/// above the figure. Refused where the session has no live reading or its figure is under the cap.
+// RED FIRST (477 T401): `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure
+// and its cap with the pause, its reason saying so where none is given; the pause lifts itself once that account's cap is raised
+// above the figure. Refused where the session has no live reading or its figure is under the cap.
 #[test]
 fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     let (dir, root) = layout_world("pool-pause-soft-cap");

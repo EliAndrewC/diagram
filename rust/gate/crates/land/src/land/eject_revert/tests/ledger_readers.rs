@@ -1,14 +1,14 @@
-//! The review ledger's readers pinned (461 T136, plan D21 step 3's rule (v); split out of `tests.rs` at the 1,000-line bar, 477
-//! T23).
+// The review ledger's readers pinned (461 T136, plan D21 step 3's rule (v); split out of `tests.rs` at the 1,000-line bar, 477
+// T23).
 
 use std::path::Path;
 
-/// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the
-/// kept rows of an ejected change stay that history and nothing more. Pinned over the ledger's readers: every non-test source under
-/// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28) or, since 484 T04, the folder's
-/// accessors `ledger::folder`, each with what it reads the rows
-/// for, none of them a task's state (ticked, landed, carried, on `develop`). A new reader fails this test until its reading is
-/// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
+// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the
+// kept rows of an ejected change stay that history and nothing more. Pinned over the ledger's readers: every non-test source under
+// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28) or, since 484 T04, the folder's
+// accessors `ledger::folder`, each with what it reads the rows
+// for, none of them a task's state (ticked, landed, carried, on `develop`). A new reader fails this test until its reading is
+// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
 const LEDGER_READERS: &[(&str, &str)] = &[
     (
         "rust/guard/shared/src/ledger/folder.rs",

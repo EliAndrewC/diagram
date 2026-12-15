@@ -1,16 +1,16 @@
-//! An author-assessor dispute and its round arbiter (feature 479 T10; spec FR-027, SC-020; plan D21): `make
-//! self-assessment-dispute IDENT= ITEM= [BY= VERDICT= WHY=]`.
-//!
-//! WHY: the GM, 2026-12-07, "we probably need an arbiter to resolve the back and forth". An item the close found the two copies
-//! differ on (a `differs` line of `findings.jsonl`) is a finding; the author may answer it and the assessor rule again, each answer a
-//! line `{"kind": "answer", "item", "by", "round", "verdict", "why"}` of the same file, in turn - the author first, then the
-//! assessor, one round. The two verdicts agreeing settles it. Past [`DISPUTE_CAP`] rounds still apart, the command with no `BY=`
-//! asks the existing `round-arbiter` through `make arbiter-ask` - the item, both verdicts, each round, and the run's figures and
-//! copies as its evidence - and records `{"kind": "asked", "item", "round", "trigger"}`; run again once the arbiter has ruled
-//! (its row in a feature's `arbiter.jsonl`, read as the arbiter's own readers read it), it records `{"kind": "ruled", "item",
-//! "trigger", "ruling", "stands", "why", "what"}`: `continue` upholds the assessor's verdict, `accept` lets the author's stand,
-//! `process-fault` leaves none standing. The ruling is binding; the dispute takes no answer after the ask, and the run goes on
-//! from the ruling.
+// An author-assessor dispute and its round arbiter (feature 479 T10; spec FR-027, SC-020; plan D21): `make
+// self-assessment-dispute IDENT= ITEM= [BY= VERDICT= WHY=]`.
+//
+// WHY: the GM, 2026-12-07, "we probably need an arbiter to resolve the back and forth". An item the close found the two copies
+// differ on (a `differs` line of `findings.jsonl`) is a finding; the author may answer it and the assessor rule again, each answer a
+// line `{"kind": "answer", "item", "by", "round", "verdict", "why"}` of the same file, in turn - the author first, then the
+// assessor, one round. The two verdicts agreeing settles it. Past [`DISPUTE_CAP`] rounds still apart, the command with no `BY=`
+// asks the existing `round-arbiter` through `make arbiter-ask` - the item, both verdicts, each round, and the run's figures and
+// copies as its evidence - and records `{"kind": "asked", "item", "round", "trigger"}`; run again once the arbiter has ruled
+// (its row in a feature's `arbiter.jsonl`, read as the arbiter's own readers read it), it records `{"kind": "ruled", "item",
+// "trigger", "ruling", "stands", "why", "what"}`: `continue` upholds the assessor's verdict, `accept` lets the author's stand,
+// `process-fault` leaves none standing. The ruling is binding; the dispute takes no answer after the ask, and the run goes on
+// from the ruling.
 
 use std::path::Path;
 use std::process::Command;
@@ -20,11 +20,11 @@ use serde_json::{json, Value};
 use super::{run_of, Run};
 use crate::checks::process_self_assessment::VERDICTS;
 
-/// The rounds of author answer and assessor ruling a dispute runs before the round arbiter is asked (plan D21).
+// The rounds of author answer and assessor ruling a dispute runs before the round arbiter is asked (plan D21).
 pub const DISPUTE_CAP: usize = 2; // PROCESS: GUESS - plan D21, no dispute yet measured
 
-/// One disputed item as `findings.jsonl` reads: its words, its place among the differences, each side's verdict now, the rounds
-/// answered, and the ask and ruling where made.
+// One disputed item as `findings.jsonl` reads: its words, its place among the differences, each side's verdict now, the rounds
+// answered, and the ask and ruling where made.
 struct Dispute {
     item: String,
     index: usize,
@@ -40,7 +40,7 @@ impl Dispute {
         self.rounds.iter().filter(|r| r.0 == side).count()
     }
 
-    /// Whose answer comes next: the author opens each round.
+    // Whose answer comes next: the author opens each round.
     fn turn(&self) -> &'static str {
         if self.by("author") == self.by("assessor") {
             "author"
@@ -49,7 +49,7 @@ impl Dispute {
         }
     }
 
-    /// The rounds the assessor has closed.
+    // The rounds the assessor has closed.
     fn closed(&self) -> usize {
         self.by("assessor")
     }
@@ -70,7 +70,7 @@ fn text(row: &Value, key: &str) -> String {
         .to_owned()
 }
 
-/// The run's `findings.jsonl` lines, refused where the close has not written it.
+// The run's `findings.jsonl` lines, refused where the close has not written it.
 fn findings(run: &Run, ident: &str) -> Result<Vec<Value>, String> {
     let path = run.dir.join("findings.jsonl");
     let Ok(body) = std::fs::read_to_string(&path) else {
@@ -85,7 +85,7 @@ fn findings(run: &Run, ident: &str) -> Result<Vec<Value>, String> {
         .collect())
 }
 
-/// The disputed item `words` names - its whole words, else the one difference whose words hold them - and its state.
+// The disputed item `words` names - its whole words, else the one difference whose words hold them - and its state.
 fn dispute(lines: &[Value], words: &str) -> Result<Dispute, String> {
     let differs: Vec<String> = lines
         .iter()
@@ -164,7 +164,7 @@ fn dispute(lines: &[Value], words: &str) -> Result<Dispute, String> {
     Ok(d)
 }
 
-/// Whether `findings.jsonl` holds a dispute's line - an answer, an ask or a ruling - which the close refuses to write over.
+// Whether `findings.jsonl` holds a dispute's line - an answer, an ask or a ruling - which the close refuses to write over.
 pub(super) fn begun(run: &Run) -> bool {
     std::fs::read_to_string(run.dir.join("findings.jsonl"))
         .unwrap_or_default()
@@ -182,7 +182,7 @@ fn append(run: &Run, line: &Value) -> Result<(), String> {
         .map_err(|e| format!("{}/findings.jsonl cannot be added to: {e}", run.rel))
 }
 
-/// Why a dispute takes no answer now, or nothing.
+// Why a dispute takes no answer now, or nothing.
 fn closed_to_answers(d: &Dispute) -> Option<String> {
     if let Some(r) = &d.ruled {
         return Some(format!(
@@ -207,8 +207,8 @@ fn closed_to_answers(d: &Dispute) -> Option<String> {
     })
 }
 
-/// `make self-assessment-dispute IDENT= ITEM= BY= VERDICT= WHY=`: one side's answer to a finding, in turn, as a line of
-/// `findings.jsonl`.
+// `make self-assessment-dispute IDENT= ITEM= BY= VERDICT= WHY=`: one side's answer to a finding, in turn, as a line of
+// `findings.jsonl`.
 pub(in crate::checks) fn answer(
     root: &Path,
     ident: &str,
@@ -272,7 +272,7 @@ pub(in crate::checks) fn answer(
     ))
 }
 
-/// Which side's verdict a ruling lets stand: `continue` the assessor's, `accept` the author's, anything else none.
+// Which side's verdict a ruling lets stand: `continue` the assessor's, `accept` the author's, anything else none.
 fn stands<'a>(
     ruling: &str,
     author: Option<&'a str>,
@@ -285,7 +285,7 @@ fn stands<'a>(
     }
 }
 
-/// The question put to the round arbiter: the item, both verdicts, each round, and what each ruling means here.
+// The question put to the round arbiter: the item, both verdicts, each round, and what each ruling means here.
 fn question(run: &Run, d: &Dispute) -> String {
     let (a, s) = (word(d.author.as_deref()), word(d.assessor.as_deref()));
     let rounds: Vec<String> = d
@@ -313,9 +313,9 @@ fn question(run: &Run, d: &Dispute) -> String {
     )
 }
 
-/// `make arbiter-ask SUBJECT= WHY= FILES=` run in `root` by the program `make` names: its output, or why it failed. `WHY` goes as
-/// written: the Makefile takes a `FREE_TEXT` name's command-line text verbatim (`$(value WHY)`), so a `$` doubled here reached the
-/// arbiter doubled (479 T10's closing half, found by the end-to-end test through the real recipe).
+// `make arbiter-ask SUBJECT= WHY= FILES=` run in `root` by the program `make` names: its output, or why it failed. `WHY` goes as
+// written: the Makefile takes a `FREE_TEXT` name's command-line text verbatim (`$(value WHY)`), so a `$` doubled here reached the
+// arbiter doubled (479 T10's closing half, found by the end-to-end test through the real recipe).
 fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result<String, String> {
     let done = Command::new(make)
         .arg("-C")
@@ -340,7 +340,7 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
     }
 }
 
-/// The ruling on `trigger` recorded in any feature's `arbiter.jsonl`, where the arbiter's readers find it.
+// The ruling on `trigger` recorded in any feature's `arbiter.jsonl`, where the arbiter's readers find it.
 fn ruling(root: &Path, trigger: &str) -> Option<Value> {
     let mut dirs: Vec<_> = std::fs::read_dir(root.join("specs"))
         .into_iter()
@@ -355,8 +355,8 @@ fn ruling(root: &Path, trigger: &str) -> Option<Value> {
         .find(|row| row.get("ruling").and_then(Value::as_str).is_some())
 }
 
-/// `make self-assessment-dispute IDENT= ITEM=`: where the dispute stands - settled, ruled, waiting on the arbiter - and, past
-/// [`DISPUTE_CAP`] rounds still apart, the round arbiter asked; a ruling made since the ask recorded.
+// `make self-assessment-dispute IDENT= ITEM=`: where the dispute stands - settled, ruled, waiting on the arbiter - and, past
+// [`DISPUTE_CAP`] rounds still apart, the round arbiter asked; a ruling made since the ask recorded.
 pub(in crate::checks) fn settle(
     root: &Path,
     ident: &str,
@@ -444,7 +444,7 @@ pub(in crate::checks) fn settle(
 const USAGE: &str = "usage: l7r-gate check process-self-assessment --dispute <IDENT> <ROOT> --item <words> [--date <run>] \
                      [--by author|assessor --verdict <verdict> --why <what backs it>]\n";
 
-/// `check process-self-assessment --dispute ...`.
+// `check process-self-assessment --dispute ...`.
 pub(in crate::checks) fn cli(args: &[String]) -> super::super::Outcome {
     let mut words: Vec<&str> = Vec::new();
     let (mut item, mut date, mut by, mut verdict, mut why) = (None, None, None, None, None);

@@ -1,13 +1,13 @@
-//! A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES (477 T566): the guard's decision writes nothing; its snapshot, round and pass
-//! wait for the call to pass every guard (the protocol's `Answer::OnPass`).
+// A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES (477 T566): the guard's decision writes nothing; its snapshot, round and pass
+// wait for the call to pass every guard (the protocol's `Answer::OnPass`).
 
 use serde_json::json;
 
 use super::tests::{passed, plain, rewritten, round_file, spec, subagent, world};
 use super::verdict;
 
-/// 477 T566: a dispatch another guard refuses spends no round - the decision writes nothing, its count and snapshot held for the
-/// call's passing every guard (483's 2026-12-15 round 6, refused by agent-prefix-hooks, came back as round 7).
+// 477 T566: a dispatch another guard refuses spends no round - the decision writes nothing, its count and snapshot held for the
+// call's passing every guard (483's 2026-12-15 round 6, refused by agent-prefix-hooks, came back as round 7).
 #[test]
 fn a_refused_dispatch_spends_no_round() {
     let d = world("refused");

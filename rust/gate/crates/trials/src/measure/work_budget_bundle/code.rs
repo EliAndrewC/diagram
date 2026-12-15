@@ -1,6 +1,6 @@
-//! What the bundles read of today's code (feature 443 T05; feature 444 T15-T19, T26, T40, FR-015; ported by feature 449 T134 from
-//! `work_budget_bundle.py`): a stage's modules and every module its counters name or its code calls, for MODE AUDIT; and today's
-//! names, which a MODE BUDGET derivation may not use. Python's `ast` reads became `pyast` (see its header for why a parser).
+// What the bundles read of today's code (feature 443 T05; feature 444 T15-T19, T26, T40, FR-015; ported by feature 449 T134 from
+// `work_budget_bundle.py`): a stage's modules and every module its counters name or its code calls, for MODE AUDIT; and today's
+// names, which a MODE BUDGET derivation may not use. Python's `ast` reads became `pyast` (see its header for why a parser).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
@@ -13,7 +13,7 @@ use super::pyast::{self, Callee, Module, What};
 use super::{glob, py_re, read, rglob, R};
 
 pub(super) const HAMLET: &str = "l7r/diagram/hamletgen";
-/// The rebuilt phases' crates (feature 444 FR-010).
+// The rebuilt phases' crates (feature 444 FR-010).
 pub(super) const RUST: &str = "rust";
 
 static KNOB: LazyLock<Regex> =
@@ -29,20 +29,20 @@ fn matches(re: &Regex, text: &str) -> bool {
     re.is_match(text).unwrap_or(false)
 }
 
-/// Whether a path has a component named `target` (a build tree), as `"target" in p.parts` asks of the whole path.
+// Whether a path has a component named `target` (a build tree), as `"target" in p.parts` asks of the whole path.
 fn in_build_tree(p: &Path) -> bool {
     p.components()
         .any(|c| c == Component::Normal("target".as_ref()))
 }
 
-/// The file defining `stage_<phase>` under the hamlet package, and, when that file is in a subpackage, its siblings; and a
-/// Rust phase's source beside it (feature 444 T17, `docs/guidance/engine/rust-tooling.md` "the work-budget audit bundle"): the `.rs` file under
-/// `rust/` defining `fn stage_<phase>`, with its siblings when it sits in a module directory of its own. A form's stage,
-/// `<stage>.<form>` (`waterward.polder`, budgeted at its own sizes), is the stage's code: `stage_<stage>` (feature 449 T226).
-///
-/// # Errors
-///
-/// A source that does not read.
+// The file defining `stage_<phase>` under the hamlet package, and, when that file is in a subpackage, its siblings; and a
+// Rust phase's source beside it (feature 444 T17, `docs/guidance/engine/rust-tooling.md` "the work-budget audit bundle"): the `.rs` file under
+// `rust/` defining `fn stage_<phase>`, with its siblings when it sits in a module directory of its own. A form's stage,
+// `<stage>.<form>` (`waterward.polder`, budgeted at its own sizes), is the stage's code: `stage_<stage>` (feature 449 T226).
+//
+// # Errors
+//
+// A source that does not read.
 pub fn stage_files(root: &Path, phase: &str) -> R<Vec<PathBuf>> {
     let phase = phase.split_once('.').map_or(phase, |(stage, _)| stage);
     let escaped = fancy_regex::escape(phase);
@@ -109,8 +109,8 @@ pub fn stage_files(root: &Path, phase: &str) -> R<Vec<PathBuf>> {
     Ok(files)
 }
 
-/// The crate's modules the stage's Rust reaches by path (`crate::course::drawn` brings `src/course.rs`) - THE AUDIT READS EVERY
-/// LOOP THE STAGE RUNS (feature 444 T26's MODE AUDITs: the field's bundle lacked `course.rs`, whose loops its new counter names).
+// The crate's modules the stage's Rust reaches by path (`crate::course::drawn` brings `src/course.rs`) - THE AUDIT READS EVERY
+// LOOP THE STAGE RUNS (feature 444 T26's MODE AUDITs: the field's bundle lacked `course.rs`, whose loops its new counter names).
 fn crate_modules(root: &Path, rs: &[PathBuf]) -> R<Vec<PathBuf>> {
     let src = root.join(RUST).join("phases").join("src");
     let mut out = Vec::new();
@@ -135,8 +135,8 @@ fn crate_modules(root: &Path, rs: &[PathBuf]) -> R<Vec<PathBuf>> {
     Ok(out)
 }
 
-/// A file's name in the bundle's `code/`: its path from the repository root, `/` as `__`, so two modules of one name (the field's
-/// and the sink's `brook.rs`, feature 444 T26) never overwrite each other.
+// A file's name in the bundle's `code/`: its path from the repository root, `/` as `__`, so two modules of one name (the field's
+// and the sink's `brook.rs`, feature 444 T26) never overwrite each other.
 pub(super) fn bundled_name(root: &Path, p: &Path) -> String {
     p.strip_prefix(root).map_or_else(
         |_| {
@@ -149,11 +149,11 @@ pub(super) fn bundled_name(root: &Path, p: &Path) -> String {
     )
 }
 
-/// The counters' keys a stage's rows name (`<kind>@<function>`), each row's `ops` read as Python iterates it.
-///
-/// # Errors
-///
-/// An `ops` that is no mapping or list of names: where Python's iteration raised.
+// The counters' keys a stage's rows name (`<kind>@<function>`), each row's `ops` read as Python iterates it.
+//
+// # Errors
+//
+// An `ops` that is no mapping or list of names: where Python's iteration raised.
 pub fn counter_keys(counts: &[Value]) -> R<Vec<String>> {
     let mut out = Vec::new();
     for r in counts {
@@ -178,13 +178,13 @@ pub fn counter_keys(counts: &[Value]) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// The modules under `l7r/` defining each function the stage's counters name (`<kind>@<function>`, a method's class dropped)
-/// - THE WORK IS AUDITED WHERE IT IS COUNTED (feature 444 T15's MODE AUDIT: the water frame's whole count sat in `plan.py`'s
-///   `_roll`, outside the stage's own module, so the audit could not see whether `plan_site` left a loop uncounted).
-///
-/// # Errors
-///
-/// A source that does not read, or a counters' row Python could not iterate.
+// The modules under `l7r/` defining each function the stage's counters name (`<kind>@<function>`, a method's class dropped)
+// - THE WORK IS AUDITED WHERE IT IS COUNTED (feature 444 T15's MODE AUDIT: the water frame's whole count sat in `plan.py`'s
+//   `_roll`, outside the stage's own module, so the audit could not see whether `plan_site` left a loop uncounted).
+//
+// # Errors
+//
+// A source that does not read, or a counters' row Python could not iterate.
 pub fn counted_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     let names: BTreeSet<String> = counter_keys(counts)?
         .iter()
@@ -229,11 +229,11 @@ pub fn counted_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     Ok(found)
 }
 
-/// The modules under `l7r/` that count one of the stage's keys by its own name (`"write@field_ink"` in the source).
-///
-/// # Errors
-///
-/// A source that does not read, or a counters' row Python could not iterate.
+// The modules under `l7r/` that count one of the stage's keys by its own name (`"write@field_ink"` in the source).
+//
+// # Errors
+//
+// A source that does not read, or a counters' row Python could not iterate.
 pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     let keys: Vec<String> = counter_keys(counts)?
         .iter()
@@ -249,12 +249,12 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     Ok(out)
 }
 
-/// The stage's section of the newest kept call-chain report (the run records' `perf-log/*-fanout-*.txt`, `l7r_shared::records`, written by the Python engine's `perf-fanout`),
-/// or why there is none. Nothing writes one now (feature 449 T225), so an old report is read as history and never refused.
-///
-/// # Errors
-///
-/// A report or a source that does not read.
+// The stage's section of the newest kept call-chain report (the run records' `perf-log/*-fanout-*.txt`, `l7r_shared::records`, written by the Python engine's `perf-fanout`),
+// or why there is none. Nothing writes one now (feature 449 T225), so an old report is read as history and never refused.
+//
+// # Errors
+//
+// A report or a source that does not read.
 pub(super) fn fanout_section(root: &Path, phase: &str) -> R<String> {
     let Some(newest) = glob(
         &l7r_shared::records::log_dir(root, l7r_shared::records::PERF),
@@ -290,20 +290,20 @@ pub(super) fn fanout_section(root: &Path, phase: &str) -> R<String> {
     ))
 }
 
-/// `*-fanout-*.txt`.
+// `*-fanout-*.txt`.
 fn is_fanout(p: &Path) -> bool {
     let name = p.file_name().unwrap_or_default().to_string_lossy();
     name.strip_suffix(".txt")
         .is_some_and(|stem| stem.contains("-fanout-"))
 }
 
-/// A module's tree and what it defines, read once a run.
+// A module's tree and what it defines, read once a run.
 struct Parsed {
     tree: Module,
     defined: HashSet<String>,
 }
 
-/// Every function and class a module defines, at its top level or as a method.
+// Every function and class a module defines, at its top level or as a method.
 fn defined(tree: &Module) -> HashSet<String> {
     pyast::walk(tree)
         .into_iter()
@@ -314,11 +314,11 @@ fn defined(tree: &Module) -> HashSet<String> {
         .collect()
 }
 
-/// A module's imports from `l7r`: each name brought in by `from M import n as b` (b -> (M, n)), each `import M as m` (m -> M).
+// A module's imports from `l7r`: each name brought in by `from M import n as b` (b -> (M, n)), each `import M as m` (m -> M).
 type Imports = (HashMap<String, (String, String)>, HashMap<String, String>);
 
-/// The parsed modules of one run, each read once (the GM 2026-11-07: "the literal most important thing here is making things
-/// FAST": an audit parsed and walked the same modules some 1,200 times, 18 s).
+// The parsed modules of one run, each read once (the GM 2026-11-07: "the literal most important thing here is making things
+// FAST": an audit parsed and walked the same modules some 1,200 times, 18 s).
 pub(super) struct Code<'a> {
     root: &'a Path,
     parsed: HashMap<PathBuf, std::rc::Rc<Parsed>>,
@@ -358,7 +358,7 @@ impl<'a> Code<'a> {
         init.is_file().then_some(init)
     }
 
-    /// A module's imports from `l7r`, as `_imports_of` reads them in `ast.walk`'s order (a later binding of a name wins).
+    // A module's imports from `l7r`, as `_imports_of` reads them in `ast.walk`'s order (a later binding of a name wins).
     fn imports(&self, path: &Path, tree: &Module) -> Imports {
         let rel = path.strip_prefix(self.root).unwrap_or(path);
         let pkg: Vec<String> = rel
@@ -411,8 +411,8 @@ impl<'a> Code<'a> {
         (names, mods)
     }
 
-    /// The file defining `name` imported from `module`: the module itself, the module it re-exports the name from (followed),
-    /// or, for a package, the submodule that defines it.
+    // The file defining `name` imported from `module`: the module itself, the module it re-exports the name from (followed),
+    // or, for a package, the submodule that defines it.
     fn definer(&mut self, module: &str, name: &str, seen: &BTreeSet<String>) -> R<Option<PathBuf>> {
         let Some(f) = self.module_file(module) else {
             return Ok(None);
@@ -454,10 +454,10 @@ impl<'a> Code<'a> {
         Ok(None)
     }
 
-    /// The modules defining what the stage's own code CALLS - a function imported from `l7r`, a module's function called through
-    /// it, a Settlement method called on `self` or `s` that the calling file does not define - and each called name whose definition
-    /// cannot be found (the round arbiter's tooling fix on ask:444-T16-field-audit-6: audits 4 and 5 both found called code missing
-    /// from their bundles - `field_channel`, `rest_basin` - and the gap cost a superseded GM question).
+    // The modules defining what the stage's own code CALLS - a function imported from `l7r`, a module's function called through
+    // it, a Settlement method called on `self` or `s` that the calling file does not define - and each called name whose definition
+    // cannot be found (the round arbiter's tooling fix on ask:444-T16-field-audit-6: audits 4 and 5 both found called code missing
+    // from their bundles - `field_channel`, `rest_basin` - and the gap cost a superseded GM question).
     pub(super) fn called_files(&mut self, seeds: &[PathBuf]) -> R<(Vec<PathBuf>, Vec<String>)> {
         let settlement = self.root.join("l7r").join("diagram").join("settlement");
         let mut mixins: Vec<(PathBuf, std::rc::Rc<Parsed>)> = Vec::new();
@@ -525,9 +525,9 @@ impl<'a> Code<'a> {
         Ok((found, missing.into_iter().collect()))
     }
 
-    /// Today's names - every module and package, function, method, class, and module- or class-level name defined under `l7r/`
-    /// (a local variable is not one) - and the names a derivation may still use: each knob's name and forms, each stage's name,
-    /// and each key of the pool's hamlet manifests (their nested records' keys too).
+    // Today's names - every module and package, function, method, class, and module- or class-level name defined under `l7r/`
+    // (a local variable is not one) - and the names a derivation may still use: each knob's name and forms, each stage's name,
+    // and each key of the pool's hamlet manifests (their nested records' keys too).
     fn code_names(&mut self) -> R<(HashSet<String>, HashSet<String>)> {
         let (mut defined_names, mut allowed) = (HashSet::new(), HashSet::new());
         for f in rglob(&self.root.join("l7r"), ".py") {
@@ -599,12 +599,12 @@ impl<'a> Code<'a> {
         Ok((defined_names, allowed))
     }
 
-    /// GREENFIELD (feature 444 FR-015; the GM 2026-10-29: "the ENTIRE point of what we're doing is to do a greenfield implementation
-    /// unencumbered by the bad implementation chopices of our previous implementation"): a derivation names no module, function,
-    /// method, class or module- or class-level name of today's code - 110 of them had carried today's design into 20 of the 23
-    /// derivations - other than a knob's name or form and a manifest key. A figure only today's code holds is a knob the derivation
-    /// names as one, in its own words. A name counts only when shaped as code (`code_shaped`, T200): a lone lowercase word is
-    /// English first, and refusing it refused derivations written in plain words.
+    // GREENFIELD (feature 444 FR-015; the GM 2026-10-29: "the ENTIRE point of what we're doing is to do a greenfield implementation
+    // unencumbered by the bad implementation chopices of our previous implementation"): a derivation names no module, function,
+    // method, class or module- or class-level name of today's code - 110 of them had carried today's design into 20 of the 23
+    // derivations - other than a knob's name or form and a manifest key. A figure only today's code holds is a knob the derivation
+    // names as one, in its own words. A name counts only when shaped as code (`code_shaped`, T200): a lone lowercase word is
+    // English first, and refusing it refused derivations written in plain words.
     pub(super) fn code_name_problems(&mut self, text: &str) -> R<Vec<String>> {
         let (defined_names, allowed) = self.code_names()?;
         let mut names = BTreeSet::new();
@@ -633,11 +633,11 @@ impl<'a> Code<'a> {
     }
 }
 
-/// The names of a matched reference a derivation could only have learned from the code (feature 449 T200): every name of a `.`,
-/// `::` or `/` path into it (`Shape.area`, `crate::labels::placer`, `labels/placer`); of a lone name or a path into the repository
-/// (`research/questions/`, its first directory one of the tree's, `l7r/` aside), only the names shaped as code - an underscore or a
-/// capital (`leader_score`, `ObstacleIndex`, `Placer`). A lowercase word is English before it is code: T198's derivation was refused
-/// for `write` (a counter's name) and `research/`, which `l7r/` happens to define too.
+// The names of a matched reference a derivation could only have learned from the code (feature 449 T200): every name of a `.`,
+// `::` or `/` path into it (`Shape.area`, `crate::labels::placer`, `labels/placer`); of a lone name or a path into the repository
+// (`research/questions/`, its first directory one of the tree's, `l7r/` aside), only the names shaped as code - an underscore or a
+// capital (`leader_score`, `ObstacleIndex`, `Placer`). A lowercase word is English before it is code: T198's derivation was refused
+// for `write` (a counter's name) and `research/`, which `l7r/` happens to define too.
 fn code_shaped(root: &Path, r: &str) -> Vec<String> {
     let parts: Vec<&str> = r
         .split("::")
@@ -656,7 +656,7 @@ fn code_shaped(root: &Path, r: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every key of a manifest's mappings, nested ones too, a list's first fifty items read.
+// Every key of a manifest's mappings, nested ones too, a list's first fifty items read.
 fn keys(v: &Value, into: &mut HashSet<String>) {
     match v {
         Value::Object(m) => {

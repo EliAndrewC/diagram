@@ -1,7 +1,7 @@
-//! 463 T048 (Step 3, unit T8): the hand-in reads the layout through `l7r_shared::layout` - the re-run's launcher at `staged` is the
-//! coordinator's tree's (the registry's entry in the develop branch layout), never the common directory's parent,
-//! which in the new layout is the main checkout; and the knob's base is read from the common directory the resolver finds from the
-//! files, the coordinator's switch record in the new layout.
+// 463 T048 (Step 3, unit T8): the hand-in reads the layout through `l7r_shared::layout` - the re-run's launcher at `staged` is the
+// coordinator's tree's (the registry's entry in the develop branch layout), never the common directory's parent,
+// which in the new layout is the main checkout; and the knob's base is read from the common directory the resolver finds from the
+// files, the coordinator's switch record in the new layout.
 
 use std::path::Path;
 
@@ -10,8 +10,8 @@ use super::{commit, handed_out, has, nothing_done, pool, put};
 use l7r_gate_core::ci::fixtures::git;
 use l7r_shared::builder_pool::{self, Base, Tree};
 
-/// The registry of `root`'s repository holding `tree` for 9001 T01 and `coordinator` as the coordinator's tree: the develop branch
-/// layout's switch (463 D3).
+// The registry of `root`'s repository holding `tree` for 9001 T01 and `coordinator` as the coordinator's tree: the develop branch
+// layout's switch (463 D3).
 fn registered(root: &Path, tree: &Path, coordinator: &Path) {
     std::fs::create_dir_all(coordinator).unwrap();
     let held = Tree {

@@ -1,16 +1,16 @@
-//! A dispersed farm's own water as a channel led into its grounds (feature 444 T33 D7b; `homesteads/farm_water.py`, feature 291
-//! amendment 5): each farm, nearest the water first, a channel from the nearest points of the irrigation water to a step off its
-//! threshing yard, routed round every building, yard and garden, every other farm's grove and well pocket, the crop and the lanes,
-//! crossing no other water past its mouth - the shortest found; a later farm's channel may be led off one already drawn.
-//!
-//! Research:
-//!     channel routing - NONE: candidate points, lattices, crossings and search budgets; the units that decide carry their own claims
-//!     a channel into the grounds - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the shortest route found from the nearest sources
-//!     farms nearest the water first - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass C, 2026-10-25); the order channels are laid
-//!     led off an earlier channel - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each drawn channel a source for the next
-//!     a farm no channel reaches - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: returned for a well of its own
-//!     crosses no other water - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass C, 2026-10-25); a route crossing other drawn water more than 6 ft past its mouth is refused
-//!     how far a channel's source is sought - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass C, 2026-10-25); 20 ft steps, 60 ft spread, widened fourfold where the nearest find nothing
+// A dispersed farm's own water as a channel led into its grounds (feature 444 T33 D7b; `homesteads/farm_water.py`, feature 291
+// amendment 5): each farm, nearest the water first, a channel from the nearest points of the irrigation water to a step off its
+// threshing yard, routed round every building, yard and garden, every other farm's grove and well pocket, the crop and the lanes,
+// crossing no other water past its mouth - the shortest found; a later farm's channel may be led off one already drawn.
+//
+// Research:
+//     channel routing - NONE: candidate points, lattices, crossings and search budgets; the units that decide carry their own claims
+//     a channel into the grounds - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the shortest route found from the nearest sources
+//     farms nearest the water first - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass C, 2026-10-25); the order channels are laid
+//     led off an earlier channel - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each drawn channel a source for the next
+//     a farm no channel reaches - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: returned for a well of its own
+//     crosses no other water - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass C, 2026-10-25); a route crossing other drawn water more than 6 ft past its mouth is refused
+//     how far a channel's source is sought - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass C, 2026-10-25); 20 ft steps, 60 ft spread, widened fourfold where the nearest find nothing
 #![expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -24,51 +24,51 @@ use crate::field::geom::{dist, seg_dist};
 use crate::ways::route::{route, Ask, Grounds};
 use crate::ways::track::{crosses_fabric, edge_dist, in_poly, poly_box, segments_cross};
 
-/// The candidate sources tried a farm, nearest first.
-///
-/// Research: its search steps - GUESS: the router's own budget (`farm_water.SOURCE_TRIES`)
+// The candidate sources tried a farm, nearest first.
+//
+// Research: its search steps - GUESS: the router's own budget (`farm_water.SOURCE_TRIES`)
 pub const SOURCE_TRIES: usize = 6;
-/// The spacing of candidate points along each supply course (ft).
-///
-/// Research: its search steps - GUESS
+// The spacing of candidate points along each supply course (ft).
+//
+// Research: its search steps - GUESS
 pub const SOURCE_STEP_FT: f64 = 20.0;
-/// How far apart two tried sources stand at least (ft).
-///
-/// Research: its search steps - GUESS
+// How far apart two tried sources stand at least (ft).
+//
+// Research: its search steps - GUESS
 pub const SOURCE_SPREAD_FT: f64 = 60.0;
-/// The router's lattice for a channel (ft), finer than a lane's.
-///
-/// Research: its search steps - GUESS
+// The router's lattice for a channel (ft), finer than a lane's.
+//
+// Research: its search steps - GUESS
 pub const ROUTE_CELL_FT: f64 = 8.0;
-/// How far off its threshing yard the channel ends (ft): a step.
-///
-/// Research: channel end off the yard - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a 6 ft step off the threshing yard
+// How far off its threshing yard the channel ends (ft): a step.
+//
+// Research: channel end off the yard - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a 6 ft step off the threshing yard
 pub const DOORYARD_STEP_FT: f64 = 6.0;
-/// The channel's gap off what it is routed round (ft), and how far past its mouth it may meet its own course (ft).
-///
-/// Research: its unstated figures - GUESS: 2 ft off the walls; 3 ft its own course; 6 ft its mouth
+// The channel's gap off what it is routed round (ft), and how far past its mouth it may meet its own course (ft).
+//
+// Research: its unstated figures - GUESS: 2 ft off the walls; 3 ft its own course; 6 ft its mouth
 pub const GAPS: (f64, f64, f64) = (2.0, 3.0, 6.0);
 
-/// A farm: its center, its threshing yard's ring, and its walls the others' channels keep off (its grove bands and well pocket).
+// A farm: its center, its threshing yard's ring, and its walls the others' channels keep off (its grove bands and well pocket).
 pub struct Farm {
-    /// The house's center.
+    // The house's center.
     pub at: Pt,
-    /// Its threshing yard's ring.
+    // Its threshing yard's ring.
     pub yard: Vec<Pt>,
-    /// Its own grove bands and well pocket: walls to every other farm's channel, not to its own.
+    // Its own grove bands and well pocket: walls to every other farm's channel, not to its own.
     pub own: Vec<Vec<Pt>>,
 }
 
-/// What every farm's channel is routed round: the crop and paddies (hard), every building, yard, garden and lane (walls), the
-/// irrigation courses it may be led off, and the drawn water it may not cross.
+// What every farm's channel is routed round: the crop and paddies (hard), every building, yard, garden and lane (walls), the
+// irrigation courses it may be led off, and the drawn water it may not cross.
 pub struct Ground<'a> {
-    /// The crop and the paddies.
+    // The crop and the paddies.
     pub hard: &'a [Vec<Pt>],
-    /// Every building, yard, garden and lane.
+    // Every building, yard, garden and lane.
     pub walls: &'a [Vec<Pt>],
-    /// The supply courses.
+    // The supply courses.
     pub courses: &'a [Vec<Pt>],
-    /// The drawn water.
+    // The drawn water.
     pub water: &'a [(Pt, Pt)],
 }
 
@@ -84,8 +84,8 @@ fn length(p: &[Pt]) -> f64 {
     p.windows(2).map(|w| dist(w[0], w[1])).sum()
 }
 
-/// The `n` points along `courses`, every `step` and at each segment's point nearest `near`, nearest `near` first, each at least
-/// `spread` from those before it (`farm_water.source_points`).
+// The `n` points along `courses`, every `step` and at each segment's point nearest `near`, nearest `near` first, each at least
+// `spread` from those before it (`farm_water.source_points`).
 pub(crate) fn source_points(
     courses: &[Vec<Pt>],
     near: Pt,
@@ -123,7 +123,7 @@ pub(crate) fn source_points(
     out
 }
 
-/// `step` off the yard's ring at the ring's point nearest `toward`, out along the line from the yard's middle.
+// `step` off the yard's ring at the ring's point nearest `toward`, out along the line from the yard's middle.
 pub(crate) fn dooryard_end(yard: &[Pt], toward: Pt, step: f64) -> Pt {
     let n = yard.len() as f64;
     let (cx, cy) = yard
@@ -146,7 +146,7 @@ pub(crate) fn cross_t(a: Pt, b: Pt, c: Pt, d: Pt) -> f64 {
     ((c.0 - a.0) * (d.1 - c.1) - (c.1 - a.1) * (d.0 - c.0)) / den
 }
 
-/// Does `path` cross any of `water` more than `free` along it from its start?
+// Does `path` cross any of `water` more than `free` along it from its start?
 pub(crate) fn crosses_other_water(
     path: &[Pt],
     water: &[(Pt, Pt)],
@@ -174,7 +174,7 @@ fn inside_the_crop(q: Pt, hard: &[Vec<Pt>]) -> bool {
         .any(|r| r.len() >= 3 && in_poly(q, r) && edge_dist(q, r) > 1.0)
 }
 
-/// The straight chord where it crosses nothing, else the routed way.
+// The straight chord where it crosses nothing, else the routed way.
 fn straight_or_routed(
     src: Pt,
     end: Pt,
@@ -210,9 +210,9 @@ fn routed(
     route(src, end, &g, None, ask, tests)
 }
 
-/// The channel into `farm`'s grounds (`farm_water.farm_channel`): the nearest sources and a step off the yard's side facing each,
-/// routed, the shortest kept; where none is found, the wider search - more sources, off the crop, the straight chord tried first.
-/// Empty where no course reaches its dooryard.
+// The channel into `farm`'s grounds (`farm_water.farm_channel`): the nearest sources and a step off the yard's side facing each,
+// routed, the shortest kept; where none is found, the wider search - more sources, off the crop, the straight chord tried first.
+// Empty where no course reaches its dooryard.
 fn farm_channel(
     farm: &Farm,
     walls: &[Vec<Pt>],
@@ -303,8 +303,8 @@ fn farm_channel(
         .unwrap_or_default()
 }
 
-/// Each farm's channel, in the farms' order (`farm_water.farm_channels`): taken nearest the water first, each drawn channel a
-/// course and water for the next; an empty run for a farm no course reaches.
+// Each farm's channel, in the farms' order (`farm_water.farm_channels`): taken nearest the water first, each drawn channel a
+// course and water for the next; an empty run for a farm no course reaches.
 #[must_use]
 pub fn farm_channels(farms: &[Farm], ground: &Ground, tests: &mut Counts) -> Vec<Vec<Pt>> {
     let mut out = vec![Vec::new(); farms.len()];

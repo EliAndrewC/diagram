@@ -1,7 +1,7 @@
-//! A row village's seating: its unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the row seating's tests - NONE: fixtures and assertions, deciding nothing about the place
+// A row village's seating: its unit tests (feature 444 T30).
+//
+// Research:
+//     the row seating's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::bearing::Margin;
 use super::bundle::Grove;

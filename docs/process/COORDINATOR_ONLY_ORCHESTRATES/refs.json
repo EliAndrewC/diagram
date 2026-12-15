@@ -15,31 +15,31 @@
     },
     {
       "file": "rust/gate/crates/land/src/land/file_staged.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`"
     },
     {
       "file": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
       "file": "rust/guard/shared/src/coordinator.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
       "file": "rust/guard/shared/src/coordinator.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/agent.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
       "file": "rust/guard/shared/src/tree/written.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
     },
     {
       "file": "rust/guard/shared/src/tree/written.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -51,11 +51,47 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -71,6 +107,18 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
     },
     {
@@ -80,6 +128,18 @@
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -99,147 +159,87 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
-      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
     }
   ],
   "named_by": [

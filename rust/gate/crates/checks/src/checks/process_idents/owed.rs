@@ -1,18 +1,18 @@
-//! What an ident's triggers owe (plan D12): a `date` trigger due on its day; a `landings` trigger due once its count of tasks has
-//! landed on `origin/main` since its date; a `figure` trigger's make target run and its figure read against its line, only where a
-//! reader is handed in (`make process-owed`, never `make quick`, a run costing a run of its own); an `event` trigger named there,
-//! never due by any tool.
-//!
-//! THE LANDINGS READER (D12: "counted from main's history by a reader T05's builder names and pins"): the landing's tick commits on
-//! `origin/main`, whose subject `land`'s `ticks.rs` writes as `<feature>: T.. T.. ticked (make land)` - the one record of main's
-//! landed tasks every landing writes, one commit a feature a landing. Each `(feature, task)` counts once; a tick by another road
-//! (the lane's owed tick, `<feature> T<n> ticked (the lane, ...)`, the direct route's, a tick by hand) is not counted, a GUESS
-//! that it is rare now (8 lane and direct-route ticks and 11 by hand against 123 by `make land` on main since 2026-12-04, read
-//! 2026-12-07; `docs/process/process-idents.md` gives the command and the wider window).
-//! Pinned by `landings_are_counted_from_main_s_tick_commits`. Once measured, a landings trigger counts the ticks in
-//! `<base>..origin/main`, `base` its ident's last `measurements.jsonl` line's, exact to the landing (479 T40: counted by day, a
-//! re-measure on its `since` day left that day's earlier landings owed); its `since` day only before the first measurement, or
-//! where that base is not in the clone. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
+// What an ident's triggers owe (plan D12): a `date` trigger due on its day; a `landings` trigger due once its count of tasks has
+// landed on `origin/main` since its date; a `figure` trigger's make target run and its figure read against its line, only where a
+// reader is handed in (`make process-owed`, never `make quick`, a run costing a run of its own); an `event` trigger named there,
+// never due by any tool.
+//
+// THE LANDINGS READER (D12: "counted from main's history by a reader T05's builder names and pins"): the landing's tick commits on
+// `origin/main`, whose subject `land`'s `ticks.rs` writes as `<feature>: T.. T.. ticked (make land)` - the one record of main's
+// landed tasks every landing writes, one commit a feature a landing. Each `(feature, task)` counts once; a tick by another road
+// (the lane's owed tick, `<feature> T<n> ticked (the lane, ...)`, the direct route's, a tick by hand) is not counted, a GUESS
+// that it is rare now (8 lane and direct-route ticks and 11 by hand against 123 by `make land` on main since 2026-12-04, read
+// 2026-12-07; `docs/process/process-idents.md` gives the command and the wider window).
+// Pinned by `landings_are_counted_from_main_s_tick_commits`. Once measured, a landings trigger counts the ticks in
+// `<base>..origin/main`, `base` its ident's last `measurements.jsonl` line's, exact to the landing (479 T40: counted by day, a
+// re-measure on its `since` day left that day's earlier landings owed); its `since` day only before the first measurement, or
+// where that base is not in the clone. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -24,13 +24,13 @@ use serde_json::Value;
 use super::Figure;
 use crate::checks::git_text;
 
-/// A landing's tick subject, as `land`'s `ticks.rs` writes it (`task`'s `closing_split.rs` reads the same form).
+// A landing's tick subject, as `land`'s `ticks.rs` writes it (`task`'s `closing_split.rs` reads the same form).
 static LANDED: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// The tasks the tick subjects in `subjects` (one a line) landed, each `(feature, task)` once.
+// The tasks the tick subjects in `subjects` (one a line) landed, each `(feature, task)` once.
 #[must_use]
 pub fn landed(subjects: &str) -> usize {
     let mut tasks = BTreeSet::new();
@@ -45,7 +45,7 @@ pub fn landed(subjects: &str) -> usize {
     tasks.len()
 }
 
-/// The base commit of `name`'s last `measurements.jsonl` line, where it names one in hex that this clone holds.
+// The base commit of `name`'s last `measurements.jsonl` line, where it names one in hex that this clone holds.
 fn last_base(root: &Path, name: &str) -> Option<String> {
     let path = root.join(super::DIR).join(name).join("measurements.jsonl");
     let text = std::fs::read_to_string(path).ok()?;
@@ -64,7 +64,7 @@ fn last_base(root: &Path, name: &str) -> Option<String> {
     held.then(|| base.to_owned())
 }
 
-/// The tasks landed on `origin/main` since `base`: in its range, exact to the landing whatever the day.
+// The tasks landed on `origin/main` since `base`: in its range, exact to the landing whatever the day.
 fn landed_after(root: &Path, base: &str) -> usize {
     landed(&git_text(
         root,
@@ -72,8 +72,8 @@ fn landed_after(root: &Path, base: &str) -> usize {
     ))
 }
 
-/// The tree a run reads the triggers in, and `origin/main`'s log, read at the first landings trigger that asks it and kept for the rest
-/// of the run (477 T363: a `git log` of main whole per trigger, 1.5 to 1.9 s each at load 35 on 22 cores, 2026-12-10).
+// The tree a run reads the triggers in, and `origin/main`'s log, read at the first landings trigger that asks it and kept for the rest
+// of the run (477 T363: a `git log` of main whole per trigger, 1.5 to 1.9 s each at load 35 on 22 cores, 2026-12-10).
 pub(super) struct Main<'a> {
     pub root: &'a Path,
     log: std::cell::OnceCell<String>,
@@ -88,7 +88,7 @@ impl<'a> Main<'a> {
     }
 }
 
-/// The tasks landed on `origin/main` since the start of `since` (none where there is no `origin/main`).
+// The tasks landed on `origin/main` since the start of `since` (none where there is no `origin/main`).
 fn landed_since(main: &Main<'_>, since: &str) -> usize {
     // each commit's own day, compared here: git's `--since` reads a year past 2100 as no date and lists everything
     let log = main.log.get_or_init(|| {
@@ -113,7 +113,7 @@ fn words<'a>(t: &'a Value, key: &str) -> &'a str {
     t.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
-/// A figure trigger read: the target's output, its pattern's first group, and the line it crosses.
+// A figure trigger read: the target's output, its pattern's first group, and the line it crosses.
 fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
     let target = words(t, "target");
     let pattern = words(t, "figure");
@@ -138,7 +138,7 @@ fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
     }
 }
 
-/// Each of `name`'s triggers read on `today`; `read` given, its figure and event triggers too.
+// Each of `name`'s triggers read on `today`; `read` given, its figure and event triggers too.
 pub(super) fn due(
     main: &Main<'_>,
     name: &str,

@@ -1,9 +1,9 @@
-//! The span search (derivation T208, "The algorithm"): a strip along a wall or a face, asked of the grid a cell column (one chunk) at a
-//! time; each obstacle found gives its interval along the strip, grown by its gap; the intervals kept sorted and merged; the first free
-//! span long enough read off them directly, never a stepped slide. A wall's row of seated intervals starts the search at its first
-//! long-enough gap, so the filled stretch is not read again.
-//!
-//! Research: the span search - NONE: it finds the first free span the caller's rule asks for, deciding nothing about a building
+// The span search (derivation T208, "The algorithm"): a strip along a wall or a face, asked of the grid a cell column (one chunk) at a
+// time; each obstacle found gives its interval along the strip, grown by its gap; the intervals kept sorted and merged; the first free
+// span long enough read off them directly, never a stepped slide. A wall's row of seated intervals starts the search at its first
+// long-enough gap, so the filled stretch is not read again.
+//
+// Research: the span search - NONE: it finds the first free span the caller's rule asks for, deciding nothing about a building
 
 use std::collections::BTreeSet;
 
@@ -11,23 +11,23 @@ use super::count_at;
 use super::grid::{Ent, Grid, CELL_FT};
 use super::spec::Bx;
 
-/// A strip: its axis, its extent across the axis, its range along it.
+// A strip: its axis, its extent across the axis, its range along it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Strip {
-    /// Whether it runs along x.
+    // Whether it runs along x.
     pub along_x: bool,
-    /// Its extent across the axis.
+    // Its extent across the axis.
     pub p0: f64,
-    /// Its extent's far side.
+    // Its extent's far side.
     pub p1: f64,
-    /// Its range along the axis.
+    // Its range along the axis.
     pub lo: f64,
-    /// Its range's far end.
+    // Its range's far end.
     pub hi: f64,
 }
 
 impl Strip {
-    /// The box of the strip's stretch `[a0, a1]`, grown by `grow` across.
+    // The box of the strip's stretch `[a0, a1]`, grown by `grow` across.
     #[must_use]
     pub fn bx(&self, a0: f64, a1: f64, grow: f64) -> Bx {
         if self.along_x {
@@ -37,7 +37,7 @@ impl Strip {
         }
     }
 
-    /// A box's extent along the strip, and across it.
+    // A box's extent along the strip, and across it.
     #[must_use]
     pub fn split(&self, b: Bx) -> ((f64, f64), (f64, f64)) {
         if self.along_x {
@@ -48,25 +48,25 @@ impl Strip {
     }
 }
 
-/// What the caller's rule makes of an entry: `None` ignores it, else its gap along the strip and across it.
+// What the caller's rule makes of an entry: `None` ignores it, else its gap along the strip and across it.
 pub type GapRule<'r> = &'r dyn Fn(&Ent) -> Option<(f64, f64)>;
 
-/// One search: the strip, the length wanted, the rule, the furthest gap the rule gives (the query reaches that far), and the counter's
-/// function name.
+// One search: the strip, the length wanted, the rule, the furthest gap the rule gives (the query reaches that far), and the counter's
+// function name.
 pub struct Ask<'r> {
-    /// The strip.
+    // The strip.
     pub strip: Strip,
-    /// The span wanted.
+    // The span wanted.
     pub len: f64,
-    /// The rule.
+    // The rule.
     pub rule: GapRule<'r>,
-    /// The furthest gap.
+    // The furthest gap.
     pub reach: f64,
-    /// The function counted.
+    // The function counted.
     pub f: &'static str,
 }
 
-/// Merge an interval into a sorted, merged list (counted).
+// Merge an interval into a sorted, merged list (counted).
 pub fn insert(list: &mut Vec<(f64, f64)>, iv: (f64, f64), f: &str) {
     let at = list.partition_point(|x| {
         count_at("span_compare", f, 1);
@@ -84,7 +84,7 @@ pub fn insert(list: &mut Vec<(f64, f64)>, iv: (f64, f64), f: &str) {
     *list = merged;
 }
 
-/// The first `pos >= from` where `[pos, pos + len]` meets no interval and ends by `end`.
+// The first `pos >= from` where `[pos, pos + len]` meets no interval and ends by `end`.
 fn first_gap(blocked: &[(f64, f64)], from: f64, len: f64, end: f64, f: &str) -> Option<f64> {
     let mut pos = from;
     for &(a, b) in blocked {
@@ -100,7 +100,7 @@ fn first_gap(blocked: &[(f64, f64)], from: f64, len: f64, end: f64, f: &str) -> 
     (pos + len <= end + 1e-9).then_some(pos)
 }
 
-/// The intervals (directed: `dir` is 1 forward, -1 backward) of the entries a query of `[q0, q1]` finds, each once.
+// The intervals (directed: `dir` is 1 forward, -1 backward) of the entries a query of `[q0, q1]` finds, each once.
 fn found(
     grid: &mut Grid,
     ask: &Ask,
@@ -137,8 +137,8 @@ fn found(
     }
 }
 
-/// The first free span from `start` in the direction `dir`, past the row's seated intervals (already grown): its start along the strip
-/// (the seat's low end whichever way the search ran).
+// The first free span from `start` in the direction `dir`, past the row's seated intervals (already grown): its start along the strip
+// (the seat's low end whichever way the search ran).
 pub fn walk(grid: &mut Grid, ask: &Ask, row: &[(f64, f64)], start: f64, dir: f64) -> Option<f64> {
     let (tlo, thi) = if dir > 0.0 {
         (ask.strip.lo, ask.strip.hi)
@@ -166,7 +166,7 @@ pub fn walk(grid: &mut Grid, ask: &Ask, row: &[(f64, f64)], start: f64, dir: f64
     }
 }
 
-/// The free span nearest `from`, searched both ways: its start, the forward one on a tie.
+// The free span nearest `from`, searched both ways: its start, the forward one on a tie.
 pub fn nearest(grid: &mut Grid, ask: &Ask, from: f64) -> Option<f64> {
     let fwd = walk(grid, ask, &[], from, 1.0);
     let back = walk(grid, ask, &[], from + ask.len, -1.0);
@@ -180,7 +180,7 @@ pub fn nearest(grid: &mut Grid, ask: &Ask, from: f64) -> Option<f64> {
     }
 }
 
-/// How far the ground is free from `from` in the direction `dir`, to the first obstacle or the strip's end.
+// How far the ground is free from `from` in the direction `dir`, to the first obstacle or the strip's end.
 fn free_run(grid: &mut Grid, ask: &Ask, from: f64, dir: f64) -> f64 {
     let thi = if dir > 0.0 {
         ask.strip.hi
@@ -206,7 +206,7 @@ fn free_run(grid: &mut Grid, ask: &Ask, from: f64, dir: f64) -> f64 {
     }
 }
 
-/// A span of the asked length centered in the free ground holding `mid`, when it is long enough: its start.
+// A span of the asked length centered in the free ground holding `mid`, when it is long enough: its start.
 pub fn centered(grid: &mut Grid, ask: &Ask, mid: f64) -> Option<f64> {
     let ahead = free_run(grid, ask, mid, 1.0);
     let behind = free_run(grid, ask, mid, -1.0);

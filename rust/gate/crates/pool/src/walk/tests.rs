@@ -8,11 +8,11 @@ pub(crate) fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-/// The declaration a fixture tree carries: two tiers, and an object with none.
+// The declaration a fixture tree carries: two tiers, and an object with none.
 pub(crate) const TYPES: &str =
     r#"[{"tier": "magistracies"}, {"tier": "country-shrines"}, {"title": "no tier"}]"#;
 
-/// A tree holding one folder of every kind and every way a folder is reported.
+// A tree holding one folder of every kind and every way a folder is reported.
 pub(crate) fn fixture(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = l7r_shared::tempdir::TempDir::new(&format!("pool-walk-{tag}"));
     put(&root, DECLARATION, TYPES);
@@ -45,8 +45,8 @@ fn kinds(w: &Walk) -> Vec<(String, Kind)> {
     w.maps.iter().map(|m| (m.rel(), m.kind)).collect()
 }
 
-/// Each folder is classified once by the precedence: a spec, then a program, then an svg in a declared tier, then (legacy only) a
-/// manifest; anything else is reported with the fix, never guessed at.
+// Each folder is classified once by the precedence: a spec, then a program, then an svg in a declared tier, then (legacy only) a
+// manifest; anything else is reported with the fix, never guessed at.
 #[test]
 fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
     let root = fixture("kinds");
@@ -98,7 +98,7 @@ fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
     assert!(Kind::Compound.is_sheet() && Kind::HandSheet.is_sheet() && !Kind::Hamlet.is_sheet());
 }
 
-/// A consumer asks the walk's listing, by name and suffix, and finds a folder by its name, the live pool first.
+// A consumer asks the walk's listing, by name and suffix, and finds a folder by its name, the live pool first.
 #[test]
 fn a_folder_is_found_by_name_and_its_files_asked_of_its_listing() {
     let root = fixture("find");
@@ -114,8 +114,8 @@ fn a_folder_is_found_by_name_and_its_files_asked_of_its_listing() {
     assert_eq!(w.in_tree(LIVE).count(), 5);
 }
 
-/// No declaration, or one that is not a list, declares no tier and is reported: an svg is then told no hand sheet. A tree that is not
-/// there holds no maps.
+// No declaration, or one that is not a list, declares no tier and is reported: an svg is then told no hand sheet. A tree that is not
+// there holds no maps.
 #[test]
 fn a_missing_or_unreadable_declaration_declares_no_tier_and_says_so() {
     let root = fixture("decl");
@@ -132,7 +132,7 @@ fn a_missing_or_unreadable_declaration_declares_no_tier_and_says_so() {
     assert_eq!(w.folder("h").unwrap().kind, Kind::Report);
 }
 
-/// A tier or a folder reached through a link is walked as a directory; a link to a file is an entry and no folder.
+// A tier or a folder reached through a link is walked as a directory; a link to a file is an entry and no folder.
 #[test]
 fn a_linked_directory_is_walked_and_a_linked_file_is_not_a_folder() {
     let root = fixture("links");
@@ -148,9 +148,9 @@ fn a_linked_directory_is_walked_and_a_linked_file_is_not_a_folder() {
     assert_eq!(z.dir, root.join("pool/elsewhere/z"));
 }
 
-/// The counted work on the fixture is exactly the derivation's terms: one listing a root, tier and folder; each name read once from
-/// its listing; each folder entry matched once; one kind a folder; one lookup a tier; the declaration read once and parsed by the block,
-/// charged to the live pool; and no git index asked.
+// The counted work on the fixture is exactly the derivation's terms: one listing a root, tier and folder; each name read once from
+// its listing; each folder entry matched once; one kind a folder; one lookup a tier; the declaration read once and parsed by the block,
+// charged to the live pool; and no git index asked.
 #[cfg(feature = "counters")]
 #[test]
 fn the_walk_counts_the_derivations_terms_and_no_more() {
@@ -214,9 +214,9 @@ fn the_walk_counts_the_derivations_terms_and_no_more() {
     );
 }
 
-/// THE REAL POOL: every map folder of both trees is walked and classified - every live folder a hamlet, a generated compound or a hand
-/// sheet, every legacy folder a frozen exhibit - and nothing is reported. Thirty maps on 2026-11-19 (5 hamlets, 2 compounds, 4 hand
-/// sheets, 19 exhibits: the derivation's Bounds), where the index the walk replaces listed six.
+// THE REAL POOL: every map folder of both trees is walked and classified - every live folder a hamlet, a generated compound or a hand
+// sheet, every legacy folder a frozen exhibit - and nothing is reported. Thirty maps on 2026-11-19 (5 hamlets, 2 compounds, 4 hand
+// sheets, 19 exhibits: the derivation's Bounds), where the index the walk replaces listed six.
 #[test]
 fn the_real_pool_is_walked_whole_and_nothing_in_it_is_unclassified() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -244,7 +244,7 @@ fn the_real_pool_is_walked_whole_and_nothing_in_it_is_unclassified() {
     }
 }
 
-/// A directory there but not listable is reported with its error's kind, and its maps left out; a tree not there is no report.
+// A directory there but not listable is reported with its error's kind, and its maps left out; a tree not there is no report.
 #[test]
 fn a_directory_that_cannot_be_listed_is_reported() {
     use std::os::unix::fs::PermissionsExt as _;

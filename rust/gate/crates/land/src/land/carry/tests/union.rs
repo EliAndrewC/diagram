@@ -1,5 +1,5 @@
-//! A file of git's `union` merge both sides changed, carried (461 T149): the review ledger by its rows, a row the clone holds never
-//! added again; any other, and the ledger where its rule does not apply, as git's union gave it.
+// A file of git's `union` merge both sides changed, carried (461 T149): the review ledger by its rows, a row the clone holds never
+// added again; any other, and the ledger where its rule does not apply, as git's union gave it.
 
 use std::path::{Path, PathBuf};
 
@@ -15,8 +15,8 @@ const WORDS: &str = "docs/records/claims-section-words.jsonl";
 const ATTRIBUTES: &str =
     "docs/records/review-ledger/*.md merge=union\ndocs/records/claims-section-words.jsonl merge=union\n";
 
-/// A clone holding `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, then the
-/// clone's own commit of it as `ours`.
+// A clone holding `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, then the
+// clone's own commit of it as `ours`.
 fn world(tag: &str, path: &str, sides: [&str; 3]) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     commit(

@@ -1,47 +1,47 @@
-//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
-//! Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks` (461 T255; the GM 2026-11-30: "I'm continuing to see lots and lots of activity and
-//! diffs in this session, even though I thought this was just supposed to be orchestration and talking to me"): a Bash SCRIPT over
-//! the event logs (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) is a
-//! measurement's or a read agent's, not the coordinator's - that morning the session computed the task-time and lint figures by
-//! hand. A ONE-LINE READ stays free: ONE pipeline reading the logs, of at most `ONE_LINE_COMMANDS` commands, no interpreter in
-//! the command and no loop over them - WHEREVER IT SITS in the command (461 T260: the coordinator's hourly heartbeat, a `tail -n 3`
-//! of the lane's log among `git log`s and a `git rev-list`, was refused as a script by the whole command's count and lines).
-//!
-//! INVOCATIONS, NOT MENTIONS: a log is read when a command's own word names it - its quoted strings and heredoc bodies stood in for
-//! by `tree::commands`, so a `make task-add TITLE="..."`, a commit message or a request.md note naming a log reads nothing - or
-//! when the command runs an interpreter and names a log anywhere, its program's text among it (`python3 -c "open('...')"`, a
-//! heredoc program).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
+// Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks` (461 T255; the GM 2026-11-30: "I'm continuing to see lots and lots of activity and
+// diffs in this session, even though I thought this was just supposed to be orchestration and talking to me"): a Bash SCRIPT over
+// the event logs (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) is a
+// measurement's or a read agent's, not the coordinator's - that morning the session computed the task-time and lint figures by
+// hand. A ONE-LINE READ stays free: ONE pipeline reading the logs, of at most `ONE_LINE_COMMANDS` commands, no interpreter in
+// the command and no loop over them - WHEREVER IT SITS in the command (461 T260: the coordinator's hourly heartbeat, a `tail -n 3`
+// of the lane's log among `git log`s and a `git rev-list`, was refused as a script by the whole command's count and lines).
+//
+// INVOCATIONS, NOT MENTIONS: a log is read when a command's own word names it - its quoted strings and heredoc bodies stood in for
+// by `tree::commands`, so a `make task-add TITLE="..."`, a commit message or a request.md note naming a log reads nothing - or
+// when the command runs an interpreter and names a log anywhere, its program's text among it (`python3 -c "open('...')"`, a
+// heredoc program).
 
 use crate::shared::spelled::{command_at, name_of};
 use crate::shared::tree::{commands, fed};
 
-/// The path words that name the logs: the event logs' directory (and its `-dispatches` sibling), the pool's log, the lane's
-/// directory.
+// The path words that name the logs: the event logs' directory (and its `-dispatches` sibling), the pool's log, the lane's
+// directory.
 const LOGS: [&str; 3] = ["l7r-events", "builder-pool.log", "l7r-lane"];
 
-/// The most commands the one pipeline reading a log runs (`tail -n 50 <log> | grep x`). A GUESS knob: a third command (`| sort |
-/// uniq -c`, `| cut -f2`) is a tally, the hand computation the rule sends to a measurement - but a cut of the shown lines' width
-/// (`| cut -c1-200`, `| head -c 600`) shows the same read, so it is not counted (461 T260).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
+// The most commands the one pipeline reading a log runs (`tail -n 50 <log> | grep x`). A GUESS knob: a third command (`| sort |
+// uniq -c`, `| cut -f2`) is a tally, the hand computation the rule sends to a measurement - but a cut of the shown lines' width
+// (`| cut -c1-200`, `| head -c 600`) shows the same read, so it is not counted (461 T260).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
 const ONE_LINE_COMMANDS: usize = 2;
 
-/// The programs that run a script: a read through one is a computation, whatever its length.
+// The programs that run a script: a read through one is a computation, whatever its length.
 const INTERPRETERS: [&str; 12] = [
     "python", "python3", "awk", "gawk", "mawk", "perl", "jq", "ruby", "node", "bash", "sh", "zsh",
 ];
 
-/// Whether `cmd` names a log at all: the cheap screen's words.
+// Whether `cmd` names a log at all: the cheap screen's words.
 pub(super) fn named(cmd: &str) -> bool {
     LOGS.iter().any(|l| cmd.contains(l))
 }
 
-/// Whether a command's word is a path into a log (`.git/builder-pool.log`, `$G/l7r-events/x`): a log's name behind a `/`. A bare
-/// name is a search's pattern (`grep -rn builder-pool.log rust`), a mention.
+// Whether a command's word is a path into a log (`.git/builder-pool.log`, `$G/l7r-events/x`): a log's name behind a `/`. A bare
+// name is a search's pattern (`grep -rn builder-pool.log rust`), a mention.
 fn a_path(word: &str) -> bool {
     LOGS.iter().any(|l| word.contains(&format!("/{l}")))
 }
 
-/// Whether one simple command's command word is an interpreter, a version suffix dropped (`python3.12`).
+// Whether one simple command's command word is an interpreter, a version suffix dropped (`python3.12`).
 fn interpreter(command: &str) -> bool {
     let words: Vec<&str> = command.split_whitespace().collect();
     let Some(word) = words.get(command_at(&words)) else {
@@ -52,11 +52,11 @@ fn interpreter(command: &str) -> bool {
     INTERPRETERS.contains(&name) || INTERPRETERS.contains(&bare)
 }
 
-/// The words that open or close a shell loop: a log read inside one is a computation over its lines or files.
+// The words that open or close a shell loop: a log read inside one is a computation over its lines or files.
 const LOOPS: [&str; 5] = ["for", "while", "until", "do", "done"];
 
-/// Whether one simple command reads a log by a word of its own: a path into one, past its command word, not an assignment's value
-/// (`make task-add TITLE="... .git/l7r-lane/x ..."` names it, reads nothing).
+// Whether one simple command reads a log by a word of its own: a path into one, past its command word, not an assignment's value
+// (`make task-add TITLE="... .git/l7r-lane/x ..."` names it, reads nothing).
 fn reads_log(command: &str) -> bool {
     command.split_whitespace().skip(1).any(|w| {
         let assigned = w.split_once('=').is_some_and(|(k, _)| {
@@ -66,7 +66,7 @@ fn reads_log(command: &str) -> bool {
     })
 }
 
-/// Whether one simple command only cuts the width of the lines it is shown (`cut -c1-200`, `head -c 600`).
+// Whether one simple command only cuts the width of the lines it is shown (`cut -c1-200`, `head -c 600`).
 fn width_cut(command: &str) -> bool {
     let words: Vec<&str> = command.split_whitespace().collect();
     match words.first().map(|w| name_of(w)) {
@@ -78,8 +78,8 @@ fn width_cut(command: &str) -> bool {
     }
 }
 
-/// Whether `cmd` is a script over the logs, longer than a one-line read.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
+// Whether `cmd` is a script over the logs, longer than a one-line read.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
 pub(super) fn script(cmd: &str) -> bool {
     if !named(cmd) {
         return false;
@@ -113,7 +113,7 @@ pub(super) fn script(cmd: &str) -> bool {
     }
 }
 
-/// The refusal, naming the two dispatches and the escape in the command.
+// The refusal, naming the two dispatches and the escape in the command.
 pub(super) fn refusal(token: &str) -> String {
     format!(
         "BLOCKED: a script over the lane's logs (.git/l7r-events, .git/builder-pool.log, .git/l7r-lane) - a figure computed from \

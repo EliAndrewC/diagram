@@ -1,16 +1,16 @@
-//! Which Chromium, and how it is started (feature 449 T146). The binary is the one `scripts/container/chromium.pin` pins and
-//! `scripts/container/install-chromium.sh` installs - Chrome for Testing's headless shell, byte for byte the build Playwright 1.62
-//! launched - and it starts with Playwright's own switches, so a page renders, measures and crops as it did under Playwright.
-//! `L7R_CHROMIUM` names another binary (the tests' stand-in); `L7R_CHROMIUM_HOME` moves the install, as it moves the script's.
+// Which Chromium, and how it is started (feature 449 T146). The binary is the one `scripts/container/chromium.pin` pins and
+// `scripts/container/install-chromium.sh` installs - Chrome for Testing's headless shell, byte for byte the build Playwright 1.62
+// launched - and it starts with Playwright's own switches, so a page renders, measures and crops as it did under Playwright.
+// `L7R_CHROMIUM` names another binary (the tests' stand-in); `L7R_CHROMIUM_HOME` moves the install, as it moves the script's.
 
 use std::path::{Path, PathBuf};
 
 use crate::cdp::Cdp;
 
-/// The pin file, read at build time: one source for the script that installs Chromium, this crate and the gate's stamp.
+// The pin file, read at build time: one source for the script that installs Chromium, this crate and the gate's stamp.
 pub const PIN: &str = include_str!("../../../scripts/container/chromium.pin");
 
-/// A `NAME=value` line of the pin file.
+// A `NAME=value` line of the pin file.
 #[must_use]
 pub fn pinned(name: &str) -> String {
     PIN.lines()
@@ -19,7 +19,7 @@ pub fn pinned(name: &str) -> String {
         .to_owned()
 }
 
-/// The browser's executable: `L7R_CHROMIUM`, else the pinned version under `L7R_CHROMIUM_HOME` (default `~/.cache/l7r-chromium`).
+// The browser's executable: `L7R_CHROMIUM`, else the pinned version under `L7R_CHROMIUM_HOME` (default `~/.cache/l7r-chromium`).
 #[must_use]
 pub fn executable(var: &dyn Fn(&str) -> String) -> PathBuf {
     let named = var("L7R_CHROMIUM");
@@ -36,15 +36,15 @@ pub fn executable(var: &dyn Fn(&str) -> String) -> PathBuf {
         .join("chrome-headless-shell-linux64/chrome-headless-shell")
 }
 
-/// The environment, as [`executable`] reads it.
+// The environment, as [`executable`] reads it.
 #[must_use]
 pub fn env_var(name: &str) -> String {
     std::env::var(name).unwrap_or_default()
 }
 
-/// Playwright 1.62's launch switches for headless Chromium, in its order (its `chromiumSwitches` and the headless additions, read off
-/// its launch line, observed 2026-11-16 with `DEBUG=pw:browser`). Every one changes what a page does or draws in some case - the
-/// color profile, the hover media, the features Playwright turns off - so they are kept whole.
+// Playwright 1.62's launch switches for headless Chromium, in its order (its `chromiumSwitches` and the headless additions, read off
+// its launch line, observed 2026-11-16 with `DEBUG=pw:browser`). Every one changes what a page does or draws in some case - the
+// color profile, the hover media, the features Playwright turns off - so they are kept whole.
 const SWITCHES: &[&str] = &[
     "--disable-field-trial-config",
     "--disable-background-networking",
@@ -93,7 +93,7 @@ msEdgeUpdateLaunchServicesPreferredVersion",
     "--no-sandbox",
 ];
 
-/// The whole argument list for a profile in `profile`.
+// The whole argument list for a profile in `profile`.
 #[must_use]
 pub fn arguments(profile: &Path) -> Vec<String> {
     let mut out: Vec<String> = SWITCHES.iter().map(|s| (*s).to_owned()).collect();
@@ -103,18 +103,18 @@ pub fn arguments(profile: &Path) -> Vec<String> {
     out
 }
 
-/// A browser running on a profile and a temporary directory of its own, both removed when it closes.
+// A browser running on a profile and a temporary directory of its own, both removed when it closes.
 pub struct Launched {
     pub cdp: Cdp,
     profile: PathBuf,
 }
 
 impl Launched {
-    /// Starts the browser [`executable`] names, on a new profile directory (Chromium makes it) and a temporary directory, both in one
-    /// scratch directory under the temporary directory.
-    ///
-    /// # Errors
-    /// The browser is not installed, cannot start, or does not answer.
+    // Starts the browser [`executable`] names, on a new profile directory (Chromium makes it) and a temporary directory, both in one
+    // scratch directory under the temporary directory.
+    //
+    // # Errors
+    // The browser is not installed, cannot start, or does not answer.
     pub fn start(var: &dyn Fn(&str) -> String) -> Result<Self, String> {
         let exe = executable(var);
         if !exe.is_file() {

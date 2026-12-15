@@ -1,4 +1,4 @@
-//! The money backfill's roll-over (487 T08) over scratch feature directories. `GUARD_EDIT_OK`: 487 T08 the roll-over's own tests.
+// The money backfill's roll-over (487 T08) over scratch feature directories. `GUARD_EDIT_OK`: 487 T08 the roll-over's own tests.
 
 use std::fmt::Write as _;
 
@@ -6,8 +6,8 @@ use super::*;
 use crate::speckit::archive::MD_BOUND;
 use crate::tempdir::TempDir;
 
-/// A backfill.md of `count` passed-over lines of about 600 bytes under its head, its second section's heading after the fifth, and a
-/// fenced example whose `- ` line is no unit.
+// A backfill.md of `count` passed-over lines of about 600 bytes under its head, its second section's heading after the fifth, and a
+// fenced example whose `- ` line is no unit.
 fn backfill(count: usize) -> String {
     let mut t = String::from("# The passed-over amounts\n\n```\n- <stem> | <amount> | <reason>\n```\n\n## Each on its own line\n\n");
     for n in 1..=count {

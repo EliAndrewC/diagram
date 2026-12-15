@@ -1,8 +1,8 @@
-//! A REPAIR'S BRIEF ON A TREE A PLAIN BRIEF TOOK (477 T491): r498 (477 T464) was briefed into a tree its task already held from a
-//! plain brief - taken at `develop`'s tip, no ejected change applied - and the take handed it back as it stood ("already holds
-//! it"), so its builder re-based it on `staging` by hand and the hand-in then named `make carry` of the handout's `develop` commit.
-//! A repair's take (`at=staging keep=...`) of a tree held from a take with no `at` hands it out again where it carries no work -
-//! released and taken as the repair's handout, at `staging`'s tip with the ejected change applied - and refuses where it does.
+// A REPAIR'S BRIEF ON A TREE A PLAIN BRIEF TOOK (477 T491): r498 (477 T464) was briefed into a tree its task already held from a
+// plain brief - taken at `develop`'s tip, no ejected change applied - and the take handed it back as it stood ("already holds
+// it"), so its builder re-based it on `staging` by hand and the hand-in then named `make carry` of the handout's `develop` commit.
+// A repair's take (`at=staging keep=...`) of a tree held from a take with no `at` hands it out again where it carries no work -
+// released and taken as the repair's handout, at `staging`'s tip with the ejected change applied - and refuses where it does.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 
-/// The gate binary's doors: main already taken, a merge of main a checkout of develop's tip.
+// The gate binary's doors: main already taken, a merge of main a checkout of develop's tip.
 fn doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
@@ -26,7 +26,7 @@ fn doors(dir: &Path) -> Vec<String> {
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
-/// The no-commit carry's door: `git cherry-pick -n` of its last word.
+// The no-commit carry's door: `git cherry-pick -n` of its last word.
 fn apply(dir: &Path) -> Vec<String> {
     let script = dir.join("apply.sh");
     write_executable(
@@ -48,7 +48,7 @@ fn staged(dir: &Path) -> Env {
     }
 }
 
-/// `make builder-brief T=T01 F=9001 KIND=fix [REPAIR=r1]` in `root` under `e`.
+// `make builder-brief T=T01 F=9001 KIND=fix [REPAIR=r1]` in `root` under `e`.
 fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
     crate::builder_brief::run(
         &words(&["T01", "9001", "fix", "", "", "", "", "", "", repair]),
@@ -58,8 +58,8 @@ fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
     )
 }
 
-/// C1 (T01) committed on `develop`, ejected on `staging` (reverted there) with repair r1 open for it, and T01 briefed PLAIN first:
-/// its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
+// C1 (T01) committed on `develop`, ejected on `staging` (reverted there) with repair r1 open for it, and T01 briefed PLAIN first:
+// its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
 fn plain_first(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, [String; 2]) {
     let (dir, root) = layout_world(tag);
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);

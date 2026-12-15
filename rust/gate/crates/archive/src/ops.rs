@@ -1,19 +1,19 @@
-//! The source archive's housekeeping and lookups (`scripts/record/archive_ops.py`, feature 309 Amendment 1; ported by feature 449 T147,
-//! phase 4's S3b under `ask:449-phase4-slices`) - beside the capture, which [`crate::manifest`] does.
-//!
-//! THE INBOX (FR-013; the GM, 2026-10-02: use the download directory *"as a queue of sorts ... once something has been added to the
-//! diagram research repository and then pushed, then we can delete it from the academic sources directory"*). Every file or saved-page
-//! folder in the GM's downloads but the GM's two lists is copied to `gm-copies/<name>` of the archive once its keys are known (a new
-//! download waits until the session matches it: MATCH= or NONE=), the push is CONFIRMED (the path is in `origin/main`'s tree), and only
-//! then is it deleted from the inbox. `research/archive/gm-copies.json` keeps each processed file's name, keys and archive path, so a
-//! copy is still found after its file is gone; a file that copies no cited source is archived all the same (*"store sources which we
-//! ourselves do not end up citing"*), its keys `[]`.
-//!
-//! THE KEPT UNCITED PAGES (feature 312 FR-011): [`consulted`] archives the pages feature 312's filter kept, and no other, in lanes as the
-//! cited backfill does. THE LOOKUP (FR-015, FR-016; the GM: *"first check to see if we already have something, rather than going out
-//! and trying to find it on the internet"*): [`find::find`] answers by URL, key or words in the archived text, naming each copy's local
-//! path. THE CITED PAGES READ (FR-014): [`archive_urls`], which `make source-outcome OUTCOME=cited:<key>` asks in process. THE
-//! RELAYOUT, one time: [`relayout::relayout`].
+// The source archive's housekeeping and lookups (`scripts/record/archive_ops.py`, feature 309 Amendment 1; ported by feature 449 T147,
+// phase 4's S3b under `ask:449-phase4-slices`) - beside the capture, which [`crate::manifest`] does.
+//
+// THE INBOX (FR-013; the GM, 2026-10-02: use the download directory *"as a queue of sorts ... once something has been added to the
+// diagram research repository and then pushed, then we can delete it from the academic sources directory"*). Every file or saved-page
+// folder in the GM's downloads but the GM's two lists is copied to `gm-copies/<name>` of the archive once its keys are known (a new
+// download waits until the session matches it: MATCH= or NONE=), the push is CONFIRMED (the path is in `origin/main`'s tree), and only
+// then is it deleted from the inbox. `research/archive/gm-copies.json` keeps each processed file's name, keys and archive path, so a
+// copy is still found after its file is gone; a file that copies no cited source is archived all the same (*"store sources which we
+// ourselves do not end up citing"*), its keys `[]`.
+//
+// THE KEPT UNCITED PAGES (feature 312 FR-011): [`consulted`] archives the pages feature 312's filter kept, and no other, in lanes as the
+// cited backfill does. THE LOOKUP (FR-015, FR-016; the GM: *"first check to see if we already have something, rather than going out
+// and trying to find it on the internet"*): [`find::find`] answers by URL, key or words in the archived text, naming each copy's local
+// path. THE CITED PAGES READ (FR-014): [`archive_urls`], which `make source-outcome OUTCOME=cited:<key>` asks in process. THE
+// RELAYOUT, one time: [`relayout::relayout`].
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -37,46 +37,46 @@ use crate::{Error, Result};
 pub mod find;
 pub mod relayout;
 
-/// The GM's own notes in the inbox, never processed: they are lists of what to fetch, not sources.
+// The GM's own notes in the inbox, never processed: they are lists of what to fetch, not sources.
 pub const GM_LISTS: [&str; 2] = ["TO-DOWNLOAD.md", "for-the-gm-fetch-list.md"];
-/// GitHub refuses a pushed file over 100 MB, and the archive is a GitHub repository.
+// GitHub refuses a pushed file over 100 MB, and the archive is a GitHub repository.
 pub const GITHUB_FILE_LIMIT: u64 = 100 * 1024 * 1024;
-/// Feature 312's work list of the pages its filter kept (plan D8), read here by [`kept_urls`]; its one writer is the `uncited` crate.
+// Feature 312's work list of the pages its filter kept (plan D8), read here by [`kept_urls`]; its one writer is the `uncited` crate.
 pub const KEPT: &str = "specs/312-uncited-source-catalog/kept.jsonl";
 
 pub(crate) fn os_error(e: &std::io::Error, what: &Path) -> Error {
     Error::new("OSError", format!("{e}: '{}'", what.display()))
 }
 
-/// A directory made with its parents.
+// A directory made with its parents.
 pub(crate) fn mkdir(p: &Path) -> Result<()> {
     std::fs::create_dir_all(p).map_err(|e| os_error(&e, p))
 }
 
-/// An empty directory removed.
+// An empty directory removed.
 pub(crate) fn rmdir(p: &Path) -> Result<()> {
     std::fs::remove_dir(p).map_err(|e| os_error(&e, p))
 }
 
-/// A file removed.
+// A file removed.
 pub(crate) fn unlink(p: &Path) -> Result<()> {
     std::fs::remove_file(p).map_err(|e| os_error(&e, p))
 }
 
-/// A tree removed (`shutil.rmtree`).
+// A tree removed (`shutil.rmtree`).
 pub(crate) fn rmtree(p: &Path) -> Result<()> {
     std::fs::remove_dir_all(p).map_err(|e| os_error(&e, p))
 }
 
-/// A file written whole.
+// A file written whole.
 pub(crate) fn write_file(p: &Path, text: &str) -> Result<()> {
     std::fs::write(p, text).map_err(|e| os_error(&e, p))
 }
 
-/// A value's `x[k]`: a missing field is the Python's `KeyError`, a value that is no mapping its `TypeError`.
-///
-/// # Errors
-/// As the Python's subscript raised.
+// A value's `x[k]`: a missing field is the Python's `KeyError`, a value that is no mapping its `TypeError`.
+//
+// # Errors
+// As the Python's subscript raised.
 pub fn field(x: &Value, k: &str) -> Result<String> {
     match x {
         Value::Object(m) => m
@@ -101,10 +101,10 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
     }
 }
 
-/// `x.get(k, "")` as text: a value that is no mapping is the Python's `AttributeError`.
-///
-/// # Errors
-/// As the Python's `.get` raised.
+// `x.get(k, "")` as text: a value that is no mapping is the Python's `AttributeError`.
+//
+// # Errors
+// As the Python's `.get` raised.
 pub fn get_text(x: &Value, k: &str) -> Result<String> {
     match x {
         Value::Object(m) => Ok(m.get(k).map(py_str).unwrap_or_default()),
@@ -118,18 +118,18 @@ pub fn get_text(x: &Value, k: &str) -> Result<String> {
     }
 }
 
-/// `json.loads(p.read_text())["url"]` of a row file.
-///
-/// # Errors
-/// A row that will not read, or has no `url`.
+// `json.loads(p.read_text())["url"]` of a row file.
+//
+// # Errors
+// A row that will not read, or has no `url`.
 pub fn row_url(path: &Path) -> Result<String> {
     field(&load_row(path)?, "url")
 }
 
-/// The table of the GM's files written whole: the file's other fields kept, `files` sorted by name, indented by one.
-///
-/// # Errors
-/// A table that is not JSON or not a mapping, or the write.
+// The table of the GM's files written whole: the file's other fields kept, `files` sorted by name, indented by one.
+//
+// # Errors
+// A table that is not JSON or not a mapping, or the write.
 pub fn write_table(root: &Path, table: &Map<String, Value>) -> Result<()> {
     let path = manifest_dir(root).join(l7r_gate_research::record::archive::GM_COPIES);
     let mut doc = if path.is_file() {
@@ -155,16 +155,16 @@ pub fn write_table(root: &Path, table: &Map<String, Value>) -> Result<()> {
     write_file(&path, &(dumps(&doc, Some(1), false) + "\n"))
 }
 
-/// Whether `rel` is in the tree of `origin/main` as this copy last pushed or fetched it.
-///
-/// # Errors
-/// git cannot start.
+// Whether `rel` is in the tree of `origin/main` as this copy last pushed or fetched it.
+//
+// # Errors
+// git cannot start.
 pub fn on_github(store: &Archive, rel: &str) -> Result<bool> {
     let done = store.git(&["ls-tree", "--name-only", "origin/main", "--", rel], false)?;
     Ok(done.status.success() && !String::from_utf8_lossy(&done.stdout).trim().is_empty())
 }
 
-/// A directory's entries in its own order (`os.scandir`'s, unsorted), each with whether it is a directory itself, a link not followed.
+// A directory's entries in its own order (`os.scandir`'s, unsorted), each with whether it is a directory itself, a link not followed.
 fn scan(dir: &Path) -> Vec<(PathBuf, bool)> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -174,13 +174,13 @@ fn scan(dir: &Path) -> Vec<(PathBuf, bool)> {
         .collect()
 }
 
-/// `path.rglob("*")`'s files in its own order (feature 449 T147, the plan review: FR-002 holds the order the Python named them in).
-/// `Path.rglob("*")` is the pattern `**/*`: `CPython` 3.14's `_GlobberBase.recursive_selector` makes `select_recursive`, which first lists
-/// the root's own children (the `*` selector, `scandir` order), then works a stack - pop a directory (LIFO), `scandir` it, and for each
-/// entry that is a directory (`is_dir(follow_symlinks=False)`: a symlinked one is listed but never entered) list that directory's
-/// children at once and push it (observed 2026-11-16, method: `glob.py` lines 472-531 read, and `rglob` against this walk on a tree with
-/// files, nested and sibling directories and a symlinked directory, the same order). `too_big` keeps what `is_file` takes, a link to a
-/// file among them.
+// `path.rglob("*")`'s files in its own order (feature 449 T147, the plan review: FR-002 holds the order the Python named them in).
+// `Path.rglob("*")` is the pattern `**/*`: `CPython` 3.14's `_GlobberBase.recursive_selector` makes `select_recursive`, which first lists
+// the root's own children (the `*` selector, `scandir` order), then works a stack - pop a directory (LIFO), `scandir` it, and for each
+// entry that is a directory (`is_dir(follow_symlinks=False)`: a symlinked one is listed but never entered) list that directory's
+// children at once and push it (observed 2026-11-16, method: `glob.py` lines 472-531 read, and `rglob` against this walk on a tree with
+// files, nested and sibling directories and a symlinked directory, the same order). `too_big` keeps what `is_file` takes, a link to a
+// file among them.
 fn files_under(path: &Path, out: &mut Vec<PathBuf>) {
     let files = |dir: &Path, out: &mut Vec<PathBuf>| {
         out.extend(
@@ -206,9 +206,9 @@ fn size_of(path: &Path) -> u64 {
     std::fs::metadata(path).map_or(0, |m| m.len())
 }
 
-/// The files under `path` (itself, or inside a directory) that GitHub would refuse, each with its size in MB. Checked BEFORE anything is
-/// committed (feature 395's step-back, hour:395@1): download #31 (434 MB) was committed to the shared archive and its push refused,
-/// which wedged every later archive push until the commit was undone by hand. A folder's files in `rglob`'s own order (`files_under`).
+// The files under `path` (itself, or inside a directory) that GitHub would refuse, each with its size in MB. Checked BEFORE anything is
+// committed (feature 395's step-back, hour:395@1): download #31 (434 MB) was committed to the shared archive and its push refused,
+// which wedged every later archive push until the commit was undone by hand. A folder's files in `rglob`'s own order (`files_under`).
 #[must_use]
 pub fn too_big(path: &Path) -> Vec<String> {
     let mut files = Vec::new();
@@ -230,9 +230,9 @@ pub fn too_big(path: &Path) -> Vec<String> {
         .collect()
 }
 
-/// The refusal for an inbox entry over GitHub's limit, with the split that fits: parts of at most 90% of the limit, so `--split-pages`
-/// is the PDF's pages divided by that many parts. Its first form named a fixed `--split-pages=200`, which on the 433 MB Morisada scan
-/// (333 pages) gives parts of about 270 MB, still refused (the money session, 2026-10-19).
+// The refusal for an inbox entry over GitHub's limit, with the split that fits: parts of at most 90% of the limit, so `--split-pages`
+// is the PDF's pages divided by that many parts. Its first form named a fixed `--split-pages=200`, which on the 433 MB Morisada scan
+// (333 pages) gives parts of about 270 MB, still refused (the money session, 2026-10-19).
 #[must_use]
 pub fn refused_line(name: &str, big: &[String], path: &Path) -> String {
     let size = if path.is_file() { size_of(path) } else { 0 };
@@ -253,8 +253,8 @@ pub fn refused_line(name: &str, big: &[String], path: &Path) -> String {
     )
 }
 
-/// What the session said of the inbox's new files: each name's keys (in the order first named, a later word for a name replacing an
-/// earlier one, as the Python's dict did), and the download-list entry each answers.
+// What the session said of the inbox's new files: each name's keys (in the order first named, a later word for a name replacing an
+// earlier one, as the Python's dict did), and the download-list entry each answers.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Matched {
     pub keys: Vec<(String, Vec<String>)>,
@@ -269,15 +269,15 @@ fn upsert<T>(list: &mut Vec<(String, T)>, name: &str, value: T) {
 }
 
 impl Matched {
-    /// A name's keys, set.
+    // A name's keys, set.
     pub fn set(&mut self, name: &str, keys: Vec<String>) {
         upsert(&mut self.keys, name, keys);
     }
 }
 
-/// Python's `\d` and `int()`'s digits: a decimal digit of any script (`Nd`) and its value. The Unicode `Nd` digits run in tens from a
-/// zero, so a digit is a character in the ten from one of these zeros (every `Nd` zero of Python 3.14's Unicode 16, all below U+20000,
-/// observed 2026-11-16, method: `[c for c in map(chr, range(0x20000)) if unicodedata.decimal(c, -1) == 0]`).
+// Python's `\d` and `int()`'s digits: a decimal digit of any script (`Nd`) and its value. The Unicode `Nd` digits run in tens from a
+// zero, so a digit is a character in the ten from one of these zeros (every `Nd` zero of Python 3.14's Unicode 16, all below U+20000,
+// observed 2026-11-16, method: `[c for c in map(chr, range(0x20000)) if unicodedata.decimal(c, -1) == 0]`).
 #[must_use]
 pub fn decimal(c: char) -> Option<u32> {
     const ZEROS: &[u32] = &[
@@ -296,8 +296,8 @@ pub fn decimal(c: char) -> Option<u32> {
         .map(|z| n - z)
 }
 
-/// `int(text)` of a command-line value: Python's whitespace around it, a sign, digits of any script with single underscores between
-/// them; past `i64` it saturates (no count here reaches it). None where Python raised `ValueError`.
+// `int(text)` of a command-line value: Python's whitespace around it, a sign, digits of any script with single underscores between
+// them; past `i64` it saturates (no count here reaches it). None where Python raised `ValueError`.
 #[must_use]
 pub fn py_int(text: &str) -> Option<i64> {
     let t = l7r_shared::py_text::strip(text);
@@ -319,18 +319,18 @@ pub fn py_int(text: &str) -> Option<i64> {
     Some(if neg { -n } else { n })
 }
 
-/// `^#?(H?\d+)$` on a value already stripped: an entry id of the download list, `#17` or `H3` (its group, without the `#`).
+// `^#?(H?\d+)$` on a value already stripped: an entry id of the download list, `#17` or `H3` (its group, without the `#`).
 fn entry_id(value: &str) -> Option<&str> {
     let v = value.strip_prefix('#').unwrap_or(value);
     let digits = v.strip_prefix('H').unwrap_or(v);
     (!digits.is_empty() && digits.chars().all(|c| decimal(c).is_some())).then_some(v)
 }
 
-/// `<file>=<key>[,<key>]` or `<file>=#17` / `<file>=H3` (feature 313 FR-006): an entry id resolves to the registry keys that download-list
-/// entry names, `[]` where it names none, and is kept beside them. A word with no `=` is passed over, as the Python did.
-///
-/// # Errors
-/// An id the list lacks, or a list that will not load: the access tags' own line (the Python's `SystemExit`).
+// `<file>=<key>[,<key>]` or `<file>=#17` / `<file>=H3` (feature 313 FR-006): an entry id resolves to the registry keys that download-list
+// entry names, `[]` where it names none, and is kept beside them. A word with no `=` is passed over, as the Python did.
+//
+// # Errors
+// An id the list lacks, or a list that will not load: the access tags' own line (the Python's `SystemExit`).
 pub fn resolve_matches(root: &Path, raw: &[String]) -> std::result::Result<Matched, String> {
     let mut out = Matched::default();
     for m in raw {
@@ -372,18 +372,18 @@ fn entry_mut<'a>(
     }
 }
 
-/// What the inbox did: each placed name with its archive path, and the names left waiting.
+// What the inbox did: each placed name with its archive path, and the names left waiting.
 pub type Placed = (Vec<(String, String)>, Vec<String>);
 
-/// Archive every inbox entry the table places, confirm the push, then delete it (FR-013): an entry is deleted only where its path is
-/// confirmed in `origin/main`, so a failed push deletes nothing. A NEW entry - not in `gm-copies.json` - is processed only once `matched`
-/// gives its keys (`[]` for one judged to copy no cited source, `make archive-inbox NONE=<file>`): FR-012 matches every GM file to its
-/// key, and a file archived keyless and deleted would never be matched (plan review, Amendment 1). Until then it waits in the inbox.
-/// The download-list entry each file answers (feature 313 FR-006) is recorded beside its keys, so a keyless entry's copy is found again
-/// once its work enters the registry. The inbox is the store's GM folder.
-///
-/// # Errors
-/// The table, the lock, a copy or a commit; a failed push (`RuntimeError`), after the table is written.
+// Archive every inbox entry the table places, confirm the push, then delete it (FR-013): an entry is deleted only where its path is
+// confirmed in `origin/main`, so a failed push deletes nothing. A NEW entry - not in `gm-copies.json` - is processed only once `matched`
+// gives its keys (`[]` for one judged to copy no cited source, `make archive-inbox NONE=<file>`): FR-012 matches every GM file to its
+// key, and a file archived keyless and deleted would never be matched (plan review, Amendment 1). Until then it waits in the inbox.
+// The download-list entry each file answers (feature 313 FR-006) is recorded beside its keys, so a keyless entry's copy is found again
+// once its work enters the registry. The inbox is the store's GM folder.
+//
+// # Errors
+// The table, the lock, a copy or a commit; a failed push (`RuntimeError`), after the table is written.
 pub fn process_inbox(root: &Path, store: &Archive, matched: &Matched) -> Result<Placed> {
     let inbox = &store.gm;
     let mut table = gm_table(root)?;
@@ -441,11 +441,11 @@ pub fn process_inbox(root: &Path, store: &Archive, matched: &Matched) -> Result<
     Ok((placed, waiting))
 }
 
-/// `make archive-inbox`'s report: the placed files, then each waiting one - refused over GitHub's limit, or waiting on its keys - and
-/// the GM's copies told to their rows.
-///
-/// # Errors
-/// As [`process_inbox`], then `sync_gm_copies`.
+// `make archive-inbox`'s report: the placed files, then each waiting one - refused over GitHub's limit, or waiting on its keys - and
+// the GM's copies told to their rows.
+//
+// # Errors
+// As [`process_inbox`], then `sync_gm_copies`.
 pub fn inbox(root: &Path, store: &Archive, matched: &Matched, out: &mut String) -> Result<()> {
     let (placed, waiting) = process_inbox(root, store, matched)?;
     let _ = writeln!(
@@ -474,7 +474,7 @@ pub fn inbox(root: &Path, store: &Archive, matched: &Matched, out: &mut String) 
     Ok(())
 }
 
-/// A directory's entries in path order (none where it is no directory); `hidden` keeps the names a glob's `*` passes over.
+// A directory's entries in path order (none where it is no directory); `hidden` keeps the names a glob's `*` passes over.
 #[must_use]
 pub fn sorted_entries(dir: &Path, hidden: bool) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
@@ -488,8 +488,8 @@ pub fn sorted_entries(dir: &Path, hidden: bool) -> Vec<PathBuf> {
     out
 }
 
-/// The `.html` files of a directory in name order (`sorted(d.glob("*.html"))`, a hidden name taken as pathlib takes it), none where it is
-/// no directory.
+// The `.html` files of a directory in name order (`sorted(d.glob("*.html"))`, a hidden name taken as pathlib takes it), none where it is
+// no directory.
 #[must_use]
 pub fn html_files(dir: &Path) -> Vec<PathBuf> {
     sorted_entries(dir, true)
@@ -498,10 +498,10 @@ pub fn html_files(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// A file read as `read_text(encoding="utf-8")`.
-///
-/// # Errors
-/// Unreadable, or not UTF-8.
+// A file read as `read_text(encoding="utf-8")`.
+//
+// # Errors
+// Unreadable, or not UTF-8.
 pub fn read_text(path: &Path) -> Result<String> {
     let bytes = std::fs::read(path).map_err(|e| os_error(&e, path))?;
     String::from_utf8(bytes).map_err(|e| {
@@ -512,7 +512,7 @@ pub fn read_text(path: &Path) -> Result<String> {
     })
 }
 
-/// Every URL the registry's pattern finds in a text (`_URL.findall`).
+// Every URL the registry's pattern finds in a text (`_URL.findall`).
 #[must_use]
 pub fn urls_in(text: &str) -> Vec<String> {
     consulted::URL
@@ -522,10 +522,10 @@ pub fn urls_in(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every URL a session has read (the page cache's own URLs first, then the sources-consulted ledger) with no row yet, sorted.
-///
-/// # Errors
-/// A row, a cache entry's meta or the ledger that will not read.
+// Every URL a session has read (the page cache's own URLs first, then the sources-consulted ledger) with no row yet, sorted.
+//
+// # Errors
+// A row, a cache entry's meta or the ledger that will not read.
 pub fn consulted_urls(root: &Path) -> Result<Vec<String>> {
     let home = consulted::home(root);
     let mut seen_norm = HashSet::new();
@@ -576,10 +576,10 @@ pub fn consulted_urls(root: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
-/// The pages feature 312's filter kept: its work list and every uncited entry's URL (plan D8).
-///
-/// # Errors
-/// The kept list or an entry that will not read.
+// The pages feature 312's filter kept: its work list and every uncited entry's URL (plan D8).
+//
+// # Errors
+// The kept list or an entry that will not read.
 pub fn kept_urls(root: &Path) -> Result<Vec<String>> {
     let mut out = Vec::new();
     for x in attempts::read(root, KEPT)? {
@@ -591,10 +591,10 @@ pub fn kept_urls(root: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
-/// The URLs, cleaned, that have no archive row yet - a page read again is not captured again (FR-014).
-///
-/// # Errors
-/// A row that will not read.
+// The URLs, cleaned, that have no archive row yet - a page read again is not captured again (FR-014).
+//
+// # Errors
+// A row that will not read.
 pub fn unarchived(root: &Path, urls: &[String]) -> Result<Vec<String>> {
     let mut have = HashSet::new();
     for p in row_files(root) {
@@ -609,10 +609,10 @@ pub fn unarchived(root: &Path, urls: &[String]) -> Result<Vec<String>> {
     Ok(out)
 }
 
-/// FR-011: of `urls`, the kept ones with no archive row - a page the filter did not keep is never archived.
-///
-/// # Errors
-/// As [`kept_urls`] and [`unarchived`].
+// FR-011: of `urls`, the kept ones with no archive row - a page the filter did not keep is never archived.
+//
+// # Errors
+// As [`kept_urls`] and [`unarchived`].
 pub fn kept_only(root: &Path, urls: &[String]) -> Result<Vec<String>> {
     let keep: HashSet<String> = kept_urls(root)?.iter().map(|u| norm(u)).collect();
     Ok(unarchived(root, urls)?
@@ -621,7 +621,7 @@ pub fn kept_only(root: &Path, urls: &[String]) -> Result<Vec<String>> {
         .collect())
 }
 
-/// Python's `xs[:n]` for an `int` from the command line: a negative `n` drops that many from the end.
+// Python's `xs[:n]` for an `int` from the command line: a negative `n` drops that many from the end.
 #[must_use]
 pub fn head<T: Clone>(xs: &[T], n: i64) -> Vec<T> {
     let len = i64::try_from(xs.len()).unwrap_or(i64::MAX);
@@ -629,19 +629,19 @@ pub fn head<T: Clone>(xs: &[T], n: i64) -> Vec<T> {
     xs[..usize::try_from(end).unwrap_or(0)].to_vec()
 }
 
-/// What a run of lanes reaches: the browser, where each line goes as it is said, and the working copy.
+// What a run of lanes reaches: the browser, where each line goes as it is said, and the working copy.
 pub struct Reach<'a> {
     pub start: &'a (dyn Fn(&Path) -> Result<Box<dyn Client>> + Sync),
     pub say: &'a (dyn Fn(&str) + Sync),
     pub store: &'a Archive,
 }
 
-/// `make archive-sources CONSULTED=1`: the kept uncited pages archived in lanes, as the cited backfill is - one lane ran 1,086 pages at
-/// about 30 s each, some nine hours (2026-10-02), where the backfill's lanes, one host to a lane, share the waiting. Exit 1 where the
-/// last push failed. The Python's lanes were processes, each its own `l7r-gate record archive lane`; these are threads, as the backfill's.
-///
-/// # Errors
-/// The lists, the lock, a lane's error (the first a lane met), the rows settled.
+// `make archive-sources CONSULTED=1`: the kept uncited pages archived in lanes, as the cited backfill is - one lane ran 1,086 pages at
+// about 30 s each, some nine hours (2026-10-02), where the backfill's lanes, one host to a lane, share the waiting. Exit 1 where the
+// last push failed. The Python's lanes were processes, each its own `l7r-gate record archive lane`; these are threads, as the backfill's.
+//
+// # Errors
+// The lists, the lock, a lane's error (the first a lane met), the rows settled.
 pub fn consulted(root: &Path, limit: i64, workers: i64, reach: &Reach<'_>) -> Result<i32> {
     let mut all = consulted_urls(root)?;
     all.extend(kept_urls(root)?);
@@ -689,12 +689,12 @@ pub fn consulted(root: &Path, limit: i64, workers: i64, reach: &Reach<'_>) -> Re
     Ok(i32::from(!failure.is_empty()))
 }
 
-/// The pages just read that have no row, archived with one browser and a push each (FR-014), each outcome said on `err`; the working
-/// copy made only where a page is owed, as the Python made it (its credential is a process). The Python's forwarder started a browser
-/// a URL; one serves them all here, the same pages fetched in the same order.
-///
-/// # Errors
-/// The record, the browser, or a capture, as the Python raised them.
+// The pages just read that have no row, archived with one browser and a push each (FR-014), each outcome said on `err`; the working
+// copy made only where a page is owed, as the Python made it (its credential is a process). The Python's forwarder started a browser
+// a URL; one serves them all here, the same pages fetched in the same order.
+//
+// # Errors
+// The record, the browser, or a capture, as the Python raised them.
 pub fn archive_urls(
     root: &Path,
     urls: &[String],

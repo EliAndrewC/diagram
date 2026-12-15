@@ -1,10 +1,10 @@
-//! THE DIGESTS' STAMP HOLDS EVERY FILE THEY CALL (451 T474): the digest index on disk is stamped by the hash of the files `SOURCES`
-//! names, so a digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what
-//! could reach outside the set - a `use` or a path through `super`, `crate`, `l7r_shared` or another crate but std and `fancy_regex`
-//! (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a macro neither std's
-//! nor the file's, a compiled-in file outside the set - and each such reach is a finding, so a function the digests call added in
-//! another file fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. Narrower than
-//! T434's views test (`rustc/kept/code/tests/reach.rs`): no rule on code handed in, since the one way in, `of`, takes a text alone.
+// THE DIGESTS' STAMP HOLDS EVERY FILE THEY CALL (451 T474): the digest index on disk is stamped by the hash of the files `SOURCES`
+// names, so a digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what
+// could reach outside the set - a `use` or a path through `super`, `crate`, `l7r_shared` or another crate but std and `fancy_regex`
+// (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a macro neither std's
+// nor the file's, a compiled-in file outside the set - and each such reach is a finding, so a function the digests call added in
+// another file fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. Narrower than
+// T434's views test (`rustc/kept/code/tests/reach.rs`): no rule on code handed in, since the one way in, `of`, takes a text alone.
 
 use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
 use l7r_shared::regex::build;
@@ -24,8 +24,8 @@ const STD_MACROS: [&str; 12] = [
     "concat",
 ];
 
-/// The roots a path may start from without a `use`: std's crates, `fancy_regex`, the file itself, the primitive types and the lint
-/// tool's attributes (`clippy::`, which compile nothing).
+// The roots a path may start from without a `use`: std's crates, `fancy_regex`, the file itself, the primitive types and the lint
+// tool's attributes (`clippy::`, which compile nothing).
 const ROOTS: [&str; 23] = [
     "clippy",
     "std",
@@ -56,7 +56,7 @@ fn ident(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// The text with every comment gone and every literal emptied, so only code is read.
+// The text with every comment gone and every literal emptied, so only code is read.
 fn code_only(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::new();
@@ -121,7 +121,7 @@ fn code_only(text: &str) -> String {
     out
 }
 
-/// Is `body` (what follows `mod tests`) one item to the text's end: `;`, or a block whose brace closes last?
+// Is `body` (what follows `mod tests`) one item to the text's end: `;`, or a block whose brace closes last?
 fn last_item(body: &str) -> bool {
     if body.trim_end() == ";" {
         return true;
@@ -136,13 +136,13 @@ fn last_item(body: &str) -> bool {
     false
 }
 
-/// Is `after` (what follows a `cfg`) an attribute's test of the target's architecture alone, or of its negation?
+// Is `after` (what follows a `cfg`) an attribute's test of the target's architecture alone, or of its negation?
 fn on_arch(after: &str) -> bool {
     let arg: String = after.chars().filter(|c| !c.is_whitespace()).collect();
     arg.starts_with("(target_arch=\"\")]") || arg.starts_with("(not(target_arch=\"\"))]")
 }
 
-/// Every way the file at `path` reaches outside the files `sources` names.
+// Every way the file at `path` reaches outside the files `sources` names.
 fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
     let mut found = Vec::new();
     let dir: Vec<&str> = path.split('/').collect();
@@ -277,7 +277,7 @@ fn the_digests_reach_nothing_outside_their_hashed_sources() {
         .any(|(p, t)| *p == "rust/Cargo.lock" && t.contains("name = \"fancy-regex\"")));
 }
 
-/// Each rule fires on a file that breaks it, and on nothing in one that keeps it.
+// Each rule fires on a file that breaks it, and on nothing in one that keeps it.
 #[test]
 fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     let names = ["a/d.rs", "rust/guard/shared/src/sha256.rs"];
@@ -350,7 +350,7 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     }
 }
 
-/// The stamp moves with each hashed file's text and with the Unicode version, and stands while they do.
+// The stamp moves with each hashed file's text and with the Unicode version, and stands while they do.
 #[test]
 fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
     let one = [("a.rs", "fn a() {}"), ("b.rs", "fn b() {}")];
@@ -369,7 +369,7 @@ fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
     assert_eq!(stamp(), stamp_of(&SOURCES, char::UNICODE_VERSION));
 }
 
-/// A plan's digests: each block's with its archive lines out, each task section's whole.
+// A plan's digests: each block's with its archive lines out, each task section's whole.
 #[test]
 fn a_plan_s_digests_are_its_blocks_and_its_sections() {
     let plan = "## A\n\none\n<!-- plan-archive: plan-done.md -->\n\n### T01 x\n\ntwo\n";

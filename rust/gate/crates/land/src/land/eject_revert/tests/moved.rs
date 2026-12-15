@@ -1,13 +1,13 @@
-//! A record file a change MOVED is the record at both its paths (477 T168): the correctness tier's revert 71f5bbbad5 of 484 T11,
-//! which moved the review ledger out of the record's old path, reverted the add and kept the record's side as the tip had it (gone),
-//! so staging held no review ledger (11,584 lines) at either path (ask:ledger-lost-on-eject). An eject that would still leave a
-//! moved record file at neither path is refused.
+// A record file a change MOVED is the record at both its paths (477 T168): the correctness tier's revert 71f5bbbad5 of 484 T11,
+// which moved the review ledger out of the record's old path, reverted the add and kept the record's side as the tip had it (gone),
+// so staging held no review ledger (11,584 lines) at either path (ask:ledger-lost-on-eject). An eject that would still leave a
+// moved record file at neither path is refused.
 
 use super::super::eject;
 use super::MONTH as LEDGER;
 use super::{reverted, World, NOW, PLAN};
 
-/// A path outside the record the ledger is moved to or from.
+// A path outside the record the ledger is moved to or from.
 const ELSEWHERE: &str = "docs/old/review-ledger.md";
 const ROWS: &str = "| row |\n| another row |\n| a third row |\n";
 

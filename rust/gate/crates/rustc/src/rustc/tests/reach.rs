@@ -1,6 +1,6 @@
-//! The dependents' tests a change reaches (477 T326, `kept/reach.rs`, `dependents.rs`'s `tested`): 477 T311 changed the plan
-//! crate's tick scope and its builder's checks compiled the crates built on it, never ran their tests, so two of `land`'s went red on
-//! develop.
+// The dependents' tests a change reaches (477 T326, `kept/reach.rs`, `dependents.rs`'s `tested`): 477 T311 changed the plan
+// crate's tick scope and its builder's checks compiled the crates built on it, never ran their tests, so two of `land`'s went red on
+// develop.
 
 use std::cell::RefCell;
 
@@ -9,8 +9,8 @@ use crate::rustc::dependents;
 use crate::rustc::kept::reached;
 use crate::Reply;
 
-/// The live case's shape, committed: `plan`, `land` building on it with a test reaching its tick and one that does not, the gate's
-/// binary building on `land` with a test of its own, and `core`, building on neither.
+// The live case's shape, committed: `plan`, `land` building on it with a test reaching its tick and one that does not, the gate's
+// binary building on `land` with a test of its own, and `core`, building on neither.
 fn shape() -> TempDir {
     let root = scratch("rustc-reach");
     let make = |dir: &str, deps: &str, lib: &str| {
@@ -65,7 +65,7 @@ fn shape() -> TempDir {
     root
 }
 
-/// `plan`'s lib.rs with `from` replaced by `to`, in the work tree.
+// `plan`'s lib.rs with `from` replaced by `to`, in the work tree.
 fn edit(root: &Path, from: &str, to: &str) {
     let lib = root.join("rust/gate/crates/plan/src/lib.rs");
     let text = std::fs::read_to_string(&lib).unwrap();
@@ -79,7 +79,7 @@ fn manifests(root: &Path, dirs: &[&str]) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Each dependent's reaching tests, by its directory under `rust/`, for a change of `plan` against HEAD.
+// Each dependent's reaching tests, by its directory under `rust/`, for a change of `plan` against HEAD.
 fn reaching(root: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
     let named = manifests(root, &["gate/crates/plan"]);
     let theirs = manifests(root, &["gate/crates/land", "gate"]);
@@ -94,10 +94,10 @@ fn reaching(root: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
         .collect())
 }
 
-/// `plan`'s private `held` changed: its public caller `tick_gate` crosses to `land`, met there as `plan::tick_gate(`; its own name
-/// never crosses, and `land`'s own `tick_gate`, called as `super::tick_gate(`, is not `plan`'s - so `land`'s own `held` and
-/// `tick_gate` and their tests stay unreached (the live runs' sweeps, 2026-12-09: `plan`'s private `answer` met as `land`'s own,
-/// then `plan`'s `cli` as every crate's own `super::cli(`).
+// `plan`'s private `held` changed: its public caller `tick_gate` crosses to `land`, met there as `plan::tick_gate(`; its own name
+// never crosses, and `land`'s own `tick_gate`, called as `super::tick_gate(`, is not `plan`'s - so `land`'s own `held` and
+// `tick_gate` and their tests stay unreached (the live runs' sweeps, 2026-12-09: `plan`'s private `answer` met as `land`'s own,
+// then `plan`'s `cli` as every crate's own `super::cli(`).
 #[test]
 fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_caller_alone() {
     let root = shape();
@@ -114,10 +114,10 @@ fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_ca
     );
 }
 
-/// A bare call is the function its module sees (477 T327): `land`'s `side` has its own private `tick`, so its `sided`'s `tick()` is
-/// not `Land::tick` - by bare names `land`, `lane` and `task` took nearly every test on 477 T311's change through like-named helpers
-/// (`run`, `take`, `put`, `of`), and `Other::tick()` is `Other`'s. A method call, a `use` (a glob's too) and a path through `crate::`
-/// or `super::` still reach.
+// A bare call is the function its module sees (477 T327): `land`'s `side` has its own private `tick`, so its `sided`'s `tick()` is
+// not `Land::tick` - by bare names `land`, `lane` and `task` took nearly every test on 477 T311's change through like-named helpers
+// (`run`, `take`, `put`, `of`), and `Other::tick()` is `Other`'s. A method call, a `use` (a glob's too) and a path through `crate::`
+// or `super::` still reach.
 #[test]
 fn a_bare_call_reaches_only_the_function_its_module_sees() {
     let root = shape();
@@ -140,12 +140,12 @@ fn a_bare_call_reaches_only_the_function_its_module_sees() {
     );
 }
 
-/// A passed name is met by a bare call only where the caller's module imports it from the crate it crosses from (477 T337): `land`'s
-/// own `tick_gate` and its test stay unreached though `outer` imports `plan::tick_gate`, and an `as` or a glob of `plan` reaches - on
-/// 477 T311's live case every word of any `use` naming an upstream crate was met by every bare call of the crate, each function's own
-/// `fn cli(` among them, and `land` ran 353 tests, `lane` 559.
-/// A passed function is met by a path or an import naming where it is - a segment of its module path or its crate's name - so
-/// `plan::side::tick_gate(` is not `plan`'s root `tick_gate` (on the live case `arbiter`'s `cohort::cli(` met `plan`'s `cli`).
+// A passed name is met by a bare call only where the caller's module imports it from the crate it crosses from (477 T337): `land`'s
+// own `tick_gate` and its test stay unreached though `outer` imports `plan::tick_gate`, and an `as` or a glob of `plan` reaches - on
+// 477 T311's live case every word of any `use` naming an upstream crate was met by every bare call of the crate, each function's own
+// `fn cli(` among them, and `land` ran 353 tests, `lane` 559.
+// A passed function is met by a path or an import naming where it is - a segment of its module path or its crate's name - so
+// `plan::side::tick_gate(` is not `plan`'s root `tick_gate` (on the live case `arbiter`'s `cohort::cli(` met `plan`'s `cli`).
 #[test]
 fn a_passed_name_is_met_by_a_bare_call_only_through_its_module_s_own_import() {
     let root = shape();
@@ -181,11 +181,11 @@ fn a_passed_name_is_met_by_a_bare_call_only_through_its_module_s_own_import() {
     );
 }
 
-/// The calls `scope.rs` resolves, one test of `land`'s `more` each (`reach_scope.txt`, read and never compiled): a module brought in
-/// under an `as`, by a glob or through `self::inner::super`, a path through a type no block names, `Self::` in a free function and a
-/// generic's `<T as U>::` reach `Land::tick`, a method taking `self`; `Holder`'s own `tick`, a `Self::` of `Ticks`, `std::`, a path
-/// leaving the modules, a cycle of globs or of imports reach nothing - nor a `.tick_gate()`, as `plan`'s `tick_gate` takes no
-/// `self`. The gate's binary meets `Land::tick` by a method, as it takes `self`.
+// The calls `scope.rs` resolves, one test of `land`'s `more` each (`reach_scope.txt`, read and never compiled): a module brought in
+// under an `as`, by a glob or through `self::inner::super`, a path through a type no block names, `Self::` in a free function and a
+// generic's `<T as U>::` reach `Land::tick`, a method taking `self`; `Holder`'s own `tick`, a `Self::` of `Ticks`, `std::`, a path
+// leaving the modules, a cycle of globs or of imports reach nothing - nor a `.tick_gate()`, as `plan`'s `tick_gate` takes no
+// `self`. The gate's binary meets `Land::tick` by a method, as it takes `self`.
 #[test]
 fn a_call_reaches_through_modules_imports_and_blocks_and_a_method_only_a_function_taking_self() {
     let root = shape();
@@ -339,7 +339,7 @@ fn the_command_line_answers_a_crate_nothing_builds_on_with_no_run() {
     );
 }
 
-/// The world a test's `part` gives: the named filters over a fresh test world (the recording `then` runs nothing).
+// The world a test's `part` gives: the named filters over a fresh test world (the recording `then` runs nothing).
 fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
     move |only| World {
         root: l7r_shared::env::Rooted::with(root, &[]),
@@ -363,10 +363,10 @@ fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
     }
 }
 
-/// One run `tested` asked of its `then`: its filter and its words.
+// One run `tested` asked of its `then`: its filter and its words.
 type Ran = (Vec<String>, Vec<String>);
 
-/// `tested` over the shape with a `then` recording each run's filter and words, `code` its answer.
+// `tested` over the shape with a `then` recording each run's filter and words, `code` its answer.
 fn run_tested(root: &Path, code: i32) -> (Reply, Vec<Ran>) {
     let world = world_with(root, "exit 0");
     let ran = RefCell::new(Vec::new());
@@ -458,8 +458,8 @@ fn no_change_and_no_dependent_run_nothing() {
     assert_eq!(nested.code, 2, "{}", nested.stdout);
 }
 
-/// The command line's `test --dependents` over a scratch tree: the reached crate's run is filtered to its reaching test, through the
-/// run's lock and dispatch.
+// The command line's `test --dependents` over a scratch tree: the reached crate's run is filtered to its reaching test, through the
+// run's lock and dispatch.
 #[test]
 fn the_command_line_runs_a_reached_crate_filtered_to_its_reaching_test() {
     let root = shape();
@@ -491,7 +491,7 @@ fn a_run_s_line_names_three_and_how_many_more() {
     assert_eq!(dependents::first_three(&names[..2]), "a b");
 }
 
-/// A pure deletion (a hunk of no new lines) names the lines either side of it, a blank one naming nothing.
+// A pure deletion (a hunk of no new lines) names the lines either side of it, a blank one naming nothing.
 #[test]
 fn a_deletion_reaches_by_the_lines_beside_it() {
     let root = shape();

@@ -1,7 +1,7 @@
-//! The gate's shared core (feature 449 T92): what every other gate crate reads - the reply a subcommand gives, a file's content id, the
-//! difference of two texts, the records the gate's shell writes (`logs`), and the small readers each tool once kept for itself, under the
-//! module names they had in the one crate, so a path such as `crate::checks::py_repr` still names them. The `testkit` feature carries
-//! the test helpers the other crates' tests build on.
+// The gate's shared core (feature 449 T92): what every other gate crate reads - the reply a subcommand gives, a file's content id, the
+// difference of two texts, the records the gate's shell writes (`logs`), and the small readers each tool once kept for itself, under the
+// module names they had in the one crate, so a path such as `crate::checks::py_repr` still names them. The `testkit` feature carries
+// the test helpers the other crates' tests build on.
 
 pub mod build;
 pub mod change_kind;
@@ -21,16 +21,16 @@ pub mod quoted;
 pub mod record;
 pub mod regresses;
 pub mod split_doc;
-/// The retried start (462 T638), moved down to `l7r_shared` by 462 T640 so its git readers start through it too.
+// The retried start (462 T638), moved down to `l7r_shared` by 462 T640 so its git readers start through it too.
 pub use l7r_shared::spawn;
 
-/// The remote path's test fixtures, shared by the cohort's and the route's tests.
+// The remote path's test fixtures, shared by the cohort's and the route's tests.
 #[cfg(any(test, feature = "testkit"))]
 pub mod ci {
     pub mod fixtures;
 }
 
-/// What a subcommand answered: the text for stdout and for stderr, and the exit code.
+// What a subcommand answered: the text for stdout and for stderr, and the exit code.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Reply {
     pub stdout: String,
@@ -38,16 +38,16 @@ pub struct Reply {
     pub code: i32,
 }
 
-/// Write an executable a test will run, the file written by a child process.
-///
-/// A thread that forks in another test copies every open descriptor until its child execs, so a
-/// script this process has just written can still be open for writing in that child and running
-/// it fails with "Text file busy". `install` holds the only descriptor that writes the file, and
-/// it has exited by the time this returns.
-///
-/// # Panics
-///
-/// Where the draft cannot be written, installed or removed.
+// Write an executable a test will run, the file written by a child process.
+//
+// A thread that forks in another test copies every open descriptor until its child execs, so a
+// script this process has just written can still be open for writing in that child and running
+// it fails with "Text file busy". `install` holds the only descriptor that writes the file, and
+// it has exited by the time this returns.
+//
+// # Panics
+//
+// Where the draft cannot be written, installed or removed.
 #[cfg(any(test, feature = "testkit"))]
 pub fn write_executable(path: &std::path::Path, text: &str) {
     let draft = path.with_extension("draft");

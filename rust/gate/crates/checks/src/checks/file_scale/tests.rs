@@ -1,4 +1,4 @@
-//! The bar, its carve-out, and the directory ceiling.
+// The bar, its carve-out, and the directory ceiling.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -197,8 +197,8 @@ fn a_crowded_directory_fails_the_check() {
     assert_eq!(ask(&["--list", &dir.display().to_string()]).code, 0);
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the real tree's files and directories, read four times over - a test of the
-/// live tree like the ruling's five, at 89 to 99 ms when T167 measured it, its time growing with the repository (feature 449 T167).
+// FR-008's one end-to-end test (ask:449-T167-realtree): the real tree's files and directories, read four times over - a test of the
+// live tree like the ruling's five, at 89 to 99 ms when T167 measured it, its time growing with the repository (feature 449 T167).
 #[test]
 fn the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths() {
     let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -258,8 +258,8 @@ fn git(dir: &Path, args: &[&str]) {
     assert!(done.status.success(), "{args:?}");
 }
 
-/// Feature 462 T586: the first tier asks the bar of the delta's files - an untracked one and an edited one - and never of a file the
-/// base already held; its last lines name each file, its lines and the fix.
+// Feature 462 T586: the first tier asks the bar of the delta's files - an untracked one and an edited one - and never of a file the
+// base already held; its last lines name each file, its lines and the fix.
 #[test]
 fn the_delta_form_refuses_a_new_or_edited_file_past_the_bar_and_names_the_file_its_lines_and_the_split(
 ) {
@@ -296,8 +296,8 @@ fn the_delta_form_refuses_a_new_or_edited_file_past_the_bar_and_names_the_file_i
     assert!(tail.contains("old.rs is 1009 lines (+9 past the bar) - split it"));
 }
 
-/// The delta's base: the merge base with origin/main where there is one, a hand-in's named base over it; outside a repository
-/// no file is named.
+// The delta's base: the merge base with origin/main where there is one, a hand-in's named base over it; outside a repository
+// no file is named.
 #[test]
 fn the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names() {
     let dir = repo("delta-base");

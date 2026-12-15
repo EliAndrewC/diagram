@@ -1,9 +1,9 @@
-//! PROCESS: `HISTORY_NEVER_REWRITTEN`, `HOST_REPO_NO_GIT_WRITES`
-//! `repo-safety-hooks` (ported from the shell of the same name, feature 449 T034): THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force
-//! push, which loses somebody else's work; a history rewrite (the GM 2026-08-25, constitution VI), which throws a paid verification away; a git write
-//! against `/host-l7r-repo`, the GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops
-//! meaning never the moment one exists. The mount guard takes `HOST_GIT_OK` with a reason, because a read-only operation misdetected as a write
-//! should not strand a session. Heredoc bodies and quoted strings are payload, never commands.
+// PROCESS: `HISTORY_NEVER_REWRITTEN`, `HOST_REPO_NO_GIT_WRITES`
+// `repo-safety-hooks` (ported from the shell of the same name, feature 449 T034): THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force
+// push, which loses somebody else's work; a history rewrite (the GM 2026-08-25, constitution VI), which throws a paid verification away; a git write
+// against `/host-l7r-repo`, the GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops
+// meaning never the moment one exists. The mount guard takes `HOST_GIT_OK` with a reason, because a read-only operation misdetected as a write
+// should not strand a session. Heredoc bodies and quoted strings are payload, never commands.
 
 use std::sync::LazyLock;
 
@@ -17,7 +17,7 @@ use crate::shared::shape::strip_heredocs;
 use crate::shared::spelled::{before, names, WRAPPER_WORDS};
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "repo-safety-hooks",
     events: &["PreToolUse"],
@@ -69,8 +69,8 @@ static MOUNT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     ]
 });
 
-/// The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git, which is the command word wherever
-/// the bare one would be (451 T453: `"git" push -f` was blanked and passed).
+// The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git, which is the command word wherever
+// the bare one would be (451 T453: `"git" push -f` was blanked and passed).
 fn sanitized(cmd: &str) -> String {
     let body = strip_heredocs(cmd);
     let (mut out, mut from) = (String::new(), 0);
@@ -91,7 +91,7 @@ fn any(patterns: &[Regex], text: &str) -> bool {
     patterns.iter().any(|r| r.is_match(text).unwrap_or(false))
 }
 
-/// The rule the command breaks, or None; the mount rule only where the escape has not spoken.
+// The rule the command breaks, or None; the mount rule only where the escape has not spoken.
 pub(crate) fn verdict(cmd: &str, escaped: bool) -> Option<&'static str> {
     // each rule names a word the command must hold; without one its patterns need no compiling (T054: 8.9 ms of any Bash call)
     let force = cmd.contains("push") && (cmd.contains("force") || cmd.contains("-f"));

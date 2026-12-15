@@ -1,4 +1,4 @@
-//! The gate's own tools (feature 449 phase 2): one binary the Makefile's gate recipes call, each subcommand ported from the Python piece it replaces (T062-T069).
+// The gate's own tools (feature 449 phase 2): one binary the Makefile's gate recipes call, each subcommand ported from the Python piece it replaces (T062-T069).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -22,7 +22,7 @@ pub use l7r_gate_tree::{delta, exempt, lock, stamp, state, top};
 
 pub mod layout;
 
-/// `l7r-gate content-ids <path>...`: `<path> <id>` for each file (a tree's code ids, T062; in process since T247 deleted `codeid.py`).
+// `l7r-gate content-ids <path>...`: `<path> <id>` for each file (a tree's code ids, T062; in process since T247 deleted `codeid.py`).
 fn content_ids(paths: &[String], root: &Path) -> Reply {
     let mut files: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     for path in paths {
@@ -49,7 +49,7 @@ fn content_ids(paths: &[String], root: &Path) -> Reply {
     }
 }
 
-/// `l7r-gate diff-run ...` (feature 449 T161): `--all`'s escape recorded in the guard log every escape writes to, under the session.
+// `l7r-gate diff-run ...` (feature 449 T161): `--all`'s escape recorded in the guard log every escape writes to, under the session.
 fn diff_run(args: &[String]) -> Reply {
     l7r_gate_diffrun::cli(
         args,
@@ -61,11 +61,11 @@ fn diff_run(args: &[String]) -> Reply {
     )
 }
 
-/// `l7r-gate plan <verb>`, with `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) running the push's
-/// spec lint over the feature's every changed file first (451 T527). WHY: both linted plan.md alone where the push's `spec-lint
-/// --delta` reads the feature's every file, so 461's three research.md figures passed `make plan-delta` and were refused at the
-/// landing (observed 2026-11-27, method: that landing's refusal). Both run and are reported together (451 T25); a red lint turns
-/// the verb's success into a refusal, its dispatch prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
+// `l7r-gate plan <verb>`, with `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) running the push's
+// spec lint over the feature's every changed file first (451 T527). WHY: both linted plan.md alone where the push's `spec-lint
+// --delta` reads the feature's every file, so 461's three research.md figures passed `make plan-delta` and were refused at the
+// landing (observed 2026-11-27, method: that landing's refusal). Both run and are reported together (451 T25); a red lint turns
+// the verb's success into a refusal, its dispatch prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
 fn linted_plan(
     words: &[String],
     root: &Path,
@@ -110,24 +110,24 @@ fn linted_plan(
     }
 }
 
-/// The tree the wrapper started this binary from (`L7R_GATE_TREE`), else the repository here.
+// The tree the wrapper started this binary from (`L7R_GATE_TREE`), else the repository here.
 fn gate_tree() -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(top, PathBuf::from)
 }
 
-/// What feature `d` owes its close check, the claims crate's implementation check handed in (477 T07; `close_check::owed`).
+// What feature `d` owes its close check, the claims crate's implementation check handed in (477 T07; `close_check::owed`).
 fn close_owed(d: &Path) -> Result<Vec<String>, String> {
     close_check::owed(d, claims::impl_check::missing_each)
 }
 
-/// The working directory, where the landing, the lane (feature 461 T11: `make lane`, from any tree of the clone), `claim` and
-/// `make-docs` start.
+// The working directory, where the landing, the lane (feature 461 T11: `make lane`, from any tree of the clone), `claim` and
+// `make-docs` start.
 fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
-/// The task crate's verb `verb` from `cwd`; `make builder-next` first has the lane close each owed repair whose change origin/main
-/// already holds (477 T115, `l7r_gate_lane::moves::before_next`), so it never names one.
+// The task crate's verb `verb` from `cwd`; `make builder-next` first has the lane close each owed repair whose change origin/main
+// already holds (477 T115, `l7r_gate_lane::moves::before_next`), so it never names one.
 fn task_verb(verb: &str, args: &[String], cwd: &Path) -> Reply {
     if verb == "builder-next" {
         l7r_gate_lane::moves::before_next(cwd);
@@ -142,13 +142,13 @@ fn task_verb(verb: &str, args: &[String], cwd: &Path) -> Reply {
     l7r_gate_lane::dispatch::run::after_verb(verb, reply, cwd, &exe())
 }
 
-/// This binary, which the lane's start runs again as its runner (feature 461 T12).
+// This binary, which the lane's start runs again as its runner (feature 461 T12).
 fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
 }
 
-/// `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner where the lane serves hand-ins (feature 461 T12, plan
-/// D2; T130, plan D17).
+// `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner where the lane serves hand-ins (feature 461 T12, plan
+// D2; T130, plan D17).
 fn land_or_hand_in(args: &[String]) -> Reply {
     // the land crate's reading of the base the hand-in goes to (461 T22; the clone's switch record since T130; a tree started at
     // `develop` onto `staging` whatever the knob says, 464 T40), read before the hand-in releases the tree, so the hand-in and its
@@ -167,14 +167,14 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     reply
 }
 
-/// `L7R_CACHE_OFF` set to anything but empty or `0` turns the content cache off.
+// `L7R_CACHE_OFF` set to anything but empty or `0` turns the content cache off.
 fn cache_off(value: Option<&str>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }
 
-/// The command line as the process was given it (feature 449 T143): `log guard` reads its arguments' bytes, as `guard_log`'s Python read
-/// its `sys.argv` (a gate's detail is `head -c 400` of its output, which can cut a character), and every other subcommand takes UTF-8 as
-/// before - an argument that is not is refused with the exit (101) the old `std::env::args` panic gave.
+// The command line as the process was given it (feature 449 T143): `log guard` reads its arguments' bytes, as `guard_log`'s Python read
+// its `sys.argv` (a gate's detail is `head -c 400` of its output, which can cut a character), and every other subcommand takes UTF-8 as
+// before - an argument that is not is refused with the exit (101) the old `std::env::args` panic gave.
 #[must_use]
 pub fn cli_os(args: &[std::ffi::OsString]) -> Reply {
     if let [verb, sub, rest @ ..] = args {
@@ -199,7 +199,7 @@ pub fn cli_os(args: &[std::ffi::OsString]) -> Reply {
     }
 }
 
-/// `pool`: the pool walk and its index (feature 449 T220), its triple made a reply - kept out of `cli` to hold it under clippy's line cap (477 r286).
+// `pool`: the pool walk and its index (feature 449 T220), its triple made a reply - kept out of `cli` to hold it under clippy's line cap (477 r286).
 fn pool_cli(args: &[String]) -> Reply {
     let (stdout, stderr, code) = l7r_gate_pool::cli(args, &top());
     Reply {
@@ -209,7 +209,7 @@ fn pool_cli(args: &[String]) -> Reply {
     }
 }
 
-/// The command line. `--version` is the one subcommand until the first port lands; an unknown one is refused by name, so a recipe that names a tool not yet ported fails rather than passes.
+// The command line. `--version` is the one subcommand until the first port lands; an unknown one is refused by name, so a recipe that names a tool not yet ported fails rather than passes.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     // the state rule's close check (477 T07): a feature whose only open box is the GM review reads closed only where it passes
@@ -320,8 +320,8 @@ mod tests {
     use super::cli;
     use std::path::Path;
 
-    /// 477 T07: the binary hands the state rule its close check, the claims crate's implementation check in it - a feature whose only
-    /// open box is the GM review and that owes its close check (here, its report) reads in progress through any subcommand.
+    // 477 T07: the binary hands the state rule its close check, the claims crate's implementation check in it - a feature whose only
+    // open box is the GM review and that owes its close check (here, its report) reads in progress through any subcommand.
     #[test]
     fn the_state_rule_asks_the_close_check_the_binary_hands_it() {
         let root = l7r_shared::tempdir::TempDir::new("gate-close-owed");
@@ -340,8 +340,8 @@ mod tests {
         assert!(super::close_owed(&d).unwrap().is_empty());
     }
 
-    /// The bytes' door (feature 449 T143): `log guard` reached with its arguments as bytes, anything else as text, a byte that is not
-    /// UTF-8 refused outside `log guard`.
+    // The bytes' door (feature 449 T143): `log guard` reached with its arguments as bytes, anything else as text, a byte that is not
+    // UTF-8 refused outside `log guard`.
     #[test]
     fn the_command_line_as_bytes() {
         use std::ffi::OsString;
@@ -358,8 +358,8 @@ mod tests {
         assert_eq!((r.code, r.stderr.contains("not UTF-8")), (101, true));
     }
 
-    /// 477 T115: `builder-next` asks the lane's close first, then the task crate's verb - outside a repository both answer from
-    /// there, the close doing nothing; another verb goes straight to the task crate.
+    // 477 T115: `builder-next` asks the lane's close first, then the task crate's verb - outside a repository both answer from
+    // there, the close doing nothing; another verb goes straight to the task crate.
     #[test]
     fn builder_next_asks_the_lane_s_close_first() {
         let root = l7r_shared::tempdir::TempDir::new("gate-builder-next");
@@ -383,8 +383,8 @@ mod tests {
         }
     }
 
-    /// 451 T527: `make plan-delta` and `make decide` run the push's spec lint over the feature's every changed file, both reported
-    /// together; a red lint withholds the verb's dispatch prompt; another verb, or a feature that names no directory, asks no lint.
+    // 451 T527: `make plan-delta` and `make decide` run the push's spec lint over the feature's every changed file, both reported
+    // together; a red lint withholds the verb's dispatch prompt; another verb, or a feature that names no directory, asks no lint.
     #[test]
     fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
         let root = l7r_shared::tempdir::TempDir::new("gate-linted-plan");
@@ -438,9 +438,9 @@ mod tests {
         assert_eq!(cli(&words(&["plan"])).code, 2);
     }
 
-    /// RED FIRST (462 T564): the spec lint and the plan's verb share one reader a call, so a file both read is read once, where
-    /// `make decide F=451` read the ten tasks-done parts and `archive/index.json` twice (1,215,848 bytes of 607,924, observed
-    /// 2026-11-28 and 2026-11-29, an `LD_PRELOAD` read counter on a copy of 451's records); the hold ends with the call.
+    // RED FIRST (462 T564): the spec lint and the plan's verb share one reader a call, so a file both read is read once, where
+    // `make decide F=451` read the ten tasks-done parts and `archive/index.json` twice (1,215,848 bytes of 607,924, observed
+    // 2026-11-28 and 2026-11-29, an `LD_PRELOAD` read counter on a copy of 451's records); the hold ends with the call.
     #[test]
     fn the_lint_and_the_plan_share_one_reader_a_call() {
         let root = l7r_shared::tempdir::TempDir::new("gate-linted-held");
@@ -477,8 +477,8 @@ mod tests {
             .contains("the cases file is required"));
     }
 
-    /// The lane (feature 461 T11): `lane status` reads the clone's lane from the working directory and ends 0; a verb it lacks is
-    /// refused with its usage.
+    // The lane (feature 461 T11): `lane status` reads the clone's lane from the working directory and ends 0; a verb it lacks is
+    // refused with its usage.
     #[test]
     fn the_lane_is_a_subcommand() {
         let status = cli(&["lane".to_owned(), "status".to_owned()]);
@@ -524,7 +524,7 @@ mod tests {
         );
     }
 
-    /// The authoring tools and the two task tools ported by feature 449 T135, each refusing an empty command line by its exit 2.
+    // The authoring tools and the two task tools ported by feature 449 T135, each refusing an empty command line by its exit 2.
     #[test]
     fn the_authoring_tools_are_subcommands() {
         let ask = |a: &[&str]| cli(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>());
@@ -548,7 +548,7 @@ mod tests {
         assert!(super::gate_tree().is_absolute());
     }
 
-    /// The page sessions' tools ported by feature 449 T137, each refusing an empty command line (the runner's launch raising on one).
+    // The page sessions' tools ported by feature 449 T137, each refusing an empty command line (the runner's launch raising on one).
     #[test]
     fn the_page_session_tools_are_subcommands() {
         let ask = |a: &[&str]| cli(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>());
@@ -599,8 +599,8 @@ mod tests {
         assert_eq!(python, format!("b.py {blob}\n"));
         assert_eq!(cli(&names(&["content-ids"])).code, 0);
     }
-    /// What the claims tools and the modal tools read, each judged by its push gate (moved from `push/tests.rs` by feature 449 T92:
-    /// the push's crate sits below the crates that own those paths).
+    // What the claims tools and the modal tools read, each judged by its push gate (moved from `push/tests.rs` by feature 449 T92:
+    // the push's crate sits below the crates that own those paths).
     #[test]
     fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
         use crate::push::{judged, judges};

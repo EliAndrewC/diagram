@@ -1,14 +1,14 @@
-//! 451 T464: a landing's first pass judges its feature's plan once, not once a task. Its tick checks asked the plan gate of each task
-//! in turn, and each ask read and judged the whole plan again (`ruled_tasks`, `block_status`) before narrowing it to the task: about
-//! 2.4 s a task over a 1 MB plan.md, 92 s of a 35-task batch (measured 2026-11-27, an Instant trace per call over a scratch clone of
-//! diagram-backlog). A [`Shared`] keeps the task-free part for the asks made through it; each task is told what it was told alone.
+// 451 T464: a landing's first pass judges its feature's plan once, not once a task. Its tick checks asked the plan gate of each task
+// in turn, and each ask read and judged the whole plan again (`ruled_tasks`, `block_status`) before narrowing it to the task: about
+// 2.4 s a task over a 1 MB plan.md, 92 s of a 35-task batch (measured 2026-11-27, an Instant trace per call over a scratch clone of
+// diagram-backlog). A [`Shared`] keeps the task-free part for the asks made through it; each task is told what it was told alone.
 
 use super::super::status::judged;
 use super::super::{tick_gate, tick_gate_in, Shared};
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 
-/// RED FIRST: three asks through one [`Shared`] judge the plan once and answer as three asks alone; a [`Shared`] made after the plan
-/// changed judges it again.
+// RED FIRST: three asks through one [`Shared`] judge the plan once and answer as three asks alone; a [`Shared`] made after the plan
+// changed judges it again.
 #[test]
 fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
     let root = repo();

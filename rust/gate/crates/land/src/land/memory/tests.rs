@@ -1,4 +1,4 @@
-//! The cohort's workers from the processors and the memory the gate leaves.
+// The cohort's workers from the processors and the memory the gate leaves.
 
 use std::time::SystemTime;
 

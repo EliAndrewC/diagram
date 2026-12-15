@@ -1,25 +1,25 @@
-//! The tools of a scratch repository and their numbers; `repo` is the fixture `fix_yield`'s and the step-back's tests build on.
+// The tools of a scratch repository and their numbers; `repo` is the fixture `fix_yield`'s and the step-back's tests build on.
 
 use std::path::Path;
 
 use super::*;
 
-/// A file written under `root`, its directories made.
-///
-/// # Panics
-///
-/// Where the file cannot be written.
+// A file written under `root`, its directories made.
+//
+// # Panics
+//
+// Where the file cannot be written.
 pub fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
-/// A repository with one tool of each kind and a record of each.
-///
-/// # Panics
-///
-/// Where a file cannot be written.
+// A repository with one tool of each kind and a record of each.
+//
+// # Panics
+//
+// Where a file cannot be written.
 pub fn repo(r: &Path) {
     put(
         r,

@@ -1,4 +1,4 @@
-//! `CPython`'s strict decoders (feature 449 T145; each expected value `CPython` 3.14.4's on the same bytes, 2026-11-16).
+// `CPython`'s strict decoders (feature 449 T145; each expected value `CPython` 3.14.4's on the same bytes, 2026-11-16).
 
 use super::{decode, lookup};
 

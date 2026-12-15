@@ -1,9 +1,9 @@
-//! CASE 5, THE EJECT OF A PROMOTED TASK (486 T02; spec US3 scenario 5, US1 scenario 4, SC-004): ejecting T01, already on `develop`,
-//! reverts in one commit its work, its tick and its archive move - its box open again and no archive part naming it - and the rest of
-//! the record stands: T02's line, and T01's plan review record. The ejection is the land crate's (`eject_revert::eject`), on each
-//! branch the lane reverts on (`develop`'s line, as a snapshot's candidate holds it, and `staging`'s tip), in the lane's tree.
-//! SC-004's "its ledger rows stand" (486 T09, plan D7): the hand-in carries T01's plan review row in its commit, and the revert keeps
-//! it as it keeps the rest of the record.
+// CASE 5, THE EJECT OF A PROMOTED TASK (486 T02; spec US3 scenario 5, US1 scenario 4, SC-004): ejecting T01, already on `develop`,
+// reverts in one commit its work, its tick and its archive move - its box open again and no archive part naming it - and the rest of
+// the record stands: T02's line, and T01's plan review record. The ejection is the land crate's (`eject_revert::eject`), on each
+// branch the lane reverts on (`develop`'s line, as a snapshot's candidate holds it, and `staging`'s tip), in the lane's tree.
+// SC-004's "its ledger rows stand" (486 T09, plan D7): the hand-in carries T01's plan review row in its commit, and the revert keeps
+// it as it keeps the rest of the record.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};

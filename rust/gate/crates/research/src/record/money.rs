@@ -1,17 +1,17 @@
-//! What a historical amount of money was worth, shown on hover (`record/money.py`, feature 413, diagram#14; ported by feature 449 T148,
-//! `ask:449-phase4-slices`). An amount the author marks - `<span class="money" data-amount="20" data-coin="mon">20 mon</span>`, its era
-//! named by `data-era` on the span or on the nearest element around it carrying one - is converted at build time into the text its hover
-//! box shows: goods dollars as a range from the central reading to the high one (feature 421), wage dollars and Rokugani coin, each the
-//! per-unit figure of gm-assistant's table times the amount.
-//!
-//! THE TABLE IS GM-ASSISTANT'S (`research/assets/money-conversions.json`, refreshed by `make money-conversions`); nothing here computes a
-//! price. THE ERA IS THE AUTHOR'S CHOICE, NEVER THE BUILD'S (the asker, #14: *"no automatic fallback in the build"*).
-//!
-//! The figures are written as the Python wrote them: `round()` half to even on the float's exact value (to an integer, or to tens and
-//! hundreds for a sum past $10,000), `:,` thousands separators, `:.2f` and `:.1f` correctly rounded, and a digit read as Python's `float()`
-//! and `int()` read any decimal digit of Unicode.
-//!
-//! Research: money conversion on the record's site - NONE: presentation of gm-assistant's conversion table
+// What a historical amount of money was worth, shown on hover (`record/money.py`, feature 413, diagram#14; ported by feature 449 T148,
+// `ask:449-phase4-slices`). An amount the author marks - `<span class="money" data-amount="20" data-coin="mon">20 mon</span>`, its era
+// named by `data-era` on the span or on the nearest element around it carrying one - is converted at build time into the text its hover
+// box shows: goods dollars as a range from the central reading to the high one (feature 421), wage dollars and Rokugani coin, each the
+// per-unit figure of gm-assistant's table times the amount.
+//
+// THE TABLE IS GM-ASSISTANT'S (`research/assets/money-conversions.json`, refreshed by `make money-conversions`); nothing here computes a
+// price. THE ERA IS THE AUTHOR'S CHOICE, NEVER THE BUILD'S (the asker, #14: *"no automatic fallback in the build"*).
+//
+// The figures are written as the Python wrote them: `round()` half to even on the float's exact value (to an integer, or to tens and
+// hundreds for a sum past $10,000), `:,` thousands separators, `:.2f` and `:.1f` correctly rounded, and a digit read as Python's `float()`
+// and `int()` read any decimal digit of Unicode.
+//
+// Research: money conversion on the record's site - NONE: presentation of gm-assistant's conversion table
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -28,7 +28,7 @@ use l7r_shared::pyjson::{py_str, truthy};
 
 pub const CONVERSIONS: &str = "money-conversions.json";
 pub const AWAITING: &str = "money-eras-awaiting.json";
-/// Rokugani coin, in sen (1 koku = 10 bu = 100 zeni = 1,000 sen; the canon is `l7r.md` "Money").
+// Rokugani coin, in sen (1 koku = 10 bu = 100 zeni = 1,000 sen; the canon is `l7r.md` "Money").
 pub const COINS: [(&str, i64); 4] = [("koku", 1000), ("bu", 100), ("zeni", 10), ("sen", 1)];
 
 static TAG: LazyLock<Regex> =
@@ -38,13 +38,13 @@ static ANY_TAG: LazyLock<Regex> = LazyLock::new(|| py(r"<[^>]+>"));
 const VOID: [&str; 9] = [
     "br", "hr", "img", "meta", "link", "input", "wbr", "col", "source",
 ];
-/// Elements the record leaves unclosed: one ends where the next of its kind opens.
+// Elements the record leaves unclosed: one ends where the next of its kind opens.
 const AUTO: [&str; 7] = ["p", "li", "td", "th", "tr", "dd", "dt"];
 static AMOUNT: LazyLock<Regex> =
     LazyLock::new(|| py(r"^\s*(\d[\d,]*(?:\.\d+)?)\s*(?:-\s*(\d[\d,]*(?:\.\d+)?))?\s*$"));
 static YEARS: LazyLock<Regex> = LazyLock::new(|| py(r"(\d{3,4})(?:\s*-\s*(\d{1,4}))?"));
 
-/// The vendored conversion table's eras, and the era ids awaiting their row.
+// The vendored conversion table's eras, and the era ids awaiting their row.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Table {
     pub eras: Map<String, Value>,
@@ -67,10 +67,10 @@ fn read_json(path: &Path) -> Result<Map<String, Value>> {
     }
 }
 
-/// The table and the awaiting list beside the record; a missing file reads as empty.
-///
-/// # Errors
-/// A file that is not JSON, or a table whose `eras` is not an object (the Python's `.get` on it failing).
+// The table and the awaiting list beside the record; a missing file reads as empty.
+//
+// # Errors
+// A file that is not JSON, or a table whose `eras` is not an object (the Python's `.get` on it failing).
 pub fn load(record_dir: &Path) -> Result<Table> {
     let assets = record_dir.join("assets");
     let eras = match read_json(&assets.join(CONVERSIONS))?.remove("eras") {
@@ -92,7 +92,7 @@ pub fn load(record_dir: &Path) -> Result<Table> {
     })
 }
 
-/// Decimal digits of any script as ASCII, as Python's `int()` and `float()` read them.
+// Decimal digits of any script as ASCII, as Python's `int()` and `float()` read them.
 fn ascii_digits(text: &str) -> String {
     text.chars()
         .map(|c| match digit_value(c) {
@@ -106,7 +106,7 @@ fn int_of(text: &str) -> i64 {
     ascii_digits(text).parse().unwrap_or(0)
 }
 
-/// The span a text names, `1745-1754`, `1745-54` or `1766`, as (first, last); none when it names no year.
+// The span a text names, `1745-1754`, `1745-54` or `1766`, as (first, last); none when it names no year.
 #[must_use]
 pub fn years(text: &str) -> Option<(i64, i64)> {
     let m = YEARS
@@ -127,7 +127,7 @@ pub fn years(text: &str) -> Option<(i64, i64)> {
     Some((first, last))
 }
 
-/// `1745-1754` as `1745-54`, as the asker wrote it; anything else as written.
+// `1745-1754` as `1745-54`, as the asker wrote it; anything else as written.
 #[must_use]
 pub fn short_years(text: &str) -> String {
     match years(text) {
@@ -142,7 +142,7 @@ fn first_two(n: i64) -> String {
     n.to_string().chars().take(2).collect()
 }
 
-/// An integer's digits with Python's `:,` separators.
+// An integer's digits with Python's `:,` separators.
 fn commas(digits: &str) -> String {
     let (sign, body) = digits.strip_prefix('-').map_or(("", digits), |b| ("-", b));
     let (int, frac) = body
@@ -161,7 +161,7 @@ fn commas(digits: &str) -> String {
     }
 }
 
-/// Exact Rokugani coin: 3215 -> `3 koku 2 bu 1 zeni 5 sen`.
+// Exact Rokugani coin: 3215 -> `3 koku 2 bu 1 zeni 5 sen`.
 #[must_use]
 pub fn fmt(sen: i64) -> String {
     let mut left = sen;
@@ -180,7 +180,7 @@ pub fn fmt(sen: i64) -> String {
     }
 }
 
-/// `round(x)` to an integer, half to even.
+// `round(x)` to an integer, half to even.
 fn round_int(x: f64) -> i64 {
     // a sum in sen or dollars is far inside an i64
     #[allow(
@@ -191,7 +191,7 @@ fn round_int(x: f64) -> i64 {
     n
 }
 
-/// The two largest coins an amount needs, rounded, `about` when rounded.
+// The two largest coins an amount needs, rounded, `about` when rounded.
 #[must_use]
 pub fn everyday(sen: i64) -> String {
     if sen < 100 {
@@ -212,7 +212,7 @@ pub fn everyday(sen: i64) -> String {
     }
 }
 
-/// A Rokugani sum: under 10 sen to a tenth of a sen, else [`everyday`].
+// A Rokugani sum: under 10 sen to a tenth of a sen, else [`everyday`].
 #[must_use]
 pub fn rokugani(sen: f64) -> String {
     if sen < 10.0 {
@@ -222,7 +222,7 @@ pub fn rokugani(sen: f64) -> String {
     }
 }
 
-/// `round(x, digits)` for a negative `digits`: the float's exact decimal value rounded half to even at that place.
+// `round(x, digits)` for a negative `digits`: the float's exact decimal value rounded half to even at that place.
 fn round_to(x: f64, digits: i32) -> f64 {
     let exact = format!("{:.0}", x.trunc());
     let frac = x - x.trunc();
@@ -251,8 +251,8 @@ fn round_to(x: f64, digits: i32) -> f64 {
         .unwrap_or(x)
 }
 
-/// Dollars: to the cent under $100, the dollar under $10,000, three figures above; `scale` (a range's larger end) sets the precision, so
-/// both ends of a range read alike.
+// Dollars: to the cent under $100, the dollar under $10,000, three figures above; `scale` (a range's larger end) sets the precision, so
+// both ends of a range read alike.
 #[must_use]
 pub fn dollars(x: f64, scale: Option<f64>) -> String {
     let big = scale.unwrap_or(x);
@@ -298,10 +298,10 @@ fn field(era: &Map<String, Value>, k: &str) -> Result<String> {
         .ok_or_else(|| Error::new("KeyError", format!("'{k}'")))
 }
 
-/// The hover box's text for one amount (one figure, or the two ends of a range) at one era's row.
-///
-/// # Errors
-/// A unit or era missing a figure the box reads (the Python's `KeyError`).
+// The hover box's text for one amount (one figure, or the two ends of a range) at one era's row.
+//
+// # Errors
+// A unit or era missing a figure the box reads (the Python's `KeyError`).
 pub fn hover_box(
     amount: &[f64],
     label: &str,
@@ -375,8 +375,8 @@ fn inherited<'a>(
     get(own, name).or_else(|| stack.iter().rev().find_map(|a| get(a, name)))
 }
 
-/// The box text for an amount converted (`Ok(Some)`), the refusal of a bad mark (`Err`'s message), or nothing for an amount whose era is
-/// awaiting its row, which keeps the glossary tooltip alone (FR-005).
+// The box text for an amount converted (`Ok(Some)`), the refusal of a bad mark (`Err`'s message), or nothing for an amount whose era is
+// awaiting its row, which keeps the glossary tooltip alone (FR-005).
 fn checked(
     own: &[(String, String)],
     stack: &[&[(String, String)]],
@@ -448,11 +448,11 @@ fn checked(
     hover_box(&amount, text, unit, era, paid.is_some()).map(|b| Ok(Some(b)))
 }
 
-/// `markup` with each converted amount's box text written into its span as `data-def`, and the refusals, each naming `place` and the
-/// amount. Markup with no `class="money"` is returned as it is.
-///
-/// # Errors
-/// An era's row missing a figure the box reads (the Python's uncaught `KeyError`).
+// `markup` with each converted amount's box text written into its span as `data-def`, and the refusals, each naming `place` and the
+// amount. Markup with no `class="money"` is returned as it is.
+//
+// # Errors
+// An era's row missing a figure the box reads (the Python's uncaught `KeyError`).
 pub fn annotate(markup: &str, place: &str, table: &Table) -> Result<(String, Vec<String>)> {
     if !markup.contains("class=\"money\"") {
         return Ok((markup.to_owned(), Vec::new()));

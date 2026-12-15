@@ -1,5 +1,5 @@
-//! A crate named by its bare name (461 T264): resolved to its directory when one crate under `rust/` bears it, else refused with
-//! the exact `CRATE=` to pass.
+// A crate named by its bare name (461 T264): resolved to its directory when one crate under `rust/` bears it, else refused with
+// the exact `CRATE=` to pass.
 
 use super::{dispatch, two_crates, world_with};
 
@@ -7,7 +7,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// `rust/a`, `rust/b`, and under a family `rust/g/crates/a` (a second `a`) and `rust/g/crates/c`.
+// `rust/a`, `rust/b`, and under a family `rust/g/crates/a` (a second `a`) and `rust/g/crates/c`.
 fn family() -> l7r_shared::tempdir::TempDir {
     let (root, ..) = two_crates();
     for name in ["a", "c"] {

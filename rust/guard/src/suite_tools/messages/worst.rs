@@ -1,19 +1,19 @@
-//! THE MESSAGES THAT GROW WITH A LIST, AT THEIR WORST CASE (feature 451 T170). The suites render a list-growing message at the few
-//! items their fixtures hold, and sessions met it at many: static-runs' refusal at 7,909 characters over 25 crates where its suite
-//! rendered 738, review-round's stale-term refusal at 10,345 over 25 candidates (measured 2026-11-23 over the coordinator's transcript
-//! and its subagents', `/tmp/t170/census/var.py`). So `messages check` holds each one here too, rendered at [`MANY`] items - static-runs'
-//! at every crate of the tree, its list's real bound - against its kind's budget and a verdict of its wording, the cap being what is
-//! held. Each item is as long as the longest the transcripts showed of its kind, cut where the message cuts it.
-//!
-//! THE CENSUS (451 T170, observed 2026-11-23, method: every guard wording of the coordinator's transcript and its subagents'
-//! whose longest rendering is past 600 characters and 1.5 times its shortest, each confirmed from its builder's source as joining a
-//! collection): these eight. A ninth, the pop-ups' batch refusal (`shared::checks::handle::batch_said`), is here since 451 T177: its
-//! list is its fix command's argument, so it is never capped, and is held whole at [`MANY`] pop-ups as long as the longest the
-//! transcripts showed (`choice/byre_form--detached_commons`, 34 characters; the most named in one refusal, 24), measured 2026-11-23.
-//! A tenth, set-down's builder-slot block, is here too: its list is the running builders, fewer than the knob (3), each a bundle's
-//! tasks; set-down's open-task blocks name one task, its title cut at 80 characters, so they grow with no list and the suite's
-//! renderings stand for them (451 T177; the suite renders both, so neither waits on 451 T174). Discard's worktree-removal refusal
-//! (467 T05) is here beside its checkout refusal: it lists one tree's uncommitted files the same capped way.
+// THE MESSAGES THAT GROW WITH A LIST, AT THEIR WORST CASE (feature 451 T170). The suites render a list-growing message at the few
+// items their fixtures hold, and sessions met it at many: static-runs' refusal at 7,909 characters over 25 crates where its suite
+// rendered 738, review-round's stale-term refusal at 10,345 over 25 candidates (measured 2026-11-23 over the coordinator's transcript
+// and its subagents', `/tmp/t170/census/var.py`). So `messages check` holds each one here too, rendered at [`MANY`] items - static-runs'
+// at every crate of the tree, its list's real bound - against its kind's budget and a verdict of its wording, the cap being what is
+// held. Each item is as long as the longest the transcripts showed of its kind, cut where the message cuts it.
+//
+// THE CENSUS (451 T170, observed 2026-11-23, method: every guard wording of the coordinator's transcript and its subagents'
+// whose longest rendering is past 600 characters and 1.5 times its shortest, each confirmed from its builder's source as joining a
+// collection): these eight. A ninth, the pop-ups' batch refusal (`shared::checks::handle::batch_said`), is here since 451 T177: its
+// list is its fix command's argument, so it is never capped, and is held whole at [`MANY`] pop-ups as long as the longest the
+// transcripts showed (`choice/byre_form--detached_commons`, 34 characters; the most named in one refusal, 24), measured 2026-11-23.
+// A tenth, set-down's builder-slot block, is here too: its list is the running builders, fewer than the knob (3), each a bundle's
+// tasks; set-down's open-task blocks name one task, its title cut at 80 characters, so they grow with no list and the suite's
+// renderings stand for them (451 T177; the suite renders both, so neither waits on 451 T174). Discard's worktree-removal refusal
+// (467 T05) is here beside its checkout refusal: it lists one tree's uncommitted files the same capped way.
 
 use std::path::Path;
 
@@ -26,12 +26,12 @@ use crate::guards::{
 use crate::shared::checks::{self, git_stdout};
 use crate::shared::{layout, listed};
 
-/// The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list measured, 2026-11-23:
-/// 34 finding ids in one prerequisite, 25 crates, 25 candidates).
+// The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list measured, 2026-11-23:
+// 34 finding ids in one prerequisite, 25 crates, 25 candidates).
 // PROCESS: GUARD_MESSAGE_TERSE.worst_case_held
 pub const MANY: usize = 40;
 
-/// Every crate of the tree at `root`: the packages under `rust/` its tracked files name - static-runs' list at its bound.
+// Every crate of the tree at `root`: the packages under `rust/` its tracked files name - static-runs' list at its bound.
 #[must_use]
 pub fn tree_crates(root: &Path) -> Vec<String> {
     static_runs_hooks::crates_of(root, git_stdout(root, &["ls-files", "rust"]).lines())
@@ -54,7 +54,7 @@ fn many(f: impl Fn(usize) -> String) -> Vec<String> {
 
 const URL: &str = "https://www.city.takayama.lg.jp/s/_res/projects/default_project/_page_/001/005/279/takayama-jinya.pdf";
 
-/// blocked-fetch's attempts notice: [`MANY`] earlier attempts at [`URL`].
+// blocked-fetch's attempts notice: [`MANY`] earlier attempts at [`URL`].
 fn attempts() -> Vec<String> {
     let sought = "x".repeat(300);
     [
@@ -67,7 +67,7 @@ fn attempts() -> Vec<String> {
     .concat()
 }
 
-/// review-round's stale-terms list: [`MANY`] candidates, capped as the guard caps it.
+// review-round's stale-terms list: [`MANY`] candidates, capped as the guard caps it.
 fn stale() -> String {
     let block = |i: usize| {
         format!(
@@ -83,7 +83,7 @@ characters, the 90th percentile 967 priced and not taken, set from the wordings 
     )
 }
 
-/// pair-hooks' prerequisite refusal: [`MANY`] reviews whose findings no record verifies.
+// pair-hooks' prerequisite refusal: [`MANY`] reviews whose findings no record verifies.
 fn problems() -> String {
     many(|i| {
         format!("FR-003 building-review--county-magistracy-example-{i:02}: finding(s) N1, N2, C1, C2, C3, C4, C5, E1, Q1, N1, N2, N3, N4, C1, \
@@ -93,7 +93,7 @@ C2, C3, C4, E1, E2, Q1, N1, N3, N4, C1, C2, C3, C4, N1, N2, C1, C2, C3, C4, C5 f
     .join("\n")
 }
 
-/// pair-hooks' dropped-calls block: [`MANY`] refused size-audit calls.
+// pair-hooks' dropped-calls block: [`MANY`] refused size-audit calls.
 fn left() -> Vec<Call> {
     (1..=MANY)
         .map(|i| Call {
@@ -106,8 +106,8 @@ fn left() -> Vec<Call> {
         .collect()
 }
 
-/// finished-run's Stop block: [`MANY`] runs, the second with no output file, so its line - waited on by its pid (451 T177), a line
-/// no suite renders - is held here too (the round arbiter's ask:guard-wordings-third-round).
+// finished-run's Stop block: [`MANY`] runs, the second with no output file, so its line - waited on by its pid (451 T177), a line
+// no suite renders - is held here too (the round arbiter's ask:guard-wordings-third-round).
 fn runs() -> Vec<String> {
     many(|i| {
         let log = if i == 2 {
@@ -119,9 +119,9 @@ fn runs() -> Vec<String> {
     })
 }
 
-/// Each list-growing message at its worst case - [`MANY`] items, `crates` for static-runs', the lists a message keeps in a file written
-/// under `root`'s git directory - and the text its wording is keyed by: its own, but static-runs' over three crates, so a crate added
-/// to the tree moves its length, which the budget holds, and not its wording, whose review would stand.
+// Each list-growing message at its worst case - [`MANY`] items, `crates` for static-runs', the lists a message keeps in a file written
+// under `root`'s git directory - and the text its wording is keyed by: its own, but static-runs' over three crates, so a crate added
+// to the tree moves its length, which the budget holds, and not its wording, whose review would stand.
 #[must_use]
 pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
     // the git common directory from the layout resolver, never `.git` joined onto the tree (463 T025: a coordinator worktree's

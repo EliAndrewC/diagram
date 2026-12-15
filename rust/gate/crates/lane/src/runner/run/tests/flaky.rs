@@ -1,25 +1,25 @@
-//! A GATE RED ONLY IN `hooks-test`, end to end (feature 461 T125; the round arbiter's tooling fix on `ask:lane-T82-T94`): the failed
-//! suites run again, once and alone; green alone, a `flaky` line with the kept log and the same set run again and landed, nothing
-//! ejected; red again, the red goes on as it was; some green alone, those filed and the red narrowed to the rest; a gate red in
-//! another phase too and a hooks red naming no suite run nothing again; a set run again once on one content of the tree, and a
-//! later red of the batch on other content given its own re-run; the gate's stale-stamp path read as red in the suites alone.
+// A GATE RED ONLY IN `hooks-test`, end to end (feature 461 T125; the round arbiter's tooling fix on `ask:lane-T82-T94`): the failed
+// suites run again, once and alone; green alone, a `flaky` line with the kept log and the same set run again and landed, nothing
+// ejected; red again, the red goes on as it was; some green alone, those filed and the red narrowed to the rest; a gate red in
+// another phase too and a hooks red naming no suite run nothing again; a set run again once on one content of the tree, and a
+// later red of the batch on other content given its own re-run; the gate's stale-stamp path read as red in the suites alone.
 
 use super::*;
 
-/// Batch 461-10 attempt 2's red (`l7r-lane/attempts/461-10-2.log`, 2026-11-28), cut, its colors kept: one suite, its whole log kept,
-/// and the gate's line naming `hooks-test` alone.
+// Batch 461-10 attempt 2's red (`l7r-lane/attempts/461-10-2.log`, 2026-11-28), cut, its colors kept: one suite, its whole log kept,
+// and the gate's line naming `hooks-test` alone.
 pub(super) const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/.git/l7r-hooks-failed/20261128T165122.521371593Z-l7r-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n  118 passed, 1 failed\n\n\u{1b}[1mhooks-test FAILED: l7r-guard.sh\u{1b}[0m\n\nverification-state: failed-gate (done) recorded\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
 
-/// The suites' stand-in, as the lane runs `make hooks-test` in its tree: each run a line of the common directory's `hooks-ran` (the
-/// batch and the spec it was given); a `hooks-red` file there, its text printed and the run red; a `hooks-heal` file holding a count,
-/// T02's refusal removed from that run on (the flake passes at the next attempt).
+// The suites' stand-in, as the lane runs `make hooks-test` in its tree: each run a line of the common directory's `hooks-ran` (the
+// batch and the spec it was given); a `hooks-red` file there, its text printed and the run red; a `hooks-heal` file holding a count,
+// T02's refusal removed from that run on (the flake passes at the next attempt).
 const SUITES: &str = concat!(
     "hooks-test:\n\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); echo "batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" >> "$$c/hooks-ran"; if [ -f "$$c/hooks-heal" ] && [ "$$(wc -l < "$$c/hooks-ran")" -ge "$$(cat "$$c/hooks-heal")" ]; then rm -f "$$c/refuse-T02"; fi; if [ -f "$$c/hooks-red" ]; then cat "$$c/hooks-red"; exit 1; fi; echo "hooks-test: 1 guard suites green, 63 unchanged since they last went green (hooks area stamped)""#,
     "\n"
 );
 
-/// A world whose `origin/main` holds the suites' stand-in.
+// A world whose `origin/main` holds the suites' stand-in.
 pub(super) fn suites(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -30,7 +30,7 @@ pub(super) fn suites(tag: &str) -> World {
     w
 }
 
-/// The landing red with `text` at the first attempt alone.
+// The landing red with `text` at the first attempt alone.
 pub(super) fn red_once(w: &World, text: &str) {
     std::fs::write(w.common.join("refuse"), text).unwrap();
     std::fs::write(w.common.join("refuse-once"), "").unwrap();
@@ -310,9 +310,9 @@ fn the_gate_s_stale_stamp_path_red_in_a_suite_is_read_as_red_in_the_suites_alone
     assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
 }
 
-/// A SET OF SEVERAL FEATURES (461 T101): the re-run is given the batch and the set's filing feature as the landing was, and the red
-/// it narrows is placed among changes named `<feature>:<task>` - so of two features' T01, the one whose suite stayed red is ejected
-/// as a repair of ITS feature and the other lands.
+// A SET OF SEVERAL FEATURES (461 T101): the re-run is given the batch and the set's filing feature as the landing was, and the red
+// it narrows is placed among changes named `<feature>:<task>` - so of two features' T01, the one whose suite stayed red is ejected
+// as a repair of ITS feature and the other lands.
 #[test]
 fn a_mixed_batch_s_rerun_runs_under_the_filing_feature_and_its_narrowed_red_ejects_the_change_s_own_feature(
 ) {

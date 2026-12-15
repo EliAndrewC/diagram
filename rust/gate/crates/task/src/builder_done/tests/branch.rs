@@ -1,6 +1,6 @@
-//! A hand-in kept on a task branch (463 T151, step 9's unit B2d): the hand-in's own readers read it by T148's reader
-//! (`l7r_shared::builder_queue::task_refs`) as they read a done ref - a handout waits on it, `make builder-trees` lists it under each
-//! of its tasks, a landing carries it once, and a later hand-in deletes it once carried.
+// A hand-in kept on a task branch (463 T151, step 9's unit B2d): the hand-in's own readers read it by T148's reader
+// (`l7r_shared::builder_queue::task_refs`) as they read a done ref - a handout waits on it, `make builder-trees` lists it under each
+// of its tasks, a landing carries it once, and a later hand-in deletes it once carried.
 
 use super::*;
 
@@ -50,7 +50,7 @@ fn a_two_task_branch_at_an_uncarried_commit_is_waited_on_listed_carried_once_and
     assert_eq!(refs(&root), "refs/l7r/done/9001-T03");
 }
 
-/// The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
+// The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
 fn hand_in_ref(root: &Path, value: &str) {
     let by = l7r_shared::tiers::By {
         why: "463 T158's test",
@@ -60,7 +60,7 @@ fn hand_in_ref(root: &Path, value: &str) {
     l7r_shared::tiers::set(root, l7r_shared::tiers::HAND_IN_REF, value, by).unwrap();
 }
 
-/// The ref `tree`'s HEAD names, "" where it stands detached.
+// The ref `tree`'s HEAD names, "" where it stands detached.
 fn on(tree: &Path) -> String {
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C").arg(tree).args(["symbolic-ref", "-q", "HEAD"]);
@@ -70,8 +70,8 @@ fn on(tree: &Path) -> String {
 
 const TWO: &str = "refs/heads/task/9001-T01+T02";
 
-/// 463 T158 (step 9, unit B1): at `hand-in-ref` `branch` a handout stands on its task branch at its base, a hand-in keeps its
-/// commit there in place of the done refs, and its release leaves the tree detached.
+// 463 T158 (step 9, unit B1): at `hand-in-ref` `branch` a handout stands on its task branch at its base, a hand-in keeps its
+// commit there in place of the done refs, and its release leaves the tree detached.
 #[test]
 fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
     let (dir, root) = layout_world("done-at-branch");
@@ -107,8 +107,8 @@ fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there
     assert_eq!(on(&tree), "");
 }
 
-/// 463 T158: a release at `branch` detaches the tree even where it is left holding uncommitted work, so no free tree stands on a
-/// branch the carry deletes.
+// 463 T158: a release at `branch` detaches the tree even where it is left holding uncommitted work, so no free tree stands on a
+// branch the carry deletes.
 #[test]
 fn a_release_detaches_a_tree_left_on_its_branch() {
     let (dir, root) = layout_world("release-at-branch");
@@ -125,9 +125,9 @@ fn a_release_detaches_a_tree_left_on_its_branch() {
     assert_eq!(git(&tree, &["status", "--porcelain"]), "M scripts/a.py");
 }
 
-/// 477 T13: a release drops a task branch still at its hold's start - no hand-in on it - so the next handout of those tasks reads no
-/// done commit there (2026-12-06: `make builder-brief T=T11,T12 F=477` tried to carry the staging merge 74970b15a7 such a branch was
-/// left at); a branch holding a hand-in's commit is kept.
+// 477 T13: a release drops a task branch still at its hold's start - no hand-in on it - so the next handout of those tasks reads no
+// done commit there (2026-12-06: `make builder-brief T=T11,T12 F=477` tried to carry the staging merge 74970b15a7 such a branch was
+// left at); a branch holding a hand-in's commit is kept.
 #[test]
 fn a_release_drops_a_task_branch_still_at_its_start_and_keeps_one_holding_a_hand_in() {
     let (dir, root) = layout_world("release-drops-branch");
@@ -154,7 +154,7 @@ fn a_release_drops_a_task_branch_still_at_its_start_and_keeps_one_holding_a_hand
     assert_eq!(kept, TWO);
 }
 
-/// 463 T158: at `done-ref`, the knob's default, today's - the tree detached, the commit under its done refs, no task branch.
+// 463 T158: at `done-ref`, the knob's default, today's - the tree detached, the commit under its done refs, no task branch.
 #[test]
 fn at_done_ref_a_handout_is_detached_and_a_hand_in_keeps_its_done_refs() {
     let (_dir, root, e, tree) = held("done-at-done-ref", "T01,T02");
@@ -168,8 +168,8 @@ fn at_done_ref_a_handout_is_detached_and_a_hand_in_keeps_its_done_refs() {
     assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
 }
 
-/// 463 T161: at `branch` a held tree's task branch at its base is no hand-in - another tree's hand-in, reading it carried (the base
-/// is the clone's HEAD), leaves it and the tree on it; its own hand-in (`dones`) passes it over too; once handed in, it is read.
+// 463 T161: at `branch` a held tree's task branch at its base is no hand-in - another tree's hand-in, reading it carried (the base
+// is the clone's HEAD), leaves it and the tree on it; its own hand-in (`dones`) passes it over too; once handed in, it is read.
 #[test]
 fn a_task_branch_a_held_tree_stands_on_is_no_hand_in_and_is_never_deleted_under_it() {
     let (dir, root) = layout_world("branch-held");
@@ -202,9 +202,9 @@ fn a_task_branch_a_held_tree_stands_on_is_no_hand_in_and_is_never_deleted_under_
     assert_eq!(names(&root), ["9001-T01", "9001-T03"]);
 }
 
-/// 463 T162 (f246, the tier review of lane-182): a same-tasks handout at `branch` never moves a task branch holding an uncarried
-/// hand-in back to its new base - the handout builds on the commit, uncommitted, and leaves its tree detached, the commit still on
-/// the branch until this hold's hand-in replaces it, as a done ref is replaced.
+// 463 T162 (f246, the tier review of lane-182): a same-tasks handout at `branch` never moves a task branch holding an uncarried
+// hand-in back to its new base - the handout builds on the commit, uncommitted, and leaves its tree detached, the commit still on
+// the branch until this hold's hand-in replaces it, as a done ref is replaced.
 #[test]
 fn a_same_tasks_handout_leaves_an_uncarried_commit_on_its_task_branch() {
     let (dir, root) = layout_world("branch-kept-at-handout");
@@ -240,7 +240,7 @@ fn a_same_tasks_handout_leaves_an_uncarried_commit_on_its_task_branch() {
     );
 }
 
-/// 463 T158: a task branch git cannot check out (its ref locked) leaves the handout detached, said on its line, the handout given.
+// 463 T158: a task branch git cannot check out (its ref locked) leaves the handout detached, said on its line, the handout given.
 #[test]
 fn a_branch_git_cannot_check_out_leaves_the_handout_detached_and_says_so() {
     let (dir, root) = layout_world("locked-branch");
@@ -258,9 +258,9 @@ fn a_branch_git_cannot_check_out_leaves_the_handout_detached_and_says_so() {
     assert!(took.stderr.contains(said), "{}", took.stderr);
 }
 
-/// 477 T513: a batch's fix-up handout (`at=refs/l7r/batch/<id>`) stands on a branch named by its repair, `task/<repair>` - lane-468's
-/// r512 named its 43 tasks, `task/477-T468+485-T20+...+T511`, whose ref lock passed git's 255-byte name and could not be checked
-/// out - and its release drops that branch, still at its start; a fix-up with no open entry is named by its batch.
+// 477 T513: a batch's fix-up handout (`at=refs/l7r/batch/<id>`) stands on a branch named by its repair, `task/<repair>` - lane-468's
+// r512 named its 43 tasks, `task/477-T468+485-T20+...+T511`, whose ref lock passed git's 255-byte name and could not be checked
+// out - and its release drops that branch, still at its start; a fix-up with no open entry is named by its batch.
 #[test]
 fn a_fix_up_s_handout_stands_on_a_branch_named_by_its_repair_and_its_release_drops_it() {
     let (dir, root) = layout_world("fixup-branch");

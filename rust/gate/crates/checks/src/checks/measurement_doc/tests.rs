@@ -5,8 +5,8 @@ use crate::checks::tests::put;
 
 const MOD: &str = "rust/gate/crates/measure/src/measure";
 
-/// A fixture Makefile: `measure-a` and `map` by rule 1's gate pattern, `script-b` by its script pattern, `review-census` by rule 2's
-/// `reviews census`, `hand-count` running no subcommand or script, `tidy` and `maps-moved` acting only, `x-var` with an `export` line.
+// A fixture Makefile: `measure-a` and `map` by rule 1's gate pattern, `script-b` by its script pattern, `review-census` by rule 2's
+// `reviews census`, `hand-count` running no subcommand or script, `tidy` and `maps-moved` acting only, `x-var` with an `export` line.
 const MAKEFILE: &str = "\
 FOO := 1
 measure-a: ## [m] a figure
@@ -93,8 +93,8 @@ fn a_module_missing_from_the_document_fails_and_a_submodule_is_not_asked() {
     assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line"]);
 }
 
-/// 484 T33: the document is split into a head and its parts (`docs/process/measurement/part-N.md`), so a target or a module named
-/// in a part alone is named, as one in the head is; a file there that is not `.md` names nothing.
+// 484 T33: the document is split into a head and its parts (`docs/process/measurement/part-N.md`), so a target or a module named
+// in a part alone is named, as one in the head is; a file there that is not `.md` names nothing.
 #[test]
 fn a_target_or_module_named_in_a_part_of_the_document_is_named() {
     let dir = fixture("parts");
@@ -244,8 +244,8 @@ fn a_bad_ruled_out_entry_fails() {
     ]);
 }
 
-/// The measured tree (the measure crate there) with no Makefile, no document and no module: each named, the document's loss never
-/// passed quietly (SC-023, SC-026).
+// The measured tree (the measure crate there) with no Makefile, no document and no module: each named, the document's loss never
+// passed quietly (SC-023, SC-026).
 #[test]
 fn a_missing_file_or_directory_is_named() {
     let dir = crate::checks::scratch("measurement-doc-missing");
@@ -257,7 +257,7 @@ fn a_missing_file_or_directory_is_named() {
     ]);
 }
 
-/// The fixture with its document gone fails on that and on every target and module the document named.
+// The fixture with its document gone fails on that and on every target and module the document named.
 #[test]
 fn the_measured_tree_without_its_document_fails() {
     let dir = fixture("no-doc");
@@ -269,10 +269,10 @@ fn the_measured_tree_without_its_document_fails() {
     assert_eq!(out.code, 1);
 }
 
-/// A tree with no measure crate is not this project's measured tree - a hook suite's fixture repository
-/// (`tests/hooks/test-sync-with-main.sh`: no Makefile, or one of two targets, and no document) - and the whole check stands down
-/// there, a stale rule 2 entry, a missing module and an unplaced target included (check-1612; the round arbiter's ruling
-/// ask:lane-479-T33).
+// A tree with no measure crate is not this project's measured tree - a hook suite's fixture repository
+// (`tests/hooks/test-sync-with-main.sh`: no Makefile, or one of two targets, and no document) - and the whole check stands down
+// there, a stale rule 2 entry, a missing module and an unplaced target included (check-1612; the round arbiter's ruling
+// ask:lane-479-T33).
 #[test]
 fn a_tree_without_the_measure_crate_is_nothing_to_check() {
     let dir = crate::checks::scratch("measurement-doc-foreign");
@@ -328,8 +328,8 @@ fn the_command_line_says_clean_or_each_problem() {
     assert!(cli(&args(&[&root]), &SIX).stderr.contains("2 problems; "));
 }
 
-/// The real tree: every target of both rules and every module named in `docs/process/measurement.md`, every other target ruled out - judged,
-/// never stood down (the summary is the counted one).
+// The real tree: every target of both rules and every module named in `docs/process/measurement.md`, every other target ruled out - judged,
+// never stood down (the summary is the counted one).
 #[test]
 fn the_real_tree_names_every_measurement_target_and_module() {
     let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../..");

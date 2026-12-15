@@ -1,6 +1,6 @@
-//! The ejection by a revert (feature 461 T136, plan D21 steps 3 to 5) on a scratch repository: a clean revert of one change among
-//! several, its record kept; a record file a red was placed on reverted; a lost swap during the revert; a revert that meets a later
-//! hand-in, carried back clean; one whose later hand-in cannot come back; a revert that cannot be made.
+// The ejection by a revert (feature 461 T136, plan D21 steps 3 to 5) on a scratch repository: a clean revert of one change among
+// several, its record kept; a record file a red was placed on reverted; a lost swap during the revert; a revert that meets a later
+// hand-in, carried back clean; one whose later hand-in cannot come back; a revert that cannot be made.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ use super::super::unfinished::tests::repo;
 use super::{eject, of_record, Back, Ejected, Ejection, Owner, BETWEEN};
 
 const NOW: &str = "2026-11-28T22:00:00Z";
-/// A month file of the review ledger (484 T04: the ledger is the folder `super::LEDGER` names).
+// A month file of the review ledger (484 T04: the ledger is the folder `super::LEDGER` names).
 pub(super) const MONTH: &str = "docs/records/review-ledger/2026-11.md";
 const PLAN: &str = "specs/451-x/plan.md";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
@@ -44,7 +44,7 @@ impl World {
         Self { dir, root, tree }
     }
 
-    /// A hand-in's stand-in on `staging`'s tip: its sha.
+    // A hand-in's stand-in on `staging`'s tip: its sha.
     fn on_staging(&self, subject: &str, files: &[(&str, &str)]) -> String {
         git(&self.tree, &["checkout", "-q", "--detach", STAGING]);
         for (rel, text) in files {
@@ -64,7 +64,7 @@ impl World {
         git(&self.root, &["rev-parse", STAGING])
     }
 
-    /// `rel` as `rev` holds it, none where it lacks it.
+    // `rel` as `rev` holds it, none where it lacks it.
     fn at(&self, rev: &str, path: &str) -> Option<String> {
         let out = std::process::Command::new("git")
             .arg("-C")
@@ -89,7 +89,7 @@ impl World {
         write::repairs(&self.common())
     }
 
-    /// Another writer's move of `staging`: an empty commit on its tip.
+    // Another writer's move of `staging`: an empty commit on its tip.
     fn race(&self) -> String {
         let old = self.staging();
         let new = git(
@@ -127,7 +127,7 @@ fn parent(w: &World, rev: &str) -> String {
     git(&w.root, &["rev-parse", &format!("{rev}^1")])
 }
 
-/// A revert that moved the branch to `revert`, filed as `repair`, with `with` carried back or not.
+// A revert that moved the branch to `revert`, filed as `repair`, with `with` carried back or not.
 fn reverted(revert: &str, repair: &str, with: Vec<Back>) -> Ejected {
     Ejected::Reverted {
         revert: revert.to_owned(),
@@ -136,7 +136,7 @@ fn reverted(revert: &str, repair: &str, with: Vec<Back>) -> Ejected {
     }
 }
 
-/// The units of the repairs' file's `n`th entry.
+// The units of the repairs' file's `n`th entry.
 fn units(w: &World, n: usize) -> Vec<String> {
     serde_json::from_value(w.repairs()[n]["units"].clone()).unwrap()
 }
@@ -503,7 +503,7 @@ fn refusals_move_nothing() {
     assert!(Path::new(&w.tree).exists());
 }
 
-/// The seam between a commit and its swap, run with its call's number (1 the ejection's own swap, 2 on the carries back's).
+// The seam between a commit and its swap, run with its call's number (1 the ejection's own swap, 2 on the carries back's).
 fn seam(act: impl Fn(usize) + 'static) {
     let calls = Rc::new(Cell::new(0));
     BETWEEN.with(|b| {
@@ -653,8 +653,8 @@ fn a_revert_whose_end_does_not_verify_moves_nothing() {
     );
 }
 
-/// 463 T047: the tool-owned tree of the develop branch layout (`/diagram/.worktrees/land`, its `.git` a FILE) writes the eject's line
-/// and its repair under the git common directory the layout resolver names; a directory in no git tree is refused.
+// 463 T047: the tool-owned tree of the develop branch layout (`/diagram/.worktrees/land`, its `.git` a FILE) writes the eject's line
+// and its repair under the git common directory the layout resolver names; a directory in no git tree is refused.
 #[test]
 fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
     let w = World::new("eject-layout", &[]);
@@ -697,9 +697,9 @@ fn a_foreign_path_no_stacked_revert_touches_is_named_against_the_change() {
     assert_eq!(got, [want]);
 }
 
-/// RED FIRST (477 T187; the round arbiter's ruling ask:r376-t24-unrevertable): lane-325's revert of 484 T24 stopped on 229 paths, and
-/// the entry's attempt carried every one with its why - 60,143 characters, so `make builder-brief ... REPAIR=r376` printed a 60,449-
-/// character REPAIR line no dispatch could carry. The attempt names the first stops, how many more, and the file holding all of them.
+// RED FIRST (477 T187; the round arbiter's ruling ask:r376-t24-unrevertable): lane-325's revert of 484 T24 stopped on 229 paths, and
+// the entry's attempt carried every one with its why - 60,143 characters, so `make builder-brief ... REPAIR=r376` printed a 60,449-
+// character REPAIR line no dispatch could carry. The attempt names the first stops, how many more, and the file holding all of them.
 #[test]
 fn a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are() {
     let w = World::new("eject-many-stops", &[]);
@@ -765,7 +765,7 @@ fn a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are() {
     assert_eq!(w.repairs().len(), 1);
 }
 
-/// A revert that cannot be made whose entry cannot be filed (the repairs' file a directory) says so and writes no eject line.
+// A revert that cannot be made whose entry cannot be filed (the repairs' file a directory) says so and writes no eject line.
 #[test]
 fn a_revert_whose_entry_cannot_be_filed_is_refused_naming_the_repairs_file() {
     let w = World::new("eject-unfiled", &[]);
@@ -777,8 +777,8 @@ fn a_revert_whose_entry_cannot_be_filed_is_refused_naming_the_repairs_file() {
     assert!(w.log().is_empty());
 }
 
-/// A revert that cannot be made, its stop list written but its repairs' file unwritable: the entry's error is given back and no
-/// `eject` line is logged.
+// A revert that cannot be made, its stop list written but its repairs' file unwritable: the entry's error is given back and no
+// `eject` line is logged.
 #[test]
 fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error_back() {
     let w = World::new("eject-cannot-unfiled", &[]);
@@ -794,9 +794,9 @@ fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error
     assert!(!write::path(&w.common()).exists());
 }
 
-/// 477 T264: an eject of a change whose task its promotion onto develop ticked already names the tick on its `eject` line and its
-/// repair entry (`ticked`), so the repair queue's LANDED rule leaves that entry open (477 T241: ticked at 9c4bc70f34, its work
-/// reverted by 026e6863aa, nothing open); an untouched task's entry carries no `ticked`, and a held change's line names none here.
+// 477 T264: an eject of a change whose task its promotion onto develop ticked already names the tick on its `eject` line and its
+// repair entry (`ticked`), so the repair queue's LANDED rule leaves that entry open (477 T241: ticked at 9c4bc70f34, its work
+// reverted by 026e6863aa, nothing open); an untouched task's entry carries no `ticked`, and a held change's line names none here.
 #[test]
 fn an_eject_of_a_task_ticked_already_names_the_tick_on_its_line_and_entry() {
     let w = World::new("eject-ticked", &[(TASKS_MD, "- [ ] T2 c\n- [ ] T3 d\n")]);

@@ -1,7 +1,7 @@
-//! A tier review's CARRIED FINDINGS filed as tasks (464 T64, T124, T126; 468 T106, T117, T152, T165; split out of `review.rs` by
-//! 477 T06 at the 1,000-line bar): the `fixed` and `record` arms' filing - each carried finding's feature (`home`, the answered
-//! findings' one feature through [`super::follow_ups::filed_into`], else [`HOME`]), its title, `make task-add`'s own code
-//! ([`file_task`]), the filing deferred in the tier review's log and committed alone on the tree's HEAD ([`super::own`]).
+// A tier review's CARRIED FINDINGS filed as tasks (464 T64, T124, T126; 468 T106, T117, T152, T165; split out of `review.rs` by
+// 477 T06 at the 1,000-line bar): the `fixed` and `record` arms' filing - each carried finding's feature (`home`, the answered
+// findings' one feature through [`super::follow_ups::filed_into`], else [`HOME`]), its title, `make task-add`'s own code
+// ([`file_task`]), the filing deferred in the tier review's log and committed alone on the tree's HEAD ([`super::own`]).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -10,14 +10,14 @@ use l7r_gate_reviews::reviews::tier_review::{self, Change, Class};
 
 use super::{commits, follow_ups, own, shown, HOME};
 
-/// A carried finding filed as a task (464 T64): the tree it is filed in, `feature`, the task's `title` and its FOLLOW parents (477
-/// T344: the tasks of the commit it is on, which a `make pool-run FOLLOW=1` list takes as a listed task's follow-up); the id it was filed
-/// under and the text it wrote ([`Filed`]), or why not with what its archive step moved all the same ([`Refused`], 484 T64).
+// A carried finding filed as a task (464 T64): the tree it is filed in, `feature`, the task's `title` and its FOLLOW parents (477
+// T344: the tasks of the commit it is on, which a `make pool-run FOLLOW=1` list takes as a listed task's follow-up); the id it was filed
+// under and the text it wrote ([`Filed`]), or why not with what its archive step moved all the same ([`Refused`], 484 T64).
 pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str, &[String]) -> Result<Filed, Refused>;
 
-/// A filing refused (484 T64; lane-348's tier review, finding f418): the reply's words, and each record its archive step moved
-/// before the refusal - the step's own work, kept by `task_add::cli_wrote` on a refusal too, which [`own`] commits as a kept
-/// filing's moves are; dropped, they stayed uncommitted in the coordinator's tree.
+// A filing refused (484 T64; lane-348's tier review, finding f418): the reply's words, and each record its archive step moved
+// before the refusal - the step's own work, kept by `task_add::cli_wrote` on a refusal too, which [`own`] commits as a kept
+// filing's moves are; dropped, they stayed uncommitted in the coordinator's tree.
 #[derive(Debug)]
 pub(crate) struct Refused {
     pub(crate) why: String,
@@ -25,7 +25,7 @@ pub(crate) struct Refused {
 }
 
 impl From<&str> for Refused {
-    /// A refusal whose archive step moved nothing.
+    // A refusal whose archive step moved nothing.
     fn from(why: &str) -> Self {
         Self {
             why: why.to_owned(),
@@ -34,16 +34,16 @@ impl From<&str> for Refused {
     }
 }
 
-/// A filing's id and each file it wrote with the exact text it put there, and each record its archive step moved (484 T62), which
-/// [`own`] commits alone (477 T132).
+// A filing's id and each file it wrote with the exact text it put there, and each record its archive step moved (484 T62), which
+// [`own`] commits alone (477 T132).
 #[derive(Debug)]
 pub(crate) struct Filed {
     pub(crate) id: String,
     pub(crate) wrote: l7r_gate_task::task_add::wrote::Wrote,
 }
 
-/// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
-/// its reply names and the text it wrote, or the reply's words where it filed nothing, with what its archive step moved.
+// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
+// its reply names and the text it wrote, or the reply's words where it filed nothing, with what its archive step moved.
 pub(super) fn file_task(
     tree: &Path,
     feature: &str,
@@ -56,9 +56,9 @@ pub(super) fn file_task(
     filing_of(&said, wrote)
 }
 
-/// A carried finding's title with its kind tag (477 T343, its plan review: a finding filed untagged counts as no kind once it
-/// lands): `l7r_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading
-/// tags; a title already tagged kept as it is.
+// A carried finding's title with its kind tag (477 T343, its plan review: a finding filed untagged counts as no kind once it
+// lands): `l7r_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading
+// tags; a title already tagged kept as it is.
 pub(super) fn kinded(tree: &Path, title: &str) -> String {
     use l7r_gate_core::change_kind::{carried, of, tagged};
     if of(title).is_some() {
@@ -67,8 +67,8 @@ pub(super) fn kinded(tree: &Path, title: &str) -> String {
     tagged(title, &carried(tree, title))
 }
 
-/// The FOLLOW parents of the finding its log line `l` records (477 T344): the tasks of the commit it is on, `<feature key> T<n>` -
-/// a finding carried from a listed task's commit joins a `make pool-run FOLLOW=1` list as that task's follow-up.
+// The FOLLOW parents of the finding its log line `l` records (477 T344): the tasks of the commit it is on, `<feature key> T<n>` -
+// a finding carried from a listed task's commit joins a `make pool-run FOLLOW=1` list as that task's follow-up.
 fn parents_of(l: &serde_json::Value) -> Vec<String> {
     let feature = l["feature"].as_str().unwrap_or_default();
     let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
@@ -82,8 +82,8 @@ fn parents_of(l: &serde_json::Value) -> Vec<String> {
         .collect()
 }
 
-/// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none, with
-/// the records `wrote` says its archive step moved (484 T64).
+// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none, with
+// the records `wrote` says its archive step moved (484 T64).
 pub(super) fn filing_of(
     said: &l7r_gate_core::Reply,
     wrote: l7r_gate_task::task_add::wrote::Wrote,
@@ -97,7 +97,7 @@ pub(super) fn filing_of(
     }
 }
 
-/// The id a `task-add` reply says it filed (`task-add: T<n> filed in ...`).
+// The id a `task-add` reply says it filed (`task-add: T<n> filed in ...`).
 pub(super) fn filed_id(stdout: &str) -> Option<String> {
     stdout.lines().find_map(|l| {
         let (id, _) = l.strip_prefix("task-add: ")?.split_once(" filed in ")?;
@@ -105,8 +105,8 @@ pub(super) fn filed_id(stdout: &str) -> Option<String> {
     })
 }
 
-/// The feature a carried finding of `batch` is filed under: the one feature the findings `answered` name in `log`, each read
-/// through [`follow_ups::filed_into`] first (477 T06: a 468 and 470 mix is 477 alone), else [`HOME`].
+// The feature a carried finding of `batch` is filed under: the one feature the findings `answered` name in `log`, each read
+// through [`follow_ups::filed_into`] first (477 T06: a 468 and 470 mix is 477 alone), else [`HOME`].
 pub(super) fn home(log: &[serde_json::Value], batch: &str, answered: &[String]) -> String {
     let mut features: Vec<&str> = log
         .iter()
@@ -175,15 +175,15 @@ pub(super) fn fixed(
     Ok((said, 1))
 }
 
-/// A fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task named,
-/// and where a filing failed, the `make task-add` to run by hand - exit 1, a green batch still green. The open findings it left
-/// open stopping nothing (464 T124) are filed after its own, each under its change's feature (else [`HOME`]) with its first words.
-/// Asked on a red check too (464 T126): its `fixed` line carries them as well, which answers them, so filed only on green they
-/// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing. Each one filed is
-/// recorded DEFERRED to its task (`tier_review::defer`, 468 T106), the answer a later void of the fix-up leaves standing. One already
-/// carried is named and deferred to its line, and the filings are committed alone on the tree's HEAD (468 T117, [`own`]). One whose
-/// title `task_add::trivial::class` reads as trivial (a prose finding, a lint) is FOLDED, no task: `tier_review::fold`, the next
-/// fix-up handed it to mend (468 T152).
+// A fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task named,
+// and where a filing failed, the `make task-add` to run by hand - exit 1, a green batch still green. The open findings it left
+// open stopping nothing (464 T124) are filed after its own, each under its change's feature (else [`HOME`]) with its first words.
+// Asked on a red check too (464 T126): its `fixed` line carries them as well, which answers them, so filed only on green they
+// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing. Each one filed is
+// recorded DEFERRED to its task (`tier_review::defer`, 468 T106), the answer a later void of the fix-up leaves standing. One already
+// carried is named and deferred to its line, and the filings are committed alone on the tree's HEAD (468 T117, [`own`]). One whose
+// title `task_add::trivial::class` reads as trivial (a prose finding, a lint) is FOLDED, no task: `tier_review::fold`, the next
+// fix-up handed it to mend (468 T152).
 fn carry(
     (log, common, now): (&[serde_json::Value], &Path, &str),
     batch: &str,
@@ -248,12 +248,12 @@ fn carry(
     )
 }
 
-/// Each carried finding of `batch` - its id, the feature it is filed under and its task's title - filed as a task and DEFERRED to
-/// it (`tier_review::defer`, 468 T106), one already carried named and deferred to its line (468 T117), a trivial one FOLDED (468
-/// T152); the filings committed alone on the tree's HEAD under `message` of the tasks filed (468 T117, [`own`]), a refused filing's
-/// archive moves with them, or alone where none was filed (484 T64). `said` gets a line
-/// each; exit 1 where a filing, a deferral, a fold or the commit failed - the finding then red, uncarried where its record marked
-/// it carrying (468 T180, [`uncarry`]), else as the log read it.
+// Each carried finding of `batch` - its id, the feature it is filed under and its task's title - filed as a task and DEFERRED to
+// it (`tier_review::defer`, 468 T106), one already carried named and deferred to its line (468 T117), a trivial one FOLDED (468
+// T152); the filings committed alone on the tree's HEAD under `message` of the tasks filed (468 T117, [`own`]), a refused filing's
+// archive moves with them, or alone where none was filed (484 T64). `said` gets a line
+// each; exit 1 where a filing, a deferral, a fold or the commit failed - the finding then red, uncarried where its record marked
+// it carrying (468 T180, [`uncarry`]), else as the log read it.
 fn file_each(
     (common, now): (&Path, &str),
     batch: &str,
@@ -297,10 +297,10 @@ fn file_each(
     (said, code)
 }
 
-/// One carried finding of `batch` (an item of [`file_each`]): named where a task line already carries it, folded where trivial, else
-/// filed - the text it wrote kept in `wrote` - and deferred. The task filed, if any, and 1 where any step failed. Its own
-/// function, the arms before the filing: a filing that never returns (a record killed mid-carry, 468 T182's unwinding test) leaves
-/// those arms' counts whole under coverage, which counts no unwinding (repair r239: in the loop, that test read the named arm 0).
+// One carried finding of `batch` (an item of [`file_each`]): named where a task line already carries it, folded where trivial, else
+// filed - the text it wrote kept in `wrote` - and deferred. The task filed, if any, and 1 where any step failed. Its own
+// function, the arms before the filing: a filing that never returns (a record killed mid-carry, 468 T182's unwinding test) leaves
+// those arms' counts whole under coverage, which counts no unwinding (repair r239: in the loop, that test read the named arm 0).
 fn file_one(
     (common, now): (&Path, &str),
     batch: &str,
@@ -357,8 +357,8 @@ fn file_one(
     }
 }
 
-/// Finding `id` of `batch` DEFERRED to `task` (`tier_review::defer`, 468 T106): 0, or 1 where the deferral failed - the finding then
-/// uncarried ([`uncarry`]) and `said` given its line.
+// Finding `id` of `batch` DEFERRED to `task` (`tier_review::defer`, 468 T106): 0, or 1 where the deferral failed - the finding then
+// uncarried ([`uncarry`]) and `said` given its line.
 fn deferred(
     (common, now): (&Path, &str),
     batch: &str,
@@ -374,8 +374,8 @@ fn deferred(
     1
 }
 
-/// A carry of finding `id` that failed: the finding red again (`tier_review::carrying::uncarry`, 468 T180), the fix-in-place route
-/// - a finding the record marked carrying would otherwise read answered with no task. `said` gets a line where that write failed.
+// A carry of finding `id` that failed: the finding red again (`tier_review::carrying::uncarry`, 468 T180), the fix-in-place route
+// - a finding the record marked carrying would otherwise read answered with no task. `said` gets a line where that write failed.
 fn uncarry((common, now): (&Path, &str), batch: &str, id: &str, said: &mut String) {
     if let Err(why) = tier_review::carrying::uncarry(common, now, batch, id) {
         let _ = writeln!(said, "  uncarried: {id} NOT recorded - {why}");
@@ -467,7 +467,7 @@ pub(crate) fn record(
 
 #[cfg(test)]
 impl Filed {
-    /// A filing of `id` that names no text it wrote: a stand-in filer's, whose commit is no test's concern.
+    // A filing of `id` that names no text it wrote: a stand-in filer's, whose commit is no test's concern.
     pub(crate) fn bare(id: &str) -> Self {
         Self {
             id: id.to_owned(),

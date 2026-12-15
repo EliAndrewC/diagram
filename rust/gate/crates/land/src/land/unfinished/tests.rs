@@ -1,5 +1,5 @@
-//! An unfinished carry-over lands nothing (451 T292): T270's state, built by a real `git cherry-pick`, is refused before the landing's
-//! first pass; each state's printed command, run, finishes it; a linked worktree's own git directory is the one read.
+// An unfinished carry-over lands nothing (451 T292): T270's state, built by a real `git cherry-pick`, is refused before the landing's
+// first pass; each state's printed command, run, finishes it; a linked worktree's own git directory is the one read.
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ use l7r_shared::tempdir::TempDir;
 use super::super::tests::{fx, has, NOTE};
 use super::{cli, refusals};
 
-/// The Occasions block both sides add a line to.
+// The Occasions block both sides add a line to.
 pub(in super::super) const TASKS: &str =
     "# Tasks\n\n## Occasions\n\n- none: T1 - tooling only\n\n## Dependencies\n\n- [ ] T9 nine\n";
 
@@ -20,7 +20,7 @@ fn with_line(line: &str) -> String {
     )
 }
 
-/// A repository whose `main` holds a feature's tasks.md and a code file.
+// A repository whose `main` holds a feature's tasks.md and a code file.
 pub(in super::super) fn repo(tag: &str) -> (TempDir, PathBuf) {
     let dir = scratch(tag);
     let root = dir.join("repo");
@@ -35,8 +35,8 @@ pub(in super::super) fn repo(tag: &str) -> (TempDir, PathBuf) {
     (dir, root)
 }
 
-/// T270's carry-over (2026-11-26): a builder's commit - its Occasions line and its code - on a branch, the tree's own Occasions line
-/// committed after the same line, and the cherry-pick of the one onto the other, stopped: tasks.md unmerged, the code staged.
+// T270's carry-over (2026-11-26): a builder's commit - its Occasions line and its code - on a branch, the tree's own Occasions line
+// committed after the same line, and the cherry-pick of the one onto the other, stopped: tasks.md unmerged, the code staged.
 pub(in super::super) fn t270_state(root: &Path) {
     git(root, &["checkout", "-q", "-b", "builder"]);
     put(root, "specs/451-x/tasks.md", &with_line("T270"));
@@ -51,7 +51,7 @@ pub(in super::super) fn t270_state(root: &Path) {
     assert_ne!(rc, 0);
 }
 
-/// The command a refusal prints after `after`, between its backquotes, run by the shell.
+// The command a refusal prints after `after`, between its backquotes, run by the shell.
 fn run_printed(line: &str, after: &str) {
     let rest = &line[line.find(after).unwrap() + after.len()..];
     let cmd = rest.split('`').nth(1).unwrap();

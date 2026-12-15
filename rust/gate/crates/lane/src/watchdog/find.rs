@@ -1,19 +1,19 @@
-//! WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
-//! the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due (`l7r_shared::owed_due`), a
-//! free tree with work offered (`wake::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
-//! dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
-//! What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
-//! no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].
-//! A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it.
+// WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
+// the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due (`l7r_shared::owed_due`), a
+// free tree with work offered (`wake::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
+// dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
+// What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
+// no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].
+// A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-/// The kind of a wake on the wait's own step's lines (477 T494, T548, `super::watch`).
+// The kind of a wake on the wait's own step's lines (477 T494, T548, `super::watch`).
 pub const LANE: &str = "lane-owed";
 
-/// One condition that holds: its kind, the line said, and what the report reads later to judge the wake (`judge.rs`).
+// One condition that holds: its kind, the line said, and what the report reads later to judge the wake (`judge.rs`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Finding {
     pub kind: &'static str,
@@ -21,25 +21,25 @@ pub struct Finding {
     pub evidence: Value,
 }
 
-/// The readers [`find`] asks, each a seam a test drives.
+// The readers [`find`] asks, each a seam a test drives.
 pub struct Readers<'a> {
-    /// The owed list's open items due now: id and line.
+    // The owed list's open items due now: id and line.
     pub due: &'a dyn Fn() -> Vec<(usize, String)>,
-    /// The work a free tree would be offered now, by name.
+    // The work a free tree would be offered now, by name.
     pub free_pick: &'a dyn Fn() -> Vec<String>,
-    /// The dispatch the lane owes and nothing has made: its `owed` line and bundle.
+    // The dispatch the lane owes and nothing has made: its `owed` line and bundle.
     pub dispatch: &'a dyn Fn() -> Option<(String, String)>,
-    /// The owed list's open items, due or not.
+    // The owed list's open items, due or not.
     pub open: &'a dyn Fn() -> Vec<usize>,
-    /// Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
+    // Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
     pub busy: &'a dyn Fn() -> bool,
-    /// The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
+    // The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
     pub orphans: &'a dyn Fn() -> Vec<l7r_shared::builder_pool::Tree>,
 }
 
-/// Every condition that holds, in the order above; open owed items count only with nothing running.
+// Every condition that holds, in the order above; open owed items count only with nothing running.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn find(r: &Readers) -> Vec<Finding> {
     let mut out = Vec::new();
     let due = (r.due)();
@@ -113,7 +113,7 @@ pub fn find(r: &Readers) -> Vec<Finding> {
     out
 }
 
-/// The session's transcript: `<home>/.claude/projects/<any>/<sid>.jsonl`; none where either is unknown or no such file stands.
+// The session's transcript: `<home>/.claude/projects/<any>/<sid>.jsonl`; none where either is unknown or no such file stands.
 #[must_use]
 pub fn transcript(home: Option<&str>, sid: Option<&str>) -> Option<PathBuf> {
     let (home, sid) = (home?, sid.filter(|s| !s.is_empty())?);
@@ -126,7 +126,7 @@ pub fn transcript(home: Option<&str>, sid: Option<&str>) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-/// The session's last activity, epoch seconds: its transcript's last write; none with no transcript.
+// The session's last activity, epoch seconds: its transcript's last write; none with no transcript.
 #[must_use]
 pub fn last_write(transcript: Option<&Path>) -> Option<f64> {
     let modified = std::fs::metadata(transcript?).ok()?.modified().ok()?;
@@ -134,16 +134,16 @@ pub fn last_write(transcript: Option<&Path>) -> Option<f64> {
     Some(since.as_secs_f64())
 }
 
-/// The production readers' answers under the git common directory `common` at `now`, the session's `transcript` where found.
+// The production readers' answers under the git common directory `common` at `now`, the session's `transcript` where found.
 pub struct Live<'a> {
     pub common: &'a Path,
-    /// The clone's event logs' directory ([`super::events_dir`]).
+    // The clone's event logs' directory ([`super::events_dir`]).
     pub events: &'a Path,
     pub transcript: Option<&'a Path>,
 }
 
 impl Live<'_> {
-    /// The owed list's open items due now.
+    // The owed list's open items due now.
     #[must_use]
     pub fn due(&self, now: f64) -> Vec<(usize, String)> {
         #[expect(
@@ -154,7 +154,7 @@ impl Live<'_> {
         l7r_shared::owed_due::due_open(self.common, now as u64)
     }
 
-    /// The dispatch owed that neither the clone's event logs nor the session's transcript holds.
+    // The dispatch owed that neither the clone's event logs nor the session's transcript holds.
     #[must_use]
     pub fn dispatch(&self) -> Option<(String, String)> {
         let o = l7r_shared::lane_wake::owed::dispatch_owed(self.common)?;
@@ -165,7 +165,7 @@ impl Live<'_> {
         (!made).then_some((o.line, o.bundle))
     }
 
-    /// A builder's tree held, or an agent or background task of the session's own other than a watchdog running.
+    // A builder's tree held, or an agent or background task of the session's own other than a watchdog running.
     #[must_use]
     pub fn busy(&self) -> bool {
         let held = l7r_shared::builder_pool::read(self.common)
@@ -180,10 +180,10 @@ impl Live<'_> {
         held || own()
     }
 
-    /// The builder trees held `ceiling` seconds or more at `now` whose builder is gone - no process under `proc` stands in it, no
-    /// agent the session's transcript reads as running names it - and not said before by a wake line ([`super::orphan`], 477 T487),
-    /// nor by its run-list builder's own end ([`super::heal::Heal::Said`], 477 T547). None with no transcript: a builder the session
-    /// briefed could not be told from a gone one.
+    // The builder trees held `ceiling` seconds or more at `now` whose builder is gone - no process under `proc` stands in it, no
+    // agent the session's transcript reads as running names it - and not said before by a wake line ([`super::orphan`], 477 T487),
+    // nor by its run-list builder's own end ([`super::heal::Heal::Said`], 477 T547). None with no transcript: a builder the session
+    // briefed could not be told from a gone one.
     #[must_use]
     pub fn orphans(
         &self,
@@ -207,7 +207,7 @@ impl Live<'_> {
         .collect()
     }
 
-    /// THE MEND (477 T547, [`super::heal`]): each tree [`Self::orphans`] would read gone, said or not, whose run-list builder ended
+    // THE MEND (477 T547, [`super::heal`]): each tree [`Self::orphans`] would read gone, said or not, whose run-list builder ended
     // in it with its report written, or whose repair closed (477 T582), and nothing left in it, freed by `release` of the clone and
     // the tree (`make builder-tree-release`'s own call): one line each to record - the tree, its holder, its `since` and what the
     // release said.
@@ -239,8 +239,8 @@ impl Live<'_> {
         l7r_shared::lane_log::lines_of(&self.common.join(l7r_shared::builder_queue::LOG))
     }
 
-    /// The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
-    /// transcript.
+    // The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
+    // transcript.
     fn gone(
         &self,
         now: f64,

@@ -1,12 +1,12 @@
-//! The question-writer's blindness held at intake (483 T58, found by 483 T57): a draft is taken in only once its writer's transcript
-//! shows no sight of the decision's own directory - no tool input naming `docs/process/<IDENT>` (the name whole, a longer ident's
-//! directory not it), and no `nested_memory` attachment of a file under it, the harness attaching the card to any read beneath.
-//!
-//! WHY: 483 T41 told the writer, in its bundle, to read nothing there; the pilot's history writer (agent af5088cbd3df99932) ran `cat
-//! docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md` against that order, and the scenario writer (a8ae85fac1fd40288) had the card
-//! attached by a Bash read of refs.json, and each set was taken in all the same. The writer is the agent `WRITER=` names, else the
-//! newest `decision-quiz-writer` transcript (its `.meta.json`'s `agentType`) naming this ident's writer bundle; none found is a
-//! refusal, since a set no transcript vouches for is a set no one checked.
+// The question-writer's blindness held at intake (483 T58, found by 483 T57): a draft is taken in only once its writer's transcript
+// shows no sight of the decision's own directory - no tool input naming `docs/process/<IDENT>` (the name whole, a longer ident's
+// directory not it), and no `nested_memory` attachment of a file under it, the harness attaching the card to any read beneath.
+//
+// WHY: 483 T41 told the writer, in its bundle, to read nothing there; the pilot's history writer (agent af5088cbd3df99932) ran `cat
+// docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md` against that order, and the scenario writer (a8ae85fac1fd40288) had the card
+// attached by a Bash read of refs.json, and each set was taken in all the same. The writer is the agent `WRITER=` names, else the
+// newest `decision-quiz-writer` transcript (its `.meta.json`'s `agentType`) naming this ident's writer bundle; none found is a
+// refusal, since a set no transcript vouches for is a set no one checked.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use super::{Step, DIR, WRITER};
 
-/// The writer's transcript: the agent `WRITER=` names, else the newest `decision-quiz-writer` naming `bundle_dir`.
+// The writer's transcript: the agent `WRITER=` names, else the newest `decision-quiz-writer` naming `bundle_dir`.
 fn find(s: &Step<'_>, bundle_dir: &str) -> Result<PathBuf, String> {
     if let Some(id) = s.writer {
         return transcript(id, &s.transcripts).ok_or_else(|| {
@@ -48,7 +48,7 @@ fn find(s: &Step<'_>, bundle_dir: &str) -> Result<PathBuf, String> {
     })
 }
 
-/// Whether `text` names `dir` (`docs/process/<IDENT>`) with the ident whole: the next character no part of an ident's name.
+// Whether `text` names `dir` (`docs/process/<IDENT>`) with the ident whole: the next character no part of an ident's name.
 fn names(text: &str, dir: &str) -> bool {
     text.match_indices(dir).any(|(at, _)| {
         !text[at + dir.len()..]
@@ -58,7 +58,7 @@ fn names(text: &str, dir: &str) -> bool {
     })
 }
 
-/// Every string under `v`.
+// Every string under `v`.
 fn strings<'a>(v: &'a Value, out: &mut Vec<&'a str>) {
     match v {
         Value::String(s) => out.push(s),
@@ -68,7 +68,7 @@ fn strings<'a>(v: &'a Value, out: &mut Vec<&'a str>) {
     }
 }
 
-/// What one transcript line shows of `dir`: each tool input naming it, each attachment of a file under it.
+// What one transcript line shows of `dir`: each tool input naming it, each attachment of a file under it.
 fn seen(line: &Value, dir: &str) -> Vec<String> {
     let mut out = Vec::new();
     let attachment = line.get("attachment");
@@ -100,7 +100,7 @@ fn seen(line: &Value, dir: &str) -> Vec<String> {
     out
 }
 
-/// The draft at `<out>/writer/questions.md` refused where its writer saw the decision's directory, with the fix.
+// The draft at `<out>/writer/questions.md` refused where its writer saw the decision's directory, with the fix.
 pub(super) fn check(s: &Step<'_>) -> Result<(), String> {
     let bundle_dir = s.out.join("writer");
     let bundle_dir = bundle_dir.display().to_string();

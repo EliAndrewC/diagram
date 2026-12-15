@@ -1,10 +1,10 @@
-//! The record's vocabulary and its table of contents (`record/contents.py`, feature 303; ported by feature 449 T144). A question carries
-//! TAGS from `research/tags.json`; `research/contents.json` declares the sections, their nesting and a RULE over the tags; a question lives
-//! in the first section, depth-first, whose rule takes it (the GM, 2026-10-01: regrouping is *"just a straightforward change"*). Nothing
-//! about grouping is written anywhere else, and every refusal names the file.
-//!
-//! The Python's sections hold a parent pointer; here a section is owned by its parent, its ancestors found by [`path`], and a section is
-//! named by its id (the ids are unique, refused otherwise), where the Python compared by identity.
+// The record's vocabulary and its table of contents (`record/contents.py`, feature 303; ported by feature 449 T144). A question carries
+// TAGS from `research/tags.json`; `research/contents.json` declares the sections, their nesting and a RULE over the tags; a question lives
+// in the first section, depth-first, whose rule takes it (the GM, 2026-10-01: regrouping is *"just a straightforward change"*). Nothing
+// about grouping is written anywhere else, and every refusal names the file.
+//
+// The Python's sections hold a parent pointer; here a section is owned by its parent, its ancestors found by [`path`], and a section is
+// named by its id (the ids are unique, refused otherwise), where the Python compared by identity.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -20,9 +20,9 @@ use crate::{caps, re, Error, Result};
 pub const TAGS: &str = "tags.json";
 pub const CONTENTS: &str = "contents.json";
 pub const FACETS: [&str; 3] = ["subject", "setting", "level"];
-/// What a clause of a section's rule may test: the primary subject, any subject, any setting, the level.
+// What a clause of a section's rule may test: the primary subject, any subject, any setting, the level.
 pub const CLAUSE_KEYS: [&str; 4] = ["primary", "subject", "setting", "level"];
-/// The marker a page states its tags in, on the line after its heading.
+// The marker a page states its tags in, on the line after its heading.
 pub static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"<!-- tags: (.*?) -->"));
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
 
@@ -30,7 +30,7 @@ fn refused(message: String) -> Error {
     Error::new("ContentsError", message)
 }
 
-/// A question's tags: its subjects (the first is primary), its settings, its level.
+// A question's tags: its subjects (the first is primary), its settings, its level.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tags {
     pub subjects: Vec<String>,
@@ -44,7 +44,7 @@ impl Tags {
         &self.subjects[0]
     }
 
-    /// Every (facet, tag) the question carries - what its tag pages are.
+    // Every (facet, tag) the question carries - what its tag pages are.
     #[must_use]
     pub fn all(&self) -> Vec<(&'static str, String)> {
         let mut out: Vec<(&'static str, String)> = self
@@ -68,7 +68,7 @@ impl Tags {
     }
 }
 
-/// One tag of the vocabulary.
+// One tag of the vocabulary.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tag {
     pub id: String,
@@ -76,7 +76,7 @@ pub struct Tag {
     pub description: String,
 }
 
-/// The three facets: subjects and settings by id in file order, levels in presentation order.
+// The three facets: subjects and settings by id in file order, levels in presentation order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Vocabulary {
     pub subject: Vec<(String, Tag)>,
@@ -85,7 +85,7 @@ pub struct Vocabulary {
 }
 
 impl Vocabulary {
-    /// A facet's tags by id.
+    // A facet's tags by id.
     #[must_use]
     pub fn facet(&self, name: &str) -> Vec<(String, Tag)> {
         match name {
@@ -107,10 +107,10 @@ impl Vocabulary {
         }
     }
 
-    /// A level's place in the presentation order.
-    ///
-    /// # Errors
-    /// A level the vocabulary does not hold (Python's `list.index`).
+    // A level's place in the presentation order.
+    //
+    // # Errors
+    // A level the vocabulary does not hold (Python's `list.index`).
     pub fn level_rank(&self, level: &str) -> Result<usize> {
         self.level
             .iter()
@@ -119,11 +119,11 @@ impl Vocabulary {
     }
 }
 
-/// One clause of a rule: each key it tests and the values any of which matches.
+// One clause of a rule: each key it tests and the values any of which matches.
 pub type Clause = Vec<(String, Vec<String>)>;
 
-/// A section of the table of contents: its words in each half, the rule it takes questions by, its subsections, and why its rule may
-/// match nothing yet (`awaiting`, feature 389).
+// A section of the table of contents: its words in each half, the rule it takes questions by, its subsections, and why its rule may
+// match nothing yet (`awaiting`, feature 389).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Section {
     pub id: String,
@@ -135,7 +135,7 @@ pub struct Section {
     pub awaiting: String,
 }
 
-/// The section `id` and its ancestors, outermost first; empty where no section has the id.
+// The section `id` and its ancestors, outermost first; empty where no section has the id.
 #[must_use]
 pub fn path<'a>(sections: &'a [Section], id: &str) -> Vec<&'a Section> {
     for s in sections {
@@ -193,10 +193,10 @@ fn items_of(v: &Value) -> Result<&Map<String, Value>> {
     })
 }
 
-/// `tags.json`: every tag of the three facets; levels a list, their order the presentation order.
-///
-/// # Errors
-/// A missing or broken file, a facet missing or extra, an empty level list, a malformed tag.
+// `tags.json`: every tag of the three facets; levels a list, their order the presentation order.
+//
+// # Errors
+// A missing or broken file, a facet missing or extra, an empty level list, a malformed tag.
 pub fn load_vocabulary(record_dir: &Path) -> Result<Vocabulary> {
     let data = read_json(record_dir, TAGS)?;
     let ok = data
@@ -241,8 +241,8 @@ pub fn load_vocabulary(record_dir: &Path) -> Result<Vocabulary> {
     })
 }
 
-/// What Python iterates of a value: a list's items, a dict's keys, a string's characters - or, where the Python first wrapped a string
-/// in a list (`[value] if isinstance(value, str)`), the string whole.
+// What Python iterates of a value: a list's items, a dict's keys, a string's characters - or, where the Python first wrapped a string
+// in a list (`[value] if isinstance(value, str)`), the string whole.
 fn listed(v: &Value, whole: bool) -> Result<Vec<Value>> {
     match v {
         Value::Array(rows) => Ok(rows.clone()),
@@ -339,10 +339,10 @@ fn section(raw: &Value, vocab: &Vocabulary, seen: &mut Vec<String>) -> Result<Se
     })
 }
 
-/// `contents.json`: the sections in order, each rule checked against the vocabulary.
-///
-/// # Errors
-/// A missing or broken file, or any section or clause the contract refuses.
+// `contents.json`: the sections in order, each rule checked against the vocabulary.
+//
+// # Errors
+// A missing or broken file, or any section or clause the contract refuses.
 pub fn load_contents(record_dir: &Path, vocab: &Vocabulary) -> Result<Vec<Section>> {
     let data = read_json(record_dir, CONTENTS)?;
     let Some(rows) = data
@@ -358,10 +358,10 @@ pub fn load_contents(record_dir: &Path, vocab: &Vocabulary) -> Result<Vec<Sectio
     rows.iter().map(|s| section(s, vocab, &mut seen)).collect()
 }
 
-/// `contents.json`'s `opening`: the HTML the record's home page opens with (feature 424); absent, none.
-///
-/// # Errors
-/// A missing or broken file, or an opening that is not text.
+// `contents.json`'s `opening`: the HTML the record's home page opens with (feature 424); absent, none.
+//
+// # Errors
+// A missing or broken file, or an opening that is not text.
 pub fn load_opening(record_dir: &Path) -> Result<String> {
     let data = read_json(record_dir, CONTENTS)?;
     match data.as_object().and_then(|m| m.get("opening")) {
@@ -373,7 +373,7 @@ pub fn load_opening(record_dir: &Path) -> Result<String> {
     }
 }
 
-/// Every section, depth-first in contents order.
+// Every section, depth-first in contents order.
 #[must_use]
 pub fn walk(sections: &[Section]) -> Vec<&Section> {
     let mut out = Vec::new();
@@ -384,7 +384,7 @@ pub fn walk(sections: &[Section]) -> Vec<&Section> {
     out
 }
 
-/// Does one clause match: every key it tests.
+// Does one clause match: every key it tests.
 #[must_use]
 pub fn matches(clause: &Clause, tags: &Tags) -> bool {
     clause.iter().all(|(key, values)| {
@@ -403,16 +403,16 @@ pub fn takes(section: &Section, tags: &Tags) -> bool {
     section.takes.iter().any(|c| matches(c, tags))
 }
 
-/// The first section, depth-first, whose rule takes these tags (spec FR-010).
+// The first section, depth-first, whose rule takes these tags (spec FR-010).
 #[must_use]
 pub fn home<'a>(sections: &'a [Section], tags: &Tags) -> Option<&'a Section> {
     walk(sections).into_iter().find(|s| takes(s, tags))
 }
 
-/// The tags a page states in its marker, checked against the vocabulary; None if it states none (spec FR-007).
-///
-/// # Errors
-/// Two markers, a facet missing, repeated or unknown, two levels, a tag stated twice or not in the vocabulary.
+// The tags a page states in its marker, checked against the vocabulary; None if it states none (spec FR-007).
+//
+// # Errors
+// Two markers, a facet missing, repeated or unknown, two levels, a tag stated twice or not in the vocabulary.
 pub fn parse_tags(text: &str, place: &str, vocab: &Vocabulary) -> Result<Option<Tags>> {
     let found = caps(&MARKER, text);
     let Some(first) = found.first() else {
@@ -478,7 +478,7 @@ pub fn parse_tags(text: &str, place: &str, vocab: &Vocabulary) -> Result<Option<
     }))
 }
 
-/// A clause as `json.dumps(c, sort_keys=True)` writes it.
+// A clause as `json.dumps(c, sort_keys=True)` writes it.
 fn clause_json(c: &Clause) -> String {
     let map: Map<String, Value> = c
         .iter()
@@ -487,8 +487,8 @@ fn clause_json(c: &Clause) -> String {
     dumps(&sorted(&Value::Object(map)), None, true)
 }
 
-/// A message for each clause that matches no question at all - a typo, not a regrouping; a section `awaiting` its first question is
-/// exempt until a clause matches, and then its `awaiting` is stale (feature 389).
+// A message for each clause that matches no question at all - a typo, not a regrouping; a section `awaiting` its first question is
+// exempt until a clause matches, and then its `awaiting` is stale (feature 389).
 #[must_use]
 pub fn idle_rules(sections: &[Section], every: &[Tags]) -> Vec<String> {
     let mut bad = Vec::new();

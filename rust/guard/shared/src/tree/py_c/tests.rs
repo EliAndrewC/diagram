@@ -1,8 +1,8 @@
-//! The read judgment on the shapes the corpora hold (451 T31) and the writes it must still see.
+// The read judgment on the shapes the corpora hold (451 T31) and the writes it must still see.
 
 use super::{call_args, expansions, imports, literal, outside_literals, reads};
 
-/// window#307's second heredoc, verbatim: a read that lists tracked files through `git ls-files` (451 T44).
+// window#307's second heredoc, verbatim: a read that lists tracked files through `git ls-files` (451 T44).
 const WINDOW_307: &str = r#"import subprocess, pathlib, collections
 root = "/diagram/.clones/diagram-kuwabata"
 SUF = {".md",".html",".py",".sh",".txt",".toml",".json",".js",".css",".yml",".yaml"}
@@ -14,8 +14,8 @@ print(c.most_common(12))
 print([f for f in ex if pathlib.Path(f).suffix==""][:12])
 "#;
 
-/// T58's heredoc of 2026-11-21T05:51:53Z, verbatim: a read of the event logs whose `git log` names its window by two f-string
-/// options (451 T63: the one read-only program among the 250 make-only refusals the guard log replayed, measured 2026-11-21).
+// T58's heredoc of 2026-11-21T05:51:53Z, verbatim: a read of the event logs whose `git log` names its window by two f-string
+// options (451 T63: the one read-only program among the 250 make-only refusals the guard log replayed, measured 2026-11-21).
 const T58_0551: &str = r#"import json,glob,subprocess,re,collections
 from datetime import datetime
 seen=set(); wide=[]
@@ -205,8 +205,8 @@ fn the_parts_read_python_as_python_does() {
     assert_eq!(imports("from .x import y"), None);
 }
 
-/// 451 T44: a subprocess call whose argv is one literal list naming a read-only command is a read (window#307, refused or
-/// rewritten on `subprocess` before); every other subprocess shape stays a write.
+// 451 T44: a subprocess call whose argv is one literal list naming a read-only command is a read (window#307, refused or
+// rewritten on `subprocess` before); every other subprocess shape stays a write.
 #[test]
 fn a_subprocess_call_with_a_read_only_argv_is_a_read() {
     let read = reads(WINDOW_307, '\'', Some("/nonexistent-t44"));
@@ -231,7 +231,7 @@ fn a_subprocess_call_with_a_read_only_argv_is_a_read() {
     }
 }
 
-/// 451 T44: what a subprocess call can run or write stays a write - pinned, each judged a write before T44 and after.
+// 451 T44: what a subprocess call can run or write stays a write - pinned, each judged a write before T44 and after.
 #[test]
 fn a_subprocess_call_that_can_write_stays_a_write() {
     let writes = [
@@ -317,8 +317,8 @@ fn a_subprocess_call_that_can_write_stays_a_write() {
     assert!(misread.is_empty(), "judged reads: {misread:#?}");
 }
 
-/// 451 T63: an f-string option whose name is literal and whose value calls nothing is judged as that option with a placeholder
-/// value - T58's heredoc of 05:51:53Z, refused as a guard write for its `f'--since={prev["t0"]}'`, and the shapes beside it.
+// 451 T63: an f-string option whose name is literal and whose value calls nothing is judged as that option with a placeholder
+// value - T58's heredoc of 05:51:53Z, refused as a guard write for its `f'--since={prev["t0"]}'`, and the shapes beside it.
 #[test]
 fn an_f_string_option_whose_value_calls_nothing_is_that_option() {
     // T58 05:51:53Z's heredoc reads
@@ -336,7 +336,7 @@ fn an_f_string_option_whose_value_calls_nothing_is_that_option() {
     }
 }
 
-/// 451 T44: window#307 whole, through the walk: neither heredoc is a write where the shell stands.
+// 451 T44: window#307 whole, through the walk: neither heredoc is a write where the shell stands.
 #[test]
 fn window_307_runs_as_typed() {
     let file = concat!(
@@ -354,11 +354,11 @@ fn window_307_runs_as_typed() {
     assert!(w.targets.is_empty(), "window#307 judged a write"); // every segment a read: no target at all
 }
 
-/// The mirror the argv walks stand in (451 T89): a path no test makes, as `window_307_runs_as_typed`'s.
+// The mirror the argv walks stand in (451 T89): a path no test makes, as `window_307_runs_as_typed`'s.
 const M: &str = "/nonexistent-t89";
 
-/// 451 T89: (path, class, how) of each write a walk standing in the mirror finds - its reads (`how` "read") left out, as every
-/// guard leaves them out.
+// 451 T89: (path, class, how) of each write a walk standing in the mirror finds - its reads (`how` "read") left out, as every
+// guard leaves them out.
 fn argv_written(cmd: &str) -> Vec<(Option<String>, &'static str, &'static str)> {
     crate::tree::walk_judged(cmd, Some(M), M, "/h")
         .targets
@@ -376,9 +376,9 @@ fn placed(
     vec![(path.map(str::to_owned), class, how)]
 }
 
-/// 451 T89, found by T79 (2026-11-21): a program that writes through `sys.argv[N]` writes the command's N-th word after the program,
-/// placed as the walk places a word - T79's probes (`/tmp/t79b/judge/probe-mt.jsonl` #2-#4) and bx#54240's, bx#58694's and
-/// bx#29969's shapes, each refused standing in the mirror at HEAD as a write where the shell stood.
+// 451 T89, found by T79 (2026-11-21): a program that writes through `sys.argv[N]` writes the command's N-th word after the program,
+// placed as the walk places a word - T79's probes (`/tmp/t79b/judge/probe-mt.jsonl` #2-#4) and bx#54240's, bx#58694's and
+// bx#29969's shapes, each refused standing in the mirror at HEAD as a write where the shell stood.
 #[test]
 fn a_program_writes_the_word_its_argv_names() {
     let q = format!("{M}/research/questions");
@@ -406,9 +406,9 @@ fn a_program_writes_the_word_its_argv_names() {
     assert_eq!(dumped_got, dumped_want, "{dumped}");
 }
 
-/// 451 T89, its review (2026-11-21): a name bound once to `sys.argv[N]`, its every other mention an `open` of it, is `sys.argv[N]`
-/// there - bx#58999's shape, refused standing in the mirror at HEAD as a write where the shell stood - and a mirror word bound so
-/// is the mirror's.
+// 451 T89, its review (2026-11-21): a name bound once to `sys.argv[N]`, its every other mention an `open` of it, is `sys.argv[N]`
+// there - bx#58999's shape, refused standing in the mirror at HEAD as a write where the shell stood - and a mirror word bound so
+// is the mirror's.
 #[test]
 fn a_name_bound_to_argv_writes_the_word_it_holds() {
     let q = format!("{M}/research/questions");
@@ -423,8 +423,8 @@ fn a_name_bound_to_argv_writes_the_word_it_holds() {
     assert_eq!(mirror_got, mirror_want, "{mirror}");
 }
 
-/// 451 T89: the word is placed as any other - a mirror path is the mirror's (named, so refused, never moved), a relative one lands
-/// where the shell stands; a redirect is no word of argv, and an unset name's unquoted expansion is none either, as in bash.
+// 451 T89: the word is placed as any other - a mirror path is the mirror's (named, so refused, never moved), a relative one lands
+// where the shell stands; a redirect is no word of argv, and an unset name's unquoted expansion is none either, as in bash.
 #[test]
 fn an_argv_word_is_placed_as_the_walk_places_a_word() {
     let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";
@@ -448,8 +448,8 @@ fn an_argv_word_is_placed_as_the_walk_places_a_word() {
     assert_eq!(redirected_got, redirected_want, "{redirected}");
 }
 
-/// 451 T89: where the binding cannot say which word the program writes, or the walk cannot place it, the program keeps HEAD's
-/// reading, D5's write where the shell stands (here the mirror's `q`, so a guard moves or refuses it as before).
+// 451 T89: where the binding cannot say which word the program writes, or the walk cannot place it, the program keeps HEAD's
+// reading, D5's write where the shell stands (here the mirror's `q`, so a guard moves or refuses it as before).
 #[test]
 fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
     let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";
@@ -493,12 +493,12 @@ fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
     }
 }
 
-/// 467 T18 (462 T140, 451 T140; found by T89, 2026-11-21): the walk keeps a word's quoting for the binding. A quoted `"$f"` is one
-/// word whatever its loop's value - ux#2209's and bx#54240's `for f in 0053-*; do python3 -I -c "...open(sys.argv[2],'w')..." "$f"
-/// "<scratchpad>/txt/${f%.html}.txt"; done`, each refused standing in the mirror at HEAD - and so is a quoted value read from input;
-/// a bare `$f` over a glob is one word where the glob, expanded where the shell stands, matches no name with a blank (bx#58694's
-/// `0005*` in `research/questions`, and T79's probe #2), and splits where one does (`Seeing from Above.pdf`, T89's `/tmp/t89/split`);
-/// a bare loop value with a blank splits, and a typed `_` is no blank.
+// 467 T18 (462 T140, 451 T140; found by T89, 2026-11-21): the walk keeps a word's quoting for the binding. A quoted `"$f"` is one
+// word whatever its loop's value - ux#2209's and bx#54240's `for f in 0053-*; do python3 -I -c "...open(sys.argv[2],'w')..." "$f"
+// "<scratchpad>/txt/${f%.html}.txt"; done`, each refused standing in the mirror at HEAD - and so is a quoted value read from input;
+// a bare `$f` over a glob is one word where the glob, expanded where the shell stands, matches no name with a blank (bx#58694's
+// `0005*` in `research/questions`, and T79's probe #2), and splits where one does (`Seeing from Above.pdf`, T89's `/tmp/t89/split`);
+// a bare loop value with a blank splits, and a typed `_` is no blank.
 #[test]
 fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
     let d = crate::tempdir::TempDir::new("guard-t18");
@@ -577,8 +577,8 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
     assert_eq!(shell, 1, "{unknown}");
 }
 
-/// 451 T89: the binding read alone - the `sys.argv[N]` a program writes, where it writes nowhere else, and the word each N holds
-/// (`tree::program`'s reader is to call `argv_word` too, T125).
+// 451 T89: the binding read alone - the `sys.argv[N]` a program writes, where it writes nowhere else, and the word each N holds
+// (`tree::program`'s reader is to call `argv_word` too, T125).
 #[test]
 fn the_binding_reads_argv_as_python_and_bash_make_it() {
     use crate::tree::marks::{mark, split_of, SPLITS};
@@ -633,9 +633,9 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
     }
 }
 
-/// 467 T16 (462 T137, 451 T137): a program run from stdin writes through `sys.argv[N]` as a `-c` program does - its words past
-/// the `-` bound by `argv_word`, a name bound once to `sys.argv[N]` read through `argv_inlined` - bx#52396's shape (`python3 -I -
-/// "$F" <<'EOF'`, a scratchpad file), refused standing in the mirror at HEAD as a write where the shell stood.
+// 467 T16 (462 T137, 451 T137): a program run from stdin writes through `sys.argv[N]` as a `-c` program does - its words past
+// the `-` bound by `argv_word`, a name bound once to `sys.argv[N]` read through `argv_inlined` - bx#52396's shape (`python3 -I -
+// "$F" <<'EOF'`, a scratchpad file), refused standing in the mirror at HEAD as a write where the shell stood.
 #[test]
 fn a_stdin_program_writes_the_word_its_argv_names() {
     let q = format!("{M}/research/questions");

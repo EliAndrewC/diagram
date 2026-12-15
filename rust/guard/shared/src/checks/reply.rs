@@ -1,4 +1,4 @@
-//! What a returned check said (from `hm_checks.py`): the reply itself, read off the hook's payload or the agent's transcript, and the EDIT blocks in it the round's apply pass may write.
+// What a returned check said (from `hm_checks.py`): the reply itself, read off the hook's payload or the agent's transcript, and the EDIT blocks in it the round's apply pass may write.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -13,11 +13,11 @@ static EDIT: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline (a transcript line's raw `\u{2028}` splits it, as the Python read it).
-///
-/// READ BY BYTE (477 T336): the newlines by `find`, the other boundaries (`split_rare`) only in a line holding one of their bytes; the
-/// char scan was 140M of the commit notice's 1.26G instructions (callgrind, 2026-12-09), the ledger's 4.3 MB and the pass log read
-/// through it.
+// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline (a transcript line's raw `\u{2028}` splits it, as the Python read it).
+//
+// READ BY BYTE (477 T336): the newlines by `find`, the other boundaries (`split_rare`) only in a line holding one of their bytes; the
+// char scan was 140M of the commit notice's 1.26G instructions (callgrind, 2026-12-09), the ledger's 4.3 MB and the pass log read
+// through it.
 #[must_use]
 pub fn py_lines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -48,9 +48,9 @@ pub fn py_lines(text: &str) -> Vec<&str> {
     out
 }
 
-/// The lines of `line`, which holds no newline, split at every other boundary of [`py_lines`] and pushed to `out` but the last,
-/// returned: no byte of a longer UTF-8 character is one of the ASCII boundaries or a lead byte, so a byte scan finds exactly the
-/// boundaries a char scan finds.
+// The lines of `line`, which holds no newline, split at every other boundary of [`py_lines`] and pushed to `out` but the last,
+// returned: no byte of a longer UTF-8 character is one of the ASCII boundaries or a lead byte, so a byte scan finds exactly the
+// boundaries a char scan finds.
 fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
     let bytes = line.as_bytes();
     let (mut start, mut i) = (0, 0);
@@ -74,7 +74,7 @@ fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
     &line[start..]
 }
 
-/// A file read as text, undecodable bytes replaced (`errors="replace"`).
+// A file read as text, undecodable bytes replaced (`errors="replace"`).
 #[must_use]
 pub fn read_lossy(path: &Path) -> Option<String> {
     std::fs::read(path)
@@ -82,12 +82,12 @@ pub fn read_lossy(path: &Path) -> Option<String> {
         .map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
-/// The text of one transcript line when the line is the agent's own: an assistant's text block, or the `text` a wave agent hands back through its
-/// `StructuredOutput` call.
-///
-/// A line of another kind (a request blob or a user turn, whose text is a tool's output or the session's instructions) is never the reply: a wave's
-/// agent ends on a `StructuredOutput` call with no text block, and the reverse scan took the request blob before it as the reply (449 T349: 334 of
-/// the 341 wave replies kept were a truncated manifest view or the MCP instructions, so a check's next round saw no earlier round).
+// The text of one transcript line when the line is the agent's own: an assistant's text block, or the `text` a wave agent hands back through its
+// `StructuredOutput` call.
+//
+// A line of another kind (a request blob or a user turn, whose text is a tool's output or the session's instructions) is never the reply: a wave's
+// agent ends on a `StructuredOutput` call with no text block, and the reverse scan took the request blob before it as the reply (449 T349: 334 of
+// the 341 wave replies kept were a truncated manifest view or the MCP instructions, so a check's next round saw no earlier round).
 fn last_text_of(line: &Value) -> Option<String> {
     if line
         .get("type")
@@ -115,7 +115,7 @@ fn last_text_of(line: &Value) -> Option<String> {
         })
 }
 
-/// A returned agent's reply: `last`, else the last text of its own transcript (`hm_checks._reply_of`).
+// A returned agent's reply: `last`, else the last text of its own transcript (`hm_checks._reply_of`).
 #[must_use]
 pub fn reply_of(transcript: &str, last: &str) -> String {
     if !last.is_empty() {
@@ -154,12 +154,12 @@ pub fn reply_of(transcript: &str, last: &str) -> String {
     }
 }
 
-/// The first read of a transcript's end for its reply, quadrupled until the reply is found or the file read whole (477 T322: a commit's
-/// notice read each of 45 plan reviews' transcripts whole, 276M of its 1.58G instructions). `GUARD_EDIT_OK`: 477 T322's knob, cited
-/// PROCESS: GUESS (a reply line's size)
+// The first read of a transcript's end for its reply, quadrupled until the reply is found or the file read whole (477 T322: a commit's
+// notice read each of 45 plan reviews' transcripts whole, 276M of its 1.58G instructions). `GUARD_EDIT_OK`: 477 T322's knob, cited
+// PROCESS: GUESS (a reply line's size)
 const TAIL_STEP: u64 = 64 * 1024;
 
-/// The bytes of `file` from `from` to its end; none where it cannot be read.
+// The bytes of `file` from `from` to its end; none where it cannot be read.
 fn tail_of(file: &mut std::fs::File, from: u64) -> Option<Vec<u8>> {
     use std::io::{Read as _, Seek as _, SeekFrom};
     let mut out = Vec::new();
@@ -168,7 +168,7 @@ fn tail_of(file: &mut std::fs::File, from: u64) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `t`, each line losing its indent where it carries it (`hm_checks._blocks`' undent).
+// `t`, each line losing its indent where it carries it (`hm_checks._blocks`' undent).
 fn undent(t: &str, ind: &str) -> String {
     t.split('\n')
         .map(|line| line.strip_prefix(ind).unwrap_or(line))
@@ -176,7 +176,7 @@ fn undent(t: &str, ind: &str) -> String {
         .join("\n")
 }
 
-/// `(path, old, new)` of every EDIT block of `reply`.
+// `(path, old, new)` of every EDIT block of `reply`.
 #[must_use]
 pub fn blocks(reply: &str) -> Vec<(String, String, String)> {
     categorized(reply)
@@ -185,8 +185,8 @@ pub fn blocks(reply: &str) -> Vec<(String, String, String)> {
         .collect()
 }
 
-/// `(path, old, new, category)` of every EDIT block of `reply`: the category the header names in brackets, `EDIT (LINKS) <path>`,
-/// else "" (451 T188).
+// `(path, old, new, category)` of every EDIT block of `reply`: the category the header names in brackets, `EDIT (LINKS) <path>`,
+// else "" (451 T188).
 #[must_use]
 pub fn categorized(reply: &str) -> Vec<(String, String, String, String)> {
     EDIT.captures_iter(reply)
@@ -204,19 +204,19 @@ pub fn categorized(reply: &str) -> Vec<(String, String, String, String)> {
         .collect()
 }
 
-/// The line a check's finding ends with when it carries no EDIT block - the one form every check agent's contract under
-/// `.claude/agents/` gives, and the one [`unread_edits`] reads as no block (451 T228: P7's modal-form reply was refused whole over
-/// three of them; the test `every_check_agent_names_the_no_edit_line_the_parser_reads` holds the two sides to each other).
+// The line a check's finding ends with when it carries no EDIT block - the one form every check agent's contract under
+// `.claude/agents/` gives, and the one [`unread_edits`] reads as no block (451 T228: P7's modal-form reply was refused whole over
+// three of them; the test `every_check_agent_names_the_no_edit_line_the_parser_reads` holds the two sides to each other).
 pub const NO_EDIT: &str = "EDIT: none - <why>";
 
-/// The form of an EDIT block, as a refusal of an unread one names it.
+// The form of an EDIT block, as a refusal of an unread one names it.
 pub const EDIT_FORM: &str = "EDIT [(CATEGORY)] <path>, then the lines <<<, the old text, ===, the new text and >>>, each fence at the header's indent (plain text: no bullet or bold, the path alone or in one pair of backticks, the category before it)";
 
-/// Each line of `reply` that is shaped as an EDIT block's header or its `<<<` fence but stands in no block the parser reads
-/// (`line N: <text>`), FAIL CLOSED (feature 451 T195, gap audit item 12a). WHY: `` EDIT `p` (TRUTH) `` - its category after the
-/// path - matched nothing and was dropped without a word, as were a bulleted or bold header and a fence at another indent; the
-/// reader that writes refuses a reply holding one, the line and [`EDIT_FORM`] named. A header-shaped line is one whose first word,
-/// past any bullet, quote or bold, is `EDIT` (not `EDITS`, `EDITED`); prose that merely holds the word is no header.
+// Each line of `reply` that is shaped as an EDIT block's header or its `<<<` fence but stands in no block the parser reads
+// (`line N: <text>`), FAIL CLOSED (feature 451 T195, gap audit item 12a). WHY: `` EDIT `p` (TRUTH) `` - its category after the
+// path - matched nothing and was dropped without a word, as were a bulleted or bold header and a fence at another indent; the
+// reader that writes refuses a reply holding one, the line and [`EDIT_FORM`] named. A header-shaped line is one whose first word,
+// past any bullet, quote or bold, is `EDIT` (not `EDITS`, `EDITED`); prose that merely holds the word is no header.
 #[must_use]
 pub fn unread_edits(reply: &str) -> Vec<String> {
     let spans: Vec<(usize, usize)> = EDIT
@@ -250,16 +250,16 @@ pub fn unread_edits(reply: &str) -> Vec<String> {
     out
 }
 
-/// The checks whose every finding is one of form or wording, never of fact (451 T188, the GM 2026-11-23: "style edits are just a
-/// different category of thing than factual inaccuracies"): modal-form's replacement "only rewords" (its contract), record-format's
-/// VOCABULARY, SESSION NOTE and HISTORY are how a reader meets the words, record-style is presentation, intro-check a question's opening.
+// The checks whose every finding is one of form or wording, never of fact (451 T188, the GM 2026-11-23: "style edits are just a
+// different category of thing than factual inaccuracies"): modal-form's replacement "only rewords" (its contract), record-format's
+// VOCABULARY, SESSION NOTE and HISTORY are how a reader meets the words, record-style is presentation, intro-check a question's opening.
 pub const WORDING_CHECKS: [&str; 4] =
     ["modal-form", "record-format", "record-style", "intro-check"];
-/// (check, category) of the other checks' wording findings: modal-depiction's LINKS fixes a pointer to a drawing page and states no fact.
+// (check, category) of the other checks' wording findings: modal-depiction's LINKS fixes a pointer to a drawing page and states no fact.
 const WORDING_CATEGORIES: [(&str, &str); 1] = [("modal-depiction", "LINKS")];
 
-/// Whether an EDIT of `check`'s, of `category`, fixes a fact (and so may re-owe a round and what depends on it) rather than wording
-/// (applied once, owing nothing): a category no table names, or none told, is factual, so a mislabel never skips a review (451 T188).
+// Whether an EDIT of `check`'s, of `category`, fixes a fact (and so may re-owe a round and what depends on it) rather than wording
+// (applied once, owing nothing): a category no table names, or none told, is factual, so a mislabel never skips a review (451 T188).
 #[must_use]
 pub fn factual(check: &str, category: &str) -> bool {
     let cat = category.trim().to_uppercase();
@@ -269,7 +269,7 @@ pub fn factual(check: &str, category: &str) -> bool {
             .any(|(c, k)| *c == check && *k == cat))
 }
 
-/// The reply `make apply-edits FROM=` reads: an agent's transcript (`.jsonl` / `.output`, its last text) or a saved reply.
+// The reply `make apply-edits FROM=` reads: an agent's transcript (`.jsonl` / `.output`, its last text) or a saved reply.
 #[must_use]
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -282,7 +282,7 @@ pub fn reply_file(path: &str) -> String {
     read_lossy(Path::new(path)).unwrap_or_default()
 }
 
-/// The text of an Agent tool's response: its `content` blocks, or a plain string.
+// The text of an Agent tool's response: its `content` blocks, or a plain string.
 #[must_use]
 pub fn response_text(resp: &Value) -> String {
     match resp.get("content") {
@@ -306,8 +306,8 @@ mod tests {
     };
     use crate::checks::testkit::dir;
 
-    /// An EDIT header or fence the parser does not read is named, never dropped (feature 451 T195, gap audit item 12a): the
-    /// category after the path, a bullet, bold, a fence at another indent; a block read, prose naming EDIT and `EDITS:` are not.
+    // An EDIT header or fence the parser does not read is named, never dropped (feature 451 T195, gap audit item 12a): the
+    // category after the path, a bullet, bold, a fence at another indent; a block read, prose naming EDIT and `EDITS:` are not.
     #[test]
     fn an_edit_line_the_parser_cannot_read_is_named() {
         for (reply, line) in [
@@ -325,8 +325,8 @@ mod tests {
         assert_eq!(blocks(fine).len(), 2);
     }
 
-    /// `EDIT: none - <why>`, the contract line of a finding that carries no block, is no unread EDIT - plain, bulleted or bold - and
-    /// a real block beside it is still read; a bulleted header naming a path is still refused.
+    // `EDIT: none - <why>`, the contract line of a finding that carries no block, is no unread EDIT - plain, bulleted or bold - and
+    // a real block beside it is still read; a bulleted header naming a path is still refused.
     #[test]
     fn the_contract_line_edit_none_is_not_an_unread_edit() {
         // GUARD_EDIT_OK: the test of a fix to a guard that fired on correct work
@@ -336,9 +336,9 @@ mod tests {
         assert!(!unread_edits("- EDIT l7r/m.md\n<<<\na\n===\nb\n>>>\n").is_empty());
     }
 
-    /// The reply page session P7's cascade got back from modal-form (2026-11-24), byte for byte: three findings ending
-    /// `EDIT: none - <why>` beside three real blocks. `make apply-edits` refused it whole on a build without the contract line's
-    /// exemption and the session applied it from a hand-altered copy (451 T228); it reads whole, its three blocks found.
+    // The reply page session P7's cascade got back from modal-form (2026-11-24), byte for byte: three findings ending
+    // `EDIT: none - <why>` beside three real blocks. `make apply-edits` refused it whole on a build without the contract line's
+    // exemption and the session applied it from a hand-altered copy (451 T228); it reads whole, its three blocks found.
     #[test]
     fn the_p7_modal_form_reply_is_read_whole() {
         let reply = include_str!("reply_p7_modal_form.txt");
@@ -347,9 +347,9 @@ mod tests {
         assert_eq!(reply.matches("\nEDIT: none - ").count(), 3);
     }
 
-    /// The parser and the agent files agree on how a check says it has no edit (451 T228): every line of a check agent's contract
-    /// that names a no-edit line names [`NO_EDIT`] itself, the checks that write EDIT blocks name it, and the parser reads it -
-    /// plain, bulleted, indented or bold - as no block.
+    // The parser and the agent files agree on how a check says it has no edit (451 T228): every line of a check agent's contract
+    // that names a no-edit line names [`NO_EDIT`] itself, the checks that write EDIT blocks name it, and the parser reads it -
+    // plain, bulleted, indented or bold - as no block.
     #[test]
     fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
         // GUARD_EDIT_OK: the test of the agreement T228 pins
@@ -442,8 +442,8 @@ mod tests {
         assert_eq!(reply_file(&no_text.to_string_lossy()), "");
     }
 
-    /// 477 T322: the reply is read from the transcript's end, the read grown until a reply is found or the file read whole - a reply
-    /// far before the end, a last line longer than the first read with no newline in it, and an earlier reply line cut by the read.
+    // 477 T322: the reply is read from the transcript's end, the read grown until a reply is found or the file read whole - a reply
+    // far before the end, a last line longer than the first read with no newline in it, and an earlier reply line cut by the read.
     #[test]
     fn a_reply_read_from_the_end_is_the_whole_file_s_last() {
         let d = dir("reply-tail");
@@ -506,7 +506,7 @@ mod tests {
         assert_eq!(reply_of(&other.to_string_lossy(), ""), "said");
     }
 
-    /// `py_lines` as it read before 477 T336, char by char: the oracle its byte scan is held to.
+    // `py_lines` as it read before 477 T336, char by char: the oracle its byte scan is held to.
     fn char_lines(text: &str) -> Vec<&str> {
         let mut out = Vec::new();
         let mut start = 0;

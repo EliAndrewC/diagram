@@ -1,5 +1,5 @@
-//! Feature 462 T588: each landed task's builder brief counted under the builder-reuse its brief's line of the pool's log names -
-//! minutes brief to hand-in, the builders' tokens and cache reads - a line with none read as fresh, a bundle one brief.
+// Feature 462 T588: each landed task's builder brief counted under the builder-reuse its brief's line of the pool's log names -
+// minutes brief to hand-in, the builders' tokens and cache reads - a line with none read as fresh, a bundle one brief.
 
 use std::collections::HashMap;
 
@@ -52,8 +52,8 @@ fn col(word: &str, briefs: usize, minutes: Vec<f64>, open: usize, t: Tok) -> Col
     }
 }
 
-/// Five landed tasks, one with no brief: T1 a line before the field (fresh), T5 fresh, T2 and T3 one warm bundle (handed in at
-/// its second done line, the first refused), T4 warm with no hand-in yet (open); T9 no builder's.
+// Five landed tasks, one with no brief: T1 a line before the field (fresh), T5 fresh, T2 and T3 one warm bundle (handed in at
+// its second done line, the first refused), T4 warm with no hand-in yet (open); T9 no builder's.
 #[test]
 fn each_brief_is_counted_under_the_reuse_its_line_names() {
     let landed: Vec<(f64, Key)> = ["T1", "T2", "T3", "T4", "T5", "T9"]
@@ -84,7 +84,7 @@ fn each_brief_is_counted_under_the_reuse_its_line_names() {
     assert!(out.contains("| warm | 2 | 1 | 20.0 | 20.0 | 420 | 400 | 96% |\n"),);
 }
 
-/// No landed task with a brief: one line, no table; a column with no hand-in prints a dash for its minutes.
+// No landed task with a brief: one line, no table; a column with no hand-in prints a dash for its minutes.
 #[test]
 fn a_window_with_no_brief_says_so_and_an_open_column_prints_dashes() {
     let mut out = String::new();

@@ -1,6 +1,6 @@
-//! The tree's target lock before the slot (feature 461 T253): a compiling cargo call whose build directory another cargo of the same
-//! tree holds - the tree's pre-warm finishing its crate - waits for it holding NO slot, then takes one; past the slot's ceiling it
-//! goes on as before; a lock nobody holds, or one of another profile's directory, is no wait.
+// The tree's target lock before the slot (feature 461 T253): a compiling cargo call whose build directory another cargo of the same
+// tree holds - the tree's pre-warm finishing its crate - waits for it holding NO slot, then takes one; past the slot's ceiling it
+// goes on as before; a lock nobody holds, or one of another profile's directory, is no wait.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -16,7 +16,7 @@ use crate::rustc::cargo_in;
 use crate::rustc::slot::{around, around_small, spare, Slots};
 use crate::rustc::target_lock::{lock_of, wait_free};
 
-/// What `wait_free` says waiting on `lock`: a notice at each of `notices` seconds, then the ceiling's line at `ceiling` seconds.
+// What `wait_free` says waiting on `lock`: a notice at each of `notices` seconds, then the ceiling's line at `ceiling` seconds.
 fn waited(lock: &Path, notices: &[u64], ceiling: u64) -> Vec<String> {
     let lock = lock.display();
     let mut said: Vec<String> = notices
@@ -34,8 +34,8 @@ fn waited(lock: &Path, notices: &[u64], ceiling: u64) -> Vec<String> {
     said
 }
 
-/// The ceiling 60 s and a notice each 20 s, polled every 10 s, on a clock moved only by the wait's own polls (465 T07): the notices
-/// fall at 20 and 40 s and the ceiling at 60 s whatever the host's load, so the lines and their seconds are exact.
+// The ceiling 60 s and a notice each 20 s, polled every 10 s, on a clock moved only by the wait's own polls (465 T07): the notices
+// fall at 20 and 40 s and the ceiling at 60 s whatever the host's load, so the lines and their seconds are exact.
 fn stepped(dir: &Path) -> Slots {
     Slots {
         ceiling: Duration::from_secs(60),
@@ -46,7 +46,7 @@ fn stepped(dir: &Path) -> Slots {
     }
 }
 
-/// Cargo's lock of `target`'s `dir` build directory, held as cargo holds it (`flock` on the open file) until the file is dropped.
+// Cargo's lock of `target`'s `dir` build directory, held as cargo holds it (`flock` on the open file) until the file is dropped.
 fn held_lock(target: &Path, dir: &str) -> File {
     let at = target.join(dir);
     std::fs::create_dir_all(&at).unwrap();
@@ -61,10 +61,10 @@ fn held_lock(target: &Path, dir: &str) -> File {
     file
 }
 
-/// Let `lock` go as a test means it: `flock -u` on the file, then the file closed. Closing alone is not enough: a child another
-/// test of this binary forks holds a copy of every descriptor open at its fork until its exec (`drain.rs` parks one there a whole
-/// second), and the lock lives while any copy does - so a closed file read as still held, `waited 0 s`, in 17 of 20 runs beside
-/// `drain` (465 T07). The unlock is of the open file itself, whatever copies of it live.
+// Let `lock` go as a test means it: `flock -u` on the file, then the file closed. Closing alone is not enough: a child another
+// test of this binary forks holds a copy of every descriptor open at its fork until its exec (`drain.rs` parks one there a whole
+// second), and the lock lives while any copy does - so a closed file read as still held, `waited 0 s`, in 17 of 20 runs beside
+// `drain` (465 T07). The unlock is of the open file itself, whatever copies of it live.
 fn let_go(lock: File) {
     let unlocked = Command::new("flock")
         .args(["-u", "0"])
@@ -79,9 +79,9 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// THE RED-FIRST CASE (461 T249's run A: a build held a wide slot 24 s of 63 with no thread running, its cargo blocked on the tree's
-/// own target lock behind the pre-warm). The fake cargo waits on that lock as cargo does; while it is held the one slot stays free
-/// and cargo is not yet started; once it is let go the call takes the slot and runs.
+// THE RED-FIRST CASE (461 T249's run A: a build held a wide slot 24 s of 63 with no thread running, its cargo blocked on the tree's
+// own target lock behind the pre-warm). The fake cargo waits on that lock as cargo does; while it is held the one slot stays free
+// and cargo is not yet started; once it is let go the call takes the slot and runs.
 #[test]
 fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
     let dir = scratch("target-lock-slots");
@@ -116,7 +116,7 @@ fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
     assert_eq!(calls(&world).len(), 1, "{:?}", calls(&world));
 }
 
-/// The small lane's call waits the same way, before its lane wait begins.
+// The small lane's call waits the same way, before its lane wait begins.
 #[test]
 fn a_small_lane_call_waits_for_the_target_lock_first() {
     let dir = scratch("target-lock-small");
@@ -148,8 +148,8 @@ fn a_small_lane_call_waits_for_the_target_lock_first() {
     });
 }
 
-/// Past the slot's ceiling the call stops waiting, says so, and takes its slot as before (the slot is throughput, never a refusal);
-/// a lock let go, or one of another build directory, is no wait at all.
+// Past the slot's ceiling the call stops waiting, says so, and takes its slot as before (the slot is throughput, never a refusal);
+// a lock let go, or one of another build directory, is no wait at all.
 #[test]
 fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     let target = scratch("target-lock-ceiling");
@@ -197,11 +197,11 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     assert!(around(&world, &words(&["build"]), &mut BTreeMap::new()).is_some());
 }
 
-/// A wide call whose tree's target lock is held past the ceiling says so on stderr and still takes its slot. `around` writes the
-/// lines with `eprint!`, which a test cannot read back, so they are read where `around` gets them: `wait_free` over the lock the
-/// call's cargo takes (`lock_of`), with the call's own slots and the lock held, says the two notices and the ceiling's line at their
-/// seconds; then `around` itself, on those slots, waits the same to the ceiling and takes the slot (465 T10, lane-50's finding on
-/// r88's 05e00b3437, which asserted only the slot).
+// A wide call whose tree's target lock is held past the ceiling says so on stderr and still takes its slot. `around` writes the
+// lines with `eprint!`, which a test cannot read back, so they are read where `around` gets them: `wait_free` over the lock the
+// call's cargo takes (`lock_of`), with the call's own slots and the lock held, says the two notices and the ceiling's line at their
+// seconds; then `around` itself, on those slots, waits the same to the ceiling and takes the slot (465 T10, lane-50's finding on
+// r88's 05e00b3437, which asserted only the slot).
 #[test]
 fn a_wide_call_past_the_ceiling_says_so_and_takes_its_slot() {
     let (root, _, _) = two_crates();
@@ -222,7 +222,7 @@ fn a_wide_call_past_the_ceiling_says_so_and_takes_its_slot() {
     let_go(lock);
 }
 
-/// The lock a call's cargo takes: its build directory's under the call's `CARGO_TARGET_DIR` (else the tree's), by its profile.
+// The lock a call's cargo takes: its build directory's under the call's `CARGO_TARGET_DIR` (else the tree's), by its profile.
 #[test]
 fn the_lock_is_the_profile_s_build_directory_s() {
     let tree = PathBuf::from("/t");

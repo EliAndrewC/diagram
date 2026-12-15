@@ -1,13 +1,13 @@
-//! THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): before a batch is formed, and before an open one is resumed, the tree is
-//! brought, its tool built and that build's id compared with the runner's own; a runner whose tree's tool moved forms no batch and
-//! resumes none - no `batch` line, nothing carried - and one whose tree's tool will not build serves none either.
+// THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): before a batch is formed, and before an open one is resumed, the tree is
+// brought, its tool built and that build's id compared with the runner's own; a runner whose tree's tool moved forms no batch and
+// resumes none - no `batch` line, nothing carried - and one whose tree's tool will not build serves none either.
 
 use super::*;
 use crate::runner::run::{declines, MOVED};
 use crate::runner::Moved;
 
-/// The stand-in launcher of the lane's tree: it "builds" - failing as cargo does where `<common>/build-fails` exists - and prints
-/// its binary, `<common>/tool`, whose build's id the test writes beside it (`tool.build.json`, out of the reset's reach).
+// The stand-in launcher of the lane's tree: it "builds" - failing as cargo does where `<common>/build-fails` exists - and prints
+// its binary, `<common>/tool`, whose build's id the test writes beside it (`tool.build.json`, out of the reset's reach).
 const STAMPED: &str = "#!/bin/sh\n\
 c=$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\n\
 [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
@@ -19,7 +19,7 @@ pub(super) fn old(k: &str) -> Option<String> {
     (k == "L7R_GATE_BUILD").then(|| OLD.to_owned())
 }
 
-/// The world with [`STAMPED`] landed as its launcher and the tree's tool's id `stamp`.
+// The world with [`STAMPED`] landed as its launcher and the tree's tool's id `stamp`.
 pub(super) fn stamped(tag: &str, stamp: &str) -> World {
     let w = world(tag);
     let script = w.clone.join("scripts/gates/l7r-gate.sh");
@@ -69,16 +69,16 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_batch_and_the_tree_s_own_build_form
     assert_eq!(moved.take(), None);
 }
 
-/// The id of a build of the clone's `origin/main` tip: the build of the tools' ref (`tools_ref`, the origin setting's).
+// The id of a build of the clone's `origin/main` tip: the build of the tools' ref (`tools_ref`, the origin setting's).
 fn of_main(w: &World) -> String {
     let tip = git(&w.clone, &["rev-parse", "origin/main"]);
     format!(r#"{{"commit": "{}", "dirty": {{}}}}"#, tip.trim())
 }
 
-/// 477 T314: a runner that is the tools' ref's build as its step begins forms the batch though the tree's tool moved during the
-/// step (here: before the batch's compare, the tree's id already another's) - the compare is asked at the step's start, so the
-/// correctness tier's promotions during a step's minutes no longer start the runner again with its batch unformed. RED on the
-/// code before: the step's compare at the batch found the tool moved, `Ok(false)`, no batch (2026-12-09 15:15Z-15:53Z, six times).
+// 477 T314: a runner that is the tools' ref's build as its step begins forms the batch though the tree's tool moved during the
+// step (here: before the batch's compare, the tree's id already another's) - the compare is asked at the step's start, so the
+// correctness tier's promotions during a step's minutes no longer start the runner again with its batch unformed. RED on the
+// code before: the step's compare at the batch found the tool moved, `Ok(false)`, no batch (2026-12-09 15:15Z-15:53Z, six times).
 #[test]
 fn a_runner_current_as_its_step_begins_forms_the_batch_though_the_tool_moved_during_the_step() {
     let w = stamped(
@@ -103,7 +103,7 @@ fn a_runner_current_as_its_step_begins_forms_the_batch_though_the_tool_moved_dur
     assert_eq!(moved.take(), None);
 }
 
-/// 477 T314: a build with uncommitted sources, or one of another commit, is never read current: the compare is asked at the batch.
+// 477 T314: a build with uncommitted sources, or one of another commit, is never read current: the compare is asked at the batch.
 #[test]
 fn a_dirty_build_or_one_of_another_commit_is_not_current() {
     let w = stamped("lane-outrun-dirty", OLD);
@@ -129,8 +129,8 @@ fn a_dirty_build_or_one_of_another_commit_is_not_current() {
     assert!(crate::runner::run::bring::current(&lane_of(&w)));
 }
 
-/// 477 T314: a decline standing `declines::OWED_S` is ONE `owed` line the session wakes on, said once a state; its line written once
-/// a state, and `make lane`'s line names it while it stands - none once a batch forms.
+// 477 T314: a decline standing `declines::OWED_S` is ONE `owed` line the session wakes on, said once a state; its line written once
+// a state, and `make lane`'s line names it while it stands - none once a batch forms.
 #[test]
 fn a_decline_is_said_once_and_owed_once_past_its_bound() {
     let w = stamped(

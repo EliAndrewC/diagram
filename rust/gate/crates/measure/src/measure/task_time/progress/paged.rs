@@ -1,8 +1,8 @@
-//! The page sessions running, each booked as a builder's family is (471 T08; T293's task line asks a page session "its task,
-//! context and minutes by category as a builder's"): the runner's log names each session it started (`started <sid> <brief>`), and
-//! those sessions' own event-log lines - each session's, its agents' and their Bash runs, every line carrying its `sid` - are booked
-//! by [`super::super::book::book`] through [`Read::booked`], a call open now closed at the moment as a builder's is. Before, a page
-//! session was one line from the runner's log alone: no pool tree and no `SubagentStart` ties a detached session to a block.
+// The page sessions running, each booked as a builder's family is (471 T08; T293's task line asks a page session "its task,
+// context and minutes by category as a builder's"): the runner's log names each session it started (`started <sid> <brief>`), and
+// those sessions' own event-log lines - each session's, its agents' and their Bash runs, every line carrying its `sid` - are booked
+// by [`super::super::book::book`] through [`Read::booked`], a call open now closed at the moment as a builder's is. Before, a page
+// session was one line from the runner's log alone: no pool tree and no `SubagentStart` ties a detached session to a block.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -13,26 +13,26 @@ use super::super::super::events::{is, names, or_s, Event, Raised};
 use super::scene::{self, Scene};
 use super::{render, PageNow, Read};
 
-/// A runner's log as read: its line, and the sessions it started (the session open now last, where one is).
+// A runner's log as read: its line, and the sessions it started (the session open now last, where one is).
 pub struct Runner {
-    /// The line the report has always given it.
+    // The line the report has always given it.
     line: String,
-    /// Every session its log started, in order.
+    // Every session its log started, in order.
     sids: Vec<String>,
-    /// The session started and not ended, where one is.
+    // The session started and not ended, where one is.
     open: Option<String>,
 }
 
 impl Runner {
-    /// Whether session `sid` is one this runner started.
+    // Whether session `sid` is one this runner started.
     pub fn has(&self, sid: &str) -> bool {
         self.sids.iter().any(|s| s == sid)
     }
 }
 
-/// The page sessions running: each run log of the clone (`<git dir>/page-sessions/run-*.log`) written since the read-back that has
-/// not said `ALL DONE`, with the brief it is in. A log untouched since the read-back is taken as a dead runner's: a runner killed
-/// leaves its log without the line for good (73 of the directory's 299 entries held it on 2026-11-26, `grep -l`).
+// The page sessions running: each run log of the clone (`<git dir>/page-sessions/run-*.log`) written since the read-back that has
+// not said `ALL DONE`, with the brief it is in. A log untouched since the read-back is taken as a dead runner's: a runner killed
+// leaves its log without the line for good (73 of the directory's 299 entries held it on 2026-11-26, `grep -l`).
 pub fn runners(common: &Path, (lo, now): (f64, f64)) -> Vec<Runner> {
     let dir = common.join("page-sessions");
     let mut out = Vec::new();
@@ -77,12 +77,12 @@ pub fn runners(common: &Path, (lo, now): (f64, f64)) -> Vec<Runner> {
     out
 }
 
-/// Runner `r` booked: its sessions' lines and open calls, the `Phase` lines they wrote, the task their lines name and the open
-/// session's context from its transcript (`<projects>/*/<sid>.jsonl`).
-///
-/// # Errors
-///
-/// A line's time the booking cannot read.
+// Runner `r` booked: its sessions' lines and open calls, the `Phase` lines they wrote, the task their lines name and the open
+// session's context from its transcript (`<projects>/*/<sid>.jsonl`).
+//
+// # Errors
+//
+// A line's time the booking cannot read.
 pub fn book(read: &Read, scene: &Scene, r: Runner, projects: &Path) -> Result<PageNow, Raised> {
     let now = read.span.1;
     let mine = |e: &Event| r.has(&or_s(e, "sid"));

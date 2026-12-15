@@ -1,7 +1,7 @@
-//! The standing ground's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the standing ground's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The standing ground's unit tests (feature 444 T30).
+//
+// Research:
+//     the standing ground's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::ground::Ground;
 use super::standing::Standing;

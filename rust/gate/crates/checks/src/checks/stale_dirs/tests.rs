@@ -1,4 +1,4 @@
-//! What is removed, what is refused, and what is none of this check's business.
+// What is removed, what is refused, and what is none of this check's business.
 
 use super::super::scratch;
 use super::super::tests::put;

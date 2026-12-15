@@ -1,5 +1,5 @@
-//! The lane's repair entry a brief serves (461 T16) and its one builder (468 T153), moved out of `builder_brief.rs` by 485 T03
-//! to keep that file under the 1,000-line bar.
+// The lane's repair entry a brief serves (461 T16) and its one builder (468 T153), moved out of `builder_brief.rs` by 485 T03
+// to keep that file under the 1,000-line bar.
 
 use std::path::{Path, PathBuf};
 
@@ -8,9 +8,9 @@ use l7r_shared::builder_queue::repairs::{self, Repair};
 use super::Ask;
 use crate::builder_tree::Env;
 
-/// THE LANE'S REPAIR ENTRY `REPAIR=` names (461 T16): none where it names none; refused where no open entry has that id (an
-/// answered or superseded one included: its fresh builder was dispatched), or where the entry is not this brief's - its feature,
-/// its tasks and its kind as `make builder-next` printed them.
+// THE LANE'S REPAIR ENTRY `REPAIR=` names (461 T16): none where it names none; refused where no open entry has that id (an
+// answered or superseded one included: its fresh builder was dispatched), or where the entry is not this brief's - its feature,
+// its tasks and its kind as `make builder-next` printed them.
 pub(super) fn repair_of(
     a: &Ask,
     key: &str,
@@ -30,17 +30,17 @@ pub(super) fn repair_of(
     Ok(Some(r))
 }
 
-/// The field of a `brief` line of the pool's log marking the lane's runner's own brief (468 T153).
+// The field of a `brief` line of the pool's log marking the lane's runner's own brief (468 T153).
 pub(super) const RUNNER: &str = "runner";
 
-/// ONE REPAIR, ONE BUILDER (468 T153; r213 on 2026-12-04, r197/r198 on 12-03: the session and the lane's runner each briefed one
-/// repair into one tree, and both builders resolved its conflict): a hand brief of repair `r` the lane's runner owns
-/// (`repairs::runner_owned_why`: its builder started or due, or its lint head start running) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
-/// returns; the runner's own brief (`env.lane_agent`, its marker set by the lane's `dispatch::builder::brief`) of a repair whose
-/// pool tree is held where the last brief of it was no runner's is refused - that builder is the session's. The runner's brief
-/// of a tree its own brief holds (a restart, 468 T100) passes. 477 T207 (r385, 2026-12-08): a hand brief of a repair whose held
-/// tree the runner's own brief holds is refused too, `REPAIR_HAND_OK` its escape - the runner writes its moved `owed` line only
-/// after its brief (r385: briefed 17:40:47Z, owed 17:42:09Z), and the hand brief at 17:41:19Z between them passed.
+// ONE REPAIR, ONE BUILDER (468 T153; r213 on 2026-12-04, r197/r198 on 12-03: the session and the lane's runner each briefed one
+// repair into one tree, and both builders resolved its conflict): a hand brief of repair `r` the lane's runner owns
+// (`repairs::runner_owned_why`: its builder started or due, or its lint head start running) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
+// returns; the runner's own brief (`env.lane_agent`, its marker set by the lane's `dispatch::builder::brief`) of a repair whose
+// pool tree is held where the last brief of it was no runner's is refused - that builder is the session's. The runner's brief
+// of a tree its own brief holds (a restart, 468 T100) passes. 477 T207 (r385, 2026-12-08): a hand brief of a repair whose held
+// tree the runner's own brief holds is refused too, `REPAIR_HAND_OK` its escape - the runner writes its moved `owed` line only
+// after its brief (r385: briefed 17:40:47Z, owed 17:42:09Z), and the hand brief at 17:41:19Z between them passed.
 pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
     let held = held_by(r, common);
     if env.lane_agent {
@@ -74,8 +74,8 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
     Err(format!("builder-brief: refused - REPAIR={} is the lane's runner's: {why}. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id))
 }
 
-/// The pool tree held for repair `r` under `common` - its path, its holder and whether the last brief of `r` in the pool's log
-/// was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
+// The pool tree held for repair `r` under `common` - its path, its holder and whether the last brief of `r` in the pool's log
+// was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
 fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
     let pool = l7r_shared::builder_pool::read(common);
     let t = pool

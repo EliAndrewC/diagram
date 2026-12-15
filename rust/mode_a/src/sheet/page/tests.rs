@@ -1,6 +1,6 @@
-//! A sheet's page written (feature 449 T150); the page lockstep holds each pool sheet's pieces, census and page to the Python's.
-//!
-//! Research: the sheet page's tests - NONE: fixtures and assertions, deciding nothing about a building
+// A sheet's page written (feature 449 T150); the page lockstep holds each pool sheet's pieces, census and page to the Python's.
+//
+// Research: the sheet page's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use std::path::Path;
 

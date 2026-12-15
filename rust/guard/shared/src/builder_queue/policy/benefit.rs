@@ -1,32 +1,32 @@
-//! A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
-//! performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): a field on the
-//! task's line, [`FORM`], which [`super::rank`] orders `[perf]` work by, the larger first, an unestimated task after every estimated
-//! one. `make task-add` asks a performance task for it (`BENEFIT=`, the task crate's `task_add`), and writes it after the line's
-//! leading tags ([`tagged`]).
-//!
-//! WHY: on 2026-11-29/30 four builder slots went to claims-walk passes and two to task-time instruction cuts, each under a minute a
-//! run, while lane stalls that cost 30-60 min each (464 T82, T59) waited - the class put every performance task level, and the
-//! feature's name and the boxes' order decided among them.
+// A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
+// performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): a field on the
+// task's line, [`FORM`], which [`super::rank`] orders `[perf]` work by, the larger first, an unestimated task after every estimated
+// one. `make task-add` asks a performance task for it (`BENEFIT=`, the task crate's `task_add`), and writes it after the line's
+// leading tags ([`tagged`]).
+//
+// WHY: on 2026-11-29/30 four builder slots went to claims-walk passes and two to task-time instruction cuts, each under a minute a
+// run, while lane stalls that cost 30-60 min each (464 T82, T59) waited - the class put every performance task level, and the
+// feature's name and the boxes' order decided among them.
 // GUARD_EDIT_OK: feature 461 T220 - a new operation, the benefit field the scheduling policy ranks performance work by
 
-/// The field's opening, as written on a task's line.
+// The field's opening, as written on a task's line.
 pub const OPEN: &str = "[benefit: ";
-/// The field's form, as a refusal names it.
+// The field's form, as a refusal names it.
 pub const FORM: &str = "[benefit: <n> min/day, <source>] or [benefit: <n> turns/day, <source>] - <n> a number, <source> the record of a measured figure (a docs/records/measurements/ path, a task) or GUESS";
-/// The value an unknown benefit is written with (`BENEFIT_OK=`'s filing): the field present, read as unestimated.
+// The value an unknown benefit is written with (`BENEFIT_OK=`'s filing): the field present, read as unestimated.
 pub const UNKNOWN: &str = "unknown, GUESS";
-/// Minutes of the session's wall clock one turn costs, to rank `turns/day` beside `min/day` (GUESS, a knob: unmeasured; a turn of
-/// the coordinating session is a notice read and a few calls). Changing it reorders only turns-estimated work against minutes.
+// Minutes of the session's wall clock one turn costs, to rank `turns/day` beside `min/day` (GUESS, a knob: unmeasured; a turn of
+// the coordinating session is a notice read and a few calls). Changing it reorders only turns-estimated work against minutes.
 pub const MINUTES_PER_TURN: f64 = 1.0;
 
 // GUARD_EDIT_OK: feature 461 T248 - the line under which a perf estimate ranks after the bugfix class
-/// THE LINE A PERFORMANCE TASK MUST CLEAR TO RANK ABOVE A BUGFIX (461 T248), in minutes a day: a `[perf]` task whose estimate is
-/// under it ranks after the bugfix class, before work of no class; at or over it, and unestimated, it stays in its class. GUESS, a
-/// knob (`docs/process/audits/perf-over-bugfix-line.md`): on 2026-11-30 the policy ranked 462 T614 (0.5 min/day) above 464 T143, a bugfix
-/// that refused every landing; the open estimates that day were 0.5 and 0.2 min/day, and a stalled landing costs 30-60 min.
+// THE LINE A PERFORMANCE TASK MUST CLEAR TO RANK ABOVE A BUGFIX (461 T248), in minutes a day: a `[perf]` task whose estimate is
+// under it ranks after the bugfix class, before work of no class; at or over it, and unestimated, it stays in its class. GUESS, a
+// knob (`docs/process/audits/perf-over-bugfix-line.md`): on 2026-11-30 the policy ranked 462 T614 (0.5 min/day) above 464 T143, a bugfix
+// that refused every landing; the open estimates that day were 0.5 and 0.2 min/day, and a stalled landing costs 30-60 min.
 pub const PERF_OVER_BUGFIX_MIN: f64 = 5.0;
 
-/// Is `benefit` (a [`Benefit::milli`] value) under [`PERF_OVER_BUGFIX_MIN`]?
+// Is `benefit` (a [`Benefit::milli`] value) under [`PERF_OVER_BUGFIX_MIN`]?
 #[must_use]
 pub fn under_line(milli: u64) -> bool {
     // the line is a small whole number of minutes, well inside u64's thousandths
@@ -39,19 +39,19 @@ pub fn under_line(milli: u64) -> bool {
     milli < line
 }
 
-/// An estimate as read.
+// An estimate as read.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Benefit {
-    /// The number as written.
+    // The number as written.
     pub n: f64,
-    /// `min/day` or `turns/day`.
+    // `min/day` or `turns/day`.
     pub turns: bool,
-    /// The record it comes from, or `GUESS`.
+    // The record it comes from, or `GUESS`.
     pub source: String,
 }
 
 impl Benefit {
-    /// Minutes a day, turns at [`MINUTES_PER_TURN`].
+    // Minutes a day, turns at [`MINUTES_PER_TURN`].
     #[must_use]
     pub fn minutes(&self) -> f64 {
         if self.turns {
@@ -61,7 +61,7 @@ impl Benefit {
         }
     }
 
-    /// Its rank's value: thousandths of a minute a day, so work compares as whole numbers.
+    // Its rank's value: thousandths of a minute a day, so work compares as whole numbers.
     #[must_use]
     pub fn milli(&self) -> u64 {
         // a negative or non-finite estimate is refused by `value`, so the cast never truncates a sign
@@ -74,7 +74,7 @@ impl Benefit {
         milli
     }
 
-    /// As a reader is told it: `45 min/day`.
+    // As a reader is told it: `45 min/day`.
     #[must_use]
     pub fn said(&self) -> String {
         format!(
@@ -85,11 +85,11 @@ impl Benefit {
     }
 }
 
-/// The field's inside, `<n> min/day, <source>` or `<n> turns/day, <source>`, as an estimate; `unknown, ...` is none, and so is
-/// any other text, with why.
-///
-/// # Errors
-/// What is wrong with it, naming [`FORM`].
+// The field's inside, `<n> min/day, <source>` or `<n> turns/day, <source>`, as an estimate; `unknown, ...` is none, and so is
+// any other text, with why.
+//
+// # Errors
+// What is wrong with it, naming [`FORM`].
 pub fn value(inside: &str) -> Result<Benefit, String> {
     let bad = |why: &str| Err(format!("`{inside}`: {why}; the form is {FORM}"));
     let Some((figure, source)) = inside.split_once(',') else {
@@ -117,8 +117,8 @@ pub fn value(inside: &str) -> Result<Benefit, String> {
     })
 }
 
-/// The estimate a task's line carries: its first [`OPEN`] field, read by [`value`]; none where it has none or the field is
-/// `unknown` or malformed (a title that only quotes the form is unestimated, never ranked by it).
+// The estimate a task's line carries: its first [`OPEN`] field, read by [`value`]; none where it has none or the field is
+// `unknown` or malformed (a title that only quotes the form is unestimated, never ranked by it).
 #[must_use]
 pub fn of(title: &str) -> Option<Benefit> {
     let (_, rest) = title.split_once(OPEN)?;
@@ -126,8 +126,8 @@ pub fn of(title: &str) -> Option<Benefit> {
     value(inside).ok()
 }
 
-/// `title` with the field `[benefit: <inside>]` written after its leading bracketed tags (`[perf] [bugfix] ...`); a title that
-/// carries a field already is returned as it is.
+// `title` with the field `[benefit: <inside>]` written after its leading bracketed tags (`[perf] [bugfix] ...`); a title that
+// carries a field already is returned as it is.
 #[must_use]
 pub fn tagged(title: &str, inside: &str) -> String {
     if title.contains(OPEN) {

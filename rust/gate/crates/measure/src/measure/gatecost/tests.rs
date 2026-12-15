@@ -1,4 +1,4 @@
-//! Only runs that did the work, and like with like.
+// Only runs that did the work, and like with like.
 
 use std::path::Path;
 
@@ -73,7 +73,7 @@ fn a_class_median_excludes_entries_that_carry_no_class() {
     );
 }
 
-/// `tree` a worktree whose git directory is `<common>/worktrees/<role>`: its `.git` a FILE, never a directory (463 T055).
+// `tree` a worktree whose git directory is `<common>/worktrees/<role>`: its `.git` a FILE, never a directory (463 T055).
 fn worktree(tree: &Path, common: &Path, role: &str) {
     let gitdir = common.join("worktrees").join(role);
     std::fs::create_dir_all(&gitdir).unwrap();
@@ -82,9 +82,9 @@ fn worktree(tree: &Path, common: &Path, role: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gitdir.display())).unwrap();
 }
 
-/// 463 T055, 476 T40: in the develop branch layout every tree (`<checkout>/.worktrees/<role>`) writes the one store of the common
-/// directory it shares with the main checkout, so a builder's tree and the checkout read the same runs, the last 25 only (the old
-/// shape's clone, reading the main checkout's store beside its own, removed by 476 T40).
+// 463 T055, 476 T40: in the develop branch layout every tree (`<checkout>/.worktrees/<role>`) writes the one store of the common
+// directory it shares with the main checkout, so a builder's tree and the checkout read the same runs, the last 25 only (the old
+// shape's clone, reading the main checkout's store beside its own, removed by 476 T40).
 #[test]
 fn a_tree_and_the_main_checkout_read_the_one_store_and_only_the_last_25() {
     let main = crate::checks::scratch("gatecost-layouts");

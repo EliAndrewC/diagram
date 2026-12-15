@@ -1,5 +1,5 @@
-//! 477 T515: a runner's builder read silent by its tree's transcripts - a run-list builder and a batch's fix-up builder, alive by
-//! pid and marker, silent from the later of its transcripts' newest write and its dispatch.
+// 477 T515: a runner's builder read silent by its tree's transcripts - a run-list builder and a batch's fix-up builder, alive by
+// pid and marker, silent from the later of its transcripts' newest write and its dispatch.
 // GUARD_EDIT_OK: feature 477 T515 - the silent builder reader's cases
 
 use std::path::Path;
@@ -11,7 +11,7 @@ use super::{bound, builders, silent, transcript_written, Builder, Silent, SILENT
 use crate::lane_log::batches;
 use crate::tempdir::TempDir;
 
-/// A stand-in builder the test started itself (`sleep 300` under `sh`, its own group), marker `mark`; its group killed when dropped.
+// A stand-in builder the test started itself (`sleep 300` under `sh`, its own group), marker `mark`; its group killed when dropped.
 struct Child(u32, Option<std::thread::JoinHandle<()>>);
 
 impl Child {
@@ -47,7 +47,7 @@ impl Drop for Child {
     }
 }
 
-/// A file at `path` (its directories made) written at epoch second `at`.
+// A file at `path` (its directories made) written at epoch second `at`.
 fn written(path: &Path, at: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, "{}\n").unwrap();
@@ -59,7 +59,7 @@ fn written(path: &Path, at: u64) {
         .unwrap();
 }
 
-/// The lane's log lines of one run-list dispatch and one fix-up batch's builder, at 2026-12-14T04:00:00Z (1797220800).
+// The lane's log lines of one run-list dispatch and one fix-up batch's builder, at 2026-12-14T04:00:00Z (1797220800).
 fn log(run_pid: u32, fix_pid: u32) -> Vec<Value> {
     vec![
         json!({"utc": "2026-12-14T04:00:00Z", "event": "move", "move": "run-dispatch", "task": "477 T513", "pid": run_pid, "agent_log": "/a/1.log", "builder": "/diagram/.worktrees/b2", "marker": "run-477-T513"}),
@@ -117,9 +117,9 @@ fn a_tree_s_transcripts_are_read_three_levels_down() {
     );
 }
 
-/// RED FIRST (477 T515): on 2026-12-14 three runner builders lived 5+ hours with no transcript write after ~04:10Z, and nothing
-/// read them as hung. A live builder whose tree's transcripts stand unwritten past the bound reads silent, its silence counted from
-/// the later of the newest write and its dispatch; one written within the bound, or gone, does not.
+// RED FIRST (477 T515): on 2026-12-14 three runner builders lived 5+ hours with no transcript write after ~04:10Z, and nothing
+// read them as hung. A live builder whose tree's transcripts stand unwritten past the bound reads silent, its silence counted from
+// the later of the newest write and its dispatch; one written within the bound, or gone, does not.
 #[test]
 fn a_live_builder_whose_transcript_stands_unwritten_past_the_bound_reads_silent() {
     let d = TempDir::new("t515-silent");

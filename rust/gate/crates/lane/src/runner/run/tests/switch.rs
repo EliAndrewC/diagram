@@ -1,15 +1,15 @@
-//! THE SWITCH END TO END (464 T05, moved from 461 T142; 461 plan D24, FR-012) on a scratch world: the clone, its bare `origin`, the
-//! lane's tree and the correctness tier's tree in the pool, `staging` and `develop` made by `make tiers-init`'s own function. Each
-//! way, two pool trees are in flight at the switch (handed out at the start base as the record then named it, handed in after it:
-//! a tree started at `origin` onto the base the record names by then, one started at `develop` onto `staging` whatever it names,
-//! 461 plan D18 and D24's way-back row) and a batch is open at it (its runner killed mid-landing); the switch is the command
-//! line's (`l7r-gate lane tiers staged|origin --why`), the correctness tier's step and the lane's step and resume the runners' own,
-//! and at the end every hand-in is on main, its task ticked, and no done ref stands.
-//!
-//! The hand-in is a stand-in that reads the record and the tree's registry start as the real one does (`l7r_shared::tiers::hand_in_base`,
-//! `l7r_shared::builder_pool::started`; the land crate's `followed`): its work picked onto
-//! `origin/main` after a fetch, or onto `staging`'s tip with `staging` moved by the swap, and its `done` line naming that base. The
-//! real apply, its conflicts and its first pass are the land crate's (`land/hand_in/tests.rs`, `tests/staged.rs`).
+// THE SWITCH END TO END (464 T05, moved from 461 T142; 461 plan D24, FR-012) on a scratch world: the clone, its bare `origin`, the
+// lane's tree and the correctness tier's tree in the pool, `staging` and `develop` made by `make tiers-init`'s own function. Each
+// way, two pool trees are in flight at the switch (handed out at the start base as the record then named it, handed in after it:
+// a tree started at `origin` onto the base the record names by then, one started at `develop` onto `staging` whatever it names,
+// 461 plan D18 and D24's way-back row) and a batch is open at it (its runner killed mid-landing); the switch is the command
+// line's (`l7r-gate lane tiers staged|origin --why`), the correctness tier's step and the lane's step and resume the runners' own,
+// and at the end every hand-in is on main, its task ticked, and no done ref stands.
+//
+// The hand-in is a stand-in that reads the record and the tree's registry start as the real one does (`l7r_shared::tiers::hand_in_base`,
+// `l7r_shared::builder_pool::started`; the land crate's `followed`): its work picked onto
+// `origin/main` after a fetch, or onto `staging`'s tip with `staging` moved by the swap, and its `done` line naming that base. The
+// real apply, its conflicts and its first pass are the land crate's (`land/hand_in/tests.rs`, `tests/staged.rs`).
 
 use std::path::{Path, PathBuf};
 
@@ -22,9 +22,9 @@ use super::*;
 use crate::lane::tests::ask;
 use crate::snapshot::{self as check, Seen, Tier};
 
-/// Every ground of D24 made to stand: the launcher in the lane's tree (committed to main, the tree brought there), both branches
-/// at `origin/main`, the correctness tier's tree made by the pool; `review-tier` `builder`, so the snapshot batch asks no tier
-/// review (464 T09's, `tests/snapshot/review.rs`).
+// Every ground of D24 made to stand: the launcher in the lane's tree (committed to main, the tree brought there), both branches
+// at `origin/main`, the correctness tier's tree made by the pool; `review-tier` `builder`, so the snapshot batch asks no tier
+// review (464 T09's, `tests/snapshot/review.rs`).
 fn ready(w: &World) {
     put(&w.clone, "scripts/gates/l7r-gate.sh", "");
     git(&w.clone, &["add", "-A"]);
@@ -43,7 +43,7 @@ fn ready(w: &World) {
     tiers::set(&w.clone, tiers::REVIEW_TIER, "builder", by).unwrap();
 }
 
-/// `make tiers-<way> REASON=` run in the clone: exit 0, nothing on stderr.
+// `make tiers-<way> REASON=` run in the clone: exit 0, nothing on stderr.
 fn switched(w: &World, way: &str) -> String {
     let said = ask(&["tiers", way, "--why", "the switch end to end"], &w.clone);
     assert_eq!(
@@ -55,8 +55,8 @@ fn switched(w: &World, way: &str) -> String {
     said.stdout
 }
 
-/// A pool tree handed out for `task` at the start base the record names now, held in the registry with that start recorded (as the
-/// handout records it, 461 T134), `file` written and committed there.
+// A pool tree handed out for `task` at the start base the record names now, held in the registry with that start recorded (as the
+// handout records it, 461 T134), `file` written and committed there.
 fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
     git(&w.clone, &["fetch", "-q", "origin"]);
     let (start, at) = match tiers::start_base(&w.common) {
@@ -86,10 +86,10 @@ fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
     tree
 }
 
-/// `make builder-done` of `task` from `tree` at the hand-in base the record names now - `staging` for a tree the registry records
-/// started at `develop`, whatever the record names: the work picked onto that base, kept under its done ref and on the pool's log
-/// with the base's word, the tree released; the commit's sha. At `hand-in-ref` `branch` (463 T158) the commit is kept on the task's
-/// branch `task/461-<task>` in place of its done ref, as `builder_done`'s `kept_in` keeps it, the tree detached before it (463 T163).
+// `make builder-done` of `task` from `tree` at the hand-in base the record names now - `staging` for a tree the registry records
+// started at `develop`, whatever the record names: the work picked onto that base, kept under its done ref and on the pool's log
+// with the base's word, the tree released; the commit's sha. At `hand-in-ref` `branch` (463 T158) the commit is kept on the task's
+// branch `task/461-<task>` in place of its done ref, as `builder_done`'s `kept_in` keeps it, the tree detached before it (463 T163).
 pub(super) fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     let work = git(tree, &["rev-parse", "HEAD"]);
     let from_develop = builder_pool::started(&w.common, tree).is_some_and(|s| s.start == "develop");
@@ -126,7 +126,7 @@ pub(super) fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     sha
 }
 
-/// One step of the correctness tier, its checks green and its wait none.
+// One step of the correctness tier, its checks green and its wait none.
 fn checked(w: &World) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let t = |c: &str| check::tree(&w.common, c);
@@ -150,7 +150,7 @@ fn checked(w: &World) -> bool {
     check::step(&tier, &mut seen).unwrap()
 }
 
-/// The lane's next batch run with its `make land` killed: the runner stopped with the batch open, the kill file gone.
+// The lane's next batch run with its `make land` killed: the runner stopped with the batch open, the kill file gone.
 fn killed(w: &World) -> Batch {
     std::fs::write(w.common.join("kill"), "").unwrap();
     let err = step(&lane_of(w)).unwrap_err();
@@ -159,14 +159,14 @@ fn killed(w: &World) -> Batch {
     open(w)
 }
 
-/// Whether `branch` holds `origin/main` as fetched.
+// Whether `branch` holds `origin/main` as fetched.
 pub(super) fn holds_main(w: &World, branch: &str) -> bool {
     git(&w.clone, &["fetch", "-q", "origin"]);
     let base = git(&w.clone, &["merge-base", "origin/main", branch]);
     base == git(&w.clone, &["rev-parse", "origin/main"])
 }
 
-/// The end each way: every task's file on main and its box ticked, no done ref standing, no batch open.
+// The end each way: every task's file on main and its box ticked, no done ref standing, no batch open.
 fn all_on_main(w: &World, tasks: &[&str]) {
     for t in tasks {
         assert_eq!(w.origin_holds(&format!("{t}.txt")), *t);
@@ -272,8 +272,8 @@ fn staged_to_origin_with_two_trees_in_flight_and_a_batch_open_lands_every_hand_i
     assert_eq!(step(&l), Ok(false));
 }
 
-/// A SWITCH RECORD MISSING FROM THE COORDINATOR'S TREE STOPS THE STEP (477 T176): read as the default, it batched staged hand-ins
-/// one commit at a time as `origin` hand-ins (lane-321 onward, 2026-12-08), the record moved by 484 T13 out of the build's reach.
+// A SWITCH RECORD MISSING FROM THE COORDINATOR'S TREE STOPS THE STEP (477 T176): read as the default, it batched staged hand-ins
+// one commit at a time as `origin` hand-ins (lane-321 onward, 2026-12-08), the record moved by 484 T13 out of the build's reach.
 #[test]
 fn a_switch_record_missing_from_the_coordinators_tree_stops_the_step() {
     let w = world("switch-missing");

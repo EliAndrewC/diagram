@@ -1,11 +1,11 @@
-//! A SNAPSHOT BATCH'S EJECTION OF A CHANGE ALREADY REVERTED ON STAGING (477 T467): settled, the batch goes on - lane-444's runner
-//! stopped three times on "7237f27e26 changes nothing outside the record - nothing to revert" (483 T59, reverted by db397c48e7).
+// A SNAPSHOT BATCH'S EJECTION OF A CHANGE ALREADY REVERTED ON STAGING (477 T467): settled, the batch goes on - lane-444's runner
+// stopped three times on "7237f27e26 changes nothing outside the record - nothing to revert" (483 T59, reverted by db397c48e7).
 
 use super::*;
 
 const REFUSED: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
 
-/// `sha` reverted by hand (git's own message naming it) on `develop`'s tip, `staging` moved there too unless `develop_too` is false.
+// `sha` reverted by hand (git's own message naming it) on `develop`'s tip, `staging` moved there too unless `develop_too` is false.
 fn reverted(w: &World, sha: &str, develop_too: bool) -> String {
     let tree = w.dir.path().join(format!("revert-{}", &sha[..7]));
     let tip = tip(w, "refs/heads/staging");

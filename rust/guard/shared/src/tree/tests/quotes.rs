@@ -1,18 +1,18 @@
-//! 451 T112: a quoted string read in time by the walk. `QUOTED` (`(?s)(["'])((?:\\.|(?!\1).)*)\1`) took a backslash and the
-//! character after it, or the backslash alone, so a quote no later quote closes, followed by n backslashes, cost its backtracking
-//! search 2^n tries: `<a write>; echo it's` and forty escapes, the write each guard reads, held the house style guard, main-tree,
-//! gm-tree, make-only, readme, gate-write (while a `make done` ran) and the event log's end past 10 s, killed (measured 2026-11-21,
-//! the T112 plan section). The command is walked here in a process of its own - this test run again as that process - under a deadline.
+// 451 T112: a quoted string read in time by the walk. `QUOTED` (`(?s)(["'])((?:\\.|(?!\1).)*)\1`) took a backslash and the
+// character after it, or the backslash alone, so a quote no later quote closes, followed by n backslashes, cost its backtracking
+// search 2^n tries: `<a write>; echo it's` and forty escapes, the write each guard reads, held the house style guard, main-tree,
+// gm-tree, make-only, readme, gate-write (while a `make done` ran) and the event log's end past 10 s, killed (measured 2026-11-21,
+// the T112 plan section). The command is walked here in a process of its own - this test run again as that process - under a deadline.
 
 use super::super::{
     blanked, held, nested_spans, plain_quote_body, quotes_to_paths, unheld, walk, PYTHON_C_BEFORE,
 };
 use super::answers_in_time;
 
-/// The variable that makes a child run walk the command.
+// The variable that makes a child run walk the command.
 const CHILD: &str = "L7R_TREE_QUOTE_IN_TIME";
 
-/// A write, then a quote no later quote closes and forty escapes: 2^40 tries for the backtracking search.
+// A write, then a quote no later quote closes and forty escapes: 2^40 tries for the backtracking search.
 fn unclosed() -> String {
     format!("echo hi > f.md; echo it's {}", "\\n".repeat(40))
 }
@@ -32,9 +32,9 @@ fn a_quote_no_later_quote_closes_is_walked_in_time() {
     assert!(walked, "{said}");
 }
 
-/// What `quotes_to_paths` makes of a command with `QUOTED`, the pattern it replaced, built here: its replacement as it stood, but a
-/// body that is no plain word held as one word (451 T83), where it was blanked to an empty pair - no piece below holds a `$(` or a
-/// backquote, so `nested_spans` (467 T12) reads every string as the flat scan does.
+// What `quotes_to_paths` makes of a command with `QUOTED`, the pattern it replaced, built here: its replacement as it stood, but a
+// body that is no plain word held as one word (451 T83), where it was blanked to an empty pair - no piece below holds a `$(` or a
+// backquote, so `nested_spans` (467 T12) reads every string as the flat scan does.
 fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char, String)>) {
     let mut programs = Vec::new();
     let text = pattern
@@ -68,10 +68,10 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
     (text, programs)
 }
 
-/// The scan's reading is the pattern's on every text of up to 6 pieces over a double and a single quote, a backslash, a letter, a
-/// newline (a body that is no plain word), a character of two bytes and a `python3 -c ` (a program carried out), and on the empty
-/// text: the text it leaves and the programs it carries out. The pattern is the shell's since 470 T06: an escaped character outside
-/// quotes, an ANSI-C `$'...'` string, a single-quoted string, a double-quoted one (`shape::shell_quoted_spans`).
+// The scan's reading is the pattern's on every text of up to 6 pieces over a double and a single quote, a backslash, a letter, a
+// newline (a body that is no plain word), a character of two bytes and a `python3 -c ` (a program carried out), and on the empty
+// text: the text it leaves and the programs it carries out. The pattern is the shell's since 470 T06: an escaped character outside
+// quotes, an ANSI-C `$'...'` string, a single-quoted string, a double-quoted one (`shape::shell_quoted_spans`).
 #[test]
 fn the_scan_reads_each_quoted_string_as_the_pattern_read_it() {
     let pattern =
@@ -98,7 +98,7 @@ fn the_scan_reads_each_quoted_string_as_the_pattern_read_it() {
 
 type Place = (Option<String>, &'static str, &'static str);
 
-/// (path, class, how) of each write of a walk standing in `at`, the mirror `m`, the home `/home/u`.
+// (path, class, how) of each write of a walk standing in `at`, the mirror `m`, the home `/home/u`.
 fn writes(cmd: &str, at: &str, m: &str) -> Vec<Place> {
     let w = walk(cmd, Some(at), m, "/home/u");
     w.targets
@@ -111,9 +111,9 @@ fn at(path: &str, class: &'static str, how: &'static str) -> Place {
     (Some(path.to_owned()), class, how)
 }
 
-/// 451 T83: a quoted destination that holds a space or a shell character is the one word its quotes make. Found by T79 (2026-11-21):
-/// standing in `/tmp`, `cp /tmp/a "<mirror>/x y"`, `echo x > "<mirror>/a b"` and `mv /tmp/a "<mirror>/(x)"` were let through by
-/// main-tree while `cp /tmp/a <mirror>/x` was refused - the body blanked, the copy's destination read from the word before it.
+// 451 T83: a quoted destination that holds a space or a shell character is the one word its quotes make. Found by T79 (2026-11-21):
+// standing in `/tmp`, `cp /tmp/a "<mirror>/x y"`, `echo x > "<mirror>/a b"` and `mv /tmp/a "<mirror>/(x)"` were let through by
+// main-tree while `cp /tmp/a <mirror>/x` was refused - the body blanked, the copy's destination read from the word before it.
 #[test]
 fn a_quoted_destination_is_the_word_its_quotes_make() {
     let (_d, m, c) = super::mirror("held");
@@ -186,8 +186,8 @@ fn a_quoted_destination_is_the_word_its_quotes_make() {
     }
 }
 
-/// 451 T83: a held word hides its own splitting characters from the walk - a quoted text that reads as a write is no write, a quoted
-/// script is still the script - and a target's segment shows it blanked, as every guard that reads a segment was shown it before.
+// 451 T83: a held word hides its own splitting characters from the walk - a quoted text that reads as a write is no write, a quoted
+// script is still the script - and a target's segment shows it blanked, as every guard that reads a segment was shown it before.
 #[test]
 fn a_held_word_hides_its_text_and_shows_its_segment_as_before() {
     let (_d, m, _c) = super::mirror("held-text");
@@ -223,8 +223,8 @@ fn a_held_word_hides_its_text_and_shows_its_segment_as_before() {
     assert_eq!(shown, ["cp /tmp/a \"\" ''", "echo \"\" > ''"]);
 }
 
-/// 451 T83: a stand-in reads back to the character it hides, a private-use character that hides none is kept, in a place and in
-/// a shown segment, and a stand-in outside a held word (an arithmetic's) is shown as what it hides.
+// 451 T83: a stand-in reads back to the character it hides, a private-use character that hides none is kept, in a place and in
+// a shown segment, and a stand-in outside a held word (an arithmetic's) is shown as what it hides.
 #[test]
 fn a_stand_in_reads_back_and_nothing_else_does() {
     let word = held('"', "/a b;{c}", &mut Vec::new());
@@ -243,9 +243,9 @@ fn a_stand_in_reads_back_and_nothing_else_does() {
     assert_eq!(shown, "cp  x \"\" \u{F0041}");
 }
 
-/// 451 T83: what holding a word would have read wrongly, measured on T79's corpus - a `touch` option's value, held as one word, no
-/// file written (its substitution case, nested quotes the scan paired flat, is 467 T12's
-/// `a_substitutions_own_quotes_nest_inside_its_body` since the scan nests).
+// 451 T83: what holding a word would have read wrongly, measured on T79's corpus - a `touch` option's value, held as one word, no
+// file written (its substitution case, nested quotes the scan paired flat, is 467 T12's
+// `a_substitutions_own_quotes_nest_inside_its_body` since the scan nests).
 #[test]
 fn a_piece_of_a_substitution_and_an_option_value_are_no_held_place() {
     let (_d, m, _c) = super::mirror("held-not");
@@ -272,8 +272,8 @@ fn a_piece_of_a_substitution_and_an_option_value_are_no_held_place() {
     }
 }
 
-/// 451 T83: a held double-quoted body's plain `$(...)` is the substitution it is outside quotes (`mkdir -p "$(dirname $F)"` makes
-/// F's directory), one holding a quote is a place nothing is known of, and a held brace is no `${` reading the command to its end.
+// 451 T83: a held double-quoted body's plain `$(...)` is the substitution it is outside quotes (`mkdir -p "$(dirname $F)"` makes
+// F's directory), one holding a quote is a place nothing is known of, and a held brace is no `${` reading the command to its end.
 #[test]
 fn a_held_words_substitution_and_braces_read_as_outside_quotes() {
     let (_d, m, _c) = super::mirror("held-sub");
@@ -312,9 +312,9 @@ fn a_held_words_substitution_and_braces_read_as_outside_quotes() {
     }
 }
 
-/// 451 T83: a held double-quoted body's `\$(` is an escaped dollar, no substitution, where `\\$(` is a backslash and one, and a
-/// `$((` is arithmetic. Found by the walk's diff on T79's corpus (bx#57058, 2026-11-21): `bash -c "...Y='\$(touch $W/out/RAN5)'..."`,
-/// a probe whose marker shows the touch never runs, read as a write of RAN5.
+// 451 T83: a held double-quoted body's `\$(` is an escaped dollar, no substitution, where `\\$(` is a backslash and one, and a
+// `$((` is arithmetic. Found by the walk's diff on T79's corpus (bx#57058, 2026-11-21): `bash -c "...Y='\$(touch $W/out/RAN5)'..."`,
+// a probe whose marker shows the touch never runs, read as a write of RAN5.
 #[test]
 fn an_escaped_dollar_and_an_arithmetic_are_no_substitution() {
     let (_d, m, _c) = super::mirror("held-escape");
@@ -353,9 +353,9 @@ fn an_escaped_dollar_and_an_arithmetic_are_no_substitution() {
     assert_eq!(shown, ["echo $((a > b)) > /tmp/q"]);
 }
 
-/// 467 T08 (found by 451 T83, 2026-11-21): an assignment's value is the shell's word, its quoted blank mid-word kept - read from the
-/// raw text up to the first blank, `D=<mirror>/"x y"; cp /tmp/a $D/f` was a write of `<mirror>/"x/f`, refused but its path named
-/// wrong - and a quoted part next to a plain one is the same word (`D="<mirror>"/sub`), as the walk reads a write's word.
+// 467 T08 (found by 451 T83, 2026-11-21): an assignment's value is the shell's word, its quoted blank mid-word kept - read from the
+// raw text up to the first blank, `D=<mirror>/"x y"; cp /tmp/a $D/f` was a write of `<mirror>/"x/f`, refused but its path named
+// wrong - and a quoted part next to a plain one is the same word (`D="<mirror>"/sub`), as the walk reads a write's word.
 #[test]
 fn an_assignment_is_the_whole_word_its_quotes_make() {
     let (_d, m, _c) = super::mirror("assigned");
@@ -386,9 +386,9 @@ fn an_assignment_is_the_whole_word_its_quotes_make() {
     );
 }
 
-/// 467 T13: a held double-quoted body's `$(...)` that holds a quote is walked as the command it is, its own quotes read as quotes,
-/// and so is every `$(` after it in the body. Found by T83's plan review (2026-11-21): `echo "$(touch '/diagram/x')"` read as no
-/// write, where `echo "$(touch /diagram/x)"` was one; 472 of bx's 59,116 commands held such a substitution.
+// 467 T13: a held double-quoted body's `$(...)` that holds a quote is walked as the command it is, its own quotes read as quotes,
+// and so is every `$(` after it in the body. Found by T83's plan review (2026-11-21): `echo "$(touch '/diagram/x')"` read as no
+// write, where `echo "$(touch /diagram/x)"` was one; 472 of bx's 59,116 commands held such a substitution.
 #[test]
 fn a_substitution_holding_a_quote_in_double_quotes_is_walked() {
     let (_d, m, _c) = super::mirror("held-quoted-sub");
@@ -423,10 +423,10 @@ fn a_substitution_holding_a_quote_in_double_quotes_is_walked() {
     }
 }
 
-/// 467 T12: a quote inside a double-quoted body's `$(...)` or backquotes opens a string of its own, as bash reads it, so the body
-/// is the whole `"$(dirname "$F")"`, never `"$(dirname "`, `$F` and `")"`. Read flat, one such body left every quoted body of the
-/// command blanked (found by T83's plan review, 2026-11-21): `cp /tmp/a "<mirror>/x y"; echo "$(dirname "$F")"` was a write of
-/// `/tmp/a`, where the copy alone is main's.
+// 467 T12: a quote inside a double-quoted body's `$(...)` or backquotes opens a string of its own, as bash reads it, so the body
+// is the whole `"$(dirname "$F")"`, never `"$(dirname "`, `$F` and `")"`. Read flat, one such body left every quoted body of the
+// command blanked (found by T83's plan review, 2026-11-21): `cp /tmp/a "<mirror>/x y"; echo "$(dirname "$F")"` was a write of
+// `/tmp/a`, where the copy alone is main's.
 #[test]
 fn a_substitutions_own_quotes_nest_inside_its_body() {
     let (_d, m, _c) = super::mirror("held-nest");
@@ -464,8 +464,8 @@ fn a_substitutions_own_quotes_nest_inside_its_body() {
     assert_eq!(got, [at("/tmp/s", "elsewhere", "named")]);
 }
 
-/// 467 T12: the nesting scan's strings - a substitution's own quotes inside its double-quoted body, a single-quoted `$(` literal, an
-/// unclosed substitution read flat - and its work bounded on a text of `"$(` repeated.
+// 467 T12: the nesting scan's strings - a substitution's own quotes inside its double-quoted body, a single-quoted `$(` literal, an
+// unclosed substitution read flat - and its work bounded on a text of `"$(` repeated.
 #[test]
 fn the_nesting_scan_closes_where_bash_closes() {
     let cases: [(&str, Vec<(usize, usize)>); 7] = [
@@ -489,8 +489,8 @@ fn the_nesting_scan_closes_where_bash_closes() {
     assert_eq!(nested_spans(&deep), [(0, deep.len() - 1)]);
 }
 
-/// 467 T37: a case pattern's `)` inside a substitution closes nothing, as bash reads it - the nesting scan (`nested_spans`) and a
-/// held body's substitution (`substitution_end`) read the case to its `esac`; a `case` that is no command's first word is a word.
+// 467 T37: a case pattern's `)` inside a substitution closes nothing, as bash reads it - the nesting scan (`nested_spans`) and a
+// held body's substitution (`substitution_end`) read the case to its `esac`; a `case` that is no command's first word is a word.
 #[test]
 fn a_case_patterns_paren_inside_a_substitution_closes_nothing() {
     let (_d, m, _c) = super::mirror("held-case");
@@ -531,10 +531,10 @@ fn a_case_patterns_paren_inside_a_substitution_closes_nothing() {
     );
 }
 
-/// 470 T06's replay (2026-12-01's builders): `'it'\''s'` - a single quote closed, an escaped quote, a quote reopened, the shell's one
-/// way to put a quote in a single-quoted word - was read as the pattern read it, the escaped quote opening a pair with the reopening
-/// one, so the rest of the word was walked as code: a hand-in's `MSG='... name'\''s ... echo x > ${D:-<mirror>/x}/f ...'` a write of
-/// `/x}/f`. Outside quotes a backslash escapes the character after it, and inside single quotes it is a character like any other.
+// 470 T06's replay (2026-12-01's builders): `'it'\''s'` - a single quote closed, an escaped quote, a quote reopened, the shell's one
+// way to put a quote in a single-quoted word - was read as the pattern read it, the escaped quote opening a pair with the reopening
+// one, so the rest of the word was walked as code: a hand-in's `MSG='... name'\''s ... echo x > ${D:-<mirror>/x}/f ...'` a write of
+// `/x}/f`. Outside quotes a backslash escapes the character after it, and inside single quotes it is a character like any other.
 #[test]
 fn an_escaped_quote_outside_quotes_opens_nothing_and_a_single_quoted_backslash_escapes_nothing() {
     let w = |cmd: &str| crate::tree::written::written(cmd, "/w", "/home/u");

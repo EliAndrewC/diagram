@@ -1,4 +1,4 @@
-//! A target that gets slower fails, each regime by its own rule.
+// A target that gets slower fails, each regime by its own rule.
 
 use std::path::{Path, PathBuf};
 

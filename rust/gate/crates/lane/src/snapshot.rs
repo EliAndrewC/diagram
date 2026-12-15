@@ -1,53 +1,53 @@
-//! THE CORRECTNESS TIER'S STEP (feature 461 T135, plan D20; FR-012): what the second runner (`runner::check`) does each poll.
-//!
-//! 1. Its tree, `<clone>-check` (`builder-tree check`, made once by the pool under the reserved holder `check`), brought to
-//!    `staging`'s tip, clean, and main taken into `staging` there (`land`'s `take_main`, plan D18), after a fetch whose failure
-//!    is no stop (the last fetched `origin/main` is taken). A merge the carry's rules cannot finish is filed by the taking itself,
-//!    once a tip of main, as an `integrate` entry; the step goes on over `staging` as it stands.
-//! 2. Where `staging`'s tip S is not `develop`'s and `check-tier-wait-s` has passed since S was first seen, S is FROZEN: a
-//!    `snapshot` line (`id` `check-<n>`, `snapshot` S, `develop`, `changes` - the first-parent chain `develop`..S, oldest first,
-//!    the merges that took main among them). A hand-in that arrives during the run is not in S; it is in the next snapshot.
-//! 3. The tree brought to S, and `check-tier-checks` run there, each `make --no-print-directory check-tier <target>`, every
-//!    target's output in the attempt's ONE file (`l7r-lane/attempts/check-<n>.log`, never overwritten): the goal `check-tier`
-//!    first, so the checks' own Phase lines carry `make=check-tier` (`l7r_shared::make::outermost_goal` reads a run's first
-//!    goal), which T141 books as a category of its own; the goal itself does nothing. Every target runs, a red one too, so the
-//!    `run` line names each red target.
-//! 4. GREEN: `develop` moved to S by the swap (`branches::advance`, forward only: S holds `develop`, because nothing else writes
-//!    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: the
-//!    red is placed from the record, else bisected by prefix, and its change ejected from `staging` by a revert, ONE `owed` line an
-//!    ejection (plan D21 steps 1 and 2, 461 T137: `red.rs`), and the snapshot is run again at once over `staging` as the ejection
-//!    left it - so `develop` is not left behind while a red waits on its repair. A red `develop` shows alone ejects and bisects no
-//!    change: its one repair is owed and the next snapshot holds every staging change (468 T156, `red.rs` step 4). A red of a [`REPORTED`] check (lint-changed, 464
-//!    T153) is no red: named under `reported` on the `run` and `moved` lines, `develop` moved over it. A snapshot that ended red with nothing ejected (a
-//!    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
-//!
-//!    Each move of `develop` starts the tools' refresh at once (464 T71, `Tier::refresh`; [`tools`] in production), so develop's
-//!    new tools build begins as it moves, not at the next gate call in the clone or a runner's query.
-//!
-//!    After the direct route (step 5), each move writes its `promoted` line ([`promoted`]) and ticks nothing (486 T06, plan D3): a
-//!    task's box is ticked inside the hand-in that carries its work (486 T05), so `develop` holds the tick with the work.
-//!
-//! 3a. Beside the checks, the snapshot is asked for a task id on a second task line that `develop` did not have (464 T131,
-//!    `l7r_gate_land::land::taken_ids`: spec-lint's check 7, which only the landing gate asked under the tiers): one is red (the
-//!    unit [`TAKEN`] on the `run` line) with ONE `owed` line naming each id, `develop` unmoved and nothing ejected - an ejection's
-//!    revert keeps `specs/`, so it could not take the line out; the snapshot is not run again until `staging` moves (the fix filed).
-//!
-//! 2a. A `[blocking]` hand-in behind other changes is TAKEN FIRST (468 T44, `first.rs`): the prefix through it is run as the
-//!    snapshot before the whole tip (its `snapshot` line's `first` naming it), so `develop` and main take the fix before any prefix
-//!    lacking it is bisected; the whole tip is run after it, in the same step.
-//!
-//! 2b. A HAND-IN BUILT ON A CHANGE EJECTED SINCE WAITS (470 T36, `waits.rs`): where a hand-in's `done` line names (`built_on`) a
-//!    change `staging` has reverted, and that change's repair is not yet on `staging`, the snapshot is cut short of it (and of the
-//!    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut.
-//!
-//! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
-//!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
-//!
-//! 6. AT `review-tier` `staged-to-develop` (483 T55, `review.rs`): each snapshot's tier review is owed at its `snapshot` line, its
-//!    checks the gate beside it; green checks are held (`review-held`) until the review is green, a red review ejects the changes its
-//!    findings name, and no green bisection prefix moves `develop`.
-//!
-//! Every line carries `"tier": "check"` (D8), which the lane's wake (`wake.rs`) and its batches leave out of the lane's own reading.
+// THE CORRECTNESS TIER'S STEP (feature 461 T135, plan D20; FR-012): what the second runner (`runner::check`) does each poll.
+//
+// 1. Its tree, `<clone>-check` (`builder-tree check`, made once by the pool under the reserved holder `check`), brought to
+//    `staging`'s tip, clean, and main taken into `staging` there (`land`'s `take_main`, plan D18), after a fetch whose failure
+//    is no stop (the last fetched `origin/main` is taken). A merge the carry's rules cannot finish is filed by the taking itself,
+//    once a tip of main, as an `integrate` entry; the step goes on over `staging` as it stands.
+// 2. Where `staging`'s tip S is not `develop`'s and `check-tier-wait-s` has passed since S was first seen, S is FROZEN: a
+//    `snapshot` line (`id` `check-<n>`, `snapshot` S, `develop`, `changes` - the first-parent chain `develop`..S, oldest first,
+//    the merges that took main among them). A hand-in that arrives during the run is not in S; it is in the next snapshot.
+// 3. The tree brought to S, and `check-tier-checks` run there, each `make --no-print-directory check-tier <target>`, every
+//    target's output in the attempt's ONE file (`l7r-lane/attempts/check-<n>.log`, never overwritten): the goal `check-tier`
+//    first, so the checks' own Phase lines carry `make=check-tier` (`l7r_shared::make::outermost_goal` reads a run's first
+//    goal), which T141 books as a category of its own; the goal itself does nothing. Every target runs, a red one too, so the
+//    `run` line names each red target.
+// 4. GREEN: `develop` moved to S by the swap (`branches::advance`, forward only: S holds `develop`, because nothing else writes
+//    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: the
+//    red is placed from the record, else bisected by prefix, and its change ejected from `staging` by a revert, ONE `owed` line an
+//    ejection (plan D21 steps 1 and 2, 461 T137: `red.rs`), and the snapshot is run again at once over `staging` as the ejection
+//    left it - so `develop` is not left behind while a red waits on its repair. A red `develop` shows alone ejects and bisects no
+//    change: its one repair is owed and the next snapshot holds every staging change (468 T156, `red.rs` step 4). A red of a [`REPORTED`] check (lint-changed, 464
+//    T153) is no red: named under `reported` on the `run` and `moved` lines, `develop` moved over it. A snapshot that ended red with nothing ejected (a
+//    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
+//
+//    Each move of `develop` starts the tools' refresh at once (464 T71, `Tier::refresh`; [`tools`] in production), so develop's
+//    new tools build begins as it moves, not at the next gate call in the clone or a runner's query.
+//
+//    After the direct route (step 5), each move writes its `promoted` line ([`promoted`]) and ticks nothing (486 T06, plan D3): a
+//    task's box is ticked inside the hand-in that carries its work (486 T05), so `develop` holds the tick with the work.
+//
+// 3a. Beside the checks, the snapshot is asked for a task id on a second task line that `develop` did not have (464 T131,
+//    `l7r_gate_land::land::taken_ids`: spec-lint's check 7, which only the landing gate asked under the tiers): one is red (the
+//    unit [`TAKEN`] on the `run` line) with ONE `owed` line naming each id, `develop` unmoved and nothing ejected - an ejection's
+//    revert keeps `specs/`, so it could not take the line out; the snapshot is not run again until `staging` moves (the fix filed).
+//
+// 2a. A `[blocking]` hand-in behind other changes is TAKEN FIRST (468 T44, `first.rs`): the prefix through it is run as the
+//    snapshot before the whole tip (its `snapshot` line's `first` naming it), so `develop` and main take the fix before any prefix
+//    lacking it is bisected; the whole tip is run after it, in the same step.
+//
+// 2b. A HAND-IN BUILT ON A CHANGE EJECTED SINCE WAITS (470 T36, `waits.rs`): where a hand-in's `done` line names (`built_on`) a
+//    change `staging` has reverted, and that change's repair is not yet on `staging`, the snapshot is cut short of it (and of the
+//    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut.
+//
+// 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
+//    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
+//
+// 6. AT `review-tier` `staged-to-develop` (483 T55, `review.rs`): each snapshot's tier review is owed at its `snapshot` line, its
+//    checks the gate beside it; green checks are held (`review-held`) until the review is green, a red review ejects the changes its
+//    findings name, and no green bisection prefix moves `develop`.
+//
+// Every line carries `"tier": "check"` (D8), which the lane's wake (`wake.rs`) and its batches leave out of the lane's own reading.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -73,59 +73,59 @@ pub use carry::EVENT as CARRIED;
 pub(crate) use red::DEVELOP_RED;
 pub use reverts::REVERTS;
 
-/// Every line of the correctness tier carries this as its `tier`.
+// Every line of the correctness tier carries this as its `tier`.
 pub const TIER: &str = "check";
-/// The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
+// The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
 pub const GOAL: &str = "check-tier";
-/// The `why` of a red snapshot's `owed` line.
+// The `why` of a red snapshot's `owed` line.
 pub const RED: &str = "check-red";
-/// A snapshot's red where it puts a task id on a second task line (464 T131): its `run` line's red unit and its `owed` line's `why`.
+// A snapshot's red where it puts a task id on a second task line (464 T131): its `run` line's red unit and its `owed` line's `why`.
 pub const TAKEN: &str = "taken-ids";
-/// THE CHECKS WHOSE RED IS REPORTED, NEVER EJECTED (464 T153): lint-changed's red is named under `reported` on the `run` and `moved`
-/// lines and kept in the attempt file, `develop` moved over it, so the develop-to-main batch's landing gate lints it again and its one
-/// fix-up (461 FR-004) mends it, blocking no builder. The GM for feature 462 (request.md): "any amount of time that we spend fixing
-/// lint errors in the builders affects our task throughput ... Whereas adding more rounds to the lengthier step of having to land
-/// develop branch changes on main is not something that blocks future tasks"; 464 T101 had ejected a lint red at the hand-in.
+// THE CHECKS WHOSE RED IS REPORTED, NEVER EJECTED (464 T153): lint-changed's red is named under `reported` on the `run` and `moved`
+// lines and kept in the attempt file, `develop` moved over it, so the develop-to-main batch's landing gate lints it again and its one
+// fix-up (461 FR-004) mends it, blocking no builder. The GM for feature 462 (request.md): "any amount of time that we spend fixing
+// lint errors in the builders affects our task throughput ... Whereas adding more rounds to the lengthier step of having to land
+// develop branch changes on main is not something that blocks future tasks"; 464 T101 had ejected a lint red at the hand-in.
 pub const REPORTED: [&str; 1] = ["lint-changed"];
-/// The Phase steps of the [`REPORTED`] checks (464 T150): a red snapshot's placement reads none of their lines, so a lint red - the
-/// base's own debt among them (r65, 464 T104, ejected on rust/guard's lint at check-235, 2026-11-30 05:12Z) - charges no change
-/// beside a test red, as it charges none alone.
+// The Phase steps of the [`REPORTED`] checks (464 T150): a red snapshot's placement reads none of their lines, so a lint red - the
+// base's own debt among them (r65, 464 T104, ejected on rust/guard's lint at check-235, 2026-11-30 05:12Z) - charges no change
+// beside a test red, as it charges none alone.
 pub const REPORTED_STEPS: [&str; 1] = ["lint"];
 
-/// What one step reads and calls, handed in so a test drives it.
+// What one step reads and calls, handed in so a test drives it.
 pub struct Tier<'a> {
-    /// The clone's git common directory.
+    // The clone's git common directory.
     pub common: &'a Path,
-    /// Seconds since the epoch.
+    // Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
-    /// `check-tier-wait-s`: the seconds a new tip of `staging` waits before it is frozen.
+    // `check-tier-wait-s`: the seconds a new tip of `staging` waits before it is frozen.
     pub wait_s: f64,
-    /// `check-tier-checks`: the make targets run on a snapshot, in order.
+    // `check-tier-checks`: the make targets run on a snapshot, in order.
     pub checks: &'a [String],
-    /// The tier's tree brought to a commit (`""`: `staging`'s tip), its path: `builder-tree check` in production.
+    // The tier's tree brought to a commit (`""`: `staging`'s tip), its path: `builder-tree check` in production.
     pub tree: &'a dyn Fn(&str) -> Result<PathBuf, String>,
-    /// One check run: `make ... check-tier <target>` in the tree, its output appended to the attempt file; its exit.
+    // One check run: `make ... check-tier <target>` in the tree, its output appended to the attempt file; its exit.
     pub make: &'a dyn Fn(&Path, &str, &Path) -> i32,
-    /// The direct route's push of a commit to main (461 T232, `direct.rs`): [`direct::push`] in production.
+    // The direct route's push of a commit to main (461 T232, `direct.rs`): [`direct::push`] in production.
     pub push: &'a dyn Fn(&Path, &str) -> Result<(), String>,
-    /// The mirror refreshed after a direct push (464 T106's `mirror_refresh`): [`direct::mirror`] in production.
+    // The mirror refreshed after a direct push (464 T106's `mirror_refresh`): [`direct::mirror`] in production.
     pub mirror: &'a dyn Fn(&Path) -> Result<(), String>,
-    /// The tools' refresh started each time the tier moves `develop` (464 T71), given the clone's git common directory: [`tools`] in
-    /// production.
+    // The tools' refresh started each time the tier moves `develop` (464 T71), given the clone's git common directory: [`tools`] in
+    // production.
     pub refresh: &'a dyn Fn(&Path),
-    /// The runner's environment, naming the programs a repair's headless builder is briefed and started with (468 T98,
-    /// `crate::dispatch::builder::tier`): the process's own in production.
+    // The runner's environment, naming the programs a repair's headless builder is briefed and started with (468 T98,
+    // `crate::dispatch::builder::tier`): the process's own in production.
     pub env: &'a dyn Fn(&str) -> Option<String>,
 }
 
-/// The tip of `staging` the tier last saw move, and when: the wait's clock.
+// The tip of `staging` the tier last saw move, and when: the wait's clock.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Seen {
     pub tip: String,
     pub since: f64,
 }
 
-/// A line of the tier's: `tier` first, then `fields`.
+// A line of the tier's: `tier` first, then `fields`.
 pub(crate) fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     let mut v = json!({ "tier": TIER });
     for (k, x) in fields.as_object().into_iter().flatten() {
@@ -134,7 +134,7 @@ pub(crate) fn line(common: &Path, event: &str, fields: &Value) -> Result<(), Str
     log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v)
 }
 
-/// The tier's own lines of the lane's log.
+// The tier's own lines of the lane's log.
 #[must_use]
 pub fn lines(common: &Path) -> Vec<Value> {
     log::read(common)
@@ -143,15 +143,15 @@ pub fn lines(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, or a hold its tier review ended spent
-/// (483 T55, `review.rs`).
+// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, or a hold its tier review ended spent
+// (483 T55, `review.rs`).
 fn ran_red(own: &[Value], sha: &str) -> bool {
     own.iter()
         .any(|l| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0)
         || review::spent_on(own, sha)
 }
 
-/// The first-parent chain `from`..`to`, oldest first.
+// The first-parent chain `from`..`to`, oldest first.
 fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
     crate::lane::git(
         tree,
@@ -168,12 +168,12 @@ fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
     .collect()
 }
 
-/// One step of the correctness tier (the module's doc): true where it ran a snapshot.
-///
-/// # Errors
-///
-/// The tree that could not be brought, main that could not be taken (a tree not clean, a missing ref), `staging` or `develop`
-/// missing, `develop` moved by another writer, or a line that could not be written - each naming it.
+// One step of the correctness tier (the module's doc): true where it ran a snapshot.
+//
+// # Errors
+//
+// The tree that could not be brought, main that could not be taken (a tree not clean, a missing ref), `staging` or `develop`
+// missing, `develop` moved by another writer, or a line that could not be written - each naming it.
 pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     let tree = (t.tree)("")?;
     let _ = crate::lane::git(&tree, &["fetch", "-q", "origin", "main"]);
@@ -256,11 +256,11 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     Ok(true)
 }
 
-/// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150): its repair - the `integrate` entry `why` `main` the taking filed - owed on ONE
-/// line of the tier's through the tier's repair builder ([`crate::dispatch::builder::tier::owe`]), so at `lane-dispatch=runner` its
-/// builder is started headless as a red snapshot's is (468 T98); none where a line of the tier's already names that repair (the
-/// conflict meets every step until the repair lands). 2026-12-04 06:36Z r204 was filed and started by neither runner, the session
-/// briefing it by hand. Its `id` is `take-main-<main>`, no snapshot's: the builder's marker and output file are named by it.
+// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150): its repair - the `integrate` entry `why` `main` the taking filed - owed on ONE
+// line of the tier's through the tier's repair builder ([`crate::dispatch::builder::tier::owe`]), so at `lane-dispatch=runner` its
+// builder is started headless as a red snapshot's is (468 T98); none where a line of the tier's already names that repair (the
+// conflict meets every step until the repair lands). 2026-12-04 06:36Z r204 was filed and started by neither runner, the session
+// briefing it by hand. Its `id` is `take-main-<main>`, no snapshot's: the builder's marker and output file are named by it.
 fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), String> {
     let owed = lines(t.common)
         .iter()
@@ -284,8 +284,8 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
     })
 }
 
-/// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again.
-/// `first`: the blocking hand-in whose prefix `s` is, taken first (468 T44), named on the `snapshot` line as `first`.
+// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again.
+// `first`: the blocking hand-in whose prefix `s` is, taken first (468 T44), named on the `snapshot` line as `first`.
 #[expect(
     clippy::too_many_lines,
     reason = "steps 2 to 4 of one snapshot in their order, each outcome read in place (468 T44)"
@@ -416,13 +416,13 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
     moved_to(t, &tree, (&id, s, d), (minutes, &reported), asked)
 }
 
-/// A GREEN SNAPSHOT'S MOVE (step 4) of snapshot `id` (`s`, over `develop` `d`) in `tree` - its run's `minutes` and `reported` checks
-/// named on the `moved` line - after its checks, or after the tier review it was held for (483 T55, `review.rs`; `reviewed`, the
-/// line's `review` naming it): false, nothing to run again.
-///
-/// # Errors
-///
-/// `develop` moved by another writer, a line that could not be written, the direct route's or the ticks' own.
+// A GREEN SNAPSHOT'S MOVE (step 4) of snapshot `id` (`s`, over `develop` `d`) in `tree` - its run's `minutes` and `reported` checks
+// named on the `moved` line - after its checks, or after the tier review it was held for (483 T55, `review.rs`; `reviewed`, the
+// line's `review` naming it): false, nothing to run again.
+//
+// # Errors
+//
+// `develop` moved by another writer, a line that could not be written, the direct route's or the ticks' own.
 fn moved_to(
     t: &Tier,
     tree: &Path,
@@ -455,9 +455,9 @@ fn moved_to(
     }
 }
 
-/// The production check run (the module's doc, step 3): `make --no-print-directory check-tier <target>` in `tree`, its standard
-/// streams appended to `attempt` after a header line, the caller's make and session variables removed (`runner::run::STRIPPED`).
-/// A make that cannot start is -1.
+// The production check run (the module's doc, step 3): `make --no-print-directory check-tier <target>` in `tree`, its standard
+// streams appended to `attempt` after a header line, the caller's make and session variables removed (`runner::run::STRIPPED`).
+// A make that cannot start is -1.
 #[must_use]
 pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let open = || {
@@ -485,15 +485,15 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
     c.status().map_or(-1, |s| s.code().unwrap_or(-1))
 }
 
-/// THE TOOLS' REFRESH STARTED WHEN `develop` MOVES (464 T71, 464 T62's candidate): `bash <clone>/scripts/hooks/lib/tool-source.sh check
-/// <clone>`, its `tools_check` - the refresh of develop's tip started detached where it is neither the good build's nor the failed
-/// one's, nothing off the staged tiers. Before, the refresh began only at the next gate call in the clone or a runner's query, so a
-/// tooling fix `develop` took waited on some session's next command. The clone's own copy of the script, not the tier's tree's,
-/// which the next snapshot checks out under a running bash. Waited on only for the script's own return (it detaches the build); a
-/// script missing or failing is no stop - the next gate call starts the refresh, as before.
-///
-/// "The clone" is the layout resolver's switch home (463 T068): today's clone, the coordinator's tree in the develop branch layout,
-/// the tree whose `docs/settings/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
+// THE TOOLS' REFRESH STARTED WHEN `develop` MOVES (464 T71, 464 T62's candidate): `bash <clone>/scripts/hooks/lib/tool-source.sh check
+// <clone>`, its `tools_check` - the refresh of develop's tip started detached where it is neither the good build's nor the failed
+// one's, nothing off the staged tiers. Before, the refresh began only at the next gate call in the clone or a runner's query, so a
+// tooling fix `develop` took waited on some session's next command. The clone's own copy of the script, not the tier's tree's,
+// which the next snapshot checks out under a running bash. Waited on only for the script's own return (it detaches the build); a
+// script missing or failing is no stop - the next gate call starts the refresh, as before.
+//
+// "The clone" is the layout resolver's switch home (463 T068): today's clone, the coordinator's tree in the develop branch layout,
+// the tree whose `docs/settings/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
 pub fn tools(common: &Path) {
     let clone = &l7r_shared::layout::Layout::from_common(common).switch_home();
     let null = std::process::Stdio::null;
@@ -507,7 +507,7 @@ pub fn tools(common: &Path) {
         .status();
 }
 
-/// `text` appended to the attempt file `attempt`.
+// `text` appended to the attempt file `attempt`.
 fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
     let wrote = std::fs::OpenOptions::new()
         .append(true)
@@ -516,16 +516,16 @@ fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
     at(attempt, wrote)
 }
 
-/// An I/O result on the lane's file `path`, its error said as the lane says one: `lane: <path>: <error>`.
+// An I/O result on the lane's file `path`, its error said as the lane says one: `lane: <path>: <error>`.
 pub(crate) fn at<T>(path: &Path, r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("lane: {}: {e}", path.display()))
 }
 
-/// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the coordinator's tree, its path.
-///
-/// # Errors
-///
-/// The pool's refusal, as it said it.
+// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the coordinator's tree, its path.
+//
+// # Errors
+//
+// The pool's refusal, as it said it.
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
     // the coordinator's tree (463 T068), as the lane runner's `coordinator_tree` asks the pool from (T050); the pool reads its common
     // directory from either

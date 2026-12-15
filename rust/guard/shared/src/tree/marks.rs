@@ -1,39 +1,39 @@
-//! 467 T18 (462 T140, 451 T140): whether bash may split a word the walk holds, carried in the word itself. `bind` writes a
-//! variable's value into the text before the quotes come off (`quoted::quotes_to_paths` keeps a plain quoted body without them), so
-//! `"$f"` and `$f` reached `py_c`'s argv binding alike, and 451 T89's `may_split` kept HEAD's reading past both: a quoted `"$f"`,
-//! one word in bash, was refused standing in the mirror (ux#2209, bx#54240, measured 2026-11-21). Now a read bash leaves BARE
-//! carries a mark after its value where bash may split it - `SPLITS` for a blank, a value the walk cannot read, or a brace; the
-//! glob itself, for a value cut at one, so `py_c` expands it where the shell stands (a bare `$f` over a glob whose matches hold no
-//! blank is one word: bx#58694, T79's probe #2). A quoted read carries none, and a typed `_` is no blank. The marks are private-use
-//! characters of plane 16 (no command a session types holds one, and `quoted`'s stand-ins are plane 15's); the walk drops them
-//! wherever it reads a place (`substituted`) or shows a segment (`quoted::blanked`, `quoted::shown`).
+// 467 T18 (462 T140, 451 T140): whether bash may split a word the walk holds, carried in the word itself. `bind` writes a
+// variable's value into the text before the quotes come off (`quoted::quotes_to_paths` keeps a plain quoted body without them), so
+// `"$f"` and `$f` reached `py_c`'s argv binding alike, and 451 T89's `may_split` kept HEAD's reading past both: a quoted `"$f"`,
+// one word in bash, was refused standing in the mirror (ux#2209, bx#54240, measured 2026-11-21). Now a read bash leaves BARE
+// carries a mark after its value where bash may split it - `SPLITS` for a blank, a value the walk cannot read, or a brace; the
+// glob itself, for a value cut at one, so `py_c` expands it where the shell stands (a bare `$f` over a glob whose matches hold no
+// blank is one word: bx#58694, T79's probe #2). A quoted read carries none, and a typed `_` is no blank. The marks are private-use
+// characters of plane 16 (no command a session types holds one, and `quoted`'s stand-ins are plane 15's); the walk drops them
+// wherever it reads a place (`substituted`) or shows a segment (`quoted::blanked`, `quoted::shown`).
 
 use std::borrow::Cow;
 
 use super::{expand, Env};
 
-/// The mark of a bare read bash may split, wherever the shell stands.
+// The mark of a bare read bash may split, wherever the shell stands.
 pub(super) const SPLITS: char = '\u{10FFF0}';
-/// The marks a glob travels between, each of its characters `GLOB_BASE` past itself.
+// The marks a glob travels between, each of its characters `GLOB_BASE` past itself.
 const GLOB_OPEN: char = '\u{10FFF1}';
 const GLOB_CLOSE: char = '\u{10FFF2}';
 const GLOB_BASE: u32 = 0x10_0000;
-/// The first character a glob's mark cannot carry: a glob holding one is marked `SPLITS`.
+// The first character a glob's mark cannot carry: a glob holding one is marked `SPLITS`.
 const GLOB_LIMIT: u32 = 0xFFF0;
 
-/// How bash may split a value it expands bare.
+// How bash may split a value it expands bare.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Split {
-    /// Never: no blank, no glob.
+    // Never: no blank, no glob.
     No,
-    /// Perhaps, wherever the shell stands: a blank, a brace, or a value the walk cannot read.
+    // Perhaps, wherever the shell stands: a blank, a brace, or a value the walk cannot read.
     May,
-    /// Where the glob, expanded where the shell stands, matches a name with a blank.
+    // Where the glob, expanded where the shell stands, matches a name with a blank.
     Glob(String),
 }
 
-/// How bash may split this value, as written, where it expands bare: a blank splits it, and a brace is read as not known (a
-/// loop's `{a,b}` is expanded before the loop, never here); a glob splits it where a match holds a blank.
+// How bash may split this value, as written, where it expands bare: a blank splits it, and a brace is read as not known (a
+// loop's `{a,b}` is expanded before the loop, never here); a glob splits it where a match holds a blank.
 pub(super) fn split_of(value: &str) -> Split {
     if value.contains(char::is_whitespace) || value.contains(['{', '}']) {
         Split::May
@@ -44,7 +44,7 @@ pub(super) fn split_of(value: &str) -> Split {
     }
 }
 
-/// The mark a bare read's value carries: none for `Split::No`.
+// The mark a bare read's value carries: none for `Split::No`.
 pub(super) fn mark(split: &Split) -> String {
     match split {
         Split::No => String::new(),
@@ -65,7 +65,7 @@ fn is_mark(c: char) -> bool {
     (GLOB_BASE..=u32::from(GLOB_CLOSE)).contains(&u32::from(c))
 }
 
-/// A word without its marks.
+// A word without its marks.
 pub(super) fn unmarked(word: &str) -> Cow<'_, str> {
     if word.contains(is_mark) {
         Cow::Owned(word.chars().filter(|c| !is_mark(*c)).collect())
@@ -74,7 +74,7 @@ pub(super) fn unmarked(word: &str) -> Cow<'_, str> {
     }
 }
 
-/// Each glob a word's marks carry.
+// Each glob a word's marks carry.
 fn globs(word: &str) -> Vec<String> {
     let (mut out, mut open) = (Vec::new(), None::<String>);
     for c in word.chars() {
@@ -88,8 +88,8 @@ fn globs(word: &str) -> Vec<String> {
     out
 }
 
-/// 467 T18: whether bash may split a word of the command into more than one - a bare read marked `SPLITS`, or one whose glob,
-/// expanded where the shell stands (`eff`), may match a name with a blank (`no_blank_match`).
+// 467 T18: whether bash may split a word of the command into more than one - a bare read marked `SPLITS`, or one whose glob,
+// expanded where the shell stands (`eff`), may match a name with a blank (`no_blank_match`).
 pub(super) fn may_split(word: &str, env: &Env, home: &str, eff: Option<&str>) -> bool {
     word.contains(SPLITS)
         || globs(word)
@@ -97,9 +97,9 @@ pub(super) fn may_split(word: &str, env: &Env, home: &str, eff: Option<&str>) ->
             .any(|g| !no_blank_match(g, env, home, eff))
 }
 
-/// Whether no name the glob matches where the shell stands holds a blank. Only its last part may hold a glob character, its
-/// directory read where the shell stands (unknown: false); a directory that cannot be listed matches nothing, and bash keeps the
-/// glob as written, no blank in it. A `*` or `?` here matches a leading `.` too, which bash's does not: more names, never fewer.
+// Whether no name the glob matches where the shell stands holds a blank. Only its last part may hold a glob character, its
+// directory read where the shell stands (unknown: false); a directory that cannot be listed matches nothing, and bash keeps the
+// glob as written, no blank in it. A `*` or `?` here matches a leading `.` too, which bash's does not: more names, never fewer.
 fn no_blank_match(glob: &str, env: &Env, home: &str, eff: Option<&str>) -> bool {
     let Some(glob) = expand(glob, env, home) else {
         return false;
@@ -130,13 +130,13 @@ fn no_blank_match(glob: &str, env: &Env, home: &str, eff: Option<&str>) -> bool 
     })
 }
 
-/// One piece of a glob: each but `Star` matches one character.
+// One piece of a glob: each but `Star` matches one character.
 #[derive(PartialEq)]
 enum Tok {
     Star,
     Any,
     Lit(char),
-    /// A bracket's ranges, and whether it is negated (`[!...]`, `[^...]`).
+    // A bracket's ranges, and whether it is negated (`[!...]`, `[^...]`).
     Class(Vec<(char, char)>, bool),
 }
 
@@ -167,7 +167,7 @@ fn tokens(glob: &str) -> Vec<Tok> {
     out
 }
 
-/// A bracket's characters as ranges, `a-c` one range.
+// A bracket's characters as ranges, `a-c` one range.
 fn ranges(inside: &[char]) -> Vec<(char, char)> {
     let (mut out, mut k) = (Vec::new(), 0);
     while k < inside.len() {
@@ -193,13 +193,13 @@ fn one(t: &Tok, c: char) -> bool {
     }
 }
 
-/// Whether `name` matches the glob `glob` as bash matches a file name (477 T139: the plan guard's globbed operands).
+// Whether `name` matches the glob `glob` as bash matches a file name (477 T139: the plan guard's globbed operands).
 #[must_use]
 pub fn glob_is(glob: &str, name: &str) -> bool {
     matches(&tokens(glob), &name.chars().collect::<Vec<_>>())
 }
 
-/// Whether a name matches the glob: the last `*` taken back a character at a time, every other piece matching one character.
+// Whether a name matches the glob: the last `*` taken back a character at a time, every other piece matching one character.
 fn matches(pattern: &[Tok], name: &[char]) -> bool {
     let (mut p, mut s, mut star) = (0, 0, None::<(usize, usize)>);
     while s < name.len() {
@@ -270,7 +270,7 @@ mod tests {
         assert_eq!(globs("a\u{10FFF2}b"), Vec::<String>::new()); // a close with nothing open
     }
 
-    /// 467 T18 `GUARD_EDIT_OK`: the glob's blanks read where the shell stands, each way it cannot be read a split.
+    // 467 T18 `GUARD_EDIT_OK`: the glob's blanks read where the shell stands, each way it cannot be read a split.
     #[test]
     fn a_glob_splits_where_a_match_holds_a_blank_or_nothing_is_known() {
         let d = crate::tempdir::TempDir::new("guard-t18-marks");

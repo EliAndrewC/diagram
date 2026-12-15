@@ -1,9 +1,9 @@
-//! The record checks' four helpers, as commands and in process (feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`):
-//! `l7r-gate record quote-verbatim` (`quote_verbatim.py`), `record-prepass` (`record_prepass.py`), `style-prepass` (`style_prepass.py`)
-//! and `source-pages` (`source_pages.py`), each the Python's `main` over the `research` crate's library. The check bundle calls the same
-//! functions in process where it ran them through `scripts/bundle_door.py`'s `run` verb (feature 383 D6), and its residue save calls
-//! [`save_cached`] where that runner's `save_cached` verb ran; both verbs, and `passages`, left the runner with this cut. Here because each
-//! needs `owed`'s `fragments_for` and `bundle` calls them: the commands' dispatch is the `record` crate's.
+// The record checks' four helpers, as commands and in process (feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`):
+// `l7r-gate record quote-verbatim` (`quote_verbatim.py`), `record-prepass` (`record_prepass.py`), `style-prepass` (`style_prepass.py`)
+// and `source-pages` (`source_pages.py`), each the Python's `main` over the `research` crate's library. The check bundle calls the same
+// functions in process where it ran them through `scripts/bundle_door.py`'s `run` verb (feature 383 D6), and its residue save calls
+// [`save_cached`] where that runner's `save_cached` verb ran; both verbs, and `passages`, left the runner with this cut. Here because each
+// needs `owed`'s `fragments_for` and `bundle` calls them: the commands' dispatch is the `record` crate's.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -30,11 +30,11 @@ use crate::record::bundle::py_path;
 use crate::record::leaves::fragments_for;
 use crate::Reply;
 
-/// What a report's default file name may not hold.
+// What a report's default file name may not hold.
 static UNSAFE: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| crate::record::units::re(r"[^A-Za-z0-9.-]+"));
 
-/// The environment `source_pages` reads its ledger's context from: the process's.
+// The environment `source_pages` reads its ledger's context from: the process's.
 #[cfg(not(test))]
 fn env(name: &str) -> String {
     consulted::var(name)
@@ -42,13 +42,13 @@ fn env(name: &str) -> String {
 
 #[cfg(test)]
 thread_local! {
-    /// The tests' environment, each test thread its own and empty unless a test names a variable: the guard this crate builds on is
-    /// compiled without `cfg(test)`, so its own seam reads the shell's (feature 451 T24: an exported `SPECIFY_FEATURE` skipped the
-    /// `.specify/feature.json` path a test meant to reach, and the crate's coverage went red).
+    // The tests' environment, each test thread its own and empty unless a test names a variable: the guard this crate builds on is
+    // compiled without `cfg(test)`, so its own seam reads the shell's (feature 451 T24: an exported `SPECIFY_FEATURE` skipped the
+    // `.specify/feature.json` path a test meant to reach, and the crate's coverage went red).
     pub(crate) static VARS: std::cell::RefCell<std::collections::HashMap<String, String>> = std::cell::RefCell::default();
 }
 
-/// The environment `source_pages` reads its ledger's context from: the test thread's own map.
+// The environment `source_pages` reads its ledger's context from: the test thread's own map.
 #[cfg(test)]
 fn env(name: &str) -> String {
     VARS.with(|v| v.borrow().get(name).cloned().unwrap_or_default())
@@ -62,27 +62,27 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// A refusal the Python raised and did not catch: exit 1, its kind and words on stderr (`ask:449-usage-text`: the traceback unbound).
+// A refusal the Python raised and did not catch: exit 1, its kind and words on stderr (`ask:449-usage-text`: the traceback unbound).
 fn raised(said: String, e: &l7r_gate_research::Error) -> Reply {
     reply(said, format!("{}: {}\n", e.kind, e.message), 1)
 }
 
-/// argparse's own refusal: exit 2, one line naming the command and the complaint (`ask:449-usage-text`).
+// argparse's own refusal: exit 2, one line naming the command and the complaint (`ask:449-usage-text`).
 fn usage(cmd: &str, complaint: &str) -> Reply {
     reply(String::new(), format!("{cmd}: error: {complaint}\n"), 2)
 }
 
-/// The repository a path is in: its top, where `.git` is.
+// The repository a path is in: its top, where `.git` is.
 fn top(at: &Path) -> PathBuf {
     consulted::repo_root(Some(at))
 }
 
-/// The record's blocked lists' tree: the gate's own tree (`L7R_GATE_TREE`), else the repository.
+// The record's blocked lists' tree: the gate's own tree (`L7R_GATE_TREE`), else the repository.
 fn record_dir(root: &Path) -> PathBuf {
     crate::record::repo::tree_of(root).join("research")
 }
 
-/// `numbered`: a question page with its references numbered from 1, and its notes as `<li id="fn-N">`.
+// `numbered`: a question page with its references numbered from 1, and its notes as `<li id="fn-N">`.
 fn numbered(
     reader: &Reader,
     research: &Path,
@@ -101,7 +101,7 @@ fn numbered(
     ))
 }
 
-/// The questions a run names: `q`'s pages, else every page a section or tag holds.
+// The questions a run names: `q`'s pages, else every page a section or tag holds.
 fn files_named(
     q: &str,
     within: &str,
@@ -126,7 +126,7 @@ fn files_named(
         .collect())
 }
 
-/// Where `quote_verbatim` reads a page: the offline copies `--offline` names, else the page cache over the network.
+// Where `quote_verbatim` reads a page: the offline copies `--offline` names, else the page cache over the network.
 fn source_for(offline: &str, cwd: &Path) -> Source {
     if offline.is_empty() {
         let here = top(cwd);
@@ -148,7 +148,7 @@ fn source_for(offline: &str, cwd: &Path) -> Source {
     }
 }
 
-/// `quote_verbatim.main`: each question's report printed, the JSON for quote-check written.
+// `quote_verbatim.main`: each question's report printed, the JSON for quote-check written.
 #[must_use]
 pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
     let specs = [
@@ -253,7 +253,7 @@ pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
     reply(said, String::new(), 0)
 }
 
-/// Where `quote_verbatim`'s JSON goes - `--json`, else the common git dir's `quote-verbatim/<page>.json` - written there.
+// Where `quote_verbatim`'s JSON goes - `--json`, else the common git dir's `quote-verbatim/<page>.json` - written there.
 fn write_report(
     json_arg: &str,
     root_arg: &str,
@@ -276,7 +276,7 @@ fn write_report(
     Ok(out)
 }
 
-/// Where a run's pages come from: the host's page cache over the network, or saved pages by URL hash.
+// Where a run's pages come from: the host's page cache over the network, or saved pages by URL hash.
 enum Source {
     Cached(CachedPages),
     Offline(Pages),
@@ -300,7 +300,7 @@ impl Source {
     }
 }
 
-/// `record_prepass.main`: the listing for record-format, the files to hand the check, and the JSON where asked.
+// `record_prepass.main`: the listing for record-format, the files to hand the check, and the JSON where asked.
 #[must_use]
 pub fn record_prepass(args: &[String], cwd: &Path) -> Reply {
     let specs = [
@@ -396,7 +396,7 @@ pub fn record_prepass(args: &[String], cwd: &Path) -> Reply {
     reply(said, String::new(), 0)
 }
 
-/// `style_prepass.main`: the style guide's mechanical half for the named questions.
+// `style_prepass.main`: the style guide's mechanical half for the named questions.
 #[must_use]
 pub fn style_prepass(args: &[String], cwd: &Path) -> Reply {
     let parsed = match parse_with(args, &[Spec::value("--root")], 1) {
@@ -458,7 +458,7 @@ pub fn style_prepass(args: &[String], cwd: &Path) -> Reply {
     reply(style::report(&fragments, &words, &notes), String::new(), 0)
 }
 
-/// `source_pages.main`'s refusals before any page is read: none given, no reason recorded, or a page already judged.
+// `source_pages.main`'s refusals before any page is read: none given, no reason recorded, or a page already judged.
 fn source_refusal(
     urls: &[String],
     question: &str,
@@ -514,7 +514,7 @@ fn source_refusal(
     Some(reply(String::new(), err, 2))
 }
 
-/// `source_pages.main`: each pointer's page saved, the manifest printed.
+// `source_pages.main`: each pointer's page saved, the manifest printed.
 #[must_use]
 pub fn source_pages(args: &[String], cwd: &Path) -> Reply {
     let specs = [
@@ -619,11 +619,11 @@ pub fn source_pages(args: &[String], cwd: &Path) -> Reply {
     reply(said, String::new(), 0)
 }
 
-/// The check bundle's residue save: `source_pages.save` of `urls` into `out` from the host's page cache only, a page it does not hold
-/// named and never fetched (`bundle_door.save_cached`'s port).
-///
-/// # Errors
-/// What the save refused, as the runner's error was.
+// The check bundle's residue save: `source_pages.save` of `urls` into `out` from the host's page cache only, a page it does not hold
+// named and never fetched (`bundle_door.save_cached`'s port).
+//
+// # Errors
+// What the save refused, as the runner's error was.
 pub fn save_cached(urls: &[String], out: &Path) -> Result<(), String> {
     let here = top(Path::new("."));
     let home = consulted::home(&here);
@@ -641,7 +641,7 @@ pub fn save_cached(urls: &[String], out: &Path) -> Result<(), String> {
         .map_err(|e| format!("{}: {}", e.kind, e.message))
 }
 
-/// What a check bundle's helper printed and its exit, run in process (stdout then stderr, as the runner captured them).
+// What a check bundle's helper printed and its exit, run in process (stdout then stderr, as the runner captured them).
 #[must_use]
 pub fn run(name: &str, args: &[String], root: &Path) -> Option<(i32, String)> {
     let got = match name {

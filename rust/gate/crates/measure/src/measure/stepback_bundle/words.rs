@@ -1,6 +1,6 @@
-//! What the step-back bundle reads of the session transcripts (feature 383, plan D11; feature 449 T120, from `stepback_bundle.py`):
-//! the tools' time by command, the session's own words, and the calls a guard refused. Each reads a record as the Python did: a
-//! `message`, `input` or `content` the Python called `.get` on, or iterated, raises here where it raised there.
+// What the step-back bundle reads of the session transcripts (feature 383, plan D11; feature 449 T120, from `stepback_bundle.py`):
+// the tools' time by command, the session's own words, and the calls a guard refused. Each reads a record as the Python did: a
+// `message`, `input` or `content` the Python called `.get` on, or iterated, raises here where it raised there.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -15,13 +15,13 @@ use super::super::turn_time::{or_map, ts_of};
 
 type Row = Map<String, Value>;
 
-/// The words' cap: about 40,000 characters, the newest kept.
+// The words' cap: about 40,000 characters, the newest kept.
 pub const WORDS_CAP: usize = 40_000;
 const CUT: &str = "[... the hour's earlier words cut to the cap ...]\n";
 
 static LEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^(cd \S+ && |[A-Z_]+=\S+ )+"));
 
-/// `str(value or default)` of a key.
+// `str(value or default)` of a key.
 fn or_text(m: &Row, key: &str, default: &str) -> String {
     m.get(key)
         .filter(|v| truthy(v))
@@ -32,7 +32,7 @@ fn get_str<'a>(m: &'a Row, key: &str) -> Option<&'a str> {
     m.get(key).and_then(Value::as_str)
 }
 
-/// `value or []` walked as Python walks it: the `TypeError` for a truthy value that is no list, object or text.
+// `value or []` walked as Python walks it: the `TypeError` for a truthy value that is no list, object or text.
 fn walk_or_none(value: Option<&Value>) -> Result<Vec<Value>, Raised> {
     match value {
         Some(v) if truthy(v) => py_iter(v),
@@ -40,7 +40,7 @@ fn walk_or_none(value: Option<&Value>) -> Result<Vec<Value>, Raised> {
     }
 }
 
-/// A command's name for the tally: `make <targets>`, else its first program (assignments and a leading `cd` dropped).
+// A command's name for the tally: `make <targets>`, else its first program (assignments and a leading `cd` dropped).
 #[must_use]
 pub fn command_key(cmd: &str) -> String {
     // the targets it RUNS (467 T03: a pattern over the words named 17,992 commands of the transcripts to 2026-12-01 by a heredoc's or
@@ -61,7 +61,7 @@ pub fn command_key(cmd: &str) -> String {
         .to_owned()
 }
 
-/// The main session's tool calls that started in the window: seconds in tools, and per command its seconds, calls and longest call.
+// The main session's tool calls that started in the window: seconds in tools, and per command its seconds, calls and longest call.
 pub struct ToolTime {
     pub total: f64,
     pub spent: Tally<String>,
@@ -69,11 +69,11 @@ pub struct ToolTime {
     pub longest: HashMap<String, (f64, String)>,
 }
 
-/// `tool_time`: each `tool_use` paired with its `tool_result`.
-///
-/// # Errors
-///
-/// A time that is not one, or a message that is no object: the Python's raise.
+// `tool_time`: each `tool_use` paired with its `tool_result`.
+//
+// # Errors
+//
+// A time that is not one, or a message that is no object: the Python's raise.
 pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Raised> {
     let mut start: HashMap<String, (f64, String, String)> = HashMap::new();
     let mut spent: Tally<String> = Tally::default();
@@ -140,11 +140,11 @@ pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Ra
     })
 }
 
-/// The ids of the tool calls a hook refused: their result is an error that opens with the hook's own words.
-///
-/// # Errors
-///
-/// A message that is no object, or content the Python could not iterate.
+// The ids of the tool calls a hook refused: their result is an error that opens with the hook's own words.
+//
+// # Errors
+//
+// A message that is no object, or content the Python could not iterate.
 pub fn refused_calls(records: &[Row]) -> Result<HashSet<String>, Raised> {
     let mut out = HashSet::new();
     for d in records {
@@ -184,7 +184,7 @@ pub fn refused_calls(records: &[Row]) -> Result<HashSet<String>, Raised> {
     Ok(out)
 }
 
-/// One entry of the words for a tool call, or none for a call the words do not name.
+// One entry of the words for a tool call, or none for a call the words do not name.
 fn call_words(b: &Row, stamp: &str, refused: &HashSet<String>) -> Result<Option<String>, Raised> {
     let name = get_str(b, "name");
     if !matches!(name, Some("Bash" | "Edit" | "Write" | "Agent")) {
@@ -233,12 +233,12 @@ fn call_words(b: &Row, stamp: &str, refused: &HashSet<String>) -> Result<Option<
     }))
 }
 
-/// The sessions' own words in the window, in order: replies, commands, edits - never a tool's output; the newest kept. A record
-/// tagged `_sid` is labeled with its session's first 8 characters.
-///
-/// # Errors
-///
-/// A time that is not one, or a message, input or content the Python could not read.
+// The sessions' own words in the window, in order: replies, commands, edits - never a tool's output; the newest kept. A record
+// tagged `_sid` is labeled with its session's first 8 characters.
+//
+// # Errors
+//
+// A time that is not one, or a message, input or content the Python could not read.
 pub fn words(records: &[Row], since: f64, until: f64, cap: usize) -> Result<String, Raised> {
     let mut parts: Vec<String> = Vec::new();
     let refused = refused_calls(records)?;

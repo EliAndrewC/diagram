@@ -1,6 +1,6 @@
-//! The rarer paths of a run (feature 449 T145), one after another on one record until feature 449 T167 cut them into parts, each on a
-//! record of its own: every round with EDITs reads what is owed before and after its blocks, nine git processes a reading, and the one
-//! test took over FR-008's tenth of a second; a part starts from the files as the parts before it left them, written where it needs them.
+// The rarer paths of a run (feature 449 T145), one after another on one record until feature 449 T167 cut them into parts, each on a
+// record of its own: every round with EDITs reads what is owed before and after its blocks, nine git processes a reading, and the one
+// test took over FR-008's tenth of a second; a part starts from the files as the parts before it left them, written where it needs them.
 
 use std::os::unix::fs::PermissionsExt as _;
 
@@ -8,7 +8,7 @@ use l7r_gate_core::record::testkit::{put, record, NOTES, PAGE};
 
 use super::{assemblable, edit, page, run, scratch};
 
-/// A record with an assembled registry.
+// A record with an assembled registry.
 fn assembled(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = record(tag);
     assemblable(&root);

@@ -1,5 +1,5 @@
-//! The checklist tag on scratch trees (479 T07's fixtures). A tag is written through [`tag`], never as a literal, so this file holds
-//! none of its own for the real tree's run to read.
+// The checklist tag on scratch trees (479 T07's fixtures). A tag is written through [`tag`], never as a literal, so this file holds
+// none of its own for the real tree's run to read.
 
 use std::path::Path;
 
@@ -8,12 +8,12 @@ use super::BASELINE;
 use crate::checks::tests::{based, commit, put, repo};
 use crate::checks::Outcome;
 
-/// A checklist's HTML comment naming `words`.
+// A checklist's HTML comment naming `words`.
 fn tag(words: &str) -> String {
     format!("<!-- {}: {words} -->\n", "PROCESS")
 }
 
-/// A baseline row for the checklist at `file`.
+// A baseline row for the checklist at `file`.
 fn row(file: &str) -> String {
     format!("{{\"kind\": \"checklist\", \"file\": \"{file}\"}}\n")
 }
@@ -78,7 +78,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
     );
 }
 
-/// A checklist the walk does not reach has its tag judged as any citation is: an ident with no directory is refused.
+// A checklist the walk does not reach has its tag judged as any citation is: an ident with no directory is refused.
 #[test]
 fn a_tag_outside_the_walk_is_judged_too() {
     let root = repo("pi-checklist-walk");
@@ -147,7 +147,7 @@ fn a_baselined_checklist_passes_and_its_row_goes_once_it_is_tagged_or_gone() {
     assert!(!out.stderr.contains("OTHER_CHECKLIST"), "{}", out.stderr);
 }
 
-/// The baseline only shrinks: a row the merge base's copy lacks is refused; with no baseline at the base, the first one is free.
+// The baseline only shrinks: a row the merge base's copy lacks is refused; with no baseline at the base, the first one is free.
 #[test]
 fn a_row_the_merge_base_lacks_is_refused() {
     let root = repo("pi-checklist-grow");

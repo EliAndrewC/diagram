@@ -1,4 +1,4 @@
-//! The size bar on the .md a change touches (484 T02; spec SC-004's cases, each one test).
+// The size bar on the .md a change touches (484 T02; spec SC-004's cases, each one test).
 
 use std::process::Command;
 
@@ -24,7 +24,7 @@ fn bytes(n: usize) -> String {
     "x".repeat(n)
 }
 
-/// A tree committed and taken as the base: `files` at the base, `origin/main` at HEAD.
+// A tree committed and taken as the base: `files` at the base, `origin/main` at HEAD.
 fn at_base(tag: &str, files: &[(&str, &str)]) -> l7r_shared::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "README.md", "a");
@@ -154,8 +154,8 @@ fn each_file_of_a_rolling_series_is_held_within_the_bar() {
     );
 }
 
-/// 484 T40: two sides each appending within the bar to one ledger part merge by row into a part over it - the last part, or one
-/// the other side already rolled past - which is let through once, up to what two sides within the bar can merge to.
+// 484 T40: two sides each appending within the bar to one ledger part merge by row into a part over it - the last part, or one
+// the other side already rolled past - which is let through once, up to what two sides within the bar can merge to.
 #[test]
 fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
     let rows =
@@ -380,8 +380,8 @@ fn the_check_answers_by_name() {
         .contains("\"tool\": \"check-md-size\""));
 }
 
-/// 484 T08: `make static`'s run judges every tracked .md, touched or not, each held as a change would hold it: an unlisted file
-/// to the bar, a baseline file to its row, a rolling part to what a merge may take it to.
+// 484 T08: `make static`'s run judges every tracked .md, touched or not, each held as a change would hold it: an unlisted file
+// to the bar, a baseline file to its row, a rolling part to what a merge may take it to.
 #[test]
 fn with_all_every_tracked_md_is_judged_touched_or_not() {
     let rows = format!(
@@ -433,8 +433,8 @@ fn with_all_every_tracked_md_is_judged_touched_or_not() {
     );
 }
 
-/// 484 T08: a rolling file already over the bar when the check armed holds to its baseline row - an edit in place (a path sweep)
-/// passes, an append past the row is refused.
+// 484 T08: a rolling file already over the bar when the check armed holds to its baseline row - an edit in place (a path sweep)
+// passes, an append past the row is refused.
 #[test]
 fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     let row = format!(
@@ -464,8 +464,8 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     );
 }
 
-/// lane-345 f416: the tree's own rows declare a feature's tasks.md and plan.md, which `make task-add` appends to - a baselined one
-/// past its row is refused as a rolling series' file whose tool rolls over (477 T328, T330), not told to split (US4 scenario 3).
+// lane-345 f416: the tree's own rows declare a feature's tasks.md and plan.md, which `make task-add` appends to - a baselined one
+// past its row is refused as a rolling series' file whose tool rolls over (477 T328, T330), not told to split (US4 scenario 3).
 #[test]
 fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -507,8 +507,8 @@ fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     assert_eq!(named, 1);
 }
 
-/// A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split` (477 T294); a file of
-/// that name under another folder is named the plain split.
+// A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split` (477 T294); a file of
+// that name under another folder is named the plain split.
 #[test]
 fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     let row = format!(
@@ -534,9 +534,9 @@ fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     assert!(refused.contains(plain), "{refused}");
 }
 
-/// RED FIRST (477 T521): the tree's own rows declare a plan's parts a rolling series, its roll-over the hand-in's and `make
-/// plan-split`'s - a part a section was appended to past the bar is refused naming that roll-over, not told to split by topic; a
-/// part's merge overflow let through once as any rolling file's.
+// RED FIRST (477 T521): the tree's own rows declare a plan's parts a rolling series, its roll-over the hand-in's and `make
+// plan-split`'s - a part a section was appended to past the bar is refused naming that roll-over, not told to split by topic; a
+// part's merge overflow let through once as any rolling file's.
 #[test]
 fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

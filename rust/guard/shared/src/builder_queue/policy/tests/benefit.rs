@@ -1,11 +1,11 @@
-//! 461 T220: performance work ranks by its expected benefit (the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
-//! performance tasks according to how important they are, i.e. how much benefit they are expected to grant?") - a `[benefit: <n>
-//! min/day, <source>]` or `[benefit: <n> turns/day, <source>]` field on the task's line, the larger first, an unestimated task after
-//! every estimated one, then the order the ranking had before.
+// 461 T220: performance work ranks by its expected benefit (the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
+// performance tasks according to how important they are, i.e. how much benefit they are expected to grant?") - a `[benefit: <n>
+// min/day, <source>]` or `[benefit: <n> turns/day, <source>]` field on the task's line, the larger first, an unestimated task after
+// every estimated one, then the order the ranking had before.
 
 use super::*;
 
-/// The 2026-11-29/30 case in small: a cheap pass filed first, a lane stall's fix filed later; the stall's fix is the pick.
+// The 2026-11-29/30 case in small: a cheap pass filed first, a lane stall's fix filed later; the stall's fix is the pick.
 #[test]
 fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_estimated_one() {
     let (_dir, clone) = world("benefit", "");
@@ -28,7 +28,7 @@ fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_est
     );
 }
 
-/// The field read: both units, a turn at `MINUTES_PER_TURN`; each malformed form, and `unknown`, is no estimate.
+// The field read: both units, a turn at `MINUTES_PER_TURN`; each malformed form, and `unknown`, is no estimate.
 #[test]
 fn the_field_is_read_in_both_units_and_anything_else_is_unestimated() {
     use super::super::benefit::{of, tagged, value, MINUTES_PER_TURN, UNKNOWN};
@@ -96,8 +96,8 @@ fn the_field_is_read_in_both_units_and_anything_else_is_unestimated() {
     );
 }
 
-/// In the pure ranking: the larger benefit first within the perf class, said in its why; a benefit outside the class ranks nothing;
-/// a brief for the lesser estimate while the greater stands departs from the policy.
+// In the pure ranking: the larger benefit first within the perf class, said in its why; a benefit outside the class ranks nothing;
+// a brief for the lesser estimate while the greater stands departs from the policy.
 #[test]
 fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     let with = |task: &str, b: Option<u64>, perf: bool| Work {
@@ -149,7 +149,7 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     );
 }
 
-/// 464 T155: a work's benefit is its titles' largest, with its words; none where no title carries one.
+// 464 T155: a work's benefit is its titles' largest, with its words; none where no title carries one.
 #[test]
 fn a_work_s_benefit_is_the_largest_of_its_titles() {
     let (small, large) = (

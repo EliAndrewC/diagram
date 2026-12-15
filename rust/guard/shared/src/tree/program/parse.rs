@@ -1,17 +1,17 @@
-//! The parse of a Python program on its mask: its statements, roots, functions and the places each builds from its parameter,
-//! its writes and their receivers (451 T110; split out of `program.rs` by 451 T118, file-scale's 1,000-line bar).
+// The parse of a Python program on its mask: its statements, roots, functions and the places each builds from its parameter,
+// its writes and their receivers (451 T110; split out of `program.rs` by 451 T118, file-scale's 1,000-line bar).
 
 use super::literal_at;
 
-/// One piece of a path a function builds: a literal's text (the root's, or one the program spells) or the parameter.
+// One piece of a path a function builds: a literal's text (the root's, or one the program spells) or the parameter.
 #[derive(Clone)]
 pub(super) enum Part {
     Text(String),
     Param,
 }
 
-/// How a function builds the path it writes from its parameter: its parts, concatenated (`+`, an f-string) or joined as a path (`/`,
-/// `os.path.join`, `Path(a, b)`: a part starting with `/` restarts it).
+// How a function builds the path it writes from its parameter: its parts, concatenated (`+`, an f-string) or joined as a path (`/`,
+// `os.path.join`, `Path(a, b)`: a part starting with `/` restarts it).
 #[derive(Clone)]
 pub(super) struct Place {
     pub(super) slash: bool,
@@ -19,7 +19,7 @@ pub(super) struct Place {
 }
 
 impl Place {
-    /// The path, the parameter bound to the call's literal `lit`.
+    // The path, the parameter bound to the call's literal `lit`.
     pub(super) fn with(&self, lit: &str) -> String {
         let mut out = String::new();
         for part in &self.parts {
@@ -38,35 +38,35 @@ impl Place {
     }
 }
 
-/// A function the program defines: its name, each parameter a call can bind (its name and its position, `None` keyword-only), and the
-/// span of its body.
+// A function the program defines: its name, each parameter a call can bind (its name and its position, `None` keyword-only), and the
+// span of its body.
 pub(super) struct Def<'a> {
     pub(super) name: &'a str,
     pub(super) params: Vec<(&'a str, Option<usize>)>,
     pub(super) body: (usize, usize),
 }
 
-/// A program read for its functions: its text (`without_text`'s copy), the same with each string's content `~` and each comment
-/// blank (`mask`), and its roots - each top-level name bound once, to a literal, and that literal.
+// A program read for its functions: its text (`without_text`'s copy), the same with each string's content `~` and each comment
+// blank (`mask`), and its roots - each top-level name bound once, to a literal, and that literal.
 pub(super) struct Program<'a> {
     pub(super) text: &'a str,
     pub(super) mask: String,
     pub(super) roots: Vec<(&'a str, &'a str)>,
 }
 
-/// Whether `c` can be in a Python name.
+// Whether `c` can be in a Python name.
 pub(super) fn word(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// Whether `s` is a Python name.
+// Whether `s` is a Python name.
 pub(super) fn name(s: &str) -> bool {
     s.chars().next().is_some_and(|c| !c.is_numeric()) && s.chars().all(word)
 }
 
-/// The program byte for byte with each string's content `~` and each comment blank, so its brackets, commas, `def`s and calls are
-/// its code's alone (a parenthesis or a `def` inside a string or a comment is neither; gate-write's `masked`, read here as plain code):
-/// quotes single, double and triple, a backslash's escape, and a single-quoted string the line ends before it closes.
+// The program byte for byte with each string's content `~` and each comment blank, so its brackets, commas, `def`s and calls are
+// its code's alone (a parenthesis or a `def` inside a string or a comment is neither; gate-write's `masked`, read here as plain code):
+// quotes single, double and triple, a backslash's escape, and a single-quoted string the line ends before it closes.
 pub(super) fn mask(body: &str) -> String {
     let b = body.as_bytes();
     let mut out = b.to_vec();
@@ -103,7 +103,7 @@ pub(super) fn mask(body: &str) -> String {
     String::from_utf8(out).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// The index of the bracket closing the one at `open`.
+// The index of the bracket closing the one at `open`.
 pub(super) fn closing(mask: &str, open: usize) -> Option<usize> {
     let mut depth = 0;
     for (i, c) in mask.bytes().enumerate().skip(open) {
@@ -121,7 +121,7 @@ pub(super) fn closing(mask: &str, open: usize) -> Option<usize> {
     None
 }
 
-/// The spans of `mask[from..to]` between its `sep` bytes outside brackets.
+// The spans of `mask[from..to]` between its `sep` bytes outside brackets.
 pub(super) fn split(mask: &str, (from, to): (usize, usize), sep: &[u8]) -> Vec<(usize, usize)> {
     let (mut out, mut depth, mut at) = (Vec::new(), 0, from);
     for (i, c) in mask.bytes().enumerate().take(to).skip(from) {
@@ -139,15 +139,15 @@ pub(super) fn split(mask: &str, (from, to): (usize, usize), sep: &[u8]) -> Vec<(
     out
 }
 
-/// Whether a statement starting at `s` stands at the program's top level: its line starts unindented, so one after a `;` on such
-/// a line counts as one at the line's start (467 T34: `python3 -c "import sys; r = ...; ..."` binds its root after a `;`; before it
-/// only a statement at a line's start did), and one indented under a block never does.
+// Whether a statement starting at `s` stands at the program's top level: its line starts unindented, so one after a `;` on such
+// a line counts as one at the line's start (467 T34: `python3 -c "import sys; r = ...; ..."` binds its root after a `;`; before it
+// only a statement at a line's start did), and one indented under a block never does.
 pub(super) fn top_level(text: &str, s: usize) -> bool {
     let line = text[..s].rfind('\n').map_or(0, |i| i + 1);
     !text[line..].starts_with([' ', '\t'])
 }
 
-/// The span with the whitespace at its ends dropped, read on the mask, so a comment ends a statement as a blank does.
+// The span with the whitespace at its ends dropped, read on the mask, so a comment ends a statement as a blank does.
 pub(super) fn trimmed(text: &str, (from, to): (usize, usize)) -> (usize, usize) {
     let s = &text[from..to];
     let start = from + (s.len() - s.trim_start().len());
@@ -177,7 +177,7 @@ impl<'a> Program<'a> {
         p
     }
 
-    /// The statements of a span: its pieces between newlines and `;`, outside brackets, each trimmed, none empty.
+    // The statements of a span: its pieces between newlines and `;`, outside brackets, each trimmed, none empty.
     pub(super) fn statements(&self, span: (usize, usize)) -> Vec<(usize, usize)> {
         split(&self.mask, span, b"\n;")
             .into_iter()
@@ -186,7 +186,7 @@ impl<'a> Program<'a> {
             .collect()
     }
 
-    /// `NAME = <rhs>`: the name and the span of what it is bound to.
+    // `NAME = <rhs>`: the name and the span of what it is bound to.
     pub(super) fn assigned(&self, (s, e): (usize, usize)) -> Option<(&'a str, (usize, usize))> {
         let eq = s + self.mask[s..e].find('=')?;
         let n = self.text[s..eq].trim_end();
@@ -194,13 +194,13 @@ impl<'a> Program<'a> {
             .then(|| (n, trimmed(&self.mask, (eq + 1, e))))
     }
 
-    /// The literal a span is, whole (a quote, a path's characters, the same quote).
+    // The literal a span is, whole (a quote, a path's characters, the same quote).
     pub(super) fn literal(&self, (s, e): (usize, usize)) -> Option<&'a str> {
         let t = &self.text[s..e];
         (literal_at(t) == Some(t.len())).then(|| &t[1..t.len() - 1])
     }
 
-    /// The arguments of a span that is wholly a call of one of `callees`.
+    // The arguments of a span that is wholly a call of one of `callees`.
     pub(super) fn call(
         &self,
         (s, e): (usize, usize),
@@ -216,8 +216,8 @@ impl<'a> Program<'a> {
         })
     }
 
-    /// How many times `n` is bound in a span: assigned (`n =`, `n +=`, `n :=`; a keyword argument `n=` too, failing open), or named
-    /// after `def`, `class`, `for`, `as`, `import`, `global` or `nonlocal`.
+    // How many times `n` is bound in a span: assigned (`n =`, `n +=`, `n :=`; a keyword argument `n=` too, failing open), or named
+    // after `def`, `class`, `for`, `as`, `import`, `global` or `nonlocal`.
     pub(super) fn binds(&self, (from, to): (usize, usize), n: &str) -> usize {
         self.mask[from..to]
             .match_indices(n)
@@ -238,8 +238,8 @@ impl<'a> Program<'a> {
             .count()
     }
 
-    /// The functions the program defines once (`def NAME(..):` beginning a line), each with its parameters and its body: the rest of
-    /// its line, or the lines indented past it.
+    // The functions the program defines once (`def NAME(..):` beginning a line), each with its parameters and its body: the rest of
+    // its line, or the lines indented past it.
     pub(super) fn defs(&self) -> Vec<Def<'a>> {
         let mut out = Vec::new();
         for (s, e) in self.statements((0, self.text.len())) {
@@ -286,8 +286,8 @@ impl<'a> Program<'a> {
         out
     }
 
-    /// A def's body: the rest of its line past the colon if it holds code (its `;`s' statements too), else every line after it indented
-    /// past the def's own.
+    // A def's body: the rest of its line past the colon if it holds code (its `;`s' statements too), else every line after it indented
+    // past the def's own.
     pub(super) fn body_of(&self, s: usize, colon: usize) -> (usize, usize) {
         let eol = split(&self.mask, (colon + 1, self.text.len()), b"\n")[0].1;
         if !self.mask[colon + 1..eol].trim().is_empty() {
@@ -308,9 +308,9 @@ impl<'a> Program<'a> {
         (eol, end)
     }
 
-    /// Each place `def` writes its parameter `param`: each write in its body whose path is the parameter joined onto a root, the
-    /// parameter as given (`bare`: 467 T01, window#172's `def edit(p): open(p, 'w')`), or a name the body binds once to either. A
-    /// parameter the body rebinds counts only as the name of its one join.
+    // Each place `def` writes its parameter `param`: each write in its body whose path is the parameter joined onto a root, the
+    // parameter as given (`bare`: 467 T01, window#172's `def edit(p): open(p, 'w')`), or a name the body binds once to either. A
+    // parameter the body rebinds counts only as the name of its one join.
     pub(super) fn places(&self, def: &Def, param: &str) -> Vec<Place> {
         let rebound = self.binds(def.body, param) > 0;
         let mut names: Vec<(&str, Place)> = Vec::new();
@@ -345,7 +345,7 @@ impl<'a> Program<'a> {
         out
     }
 
-    /// A span trimmed, each pair of parentheses around the whole of it dropped: `( (n) )` is `n`.
+    // A span trimmed, each pair of parentheses around the whole of it dropped: `( (n) )` is `n`.
     pub(super) fn unparenthesized(&self, span: (usize, usize)) -> (usize, usize) {
         let (s, e) = trimmed(&self.mask, span);
         if self.mask[s..e].starts_with('(') && closing(&self.mask, s) == Some(e - 1) {
@@ -354,9 +354,9 @@ impl<'a> Program<'a> {
         (s, e)
     }
 
-    /// The parameter as given, the whole span - `P`, `(P)`, `Path(P)` or `pathlib.Path(P)`: the call's literal is the path written,
-    /// where the program stands (467 T01; T93's 45 such literals in 16 commands, `open(p, 'w')` 36 and `p.write_text(` 9, measured
-    /// 2026-11-21 by 462 T49's plan section).
+    // The parameter as given, the whole span - `P`, `(P)`, `Path(P)` or `pathlib.Path(P)`: the call's literal is the path written,
+    // where the program stands (467 T01; T93's 45 such literals in 16 commands, `open(p, 'w')` 36 and `p.write_text(` 9, measured
+    // 2026-11-21 by 462 T49's plan section).
     pub(super) fn bare(&self, span: (usize, usize), param: &str) -> Option<Place> {
         let (s, e) = trimmed(&self.mask, span);
         if &self.text[s..e] == param {
@@ -374,10 +374,10 @@ impl<'a> Program<'a> {
         }
     }
 
-    /// Each write whose path joins a root and literals alone, no parameter (`open(root+'x.rs', 'w')`): where its path starts, and the
-    /// path. The literal's own reading drops it as a tail on a base it cannot see (`joined_on`), so here is where `placed` names it.
-    /// A name the program binds once to such a join, and no parameter's, stands for it (`p = root + 'x.rs'; open(p, 'w')`: 18 writes
-    /// in 8 of the session's commands, 0 of T93's, measured 2026-11-21, `/tmp/t110/scripts/toplevel-named.py`).
+    // Each write whose path joins a root and literals alone, no parameter (`open(root+'x.rs', 'w')`): where its path starts, and the
+    // path. The literal's own reading drops it as a tail on a base it cannot see (`joined_on`), so here is where `placed` names it.
+    // A name the program binds once to such a join, and no parameter's, stands for it (`p = root + 'x.rs'; open(p, 'w')`: 18 writes
+    // in 8 of the session's commands, 0 of T93's, measured 2026-11-21, `/tmp/t110/scripts/toplevel-named.py`).
     pub(super) fn constants(&self, shadow: &[(&str, Option<usize>)]) -> Vec<(usize, String)> {
         let all = (0, self.text.len());
         let mut names: Vec<(&str, Place)> = Vec::new();
@@ -404,7 +404,7 @@ impl<'a> Program<'a> {
         out
     }
 
-    /// The span of each path a write in `span` writes: `open(X, <w, a or x>)`, `X.write_text(`, `X.write_bytes(`.
+    // The span of each path a write in `span` writes: `open(X, <w, a or x>)`, `X.write_text(`, `X.write_bytes(`.
     pub(super) fn writes(&self, span: (usize, usize)) -> Vec<(usize, usize)> {
         let m = &self.mask[span.0..span.1];
         let mut out = Vec::new();
@@ -440,7 +440,7 @@ impl<'a> Program<'a> {
         out
     }
 
-    /// What a method is called on, ending at `dot`: a name, a parenthesized expression, or a call of `Path` - none for another call.
+    // What a method is called on, ending at `dot`: a name, a parenthesized expression, or a call of `Path` - none for another call.
     pub(super) fn receiver(&self, dot: usize) -> Option<(usize, usize)> {
         let end = self.mask[..dot].trim_end().len();
         if self.mask[..end].ends_with(')') {
@@ -466,8 +466,8 @@ impl<'a> Program<'a> {
         (start < end && !self.mask[..start].ends_with('.')).then_some((start, end))
     }
 
-    /// The place a span builds from `param` (none: from no parameter) and a root: a join of operands, one the parameter where there is
-    /// one, and one or more a root or a literal. `shadow` holds the parameters whose names are no root's here.
+    // The place a span builds from `param` (none: from no parameter) and a root: a join of operands, one the parameter where there is
+    // one, and one or more a root or a literal. `shadow` holds the parameters whose names are no root's here.
     pub(super) fn join(
         &self,
         span: (usize, usize),
@@ -504,7 +504,7 @@ impl<'a> Program<'a> {
         Self::valid(Place { slash, parts }, param.is_some())
     }
 
-    /// A place of two parts or more, one of them the parameter where there is one (`param`), else none.
+    // A place of two parts or more, one of them the parameter where there is one (`param`), else none.
     pub(super) fn valid(place: Place, param: bool) -> Option<Place> {
         let params = place
             .parts
@@ -514,7 +514,7 @@ impl<'a> Program<'a> {
         (params == usize::from(param) && place.parts.len() > 1).then_some(place)
     }
 
-    /// One operand of a join: the parameter, a root (no parameter in `shadow` of its name), a literal, or `Path(` one of them `)`.
+    // One operand of a join: the parameter, a root (no parameter in `shadow` of its name), a literal, or `Path(` one of them `)`.
     pub(super) fn operand(
         &self,
         span: (usize, usize),
@@ -538,7 +538,7 @@ impl<'a> Program<'a> {
         }
     }
 
-    /// The literal a root name is bound to, where no parameter in `shadow` has that name.
+    // The literal a root name is bound to, where no parameter in `shadow` has that name.
     pub(super) fn root(&self, n: &str, shadow: &[(&str, Option<usize>)]) -> Option<&'a str> {
         let shadowed = shadow.iter().any(|(p, _)| *p == n);
         self.roots
@@ -547,7 +547,7 @@ impl<'a> Program<'a> {
             .map(|(_, v)| *v)
     }
 
-    /// An f-string the span wholly is, each placeholder a bare name - the parameter or a root - and its text between: a concatenation.
+    // An f-string the span wholly is, each placeholder a bare name - the parameter or a root - and its text between: a concatenation.
     pub(super) fn fstring(
         &self,
         (s, e): (usize, usize),
@@ -597,8 +597,8 @@ impl<'a> Program<'a> {
         )
     }
 
-    /// Each call of the function `f` that hands its parameter `param` (at `pos`, or by keyword) a literal: the literal's start and the
-    /// path `place` builds from it.
+    // Each call of the function `f` that hands its parameter `param` (at `pos`, or by keyword) a literal: the literal's start and the
+    // path `place` builds from it.
     pub(super) fn calls(
         &self,
         f: &str,

@@ -1,4 +1,4 @@
-//! The page cache (feature 449 T145; the saved forms `sources.py`'s `wrapped` and `parts` on the same text, 2026-11-16).
+// The page cache (feature 449 T145; the saved forms `sources.py`'s `wrapped` and `parts` on the same text, 2026-11-16).
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
@@ -179,7 +179,7 @@ fn the_archive_behind_a_page() {
     assert!(archived_text("https://none.org", &d.join("root"), &d.join("store")).is_none());
 }
 
-/// One canned answer: the content type and body, or the failure.
+// One canned answer: the content type and body, or the failure.
 type Answer = Result<(&'static str, &'static [u8]), &'static str>;
 
 struct Answers(Vec<(&'static str, Answer)>);
@@ -271,8 +271,8 @@ fn the_cache_before_the_network_and_the_archive_behind_it() {
     assert!(!refresh_wanted());
 }
 
-/// A host's bot-check page (an Anubis challenge, 449 T345: journals.openedition.org served one for tajima-2007-night-soil) is not the
-/// page: a cached one is passed over, a fetched one is never stored, and the archive's capture is read behind it.
+// A host's bot-check page (an Anubis challenge, 449 T345: journals.openedition.org served one for tajima-2007-night-soil) is not the
+// page: a cached one is passed over, a fetched one is never stored, and the archive's capture is read behind it.
 #[test]
 fn a_bot_check_page_is_not_the_page_and_the_archive_is_read_behind_it() {
     const ANUBIS: &[u8] = b"<p>Loading... Anubis could not load its JavaScript. This site uses Anubis, a tool which filters out harmful bots. We\xe2\x80\x99re currently verifying that you\xe2\x80\x99re not a robot.</p>";

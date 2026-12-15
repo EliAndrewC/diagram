@@ -1,5 +1,5 @@
-//! The triage bundle over each kind of change: a page's new, changed and removed blocks (from the kept snapshot, from the history, or
-//! lost), a section's, a unit's diff; its reply recorded; a reply's outside rows filed.
+// The triage bundle over each kind of change: a page's new, changed and removed blocks (from the kept snapshot, from the history, or
+// lost), a section's, a unit's diff; its reply recorded; a reply's outside rows filed.
 
 use std::collections::{HashMap, HashSet};
 
@@ -10,8 +10,8 @@ use crate::claims::index::{current, load_map};
 use crate::claims::tests::{commit_as_origin, fixture, record_all, write_recorded};
 use crate::record::testkit::{commit, git, put};
 
-/// The fixture recorded, then a page, a section and three units changed, and the index and snapshots as a
-/// triage reads them: (root, index, store).
+// The fixture recorded, then a page, a section and three units changed, and the index and snapshots as a
+// triage reads them: (root, index, store).
 fn changed_everything() -> (
     l7r_shared::tempdir::TempDir,
     Map<String, Value>,
@@ -142,8 +142,8 @@ fn each_kind_of_change_is_shown_and_its_reply_recorded() {
     assert_eq!(new["rust/phases/src/lib.rs::GAP#gap"]["triage"], "touched");
 }
 
-/// Feature 451 T185: a split of a cited page - a block moved verbatim to the page its pointer names - shows neither the moved block as
-/// removed nor the pointer as new.
+// Feature 451 T185: a split of a cited page - a block moved verbatim to the page its pointer names - shows neither the moved block as
+// removed nor the pointer as new.
 #[test]
 fn a_split_of_a_cited_page_shows_no_removal_and_no_pointer() {
     let (root, ix, store) = changed_everything();
@@ -243,8 +243,8 @@ fn a_reply_s_lines_are_vetted_and_its_outside_rows_filed() {
     assert!(warned.is_empty());
 }
 
-/// A DRIFTED line is recorded only with its fix named, the claim or the code (constitution XIV v2.36.0, feature 449 T196): a drift
-/// with no visible effect is fixed by restating the claim, so the check must say which side moves.
+// A DRIFTED line is recorded only with its fix named, the claim or the code (constitution XIV v2.36.0, feature 449 T196): a drift
+// with no visible effect is fixed by restating the claim, so the check must say which side moves.
 #[test]
 fn a_drifted_line_without_its_fix_is_refused_with_the_form() {
     let root = fixture("claims-triage-fix");
@@ -263,7 +263,7 @@ fn a_drifted_line_without_its_fix_is_refused_with_the_form() {
     assert!(warned.contains("a DRIFTED note's `fix: claim` or `fix: code`"));
 }
 
-/// The fixture recorded and committed as origin/main, the index's GAP row resting on no block: (root, index, store).
+// The fixture recorded and committed as origin/main, the index's GAP row resting on no block: (root, index, store).
 fn recorded() -> (
     l7r_shared::tempdir::TempDir,
     Map<String, Value>,
@@ -304,8 +304,8 @@ fn manifest_of(
     std::fs::read_to_string(m).unwrap()
 }
 
-/// Feature 451 T191: an addition alone owes no claim its triage - none of these states a single case a new block could falsify - so
-/// both are cleared by the tool and the MANIFEST names neither.
+// Feature 451 T191: an addition alone owes no claim its triage - none of these states a single case a new block could falsify - so
+// both are cleared by the tool and the MANIFEST names neither.
 #[test]
 fn a_change_that_only_adds_is_cleared_by_the_tool() {
     let (root, ix, store) = recorded();
@@ -325,7 +325,7 @@ fn a_change_that_only_adds_is_cleared_by_the_tool() {
     assert_eq!(cleared_of(&root), keys);
 }
 
-/// The keys a triage bundle at `root/t` cleared by the tool.
+// The keys a triage bundle at `root/t` cleared by the tool.
 fn cleared_of(root: &std::path::Path) -> Vec<String> {
     let data: Value =
         serde_json::from_str(&std::fs::read_to_string(root.join("t/triage.json")).unwrap())
@@ -400,8 +400,8 @@ fn a_change_that_only_removes_shows_none_new_and_a_lost_block_owes_in_full() {
     assert!(text.contains("New or changed blocks:\n\n(none)\n\nRemoved blocks (no longer on the page):\n\n> A second block.\n"));
 }
 
-/// Feature 451 T191: with no kept text of the page as it was checked, an added block counts as a new finding - here none the claim's
-/// single case meets, so the addition is cleared.
+// Feature 451 T191: with no kept text of the page as it was checked, an added block counts as a new finding - here none the claim's
+// single case meets, so the addition is cleared.
 #[test]
 fn with_no_kept_text_an_added_block_counts_as_a_finding() {
     let (root, ix, store) = recorded();
@@ -412,8 +412,8 @@ fn with_no_kept_text_an_added_block_counts_as_a_finding() {
     assert_eq!(cleared_of(&root), ["rust/phases/src/lib.rs::GAP#gap"]);
 }
 
-/// Feature 451 T191, red on 604541c046: a link, emphasis, code-tick or note-marker edit of a section or a cited page is cleared by the
-/// tool (T186's clears, shared), no agent.
+// Feature 451 T191, red on 604541c046: a link, emphasis, code-tick or note-marker edit of a section or a cited page is cleared by the
+// tool (T186's clears, shared), no agent.
 #[test]
 fn a_markup_link_tick_or_marker_edit_is_cleared_by_the_tool() {
     let (root, ix, store) = recorded();
@@ -435,9 +435,9 @@ fn a_markup_link_tick_or_marker_edit_is_cleared_by_the_tool() {
     assert_eq!(cleared_of(&root), keys);
 }
 
-/// Feature 451 T191: a rewritten block goes to the agent for the claim that repeats a three-word run over its changed words, on either
-/// side of the rewrite (`gap`'s "kept 12 ft", `wall height`'s "wall height 12 ft"), shown paired; the claims citing the same text that
-/// do not are cleared by the tool.
+// Feature 451 T191: a rewritten block goes to the agent for the claim that repeats a three-word run over its changed words, on either
+// side of the rewrite (`gap`'s "kept 12 ft", `wall height`'s "wall height 12 ft"), shown paired; the claims citing the same text that
+// do not are cleared by the tool.
 #[test]
 fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() {
     let (root, ix, store) = recorded();
@@ -476,7 +476,7 @@ fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() 
     );
 }
 
-/// Feature 451 T191: a cleared claim recorded as a triage clears it, at the text as it stands, saying the tool cleared it.
+// Feature 451 T191: a cleared claim recorded as a triage clears it, at the text as it stands, saying the tool cleared it.
 #[test]
 fn a_claim_the_tool_cleared_is_recorded_cleared() {
     let ix: Map<String, Value> =
@@ -492,8 +492,8 @@ fn a_claim_the_tool_cleared_is_recorded_cleared() {
     );
 }
 
-/// 451 T196, the fixtures T184's split of 0059 to 0333 is shaped like: `0001-gap.html`'s rested-on block moved to `0003-moved.html`,
-/// a pointer left in its place, with `moved` as the block on the target (verbatim, or edited).
+// 451 T196, the fixtures T184's split of 0059 to 0333 is shaped like: `0001-gap.html`'s rested-on block moved to `0003-moved.html`,
+// a pointer left in its place, with `moved` as the block on the target (verbatim, or edited).
 fn split(root: &std::path::Path, moved: &str) {
     put(root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>A second block.</p>\n<p>Now at <a class=\"moved\" href=\"0003-moved.html\">Moved</a>.</p>\n");
     put(
@@ -511,8 +511,8 @@ fn owed_now(root: &std::path::Path) -> Vec<(String, String)> {
     crate::claims::index::owed(&cur, &ix, Some(&q), Some(&store)).unwrap()
 }
 
-/// 451 T196: a claim reads the pages its cited page's pointers reach. A pure split owes it a triage, not a full round (its rest stands
-/// verbatim on the target; the target is new to it); its bundle reads the target; once checked there, an edit of the target re-owes it.
+// 451 T196: a claim reads the pages its cited page's pointers reach. A pure split owes it a triage, not a full round (its rest stands
+// verbatim on the target; the target is new to it); its bundle reads the target; once checked there, an edit of the target re-owes it.
 #[test]
 fn a_claim_follows_its_page_s_pointers() {
     let root = fixture("claims-follow");
@@ -557,8 +557,8 @@ fn a_claim_follows_its_page_s_pointers() {
     assert_eq!(super::super::bundle::follow_names(&names, &q), names);
 }
 
-/// 451 T196, T194's for the claims: a block moved with an edit to a page the pointers reach is shown as moved, with its diff, never
-/// as removed.
+// 451 T196, T194's for the claims: a block moved with an edit to a page the pointers reach is shown as moved, with its diff, never
+// as removed.
 #[test]
 fn a_block_moved_with_an_edit_is_shown_moved_with_its_diff() {
     let root = crate::claims::tests::fixture_with("claims-moved-edited", &|r| {
@@ -573,8 +573,8 @@ fn a_block_moved_with_an_edit_is_shown_moved_with_its_diff() {
     assert!(moved && !text.contains("Removed blocks"), "{text}");
 }
 
-/// 451 T196: a pure split owes no dispatch - its claims, every rest standing verbatim on the page the pointer reaches, are cleared by
-/// `claims triage` mechanically (feature 432) and recorded reading the target.
+// 451 T196: a pure split owes no dispatch - its claims, every rest standing verbatim on the page the pointer reaches, are cleared by
+// `claims triage` mechanically (feature 432) and recorded reading the target.
 #[test]
 fn a_pure_split_is_cleared_without_a_dispatch() {
     let root = fixture("claims-pure-split");
@@ -593,10 +593,10 @@ fn a_pure_split_is_cleared_without_a_dispatch() {
         .is_some());
 }
 
-/// Feature 451 T211 (the cascade test's 22 forced claims): a section claim recorded with its class word, then made to name its item
-/// (T192's `#item` anchor, the class kept), has the code it was judged at - `claims-owed` reads it so (T204) - and the triage reads it
-/// the same: its own line in the section's diff is no code change, so a visible edit elsewhere in its section forces nothing, and an
-/// edit no claim repeats is cleared by the tool.
+// Feature 451 T211 (the cascade test's 22 forced claims): a section claim recorded with its class word, then made to name its item
+// (T192's `#item` anchor, the class kept), has the code it was judged at - `claims-owed` reads it so (T204) - and the triage reads it
+// the same: its own line in the section's diff is no code change, so a visible edit elsewhere in its section forces nothing, and an
+// edit no claim repeats is cleared by the tool.
 #[test]
 fn a_claim_that_only_named_its_item_is_no_code_change_at_the_triage() {
     const CLAIM: &str = "other size - GUESS research/questions/0002-other.drawing.html";
@@ -635,10 +635,10 @@ fn a_claim_that_only_named_its_item_is_no_code_change_at_the_triage() {
     assert_eq!(cleared_of(&root), [key]);
 }
 
-/// Feature 451 T210 (the cascade test's 147 forced claims): `claims-checked` over a section holding words that never reach a commit (a
-/// hand edit of a generated row), then the words put back (the row regenerated). The snapshot's words are kept when it is recorded, so
-/// the triage shows the edit as a pair and the filter judges it per claim - here no claim repeats its words, so both are cleared by the
-/// tool - where before every claim of the section was forced to impl-drift, its removed words in no commit.
+// Feature 451 T210 (the cascade test's 147 forced claims): `claims-checked` over a section holding words that never reach a commit (a
+// hand edit of a generated row), then the words put back (the row regenerated). The snapshot's words are kept when it is recorded, so
+// the triage shows the edit as a pair and the filter judges it per claim - here no claim repeats its words, so both are cleared by the
+// tool - where before every claim of the section was forced to impl-drift, its removed words in no commit.
 #[test]
 fn a_section_snapshot_s_uncommitted_words_are_kept_so_putting_them_back_forces_nothing() {
     let (root, _, _) = recorded();
@@ -704,8 +704,8 @@ fn a_section_snapshot_s_uncommitted_words_are_kept_so_putting_them_back_forces_n
     assert_eq!(cleared_of(&root), keys);
 }
 
-/// Feature 451 T210: where no kept words hold a section's snapshot (one recorded before T210 kept them), its removed words are found
-/// in its history, so an edit of committed words is shown as a pair and forces nothing.
+// Feature 451 T210: where no kept words hold a section's snapshot (one recorded before T210 kept them), its removed words are found
+// in its history, so an edit of committed words is shown as a pair and forces nothing.
 #[test]
 fn with_no_kept_words_a_section_s_removed_block_is_found_in_its_history() {
     let (root, ix, store) = recorded();
@@ -728,9 +728,9 @@ fn with_no_kept_words_a_section_s_removed_block_is_found_in_its_history() {
     assert_eq!(data["forced"], json!([]), "{text}");
 }
 
-/// Feature 451 T215: the T210 case triaged in another clone - the snapshot's words recorded, then the clone's own `.git` blob map gone
-/// (a fresh clone holds none). The words live in the repository beside the index (`docs/records/claims-section-words.jsonl`), so putting the
-/// hand edit back still forces nothing; with them kept only in the clone, both claims were forced.
+// Feature 451 T215: the T210 case triaged in another clone - the snapshot's words recorded, then the clone's own `.git` blob map gone
+// (a fresh clone holds none). The words live in the repository beside the index (`docs/records/claims-section-words.jsonl`), so putting the
+// hand edit back still forces nothing; with them kept only in the clone, both claims were forced.
 #[test]
 fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_nothing() {
     let (root, _, _) = recorded();
@@ -786,9 +786,9 @@ fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_not
     assert_eq!(cleared_of(&root), keys);
 }
 
-/// Feature 451 T215: the repository's section words hold the blocks of the snapshots the index names and no more - a regenerated block
-/// adds one line and its replaced block's line goes once no named snapshot holds it - written only when they change; a line that does
-/// not parse, or whose words do not hash to its digest, is not read.
+// Feature 451 T215: the repository's section words hold the blocks of the snapshots the index names and no more - a regenerated block
+// adds one line and its replaced block's line goes once no named snapshot holds it - written only when they change; a line that does
+// not parse, or whose words do not hash to its digest, is not read.
 #[test]
 fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     use crate::record::units::digest;
@@ -845,8 +845,8 @@ fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     assert_eq!(std::fs::read_to_string(&path).unwrap(), second);
 }
 
-/// Feature 451 T223: a block the kept words were pruned of, in no commit of its document, is found in the kept words' own history - a
-/// landing reads a row at an earlier answer, and that answer's snapshot was named, and its words kept, when it was recorded.
+// Feature 451 T223: a block the kept words were pruned of, in no commit of its document, is found in the kept words' own history - a
+// landing reads a row at an earlier answer, and that answer's snapshot was named, and its words kept, when it was recorded.
 #[test]
 fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
     use crate::record::units::digest;
@@ -869,8 +869,8 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
     );
 }
 
-/// 484 T36: a split procedure document's removed words are found in the history of its parts - an edit that touched a part alone is
-/// read at that commit with the document whole.
+// 484 T36: a split procedure document's removed words are found in the history of its parts - an edit that touched a part alone is
+// read at that commit with the document whole.
 #[test]
 fn a_split_document_s_removed_words_are_found_in_its_parts_history() {
     use crate::record::units::digest;

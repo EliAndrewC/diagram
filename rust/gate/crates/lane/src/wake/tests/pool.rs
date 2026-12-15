@@ -1,7 +1,7 @@
-//! THE WAKES OUTSIDE THE LANE'S LOG (470 T114): 2026-12-04 13:24Z to 12-05 00:43Z the tooling run stalled 11 hours - every handout
-//! refused (develop lacked take-main repair r213's merge), the coordinator stopped with `POOL_IDLE_OK`, no builder running, and its
-//! one `make lane-wait` woke on nothing: develop moving, lane-163/164/165 landing (informational lines) and owed #158 coming due
-//! reached the session only at its next prompt. These tests run that sequence on a scratch common directory and the wait's own clock.
+// THE WAKES OUTSIDE THE LANE'S LOG (470 T114): 2026-12-04 13:24Z to 12-05 00:43Z the tooling run stalled 11 hours - every handout
+// refused (develop lacked take-main repair r213's merge), the coordinator stopped with `POOL_IDLE_OK`, no builder running, and its
+// one `make lane-wait` woke on nothing: develop moving, lane-163/164/165 landing (informational lines) and owed #158 coming due
+// reached the session only at its next prompt. These tests run that sequence on a scratch common directory and the wait's own clock.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -19,15 +19,15 @@ const DEVELOP_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const DEVELOP_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const MAIN: &str = "cccccccccccccccccccccccccccccccccccccccc";
 
-/// `develop` at `sha` under `common`, as a loose ref.
+// `develop` at `sha` under `common`, as a loose ref.
 fn develop(common: &Path, sha: &str) {
     let at = common.join(base_refused::DEVELOP);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(at, format!("{sha}\n")).unwrap();
 }
 
-/// The 13:24Z state: develop at A, main at M, the handout's merge refused over that pair; the lane's landed lines (`info`) past the
-/// mark; the owed list's rows as given.
+// The 13:24Z state: develop at A, main at M, the handout's merge refused over that pair; the lane's landed lines (`info`) past the
+// mark; the owed list's rows as given.
 fn refused_at_a(common: &Path, owed: &[serde_json::Value]) {
     develop(common, DEVELOP_A);
     let main = common.join(base_refused::MAIN);
@@ -46,8 +46,8 @@ fn refused_at_a(common: &Path, owed: &[serde_json::Value]) {
     std::fs::write(common.join(owed_due::FILE), rows.join("\n") + "\n").unwrap();
 }
 
-/// A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead and the lane quiet, the pool idle as
-/// `idle` says, `at_sleep` run at each sleep; the lines it returned and the sleeps it took.
+// A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead and the lane quiet, the pool idle as
+// `idle` says, `at_sleep` run at each sleep; the lines it returned and the sleeps it took.
 fn run(common: &Path, idle: &dyn Fn() -> bool, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
     let clock = Cell::new(1000.0);
     let sleeps = Cell::new(0);
@@ -85,8 +85,8 @@ fn item(note: &str, when: &str) -> serde_json::Value {
     json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": when, "state": "open", "reminded": 0})
 }
 
-/// RED FIRST, the incident's first wake: the pool idle over a refused base wakes nothing; develop moved by the correctness tier, the
-/// refusal no longer stands, and the wait returns at once, naming the handout and the landed lines it held.
+// RED FIRST, the incident's first wake: the pool idle over a refused base wakes nothing; develop moved by the correctness tier, the
+// refusal no longer stands, and the wait returns at once, naming the handout and the landed lines it held.
 #[test]
 fn develop_moving_past_a_refused_base_wakes_the_wait_with_the_pool_idle() {
     let t = TempDir::new("lane-wake-base-moved");
@@ -115,8 +115,8 @@ fn develop_moving_past_a_refused_base_wakes_the_wait_with_the_pool_idle() {
     assert_eq!(lines.len(), 2);
 }
 
-/// RED FIRST, the incident's second wake: owed #158 coming due wakes the wait, with nothing else owed; an item due when the wait
-/// started (the session saw it, and the Stop rule names it hourly) and one dated later do not.
+// RED FIRST, the incident's second wake: owed #158 coming due wakes the wait, with nothing else owed; an item due when the wait
+// started (the session saw it, and the Stop rule names it hourly) and one dated later do not.
 #[test]
 fn an_owed_item_coming_due_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-owed-due");
@@ -143,8 +143,8 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
     assert_eq!(lines.len(), 2, "{lines:?}");
 }
 
-/// A refusal already stale when the wait started (develop moved before it) wakes nothing: the session's next Stop is the pool-idle
-/// guard's, and a stale record must not wake every wait armed after it. Ended by an owed item, so the test does not spin.
+// A refusal already stale when the wait started (develop moved before it) wakes nothing: the session's next Stop is the pool-idle
+// guard's, and a stale record must not wake every wait armed after it. Ended by an owed item, so the test does not spin.
 #[test]
 fn a_refusal_stale_before_the_wait_wakes_nothing() {
     let t = TempDir::new("lane-wake-stale");
@@ -167,9 +167,9 @@ fn a_refusal_stale_before_the_wait_wakes_nothing() {
     );
 }
 
-/// RED FIRST (the tier review's f226 of lane-169): a lane landing moves `origin/main` while `develop` still lacks the merge - the
-/// file that stopped the handout still conflicts, so the wait records the refusal over the new pair and wakes nothing; main then
-/// moving to a tip that holds develop's side merges cleanly, and the wait wakes once.
+// RED FIRST (the tier review's f226 of lane-169): a lane landing moves `origin/main` while `develop` still lacks the merge - the
+// file that stopped the handout still conflicts, so the wait records the refusal over the new pair and wakes nothing; main then
+// moving to a tip that holds develop's side merges cleanly, and the wait wakes once.
 #[test]
 fn a_landing_moving_main_over_a_refusal_that_still_stands_wakes_nothing() {
     use super::super::pair::tests::{commit, git, repo};
@@ -214,8 +214,8 @@ fn a_landing_moving_main_over_a_refusal_that_still_stands_wakes_nothing() {
     assert!(kept.contains(&landed) && kept.contains("checked again by make lane-wait"));
 }
 
-/// The tier review's f225 of lane-169: the wait's "pool idle" reads the coordinator's tree the registry names, as the pool-idle
-/// Stop does, not the common directory's parent (the main checkout, whose tasks lag the coordinator's filings).
+// The tier review's f225 of lane-169: the wait's "pool idle" reads the coordinator's tree the registry names, as the pool-idle
+// Stop does, not the common directory's parent (the main checkout, whose tasks lag the coordinator's filings).
 #[test]
 fn the_pool_idle_reads_the_coordinator_s_tree() {
     use l7r_shared::builder_pool::{self, Tree, COORDINATOR};

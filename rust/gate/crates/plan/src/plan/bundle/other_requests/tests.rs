@@ -1,4 +1,4 @@
-//! A block or task line citing another feature's request brings that request into the bundle (477 T414, T418).
+// A block or task line citing another feature's request brings that request into the bundle (477 T414, T418).
 
 use std::path::Path;
 
@@ -30,7 +30,7 @@ fn features() -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     (root, dir)
 }
 
-/// The bundle for one block (`key`, `body`): (its `request-998.md`, if written; its MANIFEST).
+// The bundle for one block (`key`, `body`): (its `request-998.md`, if written; its MANIFEST).
 fn bundle(dir: &Path, key: &str, body: &str) -> (Option<String>, String) {
     let out = scratch("out");
     let under = vec![(key.to_owned(), body.to_owned())];

@@ -1,12 +1,12 @@
-//! The content count's own cases (477 T215): a root commit, a commit the clone undid, a merge of staging, the git call that fails,
-//! and the split of `git diff-tree --stdin`'s output.
+// The content count's own cases (477 T215): a root commit, a commit the clone undid, a merge of staging, the git call that fails,
+// and the split of `git diff-tree --stdin`'s output.
 
 use l7r_gate_core::ci::fixtures::{commit, git, repo, scratch};
 use l7r_shared::tempdir::TempDir;
 
 use super::{diffs, lacked, lacking, must, split, STAGING};
 
-/// A repository at `tag` with one commit, `staging` at it.
+// A repository at `tag` with one commit, `staging` at it.
 fn based(tag: &str) -> TempDir {
     let root = repo(tag);
     git(&root, &["update-ref", STAGING, "HEAD"]);
@@ -72,8 +72,8 @@ fn the_output_is_cut_at_each_asked_commit_one_asked_twice_included() {
     );
 }
 
-/// 477 T219: the commits themselves, each with whether it is a merge and the paths of its change lacked - a merge of a side line
-/// bringing a file staging lacks is lacked as a merge, for that path alone.
+// 477 T219: the commits themselves, each with whether it is a merge and the paths of its change lacked - a merge of a side line
+// bringing a file staging lacks is lacked as a merge, for that path alone.
 #[test]
 fn the_lacked_commits_are_named_with_their_paths_and_merges() {
     let root = based("lacked-named");
@@ -97,7 +97,7 @@ fn the_lacked_commits_are_named_with_their_paths_and_merges() {
     );
 }
 
-/// A git that cannot start is said as such.
+// A git that cannot start is said as such.
 #[test]
 fn a_git_that_cannot_start_is_said() {
     let dir = scratch("lacked-no-git");

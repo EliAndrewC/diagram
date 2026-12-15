@@ -1,7 +1,7 @@
-//! The row village's street geometry: its unit tests, against the values `rows.py` gives with shapely (feature 444 T30).
-//!
-//! Research:
-//!     the row geometry's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The row village's street geometry: its unit tests, against the values `rows.py` gives with shapely (feature 444 T30).
+//
+// Research:
+//     the row geometry's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::level::Hard;
 use super::rows::{
@@ -94,7 +94,7 @@ fn the_seats_and_offsets_are_pythons() {
     assert!((street_bend_radius_ft() - 91.67).abs() < 0.01);
 }
 
-/// The least and most distance from a line's samples to the polyline `base`.
+// The least and most distance from a line's samples to the polyline `base`.
 fn spread(line: &[(Pt, Pt)], base: &[Pt]) -> (f64, f64) {
     line.iter()
         .map(|&(p, _)| {

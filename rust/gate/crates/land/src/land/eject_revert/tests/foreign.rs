@@ -1,6 +1,6 @@
-//! A revert that would touch a file its change never changed (464 T77, `foreign`): each such file named
-//! against the stacked revert that brings it (477 T20), a renamed file by both its paths (476 T14); split from `tests.rs` at the
-//! 1,000-line bar.
+// A revert that would touch a file its change never changed (464 T77, `foreign`): each such file named
+// against the stacked revert that brings it (477 T20), a renamed file by both its paths (476 T14); split from `tests.rs` at the
+// 1,000-line bar.
 
 use l7r_gate_core::ci::fixtures::git;
 

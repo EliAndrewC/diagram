@@ -1,5 +1,5 @@
-//! A re-run's wording EDIT on a pop-up answered before at its text is held and listed, not applied (451 T232); `RERUN_OK` applies it,
-//! logged; a factual EDIT of a re-run applies, as a first round's does.
+// A re-run's wording EDIT on a pop-up answered before at its text is held and listed, not applied (451 T232); `RERUN_OK` applies it,
+// logged; a factual EDIT of a re-run applies, as a first round's does.
 
 use std::path::Path;
 
@@ -8,12 +8,12 @@ use l7r_gate_core::record::testkit::WELL;
 use super::{edit, run};
 use crate::record::owed::{self, answers};
 
-/// A scratch record whose `check` unit on hamlet/well was answered twice at its text, so a re-run; its store.
+// A scratch record whose `check` unit on hamlet/well was answered twice at its text, so a re-run; its store.
 fn rerun_of(tag: &str, check: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     rerun_on(tag, check, "hamlet/well")
 }
 
-/// [`rerun_of`] on `subject`: a pop-up's unit or a research question's number.
+// [`rerun_of`] on `subject`: a pop-up's unit or a research question's number.
 fn rerun_on(
     tag: &str,
     check: &str,
@@ -139,8 +139,8 @@ fn text(root: &Path, file: &str) -> String {
     std::fs::read_to_string(root.join(file)).unwrap()
 }
 
-/// A research page's record check re-run on its text (451 T249): a record-format re-run's wording EDIT on its question - the page or
-/// its drawing, one unit - is held and listed, while a first round's EDIT on another question of the same reply applies.
+// A research page's record check re-run on its text (451 T249): a record-format re-run's wording EDIT on its question - the page or
+// its drawing, one unit - is held and listed, while a first round's EDIT on another question of the same reply applies.
 #[test]
 fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed() {
     use l7r_gate_core::record::testkit::{DRAWING, PAGE};
@@ -188,8 +188,8 @@ fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed
     assert!(text(&root, PAGE).contains("A claim, reworded."));
 }
 
-/// A record check whose findings are factual (quote-check, translation-check) applies a re-run's EDIT on a research page, and a
-/// page's source write-up is no question unit, so it is never held (451 T249).
+// A record check whose findings are factual (quote-check, translation-check) applies a re-run's EDIT on a research page, and a
+// page's source write-up is no question unit, so it is never held (451 T249).
 #[test]
 fn a_re_run_s_factual_edit_on_a_research_page_applies() {
     use l7r_gate_core::record::testkit::PAGE;

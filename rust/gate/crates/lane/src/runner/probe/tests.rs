@@ -1,5 +1,5 @@
-//! The probe (462 T639): a `flock` that gave no answer - not started, or ended with a code that is neither taken nor held - is no
-//! answer, asked again and then none, never the lock held; a free lock is free, one another open file holds is held.
+// The probe (462 T639): a `flock` that gave no answer - not started, or ended with a code that is neither taken nor held - is no
+// answer, asked again and then none, never the lock held; a free lock is free, one another open file holds is held.
 
 use super::{answered, free};
 

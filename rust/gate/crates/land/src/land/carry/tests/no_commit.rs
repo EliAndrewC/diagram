@@ -1,6 +1,6 @@
-//! The carry's no-commit form (461 T05, plan D3): a commit applied onto HEAD with the carry's rules and left uncommitted, ending
-//! verified on its own end - nothing in progress, nothing unmerged, the commit's non-spec files in the working tree - where the carry's
-//! own end asks "nothing staged", which a no-commit apply contradicts by design.
+// The carry's no-commit form (461 T05, plan D3): a commit applied onto HEAD with the carry's rules and left uncommitted, ending
+// verified on its own end - nothing in progress, nothing unmerged, the commit's non-spec files in the working tree - where the carry's
+// own end asks "nothing staged", which a no-commit apply contradicts by design.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -11,7 +11,7 @@ use super::super::apply::{apply, verified, Applied};
 use super::super::Form;
 use super::{cli, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
 
-/// The no-commit apply of `from`'s HEAD onto `root` through the command line: its exit, stdout and stderr.
+// The no-commit apply of `from`'s HEAD onto `root` through the command line: its exit, stdout and stderr.
 fn applied(root: &Path, from: &Path) -> (i32, String, String) {
     let words = [
         "--no-commit".to_owned(),
@@ -175,7 +175,7 @@ fn the_carry_s_rules_resolve_a_no_commit_apply_s_conflicts() {
     assert_eq!(git(&root, &["log", "-1", "--format=%s"]), "T06 here first");
 }
 
-/// A tasks.md of the open boxes named, each with its research line unless listed in `bare`.
+// A tasks.md of the open boxes named, each with its research line unless listed in `bare`.
 fn boxes(ids: &[&str], bare: &[&str]) -> String {
     let mut out = "# Tasks\n\n".to_owned();
     for id in ids {
@@ -458,7 +458,7 @@ fn a_stacked_apply_lays_a_second_commit_over_the_first_s_staged_paths() {
     );
 }
 
-/// The `diff` commands among `asked` that pass over the whole tree - no pathspec after `--` - each its arguments joined.
+// The `diff` commands among `asked` that pass over the whole tree - no pathspec after `--` - each its arguments joined.
 fn tree_wide(asked: &[Vec<String>]) -> Vec<String> {
     asked
         .iter()
@@ -501,9 +501,9 @@ fn the_apply_asks_git_one_tree_wide_question_before_the_pick_and_one_after() {
     );
 }
 
-/// 464 T134's three sides of `specs/464-develop-to-main-tier/tasks.md`, from the r70 repair: the ejected change's parent
-/// (dacd5fecab), the ejected change bc9b5655b5 filing T126, and develop's tip the repair re-applied it onto (c71fd11b3c), whose
-/// T126 the eject's revert kept (it keeps `specs/`).
+// 464 T134's three sides of `specs/464-develop-to-main-tier/tasks.md`, from the r70 repair: the ejected change's parent
+// (dacd5fecab), the ejected change bc9b5655b5 filing T126, and develop's tip the repair re-applied it onto (c71fd11b3c), whose
+// T126 the eject's revert kept (it keeps `specs/`).
 const R70: [&str; 3] = [
     include_str!("../fixtures/t134-tasks/tasks.md.parent"),
     include_str!("../fixtures/t134-tasks/tasks.md.commit"),
@@ -511,7 +511,7 @@ const R70: [&str; 3] = [
 ];
 const R70_TASKS: &str = "specs/464-develop-to-main-tier/tasks.md";
 
-/// The box lines of `text` that open with `- [ ] <id> ` or `- [x] <id> `.
+// The box lines of `text` that open with `- [ ] <id> ` or `- [x] <id> `.
 fn boxed(text: &str, id: &str) -> usize {
     text.lines()
         .filter(|l| {
@@ -522,8 +522,8 @@ fn boxed(text: &str, id: &str) -> usize {
         .count()
 }
 
-/// A clone at `parent`'s tasks.md, a builder's commit of `commit`'s over it, and the clone moved on to `base`'s: the builder's
-/// commit's sha.
+// A clone at `parent`'s tasks.md, a builder's commit of `commit`'s over it, and the clone moved on to `base`'s: the builder's
+// commit's sha.
 fn re_applied(
     tag: &str,
     [parent, commit_text, base]: [&str; 3],
@@ -620,15 +620,15 @@ fn the_commit_form_files_no_task_line_the_base_already_holds() {
     assert_eq!(git(root, &["status", "--porcelain"]), "");
 }
 
-/// 468 T12's sides of `specs/462-efficiency-backlog/`, from the r105 repair: the ejected change 88a5e4aff0 filed T641's box after
-/// T647 in tasks.md; a landing then ticked T641 and `make tick` moved it to tasks-done.md, so the base 95972648e6 was re-applied
-/// onto holds it in the archive alone. The box's words are T641's own, abridged.
+// 468 T12's sides of `specs/462-efficiency-backlog/`, from the r105 repair: the ejected change 88a5e4aff0 filed T641's box after
+// T647 in tasks.md; a landing then ticked T641 and `make tick` moved it to tasks-done.md, so the base 95972648e6 was re-applied
+// onto holds it in the archive alone. The box's words are T641's own, abridged.
 const R105_TASKS: &str = "specs/462-efficiency-backlog/tasks.md";
 const R105_DONE: &str = "specs/462-efficiency-backlog/tasks-done.md";
 const R105_T641: &str = "T641 [bugfix] flaky lane test runner::tests::a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does (rust/gate/crates/lane/src/runner/tests.rs:553): red 1 of 16 whole-crate runs";
 
-/// A clone at the parent's tasks.md, a builder's commit filing T641 over it, and the clone moved on to T641 ticked and archived:
-/// the builder's commit's sha.
+// A clone at the parent's tasks.md, a builder's commit filing T641 over it, and the clone moved on to T641 ticked and archived:
+// the builder's commit's sha.
 fn r105(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String) {
     let (dir, root, builder) = trees(tag);
     let parent = "# Tasks\n\n- [ ] T647 git starts still unretried\n      research: rendering\n";
@@ -694,10 +694,10 @@ fn a_re_applied_change_revives_no_box_the_base_archived() {
     assert_eq!(boxed(&text, "T641"), 0, "{text}");
 }
 
-/// 468 T70's sides, from 470 T35's hand-in (2026-12-02): the builder's tree stood at develop, before 468 T67 was filed, and built on
-/// 468 T66's diff applied uncommitted, so its commit FILES T67's open box and plan stub; staging meanwhile withdrew T67 (its box
-/// ticked `Withdrawn ...`, its stub removed) and filed T68. `withdrawn_here` says which side holds the withdrawal: staging's (the
-/// case seen), or the applied commit's (the other way round, staging's T67 open). The builder's commit's sha.
+// 468 T70's sides, from 470 T35's hand-in (2026-12-02): the builder's tree stood at develop, before 468 T67 was filed, and built on
+// 468 T66's diff applied uncommitted, so its commit FILES T67's open box and plan stub; staging meanwhile withdrew T67 (its box
+// ticked `Withdrawn ...`, its stub removed) and filed T68. `withdrawn_here` says which side holds the withdrawal: staging's (the
+// case seen), or the applied commit's (the other way round, staging's T67 open). The builder's commit's sha.
 fn withdrawn(
     tag: &str,
     withdrawn_here: bool,

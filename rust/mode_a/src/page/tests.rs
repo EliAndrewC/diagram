@@ -1,7 +1,7 @@
-//! The page writer's own edges (feature 449 T150); the page writer's cases are held to the Python's answers by
-//! `page/held.rs` (part B: the pinned answers, and the live-tree outcomes in the end-to-end test).
-//!
-//! Research: the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The page writer's own edges (feature 449 T150); the page writer's cases are held to the Python's answers by
+// `page/held.rs` (part B: the pinned answers, and the live-tree outcomes in the end-to-end test).
+//
+// Research: the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use std::path::Path;
 
@@ -69,9 +69,9 @@ fn a_page_is_written_beside_its_map_with_its_notes() {
     assert_eq!(e.kind, "FileNotFoundError");
 }
 
-/// FIXED (feature 449 T183, T150's finding): the page's file was opened, and so emptied, before its render, so a render that refused
-/// left an empty page where the last good one had been. A refused render now leaves the path as it found it - the last page, or none -
-/// and a path that cannot be written is still refused before any render.
+// FIXED (feature 449 T183, T150's finding): the page's file was opened, and so emptied, before its render, so a render that refused
+// left an empty page where the last good one had been. A refused render now leaves the path as it found it - the last page, or none -
+// and a path that cannot be written is still refused before any render.
 #[test]
 fn a_refused_render_leaves_the_page_as_it_was() {
     let dir = l7r_shared::tempdir::TempDir::new("page-refused");

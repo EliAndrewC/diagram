@@ -1,23 +1,23 @@
-//! THE PUSH (405 T51, D24; split from `land.rs` at the 1,000-line bar by 461 T101): the one `scripts/sync-with-main.sh done` that
-//! carries the landing's work, writing nothing of its own. The file keeps its name, which `docs/process/TASK_TICK_BRANCH` cites
-//! (486 T14 rewrites that decision).
-//!
-//! A LANDING TICKS NOTHING (486 T07, plan D3; spec FR-003): a box ticks inside the hand-in that carries its work (486 T05, plan D2),
-//! so it reaches `main` wherever its work does, and a landing that wrote a tick of its own on `main` was a second writer of the same
-//! record (2026-12-13: lane-448's tick of 477 T472 on main, merged back beside its open line, check-2565 refused). Where it was:
-//! 405 T51's tick commit a feature, put back where a tick refused or its commit failed and reverted where the push failed, and 477
-//! T198's lane batch that ticked nothing beside it. A box still open here - a hand-in made before 486 T05 - is said once, its tick
-//! owed to `make tick` (486 T13 ticks those).
-//!
-//! NOR DOES IT SETTLE A ROUND-ARBITER FIX (486 T16, plan D8; spec FR-011): a fix's state is its tracked row, written by the commit
-//! that carries or pends it, so its done-ness reaches main with that commit. Where it was: 451 T182's commit of the fixes' rows
-//! before the push (`reviews`' `settle_landing`), reverted where the push failed.
+// THE PUSH (405 T51, D24; split from `land.rs` at the 1,000-line bar by 461 T101): the one `scripts/sync-with-main.sh done` that
+// carries the landing's work, writing nothing of its own. The file keeps its name, which `docs/process/TASK_TICK_BRANCH` cites
+// (486 T14 rewrites that decision).
+//
+// A LANDING TICKS NOTHING (486 T07, plan D3; spec FR-003): a box ticks inside the hand-in that carries its work (486 T05, plan D2),
+// so it reaches `main` wherever its work does, and a landing that wrote a tick of its own on `main` was a second writer of the same
+// record (2026-12-13: lane-448's tick of 477 T472 on main, merged back beside its open line, check-2565 refused). Where it was:
+// 405 T51's tick commit a feature, put back where a tick refused or its commit failed and reverted where the push failed, and 477
+// T198's lane batch that ticked nothing beside it. A box still open here - a hand-in made before 486 T05 - is said once, its tick
+// owed to `make tick` (486 T13 ticks those).
+//
+// NOR DOES IT SETTLE A ROUND-ARBITER FIX (486 T16, plan D8; spec FR-011): a fix's state is its tracked row, written by the commit
+// that carries or pends it, so its done-ness reaches main with that commit. Where it was: 451 T182's commit of the fixes' rows
+// before the push (`reviews`' `settle_landing`), reverted where the push failed.
 
 use super::{groups, name_of, Group, Land, MERGED};
 
 impl Land {
-    /// The push, after the writer's check: its exit code. A writer that arrived during the gate refuses it before anything is pushed
-    /// (451 T242).
+    // The push, after the writer's check: its exit code. A writer that arrived during the gate refuses it before anything is pushed
+    // (451 T242).
     pub(super) fn push(&self, groups: &[Group]) -> Result<i32, String> {
         let (named, plain) = (groups::named(groups), groups::plain(groups));
         // A WRITER THAT ARRIVED DURING THE GATE (451 T242): met here, before anything is pushed - the push would refuse its

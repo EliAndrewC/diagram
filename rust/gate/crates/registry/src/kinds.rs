@@ -1,56 +1,56 @@
-//! The Rust registry of the map's kinds (feature 449 T149, `ask:449-phase4-slices` Q5): the non-prose half of
-//! `l7r/diagram/interactive/classes/*.py` and `compound_kinds/*.py` - each family module, its classes in definition order, each class's
-//! name and `key` (the tag the engine writes on the ink and the CSS token) - with the `#` comments the Python carried above a class kept
-//! as comments here, for the next developer. A kind's modal text is not here: it is the Markdown file `assets/modals/<hamlet|sheet>/<slug
-//! of its key>.md` (feature 319 moved it out of the class docstrings), which [`crate::about`] reads.
-//!
-//! WHY A TABLE AND NOT THE PYTHON PARSED: `modals.rs` read the classes out of the `.py` sources with a Python lexer (feature 449 T87), a
-//! reading that ends when S11 deletes them; the table is what the Rust readers ask from S6 on. The Python classes were deleted
-//! by feature 449 T158 once nothing imported them, and with them the test that held this table equal to them: the table is the one
-//! registry.
-//!
-//! TWO ORDERS, BOTH THE PYTHON'S: a registry lists its families in the order its `__init__.py` imports them (`_ORDER`, the spec's FR-007
-//! sequence for the hamlet vocabulary), [`HAMLET`] and [`SHEET`] below; the modal checks enumerate them as `modals.rs` globbed the
-//! modules, by file name ([`by_file`]).
+// The Rust registry of the map's kinds (feature 449 T149, `ask:449-phase4-slices` Q5): the non-prose half of
+// `l7r/diagram/interactive/classes/*.py` and `compound_kinds/*.py` - each family module, its classes in definition order, each class's
+// name and `key` (the tag the engine writes on the ink and the CSS token) - with the `#` comments the Python carried above a class kept
+// as comments here, for the next developer. A kind's modal text is not here: it is the Markdown file `assets/modals/<hamlet|sheet>/<slug
+// of its key>.md` (feature 319 moved it out of the class docstrings), which [`crate::about`] reads.
+//
+// WHY A TABLE AND NOT THE PYTHON PARSED: `modals.rs` read the classes out of the `.py` sources with a Python lexer (feature 449 T87), a
+// reading that ends when S11 deletes them; the table is what the Rust readers ask from S6 on. The Python classes were deleted
+// by feature 449 T158 once nothing imported them, and with them the test that held this table equal to them: the table is the one
+// registry.
+//
+// TWO ORDERS, BOTH THE PYTHON'S: a registry lists its families in the order its `__init__.py` imports them (`_ORDER`, the spec's FR-007
+// sequence for the hamlet vocabulary), [`HAMLET`] and [`SHEET`] below; the modal checks enumerate them as `modals.rs` globbed the
+// modules, by file name ([`by_file`]).
 
-/// One kind: its class name and its key.
+// One kind: its class name and its key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Kind {
     pub class: &'static str,
     pub key: &'static str,
 }
 
-/// One family module and its kinds in definition order.
+// One family module and its kinds in definition order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Family {
     pub module: &'static str,
     pub kinds: &'static [Kind],
 }
 
-/// A registry: where its modal files are (`assets/modals/<dir>/`) and its families.
+// A registry: where its modal files are (`assets/modals/<dir>/`) and its families.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Registry {
     pub dir: &'static str,
     pub families: &'static [Family],
 }
 
-/// The hamlet vocabulary (`classes/`), whose modals are `assets/modals/hamlet/`.
+// The hamlet vocabulary (`classes/`), whose modals are `assets/modals/hamlet/`.
 pub const HAMLET_REGISTRY: Registry = Registry {
     dir: "hamlet",
     families: &HAMLET,
 };
 
-/// The Mode A kinds (`compound_kinds/`), a registry of their own because a compound's well is written about a compound (feature 262).
+// The Mode A kinds (`compound_kinds/`), a registry of their own because a compound's well is written about a compound (feature 262).
 pub const SHEET_REGISTRY: Registry = Registry {
     dir: "sheet",
     families: &SHEET,
 };
 
-/// Both registries, the hamlet's first (`modals.rs`'s `MODAL_DIRS` order).
+// Both registries, the hamlet's first (`modals.rs`'s `MODAL_DIRS` order).
 pub const REGISTRIES: [Registry; 2] = [HAMLET_REGISTRY, SHEET_REGISTRY];
 
 impl Registry {
-    /// Every kind, family by family, in this registry's own order, each with its family's module name.
+    // Every kind, family by family, in this registry's own order, each with its family's module name.
     #[must_use]
     pub fn kinds(&self) -> Vec<(&'static str, Kind)> {
         self.families
@@ -60,7 +60,7 @@ impl Registry {
     }
 }
 
-/// Every kind of `registry` as `modals.rs` met them: the family modules by file name (`sorted(glob("*.py"))`), each in definition order.
+// Every kind of `registry` as `modals.rs` met them: the family modules by file name (`sorted(glob("*.py"))`), each in definition order.
 #[must_use]
 pub fn by_file(registry: &Registry) -> Vec<(&'static str, Kind)> {
     let mut families: Vec<&Family> = registry.families.iter().collect();
@@ -71,7 +71,7 @@ pub fn by_file(registry: &Registry) -> Vec<(&'static str, Kind)> {
         .collect()
 }
 
-/// The hamlet registry's families, in the order its registry lists them.
+// The hamlet registry's families, in the order its registry lists them.
 pub const HAMLET: [Family; 5] = [
     Family {
         module: "homestead",
@@ -366,7 +366,7 @@ pub const HAMLET: [Family; 5] = [
     },
 ];
 
-/// The sheet registry's families, in the order its registry lists them.
+// The sheet registry's families, in the order its registry lists them.
 pub const SHEET: [Family; 5] = [
     Family {
         module: "grounds",

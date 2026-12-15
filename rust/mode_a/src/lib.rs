@@ -1,31 +1,31 @@
-//! The Mode A engine (feature 449 T168, the first piece of the engine port's step 1 under `ask:449-engine-order`): the building types
-//! ([`types`], `l7r/diagram/buildings/types.py`) and `make building-programs` ([`programs`], `tools/building_programs.py`, deleted); and
-//! (T170, the second piece) `make notes-census` ([`census`], `tools/notes_census.py`, deleted) with what it reads of a sheet - the reader
-//! ([`sheet`], `interactive/sheet.py`'s), the tagged marks ([`tagged`], `pack_audit/tagged.py`) and the audit's parse ([`parse`],
-//! `pack_audit/parse.py`); and (T174, the third piece) `make
-//! size-table` ([`size_table`], `scripts/reviews/size_table.py`, deleted) with what it reads - the sized marks ([`size_marks`],
-//! `pack_audit/size_marks.py`), the grid measures whole ([`grids`], `pack_audit/grids.py`), the start tags ([`hand_sheet`],
-//! `labels/hand_sheet.py`'s `start_tags`) and an XML reading ([`etree`], `ET.fromstring`'s); and (T175, the fourth piece's libraries)
-//! the rest of the audit - its checks, registry and report ([`audit`], `pack_audit/`) and what they read of the compound engine
-//! ([`compound`]); and (T175, the fourth piece's wiring) `make pack-audit`
-//! ([`audit::report::main`], `pack_audit/__main__.py`, deleted); and (T150, step 2's libraries) the page writer the six sheets' pages are
-//! written by - [`page`] (`interactive/page.py` and `extents.py`), [`raster`] (`raster.py`, the `resvg` crate in process, the picture's JPEG
-//! encoded in process), [`place`], [`notes`], [`tags`], [`dwellings`] and the sheet's page half ([`sheet::page`]); and (T150, step 2's wiring) the six
-//! pool generators' pages written by `sheet-page` ([`sheet::page::cli`], their Python deleted), with the reviewer's two picture measures
-//! `picture-diff` and `page-lit` ([`diagnostics`], `tools/picture_diff.py` and `page_lit.py`, deleted) and the files the page read
-//! listed for the generation cache ([`reads`]); and (T151, step 3a) the hand sheet's reader ([`labels`], `l7r/diagram/labels/`'s; its
-//! placer rebuilt from its derivation by T202, [`caption_place`]) and the country shrine drawn whole by `hand-sheet` ([`sheet::hand`]), its generator a call to it.
-//!
-//! Each piece's Python was kept for its Python importers, held to the port by a lockstep test, until nothing imported it: `types.py`,
-//! the audit (`pack_audit/`) and `sheet.py`'s reader were deleted with their locksteps by T212 (`specs/449-rust-codebase/engine-plan.md`:
-//! lockstep tests retire with their Python), and the crate's own tests and the pool sweep ([`pool_sweep`]) hold it since.
-//!
-//! WHY ITS OWN CRATE AND BINARY: the engine pulls `geo` (since T175, the audit's garden sun) and will pull `resvg` (the plan's steps 2-3), and a gate or guard build that compiled
-//! them would put minutes in front of every hook and check edit; so `l7r-mode-a` is built alone by `scripts/gates/l7r-gate.sh mode-a`,
-//! as the browser and the embedder are, and nothing of the gate depends on it.
-//!
-//! Research:
-//!     the Mode A engine's command - NONE: dispatch to its tools, deciding nothing about a building
+// The Mode A engine (feature 449 T168, the first piece of the engine port's step 1 under `ask:449-engine-order`): the building types
+// ([`types`], `l7r/diagram/buildings/types.py`) and `make building-programs` ([`programs`], `tools/building_programs.py`, deleted); and
+// (T170, the second piece) `make notes-census` ([`census`], `tools/notes_census.py`, deleted) with what it reads of a sheet - the reader
+// ([`sheet`], `interactive/sheet.py`'s), the tagged marks ([`tagged`], `pack_audit/tagged.py`) and the audit's parse ([`parse`],
+// `pack_audit/parse.py`); and (T174, the third piece) `make
+// size-table` ([`size_table`], `scripts/reviews/size_table.py`, deleted) with what it reads - the sized marks ([`size_marks`],
+// `pack_audit/size_marks.py`), the grid measures whole ([`grids`], `pack_audit/grids.py`), the start tags ([`hand_sheet`],
+// `labels/hand_sheet.py`'s `start_tags`) and an XML reading ([`etree`], `ET.fromstring`'s); and (T175, the fourth piece's libraries)
+// the rest of the audit - its checks, registry and report ([`audit`], `pack_audit/`) and what they read of the compound engine
+// ([`compound`]); and (T175, the fourth piece's wiring) `make pack-audit`
+// ([`audit::report::main`], `pack_audit/__main__.py`, deleted); and (T150, step 2's libraries) the page writer the six sheets' pages are
+// written by - [`page`] (`interactive/page.py` and `extents.py`), [`raster`] (`raster.py`, the `resvg` crate in process, the picture's JPEG
+// encoded in process), [`place`], [`notes`], [`tags`], [`dwellings`] and the sheet's page half ([`sheet::page`]); and (T150, step 2's wiring) the six
+// pool generators' pages written by `sheet-page` ([`sheet::page::cli`], their Python deleted), with the reviewer's two picture measures
+// `picture-diff` and `page-lit` ([`diagnostics`], `tools/picture_diff.py` and `page_lit.py`, deleted) and the files the page read
+// listed for the generation cache ([`reads`]); and (T151, step 3a) the hand sheet's reader ([`labels`], `l7r/diagram/labels/`'s; its
+// placer rebuilt from its derivation by T202, [`caption_place`]) and the country shrine drawn whole by `hand-sheet` ([`sheet::hand`]), its generator a call to it.
+//
+// Each piece's Python was kept for its Python importers, held to the port by a lockstep test, until nothing imported it: `types.py`,
+// the audit (`pack_audit/`) and `sheet.py`'s reader were deleted with their locksteps by T212 (`specs/449-rust-codebase/engine-plan.md`:
+// lockstep tests retire with their Python), and the crate's own tests and the pool sweep ([`pool_sweep`]) hold it since.
+//
+// WHY ITS OWN CRATE AND BINARY: the engine pulls `geo` (since T175, the audit's garden sun) and will pull `resvg` (the plan's steps 2-3), and a gate or guard build that compiled
+// them would put minutes in front of every hook and check edit; so `l7r-mode-a` is built alone by `scripts/gates/l7r-gate.sh mode-a`,
+// as the browser and the embedder are, and nothing of the gate depends on it.
+//
+// Research:
+//     the Mode A engine's command - NONE: dispatch to its tools, deciding nothing about a building
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -64,18 +64,18 @@ pub mod work_counts;
 
 const USAGE: &str = "usage: l7r-mode-a building-programs [--check] [--path PATH] | notes-census <manifest.json> [...] | sheet-counts <svg> | stale-sheet-counts <notes> <svg> | stale-counts <notes> <manifest.json> | size-table <plan> [--json JSON] | pack-audit <compound.svg> [...] | sweep <map>... | sheet-page <map.svg> [--with-raster | --no-raster] [--stdin] | hand-sheet <map.svg> [--placed OUT] | compound <map.compound.json> | sheet-render <map.svg> <out.png> | picture-diff a b [--page PAGE] [--svg SVG] [--threshold N] | page-lit <page.html> <key> [--vector] [--out OUT] | --version\n";
 
-/// The command: `building-programs [--check] [--path PATH]`, `notes-census <manifest.json> [...]` (`make notes-census`), the notes
-/// census's two checks and a sheet's counts as commands (the differential's doors onto what the retired pytest sweep once asked in
-/// process, feature 449 T170), `size-table <plan> [--json JSON]` (`make size-table`, T174), or `--version` (the differential's cheap build
-/// probe), or `pack-audit <compound.svg> [...]` (`make pack-audit`, T175: the report of each sheet, its usage line the Python's own words, a
-/// usage `ask:449-usage-text` binds).
+// The command: `building-programs [--check] [--path PATH]`, `notes-census <manifest.json> [...]` (`make notes-census`), the notes
+// census's two checks and a sheet's counts as commands (the differential's doors onto what the retired pytest sweep once asked in
+// process, feature 449 T170), `size-table <plan> [--json JSON]` (`make size-table`, T174), or `--version` (the differential's cheap build
+// probe), or `pack-audit <compound.svg> [...]` (`make pack-audit`, T175: the report of each sheet, its usage line the Python's own words, a
+// usage `ask:449-usage-text` binds).
 #[must_use]
 pub fn cli(args: &[String], tree: &Path) -> Reply {
     cli_in(args, tree, &mut std::io::empty())
 }
 
-/// [`cli`] with the process's standard input, which `sheet-page --stdin` reads (feature 449 T150: a sheet's text with its captions
-/// placed, handed by its generator).
+// [`cli`] with the process's standard input, which `sheet-page --stdin` reads (feature 449 T150: a sheet's text with its captions
+// placed, handed by its generator).
 #[must_use]
 pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Reply {
     let rest = args.get(1..).unwrap_or_default();
@@ -147,7 +147,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
     }
 }
 
-/// A door's reply: its lines, or the uncaught exception's traceback line and exit 1, as the Python driver it is compared with.
+// A door's reply: its lines, or the uncaught exception's traceback line and exit 1, as the Python driver it is compared with.
 fn door(f: impl FnOnce() -> Result<String, Error>) -> Reply {
     match f() {
         Ok(out) => reply(out, "", 0),
@@ -155,7 +155,7 @@ fn door(f: impl FnOnce() -> Result<String, Error>) -> Reply {
     }
 }
 
-/// One line each.
+// One line each.
 fn lines(found: &[String]) -> String {
     found.iter().fold(String::new(), |mut out, l| {
         let _ = writeln!(out, "{l}");
@@ -163,12 +163,12 @@ fn lines(found: &[String]) -> String {
     })
 }
 
-/// `open(path, encoding="utf-8").read()`.
+// `open(path, encoding="utf-8").read()`.
 fn read(path: &str) -> Result<String, Error> {
     l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| py::os_error(&e, path))
 }
 
-/// A sheet's notes as the sweep read them: the file's text, or nothing where there is no file.
+// A sheet's notes as the sweep read them: the file's text, or nothing where there is no file.
 fn notes(path: &str) -> Result<String, Error> {
     if Path::new(path).is_file() {
         read(path)
@@ -216,7 +216,7 @@ mod tests {
         assert_eq!(r.code, 2);
     }
 
-    /// `sheet-render`: a hand sheet's picture with its captions placed (feature 449 T152, `make sheet-render`), and its refusal.
+    // `sheet-render`: a hand sheet's picture with its captions placed (feature 449 T152, `make sheet-render`), and its refusal.
     #[test]
     fn a_hand_sheet_renders_with_its_captions_placed() {
         let dir = l7r_shared::tempdir::TempDir::new("mode-a-sheet-render");

@@ -1,7 +1,7 @@
-//! A household's way's leg tests (feature 444 T30).
-//!
-//! Research:
-//!     the way's tests - NONE: fixtures and assertions, deciding nothing about the place
+// A household's way's leg tests (feature 444 T30).
+//
+// Research:
+//     the way's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::access::{
     doubles_back, house_gap, leaves_its_yard, parts_of, past_the_yard, point_clear, seg_box_gap,

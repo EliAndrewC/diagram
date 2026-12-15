@@ -1,34 +1,34 @@
-//! A compound program, read from its spec file (feature 449 T152, `ask:449-phase4-slices`: one Rust sheet driver with a spec file per
-//! map): `pool/<tier>/<map>/<map>.compound.json`, the envelope, the reserved court spine, the gates, the buildings in feet with their
-//! walls, orders, rooms, bays and doors, the parts the program owes and the knobs it records. Feet throughout, y down, the origin on the
-//! compound wall's centerline at the north-west corner; pixels are the emitter's alone.
-//!
-//! Research: the program read - NONE: the spec's values handed on as the program states them, deciding nothing about a building
+// A compound program, read from its spec file (feature 449 T152, `ask:449-phase4-slices`: one Rust sheet driver with a spec file per
+// map): `pool/<tier>/<map>/<map>.compound.json`, the envelope, the reserved court spine, the gates, the buildings in feet with their
+// walls, orders, rooms, bays and doors, the parts the program owes and the knobs it records. Feet throughout, y down, the origin on the
+// compound wall's centerline at the north-west corner; pixels are the emitter's alone.
+//
+// Research: the program read - NONE: the spec's values handed on as the program states them, deciding nothing about a building
 
 use l7r_gate_research::Error;
 use serde_json::{Map, Value};
 
-/// A box in feet: `(x0, y0, x1, y1)`.
+// A box in feet: `(x0, y0, x1, y1)`.
 pub type Bx = (f64, f64, f64, f64);
 
-/// The side a face looks out of, or the wall a building backs.
+// The side a face looks out of, or the wall a building backs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Face {
-    /// North (up).
+    // North (up).
     N,
-    /// South (down).
+    // South (down).
     S,
-    /// East (right).
+    // East (right).
     E,
-    /// West (left).
+    // West (left).
     W,
 }
 
 impl Face {
-    /// The face's letter read: `N`, `S`, `E` or `W`.
-    ///
-    /// # Errors
-    /// Any other letter.
+    // The face's letter read: `N`, `S`, `E` or `W`.
+    //
+    // # Errors
+    // Any other letter.
     pub fn read(s: &str) -> Result<Self, Error> {
         match s {
             "N" => Ok(Self::N),
@@ -39,7 +39,7 @@ impl Face {
         }
     }
 
-    /// The face across from this one.
+    // The face across from this one.
     #[must_use]
     pub fn opposite(self) -> Self {
         match self {
@@ -50,187 +50,187 @@ impl Face {
         }
     }
 
-    /// Whether the face runs along x (a north or south face).
+    // Whether the face runs along x (a north or south face).
     #[must_use]
     pub fn along_x(self) -> bool {
         matches!(self, Self::N | Self::S)
     }
 }
 
-/// The wall a building backs: one of the compound's four, or the divider between the courts.
+// The wall a building backs: one of the compound's four, or the divider between the courts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wall {
-    /// A compound wall.
+    // A compound wall.
     Side(Face),
-    /// The divider wall between the courts.
+    // The divider wall between the courts.
     Divider,
 }
 
-/// The court a thing stands in: the inner (residence, north of the divider) or the outer (office, at the gate).
+// The court a thing stands in: the inner (residence, north of the divider) or the outer (office, at the gate).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Court {
-    /// The residence court behind the divider.
+    // The residence court behind the divider.
     Inner,
-    /// The office court at the main gate.
+    // The office court at the main gate.
     Outer,
 }
 
-/// A reserved open ground of the court spine (or a named yard), filed before any building.
+// A reserved open ground of the court spine (or a named yard), filed before any building.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Zone {
-    /// Its kind (`garden`, `hearing court`, `practice ground`, `outer court`, ...).
+    // Its kind (`garden`, `hearing court`, `practice ground`, `outer court`, ...).
     pub kind: String,
-    /// Its caption, if it carries one.
+    // Its caption, if it carries one.
     pub caption: Option<String>,
-    /// Its ground.
+    // Its ground.
     pub bx: Bx,
-    /// A hearing court's floor: `white gravel` or `river cobbles`.
+    // A hearing court's floor: `white gravel` or `river cobbles`.
     pub floor: Option<String>,
 }
 
-/// A hearing court's floors, the knob's forms in the record's order.
-///
-/// Research: sand hearing court - research/questions/0099-the-hearing-court-shirasu.drawing.html: the roofed court's floor a knob, white gravel or cobbles from the local riverbed, each plan taking one
+// A hearing court's floors, the knob's forms in the record's order.
+//
+// Research: sand hearing court - research/questions/0099-the-hearing-court-shirasu.drawing.html: the roofed court's floor a knob, white gravel or cobbles from the local riverbed, each plan taking one
 pub const FLOORS: [&str; 2] = ["white gravel", "river cobbles"];
 
-/// A room, bay or band of a building, as an offset in the building's own frame (feet from its north-west corner).
+// A room, bay or band of a building, as an offset in the building's own frame (feet from its north-west corner).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Room {
-    /// Its kind.
+    // Its kind.
     pub kind: String,
-    /// Its caption, if any.
+    // Its caption, if any.
     pub caption: Option<String>,
-    /// Its offset and size.
+    // Its offset and size.
     pub bx: Bx,
-    /// How it is drawn: `room`, `passage`, `engawa`, `dais` or `seat`.
+    // How it is drawn: `room`, `passage`, `engawa`, `dais` or `seat`.
     pub style: String,
 }
 
-/// A door as the program gives it: the face it opens through and where along that face (0 west or north end, 1 the other).
+// A door as the program gives it: the face it opens through and where along that face (0 west or north end, 1 the other).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoorSpec {
-    /// The face.
+    // The face.
     pub face: Face,
-    /// The fraction along the face.
+    // The fraction along the face.
     pub at: f64,
-    /// A formal entrance (genkan): the door opens through a porch built out from the face (the formal entrance form's knob).
+    // A formal entrance (genkan): the door opens through a porch built out from the face (the formal entrance form's knob).
     pub genkan: bool,
 }
 
-/// A building of the program.
+// A building of the program.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Building {
-    /// Its name in the program.
+    // Its name in the program.
     pub name: String,
-    /// Its kind (`data-kind`).
+    // Its kind (`data-kind`).
     pub kind: String,
-    /// Its caption.
+    // Its caption.
     pub caption: String,
-    /// Its palette role (`lord`, `service`, `plain`, `kura`, `takakura`, `shrine`, `cell`, `dark`).
+    // Its palette role (`lord`, `service`, `plain`, `kura`, `takakura`, `shrine`, `cell`, `dark`).
     pub role: String,
-    /// Its extent along x and along y.
+    // Its extent along x and along y.
     pub w: f64,
-    /// Its extent along y.
+    // Its extent along y.
     pub h: f64,
-    /// Its court.
+    // Its court.
     pub court: Court,
-    /// The wall it backs.
+    // The wall it backs.
     pub wall: Wall,
-    /// Its order in its tier (higher first).
+    // Its order in its tier (higher first).
     pub order: i64,
-    /// Its rank: 1 against the wall, 2 behind the wall's rank-1 row (stores only).
+    // Its rank: 1 against the wall, 2 behind the wall's rank-1 row (stores only).
     pub rank: u8,
-    /// How far it stands in off its wall's band, past the clear ground every building keeps.
+    // How far it stands in off its wall's band, past the clear ground every building keeps.
     pub inset: f64,
-    /// The building it is an ell of.
+    // The building it is an ell of.
     pub joins: Option<String>,
-    /// The end of its host it joins, where the program names one.
+    // The end of its host it joins, where the program names one.
     pub end: Option<Face>,
-    /// Seated beside the main gate, nearest it first.
+    // Seated beside the main gate, nearest it first.
     pub beside_gate: bool,
-    /// Where along its wall its search starts, nearest that point both ways (the program's start knob), where the program names one.
+    // Where along its wall its search starts, nearest that point both ways (the program's start knob), where the program names one.
     pub near: Option<f64>,
-    /// Its rooms.
+    // Its rooms.
     pub rooms: Vec<Room>,
-    /// Its dwelling walls, as offsets along its long axis.
+    // Its dwelling walls, as offsets along its long axis.
     pub bays: Vec<f64>,
-    /// Its doors; empty takes the default.
+    // Its doors; empty takes the default.
     pub doors: Vec<DoorSpec>,
-    /// A drawn interior by rule: `stables`, `cell` or `open shed` (a hatched roof on six posts, no door; 449 T359).
+    // A drawn interior by rule: `stables`, `cell` or `open shed` (a hatched roof on six posts, no door; 449 T359).
     pub interior: Option<String>,
 }
 
-/// A gate in the compound wall: its wall, the middle of its opening along the wall, its passage.
+// A gate in the compound wall: its wall, the middle of its opening along the wall, its passage.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Gate {
-    /// `main gate` or `side gate`.
+    // `main gate` or `side gate`.
     pub kind: String,
-    /// The wall it opens in.
+    // The wall it opens in.
     pub wall: Face,
-    /// The middle of its opening along the wall (feet).
+    // The middle of its opening along the wall (feet).
     pub at: f64,
-    /// Its passage (feet).
+    // Its passage (feet).
     pub width: f64,
 }
 
-/// A knob the program records: its key, its attested forms and the form the sheet takes, re-rolled from the seed and held to it.
+// A knob the program records: its key, its attested forms and the form the sheet takes, re-rolled from the seed and held to it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Knob {
-    /// The roll's key, after the sheet's name.
+    // The roll's key, after the sheet's name.
     pub key: String,
-    /// The forms, in the record's order.
+    // The forms, in the record's order.
     pub options: Vec<String>,
-    /// The form the program takes.
+    // The form the program takes.
     pub value: String,
 }
 
-/// The parts the program owes, each seated by its rule against its anchor.
+// The parts the program owes, each seated by its rule against its anchor.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Parts {
-    /// The bath's size (feet), seated on the kitchen's service side.
+    // The bath's size (feet), seated on the kitchen's service side.
     pub bath: Option<(f64, f64)>,
-    /// The wells by use: `kitchen`, `garden`, `stables`.
+    // The wells by use: `kitchen`, `garden`, `stables`.
     pub wells: Vec<String>,
-    /// The buildings an outer privy stands by, each against a service wall.
+    // The buildings an outer privy stands by, each against a service wall.
     pub privies: Vec<String>,
-    /// The building the practice ground's weapon rack faces.
+    // The building the practice ground's weapon rack faces.
     pub rack_by: Option<String>,
-    /// The striking posts.
+    // The striking posts.
     pub posts: usize,
-    /// The no-genkan approach: a roji from the middle gate to the reception's shoe stone.
+    // The no-genkan approach: a roji from the middle gate to the reception's shoe stone.
     pub roji: bool,
-    /// The notice board outside the main gate.
+    // The notice board outside the main gate.
     pub board: bool,
-    /// The landform the water depth follows, where the notes record one.
+    // The landform the water depth follows, where the notes record one.
     pub landform: Option<String>,
 }
 
-/// A whole compound program.
+// A whole compound program.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Program {
-    /// The sheet's name: its seed for every roll.
+    // The sheet's name: its seed for every roll.
     pub name: String,
-    /// The title and subtitle.
+    // The title and subtitle.
     pub title: String,
-    /// The subtitle.
+    // The subtitle.
     pub subtitle: String,
-    /// The envelope's width and depth and the divider's line (feet).
+    // The envelope's width and depth and the divider's line (feet).
     pub w: f64,
-    /// Its depth.
+    // Its depth.
     pub h: f64,
-    /// The divider's line.
+    // The divider's line.
     pub divider: f64,
-    /// The gates in the compound wall, the main gate first.
+    // The gates in the compound wall, the main gate first.
     pub gates: Vec<Gate>,
-    /// The middle gate's passage.
+    // The middle gate's passage.
     pub middle_gate: f64,
-    /// The spine and the named yards.
+    // The spine and the named yards.
     pub zones: Vec<Zone>,
-    /// The buildings.
+    // The buildings.
     pub buildings: Vec<Building>,
-    /// The parts.
+    // The parts.
     pub parts: Parts,
-    /// The knobs recorded.
+    // The knobs recorded.
     pub knobs: Vec<Knob>,
 }
 
@@ -408,14 +408,14 @@ fn knob(v: &Value) -> Result<Knob, Error> {
     })
 }
 
-/// A program read from its spec's text.
-///
-/// # Errors
-/// Text that is not JSON, or a field of the wrong form (`ValueError`, naming it).
-///
-/// Research:
-///     the program read - NONE: the spec's values handed on as the program states them
-///     divider gate width - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); the middle gate's passage 6 ft where the program names none, as docs/guidance/maps/building-programs.md draws a household door
+// A program read from its spec's text.
+//
+// # Errors
+// Text that is not JSON, or a field of the wrong form (`ValueError`, naming it).
+//
+// Research:
+//     the program read - NONE: the spec's values handed on as the program states them
+//     divider gate width - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); the middle gate's passage 6 ft where the program names none, as docs/guidance/maps/building-programs.md draws a household door
 pub fn read(src: &str) -> Result<Program, Error> {
     let v: Value = serde_json::from_str(src)
         .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))?;

@@ -1,12 +1,12 @@
-//! What a pattern can find on a research page, listed for `record-format` (`scripts/record/record_prepass.py`, features 251, 258, 260;
-//! ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): per section of the page's visible text, the session-note
-//! shapes and the vocabulary candidates a regular expression finds, and the rare words the model rules on - words of the entry the
-//! glossary does not define and at most two of the record's question fragments use. It decides nothing and never edits.
-//! `l7r-gate record record-prepass` is the command (the `bundle` crate); `apply-edits` reads [`prepass`] in process.
-//!
-//! The Python kept each fragment's words by its bytes in `record_cache.ParseCache` (`prepass-words`, feature 375 amendment 8); this port
-//! keeps none (`ask:449-T81-slices`: each Rust caller keeps or drops caching on its own measurement - the T145 record), the counts the
-//! same either way, and the Python's `functools.cache` of the derived inputs is a caller's (each run reads them once).
+// What a pattern can find on a research page, listed for `record-format` (`scripts/record/record_prepass.py`, features 251, 258, 260;
+// ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): per section of the page's visible text, the session-note
+// shapes and the vocabulary candidates a regular expression finds, and the rare words the model rules on - words of the entry the
+// glossary does not define and at most two of the record's question fragments use. It decides nothing and never edits.
+// `l7r-gate record record-prepass` is the command (the `bundle` crate); `apply-edits` reads [`prepass`] in process.
+//
+// The Python kept each fragment's words by its bytes in `record_cache.ParseCache` (`prepass-words`, feature 375 amendment 8); this port
+// keeps none (`ask:449-T81-slices`: each Rust caller keeps or drops caching on its own measurement - the T145 record), the counts the
+// same either way, and the Python's `functools.cache` of the derived inputs is a caller's (each run reads them once).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::BuildHasher;
@@ -25,13 +25,13 @@ use crate::{re, Error, Result};
 
 pub const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 pub const RESEARCH: &str = "research";
-/// HOW RARE A WORD HAS TO BE (feature 260 FR-002, measured in specs/260 R2): the cheapest cutoff that catches what this filter can.
+// HOW RARE A WORD HAS TO BE (feature 260 FR-002, measured in specs/260 R2): the cheapest cutoff that catches what this filter can.
 pub const RARE_IN_AT_MOST: usize = 2;
 
-/// THE PATTERNS COMPILED SIDE BY SIDE (feature 449 T167): each `\b` is four look-arounds over Python's Unicode `\w` ([`py`]), and the
-/// regex crate compiles each anew - these seven took 35-40 ms one after another and 12 ms side by side, the longest alone 6-10 ms
-/// (observed 2026-11-17, method: each timed in the crate's test build), which put every test of a record-format round over FR-008's tenth
-/// of a second; the patterns and their order are as they were.
+// THE PATTERNS COMPILED SIDE BY SIDE (feature 449 T167): each `\b` is four look-arounds over Python's Unicode `\w` ([`py`]), and the
+// regex crate compiles each anew - these seven took 35-40 ms one after another and 12 ms side by side, the longest alone 6-10 ms
+// (observed 2026-11-17, method: each timed in the crate's test build), which put every test of a record-format round over FR-008's tenth
+// of a second; the patterns and their order are as they were.
 static SESSION_NOTES: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
     let patterns = [
         ("field", r"\b(?:Grounds|Evidence)\s*:"),
@@ -81,20 +81,20 @@ static REGISTRY_KEY: LazyLock<Regex> = LazyLock::new(|| re(r#"<h3 id="([a-z0-9][
 static PAGE_HEADING: LazyLock<Regex> = LazyLock::new(|| re(r#"<h[23] id="([^"]+)""#));
 static NOT_BARE: LazyLock<Regex> = LazyLock::new(|| re(r"[^a-z0-9]+"));
 
-/// `strip_comments`.
+// `strip_comments`.
 #[must_use]
 pub fn strip_comments(markup: &str) -> String {
     COMMENT.replace_all(markup, "").into_owned()
 }
 
-/// `text_of`: the visible text, tags spaced out, entities read, whitespace collapsed.
+// `text_of`: the visible text, tags spaced out, entities read, whitespace collapsed.
 #[must_use]
 pub fn text_of(markup: &str) -> String {
     let spaced = TAG.replace_all(markup, " ");
     strip(&SPACES.replace_all(&unescape(&spaced), " ")).to_owned()
 }
 
-/// `sections`: (heading, body markup) per `<h2>`/`<h3>`; what precedes the first heading is `(top)`.
+// `sections`: (heading, body markup) per `<h2>`/`<h3>`; what precedes the first heading is `(top)`.
 #[must_use]
 pub fn sections(markup: &str) -> Vec<(String, String)> {
     let body = strip_comments(&SCRIPT.replace_all(markup, ""));
@@ -117,7 +117,7 @@ pub fn sections(markup: &str) -> Vec<(String, String)> {
     out
 }
 
-/// `sentence_around`: the sentence holding characters `start..end` of `text`, at most 240 characters.
+// `sentence_around`: the sentence holding characters `start..end` of `text`, at most 240 characters.
 #[must_use]
 pub fn sentence_around(text: &[char], start: usize, end: usize) -> String {
     let find_back = |stop: char| {
@@ -141,10 +141,10 @@ fn char_index(text: &str, byte: usize) -> usize {
     text[..byte].chars().count()
 }
 
-/// `known_terms`: every glossary term and variant, case-folded.
-///
-/// # Errors
-/// An entry that is not a mapping, or variants that are not a list.
+// `known_terms`: every glossary term and variant, case-folded.
+//
+// # Errors
+// An entry that is not a mapping, or variants that are not a list.
 pub fn known_terms(glossary: &Map<String, Value>) -> Result<HashSet<String>> {
     let mut known = HashSet::new();
     for (term, entry) in glossary {
@@ -170,12 +170,12 @@ pub fn known_terms(glossary: &Map<String, Value>) -> Result<HashSet<String>> {
     Ok(known)
 }
 
-/// One candidate line.
+// One candidate line.
 fn item(class: &str, label: &str, matched: &str, sentence: &str) -> Value {
     json!({"class": class, "label": label, "match": matched, "sentence": sentence})
 }
 
-/// `session_notes`: the session-note shapes in a section's visible text, then the engine identifiers in its `<code>`.
+// `session_notes`: the session-note shapes in a section's visible text, then the engine identifiers in its `<code>`.
 #[must_use]
 pub fn session_notes(markup: &str) -> Vec<Value> {
     let text = text_of(markup);
@@ -214,8 +214,8 @@ pub fn session_notes(markup: &str) -> Vec<Value> {
     found
 }
 
-/// `rare_words`: the words of one entry the glossary does not define and the record rarely uses, sorted - failing closed on a word the
-/// corpus never saw.
+// `rare_words`: the words of one entry the glossary does not define and the record rarely uses, sorted - failing closed on a word the
+// corpus never saw.
 #[must_use]
 pub fn rare_words<A: BuildHasher, B: BuildHasher, C: BuildHasher>(
     text: &str,
@@ -235,7 +235,7 @@ pub fn rare_words<A: BuildHasher, B: BuildHasher, C: BuildHasher>(
     out.into_iter().collect()
 }
 
-/// A file's text, `open(encoding="utf-8")`: None where it cannot be opened.
+// A file's text, `open(encoding="utf-8")`: None where it cannot be opened.
 fn read_utf8(path: &Path) -> Result<Option<String>> {
     let Ok(raw) = std::fs::read(path) else {
         return Ok(None);
@@ -245,10 +245,10 @@ fn read_utf8(path: &Path) -> Result<Option<String>> {
     Ok(Some(text.replace("\r\n", "\n").replace('\r', "\n")))
 }
 
-/// `defined_words`: every variant the glossary defines, from the variant index (each line's text before its first tab).
-///
-/// # Errors
-/// An index that is not UTF-8.
+// `defined_words`: every variant the glossary defines, from the variant index (each line's text before its first tab).
+//
+// # Errors
+// An index that is not UTF-8.
 pub fn defined_words(record_dir: &Path) -> Result<HashSet<String>> {
     let Some(text) = read_utf8(&record_dir.join("assets/glossary-variants.txt"))? else {
         return Ok(HashSet::new());
@@ -260,10 +260,10 @@ pub fn defined_words(record_dir: &Path) -> Result<HashSet<String>> {
         .collect())
 }
 
-/// `registry_keys`: the source keys of `SOURCES.html`.
-///
-/// # Errors
-/// The registry's refusal.
+// `registry_keys`: the source keys of `SOURCES.html`.
+//
+// # Errors
+// The registry's refusal.
 pub fn registry_keys(reader: &Reader) -> Result<HashSet<String>> {
     let page = reader.record_text("SOURCES.html")?;
     Ok(REGISTRY_KEY
@@ -273,7 +273,7 @@ pub fn registry_keys(reader: &Reader) -> Result<HashSet<String>> {
         .collect())
 }
 
-/// `os.walk(top)`: each directory (top first) with its files, in the order the directory lists them.
+// `os.walk(top)`: each directory (top first) with its files, in the order the directory lists them.
 fn walk(top: &Path, out: &mut Vec<(std::path::PathBuf, Vec<String>)>) {
     let Ok(entries) = std::fs::read_dir(top) else {
         return;
@@ -295,10 +295,10 @@ fn walk(top: &Path, out: &mut Vec<(std::path::PathBuf, Vec<String>)>) {
     }
 }
 
-/// `corpus_frequency`: in how many of the record's question fragments each word appears (the built site and the assets left out).
-///
-/// # Errors
-/// A fragment that is not UTF-8.
+// `corpus_frequency`: in how many of the record's question fragments each word appears (the built site and the assets left out).
+//
+// # Errors
+// A fragment that is not UTF-8.
 pub fn corpus_frequency(record_dir: &Path) -> Result<HashMap<String, usize>> {
     let mut freq: HashMap<String, usize> = HashMap::new();
     let mut dirs = Vec::new();
@@ -338,7 +338,7 @@ pub fn corpus_frequency(record_dir: &Path) -> Result<HashMap<String, usize>> {
     Ok(freq)
 }
 
-/// `vocabulary`: the italic terms and the CJK runs of a section the glossary does not cover.
+// `vocabulary`: the italic terms and the CJK runs of a section the glossary does not cover.
 #[must_use]
 pub fn vocabulary<S: BuildHasher>(markup: &str, known: &HashSet<String, S>) -> Vec<Value> {
     let text = text_of(markup);
@@ -382,23 +382,23 @@ pub fn vocabulary<S: BuildHasher>(markup: &str, known: &HashSet<String, S>) -> V
     found
 }
 
-/// `without_code`: visible text with `<code>` spans removed.
+// `without_code`: visible text with `<code>` spans removed.
 #[must_use]
 pub fn without_code(markup: &str) -> String {
     text_of(&CODE_ANY.replace_all(markup, " "))
 }
 
-/// `_bare`: a heading reduced to its letters and digits, entities read.
+// `_bare`: a heading reduced to its letters and digits, entities read.
 #[must_use]
 pub fn bare(heading: &str) -> String {
     let text = unescape(&TAG.replace_all(heading, ""));
     NOT_BARE.replace_all(&casefold(&text), "").into_owned()
 }
 
-/// `notes_index`: {question slug: the visible text of its notes}, keyed by the heading id of the page the notes belong to.
-///
-/// # Errors
-/// A notes file or page that is not UTF-8.
+// `notes_index`: {question slug: the visible text of its notes}, keyed by the heading id of the page the notes belong to.
+//
+// # Errors
+// A notes file or page that is not UTF-8.
 pub fn notes_index(record_dir: &Path) -> Result<HashMap<String, String>> {
     let mut out = HashMap::new();
     let mut dirs = Vec::new();
@@ -434,7 +434,7 @@ pub fn notes_index(record_dir: &Path) -> Result<HashMap<String, String>> {
     Ok(out)
 }
 
-/// What the rare-word pass reads of the record, each read once a run.
+// What the rare-word pass reads of the record, each read once a run.
 pub struct Corpus {
     pub defined: HashSet<String>,
     pub keys: HashSet<String>,
@@ -443,8 +443,8 @@ pub struct Corpus {
 }
 
 impl Corpus {
-    /// # Errors
-    /// What any of the four readers refused.
+    // # Errors
+    // What any of the four readers refused.
     pub fn read(record_dir: &Path) -> Result<Self> {
         Ok(Self {
             defined: defined_words(record_dir)?,
@@ -455,8 +455,8 @@ impl Corpus {
     }
 }
 
-/// Every pattern the pass reads, compiled side by side once a process before the pass reads the first (feature 449 T167, as
-/// [`SESSION_NOTES`]: the look-around patterns 2-5 ms each one after another).
+// Every pattern the pass reads, compiled side by side once a process before the pass reads the first (feature 449 T167, as
+// [`SESSION_NOTES`]: the look-around patterns 2-5 ms each one after another).
 static WARM: LazyLock<()> = LazyLock::new(|| {
     std::thread::scope(|scope| {
         scope.spawn(|| LazyLock::force(&SESSION_NOTES));
@@ -486,10 +486,10 @@ static WARM: LazyLock<()> = LazyLock::new(|| {
     });
 });
 
-/// `prepass`: per section, its heading, the candidate lines, and the rare words the model must rule on (none without a record).
-///
-/// # Errors
-/// The glossary's or the record's refusal.
+// `prepass`: per section, its heading, the candidate lines, and the rare words the model must rule on (none without a record).
+//
+// # Errors
+// The glossary's or the record's refusal.
 pub fn prepass(
     markup: &str,
     glossary: &Map<String, Value>,
@@ -521,7 +521,7 @@ pub fn prepass(
     Ok(out)
 }
 
-/// `render`: the listing as `record-format` is handed it.
+// `render`: the listing as `record-format` is handed it.
 #[must_use]
 pub fn render(page: &str, listing: &[Value]) -> String {
     let count = |s: &Value, k: &str| s[k].as_array().map_or(0, Vec::len);
@@ -576,11 +576,11 @@ pub fn render(page: &str, listing: &[Value]) -> String {
     lines.join("\n")
 }
 
-/// The words `apply-edits` compares before and after a record-format round's blocks: every candidate's match and every rare word, over
-/// the question's pages as they stand now.
-///
-/// # Errors
-/// The glossary or the record unreadable.
+// The words `apply-edits` compares before and after a record-format round's blocks: every candidate's match and every rare word, over
+// the question's pages as they stand now.
+//
+// # Errors
+// The glossary or the record unreadable.
 pub fn prepass_words(root: &Path, q: &str) -> Result<HashSet<String>> {
     let qdir = root.join(RESEARCH).join("questions");
     let mut pages: Vec<String> = std::fs::read_dir(&qdir)
@@ -623,10 +623,10 @@ pub fn prepass_words(root: &Path, q: &str) -> Result<HashSet<String>> {
     Ok(out)
 }
 
-/// The glossary (`glossary.json`), empty where there is none.
-///
-/// # Errors
-/// A glossary that is not UTF-8 or not JSON, or not a mapping.
+// The glossary (`glossary.json`), empty where there is none.
+//
+// # Errors
+// A glossary that is not UTF-8 or not JSON, or not a mapping.
 pub fn read_glossary(root: &Path) -> Result<Map<String, Value>> {
     let path = root.join(GLOSSARY);
     if !path.is_file() {

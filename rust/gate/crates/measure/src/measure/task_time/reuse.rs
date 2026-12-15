@@ -1,16 +1,16 @@
-//! BUILDER REUSE (feature 462 T588; the GM 2026-11-28, late evening, 461 request.md: "that's the kind of thing that a process
-//! reviewer should be able to affect with a tunable knob and review"): each landed task's builder brief counted under the
-//! `builder-reuse` knob (`l7r_shared::tiers`) its brief was given - fresh, a new builder a task, or warm, the next task's brief sent
-//! to a builder that has reported - so the two values are read side by side over a like window (461 FR-010).
-//!
-//! A BRIEF is a `brief` line of the pool's log (`make builder-brief`'s), its value the line's `reuse`; a line with none was written
-//! before T588, when every builder was fresh, and reads fresh. A landed task's brief is the last line before its landing whose
-//! holder names it, so a bundle's tasks are one brief. Its MINUTES are brief to hand-in: that line to the first `done` line of the
-//! same tree and holder after it with `handed_in` (a refused hand-in's line is not one); a brief with none yet is `open`. Its
-//! TOKENS and CACHE READS are its tasks' builders' (`turns`), summed for the column and shown as a MEAN a brief, never a median: a
-//! warm builder's calls are split among its briefs by their times (`warm`, 471 T14), so a brief's are whole where its builder was
-//! told apart, and the mean reads the same either way. The window's concurrency, the trees held time-weighted, heads the table, so two windows are never
-//! compared bare (FR-010).
+// BUILDER REUSE (feature 462 T588; the GM 2026-11-28, late evening, 461 request.md: "that's the kind of thing that a process
+// reviewer should be able to affect with a tunable knob and review"): each landed task's builder brief counted under the
+// `builder-reuse` knob (`l7r_shared::tiers`) its brief was given - fresh, a new builder a task, or warm, the next task's brief sent
+// to a builder that has reported - so the two values are read side by side over a like window (461 FR-010).
+//
+// A BRIEF is a `brief` line of the pool's log (`make builder-brief`'s), its value the line's `reuse`; a line with none was written
+// before T588, when every builder was fresh, and reads fresh. A landed task's brief is the last line before its landing whose
+// holder names it, so a bundle's tasks are one brief. Its MINUTES are brief to hand-in: that line to the first `done` line of the
+// same tree and holder after it with `handed_in` (a refused hand-in's line is not one); a brief with none yet is `open`. Its
+// TOKENS and CACHE READS are its tasks' builders' (`turns`), summed for the column and shown as a MEAN a brief, never a median: a
+// warm builder's calls are split among its briefs by their times (`warm`, 471 T14), so a brief's are whole where its builder was
+// told apart, and the mean reads the same either way. The window's concurrency, the trees held time-weighted, heads the table, so two windows are never
+// compared bare (FR-010).
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -23,25 +23,25 @@ use super::book::Key;
 use super::held::holder;
 use super::turns::Turns;
 
-/// One value's briefs.
+// One value's briefs.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Column {
-    /// The knob's word.
+    // The knob's word.
     pub word: String,
-    /// Its landed tasks' briefs, a bundle's one.
+    // Its landed tasks' briefs, a bundle's one.
     pub briefs: usize,
-    /// Each handed-in brief's minutes, brief to hand-in.
+    // Each handed-in brief's minutes, brief to hand-in.
     pub minutes: Vec<f64>,
-    /// Briefs with no hand-in line yet.
+    // Briefs with no hand-in line yet.
     pub open: usize,
-    /// Its builders' tokens, summed.
+    // Its builders' tokens, summed.
     pub tok: Tok,
 }
 
-/// The columns, fresh first, and the landed tasks no brief names (the session's own, or a hand-built task's).
+// The columns, fresh first, and the landed tasks no brief names (the session's own, or a hand-built task's).
 pub type Reuse = (Vec<Column>, usize);
 
-/// A brief: (when, tree, detail, its value).
+// A brief: (when, tree, detail, its value).
 type Brief = (f64, String, String, String);
 
 fn field(v: &Value, k: &str) -> String {
@@ -51,7 +51,7 @@ fn field(v: &Value, k: &str) -> String {
         .to_owned()
 }
 
-/// The columns over the pool logs `pools` for the `landed` tasks, their builders' tokens from `turns`.
+// The columns over the pool logs `pools` for the `landed` tasks, their builders' tokens from `turns`.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
 pub fn of(pools: &[String], landed: &[(f64, Key)], turns: &HashMap<Key, Turns>) -> Reuse {
@@ -133,7 +133,7 @@ pub(super) fn median(xs: &[f64]) -> Option<f64> {
     })
 }
 
-/// The section, headed by the window's trees held time-weighted (`trees`).
+// The section, headed by the window's trees held time-weighted (`trees`).
 pub fn table(out: &mut String, (cols, none): &Reuse, trees: f64) {
     out.push_str("## Builder reuse, by the `builder-reuse` knob (462 T588)\n\n");
     if cols.is_empty() {

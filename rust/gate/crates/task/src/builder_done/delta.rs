@@ -1,25 +1,25 @@
-//! THE HAND-IN READS ITS OWN DELTA (468 T151) for the two defects the lane's fix-ups carried into the tier review that no check of
-//! theirs could see - the tests, the lint, the format, the coverage and the line bar all pass them:
-//!
-//! - AN ITEM INSERTED UNDER ANOTHER'S DOC COMMENT ([`displaced`]): a new `fn` put between an existing item's `///` lines and that
-//!   item, so the doc now documents the new item and the old one has none (f176 in lane-124's fix-up ee42b338c8, again as f183 in
-//!   lane-125's 48c4a2da2d). Measured over develop's 4,895 commits since 2026-11-15 (the rule as written here): 8 commits did it,
-//!   all 8 real, 2 of them found by a review;
-//! - A SCRATCH FILE AT THE REPOSITORY'S ROOT ([`stray`]): a builder's marker or log written by a relative path into its tree (f211,
-//!   lane-160's fix-up f216bf13f9 committed another task's empty `468-t147-done.log`). Every root file added since 2026-11-01 that
-//!   was no project file was one of three such: `468-t147-done.log`, `.git-468-t133-done.log` and `l7r-guard-permits.jsonl`.
-//!
-//! Both are asked in [`super::unfit`], so a fix-up's hand-in (`land`'s `hand_in/fixup.rs`, `Found::unfit`) and a builder's alike are
-//! refused with nothing done. Of the 12 findings the tier review filed as a fix-up's own from 2026-12-03 to 2026-12-04, these catch 3
-//! (f176, f183, f211); the rest are a judgment only a review makes. The accounting of each is 468 T151's commit message
-//! (`git log --grep="^468 T151:"`), its task line's 15 reconciled in repair r214's: the 3 beyond the 12 (f171, f172,
-//! f173, 468 T100-T102) were lane-123's batch findings its fix-up 3c310de61b left open, not defects that fix-up introduced.
+// THE HAND-IN READS ITS OWN DELTA (468 T151) for the two defects the lane's fix-ups carried into the tier review that no check of
+// theirs could see - the tests, the lint, the format, the coverage and the line bar all pass them:
+//
+// - AN ITEM INSERTED UNDER ANOTHER'S DOC COMMENT ([`displaced`]): a new `fn` put between an existing item's `///` lines and that
+//   item, so the doc now documents the new item and the old one has none (f176 in lane-124's fix-up ee42b338c8, again as f183 in
+//   lane-125's 48c4a2da2d). Measured over develop's 4,895 commits since 2026-11-15 (the rule as written here): 8 commits did it,
+//   all 8 real, 2 of them found by a review;
+// - A SCRATCH FILE AT THE REPOSITORY'S ROOT ([`stray`]): a builder's marker or log written by a relative path into its tree (f211,
+//   lane-160's fix-up f216bf13f9 committed another task's empty `468-t147-done.log`). Every root file added since 2026-11-01 that
+//   was no project file was one of three such: `468-t147-done.log`, `.git-468-t133-done.log` and `l7r-guard-permits.jsonl`.
+//
+// Both are asked in [`super::unfit`], so a fix-up's hand-in (`land`'s `hand_in/fixup.rs`, `Found::unfit`) and a builder's alike are
+// refused with nothing done. Of the 12 findings the tier review filed as a fix-up's own from 2026-12-03 to 2026-12-04, these catch 3
+// (f176, f183, f211); the rest are a judgment only a review makes. The accounting of each is 468 T151's commit message
+// (`git log --grep="^468 T151:"`), its task line's 15 reconciled in repair r214's: the 3 beyond the 12 (f171, f172,
+// f173, 468 T100-T102) were lane-123's batch findings its fix-up 3c310de61b left open, not defects that fix-up introduced.
 
 use std::path::Path;
 
 use l7r_gate_core::comment_form;
 
-/// What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
+// What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
 const ITEMS: [&str; 10] = [
     "fn ",
     "struct ",
@@ -33,7 +33,7 @@ const ITEMS: [&str; 10] = [
     "macro_rules!",
 ];
 
-/// Whether `line` starts an item (not an attribute, a doc line or a statement).
+// Whether `line` starts an item (not an attribute, a doc line or a statement).
 fn item(line: &str) -> bool {
     let mut rest = line.trim_start();
     if let Some(after) = rest.strip_prefix("pub") {
@@ -63,7 +63,7 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
         let Some(doc) = line
             .strip_prefix(' ')
             .map(str::trim)
-            .filter(|l| comment_form::text(l).is_some() && !l.starts_with("//!"))
+            .filter(|l| comment_form::text(l).is_some())
         else {
             continue;
         };
@@ -90,7 +90,7 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
     found
 }
 
-/// Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` prefix.
+// Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` prefix.
 fn scratch(name: &str) -> bool {
     if Path::new(name)
         .extension()
@@ -110,14 +110,14 @@ fn scratch(name: &str) -> bool {
     })
 }
 
-/// The directories at the repository's root that hold only scratch (477 T457): a new file under one is a builder's output redirected
-/// by a relative path into its tree (483 T54's hand-in 2fd9ab81de committed `scratchpad/483-t54-done.log`). By directory, not by
-/// name: measurement records below the root carry the `<feature>-t<n>-` prefix as work. No tracked path stood under any of them but
-/// that log (2026-12-13), so none refuses work.
+// The directories at the repository's root that hold only scratch (477 T457): a new file under one is a builder's output redirected
+// by a relative path into its tree (483 T54's hand-in 2fd9ab81de committed `scratchpad/483-t54-done.log`). By directory, not by
+// name: measurement records below the root carry the `<feature>-t<n>-` prefix as work. No tracked path stood under any of them but
+// that log (2026-12-13), so none refuses work.
 const SCRATCH_DIRS: [&str; 3] = ["scratchpad/", "scratch/", "tmp/"];
 
-/// The new files (`changed`'s untracked or added paths) that are scratch: at the repository's root with a scratch file's shape, or
-/// anywhere under a root scratch directory ([`SCRATCH_DIRS`]).
+// The new files (`changed`'s untracked or added paths) that are scratch: at the repository's root with a scratch file's shape, or
+// anywhere under a root scratch directory ([`SCRATCH_DIRS`]).
 pub(super) fn stray(changed: &[(String, String)]) -> Vec<String> {
     changed
         .iter()

@@ -1,6 +1,6 @@
-//! The fast track's merge-tree (the promotion's merge under `staging`, a filing's lay onto `develop`) on a plan section one side
-//! archived and the other edited (477 T501): archived, the edit carried into its part in the tree written - a reopened task's
-//! second copy beside the older one both sides hold read as archived too.
+// The fast track's merge-tree (the promotion's merge under `staging`, a filing's lay onto `develop`) on a plan section one side
+// archived and the other edited (477 T501): archived, the edit carried into its part in the tree written - a reopened task's
+// second copy beside the older one both sides hold read as archived too.
 
 use super::super::super::branches::DEVELOP;
 use super::{git, on, tiers};
@@ -58,8 +58,8 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_by_the_merge_tre
     assert_eq!(at(OLD), part("### T2 (b)\n\nolder\n").trim_end());
 }
 
-/// A part that holds the archived heading twice cannot take the open side's words: the merge-tree's settling says so with the plan's
-/// path, and writes no tree.
+// A part that holds the archived heading twice cannot take the open side's words: the merge-tree's settling says so with the plan's
+// path, and writes no tree.
 #[test]
 fn a_part_holding_the_archived_heading_twice_is_said_with_the_plan_s_path() {
     let (_d, root) = tiers("fast-track-archived-twice");

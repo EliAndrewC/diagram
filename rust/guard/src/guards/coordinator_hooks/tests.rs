@@ -1,6 +1,6 @@
-//! `coordinator-hooks` (feature 461 T129) on a fixture of the develop branch layout with a pool: each rule refuses the main session's write and names its
-//! route, each escape passes with a reason and is refused bare, and what must never be refused - request.md, tasks.md, the
-//! port-talk notes, the ledger, scratch, a pool tree's files, a subagent's every call, a tree with no pool - passes.
+// `coordinator-hooks` (feature 461 T129) on a fixture of the develop branch layout with a pool: each rule refuses the main session's write and names its
+// route, each escape passes with a reason and is refused bare, and what must never be refused - request.md, tasks.md, the
+// port-talk notes, the ledger, scratch, a pool tree's files, a subagent's every call, a tree with no pool - passes.
 
 use std::path::{Path, PathBuf};
 
@@ -16,14 +16,14 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// The develop branch layout (463 T016, plan D2) with a pool of one builder's tree: the coordinator's tree and the pool tree `b1`
-/// (`layout_world`). Returns the coordinator's tree, the tree the guard judges.
+// The develop branch layout (463 T016, plan D2) with a pool of one builder's tree: the coordinator's tree and the pool tree `b1`
+// (`layout_world`). Returns the coordinator's tree, the tree the guard judges.
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let (dir, _checkout, coord) = layout_world(tag, true);
     (dir, coord)
 }
 
-/// The pool's builder tree of `world`'s layout.
+// The pool's builder tree of `world`'s layout.
 fn pool_tree(dir: &TempDir) -> PathBuf {
     dir.path()
         .canonicalize()
@@ -31,7 +31,7 @@ fn pool_tree(dir: &TempDir) -> PathBuf {
         .join("diagram/.worktrees/b1")
 }
 
-/// The git common directory of `world`'s layout: the checkout's `.git`, which the coordinator's tree shares.
+// The git common directory of `world`'s layout: the checkout's `.git`, which the coordinator's tree shares.
 fn common(coord: &Path) -> PathBuf {
     coord.parent().unwrap().parent().unwrap().join(".git")
 }
@@ -374,9 +374,9 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     );
 }
 
-/// 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`: a git write of a held file in the clone is judged by
-/// the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`, `restore`, `apply`'s patch - and `stash pop`, whose files
-/// the hook cannot read, as a write of the clone; what it writes outside every rule, the index alone or a pool tree passes.
+// 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`: a git write of a held file in the clone is judged by
+// the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`, `restore`, `apply`'s patch - and `stash pop`, whose files
+// the hook cannot read, as a write of the clone; what it writes outside every rule, the index alone or a pool tree passes.
 #[test]
 fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     let (dir, clone) = world("git-paths");
@@ -473,9 +473,9 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     }
 }
 
-/// 461 T203 (the round arbiter's ask:lane-24-fixup): a patch the same command writes by a lone `git diff -- <files> > p` is read
-/// by those files - 2026-11-28T17:03:53Z's, a pool tree's held plan.md diffed into the clone, stays refused; 2026-11-29T04:44:24Z's,
-/// a free file's, passes; what the diff's paths cannot vouch for stays a write of the clone.
+// 461 T203 (the round arbiter's ask:lane-24-fixup): a patch the same command writes by a lone `git diff -- <files> > p` is read
+// by those files - 2026-11-28T17:03:53Z's, a pool tree's held plan.md diffed into the clone, stays refused; 2026-11-29T04:44:24Z's,
+// a free file's, passes; what the diff's paths cannot vouch for stays a write of the clone.
 #[test]
 fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     let (dir, clone) = world("git-diffed");
@@ -529,9 +529,9 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     }
 }
 
-/// 461 T148: rule `COORDINATOR_ONLY_ORCHESTRATES.carries` reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry they are - the night's 37
-/// unescaped merges - asking `CARRY_HERE_OK` as of `make carry`; a merge's or pick's own `--abort`, `--continue` or `--quit`, one in a
-/// pool tree and `merge-base` carry nothing.
+// 461 T148: rule `COORDINATOR_ONLY_ORCHESTRATES.carries` reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry they are - the night's 37
+// unescaped merges - asking `CARRY_HERE_OK` as of `make carry`; a merge's or pick's own `--abort`, `--continue` or `--quit`, one in a
+// pool tree and `merge-base` carry nothing.
 #[test]
 fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     let (dir, clone) = world("git-carry");
@@ -581,9 +581,9 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     }
 }
 
-/// 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
-/// or Write of any file of its clone but those it keeps is a builder's - the day's docs/process/audits entry written by hand among them -
-/// and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
+// 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
+// or Write of any file of its clone but those it keeps is a builder's - the day's docs/process/audits entry written by hand among them -
+// and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
 #[test]
 fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let (_dir, clone) = world("other");
@@ -639,8 +639,8 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     ));
 }
 
-/// 461 T255: a script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a
-/// read agent's; a one-line read, a sanctioned make target and a mention pass.
+// 461 T255: a script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a
+// read agent's; a one-line read, a sanctioned make target and a mention pass.
 #[test]
 fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     let (_dir, clone) = world("logs");
@@ -708,9 +708,9 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     assert!(ask(&sub, &clone, 0.0).is_empty());
 }
 
-/// 461 T260: the main session's SHELL writes take T255's list as its Edit and Write calls do - a heredoc, redirect, `sed -i`, copy,
-/// program or git write of any file of the clone but those it keeps - its git directory, scratch and a pool tree still free,
-/// and a git DISCARD (the committed text put back) of such a file free: it writes nothing the session wrote.
+// 461 T260: the main session's SHELL writes take T255's list as its Edit and Write calls do - a heredoc, redirect, `sed -i`, copy,
+// program or git write of any file of the clone but those it keeps - its git directory, scratch and a pool tree still free,
+// and a git DISCARD (the committed text put back) of such a file free: it writes nothing the session wrote.
 #[test]
 fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
     let (dir, clone) = world("shell-other");
@@ -772,9 +772,9 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     }
 }
 
-/// THE NEW LAYOUT (463 T016, plan D2): the checkout's `.git` is the common directory, the coordinator's tree is the registry's
-/// `<checkout>/.worktrees/coordinator`, its `.git` a gitdir FILE, a builder's tree `b1` beside it (`builders`) - and the main
-/// checkout's own files. Returns the checkout and the coordinator's tree.
+// THE NEW LAYOUT (463 T016, plan D2): the checkout's `.git` is the common directory, the coordinator's tree is the registry's
+// `<checkout>/.worktrees/coordinator`, its `.git` a gitdir FILE, a builder's tree `b1` beside it (`builders`) - and the main
+// checkout's own files. Returns the checkout and the coordinator's tree.
 fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-coordinator-{tag}"));
     let checkout = dir.path().canonicalize().unwrap().join("diagram");
@@ -852,8 +852,8 @@ fn a_registry_holding_only_the_coordinators_tree_is_no_pool() {
     assert!(bash(&coord, "echo y > rust/guard/src/lib.rs").is_empty());
 }
 
-/// lane-72's fix-up r112 (463 T016's resolver): a coordinator's tree with no `.git` of its own is never resolved upward - its
-/// `<clone>/.git`, which holds nothing.
+// lane-72's fix-up r112 (463 T016's resolver): a coordinator's tree with no `.git` of its own is never resolved upward - its
+// `<clone>/.git`, which holds nothing.
 #[test]
 fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     let d = TempDir::new("coordinator-common-of");
@@ -862,8 +862,8 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     assert_eq!(super::common_of(&bare), bare.join(".git"));
 }
 
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator,
-/// as a subagent is not: its edit of code and its hand carry pass, where the main session's are refused.
+// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator,
+// as a subagent is not: its edit of code and its hand carry pass, where the main session's are refused.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     let (_dir, clone) = world("runner-agent");
@@ -878,8 +878,8 @@ fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     assert!(carry.is_empty(), "{carry:?}");
 }
 
-/// A subagent's Edit of `file` in `clone`, its type `kind`, dispatched with `brief` (its own transcript's first row; none written
-/// where `brief` is None).
+// A subagent's Edit of `file` in `clone`, its type `kind`, dispatched with `brief` (its own transcript's first row; none written
+// where `brief` is None).
 fn sub_edit(clone: &Path, file: &str, kind: &str, brief: Option<&str>, at: f64) -> Vec<Answer> {
     let session = clone.parent().unwrap().join("sess.jsonl");
     let agent = "a5dd43c87068bca07";
@@ -901,10 +901,10 @@ fn sub_edit(clone: &Path, file: &str, kind: &str, brief: Option<&str>, at: f64) 
     ask(&e, clone, at)
 }
 
-/// 470 T13 (451 T484): an ad-hoc subagent dispatched with no BUILDER-BRIEF line - a builder briefed by hand, with no STOP POINT
-/// line and no pool tree named, which builder-brief-hooks cannot see - is refused its first Edit or Write of a held file of the
-/// coordinator's tree; a briefed builder, a defined agent, a dispatch that escaped builder-brief, the clone's permit, a kept file
-/// and a subagent whose brief cannot be read pass.
+// 470 T13 (451 T484): an ad-hoc subagent dispatched with no BUILDER-BRIEF line - a builder briefed by hand, with no STOP POINT
+// line and no pool tree named, which builder-brief-hooks cannot see - is refused its first Edit or Write of a held file of the
+// coordinator's tree; a briefed builder, a defined agent, a dispatch that escaped builder-brief, the clone's permit, a kept file
+// and a subagent whose brief cannot be read pass.
 #[test]
 fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     let (_dir, clone) = world("unbriefed");
@@ -978,7 +978,7 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     assert!(ask(&sh, &clone, 0.0).is_empty());
 }
 
-/// 470 T13: an unbriefed subagent's edit passes where the session has no clone, and where the clone has no builder pool to brief one.
+// 470 T13: an unbriefed subagent's edit passes where the session has no clone, and where the clone has no builder pool to brief one.
 #[test]
 fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
     let (_dir, clone) = world("unbriefed-none");

@@ -1,8 +1,8 @@
-//! The budget's eviction on a fixture in the develop branch layout (463 T013; step 11's world, 476 T13): a cargo root whose build
-//! directories are the main checkout's (`diagram`, its `.git` the one registry, naming the coordinator's tree), its registered
-//! worktrees' under `.worktrees/` - one whose HEAD moved an hour ago (active), two idle two days - a landing tree's with no tree on
-//! disk, and one a live process holds - every profile aged by hand. The checkout's `.clones/` holds only the old shape's leftovers
-//! with a live reader (`.tools/`, `.session-clones/`), no clone.
+// The budget's eviction on a fixture in the develop branch layout (463 T013; step 11's world, 476 T13): a cargo root whose build
+// directories are the main checkout's (`diagram`, its `.git` the one registry, naming the coordinator's tree), its registered
+// worktrees' under `.worktrees/` - one whose HEAD moved an hour ago (active), two idle two days - a landing tree's with no tree on
+// disk, and one a live process holds - every profile aged by hand. The checkout's `.clones/` holds only the old shape's leftovers
+// with a live reader (`.tools/`, `.session-clones/`), no clone.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ use crate::shared::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 
-/// Write `size` bytes at `path`, it and its parents up to `top` set `h` hours ago.
+// Write `size` bytes at `path`, it and its parents up to `top` set `h` hours ago.
 fn put(top: &Path, path: &Path, size: usize, h: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, vec![b'x'; size]).unwrap();
@@ -30,8 +30,8 @@ fn put(top: &Path, path: &Path, size: usize, h: u64) {
     }
 }
 
-/// A worktree `<mirror>/.worktrees/<name>` registered in the main checkout (its administrative directory
-/// `<mirror>/.git/worktrees/<name>`, which its `.git` file names) whose HEAD log moved `h` hours ago.
+// A worktree `<mirror>/.worktrees/<name>` registered in the main checkout (its administrative directory
+// `<mirror>/.git/worktrees/<name>`, which its `.git` file names) whose HEAD log moved `h` hours ago.
 fn tree(c: &Config, name: &str, h: u64) {
     let admin = c.mirror.join(".git/worktrees").join(name);
     put(&c.mirror, &admin.join("logs/HEAD"), 10, h);
@@ -41,7 +41,7 @@ fn tree(c: &Config, name: &str, h: u64) {
     std::fs::write(admin.join("gitdir"), format!("{}/.git\n", at.display())).unwrap();
 }
 
-/// A registry entry for `<mirror>/.worktrees/<name>`, held by `feature` and `tasks` (none: free).
+// A registry entry for `<mirror>/.worktrees/<name>`, held by `feature` and `tasks` (none: free).
 fn entry(c: &Config, name: &str, feature: &str, tasks: &[&str]) -> Tree {
     Tree {
         tree: c.mirror.join(".worktrees").join(name),
@@ -51,7 +51,7 @@ fn entry(c: &Config, name: &str, feature: &str, tasks: &[&str]) -> Tree {
     }
 }
 
-/// `trees` written to the main checkout's registry after the coordinator's entry, the layout's switch.
+// `trees` written to the main checkout's registry after the coordinator's entry, the layout's switch.
 fn register(c: &Config, trees: &[Tree]) {
     let mut all = vec![entry(c, "coordinator", "", &[COORDINATOR])];
     all.extend_from_slice(trees);
@@ -147,7 +147,7 @@ fn a_tree_a_live_process_works_in_is_active_however_old_its_head() {
     assert_eq!(all[0], "land/debug");
 }
 
-/// A builder pool tree's build directory is never the budget's (451 T285): free, it is idle, and its cache is what the pool keeps.
+// A builder pool tree's build directory is never the budget's (451 T285): free, it is idle, and its cache is what the pool keeps.
 #[test]
 fn a_pool_tree_s_profiles_are_never_taken() {
     let (_base, c) = world();
@@ -159,8 +159,8 @@ fn a_pool_tree_s_profiles_are_never_taken() {
     assert!(idle == 0 && !after.is_empty(), "{after:?}");
 }
 
-/// A pool of `trees` written in the main checkout's registry, each `(name, held)` a tree on disk under `.worktrees/` with a debug
-/// and a coverage profile built 30 hours ago; the free ones have no tasks.
+// A pool of `trees` written in the main checkout's registry, each `(name, held)` a tree on disk under `.worktrees/` with a debug
+// and a coverage profile built 30 hours ago; the free ones have no tasks.
 fn pool(c: &Config, trees: &[(&str, bool)]) {
     let k = &c.cargo;
     let list: Vec<_> = trees
@@ -180,7 +180,7 @@ fn pool(c: &Config, trees: &[(&str, bool)]) {
     register(c, &list);
 }
 
-/// The pool trees whose profiles the budget takes, by tree.
+// The pool trees whose profiles the budget takes, by tree.
 fn taken(c: &Config, held: &[PathBuf], of: &[&str]) -> Vec<String> {
     let all = names(&choose(c, u64::MAX, cutoff(), held), c);
     of.iter()
@@ -189,9 +189,9 @@ fn taken(c: &Config, held: &[PathBuf], of: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// 451 T526: a free pool tree past the trees `L7R_BUILDERS` (3) can hand out - a handout takes the first free tree in the registry's
-/// order - has its profiles taken, coverage and all; the first three are kept warm, the coordinator's tree (a reserved holder's,
-/// 463 T013) uncounted, and an entry with no tree's name passed over and counted for nothing.
+// 451 T526: a free pool tree past the trees `L7R_BUILDERS` (3) can hand out - a handout takes the first free tree in the registry's
+// order - has its profiles taken, coverage and all; the first three are kept warm, the coordinator's tree (a reserved holder's,
+// 463 T013) uncounted, and an entry with no tree's name passed over and counted for nothing.
 #[test]
 fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
     let (_base, c) = world();
@@ -214,7 +214,7 @@ fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
     assert!(all.contains(&"p4/debug".to_owned()) && all.contains(&"p4/cover-gate".to_owned()));
 }
 
-/// Past the count, a held tree and a tree a live process works in are still never taken; at a count of four, the fourth is kept.
+// Past the count, a held tree and a tree a live process works in are still never taken; at a count of four, the fourth is kept.
 #[test]
 fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     let (_base, mut c) = world();
@@ -235,9 +235,9 @@ fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     assert_eq!(taken(&c, &[], &of), ["p3", "p5"]);
 }
 
-/// 461 T161: where the environment names no count, the recorded count (`make builders-set`, in the coordinator's tree's switch
-/// record, 463 T003) moves the line: at a recorded two, the third tree is taken; with none recorded, the settled count keeps the
-/// first four.
+// 461 T161: where the environment names no count, the recorded count (`make builders-set`, in the coordinator's tree's switch
+// record, 463 T003) moves the line: at a recorded two, the third tree is taken; with none recorded, the settled count keeps the
+// first four.
 #[test]
 fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
     let (_base, mut c) = world();
@@ -263,8 +263,8 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
     assert_eq!(taken(&c, &[], &of), ["p3", "p4", "p5"]);
 }
 
-/// The landing lane's tree (feature 461 D1) is kept wherever it stands and is not counted, whether its role's place
-/// (`.worktrees/land`) or its holder marks it; a tree gone from disk is not counted either, since a handout skips it.
+// The landing lane's tree (feature 461 D1) is kept wherever it stands and is not counted, whether its role's place
+// (`.worktrees/land`) or its holder marks it; a tree gone from disk is not counted either, since a handout skips it.
 #[test]
 fn the_lane_s_tree_is_kept_uncounted_and_a_gone_tree_is_not_counted() {
     let (_base, c) = world();
@@ -298,8 +298,8 @@ fn the_lane_s_tree_is_kept_uncounted_and_a_gone_tree_is_not_counted() {
     assert_eq!(taken(&c, &[], &of), ["p2"]);
 }
 
-/// A worktree's `.git` file may name its administrative directory relative to itself (`worktree.useRelativePaths`): its HEAD log is
-/// read there, so a tree whose HEAD moved within the knob is active.
+// A worktree's `.git` file may name its administrative directory relative to itself (`worktree.useRelativePaths`): its HEAD log is
+// read there, so a tree whose HEAD moved within the knob is active.
 #[test]
 fn a_relative_gitdir_s_head_log_is_read() {
     let (_base, c) = world();

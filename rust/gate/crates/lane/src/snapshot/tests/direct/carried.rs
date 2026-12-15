@@ -1,11 +1,11 @@
-//! A PICKED HAND-IN WHOSE BOX MAIN LACKS (468 T278): a blocking hand-in whose task line a spec-only filing put on `develop` (468
-//! T192) is picked onto main without that filing. Since 486 T06 (plan D3) the route makes no tick of it anywhere: its hand-in's own
-//! commit holds its tick (486 T05), main takes the box with the filing at the next develop-to-main batch, and `develop` stays at the
-//! move. Before it the route ticked such a task on `develop`'s tip and carried that commit there (468 T278, T280).
+// A PICKED HAND-IN WHOSE BOX MAIN LACKS (468 T278): a blocking hand-in whose task line a spec-only filing put on `develop` (468
+// T192) is picked onto main without that filing. Since 486 T06 (plan D3) the route makes no tick of it anywhere: its hand-in's own
+// commit holds its tick (486 T05), main takes the box with the filing at the next develop-to-main batch, and `develop` stays at the
+// move. Before it the route ticked such a task on `develop`'s tip and carried that commit there (468 T278, T280).
 
 use super::*;
 
-/// A spec-only filing on `staging`: feature 77's tasks.md with `box_line` added, no hand-in's `done` line.
+// A spec-only filing on `staging`: feature 77's tasks.md with `box_line` added, no hand-in's `done` line.
 fn filed(w: &World, box_line: &str) -> String {
     let side = w.root.with_file_name("file");
     if !side.is_dir() {
@@ -26,7 +26,7 @@ fn filed(w: &World, box_line: &str) -> String {
     sha
 }
 
-/// A hand-in of feature 77's `task` that touches `file` alone: a commit on `staging`, its `done` line on the pool's log.
+// A hand-in of feature 77's `task` that touches `file` alone: a commit on `staging`, its `done` line on the pool's log.
 fn handed_in_bare(w: &World, task: &str, file: &str) -> String {
     let side = w.root.with_file_name("file");
     git(&side, &["checkout", "-q", "--detach", STAGING]);
@@ -46,9 +46,9 @@ fn handed_in_bare(w: &World, task: &str, file: &str) -> String {
     sha
 }
 
-/// 468 T278's case (check-1384, 2026-12-06): 468 T275's box came onto `develop` by a spec-only filing, a measurement sat between
-/// them, and the route picked T275's change alone onto main. Now the pick is pushed and nothing is ticked: no tick commit on main
-/// or `develop`, no `carried` and no `owed` line.
+// 468 T278's case (check-1384, 2026-12-06): 468 T275's box came onto `develop` by a spec-only filing, a measurement sat between
+// them, and the route picked T275's change alone onto main. Now the pick is pushed and nothing is ticked: no tick commit on main
+// or `develop`, no `carried` and no `owed` line.
 #[test]
 fn a_picked_hand_in_whose_box_main_lacks_is_ticked_nowhere_by_the_route() {
     let (w, origin) = world("direct-carried");

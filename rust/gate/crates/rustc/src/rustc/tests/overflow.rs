@@ -1,5 +1,5 @@
-//! The lane's overflow (feature 451 T425): a build told alone that finds the small lane held takes a wide slot free at that
-//! instant, never a place in the wide queue; with the lane and every wide slot held it waits for whichever frees first.
+// The lane's overflow (feature 451 T425): a build told alone that finds the small lane held takes a wide slot free at that
+// instant, never a place in the wide queue; with the lane and every wide slot held it waits for whichever frees first.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -15,7 +15,7 @@ use crate::checks::scratch;
 use crate::rustc::slot::{around_small, take, take_or, Slots, SMALL, USE};
 use l7r_shared::tempdir::Held;
 
-/// A world of two wide slots and a lane one wide under `dir`, the lane's waits looked at by `lane` (its ceiling `ceiling` s).
+// A world of two wide slots and a lane one wide under `dir`, the lane's waits looked at by `lane` (its ceiling `ceiling` s).
 fn world(root: &Path, dir: &Path, lane: Slots, ceiling: u64) -> Held<World> {
     world_with(root, "exit 0").map(|w| World {
         slots: quick(dir, 2),
@@ -29,7 +29,7 @@ fn world(root: &Path, dir: &Path, lane: Slots, ceiling: u64) -> Held<World> {
     })
 }
 
-/// The lane's one place, held.
+// The lane's one place, held.
 fn lane_held(dir: &Path) -> Option<crate::rustc::slot::Hold> {
     let lane = Slots {
         stem: "small",

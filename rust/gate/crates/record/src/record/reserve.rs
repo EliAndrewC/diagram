@@ -1,12 +1,12 @@
-//! Reserve the next glossary, registry-entry, question or uncited prefix under a host-wide lock (`scripts/record/reserve-prefix.py`,
-//! features 265, 274, 288, 303, 305, 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record
-//! reserve` (`make reserve`, the new-file suite), and [`reserve`] in process for `apply-edits`' glossary terms. NEXT is read under the lock:
-//! 10 past the highest prefix held by the mirror's tree, every tree under it - the develop branch layout's `<mirror>/.worktrees/`
-//! (feature 463 T060; the session clones' `.clones/` no longer, 476 T45) - and the ledger `<mirror>/.specify/prefixes.jsonl`, the
-//! mirror the layout resolver's main checkout (`mirror_of`), so every tree shares one ledger and one lock; the reservation is the file, a stub written before the lock is released. A write session's
-//! registry key past its cap (`L7R_KEY_CAP`) is refused unless `KEY_CAP_OK` gives a reason, taken in process through `pages`'
-//! `escape_log` where the Python ran `l7r-gate escape take`. Since feature 449 T147 (S3b) the `uncited` crate's `install` asks [`reserve`]
-//! in process too, and `reserve-prefix.py`, whose last importer that was, is deleted.
+// Reserve the next glossary, registry-entry, question or uncited prefix under a host-wide lock (`scripts/record/reserve-prefix.py`,
+// features 265, 274, 288, 303, 305, 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record
+// reserve` (`make reserve`, the new-file suite), and [`reserve`] in process for `apply-edits`' glossary terms. NEXT is read under the lock:
+// 10 past the highest prefix held by the mirror's tree, every tree under it - the develop branch layout's `<mirror>/.worktrees/`
+// (feature 463 T060; the session clones' `.clones/` no longer, 476 T45) - and the ledger `<mirror>/.specify/prefixes.jsonl`, the
+// mirror the layout resolver's main checkout (`mirror_of`), so every tree shares one ledger and one lock; the reservation is the file, a stub written before the lock is released. A write session's
+// registry key past its cap (`L7R_KEY_CAP`) is refused unless `KEY_CAP_OK` gives a reason, taken in process through `pages`'
+// `escape_log` where the Python ran `l7r-gate escape take`. Since feature 449 T147 (S3b) the `uncited` crate's `install` asks [`reserve`]
+// in process too, and `reserve-prefix.py`, whose last importer that was, is deleted.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -22,7 +22,7 @@ use l7r_shared::py_text::{fmt_g, repr, strip};
 use l7r_shared::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
 
-/// Each kind's directory under the clone, in `sorted(DIRS)` order.
+// Each kind's directory under the clone, in `sorted(DIRS)` order.
 pub const DIRS: [(&str, &str); 4] = [
     ("glossary", "l7r/diagram/interactive/assets/glossary"),
     ("question", "research/questions"),
@@ -30,12 +30,12 @@ pub const DIRS: [(&str, &str); 4] = [
     ("uncited", "research/sources/040-uncited-works"),
 ];
 pub const LEDGER: &str = "prefixes.jsonl";
-/// A registry stub's tags marker before its tags are given (feature 305 FR-011).
+// A registry stub's tags marker before its tags are given (feature 305 FR-011).
 pub const TAGS_PLACEHOLDER: &str = "<!-- tags: period=<period>; region=<region>; kind=<kind> -->";
 
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| l7r_gate_research::pyre::py(r"^(\d+)-"));
 
-/// Why a reservation did not happen: the tool's own refusal (`reserve: ...`, exit 2), or what the Python raised and did not catch.
+// Why a reservation did not happen: the tool's own refusal (`reserve: ...`, exit 2), or what the Python raised and did not catch.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refused {
     Refusal(String),
@@ -62,7 +62,7 @@ fn dir_of(kind: &str) -> &'static str {
     DIRS.iter().find(|(k, _)| *k == kind).map_or("", |(_, d)| d)
 }
 
-/// `SHARED`: kinds that share one number sequence and one key space.
+// `SHARED`: kinds that share one number sequence and one key space.
 fn kinds(kind: &str) -> Vec<&str> {
     if matches!(kind, "registry" | "uncited") {
         vec!["registry", "uncited"]
@@ -71,7 +71,7 @@ fn kinds(kind: &str) -> Vec<&str> {
     }
 }
 
-/// `name_for`: the file name after the prefix.
+// `name_for`: the file name after the prefix.
 #[must_use]
 pub fn name_for(kind: &str, key: &str) -> String {
     let base = if kind == "glossary" {
@@ -85,7 +85,7 @@ pub fn name_for(kind: &str, key: &str) -> String {
     )
 }
 
-/// A number Python's `int()` reads from its decimal digits, any of Unicode's.
+// A number Python's `int()` reads from its decimal digits, any of Unicode's.
 fn int_of(digits: &str) -> u64 {
     digits.chars().fold(0u64, |n, c| {
         n.saturating_mul(10)
@@ -102,9 +102,9 @@ fn names(d: &Path) -> Vec<(PathBuf, String)> {
         .collect()
 }
 
-/// Every tree under the mirror, sorted: the develop branch layout's `.worktrees/` (feature 463 T060). The session clones' `.clones/`,
-/// read beside it while the move ran, is read no more (476 T45): no session clone stands in the new layout, and what is left there
-/// is the host's records, no tree.
+// Every tree under the mirror, sorted: the develop branch layout's `.worktrees/` (feature 463 T060). The session clones' `.clones/`,
+// read beside it while the move ran, is read no more (476 T45): no session clone stands in the new layout, and what is left there
+// is the host's records, no tree.
 fn trees(mirror: &Path) -> Vec<PathBuf> {
     let mut all: Vec<PathBuf> = names(&mirror.join(l7r_shared::layout::WORKTREES))
         .into_iter()
@@ -114,7 +114,7 @@ fn trees(mirror: &Path) -> Vec<PathBuf> {
     all
 }
 
-/// `holding`: the files in `d` that hold exactly this key - a prefix, a hyphen, then the key's own file name.
+// `holding`: the files in `d` that hold exactly this key - a prefix, a hyphen, then the key's own file name.
 #[must_use]
 pub fn holding(d: &Path, kind: &str, key: &str) -> Vec<PathBuf> {
     let name = name_for(kind, key);
@@ -139,7 +139,7 @@ fn prefixes_in(d: &Path) -> Vec<u64> {
         .collect()
 }
 
-/// The ledger's rows that parse, each a mapping (Python's `AttributeError` otherwise).
+// The ledger's rows that parse, each a mapping (Python's `AttributeError` otherwise).
 fn ledger_rows(mirror: &Path) -> Result<Vec<serde_json::Map<String, Value>>, Refused> {
     let path = mirror.join(".specify").join(LEDGER);
     let rows = consulted::read_lines(&path).map_err(from_fault)?;
@@ -157,7 +157,7 @@ fn ledger_rows(mirror: &Path) -> Result<Vec<serde_json::Map<String, Value>>, Ref
         .collect()
 }
 
-/// `int(row.get("prefix", default))`.
+// `int(row.get("prefix", default))`.
 fn prefix_of(row: &serde_json::Map<String, Value>, default: i64) -> Result<i64, Refused> {
     match row.get("prefix") {
         None => Ok(default),
@@ -186,7 +186,7 @@ fn prefix_of(row: &serde_json::Map<String, Value>, default: i64) -> Result<i64, 
     }
 }
 
-/// `highest`: the highest prefix of the kind's sequence anywhere it is held.
+// `highest`: the highest prefix of the kind's sequence anywhere it is held.
 fn highest(kind: &str, root: &Path, mirror: &Path) -> Result<i64, Refused> {
     let ks = kinds(kind);
     let mut held: Vec<i64> = Vec::new();
@@ -219,7 +219,7 @@ fn highest(kind: &str, root: &Path, mirror: &Path) -> Result<i64, Refused> {
     Ok(held.into_iter().max().unwrap_or(0))
 }
 
-/// `held_elsewhere`: where another clone or tree already holds this key, else "".
+// `held_elsewhere`: where another clone or tree already holds this key, else "".
 fn held_elsewhere(kind: &str, key: &str, root: &Path, mirror: &Path) -> Result<String, Refused> {
     let ks = kinds(kind);
     let me = resolve(root);
@@ -257,7 +257,7 @@ fn held_elsewhere(kind: &str, key: &str, root: &Path, mirror: &Path) -> Result<S
     Ok(String::new())
 }
 
-/// `check_key_cap`: a write session's registry key past its cap refused, unless `KEY_CAP_OK` gives a reason (feature 274 D4).
+// `check_key_cap`: a write session's registry key past its cap refused, unless `KEY_CAP_OK` gives a reason (feature 274 D4).
 fn check_key_cap(kind: &str, key: &str, mirror: &Path, ask: &Ask<'_>) -> Result<(), Refused> {
     let var = ask.var;
     let (session, cap) = (var("L7R_PAGE_SESSION"), var("L7R_KEY_CAP"));
@@ -299,7 +299,7 @@ fn check_key_cap(kind: &str, key: &str, mirror: &Path, ask: &Ask<'_>) -> Result<
     )))
 }
 
-/// `tags_marker`: the marker for `TAGS=`, checked against the clone's `source-tags.json`.
+// `tags_marker`: the marker for `TAGS=`, checked against the clone's `source-tags.json`.
 fn tags_marker(tags: &str, root: &Path) -> Result<String, Refused> {
     let checked = load_vocabulary(&root.join("research"))
         .and_then(|v| parse(&format!("<!-- tags: {tags} -->"), "TAGS", &v));
@@ -315,7 +315,7 @@ fn tags_marker(tags: &str, root: &Path) -> Result<String, Refused> {
     }
 }
 
-/// `registry_stub`: a registry entry's opening, naming its pointer, its tags marker last.
+// `registry_stub`: a registry entry's opening, naming its pointer, its tags marker last.
 #[must_use]
 pub fn registry_stub(key: &str, url: &str, marker: &str) -> String {
     let pointer = if url.is_empty() {
@@ -326,13 +326,13 @@ pub fn registry_stub(key: &str, url: &str, marker: &str) -> String {
     format!("<h3 id=\"{key}\"><code>{key}</code></h3>\n{pointer}{marker}\n")
 }
 
-/// `question_stub`: a new question's page, its tags marker the build refuses until it is filled.
+// `question_stub`: a new question's page, its tags marker the build refuses until it is filled.
 #[must_use]
 pub fn question_stub(key: &str) -> String {
     format!("<h2 id=\"{key}\">TITLE</h2>\n<!-- tags: subject=<subject>; setting=<setting>; level=<level> -->\n<p></p>\n")
 }
 
-/// A reservation's request.
+// A reservation's request.
 pub struct Ask<'a> {
     pub kind: &'a str,
     pub key: &'a str,
@@ -342,16 +342,16 @@ pub struct Ask<'a> {
     pub timeout: f64,
     pub url: &'a str,
     pub tags: &'a str,
-    /// The caller's command line, for the key cap's escape entry.
+    // The caller's command line, for the key cap's escape entry.
     pub command: String,
-    /// The environment the key cap reads (`L7R_PAGE_SESSION`, `L7R_KEY_CAP`, `L7R_CONTINUE`, `KEY_CAP_OK`): the process's, or a test's.
+    // The environment the key cap reads (`L7R_PAGE_SESSION`, `L7R_KEY_CAP`, `L7R_CONTINUE`, `KEY_CAP_OK`): the process's, or a test's.
     pub var: &'a dyn Fn(&str) -> String,
 }
 
-/// `reserve`: the new file's path, its prefix reserved and a stub written before the lock is released.
-///
-/// # Errors
-/// A refusal (`Refused::Refusal`), or what the Python raised.
+// `reserve`: the new file's path, its prefix reserved and a stub written before the lock is released.
+//
+// # Errors
+// A refusal (`Refused::Refusal`), or what the Python raised.
 pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
     let (kind, key, root) = (ask.kind, ask.key, ask.root);
     if !DIRS.iter().any(|(k, _)| *k == kind) {
@@ -450,10 +450,10 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
     Ok(path)
 }
 
-/// `reserved`: whether the ledger holds this prefix for this kind - and, given a key, for this key.
-///
-/// # Errors
-/// A ledger row Python could not read.
+// `reserved`: whether the ledger holds this prefix for this kind - and, given a key, for this key.
+//
+// # Errors
+// A ledger row Python could not read.
 pub fn reserved(
     kind: &str,
     prefix: i64,
@@ -474,13 +474,13 @@ pub fn reserved(
     Ok(false)
 }
 
-/// The reservation the `uncited` crate's `install` makes, in process (feature 449 T147, where `uncited.py` loaded `reserve-prefix.py` and
-/// ran this command): an uncited entry for `key`, its URL named, from the mirror of `root`. A refusal is kind `Refusal`, its words the
-/// reservation's own; what the reservation raised keeps its kind where the Python's forwarder raised that kind by name, and is a
-/// `RuntimeError` naming it otherwise, as `sources.raised` made one.
-///
-/// # Errors
-/// The reservation's refusal or raise.
+// The reservation the `uncited` crate's `install` makes, in process (feature 449 T147, where `uncited.py` loaded `reserve-prefix.py` and
+// ran this command): an uncited entry for `key`, its URL named, from the mirror of `root`. A refusal is kind `Refusal`, its words the
+// reservation's own; what the reservation raised keeps its kind where the Python's forwarder raised that kind by name, and is a
+// `RuntimeError` naming it otherwise, as `sources.raised` made one.
+//
+// # Errors
+// The reservation's refusal or raise.
 pub fn reserve_uncited(key: &str, root: &Path, url: &str) -> l7r_gate_archive::Result<PathBuf> {
     let mirror = l7r_gate_core::record::repo::mirror_of(root);
     let ask = Ask {
@@ -520,9 +520,9 @@ pub fn reserve_uncited(key: &str, root: &Path, url: &str) -> l7r_gate_archive::R
     })
 }
 
-/// `archive_at_cite`: a source cited from now on archived as it is cited (feature 309 FR-006) - the archive's `url` command on the new
-/// entry's URL, in process since feature 449 T146 (where it ran `archive.py url` by path), its report on stderr as the Python's stdout
-/// and traceback were, its failure never blocking the reservation.
+// `archive_at_cite`: a source cited from now on archived as it is cited (feature 309 FR-006) - the archive's `url` command on the new
+// entry's URL, in process since feature 449 T146 (where it ran `archive.py url` by path), its report on stderr as the Python's stdout
+// and traceback were, its failure never blocking the reservation.
 pub fn archive_at_cite(root: &Path, url: &str, key: &str, err: &mut String) -> i32 {
     archive_at_cite_with(
         root,
@@ -534,7 +534,7 @@ pub fn archive_at_cite(root: &Path, url: &str, key: &str, err: &mut String) -> i
     )
 }
 
-/// [`archive_at_cite`] with the browser `start` makes and the working copy `store` (a test's stand-ins).
+// [`archive_at_cite`] with the browser `start` makes and the working copy `store` (a test's stand-ins).
 pub fn archive_at_cite_with(
     root: &Path,
     url: &str,
@@ -556,7 +556,7 @@ pub fn archive_at_cite_with(
     code
 }
 
-/// `int(re.match(r"(\d+)-", name).group(1))` of a path's name.
+// `int(re.match(r"(\d+)-", name).group(1))` of a path's name.
 #[must_use]
 pub fn prefix_of_name(name: &str) -> Option<i64> {
     NUMBERED
@@ -566,14 +566,14 @@ pub fn prefix_of_name(name: &str) -> Option<i64> {
         .map(|c| i64::try_from(int_of(&c[1])).unwrap_or(i64::MAX))
 }
 
-/// `l7r-gate record reserve <kind> <key> [--root R] [--mirror M] [--url U] [--tags T] [--check PATH]` (`make reserve`): the new file's
-/// path on stdout; with `--check`, exit 0 where the path's prefix is reserved in the ledger and 1 where it is not.
+// `l7r-gate record reserve <kind> <key> [--root R] [--mirror M] [--url U] [--tags T] [--check PATH]` (`make reserve`): the new file's
+// path on stdout; with `--check`, exit 0 where the path's prefix is reserved in the ledger and 1 where it is not.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> crate::Reply {
     cli_with(args, cwd, &archive_at_cite)
 }
 
-/// [`cli`] with the archiving at citation handed in (a test's stand-in: the real one starts a browser).
+// [`cli`] with the archiving at citation handed in (a test's stand-in: the real one starts a browser).
 #[must_use]
 pub fn cli_with(
     args: &[String],

@@ -1,7 +1,7 @@
-//! The shell's and Python's door to the tool-usage log and the escape reason floor (feature 449 T129, from `usage_log.py`'s and
-//! `hm_escape.py`'s command lines): `l7r-gate log usage`, `l7r-gate log goals` and `l7r-gate escape reason-ok`, each over the guard's one
-//! implementation (`shared::usage`, `shared::escape`), since the guard crate cannot build on the gate and the shell cannot reach the
-//! guard's functions but by a command.
+// The shell's and Python's door to the tool-usage log and the escape reason floor (feature 449 T129, from `usage_log.py`'s and
+// `hm_escape.py`'s command lines): `l7r-gate log usage`, `l7r-gate log goals` and `l7r-gate escape reason-ok`, each over the guard's one
+// implementation (`shared::usage`, `shared::escape`), since the guard crate cannot build on the gate and the shell cannot reach the
+// guard's functions but by a command.
 
 use std::io::Read;
 use std::path::Path;
@@ -21,7 +21,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// An argparse refusal: exit 2, nothing on stdout, one line naming the verb and the complaint (`ask:449-usage-text`).
+// An argparse refusal: exit 2, nothing on stdout, one line naming the verb and the complaint (`ask:449-usage-text`).
 fn refused(why: &str) -> Reply {
     reply(
         String::new(),
@@ -30,7 +30,7 @@ fn refused(why: &str) -> Reply {
     )
 }
 
-/// The option `arg` names, as argparse resolves a long option: its exact name, or the one option it is a prefix of.
+// The option `arg` names, as argparse resolves a long option: its exact name, or the one option it is a prefix of.
 fn option(arg: &str) -> Result<&'static str, String> {
     // `--tool` last: `check tool-signals` reads a `"--tool", "<word>"` pair as a tool this file records
     const NAMES: [&str; 5] = ["--help", "--kind", "--outcome", "--root", "--tool"];
@@ -48,13 +48,13 @@ fn option(arg: &str) -> Result<&'static str, String> {
     }
 }
 
-/// Whether argparse reads `word` as an option rather than a value: a leading `-` and not a negative number.
+// Whether argparse reads `word` as an option rather than a value: a leading `-` and not a negative number.
 fn looks_optional(word: &str) -> bool {
     word.starts_with('-') && word.len() > 1 && word[1..].parse::<f64>().is_err()
 }
 
-/// `usage_log.py record --tool <name> --kind <step|check|hook|target> --outcome <word> [--root <dir>]`, the root the working
-/// directory's repository when none (or an empty one) is given; every refusal argparse made is exit 2.
+// `usage_log.py record --tool <name> --kind <step|check|hook|target> --outcome <word> [--root <dir>]`, the root the working
+// directory's repository when none (or an empty one) is given; every refusal argparse made is exit 2.
 #[must_use]
 pub fn record_cli(args: &[String], cwd: &Path) -> Reply {
     let (mut tool, mut kind, mut outcome, mut root) = (None, None, None, None);
@@ -123,8 +123,8 @@ pub fn record_cli(args: &[String], cwd: &Path) -> Reply {
     reply(String::new(), String::new(), 0)
 }
 
-/// `usage_log.py goals <goal>...`: each make goal recorded `ran` in the working directory's repository (the Makefile's parse-time line,
-/// feature 406 D161).
+// `usage_log.py goals <goal>...`: each make goal recorded `ran` in the working directory's repository (the Makefile's parse-time line,
+// feature 406 D161).
 #[must_use]
 pub fn goals_cli(args: &[String], cwd: &Path) -> Reply {
     for goal in args {
@@ -133,8 +133,8 @@ pub fn goals_cli(args: &[String], cwd: &Path) -> Reply {
     reply(String::new(), String::new(), 0)
 }
 
-/// Stdin as the Python read it under this container's `C.UTF-8` locale, whose stdin decodes with `surrogateescape`: each byte UTF-8
-/// cannot take is one character of its own, never whitespace or a word separator (here U+FFFD, standing in for its surrogate).
+// Stdin as the Python read it under this container's `C.UTF-8` locale, whose stdin decodes with `surrogateescape`: each byte UTF-8
+// cannot take is one character of its own, never whitespace or a word separator (here U+FFFD, standing in for its surrogate).
 fn surrogate_escaped(raw: &[u8]) -> String {
     let mut text = String::new();
     for chunk in raw.utf8_chunks() {
@@ -144,8 +144,8 @@ fn surrogate_escaped(raw: &[u8]) -> String {
     text
 }
 
-/// `l7r-gate escape reason-ok`: exit 0 when stdin, stripped as Python strips, clears the reason floor, else 1 (`hm_escape.py
-/// reason-ok`); a stdin that cannot be read fails with 1, as the Python's read of it raised.
+// `l7r-gate escape reason-ok`: exit 0 when stdin, stripped as Python strips, clears the reason floor, else 1 (`hm_escape.py
+// reason-ok`); a stdin that cannot be read fails with 1, as the Python's read of it raised.
 pub fn escape_cli(args: &[String], stdin: &mut dyn Read) -> Reply {
     if args.first().map(String::as_str) != Some("reason-ok") {
         return reply(

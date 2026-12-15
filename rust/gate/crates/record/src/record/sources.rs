@@ -1,9 +1,9 @@
-//! The sources-consulted ledger's and the attempts log's commands (`scripts/record/sources.py`'s and `attempts.py`'s `main`, features
-//! 288 and 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record sources outcome | lookup |
-//! mark-filled | import` (`make source-outcome`, `sources-consulted`, `record`'s fill pass, `sources-import`) and `l7r-gate record
-//! attempts show | add | seed | seen` (`make attempts`). The ledger and the log are the guard's `shared::consulted` and
-//! `shared::attempts`, the page cache the `research` crate's `pages`; the registry's pointer is `bundle`'s `url_of`. A page read that is
-//! cited is archived by the archive crate's `urls`, in process since feature 449 T147 (where `archive_ops.py urls` ran by path).
+// The sources-consulted ledger's and the attempts log's commands (`scripts/record/sources.py`'s and `attempts.py`'s `main`, features
+// 288 and 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record sources outcome | lookup |
+// mark-filled | import` (`make source-outcome`, `sources-consulted`, `record`'s fill pass, `sources-import`) and `l7r-gate record
+// attempts show | add | seed | seen` (`make attempts`). The ledger and the log are the guard's `shared::consulted` and
+// `shared::attempts`, the page cache the `research` crate's `pages`; the registry's pointer is `bundle`'s `url_of`. A page read that is
+// cited is archived by the archive crate's `urls`, in process since feature 449 T147 (where `archive_ops.py urls` ran by path).
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -26,10 +26,10 @@ use crate::Reply;
 
 pub const REGISTRY: &str = "research/sources/010-works-cited";
 pub const SEED: &str = "reread-2026-09-29";
-/// The reread's log under the main checkout's `.worktrees/.tools/`, beside the trees (moved from `.clones/.tools/` with its last
-/// reader, 476 T45).
+// The reread's log under the main checkout's `.worktrees/.tools/`, beside the trees (moved from `.clones/.tools/` with its last
+// reader, 476 T45).
 const PER_URL_UNDER: &str = "logs/reread-2026-09-29/per_url.json";
-/// Its path where no layout stands above the root.
+// Its path where no layout stands above the root.
 const PER_URL: &str = "/diagram/.worktrees/.tools/logs/reread-2026-09-29/per_url.json";
 const SCRATCH: &str = "/tmp/l7r-check";
 
@@ -68,12 +68,12 @@ fn utf8_error(e: std::string::FromUtf8Error) -> Fault {
     fault("UnicodeDecodeError", &e.to_string())
 }
 
-/// A refusal raised before anything was printed.
+// A refusal raised before anything was printed.
 fn early(f: Fault) -> (String, Fault) {
     (String::new(), f)
 }
 
-/// The record's blocked lists, the gate's own tree's.
+// The record's blocked lists, the gate's own tree's.
 fn record_dir(root: &Path) -> PathBuf {
     crate::record::repo::tree_of(root).join("research")
 }
@@ -84,7 +84,7 @@ fn read_utf8(path: &Path) -> Result<String, Fault> {
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-/// The registry's entries, `sorted(glob("[0-9]*-*.html"))`: (key, text).
+// The registry's entries, `sorted(glob("[0-9]*-*.html"))`: (key, text).
 fn entries(root: &Path) -> Result<Vec<(Option<String>, String)>, Fault> {
     let mut found: Vec<PathBuf> = std::fs::read_dir(root.join(REGISTRY))
         .into_iter()
@@ -120,10 +120,10 @@ fn entries(root: &Path) -> Result<Vec<(Option<String>, String)>, Fault> {
     Ok(out)
 }
 
-/// `registry`: each entry's key to the pointer it names.
-///
-/// # Errors
-/// An entry that cannot be read.
+// `registry`: each entry's key to the pointer it names.
+//
+// # Errors
+// An entry that cannot be read.
 pub fn registry(root: &Path) -> Result<Vec<(String, String)>, Fault> {
     Ok(entries(root)?
         .into_iter()
@@ -134,7 +134,7 @@ pub fn registry(root: &Path) -> Result<Vec<(String, String)>, Fault> {
         .collect())
 }
 
-/// `registry_urls`: normalized URL to the key of the entry that cites it - its own pointer first, then any other URL in it.
+// `registry_urls`: normalized URL to the key of the entry that cites it - its own pointer first, then any other URL in it.
 fn registry_urls(root: &Path) -> Result<BTreeMap<String, String>, Fault> {
     let (mut primary, mut other) = (BTreeMap::new(), BTreeMap::new());
     for (key, text) in entries(root)? {
@@ -158,10 +158,10 @@ fn registry_urls(root: &Path) -> Result<BTreeMap<String, String>, Fault> {
     Ok(other)
 }
 
-/// `mark_filled`: a `cited:<key>` line for every filled registry entry whose URL the ledger does not already mark so.
-///
-/// # Errors
-/// The ledger, the context, a blocked URL or the write.
+// `mark_filled`: a `cited:<key>` line for every filled registry entry whose URL the ledger does not already mark so.
+//
+// # Errors
+// The ledger, the context, a blocked URL or the write.
 pub fn mark_filled(root: &Path, home: &Path) -> Result<Vec<Value>, Fault> {
     let mut have = HashSet::new();
     for r in consulted::read(home)? {
@@ -187,8 +187,8 @@ pub fn mark_filled(root: &Path, home: &Path) -> Result<Vec<Value>, Fault> {
     Ok(rows)
 }
 
-/// The browser and the working copy a cited read is archived with: the archive's own (production) wiring, which a test of this crate
-/// never starts - its launcher is the real tree's when `l7r-gate.sh` runs the tests - so a test meets a browser that will not start.
+// The browser and the working copy a cited read is archived with: the archive's own (production) wiring, which a test of this crate
+// never starts - its launcher is the real tree's when `l7r-gate.sh` runs the tests - so a test meets a browser that will not start.
 #[cfg(not(test))]
 fn reads_browser(
     root: &Path,
@@ -214,9 +214,9 @@ fn reads_store(root: &Path) -> l7r_gate_archive::store::Archive {
     l7r_gate_archive::store::Archive::new(&consulted::home(root), None)
 }
 
-/// `archive_reads`: each cited URL with no archive row yet captured by the archive's `urls` (`archive_ops.py urls`, in process since
-/// feature 449 T147 where it ran the Python by path), its report on stderr; a failure never blocks the read. `L7R_ARCHIVE_READS=0`
-/// switches it off.
+// `archive_reads`: each cited URL with no archive row yet captured by the archive's `urls` (`archive_ops.py urls`, in process since
+// feature 449 T147 where it ran the Python by path), its report on stderr; a failure never blocks the read. `L7R_ARCHIVE_READS=0`
+// switches it off.
 fn archive_reads(root: &Path, urls: &[&str], err: &mut String, var: &dyn Fn(&str) -> String) {
     if urls.is_empty() || var("L7R_ARCHIVE_READS") == "0" {
         return;
@@ -356,7 +356,7 @@ fn lookup(args: &[String], root: &Path, home: &Path) -> Reply {
     }
 }
 
-/// `seed`: one ledger line per URL, feature and session of the 2026-09-29 measurement's reads; none once the ledger holds the seed.
+// `seed`: one ledger line per URL, feature and session of the 2026-09-29 measurement's reads; none once the ledger holds the seed.
 fn seed(per_url: &Path, root: &Path, home: &Path) -> Result<usize, Fault> {
     for r in consulted::read(home)? {
         if consulted::get(&r, "seed")?.and_then(Value::as_str) == Some(SEED) {
@@ -423,7 +423,7 @@ fn seed(per_url: &Path, root: &Path, home: &Path) -> Result<usize, Fault> {
     Ok(rows.len())
 }
 
-/// Every file named `MANIFEST.txt` under `dir`, sorted.
+// Every file named `MANIFEST.txt` under `dir`, sorted.
 fn manifests(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let p = e.path();
@@ -443,7 +443,7 @@ fn mtime(p: &Path) -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-/// One manifest row's saved files, or why it is skipped (an excerpt, or a part missing).
+// One manifest row's saved files, or why it is skipped (an excerpt, or a part missing).
 fn saved_files(dir: &Path, file: &str) -> Result<Vec<PathBuf>, &'static str> {
     let first = file.split(' ').next().unwrap_or("");
     let stem = first.strip_suffix(".txt").unwrap_or(first);
@@ -478,7 +478,7 @@ fn saved_files(dir: &Path, file: &str) -> Result<Vec<PathBuf>, &'static str> {
     Ok(files)
 }
 
-/// `import_saves`: each distinct page saved under `scratch` into the cache once, the newest whole save of each normalized URL.
+// `import_saves`: each distinct page saved under `scratch` into the cache once, the newest whole save of each normalized URL.
 fn import_saves(
     scratch: &Path,
     home: &Path,
@@ -583,8 +583,8 @@ fn import_saves(
     Ok(ordered)
 }
 
-/// `import`'s default log: in the `.worktrees/.tools/` of the layout resolver's main checkout of `root` (feature 463 T060, 476 T45),
-/// [`PER_URL`] where no `.git` stands above it.
+// `import`'s default log: in the `.worktrees/.tools/` of the layout resolver's main checkout of `root` (feature 463 T060, 476 T45),
+// [`PER_URL`] where no `.git` stands above it.
 fn per_url_of(root: &Path) -> PathBuf {
     l7r_shared::layout::Layout::of(root).map_or_else(
         || PathBuf::from(PER_URL),
@@ -635,7 +635,7 @@ fn import(args: &[String], root: &Path, home: &Path) -> Reply {
     reply(out, String::new(), 0)
 }
 
-/// `l7r-gate record sources <outcome|lookup|mark-filled|import>`.
+// `l7r-gate record sources <outcome|lookup|mark-filled|import>`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let root = consulted::repo_root(Some(cwd));
@@ -665,7 +665,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     }
 }
 
-/// `l7r-gate record attempts <show|add|seed|seen>`.
+// `l7r-gate record attempts <show|add|seed|seen>`.
 #[must_use]
 #[expect(
     clippy::too_many_lines,

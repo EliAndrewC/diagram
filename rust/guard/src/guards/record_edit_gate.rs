@@ -1,5 +1,5 @@
-//! The record-edit guard's prefilter (feature 449 T053, T86): whether a call can concern the guard at all - no plan review holding text, a command that names no landing of edits and runs no gate, a file that is no
-//! record page - answered without a process. `record_edit_hooks` runs the rest in Rust.
+// The record-edit guard's prefilter (feature 449 T053, T86): whether a call can concern the guard at all - no plan review holding text, a command that names no landing of edits and runs no gate, a file that is no
+// record page - answered without a process. `record_edit_hooks` runs the rest in Rust.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -29,14 +29,14 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// Whether a plan review holds text now: `plan_holds` non-empty, as `hm_checks._handle` asks (a snapshot's copy of the key is escaped, so
-/// it does not match); with no repository there is no state, so no hold. The state streamed to its key, not read whole: this runs on
-/// every Bash call (451 T508, `checks::scan`).
+// Whether a plan review holds text now: `plan_holds` non-empty, as `hm_checks._handle` asks (a snapshot's copy of the key is escaped, so
+// it does not match); with no repository there is no state, so no hold. The state streamed to its key, not read whole: this runs on
+// every Bash call (451 T508, `checks::scan`).
 fn holding(from: &Path) -> bool {
     checks::state_path(&from.to_string_lossy()).is_some_and(|p| checks::scan::holds(&p))
 }
 
-/// `pretool-bash` or `pretool`, or None for a call that cannot concern the guard.
+// `pretool-bash` or `pretool`, or None for a call that cannot concern the guard.
 pub(crate) fn mode_for(event: &Event, from: &Path) -> Option<&'static str> {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);

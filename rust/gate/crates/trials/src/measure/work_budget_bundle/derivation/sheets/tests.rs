@@ -1,13 +1,13 @@
-//! A Mode A derivation's form (feature 449 T201): sized by the pool sheets, its px at a stated scale, its scopes per query - and a
-//! hamlet derivation held to exactly its own form.
+// A Mode A derivation's form (feature 449 T201): sized by the pool sheets, its px at a stated scale, its scopes per query - and a
+// hamlet derivation held to exactly its own form.
 
 use super::super::form_problems;
 use super::{pool_sheets, reference_problems, sheet_budget, sizing, SheetBudget};
 
-/// T198's caption-placer derivation, judged SOUND by the work-budget agent, with its form lines (`Sizes:`, `Scale:`, `Keeps:`).
+// T198's caption-placer derivation, judged SOUND by the work-budget agent, with its form lines (`Sizes:`, `Scale:`, `Keeps:`).
 const T198: &str = include_str!("T198-placer.md");
 
-/// A pool-sheet derivation every check passes.
+// A pool-sheet derivation every check passes.
 const POOL: &str = "# Derivation - a Mode A stage
 
 ## Contract

@@ -1,4 +1,4 @@
-//! The tools' time, the refused calls and the words of scratch transcript records.
+// The tools' time, the refused calls and the words of scratch transcript records.
 
 use serde_json::{json, Value};
 
@@ -40,8 +40,8 @@ fn a_command_is_named_by_its_targets_or_its_program() {
     assert_eq!(command_key("   "), "?");
 }
 
-/// 467 T03: a command is named by the targets it RUNS (`shared::make::invoked`): of the sessions' transcripts to 2026-12-01, 17,992
-/// commands with make in them were named otherwise - a heredoc's or a quoted string's `make x` as a target, `make -C dir done` by `dir`.
+// 467 T03: a command is named by the targets it RUNS (`shared::make::invoked`): of the sessions' transcripts to 2026-12-01, 17,992
+// commands with make in them were named otherwise - a heredoc's or a quoted string's `make x` as a target, `make -C dir done` by `dir`.
 #[test]
 fn a_command_is_named_by_the_targets_it_runs() {
     assert_eq!(command_key("git log | grep \"ticked (make land)\""), "git");

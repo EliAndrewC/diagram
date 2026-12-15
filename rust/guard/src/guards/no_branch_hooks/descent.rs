@@ -1,31 +1,31 @@
-//! A hand repair of `staging` or `develop` keeps the ref's tip (feature 464 T35). `NO_BRANCH_OK` lets a hand `git update-ref` of
-//! either through, and the compare-and-swap's `<old>` was no protection: on 2026-11-29 ~09:10Z a commit made on 0e16c8857e was
-//! swapped over staging after 464 T26's hand-in (b60c89c25c) had moved it, the `<old>` read after the move, so it matched, and T26
-//! was off staging for two minutes. The hook runs before the command, so it reads the ref's tip itself and asks
-//! `git merge-base --is-ancestor <tip> <new>`: a new value that drops the tip, or one it cannot read (a `$VAR`, a typo), is refused
-//! with the cherry-pick onto the tip, whatever `NO_BRANCH_OK` says; `NO_BRANCH_REWIND_OK` is the separate escape for a drop meant.
-//!
-//! Two more holes, closed by the tier review of batch lane-21 (f26, f27): a repository the guard cannot read (a `$VAR` `-C`, a
-//! `cd ~/clone`) is refused, asking for a literal path - it was read as a ref with no tip, a creation, and passed unjudged; and a
-//! `-d` of a ref that has a tip drops the whole tip, so it is refused like any other drop (a delete then a re-creation in a second
-//! command was the incident's swap with neither step judged). A ref with no tip in a repository that reads - a creation, or a
-//! delete of nothing - still passes: there is no tip to lose. `~`, `~/...`, `$HOME` and `${HOME}` are the shell's own and read as
-//! the home (464 T54); any other variable is still unreadable.
-//!
-//! Three more (464 T52, T70): a `git branch` that writes either branch (forced, deleted, renamed or copied onto it) is judged as an
-//! update-ref is, and a `git update-ref --stdin` of a command naming either is refused, its input unreadable. And the hook reads the
-//! tip before the command runs, so a hand-in can land between (2026-11-29 ~22:30Z: a hand update-ref of staging dropped 464 T61's
-//! 90e5c2d3cd, landed seconds before): a move of a ref with a tip carries `<old>`, judged as the base, so git's own compare-and-swap
-//! checks the tip at the moment it moves - a `git branch` move, which takes none, is refused with the update-ref that does.
-//!
-//! The other movers (464 T125, found by 464 T52's builder): `git checkout -B`, `git switch -C` and a forced or deleting `git push .`
-//! move either branch as `git branch -f` does, with no `<old>`, and are judged as it is.
-//!
-//! Lane-36's review (464 T128): `<old>` is a swap only as a commit id - a ref name (`staging`, `HEAD`, `staging@{0}`) git resolves
-//! again as it runs, so a hand-in landing between becomes the `<old>`; an update-ref `--stdin` judges every branch its input names,
-//! and both where the command does not write that input (a file redirected in, another command's output); and a `git branch` that
-//! only lists or reads a branch is no move. Lane-38's review (464 T132): only a `printf` or `echo` piped straight into the
-//! update-ref writes its input - one elsewhere in the command (`cat f | git update-ref --stdin && echo done`) does not.
+// A hand repair of `staging` or `develop` keeps the ref's tip (feature 464 T35). `NO_BRANCH_OK` lets a hand `git update-ref` of
+// either through, and the compare-and-swap's `<old>` was no protection: on 2026-11-29 ~09:10Z a commit made on 0e16c8857e was
+// swapped over staging after 464 T26's hand-in (b60c89c25c) had moved it, the `<old>` read after the move, so it matched, and T26
+// was off staging for two minutes. The hook runs before the command, so it reads the ref's tip itself and asks
+// `git merge-base --is-ancestor <tip> <new>`: a new value that drops the tip, or one it cannot read (a `$VAR`, a typo), is refused
+// with the cherry-pick onto the tip, whatever `NO_BRANCH_OK` says; `NO_BRANCH_REWIND_OK` is the separate escape for a drop meant.
+//
+// Two more holes, closed by the tier review of batch lane-21 (f26, f27): a repository the guard cannot read (a `$VAR` `-C`, a
+// `cd ~/clone`) is refused, asking for a literal path - it was read as a ref with no tip, a creation, and passed unjudged; and a
+// `-d` of a ref that has a tip drops the whole tip, so it is refused like any other drop (a delete then a re-creation in a second
+// command was the incident's swap with neither step judged). A ref with no tip in a repository that reads - a creation, or a
+// delete of nothing - still passes: there is no tip to lose. `~`, `~/...`, `$HOME` and `${HOME}` are the shell's own and read as
+// the home (464 T54); any other variable is still unreadable.
+//
+// Three more (464 T52, T70): a `git branch` that writes either branch (forced, deleted, renamed or copied onto it) is judged as an
+// update-ref is, and a `git update-ref --stdin` of a command naming either is refused, its input unreadable. And the hook reads the
+// tip before the command runs, so a hand-in can land between (2026-11-29 ~22:30Z: a hand update-ref of staging dropped 464 T61's
+// 90e5c2d3cd, landed seconds before): a move of a ref with a tip carries `<old>`, judged as the base, so git's own compare-and-swap
+// checks the tip at the moment it moves - a `git branch` move, which takes none, is refused with the update-ref that does.
+//
+// The other movers (464 T125, found by 464 T52's builder): `git checkout -B`, `git switch -C` and a forced or deleting `git push .`
+// move either branch as `git branch -f` does, with no `<old>`, and are judged as it is.
+//
+// Lane-36's review (464 T128): `<old>` is a swap only as a commit id - a ref name (`staging`, `HEAD`, `staging@{0}`) git resolves
+// again as it runs, so a hand-in landing between becomes the `<old>`; an update-ref `--stdin` judges every branch its input names,
+// and both where the command does not write that input (a file redirected in, another command's output); and a `git branch` that
+// only lists or reads a branch is no move. Lane-38's review (464 T132): only a `printf` or `echo` piped straight into the
+// update-ref writes its input - one elsewhere in the command (`cat f | git update-ref --stdin && echo done`) does not.
 // GUARD_EDIT_OK: feature 464 T52 T54 T70 - git branch and --stdin moves judged, the home expanded, an old value required
 // GUARD_EDIT_OK: feature 464 T125 - a new operation: checkout -B, switch -C and push . judged as git branch -f is
 // GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an <old> only as a commit id, an unreadable --stdin input judged, a listing passed
@@ -36,39 +36,39 @@ use std::path::{Path, PathBuf};
 use super::tiers::{branch, git_sub, BRANCHES};
 use crate::shared::{spelled, tool, tree};
 
-/// The escape for a move that drops the tip on purpose.
+// The escape for a move that drops the tip on purpose.
 pub const TOKEN: &str = "NO_BRANCH_REWIND_OK";
 
-/// A hand move of `staging` or `develop` the guard refuses: how it drops the tip, or why it cannot tell.
+// A hand move of `staging` or `develop` the guard refuses: how it drops the tip, or why it cannot tell.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Rewind {
     pub branch: &'static str,
-    /// The new value as the command wrote it; empty for a delete.
+    // The new value as the command wrote it; empty for a delete.
     pub new: String,
     pub repo: String,
     pub how: How,
 }
 
-/// How a hand move drops the ref's tip, or why the guard cannot tell.
+// How a hand move drops the ref's tip, or why the guard cannot tell.
 #[derive(Debug, PartialEq, Eq)]
 pub enum How {
-    /// The new value, read as the commit `read`, does not descend from `tip`.
+    // The new value, read as the commit `read`, does not descend from `tip`.
     Drops { tip: String, read: String },
-    /// The new value cannot be read as a commit.
+    // The new value cannot be read as a commit.
     Unread { tip: String },
-    /// A `-d` of a ref whose tip is `tip`.
+    // A `-d` of a ref whose tip is `tip`.
     Deletes { tip: String },
-    /// The repository itself cannot be read (review f26).
+    // The repository itself cannot be read (review f26).
     NoRepo,
-    /// A `git update-ref --stdin` of a ref whose tip is `tip`: what it moves the ref to cannot be read (464 T52).
+    // A `git update-ref --stdin` of a ref whose tip is `tip`: what it moves the ref to cannot be read (464 T52).
     Stdin { tip: String },
-    /// A move to `read`, which keeps the tip `tip`, with no `<old>` git can swap on, so nothing checks the tip as it moves (464 T70).
+    // A move to `read`, which keeps the tip `tip`, with no `<old>` git can swap on, so nothing checks the tip as it moves (464 T70).
     NoOld { tip: String, read: String },
 }
 
-/// The first hand move of `staging` or `develop` in `cmd` - a `git update-ref` (`-d`, `--stdin`) or a `git branch` that writes it
-/// (464 T52) - that would drop the ref's tip, carries no `<old>` for git to swap on (464 T70), or whose repository or values cannot
-/// be read, the shell standing in `standing`.
+// The first hand move of `staging` or `develop` in `cmd` - a `git update-ref` (`-d`, `--stdin`) or a `git branch` that writes it
+// (464 T52) - that would drop the ref's tip, carries no `<old>` for git to swap on (464 T70), or whose repository or values cannot
+// be read, the shell standing in `standing`.
 #[must_use]
 pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
     let home = crate::shared::env::var("HOME");
@@ -112,9 +112,9 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
     })
 }
 
-/// Does the command write the input of the update-ref `--stdin` whose words are `words` (464 T128)? A heredoc or here-string is the
-/// command's own text, and so is the output of a `printf` or `echo` piped straight into it (`feeder`, 464 T132: one elsewhere in
-/// the command, `&& echo done`, writes no input); a file redirected in (`<`, `<(...)`) or any other command's output is not.
+// Does the command write the input of the update-ref `--stdin` whose words are `words` (464 T128)? A heredoc or here-string is the
+// command's own text, and so is the output of a `printf` or `echo` piped straight into it (`feeder`, 464 T132: one elsewhere in
+// the command, `&& echo done`, writes no input); a file redirected in (`<`, `<(...)`) or any other command's output is not.
 fn written(words: &[&str], feeder: Option<&str>) -> bool {
     if words.iter().any(|w| w.starts_with("<<")) {
         return true;
@@ -129,7 +129,7 @@ fn written(words: &[&str], feeder: Option<&str>) -> bool {
     })
 }
 
-/// `dir` made absolute against the hook's own directory, where the event named none or a relative one.
+// `dir` made absolute against the hook's own directory, where the event named none or a relative one.
 fn absolute(dir: &str) -> String {
     // an absolute `dir` replaces the hook's own directory in the join
     std::env::current_dir()
@@ -141,8 +141,8 @@ fn absolute(dir: &str) -> String {
         .into_owned()
 }
 
-/// `place` as the shell would stand there from `dir`, its quotes off and `home` read where the shell reads it in `cmd` (`"$CLONE"`
-/// stays the unreadable `$CLONE`).
+// `place` as the shell would stand there from `dir`, its quotes off and `home` read where the shell reads it in `cmd` (`"$CLONE"`
+// stays the unreadable `$CLONE`).
 fn joined(dir: &str, place: &str, home: &str, cmd: &str) -> String {
     let place = homed(&tree::shown(place), home, cmd);
     if place.starts_with('/') {
@@ -152,9 +152,9 @@ fn joined(dir: &str, place: &str, home: &str, cmd: &str) -> String {
     }
 }
 
-/// `place` unquoted, the home put in where the shell expands it (464 T54): `~` and `~/...` unquoted, `$HOME` and `${HOME}` unquoted
-/// or double-quoted - the shell's own forms, no other variable; a single-quoted word, `~user` and an unset home stay as written. The
-/// walk hands a plain quoted word over without its quotes, so whether `cmd` quoted it is read from `cmd` itself.
+// `place` unquoted, the home put in where the shell expands it (464 T54): `~` and `~/...` unquoted, `$HOME` and `${HOME}` unquoted
+// or double-quoted - the shell's own forms, no other variable; a single-quoted word, `~user` and an unset home stay as written. The
+// walk hands a plain quoted word over without its quotes, so whether `cmd` quoted it is read from `cmd` itself.
 fn homed(place: &str, home: &str, cmd: &str) -> String {
     let bare = place.trim_matches(['"', '\'']);
     let quoted = |q: char| place.starts_with(q) || cmd.contains(&format!("{q}{bare}"));
@@ -171,18 +171,18 @@ fn homed(place: &str, home: &str, cmd: &str) -> String {
     }
 }
 
-/// What a hand move writes into the ref.
+// What a hand move writes into the ref.
 #[derive(Debug, PartialEq, Eq)]
 enum To<'a> {
-    /// The new value as written.
+    // The new value as written.
     Rev(&'a str),
-    /// The ref deleted (or renamed away).
+    // The ref deleted (or renamed away).
     Delete,
-    /// Whatever `git update-ref --stdin` reads, which the guard cannot see: the branches it may move (464 T128).
+    // Whatever `git update-ref --stdin` reads, which the guard cannot see: the branches it may move (464 T128).
     Stdin(Vec<&'static str>),
 }
 
-/// A hand move of one of the two branches: which, what it writes, and the `<old>` git swaps on, if the command gives one.
+// A hand move of one of the two branches: which, what it writes, and the `<old>` git swaps on, if the command gives one.
 #[derive(Debug, PartialEq, Eq)]
 struct Moved<'a> {
     name: &'static str,
@@ -190,9 +190,9 @@ struct Moved<'a> {
     old: Option<&'a str>,
 }
 
-/// An update-ref's arguments: the branch they write, its new value and `<old>`; none for another ref. `--stdin` names no ref on
-/// the line, so it is a move of every branch the whole command `cmd` names where the command writes its input (`written`: a
-/// heredoc's or a pipe's text, 464 T52), and of both where it does not (464 T128).
+// An update-ref's arguments: the branch they write, its new value and `<old>`; none for another ref. `--stdin` names no ref on
+// the line, so it is a move of every branch the whole command `cmd` names where the command writes its input (`written`: a
+// heredoc's or a pipe's text, 464 T52), and of both where it does not (464 T128).
 fn updated<'a>(args: &[&'a str], cmd: &str, written: bool) -> Option<Moved<'a>> {
     let mut positional = Vec::new();
     let mut delete = false;
@@ -232,7 +232,7 @@ fn updated<'a>(args: &[&'a str], cmd: &str, written: bool) -> Option<Moved<'a>> 
     })
 }
 
-/// Each of the two branches named anywhere in `cmd`, a quoted or heredoc word's too, in the order first named.
+// Each of the two branches named anywhere in `cmd`, a quoted or heredoc word's too, in the order first named.
 pub(super) fn named(cmd: &str) -> Vec<&'static str> {
     let mut names = Vec::new();
     for b in cmd
@@ -246,11 +246,11 @@ pub(super) fn named(cmd: &str) -> Vec<&'static str> {
     names
 }
 
-/// A `git branch` that writes one of the two branches (464 T52): forced or made at a start point (`HEAD` where none is given), a
-/// rename or copy onto it (its source's tip the new value), or a delete or rename away from it. None where it only reads it (a
-/// copy from it, a listing) or writes another ref: a make is one with no option or a forced one (464 T128, as `tiers::branch_move`
-/// reads it), since an unforced make of a branch that has a tip fails in git. `git branch` takes no `<old>`, so git never checks
-/// the tip it moves from.
+// A `git branch` that writes one of the two branches (464 T52): forced or made at a start point (`HEAD` where none is given), a
+// rename or copy onto it (its source's tip the new value), or a delete or rename away from it. None where it only reads it (a
+// copy from it, a listing) or writes another ref: a make is one with no option or a forced one (464 T128, as `tiers::branch_move`
+// reads it), since an unforced make of a branch that has a tip fails in git. `git branch` takes no `<old>`, so git never checks
+// the tip it moves from.
 fn branched<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
     let opts: Vec<&str> = args
         .iter()
@@ -302,8 +302,8 @@ fn branched<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
     )
 }
 
-/// A `git checkout -B` / `git switch -C` (`opts` the forcing options) of one of the two branches (464 T125): reset to its start
-/// point (`HEAD` where none is given), with no `<old>` git checks, as `git branch -f` is.
+// A `git checkout -B` / `git switch -C` (`opts` the forcing options) of one of the two branches (464 T125): reset to its start
+// point (`HEAD` where none is given), with no `<old>` git checks, as `git branch -f` is.
 fn reset<'a>(args: &[&'a str], opts: &[&str]) -> Option<Moved<'a>> {
     let at = args.iter().position(|a| opts.contains(a))?;
     let name = branch(args.get(at + 1)?)?;
@@ -319,9 +319,9 @@ fn reset<'a>(args: &[&'a str], opts: &[&str]) -> Option<Moved<'a>> {
     })
 }
 
-/// A `git push .` - into the repository itself - onto one of the two branches (464 T125): a delete (`:staging`, `--delete`), or a
-/// forced move (`+src:staging`, `-f`, `--force`, `--force-with-lease`) with no `<old>` the guard can read. None for a plain push,
-/// which git refuses unless it fast-forwards the ref from its tip as it moves, nor for a push to another repository.
+// A `git push .` - into the repository itself - onto one of the two branches (464 T125): a delete (`:staging`, `--delete`), or a
+// forced move (`+src:staging`, `-f`, `--force`, `--force-with-lease`) with no `<old>` the guard can read. None for a plain push,
+// which git refuses unless it fast-forwards the ref from its tip as it moves, nor for a push to another repository.
 fn pushed<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
     const VALUED: [&str; 5] = ["-o", "--push-option", "--repo", "--receive-pack", "--exec"];
     let (mut positional, mut skip, mut forced, mut delete) = (Vec::new(), false, false, false);
@@ -360,8 +360,8 @@ fn pushed<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
     })
 }
 
-/// How the move drops the tip in `repo` (`to` what it writes, `new` its value as shown, `old` the `<old>` git swaps on); none where it
-/// keeps the tip and git checks it as it moves, or the repository reads and the ref has no tip yet.
+// How the move drops the tip in `repo` (`to` what it writes, `new` its value as shown, `old` the `<old>` git swaps on); none where it
+// keeps the tip and git checks it as it moves, or the repository reads and the ref has no tip yet.
 fn judged(repo: &str, name: &str, to: &To, new: &str, old: Option<&str>) -> Option<How> {
     let git = |args: &[&str]| {
         let said = tool::ask(Path::new("/"), "git", &[&["-C", repo], args].concat(), "");
@@ -393,7 +393,7 @@ fn judged(repo: &str, name: &str, to: &To, new: &str, old: Option<&str>) -> Opti
     from.is_none().then_some(How::NoOld { tip, read })
 }
 
-/// The refusal: the tip the move drops, the cherry-pick onto it, the separate escape.
+// The refusal: the tip the move drops, the cherry-pick onto it, the separate escape.
 #[must_use]
 pub fn refusal(r: &Rewind) -> String {
     let (b, repo) = (r.branch, &r.repo);
@@ -451,8 +451,8 @@ pub fn refusal(r: &Rewind) -> String {
     )
 }
 
-/// 464 T70: staging takes the clone's commits by the filing's own swap, which no session need do by hand - every refusal naming it
-/// says so, the first one a session meets (`tiers::refusal`) too (464 T128).
+// 464 T70: staging takes the clone's commits by the filing's own swap, which no session need do by hand - every refusal naming it
+// says so, the first one a session meets (`tiers::refusal`) too (464 T128).
 pub(super) fn filing(b: &str) -> &'static str {
     if b == "staging" {
         "\n\nTo put the clone's commits on staging, commit them there and run make file-staged."
@@ -461,7 +461,7 @@ pub(super) fn filing(b: &str) -> &'static str {
     }
 }
 
-/// Is `old` a commit id, full or abbreviated (464 T128)? A ref name is not: git resolves it again as it moves.
+// Is `old` a commit id, full or abbreviated (464 T128)? A ref name is not: git resolves it again as it moves.
 fn is_id(old: &str) -> bool {
     let id = old.trim_matches(['"', '\'']);
     (4..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_hexdigit())

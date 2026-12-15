@@ -1,8 +1,8 @@
-//! The verdicts of `quote_verbatim` (feature 449 T145): a passage VERBATIM, DIFFERS (the closest stretch of the page and what differs)
-//! or NOT-ON-PAGE against a page's text, and a citation's quotation and readability verdicts over every passage and link it carries.
-//! The Python kept each verdict by its passage and page in `record_cache.ParseCache` (feature 383 amendment 1: the nearest-stretch search
-//! was 21 of a 25 s run); this port keeps none - `ask:449-T81-slices` leaves caching to each Rust caller's own measurement, and the
-//! search here costs what the T145 differential measured (its record), the verdict the same either way.
+// The verdicts of `quote_verbatim` (feature 449 T145): a passage VERBATIM, DIFFERS (the closest stretch of the page and what differs)
+// or NOT-ON-PAGE against a page's text, and a citation's quotation and readability verdicts over every passage and link it carries.
+// The Python kept each verdict by its passage and page in `record_cache.ParseCache` (feature 383 amendment 1: the nearest-stretch search
+// was 21 of a 25 s run); this port keeps none - `ask:449-T81-slices` leaves caching to each Rust caller's own measurement, and the
+// search here costs what the T145 differential measured (its record), the verdict the same either way.
 
 use std::sync::LazyLock;
 
@@ -15,7 +15,7 @@ use super::fetch::Got;
 use super::squeeze;
 use crate::re;
 
-/// Below this similarity the nearest stretch of the page is not worth showing: NOT-ON-PAGE rather than DIFFERS.
+// Below this similarity the nearest stretch of the page is not worth showing: NOT-ON-PAGE rather than DIFFERS.
 const NEAR: f64 = 0.85;
 
 static ELISION: LazyLock<Regex> = LazyLock::new(|| {
@@ -37,13 +37,13 @@ fn string(chars: &[char]) -> String {
     chars.iter().collect()
 }
 
-/// Python's `round(x, 3)`: the exact binary value rounded to three places, half to even, read back.
+// Python's `round(x, 3)`: the exact binary value rounded to three places, half to even, read back.
 #[must_use]
 pub fn round3(x: f64) -> f64 {
     format!("{x:.3}").parse().unwrap_or(x)
 }
 
-/// `nearest`: (similarity, the stretch of `page` closest to `passage`), anchored on their longest shared run.
+// `nearest`: (similarity, the stretch of `page` closest to `passage`), anchored on their longest shared run.
 #[must_use]
 pub fn nearest(passage: &[char], page: &[char]) -> (f64, Vec<char>) {
     if passage.is_empty() || page.is_empty() {
@@ -72,7 +72,7 @@ pub fn nearest(passage: &[char], page: &[char]) -> (f64, Vec<char>) {
     (best, best_text)
 }
 
-/// `differences`: `quoted 'x' / page 'y'` for each place the two differ.
+// `differences`: `quoted 'x' / page 'y'` for each place the two differ.
 #[must_use]
 pub fn differences(passage: &[char], stretch: &[char]) -> Vec<String> {
     opcodes(passage, stretch)
@@ -88,7 +88,7 @@ pub fn differences(passage: &[char], stretch: &[char]) -> Vec<String> {
         .collect()
 }
 
-/// `find_in_order`: (start, end) of `pieces` found in `have` one after another; None for none, or no pieces.
+// `find_in_order`: (start, end) of `pieces` found in `have` one after another; None for none, or no pieces.
 #[must_use]
 pub fn find_in_order(pieces: &[Vec<char>], have: &[char]) -> Option<(usize, usize)> {
     let (mut at, mut first) = (0, None);
@@ -101,12 +101,12 @@ pub fn find_in_order(pieces: &[Vec<char>], have: &[char]) -> Option<(usize, usiz
     first.map(|f| (f, at))
 }
 
-/// The character index of each byte offset of `text` that starts a character, and of its end.
+// The character index of each byte offset of `text` that starts a character, and of its end.
 fn char_at(text: &str, byte: usize) -> usize {
     text[..byte].chars().count()
 }
 
-/// `unmarked`: `have` without the page's reference markers, and for each kept character its index in `have`.
+// `unmarked`: `have` without the page's reference markers, and for each kept character its index in `have`.
 #[must_use]
 pub fn unmarked(have: &str) -> (Vec<char>, Vec<usize>) {
     let total = have.chars().count();
@@ -121,7 +121,7 @@ pub fn unmarked(have: &str) -> (Vec<char>, Vec<usize>) {
     (kept.iter().map(|&i| all[i]).collect(), kept)
 }
 
-/// `_verdict` of a squeezed passage against a squeezed page.
+// `_verdict` of a squeezed passage against a squeezed page.
 fn verdict_of(want: &str, have: &str) -> Map<String, Value> {
     let pieces: Vec<Vec<char>> = ELISION
         .split(want)
@@ -169,7 +169,7 @@ fn verdict_of(want: &str, have: &str) -> Map<String, Value> {
     out
 }
 
-/// `verdict`: VERBATIM, DIFFERS or NOT-ON-PAGE for one passage on one page's text.
+// `verdict`: VERBATIM, DIFFERS or NOT-ON-PAGE for one passage on one page's text.
 #[must_use]
 pub fn verdict(passage: &str, page: &str) -> Map<String, Value> {
     verdict_of(&squeeze(passage), &squeeze(page))
@@ -183,7 +183,7 @@ fn truthy_text(v: Option<&String>) -> Option<&String> {
     v.filter(|s| !s.is_empty())
 }
 
-/// The verdict of one passage over the pages read: an archived text confirms a quotation and never sinks one.
+// The verdict of one passage over the pages read: an archived text confirms a quotation and never sinks one.
 fn best_of(
     target: &str,
     read: &[(&String, Option<&String>)],
@@ -239,7 +239,7 @@ fn best_of(
     best
 }
 
-/// `judge_note`: the quotation and readability verdicts of one citation, over every passage and every link it carries.
+// `judge_note`: the quotation and readability verdicts of one citation, over every passage and every link it carries.
 pub fn judge_note(
     note: &Map<String, Value>,
     get: &mut dyn FnMut(&str) -> Got,
@@ -304,7 +304,7 @@ pub fn judge_note(
     out
 }
 
-/// A citation's readability: READABLE is the live link's verdict, an archived text's confirmation counted only where that link answered.
+// A citation's readability: READABLE is the live link's verdict, an archived text's confirmation counted only where that link answered.
 fn readability(results: &[Map<String, Value>], states: &[Got], fetched: bool) -> &'static str {
     let flag = |r: &Map<String, Value>, k: &str| r.get(k).is_some_and(l7r_shared::pyjson::truthy);
     if results.is_empty() {
@@ -334,7 +334,7 @@ fn readability(results: &[Map<String, Value>], states: &[Got], fetched: bool) ->
     }
 }
 
-/// `report`: each note judged where it is a citation, its assertion beside it.
+// `report`: each note judged where it is a citation, its assertion beside it.
 pub fn report(
     notes: &[Map<String, Value>],
     claims: &Map<String, Value>,

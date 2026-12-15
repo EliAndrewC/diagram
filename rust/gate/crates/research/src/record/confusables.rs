@@ -1,7 +1,7 @@
-//! *Not to be confused with:* - the list under a section a reader could mistake for another (`record/confusables.py`, feature 292 FR-016;
-//! ported by feature 449 T144). The pairs live once in `research/confusables.json`, two-way by construction; an entry is the other
-//! section's heading, linked, and its definition - the first sentence of its opening paragraph, read at assembly so it never drifts. A pair
-//! naming a section that does not exist is a refusal.
+// *Not to be confused with:* - the list under a section a reader could mistake for another (`record/confusables.py`, feature 292 FR-016;
+// ported by feature 449 T144). The pairs live once in `research/confusables.json`, two-way by construction; an entry is the other
+// section's heading, linked, and its definition - the first sentence of its opening paragraph, read at assembly so it never drifts. A pair
+// naming a section that does not exist is a refusal.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -15,7 +15,7 @@ use serde_json::Value;
 use crate::record::questions::Record;
 use crate::{drop_all, re, Error, Result, SPACE_CLASS};
 
-/// The pairs, kept once, beside the questions they join.
+// The pairs, kept once, beside the questions they join.
 pub const DATA: &str = "confusables.json";
 pub const LABEL: &str = "Not to be confused with:";
 static H2: LazyLock<Regex> = LazyLock::new(|| re(r#"(?s)<h2 id="([^"]+)">(.*?)</h2>"#));
@@ -26,14 +26,14 @@ static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));
 static SENTENCE: LazyLock<Regex> =
     LazyLock::new(|| re(&format!(r"(?s)^(.+?[.!?])(?:[{SPACE_CLASS}]|\z)")));
 
-/// Two sections a reader could mistake for each other: `NNNN-<slug>[.drawing].html#<heading id>` each.
+// Two sections a reader could mistake for each other: `NNNN-<slug>[.drawing].html#<heading id>` each.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pair {
     pub a: String,
     pub b: String,
 }
 
-/// `x[k]` of a pair's row, as Python indexes it.
+// `x[k]` of a pair's row, as Python indexes it.
 fn side(row: &Value, k: &str) -> Result<String> {
     let kind = l7r_shared::blocked::type_name(row);
     match row {
@@ -56,10 +56,10 @@ fn side(row: &Value, k: &str) -> Result<String> {
     }
 }
 
-/// Every pair in the data file, in file order; none where there is no file.
-///
-/// # Errors
-/// A file that is not JSON (the library's words), or a row short of a side.
+// Every pair in the data file, in file order; none where there is no file.
+//
+// # Errors
+// A file that is not JSON (the library's words), or a row short of a side.
 pub fn load(record_dir: &Path) -> Result<Vec<Pair>> {
     let path = record_dir.join(DATA);
     if !path.is_file() {
@@ -93,7 +93,7 @@ fn halves(reference: &str) -> (&str, &str) {
     reference.split_once('#').unwrap_or((reference, ""))
 }
 
-/// The text of the page `reference` names, when its heading is the anchor.
+// The text of the page `reference` names, when its heading is the anchor.
 fn section<'r>(record: &'r Record, reference: &str) -> Option<&'r str> {
     let (file, anchor) = halves(reference);
     record
@@ -106,7 +106,7 @@ fn text(fragment: &str) -> String {
     collapse(&unescape(&drop_all(&TAG, &drop_all(&SUP, fragment))))
 }
 
-/// A section's heading as its reader sees it.
+// A section's heading as its reader sees it.
 #[must_use]
 pub fn title(section: &str) -> String {
     H2.captures(section)
@@ -115,7 +115,7 @@ pub fn title(section: &str) -> String {
         .map_or_else(String::new, |m| text(&m[2]))
 }
 
-/// The first sentence of a section's opening paragraph - the record's own definition of its subject.
+// The first sentence of a section's opening paragraph - the record's own definition of its subject.
 #[must_use]
 pub fn definition(section: &str) -> String {
     let body = drop_all(&COMMENT, section);
@@ -130,7 +130,7 @@ pub fn definition(section: &str) -> String {
         .map_or(words.clone(), |s| s[1].to_owned())
 }
 
-/// A message for each side of a pair that names no section, and for a pair joining a section to itself.
+// A message for each side of a pair that names no section, and for a pair joining a section to itself.
 #[must_use]
 pub fn unresolved(pairs: &[Pair], record: &Record) -> Vec<String> {
     let mut bad = Vec::new();
@@ -149,7 +149,7 @@ pub fn unresolved(pairs: &[Pair], record: &Record) -> Vec<String> {
     bad
 }
 
-/// Section id on this page to its entries' HTML: each pair adds an entry under both of its sections, its link the other page's file name.
+// Section id on this page to its entries' HTML: each pair adds an entry under both of its sections, its link the other page's file name.
 #[must_use]
 pub fn entries(file: &str, pairs: &[Pair], record: &Record) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
@@ -180,7 +180,7 @@ pub fn entries(file: &str, pairs: &[Pair], record: &Record) -> Vec<(String, Vec<
     out
 }
 
-/// The page with the list written right after each paired section's heading.
+// The page with the list written right after each paired section's heading.
 #[must_use]
 pub fn write(page_html: &str, file: &str, pairs: &[Pair], record: &Record) -> String {
     let mut page = page_html.to_owned();

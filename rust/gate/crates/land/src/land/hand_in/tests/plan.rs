@@ -1,7 +1,7 @@
-//! 477 T328, RED FIRST: a builder's plan section carries its feature's plan.md past the md-size bar on the base - its own
-//! section, or the sections landed there since its tree was handed out - and the hand-in rolls the plan over into its `plan/`
-//! parts (477 T238's `plan_parts`) before the first pass, so the commit holds plan.md within the bar and every section read back
-//! whole. Old code: committed past the bar, for the next lane gate's md-size red (477's plan.md at 48,580 bytes, 2026-12-09).
+// 477 T328, RED FIRST: a builder's plan section carries its feature's plan.md past the md-size bar on the base - its own
+// section, or the sections landed there since its tree was handed out - and the hand-in rolls the plan over into its `plan/`
+// parts (477 T238's `plan_parts`) before the first pass, so the commit holds plan.md within the bar and every section read back
+// whole. Old code: committed past the bar, for the next lane gate's md-size red (477's plan.md at 48,580 bytes, 2026-12-09).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
@@ -10,7 +10,7 @@ use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
 const PLAN: &str = "specs/9001-x/plan.md";
 
-/// Task `n`'s open section, about 2,600 bytes.
+// Task `n`'s open section, about 2,600 bytes.
 fn section(n: usize) -> String {
     format!(
         "### T{n:02} (an open section)\n\n{}\n",
@@ -60,7 +60,7 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
     assert!(filled_in, "{done}");
 }
 
-/// Task `n`'s open box, about 900 bytes.
+// Task `n`'s open box, about 900 bytes.
 fn task(n: usize) -> String {
     format!(
         "- [ ] T{n:02} an open task {}\n      research: rendering\n",
@@ -68,9 +68,9 @@ fn task(n: usize) -> String {
     )
 }
 
-/// 477 T330, RED FIRST: a builder's tree adds boxes that carry its feature's tasks.md past the md-size bar, and the hand-in rolls it
-/// over into its `tasks/` parts (`tasks_parts`) as it rolls the plan, so the commit holds tasks.md within the bar and every box read
-/// back whole. Old code: committed past the bar.
+// 477 T330, RED FIRST: a builder's tree adds boxes that carry its feature's tasks.md past the md-size bar, and the hand-in rolls it
+// over into its `tasks/` parts (`tasks_parts`) as it rolls the plan, so the commit holds tasks.md within the bar and every box read
+// back whole. Old code: committed past the bar.
 #[test]
 fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     use l7r_shared::speckit::archive::tasks_parts;
@@ -102,8 +102,8 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     assert_eq!(whole, grown.replacen(&task(1), "", 1));
 }
 
-/// 477 T411 (RN-190), RED FIRST: the hand-in's feature's request.md past the md-size bar is split into its `request/` parts as its plan
-/// and tasks roll over, so the commit holds it within the bar and the GM's words read back whole. Old code: committed past the bar.
+// 477 T411 (RN-190), RED FIRST: the hand-in's feature's request.md past the md-size bar is split into its `request/` parts as its plan
+// and tasks roll over, so the commit holds it within the bar and the GM's words read back whole. Old code: committed past the bar.
 #[test]
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     const REQUEST: &str = "specs/9001-x/request.md";
@@ -147,7 +147,7 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     .contains("request/01-"));
 }
 
-/// 477 T411: a hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
+// 477 T411: a hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
 #[test]
 fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
     const REQUEST: &str = "specs/9001-x/request.md";
@@ -175,7 +175,7 @@ fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
 const INDEX: &str = "rust/gate/crates/demo/CLAUDE.md";
 const CARRY: &str = "rust/gate/crates/demo/guide/01-carry-rows.md";
 
-/// A row of the demo crate's table for `path`, about 1,000 bytes.
+// A row of the demo crate's table for `path`, about 1,000 bytes.
 fn row(path: &str, n: usize) -> String {
     format!(
         "|  | `{path}` (9001 T{n:02}): {} |  |\n",
@@ -183,14 +183,14 @@ fn row(path: &str, n: usize) -> String {
     )
 }
 
-/// A crate index of `rows` with a parts table naming its carry part, as 468 T281 split land's.
+// A crate index of `rows` with a parts table naming its carry part, as 468 T281 split land's.
 fn index(rows: &str) -> String {
     format!("# `rust/gate/crates/demo/` - the `demo` crate\n\nOne entry a line.\n\n| part | its rows |\n|---|---|\n| this file | every other row |\n| [`guide/01-carry-rows.md`](guide/01-carry-rows.md) | the carry (`carry.rs`, `carry/`) |\n\n| crate | look here when | builds on |\n|---|---|---|\n| `demo` | the crate | core |\n{rows}")
 }
 
-/// 477 T423 (RN-190), RED FIRST: a builder's rows carry a crate's row-index CLAUDE.md past the md-size bar, and the hand-in moves
-/// them by topic where they were written - a row of a topic a guide/ part lists into that part, the largest other topic into a new
-/// part the index lists - so the commit holds the index within the bar and every row once. Old code: refused by md-size.
+// 477 T423 (RN-190), RED FIRST: a builder's rows carry a crate's row-index CLAUDE.md past the md-size bar, and the hand-in moves
+// them by topic where they were written - a row of a topic a guide/ part lists into that part, the largest other topic into a new
+// part the index lists - so the commit holds the index within the bar and every row once. Old code: refused by md-size.
 #[test]
 fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     let (_dir, root, tree) = pool("hand-in-guide-roll");
@@ -237,7 +237,7 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     assert!(widget.contains("`widget/part_24.rs`"), "{widget}");
 }
 
-/// 477 T423: a hand-in changing a crate's row index within the bar rolls nothing over and says nothing of it.
+// 477 T423: a hand-in changing a crate's row index within the bar rolls nothing over and says nothing of it.
 #[test]
 fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
     let (_dir, root, tree) = pool("hand-in-guide-within");
@@ -266,10 +266,10 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
     );
 }
 
-/// 477 T542, RED FIRST: the coordinator filed T01's box and its plan stub after the tree was handed out, so the builder wrote its own
-/// section in a tree that never held the stub; the hand-in lays the work onto a base holding the stub, and the filled section takes
-/// the stub's place - the stub dropped, never kept beside it. Old code: the stub stood beside the filled section (4 hand merges on
-/// 2026-12-14: T511, T61, T527 and an archive stub). A stub with no other section of its task (a build half's) is kept.
+// 477 T542, RED FIRST: the coordinator filed T01's box and its plan stub after the tree was handed out, so the builder wrote its own
+// section in a tree that never held the stub; the hand-in lays the work onto a base holding the stub, and the filled section takes
+// the stub's place - the stub dropped, never kept beside it. Old code: the stub stood beside the filled section (4 hand merges on
+// 2026-12-14: T511, T61, T527 and an archive stub). A stub with no other section of its task (a build half's) is kept.
 #[test]
 fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile() {
     let (_dir, root, tree) = pool("hand-in-stub-place");

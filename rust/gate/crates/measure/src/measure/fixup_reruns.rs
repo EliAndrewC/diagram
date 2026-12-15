@@ -1,25 +1,25 @@
-//! THE PARTIAL RE-RUN'S TABLE, ONE BATCH AT A TIME (468 T251): `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>]
-//! [--since ISO] [--until ISO]`, behind `make fixup-reruns`.
-//!
-//! WHY: 468 T223 (`docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`) hand-read four fix-up batches (lane-218 to
-//! lane-221) with one-off readers to price 468 T203's partial re-run (`land-tier-checks fixup-partial`), and T252 owes the same
-//! reading of the batches after them. One command reads them, by T223's method:
-//!
-//! - A BATCH is one with a `fixup` line of `lane.jsonl` in the window (its first; a later `fixup` line of it adds its units).
-//! - THE REDS IT ANSWERED are its `fixup` lines' `units` and the `appended` units of its `owed` lines (the reds amended into the
-//!   one fix-up, which T222's `answered` reads), each once, in the log's order.
-//! - THE FIX-UP RE-RUN is the `beside` line whose `head` is the batch's `fixed` commit (its first `fixed` line with code 0); THE RED
-//!   ATTEMPT the batch's last `beside` line on another head before it. Each line's `minutes`, and its `attempt` log read from the
-//!   `attempts/` directory beside `lane.jsonl` by its file name.
-//! - THE RUNNER BUILD is the last `start` line with a `built` commit before the re-run's `beside` line (before the `fixup` line where
-//!   there is no re-run), and whether it holds 468 T203 (40713d3ab9) and T222 (02cb921198), by `git merge-base --is-ancestor`.
-//! - From the re-run's log: hooks-test's suites kept (its `kept across fix-up` lines), run (the summary's green and the red) and
-//!   unchanged, its `ran` line's shards summed and their longest; the kept suites priced at the red attempt's `ran` line (a shard
-//!   `<suite>.<n>` its suite's); each rust check's crates run, unchanged and kept ([`logs::Check::run`]); and rust cover's build
-//!   seconds (its `cover build of` lines added up), its tests and reports, and the step whole.
-//! - THE NEXT BATCH is the next `batch` line after this batch's own; its first gate the first `beside` log of it. It WENT RED IN A
-//!   KEPT CRATE OR SUITE where that log names red (`hooks-test FAILED:`, `rust-checks: <check> FAILED on`) a suite or crate this
-//!   re-run kept.
+// THE PARTIAL RE-RUN'S TABLE, ONE BATCH AT A TIME (468 T251): `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>]
+// [--since ISO] [--until ISO]`, behind `make fixup-reruns`.
+//
+// WHY: 468 T223 (`docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`) hand-read four fix-up batches (lane-218 to
+// lane-221) with one-off readers to price 468 T203's partial re-run (`land-tier-checks fixup-partial`), and T252 owes the same
+// reading of the batches after them. One command reads them, by T223's method:
+//
+// - A BATCH is one with a `fixup` line of `lane.jsonl` in the window (its first; a later `fixup` line of it adds its units).
+// - THE REDS IT ANSWERED are its `fixup` lines' `units` and the `appended` units of its `owed` lines (the reds amended into the
+//   one fix-up, which T222's `answered` reads), each once, in the log's order.
+// - THE FIX-UP RE-RUN is the `beside` line whose `head` is the batch's `fixed` commit (its first `fixed` line with code 0); THE RED
+//   ATTEMPT the batch's last `beside` line on another head before it. Each line's `minutes`, and its `attempt` log read from the
+//   `attempts/` directory beside `lane.jsonl` by its file name.
+// - THE RUNNER BUILD is the last `start` line with a `built` commit before the re-run's `beside` line (before the `fixup` line where
+//   there is no re-run), and whether it holds 468 T203 (40713d3ab9) and T222 (02cb921198), by `git merge-base --is-ancestor`.
+// - From the re-run's log: hooks-test's suites kept (its `kept across fix-up` lines), run (the summary's green and the red) and
+//   unchanged, its `ran` line's shards summed and their longest; the kept suites priced at the red attempt's `ran` line (a shard
+//   `<suite>.<n>` its suite's); each rust check's crates run, unchanged and kept ([`logs::Check::run`]); and rust cover's build
+//   seconds (its `cover build of` lines added up), its tests and reports, and the step whole.
+// - THE NEXT BATCH is the next `batch` line after this batch's own; its first gate the first `beside` log of it. It WENT RED IN A
+//   KEPT CRATE OR SUITE where that log names red (`hooks-test FAILED:`, `rust-checks: <check> FAILED on`) a suite or crate this
+//   re-run kept.
 
 pub mod logs;
 
@@ -36,21 +36,21 @@ use super::reply;
 use crate::Reply;
 use logs::{plain, Check, Hooks, Spent};
 
-/// The window's start when no `--since` is given: 468 T223's, the first runner build with T203 and T222 in it soon after.
+// The window's start when no `--since` is given: 468 T223's, the first runner build with T203 and T222 in it soon after.
 const SINCE: &str = "2026-12-05T21:00:00Z";
 
-/// The commits a runner build is asked to hold: 468 T203 (the partial re-run) and T222 (the reds a fix-up answered).
+// The commits a runner build is asked to hold: 468 T203 (the partial re-run) and T222 (the reds a fix-up answered).
 const ASKED: [(&str, &str); 2] = [("T203", "40713d3ab9"), ("T222", "02cb921198")];
 
 const USAGE: &str = "usage: l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO] [--until ISO]\n";
 
-/// One `beside` line: its minutes and its attempt log's file name.
+// One `beside` line: its minutes and its attempt log's file name.
 struct Beside {
     minutes: Option<f64>,
     log: String,
 }
 
-/// One batch with a fix-up in the window, as the lane's log tells it.
+// One batch with a fix-up in the window, as the lane's log tells it.
 struct Batch {
     name: String,
     repair: String,
@@ -59,11 +59,11 @@ struct Batch {
     red: Option<Beside>,
     rerun: Option<Beside>,
     built: Option<String>,
-    /// The next batch, and its first gate's log where it has one.
+    // The next batch, and its first gate's log where it has one.
     next: Option<(String, Option<String>)>,
 }
 
-/// The `beside` line at `e`.
+// The `beside` line at `e`.
 fn beside(e: &Value) -> Beside {
     let log = e["attempt"].as_str().unwrap_or_default();
     Beside {
@@ -72,14 +72,14 @@ fn beside(e: &Value) -> Beside {
     }
 }
 
-/// The lane log's lines that are JSON, in order.
+// The lane log's lines that are JSON, in order.
 fn events(text: &str) -> Vec<Value> {
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .collect()
 }
 
-/// The batches whose first `fixup` line falls in `window`, in that order.
+// The batches whose first `fixup` line falls in `window`, in that order.
 fn batches(ev: &[Value], window: (f64, f64)) -> Vec<Batch> {
     let is = |e: &Value, kind: &str, batch: &str| e["event"] == kind && e["batch"] == batch;
     let mut seen = BTreeSet::new();
@@ -167,7 +167,7 @@ fn batches(ev: &[Value], window: (f64, f64)) -> Vec<Batch> {
     out
 }
 
-/// Whether `built` holds `commit`, by `git merge-base --is-ancestor` in `repo`: None where git cannot say (no such commit, no git).
+// Whether `built` holds `commit`, by `git merge-base --is-ancestor` in `repo`: None where git cannot say (no such commit, no git).
 #[must_use]
 pub fn is_ancestor(repo: &Path, commit: &str, built: &str) -> Option<bool> {
     let done = Command::new("git")
@@ -183,17 +183,17 @@ pub fn is_ancestor(repo: &Path, commit: &str, built: &str) -> Option<bool> {
     }
 }
 
-/// A figure, or `-` where there is none.
+// A figure, or `-` where there is none.
 fn or_dash<T: std::fmt::Display>(v: Option<T>) -> String {
     v.map_or_else(|| "-".to_owned(), |v| v.to_string())
 }
 
-/// Seconds to one place, or `-`.
+// Seconds to one place, or `-`.
 fn secs(v: Option<f64>) -> String {
     or_dash(v.map(|s| format!("{s:.1}")))
 }
 
-/// A shard sum as `N shards, S suite-s, longest L s`.
+// A shard sum as `N shards, S suite-s, longest L s`.
 fn spent(s: Spent) -> String {
     format!(
         "{} shards, {:.1} suite-s, longest {:.1} s",
@@ -201,7 +201,7 @@ fn spent(s: Spent) -> String {
     )
 }
 
-/// The rows of one batch.
+// The rows of one batch.
 fn rows(out: &mut String, b: &Batch, lane: &Path, holds: &dyn Fn(&str, &str) -> Option<bool>) {
     let read = |log: &str| {
         plain(&std::fs::read_to_string(lane.join("attempts").join(log)).unwrap_or_default())
@@ -301,7 +301,7 @@ fn rows(out: &mut String, b: &Batch, lane: &Path, holds: &dyn Fn(&str, &str) -> 
     let _ = writeln!(out, "  next batch's first gate: {verdict}");
 }
 
-/// Whether the next batch's first gate went red in a suite or crate the fix-up's re-run kept.
+// Whether the next batch's first gate went red in a suite or crate the fix-up's re-run kept.
 fn next_gate(
     b: &Batch,
     attempt: &dyn Fn(&str) -> String,
@@ -335,7 +335,7 @@ fn next_gate(
     }
 }
 
-/// The report over `lane`'s log in `window`, `holds` asked whether a runner build holds a commit.
+// The report over `lane`'s log in `window`, `holds` asked whether a runner build holds a commit.
 fn report(lane: &Path, window: (f64, f64), holds: &dyn Fn(&str, &str) -> Option<bool>) -> String {
     let ev = events(&std::fs::read_to_string(lane.join("lane.jsonl")).unwrap_or_default());
     let found = batches(&ev, window);
@@ -351,7 +351,7 @@ fn report(lane: &Path, window: (f64, f64), holds: &dyn Fn(&str, &str) -> Option<
     out
 }
 
-/// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
+// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
 fn stamp(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -370,8 +370,8 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `l7r-gate measure fixup-reruns --lane <dir> [--repo <dir>] [--since ISO] [--until ISO]`, `now` the window's end when `--until` is
-/// not given and `root` the repository asked of a runner build's ancestry when `--repo` is not.
+// `l7r-gate measure fixup-reruns --lane <dir> [--repo <dir>] [--since ISO] [--until ISO]`, `now` the window's end when `--until` is
+// not given and `root` the repository asked of a runner build's ancestry when `--repo` is not.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, now: f64) -> Reply {
     let p = match parse(

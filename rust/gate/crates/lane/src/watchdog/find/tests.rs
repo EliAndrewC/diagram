@@ -1,5 +1,5 @@
-//! What the watchdog looks for (477 T398): each condition its reader names, open owed items only with nothing running, and the live
-//! readers over a clone's files.
+// What the watchdog looks for (477 T398): each condition its reader names, open owed items only with nothing running, and the live
+// readers over a clone's files.
 
 use l7r_shared::tempdir::TempDir;
 use serde_json::json;
@@ -64,8 +64,8 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
     assert_eq!(last_write(None), None);
 }
 
-/// The live readers over a clone: the dispatch owed until an event log or the transcript holds it,
-/// and busy with a builder's tree held or an agent of the session running.
+// The live readers over a clone: the dispatch owed until an event log or the transcript holds it,
+// and busy with a builder's tree held or an agent of the session running.
 #[test]
 fn the_live_readers_read_the_clone_s_files() {
     let t = TempDir::new("lane-watchdog-live");
@@ -120,7 +120,7 @@ fn the_live_readers_read_the_clone_s_files() {
     assert!(live.busy());
 }
 
-/// r497's tree b4, held by 477 T440 since 13:57Z.
+// r497's tree b4, held by 477 T440 since 13:57Z.
 fn held_b4() -> l7r_shared::builder_pool::Tree {
     l7r_shared::builder_pool::Tree {
         tree: std::path::PathBuf::from("/w/b4"),
@@ -130,8 +130,8 @@ fn held_b4() -> l7r_shared::builder_pool::Tree {
     }
 }
 
-/// The live orphan reader (477 T487): none with no transcript; a held tree past the ceiling with nothing in it and no running brief
-/// naming it is one, until a running agent's brief names it or a wake line has said it.
+// The live orphan reader (477 T487): none with no transcript; a held tree past the ceiling with nothing in it and no running brief
+// naming it is one, until a running agent's brief names it or a wake line has said it.
 #[test]
 fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     let t = TempDir::new("lane-watchdog-orphans");
@@ -174,8 +174,8 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     assert!(live.orphans(late, 600.0, &proc).is_empty());
 }
 
-/// 477 T547: a held tree whose run-list builder ended in it since its hold, owing the session, is no orphan finding - its end's
-/// `owed` line named the tree and woke the session already (477 T531's b1: the end at 18:59:41Z, the orphan wake at 19:01:17Z).
+// 477 T547: a held tree whose run-list builder ended in it since its hold, owing the session, is no orphan finding - its end's
+// `owed` line named the tree and woke the session already (477 T531's b1: the end at 18:59:41Z, the orphan wake at 19:01:17Z).
 #[test]
 fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
     let t = TempDir::new("lane-watchdog-orphan-ended");
@@ -213,9 +213,9 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
     assert!(live.orphans(late, 600.0, &proc).is_empty());
 }
 
-/// 477 T547: the live mend frees a gone tree whose run-list builder ended in it with its report written and nothing left in it -
-/// said hold or not - by the release it is handed, one line each; a tree still carrying work is left; a release that failed leaves
-/// the tree an orphan finding.
+// 477 T547: the live mend frees a gone tree whose run-list builder ended in it with its report written and nothing left in it -
+// said hold or not - by the release it is handed, one line each; a tree still carrying work is left; a release that failed leaves
+// the tree an orphan finding.
 #[test]
 fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     let t = TempDir::new("lane-watchdog-heal-live");

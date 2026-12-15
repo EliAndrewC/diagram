@@ -1,11 +1,11 @@
-//! `l7r-gate record site [--check]` (`make record`; `tools/record_asset.py`, features 258, 301, 303), `record site-stale --root <tree>`
-//! (render-sync's stamped build; `pipeline/record_build.py`'s `rebuild_if_stale`, feature 301) and `record check record|glossary` (the
-//! Makefile's `CHECK=1` and the push's rows: [`super::memo`]), ported by feature 449 T148.
-//!
-//! `make record` writes the site under `research/site/`; `--check` builds it whole in memory and writes nothing, exiting 1 when the
-//! record does not build cleanly, naming each refusal (spec FR-011; feature 303).
-//!
-//! The checks' kept passes and their usage-log rows are `memo_check.py`'s, in [`super::memo`].
+// `l7r-gate record site [--check]` (`make record`; `tools/record_asset.py`, features 258, 301, 303), `record site-stale --root <tree>`
+// (render-sync's stamped build; `pipeline/record_build.py`'s `rebuild_if_stale`, feature 301) and `record check record|glossary` (the
+// Makefile's `CHECK=1` and the push's rows: [`super::memo`]), ported by feature 449 T148.
+//
+// `make record` writes the site under `research/site/`; `--check` builds it whole in memory and writes nothing, exiting 1 when the
+// record does not build cleanly, naming each refusal (spec FR-011; feature 303).
+//
+// The checks' kept passes and their usage-log rows are `memo_check.py`'s, in [`super::memo`].
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,7 +17,7 @@ use crate::record::site::{self as site, write};
 use crate::record::store;
 use crate::Error;
 
-/// `os.path.relpath(path)` from `cwd`: the two absolute (the out directory is joined to the working directory), as `relpath` reads them.
+// `os.path.relpath(path)` from `cwd`: the two absolute (the out directory is joined to the working directory), as `relpath` reads them.
 fn relpath(path: &Path, cwd: &Path) -> String {
     crate::record::site_links::relpath(&path.to_string_lossy(), &cwd.to_string_lossy())
 }
@@ -26,11 +26,11 @@ fn refusal(e: &Error) -> bool {
     e.kind == "RecordError"
 }
 
-/// `record_asset.py`: the site built from the record at `--research-dir` (default the tree's `research/`), written to `--out` (default its
-/// `site/`), or checked; paths printed from `cwd`.
-///
-/// # Errors
-/// What the Python let through: anything but the record's own refusal, which is printed `record: <refusal>`, exit 1.
+// `record_asset.py`: the site built from the record at `--research-dir` (default the tree's `research/`), written to `--out` (default its
+// `site/`), or checked; paths printed from `cwd`.
+//
+// # Errors
+// What the Python let through: anything but the record's own refusal, which is printed `record: <refusal>`, exit 1.
 pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
     let parsed = match parse(
         args,
@@ -88,19 +88,19 @@ pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
     }
 }
 
-/// The push's and `make record CHECK=1`'s check, in process: `--check` over the repository `root`'s record.
-///
-/// # Errors
-/// [`run`]'s.
+// The push's and `make record CHECK=1`'s check, in process: `--check` over the repository `root`'s record.
+//
+// # Errors
+// [`run`]'s.
 pub fn check(root: &Path) -> Run {
     run(&["--check".to_owned()], root, root)
 }
 
-/// `record site-stale --root <tree>`: render-sync's build of the tree's site when its stamp differs from its inputs, `code` the
-/// building program's bytes; prints `rebuilt` or `fresh`.
-///
-/// # Errors
-/// The build's or the write's, which the Python let through to its caller.
+// `record site-stale --root <tree>`: render-sync's build of the tree's site when its stamp differs from its inputs, `code` the
+// building program's bytes; prints `rebuilt` or `fresh`.
+//
+// # Errors
+// The build's or the write's, which the Python let through to its caller.
 pub fn stale(args: &[String], code: &[u8]) -> Run {
     let parsed = match parse_with(args, &[Spec::value("--root")], 0) {
         Ok(p) if p.has("--root") => p,

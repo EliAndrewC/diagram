@@ -1,6 +1,6 @@
-//! What a git invocation writes (`_git_write`; 451 T50 moved it out of `tree.rs`, past the file-scale bar): `GIT_WRITES` and a
-//! writing `branch` where git runs, a read-only subcommand's output file (451 T33), and the tree the twelve subcommands outside
-//! `GIT_WRITES` change (451 T50), each read from its own `-h` and measured.
+// What a git invocation writes (`_git_write`; 451 T50 moved it out of `tree.rs`, past the file-scale bar): `GIT_WRITES` and a
+// writing `branch` where git runs, a read-only subcommand's output file (451 T33), and the tree the twelve subcommands outside
+// `GIT_WRITES` change (451 T50), each read from its own `-h` and measured.
 
 use super::{known_place, path_write, resolve, strip_quote_chars, Env, Known, Write};
 
@@ -94,7 +94,7 @@ fn branch_writes(args: &[&str]) -> bool {
             .any(|f| BRANCH_LIST_FLAGS.contains(f) || *f == BRANCH_LIST_SHOW)
 }
 
-/// (target, how) of each place a git invocation writes (`_git_write`).
+// (target, how) of each place a git invocation writes (`_git_write`).
 pub(super) fn git_write(toks: &[&str], env: &Env, home: &str, eff: Option<&str>) -> Vec<Write> {
     let (mut i, mut c_path) = (1, None);
     while i < toks.len() {
@@ -146,12 +146,12 @@ pub(super) fn git_write(toks: &[&str], env: &Env, home: &str, eff: Option<&str>)
     git_output(sub, args).map(place).into_iter().collect()
 }
 
-/// Each of the twelve's options that take the next word as their value (451 T50), read from its own `-h` - `git <sub> -h`, and
-/// `git worktree <action> -h`, `git config set -h` and `git config get -h` - by `/tmp/t50/scripts/valued.py`, measured 2026-11-21
-/// (git 2.53.0): one list a subcommand, since one for all twelve misread `-f`, `worktree`'s `--force` and `config`'s `--file` (the
-/// review of T33's addition, 2026-11-20). `bisect`'s `--term-*` show only `=` in its usage, yet take the next word too (`git
-/// bisect start --term-new fixed HEAD HEAD~5` named its term `fixed`, measured 2026-11-21); `sparse-checkout`, `submodule`,
-/// `fetch`, `notes`, `update-ref` and `symbolic-ref` need none: their action leads, or no form writes a tree.
+// Each of the twelve's options that take the next word as their value (451 T50), read from its own `-h` - `git <sub> -h`, and
+// `git worktree <action> -h`, `git config set -h` and `git config get -h` - by `/tmp/t50/scripts/valued.py`, measured 2026-11-21
+// (git 2.53.0): one list a subcommand, since one for all twelve misread `-f`, `worktree`'s `--force` and `config`'s `--file` (the
+// review of T33's addition, 2026-11-20). `bisect`'s `--term-*` show only `=` in its usage, yet take the next word too (`git
+// bisect start --term-new fixed HEAD HEAD~5` named its term `fixed`, measured 2026-11-21); `sparse-checkout`, `submodule`,
+// `fetch`, `notes`, `update-ref` and `symbolic-ref` need none: their action leads, or no form writes a tree.
 const GIT_VALUED: [(&str, &[&str]); 6] = [
     ("worktree", &["-b", "-B", "--reason", "--expire"]),
     (
@@ -223,9 +223,9 @@ const GIT_VALUED: [(&str, &[&str]); 6] = [
     ),
 ];
 
-/// A git subcommand's operands past its options (`valued`'s take the next word, unless written `--name=value`; all past `--`),
-/// and the names of the options given. 451 T50 stopped at a word the walk cut - a `\` ending the line, or a `${` its segments
-/// split at - and read the clone or init there as no write; since 451 T79 the walk keeps both whole, so every word is read.
+// A git subcommand's operands past its options (`valued`'s take the next word, unless written `--name=value`; all past `--`),
+// and the names of the options given. 451 T50 stopped at a word the walk cut - a `\` ending the line, or a `${` its segments
+// split at - and read the clone or init there as no write; since 451 T79 the walk keeps both whole, so every word is read.
 fn operands<'a>(args: &[&'a str], valued: &[&str]) -> (Vec<&'a str>, Vec<&'a str>) {
     let (mut ops, mut flags, mut dashed, mut it) = (Vec::new(), Vec::new(), false, args.iter());
     while let Some(&a) = it.next() {
@@ -244,10 +244,10 @@ fn operands<'a>(args: &[&'a str], valued: &[&str]) -> (Vec<&'a str>, Vec<&'a str
     (ops, flags)
 }
 
-/// The directory `clone` makes where no operand names one, as git names it (`git_url_basename`): the repository's last path part,
-/// a trailing `/` or `/.git` and a `.git` dropped, `.git` added for `--bare` or `--mirror` (measured 2026-11-21: `/src/y/`,
-/// `/src/y/.git` and `file:///src/y` made `y`, `--bare /src/y` and `--mirror /src/y/.git` made `y.git`); None where the walk cannot
-/// read the name (a variable, a blanked quote), and then the clone lands where git runs.
+// The directory `clone` makes where no operand names one, as git names it (`git_url_basename`): the repository's last path part,
+// a trailing `/` or `/.git` and a `.git` dropped, `.git` added for `--bare` or `--mirror` (measured 2026-11-21: `/src/y/`,
+// `/src/y/.git` and `file:///src/y` made `y`, `--bare /src/y` and `--mirror /src/y/.git` made `y.git`); None where the walk cannot
+// read the name (a variable, a blanked quote), and then the clone lands where git runs.
 fn clone_name(repo: &str, bare: bool) -> Option<String> {
     let r = repo.trim_end_matches('/');
     let r = r.strip_suffix("/.git").unwrap_or(r);
@@ -266,30 +266,30 @@ fn clone_name(repo: &str, bare: bool) -> Option<String> {
     })
 }
 
-/// Where one of the twelve subcommands outside `GIT_WRITES` writes (451 T50): None not one of them; else each write, `Some(word)`
-/// a path it names (relative to where git runs), `None` where git runs - empty for a form that writes only `.git` or nothing.
-/// Each form's write measured 2026-11-21 (git 2.53.0, run in a scratch repository and its work tree, `.git`, the directory
-/// beside it and the home compared before and after, `/tmp/t50/scripts/writes.sh`, `/tmp/t50/writes.txt`):
-/// - `worktree add`, `remove` and `move` make, delete or move the work tree they name; `list`, `prune`, `lock`, `unlock` and
-///   `repair` write `.git` or nothing.
-/// - `clone` makes the directory its second operand names, else one named from the repository where git runs.
-/// - `init <dir>` makes `<dir>` (an existing one gets only its `.git`: the walk reads no disk, so it reads the making - the class
-///   is the same, a directory and its `.git` landing in one place); `init` with no directory writes `.git` where it runs, `init
-///   --bare` the repository's own files there.
-/// - `switch` checks out a branch or a start point (and `--orphan` empties the tree); `-c`/`-C` with no start point, or
-///   `--detach` with none, moves only HEAD.
-/// - `bisect` checks out a commit at `start` with a bad and a good (unless `--no-checkout`), and may at every step after
-///   (`good`, `bad`, `skip`, `next`, `reset`, `replay`, `run`, a term of its own); `log`, `view`, `visualize`, `terms` and `help`
-///   only read.
-/// - `sparse-checkout set`, `add`, `reapply`, `disable` and `init` add or remove the tree's files; `list` and `check-rules` read.
-/// - `submodule add`, `update`, `deinit`, `set-branch` and `set-url` write a submodule's tree or `.gitmodules`, and `foreach`
-///   runs a command in each tree that the walk does not read (a write where git runs, as an unread program is); `init`, `sync`,
-///   `absorbgitdirs`, `status` and `summary` write `.git` or nothing.
-/// - `config`'s writing forms write `--file`'s file, `--global`'s `~/.gitconfig` (or the XDG file when only it is there - the home
-///   either way) and `--system`'s `/etc/gitconfig`, else `.git/config`; its read forms (`get`, `list`, `--get*`, `-l`, a lone
-///   name) and `--blob` write nothing.
-/// - `fetch` (`--dry-run` and `-n`, which is `--no-tags`, included), `notes`, `update-ref` and `symbolic-ref` write `.git` alone
-///   in every form, so they reach `git_output`, which finds no write for them.
+// Where one of the twelve subcommands outside `GIT_WRITES` writes (451 T50): None not one of them; else each write, `Some(word)`
+// a path it names (relative to where git runs), `None` where git runs - empty for a form that writes only `.git` or nothing.
+// Each form's write measured 2026-11-21 (git 2.53.0, run in a scratch repository and its work tree, `.git`, the directory
+// beside it and the home compared before and after, `/tmp/t50/scripts/writes.sh`, `/tmp/t50/writes.txt`):
+// - `worktree add`, `remove` and `move` make, delete or move the work tree they name; `list`, `prune`, `lock`, `unlock` and
+//   `repair` write `.git` or nothing.
+// - `clone` makes the directory its second operand names, else one named from the repository where git runs.
+// - `init <dir>` makes `<dir>` (an existing one gets only its `.git`: the walk reads no disk, so it reads the making - the class
+//   is the same, a directory and its `.git` landing in one place); `init` with no directory writes `.git` where it runs, `init
+//   --bare` the repository's own files there.
+// - `switch` checks out a branch or a start point (and `--orphan` empties the tree); `-c`/`-C` with no start point, or
+//   `--detach` with none, moves only HEAD.
+// - `bisect` checks out a commit at `start` with a bad and a good (unless `--no-checkout`), and may at every step after
+//   (`good`, `bad`, `skip`, `next`, `reset`, `replay`, `run`, a term of its own); `log`, `view`, `visualize`, `terms` and `help`
+//   only read.
+// - `sparse-checkout set`, `add`, `reapply`, `disable` and `init` add or remove the tree's files; `list` and `check-rules` read.
+// - `submodule add`, `update`, `deinit`, `set-branch` and `set-url` write a submodule's tree or `.gitmodules`, and `foreach`
+//   runs a command in each tree that the walk does not read (a write where git runs, as an unread program is); `init`, `sync`,
+//   `absorbgitdirs`, `status` and `summary` write `.git` or nothing.
+// - `config`'s writing forms write `--file`'s file, `--global`'s `~/.gitconfig` (or the XDG file when only it is there - the home
+//   either way) and `--system`'s `/etc/gitconfig`, else `.git/config`; its read forms (`get`, `list`, `--get*`, `-l`, a lone
+//   name) and `--blob` write nothing.
+// - `fetch` (`--dry-run` and `-n`, which is `--no-tags`, included), `notes`, `update-ref` and `symbolic-ref` write `.git` alone
+//   in every form, so they reach `git_output`, which finds no write for them.
 fn git_tree(sub: &str, args: &[&str]) -> Option<Vec<Option<String>>> {
     let valued = GIT_VALUED
         .iter()
@@ -331,8 +331,8 @@ fn git_tree(sub: &str, args: &[&str]) -> Option<Vec<Option<String>>> {
     })
 }
 
-/// The file a `config` writes outside `.git` (451 T50, its forms in `git_tree`'s comment): None for a read, `--blob`, or
-/// `.git/config`.
+// The file a `config` writes outside `.git` (451 T50, its forms in `git_tree`'s comment): None for a read, `--blob`, or
+// `.git/config`.
 fn config_file(
     args: &[&str],
     action: Option<&str>,
@@ -374,8 +374,8 @@ fn config_file(
     Some(file.to_owned())
 }
 
-/// The value of the first of `names` given, written `--name=value` or `--name value` (git takes no long option abbreviated in
-/// these, measured 2026-11-20).
+// The value of the first of `names` given, written `--name=value` or `--name value` (git takes no long option abbreviated in
+// these, measured 2026-11-20).
 fn option_value<'a>(args: &[&'a str], names: &[&str]) -> Option<&'a str> {
     args.iter().enumerate().find_map(|(k, a)| {
         names.iter().find_map(|n| {
@@ -386,13 +386,13 @@ fn option_value<'a>(args: &[&'a str], names: &[&str]) -> Option<&'a str> {
     })
 }
 
-/// Where a subcommand outside `GIT_WRITES` writes a file (451 T33): `Some(Some(word))` the file or directory an option names,
-/// `Some(None)` where git runs, None nowhere. Found as T44 found its screen, measured 2026-11-20 (git 2.53.0, each subcommand's
-/// `--git-completion-helper` in a scratch repository, searched for an output file or directory): the diff options' `--output`
-/// (`diff`, `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `rev-list`, and `log`, `show`, `whatchanged` through them),
-/// `archive`'s `-o`/`--output`, `format-patch`'s `-o`/`--output-directory` (else the files land where it runs, unless
-/// `--stdout`), `bundle create`'s file, `bugreport`'s and `diagnose`'s `-o`/`--output-directory`. git takes none of them
-/// abbreviated (`--outpu=`, `--outp=` exit 129, measured 2026-11-20), so only the whole name is read.
+// Where a subcommand outside `GIT_WRITES` writes a file (451 T33): `Some(Some(word))` the file or directory an option names,
+// `Some(None)` where git runs, None nowhere. Found as T44 found its screen, measured 2026-11-20 (git 2.53.0, each subcommand's
+// `--git-completion-helper` in a scratch repository, searched for an output file or directory): the diff options' `--output`
+// (`diff`, `diff-tree`, `diff-files`, `diff-index`, `range-diff`, `rev-list`, and `log`, `show`, `whatchanged` through them),
+// `archive`'s `-o`/`--output`, `format-patch`'s `-o`/`--output-directory` (else the files land where it runs, unless
+// `--stdout`), `bundle create`'s file, `bugreport`'s and `diagnose`'s `-o`/`--output-directory`. git takes none of them
+// abbreviated (`--outpu=`, `--outp=` exit 129, measured 2026-11-20), so only the whole name is read.
 #[expect(
     clippy::option_option,
     reason = "three answers: no write, a write where git runs, a write where a word names"

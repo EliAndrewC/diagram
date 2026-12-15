@@ -1,4 +1,4 @@
-//! The claim grammar: each backing, each refusal, the section reader's flat, indented and carried forms.
+// The claim grammar: each backing, each refusal, the section reader's flat, indented and carried forms.
 
 use super::{claims_of, expandtabs, parse_claim, partition, section_lines};
 

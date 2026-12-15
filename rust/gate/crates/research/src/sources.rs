@@ -1,10 +1,10 @@
-//! What a modal's references rest on, read from the research record itself (`interactive/sources.py`, features 134, 180, 194, 211, 301,
-//! 303, 307; ported by feature 449 T144): the QUESTIONS a class's entry names, each linking its small page in the record's site, and the
-//! registry's entries - each key's citation line, its write-ups, where a citation of it links.
-//!
-//! Not ported, because nothing calls them (`git grep` over every tracked file, 2026-11-16): `github_anchor`, `registry`, `parse_sections`,
-//! `section_sources`, `footnote_sources`, `research_sources`, `citation_lines`, `registry_keys` and `urls_of`; they go with `sources.py`.
-//! `clear_caches` and the `@cache`s have no counterpart: a [`Reader`] holds what it has read, and a new one reads again.
+// What a modal's references rest on, read from the research record itself (`interactive/sources.py`, features 134, 180, 194, 211, 301,
+// 303, 307; ported by feature 449 T144): the QUESTIONS a class's entry names, each linking its small page in the record's site, and the
+// registry's entries - each key's citation line, its write-ups, where a citation of it links.
+//
+// Not ported, because nothing calls them (`git grep` over every tracked file, 2026-11-16): `github_anchor`, `registry`, `parse_sections`,
+// `section_sources`, `footnote_sources`, `research_sources`, `citation_lines`, `registry_keys` and `urls_of`; they go with `sources.py`.
+// `clear_caches` and the `@cache`s have no counterpart: a [`Reader`] holds what it has read, and a new one reads again.
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
@@ -22,18 +22,18 @@ use crate::record::questions::Record;
 use crate::record::{confusables, store, xref};
 use crate::{drop_all, re, Error, Result, SPACE_CLASS};
 
-/// Where a question links, relative to a map's own page (features 194, 301, 303).
+// Where a question links, relative to a map's own page (features 194, 301, 303).
 pub const SITE_PAGES: &str = "../../../research/site/";
-/// Where a question's small page is, under `SITE_PAGES`.
+// Where a question's small page is, under `SITE_PAGES`.
 pub const QUESTION_PAGES: &str = "q/";
-/// Where the questions are, in the record.
+// Where the questions are, in the record.
 pub const QUESTIONS: &str = "questions";
-/// The two write-ups and the uses a registry entry carries (feature 211).
+// The two write-ups and the uses a registry entry carries (feature 211).
 pub const WHAT_LABEL: &str = "What it is:";
 pub const WHY_LABEL: &str = "Why it applies, and its limits:";
 pub const USED_LABEL: &str = "Used for:";
 
-/// A research question an entry names: its FRAGMENT (feature 301), `research/questions/NNNN-<slug>[.drawing].html`.
+// A research question an entry names: its FRAGMENT (feature 301), `research/questions/NNNN-<slug>[.drawing].html`.
 pub static ENTRY_FRAGMENT: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r#"research/questions/(\d{{4}}-[^{SPACE_CLASS}/,;)"'`<>]+?(?:\.drawing)?\.html)"#
@@ -63,19 +63,19 @@ static ENTRY_HEAD: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?s)<h3 id="([a-z0-9][a-z0-9-]*)">.*?</h3>[{SPACE_CLASS}]*<p>(.*?)</p>"#
     ))
 });
-/// The GM's own campaign notes, named on a citation line: canon, not evidence (the GM's ruling of 2026-09-07).
+// The GM's own campaign notes, named on a citation line: canon, not evidence (the GM's ruling of 2026-09-07).
 static CANON_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"\bl7r\.md\b|\bbudgets\.md\b"));
-/// The regex crate's `\w`, which the markup scan's `\b` reads (the pattern `markup_part` replaced was the regex crate's, not Python's).
+// The regex crate's `\w`, which the markup scan's `\b` reads (the pattern `markup_part` replaced was the regex crate's, not Python's).
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"^\w"));
 
 fn word_at(text: &str, at: usize) -> bool {
     WORD.is_match(&text[at..]).unwrap_or(false)
 }
 
-/// Where a bare URL may stand: outside every tag and comment, and outside a link's text - the next markup part at or after `from`, as
-/// `(?s)(<!--.*?-->|<a\b[^>]*>.*?</a>|<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)` finds it: at the first `<` where a branch
-/// matches, the first branch that does. Scanned by hand (feature 449 T148): the pattern ran on the backtracking engine and was seven
-/// tenths of the record's whole site build, every page linked through it.
+// Where a bare URL may stand: outside every tag and comment, and outside a link's text - the next markup part at or after `from`, as
+// `(?s)(<!--.*?-->|<a\b[^>]*>.*?</a>|<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)` finds it: at the first `<` where a branch
+// matches, the first branch that does. Scanned by hand (feature 449 T148): the pattern ran on the backtracking engine and was seven
+// tenths of the record's whole site build, every page linked through it.
 fn markup_part(text: &str, from: usize) -> Option<(usize, usize)> {
     let mut at = from;
     while let Some(found) = text[at..].find('<') {
@@ -122,25 +122,25 @@ fn markup_part(text: &str, from: usize) -> Option<(usize, usize)> {
     None
 }
 
-/// The rendered text of a heading - what a reader sees.
+// The rendered text of a heading - what a reader sees.
 #[must_use]
 pub fn heading_text(heading: &str) -> String {
     strip(&drop_all(&MARKUP, &drop_all(&XREF, heading))).to_owned()
 }
 
-/// The text of an HTML fragment: tags dropped, entities decoded, whitespace collapsed.
+// The text of an HTML fragment: tags dropped, entities decoded, whitespace collapsed.
 #[must_use]
 pub fn page_text(fragment: &str) -> String {
     collapse(&unescape(&drop_all(&TAG, &drop_all(&XREF, fragment))))
 }
 
-/// The heading as the references modal shows it: the rendered text, less a trailing dated parenthetical (spec 180 FR-005).
+// The heading as the references modal shows it: the rendered text, less a trailing dated parenthetical (spec 180 FR-005).
 #[must_use]
 pub fn question_text(heading: &str) -> String {
     strip(&drop_all(&DATED_TAIL, &heading_text(heading))).to_owned()
 }
 
-/// The file name of every question page an entry names, in its order (spec 180 D4: the primary question first), once each.
+// The file name of every question page an entry names, in its order (spec 180 D4: the primary question first), once each.
 #[must_use]
 pub fn entry_fragments(entry: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -155,15 +155,15 @@ pub fn entry_fragments(entry: &str) -> Vec<String> {
     out
 }
 
-/// One question behind a modal: its heading less the dated bookkeeping, and its small page in the record's site.
+// One question behind a modal: its heading less the dated bookkeeping, and its small page in the record's site.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Question {
     pub text: String,
     pub url: String,
 }
 
-/// The QUESTIONS behind a modal (feature 180), in the order the entry names them; a path that names no fragment yields nothing (which
-/// `l7r-gate check entry-headings` refuses at the push).
+// The QUESTIONS behind a modal (feature 180), in the order the entry names them; a path that names no fragment yields nothing (which
+// `l7r-gate check entry-headings` refuses at the push).
 #[must_use]
 pub fn research_questions(entry: &str, research_dir: &Path) -> Vec<Question> {
     let mut out = Vec::new();
@@ -182,7 +182,7 @@ pub fn research_questions(entry: &str, research_dir: &Path) -> Vec<Question> {
     out
 }
 
-/// The record does NOT say the document was read: SUMMARY-ONLY, `URL: none`, or unfetched with no READ beside it.
+// The record does NOT say the document was read: SUMMARY-ONLY, `URL: none`, or unfetched with no READ beside it.
 #[must_use]
 pub fn not_read(cite: &str) -> bool {
     if cite.contains("SUMMARY-ONLY") || cite.contains("URL: none") {
@@ -191,8 +191,8 @@ pub fn not_read(cite: &str) -> bool {
     NOT_FETCHED.is_match(cite).unwrap_or(false) && !cite.contains("READ")
 }
 
-/// Where a citation of `key` links: the first URL on its citation line when it was read, else the registry entry that says it was not
-/// (spec 190 D2); `rel` the path from the citing page to the record.
+// Where a citation of `key` links: the first URL on its citation line when it was read, else the registry entry that says it was not
+// (spec 190 D2); `rel` the path from the citing page to the record.
 #[must_use]
 pub fn link_target(key: &str, cite: &str, rel: &str) -> String {
     let found = CITE_URL.find(cite).ok().flatten();
@@ -207,8 +207,8 @@ pub fn link_target(key: &str, cite: &str, rel: &str) -> String {
     u.to_owned()
 }
 
-/// Every bare URL in `fragment` made a link to itself that opens in a new tab (feature 307); a URL already inside a link, a tag, a comment,
-/// a script or a style is left as it is.
+// Every bare URL in `fragment` made a link to itself that opens in a new tab (feature 307); a URL already inside a link, a tag, a comment,
+// a script or a style is left as it is.
 #[must_use]
 pub fn linkify(fragment: &str) -> String {
     let mut out = String::new();
@@ -238,8 +238,8 @@ fn link_text(part: &str) -> String {
     out
 }
 
-/// The parts of one registry entry (feature 211): `cite` the citation line's inner HTML, comments dropped; `line` the same as text WITH
-/// its comments' text, the classifier's input; `what`, `why` and `used` the write-ups' inner HTML, "" where none is written.
+// The parts of one registry entry (feature 211): `cite` the citation line's inner HTML, comments dropped; `line` the same as text WITH
+// its comments' text, the classifier's input; `what`, `why` and `used` the write-ups' inner HTML, "" where none is written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub cite: String,
@@ -249,14 +249,14 @@ pub struct Entry {
     pub used: String,
 }
 
-/// The citation line's text WITH its comments' text: the verification markers the classifier reads live in a comment (feature 209).
+// The citation line's text WITH its comments' text: the verification markers the classifier reads live in a comment (feature 209).
 fn line_text(fragment: &str) -> String {
     let opened = COMMENT.replace_all(fragment, |c: &Captures| format!(" {} ", &c[1]));
     unescape(&drop_all(&TAG, &opened))
 }
 
-/// The three write-ups' patterns, `<p><em>label</em> ...</p>`, compiled once: compiled a call, they were a second of the site's build
-/// over the registry's 2,900 entries (feature 449 T148).
+// The three write-ups' patterns, `<p><em>label</em> ...</p>`, compiled once: compiled a call, they were a second of the site's build
+// over the registry's 2,900 entries (feature 449 T148).
 static LABELED: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     [WHAT_LABEL, WHY_LABEL, USED_LABEL].map(|label| {
         re(&format!(
@@ -266,7 +266,7 @@ static LABELED: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     })
 });
 
-/// The inner HTML of the entry's write-up `which` (0 what, 1 why, 2 used), "" where it has none.
+// The inner HTML of the entry's write-up `which` (0 what, 1 why, 2 used), "" where it has none.
 fn labeled(body: &str, which: usize) -> String {
     LABELED[which]
         .captures(body)
@@ -275,7 +275,7 @@ fn labeled(body: &str, which: usize) -> String {
         .map_or_else(String::new, |c| strip(&c[1]).to_owned())
 }
 
-/// A record read for its readers: the questions loaded and the registry assembled once, each the first time it is asked for.
+// A record read for its readers: the questions loaded and the registry assembled once, each the first time it is asked for.
 pub struct Reader {
     dir: PathBuf,
     record: OnceCell<Record>,
@@ -300,12 +300,12 @@ impl Reader {
         Ok(self.record.get_or_init(|| loaded))
     }
 
-    /// A page of the record as a reader would open it, read from its fragments (features 301, 303): `SOURCES.html` the registry
-    /// assembled, `questions/<file>` a question page with its cross-link and confusables written in; any other name read from its file,
-    /// "" where it is not there.
-    ///
-    /// # Errors
-    /// The registry's or the record's refusal, or a file under `questions/` that is no page of the record (Python's `KeyError`).
+    // A page of the record as a reader would open it, read from its fragments (features 301, 303): `SOURCES.html` the registry
+    // assembled, `questions/<file>` a question page with its cross-link and confusables written in; any other name read from its file,
+    // "" where it is not there.
+    //
+    // # Errors
+    // The registry's or the record's refusal, or a file under `questions/` that is no page of the record (Python's `KeyError`).
     pub fn record_text(&self, rel: &str) -> Result<String> {
         if rel == "SOURCES.html" && self.dir.join(store::REGISTRY_DIR).is_dir() {
             return store::registry_html(&self.dir);
@@ -329,10 +329,10 @@ impl Reader {
         Ok(crate::read(&self.dir.join(rel)).unwrap_or_default())
     }
 
-    /// Key to the parts of its registry entry (feature 211), in the registry's order.
-    ///
-    /// # Errors
-    /// The registry's refusal.
+    // Key to the parts of its registry entry (feature 211), in the registry's order.
+    //
+    // # Errors
+    // The registry's refusal.
     pub fn registry_entries(&self) -> Result<Vec<(String, Entry)>> {
         let src = self.record_text("SOURCES.html")?;
         let mut out: Vec<(String, Entry)> = Vec::new();
@@ -357,10 +357,10 @@ impl Reader {
         Ok(out)
     }
 
-    /// The keys whose source is the GM's own campaign notes.
-    ///
-    /// # Errors
-    /// The registry's refusal.
+    // The keys whose source is the GM's own campaign notes.
+    //
+    // # Errors
+    // The registry's refusal.
     pub fn canon_keys(&self) -> Result<BTreeSet<String>> {
         let src = self.record_text("SOURCES.html")?;
         Ok(ENTRY_HEAD

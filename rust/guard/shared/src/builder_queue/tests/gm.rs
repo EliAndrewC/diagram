@@ -1,5 +1,5 @@
-//! 468 T90: a `waits=GM` holds its entry only while an open GM question names it. Found 2026-12-03: 468 T87 sat held ~4 h
-//! (2026-12-02T22:18Z to 12-03T02:10Z) on a `waits=GM` the coordinator wrote for a lane condition, no question open.
+// 468 T90: a `waits=GM` holds its entry only while an open GM question names it. Found 2026-12-03: 468 T87 sat held ~4 h
+// (2026-12-02T22:18Z to 12-03T02:10Z) on a `waits=GM` the coordinator wrote for a lane condition, no question open.
 
 use super::*;
 

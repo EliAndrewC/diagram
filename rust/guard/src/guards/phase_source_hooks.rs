@@ -1,11 +1,11 @@
-//! `phase-source-hooks` (feature 444; ported from the shell of the same name and `lib/hm_phase_source.py`, feature 449 T046): A STAGE BEING REBUILT
-//! IS WRITTEN FROM ITS DERIVATION, NEVER READ FROM ITS OLD CODE (the GM, 2026-10-30: "we are not trying to re-implement the same algorithms, because
-//! the old algorithms were computationally inefficient"). While `make task-start` holds a phase task's old modules, a read of one is refused: a Read,
-//! a Glob aimed at it or its directory, a shell command naming it with a read verb, and (T204) a search - the Grep tool, a shell grep, rg, ag, git
-//! grep or a find running one - whose path reaches it and whose flags do not leave it out (`search.rs`). A mention is not a read, nor is `make
-//! phase-read` or a git listing of names and counts (T204). The refusal names the derivation the task recorded (its block's `derivation:` line, or
-//! the derivation its prose cites), only where that file is in the checkout, never an invented path (T204). `PHASE_SOURCE_OK` with a reason is the
-//! escape.
+// `phase-source-hooks` (feature 444; ported from the shell of the same name and `lib/hm_phase_source.py`, feature 449 T046): A STAGE BEING REBUILT
+// IS WRITTEN FROM ITS DERIVATION, NEVER READ FROM ITS OLD CODE (the GM, 2026-10-30: "we are not trying to re-implement the same algorithms, because
+// the old algorithms were computationally inefficient"). While `make task-start` holds a phase task's old modules, a read of one is refused: a Read,
+// a Glob aimed at it or its directory, a shell command naming it with a read verb, and (T204) a search - the Grep tool, a shell grep, rg, ag, git
+// grep or a find running one - whose path reaches it and whose flags do not leave it out (`search.rs`). A mention is not a read, nor is `make
+// phase-read` or a git listing of names and counts (T204). The refusal names the derivation the task recorded (its block's `derivation:` line, or
+// the derivation its prose cites), only where that file is in the checkout, never an invented path (T204). `PHASE_SOURCE_OK` with a reason is the
+// escape.
 
 mod search;
 
@@ -27,7 +27,7 @@ use crate::shared::parked;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "phase-source-hooks",
     events: &["PreToolUse"],
@@ -50,7 +50,7 @@ static VERB: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// Whether a pattern with at most one `*` path component matches a file (`compgen -G`, for the shapes this guard is given).
+// Whether a pattern with at most one `*` path component matches a file (`compgen -G`, for the shapes this guard is given).
 fn any_match(patterns: &str) -> bool {
     patterns
         .split_whitespace()
@@ -64,9 +64,9 @@ fn any_match(patterns: &str) -> bool {
 }
 
 // GUARD_EDIT_OK: feature 463 T021 - the tree and its common directory from the files, the layout resolver's, no git started
-/// The held state, and the checkout it is for: `make task-start` wrote it and the task's box is still open. The checkout is the tree
-/// holding `cwd` (its nearest `.git`, a directory or a worktree's file), the state its git common directory's, which the layout
-/// resolver reads from the files alone (463 T021: a tree of the new layout has a `.git` FILE; no git is started).
+// The held state, and the checkout it is for: `make task-start` wrote it and the task's box is still open. The checkout is the tree
+// holding `cwd` (its nearest `.git`, a directory or a worktree's file), the state its git common directory's, which the layout
+// resolver reads from the files alone (463 T021: a tree of the new layout has a `.git` FILE; no git is started).
 fn state_for(cwd: &str) -> Option<(String, Value)> {
     let real = std::fs::canonicalize(cwd).ok()?;
     let top = real
@@ -90,7 +90,7 @@ fn state_for(cwd: &str) -> Option<(String, Value)> {
     boxed.then_some((top, state))
 }
 
-/// The time now, as `make phase-read`'s `until` writes it.
+// The time now, as `make phase-read`'s `until` writes it.
 fn stamp() -> String {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -113,7 +113,7 @@ fn parent_of(file: &str) -> &str {
     file.rsplit_once('/').map_or(".", |(p, _)| p)
 }
 
-/// The held file `path` names - itself, or with `dirs` the directory holding it.
+// The held file `path` names - itself, or with `dirs` the directory holding it.
 fn held_path(top: &str, path: &str, cwd: &str, files: &[&str], dirs: bool) -> Option<String> {
     let full = realpath(&Path::new(cwd).join(path));
     let rel = full
@@ -127,7 +127,7 @@ fn held_path(top: &str, path: &str, cwd: &str, files: &[&str], dirs: bool) -> Op
         .map(|f| (*f).to_owned())
 }
 
-/// The held file a shell command reads.
+// The held file a shell command reads.
 fn held_in_command(cmd: &str, files: &[&str]) -> Option<String> {
     if !VERB.is_match(cmd).unwrap_or(false) {
         return None;
@@ -148,14 +148,14 @@ fn held_in_command(cmd: &str, files: &[&str]) -> Option<String> {
         .map(|f| (*f).to_owned())
 }
 
-/// What this call reads of the held code: one file, or the files a search reaches.
+// What this call reads of the held code: one file, or the files a search reaches.
 #[derive(Debug)]
 enum Hit {
     Read(String),
     Search(search::Found),
 }
 
-/// What this call reads of the held code, with the state and the checkout, or None. A file `make phase-read` let through is not held.
+// What this call reads of the held code, with the state and the checkout, or None. A file `make phase-read` let through is not held.
 fn verdict(event: &Event, cwd: &str, now: &str) -> Option<(Hit, Value, String)> {
     let (top, state) = state_for(cwd)?;
     let input = event.input.get("tool_input")?;
@@ -181,9 +181,9 @@ fn verdict(event: &Event, cwd: &str, now: &str) -> Option<(Hit, Value, String)> 
     Some((hit, state, top))
 }
 
-/// Where to write the stage from: the derivation the task recorded, or feature 444's `phases/<stage>_greenfield.derivation.md`, only
-/// where the file is in the checkout - otherwise where to look, never an invented path (T204: T202's refusal named a `phases/` file
-/// that never existed, where its derivation was `derivations/T198-placer.md`).
+// Where to write the stage from: the derivation the task recorded, or feature 444's `phases/<stage>_greenfield.derivation.md`, only
+// where the file is in the checkout - otherwise where to look, never an invented path (T204: T202's refusal named a `phases/` file
+// that never existed, where its derivation was `derivations/T198-placer.md`).
 fn derivation_line(top: &str, state: &Value) -> String {
     let (phase, feature, task) = (
         field(state, "phase"),
@@ -216,8 +216,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &here.to_string_lossy(), &glob, &stamp())
 }
 
-/// What a call writes that resumes a parked stage ([`parked::shell_hits`], [`parked::write_hits`]): a Bash command from `base`, a
-/// Write's content against the file it replaces, an Edit's or a `MultiEdit`'s new text against its old.
+// What a call writes that resumes a parked stage ([`parked::shell_hits`], [`parked::write_hits`]): a Bash command from `base`, a
+// Write's content against the file it replaces, an Edit's or a `MultiEdit`'s new text against its old.
 fn parked_hits(event: &Event, base: &str) -> Vec<parked::Hit> {
     let Some(input) = event.input.get("tool_input") else {
         return Vec::new();
@@ -252,12 +252,12 @@ fn parked_hits(event: &Event, base: &str) -> Vec<parked::Hit> {
     }
 }
 
-/// THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
-/// first"): a write moving a parked stage into `rust/phases/src/` or declaring it in its `lib.rs` is refused, naming the ruling, unless
-/// `parked-resumed.jsonl` names the stage (a `make task-start` resumed it) or the command carries `GM_RESUMED="<the GM's words>"`. Those
-/// words, on a move or on a `make task-start`, must stand in a message the GM wrote this session (three words or more, the approval
-/// line's test): a session cannot resume a stage on words of its own. A move resumed so is recorded in the guard log and in
-/// `parked-resumed.jsonl`. None lets the call go on to the read hold.
+// THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
+// first"): a write moving a parked stage into `rust/phases/src/` or declaring it in its `lib.rs` is refused, naming the ruling, unless
+// `parked-resumed.jsonl` names the stage (a `make task-start` resumed it) or the command carries `GM_RESUMED="<the GM's words>"`. Those
+// words, on a move or on a `make task-start`, must stand in a message the GM wrote this session (three words or more, the approval
+// line's test): a session cannot resume a stage on words of its own. A move resumed so is recorded in the guard log and in
+// `parked-resumed.jsonl`. None lets the call go on to the read hold.
 fn parked_verdict(event: &Event, session: &Session, base: &str) -> Option<Vec<Answer>> {
     let cmd = event
         .input

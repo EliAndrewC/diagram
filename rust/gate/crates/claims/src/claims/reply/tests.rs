@@ -1,4 +1,4 @@
-//! A reply read and recorded: the verdict forms, the rests, the foreign rests dropped, the elided names restored.
+// A reply read and recorded: the verdict forms, the rests, the foreign rests dropped, the elided names restored.
 
 use serde_json::{json, Map, Value};
 
@@ -115,8 +115,8 @@ fn a_reply_writes_its_rows() {
     assert!(out["a::u#plain"].get("outside").is_none());
 }
 
-/// Feature 451 T221: a finding's row keeps the claim as it was said and its unit's claim labels, which a later correction is read
-/// against; an IN-STEP row keeps neither.
+// Feature 451 T221: a finding's row keeps the claim as it was said and its unit's claim labels, which a later correction is read
+// against; an IN-STEP row keeps neither.
 #[test]
 fn a_finding_s_row_keeps_the_claim_as_said_and_its_unit_s_labels() {
     let unit = json!({"code": "c", "core": "k", "research": "", "uid": "a::b", "said": "c - NONE", "siblings": "s"});
@@ -136,8 +136,8 @@ fn a_finding_s_row_keeps_the_claim_as_said_and_its_unit_s_labels() {
     assert!(out["a::b#d"].get("said").is_none() && out["a::b#d"].get("siblings").is_none());
 }
 
-/// Feature 451 T220: a section's finding that the code is to be fixed keeps the engine it was judged against; one the claim answers
-/// does not.
+// Feature 451 T220: a section's finding that the code is to be fixed keeps the engine it was judged against; one the claim answers
+// does not.
 #[test]
 fn a_section_s_code_fix_drift_keeps_the_engine_it_was_judged_against() {
     let unit = json!({"code": "c", "core": "k", "research": "", "uid": "docs/guidance/maps/buildings.md::Porch", "section": "k", "drawn": "e1"});

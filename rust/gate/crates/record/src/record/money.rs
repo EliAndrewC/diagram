@@ -1,7 +1,7 @@
-//! Every amount of money in the record a built era could convert, and whether it is marked (feature 413, plan D6; feature 449 T79, from `money_candidates.py`).
-//!
-//! Every amount listed is owed a decision: marked, or named in the feature's `backfill.md` with the reason it is passed over. The order decides nothing: the GM
-//! withdrew the 25-year default (#14, 2026-10-24).
+// Every amount of money in the record a built era could convert, and whether it is marked (feature 413, plan D6; feature 449 T79, from `money_candidates.py`).
+//
+// Every amount listed is owed a decision: marked, or named in the feature's `backfill.md` with the reason it is passed over. The order decides nothing: the GM
+// withdrew the 25-year default (#14, 2026-10-24).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -19,11 +19,11 @@ use l7r_shared::speckit::archive::backfill_parts;
 const QUESTIONS: &str = "research/questions";
 const TABLE: &str = "research/assets/money-conversions.json";
 const BACKFILL: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
-/// The period's other Japanese coin words, listed whether or not a built era's row has a unit for them (the plan review of 2026-10-24).
+// The period's other Japanese coin words, listed whether or not a built era's row has a unit for them (the plan review of 2026-10-24).
 const COINS_ALSO: [&str; 10] = [
     "mon", "monme", "kanmon", "ryo", "bu", "shu", "koban", "yen", "sen", "rin",
 ];
-/// Each Chinese coin word the scanner finds, and the coin it is marked in.
+// Each Chinese coin word the scanner finds, and the coin it is marked in.
 const CHINA_WORDS: [(&str, &str); 15] = [
     ("tael", "tael"),
     ("taels", "tael"),
@@ -84,7 +84,7 @@ fn years_in(text: &str) -> Vec<i64> {
         .collect()
 }
 
-/// `{era id: (first year, last year, its coins)}`.
+// `{era id: (first year, last year, its coins)}`.
 fn eras(root: &Path) -> BTreeMap<String, (i64, i64, BTreeSet<String>)> {
     let table: Value = std::fs::read_to_string(root.join(TABLE))
         .ok()
@@ -110,7 +110,7 @@ fn no_comments(text: &str) -> String {
     COMMENT.replace_all(text, "").into_owned()
 }
 
-/// `{note key: the years named by the body blocks of the page that cite it}`.
+// `{note key: the years named by the body blocks of the page that cite it}`.
 fn cited_years(page: &Path) -> HashMap<String, Vec<i64>> {
     let text = no_comments(&std::fs::read_to_string(page).unwrap_or_default());
     let mut out: HashMap<String, Vec<i64>> = HashMap::new();
@@ -123,7 +123,7 @@ fn cited_years(page: &Path) -> HashMap<String, Vec<i64>> {
     out
 }
 
-/// One unmarked amount.
+// One unmarked amount.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Amount {
     stem: String,
@@ -168,7 +168,7 @@ fn amount_pattern(known: &BTreeMap<String, (i64, i64, BTreeSet<String>)>) -> Reg
     ))
 }
 
-/// Characters of `text` before byte `at`, at most `n` of them, as a slice.
+// Characters of `text` before byte `at`, at most `n` of them, as a slice.
 fn before(text: &str, at: usize, n: usize) -> &str {
     let start = text[..at]
         .char_indices()
@@ -186,7 +186,7 @@ fn after(text: &str, at: usize, n: usize) -> &str {
     &text[at..end]
 }
 
-/// One fragment's unmarked amounts.
+// One fragment's unmarked amounts.
 fn scan(
     name: &str,
     folder: &Path,
@@ -268,7 +268,7 @@ fn scan(
     out
 }
 
-/// Every unmarked amount in a coin of these money systems, nearest a built era first.
+// Every unmarked amount in a coin of these money systems, nearest a built era first.
 pub fn amounts(root: &Path) -> Vec<Amount> {
     let known = eras(root);
     let pattern = amount_pattern(&known);
@@ -313,7 +313,7 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
     out
 }
 
-/// Each amount named passed over, its line in backfill.md or in a part it rolled over into (487 T08: `backfill_parts`).
+// Each amount named passed over, its line in backfill.md or in a part it rolled over into (487 T08: `backfill_parts`).
 fn passed_over(root: &Path) -> BTreeSet<(String, String)> {
     let text = backfill_parts::full(&root.join("specs").join(backfill_parts::FEATURE));
     super::py_lines(&text)
@@ -328,7 +328,7 @@ fn is_named(a: &Amount, named: &BTreeSet<(String, String)>) -> bool {
         || named.contains(&(a.stem.clone(), "*".to_owned()))
 }
 
-/// `record money-candidates [--check] [--all] [--stem S] [--context]`.
+// `record money-candidates [--check] [--all] [--stem S] [--context]`.
 pub fn cli(args: &[String], root: &Path) -> Reply {
     let has = |n: &str| args.iter().any(|a| a == n);
     let stem = args

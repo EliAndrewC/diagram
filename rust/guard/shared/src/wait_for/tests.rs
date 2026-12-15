@@ -1,5 +1,5 @@
-//! The conditional waiter's conditions (477 T397): each form parsed and read against a repository built here - its common
-//! directory the `.git` of a fresh `git init`, its `develop` and `origin/main` refs set by hand, the pool's and lane's logs written.
+// The conditional waiter's conditions (477 T397): each form parsed and read against a repository built here - its common
+// directory the `.git` of a fresh `git init`, its `develop` and `origin/main` refs set by hand, the pool's and lane's logs written.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A commit on HEAD that writes `files` (path, text), its sha.
+// A commit on HEAD that writes `files` (path, text), its sha.
 fn commit(repo: &Path, files: &[(&str, &str)], subject: &str) -> String {
     for (path, text) in files {
         let at = repo.join(path);
@@ -35,7 +35,7 @@ fn commit(repo: &Path, files: &[(&str, &str)], subject: &str) -> String {
     git(repo, &["rev-parse", "HEAD"])
 }
 
-/// A fresh repository: its tree and its common directory.
+// A fresh repository: its tree and its common directory.
 fn repo(t: &TempDir) -> (PathBuf, PathBuf) {
     git(t.path(), &["init", "-q"]);
     (t.path().to_path_buf(), t.path().join(".git"))
@@ -314,8 +314,8 @@ fn the_knobs_default_and_are_overridden() {
     assert_eq!(knobs(), (2, 0));
 }
 
-/// 477 T440: every form [`super::FORMS`] names parses as it is printed - `ref:<ref> <commit>` with a ref that holds a slash
-/// (`refs/heads/develop`, `origin/main`) and a short or a full sha among them - and a slashed ref holds against its repository.
+// 477 T440: every form [`super::FORMS`] names parses as it is printed - `ref:<ref> <commit>` with a ref that holds a slash
+// (`refs/heads/develop`, `origin/main`) and a short or a full sha among them - and a slashed ref holds against its repository.
 #[test]
 fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_among_them() {
     let t = TempDir::new("wait-for-forms");

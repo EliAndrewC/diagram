@@ -1,12 +1,12 @@
-//! Each search tool's words read into a `Search` (T204): GNU grep and its kin, ripgrep, ag, `git grep`, and a `find` running a grep.
+// Each search tool's words read into a `Search` (T204): GNU grep and its kin, ripgrep, ag, `git grep`, and a `find` running a grep.
 
 use std::path::Path;
 
 use super::filter::{rel_to, Filter, FindTest, RgGlob, Root, Style};
 use super::{Search, Tool};
 use crate::guards::finished_run_hooks::runs::realpath;
-/// A tool's words parsed: (flag, value) in order, and the positional words. `short` lists the short flags that take a value,
-/// `long` the long ones.
+// A tool's words parsed: (flag, value) in order, and the positional words. `short` lists the short flags that take a value,
+// `long` the long ones.
 pub(super) fn options(
     args: &[&str],
     short: &str,
@@ -124,7 +124,7 @@ pub(super) const AG_LONG: &[&str] = &[
     "width",
 ];
 
-/// GNU grep and its kin: recursive only when asked, the working directory its default only then and only when nothing is piped in.
+// GNU grep and its kin: recursive only when asked, the working directory its default only then and only when nothing is piped in.
 pub(super) fn grep_search(args: &[&str], cwd: &str, top: &str, piped: bool) -> Search {
     let (opts, pos) = options(args, "efmABCdD", GREP_LONG);
     let recursive = has(
@@ -155,8 +155,8 @@ pub(super) fn grep_search(args: &[&str], cwd: &str, top: &str, piped: bool) -> S
     }
 }
 
-/// ripgrep and ag: recursive, the working directory their default when nothing is piped in; a file named is searched whatever the
-/// globs say. None for a listing of names (`rg --files`, `ag -g`), which prints no line of a file.
+// ripgrep and ag: recursive, the working directory their default when nothing is piped in; a file named is searched whatever the
+// globs say. None for a listing of names (`rg --files`, `ag -g`), which prints no line of a file.
 pub(super) fn rg_ag_search(
     tool: Tool,
     args: &[&str],
@@ -209,9 +209,9 @@ pub(super) fn rg_ag_search(
     })
 }
 
-/// `git grep`: its pathspecs relative to the working directory (`:/` and `top` from the checkout's), `:!`, `:^` and `exclude` leaving
-/// paths out; no positive pathspec searches the working directory. Before `--`, a word naming no path is a revision, as git reads it,
-/// and `<rev>:<path>` searches that path of the revision (T204 review: `git grep x HEAD:<held dir>` printed the held code).
+// `git grep`: its pathspecs relative to the working directory (`:/` and `top` from the checkout's), `:!`, `:^` and `exclude` leaving
+// paths out; no positive pathspec searches the working directory. Before `--`, a word naming no path is a revision, as git reads it,
+// and `<rev>:<path>` searches that path of the revision (T204 review: `git grep x HEAD:<held dir>` printed the held code).
 pub(super) fn git_grep_search(args: &[&str], cwd: &str, top: &str) -> Search {
     let dashes = args.iter().position(|a| *a == "--");
     let (before, after) = dashes.map_or((args, &[][..]), |k| (&args[..k], &args[k + 1..]));
@@ -254,7 +254,7 @@ pub(super) fn git_grep_search(args: &[&str], cwd: &str, top: &str) -> Search {
     }
 }
 
-/// Git pathspecs read: the positive ones as roots, `:!`, `:^` and `exclude` as paths left out.
+// Git pathspecs read: the positive ones as roots, `:!`, `:^` and `exclude` as paths left out.
 fn pathspecs(specs: &[&str], cwd: &str, top: &str) -> (Vec<Root>, Filter) {
     let base = rel_to(&realpath(Path::new(cwd)).to_string_lossy(), top).unwrap_or_default();
     let (mut roots, mut filter) = (Vec::new(), Filter::default());
@@ -290,12 +290,12 @@ fn pathspecs(specs: &[&str], cwd: &str, top: &str) -> (Vec<Root>, Filter) {
     (roots, filter)
 }
 
-/// What a command that hands a reader its file names could list (T204, the plan review's second round): `find`; `ls` (its
-/// directories' own files, or all below with -R; `-I`/`--ignore` a base name left out, as GNU ls reads it); `git ls-files` (its
-/// pathspecs, the working directory without one); `tree` (`-I` a base name, or several joined by `|`); `fd` and `fdfind` (the pattern,
-/// then its paths; `-E` a glob left out); `locate` (the whole checkout); `echo` and `printf` (their words, as paths); `git rev-parse`,
-/// `pwd`, `date`, `basename`, `dirname`, `whoami`, `hostname` (no file of the checkout). Anything else - a
-/// list file, a script, a variable - could name any file under the working directory.
+// What a command that hands a reader its file names could list (T204, the plan review's second round): `find`; `ls` (its
+// directories' own files, or all below with -R; `-I`/`--ignore` a base name left out, as GNU ls reads it); `git ls-files` (its
+// pathspecs, the working directory without one); `tree` (`-I` a base name, or several joined by `|`); `fd` and `fdfind` (the pattern,
+// then its paths; `-E` a glob left out); `locate` (the whole checkout); `echo` and `printf` (their words, as paths); `git rev-parse`,
+// `pwd`, `date`, `basename`, `dirname`, `whoami`, `hostname` (no file of the checkout). Anything else - a
+// list file, a script, a variable - could name any file under the working directory.
 pub(super) fn producer_search(w: &[&str], cwd: &str, top: &str) -> Search {
     let args = w.get(1..).unwrap_or_default();
     let nothing = || Search {
@@ -356,7 +356,7 @@ pub(super) fn producer_search(w: &[&str], cwd: &str, top: &str) -> Search {
     }
 }
 
-/// `ls`, `tree`, `fd` and `fdfind` read: their paths (the working directory without one) and what their flags leave out.
+// `ls`, `tree`, `fd` and `fdfind` read: their paths (the working directory without one) and what their flags leave out.
 fn lister(name: &str, args: &[&str], cwd: &str, top: &str) -> Search {
     let roots_of = |paths: &[String], recursive: bool| -> Vec<Root> {
         let dot = [".".to_owned()];
@@ -407,7 +407,7 @@ fn lister(name: &str, args: &[&str], cwd: &str, top: &str) -> Search {
     }
 }
 
-/// A producer this module cannot read: it could name any file under the working directory.
+// A producer this module cannot read: it could name any file under the working directory.
 fn unknown(w: &[&str], cwd: &str, top: &str) -> Search {
     let mut root = Root::new(".", cwd, top, true);
     root.written = format!("what `{}` lists", w.join(" "));
@@ -418,8 +418,8 @@ fn unknown(w: &[&str], cwd: &str, top: &str) -> Search {
     }
 }
 
-/// `find`'s start points and its expression's name and path tests (`-o` makes its positive tests unreadable); the grep it runs adds
-/// its own exclusions.
+// `find`'s start points and its expression's name and path tests (`-o` makes its positive tests unreadable); the grep it runs adds
+// its own exclusions.
 pub(super) fn find_search(find: &[&str], grep: &[&str], cwd: &str, top: &str) -> Search {
     let mut at = 0;
     while at < find.len() && matches!(find[at], "-H" | "-L" | "-P") {

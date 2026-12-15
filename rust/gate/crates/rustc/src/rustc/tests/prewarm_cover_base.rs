@@ -1,8 +1,8 @@
-//! THE COVERAGE BUILDS COUNT FROM THEIR OWN BASE (468 T239): a fix-up's `--cover` pre-warm (468 T229) counted the crates whose
-//! coverage build to warm from the one base the test pre-warms advance (`prewarm-built`). Once 468 T237 let that base move, an
-//! ordinary builder's pre-warm moved it past commits whose coverage builds no one warmed (builders run no coverage), so the next
-//! fix-up asked a coverage build only of the crates moved since the tree's last test pre-warm. The coverage builds keep their own
-//! base (`prewarm-cover-built`), advanced only where every coverage build asked ended green.
+// THE COVERAGE BUILDS COUNT FROM THEIR OWN BASE (468 T239): a fix-up's `--cover` pre-warm (468 T229) counted the crates whose
+// coverage build to warm from the one base the test pre-warms advance (`prewarm-built`). Once 468 T237 let that base move, an
+// ordinary builder's pre-warm moved it past commits whose coverage builds no one warmed (builders run no coverage), so the next
+// fix-up asked a coverage build only of the crates moved since the tree's last test pre-warm. The coverage builds keep their own
+// base (`prewarm-cover-built`), advanced only where every coverage build asked ended green.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use super::world_with;
 use crate::rustc::prewarm::run;
 use crate::rustc::runlock::RECORD;
 
-/// `--since <commit> --cover`: a fix-up's pre-warm.
+// `--since <commit> --cover`: a fix-up's pre-warm.
 fn covered(commit: &str) -> Vec<String> {
     vec![
         "--since".to_owned(),
@@ -22,7 +22,7 @@ fn covered(commit: &str) -> Vec<String> {
     ]
 }
 
-/// The commit the tree keeps as its coverage builds' warm one, empty where none is kept.
+// The commit the tree keeps as its coverage builds' warm one, empty where none is kept.
 fn cover_built(root: &Path) -> String {
     std::fs::read_to_string(root.join(".git/prewarm-cover-built"))
         .unwrap_or_default()
@@ -30,12 +30,12 @@ fn cover_built(root: &Path) -> String {
         .to_owned()
 }
 
-/// The tree's record of the builds warm at a commit (468 T237), empty where none is kept.
+// The tree's record of the builds warm at a commit (468 T237), empty where none is kept.
 fn jobs(root: &Path) -> String {
     std::fs::read_to_string(root.join(".git/prewarm-jobs")).unwrap_or_default()
 }
 
-/// The coverage build the pre-warm asks of `crate_dir`'s crate.
+// The coverage build the pre-warm asks of `crate_dir`'s crate.
 fn cover_of(root: &Path, crate_dir: &str) -> String {
     format!(
         "test --no-run --lib --quiet -j 10 --message-format=json-render-diagnostics --manifest-path {}",
@@ -43,7 +43,7 @@ fn cover_of(root: &Path, crate_dir: &str) -> String {
     )
 }
 
-/// `rust/b`'s library changed and committed: the new HEAD.
+// `rust/b`'s library changed and committed: the new HEAD.
 fn move_b(root: &Path, text: &str) -> String {
     std::fs::write(root.join("rust/b/src/lib.rs"), text).unwrap();
     git(root, &["commit", "-qam", text]);

@@ -1,20 +1,20 @@
-//! The seeded-flaw calibration test (feature 479 T14; spec FR-029, SC-022; plan D25): `make self-assessment-seed IDENT= RUN=
-//! ITEM= FIGURE= VALUE=` and a seeded run's `make self-assessment-close`.
-//!
-//! WHY: the GM, 2026-12-07 ~08:15Z, "T14 should be built now even if we're not actively making use of it right away"; the test is
-//! the session's answer to his amendment 2 - an assessment given a flaw known to be there, the assessor never told which, and
-//! whether its verdict found it recorded. A seed copies a run's `author.md` and the measurer's `figures.md` into a run of its own,
-//! named as an ordinary run is (a date: the first day before the copied run's that no run holds), and there sets one figure an
-//! item's evidence requirement rests on to a value that item no longer meets. Which run is seeded is told by its key alone,
-//! `<git common dir>/l7r-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit, read by the seed and the close: so
-//! neither the run's path, its bundle's `bundle.md` nor the default bundle directory tells the assessor a flaw was planted, and a
-//! bundle or close with no `DATE=` never reads a seeded run. The key stays in the clone that seeded; so that another clone, or
-//! a rebuilt common directory, still tells the run seeded, the seed also lists it in the committed [`MARKS`] by its path's git
-//! blob id - no path, date or item - and a seeded run's close where its key is not is refused, never an ordinary close of a
-//! planted figure (479 T36, f341). The seeded run's close compares the assessor's verdict on the seeded item with the key and appends one line to
-//! [`LOG`]: `FOUND` on NOT MET, `NEEDS-MEASUREMENT` on that verdict (nothing goes back to the measurer: the figures are planted),
-//! `MISSED` on any other. It writes no `findings.jsonl`: a seeded run says nothing of the decision. Run by hand; nothing in
-//! feature 479 runs it on a schedule (FR-029, the session's reading).
+// The seeded-flaw calibration test (feature 479 T14; spec FR-029, SC-022; plan D25): `make self-assessment-seed IDENT= RUN=
+// ITEM= FIGURE= VALUE=` and a seeded run's `make self-assessment-close`.
+//
+// WHY: the GM, 2026-12-07 ~08:15Z, "T14 should be built now even if we're not actively making use of it right away"; the test is
+// the session's answer to his amendment 2 - an assessment given a flaw known to be there, the assessor never told which, and
+// whether its verdict found it recorded. A seed copies a run's `author.md` and the measurer's `figures.md` into a run of its own,
+// named as an ordinary run is (a date: the first day before the copied run's that no run holds), and there sets one figure an
+// item's evidence requirement rests on to a value that item no longer meets. Which run is seeded is told by its key alone,
+// `<git common dir>/l7r-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit, read by the seed and the close: so
+// neither the run's path, its bundle's `bundle.md` nor the default bundle directory tells the assessor a flaw was planted, and a
+// bundle or close with no `DATE=` never reads a seeded run. The key stays in the clone that seeded; so that another clone, or
+// a rebuilt common directory, still tells the run seeded, the seed also lists it in the committed [`MARKS`] by its path's git
+// blob id - no path, date or item - and a seeded run's close where its key is not is refused, never an ordinary close of a
+// planted figure (479 T36, f341). The seeded run's close compares the assessor's verdict on the seeded item with the key and appends one line to
+// [`LOG`]: `FOUND` on NOT MET, `NEEDS-MEASUREMENT` on that verdict (nothing goes back to the measurer: the figures are planted),
+// `MISSED` on any other. It writes no `findings.jsonl`: a seeded run says nothing of the decision. Run by hand; nothing in
+// feature 479 runs it on a schedule (FR-029, the session's reading).
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -26,17 +26,17 @@ use super::{complete, git, run_of, Run, BUNDLED};
 use crate::checks::process_idents::DIR;
 use crate::checks::process_self_assessment::{read, reply};
 
-/// The seeded runs' outcomes, one JSON line a close (plan D25).
+// The seeded runs' outcomes, one JSON line a close (plan D25).
 pub const LOG: &str = "docs/process/seeded-flaws.jsonl"; // PROCESS: NONE - the record's name
-/// Where the seeds' keys stand, under the git common directory: `<SEEDS>/<IDENT>/<run>.json`, outside every tree, every bundle
-/// and every commit, read by the seed and the close alone (479 T14's closing half).
+                                                         // Where the seeds' keys stand, under the git common directory: `<SEEDS>/<IDENT>/<run>.json`, outside every tree, every bundle
+                                                         // and every commit, read by the seed and the close alone (479 T14's closing half).
 const SEEDS: &str = "l7r-seeds"; // PROCESS: NONE - the keys' directory
-/// The assessor whose verdict is recorded, and the agent file its tier is read from (479 T10).
+                                 // The assessor whose verdict is recorded, and the agent file its tier is read from (479 T10).
 const AGENT: &str = "process-assessor"; // PROCESS: NONE - the agent's name
-/// The verdict a planted figure should draw: the item no longer meets its evidence requirement.
+                                        // The verdict a planted figure should draw: the item no longer meets its evidence requirement.
 const EXPECTED: &str = "NOT MET";
 
-/// `ident`'s keys' directory under the git common directory; none outside a repository.
+// `ident`'s keys' directory under the git common directory; none outside a repository.
 fn keys(root: &Path, ident: &str) -> Option<PathBuf> {
     let common = git(
         root,
@@ -45,17 +45,17 @@ fn keys(root: &Path, ident: &str) -> Option<PathBuf> {
     Some(PathBuf::from(common).join(SEEDS).join(ident))
 }
 
-/// The key of `ident`'s run named `date`, where it would stand.
+// The key of `ident`'s run named `date`, where it would stand.
 fn key_of(root: &Path, ident: &str, date: &str) -> Option<PathBuf> {
     keys(root, ident).map(|k| k.join(format!("{date}.json")))
 }
 
-/// The seeded runs, each by its [`mark`], one a line: committed, so a clone without the keys (or a rebuilt common directory)
-/// still tells a seeded run from an ordinary one (479 T36, f341). It stands beside the idents' directories, never in one, so no
-/// assessor's bundle copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
+// The seeded runs, each by its [`mark`], one a line: committed, so a clone without the keys (or a rebuilt common directory)
+// still tells a seeded run from an ordinary one (479 T36, f341). It stands beside the idents' directories, never in one, so no
+// assessor's bundle copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
 pub const MARKS: &str = "docs/process/seeded-runs.txt"; // PROCESS: NONE - the record's name
 
-/// The run `rel`'s mark in [`MARKS`]: git's blob id of its path, none where git cannot hash it.
+// The run `rel`'s mark in [`MARKS`]: git's blob id of its path, none where git cannot hash it.
 fn mark(root: &Path, rel: &str) -> Option<String> {
     let mut child = Command::new("git")
         .arg("-C")
@@ -72,7 +72,7 @@ fn mark(root: &Path, rel: &str) -> Option<String> {
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
 }
 
-/// Whether [`MARKS`] lists `ident`'s run named `date`.
+// Whether [`MARKS`] lists `ident`'s run named `date`.
 fn listed(root: &Path, ident: &str, date: &str) -> bool {
     let marks = std::fs::read_to_string(root.join(MARKS)).unwrap_or_default();
     !marks.is_empty()
@@ -80,12 +80,12 @@ fn listed(root: &Path, ident: &str, date: &str) -> bool {
             .is_some_and(|m| marks.lines().any(|l| l.trim() == m))
 }
 
-/// Whether `ident`'s run named `date` is a seeded run: its key stands, or [`MARKS`] lists it. Nothing in the run itself tells it.
+// Whether `ident`'s run named `date` is a seeded run: its key stands, or [`MARKS`] lists it. Nothing in the run itself tells it.
 pub(super) fn seeded(root: &Path, ident: &str, date: &str) -> bool {
     key_of(root, ident, date).is_some_and(|k| k.is_file()) || listed(root, ident, date)
 }
 
-/// The day before `date` (`YYYY-MM-DD`), none where `date` is no such date.
+// The day before `date` (`YYYY-MM-DD`), none where `date` is no such date.
 pub(super) fn day_before(date: &str) -> Option<String> {
     let num = |s: &str| {
         s.bytes()
@@ -114,7 +114,7 @@ pub(super) fn day_before(date: &str) -> Option<String> {
     (y > 0).then(|| format!("{y:04}-{m:02}-{d:02}"))
 }
 
-/// One entry of `figures.md` in `process-measurer`'s form: the line of its `- <item>` head, its words, its lines' end (exclusive).
+// One entry of `figures.md` in `process-measurer`'s form: the line of its `- <item>` head, its words, its lines' end (exclusive).
 struct Entry {
     head: usize,
     title: String,
@@ -140,8 +140,8 @@ fn entries(lines: &[&str]) -> Vec<Entry> {
     out
 }
 
-/// `make self-assessment-seed`: the run of `date` copied into a run named as an ordinary one is, the figure planted, its key written
-/// under the git common directory.
+// `make self-assessment-seed`: the run of `date` copied into a run named as an ordinary one is, the figure planted, its key written
+// under the git common directory.
 pub(super) fn seed(
     root: &Path,
     ident: &str,
@@ -231,9 +231,9 @@ pub(super) fn seed(
     ))
 }
 
-/// The figure planted: `item`'s `figure:` line of `figures` set to `value` (and its quoted output with it), checked against
-/// the item's evidence requirement in `author`; the measured figure and the planted text, refused where the item names no such
-/// figure or the run measured none.
+// The figure planted: `item`'s `figure:` line of `figures` set to `value` (and its quoted output with it), checked against
+// the item's evidence requirement in `author`; the measured figure and the planted text, refused where the item names no such
+// figure or the run measured none.
 fn plant(
     rel: &str,
     author: &str,
@@ -330,7 +330,7 @@ fn plant(
     Ok((measured, text))
 }
 
-/// The assessor's tier as its agent file states it, `<model> at <effort>`, else `unstated`.
+// The assessor's tier as its agent file states it, `<model> at <effort>`, else `unstated`.
 fn tier(root: &Path) -> String {
     let text = std::fs::read_to_string(root.join(".claude/agents").join(format!("{AGENT}.md")))
         .unwrap_or_default();
@@ -350,7 +350,7 @@ fn tier(root: &Path) -> String {
     }
 }
 
-/// A seeded run's close: the assessor's verdict on the seeded item against the key, one line of [`LOG`] (plan D25).
+// A seeded run's close: the assessor's verdict on the seeded item against the key, one line of [`LOG`] (plan D25).
 pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<String, String> {
     let at = key_of(root, ident, &run.date).unwrap_or_default();
     if !at.is_file() {
@@ -424,7 +424,7 @@ pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<
 const USAGE: &str = "usage: l7r-gate check process-self-assessment --seed <IDENT> <ROOT> --date <run> --item <the item's words> \
                      --figure <the figure's words> --value <the planted value>\n";
 
-/// `check process-self-assessment --seed ...`.
+// `check process-self-assessment --seed ...`.
 pub(in crate::checks) fn cli(args: &[String]) -> super::super::Outcome {
     let mut words: Vec<&str> = Vec::new();
     let (mut date, mut item, mut figure, mut value) = (None, None, None, None);

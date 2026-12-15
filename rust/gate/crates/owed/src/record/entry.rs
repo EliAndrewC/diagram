@@ -1,22 +1,22 @@
-//! PROCESS: `MODAL_ENTRY_DRIFT_CHECKED`
-//!
-//! Which feature classes' modal prose may have gone stale (`scripts/record/entry_owed.py`, feature 234; ported by feature 449 T149 under
-//! `ask:449-phase4-slices` Q5, with the registry it reads): a class is named when a research question its `Entry:` names had its findings
-//! changed in this delta AND the class's own explanation prose did not.
-//!
-//! WHY IT EXISTS (the GM, 2026-09-12, told to update the pigsty write-up): *"if I hadn't said that ... then would you have done it?"* It
-//! would not have been: the prose and the record agreed with themselves, separately. The push refuses until each named pair is answered
-//! (`scripts/gates/entry-gate.sh`, through `record record-owed`'s entry-drift family) - an unenforced doctrine is no doctrine (the GM).
-//!
-//! THE PROSE HALF IS DERIVED, NEVER RESTATED: the explanation prose is every tag the registry does not class as data
-//! (`l7r_gate_registry::about::TAGS` less `DATA_TAGS`), so re-pointing an `Entry:` cannot silence the check while the words stand.
-//! WHAT MOVED is a question page's findings - its heading and the words of every block but its intro (feature 311, spec FR-004), read by
-//! the one reader of them (`pages::read_page`); a page renumbered by `make fragment-move` is compared with the one it was.
-//!
-//! Since feature 319 every kind is About-form and owes the modal checks instead (`modals.rs`), which `record-owed` applies by leaving out
-//! every key this names that is an About-form modal - so in a tree whose registry loads, this names nothing that reaches the push. The
-//! port keeps it whole, its command line (`record entry-owed`) and its words the Python's, for the differential and for a kind written in
-//! the old form again.
+// PROCESS: `MODAL_ENTRY_DRIFT_CHECKED`
+//
+// Which feature classes' modal prose may have gone stale (`scripts/record/entry_owed.py`, feature 234; ported by feature 449 T149 under
+// `ask:449-phase4-slices` Q5, with the registry it reads): a class is named when a research question its `Entry:` names had its findings
+// changed in this delta AND the class's own explanation prose did not.
+//
+// WHY IT EXISTS (the GM, 2026-09-12, told to update the pigsty write-up): *"if I hadn't said that ... then would you have done it?"* It
+// would not have been: the prose and the record agreed with themselves, separately. The push refuses until each named pair is answered
+// (`scripts/gates/entry-gate.sh`, through `record record-owed`'s entry-drift family) - an unenforced doctrine is no doctrine (the GM).
+//
+// THE PROSE HALF IS DERIVED, NEVER RESTATED: the explanation prose is every tag the registry does not class as data
+// (`l7r_gate_registry::about::TAGS` less `DATA_TAGS`), so re-pointing an `Entry:` cannot silence the check while the words stand.
+// WHAT MOVED is a question page's findings - its heading and the words of every block but its intro (feature 311, spec FR-004), read by
+// the one reader of them (`pages::read_page`); a page renumbered by `make fragment-move` is compared with the one it was.
+//
+// Since feature 319 every kind is About-form and owes the modal checks instead (`modals.rs`), which `record-owed` applies by leaving out
+// every key this names that is an About-form modal - so in a tree whose registry loads, this names nothing that reaches the push. The
+// port keeps it whole, its command line (`record entry-owed`) and its words the Python's, for the differential and for a kind written in
+// the old form again.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
@@ -37,13 +37,13 @@ use crate::Reply;
 
 const RESEARCH: &str = "research";
 
-/// A question's page, relative to the record (feature 303): `questions/NNNN-<slug>[.drawing].html`.
+// A question's page, relative to the record (feature 303): `questions/NNNN-<slug>[.drawing].html`.
 static QUESTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"^questions/(\d{4}-([^.]+)(\.drawing)?\.html)$"));
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}-[^.]+(\.drawing)?\.html$"));
 
-/// (ref, description): the merge base of HEAD with origin/main, else HEAD (`base_of`). At a hand-in, the base it names
-/// (`l7r_gate_core::delta_base`, 461 T42): the work applied on it is judged, not every staged batch below it.
+// (ref, description): the merge base of HEAD with origin/main, else HEAD (`base_of`). At a hand-in, the base it names
+// (`l7r_gate_core::delta_base`, 461 T42): the work applied on it is judged, not every staged batch below it.
 #[must_use]
 pub fn base_of(root: &Path) -> (String, String) {
     if let Some(base) = l7r_gate_core::delta_base::named(root) {
@@ -72,7 +72,7 @@ pub fn base_of(root: &Path) -> (String, String) {
     (head.clone(), format!("HEAD ({short}; no origin/main)"))
 }
 
-/// What a modal is written FROM: the page's heading and the words of every block but its intro.
+// What a modal is written FROM: the page's heading and the words of every block but its intro.
 fn findings(page: &str) -> Vec<String> {
     let p = read_page(page);
     std::iter::once(p.heading)
@@ -80,7 +80,7 @@ fn findings(page: &str) -> Vec<String> {
         .collect()
 }
 
-/// The body a question's page had at `base` under another number in `questions/` (`make fragment-move`).
+// The body a question's page had at `base` under another number in `questions/` (`make fragment-move`).
 fn renamed_from(root: &Path, base: &str, rel: &str, slug: &str, drawing: &str) -> Option<String> {
     let dir = rel.rsplit_once('/').map_or("", |p| p.0);
     let listing = git(root, &["ls-tree", "--name-only", &format!("{base}:{dir}")]);
@@ -95,7 +95,7 @@ fn renamed_from(root: &Path, base: &str, rel: &str, slug: &str, drawing: &str) -
     }
 }
 
-/// The file name of every question page whose findings changed against `base` (feature 303); a page with no older file is new.
+// The file name of every question page whose findings changed against `base` (feature 303); a page with no older file is new.
 fn moved_anchors(root: &Path, base: &str) -> Result<BTreeSet<String>, Fail> {
     let listed = git(
         root,
@@ -134,7 +134,7 @@ fn moved_anchors(root: &Path, base: &str) -> Result<BTreeSet<String>, Fail> {
     Ok(moved)
 }
 
-/// A modal's explanation prose: every tag the registry does not class as data, joined; None where the text does not parse.
+// A modal's explanation prose: every tag the registry does not class as data, joined; None where the text does not parse.
 fn prose_of(text: &str, class: &str) -> Option<String> {
     let parts = parse_explanation(Some(text), class).ok()?;
     let prose: Vec<&str> = TAGS
@@ -145,7 +145,7 @@ fn prose_of(text: &str, class: &str) -> Option<String> {
     Some(prose.join("\u{241f}"))
 }
 
-/// key -> explanation prose of every kind of `registry` whose file `read` gives; `at` collects key -> that file.
+// key -> explanation prose of every kind of `registry` whose file `read` gives; `at` collects key -> that file.
 fn prose_by_key(
     registry: &Registry,
     read: &mut dyn FnMut(&str) -> Result<Option<String>, Fail>,
@@ -167,9 +167,9 @@ fn prose_by_key(
     Ok(out)
 }
 
-/// The fragments an `entry-drift` dispatch should read for the moved pages `hit`, named in the line that dispatches it (feature 258).
-/// Each page's listing is asked once a run (`known`), as the Python's `fragments_batch` asked every hit of a run once: a page many kinds
-/// name would otherwise be listed again for each.
+// The fragments an `entry-drift` dispatch should read for the moved pages `hit`, named in the line that dispatches it (feature 258).
+// Each page's listing is asked once a run (`known`), as the Python's `fragments_batch` asked every hit of a run once: a page many kinds
+// name would otherwise be listed again for each.
 fn fragments_line(hit: &[&String], cwd: &Path, known: &mut HashMap<String, Vec<String>>) -> String {
     let mut out: Vec<String> = Vec::new();
     for file in hit {
@@ -189,7 +189,7 @@ fn fragments_line(hit: &[&String], cwd: &Path, known: &mut HashMap<String, Vec<S
     }
 }
 
-/// THE DECISION: a class is named when a page its entry names moved and its own prose did not; a class new in this delta is never named.
+// THE DECISION: a class is named when a page its entry names moved and its own prose did not; a class new in this delta is never named.
 fn named_pairs(
     moved: &BTreeSet<String>,
     anchors: &BTreeMap<String, BTreeSet<String>>,
@@ -215,10 +215,10 @@ fn named_pairs(
     out
 }
 
-/// (the base's description, one `key - what moved - where the prose lives` line per named class).
-///
-/// # Errors
-/// A registry that does not load (the Python's import error), or a file that cannot be read.
+// (the base's description, one `key - what moved - where the prose lives` line per named class).
+//
+// # Errors
+// A registry that does not load (the Python's import error), or a file that cannot be read.
 pub fn owed(root: &Path) -> Result<(String, Vec<String>), Fail> {
     owed_from(
         root,
@@ -227,8 +227,8 @@ pub fn owed(root: &Path) -> Result<(String, Vec<String>), Fail> {
     )
 }
 
-/// The two registries, each with its kinds (`CLASSES` and `COMPOUND_CLASSES`): a kind refused or with no file fails the report, as the
-/// Python's import failed it.
+// The two registries, each with its kinds (`CLASSES` and `COMPOUND_CLASSES`): a kind refused or with no file fails the report, as the
+// Python's import failed it.
 type Loaded = Vec<(Registry, Vec<FeatureClass>)>;
 
 fn registries(root: &Path) -> Result<Loaded, Fail> {
@@ -241,8 +241,8 @@ fn registries(root: &Path) -> Result<Loaded, Fail> {
     ])
 }
 
-/// [`owed`], the fragments a named line lists found under `cwd`, as the Python found them under its working directory, and the
-/// registries `load` gives (a test gives a few kinds where the whole registry would cost its fixture every file, FR-008).
+// [`owed`], the fragments a named line lists found under `cwd`, as the Python found them under its working directory, and the
+// registries `load` gives (a test gives a few kinds where the whole registry would cost its fixture every file, FR-008).
 fn owed_from(
     root: &Path,
     cwd: &Path,
@@ -287,7 +287,7 @@ fn owed_from(
     Ok((desc, pairs))
 }
 
-/// The one-line ruling `--why` prints.
+// The one-line ruling `--why` prints.
 fn ruling(desc: &str, lines: &[String]) -> String {
     if lines.is_empty() {
         return format!("no modal's research section moved against {desc}");
@@ -295,8 +295,8 @@ fn ruling(desc: &str, lines: &[String]) -> String {
     format!("research moved under {} unchanged modal(s) against {desc} - dispatch `entry-drift` at each, then rewrite the prose or record why not in the bypass records", lines.len())
 }
 
-/// `record entry-owed [--root DIR] [--why]` (`entry_owed.py`'s own command line): one line per named class, or with `--why` the ruling;
-/// exit 0 either way, 1 where DIR is not a git repository.
+// `record entry-owed [--root DIR] [--why]` (`entry_owed.py`'s own command line): one line per named class, or with `--why` the ruling;
+// exit 0 either way, 1 where DIR is not a git repository.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let reply = |stdout: String, stderr: String, code: i32| Reply {

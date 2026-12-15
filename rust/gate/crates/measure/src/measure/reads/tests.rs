@@ -1,4 +1,4 @@
-//! A scratch repository and a scratch projects directory of builder transcripts, counted.
+// A scratch repository and a scratch projects directory of builder transcripts, counted.
 
 use std::path::Path;
 
@@ -65,7 +65,7 @@ fn result(id: &str, content: &Value) -> Value {
     json!({"type": "tool_result", "tool_use_id": id, "content": content})
 }
 
-/// A builder's transcript: its brief, a plan Read, a plan-section, an unrelated Bash and a result of no call.
+// A builder's transcript: its brief, a plan Read, a plan-section, an unrelated Bash and a result of no call.
 fn transcript(task: &str, ts: &str) -> String {
     [
         "not json".to_owned(),
@@ -213,7 +213,7 @@ fn the_lines_known_are_the_files_now_and_their_history() {
     assert!(known_lines(&root.join("nowhere"), &ask(false), "2000-01-01").is_empty());
 }
 
-/// A commit of `root` at the fixed `date` (author and committer both).
+// A commit of `root` at the fixed `date` (author and committer both).
 fn commit_at(root: &Path, date: &str, msg: &str) {
     let done = std::process::Command::new("git")
         .arg("-C")
@@ -394,7 +394,7 @@ fn rec(kind: &str, ts: &str, id: &str, content: &Value) -> String {
     json!({"type": kind, "timestamp": ts, "message": {"id": id, "content": content}}).to_string()
 }
 
-/// The reviewing subagent's transcript: a cat of two files, a plan-section, an `ls` and a Grep, each answered.
+// The reviewing subagent's transcript: a cat of two files, a plan-section, an `ls` and a Grep, each answered.
 fn review_transcript(day: &str) -> [String; 4] {
     [
         rec("user", day, "", &json!("review this")),
@@ -433,7 +433,7 @@ fn review_transcript(day: &str) -> [String; 4] {
     ]
 }
 
-/// The builder subagent's transcript: its brief and a Read of the plan.
+// The builder subagent's transcript: its brief and a Read of the plan.
 fn builder_transcript(day: &str) -> [String; 4] {
     [
         rec("user", day, "", &json!("BUILDER-BRIEF 477 T1 KIND=fix")),
@@ -462,8 +462,8 @@ fn builder_transcript(day: &str) -> [String; 4] {
     ]
 }
 
-/// A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
-/// builder), one after it and one of another project; and a root holding the files they read.
+// A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
+// builder), one after it and one of another project; and a root holding the files they read.
 fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir::TempDir) {
     let root = crate::checks::scratch(&format!("{tag}-root"));
     std::fs::create_dir_all(root.join("docs")).unwrap();
@@ -606,8 +606,8 @@ fn the_rank_counts_every_agent_type_and_attachment_over_every_md_file() {
     assert_eq!(cli(&["--rank".to_owned()], Path::new("/nowhere")).code, 2);
 }
 
-/// A record with no timestamp is read, and one of a type the rank does not count (`system`) passes by; a `head` of a file known
-/// counts its `==> <file> <==` header line among its line-matched bytes.
+// A record with no timestamp is read, and one of a type the rank does not count (`system`) passes by; a `head` of a file known
+// counts its `==> <file> <==` header line among its line-matched bytes.
 #[test]
 fn the_rank_reads_an_untimed_record_and_counts_a_head_header() {
     let root = crate::checks::scratch("reads-rank-head-root");

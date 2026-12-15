@@ -1,5 +1,5 @@
-//! The bundles on scratch trees: every refusal of a MODE BUDGET derivation, each reading of a MODE AUDIT, and the failures the
-//! Python raised (feature 449 T134; the same shapes its differential ran against `work_budget_bundle.py`, 0 differing).
+// The bundles on scratch trees: every refusal of a MODE BUDGET derivation, each reading of a MODE AUDIT, and the failures the
+// Python raised (feature 449 T134; the same shapes its differential ran against `work_budget_bundle.py`, 0 differing).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
@@ -10,7 +10,7 @@ use super::{cli, dumps_py, glob, loads, nonfinite, num, py_re, rglob};
 
 pub(super) const PH: &str = "specs/x/phases";
 
-/// A derivation every check passes.
+// A derivation every check passes.
 pub(super) const BASE: &str = "# Derivation - the grid stage
 
 ## Contract
@@ -48,8 +48,8 @@ pub(super) fn put(root: &Path, rel: &str, data: &[u8]) {
 
 const RUN: &str = r#"{"meta": {}, "rows": [{"seed": 4, "households": 20, "stages": {"hem": {"total": 5, "ops": {"call@fill_out": 2, "write@field_ink": 1, "candidate@Obstacles.blocked": 3, "plain": 1}}, "sink": {"total": 1, "ops": {}}}}, {"seed": 4, "households": 40, "stages": {"hem": {"total": 9, "ops": {"call@fill_out": 4}}, "top": {"total": 1}, "water": {"total": 1, "ops": null}, "field": {"total": 1, "ops": {"call@broken": 1}}}}], "summary": {"stages": {"hem": {"per": {"40": {"ops": 1}}}, "sink": {"per": {}}}}}"#;
 
-/// A tree with an engine of each kind: the Python hamlet stages, a seed module whose calls the audit follows, the Rust phases, runs,
-/// a budget table, the pool's manifests and a call-chain report newer than every source.
+// A tree with an engine of each kind: the Python hamlet stages, a seed module whose calls the audit follows, the Rust phases, runs,
+// a budget table, the pool's manifests and a call-chain report newer than every source.
 pub(super) fn tree(root: &Path) {
     let files: &[(&str, &str)] = &[
         ("l7r/__init__.py", ""),
@@ -126,7 +126,7 @@ pub(super) fn tree(root: &Path) {
     rekey(root);
 }
 
-/// The tree a git repository and its run keyed on the code it holds now (feature 449 T259): the audit reads only a run of this code.
+// The tree a git repository and its run keyed on the code it holds now (feature 449 T259): the audit reads only a run of this code.
 pub(super) fn rekey(root: &Path) {
     // `.git/HEAD`, not `.git`: the perf records written above made `.git/l7r-records/` already (462 T595)
     if !root.join(".git/HEAD").exists() {
@@ -149,7 +149,7 @@ pub(super) fn rekey(root: &Path) {
     );
 }
 
-/// The stale report: the call-chain report older than every source.
+// The stale report: the call-chain report older than every source.
 fn stale(root: &Path) {
     let report = std::fs::File::options()
         .append(true)
@@ -347,9 +347,9 @@ fn a_derivation_holding_todays_code_is_refused() {
     assert_eq!(refused("").code, 1,);
 }
 
-/// Feature 449 T200: a derivation in plain words passes though the code happens to define the same words - T198's `research/` and
-/// `write` (a counter's name) were refused - while a name only the code could have taught it, one with an underscore or a
-/// capital or a `.`, `::` or `/` path into the code, is still refused.
+// Feature 449 T200: a derivation in plain words passes though the code happens to define the same words - T198's `research/` and
+// `write` (a counter's name) were refused - while a name only the code could have taught it, one with an underscore or a
+// capital or a `.`, `::` or `/` path into the code, is still refused.
 #[test]
 fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
     let d = scratch("wbb-plain-words");
@@ -392,8 +392,8 @@ fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
         .contains("today's code's names (2): diagram, record - write"));
 }
 
-/// A Mode A derivation bundles (feature 449 T201): T198's caption placer, judged SOUND, was refused for its form alone - and a stage of
-/// the roll's table cannot take the pool sheets' form to leave its households.
+// A Mode A derivation bundles (feature 449 T201): T198's caption placer, judged SOUND, was refused for its form alone - and a stage of
+// the roll's table cannot take the pool sheets' form to leave its households.
 #[test]
 fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
     let d = scratch("wbb-mode-a");
@@ -729,11 +729,11 @@ fn an_audit_fails_where_the_python_raised() {
     );
 }
 
-/// The newest work-budget record, each malformed one of the tables below written there.
+// The newest work-budget record, each malformed one of the tables below written there.
 const RECORD: &str = "docs/records/work-budget/20261109T000000Z-z.json";
 
-/// Each (file, text, the audit's exit) on a fresh tree: split in three from one test, the table in two and what follows its own
-/// (feature 449 T167, FR-008's tenth of a second: its 23 audits together took about 90 ms, near the bar).
+// Each (file, text, the audit's exit) on a fresh tree: split in three from one test, the table in two and what follows its own
+// (feature 449 T167, FR-008's tenth of a second: its 23 audits together took about 90 ms, near the bar).
 fn audits_answer(tag: &str, table: &[(&str, &str, i32)]) {
     let d = scratch(tag);
     for (rel, text, code) in table {

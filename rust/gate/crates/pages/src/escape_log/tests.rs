@@ -1,4 +1,4 @@
-//! An escape taken, refused or not set, each logged entry read back in the guard log's own form.
+// An escape taken, refused or not set, each logged entry read back in the guard log's own form.
 
 use std::collections::HashMap;
 use std::path::Path;

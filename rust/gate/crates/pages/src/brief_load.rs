@@ -1,29 +1,29 @@
-//! How many research questions a page-session brief ASSIGNS (feature 274 D1): the one count the write cap rests on. Ported whole from
-//! `scripts/pages/brief_load.py` by feature 449 T137 (`ask:449-phase3-remainder`); the runner asks it in process, and its command form
-//! stays as `l7r-gate brief-load <record dir> <brief> ...` (T119's rule: no form vanishes unannounced).
-//!
-//! WHY (feature 274, research R1). After feature 250 the cost per thing checked held, but the largest context doubled, and it was the
-//! write sessions: a write session's cost follows its turn count (r = 0.92), groups had grown to twice R11's size, and because every
-//! turn re-reads the context so far a session's cost grows roughly with the square of its length. One 272 write session cost 24.5 M over
-//! 109 turns. So a WRITE session takes at most four questions ([`CAP`]), and the runner counts every brief before it starts one,
-//! whatever generator wrote it (spec, round 3: a required declaration would have broken the other features' generators until each
-//! changed).
-//!
-//! WHAT IS COUNTED - only what the brief assigns (spec, round 4): the `## Your items` section (to the next `## `), and the `**Your
-//! questions:**` and `**Your pairs**` lines or blocks. Never a "do not edit" paragraph, which names other sessions' sections and would
-//! count them. Since feature 303 a question is named by its stem number, which is unique across the record
-//! (`questions/NNNN-<slug>.html` under the record):
-//!   - in the check-brief form, `Q=NNNN` (or `Q=NNNN, NNNN`) counts one each; a pair (`KIND=X (Q=NNNN)`) one per question;
-//!   - in an item line, every four-digit number inside a backtick span (`0412`, `0215, 0221`) that is a stem on disk; code and
-//!     fact-check references (`file.py:195-304`, `fc:2113`) are stripped first;
-//!   - a line naming no question counts one question per distinct item id (`B30`, `D52`), and at least one.
-//!
-//! It errs toward over-counting, the safe side for a cap. Prototyped on the real briefs of 269, 271 and 272 (plan D1).
-//!
-//! THE EXEMPT KINDS (spec, Edge Cases). A brief that is not a group's writing declares one line, `<!-- page-load: kind=<kind> -->`:
-//! `check` (a check-and-apply session, which the cap does not cover), `assertions` (feature 250's FR-002 briefs, many assertions inside
-//! existing questions), `split` (splitting an over-cap question) or `handover` (a group handed to another feature). Any other kind is
-//! refused, and so is a brief that assigns nothing countable and declares no kind: the count never fails open.
+// How many research questions a page-session brief ASSIGNS (feature 274 D1): the one count the write cap rests on. Ported whole from
+// `scripts/pages/brief_load.py` by feature 449 T137 (`ask:449-phase3-remainder`); the runner asks it in process, and its command form
+// stays as `l7r-gate brief-load <record dir> <brief> ...` (T119's rule: no form vanishes unannounced).
+//
+// WHY (feature 274, research R1). After feature 250 the cost per thing checked held, but the largest context doubled, and it was the
+// write sessions: a write session's cost follows its turn count (r = 0.92), groups had grown to twice R11's size, and because every
+// turn re-reads the context so far a session's cost grows roughly with the square of its length. One 272 write session cost 24.5 M over
+// 109 turns. So a WRITE session takes at most four questions ([`CAP`]), and the runner counts every brief before it starts one,
+// whatever generator wrote it (spec, round 3: a required declaration would have broken the other features' generators until each
+// changed).
+//
+// WHAT IS COUNTED - only what the brief assigns (spec, round 4): the `## Your items` section (to the next `## `), and the `**Your
+// questions:**` and `**Your pairs**` lines or blocks. Never a "do not edit" paragraph, which names other sessions' sections and would
+// count them. Since feature 303 a question is named by its stem number, which is unique across the record
+// (`questions/NNNN-<slug>.html` under the record):
+//   - in the check-brief form, `Q=NNNN` (or `Q=NNNN, NNNN`) counts one each; a pair (`KIND=X (Q=NNNN)`) one per question;
+//   - in an item line, every four-digit number inside a backtick span (`0412`, `0215, 0221`) that is a stem on disk; code and
+//     fact-check references (`file.py:195-304`, `fc:2113`) are stripped first;
+//   - a line naming no question counts one question per distinct item id (`B30`, `D52`), and at least one.
+//
+// It errs toward over-counting, the safe side for a cap. Prototyped on the real briefs of 269, 271 and 272 (plan D1).
+//
+// THE EXEMPT KINDS (spec, Edge Cases). A brief that is not a group's writing declares one line, `<!-- page-load: kind=<kind> -->`:
+// `check` (a check-and-apply session, which the cap does not cover), `assertions` (feature 250's FR-002 briefs, many assertions inside
+// existing questions), `split` (splitting an over-cap question) or `handover` (a group handed to another feature). Any other kind is
+// refused, and so is a brief that assigns nothing countable and declares no kind: the count never fails open.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -35,9 +35,9 @@ use fancy_regex::Regex;
 use crate::{py_suffix_stem, raised, read_strict, reply};
 use l7r_gate_core::Reply;
 
-/// Questions a write session takes at most.
+// Questions a write session takes at most.
 pub const CAP: usize = 4;
-/// The kinds a brief may declare to be exempt from the count.
+// The kinds a brief may declare to be exempt from the count.
 pub const KINDS: [&str; 4] = ["check", "assertions", "split", "handover"];
 
 fn re(pattern: &str) -> Regex {
@@ -63,7 +63,7 @@ static BLOCK_END: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\*\*|#|\d+\.\s)"))
 static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`]*)`"));
 static ID_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"^[A-Z]{1,2}\d+\z"));
 
-/// Every match of `rx` in `text`, as `re.findall` gives them (the first group where there is one).
+// Every match of `rx` in `text`, as `re.findall` gives them (the first group where there is one).
 fn findall(rx: &Regex, text: &str, group: usize) -> Vec<String> {
     rx.captures_iter(text)
         .map_while(Result::ok)
@@ -71,13 +71,13 @@ fn findall(rx: &Regex, text: &str, group: usize) -> Vec<String> {
         .collect()
 }
 
-/// `int()` of a run of digits (`\d` is any decimal digit, as Python's is; one no `u32` reads is skipped, a case no brief reaches).
+// `int()` of a run of digits (`\d` is any decimal digit, as Python's is; one no `u32` reads is skipped, a case no brief reaches).
 fn numbers(texts: &[String]) -> Vec<u32> {
     texts.iter().filter_map(|t| t.parse().ok()).collect()
 }
 
-/// Every question's number in the record (`<record>/questions/NNNN-<slug>.html`). Derived, never listed, so a question added later is
-/// counted without an edit here.
+// Every question's number in the record (`<record>/questions/NNNN-<slug>.html`). Derived, never listed, so a question added later is
+// counted without an edit here.
 #[must_use]
 pub fn stems(record: &Path) -> BTreeSet<u32> {
     let q = record.join("questions");
@@ -103,7 +103,7 @@ pub fn stems(record: &Path) -> BTreeSet<u32> {
         .collect()
 }
 
-/// The kind the brief declares, or "" when it declares none.
+// The kind the brief declares, or "" when it declares none.
 #[must_use]
 pub fn declared(text: &str) -> String {
     KIND_LINE
@@ -113,7 +113,7 @@ pub fn declared(text: &str) -> String {
         .map_or_else(String::new, |c| c[1].to_owned())
 }
 
-/// (the `## Your items` section, the `**Your questions:**` and `**Your pairs**` blocks) - all a brief assigns.
+// (the `## Your items` section, the `**Your questions:**` and `**Your pairs**` blocks) - all a brief assigns.
 fn assignment_lists(text: &str) -> (String, String) {
     let items = ITEMS
         .captures(text)
@@ -139,7 +139,7 @@ fn assignment_lists(text: &str) -> (String, String) {
     (items, blocks.join("\n"))
 }
 
-/// The four-digit numbers of every `Q=` list in `text`.
+// The four-digit numbers of every `Q=` list in `text`.
 fn q_lists(text: &str) -> Vec<u32> {
     findall(&Q_LIST, text, 1)
         .iter()
@@ -147,7 +147,7 @@ fn q_lists(text: &str) -> Vec<u32> {
         .collect()
 }
 
-/// `re.split(r"\n(?=- )", items)`: the items cut at each newline that a `- ` follows.
+// `re.split(r"\n(?=- )", items)`: the items cut at each newline that a `- ` follows.
 fn item_lines(items: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
@@ -161,12 +161,12 @@ fn item_lines(items: &str) -> Vec<&str> {
     out
 }
 
-/// (questions assigned, what was counted: `NNNN` for a question, the item id for a new question). An item line of nothing but `- `
-/// is the Python's `IndexError` (`line[2:].split()[0]`), which the runner's caller met as a crash.
-///
-/// # Errors
-///
-/// The Python's raise on such a line.
+// (questions assigned, what was counted: `NNNN` for a question, the item id for a new question). An item line of nothing but `- `
+// is the Python's `IndexError` (`line[2:].split()[0]`), which the runner's caller met as a crash.
+//
+// # Errors
+//
+// The Python's raise on such a line.
 pub fn count(text: &str, record: &Path) -> Result<(usize, Vec<String>), String> {
     let on_disk = stems(record);
     let (items, blocks) = assignment_lists(text);
@@ -210,17 +210,17 @@ pub fn count(text: &str, record: &Path) -> Result<(usize, Vec<String>), String> 
     Ok((n, detail))
 }
 
-/// (the declared kind or "", questions assigned, what was counted).
-///
-/// # Errors
-///
-/// What [`count`] raised.
+// (the declared kind or "", questions assigned, what was counted).
+//
+// # Errors
+//
+// What [`count`] raised.
 pub fn load(text: &str, record: &Path) -> Result<(String, usize, Vec<String>), String> {
     let (n, detail) = count(text, record)?;
     Ok((declared(text), n, detail))
 }
 
-/// The briefs a group of `n` questions splits into, at most [`CAP`] each: `v2-write.md` -> `v2a-write.md`, `v2b-...`.
+// The briefs a group of `n` questions splits into, at most [`CAP`] each: `v2-write.md` -> `v2a-write.md`, `v2b-...`.
 #[must_use]
 pub fn split_names(brief: &Path, n: usize) -> Vec<String> {
     let (stem, suffix) = py_suffix_stem(brief);
@@ -235,11 +235,11 @@ pub fn split_names(brief: &Path, n: usize) -> Vec<String> {
         .collect()
 }
 
-/// Why the runner must not start this brief, or "" when it may.
-///
-/// # Errors
-///
-/// What [`count`] raised.
+// Why the runner must not start this brief, or "" when it may.
+//
+// # Errors
+//
+// What [`count`] raised.
 pub fn refusal(brief: &Path, text: &str, record: &Path) -> Result<String, String> {
     let (kind, n, detail) = load(text, record)?;
     if !kind.is_empty() {
@@ -274,15 +274,15 @@ pub fn refusal(brief: &Path, text: &str, record: &Path) -> Result<String, String
     Ok(String::new())
 }
 
-/// `str.isdigit()`: every character a digit, and at least one (a Unicode digit read as `char::is_numeric`, which also takes a fraction
-/// or a Roman numeral that Python's does not - a first word no brief carries).
+// `str.isdigit()`: every character a digit, and at least one (a Unicode digit read as `char::is_numeric`, which also takes a fraction
+// or a Roman numeral that Python's does not - a first word no brief carries).
 fn isdigit(word: &str) -> bool {
     !word.is_empty() && word.chars().all(char::is_numeric)
 }
 
-/// The tip when the count fell back to a line's first word: those lines named no question and led with no item id, so each was counted
-/// one question - which is right for a new question but wrong for the parts of one (feature 404's brief: five bold bullets of 0260
-/// counted five).
+// The tip when the count fell back to a line's first word: those lines named no question and led with no item id, so each was counted
+// one question - which is right for a new question but wrong for the parts of one (feature 404's brief: five bold bullets of 0260
+// counted five).
 fn parts_tip(detail: &[String]) -> String {
     let words: Vec<&str> = detail
         .iter()
@@ -299,8 +299,8 @@ fn parts_tip(detail: &[String]) -> String {
     )
 }
 
-/// `l7r-gate brief-load <record dir> <brief> ...`: `<kind or write> <count> <brief>: <what was counted>` for each, and why it is refused
-/// beneath one the cap refuses; exit 1 when one is. A brief that cannot be read strictly as UTF-8 is the Python's raise.
+// `l7r-gate brief-load <record dir> <brief> ...`: `<kind or write> <count> <brief>: <what was counted>` for each, and why it is refused
+// beneath one the cap refuses; exit 1 when one is. A brief that cannot be read strictly as UTF-8 is the Python's raise.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     if args.len() < 2 {

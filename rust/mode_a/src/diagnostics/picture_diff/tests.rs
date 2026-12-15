@@ -1,8 +1,8 @@
-//! Two renders compared (feature 449 T150): the statistics, the per-class attribution through a page's id map or an SVG's, the
-//! report's words, and the command line.
-//!
-//! Research:
-//!     the diagnostics' tests - NONE: fixtures and assertions, no map decision
+// Two renders compared (feature 449 T150): the statistics, the per-class attribution through a page's id map or an SVG's, the
+// report's words, and the command line.
+//
+// Research:
+//     the diagnostics' tests - NONE: fixtures and assertions, no map decision
 
 use std::fmt::Write as _;
 use std::path::Path;

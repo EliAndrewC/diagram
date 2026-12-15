@@ -1,4 +1,4 @@
-//! The two branches (feature 461 T131), on a scratch repository with a bare origin: made once, moved forward, a lost swap told.
+// The two branches (feature 461 T131), on a scratch repository with a bare origin: made once, moved forward, a lost swap told.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,7 @@ use l7r_shared::tempdir::TempDir;
 use super::super::unfinished::tests::repo;
 use super::{advance, init, init_cli, tip, Swap, DEVELOP, MAIN, STAGING};
 
-/// A clone whose `origin` is a bare repository holding its `main`.
+// A clone whose `origin` is a bare repository holding its `main`.
 fn with_origin(tag: &str) -> (TempDir, PathBuf) {
     let (dir, root) = repo(tag);
     let origin = dir.join("origin.git");
@@ -23,7 +23,7 @@ fn with_origin(tag: &str) -> (TempDir, PathBuf) {
     (dir, root)
 }
 
-/// A commit of one file on `root`'s checked-out `main`: its sha.
+// A commit of one file on `root`'s checked-out `main`: its sha.
 fn commit(root: &Path, file: &str, text: &str) -> String {
     put(root, file, text);
     git(root, &["add", "-A"]);

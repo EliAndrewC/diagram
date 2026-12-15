@@ -1,42 +1,42 @@
-//! A FILING IN FLIGHT IN A BUILDER'S TREE (feature 468 T36). `make builder-done`'s one commit swept a background `make task-add`'s
-//! uncommitted write in the same tree into a task's hand-in: 463 T90's builder ran its filing in the background while its hand-in ran
-//! (2026-12-01), the box and plan stub of T103 went into 4f5877ceb4, and the filing's own `make quick` then failed and could not take
-//! them back out of a tree the hand-in had moved. A hand-in commits the task's work and the filings that ENDED in its tree (a held
-//! tree's filing is its hand-in's to carry, 464 T147), never a filing still being written.
-//!
-//! So a filing keeps a MARK while it runs - `<the tree's own git directory>/l7r-filing/<spec directory>-<id>.json`, its pid, spec
-//! directory, id, and the box and section text it puts in - written before its text goes in and removed at its end. A hand-in reads the
-//! marks of its tree ([`left_out`]): a live one's box and section are taken out of the working tree for the hand-in's whole run, so no
-//! `git add -A` of it stages them, named in its output, and put back when it ends ([`LeftOut`]'s drop) for the filing's own end to keep
-//! or withdraw; a mark whose writer is gone is stale, removed, its text carried as a filing that ended. One per-tree lock
-//! (`l7r-filing.lock`) is held by the hand-in for that run and by the filing around each write of its text and its end, so neither
-//! meets the other's text half moved. A filing kept in a tree its hand-in released meanwhile is committed and filed onto `staging`
-//! by its own end, as a filing made after the hand-in is ([`super::released`]).
-//!
-//! Chosen over refusing or waiting at hand-in while a filing runs: the task line asks the stray left out and named (468 T36), and a
-//! filing's `make quick` can run minutes.
+// A FILING IN FLIGHT IN A BUILDER'S TREE (feature 468 T36). `make builder-done`'s one commit swept a background `make task-add`'s
+// uncommitted write in the same tree into a task's hand-in: 463 T90's builder ran its filing in the background while its hand-in ran
+// (2026-12-01), the box and plan stub of T103 went into 4f5877ceb4, and the filing's own `make quick` then failed and could not take
+// them back out of a tree the hand-in had moved. A hand-in commits the task's work and the filings that ENDED in its tree (a held
+// tree's filing is its hand-in's to carry, 464 T147), never a filing still being written.
+//
+// So a filing keeps a MARK while it runs - `<the tree's own git directory>/l7r-filing/<spec directory>-<id>.json`, its pid, spec
+// directory, id, and the box and section text it puts in - written before its text goes in and removed at its end. A hand-in reads the
+// marks of its tree ([`left_out`]): a live one's box and section are taken out of the working tree for the hand-in's whole run, so no
+// `git add -A` of it stages them, named in its output, and put back when it ends ([`LeftOut`]'s drop) for the filing's own end to keep
+// or withdraw; a mark whose writer is gone is stale, removed, its text carried as a filing that ended. One per-tree lock
+// (`l7r-filing.lock`) is held by the hand-in for that run and by the filing around each write of its text and its end, so neither
+// meets the other's text half moved. A filing kept in a tree its hand-in released meanwhile is committed and filed onto `staging`
+// by its own end, as a filing made after the hand-in is ([`super::released`]).
+//
+// Chosen over refusing or waiting at hand-in while a filing runs: the task line asks the stray left out and named (468 T36), and a
+// filing's `make quick` can run minutes.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-/// The marks' directory in a tree's own git directory.
+// The marks' directory in a tree's own git directory.
 const DIR: &str = "l7r-filing";
-/// The per-tree lock a filing's writes and a hand-in's run share.
+// The per-tree lock a filing's writes and a hand-in's run share.
 const LOCK: &str = "l7r-filing.lock";
-/// How long either waits for the other's hold of [`LOCK`], in seconds (GUESS, a knob, unmeasured): a hand-in's whole run, its first
-/// pass included, at `origin`; seconds at `staged`.
+// How long either waits for the other's hold of [`LOCK`], in seconds (GUESS, a knob, unmeasured): a hand-in's whole run, its first
+// pass included, at `origin`; seconds at `staged`.
 const WAIT_S: f64 = 900.0;
 
-/// The tree's own git directory, none outside git.
+// The tree's own git directory, none outside git.
 fn git_dir(tree: &Path) -> Option<PathBuf> {
     let (code, out) = crate::git(tree, &["rev-parse", "--absolute-git-dir"]);
     let text = String::from_utf8_lossy(&out).trim().to_owned();
     (code == Some(0) && !text.is_empty()).then(|| PathBuf::from(text))
 }
 
-/// The tree's lock held, none outside git; an error where it could not be had in [`WAIT_S`].
+// The tree's lock held, none outside git; an error where it could not be had in [`WAIT_S`].
 pub(crate) fn hold(tree: &Path) -> Result<Option<std::fs::File>, String> {
     let Some(dir) = git_dir(tree) else {
         return Ok(None);
@@ -49,24 +49,24 @@ pub(crate) fn hold(tree: &Path) -> Result<Option<std::fs::File>, String> {
     held.map(Some).ok_or(still)
 }
 
-/// One filing's mark: where its text goes and what it is.
+// One filing's mark: where its text goes and what it is.
 struct Mark {
     pid: u32,
     spec: String,
     tid: String,
     boxed: String,
     section: String,
-    /// The open task whose box a folded note goes under (477 T26), "" for a filing's own box.
+    // The open task whose box a folded note goes under (477 T26), "" for a filing's own box.
     under: String,
 }
 
-/// The mark's file for `d`'s filing `tid` in `tree`, none outside git.
+// The mark's file for `d`'s filing `tid` in `tree`, none outside git.
 fn mark_path(tree: &Path, d: &Path, tid: &str) -> Option<PathBuf> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     git_dir(tree).map(|g| g.join(DIR).join(format!("{name}-{tid}.json")))
 }
 
-/// The mark of `d`'s filing `tid`, its box and section text, written for this process (under the tree's lock, by the caller).
+// The mark of `d`'s filing `tid`, its box and section text, written for this process (under the tree's lock, by the caller).
 pub(super) fn mark(
     tree: &Path,
     d: &Path,
@@ -89,19 +89,19 @@ pub(super) fn mark(
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The mark of `d`'s filing `tid` removed: its end, kept or withdrawn.
+// The mark of `d`'s filing `tid` removed: its end, kept or withdrawn.
 pub(super) fn unmark(tree: &Path, d: &Path, tid: &str) {
     if let Some(path) = mark_path(tree, d, tid) {
         let _ = std::fs::remove_file(path);
     }
 }
 
-/// Whether process `pid` still runs.
+// Whether process `pid` still runs.
 fn alive(pid: u32) -> bool {
     Path::new(&format!("/proc/{pid}")).exists()
 }
 
-/// Every mark of `tree`, each stale one (its writer gone, or unreadable) removed and left out.
+// Every mark of `tree`, each stale one (its writer gone, or unreadable) removed and left out.
 fn marks(tree: &Path) -> Vec<Mark> {
     let Some(dir) = git_dir(tree).map(|g| g.join(DIR)) else {
         return Vec::new();
@@ -137,7 +137,7 @@ fn marks(tree: &Path) -> Vec<Mark> {
         .collect()
 }
 
-/// `text` taken out of `path`'s working copy, its first copy; whether it was there.
+// `text` taken out of `path`'s working copy, its first copy; whether it was there.
 fn take(path: &Path, text: &str) -> bool {
     let Ok(now) = std::fs::read_to_string(path) else {
         return false;
@@ -153,8 +153,8 @@ fn take(path: &Path, text: &str) -> bool {
     std::fs::write(path, left).is_ok()
 }
 
-/// `text` put back into `path` where a filing puts it: under open `under`'s box for a folded note (477 T26), else before the match of
-/// `anchor`; at the end where neither is found.
+// `text` put back into `path` where a filing puts it: under open `under`'s box for a folded note (477 T26), else before the match of
+// `anchor`; at the end where neither is found.
 fn put(path: &Path, text: &str, anchor: &fancy_regex::Regex, under: &str) {
     let now = std::fs::read_to_string(path).unwrap_or_default();
     let at = if under.is_empty() {
@@ -170,23 +170,23 @@ fn put(path: &Path, text: &str, anchor: &fancy_regex::Regex, under: &str) {
     let _ = std::fs::write(path, back);
 }
 
-/// One live filing's text set aside for a hand-in.
+// One live filing's text set aside for a hand-in.
 struct Aside {
     mark: Mark,
     boxed: bool,
     section: bool,
 }
 
-/// THE LIVE FILINGS OF A TREE SET ASIDE FOR ITS HAND-IN: the tree's lock held, each one's text out of the working tree, until drop puts
-/// it back.
+// THE LIVE FILINGS OF A TREE SET ASIDE FOR ITS HAND-IN: the tree's lock held, each one's text out of the working tree, until drop puts
+// it back.
 pub struct LeftOut {
     tree: PathBuf,
     aside: Vec<Aside>,
     _held: Option<std::fs::File>,
 }
 
-/// The file a filing's box went into: tasks.md, or for a note folded `under` a task, the file holding that task's box - a part a
-/// roll-over moved it to (477 T330).
+// The file a filing's box went into: tasks.md, or for a note folded `under` a task, the file holding that task's box - a part a
+// roll-over moved it to (477 T330).
 fn boxed_in(d: &Path, under: &str) -> PathBuf {
     if under.is_empty() {
         return d.join("tasks.md");
@@ -194,10 +194,10 @@ fn boxed_in(d: &Path, under: &str) -> PathBuf {
     l7r_shared::speckit::archive::tasks_parts::holding(d, under)
 }
 
-/// `tree`'s live filings' text taken out of its working tree for a hand-in's run, the tree's lock held by the value.
-///
-/// # Errors
-/// The tree's lock not had in its wait.
+// `tree`'s live filings' text taken out of its working tree for a hand-in's run, the tree's lock held by the value.
+//
+// # Errors
+// The tree's lock not had in its wait.
 pub fn left_out(tree: &Path) -> Result<LeftOut, String> {
     let held = hold(tree)?;
     let aside = marks(tree)
@@ -221,7 +221,7 @@ pub fn left_out(tree: &Path) -> Result<LeftOut, String> {
 }
 
 impl LeftOut {
-    /// What the hand-in says of the text it left out, "" where none.
+    // What the hand-in says of the text it left out, "" where none.
     #[must_use]
     pub fn said(&self) -> String {
         self.aside.iter().fold(String::new(), |mut out, a| {

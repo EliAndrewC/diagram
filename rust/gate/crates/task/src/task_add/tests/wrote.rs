@@ -1,5 +1,5 @@
-//! What a filing says it WROTE (477 T132, 484 T62): the tier review's carry commits that alone on the coordinator's tree's HEAD
-//! (`lane`'s `review/own.rs`), so a change a filing made and did not name is left there uncommitted, the case 468 T117 exists for.
+// What a filing says it WROTE (477 T132, 484 T62): the tier review's carry commits that alone on the coordinator's tree's HEAD
+// (`lane`'s `review/own.rs`), so a change a filing made and did not name is left there uncommitted, the case 468 T117 exists for.
 
 use std::collections::BTreeMap;
 
@@ -9,9 +9,9 @@ use super::super::wrote::{moved, records, Moved};
 use super::{quick_repo, words};
 use crate::tests::env_of;
 
-/// 477 T132: a kept filing names each file and the exact text it put there (the tier review's carry commits those alone); a filing
-/// quick refuses, withdrawn, names none, nor does a call refused before anything is written. 484 T62: the refused one still names
-/// what its archive step moved, which it keeps.
+// 477 T132: a kept filing names each file and the exact text it put there (the tier review's carry commits those alone); a filing
+// quick refuses, withdrawn, names none, nor does a call refused before anything is written. 484 T62: the refused one still names
+// what its archive step moved, which it keeps.
 #[test]
 fn a_kept_filing_names_the_text_it_wrote_and_a_refused_one_none() {
     let (_dir, root) = quick_repo("task-add-wrote");
@@ -50,9 +50,9 @@ fn a_kept_filing_names_the_text_it_wrote_and_a_refused_one_none() {
     );
 }
 
-/// RED FIRST (484 T62; lane-345's tier review, finding f417 on 4aa1b11cb5): a filing's first step archives the finished text (484
-/// T59) - the ticked T09 out of tasks.md into tasks-done.md - and the filing named only its own box and section, so the carry would
-/// leave that move uncommitted. Old code: tasks-done.md named nowhere in what the filing says it wrote (1 failed of 2).
+// RED FIRST (484 T62; lane-345's tier review, finding f417 on 4aa1b11cb5): a filing's first step archives the finished text (484
+// T59) - the ticked T09 out of tasks.md into tasks-done.md - and the filing named only its own box and section, so the carry would
+// leave that move uncommitted. Old code: tasks-done.md named nowhere in what the filing says it wrote (1 failed of 2).
 #[test]
 fn a_kept_filing_names_what_its_archive_step_moved() {
     let (_dir, root) = quick_repo("task-add-wrote-archived");
@@ -82,7 +82,7 @@ fn a_kept_filing_names_what_its_archive_step_moved() {
     assert!(done.contains("- [x] T09 done"), "{done}");
 }
 
-/// The records read under the parts' directory too, and a record the step removed (a flat tail folded into parts) named gone.
+// The records read under the parts' directory too, and a record the step removed (a flat tail folded into parts) named gone.
 #[test]
 fn the_records_walk_the_parts_and_a_removed_one_is_named_gone() {
     let d = scratch("task-add-wrote-records");

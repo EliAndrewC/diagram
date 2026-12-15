@@ -1,5 +1,5 @@
-//! THE HOLD'S START MARK (feature 470 T49): each slot taken writes one line to `holds.jsonl` beside the slot files, at its take - so a
-//! holder the memguard kills, which writes no `Phase` line, is still there for a reader to join - and a call that holds none writes none.
+// THE HOLD'S START MARK (feature 470 T49): each slot taken writes one line to `holds.jsonl` beside the slot files, at its take - so a
+// holder the memguard kills, which writes no `Phase` line, is still there for a reader to join - and a call that holds none writes none.
 
 use std::collections::BTreeMap;
 use std::path::Path;

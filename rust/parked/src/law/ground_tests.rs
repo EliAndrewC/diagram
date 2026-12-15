@@ -1,7 +1,7 @@
-//! The ground half's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the ground half's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The ground half's unit tests (feature 444 T30).
+//
+// Research:
+//     the ground half's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::ground::{
     hooked, house_hit, over_a_fixture, rot_rect, through_a_building, House, LawGround,

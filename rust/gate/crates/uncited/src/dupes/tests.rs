@@ -1,5 +1,5 @@
-//! The kept pages that are one work with another (feature 449 T147; the scores the Python's formulas give these texts, observed 2026-11-16,
-//! method: `uncited.py`'s `body_grams`, `boilerplate` and `overlap` as written, run on the same texts in the interpreter).
+// The kept pages that are one work with another (feature 449 T147; the scores the Python's formulas give these texts, observed 2026-11-16,
+// method: `uncited.py`'s `body_grams`, `boilerplate` and `overlap` as written, run on the same texts in the interpreter).
 
 use serde_json::json;
 
@@ -13,7 +13,7 @@ fn words(head: &str, n: usize) -> String {
     format!("{NAV}{head}\n{}\n", w.join(" "))
 }
 
-/// `words("alpha", 400)` with every thirtieth word another.
+// `words("alpha", 400)` with every thirtieth word another.
 fn changed() -> String {
     words("alpha", 400)
         .split(' ')

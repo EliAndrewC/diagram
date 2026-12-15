@@ -1,9 +1,9 @@
-//! The pool-idle Stop's ranking kept across Stops while nothing it reads changes (477 T335): kept, served again, and made again on a
-//! change to each of its inputs.
+// The pool-idle Stop's ranking kept across Stops while nothing it reads changes (477 T335): kept, served again, and made again on a
+// change to each of its inputs.
 
 use super::*;
 
-/// Every file and directory under `root` dated an hour back, so none reads as written in the instant a print was taken.
+// Every file and directory under `root` dated an hour back, so none reads as written in the instant a print was taken.
 pub(super) fn age(root: &Path) {
     let then = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
     let mut todo = vec![root.to_path_buf()];
@@ -15,7 +15,7 @@ pub(super) fn age(root: &Path) {
     }
 }
 
-/// 477 T335: a ranking read at one Stop is kept, and the next Stop over the same inputs gives the same verdict.
+// 477 T335: a ranking read at one Stop is kept, and the next Stop over the same inputs gives the same verdict.
 #[test]
 fn a_ranking_is_kept_across_stops_while_nothing_it_reads_changes() {
     let (_dir, clone) = world(
@@ -32,7 +32,7 @@ fn a_ranking_is_kept_across_stops_while_nothing_it_reads_changes() {
     assert_eq!(idle(&clone, 3), first);
 }
 
-/// The epoch seconds now.
+// The epoch seconds now.
 fn now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -40,8 +40,8 @@ fn now() -> u64 {
         .as_secs()
 }
 
-/// 477 T335: the kept ranking is served while its print reads the same, and a change to an input ranks afresh: the count of rankings
-/// made moves only then.
+// 477 T335: the kept ranking is served while its print reads the same, and a change to an input ranks afresh: the count of rankings
+// made moves only then.
 #[test]
 fn a_kept_ranking_is_served_until_an_input_changes() {
     let (_dir, clone) = world(
@@ -70,8 +70,8 @@ fn a_kept_ranking_is_served_until_an_input_changes() {
     assert_eq!(policy::kept::made(), made + 3);
 }
 
-/// 477 T335: a ranking is not kept where a printed file was written within the racy bound, or where its reading read an event
-/// log for a landing's day.
+// 477 T335: a ranking is not kept where a printed file was written within the racy bound, or where its reading read an event
+// log for a landing's day.
 #[test]
 fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
     let (_dir, clone) = world(
@@ -96,8 +96,8 @@ fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
     assert!(file.is_file(), "the flag lasts one ranking");
 }
 
-/// 477 T335: the print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
-/// file, committed once; the temp dir, the clone and its common directory.
+// 477 T335: the print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
+// file, committed once; the temp dir, the clone and its common directory.
 fn print_world() -> (TempDir, PathBuf, PathBuf) {
     let (dir, clone) = world(
         "kept-print",
@@ -126,9 +126,9 @@ fn print_world() -> (TempDir, PathBuf, PathBuf) {
     (dir, clone, common)
 }
 
-/// 477 T335: the print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
-/// feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
-/// Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
+// 477 T335: the print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
+// feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
+// Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
 #[test]
 fn a_change_to_any_input_moves_the_print() {
     let (_dir, clone, common) = print_world();

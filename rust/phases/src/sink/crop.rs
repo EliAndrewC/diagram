@@ -1,8 +1,8 @@
-//! The field's outline as the sink reads it (feature 444 T26 D4, D5): read once, its area summed and the segments below the
-//! outfall kept - the only ones a pond seated below the outfall can meet.
-//!
-//! Research:
-//!     the outline as read - NONE: its reading and geometry; each rule's claim is at the unit that keeps it
+// The field's outline as the sink reads it (feature 444 T26 D4, D5): read once, its area summed and the segments below the
+// outfall kept - the only ones a pond seated below the outfall can meet.
+//
+// Research:
+//     the outline as read - NONE: its reading and geometry; each rule's claim is at the unit that keeps it
 
 use std::collections::HashMap;
 
@@ -11,19 +11,19 @@ use super::tally;
 use crate::field::fan::Pt;
 use crate::field::geom::{inside, seg_dist};
 
-/// The outline read once.
+// The outline read once.
 pub struct Crop {
-    /// The ring as read.
+    // The ring as read.
     pub ring: Vec<Pt>,
-    /// Its area (square feet).
+    // Its area (square feet).
     pub area: f64,
-    /// The segments reaching below the outfall's line across the fall.
+    // The segments reaching below the outfall's line across the fall.
     pub low: Vec<(Pt, Pt)>,
     fall: Pt,
 }
 
 impl Crop {
-    /// Read `outline` once: its area, and its segments reaching below `out` along `fall`.
+    // Read `outline` once: its area, and its segments reaching below `out` along `fall`.
     pub fn read(outline: &[Pt], out: Pt, fall: Pt, counts: &mut HashMap<String, u64>) -> Self {
         let n = outline.len();
         let u = |p: Pt| p.0 * fall.0 + p.1 * fall.1;
@@ -46,12 +46,12 @@ impl Crop {
         }
     }
 
-    /// Whether the pond centered at `c` with radii `rx`, `ry` lies clear of the crop: no low segment meets its ellipse, and its
-    /// center is outside the outline (a ray cast down the fall crosses the outline an even number of times - every segment it can
-    /// cross reaches below the center, so below the outfall, so is low).
-    ///
-    /// Research:
-    ///     the pond clear of the crop - research/questions/0060-field-drains-akusuiro.drawing.html: the pond at the field's foot
+    // Whether the pond centered at `c` with radii `rx`, `ry` lies clear of the crop: no low segment meets its ellipse, and its
+    // center is outside the outline (a ray cast down the fall crosses the outline an even number of times - every segment it can
+    // cross reaches below the center, so below the outfall, so is low).
+    //
+    // Research:
+    //     the pond clear of the crop - research/questions/0060-field-drains-akusuiro.drawing.html: the pond at the field's foot
     pub fn pond_clear(&self, c: Pt, rx: f64, ry: f64, tests: &mut u64) -> bool {
         let mut odd = false;
         let cu = c.0 * self.fall.0 + c.1 * self.fall.1;
@@ -76,11 +76,11 @@ impl Crop {
         !odd
     }
 
-    /// Whether the run's legs keep out of the rice: no leg crossing the outline and no interior vertex inside it - the first leg
-    /// exempt where `anchored`, the run starting inside the field at the collector's own outfall. `tests` counts the work.
-    ///
-    /// Research:
-    ///     not through the rice - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); no interior vertex or leg of a run in the field
+    // Whether the run's legs keep out of the rice: no leg crossing the outline and no interior vertex inside it - the first leg
+    // exempt where `anchored`, the run starting inside the field at the collector's own outfall. `tests` counts the work.
+    //
+    // Research:
+    //     not through the rice - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); no interior vertex or leg of a run in the field
     pub fn run_clear(&self, run: &[Pt], anchored: bool, tests: &mut u64) -> bool {
         let n = self.ring.len();
         for (k, leg) in run.windows(2).enumerate() {
@@ -101,8 +101,8 @@ impl Crop {
         true
     }
 
-    /// Whether `p`, at or below the outfall along the fall, lies inside the outline: a ray cast down the fall crosses the outline an
-    /// odd number of times - every segment it can cross reaches below `p`, so is low (counted).
+    // Whether `p`, at or below the outfall along the fall, lies inside the outline: a ray cast down the fall crosses the outline an
+    // odd number of times - every segment it can cross reaches below `p`, so is low (counted).
     pub fn holds_low(&self, p: Pt, tests: &mut u64) -> bool {
         let pu = p.0 * self.fall.0 + p.1 * self.fall.1;
         let ray = (p.0 + self.fall.0 * 1e6, p.1 + self.fall.1 * 1e6);
@@ -119,29 +119,29 @@ impl Crop {
         odd
     }
 
-    /// Whether `p` lies inside the outline (a whole-ring test, counted).
+    // Whether `p` lies inside the outline (a whole-ring test, counted).
     pub fn holds(&self, p: Pt, tests: &mut u64) -> bool {
         *tests += self.ring.len() as u64;
         inside(p, &self.ring)
     }
 }
 
-/// Whether segment `a-b` meets the axis-aligned ellipse centered at `c` with radii `rx`, `ry`: in the ellipse's own frame,
-/// scaled to a unit circle, the segment comes within 1 of the center.
+// Whether segment `a-b` meets the axis-aligned ellipse centered at `c` with radii `rx`, `ry`: in the ellipse's own frame,
+// scaled to a unit circle, the segment comes within 1 of the center.
 #[must_use]
 pub fn meets_ellipse(a: Pt, b: Pt, c: Pt, rx: f64, ry: f64) -> bool {
     let s = |p: Pt| ((p.0 - c.0) / rx, (p.1 - c.1) / ry);
     seg_dist((0.0, 0.0), s(a), s(b)) <= 1.0
 }
 
-/// How far past its drawn half-width a run keeps off a resting basin's edge (feet): the 0.2 the registry asks a stroked candidate
-/// past its width, as a placer stricter by a hair.
-///
-/// Research:
-///     a placer stricter by a hair - NONE: the registry's rounding margin, 0.2 ft
+// How far past its drawn half-width a run keeps off a resting basin's edge (feet): the 0.2 the registry asks a stroked candidate
+// past its width, as a placer stricter by a hair.
+//
+// Research:
+//     a placer stricter by a hair - NONE: the registry's rounding margin, 0.2 ft
 pub const RUN_MARGIN: f64 = 0.2;
 
-/// The distance between segments `a0-a1` and `b0-b1` (0 where they cross).
+// The distance between segments `a0-a1` and `b0-b1` (0 where they cross).
 fn seg_seg(a0: Pt, a1: Pt, b0: Pt, b1: Pt) -> f64 {
     if proper_cross(a0, a1, b0, b1) {
         return 0.0;
@@ -152,13 +152,13 @@ fn seg_seg(a0: Pt, a1: Pt, b0: Pt, b1: Pt) -> f64 {
         .min(seg_dist(b1, a0, a1))
 }
 
-/// Whether a run's legs keep off every resting basin: no leg within its drawn half-width (`run_w`) and `RUN_MARGIN` of a basin's ring, no point of the run past its
-/// first inside one (the overlap matrix: a drain never runs across a resting basin) - the first leg exempt where `anchored`, the
-/// run starting inside the field: that leg is the collector's own continuation through its field, a sibling of the field's own
-/// plots as the collector is (its record names the field).
-///
-/// Research:
-///     no drain across a resting basin - GUESS: no source could speak to it, a value of ours; a resting basin is one of its field's plots (research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: resting plots scattered through the fields), kept clear by the run's drawn half-width and a margin, its first leg exempt as the collector's own
+// Whether a run's legs keep off every resting basin: no leg within its drawn half-width (`run_w`) and `RUN_MARGIN` of a basin's ring, no point of the run past its
+// first inside one (the overlap matrix: a drain never runs across a resting basin) - the first leg exempt where `anchored`, the
+// run starting inside the field: that leg is the collector's own continuation through its field, a sibling of the field's own
+// plots as the collector is (its record names the field).
+//
+// Research:
+//     no drain across a resting basin - GUESS: no source could speak to it, a value of ours; a resting basin is one of its field's plots (research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: resting plots scattered through the fields), kept clear by the run's drawn half-width and a margin, its first leg exempt as the collector's own
 #[must_use]
 pub fn off_resting(
     run: &[Pt],
@@ -179,7 +179,7 @@ pub fn off_resting(
     })
 }
 
-/// The point of segment `a-b` nearest `p`.
+// The point of segment `a-b` nearest `p`.
 #[must_use]
 pub fn nearest_on(p: Pt, a: Pt, b: Pt) -> Pt {
     let (vx, vy) = (b.0 - a.0, b.1 - a.1);

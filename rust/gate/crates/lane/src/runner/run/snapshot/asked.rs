@@ -1,8 +1,8 @@
-//! A CHANGE ASKED EJECTED BY HAND (477 T146; `crate::end::eject`'s doc, `make lane-eject`): before each run of a snapshot batch,
-//! every change of the set an `eject-asked` line of the batch names is ejected as a placed red is (`red::placed_at`, `why`
-//! [`red::ARBITER`]): reverted on `staging` and on the candidate, filed as a `fix` repair whose units are the ruling's and whose
-//! `attempt` is its trigger, one `owed` line naming the ruling. Its `eject` line ends the ask: a change ejected leaves the set, and a
-//! resumed batch's set holds no ejected change, so it is never made twice.
+// A CHANGE ASKED EJECTED BY HAND (477 T146; `crate::end::eject`'s doc, `make lane-eject`): before each run of a snapshot batch,
+// every change of the set an `eject-asked` line of the batch names is ejected as a placed red is (`red::placed_at`, `why`
+// [`red::ARBITER`]): reverted on `staging` and on the candidate, filed as a `fix` repair whose units are the ruling's and whose
+// `attempt` is its trigger, one `owed` line naming the ruling. Its `eject` line ends the ask: a change ejected leaves the set, and a
+// resumed batch's set holds no ejected change, so it is never made twice.
 
 use serde_json::Value;
 
@@ -11,11 +11,11 @@ use super::{HandIn, Lane};
 use crate::end::eject::EVENT;
 use crate::log;
 
-/// The asked ejections of `todo` made (the module's doc); `None` where no ask names a change of it.
-///
-/// # Errors
-///
-/// An ejection's own.
+// The asked ejections of `todo` made (the module's doc); `None` where no ask names a change of it.
+//
+// # Errors
+//
+// An ejection's own.
 pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn]) -> Result<Option<Out>, String> {
     let lane = log::read(l.common);
     let asked: Vec<(usize, &Value)> = lane

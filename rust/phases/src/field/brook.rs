@@ -1,52 +1,52 @@
-//! The brook that feeds the comb (feature 444 T16): down the valley through its intake, on along the fall for its tap's stride,
-//! then bending in to run past the fan's flank outside the crop, meandering, and on to the frame. Its figures are the
-//! plan's (`consts_water.py`, passed in); the course is rebuilt from them, the old field code unread.
-//!
-//! Research:
-//!     the intake on the brook - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the head race leaves the brook at its intake
-//!     the brook bends - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html gives only that every ditch turns on a sweep, no watercourse a mitered corner; the course moves in toward its line by at most the plan's slew a station (22 ft, the driver's `BROOK_SLEW`, a GUESS there), so a wider step across is led in over several stations
+// The brook that feeds the comb (feature 444 T16): down the valley through its intake, on along the fall for its tap's stride,
+// then bending in to run past the fan's flank outside the crop, meandering, and on to the frame. Its figures are the
+// plan's (`consts_water.py`, passed in); the course is rebuilt from them, the old field code unread.
+//
+// Research:
+//     the intake on the brook - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the head race leaves the brook at its intake
+//     the brook bends - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html gives only that every ditch turns on a sweep, no watercourse a mitered corner; the course moves in toward its line by at most the plan's slew a station (22 ft, the driver's `BROOK_SLEW`, a GUESS there), so a wider step across is led in over several stations
 
 use super::fan::{Fan, Pt};
 use super::geom::seg_dist;
 use super::index::Index;
 
-/// How far past the canvas each end of the brook runs, so both ends lie off the map (feet).
-///
-/// Research:
-///     off-map ends - CONVENTION: the brook's rules ask both ends off the map; one station past the edge
+// How far past the canvas each end of the brook runs, so both ends lie off the map (feet).
+//
+// Research:
+//     off-map ends - CONVENTION: the brook's rules ask both ends off the map; one station past the edge
 pub const OFF_MAP_FT: f64 = 20.0;
-/// The meander's swing, from its trough to its crest (feet).
-///
-/// Research:
-///     the meander's swing - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html silent on how far a brook swings; 12 ft, past twice the rules' 4 ft level tolerance
+// The meander's swing, from its trough to its crest (feet).
+//
+// Research:
+//     the meander's swing - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html silent on how far a brook swings; 12 ft, past twice the rules' 4 ft level tolerance
 pub const MEANDER_FT: f64 = 12.0;
-/// The meander's wave down the fall (feet).
-///
-/// Research:
-///     the meander's wave - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html silent on a meander's length; 80 ft, about fifteen of the brook's widths, which keeps every straight run under the ten widths a natural stream rarely passes (`brook_rules.RULED_MAX_FT`)
+// The meander's wave down the fall (feet).
+//
+// Research:
+//     the meander's wave - GUESS: research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html silent on a meander's length; 80 ft, about fifteen of the brook's widths, which keeps every straight run under the ten widths a natural stream rarely passes (`brook_rules.RULED_MAX_FT`)
 pub const MEANDER_WAVE_FT: f64 = 80.0;
-/// The least lean a brook segment keeps off the screen's axes (degrees): past the brook rules' 1.6.
-///
-/// Research:
-///     no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook ("appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake", 2026-08-26, quoted in specs/133-reference-hamlet-acceptance/tasks.md T30); the brook rules refuse 1.6 degrees, and this keeps a margin past it, 2
+// The least lean a brook segment keeps off the screen's axes (degrees): past the brook rules' 1.6.
+//
+// Research:
+//     no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook ("appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake", 2026-08-26, quoted in specs/133-reference-hamlet-acceptance/tasks.md T30); the brook rules refuse 1.6 degrees, and this keeps a margin past it, 2
 pub const AXIS_OFF_DEG: f64 = 2.0;
-/// How far off the fall a brook fed into the head's middle swings out to its flank below the intake (degrees).
-///
-/// Research:
-///     the swing to the flank - GUESS: research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html silent on the brook's course past a middle intake, saying only that it runs on down a flank; 45 degrees, past the race's acute angle, the intake set high enough up the fall that the brook clears the head's corner by its skirt
+// How far off the fall a brook fed into the head's middle swings out to its flank below the intake (degrees).
+//
+// Research:
+//     the swing to the flank - GUESS: research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html silent on the brook's course past a middle intake, saying only that it runs on down a flank; 45 degrees, past the race's acute angle, the intake set high enough up the fall that the brook clears the head's corner by its skirt
 pub const CENTER_SWING_DEG: f64 = 45.0;
-/// A bound on the stations either way (a guard: a canvas is a few thousand feet across).
-///
-/// Research:
-///     the bound - NONE: a guard
+// A bound on the stations either way (a guard: a canvas is a few thousand feet across).
+//
+// Research:
+//     the bound - NONE: a guard
 const MAX_STATIONS: usize = 1000;
 
-/// The brook's figures, every one the plan's (`consts_water.py`): the head race's length (the plan's rolled `head_lead`), the angle
-/// it leaves the brook at, the tap's straight stride, the most the course moves across in one station, its skirt outside the crop
-/// and its wander past the skirt, the station spacing, and its width.
-///
-/// Research:
-///     the brook's figures - NONE: the plan's, carried in; each is claimed where the plan sets it (`consts_water.py`)
+// The brook's figures, every one the plan's (`consts_water.py`): the head race's length (the plan's rolled `head_lead`), the angle
+// it leaves the brook at, the tap's straight stride, the most the course moves across in one station, its skirt outside the crop
+// and its wander past the skirt, the station spacing, and its width.
+//
+// Research:
+//     the brook's figures - NONE: the plan's, carried in; each is claimed where the plan sets it (`consts_water.py`)
 #[derive(Debug, Clone, Copy)]
 pub struct BrookIn {
     pub lead: f64,
@@ -59,22 +59,22 @@ pub struct BrookIn {
     pub w: f64,
 }
 
-/// The brook: its stations from upstream to down, and the intake on it.
-///
-/// Research:
-///     the brook's record - NONE: the record's type, holding what `brook` decides
+// The brook: its stations from upstream to down, and the intake on it.
+//
+// Research:
+//     the brook's record - NONE: the record's type, holding what `brook` decides
 #[derive(Debug, Clone, PartialEq)]
 pub struct Brook {
     pub pts: Vec<Pt>,
     pub intake: Pt,
-    /// Each station placed and its bend kept, counted as laid (2 a station, the derivation's), for the counters (D6).
+    // Each station placed and its bend kept, counted as laid (2 a station, the derivation's), for the counters (D6).
     pub work: u64,
 }
 
-/// A point `u` feet down the fall from the fan's head middle and `x` feet across it (toward the fan's right looking downhill).
-///
-/// Research:
-///     the frame - NONE: a coordinate transform
+// A point `u` feet down the fall from the fan's head middle and `x` feet across it (toward the fan's right looking downhill).
+//
+// Research:
+//     the frame - NONE: a coordinate transform
 fn local(fan: &Fan, u: f64, x: f64) -> Pt {
     (
         fan.fork.0 + fan.down.0 * u + fan.across.0 * x,
@@ -82,26 +82,26 @@ fn local(fan: &Fan, u: f64, x: f64) -> Pt {
     )
 }
 
-/// The brook past the fan on its `side` (+1 the fan's right, -1 its left), its intake at that shoulder of the head or, `center`,
-/// straight into its middle. At a shoulder the head race leaves the division point's intake turned `offtake_deg` off the fall
-/// away from the brook's flank, so the intake lies `lead` up that line from the fork; at the middle the race runs straight down
-/// the fall and the brook swings out to its flank at `CENTER_SWING_DEG`. The brook comes
-/// down the fall to it, holds the intake's line for `tap_run`, then each `station` moves across at most `slew` toward its line -
-/// the flank, plus the skirt - and runs on past the fan's foot, off the `canvas` both ways, meandering outward by the wider of
-/// `wander` and `MEANDER_FT`, the meander's trough at the intake.
-///
-/// Research:
-///     the intake's place - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the intake stands at the left, the center or the right of the fan's head - the brook down past one shoulder of the fan or straight into the middle (the `intake_place` knob, with the plan's flank)
-///     the race turns away from the brook - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.html: the intake stands on the bank of the land it serves; the race's turn away from the brook is ours
-///     on past the intake - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the brook runs on past the intake - down the fall, meandering as everywhere
-///     the tap's stride - GUESS: research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html silent on how far below a shoulder intake the brook keeps its line; the plan's tap stride, holding the intake's line across
-///     the meander's wave - GUESS: the record silent on a meander's length; `MEANDER_WAVE_FT` down the fall, claimed at the constant
-///     outside the crop - GUESS: the record silent on how far outside the crop the brook keeps; the plan's `BROOK_SKIRT` square to the flank (wider across the fall by the flank's lean), moving in by at most a station's slew; out at once below a shoulder intake, at most `CENTER_SWING_DEG` off the fall below a middle one
-///     the meander outward - GUESS: the record silent on a brook's swing; held to the side away from the fan so the skirt is kept, its swing the wider of the plan's wander and `MEANDER_FT`, so one wave carries the course's whole stray
-///     the intake's siting - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.html: an offtake in a straight reach, or else on the outside of a bend, a mouth on the concave side - the `intake_siting` knob: at a bend's apex on the fields' side, or where the wave crosses its line on a straight reach
-///     the middle intake raised - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the race runs from the intake down to the fork - for a middle intake the race as long as the swing out past the head's corner asks, the plan's `lead` where that is longer
-///     the shoulder intake - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the head race leaves the intake at an acute angle pointing downstream and runs to the fork - the race from the head's corner turned `offtake_deg` off the brook's own line (on a straight reach the brook leans out by the wave's slope, so the race that much less off the fall), the brook's line `lead` up it, the intake on the race where the brook crosses it - on a straight reach half the wave's swing farther up
-///     above the intake - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: a hamlet's brook comes down off the high ground - from off the map straight down the fall along the intake's line, meandering
+// The brook past the fan on its `side` (+1 the fan's right, -1 its left), its intake at that shoulder of the head or, `center`,
+// straight into its middle. At a shoulder the head race leaves the division point's intake turned `offtake_deg` off the fall
+// away from the brook's flank, so the intake lies `lead` up that line from the fork; at the middle the race runs straight down
+// the fall and the brook swings out to its flank at `CENTER_SWING_DEG`. The brook comes
+// down the fall to it, holds the intake's line for `tap_run`, then each `station` moves across at most `slew` toward its line -
+// the flank, plus the skirt - and runs on past the fan's foot, off the `canvas` both ways, meandering outward by the wider of
+// `wander` and `MEANDER_FT`, the meander's trough at the intake.
+//
+// Research:
+//     the intake's place - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the intake stands at the left, the center or the right of the fan's head - the brook down past one shoulder of the fan or straight into the middle (the `intake_place` knob, with the plan's flank)
+//     the race turns away from the brook - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.html: the intake stands on the bank of the land it serves; the race's turn away from the brook is ours
+//     on past the intake - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the brook runs on past the intake - down the fall, meandering as everywhere
+//     the tap's stride - GUESS: research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html silent on how far below a shoulder intake the brook keeps its line; the plan's tap stride, holding the intake's line across
+//     the meander's wave - GUESS: the record silent on a meander's length; `MEANDER_WAVE_FT` down the fall, claimed at the constant
+//     outside the crop - GUESS: the record silent on how far outside the crop the brook keeps; the plan's `BROOK_SKIRT` square to the flank (wider across the fall by the flank's lean), moving in by at most a station's slew; out at once below a shoulder intake, at most `CENTER_SWING_DEG` off the fall below a middle one
+//     the meander outward - GUESS: the record silent on a brook's swing; held to the side away from the fan so the skirt is kept, its swing the wider of the plan's wander and `MEANDER_FT`, so one wave carries the course's whole stray
+//     the intake's siting - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.html: an offtake in a straight reach, or else on the outside of a bend, a mouth on the concave side - the `intake_siting` knob: at a bend's apex on the fields' side, or where the wave crosses its line on a straight reach
+//     the middle intake raised - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the race runs from the intake down to the fork - for a middle intake the race as long as the swing out past the head's corner asks, the plan's `lead` where that is longer
+//     the shoulder intake - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the head race leaves the intake at an acute angle pointing downstream and runs to the fork - the race from the head's corner turned `offtake_deg` off the brook's own line (on a straight reach the brook leans out by the wave's slope, so the race that much less off the fall), the brook's line `lead` up it, the intake on the race where the brook crosses it - on a straight reach half the wave's swing farther up
+//     above the intake - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: a hamlet's brook comes down off the high ground - from off the map straight down the fall along the intake's line, meandering
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -213,13 +213,13 @@ pub fn brook(fan: &Fan, side: f64, b: BrookIn, place: (bool, bool), canvas: Pt) 
     Brook { pts, intake, work }
 }
 
-/// `new` leaned off the screen's axes against `laid`, the station already laid: where the segment between them runs within
-/// `AXIS_OFF_DEG` of the map's x or y axis, `new` is moved along `out` (times `sign`: outward below a station, inward above it,
-/// so the segment leans the same way) until it leans that far off. The station laid, and the intake, never move.
-///
-/// Research:
-///     no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook ("appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake", 2026-08-26, quoted in specs/133-reference-hamlet-acceptance/tasks.md T30); the brook rules refuse a segment within 1.6 degrees of an axis, so each is laid at least `AXIS_OFF_DEG` off
-///     the push - CONVENTION: half a degree past `AXIS_OFF_DEG`, so one push clears the bar
+// `new` leaned off the screen's axes against `laid`, the station already laid: where the segment between them runs within
+// `AXIS_OFF_DEG` of the map's x or y axis, `new` is moved along `out` (times `sign`: outward below a station, inward above it,
+// so the segment leans the same way) until it leans that far off. The station laid, and the intake, never move.
+//
+// Research:
+//     no screen axis - CONVENTION: a line laid exactly along the frame reads as a drawing mistake - this project's extension to the brook of what the GM said of Inashiro's marsh edge, never of a brook ("appears to run exactly east to west parallel to the edge of the map. that makes it look like a mistake", 2026-08-26, quoted in specs/133-reference-hamlet-acceptance/tasks.md T30); the brook rules refuse a segment within 1.6 degrees of an axis, so each is laid at least `AXIS_OFF_DEG` off
+//     the push - CONVENTION: half a degree past `AXIS_OFF_DEG`, so one push clears the bar
 fn off_axis(laid: Pt, new: Pt, out: Pt, sign: f64) -> Pt {
     let deg = (new.1 - laid.1)
         .atan2(new.0 - laid.0)
@@ -232,12 +232,12 @@ fn off_axis(laid: Pt, new: Pt, out: Pt, sign: f64) -> Pt {
     (new.0 + out.0 * push, new.1 + out.1 * push)
 }
 
-/// The weir at a `weir` intake: a bar across the brook, `half` feet either side of the intake, running diagonally upstream
-/// `skew_deg` from square as it crosses away from the field, `thick` feet through (its form's). Returns the bar's four corners and
-/// its bearing on the maps' angles.
-///
-/// Research:
-///     the weir - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: across the whole brook, diagonally upstream at 30 degrees, 1.5 to 5 ft thick by form - its half-length the caller's, across the drawn brook at the skew (`field_stage.WEIR_HALF`)
+// The weir at a `weir` intake: a bar across the brook, `half` feet either side of the intake, running diagonally upstream
+// `skew_deg` from square as it crosses away from the field, `thick` feet through (its form's). Returns the bar's four corners and
+// its bearing on the maps' angles.
+//
+// Research:
+//     the weir - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: across the whole brook, diagonally upstream at 30 degrees, 1.5 to 5 ft thick by form - its half-length the caller's, across the drawn brook at the skew (`field_stage.WEIR_HALF`)
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -281,19 +281,19 @@ pub fn weir(
     (ring, bar.1.atan2(bar.0).to_degrees().rem_euclid(360.0))
 }
 
-/// The brook's segments filed in the water index (D5), for the tests: the stage files them with their width (`build::one`).
-///
-/// Research:
-///     the filing - NONE: the index's bookkeeping
+// The brook's segments filed in the water index (D5), for the tests: the stage files them with their width (`build::one`).
+//
+// Research:
+//     the filing - NONE: the index's bookkeeping
 #[cfg(test)]
 pub fn file(brook: &Brook, ix: &mut Index) -> Vec<usize> {
     brook.pts.windows(2).map(|p| ix.file(p[0], p[1])).collect()
 }
 
-/// The least distance from `p` to the brook's filed segments near it, asked of the index within `r` (infinite if none lies near).
-///
-/// Research:
-///     the clearance - NONE: a distance asked of the index
+// The least distance from `p` to the brook's filed segments near it, asked of the index within `r` (infinite if none lies near).
+//
+// Research:
+//     the clearance - NONE: a distance asked of the index
 #[must_use]
 pub fn clearance(p: Pt, r: f64, ix: &mut Index) -> f64 {
     let near = ix.near((p.0 - r, p.1 - r), (p.0 + r, p.1 + r));

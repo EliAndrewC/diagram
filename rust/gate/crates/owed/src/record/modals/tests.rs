@@ -1,4 +1,4 @@
-//! The pop-ups: their text, their fingerprints and what their words or pages owe.
+// The pop-ups: their text, their fingerprints and what their words or pages owe.
 
 use super::{
     about_keys, agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find,
@@ -118,8 +118,8 @@ fn modals_now_and_at_a_revision_and_what_they_owe() {
     assert!(all_new.iter().any(|r| r.1 == "new to the About form"));
 }
 
-/// What a pop-up owes when a page its `Entry:` or `Drawing:` names moved, or its own text changed. Split from the test above with the
-/// next, each on a record of its own (feature 449 T164: the one test took 127 ms, over FR-008's tenth of a second).
+// What a pop-up owes when a page its `Entry:` or `Drawing:` names moved, or its own text changed. Split from the test above with the
+// next, each on a record of its own (feature 449 T164: the one test took 127 ms, over FR-008's tenth of a second).
 #[test]
 fn a_moved_page_or_a_changed_text_owes_the_modal_checks() {
     let root = record("modals-owed-moved");
@@ -166,7 +166,7 @@ fn a_moved_page_or_a_changed_text_owes_the_modal_checks() {
     assert_ne!(form, research);
 }
 
-/// A modal file that is not UTF-8 cannot be read now; a revision's reader reads it as `cat-file` gives it.
+// A modal file that is not UTF-8 cannot be read now; a revision's reader reads it as `cat-file` gives it.
 #[test]
 fn a_modal_file_that_is_not_utf8_is_refused_now_and_read_at_a_revision() {
     let root = record("modals-owed-unreadable");

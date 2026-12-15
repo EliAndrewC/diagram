@@ -1,13 +1,13 @@
-//! 468 T153 (r213, 2026-12-04): ONE REPAIR, ONE BUILDER. A hand brief of a repair the lane's runner owns is refused, naming
-//! `REPAIR_HAND_OK`, and the runner's own brief (run under `L7R_LANE_AGENT`) of a repair whose tree a hand brief holds is refused,
-//! its builder the session's; the runner's brief of a tree it briefed itself (a restart) is not.
+// 468 T153 (r213, 2026-12-04): ONE REPAIR, ONE BUILDER. A hand brief of a repair the lane's runner owns is refused, naming
+// `REPAIR_HAND_OK`, and the runner's own brief (run under `L7R_LANE_AGENT`) of a repair whose tree a hand brief holds is refused,
+// its builder the session's; the runner's brief of a tree it briefed itself (a restart) is not.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, pool_of, run, words, world};
 
-/// r213 as a taskless entry the runner's moved `owed` line owns (468 T141's rule; a taking's own entry, `why` `main`, is the
-/// runner's by the same reading and its handout needs the gate binary's land doors), the knob `runner`.
+// r213 as a taskless entry the runner's moved `owed` line owns (468 T141's rule; a taking's own entry, `why` `main`, is the
+// runner's by the same reading and its handout needs the gate binary's land doors), the knob `runner`.
 fn owned(root: &std::path::Path) {
     let change = "8".repeat(40);
     put(
@@ -75,9 +75,9 @@ fn the_runner_s_own_brief_passes_and_again_on_its_own_tree() {
     drop(dir);
 }
 
-/// 477 T207 (r385, 2026-12-08): the runner briefed r385 into b5 at 17:40:47Z and wrote its moved `owed` line only at 17:42:09Z;
-/// the hand brief at 17:41:19Z between them found no line owning it and started a second builder in the same tree. Here the lane's
-/// log holds the eject alone: the runner's brief holds the tree, and a hand brief is refused on it, `REPAIR_HAND_OK` its escape.
+// 477 T207 (r385, 2026-12-08): the runner briefed r385 into b5 at 17:40:47Z and wrote its moved `owed` line only at 17:42:09Z;
+// the hand brief at 17:41:19Z between them found no line owning it and started a second builder in the same tree. Here the lane's
+// log holds the eject alone: the runner's brief holds the tree, and a hand brief is refused on it, `REPAIR_HAND_OK` its escape.
 #[test]
 fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_before_its_owed_line() {
     let (dir, root) = world("brief-runner-unowed");
@@ -105,8 +105,8 @@ fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_befor
     drop(dir);
 }
 
-/// The lane's log under `root`'s clone with the run list's dispatch of `9001 T01` into `tree`, its builder pid 4242 under the test's
-/// `/proc` stand-in - never a real process - living (`stat` state S, its marker in `environ`) or not.
+// The lane's log under `root`'s clone with the run list's dispatch of `9001 T01` into `tree`, its builder pid 4242 under the test's
+// `/proc` stand-in - never a real process - living (`stat` state S, its marker in `environ`) or not.
 fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::Path, live: bool) {
     put(
         &common_of(root),
@@ -122,10 +122,10 @@ fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::
     );
 }
 
-/// 477 T484 (477 T480, 2026-12-13): the runner's run-list brief of T480 took b5 at ~14:03Z, an ordinary brief its pool log line
-/// marks as no runner's, and the session's hand brief at ~14:05Z was handed the same tree - two builders wrote two fixes into it.
-/// A hand brief of a task whose run-list builder still lives is refused, naming that builder; once it is gone, or its end is
-/// logged, the brief passes again.
+// 477 T484 (477 T480, 2026-12-13): the runner's run-list brief of T480 took b5 at ~14:03Z, an ordinary brief its pool log line
+// marks as no runner's, and the session's hand brief at ~14:05Z was handed the same tree - two builders wrote two fixes into it.
+// A hand brief of a task whose run-list builder still lives is refused, naming that builder; once it is gone, or its end is
+// logged, the brief passes again.
 #[test]
 fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it() {
     let (dir, root) = world("brief-run-held");

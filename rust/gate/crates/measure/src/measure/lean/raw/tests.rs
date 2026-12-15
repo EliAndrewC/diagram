@@ -1,4 +1,4 @@
-//! The raw first filter reads each value written after its key (462 T608).
+// The raw first filter reads each value written after its key (462 T608).
 
 use super::{every, value, Key, Raw};
 

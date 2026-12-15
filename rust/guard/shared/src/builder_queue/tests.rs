@@ -1,6 +1,6 @@
-//! The builders' queue (feature 451 T313, T395, T297): a line read or refused by its number, each state computed, the overlap by path
-//! prefix and crate, a bundle, `alone` both ways, `waits=session`, the next entry and the idle rule. The clone-read cases from the
-//! idle rule across queues on are in `tests/reads.rs`; a wait on a task handed in but not landed, in `tests/unlanded.rs`.
+// The builders' queue (feature 451 T313, T395, T297): a line read or refused by its number, each state computed, the overlap by path
+// prefix and crate, a bundle, `alone` both ways, `waits=session`, the next entry and the idle rule. The clone-read cases from the
+// idle rule across queues on are in `tests/reads.rs`; a wait on a task handed in but not landed, in `tests/unlanded.rs`.
 
 use std::path::{Path, PathBuf};
 
@@ -172,9 +172,9 @@ fn a_malformed_line_is_an_error_naming_the_line() {
     assert!(two.contains("line 1: ") && two.contains("line 3: "));
 }
 
-/// A TASK THE COORDINATING SESSION RUNS ITSELF (470 T72; 463 T139's pause and drain and T140's cutover, plan D7: every pool tree
-/// free): `waits=session` holds it whatever lands - never READY to `make builder-next`, its wait named as the session's - and is
-/// written back as read.
+// A TASK THE COORDINATING SESSION RUNS ITSELF (470 T72; 463 T139's pause and drain and T140's cutover, plan D7: every pool tree
+// free): `waits=session` holds it whatever lands - never READY to `make builder-next`, its wait named as the session's - and is
+// written back as read.
 #[test]
 fn a_session_entry_waits_on_the_session_whatever_lands() {
     let q =
@@ -355,7 +355,7 @@ fn an_alone_task_in_flight_holds_every_other_back_and_no_ready_entry_says_why() 
     );
 }
 
-/// A checkout with a queue, a pool of two trees under its `.worktrees/` and a done commit kept under its ref.
+// A checkout with a queue, a pool of two trees under its `.worktrees/` and a done commit kept under its ref.
 fn world(tag: &str, queue: &str, pool: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("builder-queue-{tag}"));
     let clone = dir.join("c");
@@ -446,8 +446,8 @@ fn the_builder_count_is_a_knob() {
     crate::env::unset("L7R_BUILDERS");
 }
 
-/// 461 T161: the count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
-/// tree of the clone, and the environment's knob is still over it.
+// 461 T161: the count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
+// tree of the clone, and the environment's knob is still over it.
 #[test]
 fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it() {
     let t = TempDir::new("queue-builders-recorded");
@@ -527,8 +527,8 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
 }
 
-/// 461 T48: a closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
-/// `make builder-next`, `make builder-done`'s next dispatch and the pool-idle guard all offer it before the carry.
+// 461 T48: a closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
+// `make builder-next`, `make builder-done`'s next dispatch and the pool-idle guard all offer it before the carry.
 #[test]
 fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over() {
     let (_dir, clone) = world(
@@ -602,8 +602,8 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     assert!(why.starts_with("Unread(\"specs/269-pages/queue.txt line 1: "));
 }
 
-/// FR-013 (the GM 2026-11-20) under SC-006: among the READY entries that overlap nothing in flight, an open performance task's
-/// entry (its `[perf]` tag, or the checklist `PERF=1` writes into plan.md) is offered first, the queue's order within each class.
+// FR-013 (the GM 2026-11-20) under SC-006: among the READY entries that overlap nothing in flight, an open performance task's
+// entry (its `[perf]` tag, or the checklist `PERF=1` writes into plan.md) is offered first, the queue's order within each class.
 #[test]
 fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
     let queue = "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\n";

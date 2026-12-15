@@ -1,6 +1,6 @@
-//! The conditional waiter's commands (477 T397): `make wait-for` on a condition or an owed item, and `make owe` given a
-//! condition for its `WHEN=` - recorded, read at once, and waited on; the list, the prompt and the Stop naming an item whose
-//! condition holds as due.
+// The conditional waiter's commands (477 T397): `make wait-for` on a condition or an owed item, and `make owe` given a
+// condition for its `WHEN=` - recorded, read at once, and waited on; the list, the prompt and the Stop naming an item whose
+// condition holds as due.
 // GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter's commands' tests
 
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A repository with two commits, `develop` at the first: the clone, and the commits.
+// A repository with two commits, `develop` at the first: the clone, and the commits.
 fn world(tag: &str) -> (crate::shared::tempdir::Held<PathBuf>, String, String) {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-owed-wait-{tag}"));
@@ -43,17 +43,17 @@ fn run(words: &[&str]) -> (String, String, i32) {
     (r.stdout, r.stderr, r.code)
 }
 
-/// `text` opens with `head`.
+// `text` opens with `head`.
 fn opens(text: &str, head: &str) {
     assert!(text.starts_with(head), "{text}");
 }
 
-/// `text` holds `part`.
+// `text` holds `part`.
 fn has(text: &str, part: &str) {
     assert!(text.contains(part), "{text}");
 }
 
-/// `text` ends with `tail`.
+// `text` ends with `tail`.
 fn ends(text: &str, tail: &str) {
     assert!(text.ends_with(tail), "{text}");
 }

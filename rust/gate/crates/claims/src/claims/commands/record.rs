@@ -1,6 +1,6 @@
-//! `make claims-checked`: an impl-drift reply recorded into the claims index at the fingerprints its bundle read, its listed notes
-//! kept in the feature whose claims the round checks - F=, else the one the bundle's MANIFEST names (477 T36, T43). Split out of
-//! `commands.rs` at the 1,000-line bar (477 T43).
+// `make claims-checked`: an impl-drift reply recorded into the claims index at the fingerprints its bundle read, its listed notes
+// kept in the feature whose claims the round checks - F=, else the one the bundle's MANIFEST names (477 T36, T43). Split out of
+// `commands.rs` at the 1,000-line bar (477 T43).
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -14,11 +14,11 @@ use super::{load_units, save_recorded, Out};
 use crate::record::args::Parsed;
 use crate::record::repo::Fail;
 
-/// The MANIFEST's line naming the feature its round is for (477 T43), after the line naming the check it owes.
+// The MANIFEST's line naming the feature its round is for (477 T43), after the line naming the check it owes.
 pub(super) const FEATURE_TAG: &str = "feature: ";
 pub(super) const OWED_LINE: &str = "owed-checks: impl-drift\n";
 
-/// A spec directory's own name (`449-rust-codebase`).
+// A spec directory's own name (`449-rust-codebase`).
 pub(super) fn dir_name(d: &Path) -> String {
     d.file_name()
         .unwrap_or_default()
@@ -26,7 +26,7 @@ pub(super) fn dir_name(d: &Path) -> String {
         .into_owned()
 }
 
-/// The feature the bundle's MANIFEST names (477 T43), where it names one a directory still holds.
+// The feature the bundle's MANIFEST names (477 T43), where it names one a directory still holds.
 fn manifest_feature(bundle_dir: &Path, root: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(bundle_dir.join("MANIFEST.md")).unwrap_or_default();
     let line = text.lines().find_map(|l| l.strip_prefix(FEATURE_TAG))?;

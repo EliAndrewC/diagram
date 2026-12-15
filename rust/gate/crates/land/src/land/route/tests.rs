@@ -1,5 +1,5 @@
-//! The one route (461 T29) on the landing's scratch clone: refused outside the lane's tree naming the route, the lane's own tree let
-//! through unrecorded, the escape recorded with its reason and refused without one; and `main` refusing before the landing.
+// The one route (461 T29) on the landing's scratch clone: refused outside the lane's tree naming the route, the lane's own tree let
+// through unrecorded, the escape recorded with its reason and refused without one; and `main` refusing before the landing.
 
 use std::path::{Path, PathBuf};
 
@@ -9,8 +9,8 @@ use l7r_shared::env::Rooted;
 use super::super::tests::{fx, has, NOTE};
 use super::{rule, HandHold as _, Route, ESCAPE, GUARD};
 
-/// The registry of `root`'s repository holding `tree` as the lane's, its other entries kept - the coordinator's tree the fixture
-/// registers (476 T33), so the world stays in the develop branch layout's shape.
+// The registry of `root`'s repository holding `tree` as the lane's, its other entries kept - the coordinator's tree the fixture
+// registers (476 T33), so the world stays in the develop branch layout's shape.
 pub(in super::super) fn adopt(root: &Path, tree: &Path) {
     let lane = Tree {
         tree: tree.to_path_buf(),
@@ -24,7 +24,7 @@ pub(in super::super) fn adopt(root: &Path, tree: &Path) {
     write(&root.join(".git"), &trees).unwrap();
 }
 
-/// The route's guard-log entries in `logs` (one file each), in the order written, each `(event, rule, detail)`.
+// The route's guard-log entries in `logs` (one file each), in the order written, each `(event, rule, detail)`.
 fn records(logs: &Path) -> Vec<(String, String, String)> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(logs)
         .into_iter()
@@ -49,14 +49,14 @@ fn records(logs: &Path) -> Vec<(String, String, String)> {
         .collect()
 }
 
-/// The root with its own guard log and `vars`.
+// The root with its own guard log and `vars`.
 fn rooted(root: &Path, logs: &Path, vars: &[(&str, &str)]) -> Rooted {
     let mut all = vec![("GUARD_LOG_DIR", logs.to_str().unwrap())];
     all.extend_from_slice(vars);
     Rooted::with(root.to_path_buf(), &all)
 }
 
-/// A refusal's text, "" where the route was not refused.
+// A refusal's text, "" where the route was not refused.
 fn refusal(r: Route) -> String {
     if let Route::Refused(s) = r {
         s
@@ -186,7 +186,7 @@ fn main_refuses_outside_the_lane_before_the_landing_and_writes_its_end() {
     .is_err());
 }
 
-/// A hold that records what the landing asked of it.
+// A hold that records what the landing asked of it.
 #[derive(Default)]
 struct Asked(std::cell::RefCell<Vec<String>>);
 
@@ -199,7 +199,7 @@ impl super::HandHold for Asked {
     }
 }
 
-/// A hold that does not answer a moot refuses it with the clone's command (468 T143's default, each hold its own copy).
+// A hold that does not answer a moot refuses it with the clone's command (468 T143's default, each hold its own copy).
 #[test]
 fn a_hold_with_no_moot_of_its_own_refuses_it_naming_the_command() {
     let said = super::HandHold::moot(&Asked::default(), "r9", "already built - x");
@@ -263,8 +263,8 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     assert!(none.0.borrow().is_empty());
 }
 
-/// 463 T048: the lane's tree is found from the common directory the layout resolver reads from the files - in the develop branch
-/// layout a linked worktree (`<checkout>/.worktrees/land`), whose `.git` is a FILE, beside the coordinator's registry entry.
+// 463 T048: the lane's tree is found from the common directory the layout resolver reads from the files - in the develop branch
+// layout a linked worktree (`<checkout>/.worktrees/land`), whose `.git` is a FILE, beside the coordinator's registry entry.
 #[test]
 fn in_the_layout_the_lane_s_worktree_passes_and_another_tree_is_refused_naming_it() {
     let fx = fx("route-layout");

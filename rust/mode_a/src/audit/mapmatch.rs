@@ -1,14 +1,14 @@
-//! A sheet on a map matches the map (feature 449 T175, `pack_audit/mapmatch.py` whole; feature 257, spec FR-004; the GM, 2026-09-20: "we
-//! shouldn't put any trees or graveyard on the shrine diagram if those are not in correspnding places on the village map").
-//!
-//! The sheet declares the map ([`super::onmap`]); its RECORDED manifest is read, the sheet's frame and every feature of a corresponding
-//! class mapped into map px through the subject's position and the two scales, and disagreement reported in three directions - a sheet
-//! feature with no map counterpart within the grain, a map feature in the frame with no sheet counterpart, the subject's footprint per
-//! side - and (feature 294 B24) the subject's gate. THE SUBJECT IS A GLYPH ON THE MAP (GM 2026-07-27): what stands inside its footprint
-//! is the sheet's own and is not compared.
-//!
-//! Research:
-//!     the map match - NONE: a sheet laid on its declared map within the grains whose claims stand on them, deciding nothing more
+// A sheet on a map matches the map (feature 449 T175, `pack_audit/mapmatch.py` whole; feature 257, spec FR-004; the GM, 2026-09-20: "we
+// shouldn't put any trees or graveyard on the shrine diagram if those are not in correspnding places on the village map").
+//
+// The sheet declares the map ([`super::onmap`]); its RECORDED manifest is read, the sheet's frame and every feature of a corresponding
+// class mapped into map px through the subject's position and the two scales, and disagreement reported in three directions - a sheet
+// feature with no map counterpart within the grain, a map feature in the frame with no sheet counterpart, the subject's footprint per
+// side - and (feature 294 B24) the subject's gate. THE SUBJECT IS A GLYPH ON THE MAP (GM 2026-07-27): what stands inside its footprint
+// is the sheet's own and is not compared.
+//
+// Research:
+//     the map match - NONE: a sheet laid on its declared map within the grains whose claims stand on them, deciding nothing more
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -31,22 +31,22 @@ pub mod features;
 pub use features::{features, json_float, load_map, MapFeature, POLYLINE_KEYS};
 use features::{get, item};
 
-/// A POSITION is the same feature within this (m:map-grain, research.md R1: the village map's rings step 12-16 px).
-///
-/// Research:
-///     map position grain - NONE: a position matches the same feature within 15 px, an audit matching tolerance.
+// A POSITION is the same feature within this (m:map-grain, research.md R1: the village map's rings step 12-16 px).
+//
+// Research:
+//     map position grain - NONE: a position matches the same feature within 15 px, an audit matching tolerance.
 pub const MAP_GRAIN_PX: f64 = 15.0;
-/// A SIDE matches within the map's own resolution: the map records a footprint to the px and a sheet draws it exactly.
-///
-/// Research:
-///     map size grain - NONE: a side matches within 1 px, the map's own resolution.
+// A SIDE matches within the map's own resolution: the map records a footprint to the px and a sheet draws it exactly.
+//
+// Research:
+//     map size grain - NONE: a side matches within 1 px, the map's own resolution.
 pub const SIZE_GRAIN_PX: f64 = 1.0;
 
 static VIEWBOX: LazyLock<Regex> =
     LazyLock::new(|| py(r#"viewBox="\s*([\-\d.]+)\s+([\-\d.]+)\s+([\d.]+)\s+([\d.]+)\s*""#));
 
-/// THE CORRESPONDENCE CLASSES (contracts/on-map.md): a sheet class, the manifest keys it corresponds to - every key a map records a way
-/// under among the lane's (feature 294 B24).
+// THE CORRESPONDENCE CLASSES (contracts/on-map.md): a sheet class, the manifest keys it corresponds to - every key a map records a way
+// under among the lane's (feature 294 B24).
 pub const CLASSES: [(&str, &[&str]); 7] = [
     ("tree", &["tree_crowns", "village_groves", "forest_patches"]),
     ("burial_ground", &["cemeteries"]),
@@ -67,9 +67,9 @@ pub const CLASSES: [(&str, &[&str]); 7] = [
         ],
     ),
 ];
-/// The kinds a sheet draws a way under that a map can record (no map records a footpath, measured 2026-10-01).
+// The kinds a sheet draws a way under that a map can record (no map records a footpath, measured 2026-10-01).
 pub const SHEET_WAY_KINDS: [&str; 1] = ["road"];
-/// How the sheet marks each class, by element id (trees are known by their drawing).
+// How the sheet marks each class, by element id (trees are known by their drawing).
 pub const SHEET_IDS: [(&str, &str); 7] = [
     ("burial_ground", "burial_ground"),
     ("well", "water_point"),
@@ -80,13 +80,13 @@ pub const SHEET_IDS: [(&str, &str); 7] = [
     ("building", "building"),
 ];
 
-/// A manifest key a sheet might mistake for a class id, less the ids that ARE the class marks.
+// A manifest key a sheet might mistake for a class id, less the ids that ARE the class marks.
 fn is_stray_key(ident: &str) -> bool {
     CLASSES.iter().any(|(_, keys)| keys.contains(&ident))
         && !SHEET_IDS.iter().any(|(k, _)| *k == ident)
 }
 
-/// The skill root a manifest path is read from (`SKILL_ROOT`): an absolute path as it is.
+// The skill root a manifest path is read from (`SKILL_ROOT`): an absolute path as it is.
 #[must_use]
 pub fn manifest_path(on_map: &OnMap, root: &Path) -> PathBuf {
     let p = Path::new(&on_map.manifest);
@@ -97,7 +97,7 @@ pub fn manifest_path(on_map: &OnMap, root: &Path) -> PathBuf {
     }
 }
 
-/// Sheet px to map px: sheet px / FTPX = ft; ft / the map's ftpx = map px; origin at the subject's center.
+// Sheet px to map px: sheet px / FTPX = ft; ft / the map's ftpx = map px; origin at the subject's center.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Transform {
     pub ftpx: f64,
@@ -117,13 +117,13 @@ impl Transform {
         )
     }
 
-    /// The sheet's viewBox in map px, None without one.
-    ///
-    /// Research:
-    ///     the sheet's frame on the map - NONE: the viewBox's four numbers carried into map px, deciding nothing about the place
-    ///
-    /// # Errors
-    /// A viewBox number `float()` refuses.
+    // The sheet's viewBox in map px, None without one.
+    //
+    // Research:
+    //     the sheet's frame on the map - NONE: the viewBox's four numbers carried into map px, deciding nothing about the place
+    //
+    // # Errors
+    // A viewBox number `float()` refuses.
     pub fn frame(&self, text: &str) -> Result<Option<(f64, f64, f64, f64)>, Error> {
         let Some(found) = VIEWBOX.captures(text).ok().flatten() else {
             return Ok(None);
@@ -140,7 +140,7 @@ fn center(r: &Rect) -> (f64, f64) {
     (r.x + r.w / 2.0, r.y + r.h / 2.0)
 }
 
-/// Every sheet feature of a corresponding class: trees by their drawing, the rest by their declared id.
+// Every sheet feature of a corresponding class: trees by their drawing, the rest by their declared id.
 #[must_use]
 pub fn sheet_features(plan: &ParsedPlan) -> Vec<(&'static str, &Rect)> {
     let mut out: Vec<(&str, &Rect)> = plan.trees.iter().map(|t| ("tree", t)).collect();
@@ -150,7 +150,7 @@ pub fn sheet_features(plan: &ParsedPlan) -> Vec<(&'static str, &Rect)> {
     out
 }
 
-/// The features of every class a manifest records, all of them (`inventory` before its frame).
+// The features of every class a manifest records, all of them (`inventory` before its frame).
 fn all_features(m: &Value) -> Result<Vec<(&'static str, Vec<MapFeature>)>, Error> {
     let mut out = Vec::new();
     for (cls, keys) in CLASSES {
@@ -163,10 +163,10 @@ fn all_features(m: &Value) -> Result<Vec<(&'static str, Vec<MapFeature>)>, Error
     Ok(out)
 }
 
-/// The map's features of every class that lie inside the frame (map px).
-///
-/// # Errors
-/// The manifest cannot be read, or a feature not.
+// The map's features of every class that lie inside the frame (map px).
+//
+// # Errors
+// The manifest cannot be read, or a feature not.
 pub fn inventory(
     on_map: &OnMap,
     frame: (f64, f64, f64, f64),
@@ -179,8 +179,8 @@ pub fn inventory(
         .collect())
 }
 
-/// The subject's footprint on the sheet: the UNION of every rect marked with its id (feature 294 B24 - a walled compound marks each court
-/// `precinct`).
+// The subject's footprint on the sheet: the UNION of every rect marked with its id (feature 294 B24 - a walled compound marks each court
+// `precinct`).
 #[must_use]
 pub fn subject_box(plan: &ParsedPlan, sheet_id: &str) -> Option<Rect> {
     let rects = plan.by_id(sheet_id);
@@ -198,10 +198,10 @@ fn inside(px: f64, py: f64, r: &Rect) -> bool {
     r.x <= px && px <= r.x2() && r.y <= py && py <= r.y2()
 }
 
-/// Every way the sheet draws (a path or line tagged road), as its points in sheet px, each once.
-///
-/// # Errors
-/// The sheet's marks refused.
+// Every way the sheet draws (a path or line tagged road), as its points in sheet px, each once.
+//
+// # Errors
+// The sheet's marks refused.
 pub fn sheet_ways(svg: &Sheet) -> Result<Vec<Vec<(f64, f64)>>, Error> {
     let mut out: Vec<Vec<(f64, f64)>> = Vec::new();
     for mk in svg.marks()? {
@@ -219,10 +219,10 @@ pub fn sheet_ways(svg: &Sheet) -> Result<Vec<Vec<(f64, f64)>>, Error> {
     Ok(out)
 }
 
-/// The polyline's points with more set between them, none farther apart than `step`.
-///
-/// # Errors
-/// A step's count that is no integer (an infinite or undefined length): Python's `math.ceil` refusal.
+// The polyline's points with more set between them, none farther apart than `step`.
+//
+// # Errors
+// A step's count that is no integer (an infinite or undefined length): Python's `math.ceil` refusal.
 pub fn densify(pts: &[(f64, f64)], step: f64) -> Result<Vec<(f64, f64)>, Error> {
     let mut out = vec![pts[0]];
     for w in pts.windows(2) {
@@ -248,7 +248,7 @@ pub fn densify(pts: &[(f64, f64)], step: f64) -> Result<Vec<(f64, f64)>, Error> 
     Ok(out)
 }
 
-/// The side (N, S, E, W) of `b` nearest the point.
+// The side (N, S, E, W) of `b` nearest the point.
 #[must_use]
 pub fn side_of(px: f64, py: f64, b: &Rect) -> &'static str {
     let sides = [
@@ -260,7 +260,7 @@ pub fn side_of(px: f64, py: f64, b: &Rect) -> &'static str {
     first_min(sides, |s| s.1).map_or("N", |s| s.0)
 }
 
-/// The side a record's `gate_dir` names (`_SIDES`), its `str().lower()`.
+// The side a record's `gate_dir` names (`_SIDES`), its `str().lower()`.
 fn side_named(dir: &str) -> Option<&'static str> {
     match dir {
         "north" | "n" => Some("N"),
@@ -271,16 +271,16 @@ fn side_named(dir: &str) -> Option<&'static str> {
     }
 }
 
-/// The records of a manifest list as Python iterated `m.get(key) or []`.
+// The records of a manifest list as Python iterated `m.get(key) or []`.
 fn records(m: &Value, key: &str) -> Result<Vec<Value>, Error> {
     let empty = Value::Array(Vec::new());
     crate::py::iterate(get(m, key)?.filter(|v| truthy(v)).unwrap_or(&empty))
 }
 
-/// The subject's raw record in the manifest (the one whose center lies within the grain of the declaration).
-///
-/// # Errors
-/// The manifest is not a dict, its list not iterable, or a center `float()` refuses.
+// The subject's raw record in the manifest (the one whose center lies within the grain of the declaration).
+//
+// # Errors
+// The manifest is not a dict, its list not iterable, or a center `float()` refuses.
 pub fn subject_record(
     m: &Value,
     on_map: &OnMap,
@@ -300,11 +300,11 @@ pub fn subject_record(
     Ok(None)
 }
 
-/// (e) Where the subject's record carries its gate (`gate`, `gate_dir`, `gate_w` - a town's manor records all three), the sheet's main
-/// gate passage stands at it within the grain, on the side it names, and as wide within the map's resolution.
-///
-/// # Errors
-/// A gate figure `float()` refuses.
+// (e) Where the subject's record carries its gate (`gate`, `gate_dir`, `gate_w` - a town's manor records all three), the sheet's main
+// gate passage stands at it within the grain, on the side it names, and as wide within the map's resolution.
+//
+// # Errors
+// A gate figure `float()` refuses.
 pub fn gate_agrees(
     plan: &ParsedPlan,
     rec: &Map<String, Value>,
@@ -369,7 +369,7 @@ pub fn gate_agrees(
     Ok(out)
 }
 
-/// The map's scale, `float(m.get("meta", {}).get("ftpx", 0) or 0)`.
+// The map's scale, `float(m.get("meta", {}).get("ftpx", 0) or 0)`.
 fn scale(m: &Value) -> Result<f64, Error> {
     let empty = Value::Object(Map::new());
     let meta = get(m, "meta")?.unwrap_or(&empty);
@@ -379,7 +379,7 @@ fn scale(m: &Value) -> Result<f64, Error> {
     }
 }
 
-/// The subject's features within the grain of the declaration.
+// The subject's features within the grain of the declaration.
 fn subject_features(m: &Value, on_map: &OnMap, grain: f64) -> Result<Vec<MapFeature>, Error> {
     Ok(features(&on_map.key, "subject", get(m, &on_map.key)?)?
         .into_iter()
@@ -387,7 +387,7 @@ fn subject_features(m: &Value, on_map: &OnMap, grain: f64) -> Result<Vec<MapFeat
         .collect())
 }
 
-/// Python's `max()` of `(offset, px, py)` triples: a tuple compared item by item, the first greatest kept.
+// Python's `max()` of `(offset, px, py)` triples: a tuple compared item by item, the first greatest kept.
 fn worst(offs: &[(f64, f64, f64)]) -> Option<(f64, f64, f64)> {
     let mut best: Option<(f64, f64, f64)> = None;
     for &o in offs {
@@ -404,11 +404,11 @@ fn worst(offs: &[(f64, f64, f64)]) -> Option<(f64, f64, f64)> {
     best
 }
 
-/// Spec FR-004's three directions and FR-005's refusals, and (feature 294 B24) the subject's gate; an empty list on a sheet with no
-/// declaration (the report says "on no map" for it - [`skipped`]). `root` is the skill root a relative manifest is read from.
-///
-/// # Errors
-/// The manifest's JSON, a record's figure or the sheet's marks refused, as the Python raised them.
+// Spec FR-004's three directions and FR-005's refusals, and (feature 294 B24) the subject's gate; an empty list on a sheet with no
+// declaration (the report says "on no map" for it - [`skipped`]). `root` is the skill root a relative manifest is read from.
+//
+// # Errors
+// The manifest's JSON, a record's figure or the sheet's marks refused, as the Python raised them.
 #[expect(
     clippy::too_many_lines,
     reason = "the Python's one function, its five steps in its order"
@@ -600,11 +600,11 @@ pub fn matches_map(
     Ok(out)
 }
 
-/// Which correspondence classes the declared map shows inside the sheet's frame - what the program check asks a SITE item against; None
-/// when the sheet declares no map or the declaration cannot be laid on it (then [`matches_map`] names why).
-///
-/// # Errors
-/// The manifest's JSON or a record's figure refused, as the Python raised them.
+// Which correspondence classes the declared map shows inside the sheet's frame - what the program check asks a SITE item against; None
+// when the sheet declares no map or the declaration cannot be laid on it (then [`matches_map`] names why).
+//
+// # Errors
+// The manifest's JSON or a record's figure refused, as the Python raised them.
 pub fn site_classes(
     plan: &ParsedPlan,
     svg: &Sheet,
@@ -647,14 +647,14 @@ pub fn site_classes(
     ))
 }
 
-/// The manifests (paths from `root`) that record a subject of the sheet's tier at the sheet's PLACE - the name convention
-/// `<place>-<type>` (`ubame-magistracy` -> `ubame`), matched to a map folder `<tree>/<tier>/<place>/<place>.json` whose tier key
-/// (`map_keys`, `types.json`) is a non-empty list. The name convention is a GUESS (the scout's, feature 294). The folders are the one pool
-/// walk's (feature 449 T220), each folder's manifest asked of its listing, the live pool first, then by tier.
-///
-/// # Errors
-/// The declaration or a manifest cannot be read, or a pool directory is there but cannot be listed (a partial pool is never read as the
-/// whole).
+// The manifests (paths from `root`) that record a subject of the sheet's tier at the sheet's PLACE - the name convention
+// `<place>-<type>` (`ubame-magistracy` -> `ubame`), matched to a map folder `<tree>/<tier>/<place>/<place>.json` whose tier key
+// (`map_keys`, `types.json`) is a non-empty list. The name convention is a GUESS (the scout's, feature 294). The folders are the one pool
+// walk's (feature 449 T220), each folder's manifest asked of its listing, the live pool first, then by tier.
+//
+// # Errors
+// The declaration or a manifest cannot be read, or a pool directory is there but cannot be listed (a partial pool is never read as the
+// whole).
 pub fn maps_recording(stem: &str, tier: &str, root: &Path) -> Result<Vec<String>, Error> {
     let place = stem.split('-').next().unwrap_or_default();
     let keys = crate::types::by_tier(tier, root)?
@@ -695,7 +695,7 @@ pub fn maps_recording(stem: &str, tier: &str, root: &Path) -> Result<Vec<String>
     Ok(out)
 }
 
-/// Why the check did not run: the report's line for a sheet on no map.
+// Why the check did not run: the report's line for a sheet on no map.
 #[must_use]
 pub fn skipped(on_map: Option<&OnMap>) -> Option<&'static str> {
     on_map
@@ -779,7 +779,7 @@ mod tests {
         assert_eq!(refused.unwrap_err().kind, "PermissionError");
     }
 
-    /// A place recorded under one tier's keys and not another's: the shrine's village records its religious ground, no manor.
+    // A place recorded under one tier's keys and not another's: the shrine's village records its religious ground, no manor.
     #[test]
     fn a_place_is_recorded_only_under_the_keys_its_map_fills() {
         let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -791,7 +791,7 @@ mod tests {
         assert_eq!(asked, [vec![village.to_owned()], Vec::new()]);
     }
 
-    /// A tier with no map keys records no place, and reads no map to say so (T220).
+    // A tier with no map keys records no place, and reads no map to say so (T220).
     #[test]
     fn a_tier_with_no_keys_records_no_place() {
         let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

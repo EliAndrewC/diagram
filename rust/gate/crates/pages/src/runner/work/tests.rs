@@ -1,7 +1,7 @@
-//! The queue's loop end to end over a scratch tree of the develop branch layout, its agent step a stand-in `claude` on the queue's
-//! `PATH` (a shell script that logs its call and does what the files in its directory name: continue, fail once, fail always, or go quiet until the watch ends it): a
-//! continuation, a retry, a `then` step's plan, a refusal that stops the queue, a stall resumed to its cap, the retries run out, and every
-//! raise that ends the queue without `ALL DONE`. No real session starts.
+// The queue's loop end to end over a scratch tree of the develop branch layout, its agent step a stand-in `claude` on the queue's
+// `PATH` (a shell script that logs its call and does what the files in its directory name: continue, fail once, fail always, or go quiet until the watch ends it): a
+// continuation, a retry, a `then` step's plan, a refusal that stops the queue, a stall resumed to its cap, the retries run out, and every
+// raise that ends the queue without `ALL DONE`. No real session starts.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -34,14 +34,14 @@ if [ -f "$STUB/continue" ]; then mv "$STUB/continue" "$L7R_CONTINUE"; fi
 echo '{"subtype": "success"}'
 "#;
 
-/// The gate's stand-in at the queue's end (477 T88): logs where it ran and its words, says one line - the rulings' answer's
-/// (477 T534) or the filing's.
+// The gate's stand-in at the queue's end (477 T88): logs where it ran and its words, says one line - the rulings' answer's
+// (477 T534) or the filing's.
 const GATE: &str = "#!/bin/sh\necho \"$PWD $*\" >> \"$STUB/gate-calls\"\ncase $1 in record) echo 'ruled: stub';; *) echo 'file-staged: stub filed';; esac\n";
 
 struct World {
     _d: l7r_shared::tempdir::TempDir,
     root: String,
-    /// The main checkout's git common directory, where the sessions' logs and the event log are made.
+    // The main checkout's git common directory, where the sessions' logs and the event log are made.
     common: PathBuf,
     stub: PathBuf,
     home: String,
@@ -80,9 +80,9 @@ fn environ(w: &World, path: &str) -> Vec<(String, String)> {
     .to_vec()
 }
 
-/// No wait the loop takes is real time in a test (feature 449 T167): a stall is seen at the first millisecond's check (every check is
-/// past an `after` of none) and a failure's wait is capped at none, so the 9 stalls and 44 retries cost their stub runs alone - at 50 ms
-/// of quiet and 10 ms a retry they took 479 and 505 ms against FR-008's tenth of a second. The logged waits still read "0 min".
+// No wait the loop takes is real time in a test (feature 449 T167): a stall is seen at the first millisecond's check (every check is
+// past an `after` of none) and a failure's wait is capped at none, so the 9 stalls and 44 retries cost their stub runs alone - at 50 ms
+// of quiet and 10 ms a retry they took 479 and 505 ms against FR-008's tenth of a second. The logged waits still read "0 min".
 fn quick() -> Times {
     Times {
         check: 0.001,
@@ -96,7 +96,7 @@ fn stub_path(w: &World) -> String {
     format!("{}/bin:/usr/bin:/bin", w.stub.display())
 }
 
-/// The run log with each session id read back as `<n>`, in the order they first appear.
+// The run log with each session id read back as `<n>`, in the order they first appear.
 fn log_of(path: &Path) -> String {
     let mut text = std::fs::read_to_string(path).unwrap();
     let ids: Vec<String> = text
@@ -299,8 +299,8 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
     ));
 }
 
-/// 474 T03: a usage limit whose reset is days away (the weekly limit, observed 2026-11-24 00:12: "waiting 15 min (reset in 15)", 44
-/// resumes of a session that could not run for 46 hours) stops the queue at its first failure, naming the reset, and resumes nothing.
+// 474 T03: a usage limit whose reset is days away (the weekly limit, observed 2026-11-24 00:12: "waiting 15 min (reset in 15)", 44
+// resumes of a session that could not run for 46 hours) stops the queue at its first failure, naming the reset, and resumes nothing.
 #[test]
 fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     let w = world("work-weekly");
@@ -520,10 +520,10 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     assert!(!Path::new(&bare).join("docs/records/review-ledger").exists());
 }
 
-/// 477 T88, RED FIRST: the queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last
-/// session has ended, before `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree
-/// alone (454's 34, carried by hand on 2026-12-07). A filing that fails, or a gate that cannot start, is said and the queue still
-/// ends.
+// 477 T88, RED FIRST: the queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last
+// session has ended, before `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree
+// alone (454's 34, carried by hand on 2026-12-07). A filing that fails, or a gate that cannot start, is said and the queue still
+// ends.
 #[test]
 fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     let w = world("work-file-pages");
@@ -588,11 +588,11 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     assert!(text.ends_with("\nALL DONE\n"), "{text}");
 }
 
-/// 477 T154, RED FIRST: the runner marks its queue running in its tree's own git directory (`page-queue.running`: its pid and run
-/// log) from its start to its end - a session sees the mark, and the gate's filing at the end sees it too, told by
-/// `L7R_PAGE_QUEUE_END` that the filing is the queue's own - and the mark is gone once the queue has ended, so `make file-pages`
-/// refuses a hand run under a running queue and lets one through after it. Before it the runner kept no lock or pid: a run log
-/// with `ALL DONE` last was the only sign a queue had ended.
+// 477 T154, RED FIRST: the runner marks its queue running in its tree's own git directory (`page-queue.running`: its pid and run
+// log) from its start to its end - a session sees the mark, and the gate's filing at the end sees it too, told by
+// `L7R_PAGE_QUEUE_END` that the filing is the queue's own - and the mark is gone once the queue has ended, so `make file-pages`
+// refuses a hand run under a running queue and lets one through after it. Before it the runner kept no lock or pid: a run log
+// with `ALL DONE` last was the only sign a queue had ended.
 #[test]
 fn the_queue_is_marked_running_from_its_start_to_its_end() {
     let w = world("work-running");

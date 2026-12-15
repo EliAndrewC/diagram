@@ -1,12 +1,12 @@
-//! The judged format standards' review, its bundles (feature 483 T14; spec US7 scenario 5, FR-027, SC-016; plan D13): `check
-//! process-idents --format-owed` (`make process-format-owed`) lists each new-layout ident whose directory the tree's delta touches,
-//! and `--format-bundle [--idents A,B]` (`make process-format-bundle [IDENTS=]`) writes one bundle an ident - those named, else the
-//! owed - under `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, holding the standards file and every file of the
-//! ident's directory but its measurement runs, which it names, and prints one `process-format` dispatch line each, a wave.
-//!
-//! WHY one bundle an ident: the roll-out reviews 106 idents, each a fresh agent that reads one file and nothing under the
-//! repository, so it never loads the instructions a read attaches (`coverage-check`'s bundles, 479 T04). The verdicts are review
-//! ledger rows, as every reviewer's (`ledger.rs`'s `CHECKS`), never a file here.
+// The judged format standards' review, its bundles (feature 483 T14; spec US7 scenario 5, FR-027, SC-016; plan D13): `check
+// process-idents --format-owed` (`make process-format-owed`) lists each new-layout ident whose directory the tree's delta touches,
+// and `--format-bundle [--idents A,B]` (`make process-format-bundle [IDENTS=]`) writes one bundle an ident - those named, else the
+// owed - under `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, holding the standards file and every file of the
+// ident's directory but its measurement runs, which it names, and prints one `process-format` dispatch line each, a wave.
+//
+// WHY one bundle an ident: the roll-out reviews 106 idents, each a fresh agent that reads one file and nothing under the
+// repository, so it never loads the instructions a read attaches (`coverage-check`'s bundles, 479 T04). The verdicts are review
+// ledger rows, as every reviewer's (`ledger.rs`'s `CHECKS`), never a file here.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -16,16 +16,16 @@ use super::format::{CHECKED_HERE, HELD_ELSEWHERE, STANDARDS};
 use super::{place, DIR};
 use crate::checks::Outcome;
 
-/// The agent a bundle is dispatched to.
+// The agent a bundle is dispatched to.
 const AGENT: &str = "process-format";
-/// A wave this long or longer goes through the `check-wave` workflow, as the agent waves' authorization counts one (4 or more).
+// A wave this long or longer goes through the `check-wave` workflow, as the agent waves' authorization counts one (4 or more).
 // PROCESS: GUESS
 const WAVE: usize = 4;
-/// The run directories named in a bundle, not given: a run's data is no part of the format (US7 scenario 5's judged rules read
-/// the decision's files).
+// The run directories named in a bundle, not given: a run's data is no part of the format (US7 scenario 5's judged rules read
+// the decision's files).
 const RUNS: [&str; 2] = ["measurements/results", "measurements/quiz"];
 
-/// Whether `name` is a new-layout ident of `root`: its directory holds `CLAUDE.md` and `why.md` and no `decision.md`.
+// Whether `name` is a new-layout ident of `root`: its directory holds `CLAUDE.md` and `why.md` and no `decision.md`.
 pub(super) fn new_layout(root: &Path, name: &str) -> bool {
     let dir = root.join(DIR).join(name);
     dir.join("CLAUDE.md").is_file()
@@ -33,7 +33,7 @@ pub(super) fn new_layout(root: &Path, name: &str) -> bool {
         && !dir.join("decision.md").exists()
 }
 
-/// The new-layout idents the delta's files touch, sorted, each once.
+// The new-layout idents the delta's files touch, sorted, each once.
 fn owed(root: &Path) -> Vec<String> {
     let mut names: Vec<String> = super::super::file_scale::delta_files(root)
         .iter()
@@ -49,7 +49,7 @@ fn owed(root: &Path) -> Vec<String> {
     names
 }
 
-/// Every file under `dir`, sorted.
+// Every file under `dir`, sorted.
 fn files(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -67,14 +67,14 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// A fence longer than any run of backticks in `text`.
+// A fence longer than any run of backticks in `text`.
 fn fenced(text: &str) -> String {
     let longest = text.split(|c| c != '`').map(str::len).max().unwrap_or(0);
     let fence = "`".repeat(longest.max(3) + 1);
     format!("{fence}text\n{text}\n{fence}\n")
 }
 
-/// One ident's bundle, written to `path`.
+// One ident's bundle, written to `path`.
 pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
     let standards = std::fs::read_to_string(root.join(STANDARDS)).unwrap_or_default();
     let mut md = format!(
@@ -126,7 +126,7 @@ pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
     md
 }
 
-/// `--format-owed [ROOT]`.
+// `--format-owed [ROOT]`.
 fn owed_cli(root: &Path) -> Outcome {
     let names = owed(root);
     if names.is_empty() {
@@ -141,7 +141,7 @@ fn owed_cli(root: &Path) -> Outcome {
     ))
 }
 
-/// The git common directory of `root`, absolute.
+// The git common directory of `root`, absolute.
 fn common(root: &Path) -> Option<PathBuf> {
     let done = Command::new("git")
         .arg("-C")
@@ -153,7 +153,7 @@ fn common(root: &Path) -> Option<PathBuf> {
     Some(PathBuf::from(String::from_utf8_lossy(&done.stdout).trim()))
 }
 
-/// `--format-bundle [--idents A,B] [ROOT]`.
+// `--format-bundle [--idents A,B] [ROOT]`.
 fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
     let idents: Vec<String> = match named {
         Some(list) => list
@@ -210,7 +210,7 @@ fn bundle_cli(root: &Path, named: Option<&str>) -> Outcome {
     Outcome::out(said)
 }
 
-/// The two modes, `args` after the mode word: `--idents <list>` (bundle alone) and the root.
+// The two modes, `args` after the mode word: `--idents <list>` (bundle alone) and the root.
 pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
     let usage = || {
         Outcome::usage("usage: l7r-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B] [ROOT]\n")

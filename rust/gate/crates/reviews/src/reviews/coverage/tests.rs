@@ -1,4 +1,4 @@
-//! The coverage check's bundle and record (479 T04) on fixtures: no item of the real ledger is COVERED yet (plan D7, D23).
+// The coverage check's bundle and record (479 T04) on fixtures: no item of the real ledger is COVERED yet (plan D7, D23).
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ const LEDGER_TEXT: &str = concat!(
     "{\"id\": \"RN-004\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"d\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\", \"TOKEN_COST_FIRST\"], \"extent\": \"partly\", \"returns\": []}\n",
 );
 
-/// A tree holding the notes, the ledger and one ident's directory (`TOKEN_COST_FIRST` has none).
+// A tree holding the notes, the ledger and one ident's directory (`TOKEN_COST_FIRST` has none).
 fn world(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     put(&d, NOTES, NOTES_TEXT);
@@ -57,8 +57,8 @@ fn row(id: &str, source: &str, anchor: &str) -> Row {
     }
 }
 
-/// A reader that finds no file: the notes' own blocks need none, and a pointer read by it is not found
-/// ([`a_pointer_that_finds_no_words_says_why`]).
+// A reader that finds no file: the notes' own blocks need none, and a pointer read by it is not found
+// ([`a_pointer_that_finds_no_words_says_why`]).
 fn unread(_: &str) -> Option<String> {
     None
 }
@@ -252,7 +252,7 @@ fn two_covered_items_and_a_stand_in_ident_bundle_together() {
         .ends_with("Session text after the first block."));
 }
 
-/// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item's words are read from the part that holds it.
+// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item's words are read from the part that holds it.
 #[test]
 fn an_item_in_a_part_of_the_notes_is_bundled_with_its_words() {
     let d = world("cov-parts");
@@ -322,7 +322,7 @@ fn a_fence_outruns_the_backticks_inside() {
     assert_eq!(fenced("a `````` b"), "```````text\na `````` b\n```````\n");
 }
 
-/// The bundle of the world's two items, made, and its Markdown's path.
+// The bundle of the world's two items, made, and its Markdown's path.
 fn bundled(d: &Path) -> std::path::PathBuf {
     bundle(d, None, &d.join("out"), "abc123").unwrap();
     d.join("out/bundle-01.md")
@@ -424,9 +424,9 @@ fn a_bad_reply_is_refused_whole_and_nothing_written() {
         .contains("bundle-01.md cannot be written"));
 }
 
-/// A concern across two of the GM's quoted paragraphs stands in the words as `check process-coverage` reads them (479 T26, T03's
-/// `flat`): the blockquote marks dropped, so written without them it is taken, and written with them it is refused here, where its
-/// split child's anchor would fail T03's check.
+// A concern across two of the GM's quoted paragraphs stands in the words as `check process-coverage` reads them (479 T26, T03's
+// `flat`): the blockquote marks dropped, so written without them it is taken, and written with them it is refused here, where its
+// split child's anchor would fail T03's check.
 #[test]
 fn a_concern_across_two_quoted_paragraphs_is_read_as_the_coverage_check_reads_it() {
     let d = world("cov-quoted");
@@ -529,8 +529,8 @@ fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_ref
         .contains("expected"));
 }
 
-/// The GM's words moved to their home (484 T53, spec 484 FR-010): RN-001's block left in the notes as a pointer line, its words in a
-/// rulings part, read there for the bundle as the block they were.
+// The GM's words moved to their home (484 T53, spec 484 FR-010): RN-001's block left in the notes as a pointer line, its words in a
+// rulings part, read there for the bundle as the block they were.
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: First message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First words, but not these.\n<!-- END SOURCE -->\n";
 
 fn pointed() -> String {

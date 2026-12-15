@@ -1,4 +1,4 @@
-//! A stopped landing stops its runs: the landings of a tree found, the TERM sent, and the handler's work in a child of the test.
+// A stopped landing stops its runs: the landings of a tree found, the TERM sent, and the handler's work in a child of the test.
 
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
@@ -13,7 +13,7 @@ use super::{
     catch_term, ended, hold, kill_group, landing_pids, release, stop, stop_within, stopped,
 };
 
-/// A hold that counts the stopped landings' lifts it is asked, and nothing else.
+// A hold that counts the stopped landings' lifts it is asked, and nothing else.
 #[derive(Default)]
 struct Lifts(std::cell::Cell<u32>);
 
@@ -25,24 +25,24 @@ impl crate::land::HandHold for Lifts {
     }
 }
 
-/// The stopped landings' hold answers no moot: the default's refusal, its own copy reached.
+// The stopped landings' hold answers no moot: the default's refusal, its own copy reached.
 #[test]
 fn the_stopped_landing_s_hold_refuses_a_moot() {
     let said = crate::land::HandHold::moot(&Lifts::default(), "r9", "x");
     assert_eq!(said.code, 2, "{}", said.stderr);
 }
 
-/// A `stop` that prints nothing a test reads.
+// A `stop` that prints nothing a test reads.
 fn quiet(_: &str) {}
 
-/// The process is gone, or a zombie no one has reaped yet: either way, stopped.
+// The process is gone, or a zombie no one has reaped yet: either way, stopped.
 fn ended_or_zombie(pid: u32) -> bool {
     !std::fs::read_to_string(format!("/proc/{pid}/stat"))
         .unwrap_or_default()
         .contains(" S ")
 }
 
-/// A fake `/proc` entry: its command line and its working directory.
+// A fake `/proc` entry: its command line and its working directory.
 fn entry(proc: &Path, pid: &str, cmdline: &[&str], cwd: &Path) {
     let d = proc.join(pid);
     std::fs::create_dir_all(&d).unwrap();
@@ -145,8 +145,8 @@ fn a_running_landing_is_sent_term() {
     stopped(2);
 }
 
-/// The handler's work, in a child of this test started in its own process group (its own group is what the handler stops last): the
-/// child holds a sleeper's group, catches TERM and says so; TERM to it ends the sleeper and the child exits 143.
+// The handler's work, in a child of this test started in its own process group (its own group is what the handler stops last): the
+// child holds a sleeper's group, catches TERM and says so; TERM to it ends the sleeper and the child exits 143.
 #[test]
 fn term_stops_every_held_group_and_exits_143() {
     if let Ok(note) = std::env::var("L7R_LAND_TERM_CHILD") {
@@ -210,9 +210,9 @@ fn term_stops_every_held_group_and_exits_143() {
     assert!(gone);
 }
 
-/// A member of a held group the first TERM missed is ended with the landing (477 T266, as `stop_cohort`'s 477 T241): the held shell's
-/// trap starts its member after the TERM, as a TERM landing between a fork and its exec leaves one, and the handler's TERMs reach it.
-/// Run in a child of the test in its own group, as [`term_stops_every_held_group_and_exits_143`] is: the handler TERMs its own group.
+// A member of a held group the first TERM missed is ended with the landing (477 T266, as `stop_cohort`'s 477 T241): the held shell's
+// trap starts its member after the TERM, as a TERM landing between a fork and its exec leaves one, and the handler's TERMs reach it.
+// Run in a child of the test in its own group, as [`term_stops_every_held_group_and_exits_143`] is: the handler TERMs its own group.
 #[test]
 fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
     if let Ok(dir) = std::env::var("L7R_LAND_MISSED_CHILD") {
@@ -287,7 +287,7 @@ fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
     assert!(gone);
 }
 
-/// A stopped landing still running past the wait keeps its hold (461 T186): its `/proc` entry's state is running, never zombie.
+// A stopped landing still running past the wait keeps its hold (461 T186): its `/proc` entry's state is running, never zombie.
 #[test]
 fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
     let dir = scratch("stop-slow");

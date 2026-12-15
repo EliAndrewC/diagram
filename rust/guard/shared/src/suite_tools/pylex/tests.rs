@@ -1,4 +1,4 @@
-//! The lexer against what `ast` says of each shape; the whole repository was the differential (`m:t050-deps-differential`).
+// The lexer against what `ast` says of each shape; the whole repository was the differential (`m:t050-deps-differential`).
 
 use super::read;
 

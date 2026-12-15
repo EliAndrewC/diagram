@@ -1,5 +1,5 @@
-//! The bench, proven to fire: the prefilter, the four-way classification, the diff in both directions, and a baseline at a ref. The British forms are SPLIT so the house-style
-//! guard cannot correct these cases as they are written (it did, the first time, and three of them then tested the American spelling they were meant to avoid).
+// The bench, proven to fire: the prefilter, the four-way classification, the diff in both directions, and a baseline at a ref. The British forms are SPLIT so the house-style
+// guard cannot correct these cases as they are written (it did, the first time, and three of them then tested the American spelling they were meant to avoid).
 
 use std::path::Path;
 use std::process::Command;
@@ -224,7 +224,7 @@ fn a_baseline_is_the_guard_as_it_stood_at_the_ref() {
         .contains("did not exist at that ref"));
 }
 
-/// The shell guard that refuses everything, the one the `refuses` and `rust` refs hold.
+// The shell guard that refuses everything, the one the `refuses` and `rust` refs hold.
 fn refusing(dir: &Path) {
     exe(
         &dir.join("scripts/hooks/x-hooks.sh"),
@@ -232,8 +232,8 @@ fn refusing(dir: &Path) {
     );
 }
 
-/// A baseline built from a ref's Rust guard, and the refs and words that give none: split from `a_baseline_is_the_guard_as_it_stood_at_the_ref`
-/// onto a one-commit repository holding what its `rust` ref held, to keep each under FR-008's tenth of a second (feature 449 T167).
+// A baseline built from a ref's Rust guard, and the refs and words that give none: split from `a_baseline_is_the_guard_as_it_stood_at_the_ref`
+// onto a one-commit repository holding what its `rust` ref held, to keep each under FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
     quiet();

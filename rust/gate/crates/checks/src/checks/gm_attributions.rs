@@ -1,37 +1,37 @@
-//! A ruling attributed to the GM points at his recorded words (feature 451 T233).
-//!
-//! WHY: page 0006's drawing page carried "the GM's ruling, 2026-07: dry plots are rectangles laid out against the canal", and the
-//! hamlet's dry-field stage enforced it. The GM, 2026-11-24 (`docs/gm-rulings.md`, "NOT a ruling: dry plots as rectangles against the
-//! canal"): *"I never made a ruling that dry plots are rectangles laid out against the canal. That was never at any point something
-//! that I said was true about these maps. That is what a session told me the research showed."* The audit of that day found 74 of
-//! 180 such comments in `research/questions` with no recorded words behind them, most of them a session's sentence or a retired rule
-//! file's "(GM date)" tag reworded into a ruling.
-//!
-//! What is checked: an HTML comment of a research page (`research/questions/*.html`) and a CANON claim line (`<label> - CANON...`, in
-//! the Rust under `rust/` the claims walk reads, `rust/parked` included), and every line of the two procedure docs (474 T08: their
-//! prose carried 22 attributions with no pointer while only their CANON lines were read), that names a ruling of the GM's
-//! ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists: `specs/<NNN-slug>/request.md`
-//! (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its parts (`docs/gm-rulings/part-<n>.md`,
-//! 484 T39), `specs/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`
-//! (451 T265: the two there are, 269's and 280's, are headed "verbatim" and hold his rulings as block quotations, the form of a
-//! `request.md`). NOT a record: a `tasks.md`, an `audit.md` or a commit message that quotes him. Each is a session's file that
-//! quotes a sentence of his second-hand, beside the session's own sentences and for the session's purpose, and since the words are
-//! not checked (below) a pointer at one would pass on a session's sentence, the failure this check was built on. 451 T251's brook
-//! claim is the instance: his words of 2026-08-26, quoted in feature 133's `tasks.md`, were of a marsh edge and never of a brook.
-//! A comment whose words stand only in such a file names the file in plain words, without calling them a ruling, as 451 T250's do.
-//! A text that says no record of his words backs it ([`DISCLAIMS`], the relabel 451 T265 wrote on the procedure docs: "this
-//! project's rule of 2026-07-25, which no record of the GM's words backs") names no ruling of his, and is not refused.
-//! Whether the record named really holds those words is not checked: the
-//! comments paraphrase rather than quote, so a mechanical match of words would refuse most correct pointers; a pointer to the wrong
-//! record passes, and is the reviewers' to catch (an accepted limitation, the builder's choice under the record's "where the record
-//! is silent, take the algorithmically easier route", 451 T233's plan section).
-//!
-//! THE BASELINE (`docs/settings/gm-attribution-baseline.jsonl`): every attribution with no pointer when the check landed, keyed by its file
-//! and its whitespace-normalized text (not its line, so an edit elsewhere on the page keeps it listed). A listed one is not refused;
-//! one not listed is. The baseline only shrinks: an entry the merge base's copy lacks is refused, `--prune` drops the entries no
-//! longer found and adds none, and `--seed` writes the list only where there is none. Fixing a listed comment is page work, which
-//! waits for the research switch (`docs/settings/switches.json`); editing one changes its text, so the edited comment owes its pointer.
-//! A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// A ruling attributed to the GM points at his recorded words (feature 451 T233).
+//
+// WHY: page 0006's drawing page carried "the GM's ruling, 2026-07: dry plots are rectangles laid out against the canal", and the
+// hamlet's dry-field stage enforced it. The GM, 2026-11-24 (`docs/gm-rulings.md`, "NOT a ruling: dry plots as rectangles against the
+// canal"): *"I never made a ruling that dry plots are rectangles laid out against the canal. That was never at any point something
+// that I said was true about these maps. That is what a session told me the research showed."* The audit of that day found 74 of
+// 180 such comments in `research/questions` with no recorded words behind them, most of them a session's sentence or a retired rule
+// file's "(GM date)" tag reworded into a ruling.
+//
+// What is checked: an HTML comment of a research page (`research/questions/*.html`) and a CANON claim line (`<label> - CANON...`, in
+// the Rust under `rust/` the claims walk reads, `rust/parked` included), and every line of the two procedure docs (474 T08: their
+// prose carried 22 attributions with no pointer while only their CANON lines were read), that names a ruling of the GM's
+// ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists: `specs/<NNN-slug>/request.md`
+// (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its parts (`docs/gm-rulings/part-<n>.md`,
+// 484 T39), `specs/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`
+// (451 T265: the two there are, 269's and 280's, are headed "verbatim" and hold his rulings as block quotations, the form of a
+// `request.md`). NOT a record: a `tasks.md`, an `audit.md` or a commit message that quotes him. Each is a session's file that
+// quotes a sentence of his second-hand, beside the session's own sentences and for the session's purpose, and since the words are
+// not checked (below) a pointer at one would pass on a session's sentence, the failure this check was built on. 451 T251's brook
+// claim is the instance: his words of 2026-08-26, quoted in feature 133's `tasks.md`, were of a marsh edge and never of a brook.
+// A comment whose words stand only in such a file names the file in plain words, without calling them a ruling, as 451 T250's do.
+// A text that says no record of his words backs it ([`DISCLAIMS`], the relabel 451 T265 wrote on the procedure docs: "this
+// project's rule of 2026-07-25, which no record of the GM's words backs") names no ruling of his, and is not refused.
+// Whether the record named really holds those words is not checked: the
+// comments paraphrase rather than quote, so a mechanical match of words would refuse most correct pointers; a pointer to the wrong
+// record passes, and is the reviewers' to catch (an accepted limitation, the builder's choice under the record's "where the record
+// is silent, take the algorithmically easier route", 451 T233's plan section).
+//
+// THE BASELINE (`docs/settings/gm-attribution-baseline.jsonl`): every attribution with no pointer when the check landed, keyed by its file
+// and its whitespace-normalized text (not its line, so an edit elsewhere on the page keeps it listed). A listed one is not refused;
+// one not listed is. The baseline only shrinks: an entry the merge base's copy lacks is refused, `--prune` drops the entries no
+// longer found and adds none, and `--seed` writes the list only where there is none. Fixing a listed comment is page work, which
+// waits for the research switch (`docs/settings/switches.json`); editing one changes its text, so the edited comment owes its pointer.
+// A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -50,7 +50,7 @@ const PROCEDURES: [&str; 2] = [
     "docs/guidance/maps/buildings.md",
     "docs/guidance/maps/building-programs.md",
 ];
-/// The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
+// The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
 const FIX: &str = "name the record that holds his words - specs/<NNN-slug>/request.md, docs/gm-rulings.md, specs/<NNN-slug>/gm-review.jsonl (a make gm-reviewed row) or a dated specs/<NNN-slug>/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
 
@@ -58,9 +58,9 @@ fn compiled(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// The words that name a ruling of the GM's: the four of the task ("the GM's ruling|catch|word|decision", singular or plural), "the
-/// GM ruled", "GM <date>" (with or without a comma), the audit's near-twins ("the GM's rule|doctrine|correction"), and the same
-/// nouns after "a GM" (451 T265: "a GM ruling of 2026-09-20" stood unread on `docs/guidance/maps/building-programs.md`'s dedication knob).
+// The words that name a ruling of the GM's: the four of the task ("the GM's ruling|catch|word|decision", singular or plural), "the
+// GM ruled", "GM <date>" (with or without a comma), the audit's near-twins ("the GM's rule|doctrine|correction"), and the same
+// nouns after "a GM" (451 T265: "a GM ruling of 2026-09-20" stood unread on `docs/guidance/maps/building-programs.md`'s dedication knob).
 pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
         r"(?i)\b(?:the GM's|a GM) (?:ruling|catch|word|decision|rule|doctrine|correction)s?\b|\bthe GM ruled\b|\bGM,? \d{4}-\d{2}",
@@ -71,13 +71,13 @@ static POINTER: LazyLock<Regex> = LazyLock::new(|| {
         r"specs/[A-Za-z0-9._-]+/(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|docs/gm-rulings(?:/part-\d+)?\.md|specs/[A-Za-z0-9._-]+/gm-review\.jsonl|specs/[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
     )
 });
-/// The relabel's own words: a text saying no record of the GM's words backs it.
+// The relabel's own words: a text saying no record of the GM's words backs it.
 static DISCLAIMS: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"(?i)\bno record of (?:the GM's|his) words\b"));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?s)<!--.*?-->"));
 static CANON: LazyLock<Regex> = LazyLock::new(|| compiled(r"\s-\s+CANON\b"));
 
-/// One attribution with no record behind it.
+// One attribution with no record behind it.
 #[derive(Debug)]
 struct Found {
     file: String,
@@ -86,7 +86,7 @@ struct Found {
     says: String,
     key: String,
     excerpt: String,
-    /// A pointer it names that does not exist.
+    // A pointer it names that does not exist.
     missing: Option<String>,
 }
 
@@ -94,8 +94,8 @@ fn normalized(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Its text where it stands: `None` when it names no ruling or names a record that exists, else what it said and the pointer
-/// that does not resolve, if any.
+// Its text where it stands: `None` when it names no ruling or names a record that exists, else what it said and the pointer
+// that does not resolve, if any.
 fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
     let says = NAMES.find(text).ok().flatten()?.as_str().to_owned();
     if DISCLAIMS.is_match(text).unwrap_or(false) {
@@ -152,7 +152,7 @@ fn page_findings(root: &Path, out: &mut Vec<Found>) {
     }
 }
 
-/// Every `.rs` under `dir`, its path relative to `root`.
+// Every `.rs` under `dir`, its path relative to `root`.
 fn rust_files(root: &Path, dir: &Path, out: &mut Vec<String>) {
     for path in sorted_dir(dir) {
         if path.is_dir() {
@@ -209,7 +209,7 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     }
 }
 
-/// Every attribution in the tree with no record behind it, pages first.
+// Every attribution in the tree with no record behind it, pages first.
 fn findings(root: &Path) -> Vec<Found> {
     let mut out = Vec::new();
     page_findings(root, &mut out);
@@ -217,7 +217,7 @@ fn findings(root: &Path) -> Vec<Found> {
     out
 }
 
-/// A baseline's rows and their `(file, key)`s, in its order.
+// A baseline's rows and their `(file, key)`s, in its order.
 fn rows(text: &str) -> Vec<(Value, (String, String))> {
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -237,8 +237,8 @@ fn row(f: &Found) -> String {
         + "\n"
 }
 
-/// The merge base's baseline, where the base has one; at a hand-in, the baseline of the base it names (`l7r_gate_core::delta_base`,
-/// 461 T37).
+// The merge base's baseline, where the base has one; at a hand-in, the baseline of the base it names (`l7r_gate_core::delta_base`,
+// 461 T37).
 fn base_ids(root: &Path) -> Option<BTreeSet<(String, String)>> {
     let base = l7r_gate_core::delta_base::named(root)
         .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
@@ -291,7 +291,7 @@ fn write(root: &Path, text: &str) -> Outcome {
     }
 }
 
-/// `check gm-attributions [--prune | --seed] [ROOT]`.
+// `check gm-attributions [--prune | --seed] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let (mode, rest) = match args.first().map(String::as_str) {
         Some(m @ ("--prune" | "--seed")) => (m, &args[1..]),

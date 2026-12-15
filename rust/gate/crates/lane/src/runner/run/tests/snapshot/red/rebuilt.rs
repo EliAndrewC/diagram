@@ -1,13 +1,13 @@
-//! AN EJECTION THE CANDIDATE CANNOT TAKE, REBUILT FROM THE SNAPSHOT (468 T110): lane-124's shape. Its fix-up r175 (ee42b338c8) arrived
-//! on the candidate mending the lines of 475 T05 (08f76c0f43), the tier review's finding f174; the next attempt's open f174 ejected
-//! T05, its revert on `staging` (67d6bee511) clean - but on the candidate, the fix-up's commit on top of the change, neither that
-//! revert nor `git revert` of the change applied (the fix-up had rewritten the same lines), so the batch ended with landed [] - 14
-//! green changes and 47 minutes of fix-up dropped. Now the candidate is formed again at the snapshot: the batch's own reverts, the
-//! change's revert, then the fix-up picked again, its stops in the ejected change's own files taken as the revert left them.
+// AN EJECTION THE CANDIDATE CANNOT TAKE, REBUILT FROM THE SNAPSHOT (468 T110): lane-124's shape. Its fix-up r175 (ee42b338c8) arrived
+// on the candidate mending the lines of 475 T05 (08f76c0f43), the tier review's finding f174; the next attempt's open f174 ejected
+// T05, its revert on `staging` (67d6bee511) clean - but on the candidate, the fix-up's commit on top of the change, neither that
+// revert nor `git revert` of the change applied (the fix-up had rewritten the same lines), so the batch ended with landed [] - 14
+// green changes and 47 minutes of fix-up dropped. Now the candidate is formed again at the snapshot: the batch's own reverts, the
+// change's revert, then the fix-up picked again, its stops in the ejected change's own files taken as the revert left them.
 
 use super::*;
 
-/// The fix-up of batch lane-1 committed on its ref: `files` written in a tree at the ref.
+// The fix-up of batch lane-1 committed on its ref: `files` written in a tree at the ref.
 fn fix_up(w: &World, files: &[(&str, &str)]) -> String {
     let name = "refs/l7r/batch/lane-1";
     let tree = w.dir.path().join("fix-lane-1");
@@ -68,9 +68,9 @@ fn lane_124_a_fix_up_mending_the_ejected_change_s_lines_is_rebuilt_and_the_rest_
     );
 }
 
-/// LANE-127'S REVIEW f187: a hold's cut (a hold-out since 468 T176) picks the fix-up onto the candidate it forms again as a NEW commit, so an ejection after it that
-/// rebuilds the candidate must still take the fix-up (the batch's by its log, not by the candidate holding the `fixed` line's sha) -
-/// before, it was left off with no drop recorded, and the rebuilt candidate ran red again in what the fix-up fixed.
+// LANE-127'S REVIEW f187: a hold's cut (a hold-out since 468 T176) picks the fix-up onto the candidate it forms again as a NEW commit, so an ejection after it that
+// rebuilds the candidate must still take the fix-up (the batch's by its log, not by the candidate holding the `fixed` line's sha) -
+// before, it was left off with no drop recorded, and the rebuilt candidate ran red again in what the fix-up fixed.
 #[test]
 fn a_hold_out_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candidate() {
     let w = bad_world("lane-snapshot-cut-rebuilt");
@@ -105,9 +105,9 @@ fn a_hold_out_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candida
     assert_eq!(fix.len(), 40);
 }
 
-/// A rebuilt candidate that cannot take the fix-up again even hunk by hunk (a hook refuses its message) drops it ON THE LOG, as a
-/// cut does (464 T21): one code-1 `fixed` line, so no later set takes it and its red is read by the rules before it - never the
-/// batch ended with the ejection unmade.
+// A rebuilt candidate that cannot take the fix-up again even hunk by hunk (a hook refuses its message) drops it ON THE LOG, as a
+// cut does (464 T21): one code-1 `fixed` line, so no later set takes it and its red is read by the rules before it - never the
+// batch ended with the ejection unmade.
 #[test]
 fn a_rebuilt_candidate_that_cannot_take_the_fix_up_again_records_its_drop() {
     let w = bad_world("lane-snapshot-rebuilt-dropped");
@@ -136,9 +136,9 @@ fn a_rebuilt_candidate_that_cannot_take_the_fix_up_again_records_its_drop() {
     assert!(!tree_holds(&w, "origin/main", "fixed.txt"));
 }
 
-/// REVIEW f193: one reading's two ejections each rebuilding the candidate. The first cannot take the fix-up again (a hook refuses its
-/// first commit) and drops it, but its code-1 `fixed` line is written only once the reading ends - so the second rebuild, the hook
-/// passing by then, picked it again: the candidate held the fix-up the log records dropped. Now a rebuild after a drop leaves it off.
+// REVIEW f193: one reading's two ejections each rebuilding the candidate. The first cannot take the fix-up again (a hook refuses its
+// first commit) and drops it, but its code-1 `fixed` line is written only once the reading ends - so the second rebuild, the hook
+// passing by then, picked it again: the candidate held the fix-up the log records dropped. Now a rebuild after a drop leaves it off.
 #[test]
 fn a_second_rebuilding_ejection_after_a_drop_does_not_pick_the_fix_up_again() {
     let w = bad_world("lane-snapshot-rebuilt-twice");

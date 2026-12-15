@@ -1,6 +1,6 @@
-//! Feature 451 T07 (FR-004, plan D6): an agent's cost and task in the log - `task` on its Agent dispatch line from the description, else
-//! the prompt's first line; `tok` (`in`, `cached`, `created`, `out`, each `message.id` once), `adv` (the same four of its advisor calls'
-//! own iterations, 451 T69), `ctx` (its last call's context) and `task` (its meta file's description) on each `SubagentStop` line.
+// Feature 451 T07 (FR-004, plan D6): an agent's cost and task in the log - `task` on its Agent dispatch line from the description, else
+// the prompt's first line; `tok` (`in`, `cached`, `created`, `out`, each `message.id` once), `adv` (the same four of its advisor calls'
+// own iterations, 451 T69), `ctx` (its last call's context) and `task` (its meta file's description) on each `SubagentStop` line.
 
 use std::path::Path;
 
@@ -9,23 +9,23 @@ use serde_json::{json, Value};
 use super::super::append;
 use super::{clone, last_line, none, session_files};
 
-/// One assistant row of model call `id`: `input`, `read`, `write` and `out` its usage.
+// One assistant row of model call `id`: `input`, `read`, `write` and `out` its usage.
 fn call(id: &str, input: u64, read: u64, write: u64, out: u64) -> String {
     json!({"type": "assistant", "requestId": format!("req-{id}"), "message": {"id": id, "role": "assistant",
         "usage": {"input_tokens": input, "cache_read_input_tokens": read, "cache_creation_input_tokens": write, "output_tokens": out}}})
     .to_string()
 }
 
-/// The agent's reply: model call `id`'s last row, its content one `text` block.
+// The agent's reply: model call `id`'s last row, its content one `text` block.
 fn reply(id: &str, input: u64, read: u64, write: u64, out: u64, text: &str) -> String {
     let mut row: Value = serde_json::from_str(&call(id, input, read, write, out)).unwrap();
     row["message"]["content"] = json!([{"type": "text", "text": text}]);
     row.to_string()
 }
 
-/// Model call `id` carrying an advisor call, its usage as Claude Code wrote one (451 T69: `agent-a0234478442863bca.jsonl`'s
-/// `msg_011ChAbHEgmj2kXEyQ9QXkyb`, 2026-11-18): `iterations` the builder's own call, the advisor's (its `model` named), and the
-/// builder's own again, the top level the builder's two summed and the advisor's in neither.
+// Model call `id` carrying an advisor call, its usage as Claude Code wrote one (451 T69: `agent-a0234478442863bca.jsonl`'s
+// `msg_011ChAbHEgmj2kXEyQ9QXkyb`, 2026-11-18): `iterations` the builder's own call, the advisor's (its `model` named), and the
+// builder's own again, the top level the builder's two summed and the advisor's in neither.
 fn advised(id: &str) -> String {
     json!({"type": "assistant", "message": {"id": id, "role": "assistant", "model": "claude-opus-5-5", "usage": {
         "input_tokens": 4, "cache_creation_input_tokens": 10940, "cache_read_input_tokens": 50695, "output_tokens": 1852,
@@ -47,15 +47,15 @@ fn write_transcript(d: &Path, aid: &str, rows: &[String]) -> String {
     p.to_string_lossy().into_owned()
 }
 
-/// A stop naming no reply (`last_assistant_message`), so it waits for none: the reply's own tests name one.
+// A stop naming no reply (`last_assistant_message`), so it waits for none: the reply's own tests name one.
 fn stop(cwd: &str, session: &str, aid: &str) -> Value {
     json!({"hook_event_name": "SubagentStop", "cwd": cwd, "transcript_path": session, "agent_id": aid,
         "agent_type": "general-purpose"})
 }
 
-/// A stop waits for its agent's reply to reach the transcript (451 T59): Claude Code writes a transcript's rows on a timer, so the
-/// reply's row is often not yet on disk when `SubagentStop` fires, and lands while the hook runs. Here it lands 60 ms in, the probe's
-/// middle (5.8-89.2 ms).
+// A stop waits for its agent's reply to reach the transcript (451 T59): Claude Code writes a transcript's rows on a timer, so the
+// reply's row is often not yet on disk when `SubagentStop` fires, and lands while the hook runs. Here it lands 60 ms in, the probe's
+// middle (5.8-89.2 ms).
 #[test]
 fn a_stop_waits_for_its_agents_reply_to_reach_the_transcript() {
     use std::io::Write as _;
@@ -84,9 +84,9 @@ fn a_stop_waits_for_its_agents_reply_to_reach_the_transcript() {
     assert_eq!(row["ctx"], json!(1602));
 }
 
-/// The wait's edges (451 T59): a reply already on disk is not waited for, nor one that ends a longer last message (several blocks'
-/// text joined); a reply before the last `user` row answers an earlier prompt, so it is waited for, and a reply that never lands is
-/// waited for no longer than the bound, writing what is on disk. A tool's result longer than the reader's chunk is one row.
+// The wait's edges (451 T59): a reply already on disk is not waited for, nor one that ends a longer last message (several blocks'
+// text joined); a reply before the last `user` row answers an earlier prompt, so it is waited for, and a reply that never lands is
+// waited for no longer than the bound, writing what is on disk. A tool's result longer than the reader's chunk is one row.
 #[test]
 fn a_stop_waits_only_for_a_reply_not_yet_on_disk() {
     use super::super::fields::agent_cost_within;
@@ -136,9 +136,9 @@ fn a_stop_waits_only_for_a_reply_not_yet_on_disk() {
     }
 }
 
-/// A stop's `tok`, `ctx` and `task`: one model call split across three rows (a streamed reply, its last row the whole output) is
-/// counted once; a user row carrying usage (an Agent call's result) and a row that is no JSON are no call; the context is the last
-/// call's.
+// A stop's `tok`, `ctx` and `task`: one model call split across three rows (a streamed reply, its last row the whole output) is
+// counted once; a user row carrying usage (an Agent call's result) and a row that is no JSON are no call; the context is the last
+// call's.
 #[test]
 fn a_stop_carries_its_agents_tokens_context_and_task() {
     let d = clone("cost");
@@ -179,10 +179,10 @@ fn a_stop_carries_its_agents_tokens_context_and_task() {
     assert_eq!(row["tok"]["out"], json!(47));
 }
 
-/// An advisor call's own iteration is booked beside the builder's (451 T69): `tok` stays the top level, the builder's own two
-/// iterations of each call, and `adv` sums the `advisor_message` iterations, each `message.id` once - a streamed call's three rows,
-/// each carrying the same iterations, counted once - where the top level holds none of them. A row merely quoting the type (a reply's
-/// text) holds no advisor call, nor does a `user` row carrying a child's usage.
+// An advisor call's own iteration is booked beside the builder's (451 T69): `tok` stays the top level, the builder's own two
+// iterations of each call, and `adv` sums the `advisor_message` iterations, each `message.id` once - a streamed call's three rows,
+// each carrying the same iterations, counted once - where the top level holds none of them. A row merely quoting the type (a reply's
+// text) holds no advisor call, nor does a `user` row carrying a child's usage.
 #[test]
 fn an_advisor_calls_own_iteration_is_booked_beside_the_builders() {
     let d = clone("cost-advisor");
@@ -218,8 +218,8 @@ fn an_advisor_calls_own_iteration_is_booked_beside_the_builders() {
     assert_eq!(row["ctx"], json!(32_085));
 }
 
-/// A builder with no meta file still has its cost; a stop whose transcript is missing or holds no call writes neither field; a
-/// `SubagentStart` and a main-session `Stop` carry none.
+// A builder with no meta file still has its cost; a stop whose transcript is missing or holds no call writes neither field; a
+// `SubagentStart` and a main-session `Stop` carry none.
 #[test]
 fn a_stop_with_no_meta_or_no_transcript() {
     let d = clone("cost-none");
@@ -252,7 +252,7 @@ fn a_stop_with_no_meta_or_no_transcript() {
     assert!(row.get("tok").is_none(), "{row}");
 }
 
-/// The dispatch's task: its description's `T<n>`, else its prompt's first line's - never a later line's, which quotes other tasks.
+// The dispatch's task: its description's `T<n>`, else its prompt's first line's - never a later line's, which quotes other tasks.
 #[test]
 fn a_dispatch_carries_its_briefs_task() {
     let d = clone("dispatch");

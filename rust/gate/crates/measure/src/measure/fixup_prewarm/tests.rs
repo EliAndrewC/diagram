@@ -1,12 +1,12 @@
-//! `measure fixup-prewarm` (468 T277) over a fixture git common directory, each figure worked by hand below.
+// `measure fixup-prewarm` (468 T277) over a fixture git common directory, each figure worked by hand below.
 
 use super::{cli, read_log, report, Log};
 use l7r_shared::checks::arbiter::epoch_iso;
 use std::path::{Path, PathBuf};
 
-/// The pool's log: r0 briefed before the window; r1 a fix-up on /w/b9 with its `--cover` pre-warm line in the same second, briefed
-/// again later (counted once, by its first), its tree released at 10:40; a build handout on /w/b8 (no fix-up); r2 a fix-up on /w/b8
-/// with no pre-warm line and no release; another tree's release; a line not JSON.
+// The pool's log: r0 briefed before the window; r1 a fix-up on /w/b9 with its `--cover` pre-warm line in the same second, briefed
+// again later (counted once, by its first), its tree released at 10:40; a build handout on /w/b8 (no fix-up); r2 a fix-up on /w/b8
+// with no pre-warm line and no release; another tree's release; a line not JSON.
 const POOL: &str = r#"{"utc":"2026-12-05T08:00:00Z","event":"brief","tree":"/w/b7","kind":"fixup","repair":"r0"}
 {"utc":"2026-12-05T10:00:00Z","event":"prewarm","tree":"/w/b9","detail":"since abc, --cover, log prewarm-r1.log, pid 4"}
 {"utc":"2026-12-05T10:00:00Z","event":"brief","tree":"/w/b9","kind":"fixup","repair":"r1"}
@@ -18,8 +18,8 @@ const POOL: &str = r#"{"utc":"2026-12-05T08:00:00Z","event":"brief","tree":"/w/b
 not json
 "#;
 
-/// r1's pre-warm log: 4 coverage builds moved, red x/a and x/b asked first, x/a and x/b warmed (x/b's test build too, not counted),
-/// x/c's coverage build failed, and it stopped at its ceiling with 1 left.
+// r1's pre-warm log: 4 coverage builds moved, red x/a and x/b asked first, x/a and x/b warmed (x/b's test build too, not counted),
+// x/c's coverage build failed, and it stopped at its ceiling with 1 left.
 const R1_LOG: &str = "prewarm: 3 crate(s) whose build moved since abc
 prewarm: 4 crate(s) whose coverage build moved since abc (no coverage base kept that git can diff from: the test builds' base)
 prewarm: the gate's red crate(s) x/a x/b - their coverage build(s) asked first
@@ -31,7 +31,7 @@ prewarm: x/c - cargo test --no-run --lib (coverage) exited 101; left to the buil
 prewarm: stopped at its ceiling of 900 s (L7R_PREWARM_CEILING) - 0 crate(s) not built, and 1 coverage build(s) not run
 ";
 
-/// A Phase line.
+// A Phase line.
 fn phase(
     clone: &str,
     make: &str,
@@ -48,12 +48,12 @@ fn phase(
     v.to_string()
 }
 
-/// The event logs. In r1's window (10:00 to 10:40) on /w/b9: 4 pre-warm builds (x/a to 10:01:02, x/b twice to 10:03:00, x/c to
-/// 10:03:30) beside a pre-warm's `slot-tell` (not a build); the first coverage run 10:10:00-10:11:00 x/a (1 compiled) and,
-/// 1 s after it, 10:11:01-10:11:31 x/d (2 compiled): 2 lines, 2 crates, 3 compiled, 90 s; its cover-run 10:11:31-10:12:01 x/a beside
-/// 10:11:31-10:11:51 x/d (30 s of wall time, the spans joined);
-/// a later cover-build 10:20:00-10:20:10 (not the first run). Not read: the first run's line again in a second log, a cover-build
-/// of `builder-checks`, one on /w/b8, one after the release, a pre-warm before the brief.
+// The event logs. In r1's window (10:00 to 10:40) on /w/b9: 4 pre-warm builds (x/a to 10:01:02, x/b twice to 10:03:00, x/c to
+// 10:03:30) beside a pre-warm's `slot-tell` (not a build); the first coverage run 10:10:00-10:11:00 x/a (1 compiled) and,
+// 1 s after it, 10:11:01-10:11:31 x/d (2 compiled): 2 lines, 2 crates, 3 compiled, 90 s; its cover-run 10:11:31-10:12:01 x/a beside
+// 10:11:31-10:11:51 x/d (30 s of wall time, the spans joined);
+// a later cover-build 10:20:00-10:20:10 (not the first run). Not read: the first run's line again in a second log, a cover-build
+// of `builder-checks`, one on /w/b8, one after the release, a pre-warm before the brief.
 fn events() -> (String, String) {
     // each row: clone, make, step, t0, t1, its one crate, compiled (`-` none)
     let rows = [
@@ -84,7 +84,7 @@ fn events() -> (String, String) {
     (one.join("\n") + "\n", two.join("\n") + "\n")
 }
 
-/// The fixture common directory under `dir`.
+// The fixture common directory under `dir`.
 fn world(dir: &Path) -> PathBuf {
     let common = dir.join("common");
     std::fs::create_dir_all(common.join("l7r-events")).unwrap();

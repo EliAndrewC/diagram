@@ -1,40 +1,40 @@
-//! ONE FEATURE SET A LIBRARY IN EVERY TEST BUILD (feature 451 T325). The gate builds a crate's tests one manifest a call and the
-//! coverage build with `-p` for the crates that owe it, and cargo unifies features over what one call selects: a feature a
-//! dev-dependency turns on - `testkit` of `core`, `research`, `registry`, `owed` and `archive` - was on in one call and off in the
-//! next, so the library and every crate above it was compiled again under another hash. After a touch of `core` the 28 gate
-//! manifests' test builds ran rustc 75 times for 58 targets (measured 2026-11-26, `docs/records/measurements/2026-11-26/feature-unify/`).
-//!
-//! THE RULE: over the test build of every crate under `rust/` - the crate, what it names in `[dependencies]` and
-//! `[dev-dependencies]`, and what those name in `[dependencies]`, a feature turning on what its `[features]` line lists - a
-//! workspace crate gets the SAME features whichever crate is the root. A root that gets fewer is told the line to add to its
-//! `[dev-dependencies]`; a crate that is the root itself names itself there (`path = "."`), which cargo allows of a
-//! dev-dependency. A production build reads no `[dev-dependencies]`, so the lines change nothing the tools compile in.
-//!
-//! This reads the manifests as cargo's feature resolver (version 2) does for the forms the workspace writes - a path dependency
-//! on one line, `name = { path = "..", features = [".."] }`. What it cannot see (a feature named on the command line, as
-//! `counters` is) it does not judge.
+// ONE FEATURE SET A LIBRARY IN EVERY TEST BUILD (feature 451 T325). The gate builds a crate's tests one manifest a call and the
+// coverage build with `-p` for the crates that owe it, and cargo unifies features over what one call selects: a feature a
+// dev-dependency turns on - `testkit` of `core`, `research`, `registry`, `owed` and `archive` - was on in one call and off in the
+// next, so the library and every crate above it was compiled again under another hash. After a touch of `core` the 28 gate
+// manifests' test builds ran rustc 75 times for 58 targets (measured 2026-11-26, `docs/records/measurements/2026-11-26/feature-unify/`).
+//
+// THE RULE: over the test build of every crate under `rust/` - the crate, what it names in `[dependencies]` and
+// `[dev-dependencies]`, and what those name in `[dependencies]`, a feature turning on what its `[features]` line lists - a
+// workspace crate gets the SAME features whichever crate is the root. A root that gets fewer is told the line to add to its
+// `[dev-dependencies]`; a crate that is the root itself names itself there (`path = "."`), which cargo allows of a
+// dev-dependency. A production build reads no `[dev-dependencies]`, so the lines change nothing the tools compile in.
+//
+// This reads the manifests as cargo's feature resolver (version 2) does for the forms the workspace writes - a path dependency
+// on one line, `name = { path = "..", features = [".."] }`. What it cannot see (a feature named on the command line, as
+// `counters` is) it does not judge.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::{manifests, uncommented};
 
-/// A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are
-/// held to it. `l7r_shared`'s `test-env` makes `env` read a test thread's own map (feature 451 T32, T58): the guard's tests need
-/// it, and a gate crate's tests read the process's environment, so only the guard's family is held to one set.
+// A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are
+// held to it. `l7r_shared`'s `test-env` makes `env` read a test thread's own map (feature 451 T32, T58): the guard's tests need
+// it, and a gate crate's tests read the process's environment, so only the guard's family is held to one set.
 const APART: [(&str, &str, &str); 1] = [("l7r_shared", "test-env", "rust/guard")];
 
-/// What a manifest says of its crate.
+// What a manifest says of its crate.
 #[derive(Default)]
 struct Crate {
     name: String,
-    /// Each feature with what it turns on.
+    // Each feature with what it turns on.
     features: BTreeMap<String, Vec<String>>,
-    /// Each path dependency: its directory, the features named, and whether it is a dev-dependency.
+    // Each path dependency: its directory, the features named, and whether it is a dev-dependency.
     deps: Vec<(String, Vec<String>, bool)>,
 }
 
-/// The quoted words of `list`.
+// The quoted words of `list`.
 fn quoted(list: &str) -> Vec<String> {
     list.split('"')
         .skip(1)
@@ -43,7 +43,7 @@ fn quoted(list: &str) -> Vec<String> {
         .collect()
 }
 
-/// `path` from the directory `dir`, its `.` and `..` resolved.
+// `path` from the directory `dir`, its `.` and `..` resolved.
 fn joined(dir: &str, path: &str) -> String {
     let mut parts: Vec<&str> = dir.split('/').collect();
     for part in path.split('/') {
@@ -58,7 +58,7 @@ fn joined(dir: &str, path: &str) -> String {
     parts.join("/")
 }
 
-/// The directory `to` as a manifest in the directory `from` names it.
+// The directory `to` as a manifest in the directory `from` names it.
 fn relative(from: &str, to: &str) -> String {
     let (a, b): (Vec<&str>, Vec<&str>) = (from.split('/').collect(), to.split('/').collect());
     let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
@@ -70,7 +70,7 @@ fn relative(from: &str, to: &str) -> String {
     parts.join("/")
 }
 
-/// The crate of the manifest `text`, which stands in the directory `dir`.
+// The crate of the manifest `text`, which stands in the directory `dir`.
 fn parse(dir: &str, text: &str) -> Crate {
     let mut out = Crate::default();
     let mut section = "";
@@ -108,7 +108,7 @@ fn parse(dir: &str, text: &str) -> Crate {
     out
 }
 
-/// Every crate under `root/rust`, by its directory.
+// Every crate under `root/rust`, by its directory.
 fn read_all(root: &Path) -> BTreeMap<String, Crate> {
     let mut found = Vec::new();
     manifests(&root.join("rust"), &mut found);
@@ -125,7 +125,7 @@ fn read_all(root: &Path) -> BTreeMap<String, Crate> {
     out
 }
 
-/// The features each crate is compiled with in the test build of the crate at `root`: a dev-dependency counts for the root alone.
+// The features each crate is compiled with in the test build of the crate at `root`: a dev-dependency counts for the root alone.
 fn resolved(crates: &BTreeMap<String, Crate>, root: &str) -> BTreeMap<String, BTreeSet<String>> {
     let mut on: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut walked = BTreeSet::new();
@@ -158,7 +158,7 @@ fn resolved(crates: &BTreeMap<String, Crate>, root: &str) -> BTreeMap<String, BT
     on
 }
 
-/// Each root whose test build compiles a crate with fewer features than another root's does, with the line that mends it.
+// Each root whose test build compiles a crate with fewer features than another root's does, with the line that mends it.
 fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
     let each: Vec<_> = crates.keys().map(|r| (r, resolved(crates, r))).collect();
     let mut most: BTreeMap<&String, BTreeSet<&String>> = BTreeMap::new();
@@ -196,7 +196,7 @@ fn every_test_build_under_rust_compiles_a_library_with_one_feature_set() {
     assert_eq!(problems(&crates), Vec::<String>::new());
 }
 
-/// A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
+// A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
 fn seeded() -> BTreeMap<String, Crate> {
     let low = "[package]\nname = \"low\" # the base\n\n[features]\nkit = []\n";
     let mid = "[package]\nname = \"mid\"\n[features]\nkit = [\"low/kit\", \"more\", \"gone/kit\"]\nmore = []\n[dependencies]\n\

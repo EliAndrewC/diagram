@@ -1,6 +1,6 @@
-//! THE ATTEMPT (feature 461 T14, step 3 of the module's doc; moved out of `run.rs` by 468 T18 at the 1,000-line bar): `make land` run
-//! in the lane's tree over a set - its own attempt file, its `run` line and its `push` line - the gate read as it runs (468 T18,
-//! [`super::stream`]), and a red attempt's refusal read for the road it takes.
+// THE ATTEMPT (feature 461 T14, step 3 of the module's doc; moved out of `run.rs` by 468 T18 at the 1,000-line bar): `make land` run
+// in the lane's tree over a set - its own attempt file, its `run` line and its `push` line - the gate read as it runs (468 T18,
+// [`super::stream`]), and a red attempt's refusal read for the road it takes.
 
 use super::{
     again, attribute, change_of, fixup, gate_lock, git, in_tree, json, log, log_path_in, now_stamp,
@@ -8,7 +8,7 @@ use super::{
     HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS, PUSH_FAILED, TICKS,
 };
 
-/// The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
+// The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
 pub(super) fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
     let mut args = vec!["log", "--no-walk=unsorted", "--format=%s"];
     args.extend(shas.iter().copied());
@@ -19,7 +19,7 @@ pub(super) fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
     )
 }
 
-/// Attempt `n`'s own file of batch `id`, created: its path and two handles on it, the landing's stdout and stderr.
+// Attempt `n`'s own file of batch `id`, created: its path and two handles on it, the landing's stdout and stderr.
 pub(super) fn attempt_file(
     l: &Lane,
     id: &str,
@@ -28,8 +28,8 @@ pub(super) fn attempt_file(
     attempt_named(l, &format!("{id}-{n}.log"))
 }
 
-/// The attempts directory's file `name`, created, as [`attempt_file`] - for a gate whose file is named otherwise (468 T224: the gate
-/// beside a fix-up's check, `snapshot::review::beside_if`).
+// The attempts directory's file `name`, created, as [`attempt_file`] - for a gate whose file is named otherwise (468 T224: the gate
+// beside a fix-up's check, `snapshot::review::beside_if`).
 pub(super) fn attempt_named(
     l: &Lane,
     name: &str,
@@ -42,10 +42,10 @@ pub(super) fn attempt_named(
     Ok((attempt, file, err))
 }
 
-/// Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
-/// failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
-/// record (`attribute`, T15) and handed back for its ejection. `took`: the `n` of the green gate beside the review it stands on, named
-/// on its `run` line (468 T215).
+// Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
+// failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
+// record (`attribute`, T15) and handed back for its ejection. `took`: the `n` of the green gate beside the review it stands on, named
+// on its `run` line (468 T215).
 pub(super) fn land(
     l: &Lane,
     id: &str,
@@ -162,12 +162,12 @@ pub(super) fn land(
     )
 }
 
-/// `make land`'s arguments over `todo`, as step 3 runs it in `tree` (and the snapshot's gated attempt its first pass, 464 T67).
+// `make land`'s arguments over `todo`, as step 3 runs it in `tree` (and the snapshot's gated attempt its first pass, 464 T67).
 pub(super) struct LandArgs {
-    /// The filing feature's spec directory's name: every feature of the set has its spec directory in the tree, asked before
-    /// anything runs; the first is the filing feature.
+    // The filing feature's spec directory's name: every feature of the set has its spec directory in the tree, asked before
+    // anything runs; the first is the filing feature.
     pub(super) spec: String,
-    /// The set holds several features' changes (461 T101).
+    // The set holds several features' changes (461 T101).
     pub(super) mixed: bool,
     pub(super) f_arg: String,
     pub(super) t_arg: String,
@@ -192,7 +192,7 @@ impl LandArgs {
         })
     }
 
-    /// `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
+    // `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
     pub(super) fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
         let spec_dir = format!("specs/{}", self.spec);
         let mut env = vec![
@@ -214,8 +214,8 @@ impl LandArgs {
     }
 }
 
-/// A red attempt's first-pass refusal and its landing's output read for the road it takes (the module's doc, 461 T15, T109): the
-/// runner stopped, a hold's wait, a refusal routed, or a red for its ejection.
+// A red attempt's first-pass refusal and its landing's output read for the road it takes (the module's doc, 461 T15, T109): the
+// runner stopped, a hold's wait, a refusal routed, or a red for its ejection.
 pub(super) fn read_refusal(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -305,8 +305,8 @@ pub(super) fn read_refusal(
     Ok(Attempt::Red(red))
 }
 
-/// The runner stopped with batch `id` open: its own `owed` line, `"stopped": true` so no death line follows it (`wake::dead`), and
-/// the line as the step's error.
+// The runner stopped with batch `id` open: its own `owed` line, `"stopped": true` so no death line follows it (`wake::dead`), and
+// the line as the step's error.
 pub(super) fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
     l.append(
         "owed",

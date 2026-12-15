@@ -1,21 +1,21 @@
-//! THE HOST'S IO REPORTED, NOT DECIDING (470 T119): at 2026-12-05 02:26Z the sampler held the count at 2 on "host io full avg300
-//! over 5% for 10 min (13.6% now)", and 470 T118 measured that the line predicts no slower builder and that a step-down does not
-//! lower it - the io is this container's own lane gate and tier (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`). With the
-//! tiers' knob `host-io-report-only` on, the host's io steps nothing down and holds nothing up; memory, the process slots and a
-//! busy container still step the count down.
+// THE HOST'S IO REPORTED, NOT DECIDING (470 T119): at 2026-12-05 02:26Z the sampler held the count at 2 on "host io full avg300
+// over 5% for 10 min (13.6% now)", and 470 T118 measured that the line predicts no slower builder and that a step-down does not
+// lower it - the io is this container's own lane gate and tier (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`). With the
+// tiers' knob `host-io-report-only` on, the host's io steps nothing down and holds nothing up; memory, the process slots and a
+// busy container still step the count down.
 
 use serde_json::json;
 
 use super::super::{decide_rule, Adjuster, Deciding, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S};
 use l7r_shared::builder_auto;
 
-/// A row with every reading calm but the host's io full avg300, 13.6 (02:26Z's), no pool tree held.
+// A row with every reading calm but the host's io full avg300, 13.6 (02:26Z's), no pool tree held.
 fn row() -> serde_json::Value {
     json!({"held": [], "host": {"io_full": [0.0, 0.0, 13.6]}, "others": [],
         "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}})
 }
 
-/// The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
+// The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
 fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let dir = l7r_shared::tempdir::TempDir::new(name);
     let common = dir.join("git");
@@ -32,8 +32,8 @@ fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::
     (dir, common)
 }
 
-/// The sampler run from a count of 5 (the ceiling) over `HOST_DOWN_S` and a minute, the host's io over its line throughout: what
-/// it said.
+// The sampler run from a count of 5 (the ceiling) over `HOST_DOWN_S` and a minute, the host's io over its line throughout: what
+// it said.
 fn run(common: &std::path::Path) -> Option<String> {
     let end: u64 = 1_796_437_560;
     let mut a = Adjuster::new();
@@ -64,7 +64,7 @@ fn with_the_knob_on_the_host_io_steps_nothing_down() {
     }
 }
 
-/// A sample every reading calls calm but the host's io, over its down line (02:26Z's 13.6).
+// A sample every reading calls calm but the host's io, over its down line (02:26Z's 13.6).
 fn hot(at: u64) -> Seen {
     Seen {
         at,

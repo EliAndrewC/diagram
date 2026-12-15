@@ -1,4 +1,4 @@
-//! A filing in flight set aside for a hand-in and put back (468 T36), its marks read and its lock had (lane-74's fix-up r118).
+// A filing in flight set aside for a hand-in and put back (468 T36), its marks read and its lock had (lane-74's fix-up r118).
 
 use std::path::Path;
 
@@ -10,8 +10,8 @@ fn read(tree: &Path, path: &str) -> String {
     std::fs::read_to_string(tree.join(path)).unwrap_or_default()
 }
 
-/// Two live filings, a stale mark and an unreadable one: each live filing's box and section out of the tree while the hand-in runs,
-/// named, and put back where a filing puts them when it ends; the stale marks removed; a mark whose text is nowhere left alone.
+// Two live filings, a stale mark and an unreadable one: each live filing's box and section out of the tree while the hand-in runs,
+// named, and put back where a filing puts them when it ends; the stale marks removed; a mark whose text is nowhere left alone.
 #[test]
 fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
     let dir = scratch("task-in-flight");
@@ -96,7 +96,7 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
     assert_eq!(read(&tree, "specs/996-w/tasks.md"), "- [ ] T01 new above\n- [ ] T03 three\n      research: rendering\n      folded in: a quote\n- [ ] T04 four\n");
 }
 
-/// A lock that cannot be opened and a mark that cannot be written are errors naming their file.
+// A lock that cannot be opened and a mark that cannot be written are errors naming their file.
 #[test]
 fn an_unopenable_lock_and_an_unwritable_mark_are_errors() {
     let dir = scratch("task-in-flight-errors");
@@ -110,7 +110,7 @@ fn an_unopenable_lock_and_an_unwritable_mark_are_errors() {
     assert!(marked.contains(DIR), "{marked}");
 }
 
-/// Outside git there is no lock and no mark: a hand-in's run sets nothing aside.
+// Outside git there is no lock and no mark: a hand-in's run sets nothing aside.
 #[test]
 fn outside_git_nothing_is_set_aside() {
     let dir = scratch("task-in-flight-no-git");
@@ -118,8 +118,8 @@ fn outside_git_nothing_is_set_aside() {
     assert_eq!(out.said(), "");
 }
 
-/// Beside the live marks: a mark whose text is in no file, one whose spec directory holds neither file (nothing set aside), a stale
-/// mark and an unreadable one. Answers the marks' directory.
+// Beside the live marks: a mark whose text is in no file, one whose spec directory holds neither file (nothing set aside), a stale
+// mark and an unreadable one. Answers the marks' directory.
 fn strays(tree: &Path, one: &Path) -> std::path::PathBuf {
     mark(tree, one, "T09", "- [ ] T09 gone\n", "### T09 gone\n", "").unwrap();
     mark(

@@ -1,4 +1,4 @@
-//! The change's size from git, the full plans' reasons from the run log, and the triage price replayed over a scratch history.
+// The change's size from git, the full plans' reasons from the run log, and the triage price replayed over a scratch history.
 
 use std::path::Path;
 use std::process::Command;
@@ -12,7 +12,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// `git args...` in `dir`, author and committer dated `date`.
+// `git args...` in `dir`, author and committer dated `date`.
 fn git_at(dir: &Path, date: &str, args: &[&str]) -> String {
     let out = Command::new("git")
         .arg("-C")
@@ -27,8 +27,8 @@ fn git_at(dir: &Path, date: &str, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// Everything committed at `date`, and the commit's short id: read from its branch's ref file rather than asked of `rev-parse`
-/// (feature 449 T167: a third of the git calls of a test that commits nine times, against FR-008's tenth of a second).
+// Everything committed at `date`, and the commit's short id: read from its branch's ref file rather than asked of `rev-parse`
+// (feature 449 T167: a third of the git calls of a test that commits nine times, against FR-008's tenth of a second).
 fn commit(dir: &Path, date: &str) -> String {
     git_at(dir, date, &["add", "-A"]);
     git_at(dir, date, &["commit", "-qm", "c", "--allow-empty"]);

@@ -1,6 +1,6 @@
-//! The reap (477 T05): an agent the runner started, alive past its grace after its work is done, ended and logged - TERM first,
-//! KILL a minute on where it ignores it, then nothing more; an agent whose work is not done, or done within its grace, left. Every
-//! process signalled is one the test started itself (fix.md, 468 T190), the real `/proc` read.
+// The reap (477 T05): an agent the runner started, alive past its grace after its work is done, ended and logged - TERM first,
+// KILL a minute on where it ignores it, then nothing more; an agent whose work is not done, or done within its grace, left. Every
+// process signalled is one the test started itself (fix.md, 468 T190), the real `/proc` read.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -17,19 +17,19 @@ use crate::log;
 
 const PROC: &str = "/proc";
 const LATE: &str = "2026-12-06T14:55:00Z";
-/// The stderr line `claude -p` writes within seconds of every start (477 T12, f310: the opening of 235 of the 236 files in
-/// `l7r-lane/agents/` on 2026-12-06).
+// The stderr line `claude -p` writes within seconds of every start (477 T12, f310: the opening of 235 of the 236 files in
+// `l7r-lane/agents/` on 2026-12-06).
 const STARTUP: &str = "Plugin \"frontend-design\" is enabled in project settings but isn't installed. Run /plugin install frontend-design to install it, or disable it in settings.\n";
 
-/// Agent output file `out` as `start_in` leaves it seconds after a start: itself empty, its stderr file beside it holding the
-/// startup line.
+// Agent output file `out` as `start_in` leaves it seconds after a start: itself empty, its stderr file beside it holding the
+// startup line.
 fn started(out: &Path) {
     std::fs::write(out, "").unwrap();
     std::fs::write(crate::dispatch::stderr_of(out), STARTUP).unwrap();
 }
 
-/// A stand-in agent the test started: `script` under `sh` in a group of its own, the batch's marker on it, waited on by a thread;
-/// its group killed when dropped.
+// A stand-in agent the test started: `script` under `sh` in a group of its own, the batch's marker on it, waited on by a thread;
+// its group killed when dropped.
 struct Agent {
     pid: u32,
     batch: String,
@@ -83,8 +83,8 @@ impl Drop for Agent {
     }
 }
 
-/// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
-/// never reads a timeout's own line as unreached (lane-242's r286).
+// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
+// never reads a timeout's own line as unreached (lane-242's r286).
 fn within(done: impl Fn() -> bool) -> bool {
     let start = Instant::now();
     let mut held = false;
@@ -103,14 +103,14 @@ fn lines(entries: &[Value]) -> String {
         .fold(String::new(), |t, l| t + &l.to_string() + "\n")
 }
 
-/// A lane at `root/.git` holding `lane`, its findings `findings`.
+// A lane at `root/.git` holding `lane`, its findings `findings`.
 fn lane_at(root: &Path, lane: &[Value], findings: &[Value]) -> PathBuf {
     put(root, ".git/l7r-lane/lane.jsonl", &lines(lane));
     put(root, ".git/l7r-lane/findings.jsonl", &lines(findings));
     root.join(".git")
 }
 
-/// Batch `id`'s `batch` line and its moved review `owed` line naming `pid` and output `out`.
+// Batch `id`'s `batch` line and its moved review `owed` line naming `pid` and output `out`.
 fn review(id: &str, pid: u32, out: &str) -> [Value; 2] {
     [
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": id, "changes": ["a"]}),
@@ -316,7 +316,7 @@ fn an_agent_still_alive_after_its_kill_is_sent_nothing_more() {
     assert!(a.alive());
 }
 
-/// Batch `id`'s `batch` line, its moved fix-up builder `owed` line for repair `repair` naming `pid` and output `out`, and its `stop`.
+// Batch `id`'s `batch` line, its moved fix-up builder `owed` line for repair `repair` naming `pid` and output `out`, and its `stop`.
 fn ended_builder(id: &str, repair: &str, pid: u32, out: &str) -> [Value; 3] {
     [
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": id, "changes": ["a"]}),

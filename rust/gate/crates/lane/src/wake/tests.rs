@@ -1,6 +1,6 @@
-//! The wake-up (feature 461 T20) on a scratch common directory and a clock of its own: the owed lines past the mark printed once
-//! and the mark moved, the wait blocking until one comes; a dead runner over an open batch said once a death and only after the
-//! grace; the quiet cases - a live runner, no open batch; the command's knobs and its exits.
+// The wake-up (feature 461 T20) on a scratch common directory and a clock of its own: the owed lines past the mark printed once
+// and the mark moved, the wait blocking until one comes; a dead runner over an open batch said once a death and only after the
+// grace; the quiet cases - a live runner, no open batch; the command's knobs and its exits.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -14,18 +14,18 @@ use super::{
 };
 use crate::log::{self, HandIn};
 
-/// The age at which a hold is stale on these tests' clock (461 T152), which starts at 1000 s: a hold placed at the epoch is stale
-/// from the tenth sleep on (1050 s), and one placed in 2026 - ahead of the clock, so zero seconds old - never.
+// The age at which a hold is stale on these tests' clock (461 T152), which starts at 1000 s: a hold placed at the epoch is stale
+// from the tenth sleep on (1050 s), and one placed in 2026 - ahead of the clock, so zero seconds old - never.
 pub(super) const HOLD_S: f64 = 1050.0;
 
-/// The most sleeps a wait of these tests may take on its fake clock (461 T108): 20 times the 50 of the longest wait here, and at
-/// 5 s a poll 83 minutes of the wait's own time, past the stall bound's 45.
+// The most sleeps a wait of these tests may take on its fake clock (461 T108): 20 times the 50 of the longest wait here, and at
+// 5 s a poll 83 minutes of the wait's own time, past the stall bound's 45.
 const SLEEPS: usize = 1000;
 
-/// Each fake sleep's first step, its count given: a wait still asleep past [`SLEEPS`] is red here. WHY (461 T108): a fake sleep
-/// returns at once, so a wait whose line never comes - the code under it wrong, or the stub of a red-first run - spins with no end;
-/// one did for 25 minutes (2026-11-28T00:03Z, the T56 builder's stubbed `unserved`, ended by hand). No wall-clock timeout: it counts
-/// the wait's own polls, so the same run is red at the same sleep on any machine under any load.
+// Each fake sleep's first step, its count given: a wait still asleep past [`SLEEPS`] is red here. WHY (461 T108): a fake sleep
+// returns at once, so a wait whose line never comes - the code under it wrong, or the stub of a red-first run - spins with no end;
+// one did for 25 minutes (2026-11-28T00:03Z, the T56 builder's stubbed `unserved`, ended by hand). No wall-clock timeout: it counts
+// the wait's own polls, so the same run is red at the same sleep on any machine under any load.
 pub(super) fn tick(n: usize) {
     assert!(n <= SLEEPS, "{n} sleeps and no line came");
 }
@@ -38,8 +38,8 @@ fn owed(common: &Path, text: &str) {
     line(common, "owed", &json!({"batch": "461-1", "line": text}));
 }
 
-/// A wait on `common` over a clock that each sleep moves on, the runner `alive` as given, and `at_sleep` run at each sleep with its
-/// count; the lines it returned and the sleeps it took.
+// A wait on `common` over a clock that each sleep moves on, the runner `alive` as given, and `at_sleep` run at each sleep with its
+// count; the lines it returned and the sleeps it took.
 fn run(
     common: &Path,
     alive: bool,
@@ -48,7 +48,7 @@ fn run(
     run_on(common, alive, None, at_sleep)
 }
 
-/// [`run`] with the hand-ins waiting given, as from phase 2's base (461 T56).
+// [`run`] with the hand-ins waiting given, as from phase 2's base (461 T56).
 fn run_on(
     common: &Path,
     alive: bool,
@@ -87,11 +87,11 @@ fn run_on(
     (wait(&w), sleeps.get())
 }
 
-/// A sleep that does nothing more: the first test asserts it was never reached, the dead runner's test reaches it.
+// A sleep that does nothing more: the first test asserts it was never reached, the dead runner's test reaches it.
 fn nothing(_: usize) {}
 
-/// 461 T108: a wait whose line never comes - the code under it wrong, or a stub's - ends red at the fake clock's ceiling, where it
-/// spun on a sleep that returns at once until the run was killed (25 minutes, 2026-11-28T00:03Z).
+// 461 T108: a wait whose line never comes - the code under it wrong, or a stub's - ends red at the fake clock's ceiling, where it
+// spun on a sleep that returns at once until the run was killed (25 minutes, 2026-11-28T00:03Z).
 #[test]
 #[should_panic(expected = "1001 sleeps and no line came")]
 fn a_wait_whose_line_never_comes_ends_red_at_the_fake_clock_s_ceiling() {
@@ -99,7 +99,7 @@ fn a_wait_whose_line_never_comes_ends_red_at_the_fake_clock_s_ceiling() {
     let _ = run(t.path(), false, &nothing);
 }
 
-/// The live runner's wait, which reads the log each tick, ends the same way.
+// The live runner's wait, which reads the log each tick, ends the same way.
 #[test]
 #[should_panic(expected = "1001 sleeps and no line came")]
 fn a_live_wait_whose_line_never_comes_ends_red_too() {
@@ -223,8 +223,8 @@ fn a_red_run_s_own_line_tells_the_death_so_one_red_wakes_once() {
     assert!(!log::read(c).iter().any(|l| l["why"] == DEAD));
 }
 
-/// 464 T67: a runner that stops on an error while the wait runs wakes it, though its own `owed` line was shown first at a prompt
-/// (the mark moved past it) - lane-24's runner stopped at 21:45Z on 2026-11-29 and the wait blocked on; an idle stop stays quiet.
+// 464 T67: a runner that stops on an error while the wait runs wakes it, though its own `owed` line was shown first at a prompt
+// (the mark moved past it) - lane-24's runner stopped at 21:45Z on 2026-11-29 and the wait blocked on; an idle stop stays quiet.
 #[test]
 fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took_its_line() {
     let t = TempDir::new("lane-wake-stopped");
@@ -268,8 +268,8 @@ fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took
     assert!(both && said.contains("make lane"), "{got:?}");
 }
 
-/// 461 T15: a red attempt's ejection owes its line while the runner goes on to the next attempt, so it tells no death - a runner
-/// killed after it leaves the batch open, and that death is said once.
+// 461 T15: a red attempt's ejection owes its line while the runner goes on to the next attempt, so it tells no death - a runner
+// killed after it leaves the batch open, and that death is said once.
 #[test]
 fn an_ejection_s_line_tells_no_death_so_a_runner_killed_after_it_is_said() {
     let t = TempDir::new("lane-wake-ejected");
@@ -425,8 +425,8 @@ fn hand_in(tasks: &str, commit: &str, at: &str) -> HandIn {
     }
 }
 
-/// 461 T56: from phase 2's base every hand-in starts the runner, so a waiting hand-in no runner serves (its start failed) is said
-/// once a hand-in after the grace - a later hand-in whose start fails too said itself - and phase 1's is quiet.
+// 461 T56: from phase 2's base every hand-in starts the runner, so a waiting hand-in no runner serves (its start failed) is said
+// once a hand-in after the grace - a later hand-in whose start fails too said itself - and phase 1's is quiet.
 #[test]
 fn a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base() {
     let t = TempDir::new("lane-wake-unserved");
@@ -521,9 +521,9 @@ pub(super) fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// The command on a real repository: a done ref and its pool line, the clone's `hand-in-base` at `origin` (and at `staged`, 461
-/// T130), no runner - the hand-in said; at `clone` none; a `HAND_IN_BASE=` in the environment refused; read as
-/// `make lane` reads it: none once the lane landed it or `origin/main` holds it, none with no pool log.
+// The command on a real repository: a done ref and its pool line, the clone's `hand-in-base` at `origin` (and at `staged`, 461
+// T130), no runner - the hand-in said; at `clone` none; a `HAND_IN_BASE=` in the environment refused; read as
+// `make lane` reads it: none once the lane landed it or `origin/main` holds it, none with no pool log.
 #[test]
 fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
     let t = TempDir::new("lane-wake-unserved-cli");
@@ -600,9 +600,9 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
     assert!(waiting_on(&common).is_empty());
 }
 
-/// 461 T63: a later hand-in of the task supersedes an earlier one though it has left the lane - its done ref is deleted only when it
-/// is carried or landed, or overwritten by a later hand-in still - so the earlier one, kept on the lane by a stopped batch's line,
-/// waits for nothing: the Stop rule's reading (`l7r_shared::lane_wake`), which this crate's did not share.
+// 461 T63: a later hand-in of the task supersedes an earlier one though it has left the lane - its done ref is deleted only when it
+// is carried or landed, or overwritten by a later hand-in still - so the earlier one, kept on the lane by a stopped batch's line,
+// waits for nothing: the Stop rule's reading (`l7r_shared::lane_wake`), which this crate's did not share.
 #[test]
 fn a_later_hand_in_off_the_lane_still_supersedes_an_earlier_one_on_it() {
     let t = TempDir::new("lane-wake-superseded-off-lane");
@@ -653,8 +653,8 @@ mod info;
 // 470 T114: the pool idle over a handout that would now succeed, and an owed item come due
 mod pool;
 
-/// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, waits as one
-/// under a done ref does, and waits no more once its branch is deleted.
+// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, waits as one
+// under a done ref does, and waits no more once its branch is deleted.
 #[test]
 fn a_hand_in_kept_on_a_task_branch_waits() {
     let t = TempDir::new("lane-wake-task-branch");
@@ -675,7 +675,7 @@ fn a_hand_in_kept_on_a_task_branch_waits() {
     assert!(waiting_on(&common).is_empty());
 }
 
-/// 486 T12 (US4 scenario 4): a supervisor's `gave-up` line wakes the wait once - its words, then nothing more for it.
+// 486 T12 (US4 scenario 4): a supervisor's `gave-up` line wakes the wait once - its words, then nothing more for it.
 #[test]
 fn a_supervisor_s_gave_up_line_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-gave-up");

@@ -1,14 +1,14 @@
-//! `make hamlet SPEC=<path>`: a pool hamlet rolled from its spec by the Rust driver (feature 444 T42), its map and record written
-//! beside the spec as `<name>.driver.svg` and `<name>.driver.json`, and the wall time printed.
-//!
-//! Research:
-//!     the driver's command - NONE: plumbing
+// `make hamlet SPEC=<path>`: a pool hamlet rolled from its spec by the Rust driver (feature 444 T42), its map and record written
+// beside the spec as `<name>.driver.svg` and `<name>.driver.json`, and the wall time printed.
+//
+// Research:
+//     the driver's command - NONE: plumbing
 
 use std::path::Path;
 use std::time::Instant;
 
-/// `hamlet --cohort <first seed> <count> [archetype]`: each seed rolled through the stages, one line a seed, then the refusals counted and
-/// the time taken - the Rust stages' test bed over many seeds (feature 444 T42; the GM 2026-11-07: "focus entirely on our Rust").
+// `hamlet --cohort <first seed> <count> [archetype]`: each seed rolled through the stages, one line a seed, then the refusals counted and
+// the time taken - the Rust stages' test bed over many seeds (feature 444 T42; the GM 2026-11-07: "focus entirely on our Rust").
 fn cohort(first: i64, count: i64, archetype: Option<&str>) {
     let t = Instant::now();
     let mut refused = 0;
@@ -52,13 +52,13 @@ fn cohort(first: i64, count: i64, archetype: Option<&str>) {
     }
 }
 
-/// `hamlet --budget`: the reference hamlet (the deleted `work_budget.py`'s Inashiro) rolled on its seeds at each size, each stage's
-/// counted operations printed one `seed size stage ops` line a roll and stage, then its counters one `... key n` line each, for `make work-budget` to set against
-/// `docs/settings/work-budget.json` (feature 443; the GM 2026-11-07: "focus entirely on our Rust code"). Built with the counters on.
-///
-/// `hamlet --budget polder`: the same seeds as a grid polder (`field_archetype` `polder_grid`, the spec the polder's audits rolled,
-/// feature 444 T29) at 10 and 20 households, the sizes its forms are budgeted at (`docs/settings/work-budget.json`'s `sizes`), each stage named
-/// `<stage>.polder` so its counts never join the comb's: the push's review holds `waterward.polder` by them (feature 449 T224).
+// `hamlet --budget`: the reference hamlet (the deleted `work_budget.py`'s Inashiro) rolled on its seeds at each size, each stage's
+// counted operations printed one `seed size stage ops` line a roll and stage, then its counters one `... key n` line each, for `make work-budget` to set against
+// `docs/settings/work-budget.json` (feature 443; the GM 2026-11-07: "focus entirely on our Rust code"). Built with the counters on.
+//
+// `hamlet --budget polder`: the same seeds as a grid polder (`field_archetype` `polder_grid`, the spec the polder's audits rolled,
+// feature 444 T29) at 10 and 20 households, the sizes its forms are budgeted at (`docs/settings/work-budget.json`'s `sizes`), each stage named
+// `<stage>.polder` so its counts never join the comb's: the push's review holds `waterward.polder` by them (feature 449 T224).
 fn budget(form: Option<&str>) {
     let (sizes, archetype, suffix): (&[u32], &str, &str) = match form {
         Some("polder") => (
@@ -91,7 +91,7 @@ fn budget(form: Option<&str>) {
     }
 }
 
-/// A seed's first failure, or None where it rolls clean: a stage's error, a refusal, or a rule the finished map breaks.
+// A seed's first failure, or None where it rolls clean: a stage's error, a refusal, or a rule the finished map breaks.
 fn verdict(seed: i64, form: &str) -> Option<String> {
     let spec = l7r_phases::driver::cohort_spec(seed, (form != "comb").then_some(form));
     match l7r_phases::driver::roll(&spec) {
@@ -109,12 +109,12 @@ fn verdict(seed: i64, form: &str) -> Option<String> {
     .map(|w| w.chars().take(160).collect::<String>().replace('\n', " "))
 }
 
-/// `hamlet --seeds <pool> <n>`: NO FIXED SEEDS (the GM 2026-11-07: "We should probably avoid fixed seeds because of overfitting ...
-/// If a seed fails then we want to keep testing it until it succeeds, after which point it gets dropped from the fixed pool and when
-/// there are no known bugs then we have no fixed seeds"). Every seed of the pool - one line a seed, `<seed> <form> <its first
-/// failure>` - is rolled again and dropped once it rolls clean; then `n` fresh seeds of each form from a start the clock draws, a
-/// failing one added to the pool. The pool is written back; any failure exits 1. The start is printed, so `make cohort SEED=<start>
-/// N=<n> FIELD=<form>` rolls the same seeds again.
+// `hamlet --seeds <pool> <n>`: NO FIXED SEEDS (the GM 2026-11-07: "We should probably avoid fixed seeds because of overfitting ...
+// If a seed fails then we want to keep testing it until it succeeds, after which point it gets dropped from the fixed pool and when
+// there are no known bugs then we have no fixed seeds"). Every seed of the pool - one line a seed, `<seed> <form> <its first
+// failure>` - is rolled again and dropped once it rolls clean; then `n` fresh seeds of each form from a start the clock draws, a
+// failing one added to the pool. The pool is written back; any failure exits 1. The start is printed, so `make cohort SEED=<start>
+// N=<n> FIELD=<form>` rolls the same seeds again.
 fn seeds(pool: &str, n: i64) {
     let t = Instant::now();
     let text = std::fs::read_to_string(pool).unwrap_or_default();
@@ -147,8 +147,8 @@ fn seeds(pool: &str, n: i64) {
     }
 }
 
-/// `hamlet --check <spec>...` (feature 449 T252, `make maps`' hamlet row): each spec rolled and judged, its problems one line each or its
-/// clean line, nothing written; exit 1 where any has a problem or cannot be read, 2 with no spec named.
+// `hamlet --check <spec>...` (feature 449 T252, `make maps`' hamlet row): each spec rolled and judged, its problems one line each or its
+// clean line, nothing written; exit 1 where any has a problem or cannot be read, 2 with no spec named.
 fn check(specs: &[String]) {
     if specs.is_empty() {
         eprintln!(

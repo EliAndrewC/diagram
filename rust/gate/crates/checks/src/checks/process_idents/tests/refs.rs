@@ -1,7 +1,7 @@
-//! An ident's references, a generated `refs.json` (feature 483 T06, T07; spec US5 scenario 8, FR-017, SC-011; plan D10): `check
-//! process-idents --refs <IDENT>`, `make process-refs IDENT=`, writes each citation of it, each file outside its directory naming
-//! it, and each path and feature and task id its own files name into `docs/process/<IDENT>/refs.json`, a second run writing the
-//! same bytes; the check assembles it afresh and refuses a new-layout ident whose file is missing or differs.
+// An ident's references, a generated `refs.json` (feature 483 T06, T07; spec US5 scenario 8, FR-017, SC-011; plan D10): `check
+// process-idents --refs <IDENT>`, `make process-refs IDENT=`, writes each citation of it, each file outside its directory naming
+// it, and each path and feature and task id its own files name into `docs/process/<IDENT>/refs.json`, a second run writing the
+// same bytes; the check assembles it afresh and refuses a new-layout ident whose file is missing or differs.
 
 use std::process::Command;
 
@@ -197,9 +197,9 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
     );
 }
 
-/// One derived list's case: `NEW_RULE` with a card naming the rule `carries`, its refs.json written; then `elsewhere`, a file
-/// outside its directory changed so `list` moves at the tree, passes, as does `list` edited alone; `list` left out is refused by
-/// name, as is the stored list `names` differing beside the edit, naming `names` alone, and the file's mark edited.
+// One derived list's case: `NEW_RULE` with a card naming the rule `carries`, its refs.json written; then `elsewhere`, a file
+// outside its directory changed so `list` moves at the tree, passes, as does `list` edited alone; `list` left out is refused by
+// name, as is the stored list `names` differing beside the edit, naming `names` alone, and the file's mark edited.
 fn only_a_derived_list_differing_passes(slug: &str, list: &str, elsewhere: (&str, &str)) {
     let root = repo(slug);
     new_ident(&root, "NEW_RULE");
@@ -254,7 +254,7 @@ fn only_a_derived_list_differing_passes(slug: &str, list: &str, elsewhere: (&str
     );
 }
 
-/// The tree's refs.json as `make process-refs` writes it now, `fresh` put back after.
+// The tree's refs.json as `make process-refs` writes it now, `fresh` put back after.
 fn run_refs_text(root: &std::path::Path, file: &std::path::Path, fresh: &str) -> String {
     assert_eq!(run(root, &["--refs", "NEW_RULE"]).code, 0);
     let now = std::fs::read_to_string(file).unwrap();
@@ -262,8 +262,8 @@ fn run_refs_text(root: &std::path::Path, file: &std::path::Path, fresh: &str) ->
     now
 }
 
-/// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moved it at the batch's
-/// combined tree: never compared (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`).
+// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moved it at the batch's
+// combined tree: never compared (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`).
 #[test]
 fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_names_is_refused() {
     only_a_derived_list_differing_passes(
@@ -273,7 +273,7 @@ fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_names_is_r
     );
 }
 
-/// `citations` is read from the citing files outside the ident's directory, as derived as `named_by` (483 T17).
+// `citations` is read from the citing files outside the ident's directory, as derived as `named_by` (483 T17).
 #[test]
 fn a_refs_json_differing_only_in_citations_passes_and_one_differing_in_names_is_refused() {
     only_a_derived_list_differing_passes(
@@ -283,8 +283,8 @@ fn a_refs_json_differing_only_in_citations_passes_and_one_differing_in_names_is_
     );
 }
 
-/// `rules` is every `<IDENT>.<rule>` outside the ident's directory: lane-400 ejected 483 T15 as r456 for it ("refs.json is stale,
-/// its rules differing from what the files say now"), so it is derived and never compared (483 T17).
+// `rules` is every `<IDENT>.<rule>` outside the ident's directory: lane-400 ejected 483 T15 as r456 for it ("refs.json is stale,
+// its rules differing from what the files say now"), so it is derived and never compared (483 T17).
 #[test]
 fn a_refs_json_differing_only_in_rules_passes_and_one_differing_in_names_is_refused() {
     only_a_derived_list_differing_passes(
@@ -328,7 +328,7 @@ fn an_ident_with_no_directory_or_no_ident_exits_2() {
     assert_eq!(run(&root, &["--refs", "A_RULE", "root", "extra"]).code, 2);
 }
 
-/// A file of its own that is no text (a measurement's binary) names nothing, and the rest are read past it.
+// A file of its own that is no text (a measurement's binary) names nothing, and the rest are read past it.
 #[test]
 fn a_file_of_its_own_that_is_no_text_names_nothing() {
     let root = repo("pi-refs-binary");

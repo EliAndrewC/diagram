@@ -1,11 +1,11 @@
-//! The detached loop (`page_session_runner.py`'s `work`, `dispatcher`, `headless_env`, `session_env` and `ledger_rows`, ported by
-//! feature 449 T137): each session in turn; a `then` step's printed briefs join the queue where it stood.
-//!
-//! THE RUN LOG (feature 250, 2026-09-26): one file, held OPEN for the whole queue, with a line as each session starts and ends and `ALL
-//! DONE` last. A caller waits on it with the ordinary backgrounded file-watch, and the liveness check the no-poll guard adds finds the
-//! runner holding it - so the wait ends when the runner does, finished or killed. Before it, a page's sessions left no one file to wait
-//! on, and a wait on `tasks.md` (edited, never held open) was declared dead after two minutes while the sessions ran on. Each line is one
-//! write, as the Python's line-buffered file wrote it.
+// The detached loop (`page_session_runner.py`'s `work`, `dispatcher`, `headless_env`, `session_env` and `ledger_rows`, ported by
+// feature 449 T137): each session in turn; a `then` step's printed briefs join the queue where it stood.
+//
+// THE RUN LOG (feature 250, 2026-09-26): one file, held OPEN for the whole queue, with a line as each session starts and ends and `ALL
+// DONE` last. A caller waits on it with the ordinary backgrounded file-watch, and the liveness check the no-poll guard adds finds the
+// runner holding it - so the wait ends when the runner does, finished or killed. Before it, a page's sessions left no one file to wait
+// on, and a wait on `tasks.md` (edited, never held open) was declared dead after two minutes while the sessions ran on. Each line is one
+// write, as the Python's line-buffered file wrote it.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -20,29 +20,29 @@ use super::watch::{now, projects_dir, returned_file, undelivered, Times, Watch, 
 use super::{admit, brief_feature, git_dir, new_item, Ctx, Stop, KEY_CAP};
 use crate::{basename, brief_load, dirname, py_join, read_lossy, relpath};
 
-/// What the loop reads of its process beside the launch's own.
+// What the loop reads of its process beside the launch's own.
 pub struct Run<'a> {
     pub ctx: &'a Ctx<'a>,
-    /// The process's environment (`os.environ`), which every session's is made from.
+    // The process's environment (`os.environ`), which every session's is made from.
     pub environ: Vec<(String, String)>,
-    /// `$HOME`, under which the transcripts are found.
+    // `$HOME`, under which the transcripts are found.
     pub home: String,
-    /// `/proc`, where a stalled session's processes are found.
+    // `/proc`, where a stalled session's processes are found.
     pub proc: PathBuf,
     pub times: Times,
-    /// The gate binary the queue's end files the tree with (`land --file-pages`, 477 T88): this binary, a stand-in in a test.
+    // The gate binary the queue's end files the tree with (`land --file-pages`, 477 T88): this binary, a stand-in in a test.
     pub gate: PathBuf,
 }
 
-/// The session dispatching this queue into its own tree: `own` (the caller's `CLAUDE_CODE_SESSION_ID`) where it claims `root`, else the
-/// session whose claim on `root` was written last.
-///
-/// WHY (feature 250 D14, 2026-09-26): the clone guard refuses an edit in a clone a LIVE other session claims, and the dispatcher is live,
-/// waiting on the queue - so a queued session was refused whenever the dispatcher's tree was clean. Its id goes to each session as
-/// `L7R_DISPATCHER`, which the guard lets through and nothing else. ...AND THE CALLER FIRST (feature 319, 2026-10-04): every queued
-/// session claims the clone too, so after one queue the newest claim was a FINISHED page session's, not the dispatcher's (claimed once,
-/// hours before). The next queue named that dead session, and its check session was refused every edit by the live dispatcher it was
-/// meant to let through.
+// The session dispatching this queue into its own tree: `own` (the caller's `CLAUDE_CODE_SESSION_ID`) where it claims `root`, else the
+// session whose claim on `root` was written last.
+//
+// WHY (feature 250 D14, 2026-09-26): the clone guard refuses an edit in a clone a LIVE other session claims, and the dispatcher is live,
+// waiting on the queue - so a queued session was refused whenever the dispatcher's tree was clean. Its id goes to each session as
+// `L7R_DISPATCHER`, which the guard lets through and nothing else. ...AND THE CALLER FIRST (feature 319, 2026-10-04): every queued
+// session claims the clone too, so after one queue the newest claim was a FINISHED page session's, not the dispatcher's (claimed once,
+// hours before). The next queue named that dead session, and its check session was refused every edit by the live dispatcher it was
+// meant to let through.
 #[must_use]
 pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
@@ -81,11 +81,11 @@ pub fn dispatcher(root: &str, own: &str) -> String {
         .map_or_else(String::new, |(n, _)| n)
 }
 
-/// The environment a queued session runs in: the dispatcher's, with its id added and its TMUX variables removed.
-///
-/// WHY (2026-09-27): a queued session is headless and has no tab, but it inherited `TMUX`/`TMUX_PANE` from the session that started the
-/// queue, so it registered itself as living in THAT session's tmux pane - and the tab-title hook, finding a pane, retitled the GM's tab
-/// with the queued session's name (`diagram-research`).
+// The environment a queued session runs in: the dispatcher's, with its id added and its TMUX variables removed.
+//
+// WHY (2026-09-27): a queued session is headless and has no tab, but it inherited `TMUX`/`TMUX_PANE` from the session that started the
+// queue, so it registered itself as living in THAT session's tmux pane - and the tab-title hook, finding a pane, retitled the GM's tab
+// with the queued session's name (`diagram-research`).
 #[must_use]
 pub fn headless_env(parent: &[(String, String)], dispatcher_id: &str) -> BTreeMap<String, String> {
     let mut out: BTreeMap<String, String> = parent
@@ -101,7 +101,7 @@ fn field<'v>(item: &'v Value, key: &str) -> &'v str {
     item.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
-/// The queue's environment for one session: its id, its continuation path, and the key cap if it writes.
+// The queue's environment for one session: its id, its continuation path, and the key cap if it writes.
 #[must_use]
 pub fn session_env(
     env: &BTreeMap<String, String>,
@@ -133,11 +133,11 @@ pub fn session_env(
     out
 }
 
-/// Each check pass of the session that ended gets its review-ledger row, filled from the agent's own reply, its acted-on cell naming
-/// the brief's directory (where the session records its checks). Headless sessions wrote none: 343's and 368's owed 124 rows at landing
-/// (2026-10-11), and the push refuses until each pass has one (feature 371). The write is the `reviews` crate's `ledger-owed`, asked in
-/// process where the Python ran the root's `l7r-gate.sh reviews ledger-owed` (feature 449 T83's command, `ask:449-T83-scope`); a root
-/// with no gate of its own (the runner's own tests) writes none, as the Python skipped it, and what the write answers is not read.
+// Each check pass of the session that ended gets its review-ledger row, filled from the agent's own reply, its acted-on cell naming
+// the brief's directory (where the session records its checks). Headless sessions wrote none: 343's and 368's owed 124 rows at landing
+// (2026-10-11), and the push refuses until each pass has one (feature 371). The write is the `reviews` crate's `ledger-owed`, asked in
+// process where the Python ran the root's `l7r-gate.sh reviews ledger-owed` (feature 449 T83's command, `ask:449-T83-scope`); a root
+// with no gate of its own (the runner's own tests) writes none, as the Python skipped it, and what the write answers is not read.
 pub fn ledger_rows(run: &Run, item: &Value) {
     let root = &run.ctx.root;
     if !Path::new(&py_join(
@@ -191,13 +191,13 @@ pub fn ledger_rows(run: &Run, item: &Value) {
     let _ = l7r_gate_reviews::reviews::ledger_passes::cli(&args, &env);
 }
 
-/// A line written to the run log; a failed write is the Python's raise.
+// A line written to the run log; a failed write is the Python's raise.
 fn say(log: &mut File, line: &str) -> Result<(), String> {
     log.write_all(format!("{line}\n").as_bytes())
         .map_err(|e| format!("the run log: {e}"))
 }
 
-/// The exit code as Python's `returncode` gives it: the code, or minus the signal that ended the process.
+// The exit code as Python's `returncode` gives it: the code, or minus the signal that ended the process.
 fn code_of(status: std::process::ExitStatus) -> i32 {
     use std::os::unix::process::ExitStatusExt as _;
     status
@@ -205,7 +205,7 @@ fn code_of(status: std::process::ExitStatus) -> i32 {
         .unwrap_or_else(|| -status.signal().unwrap_or(0))
 }
 
-/// A `then` step run in the root: the briefs it printed, one a line.
+// A `then` step run in the root: the briefs it printed, one a line.
 fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
     let got = std::process::Command::new(script)
         .current_dir(root)
@@ -221,8 +221,8 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
-/// One session run to its end: its attempts, each beside a watch, resumed after a stall at once and after a failure past its wait; with
-/// the queue's stop where a failure names a reset past [`RESET_BOUND`] (474 T03), which is resumed never.
+// One session run to its end: its attempts, each beside a watch, resumed after a stall at once and after a failure past its wait; with
+// the queue's stop where a failure names a reset past [`RESET_BOUND`] (474 T03), which is resumed never.
 fn run_session(
     run: &Run,
     item: &Value,
@@ -326,12 +326,12 @@ fn run_session(
     Ok((rc, None))
 }
 
-/// A page session's `Phase` line (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
-/// each session run to its end - its retries and resumes inside it - is one line through the one writer (`phase_row`), `src:
-/// page-session`, `step` its kind (`write`, a brief that writes, else `check`), `name` its session id; filed by the runner's own
-/// environment (`run.environ`, never the process's), and its make target the detached runner's outermost make (none: the runner is
-/// started detached, so a reader books it by its task, not a holding Bash run). It feeds the task time breakdown (`make task-time`,
-/// 451 T243).
+// A page session's `Phase` line (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
+// each session run to its end - its retries and resumes inside it - is one line through the one writer (`phase_row`), `src:
+// page-session`, `step` its kind (`write`, a brief that writes, else `check`), `name` its session id; filed by the runner's own
+// environment (`run.environ`, never the process's), and its make target the detached runner's outermost make (none: the runner is
+// started detached, so a reader books it by its task, not a holding Bash run). It feeds the task time breakdown (`make task-time`,
+// 451 T243).
 fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
     let step = if super::retry::truthy(item.get("write")) {
         "write"
@@ -361,12 +361,12 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
     let _ = append_row_with(root, None, row, &env);
 }
 
-/// The detached loop over `queue`, its lines in `run_log`, `ALL DONE` last.
-///
-/// # Errors
-///
-/// What the Python raised and ended the queue on (a step that cannot run, a session command that cannot start, a directory or log that
-/// cannot be written): no `ALL DONE` is written after one.
+// The detached loop over `queue`, its lines in `run_log`, `ALL DONE` last.
+//
+// # Errors
+//
+// What the Python raised and ended the queue on (a step that cannot run, a session command that cannot start, a directory or log that
+// cannot be written): no `ALL DONE` is written after one.
 pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     let ctx = run.ctx;
     let mut queue: std::collections::VecDeque<Value> = queue.into();
@@ -466,11 +466,11 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     say(&mut log, "ALL DONE")
 }
 
-/// THE UNITS THE QUEUE'S ARBITER RULINGS CLOSED, ANSWERED AT ITS END (477 T534): the gate's `record record-owed --ruled-since
-/// <its start>` run in the tree before the filing - each unit a round-arbiter ACCEPT ruled during the queue closed answered as `make
-/// record-checked REASON=` answers one, the rest said (`l7r_gate_owed`'s `record/owed/ruled.rs`) - its words one `ruled rc=<code>`
-/// line. WHY: 487's queues 1 and 2 ended with the 4 and 22 units their rulings closed unanswered, so the lane's RECORD GATE refused
-/// the next batch until each was recorded by hand (2026-12-14).
+// THE UNITS THE QUEUE'S ARBITER RULINGS CLOSED, ANSWERED AT ITS END (477 T534): the gate's `record record-owed --ruled-since
+// <its start>` run in the tree before the filing - each unit a round-arbiter ACCEPT ruled during the queue closed answered as `make
+// record-checked REASON=` answers one, the rest said (`l7r_gate_owed`'s `record/owed/ruled.rs`) - its words one `ruled rc=<code>`
+// line. WHY: 487's queues 1 and 2 ended with the 4 and 22 units their rulings closed unanswered, so the lane's RECORD GATE refused
+// the next batch until each was recorded by hand (2026-12-14).
 fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
     let since = format!("{began_at:.3}");
     let args = [
@@ -484,13 +484,13 @@ fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
     say(log, &gate_line(run, &args, "ruled", false))
 }
 
-/// THE QUEUE'S END FILES ITS TREE (477 T88): once its last session has ended, the gate's `land --file-pages` is run in the tree -
-/// its commits filed onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one
-/// `filed rc=<code>` line before `ALL DONE`; a gate that cannot start is said too, and the queue ends either way. WHY: the pages tree
-/// had no road onto `staging` - `make file-staged` refused it as "a linked tree, not the clone" - so 454's 34 research commits sat in
-/// it alone until the coordinator carried them by hand (0f5299d561, 2026-12-07). The end, not a hand filing: no session runs in the
-/// tree then, and a filing moves its checkout. Its call carries `L7R_PAGE_QUEUE_END`, the runner's pid, so the door lets the
-/// queue's own filing through the running mark it refuses a hand filing by (477 T154, `l7r_gate_core::page_queue`).
+// THE QUEUE'S END FILES ITS TREE (477 T88): once its last session has ended, the gate's `land --file-pages` is run in the tree -
+// its commits filed onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one
+// `filed rc=<code>` line before `ALL DONE`; a gate that cannot start is said too, and the queue ends either way. WHY: the pages tree
+// had no road onto `staging` - `make file-staged` refused it as "a linked tree, not the clone" - so 454's 34 research commits sat in
+// it alone until the coordinator carried them by hand (0f5299d561, 2026-12-07). The end, not a hand filing: no session runs in the
+// tree then, and a filing moves its checkout. Its call carries `L7R_PAGE_QUEUE_END`, the runner's pid, so the door lets the
+// queue's own filing through the running mark it refuses a hand filing by (477 T154, `l7r_gate_core::page_queue`).
 fn filed(run: &Run, log: &mut File) -> Result<(), String> {
     say(
         log,
@@ -498,8 +498,8 @@ fn filed(run: &Run, log: &mut File) -> Result<(), String> {
     )
 }
 
-/// The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line; `end` carries
-/// `L7R_PAGE_QUEUE_END`, the runner's pid, so the filing's door lets the queue's own filing through its mark (477 T154).
+// The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line; `end` carries
+// `L7R_PAGE_QUEUE_END`, the runner's pid, so the filing's door lets the queue's own filing through its mark (477 T154).
 fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> String {
     let mut cmd = std::process::Command::new(&run.gate);
     cmd.args(args)

@@ -1,6 +1,6 @@
-//! A claim carried across a port (feature 449 T166, Q10): the map's form, each claim's fate, the carry of the index and the deferred
-//! list, and the push's refusal of a claim on a deleted unit no port carried - on rows built in memory; the commands end to end are
-//! `ports::flow`'s tests.
+// A claim carried across a port (feature 449 T166, Q10): the map's form, each claim's fate, the carry of the index and the deferred
+// list, and the push's refusal of a claim on a deleted unit no port carried - on rows built in memory; the commands end to end are
+// `ports::flow`'s tests.
 
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -17,7 +17,7 @@ use crate::claims::index::{Cur, Index, Row};
 use crate::claims::units::rust_units;
 use crate::record::testkit::put;
 
-/// The page a research claim points to, built from parts so the test holds no pointer of its own.
+// The page a research claim points to, built from parts so the test holds no pointer of its own.
 fn page() -> String {
     ["research", "questions", "0001-gap.html"].join("/")
 }
@@ -26,9 +26,9 @@ fn span_line() -> String {
     format!("span - {}: 12 ft", page())
 }
 
-/// The port: a constant carrying the Python's research claim, a function its NONE claim, one more reading another claim.
+// The port: a constant carrying the Python's research claim, a function its NONE claim, one more reading another claim.
 fn port_src() -> String {
-    format!("/// Research: {}\npub const SPAN: f64 = 12.0;\n/// Research: helper - NONE: plumbing\npub fn helper() {{}}\n/// Research: other - NONE: a different claim\npub fn other() {{}}\n", span_line())
+    format!("// Research: {}\npub const SPAN: f64 = 12.0;\n// Research: helper - NONE: plumbing\npub fn helper() {{}}\n// Research: other - NONE: a different claim\npub fn other() {{}}\n", span_line())
 }
 
 fn cur() -> Cur {
@@ -326,7 +326,7 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
     );
 }
 
-/// The claims round's record keeps a carried row's old key on the row it writes, so the push reads its finding against the Python's.
+// The claims round's record keeps a carried row's old key on the row it writes, so the push reads its finding against the Python's.
 #[test]
 fn the_round_records_a_carried_claim_keeping_its_old_key() {
     let key = "rust/mode_a/src/lib.rs::SPAN#span";
@@ -354,7 +354,7 @@ fn the_round_records_a_carried_claim_keeping_its_old_key() {
 
 const OLD: &str = "l7r/diagram/m.py::OLD";
 const OLD_KEY: &str = "l7r/diagram/m.py::OLD#old ratio";
-/// The finding against the rule: a twin's claim of the same label.
+// The finding against the rule: a twin's claim of the same label.
 const FINDING: &str = "rust/mode_a/src/old.rs::subjects#old ratio";
 
 fn retired_map() -> PortMap {
@@ -374,8 +374,8 @@ fn retired_map() -> PortMap {
     }
 }
 
-/// The merge base's rows of the retired unit, its own claim IN-STEP beside an UNCLAIMED decision on it, and its finding's row at
-/// `finding` reading `verdict` (none where `finding` is `None`).
+// The merge base's rows of the retired unit, its own claim IN-STEP beside an UNCLAIMED decision on it, and its finding's row at
+// `finding` reading `verdict` (none where `finding` is `None`).
 fn retired_base(finding: Option<&str>, verdict: &str) -> Index {
     let mut base = json!({
         OLD_KEY: {"verdict": "IN-STEP", "code": "py", "claim": norm("old ratio - CONVENTION: 3 to 1")},
@@ -499,7 +499,7 @@ fn a_retired_unit_still_in_the_tree_is_refused() {
     assert_eq!(asked, [OLD]);
 }
 
-/// What the push says of the retired claim, its unit gone and `map` read, on the merge base `base`.
+// What the push says of the retired claim, its unit gone and `map` read, on the merge base `base`.
 fn retired_push(base: &Index, map: &PortMap) -> Vec<String> {
     let uids = base_uids(base);
     let texts = HashMap::new();
@@ -606,10 +606,10 @@ fn a_retired_claim_in_step_whose_finding_is_mislabeled_passes_and_its_row_drops(
 const FIXED: &str = "rust/mode_a/src/lib.rs::FIXED#ratio";
 const RATIO: &str = "l7r/diagram/n.py::RATIO#ratio";
 
-/// The ports: a constant carrying a corrected claim (A), and the three units of the first source (B, C).
+// The ports: a constant carrying a corrected claim (A), and the three units of the first source (B, C).
 fn cur_of(extra: &[(&str, &str)]) -> Cur {
     let mut cur = cur();
-    let fixed = "/// Research: ratio - GUESS: no page gives it; the sanctuary may stray 3 ft\npub const FIXED: f64 = 3.0;\n";
+    let fixed = "// Research: ratio - GUESS: no page gives it; the sanctuary may stray 3 ft\npub const FIXED: f64 = 3.0;\n";
     let mut sources = vec![(fixed.to_owned(), "rust/mode_a/src/lib.rs".to_owned())];
     sources.extend(
         extra
@@ -640,7 +640,7 @@ fn relabeled(to: &str) -> Port {
     }
 }
 
-/// The Python row MISLABELED at the merge base, and its correction checked on its port.
+// The Python row MISLABELED at the merge base, and its correction checked on its port.
 fn relabel_index(verdict: &str, checked: bool) -> Index {
     let mut idx = json!({
         RATIO: {"verdict": verdict, "code": "py", "claim": norm("ratio - NONE: an audit tolerance")},
@@ -778,8 +778,8 @@ const NEW_SPAN: &str = "rust/mode_a/src/lib.rs::SPAN#span";
 const NEW_HELPER: &str = "rust/mode_a/src/lib.rs::helper#helper";
 const SPAN: &str = "l7r/diagram/m.py::SPAN#span";
 
-/// The rows of a deleted file `c.py`: one claim carried, a NONE claim its port does not carry, a NONE claim on an unmapped unit, and
-/// (`cited`) a claim citing research on an unmapped unit.
+// The rows of a deleted file `c.py`: one claim carried, a NONE claim its port does not carry, a NONE claim on an unmapped unit, and
+// (`cited`) a claim citing research on an unmapped unit.
 fn left_behind(cited: bool) -> Index {
     let mut idx = json!({
         "l7r/diagram/c.py::SPAN#span": {"verdict": "IN-STEP", "code": "py", "claim": norm(&span_line())},
@@ -796,7 +796,7 @@ fn left_behind(cited: bool) -> Index {
     idx
 }
 
-/// The merge base's text of a row recorded before the index held it: `c.py`'s unmapped `memo`.
+// The merge base's text of a row recorded before the index held it: `c.py`'s unmapped `memo`.
 fn base_text(key: &str) -> Option<String> {
     key.ends_with("c.py::memo#its cache size")
         .then(|| norm("its cache size - NONE: 8"))
@@ -862,7 +862,7 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
     assert_eq!((done.orphaned.len(), done.stuck.len()), (0, 2), "{done:?}");
     // a file still in the tree is no deleted file
     let still = cur_of(&[(
-        "/// Research: kept - NONE: x\npub fn kept() {}\n",
+        "// Research: kept - NONE: x\npub fn kept() {}\n",
         "l7r/diagram/c.py",
     )]);
     let mut idx = left_behind(false);

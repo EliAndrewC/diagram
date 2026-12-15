@@ -1,12 +1,12 @@
-//! A BUILD HALF'S HAND-IN NEVER WAITS SILENTLY (465 T12): 461 T236 (refs/l7r/done/461-T236 1a0adc863f) and T248 (ef56e44934) were
-//! briefed `build-half`, reported the whole task built ("no closing half needed"), and were told `handed in to the lane` - but a
-//! build half's commit is kept off `staging` until its closing half hands in, and none was ever briefed, so neither reached
-//! `staging`, `develop` or main. A build half whose message says it completes its task is a fix's hand-in; any other is told, loudly,
-//! that it waits on its closing half, with that brief; and every done ref whose commit `staging` (or main) lacks is listed.
+// A BUILD HALF'S HAND-IN NEVER WAITS SILENTLY (465 T12): 461 T236 (refs/l7r/done/461-T236 1a0adc863f) and T248 (ef56e44934) were
+// briefed `build-half`, reported the whole task built ("no closing half needed"), and were told `handed in to the lane` - but a
+// build half's commit is kept off `staging` until its closing half hands in, and none was ever briefed, so neither reached
+// `staging`, `develop` or main. A build half whose message says it completes its task is a fix's hand-in; any other is told, loudly,
+// that it waits on its closing half, with that brief; and every done ref whose commit `staging` (or main) lacks is listed.
 
 use super::*;
 
-/// A `brief` line for the tree `tree` held by `holder`, of `kind`.
+// A `brief` line for the tree `tree` held by `holder`, of `kind`.
 fn briefed(root: &Path, tree: &Path, holder: &str, kind: &str) {
     let line = json!({"event": "brief", "tree": tree, "detail": holder, "kind": kind});
     builder_tree::log_in(&common_of(root), &line);
@@ -223,8 +223,8 @@ fn a_build_half_s_branch_across_two_features_names_the_other_s_task_with_its_fea
     );
 }
 
-/// A take-main merge commit in `root`: `staging`'s tip merged with a commit `origin/main` holds (its subject `subject`), as a task
-/// branch's tip stands at its handout's base.
+// A take-main merge commit in `root`: `staging`'s tip merged with a commit `origin/main` holds (its subject `subject`), as a task
+// branch's tip stands at its handout's base.
 fn take_main(root: &Path, tag: &str) -> String {
     let base = git(root, &["rev-parse", "refs/heads/staging"]);
     let tree = git(root, &["rev-parse", "HEAD^{tree}"]);

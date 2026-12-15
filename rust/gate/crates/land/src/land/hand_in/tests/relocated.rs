@@ -1,7 +1,7 @@
-//! RED FIRST (477 T90): a hand-in's conflict resolved by taking the base's side of a file whole, the work's change laid into the
-//! file the base moved that code to - 477 T88's r325 hand-in (2026-12-07), its `land.rs` dispatch arm moved by 477 T89 into
-//! `land/verbs.rs` - was refused "does not hold the applied commit's" the file, with no road but an edit that made the file differ
-//! from the base. `MOVED="<file>=<the file it moved to>"` on the resume names it, and the file is held.
+// RED FIRST (477 T90): a hand-in's conflict resolved by taking the base's side of a file whole, the work's change laid into the
+// file the base moved that code to - 477 T88's r325 hand-in (2026-12-07), its `land.rs` dispatch arm moved by 477 T89 into
+// `land/verbs.rs` - was refused "does not hold the applied commit's" the file, with no road but an edit that made the file differ
+// from the base. `MOVED="<file>=<the file it moved to>"` on the resume names it, and the file is held.
 
 use std::path::Path;
 
@@ -15,7 +15,7 @@ use super::{commit, handed_out, landed, nothing_done, pool, CLONE, DONE};
 const DISPATCH: &str = "fn dispatch(verb: &str) {\n    match verb {\n        \"--a\" => a(),\n        _ => {}\n    }\n}\n";
 const ARM: &str = "        \"--b\" => b(),\n";
 
-/// 9001 T01's hand-in at the clone's HEAD, `MOVED` given as `moved`.
+// 9001 T01's hand-in at the clone's HEAD, `MOVED` given as `moved`.
 fn handed(tree: &Path, moved: &str) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     run(
@@ -27,9 +27,9 @@ fn handed(tree: &Path, moved: &str) -> Reply {
     )
 }
 
-/// The world: the builder adds an arm to `rust/lib.rs`'s dispatch while the base moves the dispatch into `rust/verbs.rs`; the
-/// hand-in stops on `rust/lib.rs`, and the builder resolves it by taking the base's side whole and laying the arm into
-/// `rust/verbs.rs`. The clone's root, the tree and the temp directory holding them.
+// The world: the builder adds an arm to `rust/lib.rs`'s dispatch while the base moves the dispatch into `rust/verbs.rs`; the
+// hand-in stops on `rust/lib.rs`, and the builder resolves it by taking the base's side whole and laying the arm into
+// `rust/verbs.rs`. The clone's root, the tree and the temp directory holding them.
 fn moved_world(
     tag: &str,
 ) -> (

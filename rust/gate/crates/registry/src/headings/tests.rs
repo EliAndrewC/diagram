@@ -1,9 +1,9 @@
-//! The entry-headings check, its self-test and the audit's list of silences (feature 449 T149; the words `check-entry-headings.py`'s).
-//! Every pointer a case must not resolve is built from parts, so the research-pointer check reads no fixture here.
+// The entry-headings check, its self-test and the audit's list of silences (feature 449 T149; the words `check-entry-headings.py`'s).
+// Every pointer a case must not resolve is built from parts, so the research-pointer check reads no fixture here.
 
 use super::{broken, cli, silent_listing, unresolved};
 
-/// The reply alone; whether it is recorded is held by the cases that name it.
+// The reply alone; whether it is recorded is held by the cases that name it.
 fn cli_(args: &[String], root: &std::path::Path) -> l7r_gate_core::Reply {
     cli(args, root).0
 }
@@ -20,7 +20,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A tree holding both registries, every kind written from `entry`: the check reads the Mode A kinds too (feature 449 T164).
+// A tree holding both registries, every kind written from `entry`: the check reads the Mode A kinds too (feature 449 T164).
 fn engine(tag: &str, entry: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch(tag);
     crate::testkit::modals(&root, entry);
@@ -92,9 +92,9 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
     assert!(silent_listing(&good).is_err());
 }
 
-/// A Mode A kind is checked as a hamlet kind is (feature 449 T164: the Python read the hamlet's `CLASSES` alone): one sheet kind's broken
-/// `Entry:` is named `sheet/<slug>`, apart from the hamlet kind of the same key (named by its bare key, as before), and a sheet kind's
-/// declared silence passes in a block of its own.
+// A Mode A kind is checked as a hamlet kind is (feature 449 T164: the Python read the hamlet's `CLASSES` alone): one sheet kind's broken
+// `Entry:` is named `sheet/<slug>`, apart from the hamlet kind of the same key (named by its bare key, as before), and a sheet kind's
+// declared silence passes in a block of its own.
 #[test]
 fn a_sheet_kind_is_checked_and_named_apart_from_the_hamlet_kind_of_its_key() {
     let root = engine("registry-sheet", &real_page());

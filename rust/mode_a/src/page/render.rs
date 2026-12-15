@@ -1,13 +1,13 @@
-//! The whole page as one string (`page.render_page`, `write_html`, `raster_wanted`, features 134, 156, 200, 208, 222, 262, 297, 319;
-//! ported by feature 449 T150).
-//!
-//! THE OFF-MAP INK IS DROPPED FIRST (feature 200, FR-001): invisible by construction. THE PICTURE AND THE ID MAP RENDER WHILE THE DATA IS
-//! BUILT (features 222, 297): each a resvg process this one waits on. A HAMLET'S FEATURE MODALS ARE THE SAME ON EVERY MAP (feature 319,
-//! plan D10): its notes' features and the per-map sentences go on the title card. NO HEADER ON THE PAGE (the GM, 2026-08-28: "we can get
-//! rid of the entire header").
-//!
-//! Research:
-//!     the page's assembly - NONE: the page's parts put together in their order, each part's decisions claimed where it is made
+// The whole page as one string (`page.render_page`, `write_html`, `raster_wanted`, features 134, 156, 200, 208, 222, 262, 297, 319;
+// ported by feature 449 T150).
+//
+// THE OFF-MAP INK IS DROPPED FIRST (feature 200, FR-001): invisible by construction. THE PICTURE AND THE ID MAP RENDER WHILE THE DATA IS
+// BUILT (features 222, 297): each a resvg process this one waits on. A HAMLET'S FEATURE MODALS ARE THE SAME ON EVERY MAP (feature 319,
+// plan D10): its notes' features and the per-map sentences go on the title card. NO HEADER ON THE PAGE (the GM, 2026-08-28: "we can get
+// rid of the entire header").
+//
+// Research:
+//     the page's assembly - NONE: the page's parts put together in their order, each part's decisions claimed where it is made
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
@@ -28,8 +28,8 @@ use crate::py::fmt_g;
 use crate::raster::{self, Host, IdMap, Viewbox};
 use crate::tags::{ClsTag, PLACE};
 
-/// What one page is written from: the drawn strings and their tags, the tab's title, the map's record and manifest where it has them, its
-/// notes, whether it gets its picture, its vocabulary, and (a Mode A sheet's) the kinds each string is a part of.
+// What one page is written from: the drawn strings and their tags, the tab's title, the map's record and manifest where it has them, its
+// notes, whether it gets its picture, its vocabulary, and (a Mode A sheet's) the kinds each string is a part of.
 pub struct Page<'a> {
     pub strings: Vec<String>,
     pub tags: Vec<ClsTag>,
@@ -42,13 +42,13 @@ pub struct Page<'a> {
     pub within: Option<&'a [Vec<String>]>,
 }
 
-/// Whether the page gets its picture: asked for (the render condition, feature 208) AND a viewBox to render.
+// Whether the page gets its picture: asked for (the render condition, feature 208) AND a viewBox to render.
 #[must_use]
 pub fn raster_wanted(with_raster: bool, vb: Option<Viewbox>) -> bool {
     with_raster && vb.is_some()
 }
 
-/// `zip(a, b, strict=True)`'s refusal of two lists of different lengths.
+// `zip(a, b, strict=True)`'s refusal of two lists of different lengths.
 fn strict(a: usize, b: usize) -> Result<(), Error> {
     match a.cmp(&b) {
         std::cmp::Ordering::Equal => Ok(()),
@@ -63,10 +63,10 @@ fn strict(a: usize, b: usize) -> Result<(), Error> {
     }
 }
 
-/// The per-map sentences on a hamlet's card and the defaults a non-hamlet's classes take where its notes say nothing (spec FR-021,
-/// features 261, 291).
-///
-/// Research: a class's map default - CONVENTION: a lane's destination, a windbreak's side and a farmstead grove's sides filled only where the notes say nothing, never on a hamlet's modals (spec FR-021, features 261, 291, 319)
+// The per-map sentences on a hamlet's card and the defaults a non-hamlet's classes take where its notes say nothing (spec FR-021,
+// features 261, 291).
+//
+// Research: a class's map default - CONVENTION: a lane's destination, a windbreak's side and a farmstead grove's sides filled only where the notes say nothing, never on a hamlet's modals (spec FR-021, features 261, 291, 319)
 fn defaults(
     data: &mut Map<String, Value>,
     meta: &Map<String, Value>,
@@ -94,10 +94,10 @@ fn defaults(
     }
 }
 
-/// The title card's choices and facts on a hamlet (plan D10): each choice the map made, its modal's entry riding in the data; then this
-/// settlement's own sentences.
-///
-/// Research: the hamlet's title card - CONVENTION: its choices, each value a modal, then its own facts (feature 319, plan D10)
+// The title card's choices and facts on a hamlet (plan D10): each choice the map made, its modal's entry riding in the data; then this
+// settlement's own sentences.
+//
+// Research: the hamlet's title card - CONVENTION: its choices, each value a modal, then its own facts (feature 319, plan D10)
 fn hamlet_card(
     tree: &Path,
     data: &mut Map<String, Value>,
@@ -137,9 +137,9 @@ fn hamlet_card(
     Ok(())
 }
 
-/// The fixed parts of the page around its map and its data.
-///
-/// Research: the modal's tabs - CONVENTION: About, Guesses, Depiction and References in one dialog of one size (the GM 2026-10-03, 2026-10-04)
+// The fixed parts of the page around its map and its data.
+//
+// Research: the modal's tabs - CONVENTION: About, Guesses, Depiction and References in one dialog of one size (the GM 2026-10-03, 2026-10-04)
 const DIALOG: &str = concat!(
     "<nav id=\"zoom\" aria-label=\"zoom\"><button type=\"button\" data-z=\"in\" title=\"zoom in (+)\">+</button>",
     "<button type=\"button\" data-z=\"out\" title=\"zoom out (-)\">-</button>",
@@ -164,10 +164,10 @@ const DIALOG: &str = concat!(
     "<div id=\"tip\" role=\"tooltip\" hidden></div>\n",
 );
 
-/// The picture and the id map, rendered at once while `build` runs on this thread (features 222, 297).
+// The picture and the id map, rendered at once while `build` runs on this thread (features 222, 297).
 type Raster = (Vec<u8>, IdMap);
 
-/// The two renders run on their own threads, each result set once; a render thread that panicked is the scope's panic, carried here.
+// The two renders run on their own threads, each result set once; a render thread that panicked is the scope's panic, carried here.
 fn rendered_beside<T>(
     host: &Host,
     picture_doc: Option<String>,
@@ -200,12 +200,12 @@ fn rendered_beside<T>(
     Ok((data, Some((pic, id))))
 }
 
-/// The whole page as one string (`page.render_page`); `tree` the repository its assets, record and vocabulary are read from.
-///
-/// # Errors
-/// What the Python raised: a figure its `float()` refused, a malformed modal condition, the assets unreadable, a render that failed.
-///
-/// Research: the page's assembly - CONVENTION: the off-map ink dropped (invisible, feature 200), a hamlet's per-map facts on its title card so its modals are the same on every map (feature 319, plan D10), and no header (the GM 2026-08-28)
+// The whole page as one string (`page.render_page`); `tree` the repository its assets, record and vocabulary are read from.
+//
+// # Errors
+// What the Python raised: a figure its `float()` refused, a malformed modal condition, the assets unreadable, a render that failed.
+//
+// Research: the page's assembly - CONVENTION: the off-map ink dropped (invisible, feature 200), a hamlet's per-map facts on its title card so its modals are the same on every map (feature 319, plan D10), and no header (the GM 2026-08-28)
 pub fn render_page(tree: &Path, host: &Host, p: &Page<'_>) -> Result<String, Error> {
     let empty = Map::new();
     let meta = p.meta.unwrap_or(&empty);
@@ -291,11 +291,11 @@ pub fn render_page(tree: &Path, host: &Host, p: &Page<'_>) -> Result<String, Err
     document(tree, p.name, &svg, &blob)
 }
 
-/// The raster's payload and the page's map with the picture's image above the sheet (`render_page`'s, feature 200): `"r": 0` and the map
-/// as it was where no picture was drawn. The image rides below the first class group, with no href: `page.js` sets it, so its `load`
-/// cannot fire before anyone listens (FR-016).
-///
-/// Research: the picture's place - CONVENTION: the image above the sheet and below the first class group (feature 200)
+// The raster's payload and the page's map with the picture's image above the sheet (`render_page`'s, feature 200): `"r": 0` and the map
+// as it was where no picture was drawn. The image rides below the first class group, with no href: `page.js` sets it, so its `load`
+// cannot fire before anyone listens (FR-016).
+//
+// Research: the picture's place - CONVENTION: the image above the sheet and below the first class group (feature 200)
 fn with_raster(raster_out: Option<Raster>, vb: Option<Viewbox>, svg: String) -> (Value, String) {
     let mut payload = json!({"r": 0});
     let mut svg = svg;
@@ -324,7 +324,7 @@ fn with_raster(raster_out: Option<Raster>, vb: Option<Viewbox>, svg: String) -> 
     (payload, svg)
 }
 
-/// The page around its map and its data: the CSS and the script inlined, the title escaped (`render_page`'s return).
+// The page around its map and its data: the CSS and the script inlined, the title escaped (`render_page`'s return).
 fn document(tree: &Path, name: &str, svg: &str, blob: &str) -> Result<String, Error> {
     let (css, js) = (asset(tree, "page.css")?, asset(tree, "page.js")?);
     Ok(format!(
@@ -335,11 +335,11 @@ fn document(tree: &Path, name: &str, svg: &str, blob: &str) -> Result<String, Er
     ))
 }
 
-/// `<base>.html` beside the map's other outputs (`page.write_html`): the map's `<base>.notes.md` read from the output path alone, so a
-/// stale or foreign notes file is never picked up.
-///
-/// # Errors
-/// [`render_page`]'s, or the file unwritable.
+// `<base>.html` beside the map's other outputs (`page.write_html`): the map's `<base>.notes.md` read from the output path alone, so a
+// stale or foreign notes file is never picked up.
+//
+// # Errors
+// [`render_page`]'s, or the file unwritable.
 pub fn write_html(tree: &Path, host: &Host, path: &Path, p: Page<'_>) -> Result<(), Error> {
     let text = path.to_string_lossy();
     let notes = text
@@ -348,12 +348,12 @@ pub fn write_html(tree: &Path, host: &Host, path: &Path, p: Page<'_>) -> Result<
     write_html_beside(tree, host, path, notes.as_deref(), p)
 }
 
-/// The page written at `path`, the map's notes read from `notes` (none: no notes): what [`write_html`] does with the notes beside the
-/// page, and what a sheet drawn into another folder asks with the notes beside its source (`--out`, feature 449 T221: the generation
-/// cache draws a sheet into its entry's staging folder, the map's notes staying in the map's folder).
-///
-/// # Errors
-/// [`render_page`]'s, or the file unwritable.
+// The page written at `path`, the map's notes read from `notes` (none: no notes): what [`write_html`] does with the notes beside the
+// page, and what a sheet drawn into another folder asks with the notes beside its source (`--out`, feature 449 T221: the generation
+// cache draws a sheet into its entry's staging folder, the map's notes staying in the map's folder).
+//
+// # Errors
+// [`render_page`]'s, or the file unwritable.
 pub fn write_html_beside(
     tree: &Path,
     host: &Host,

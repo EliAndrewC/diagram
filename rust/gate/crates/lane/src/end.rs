@@ -1,28 +1,28 @@
-//! `make lane-end BATCH= REASON=` (feature 464 T44): the verb that ENDS AN OPEN BATCH, nothing landed and nothing ejected. Why it
-//! exists: a snapshot batch's resume reruns the tip it last froze (`runner::run::snapshot::again`), so a red its one fix-up cannot
-//! answer - lane-13's duplicate task row from the session's hand carries, 2026-11-29 - stops the runner on every start, and the round
-//! arbiter's ruling `ask:lane-13-t25` ("End batch lane-13 and eject nothing") had no command to carry it out.
-//!
-//! What it writes is what the runner's own end writes (`runner::run::landed_line`, shared with `ended_batch`): one `landed` line,
-//! `landed` empty, `ejected` the changes the batch's own `eject` lines had already ejected (none on lane-13), its runs and minutes,
-//! and an `ended` object (`by`, `reason`, `ruling`); then ONE `owed` line. So every reader of the lane's log reads the batch ended:
-//! `state_of` maps `landed` to `Landed`, the batch is no longer `open()` (Recovery resumes nothing), each hand-in it held is neither
-//! landed nor ejected nor in an open batch and so reads `waiting` again, and its fix-up's repair entry, open only while the batch
-//! awaits its fix-up, closes. The candidate's ref `refs/l7r/batch/<id>` is deleted, as the runner's end deletes it; the done refs
-//! are kept - the hand-ins wait. Develop's next snapshot then forms a new batch (`snapshot::step`), with whatever fix has reached
-//! develop by then.
-//!
-//! REFUSED, nothing written: without a batch or a reason of two words or more (exit 2); a reason naming no round arbiter's trigger
-//! (`ask:<...>`, exit 2) - a batch is ended only on a ruling, never as a session's shortcut past a red; a trigger no
-//! `specs/*/arbiter.jsonl` row holds with a ruling, read in the tree the verb runs in and in the coordinator's tree (the clone today), where the arbiter
-//! records it uncommitted (exit 1); a ruling whose row does not name the batch (exit 1: the wrong trigger named); a live runner (exit 1: it
-//! would resume the batch under the line) - the runner's lock is TAKEN, not probed, and held until both lines are written and the ref
-//! deleted, so no runner starts in between; a batch the log has none of, or one not open (exit 1).
-//!
-//! ITS FIX-UP IS NOT LOST WITH THE REF (464 T69 (4), [`carry`]): one that arrived is carried onto `staging` at `hand-in-base`
-//! `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line; one whose carry stopped and was filed as an
-//! integrate repair has its own entry answered moot by that filing, its done refs parked (477 T127: lane-280's r331, left beside
-//! r333 for a hand `make repair-moot`).
+// `make lane-end BATCH= REASON=` (feature 464 T44): the verb that ENDS AN OPEN BATCH, nothing landed and nothing ejected. Why it
+// exists: a snapshot batch's resume reruns the tip it last froze (`runner::run::snapshot::again`), so a red its one fix-up cannot
+// answer - lane-13's duplicate task row from the session's hand carries, 2026-11-29 - stops the runner on every start, and the round
+// arbiter's ruling `ask:lane-13-t25` ("End batch lane-13 and eject nothing") had no command to carry it out.
+//
+// What it writes is what the runner's own end writes (`runner::run::landed_line`, shared with `ended_batch`): one `landed` line,
+// `landed` empty, `ejected` the changes the batch's own `eject` lines had already ejected (none on lane-13), its runs and minutes,
+// and an `ended` object (`by`, `reason`, `ruling`); then ONE `owed` line. So every reader of the lane's log reads the batch ended:
+// `state_of` maps `landed` to `Landed`, the batch is no longer `open()` (Recovery resumes nothing), each hand-in it held is neither
+// landed nor ejected nor in an open batch and so reads `waiting` again, and its fix-up's repair entry, open only while the batch
+// awaits its fix-up, closes. The candidate's ref `refs/l7r/batch/<id>` is deleted, as the runner's end deletes it; the done refs
+// are kept - the hand-ins wait. Develop's next snapshot then forms a new batch (`snapshot::step`), with whatever fix has reached
+// develop by then.
+//
+// REFUSED, nothing written: without a batch or a reason of two words or more (exit 2); a reason naming no round arbiter's trigger
+// (`ask:<...>`, exit 2) - a batch is ended only on a ruling, never as a session's shortcut past a red; a trigger no
+// `specs/*/arbiter.jsonl` row holds with a ruling, read in the tree the verb runs in and in the coordinator's tree (the clone today), where the arbiter
+// records it uncommitted (exit 1); a ruling whose row does not name the batch (exit 1: the wrong trigger named); a live runner (exit 1: it
+// would resume the batch under the line) - the runner's lock is TAKEN, not probed, and held until both lines are written and the ref
+// deleted, so no runner starts in between; a batch the log has none of, or one not open (exit 1).
+//
+// ITS FIX-UP IS NOT LOST WITH THE REF (464 T69 (4), [`carry`]): one that arrived is carried onto `staging` at `hand-in-base`
+// `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line; one whose carry stopped and was filed as an
+// integrate repair has its own entry answered moot by that filing, its done refs parked (477 T127: lane-280's r331, left beside
+// r333 for a hand `make repair-moot`).
 
 use std::path::{Path, PathBuf};
 
@@ -44,7 +44,7 @@ fn refuse(stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The first `ask:<trigger>` the reason names, its surrounding punctuation dropped.
+// The first `ask:<trigger>` the reason names, its surrounding punctuation dropped.
 fn trigger_of(reason: &str) -> Option<String> {
     reason.split_whitespace().find_map(|w| {
         let at = w.find("ask:")?;
@@ -53,7 +53,7 @@ fn trigger_of(reason: &str) -> Option<String> {
     })
 }
 
-/// Whether `text` names `id` as a whole name: `lane-13` in `lane-13's`, never in `lane-130`.
+// Whether `text` names `id` as a whole name: `lane-13` in `lane-13's`, never in `lane-130`.
 pub(crate) fn names_batch(text: &str, id: &str) -> bool {
     text.match_indices(id).any(|(i, _)| {
         let before = text[..i].chars().next_back();
@@ -63,9 +63,9 @@ pub(crate) fn names_batch(text: &str, id: &str) -> bool {
     })
 }
 
-/// The trees whose `specs/*/arbiter.jsonl` are read: the one the verb runs in, then the coordinator's tree, where the arbiter records a
-/// ruling uncommitted (the layout resolver's: today's clone, `/diagram/.worktrees/coordinator` in the develop branch layout, never
-/// the main checkout; 463 T068), once each.
+// The trees whose `specs/*/arbiter.jsonl` are read: the one the verb runs in, then the coordinator's tree, where the arbiter records a
+// ruling uncommitted (the layout resolver's: today's clone, `/diagram/.worktrees/coordinator` in the develop branch layout, never
+// the main checkout; 463 T068), once each.
 pub(crate) fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
     let top = crate::lane::git(cwd, &["rev-parse", "--show-toplevel"])
         .map_or_else(|| cwd.to_path_buf(), |t| PathBuf::from(t.trim()));
@@ -77,7 +77,7 @@ pub(crate) fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// The row of the ruling on `trigger`, from the first of `roots` that records one.
+// The row of the ruling on `trigger`, from the first of `roots` that records one.
 pub(crate) fn ruling(roots: &[PathBuf], trigger: &str) -> Option<Value> {
     roots
         .iter()
@@ -86,7 +86,7 @@ pub(crate) fn ruling(roots: &[PathBuf], trigger: &str) -> Option<Value> {
         .find(|row| row["ruling"].as_str().is_some_and(|r| !r.trim().is_empty()))
 }
 
-/// `make lane-end`: batch `batch` of the lane under `common` ended on `reason`, run from `cwd` (the module's doc).
+// `make lane-end`: batch `batch` of the lane under `common` ended on `reason`, run from `cwd` (the module's doc).
 #[must_use]
 pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>) -> Reply {
     let id = batch.map(str::trim).unwrap_or_default();
@@ -127,7 +127,7 @@ pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>)
     said
 }
 
-/// The open batch `id` ended, the runner's lock held by the caller: the log read, the batch found open, its lines written.
+// The open batch `id` ended, the runner's lock held by the caller: the log read, the batch found open, its lines written.
 fn ended(common: &Path, id: &str, reason: &str, trigger: &str) -> Reply {
     let lane = log::read(common);
     let Some(b) = log::batches(&lane).into_iter().rev().find(|b| b.id == id) else {
@@ -152,7 +152,7 @@ fn ended(common: &Path, id: &str, reason: &str, trigger: &str) -> Reply {
     }
 }
 
-/// The batch `b`'s `landed` and `owed` lines written and its candidate's ref deleted; the `owed` line's words.
+// The batch `b`'s `landed` and `owed` lines written and its candidate's ref deleted; the `owed` line's words.
 fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<String, String> {
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
     let (mut line, ejected, minutes, runs) = runner::run::landed_line(&b.lines, &b.id, &[], runs);

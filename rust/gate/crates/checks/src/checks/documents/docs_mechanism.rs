@@ -1,12 +1,12 @@
-//! The operative documents must describe the coverage mechanism the tree ACTUALLY has - the port of
-//! `tests/tooling/test_docs_match_the_mechanism.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
-//!
-//! WHY THIS EXISTS, and it is not a style rule. Feature 174 spent SIX consecutive `spec-fidelity` rounds on one failure: an item settled
-//! in the spec while a sentence asserting the old state stood in a document a session reads before acting. Two of them were ACTIVELY
-//! WRONG - `CLAUDE.md` and the settlements index each told a reader the floor is `fail_under = 100` in `[tool.coverage.report]`, and a
-//! session acting on that would put it where `pytest-cov` reads it: the global floor would then fire on every partial run and the
-//! deliberate ordering - the floor runs LAST, so a run's own failures are reported before the coverage table - would be destroyed. Twelve
-//! rounds of prose review did not end the class; the check does, because it asks the CONFIG rather than the prose.
+// The operative documents must describe the coverage mechanism the tree ACTUALLY has - the port of
+// `tests/tooling/test_docs_match_the_mechanism.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
+//
+// WHY THIS EXISTS, and it is not a style rule. Feature 174 spent SIX consecutive `spec-fidelity` rounds on one failure: an item settled
+// in the spec while a sentence asserting the old state stood in a document a session reads before acting. Two of them were ACTIVELY
+// WRONG - `CLAUDE.md` and the settlements index each told a reader the floor is `fail_under = 100` in `[tool.coverage.report]`, and a
+// session acting on that would put it where `pytest-cov` reads it: the global floor would then fire on every partial run and the
+// deliberate ordering - the floor runs LAST, so a run's own failures are reported before the coverage table - would be destroyed. Twelve
+// rounds of prose review did not end the class; the check does, because it asks the CONFIG rather than the prose.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ use l7r_shared::speckit::splitlines;
 
 use super::{files_in, files_under, re, read, rel, root};
 
-/// The files a session reads before it acts. A doc not listed here is free to be a historical record; these are the ones that instruct.
+// The files a session reads before it acts. A doc not listed here is free to be a historical record; these are the ones that instruct.
 const OPERATIVE: [&str; 9] = [
     "CLAUDE.md",
     ".specify/memory/constitution.md",
@@ -28,8 +28,8 @@ const OPERATIVE: [&str; 9] = [
     "docs/guidance/maps/migration-plan.md",
 ];
 
-/// A moved or renamed document must be re-pointed here, not silently skipped (feature 329: the usage document moved and the list went
-/// on naming the old file, so its check quietly checked nothing).
+// A moved or renamed document must be re-pointed here, not silently skipped (feature 329: the usage document moved and the list went
+// on naming the old file, so its check quietly checked nothing).
 fn missing(root: &Path) -> Vec<String> {
     OPERATIVE
         .iter()
@@ -38,9 +38,9 @@ fn missing(root: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Each OPERATIVE document that exists, followed by the `.md` parts a split left beside it under `<stem>/` (484 T35: a document over
-/// the 20,000-byte bar keeps its path as a head naming its parts, so its text is read there, and a check reading the head alone would
-/// pass a sentence moved into a part unseen).
+// Each OPERATIVE document that exists, followed by the `.md` parts a split left beside it under `<stem>/` (484 T35: a document over
+// the 20,000-byte bar keeps its path as a head naming its parts, so its text is read there, and a check reading the head alone would
+// pass a sentence moved into a part unseen).
 fn operative(root: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for p in OPERATIVE
@@ -55,8 +55,8 @@ fn operative(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Whether `pyproject.toml` sets `fail_under` in `tool.coverage.report`, by its table header and dotted keys, or an inline table. A
-/// line scan, not a TOML parser (the workspace has none): it reads the forms TOML allows for the key, outside comments.
+// Whether `pyproject.toml` sets `fail_under` in `tool.coverage.report`, by its table header and dotted keys, or an inline table. A
+// line scan, not a TOML parser (the workspace has none): it reads the forms TOML allows for the key, outside comments.
 fn sets_fail_under(pyproject: &str) -> bool {
     const KEY: &str = "tool.coverage.report.fail_under";
     let bare = |s: &str| {
@@ -86,8 +86,8 @@ fn sets_fail_under(pyproject: &str) -> bool {
     false
 }
 
-/// `lines[i-2..=i+2]` lowercased: the negation is regularly on the wrapped line before or after (measured: the constitution's own
-/// clause 5 wraps "deliberately omits" onto the next line).
+// `lines[i-2..=i+2]` lowercased: the negation is regularly on the wrapped line before or after (measured: the constitution's own
+// clause 5 wraps "deliberately omits" onto the next line).
 fn window(lines: &[&str], at: usize) -> String {
     lines[at.saturating_sub(2)..(at + 3).min(lines.len())]
         .join(" ")
@@ -98,9 +98,9 @@ fn shown(line: &str, n: usize) -> String {
     strip(line).chars().take(n).collect()
 }
 
-/// `fail_under` is deliberately NOT in `[tool.coverage.report]` - the floor is a command-line flag in the Makefile so it runs last and
-/// so partial runs do not trip it. A document naming the config key is not describing the mechanism, it is prescribing a change that
-/// would break it.
+// `fail_under` is deliberately NOT in `[tool.coverage.report]` - the floor is a command-line flag in the Makefile so it runs last and
+// so partial runs do not trip it. A document naming the config key is not describing the mechanism, it is prescribing a change that
+// would break it.
 fn prescribed(root: &Path) -> Vec<String> {
     if sets_fail_under(&read(&root.join("pyproject.toml"))) {
         return vec!["pyproject.toml sets `fail_under` in [tool.coverage.report] after all - the floor is the Makefile's `coverage report --fail-under=100`; remove the key, or revisit this check and the docs together".to_owned()];
@@ -124,9 +124,9 @@ fn prescribed(root: &Path) -> Vec<String> {
     bad
 }
 
-/// GM 2026-09-02: *"a new tool absolutely should silently owe one hundred percent coverage the day it lands ... for everything."* Four
-/// modules carried such a claim in their own docstrings and the first sweep found only three - the fourth said "NOT UNDER THE COVERAGE
-/// GATE" where the others said "not under the 100% rule". This asks for the CLAIM in any wording rather than for one phrase.
+// GM 2026-09-02: *"a new tool absolutely should silently owe one hundred percent coverage the day it lands ... for everything."* Four
+// modules carried such a claim in their own docstrings and the first sweep found only three - the fourth said "NOT UNDER THE COVERAGE
+// GATE" where the others said "not under the 100% rule". This asks for the CLAIM in any wording rather than for one phrase.
 fn exempt_claims(root: &Path) -> Vec<String> {
     let claim = re(
         r"(?i)not under the (100%|coverage)|NOT UNDER THE COVERAGE|outside the coverage gate|stays outside the coverage|exempt from the (100%|coverage)|owes no (coverage|tests)",
@@ -148,8 +148,8 @@ fn exempt_claims(root: &Path) -> Vec<String> {
     bad
 }
 
-/// The deferral was real until feature 174 and is what the GM's request closed. A document still describing it as current sends a
-/// session to `make done FULL=1` for a floor a plain `make done` now enforces - and implies a plain gate can go green below it.
+// The deferral was real until feature 174 and is what the GM's request closed. A document still describing it as current sends a
+// session to `make done FULL=1` for a floor a plain `make done` now enforces - and implies a plain gate can go green below it.
 fn deferred(root: &Path) -> Vec<String> {
     let says = re(r"(?i)floors? (are |is )?deferred|deferred to `make done FULL=1`");
     // a line that says it USED to be so, or marks it retired, is the record and is fine

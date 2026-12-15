@@ -1,13 +1,13 @@
-//! A BATCH THAT LANDED NOTHING HAVING EJECTED A CHANGE CARRIES ITS FIX-UP BUT FOR THE EJECTED FILES (468 T123): lane-124's shape. It
-//! landed nothing after ejecting 475 T05, and its 47-minute fix-up r175 was kept whole at refs/l7r/fixup-ended/lane-124 for a hand
-//! carry (465 T19's keep), which then conflicted in 5 files. Now the batch's end carries every hunk of the fix-up outside the ejected
-//! change's files onto `staging` itself, and the commit kept whole holds the ejected change's mend for its repair to read.
+// A BATCH THAT LANDED NOTHING HAVING EJECTED A CHANGE CARRIES ITS FIX-UP BUT FOR THE EJECTED FILES (468 T123): lane-124's shape. It
+// landed nothing after ejecting 475 T05, and its 47-minute fix-up r175 was kept whole at refs/l7r/fixup-ended/lane-124 for a hand
+// carry (465 T19's keep), which then conflicted in 5 files. Now the batch's end carries every hunk of the fix-up outside the ejected
+// change's files onto `staging` itself, and the commit kept whole holds the ejected change's mend for its repair to read.
 
 use super::*;
 
-/// lane-54's world (`superseded.rs`): T01 and T02 on the snapshot, a third change to `x.txt` on `staging` alone, the batch red only
-/// in what one pass fixes; its fix-up writes `files` on the batch's ref and the next attempt, refused on T01, ejects it unrevertibly
-/// and lands nothing. The world and the fix-up's commit.
+// lane-54's world (`superseded.rs`): T01 and T02 on the snapshot, a third change to `x.txt` on `staging` alone, the batch red only
+// in what one pass fixes; its fix-up writes `files` on the batch's ref and the next attempt, refused on T01, ejects it unrevertibly
+// and lands nothing. The world and the fix-up's commit.
 fn ended(tag: &str, files: &[(&str, &str)]) -> (World, String) {
     let w = bad_world(tag);
     std::fs::write(w.common.join("gap"), "x.txt - lines no test reaches: 3\n").unwrap();

@@ -1,4 +1,4 @@
-//! Each tool on a scratch tree, and every refusal.
+// Each tool on a scratch tree, and every refusal.
 
 use std::path::{Path, PathBuf};
 
@@ -162,9 +162,9 @@ fn a_close_that_breaks_a_rule_is_refused_and_changes_nothing() {
     assert_eq!(r, rows());
 }
 
-/// 449 T269: A FINDING ITS CHECKER RULED NO DEFECT IS SETTLED SO (constitution XIV): row 140's shape - an impl-drift finding whose own
-/// words rule it within the research - closes as `not a defect` naming XIV; a row whose finding carries no such ruling closes so only
-/// with the checker's words quoted, never on the closer's word alone.
+// 449 T269: A FINDING ITS CHECKER RULED NO DEFECT IS SETTLED SO (constitution XIV): row 140's shape - an impl-drift finding whose own
+// words rule it within the research - closes as `not a defect` naming XIV; a row whose finding carries no such ruling closes so only
+// with the checker's words quoted, never on the closer's word alone.
 #[test]
 fn a_finding_ruled_no_defect_is_settled_not_a_defect_naming_its_ruling() {
     let ruled = "a merged pair runs across its 22 ft gap, giving a parcel 160 by 342 ft against 0022 \u{a7}72's \"about 160 by 320 ft\"; that is within \"about\", so this is no defect and needs no fix";
@@ -343,8 +343,8 @@ fn the_command_line_routes_each_verb() {
     assert!([0, 1].contains(&cli(&words(&["money-conversions", "--check"])).code));
 }
 
-/// Feature 449 T148: the record's site and its small tools reach the research crate's commands, each verb by its own, the uncaught
-/// exception printed as the Python named it.
+// Feature 449 T148: the record's site and its small tools reach the research crate's commands, each verb by its own, the uncaught
+// exception printed as the Python named it.
 #[test]
 fn the_site_verbs_reach_the_research_crate() {
     let d = l7r_gate_core::checks::scratch("site-verbs");

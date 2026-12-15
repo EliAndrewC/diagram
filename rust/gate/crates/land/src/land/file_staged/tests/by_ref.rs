@@ -1,8 +1,8 @@
-//! 477 T355, RED FIRST on 2026-12-10's loss: the session ran `git checkout --detach staging` and then `make file-staged` in the
-//! coordinator's tree while 483's spec-cycle committed in that same tree, and 54994cc07d and d910852e54 were left on no branch (the
-//! cycle cherry-picked them back). The GM's design (2026-12-12, "Should filing just go into the same commit queue the builders use?"):
-//! the coordinator's commits are taken onto `staging` BY REF, as a hand-in's are laid on, and the coordinator's tree is never moved -
-//! no checkout, merge or reset there - so another agent committing in it while a filing runs loses nothing.
+// 477 T355, RED FIRST on 2026-12-10's loss: the session ran `git checkout --detach staging` and then `make file-staged` in the
+// coordinator's tree while 483's spec-cycle committed in that same tree, and 54994cc07d and d910852e54 were left on no branch (the
+// cycle cherry-picked them back). The GM's design (2026-12-12, "Should filing just go into the same commit queue the builders use?"):
+// the coordinator's commits are taken onto `staging` BY REF, as a hand-in's are laid on, and the coordinator's tree is never moved -
+// no checkout, merge or reset there - so another agent committing in it while a filing runs loses nothing.
 
 use std::cell::Cell;
 
@@ -12,8 +12,8 @@ use super::super::super::branches::STAGING;
 use super::super::{file, file_committed};
 use super::{with_task, World, STAGED, TASKS_MD};
 
-/// The tree's HEAD reflog actions newer than `since` entries back from now - each entry's first word (`commit`, `checkout`, `merge`,
-/// `reset`), newest first.
+// The tree's HEAD reflog actions newer than `since` entries back from now - each entry's first word (`commit`, `checkout`, `merge`,
+// `reset`), newest first.
 fn actions(w: &World, since: usize) -> Vec<String> {
     let log = git(&w.root, &["reflog", "--format=%gs", "HEAD"]);
     let all: Vec<&str> = log.lines().collect();
@@ -29,7 +29,7 @@ fn reflog_len(w: &World) -> usize {
         .count()
 }
 
-/// Another agent's commit in the coordinator's tree, made on whatever HEAD the tree stands at.
+// Another agent's commit in the coordinator's tree, made on whatever HEAD the tree stands at.
 fn their_commit(w: &World, rel: &str) {
     put(&w.root, rel, "# their draft\n");
     git(&w.root, &["add", "--", rel]);
@@ -87,8 +87,8 @@ fn a_filing_merging_onto_a_moved_tip_never_moves_the_coordinator_s_tree_and_a_co
     assert!(actions(&w, before).is_empty(), "{:?}", actions(&w, before));
 }
 
-/// The kept ref's three cases: none, or one HEAD already holds, files HEAD itself; one HEAD does not hold files HEAD merged with it;
-/// one that does not merge cleanly with HEAD files HEAD, the filing's own merge saying what stops.
+// The kept ref's three cases: none, or one HEAD already holds, files HEAD itself; one HEAD does not hold files HEAD merged with it;
+// one that does not merge cleanly with HEAD files HEAD, the filing's own merge saying what stops.
 #[test]
 fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_merges() {
     use super::super::kept_ref::{from, set, REF};
@@ -125,8 +125,8 @@ fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_
     assert_eq!(from(&w.root, &c).unwrap(), c);
 }
 
-/// A filing that held nothing back drops the clone's kept ref only where the clone still stands at the head it filed: a clone that
-/// moved on keeps it for its next filing (477 T394).
+// A filing that held nothing back drops the clone's kept ref only where the clone still stands at the head it filed: a clone that
+// moved on keeps it for its next filing (477 T394).
 #[test]
 fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
     use super::super::kept_ref::{beside, set, REF};
@@ -150,11 +150,11 @@ fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
     assert!(!git(&w.root, &["for-each-ref", REF]).contains(REF));
 }
 
-/// 477 T433, RED FIRST on 2026-12-12's four runner stops: the session merged `staging` into the clone by hand (`git merge --no-edit
-/// staging`, as a stopped filing's words said), so the clone's HEAD held `staging`'s tip only as its merge's SECOND parent, and the
-/// filing fast-forwarded `staging` to it - `staging`'s first-parent line became the clone's, the correctness tier's chain `develop..S`
-/// ran over commits lacking `develop`'s own, and its bisection ended the runner (check-2432, check-2434, check-2435, check-2436). The
-/// filing keeps `staging`'s tip FIRST: a merge of its own, the clone's tree, `staging`'s tip its first parent.
+// 477 T433, RED FIRST on 2026-12-12's four runner stops: the session merged `staging` into the clone by hand (`git merge --no-edit
+// staging`, as a stopped filing's words said), so the clone's HEAD held `staging`'s tip only as its merge's SECOND parent, and the
+// filing fast-forwarded `staging` to it - `staging`'s first-parent line became the clone's, the correctness tier's chain `develop..S`
+// ran over commits lacking `develop`'s own, and its bisection ended the runner (check-2432, check-2434, check-2435, check-2436). The
+// filing keeps `staging`'s tip FIRST: a merge of its own, the clone's tree, `staging`'s tip its first parent.
 #[test]
 fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping_staging_first() {
     let w = World::new("file-staged-second-parent", STAGED);

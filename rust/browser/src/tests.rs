@@ -1,4 +1,4 @@
-//! The command line (feature 449 T146).
+// The command line (feature 449 T146).
 
 use l7r_shared::tempdir::TempDir;
 
@@ -27,8 +27,8 @@ fn serve_and_crop_through_the_command_line() {
     assert_eq!(reply.code, 0);
 }
 
-/// The crop half of what was one test with the serve half above: four starts of the fake browser together ran at FR-008's tenth of
-/// a second, two each apart (feature 449 T167).
+// The crop half of what was one test with the serve half above: four starts of the fake browser together ran at FR-008's tenth of
+// a second, two each apart (feature 449 T167).
 #[test]
 fn crop_through_the_command_line() {
     let dir = TempDir::new("browser-cli-crop");
@@ -88,7 +88,7 @@ fn a_command_line_it_cannot_run_is_refused() {
     assert!(reply.stderr.contains("install-chromium.sh"));
 }
 
-/// The lit page through the command line (feature 449 T150): both shots written and the page's answers printed; each refusal.
+// The lit page through the command line (feature 449 T150): both shots written and the page's answers printed; each refusal.
 #[test]
 fn lit_through_the_command_line() {
     let dir = TempDir::new("browser-cli-lit");

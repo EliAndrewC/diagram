@@ -1,4 +1,4 @@
-//! The event log's command line: a hook payload appended in a scratch clone, a transcript converted, the usage.
+// The event log's command line: a hook payload appended in a scratch clone, a transcript converted, the usage.
 
 use l7r_shared::env::Rooted;
 

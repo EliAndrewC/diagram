@@ -1,4 +1,4 @@
-//! The decider on the suite's shapes (`tests/hooks/test-main-tree-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes (`tests/hooks/test-main-tree-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::Path;
 
@@ -8,9 +8,9 @@ use super::{decide, judge, mirror};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-/// The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
-/// `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
-/// to (463 D3). Answers the checkout and the coordinator's tree.
+// The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
+// `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
+// to (463 D3). Answers the checkout and the coordinator's tree.
 fn tree(
     tag: &str,
 ) -> (
@@ -98,9 +98,9 @@ fn the_mirror_is_the_main_checkout_from_any_tree() {
     assert!(decide(&none, &Session::from_input(&json!({}))).len() <= 1);
 }
 
-/// 451 T31: a `python3 -c` that only reads is not a write where the shell stands - the T15 replay's
-/// `python3 -c "data = open('$SP/x.html','rb').read() ..."` was refused with no clone to move it to - while a program that
-/// writes, a redirect, a `tee`, and a program that runs the tree's own code are still writes.
+// 451 T31: a `python3 -c` that only reads is not a write where the shell stands - the T15 replay's
+// `python3 -c "data = open('$SP/x.html','rb').read() ..."` was refused with no clone to move it to - while a program that
+// writes, a redirect, a `tee`, and a program that runs the tree's own code are still writes.
 #[test]
 fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_is() {
     let (m, _c) = tree("pyread");
@@ -138,7 +138,7 @@ fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_
     }
 }
 
-/// One corpus row's command (`tests/hooks/fixtures`), the mirror's path `/diagram` made `main`'s as the replays make it.
+// One corpus row's command (`tests/hooks/fixtures`), the mirror's path `/diagram` made `main`'s as the replays make it.
 fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/hooks/fixtures/");
     let v: serde_json::Value =
@@ -155,9 +155,9 @@ fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
     (swap(cmd.as_str().unwrap()), at)
 }
 
-/// 451 T42: a Python program run from stdin is judged by T31's reader as a `-c` program is, so T31's stdin rule is retired -
-/// the three corpus rows it kept refused (each a `-c` read beside a heredoc that only reads) run as typed, and the heredoc
-/// writers it covered (parse#72, window#61) are refused by their own heredocs.
+// 451 T42: a Python program run from stdin is judged by T31's reader as a `-c` program is, so T31's stdin rule is retired -
+// the three corpus rows it kept refused (each a `-c` read beside a heredoc that only reads) run as typed, and the heredoc
+// writers it covered (parse#72, window#61) are refused by their own heredocs.
 #[test]
 fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     let (m, _c) = tree("pystdin");
@@ -202,9 +202,9 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     }
 }
 
-/// 463 T011 (FR-008): the mirror is the main checkout the layout resolver names, never the tree the hook stands in - the old walk
-/// took a tree's own top (its `.git` a file) for the mirror. A write standing in a builder's tree runs as typed; naming the mirror
-/// from there is still refused.
+// 463 T011 (FR-008): the mirror is the main checkout the layout resolver names, never the tree the hook stands in - the old walk
+// took a tree's own top (its `.git` a file) for the mirror. A write standing in a builder's tree runs as typed; naming the mirror
+// from there is still refused.
 #[test]
 fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
     let (d, coordinator) = tree("layout");

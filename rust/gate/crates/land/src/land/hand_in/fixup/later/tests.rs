@@ -1,12 +1,12 @@
-//! A fix-up's later reds, read since its brief, and a tree whose shown file cannot be written (lane-74's fix-up r118).
+// A fix-up's later reds, read since its brief, and a tree whose shown file cannot be written (lane-74's fix-up r118).
 
 use l7r_shared::builder_queue::repairs::Repair;
 use l7r_shared::lane_wake;
 
 use super::held;
 
-/// Two reds appended to repair r1, one before the brief at 01:00 and one after: only the later is named; a git directory that
-/// cannot hold the shown file is an error naming it.
+// Two reds appended to repair r1, one before the brief at 01:00 and one after: only the later is named; a git directory that
+// cannot hold the shown file is an error naming it.
 #[test]
 fn a_red_appended_before_the_brief_is_not_named_and_an_unwritable_shown_file_is_an_error() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-later");
@@ -35,8 +35,8 @@ fn a_red_appended_before_the_brief_is_not_named_and_an_unwritable_shown_file_is_
     assert!(err.contains("no-such-dir"), "{err}");
 }
 
-/// A fix-up owed again, early, on an attempt whose gate already ended (lane-147's r196: the tier review's red re-owed it after the
-/// attempt's `beside` line): not held as a gate still running, though the runner lives.
+// A fix-up owed again, early, on an attempt whose gate already ended (lane-147's r196: the tier review's red re-owed it after the
+// attempt's `beside` line): not held as a gate still running, though the runner lives.
 #[test]
 fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-again");
@@ -68,9 +68,9 @@ fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
     drop(lock);
 }
 
-/// A fix-up owed early during a SECOND gate on the same attempt file (lane-108 to lane-143 reused `<batch>.beside-1.log` for the
-/// fix-up check's beside gate, 472 T39): the first gate's `beside` line, its `t0` not the early line's, ends nothing - held while
-/// the runner lives; the second gate's `beside` line, its `t0` the early line's, ends it. A `run` line of the file ends it wherever.
+// A fix-up owed early during a SECOND gate on the same attempt file (lane-108 to lane-143 reused `<batch>.beside-1.log` for the
+// fix-up check's beside gate, 472 T39): the first gate's `beside` line, its `t0` not the early line's, ends nothing - held while
+// the runner lives; the second gate's `beside` line, its `t0` the early line's, ends it. A `run` line of the file ends it wherever.
 #[test]
 fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-second-gate");
@@ -103,9 +103,9 @@ fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
     drop(lock);
 }
 
-/// A tier review finding appended to a fix-up at work (468 T244): the refusal names it with its class, commit and text, as the
-/// restart's Mend list did (`dispatch/builder.rs`'s `mend`), not by its unit alone; a finding with no line in the review's log, and a
-/// unit of another kind, are named as they stand.
+// A tier review finding appended to a fix-up at work (468 T244): the refusal names it with its class, commit and text, as the
+// restart's Mend list did (`dispatch/builder.rs`'s `mend`), not by its unit alone; a finding with no line in the review's log, and a
+// unit of another kind, are named as they stand.
 #[test]
 fn an_appended_review_finding_is_named_with_its_text() {
     let d = l7r_shared::tempdir::TempDir::new("land-fixup-review-text");

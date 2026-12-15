@@ -1,9 +1,9 @@
-//! 477 T436, red first: `make prioritize T= F=` (the GM 2026-12-12: "when I ask for something to be prioritized that's not something
-//! our tooling supports, i.e. you need to remember to do something about it?"; T416's prerequisites T419/T420 sat at places 27/28
-//! for about two hours, the list re-set by hand six times). The task goes first with what it waits on pulled ahead of it - its line's
-//! `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002 T01`), its queue entry's `waits=`, a line
-//! that `lands before` it, each one's own waits ahead of that one - and its open follow-ups beside it, a wait with no open box said;
-//! a later re-set keeps it at the head and says one it drops; with no run standing it is the policy's priority, `CLEAR=1` ends it.
+// 477 T436, red first: `make prioritize T= F=` (the GM 2026-12-12: "when I ask for something to be prioritized that's not something
+// our tooling supports, i.e. you need to remember to do something about it?"; T416's prerequisites T419/T420 sat at places 27/28
+// for about two hours, the list re-set by hand six times). The task goes first with what it waits on pulled ahead of it - its line's
+// `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002 T01`), its queue entry's `waits=`, a line
+// that `lands before` it, each one's own waits ahead of that one - and its open follow-ups beside it, a wait with no open box said;
+// a later re-set keeps it at the head and says one it drops; with no run standing it is the policy's priority, `CLEAR=1` ends it.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::pool_hold;
@@ -192,8 +192,8 @@ fn a_ticked_unknown_or_unnamed_task_is_refused() {
     );
 }
 
-/// A wait already pulled is said once and visited once, a follow-up already ahead as a wait pulled no second time, a wait in a
-/// feature that does not exist said with no open box, and the binary's verb with no `PRIORITIZE_*` set refused for its usage.
+// A wait already pulled is said once and visited once, a follow-up already ahead as a wait pulled no second time, a wait in a
+// feature that does not exist said with no open box, and the binary's verb with no `PRIORITIZE_*` set refused for its usage.
 #[test]
 fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_words() {
     let (_dir, root) = layout_world("prioritize-twice");
@@ -244,7 +244,7 @@ fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_word
     );
 }
 
-/// No repository, a follow-up knob that is no number, and a priority or run list that cannot be written: each refused, said.
+// No repository, a follow-up knob that is no number, and a priority or run list that cannot be written: each refused, said.
 #[test]
 fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
     let none = l7r_shared::tempdir::TempDir::new("prioritize-none");
@@ -296,10 +296,10 @@ fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
     );
 }
 
-/// 477 T519, red first: a task held as it was filed under the run list (`make pool-run`'s filing hold), then prioritized, was put
-/// first but kept its hold, so the policy passed the list's head over as held for the GM's go (480 T10, 77 minutes first and
-/// unbuilt, 2026-12-14). The priority is the session's go on the block it names, as a run list is on its tasks: each name's hold is
-/// lifted and said with the reason it was held for - with a run list standing and with none - and a name held by no one says nothing.
+// 477 T519, red first: a task held as it was filed under the run list (`make pool-run`'s filing hold), then prioritized, was put
+// first but kept its hold, so the policy passed the list's head over as held for the GM's go (480 T10, 77 minutes first and
+// unbuilt, 2026-12-14). The priority is the session's go on the block it names, as a run list is on its tasks: each name's hold is
+// lifted and said with the reason it was held for - with a run list standing and with none - and a name held by no one says nothing.
 #[test]
 fn a_prioritized_task_s_hold_is_lifted_and_said() {
     let (_dir, root) = world("prioritize-held");

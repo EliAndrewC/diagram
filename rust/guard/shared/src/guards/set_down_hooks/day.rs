@@ -1,5 +1,5 @@
-//! A TASK LINE'S LANDING CLAUSE AND ITS DAY (477 T526, moved out of `set_down_hooks.rs` under the file-scale bar): the one reading of a
-//! `(waits: ...)` landing clause, which the hook's `waits` and the builders' queue (`builder_queue/lined.rs`) both ask.
+// A TASK LINE'S LANDING CLAUSE AND ITS DAY (477 T526, moved out of `set_down_hooks.rs` under the file-scale bar): the one reading of a
+// `(waits: ...)` landing clause, which the hook's `waits` and the builders' queue (`builder_queue/lined.rs`) both ask.
 // GUARD_EDIT_OK: feature 477 T526 - the day reading's own file
 
 use std::path::Path;
@@ -7,8 +7,8 @@ use std::path::Path;
 use super::{landings, now, Lands, DAY_MICROS, ID, LANDS, WAITS};
 
 // GUARD_EDIT_OK: feature 477 T526 - the landing clause's reading split out, its day form shared with the builders' queue
-/// A line's `(waits: ...)` clause that is a landing (`WAITS`, `LANDS`): whether it is a day after it, and the test of a task id it
-/// names - one task by its id, a range by every number in it, whatever its letter.
+// A line's `(waits: ...)` clause that is a landing (`WAITS`, `LANDS`): whether it is a day after it, and the test of a task id it
+// names - one task by its id, a range by every number in it, whatever its letter.
 pub(crate) fn landing(title: &str) -> Option<(bool, impl Fn(&str) -> bool)> {
     let when = WAITS.captures(title).ok().flatten()?[1].trim().to_owned();
     let c = LANDS.captures(&when).ok().flatten()?;
@@ -28,12 +28,12 @@ pub(crate) fn landing(title: &str) -> Option<(bool, impl Fn(&str) -> bool)> {
 }
 
 // GUARD_EDIT_OK: feature 477 T526 - the day form shared with the builders' queue
-/// A DAY-AFTER CLAUSE STILL WITHIN ITS DAY (477 T526): `title`'s `(waits: a full day after ...)` clause, its tasks' latest landing in
-/// `feature`'s event log less than a day ago - whatever their boxes say, which the caller reads by its own rules (the builders' queue
-/// joins the clause's tasks to an entry's `waits=`, `builder_queue/lined.rs`). False for any other line; `lands` read once a ranking.
-///
-/// # Errors
-/// An event log that cannot be read.
+// A DAY-AFTER CLAUSE STILL WITHIN ITS DAY (477 T526): `title`'s `(waits: a full day after ...)` clause, its tasks' latest landing in
+// `feature`'s event log less than a day ago - whatever their boxes say, which the caller reads by its own rules (the builders' queue
+// joins the clause's tasks to an entry's `waits=`, `builder_queue/lined.rs`). False for any other line; `lands` read once a ranking.
+//
+// # Errors
+// An event log that cannot be read.
 pub fn day_after_waits(
     root: &Path,
     feature: &str,
@@ -46,7 +46,7 @@ pub fn day_after_waits(
     }
 }
 
-/// Is `now` less than a day past the latest landing in `feature`'s event log of a task `named` names?
+// Is `now` less than a day past the latest landing in `feature`'s event log of a task `named` names?
 pub(super) fn within_day(
     root: &Path,
     feature: &str,

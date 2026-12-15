@@ -1,6 +1,6 @@
-//! RED FIRST (feature 451 T179): a trigger's feature, resolved once. Observed 2026-11-23: `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3`
-//! (the feature's path, where its directory name is the form) was ruled in 451's log, its accept clearing 18 of 451's blocks; and the
-//! mirror's feature "" entry for a reversal ruled in the clone stayed owed, holding every check dispatch that read it for days.
+// RED FIRST (feature 451 T179): a trigger's feature, resolved once. Observed 2026-11-23: `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3`
+// (the feature's path, where its directory name is the form) was ruled in 451's log, its accept clearing 18 of 451's blocks; and the
+// mirror's feature "" entry for a reversal ruled in the clone stayed owed, holding every check dispatch that read it for days.
 
 use std::path::{Path, PathBuf};
 
@@ -248,9 +248,9 @@ fn an_ask_is_filed_under_its_feature_or_refused() {
     );
 }
 
-/// RED FIRST (477 T282): observed 2026-12-09, the coordinator's `.specify/feature.json` still named closed 484, so
-/// `ask:staging-tip-does-not-compile` and its process-fault ruling went into 484's `arbiter.jsonl`, where its open fix held 484's folder
-/// back from filing. An ask naming no feature is refused where the active one is closed, and a filed ask says the feature it went to.
+// RED FIRST (477 T282): observed 2026-12-09, the coordinator's `.specify/feature.json` still named closed 484, so
+// `ask:staging-tip-does-not-compile` and its process-fault ruling went into 484's `arbiter.jsonl`, where its open fix held 484's folder
+// back from filing. An ask naming no feature is refused where the active one is closed, and a filed ask says the feature it went to.
 #[test]
 fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_feature() {
     let root = clone_at("home-ask-closed");
@@ -288,10 +288,10 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
     );
 }
 
-/// RED FIRST (477 T379): observed 2026-12-10, `make arbiter-ask F=483 SUBJECT=refs-json-cascade` dropped `F=`, so the ask, its
-/// process-fault ruling and its open tooling fix went into the active 477's `arbiter.jsonl`, refusing every 477 tick until 483 T12
-/// settled it (477 T352 refused at check-2274 and ejected from lane-396 as r452). An ask given its feature (`--feature`, `make
-/// arbiter-ask F=`) is filed, bundled and ruled there, its open fix holding that feature's ticks alone.
+// RED FIRST (477 T379): observed 2026-12-10, `make arbiter-ask F=483 SUBJECT=refs-json-cascade` dropped `F=`, so the ask, its
+// process-fault ruling and its open tooling fix went into the active 477's `arbiter.jsonl`, refusing every 477 tick until 483 T12
+// settled it (477 T352 refused at check-2274 and ejected from lane-396 as r452). An ask given its feature (`--feature`, `make
+// arbiter-ask F=`) is filed, bundled and ruled there, its open fix holding that feature's ticks alone.
 #[test]
 fn an_ask_given_its_feature_is_filed_and_ruled_there_never_in_the_active_one() {
     let root = clone_at("home-ask-given");
@@ -404,10 +404,10 @@ fn the_named_feature_reads_each_form() {
         .contains("no active feature"));
 }
 
-/// RED FIRST (461 T84): the ruling of red-gate@2026-11-28T03:47:58Z on 461 T74/T63's landing was filed in 462's `arbiter.jsonl` -
-/// the clone's `.specify/feature.json` - and charged 462 T22, a waiting task, a part B. The tripwire's row now names the landing
-/// (`home`, `tasks`, `tree`'s `state::second_red_gate`): the ruling is filed there, and its part B owed by the landing's tasks
-/// still open, never the pointer's active task.
+// RED FIRST (461 T84): the ruling of red-gate@2026-11-28T03:47:58Z on 461 T74/T63's landing was filed in 462's `arbiter.jsonl` -
+// the clone's `.specify/feature.json` - and charged 462 T22, a waiting task, a part B. The tripwire's row now names the landing
+// (`home`, `tasks`, `tree`'s `state::second_red_gate`): the ruling is filed there, and its part B owed by the landing's tasks
+// still open, never the pointer's active task.
 #[test]
 fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
     let root = clone_at("home-red-gate");
@@ -466,7 +466,7 @@ fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
     assert!(!r.stdout.contains("owes the checklist"), "{}", r.stdout);
 }
 
-/// `git` in `at`, which must succeed.
+// `git` in `at`, which must succeed.
 fn git_in(at: &Path, args: &[&str]) {
     let ok = std::process::Command::new("git")
         .arg("-C")
@@ -478,8 +478,8 @@ fn git_in(at: &Path, args: &[&str]) {
     assert!(ok, "git {args:?}");
 }
 
-/// The develop branch layout (463 T041; step 11's only shape since 476 T26): the main checkout `<tmp>/m` holds the common
-/// directory, and the coordinator's tree `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) is the one the registry names.
+// The develop branch layout (463 T041; step 11's only shape since 476 T26): the main checkout `<tmp>/m` holds the common
+// directory, and the coordinator's tree `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) is the one the registry names.
 fn checkout(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
     let base = l7r_shared::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
     let top = std::fs::canonicalize(&base).unwrap();
@@ -521,8 +521,8 @@ fn checkout(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf)
     (base.hold(top), m, coord)
 }
 
-/// RED FIRST (463 T041): a ruling in the coordinator's tree clears the one owed file, the main checkout's common directory's, which
-/// every tree under it shares.
+// RED FIRST (463 T041): a ruling in the coordinator's tree clears the one owed file, the main checkout's common directory's, which
+// every tree under it shares.
 #[test]
 fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     let (_held, m, coord) = checkout("layout-pop");
@@ -544,8 +544,8 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     assert!(coord.join("specs/999-x/arbiter.jsonl").is_file());
 }
 
-/// lane-72's fix-up r112 (463 T062's resolver): a tree in no git tree has no common directory of a repository, so its trigger is
-/// popped from its own owed file alone.
+// lane-72's fix-up r112 (463 T062's resolver): a tree in no git tree has no common directory of a repository, so its trigger is
+// popped from its own owed file alone.
 #[test]
 fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
     let d = l7r_shared::tempdir::TempDir::new("arbiter-home-lone");
@@ -557,8 +557,8 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
     );
 }
 
-/// [`checkout`] with features 463 and 474 in the coordinator's tree, 474 active by `.specify/feature.json`, and the lane's tree
-/// `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
+// [`checkout`] with features 463 and 474 in the coordinator's tree, 474 active by `.specify/feature.json`, and the lane's tree
+// `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
 pub(super) fn coordinator_and_check(
     tag: &str,
 ) -> (
@@ -593,11 +593,11 @@ pub(super) fn coordinator_and_check(
     (held, m, coord, check)
 }
 
-/// RED FIRST (468 T50), tonight's cases: `ask:lane-463-T069` asked and ruled in the lane's check tree went to that tree's untracked
-/// `specs/463-*/arbiter.jsonl` (the bundle's "clone root"), wiped at the tree's next reset; `ask:lane-463-T043` and
-/// `ask:spec-463-T028` went to 474's file, the feature `.specify/feature.json` named, and the bundle carried 474's request and spec.
-/// A subject naming its feature (`lane-<feature>-<task>`, `spec-<feature>-<task>`) is that feature's, and every ruling is recorded
-/// in the coordinator's tree, where the lane's repair step reads it (`lane::runner::run::eject::file_ruled`).
+// RED FIRST (468 T50), tonight's cases: `ask:lane-463-T069` asked and ruled in the lane's check tree went to that tree's untracked
+// `specs/463-*/arbiter.jsonl` (the bundle's "clone root"), wiped at the tree's next reset; `ask:lane-463-T043` and
+// `ask:spec-463-T028` went to 474's file, the feature `.specify/feature.json` named, and the bundle carried 474's request and spec.
+// A subject naming its feature (`lane-<feature>-<task>`, `spec-<feature>-<task>`) is that feature's, and every ruling is recorded
+// in the coordinator's tree, where the lane's repair step reads it (`lane::runner::run::eject::file_ruled`).
 #[test]
 fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
     let (_held, m, coord, check) = coordinator_and_check("t50-lane");
@@ -683,9 +683,9 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
     assert!(r.stderr.contains("names feature 998"), "{}", r.stderr);
 }
 
-/// 477 T36: a lane batch's ask goes to the lane's record where the tree has one - lane-254's ruling went into 479's file, the
-/// feature `make claim` had pointed the tree at; asked in the lane's tree, recorded in the coordinator's lane feature, never the
-/// active 474.
+// 477 T36: a lane batch's ask goes to the lane's record where the tree has one - lane-254's ruling went into 479's file, the
+// feature `make claim` had pointed the tree at; asked in the lane's tree, recorded in the coordinator's lane feature, never the
+// active 474.
 #[test]
 fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
     let (_held, m, coord, check) = coordinator_and_check("t36-lane");
@@ -723,12 +723,12 @@ fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
     );
 }
 
-/// 468 T50, the round triggers (`round:<check>|q:<n>@3`): 474 T11's rulings went to 451's file. That is their home - a record
-/// check's round is filed and ruled in the feature its count began in (451 T227: the owed row's `feature`, written by `trip_under`
-/// from the check state's `round_home`), and the round guard reads its rulings there (`checks::rounds::cap`'s `home_dir`, then
-/// `rulings_at`), whatever feature is active. Pinned: the ruling follows the owed row into 451, never the active 474, in the
-/// coordinator's tree when ruled from the lane's - and read there from the lane's tree too (tier review lane-84 f133: the cap read
-/// only the tree it ran in, so a `continue` ruled from a worktree never lifted that worktree's refusal).
+// 468 T50, the round triggers (`round:<check>|q:<n>@3`): 474 T11's rulings went to 451's file. That is their home - a record
+// check's round is filed and ruled in the feature its count began in (451 T227: the owed row's `feature`, written by `trip_under`
+// from the check state's `round_home`), and the round guard reads its rulings there (`checks::rounds::cap`'s `home_dir`, then
+// `rulings_at`), whatever feature is active. Pinned: the ruling follows the owed row into 451, never the active 474, in the
+// coordinator's tree when ruled from the lane's - and read there from the lane's tree too (tier review lane-84 f133: the cap read
+// only the tree it ran in, so a `continue` ruled from a worktree never lifted that worktree's refusal).
 #[test]
 fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tree_that_asked() {
     let (_held, m, coord, check) = coordinator_and_check("t50-round");
@@ -764,10 +764,10 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
     );
 }
 
-/// RED FIRST (468 T59): after T50 every ruling was recorded in the coordinator's tree, so at review-tier `builder` a builder's own
-/// plan review - `make arbiter-ask REVIEW=plan` or a plan round's cap, asked in its pool tree - had its accept written into the
-/// coordinator's `plan-review.json` and `arbiter.jsonl`, never the tree whose plan section it judged and whose commit carries the
-/// verdict to the tick. A plan review's ruling stays in the asking tree; every other ask still goes to the coordinator's.
+// RED FIRST (468 T59): after T50 every ruling was recorded in the coordinator's tree, so at review-tier `builder` a builder's own
+// plan review - `make arbiter-ask REVIEW=plan` or a plan round's cap, asked in its pool tree - had its accept written into the
+// coordinator's `plan-review.json` and `arbiter.jsonl`, never the tree whose plan section it judged and whose commit carries the
+// verdict to the tick. A plan review's ruling stays in the asking tree; every other ask still goes to the coordinator's.
 #[test]
 fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
     let (_held, m, coord, check) = coordinator_and_check("t59-plan");

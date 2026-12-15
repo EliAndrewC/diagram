@@ -1,97 +1,97 @@
-//! THE BUILDER POOL'S REGISTRY (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create
-//! worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the
-//! future"). A builder's worktree is one of a clone's standing pool, handed out and released by `make builder-tree` and never made or
-//! removed by hand: on 2026-11-26 the coordinating session made a fresh worktree for each builder and deleted it and its build cache
-//! after the landing, so 21 of 22 code builders ran cold, a first closing-checks run of 14-30 minutes against about one minute warm
-//! (`docs/process/process-decisions.md`, "Two code builders at once").
-//!
-//! The registry is `<git common dir>/builder-pool.json`, `{"trees": [{"tree", "feature", "tasks", "since"}]}`: the pool's trees in
-//! the order made, each free (`tasks` empty) or held by the tasks named. MEMBERSHIP IS THE REGISTRY, NOT A NAME: a new tree is
-//! `<clone>-b<N>`, but the three trees of 2026-11-26 were adopted under their own names, because renaming a tree chills its cache
-//! (measured 2026-11-26: `git worktree move` and the cache directory moved with it, the tool build went from 0.11 s to 66.5 s and the
-//! guard's test build from 0.08 s to 41.7 s - cargo's fingerprints hold the workspace's absolute path; moved back, 68.3 s and
-//! 41.7 s again). The gate's `builder-tree` writes it (`rust/gate/crates/task/src/builder_tree.rs`); the guard reads it
-//! (`rust/guard/src/guards/builder_pool_hooks.rs`).
-//!
-//! A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`).
+// THE BUILDER POOL'S REGISTRY (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create
+// worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the
+// future"). A builder's worktree is one of a clone's standing pool, handed out and released by `make builder-tree` and never made or
+// removed by hand: on 2026-11-26 the coordinating session made a fresh worktree for each builder and deleted it and its build cache
+// after the landing, so 21 of 22 code builders ran cold, a first closing-checks run of 14-30 minutes against about one minute warm
+// (`docs/process/process-decisions.md`, "Two code builders at once").
+//
+// The registry is `<git common dir>/builder-pool.json`, `{"trees": [{"tree", "feature", "tasks", "since"}]}`: the pool's trees in
+// the order made, each free (`tasks` empty) or held by the tasks named. MEMBERSHIP IS THE REGISTRY, NOT A NAME: a new tree is
+// `<clone>-b<N>`, but the three trees of 2026-11-26 were adopted under their own names, because renaming a tree chills its cache
+// (measured 2026-11-26: `git worktree move` and the cache directory moved with it, the tool build went from 0.11 s to 66.5 s and the
+// guard's test build from 0.08 s to 41.7 s - cargo's fingerprints hold the workspace's absolute path; moved back, 68.3 s and
+// 41.7 s again). The gate's `builder-tree` writes it (`rust/gate/crates/task/src/builder_tree.rs`); the guard reads it
+// (`rust/guard/src/guards/builder_pool_hooks.rs`).
+//
+// A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`).
 // GUARD_EDIT_OK: feature 451 T285 - a new operation, the builder pool's registry, which the gate writes and the new guard reads
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-/// The registry's file, in the git common directory.
+// The registry's file, in the git common directory.
 pub const FILE: &str = "builder-pool.json";
-/// The most trees a clone's pool holds unless `L7R_BUILDER_POOL` says otherwise. GUESS: the largest count of builders at once that
-/// was ever run (four, 2026-11-26's comment batches), each tree's cache about 9 GB; the count worth running is 451 T284's to measure.
-/// PROCESS: `MEASURED_MAX_BUILDERS`
+// The most trees a clone's pool holds unless `L7R_BUILDER_POOL` says otherwise. GUESS: the largest count of builders at once that
+// was ever run (four, 2026-11-26's comment batches), each tree's cache about 9 GB; the count worth running is 451 T284's to measure.
+// PROCESS: `MEASURED_MAX_BUILDERS`
 pub const CAP: usize = 4;
 
-/// The pool's cap for the clone holding `at`: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count
-/// recorded there (`make builders-set`, 461 T161), else [`CAP`].
+// The pool's cap for the clone holding `at`: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count
+// recorded there (`make builders-set`, 461 T161), else [`CAP`].
 #[must_use]
 pub fn cap(var: &str, at: Option<&Path>) -> usize {
     crate::builder_queue::count(var, at, CAP)
 }
 
-/// THE LANE'S RESERVED HOLDER (feature 461 T13, plan D1): the landing lane's tree, `<clone>-land`, is in the registry held by this one
-/// word as its task, no feature - so it is never free, no handout takes it, no landing frees it (a hold naming no feature), and the
-/// cache sweep keeps it (`scratch_sweep_hooks/sweep/evict.rs`, 451 T526). It is no builder's: [`read`] leaves it out, so every count
-/// of builders' trees - the queue's `alone` and idle rules, the sampler's - is a count of builders; [`read_all`] is the registry
-/// whole, for its one writer and the sweep.
+// THE LANE'S RESERVED HOLDER (feature 461 T13, plan D1): the landing lane's tree, `<clone>-land`, is in the registry held by this one
+// word as its task, no feature - so it is never free, no handout takes it, no landing frees it (a hold naming no feature), and the
+// cache sweep keeps it (`scratch_sweep_hooks/sweep/evict.rs`, 451 T526). It is no builder's: [`read`] leaves it out, so every count
+// of builders' trees - the queue's `alone` and idle rules, the sampler's - is a count of builders; [`read_all`] is the registry
+// whole, for its one writer and the sweep.
 // GUARD_EDIT_OK: feature 461 T13 - a new operation, the lane's tree in the pool's registry under a reserved holder
 pub const LANE: &str = "lane";
 
-/// THE CORRECTNESS TIER'S RESERVED HOLDER (feature 461 T135, plan D20): its tree, `<clone>-check`, is made once by the pool
-/// (`builder-tree check`) and held by this one word as [`LANE`]'s is - never free, never handed out, outside the cap, kept by the
-/// sweep ([`read_all`]). [`Tree::reserved`] is either word; [`Tree::lane`] still names the lane's alone.
+// THE CORRECTNESS TIER'S RESERVED HOLDER (feature 461 T135, plan D20): its tree, `<clone>-check`, is made once by the pool
+// (`builder-tree check`) and held by this one word as [`LANE`]'s is - never free, never handed out, outside the cap, kept by the
+// sweep ([`read_all`]). [`Tree::reserved`] is either word; [`Tree::lane`] still names the lane's alone.
 // GUARD_EDIT_OK: feature 461 T135 - a second reserved holder, the correctness tier's tree in the pool's registry
 pub const CHECK: &str = "check";
 
-/// THE COORDINATOR'S RESERVED HOLDER (feature 463 T002, plan D3): the coordinator's tree, written once by step 8 as
-/// `/diagram/.worktrees/coordinator`, is held by this one word as [`LANE`]'s and [`CHECK`]'s are - never free, never handed out,
-/// outside the cap, kept by the sweep ([`read_all`]). Its entry is the layout's switch: `crate::layout` reads the new shape exactly
-/// where the registry holds one, and until then answers today's clone.
+// THE COORDINATOR'S RESERVED HOLDER (feature 463 T002, plan D3): the coordinator's tree, written once by step 8 as
+// `/diagram/.worktrees/coordinator`, is held by this one word as [`LANE`]'s and [`CHECK`]'s are - never free, never handed out,
+// outside the cap, kept by the sweep ([`read_all`]). Its entry is the layout's switch: `crate::layout` reads the new shape exactly
+// where the registry holds one, and until then answers today's clone.
 // GUARD_EDIT_OK: feature 463 T002 - a third reserved holder, the coordinator's tree in the pool's registry
 pub const COORDINATOR: &str = "coordinator";
 
-/// THE TOOLS' ROLES (476 T92): the trees the layout makes for a tool, by their directory's name - the coordinator's, the lane's
-/// (`land`), the correctness tier's, the map reviews' (`review`), the page sessions' (`pages`) and the tooling landings'
-/// (`tooling`) - never a builder's, whoever the registry says holds one. WHY: 463 step 7's move named every tree it made FREE in
-/// the registry (`layout/trees.rs`'s `name_free`, 2026-12-02T16:35:39Z) and the cutover reserved only three, so `review` and
-/// `pages` stood as free builders' trees: `make builder-trees` counted 8 of 5, the pool-idle Stop offered `review` as free, and
-/// at 2026-12-06T18:59:58Z `make builder-brief` handed `review` to 476 T65.
+// THE TOOLS' ROLES (476 T92): the trees the layout makes for a tool, by their directory's name - the coordinator's, the lane's
+// (`land`), the correctness tier's, the map reviews' (`review`), the page sessions' (`pages`) and the tooling landings'
+// (`tooling`) - never a builder's, whoever the registry says holds one. WHY: 463 step 7's move named every tree it made FREE in
+// the registry (`layout/trees.rs`'s `name_free`, 2026-12-02T16:35:39Z) and the cutover reserved only three, so `review` and
+// `pages` stood as free builders' trees: `make builder-trees` counted 8 of 5, the pool-idle Stop offered `review` as free, and
+// at 2026-12-06T18:59:58Z `make builder-brief` handed `review` to 476 T65.
 // GUARD_EDIT_OK: feature 476 T92 - fixing the registry's reading of the tools' role trees as free builders' trees
 pub const ROLES: [&str; 6] = [COORDINATOR, "land", CHECK, "review", "pages", "tooling"];
 
-/// THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
-/// builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
-/// clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
-/// refused where it is used until T131 to T142 build it. Its WORDS are read HERE ONLY ([`hand_in_base`]) and its VALUE from the
-/// clone's switch record only (`crate::tiers::hand_in_base`, plan D19: the knob `hand-in-base`), so the
-/// hand-in (`land/hand_in.rs`), its runner start (the binary's `land_or_hand_in`), the handout's D13 refusal and what counts as
-/// carried (`builder_tree.rs`, `builder_done.rs`), the lane's wake (T56) and the Stop rule (`lane_wake`, T64) never disagree:
-/// before T22 the land crate's unset was `clone` and the binary's was "not origin", one flip away from a hand-in on
-/// `origin/main` that started no runner (T12, "For T22"); until T130 each process read its own environment, where this name was
-/// the variable - now refused where a command is given it (`crate::tiers::env_refusal`). In the gate and the guard alike: the
-/// guard reaches no gate crate.
+// THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
+// builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
+// clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
+// refused where it is used until T131 to T142 build it. Its WORDS are read HERE ONLY ([`hand_in_base`]) and its VALUE from the
+// clone's switch record only (`crate::tiers::hand_in_base`, plan D19: the knob `hand-in-base`), so the
+// hand-in (`land/hand_in.rs`), its runner start (the binary's `land_or_hand_in`), the handout's D13 refusal and what counts as
+// carried (`builder_tree.rs`, `builder_done.rs`), the lane's wake (T56) and the Stop rule (`lane_wake`, T64) never disagree:
+// before T22 the land crate's unset was `clone` and the binary's was "not origin", one flip away from a hand-in on
+// `origin/main` that started no runner (T12, "For T22"); until T130 each process read its own environment, where this name was
+// the variable - now refused where a command is given it (`crate::tiers::env_refusal`). In the gate and the guard alike: the
+// guard reaches no gate crate.
 pub const HAND_IN_BASE: &str = "HAND_IN_BASE";
 
-/// Where a hand-in applies the work (the knob `hand-in-base`).
+// Where a hand-in applies the work (the knob `hand-in-base`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Base {
-    /// `clone`: the clone's HEAD (phase 1: the coordinator carries and lands in its clone).
+    // `clone`: the clone's HEAD (phase 1: the coordinator carries and lands in its clone).
     Clone,
-    /// `origin`, or unset: `origin/main` after a fetch (phase 2: the lane lands).
+    // `origin`, or unset: `origin/main` after a fetch (phase 2: the lane lands).
     Origin,
-    /// `staged`: `staging`'s tip (461 plan D17; the hand-in onto it is built by T133).
+    // `staged`: `staging`'s tip (461 plan D17; the hand-in onto it is built by T133).
     Staged,
 }
 
-/// The hand-in base's value read: unset or empty is `origin` (461 T22); any word but the three is refused, naming them.
-///
-/// # Errors
-/// A value that is none of `origin`, `clone` and `staged`, in words that name all three.
+// The hand-in base's value read: unset or empty is `origin` (461 T22); any word but the three is refused, naming them.
+//
+// # Errors
+// A value that is none of `origin`, `clone` and `staged`, in words that name all three.
 pub fn hand_in_base(value: Option<&str>) -> Result<Base, String> {
     match value.unwrap_or_default() {
         "" | "origin" => Ok(Base::Origin),
@@ -101,7 +101,7 @@ pub fn hand_in_base(value: Option<&str>) -> Result<Base, String> {
     }
 }
 
-/// One pool tree: where it is, and the feature and tasks holding it since `since` (free since then where `tasks` is empty).
+// One pool tree: where it is, and the feature and tasks holding it since `since` (free since then where `tasks` is empty).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Tree {
     pub tree: PathBuf,
@@ -111,39 +111,39 @@ pub struct Tree {
 }
 
 impl Tree {
-    /// No task holds it.
+    // No task holds it.
     #[must_use]
     pub fn free(&self) -> bool {
         self.tasks.is_empty()
     }
 
-    /// It is the landing lane's tree: held by [`LANE`] alone.
+    // It is the landing lane's tree: held by [`LANE`] alone.
     #[must_use]
     pub fn lane(&self) -> bool {
         self.tasks.len() == 1 && self.tasks[0] == LANE
     }
 
-    /// It is the correctness tier's tree: held by [`CHECK`] alone (461 T135).
+    // It is the correctness tier's tree: held by [`CHECK`] alone (461 T135).
     #[must_use]
     pub fn check(&self) -> bool {
         self.tasks.len() == 1 && self.tasks[0] == CHECK
     }
 
-    /// It is the coordinator's tree: held by [`COORDINATOR`] alone (463 T002).
+    // It is the coordinator's tree: held by [`COORDINATOR`] alone (463 T002).
     #[must_use]
     pub fn coordinator(&self) -> bool {
         self.tasks.len() == 1 && self.tasks[0] == COORDINATOR
     }
 
-    /// It is a tool's tree, no builder's: the lane's, the correctness tier's or the coordinator's ([`LANE`], [`CHECK`],
-    /// [`COORDINATOR`]), or one named for a tools' role ([`Tree::role`], 476 T92) whoever holds it.
+    // It is a tool's tree, no builder's: the lane's, the correctness tier's or the coordinator's ([`LANE`], [`CHECK`],
+    // [`COORDINATOR`]), or one named for a tools' role ([`Tree::role`], 476 T92) whoever holds it.
     #[must_use]
     pub fn reserved(&self) -> bool {
         self.lane() || self.check() || self.coordinator() || self.role()
     }
 
-    /// Its directory is named for one of [`ROLES`] - `<role>` under `.worktrees/`, `<clone>-<role>` beside an old clone - so it is
-    /// a tool's tree, never handed out, counted or offered as a builder's whatever the registry says of it (476 T92).
+    // Its directory is named for one of [`ROLES`] - `<role>` under `.worktrees/`, `<clone>-<role>` beside an old clone - so it is
+    // a tool's tree, never handed out, counted or offered as a builder's whatever the registry says of it (476 T92).
     #[must_use]
     pub fn role(&self) -> bool {
         let name = self.tree.file_name().unwrap_or_default().to_string_lossy();
@@ -152,7 +152,7 @@ impl Tree {
             .any(|r| *name == **r || name.ends_with(&format!("-{r}")))
     }
 
-    /// Who holds it, as a reader names it: `451 T285`, `T285` with no feature, `lane`, `free`.
+    // Who holds it, as a reader names it: `451 T285`, `T285` with no feature, `lane`, `free`.
     #[must_use]
     pub fn holder(&self) -> String {
         if self.free() {
@@ -165,8 +165,8 @@ impl Tree {
     }
 }
 
-/// The builders' trees of the clone whose git common directory is `common`, the reserved trees left out ([`LANE`], [`CHECK`]); empty
-/// where none was ever made or the file cannot be read.
+// The builders' trees of the clone whose git common directory is `common`, the reserved trees left out ([`LANE`], [`CHECK`]); empty
+// where none was ever made or the file cannot be read.
 #[must_use]
 pub fn read(common: &Path) -> Vec<Tree> {
     let mut trees = read_all(common);
@@ -174,7 +174,7 @@ pub fn read(common: &Path) -> Vec<Tree> {
     trees
 }
 
-/// The registry whole, the lane's tree in its place: what its writer reads before it writes, and the sweep's kept trees.
+// The registry whole, the lane's tree in its place: what its writer reads before it writes, and the sweep's kept trees.
 #[must_use]
 pub fn read_all(common: &Path) -> Vec<Tree> {
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
@@ -198,10 +198,10 @@ pub fn read_all(common: &Path) -> Vec<Tree> {
         .unwrap_or_default()
 }
 
-/// WHERE A HELD TREE STARTED (feature 461 T134, plan D18): the registry's entry for a held tree records its `start` - `develop` or
-/// `origin`, the clone's `start-base` at the handout - and its base's sha, so a hand-in follows the tree's start whatever the
-/// knob says later. Kept on the entry beside [`Tree`]'s fields rather than in it (the easier route: [`Tree`] is built by name at
-/// some forty sites across the crates); [`write`] keeps them while the entry's hold is the same, and drops them at its release.
+// WHERE A HELD TREE STARTED (feature 461 T134, plan D18): the registry's entry for a held tree records its `start` - `develop` or
+// `origin`, the clone's `start-base` at the handout - and its base's sha, so a hand-in follows the tree's start whatever the
+// knob says later. Kept on the entry beside [`Tree`]'s fields rather than in it (the easier route: [`Tree`] is built by name at
+// some forty sites across the crates); [`write`] keeps them while the entry's hold is the same, and drops them at its release.
 // GUARD_EDIT_OK: feature 461 T134 - a new operation, the registry's record of a held tree's start and base
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Started {
@@ -209,25 +209,25 @@ pub struct Started {
     pub base: String,
 }
 
-/// The ref a tree's own base is kept at until its release (plan D18): `refs/l7r/base/<feature>-<tasks>`, the tasks joined by `-`.
+// The ref a tree's own base is kept at until its release (plan D18): `refs/l7r/base/<feature>-<tasks>`, the tasks joined by `-`.
 #[must_use]
 pub fn base_ref(feature: &str, tasks: &[String]) -> String {
     format!("refs/l7r/base/{feature}-{}", tasks.join("-"))
 }
 
-/// The registry's entries as written.
+// The registry's entries as written.
 fn entries(common: &Path) -> Vec<Value> {
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     value["trees"].as_array().cloned().unwrap_or_default()
 }
 
-/// The entry `e` is the tree `tree`'s.
+// The entry `e` is the tree `tree`'s.
 fn is_of(e: &Value, tree: &Path) -> bool {
     e["tree"].as_str().map(Path::new) == Some(tree)
 }
 
-/// The start the registry records for the held tree `tree`, none where it records none.
+// The start the registry records for the held tree `tree`, none where it records none.
 #[must_use]
 pub fn started(common: &Path, tree: &Path) -> Option<Started> {
     let entry = entries(common).into_iter().find(|e| is_of(e, tree))?;
@@ -237,11 +237,11 @@ pub fn started(common: &Path, tree: &Path) -> Option<Started> {
     })
 }
 
-/// `started` recorded on the registry's entry for the held tree `tree`, the rest of the pool as it stands. The caller holds the
-/// registry's turn.
-///
-/// # Errors
-/// No held entry for `tree`; the file cannot be written.
+// `started` recorded on the registry's entry for the held tree `tree`, the rest of the pool as it stands. The caller holds the
+// registry's turn.
+//
+// # Errors
+// No held entry for `tree`; the file cannot be written.
 pub fn set_started(common: &Path, tree: &Path, started: &Started) -> Result<(), String> {
     let mut list = entries(common);
     let held =
@@ -257,9 +257,9 @@ pub fn set_started(common: &Path, tree: &Path, started: &Started) -> Result<(), 
     put(common, &list)
 }
 
-/// THE CRATES A HELD TREE'S BRIEF NAMED (470 T35, the tier review's f137 on 470 T27): `make builder-brief CRATE=` kept on the
-/// tree's entry as `crates`, beside [`Started`] and for its reason, so the overlap rule (`builder_queue::policy::held`) reads a held
-/// tree whose task lines name no path by them; none where the brief named none or no entry is the tree's.
+// THE CRATES A HELD TREE'S BRIEF NAMED (470 T35, the tier review's f137 on 470 T27): `make builder-brief CRATE=` kept on the
+// tree's entry as `crates`, beside [`Started`] and for its reason, so the overlap rule (`builder_queue::policy::held`) reads a held
+// tree whose task lines name no path by them; none where the brief named none or no entry is the tree's.
 #[must_use]
 pub fn crates_of(common: &Path, tree: &Path) -> Vec<String> {
     entries(common)
@@ -274,10 +274,10 @@ pub fn crates_of(common: &Path, tree: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// `crates` kept on the held tree `tree`'s entry ([`crates_of`]), none clearing them. The caller holds the registry's turn.
-///
-/// # Errors
-/// No held entry for `tree`; the file cannot be written.
+// `crates` kept on the held tree `tree`'s entry ([`crates_of`]), none clearing them. The caller holds the registry's turn.
+//
+// # Errors
+// No held entry for `tree`; the file cannot be written.
 pub fn set_crates(common: &Path, tree: &Path, crates: &[String]) -> Result<(), String> {
     let mut list = entries(common);
     let held =
@@ -292,11 +292,11 @@ pub fn set_crates(common: &Path, tree: &Path, crates: &[String]) -> Result<(), S
     put(common, &list)
 }
 
-/// The pool written whole, through a file beside it, so a reader never sees half of one; a held entry's [`Started`] and its brief's
-/// crates ([`crates_of`]) kept while its hold is the one they were recorded for.
-///
-/// # Errors
-/// The file cannot be written or moved into place.
+// The pool written whole, through a file beside it, so a reader never sees half of one; a held entry's [`Started`] and its brief's
+// crates ([`crates_of`]) kept while its hold is the one they were recorded for.
+//
+// # Errors
+// The file cannot be written or moved into place.
 pub fn write(common: &Path, trees: &[Tree]) -> Result<(), String> {
     let was = entries(common);
     let list: Vec<Value> = trees
@@ -322,7 +322,7 @@ pub fn write(common: &Path, trees: &[Tree]) -> Result<(), String> {
     put(common, &list)
 }
 
-/// The registry's entries written whole, through a file beside it.
+// The registry's entries written whole, through a file beside it.
 fn put(common: &Path, list: &[Value]) -> Result<(), String> {
     let text = format!("{:#}\n", json!({ "trees": list }));
     let path = common.join(FILE);
@@ -332,25 +332,25 @@ fn put(common: &Path, list: &[Value]) -> Result<(), String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Every builder's pool tree of every clone under the clones directory (`<clones>/*/.git/builder-pool.json`), the lanes' left out
-/// ([`read`]): what the brief and workflow guards count.
+// Every builder's pool tree of every clone under the clones directory (`<clones>/*/.git/builder-pool.json`), the lanes' left out
+// ([`read`]): what the brief and workflow guards count.
 #[must_use]
 pub fn pools(clones: &Path) -> Vec<Tree> {
     across(clones, read)
 }
 
-/// Every tree every clone's registry names, the lanes' in their places ([`read_all`]): what the removal guard protects (461 T45 - a
-/// hand removal of `<clone>-land` or its warm cache passed while it read [`pools`]).
+// Every tree every clone's registry names, the lanes' in their places ([`read_all`]): what the removal guard protects (461 T45 - a
+// hand removal of `<clone>-land` or its warm cache passed while it read [`pools`]).
 // GUARD_EDIT_OK: feature 461 T45 - the removal guard reads the registry whole, so the lane's tree and cache are kept
 #[must_use]
 pub fn pools_all(clones: &Path) -> Vec<Tree> {
     across(clones, read_all)
 }
 
-/// `reader` over each git common directory once (feature 463 T004, FR-008): the main checkout's (`clones`' parent - the new
-/// layout's one registry, `/diagram/.git`; today the mirror's, which holds none), then each tree's under `clones` in name order,
-/// each resolved by [`layout::common_dir`](crate::layout::common_dir) - a worktree's `.git` is a file naming its clone's, which
-/// `d.join(".git")` read as an empty pool. A directory with no `.git` of its own is skipped, never resolved upward.
+// `reader` over each git common directory once (feature 463 T004, FR-008): the main checkout's (`clones`' parent - the new
+// layout's one registry, `/diagram/.git`; today the mirror's, which holds none), then each tree's under `clones` in name order,
+// each resolved by [`layout::common_dir`](crate::layout::common_dir) - a worktree's `.git` is a file naming its clone's, which
+// `d.join(".git")` read as an empty pool. A directory with no `.git` of its own is skipped, never resolved upward.
 // GUARD_EDIT_OK: feature 463 T004 - the pools' walk resolves each tree's common directory by the layout resolver
 fn across(clones: &Path, reader: fn(&Path) -> Vec<Tree>) -> Vec<Tree> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(clones)
@@ -375,7 +375,7 @@ fn across(clones: &Path, reader: fn(&Path) -> Vec<Tree>) -> Vec<Tree> {
     commons.iter().flat_map(|c| reader(c)).collect()
 }
 
-/// The build cache of `tree` under the cache's root: named for the tree's directory.
+// The build cache of `tree` under the cache's root: named for the tree's directory.
 #[must_use]
 pub fn cache(root: &Path, tree: &Path) -> PathBuf {
     root.join(tree.file_name().unwrap_or_default())
@@ -552,7 +552,7 @@ mod tests {
         .role());
     }
 
-    /// A worktree's `.git` file: `gitdir:` naming its git directory under `common`, whose `commondir` names `common`.
+    // A worktree's `.git` file: `gitdir:` naming its git directory under `common`, whose `commondir` names `common`.
     fn worktree(tree: &Path, common: &Path) {
         let git = common.join("worktrees").join(tree.file_name().unwrap());
         std::fs::create_dir_all(&git).unwrap();

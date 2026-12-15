@@ -1,12 +1,12 @@
-//! 461 T254, red first on lane-43's case (`l7r-lane/attempts/lane-43-1.log`): a landing of two features, one hand-in naming an open
-//! task (T243) beside two its feature already ticked (T198, T202) - refused `T198 is already ticked` and ejected whole before the fix.
+// 461 T254, red first on lane-43's case (`l7r-lane/attempts/lane-43-1.log`): a landing of two features, one hand-in naming an open
+// task (T243) beside two its feature already ticked (T198, T202) - refused `T198 is already ticked` and ejected whole before the fix.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::{groups, ticked::drop_ticked, Group};
 use super::{fx, has, tasks, Fx, NOTE, PLAN, PLAN_SHA};
 
-/// 450-y beside the fixture's 449-x, its T1 open and its T3 and T4 ticked by an earlier (wrong) auto-tick, on origin/main.
+// 450-y beside the fixture's 449-x, its T1 open and its T3 and T4 ticked by an earlier (wrong) auto-tick, on origin/main.
 fn lane_43(tag: &str) -> Fx {
     let fx = fx(tag);
     put(&fx.root, "specs/450-y/plan.md", PLAN);
@@ -72,8 +72,8 @@ fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() 
     assert_eq!(fx.land.land_groups(&both, NOTE), Ok(0), "{:?}", fx.said());
 }
 
-/// RED FIRST (486 T07): a hand landing whose every task is ticked lands tickless as a lane batch does - since 486 T05 a hand-in ticks
-/// its own box, so every landing of handed-in work finds its boxes ticked; the old landing refused `T3 is already ticked` (exit 2).
+// RED FIRST (486 T07): a hand landing whose every task is ticked lands tickless as a lane batch does - since 486 T05 a hand-in ticks
+// its own box, so every landing of handed-in work finds its boxes ticked; the old landing refused `T3 is already ticked` (exit 2).
 #[test]
 fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
     let fx = lane_43("ticked-all");
@@ -90,8 +90,8 @@ fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
     );
 }
 
-/// 477 f398: a lane batch whose every task its promotion onto `develop` ticked (477 T198) - the normal case since, the candidate
-/// carrying those tick commits - drops them all and lands tickless (461 T262), never refused `already ticked` (lane-42/43's ejection).
+// 477 f398: a lane batch whose every task its promotion onto `develop` ticked (477 T198) - the normal case since, the candidate
+// carrying those tick commits - drops them all and lands tickless (461 T262), never refused `already ticked` (lane-42/43's ejection).
 #[test]
 fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     let mut fx = lane_43("ticked-all-lane");
@@ -113,9 +113,9 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     assert!(!fx.subjects().contains("ticked (make land)"));
 }
 
-/// 477 T229 (ask:lane-ejects-develop-ticks): a lane batch whose boxes stand ticked only in an archive part
-/// (`archive/tasks-done/<n>.md`, no root tasks-done.md) - the tick's reader sees them, so before the fix `drop_ticked`, reading the
-/// root files alone, kept them and the first pass refused `T3 is already ticked`; now dropped, the batch lands tickless.
+// 477 T229 (ask:lane-ejects-develop-ticks): a lane batch whose boxes stand ticked only in an archive part
+// (`archive/tasks-done/<n>.md`, no root tasks-done.md) - the tick's reader sees them, so before the fix `drop_ticked`, reading the
+// root files alone, kept them and the first pass refused `T3 is already ticked`; now dropped, the batch lands tickless.
 #[test]
 fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     let mut fx = fx("ticked-archive-part");
@@ -158,9 +158,9 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     assert!(!fx.subjects().contains("ticked (make land)"));
 }
 
-/// 486 T15 (plan D2): a landing writes no feature report - the hand-in whose tick closes the feature writes it into its commit
-/// (`hand_in/own_tick.rs`); a hand landing of the last open boxes with none is refused by its first pass's closing check, naming
-/// the command, as before 468 T148, nothing written or committed.
+// 486 T15 (plan D2): a landing writes no feature report - the hand-in whose tick closes the feature writes it into its commit
+// (`hand_in/own_tick.rs`); a hand landing of the last open boxes with none is refused by its first pass's closing check, naming
+// the command, as before 468 T148, nothing written or committed.
 #[test]
 fn a_landing_of_the_last_boxes_writes_no_feature_report() {
     let fx = fx("land-closing-report");
@@ -176,8 +176,8 @@ fn a_landing_of_the_last_boxes_writes_no_feature_report() {
     assert!(!fx.subjects().contains("its feature report"));
 }
 
-/// 477 T227 (the tier review of lane-332's f405): a task ticked and folded into an archive part (`archive/tasks-done/*.md`, the
-/// feature with no flat tasks-done.md) is ticked as the lane's hold reads it, so it is dropped from the tick as a flat one is.
+// 477 T227 (the tier review of lane-332's f405): a task ticked and folded into an archive part (`archive/tasks-done/*.md`, the
+// feature with no flat tasks-done.md) is ticked as the lane's hold reads it, so it is dropped from the tick as a flat one is.
 #[test]
 fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
     let fx = lane_43("ticked-archived");
@@ -200,10 +200,10 @@ fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
     has(&notes[0], "450:T4 is already ticked - dropped");
 }
 
-/// RED FIRST (477 T480, lane-446's third attempt, 2026-12-13): a lane batch's candidate rebuilt on its fix-up ref, whose base is not
-/// the batch's snapshot, holds 485 T17's box open beside its unfilled plan stub; the snapshot (develop's) holds it ticked at its
-/// promotion, its box archived. Before the fix the tick read the candidate's tasks alone, asked T17 its tick and refused it (`no current
-/// CLEAR review`, the section the stub), and the lane ejected work the correctness tier had passed. Now the snapshot's tick drops it.
+// RED FIRST (477 T480, lane-446's third attempt, 2026-12-13): a lane batch's candidate rebuilt on its fix-up ref, whose base is not
+// the batch's snapshot, holds 485 T17's box open beside its unfilled plan stub; the snapshot (develop's) holds it ticked at its
+// promotion, its box archived. Before the fix the tick read the candidate's tasks alone, asked T17 its tick and refused it (`no current
+// CLEAR review`, the section the stub), and the lane ejected work the correctness tier had passed. Now the snapshot's tick drops it.
 #[test]
 fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() {
     let mut fx = super::fx("ticked-at-promotion");

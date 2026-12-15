@@ -1,11 +1,11 @@
-//! The closing step's order (feature 451 T55): the decide notice on a temporary clone's log, the foreground refusal and its escape.
+// The closing step's order (feature 451 T55): the decide notice on a temporary clone's log, the foreground refusal and its escape.
 
 use serde_json::{json, Value};
 
 use super::{closing_run, code_path, Told, TOKEN};
 
-/// [`super::told`] with a builder read as a caller with an `agent_id` (a dispatched builder); the headless one is read through the
-/// guard (`static_runs_hooks`' tests, 468 T268).
+// [`super::told`] with a builder read as a caller with an `agent_id` (a dispatched builder); the headless one is read through the
+// guard (`static_runs_hooks`' tests, 468 T268).
 fn told(
     input: &Value,
     root: &dyn Fn() -> String,
@@ -18,7 +18,7 @@ fn told(
     })
 }
 
-/// The review-tier reader at `builder`: a plan section and `make decide` run beside a check.
+// The review-tier reader at `builder`: a plan section and `make decide` run beside a check.
 fn at_builder() -> bool {
     true
 }
@@ -40,7 +40,7 @@ fn bash(t: &str, by: &str, id: &str, make: &str, bg: bool) -> [Value; 2] {
     ]
 }
 
-/// A call's hook input: by the builder `by` (none: the main session), its command and whether it is backgrounded.
+// A call's hook input: by the builder `by` (none: the main session), its command and whether it is backgrounded.
 fn call(by: &str, cmd: &str, bg: bool) -> Value {
     let mut v = json!({"hook_event_name": "PreToolUse", "tool_name": "Bash", "session_id": "s", "tool_input": {"command": cmd}});
     if !by.is_empty() {
@@ -52,7 +52,7 @@ fn call(by: &str, cmd: &str, bg: bool) -> Value {
     v
 }
 
-/// What was said's text, "" for nothing.
+// What was said's text, "" for nothing.
 fn said_text(n: Option<Told>) -> String {
     match n {
         Some(Told::Decide(t) | Told::Foreground(t) | Told::Escaped(t) | Told::NoReason(t)) => t,
@@ -60,7 +60,7 @@ fn said_text(n: Option<Told>) -> String {
     }
 }
 
-/// The caller's filing: the feature and task its own call's line goes under.
+// The caller's filing: the feature and task its own call's line goes under.
 fn t55() -> (String, Option<String>) {
     (
         "451-time-retro-and-efficiency".to_owned(),
@@ -116,8 +116,8 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
     assert!(!text.contains("builder-checks"), "{text}");
 }
 
-/// A builder's `make builder-checks` started since its last code edit is the first tier's check run (451 T308): the notice is silent,
-/// where it told a first-tier builder at every `make decide` to start the closing checks its brief forbids. The main session's is not.
+// A builder's `make builder-checks` started since its last code edit is the first tier's check run (451 T308): the notice is silent,
+// where it told a first-tier builder at every `make decide` to start the closing checks its brief forbids. The main session's is not.
 #[test]
 fn a_builder_checks_run_started_since_a_builders_last_code_edit_silences_it() {
     let mut lines = vec![edit(
@@ -200,7 +200,7 @@ fn a_closing_checks_run_started_since_the_last_code_edit_silences_it() {
     assert!(decide_said(&lines, "a1").is_none());
 }
 
-/// A code edit filed under `task`, by the builder `by` (none: the main session).
+// A code edit filed under `task`, by the builder `by` (none: the main session).
 fn edit_of(t: &str, by: &str, path: &str, task: &str) -> Value {
     let mut e = edit(t, by, path);
     e["task"] = json!(task);
@@ -210,12 +210,12 @@ fn edit_of(t: &str, by: &str, path: &str, task: &str) -> Value {
     e
 }
 
-/// `make land`'s end line: the main session's, with no `by`.
+// `make land`'s end line: the main session's, with no `by`.
 fn landing(t: &str, landed: bool, tasks: &[&str]) -> Value {
     json!({"ev": "Phase", "src": "land", "step": "end", "t": t, "code": 0, "make": "land", "tasks": tasks, "landed": landed})
 }
 
-/// The main session's hook-log line that a `make <target>` ran: its call and, with `done`, the result that says it started.
+// The main session's hook-log line that a `make <target>` ran: its call and, with `done`, the result that says it started.
 fn main_ran(t: &str, id: &str, target: &str, done: bool) -> Vec<Value> {
     let pre = json!({"t": t, "ev": "PreToolUse", "tool": "Bash", "id": id, "sid": "s", "make": "ledger-owed", "makes": ["ledger-owed", target]});
     let mut post = pre.clone();
@@ -228,8 +228,8 @@ fn main_ran(t: &str, id: &str, target: &str, done: bool) -> Vec<Value> {
     }
 }
 
-/// TWO TIERS (451 T308): in the clone with work carried for a batch landing, the batch gate is the check - the main session is told
-/// `make land` for the batch, never `make closing-checks`, and nothing while a landing runs.
+// TWO TIERS (451 T308): in the clone with work carried for a batch landing, the batch gate is the check - the main session is told
+// `make land` for the batch, never `make closing-checks`, and nothing while a landing runs.
 #[test]
 fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_one_runs() {
     let repair = edit_of(
@@ -453,9 +453,9 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
     assert_eq!(said_text(None), "");
 }
 
-/// 464 T68 (the GM 2026-11-29: "is that a good use of a turn? should that be part of our process?"): a builder whose review tier is
-/// past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check and a background run only ends its
-/// turn for nothing: its foreground closing check passes, unread past the tier. A builder at `builder`, and the main session, are refused.
+// 464 T68 (the GM 2026-11-29: "is that a good use of a turn? should that be part of our process?"): a builder whose review tier is
+// past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check and a background run only ends its
+// turn for nothing: its foreground closing check passes, unread past the tier. A builder at `builder`, and the main session, are refused.
 #[test]
 fn a_builder_with_nothing_to_run_beside_its_check_runs_it_in_the_foreground() {
     let count = std::cell::Cell::new(0);

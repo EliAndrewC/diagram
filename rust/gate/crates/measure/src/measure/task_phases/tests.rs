@@ -1,4 +1,4 @@
-//! Whose call, the phases and the skeleton over small event lists (the differential reads them over the real logs, `diff.py`).
+// Whose call, the phases and the skeleton over small event lists (the differential reads them over the real logs, `diff.py`).
 
 use std::collections::{HashMap, HashSet};
 

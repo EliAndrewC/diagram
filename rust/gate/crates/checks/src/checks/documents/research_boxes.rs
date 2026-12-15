@@ -1,17 +1,17 @@
-//! A ticked `research: physical` task carries its research boxes ticked (constitution v2.12.0, GM 2026-08-27) - the port of
-//! `tests/test_task_research_boxes.py` by feature 449 T131. Moved here from the `task` crate by 477 T121: its one test over the live
-//! tree reads every `specs/*/tasks.md`, and in `task` it made that crate declare `specs/`, so every tick or `make task-add` anywhere
-//! ran all of `task`'s tests again (773 compiled-nothing reruns, 8,414 s, 2026-11-27 to 2026-12-07,
-//! `docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`). This crate declares the whole tree already (`reads = ["."]`), so the
-//! test costs its own run here and nothing more; the rule has no other reader, the tick's box rule being `task`'s `tick/text.rs`.
-//!
-//! THE REQUIREMENT IS A SHAPE, NOT A MEMORY. *"anytime we have a documented requirement that requires that we remember to do something,
-//! then there is always a chance that it will be skipped."* So every spec-kit task says `research: rendering | physical | procedure`, and a
-//! `physical` task - one about how a place was built, farmed, planted, bounded or lived in - carries `research pass`, `source-reader
-//! confirmed`, `recorded and cited`; from feature 194 a fourth, `quote-check confirmed` (GM 2026-09-06, "quote what you cite"); from 211
-//! a fifth, `source-applicability confirmed` (GM 2026-09-07). This reads every `specs/*/tasks.md` and fails when a task marked `[x]` and
-//! `research: physical` has a box unticked or missing. Entries without a `research:` line are older than the rule and are not judged; the
-//! rule binds from the day it was made, and each later box from its own feature, older task files being history.
+// A ticked `research: physical` task carries its research boxes ticked (constitution v2.12.0, GM 2026-08-27) - the port of
+// `tests/test_task_research_boxes.py` by feature 449 T131. Moved here from the `task` crate by 477 T121: its one test over the live
+// tree reads every `specs/*/tasks.md`, and in `task` it made that crate declare `specs/`, so every tick or `make task-add` anywhere
+// ran all of `task`'s tests again (773 compiled-nothing reruns, 8,414 s, 2026-11-27 to 2026-12-07,
+// `docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`). This crate declares the whole tree already (`reads = ["."]`), so the
+// test costs its own run here and nothing more; the rule has no other reader, the tick's box rule being `task`'s `tick/text.rs`.
+//
+// THE REQUIREMENT IS A SHAPE, NOT A MEMORY. *"anytime we have a documented requirement that requires that we remember to do something,
+// then there is always a chance that it will be skipped."* So every spec-kit task says `research: rendering | physical | procedure`, and a
+// `physical` task - one about how a place was built, farmed, planted, bounded or lived in - carries `research pass`, `source-reader
+// confirmed`, `recorded and cited`; from feature 194 a fourth, `quote-check confirmed` (GM 2026-09-06, "quote what you cite"); from 211
+// a fifth, `source-applicability confirmed` (GM 2026-09-07). This reads every `specs/*/tasks.md` and fails when a task marked `[x]` and
+// `research: physical` has a box unticked or missing. Entries without a `research:` line are older than the rule and are not judged; the
+// rule binds from the day it was made, and each later box from its own feature, older task files being history.
 
 use std::path::PathBuf;
 
@@ -29,7 +29,7 @@ const QUOTE_BOX_FROM: u32 = 194;
 const APPLICABILITY_BOX: &str = "source-applicability confirmed";
 const APPLICABILITY_BOX_FROM: u32 = 211;
 
-/// `(task id, ticked, the entry's body up to the next task or heading)`.
+// `(task id, ticked, the entry's body up to the next task or heading)`.
 fn entries(text: &str) -> Vec<(String, bool, String)> {
     let task = re(r"(?m)^- \[(?P<tick>[ x])\] (?P<id>T\d+)\b");
     let head = re(r"(?m)^## ");
@@ -54,8 +54,8 @@ fn entries(text: &str) -> Vec<(String, bool, String)> {
     out
 }
 
-/// Every ticked `research: physical` task whose boxes are not all ticked - three, four from feature 194, five from 211.
-/// Each named after `at` (the file, in the test over the tree).
+// Every ticked `research: physical` task whose boxes are not all ticked - three, four from feature 194, five from 211.
+// Each named after `at` (the file, in the test over the tree).
 fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
     let kind = re(r"(?m)^\s+research:\s*(\w+)");
     let mut boxes: Vec<&str> = BOXES.to_vec();
@@ -90,8 +90,8 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
     bad
 }
 
-/// 477 T121: the `task` crate's tests read nothing under `specs/` of the live tree (this module's test, which does, moved here), so its
-/// manifest declares no read there and a tick or `make task-add` leaves its kept result standing.
+// 477 T121: the `task` crate's tests read nothing under `specs/` of the live tree (this module's test, which does, moved here), so its
+// manifest declares no read there and a tick or `make task-add` leaves its kept result standing.
 #[test]
 fn the_task_crate_declares_no_read_of_specs() {
     let manifest = read(&root().join("rust/gate/crates/task/Cargo.toml"));
@@ -102,8 +102,8 @@ fn the_task_crate_declares_no_read_of_specs() {
     assert_eq!(reads, r#"reads = ["Makefile"]"#);
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the live tree's every `specs/*/tasks.md`, each ticked physical task read for its
-/// research boxes.
+// FR-008's one end-to-end test (ask:449-T167-realtree): the live tree's every `specs/*/tasks.md`, each ticked physical task read for its
+// research boxes.
 #[test]
 fn every_ticked_physical_task_has_its_research_boxes_ticked() {
     let specs = root().join("specs");
@@ -174,8 +174,8 @@ fn the_fourth_and_fifth_boxes_bind_from_their_features() {
     assert!(violations(&four.replace("  - [x] quote-check confirmed", ""), 193, "").is_empty());
 }
 
-/// 451 T244: a box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now - a task ticked while
-/// research was deferred stays green once the switch reopens; its answer is the history.
+// 451 T244: a box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now - a task ticked while
+// research was deferred stays green once the switch reopens; its answer is the history.
 #[test]
 fn a_box_answered_deferred_is_no_violation() {
     let text = "- [x] T01 **x**\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed  deferred: UNRESEARCHED (on make research-backlog)\n      - [x] recorded and cited\n";

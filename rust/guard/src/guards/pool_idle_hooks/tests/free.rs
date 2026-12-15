@@ -1,14 +1,14 @@
-//! 477 T346: NO TREE FREE, NOTHING TO HAND OUT - the pool rule is quiet before it reads the take's refusal, the memory line, the
-//! count or the ranking. RED FIRST: with every builder tree held the old Stop still read the clone's take refusal (`Unfiled`, its
-//! wait line printed) and the memory line (`Refused`), and counted the runners' trees over the lane's repairs (88M of a 576M
-//! no-free-tree Stop, callgrind 2026-12-10) before the walk found no tree and said nothing.
+// 477 T346: NO TREE FREE, NOTHING TO HAND OUT - the pool rule is quiet before it reads the take's refusal, the memory line, the
+// count or the ranking. RED FIRST: with every builder tree held the old Stop still read the clone's take refusal (`Unfiled`, its
+// wait line printed) and the memory line (`Refused`), and counted the runners' trees over the lane's repairs (88M of a 576M
+// no-free-tree Stop, callgrind 2026-12-10) before the walk found no tree and said nothing.
 
 use serde_json::json;
 
 use super::full::memory;
 use super::{judge, put, stop, world, Said};
 
-/// The world's one free tree (`c-b1`) held too: no builder tree is free.
+// The world's one free tree (`c-b1`) held too: no builder tree is free.
 fn none_free(dir: &std::path::Path, clone: &std::path::Path) {
     let pool = json!({"trees": [
         {"tree": dir.join("c-b0"), "feature": "451", "tasks": ["T5"], "since": ""},

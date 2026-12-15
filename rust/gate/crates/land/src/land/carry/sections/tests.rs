@@ -1,5 +1,5 @@
-//! A text both sides hold, judged by [`super::chosen`] alone (461 T74): the case the three-sided fixtures reach only through a whole
-//! carry - the clone changed a section's words while the builder changed its archive markers alone - kept as the clone's.
+// A text both sides hold, judged by [`super::chosen`] alone (461 T74): the case the three-sided fixtures reach only through a whole
+// carry - the clone changed a section's words while the builder changed its archive markers alone - kept as the clone's.
 
 use super::chosen;
 

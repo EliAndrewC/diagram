@@ -1,5 +1,5 @@
-//! An author-assessor dispute on a scratch run (479 T10's fixtures: SC-020): the rounds counted, the round arbiter asked past the
-//! cap through a stand-in `make arbiter-ask`, and its stand-in ruling recorded.
+// An author-assessor dispute on a scratch run (479 T10's fixtures: SC-020): the rounds counted, the round arbiter asked past the
+// cap through a stand-in `make arbiter-ask`, and its stand-in ruling recorded.
 
 use std::path::Path;
 
@@ -10,8 +10,8 @@ const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 const ITEM: &str = "No builder waited on a tree past ten minutes.";
 const TRIGGER: &str = "ask:sa-SOME_RULE-2026-12-07-1";
 
-/// A closed run: two items the copies differ on (the second only the assessor's copy holds), one proposed item, the copies and the
-/// figures beside them.
+// A closed run: two items the copies differ on (the second only the assessor's copy holds), one proposed item, the copies and the
+// figures beside them.
 fn closed(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = repo(tag);
     put(
@@ -30,8 +30,8 @@ fn closed(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// A stand-in `make arbiter-ask`: it writes what it was handed to `asked.txt`, or fails where `fail`. It takes `WHY` verbatim as the
-/// real Makefile's `FREE_TEXT` rule does (a stand-in without it hid a doubled `$` the real recipe showed).
+// A stand-in `make arbiter-ask`: it writes what it was handed to `asked.txt`, or fails where `fail`. It takes `WHY` verbatim as the
+// real Makefile's `FREE_TEXT` rule does (a stand-in without it hid a doubled `$` the real recipe showed).
 fn arbiter(root: &Path, fail: bool) {
     let body = if fail {
         "\t@echo 'arbiter-ask: SUBJECT is one short id' >&2; exit 2\n"
@@ -61,7 +61,7 @@ fn say(root: &Path, by: &str, verdict: &str, why: &str) -> Result<String, String
     answer(root, "SOME_RULE", None, "ten minutes", by, verdict, why)
 }
 
-/// Two rounds, each side keeping its verdict: the dispute stands at the cap.
+// Two rounds, each side keeping its verdict: the dispute stands at the cap.
 fn at_cap(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = closed(tag);
     for round in 1..=DISPUTE_CAP {
@@ -120,7 +120,7 @@ fn the_rounds_go_author_then_assessor_and_an_agreeing_answer_settles_the_dispute
     assert_eq!(got[5]["round"], 2);
 }
 
-/// The plan's fixture (T10, "a fixture dispute at round 3 asks the arbiter and records a stand-in ruling").
+// The plan's fixture (T10, "a fixture dispute at round 3 asks the arbiter and records a stand-in ruling").
 #[test]
 fn a_dispute_at_round_3_asks_the_round_arbiter_and_records_its_ruling() {
     let root = at_cap("psd-arbiter");
@@ -396,15 +396,15 @@ fn the_command_line_answers_and_asks() {
     has(&said.stdout, "settled at round 1: both NOT MET");
 }
 
-/// The env var that makes [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`] the gate binary: the recipe's command line,
-/// its words one a line.
+// The env var that makes [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`] the gate binary: the recipe's command line,
+// its words one a line.
 const SHIM: &str = "L7R_DISPUTE_TEST_SHIM_ARGS";
 
-/// The gate binary as the real `make self-assessment-dispute`, `make arbiter-ask` and `make arbiter-ruled` recipes run it (the
-/// lane's `tiers/tests.rs` precedent, 461 T161): this test binary, asked for this test alone with [`SHIM`] set by the stub
-/// `scripts/gates/l7r-gate.sh`, runs `l7r-gate check ...` (this crate's command line) or `l7r-gate arbiter ...` (the arbiter crate's)
-/// in its working directory, its stdout to fd 3 (the stub sends the harness's own lines to stderr), and exits with its code; any
-/// other command (the Makefile's goal logging) does nothing. Run as a test of the suite, with no [`SHIM`], it does nothing.
+// The gate binary as the real `make self-assessment-dispute`, `make arbiter-ask` and `make arbiter-ruled` recipes run it (the
+// lane's `tiers/tests.rs` precedent, 461 T161): this test binary, asked for this test alone with [`SHIM`] set by the stub
+// `scripts/gates/l7r-gate.sh`, runs `l7r-gate check ...` (this crate's command line) or `l7r-gate arbiter ...` (the arbiter crate's)
+// in its working directory, its stdout to fd 3 (the stub sends the harness's own lines to stderr), and exits with its code; any
+// other command (the Makefile's goal logging) does nothing. Run as a test of the suite, with no [`SHIM`], it does nothing.
 #[test]
 fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
     let Ok(words) = std::env::var(SHIM) else {
@@ -425,8 +425,8 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
     std::process::exit(said.code);
 }
 
-/// A run at the cap in a repository holding the real Makefile, a stub gate running
-/// [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`], and feature 999 active.
+// A run at the cap in a repository holding the real Makefile, a stub gate running
+// [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`], and feature 999 active.
 fn real_arbiter(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = at_cap(tag);
     let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
@@ -453,7 +453,7 @@ fn real_arbiter(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// `make <args>` run in `root` as a session runs it: its exit's success, its stdout, and stdout and stderr together.
+// `make <args>` run in `root` as a session runs it: its exit's success, its stdout, and stdout and stderr together.
 fn make(root: &Path, args: &[&str]) -> (bool, String, String) {
     let ran = std::process::Command::new("make")
         .arg("-C")
@@ -470,10 +470,10 @@ fn make(root: &Path, args: &[&str]) -> (bool, String, String) {
     (ran.status.success(), out, both)
 }
 
-/// 479 T10's closing half: a dispute past the cap asked through the REAL recipes end to end - `make self-assessment-dispute`, whose
-/// ask runs the real `make arbiter-ask` (its `--check-ask`, the ask filed in the active feature, the bundle built), not a stand-in;
-/// the question reaches the bundle as written, a `$` in an answer's why whole; and the ruling recorded through the real `make
-/// arbiter-ruled` is the one the dispute reads back.
+// 479 T10's closing half: a dispute past the cap asked through the REAL recipes end to end - `make self-assessment-dispute`, whose
+// ask runs the real `make arbiter-ask` (its `--check-ask`, the ask filed in the active feature, the bundle built), not a stand-in;
+// the question reaches the bundle as written, a `$` in an answer's why whole; and the ruling recorded through the real `make
+// arbiter-ruled` is the one the dispute reads back.
 #[test]
 fn a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_real_ruling_read_back()
 {
@@ -535,7 +535,7 @@ fn a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_rea
     assert_eq!(last["why"], "figures.md measures 14 minutes");
 }
 
-/// A findings line of another kind on the disputed item (a proposal, say) is no round; and a `make` that cannot be run is said.
+// A findings line of another kind on the disputed item (a proposal, say) is no round; and a `make` that cannot be run is said.
 #[test]
 fn another_kind_of_line_is_no_round_and_an_unrunnable_make_is_said() {
     let root = closed("psd-other-kind");

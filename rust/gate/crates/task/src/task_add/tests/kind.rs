@@ -1,5 +1,5 @@
-//! 477 T343: `make task-add KIND=<kind>/<domain>` writes the kind tag (`[kind: <kind>/<domain>]`) after the line's leading tags, the
-//! mark `make pre-review-figures` counts follow-ups by (the GM 2026-12-10: judge them "by category").
+// 477 T343: `make task-add KIND=<kind>/<domain>` writes the kind tag (`[kind: <kind>/<domain>]`) after the line's leading tags, the
+// mark `make pre-review-figures` counts follow-ups by (the GM 2026-12-10: judge them "by category").
 
 use l7r_gate_core::ci::fixtures::put;
 

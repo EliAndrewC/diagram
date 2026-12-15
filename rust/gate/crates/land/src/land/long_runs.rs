@@ -1,6 +1,6 @@
-//! Pass 2: the long runs, each only where its record does not cover this content (`land.py`'s `long_runs` and what it calls). The
-//! changed modules' coverage check that once ran beside the gate is gone since the Python tests were deleted (feature 449 FR-001b:
-//! `land.py`'s `start_cover` answered None and nothing else reached its branches), so its paths are not ported.
+// Pass 2: the long runs, each only where its record does not cover this content (`land.py`'s `long_runs` and what it calls). The
+// changed modules' coverage check that once ran beside the gate is gone since the Python tests were deleted (feature 449 FR-001b:
+// `land.py`'s `start_cover` answered None and nothing else reached its branches), so its paths are not ported.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::PathBuf;
@@ -14,16 +14,16 @@ use l7r_shared::speckit::splitlines;
 
 use super::{stop, Land};
 
-/// The gate the green-gate stamp names for each stale area: "(make done again)", "(make hooks-test again)", "(make page-check again)".
+// The gate the green-gate stamp names for each stale area: "(make done again)", "(make hooks-test again)", "(make page-check again)".
 static NAMED_GATE: LazyLock<Regex> = LazyLock::new(|| re(r"\(make ([\w-]+) again\)"));
-/// The paths that decide how a landing and its gate run (the round arbiter's `tooling_fix` on red-gate@2026-10-24T19:17:09Z, feature 415:
-/// T03 put `cover_changed.py` beside the gate on the direct route, untested beside a real gate, and two red gates followed). A delta
-/// touching one whose green-gate stamp still passes runs the TOOLING TESTS, not `make done` (the round arbiter's process-fault on
-/// ask:430-machinery-gate, 2026-10-26): the done recipe's reuse branch ignores scripts/, tests/ and the Makefile by the GM's 2026-08-25
-/// rule ("I thought we were omitting make done results for changes to the hooks or scripts or makefile changes"), so the `make done`
-/// this used to add always short-circuited. `land.py`'s list, with the landing's own code at its new home: the commit deleting
-/// `scripts/land.py` put it in `rust/gate/crates/land/`, which a delta changes as it changed the Python (feature 449 T121); the
-/// suite's conftest and scope helper left the list with pytest (T213).
+// The paths that decide how a landing and its gate run (the round arbiter's `tooling_fix` on red-gate@2026-10-24T19:17:09Z, feature 415:
+// T03 put `cover_changed.py` beside the gate on the direct route, untested beside a real gate, and two red gates followed). A delta
+// touching one whose green-gate stamp still passes runs the TOOLING TESTS, not `make done` (the round arbiter's process-fault on
+// ask:430-machinery-gate, 2026-10-26): the done recipe's reuse branch ignores scripts/, tests/ and the Makefile by the GM's 2026-08-25
+// rule ("I thought we were omitting make done results for changes to the hooks or scripts or makefile changes"), so the `make done`
+// this used to add always short-circuited. `land.py`'s list, with the landing's own code at its new home: the commit deleting
+// `scripts/land.py` put it in `rust/gate/crates/land/`, which a delta changes as it changed the Python (feature 449 T121); the
+// suite's conftest and scope helper left the list with pytest (T213).
 static GATE_MACHINERY: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(rust/gate/crates/land/.*|scripts/gates/.*|Makefile)$"));
 
@@ -31,7 +31,7 @@ fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// The delta's paths that decide how a landing and its gate run.
+// The delta's paths that decide how a landing and its gate run.
 fn gate_machinery(names: &[String]) -> Vec<String> {
     names
         .iter()
@@ -41,9 +41,9 @@ fn gate_machinery(names: &[String]) -> Vec<String> {
 }
 
 impl Land {
-    /// Pass 2's runs, each only where its record does not cover this content; 0 when the push may go. The green-gate stamp names the
-    /// gate each stale area owes (make done, make hooks-test, make page-check) and each named one runs - T30-T35's own landing owed
-    /// hooks-test alone, which a `make done` would not have stamped.
+    // Pass 2's runs, each only where its record does not cover this content; 0 when the push may go. The green-gate stamp names the
+    // gate each stale area owes (make done, make hooks-test, make page-check) and each named one runs - T30-T35's own landing owed
+    // hooks-test alone, which a `make done` would not have stamped.
     pub(super) fn long_runs(&self) -> Result<i32, String> {
         let gate = self.gate();
         let stamp = [gate.as_str(), "stamp", "--check", "origin/main"];
@@ -86,8 +86,8 @@ impl Land {
         Ok(0)
     }
 
-    /// Each gate the stamp names, the landing cohort beside `make done` where it is owed; 1 when one is red. What they regenerated and
-    /// recorded under `pool/` is filed onto `staging` after (486 T10, `pool_filed.rs`).
+    // Each gate the stamp names, the landing cohort beside `make done` where it is owed; 1 when one is red. What they regenerated and
+    // recorded under `pool/` is filed onto `staging` after (486 T10, `pool_filed.rs`).
     fn named_gates(&self, stamp_said: &str) -> Result<i32, String> {
         let mut targets: Vec<String> = Vec::new();
         for m in NAMED_GATE.captures_iter(stamp_said).map_while(Result::ok) {
@@ -125,7 +125,7 @@ impl Land {
         Ok(0)
     }
 
-    /// The named gates in turn, then the cohort beside them waited on; 1 at the first red one.
+    // The named gates in turn, then the cohort beside them waited on; 1 at the first red one.
     fn gates_and_cohort(
         &self,
         targets: &[String],
@@ -167,10 +167,10 @@ impl Land {
         Ok(0)
     }
 
-    /// `make <target>` in its own process group, held so a stopped landing stops it ([`stop`]): its exit code. With no `FULL_FRACTION`
-    /// cutoff: a landing runs what its change reaches, however much (feature 415 T05, D8) - a make variable the test recipe hands to the
-    /// planner's call alone, never an environment the gate's tests inherit (the round arbiter on red-gate@2026-10-24T19:05: an exported
-    /// `INCR_NO_CUTOFF` reached three planner tests and turned them red).
+    // `make <target>` in its own process group, held so a stopped landing stops it ([`stop`]): its exit code. With no `FULL_FRACTION`
+    // cutoff: a landing runs what its change reaches, however much (feature 415 T05, D8) - a make variable the test recipe hands to the
+    // planner's call alone, never an environment the gate's tests inherit (the round arbiter on red-gate@2026-10-24T19:05: an exported
+    // `INCR_NO_CUTOFF` reached three planner tests and turned them red).
     fn run_gate(&self, target: &str) -> Result<i32, String> {
         // THE LANDING THE GATE RUNS FOR (461 T84): a second red names it, so its ruling is filed in this feature and its part B owed
         // by these tasks - `tree`'s `state::GATE_FEATURE` and `GATE_TASKS`, named here in its words (red-gate@2026-11-28T03:47:58Z,
@@ -194,7 +194,7 @@ impl Land {
         Ok(super::code_of(status.map_err(super::io)?))
     }
 
-    /// `make cohort-landing` in its own process group, beside the gate (405 T48, D21): its rolls are no gate's, its reference check leaves the gate's `roll-cache-class` alone, its output to a log under the git dir.
+    // `make cohort-landing` in its own process group, beside the gate (405 T48, D21): its rolls are no gate's, its reference check leaves the gate's `roll-cache-class` alone, its output to a log under the git dir.
     fn start_cohort(&self) -> Result<(Child, PathBuf), String> {
         let (jobs, avail) = self.cohort_jobs()?;
         let log = self.git_dir()?.join("land-cohort.log");
@@ -219,7 +219,7 @@ impl Land {
         Ok((child, log))
     }
 
-    /// A gate-machinery delta whose stamp passes: `make hooks-test` where the hooks stamp is stale; why nothing lands, or ''.
+    // A gate-machinery delta whose stamp passes: `make hooks-test` where the hooks stamp is stale; why nothing lands, or ''.
     fn machinery_tests(&self, machinery: &[String]) -> Result<String, String> {
         let first: Vec<&str> = machinery.iter().take(3).map(String::as_str).collect();
         self.say(&format!("land: the delta changes how a landing or its gate runs ({}) - the gate's reuse stands (the GM's 2026-08-25 rule: scripts/ and the Makefile owe no make done), so the guard suites run instead (ask:430-machinery-gate)", first.join(", ")));
@@ -237,10 +237,10 @@ impl Land {
         Ok(String::new())
     }
 
-    /// THE WORK-BUDGET REVIEW THE PUSH WILL RUN, ASKED HERE FIRST (feature 444 T20, D1): on an engine delta the push's `make
-    /// work-budget-review` holds every accepted stage to its figure, so a landing over one stops here rather than at the push. The
-    /// review counts for itself, kept by what each count reads (feature 449 T224), so there is no missing run to make: where
-    /// T20 ran `make work-budget` and committed it, a refusal now is a stage over its figure, which only the GM's words raise.
+    // THE WORK-BUDGET REVIEW THE PUSH WILL RUN, ASKED HERE FIRST (feature 444 T20, D1): on an engine delta the push's `make
+    // work-budget-review` holds every accepted stage to its figure, so a landing over one stops here rather than at the push. The
+    // review counts for itself, kept by what each count reads (feature 449 T224), so there is no missing run to make: where
+    // T20 ran `make work-budget` and committed it, a refusal now is a stage over its figure, which only the GM's words raise.
     fn budget_run(&self) -> Result<String, String> {
         if !self.engine_delta()? {
             return Ok(String::new());
@@ -264,8 +264,8 @@ impl Land {
     }
 }
 
-/// The cohort's whole process group ended - a red gate voids what it would record, and no exit leaves it running; its exit code (a
-/// stopped one's minus the signal), None where none ran.
+// The cohort's whole process group ended - a red gate voids what it would record, and no exit leaves it running; its exit code (a
+// stopped one's minus the signal), None where none ran.
 fn stop_cohort(cohort: Option<&mut Child>) -> Option<i32> {
     let child = cohort?;
     let running = matches!(child.try_wait(), Ok(None));
@@ -284,19 +284,19 @@ fn stop_cohort(cohort: Option<&mut Child>) -> Option<i32> {
     Some(status.map_or(1, super::code_of))
 }
 
-/// How many times [`end_group`] sends TERM to a group with a member left, [`GROUP_PAUSE`] apart, before it sends KILL
-/// (`docs/process/audits/cohort-group-term-tries.md`).
-/// PROCESS: GUESS
+// How many times [`end_group`] sends TERM to a group with a member left, [`GROUP_PAUSE`] apart, before it sends KILL
+// (`docs/process/audits/cohort-group-term-tries.md`).
+// PROCESS: GUESS
 const GROUP_TRIES: u32 = 100;
-/// The pause between [`end_group`]'s TERMs (a GUESS knob, the same entry).
-/// PROCESS: GUESS
+// The pause between [`end_group`]'s TERMs (a GUESS knob, the same entry).
+// PROCESS: GUESS
 const GROUP_PAUSE: std::time::Duration = std::time::Duration::from_millis(10);
 
-/// The cohort's group, its leader waited on, sent TERM until no member is left, then KILL (477 T241, repair r413): one TERM after
-/// the wait could land on a member still between its fork and its exec, the shell's TRAP still its handler, and be swallowed as
-/// the first was (check-2048: 45 of 400 runs of the test under a loaded machine left the member running). A member that is
-/// gone, or a zombie its reaper has taken, ends the loop at its first ESRCH; one that ignores TERM is sent KILL after
-/// [`GROUP_TRIES`] pauses (1 s). A stopped landing's held groups are ended so too (`stop.rs`'s `stop_groups`, 477 T266).
+// The cohort's group, its leader waited on, sent TERM until no member is left, then KILL (477 T241, repair r413): one TERM after
+// the wait could land on a member still between its fork and its exec, the shell's TRAP still its handler, and be swallowed as
+// the first was (check-2048: 45 of 400 runs of the test under a loaded machine left the member running). A member that is
+// gone, or a zombie its reaper has taken, ends the loop at its first ESRCH; one that ignores TERM is sent KILL after
+// [`GROUP_TRIES`] pauses (1 s). A stopped landing's held groups are ended so too (`stop.rs`'s `stop_groups`, 477 T266).
 pub(super) fn end_group(pgid: u32) {
     for _ in 0..GROUP_TRIES {
         if !stop::kill_group(pgid) {

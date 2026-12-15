@@ -1,6 +1,6 @@
-//! The small lane (feature 451 T347): a test build told to compile its crate alone - its key standing in the target directory and
-//! no input newer than it - takes the lane and never waits for a wide build slot, at both of a test run's builds; anything else a
-//! wide slot.
+// The small lane (feature 451 T347): a test build told to compile its crate alone - its key standing in the target directory and
+// no input newer than it - takes the lane and never waits for a wide build slot, at both of a test run's builds; anything else a
+// wide slot.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -21,10 +21,10 @@ use crate::rustc::{Kept, Told};
 use l7r_shared::tempdir::{Held, TempDir};
 
 const ARGS: [&str; 2] = ["test", "--no-run"];
-/// A fake cargo whose test builds fail while a file `fail` lies beside it.
+// A fake cargo whose test builds fail while a file `fail` lies beside it.
 const FAILS: &str = "[ \"$1\" = test ] && [ -f \"$(dirname \"$0\")/fail\" ] && exit 101\nexit 0";
 pub(super) const A_BUILDS_FROM_B: &str = "[package]\n[dependencies]\nb = { path = \"../b\" }\n";
-/// A fake cargo whose first test build after a file `link-error` lies beside it fails as the linker does, in that file's words.
+// A fake cargo whose first test build after a file `link-error` lies beside it fails as the linker does, in that file's words.
 const LINKS_ONCE: &str = "d=$(dirname \"$0\")\nif [ \"$1\" = test ] && [ -f \"$d/link-error\" ] && [ ! -f \"$d/failed\" ]; then touch \"$d/failed\"; cat \"$d/link-error\" >&2; exit 101; fi\nexit 0";
 const B_COMPILES_IN: &str = "const T: &str = include_str!(\"../../../data/table.tsv\");\n";
 
@@ -33,7 +33,7 @@ fn at(path: &Path, when: SystemTime) {
     file.set_modified(when).unwrap();
 }
 
-/// `text` at `path`, written long before any build of the test's.
+// `text` at `path`, written long before any build of the test's.
 pub(super) fn put(root: &Path, path: &str, text: &str) {
     std::fs::write(root.join(path), text).unwrap();
     at(
@@ -42,7 +42,7 @@ pub(super) fn put(root: &Path, path: &str, text: &str) {
     );
 }
 
-/// Crate `a`, which builds from `b`, which compiles in a table outside both; every file older than any build.
+// Crate `a`, which builds from `b`, which compiles in a table outside both; every file older than any build.
 pub(super) fn fixture() -> (TempDir, PathBuf) {
     let (root, a, _) = kept_crates();
     std::fs::create_dir_all(root.join("data")).unwrap();
@@ -59,8 +59,8 @@ pub(super) fn fixture() -> (TempDir, PathBuf) {
     (root, a)
 }
 
-/// `count` places in the small lane under `dir`. A wait for one ends at 30 s: a hold a test leaked fails it (`slot-small 1`),
-/// and never holds the suite for the real ceiling.
+// `count` places in the small lane under `dir`. A wait for one ends at 30 s: a hold a test leaked fails it (`slot-small 1`),
+// and never holds the suite for the real ceiling.
 fn lane(dir: &Path, count: usize) -> Slots {
     Slots {
         ceiling: Duration::from_secs(30),
@@ -70,8 +70,8 @@ fn lane(dir: &Path, count: usize) -> Slots {
     }
 }
 
-/// A world with two wide slots, which a call that finds both held runs without at once (its wait a `slot-wait` line, code 1), and
-/// a lane one wide.
+// A world with two wide slots, which a call that finds both held runs without at once (its wait a `slot-wait` line, code 1), and
+// a lane one wide.
 pub(super) fn lane_world(root: &Path, body: &str, dir: &Path) -> Held<World> {
     world_with(root, body).map(|w| World {
         slots: Slots {
@@ -91,7 +91,7 @@ fn alone(world: &World, a: &Path) -> bool {
     Told::of(world, "test", a, &kept(world, a), &ARGS).alone()
 }
 
-/// The slot lines written past the first `before`, each as `<step> <code>`.
+// The slot lines written past the first `before`, each as `<step> <code>`.
 pub(super) fn since(root: &Path, before: usize) -> Vec<String> {
     let all: Vec<Value> = phases(root);
     all[before..]

@@ -1,24 +1,24 @@
-//! A RED COVERAGE RUN SAYS WHICH STEP FAILED (feature 462 T584). One line stood for every failure - "the coverage run failed on
-//! <crate> - fix what it names (a failing test)" - and on 2026-11-28 a landing's gate went red on it with every test green: `cargo
-//! llvm-cov report` had failed on profiles cut short (462 T575's case, `docs/records/measurements/2026-11-28/t575-load-flakes/t572-red-run.txt`:
-//! 32 passed, then `no profile can be merged`), no test was named because none had failed, and a builder took half an hour to find
-//! the step. A run's failures are told apart where they happen ([`Step`]) and each says its own fix; the red run's whole output is
-//! kept in a file its line names ([`keep`]), since four thousand characters of a report's failure were its warnings alone.
-//!
-//! A REPORT THAT REFUSES A CUT PROFILE: THE CRATE'S COVERAGE IS RUN AGAIN, ONCE ([`cut_profiles`], `run_one`). The cheaper mend,
-//! dropping the cut profiles and reporting over the rest, is unsound one way: a cut profile loses its process's counts, so a line
-//! only that process reached would be listed as unreached - a red naming lines a test does reach. (It could never pass a crate
-//! falsely; it is the red that would mislead.) A second run of the tests writes whole profiles or shows the cut is no accident of a
-//! busy disk, and the line says which. Label: guess - once, not twice, is a knob no measurement sets; T575 saw 2 of 8 runs cut beside
-//! three disk writers (observed 2026-11-28, method: `t575-io.sh`).
+// A RED COVERAGE RUN SAYS WHICH STEP FAILED (feature 462 T584). One line stood for every failure - "the coverage run failed on
+// <crate> - fix what it names (a failing test)" - and on 2026-11-28 a landing's gate went red on it with every test green: `cargo
+// llvm-cov report` had failed on profiles cut short (462 T575's case, `docs/records/measurements/2026-11-28/t575-load-flakes/t572-red-run.txt`:
+// 32 passed, then `no profile can be merged`), no test was named because none had failed, and a builder took half an hour to find
+// the step. A run's failures are told apart where they happen ([`Step`]) and each says its own fix; the red run's whole output is
+// kept in a file its line names ([`keep`]), since four thousand characters of a report's failure were its warnings alone.
+//
+// A REPORT THAT REFUSES A CUT PROFILE: THE CRATE'S COVERAGE IS RUN AGAIN, ONCE ([`cut_profiles`], `run_one`). The cheaper mend,
+// dropping the cut profiles and reporting over the rest, is unsound one way: a cut profile loses its process's counts, so a line
+// only that process reached would be listed as unreached - a red naming lines a test does reach. (It could never pass a crate
+// falsely; it is the red that would mislead.) A second run of the tests writes whole profiles or shows the cut is no accident of a
+// busy disk, and the line says which. Label: guess - once, not twice, is a knob no measurement sets; T575 saw 2 of 8 runs cut beside
+// three disk writers (observed 2026-11-28, method: `t575-io.sh`).
 
 use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::{tail, Ran};
 
-/// The step of a crate's coverage run that went red: its build, its tests, its report, or - both green - what the tests left behind
-/// (`leak_checked`'s pin).
+// The step of a crate's coverage run that went red: its build, its tests, its report, or - both green - what the tests left behind
+// (`leak_checked`'s pin).
 #[derive(Clone, Copy, PartialEq)]
 pub(in crate::rustc) enum Step {
     Build,
@@ -27,10 +27,10 @@ pub(in crate::rustc) enum Step {
     Left,
 }
 
-/// How many names a line lists before it counts the rest.
+// How many names a line lists before it counts the rest.
 const NAMED: usize = 5;
 
-/// The profiles a failed report's merge refused, by file name: `llvm-profdata`'s `warning: <path>.profraw: <why>` lines.
+// The profiles a failed report's merge refused, by file name: `llvm-profdata`'s `warning: <path>.profraw: <why>` lines.
 pub(super) fn cut_profiles(stderr: &str) -> Vec<String> {
     stderr
         .lines()
@@ -39,7 +39,7 @@ pub(super) fn cut_profiles(stderr: &str) -> Vec<String> {
         .collect()
 }
 
-/// The tests a red run names: libtest's `---- <test> stdout ----` line, one a failing test.
+// The tests a red run names: libtest's `---- <test> stdout ----` line, one a failing test.
 fn failing(stdout: &str) -> Vec<String> {
     stdout
         .lines()
@@ -48,7 +48,7 @@ fn failing(stdout: &str) -> Vec<String> {
         .collect()
 }
 
-/// The first [`NAMED`] names, the rest counted.
+// The first [`NAMED`] names, the rest counted.
 fn some(names: &[String]) -> String {
     let mut said = names[..names.len().min(NAMED)].join(", ");
     if names.len() > NAMED {
@@ -57,7 +57,7 @@ fn some(names: &[String]) -> String {
     said
 }
 
-/// The timing-log line of a report's second run: said whether or not the second run is green, so a green landing still shows it.
+// The timing-log line of a report's second run: said whether or not the second run is green, so a green landing still shows it.
 pub(super) fn again(tag: &str, cut: &[String]) -> String {
     format!(
         "rust-checks: cover report {tag} failed with every test green: it refused {} profile(s) cut short or empty ({}) - the \
@@ -67,8 +67,8 @@ pub(super) fn again(tag: &str, cut: &[String]) -> String {
     )
 }
 
-/// The red run's whole output, kept at `at` for its line to name; a green run's removes the last red's, so the file never describes
-/// a run that passed.
+// The red run's whole output, kept at `at` for its line to name; a green run's removes the last red's, so the file never describes
+// a run that passed.
 pub(super) fn keep(at: &Path, red: Option<&Ran>) {
     let _ = match red {
         Some(done) => std::fs::write(at, format!("{}{}", done.stdout, done.stderr)),
@@ -76,7 +76,7 @@ pub(super) fn keep(at: &Path, red: Option<&Ran>) {
     };
 }
 
-/// A failed report's own words: its `error` lines, the last [`NAMED`] of them - or of all its lines where it wrote none.
+// A failed report's own words: its `error` lines, the last [`NAMED`] of them - or of all its lines where it wrote none.
 fn errors(stderr: &str) -> String {
     let mut lines: Vec<&str> = stderr.lines().filter(|l| l.starts_with("error")).collect();
     if lines.is_empty() {
@@ -88,8 +88,8 @@ fn errors(stderr: &str) -> String {
         .fold(String::new(), |all, l| all + l + "\n")
 }
 
-/// What a red coverage run of the crate `name` (its directory `dir`, from the tree's root) says: which step failed, that step's own
-/// words, its fix, and the file its whole output is kept in.
+// What a red coverage run of the crate `name` (its directory `dir`, from the tree's root) says: which step failed, that step's own
+// words, its fix, and the file its whole output is kept in.
 pub(super) fn said(step: Step, (name, dir): (&str, &str), done: &Ran, kept: &Path) -> String {
     let (out, err) = (tail(&done.stdout), tail(&done.stderr));
     let mut said = match step {
@@ -126,8 +126,8 @@ pub(super) fn said(step: Step, (name, dir): (&str, &str), done: &Ran, kept: &Pat
     said
 }
 
-/// A failed report's fix: the cut profiles it refused, after the second run `run_one` gave it; a report that exited 0 with nothing
-/// written; or its own error.
+// A failed report's fix: the cut profiles it refused, after the second run `run_one` gave it; a report that exited 0 with nothing
+// written; or its own error.
 fn report_fix(done: &Ran) -> String {
     let cut = cut_profiles(&done.stderr);
     if !cut.is_empty() {

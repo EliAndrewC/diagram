@@ -1,4 +1,4 @@
-//! The parts a question bundle is built of beyond its pages (from `check_bundle.py`'s `entry_bundle`): each helper's output in the bundle's order, the quote-verbatim report and its residue pages, the registry entries the notes cite, the style guide, the variant index and the dispatcher's extra files.
+// The parts a question bundle is built of beyond its pages (from `check_bundle.py`'s `entry_bundle`): each helper's output in the bundle's order, the quote-verbatim report and its residue pages, the registry entries the notes cite, the style guide, the variant index and the dispatcher's extra files.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ const STYLE_PREPASS: &str = "for record-style: the metric figures with no conver
 const TRANSLATIONS: &str =
     "for translation-check: each owed translated quotation, its translation and its original";
 
-/// The quote-verbatim report, scoped where notes are named, and the residue pages; Some(exit) where it failed.
+// The quote-verbatim report, scoped where notes are named, and the residue pages; Some(exit) where it failed.
 fn quote_part(
     run: &mut Run,
     root: &Path,
@@ -42,7 +42,7 @@ fn quote_part(
     Ok(None)
 }
 
-/// The style guide, the variant index and the dispatcher's extra files.
+// The style guide, the variant index and the dispatcher's extra files.
 fn copied_parts(root: &Path, e: &Entry<'_>, rows: &mut Rows) -> Result<(), Fail> {
     let (want, out) = (parts(e.for_), &e.out);
     if want.contains(&"style") {
@@ -75,7 +75,7 @@ fn copied_parts(root: &Path, e: &Entry<'_>, rows: &mut Rows) -> Result<(), Fail>
     Ok(())
 }
 
-/// The registry entries the notes cite, in first-cited order (the `registry` part).
+// The registry entries the notes cite, in first-cited order (the `registry` part).
 fn registry_part(root: &Path, out: &Path, rows: &mut Rows, keys: &[String]) -> Result<(), Fail> {
     let mut seen: Vec<&String> = Vec::new();
     for key in keys {
@@ -94,7 +94,7 @@ fn registry_part(root: &Path, out: &Path, rows: &mut Rows, keys: &[String]) -> R
     Ok(())
 }
 
-/// Every helper's part in the bundle's order; Some(exit) where one failed.
+// Every helper's part in the bundle's order; Some(exit) where one failed.
 pub fn helper_parts(
     run: &mut Run,
     root: &Path,

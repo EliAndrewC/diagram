@@ -1,7 +1,7 @@
-//! The households' judge's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the judge's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The households' judge's unit tests (feature 444 T30).
+//
+// Research:
+//     the judge's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::access::{parts_of, AccessTree};
 use super::bundle::Bundle;

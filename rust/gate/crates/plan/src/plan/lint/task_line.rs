@@ -1,25 +1,25 @@
-//! The GM's words on a task's own line of `tasks.md`, which `request.md` must hold before a plan review is dispatched (feature 451
-//! T308).
-//!
-//! WHY: a plan review judges a section against the GM's words in `request.md` and is told to read nothing in the repository, so a
-//! task whose words were relayed onto its line of `tasks.md` and nowhere else comes back NOT-REVIEWABLE. Of feature 451's 56 later
-//! plan review rounds from 2026-11-24 to 26, 8 were owed for a NOT-REVIEWABLE return, 6 of them for his words missing from
-//! `request.md`, a median 4.7 minutes a round after the 2 to 4 the unreviewable round itself took (observed 2026-11-26, method:
-//! `docs/records/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts). Three of the six (T243, T245, T285)
-//! quoted him on the task line, the form this rule reads; the other three cited him by reference, which no script can follow.
+// The GM's words on a task's own line of `tasks.md`, which `request.md` must hold before a plan review is dispatched (feature 451
+// T308).
+//
+// WHY: a plan review judges a section against the GM's words in `request.md` and is told to read nothing in the repository, so a
+// task whose words were relayed onto its line of `tasks.md` and nowhere else comes back NOT-REVIEWABLE. Of feature 451's 56 later
+// plan review rounds from 2026-11-24 to 26, 8 were owed for a NOT-REVIEWABLE return, 6 of them for his words missing from
+// `request.md`, a median 4.7 minutes a round after the 2 to 4 the unreviewable round itself took (observed 2026-11-26, method:
+// `docs/records/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts). Three of the six (T243, T245, T285)
+// quoted him on the task line, the form this rule reads; the other three cited him by reference, which no script can follow.
 
 use std::path::Path;
 
 use super::{absent, folded, gm_quotes, GM};
 
-/// The fewest words a quoted span holds to be read as the GM's own (a GUESS knob): a shorter span on a task line is a term in
-/// quotes ('other', 'sounds good') far more often than a request.
+// The fewest words a quoted span holds to be read as the GM's own (a GUESS knob): a shorter span on a task line is a term in
+// quotes ('other', 'sounds good') far more often than a request.
 pub(super) const MIN_WORDS: usize = 4;
-/// How far past "the GM", or past the quote before, a single quote may open, in characters (a GUESS knob): the task lines' form is
-/// `(the GM, 2026-11-26: '...')`, and a second quote follows the first after a few words.
+// How far past "the GM", or past the quote before, a single quote may open, in characters (a GUESS knob): the task lines' form is
+// `(the GM, 2026-11-26: '...')`, and a second quote follows the first after a few words.
 pub(super) const REACH: usize = 80;
 
-/// `task`'s box line of `tasks` (a plan review's bundle carries it too: `bundle/task_lines.rs`, 474 T16).
+// `task`'s box line of `tasks` (a plan review's bundle carries it too: `bundle/task_lines.rs`, 474 T16).
 pub(in crate::plan) fn line_of<'t>(tasks: &'t str, task: &str) -> Option<&'t str> {
     tasks.lines().find(|l| {
         ["- [ ] ", "- [x] ", "- [X] "]
@@ -30,9 +30,9 @@ pub(in crate::plan) fn line_of<'t>(tasks: &'t str, task: &str) -> Option<&'t str
     })
 }
 
-/// Each single-quoted span that follows "the GM" on `line`. A quote opens at a `'` no letter precedes (so "the GM's" opens none) and
-/// closes at a `'` no letter follows (so "don't" closes none); a plural's `'` before a space closes it early, and what was read is
-/// still his words.
+// Each single-quoted span that follows "the GM" on `line`. A quote opens at a `'` no letter precedes (so "the GM's" opens none) and
+// closes at a `'` no letter follows (so "don't" closes none); a plural's `'` before a space closes it early, and what was read is
+// still his words.
 fn single_quoted(line: &str) -> Vec<String> {
     let chars: Vec<(usize, char)> = line.char_indices().collect();
     let mut out: Vec<String> = Vec::new();
@@ -67,7 +67,7 @@ fn single_quoted(line: &str) -> Vec<String> {
     out
 }
 
-/// (the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not hold.
+// (the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not hold.
 pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String)> {
     let read = |name: &str| super::super::once::text(&spec_dir.join(name));
     // the whole request, its parts too where it is split (477 T294)

@@ -1,5 +1,5 @@
-//! The report's lines on the other containers at their edges: no sample, a window that read the others every time, and the largest
-//! process of a sample that gave no pid.
+// The report's lines on the other containers at their edges: no sample, a window that read the others every time, and the largest
+// process of a sample that gave no pid.
 
 use serde_json::{json, Map, Value};
 

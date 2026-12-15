@@ -1,47 +1,47 @@
-//! A PICK OFFERED WITH NO BUILDER IN FLIGHT (468 T184; the GM 2026-12-05: "I don't see any messages from the past 2 and a half
-//! hours"): from 10:03Z to 12:33Z that day the coordinator's one `make lane-wait` (armed ~07:20Z) woke on nothing. Lane-183 landed
-//! 463 T161 and T162, the last waits of 463 T159 (a session's own run), and 468 T183 was filed, so `make builder-next` came to
-//! offer work with the pool idle - but 470 T114's idle wake ([`super::served`]) fires only when a handout refusal it saw standing
-//! clears, and none stood: the tasks had waited on landings (`(waits: ...)`), which is no refusal. So each poll the wait also asks
-//! what `make builder-next` would offer while no builder is in flight ([`Offer::pick`]), and wakes once where that pick is not the
-//! one offered as the wait started (nothing, or another) and has stood [`Offer::grace_s`] - whatever kept it from being offered
-//! before. A session's own run (463 T159) is offered by `make builder-next` as any task is once its waits are met, so it wakes the
-//! same way. Asked only while no handout refusal stands: that is [`super::served`]'s wake. Since 468 T185 the comparison is of the
-//! pick and its next picks (`Idle::next`) alike, so a task offered below a pick that stood from the start wakes too ([`Seen`]).
+// A PICK OFFERED WITH NO BUILDER IN FLIGHT (468 T184; the GM 2026-12-05: "I don't see any messages from the past 2 and a half
+// hours"): from 10:03Z to 12:33Z that day the coordinator's one `make lane-wait` (armed ~07:20Z) woke on nothing. Lane-183 landed
+// 463 T161 and T162, the last waits of 463 T159 (a session's own run), and 468 T183 was filed, so `make builder-next` came to
+// offer work with the pool idle - but 470 T114's idle wake ([`super::served`]) fires only when a handout refusal it saw standing
+// clears, and none stood: the tasks had waited on landings (`(waits: ...)`), which is no refusal. So each poll the wait also asks
+// what `make builder-next` would offer while no builder is in flight ([`Offer::pick`]), and wakes once where that pick is not the
+// one offered as the wait started (nothing, or another) and has stood [`Offer::grace_s`] - whatever kept it from being offered
+// before. A session's own run (463 T159) is offered by `make builder-next` as any task is once its waits are met, so it wakes the
+// same way. Asked only while no handout refusal stands: that is [`super::served`]'s wake. Since 468 T185 the comparison is of the
+// pick and its next picks (`Idle::next`) alike, so a task offered below a pick that stood from the start wakes too ([`Seen`]).
 
 use std::path::Path;
 
 use l7r_shared::handout;
 
-/// What the wait asks for this wake, handed in so a test drives it.
+// What the wait asks for this wake, handed in so a test drives it.
 #[derive(Clone, Copy)]
 pub struct Offer<'a> {
-    /// The pick `make builder-next` would offer now with no builder in flight - every tree of the pool free, no pause of the GM's
-    /// (468 T140) - by name, then the policy's next picks (`Idle::next`, what the other free trees would be offered; 468 T185);
-    /// empty while a builder is in flight, under a pause, or with no pick.
+    // The pick `make builder-next` would offer now with no builder in flight - every tree of the pool free, no pause of the GM's
+    // (468 T140) - by name, then the policy's next picks (`Idle::next`, what the other free trees would be offered; 468 T185);
+    // empty while a builder is in flight, under a pause, or with no pick.
     pub pick: &'a dyn Fn() -> Vec<String>,
-    /// [`GRACE_S`], or its knob `LANE_OFFER_GRACE_S`.
+    // [`GRACE_S`], or its knob `LANE_OFFER_GRACE_S`.
     pub grace_s: f64,
 }
 
-/// GUESS knob (`LANE_OFFER_GRACE_S`, 468 T184): how long a newly offered pick must stand, no builder in flight, before the wait
-/// says it. WHY: a builder's hand-in frees its tree minutes before its final message wakes the session, which then hands out the
-/// next pick (its tree held, the offer gone) - so a wake at the hand-in would be a second wake for one event. Ten minutes is above
-/// a builder's report-writing after its hand-in (unmeasured, a GUESS) and small against the 2.5-hour stall it ends.
+// GUESS knob (`LANE_OFFER_GRACE_S`, 468 T184): how long a newly offered pick must stand, no builder in flight, before the wait
+// says it. WHY: a builder's hand-in frees its tree minutes before its final message wakes the session, which then hands out the
+// next pick (its tree held, the offer gone) - so a wake at the hand-in would be a second wake for one event. Ten minutes is above
+// a builder's report-writing after its hand-in (unmeasured, a GUESS) and small against the 2.5-hour stall it ends.
 pub const GRACE_S: f64 = 10.0 * 60.0;
 
-/// One wait's reading of the offer: the work offered as the wait started - the pick and its next picks (the session has seen them,
-/// and the pool-idle Stop's standing escape compares both, 468 T130) - and each name offered since that was not, with the time it
-/// was first seen. WHY the next picks too (468 T185, the tier review of lane-190's f248): with pick X standing from the start, a
-/// task Y ranked below it becoming offerable - its waits met, or newly filed - left the top pick X, so a wait comparing only the
-/// top never woke, though `make builder-next` would hand Y to a second free tree.
+// One wait's reading of the offer: the work offered as the wait started - the pick and its next picks (the session has seen them,
+// and the pool-idle Stop's standing escape compares both, 468 T130) - and each name offered since that was not, with the time it
+// was first seen. WHY the next picks too (468 T185, the tier review of lane-190's f248): with pick X standing from the start, a
+// task Y ranked below it becoming offerable - its waits met, or newly filed - left the top pick X, so a wait comparing only the
+// top never woke, though `make builder-next` would hand Y to a second free tree.
 pub struct Seen {
     before: Vec<String>,
     since: Vec<(String, f64)>,
 }
 
 impl Seen {
-    /// The offer as the wait starts.
+    // The offer as the wait starts.
     #[must_use]
     pub fn start(o: Option<&Offer>) -> Self {
         Self {
@@ -50,8 +50,8 @@ impl Seen {
         }
     }
 
-    /// The line owed at `now` where a name offered - the pick or a next pick - that was not as the wait started has stood
-    /// `o.grace_s`, no builder in flight; a name's clock started again whenever it goes. The longest-standing such name is said.
+    // The line owed at `now` where a name offered - the pick or a next pick - that was not as the wait started has stood
+    // `o.grace_s`, no builder in flight; a name's clock started again whenever it goes. The longest-standing such name is said.
     pub fn poll(&mut self, o: &Offer, now: f64) -> Option<String> {
         let fresh: Vec<String> = (o.pick)()
             .into_iter()
@@ -69,7 +69,7 @@ impl Seen {
     }
 }
 
-/// The line a newly offered name owes.
+// The line a newly offered name owes.
 fn line(before: &[String], pick: &str, stood: f64) -> String {
     let before = if before.is_empty() {
         "nothing".to_owned()
@@ -82,11 +82,11 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
     )
 }
 
-/// The pick `make builder-next` would offer in the coordinator's tree ([`super::pool_tree`]) with no tree of the pool held and no
-/// pause: the name the pool-idle Stop names (an unlisted pick's from its brief list). WALKED (470 T164) as the Stop walks it (470
-/// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the memory line and the
-/// yield, the refused base at `develop`'s start), where it refuses every one the ranking's first. WHY: the offer named the
-/// ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
+// The pick `make builder-next` would offer in the coordinator's tree ([`super::pool_tree`]) with no tree of the pool held and no
+// pause: the name the pool-idle Stop names (an unlisted pick's from its brief list). WALKED (470 T164) as the Stop walks it (470
+// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the memory line and the
+// yield, the refused base at `develop`'s start), where it refuses every one the ranking's first. WHY: the offer named the
+// ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
         let in_flight = l7r_shared::builder_pool::read(common)
@@ -105,20 +105,20 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     }
 }
 
-/// 477 T398: the work a FREE TREE would be offered now, builders in flight or not, walked as the pool-idle Stop walks it
-/// (`pool_idle_hooks`' `full::walk`): the held trees and their count as the handout reads them; none where the handout refuses every
-/// pick (the count, the memory line, the clone's own commits, the refused base), under the GM's pause, or with no free tree on disk.
-/// The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
+// 477 T398: the work a FREE TREE would be offered now, builders in flight or not, walked as the pool-idle Stop walks it
+// (`pool_idle_hooks`' `full::walk`): the held trees and their count as the handout reads them; none where the handout refuses every
+// pick (the count, the memory line, the clone's own commits, the refused base), under the GM's pause, or with no free tree on disk.
+// The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
     free_walk(common, None).map(named).unwrap_or_default()
 }
 
-/// [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it),
-/// walked as the RUNNER walks it (477 T419, `builder_queue::runner_walk_in`): the run list's picks it takes, which [`free_pick`]
-/// and [`pick`] - the session's offers - pass over while it lives, are kept. None where the walk names none for its tree, its
-/// pause or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
-/// `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
+// [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it),
+// walked as the RUNNER walks it (477 T419, `builder_queue::runner_walk_in`): the run list's picks it takes, which [`free_pick`]
+// and [`pick`] - the session's offers - pass over while it lives, are kept. None where the walk names none for its tree, its
+// pause or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
+// `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
 #[must_use]
 pub fn free_verdict(
     common: &Path,
@@ -127,7 +127,7 @@ pub fn free_verdict(
     free_walk(common, Some(back))
 }
 
-/// [`free_verdict`] (`runner`, the picks it holds back) or [`free_pick`]'s verdict (none).
+// [`free_verdict`] (`runner`, the picks it holds back) or [`free_pick`]'s verdict (none).
 fn free_walk(
     common: &Path,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
@@ -145,10 +145,10 @@ fn free_walk(
     walk.refused.is_none().then_some(walk.verdict)
 }
 
-/// The ranking walked in the coordinator's tree ([`super::pool_tree`]) over the pool's `held` trees - their count by `counted`, given
-/// the walk's reading and the builder count - each pick asked of the handout's own refusal (shared by [`pick`] and [`free_pick`]);
-/// as the session's offer walks it, the run list's picks the lane's runner takes passed over, or as that `runner` walks it (477 T419),
-/// each pick it holds back refused as `Some(None)` (477 T453), a handout refusal `Some(Some(_))`.
+// The ranking walked in the coordinator's tree ([`super::pool_tree`]) over the pool's `held` trees - their count by `counted`, given
+// the walk's reading and the builder count - each pick asked of the handout's own refusal (shared by [`pick`] and [`free_pick`]);
+// as the session's offer walks it, the run list's picks the lane's runner takes passed over, or as that `runner` walks it (477 T419),
+// each pick it holds back refused as `Some(None)` (477 T453), a handout refusal `Some(Some(_))`.
 fn walked(
     common: &Path,
     held: &[l7r_shared::builder_pool::Tree],
@@ -187,10 +187,10 @@ fn walked(
     }
 }
 
-/// The work an idle verdict names: its pick - an unlisted pick's from its brief list, else the entry's - then its next picks
-/// (`Idle::next`, 468 T185); none for any other verdict. A repair pick's `Idle::tasks` is decorated - `461 T13 (repair r3), a
-/// FRESH builder` - while `Idle::next` names it bare, so the decoration is dropped and a repair moving between the next picks and
-/// the pick reads as the one name it is (468 T187, the tier review of lane-193's f249).
+// The work an idle verdict names: its pick - an unlisted pick's from its brief list, else the entry's - then its next picks
+// (`Idle::next`, 468 T185); none for any other verdict. A repair pick's `Idle::tasks` is decorated - `461 T13 (repair r3), a
+// FRESH builder` - while `Idle::next` names it bare, so the decoration is dropped and a repair moving between the next picks and
+// the pick reads as the one name it is (468 T187, the tier review of lane-193's f249).
 pub(super) fn named(v: l7r_shared::builder_queue::Verdict) -> Vec<String> {
     let l7r_shared::builder_queue::Verdict::Idle(i) = v else {
         return Vec::new();

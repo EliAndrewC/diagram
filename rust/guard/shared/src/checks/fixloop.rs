@@ -1,4 +1,4 @@
-//! A quote-check fix that keeps failing goes to the round arbiter (feature 399, kind B; from `hm_fixloop.py`): it counts per footnote beside the round counter.
+// A quote-check fix that keeps failing goes to the round arbiter (feature 399, kind B; from `hm_fixloop.py`): it counts per footnote beside the round counter.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
@@ -10,7 +10,7 @@ use serde_json::{json, Map, Value};
 use super::arbiter;
 use super::{map_mut, text};
 
-/// A footnote is held at its third round after two failed fixes, as the round cap holds a page at its third round.
+// A footnote is held at its third round after two failed fixes, as the round cap holds a page at its third round.
 const HOLD_AT: u64 = 2;
 
 fn re(pattern: &str) -> Regex {
@@ -25,7 +25,7 @@ static OUTSIDE: LazyLock<Regex> =
 static NOTE_UNIT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^unit: quote-check:(\S+#\S+) (\S+)$"));
 
-/// `{<stem>#<key>: fingerprint}` of the quote-check footnotes a bundle carries.
+// `{<stem>#<key>: fingerprint}` of the quote-check footnotes a bundle carries.
 #[must_use]
 pub fn notes_of(manifest: &str) -> BTreeMap<String, String> {
     NOTE_UNIT
@@ -41,7 +41,7 @@ fn key_pattern(note: &str) -> Regex {
     re(&format!(r"(?<![\w-]){}(?![\w-])", fancy_regex::escape(key)))
 }
 
-/// `({flagged footnote: its first flagged line}, the footnotes named and never flagged)`.
+// `({flagged footnote: its first flagged line}, the footnotes named and never flagged)`.
 #[must_use]
 pub fn read_reply(reply: &str, notes: &[String]) -> (BTreeMap<String, String>, BTreeSet<String>) {
     let body = OUTSIDE
@@ -84,7 +84,7 @@ pub fn read_reply(reply: &str, notes: &[String]) -> (BTreeMap<String, String>, B
     (flagged, passed)
 }
 
-/// Count a returned quote-check reading's flags, once (the caller's `rounded` guard).
+// Count a returned quote-check reading's flags, once (the caller's `rounded` guard).
 pub fn returned(state: &mut Value, d: &Value, reply: &str) {
     let notes: BTreeMap<String, String> = d
         .get("quote_notes")
@@ -149,7 +149,7 @@ fn note_unit(n: &str) -> String {
     format!("quote-check|q:{}", stem.split('.').next().unwrap_or(stem))
 }
 
-/// The refusal for a quote-check bundle carrying a footnote whose fix keeps failing, or "".
+// The refusal for a quote-check bundle carrying a footnote whose fix keeps failing, or "".
 pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f64) -> String {
     if check != "quote-check" {
         return String::new();

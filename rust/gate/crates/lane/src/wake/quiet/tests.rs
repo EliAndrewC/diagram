@@ -1,7 +1,7 @@
-//! RED FIRST (477 T446): at `run-dispatch=runner` with a run list standing, `make lane-wait` still ended on every waking `owed` line
-//! (a batch red, a fix-up's appended reds, the 60-minute heartbeat while the runner worked) and on the lane drained. These run the
-//! quiet wait on a scratch common directory and a clock of its own: only what the session owes, the list's landing and a stall
-//! with nothing alive end it.
+// RED FIRST (477 T446): at `run-dispatch=runner` with a run list standing, `make lane-wait` still ended on every waking `owed` line
+// (a batch red, a fix-up's appended reds, the 60-minute heartbeat while the runner worked) and on the lane drained. These run the
+// quiet wait on a scratch common directory and a clock of its own: only what the session owes, the list's landing and a stall
+// with nothing alive end it.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -21,8 +21,8 @@ const BEAT: &str = "lane: origin/main (abc) has not moved for 60 minutes while t
 const LANDED: &str =
     "lane: the run list set 2026-12-12T19:45:13Z is ticked whole on develop (3 tasks)";
 
-/// The lane at work at every sleep, and nothing done at a sleep: named, not closures, so a test that never sleeps or never asks
-/// leaves no line unreached.
+// The lane at work at every sleep, and nothing done at a sleep: named, not closures, so a test that never sleeps or never asks
+// leaves no line unreached.
 fn works(_: usize) -> bool {
     true
 }
@@ -41,8 +41,8 @@ fn owed(common: &Path, fields: &Value) {
     log::append(common, "2026-12-13T03:00:00Z", "owed", fields).unwrap();
 }
 
-/// A quiet wait on `common`, its clock 5 s a sleep, the lane worked while `working` says so, `drained` as given; `at_sleep` run at
-/// each sleep. The lines it returned and the sleeps it took.
+// A quiet wait on `common`, its clock 5 s a sleep, the lane worked while `working` says so, `drained` as given; `at_sleep` run at
+// each sleep. The lines it returned and the sleeps it took.
 fn run(
     common: &Path,
     working: &dyn Fn(usize) -> bool,
@@ -82,8 +82,8 @@ fn run(
     (wait(&w).unwrap(), sleeps.get())
 }
 
-/// The incident: a red, a heartbeat and the correctness tier's red while the lane works wake nothing; the run list landed on
-/// develop ends the wait, the held lines printed ahead of it in the log's order.
+// The incident: a red, a heartbeat and the correctness tier's red while the lane works wake nothing; the run list landed on
+// develop ends the wait, the held lines printed ahead of it in the log's order.
 #[test]
 fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_list_landed() {
     let t = TempDir::new("lane-wake-quiet");
@@ -114,7 +114,7 @@ fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_li
     assert_eq!(sleeps, 3);
 }
 
-/// (d): a stall line held while the lane works wakes the poll at which nothing alive works it any more.
+// (d): a stall line held while the lane works wakes the poll at which nothing alive works it any more.
 #[test]
 fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
     let t = TempDir::new("lane-wake-quiet-still");
@@ -125,8 +125,8 @@ fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
     assert_eq!(sleeps, 4);
 }
 
-/// (a): a line owed the session wakes at once, the lane at work: a tick the lane could not make (the review's check of the first
-/// draft: 2026-12-13T04:30:21Z's `owed-tick` was the session's, and that draft held it).
+// (a): a line owed the session wakes at once, the lane at work: a tick the lane could not make (the review's check of the first
+// draft: 2026-12-13T04:30:21Z's `owed-tick` was the session's, and that draft held it).
 #[test]
 fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
     let t = TempDir::new("lane-wake-quiet-tick");
@@ -141,7 +141,7 @@ fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
     assert_eq!(sleeps, 0);
 }
 
-/// (a): a line the runner wrote as it stopped with its batch open wakes at once, the lane alive or not.
+// (a): a line the runner wrote as it stopped with its batch open wakes at once, the lane alive or not.
 #[test]
 fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
     let t = TempDir::new("lane-wake-quiet-stopped");
@@ -153,7 +153,7 @@ fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
     assert_eq!(sleeps, 0);
 }
 
-/// The lane drained wakes no quiet wait: the run list's landing says it.
+// The lane drained wakes no quiet wait: the run list's landing says it.
 #[test]
 fn the_lane_drained_wakes_no_quiet_wait() {
     let t = TempDir::new("lane-wake-quiet-drained");
@@ -274,8 +274,8 @@ fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
     assert!(alive(&common, &proc));
 }
 
-/// RED FIRST (477 T486): a repair's builder the runner started - a batch's fix-up, the correctness tier's repair - is the lane at
-/// work while its process lives (its pid and marker under `proc`), so a stall line is held; once it is gone, not.
+// RED FIRST (477 T486): a repair's builder the runner started - a batch's fix-up, the correctness tier's repair - is the lane at
+// work while its process lives (its pid and marker under `proc`), so a stall line is held; once it is gone, not.
 #[test]
 fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
     let t = TempDir::new("lane-wake-quiet-repair");

@@ -1,9 +1,9 @@
-//! STAGING'S VERDICTS READ AS THE TREE'S OWN (477 T425): `make plan-delta` in a builder's tree takes, from the feature's review
-//! record on staging, each block's and each task section's verdict whose digest matches the plan's text here, where the tree's own
-//! record holds none at that digest. WHY: a builder's tree starts at develop (`start-base`), and a sibling task's review lands on
-//! staging first, so 485 T02's first review (2026-12-12) judged 9 blocks where 2 were its own, came back BLOCKED on D3-D6 - plan
-//! decisions not its own - and cost a plan amendment and a resume. A matching digest is the same text another review ruled on, as
-//! the tree's own record is read; only plan-delta reads it, and nothing is written to the tree's record.
+// STAGING'S VERDICTS READ AS THE TREE'S OWN (477 T425): `make plan-delta` in a builder's tree takes, from the feature's review
+// record on staging, each block's and each task section's verdict whose digest matches the plan's text here, where the tree's own
+// record holds none at that digest. WHY: a builder's tree starts at develop (`start-base`), and a sibling task's review lands on
+// staging first, so 485 T02's first review (2026-12-12) judged 9 blocks where 2 were its own, came back BLOCKED on D3-D6 - plan
+// decisions not its own - and cost a plan amendment and a resume. A matching digest is the same text another review ruled on, as
+// the tree's own record is read; only plan-delta reads it, and nothing is written to the tree's record.
 
 use std::path::Path;
 use std::process::Command;
@@ -13,11 +13,11 @@ use serde_json::Value;
 use super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::{text_of, RECORD};
 
-/// Where a builder's hand-in lands (`hand-in-base` staged): the branch a sibling task's review reaches first.
+// Where a builder's hand-in lands (`hand-in-base` staged): the branch a sibling task's review reaches first.
 const STAGING: &str = "refs/heads/staging";
 
-/// `review` (the tree's record, as JSON) with staging's matching verdicts read in ([`overlay`]); as it was where staging holds no
-/// record of the feature or it is no JSON.
+// `review` (the tree's record, as JSON) with staging's matching verdicts read in ([`overlay`]); as it was where staging holds no
+// record of the feature or it is no JSON.
 pub(super) fn with_staged(spec_dir: &Path, review: &str, plan: &[u8]) -> String {
     let (Ok(mut own), Some(staged)) = (
         serde_json::from_str::<Value>(review),
@@ -29,7 +29,7 @@ pub(super) fn with_staged(spec_dir: &Path, review: &str, plan: &[u8]) -> String 
     own.to_string()
 }
 
-/// The feature's record as staging holds it, read from `spec_dir`'s repository.
+// The feature's record as staging holds it, read from `spec_dir`'s repository.
 fn staged_record(spec_dir: &Path) -> Option<Value> {
     let done = Command::new("git")
         .arg("-C")
@@ -41,8 +41,8 @@ fn staged_record(spec_dir: &Path) -> Option<Value> {
     serde_json::from_slice(&done.stdout).ok()
 }
 
-/// Into `own`, each of `staged`'s `blocks` entries whose `sha256` is that block's digest in `plan`, and each of its `tasks` entries
-/// whose `section_sha256` is that section's: where `own` holds no entry at that digest, its own verdict there standing.
+// Into `own`, each of `staged`'s `blocks` entries whose `sha256` is that block's digest in `plan`, and each of its `tasks` entries
+// whose `section_sha256` is that section's: where `own` holds no entry at that digest, its own verdict there standing.
 pub(super) fn overlay(own: &mut Value, staged: &Value, plan: &str) {
     for (key, body, _) in blocks(plan) {
         take(own, staged, "blocks", &key, "sha256", &block_digest(&body));
@@ -53,7 +53,7 @@ pub(super) fn overlay(own: &mut Value, staged: &Value, plan: &str) {
     }
 }
 
-/// `staged[part][key]` into `own[part][key]` where its `field` is `at` and `own`'s is not.
+// `staged[part][key]` into `own[part][key]` where its `field` is `at` and `own`'s is not.
 fn take(own: &mut Value, staged: &Value, part: &str, key: &str, field: &str, at: &str) {
     let Some(theirs) = staged.get(part).and_then(|p| p.get(key)) else {
         return;

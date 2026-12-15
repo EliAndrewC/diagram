@@ -1,4 +1,4 @@
-//! A file only moved when its bytes stood at the base.
+// A file only moved when its bytes stood at the base.
 
 use super::moved_only;
 use crate::ci::fixtures::{commit, put, repo};

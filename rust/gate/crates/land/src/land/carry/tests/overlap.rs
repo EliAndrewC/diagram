@@ -1,5 +1,5 @@
-//! 468 T42: each carry-over writes one `overlap` line - its commit, parent and base, how it went and its conflicted files by class -
-//! for a clean pick, a resolved one, a stopped one and the no-commit apply; [`class`] names each class.
+// 468 T42: each carry-over writes one `overlap` line - its commit, parent and base, how it went and its conflicted files by class -
+// for a clean pick, a resolved one, a stopped one and the no-commit apply; [`class`] names each class.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use super::super::apply::{apply, Applied};
 use super::super::overlap::{by_class, class};
 use super::{carried, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
 
-/// Every `overlap` line the tree's event logs hold, in order.
+// Every `overlap` line the tree's event logs hold, in order.
 fn lines(root: &Path) -> Vec<Value> {
     let dir = root.join(".git/l7r-events");
     let mut logs: Vec<_> = std::fs::read_dir(&dir)

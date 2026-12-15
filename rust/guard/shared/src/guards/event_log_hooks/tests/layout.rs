@@ -1,12 +1,12 @@
-//! 463 T007 (unit G5), 476 T07: the common directory and a feature's log in the develop branch layout.
+// 463 T007 (unit G5), 476 T07: the common directory and a feature's log in the develop branch layout.
 
 use super::none;
 use crate::guards::event_log_hooks::{common_git_dir, log_path_in};
 
 // GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the layout case built in the develop branch layout alone
-/// 463 T007 (unit G5, FR-008), 476 T07: the common directory and the log a line is filed in, from the layout resolver - the
-/// checkout's `.git` from the checkout and from every tree under its `.worktrees/` (the coordinator's registered) - and a tree with
-/// no `.git` of its own keeps its `.git`, never walked up.
+// 463 T007 (unit G5, FR-008), 476 T07: the common directory and the log a line is filed in, from the layout resolver - the
+// checkout's `.git` from the checkout and from every tree under its `.worktrees/` (the coordinator's registered) - and a tree with
+// no `.git` of its own keeps its `.git`, never walked up.
 #[test]
 fn the_common_dir_and_the_log_resolve_from_every_tree() {
     let m = crate::checks::testkit::new_layout("guard-events-layout", true);

@@ -1,4 +1,4 @@
-//! A feature's questions and the passes its work can be traced to.
+// A feature's questions and the passes its work can be traced to.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -46,8 +46,8 @@ fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     assert!(feature_questions("449", &repo, &env).is_err());
 }
 
-/// THE SHEET'S HOME IS THE LAYOUT'S (463 T92, D1): with no `L7R_CLAIMS_SHEET`, a tree of the develop branch layout reads the claims
-/// sheet the main checkout keeps beside its trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md` - never today's `/diagram/.clones/` sheet.
+// THE SHEET'S HOME IS THE LAYOUT'S (463 T92, D1): with no `L7R_CLAIMS_SHEET`, a tree of the develop branch layout reads the claims
+// sheet the main checkout keeps beside its trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md` - never today's `/diagram/.clones/` sheet.
 #[test]
 fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
     let (d, mut env) = world("trace-layout", &[]);

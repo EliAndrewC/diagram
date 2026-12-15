@@ -1,16 +1,16 @@
-//! `l7r-gate closing-split <root> <events dir> <git common dir> <F=> <T=> <run dir> <SPECIFY_FEATURE>` - the caller's files and another
-//! task's, for `make closing-checks T=<task>` (451 T86, T93, T141, T303; ported from the Python block `scripts/gates/closing-checks.sh`
-//! carried, 451 T311: the repository holds no Python since feature 449). The rules are the script's header's; this is their one copy.
-//!
-//! It writes `<run dir>/caller-files` (a path a line) and `<run dir>/others` (`<path>\t<task>@<feature> ...`), then, unless refused,
-//! `feature` and `judged`; it prints the split, or a refusal, on stdout, which the script keeps as `split.txt`. Exit 0: split; 3: REFUSED
-//! (no feature for the task, or none of the uncommitted files is one the task's own edits name); 1: git could not be read, and the
-//! script judges every file as the caller's.
-//!
-//! Where the Python did otherwise, on cases no run met (observed 2026-11-27, the fixture suite `tests/hooks/test-closing-checks.sh`
-//! green on both): an edit line whose time does not parse claims nothing, where the Python stopped with a traceback and the run fell
-//! back to judging every file as the caller's; a task named by a non-string value claims nothing; the start marks are read through
-//! `marks::all`, which also reads the main worktree's one-mark file of before 451 T254.
+// `l7r-gate closing-split <root> <events dir> <git common dir> <F=> <T=> <run dir> <SPECIFY_FEATURE>` - the caller's files and another
+// task's, for `make closing-checks T=<task>` (451 T86, T93, T141, T303; ported from the Python block `scripts/gates/closing-checks.sh`
+// carried, 451 T311: the repository holds no Python since feature 449). The rules are the script's header's; this is their one copy.
+//
+// It writes `<run dir>/caller-files` (a path a line) and `<run dir>/others` (`<path>\t<task>@<feature> ...`), then, unless refused,
+// `feature` and `judged`; it prints the split, or a refusal, on stdout, which the script keeps as `split.txt`. Exit 0: split; 3: REFUSED
+// (no feature for the task, or none of the uncommitted files is one the task's own edits name); 1: git could not be read, and the
+// script judges every file as the caller's.
+//
+// Where the Python did otherwise, on cases no run met (observed 2026-11-27, the fixture suite `tests/hooks/test-closing-checks.sh`
+// green on both): an edit line whose time does not parse claims nothing, where the Python stopped with a traceback and the run fell
+// back to judging every file as the caller's; a task named by a non-string value claims nothing; the start marks are read through
+// `marks::all`, which also reads the main worktree's one-mark file of before 451 T254.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -26,36 +26,36 @@ use crate::{git, reply, Reply};
 
 const USAGE: &str =
     "usage: l7r-gate closing-split <root> <events dir> <common dir> <feature> <task> <run dir> <exported feature>\n";
-/// How far back a file's last commit is looked for: an edit line older than it claims nothing (a GUESS window, 7 days).
+// How far back a file's last commit is looked for: an edit line older than it claims nothing (a GUESS window, 7 days).
 const WINDOW: f64 = 7.0 * 86_400.0;
 
-/// A landing's commit subject: `<feature>: T.. T.. ticked (make land)`.
+// A landing's commit subject: `<feature>: T.. T.. ticked (make land)`.
 static LANDED: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// What the split reads: the arguments, and the clone's state as read from git, the pool, the marks and the event logs.
+// What the split reads: the arguments, and the clone's state as read from git, the pool, the marks and the event logs.
 pub struct World<'a> {
-    /// the clone's top, as `git rev-parse --show-toplevel` prints it
+    // the clone's top, as `git rev-parse --show-toplevel` prints it
     pub root: &'a str,
     pub common: &'a Path,
-    /// `F=` and `SPECIFY_FEATURE`
+    // `F=` and `SPECIFY_FEATURE`
     pub feature: &'a str,
     pub exported: &'a str,
     pub task: &'a str,
     pub pool: Vec<Tree>,
     pub marks: Vec<Value>,
-    /// the clone's uncommitted files
+    // the clone's uncommitted files
     pub dirty: BTreeSet<String>,
-    /// `git log --since=7.days --format='@%ct %s' --name-only`
+    // `git log --since=7.days --format='@%ct %s' --name-only`
     pub log: &'a str,
-    /// each event log's file stem and text, in their files' order
+    // each event log's file stem and text, in their files' order
     pub events: Vec<(String, String)>,
     pub now: f64,
 }
 
-/// The split's answer: what it prints, its exit, and each file written into the run's directory.
+// The split's answer: what it prints, its exit, and each file written into the run's directory.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Split {
     pub stdout: String,
@@ -63,11 +63,11 @@ pub struct Split {
     pub files: Vec<(&'static str, String)>,
 }
 
-/// One claim on a file: the feature (an event log's stem) and the task.
+// One claim on a file: the feature (an event log's stem) and the task.
 pub(crate) type Claim = (String, String);
 
-/// The task's feature and where it came from (451 T303): `F=`, `SPECIFY_FEATURE`, the pool registry's holder of this tree, this tree's
-/// newest start mark naming one of the tasks; none of them, `("", "")`.
+// The task's feature and where it came from (451 T303): `F=`, `SPECIFY_FEATURE`, the pool registry's holder of this tree, this tree's
+// newest start mark naming one of the tasks; none of them, `("", "")`.
 fn feature_of(w: &World, tasks: &BTreeSet<String>) -> (String, &'static str) {
     let root = Path::new(w.root);
     let here = |p: &str| !p.is_empty() && marks::same_tree(Path::new(p), root);
@@ -108,7 +108,7 @@ fn feature_of(w: &World, tasks: &BTreeSet<String>) -> (String, &'static str) {
     found
 }
 
-/// Each file's last commit in the window, and each landed task's newest landing (`(feature, task)`), from the log's text.
+// Each file's last commit in the window, and each landed task's newest landing (`(feature, task)`), from the log's text.
 fn commits(log: &str) -> (BTreeMap<String, f64>, BTreeMap<Claim, f64>) {
     let (mut last, mut landed, mut at) = (BTreeMap::new(), BTreeMap::new(), 0.0);
     for l in log.lines() {
@@ -127,7 +127,7 @@ fn commits(log: &str) -> (BTreeMap<String, f64>, BTreeMap<Claim, f64>) {
     (last, landed)
 }
 
-/// Python's truth of a JSON value.
+// Python's truth of a JSON value.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -139,7 +139,7 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-/// Every uncommitted file some task's edit line names since that file's last commit and that task's last landing, with its claims.
+// Every uncommitted file some task's edit line names since that file's last commit and that task's last landing, with its claims.
 pub(crate) fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
     let (last, landed) = commits(w.log);
     let since = w.now - WINDOW;
@@ -192,7 +192,7 @@ pub(crate) fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
     out
 }
 
-/// `\n  <key>: <up to six paths>[ ...]` a key, in the keys' order.
+// `\n  <key>: <up to six paths>[ ...]` a key, in the keys' order.
 fn listed(by: &BTreeMap<String, Vec<String>>) -> String {
     let mut out = String::new();
     for (t, rs) in by {
@@ -203,7 +203,7 @@ fn listed(by: &BTreeMap<String, Vec<String>>) -> String {
     out
 }
 
-/// The split of `w`'s uncommitted files between the caller's task and another's.
+// The split of `w`'s uncommitted files between the caller's task and another's.
 #[must_use]
 pub fn split(w: &World) -> Split {
     let task = w.task;
@@ -279,7 +279,7 @@ pub fn split(w: &World) -> Split {
     }
 }
 
-/// The clone's uncommitted files from `git status --porcelain=v1 -z -uall`: a rename's or copy's old path, which follows it, skipped.
+// The clone's uncommitted files from `git status --porcelain=v1 -z -uall`: a rename's or copy's old path, which follows it, skipped.
 pub(crate) fn dirty_of(status: &str) -> BTreeSet<String> {
     let (mut out, mut recs) = (BTreeSet::new(), status.split('\0'));
     while let Some(r) = recs.next() {
@@ -293,7 +293,7 @@ pub(crate) fn dirty_of(status: &str) -> BTreeSet<String> {
     out
 }
 
-/// `git <args>` in `root` as text, or the failure `who` reports.
+// `git <args>` in `root` as text, or the failure `who` reports.
 fn git_text(root: &Path, args: &[&str], who: &str) -> Result<String, String> {
     match git(root, args) {
         (Some(0), out) => Ok(String::from_utf8_lossy(&out).into_owned()),
@@ -305,11 +305,11 @@ fn git_text(root: &Path, args: &[&str], who: &str) -> Result<String, String> {
     }
 }
 
-/// A clone as a split reads it: `git status`, `git log` and the event logs (stem, text).
+// A clone as a split reads it: `git status`, `git log` and the event logs (stem, text).
 pub(crate) type Read = (String, String, Vec<(String, String)>);
 
-/// What a split reads from the clone: its `git status` and `git log` text, and each event log's stem and text in their files' order;
-/// the failure `who` reports where git cannot be read.
+// What a split reads from the clone: its `git status` and `git log` text, and each event log's stem and text in their files' order;
+// the failure `who` reports where git cannot be read.
 pub(crate) fn read_clone(root: &str, events: &str, who: &str) -> Result<Read, String> {
     let top = Path::new(root);
     let status = git_text(top, &["status", "--porcelain=v1", "-z", "-uall"], who)?;
@@ -346,14 +346,14 @@ pub(crate) fn read_clone(root: &str, events: &str, who: &str) -> Result<Read, St
     Ok((status, log, events))
 }
 
-/// The seconds since the epoch.
+// The seconds since the epoch.
 pub(crate) fn now() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0.0, |t| t.as_secs_f64())
 }
 
-/// `l7r-gate closing-split ...` (the module's head): the clone read, the split made and its files written into the run's directory.
+// `l7r-gate closing-split ...` (the module's head): the clone read, the split made and its files written into the run's directory.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let [root, events, common, feature, task, out, exported] = args else {

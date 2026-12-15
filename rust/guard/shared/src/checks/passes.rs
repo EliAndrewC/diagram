@@ -1,7 +1,7 @@
-//! PROCESS: `CHECK_PASS_OWES_LEDGER_ROW`
-//!
-//! A check's pass logged, read off its transcript (features 371, 294; from `hm_checks.log_pass`): one line per return in `<git common dir>/check-passes.jsonl`, the ledger's
-//! cost cells computed over the transcript by `shared::ledger::cost` (the one review cost, feature 449 T83); its wall cells are timings gathered in support of the task time breakdown (`make task-time`, 451 T243). Never raises (the tool-usage line an automatic step leaves is `shared::usage`'s, feature 449 T129): a hook that fails here must not take the session's tool call with it.
+// PROCESS: `CHECK_PASS_OWES_LEDGER_ROW`
+//
+// A check's pass logged, read off its transcript (features 371, 294; from `hm_checks.log_pass`): one line per return in `<git common dir>/check-passes.jsonl`, the ledger's
+// cost cells computed over the transcript by `shared::ledger::cost` (the one review cost, feature 449 T83); its wall cells are timings gathered in support of the task time breakdown (`make task-time`, 451 T243). Never raises (the tool-usage line an automatic step leaves is `shared::usage`'s, feature 449 T129): a hook that fails here must not take the session's tool call with it.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ use crate::tool::ask;
 
 const PASS_LOG: &str = "check-passes.jsonl";
 
-/// The dispatch's prompt - the transcript's first user message - as a one-line subject a ledger cell can hold.
+// The dispatch's prompt - the transcript's first user message - as a one-line subject a ledger cell can hold.
 fn first_prompt(lines: &[&str]) -> String {
     for line in lines {
         let Ok(rec) = serde_json::from_str::<Value>(line) else {
@@ -78,7 +78,7 @@ fn transcript_of(agent: &str) -> Option<std::path::PathBuf> {
     )
 }
 
-/// The local date of an epoch time, as `time.strftime("%Y-%m-%d", time.localtime(at))` (this crate reads no time zone itself, so `date` answers).
+// The local date of an epoch time, as `time.strftime("%Y-%m-%d", time.localtime(at))` (this crate reads no time zone itself, so `date` answers).
 fn local_date(at: f64) -> String {
     #[expect(clippy::cast_possible_truncation, reason = "an epoch time fits an i64")]
     let secs = at as i64;
@@ -91,7 +91,7 @@ fn local_date(at: f64) -> String {
     said.out.trim().to_owned()
 }
 
-/// Which agent's transcript and check `mode` reports: `(check, agent id, transcript)`, or None where nothing is logged.
+// Which agent's transcript and check `mode` reports: `(check, agent id, transcript)`, or None where nothing is logged.
 fn identity(
     mode: &str,
     payload: &Value,
@@ -126,13 +126,13 @@ fn identity(
     ))
 }
 
-/// Append a check's pass to the log; false where there is nothing to log.
+// Append a check's pass to the log; false where there is nothing to log.
 #[must_use = "the log is an append; a caller may ignore whether it wrote"]
 pub fn log_pass_at(git_dir: &Path, mode: &str, payload: &Value, at: f64) -> bool {
     log_pass_found(git_dir, mode, payload, at, &transcript_of)
 }
 
-/// `log_pass_at`, its transcript finder given.
+// `log_pass_at`, its transcript finder given.
 fn log_pass_found(
     git_dir: &Path,
     mode: &str,
@@ -179,7 +179,7 @@ fn log_pass_found(
     append_line(&log, &format!("{}\n", pyjson::dumps(&rec, None, true))).is_ok()
 }
 
-/// `log_pass`, the outcome dropped (`hm_checks._handle` ignores it).
+// `log_pass`, the outcome dropped (`hm_checks._handle` ignores it).
 pub fn log_pass(git_dir: &Path, mode: &str, payload: &Value, at: f64) {
     let _ = log_pass_at(git_dir, mode, payload, at);
 }

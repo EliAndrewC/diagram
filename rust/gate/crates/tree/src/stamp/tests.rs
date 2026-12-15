@@ -1,4 +1,4 @@
-//! The stamp's rules on fixture repositories; every area's key against the Python it replaced is `m:t063-slice2`.
+// The stamp's rules on fixture repositories; every area's key against the Python it replaced is `m:t063-slice2`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -9,13 +9,13 @@ use super::{
     GATE_RECIPE,
 };
 
-/// The develop branch layout's coordinator's tree, no file yet (476 T51: a linked worktree of a main checkout whose registry
-/// names it, so its stamps are the common directory's, as every tree's are).
+// The develop branch layout's coordinator's tree, no file yet (476 T51: a linked worktree of a main checkout whose registry
+// names it, so its stamps are the common directory's, as every tree's are).
 fn repo(tag: &str) -> crate::layout_world::Checkout {
     crate::layout_world::checkout(&format!("gate-stamp-{tag}"))
 }
 
-/// The git common directory of the repository holding `at`, where the stamps and the tool-usage log live.
+// The git common directory of the repository holding `at`, where the stamps and the tool-usage log live.
 fn common(at: &Path) -> PathBuf {
     crate::layout_world::common(at)
 }
@@ -108,9 +108,9 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
     assert_eq!(listing(&[PathBuf::from("/elsewhere/x")], &dir), "",);
 }
 
-/// Every engine path (`delta::is_engine`, the one list) is in the diagram area, so a change the push routes GATED owes the `make done`
-/// that stamps it, and `make land` runs it (feature 449 T224: a pool-only `.json`, `.svg` or `.notes.md` change passed the stamp, so
-/// the landing skipped `make done` and the push refused it on `merged-engine-green`).
+// Every engine path (`delta::is_engine`, the one list) is in the diagram area, so a change the push routes GATED owes the `make done`
+// that stamps it, and `make land` runs it (feature 449 T224: a pool-only `.json`, `.svg` or `.notes.md` change passed the stamp, so
+// the landing skipped `make done` and the push refused it on `merged-engine-green`).
 #[test]
 fn every_engine_path_is_in_the_diagram_area() {
     let dir = repo("engine-parity");
@@ -476,7 +476,7 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     }
 }
 
-/// The keys are taken in process since feature 449 T247, so no `python3` is asked: a `.py` file is keyed by its blob id.
+// The keys are taken in process since feature 449 T247, so no `python3` is asked: a `.py` file is keyed by its blob id.
 #[test]
 fn a_python_file_is_keyed_by_its_bytes() {
     let dir = repo("py");
@@ -487,9 +487,9 @@ fn a_python_file_is_keyed_by_its_bytes() {
     assert_ne!(before, after);
 }
 
-/// Feature 451 T304: two trees of different content gating in turn keep each other's green keys - the stamp held one, so each
-/// tree's gate replaced the other's and the other's next `make done` reran hooks-test; a key past the bound is gated again, and a stamp
-/// of the form before T304 (one key, no newline) is read as one.
+// Feature 451 T304: two trees of different content gating in turn keep each other's green keys - the stamp held one, so each
+// tree's gate replaced the other's and the other's next `make done` reran hooks-test; a key past the bound is gated again, and a stamp
+// of the form before T304 (one key, no newline) is read as one.
 #[test]
 fn trees_of_different_content_keep_each_others_green_keys() {
     let dir = repo("two-trees");
@@ -566,8 +566,8 @@ fn outside_a_repository_it_stands_aside_and_nothing_is_fresh() {
     );
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the stamp's self-test over the real id, passing on it and failing on a row
-/// the id cannot satisfy (a code change said to keep the hash).
+// FR-008's one end-to-end test (ask:449-T167-realtree): the stamp's self-test over the real id, passing on it and failing on a row
+// the id cannot satisfy (a code change said to keep the hash).
 #[test]
 fn the_self_test_passes_on_the_real_id_and_fails_on_a_wrong_row() {
     let dir = repo("self-real");
@@ -588,9 +588,9 @@ fn the_self_test_passes_on_the_real_id_and_fails_on_a_wrong_row() {
     );
 }
 
-/// The develop branch layout from files alone (feature 463 T066, FR-008): `<dir>/.git` the common directory, the registry naming
-/// `<dir>/.worktrees/coordinator` the coordinator's tree, and each role's tree a worktree whose `.git` FILE names its git directory,
-/// whose `commondir` names the common one - no git repository behind it, so only a reader of the files finds the common directory.
+// The develop branch layout from files alone (feature 463 T066, FR-008): `<dir>/.git` the common directory, the registry naming
+// `<dir>/.worktrees/coordinator` the coordinator's tree, and each role's tree a worktree whose `.git` FILE names its git directory,
+// whose `commondir` names the common one - no git repository behind it, so only a reader of the files finds the common directory.
 fn layout_world(dir: &Path) -> PathBuf {
     let common = dir.join(".git");
     for role in ["coordinator", "b1"] {
@@ -612,10 +612,10 @@ fn layout_world(dir: &Path) -> PathBuf {
     std::fs::canonicalize(common).unwrap()
 }
 
-/// Feature 463 T066 (FR-008): in the develop branch layout every tree's green stamps are the checkout's common directory's, the
-/// coordinator's and a builder's alike, so a key one tree went green at is the other's too (451 T304's sharing) - read from the
-/// files, as the resolver reads them, with no git asked; and so in a real checkout's coordinator's tree (476 T51 removed today's
-/// shape, the clone's own `.git`).
+// Feature 463 T066 (FR-008): in the develop branch layout every tree's green stamps are the checkout's common directory's, the
+// coordinator's and a builder's alike, so a key one tree went green at is the other's too (451 T304's sharing) - read from the
+// files, as the resolver reads them, with no git asked; and so in a real checkout's coordinator's tree (476 T51 removed today's
+// shape, the clone's own `.git`).
 #[test]
 fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory() {
     let dir = l7r_shared::tempdir::TempDir::new("gate-stamp-layout");

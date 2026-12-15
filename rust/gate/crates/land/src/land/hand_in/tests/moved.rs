@@ -1,7 +1,7 @@
-//! RED FIRST (461 T146): a hand-in resumed after its conflict was resolved committed on the base it had stopped on, though other work
-//! had landed there meanwhile - 461 T101 (2026-11-28) was resolved on 3a02076f82 and handed in with `origin/main` three landings on,
-//! and the lane's carry met its files again. A resume that ends verified reads the hand-in base again and, where it moved, applies
-//! the work as resolved onto the base as it is now.
+// RED FIRST (461 T146): a hand-in resumed after its conflict was resolved committed on the base it had stopped on, though other work
+// had landed there meanwhile - 461 T101 (2026-11-28) was resolved on 3a02076f82 and handed in with `origin/main` three landings on,
+// and the lane's carry met its files again. A resume that ends verified reads the hand-in base again and, where it moved, applies
+// the work as resolved onto the base as it is now.
 
 use std::path::PathBuf;
 
@@ -15,8 +15,8 @@ use super::{
     SCRATCH,
 };
 
-/// A hand-in on `origin/main` stopped on a conflict in rust/lib.rs, `main` then moved by a landing of `later`, and the conflict
-/// resolved by hand (461 T146: T101 was resolved on 3a02076f82 and handed in there with origin/main three landings further on).
+// A hand-in on `origin/main` stopped on a conflict in rust/lib.rs, `main` then moved by a landing of `later`, and the conflict
+// resolved by hand (461 T146: T101 was resolved on 3a02076f82 and handed in there with origin/main three landings further on).
 fn resolved_on_a_main_that_moved(tag: &str, later: &[(&str, &str)]) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
     with_origin(&dir, &root);

@@ -1,4 +1,4 @@
-//! Where each agent type's tokens are written against read.
+// Where each agent type's tokens are written against read.
 
 use std::path::Path;
 

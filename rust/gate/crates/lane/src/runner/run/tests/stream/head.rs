@@ -1,12 +1,12 @@
-//! THE LANE'S LINT HEAD START (feature 468 T73): once a batch red in lint has ended its attempt and its one fix-up is asked, the lane
-//! runs `make lint-fix` over each red crate in its own tree, one crate a call, keeps what changed as one commit on the batch as
-//! carried at its ref, names it on a `linted` line and in the `owed` line as the builder's first pick, and puts the tree back.
+// THE LANE'S LINT HEAD START (feature 468 T73): once a batch red in lint has ended its attempt and its one fix-up is asked, the lane
+// runs `make lint-fix` over each red crate in its own tree, one crate a call, keeps what changed as one commit on the batch as
+// carried at its ref, names it on a `linted` line and in the `owed` line as the builder's first pick, and puts the tree back.
 
 use super::super::super::fixup::head::CAP_KNOB;
 use super::*;
 use l7r_shared::builder_queue::repairs::linted;
 
-/// The lint fix's stand-in: a line appended to the crate's tracked `a.txt`, red for the crate `lib`'s (`red`) while fixing it.
+// The lint fix's stand-in: a line appended to the crate's tracked `a.txt`, red for the crate `lib`'s (`red`) while fixing it.
 fn lint_fix(w: &World, red: bool) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
     let fails = if red { "; [ \"$(CRATE)\" != lib ]" } else { "" };
@@ -88,7 +88,7 @@ fn a_lint_red_owed_while_its_gate_ran_gets_the_lanes_lint_fix_as_a_head_start_on
     assert!(git(&w.clone, &["for-each-ref", linted::KEPT]).is_empty());
 }
 
-/// The lane's environment with the head start's cap at 2.
+// The lane's environment with the head start's cap at 2.
 fn capped(key: &str) -> Option<String> {
     (key == CAP_KNOB).then(|| "2".to_owned())
 }
@@ -149,11 +149,11 @@ fn a_lint_red_at_the_attempts_end_names_the_head_start_on_its_owed_line_its_cap_
     assert!(owed.ends_with(&format!("; the lane's clippy --fix and format of 2 crate(s) committed at {} ({}lane-1, 1 crate(s) past its cap left whole): its builder takes it first - git cherry-pick -n {sha} - and mends only what is still red", &sha[..10], linted::KEPT)), "{owed}");
 }
 
-/// A crate of the tooling's (468 T93, `fixup::head::WHOLE`), its tracked file a change of the set holds.
+// A crate of the tooling's (468 T93, `fixup::head::WHOLE`), its tracked file a change of the set holds.
 const TOOL: &str = "rust/gate/crates/x";
 
-/// 468 T93: a batch red only in a tooling crate's lint, which the lane's lint fix leaves clean, takes the head start as its fix-up's
-/// commit at the batch's ref - no `owed` line, no builder - and the ref reads as the one commit the runner's next step takes.
+// 468 T93: a batch red only in a tooling crate's lint, which the lane's lint fix leaves clean, takes the head start as its fix-up's
+// commit at the batch's ref - no `owed` line, no builder - and the ref reads as the one commit the runner's next step takes.
 #[test]
 fn a_lint_red_the_head_start_fixes_whole_is_the_fix_up_s_commit_and_no_builder_is_owed() {
     let quick = format!("{}; exit 1; fi\n", STREAM.split("; i=0;").next().unwrap());
@@ -191,9 +191,9 @@ fn a_lint_red_the_head_start_fixes_whole_is_the_fix_up_s_commit_and_no_builder_i
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
 }
 
-/// 468 T93: at the knob's `runner` a lint red owed while the gate ran, the head start clean, starts no builder at the gate's end.
-/// Since 468 T227 the head start is made first at the early red, in a tree of its own: whole, it is held (no builder started then
-/// either), and made again at the gate's end in the lane's tree and taken.
+// 468 T93: at the knob's `runner` a lint red owed while the gate ran, the head start clean, starts no builder at the gate's end.
+// Since 468 T227 the head start is made first at the early red, in a tree of its own: whole, it is held (no builder started then
+// either), and made again at the gate's end in the lane's tree and taken.
 #[test]
 fn at_lane_dispatch_runner_an_early_lint_red_the_head_start_fixes_whole_starts_no_builder() {
     let w = streaming("lane-head-whole-runner", &phase_of(TOOL, "lint"));
@@ -229,8 +229,8 @@ fn at_lane_dispatch_runner_an_early_lint_red_the_head_start_fixes_whole_starts_n
     assert!(lines.iter().all(|x| x["move"] != "dispatch"));
 }
 
-/// 468 T93: the same red owed while the gate ran at the knob's `session` - whose early `owed` line woke the session, so a builder
-/// may be at work - keeps the head start a head start.
+// 468 T93: the same red owed while the gate ran at the knob's `session` - whose early `owed` line woke the session, so a builder
+// may be at work - keeps the head start a head start.
 #[test]
 fn at_lane_dispatch_session_an_early_lint_red_keeps_the_head_start_a_head_start() {
     let w = streaming("lane-head-whole-session", &phase_of(TOOL, "lint"));
@@ -253,7 +253,7 @@ fn at_lane_dispatch_session_an_early_lint_red_keeps_the_head_start_a_head_start(
     );
 }
 
-/// The format fix's stand-in: a trailing space on every line of the crate's tracked `a.txt`, a change of whitespace alone.
+// The format fix's stand-in: a trailing space on every line of the crate's tracked `a.txt`, a change of whitespace alone.
 fn format_fix(w: &World) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
     let rule = "lint-fix:\n\t@sed -i 's/$$/ /' $(CRATE)/a.txt\n";
@@ -263,7 +263,7 @@ fn format_fix(w: &World) {
     git(&w.clone, &["fetch", "-q", "origin"]);
 }
 
-/// A world whose landing is red at once with `red`'s Phase line, the batch's one change at `lib/a.txt`, the lint fix `fix`'s.
+// A world whose landing is red at once with `red`'s Phase line, the batch's one change at `lib/a.txt`, the lint fix `fix`'s.
 fn quick_red(tag: &str, red: &str, fix: fn(&World)) -> World {
     let quick = format!("{}; exit 1; fi\n", STREAM.split("; i=0;").next().unwrap());
     let w = world(tag);
@@ -282,8 +282,8 @@ fn quick_red(tag: &str, red: &str, fix: fn(&World)) -> World {
     w
 }
 
-/// 468 T207: a batch red only on a format diff, in a crate outside the tooling, whose fix is whitespace alone, takes the lane's
-/// commit as its fix-up - no builder, one mechanical fix-up commit at the batch's ref.
+// 468 T207: a batch red only on a format diff, in a crate outside the tooling, whose fix is whitespace alone, takes the lane's
+// commit as its fix-up - no builder, one mechanical fix-up commit at the batch's ref.
 #[test]
 fn a_format_red_outside_the_tooling_fixed_by_whitespace_alone_is_the_fix_up_s_commit_and_no_builder_is_owed(
 ) {
@@ -305,8 +305,8 @@ fn a_format_red_outside_the_tooling_fixed_by_whitespace_alone_is_the_fix_up_s_co
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
 }
 
-/// 468 T207: the same format red whose fix moves more than whitespace (a token a claim's fingerprint reads) outside the tooling stays
-/// a head start, a builder owed.
+// 468 T207: the same format red whose fix moves more than whitespace (a token a claim's fingerprint reads) outside the tooling stays
+// a head start, a builder owed.
 #[test]
 fn a_format_red_outside_the_tooling_whose_fix_moves_tokens_keeps_the_head_start_a_head_start() {
     let w = quick_red("lane-head-format-tokens", &phase_of("lib", "format"), |w| {
@@ -322,8 +322,8 @@ fn a_format_red_outside_the_tooling_whose_fix_moves_tokens_keeps_the_head_start_
     assert!(lines[4].get("fixup").is_none());
 }
 
-/// The landing's first pass's stand-in in the world's `scripts/gates` (468 T209): its four gates and `l7r-gate.sh` (the stale
-/// coverage exemptions, the push's table) each exit 0, but the claims gate, which owes a claim where `claims` is false.
+// The landing's first pass's stand-in in the world's `scripts/gates` (468 T209): its four gates and `l7r-gate.sh` (the stale
+// coverage exemptions, the push's table) each exit 0, but the claims gate, which owes a claim where `claims` is false.
 fn first_pass(w: &World, claims: bool) {
     use std::os::unix::fs::PermissionsExt;
     let owed = if claims {
@@ -350,8 +350,8 @@ fn first_pass(w: &World, claims: bool) {
     git(&w.clone, &["fetch", "-q", "origin"]);
 }
 
-/// 468 T209: a lint red outside the tooling whose fix moves tokens, the landing's first pass clear of the lane's commit (no claim
-/// owed, no declaration), takes the commit as its fix-up - no builder.
+// 468 T209: a lint red outside the tooling whose fix moves tokens, the landing's first pass clear of the lane's commit (no claim
+// owed, no declaration), takes the commit as its fix-up - no builder.
 #[test]
 fn a_lint_red_outside_the_tooling_the_first_pass_clears_is_the_fix_up_s_commit_and_no_builder_is_owed(
 ) {
@@ -386,7 +386,7 @@ fn a_lint_red_outside_the_tooling_the_first_pass_clears_is_the_fix_up_s_commit_a
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
 }
 
-/// 468 T209: the same red whose commit the first pass refuses (a claim owed) stays a head start, a builder owed.
+// 468 T209: the same red whose commit the first pass refuses (a claim owed) stays a head start, a builder owed.
 #[test]
 fn a_lint_red_outside_the_tooling_the_first_pass_refuses_keeps_the_head_start_a_head_start() {
     let w = quick_red("lane-head-engine-owed", &phase_of("lib", "lint"), |w| {

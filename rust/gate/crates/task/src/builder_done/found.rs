@@ -1,5 +1,5 @@
-//! THE HAND-IN'S DOOR IN (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale bar):
-//! `make builder-done`'s arguments checked and the pool tree its tasks hold found.
+// THE HAND-IN'S DOOR IN (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale bar):
+// `make builder-done`'s arguments checked and the pool tree its tasks hold found.
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
@@ -11,11 +11,11 @@ use l7r_shared::builder_pool;
 use super::{dones, Done, Found, USAGE};
 use crate::builder_tree::{self, feature_key, refused, task_list};
 
-/// `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
-///
-/// # Errors
-/// The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
-/// exactly these tasks (a subset of a repair's hold, 468 T202), a task handed in from that tree already, or that tree gone from disk.
+// `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
+//
+// # Errors
+// The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
+// exactly these tasks (a subset of a repair's hold, 468 T202), a task handed in from that tree already, or that tree gone from disk.
 pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let tasks = task_list(arg(0));
@@ -122,7 +122,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
     })
 }
 
-/// The done refs' read for [`found`], a failed one the hand-in's refusal (462 T650: never read as no done commit).
+// The done refs' read for [`found`], a failed one the hand-in's refusal (462 T650: never read as no done commit).
 pub(super) fn dones_or_refused(read: Result<Vec<Done>, String>) -> Result<Vec<Done>, Reply> {
     read.map_err(|why| refused(format!("builder-done: refused - {why}\n")))
 }

@@ -1,24 +1,24 @@
-//! What a feature's `## Occasions` must say for a delta (feature 449 T238): a Rust stage's placement change refused undeclared, a
-//! declaration naming no element or no pool map refused with its form, a tweak's commit line never refused, and only a line naming the
-//! started task - or a commit's `Occasion:` line - answering the delta.
+// What a feature's `## Occasions` must say for a delta (feature 449 T238): a Rust stage's placement change refused undeclared, a
+// declaration naming no element or no pool map refused with its form, a tweak's commit line never refused, and only a line naming the
+// started task - or a commit's `Occasion:` line - answering the delta.
 
 use super::*;
 
-/// A Rust stage outside the drawing code `redrawn` reads: the seat's gap, a test module beside it, and a compound's layout.
-const SEAT: &str = "//! the seat\nconst GAP_FT: f64 = 7.0;\n\npub fn seat(n: usize) -> f64 {\n    n as f64 * GAP_FT\n}\n\n\
+// A Rust stage outside the drawing code `redrawn` reads: the seat's gap, a test module beside it, and a compound's layout.
+const SEAT: &str = "// the seat\nconst GAP_FT: f64 = 7.0;\n\npub fn seat(n: usize) -> f64 {\n    n as f64 * GAP_FT\n}\n\n\
                     #[cfg(test)]\nmod tests {\n    fn t() {\n        let _ = 1;\n    }\n}\n";
 
-/// `path`'s text with `from` replaced by `to`.
+// `path`'s text with `from` replaced by `to`.
 fn swap(root: &Path, path: &str, from: &str, to: &str) {
     let text = std::fs::read_to_string(root.join(path)).unwrap();
     assert!(text.contains(from), "{from:?} in {path}");
     put(root, path, &text.replacen(from, to, 1));
 }
 
-/// RED FIRST (449 T238): a change to a Rust stage's placement - `rust/phases/src/` outside the driver, the Mode A compound's layout -
-/// owed nothing and refused nothing, where the deleted Python's placement code (`l7r/**/*.py`, `CODE`) was refused at push until the
-/// feature declared its occasions. A stage whose non-test code changed is refused undeclared, naming the file; a comment, a test
-/// module, a test file or a file only moved is no change.
+// RED FIRST (449 T238): a change to a Rust stage's placement - `rust/phases/src/` outside the driver, the Mode A compound's layout -
+// owed nothing and refused nothing, where the deleted Python's placement code (`l7r/**/*.py`, `CODE`) was refused at push until the
+// feature declared its occasions. A stage whose non-test code changed is refused undeclared, naming the file; a comment, a test
+// module, a test file or a file only moved is no change.
 #[test]
 fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     let r = repo("stages");
@@ -41,8 +41,8 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     swap(
         &r,
         "rust/phases/src/seat.rs",
-        "//! the seat",
-        "//! the seat, its gap",
+        "// the seat",
+        "// the seat, its gap",
     );
     swap(&r, "rust/phases/src/seat.rs", "let _ = 1;", "let _ = 2;");
     put(
@@ -88,9 +88,9 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     assert_eq!(check_declared(&r), None);
 }
 
-/// RED FIRST (449 T238): a declaration naming no element (`placement-changed: - on kuwabata`) became a unit `glyph-check--` on no map
-/// that nobody could run, refused at push as owed with no verdict; it is refused with its form, owing nothing - with no code touched
-/// too - and so is a line naming nothing at all, an unknown occasion, and a line of another kind naming no map or sheet.
+// RED FIRST (449 T238): a declaration naming no element (`placement-changed: - on kuwabata`) became a unit `glyph-check--` on no map
+// that nobody could run, refused at push as owed with no verdict; it is refused with its form, owing nothing - with no code touched
+// too - and so is a line naming nothing at all, an unknown occasion, and a line of another kind naming no map or sheet.
 #[test]
 fn a_declaration_naming_no_element_is_refused_with_its_form() {
     let r = repo("no-element");
@@ -136,9 +136,9 @@ fn a_declaration_naming_no_element_is_refused_with_its_form() {
     assert_eq!(check_declared(&r), None);
 }
 
-/// RED FIRST (449 T238, found in its scratch gate run): a Mode A sheet's placeholder marks (`data-kind="-"`, the compound's title) read
-/// as an element, so a sheet whose base drawing could not be read owed `glyph-check----<sheet>` and `size-audit--`, units nobody can
-/// run; a sheet's kinds leave out what is no element, as a hamlet's ink census does.
+// RED FIRST (449 T238, found in its scratch gate run): a Mode A sheet's placeholder marks (`data-kind="-"`, the compound's title) read
+// as an element, so a sheet whose base drawing could not be read owed `glyph-check----<sheet>` and `size-audit--`, units nobody can
+// run; a sheet's kinds leave out what is no element, as a hamlet's ink census does.
 #[test]
 fn a_sheets_placeholder_mark_is_no_element() {
     let r = repo("placeholder");
@@ -154,9 +154,9 @@ fn a_sheets_placeholder_mark_is_no_element() {
     );
 }
 
-/// A tweak's `Occasion:` commit line is never refused with its form (449 T238): a commit message cannot be rewritten, so the refusal
-/// could not be met. A line naming no element owes no unit and is a problem line; one with nothing after its colon declares nothing,
-/// as before (`Occasion: none:` is no declaration), so undeclared code is still refused.
+// A tweak's `Occasion:` commit line is never refused with its form (449 T238): a commit message cannot be rewritten, so the refusal
+// could not be met. A line naming no element owes no unit and is a problem line; one with nothing after its colon declares nothing,
+// as before (`Occasion: none:` is no declaration), so undeclared code is still refused.
 #[test]
 fn a_tweaks_commit_line_is_never_refused_with_its_form() {
     let r = repo("tweak-form");
@@ -186,9 +186,9 @@ fn a_tweaks_commit_line_is_never_refused_with_its_form() {
         .starts_with("drawing or placement code moved (rust/phases/src/seat.rs)"));
 }
 
-/// RED FIRST (449 T238 round 2): a tweak's commit line is never refused with its form, but one that owes nothing anyone can run - an
-/// unknown occasion, a line naming no element, a map the pool does not hold - answered the refusal of undeclared placement code all the
-/// same, as a section did: it answers nothing, and a later commit can carry a line that does.
+// RED FIRST (449 T238 round 2): a tweak's commit line is never refused with its form, but one that owes nothing anyone can run - an
+// unknown occasion, a line naming no element, a map the pool does not hold - answered the refusal of undeclared placement code all the
+// same, as a section did: it answers nothing, and a later commit can carry a line that does.
 #[test]
 fn a_misformed_commit_line_answers_no_undeclared_code() {
     let r = repo("tweak-misformed");
@@ -218,11 +218,11 @@ fn a_misformed_commit_line_answers_no_undeclared_code() {
     assert_eq!(check_declared(&r), None);
 }
 
-/// RED FIRST (449 T238 round 2): ANY `## Occasions` section silenced the refusal - one whose every line had landed, another feature's.
-/// T236's commit (0f7583f1b) replayed with its own line taken out was refused nothing: 444's and 451's sections, touched by the delta
-/// and every line on main, and 449's, naming other tasks, each answered it. The refusal is met only by a declaration that answers THIS
-/// delta: a line of an active feature's section naming the task the landing holds (`make task-start`'s mark, a task not ticked at the
-/// base), or a commit's `Occasion:` line. The fixture is T236's shape: a stage's code changed, a stage's comment, three sections.
+// RED FIRST (449 T238 round 2): ANY `## Occasions` section silenced the refusal - one whose every line had landed, another feature's.
+// T236's commit (0f7583f1b) replayed with its own line taken out was refused nothing: 444's and 451's sections, touched by the delta
+// and every line on main, and 449's, naming other tasks, each answered it. The refusal is met only by a declaration that answers THIS
+// delta: a line of an active feature's section naming the task the landing holds (`make task-start`'s mark, a task not ticked at the
+// base), or a commit's `Occasion:` line. The fixture is T236's shape: a stage's code changed, a stage's comment, three sections.
 #[test]
 fn only_a_line_naming_the_started_task_answers_the_delta() {
     let r = repo("t236");
@@ -334,7 +334,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     assert_eq!(check_declared(&r), None);
 }
 
-/// 451 T537: a started task ticked at the base in the archive's parts (the feature split, no tasks-done.md) answers nothing either.
+// 451 T537: a started task ticked at the base in the archive's parts (the feature split, no tasks-done.md) answers nothing either.
 #[test]
 fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
     let r = repo("t537");
@@ -366,10 +366,10 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
     );
 }
 
-/// RED FIRST (449 T238 round 2): a declaration naming a map that is no pool map or sheet (`well on nowhere`) became a unit on no map and
-/// a problem line. A map's NAME is checkable with no redraw (the pool walk alone), so it is refused with its form, naming the pool's
-/// closest maps, and owes no unit; a tweak's commit line so formed is a problem line, never refused. An element not drawn on a real map
-/// is left as it was: it may be new to the map, its drawing stale until the gate redraws it.
+// RED FIRST (449 T238 round 2): a declaration naming a map that is no pool map or sheet (`well on nowhere`) became a unit on no map and
+// a problem line. A map's NAME is checkable with no redraw (the pool walk alone), so it is refused with its form, naming the pool's
+// closest maps, and owes no unit; a tweak's commit line so formed is a problem line, never refused. An element not drawn on a real map
+// is left as it was: it may be new to the map, its drawing stale until the gate redraws it.
 #[test]
 fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     let r = repo("no-map");
@@ -440,11 +440,11 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
         .contains("names `m`, no pool map or sheet - the pool has none;"));
 }
 
-/// RED FIRST (449 T238 round 2): a line that only MENTIONS the started task (`found by T236`, inside another task's line) answered the
-/// delta, the same hole as a section answering: the task named anywhere in the argument matched. A line answers only when the task is
-/// its own: a `none:` line's first word, a declaration's tag - the first word after its subject's ` - ` (`- T236: <why>`, the form the
-/// refusal prints) - or its trailing parenthetical (`(... T236 ...)`, read across a wrapped line). Each of 449's and 444's lines naming
-/// its task, as written there (observed 2026-11-20), still answers its own task.
+// RED FIRST (449 T238 round 2): a line that only MENTIONS the started task (`found by T236`, inside another task's line) answered the
+// delta, the same hole as a section answering: the task named anywhere in the argument matched. A line answers only when the task is
+// its own: a `none:` line's first word, a declaration's tag - the first word after its subject's ` - ` (`- T236: <why>`, the form the
+// refusal prints) - or its trailing parenthetical (`(... T236 ...)`, read across a wrapped line). Each of 449's and 444's lines naming
+// its task, as written there (observed 2026-11-20), still answers its own task.
 #[test]
 fn a_line_answers_only_for_its_own_task() {
     let r = repo("own-task");
@@ -492,11 +492,11 @@ fn a_line_answers_only_for_its_own_task() {
     }
 }
 
-/// RED FIRST (449 T238 round 2, the plan review's D9): a declared line naming an element its map's drawing does not hold (`sluice gat on
-/// kuwabata`) still became a unit on no map, which nobody can run. Where the map's drawing is current - after the review gate's redraw,
-/// when it asks what is owed - the legend is known, so `--check-drawn` refuses the line with its form, naming the map's closest drawn
-/// kinds, and it owes no unit; an element with no map named is refused once every live map's legend is known. A drawing not current
-/// leaves it as it was (the element may be new to it); a tweak's commit line so formed is a problem line, never refused.
+// RED FIRST (449 T238 round 2, the plan review's D9): a declared line naming an element its map's drawing does not hold (`sluice gat on
+// kuwabata`) still became a unit on no map, which nobody can run. Where the map's drawing is current - after the review gate's redraw,
+// when it asks what is owed - the legend is known, so `--check-drawn` refuses the line with its form, naming the map's closest drawn
+// kinds, and it owes no unit; an element with no map named is refused once every live map's legend is known. A drawing not current
+// leaves it as it was (the element may be new to it); a tweak's commit line so formed is a problem line, never refused.
 #[test]
 fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     let r = repo("undrawn-element");
@@ -553,10 +553,10 @@ fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     assert_eq!(drawn_check(&r), None);
 }
 
-/// RED FIRST (449 T238 round 2, the plan review's D9c): a commit `Occasion:` line naming an element its map's current drawing does not
-/// hold (`placement-changed: sluice gat on kuwabata`) passed `--check-declared`, answered the delta's placement code, and after D9 owed no
-/// unit - so the code shipped unreviewed. At `--check-drawn`, where the drawing is current, such a line answers nothing: the delta's
-/// undeclared placement code is refused there (the line itself is still never refused). A map not current is left as it was (D9r).
+// RED FIRST (449 T238 round 2, the plan review's D9c): a commit `Occasion:` line naming an element its map's current drawing does not
+// hold (`placement-changed: sluice gat on kuwabata`) passed `--check-declared`, answered the delta's placement code, and after D9 owed no
+// unit - so the code shipped unreviewed. At `--check-drawn`, where the drawing is current, such a line answers nothing: the delta's
+// undeclared placement code is refused there (the line itself is still never refused). A map not current is left as it was (D9r).
 #[test]
 fn a_commit_line_naming_an_undrawn_element_answers_nothing_once_drawn() {
     let r = repo("tweak-undrawn");
@@ -594,9 +594,9 @@ fn a_commit_line_naming_an_undrawn_element_answers_nothing_once_drawn() {
     assert_eq!(check_drawn(&r), None);
 }
 
-/// A drawing made by an engine older than the one the tree builds now is not current (the plan review's D9r): a delta that adds an element
-/// and declares it is never refused for the old drawing's legend. The stand-in engine changed, its id moves, the drawing is not current,
-/// and the declared new element is left as before - a unit and a problem line - until the redraw by the delta's own engine.
+// A drawing made by an engine older than the one the tree builds now is not current (the plan review's D9r): a delta that adds an element
+// and declares it is never refused for the old drawing's legend. The stand-in engine changed, its id moves, the drawing is not current,
+// and the declared new element is left as before - a unit and a problem line - until the redraw by the delta's own engine.
 #[test]
 fn a_drawing_by_an_older_engine_refuses_no_declared_new_element() {
     let r = repo("older-engine");
@@ -622,10 +622,10 @@ fn a_drawing_by_an_older_engine_refuses_no_declared_new_element() {
     assert_eq!(owed_slugs(&r), ["glyph-check--sluice-frame--kuwabata"]);
 }
 
-/// A PIN (449 T238 round 2, the plan review's round 3, green on the D9c code as written): a commit glyph line naming NO map (`Occasion:
-/// placement-changed: sluice gat - the gap`) is decided at `--check-drawn` as the `tasks.md` side decides one: it answers nothing once every
-/// live legend is known and none holds the element, it answers when some legend holds it, and while any live legend is unknown it is left
-/// to answer (D9r).
+// A PIN (449 T238 round 2, the plan review's round 3, green on the D9c code as written): a commit glyph line naming NO map (`Occasion:
+// placement-changed: sluice gat - the gap`) is decided at `--check-drawn` as the `tasks.md` side decides one: it answers nothing once every
+// live legend is known and none holds the element, it answers when some legend holds it, and while any live legend is unknown it is left
+// to answer (D9r).
 #[test]
 fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
     let r = repo("tweak-no-map");
@@ -655,12 +655,12 @@ fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
     assert_eq!(check_drawn(&r), None);
 }
 
-/// RED FIRST (451 T166): `make verify` judges the occasions in the review tree, whose `.specify/feature.json` is gitignored and so absent,
-/// by the clone's ONE started-task mark - which another builder's `make task-start` or `make set-down` moves (measured 2026-11-23: 449
-/// T328's two verify runs met it cleared by a 449 set-down at 03:02:52Z and naming 451 T90 at 03:24Z, and each printed "no task of an
-/// active feature is started" over lines naming T328). Verify carries its bundle in, `L7R_VERIFY_STARTED="<feature> <tasks>"`, read in
-/// place of the mark: its feature (a number, a directory or `specs/<dir>`) is active as the pointer's is, and its first task - the one
-/// `make task-start` marks and the landing's holding box reads - is the started one. A feature naming no directory leaves the mark's rule.
+// RED FIRST (451 T166): `make verify` judges the occasions in the review tree, whose `.specify/feature.json` is gitignored and so absent,
+// by the clone's ONE started-task mark - which another builder's `make task-start` or `make set-down` moves (measured 2026-11-23: 449
+// T328's two verify runs met it cleared by a 449 set-down at 03:02:52Z and naming 451 T90 at 03:24Z, and each printed "no task of an
+// active feature is started" over lines naming T328). Verify carries its bundle in, `L7R_VERIFY_STARTED="<feature> <tasks>"`, read in
+// place of the mark: its feature (a number, a directory or `specs/<dir>`) is active as the pointer's is, and its first task - the one
+// `make task-start` marks and the landing's holding box reads - is the started one. A feature naming no directory leaves the mark's rule.
 #[test]
 fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     let r = repo("verify-started");

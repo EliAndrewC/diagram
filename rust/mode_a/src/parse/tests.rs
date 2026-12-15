@@ -1,8 +1,8 @@
-//! The parse (feature 449 T170): the marks a caller read first, a room folded into its building, a path's rings, and each form of
-//! `fixtures.rs` (the lockstep that held every field against the Python's deleted with it, T212).
-//!
-//! Research:
-//!     the parse's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The parse (feature 449 T170): the marks a caller read first, a room folded into its building, a path's rings, and each form of
+// `fixtures.rs` (the lockstep that held every field against the Python's deleted with it, T212).
+//
+// Research:
+//     the parse's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{parse_labels, parse_marked, parse_svg, path_rings, rooms_folded, Rect};
 use crate::tagged::marks;

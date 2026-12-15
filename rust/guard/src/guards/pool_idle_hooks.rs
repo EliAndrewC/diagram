@@ -1,99 +1,99 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE`
+// PROCESS: `COORDINATOR_KEPT_AWAKE`
 // PROCESS: `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `LANE_HOLD_RELEASED`
 // PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`
 // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
-//!
-//! `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
-//! actually enforce. Because otherwise you just have to remember to keep our tasks in flight"): THE COORDINATING SESSION DOES NOT END
-//! A TURN OVER A FREE POOL TREE AND A READY TASK. WHY: measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`), the
-//! three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) of an eight-hour window with the queue never short - 46 of them
-//! with the session stopped, its turn ended.
-//!
-//! A THIN RULE OVER THE QUEUE: everything it judges is `shared::builder_queue::idle`, which `make builder-next` and `make
-//! builder-done` read too - a pool tree of the session's clone stands free, fewer than the settled count of trees are held
+//
+// `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
+// actually enforce. Because otherwise you just have to remember to keep our tasks in flight"): THE COORDINATING SESSION DOES NOT END
+// A TURN OVER A FREE POOL TREE AND A READY TASK. WHY: measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`), the
+// three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) of an eight-hour window with the queue never short - 46 of them
+// with the session stopped, its turn ended.
+//
+// A THIN RULE OVER THE QUEUE: everything it judges is `shared::builder_queue::idle`, which `make builder-next` and `make
+// builder-done` read too - a pool tree of the session's clone stands free, fewer than the settled count of trees are held
 // (`L7R_BUILDERS`, 4, a GUESS knob), and a queue of the clone (`specs/<feature>/queue.txt`) holds a READY entry that overlaps no
-//! task in flight. Then the `Stop` is answered `decision: block`, naming the tree, the task and the one command. Where the
-//! coordination moves (the GM is weighing a primary session that only orchestrates), the rule moves with the queue: this module
-//! holds no state and no reading of its own.
-//!
-//! IT DOES NOT FIRE: in a builder or any subagent (the event is `Stop`, and a payload with an `agent_id` passes); in a session the
-//! lane's runner started (468 T78: its environment marker, `shared::lane_wake::agent`); in a session
-//! whose clone has no pool, which is not a feature's coordinator; with every tree held or the count reached; when the queue's open
-//! entries wait (on a task, a carry, the GM), or the only READY ones are `waits=alone` while a tree is held; on a queue that cannot
-//! be read - a malformed line is `make queue`'s error, recorded here and never a held session.
-//!
-//! THE GUARD PASSES A DECISION, NOT A WORD (470 T133; the GM 2026-12-05, his reading the session confirmed): a pick that is briefed,
-//! or held by a recorded decision - its queue line's `waits=` (a task, a GM question, a lane batch, `alone`), withdrawn, `make
-//! pool-hold`, a `SCHED_OK` naming why (kept until its pick changes, 470 T158) - is no pick the policy names, so it holds nothing. A line of the final
-//! message that STARTS `POOL_IDLE_OK: <reason of two words or more>` is recorded where the policy names no pick, and never clears one
-//! it names: that stop is held, its reason recorded, with the pick's brief and the routes that record why not. WHY: on 2026-12-05
-//! from ~18:40Z the coordinator ended turns with `POOL_IDLE_OK: ... nothing else can be briefed` over tasks filed since (468 T209,
-//! T211, 470 T132), unbriefed until the GM asked. 468 T107's standing escape, which let one `POOL_IDLE_OK` pass every later stop over
-//! the same pick, is retired with it. The token starts its line, as `BUILDER_BRIEF_OK` does: a mention in a sentence, after a bullet
-//! or in backticks is not taken.
+// task in flight. Then the `Stop` is answered `decision: block`, naming the tree, the task and the one command. Where the
+// coordination moves (the GM is weighing a primary session that only orchestrates), the rule moves with the queue: this module
+// holds no state and no reading of its own.
+//
+// IT DOES NOT FIRE: in a builder or any subagent (the event is `Stop`, and a payload with an `agent_id` passes); in a session the
+// lane's runner started (468 T78: its environment marker, `shared::lane_wake::agent`); in a session
+// whose clone has no pool, which is not a feature's coordinator; with every tree held or the count reached; when the queue's open
+// entries wait (on a task, a carry, the GM), or the only READY ones are `waits=alone` while a tree is held; on a queue that cannot
+// be read - a malformed line is `make queue`'s error, recorded here and never a held session.
+//
+// THE GUARD PASSES A DECISION, NOT A WORD (470 T133; the GM 2026-12-05, his reading the session confirmed): a pick that is briefed,
+// or held by a recorded decision - its queue line's `waits=` (a task, a GM question, a lane batch, `alone`), withdrawn, `make
+// pool-hold`, a `SCHED_OK` naming why (kept until its pick changes, 470 T158) - is no pick the policy names, so it holds nothing. A line of the final
+// message that STARTS `POOL_IDLE_OK: <reason of two words or more>` is recorded where the policy names no pick, and never clears one
+// it names: that stop is held, its reason recorded, with the pick's brief and the routes that record why not. WHY: on 2026-12-05
+// from ~18:40Z the coordinator ended turns with `POOL_IDLE_OK: ... nothing else can be briefed` over tasks filed since (468 T209,
+// T211, 470 T132), unbriefed until the GM asked. 468 T107's standing escape, which let one `POOL_IDLE_OK` pass every later stop over
+// the same pick, is retired with it. The token starts its line, as `BUILDER_BRIEF_OK` does: a mention in a sentence, after a bullet
+// or in backticks is not taken.
 // GUARD_EDIT_OK: feature 470 T133 - the module's doc: POOL_IDLE_OK passes no standing undecided pick
-//!
-//! THE POOL'S PAUSE (468 T140; `shared::pool_hold::paused`): while `make pool-pause REASON=` stands the coordinator's Stop is not held
-//! by the pool or hold rule, the pass recorded (`pool-paused`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
-//! 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
-//! The coordinator's Stop is still noted for `make coordinator-handover` under it (`handover`; its hold retired by 477 T269).
+//
+// THE POOL'S PAUSE (468 T140; `shared::pool_hold::paused`): while `make pool-pause REASON=` stands the coordinator's Stop is not held
+// by the pool or hold rule, the pass recorded (`pool-paused`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
+// 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
+// The coordinator's Stop is still noted for `make coordinator-handover` under it (`handover`; its hold retired by 477 T269).
 // GUARD_EDIT_OK: feature 477 T401 - the module's doc: a soft cap's pause lifted at the Stop once its cap passes its usage
-//! A soft cap's pause (`make pool-pause SOFT_CAP=1`) whose account's cap is raised above the figure it was made at stands no more,
-//! and the Stop takes it out of the file, said once (`paused`, 477 T401); the GM's own pause never lifts itself.
-//!
-//! A REFUSED BASE (470 T108; `shared::base_refused`): where `make builder-tree` recorded that `origin/main` does not merge onto
-//! `develop`'s tip and both tips are unchanged, every handout at `develop` would be refused, so a free tree and a pick that must
-//! start there hold no Stop; the pass is recorded (`base-refused`) and the wait printed once a session. A lane repair, or a pick
-//! whose handout starts at `staging`'s tip by the handout's own rule (`staging_start`: a `[blocking]` line, 468 T49), still holds
-//! it (470 T157: the ranking's blocking flag, which a `[bugfix]` naming a stop carries, starts no handout at `staging`).
-//!
-//! A TAKE REFUSED FOR THE CLONE'S OWN COMMITS (477 T133; `shared::clone_refused`): where `make builder-tree` recorded that it
-//! refuses every take before a tree is touched - the clone's commits `staging` (or `origin/main`) lacks - and `staging`'s and
-//! `origin/main`'s tips are unchanged, every handout, a repair's too, would be refused, so a free tree holds no Stop; the pass is
-//! recorded (`clone-refused`) and the refusal with its route printed once a session. WHY: from 17:36Z to 18:05Z on 2026-12-07 the
-//! Stop named r336, 477 T131 and T132 in turn over one such refusal, each answered by a `SCHED_OK`, until `make pool-pause`.
-//!
-//! A BRIEF STILL RUNNING IS THE HANDOUT (477 T253; `briefing`): where the policy names a pick and a `make builder-brief` of the clone
-//! still runs - in `/proc`, or a Bash call of this session's transcript whose background task has no notice yet - the Stop is not
-//! held, the pass recorded (`brief-running`): the brief takes the tree when it gets there. WHY: on 2026-12-09 ~05Z, while the gate
-//! tool rebuilt under the briefs of 477 T246, T248 and T250, the Stop said the same "Hand it out" block over each running brief,
-//! and the session answered each with a `SCHED_OK` that set the pick aside 4 h (477 T240).
+// A soft cap's pause (`make pool-pause SOFT_CAP=1`) whose account's cap is raised above the figure it was made at stands no more,
+// and the Stop takes it out of the file, said once (`paused`, 477 T401); the GM's own pause never lifts itself.
+//
+// A REFUSED BASE (470 T108; `shared::base_refused`): where `make builder-tree` recorded that `origin/main` does not merge onto
+// `develop`'s tip and both tips are unchanged, every handout at `develop` would be refused, so a free tree and a pick that must
+// start there hold no Stop; the pass is recorded (`base-refused`) and the wait printed once a session. A lane repair, or a pick
+// whose handout starts at `staging`'s tip by the handout's own rule (`staging_start`: a `[blocking]` line, 468 T49), still holds
+// it (470 T157: the ranking's blocking flag, which a `[bugfix]` naming a stop carries, starts no handout at `staging`).
+//
+// A TAKE REFUSED FOR THE CLONE'S OWN COMMITS (477 T133; `shared::clone_refused`): where `make builder-tree` recorded that it
+// refuses every take before a tree is touched - the clone's commits `staging` (or `origin/main`) lacks - and `staging`'s and
+// `origin/main`'s tips are unchanged, every handout, a repair's too, would be refused, so a free tree holds no Stop; the pass is
+// recorded (`clone-refused`) and the refusal with its route printed once a session. WHY: from 17:36Z to 18:05Z on 2026-12-07 the
+// Stop named r336, 477 T131 and T132 in turn over one such refusal, each answered by a `SCHED_OK`, until `make pool-pause`.
+//
+// A BRIEF STILL RUNNING IS THE HANDOUT (477 T253; `briefing`): where the policy names a pick and a `make builder-brief` of the clone
+// still runs - in `/proc`, or a Bash call of this session's transcript whose background task has no notice yet - the Stop is not
+// held, the pass recorded (`brief-running`): the brief takes the tree when it gets there. WHY: on 2026-12-09 ~05Z, while the gate
+// tool rebuilt under the briefs of 477 T246, T248 and T250, the Stop said the same "Hand it out" block over each running brief,
+// and the session answered each with a `SCHED_OK` that set the pick aside 4 h (477 T240).
 // GUARD_EDIT_OK: feature 477 T253 - the module's doc names a running brief as the handout
 // GUARD_EDIT_OK: feature 477 T133 - the module's doc names the take's refusal for the clone's own commits
 // GUARD_EDIT_OK: feature 470 T108 - the module's doc names the refused base
 // GUARD_EDIT_OK: feature 468 T140 - the module's doc names the pool's pause
 // GUARD_EDIT_OK: feature 468 T130 - the module's doc names the next picks and make pool-hold
 // GUARD_EDIT_OK: feature 468 T107 - the module's doc names the standing escape
-//!
-//! THE LANE'S HOLD (461 T152; `shared::lane_hold`): where hand-ins wait under a `make lane-hold` older than `LANE_HOLD_STALE_S` (30
-//! minutes, a GUESS knob) the coordinator's Stop is HELD with `make lane-release`, so a hold placed for a hand landing is not
-//! forgotten once the landing ends; a line that starts `LANE_HOLD_OK: <reason>` escapes, recorded. A hold with nothing waiting
-//! under it holds no Stop however old: it delays no one's work. A PASSING Stop says nothing of a hold - a Stop hook's plain output
-//! is not read by the model, so the standing hold is named at every PROMPT instead (`clone-sync-hooks`, the lane's lines there) -
-//! and where another rule of this guard holds the Stop, its block ends with the hold's ONE line (`lane_hold::Standing::line`: its
-//! age, holder and reason, the hand-ins waiting under it and the release command).
-//!
-//! AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
-//! check whose reply is not recorded and neither this session's transcript nor the clone's event logs (464 T85) hold a dispatch of
-//! its bundle (`shared::lane_wake::owed`), the Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
-//! again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
-//!
-//! THE HEARTBEAT (464 T160, T158's part 3): while `origin/main` has not moved for `LANE_HEARTBEAT_S` (an hour, a GUESS knob) and the
-//! lane has work - `develop` ahead of it, a batch open, a hand-in waiting (`shared::lane_wake::heartbeat`) - the Stop is held naming
-//! what the lane waits on, unless a `make watchdog` (477 T548: it steps the wait) or a `make lane-wait` of the clone runs (it
-//! writes the stall's line each ceiling, and so wakes the session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
-//! the session - lane-43 held the lane 12 h with no runner's line said.
-//!
-//! THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
-//! the Stop is held naming `make watchdog` alone (477 T398; first by 477 T488, alone by 477 T548), unless a wait or watchdog of the clone, or an agent or
-//! background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause too (477 T400). WHY:
-//! the coordinator idle about 15 hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator
-//! Stops after it landed passed under a pause.
+//
+// THE LANE'S HOLD (461 T152; `shared::lane_hold`): where hand-ins wait under a `make lane-hold` older than `LANE_HOLD_STALE_S` (30
+// minutes, a GUESS knob) the coordinator's Stop is HELD with `make lane-release`, so a hold placed for a hand landing is not
+// forgotten once the landing ends; a line that starts `LANE_HOLD_OK: <reason>` escapes, recorded. A hold with nothing waiting
+// under it holds no Stop however old: it delays no one's work. A PASSING Stop says nothing of a hold - a Stop hook's plain output
+// is not read by the model, so the standing hold is named at every PROMPT instead (`clone-sync-hooks`, the lane's lines there) -
+// and where another rule of this guard holds the Stop, its block ends with the hold's ONE line (`lane_hold::Standing::line`: its
+// age, holder and reason, the hand-ins waiting under it and the release command).
+//
+// AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
+// check whose reply is not recorded and neither this session's transcript nor the clone's event logs (464 T85) hold a dispatch of
+// its bundle (`shared::lane_wake::owed`), the Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
+// again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
+//
+// THE HEARTBEAT (464 T160, T158's part 3): while `origin/main` has not moved for `LANE_HEARTBEAT_S` (an hour, a GUESS knob) and the
+// lane has work - `develop` ahead of it, a batch open, a hand-in waiting (`shared::lane_wake::heartbeat`) - the Stop is held naming
+// what the lane waits on, unless a `make watchdog` (477 T548: it steps the wait) or a `make lane-wait` of the clone runs (it
+// writes the stall's line each ceiling, and so wakes the session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
+// the session - lane-43 held the lane 12 h with no runner's line said.
+//
+// THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
+// the Stop is held naming `make watchdog` alone (477 T398; first by 477 T488, alone by 477 T548), unless a wait or watchdog of the clone, or an agent or
+// background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause too (477 T400). WHY:
+// the coordinator idle about 15 hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator
+// Stops after it landed passed under a pause.
 // GUARD_EDIT_OK: feature 477 T385 - the module's doc names the owed list's wake source
-//!
-//! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
-//! GM's "does nothing and adds nothing to the context if we are still active". T313's words are later and ask for the refusal; it
-//! is narrower than T88's - it reads a written queue and the pool's registry, never a transcript, and says one command.
+//
+// THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
+// GM's "does nothing and adds nothing to the context if we are still active". T313's words are later and ask for the refusal; it
+// is narrower than T88's - it reads a written queue and the pool's registry, never a transcript, and says one command.
 // GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check over the builders' queue
 
 use std::fmt::Write as _;
@@ -118,7 +118,7 @@ use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "pool-idle-hooks",
     // GUARD_EDIT_OK: feature 468 T216 - PreToolUse: a second make lane-wait of the clone refused while one runs
@@ -132,7 +132,7 @@ const TOKEN: &str = "POOL_IDLE_OK";
 // GUARD_EDIT_OK: feature 461 T82 - the departure's escape, its ground FR-011's: the pick cannot be worked yet for a reason the tool cannot see
 const SCHED: &str = "SCHED_OK";
 
-/// The departure's escape, which STARTS its line as [`ESCAPE`] does: its reason names the pick passed over and why.
+// The departure's escape, which STARTS its line as [`ESCAPE`] does: its reason names the pick passed over and why.
 static SCHED_ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*SCHED_OK[ \t]*[=:][ \t]*(.*)$"));
 
@@ -141,70 +141,70 @@ fn re(pattern: &str) -> Regex {
     crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// The escape, which STARTS its line (only blanks before it), its reason captured.
+// The escape, which STARTS its line (only blanks before it), its reason captured.
 static ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*POOL_IDLE_OK[ \t]*[=:][ \t]*(.*)$"));
 
-/// What the guard says of one stop.
+// What the guard says of one stop.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Said {
-    /// Not held, nothing recorded.
+    // Not held, nothing recorded.
     Quiet,
-    /// Not held, recorded: the escape's reason.
+    // Not held, recorded: the escape's reason.
     Escaped(String),
-    /// The escape with no reason: held.
+    // The escape with no reason: held.
     NoReason,
     // GUARD_EDIT_OK: feature 461 T82 - a SCHED_OK line with no ground is held, as POOL_IDLE_OK with no reason is
-    /// `SCHED_OK` with no ground: held.
+    // `SCHED_OK` with no ground: held.
     NoGround,
     // GUARD_EDIT_OK: feature 477 T19 - a SCHED_OK citing a repair with no id while one is owed is held, naming the id
-    /// `SCHED_OK` citing a repair with no `r<n>` while the lane owes one a tree (477 T19): held, its pass not recorded - the owed
-    /// repairs as `Repair::name` says each, their ids, and the line's ground.
+    // `SCHED_OK` citing a repair with no `r<n>` while the lane owes one a tree (477 T19): held, its pass not recorded - the owed
+    // repairs as `Repair::name` says each, their ids, and the line's ground.
     Unnamed {
         owed: Vec<String>,
         ids: Vec<String>,
         line: String,
     },
-    /// Not held, recorded: a queue that cannot be read.
+    // Not held, recorded: a queue that cannot be read.
     Unread(String),
-    /// Held: the free tree and the entry that would fill it.
+    // Held: the free tree and the entry that would fill it.
     Held(Idle),
     // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over a pick no decision holds is held (468 T107's standing escape retired)
-    /// Held: a `POOL_IDLE_OK` over a pick no recorded decision holds (no `waits=`, `make pool-hold` or `SCHED_OK` passes it over) -
-    /// the free tree and the pick, and the escape's reason, recorded.
+    // Held: a `POOL_IDLE_OK` over a pick no recorded decision holds (no `waits=`, `make pool-hold` or `SCHED_OK` passes it over) -
+    // the free tree and the pick, and the escape's reason, recorded.
     Undecided(Idle, String),
     // GUARD_EDIT_OK: feature 470 T108 - the handout's base refused over develop and main as they are: no handout can serve the tree
-    /// Not held, recorded and named once: a tree is free and a pick READY, but the handout's own base check stands refused over
-    /// `develop` and `origin/main` as they are (`shared::base_refused`), so every handout would be refused - the refusal, and the git
-    /// common directory whose said-once record names it once.
+    // Not held, recorded and named once: a tree is free and a pick READY, but the handout's own base check stands refused over
+    // `develop` and `origin/main` as they are (`shared::base_refused`), so every handout would be refused - the refusal, and the git
+    // common directory whose said-once record names it once.
     Waits(Refused, PathBuf),
     // GUARD_EDIT_OK: feature 477 T133 - every take refused for the clone's own commits: no handout can serve the tree
-    /// Not held, recorded and named once: a tree is free, but `make builder-tree` stands refused before any tree is touched for the
-    /// clone's own commits, against `staging` and `origin/main` as they are (`shared::clone_refused`), so every take - a repair's
-    /// too - would be refused - the refusal with its route, and the git common directory whose said-once record names it once.
+    // Not held, recorded and named once: a tree is free, but `make builder-tree` stands refused before any tree is touched for the
+    // clone's own commits, against `staging` and `origin/main` as they are (`shared::clone_refused`), so every take - a repair's
+    // too - would be refused - the refusal with its route, and the git common directory whose said-once record names it once.
     Unfiled(clone_refused::Refused, PathBuf),
     // GUARD_EDIT_OK: feature 470 T140 - the handout would refuse every pick (the count, the memory line, or a SCHED_OK naming a refusal that stands)
-    /// Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached, the memory line passed, or
-    /// a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
+    // Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached, the memory line passed, or
+    // a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
     Refused(String),
     // GUARD_EDIT_OK: feature 477 T253 - a running make builder-brief of the clone is the pick's handout
-    /// Not held, recorded: the policy names a pick, but a `make builder-brief` of the clone still runs (`briefing`) - the handout
-    /// the block would ask for - its pid or background task.
+    // Not held, recorded: the policy names a pick, but a `make builder-brief` of the clone still runs (`briefing`) - the handout
+    // the block would ask for - its pid or background task.
     Briefing(String),
     // GUARD_EDIT_OK: feature 477 T344 - the run list done: nothing else is handed out until a new list or its end
-    /// Not held, recorded and named once: a run list (`make pool-run`, `shared::pool_hold::run`) stands and every task it names is
-    /// ticked or handed in, so nothing is handed out - its line, and the git common directory whose said-once record names it once.
+    // Not held, recorded and named once: a run list (`make pool-run`, `shared::pool_hold::run`) stands and every task it names is
+    // ticked or handed in, so nothing is handed out - its line, and the git common directory whose said-once record names it once.
     RunDone(String, PathBuf),
 }
 
 // GUARD_EDIT_OK: feature 463 T021 - the clone's git common directory asked of the layout resolver, never `.git` joined onto it
-/// The git common directory of the session's clone or coordinator's tree, from the layout resolver (463 T021): `<clone>/.git` today,
-/// the checkout's `.git` in the develop branch layout, whose trees' `.git` is a file; `<clone>/.git` where no repository holds it.
+// The git common directory of the session's clone or coordinator's tree, from the layout resolver (463 T021): `<clone>/.git` today,
+// the checkout's `.git` in the develop branch layout, whose trees' `.git` is a file; `<clone>/.git` where no repository holds it.
 fn common_of(clone: &Path) -> PathBuf {
     layout::common_dir(clone).unwrap_or_else(|| clone.join(".git"))
 }
 
-/// The work tree the directory `cwd` stands in (the nearest ancestor holding a `.git`), or None for an empty `cwd` or none above it.
+// The work tree the directory `cwd` stands in (the nearest ancestor holding a `.git`), or None for an empty `cwd` or none above it.
 // GUARD_EDIT_OK: feature 470 T88 - the handover rule's reading of the session's own tree
 fn own_tree(cwd: &str) -> Option<PathBuf> {
     Path::new(cwd)
@@ -215,24 +215,27 @@ fn own_tree(cwd: &str) -> Option<PathBuf> {
 }
 
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's hold: the Stop held once hand-ins wait under an old one, its line ending any block
-/// The hold rule's escape, which starts its line as [`ESCAPE`] does.
+// The hold rule's escape, which starts its line as [`ESCAPE`] does.
 static HOLD_ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*LANE_HOLD_OK[ \t]*[=:][ \t]*(.*)$"));
 
 const HOLD_TOKEN: &str = "LANE_HOLD_OK";
 
-/// What the hold rule (461 T152) says of one stop.
+// What the hold rule (461 T152) says of one stop.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Hold {
-    /// No hold stands (or the stop is a subagent's, or of no clone): nothing said.
+    // No hold stands (or the stop is a subagent's, or of no clone): nothing said.
     Quiet,
-    /// A hold stands and this rule passes the stop: its one line, said only as the last line of another rule's block.
+    // A hold stands and this rule passes the stop: its one line, said only as the last line of another rule's block.
     Named(String),
-    /// A stale hold's escape with its reason: this rule passes the stop, recorded; its line as [`Hold::Named`]'s.
-    Escaped { why: String, line: String },
-    /// The escape with no reason: held.
+    // A stale hold's escape with its reason: this rule passes the stop, recorded; its line as [`Hold::Named`]'s.
+    Escaped {
+        why: String,
+        line: String,
+    },
+    // The escape with no reason: held.
     NoReason,
-    /// Held: hand-ins wait under a hold past the bound - what it is, how many wait, and the clone whose `make lane-release` lifts it.
+    // Held: hand-ins wait under a hold past the bound - what it is, how many wait, and the clone whose `make lane-release` lifts it.
     Held {
         said: String,
         waiting: usize,
@@ -240,17 +243,17 @@ pub(crate) enum Hold {
     },
 }
 
-/// The bound a hold with hand-ins waiting may reach before the stop is held: `LANE_HOLD_STALE_S`, else [`lane_hold::STALE_S`] (a
-/// GUESS knob); a value that is no number is the default's.
+// The bound a hold with hand-ins waiting may reach before the stop is held: `LANE_HOLD_STALE_S`, else [`lane_hold::STALE_S`] (a
+// GUESS knob); a value that is no number is the default's.
 fn stale_s() -> f64 {
     crate::shared::env::opt("LANE_HOLD_STALE_S")
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(lane_hold::STALE_S)
 }
 
-/// The verdict of the hold rule on one stop of the session whose clone is `clone`, at `now` (seconds since the epoch), the bound
-/// `bound` seconds: a standing hold (`shared::lane_hold::standing`, one read of a missing file where none stands) carries its one
-/// line for another rule's block, and where hand-ins wait under one past the bound the stop is held with the release command.
+// The verdict of the hold rule on one stop of the session whose clone is `clone`, at `now` (seconds since the epoch), the bound
+// `bound` seconds: a standing hold (`shared::lane_hold::standing`, one read of a missing file where none stands) carries its one
+// line for another rule's block, and where hand-ins wait under one past the bound the stop is held with the release command.
 #[cfg(test)]
 pub(crate) fn judge_hold(input: &Value, clone: Option<&Path>, now: f64, bound: f64) -> Hold {
     let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
@@ -258,7 +261,7 @@ pub(crate) fn judge_hold(input: &Value, clone: Option<&Path>, now: f64, bound: f
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the hold rule asks the Stop's one reading of the lane, the lane rule's
-/// [`judge_hold`] asking `read`, the Stop's one reading of the clone's lane (470 T141), the lane rule's.
+// [`judge_hold`] asking `read`, the Stop's one reading of the clone's lane (470 T141), the lane rule's.
 fn judge_hold_in(
     input: &Value,
     clone: Option<&Path>,
@@ -290,7 +293,7 @@ fn judge_hold_in(
     }
 }
 
-/// The hold rule's block; none where the stop passes.
+// The hold rule's block; none where the stop passes.
 pub(crate) fn hold_refusal(hold: &Hold) -> Option<String> {
     match hold {
         Hold::Quiet | Hold::Named(_) | Hold::Escaped { .. } => None,
@@ -304,15 +307,15 @@ pub(crate) fn hold_refusal(hold: &Hold) -> Option<String> {
     }
 }
 
-/// The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
+// The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
 fn reason(escape: &Regex, message: &str) -> Option<String> {
     let m = escape.captures(message).ok().flatten()?;
     let why = m.get(1).map_or("", |g| g.as_str()).trim();
     Some(why.trim_matches(['"', '\'']).to_owned())
 }
 
-/// The coordinator's Stop noted for `make coordinator-handover` (470 T59; its hold retired by 477 T269). (Out of `decide`, which
-/// outgrew clippy's line bar: lane-161's fix-up r210.)
+// The coordinator's Stop noted for `make coordinator-handover` (470 T59; its hold retired by 477 T269). (Out of `decide`, which
+// outgrew clippy's line bar: lane-161's fix-up r210.)
 fn handover_stop(event: &Event, root: Option<&Path>, clone: Option<&Path>) {
     let now = crate::shared::checks::now();
     // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
@@ -473,7 +476,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 }
 
 // GUARD_EDIT_OK: feature 477 T401 - lane-433 fix-up r472: moved out of `decide`, past clippy's line bar
-/// The `PreToolUse` rules of [`decide`]: a second make lane-wait, a tier-cycle over the runner's, a second spec-cycle.
+// The `PreToolUse` rules of [`decide`]: a second make lane-wait, a tier-cycle over the runner's, a second spec-cycle.
 fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     // GUARD_EDIT_OK: feature 477 T216 - a session's tier-cycle over the runner's running or recorded one refused
     let mut answers = again::decide(event, session, clone);
@@ -484,8 +487,8 @@ fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answe
 }
 
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the hold rule's record moved out of `decide`, past clippy's line bar
-/// The hold rule's answer on the guard log (`log`, [`decide`]'s): an escape, a missing reason or a stale hold's block; a quiet or
-/// named hold records nothing.
+// The hold rule's answer on the guard log (`log`, [`decide`]'s): an escape, a missing reason or a stale hold's block; a quiet or
+// named hold records nothing.
 fn hold_logged(said: &Hold, log: &dyn Fn(&str, &str, &str)) {
     match said {
         Hold::Quiet | Hold::Named(_) => {}
@@ -500,8 +503,8 @@ fn hold_logged(said: &Hold, log: &dyn Fn(&str, &str, &str)) {
 }
 
 // GUARD_EDIT_OK: feature 477 T133 - the take's refusal for the clone's own commits named once, as the refused base's wait is
-/// A refused base's wait line, or a take's refusal for the clone's own commits (477 T133), said once while its text is unchanged
-/// (`shared::once`: the same tips say nothing again).
+// A refused base's wait line, or a take's refusal for the clone's own commits (477 T133), said once while its text is unchanged
+// (`shared::once`: the same tips say nothing again).
 fn waits_once(input: &Value, said: &Said) -> Option<String> {
     let (line, common, key) = match said {
         Said::Waits(r, common) => (r.line(), common, "pool-idle-base"),
@@ -518,7 +521,7 @@ fn waits_once(input: &Value, said: &Said) -> Option<String> {
         .then_some(line)
 }
 
-/// The verdict on one stop of the session whose clone is `clone`, the settled count `builders`.
+// The verdict on one stop of the session whose clone is `clone`, the settled count `builders`.
 #[cfg(test)]
 pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Said {
     let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
@@ -526,8 +529,8 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
 }
 
 // GUARD_EDIT_OK: feature 470 T143 - the full and idle rules count the runners' trees over the Stop's one reading of the logs
-/// [`judge`] over the Stop's one reading of the clone's lane and pool logs (`ruled`: the clone and its reading), which the lane and
-/// hold rules share after it (470 T141, T143).
+// [`judge`] over the Stop's one reading of the clone's lane and pool logs (`ruled`: the clone and its reading), which the lane and
+// hold rules share after it (470 T141, T143).
 pub(crate) fn judge_in(
     input: &Value,
     ruled: Option<(&Path, &lane_wake::Reading)>,
@@ -638,7 +641,7 @@ pub(crate) fn judge_in(
     }
 }
 
-/// The block a held stop reads; none where the stop passes.
+// The block a held stop reads; none where the stop passes.
 pub(crate) fn refusal(said: &Said) -> Option<String> {
     match said {
         // GUARD_EDIT_OK: feature 470 T108 - a refused base says no block
@@ -675,8 +678,8 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
     }
 }
 
-/// A held stop's block: the policy's pick and its one command - an open task no queue line names, by its `make builder-brief` (451
-/// T313's round-3 ruling; since 461 T178 briefed directly, FR-012's builder tier), or the READY entry or repair.
+// A held stop's block: the policy's pick and its one command - an open task no queue line names, by its `make builder-brief` (451
+// T313's round-3 ruling; since 461 T178 briefed directly, FR-012's builder tier), or the READY entry or repair.
 fn held(i: &Idle) -> String {
     let tree = i.tree.display();
     let mut out = match i.unlisted.first() {
@@ -738,8 +741,8 @@ fn held(i: &Idle) -> String {
 // GUARD_EDIT_OK: feature 470 T160 - a pick below work the handout refuses is briefed with its SCHED_OK, so the brief's departure
 // test (policy::departs, which ranks the refused work first) does not refuse it
 // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording and the SCHED_OK's form moved to shared::handout, make builder-next's too
-/// The pick's `make builder-brief` command, its `SCHED_OK` naming the work ranked above it that the handout refuses where there is
-/// any (470 T160): the brief's departure test ranks that work first and would refuse the pick without it.
+// The pick's `make builder-brief` command, its `SCHED_OK` naming the work ranked above it that the handout refuses where there is
+// any (470 T160): the brief's departure test ranks that work first and would refuse the pick without it.
 fn brief(i: &Idle, command: &str) -> String {
     let names: Vec<&str> = i.passed.iter().map(|(n, _)| n.as_str()).collect();
     handout::sched_ok(command, &names)
@@ -747,7 +750,7 @@ fn brief(i: &Idle, command: &str) -> String {
 
 // GUARD_EDIT_OK: feature 468 T216 - a second lane-wait's refusal, its own module
 mod again;
-/// The pick a held stop names: the first unlisted task, else the READY entry or repair.
+// The pick a held stop names: the first unlisted task, else the READY entry or repair.
 fn pick(i: &Idle) -> &str {
     i.unlisted.first().map_or(&i.tasks, |u| &u.tasks)
 }

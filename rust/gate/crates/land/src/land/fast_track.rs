@@ -1,24 +1,24 @@
-//! A SPEC-ONLY FILING GOES ONTO `develop` AT ONCE (468 T192; lane-195's tier review, f251; the GM, `specs/464-develop-to-main-tier/
-//! request.md` line 113: "it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to
-//! be worked because the develop branch is red! Whether that's reading tasks from staging, or pushing them directly to develop or
-//! something else."). At `start-base` `develop` a handout's tree starts at `develop`, and 468 T186 passes over a task whose line
-//! `develop` lacks until the correctness tier promotes `staging` - a wait a red `staging` made unbounded.
-//!
-//! [`filed`]: once `make file-staged` moved `staging` from `tip` to `to`, and every path that move changed is spec-only ([`spec_only`]:
-//! the record of the work, no engine code and no Rust), the move's change is laid onto `develop`'s tip as a commit of its own (a
-//! three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`; a conflicted `specs/*/tasks.md`
-//! or `plan.md` settled by `spec_files.rs`'s rules on that base, 477 T235, which lay the filing's lines alone beside a hand-in's
-//! change to the file), `staging` takes that commit by a merge first - so `staging` always holds `develop` - and `develop` is moved
-//! onto it by the swap. A filing carrying anything else, a change that does not lay onto `develop`, a second task line it would put
-//! there, or a swap lost to another writer leaves `develop` as it stood: the filing waits for the promotion, said in one line. A
-//! line written by a hand-in comes with code and still waits (468 T186).
-//!
-//! [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
-//! `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged (a conflicted tasks.md or plan.md by
-//! `spec_files.rs`'s rules, 477 T235), `staging` takes the merge, and `develop` moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
-//! that error, the caller's to say. The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
-//! `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
-//! spec-only test reads what the merge adds to the green commit.
+// A SPEC-ONLY FILING GOES ONTO `develop` AT ONCE (468 T192; lane-195's tier review, f251; the GM, `specs/464-develop-to-main-tier/
+// request.md` line 113: "it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to
+// be worked because the develop branch is red! Whether that's reading tasks from staging, or pushing them directly to develop or
+// something else."). At `start-base` `develop` a handout's tree starts at `develop`, and 468 T186 passes over a task whose line
+// `develop` lacks until the correctness tier promotes `staging` - a wait a red `staging` made unbounded.
+//
+// [`filed`]: once `make file-staged` moved `staging` from `tip` to `to`, and every path that move changed is spec-only ([`spec_only`]:
+// the record of the work, no engine code and no Rust), the move's change is laid onto `develop`'s tip as a commit of its own (a
+// three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`; a conflicted `specs/*/tasks.md`
+// or `plan.md` settled by `spec_files.rs`'s rules on that base, 477 T235, which lay the filing's lines alone beside a hand-in's
+// change to the file), `staging` takes that commit by a merge first - so `staging` always holds `develop` - and `develop` is moved
+// onto it by the swap. A filing carrying anything else, a change that does not lay onto `develop`, a second task line it would put
+// there, or a swap lost to another writer leaves `develop` as it stood: the filing waits for the promotion, said in one line. A
+// line written by a hand-in comes with code and still waits (468 T186).
+//
+// [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
+// `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged (a conflicted tasks.md or plan.md by
+// `spec_files.rs`'s rules, 477 T235), `staging` takes the merge, and `develop` moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
+// that error, the caller's to say. The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
+// `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
+// spec-only test reads what the merge adds to the green commit.
 
 use std::path::Path;
 
@@ -26,8 +26,8 @@ use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
 
-/// Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
-/// ([`l7r_shared::coordinator::kept_path`]: the review ledger).
+// Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
+// ([`l7r_shared::coordinator::kept_path`]: the review ledger).
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
@@ -47,7 +47,7 @@ fn holds(tree: &Path, a: &str, b: &str) -> Result<bool, String> {
     Ok(git(tree, &["merge-base", "--is-ancestor", a, b])?.0 == 0)
 }
 
-/// The first path `from`..`to` changes that is not spec-only; `Ok(None)` where every one is.
+// The first path `from`..`to` changes that is not spec-only; `Ok(None)` where every one is.
 fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let names = must(tree, &["diff", "--no-renames", "--name-only", from, to])?;
     Ok(lines(&names).into_iter().find(|p| !spec_only(p)))
@@ -62,12 +62,12 @@ fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, 
     must(tree, &args)
 }
 
-/// `c` put under `staging`: `staging`'s tip merged with it and the swap made, a lost swap done again on the tip that stands; the tip
-/// `staging` then holds, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
-///
-/// `made_of`, where given, is the `staging` commit `c`'s change was taken from (a filing's `to`): while the tip holds it, `staging`
-/// already holds all `c` brings, so the merge keeps the tip's own tree (477 T221: a text merge on develop's tip as base laid the
-/// filing's block a second time beside `staging`'s own, 477 T220 twice at 1cce64d821).
+// `c` put under `staging`: `staging`'s tip merged with it and the swap made, a lost swap done again on the tip that stands; the tip
+// `staging` then holds, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
+//
+// `made_of`, where given, is the `staging` commit `c`'s change was taken from (a filing's `to`): while the tip holds it, `staging`
+// already holds all `c` brings, so the merge keeps the tip's own tree (477 T221: a text merge on develop's tip as base laid the
+// filing's block a second time beside `staging`'s own, 477 T220 twice at 1cce64d821).
 fn under_staging(
     tree: &Path,
     c: &str,
@@ -111,14 +111,14 @@ fn under_staging(
     )))
 }
 
-/// What a filing's fast track came to.
+// What a filing's fast track came to.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Track {
-    /// Nothing to say: not at `start-base` `develop`, no `develop`, or nothing for it to take.
+    // Nothing to say: not at `start-base` `develop`, no `develop`, or nothing for it to take.
     Silent,
-    /// Not taken: the filing waits for the correctness tier's promotion, and why.
+    // Not taken: the filing waits for the correctness tier's promotion, and why.
     Waits(String),
-    /// `develop` moved `from` -> `to`, and `staging` stands at `staging`.
+    // `develop` moved `from` -> `to`, and `staging` stands at `staging`.
     Moved {
         from: String,
         to: String,
@@ -127,7 +127,7 @@ pub enum Track {
 }
 
 impl Track {
-    /// The filing's line, empty where silent.
+    // The filing's line, empty where silent.
     #[must_use]
     pub fn said(&self) -> String {
         match self {
@@ -138,10 +138,10 @@ impl Track {
     }
 }
 
-/// The fast track of a filing that moved `staging` from `tip` to `to` (the module's doc), in `tree`, a tree of the clone.
-///
-/// # Errors
-/// A git call that fails.
+// The fast track of a filing that moved `staging` from `tip` to `to` (the module's doc), in `tree`, a tree of the clone.
+//
+// # Errors
+// A git call that fails.
 pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     let common = super::take_main::common_dir(tree)?;
     if !matches!(
@@ -213,12 +213,12 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     })
 }
 
-/// A commit `c` of spec-only paths made on `develop`'s tip `d`, put onto `develop` (468 T278: the direct route's tick of a task whose
-/// box a filing put on `develop` and main lacks): `staging` takes it by a merge first, as a filing's commit ([`filed`]), then `develop`
-/// moves onto it by the swap.
-///
-/// # Errors
-/// A path not spec-only, a merge into `staging` that does not go, a swap lost, or a git call that fails.
+// A commit `c` of spec-only paths made on `develop`'s tip `d`, put onto `develop` (468 T278: the direct route's tick of a task whose
+// box a filing put on `develop` and main lacks): `staging` takes it by a merge first, as a filing's commit ([`filed`]), then `develop`
+// moves onto it by the swap.
+//
+// # Errors
+// A path not spec-only, a merge into `staging` that does not go, a swap lost, or a git call that fails.
 pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
     if let Some(p) = not_spec(tree, d, c)? {
         return Err(format!("{} carries {p}, not spec-only", short(c)));
@@ -233,12 +233,12 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
     }
 }
 
-/// The correctness tier's move of `develop` to `green` (a snapshot or prefix it ran green, holding `base`), `develop` standing at
-/// `now` (`base` where nothing else moved it): `develop`'s new tip - `green`, or `green` merged with spec-only filings `develop` took
-/// meanwhile, `staging` holding the merge (the module's doc) - or `Err` naming the tip another writer moved it to.
-///
-/// # Errors
-/// A git call that fails.
+// The correctness tier's move of `develop` to `green` (a snapshot or prefix it ran green, holding `base`), `develop` standing at
+// `now` (`base` where nothing else moved it): `develop`'s new tip - `green`, or `green` merged with spec-only filings `develop` took
+// meanwhile, `staging` holding the merge (the module's doc) - or `Err` naming the tip another writer moved it to.
+//
+// # Errors
+// A git call that fails.
 pub fn promote(
     tree: &Path,
     green: &str,

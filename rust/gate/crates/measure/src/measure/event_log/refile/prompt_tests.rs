@@ -1,9 +1,9 @@
-//! The lines 471 T25's rules still left (471 T26; `make events-refile DRY=1` on the mirror's logs, 2026-12-03: 86 lines), each read
-//! at its source: a brief naming its feature by a bare number no task-start ever worked (`463 plan amendment (#105)`, `spec-cycle:
-//! 463 SC ...`, `spec-fidelity: 358 plan review`: the staged tiers start no task, so 463 and 358 had none); a brief naming no task
-//! whose prompt names it with its feature (`escalation-check: trial 2 ...`, its prompt `462 T591`; `Fix-up for lane-115`, its prompt
-//! `BUILDER-BRIEF 470 T50,T63`); a prompt naming the task bare, which one feature has (`T607, T630, T631`); and a prompt naming only
-//! a scratch file whose text names it with its feature (`message-check T129's rewording`, its file `463 T129`).
+// The lines 471 T25's rules still left (471 T26; `make events-refile DRY=1` on the mirror's logs, 2026-12-03: 86 lines), each read
+// at its source: a brief naming its feature by a bare number no task-start ever worked (`463 plan amendment (#105)`, `spec-cycle:
+// 463 SC ...`, `spec-fidelity: 358 plan review`: the staged tiers start no task, so 463 and 358 had none); a brief naming no task
+// whose prompt names it with its feature (`escalation-check: trial 2 ...`, its prompt `462 T591`; `Fix-up for lane-115`, its prompt
+// `BUILDER-BRIEF 470 T50,T63`); a prompt naming the task bare, which one feature has (`T607, T630, T631`); and a prompt naming only
+// a scratch file whose text names it with its feature (`message-check T129's rewording`, its file `463 T129`).
 
 use std::path::Path;
 
@@ -31,7 +31,7 @@ fn rows(path: &Path) -> Vec<String> {
         .collect()
 }
 
-/// A line written after 451 T56's writer, of agent `by` (none: the main session's), booked to `task`; `extra` its other fields.
+// A line written after 451 T56's writer, of agent `by` (none: the main session's), booked to `task`; `extra` its other fields.
 fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
     let by = if by.is_empty() {
         String::new()
@@ -43,7 +43,7 @@ fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
     )
 }
 
-/// The features' task lists, the two scratch notes and the eight subagents' briefs and prompts the test's lines name.
+// The features' task lists, the two scratch notes and the eight subagents' briefs and prompts the test's lines name.
 fn world(d: &Path) {
     put(
         &d.join("specs/463-c/tasks.md"),

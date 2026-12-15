@@ -1,41 +1,41 @@
-//! THE SOFT CAP'S PAUSE LIFTS ITSELF (477 T401): `make pool-pause SOFT_CAP=1` records, beside the pause's reason, what the weekly soft
-//! cap (`~/.claude/hooks/usage_cap.py`, the user's own hook, read here and never written) stood at when it stopped the run - the
-//! account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for that account (`caps.json`,
-//! [`DEFAULT_CAP`] where it names none, as the hook reads it) is above the figure the pause was made at, the pause stands no more
-//! (`super::paused`), and the coordinator's next Stop takes it out of the file, said once (`super::lift_raised`). A pause made with a
-//! reason alone (`make pool-pause REASON=`, the GM's own stop) records nothing here and never lifts itself. WHY: the pause of
-//! 2026-12-10T00:18:39Z still read "the weekly soft cap (60%) is reached" on 2026-12-12 with the cap raised to 85% (477 T400's
-//! report), so handouts stayed stopped while the GM wanted work, its reason free text that nothing could compare.
+// THE SOFT CAP'S PAUSE LIFTS ITSELF (477 T401): `make pool-pause SOFT_CAP=1` records, beside the pause's reason, what the weekly soft
+// cap (`~/.claude/hooks/usage_cap.py`, the user's own hook, read here and never written) stood at when it stopped the run - the
+// account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for that account (`caps.json`,
+// [`DEFAULT_CAP`] where it names none, as the hook reads it) is above the figure the pause was made at, the pause stands no more
+// (`super::paused`), and the coordinator's next Stop takes it out of the file, said once (`super::lift_raised`). A pause made with a
+// reason alone (`make pool-pause REASON=`, the GM's own stop) records nothing here and never lifts itself. WHY: the pause of
+// 2026-12-10T00:18:39Z still read "the weekly soft cap (60%) is reached" on 2026-12-12 with the cap raised to 85% (477 T400's
+// report), so handouts stayed stopped while the GM wanted work, its reason free text that nothing could compare.
 // GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifting itself once the cap in force passes its usage
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-/// The cap where `caps.json` names none for the account, as `usage_cap.py` reads it (its `DEFAULT_CAP`).
-/// PROCESS: NONE (the user's hook's own default, read as it reads it; no setting of this project's)
+// The cap where `caps.json` names none for the account, as `usage_cap.py` reads it (its `DEFAULT_CAP`).
+// PROCESS: NONE (the user's hook's own default, read as it reads it; no setting of this project's)
 pub const DEFAULT_CAP: f64 = 90.0;
 
-/// What a pause for the weekly soft cap records: the account whose cap stopped the run, its 7-day figure and its cap then.
+// What a pause for the weekly soft cap records: the account whose cap stopped the run, its 7-day figure and its cap then.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SoftCap {
-    /// The account's uuid, as `latest-<session>.json` names it.
+    // The account's uuid, as `latest-<session>.json` names it.
     pub account: String,
-    /// The 7-day figure, in percent, when the pause was made: the pause lifts once the cap in force is above it.
+    // The 7-day figure, in percent, when the pause was made: the pause lifts once the cap in force is above it.
     pub usage: f64,
-    /// The cap in force then, in percent (said when the pause lifts).
+    // The cap in force then, in percent (said when the pause lifts).
     pub cap: f64,
 }
 
 // figures read from JSON numbers, never NaN, so equality is total
 impl Eq for SoftCap {}
 
-/// The pause's record as the hold's file stores it.
+// The pause's record as the hold's file stores it.
 pub(super) fn value(s: &SoftCap) -> Value {
     json!({"account": s.account, "usage": s.usage, "cap": s.cap})
 }
 
-/// The record a pause's `"soft_cap"` holds, none where it holds no account and figures.
+// The record a pause's `"soft_cap"` holds, none where it holds no account and figures.
 pub(super) fn of(v: &Value) -> Option<SoftCap> {
     Some(SoftCap {
         account: v["account"].as_str()?.to_owned(),
@@ -44,7 +44,7 @@ pub(super) fn of(v: &Value) -> Option<SoftCap> {
     })
 }
 
-/// The cap's state directory, as `usage_cap.py` reads it: `USAGE_CAP_DIR`, else `~/.claude/usage-cap`.
+// The cap's state directory, as `usage_cap.py` reads it: `USAGE_CAP_DIR`, else `~/.claude/usage-cap`.
 pub fn cap_dir(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     env("USAGE_CAP_DIR")
         .filter(|d| !d.is_empty())
@@ -56,7 +56,7 @@ pub fn cap_dir(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
         })
 }
 
-/// A session id as `usage_cap._sid_file` names its files: each character not `[A-Za-z0-9_-]` an underscore.
+// A session id as `usage_cap._sid_file` names its files: each character not `[A-Za-z0-9_-]` an underscore.
 #[must_use]
 pub fn safe(sid: &str) -> String {
     sid.chars()
@@ -70,7 +70,7 @@ pub fn safe(sid: &str) -> String {
         .collect()
 }
 
-/// The JSON object a file holds, empty where it cannot be read or is no object.
+// The JSON object a file holds, empty where it cannot be read or is no object.
 pub(crate) fn object(p: &Path) -> Map<String, Value> {
     std::fs::read_to_string(p)
         .ok()
@@ -78,7 +78,7 @@ pub(crate) fn object(p: &Path) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-/// The soft cap in force for `account` under the state directory `dir`: `caps.json`'s, else [`DEFAULT_CAP`] (`usage_cap._soft_cap`).
+// The soft cap in force for `account` under the state directory `dir`: `caps.json`'s, else [`DEFAULT_CAP`] (`usage_cap._soft_cap`).
 #[must_use]
 pub fn cap_in_force(dir: &Path, account: &str) -> f64 {
     object(&dir.join("caps.json"))
@@ -88,19 +88,19 @@ pub fn cap_in_force(dir: &Path, account: &str) -> f64 {
         .unwrap_or(DEFAULT_CAP)
 }
 
-/// A session's own usage reading: its account and that account's name, and its 7-day figure.
+// A session's own usage reading: its account and that account's name, and its 7-day figure.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Reading {
-    /// The account's uuid.
+    // The account's uuid.
     pub account: String,
-    /// The account's name, empty where the reading names none.
+    // The account's name, empty where the reading names none.
     pub name: String,
-    /// The 7-day figure, in percent.
+    // The 7-day figure, in percent.
     pub usage: f64,
 }
 
-/// The session `sid`'s reading under `dir` (`latest-<session>.json`) at `now` (epoch seconds); none where it has none, names no
-/// account, or its week has reset - last week's figure decides nothing, as `usage_cap._live_pct` reads it.
+// The session `sid`'s reading under `dir` (`latest-<session>.json`) at `now` (epoch seconds); none where it has none, names no
+// account, or its week has reset - last week's figure decides nothing, as `usage_cap._live_pct` reads it.
 #[must_use]
 pub fn reading(dir: &Path, sid: &str, now: f64) -> Option<Reading> {
     let latest = object(&dir.join(format!("latest-{}.json", safe(sid))));
@@ -120,7 +120,7 @@ pub fn reading(dir: &Path, sid: &str, now: f64) -> Option<Reading> {
     })
 }
 
-/// The cap in force under `dir` where it is above the figure the pause `s` was made at; none while it is not.
+// The cap in force under `dir` where it is above the figure the pause `s` was made at; none while it is not.
 #[must_use]
 pub fn raised(s: &SoftCap, dir: &Path) -> Option<f64> {
     // GUARD_EDIT_OK: feature 477 T401 - the lift: the cap in force above the figure the pause was made at
@@ -128,7 +128,7 @@ pub fn raised(s: &SoftCap, dir: &Path) -> Option<f64> {
     (now > s.usage).then_some(now)
 }
 
-/// A percentage as the hook says one: `60`, `61.5`.
+// A percentage as the hook says one: `60`, `61.5`.
 #[must_use]
 pub fn pct(v: f64) -> String {
     let s = format!("{v:.1}");

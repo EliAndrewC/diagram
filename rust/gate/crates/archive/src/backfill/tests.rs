@@ -1,4 +1,4 @@
-//! The backfill's lanes (feature 449 T146).
+// The backfill's lanes (feature 449 T146).
 
 use std::sync::Mutex;
 

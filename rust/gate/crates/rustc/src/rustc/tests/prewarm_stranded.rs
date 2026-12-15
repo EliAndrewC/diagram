@@ -1,8 +1,8 @@
-//! A pre-warm's cargo that nothing reads or bounds (470 T84). On 2026-12-01 a pre-warm's cargo test build of `rust/guard` (pid
-//! 2879791, `diagram-backlog-t270`) sat in a futex wait from 17:24:46Z, no rustc under it and no cargo lock held, its stdout a pipe
-//! to the pre-warm's reader thread; the pre-warm was ended after 5h36m, but cargo is a process group of its own, so it ran on,
-//! orphaned, for 31 h more, and no record was written under `alive/`. So cargo's JSON goes to a file read after it ends, and each
-//! pre-warm first records and kills a marked build whose pre-warm is gone once it is older than the hung bound.
+// A pre-warm's cargo that nothing reads or bounds (470 T84). On 2026-12-01 a pre-warm's cargo test build of `rust/guard` (pid
+// 2879791, `diagram-backlog-t270`) sat in a futex wait from 17:24:46Z, no rustc under it and no cargo lock held, its stdout a pipe
+// to the pre-warm's reader thread; the pre-warm was ended after 5h36m, but cargo is a process group of its own, so it ran on,
+// orphaned, for 31 h more, and no record was written under `alive/`. So cargo's JSON goes to a file read after it ends, and each
+// pre-warm first records and kills a marked build whose pre-warm is gone once it is older than the hung bound.
 
 use std::path::Path;
 use std::process::{Child, Command};
@@ -29,8 +29,8 @@ fn since(commit: &str) -> Vec<String> {
     vec!["--since".to_owned(), commit.to_owned()]
 }
 
-/// A fake cargo that writes a build's JSON and leaves `piped` beside itself where a build's stdout is a pipe (its `--version`, which
-/// a key reads, is read through one, as it should be).
+// A fake cargo that writes a build's JSON and leaves `piped` beside itself where a build's stdout is a pipe (its `--version`, which
+// a key reads, is read through one, as it should be).
 const PIPE_TELLING_CARGO: &str = r#"case "$*" in
   *message-format=json*)
     [ -p /dev/stdout ] && : > "$(dirname "$0")/piped"
@@ -102,7 +102,7 @@ fn a_json_file_that_cannot_be_made_leaves_cargo_s_stdout_null_and_the_build_unco
     );
 }
 
-/// `sleep 30` in a process group of its own, marked as the pre-warm `by`'s build.
+// `sleep 30` in a process group of its own, marked as the pre-warm `by`'s build.
 fn marked(by: u32) -> Child {
     use std::os::unix::process::CommandExt as _;
     Command::new("sleep")
@@ -113,7 +113,7 @@ fn marked(by: u32) -> Child {
         .unwrap()
 }
 
-/// A `/proc` that shows `pids` alone (and the machine's own tables), so a test never sweeps a real build.
+// A `/proc` that shows `pids` alone (and the machine's own tables), so a test never sweeps a real build.
 fn proc_of(dir: &Path, pids: &[u32]) {
     for name in ["uptime", "loadavg", "locks"] {
         std::os::unix::fs::symlink(Path::new("/proc").join(name), dir.join(name)).unwrap();
@@ -127,7 +127,7 @@ fn proc_of(dir: &Path, pids: &[u32]) {
     }
 }
 
-/// Did `child` end by a kill, within 10 s?
+// Did `child` end by a kill, within 10 s?
 fn killed(child: &mut Child) -> bool {
     let began = Instant::now();
     while began.elapsed() < Duration::from_secs(10) {
@@ -196,8 +196,8 @@ fn a_marked_build_whose_pre_warm_is_gone_is_recorded_and_killed_past_the_hung_bo
     let _ = owned.wait();
 }
 
-/// A `/proc` entry of `pid` under `dir`, written (not the kernel's): its environment `env` and a stat line naming `ppid` and a start
-/// at boot, so it is as old as the machine.
+// A `/proc` entry of `pid` under `dir`, written (not the kernel's): its environment `env` and a stat line naming `ppid` and a start
+// at boot, so it is as old as the machine.
 fn entry(dir: &Path, pid: u32, env: &[(&str, &str)], parent: u32) {
     let at = dir.join(pid.to_string());
     std::fs::create_dir_all(&at).unwrap();

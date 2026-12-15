@@ -1,7 +1,7 @@
-//! The raster's host, its refusals and its renders' edges (feature 449 T150); part A's page lockstep held every
-//! document and picture to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`).
-//!
-//! Research: the raster's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The raster's host, its refusals and its renders' edges (feature 449 T150); part A's page lockstep held every
+// document and picture to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`).
+//
+// Research: the raster's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{id_map_doc, picture, Host, PALETTE_MAX};
 use crate::py::uncaught;

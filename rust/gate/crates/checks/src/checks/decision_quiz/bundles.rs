@@ -1,7 +1,7 @@
-//! The quiz's bundles (483 T16, plan D14), each a directory `<out>/<role>/` holding `bundle.md`, the agent's instructions, and what
-//! it may read; the agent writes its one file there. The writer's names the source to read, the readers' a copy of the ident's
-//! directory without the quiz (and the control's without history.md) and the questions without their key, the grader's the key and
-//! every reader's answers.
+// The quiz's bundles (483 T16, plan D14), each a directory `<out>/<role>/` holding `bundle.md`, the agent's instructions, and what
+// it may read; the agent writes its one file there. The writer's names the source to read, the readers' a copy of the ident's
+// directory without the quiz (and the control's without history.md) and the questions without their key, the grader's the key and
+// every reader's answers.
 
 use std::path::{Path, PathBuf};
 
@@ -11,18 +11,18 @@ use super::form::{blind, scenarios, wanted, Question, GRADES};
 use super::{git, write, Reader};
 use crate::checks::process_idents::DIR;
 
-/// How many questions the writer is asked for (plan D14).
+// How many questions the writer is asked for (plan D14).
 const QUESTIONS: usize = 10; // PROCESS: GUESS
 
-/// `<out>/<role>/`, emptied for a new bundle.
+// `<out>/<role>/`, emptied for a new bundle.
 fn fresh(out: &Path, role: &str) -> PathBuf {
     let dir = out.join(role);
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }
 
-/// The files of `specs/` naming `ident` as a whole word, by kind of source in the writer's order of reading: task lines, the GM's
-/// words, arbiter rulings, the rest.
+// The files of `specs/` naming `ident` as a whole word, by kind of source in the writer's order of reading: task lines, the GM's
+// words, arbiter rulings, the rest.
 fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
     let mut kinds: [Vec<String>; 4] = Default::default();
     let found = git(
@@ -55,10 +55,10 @@ fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
     kinds
 }
 
-/// The code files citing the decision, each once, from its directory's `refs.json` (`make process-refs`): where a scenario
-/// question's key is found (plan D15) - each `citations` file, and each `rules` file (a rule named `<IDENT>.<rule>` where its exit
-/// is) under `rust/` or `scripts/` but a `.md`, the docs and specs naming a rule being no exit. None where it has no readable refs.json.
-/// The `process-format` bundle finds the decision's tests from them too (483 T44, `process_idents/tested.rs`).
+// The code files citing the decision, each once, from its directory's `refs.json` (`make process-refs`): where a scenario
+// question's key is found (plan D15) - each `citations` file, and each `rules` file (a rule named `<IDENT>.<rule>` where its exit
+// is) under `rust/` or `scripts/` but a `.md`, the docs and specs naming a rule being no exit. None where it has no readable refs.json.
+// The `process-format` bundle finds the decision's tests from them too (483 T44, `process_idents/tested.rs`).
 pub(crate) fn citing(dir: &Path) -> Vec<String> {
     let refs: Value = std::fs::read_to_string(dir.join("refs.json"))
         .ok()
@@ -91,7 +91,7 @@ pub(crate) fn citing(dir: &Path) -> Vec<String> {
     files
 }
 
-/// What the writer is asked to write: a whole set, or (`stored`, a set short of scenarios) more scenarios beside it.
+// What the writer is asked to write: a whole set, or (`stored`, a set short of scenarios) more scenarios beside it.
 fn ask(ident: &str, stored: Option<&[Question]>, to: &Path) -> String {
     let form = |id: &str| {
         format!(
@@ -128,8 +128,8 @@ fn ask(ident: &str, stored: Option<&[Question]>, to: &Path) -> String {
     )
 }
 
-/// The question-writer's bundle: the sources to read, in order, and the form to write (spec US7 scenario 6, US8 scenarios 1-2;
-/// plan D14, D15); with `stored`, a set short of scenarios, more scenarios asked beside it.
+// The question-writer's bundle: the sources to read, in order, and the form to write (spec US7 scenario 6, US8 scenarios 1-2;
+// plan D14, D15); with `stored`, a set short of scenarios, more scenarios asked beside it.
 pub(super) fn writer(
     root: &Path,
     ident: &str,
@@ -202,13 +202,13 @@ pub(super) fn writer(
     Ok(dir.join("bundle.md"))
 }
 
-/// Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md from the control.
+// Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md from the control.
 fn held_back(rel: &Path, reader: Reader) -> bool {
     rel.starts_with("measurements/quiz")
         || (reader == Reader::NoHistory && rel == Path::new("history.md"))
 }
 
-/// `refs.json` as `reader` sees it: no reference its held-back files name.
+// `refs.json` as `reader` sees it: no reference its held-back files name.
 fn refs_seen(text: &str, ident: &str, reader: Reader) -> String {
     let Ok(mut refs) = serde_json::from_str::<Value>(text) else {
         return text.to_owned();
@@ -223,7 +223,7 @@ fn refs_seen(text: &str, ident: &str, reader: Reader) -> String {
     serde_json::to_string_pretty(&refs).unwrap_or_default() + "\n"
 }
 
-/// The ident's directory copied for `reader` into `to`, what it may not see left out, each file copied added to `copied`.
+// The ident's directory copied for `reader` into `to`, what it may not see left out, each file copied added to `copied`.
 fn copy(
     from: &Path,
     base: &Path,
@@ -256,7 +256,7 @@ fn copy(
     Ok(())
 }
 
-/// A reader's bundle: the directory it may read, the questions without their key, and its instructions.
+// A reader's bundle: the directory it may read, the questions without their key, and its instructions.
 pub(super) fn reader(
     ident: &str,
     dir: &Path,
@@ -312,7 +312,7 @@ pub(super) fn reader(
     Ok(to.join("bundle.md"))
 }
 
-/// The grader's bundle: the key and each reader's answers, never the ident's directory.
+// The grader's bundle: the key and each reader's answers, never the ident's directory.
 pub(super) fn grader(
     ident: &str,
     stored: &Path,

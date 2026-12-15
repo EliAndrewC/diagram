@@ -1,10 +1,10 @@
-//! The sources-consulted ledger (`scripts/record/sources.py`'s ledger half, feature 288; moved here by feature 449 T145, phase 4's S2 under
-//! `ask:449-phase4-slices`): the normalized URL, the mirror's `.specify/` the ledger and the page cache live under, the feature, clone and
-//! session a line is written under, the polled lock, and the ledger's lines read, appended and shown. In the guard's shared code because
-//! the blocked-fetch guard writes an attempt in process (`shared::attempts`) and the attempts log takes this ledger's lock; the gate's
-//! `l7r-gate record sources` and `source-pages` call the same functions. `sources.py` keeps only `repo_root` and `home` (and its
-//! forwarders' `raised`) for `archive.py`, S4's door, until S4 (feature 449 T147 deleted the rest with `uncited*.py`); an edit of those
-//! makes the same change here in the same commit (the ruling's Q1).
+// The sources-consulted ledger (`scripts/record/sources.py`'s ledger half, feature 288; moved here by feature 449 T145, phase 4's S2 under
+// `ask:449-phase4-slices`): the normalized URL, the mirror's `.specify/` the ledger and the page cache live under, the feature, clone and
+// session a line is written under, the polled lock, and the ledger's lines read, appended and shown. In the guard's shared code because
+// the blocked-fetch guard writes an attempt in process (`shared::attempts`) and the attempts log takes this ledger's lock; the gate's
+// `l7r-gate record sources` and `source-pages` call the same functions. `sources.py` keeps only `repo_root` and `home` (and its
+// forwarders' `raised`) for `archive.py`, S4's door, until S4 (feature 449 T147 deleted the rest with `uncited*.py`); an edit of those
+// makes the same change here in the same commit (the ruling's Q1).
 
 use std::fs::File;
 use std::io::Write as _;
@@ -20,7 +20,7 @@ use crate::pyjson::{dumps, loads, py_str, truthy};
 
 pub const LEDGER: &str = "sources-consulted.jsonl";
 pub const LOCK: &str = "sources-consulted.lock";
-/// What `make source-outcome` takes, as its refusal names it.
+// What `make source-outcome` takes, as its refusal names it.
 pub const OUTCOMES: &str =
     "cited:<registry key> | rejected:<why> | nothing-found | unreadable | pending";
 
@@ -33,12 +33,12 @@ static OUTCOME: LazyLock<Regex> = LazyLock::new(|| {
         r"^(?:cited:[a-z0-9][a-z0-9-]*|rejected:[{SPACE_CLASS}]*[^{SPACE_CLASS}][\s\S]*|nothing-found|unreadable|pending)\z"
     ))
 });
-/// `_URL`: a URL as the registry and the uncited write-ups carry one.
+// `_URL`: a URL as the registry and the uncited write-ups carry one.
 pub static URL: LazyLock<Regex> =
     LazyLock::new(|| re(&format!(r#"https?://[^{SPACE_CLASS}<"']+"#)));
 static WIKI_MOBILE: LazyLock<Regex> = LazyLock::new(|| re(r"^([a-z]{2,3})\.m\.wikipedia"));
 
-/// `urllib.parse.unquote`: each `%XX` decoded inside every ASCII run, its bytes read as UTF-8 with a bad sequence replaced.
+// `urllib.parse.unquote`: each `%XX` decoded inside every ASCII run, its bytes read as UTF-8 with a bad sequence replaced.
 #[must_use]
 pub fn unquote(s: &str) -> String {
     if !s.contains('%') {
@@ -75,8 +75,8 @@ pub fn unquote(s: &str) -> String {
     out
 }
 
-/// `norm`: the normalization of feature 288's measurement - scheme, `www.`, the mobile host, a fragment and a trailing slash dropped;
-/// percent-decoded; lower-cased, except a Wikipedia path, whose case is the article's name.
+// `norm`: the normalization of feature 288's measurement - scheme, `www.`, the mobile host, a fragment and a trailing slash dropped;
+// percent-decoded; lower-cased, except a Wikipedia path, whose case is the article's name.
 #[must_use]
 pub fn norm(u: &str) -> String {
     let u = strip(u).trim_matches(|c| "'\"<>),.;:".contains(c));
@@ -99,7 +99,7 @@ pub fn norm(u: &str) -> String {
     }
 }
 
-/// `repo_root`: the nearest directory above `start` (the working directory) holding `.git`.
+// `repo_root`: the nearest directory above `start` (the working directory) holding `.git`.
 #[must_use]
 pub fn repo_root(start: Option<&Path>) -> PathBuf {
     let here = start.map_or_else(
@@ -116,9 +116,9 @@ pub fn repo_root(start: Option<&Path>) -> PathBuf {
     root
 }
 
-/// `home`: the mirror's `.specify/`, where the ledger and the cache live; `L7R_SOURCES_HOME` moves it (the tests' seam). The mirror is
-/// the layout resolver's main checkout (463 T009) of a `root` holding a `.git` it can read; any other `root` is itself, so no walk
-/// above it reaches another repository (476 T09: a stale `.clones/` entry with it - no tree stands there in this layout).
+// `home`: the mirror's `.specify/`, where the ledger and the cache live; `L7R_SOURCES_HOME` moves it (the tests' seam). The mirror is
+// the layout resolver's main checkout (463 T009) of a `root` holding a `.git` it can read; any other `root` is itself, so no walk
+// above it reaches another repository (476 T09: a stale `.clones/` entry with it - no tree stands there in this layout).
 // GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: home's .clones arm gone with the old shape
 #[must_use]
 pub fn home(root: &Path) -> PathBuf {
@@ -135,26 +135,26 @@ pub fn home(root: &Path) -> PathBuf {
     mirror.join(".specify")
 }
 
-/// An environment variable, "" where unset or not text: the guard's one reader (`shared::env`, feature 451 T32), a test build's
-/// the test thread's own map.
+// An environment variable, "" where unset or not text: the guard's one reader (`shared::env`, feature 451 T32), a test build's
+// the test thread's own map.
 pub use crate::env::var;
 #[cfg(any(test, feature = "test-env"))]
 pub use crate::env::VARS;
 
-/// `context`: the feature, clone and session a ledger line is written under, as a mapping in that order.
-///
-/// # Errors
-/// Where the Python raised reading `.specify/feature.json`: its value not a mapping, its directory not text, its bytes not UTF-8.
+// `context`: the feature, clone and session a ledger line is written under, as a mapping in that order.
+//
+// # Errors
+// Where the Python raised reading `.specify/feature.json`: its value not a mapping, its directory not text, its bytes not UTF-8.
 pub fn context(root: &Path) -> Result<Map<String, Value>, Fault> {
     context_from(root, &var)
 }
 
-/// `context` with its environment given (`SPECIFY_FEATURE`, `L7R_PAGE_SESSION`, `CLAUDE_CODE_SESSION_ID`): a caller in another
-/// crate, whose tests see this crate built without `cfg(test)`, hands in its own source, so its test never reads the shell's
-/// (feature 451 T24: an exported `SPECIFY_FEATURE` skipped the `.specify/feature.json` path a gate test meant to reach).
-///
-/// # Errors
-/// As `context`.
+// `context` with its environment given (`SPECIFY_FEATURE`, `L7R_PAGE_SESSION`, `CLAUDE_CODE_SESSION_ID`): a caller in another
+// crate, whose tests see this crate built without `cfg(test)`, hands in its own source, so its test never reads the shell's
+// (feature 451 T24: an exported `SPECIFY_FEATURE` skipped the `.specify/feature.json` path a gate test meant to reach).
+//
+// # Errors
+// As `context`.
 pub fn context_from(
     root: &Path,
     var: &dyn Fn(&str) -> String,
@@ -216,10 +216,10 @@ pub fn context_from(
     Ok(out)
 }
 
-/// `locked`: `flock` on the ledger's lock file in `dir`, polled so a hung holder is an error rather than a hang; the open file holds it.
-///
-/// # Errors
-/// The directory or the file cannot be made, or the lock is not taken within `timeout` seconds (Python's `TimeoutError`).
+// `locked`: `flock` on the ledger's lock file in `dir`, polled so a hung holder is an error rather than a hang; the open file holds it.
+//
+// # Errors
+// The directory or the file cannot be made, or the lock is not taken within `timeout` seconds (Python's `TimeoutError`).
 pub fn locked(dir: &Path, timeout: f64) -> Result<File, Fault> {
     let path = dir.join(LOCK);
     match crate::tool::flock_within(&path, timeout) {
@@ -236,10 +236,10 @@ pub fn locked(dir: &Path, timeout: f64) -> Result<File, Fault> {
     }
 }
 
-/// `blocked.check`: a URL on a blocked domain refused before it is stored (feature 312), the list read from `record_dir`.
-///
-/// # Errors
-/// The URL is blocked (`Blocked`), or the list cannot be trusted (the loader's refusal).
+// `blocked.check`: a URL on a blocked domain refused before it is stored (feature 312), the list read from `record_dir`.
+//
+// # Errors
+// The URL is blocked (`Blocked`), or the list cannot be trusted (the loader's refusal).
 pub fn check(url: &str, what: &str, record_dir: &Path) -> Result<(), Fault> {
     let rules = domains(record_dir)?;
     match blocked(url, &rules) {
@@ -248,10 +248,10 @@ pub fn check(url: &str, what: &str, record_dir: &Path) -> Result<(), Fault> {
     }
 }
 
-/// A row's field (`r.get(name)`), where the row must be a mapping.
-///
-/// # Errors
-/// A row that is not a mapping (Python's `AttributeError`).
+// A row's field (`r.get(name)`), where the row must be a mapping.
+//
+// # Errors
+// A row that is not a mapping (Python's `AttributeError`).
 pub fn get<'v>(row: &'v Value, name: &str) -> Result<Option<&'v Value>, Fault> {
     match row {
         Value::Object(map) => Ok(map.get(name)),
@@ -262,10 +262,10 @@ pub fn get<'v>(row: &'v Value, name: &str) -> Result<Option<&'v Value>, Fault> {
     }
 }
 
-/// `append`: the rows, each URL checked against the blocked list first, appended as JSON lines under the lock.
-///
-/// # Errors
-/// A blocked URL, the lock, or the write.
+// `append`: the rows, each URL checked against the blocked list first, appended as JSON lines under the lock.
+//
+// # Errors
+// A blocked URL, the lock, or the write.
 pub fn append(dir: &Path, rows: &[Value], record_dir: &Path) -> Result<(), Fault> {
     if rows.is_empty() {
         return Ok(());
@@ -288,10 +288,10 @@ pub fn append(dir: &Path, rows: &[Value], record_dir: &Path) -> Result<(), Fault
         .map_err(|e| Fault::new("OSError", e.to_string()))
 }
 
-/// `read`: every line of a JSON-lines file that parses, in order (a value of any kind); a missing file is none.
-///
-/// # Errors
-/// A file that is not UTF-8 (`read_text`'s `UnicodeDecodeError`), or that cannot be read.
+// `read`: every line of a JSON-lines file that parses, in order (a value of any kind); a missing file is none.
+//
+// # Errors
+// A file that is not UTF-8 (`read_text`'s `UnicodeDecodeError`), or that cannot be read.
 pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
     if !path.is_file() {
         return Ok(Vec::new());
@@ -309,15 +309,15 @@ pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
         .collect())
 }
 
-/// `read`: the ledger's lines.
-///
-/// # Errors
-/// As [`read_lines`].
+// `read`: the ledger's lines.
+//
+// # Errors
+// As [`read_lines`].
 pub fn read(dir: &Path) -> Result<Vec<Value>, Fault> {
     read_lines(&dir.join(LEDGER))
 }
 
-/// `now()`: the UTC time to the second, as `isoformat(timespec="seconds")` writes it.
+// `now()`: the UTC time to the second, as `isoformat(timespec="seconds")` writes it.
 #[must_use]
 pub fn now() -> String {
     let secs = std::time::SystemTime::now()
@@ -327,7 +327,7 @@ pub fn now() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 
-/// `line`: one ledger line, its keys in the Python's order.
+// `line`: one ledger line, its keys in the Python's order.
 #[must_use]
 pub fn line(ctx: &Map<String, Value>, url: &str, outcome: &str, questions: &[String]) -> Value {
     let mut row = Map::new();
@@ -342,16 +342,16 @@ pub fn line(ctx: &Map<String, Value>, url: &str, outcome: &str, questions: &[Str
     Value::Object(row)
 }
 
-/// `valid_outcome`.
+// `valid_outcome`.
 #[must_use]
 pub fn valid_outcome(outcome: &str) -> bool {
     OUTCOME.is_match(strip(outcome)).unwrap_or(false)
 }
 
-/// A value Python joins or slices as text.
-///
-/// # Errors
-/// A value that is not a string (Python's `TypeError`).
+// A value Python joins or slices as text.
+//
+// # Errors
+// A value that is not a string (Python's `TypeError`).
 pub fn text<'v>(v: &'v Value, what: &str) -> Result<&'v str, Fault> {
     v.as_str().ok_or_else(|| {
         Fault::new(
@@ -361,10 +361,10 @@ pub fn text<'v>(v: &'v Value, what: &str) -> Result<&'v str, Fault> {
     })
 }
 
-/// `show`: one ledger line as a reader wants it - when, who, what for, what came of it.
-///
-/// # Errors
-/// A line Python could not show: not a mapping, or a field of the wrong kind.
+// `show`: one ledger line as a reader wants it - when, who, what for, what came of it.
+//
+// # Errors
+// A line Python could not show: not a mapping, or a field of the wrong kind.
 pub fn show(row: &Value) -> Result<String, Fault> {
     let field = |name: &str| get(row, name);
     let mut who: Vec<String> = Vec::new();
@@ -433,10 +433,10 @@ pub fn show(row: &Value) -> Result<String, Fault> {
     ))
 }
 
-/// `earlier`: the ledger's lines for a URL.
-///
-/// # Errors
-/// A line that is not a mapping (Python's `AttributeError`).
+// `earlier`: the ledger's lines for a URL.
+//
+// # Errors
+// A line that is not a mapping (Python's `AttributeError`).
 pub fn earlier(dir: &Path, url: &str) -> Result<Vec<Value>, Fault> {
     let key = Value::String(norm(url));
     let mut out = Vec::new();
@@ -448,10 +448,10 @@ pub fn earlier(dir: &Path, url: &str) -> Result<Vec<Value>, Fault> {
     Ok(out)
 }
 
-/// `by_key`: the `cited:` lines whose key the pattern finds.
-///
-/// # Errors
-/// A pattern that does not compile (`re.error`), or a line that is not a mapping.
+// `by_key`: the `cited:` lines whose key the pattern finds.
+//
+// # Errors
+// A pattern that does not compile (`re.error`), or a line that is not a mapping.
 pub fn by_key(dir: &Path, pattern: &str) -> Result<Vec<Value>, Fault> {
     let rx = crate::regex::build(pattern).map_err(|e| Fault::new("PatternError", e.to_string()))?;
     let mut out = Vec::new();

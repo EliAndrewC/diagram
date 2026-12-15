@@ -1,23 +1,23 @@
-//! `make coordinator-handover` (feature 470 T59): THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. Built for a restart past the knob
-//! `handover-at`, held by the pool-idle Stop; that restart half is retired (477 T269, `docs/process/audits/coordinator-handover.md`:
-//! the GM chose autocompact, so the session never `/clear`s), and the session or the GM runs it when a record that outlives a
-//! compaction's summary is wanted. It writes, under `<git common dir>/l7r-handover/<utc>.md`:
-//!
-//! - the open owed items (`make owed`) and what waits on the GM (`make gm-review`);
-//! - the builders in flight (`make task-progress`), each held pool tree's task with its brief's file (the newest brief in the
-//!   session's scratchpad whose marker line names that task), and the pool (`make builder-trees`);
-//! - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
-//! - the GM's own messages to the session since its last handover (`l7r_shared::transcript::gm_messages`), his standing directions
-//!   as he gave them - the fresh session reads his words, never a summary of them - after the previous handover's own (its log
-//!   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), then - where that line is another
-//!   session's - that session's transcript from its handover on (the line's `transcript`, 470 T89: words given between a handover and
-//!   `/clear`), newest last under the same bounds; where a session's own last handover is followed by another session's, its own
-//!   transcript is read from that line's `utc` on, the words before it already in that line's `gm` (review f209).
-//!
-//! Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
-//! never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
-//! The session is found from the Stop rule's note (`l7r_shared::handover::seen`; `--transcript` and `--session` over it). Each
-//! handover is a line of `log.jsonl` - its time, session, context and file - from which the next one reads the GM's messages since.
+// `make coordinator-handover` (feature 470 T59): THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. Built for a restart past the knob
+// `handover-at`, held by the pool-idle Stop; that restart half is retired (477 T269, `docs/process/audits/coordinator-handover.md`:
+// the GM chose autocompact, so the session never `/clear`s), and the session or the GM runs it when a record that outlives a
+// compaction's summary is wanted. It writes, under `<git common dir>/l7r-handover/<utc>.md`:
+//
+// - the open owed items (`make owed`) and what waits on the GM (`make gm-review`);
+// - the builders in flight (`make task-progress`), each held pool tree's task with its brief's file (the newest brief in the
+//   session's scratchpad whose marker line names that task), and the pool (`make builder-trees`);
+// - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
+// - the GM's own messages to the session since its last handover (`l7r_shared::transcript::gm_messages`), his standing directions
+//   as he gave them - the fresh session reads his words, never a summary of them - after the previous handover's own (its log
+//   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), then - where that line is another
+//   session's - that session's transcript from its handover on (the line's `transcript`, 470 T89: words given between a handover and
+//   `/clear`), newest last under the same bounds; where a session's own last handover is followed by another session's, its own
+//   transcript is read from that line's `utc` on, the words before it already in that line's `gm` (review f209).
+//
+// Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
+// never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
+// The session is found from the Stop rule's note (`l7r_shared::handover::seen`; `--transcript` and `--session` over it). Each
+// handover is a line of `log.jsonl` - its time, session, context and file - from which the next one reads the GM's messages since.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -28,7 +28,7 @@ use serde_json::json;
 use super::reply;
 use crate::Reply;
 
-/// The sections: a heading and the make target that prints it.
+// The sections: a heading and the make target that prints it.
 pub const SECTIONS: [(&str, &str); 7] = [
     ("Owed items", "owed"),
     ("Waiting on the GM", "gm-review"),
@@ -39,16 +39,16 @@ pub const SECTIONS: [(&str, &str); 7] = [
     ("The knobs", "tiers"),
 ];
 
-/// A section's lines at most (a GUESS: the largest of these on 2026-12-02 was under it).
+// A section's lines at most (a GUESS: the largest of these on 2026-12-02 was under it).
 pub const SECTION_LINES: usize = 150;
 
-/// The GM's last messages kept (a GUESS).
+// The GM's last messages kept (a GUESS).
 pub const GM_MESSAGES: usize = 30;
 
-/// One message's characters at most.
+// One message's characters at most.
 const MESSAGE_CHARS: usize = 2000;
 
-/// What the command reads, each with its default.
+// What the command reads, each with its default.
 struct Ask {
     root: PathBuf,
     transcript: Option<String>,
@@ -86,7 +86,7 @@ fn ask_of(args: &[String]) -> Result<Ask, String> {
     Ok(ask)
 }
 
-/// `l7r-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]`.
+// `l7r-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]`.
 #[must_use]
 pub fn cli(args: &[String], now: u64) -> Reply {
     match ask_of(args) {
@@ -95,7 +95,7 @@ pub fn cli(args: &[String], now: u64) -> Reply {
     }
 }
 
-/// The handover written and logged for `ask` at `now`.
+// The handover written and logged for `ask` at `now`.
 fn write(ask: &Ask, now: u64) -> Reply {
     // (eager: every test's clone has its git directory, so a closure here is a line no test reaches)
     let common = l7r_shared::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
@@ -180,10 +180,10 @@ compaction's summary lost a state or the GM's words - each section below is its 
     )
 }
 
-/// The GM's messages the previous handover carries forward (review f200: his standing directions reach past one generation; the
-/// last log line is any session's, since a fresh session after `/clear` has a new id): its line's `gm`, oldest first, then - where
-/// that line is another session's - its transcript from the line's `utc` on (470 T89, review f202: the words given to it after its
-/// handover was written and before `/clear`, which no handover held). A line with no `transcript` (one written before T89) adds none.
+// The GM's messages the previous handover carries forward (review f200: his standing directions reach past one generation; the
+// last log line is any session's, since a fresh session after `/clear` has a new id): its line's `gm`, oldest first, then - where
+// that line is another session's - its transcript from the line's `utc` on (470 T89, review f202: the words given to it after its
+// handover was written and before `/clear`, which no handover held). A line with no `transcript` (one written before T89) adds none.
 fn carried(common: &Path, session: &str) -> Vec<String> {
     let Some(last) = handover::log(common).pop() else {
         return Vec::new();
@@ -202,7 +202,7 @@ fn carried(common: &Path, session: &str) -> Vec<String> {
     out
 }
 
-/// The GM's messages in the transcript at `path` from `since` (ISO UTC; all where empty) on; `None` where it cannot be read.
+// The GM's messages in the transcript at `path` from `since` (ISO UTC; all where empty) on; `None` where it cannot be read.
 fn transcript_gm(path: &str, since: &str) -> Option<Vec<String>> {
     let text = std::fs::read_to_string(path).ok()?;
     let kept = text
@@ -229,7 +229,7 @@ fn since_words(since: &str) -> String {
     }
 }
 
-/// The make target `target`'s output in the root, cut at [`SECTION_LINES`]; the failure to run it said in its place.
+// The make target `target`'s output in the root, cut at [`SECTION_LINES`]; the failure to run it said in its place.
 fn section(ask: &Ask, target: &str) -> String {
     let out = std::process::Command::new(&ask.make)
         .args(["--no-print-directory", "-C"])
@@ -264,7 +264,7 @@ fn section(ask: &Ask, target: &str) -> String {
     kept
 }
 
-/// Each held pool tree's task and the newest brief in the session's scratchpad whose marker line names it.
+// Each held pool tree's task and the newest brief in the session's scratchpad whose marker line names it.
 fn briefs(common: &Path, tmp: &Path, session: &str) -> String {
     let held: Vec<_> = l7r_shared::builder_pool::read(common)
         .into_iter()
@@ -295,7 +295,7 @@ fn briefs(common: &Path, tmp: &Path, session: &str) -> String {
     })
 }
 
-/// The session's brief files, `<tmp>/claude-*/*/<session>/scratchpad/briefs/*.txt`, newest first, each with its first line.
+// The session's brief files, `<tmp>/claude-*/*/<session>/scratchpad/briefs/*.txt`, newest first, each with its first line.
 fn brief_files(tmp: &Path, session: &str) -> Vec<(PathBuf, String)> {
     let dirs = |p: &Path| -> Vec<PathBuf> {
         std::fs::read_dir(p)
@@ -326,9 +326,9 @@ fn brief_files(tmp: &Path, session: &str) -> Vec<(PathBuf, String)> {
     found.into_iter().map(|(_, p, f)| (p, f)).collect()
 }
 
-/// The GM's messages to keep: `carried` (the previous handover's, oldest first) then the transcript's since `since` (ISO UTC; all
-/// where empty), the last [`GM_MESSAGES`] of them, each cut at [`MESSAGE_CHARS`] - the section's text, and the kept messages for the
-/// log line the next handover carries.
+// The GM's messages to keep: `carried` (the previous handover's, oldest first) then the transcript's since `since` (ISO UTC; all
+// where empty), the last [`GM_MESSAGES`] of them, each cut at [`MESSAGE_CHARS`] - the section's text, and the kept messages for the
+// log line the next handover carries.
 fn gm_words(transcript: &str, since: &str, carried: &[String]) -> (String, Vec<String>) {
     let own = transcript_gm(transcript, since);
     let all: Vec<String> = carried

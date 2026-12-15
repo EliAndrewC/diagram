@@ -1,8 +1,8 @@
-//! The page lit (feature 449 T150): the attribution through the screen transform and the viewBox, the report, and the command with
-//! a stand-in for the browser's launcher.
-//!
-//! Research:
-//!     the diagnostics' tests - NONE: fixtures and assertions, no map decision
+// The page lit (feature 449 T150): the attribution through the screen transform and the viewBox, the report, and the command with
+// a stand-in for the browser's launcher.
+//
+// Research:
+//     the diagnostics' tests - NONE: fixtures and assertions, no map decision
 
 use serde_json::json;
 
@@ -161,8 +161,8 @@ fn the_report_puts_the_most_changed_first() {
     assert!(abspath("x.html").ends_with("/x.html"));
 }
 
-/// A page with an id map, a page with none, the two shots, and the launcher's stand-in: `browser lit <page> <key> <before> <after>
-/// [--vector]`, copying the shots and answering - its key picks a failure. The directory, the launcher and the lit shot's PNG.
+// A page with an id map, a page with none, the two shots, and the launcher's stand-in: `browser lit <page> <key> <before> <after>
+// [--vector]`, copying the shots and answering - its key picks a failure. The directory, the launcher and the lit shot's PNG.
 fn world() -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, Vec<u8>) {
     let dir = l7r_shared::tempdir::TempDir::new("page-lit");
     let at = |n: &str| dir.path().join(n).to_string_lossy().into_owned();
@@ -312,15 +312,15 @@ fn the_lit_shot_is_saved_in_the_format_its_name_asks() {
     );
 }
 
-/// The 16 x 14 frame PIL 12.3.0 wrote of [`gradient`]'s 300 x 260 shot, as RGB (a scratch probe, 2026-11-18, feature 449 T183).
+// The 16 x 14 frame PIL 12.3.0 wrote of [`gradient`]'s 300 x 260 shot, as RGB (a scratch probe, 2026-11-18, feature 449 T183).
 const PIL_ICO_16: &str = "Z1kpmYQpZoApl2Qpa4IpkocpcEIpjV0pdYgph3ope2YpgYQpgYIpfDcphG4pgYIpoWWTbIeTk3eTanaTl3eTZouTnFGTYmmTn4aTX3aTonaTXHmTo4mTW0iTpHeTVoGTp26vXIOvo32vXYKvoXyvYIWvnWCvZG+vmYOvaH6vlIGvbnyvj4Svc1qvjXivZICvcXk4hYE4eX44iYg4dHw4joQ4bm44lHk4aX84mIA4ZYc4nXo4YYU4oGk4Xn84pnw4TH6zp4GzWYmzpYyzWoizpIGzW3qzo32zXYKzoIqzYIyznYazZIGzmXizZn+zpoGzgYeIiIKId4WIho+IfISIgIOIgoWIeoWIiIKIdIiIjo6IboKIk4OIaYaIloSIaoKIrYtEXX5EonJEXHhEpHJEW39EpY5EWolEpXxEWnJEpXdEW3REo4FEXZBEooVEUnxElZPHaHjHln3Ha23HkX7HcHnHjJnHdo/HhnfHfHrHgG/Hgn3HenzHiJzHeIjHfnjHWY9emXxeZoZemnNeY4lennheX5xeoYxeXH9epINeW3VepYleWnhepqNeWINes4NeWZNkoYdkX4hkn39kYopkm4RkZqBkl5Jka4hkkoVkcH9kjIxkdoNkh6VkeYtkj4tkmpDEc3HEi37EcYzEkXzEbG/ElqDEZ43EmnDEY4LEnorEX3nEoXLEXKjEooHEWXXEq40+Wng+pnY+WpA+pHQ+XHc+ops+Xo4+n3U+Yns+m40+ZnM+l3o+aqE+lYU+W3Y+fIGKfIeKgoKKgImKfIOKhoSKdouKi4SKcYeKkYKKbIiKloWKZ4GKmo+KZIGKmomKTmu4o364XYi4o3y4XIi4pH24W2S4pG24XIG4o4a4XX24oYe4X3q4n2C4X3O4rn+4";
 
-/// How far the smallest frame's pixels differ from PIL's at most: the `image` crate's Lanczos3 against PIL's LANCZOS, 1 level on this shot
-/// (measured 2026-11-18, feature 449 T183: every frame of four shots against PIL's, `scratchpad/t183/ico-measure.json`; the 256 px frame
-/// of this deliberately aliasing gradient 19 levels at most, 0.86% of its samples past 3, a 1280 x 800 one's 4 levels).
+// How far the smallest frame's pixels differ from PIL's at most: the `image` crate's Lanczos3 against PIL's LANCZOS, 1 level on this shot
+// (measured 2026-11-18, feature 449 T183: every frame of four shots against PIL's, `scratchpad/t183/ico-measure.json`; the 256 px frame
+// of this deliberately aliasing gradient 19 levels at most, 0.86% of its samples past 3, a 1280 x 800 one's 4 levels).
 const ICO_LEVELS: u8 = 1;
 
-/// A `w` x `h` RGB shot whose every pixel differs from its neighbors, as the PIL probe drew it.
+// A `w` x `h` RGB shot whose every pixel differs from its neighbors, as the PIL probe drew it.
 fn gradient(w: u32, h: u32) -> Vec<u8> {
     let mut data = Vec::new();
     for y in 0..h {
@@ -342,7 +342,7 @@ fn gradient(w: u32, h: u32) -> Vec<u8> {
     )
 }
 
-/// An icon's frames as its directory lists them: (width, height, the frame's bytes).
+// An icon's frames as its directory lists them: (width, height, the frame's bytes).
 fn frames(ico: &[u8]) -> Vec<(u32, u32, Vec<u8>)> {
     let n = usize::from(u16::from_le_bytes([ico[4], ico[5]]));
     (0..n)
@@ -356,10 +356,10 @@ fn frames(ico: &[u8]) -> Vec<(u32, u32, Vec<u8>)> {
         .collect()
 }
 
-/// FIXED (feature 449 T183, T150's finding): a shot past an icon's 256 px was refused by the encoder where PIL's `IcoImagePlugin`
-/// shrank it. It is written as PIL wrote it - a frame for each of PIL's sizes that fits the shot, each a Lanczos thumbnail keeping
-/// the shot's aspect at PIL's rounding - its pixels the `image` crate's Lanczos3, not PIL's; and a shot no size fits, of which PIL
-/// wrote an icon with no image in it, is refused naming the format.
+// FIXED (feature 449 T183, T150's finding): a shot past an icon's 256 px was refused by the encoder where PIL's `IcoImagePlugin`
+// shrank it. It is written as PIL wrote it - a frame for each of PIL's sizes that fits the shot, each a Lanczos thumbnail keeping
+// the shot's aspect at PIL's rounding - its pixels the `image` crate's Lanczos3, not PIL's; and a shot no size fits, of which PIL
+// wrote an icon with no image in it, is refused naming the format.
 #[test]
 fn an_icon_past_256_px_is_shrunk_into_pil_s_sizes() {
     let dir = l7r_shared::tempdir::TempDir::new("lit-ico");

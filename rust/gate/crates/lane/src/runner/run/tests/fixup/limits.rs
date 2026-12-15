@@ -1,12 +1,12 @@
-//! THE FIX-UP'S THREE LANE-SIDE LIMITS (feature 461 T156; T120's handoff items 5, 12, 13): a red only in the fix-up's own files drops
-//! the fix-up and runs the set again by the rules before it, no change ejected for its fault; a carry of the fix-up refused on the
-//! lane's own tree stops the runner with the batch open, the fix-up kept; and the long wait's line says what the batch's ref holds
-//! where it is not the one commit the lane takes.
+// THE FIX-UP'S THREE LANE-SIDE LIMITS (feature 461 T156; T120's handoff items 5, 12, 13): a red only in the fix-up's own files drops
+// the fix-up and runs the set again by the rules before it, no change ejected for its fault; a carry of the fix-up refused on the
+// lane's own tree stops the runner with the batch open, the fix-up kept; and the long wait's line says what the batch's ref holds
+// where it is not the one commit the lane takes.
 
 use super::*;
 
-/// The landing red in `a.txt` while the tree holds it and no `fixed.txt`, and - where the common directory holds `own` - red in
-/// `fixed.txt`, the file the fix-up adds, while the tree holds that.
+// The landing red in `a.txt` while the tree holds it and no `fixed.txt`, and - where the common directory holds `own` - red in
+// `fixed.txt`, the file the fix-up adds, while the tree holds that.
 const OWN: &str = "land:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f a.txt ] && [ ! -f fixed.txt ]; then echo 'a.txt - lines no test reaches: 3'; exit 1; fi; if [ -f \"$$c/own\" ] && [ -f fixed.txt ]; then echo 'fixed.txt - lines no test reaches: 1'; exit 1; fi\n";
 
 fn own_world(tag: &str) -> World {
@@ -19,9 +19,9 @@ fn own_world(tag: &str) -> World {
     w
 }
 
-/// Item 1: the fix-up's gate red only in the file it added - no change holds it. The fix-up is dropped (`fixed`, `code` 1, its `own`
-/// units), the set runs again without it, and the red that asked it is read by the rules before it: its change ejected, the other
-/// landed. Before T156 the red was placed on no change and halved, the fix-up riding every half, so both changes were ejected.
+// Item 1: the fix-up's gate red only in the file it added - no change holds it. The fix-up is dropped (`fixed`, `code` 1, its `own`
+// units), the set runs again without it, and the red that asked it is read by the rules before it: its change ejected, the other
+// landed. Before T156 the red was placed on no change and halved, the fix-up riding every half, so both changes were ejected.
 #[test]
 fn a_red_only_in_the_fix_up_s_own_files_drops_it_and_the_set_runs_again_by_the_rules_before_it() {
     let w = own_world("lane-fixup-own");
@@ -49,9 +49,9 @@ fn a_red_only_in_the_fix_up_s_own_files_drops_it_and_the_set_runs_again_by_the_r
     assert_eq!(Fix::read(&l, "lane-1").commit, None);
 }
 
-/// Item 2: a carry of the fix-up refused on the lane's own tree names no change and is no fault of the fix-up's: the runner stops
-/// with the batch open and the fix-up kept, as a change's carry so refused stops it; the next start lands the batch whole on it.
-/// Before T156 the fix-up was dropped and its one change ejected for the gap it closed.
+// Item 2: a carry of the fix-up refused on the lane's own tree names no change and is no fault of the fix-up's: the runner stops
+// with the batch open and the fix-up kept, as a change's carry so refused stops it; the next start lands the batch whole on it.
+// Before T156 the fix-up was dropped and its one change ejected for the gap it closed.
 #[test]
 fn a_fix_up_carry_refused_on_the_lane_s_own_tree_stops_the_runner_and_keeps_the_fix_up() {
     let w = gapped("lane-fixup-refused", "a.txt - lines no test reaches: 3\n");
@@ -82,8 +82,8 @@ fn a_fix_up_carry_refused_on_the_lane_s_own_tree_stops_the_runner_and_keeps_the_
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
 }
 
-/// Item 3: the long wait's line reads the ref - nothing on it yet, two commits, a commit not on the base, or a merge whose first
-/// parent is not the base - and says why what it holds is not taken.
+// Item 3: the long wait's line reads the ref - nothing on it yet, two commits, a commit not on the base, or a merge whose first
+// parent is not the base - and says why what it holds is not taken.
 #[test]
 fn the_long_wait_s_line_says_what_the_ref_holds_and_why_it_is_not_taken() {
     let w = gapped("lane-fixup-ref", "a.txt - lines no test reaches: 3\n");

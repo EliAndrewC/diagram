@@ -1,11 +1,11 @@
-//! A homestead's bundle (feature 444 T30): its house, its yard, its beds, its storehouse annex, its byre and its fixtures, laid
-//! unturned about the house's center from the household's rolls (`layout`, `fixtures`), then carried round the house's center by
-//! the seat's rake - the homestead turns as one piece - each part's box as drawn, and the box round them all.
-//!
-//! Research:
-//!     homestead turns as one piece - research/questions/0029-farmhouses-minka.drawing.html: the yard and beds turn with the house about its center, the ground cleared as drawn
-//!     no grove of its own in a cluster - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html, research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: a nucleated homestead carries no grove of its own
-//!     farmstead fixtures - research/questions/0028-the-farmstead-and-what-stood-on-it-yashiki.drawing.html: the kinds the household's lot keeps, laid in its own frame
+// A homestead's bundle (feature 444 T30): its house, its yard, its beds, its storehouse annex, its byre and its fixtures, laid
+// unturned about the house's center from the household's rolls (`layout`, `fixtures`), then carried round the house's center by
+// the seat's rake - the homestead turns as one piece - each part's box as drawn, and the box round them all.
+//
+// Research:
+//     homestead turns as one piece - research/questions/0029-farmhouses-minka.drawing.html: the yard and beds turn with the house about its center, the ground cleared as drawn
+//     no grove of its own in a cluster - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html, research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: a nucleated homestead carries no grove of its own
+//     farmstead fixtures - research/questions/0028-the-farmstead-and-what-stood-on-it-yashiki.drawing.html: the kinds the household's lot keeps, laid in its own frame
 
 use super::bearing::turned_box;
 use super::dispersed::{
@@ -16,77 +16,77 @@ use super::layout::{beds, byre, kura, yard, Byre, Rect, Side, PART_GAP_FT, SIDES
 use super::Counts;
 use crate::field::fan::Pt;
 
-/// What a household's lot keeps, as the seating rolls it.
+// What a household's lot keeps, as the seating rolls it.
 #[derive(Debug)]
 pub struct Lot {
-    /// The house's width and depth (feet).
+    // The house's width and depth (feet).
     pub house: (f64, f64),
-    /// Whether it keeps a storehouse annex on its north wall.
+    // Whether it keeps a storehouse annex on its north wall.
     pub kura: bool,
-    /// The byre's form, where it keeps one.
+    // The byre's form, where it keeps one.
     pub byre: Option<Byre>,
-    /// The fixture kinds it keeps.
+    // The fixture kinds it keeps.
     pub fixtures: Vec<Kind>,
 }
 
-/// A homestead laid: each part's rectangle (center, width, height) in the map's frame - the house at its seat, the others carried
-/// round it by `turn` - and each part's box as drawn, the box round them all, the bath room's wall where one was laid, and the
-/// kind whose rule found no seat where one did not (the layout then is not the household's).
+// A homestead laid: each part's rectangle (center, width, height) in the map's frame - the house at its seat, the others carried
+// round it by `turn` - and each part's box as drawn, the box round them all, the bath room's wall where one was laid, and the
+// kind whose rule found no seat where one did not (the layout then is not the household's).
 #[derive(Debug, Default)]
 pub struct Bundle {
-    /// The house.
+    // The house.
     pub house: Rect,
-    /// The threshing yard.
+    // The threshing yard.
     pub yard: Rect,
-    /// The kitchen beds.
+    // The kitchen beds.
     pub gardens: Vec<Rect>,
-    /// The storehouse annex.
+    // The storehouse annex.
     pub kura: Option<Rect>,
-    /// The byre and its turn against the house's.
+    // The byre and its turn against the house's.
     pub byre: Option<(Rect, f64)>,
-    /// The fixtures.
+    // The fixtures.
     pub fixtures: Vec<(Kind, Rect)>,
-    /// The wall the bath room took.
+    // The wall the bath room took.
     pub bath: Option<Wall>,
-    /// The kind whose rule found no seat.
+    // The kind whose rule found no seat.
     pub unlaid: Option<String>,
-    /// The rake (degrees).
+    // The rake (degrees).
     pub turn: f64,
-    /// Every part's box as drawn.
+    // Every part's box as drawn.
     pub boxes: Vec<Rect>,
-    /// The box round them all.
+    // The box round them all.
     pub bbox: Rect,
-    /// A grove farm's bands, unraked, each with its face as turned and its depth.
+    // A grove farm's bands, unraked, each with its face as turned and its depth.
     pub groves: Vec<(Rect, Face, Depth)>,
-    /// A grove farm's own well pocket, carried with its house.
+    // A grove farm's own well pocket, carried with its house.
     pub well: Option<Rect>,
 }
 
-/// How a grove farm is laid: its grove's side count, the symmetry carrying it to the map's wind, whether the map keeps the sun
-/// (`sun_band`), its well pocket's side, and the yard's sun strip a ring's south band keeps out of.
+// How a grove farm is laid: its grove's side count, the symmetry carrying it to the map's wind, whether the map keeps the sun
+// (`sun_band`), its well pocket's side, and the yard's sun strip a ring's south band keeps out of.
 #[derive(Clone, Copy, Debug)]
 pub struct Grove {
-    /// How many sides the grove takes.
+    // How many sides the grove takes.
     pub sides: u32,
-    /// The symmetry to the map's wind.
+    // The symmetry to the map's wind.
     pub turn: Turn,
-    /// Whether the map keeps every tree out of the plots' sun.
+    // Whether the map keeps every tree out of the plots' sun.
     pub sun_band: bool,
-    /// The well pocket's side.
+    // The well pocket's side.
     pub well: f64,
-    /// The yard's sun strip.
+    // The yard's sun strip.
     pub yard_sun: f64,
 }
 
-/// How a fixture's persimmon keeps out of the plots' sun: how far, and at which rakes.
+// How a fixture's persimmon keeps out of the plots' sun: how far, and at which rakes.
 pub struct Sun<'a> {
-    /// How far the plots' sun ground reaches (feet).
+    // How far the plots' sun ground reaches (feet).
     pub shade: f64,
-    /// The rakes the crown is asked at (degrees).
+    // The rakes the crown is asked at (degrees).
     pub turns: &'a [f64],
 }
 
-/// The box round `rects`.
+// The box round `rects`.
 #[must_use]
 pub fn bbox_of(rects: &[Rect]) -> Rect {
     let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
@@ -104,7 +104,7 @@ pub fn bbox_of(rects: &[Rect]) -> Rect {
     )
 }
 
-/// The household's bundle on garden `side`, its rolls keyed on `seat`, laid at `at` and turned by `turn`.
+// The household's bundle on garden `side`, its rolls keyed on `seat`, laid at `at` and turned by `turn`.
 #[must_use]
 #[expect(
     clippy::too_many_arguments,
@@ -176,22 +176,22 @@ pub fn bundle(
     b
 }
 
-/// The door's room past the yard and its half-width (feet).
-///
-/// Research:
-///     the door's room past the yard - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `DOOR_OUT_FT` (8 ft) past the yard's far edge, where the web's door path starts - 8
-///     the door's room - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P1, 2026-10-25); `DOOR_ROOM_HALF_FT`, a routing tolerance - 12
+// The door's room past the yard and its half-width (feet).
+//
+// Research:
+//     the door's room past the yard - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `DOOR_OUT_FT` (8 ft) past the yard's far edge, where the web's door path starts - 8
+//     the door's room - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P1, 2026-10-25); `DOOR_ROOM_HALF_FT`, a routing tolerance - 12
 pub const DOOR_FT: (f64, f64) = (8.0, 12.0);
 
-/// A grove farm's homestead at `at` (`bundle._bundle_layout`'s dispersed branch): its yard rolled at the seat, its garden capped at
-/// an ordinary farm's, its own grove on the rolled sides turned to the wind (`dispersed.rs`), its fixtures laid round its own bands
-/// (its persimmon may stand in them) and off its way in, the house's rake carrying the yard, the bed, the well and the fixtures, the
-/// bands kept out of the bed's morning sun, each part's box as drawn and the box round them with the grove's frame.
-///
-/// Research:
-///     garden size - research/questions/0039-kitchen-gardens-beside-farmhouses-yashikibatake.drawing.html: 0.48 x 0.85 of the house, capped at 42 x 30 ft on a grove farm, under 0039's 1,507 sq ft
-///     dispersed farm's grove - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the farm's own grove on its rolled sides, turned to the wind
-///     a grove farm's way in kept clear - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the way-in strip and the door's room handed to the fixtures as `keep`
+// A grove farm's homestead at `at` (`bundle._bundle_layout`'s dispersed branch): its yard rolled at the seat, its garden capped at
+// an ordinary farm's, its own grove on the rolled sides turned to the wind (`dispersed.rs`), its fixtures laid round its own bands
+// (its persimmon may stand in them) and off its way in, the house's rake carrying the yard, the bed, the well and the fixtures, the
+// bands kept out of the bed's morning sun, each part's box as drawn and the box round them with the grove's frame.
+//
+// Research:
+//     garden size - research/questions/0039-kitchen-gardens-beside-farmhouses-yashikibatake.drawing.html: 0.48 x 0.85 of the house, capped at 42 x 30 ft on a grove farm, under 0039's 1,507 sq ft
+//     dispersed farm's grove - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the farm's own grove on its rolled sides, turned to the wind
+//     a grove farm's way in kept clear - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the way-in strip and the door's room handed to the fixtures as `keep`
 #[must_use]
 #[expect(
     clippy::too_many_arguments,
@@ -291,8 +291,8 @@ pub fn grove_bundle(
     b
 }
 
-/// The homestead's envelope at a seat: the box round its bundles on every garden side - tested once before any side is laid, so a
-/// part laid inside it never needs ground the envelope did not clear.
+// The homestead's envelope at a seat: the box round its bundles on every garden side - tested once before any side is laid, so a
+// part laid inside it never needs ground the envelope did not clear.
 #[must_use]
 pub fn envelope(
     lot: &Lot,

@@ -1,7 +1,7 @@
-//! A BUNDLE END TO END (451 T141): three small tasks started as one (`make task-start T=T1,T2,T3`), their files judged as one task's by
-//! the closing checks (`scripts/gates/closing-checks.sh`, its make a stub), their one section decided in one MODE 4 dispatch, its one
-//! verdict recorded, and the three landed by one landing into the fixture's scratch origin (none ticked: 486 T07) - a landing before
-//! the verdict refused on the bundle's blocks.
+// A BUNDLE END TO END (451 T141): three small tasks started as one (`make task-start T=T1,T2,T3`), their files judged as one task's by
+// the closing checks (`scripts/gates/closing-checks.sh`, its make a stub), their one section decided in one MODE 4 dispatch, its one
+// verdict recorded, and the three landed by one landing into the fixture's scratch origin (none ticked: 486 T07) - a landing before
+// the verdict refused on the bundle's blocks.
 
 use std::path::Path;
 use std::process::Command;
@@ -111,14 +111,14 @@ fn a_three_task_bundle_starts_closes_decides_and_lands_as_one() {
     );
 }
 
-/// The gate the closing checks call, a stub (461 T218): each call's words logged to `<its dir>/gate-calls`, a `closing-split` answered
-/// from `<its dir>/stub-split/` (its stdout, its code, the files it writes into the run's directory, its seventh word), every other call 0.
-/// The real launcher in its place rebuilt the tree's tool profile `l7r-gate` after any gate or guard edit, from inside `make
-/// rust-test`: 598 of 1,446 compiler looks, 136 s, 15 rustc and 3.61 GiB in 461 T214's census (2026-11-30).
+// The gate the closing checks call, a stub (461 T218): each call's words logged to `<its dir>/gate-calls`, a `closing-split` answered
+// from `<its dir>/stub-split/` (its stdout, its code, the files it writes into the run's directory, its seventh word), every other call 0.
+// The real launcher in its place rebuilt the tree's tool profile `l7r-gate` after any gate or guard edit, from inside `make
+// rust-test`: 598 of 1,446 compiler looks, 136 s, 15 rustc and 3.61 GiB in 461 T214's census (2026-11-30).
 const STUB_GATE: &str = "#!/usr/bin/env bash\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$*\" >> \"$d/gate-calls\"\n\
 [ \"$1\" = closing-split ] || exit 0\ncp -R \"$d/stub-split/files/.\" \"$7/\"\ncat \"$d/stub-split/stdout\"\nexit \"$(cat \"$d/stub-split/code\")\"\n";
 
-/// The split the stub answers: the gate's own `closing-split`, asked in this process over the clone as the script asks it; its words.
+// The split the stub answers: the gate's own `closing-split`, asked in this process over the clone as the script asks it; its words.
 fn split_answered(root: &Path, events: &Path) -> Vec<String> {
     let at = |p: &Path| p.to_string_lossy().into_owned();
     let top = git(root, &["rev-parse", "--show-toplevel"]);
@@ -139,7 +139,7 @@ fn split_answered(root: &Path, events: &Path) -> Vec<String> {
     words("").to_vec()
 }
 
-/// CLOSING CHECKS: every member's edit judged as the bundle's, the other task's file apart.
+// CLOSING CHECKS: every member's edit judged as the bundle's, the other task's file apart.
 fn closes_as_one(root: &Path) {
     let events = root.join(".git/l7r-events");
     let now = "2099-01-01T00:00:00.000Z";
@@ -191,7 +191,7 @@ fn closes_as_one(root: &Path) {
     assert_eq!(others, "docs/four.md\tT4@449-x\n");
 }
 
-/// DECIDE: one MODE 4 dispatch judging every task in it, and its one verdict recorded under the first task.
+// DECIDE: one MODE 4 dispatch judging every task in it, and its one verdict recorded under the first task.
 fn decides_as_one(root: &Path) {
     let decided = plan(root, &["decide", "449", "T1,T2,T3"]);
     assert_eq!(decided.code, 0, "{}", decided.stderr);

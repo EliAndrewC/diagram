@@ -1,4 +1,4 @@
-//! The check, on scratch trees: a constructed page comment and a constructed claim, each naming a ruling of the GM's.
+// The check, on scratch trees: a constructed page comment and a constructed claim, each naming a ruling of the GM's.
 
 use std::path::Path;
 
@@ -14,11 +14,11 @@ fn run(root: &Path, mode: &[&str]) -> crate::checks::Outcome {
 const PAGE: &str = "research/questions/0001-a.drawing.html";
 const RUST: &str = "rust/phases/src/x.rs";
 
-/// A page whose second comment attributes a rule to the GM with no record, and a claim that does the same.
+// A page whose second comment attributes a rule to the GM with no record, and a claim that does the same.
 fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = repo(tag);
     put(&root, PAGE, "<p>the GM's ruling in prose is not a comment</p>\n<!-- Grounds: a source -->\n<!-- the GM's ruling, 2026-07:\n dry plots are rectangles -->\n");
-    put(&root, RUST, "/// Research:\n///     square - CANON: the GM's ruling of 2026-07-25\n///     plain - research/questions/0001-a.drawing.html: the GM's ruling, not CANON\n");
+    put(&root, RUST, "// Research:\n//     square - CANON: the GM's ruling of 2026-07-25\n//     plain - research/questions/0001-a.drawing.html: the GM's ruling, not CANON\n");
     put(
         &root,
         "rust/gate/src/t.rs",
@@ -55,7 +55,7 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     put(
         &root,
         RUST,
-        "///     square - CANON: the GM ruled it, specs/002-b/gm-review.jsonl\n",
+        "//     square - CANON: the GM ruled it, specs/002-b/gm-review.jsonl\n",
     );
     put(&root, "docs/gm-rulings.md", "x");
     put(&root, "specs/002-b/gm-review.jsonl", "{}");
@@ -80,8 +80,8 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 484 T39: `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`; a part that exists backs it, one that does
-/// not is named.
+// 484 T39: `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`; a part that exists backs it, one that does
+// not is named.
 #[test]
 fn a_part_of_the_split_rulings_file_backs_it() {
     let root = tree("gma-part");
@@ -100,7 +100,7 @@ fn a_part_of_the_split_rulings_file_backs_it() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 451 T265: his verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.
+// 451 T265: his verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.
 #[test]
 fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     let root = tree("gma-rulings");
@@ -139,7 +139,7 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 451 T265: the wording that slipped past the pattern, on a claim line as `docs/guidance/maps/building-programs.md` carried it.
+// 451 T265: the wording that slipped past the pattern, on a claim line as `docs/guidance/maps/building-programs.md` carried it.
 #[test]
 fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
     let root = tree("gma-a");
@@ -147,7 +147,7 @@ fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
     put(
         &root,
         RUST,
-        "///     dedication knob - CANON: Inari the ordinary rural dedication, a GM ruling of 2026-09-20\n",
+        "//     dedication knob - CANON: Inari the ordinary rural dedication, a GM ruling of 2026-09-20\n",
     );
     let out = run(&root, &[]);
     assert_eq!(out.code, 1);
@@ -233,7 +233,7 @@ fn an_entry_the_merge_base_lacks_is_refused() {
     put(
         &root,
         RUST,
-        "///     square - CANON: the GM's ruling of 2026-07-26\n",
+        "//     square - CANON: the GM's ruling of 2026-07-26\n",
     );
     let gone = std::fs::read_to_string(root.join(BASELINE)).unwrap();
     std::fs::remove_file(root.join(BASELINE)).unwrap();
@@ -246,8 +246,8 @@ fn an_entry_the_merge_base_lacks_is_refused() {
     assert!(gone.lines().count() == 2);
 }
 
-/// 461 T37: at a hand-in the baseline is held to the copy at the base it names - an entry a staged batch below that base added is
-/// not the work's, and one the work adds, uncommitted on the base, is.
+// 461 T37: at a hand-in the baseline is held to the copy at the base it names - an entry a staged batch below that base added is
+// not the work's, and one the work adds, uncommitted on the base, is.
 #[test]
 fn at_a_hand_in_the_baseline_is_held_to_the_base_it_names() {
     let root = tree("gma-hand-in");
@@ -258,7 +258,7 @@ fn at_a_hand_in_the_baseline_is_held_to_the_base_it_names() {
         put(
             &root,
             rel,
-            "///     square - CANON: the GM's ruling of 2026-07-26\n",
+            "//     square - CANON: the GM's ruling of 2026-07-26\n",
         );
         std::fs::remove_file(root.join(BASELINE)).unwrap();
         assert_eq!(run(&root, &["--seed"]).code, 0);
@@ -287,8 +287,8 @@ fn a_bad_command_line_and_an_unwritable_baseline_are_told() {
     assert_eq!(run(&root, &["--prune"]).code, 0);
 }
 
-/// 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/guidance/maps/buildings.md` and
-/// `docs/guidance/maps/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
+// 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/guidance/maps/buildings.md` and
+// `docs/guidance/maps/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
 #[test]
 fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() {
     let root = tree("gma-prose");
@@ -328,7 +328,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 484 T36: a split procedure document's parts are read with its head, each line at its own file and line.
+// 484 T36: a split procedure document's parts are read with its head, each line at its own file and line.
 #[test]
 fn a_split_procedure_document_s_parts_are_read() {
     let root = tree("gma-split");

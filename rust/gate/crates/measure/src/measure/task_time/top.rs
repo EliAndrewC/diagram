@@ -1,7 +1,7 @@
-//! What the report opens with (feature 451 T298): the window's table - in two parts since 451 T510, the tasks' side and the
-//! landings', each its own denominator - one line a landed task, and the second
-//! tier's section, one line a batch - before the per-task sections. On 2026-11-26 a day's report was 38 per-task tables, 2,294
-//! lines, and the day's totals were summed from them by hand.
+// What the report opens with (feature 451 T298): the window's table - in two parts since 451 T510, the tasks' side and the
+// landings', each its own denominator - one line a landed task, and the second
+// tier's section, one line a batch - before the per-task sections. On 2026-11-26 a day's report was 38 per-task tables, 2,294
+// lines, and the day's totals were summed from them by hand.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -12,7 +12,7 @@ use super::book::{is_tier, Batch, Cell, Key, Ledger};
 use super::cross::{self, Cross};
 use super::{is_gm, landing_side, m, pct, sums, tables, total, Sides};
 
-/// The window's categories over the cells `pick` takes, largest first.
+// The window's categories over the cells `pick` takes, largest first.
 pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(String, Cell)> {
     let mut cats: HashMap<&str, Cell> = HashMap::new();
     for ((_, cat, _), c) in l.cells.iter().filter(|((k, cat, _), _)| pick(k, cat)) {
@@ -33,7 +33,7 @@ pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(Stri
     rows
 }
 
-/// One side's table: its rows, each a percentage of the side's own working time `of`.
+// One side's table: its rows, each a percentage of the side's own working time `of`.
 fn side_table(out: &mut String, heading: &str, (rows, of): (&[(String, Cell)], Cell), name: &str) {
     let _ = write!(
         out,
@@ -51,10 +51,10 @@ fn side_table(out: &mut String, heading: &str, (rows, of): (&[(String, Cell)], C
     }
 }
 
-/// The window's table in two parts (451 T510, the GM 2026-11-27: "the denominators should just be totally separate except to the
-/// degree that things in one category actually are blocking things in the other category"): the tasks' side - what is booked to a
-/// task or to the session's own, and the minutes a task waited on a landing (`cross`) - and the landings' side - every batch's time
-/// and every carry - each a percentage of its own working time; the GM's rows apart, of the whole, as before.
+// The window's table in two parts (451 T510, the GM 2026-11-27: "the denominators should just be totally separate except to the
+// degree that things in one category actually are blocking things in the other category"): the tasks' side - what is booked to a
+// task or to the session's own, and the minutes a task waited on a landing (`cross`) - and the landings' side - every batch's time
+// and every carry - each a percentage of its own working time; the GM's rows apart, of the whole, as before.
 pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cross) {
     let tasks = folded(l, &|k, c| !landing_side(k, c) && !is_gm(c));
     side_table(out, "the tasks' side", (&tasks, d.tasks), "the tasks'");
@@ -105,7 +105,7 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
     );
 }
 
-/// When a landed task's own table ends: its carry into the clone, else its landing's start (451 T512 reads it for the session's turns).
+// When a landed task's own table ends: its carry into the clone, else its landing's start (451 T512 reads it for the session's turns).
 pub(super) fn end_of(batches: &[Batch], key: &Key, landed: f64) -> f64 {
     let number = key.0.split('-').next().unwrap_or_default();
     batches
@@ -114,7 +114,7 @@ pub(super) fn end_of(batches: &[Batch], key: &Key, landed: f64) -> f64 {
         .fold(landed, f64::min)
 }
 
-/// Where a landed task's own table ends: its carry into the clone, else its landing's start.
+// Where a landed task's own table ends: its carry into the clone, else its landing's start.
 fn ends(batches: &[Batch], key: &Key, landed: f64) -> String {
     let number = key.0.split('-').next().unwrap_or_default();
     let from = end_of(batches, key, landed);
@@ -128,7 +128,7 @@ fn ends(batches: &[Batch], key: &Key, landed: f64) -> String {
     }
 }
 
-/// One line a landed task: its builders' minutes from the event log, its whole minutes and blocking minutes, when it landed.
+// One line a landed task: its builders' minutes from the event log, its whole minutes and blocking minutes, when it landed.
 pub(super) fn task_lines(
     out: &mut String,
     whole: &Ledger,
@@ -161,7 +161,7 @@ pub(super) fn task_lines(
     );
 }
 
-/// A batch's failures and what each cost: each red attempt with the minutes to its re-run, an attempt still in flight named.
+// A batch's failures and what each cost: each red attempt with the minutes to its re-run, an attempt still in flight named.
 fn failures(b: &Batch) -> String {
     let mut out: Vec<String> = Vec::new();
     for (i, a) in b.attempts.iter().enumerate().filter(|(_, a)| !a.landed) {
@@ -189,8 +189,8 @@ fn failures(b: &Batch) -> String {
     }
 }
 
-/// The second tier's section: one line a batch with an attempt in the window, its blocking on its own line, then its time by what
-/// it was.
+// The second tier's section: one line a batch with an attempt in the window, its blocking on its own line, then its time by what
+// it was.
 pub(super) fn second_tier(
     out: &mut String,
     l: &Ledger,

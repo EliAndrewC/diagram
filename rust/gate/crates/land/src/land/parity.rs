@@ -1,19 +1,19 @@
-//! THE PUSH'S OWN HOLDS, ASKED IN THE FIRST PASS (451 T413). WHY: `scripts/sync-with-main.sh`'s push refused two things the landing's
-//! first pass never asked, so a landing met them only after its whole gate (451 T307 part 2's parity table): a clone whose history
-//! shares no commit with main's (`refuse_unrelated_history`, feature 301), and a feature in progress among EVERY spec directory the
-//! delta touches and the one `.specify/feature.json` names (feature 133's rule), where the first pass ([`super::ready`]'s `hold`)
-//! asked the landed feature alone.
-//!
-//! The in-progress rule asks each directory what the push asks it, through the same readers: `speckit-todo --holding` (the landing's
-//! in-process `holding`, `shared::speckit::holding_with`, handed the landing's tasks as the push's `L7R_LAND_TICKS` carries them, an
-//! error read as held - the push's `|| echo fail-closed`), then `speckit-todo --closed-by-status` (`shared::speckit::closed_by_status`,
-//! an error read as not closed), the pointer read by `json-field` (`l7r_gate_core::logs::json_field`). Only the loop over the
-//! directories is this file's copy of the shell's; the landed feature is left to `hold`, which asks it with the landing's ready ruling.
-//! A directory other than the landed one held is always the push's refusal: its exception is a delta of that feature's own `specs/`
-//! directory alone, and a landing's tick commit touches the landed one.
-//!
-//! The unrelated-history question is a second copy of the shell's two git questions, its words the shell's, the mirror (the shell's `$MAIN`) named by the layout resolver (463 T048): the shell function also
-//! serves `sync_in`, which runs no Rust before it, and one function both could call would be a new command of the gate.
+// THE PUSH'S OWN HOLDS, ASKED IN THE FIRST PASS (451 T413). WHY: `scripts/sync-with-main.sh`'s push refused two things the landing's
+// first pass never asked, so a landing met them only after its whole gate (451 T307 part 2's parity table): a clone whose history
+// shares no commit with main's (`refuse_unrelated_history`, feature 301), and a feature in progress among EVERY spec directory the
+// delta touches and the one `.specify/feature.json` names (feature 133's rule), where the first pass ([`super::ready`]'s `hold`)
+// asked the landed feature alone.
+//
+// The in-progress rule asks each directory what the push asks it, through the same readers: `speckit-todo --holding` (the landing's
+// in-process `holding`, `shared::speckit::holding_with`, handed the landing's tasks as the push's `L7R_LAND_TICKS` carries them, an
+// error read as held - the push's `|| echo fail-closed`), then `speckit-todo --closed-by-status` (`shared::speckit::closed_by_status`,
+// an error read as not closed), the pointer read by `json-field` (`l7r_gate_core::logs::json_field`). Only the loop over the
+// directories is this file's copy of the shell's; the landed feature is left to `hold`, which asks it with the landing's ready ruling.
+// A directory other than the landed one held is always the push's refusal: its exception is a delta of that feature's own `specs/`
+// directory alone, and a landing's tick commit touches the landed one.
+//
+// The unrelated-history question is a second copy of the shell's two git questions, its words the shell's, the mirror (the shell's `$MAIN`) named by the layout resolver (463 T048): the shell function also
+// serves `sync_in`, which runs no Rust before it, and one function both could call would be a new command of the gate.
 
 use std::path::Path;
 
@@ -22,7 +22,7 @@ use l7r_shared::py_text::strip;
 use super::{name_of, rel_of, Land};
 
 impl Land {
-    /// The push's `refuse_unrelated_history`, after the pass's fetch: '' where HEAD or origin/main is missing or they share a commit.
+    // The push's `refuse_unrelated_history`, after the pass's fetch: '' where HEAD or origin/main is missing or they share a commit.
     pub(super) fn unrelated_history(&self) -> Result<String, String> {
         // the fetch, once a landing (`delta_names`)
         self.delta_names()?;
@@ -56,11 +56,11 @@ impl Land {
 then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new"))
     }
 
-    /// The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each
-    /// held - a landing ruled ready too, since `L7R_LAND_READY` exempts the landed feature's hold alone (451 T432), and one ticking
-    /// a task of the same id, since `L7R_LAND_TICKS` are the landed feature's ticks alone (451 T479).
-    /// `own` are the landed features' directories, the first the one the refusal names: each is left to its own `hold` (a landing of
-    /// several features asks each group's, 461 T101), which asks it with its ticks and the ready ruling.
+    // The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each
+    // held - a landing ruled ready too, since `L7R_LAND_READY` exempts the landed feature's hold alone (451 T432), and one ticking
+    // a task of the same id, since `L7R_LAND_TICKS` are the landed feature's ticks alone (451 T479).
+    // `own` are the landed features' directories, the first the one the refusal names: each is left to its own `hold` (a landing of
+    // several features asks each group's, 461 T101), which asks it with its ticks and the ready ruling.
     pub(super) fn others_in_progress(&self, own: &[&Path]) -> Result<Vec<String>, String> {
         let d = own[0];
         let own: Vec<String> = own.iter().map(|o| rel_of(&self.root, o)).collect();
@@ -101,7 +101,7 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
         Ok(out)
     }
 
-    /// `.specify/feature.json`'s `feature_directory`, its trailing slashes dropped, '' for none - as the push's `json-field` reads it.
+    // `.specify/feature.json`'s `feature_directory`, its trailing slashes dropped, '' for none - as the push's `json-field` reads it.
     fn pointer(&self) -> String {
         let file = self.root.join(".specify/feature.json");
         let got = l7r_gate_core::logs::json_field(&[

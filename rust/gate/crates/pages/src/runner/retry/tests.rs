@@ -1,4 +1,4 @@
-//! A failure read from a session's result, the wait it is owed, and its resumed command.
+// A failure read from a session's result, the wait it is owed, and its resumed command.
 
 use serde_json::json;
 
@@ -63,8 +63,8 @@ fn the_wait_is_the_named_reset_else_the_backoff() {
     assert_eq!((clamp(1.0), clamp(100.9), clamp(1e9)), (60, 100, 21_600));
 }
 
-/// 474 T03: a reset named with its date or epoch more than six hours off is far, named in the message's words; one inside the bound, and
-/// an hour-only one (within a day, its zone not applied), is waited for instead.
+// 474 T03: a reset named with its date or epoch more than six hours off is far, named in the message's words; one inside the bound, and
+// an hour-only one (within a day, its zone not applied), is waited for instead.
 #[test]
 fn a_reset_past_the_bound_is_far_and_named() {
     let now = 1_763_100_000.0; // 2025-11-14T06:00:00Z

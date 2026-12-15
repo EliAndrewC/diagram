@@ -1,9 +1,9 @@
-//! The index built, searched and committed (feature 449 T138, `semantic_index.py`'s `build`, `find`, `preview` and `commit`).
-//!
-//! THE INDEX IS STORED IN THE ARCHIVE (the GM, feature 447: "Do we check that in to the private GitHub repo where we store our research
-//! corpus? that probably makes sense to me"): `semantic-index/<model>/<shard>.npz` in the archive's working copy, one shard a folder of
-//! the archive and one a hundred questions of the record. A passage is keyed by a fingerprint of the model and its text, so an update
-//! embeds only the passages that are new or changed and rewrites only their shards; a change of model is a new folder, a rebuild whole.
+// The index built, searched and committed (feature 449 T138, `semantic_index.py`'s `build`, `find`, `preview` and `commit`).
+//
+// THE INDEX IS STORED IN THE ARCHIVE (the GM, feature 447: "Do we check that in to the private GitHub repo where we store our research
+// corpus? that probably makes sense to me"): `semantic-index/<model>/<shard>.npz` in the archive's working copy, one shard a folder of
+// the archive and one a hundred questions of the record. A passage is keyed by a fingerprint of the model and its text, so an update
+// embeds only the passages that are new or changed and rewrites only their shards; a change of model is a new folder, a rebuild whole.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -19,7 +19,7 @@ use crate::{
     QUESTIONS,
 };
 
-/// One passage: its file, its text, its span.
+// One passage: its file, its text, its span.
 struct Item {
     rel: String,
     text: String,
@@ -30,12 +30,12 @@ fn int(v: usize) -> i64 {
     i64::try_from(v).unwrap_or(i64::MAX)
 }
 
-/// Bring every shard up to date: each passage's vector kept where its fingerprint is already in the shard, embedded where it is new; a
-/// shard written only where its passages changed. `only` names the shards to do, `limit` stops after that many shards written (a run
-/// killed or stopped resumes where it left off: each shard is written as it is done). Each shard written is told to `say`; returns them.
-///
-/// # Errors
-/// A file cannot be read, a shard cannot be read or written, or the embedder failed.
+// Bring every shard up to date: each passage's vector kept where its fingerprint is already in the shard, embedded where it is new; a
+// shard written only where its passages changed. `only` names the shards to do, `limit` stops after that many shards written (a run
+// killed or stopped resumes where it left off: each shard is written as it is done). Each shard written is told to `say`; returns them.
+//
+// # Errors
+// A file cannot be read, a shard cannot be read or written, or the embedder failed.
 pub fn build(
     archive_dir: &Path,
     root: &Path,
@@ -123,7 +123,7 @@ pub fn build(
     Ok(written)
 }
 
-/// The shards in the index folder, in name order (`sorted(out_dir.glob("*.npz"))`).
+// The shards in the index folder, in name order (`sorted(out_dir.glob("*.npz"))`).
 #[must_use]
 pub fn shard_paths(out_dir: &Path) -> Vec<std::path::PathBuf> {
     let mut out: Vec<std::path::PathBuf> = std::fs::read_dir(out_dir)
@@ -141,21 +141,21 @@ pub fn shard_paths(out_dir: &Path) -> Vec<std::path::PathBuf> {
     out
 }
 
-/// A shard that is there (`load_shard` then `assert z is not None`).
-///
-/// # Errors
-/// It cannot be read.
+// A shard that is there (`load_shard` then `assert z is not None`).
+//
+// # Errors
+// It cannot be read.
 pub fn must_read(path: &Path) -> Result<Shard> {
     read(path)?.ok_or_else(|| Error(format!("AssertionError: {} is not a shard", path.display())))
 }
 
-/// One hit: its similarity, its file and span.
+// One hit: its similarity, its file and span.
 pub type Found = (f32, String, i64, i64);
 
-/// The `k` passages nearest `question`, the nearest first.
-///
-/// # Errors
-/// A shard cannot be read, or the embedder failed.
+// The `k` passages nearest `question`, the nearest first.
+//
+// # Errors
+// A shard cannot be read, or the embedder failed.
 pub fn find(
     archive_dir: &Path,
     question: &str,
@@ -198,10 +198,10 @@ pub fn find(
     Ok(best)
 }
 
-/// A record page's or an archived text's text, as it was indexed (`_text_of`).
-///
-/// # Errors
-/// It cannot be read.
+// A record page's or an archived text's text, as it was indexed (`_text_of`).
+//
+// # Errors
+// It cannot be read.
 pub fn text_at(archive_dir: &Path, root: &Path, rel: &str) -> Result<String> {
     if rel.starts_with(QUESTIONS) {
         return Ok(strip_html(&read_lossy(&root.join(rel))?));
@@ -209,10 +209,10 @@ pub fn text_at(archive_dir: &Path, root: &Path, rel: &str) -> Result<String> {
     read_lossy(&archive_dir.join(rel))
 }
 
-/// The passage's opening words, read again from its file (`preview`).
-///
-/// # Errors
-/// It cannot be read.
+// The passage's opening words, read again from its file (`preview`).
+//
+// # Errors
+// It cannot be read.
 pub fn preview(
     archive_dir: &Path,
     root: &Path,
@@ -225,10 +225,10 @@ pub fn preview(
     Ok(first(&squeeze(&slice(&chars, start, end)), width))
 }
 
-/// Commit the shards written and push, under the archive's lock: empty on success, else git's complaint.
-///
-/// # Errors
-/// The lock, a git step, or the push could not run.
+// Commit the shards written and push, under the archive's lock: empty on success, else git's complaint.
+//
+// # Errors
+// The lock, a git step, or the push could not run.
 pub fn commit(store: &Archive, written: &[String], say: &mut dyn FnMut(&str)) -> Result<String> {
     if written.is_empty() {
         return Ok(String::new());

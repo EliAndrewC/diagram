@@ -1,8 +1,8 @@
-//! `new-file-hooks` (feature 265 FR-010; ported from the shell of the same name and `lib/hm_new_file.py`, feature 449 T047): A NEW GLOSSARY FILE,
-//! REGISTRY ENTRY OR QUESTION TAKES A RESERVED PREFIX. Each takes "the highest + 10", so two queues at once take the same number; `make reserve`
-//! allocates under a host-wide lock and writes the stub, and this makes it the only way a new such file appears. A Write creating one, or a shell
-//! redirect or `tee` naming one that does not exist yet, whose prefix and key the ledger does not hold, is refused. `RESERVE_OK` with a reason is
-//! the escape.
+// `new-file-hooks` (feature 265 FR-010; ported from the shell of the same name and `lib/hm_new_file.py`, feature 449 T047): A NEW GLOSSARY FILE,
+// REGISTRY ENTRY OR QUESTION TAKES A RESERVED PREFIX. Each takes "the highest + 10", so two queues at once take the same number; `make reserve`
+// allocates under a host-wide lock and writes the stub, and this makes it the only way a new such file appears. A Write creating one, or a shell
+// redirect or `tee` naming one that does not exist yet, whose prefix and key the ledger does not hold, is refused. `RESERVE_OK` with a reason is
+// the escape.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "new-file-hooks",
     events: &["PreToolUse"],
@@ -27,7 +27,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The directory a path names and its kind (`KIND_OF`).
+// The directory a path names and its kind (`KIND_OF`).
 const KIND_OF: [(&str, &str); 3] = [
     ("assets/glossary", "glossary"),
     ("sources/010-works-cited", "registry"),
@@ -55,7 +55,7 @@ static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
 });
 static LEADING_VAR: LazyLock<Regex> = LazyLock::new(|| re(r"^\$\{?([A-Za-z_]\w*)\}?(/.*)$"));
 
-/// One file a call would create: its path where the command makes it knowable.
+// One file a call would create: its path where the command makes it knowable.
 struct Target {
     kind: &'static str,
     path: Option<PathBuf>,
@@ -70,7 +70,7 @@ fn kind_of_path(path: &str) -> Option<&'static str> {
         .map(|(_, k)| *k)
 }
 
-/// How many directories below the repository a kind's files sit (`reserve-prefix.py`'s `DIRS`).
+// How many directories below the repository a kind's files sit (`reserve-prefix.py`'s `DIRS`).
 fn depth(kind: &str) -> usize {
     match kind {
         "glossary" => 5,
@@ -79,7 +79,7 @@ fn depth(kind: &str) -> usize {
     }
 }
 
-/// Each variable the command assigns a literal (its value) or a `$(mktemp ...)` (None).
+// Each variable the command assigns a literal (its value) or a `$(mktemp ...)` (None).
 fn assigned(cmd: &str) -> HashMap<String, Option<String>> {
     ASSIGN
         .captures_iter(cmd)
@@ -94,7 +94,7 @@ fn assigned(cmd: &str) -> HashMap<String, Option<String>> {
         .collect()
 }
 
-/// `raw` with a leading variable the command assigned replaced by its value; None under a mktemp directory.
+// `raw` with a leading variable the command assigned replaced by its value; None under a mktemp directory.
 fn resolved(raw: &str, names: &HashMap<String, Option<String>>) -> Option<String> {
     let Ok(Some(m)) = LEADING_VAR.captures(raw) else {
         return Some(raw.to_owned());
@@ -107,7 +107,7 @@ fn resolved(raw: &str, names: &HashMap<String, Option<String>>) -> Option<String
     }
 }
 
-/// The repository a path is in, else the path itself.
+// The repository a path is in, else the path itself.
 fn top(p: &Path) -> PathBuf {
     let real = realpath(p);
     real.ancestors()
@@ -160,7 +160,7 @@ fn write_target(file: &str) -> Option<Target> {
     })
 }
 
-/// Whether another file of this stem is on file: a question's notes or drawing page beside a question that exists.
+// Whether another file of this stem is on file: a question's notes or drawing page beside a question that exists.
 fn stem_exists(dir: &Path, prefix: u64, key: &str) -> bool {
     let stem = format!("{prefix:04}-{key}.");
     std::fs::read_dir(dir).is_ok_and(|d| {
@@ -170,14 +170,14 @@ fn stem_exists(dir: &Path, prefix: u64, key: &str) -> bool {
 }
 
 // GUARD_EDIT_OK: feature 463 T021 - the ledger's checkout asked of the layout resolver, never a cut of the path at `.clones/`
-/// The main checkout the ledger lives in, the layout resolver's answer for the repository holding `root` (463 T021): today the
-/// clone's parent cut at `.clones/`, in the develop branch layout the checkout whose `.worktrees/` holds the tree; `root` itself where
-/// no repository holds it.
+// The main checkout the ledger lives in, the layout resolver's answer for the repository holding `root` (463 T021): today the
+// clone's parent cut at `.clones/`, in the develop branch layout the checkout whose `.worktrees/` holds the tree; `root` itself where
+// no repository holds it.
 fn mirror_of(root: PathBuf) -> PathBuf {
     Layout::of(&root).map_or(root, |l| l.main_checkout())
 }
 
-/// Whether the ledger holds this prefix for this kind and this key: a number taken by hand that collides is another key on a reserved prefix.
+// Whether the ledger holds this prefix for this kind and this key: a number taken by hand that collides is another key on a reserved prefix.
 fn reserved(kind: &str, prefix: u64, mirror: &Path, key: &str) -> bool {
     let text = std::fs::read_to_string(mirror.join(".specify/prefixes.jsonl")).unwrap_or_default();
     text.lines()
@@ -197,7 +197,7 @@ fn strip_companion(key: &str) -> &str {
     key.strip_suffix(".drawing").unwrap_or(key)
 }
 
-/// The kind and key of a target that takes a reservation it does not hold.
+// The kind and key of a target that takes a reservation it does not hold.
 fn unreserved(target: Target, base: &Path) -> Option<(&'static str, String)> {
     let Target {
         kind,
@@ -228,7 +228,7 @@ fn unreserved(target: Target, base: &Path) -> Option<(&'static str, String)> {
     (!reserved(kind, prefix, &mirror_of(top(root)), &plain)).then_some((kind, plain))
 }
 
-/// The kind and key the refusal's `make reserve` names, or None.
+// The kind and key the refusal's `make reserve` names, or None.
 pub(crate) fn verdict(event: &Event, here: &Path) -> Option<(&'static str, String)> {
     let input = event.input.get("tool_input")?;
     let given = field(&event.input, "cwd");

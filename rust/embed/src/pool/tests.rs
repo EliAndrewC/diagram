@@ -1,4 +1,4 @@
-//! numpy's float32 norm (feature 449 T138).
+// numpy's float32 norm (feature 449 T138).
 
 use super::{normalized, pairwise_sum};
 

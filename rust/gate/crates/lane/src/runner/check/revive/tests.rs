@@ -1,5 +1,5 @@
-//! The killed tier's runner restarted (470 T39): only a kill - no lock, no `stop` line - only at `staged`, only past the grace, only
-//! under the handout's line, and one line a kill's outcome on the lane's log.
+// The killed tier's runner restarted (470 T39): only a kill - no lock, no `stop` line - only at `staged`, only past the grace, only
+// under the handout's line, and one line a kill's outcome on the lane's log.
 
 use std::cell::{Cell, RefCell};
 use std::io::Write as _;
@@ -13,7 +13,7 @@ use super::{errored, killed, live_start, look, with, Ask, Watch, ERROR_WAIT_S, E
 use crate::log;
 use crate::snapshot::{lines, TIER};
 
-/// 10 GiB, the containers' cap.
+// 10 GiB, the containers' cap.
 const MAX: u64 = 10_737_418_240;
 
 struct World {
@@ -38,7 +38,7 @@ fn world(tag: &str) -> World {
 }
 
 impl World {
-    /// This container's own use, bytes, against the 10 GiB cap.
+    // This container's own use, bytes, against the 10 GiB cap.
     fn uses(&self, anon: u64) {
         std::fs::write(
             self.cgroup.join("memory.stat"),
@@ -48,7 +48,7 @@ impl World {
         std::fs::write(self.cgroup.join("memory.max"), format!("{MAX}\n")).unwrap();
     }
 
-    /// A line of the tier's.
+    // A line of the tier's.
     fn tier(&self, event: &str, pid: u64) {
         log::append(
             &self.common,
@@ -86,7 +86,7 @@ fn said(stdout: &str, stderr: &str) -> Reply {
     }
 }
 
-/// The tier's lock taken in this process with its pid written, as a started runner holds it.
+// The tier's lock taken in this process with its pid written, as a started runner holds it.
 fn hold(common: &Path) -> std::fs::File {
     let lock = super::super::lock_path(common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
@@ -297,9 +297,9 @@ fn the_live_start_is_the_tier_s_start() {
     assert!(none, "{said}");
 }
 
-/// 477 T433, RED FIRST on 2026-12-12's four stops: a tier's runner whose step failed wrote `stop` `error: ...` and ended, and only
-/// a hand-in or the session's `make lane-start` brought it back (check-2436's runner, stopped 00:15:04Z, started again 00:21:49Z
-/// by the session's `make file-staged`). Such a stop is a dead runner too: restarted past its wait, said with the error.
+// 477 T433, RED FIRST on 2026-12-12's four stops: a tier's runner whose step failed wrote `stop` `error: ...` and ended, and only
+// a hand-in or the session's `make lane-start` brought it back (check-2436's runner, stopped 00:15:04Z, started again 00:21:49Z
+// by the session's `make file-staged`). Such a stop is a dead runner too: restarted past its wait, said with the error.
 #[test]
 fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     let w = world("revive-errored");
@@ -341,8 +341,8 @@ fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     assert!(said.contains(&want), "{said}");
 }
 
-/// 486 T12 (the plan review of 2026-12-14): a death a live tier supervisor holds its lock over is the supervisor's to restart,
-/// logged and counted toward its cap - revive asks no start while that lock is held, and acts as before once it is free.
+// 486 T12 (the plan review of 2026-12-14): a death a live tier supervisor holds its lock over is the supervisor's to restart,
+// logged and counted toward its cap - revive asks no start while that lock is held, and acts as before once it is free.
 #[test]
 fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     let w = world("revive-supervised");

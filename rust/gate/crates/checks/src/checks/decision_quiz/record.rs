@@ -1,5 +1,5 @@
-//! A quiz run recorded (483 T16, spec SC-017): each agent's token counts, read off its transcript as `make review-cost` reads one
-//! (`l7r_shared::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
+// A quiz run recorded (483 T16, spec SC-017): each agent's token counts, read off its transcript as `make review-cost` reads one
+// (`l7r_shared::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -9,14 +9,14 @@ use l7r_shared::ledger::cost::{cost, read_segments, transcript, Cost};
 use super::form::{scenarios, Question, GRADES};
 use super::Reader;
 
-/// The recorded counts: each role with its agent and cost, and the TSV written.
+// The recorded counts: each role with its agent and cost, and the TSV written.
 pub(super) struct Tokens {
     pub rows: Vec<(String, String, Cost)>,
     pub tsv: String,
 }
 
-/// `AGENTS=`'s `<role>=<agent id>` pairs read and each agent's transcript summed: every reader of the run and the grader required,
-/// the writer taken where named.
+// `AGENTS=`'s `<role>=<agent id>` pairs read and each agent's transcript summed: every reader of the run and the grader required,
+// the writer taken where named.
 pub(super) fn tokens(
     agents: &str,
     readers: &[Reader],
@@ -80,8 +80,8 @@ pub(super) fn tokens(
     Ok(out)
 }
 
-/// The run's `summary.md`: its questions by kind, each reader's grades counted, the bar (spec US8 scenario 4: PASS at no answer of
-/// the reader confidently wrong, else the questions that are), then each agent's tokens.
+// The run's `summary.md`: its questions by kind, each reader's grades counted, the bar (spec US8 scenario 4: PASS at no answer of
+// the reader confidently wrong, else the questions that are), then each agent's tokens.
 pub(super) fn summary(
     ident: &str,
     at: &str,

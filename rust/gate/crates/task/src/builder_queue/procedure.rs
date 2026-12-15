@@ -1,12 +1,12 @@
-//! THE ENTRY'S PROCEDURE (485 T02, plan D1): `make queue-add` copies its task line's `[procedure: <name>]`
-//! (`l7r_shared::procedure`) onto the entry as `procedure=<name>`, for `make builder-brief` (485 T03). The line is the task's one
-//! record of it (`make task-add PROCEDURE=`), so a `PROCEDURE=` given that differs from the line is refused, as is a bundle whose
-//! lines name different procedures.
+// THE ENTRY'S PROCEDURE (485 T02, plan D1): `make queue-add` copies its task line's `[procedure: <name>]`
+// (`l7r_shared::procedure`) onto the entry as `procedure=<name>`, for `make builder-brief` (485 T03). The line is the task's one
+// record of it (`make task-add PROCEDURE=`), so a `PROCEDURE=` given that differs from the line is refused, as is a bundle whose
+// lines name different procedures.
 
 use l7r_shared::procedure::of;
 
-/// The procedure the entry of `tasks` carries, read from their lines in `boxes` (the open tasks' text): the lines' one name, or
-/// empty for none; `given` (`PROCEDURE=`) must be empty or that name.
+// The procedure the entry of `tasks` carries, read from their lines in `boxes` (the open tasks' text): the lines' one name, or
+// empty for none; `given` (`PROCEDURE=`) must be empty or that name.
 pub(super) fn copied(boxes: &str, tasks: &[String], given: &str) -> Result<String, String> {
     let mut named: Vec<(&str, String)> = Vec::new();
     for t in tasks {

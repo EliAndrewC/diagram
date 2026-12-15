@@ -1,8 +1,8 @@
-//! The viewBox crop (feature 449 T175, `shared.py`'s `ink_bounds`, `_path_points` and `viewbox_cropped`): the bounding box of everything
-//! DRAWN, read off the sheet as `ElementTree` reads it ([`crate::etree`]), and each side's margin of empty parchment.
-//!
-//! Research:
-//!     the sheet's ink - NONE: where a sheet draws, read off its elements, deciding nothing about a building
+// The viewBox crop (feature 449 T175, `shared.py`'s `ink_bounds`, `_path_points` and `viewbox_cropped`): the bounding box of everything
+// DRAWN, read off the sheet as `ElementTree` reads it ([`crate::etree`]), and each side's margin of empty parchment.
+//
+// Research:
+//     the sheet's ink - NONE: where a sheet draws, read off its elements, deciding nothing about a building
 
 use std::sync::LazyLock;
 
@@ -16,20 +16,20 @@ use crate::etree::{fromstring, Element};
 use crate::parse::ParsedPlan;
 use crate::py::{fixed, float, max, min};
 
-/// A drawn sheet keeps at most a 25 px border on each side of its viewBox.
-///
-/// Research:
-///     sheet crop margin - CONVENTION: a drawn sheet keeps at most a 25 px border on each side of the viewBox, the checklist's 15-25 px.
+// A drawn sheet keeps at most a 25 px border on each side of its viewBox.
+//
+// Research:
+//     sheet crop margin - CONVENTION: a drawn sheet keeps at most a 25 px border on each side of the viewBox, the checklist's 15-25 px.
 pub const CROP_MAX_MARGIN_PX: f64 = 25.0;
-/// Slack on the crop margin.
-///
-/// Research:
-///     crop tolerance - NONE: 5 px of slack on the crop margin, an audit pixel tolerance.
+// Slack on the crop margin.
+//
+// Research:
+//     crop tolerance - NONE: 5 px of slack on the crop margin, an audit pixel tolerance.
 pub const CROP_TOL_PX: f64 = 5.0;
-/// A rect covering this much of the viewBox is the background, not ink.
-///
-/// Research:
-///     background rect share - NONE: a rect covering 0.9 of the viewBox is the parchment background, not ink, a parser classification.
+// A rect covering this much of the viewBox is the background, not ink.
+//
+// Research:
+//     background rect share - NONE: a rect covering 0.9 of the viewBox is the parchment background, not ink, a parser classification.
 pub const PARCHMENT_SHARE: f64 = 0.9;
 const SKIP_TAGS: [&str; 6] = ["defs", "pattern", "symbol", "clipPath", "mask", "marker"];
 
@@ -39,7 +39,7 @@ static TRANSLATE: LazyLock<Regex> =
     LazyLock::new(|| py(r"translate\(\s*(-?[\d.]+)[\s,]*(-?[\d.]+)?\s*\)"));
 static LEADING: LazyLock<Regex> = LazyLock::new(|| py(r"^\s*(-?\d+(?:\.\d+)?)"));
 
-/// A value's leading number, or 0 (`_num`: `re.match(r"\s*(-?\d+(?:\.\d+)?)", value or "")`).
+// A value's leading number, or 0 (`_num`: `re.match(r"\s*(-?\d+(?:\.\d+)?)", value or "")`).
 fn num(value: Option<&str>) -> f64 {
     LEADING
         .captures(value.unwrap_or_default())
@@ -49,14 +49,14 @@ fn num(value: Option<&str>) -> f64 {
         .unwrap_or(0.0)
 }
 
-/// Python's truth of a string attribute: present and not empty.
+// Python's truth of a string attribute: present and not empty.
 fn truthy(value: Option<&str>) -> Option<&str> {
     value.filter(|v| !v.is_empty())
 }
 
-/// Every coordinate a path gives, made absolute ([`crate::tagged::path_walk`]): its ink's extent. FEATURE 449 T182: a relative command's
-/// offsets were skipped, so a path drawn in relative steps reached no farther than its last absolute point; they are offsets from the
-/// segment's start, read as such.
+// Every coordinate a path gives, made absolute ([`crate::tagged::path_walk`]): its ink's extent. FEATURE 449 T182: a relative command's
+// offsets were skipped, so a path drawn in relative steps reached no farther than its last absolute point; they are offsets from the
+// segment's start, read as such.
 #[must_use]
 pub fn path_points(d: &str) -> (Vec<f64>, Vec<f64>) {
     crate::tagged::path_walk(d)
@@ -65,10 +65,10 @@ pub fn path_points(d: &str) -> (Vec<f64>, Vec<f64>) {
         .unzip()
 }
 
-/// One element's ink and its children's, shifted by the translations above it; a caption's width estimated from its length.
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.55 (character width figure)
+// One element's ink and its children's, shifted by the translations above it; a caption's width estimated from its length.
+//
+// Research:
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.55 (character width figure)
 fn visit(
     el: &Element,
     dx: f64,
@@ -160,15 +160,15 @@ fn visit(
     Ok(())
 }
 
-/// The bounding box of everything DRAWN: rects, text, lines, circles, ellipses and the absolute points of every path, each shifted by its
-/// ancestors' `translate(...)`; definitions skipped, and a rect covering most of the canvas is the parchment. None for a sheet `ElementTree`
-/// refuses or that draws nothing.
-///
-/// Research:
-///     the sheet's ink bounds - NONE: the extremes of what [`visit`] reads, deciding nothing about the place
-///
-/// # Errors
-/// A `translate` number `float()` refuses, which the Python did not catch.
+// The bounding box of everything DRAWN: rects, text, lines, circles, ellipses and the absolute points of every path, each shifted by its
+// ancestors' `translate(...)`; definitions skipped, and a rect covering most of the canvas is the parchment. None for a sheet `ElementTree`
+// refuses or that draws nothing.
+//
+// Research:
+//     the sheet's ink bounds - NONE: the extremes of what [`visit`] reads, deciding nothing about the place
+//
+// # Errors
+// A `translate` number `float()` refuses, which the Python did not catch.
 pub fn ink_bounds(
     text: &str,
     _plan: &ParsedPlan,
@@ -190,13 +190,13 @@ pub fn ink_bounds(
     )))
 }
 
-/// The viewBox is cropped to the ink: no side leaves more than the checklist's border of empty parchment.
-///
-/// Research:
-///     the crop's margins - NONE: each side's empty parchment measured against the margin and tolerance whose claims stand on them, deciding nothing more
-///
-/// # Errors
-/// A viewBox or `translate` number `float()` refuses.
+// The viewBox is cropped to the ink: no side leaves more than the checklist's border of empty parchment.
+//
+// Research:
+//     the crop's margins - NONE: each side's empty parchment measured against the margin and tolerance whose claims stand on them, deciding nothing more
+//
+// # Errors
+// A viewBox or `translate` number `float()` refuses.
 pub fn viewbox_cropped(
     text: &str,
     plan: &ParsedPlan,

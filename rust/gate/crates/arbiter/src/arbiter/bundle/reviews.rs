@@ -1,4 +1,4 @@
-//! The rounds of a review and the feature's own files, for the arbiter's bundle (from `arbiter_bundle.py`): a plan review's rounds (ask:t14-plan-round4), a spec review's from the subagent transcripts (387's ruling), a review unit's verdict record (feature 374 batch 4), and the feature's `request.md` and `spec.md` (`ask:f335-garden-modal-depiction`).
+// The rounds of a review and the feature's own files, for the arbiter's bundle (from `arbiter_bundle.py`): a plan review's rounds (ask:t14-plan-round4), a spec review's from the subagent transcripts (387's ruling), a review unit's verdict record (feature 374 batch 4), and the feature's `request.md` and `spec.md` (`ask:f335-garden-modal-depiction`).
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -27,7 +27,7 @@ static REVIEWS: LazyLock<Regex> = LazyLock::new(|| {
 static FEATURE_NUMBER: LazyLock<Regex> =
     LazyLock::new(|| pyre(r"(?:^|[^a-z0-9])f(\d{3})(?:[^0-9]|$)"));
 
-/// A JSON file's object, or {} where it does not parse.
+// A JSON file's object, or {} where it does not parse.
 fn object(path: &Path) -> Map<String, Value> {
     json_file(path)
         .ok()
@@ -35,7 +35,7 @@ fn object(path: &Path) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-/// An ask about a plan review carries that review's rounds (ask:t14-plan-round4): (lines, the plan's path).
+// An ask about a plan review carries that review's rounds (ask:t14-plan-round4): (lines, the plan's path).
 pub fn plan_rounds(d: &Path) -> (Vec<String>, PathBuf) {
     let review = object(&d.join("plan-review.json"));
     let rounds: Vec<&Value> = review
@@ -108,10 +108,10 @@ pub fn plan_rounds(d: &Path) -> (Vec<String>, PathBuf) {
     )
 }
 
-/// The text a subagent was dispatched with: its transcript's first record.
-///
-/// Its first line only (feature 449 T99): the whole file was read for it, every subagent transcript on the machine - 8,696 files, 8.0 GB
-/// (2026-11-11) - so one spec round's bundle took 7.6 s, and the arbiter crate's tests with it.
+// The text a subagent was dispatched with: its transcript's first record.
+//
+// Its first line only (feature 449 T99): the whole file was read for it, every subagent transcript on the machine - 8,696 files, 8.0 GB
+// (2026-11-11) - so one spec round's bundle took 7.6 s, and the arbiter crate's tests with it.
 fn first_prompt(transcript: &Path) -> String {
     let Ok(file) = std::fs::File::open(transcript) else {
         return String::new();
@@ -143,7 +143,7 @@ fn first_prompt(transcript: &Path) -> String {
     }
 }
 
-/// The feature a review's dispatch REVIEWS (413-money-tooltip-on-the-record#1@6).
+// The feature a review's dispatch REVIEWS (413-money-tooltip-on-the-record#1@6).
 fn reviewed_feature(prompt: &str) -> String {
     let p = prompt.trim_start_matches(l7r_shared::py_text::is_space);
     REVIEWS
@@ -156,20 +156,20 @@ fn reviewed_feature(prompt: &str) -> String {
 
 #[cfg(test)]
 thread_local! {
-    /// The transcripts a test's spec rounds and replies read on its own thread (T99): the machine's 8,696 cost a bundle test 0.28 s
-    /// against FR-008's 0.1 s, and tested only that the folder was there. `None` is no directory at all, never this machine's (451
-    /// T309): a test's results and the crate's coverage are the same whatever `~/.claude/projects` holds. The build of the binary has
-    /// no such seam.
+    // The transcripts a test's spec rounds and replies read on its own thread (T99): the machine's 8,696 cost a bundle test 0.28 s
+    // against FR-008's 0.1 s, and tested only that the folder was there. `None` is no directory at all, never this machine's (451
+    // T309): a test's results and the crate's coverage are the same whatever `~/.claude/projects` holds. The build of the binary has
+    // no such seam.
     pub(crate) static TRANSCRIPTS: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
 }
 
-/// A spec review's rounds, each reviewer's whole reply beside the MANIFEST and its findings marked (387's ruling).
+// A spec review's rounds, each reviewer's whole reply beside the MANIFEST and its findings marked (387's ruling).
 pub fn spec_rounds(out: &Path, subject: &str) -> Result<Vec<String>, Fail> {
     spec_rounds_in(&transcripts_base(), out, subject)
 }
 
-/// Where the bundle reads the subagent transcripts: this machine's `~/.claude/projects`; in a test build, the directory the test
-/// gave ([`TRANSCRIPTS`]) and the empty path - which holds nothing - where it gave none.
+// Where the bundle reads the subagent transcripts: this machine's `~/.claude/projects`; in a test build, the directory the test
+// gave ([`TRANSCRIPTS`]) and the empty path - which holds nothing - where it gave none.
 pub(super) fn transcripts_base() -> PathBuf {
     #[cfg(test)]
     return TRANSCRIPTS.with(|t| t.borrow().clone()).unwrap_or_default();
@@ -177,7 +177,7 @@ pub(super) fn transcripts_base() -> PathBuf {
     super::marks::transcripts()
 }
 
-/// [`spec_rounds`] over the transcripts under `base`.
+// [`spec_rounds`] over the transcripts under `base`.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the transcript names Claude Code writes, as the Python's glob matched them"
@@ -261,7 +261,7 @@ fn spec_rounds_in(base: &Path, out: &Path, subject: &str) -> Result<Vec<String>,
     Ok(vec![lines.join("\n") + "\n"])
 }
 
-/// The review ledger's rows of `check` that name `name`.
+// The review ledger's rows of `check` that name `name`.
 fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail> {
     let mark = format!("| {check} |");
     // the folder's month files (484 T04), each read as the one file was
@@ -277,7 +277,7 @@ fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail
         .collect())
 }
 
-/// The measurements that verify a finding of `subject`, from every feature's `measurements.json`.
+// The measurements that verify a finding of `subject`, from every feature's `measurements.json`.
 fn verifying(root: &Path, subject: &str) -> Vec<String> {
     let mut measured: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
         .into_iter()
@@ -305,7 +305,7 @@ fn verifying(root: &Path, subject: &str) -> Vec<String> {
         .collect()
 }
 
-/// The commits on the unit's sheet since its verdict was written, as `edits-since-verdict.diff`.
+// The commits on the unit's sheet since its verdict was written, as `edits-since-verdict.diff`.
 fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fail> {
     #[expect(clippy::cast_possible_wrap, reason = "an epoch")]
     let since = std::fs::metadata(rec)
@@ -344,9 +344,9 @@ fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fa
     )
 }
 
-/// A review unit's earlier rounds from its verdict record and its ledger rows, where the check state holds none (feature 374 batch 4).
-/// The record and its dispositions are the clone's, in its common git directory, where the review wrote them (451 T275): a builder's
-/// tree's own directory holds none, and read there the unit's earlier rounds were passed over.
+// A review unit's earlier rounds from its verdict record and its ledger rows, where the check state holds none (feature 374 batch 4).
+// The record and its dispositions are the clone's, in its common git directory, where the review wrote them (451 T275): a builder's
+// tree's own directory holds none, and read there the unit's earlier rounds were passed over.
 pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<String>, Fail> {
     let git_dir = l7r_shared::guards::event_log_hooks::common_git_dir(root);
     let rec = git_dir
@@ -387,7 +387,7 @@ pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<Str
     ])
 }
 
-/// Where the feature's `request.md` and `spec.md` may be: the active feature, then the feature a trigger names by number.
+// Where the feature's `request.md` and `spec.md` may be: the active feature, then the feature a trigger names by number.
 fn feature_dirs(root: &Path, d: Option<&Path>, trigger: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = d.map(Path::to_path_buf).into_iter().collect();
     if let Some(c) = FEATURE_NUMBER.captures(trigger).ok().flatten() {
@@ -419,7 +419,7 @@ fn under(p: &Path, root: &Path) -> String {
     }
 }
 
-/// Copy the feature's `request.md` and `spec.md` beside the MANIFEST and name ONLY the ones copied (`ask:f335-garden-modal-depiction`).
+// Copy the feature's `request.md` and `spec.md` beside the MANIFEST and name ONLY the ones copied (`ask:f335-garden-modal-depiction`).
 pub fn feature_section(
     root: &Path,
     out: &Path,

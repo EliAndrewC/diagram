@@ -1,18 +1,18 @@
-//! The reviewer notes read for their items (479 plan D3, D5): each GM block closed and with its id line immediately before it, each
-//! `##` or `###` section holding no block with its id line immediately after its heading, ids unique, and each item's words.
-//!
-//! A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours. An item's words run from its
-//! id line to the next id line or the next heading (`#` to `###`), whichever comes first; a section's first item begins at its heading,
-//! so the session's text before a section's first block joins that passage, and a blockless section's item is the whole section.
-//!
-//! A POINTER LINE (484 T53, `l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to their home: it
-//! is read as that block, its words the ones it finds (so a concern quoted from them stands in the item's words as before), and a
-//! pointer that finds none is refused with its fix.
+// The reviewer notes read for their items (479 plan D3, D5): each GM block closed and with its id line immediately before it, each
+// `##` or `###` section holding no block with its id line immediately after its heading, ids unique, and each item's words.
+//
+// A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours. An item's words run from its
+// id line to the next id line or the next heading (`#` to `###`), whichever comes first; a section's first item begins at its heading,
+// so the session's text before a section's first block joins that passage, and a blockless section's item is the whole section.
+//
+// A POINTER LINE (484 T53, `l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to their home: it
+// is read as that block, its words the ones it finds (so a concern quoted from them stands in the item's words as before), and a
+// pointer that finds none is refused with its fix.
 
 use std::collections::BTreeMap;
 
-/// What the notes hold: their problems (each a line, its fix), each id with the place it is written (`<file>:<line>`), and each id's
-/// words.
+// What the notes hold: their problems (each a line, its fix), each id with the place it is written (`<file>:<line>`), and each id's
+// words.
 pub(super) struct Notes {
     pub(super) problems: Vec<String>,
     pub(super) ids: Vec<(String, String)>,
@@ -24,14 +24,14 @@ enum Kind {
     Open,
     Close,
     Id,
-    /// A heading's level, 1 to 3.
+    // A heading's level, 1 to 3.
     Heading(usize),
-    /// A pointer to the GM's words, read as the block it points to.
+    // A pointer to the GM's words, read as the block it points to.
     Pointer,
     Text,
 }
 
-/// The id an id line writes, where the line is one.
+// The id an id line writes, where the line is one.
 pub(super) fn id_of(line: &str) -> Option<&str> {
     let id = line
         .trim()
@@ -55,7 +55,7 @@ fn level(line: &str) -> Option<usize> {
     ((1..=3).contains(&hashes) && line[hashes..].starts_with(' ')).then_some(hashes)
 }
 
-/// Each line's kind, a line inside a GM block counted as text but its closing; and the blocks' problems.
+// Each line's kind, a line inside a GM block counted as text but its closing; and the blocks' problems.
 fn kinds(lines: &[&str], file: &str, problems: &mut Vec<String>) -> Vec<Kind> {
     let mut open: Option<usize> = None;
     let mut out = Vec::with_capacity(lines.len());
@@ -92,17 +92,17 @@ fn unclosed(file: &str, at: usize) -> String {
     format!("{file}:{}: a GM block opened here is not closed before the next opening or the file's end - write <!-- END SOURCE --> on the line after its last quoted line, outside his words", at + 1)
 }
 
-/// `text` as words: each line's blockquote marks dropped, every run of whitespace one space - `core`'s, which `make
-/// coverage-checked` compares a concern by too (479 T26).
+// `text` as words: each line's blockquote marks dropped, every run of whitespace one space - `core`'s, which `make
+// coverage-checked` compares a concern by too (479 T26).
 pub(super) use l7r_gate_core::quoted::flat;
 
-/// A GM block or a pointer standing for one.
+// A GM block or a pointer standing for one.
 fn is_block(kind: Kind) -> bool {
     matches!(kind, Kind::Open | Kind::Pointer)
 }
 
-/// The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes; `read_file` a file's text by its path
-/// from the root, for the pointers.
+// The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes; `read_file` a file's text by its path
+// from the root, for the pointers.
 pub(super) fn read(
     text: &str,
     file: &str,
@@ -186,8 +186,8 @@ pub(super) fn read(
     }
 }
 
-/// The notes in `files` (a head and its parts, 484 T34), each `(path, text)` read as [`read`] reads one, in order: an id written in
-/// an earlier file and again in a later one is refused at the later, and its words are the first file's.
+// The notes in `files` (a head and its parts, 484 T34), each `(path, text)` read as [`read`] reads one, in order: an id written in
+// an earlier file and again in a later one is refused at the later, and its words are the first file's.
 pub(super) fn read_all(
     files: &[(String, String)],
     next: &str,

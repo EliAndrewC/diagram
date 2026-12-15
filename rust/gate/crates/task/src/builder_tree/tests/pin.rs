@@ -1,6 +1,6 @@
-//! A FREE TREE'S PARKED WORK PINNED, THEN TAKEN (470 T28): a released tree left holding uncommitted work no longer refuses the
-//! handout - the work, a newly added file among it, is committed to `refs/l7r/keep/<holder>-parked` (a second park under one holder
-//! `-parked-2`) and the tree is taken clean.
+// A FREE TREE'S PARKED WORK PINNED, THEN TAKEN (470 T28): a released tree left holding uncommitted work no longer refuses the
+// handout - the work, a newly added file among it, is committed to `refs/l7r/keep/<holder>-parked` (a second park under one holder
+// `-parked-2`) and the tree is taken clean.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

@@ -1,18 +1,18 @@
-//! THE RENDERER AS A LIBRARY (feature 449 T150; FR-001's phase-4 paragraph, `ask:449-phase4-slices` Q7 as amended by
-//! `ask:449-engine-order`): a document drawn by the `resvg` crate in process, pinned to the version of the binary the Python ran (0.46.0),
-//! and each step of that binary's `main.rs` followed - the arguments the page hands it (`--zoom`, `--width`, `--shape-rendering`,
-//! `--text-rendering`, `--serif-family`), its defaults (96 dpi, Times New Roman at 12, English, a 100 x 100 default size, its width when
-//! one is given), the XML read with DTDs allowed, the system's fonts loaded with its family defaults and the serif family named, the
-//! pixmap sized and scaled as its `FitTo` does, and the PNG written by tiny-skia's encoder as its `save_png` writes it. So with the same
-//! fonts the PNG is the binary's (measured on the six pool pages and part A's cases, 2026-11-18: see the task's report).
-//!
-//! Research: the renderer - NONE: drawing a document as the binary drew it, no map decision
+// THE RENDERER AS A LIBRARY (feature 449 T150; FR-001's phase-4 paragraph, `ask:449-phase4-slices` Q7 as amended by
+// `ask:449-engine-order`): a document drawn by the `resvg` crate in process, pinned to the version of the binary the Python ran (0.46.0),
+// and each step of that binary's `main.rs` followed - the arguments the page hands it (`--zoom`, `--width`, `--shape-rendering`,
+// `--text-rendering`, `--serif-family`), its defaults (96 dpi, Times New Roman at 12, English, a 100 x 100 default size, its width when
+// one is given), the XML read with DTDs allowed, the system's fonts loaded with its family defaults and the serif family named, the
+// pixmap sized and scaled as its `FitTo` does, and the PNG written by tiny-skia's encoder as its `save_png` writes it. So with the same
+// fonts the PNG is the binary's (measured on the six pool pages and part A's cases, 2026-11-18: see the task's report).
+//
+// Research: the renderer - NONE: drawing a document as the binary drew it, no map decision
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use l7r_gate_research::Error;
 
-/// How the pixmap is sized from the document's (the binary's `FitTo`): as it is, to a width, or by a factor.
+// How the pixmap is sized from the document's (the binary's `FitTo`): as it is, to a width, or by a factor.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Fit {
     Original,
@@ -20,7 +20,7 @@ enum Fit {
     Zoom(f32),
 }
 
-/// What a render was asked: the fit, the shape and text rendering, and the serif family.
+// What a render was asked: the fit, the shape and text rendering, and the serif family.
 #[derive(Debug, Clone, PartialEq)]
 struct Asked {
     fit: Fit,
@@ -33,12 +33,12 @@ fn refused(what: &str) -> Error {
     Error::new("RuntimeError", format!("resvg: {what}"))
 }
 
-/// A library's own refusal, in its words.
+// A library's own refusal, in its words.
 fn said(e: &dyn std::fmt::Display) -> Error {
     refused(&e.to_string())
 }
 
-/// The arguments as the binary reads them, the ones the page and the diagnostics hand it; any other refused by name.
+// The arguments as the binary reads them, the ones the page and the diagnostics hand it; any other refused by name.
 fn asked(args: &[String]) -> Result<Asked, Error> {
     let mut a = Asked {
         fit: Fit::Original,
@@ -86,8 +86,8 @@ fn asked(args: &[String]) -> Result<Asked, Error> {
     Ok(a)
 }
 
-/// The system's fonts, loaded once a process for each serif family (the binary's `load_fonts`: its family defaults, the serif named).
-/// A font database for each serif family asked.
+// The system's fonts, loaded once a process for each serif family (the binary's `load_fonts`: its family defaults, the serif named).
+// A font database for each serif family asked.
 type Fonts = Vec<(String, Arc<resvg::usvg::fontdb::Database>)>;
 
 static FONTS: LazyLock<Mutex<Fonts>> = LazyLock::new(|| Mutex::new(Vec::new()));
@@ -109,10 +109,10 @@ fn fonts(serif: &str) -> Arc<resvg::usvg::fontdb::Database> {
     db
 }
 
-/// `doc` drawn with `args` as the `resvg` binary of the same version draws it, as PNG bytes.
-///
-/// # Errors
-/// An argument the binary would refuse, a document it cannot read, a size it cannot make, or the PNG's encoding.
+// `doc` drawn with `args` as the `resvg` binary of the same version draws it, as PNG bytes.
+//
+// # Errors
+// An argument the binary would refuse, a document it cannot read, a size it cannot make, or the PNG's encoding.
 pub fn png(doc: &str, args: &[String]) -> Result<Vec<u8>, Error> {
     let a = asked(args)?;
     let mut opt = resvg::usvg::Options {

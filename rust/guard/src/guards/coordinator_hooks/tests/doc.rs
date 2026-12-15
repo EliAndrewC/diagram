@@ -1,20 +1,20 @@
-//! `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` THE SMALL DOC EDIT (477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
-//! wording in them without a full task seems important"): the main session's small Edit of a `.md` doc passes, its filing named; a
-//! Write, a shell write, a large edit, a changed quotation, a generated file and a doc the engine or a test reads stay refused, the
-//! refusal naming the direct route first.
+// `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` THE SMALL DOC EDIT (477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
+// wording in them without a full task seems important"): the main session's small Edit of a `.md` doc passes, its filing named; a
+// Write, a shell write, a large edit, a changed quotation, a generated file and a doc the engine or a test reads stay refused, the
+// refusal naming the direct route first.
 
 use serde_json::json;
 
 use super::{ask, bash, event, put, refused, world};
 use crate::protocol::Answer;
 
-/// The main session's Edit of `file` in `clone`, `old` replaced by `new`.
+// The main session's Edit of `file` in `clone`, `old` replaced by `new`.
 fn edit_of(clone: &std::path::Path, file: &str, old: &str, new: &str) -> Vec<Answer> {
     let input = json!({"file_path": clone.join(file), "old_string": old, "new_string": new});
     ask(&event("Edit", &input, clone), clone, 1000.0)
 }
 
-/// The filing a passed doc edit is told, for `rel`.
+// The filing a passed doc edit is told, for `rel`.
 fn filed(got: &[Answer], rel: &str) -> bool {
     matches!(got, [Answer::Notice(t)] if t.contains(&format!("make file-staged MSG=\"<subject>\" FILES=\"{rel}\"")))
 }
@@ -241,8 +241,8 @@ fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_pa
     ));
 }
 
-/// 483 T44: the pilot's quiz asked of a rewrap (2026-12-12T14-37-41Z, Q19) and no test asserted it - a quotation is compared with
-/// each whitespace run made one space (`doc.rs`'s `one_spaced`), so a paragraph rewrapped keeps every quotation it holds.
+// 483 T44: the pilot's quiz asked of a rewrap (2026-12-12T14-37-41Z, Q19) and no test asserted it - a quotation is compared with
+// each whitespace run made one space (`doc.rs`'s `one_spaced`), so a paragraph rewrapped keeps every quotation it holds.
 #[test]
 fn a_rewrap_of_a_quotation_over_new_lines_passes() {
     // a quoted span's line breaks moved and its paragraph rewrapped: each whitespace run is one space, no quotation changed

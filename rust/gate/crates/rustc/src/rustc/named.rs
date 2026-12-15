@@ -1,12 +1,12 @@
-//! A crate named by its bare name (461 T264): `make builder-checks CRATE=rustc` ran cargo on `<tree>/rustc/Cargo.toml` and failed
-//! with "manifest path ... does not exist" and no fix. Each `--crate` word that names no crate is now looked up by its last word
-//! among the packages under `rust/`: a bare name one crate bears is that crate, said on one line; any other miss is refused with
-//! the exact `CRATE="<path>"` to pass (a check that fails in a known way prints the concrete fix).
+// A crate named by its bare name (461 T264): `make builder-checks CRATE=rustc` ran cargo on `<tree>/rustc/Cargo.toml` and failed
+// with "manifest path ... does not exist" and no fix. Each `--crate` word that names no crate is now looked up by its last word
+// among the packages under `rust/`: a bare name one crate bears is that crate, said on one line; any other miss is refused with
+// the exact `CRATE="<path>"` to pass (a check that fails in a known way prints the concrete fix).
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-/// Does `word` name a crate under `root` as given: a directory holding a `Cargo.toml`, or the manifest itself?
+// Does `word` name a crate under `root` as given: a directory holding a `Cargo.toml`, or the manifest itself?
 fn stands(root: &Path, word: &str) -> bool {
     if word.ends_with("Cargo.toml") {
         root.join(word).is_file()
@@ -15,7 +15,7 @@ fn stands(root: &Path, word: &str) -> bool {
     }
 }
 
-/// The crate directories under `rust/` whose last word is `name`, relative to `root`.
+// The crate directories under `rust/` whose last word is `name`, relative to `root`.
 fn bearing(root: &Path, name: &str) -> Vec<String> {
     super::crates(root, &[])
         .iter()
@@ -25,7 +25,7 @@ fn bearing(root: &Path, name: &str) -> Vec<String> {
         .collect()
 }
 
-/// One word of a `--crate` value: itself where it stands, the one crate its bare name names, or the refusal with the fix.
+// One word of a `--crate` value: itself where it stands, the one crate its bare name names, or the refusal with the fix.
 fn one(root: &Path, word: &str, said: &mut String) -> Result<String, String> {
     if stands(root, word) {
         return Ok(word.to_owned());
@@ -52,7 +52,7 @@ fn one(root: &Path, word: &str, said: &mut String) -> Result<String, String> {
     }
 }
 
-/// `args` with every `--crate` value's words resolved, and the lines saying each word resolved; or the first refusal.
+// `args` with every `--crate` value's words resolved, and the lines saying each word resolved; or the first refusal.
 pub(super) fn resolve(root: &Path, args: &[String]) -> Result<(Vec<String>, String), String> {
     let (mut out, mut said) = (Vec::with_capacity(args.len()), String::new());
     let mut words = args.iter();

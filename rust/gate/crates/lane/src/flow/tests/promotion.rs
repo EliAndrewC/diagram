@@ -1,7 +1,7 @@
-//! CASE 2, THE PROMOTION (486 T01; spec US3 scenario 2, SC-002): the correctness tier's promotion moves `develop` to the hand-in, and
-//! no commit of its own changes a tracked file - a merge it makes adds no change of its own - so the box is ticked on `develop`
-//! because the hand-in's commit is there. Red on e935ac6d06's code: the promotion ticks the box on `develop` in a commit of its own
-//! (`snapshot/promoted.rs`, 477 T198), the second writer of the task's state.
+// CASE 2, THE PROMOTION (486 T01; spec US3 scenario 2, SC-002): the correctness tier's promotion moves `develop` to the hand-in, and
+// no commit of its own changes a tracked file - a merge it makes adds no change of its own - so the box is ticked on `develop`
+// because the hand-in's commit is there. Red on e935ac6d06's code: the promotion ticks the box on `develop` in a commit of its own
+// (`snapshot/promoted.rs`, 477 T198), the second writer of the task's state.
 
 use l7r_gate_core::ci::fixtures::git;
 

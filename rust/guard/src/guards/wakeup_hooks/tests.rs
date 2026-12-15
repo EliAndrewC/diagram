@@ -1,4 +1,4 @@
-//! The decider over fixture transcripts (`tests/hooks/test-wakeup-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over fixture transcripts (`tests/hooks/test-wakeup-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::{json, Value};
 
@@ -163,8 +163,8 @@ fn a_stale_wakeup_blocks_every_turn_end_and_a_reminder_never() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// RED FIRST (477 T288): a turn end with no cron pending reads no transcript - only a pending cron can be a stale wakeup, and the
-/// whole-transcript read took this Stop 0.7 to 2.6 s on the coordinator's 765 MB one (2026-12-09); a pending cron still reads it.
+// RED FIRST (477 T288): a turn end with no cron pending reads no transcript - only a pending cron can be a stale wakeup, and the
+// whole-transcript read took this Stop 0.7 to 2.6 s on the coordinator's 765 MB one (2026-12-09); a pending cron still reads it.
 #[test]
 fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
     let plain = transcript("unread", &[wake(WAKE)]);

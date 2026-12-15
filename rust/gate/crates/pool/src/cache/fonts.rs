@@ -1,24 +1,24 @@
-//! The font set a Mode A sheet's picture is drawn with (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`: the
-//! Mode A raster loads the system's fonts, so their identity is part of a sheet's key - each font directory and font file a row of the read
-//! table, held by its stat alone, a directory listed again only when its own stat moved).
-//!
-//! WHERE THE RASTER LOOKS: `resvg`'s font database scans the directories fontconfig names, and the system's `/etc/fonts/fonts.conf` names
-//! `/usr/share/fonts`, `/usr/local/share/fonts`, the XDG data home's `fonts` and `~/.fonts` (read 2026-11-19); a root that is not there is
-//! held as absent (a miss is a read: one created later moves the set). Inside them the database takes every subdirectory and every file
-//! with a font's extension (`fontdb`'s `load_fonts_dir_impl`: `ttf`, `ttc`, `otf`, `otc`, either case), its links followed - so a
-//! file of any other name moves nothing it draws, and is not held.
-//!
-//! Research: the font set's roots - CONVENTION: fontconfig's own directories as this system's `/etc/fonts/fonts.conf` names them, read 2026-11-19
+// The font set a Mode A sheet's picture is drawn with (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`: the
+// Mode A raster loads the system's fonts, so their identity is part of a sheet's key - each font directory and font file a row of the read
+// table, held by its stat alone, a directory listed again only when its own stat moved).
+//
+// WHERE THE RASTER LOOKS: `resvg`'s font database scans the directories fontconfig names, and the system's `/etc/fonts/fonts.conf` names
+// `/usr/share/fonts`, `/usr/local/share/fonts`, the XDG data home's `fonts` and `~/.fonts` (read 2026-11-19); a root that is not there is
+// held as absent (a miss is a read: one created later moves the set). Inside them the database takes every subdirectory and every file
+// with a font's extension (`fontdb`'s `load_fonts_dir_impl`: `ttf`, `ttc`, `otf`, `otc`, either case), its links followed - so a
+// file of any other name moves nothing it draws, and is not held.
+//
+// Research: the font set's roots - CONVENTION: fontconfig's own directories as this system's `/etc/fonts/fonts.conf` names them, read 2026-11-19
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use super::table::RowKind;
 
-/// The extensions of the files the font database loads.
+// The extensions of the files the font database loads.
 const FONT_EXT: [&str; 8] = ["ttf", "ttc", "otf", "otc", "TTF", "TTC", "OTF", "OTC"];
 
-/// The font roots for a home and an XDG data home (none: `<home>/.local/share`).
+// The font roots for a home and an XDG data home (none: `<home>/.local/share`).
 #[must_use]
 pub fn roots(home: Option<&Path>, xdg_data: Option<&Path>) -> Vec<PathBuf> {
     let mut out = vec![
@@ -37,7 +37,7 @@ pub fn roots(home: Option<&Path>, xdg_data: Option<&Path>) -> Vec<PathBuf> {
     out
 }
 
-/// This process's font roots: `HOME` and `XDG_DATA_HOME` as they stand.
+// This process's font roots: `HOME` and `XDG_DATA_HOME` as they stand.
 #[must_use]
 pub fn system_roots() -> Vec<PathBuf> {
     let var = |n: &str| {
@@ -48,9 +48,9 @@ pub fn system_roots() -> Vec<PathBuf> {
     roots(var("HOME").as_deref(), var("XDG_DATA_HOME").as_deref())
 }
 
-/// The font set under `roots`: each root (there or not) and each directory beneath it as [`RowKind::FontDir`], each font file as
-/// [`RowKind::FontFile`], links followed and each directory listed once however it is reached; with the directories listed and the
-/// names read, for the counts.
+// The font set under `roots`: each root (there or not) and each directory beneath it as [`RowKind::FontDir`], each font file as
+// [`RowKind::FontFile`], links followed and each directory listed once however it is reached; with the directories listed and the
+// names read, for the counts.
 #[must_use]
 pub fn walk(roots: &[PathBuf]) -> (Vec<(PathBuf, RowKind)>, usize, usize) {
     let mut out = Vec::new();
@@ -94,8 +94,8 @@ mod tests {
     use super::{roots, system_roots, walk};
     use crate::cache::table::RowKind;
 
-    /// The roots are fontconfig's four, the XDG data home where it is set; the walk holds every directory (a root not there among them),
-    /// each font file by its extension, no other file, and a directory reached twice once.
+    // The roots are fontconfig's four, the XDG data home where it is set; the walk holds every directory (a root not there among them),
+    // each font file by its extension, no other file, and a directory reached twice once.
     #[test]
     fn the_font_set_is_every_directory_and_font_file_under_the_roots() {
         let home = Path::new("/h");

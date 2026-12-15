@@ -1,5 +1,5 @@
-//! `make coordinator-handover` (470 T59): the handover written from the sections, the briefs and the GM's messages, its log line,
-//! and each place a reading fails said in its place.
+// `make coordinator-handover` (470 T59): the handover written from the sections, the briefs and the GM's messages, its log line,
+// and each place a reading fails said in its place.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A make that prints its target; `lane` past the cut, `tiers` on stderr.
+// A make that prints its target; `lane` past the cut, `tiers` on stderr.
 const MAKE: &str = "#!/bin/sh\ncase \"$4\" in\n  lane) seq 1 200 ;;\n  tiers) echo knobs >&2 ;;\n  *) echo \"ran $4 SPECIFY=${SPECIFY_FEATURE:-none}\" ;;\nesac\n";
 
 fn user(text: &str, at: &str) -> String {
@@ -210,9 +210,9 @@ fn a_bad_ask_is_refused_with_its_usage_and_an_unwritable_record_fails() {
     assert!(r.stderr.contains("not written: "), "{}", r.stderr);
 }
 
-/// Review f200: the GM's standing directions outlive a `/clear` - session s2's handover (a new id, a new transcript) carries s1's
-/// handover's messages ahead of its own, under the same bound; a third with no transcript read still carries them. Each handover
-/// is stamped after its own session's last words (12:30, 13:30, 14:30), so no session's transcript is read past its handover (470 T89).
+// Review f200: the GM's standing directions outlive a `/clear` - session s2's handover (a new id, a new transcript) carries s1's
+// handover's messages ahead of its own, under the same bound; a third with no transcript read still carries them. Each handover
+// is stamped after its own session's last words (12:30, 13:30, 14:30), so no session's transcript is read past its handover (470 T89).
 #[test]
 fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
     let t = crate::checks::scratch("handover-carried");
@@ -275,8 +275,8 @@ fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
     );
 }
 
-/// 470 T89 (review f202): the GM's words to session s1 after its handover was written and before `/clear` reach the next handover -
-/// s2's carries s1's handover's messages, then s1's transcript from that handover's time on (named by its log line), then its own.
+// 470 T89 (review f202): the GM's words to session s1 after its handover was written and before `/clear` reach the next handover -
+// s2's carries s1's handover's messages, then s1's transcript from that handover's time on (named by its log line), then its own.
 #[test]
 fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     let t = crate::checks::scratch("handover-after");
@@ -346,9 +346,9 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     assert!(doc.ends_with("(the first 3 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- s2's own\n- between s2's handovers\n- after s2's last\n"), "{doc}");
 }
 
-/// 470 T93 (review f210): a session's own log line written before 470 T89 has no `transcript`, so the handover after it never read
-/// that session's transcript and carried none of its words - the session resumed reads its own from its own handover's time, not the
-/// later handover's, keeping its words between the two.
+// 470 T93 (review f210): a session's own log line written before 470 T89 has no `transcript`, so the handover after it never read
+// that session's transcript and carried none of its words - the session resumed reads its own from its own handover's time, not the
+// later handover's, keeping its words between the two.
 #[test]
 fn a_resumed_session_whose_own_line_names_no_transcript_reads_from_its_own_handover() {
     let t = crate::checks::scratch("handover-untranscribed");

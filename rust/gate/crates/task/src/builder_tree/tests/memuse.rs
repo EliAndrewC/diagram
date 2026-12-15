@@ -1,6 +1,6 @@
-//! NO NEW TREE PAST THE CONTAINERS' MEMORY LINE (470 T25): a fixture cgroup whose anon + kernel is past
-//! `l7r_shared::memuse::REFUSE_FRAC` of its `memory.max` refuses a new tree and hands back a tree the task already holds; a fresh
-//! sample's shared figure is read over the own one; under the line, uncapped or unread, the handout stands.
+// NO NEW TREE PAST THE CONTAINERS' MEMORY LINE (470 T25): a fixture cgroup whose anon + kernel is past
+// `l7r_shared::memuse::REFUSE_FRAC` of its `memory.max` refuses a new tree and hands back a tree the task already holds; a fresh
+// sample's shared figure is read over the own one; under the line, uncapped or unread, the handout stands.
 
 use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;
@@ -12,8 +12,8 @@ fn put(path: &std::path::Path, text: &str) {
 
 const GIB: u64 = 1 << 30;
 
-/// The clone `root`'s lane and tier runners under `proc`, each session at its peak's anon (470 T38): nothing reserved, so the
-/// line is 0.7 of the cap as these tests' figures read it.
+// The clone `root`'s lane and tier runners under `proc`, each session at its peak's anon (470 T38): nothing reserved, so the
+// line is 0.7 of the cap as these tests' figures read it.
 fn at_peak(proc: &std::path::Path, root: &std::path::Path) {
     let common = common_of(root).to_string_lossy().into_owned();
     let kb = l7r_shared::memuse::RESERVE_BYTES / 1024 + 1;
@@ -95,7 +95,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
     assert_eq!(free.code, 0, "{}", free.stderr);
 }
 
-/// The lane's repair r1 of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
+// The lane's repair r1 of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
 fn owe(root: &std::path::Path, id: &str, task: &str) {
     let lane = common_of(root).join("l7r-lane");
     let append = |file: &str, line: String| {
@@ -197,8 +197,8 @@ fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
     assert_eq!(ordinary.code, 2, "{}", ordinary.stderr);
 }
 
-/// A memory refusal on the pool's log with its reading (470 T32): r129's two refusals at 6.33 and 6.05 GiB (2026-12-02 about 05:35Z)
-/// left no line there nor in `l7r-events`, so no tool could count the handouts held; a handout the reading lets through writes none.
+// A memory refusal on the pool's log with its reading (470 T32): r129's two refusals at 6.33 and 6.05 GiB (2026-12-02 about 05:35Z)
+// left no line there nor in `l7r-events`, so no tool could count the handouts held; a handout the reading lets through writes none.
 #[test]
 fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
     let (dir, root) = layout_world("pool-memuse-log");
@@ -233,9 +233,9 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
     assert_eq!(after.matches("memory-refused").count(), 1);
 }
 
-/// THE TIER'S AND THE LANE GATE'S PEAK RESERVED (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier runner at
-/// 9.0 GB in use with five builders, the gate and the tier running, the 0.6 line held - trees handed out while the two sat idle (the
-/// figures here at 470 T69's 0.7).
+// THE TIER'S AND THE LANE GATE'S PEAK RESERVED (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier runner at
+// 9.0 GB in use with five builders, the gate and the tier running, the 0.6 line held - trees handed out while the two sat idle (the
+// figures here at 470 T69's 0.7).
 #[test]
 fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
     // RED FIRST: 6 GiB in use, under 0.7 of 10 GiB, was handed out with neither runner holding its peak
@@ -261,8 +261,8 @@ fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
     assert_eq!(busy.code, 0, "{}", busy.stderr);
 }
 
-/// THE LINE RECALIBRATED AFTER 470 T48 (470 T69): with both runners idle the 0.6 line, 4.19 GiB, refused a third builder at 4.76 GiB
-/// in use (2026-12-02), while no post-T48 sample read 8 GiB; at 0.7 the line is 5.19 GiB, and a reading past it is still refused.
+// THE LINE RECALIBRATED AFTER 470 T48 (470 T69): with both runners idle the 0.6 line, 4.19 GiB, refused a third builder at 4.76 GiB
+// in use (2026-12-02), while no post-T48 sample read 8 GiB; at 0.7 the line is 5.19 GiB, and a reading past it is still refused.
 #[test]
 fn a_third_builder_at_4_76_gib_with_both_runners_idle_is_handed_out() {
     // RED FIRST: at REFUSE_FRAC 0.6 this handout was refused, past the line of 4.19 GiB
@@ -285,9 +285,9 @@ fn a_third_builder_at_4_76_gib_with_both_runners_idle_is_handed_out() {
     assert!(past.stderr.contains("past the line of 0.7 of the cap less 1.81 GiB held for the lane gate's and tier's peaks (5.19 GiB)"), "{}", past.stderr);
 }
 
-/// A MEASUREMENT'S SMALL SHARE PAST THE LINE (470 T47): 470 T45's brief was refused at 3.32 GiB in use, under T38's line of 3.31, as
-/// a builder's - though a measurement compiles nothing at its handout. A warm tree passes up to `MEASURE_SHARE_GIB` past the line,
-/// unwarmed and yielding to no lane repair; a cold one (its guard built) and a reading past the share are refused as any.
+// A MEASUREMENT'S SMALL SHARE PAST THE LINE (470 T47): 470 T45's brief was refused at 3.32 GiB in use, under T38's line of 3.31, as
+// a builder's - though a measurement compiles nothing at its handout. A warm tree passes up to `MEASURE_SHARE_GIB` past the line,
+// unwarmed and yielding to no lane repair; a cold one (its guard built) and a reading past the share are refused as any.
 #[test]
 fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
     let (dir, root) = layout_world("pool-memuse-measure");
@@ -349,9 +349,9 @@ fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
     );
 }
 
-/// A MEASUREMENT'S COLD TREE YIELDS IN THE BAND (lane-90's f140, 470 T52): between a compile's room under the line and the line,
-/// with a lane repair owed, a measurement with no free tree was given a cold one - its guard built, a compile - where 470 T28's
-/// code refused it; a warm tree still passes, yielding to no repair (470 T47).
+// A MEASUREMENT'S COLD TREE YIELDS IN THE BAND (lane-90's f140, 470 T52): between a compile's room under the line and the line,
+// with a lane repair owed, a measurement with no free tree was given a cold one - its guard built, a compile - where 470 T28's
+// code refused it; a warm tree still passes, yielding to no repair (470 T47).
 #[test]
 fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
     let (dir, root) = layout_world("pool-memuse-measure-band");
@@ -397,8 +397,8 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
     );
 }
 
-/// THE BAND WITH NO REPAIR OWED (470 T55): past the yield point and under the line, a measurement with no free tree is given a cold
-/// one - nothing to yield to: the share refuses no cold tree there.
+// THE BAND WITH NO REPAIR OWED (470 T55): past the yield point and under the line, a measurement with no free tree is given a cold
+// one - nothing to yield to: the share refuses no cold tree there.
 #[test]
 fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
     let (dir, root) = layout_world("pool-memuse-measure-cold");
@@ -420,9 +420,9 @@ fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
     );
 }
 
-/// RED FIRST (468 T163): a lane repair the session holds (`make pool-hold TASKS=r<n>`) or set aside by a remembered `SCHED_OK` is no
-/// repair owed, so no ordinary handout yields to it - on 2026-12-05 the room held for r224, which could not be worked until 468 T156's
-/// tooling fix landed, refused every other tree and gave the coordinator no way to set it aside.
+// RED FIRST (468 T163): a lane repair the session holds (`make pool-hold TASKS=r<n>`) or set aside by a remembered `SCHED_OK` is no
+// repair owed, so no ordinary handout yields to it - on 2026-12-05 the room held for r224, which could not be worked until 468 T156's
+// tooling fix landed, refused every other tree and gave the coordinator no way to set it aside.
 #[test]
 fn an_ordinary_handout_yields_to_no_repair_the_session_holds() {
     let (dir, root) = layout_world("pool-memuse-held");

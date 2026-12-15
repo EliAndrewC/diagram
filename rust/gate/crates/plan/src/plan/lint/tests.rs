@@ -1,4 +1,4 @@
-//! What a script can see before a plan review spends a round on it.
+// What a script can see before a plan review spends a round on it.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use super::{
 };
 use crate::checks::scratch;
 
-/// The first finding's words, or "": the old form of each rule, which stopped at its first.
+// The first finding's words, or "": the old form of each rule, which stopped at its first.
 fn first(found: Vec<((usize, usize), String)>) -> String {
     found
         .into_iter()
@@ -17,12 +17,12 @@ fn first(found: Vec<((usize, usize), String)>) -> String {
         .map_or_else(String::new, |(_, t)| t)
 }
 
-/// No block's deferral finding excused (`make plan-delta` with no escape and none recorded).
+// No block's deferral finding excused (`make plan-delta` with no escape and none recorded).
 fn never(_: &str) -> bool {
     false
 }
 
-/// Each of `words` is in `told`, each miss naming itself and the whole report.
+// Each of `words` is in `told`, each miss naming itself and the whole report.
 fn holds(told: &str, words: &[&str]) {
     for w in words {
         assert!(told.contains(w), "{w}: {told}");
@@ -160,9 +160,9 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     );
 }
 
-/// 477 T310: past review-tier `builder` `make task-add` files a task with no plan section (484 T56), so the open tasks filed before the
-/// trial's switch (477 T290) have none, and every builder's `make plan-delta` was refused for 20 of them (2026-12-09, T308's builder). A
-/// task with a section of its own still owes its block; one with none owes it when its section is written, at its own `make decide`.
+// 477 T310: past review-tier `builder` `make task-add` files a task with no plan section (484 T56), so the open tasks filed before the
+// trial's switch (477 T290) have none, and every builder's `make plan-delta` was refused for 20 of them (2026-12-09, T308's builder). A
+// task with a section of its own still owes its block; one with none owes it when its section is written, at its own `make decide`.
 #[test]
 fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
     let dir = scratch("approach-owed-sectionless");
@@ -344,10 +344,10 @@ fn a_differential_count_cites_the_runners_verify_report() {
     }
 }
 
-/// A plan's files past a megabyte (feature 449, found 2026-11-18): `fancy_regex` gives up a word-boundary pattern's search past a million
-/// steps, about one a character on an unanchored search, and the `.flatten()` over the error it repeats without advancing here would
-/// spin `make plan-delta` without end once a plan.md and plan-done.md together pass 1,000,000 bytes, as 449's did (its twin in
-/// `bundle.rs` spun `make decide`). The scan reads to the end, bounded here so that the test cannot spin.
+// A plan's files past a megabyte (feature 449, found 2026-11-18): `fancy_regex` gives up a word-boundary pattern's search past a million
+// steps, about one a character on an unanchored search, and the `.flatten()` over the error it repeats without advancing here would
+// spin `make plan-delta` without end once a plan.md and plan-done.md together pass 1,000,000 bytes, as 449's did (its twin in
+// `bundle.rs` spun `make decide`). The scan reads to the end, bounded here so that the test cannot spin.
 #[test]
 fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     let dir = scratch("approach-past-limit");
@@ -371,9 +371,9 @@ fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     assert_eq!(owed, Vec::<String>::new());
 }
 
-/// The label's three lookaheads are tried at the sentence's start alone: tried at every position, each running to the sentence's end,
-/// an unlabeled sentence cost its length squared in steps (a 20,000-character one past the engine's million), which the lifted step limit
-/// would have turned from an error into a crawl.
+// The label's three lookaheads are tried at the sentence's start alone: tried at every position, each running to the sentence's end,
+// an unlabeled sentence cost its length squared in steps (a 20,000-character one past the engine's million), which the lifted step limit
+// would have turned from an error into a crawl.
 #[test]
 fn the_label_search_is_linear_in_its_sentence() {
     // a sentence near a megabyte: the one-pattern label ran out of fancy_regex's backtracking stack here and answered "no label"
@@ -388,7 +388,7 @@ fn the_label_search_is_linear_in_its_sentence() {
     )));
 }
 
-/// Feature 451 T25: each rule reports every finding of the section, each by its line, where it stopped at its first.
+// Feature 451 T25: each rule reports every finding of the section, each by its line, where it stopped at its first.
 #[test]
 fn every_finding_of_a_rule_is_reported_by_its_line() {
     let section =
@@ -408,7 +408,7 @@ fn every_finding_of_a_rule_is_reported_by_its_line() {
     assert!(refusal(Path::new("/no/such"), "It takes 48 s.\n").starts_with("1 finding - "));
 }
 
-/// The units that surprised authors are stated in the refusal (feature 451 T25), and their verdicts are as they were.
+// The units that surprised authors are stated in the refusal (feature 451 T25), and their verdicts are as they were.
 #[test]
 fn each_refusal_states_its_unit_and_where_the_label_sits() {
     let none = Path::new("/no/such");
@@ -456,7 +456,7 @@ fn each_refusal_states_its_unit_and_where_the_label_sits() {
     );
 }
 
-/// A label rule's finding is dropped only where an earlier one found the very same span; a clause inside a longer finding stays.
+// A label rule's finding is dropped only where an earlier one found the very same span; a clause inside a longer finding stays.
 #[test]
 fn a_finding_is_merged_only_where_one_label_clears_both() {
     let none = Path::new("/no/such");
@@ -480,8 +480,8 @@ fn a_finding_is_merged_only_where_one_label_clears_both() {
     holds(&told, &["line 1: T01", "line 8: T02"]);
 }
 
-/// A finding is placed by its plan.md line in a section that is one slice of the plan and in one joined from several (feature 451
-/// T25), and a fenced block before it moves no line.
+// A finding is placed by its plan.md line in a section that is one slice of the plan and in one joined from several (feature 451
+// T25), and a fenced block before it moves no line.
 #[test]
 fn a_finding_is_placed_by_its_plan_line() {
     let dir = scratch("t25-lines");
@@ -525,8 +525,8 @@ fn a_finding_is_placed_by_its_plan_line() {
     assert!(delta.contains("plan.md:9: It takes 9 s."), "{delta}");
 }
 
-/// The item-4 rule reads every item 4 of the section, not only the first (feature 451 T25, the coordinator's fold of T27: a
-/// re-answered Approach block's unlabeled figure reached the plan review unrefused).
+// The item-4 rule reads every item 4 of the section, not only the first (feature 451 T25, the coordinator's fold of T27: a
+// re-answered Approach block's unlabeled figure reached the plan review unrefused).
 #[test]
 fn a_second_approach_blocks_item_4_is_read_too() {
     let first = "### T05 Approach (checklist part A)\n\n4. **World.** Yes - measured 2026-11-20 (the log): 7 of them.\n";
@@ -548,8 +548,8 @@ fn a_second_approach_blocks_item_4_is_read_too() {
     assert_eq!(unlabeled_figure(perf), []);
 }
 
-/// A block's deferral findings are dropped where its task is excused, and only there (feature 451 T17, D15); the rule's words and the
-/// class fix's are in the report.
+// A block's deferral findings are dropped where its task is excused, and only there (feature 451 T17, D15); the rule's words and the
+// class fix's are in the report.
 #[test]
 fn a_blocks_deferral_is_excused_by_its_task() {
     let dir = scratch("t17-excused");
@@ -579,8 +579,8 @@ fn a_blocks_deferral_is_excused_by_its_task() {
     );
 }
 
-/// A multiple is a figure with a unit, in a heading as in the Approach (feature 449 T203): T202's heading carried "704x its SOUND
-/// derived budget" and passed, the heading read and the multiple no figure to any rule.
+// A multiple is a figure with a unit, in a heading as in the Approach (feature 449 T203): T202's heading carried "704x its SOUND
+// derived budget" and passed, the heading read and the multiple no figure to any rule.
 #[test]
 fn a_multiple_needs_a_label_in_a_heading_as_in_the_approach() {
     let none = Path::new("/no/such");
@@ -608,7 +608,7 @@ fn a_multiple_needs_a_label_in_a_heading_as_in_the_approach() {
     }
 }
 
-/// A count spelled as a word is a figure (feature 449 T203): T209's "moved five captions a few pixels" passed unlabeled.
+// A count spelled as a word is a figure (feature 449 T203): T209's "moved five captions a few pixels" passed unlabeled.
 #[test]
 fn a_count_spelled_as_a_word_needs_a_label() {
     let t209 = "- **Approach**: a way's caption now stands the usual gap off its stroke too, which moved five captions a few pixels.\n";
@@ -631,8 +631,8 @@ fn a_count_spelled_as_a_word_needs_a_label() {
     }
 }
 
-/// The GM's words in a split request's part count as request.md's (477 T294): the section's quote and the task line's quote are
-/// found there, and words in neither file still refused.
+// The GM's words in a split request's part count as request.md's (477 T294): the section's quote and the task line's quote are
+// found there, and words in neither file still refused.
 #[test]
 fn the_gms_words_in_a_split_requests_part_are_the_requests() {
     use l7r_shared::speckit::archive::request::{END, MARK};
@@ -661,8 +661,8 @@ fn the_gms_words_in_a_split_requests_part_are_the_requests() {
     );
 }
 
-/// The GM's words on a task's own line of tasks.md are in request.md before a review is asked (feature 451 T308): the T285 form, a
-/// single-quoted span after "the GM", an apostrophe inside it, and each way a span is not his or is too short to be a request.
+// The GM's words on a task's own line of tasks.md are in request.md before a review is asked (feature 451 T308): the T285 form, a
+// single-quoted span after "the GM", an apostrophe inside it, and each way a span is not his or is too short to be a request.
 #[test]
 fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     let dir = scratch("t308-task-line");
@@ -729,8 +729,8 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     );
 }
 
-/// A count with a thousands suffix and a rounded figure with a unit are figures (feature 451 T308): the two sentences that passed the
-/// lint and each drew a NOT-REVIEWABLE plan review, T235's and T259's.
+// A count with a thousands suffix and a rounded figure with a unit are figures (feature 451 T308): the two sentences that passed the
+// lint and each drew a NOT-REVIEWABLE plan review, T235's and T259's.
 #[test]
 fn a_suffixed_count_and_a_rounded_unit_figure_need_a_label() {
     let t235 = "12. **Before any fix.** The finding: the hook refused turns that asked the GM nothing, about 70k tokens and a turn each.\n";
@@ -757,8 +757,8 @@ fn a_suffixed_count_and_a_rounded_unit_figure_need_a_label() {
     }
 }
 
-/// FR-013's measurement clause (feature 451 T410): a "Performance work?" line that answers no and names a measurement is refused at
-/// `make decide`, with the sentence to write; the template's own prompt, a yes and a no that names none pass.
+// FR-013's measurement clause (feature 451 T410): a "Performance work?" line that answers no and names a measurement is refused at
+// `make decide`, with the sentence to write; the template's own prompt, a yes and a no that names none pass.
 #[test]
 fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
     let dir = scratch("t410-perf-line");
@@ -816,8 +816,8 @@ fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
     }
 }
 
-/// A rolled-over plan (477 T238) on disk at `dir`: its head and T02's section in plan.md after the parts' list, T01's section,
-/// `body`, in the one part. The whole plan as it reads back is returned.
+// A rolled-over plan (477 T238) on disk at `dir`: its head and T02's section in plan.md after the parts' list, T01's section,
+// `body`, in the one part. The whole plan as it reads back is returned.
 fn rolled_over(dir: &Path, body: &str) -> String {
     use l7r_shared::speckit::archive::plan_parts::{END, MARK};
     std::fs::write(
@@ -839,8 +839,8 @@ fn rolled_over(dir: &Path, body: &str) -> String {
     whole
 }
 
-/// 477 T331: a finding in a rolled-over plan is placed by its own file and line - a part's `plan/<part>.md:<line>`, and plan.md's
-/// own line after the parts' list - never the line it has in the whole plan read with its parts inlined.
+// 477 T331: a finding in a rolled-over plan is placed by its own file and line - a part's `plan/<part>.md:<line>`, and plan.md's
+// own line after the parts' list - never the line it has in the whole plan read with its parts inlined.
 #[test]
 fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
     let dir = scratch("t331-rolled-over");
@@ -865,7 +865,7 @@ fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
     );
 }
 
-/// 477 T331: `make decide`'s refusal places a finding of a section in a part by the part's file and line.
+// 477 T331: `make decide`'s refusal places a finding of a section in a part by the part's file and line.
 #[test]
 fn decide_places_a_finding_in_a_part_by_the_part_s_line() {
     let root = scratch("t331-decide-part");

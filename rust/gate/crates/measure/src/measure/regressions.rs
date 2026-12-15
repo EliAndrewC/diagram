@@ -1,19 +1,19 @@
-//! THE REGRESSION RATE (471 T18; the GM 2026-12-02 asked for it, saying "like all metrics it can be misleading and gamed in unhealthy
-//! ways if we're not careful"): the tasks filed whose line ties a defect to a change, per task landed - in `make task-time`'s window
-//! (the tasks filed and landed in it) and in `make feature-report` (the feature's every task line, per task ticked). Measured by hand
-//! over 2026-12-01 19:00Z to 12-02 05:00Z as 8 regressions of 94 filed against 175 closed (about 1 in 22).
-//!
-//! WHAT COUNTS (the session's decision, 2026-12-02, on its builder's finding that no text rule tells a regression apart in a title):
-//! - A REGRESSION is a line carrying `make task-add REGRESSES=`'s tag (`l7r_gate_core::regresses`) whose named change - a commit, by
-//!   its committer time, or a task, by its landing - is inside the window. Only these are the rate's numerator.
-//! - THE CROSS-CHECK against under-tagging, since a tag can be gamed by leaving it off: the untagged `[bugfix]` lines that name a
-//!   commit of the window, counted apart and shown beside it - tagged, and sha-named and untagged.
-//! - NOTHING IS DROPPED to lower the rate: a tag that cannot be read, or that names a commit or task the record cannot find, and a
-//!   `[bugfix]` naming a sha no commit holds, is UNCLASSIFIED, listed, and the rate is also given with them counted as regressions.
-//! - A tag naming a change outside the window is listed apart ("outside the window"), a regression of earlier work.
-//!
-//! A commit's time is its committer time, not when main took it (a labeled deviation, as `task_time::ticked`'s); every ref's commits
-//! are read (`git log --all`), since a hand-in's commit is on `staging` and main holds develop's snapshot of it.
+// THE REGRESSION RATE (471 T18; the GM 2026-12-02 asked for it, saying "like all metrics it can be misleading and gamed in unhealthy
+// ways if we're not careful"): the tasks filed whose line ties a defect to a change, per task landed - in `make task-time`'s window
+// (the tasks filed and landed in it) and in `make feature-report` (the feature's every task line, per task ticked). Measured by hand
+// over 2026-12-01 19:00Z to 12-02 05:00Z as 8 regressions of 94 filed against 175 closed (about 1 in 22).
+//
+// WHAT COUNTS (the session's decision, 2026-12-02, on its builder's finding that no text rule tells a regression apart in a title):
+// - A REGRESSION is a line carrying `make task-add REGRESSES=`'s tag (`l7r_gate_core::regresses`) whose named change - a commit, by
+//   its committer time, or a task, by its landing - is inside the window. Only these are the rate's numerator.
+// - THE CROSS-CHECK against under-tagging, since a tag can be gamed by leaving it off: the untagged `[bugfix]` lines that name a
+//   commit of the window, counted apart and shown beside it - tagged, and sha-named and untagged.
+// - NOTHING IS DROPPED to lower the rate: a tag that cannot be read, or that names a commit or task the record cannot find, and a
+//   `[bugfix]` naming a sha no commit holds, is UNCLASSIFIED, listed, and the rate is also given with them counted as regressions.
+// - A tag naming a change outside the window is listed apart ("outside the window"), a regression of earlier work.
+//
+// A commit's time is its committer time, not when main took it (a labeled deviation, as `task_time::ticked`'s); every ref's commits
+// are read (`git log --all`), since a hand-in's commit is on `staging` and main holds develop's snapshot of it.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ use l7r_shared::builder_queue::policy::bugfix;
 
 use super::events::{git, Raised};
 
-/// A task line filed: its feature's directory name, its id and its title (the line after its id).
+// A task line filed: its feature's directory name, its id and its title (the line after its id).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Filed {
     pub feature: String,
@@ -31,7 +31,7 @@ pub struct Filed {
     pub title: String,
 }
 
-/// Where a named change landed, against the window.
+// Where a named change landed, against the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Where {
     Inside,
@@ -39,7 +39,7 @@ pub enum Where {
     Nowhere,
 }
 
-/// The lines classed, each as `<feature number> <id>: <title>`.
+// The lines classed, each as `<feature number> <id>: <title>`.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Rate {
     pub filed: usize,
@@ -49,12 +49,12 @@ pub struct Rate {
     pub unclassified: Vec<String>,
 }
 
-/// A feature directory's number, `451` of `451-x`.
+// A feature directory's number, `451` of `451-x`.
 fn number(feature: &str) -> &str {
     feature.split('-').next().unwrap_or_default()
 }
 
-/// A line's label in the report, its title cut at 120 characters.
+// A line's label in the report, its title cut at 120 characters.
 fn label(f: &Filed) -> String {
     let title: String = f.title.chars().take(120).collect();
     let cut = if title.len() < f.title.len() {
@@ -65,8 +65,8 @@ fn label(f: &Filed) -> String {
     format!("{} {}: {title}{cut}", number(&f.feature), f.id)
 }
 
-/// Each of `filed` classed (the module's doc), `commit` saying where a sha (or prefix) landed and `task` where a task of a feature
-/// number did.
+// Each of `filed` classed (the module's doc), `commit` saying where a sha (or prefix) landed and `task` where a task of a feature
+// number did.
 pub fn classify(
     filed: &[Filed],
     commit: &dyn Fn(&str) -> Where,
@@ -106,7 +106,7 @@ pub fn classify(
     r
 }
 
-/// `n` per `landed`, with its one-in figure.
+// `n` per `landed`, with its one-in figure.
 fn per(n: usize, landed: usize) -> String {
     if landed == 0 {
         return format!("{n} (no task landed)");
@@ -119,7 +119,7 @@ fn per(n: usize, landed: usize) -> String {
     format!("{n} of {landed} ({:.3}, about 1 in {:.1})", x / y, y / x)
 }
 
-/// A list's lines, or nothing for an empty one.
+// A list's lines, or nothing for an empty one.
 fn listed(out: &mut String, head: &str, lines: &[String]) {
     if lines.is_empty() {
         return;
@@ -131,7 +131,7 @@ fn listed(out: &mut String, head: &str, lines: &[String]) {
     out.push('\n');
 }
 
-/// The report's section over `r`, `landed` the tasks landed in its window.
+// The report's section over `r`, `landed` the tasks landed in its window.
 #[must_use]
 pub fn section(r: &Rate, landed: usize) -> String {
     let mut out = String::from("## The regression rate (471 T18): tasks filed whose line ties a defect to a change landed in the window, per task landed\n\n");
@@ -157,7 +157,7 @@ pub fn section(r: &Rate, landed: usize) -> String {
     out
 }
 
-/// The feature report's one line over `r`, `done` its tasks ticked.
+// The feature report's one line over `r`, `done` its tasks ticked.
 #[must_use]
 pub fn signal(r: &Rate, done: usize) -> String {
     format!(
@@ -169,11 +169,11 @@ pub fn signal(r: &Rate, done: usize) -> String {
     )
 }
 
-/// Every commit of every ref, (sha, committer time), sorted by sha.
-///
-/// # Errors
-///
-/// git's output that is not UTF-8.
+// Every commit of every ref, (sha, committer time), sorted by sha.
+//
+// # Errors
+//
+// git's output that is not UTF-8.
 pub fn commits(root: &Path) -> Result<Vec<(String, f64)>, Raised> {
     let log = git(root, &["log", "--all", "--format=%H %ct"])?;
     let mut out: Vec<(String, f64)> = log
@@ -188,7 +188,7 @@ pub fn commits(root: &Path) -> Result<Vec<(String, f64)>, Raised> {
     Ok(out)
 }
 
-/// Where the commit `sha` (a prefix) of `all` landed against `(lo, hi)`: one commit only, else nowhere.
+// Where the commit `sha` (a prefix) of `all` landed against `(lo, hi)`: one commit only, else nowhere.
 #[must_use]
 pub fn commit_at(all: &[(String, f64)], sha: &str, (lo, hi): (f64, f64)) -> Where {
     let i = all.partition_point(|(h, _)| h.as_str() < sha);
@@ -200,7 +200,7 @@ pub fn commit_at(all: &[(String, f64)], sha: &str, (lo, hi): (f64, f64)) -> Wher
     }
 }
 
-/// The spec directory of feature `n` under `root`, its name opening `<n>-`.
+// The spec directory of feature `n` under `root`, its name opening `<n>-`.
 fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
     let head = format!("{n}-");
     std::fs::read_dir(root.join("specs"))
@@ -214,7 +214,7 @@ fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
         })
 }
 
-/// Is task `id` ticked in `d` (its tasks.md or its done lines)?
+// Is task `id` ticked in `d` (its tasks.md or its done lines)?
 fn ticked_in(d: &Path, id: &str) -> bool {
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
     let text = l7r_shared::speckit::archive::tasks_parts::full(d)
@@ -223,7 +223,7 @@ fn ticked_in(d: &Path, id: &str) -> bool {
     text.lines().any(|l| l.trim_start().starts_with(&head))
 }
 
-/// Where task `id` of feature `n` landed: inside where `landed` holds it, outside where it is ticked, else nowhere.
+// Where task `id` of feature `n` landed: inside where `landed` holds it, outside where it is ticked, else nowhere.
 #[must_use]
 pub fn task_at(root: &Path, landed: &[(String, String)], (n, id): (&str, &str)) -> Where {
     if landed.iter().any(|(f, t)| number(f) == n && t == id) {
@@ -235,7 +235,7 @@ pub fn task_at(root: &Path, landed: &[(String, String)], (n, id): (&str, &str)) 
     }
 }
 
-/// The id of a box line `body` opening `- [ ] ` (or `- [x] ` where `done`), and its title.
+// The id of a box line `body` opening `- [ ] ` (or `- [x] ` where `done`), and its title.
 fn boxed(body: &str, done: bool) -> Option<(&str, &str)> {
     let rest = body
         .strip_prefix("- [ ] ")
@@ -245,8 +245,8 @@ fn boxed(body: &str, done: bool) -> Option<(&str, &str)> {
         .then_some((id, title))
 }
 
-/// One commit's `-U0` diff `lines` of `tasks.md` files (the log's pathspec holds it to those): each open box it added that it did not also take out (an amendment or a
-/// move), as filed.
+// One commit's `-U0` diff `lines` of `tasks.md` files (the log's pathspec holds it to those): each open box it added that it did not also take out (an amendment or a
+// move), as filed.
 fn added(lines: &[&str], out: &mut Vec<Filed>) {
     let (mut adds, mut gone): (Vec<Filed>, Vec<(String, String)>) = (Vec::new(), Vec::new());
     let mut feature = String::new();
@@ -275,12 +275,12 @@ fn added(lines: &[&str], out: &mut Vec<Filed>) {
     );
 }
 
-/// The task lines filed on `root`'s HEAD (its first parent) inside `(lo, hi)`, oldest first, each once (its first filing), `only`
-/// holding to a feature's number or directory.
-///
-/// # Errors
-///
-/// git's output that is not UTF-8.
+// The task lines filed on `root`'s HEAD (its first parent) inside `(lo, hi)`, oldest first, each once (its first filing), `only`
+// holding to a feature's number or directory.
+//
+// # Errors
+//
+// git's output that is not UTF-8.
 pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Filed>, Raised> {
     let (since, until) = (
         format!("--since={}", super::task_time::iso_of(lo)),
@@ -333,12 +333,12 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
     Ok(out)
 }
 
-/// `make task-time`'s section (the module's doc) over `root` for `window`, `landed` its tasks landed (feature directory or number,
-/// id), `only` its `F=`.
-///
-/// # Errors
-///
-/// git's output that is not UTF-8.
+// `make task-time`'s section (the module's doc) over `root` for `window`, `landed` its tasks landed (feature directory or number,
+// id), `only` its `F=`.
+//
+// # Errors
+//
+// git's output that is not UTF-8.
 pub fn window(
     root: &Path,
     window: (f64, f64),
@@ -353,12 +353,12 @@ pub fn window(
     Ok(section(&r, landed.len()))
 }
 
-/// `make feature-report`'s line for the feature in `d` under `root`: its every task line, a change inside where git or its tasks
-/// know it at all, `done` its tasks ticked.
-///
-/// # Errors
-///
-/// git's output that is not UTF-8, or a tasks file that cannot be read.
+// `make feature-report`'s line for the feature in `d` under `root`: its every task line, a change inside where git or its tasks
+// know it at all, `done` its tasks ticked.
+//
+// # Errors
+//
+// git's output that is not UTF-8, or a tasks file that cannot be read.
 pub fn feature(root: &Path, d: &Path, done: usize) -> Result<String, Raised> {
     let name = d
         .file_name()

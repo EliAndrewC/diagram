@@ -1,18 +1,18 @@
-//! Python's `html.unescape`, whole (moved from `rust/gate/src/record/money.rs` by feature 449 T86): the guards' reading of a research page and the gate's money check share one table of `CPython`'s entities.
+// Python's `html.unescape`, whole (moved from `rust/gate/src/record/money.rs` by feature 449 T86): the guards' reading of a research page and the gate's money check share one table of `CPython`'s entities.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
-/// `CPython`'s own entity tables, generated once from `html.entities.html5`, `html._invalid_charrefs` and `html._invalid_codepoints`: `html.unescape`, whole.
+// `CPython`'s own entity tables, generated once from `html.entities.html5`, `html._invalid_charrefs` and `html._invalid_codepoints`: `html.unescape`, whole.
 const HTML5: &str = include_str!("../../../gate/crates/record/src/record/html5_entities.tsv");
 
 static ENTITY: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(r"&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
-/// The three tables of `HTML5`, by kind.
+// The three tables of `HTML5`, by kind.
 struct Tables {
     named: HashMap<&'static str, String>,
     replaced: HashMap<u32, String>,
@@ -56,7 +56,7 @@ static TABLES: LazyLock<Tables> = LazyLock::new(|| {
     t
 });
 
-/// One numeric reference, as `html._replace_charref` reads it; a number too long to hold is past the last code point.
+// One numeric reference, as `html._replace_charref` reads it; a number too long to hold is past the last code point.
 fn numeric(body: &str) -> String {
     let digits = body[1..].trim_end_matches(';');
     let parsed = match digits.strip_prefix(['x', 'X']) {
@@ -98,7 +98,7 @@ fn entity(caps: &Captures) -> String {
     format!("&{body}")
 }
 
-/// `text` with its character references decoded, as `html.unescape`.
+// `text` with its character references decoded, as `html.unescape`.
 #[must_use]
 pub fn unescape(text: &str) -> String {
     ENTITY
@@ -106,8 +106,8 @@ pub fn unescape(text: &str) -> String {
         .into_owned()
 }
 
-/// `html.escape(text, quote)`: `&`, `<` and `>`, and with `quote` both quotation marks (moved here by feature 449 T144 from the private
-/// copies in the gate's `bundle::depiction` and `cohort::make_docs`, which the research record's port needs a third time; one implementation).
+// `html.escape(text, quote)`: `&`, `<` and `>`, and with `quote` both quotation marks (moved here by feature 449 T144 from the private
+// copies in the gate's `bundle::depiction` and `cohort::make_docs`, which the research record's port needs a third time; one implementation).
 #[must_use]
 pub fn escape(text: &str, quote: bool) -> String {
     let out = text
@@ -125,14 +125,14 @@ pub fn escape(text: &str, quote: bool) -> String {
 mod tests {
     use super::{escape, unescape};
 
-    /// `CPython`'s `html.escape` on the same text, quoting and not.
+    // `CPython`'s `html.escape` on the same text, quoting and not.
     #[test]
     fn escape_is_html_escape() {
         assert_eq!(escape("a&<b>\"c'", true), "a&amp;&lt;b&gt;&quot;c&#x27;");
         assert_eq!(escape("a&<b>\"c'", false), "a&amp;&lt;b&gt;\"c'");
     }
 
-    /// Each answer is `CPython`'s `html.unescape` on the same text (observed 2026-11-10).
+    // Each answer is `CPython`'s `html.unescape` on the same text (observed 2026-11-10).
     #[test]
     fn entities_are_read_as_html_unescape_reads_them() {
         let cases = [

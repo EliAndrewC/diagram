@@ -1,5 +1,5 @@
-//! The commands' other paths: the coverage, the accept, the counter-only clear with no merge base, a bundle's own files missing, a
-//! triage every claim of which is owed in full, the helpers with nothing to carry.
+// The commands' other paths: the coverage, the accept, the counter-only clear with no merge base, a bundle's own files missing, a
+// triage every claim of which is owed in full, the helpers with nothing to carry.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -24,8 +24,8 @@ fn reply(root: &Path, text: &str) -> String {
     p.to_string_lossy().into_owned()
 }
 
-/// The fixture with its procedure's last section claimed, Python-free: the coverage's and the accept's tree (feature 449 T167 split the
-/// one test of both, over FR-008's tenth of a second, into three on a tree each; none reads what another wrote).
+// The fixture with its procedure's last section claimed, Python-free: the coverage's and the accept's tree (feature 449 T167 split the
+// one test of both, over FR-008's tenth of a second, into three on a tree each; none reads what another wrote).
 fn covered(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = fixture(tag);
     let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
@@ -37,7 +37,7 @@ fn covered(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// [`covered`], every claim recorded, and `GAP` turned DRIFTED.
+// [`covered`], every claim recorded, and `GAP` turned DRIFTED.
 fn accepting(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = covered(tag);
     record_all(&root);
@@ -74,7 +74,7 @@ fn the_coverage_and_the_accept() {
     assert!(got.stdout.starts_with("rust/phases/src/bad.rs:2 b: `broken` has no `<label> - <backing>`\nclaims-coverage: 1 problem(s). The form: a claim is one line"));
 }
 
-/// `make static`'s form check (feature 449 T169): a new crate's unit with no claim is named, with the fix, before the landing.
+// `make static`'s form check (feature 449 T169): a new crate's unit with no claim is named, with the fix, before the landing.
 #[test]
 fn the_rust_form_check_names_a_new_crate_s_unclaimed_unit_and_the_fix() {
     let root = covered("claims-more-form");
@@ -89,7 +89,7 @@ fn the_rust_form_check_names_a_new_crate_s_unclaimed_unit_and_the_fix() {
     put(
         &root,
         "rust/mode_x/src/lib.rs",
-        "//! A new engine crate.\n\npub fn f() {}\n",
+        "// A new engine crate.\n\npub fn f() {}\n",
     );
     // a tooling crate is not walked, so its unit owes nothing
     put(&root, "rust/gate/src/lib.rs", "pub fn g() {}\n");
@@ -186,8 +186,8 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
     ));
 }
 
-/// A recorded tree on `origin/main` whose Rust engine then changed (the Python units the counter-only clear read, and its test, left
-/// with the engine's Python, feature 449 T158; the Rust clear is `counters`' test).
+// A recorded tree on `origin/main` whose Rust engine then changed (the Python units the counter-only clear read, and its test, left
+// with the engine's Python, feature 449 T158; the Rust clear is `counters`' test).
 fn countered(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = fixture(tag);
     // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes` (feature 449 T167)
@@ -231,8 +231,8 @@ fn a_bundle_that_lost_its_files_fails_as_the_python_did() {
     assert!(got.stdout.contains("claims-checked: 0 of 0 recorded"));
 }
 
-/// The second half of the lost files' test, on a tree of its own (feature 449 T167: the two read nothing of each other's, and took over
-/// FR-008's tenth of a second together).
+// The second half of the lost files' test, on a tree of its own (feature 449 T167: the two read nothing of each other's, and took over
+// FR-008's tenth of a second together).
 #[test]
 fn a_bundle_missing_its_blocks_records_and_a_triage_reply_naming_nothing_owes_the_forced() {
     let root = fixture("claims-more-files-blocks");

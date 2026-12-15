@@ -1,13 +1,13 @@
-//! A map's cache entry (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`, Keeps 4 and 5): its artifacts and
-//! its META, which names the engine's id, whether the picture was skipped, the spec's record (its stat and digest), one record an artifact
-//! and the entry's key. Its reads are not in it: they are the read table's rows, which name the map.
-//!
-//! PUBLISHED ATOMICALLY, META LAST: each artifact is renamed into the entry, the meta written to a temporary name, and the meta renamed
-//! into place only after the read table names the map in each of its reads' rows - so a reader sees a whole entry or none, and an entry
-//! that exists has every read it depends on watched. REMOVED DURABLY: the meta first (an entry without one is none), then the rest, then
-//! the directory synced, so a row's new digest is never written over an entry still standing.
-//!
-//! Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
+// A map's cache entry (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`, Keeps 4 and 5): its artifacts and
+// its META, which names the engine's id, whether the picture was skipped, the spec's record (its stat and digest), one record an artifact
+// and the entry's key. Its reads are not in it: they are the read table's rows, which name the map.
+//
+// PUBLISHED ATOMICALLY, META LAST: each artifact is renamed into the entry, the meta written to a temporary name, and the meta renamed
+// into place only after the read table names the map in each of its reads' rows - so a reader sees a whole entry or none, and an entry
+// that exists has every read it depends on watched. REMOVED DURABLY: the meta first (an entry without one is none), then the rest, then
+// the directory synced, so a row's new digest is never written over an entry still standing.
+//
+// Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::{Path, PathBuf};
@@ -16,10 +16,10 @@ use serde_json::{json, Value};
 
 use super::stat::Stat;
 
-/// The meta's file name in an entry.
+// The meta's file name in an entry.
 pub const META: &str = "meta.json";
 
-/// A record of the map's spec: its path from the tree's root, its stat, when it was hashed and its digest.
+// A record of the map's spec: its path from the tree's root, its stat, when it was hashed and its digest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
     pub path: String,
@@ -28,8 +28,8 @@ pub struct Record {
     pub digest: String,
 }
 
-/// An artifact's record: its file name and what its file in the entry was when published - size, mtime and inode, which the map
-/// folder's copy shares (a hard link of it). Its ctime is not held: linking a file moves its ctime, and the folder's link is made after.
+// An artifact's record: its file name and what its file in the entry was when published - size, mtime and inode, which the map
+// folder's copy shares (a hard link of it). Its ctime is not held: linking a file moves its ctime, and the folder's link is made after.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Artifact {
     pub name: String,
@@ -39,7 +39,7 @@ pub struct Artifact {
 }
 
 impl Artifact {
-    /// Whether `stat` is this artifact's file.
+    // Whether `stat` is this artifact's file.
     #[must_use]
     pub fn is(&self, stat: &Stat) -> bool {
         matches!(stat, Stat::Present { size, mtime, ino, .. }
@@ -47,19 +47,19 @@ impl Artifact {
     }
 }
 
-/// An entry's meta.
+// An entry's meta.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Meta {
-    /// The engine's name and its id this entry was drawn by.
+    // The engine's name and its id this entry was drawn by.
     pub engine: String,
     pub engine_id: String,
-    /// Whether the picture was skipped (`DIAGRAM_SKIP_RENDER=1`): such an entry serves only a run that skips it too.
+    // Whether the picture was skipped (`DIAGRAM_SKIP_RENDER=1`): such an entry serves only a run that skips it too.
     pub skip_render: bool,
     pub spec: Record,
     pub artifacts: Vec<Artifact>,
-    /// The entry's identity: the engine id, the switch, the spec's digest, the font set and each read's path and digest, hashed.
+    // The entry's identity: the engine id, the switch, the spec's digest, the font set and each read's path and digest, hashed.
     pub key: String,
-    /// How many reads the engine reported (spec apart).
+    // How many reads the engine reported (spec apart).
     pub reads: usize,
 }
 
@@ -73,7 +73,7 @@ fn stat_of(v: &Value) -> Option<Stat> {
 }
 
 impl Meta {
-    /// The meta as its file holds it.
+    // The meta as its file holds it.
     #[must_use]
     pub fn json(&self) -> String {
         let artifacts: Vec<Value> = self
@@ -90,7 +90,7 @@ impl Meta {
         .to_string()
     }
 
-    /// The meta read from its file's text, or None where it does not read.
+    // The meta read from its file's text, or None where it does not read.
     #[must_use]
     pub fn parse(text: &str) -> Option<Self> {
         let v: Value = serde_json::from_str(text).ok()?;
@@ -125,15 +125,15 @@ impl Meta {
     }
 }
 
-/// `dir` synced, so a rename or removal in it is durable.
+// `dir` synced, so a rename or removal in it is durable.
 fn sync_dir(dir: &Path) -> std::io::Result<()> {
     std::fs::File::open(dir)?.sync_all()
 }
 
-/// `bytes` written at `path` atomically: a temporary file beside it, synced, renamed over it, the directory synced.
-///
-/// # Errors
-/// The file or its directory cannot be written.
+// `bytes` written at `path` atomically: a temporary file beside it, synced, renamed over it, the directory synced.
+//
+// # Errors
+// The file or its directory cannot be written.
 pub fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let dir = path.parent().unwrap_or(Path::new("."));
     std::fs::create_dir_all(dir)?;
@@ -145,7 +145,7 @@ pub fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     sync_dir(dir)
 }
 
-/// A temporary name beside `path`: hidden, this process's.
+// A temporary name beside `path`: hidden, this process's.
 #[must_use]
 pub fn temp_beside(path: &Path) -> PathBuf {
     let name = path
@@ -154,16 +154,16 @@ pub fn temp_beside(path: &Path) -> PathBuf {
     path.with_file_name(format!(".{name}.{}.tmp", std::process::id()))
 }
 
-/// The meta of the entry at `dir`, or None where it has none that reads.
+// The meta of the entry at `dir`, or None where it has none that reads.
 #[must_use]
 pub fn read(dir: &Path) -> Option<Meta> {
     Meta::parse(&std::fs::read_to_string(dir.join(META)).ok()?)
 }
 
-/// The entry at `dir` removed durably: its meta first, then the rest, then its parent synced. Whether one stood there.
-///
-/// # Errors
-/// The meta or the directory cannot be removed.
+// The entry at `dir` removed durably: its meta first, then the rest, then its parent synced. Whether one stood there.
+//
+// # Errors
+// The meta or the directory cannot be removed.
 pub fn remove(dir: &Path) -> std::io::Result<bool> {
     let meta = dir.join(META);
     let stood = meta.exists();
@@ -178,11 +178,11 @@ pub fn remove(dir: &Path) -> std::io::Result<bool> {
     Ok(stood)
 }
 
-/// `from` linked at `to`: a hard link made under a temporary name beside `to` and renamed over it, so a reader of `to` sees the old file or
-/// the new, never none; a copy where the two cannot be linked (another filesystem).
-///
-/// # Errors
-/// Neither a link nor a copy could be made, or the rename failed.
+// `from` linked at `to`: a hard link made under a temporary name beside `to` and renamed over it, so a reader of `to` sees the old file or
+// the new, never none; a copy where the two cannot be linked (another filesystem).
+//
+// # Errors
+// Neither a link nor a copy could be made, or the rename failed.
 pub fn link(from: &Path, to: &Path) -> std::io::Result<()> {
     let tmp = temp_beside(to);
     let _ = std::fs::remove_file(&tmp);
@@ -192,10 +192,10 @@ pub fn link(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::rename(&tmp, to)
 }
 
-/// An artifact's record from its file.
-///
-/// # Errors
-/// The file cannot be read.
+// An artifact's record from its file.
+//
+// # Errors
+// The file cannot be read.
 pub fn artifact(name: &str, path: &Path) -> std::io::Result<Artifact> {
     let m = std::fs::metadata(path)?;
     Ok(Artifact {

@@ -1,5 +1,5 @@
-//! A wave's cost, through `check-wave` against the last wave launched by hand (feature 383 amendment 7, FR-046; feature 449 T76, from
-//! `wave_report.py`): each agent's first request's cache read and write, then the main session's notification wakes and the context they re-read.
+// A wave's cost, through `check-wave` against the last wave launched by hand (feature 383 amendment 7, FR-046; feature 449 T76, from
+// `wave_report.py`): each agent's first request's cache read and write, then the main session's notification wakes and the context they re-read.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -33,7 +33,7 @@ fn number(v: &Value) -> i64 {
     v.as_i64().unwrap_or(0)
 }
 
-/// One agent's first request.
+// One agent's first request.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Row {
     kind: String,
@@ -82,7 +82,7 @@ fn user_text(content: &Value) -> String {
     }
 }
 
-/// The main session's turns a task notification started, each with the context its first request re-read.
+// The main session's turns a task notification started, each with the context its first request re-read.
 fn wakes(main: &Path, ids: Option<&BTreeSet<String>>, start: &str, end: &str) -> Vec<i64> {
     let recs: Vec<Value> = records(main)
         .into_iter()
@@ -120,10 +120,10 @@ fn wakes(main: &Path, ids: Option<&BTreeSet<String>>, start: &str, end: &str) ->
     out
 }
 
-/// A message's launches, by agent type.
+// A message's launches, by agent type.
 type Launches = Vec<(String, Vec<String>)>;
 
-/// The last message before `before` that launched `WAVE_N` or more Agent calls of one type.
+// The last message before `before` that launched `WAVE_N` or more Agent calls of one type.
 fn last_hand_wave(main: &Path, before: &str) -> Option<(String, Vec<String>)> {
     let mut messages: Vec<(String, Launches)> = Vec::new();
     for r in records(main)
@@ -222,7 +222,7 @@ fn modified(p: &Path) -> std::time::SystemTime {
         .unwrap_or(std::time::UNIX_EPOCH)
 }
 
-/// Every other session of the project, newest first.
+// Every other session of the project, newest first.
 fn other_sessions(projects: &Path, main: &Path) -> Vec<PathBuf> {
     let mut all: Vec<PathBuf> = children(projects, |n| n.starts_with("-diagram"))
         .iter()
@@ -323,7 +323,7 @@ fn newest_run(root: &Path) -> Option<PathBuf> {
     runs.filter(|p| p.is_dir()).max_by_key(|p| modified(p))
 }
 
-/// `l7r-gate measure wave-report [--run D] [--root D]`.
+// `l7r-gate measure wave-report [--run D] [--root D]`.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> crate::Reply {
     let flag = |name: &str| {

@@ -1,5 +1,5 @@
-//! 471 T03: a builder's background wait loop the session's Stop names in flight blocks nothing once its builder has reported, and
-//! every wait-loop run that blocked a task, or sat in a wait past its builder's report, is listed with its starter and span.
+// 471 T03: a builder's background wait loop the session's Stop names in flight blocks nothing once its builder has reported, and
+// every wait-loop run that blocked a task, or sat in a wait past its builder's report, is listed with its starter and span.
 
 use std::collections::HashMap;
 
@@ -10,9 +10,9 @@ use super::loops::{table, Loop};
 use super::tests::{at, booked_to, line, post, pre};
 use super::*;
 
-/// The session dispatches builder B (T1), which starts a background wait loop at 00:21 (to 05:00) and stops at `b_stop`; the session
-/// then dispatches builder D (T2) and from 01:00 waits with both the loop and D in flight; D stops at 02:00, the session is woken at
-/// 02:05.
+// The session dispatches builder B (T1), which starts a background wait loop at 00:21 (to 05:00) and stops at `b_stop`; the session
+// then dispatches builder D (T2) and from 01:00 waits with both the loop and D in flight; D stops at 02:00, the session is woken at
+// 02:05.
 fn day(b_stop: &str) -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
     let none = json!({});
     let t2 = json!({"task": "T2"});
@@ -77,8 +77,8 @@ fn wait_block(l: &Ledger, k: &Key) -> f64 {
         .sum()
 }
 
-/// B reported at 00:40: its loop, in flight in the session's wait from 01:00, blocks nothing - the old booking gave T1 the wait's 65 s
-/// as a wait loop because the loop ended last - and D blocks T2 to its stop.
+// B reported at 00:40: its loop, in flight in the session's wait from 01:00, blocks nothing - the old booking gave T1 the wait's 65 s
+// as a wait loop because the loop ended last - and D blocks T2 to its stop.
 #[test]
 fn a_reported_builders_wait_loop_blocks_nothing_and_is_listed_leftover() {
     let (stream, aside, commands) = day("00:40");
@@ -122,7 +122,7 @@ fn a_reported_builders_wait_loop_blocks_nothing_and_is_listed_leftover() {
     assert!(out.contains(row), "{out}");
 }
 
-/// B still working to 03:00: its loop is its own wait in flight, so it blocks the waiter's task as before - listed held.
+// B still working to 03:00: its loop is its own wait in flight, so it blocks the waiter's task as before - listed held.
 #[test]
 fn a_working_builders_wait_loop_blocks_its_waiters_task_and_is_listed_held() {
     let (stream, aside, commands) = day("03:00");
@@ -145,7 +145,7 @@ fn a_working_builders_wait_loop_blocks_its_waiters_task_and_is_listed_held() {
     assert!(out.contains(&row), "{out}");
 }
 
-/// No loop: the section says so; a loop that blocked, then sat past its report, reads both.
+// No loop: the section says so; a loop that blocked, then sat past its report, reads both.
 #[test]
 fn the_section_reads_none_and_both() {
     let mut out = String::new();

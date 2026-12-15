@@ -1,21 +1,21 @@
-//! The GM's quoted words as plain words (479 T03's `flat`, moved here by 479 T26): what `check process-coverage` and
-//! `make coverage-checked` both compare a concern and an anchor by, so a concern one takes the other takes too.
-//!
-//! And a POINTER to his words (484 T53, spec 484 FR-010): the process reviewer notes keep no block of his words, each moved to its
-//! home - a feature's `request.md` or a `docs/gm-rulings` part - with one line left in its place, read by both readers as the block
-//! it points to:
-//!
-//! ```text
-//! The GM's words: `<path from the root>`, "<a heading's text>", from "<the words' opening>".
-//! ```
-//!
-//! [`words`] finds the heading (any level) in that file, then within its section (to the next heading of its level or above) the
-//! first line holding the opening; his words are that line and the lines after it to the `<!-- END SOURCE -->` of the GM block it
-//! stands in (blank lines between his paragraphs kept), or, in no block, the blockquote lines after it (a line opening `>`), or,
-//! where it is no blockquote, its paragraph. A part of the record a pointer cannot find is said so, never guessed. A split
-//! `request.md` is read whole, its `request/` parts where its index lists them (483 T43), so a pointer outlives `make request-split`.
+// The GM's quoted words as plain words (479 T03's `flat`, moved here by 479 T26): what `check process-coverage` and
+// `make coverage-checked` both compare a concern and an anchor by, so a concern one takes the other takes too.
+//
+// And a POINTER to his words (484 T53, spec 484 FR-010): the process reviewer notes keep no block of his words, each moved to its
+// home - a feature's `request.md` or a `docs/gm-rulings` part - with one line left in its place, read by both readers as the block
+// it points to:
+//
+// ```text
+// The GM's words: `<path from the root>`, "<a heading's text>", from "<the words' opening>".
+// ```
+//
+// [`words`] finds the heading (any level) in that file, then within its section (to the next heading of its level or above) the
+// first line holding the opening; his words are that line and the lines after it to the `<!-- END SOURCE -->` of the GM block it
+// stands in (blank lines between his paragraphs kept), or, in no block, the blockquote lines after it (a line opening `>`), or,
+// where it is no blockquote, its paragraph. A part of the record a pointer cannot find is said so, never guessed. A split
+// `request.md` is read whole, its `request/` parts where its index lists them (483 T43), so a pointer outlives `make request-split`.
 
-/// `text` as words: each line's blockquote marks dropped, every run of whitespace one space.
+// `text` as words: each line's blockquote marks dropped, every run of whitespace one space.
 #[must_use]
 pub fn flat(text: &str) -> String {
     text.lines()
@@ -27,21 +27,21 @@ pub fn flat(text: &str) -> String {
         .join(" ")
 }
 
-/// A pointer line's opening, before the file's path.
+// A pointer line's opening, before the file's path.
 pub const POINTER: &str = "The GM's words: `";
 
-/// Where a pointer line says the GM's words stand.
+// Where a pointer line says the GM's words stand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Pointer<'a> {
-    /// The file, from the root.
+    // The file, from the root.
     pub path: &'a str,
-    /// The text of the heading his words stand under.
+    // The text of the heading his words stand under.
     pub heading: &'a str,
-    /// The words' opening, on their first line.
+    // The words' opening, on their first line.
     pub opening: &'a str,
 }
 
-/// The pointer a line writes, where it is one.
+// The pointer a line writes, where it is one.
 #[must_use]
 pub fn pointer(line: &str) -> Option<Pointer<'_>> {
     let rest = line.trim().strip_prefix(POINTER)?;
@@ -55,17 +55,17 @@ pub fn pointer(line: &str) -> Option<Pointer<'_>> {
     })
 }
 
-/// A heading's level and text.
+// A heading's level and text.
 fn heading(line: &str) -> Option<(usize, &str)> {
     let level = line.len() - line.trim_start_matches('#').len();
     let text = line[level..].strip_prefix(' ')?;
     (level > 0).then_some((level, text.trim()))
 }
 
-/// A split `request.md`'s `text` (483 T43) read whole as `make request-split` left it: the index to its end mark, each part its
-/// index lists (`` - `request/<nn>-<slug>.md` ``, beside `path`) in order, then what was appended after the end mark - so a pointer
-/// naming a heading that moved into a part still finds it, as the plan lint's GM-quote rules read the parts
-/// (`l7r_shared::speckit::archive::request::full_with`); none where `text` is no split request.
+// A split `request.md`'s `text` (483 T43) read whole as `make request-split` left it: the index to its end mark, each part its
+// index lists (`` - `request/<nn>-<slug>.md` ``, beside `path`) in order, then what was appended after the end mark - so a pointer
+// naming a heading that moved into a part still finds it, as the plan lint's GM-quote rules read the parts
+// (`l7r_shared::speckit::archive::request::full_with`); none where `text` is no split request.
 fn unsplit(
     path: &str,
     text: &str,
@@ -103,12 +103,12 @@ fn unsplit(
     Ok(Some(whole))
 }
 
-/// The GM's words `at` points to, their lines as the file writes them, `read` a file's text by its path from the root; or why there
-/// are none.
-///
-/// # Errors
-///
-/// Where the file (or a part its split request's index lists) cannot be read, holds no such heading, or no line of its section holds the opening.
+// The GM's words `at` points to, their lines as the file writes them, `read` a file's text by its path from the root; or why there
+// are none.
+//
+// # Errors
+//
+// Where the file (or a part its split request's index lists) cannot be read, holds no such heading, or no line of its section holds the opening.
 pub fn words(at: &Pointer<'_>, read: &dyn Fn(&str) -> Option<String>) -> Result<String, String> {
     let Some(text) = read(at.path) else {
         return Err(format!("{} cannot be read", at.path));
@@ -170,7 +170,7 @@ pub fn words(at: &Pointer<'_>, read: &dyn Fn(&str) -> Option<String>) -> Result<
     Ok(lines[first..last].join("\n"))
 }
 
-/// The GM's words as the block the notes once held them in.
+// The GM's words as the block the notes once held them in.
 #[must_use]
 pub fn block(words: &str) -> String {
     format!("<!-- SOURCE: GM NOTES -->\n{words}\n<!-- END SOURCE -->")

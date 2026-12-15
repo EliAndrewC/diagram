@@ -1,4 +1,4 @@
-//! The absence note's words (feature 449 T144; expected values `absence.py`'s).
+// The absence note's words (feature 449 T144; expected values `absence.py`'s).
 
 use super::{render, unrender, LEAD, MARKER};
 

@@ -1,23 +1,23 @@
-//! THE DONE ROWS A LANDING WROTE IN THE CLONE, FILED WITH IT (477 T262): a landing that settles the round arbiter's tooling fix whose
-//! home feature `make file-staged` held back writes the fix's done row to the clone's own `specs/<home>/arbiter.jsonl` (477 T254,
-//! `reviews::closing::landing::held_homes`), since the landing's tree has no such directory; step 2 left that log uncommitted as
-//! another agent's draft, so the hold the row lifts stood until the session remembered to commit it by hand. A changed
-//! `specs/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row (`fix_of`
-//! named, `status` `done`) - what a landing's or a hand tick's settling wrote (`settle_landing`, `settle_ticked`, gone with
-//! 486 T16), and `make arbiter-fix-done LANDING=` of a ticked task still writes (477 T250); a log with any other change, a
-//! ruling's own line among them, is left and named.
+// THE DONE ROWS A LANDING WROTE IN THE CLONE, FILED WITH IT (477 T262): a landing that settles the round arbiter's tooling fix whose
+// home feature `make file-staged` held back writes the fix's done row to the clone's own `specs/<home>/arbiter.jsonl` (477 T254,
+// `reviews::closing::landing::held_homes`), since the landing's tree has no such directory; step 2 left that log uncommitted as
+// another agent's draft, so the hold the row lifts stood until the session remembered to commit it by hand. A changed
+// `specs/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row (`fix_of`
+// named, `status` `done`) - what a landing's or a hand tick's settling wrote (`settle_landing`, `settle_ticked`, gone with
+// 486 T16), and `make arbiter-fix-done LANDING=` of a ticked task still writes (477 T250); a log with any other change, a
+// ruling's own line among them, is left and named.
 
 use std::path::Path;
 
 use super::super::unfinished::git;
 
-/// Whether `line` is a done row: a JSON object naming the fix it settles (`fix_of`) and `status` `done`.
+// Whether `line` is a done row: a JSON object naming the fix it settles (`fix_of`) and `status` `done`.
 fn done_row(line: &str) -> bool {
     serde_json::from_str::<serde_json::Value>(line)
         .is_ok_and(|v| v["status"] == "done" && v["fix_of"].is_string())
 }
 
-/// Whether the clone's changed `path` is a feature's arbiter.jsonl whose only change from HEAD is done rows appended.
+// Whether the clone's changed `path` is a feature's arbiter.jsonl whose only change from HEAD is done rows appended.
 pub(super) fn settled_s(tree: &Path, path: &str) -> Result<bool, String> {
     let mut parts = path.split('/');
     let (Some("specs"), Some(_), Some("arbiter.jsonl"), None) =
@@ -55,8 +55,8 @@ mod tests {
         assert!(!done_row("not json"));
     }
 
-    /// Each ground on which a changed path is no settling's: not a feature's own arbiter.jsonl, deleted, new to HEAD, rewritten,
-    /// unchanged, or a line appended that is no done row; and the one that is, a row laid after a last line with no newline.
+    // Each ground on which a changed path is no settling's: not a feature's own arbiter.jsonl, deleted, new to HEAD, rewritten,
+    // unchanged, or a line appended that is no done row; and the one that is, a row laid after a last line with no newline.
     #[test]
     fn a_log_is_a_settling_s_only_where_done_rows_alone_are_appended() {
         let dir = TempDir::new("done-rows-grounds");

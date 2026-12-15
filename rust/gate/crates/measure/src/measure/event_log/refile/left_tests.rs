@@ -1,8 +1,8 @@
-//! The lines 471 T23's rules still left (471 T25; `make events-refile DRY=1` on the mirror's logs, 2026-12-03: 504 lines): the
-//! taking of main's repairs, whose entries name no feature (r104, r106, r145, r170: 53 lines); a fix-up's brief naming its repair
-//! (`Fix-up r154 for lane-104`); a later line whose brief names a feature that has its task and its log's lacks (`Build 474 T24`
-//! in 475's log, and its own dispatches of agents whose briefs name none); a bare id several features have that the dispatch's prompt names with its feature (`Carry out the T144 ledger
-//! ruling`, its prompt `ask:463-t144-land-ledger`: 231 lines in `_unassigned`); and a repair's own lines already in its feature's log.
+// The lines 471 T23's rules still left (471 T25; `make events-refile DRY=1` on the mirror's logs, 2026-12-03: 504 lines): the
+// taking of main's repairs, whose entries name no feature (r104, r106, r145, r170: 53 lines); a fix-up's brief naming its repair
+// (`Fix-up r154 for lane-104`); a later line whose brief names a feature that has its task and its log's lacks (`Build 474 T24`
+// in 475's log, and its own dispatches of agents whose briefs name none); a bare id several features have that the dispatch's prompt names with its feature (`Carry out the T144 ledger
+// ruling`, its prompt `ask:463-t144-land-ledger`: 231 lines in `_unassigned`); and a repair's own lines already in its feature's log.
 
 use std::path::Path;
 
@@ -30,7 +30,7 @@ fn rows(path: &Path) -> Vec<String> {
         .collect()
 }
 
-/// A line written after 451 T56's writer, of agent `by` (none: the main session's), booked to `task`; `extra` its other fields.
+// A line written after 451 T56's writer, of agent `by` (none: the main session's), booked to `task`; `extra` its other fields.
 fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
     let by = if by.is_empty() {
         String::new()
@@ -172,9 +172,9 @@ fn the_lines_t23_left_are_placed_once() {
     assert!(again.contains("refile: 0 lines moved\n"), "{again}");
 }
 
-/// 471 T25's dispatcher rule where its builder's brief names its feature by a bare number alone (`Audit for feature 474`): that
-/// number counts for a feature some task-start worked or, since 471 T26, for one that has the line's task - with none started the
-/// dispatch booked to 474's T24 moves there, and one booked to T03, which 474 lacks, stays; with 474's started the same.
+// 471 T25's dispatcher rule where its builder's brief names its feature by a bare number alone (`Audit for feature 474`): that
+// number counts for a feature some task-start worked or, since 471 T26, for one that has the line's task - with none started the
+// dispatch booked to 474's T24 moves there, and one booked to T03, which 474 lacks, stays; with 474's started the same.
 #[test]
 fn a_dispatchers_bare_number_counts_for_a_worked_feature_or_one_with_the_task() {
     let d = crate::checks::scratch("measure-refile-left-bare");

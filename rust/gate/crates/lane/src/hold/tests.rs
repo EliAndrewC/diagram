@@ -1,6 +1,6 @@
-//! The lane's hold (feature 461 T152) on scratch repositories: the hold recorded with its reason and holder and its line of the log;
-//! a hand-in under it queued with one line and no runner, `make lane-start` refused, a runner coming up or between batches ended;
-//! `make lane` showing it first; `make lane-wait` calling nothing of it a fault; the release starting the runner where work waits.
+// The lane's hold (feature 461 T152) on scratch repositories: the hold recorded with its reason and holder and its line of the log;
+// a hand-in under it queued with one line and no runner, `make lane-start` refused, a runner coming up or between batches ended;
+// `make lane` showing it first; `make lane-wait` calling nothing of it a fault; the release starting the runner where work waits.
 
 use std::cell::Cell;
 use std::collections::BTreeSet;
@@ -15,10 +15,10 @@ use super::{hold, now, queued, refusal, release, standing, status_line};
 use crate::log;
 use crate::runner::{self, Run, HELD};
 
-/// 2026-11-28T19:00:00Z in seconds since the epoch.
+// 2026-11-28T19:00:00Z in seconds since the epoch.
 const AT: f64 = 1_795_892_400.0;
 
-/// A stand-in for `l7r-gate`, as the runner's tests': it takes the lock, writes its pid there and sleeps holding it.
+// A stand-in for `l7r-gate`, as the runner's tests': it takes the lock, writes its pid there and sleeps holding it.
 fn fake_exe(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-l7r-gate");
     l7r_gate_core::write_executable(
@@ -42,7 +42,7 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A hand-in of `sha` on the pool's log with its done ref, as `make builder-done` leaves one.
+// A hand-in of `sha` on the pool's log with its done ref, as `make builder-done` leaves one.
 pub(super) fn hand_in(root: &Path, sha: &str) {
     git(root, &["update-ref", "refs/l7r/done/461-T12", sha]);
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
@@ -264,8 +264,8 @@ fn under_a_hold_a_hand_in_queues_with_one_line_and_a_start_is_refused() {
     assert_eq!(runner::stop(&common, true, 5.0).code, 0);
 }
 
-/// A hold placed while the start builds: the launcher's build (which here places the hold, as a hand landing would meanwhile) is
-/// followed by no spawn.
+// A hold placed while the start builds: the launcher's build (which here places the hold, as a hand landing would meanwhile) is
+// followed by no spawn.
 #[test]
 fn a_hold_placed_while_the_start_builds_gets_no_runner() {
     let dir = repo("lane-hold-build");

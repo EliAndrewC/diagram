@@ -1,27 +1,27 @@
-//! The free ground (feature 444 T30): the seating's window painted once on a raster of cells - every no-build ring filled, every
-//! watercourse's keep-out strip painted, the ground behind the paddy's facing chords - so a seat on ground a cell refuses is refused
-//! by one lookup, and a rectangle by nine. The raster is the union of the members: nothing is unioned as a shape.
-//!
-//! Research:
-//!     the free ground - NONE: the seating's machinery; each member's rule is claimed where the stage gathers it
+// The free ground (feature 444 T30): the seating's window painted once on a raster of cells - every no-build ring filled, every
+// watercourse's keep-out strip painted, the ground behind the paddy's facing chords - so a seat on ground a cell refuses is refused
+// by one lookup, and a rectangle by nine. The raster is the union of the members: nothing is unioned as a shape.
+//
+// Research:
+//     the free ground - NONE: the seating's machinery; each member's rule is claimed where the stage gathers it
 
 use super::Counts;
 use crate::field::fan::Pt;
 
-/// The raster's cell (feet): under half the narrowest gap a homestead leaves, so a gap of free ground holds two cells.
-///
-/// Research:
-///     the free ground's cell - NONE: a raster's grain, under half the 18 ft narrowest gap a homestead leaves
+// The raster's cell (feet): under half the narrowest gap a homestead leaves, so a gap of free ground holds two cells.
+//
+// Research:
+//     the free ground's cell - NONE: a raster's grain, under half the 18 ft narrowest gap a homestead leaves
 pub const CELL: f64 = 8.0;
 
-/// How far the taken ground is grown before the reach is flooded over it (feet): a lane's room, so a sliver of free ground no lane
-/// can pass reaches nothing beyond it.
-///
-/// Research:
-///     a lane's room - NONE: the seat region's flood (`region.py` `LaneGround`) reads the taken cells grown by one free-ground cell, about a corridor's half-width - 8
+// How far the taken ground is grown before the reach is flooded over it (feet): a lane's room, so a sliver of free ground no lane
+// can pass reaches nothing beyond it.
+//
+// Research:
+//     a lane's room - NONE: the seat region's flood (`region.py` `LaneGround`) reads the taken cells grown by one free-ground cell, about a corridor's half-width - 8
 pub const LANE_GROW_FT: f64 = 8.0;
 
-/// A window of the canvas painted on cells of `CELL` feet: a cell is taken where its center lies in a member.
+// A window of the canvas painted on cells of `CELL` feet: a cell is taken where its center lies in a member.
 #[derive(Clone)]
 pub struct Ground {
     x0: f64,
@@ -33,7 +33,7 @@ pub struct Ground {
 }
 
 impl Ground {
-    /// A clear window from `lo` to `hi`, snapped outward to whole cells.
+    // A clear window from `lo` to `hi`, snapped outward to whole cells.
     #[must_use]
     #[expect(
         clippy::cast_possible_truncation,
@@ -55,8 +55,8 @@ impl Ground {
         }
     }
 
-    /// A window from `x0, y0`, `nx` cells to a row of `cell` feet, its cells `taken` - row by row - taken, not snapped: the raster
-    /// the door hands over at another raster's own cells; None where the flags are not one a cell.
+    // A window from `x0, y0`, `nx` cells to a row of `cell` feet, its cells `taken` - row by row - taken, not snapped: the raster
+    // the door hands over at another raster's own cells; None where the flags are not one a cell.
     #[must_use]
     pub fn from_cells(origin: Pt, cell: f64, nx: usize, taken: Vec<bool>) -> Option<Self> {
         let ny = taken.len().checked_div(nx)?;
@@ -70,7 +70,7 @@ impl Ground {
         })
     }
 
-    /// The center of cell (i, j).
+    // The center of cell (i, j).
     #[expect(clippy::cast_precision_loss, reason = "cell indices of a few hundred")]
     fn center(&self, i: usize, j: usize) -> Pt {
         (
@@ -79,7 +79,7 @@ impl Ground {
         )
     }
 
-    /// The cell holding `p`, or None outside the window.
+    // The cell holding `p`, or None outside the window.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -91,13 +91,13 @@ impl Ground {
             .then_some((fi as usize, fj as usize))
     }
 
-    /// Whether `p` lies on taken ground; outside the window, None (the window's owner decides it).
+    // Whether `p` lies on taken ground; outside the window, None (the window's owner decides it).
     #[must_use]
     pub fn taken_at(&self, p: Pt) -> Option<bool> {
         self.cell_of(p).map(|(i, j)| self.taken[j * self.nx + i])
     }
 
-    /// The rows of cells whose centers lie between `ya` and `yb`, clipped to the window.
+    // The rows of cells whose centers lie between `ya` and `yb`, clipped to the window.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -109,8 +109,8 @@ impl Ground {
         lo.min(self.ny)..hi.min(self.ny)
     }
 
-    /// Fill the cells whose centers lie inside `ring` (even-odd, by scanlines through the cell centers): each edge stepped
-    /// through the rows it spans, the spans between its crossings filled.
+    // Fill the cells whose centers lie inside `ring` (even-odd, by scanlines through the cell centers): each edge stepped
+    // through the rows it spans, the spans between its crossings filled.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -147,7 +147,7 @@ impl Ground {
         }
     }
 
-    /// Paint the cells whose centers lie within `r` of the segment from `a` to `b` (a watercourse's keep-out strip).
+    // Paint the cells whose centers lie within `r` of the segment from `a` to `b` (a watercourse's keep-out strip).
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -168,8 +168,8 @@ impl Ground {
         }
     }
 
-    /// Whether a rectangle (its corners `lo`, `hi`) is refused: any of its nine points - the corners, the edges' midpoints and the
-    /// center - on taken ground. A point outside the window is asked of `beyond`.
+    // Whether a rectangle (its corners `lo`, `hi`) is refused: any of its nine points - the corners, the edges' midpoints and the
+    // center - on taken ground. A point outside the window is asked of `beyond`.
     pub fn rect_refused(
         &self,
         lo: Pt,
@@ -187,8 +187,8 @@ impl Ground {
             })
     }
 
-    /// The taken cells grown by `LANE_GROW_FT` on every side (a square of cells, by a row pass then a column pass, each a running
-    /// count read at the window's two ends): ground a lane cannot pass at its width is not free to the reach.
+    // The taken cells grown by `LANE_GROW_FT` on every side (a square of cells, by a row pass then a column pass, each a running
+    // count read at the window's two ends): ground a lane cannot pass at its width is not free to the reach.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -220,11 +220,11 @@ impl Ground {
         out
     }
 
-    /// The reach over the seating's WINDOW alone (`boundary.seating_window`, a cost window, never an answer - feature 318): the
-    /// ground cropped to the window grown by a lane's room on every side (so the lane-blocked ground at its edges is the canvas's),
-    /// flooded from `seeds` and from every free cell on the window's inner edges - where a way can run on to the rest of the
-    /// canvas - and a box reaching out of it touches the reach (`Reach::touches`). The whole canvas flooded after every household
-    /// was most of the stage's counted work (the work-budget run of 2026-11-05: 792 million of the reach's cells at 40).
+    // The reach over the seating's WINDOW alone (`boundary.seating_window`, a cost window, never an answer - feature 318): the
+    // ground cropped to the window grown by a lane's room on every side (so the lane-blocked ground at its edges is the canvas's),
+    // flooded from `seeds` and from every free cell on the window's inner edges - where a way can run on to the rest of the
+    // canvas - and a box reaching out of it touches the reach (`Reach::touches`). The whole canvas flooded after every household
+    // was most of the stage's counted work (the work-budget run of 2026-11-05: 792 million of the reach's cells at 40).
     #[must_use]
     #[expect(
         clippy::cast_possible_truncation,
@@ -273,16 +273,16 @@ impl Ground {
         reach
     }
 
-    /// The free cells joined to any of `seeds` through free cells, 4-connected, the taken ground grown by a lane's room first
-    /// (`lane_blocked`): every cell labeled in one pass reading its west and north neighbors (union-find over the labels), the seeds'
-    /// labels kept - nothing changes the free ground while the houses are seated (no way stands, no house is painted: 0246), so the
-    /// reach is labeled once.
+    // The free cells joined to any of `seeds` through free cells, 4-connected, the taken ground grown by a lane's room first
+    // (`lane_blocked`): every cell labeled in one pass reading its west and north neighbors (union-find over the labels), the seeds'
+    // labels kept - nothing changes the free ground while the houses are seated (no way stands, no house is painted: 0246), so the
+    // reach is labeled once.
     #[must_use]
     pub fn reach(&self, seeds: &[Pt], tests: &mut Counts) -> Reach {
         self.flood(seeds, tests)
     }
 
-    /// The free cells joined to any of `seeds` through free cells, the taken ground grown by a lane's room first (`lane_blocked`).
+    // The free cells joined to any of `seeds` through free cells, the taken ground grown by a lane's room first (`lane_blocked`).
     fn flood(&self, seeds: &[Pt], tests: &mut Counts) -> Reach {
         let n = self.nx * self.ny;
         let blocked = self.lane_blocked(&self.taken, tests);
@@ -330,7 +330,7 @@ impl Ground {
     }
 }
 
-/// The root of `k`'s label in the union-find, halving the path as it climbs.
+// The root of `k`'s label in the union-find, halving the path as it climbs.
 fn root(parent: &mut [usize], mut k: usize) -> usize {
     while parent[k] != k {
         parent[k] = parent[parent[k]];
@@ -339,9 +339,9 @@ fn root(parent: &mut [usize], mut k: usize) -> usize {
     k
 }
 
-/// The reach: which cells of the free ground a way from the way out's anchor can come to.
+// The reach: which cells of the free ground a way from the way out's anchor can come to.
 pub struct Reach {
-    /// Which of its sides (west, north, east, south) the canvas runs on past - a box reaching past one touches the reach.
+    // Which of its sides (west, north, east, south) the canvas runs on past - a box reaching past one touches the reach.
     open: (bool, bool, bool, bool),
     x0: f64,
     y0: f64,
@@ -352,7 +352,7 @@ pub struct Reach {
 }
 
 impl Reach {
-    /// Whether a box (its corners `lo`, `hi`) touches a reached cell: the cells it covers, clipped to the window.
+    // Whether a box (its corners `lo`, `hi`) touches a reached cell: the cells it covers, clipped to the window.
     #[must_use]
     #[expect(
         clippy::cast_possible_truncation,

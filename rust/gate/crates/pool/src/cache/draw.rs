@@ -1,13 +1,13 @@
-//! ONE MAP KEYED, AND DRAWN ON A MISS (feature 449 T221, the derivation's `key:` and `miss:` steps).
-//!
-//! The key: the entry's meta read, its engine id and picture switch compared with the run's, its spec held by its record (stat, or digest
-//! on a moved stat), each artifact in the map's folder held by its record and linked back from the entry where it is not there - a HIT when
-//! all held, the reads having been held by the table. A miss: the old entry removed, the spec hashed, the filesystem's clock taken, the
-//! engine run into a staging folder, its reported reads held by the racy-file rule against that start, hashed, the key folded, each
-//! artifact renamed into the entry and linked into the map's folder, the map added to its reads' rows, its meta written under a temporary
-//! name the run renames after the table.
-//!
-//! Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
+// ONE MAP KEYED, AND DRAWN ON A MISS (feature 449 T221, the derivation's `key:` and `miss:` steps).
+//
+// The key: the entry's meta read, its engine id and picture switch compared with the run's, its spec held by its record (stat, or digest
+// on a moved stat), each artifact in the map's folder held by its record and linked back from the entry where it is not there - a HIT when
+// all held, the reads having been held by the table. A miss: the old entry removed, the spec hashed, the filesystem's clock taken, the
+// engine run into a staging folder, its reported reads held by the racy-file rule against that start, hashed, the key folded, each
+// artifact renamed into the entry and linked into the map's folder, the map added to its reads' rows, its meta written under a temporary
+// name the run renames after the table.
+//
+// Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -20,10 +20,10 @@ use super::stat::{self, Stat};
 use super::{at, digest, map_id, rel, spec_of, Outcome, Run, Verdict, STAGING};
 use crate::walk::{Kind, Map, LIVE};
 
-/// The marker whose mtime is the engine's start, in the staging folder.
+// The marker whose mtime is the engine's start, in the staging folder.
 const START: &str = ".engine-start";
 
-/// The artifacts a kind owes: each a file name's ending, the picture's only where it is drawn.
+// The artifacts a kind owes: each a file name's ending, the picture's only where it is drawn.
 fn owed(m: &Map, skip_render: bool) -> Vec<String> {
     let n = &m.name;
     let mut out = match m.kind {
@@ -37,8 +37,8 @@ fn owed(m: &Map, skip_render: bool) -> Vec<String> {
     out
 }
 
-/// The nearest directory above `path` that stands, and whether it settled before `t0`: a file gone or never there was looked for in a
-/// directory that did not change while the engine ran.
+// The nearest directory above `path` that stands, and whether it settled before `t0`: a file gone or never there was looked for in a
+// directory that did not change while the engine ran.
 fn absence_settled(path: &Path, t0: i128) -> bool {
     path.ancestors()
         .skip(1)
@@ -47,7 +47,7 @@ fn absence_settled(path: &Path, t0: i128) -> bool {
         .is_none_or(|s| s.settled_before(t0))
 }
 
-/// The files the engine wrote in the staging folder: every one but the start marker and the hamlet's copy of its spec, by name.
+// The files the engine wrote in the staging folder: every one but the start marker and the hamlet's copy of its spec, by name.
 fn staged(staging: &Path, staged_spec: &Path) -> std::io::Result<Vec<String>> {
     let mut out: Vec<String> = std::fs::read_dir(staging)?
         .flatten()
@@ -59,7 +59,7 @@ fn staged(staging: &Path, staged_spec: &Path) -> std::io::Result<Vec<String>> {
 }
 
 impl Run<'_> {
-    /// One map: frozen, failed, cached, or drawn.
+    // One map: frozen, failed, cached, or drawn.
     pub(super) fn map(&mut self, m: &Map) -> Result<Outcome, String> {
         let outcome = |verdict, said: String| Outcome {
             map: m.rel(),
@@ -95,7 +95,7 @@ impl Run<'_> {
         }
     }
 
-    /// Why the map's entry cannot serve it, or None: a HIT.
+    // Why the map's entry cannot serve it, or None: a HIT.
     fn check(&mut self, m: &Map, id: &str) -> Result<Option<String>, String> {
         let key = map_id(m);
         if let Some(why) = self.removed.get(&key) {
@@ -154,7 +154,7 @@ impl Run<'_> {
         Ok(None)
     }
 
-    /// The map drawn into a staging folder and, where nothing it read moved while it ran, published: its verdict and its engine's words.
+    // The map drawn into a staging folder and, where nothing it read moved while it ran, published: its verdict and its engine's words.
     fn draw(
         &mut self,
         m: &Map,
@@ -179,7 +179,7 @@ impl Run<'_> {
         drawn
     }
 
-    /// [`Run::draw`]'s work, its staging folder made.
+    // [`Run::draw`]'s work, its staging folder made.
     fn drawn(
         &mut self,
         m: &Map,
@@ -284,9 +284,9 @@ impl Run<'_> {
         Ok((Verdict::Regenerated(why), said))
     }
 
-    /// The reads the engine reported (the spec apart), each stat-ed and its digest taken - a held row's where its stat stands, else the
-    /// file's - and the first that may have changed while the engine ran (the racy-file rule against `t0`, the engine's start), or one the
-    /// table cannot hold.
+    // The reads the engine reported (the spec apart), each stat-ed and its digest taken - a held row's where its stat stands, else the
+    // file's - and the first that may have changed while the engine ran (the racy-file rule against `t0`, the engine's start), or one the
+    // table cannot hold.
     fn reported(
         &mut self,
         reply: &Value,
@@ -336,8 +336,8 @@ impl Run<'_> {
         (reads, unsettled)
     }
 
-    /// The drawn map published: its key folded, each artifact renamed into the entry and linked into the map's folder, its reads' rows
-    /// keeping it, its meta written under a temporary name the run renames after the table.
+    // The drawn map published: its key folded, each artifact renamed into the entry and linked into the map's folder, its reads' rows
+    // keeping it, its meta written under a temporary name the run renames after the table.
     #[expect(
         clippy::too_many_arguments,
         reason = "the draw's pieces, each named where it was made"

@@ -5232,6 +5232,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-15",
    "declared": "spec-fidelity"
+  },
+  "### T580 (477 T576's filed sweep: the GM 2026-12-15, plain `//` everywhere, \"don't hold off\")": {
+   "sha256": "5ed7b0064922a312b3d3ccffaaf46201716a972fbf46b25c2fd307eb9c8cf653",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
+  },
+  "### T580 Approach (checklist part A)": {
+   "sha256": "04e1517ae9b55f0e70b1c28975e4f25a038b805bde1781f56690f65e4cdd3c6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-15",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -20942,6 +20954,91 @@
      "summary": "Red-first test the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree in r521's shape plus heal::tests pinning repair_of, repair_closed, holder match and free_closed",
      "class": "within",
      "why": "Tests that fail only when the requested release is absent enforce the request (GM 2026-09-20)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-15",
+   "blocks": [
+    "### T580 (477 T576's filed sweep: the GM 2026-12-15, plain `//` everywhere, \"don't hold off\")",
+    "### T580 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "sweep",
+     "summary": "Run make comment-form-fix ALL=1 over every .rs under rust/ in one landing (2,905 of 2,921 files rewritten to //).",
+     "class": "within",
+     "why": "This is the GM's 'one comment form, plain // everywhere' and 'don't hold off' (2026-12-15) done whole and at once. The scope is .rs under rust/. The bundle does not show that no Rust lives outside rust/; it is the task line's scope and is where this project keeps its Rust. That premise is noted, not measured here."
+    },
+    {
+     "id": "rekey",
+     "summary": "Re-key the process claims (claims-index.json) against HEAD before any reader changes. Carry a row only where its code was HEAD's own unit and the texts match once the marker is read as //. Leave the 111 rows already owed as they stood. Owed lists byte-identical before and after.",
+     "class": "within",
+     "why": "This makes sure the sweep, a form-only change the GM asked for, does not invent process-drift work. It changes nothing he asked for. Leaving the 111 already-owed rows untouched keeps the sweep from clearing debt it did not cause, which is neutral to the request."
+    },
+    {
+     "id": "refs",
+     "summary": "make process-refs for the 6 refs.json that quote a ///|//! citation (task line said 5; the grep found 6).",
+     "class": "within",
+     "why": "It follows from rewriting the cited lines. The count was corrected by a stated grep."
+    },
+    {
+     "id": "fixtures-rewritten",
+     "summary": "Rewrite to // the test fixtures whose old form was incidental (claims, checks, task, reviews, arbiter, land, lane, plan, hooks shell tests, rust-tooling.md row). Give module headers the blank line the single-form reading needs.",
+     "class": "within",
+     "why": "This carries 'everywhere' into tests, hooks and docs, and goes further than the task line."
+    },
+    {
+     "id": "kept-path-strings",
+     "summary": "Keep path strings such as '///a' as they are.",
+     "class": "within",
+     "why": "These are path data, not comments. The comment form does not reach them."
+    },
+    {
+     "id": "kept-check-and-handin-fixtures",
+     "summary": "Keep the comment-form check's and the hand-in's fixtures in the old form.",
+     "class": "narrowing",
+     "why": "The check that enforces one form must have red fixtures that hold the forbidden form. The hand-in that converts or conflicts on old-form lines must be tested on them. Rewritten to //, they would have nothing left to test. So the general rule cannot apply to them, and keeping them serves the GM's request because they enforce it.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "kept-lexers-and-their-tests",
+     "summary": "Keep the Rust lexers' reading of doc comments as doc comments, with their tests: core codeid, rustc comments.rs and kept/code, tree stamp.rs and delta. Keep rustc's test trees whose //! x -> //! y edit stands for a code change (10 tests red when rewritten).",
+     "class": "narrowing",
+     "why": "The GM's own words make removing parsers conditional ('if the //! parsers are a real cost ... get rid of them'). The plan does remove the parsers of the PROJECT's own form (comment_form's //! arms, settings, found, units, builder_done/delta, doctest.rs). What stays is these tools reading the Rust LANGUAGE, which still defines /// and //! as doc attributes. If a lexer read /// as a plain comment, an edit to one in a builder's tree before the check refuses it would be keyed as comment-only and skip a rebuild that rustc does see, a wrong outcome. The comment-form check also has to recognize /// to refuse it. The rustc test trees pin that kept rule: they went red when rewritten, which shows they test the doc-comment-is-code reading, not just any code edit. Taken one class at a time: the lexers are LEGITIMATE (removing them would put a defect into a tool that is kept), and the tests that pin them are LEGITIMATE with them.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "cite-reader-kept",
+     "summary": "Keep cite.rs's //[/!]? citation reader rather than narrowing it to //.",
+     "class": "narrowing",
+     "why": "It is an optional two-character group in a pattern, not a second way the project writes comments. Dropping it would make a /// citation that got past the check go silently unread instead of read, a wrong outcome (a cited rule that disappears). The GM made removal conditional on a real cost, and there is none here. Removing it would defeat the purpose of the claims tooling at no gain to the request's purpose of one way of doing things.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "dead-branches-and-doctest",
+     "summary": "Remove the //! arms and filters now dead (core::comment_form text/module_header/item_doc, settings, found, units, builder_done/delta), and rustc/doctest.rs whole with its callers, its tests rewritten to say no doc pass runs.",
+     "class": "within",
+     "why": "This is the GM's 'get rid of them' for the project-form parsers, plus 477 T574's removal of the doc-test step ('please do all 3 of those')."
+    },
+    {
+     "id": "launcher-cap",
+     "summary": "Past L7R_GATE_BUILD_CAP (100,000 bytes, labeled a guess) l7r-gate.sh collapses the dirty-file build id to one entry (count plus digest) so exec stays under Linux's 128 KiB limit. Answers such a build records are read as mixed at a landing. A suite case pins it.",
+     "class": "within",
+     "why": "This is an addition, not a narrowing. It is a defect fix found by the sweep: every gate command failed with exit 126 on the swept tree. The GM's 2026-12-13 'If there is a required fix that must be made before moving forward then why should I ever need to approve it?!' and fix-as-we-go cover it, and without it the requested sweep cannot be gated or landed. The cap is a stated guess. Reading a collapsed build's answers as mixed is conservative."
+    },
+    {
+     "id": "research-claims-triage",
+     "summary": "Two research claims (mode_a types.rs BuildingType, RequiredItem) now owe a code triage, because their fields' /// docs were doc attributes in the unit's tokens. Settled by make claims-triage at this task's stop point.",
+     "class": "within",
+     "why": "This does not narrow the GM's request. Note: the Approach block's goal 1 ('no claim owed by the form alone') and constraint 2 ('research claims owed the same before and after') are not literally true until that triage runs. The first block says how it is settled inside this task."
+    },
+    {
+     "id": "handin-conflict-left",
+     "summary": "An in-flight edit of a comment line may conflict with the sweep at hand-in; left to the hand-in's own conflict step.",
+     "class": "within",
+     "why": "This is not a defect. It is the ordinary cost of a sweep that the GM said not to hold off on."
     }
    ]
   }

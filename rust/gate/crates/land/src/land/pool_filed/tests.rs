@@ -1,5 +1,5 @@
-//! 486 T10: what the landing's gate regenerated under `pool/` filed onto `staging`, never committed onto main, and the landing's tree
-//! put back.
+// 486 T10: what the landing's gate regenerated under `pool/` filed onto `staging`, never committed onto main, and the landing's tree
+// put back.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

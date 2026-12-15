@@ -1,5 +1,5 @@
-//! The writer's blindness held at intake (483 T58, found by 483 T57): a set is refused whose writer's transcript shows a tool input
-//! naming the decision's directory or a `nested_memory` attachment of a file under it, the harness having put its card in view.
+// The writer's blindness held at intake (483 T58, found by 483 T57): a set is refused whose writer's transcript shows a tool input
+// naming the decision's directory or a `nested_memory` attachment of a file under it, the harness having put its card in view.
 
 use std::path::Path;
 
@@ -8,7 +8,7 @@ use super::{at, ident, quiz, QUESTIONS};
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{put, repo};
 
-/// A writer's transcript `id` under `out`'s transcripts, of type `kind`, its prompt naming `out`'s writer bundle and then `lines`.
+// A writer's transcript `id` under `out`'s transcripts, of type `kind`, its prompt naming `out`'s writer bundle and then `lines`.
 pub(super) fn writer_transcript(out: &Path, id: &str, kind: &str, lines: &[String]) {
     let prompt = serde_json::json!({"type": "user", "message": {"role": "user", "content": format!(
         "Read {}", out.join("writer/bundle.md").display()
@@ -30,7 +30,7 @@ pub(super) fn writer_transcript(out: &Path, id: &str, kind: &str, lines: &[Strin
     );
 }
 
-/// A tool call of `name` with `input`, as the harness writes it in an assistant message.
+// A tool call of `name` with `input`, as the harness writes it in an assistant message.
 fn call(name: &str, input: &serde_json::Value) -> String {
     serde_json::json!({"type": "assistant", "message": {"role": "assistant", "content": [
         {"type": "text", "text": "reading"},
@@ -39,7 +39,7 @@ fn call(name: &str, input: &serde_json::Value) -> String {
     .to_string()
 }
 
-/// A `nested_memory` attachment of `path`, as the harness writes one when a read lands under a folder with a CLAUDE.md.
+// A `nested_memory` attachment of `path`, as the harness writes one when a read lands under a folder with a CLAUDE.md.
 fn attached(path: &str) -> String {
     serde_json::json!({"type": "attachment", "attachment": {"type": "nested_memory", "path": path,
         "content": {"path": path, "type": "Project", "content": "# card"}}})

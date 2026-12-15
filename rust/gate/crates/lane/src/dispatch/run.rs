@@ -1,47 +1,47 @@
-//! THE RUN LIST TAKEN BY THE LANE'S RUNNER (477 T416, RN-191; the GM 2026-12-12: "is it just better to not have that stuff report
-//! to you unless you are specifically waiting for either a particular task or for all tasks to be done?"): where the clone's
-//! `run-dispatch` knob is `runner` (`l7r_shared::tiers::run_dispatches`) and a run list stands (`make pool-run`), the runner's
-//! sweep after every step (`crate::moves::sweep`) hands a freed tree the run list's next task itself, as it starts its fix-up
-//! builders ([`super::builder`]): `make builder-next`'s pick as a free tree would be offered it ([`pick`]: the walk the pool-idle
-//! Stop and the watchdog ask, `crate::wake::offer::free_verdict`, so the memory line, the count and the overlaps refuse it there
-//! first), its own `make builder-brief` run as an ORDINARY brief - no `L7R_LANE_AGENT` on it, so the brief holds it to the same
-//! tree, memory and count checks as the session's ([`super::builder::brief_as`]) - and a headless builder started in the tree
-//! the block names on the block and the task ([`prompt`]), its marker `run-<feature>-<task>` ([`marker`]). One `run-dispatch`
-//! `move` line records it. WHY: on 2026-12-12 the coordinator took 151 wakes from 04:40Z to 19:53Z, 40 of them a builder's report
-//! (6 saying `nothing owed`), with 34 tasks ticked on `origin/main` that day - and a builder's end that owed nothing still cost
-//! a wake to hand the freed tree its next task (each wake re-reading the session, feature 383 R20: median ~405k tokens).
-//!
-//! THE COORDINATOR IS WOKEN ONLY FOR WHAT IT OWES ([`ended`], [`landed`]): a run builder's end is read from its report file (the
-//! block's REPORT line, [`report_of`]) - handed in (or stopped before building) with `FOR THE SESSION: nothing owed`, `none` or
-//! the heading blank with no item under it (477 T486) writes an `owed` line [`INFO`] (no wake; summed up at the next); anything
-//! else - a FOR THE SESSION item, no hand-in, no report - an `owed` line that wakes, naming the report or the output, a blank
-//! heading's items read from the lines under it. A brief refused, or a builder that did not start, is written [`INFO`] once under
-//! that run list (477 T486: the GM's RN-191 - it owes the session nothing, the runner trying it again) and is TRIED AGAIN (477
-//! T453, below; [`next`]). And ONCE when every listed task (and every follow-up joined) is ticked on `develop`, and once on `origin/main` ([`landed`], keyed by the run's `utc`; every list seen, set again since or not, 477 T468). A withdrawn task counts as settled: `make
-//! task-withdraw` ticks its box, ` Withdrawn <date>: <why>` appended (the task crate's `task_withdraw.rs`).
-//! The session's own `make builder-brief` stays as it was: a hand brief takes the tree first and the runner's pick then passes
-//! that task over as in flight. And the session is not offered the runner's picks (477 T419): while this runner lives, `make
-//! builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog pass over each listed task it would brief
-//! (`l7r_shared::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
-//!
-//! RETRIED, AND SWEPT BESIDE THE STEP (477 T453; on 2026-12-13 the GM saw the status line read 0 / 4 builders active):
-//! a refused task is held back ([`held_back`]) - the runner's walk passing over it to the next listed task - for [`RETRY_S`] after its refusal, or until
-//! `staging` or the coordinator's `HEAD` moves ([`heads`]: a filing, the cause of the clone's refusal, cleared), then briefed again;
-//! its later refusals write their move alone, no wake. Each sweep briefs listed tasks until no free tree, count or pick is left
-//! ([`dispatch_all`]), and the sweep runs on a thread of its own every poll ([`beside`]), not after the batch step, which holds the
-//! runner's loop for a gate's minutes. WHY: at 04:39:29Z 477 T446's brief was refused (the clone held an unfiled commit) and,
-//! never tried again, stayed the walk's pick, so five free trees stood idle with 26 tasks listed; the list set again at 04:52:52Z
-//! started nothing until 05:10:12Z, lane-437's fix-up step holding the loop from 04:53Z, then one task a step (05:10, 05:11, 05:14,
-//! 05:15, 05:17); and 483 T59's list was set again three times (10:43Z, 10:46Z, 10:51Z) to retry its refused brief.
-//!
-//! BRIEFED AGAIN IN ITS HELD TREE (477 T522, [`resume`]): a run builder that ends owing the session, its task still holding its
-//! tree - stopped with the work uncommitted at a BLOCKED review or its context cap - is briefed again there on a RESUME line, its
-//! end then waking no one, up to [`RESUMES`] times; the walk never offers a held tree's task, so 486 T09 and T16 waited on the
-//! session's hand brief (2026-12-14).
-//!
-//! LABELS: the knob's default `session` is the rule before it (a runner-started run-list builder is a new kind of dispatch no
-//! live run has measured); [`RETRY_S`] is a GUESS knob, and the heads that release a back-off at once are a decision (unmeasured):
-//! a memory refusal clears with no commit, so it waits the minute.
+// THE RUN LIST TAKEN BY THE LANE'S RUNNER (477 T416, RN-191; the GM 2026-12-12: "is it just better to not have that stuff report
+// to you unless you are specifically waiting for either a particular task or for all tasks to be done?"): where the clone's
+// `run-dispatch` knob is `runner` (`l7r_shared::tiers::run_dispatches`) and a run list stands (`make pool-run`), the runner's
+// sweep after every step (`crate::moves::sweep`) hands a freed tree the run list's next task itself, as it starts its fix-up
+// builders ([`super::builder`]): `make builder-next`'s pick as a free tree would be offered it ([`pick`]: the walk the pool-idle
+// Stop and the watchdog ask, `crate::wake::offer::free_verdict`, so the memory line, the count and the overlaps refuse it there
+// first), its own `make builder-brief` run as an ORDINARY brief - no `L7R_LANE_AGENT` on it, so the brief holds it to the same
+// tree, memory and count checks as the session's ([`super::builder::brief_as`]) - and a headless builder started in the tree
+// the block names on the block and the task ([`prompt`]), its marker `run-<feature>-<task>` ([`marker`]). One `run-dispatch`
+// `move` line records it. WHY: on 2026-12-12 the coordinator took 151 wakes from 04:40Z to 19:53Z, 40 of them a builder's report
+// (6 saying `nothing owed`), with 34 tasks ticked on `origin/main` that day - and a builder's end that owed nothing still cost
+// a wake to hand the freed tree its next task (each wake re-reading the session, feature 383 R20: median ~405k tokens).
+//
+// THE COORDINATOR IS WOKEN ONLY FOR WHAT IT OWES ([`ended`], [`landed`]): a run builder's end is read from its report file (the
+// block's REPORT line, [`report_of`]) - handed in (or stopped before building) with `FOR THE SESSION: nothing owed`, `none` or
+// the heading blank with no item under it (477 T486) writes an `owed` line [`INFO`] (no wake; summed up at the next); anything
+// else - a FOR THE SESSION item, no hand-in, no report - an `owed` line that wakes, naming the report or the output, a blank
+// heading's items read from the lines under it. A brief refused, or a builder that did not start, is written [`INFO`] once under
+// that run list (477 T486: the GM's RN-191 - it owes the session nothing, the runner trying it again) and is TRIED AGAIN (477
+// T453, below; [`next`]). And ONCE when every listed task (and every follow-up joined) is ticked on `develop`, and once on `origin/main` ([`landed`], keyed by the run's `utc`; every list seen, set again since or not, 477 T468). A withdrawn task counts as settled: `make
+// task-withdraw` ticks its box, ` Withdrawn <date>: <why>` appended (the task crate's `task_withdraw.rs`).
+// The session's own `make builder-brief` stays as it was: a hand brief takes the tree first and the runner's pick then passes
+// that task over as in flight. And the session is not offered the runner's picks (477 T419): while this runner lives, `make
+// builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog pass over each listed task it would brief
+// (`l7r_shared::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
+//
+// RETRIED, AND SWEPT BESIDE THE STEP (477 T453; on 2026-12-13 the GM saw the status line read 0 / 4 builders active):
+// a refused task is held back ([`held_back`]) - the runner's walk passing over it to the next listed task - for [`RETRY_S`] after its refusal, or until
+// `staging` or the coordinator's `HEAD` moves ([`heads`]: a filing, the cause of the clone's refusal, cleared), then briefed again;
+// its later refusals write their move alone, no wake. Each sweep briefs listed tasks until no free tree, count or pick is left
+// ([`dispatch_all`]), and the sweep runs on a thread of its own every poll ([`beside`]), not after the batch step, which holds the
+// runner's loop for a gate's minutes. WHY: at 04:39:29Z 477 T446's brief was refused (the clone held an unfiled commit) and,
+// never tried again, stayed the walk's pick, so five free trees stood idle with 26 tasks listed; the list set again at 04:52:52Z
+// started nothing until 05:10:12Z, lane-437's fix-up step holding the loop from 04:53Z, then one task a step (05:10, 05:11, 05:14,
+// 05:15, 05:17); and 483 T59's list was set again three times (10:43Z, 10:46Z, 10:51Z) to retry its refused brief.
+//
+// BRIEFED AGAIN IN ITS HELD TREE (477 T522, [`resume`]): a run builder that ends owing the session, its task still holding its
+// tree - stopped with the work uncommitted at a BLOCKED review or its context cap - is briefed again there on a RESUME line, its
+// end then waking no one, up to [`RESUMES`] times; the walk never offers a held tree's task, so 486 T09 and T16 waited on the
+// session's hand brief (2026-12-14).
+//
+// LABELS: the knob's default `session` is the rule before it (a runner-started run-list builder is a new kind of dispatch no
+// live run has measured); [`RETRY_S`] is a GUESS knob, and the heads that release a back-off at once are a decision (unmeasured):
+// a memory refusal clears with no commit, so it waits the minute.
 
 use std::path::{Path, PathBuf};
 
@@ -55,35 +55,35 @@ use super::builder::{brief_as, command, FIELD};
 use super::{cache_flags, outputs};
 use crate::{log, moves};
 
-/// The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives (477 T484).
+// The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives (477 T484).
 pub const DISPATCHED: &str = l7r_gate_task::builder_brief::run_held::DISPATCHED;
-/// The move a run-list builder's end logs, once.
+// The move a run-list builder's end logs, once.
 pub const ENDED: &str = l7r_gate_task::builder_brief::run_held::ENDED;
-/// The move a refused brief or a failed start logs: that task is not tried again under that run list.
+// The move a refused brief or a failed start logs: that task is not tried again under that run list.
 pub const REFUSED: &str = l7r_shared::builder_queue::policy::run::RUNNER_REFUSED;
-/// The move the run list's landing logs, once a branch.
+// The move the run list's landing logs, once a branch.
 pub const LANDED: &str = "run-landed";
-/// The move recording a run list's names as a sweep saw them (477 T468).
+// The move recording a run list's names as a sweep saw them (477 T468).
 pub const LISTED: &str = "run-listed";
-/// The `why` of the `owed` lines this module writes.
+// The `why` of the `owed` lines this module writes.
 pub const WHY: &str = "run";
-/// The branches the run list's landing is said on, in order.
+// The branches the run list's landing is said on, in order.
 pub const BRANCHES: [&str; 2] = ["develop", "origin/main"];
-/// GUESS knob (`LANE_RUN_RETRY_S`, 477 T453): how long a refused run-list task is held back before its brief is tried again, where
-/// [`heads`] have not moved. A minute is twelve polls: a refusal's brief runs `make builder-brief` once a minute, not every poll,
-/// and a memory refusal (07:42:51Z, 477 T450) is asked again well inside a builder's minutes.
-/// PROCESS: GUESS
+// GUESS knob (`LANE_RUN_RETRY_S`, 477 T453): how long a refused run-list task is held back before its brief is tried again, where
+// [`heads`] have not moved. A minute is twelve polls: a refusal's brief runs `make builder-brief` once a minute, not every poll,
+// and a memory refusal (07:42:51Z, 477 T450) is asked again well inside a builder's minutes.
+// PROCESS: GUESS
 pub const RETRY_S: f64 = 60.0;
 
-/// GUESS knob (477 T522, [`resume`]): how many times the runner briefs a run-list task again in the tree it still holds after
-/// its builder stopped there with the work uncommitted; past it the builder's end wakes the session as ever. Two: 486 T09 and
-/// 486 T16 each needed one fresh builder (2026-12-14), and a task stopping a third time is the session's to read.
-/// PROCESS: GUESS
+// GUESS knob (477 T522, [`resume`]): how many times the runner briefs a run-list task again in the tree it still holds after
+// its builder stopped there with the work uncommitted; past it the builder's end wakes the session as ever. Two: 486 T09 and
+// 486 T16 each needed one fresh builder (2026-12-14), and a task stopping a third time is the session's to read.
+// PROCESS: GUESS
 pub const RESUMES: usize = 2;
 
-/// The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
-/// where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names (`477 T446`, [`held_back`]) is
-/// passed over as the handout's refusal is.
+// The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
+// where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names (`477 T446`, [`held_back`]) is
+// passed over as the handout's refusal is.
 #[must_use]
 pub fn pick(common: &Path, back: &[String]) -> Option<(String, String)> {
     let run = l7r_shared::pool_hold::run::read(common)?;
@@ -91,8 +91,8 @@ pub fn pick(common: &Path, back: &[String]) -> Option<(String, String)> {
     of_verdict(crate::wake::offer::free_verdict(common, &held), &run)
 }
 
-/// Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own name
-/// `<feature> <tasks> (repair <id>)` (477 T482), never by its task's - nor its task by the repair's.
+// Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own name
+// `<feature> <tasks> (repair <id>)` (477 T482), never by its task's - nor its task by the repair's.
 #[must_use]
 pub fn holds(back: &[String], p: &l7r_shared::handout::Pick) -> bool {
     if p.repair {
@@ -104,8 +104,8 @@ pub fn holds(back: &[String], p: &l7r_shared::handout::Pick) -> bool {
         .any(|t| back.contains(&format!("{} {t}", p.key)))
 }
 
-/// What [`held_back`] compares: the coordinator's `HEAD` and `staging`'s tip under `common`, as `git rev-parse` prints them (a name
-/// it cannot read printed as given, so an unread pair still compares equal).
+// What [`held_back`] compares: the coordinator's `HEAD` and `staging`'s tip under `common`, as `git rev-parse` prints them (a name
+// it cannot read printed as given, so an unread pair still compares equal).
 #[must_use]
 pub fn heads(common: &Path) -> String {
     let tree = crate::wake::pool_tree(common);
@@ -123,8 +123,8 @@ pub fn heads(common: &Path) -> String {
     .unwrap_or_default()
 }
 
-/// THE BACK-OFF (477 T453, the module's doc): the tasks of the lane's `lines` whose last [`REFUSED`] move under the run list set at
-/// `run` is under `retry_s` old at `now` (epoch seconds) and names the same `heads` as now; the rest are briefed again.
+// THE BACK-OFF (477 T453, the module's doc): the tasks of the lane's `lines` whose last [`REFUSED`] move under the run list set at
+// `run` is under `retry_s` old at `now` (epoch seconds) and names the same `heads` as now; the rest are briefed again.
 #[must_use]
 pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str) -> Vec<String> {
     let mut last: Vec<(&str, &Value)> = Vec::new();
@@ -148,7 +148,7 @@ pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str
         .collect()
 }
 
-/// The run list's pick of verdict `v` ([`listed`]), none for a verdict that is no idle one.
+// The run list's pick of verdict `v` ([`listed`]), none for a verdict that is no idle one.
 #[must_use]
 pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
     match v {
@@ -157,11 +157,11 @@ pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
     }
 }
 
-/// The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A LANE REPAIR the walk
-/// names (477 T482; the ranking keeps every one owed, listed or not, ahead of the list since 477 T493) is taken too, by its name
-/// `477 T455 (repair r492)` (`l7r_shared::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped -
-/// the session's offers pass it over as the runner's while it lives. WHY: on 2026-12-13 lane-446's per-task eject repairs
-/// r492-r498 were left to the session, which briefed them as builder subagents of its own, each waking it.
+// The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A LANE REPAIR the walk
+// names (477 T482; the ranking keeps every one owed, listed or not, ahead of the list since 477 T493) is taken too, by its name
+// `477 T455 (repair r492)` (`l7r_shared::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped -
+// the session's offers pass it over as the runner's while it lives. WHY: on 2026-12-13 lane-446's per-task eject repairs
+// r492-r498 were left to the session, which briefed them as builder subagents of its own, each waking it.
 #[must_use]
 pub fn listed(idle: &Idle, run: &Run) -> Option<(String, String)> {
     let (name, cmd) = match idle.unlisted.first() {
@@ -176,9 +176,9 @@ pub fn listed(idle: &Idle, run: &Run) -> Option<(String, String)> {
     (ours && cmd.starts_with("make builder-brief ")).then_some((name, cmd))
 }
 
-/// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's by its
-/// repair alone, `477 T455 (repair r492)` -> `run-477-r492`. WHY (477 T513): the marker names the builder's output file, and
-/// lane-468's fix-up r512 named its 43 tasks there, a file name past the file system's 255 bytes, so its builder never started.
+// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's by its
+// repair alone, `477 T455 (repair r492)` -> `run-477-r492`. WHY (477 T513): the marker names the builder's output file, and
+// lane-468's fix-up r512 named its 43 tasks there, a file name past the file system's 255 bytes, so its builder never started.
 #[must_use]
 pub fn marker(name: &str) -> String {
     let mut words = name.split_whitespace();
@@ -193,7 +193,7 @@ pub fn marker(name: &str) -> String {
     }
 }
 
-/// The run-list builder's prompt: the block, then its task.
+// The run-list builder's prompt: the block, then its task.
 #[must_use]
 pub fn prompt(block: &str, name: &str) -> String {
     format!(
@@ -202,7 +202,7 @@ pub fn prompt(block: &str, name: &str) -> String {
     )
 }
 
-/// The report file the block's REPORT line names (`<git common dir>/l7r-reports/<file>.md`), under `common`.
+// The report file the block's REPORT line names (`<git common dir>/l7r-reports/<file>.md`), under `common`.
 #[must_use]
 pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
     let line = block.lines().find(|l| l.starts_with("REPORT"))?;
@@ -220,14 +220,14 @@ pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
     Some(common.join("l7r-reports").join(file))
 }
 
-/// Whether `lines` (the lane's log) hold a [`REFUSED`] move for `name` under the run list set at `run`.
+// Whether `lines` (the lane's log) hold a [`REFUSED`] move for `name` under the run list set at `run`.
 fn refused_under(lines: &[Value], run: &str, name: &str) -> bool {
     lines.iter().any(|l| {
         l["event"] == moves::MOVE && l["move"] == REFUSED && l["run"] == run && l["task"] == name
     })
 }
 
-/// The `owed` line of the module, waking (`info` false) or not, and its `move` line, at `now`; the lines written.
+// The `owed` line of the module, waking (`info` false) or not, and its `move` line, at `now`; the lines written.
 fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
     let written = log::append(common, now, "owed", owed)
         .and_then(|()| log::append(common, now, moves::MOVE, mv));
@@ -239,12 +239,12 @@ fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-/// THE DISPATCH (the module's doc) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief run and its builder
-/// started, one [`DISPATCHED`] move; a brief refused or a start failed, a [`REFUSED`] move naming the [`heads`] it was refused
-/// under, after one `owed` line where it is the task's first under that run list (477 T453: tried again, it writes no other) -
-/// written [`INFO`] since 477 T486: the runner tries it again itself, so it is summed up at the next wake and wakes no one. `env`
-/// names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no program named (`super::program`).
-/// The lines written.
+// THE DISPATCH (the module's doc) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief run and its builder
+// started, one [`DISPATCHED`] move; a brief refused or a start failed, a [`REFUSED`] move naming the [`heads`] it was refused
+// under, after one `owed` line where it is the task's first under that run list (477 T453: tried again, it writes no other) -
+// written [`INFO`] since 477 T486: the runner tries it again itself, so it is summed up at the next wake and wakes no one. `env`
+// names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no program named (`super::program`).
+// The lines written.
 #[must_use]
 pub fn next(
     common: &Path,
@@ -277,9 +277,9 @@ pub fn next(
     dispatched(common, now, mv, &run.utc)
 }
 
-/// The brief `cmd` of the run list's `name` run ([`brief_as`]) and its builder started in the block's tree as `program` on
-/// [`prompt`], `then` (a RESUME line, [`resume`]) after it: the [`DISPATCHED`] move's fields but its `run` - its brief command kept
-/// (`cmd`, 477 T522: the runner's brief of it again) - or why none started.
+// The brief `cmd` of the run list's `name` run ([`brief_as`]) and its builder started in the block's tree as `program` on
+// [`prompt`], `then` (a RESUME line, [`resume`]) after it: the [`DISPATCHED`] move's fields but its `run` - its brief command kept
+// (`cmd`, 477 T522: the runner's brief of it again) - or why none started.
 fn started(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -306,7 +306,7 @@ fn started(
     )
 }
 
-/// The [`DISPATCHED`] move `mv` under the run list set at `run` written at `now`; the line written.
+// The [`DISPATCHED`] move `mv` under the run list set at `run` written at `now`; the line written.
 fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> {
     mv["run"] = json!(run);
     log::append(common, now, moves::MOVE, &mv)
@@ -314,7 +314,7 @@ fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> 
         .unwrap_or_default()
 }
 
-/// The [`DISPATCHED`] moves of `lines` no [`ENDED`] move answers (by its output file).
+// The [`DISPATCHED`] moves of `lines` no [`ENDED`] move answers (by its output file).
 fn open(lines: &[Value]) -> Vec<&Value> {
     let is = |l: &Value, m: &str| l["event"] == moves::MOVE && l["move"] == m;
     lines
@@ -328,22 +328,22 @@ fn open(lines: &[Value]) -> Vec<&Value> {
         .collect()
 }
 
-/// Whether a run-list builder the runner started still lives (`proc`, the `/proc` read): the runner's idle clock holds while one
-/// does, so its end is read (`runner::work`).
+// Whether a run-list builder the runner started still lives (`proc`, the `/proc` read): the runner's idle clock holds while one
+// does, so its end is read (`runner::work`).
 #[must_use]
 pub fn in_flight(common: &Path, proc: &Path) -> bool {
     open(&log::read(common)).iter().any(|d| lives(proc, d))
 }
 
-/// Whether the builder of dispatch line `d` lives.
+// Whether the builder of dispatch line `d` lives.
 fn lives(proc: &Path, d: &Value) -> bool {
     let marker = d["marker"].as_str().unwrap_or_default();
     agent::lives(proc, d["pid"].as_u64().unwrap_or(0), marker)
 }
 
-/// What a run builder's report `text` owes the session: none where its STATE says it handed in (or stopped before building) and its
-/// FOR THE SESSION field says nothing - `nothing owed`, `none`, or a blank heading with no item under it (477 T486); else its items
-/// ([`session_of`]), or what is missing.
+// What a run builder's report `text` owes the session: none where its STATE says it handed in (or stopped before building) and its
+// FOR THE SESSION field says nothing - `nothing owed`, `none`, or a blank heading with no item under it (477 T486); else its items
+// ([`session_of`]), or what is missing.
 #[must_use]
 pub fn owes(text: Option<&str>) -> Option<String> {
     let Some(text) = text else {
@@ -367,10 +367,10 @@ pub fn owes(text: Option<&str>) -> Option<String> {
     }
 }
 
-/// The FOR THE SESSION field of report `text`, none where it has no such heading: the heading's own words, or where it stands blank
-/// the lines under it (a leading `- ` or `* ` cut), up to a blank line past them or the next field's heading (`CANDIDATES:`), joined
-/// by ` | ` - `none` where there are none. WHY (477 T486): 9 of the trial's 11 waking ends of 2026-12-13 bulleted their items under a
-/// blank heading, and the wake's line read `FOR THE SESSION:` with nothing after it (`477-t459-run-list-wakes`).
+// The FOR THE SESSION field of report `text`, none where it has no such heading: the heading's own words, or where it stands blank
+// the lines under it (a leading `- ` or `* ` cut), up to a blank line past them or the next field's heading (`CANDIDATES:`), joined
+// by ` | ` - `none` where there are none. WHY (477 T486): 9 of the trial's 11 waking ends of 2026-12-13 bulleted their items under a
+// blank heading, and the wake's line read `FOR THE SESSION:` with nothing after it (`477-t459-run-list-wakes`).
 fn session_of(text: &str) -> Option<String> {
     let mut lines = text.lines().map(str::trim);
     let own = lines
@@ -396,10 +396,10 @@ fn session_of(text: &str) -> Option<String> {
     })
 }
 
-/// THE END (the module's doc): each run-list builder the runner started whose process no longer lives (`proc`), read from its
-/// report at `now` - one `owed` line, waking only where [`owes`] says so, and one [`ENDED`] move. One that owes and stopped in the
-/// tree its task still holds is BRIEFED AGAIN there ([`resume::again`], 477 T522; `env` names the program), its line then waking
-/// no one. The lines written.
+// THE END (the module's doc): each run-list builder the runner started whose process no longer lives (`proc`), read from its
+// report at `now` - one `owed` line, waking only where [`owes`] says so, and one [`ENDED`] move. One that owes and stopped in the
+// tree its task still holds is BRIEFED AGAIN there ([`resume::again`], 477 T522; `env` names the program), its line then waking
+// no one. The lines written.
 #[must_use]
 pub fn ended(
     common: &Path,
@@ -496,10 +496,10 @@ pub fn ended(
     made
 }
 
-/// What a run builder's end owes where its report file was written before it started (477 T543).
+// What a run builder's end owes where its report file was written before it started (477 T543).
 pub const STALE: &str = "its report predates its start, another builder's of the same name, so it wrote none of its own";
 
-/// When the builder of dispatch line `d` started, in epoch seconds: its line's `utc`, 0 where unread.
+// When the builder of dispatch line `d` started, in epoch seconds: its line's `utc`, 0 where unread.
 fn started_at(d: &Value) -> f64 {
     d["utc"]
         .as_str()
@@ -507,18 +507,18 @@ fn started_at(d: &Value) -> f64 {
         .unwrap_or(0.0)
 }
 
-/// The repair a run-list name serves (`486 T12 (repair r526)` -> `r526`), none for a task's own.
+// The repair a run-list name serves (`486 T12 (repair r526)` -> `r526`), none for a task's own.
 fn repair_of(name: &str) -> Option<&str> {
     let at = name.find("(repair ")? + "(repair ".len();
     name[at..].split(')').next()
 }
 
-/// The names of `run`: its listed tasks, then the follow-ups joined.
+// The names of `run`: its listed tasks, then the follow-ups joined.
 fn names(run: &Run) -> Vec<String> {
     run.tasks.iter().chain(&run.joined).cloned().collect()
 }
 
-/// The listed tasks `names` (follow-ups joined included) by feature: `477 T416` read as (`477`, `T416`); a repair's id skipped.
+// The listed tasks `names` (follow-ups joined included) by feature: `477 T416` read as (`477`, `T416`); a repair's id skipped.
 fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     let tasks = names
@@ -535,8 +535,8 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
-/// `common`: one `git grep`, as `l7r_shared::wait_for` reads a line there; none where git cannot run.
+// The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
+// `common`: one `git grep`, as `l7r_shared::wait_for` reads a line there; none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     let spec = format!("specs/{feature}-*");
     let out = std::process::Command::new("git")
@@ -560,15 +560,15 @@ fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether every task of `tasks` of feature `feature` has its box ticked on `branch` under `common` ([`ticked_ids`]).
+// Whether every task of `tasks` of feature `feature` has its box ticked on `branch` under `common` ([`ticked_ids`]).
 #[must_use]
 pub fn ticked_on(common: &Path, branch: &str, feature: &str, tasks: &[String]) -> bool {
     let ids = ticked_ids(common, branch, feature);
     tasks.iter().all(|t| ids.contains(t))
 }
 
-/// EVERY RUN LIST SEEN (477 T468): each run list's names by its `utc`, in the order first seen - each [`LISTED`] move of the
-/// lane's `lines`, its last names standing for its list - and `standing`'s own names over them.
+// EVERY RUN LIST SEEN (477 T468): each run list's names by its `utc`, in the order first seen - each [`LISTED`] move of the
+// lane's `lines`, its last names standing for its list - and `standing`'s own names over them.
 #[must_use]
 pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String>)> {
     let recorded = lines
@@ -592,12 +592,12 @@ pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String
     out
 }
 
-/// THE RUN LIST LANDED (the module's doc): once a branch of [`BRANCHES`] and a run list (its `utc`), where every listed task is
-/// ticked there, one `owed` line - waking only for the standing list on `develop`, else written `info` (477 T546) - and a
-/// [`LANDED`] move at `now`; the lines written. EVERY LIST SEEN IS OWED ITS LANDING (477 T468): the standing list's names are recorded, a [`LISTED`] move, where the lane's log does not hold them as they stand,
-/// and each list so recorded ([`lists`]) is said as it lands, set again or cleared since or not - each feature's ticks read once
-/// a branch ([`ticked_ids`]), however many lists wait. WHY: `landed` read the standing list alone, so the list of
-/// 2026-12-13T04:52:52Z (19 tasks), set again at 09:02:53Z with 17 settled, never had its `run-landed` line (477 T459's record).
+// THE RUN LIST LANDED (the module's doc): once a branch of [`BRANCHES`] and a run list (its `utc`), where every listed task is
+// ticked there, one `owed` line - waking only for the standing list on `develop`, else written `info` (477 T546) - and a
+// [`LANDED`] move at `now`; the lines written. EVERY LIST SEEN IS OWED ITS LANDING (477 T468): the standing list's names are recorded, a [`LISTED`] move, where the lane's log does not hold them as they stand,
+// and each list so recorded ([`lists`]) is said as it lands, set again or cleared since or not - each feature's ticks read once
+// a branch ([`ticked_ids`]), however many lists wait. WHY: `landed` read the standing list alone, so the list of
+// 2026-12-13T04:52:52Z (19 tasks), set again at 09:02:53Z with 17 settled, never had its `run-landed` line (477 T459's record).
 #[must_use]
 pub fn landed(common: &Path, now: &str) -> Vec<Value> {
     let standing = l7r_shared::pool_hold::run::read(common);
@@ -652,20 +652,20 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
     made
 }
 
-/// Why a run-list builder whose report is written is reaped (477 T509), its `reap` move's `why`.
+// Why a run-list builder whose report is written is reaped (477 T509), its `reap` move's `why`.
 pub const REPORTED: &str = "its report is written";
 
-/// The words a run-list builder's end line adds where the runner ended it ([`outlived`], 477 T509).
+// The words a run-list builder's end line adds where the runner ended it ([`outlived`], 477 T509).
 pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runner ended it";
 
-/// THE REAP OF A RUN-LIST BUILDER THAT OUTLIVES ITS REPORT (477 T509, as `super::reap` reaps the lane's own agents, 477 T05): each
-/// builder the runner started ([`open`]) that still lives (`proc`) and whose report file is written - or whose output holds its
-/// final message (`super::reap::ran_out`, 477 T12) - ended by `super::reap::Sweep::end` past `grace` after the later of that write
-/// and its output's, its `reap` moves keyed by its output file; its end is then read by [`ended`], whose line says so
-/// ([`ENDED_BY_RUNNER`]). WHY: session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and
-/// lived on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter (a 5 s loop up to 86,400 s) - its tree held, its end never
-/// read, and the stall watchdog marking it on the GM's pane. The report is the builder's last step (`common.md`), so a report
-/// written and quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob) leaves nothing of its work. The move lines written.
+// THE REAP OF A RUN-LIST BUILDER THAT OUTLIVES ITS REPORT (477 T509, as `super::reap` reaps the lane's own agents, 477 T05): each
+// builder the runner started ([`open`]) that still lives (`proc`) and whose report file is written - or whose output holds its
+// final message (`super::reap::ran_out`, 477 T12) - ended by `super::reap::Sweep::end` past `grace` after the later of that write
+// and its output's, its `reap` moves keyed by its output file; its end is then read by [`ended`], whose line says so
+// ([`ENDED_BY_RUNNER`]). WHY: session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and
+// lived on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter (a 5 s loop up to 86,400 s) - its tree held, its end never
+// read, and the stall watchdog marking it on the GM's pane. The report is the builder's last step (`common.md`), so a report
+// written and quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob) leaves nothing of its work. The move lines written.
 #[must_use]
 pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_shared::iso::parse(now) else {
@@ -705,9 +705,9 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
     made
 }
 
-/// The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each builder that outlives its report
-/// ended ([`outlived`], 477 T509), each ended builder read, the landing said, then the listed tasks dispatched ([`dispatch_all`]);
-/// the lines written. `proc` is `/proc`; `env` names the programs and the grace (`super::reap::grace`).
+// The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each builder that outlives its report
+// ended ([`outlived`], 477 T509), each ended builder read, the landing said, then the listed tasks dispatched ([`dispatch_all`]);
+// the lines written. `proc` is `/proc`; `env` names the programs and the grace (`super::reap::grace`).
 #[must_use]
 pub fn sweep(
     common: &Path,
@@ -733,11 +733,11 @@ pub fn sweep(
     made
 }
 
-/// A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
+// A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
 pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
 
-/// EVERY FREE TREE BRIEFED (477 T453): [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) again and
-/// again while it dispatches, at most `most` times (the pool's trees); a refusal, or no pick, ends it, the next sweep going on.
+// EVERY FREE TREE BRIEFED (477 T453): [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) again and
+// again while it dispatches, at most `most` times (the pool's trees); a refusal, or no pick, ends it, the next sweep going on.
 #[must_use]
 pub fn dispatch_all(
     common: &Path,
@@ -763,8 +763,8 @@ pub fn dispatch_all(
     made
 }
 
-/// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`] on a scoped thread every `poll_s`, stopped and joined
-/// before `work`'s end is returned and acted on (the runner's `exec` onto a moved tool would drop a brief half made) (477 T453).
+// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`] on a scoped thread every `poll_s`, stopped and joined
+// before `work`'s end is returned and acted on (the runner's `exec` onto a moved tool would drop a brief half made) (477 T453).
 pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T {
     let stop = std::sync::atomic::AtomicBool::new(false);
     std::thread::scope(|s| {
@@ -775,9 +775,9 @@ pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T
     })
 }
 
-/// THE RUN LIST'S SWEEP BESIDE THE BATCH STEP (477 T453, the module's doc): [`sweep`] every `poll_s` until `stop` is set, read in
-/// tenths of a second between sweeps; the runner's thread of its own (`crate::runner::work_cli`), so a gate's minutes in the step
-/// hold no free tree idle.
+// THE RUN LIST'S SWEEP BESIDE THE BATCH STEP (477 T453, the module's doc): [`sweep`] every `poll_s` until `stop` is set, read in
+// tenths of a second between sweeps; the runner's thread of its own (`crate::runner::work_cli`), so a gate's minutes in the step
+// hold no free tree idle.
 pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) {
     use std::sync::atomic::Ordering;
     let env = |k: &str| l7r_shared::env::opt(k);
@@ -792,14 +792,14 @@ pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) 
     }
 }
 
-/// THE RUNNER STARTED BY `make pool-run` (477 T420, T416's follow-up): [`sweep`] runs only in the lane's runner, which a hand-in
-/// starts (`crate::runner::on_hand_in`) and [`crate::runner::LANE_IDLE_S`] ends an hour after the last - so a run list set over
-/// idle trees with no runner alive started nothing until the session briefed a task by hand. `verb` the task verb that answered
-/// `done` from `cwd`: a `pool-run` that succeeded and leaves a run list standing, where the `run-dispatch` knob is `runner` and the
-/// lane serves hand-ins (`origin` or `staged`, as the hand-in's start asks; at `clone` the coordinator lands by hand), starts the
-/// runner as a hand-in does, its line after the verb's; any other verb or case is `done` unchanged, and the start's failure (a
-/// hold, a build) is said without changing the verb's exit. `make builder-done ALREADY_BUILT=` needs nothing here: it is `l7r-gate
-/// land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: `POOL_TREES_KEPT_BUSY`
+// THE RUNNER STARTED BY `make pool-run` (477 T420, T416's follow-up): [`sweep`] runs only in the lane's runner, which a hand-in
+// starts (`crate::runner::on_hand_in`) and [`crate::runner::LANE_IDLE_S`] ends an hour after the last - so a run list set over
+// idle trees with no runner alive started nothing until the session briefed a task by hand. `verb` the task verb that answered
+// `done` from `cwd`: a `pool-run` that succeeded and leaves a run list standing, where the `run-dispatch` knob is `runner` and the
+// lane serves hand-ins (`origin` or `staged`, as the hand-in's start asks; at `clone` the coordinator lands by hand), starts the
+// runner as a hand-in does, its line after the verb's; any other verb or case is `done` unchanged, and the start's failure (a
+// hold, a build) is said without changing the verb's exit. `make builder-done ALREADY_BUILT=` needs nothing here: it is `l7r-gate
+// land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: `POOL_TREES_KEPT_BUSY`
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 #[must_use]
 pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply {

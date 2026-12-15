@@ -1,41 +1,41 @@
-//! A TASK WHOSE OWN LINE NAMES ITS STANDING EVIDENCE OF BEING BUILT (477 T159). On 2026-12-08 at 00:57Z the session briefed 481 T22
-//! and T07a 19 s apart, and each builder withdrew its task as already built (657b3cf132, c3d7624a5d), a handout spent on each:
-//!
-//! - T22 asked a review of guard message key ff8983905809d86d, which lane-283's fix-up r342 (beed8e9b3e) had recorded PASS in
-//!   `docs/records/guard-messages.tsv` 25 minutes after T06's builder filed T22 onto `staging` - a filing the fix-up's tree, the batch as
-//!   carried, never held;
-//! - T07a, the late note T07's tick kept open as a box of its own (477 T37), named the repair meant to build it - "T07's rebuild
-//!   (repair r341)" - whose hand-in 4ef51085d7 had built it an hour before that tick made the box.
-//!
-//! So a brief (no lane repair) reads each task's line for the two forms of evidence the tools can check, and where either stands it
-//! is refused before a tree is taken, the withdrawal named: a `repair r<n>` some `done` line of the pool's log answers (its
-//! `repair_of`) with a commit `staging`, `develop` or `origin/main` holds, that line not the task's own; and a `key <16 hex>` the
-//! guard messages' record holds `PASS` (read where the task's line is: `staging`'s at `hand-in-base` `staged`). The evidence says the
-//! work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway, said
-//! on the brief's notes. A DECISION: the check sits at the brief, not in `make builder-next`'s ranking - both cases were briefed by
-//! hand, and T07a's id, a letter after its digits, is no task to the queue's reader, so the ranking never saw it.
+// A TASK WHOSE OWN LINE NAMES ITS STANDING EVIDENCE OF BEING BUILT (477 T159). On 2026-12-08 at 00:57Z the session briefed 481 T22
+// and T07a 19 s apart, and each builder withdrew its task as already built (657b3cf132, c3d7624a5d), a handout spent on each:
+//
+// - T22 asked a review of guard message key ff8983905809d86d, which lane-283's fix-up r342 (beed8e9b3e) had recorded PASS in
+//   `docs/records/guard-messages.tsv` 25 minutes after T06's builder filed T22 onto `staging` - a filing the fix-up's tree, the batch as
+//   carried, never held;
+// - T07a, the late note T07's tick kept open as a box of its own (477 T37), named the repair meant to build it - "T07's rebuild
+//   (repair r341)" - whose hand-in 4ef51085d7 had built it an hour before that tick made the box.
+//
+// So a brief (no lane repair) reads each task's line for the two forms of evidence the tools can check, and where either stands it
+// is refused before a tree is taken, the withdrawal named: a `repair r<n>` some `done` line of the pool's log answers (its
+// `repair_of`) with a commit `staging`, `develop` or `origin/main` holds, that line not the task's own; and a `key <16 hex>` the
+// guard messages' record holds `PASS` (read where the task's line is: `staging`'s at `hand-in-base` `staged`). The evidence says the
+// work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway, said
+// on the brief's notes. A DECISION: the check sits at the brief, not in `make builder-next`'s ranking - both cases were briefed by
+// hand, and T07a's id, a letter after its digits, is no task to the queue's reader, so the ranking never saw it.
 
 use std::path::Path;
 
 use crate::git;
 
-/// The guard messages' record, relative to the clone's top (`make guard-messages`).
+// The guard messages' record, relative to the clone's top (`make guard-messages`).
 const MESSAGES: &str = "docs/records/guard-messages.tsv";
-/// The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
+// The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
 const BRANCHES: [(&str, &str); 3] = [
     ("refs/heads/staging", "staging"),
     ("refs/heads/develop", "develop"),
     ("refs/remotes/origin/main", "origin/main"),
 ];
 
-/// The words of `line` with the marks around them cut: `(repair r341)` gives `repair`, `r341`.
+// The words of `line` with the marks around them cut: `(repair r341)` gives `repair`, `r341`.
 fn words(line: &str) -> Vec<&str> {
     line.split_whitespace()
         .map(|w| w.trim_matches(|c: char| !c.is_ascii_alphanumeric()))
         .collect()
 }
 
-/// Each word of `line` that follows `lead` and `is` accepts, in order.
+// Each word of `line` that follows `lead` and `is` accepts, in order.
 fn after<'a>(line: &'a str, lead: &str, is: &dyn Fn(&str) -> bool) -> Vec<&'a str> {
     let w = words(line);
     w.windows(2)
@@ -55,7 +55,7 @@ fn key_id(w: &str) -> bool {
             .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
 }
 
-/// Whether the `done` line's `detail` (`481 T07`, a fix-up's `477 477:T121,481:T05`) names `task` of the feature keyed `key`.
+// Whether the `done` line's `detail` (`481 T07`, a fix-up's `477 477:T121,481:T05`) names `task` of the feature keyed `key`.
 fn names_task(detail: &str, key: &str, task: &str) -> bool {
     let Some((feature, tasks)) = detail.split_once(' ') else {
         return false;
@@ -66,19 +66,19 @@ fn names_task(detail: &str, key: &str, task: &str) -> bool {
     })
 }
 
-/// The extensions by which a word of a task's line is read as a file ([`files`]).
-/// PROCESS: GUESS - the kinds of file this tree holds and task lines name; a line naming another kind reads as naming none.
+// The extensions by which a word of a task's line is read as a file ([`files`]).
+// PROCESS: GUESS - the kinds of file this tree holds and task lines name; a line naming another kind reads as naming none.
 const EXTENSIONS: [&str; 16] = [
     "rs", "md", "sh", "json", "jsonl", "tsv", "toml", "txt", "yml", "yaml", "html", "css", "js",
     "svg", "log", "lock",
 ];
 
-/// The words by which a task's line says the repairs it names left it open (477 T333: 477 T306's "left open by the fix-up").
-/// PROCESS: GUESS - the two wordings the task line 477 T333 named; a line saying it otherwise is refused, `BUILT_OK` its escape.
+// The words by which a task's line says the repairs it names left it open (477 T333: 477 T306's "left open by the fix-up").
+// PROCESS: GUESS - the two wordings the task line 477 T333 named; a line saying it otherwise is refused, `BUILT_OK` its escape.
 const LEFT_OPEN: [&str; 2] = ["left open by", "not fixed"];
 
-/// The files `line` names: each word whose last segment ends in one of [`EXTENSIONS`] (`owed.rs`, `l7r-lane/lane.jsonl`), its marks
-/// cut, a URL none.
+// The files `line` names: each word whose last segment ends in one of [`EXTENSIONS`] (`owed.rs`, `l7r-lane/lane.jsonl`), its marks
+// cut, a URL none.
 fn files(line: &str) -> Vec<&str> {
     line.split_whitespace()
         .map(|w| w.trim_matches(|c: char| !(c.is_ascii_alphanumeric() || "/._-".contains(c))))
@@ -91,16 +91,16 @@ fn files(line: &str) -> Vec<&str> {
         .collect()
 }
 
-/// Whether `path`, a file a commit touched, is `named`: the same path, or `named` its tail (`owed/tests.rs`).
+// Whether `path`, a file a commit touched, is `named`: the same path, or `named` its tail (`owed/tests.rs`).
 fn is_named(path: &str, named: &str) -> bool {
     path == named || path.ends_with(&format!("/{named}"))
 }
 
-/// The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on a
-/// branch (`pool` the pool's log, `on` where a commit stands), or a key `reviewed` holds `PASS`. 477 T333: no repair where the line
-/// says what it names left it open ([`LEFT_OPEN`]), nor one whose commit touches (`touched`, its files) none of the files the line
-/// names, where it names any - on 2026-12-09 477 T314 named the take-main repair r430 and T306 the fix-up that left its finding open,
-/// neither built by it.
+// The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on a
+// branch (`pool` the pool's log, `on` where a commit stands), or a key `reviewed` holds `PASS`. 477 T333: no repair where the line
+// says what it names left it open ([`LEFT_OPEN`]), nor one whose commit touches (`touched`, its files) none of the files the line
+// names, where it names any - on 2026-12-09 477 T314 named the take-main repair r430 and T306 the fix-up that left its finding open,
+// neither built by it.
 pub(super) fn evidence(
     line: &str,
     key: &str,
@@ -143,7 +143,7 @@ pub(super) fn evidence(
         .map(|k| format!("its line names guard message key {k}, which {MESSAGES} records PASS"))
 }
 
-/// The branch of [`BRANCHES`] that holds `commit` in `clone`, none for none.
+// The branch of [`BRANCHES`] that holds `commit` in `clone`, none for none.
 fn on_branch(clone: &Path, commit: &str) -> Option<&'static str> {
     if commit.is_empty() {
         return None;
@@ -153,8 +153,8 @@ fn on_branch(clone: &Path, commit: &str) -> Option<&'static str> {
     })
 }
 
-/// The files `commit` changed against its first parent in `clone` (a merge's, what it brought in), none where git cannot say (its
-/// output then empty).
+// The files `commit` changed against its first parent in `clone` (a merge's, what it brought in), none where git cannot say (its
+// output then empty).
 fn touched_by(clone: &Path, commit: &str) -> Vec<String> {
     let (_, out) = git(
         clone,
@@ -166,7 +166,7 @@ fn touched_by(clone: &Path, commit: &str) -> Vec<String> {
         .collect()
 }
 
-/// The keys [`MESSAGES`] holds `PASS`, read at `staging` where `staged`, else the clone's own file.
+// The keys [`MESSAGES`] holds `PASS`, read at `staging` where `staged`, else the clone's own file.
 fn passed(clone: &Path, staged: bool) -> Vec<String> {
     let text = if staged {
         match git(clone, &["show", &format!("refs/heads/staging:{MESSAGES}")]) {
@@ -185,9 +185,9 @@ fn passed(clone: &Path, staged: bool) -> Vec<String> {
         .collect()
 }
 
-/// The brief's refusal for the first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, in the
-/// clone at `clone` whose git common directory is `common`; with `ok` (`BUILT_OK`) of two words or more, its note instead. None where
-/// no line names standing evidence.
+// The brief's refusal for the first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, in the
+// clone at `clone` whose git common directory is `common`; with `ok` (`BUILT_OK`) of two words or more, its note instead. None where
+// no line names standing evidence.
 pub(super) fn refusal(
     clone: &Path,
     common: &Path,

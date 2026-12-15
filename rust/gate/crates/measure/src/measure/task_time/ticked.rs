@@ -1,27 +1,27 @@
-//! A TASK TICKED ON MAIN BY ANOTHER ROUTE IS A LANDING (461 T245, T246 its duplicate): [`super::landed`] reads only `make land`'s
-//! `end` line with `landed`, but under the staged tiers a task reaches main by the lane's tick of a hand-in main holds by another
-//! route (461 T235), the correctness tier's direct route (T233), the GM's direct route or a tick by hand - so over
-//! 2026-11-29T19:26Z-2026-11-30T03:26Z the report read 0 tasks landed while 82 boxes were ticked on main, and over 2026-11-30
-//! 04:43Z-11:43Z 0 against 69, its per-task tables, sizes and tokens empty.
-//!
-//! So each commit of the root's HEAD on its FIRST PARENT inside the window (one `git log`, its diff against that parent, so a merge
-//! or a fast-forward of develop counts once) is read for its ticks: a task whose open box (`- [ ] T<n> `) left a feature's
-//! `specs/<feature>/tasks.md` in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box
-//! of that id (`- [x] T<n> `) was added under the same feature's directory by ANY commit of the window - the tick's move to
-//! `tasks-done.md` or an archive part, or the older tick in place. Any commit, not the same one: on 2026-11-29 the tick's archive
-//! parts were written untracked and committed later (c5e9c576da removed 26 open boxes, 14bc6f7ee7 added their done lines), and
-//! pairing within a commit found 42 of the 82 of 461 T245's window, pairing across it 78 (2026-11-30, over develop's first parent).
-//! A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box left) is no tick. Its time is the
-//! commit's committer time where the open box left: when a fast-forward brought it to main is in no record git keeps, a labeled
-//! deviation.
-//!
-//! A TICK ON DEVELOP IS THE LANDING (477 T203; `TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches `develop`, and the lane
-//! batch that later lands it on main ticks nothing, though its `make land` end line still names it. So `develop`'s first parent is
-//! read beside HEAD's (the root's checkout, on main), each task at its EARLIEST tick of either, from the read-back's start, so a task
-//! ticked before the window is known as such. A task is landed at its earliest tick where one was read - inside the window, never at
-//! a later `make land` end line, and not landed in the window where that tick came before it; a task `make land` landed in the window
-//! with no tick read keeps that landing's time. Before 477 T198 a landing's tick commit and its end line were one step apart, so the
-//! tick's time moves an older landing by the gate's push alone.
+// A TASK TICKED ON MAIN BY ANOTHER ROUTE IS A LANDING (461 T245, T246 its duplicate): [`super::landed`] reads only `make land`'s
+// `end` line with `landed`, but under the staged tiers a task reaches main by the lane's tick of a hand-in main holds by another
+// route (461 T235), the correctness tier's direct route (T233), the GM's direct route or a tick by hand - so over
+// 2026-11-29T19:26Z-2026-11-30T03:26Z the report read 0 tasks landed while 82 boxes were ticked on main, and over 2026-11-30
+// 04:43Z-11:43Z 0 against 69, its per-task tables, sizes and tokens empty.
+//
+// So each commit of the root's HEAD on its FIRST PARENT inside the window (one `git log`, its diff against that parent, so a merge
+// or a fast-forward of develop counts once) is read for its ticks: a task whose open box (`- [ ] T<n> `) left a feature's
+// `specs/<feature>/tasks.md` in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box
+// of that id (`- [x] T<n> `) was added under the same feature's directory by ANY commit of the window - the tick's move to
+// `tasks-done.md` or an archive part, or the older tick in place. Any commit, not the same one: on 2026-11-29 the tick's archive
+// parts were written untracked and committed later (c5e9c576da removed 26 open boxes, 14bc6f7ee7 added their done lines), and
+// pairing within a commit found 42 of the 82 of 461 T245's window, pairing across it 78 (2026-11-30, over develop's first parent).
+// A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box left) is no tick. Its time is the
+// commit's committer time where the open box left: when a fast-forward brought it to main is in no record git keeps, a labeled
+// deviation.
+//
+// A TICK ON DEVELOP IS THE LANDING (477 T203; `TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches `develop`, and the lane
+// batch that later lands it on main ticks nothing, though its `make land` end line still names it. So `develop`'s first parent is
+// read beside HEAD's (the root's checkout, on main), each task at its EARLIEST tick of either, from the read-back's start, so a task
+// ticked before the window is known as such. A task is landed at its earliest tick where one was read - inside the window, never at
+// a later `make land` end line, and not landed in the window where that tick came before it; a task `make land` landed in the window
+// with no tick read keeps that landing's time. Before 477 T198 a landing's tick commit and its end line were one step apart, so the
+// tick's time moves an older landing by the gate's push alone.
 // PROCESS: TASK_TICK_BRANCH.done_on_develop
 
 use std::collections::BTreeSet;
@@ -31,10 +31,10 @@ use super::super::events::{git, Raised};
 use super::book::Key;
 use super::iso_of;
 
-/// The marker of a commit's line in the log read here.
+// The marker of a commit's line in the log read here.
 const MARK: &str = "@@commit ";
 
-/// The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>`, followed by a space or the line's end.
+// The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>`, followed by a space or the line's end.
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     let rest = line.strip_prefix(boxed)?;
     let id = rest.split(' ').next()?;
@@ -42,8 +42,8 @@ fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
         .then_some(id)
 }
 
-/// The feature directory of a `specs/<feature>/...` path, and whether it is that feature's `tasks.md` or a part it rolled over into
-/// (477 T330), where a box is ticked as in tasks.md.
+// The feature directory of a `specs/<feature>/...` path, and whether it is that feature's `tasks.md` or a part it rolled over into
+// (477 T330), where a box is ticked as in tasks.md.
 fn feature_of(path: &str) -> Option<(&str, bool)> {
     let rest = path.strip_prefix("specs/")?;
     let (feature, file) = rest.split_once('/')?;
@@ -53,8 +53,8 @@ fn feature_of(path: &str) -> Option<(&str, bool)> {
     ))
 }
 
-/// One commit's diff `lines` (`-U0`, `specs/` only): the open boxes that left a `tasks.md` and were not added back open, in order,
-/// and the ticked boxes it added (no withdrawal).
+// One commit's diff `lines` (`-U0`, `specs/` only): the open boxes that left a `tasks.md` and were not added back open, in order,
+// and the ticked boxes it added (no withdrawal).
 fn boxes_of(lines: &[&str]) -> (Vec<Key>, BTreeSet<Key>) {
     let (mut left, mut open, mut ticked) = (Vec::new(), BTreeSet::new(), BTreeSet::new());
     let mut file: Option<(String, bool)> = None;
@@ -84,15 +84,15 @@ fn boxes_of(lines: &[&str]) -> (Vec<Key>, BTreeSet<Key>) {
     (left, ticked)
 }
 
-/// The branches whose first parent is read for ticks: `develop`, where a box ticks since 477 T198, and the root's HEAD (main).
+// The branches whose first parent is read for ticks: `develop`, where a box ticks since 477 T198, and the root's HEAD (main).
 const REVS: [&str; 2] = ["develop", "HEAD"];
 
-/// (when, key) of each task ticked on `develop` or `root`'s HEAD inside `window` (the module's doc), each once at its earliest tick
-/// of either, oldest first, `only` holding to a feature as [`super::landed`] does. A missing `develop` reads none.
-///
-/// # Errors
-///
-/// git's output that is not UTF-8.
+// (when, key) of each task ticked on `develop` or `root`'s HEAD inside `window` (the module's doc), each once at its earliest tick
+// of either, oldest first, `only` holding to a feature as [`super::landed`] does. A missing `develop` reads none.
+//
+// # Errors
+//
+// git's output that is not UTF-8.
 pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Key)>, Raised> {
     let mut out: Vec<(f64, Key)> = Vec::new();
     for rev in REVS {
@@ -107,7 +107,7 @@ pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Ke
     Ok(out)
 }
 
-/// [`ticks`] on the one branch `rev`.
+// [`ticks`] on the one branch `rev`.
 fn on_rev(
     root: &Path,
     rev: &str,
@@ -173,9 +173,9 @@ fn on_rev(
     Ok(out)
 }
 
-/// The tasks landed in the window from `lo` (the module's doc): each of `landed` (`make land`'s) at its earliest tick of `ticked`
-/// ([`ticks`], read from before `lo`) where one was read - left out where that tick came before `lo` - else at its own time; then
-/// each task of `ticked` from `lo` on that `landed` does not hold.
+// The tasks landed in the window from `lo` (the module's doc): each of `landed` (`make land`'s) at its earliest tick of `ticked`
+// ([`ticks`], read from before `lo`) where one was read - left out where that tick came before `lo` - else at its own time; then
+// each task of `ticked` from `lo` on that `landed` does not hold.
 #[must_use]
 pub fn with(landed: Vec<(f64, Key)>, ticked: &[(f64, Key)], lo: f64) -> Vec<(f64, Key)> {
     let tick = |k: &Key| ticked.iter().find(|(_, x)| x == k).map(|(t, _)| *t);

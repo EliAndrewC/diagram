@@ -1,5 +1,5 @@
-//! The logged passes, read, costed from their transcripts and kept (`load_passes`, `settled`, `distinct`, `unanswered`); their costs are timings gathered in support of
-//! the task time breakdown (`make task-time`, 451 T243).
+// The logged passes, read, costed from their transcripts and kept (`load_passes`, `settled`, `distinct`, `unanswered`); their costs are timings gathered in support of
+// the task time breakdown (`make task-time`, 451 T243).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -13,17 +13,17 @@ use serde_json::{json, Map, Value};
 use super::{field, norm, py_path, required, text, Pass};
 use crate::record::bundle::py_str;
 
-/// Feature 383 (the GM 2026-10-12: "we probably don't need to search the entire session transcript ... if we are keeping track of how
-/// far back it is that our most recent search was for"): a pass's cells, once costed, are kept here with its transcript's path, size and
-/// mtime - a finished transcript never changes, and a resumed agent's appends change both - so a run where every pass is already costed
-/// reads no transcript, and the transcripts are listed once for the passes that are new.
+// Feature 383 (the GM 2026-10-12: "we probably don't need to search the entire session transcript ... if we are keeping track of how
+// far back it is that our most recent search was for"): a pass's cells, once costed, are kept here with its transcript's path, size and
+// mtime - a finished transcript never changes, and a resumed agent's appends change both - so a run where every pass is already costed
+// reads no transcript, and the transcripts are listed once for the passes that are new.
 pub const SETTLED: &str = "l7r-cache/ledger-settled.json";
 
-/// The logged passes, oldest first; a line that is not a pass is skipped (`load_passes`).
-///
-/// # Errors
-///
-/// Where the log is not UTF-8 (the Python's raise).
+// The logged passes, oldest first; a line that is not a pass is skipped (`load_passes`).
+//
+// # Errors
+//
+// Where the log is not UTF-8 (the Python's raise).
 pub fn load_passes(path: &Path) -> Result<Vec<Pass>, String> {
     if !path.is_file() {
         return Ok(Vec::new());
@@ -43,7 +43,7 @@ pub fn load_passes(path: &Path) -> Result<Vec<Pass>, String> {
         .collect())
 }
 
-/// `[st_size, st_mtime]` of a path, `[]` where it cannot be read (`_stat`).
+// `[st_size, st_mtime]` of a path, `[]` where it cannot be read (`_stat`).
 fn stat(path: &Path) -> Vec<Value> {
     std::fs::metadata(path).map_or_else(
         |_| Vec::new(),
@@ -51,7 +51,7 @@ fn stat(path: &Path) -> Vec<Value> {
     )
 }
 
-/// `stat == kept`, as Python compares two lists of numbers: element by element, an int equal to the float of its value.
+// `stat == kept`, as Python compares two lists of numbers: element by element, an int equal to the float of its value.
 fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
     let number = |v: &Value| match v {
         Value::Bool(b) => Some(f64::from(u8::from(*b))),
@@ -65,33 +65,33 @@ fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
     })
 }
 
-/// The newest transcript of each agent, from ONE listing of every subagent transcript made on the first lookup (a glob per pass was most
-/// of this check's time): a later transcript replaces an earlier only when strictly newer, as `_Transcripts` kept the first of a tie.
-///
-/// AN AGENT THE COSTING PLACED IS NOT LOOKED UP AGAIN (477 T322): [`costed`] notes each pass's transcript from its kept cost (or its
-/// kept miss), and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index, so a
-/// commit's notice lists nothing where every pass is costed. Before, `left` listed all 22,620 transcripts again and each plan review
-/// probed all 501 sessions: 0.4 s and 1.0 s of the notice's 2.2 s (load 77, 2026-12-09).
+// The newest transcript of each agent, from ONE listing of every subagent transcript made on the first lookup (a glob per pass was most
+// of this check's time): a later transcript replaces an earlier only when strictly newer, as `_Transcripts` kept the first of a tie.
+//
+// AN AGENT THE COSTING PLACED IS NOT LOOKED UP AGAIN (477 T322): [`costed`] notes each pass's transcript from its kept cost (or its
+// kept miss), and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index, so a
+// commit's notice lists nothing where every pass is costed. Before, `left` listed all 22,620 transcripts again and each plan review
+// probed all 501 sessions: 0.4 s and 1.0 s of the notice's 2.2 s (load 77, 2026-12-09).
 pub(super) struct Transcripts<'a> {
     root: &'a Path,
     index: Option<BTreeMap<String, (f64, PathBuf)>>,
-    /// where the costing found each agent's transcript; none where it found none
+    // where the costing found each agent's transcript; none where it found none
     known: HashMap<String, Option<PathBuf>>,
-    /// A PLAN REVIEW'S QUOTED VERDICT IS KEPT WITH ITS COST (477 T336): whether its reply quotes the recorded verdict (`rows`'
-    /// `PLAN_RECORDED`) is the finished transcript's, so it is kept in the transcript's entry beside its stat (`"quoted"`) and read
-    /// back while the stat holds. Before, every notice read each owed plan review's reply and ran the pattern over it: 226M of the
-    /// commit notice's 1.26G instructions for 49 reviews (callgrind, 2026-12-09).
+    // A PLAN REVIEW'S QUOTED VERDICT IS KEPT WITH ITS COST (477 T336): whether its reply quotes the recorded verdict (`rows`'
+    // `PLAN_RECORDED`) is the finished transcript's, so it is kept in the transcript's entry beside its stat (`"quoted"`) and read
+    // back while the stat holds. Before, every notice read each owed plan review's reply and ran the pattern over it: 226M of the
+    // commit notice's 1.26G instructions for 49 reviews (callgrind, 2026-12-09).
     said: HashMap<PathBuf, bool>,
-    /// each plan review transcript's kept entries, which a reading learned this run is written into
+    // each plan review transcript's kept entries, which a reading learned this run is written into
     keys: HashMap<PathBuf, Vec<String>>,
-    /// the kept costs as the costing left them, for that second write
+    // the kept costs as the costing left them, for that second write
     kept: Map<String, Value>,
-    /// a reading was learned this run (`learn`), so the kept costs are written again (`keep_learned`)
+    // a reading was learned this run (`learn`), so the kept costs are written again (`keep_learned`)
     learned: bool,
 }
 
 impl<'a> Transcripts<'a> {
-    /// The transcripts under `root`, listed on the first lookup; `left`'s reading of whose a pass is (451 T157) shares the one listing.
+    // The transcripts under `root`, listed on the first lookup; `left`'s reading of whose a pass is (451 T157) shares the one listing.
     pub(super) fn new(root: &'a Path) -> Self {
         Self {
             root,
@@ -104,7 +104,7 @@ impl<'a> Transcripts<'a> {
         }
     }
 
-    /// A plan review's kept entry `key` is the transcript at `path`, its kept reading `quoted` where it has one.
+    // A plan review's kept entry `key` is the transcript at `path`, its kept reading `quoted` where it has one.
     fn saw(&mut self, key: &str, path: &Path, quoted: Option<&Value>) {
         if let Some(Value::Bool(b)) = quoted {
             self.said.insert(path.to_path_buf(), *b);
@@ -115,12 +115,12 @@ impl<'a> Transcripts<'a> {
             .push(key.to_owned());
     }
 
-    /// Whether the plan review's reply in `path` quotes its recorded verdict, as kept; none where no reading is kept.
+    // Whether the plan review's reply in `path` quotes its recorded verdict, as kept; none where no reading is kept.
     pub(super) fn quoted(&self, path: &Path) -> Option<bool> {
         self.said.get(path).copied()
     }
 
-    /// The reading of `path` learned this run, kept in each of its entries for the next run.
+    // The reading of `path` learned this run, kept in each of its entries for the next run.
     pub(super) fn learn(&mut self, path: &Path, quoted: bool) {
         self.said.insert(path.to_path_buf(), quoted);
         for key in self.keys.get(path).into_iter().flatten() {
@@ -131,7 +131,7 @@ impl<'a> Transcripts<'a> {
         }
     }
 
-    /// `agent`'s transcript is `path` (none: it has none here), as the costing found it; a transcript found is never unsaid by a miss.
+    // `agent`'s transcript is `path` (none: it has none here), as the costing found it; a transcript found is never unsaid by a miss.
     fn know(&mut self, agent: &str, path: Option<PathBuf>) {
         let known = self.known.entry(agent.to_owned()).or_default();
         if path.is_some() {
@@ -168,7 +168,7 @@ impl<'a> Transcripts<'a> {
     }
 }
 
-/// The kept costs, `{}` where the file is missing, unreadable, not JSON or not an object.
+// The kept costs, `{}` where the file is missing, unreadable, not JSON or not an object.
 fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
     kept_file
         .and_then(|f| std::fs::read_to_string(f).ok())
@@ -180,8 +180,8 @@ fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-/// The kept costs written whole by a rename, `json.dumps(kept)`; a failure costs the next run its speed, never its answer. The map is
-/// lent to the dump and given back, never copied (477 T336: the run keeps it for a second write, `keep_learned`).
+// The kept costs written whole by a rename, `json.dumps(kept)`; a failure costs the next run its speed, never its answer. The map is
+// lent to the dump and given back, never copied (477 T336: the run keeps it for a second write, `keep_learned`).
 fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
     let tmp = kept_file.with_extension("tmp");
     let whole = Value::Object(std::mem::take(kept));
@@ -196,7 +196,7 @@ fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
         .and_then(|()| std::fs::rename(&tmp, kept_file));
 }
 
-/// `{**p, **cells}`: the pass with the cells laid over it, a new key after the pass's own.
+// `{**p, **cells}`: the pass with the cells laid over it, a new key after the pass's own.
 fn merged(mut p: Pass, cells: &Map<String, Value>) -> Pass {
     for (k, v) in cells {
         p.insert(k.clone(), v.clone());
@@ -204,15 +204,15 @@ fn merged(mut p: Pass, cells: &Map<String, Value>) -> Pass {
     p
 }
 
-/// Each pass with its cells recomputed from its agent's FINISHED transcript, the segment it logged (its return) - the cells `make
-/// review-cost` prints (`settled`). The hook logs at `SubagentStop`, before the agent's last call reaches the disk (measured 2026-10-10: a
-/// 13 s check logged as 4 s), so its own cells are provisional; they stand only where the transcript is gone. A pass already costed is
-/// served from `kept_file` while its transcript is unchanged (feature 383).
-///
-/// # Errors
-///
-/// Where the Python raised: a kept entry whose path is no string or whose cells are no object, a transcript that cannot be read, or a
-/// cost that raises.
+// Each pass with its cells recomputed from its agent's FINISHED transcript, the segment it logged (its return) - the cells `make
+// review-cost` prints (`settled`). The hook logs at `SubagentStop`, before the agent's last call reaches the disk (measured 2026-10-10: a
+// 13 s check logged as 4 s), so its own cells are provisional; they stand only where the transcript is gone. A pass already costed is
+// served from `kept_file` while its transcript is unchanged (feature 383).
+//
+// # Errors
+//
+// Where the Python raised: a kept entry whose path is no string or whose cells are no object, a transcript that cannot be read, or a
+// cost that raises.
 pub fn settled(
     passes: &[Pass],
     root: &Path,
@@ -221,19 +221,19 @@ pub fn settled(
     costed(passes.to_vec(), &mut Transcripts::new(root), kept_file)
 }
 
-/// [`settled`], each pass's transcript noted in `index` as it is placed (477 T322, [`Transcripts`]) for the run's later readers.
-///
-/// A PASS WHOSE TRANSCRIPT IS NOT FOUND IS KEPT AS SUCH (477 T322), under the root it was looked for in (`{"absent": <root>}`), and
-/// served its logged cells after as before: 377 of the clone's 7,186 logged passes (wave units under `workflows/`, transcripts gone)
-/// were looked up again on every run, each run a listing of all 22,620 transcripts. A pass is logged at its agent's `SubagentStop`,
-/// its transcript already written, so one not found then is not found later.
-///
-/// # Errors
-///
-/// As [`settled`].
-///
-/// The passes are taken and each given its cells in place (477 T336): a copy of each of the 7,186 to merge into was 55M of a commit
-/// notice's 0.84G instructions, and their drop beside.
+// [`settled`], each pass's transcript noted in `index` as it is placed (477 T322, [`Transcripts`]) for the run's later readers.
+//
+// A PASS WHOSE TRANSCRIPT IS NOT FOUND IS KEPT AS SUCH (477 T322), under the root it was looked for in (`{"absent": <root>}`), and
+// served its logged cells after as before: 377 of the clone's 7,186 logged passes (wave units under `workflows/`, transcripts gone)
+// were looked up again on every run, each run a listing of all 22,620 transcripts. A pass is logged at its agent's `SubagentStop`,
+// its transcript already written, so one not found then is not found later.
+//
+// # Errors
+//
+// As [`settled`].
+//
+// The passes are taken and each given its cells in place (477 T336): a copy of each of the 7,186 to merge into was 55M of a commit
+// notice's 0.84G instructions, and their drop beside.
 pub(super) fn costed(
     passes: Vec<Pass>,
     index: &mut Transcripts,
@@ -343,15 +343,15 @@ pub(super) fn costed(
     Ok(out)
 }
 
-/// What the run learned of its plan reviews' replies (`Transcripts::learn`) written into the kept costs, where it learned any.
+// What the run learned of its plan reviews' replies (`Transcripts::learn`) written into the kept costs, where it learned any.
 pub(super) fn keep_learned(index: &mut Transcripts, kept_file: Option<&Path>) {
     if let Some(f) = kept_file.filter(|_| index.learned) {
         write_kept(f, &mut index.kept);
     }
 }
 
-/// Each logged line is a pass (plan review 2: a resumed agent's every return is one); an identical repeat of an agent's line - the same
-/// return seen by two events - is one (`distinct`).
+// Each logged line is a pass (plan review 2: a resumed agent's every return is one); an identical repeat of an agent's line - the same
+// return seen by two events - is one (`distinct`).
 #[must_use]
 pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
     passes
@@ -362,7 +362,7 @@ pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
         .collect()
 }
 
-/// Whether each pass is the first of its kind ([`distinct`]'s key).
+// Whether each pass is the first of its kind ([`distinct`]'s key).
 fn firsts(passes: &[Pass]) -> Vec<bool> {
     // a string borrowed, any other value its JSON (tagged apart, as `"1"` and `1` were two keys): the JSON of every value was 94M of
     // a commit notice's 1.26G instructions (477 T336, callgrind 2026-12-09)
@@ -395,7 +395,7 @@ fn firsts(passes: &[Pass]) -> Vec<bool> {
     out
 }
 
-/// [`distinct`], the passes taken and the first of each kept, none copied (477 T336).
+// [`distinct`], the passes taken and the first of each kept, none copied (477 T336).
 pub(super) fn distinct_owned(passes: Vec<Pass>) -> Vec<Pass> {
     let firsts = firsts(&passes);
     passes
@@ -405,13 +405,13 @@ pub(super) fn distinct_owned(passes: Vec<Pass>) -> Vec<Pass> {
         .collect()
 }
 
-/// The pass a measured row records: its check and its two cost cells, each normalized.
+// The pass a measured row records: its check and its two cost cells, each normalized.
 pub type RowKey = (String, String, String);
 
-/// THE PASS A ROW RECORDS, the one identity of a ledger row (461 T149): a whole row's check, wall and tokens - the table copies its
-/// cost from `make review-cost`, so the cells identify the pass (this module's parent, its opening) - and none for a row short of a
-/// cell or long of one, which answers no pass. [`unanswered`] asks it of every row; the carry's merge of the ledger asks it by line
-/// ([`line_key`]), so a row is one pass to the writer and to the merge alike.
+// THE PASS A ROW RECORDS, the one identity of a ledger row (461 T149): a whole row's check, wall and tokens - the table copies its
+// cost from `make review-cost`, so the cells identify the pass (this module's parent, its opening) - and none for a row short of a
+// cell or long of one, which answers no pass. [`unanswered`] asks it of every row; the carry's merge of the ledger asks it by line
+// ([`line_key`]), so a row is one pass to the writer and to the merge alike.
 fn row_key<S: AsRef<str>>(cells: &[S]) -> Option<RowKey> {
     let at = |column: &str| {
         COLUMNS
@@ -423,8 +423,8 @@ fn row_key<S: AsRef<str>>(cells: &[S]) -> Option<RowKey> {
         .then(|| (norm(at("check")), norm(at("wall")), norm(at("tokens"))))
 }
 
-/// [`row_key`] of one line of the ledger, read as the measured table's own reader reads a row (`measured_rows`); none where the line
-/// is no whole row of it (a heading, the table's head or rule, prose, a row short of a cell).
+// [`row_key`] of one line of the ledger, read as the measured table's own reader reads a row (`measured_rows`); none where the line
+// is no whole row of it (a heading, the table's head or rule, prose, a row short of a cell).
 #[must_use]
 pub fn line_key(line: &str) -> Option<RowKey> {
     measured_rows(&format!("{MEASURED_HEADING}\n{line}\n"))
@@ -432,17 +432,17 @@ pub fn line_key(line: &str) -> Option<RowKey> {
         .find_map(|(_, cells)| row_key(&cells))
 }
 
-/// The passes no measured row answers - a row of the same check carrying the pass's wall and tokens cells, or the cells it logged
-/// (`unanswered`).
-///
-/// ONE ROW ANSWERS ONE PASS (477 T80): the rows are counted by key and each pass, oldest first, spends one of its cells' rows (its own
-/// cells first, then its logged ones), so two short passes of one check and the same cost cells owe two rows. A row carries no agent
-/// id to match on. Until T80 a row answered every pass of its key: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s,
-/// 16k in (11k cached) / 0.5k out) went unrowed beside two older 470 rows of the same cells (477 T78).
-///
-/// # Errors
-///
-/// Where a pass has no tokens cell (the Python's `KeyError`).
+// The passes no measured row answers - a row of the same check carrying the pass's wall and tokens cells, or the cells it logged
+// (`unanswered`).
+//
+// ONE ROW ANSWERS ONE PASS (477 T80): the rows are counted by key and each pass, oldest first, spends one of its cells' rows (its own
+// cells first, then its logged ones), so two short passes of one check and the same cost cells owe two rows. A row carries no agent
+// id to match on. Until T80 a row answered every pass of its key: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s,
+// 16k in (11k cached) / 0.5k out) went unrowed beside two older 470 rows of the same cells (477 T78).
+//
+// # Errors
+//
+// Where a pass has no tokens cell (the Python's `KeyError`).
 pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, String> {
     let mut rows: HashMap<RowKey, usize> = HashMap::new();
     for key in measured_cells(ledger_text)

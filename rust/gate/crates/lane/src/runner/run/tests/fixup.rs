@@ -1,19 +1,19 @@
-//! A RED BATCH'S FIX-UP, end to end (feature 461 T120; US4, FR-004, FR-005 as amended 2026-11-28): a batch red only in what one
-//! pass fixes ejects nothing, files ONE entry and ONE `owed` line and stays open with its changes kept at its ref; nothing joins it
-//! and neither a step nor a resume runs it while it waits; its fix-up's one commit on that ref is its next attempt, taken by a
-//! live runner's step or by a start's resume, and the batch lands whole. A red of another kind ejects first; a red the fix-up's own
-//! gate shows again, and a fix-up whose carry stops, go on by the rules before it; a red on no change is halved as before.
+// A RED BATCH'S FIX-UP, end to end (feature 461 T120; US4, FR-004, FR-005 as amended 2026-11-28): a batch red only in what one
+// pass fixes ejects nothing, files ONE entry and ONE `owed` line and stays open with its changes kept at its ref; nothing joins it
+// and neither a step nor a resume runs it while it waits; its fix-up's one commit on that ref is its next attempt, taken by a
+// live runner's step or by a start's resume, and the batch lands whole. A red of another kind ejects first; a red the fix-up's own
+// gate shows again, and a fix-up whose carry stops, go on by the rules before it; a red on no change is halved as before.
 
 use super::super::fixup::{self, Fix};
 use super::*;
 
-/// The landing red with the common directory's `gap` file's text while the tree holds no `fixed.txt` - the file a fix-up adds: the
-/// text printed first, so a task's Phase line is written beside it, and the landing ended ([`GAP_ENDS`]) before its own `red` check.
+// The landing red with the common directory's `gap` file's text while the tree holds no `fixed.txt` - the file a fix-up adds: the
+// text printed first, so a task's Phase line is written beside it, and the landing ended ([`GAP_ENDS`]) before its own `red` check.
 const GAP: &str = "land:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; fi\n";
 const RED_CHECK: &str = "\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]";
 const GAP_ENDS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then exit 1; fi\n";
 
-/// A world whose `origin/main` holds that landing, its gate red with `gap`: the cover step's own lines.
+// A world whose `origin/main` holds that landing, its gate red with `gap`: the cover step's own lines.
 fn gapped(tag: &str, gap: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -28,7 +28,7 @@ fn gapped(tag: &str, gap: &str) -> World {
     w
 }
 
-/// A fix-up builder's one commit on top of batch `id` as carried, adding `file`, kept at the batch's ref.
+// A fix-up builder's one commit on top of batch `id` as carried, adding `file`, kept at the batch's ref.
 fn fix(w: &World, id: &str, file: &str) -> String {
     let name = format!("{}{id}", fixup::REF);
     let tree = w.dir.path().join(format!("fix-{id}-{file}"));
@@ -128,8 +128,8 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     assert_eq!(batches[1].changes, [late]);
 }
 
-/// The other road to the same attempt: the runner ended while the builder worked, and a start's resume finds the commit - with no
-/// second `owed` line for the wait.
+// The other road to the same attempt: the runner ended while the builder worked, and a start's resume finds the commit - with no
+// second `owed` line for the wait.
 #[test]
 fn a_start_s_resume_takes_the_fix_up_s_commit_and_a_batch_still_waiting_is_passed_by() {
     let w = gapped("lane-fixup-resume", "a.txt - lines no test reaches: 3\n");
@@ -147,8 +147,8 @@ fn a_start_s_resume_takes_the_fix_up_s_commit_and_a_batch_still_waiting_is_passe
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
 }
 
-/// BOTH KINDS: the change holding a failing test is ejected as before, the change red only in a coverage gap STAYS, and the rest's
-/// own run, red in that gap alone, asks the fix-up.
+// BOTH KINDS: the change holding a failing test is ejected as before, the change red only in a coverage gap STAYS, and the rest's
+// own run, red in that gap alone, asks the fix-up.
 #[test]
 fn a_batch_red_in_both_kinds_ejects_the_other_kind_s_change_first_then_asks_the_fix_up_for_the_rest(
 ) {
@@ -186,8 +186,8 @@ fn a_batch_red_in_both_kinds_ejects_the_other_kind_s_change_first_then_asks_the_
     assert!(open(&w).open());
 }
 
-/// ONE FIX-UP A BATCH: its commit did not close the gap, so its own gate shows the red again - read by the rules before it, each
-/// placed change ejected - and the batch ends, its ref deleted.
+// ONE FIX-UP A BATCH: its commit did not close the gap, so its own gate shows the red again - read by the rules before it, each
+// placed change ejected - and the batch ends, its ref deleted.
 #[test]
 fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_asks_no_second_fix_up()
 {
@@ -244,8 +244,8 @@ fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_ask
     assert!(git(&w.clone, &["for-each-ref", fixup::REF]).is_empty());
 }
 
-/// A fix-up's commit whose carry stops is dropped for the rest of the batch, the tree put back: the set runs without it, and a
-/// resumed batch reads the drop from the log.
+// A fix-up's commit whose carry stops is dropped for the rest of the batch, the tree put back: the set runs without it, and a
+// resumed batch reads the drop from the log.
 #[test]
 fn a_fix_up_whose_carry_stops_is_dropped_and_the_set_runs_on_without_it() {
     let w = gapped("lane-fixup-dropped", "a.txt - lines no test reaches: 3\n");
@@ -300,7 +300,7 @@ fn a_fix_up_whose_carry_stops_is_dropped_and_the_set_runs_on_without_it() {
     assert!(!Fix::read(&l, "lane-9").spent);
 }
 
-/// A lint and a format are one pass's too, and a red one line places on SEVERAL changes is still placed: nothing halved.
+// A lint and a format are one pass's too, and a red one line places on SEVERAL changes is still placed: nothing halved.
 #[test]
 fn a_lint_and_a_format_red_naming_several_changes_ask_the_fix_up_and_halve_nothing() {
     let w = world("lane-fixup-lint");
@@ -320,7 +320,7 @@ fn a_lint_and_a_format_red_naming_several_changes_ask_the_fix_up_and_halve_nothi
     assert_eq!(asked["carried"], json!([one, two]));
 }
 
-/// A gap in a file no change of the batch holds is placed on no change: halved as before, and no fix-up asked inside the halving.
+// A gap in a file no change of the batch holds is placed on no change: halved as before, and no fix-up asked inside the halving.
 #[test]
 fn a_one_pass_red_on_no_change_is_halved_as_before() {
     let w = gapped("lane-fixup-unplaced", "z.txt - lines no test reaches: 3\n");
@@ -333,9 +333,9 @@ fn a_one_pass_red_on_no_change_is_halved_as_before() {
     assert_eq!(of(&w, "eject").len(), 2);
 }
 
-/// (a) A red of another kind the record places on several changes, beside a one-pass red, is bisected over ITS candidates alone (461
-/// T165): the change red only in the gap rides and is never ejected, and once the halving ends the ONE fix-up is asked over what is
-/// still unlanded. Before T165 the halving ran over every change any unit named, so T01 was ejected for its gap.
+// (a) A red of another kind the record places on several changes, beside a one-pass red, is bisected over ITS candidates alone (461
+// T165): the change red only in the gap rides and is never ejected, and once the halving ends the ONE fix-up is asked over what is
+// still unlanded. Before T165 the halving ran over every change any unit named, so T01 was ejected for its gap.
 #[test]
 fn a_mixed_red_placed_on_several_changes_bisects_the_other_kind_s_candidates_then_asks_the_fix_up()
 {
@@ -364,7 +364,7 @@ fn a_mixed_red_placed_on_several_changes_bisects_the_other_kind_s_candidates_the
     assert!(open(&w).open());
 }
 
-/// A batch whose ref cannot be kept asks no fix-up: its red goes on by the rules before it.
+// A batch whose ref cannot be kept asks no fix-up: its red goes on by the rules before it.
 #[test]
 fn a_batch_whose_ref_cannot_be_kept_goes_on_by_the_rules_before_it() {
     let w = gapped("lane-fixup-noref", "a.txt - lines no test reaches: 3\n");
@@ -392,12 +392,12 @@ mod limits;
 mod rows;
 mod stuck;
 
-/// A wording the gate names owed its review (464 T142), as batch lane-42's were, in a guard no change of the batch holds.
+// A wording the gate names owed its review (464 T142), as batch lane-42's were, in a guard no change of the batch holds.
 const OWED_MESSAGE: &str = "GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";
 
-/// AN OWED GUARD MESSAGE THE BASE HOLDS IS THE FIX-UP'S (464 T142): lane-42's nine wordings were no change's, so read as no unit they
-/// were a red placed on none, and a halving over it ejected both changes for the base's wording; now the ONE fix-up is asked,
-/// nothing ejected, and its brief's units name the wording.
+// AN OWED GUARD MESSAGE THE BASE HOLDS IS THE FIX-UP'S (464 T142): lane-42's nine wordings were no change's, so read as no unit they
+// were a red placed on none, and a halving over it ejected both changes for the base's wording; now the ONE fix-up is asked,
+// nothing ejected, and its brief's units name the wording.
 #[test]
 fn an_owed_guard_message_on_no_change_asks_the_fix_up_and_ejects_nothing() {
     let w = gapped("lane-fixup-message", OWED_MESSAGE);
@@ -413,8 +413,8 @@ fn an_owed_guard_message_on_no_change_asks_the_fix_up_and_ejects_nothing() {
     assert!(of(&w, "owed")[0]["line"].as_str().unwrap().contains(unit));
 }
 
-/// A WORDING ITS REVIEW FAILED IS ITS CHANGE'S RED (464 T142): placed on the change that carries its guard's source, which is
-/// ejected alone, the message its unit - where read as no unit it was halved over every change.
+// A WORDING ITS REVIEW FAILED IS ITS CHANGE'S RED (464 T142): placed on the change that carries its guard's source, which is
+// ejected alone, the message its unit - where read as no unit it was halved over every change.
 #[test]
 fn a_guard_message_its_review_failed_ejects_the_change_carrying_its_guard() {
     let failed = OWED_MESSAGE.replace("NEW OR CHANGED, NOT REVIEWED", "FAILED ITS REVIEW");
@@ -439,8 +439,8 @@ fn a_guard_message_its_review_failed_ejects_the_change_carrying_its_guard() {
     assert!(of(&w, "fixup").is_empty());
 }
 
-/// THE FIX-UP SPENT, AN OWED GUARD MESSAGE THE BASE HOLDS STOPS THE RUNNER (464 T142): no ejection answers it and a halving would
-/// eject a change for it, so the batch stays open, nothing ejected, the line naming the review in the lane's tree.
+// THE FIX-UP SPENT, AN OWED GUARD MESSAGE THE BASE HOLDS STOPS THE RUNNER (464 T142): no ejection answers it and a halving would
+// eject a change for it, so the batch stays open, nothing ejected, the line naming the review in the lane's tree.
 #[test]
 fn an_owed_guard_message_on_no_change_with_the_fix_up_spent_stops_the_runner_naming_the_review() {
     let w = gapped("lane-fixup-message-spent", OWED_MESSAGE);
@@ -462,7 +462,7 @@ fn an_owed_guard_message_on_no_change_with_the_fix_up_spent_stops_the_runner_nam
     assert_eq!(of(&w, "owed").last().unwrap()["stopped"], true);
 }
 
-/// An owed wording a change of the batch carries is one pass's like the base's (464 T142): the fix-up asked, nothing ejected.
+// An owed wording a change of the batch carries is one pass's like the base's (464 T142): the fix-up asked, nothing ejected.
 #[test]
 fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
     let w = gapped("lane-fixup-message-placed", OWED_MESSAGE);
@@ -478,10 +478,10 @@ fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
     assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
 }
 
-/// RED FIRST (review f261 of batch lane-214): at `fixup-partial` a lint or format fix-up keeps what `full` keeps - the crate checks'
-/// tests and coverage in every crate and the guard suites, unscoped (the GM 2026-12-01) - and the rest of the partial set where its
-/// commit does not reach; before it every check was scoped `reach`, so a lint fix-up re-ran the tests, coverage and suites its commit
-/// reached, more than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in `reach`.
+// RED FIRST (review f261 of batch lane-214): at `fixup-partial` a lint or format fix-up keeps what `full` keeps - the crate checks'
+// tests and coverage in every crate and the guard suites, unscoped (the GM 2026-12-01) - and the rest of the partial set where its
+// commit does not reach; before it every check was scoped `reach`, so a lint fix-up re-ran the tests, coverage and suites its commit
+// reached, more than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in `reach`.
 #[test]
 fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_each_at_its_own_scope(
 ) {
@@ -525,9 +525,9 @@ fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_ea
     );
 }
 
-/// THE CLASS TABLE (468 T19, T23, T24, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests
-/// and coverage in every crate, and the guard suites; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
-/// no class - a build, a first-pass row - keeps nothing, and so does no red at all.
+// THE CLASS TABLE (468 T19, T23, T24, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests
+// and coverage in every crate, and the guard suites; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
+// no class - a build, a first-pass row - keeps nothing, and so does no red at all.
 #[test]
 fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -554,11 +554,11 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     assert!(fixup::across::keeps(&[]).is_empty());
 }
 
-/// RED FIRST (468 T253): a tier review's red - `review <finding> <class>` - keeps the crate checks in the crates the fix-up's
-/// commit does not touch, as a test or coverage red does, so the lint and cover-run rows beside it decide; before it a review red
-/// was of no class and emptied `keeps()` (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates). An interface finding
-/// keeps nothing (a crate built on the changed one is untouched yet reads the new interface), and neither does a review unit whose
-/// class is no word of the table.
+// RED FIRST (468 T253): a tier review's red - `review <finding> <class>` - keeps the crate checks in the crates the fix-up's
+// commit does not touch, as a test or coverage red does, so the lint and cover-run rows beside it decide; before it a review red
+// was of no class and emptied `keeps()` (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates). An interface finding
+// keeps nothing (a crate built on the changed one is untouched yet reads the new interface), and neither does a review unit whose
+// class is no word of the table.
 #[test]
 fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -590,7 +590,7 @@ fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch()
     assert!(fixup::across::keeps(&units(&["review scope"])).is_empty());
 }
 
-/// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt, and what it keeps.
+// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt, and what it keeps.
 fn telling(w: &World) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
     let told = "land:\n\t@echo \"$$L7R_LANE_ATTEMPT|$$L7R_KEPT_ACROSS\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
@@ -605,8 +605,8 @@ fn told(w: &World) -> Vec<String> {
     text.lines().map(str::to_owned).collect()
 }
 
-/// RED FIRST (468 T19): a batch red only in a lint and a format has its fix-up's attempt told to keep the tests and coverage that
-/// passed at the red attempt, `<the fix-up's sha> <batch>-<red attempt> <checks>`; the red attempt itself is told only its own.
+// RED FIRST (468 T19): a batch red only in a lint and a format has its fix-up's attempt told to keep the tests and coverage that
+// passed at the red attempt, `<the fix-up's sha> <batch>-<red attempt> <checks>`; the red attempt itself is told only its own.
 #[test]
 fn a_lint_only_fix_up_s_attempt_is_told_to_keep_the_red_attempt_s_tests() {
     let w = world("lane-fixup-across");
@@ -632,10 +632,10 @@ fn a_lint_only_fix_up_s_attempt_is_told_to_keep_the_red_attempt_s_tests() {
     assert_eq!(of(&w, "landed").len(), 1);
 }
 
-/// RED FIRST (468 T222): a red appended to the fix-up after it was asked (a coverage gap, here) is answered by the same fix, so the
-/// attempt keeps only what the classes of the first reds AND the appended share - the crate checks, in the untouched crates alone.
-/// Before it the keep read the `fixup` line's first reds only (lane-215: a lint fix-up with a cover-run appended kept cover on 15
-/// crates, one of them touched by the fix).
+// RED FIRST (468 T222): a red appended to the fix-up after it was asked (a coverage gap, here) is answered by the same fix, so the
+// attempt keeps only what the classes of the first reds AND the appended share - the crate checks, in the untouched crates alone.
+// Before it the keep read the `fixup` line's first reds only (lane-215: a lint fix-up with a cover-run appended kept cover on 15
+// crates, one of them touched by the fix).
 #[test]
 fn a_red_appended_to_the_fix_up_narrows_what_its_attempt_keeps() {
     let w = world("lane-fixup-across-appended");
@@ -661,8 +661,8 @@ fn a_red_appended_to_the_fix_up_narrows_what_its_attempt_keeps() {
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }
 
-/// RED FIRST (468 T23): a coverage gap's fix-up adds tests, so its attempt keeps the tests and coverage of the crates its commit does
-/// not touch (the class table's `untouched`); before it, told its attempt alone.
+// RED FIRST (468 T23): a coverage gap's fix-up adds tests, so its attempt keeps the tests and coverage of the crates its commit does
+// not touch (the class table's `untouched`); before it, told its attempt alone.
 #[test]
 fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
     let w = gapped(
@@ -682,11 +682,11 @@ fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }
 
-/// RED FIRST (468 T203; the GM 2026-12-05, docs/process/process-decisions.md "Validation re-runs only what the fix-up touched"): at
-/// `land-tier-checks` `fixup-partial` the fix-up's attempt keeps every check its commit does not reach, whatever its reds' classes
-///   - the crate checks, lint, dead, format and the guard suites, scope `reach`; before it the value was refused and the class
-///     table alone kept (a coverage gap's: the tests and coverage of the untouched crates). And what the class table keeps it
-///     keeps at the class's scope (review f261): a coverage gap's tests and coverage in every crate its commit does not touch.
+// RED FIRST (468 T203; the GM 2026-12-05, docs/process/process-decisions.md "Validation re-runs only what the fix-up touched"): at
+// `land-tier-checks` `fixup-partial` the fix-up's attempt keeps every check its commit does not reach, whatever its reds' classes
+//   - the crate checks, lint, dead, format and the guard suites, scope `reach`; before it the value was refused and the class
+//     table alone kept (a coverage gap's: the tests and coverage of the untouched crates). And what the class table keeps it
+//     keeps at the class's scope (review f261): a coverage gap's tests and coverage in every crate its commit does not touch.
 #[test]
 fn at_fixup_partial_a_fix_up_s_attempt_keeps_every_check_its_commit_does_not_reach() {
     let w = gapped(
@@ -713,9 +713,9 @@ fn at_fixup_partial_a_fix_up_s_attempt_keeps_every_check_its_commit_does_not_rea
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }
 
-/// 468 T87: at the knob's `runner` the fix-up's builder is started by the runner itself - the brief's command (`make builder-brief
-/// ... REPAIR=r1`, here a stand-in shell that prints a block) run, the builder (a stand-in `claude`) started in the tree its marker
-/// names on the block and the task, the `owed` line moved, so no session is woken for it.
+// 468 T87: at the knob's `runner` the fix-up's builder is started by the runner itself - the brief's command (`make builder-brief
+// ... REPAIR=r1`, here a stand-in shell that prints a block) run, the builder (a stand-in `claude`) started in the tree its marker
+// names on the block and the task, the `owed` line moved, so no session is woken for it.
 #[test]
 fn at_lane_dispatch_runner_the_fix_up_s_builder_is_started_by_the_runner_and_its_line_moved() {
     let w = gapped("lane-fixup-runner", BOTH);

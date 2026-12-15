@@ -1,5 +1,5 @@
-//! 471 T18: the regression rate - tagged lines by where their change landed, the untagged `[bugfix]` lines naming a commit of the
-//! window counted apart, and every line that cannot be classed listed, never dropped.
+// 471 T18: the regression rate - tagged lines by where their change landed, the untagged `[bugfix]` lines naming a commit of the
+// window counted apart, and every line that cannot be classed listed, never dropped.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ fn commit(root: &Path, when: &str, files: &[(&str, &str)]) -> String {
     git(root, when, &["rev-parse", "HEAD"])
 }
 
-/// The world: an old commit and a commit inside the window, then the window's filings (the test's doc lines each).
+// The world: an old commit and a commit inside the window, then the window's filings (the test's doc lines each).
 fn world(root: &Path) -> (String, String) {
     git(root, "2026-12-01T10:00:00Z", &["init", "-q", "-b", "main"]);
     let old = commit(

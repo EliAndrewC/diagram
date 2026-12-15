@@ -1,9 +1,9 @@
-//! A coverage-check reply recorded (479 T04, plan D7): each ruling one line of `docs/process/coverage-rulings.jsonl`, its `id` the
-//! next `CR-<n>`; a reply that breaks its form is refused WHOLE, nothing written, so a wave's reply is never half recorded.
-//!
-//! The reply names its bundle (`BUNDLE: <path>`, copied from the bundle), whose `.json` beside it holds the items asked, their
-//! idents, their words and the ledger's commit: so a reply is checked against what its agent was given, not the ledger as it stands
-//! when it is recorded.
+// A coverage-check reply recorded (479 T04, plan D7): each ruling one line of `docs/process/coverage-rulings.jsonl`, its `id` the
+// next `CR-<n>`; a reply that breaks its form is refused WHOLE, nothing written, so a wave's reply is never half recorded.
+//
+// The reply names its bundle (`BUNDLE: <path>`, copied from the bundle), whose `.json` beside it holds the items asked, their
+// idents, their words and the ledger's commit: so a reply is checked against what its agent was given, not the ledger as it stands
+// when it is recorded.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -13,10 +13,10 @@ use serde_json::{json, Value};
 
 use super::RULINGS;
 
-/// The three rulings (D7).
+// The three rulings (D7).
 const RULINGS_ALLOWED: [&str; 3] = ["CAPTURED", "PARTIAL", "MISSED"];
 
-/// One item's ruling as the reply gives it.
+// One item's ruling as the reply gives it.
 #[derive(Debug, Default)]
 struct Ruling {
     item: String,
@@ -26,7 +26,7 @@ struct Ruling {
     concerns: Vec<String>,
 }
 
-/// A line's key and value, its Markdown markup (`#`, `*`, `-`, `>`, backticks) off both ends.
+// A line's key and value, its Markdown markup (`#`, `*`, `-`, `>`, backticks) off both ends.
 fn keyed(line: &str) -> Option<(&str, &str)> {
     let markup = |c: char| c.is_whitespace() || "#*->`".contains(c);
     let bare = line.trim_matches(markup);
@@ -39,7 +39,7 @@ fn keyed(line: &str) -> Option<(&str, &str)> {
         .then(|| (key, value.trim_matches(markup)))
 }
 
-/// The reply's bundle path and its rulings in order, or the first line out of form.
+// The reply's bundle path and its rulings in order, or the first line out of form.
 fn parse(reply: &str) -> Result<(String, Vec<Ruling>), String> {
     let mut bundle = None;
     let mut out: Vec<Ruling> = Vec::new();
@@ -82,7 +82,7 @@ fn parse(reply: &str) -> Result<(String, Vec<Ruling>), String> {
     Ok((bundle, out))
 }
 
-/// What is wrong with one ruling against its item's words, or nothing.
+// What is wrong with one ruling against its item's words, or nothing.
 fn wrong(r: &Ruling, words: &str) -> Option<String> {
     let id = &r.item;
     if !RULINGS_ALLOWED.contains(&r.verdict.as_str()) {
@@ -120,7 +120,7 @@ fn wrong(r: &Ruling, words: &str) -> Option<String> {
     }
 }
 
-/// The highest `CR-<n>` the rulings file holds, 0 for none.
+// The highest `CR-<n>` the rulings file holds, 0 for none.
 fn highest(text: &str) -> usize {
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -129,7 +129,7 @@ fn highest(text: &str) -> usize {
         .unwrap_or(0)
 }
 
-/// The reply's rulings appended to the rulings file, or why the reply is refused whole.
+// The reply's rulings appended to the rulings file, or why the reply is refused whole.
 pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, String> {
     let (bundle, rulings) = parse(reply)?;
     let data_path = Path::new(&bundle).with_extension("json");

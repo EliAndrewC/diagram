@@ -1,4 +1,4 @@
-//! The reader against scratch logs and transcripts: every branch `event_log.from_transcript` took, and its raises.
+// The reader against scratch logs and transcripts: every branch `event_log.from_transcript` took, and its raises.
 
 use serde_json::{json, Value};
 

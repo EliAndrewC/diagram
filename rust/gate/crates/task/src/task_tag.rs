@@ -1,17 +1,17 @@
-//! `l7r-gate task-tag <feature> <task> <blocking|bugfix>` - `make task-tag F= T= TAG=blocking|bugfix` (461 T236): the scheduling
-//! policy's class mark written into an EXISTING open box, as `make task-add`'s `BLOCKING=1` and `BUGFIX=1` write it into a new one.
-//!
-//! WHY. 461 T224's builder: the deferred-defect Stop rule (461 T229) told the session to rank a filed defect by writing `[blocking]`
-//! after its id by hand, and the ranking (461 T228) reads only that tag - so a box filed without it had no command to raise it.
-//!
-//! WHAT IT WRITES: the tag among the box's leading tags, where [`l7r_shared::builder_queue::policy::blocking`] and `bugfix` read
-//! them - `[blocking]` right after the id (first, as task-add writes it), `[bugfix]` after a leading `[blocking]`, else right after
-//! the id. The rest of the line and of the file are kept byte for byte; nothing is staged or committed. A box already carrying the
-//! tag is left as it is (exit 0, "nothing written"). The filing lock (`task_add`'s) is held from the read to the write, so a `make
-//! task-add` or `make task-withdraw` beside it loses nothing.
-//!
-//! REFUSED, nothing written (exit 2): a tag other than the two classes, a task id that is no `T<n>`, a feature with no single
-//! tasks.md, a box already ticked, and an id with no open box (naming `make task-add` with the class's flag).
+// `l7r-gate task-tag <feature> <task> <blocking|bugfix>` - `make task-tag F= T= TAG=blocking|bugfix` (461 T236): the scheduling
+// policy's class mark written into an EXISTING open box, as `make task-add`'s `BLOCKING=1` and `BUGFIX=1` write it into a new one.
+//
+// WHY. 461 T224's builder: the deferred-defect Stop rule (461 T229) told the session to rank a filed defect by writing `[blocking]`
+// after its id by hand, and the ranking (461 T228) reads only that tag - so a box filed without it had no command to raise it.
+//
+// WHAT IT WRITES: the tag among the box's leading tags, where [`l7r_shared::builder_queue::policy::blocking`] and `bugfix` read
+// them - `[blocking]` right after the id (first, as task-add writes it), `[bugfix]` after a leading `[blocking]`, else right after
+// the id. The rest of the line and of the file are kept byte for byte; nothing is staged or committed. A box already carrying the
+// tag is left as it is (exit 0, "nothing written"). The filing lock (`task_add`'s) is held from the read to the write, so a `make
+// task-add` or `make task-withdraw` beside it loses nothing.
+//
+// REFUSED, nothing written (exit 2): a tag other than the two classes, a task id that is no `T<n>`, a feature with no single
+// tasks.md, a box already ticked, and an id with no open box (naming `make task-add` with the class's flag).
 
 use std::path::Path;
 
@@ -24,7 +24,7 @@ use crate::{raised, read_strict, reply, write_file, Reply};
 
 const USAGE: &str = "usage: make task-tag F=<feature> T=<task id> TAG=blocking|bugfix\n";
 
-/// `text` with `mark` written into `task`'s open box (`Ok(Some)`), `Ok(None)` where the box carries it already, or why not.
+// `text` with `mark` written into `task`'s open box (`Ok(Some)`), `Ok(None)` where the box carries it already, or why not.
 fn with_tag(text: &str, task: &str, mark: &str) -> Result<Option<String>, String> {
     let open = task_line(" ", task);
     let ticked = task_line("[xX]", task);
@@ -60,8 +60,8 @@ fn with_tag(text: &str, task: &str, mark: &str) -> Result<Option<String>, String
     Ok(Some(lines.join("\n")))
 }
 
-/// The id as the boxes write it, `T<n>` with an optional letter (`T07b`), zero-padded as the feature pads it; `None` for anything
-/// else (a bare `7` would not match a box written `T07`, so it is refused, never guessed).
+// The id as the boxes write it, `T<n>` with an optional letter (`T07b`), zero-padded as the feature pads it; `None` for anything
+// else (a bare `7` would not match a box written `T07`, so it is refused, never guessed).
 fn id_of(task: &str) -> Option<String> {
     let digits = strip(task).strip_prefix('T')?;
     let (num, suffix) = digits.split_at(
@@ -73,7 +73,7 @@ fn id_of(task: &str) -> Option<String> {
         .then(|| format!("T{digits}"))
 }
 
-/// The class's tag for `TAG=`: `blocking` or `bugfix`, bracketed or not.
+// The class's tag for `TAG=`: `blocking` or `bugfix`, bracketed or not.
 fn mark_of(tag: &str) -> Option<&'static str> {
     match strip(tag).trim_start_matches('[').trim_end_matches(']') {
         "blocking" => Some(BLOCKING_TAG),
@@ -82,7 +82,7 @@ fn mark_of(tag: &str) -> Option<&'static str> {
     }
 }
 
-/// The box tagged: what was printed, or the refusal.
+// The box tagged: what was printed, or the refusal.
 fn tag(
     cwd: &Path,
     feature: &str,
@@ -143,13 +143,13 @@ fn tag(
     }
 }
 
-/// `l7r-gate task-tag <feature> <task> <tag>` from `cwd`.
+// `l7r-gate task-tag <feature> <task> <tag>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
 }
 
-/// [`cli`] with the environment's variables read through `env` (a closure in the tests).
+// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let [feature, task, tag_word] = args else {
         return reply(String::new(), USAGE.to_owned(), 2);

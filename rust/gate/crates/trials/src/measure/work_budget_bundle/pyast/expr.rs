@@ -1,11 +1,11 @@
-//! Python's expressions, as the grammar of `ast.parse` reads them (feature 449 T134): each node in `CPython`'s shape, its children
-//! in `CPython`'s field order (an `IfExp`'s test before its body, a `Dict`'s keys before its values, a call's keywords after every
-//! positional argument), so `ast.walk`'s order holds.
+// Python's expressions, as the grammar of `ast.parse` reads them (feature 449 T134): each node in `CPython`'s shape, its children
+// in `CPython`'s field order (an `IfExp`'s test before its body, a `Dict`'s keys before its values, a call's keywords after every
+// positional argument), so `ast.walk`'s order holds.
 
 use super::lex::{Hole, Tok};
 use super::{node, other, Callee, Node, Parser, What, KEYWORDS, R};
 
-/// The binary operators, loosest first: each level's operands are the next level's.
+// The binary operators, loosest first: each level's operands are the next level's.
 const LEVELS: [&[&str]; 6] = [
     &["|"],
     &["^"],
@@ -18,7 +18,7 @@ const LEVELS: [&[&str]; 6] = [
 const COMPARE: [&str; 6] = ["==", "!=", "<", "<=", ">", ">="];
 
 impl Parser {
-    /// Whether the next token can open an expression.
+    // Whether the next token can open an expression.
     pub(super) fn starts_expr(&self) -> bool {
         match self.peek(0) {
             Tok::Name(w) => {
@@ -34,7 +34,7 @@ impl Parser {
         }
     }
 
-    /// Items joined by commas, a tuple when there is a comma: `item` reads each.
+    // Items joined by commas, a tuple when there is a comma: `item` reads each.
     fn listed(&mut self, item: fn(&mut Self) -> R<Node>) -> R<Node> {
         let first = item(self)?;
         if !self.is_op(",") {
@@ -47,12 +47,12 @@ impl Parser {
         Ok(node(What::Tuple, elts))
     }
 
-    /// `star_expressions`.
+    // `star_expressions`.
     pub(super) fn star_expressions(&mut self) -> R<Node> {
         self.listed(Self::star_expression)
     }
 
-    /// `star_named_expressions` as a `match` subject or a `for` loop's iterable reads them.
+    // `star_named_expressions` as a `match` subject or a `for` loop's iterable reads them.
     pub(super) fn star_named_list(&mut self) -> R<Node> {
         self.listed(Self::star_named_expression)
     }
@@ -71,7 +71,7 @@ impl Parser {
         self.named_expression()
     }
 
-    /// `name := value`, or an expression.
+    // `name := value`, or an expression.
     pub(super) fn named_expression(&mut self) -> R<Node> {
         if matches!(self.peek(1), Tok::Op(":=")) && matches!(self.peek(0), Tok::Name(_)) {
             let target = self.ident()?;
@@ -82,7 +82,7 @@ impl Parser {
         self.expression()
     }
 
-    /// A lambda, a conditional expression (`IfExp`: test, body, orelse), or a disjunction.
+    // A lambda, a conditional expression (`IfExp`: test, body, orelse), or a disjunction.
     pub(super) fn expression(&mut self) -> R<Node> {
         if self.eat_word("lambda") {
             let args = self.params(true)?;
@@ -100,7 +100,7 @@ impl Parser {
         Ok(other(vec![test, body, orelse]))
     }
 
-    /// `a or b or c` (one `BoolOp`), and below it `and`.
+    // `a or b or c` (one `BoolOp`), and below it `and`.
     pub(super) fn disjunction(&mut self) -> R<Node> {
         self.bool_op("or")
     }
@@ -144,7 +144,7 @@ impl Parser {
         width > 0
     }
 
-    /// `a < b < c`: one `Compare`, its left then its comparators.
+    // `a < b < c`: one `Compare`, its left then its comparators.
     fn comparison(&mut self) -> R<Node> {
         let first = self.bitwise_or()?;
         let mut kids = vec![first];
@@ -162,7 +162,7 @@ impl Parser {
         self.binary(0)
     }
 
-    /// A left-associative level of binary operators: `a + b + c` is `(a + b) + c`.
+    // A left-associative level of binary operators: `a + b + c` is `(a + b) + c`.
     fn binary(&mut self, level: usize) -> R<Node> {
         let operand = |p: &mut Self| {
             if level + 1 < LEVELS.len() {
@@ -194,7 +194,7 @@ impl Parser {
         Ok(base)
     }
 
-    /// An atom and its trailers: `.name`, a call, a subscript.
+    // An atom and its trailers: `.name`, a call, a subscript.
     fn primary(&mut self) -> R<Node> {
         let mut cur = self.atom()?;
         loop {
@@ -242,7 +242,7 @@ impl Parser {
         }
     }
 
-    /// `(...)`: a tuple, a generator expression, a parenthesized yield, or a group (no node of its own).
+    // `(...)`: a tuple, a generator expression, a parenthesized yield, or a group (no node of its own).
     fn paren(&mut self) -> R<Node> {
         self.at += 1;
         if self.eat_op(")") {
@@ -272,7 +272,7 @@ impl Parser {
         Ok(node(What::Tuple, elts))
     }
 
-    /// `[...]`: a list or a list comprehension.
+    // `[...]`: a list or a list comprehension.
     fn bracket(&mut self) -> R<Node> {
         self.at += 1;
         if self.eat_op("]") {
@@ -293,7 +293,7 @@ impl Parser {
         Ok(node(What::List, elts))
     }
 
-    /// `{...}`: a dict (its keys, then its values), a set, or either's comprehension.
+    // `{...}`: a dict (its keys, then its values), a set, or either's comprehension.
     fn brace(&mut self) -> R<Node> {
         self.at += 1;
         if self.eat_op("}") {
@@ -348,7 +348,7 @@ impl Parser {
                 && matches!(self.peek(1), Tok::Name(w) if w == "for"))
     }
 
-    /// Each `for target in iter if cond` clause: a `comprehension` (target, iter, ifs).
+    // Each `for target in iter if cond` clause: a `comprehension` (target, iter, ifs).
     fn comprehensions(&mut self) -> R<Vec<Node>> {
         let mut out = Vec::new();
         while self.starts_comprehension() {
@@ -365,7 +365,7 @@ impl Parser {
         Ok(out)
     }
 
-    /// A `for` loop's or a comprehension's targets: a tuple when there is a comma.
+    // A `for` loop's or a comprehension's targets: a tuple when there is a comma.
     pub(super) fn star_targets(&mut self) -> R<Node> {
         let target = self.listed(|p| {
             if p.eat_op("*") {
@@ -377,7 +377,7 @@ impl Parser {
         Ok(target)
     }
 
-    /// A call's arguments to its `)`: its positional ones, then its keywords (each a `keyword` node).
+    // A call's arguments to its `)`: its positional ones, then its keywords (each a `keyword` node).
     pub(super) fn call_args(&mut self) -> R<Vec<Node>> {
         let (mut args, mut keywords, mut keyword_seen, mut unpacked) =
             (Vec::new(), Vec::new(), false, false);
@@ -419,7 +419,7 @@ impl Parser {
         Ok(args)
     }
 
-    /// A subscript's slices: one, or a tuple of them.
+    // A subscript's slices: one, or a tuple of them.
     fn slices(&mut self) -> R<Node> {
         let mut items = vec![self.slice()?];
         let mut comma = false;
@@ -438,7 +438,7 @@ impl Parser {
         })
     }
 
-    /// `lower:upper:step` (a `Slice` of the parts given), or an index.
+    // `lower:upper:step` (a `Slice` of the parts given), or an index.
     fn slice(&mut self) -> R<Node> {
         if self.eat_op("*") {
             return Ok(node(What::Starred, vec![self.bitwise_or()?]));
@@ -460,8 +460,8 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// A function's or a lambda's parameters to its `)` or `:`: an `arguments` node, its children `posonlyargs`, `args`, `vararg`,
-    /// `kwonlyargs`, `kw_defaults`, `kwarg`, `defaults` (each `arg` holding its annotation).
+    // A function's or a lambda's parameters to its `)` or `:`: an `arguments` node, its children `posonlyargs`, `args`, `vararg`,
+    // `kwonlyargs`, `kw_defaults`, `kwarg`, `defaults` (each `arg` holding its annotation).
     pub(super) fn params(&mut self, lambda: bool) -> R<Node> {
         let end = if lambda { ":" } else { ")" };
         let (
@@ -543,7 +543,7 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// `yield from x` or `yield [values]`.
+    // `yield from x` or `yield [values]`.
     pub(super) fn yield_expr(&mut self) -> R<Node> {
         self.expect_word("yield")?;
         if self.eat_word("from") {
@@ -555,7 +555,7 @@ impl Parser {
         Ok(other(vec![]))
     }
 
-    /// An assignment's value: a yield or the expressions.
+    // An assignment's value: a yield or the expressions.
     pub(super) fn rhs(&mut self) -> R<Node> {
         if self.is_word("yield") {
             return self.yield_expr();
@@ -563,8 +563,8 @@ impl Parser {
         self.star_expressions()
     }
 
-    /// A run of adjacent string literals: one constant, or one `JoinedStr` whose children are each replacement field
-    /// (`FormattedValue`: its value, then its format spec's own `JoinedStr`).
+    // A run of adjacent string literals: one constant, or one `JoinedStr` whose children are each replacement field
+    // (`FormattedValue`: its value, then its format spec's own `JoinedStr`).
     fn strings(&mut self) -> R<Node> {
         let mut holes = Vec::new();
         let mut formatted = false;
@@ -580,7 +580,7 @@ impl Parser {
     }
 }
 
-/// A replacement field's `FormattedValue`.
+// A replacement field's `FormattedValue`.
 fn field(hole: &Hole) -> R<Node> {
     let mut p = Parser {
         toks: hole.toks.clone(),
@@ -597,11 +597,11 @@ fn field(hole: &Hole) -> R<Node> {
     Ok(other(kids))
 }
 
-/// A target `ast.parse` accepts: a name, an attribute, a subscript, or a tuple, list or starred of targets.
-///
-/// # Errors
-///
-/// `cannot assign to` anything else.
+// A target `ast.parse` accepts: a name, an attribute, a subscript, or a tuple, list or starred of targets.
+//
+// # Errors
+//
+// `cannot assign to` anything else.
 pub(super) fn check_target(n: &Node) -> R<()> {
     match n.what {
         What::Name(_) | What::Attr(..) | What::Subscript => Ok(()),

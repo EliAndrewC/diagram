@@ -1,6 +1,6 @@
-//! The map notes' reader at its edges (feature 449 T150); part A's page lockstep held it to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every pool and legacy notes file.
-//!
-//! Research: the notes reader's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The map notes' reader at its edges (feature 449 T150); part A's page lockstep held it to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every pool and legacy notes file.
+//
+// Research: the notes reader's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{bullets, get, normalize_key, parse_map_notes, read_map_notes};
 

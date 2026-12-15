@@ -1,7 +1,7 @@
-//! `make builder-done` on a real repository and its pool (feature 451 T394): a builder's tree committed, kept under its ref and
-//! released in one call, the commit outliving the tree's next handout; each refusal with nothing done; a guard file with and
-//! without `GUARD=`; a bundle; a done ref never written over while its commit waits on its carry, but by a hold whose handout built
-//! on it (461 T09), and its task's next handout building on it - or, with no apply program, handed no tree until then (451 T398).
+// `make builder-done` on a real repository and its pool (feature 451 T394): a builder's tree committed, kept under its ref and
+// released in one call, the commit outliving the tree's next handout; each refusal with nothing done; a guard file with and
+// without `GUARD=`; a bundle; a done ref never written over while its commit waits on its carry, but by a hold whose handout built
+// on it (461 T09), and its task's next handout building on it - or, with no apply program, handed no tree until then (451 T398).
 
 use std::path::{Path, PathBuf};
 
@@ -15,8 +15,8 @@ use super::{guard_file, quoted, run, trailer};
 use crate::builder_tree::tests::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::{self, Env};
 
-/// The fixture's coordinator's tree in the new layout, `*.profraw` ignored as the project ignores it, its environment, and the tree
-/// `tasks` took (under `.worktrees/` beside it).
+// The fixture's coordinator's tree in the new layout, `*.profraw` ignored as the project ignores it, its environment, and the tree
+// `tasks` took (under `.worktrees/` beside it).
 fn held(tag: &str, tasks: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
@@ -138,7 +138,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert!(list(&root, &e).contains(&format!("make carry FROM={} COMMIT=", root.display())));
 }
 
-/// A refusal with nothing done: its words, the tree still held with its work uncommitted, no ref.
+// A refusal with nothing done: its words, the tree still held with its work uncommitted, no ref.
 fn refused(root: &Path, said: &Reply, why: &str) {
     assert_eq!(said.code, 2);
     assert!(said.stderr.contains(why));
@@ -305,9 +305,9 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
     }
 }
 
-/// 467 T23: `guard_file` is the guard's own list, read from `l7r_shared`, not a copy of it. The copy's test-file rule (`/tests/`
-/// anywhere) freed a guard source the guard holds (its rule: `/tests/` then no space to the end), so make builder-done committed it
-/// with no `GUARD_EDIT_OK:` line while an Edit of it was refused.
+// 467 T23: `guard_file` is the guard's own list, read from `l7r_shared`, not a copy of it. The copy's test-file rule (`/tests/`
+// anywhere) freed a guard source the guard holds (its rule: `/tests/` then no space to the end), so make builder-done committed it
+// with no `GUARD_EDIT_OK:` line while an Edit of it was refused.
 #[test]
 fn guard_file_is_the_guard_s_own_list() {
     for rel in [
@@ -447,8 +447,8 @@ fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried
     assert!(list(&root, &e).contains(&format!("  {}  9001-T01  9001 T01: waits\n", &first[..10])));
 }
 
-/// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`, 461 T05), its words for the `Env`: it
-/// writes the tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
+// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`, 461 T05), its words for the `Env`: it
+// writes the tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
 fn applier(dir: &Path, body: &str) -> Vec<String> {
     let at = dir.join("apply.sh");
     write_executable(
@@ -477,8 +477,8 @@ fn a_commit_git_refuses_leaves_nothing_staged_and_the_tree_held() {
     assert_eq!(refs(&root), "");
 }
 
-/// THE NEXT DISPATCH IS THE QUEUE'S (451 T313, T395): the first READY entry that overlaps no task in flight, with its command;
-/// the task just done reads as built and is never named again; no entry to hand out says why.
+// THE NEXT DISPATCH IS THE QUEUE'S (451 T313, T395): the first READY entry that overlaps no task in flight, with its command;
+// the task just done reads as built and is never named again; no entry to hand out says why.
 #[test]
 fn the_next_dispatch_is_the_queue_s_next_entry() {
     let (_dir, root, e, b1) = held("done-queue", "T01");
@@ -500,9 +500,9 @@ fn the_next_dispatch_is_the_queue_s_next_entry() {
     assert!(said.stdout.contains(none), "{}", said.stdout);
 }
 
-/// 451 T313's round-3 ruling, by the scheduling policy since 461 T82: step 1 names a READY performance entry of another active
-/// feature's queue before the done task's own feature's first pick, and an open performance task no queue line names first where no
-/// listed work of its class stands before it.
+// 451 T313's round-3 ruling, by the scheduling policy since 461 T82: step 1 names a READY performance entry of another active
+// feature's queue before the done task's own feature's first pick, and an open performance task no queue line names first where no
+// listed work of its class stands before it.
 #[test]
 fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     let (_dir, root, e, b1) = held("done-any-queue", "T01");
@@ -578,8 +578,8 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     assert!(!next.contains("No such file"), "{next}");
 }
 
-/// 461 T11: the carried rule asked of another rev - a commit cherry-picked onto `origin/main` is held by its author's time and
-/// subject, one only on a side branch is not, a missing object is in none, and no commits ask nothing.
+// 461 T11: the carried rule asked of another rev - a commit cherry-picked onto `origin/main` is held by its author's time and
+// subject, one only on a side branch is not, a missing object is in none, and no commits ask nothing.
 #[test]
 fn held_by_asks_the_carried_rule_of_any_rev() {
     let dir = l7r_gate_core::ci::fixtures::repo("done-held-by");
@@ -658,8 +658,8 @@ mod subset;
 mod unread;
 mod whole;
 
-/// 461 T136, plan D21's table: a done commit HEAD holds by its history but the lane's log reads EJECTED (reverted on a shared
-/// branch, its commit kept in the ancestry) is still uncarried - `lane_log::held_and_not_ejected`, asked before "carried".
+// 461 T136, plan D21's table: a done commit HEAD holds by its history but the lane's log reads EJECTED (reverted on a shared
+// branch, its commit kept in the ancestry) is still uncarried - `lane_log::held_and_not_ejected`, asked before "carried".
 #[test]
 fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     let (_dir, root) = layout_world("done-ejected");
@@ -681,7 +681,7 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     );
 }
 
-/// lane-72's fix-up r112: a tree whose git directory git cannot name refuses the commit, nothing done, and says to run it again.
+// lane-72's fix-up r112: a tree whose git directory git cannot name refuses the commit, nothing done, and says to run it again.
 #[test]
 fn a_tree_git_cannot_name_refuses_its_commit_with_nothing_done() {
     let d = l7r_shared::tempdir::TempDir::new("builder-done-unfit-lone");
@@ -699,8 +699,8 @@ fn a_tree_git_cannot_name_refuses_its_commit_with_nothing_done() {
     assert!(said.contains("refused - nothing done"), "{said}");
 }
 
-/// RED FIRST (468 T104): a task its builder found already built ends with a `withdrawn` line on the pool's log, no done ref, the
-/// tree released and one line for the session (`Found::withdrawn`, which the land crate's `hand_in/already_built.rs` calls).
+// RED FIRST (468 T104): a task its builder found already built ends with a `withdrawn` line on the pool's log, no done ref, the
+// tree released and one line for the session (`Found::withdrawn`, which the land crate's `hand_in/already_built.rs` calls).
 #[test]
 fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
     let (_dir, root, e, tree) = held("builder-done-withdrawn", "T01");
@@ -730,8 +730,8 @@ fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
     );
 }
 
-/// RED FIRST (468 T143): a lane repair its builder found already built, answered moot, ends with a `withdrawn` line naming the
-/// repair (no commit, no done ref), the tree released and one line for the session (`Found::mooted`).
+// RED FIRST (468 T143): a lane repair its builder found already built, answered moot, ends with a `withdrawn` line naming the
+// repair (no commit, no done ref), the tree released and one line for the session (`Found::mooted`).
 #[test]
 fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
     let (_dir, root, e, tree) = held("builder-done-mooted", "T01");

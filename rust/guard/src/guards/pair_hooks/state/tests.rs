@@ -173,10 +173,10 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
     assert!(gate_green(&c, "other"));
 }
 
-/// 451 T441, RED FIRST: in a linked worktree of the clone (a pool tree, its `.git` a file) the pair guard's review state - the
-/// dispatches, the rounds, the review tree's snapshots - is the clone's common git dir's, as the reviews crate reads it (451 T275);
-/// the engine key's cache and the verification record are the TREE's (its working files, `tree::state`'s own record), so they live
-/// in the tree's own git dir and the clone's are never read for it.
+// 451 T441, RED FIRST: in a linked worktree of the clone (a pool tree, its `.git` a file) the pair guard's review state - the
+// dispatches, the rounds, the review tree's snapshots - is the clone's common git dir's, as the reviews crate reads it (451 T275);
+// the engine key's cache and the verification record are the TREE's (its working files, `tree::state`'s own record), so they live
+// in the tree's own git dir and the clone's are never read for it.
 #[test]
 fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_own() {
     let d = clone("linked");
@@ -214,7 +214,7 @@ fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_ow
     assert!(gate_green(&tree, "t") && !gate_green(&tree, "c"));
 }
 
-/// 451 T504, RED FIRST: the stamp's question rides an earlier fresh call's proof through the same launcher in this hook process.
+// 451 T504, RED FIRST: the stamp's question rides an earlier fresh call's proof through the same launcher in this hook process.
 #[test]
 fn the_stamp_rides_an_earlier_fresh_gate_call() {
     let c = clone("fresh");

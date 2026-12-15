@@ -1,17 +1,17 @@
-//! The engines a live map is drawn by, and each one's identity (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`,
-//! Keep 4: the engine's identity is its binary, taken once a run, never its sources per map).
-//!
-//! Two engines: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the Mode A engine (`l7r-mode-a`,
-//! whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU build id, a
-//! hash the linker takes over the linked output, so any change to the engine or to what is compiled into it (the hamlet's knobs and tables)
-//! moves it; a binary with no such note is hashed whole (the derivation's assumption 4).
-//!
-//! A STALE BINARY IS NO ENGINE: an id read from a binary older than its sources would answer CACHED after an engine edit. The binary is asked
-//! of `scripts/gates/l7r-gate.sh <engine>` with `L7R_GATE_PRINT_FRESH=1`, which builds it where it is stale and prints its path; a check
-//! that must not build (the review gate's in-process question, [`super::is_current`]) asks with `L7R_GATE_STALE_OK=1` too, which builds
-//! none and prints nothing for a stale binary - and a map whose engine cannot be named fresh is not current.
-//!
-//! Research: plumbing - NONE: names and identifies the engine binaries, deciding nothing about a map
+// The engines a live map is drawn by, and each one's identity (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`,
+// Keep 4: the engine's identity is its binary, taken once a run, never its sources per map).
+//
+// Two engines: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the Mode A engine (`l7r-mode-a`,
+// whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU build id, a
+// hash the linker takes over the linked output, so any change to the engine or to what is compiled into it (the hamlet's knobs and tables)
+// moves it; a binary with no such note is hashed whole (the derivation's assumption 4).
+//
+// A STALE BINARY IS NO ENGINE: an id read from a binary older than its sources would answer CACHED after an engine edit. The binary is asked
+// of `scripts/gates/l7r-gate.sh <engine>` with `L7R_GATE_PRINT_FRESH=1`, which builds it where it is stale and prints its path; a check
+// that must not build (the review gate's in-process question, [`super::is_current`]) asks with `L7R_GATE_STALE_OK=1` too, which builds
+// none and prints nothing for a stale binary - and a map whose engine cannot be named fresh is not current.
+//
+// Research: plumbing - NONE: names and identifies the engine binaries, deciding nothing about a map
 
 use std::fmt::Write as _;
 use std::io::{Read as _, Seek as _, SeekFrom};
@@ -20,7 +20,7 @@ use std::process::Command;
 
 use crate::walk::Kind;
 
-/// An engine that draws live maps.
+// An engine that draws live maps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Engine {
     Hamlet,
@@ -28,7 +28,7 @@ pub enum Engine {
 }
 
 impl Engine {
-    /// The engine a map of `kind` is drawn by, or None (a frozen exhibit, an unclassified folder).
+    // The engine a map of `kind` is drawn by, or None (a frozen exhibit, an unclassified folder).
     #[must_use]
     pub fn of(kind: Kind) -> Option<Self> {
         match kind {
@@ -38,7 +38,7 @@ impl Engine {
         }
     }
 
-    /// The engine's word to `l7r-gate.sh`, and its name in an entry's meta.
+    // The engine's word to `l7r-gate.sh`, and its name in an entry's meta.
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {
@@ -48,16 +48,16 @@ impl Engine {
     }
 }
 
-/// Where an engine's binary is: the launcher's fresh build in a run, a stand-in in a test.
+// Where an engine's binary is: the launcher's fresh build in a run, a stand-in in a test.
 pub trait Binaries {
-    /// The engine's binary, fresh.
-    ///
-    /// # Errors
-    /// No fresh binary can be named: its build failed, or (a check that builds none) it is stale.
+    // The engine's binary, fresh.
+    //
+    // # Errors
+    // No fresh binary can be named: its build failed, or (a check that builds none) it is stale.
     fn binary(&mut self, engine: Engine) -> Result<PathBuf, String>;
 }
 
-/// The launcher, `scripts/gates/l7r-gate.sh <engine>`, asked for each engine's fresh binary; `build` false builds none.
+// The launcher, `scripts/gates/l7r-gate.sh <engine>`, asked for each engine's fresh binary; `build` false builds none.
 pub struct Launcher {
     pub root: PathBuf,
     pub build: bool,
@@ -99,10 +99,10 @@ impl Binaries for Launcher {
     }
 }
 
-/// Bytes 64 a block: the derivation's unit of hashing.
+// Bytes 64 a block: the derivation's unit of hashing.
 pub const BLOCK: u64 = 64;
 
-/// A little-endian integer of `n` bytes at `at` of `b`.
+// A little-endian integer of `n` bytes at `at` of `b`.
 fn le(b: &[u8], at: usize, n: usize) -> Option<u64> {
     let bytes = b.get(at..at + n)?;
     Some(
@@ -113,7 +113,7 @@ fn le(b: &[u8], at: usize, n: usize) -> Option<u64> {
     )
 }
 
-/// The GNU build id of the 64-bit little-endian ELF file at `path`, hex, from its program headers' notes; None where it has none.
+// The GNU build id of the 64-bit little-endian ELF file at `path`, hex, from its program headers' notes; None where it has none.
 fn gnu_build_id(path: &Path) -> Option<String> {
     let mut f = std::fs::File::open(path).ok()?;
     let mut head = [0u8; 64];
@@ -160,11 +160,11 @@ fn gnu_build_id(path: &Path) -> Option<String> {
     None
 }
 
-/// The engine binary's identity: `gnu:<its build id>`, or `sha256:<the whole file's>` for a binary without the note, with the bytes it
-/// hashed for that (0 for a build id).
-///
-/// # Errors
-/// The binary cannot be read.
+// The engine binary's identity: `gnu:<its build id>`, or `sha256:<the whole file's>` for a binary without the note, with the bytes it
+// hashed for that (0 for a build id).
+//
+// # Errors
+// The binary cannot be read.
 pub fn identity(path: &Path) -> Result<(String, u64), String> {
     if let Some(id) = gnu_build_id(path) {
         return Ok((format!("gnu:{id}"), 0));
@@ -176,7 +176,7 @@ pub fn identity(path: &Path) -> Result<(String, u64), String> {
     ))
 }
 
-/// What an engine's run said.
+// What an engine's run said.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Ran {
     pub code: i32,
@@ -184,10 +184,10 @@ pub struct Ran {
     pub stderr: String,
 }
 
-/// `binary args...` run from the tree's root with the tree named to it (`L7R_GATE_TREE`, the launcher's), its output kept.
-///
-/// # Errors
-/// The binary did not start.
+// `binary args...` run from the tree's root with the tree named to it (`L7R_GATE_TREE`, the launcher's), its output kept.
+//
+// # Errors
+// The binary did not start.
 pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
     let done = Command::new(binary)
         .args(args)
@@ -202,16 +202,16 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
     })
 }
 
-/// WHAT A LIVE MAP'S DRAWING IS DRAWN FROM (462 T590), as path prefixes from the tree's root: each engine's build sources (the
-/// launcher's `SOURCES` for `mode-a` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates `rust/mode_a`'s Cargo.toml names, and
-/// the workspace's manifest, lock and linker config), and what the engines read that changes a drawing - the pool (its specs, hand
-/// sheets and notes) and the building types' declaration. A crate's every file counts, not its `.rs` alone: what is compiled in (the
-/// hamlet's knobs and tables) moves the binary's build id as its code does. What only the page reads (modal texts, `knobs.json`, the
-/// research fragments, feature 188) changes no legend and is left out. The review gate redraws a map only for a delta holding one of
-/// these: the route's engine list (`tree`'s `is_engine`, every `rust/**/*.rs`) counted a tooling crate's change, and 461 T169's hand-in
-/// (rust/gate/crates/lane alone) drew every map a stale engine binary left not current, 23.6 of its 42 s. `rust/guard` is left whole
-/// out but for `shared`, the one guard crate an engine links (Mode A's; the hamlet driver links none): the launcher's `mode-a` walk
-/// counts all of `rust/guard`, which errs toward a rebuild, and its `hamlet` walk none of it (462 T591).
+// WHAT A LIVE MAP'S DRAWING IS DRAWN FROM (462 T590), as path prefixes from the tree's root: each engine's build sources (the
+// launcher's `SOURCES` for `mode-a` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates `rust/mode_a`'s Cargo.toml names, and
+// the workspace's manifest, lock and linker config), and what the engines read that changes a drawing - the pool (its specs, hand
+// sheets and notes) and the building types' declaration. A crate's every file counts, not its `.rs` alone: what is compiled in (the
+// hamlet's knobs and tables) moves the binary's build id as its code does. What only the page reads (modal texts, `knobs.json`, the
+// research fragments, feature 188) changes no legend and is left out. The review gate redraws a map only for a delta holding one of
+// these: the route's engine list (`tree`'s `is_engine`, every `rust/**/*.rs`) counted a tooling crate's change, and 461 T169's hand-in
+// (rust/gate/crates/lane alone) drew every map a stale engine binary left not current, 23.6 of its 42 s. `rust/guard` is left whole
+// out but for `shared`, the one guard crate an engine links (Mode A's; the hamlet driver links none): the launcher's `mode-a` walk
+// counts all of `rust/guard`, which errs toward a rebuild, and its `hamlet` walk none of it (462 T591).
 pub const DRAWN_FROM: [&str; 12] = [
     "rust/mode_a/",
     "rust/phases/",
@@ -227,7 +227,7 @@ pub const DRAWN_FROM: [&str; 12] = [
     "l7r/diagram/buildings/types.json",
 ];
 
-/// Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]).
+// Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]).
 #[must_use]
 pub fn drawn_from(path: &str) -> bool {
     DRAWN_FROM.iter().any(|p| path.starts_with(p))

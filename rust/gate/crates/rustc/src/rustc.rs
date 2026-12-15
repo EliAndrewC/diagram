@@ -1,10 +1,10 @@
-//! The Rust crates' checks (feature 444 T17, FR-011; feature 449 T067, from `rust_checks.py`; `docs/guidance/engine/rust-tooling.md` "lint", "format",
-//! "function cap"). Lint is clippy with `-D warnings` over each crate alone (`--no-deps`, 468 T109), the crates' `[lints.clippy]`
-//! denying `all` and `pedantic`; format is rustfmt; test is `cargo test`;
-//! cover is 100% of a crate's lines by its own tests, `cargo llvm-cov`. No crate is no work.
-//!
-//! The build goes outside the tree, one directory a clone: cargo keys a path package's build by its name, so every clone sharing one
-//! directory shared one test binary, and `make rust-test` once passed a test written to fail (feature 444 T16, 2026-11-01).
+// The Rust crates' checks (feature 444 T17, FR-011; feature 449 T067, from `rust_checks.py`; `docs/guidance/engine/rust-tooling.md` "lint", "format",
+// "function cap"). Lint is clippy with `-D warnings` over each crate alone (`--no-deps`, 468 T109), the crates' `[lints.clippy]`
+// denying `all` and `pedantic`; format is rustfmt; test is `cargo test`;
+// cover is 100% of a crate's lines by its own tests, `cargo llvm-cov`. No crate is no work.
+//
+// The build goes outside the tree, one directory a clone: cargo keys a path package's build by its name, so every clone sharing one
+// directory shared one test binary, and `make rust-test` once passed a test written to fail (feature 444 T16, 2026-11-01).
 
 #![expect(
     clippy::format_collect,
@@ -27,7 +27,6 @@ mod changed;
 mod comments;
 mod cover;
 mod dependents;
-mod doctest;
 mod drain;
 mod failed;
 mod fmtfile;
@@ -49,7 +48,7 @@ mod tmpfs;
 mod under_load;
 mod words;
 use cover::{covered_each, uncovered_each};
-/// Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
+// Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
 pub use kept::unit_tests_only;
 #[cfg(test)]
 use kept::{content_ids, declared_reads, relative, verdict_key};
@@ -60,7 +59,7 @@ use run::{
 };
 use words::{parse, COMMANDS};
 
-/// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "rust_checks";
 const CRATES: &str = "rust";
 fn re(pattern: &str) -> Regex {
@@ -71,9 +70,9 @@ static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0
 static PUB_FN: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\s*pub(?:\([^)]*\))?\s+(?:const\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)"));
 
-/// Where everything runs, read once from the environment.
+// Where everything runs, read once from the environment.
 pub struct World {
-    /// The tree, and the environment its guard reads see (feature 451 T38: a test's own, never a session's exports).
+    // The tree, and the environment its guard reads see (feature 451 T38: a test's own, never a session's exports).
     root: l7r_shared::env::Rooted,
     target: PathBuf,
     cargo: String,
@@ -86,19 +85,19 @@ pub struct World {
     hamlet_args: String,
     hamlet_spec: String,
     cover_work: Option<PathBuf>,
-    /// The run's make target, which each step's phase line names (feature 451 T05, `phase.rs`).
+    // The run's make target, which each step's phase line names (feature 451 T05, `phase.rs`).
     make: String,
-    /// The machine's build slots, one held around each cargo call that compiles (feature 451 T284, `slot.rs`).
+    // The machine's build slots, one held around each cargo call that compiles (feature 451 T284, `slot.rs`).
     slots: slot::Slots,
-    /// The small lane beside them, for a test build of one crate alone (feature 451 T347, `slot.rs`, `kept/alone.rs`).
+    // The small lane beside them, for a test build of one crate alone (feature 451 T347, `slot.rs`, `kept/alone.rs`).
     small: slot::Slots,
-    /// A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
-    /// run kept as no crate's green and its `test` Phase line marked; empty for every other run.
+    // A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
+    // run kept as no crate's green and its `test` Phase line marked; empty for every other run.
     only: Vec<String>,
-    /// A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188; `make static LINT_OWN=`, 462 T581;
-    /// `changed.rs`): only the crates whose own files changed since its merge base with HEAD are tested or linted; none for every other run.
+    // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188; `make static LINT_OWN=`, 462 T581;
+    // `changed.rs`): only the crates whose own files changed since its merge base with HEAD are tested or linted; none for every other run.
     own: Option<String>,
-    /// Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`, feature 462 T565; `L7R_TESTS_TMPFS=0` none).
+    // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`, feature 462 T565; `L7R_TESTS_TMPFS=0` none).
     tmpfs: tmpfs::Tmpfs,
 }
 
@@ -117,7 +116,7 @@ fn find_manifests(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// The crates: the named ones, or every package under `rust/` (a workspace root names members and builds nothing itself).
+// The crates: the named ones, or every package under `rust/` (a workspace root names members and builds nothing itself).
 fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
     if !named.is_empty() {
         return named
@@ -142,7 +141,7 @@ fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
     found
 }
 
-/// The cargo feature flags naming every feature of the crate but `left_out` (none when that leaves none).
+// The cargo feature flags naming every feature of the crate but `left_out` (none when that leaves none).
 fn features_but(manifest: &Path, left_out: &str) -> Vec<String> {
     let rest: Vec<String> = features(manifest)
         .into_iter()
@@ -155,7 +154,7 @@ fn features_but(manifest: &Path, left_out: &str) -> Vec<String> {
     }
 }
 
-/// The names of the crate's own features (its manifest's `[features]`).
+// The names of the crate's own features (its manifest's `[features]`).
 fn features(manifest: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let section = re(r"(?ms)^\[features\]\n(.*?)(?:^\[|\z)")
@@ -170,8 +169,8 @@ fn features(manifest: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Does the crate name itself in its `[dev-dependencies]` (`path = "."`, feature 451 T325)? It does so to turn a test-only feature
-/// of its own on in its test build, which every pass of the lint that reads `[dev-dependencies]` then has on too.
+// Does the crate name itself in its `[dev-dependencies]` (`path = "."`, feature 451 T325)? It does so to turn a test-only feature
+// of its own on in its test build, which every pass of the lint that reads `[dev-dependencies]` then has on too.
 fn names_itself(manifest: &Path) -> bool {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let section = re(r"(?ms)^\[dev-dependencies\]\n(.*?)(?:^\[|\z)")
@@ -184,8 +183,8 @@ fn names_itself(manifest: &Path) -> bool {
         .unwrap_or(false)
 }
 
-/// Each file's lines no test ran and the first line of each function no test called: the one reader of the floor (a closure never
-/// called counts though its line runs, as llvm-cov's `--fail-under-lines` summary counts it).
+// Each file's lines no test ran and the first line of each function no test called: the one reader of the floor (a closure never
+// called counts though its line runs, as llvm-cov's `--fail-under-lines` summary counts it).
 fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
     let mut lines: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
     let mut calls: BTreeMap<(String, u32, String), u64> = BTreeMap::new();
@@ -239,8 +238,8 @@ fn rust_sources(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`, feature
-/// 449 T92), a crate's own otherwise.
+// The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`, feature
+// 449 T92), a crate's own otherwise.
 fn family(manifest: &Path) -> PathBuf {
     let own = manifest.parent().unwrap_or(Path::new("."));
     own.ancestors()
@@ -252,7 +251,7 @@ fn family(manifest: &Path) -> PathBuf {
         .to_path_buf()
 }
 
-/// Every `.rs` file under `dir`, their text joined in path order.
+// Every `.rs` file under `dir`, their text joined in path order.
 fn rust_text(dir: &Path) -> String {
     let mut files = Vec::new();
     rust_sources(dir, &mut files);
@@ -264,8 +263,8 @@ fn rust_text(dir: &Path) -> String {
         .join("\n")
 }
 
-/// Each `pub fn` of the crate nothing calls: rustc's `dead_code` sees only private items. A gate crate's function is called from the
-/// other gate crates too, so the calls are counted over its family's sources (`family`), the names read from its own.
+// Each `pub fn` of the crate nothing calls: rustc's `dead_code` sees only private items. A gate crate's function is called from the
+// other gate crates too, so the calls are counted over its family's sources (`family`), the names read from its own.
 fn dead_public(manifest: &Path) -> Vec<String> {
     let own = rust_text(&manifest.parent().unwrap_or(Path::new(".")).join("src"));
     let uses = family_words(&family(manifest));
@@ -280,14 +279,14 @@ fn dead_public(manifest: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Each word of a family's sources and how often it appears. One pass over the text's words, counted once: a Unicode `\b` search per
-/// name took hours on the guard crate's thousands of names, where the Python's took seconds. A word is a maximal run of `\w`, as
-/// Python's `\b` bounds one.
-///
-/// COUNTED ONCE A RUN (feature 449 T160): the dead check's key is its whole family (T100), so any gate edit re-ran it on all 27 of the
-/// gate's crates, and each counted the family's 6.5 MB again - 5.1-5.8 s of `make static` after a one-crate edit (observed 2026-11-17).
-/// The counts are kept for the process by the family and a hash of its text, so the 26 crates after the first read the text and find
-/// them, and a text that moved (a test's fixture between its steps) is counted afresh.
+// Each word of a family's sources and how often it appears. One pass over the text's words, counted once: a Unicode `\b` search per
+// name took hours on the guard crate's thousands of names, where the Python's took seconds. A word is a maximal run of `\w`, as
+// Python's `\b` bounds one.
+//
+// COUNTED ONCE A RUN (feature 449 T160): the dead check's key is its whole family (T100), so any gate edit re-ran it on all 27 of the
+// gate's crates, and each counted the family's 6.5 MB again - 5.1-5.8 s of `make static` after a one-crate edit (observed 2026-11-17).
+// The counts are kept for the process by the family and a hash of its text, so the 26 crates after the first read the text and find
+// them, and a text that moved (a test's fixture between its steps) is counted afresh.
 fn family_words(dir: &Path) -> std::sync::Arc<BTreeMap<String, usize>> {
     use std::hash::{Hash as _, Hasher as _};
     type Counted = BTreeMap<(PathBuf, u64), std::sync::Arc<BTreeMap<String, usize>>>;
@@ -371,8 +370,8 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
     }
 }
 
-/// A test run's `cargo test` words: the counting build's every feature, the counting-free one's every feature but `counters`; `no_run`
-/// its build alone, the same build the run then finds fresh.
+// A test run's `cargo test` words: the counting build's every feature, the counting-free one's every feature but `counters`; `no_run`
+// its build alone, the same build the run then finds fresh.
 fn test_args(cmd: &str, manifest: &Path, no_run: bool) -> Vec<String> {
     let mut args = own(&["test"]);
     if no_run {
@@ -387,18 +386,18 @@ fn test_args(cmd: &str, manifest: &Path, no_run: bool) -> Vec<String> {
     args
 }
 
-/// `check`, its phase line written where it is a step of its own (feature 451 T05, `phase::step_of`): here, in `answer`'s loop, and not
-/// inside `check`, whose coverage run writes its own lines in `uncovered_each`.
-///
-/// A TEST RUN'S BUILD BOOKED APART (feature 451 T05; the plan review 2026-11-20, the GM: "how much time are we spending on recompiling
-/// things"): the `cargo test` run here - a fresh run, `test-no-counters` - compiled inside its one call, and a fresh run is where a
-/// crate compiles from cold. Its build is asked first, `--no-run` with the run's own words, and booked `build`; the run then finds it
-/// fresh and is booked `test`. A build that fails is the crate's answer, in cargo's own words, and nothing runs after it. Where the
-/// binary key's build ran and passed (`built`: a build that named no binary), it wrote the `build` line and the run compiles nothing,
-/// so no build is asked again; where it failed, the build is asked again here, so the failure reads as cargo's and not as JSON -
-/// in the lane the binary key's build was told (`told`, feature 451 T347), so a red build of one crate alone waits on no wide slot.
-///
-/// A LINT IS TOLD PASS BY PASS (feature 451 T355, `lint.rs`), from the run's content ids (`inputs`), inside its `lint` line's span.
+// `check`, its phase line written where it is a step of its own (feature 451 T05, `phase::step_of`): here, in `answer`'s loop, and not
+// inside `check`, whose coverage run writes its own lines in `uncovered_each`.
+//
+// A TEST RUN'S BUILD BOOKED APART (feature 451 T05; the plan review 2026-11-20, the GM: "how much time are we spending on recompiling
+// things"): the `cargo test` run here - a fresh run, `test-no-counters` - compiled inside its one call, and a fresh run is where a
+// crate compiles from cold. Its build is asked first, `--no-run` with the run's own words, and booked `build`; the run then finds it
+// fresh and is booked `test`. A build that fails is the crate's answer, in cargo's own words, and nothing runs after it. Where the
+// binary key's build ran and passed (`built`: a build that named no binary), it wrote the `build` line and the run compiles nothing,
+// so no build is asked again; where it failed, the build is asked again here, so the failure reads as cargo's and not as JSON -
+// in the lane the binary key's build was told (`told`, feature 451 T347), so a red build of one crate alone waits on no wide slot.
+//
+// A LINT IS TOLD PASS BY PASS (feature 451 T355, `lint.rs`), from the run's content ids (`inputs`), inside its `lint` line's span.
 fn stepped(
     world: &World,
     cmd: &str,
@@ -449,8 +448,8 @@ fn stepped(
     done
 }
 
-/// A crate's coverage verdict: each file with the lines no test reaches, and what a red run says of the step that failed (`cover/red.rs`,
-/// 462 T584), which so stands under the crate's `FAILED` line in whatever keeps the check's output.
+// A crate's coverage verdict: each file with the lines no test reaches, and what a red run says of the step that failed (`cover/red.rs`,
+// 462 T584), which so stands under the crate's `FAILED` line in whatever keeps the check's output.
 fn cover_ran((got, why): &(cover::Missed, String)) -> Ran {
     let listing: String = got
         .iter()
@@ -482,7 +481,7 @@ fn fix_for(cmd: &str) -> &'static str {
     }
 }
 
-/// A crate's directory as the checks name it, from the tree's root.
+// A crate's directory as the checks name it, from the tree's root.
 fn shown(world: &World, manifest: &Path) -> String {
     let dir = manifest.parent().unwrap_or(&world.root);
     dir.strip_prefix(&world.root)
@@ -491,8 +490,8 @@ fn shown(world: &World, manifest: &Path) -> String {
         .to_string()
 }
 
-/// A green result kept: `make format` rewrites the files its key was read from, so only a check's is; a coverage pass keeps the crate's
-/// tests' too where they are all its `cargo test` runs (T111); a filtered test run keeps none (451 T435).
+// A green result kept: `make format` rewrites the files its key was read from, so only a check's is; a coverage pass keeps the crate's
+// tests' too where they are all its `cargo test` runs (T111); a filtered test run keeps none (451 T435).
 fn keep_green(
     world: &World,
     cmd: &str,
@@ -511,9 +510,9 @@ fn keep_green(
     }
 }
 
-/// The runs of every owed crate that go together rather than a crate at a time: the coverage (T105, T108) and the tests (feature 449
-/// T160, `side.rs`), and validation's lint (468 T225, `lint/wide.rs`: `wide` passes at once in one wide slot, where `wide` is not 0); a
-/// counting-free run (`test-no-counters`) keeps no result, and goes a crate at a time.
+// The runs of every owed crate that go together rather than a crate at a time: the coverage (T105, T108) and the tests (feature 449
+// T160, `side.rs`), and validation's lint (468 T225, `lint/wide.rs`: `wide` passes at once in one wide slot, where `wide` is not 0); a
+// counting-free run (`test-no-counters`) keeps no result, and goes a crate at a time.
 fn owed_together(
     world: &World,
     cmd: &str,
@@ -531,8 +530,8 @@ fn owed_together(
     }
 }
 
-/// The coverage of every crate whose kept result does not stand, run together (T105, T108), each kept by its instrumented binary
-/// too (462 T574).
+// The coverage of every crate whose kept result does not stand, run together (T105, T108), each kept by its instrumented binary
+// too (462 T574).
 fn owed_coverage(
     world: &World,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
@@ -543,7 +542,7 @@ fn owed_coverage(
     got
 }
 
-/// The crates whose kept result does not stand.
+// The crates whose kept result does not stand.
 fn owed_of<'a>(asked: &[(&'a PathBuf, Option<(Verdict, bool)>)]) -> Vec<&'a PathBuf> {
     asked
         .iter()
@@ -552,14 +551,14 @@ fn owed_of<'a>(asked: &[(&'a PathBuf, Option<(Verdict, bool)>)]) -> Vec<&'a Path
         .collect()
 }
 
-/// THE CALLER'S FILES (feature 451 T86): a file listing, one path a line from the tree's root, the files of the task whose `make
-/// closing-checks` runs this check - the clone's uncommitted files less those another task's edits alone name (`closing-checks.sh`). WHY:
-/// about 12 of 2026-11-21's closing runs went red only on another builder's half-done files in the same clone, measured 2026-11-21 (the
-/// night's closing runs, T86's plan section). Only that script sets it, so `make static`, `make done` and a landing judge every crate.
+// THE CALLER'S FILES (feature 451 T86): a file listing, one path a line from the tree's root, the files of the task whose `make
+// closing-checks` runs this check - the clone's uncommitted files less those another task's edits alone name (`closing-checks.sh`). WHY:
+// about 12 of 2026-11-21's closing runs went red only on another builder's half-done files in the same clone, measured 2026-11-21 (the
+// night's closing runs, T86's plan section). Only that script sets it, so `make static`, `make done` and a landing judge every crate.
 const CALLER: &str = "L7R_RUST_CALLER";
 
-/// Is a red crate the caller's: no caller named (every crate is), the listing unreadable, a check with no kept key, or a key that reads
-/// one of the caller's files - its own, a crate's it builds from, a file its tests read or compile in, its family's for the dead check.
+// Is a red crate the caller's: no caller named (every crate is), the listing unreadable, a check with no kept key, or a key that reads
+// one of the caller's files - its own, a crate's it builds from, a file its tests read or compile in, its family's for the dead check.
 fn caller_reads(world: &World, cmd: &str, manifest: &Path, inputs: Option<&Kept>) -> bool {
     let Some(listing) = world.root.opt(CALLER).filter(|v| !v.is_empty()) else {
         return true;
@@ -575,8 +574,8 @@ fn caller_reads(world: &World, cmd: &str, manifest: &Path, inputs: Option<&Kept>
     kept.reads_any(&world.root, cmd, manifest, &files)
 }
 
-/// A green test run's line for its crate: the first binary's summary, or a filtered run's count, a filter that ran no test made
-/// its crate's failure (`only.rs`, feature 451 T435).
+// A green test run's line for its crate: the first binary's summary, or a filtered run's count, a filter that ran no test made
+// its crate's failure (`only.rs`, feature 451 T435).
 fn test_line(world: &World, cmd: &str, shown: &str, done: &mut Ran, stdout: &mut String) {
     if done.code != 0 {
         return;
@@ -590,8 +589,8 @@ fn test_line(world: &World, cmd: &str, shown: &str, done: &mut Ran, stdout: &mut
     }
 }
 
-/// A check a fix-up's attempt keeps stands on its red attempt's green (468 T19, `across.rs`): asked before the owed run together,
-/// each such crate's line by its manifest and its ask marked standing (moved out of [`answer`] for clippy's `too_many_lines`).
+// A check a fix-up's attempt keeps stands on its red attempt's green (468 T19, `across.rs`): asked before the owed run together,
+// each such crate's line by its manifest and its ask marked standing (moved out of [`answer`] for clippy's `too_many_lines`).
 fn stood_across(
     world: &World,
     cmd: &str,
@@ -611,13 +610,13 @@ fn stood_across(
     kept
 }
 
-/// `answer_wide` with no lint in a wide slot: the tests' form.
+// `answer_wide` with no lint in a wide slot: the tests' form.
 #[cfg(test)]
 fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) -> Reply {
     answer_wide(world, cmd, named, formatting_check, 0)
 }
 
-/// The run's answer, a lint's passes `wide` at once in one wide slot where `wide` is not 0 (468 T225, `lint/wide.rs`).
+// The run's answer, a lint's passes `wide` at once in one wide slot where `wide` is not 0 (468 T225, `lint/wide.rs`).
 fn answer_wide(
     world: &World,
     cmd: &str,
@@ -730,8 +729,8 @@ fn answer_wide(
     summed(world, cmd, (found.len(), bad, apart), stdout, stderr)
 }
 
-/// The run's closing lines: red with the fix where a counted crate failed, else the clean count, a crate red on another task's
-/// files alone reported apart.
+// The run's closing lines: red with the fix where a counted crate failed, else the clean count, a crate red on another task's
+// files alone reported apart.
 fn summed(
     world: &World,
     cmd: &str,
@@ -764,7 +763,7 @@ fn summed(
     }
 }
 
-/// `uncovered --crate X`: the crate's unreached lines as JSON, for `cover_changed.py` until it is ported (T071).
+// `uncovered --crate X`: the crate's unreached lines as JSON, for `cover_changed.py` until it is ported (T071).
 fn uncovered_json(world: &World, named: &[String]) -> Reply {
     let mut all: BTreeMap<String, Vec<u32>> = BTreeMap::new();
     let found = crates(&world.root, named);
@@ -786,10 +785,10 @@ fn cargo_exe(installed: &Path) -> String {
     }
 }
 
-/// The run's target directory: the one `CARGO_TARGET_DIR` gives (not empty), else the tree's in the home cache. WHY THE GIVEN ONE
-/// (451 T440): the run lock and its record (`runlock.rs`), the coverage families' directories and the pre-warm's lock are written under
-/// this; taken from home whatever was given, a run with HOME elsewhere and a scratch target wrote them under the real HOME's cache, a
-/// directory its cargo never built in (451 T312's empty-HOME proof, 2026-11-27).
+// The run's target directory: the one `CARGO_TARGET_DIR` gives (not empty), else the tree's in the home cache. WHY THE GIVEN ONE
+// (451 T440): the run lock and its record (`runlock.rs`), the coverage families' directories and the pre-warm's lock are written under
+// this; taken from home whatever was given, a run with HOME elsewhere and a scratch target wrote them under the real HOME's cache, a
+// directory its cargo never built in (451 T312's empty-HOME proof, 2026-11-27).
 fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
     set.filter(|s| !s.is_empty()).map_or_else(
         || home.join(".cache/l7r-cargo-target").join(tree),
@@ -838,8 +837,8 @@ fn world_here(make: String) -> World {
     }
 }
 
-/// Each `--crate` word resolved first (`named.rs`, 461 T264): a bare name one crate bears is that crate, any other miss refused with
-/// the `CRATE=` to pass; the lines saying what resolved open the reply.
+// Each `--crate` word resolved first (`named.rs`, 461 T264): a bare name one crate bears is that crate, any other miss refused with
+// the `CRATE=` to pass; the lines saying what resolved open the reply.
 fn dispatch(world: &World, args: &[String]) -> Reply {
     match named::resolve(&world.root, args) {
         Ok((args, said)) => {
@@ -895,8 +894,8 @@ fn routed(world: &World, args: &[String]) -> Reply {
     }
 }
 
-/// THE RUN'S LOCK (feature 451 T23, `rustc/runlock.rs`): a check holds every directory it writes for its whole length, shared with
-/// the checks of its own run (the outermost `make`), waited for by another run's; a usage error writes nothing and takes none.
+// THE RUN'S LOCK (feature 451 T23, `rustc/runlock.rs`): a check holds every directory it writes for its whole length, shared with
+// the checks of its own run (the outermost `make`), waited for by another run's; a usage error writes nothing and takes none.
 fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Reply {
     let mut words = args.to_vec();
     if let Some(first) = words.first_mut().filter(|w| *w == "test-times") {
@@ -919,7 +918,7 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     }
 }
 
-/// `l7r-gate rust <cmd> [--crate DIR]... [--check]`.
+// `l7r-gate rust <cmd> [--crate DIR]... [--check]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let cmd = args.first().map_or("", String::as_str);
@@ -956,7 +955,7 @@ pub fn cli(args: &[String]) -> Reply {
     )
 }
 
-/// A run of the checks over the world `here` reads (`cli`'s, from the environment; a test's, a scratch tree).
+// A run of the checks over the world `here` reads (`cli`'s, from the environment; a test's, a scratch tree).
 fn checks(args: &[String], cmd: &str, here: &dyn Fn() -> World, taker: &runlock::Taker) -> Reply {
     // the filter is read from the arguments alone, never the environment: make exports `ONLY=` to every recipe, and only
     // `make rust-test` hands it on (feature 451 T435)

@@ -20,8 +20,8 @@ fn a_target_is_invoked_at_a_command_position_never_mentioned() {
     assert_eq!(targets("grep make done"), set(&[]));
 }
 
-/// Feature 451 T15 (T30 folded in): `setsid` is a word that runs the command after it, a `bash -lc` string is run, a goal-less make
-/// runs the default goal - and a `grep -c` pattern or a heredoc with words after its delimiter is a mention.
+// Feature 451 T15 (T30 folded in): `setsid` is a word that runs the command after it, a `bash -lc` string is run, a goal-less make
+// runs the default goal - and a `grep -c` pattern or a heredoc with words after its delimiter is a mention.
 #[test]
 fn setsid_bash_lc_and_a_goal_less_make_are_invocations() {
     assert_eq!(invoked("setsid make static"), ["static"]);
@@ -73,7 +73,7 @@ fn quick_and_done_together_become_done_alone() {
     );
 }
 
-/// Feature 451 T02's cases (plan, T02 Approach; research R1): the command, and the targets it runs in command order.
+// Feature 451 T02's cases (plan, T02 Approach; research R1): the command, and the targets it runs in command order.
 const T02_CASES: [(&str, &[&str]); 26] = [
     ("timeout 2400 make static", &["static"]),
     ("timeout -k 5 1800 make rust-test", &["rust-test"]),
@@ -109,7 +109,7 @@ const T02_CASES: [(&str, &[&str]); 26] = [
     ("grep -n 'make static' Makefile", &[]),
 ];
 
-/// Each case through the one detector (`invoked`), its set (`targets`) and the event log's first (`make_target`).
+// Each case through the one detector (`invoked`), its set (`targets`) and the event log's first (`make_target`).
 #[test]
 fn t02_every_form_yields_its_targets_through_every_reader() {
     use crate::guards::event_log_hooks::make_target;
@@ -121,7 +121,7 @@ fn t02_every_form_yields_its_targets_through_every_reader() {
     }
 }
 
-/// A fake `/proc`: each process's `stat` (its parent the fourth field), `comm` and NUL-joined `cmdline`.
+// A fake `/proc`: each process's `stat` (its parent the fourth field), `comm` and NUL-joined `cmdline`.
 fn proc(dir: &std::path::Path, pid: u32, parent: u32, comm: &str, cmdline: &[&str]) {
     let at = dir.join(pid.to_string());
     std::fs::create_dir_all(&at).unwrap();
@@ -131,7 +131,7 @@ fn proc(dir: &std::path::Path, pid: u32, parent: u32, comm: &str, cmdline: &[&st
     std::fs::write(at.join("cmdline"), cmdline.join("\0") + "\0").unwrap();
 }
 
-/// Feature 451 T153: the run a Phase line names is the outermost make's first goal, read here for every writer.
+// Feature 451 T153: the run a Phase line names is the outermost make's first goal, read here for every writer.
 #[test]
 fn the_run_is_the_outermost_make_s_first_goal() {
     let d = crate::tempdir::TempDir::new("make-proc");
@@ -151,7 +151,7 @@ fn the_run_is_the_outermost_make_s_first_goal() {
     assert_eq!(none, [None, None, None]);
 }
 
-/// 451 T295: make spelled by its path, behind a `\` or a wrapper is make; a program whose name only ends in make is not.
+// 451 T295: make spelled by its path, behind a `\` or a wrapper is make; a program whose name only ends in make is not.
 #[test]
 fn make_is_read_however_it_is_spelled() {
     for cmd in [
@@ -189,8 +189,8 @@ fn make_is_read_however_it_is_spelled() {
     }
 }
 
-/// 467 T03: GNU time's own options are read past as `timeout`'s are - `/usr/bin/time -f "WALL %e s" make done`, 12 commands of the
-/// sessions' transcripts to 2026-12-01, ran a gate no reader of `invoked` saw (the measure guard's old substring read it).
+// 467 T03: GNU time's own options are read past as `timeout`'s are - `/usr/bin/time -f "WALL %e s" make done`, 12 commands of the
+// sessions' transcripts to 2026-12-01, ran a gate no reader of `invoked` saw (the measure guard's old substring read it).
 #[test]
 fn time_with_its_options_runs_the_make_after_it() {
     for (cmd, want) in [

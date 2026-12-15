@@ -1,4 +1,4 @@
-//! The first pass: each refusal, the records the landing and a hand-in write, the phase checklist and the Rust stage's open claims.
+// The first pass: each refusal, the records the landing and a hand-in write, the phase checklist and the Rust stage's open claims.
 
 use std::path::Path;
 
@@ -61,7 +61,7 @@ fn the_tick_check_is_asked_in_process_and_its_raise_is_the_landing_s() {
         .is_err());
 }
 
-/// A landing whose claims gate says a claim is owed and whose plan gate refuses.
+// A landing whose claims gate says a claim is owed and whose plan gate refuses.
 fn gates(tag: &str) -> super::super::tests::Fx {
     let fx = fx(tag);
     let claims = tool("gates/claims-gate.sh");
@@ -91,9 +91,9 @@ fn the_gates_refuse_and_a_claims_refusal_is_deferred_only_where_a_wait_may_cure_
     assert_eq!(stops[1], "plan-gate.sh: ");
 }
 
-/// 468 T08 (462 T644), red first on a lane-63-shaped plan-gate refusal: the gate's first line names its file and its explanation runs
-/// past 600 characters, so `tail(kept_lines(out), 600)` began mid-sentence ("so the reason ship...") with the path cut away. A refusing
-/// gate is said by its heads, as `push-checks --every`'s rows are (`cohort/src/push.rs`, `bounded`): its first lines, a count, its summary.
+// 468 T08 (462 T644), red first on a lane-63-shaped plan-gate refusal: the gate's first line names its file and its explanation runs
+// past 600 characters, so `tail(kept_lines(out), 600)` began mid-sentence ("so the reason ship...") with the path cut away. A refusing
+// gate is said by its heads, as `push-checks --every`'s rows are (`cohort/src/push.rs`, `bounded`): its first lines, a count, its summary.
 #[test]
 fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
     let fx = fx("cheap-gate-heads");
@@ -120,8 +120,8 @@ fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
     assert!(!said.contains("finding four"), "{said}");
 }
 
-/// The owed claim with a check in flight, apart from the stop above (feature 449 T167: the four first passes in one test ran over
-/// FR-008's tenth of a second).
+// The owed claim with a check in flight, apart from the stop above (feature 449 T167: the four first passes in one test ran over
+// FR-008's tenth of a second).
 #[test]
 fn an_owed_claim_with_a_check_in_flight_waits_and_an_unreadable_flight_mark_raises() {
     let fx = gates("cheap-gates-flight");
@@ -188,9 +188,9 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
         .is_empty());
 }
 
-/// The landing's first pass commits no record of its own: the carries and the known drifts go onto `staging` (486 T25,
-/// `carry_filed.rs`; here no `staging`, so put back and said), and it writes no make-targets page and no claims rows - RED FIRST (486
-/// T10, plan D7, spec FR-008): it regenerated a stale page and ran `claims rekey`, committing both.
+// The landing's first pass commits no record of its own: the carries and the known drifts go onto `staging` (486 T25,
+// `carry_filed.rs`; here no `staging`, so put back and said), and it writes no make-targets page and no claims rows - RED FIRST (486
+// T10, plan D7, spec FR-008): it regenerated a stale page and ran `claims rekey`, committing both.
 #[test]
 fn the_first_pass_commits_no_record_of_its_own() {
     let fx = fx("cheap-records");
@@ -247,8 +247,8 @@ fn the_first_pass_commits_no_record_of_its_own() {
     assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
 }
 
-/// The carry of [`the_first_pass_commits_no_record_of_its_own`] that names no feature, a test of its own after the one carry that pass filed
-/// (feature 449 T167: the first pass, this carry and a second pass in one test ran over FR-008's tenth of a second).
+// The carry of [`the_first_pass_commits_no_record_of_its_own`] that names no feature, a test of its own after the one carry that pass filed
+// (feature 449 T167: the first pass, this carry and a second pass in one test ran over FR-008's tenth of a second).
 #[test]
 fn a_carry_that_names_no_feature_is_filed_into_this_one() {
     let fx = fx("cheap-carry");
@@ -279,8 +279,8 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
     assert!(!fx.subjects().contains("filed as a task"));
 }
 
-/// The second pass of [`the_first_pass_commits_no_record_of_its_own`], after a pass that regenerated the stale page, a test of its own
-/// (feature 449 T167).
+// The second pass of [`the_first_pass_commits_no_record_of_its_own`], after a pass that regenerated the stale page, a test of its own
+// (feature 449 T167).
 
 #[test]
 fn a_stale_exempt_entry_is_named_and_the_record_s_failure_said() {
@@ -435,8 +435,8 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     assert!(stops[1].contains("1 stale entry (a.py)"));
 }
 
-/// THE PUSH'S OWN CHECKS BEFORE THE GATE (451 T307 part 2): a row of the push's table and the record gate each refused a landing only
-/// after its gate had run; the first pass asks both, told what the push is told, and says every refusal with the rest.
+// THE PUSH'S OWN CHECKS BEFORE THE GATE (451 T307 part 2): a row of the push's table and the record gate each refused a landing only
+// after its gate had run; the first pass asks both, told what the push is told, and says every refusal with the rest.
 #[test]
 fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     let mut fx = fx("cheap-push-table");
@@ -490,8 +490,8 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     assert!(skipped.iter().all(|s| listed.lines().any(|l| l == *s)));
 }
 
-/// `--every`'s rows each said whole, however long the rows' own output before them (451 T307 part 2: one tail of the whole cut the
-/// earliest refusals where several refused).
+// `--every`'s rows each said whole, however long the rows' own output before them (451 T307 part 2: one tail of the whole cut the
+// earliest refusals where several refused).
 #[test]
 fn every_refusing_row_of_the_push_s_table_is_said_whole() {
     let rows: String = (1..=30)
@@ -513,8 +513,8 @@ fn every_refusing_row_of_the_push_s_table_is_said_whole() {
     );
 }
 
-/// 464 T152: a refusing row's own lines, on its line as `push-checks --every` now gives them, are said whole however much a later
-/// row printed after them - the file audit-register's item line names reaches the lane (`attribute.rs`, `touches`).
+// 464 T152: a refusing row's own lines, on its line as `push-checks --every` now gives them, are said whole however much a later
+// row printed after them - the file audit-register's item line names reaches the lane (`attribute.rs`, `touches`).
 #[test]
 fn a_refusing_row_s_own_lines_survive_a_later_row_s_output() {
     let out = format!(
@@ -526,9 +526,9 @@ fn a_refusing_row_s_own_lines_survive_a_later_row_s_output() {
     assert!(said.contains(kept), "{said}");
 }
 
-/// 462 T631, red first on lane-63's push-checks output (2026-12-01, attempts/lane-63-1.log): the 600-character tail of every row's
-/// output began mid-sentence of spec-lint's finding (" that measured it, ...") and ran on through the PASSING rows' lines, the finding's
-/// path cut away. Where the refusing rows carry their own lines, they are what is said: no fragment, no passing row's line.
+// 462 T631, red first on lane-63's push-checks output (2026-12-01, attempts/lane-63-1.log): the 600-character tail of every row's
+// output began mid-sentence of spec-lint's finding (" that measured it, ...") and ran on through the PASSING rows' lines, the finding's
+// path cut away. Where the refusing rows carry their own lines, they are what is said: no fragment, no passing row's line.
 #[test]
 fn the_refusing_rows_are_said_without_a_tail_of_every_row_s_output() {
     let finding = "specs/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";
@@ -553,9 +553,9 @@ fn the_refusing_rows_are_said_without_a_tail_of_every_row_s_output() {
 mod hand_in;
 mod push_parity;
 
-/// 461 T155: a batch's fix-up commit rides the landing's HEAD owned by no task of `T=` - no done ref, no start, a free subject,
-/// files under `rust/` no task's words name. The first pass reads the delta and the tasks, never a commit's owner: what it says of
-/// `T=` is the same with the commit as without it.
+// 461 T155: a batch's fix-up commit rides the landing's HEAD owned by no task of `T=` - no done ref, no start, a free subject,
+// files under `rust/` no task's words name. The first pass reads the delta and the tasks, never a commit's owner: what it says of
+// `T=` is the same with the commit as without it.
 #[test]
 fn a_commit_on_head_no_task_owns_changes_nothing_the_first_pass_says() {
     let fx = fx("cheap-fixup-commit");
@@ -580,7 +580,7 @@ fn a_commit_on_head_no_task_owns_changes_nothing_the_first_pass_says() {
     assert_eq!(ask().unwrap(), before);
 }
 
-/// A new-layout ident's decision files, no `refs.json` yet.
+// A new-layout ident's decision files, no `refs.json` yet.
 fn an_ident(root: &Path, name: &str) {
     put(
         root,
@@ -624,8 +624,8 @@ fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none()
     assert!(!fx.root.join("docs/process/OTHER_RULE/refs.json").exists());
 }
 
-/// A landing's carry and known drift go onto `staging`, the landing's HEAD and tree as they were - RED FIRST (486 T25, plan D7, spec
-/// FR-008): `record_commit` committed both onto the landing's HEAD, and the push took them to main.
+// A landing's carry and known drift go onto `staging`, the landing's HEAD and tree as they were - RED FIRST (486 T25, plan D7, spec
+// FR-008): `record_commit` committed both onto the landing's HEAD, and the push took them to main.
 #[test]
 fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     let fx = fx("cheap-carry-staged");

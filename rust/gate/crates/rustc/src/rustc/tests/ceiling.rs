@@ -1,15 +1,15 @@
-//! A test run past its CEILING is ended and read red (feature 461 T107, `alive.rs`): batch 461-4's gate ran the lane crate's coverage
-//! test binary for 4 h 51 min with two test threads hung, and nothing ended it. A stand-in that would run about 20 s and pass is killed
-//! at a short ceiling, with every process under it, through both paths a test binary runs - a crate's built binary (`side.rs`) and the
-//! coverage run's (`cover.rs`, the path of the incident) - and the run is red, naming the ceiling, what still ran and its record.
+// A test run past its CEILING is ended and read red (feature 461 T107, `alive.rs`): batch 461-4's gate ran the lane crate's coverage
+// test binary for 4 h 51 min with two test threads hung, and nothing ended it. A stand-in that would run about 20 s and pass is killed
+// at a short ceiling, with every process under it, through both paths a test binary runs - a crate's built binary (`side.rs`) and the
+// coverage run's (`cover.rs`, the path of the incident) - and the run is red, naming the ceiling, what still ran and its record.
 
 use std::time::{Duration, Instant};
 
 use super::super::cover::uncovered_each;
 use super::*;
 
-/// A fake cargo whose `--no-run` build names one binary for the crate, `<target>/a-lib`, as the test build's and the coverage build's
-/// JSON both name it (`executable`, and the `manifest_path` the coverage build keys it by).
+// A fake cargo whose `--no-run` build names one binary for the crate, `<target>/a-lib`, as the test build's and the coverage build's
+// JSON both name it (`executable`, and the `manifest_path` the coverage build keys it by).
 const ONE_BINARY: &str = r#"d="$(dirname "$0")"; m=""; p=""; for a in "$@"; do [ "$p" = --manifest-path ] && m="$a"; p="$a"; done
 case "$1 $2" in
   "test --no-run") echo '{"reason":"build-finished"}'
@@ -17,8 +17,8 @@ case "$1 $2" in
 esac
 exit 0"#;
 
-/// A stand-in test binary that starts `sleep <secs>` (a duration of its test's own, so no other test's child is taken for it) and
-/// would pass after about 20 s, ending its child itself: on code with no ceiling it passes slowly and leaves nothing behind.
+// A stand-in test binary that starts `sleep <secs>` (a duration of its test's own, so no other test's child is taken for it) and
+// would pass after about 20 s, ending its child itself: on code with no ceiling it passes slowly and leaves nothing behind.
 fn slow(secs: &str) -> String {
     format!(
         "#!/bin/sh\nsleep {secs} &\ns=$!\ni=0\nwhile [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done\n\
@@ -26,7 +26,7 @@ fn slow(secs: &str) -> String {
     )
 }
 
-/// The world over `root` with the record's bound at 100 ms and the ceiling at 400 ms.
+// The world over `root` with the record's bound at 100 ms and the ceiling at 400 ms.
 fn ceiled(root: &Path) -> Held<World> {
     world_with(root, ONE_BINARY).map(|w| World {
         root: l7r_shared::env::Rooted::with(
@@ -37,7 +37,7 @@ fn ceiled(root: &Path) -> Held<World> {
     })
 }
 
-/// Whether a `sleep <secs>` still runs (the stand-in's child, which the ceiling must end too).
+// Whether a `sleep <secs>` still runs (the stand-in's child, which the ceiling must end too).
 fn sleeper_left(secs: &str) -> bool {
     std::fs::read_dir("/proc")
         .into_iter()
@@ -49,9 +49,9 @@ fn sleeper_left(secs: &str) -> bool {
         })
 }
 
-/// Whether a `sleep <secs>` is gone within 5 s. A SIGKILL is sent, not waited: the killed child runs on until the kernel schedules its
-/// exit, so under load it can still be listed the instant the run is read red (468 T79: 2 of 39 crate runs under load red at the first
-/// test's look, 1 of 39 at the second's). One the ceiling missed lives its 46 s, far past the 5 s.
+// Whether a `sleep <secs>` is gone within 5 s. A SIGKILL is sent, not waited: the killed child runs on until the kernel schedules its
+// exit, so under load it can still be listed the instant the run is read red (468 T79: 2 of 39 crate runs under load red at the first
+// test's look, 1 of 39 at the second's). One the ceiling missed lives its 46 s, far past the 5 s.
 fn sleeper_gone(secs: &str) -> bool {
     let until = Instant::now() + Duration::from_secs(5);
     while sleeper_left(secs) {

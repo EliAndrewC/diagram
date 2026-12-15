@@ -1,5 +1,5 @@
-//! A test run past its bound has its program's live state recorded once beside its `test` Phase line (feature 451 T463, `alive.rs`):
-//! a stand-in test binary starts a child and stays until the record appears, so the record catches both alive whatever the load.
+// A test run past its bound has its program's live state recorded once beside its `test` Phase line (feature 451 T463, `alive.rs`):
+// a stand-in test binary starts a child and stays until the record appears, so the record catches both alive whatever the load.
 
 use serde_json::Value;
 
@@ -8,7 +8,7 @@ use super::phases::phases;
 use super::side::built;
 use super::*;
 
-/// A fake cargo whose `--no-run` build names one binary for the crate, its library's (`side.rs`'s `TWO_BINARIES` less one).
+// A fake cargo whose `--no-run` build names one binary for the crate, its library's (`side.rs`'s `TWO_BINARIES` less one).
 const ONE_BINARY: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
 case "$1 $2" in
   "test --no-run") echo '{"reason":"build-finished"}'
@@ -16,27 +16,27 @@ case "$1 $2" in
 esac
 exit 0"#;
 
-/// The knob a test shortens the bound with (`alive.rs`).
+// The knob a test shortens the bound with (`alive.rs`).
 const KNOB: &str = "L7R_RUST_ALIVE_MS";
 
-/// The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`, 468 T80). It was
-/// 100 ms, then 5000 ms (468 T79): at 100 ms the record held the stand-in's shell alone (age 0.1 s, its `sleep 46.3` not yet forked) in
-/// 1 of 40 crate runs under make under-load, and no clock rules that race out; at 1 ms without the gate 1 of 5 unloaded runs was red.
+// The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`, 468 T80). It was
+// 100 ms, then 5000 ms (468 T79): at 100 ms the record held the stand-in's shell alone (age 0.1 s, its `sleep 46.3` not yet forked) in
+// 1 of 40 crate runs under make under-load, and no clock rules that race out; at 1 ms without the gate 1 of 5 unloaded runs was red.
 const SHORT: &str = "1";
 
-/// Where a tree's records go: beside its event logs.
+// Where a tree's records go: beside its event logs.
 fn alive_dir(root: &Path) -> PathBuf {
     root.join(".git/l7r-events/alive")
 }
 
-/// The file a test's watch waits for before it reads its record (`alive.rs`'s `GATE_KNOB`).
+// The file a test's watch waits for before it reads its record (`alive.rs`'s `GATE_KNOB`).
 fn gate(root: &Path) -> PathBuf {
     root.join("alive-gate")
 }
 
-/// A stand-in test that starts `sleep 46.3`, makes the `gate` beside `dir`'s tree once that child runs as `sleep`, waits until crate
-/// `rust/a`'s record is in `dir` (records seeded there are not its), then ends its child and passes on its own. Each wait is an event's;
-/// the 60 s caps only end a broken run before the ceiling would.
+// A stand-in test that starts `sleep 46.3`, makes the `gate` beside `dir`'s tree once that child runs as `sleep`, waits until crate
+// `rust/a`'s record is in `dir` (records seeded there are not its), then ends its child and passes on its own. Each wait is an event's;
+// the 60 s caps only end a broken run before the ceiling would.
 fn lingering(dir: &Path) -> String {
     let root = dir
         .parent()
@@ -54,7 +54,7 @@ fn lingering(dir: &Path) -> String {
     )
 }
 
-/// The world with its bound shortened to `ms`.
+// The world with its bound shortened to `ms`.
 fn bounded(world: Held<World>, root: &Path, ms: &str) -> Held<World> {
     world.map(|w| World {
         root: l7r_shared::env::Rooted::with(
@@ -65,7 +65,7 @@ fn bounded(world: Held<World>, root: &Path, ms: &str) -> Held<World> {
     })
 }
 
-/// The `test` Phase line of `krate`.
+// The `test` Phase line of `krate`.
 fn test_line<'a>(lines: &'a [Value], krate: &str) -> &'a Value {
     lines
         .iter()
@@ -73,7 +73,7 @@ fn test_line<'a>(lines: &'a [Value], krate: &str) -> &'a Value {
         .unwrap()
 }
 
-/// The one record a run wrote, named on its line, checked for what it must hold.
+// The one record a run wrote, named on its line, checked for what it must hold.
 fn caught(root: &Path, line: &Value, crate_dir: &Path) {
     let named = PathBuf::from(line["alive"].as_str().unwrap());
     assert_eq!(named.parent(), Some(alive_dir(root).as_path()));
@@ -103,9 +103,9 @@ fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
     caught(&root, test_line(&lines, "rust/a"), &root.join("rust/a"));
 }
 
-/// 451 T470: a built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
-/// run past its bound has them on the end of its record, slowest first, a test with no time (ignored) last; the test lines are out of
-/// the crate's output, its summary kept.
+// 451 T470: a built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
+// run past its bound has them on the end of its record, slowest first, a test with no time (ignored) last; the test lines are out of
+// the crate's output, its summary kept.
 #[test]
 fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
     let (root, _, _) = kept_crates();
@@ -132,8 +132,8 @@ fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
     assert!(text.contains("sleep 46.3"), "{text}");
 }
 
-/// 451 T473: a record written prunes the directory to the newest 50 (`alive.rs`'s `KEEP`), oldest first by mtime, never the one
-/// just written.
+// 451 T473: a record written prunes the directory to the newest 50 (`alive.rs`'s `KEEP`), oldest first by mtime, never the one
+// just written.
 #[test]
 fn a_record_written_keeps_only_the_newest_records() {
     let (root, _, _) = kept_crates();
@@ -194,7 +194,7 @@ fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
     caught(&root, test_line(&lines, "rust/a"), &root);
 }
 
-/// 468 T80: a run that ends before its gate is made records nothing, though past its bound.
+// 468 T80: a run that ends before its gate is made records nothing, though past its bound.
 #[test]
 fn a_run_ended_before_its_gate_records_nothing() {
     let (root, _, _) = kept_crates();
@@ -220,7 +220,7 @@ fn a_run_inside_its_bound_records_nothing() {
     assert!(!alive_dir(&root).exists());
 }
 
-/// One fake `/proc/<pid>` entry: a stat line whose name holds a space and a `)`, its parent and its start tick (field 22).
+// One fake `/proc/<pid>` entry: a stat line whose name holds a space and a `)`, its parent and its start tick (field 22).
 fn fake(proc: &Path, pid: &str, parent: u32, start: u32) -> PathBuf {
     let at = proc.join(pid);
     std::fs::create_dir_all(at.join(format!("task/{pid}"))).unwrap();

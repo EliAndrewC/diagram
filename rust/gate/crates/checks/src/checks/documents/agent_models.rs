@@ -1,21 +1,21 @@
-//! Every subagent check runs on the tier recorded for it: a model AND an effort, pinned in its file (the port of
-//! `tests/test_agent_models.py`, feature 449 T133, `ask:449-phase3-remainder` Q3).
-//!
-//! THE RULING (GM 2026-09-19, feature 251). Judgment stays on Opus; what is purely mechanical is a script and runs on no model; and a
-//! DOWNGRADE stands only after it is run on artifacts with known findings (`specs/251-tiered-subagent-checks/research.md` R5). `sonnet`
-//! stays a legal value for the day a seeded run supports it.
-//!
-//! WHAT NEVER CHANGES. Nothing is inherited. An agent file with no `model:` runs on the SESSION's model, which is how nineteen settlement
-//! reviews ran on Fable while that file said `inherit` (research R1), and a file with no `effort:` runs at the session's effort (R6). So
-//! both keys are owed by every file, and the roster is derived from the directory: a new agent owes its tier here the day it lands.
-//!
-//! WHAT A DEFINED AGENT IS NOT HANDED (GM 2026-09-19, feature 256). *"If there's something that a subagent should know, it should be in
-//! the subagent specification."* Every file carries `omitClaudeMd: true` except the ones `KEEPS_CLAUDE_MD` names (measured: a first turn
-//! of 55-63 k tokens fell to 8-12 k and nothing recorded was missed - `specs/256-defined-subagents-without-claude-md/research.md`). The
-//! GM asked for this to be enforced by a test (2026-09-20). An exception is a measured case the GM approved, never a session's own call.
-//!
-//! TO CHANGE A TIER: change the row here and the frontmatter together, and record why - for a downgrade, the seeded-fault runs that
-//! justify it, THREE A LEG (GM 2026-09-21; the doctrine is in `docs/process/spec-kit-and-reviews.md`).
+// Every subagent check runs on the tier recorded for it: a model AND an effort, pinned in its file (the port of
+// `tests/test_agent_models.py`, feature 449 T133, `ask:449-phase3-remainder` Q3).
+//
+// THE RULING (GM 2026-09-19, feature 251). Judgment stays on Opus; what is purely mechanical is a script and runs on no model; and a
+// DOWNGRADE stands only after it is run on artifacts with known findings (`specs/251-tiered-subagent-checks/research.md` R5). `sonnet`
+// stays a legal value for the day a seeded run supports it.
+//
+// WHAT NEVER CHANGES. Nothing is inherited. An agent file with no `model:` runs on the SESSION's model, which is how nineteen settlement
+// reviews ran on Fable while that file said `inherit` (research R1), and a file with no `effort:` runs at the session's effort (R6). So
+// both keys are owed by every file, and the roster is derived from the directory: a new agent owes its tier here the day it lands.
+//
+// WHAT A DEFINED AGENT IS NOT HANDED (GM 2026-09-19, feature 256). *"If there's something that a subagent should know, it should be in
+// the subagent specification."* Every file carries `omitClaudeMd: true` except the ones `KEEPS_CLAUDE_MD` names (measured: a first turn
+// of 55-63 k tokens fell to 8-12 k and nothing recorded was missed - `specs/256-defined-subagents-without-claude-md/research.md`). The
+// GM asked for this to be enforced by a test (2026-09-20). An exception is a measured case the GM approved, never a session's own call.
+//
+// TO CHANGE A TIER: change the row here and the frontmatter together, and record why - for a downgrade, the seeded-fault runs that
+// justify it, THREE A LEG (GM 2026-09-21; the doctrine is in `docs/process/spec-kit-and-reviews.md`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -30,7 +30,7 @@ pub(super) type Pinned = BTreeMap<String, BTreeMap<String, String>>;
 const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
-/// agent, model, effort.
+// agent, model, effort.
 const TIERS: [(&str, &str, &str); 40] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
@@ -74,21 +74,21 @@ const TIERS: [(&str, &str, &str); 40] = [
     ("decision-quiz-reader", "sonnet", "medium"), // 483 T18: answers a quiz from its bundle alone, reading; the pilot's readers ran sonnet (a GUESS tier)
 ];
 
-/// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
-/// that BUILDS, or that JUDGES where the GM's 2026-11-24 ruling (451 T216: "inheriting the parent session model for anything that
-/// judges") holds it, not a check of this table: the decision quiz's writer and grader (483 T18), whose pilot runs ran on the
-/// session's. `builder` (470 T103): the builder's defined agent, made so a builder launches without the root CLAUDE.md; a builder
-/// ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the session's model,
-/// following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
+// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
+// that BUILDS, or that JUDGES where the GM's 2026-11-24 ruling (451 T216: "inheriting the parent session model for anything that
+// judges") holds it, not a check of this table: the decision quiz's writer and grader (483 T18), whose pilot runs ran on the
+// session's. `builder` (470 T103): the builder's defined agent, made so a builder launches without the root CLAUDE.md; a builder
+// ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the session's model,
+// following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
 const SESSION_TIER: [&str; 3] = ["builder", "decision-quiz-writer", "decision-quiz-grader"];
 
-/// `pinned` without the [`SESSION_TIER`] agents, which the tier rules do not hold.
+// `pinned` without the [`SESSION_TIER`] agents, which the tier rules do not hold.
 fn tiered(mut pinned: Pinned) -> Pinned {
     pinned.retain(|a, _| !SESSION_TIER.contains(&a.as_str()));
     pinned
 }
 
-/// Each [`SESSION_TIER`] agent that has no file or pins a model or an effort.
+// Each [`SESSION_TIER`] agent that has no file or pins a model or an effort.
 fn session_pinned(pinned: &Pinned) -> Vec<String> {
     SESSION_TIER
         .iter()
@@ -97,14 +97,14 @@ fn session_pinned(pinned: &Pinned) -> Vec<String> {
         .collect()
 }
 
-/// agent -> why it KEEPS the CLAUDE.md files. An entry here is a MEASURED case the GM approved, never a session's convenience: the
-/// session shows what the field cost that check on recorded findings and recommends, the GM answers, and the row quotes both.
-/// EMPTY since feature 383 amendment 6 (the GM 2026-10-17: what subagents share belongs in their system prompt): `spec-fidelity` kept the
-/// files from 2026-09-20 until three runs a leg with and without, scored blind, found every recorded item without them (specs/383
-/// research R14); the files cost it ~22k tokens written fresh at every dispatch (research R13).
+// agent -> why it KEEPS the CLAUDE.md files. An entry here is a MEASURED case the GM approved, never a session's convenience: the
+// session shows what the field cost that check on recorded findings and recommends, the GM answers, and the row quotes both.
+// EMPTY since feature 383 amendment 6 (the GM 2026-10-17: what subagents share belongs in their system prompt): `spec-fidelity` kept the
+// files from 2026-09-20 until three runs a leg with and without, scored blind, found every recorded item without them (specs/383
+// research R14); the files cost it ~22k tokens written fresh at every dispatch (research R13).
 const KEEPS_CLAUDE_MD: [(&str, &str); 0] = [];
 
-/// The frontmatter's `key: value` lines, split at the first colon, a later key overriding an earlier; None for a file with none.
+// The frontmatter's `key: value` lines, split at the first colon, a later key overriding an earlier; None for a file with none.
 pub(crate) fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
     let caps = re(r"(?s)\A---\n(.*?)\n---").captures(text).ok()??;
     Some(
@@ -116,7 +116,7 @@ pub(crate) fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
     )
 }
 
-/// Each `*.md` of the agents directory by its stem, and a problem for each that has no frontmatter.
+// Each `*.md` of the agents directory by its stem, and a problem for each that has no frontmatter.
 pub(super) fn pinned(agents: &Path) -> (Pinned, Vec<String>) {
     let mut out = Pinned::new();
     let mut bad = Vec::new();
@@ -160,7 +160,7 @@ fn untiered(pinned: &Pinned, tiers: &[(&str, &str, &str)]) -> Vec<String> {
     bad
 }
 
-/// Each agent whose `key` is not one of `legal`, with what it says (`<missing>` for none).
+// Each agent whose `key` is not one of `legal`, with what it says (`<missing>` for none).
 fn not_pinned(pinned: &Pinned, key: &str, legal: &[&str]) -> BTreeMap<String, String> {
     pinned
         .iter()
@@ -235,8 +235,8 @@ fn malformed(tiers: &[(&str, &str, &str)]) -> Vec<String> {
         .collect()
 }
 
-/// The settings that would put subagents on the 1-hour prompt cache (feature 383 amendment 6, FR-038): it doubles the price of every
-/// write a subagent makes in its whole run to keep a few-thousand-token prefix warm; the default 5 minutes covers a fan-out.
+// The settings that would put subagents on the 1-hour prompt cache (feature 383 amendment 6, FR-038): it doubles the price of every
+// write a subagent makes in its whole run to keep a few-thousand-token prefix warm; the default 5 minutes covers a fan-out.
 fn hour_ttl(paths: &[std::path::PathBuf], root: &Path) -> Vec<String> {
     let hour = re(
         r#"(?i)(?:cacheTtl|CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL)["']?\s*[:=]\s*["']?(?:1h|60m|3600)"#,
@@ -290,7 +290,7 @@ fn every_agent_file_agrees_with_the_tier_table() {
     assert_eq!(disagreeing(&real(), &TIERS), Vec::<String>::new());
 }
 
-/// 470 T103: the builder's agent runs on the session's model and effort - its file pins neither, and the tier rules pass it alone.
+// 470 T103: the builder's agent runs on the session's model and effort - its file pins neither, and the tier rules pass it alone.
 #[test]
 fn a_session_tier_agent_pins_neither_key() {
     assert_eq!(session_pinned(&real()), Vec::<String>::new());

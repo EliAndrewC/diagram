@@ -1,4 +1,4 @@
-//! Where a registry fragment lives (feature 449 T144; expected values `fragments.py`'s).
+// Where a registry fragment lives (feature 449 T144; expected values `fragments.py`'s).
 
 use super::{key_of, ordered, page_dir, position_of};
 

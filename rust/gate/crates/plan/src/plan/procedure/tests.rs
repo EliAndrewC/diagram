@@ -1,7 +1,7 @@
-//! 485 T04: a task whose procedure replaces the plan review is judged on its close-out record (plan D5): the tick, `plan decided`
-//! (the landing's first pass) and the push hold it until `make procedure-close` writes its row, a CLEAR verdict on its section
-//! standing for nothing; its own blocks are owed by no judgment and ride in no `make plan-delta` bundle; `make decide` names the
-//! close-out and passes.
+// 485 T04: a task whose procedure replaces the plan review is judged on its close-out record (plan D5): the tick, `plan decided`
+// (the landing's first pass) and the push hold it until `make procedure-close` writes its row, a CLEAR verdict on its section
+// standing for nothing; its own blocks are owed by no judgment and ride in no `make plan-delta` bundle; `make decide` names the
+// close-out and passes.
 
 use std::path::{Path, PathBuf};
 
@@ -13,13 +13,13 @@ use super::super::tests::{current, feature_at, git, repo, run, write_json, PLAN_
 use super::super::tick_gate;
 use super::{closed, replacing, AS};
 
-/// A procedure file of T01's shape: `replaces` its opening line's word, its close-out naming the recorder.
+// A procedure file of T01's shape: `replaces` its opening line's word, its close-out naming the recorder.
 fn procedure_file(replaces: &str) -> String {
     format!("# x\n\n## Opening check\n\nreplaces: {replaces}\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n  - Pitfall: twice.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n")
 }
 
-/// A repository with procedures `conv` (replaces the plan review) and `keep` (replaces nothing), feature 375's plan reviewed CLEAR
-/// block by block and committed, and `tasks` its tasks.md.
+// A repository with procedures `conv` (replaces the plan review) and `keep` (replaces nothing), feature 375's plan reviewed CLEAR
+// block by block and committed, and `tasks` its tasks.md.
 fn reviewed(tasks: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let root = repo();
     let procedures = root.join("docs/process/procedures");
@@ -38,7 +38,7 @@ fn reviewed(tasks: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     (root, dir)
 }
 
-/// The close-out row `make procedure-close` writes, put into the record by hand.
+// The close-out row `make procedure-close` writes, put into the record by hand.
 fn close_out(dir: &Path, task: &str) {
     let path = dir.join("plan-review.json");
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
@@ -46,7 +46,7 @@ fn close_out(dir: &Path, task: &str) {
     std::fs::write(&path, review.to_string()).unwrap();
 }
 
-/// T06's section changed past its review, a decision of its own added.
+// T06's section changed past its review, a decision of its own added.
 fn edit_t06(dir: &Path) {
     let changed = PLAN_TASKS.replace(
         "- a well by the kitchen",
@@ -57,8 +57,8 @@ fn edit_t06(dir: &Path) {
 
 const TAGGED: &str = "# Tasks\n\n- [ ] T05 the bath\n- [x] T06 [procedure: conv] the wells\n";
 
-/// RED FIRST: the tick of a procedure task is held on its close-out record, its plan review CLEAR; once the record stands, its own
-/// section's change holds nothing - while the same change under an untagged task is owed, as before.
+// RED FIRST: the tick of a procedure task is held on its close-out record, its plan review CLEAR; once the record stands, its own
+// section's change holds nothing - while the same change under an untagged task is owed, as before.
 #[test]
 fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     let (root, dir) = reviewed(TAGGED);
@@ -85,8 +85,8 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     assert!(!ok && why.contains("## T06 the wells"), "{why}");
 }
 
-/// RED FIRST: `l7r-gate plan decided` - the landing's first pass's ask - refuses an unrecorded procedure task with its close-out
-/// command and passes it once recorded, its section never read; `make decide` names the close-out, writes nothing and passes.
+// RED FIRST: `l7r-gate plan decided` - the landing's first pass's ask - refuses an unrecorded procedure task with its close-out
+// command and passes it once recorded, its section never read; `make decide` names the close-out, writes nothing and passes.
 #[test]
 fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
     let (root, dir) = reviewed(TAGGED);
@@ -108,7 +108,7 @@ fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
     assert!(!root.join("bundles").exists());
 }
 
-/// RED FIRST: `make plan-delta` bundles none of a procedure task's own blocks, recorded or not; untagged, it bundles them.
+// RED FIRST: `make plan-delta` bundles none of a procedure task's own blocks, recorded or not; untagged, it bundles them.
 #[test]
 fn plan_delta_leaves_out_a_procedure_task_s_blocks() {
     let (_root, dir) = reviewed(TAGGED);
@@ -126,8 +126,8 @@ fn plan_delta_leaves_out_a_procedure_task_s_blocks() {
     );
 }
 
-/// Only a file saying `replaces: plan review` replaces it: `replaces: nothing`, a listed kind with no file, a name with neither and a
-/// tag not written as one all run the default.
+// Only a file saying `replaces: plan review` replaces it: `replaces: nothing`, a listed kind with no file, a name with neither and a
+// tag not written as one all run the default.
 #[test]
 fn only_a_procedure_replacing_the_review_is_read_as_one() {
     let (root, _dir) = reviewed(TAGGED);
@@ -151,8 +151,8 @@ fn only_a_procedure_replacing_the_review_is_read_as_one() {
     assert!(!closed(&json!({}), "T01"));
 }
 
-/// The crate's own asks (`plan::procedure_owed`, `plan::replaces_plan_review`): a tagged task owed its close-out until its row
-/// stands and replacing the review either way, an untagged one neither; a bare directory name stands in the working tree.
+// The crate's own asks (`plan::procedure_owed`, `plan::replaces_plan_review`): a tagged task owed its close-out until its row
+// stands and replacing the review either way, an untagged one neither; a bare directory name stands in the working tree.
 #[test]
 fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
     let (_root, dir) = reviewed(TAGGED);
@@ -167,8 +167,8 @@ fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
     assert_eq!(super::root_of(Path::new("x")), Path::new("."));
 }
 
-/// A push landing two procedure tasks, neither closed out, holds the first naming the other; T06's section removed by the push is
-/// one of its own blocks, owed nothing.
+// A push landing two procedure tasks, neither closed out, holds the first naming the other; T06's section removed by the push is
+// one of its own blocks, owed nothing.
 #[test]
 fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_nothing() {
     let (root, dir) = reviewed(
@@ -193,9 +193,9 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
     assert!(named && found[0].contains("; and so do T06"), "{found:?}");
 }
 
-/// RED FIRST (483 T60): `make plan-delta` owes no Approach block of an open procedure task, its plan review replaced, though a
-/// section heads it (a repair's own, 477 T342); untagged, the same task owes one as before. On 2026-12-13 483 T59's repair r488
-/// section refused every builder's `make plan-delta` on feature 483 for its missing block.
+// RED FIRST (483 T60): `make plan-delta` owes no Approach block of an open procedure task, its plan review replaced, though a
+// section heads it (a repair's own, 477 T342); untagged, the same task owes one as before. On 2026-12-13 483 T59's repair r488
+// section refused every builder's `make plan-delta` on feature 483 for its missing block.
 #[test]
 fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     let (_root, dir) = reviewed("- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");

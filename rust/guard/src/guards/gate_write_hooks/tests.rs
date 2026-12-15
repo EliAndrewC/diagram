@@ -1,5 +1,5 @@
-//! The guard on a stand-in `/proc` and an `sh` stand-in for the gate's tree check, which says "unseen" while `unseen` exists
-//! (`tests/hooks/test-gate-write-hooks.sh`, replayed through the shim, is the verdict).
+// The guard on a stand-in `/proc` and an `sh` stand-in for the gate's tree check, which says "unseen" while `unseen` exists
+// (`tests/hooks/test-gate-write-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -78,7 +78,7 @@ impl World {
         self.run("Bash", &json!({"command": cmd}))
     }
 
-    /// A call from a session whose hook process stands in `here`, the event naming no `cwd`.
+    // A call from a session whose hook process stands in `here`, the event naming no `cwd`.
     fn run_from(&self, here: &Path, tool: &str, input: &Value) -> Vec<Answer> {
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -122,7 +122,7 @@ fn nothing_is_refused_with_no_gate_running_here() {
     assert!(w.bash("git commit -qm x").is_empty());
 }
 
-/// The refusal's wording, cut for message-check BREVITY (451 T483): the escape and its bar, no feature trail, no aside.
+// The refusal's wording, cut for message-check BREVITY (451 T483): the escape and its bar, no feature trail, no aside.
 #[test]
 fn the_refusal_names_the_escape_and_its_bar_and_nothing_spare() {
     let w = world("wording");
@@ -195,10 +195,10 @@ fn a_running_gate_refuses_a_change_it_would_see() {
         .is_empty());
 }
 
-/// 451 T307: on 2026-11-26 07:51 the session, standing in the clone while its gate ran, was refused `cd <a builder's worktree> &&
-/// git add -u; git commit` - a commit that moves another tree's HEAD and index, which the clone's gate never compares. A git commit
-/// or add, and a make that writes a tracked record, are held only where the walk places them in the gated tree (or cannot place
-/// them); and a file under the tree's `.git` (a builder's handoff, refused 2026-11-26 01:22) is no file of the tree.
+// 451 T307: on 2026-11-26 07:51 the session, standing in the clone while its gate ran, was refused `cd <a builder's worktree> &&
+// git add -u; git commit` - a commit that moves another tree's HEAD and index, which the clone's gate never compares. A git commit
+// or add, and a make that writes a tracked record, are held only where the walk places them in the gated tree (or cannot place
+// them); and a file under the tree's `.git` (a builder's handoff, refused 2026-11-26 01:22) is no file of the tree.
 #[test]
 fn a_commit_in_another_tree_is_not_held() {
     let w = world("other-tree");
@@ -249,9 +249,9 @@ fn a_commit_in_another_tree_is_not_held() {
     ));
 }
 
-/// 451 T406: the guard asked whether a gate ran in the tree its own process stood in, so `git -C <the gated clone> commit` sent
-/// from a session standing in a pool tree passed while the clone's gate ran. A commit, an add or a record-writing make is held in
-/// ANY tree where a gate runs that the walk places it in; a command it cannot place is held only in the tree it stands in.
+// 451 T406: the guard asked whether a gate ran in the tree its own process stood in, so `git -C <the gated clone> commit` sent
+// from a session standing in a pool tree passed while the clone's gate ran. A commit, an add or a record-writing make is held in
+// ANY tree where a gate runs that the walk places it in; a command it cannot place is held only in the tree it stands in.
 #[test]
 fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("into-gated");
@@ -294,9 +294,9 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     assert_eq!(w.bash(&format!("git -C {there} commit -qm x")), Vec::new());
 }
 
-/// 451 T430: an Edit, a Write or a shell write was judged only in the tree the hook's process stood in, so one sent INTO a gated
-/// tree from a session standing in another - a builder cd'ed into its pool tree writing the clone while the clone's gate ran - was
-/// not held. Each is judged by the tree its target lands in: the file's for an Edit or a Write, the walk's place for a shell write.
+// 451 T430: an Edit, a Write or a shell write was judged only in the tree the hook's process stood in, so one sent INTO a gated
+// tree from a session standing in another - a builder cd'ed into its pool tree writing the clone while the clone's gate ran - was
+// not held. Each is judged by the tree its target lands in: the file's for an Edit or a Write, the walk's place for a shell write.
 #[test]
 fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("write-into-gated");
@@ -358,11 +358,11 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     assert_eq!(from_pool("Bash", &cp), Vec::new());
 }
 
-/// `GUARD_EDIT_OK`: 461 T27 (plan D10, FR-001) - the fixture over the clone and the lane's tree, a worktree of the clone beside it,
-/// whose gate the lane starts as `make --no-print-directory done NO_CUTOFF=1` standing in it (`land/long_runs.rs`'s `run_gate`). A
-/// commit, an Edit and a `make task-add` in the clone are let through while the lane's gate runs; the same aimed into the lane's tree
-/// are held. WHY the task-add: it writes the feature's `tasks.md` and `plan.md`, which the gate's tree check sees (measured
-/// 2026-11-27: `preflight --tree-check --would-write` exit 1 for both), yet no make but a tick, an accept or a record-checked was held.
+// `GUARD_EDIT_OK`: 461 T27 (plan D10, FR-001) - the fixture over the clone and the lane's tree, a worktree of the clone beside it,
+// whose gate the lane starts as `make --no-print-directory done NO_CUTOFF=1` standing in it (`land/long_runs.rs`'s `run_gate`). A
+// commit, an Edit and a `make task-add` in the clone are let through while the lane's gate runs; the same aimed into the lane's tree
+// are held. WHY the task-add: it writes the feature's `tasks.md` and `plan.md`, which the gate's tree check sees (measured
+// 2026-11-27: `preflight --tree-check --would-write` exit 1 for both), yet no make but a tick, an accept or a record-checked was held.
 #[test]
 fn the_clone_writes_while_the_lane_trees_gate_runs() {
     let w = world("lane");
@@ -471,8 +471,8 @@ fn what_the_gate_does_not_see_passes() {
     ));
 }
 
-/// 451 T500: the tree check is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher
-/// with no shebang and no exec bit still answers.
+// 451 T500: the tree check is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher
+// with no shebang and no exec bit still answers.
 #[test]
 fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let w = world("unseen-bash");
@@ -504,8 +504,8 @@ fn the_escape_needs_a_reason() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-/// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
+// fail the test rather than hang it).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -513,9 +513,9 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-/// A `git commit` or a `make tick` after many `git` or `make` words (feature 449 T185): unlimited, each pattern tried every trigger to its
-/// segment's end, its time the square of their count (24 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and
-/// read as no write; each now starts at its segment's first trigger.
+// A `git commit` or a `make tick` after many `git` or `make` words (feature 449 T185): unlimited, each pattern tried every trigger to its
+// segment's end, its time the square of their count (24 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and
+// read as no write; each now starts at its segment's first trigger.
 #[test]
 fn a_write_after_many_triggers_is_seen_in_linear_time() {
     let git = format!("{}; git commit -m x", "git x ".repeat(40_000));
@@ -531,11 +531,11 @@ fn a_write_after_many_triggers_is_seen_in_linear_time() {
     assert_eq!(found, (Some(true), Some("tick".to_owned())));
 }
 
-/// 451 T530: on 2026-11-27 about 17:40Z a commit reached the clone while its gate ran, sent as a heredoc append, then on its NEXT
-/// LINE `git add ... && git commit -q -F - <<'EOF'`, its message, `EOF`, `echo rc=$?` - the body holding `;`, `&`, `|` and
-/// apostrophes. At the hook the tree had not moved (the append not yet run), so the tree check called the commit unseen - and the
-/// guard returned there, never judging the command's own append, which the gate sees. The stand-in answers as the real check did:
-/// the tree as it stands unmoved, a write of the file seen.
+// 451 T530: on 2026-11-27 about 17:40Z a commit reached the clone while its gate ran, sent as a heredoc append, then on its NEXT
+// LINE `git add ... && git commit -q -F - <<'EOF'`, its message, `EOF`, `echo rc=$?` - the body holding `;`, `&`, `|` and
+// apostrophes. At the hook the tree had not moved (the append not yet run), so the tree check called the commit unseen - and the
+// guard returned there, never judging the command's own append, which the gate sees. The stand-in answers as the real check did:
+// the tree as it stands unmoved, a write of the file seen.
 #[test]
 fn a_commit_after_its_own_write_in_one_command_is_held() {
     let w = world("heredoc-line");
@@ -562,9 +562,9 @@ fn a_commit_after_its_own_write_in_one_command_is_held() {
     assert!(w.bash(&commit("> /tmp/t530-out.md")).is_empty());
 }
 
-/// 451 T530: a `git commit` in a heredoc's body, or with git spelled in quotes, is held as at HEAD (the tree moved, the stand-in's
-/// default): a body may be run - by a shell reading it, a pipe, a substitution or a script it writes - so the guard fails closed;
-/// and `shell_write`, which leaves git's `commit` and `add` to the commit check, does not let a quoted git through.
+// 451 T530: a `git commit` in a heredoc's body, or with git spelled in quotes, is held as at HEAD (the tree moved, the stand-in's
+// default): a body may be run - by a shell reading it, a pipe, a substitution or a script it writes - so the guard fails closed;
+// and `shell_write`, which leaves git's `commit` and `add` to the commit check, does not let a quoted git through.
 #[test]
 fn a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held() {
     let w = world("heredoc-body");
@@ -583,9 +583,9 @@ fn a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held() {
     }
 }
 
-/// 451 T531: a `git commit` only in the TEXT of a heredoc `cat` writes to a file no part of the command runs, or of a commit's
-/// `-F -` message, is no commit (the tree moved, the stand-in's default): T530 held it, a false refusal. Every form whose body runs,
-/// or whose shape the reader cannot tell, stays held.
+// 451 T531: a `git commit` only in the TEXT of a heredoc `cat` writes to a file no part of the command runs, or of a commit's
+// `-F -` message, is no commit (the tree moved, the stand-in's default): T530 held it, a false refusal. Every form whose body runs,
+// or whose shape the reader cannot tell, stays held.
 #[test]
 fn a_commit_only_in_a_heredocs_text_passes() {
     let w = world("heredoc-text");
@@ -626,7 +626,7 @@ fn a_commit_only_in_a_heredocs_text_passes() {
     }
 }
 
-/// 451 T531: `inert`'s method form by form - each body it blanks, and each shape it leaves the command whole for.
+// 451 T531: `inert`'s method form by form - each body it blanks, and each shape it leaves the command whole for.
 #[test]
 fn the_inert_method_blanks_only_what_it_can_read() {
     let read = super::inert::text_read;
@@ -676,10 +676,10 @@ fn the_inert_method_blanks_only_what_it_can_read() {
     }
 }
 
-/// 467 T25, RED FIRST: a variable the same command assigned a literal earlier (`S=/tmp/x; cat > $S/f <<'EOF'`) is read as that
-/// literal before `inert` judges the heredoc's reader - 451 T531 held each such `cat` as a commit (18 of the 149 still held). A variable
-/// the shell may not hold at its use (assigned twice, in a subshell, a pipeline or after `&&`, not a literal, used before it is set,
-/// or a name a program reads, as `PATH`) is not read, and the command stays held.
+// 467 T25, RED FIRST: a variable the same command assigned a literal earlier (`S=/tmp/x; cat > $S/f <<'EOF'`) is read as that
+// literal before `inert` judges the heredoc's reader - 451 T531 held each such `cat` as a commit (18 of the 149 still held). A variable
+// the shell may not hold at its use (assigned twice, in a subshell, a pipeline or after `&&`, not a literal, used before it is set,
+// or a name a program reads, as `PATH`) is not read, and the command stays held.
 #[test]
 fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
     let read = super::inert::text_read;
@@ -737,11 +737,11 @@ fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
 
 mod shell;
 
-/// 463 T018, RED FIRST (FR-008): in the develop branch layout every tree is nested in the main checkout (`<main>/.worktrees/<role>`,
-/// its `.git` a file), so a write is the NEAREST tree's: a file of the coordinator's tree is no file of the main checkout's gate,
-/// which never sees inside a tree nested in it (git stops at the nested `.git`). The old code took a path under the gated tree's top
-/// for the gated tree's and refused the coordinator's own edits while a `make done` ran in the main checkout. A gate in the lane's
-/// nested tree still holds what lands there, wherever it is sent from - as today's `<clone>-land` does.
+// 463 T018, RED FIRST (FR-008): in the develop branch layout every tree is nested in the main checkout (`<main>/.worktrees/<role>`,
+// its `.git` a file), so a write is the NEAREST tree's: a file of the coordinator's tree is no file of the main checkout's gate,
+// which never sees inside a tree nested in it (git stops at the nested `.git`). The old code took a path under the gated tree's top
+// for the gated tree's and refused the coordinator's own edits while a `make done` ran in the main checkout. A gate in the lane's
+// nested tree still holds what lands there, wherever it is sent from - as today's `<clone>-land` does.
 #[test]
 fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let w = world("layout");

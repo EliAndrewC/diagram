@@ -1,5 +1,5 @@
-//! 461 T136, plan D21 step 3's rule (iv): the repair's hand-in whose plan section is the ejected change's, unchanged, owes its review
-//! again - on a scratch repository, the pool's and the lane's logs in its git directory.
+// 461 T136, plan D21 step 3's rule (iv): the repair's hand-in whose plan section is the ejected change's, unchanged, owes its review
+// again - on a scratch repository, the pool's and the lane's logs in its git directory.
 
 use std::path::Path;
 
@@ -78,8 +78,8 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     assert_eq!(refusal(&asked(&root, &other), &d, true), None);
 }
 
-/// 464 T129, finding f71 of lane-41's review: a repair spanning features (`9001 T01,9002:T03`, filed under 9001 once 9002's T03
-/// was ejected) is asked rule (iv) of 9002's T03 - its ejection and its section in 9002's plan - not of 9001's.
+// 464 T129, finding f71 of lane-41's review: a repair spanning features (`9001 T01,9002:T03`, filed under 9001 once 9002's T03
+// was ejected) is asked rule (iv) of 9002's T03 - its ejection and its section in 9002's plan - not of 9001's.
 #[test]
 fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     let dir = TempDir::new("review-again-spanning");
@@ -115,9 +115,9 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     assert_eq!(refusal(&asked(&root, &gone), &d, true), None);
 }
 
-/// 485 T19 (483 T59's repair r488, 2026-12-13): a task whose procedure replaces the plan review has a stub for a section, so its
-/// repair is never asked to rewrite it; it owes the procedure's close-out again - a close-out row standing at its hand-in was given
-/// to the ejected change's code (the close-out follows the hand-in), and is refused until dropped.
+// 485 T19 (483 T59's repair r488, 2026-12-13): a task whose procedure replaces the plan review has a stub for a section, so its
+// repair is never asked to rewrite it; it owes the procedure's close-out again - a close-out row standing at its hand-in was given
+// to the ejected change's code (the close-out follows the hand-in), and is refused until dropped.
 #[test]
 fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     let dir = TempDir::new("review-again-procedure");

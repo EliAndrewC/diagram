@@ -1,13 +1,13 @@
-//! A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159): `make file-staged` commits and take-main merges reach `develop` with no
-//! hand-in beside them; the snapshot step forms no batch from them (its changes are hand-ins), so before T159 the runner idled out
-//! with develop six commits ahead of main (lane runner pid 1993820, 01:57:20Z 2026-12-01). Such a develop is fast-forwarded onto
-//! main as a filings batch: no gate, no tier review, no tick.
+// A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159): `make file-staged` commits and take-main merges reach `develop` with no
+// hand-in beside them; the snapshot step forms no batch from them (its changes are hand-ins), so before T159 the runner idled out
+// with develop six commits ahead of main (lane runner pid 1993820, 01:57:20Z 2026-12-01). Such a develop is fast-forwarded onto
+// main as a filings batch: no gate, no tier review, no tick.
 
 use super::*;
 use crate::runner::run::snapshot::{FILINGS, MODE};
 
 impl World {
-    /// A coordinator's filing on `develop`: `file` written in one commit there, `staging` and `develop` moved to it, no hand-in.
+    // A coordinator's filing on `develop`: `file` written in one commit there, `staging` and `develop` moved to it, no hand-in.
     pub(super) fn filing(&self, file: &str, text: &str) -> String {
         let tree = self
             .dir
@@ -149,8 +149,8 @@ fn a_filings_push_that_fails_ends_its_batch_said_once_and_the_mirror_is_refreshe
     assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), next);
 }
 
-/// 464 T166 (lane-45's f81): a runner whose tree's tool moved forms no filings batch either - it names the move and leaves develop
-/// ahead for the tree's own build, as it forms no batch of hand-ins (461 T153).
+// 464 T166 (lane-45's f81): a runner whose tree's tool moved forms no filings batch either - it names the move and leaves develop
+// ahead for the tree's own build, as it forms no batch of hand-ins (461 T153).
 #[test]
 fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch() {
     let w = super::super::outrun::stamped(
@@ -172,8 +172,8 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch() {
     assert!(moved.take().is_some());
 }
 
-/// 463 T052, the develop branch layout: a develop ahead of main by filings alone is fetched, read and
-/// pushed from the coordinator's tree, a linked worktree, and the mirror refreshed by the script there - not in the main checkout.
+// 463 T052, the develop branch layout: a develop ahead of main by filings alone is fetched, read and
+// pushed from the coordinator's tree, a linked worktree, and the mirror refreshed by the script there - not in the main checkout.
 #[test]
 fn a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the_coordinator_s_tree() {
     let w = world("lane-snapshot-filings-layout");
@@ -194,8 +194,8 @@ fn a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the_coordinator_s_tre
 }
 
 impl World {
-    /// The correctness tier's `moved` line (`crate::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
-    /// where the move was a bisection's prefix (`red.rs`).
+    // The correctness tier's `moved` line (`crate::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
+    // where the move was a bisection's prefix (`red.rs`).
     fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
         let mut v =
             json!({"tier": crate::snapshot::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
@@ -210,8 +210,8 @@ impl World {
     }
 }
 
-/// 468 T194: since 468 T192 a spec-only filing goes onto `develop` at once, with no tier run, so a `develop` of filings whose tip no
-/// tier `moved` line names holds files no check ran on - the filings batch waits for the tier, `main` unmoved, the idle clock held.
+// 468 T194: since 468 T192 a spec-only filing goes onto `develop` at once, with no tier run, so a `develop` of filings whose tip no
+// tier `moved` line names holds files no check ran on - the filings batch waits for the tier, `main` unmoved, the idle clock held.
 #[test]
 fn a_develop_of_filings_no_tier_run_moved_to_is_not_fast_forwarded_onto_main() {
     let w = world("lane-snapshot-filings-unchecked");
@@ -237,7 +237,7 @@ fn a_develop_of_filings_no_tier_run_moved_to_is_not_fast_forwarded_onto_main() {
     assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), tip);
 }
 
-/// 468 T194: a bisection's prefix run green and moved to as it ran (no filing merged in) is a tip the tier ran.
+// 468 T194: a bisection's prefix run green and moved to as it ran (no filing merged in) is a tip the tier ran.
 #[test]
 fn a_develop_of_filings_a_green_prefix_moved_to_is_fast_forwarded_onto_main() {
     let w = world("lane-snapshot-filings-prefix");

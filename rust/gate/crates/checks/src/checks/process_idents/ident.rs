@@ -1,5 +1,5 @@
-//! An ident's directory and its `ident.json` (plan D10, D11, D12, D16): the required files of its layout - the old or the new (483 plan D2) - no file of another name, a label of
-//! the five, the values' fields, the triggers' forms, the two declarations each checked on its own, a new-layout ident's measure and its runs (483 plan D2 as amended), and a retirement's pointer.
+// An ident's directory and its `ident.json` (plan D10, D11, D12, D16): the required files of its layout - the old or the new (483 plan D2) - no file of another name, a label of
+// the five, the values' fields, the triggers' forms, the two declarations each checked on its own, a new-layout ident's measure and its runs (483 plan D2 as amended), and a retirement's pointer.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -10,9 +10,9 @@ use super::{place, DIR};
 use crate::checks::process_coverage::ledger::ident_form;
 use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 
-/// The files an ident's directory must hold in either layout (D10; 483 plan D2), beside its layout's decision files.
+// The files an ident's directory must hold in either layout (D10; 483 plan D2), beside its layout's decision files.
 const REQUIRED: [&str; 2] = ["ident.json", "history.md"];
-/// The files it may hold where they apply (D10), the run records' directory, and the measurement units it cites (484 T10).
+// The files it may hold where they apply (D10), the run records' directory, and the measurement units it cites (484 T10).
 const OPTIONAL: [&str; 6] = [
     "measurements.jsonl",
     "measurements",
@@ -21,24 +21,24 @@ const OPTIONAL: [&str; 6] = [
     "criteria.md",
     "assessments",
 ];
-/// The labels (D11).
+// The labels (D11).
 const LABELS: [&str; 5] = ["MEASURED", "RULED", "CONVENTION", "GUESS", "UNMEASURED"];
-/// An enforcement's or self-assessment's kinds (D16; FR-019's named exception: a kind is added when one is needed).
+// An enforcement's or self-assessment's kinds (D16; FR-019's named exception: a kind is added when one is needed).
 const KINDS: [&str; 3] = ["tool", "checklist", "reviewer"];
-/// A value's fields (D10).
+// A value's fields (D10).
 const VALUE: [&str; 5] = ["name", "value", "date", "measurement", "at"];
 
-/// A retired ident's pointer (FR-007).
+// A retired ident's pointer (FR-007).
 pub(super) struct Retired {
     pub date: String,
     pub replaced_by: Option<String>,
 }
 
-/// An ident as the owed listing reads it.
+// An ident as the owed listing reads it.
 pub(super) struct Ident {
     pub triggers: Vec<Value>,
     pub retired: Option<Retired>,
-    /// Its summary, where its `ident.json` holds a well-formed one (483 plan D5).
+    // Its summary, where its `ident.json` holds a well-formed one (483 plan D5).
     pub summary: Option<String>,
 }
 
@@ -60,8 +60,8 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|s| !s.trim().is_empty())
 }
 
-/// Each directory of `docs/process/` read: an ident where its name is of D8's form, refused where another name holds an `ident.json`; `cited`, the
-/// tree's citations, read once a run for the new-layout idents' references (477 T363).
+// Each directory of `docs/process/` read: an ident where its name is of D8's form, refused where another name holds an `ident.json`; `cited`, the
+// tree's citations, read once a run for the new-layout idents' references (477 T363).
 pub(super) fn read(
     root: &Path,
     cited: &[super::cite::Citation],
@@ -139,8 +139,8 @@ pub(super) fn read(
         .collect()
 }
 
-/// An ident's layout, read from the decision files its directory holds (483 plan D2): its required files in order and the words a
-/// missing one's refusal names them by, or None where it holds a mix of the two layouts' decision files or neither's.
+// An ident's layout, read from the decision files its directory holds (483 plan D2): its required files in order and the words a
+// missing one's refusal names them by, or None where it holds a mix of the two layouts' decision files or neither's.
 fn layout(dir: &Path) -> Option<(Vec<&'static str>, &'static str)> {
     let has = |f: &&str| dir.join(f).exists();
     let old = OLD_LAYOUT.iter().all(has);
@@ -161,8 +161,8 @@ fn layout(dir: &Path) -> Option<(Vec<&'static str>, &'static str)> {
     }
 }
 
-/// The directory's files: its layout's required, each holding some text, and no file of a name D10 does not give; true where its
-/// layout is the new one.
+// The directory's files: its layout's required, each holding some text, and no file of a name D10 does not give; true where its
+// layout is the new one.
 fn files(name: &str, dir: &Path, problems: &mut Vec<String>) -> bool {
     let new = layout(dir).is_some_and(|(required, _)| required.contains(&NEW_LAYOUT[1]));
     // a directory of neither layout is refused once, its decision files not refused again as unknown
@@ -217,9 +217,9 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) -> bool {
     new
 }
 
-/// A new-layout ident is measured (483 plan D2 as amended 2026-12-09; spec FR-016, FR-018, US5 scenarios 7, 10 and 11): its
-/// `self_assessment` names its measure, never `{"none": ...}`, and `measurements/results/` holds a run of it, a directory of its own.
-/// An old-layout ident's none and its `measurements/<date>/<unit>/` pass until the rollout (FR-001).
+// A new-layout ident is measured (483 plan D2 as amended 2026-12-09; spec FR-016, FR-018, US5 scenarios 7, 10 and 11): its
+// `self_assessment` names its measure, never `{"none": ...}`, and `measurements/results/` holds a run of it, a directory of its own.
+// An old-layout ident's none and its `measurements/<date>/<unit>/` pass until the rollout (FR-001).
 fn measured_by_runs(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>) {
     if v.get("self_assessment")
         .and_then(Value::as_object)
@@ -238,8 +238,8 @@ fn measured_by_runs(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String
     }
 }
 
-/// A self-assessment declared a checklist wants its `self-assessment.md` (479 T23, plan D10's "where a checklist is declared"): the
-/// form check of `files` reads the file only where it exists. An enforcement checklist is a step of the process, not this file.
+// A self-assessment declared a checklist wants its `self-assessment.md` (479 T23, plan D10's "where a checklist is declared"): the
+// form check of `files` reads the file only where it exists. An enforcement checklist is a step of the process, not this file.
 fn checklist_file(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>) {
     let declares = v
         .get("self_assessment")
@@ -253,7 +253,7 @@ fn checklist_file(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>)
     }
 }
 
-/// The label, the values, the triggers and the two declarations.
+// The label, the values, the triggers and the two declarations.
 fn fields(name: &str, v: &Value, measurements: &Path, problems: &mut Vec<String>) {
     let label = v.get("label").and_then(Value::as_str);
     if !label.is_some_and(|l| LABELS.contains(&l)) {
@@ -283,7 +283,7 @@ fn fields(name: &str, v: &Value, measurements: &Path, problems: &mut Vec<String>
     }
 }
 
-/// A MEASURED ident's measurements: the file, each line with its date and its command.
+// A MEASURED ident's measurements: the file, each line with its date and its command.
 fn measured(name: &str, path: &Path, problems: &mut Vec<String>) {
     let Ok(lines) = std::fs::read_to_string(path) else {
         problems.push(format!("{name} is MEASURED with no measurements.jsonl - record the measurement behind its value, or label it GUESS (plan D11)"));
@@ -300,7 +300,7 @@ fn measured(name: &str, path: &Path, problems: &mut Vec<String>) {
     }
 }
 
-/// The triggers (D12): one or more, each of the four kinds in its form.
+// The triggers (D12): one or more, each of the four kinds in its form.
 fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
     let list = v.get("triggers").and_then(Value::as_array);
     if list.is_none_or(Vec::is_empty) {
@@ -334,7 +334,7 @@ fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
     }
 }
 
-/// One declaration (D16): a list of `{kind, what}`, `kind` one of three, or `{"none": "<why>"}`.
+// One declaration (D16): a list of `{kind, what}`, `kind` one of three, or `{"none": "<why>"}`.
 fn declared(name: &str, key: &str, v: Option<&Value>, problems: &mut Vec<String>) {
     let form = "a list of {\"kind\": \"tool\" | \"checklist\" | \"reviewer\", \"what\": \"...\"}, or {\"none\": \"<why>\"} (plan D16)";
     match v {
@@ -368,7 +368,7 @@ fn declared(name: &str, key: &str, v: Option<&Value>, problems: &mut Vec<String>
     }
 }
 
-/// A retirement (FR-007): its date and why, and the ident it names, where it names one, with a directory.
+// A retirement (FR-007): its date and why, and the ident it names, where it names one, with a directory.
 fn retired(
     name: &str,
     v: &Value,

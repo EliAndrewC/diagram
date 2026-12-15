@@ -1,4 +1,4 @@
-//! The push's ratchet on fixture trees: a fake `l7r-gate.sh` answers each counting run from the figures a test gives it.
+// The push's ratchet on fixture trees: a fake `l7r-gate.sh` answers each counting run from the figures a test gives it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::cli;
 
-/// The driver's lines for one stage at each (size, ops), on each of `seeds`.
+// The driver's lines for one stage at each (size, ops), on each of `seeds`.
 fn rolled(stage: &str, at: &[(i64, i64)], seeds: &[i64]) -> String {
     at.iter().fold(String::new(), |mut out, (h, ops)| {
         for seed in seeds {
@@ -21,12 +21,12 @@ fn rolled(stage: &str, at: &[(i64, i64)], seeds: &[i64]) -> String {
     })
 }
 
-/// The driver's lines for one stage at each (size, ops), on all four of its seeds.
+// The driver's lines for one stage at each (size, ops), on all four of its seeds.
 fn lines(stage: &str, at: &[(i64, i64)]) -> String {
     rolled(stage, at, &[4, 25, 39, 47])
 }
 
-/// A git tree with the table, the pool sheets and a fake wrapper answering `--budget`, `--budget polder` and the sheet counts.
+// A git tree with the table, the pool sheets and a fake wrapper answering `--budget`, `--budget polder` and the sheet counts.
 fn world(
     tag: &str,
     table: &Value,
@@ -77,7 +77,7 @@ fn world(
     root
 }
 
-/// The sheet totals: the placer's on each sheet, the compound generator's.
+// The sheet totals: the placer's on each sheet, the compound generator's.
 fn totals(placer_hand: i64, placer_made: i64, compound: i64) -> String {
     format!(
         "case \"$HAMLET_ARGS\" in 'caption-counts pool/magistracies/hand/hand.svg') echo '{{\"total\": {placer_hand}}}'; echo 'rust-checks: hamlet clean on 1 crate(s)' ;; 'caption-counts pool/magistracies/made/made.compound.json') echo '{{\"total\": {placer_made}}}' ;; 'compound-counts pool/magistracies/made/made.compound.json') echo '{{\"total\": {compound}}}' ;; *) echo '{{\"total\": 1}}' ;; esac"
@@ -116,9 +116,9 @@ fn route(root: &Path, r: &str) -> crate::Reply {
     cli(&[r.to_owned()], root)
 }
 
-/// THE DEFECT T224 FIXED: the review printed "suspended" and passed a push with an accepted stage over its figure. Red first on that
-/// recipe, observed 2026-11-19: `make work-budget-review ROUTE=GATED` on a tree whose one accepted stage, field, stood at 10 against a
-/// count of tens of thousands printed "suspended" and exited 0.
+// THE DEFECT T224 FIXED: the review printed "suspended" and passed a push with an accepted stage over its figure. Red first on that
+// recipe, observed 2026-11-19: `make work-budget-review ROUTE=GATED` on a tree whose one accepted stage, field, stood at 10 against a
+// count of tens of thousands printed "suspended" and exited 0.
 #[test]
 fn an_accepted_stage_over_its_figure_is_refused_with_the_fix() {
     let root = world(
@@ -305,7 +305,7 @@ fn a_failed_run_or_an_unreadable_table_is_an_error() {
     assert_eq!(route(&bare, "GATED").code, 1);
 }
 
-/// The hamlet stages alone, or the pool-sheet stages alone: the other group is not counted.
+// The hamlet stages alone, or the pool-sheet stages alone: the other group is not counted.
 #[test]
 fn a_table_with_one_group_counts_that_group_alone() {
     let mut t = table();
@@ -322,7 +322,7 @@ fn a_table_with_one_group_counts_that_group_alone() {
     assert!(got.stdout.contains("(the pool-sheet stages re-counted):"));
 }
 
-/// A size where fewer seeds rolled than the driver tries says so: a refused roll prints nothing, so its mean reads cheaper.
+// A size where fewer seeds rolled than the driver tries says so: a refused roll prints nothing, so its mean reads cheaper.
 #[test]
 fn a_size_where_a_seed_did_not_roll_says_how_many_rolled() {
     let comb = rolled("field", &[(40, 110)], &[4, 25]) + &lines("field", &[(80, 150)]);
@@ -339,9 +339,9 @@ fn a_ratio_to_no_budget_is_a_dash() {
     assert_eq!(super::ratio(5, 4.0), "1.25x");
 }
 
-/// The pipeline (feature 449 T220): held to twice its budget on each tree; a sheet the table names that is no pool tree is refused with
-/// the trees named; and its count, which moves with the folders' entries, is counted again when a render appears, though no tracked
-/// file moved.
+// The pipeline (feature 449 T220): held to twice its budget on each tree; a sheet the table names that is no pool tree is refused with
+// the trees named; and its count, which moves with the folders' entries, is counted again when a render appears, though no tracked
+// file moved.
 #[test]
 fn the_pipeline_is_held_per_tree_and_recounted_when_a_folder_gains_a_render() {
     let mut t = table();

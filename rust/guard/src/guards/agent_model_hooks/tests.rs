@@ -1,5 +1,5 @@
-//! The decider over a fixture tree of the develop branch layout (`tests/hooks/test-agent-model-hooks.sh`, replayed through the
-//! shim, is the verdict).
+// The decider over a fixture tree of the develop branch layout (`tests/hooks/test-agent-model-hooks.sh`, replayed through the
+// shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -9,9 +9,9 @@ use super::{decide, judge};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-/// The develop branch layout from the files alone (463 T014): a main checkout `diagram/` whose `.git` is the one registry, the
-/// coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1`. Returns the tree `b1`, holding
-/// `quote-check`'s file; no git is started.
+// The develop branch layout from the files alone (463 T014): a main checkout `diagram/` whose `.git` is the one registry, the
+// coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1`. Returns the tree `b1`, holding
+// `quote-check`'s file; no git is started.
 fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-agentmodel-{tag}"));
@@ -35,8 +35,8 @@ fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     d.hold(b1)
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common`, from the files alone: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+// A worktree at `tree` of the repository whose common directory is `common`, from the files alone: its `.git` a FILE naming
+// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -75,7 +75,7 @@ fn a_dispatch_with_no_model_and_no_file_is_refused_with_the_rule() {
     ));
 }
 
-/// 451 T216: reading work names sonnet or haiku; judging or building work names no model and marks its prompt; any other name is refused.
+// 451 T216: reading work names sonnet or haiku; judging or building work names no model and marks its prompt; any other name is refused.
 #[test]
 fn the_sessions_model_is_asked_for_by_the_prompts_line_never_by_name() {
     let at = world("session");
@@ -120,8 +120,8 @@ fn the_sessions_model_is_asked_for_by_the_prompts_line_never_by_name() {
     .is_empty());
 }
 
-/// Repair r214, review f214: a defined type whose file pins no model (`builder`) runs on the session's - none named passes with no
-/// `SESSION_MODEL:` line, any model named is refused; a file pinning `model: inherit` is the same, one pinning a model passes all.
+// Repair r214, review f214: a defined type whose file pins no model (`builder`) runs on the session's - none named passes with no
+// `SESSION_MODEL:` line, any model named is refused; a file pinning `model: inherit` is the same, one pinning a model passes all.
 #[test]
 fn a_defined_type_whose_file_pins_no_model_refuses_a_named_one() {
     let at = world("session-type");
@@ -164,7 +164,7 @@ fn a_defined_type_whose_file_pins_no_model_refuses_a_named_one() {
     assert!(!super::session_type(&agents.join("absent.md")));
 }
 
-/// 451 T217: the line passes only on a type measured to run on the session's model; any other ad-hoc type is refused with the two routes.
+// 451 T217: the line passes only on a type measured to run on the session's model; any other ad-hoc type is refused with the two routes.
 #[test]
 fn the_line_passes_only_on_a_type_measured_to_inherit() {
     let at = world("inherits");

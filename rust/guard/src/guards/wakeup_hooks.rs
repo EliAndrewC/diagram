@@ -1,10 +1,10 @@
-//! PROCESS: `WAKEUP_ONLY_FOR_LIVE_LOOP`
-//!
-//! `wakeup-hooks` (feature 263; ported from the shell of the same name, feature 449 T038): A TIMED WAKEUP CANNOT OUTLIVE ITS PURPOSE (the GM,
-//! 2026-09-26: *"It needs to be literally impossible for them to do the wrong thing."*). A `ScheduleWakeup` outside a live `/loop` is refused; a turn
-//! cannot end with one pending, every turn end, naming `CronDelete <id>`. The transcript tells a wakeup from a reminder the GM asked for and a live
-//! loop from a stopped one. No escape. The call fails closed on an unreadable transcript, the turn end open, because without the transcript it
-//! cannot tell a wakeup from a reminder.
+// PROCESS: `WAKEUP_ONLY_FOR_LIVE_LOOP`
+//
+// `wakeup-hooks` (feature 263; ported from the shell of the same name, feature 449 T038): A TIMED WAKEUP CANNOT OUTLIVE ITS PURPOSE (the GM,
+// 2026-09-26: *"It needs to be literally impossible for them to do the wrong thing."*). A `ScheduleWakeup` outside a live `/loop` is refused; a turn
+// cannot end with one pending, every turn end, naming `CronDelete <id>`. The transcript tells a wakeup from a reminder the GM asked for and a live
+// loop from a stopped one. No escape. The call fails closed on an unreadable transcript, the turn end open, because without the transcript it
+// cannot tell a wakeup from a reminder.
 
 use std::collections::HashSet;
 use std::fs::File;
@@ -17,7 +17,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "wakeup-hooks",
     events: &["PreToolUse", "Stop"],
@@ -27,14 +27,14 @@ pub const GUARD: Guard = Guard {
 
 const SENTINEL: &str = "<<autonomous-loop-dynamic>>";
 
-/// What the transcript says: every `ScheduleWakeup` prompt, and whether a loop is live.
+// What the transcript says: every `ScheduleWakeup` prompt, and whether a loop is live.
 #[derive(Default)]
 struct Seen {
     prompts: HashSet<String>,
     live: bool,
 }
 
-/// A loop's own wakeup: its prompt is the loop input prefixed with `/loop `, or the autonomous sentinel.
+// A loop's own wakeup: its prompt is the loop input prefixed with `/loop `, or the autonomous sentinel.
 fn is_loop_prompt(text: &str) -> bool {
     let t = text.trim();
     t.starts_with("/loop ") || t == "/loop" || t == SENTINEL
@@ -85,8 +85,8 @@ fn absorb(r: &Value, seen: &mut Seen) -> io::Result<()> {
 
 #[cfg(test)]
 thread_local! {
-    /// The transcript reads a test's decisions made (477 T288).
-    /// PROCESS: NONE - a test-only counter, no process decision lies behind it.
+    // The transcript reads a test's decisions made (477 T288).
+    // PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -159,7 +159,7 @@ fn pretool(event: &Event, session: &Session) -> Vec<Answer> {
     }
 }
 
-/// One line of the block for a pending cron, or None when it is no stale wakeup.
+// One line of the block for a pending cron, or None when it is no stale wakeup.
 fn stale_line(cron: &Value, seen: &Seen) -> Option<String> {
     let (id, prompt) = (field(cron, "id"), field(cron, "prompt"));
     if id.is_empty() || !seen.prompts.contains(prompt) || (seen.live && is_loop_prompt(prompt)) {

@@ -1,12 +1,12 @@
-//! THE CORRECTNESS TIER'S EDGES (feature 464 T42, the night's coverage debt): the step's loop at rest after an ejection and its
-//! `staging` gone, an attempt file that cannot be made, `develop` moved by another writer during a run and during a bisection, a
-//! red the record places on several changes, a bisection ending on a change it cannot eject, and a revert that cannot be made.
+// THE CORRECTNESS TIER'S EDGES (feature 464 T42, the night's coverage debt): the step's loop at rest after an ejection and its
+// `staging` gone, an attempt file that cannot be made, `develop` moved by another writer during a run and during a bisection, a
+// red the record places on several changes, a bisection ending on a change it cannot eject, and a revert that cannot be made.
 
 use std::cell::Cell;
 
 use super::*;
 
-/// One step with a tree that runs `on_tree` before each bringing and a make that runs `on_make(tree, attempt)` after `m`'s own.
+// One step with a tree that runs `on_tree` before each bringing and a make that runs `on_make(tree, attempt)` after `m`'s own.
 fn hooked(
     w: &World,
     m: &ByFile,
@@ -187,8 +187,8 @@ fn a_revert_that_cannot_be_made_is_filed_and_develop_stays() {
     assert_eq!(w.tip(DEVELOP), before);
 }
 
-/// A spec-only filing put onto `develop` at once (468 T192) as `make file-staged` puts it: a commit of a task line on `develop`'s
-/// tip, `develop` moved to it and `staging` taking it by a merge - once, however often the hook runs.
+// A spec-only filing put onto `develop` at once (468 T192) as `make file-staged` puts it: a commit of a task line on `develop`'s
+// tip, `develop` moved to it and `staging` taking it by a merge - once, however often the hook runs.
 fn filing(w: &World, done: &Cell<bool>) {
     if done.replace(true) {
         return;
@@ -296,9 +296,9 @@ fn a_develop_deleted_during_a_run_or_a_bisection_is_the_step_s_error() {
     assert!(e.contains("update-ref refs/heads/develop"), "{e}");
 }
 
-/// 477 T433: `staging`'s first-parent line run off `develop` - a clone's commit, then its merge of `staging` (the second parent),
-/// fast-forwarded onto `staging` as 2026-12-12's filings did - so a green prefix lacks `develop`'s own code and `develop`, unmoved,
-/// cannot be moved to it. The error says so, not "moved by another writer" (check-2432 to check-2436 named `develop`'s own tip).
+// 477 T433: `staging`'s first-parent line run off `develop` - a clone's commit, then its merge of `staging` (the second parent),
+// fast-forwarded onto `staging` as 2026-12-12's filings did - so a green prefix lacks `develop`'s own code and `develop`, unmoved,
+// cannot be moved to it. The error says so, not "moved by another writer" (check-2432 to check-2436 named `develop`'s own tip).
 #[test]
 fn a_chain_whose_first_parent_line_lacks_develop_is_said_so_not_as_another_writer() {
     let w = World::new("check-edge-off-line");

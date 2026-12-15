@@ -1,9 +1,9 @@
-//! THE GATE'S LATER REDS JOIN THE FRONT (468 T276): a fix-up is handed out at its gate's FIRST red, while the gate still runs, and
-//! the lane appends each later red to the one repair entry in place (468 T20, `repairs::amend`) - so the red crates named after
-//! `--cover` at the handout were that first red alone. r274 named rust/gate/crates/lane while rust/guard and rust/guard/shared went
-//! red within a minute; r277 named lane while rust/gate/crates/measure and rust/guard did
-//! (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads the entry again as it
-//! goes, and a crate red since has its coverage build asked next.
+// THE GATE'S LATER REDS JOIN THE FRONT (468 T276): a fix-up is handed out at its gate's FIRST red, while the gate still runs, and
+// the lane appends each later red to the one repair entry in place (468 T20, `repairs::amend`) - so the red crates named after
+// `--cover` at the handout were that first red alone. r274 named rust/gate/crates/lane while rust/guard and rust/guard/shared went
+// red within a minute; r277 named lane while rust/gate/crates/measure and rust/guard did
+// (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads the entry again as it
+// goes, and a crate red since has its coverage build asked next.
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use super::prewarm_slow::{Slow, SLOW_EACH};
 use super::world_with;
 use crate::rustc::prewarm::run;
 
-/// The repair entry `r7` of the clone at `root` (its git directory the common one), its red `units`.
+// The repair entry `r7` of the clone at `root` (its git directory the common one), its red `units`.
 fn entry(root: &Path, units: &[&str]) {
     let lane = root.join(".git/l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
@@ -27,7 +27,7 @@ fn entry(root: &Path, units: &[&str]) {
     .unwrap();
 }
 
-/// The coverage build the pre-warm asks of `crate_dir`'s crate.
+// The coverage build the pre-warm asks of `crate_dir`'s crate.
 fn cover_of(root: &Path, crate_dir: &str) -> String {
     format!(
         "test --no-run --lib --quiet -j 10 --message-format=json-render-diagnostics --manifest-path {}",
@@ -35,7 +35,7 @@ fn cover_of(root: &Path, crate_dir: &str) -> String {
     )
 }
 
-/// `--since <commit> --cover --repair r7 <red crate>`: a fix-up's pre-warm, its entry named.
+// `--since <commit> --cover --repair r7 <red crate>`: a fix-up's pre-warm, its entry named.
 fn words(commit: &str, red: &str) -> Vec<String> {
     ["--since", commit, "--cover", "--repair", "r7", red]
         .map(str::to_owned)

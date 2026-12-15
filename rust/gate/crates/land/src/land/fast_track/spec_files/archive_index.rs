@@ -1,19 +1,19 @@
-//! A FEATURE'S ARCHIVE INDEX AND NOTE BY THE ARCHIVE'S OWN MERGE RULE (477 T362): two ticks on two branches - a promotion's tick
-//! on `develop`'s tip and one `staging` took meanwhile - each add a part numbered after the parts they see, their files apart
-//! (`tasks-done/153-T246-T246.md`, `tasks-done/153-T339-T346.md`), `archive/index.json` and `archive/INDEX.md` in conflict. On
-//! 2026-12-10 check-2238 (477 T246) and check-2244 (477 T353) stopped there, `archive/INDEX.md (no rule merges it)`, each ticked by
-//! hand with `make tick`.
-//!
-//! The rule is the one `make land --merge-archive` resolves a stopped merge by (`l7r_shared`'s `archive::merge`, 464 T133), on a
-//! tree in place of a working tree: the commit taken in (stage 3) keeps its parts' names, each part `staging` (stage 2) added is
-//! renumbered after every part either side holds, its header line with it, the index is the two merged, and the note is written
-//! again from the merged index and the merged tree's parts. A conflicted note with the index merged clean is written again too.
-//!
-//! THE FOLD AND THE SPLIT ON BLOBS (477 T372), as the resolver does them in a working tree: a task archived on both sides (465 T05)
-//! keeps the commit taken in's copy - `staging`'s part removed where the task is all it holds, else its pieces cut from that part -
-//! and a part of one name both sides added (465 T06, an add/add conflict on the part itself) keeps the commit taken in's copy at the
-//! name, `staging`'s split out to the next number with its twice-archived pieces cut. 477 T362 said and left both; none of the fast
-//! track's merges had met either. A conflicted part the merged index does not name, or one a side lacks, is said with its path.
+// A FEATURE'S ARCHIVE INDEX AND NOTE BY THE ARCHIVE'S OWN MERGE RULE (477 T362): two ticks on two branches - a promotion's tick
+// on `develop`'s tip and one `staging` took meanwhile - each add a part numbered after the parts they see, their files apart
+// (`tasks-done/153-T246-T246.md`, `tasks-done/153-T339-T346.md`), `archive/index.json` and `archive/INDEX.md` in conflict. On
+// 2026-12-10 check-2238 (477 T246) and check-2244 (477 T353) stopped there, `archive/INDEX.md (no rule merges it)`, each ticked by
+// hand with `make tick`.
+//
+// The rule is the one `make land --merge-archive` resolves a stopped merge by (`l7r_shared`'s `archive::merge`, 464 T133), on a
+// tree in place of a working tree: the commit taken in (stage 3) keeps its parts' names, each part `staging` (stage 2) added is
+// renumbered after every part either side holds, its header line with it, the index is the two merged, and the note is written
+// again from the merged index and the merged tree's parts. A conflicted note with the index merged clean is written again too.
+//
+// THE FOLD AND THE SPLIT ON BLOBS (477 T372), as the resolver does them in a working tree: a task archived on both sides (465 T05)
+// keeps the commit taken in's copy - `staging`'s part removed where the task is all it holds, else its pieces cut from that part -
+// and a part of one name both sides added (465 T06, an add/add conflict on the part itself) keeps the commit taken in's copy at the
+// name, `staging`'s split out to the next number with its twice-archived pieces cut. 477 T362 said and left both; none of the fast
+// track's merges had met either. A conflicted part the merged index does not name, or one a side lacks, is said with its path.
 
 use std::collections::BTreeMap;
 
@@ -23,14 +23,14 @@ use serde_json::Value;
 use super::super::super::unfinished::git;
 use super::{file, written, Conflicted};
 
-/// The feature directory (`specs/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
-/// path.
+// The feature directory (`specs/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
+// path.
 pub(super) fn feature_of(path: &str) -> Option<&str> {
     merge::feature_of(path)
 }
 
-/// The tree `of` with each of `features`' archive index and note merged by the rule (the module's doc), `paths` the merge's
-/// conflicted ones - or the path and why it was left.
+// The tree `of` with each of `features`' archive index and note merged by the rule (the module's doc), `paths` the merge's
+// conflicted ones - or the path and why it was left.
 pub(super) fn settled(
     tree: &std::path::Path,
     of: &str,
@@ -44,12 +44,12 @@ pub(super) fn settled(
     Ok(of)
 }
 
-/// A blob's text.
+// A blob's text.
 fn blob(tree: &std::path::Path, blob: &str) -> Result<String, String> {
     Ok(git(tree, &["cat-file", "blob", blob])?.1)
 }
 
-/// One feature directory `d`'s index and note merged into the tree `of`.
+// One feature directory `d`'s index and note merged into the tree `of`.
 fn feature(
     tree: &std::path::Path,
     of: &str,
@@ -95,13 +95,13 @@ fn feature(
     )
 }
 
-/// [`parts`]' reply: the files to write (`(mode, path, text)`) and the paths to take out.
+// [`parts`]' reply: the files to write (`(mode, path, text)`) and the paths to take out.
 type Parts = (Vec<(String, String, String)>, Vec<String>);
 
-/// The parts' files to write (`(mode, path, text)`) and to take out of the tree `of` for feature directory `d`: each folded part
-/// (465 T05), each renamed one, and each conflicted part of one name (465 T06) - the module's doc. `index` is the merged index,
-/// `theirs` the commit taken in's: a name `theirs` holds is one both sides added, where the merged index names `staging`'s own
-/// unrenamed parts too.
+// The parts' files to write (`(mode, path, text)`) and to take out of the tree `of` for feature directory `d`: each folded part
+// (465 T05), each renamed one, and each conflicted part of one name (465 T06) - the module's doc. `index` is the merged index,
+// `theirs` the commit taken in's: a name `theirs` holds is one both sides added, where the merged index names `staging`'s own
+// unrenamed parts too.
 fn parts(
     tree: &std::path::Path,
     of: &str,

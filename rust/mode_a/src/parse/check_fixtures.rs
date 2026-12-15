@@ -1,23 +1,23 @@
-//! The audit's sheets beyond the pool's and the red fixtures (feature 449 T175): each a form those do not draw - a map declaration's
-//! every manifest shape and refusal, a check's other branch, a report's empty sections - written with its notes and manifest into the
-//! test's own directory. A sheet's name gives its tier as the red fixtures' do (`ochiba-` a magistracy, `hoshigaoka-` a country shrine,
-//! `plain-` none); one named `-refused-` is one the report refuses. The checks' lockstep ran them through the Python too, holding every
-//! verdict to the Python's; since it went with the Python (feature 449 T212) [`every_sheet_is_reported_and_every_check_runs_on_it`]
-//! holds the outcome alone - each report written or refused as its name says, a red fixture's report naming its check - and
-//! [`each_fixture_fires_the_checks_it_was_drawn_for`] each fixture's stated intent ([`DRAWN_FOR`]). A check's verdict on a passing
-//! branch here is held by no test since: its own unit tests (`fix_fixtures.rs`, the `mapmatch`, `onmap`, `roads` modules) and the pool
-//! sweep's sheets and red fixtures are what pin verdicts.
-//!
-//! Research:
-//!     the checks' fixture sheets - NONE: test sheets, deciding nothing about a building
+// The audit's sheets beyond the pool's and the red fixtures (feature 449 T175): each a form those do not draw - a map declaration's
+// every manifest shape and refusal, a check's other branch, a report's empty sections - written with its notes and manifest into the
+// test's own directory. A sheet's name gives its tier as the red fixtures' do (`ochiba-` a magistracy, `hoshigaoka-` a country shrine,
+// `plain-` none); one named `-refused-` is one the report refuses. The checks' lockstep ran them through the Python too, holding every
+// verdict to the Python's; since it went with the Python (feature 449 T212) [`every_sheet_is_reported_and_every_check_runs_on_it`]
+// holds the outcome alone - each report written or refused as its name says, a red fixture's report naming its check - and
+// [`each_fixture_fires_the_checks_it_was_drawn_for`] each fixture's stated intent ([`DRAWN_FOR`]). A check's verdict on a passing
+// branch here is held by no test since: its own unit tests (`fix_fixtures.rs`, the `mapmatch`, `onmap`, `roads` modules) and the pool
+// sweep's sheets and red fixtures are what pin verdicts.
+//
+// Research:
+//     the checks' fixture sheets - NONE: test sheets, deciding nothing about a building
 
 use std::path::{Path, PathBuf};
 
-/// The precinct every fixture stands on, unless it draws its own.
+// The precinct every fixture stands on, unless it draws its own.
 const PRECINCT: &str = r#"<rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="inner court"/>"#;
 
-/// A walled yard: an opening too narrow, one too wide, one a building spans, a divider with its gate, the hearing court on the far side
-/// of it from the main gate, a door floating in its building, tubs adrift and by a kura alone, no privy, a compass, a key and a rose.
+// A walled yard: an opening too narrow, one too wide, one a building spans, a divider with its gate, the hearing court on the far side
+// of it from the main gate, a door floating in its building, tubs adrift and by a kura alone, no privy, a compass, a key and a rose.
 const YARD: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="inner court"/>
 <g stroke="#2D2A24" stroke-width="9" stroke-linecap="square">
@@ -47,8 +47,8 @@ const YARD: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 
 </svg>
 "##;
 
-/// Steps past a revetment the river lies west of, a torii drawn as a silhouette, a road with a repeated point that ends at an arch and at
-/// a well, a stable's stalls, a well's gear in each wrong form, two compound shrines and a crown of none.
+// Steps past a revetment the river lies west of, a torii drawn as a silhouette, a road with a repeated point that ends at an arch and at
+// a well, a stable's stalls, a well's gear in each wrong form, two compound shrines and a crown of none.
 const GROUNDS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="outer court"/>
 <rect x="100" y="230" width="20" height="40" fill="#9C8C70" data-kind="revetment"/>
@@ -81,8 +81,8 @@ const GROUNDS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4
 </svg>
 "##;
 
-/// The country shrine's declared features out of place: the sanctuary before the hall and off the axis, the arch inside and off the
-/// approach, the well on the approach, a fence about the hall, a wall at the edge, the hall between the dwelling's rooms, two trees as one.
+// The country shrine's declared features out of place: the sanctuary before the hall and off the axis, the arch inside and off the
+// approach, the well on the approach, a fence about the hall, a wall at the edge, the hall between the dwelling's rooms, two trees as one.
 const SHRINE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="40" y="140" width="300" height="20" fill="url(#keiko-earth)"/>
@@ -99,7 +99,7 @@ const SHRINE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
 </svg>
 "##;
 
-/// A kitchen garden half-shaded by a building and walls, and a half-shade bed that only trees shade.
+// A kitchen garden half-shaded by a building and walls, and a half-shade bed that only trees shade.
 const GARDEN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect x="60" y="100" width="40" height="30" fill="url(#vegetable-rows)" data-kind="vegetable garden"/>
@@ -119,7 +119,7 @@ const GARDEN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
 </svg>
 "##;
 
-/// A half-shade bed only trees shade, its hours counted with no shadow at all.
+// A half-shade bed only trees shade, its hours counted with no shadow at all.
 const SHADE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect x="200" y="100" width="40" height="30" fill="url(#vegetable-rows)" data-kind="vegetable garden" data-bed="half-shade"/>
@@ -127,8 +127,8 @@ const SHADE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400
 </svg>
 "##;
 
-/// The country shrine on a north-south approach: the sanctuary nearer the arch than the hall, the hall standing on its end with its
-/// dwelling's rooms all but meeting, and a compound wall within the precinct.
+// The country shrine on a north-south approach: the sanctuary nearer the arch than the hall, the hall standing on its end with its
+// dwelling's rooms all but meeting, and a compound wall within the precinct.
 const SHRINE_UPRIGHT: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="190" y="40" width="20" height="240" fill="url(#keiko-earth)"/>
@@ -142,8 +142,8 @@ const SHRINE_UPRIGHT: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox
 </svg>
 "##;
 
-/// The ink's four extremes, each set by one element `ElementTree` reads its own way: a caption of `<tspan>`s with the space between them
-/// and an entity, captions anchored at their middle and end, an ellipse, a translated group.
+// The ink's four extremes, each set by one element `ElementTree` reads its own way: a caption of `<tspan>`s with the space between them
+// and an entity, captions anchored at their middle and end, an ellipse, a translated group.
 fn ink(extreme: &str) -> String {
     format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
@@ -154,20 +154,20 @@ fn ink(extreme: &str) -> String {
     )
 }
 
-/// A sheet whose viewBox `float()` refuses.
+// A sheet whose viewBox `float()` refuses.
 const BAD_VIEWBOX: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.2.3 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <g data-kind="road" stroke-width="6"><line x1="30" y1="30" x2="60" y2="60"/></g>
 </svg>
 "#;
 
-/// A precinct the ink is all of (the crop's "nothing drawn"), its grid empty of buildings.
+// A precinct the ink is all of (the crop's "nothing drawn"), its grid empty of buildings.
 const BARE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <rect id="precinct" x="0" y="0" width="100" height="100" fill="url(#court-earth)"/>
 </svg>
 "#;
 
-/// A divider unbroken, a vertical one, a hearing court with no gate in the wall: the zoning's other refusals, one sheet each.
+// A divider unbroken, a vertical one, a hearing court with no gate in the wall: the zoning's other refusals, one sheet each.
 fn zoning(divider: &str, court: bool, wall: &str) -> String {
     format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
@@ -186,8 +186,8 @@ fn zoning(divider: &str, court: bool, wall: &str) -> String {
     )
 }
 
-/// The map declaration's sheet: a precinct the subject, a road out of it, trees, a well and an arch outside it, a manifest key mistaken
-/// for an id, and the main gate's posts.
+// The map declaration's sheet: a precinct the subject, a road out of it, trees, a well and an arch outside it, a manifest key mistaken
+// for an id, and the main gate's posts.
 const MAPPED: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="100" y="100" width="200" height="100" fill="url(#court-earth)"/>
 <g data-kind="main gate"><rect x="190" y="194" width="6" height="12"/><rect x="214" y="194" width="6" height="12"/></g>
@@ -202,18 +202,18 @@ const MAPPED: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40
 </svg>
 "##;
 
-/// A manifest the mapped sheet agrees with: the subject's place, size and gate, and a lane under its road.
+// A manifest the mapped sheet agrees with: the subject's place, size and gate, and a lane under its road.
 const AGREED: &str = r#"{"meta": {"ftpx": 1.0},
  "religious": ["junk", {"cx": 1, "cy": 1}, {"x": 900, "y": 900}, {"x": 500, "y": 500, "w": 67, "h": 33, "gate": [502, 517], "gate_dir": "S", "gate_w": 6}],
  "lane": [[501.67, 516], [501.67, 547], [564, 547]]}"#;
 
-/// Numbers `json.load` reads that a double does not hold, a pond of two numbers and a record of no shape.
+// Numbers `json.load` reads that a double does not hold, a pond of two numbers and a record of no shape.
 const KEPT: &str = r#"{"meta": {"ftpx": 1.0},
  "religious": [{"x": 500, "y": 500, "w": 67, "h": 33}],
  "houses": [{"x": 545, "y": 545, "w": NaN, "h": 123456789012345678901234567890}],
  "pond": [1, 2], "streams": [{"z": 1}], "wells": [{"cx": 1e400, "cy": -1e400}]}"#;
 
-/// The manifest the mapped sheet declares: the subject at (500, 500) at 1 ft a px, with a gate, every recorded shape a class reads.
+// The manifest the mapped sheet declares: the subject at (500, 500) at 1 ft a px, with a gate, every recorded shape a class reads.
 const MANIFEST: &str = r#"{
  "meta": {"ftpx": 1.0},
  "religious": [{"x": 510, "y": 505, "w": 60, "h": 40, "gate": [600, 600], "gate_dir": "north", "gate_w": "4"}, "not a record"],
@@ -230,7 +230,7 @@ const MANIFEST: &str = r#"{
  "cemeteries": [{"pts": [[400, 400], [400, 400], [420, 420]]}]
 }"#;
 
-/// Each fixture: its file name, its sheet, its notes (`{MANIFEST}` the path of its manifest) and its manifest.
+// Each fixture: its file name, its sheet, its notes (`{MANIFEST}` the path of its manifest) and its manifest.
 #[expect(clippy::too_many_lines, reason = "the fixtures' one list")]
 fn fixtures() -> Vec<(String, String, Option<String>, Option<String>)> {
     let notes = |line: &str| Some(format!("# notes\n\n**Form**: one roof\n{line}\n"));
@@ -417,7 +417,7 @@ fn fixtures() -> Vec<(String, String, Option<String>, Option<String>)> {
     out
 }
 
-/// Writes every check fixture (its sheet, and its notes and manifest where it has them) into `dir`; the sheets' paths.
+// Writes every check fixture (its sheet, and its notes and manifest where it has them) into `dir`; the sheets' paths.
 pub fn write(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for (name, svg, notes, manifest) in fixtures() {
@@ -437,7 +437,7 @@ pub fn write(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// The tier a sheet is read under: the pool folder two up where it is a declared tier, else its name's place, as the red fixtures'.
+// The tier a sheet is read under: the pool folder two up where it is a declared tier, else its name's place, as the red fixtures'.
 fn tier_of(path: &Path, tree: &Path) -> Option<String> {
     let declared = crate::types::tiers(tree).unwrap();
     let up = path
@@ -456,7 +456,7 @@ fn tier_of(path: &Path, tree: &Path) -> Option<String> {
     }
 }
 
-/// The report of the sheet at `path`, as `make pack-audit` writes it under the sheet's tier.
+// The report of the sheet at `path`, as `make pack-audit` writes it under the sheet's tier.
 fn report(path: &Path, tree: &Path) -> Result<String, l7r_gate_research::Error> {
     let shown = path.to_string_lossy();
     let text = l7r_gate_core::record::read_text(path).unwrap();
@@ -481,7 +481,7 @@ fn report(path: &Path, tree: &Path) -> Result<String, l7r_gate_research::Error> 
     )
 }
 
-/// A fixture read: its text, its parse, its form, its map declaration and its sheet's name.
+// A fixture read: its text, its parse, its form, its map declaration and its sheet's name.
 type Read = (
     String,
     crate::parse::ParsedPlan,
@@ -490,9 +490,9 @@ type Read = (
     String,
 );
 
-/// Every pool sheet on disk, red fixture and check fixture REPORTED under its tier - written, or refused where its name says - and
-/// every registered check run alone on each check fixture under the shared layer and both tiers; a red fixture's report names its own
-/// check (`registry.rs`); the pool sweep holds a pool sheet's verdicts. The outcome alone: no expected figure here is the Python's.
+// Every pool sheet on disk, red fixture and check fixture REPORTED under its tier - written, or refused where its name says - and
+// every registered check run alone on each check fixture under the shared layer and both tiers; a red fixture's report names its own
+// check (`registry.rs`); the pool sweep holds a pool sheet's verdicts. The outcome alone: no expected figure here is the Python's.
 #[test]
 fn every_sheet_is_reported_and_every_check_runs_on_it() {
     use crate::audit::registry::{Context, CHECKS};
@@ -582,9 +582,9 @@ fn every_sheet_is_reported_and_every_check_runs_on_it() {
     assert!(read.len() + 3 >= fixtures.len() && ran > 1000);
 }
 
-/// `make pack-audit`'s command over real paths: a pool sheet named through `..` reported under its tier (the folder two up), and a
-/// sheet that is not there ending the run with the Python's exception after what was printed, a sheet in no tier's folder reported
-/// under the shared layer alone; a shared check names no tier.
+// `make pack-audit`'s command over real paths: a pool sheet named through `..` reported under its tier (the folder two up), and a
+// sheet that is not there ending the run with the Python's exception after what was printed, a sheet in no tier's folder reported
+// under the shared layer alone; a shared check names no tier.
 #[test]
 fn the_command_reports_each_sheet_named_and_stops_at_one_missing() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -616,9 +616,9 @@ fn the_command_reports_each_sheet_named_and_stops_at_one_missing() {
     assert_eq!(shared.types(&tree).unwrap(), None);
 }
 
-/// What each fixture is drawn to show, as its doc comment says, run under the tier named: each check named FIRES on it. A fixture's
-/// intent, not a dump of what fired: a check it was not drawn for may fire too, and a passing branch (`plain-check-vertical`) is held
-/// by the run above alone.
+// What each fixture is drawn to show, as its doc comment says, run under the tier named: each check named FIRES on it. A fixture's
+// intent, not a dump of what fired: a check it was not drawn for may fire too, and a passing branch (`plain-check-vertical`) is held
+// by the run above alone.
 const DRAWN_FOR: [(&str, &str, &[&str]); 8] = [
     // an opening too narrow, one too wide, one a building spans; the hearing court beyond the divider from the main gate; a door off
     // its wall; tubs adrift and by a kura alone; no privy; the sheet's furniture

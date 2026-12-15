@@ -1,5 +1,5 @@
-//! The pool suite's worlds (476 T48 moved them here past the 1,000-line bar): the fixture's clone with its guard wrapper, the same in
-//! the develop branch layout every case of the suite stands in, and the readers of its registry and common directory.
+// The pool suite's worlds (476 T48 moved them here past the 1,000-line bar): the fixture's clone with its guard wrapper, the same in
+// the develop branch layout every case of the suite stands in, and the readers of its registry and common directory.
 
 use std::path::{Path, PathBuf};
 
@@ -51,7 +51,7 @@ pub(crate) fn env(dir: &Path) -> Env {
     }
 }
 
-/// The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
+// The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
 pub(crate) fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -65,16 +65,16 @@ pub(crate) fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     (dir, root)
 }
 
-/// [`world`] in the develop branch layout (476 T48, step 11 unit R-T23): the coordinator's tree `<checkout>/.worktrees/coordinator`
-/// made on `main` and named in the registry, the checkout detached, `.worktrees/` kept out of its status. Answers the coordinator's
-/// tree, where a case commits, lands and asks as it did in today's clone; a pool tree is `.worktrees/<role>` beside it.
+// [`world`] in the develop branch layout (476 T48, step 11 unit R-T23): the coordinator's tree `<checkout>/.worktrees/coordinator`
+// made on `main` and named in the registry, the checkout detached, `.worktrees/` kept out of its status. Answers the coordinator's
+// tree, where a case commits, lands and asks as it did in today's clone; a pool tree is `.worktrees/<role>` beside it.
 pub(crate) fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let (dir, checkout) = world(tag);
     (dir, into_layout(&checkout))
 }
 
-/// Moves a suite's own fixture checkout, its work committed on `main`, into the develop branch layout as [`layout_world`] does
-/// (476 T86) and answers the coordinator's tree.
+// Moves a suite's own fixture checkout, its work committed on `main`, into the develop branch layout as [`layout_world`] does
+// (476 T86) and answers the coordinator's tree.
 pub(crate) fn into_layout(checkout: &Path) -> PathBuf {
     put(checkout, ".git/info/exclude", ".worktrees/\n");
     git(checkout, &["checkout", "-q", "--detach"]);
@@ -93,7 +93,7 @@ pub(crate) fn into_layout(checkout: &Path) -> PathBuf {
     coordinator
 }
 
-/// The registry's entry naming `tree` the coordinator's: the new layout's switch, kept by a case that writes the registry whole.
+// The registry's entry naming `tree` the coordinator's: the new layout's switch, kept by a case that writes the registry whole.
 pub(crate) fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
     builder_pool::Tree {
         tree: tree.to_path_buf(),
@@ -103,7 +103,7 @@ pub(crate) fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
     }
 }
 
-/// The git common directory of the tree `root`, read from its files as the layout resolver reads it.
+// The git common directory of the tree `root`, read from its files as the layout resolver reads it.
 pub(crate) fn common_of(root: &Path) -> PathBuf {
     l7r_shared::layout::common_dir(root).unwrap()
 }

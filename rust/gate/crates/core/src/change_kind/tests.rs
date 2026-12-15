@@ -1,6 +1,6 @@
-//! The kind tag's readers of the tasks files (477 T343); the tag's forms and each kind's follow limits are tested where they live, `l7r_shared::change_kind` (477 T348).
+// The kind tag's readers of the tasks files (477 T343); the tag's forms and each kind's follow limits are tested where they live, `l7r_shared::change_kind` (477 T348).
 
-/// Every part of a feature's tasks files read by its id's key, a task on two lines read by the tagged one.
+// Every part of a feature's tasks files read by its id's key, a task on two lines read by the tagged one.
 #[test]
 fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
     use crate::ci::fixtures::{put, scratch};
@@ -33,7 +33,7 @@ fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
     assert!(super::lines(root, "999").is_empty());
 }
 
-/// A carried finding: a local fix in the domain of the first task it names whose line is tagged, else the tooling's (477 T343).
+// A carried finding: a local fix in the domain of the first task it names whose line is tagged, else the tooling's (477 T343).
 #[test]
 fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
     use crate::ci::fixtures::{put, scratch};

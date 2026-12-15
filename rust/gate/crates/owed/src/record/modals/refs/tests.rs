@@ -1,5 +1,5 @@
-//! Tagging a page and turning a written-out Guesses bullet into a reference owe no pop-up check; rewording a referenced tag's bullet
-//! does (feature 451 T192).
+// Tagging a page and turning a written-out Guesses bullet into a reference owe no pop-up check; rewording a referenced tag's bullet
+// does (feature 451 T192).
 
 use super::{references, resolved, tagged_now};
 use crate::record::modals::owed;
@@ -61,8 +61,8 @@ fn a_reference_is_filled_whatever_its_label_and_one_naming_no_item_is_left() {
     );
 }
 
-/// A reference to an item tagged on another question than its own is read from that question's page at the base too, so a
-/// rewording there owes the pop-up its checks (451 T200's moved items).
+// A reference to an item tagged on another question than its own is read from that question's page at the base too, so a
+// rewording there owes the pop-up its checks (451 T200's moved items).
 #[test]
 fn a_moved_item_s_reworded_bullet_owes_the_checks() {
     let root = record("modals-refs-moved");

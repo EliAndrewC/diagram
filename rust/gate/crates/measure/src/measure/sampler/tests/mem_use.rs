@@ -1,5 +1,5 @@
-//! The handout's memory reading on each sample (470 T25): `mem_use` from the row's `shared` where it has one, else from this
-//! container's own anon + kernel, with the refusal's line under the runners' reserve (470 T38); nothing where neither reads.
+// The handout's memory reading on each sample (470 T25): `mem_use` from the row's `shared` where it has one, else from this
+// container's own anon + kernel, with the refusal's line under the runners' reserve (470 T38); nothing where neither reads.
 
 use serde_json::json;
 

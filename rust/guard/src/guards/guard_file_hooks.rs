@@ -1,7 +1,7 @@
-//! PROCESS: `GUARD_EDIT_STATES_REASON`, `RECIPE_COMMENT_NEVER_RUNS`
-//! `guard-file-hooks` (feature 127, layer 3; features 164, 170, 212, 217, 443; ported from the shell of the same name, feature 449 T029): AN EDIT OF A FILE THAT IS A GUARD IS DELIBERATE. It carries
-//! `GUARD_EDIT_OK` and a reason, or follows `make guard-edit` within the hour; the root Makefile takes only the second. A recipe comment that would RUN is refused on any Makefile, with no escape: it is a shell
-//! fact, not a policy. A Read of a guard file says all this free, before an edit is written.
+// PROCESS: `GUARD_EDIT_STATES_REASON`, `RECIPE_COMMENT_NEVER_RUNS`
+// `guard-file-hooks` (feature 127, layer 3; features 164, 170, 212, 217, 443; ported from the shell of the same name, feature 449 T029): AN EDIT OF A FILE THAT IS A GUARD IS DELIBERATE. It carries
+// `GUARD_EDIT_OK` and a reason, or follows `make guard-edit` within the hour; the root Makefile takes only the second. A recipe comment that would RUN is refused on any Makefile, with no escape: it is a shell
+// fact, not a policy. A Read of a guard file says all this free, before an edit is written.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -18,7 +18,7 @@ use crate::shared::shape::executing_backticks;
 use crate::shared::state::field;
 use crate::shared::tool::ask;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "guard-file-hooks",
     events: &["PreToolUse"],
@@ -27,7 +27,7 @@ pub const GUARD: Guard = Guard {
 };
 
 const TOKEN: &str = "GUARD_EDIT_OK";
-/// How long a `make guard-edit` reason stands (`hm_guard_permit.PERMIT_SECONDS`).
+// How long a `make guard-edit` reason stands (`hm_guard_permit.PERMIT_SECONDS`).
 const PERMIT_SECONDS: f64 = 3600.0;
 
 fn re(pattern: &str) -> Regex {
@@ -57,14 +57,14 @@ fn git_out(path: &str, arg: &str) -> String {
         .to_owned()
 }
 
-/// The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, its writers the budget targets (449 T225).
+// The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, its writers the budget targets (449 T225).
 fn budget(path: &str) -> bool {
     path.ends_with("/docs/settings/work-budget.json")
 }
 
-/// The files `make guard-edit` grants (feature 170 amendment 1): every file the hook holds by name (`named`) but the work budgets -
-/// THE one list since 477 T307, where a list of its own still named `dev/switches.json` after 484 T13 moved it, so the permit the
-/// hook's refusal named was refused.
+// The files `make guard-edit` grants (feature 170 amendment 1): every file the hook holds by name (`named`) but the work budgets -
+// THE one list since 477 T307, where a list of its own still named `dev/switches.json` after 484 T13 moved it, so the permit the
+// hook's refusal named was refused.
 fn grantable(path: &str) -> bool {
     // `<clone>/context-cap:<agent id>`: `make context-ok`'s per-agent permit past the context cap (451 T13, plan D9)
     let context_cap = path.rsplit_once("/context-cap:").is_some_and(|(_, aid)| {
@@ -76,7 +76,7 @@ fn grantable(path: &str) -> bool {
     (named(path) && !budget(path)) || context_cap
 }
 
-/// `l7r-guard permit grant <file> <reason>` (`make guard-edit`, from `hm_guard_permit.py`, feature 449 T051): the reason stated once, outside the file, honored for an hour.
+// `l7r-guard permit grant <file> <reason>` (`make guard-edit`, from `hm_guard_permit.py`, feature 449 T051): the reason stated once, outside the file, honored for an hour.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let [verb, file, reason] = args else {
@@ -158,7 +158,7 @@ pub fn cli(args: &[String]) -> Reply {
     }
 }
 
-/// The permits still in force; a store that will not read holds none.
+// The permits still in force; a store that will not read holds none.
 fn live_rows(store: &Path, at: f64) -> Vec<Value> {
     let text = std::fs::read_to_string(store).unwrap_or_default();
     let rows: Result<Vec<Value>, _> = text
@@ -177,7 +177,7 @@ fn real_path(file: &str) -> String {
         .map_or_else(|_| file.to_owned(), |p| p.to_string_lossy().into_owned())
 }
 
-/// Whether `path` is the Makefile at the top of its checkout.
+// Whether `path` is the Makefile at the top of its checkout.
 fn root_makefile(path: &str) -> bool {
     path.ends_with("/Makefile")
         && Path::new(path)
@@ -185,7 +185,7 @@ fn root_makefile(path: &str) -> bool {
             .is_some_and(|p| p.to_string_lossy() == git_out(path, "--show-toplevel"))
 }
 
-/// The text a Read of a guard file is told, or None: none for a copy the scratch rule frees (467 T07), since its edit passes.
+// The text a Read of a guard file is told, or None: none for a copy the scratch rule frees (467 T07), since its edit passes.
 // GUARD_EDIT_OK: feature 467 T07 - a Read of a scratch copy of a guard file is no longer told it is a GUARD file
 pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     // 477 T307: the one list (`named`), as the edit is judged; a Makefile below the top is told nothing, as before
@@ -204,7 +204,7 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     })
 }
 
-/// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something.
+// (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something.
 pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for (n, line) in text.split('\n').enumerate() {
@@ -219,26 +219,26 @@ pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
     out
 }
 
-/// Whether the file is one this guard holds - THE guard file list, which `make_only_hooks` reads for a write from the shell too (T227):
-/// a guard file by its name, but not in scratch (451 T87).
+// Whether the file is one this guard holds - THE guard file list, which `make_only_hooks` reads for a write from the shell too (T227):
+// a guard file by its name, but not in scratch (451 T87).
 pub(crate) fn held(file: &str) -> bool {
     named(file) && !scratch(file)
 }
 
-/// A guard file by its name alone, wherever it stands - the whole of `held` before 451 T87; the rule is `l7r_shared`'s (467 T23).
+// A guard file by its name alone, wherever it stands - the whole of `held` before 451 T87; the rule is `l7r_shared`'s (467 T23).
 pub(crate) use crate::shared::guard_files::named;
 
-/// The project's trees (451 T87): the mirror with its clones and the l7r mount; `CLONE_MAIN`, the mirror's seam, adds a test's world.
+// The project's trees (451 T87): the mirror with its clones and the l7r mount; `CLONE_MAIN`, the mirror's seam, adds a test's world.
 const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 
-/// Whether a path is scratch, so a guard file's name there is a fixture and no guard file (451 T87, found by T79): its real path - its
-/// existing part's links resolved (`tree::realpath`), so a scratch link into a clone is the clone's - lies under the temp directory,
-/// `/tmp` or `$TMPDIR` (where `$(mktemp -d)` makes one; a `$TMPDIR` of `/`, the home directory or a place holding it is no scratch of
-/// its own), and in no project tree. Every other place keeps the reading by name: `/Makefile`, where the walk puts `$UNSET/Makefile`
-/// and `$CLAUDE_PROJECT_DIR/Makefile`, a path the shell computes and the walk cannot place; `~/.claude/settings.json`, which registers
-/// the GM's own hooks. Measured 2026-11-21 (the guard log, 96,279 firings): of make-only's 745 guard-write refusals, 110 held a
-/// guard file's name under `/tmp` alone; of guard-file's 180, 11 named one under `/tmp` and 2 `~/.claude/settings.json`. A git
-/// worktree in scratch of a project repository is a project tree (`project_worktree`): 43 of those 110 wrote into one.
+// Whether a path is scratch, so a guard file's name there is a fixture and no guard file (451 T87, found by T79): its real path - its
+// existing part's links resolved (`tree::realpath`), so a scratch link into a clone is the clone's - lies under the temp directory,
+// `/tmp` or `$TMPDIR` (where `$(mktemp -d)` makes one; a `$TMPDIR` of `/`, the home directory or a place holding it is no scratch of
+// its own), and in no project tree. Every other place keeps the reading by name: `/Makefile`, where the walk puts `$UNSET/Makefile`
+// and `$CLAUDE_PROJECT_DIR/Makefile`, a path the shell computes and the walk cannot place; `~/.claude/settings.json`, which registers
+// the GM's own hooks. Measured 2026-11-21 (the guard log, 96,279 firings): of make-only's 745 guard-write refusals, 110 held a
+// guard file's name under `/tmp` alone; of guard-file's 180, 11 named one under `/tmp` and 2 `~/.claude/settings.json`. A git
+// worktree in scratch of a project repository is a project tree (`project_worktree`): 43 of those 110 wrote into one.
 fn scratch(file: &str) -> bool {
     use crate::shared::tree::realpath;
     if !file.starts_with('/') {
@@ -262,11 +262,11 @@ fn scratch(file: &str) -> bool {
     })
 }
 
-/// Whether a scratch path lies in a git worktree of a project repository (451 T87, review round 2: `/tmp/t50/wt`, a worktree of a
-/// clone): its commits reach that repository, so it is a project tree. The nearest `.git` at or under the scratch root is found, and
-/// the layout resolver (`layout::common_dir`, 463 T019) reads its common git dir from the files: a directory is a repository of
-/// scratch's own, and a file's `gitdir:` leads through its `commondir`, so a pointer into a project is held where it points - the
-/// clone's `.git` today, `/diagram/.git` in the develop branch layout.
+// Whether a scratch path lies in a git worktree of a project repository (451 T87, review round 2: `/tmp/t50/wt`, a worktree of a
+// clone): its commits reach that repository, so it is a project tree. The nearest `.git` at or under the scratch root is found, and
+// the layout resolver (`layout::common_dir`, 463 T019) reads its common git dir from the files: a directory is a repository of
+// scratch's own, and a file's `gitdir:` leads through its `commondir`, so a pointer into a project is held where it points - the
+// clone's `.git` today, `/diagram/.git` in the develop branch layout.
 // GUARD_EDIT_OK: feature 463 T019 - the scratch worktree's common dir read by the layout resolver, not a walk of its own
 fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
     let Some(top) = real
@@ -282,8 +282,8 @@ fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
     })
 }
 
-/// The time a permit is granted and judged at: `L7R_PERMIT_NOW`, read through `shared::env` (a test's own environment, never a
-/// session's export, feature 451 T32), else the clock.
+// The time a permit is granted and judged at: `L7R_PERMIT_NOW`, read through `shared::env` (a test's own environment, never a
+// session's export, feature 451 T32), else the clock.
 fn now_from(env: Option<String>) -> f64 {
     let seam = env.and_then(|n| n.parse().ok());
     let clock = SystemTime::now()
@@ -292,7 +292,7 @@ fn now_from(env: Option<String>) -> f64 {
     seam.unwrap_or(clock)
 }
 
-/// The reason of a live `make guard-edit` permit for this file, or "".
+// The reason of a live `make guard-edit` permit for this file, or "".
 pub(crate) fn permit_reason(file: &str, at: f64) -> String {
     let real = std::fs::canonicalize(file)
         .map_or_else(|_| file.to_owned(), |p| p.to_string_lossy().into_owned());
@@ -318,7 +318,7 @@ pub(crate) fn permit_reason(file: &str, at: f64) -> String {
         .map_or_else(String::new, |r| field(r, "reason").to_owned())
 }
 
-/// Whether this edit adds a marker to the file.
+// Whether this edit adds a marker to the file.
 fn adds_marker(input: &Value, file: &str) -> bool {
     let (old, new) = if input.get("content").is_some() {
         (
@@ -359,7 +359,7 @@ fn hazard_text(file: &str, found: &[String]) -> String {
     )
 }
 
-/// `docs/settings/work-budget.json` takes no permit: `make guard-edit` refuses it, and its writers are the budget targets (feature 449 T225).
+// `docs/settings/work-budget.json` takes no permit: `make guard-edit` refuses it, and its writers are the budget targets (feature 449 T225).
 fn budget_text(file: &str) -> String {
     format!(
         "BLOCKED: {file} is the work budgets, written only by the budget targets - not by an edit, and `make guard-edit` refuses it.

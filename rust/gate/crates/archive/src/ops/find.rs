@@ -1,6 +1,6 @@
-//! `make archive-find` (`archive_ops.find`, feature 309 FR-015; ported by feature 449 T147): what the archive already holds - rows by
-//! URL or key, and archived texts holding every term - each with its local path; exit 0 with hits, 1 with none, so a session knows to
-//! go to the web.
+// `make archive-find` (`archive_ops.find`, feature 309 FR-015; ported by feature 449 T147): what the archive already holds - rows by
+// URL or key, and archived texts holding every term - each with its local path; exit 0 with hits, 1 with none, so a session knows to
+// go to the web.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -17,14 +17,14 @@ use crate::manifest::{gm_table, load_row, research, row_files};
 use crate::store::Archive;
 use crate::{Error, Result};
 
-/// `"\n".join(attempts.report(root, url=u))`, the attempts on a URL as `make attempts` prints them.
+// `"\n".join(attempts.report(root, url=u))`, the attempts on a URL as `make attempts` prints them.
 fn tried(root: &Path, url: &str, out: &mut String) -> Result<()> {
     let lines = attempts::report(root, Ask::Url(url))?;
     let _ = writeln!(out, "{}", lines.join("\n").trim_end_matches('\n'));
     Ok(())
 }
 
-/// `str(base / rel)`: the path joined and normalized as `pathlib` writes it (repeated and trailing slashes and `.` parts dropped).
+// `str(base / rel)`: the path joined and normalized as `pathlib` writes it (repeated and trailing slashes and `.` parts dropped).
 fn joined(base: &Path, rel: &str) -> String {
     base.join(rel)
         .components()
@@ -33,7 +33,7 @@ fn joined(base: &Path, rel: &str) -> String {
         .into_owned()
 }
 
-/// `f"{value:26}"` of a string: padded on the right to 26 characters.
+// `f"{value:26}"` of a string: padded on the right to 26 characters.
 fn pad26(v: &Value) -> Result<String> {
     match v {
         Value::String(s) => Ok(format!("{s:26}")),
@@ -97,7 +97,7 @@ fn rows_hit(
     Ok(hits)
 }
 
-/// `grep -rlIiF` of one word over the archived texts: the files holding it, the git directory's left out.
+// `grep -rlIiF` of one word over the archived texts: the files holding it, the git directory's left out.
 fn grep(word: &str, dir: &Path) -> Result<Vec<String>> {
     let done = Command::new("grep")
         .args([
@@ -120,7 +120,7 @@ fn grep(word: &str, dir: &Path) -> Result<Vec<String>> {
     )
 }
 
-/// grep that would not start, as the Python's `subprocess.run` raised it.
+// grep that would not start, as the Python's `subprocess.run` raised it.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "a `map_err` adapter, named so its call stays one line"
@@ -141,7 +141,7 @@ fn parent(f: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The GM's copies of a key the table places, each a hit.
+// The GM's copies of a key the table places, each a hit.
 fn gm_hits(root: &Path, store: &Archive, key: &str, out: &mut String) -> Result<usize> {
     let mut hits = 0;
     let table = gm_table(root)?;
@@ -167,8 +167,8 @@ fn gm_hits(root: &Path, store: &Archive, key: &str, out: &mut String) -> Result<
     Ok(hits)
 }
 
-/// The archived texts holding every word, each a hit with its row's URL and what was tried for it; `each` counts the texts holding
-/// each word alone.
+// The archived texts holding every word, each a hit with its row's URL and what was tried for it; `each` counts the texts holding
+// each word alone.
 fn word_hits<'w>(
     root: &Path,
     store: &Archive,
@@ -221,12 +221,12 @@ fn word_hits<'w>(
     Ok(hits)
 }
 
-/// What the archive already holds (FR-015): rows by URL or key, and archived texts holding every term; each with its local path. A URL
-/// asked shows what was tried for it first, then records this look on the attempts log (feature 312 FR-017, FR-018). Exit 0 with
-/// hits, 1 with none.
-///
-/// # Errors
-/// A row, the table or the attempts log, as the Python raised them.
+// What the archive already holds (FR-015): rows by URL or key, and archived texts holding every term; each with its local path. A URL
+// asked shows what was tried for it first, then records this look on the attempts log (feature 312 FR-017, FR-018). Exit 0 with
+// hits, 1 with none.
+//
+// # Errors
+// A row, the table or the attempts log, as the Python raised them.
 pub fn find(
     root: &Path,
     store: &Archive,

@@ -1,5 +1,5 @@
-//! American spellings in what this change wrote (feature 236; feature 449 T065, from `check-house-style-delta.py`): the delta's added lines and untracked files, where a moved line, a quotation, a code span, a line the base already
-//! held and the middle of a proper name are all someone else's. The word table is the guard's own. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// American spellings in what this change wrote (feature 236; feature 449 T065, from `check-house-style-delta.py`): the delta's added lines and untracked files, where a moved line, a quotation, a code span, a line the base already
+// held and the middle of a proper name are all someone else's. The word table is the guard's own. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -14,13 +14,13 @@ use super::{git_text, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-house-style-delta";
 const WORDS: &str = include_str!("../../../../../guard/shared/src/guards/house_style_words.tsv");
 const EXEMPT_DIRS: [&str; 2] = ["/host-l7r-repo/", "/tests/hooks/fixtures/"];
-/// Another tree's copy of the files (463 T043, the layout resolver's name): a directory named `.worktrees` (the develop branch layout's
-/// trees under the checkout) anywhere on the path; the old layout's `.clones` dropped by 476 T28.
+// Another tree's copy of the files (463 T043, the layout resolver's name): a directory named `.worktrees` (the develop branch layout's
+// trees under the checkout) anywhere on the path; the old layout's `.clones` dropped by 476 T28.
 const TREE_DIRS: [&str; 1] = [WORKTREES];
 
-/// A pattern with no step limit (`l7r_shared::regex`, T185). WHY here first (feature 449 T151): a word-boundary pattern's search
-/// gave up past a million steps with an `Err` its `find_iter` repeated without advancing, so `.flatten()` over it never ended - a
-/// one-line JSON of 157 KB hung `make quick` past ten minutes (40 KB ran in 0.1 s; 60 KB never ended); an `Err` ends a scan.
+// A pattern with no step limit (`l7r_shared::regex`, T185). WHY here first (feature 449 T151): a word-boundary pattern's search
+// gave up past a million steps with an `Err` its `find_iter` repeated without advancing, so `.flatten()` over it never ended - a
+// one-line JSON of 157 KB hung `make quick` past ten minutes (40 KB ran in 0.1 s; 60 KB never ended); an `Err` ends a scan.
 fn pattern(text: &str) -> Regex {
     l7r_shared::regex::build(text).unwrap()
 }
@@ -52,7 +52,7 @@ fn exempt_path(path: &str) -> bool {
             .is_some_and(|(dirs, _)| dirs.split('/').any(|d| TREE_DIRS.contains(&d)))
 }
 
-/// The byte ranges of the whole file a house-style rule does not reach.
+// The byte ranges of the whole file a house-style rule does not reach.
 fn exempt_spans(text: &str, path: &str) -> Vec<(usize, usize)> {
     let mut body = "```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q(?:[^\\w>][^>]*)?>.*?</q>|<blockquote(?:[^\\w>][^>]*)?>.*?</blockquote>|<!--\\s*SOURCE: GM NOTES.*?<!--\\s*END SOURCE\\s*-->".to_owned();
     if super::has_ext(path, "md") || super::has_ext(path, "html") || super::has_ext(path, "txt") {
@@ -67,7 +67,7 @@ fn exempt_spans(text: &str, path: &str) -> Vec<(usize, usize)> {
 
 type Added = BTreeMap<String, Vec<(usize, String)>>;
 
-/// Each path's added lines with their numbers, and every removed line's text, for the delta and untracked files.
+// Each path's added lines with their numbers, and every removed line's text, for the delta and untracked files.
 fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     let (mut added, mut removed): (Added, BTreeSet<String>) = (BTreeMap::new(), BTreeSet::new());
     let (mut path, mut line_no) = (String::new(), 0_usize);
@@ -113,7 +113,7 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     (added, removed)
 }
 
-/// Does this exact line already stand in the tree the change began from? A copy leaves the original in place, so the moved exemption misses it (feature 258).
+// Does this exact line already stand in the tree the change began from? A copy leaves the original in place, so the moved exemption misses it (feature 258).
 fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     let stripped = line.trim();
     stripped.chars().count() >= 12
@@ -125,7 +125,7 @@ fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
             .is_ok_and(|o| o.status.success())
 }
 
-/// A capitalized word with a capitalized word on each side: the middle of a proper name (feature 267).
+// A capitalized word with a capitalized word on each side: the middle of a proper name (feature 267).
 fn inside_a_name(text: &str, start: usize, end: usize) -> bool {
     if !text[start..end]
         .chars()
@@ -150,12 +150,12 @@ fn inside_a_name(text: &str, start: usize, end: usize) -> bool {
         && pattern(r"^[A-Z][\w'-]*").is_match(after).unwrap_or(false)
 }
 
-/// Any British spelling of the guard's table, as a whole word in any case.
+// Any British spelling of the guard's table, as a whole word in any case.
 fn words() -> Regex {
     pattern(&format!(r"(?i)\b({})\b", british().join("|")))
 }
 
-/// Every British spelling this change wrote, as `path:line: word`.
+// Every British spelling this change wrote, as `path:line: word`.
 fn findings(root: &Path) -> Vec<String> {
     let words = words();
     let base_text = git_text(root, &["merge-base", "HEAD", "origin/main"]);
@@ -202,7 +202,7 @@ fn findings(root: &Path) -> Vec<String> {
     out
 }
 
-/// The whole thing over a real git tree: a word this change wrote fires, a pre-existing line and a copied line do not.
+// The whole thing over a real git tree: a word this change wrote fires, a pre-existing line and a copied line do not.
 fn selftest() -> Outcome {
     let root = super::scratch("house-style");
     let git = |args: &[&str]| {
@@ -247,7 +247,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// `l7r-gate check house-style-delta [ROOT]`.
+// `l7r-gate check house-style-delta [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.iter().any(|a| a == "--selftest") {
         return selftest();

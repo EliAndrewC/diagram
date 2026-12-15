@@ -1,6 +1,6 @@
-//! The closing check's reasons on scratch trees: every branch and raise (feature 449 T127). The same answers as
-//! `scripts/gates/close_check.py` are the differential's (`scratchpad/t127/diff.py`); these pin the branches. The implementation check
-//! is a function handed in since feature 449 T132 (`claims::impl_check`, whose own tests hold its answers), so these hand in stand-ins.
+// The closing check's reasons on scratch trees: every branch and raise (feature 449 T127). The same answers as
+// `scripts/gates/close_check.py` are the differential's (`scratchpad/t127/diff.py`); these pin the branches. The implementation check
+// is a function handed in since feature 449 T132 (`claims::impl_check`, whose own tests hold its answers), so these hand in stand-ins.
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ use serde_json::json;
 use super::super::tests::{dir, put, sh};
 use super::{carries, fix_hold, open_fixes, reasons, Tools};
 
-/// Each directory owes one item, named after it.
+// Each directory owes one item, named after it.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn owes(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(dirs
@@ -18,7 +18,7 @@ fn owes(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
         .collect())
 }
 
-/// Nothing owed, and the directories asked written to `asked` at their repository.
+// Nothing owed, and the directories asked written to `asked` at their repository.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn none(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     let names: Vec<String> = dirs.iter().map(|d| d.display().to_string()).collect();

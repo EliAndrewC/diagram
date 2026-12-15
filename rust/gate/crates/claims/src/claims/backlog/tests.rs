@@ -1,4 +1,4 @@
-//! The research backlog (feature 451 T236): every UNRESEARCHED claim and page item, by the code file it belongs to.
+// The research backlog (feature 451 T236): every UNRESEARCHED claim and page item, by the code file it belongs to.
 
 use std::path::Path;
 
@@ -7,17 +7,17 @@ use l7r_gate_core::record::testkit::put;
 use super::{backlog_cli, Scope};
 use crate::claims::tests::fixture_with;
 
-const SEAT: &str = "//! The seat.
-//!
-//! Research:
-//!     plumbing - NONE
+const SEAT: &str = "// The seat.
+//
+// Research:
+//     plumbing - NONE
 
-/// Research: the fence's height - UNRESEARCHED: 4 ft
+// Research: the fence's height - UNRESEARCHED: 4 ft
 pub fn fence() -> f64 {
     4.0
 }
 
-/// Research: the tree - UNRESEARCHED research/questions/0003-tree.drawing.html#tree: one tree
+// Research: the tree - UNRESEARCHED research/questions/0003-tree.drawing.html#tree: one tree
 pub fn tree() {}
 ";
 
@@ -37,19 +37,19 @@ fn tree(root: &Path) {
     put(
         root,
         "rust/mode_a/src/labels/place.rs",
-        "/// Research: a label's offset - UNRESEARCHED: 4 ft\npub fn place() {}\n",
+        "// Research: a label's offset - UNRESEARCHED: 4 ft\npub fn place() {}\n",
     );
     put(root, "rust/phases/src/seat.rs", SEAT);
     // a stage's own module: `seat/` beside `seat.rs`; the driver, holding every `stage_<name>`, shared by every stage
     put(
         root,
         "rust/phases/src/seat/fords.rs",
-        "/// Research: the ford's length - UNRESEARCHED: 60 ft\npub fn gapped() {}\n",
+        "// Research: the ford's length - UNRESEARCHED: 60 ft\npub fn gapped() {}\n",
     );
     put(
         root,
         "rust/phases/src/driver.rs",
-        "/// Research: the grave - UNRESEARCHED: 13 ft\npub fn stage_seat() {}\n",
+        "// Research: the grave - UNRESEARCHED: 13 ft\npub fn stage_seat() {}\n",
     );
     put(root, "research/questions/0003-tree.drawing.html", TREE);
 }

@@ -1,13 +1,13 @@
-//! A SMALL FILING THAT COULD RIDE ON AN OPEN TASK (477 T25; the GM 2026-12-06: fold small fixes that share a crate or file group into
-//! one task, up to a brief's three jobs). A filing kept, [`told`] lists the open tasks of its own feature whose box line or queue entry
-//! names a path the filing names - its title's paths ([`named_in`], the scheduling policy's reading of a box line: a path under a
-//! crate's `src/` or `tests/` widened to the crate, a module path or a `.rs` name to the crates holding it) and `FILES=`
-//! (`TASK_FILES`, any path as written) - by the queue's overlap rule ([`overlap`], whole path components), with the way to fold it
-//! there. A filing that names no open task's files is said as before.
-//!
-//! TOLD, NEVER REFUSED (the task line): when to require or default to folding is the process reviewer's question
-//! (`port-talk-gm-goal.md`, 2026-12-06), so the filing stands and the hint follows it. The way named is `FOLD_INTO=T<n>` ([`into`],
-//! 477 T26: the finding as a note under the open task's box, no box of its own), this filing's box withdrawn by `make task-withdraw`.
+// A SMALL FILING THAT COULD RIDE ON AN OPEN TASK (477 T25; the GM 2026-12-06: fold small fixes that share a crate or file group into
+// one task, up to a brief's three jobs). A filing kept, [`told`] lists the open tasks of its own feature whose box line or queue entry
+// names a path the filing names - its title's paths ([`named_in`], the scheduling policy's reading of a box line: a path under a
+// crate's `src/` or `tests/` widened to the crate, a module path or a `.rs` name to the crates holding it) and `FILES=`
+// (`TASK_FILES`, any path as written) - by the queue's overlap rule ([`overlap`], whole path components), with the way to fold it
+// there. A filing that names no open task's files is said as before.
+//
+// TOLD, NEVER REFUSED (the task line): when to require or default to folding is the process reviewer's question
+// (`port-talk-gm-goal.md`, 2026-12-06), so the filing stands and the hint follows it. The way named is `FOLD_INTO=T<n>` ([`into`],
+// 477 T26: the finding as a note under the open task's box, no box of its own), this filing's box withdrawn by `make task-withdraw`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -18,12 +18,12 @@ use l7r_shared::builder_queue::{overlap, parse, Entry, FILE};
 use crate::tick::Env;
 use crate::Reply;
 
-/// The most open tasks one hint names (a GUESS, a knob): past a brief's three jobs a fourth fold is already too many, and a line
-/// naming a common crate would otherwise list a feature's whole backlog.
+// The most open tasks one hint names (a GUESS, a knob): past a brief's three jobs a fourth fold is already too many, and a line
+// naming a common crate would otherwise list a feature's whole backlog.
 const MOST: usize = 5;
 
-/// The paths a filing names: its title's, read as a box line is, and `FILES=`'s words, each as the same reading takes it or, naming
-/// nothing that reading knows (`Makefile`), as written.
+// The paths a filing names: its title's, read as a box line is, and `FILES=`'s words, each as the same reading takes it or, naming
+// nothing that reading knows (`Makefile`), as written.
 fn filed_paths(title: &str, files: &str, crates: &Crates) -> Vec<String> {
     let mut out = named_in(title, crates);
     for word in files.split([' ', ',']).filter(|w| !w.is_empty()) {
@@ -42,7 +42,7 @@ fn filed_paths(title: &str, files: &str, crates: &Crates) -> Vec<String> {
     out
 }
 
-/// `paths` as an entry, so [`overlap`] reads them.
+// `paths` as an entry, so [`overlap`] reads them.
 fn as_entry(paths: Vec<String>) -> Entry {
     Entry {
         files: paths,
@@ -50,7 +50,7 @@ fn as_entry(paths: Vec<String>) -> Entry {
     }
 }
 
-/// The open boxes of `tasks` (a top-level `- [ ] T<n> ...` line), each its id and its whole line.
+// The open boxes of `tasks` (a top-level `- [ ] T<n> ...` line), each its id and its whole line.
 fn open_boxes(tasks: &str) -> Vec<(String, String)> {
     tasks
         .lines()
@@ -62,8 +62,8 @@ fn open_boxes(tasks: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Each open task of the feature at `d` but `tid` that a path of `mine` lies under or holds: its id, what named the path (its line or
-/// its queue entry) and the path shared.
+// Each open task of the feature at `d` but `tid` that a path of `mine` lies under or holds: its id, what named the path (its line or
+// its queue entry) and the path shared.
 fn sharing(
     d: &Path,
     tid: &str,
@@ -95,8 +95,8 @@ fn sharing(
         .collect()
 }
 
-/// `said` with the hint (the module's doc) after it, for the filing `tid` of `title` into the feature at `d` of the tree `root`; a
-/// filing not kept, or naming no open task's files, as it was.
+// `said` with the hint (the module's doc) after it, for the filing `tid` of `title` into the feature at `d` of the tree `root`; a
+// filing not kept, or naming no open task's files, as it was.
 pub(super) fn told(
     root: &Path,
     d: &Path,

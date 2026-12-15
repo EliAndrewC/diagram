@@ -1,12 +1,12 @@
-//! `make work-budget` on the Rust driver (feature 443; feature 444 amendment 11; feature 449 T77, from `work_budget_rust.py`).
-//!
-//! The driver's `hamlet --budget`, built with the counters on, counts the stages it runs. Each stage's mean counted operations at 10/20/40/80
-//! households is set against its budget in `docs/settings/work-budget.json` - per thing times the derivation's items at that size - and against an
-//! accepted stage's accepted figure. `--write` replaces `docs/generated/work-budget.md`, the standing record `work_budget_view.py` reads by header name.
-//!
-//! The polder's form is counted beside the reference (`hamlet --budget polder`, feature 449 T226): its stages, `<stage>.polder`, are
-//! budgeted at the form's own sizes (`sizes`, 10 and 20 households), so they stand in a table of their own, out of the whole roll's
-//! sum, and in the run file the audit bundle reads (`make work-budget-bundle MODE=audit PHASE=waterward.polder`).
+// `make work-budget` on the Rust driver (feature 443; feature 444 amendment 11; feature 449 T77, from `work_budget_rust.py`).
+//
+// The driver's `hamlet --budget`, built with the counters on, counts the stages it runs. Each stage's mean counted operations at 10/20/40/80
+// households is set against its budget in `docs/settings/work-budget.json` - per thing times the derivation's items at that size - and against an
+// accepted stage's accepted figure. `--write` replaces `docs/generated/work-budget.md`, the standing record `work_budget_view.py` reads by header name.
+//
+// The polder's form is counted beside the reference (`hamlet --budget polder`, feature 449 T226): its stages, `<stage>.polder`, are
+// budgeted at the form's own sizes (`sizes`, 10 and 20 households), so they stand in a table of their own, out of the whole roll's
+// sum, and in the run file the audit bundle reads (`make work-budget-bundle MODE=audit PHASE=waterward.polder`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -20,35 +20,35 @@ use crate::plan::pretty;
 
 const SIZES: [i64; 4] = [10, 20, 40, 80];
 
-/// The sizes a form's stage is counted at where its entry names none: the polder's (`hamlet --budget polder`).
+// The sizes a form's stage is counted at where its entry names none: the polder's (`hamlet --budget polder`).
 const FORM_SIZES: [i64; 2] = [10, 20];
 
-/// The driver's two counting runs: the reference hamlet, and the polder form.
+// The driver's two counting runs: the reference hamlet, and the polder form.
 const RUNS: [&str; 2] = ["--budget", "--budget polder"];
 
-/// What the hamlet driver's counts read: its crate and the workspace's manifests - the push's ratchet keys its kept counts on it
-/// (`work_budget_review`), and a run file carries its key, `meta.code`, so the audit bundle reads only counts of the tree it judges
-/// (feature 449 T259).
-///
-/// Research: plumbing - NONE: what the counting run builds from
+// What the hamlet driver's counts read: its crate and the workspace's manifests - the push's ratchet keys its kept counts on it
+// (`work_budget_review`), and a run file carries its key, `meta.code`, so the audit bundle reads only counts of the tree it judges
+// (feature 449 T259).
+//
+// Research: plumbing - NONE: what the counting run builds from
 pub const HAMLET_READS: [&str; 3] = ["rust/phases/", "rust/Cargo.toml", "rust/Cargo.lock"];
 
-/// The key of the code the counting run counts: the working tree's files under [`HAMLET_READS`], a `.py` left out (no counting run
-/// reads one) - the key the ratchet keeps its counts by, so a run file and a kept count of the same code agree (feature 449 T259).
-///
-/// # Errors
-/// Where git cannot list or hash the files: the error says which.
+// The key of the code the counting run counts: the working tree's files under [`HAMLET_READS`], a `.py` left out (no counting run
+// reads one) - the key the ratchet keeps its counts by, so a run file and a kept count of the same code agree (feature 449 T259).
+//
+// # Errors
+// Where git cannot list or hash the files: the error says which.
 pub fn code_key(root: &Path) -> Result<String, String> {
     l7r_gate_tree::delta::worktree_key(root, &HAMLET_READS, &|p| {
         Path::new(p).extension().is_none_or(|e| e != "py")
     })
 }
 
-/// A stage's (mean operations, rolled seeds) at each size.
+// A stage's (mean operations, rolled seeds) at each size.
 type PerSize = BTreeMap<i64, (i64, i64)>;
-/// Each stage in the order the driver first named it.
+// Each stage in the order the driver first named it.
 type Counts = Vec<(String, PerSize)>;
-/// Each roll's stages, their totals and counters, by (seed, households).
+// Each roll's stages, their totals and counters, by (seed, households).
 type Rolls = BTreeMap<(i64, i64), Map<String, Value>>;
 
 fn number(cell: &str, line: &str) -> Result<i64, String> {
@@ -56,11 +56,11 @@ fn number(cell: &str, line: &str) -> Result<i64, String> {
         .map_err(|_| format!("work-budget: a driver line does not parse: {line}"))
 }
 
-/// The driver's `--budget` lines: `seed size stage ops` for a roll's stage, `seed size stage key n` for one of its counters.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// The driver's `--budget` lines: `seed size stage ops` for a roll's stage, `seed size stage key n` for one of its counters.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn parse(stdout: &str) -> Result<(Counts, Rolls), String> {
     let mut totals: Vec<(String, BTreeMap<i64, Vec<i64>>)> = Vec::new();
     let mut rolls = Rolls::new();
@@ -107,13 +107,13 @@ pub fn parse(stdout: &str) -> Result<(Counts, Rolls), String> {
     Ok((counts, rolls))
 }
 
-/// The stage's budget at `size`: per thing times the derivation's items there, none unset.
+// The stage's budget at `size`: per thing times the derivation's items there, none unset.
 #[must_use]
 pub fn budget_at(st: &Value, size: i64) -> Option<f64> {
     Some(st.get("per_thing")?.as_f64()? * st.get(format!("items_at_{size}"))?.as_f64()?)
 }
 
-/// The measured growth from 20 to 80 households, the record's exponent column.
+// The measured growth from 20 to 80 households, the record's exponent column.
 #[expect(
     clippy::cast_precision_loss,
     reason = "counted operations, far inside f64's exact range"
@@ -159,8 +159,8 @@ fn cells_of(ops: &[i64]) -> Vec<String> {
         .collect()
 }
 
-/// The record's table: `work_budget_view.py` reads it by header name and takes each row's last cell as its status and the one before as its
-/// ratio, so those two stay last.
+// The record's table: `work_budget_view.py` reads it by header name and takes each row's last cell as its status and the one before as its
+// ratio, so those two stay last.
 #[must_use]
 pub fn table(counts: &Counts, budgets: &Value) -> Vec<String> {
     let mut rows = vec![
@@ -205,13 +205,13 @@ pub fn table(counts: &Counts, budgets: &Value) -> Vec<String> {
     rows
 }
 
-/// A form's stage, `<stage>.<form>`: counted at the form's own sizes, never in the whole roll.
+// A form's stage, `<stage>.<form>`: counted at the form's own sizes, never in the whole roll.
 fn is_form(stage: &str) -> bool {
     stage.contains('.')
 }
 
-/// The form's table: each form stage at its sizes, its budget and accepted figure at each, its growth across them, and its ratio
-/// and status last as the reference table's (the view reads every row's last two cells); empty where no form was counted.
+// The form's table: each form stage at its sizes, its budget and accepted figure at each, its growth across them, and its ratio
+// and status last as the reference table's (the view reads every row's last two cells); empty where no form was counted.
 #[must_use]
 pub fn forms(counts: &Counts, budgets: &Value) -> Vec<String> {
     let rows: Vec<String> = counts
@@ -266,13 +266,13 @@ pub fn forms(counts: &Counts, budgets: &Value) -> Vec<String> {
     out
 }
 
-/// The stages past twice their budget at 40, read off the table as the Python's reading was.
+// The stages past twice their budget at 40, read off the table as the Python's reading was.
 #[must_use]
 pub fn over(lines: &[String]) -> Vec<String> {
     past_rows(&lines[2..lines.len() - 1])
 }
 
-/// The rows past twice their budget, by their ratio cell.
+// The rows past twice their budget, by their ratio cell.
 fn past_rows(rows: &[String]) -> Vec<String> {
     rows.iter()
         .filter_map(|row| {
@@ -283,7 +283,7 @@ fn past_rows(rows: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Every object's keys in sorted order, Python's `sort_keys`.
+// Every object's keys in sorted order, Python's `sort_keys`.
 fn sorted(v: &Value) -> Value {
     match v {
         Value::Object(m) => {
@@ -295,8 +295,8 @@ fn sorted(v: &Value) -> Value {
     }
 }
 
-/// The run's JSON in the deleted roll's shape: `work_budget_view.moved` reads `summary.stages.<stage>.per.<size>.ops`, the audit bundle
-/// `rows[].stages.<stage>.ops` (each counter).
+// The run's JSON in the deleted roll's shape: `work_budget_view.moved` reads `summary.stages.<stage>.per.<size>.ops`, the audit bundle
+// `rows[].stages.<stage>.ops` (each counter).
 #[must_use]
 pub fn run_file(counts: &Counts, rolls: &Rolls, when: &str, head: &str, code: &str) -> Value {
     let stage_of = |per: &PerSize| {
@@ -419,7 +419,7 @@ fn run(args: &[String], root: &Path) -> Result<String, String> {
     Ok(out)
 }
 
-/// `l7r-gate measure work-budget [--write]`.
+// `l7r-gate measure work-budget [--write]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     match run(args, root) {

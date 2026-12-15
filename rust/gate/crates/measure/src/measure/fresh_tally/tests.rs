@@ -1,4 +1,4 @@
-//! Fresh seeds pooled by form and cause.
+// Fresh seeds pooled by form and cause.
 
 use std::path::Path;
 

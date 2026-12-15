@@ -1,7 +1,7 @@
-//! A REPAIR'S HANDOUT AT `staged` (feature 464 T139, found by repair r77's builder): the lane ejected a change `develop` holds
-//! committed and `staging`, the hand-in base, holds reverted. Handed out at `develop`'s tip, the tree held the change committed, so
-//! the hand-in carried only the fix onto `staging`, where it did not build. The tree stands at `staging`'s tip instead, the ejected
-//! change applied there uncommitted, as the brief's REPAIR line says - so the hand-in carries the whole change and its fix.
+// A REPAIR'S HANDOUT AT `staged` (feature 464 T139, found by repair r77's builder): the lane ejected a change `develop` holds
+// committed and `staging`, the hand-in base, holds reverted. Handed out at `develop`'s tip, the tree held the change committed, so
+// the hand-in carried only the fix onto `staging`, where it did not build. The tree stands at `staging`'s tip instead, the ejected
+// change applied there uncommitted, as the brief's REPAIR line says - so the hand-in carries the whole change and its fix.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 
-/// The gate binary's `land` doors as r77's world asks them: main already taken, `origin/main` already in `develop`.
+// The gate binary's `land` doors as r77's world asks them: main already taken, `origin/main` already in `develop`.
 fn doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
@@ -25,8 +25,8 @@ fn doors(dir: &Path) -> Vec<String> {
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
-/// The no-commit carry's door (`land --carry --no-commit [--stacked] "" <sha>`): `git cherry-pick -n` of its last word, its words
-/// written beside it.
+// The no-commit carry's door (`land --carry --no-commit [--stacked] "" <sha>`): `git cherry-pick -n` of its last word, its words
+// written beside it.
 fn apply(dir: &Path) -> Vec<String> {
     let script = dir.join("apply.sh");
     write_executable(
@@ -38,8 +38,8 @@ fn apply(dir: &Path) -> Vec<String> {
         .to_vec()
 }
 
-/// r77's shape: the change C committed on `develop`, `staging` holding C and the lane's revert of it, the clone's HEAD and
-/// `origin/main` before C; the lane's repair entry ejecting C. C's sha and `staging`'s tip.
+// r77's shape: the change C committed on `develop`, `staging` holding C and the lane's revert of it, the clone's HEAD and
+// `origin/main` before C; the lane's repair entry ejecting C. C's sha and `staging`'s tip.
 fn ejected_on_staging(root: &Path) -> (String, String) {
     git(root, &["update-ref", MAIN, "HEAD"]);
     commit(root, "scripts/n.py", "n = 1\n");
@@ -138,7 +138,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
         .all(l7r_shared::builder_pool::Tree::free));
 }
 
-/// The same entry outside the staged setting is handed out as before: at the clone's HEAD, building on the task's done commits.
+// The same entry outside the staged setting is handed out as before: at the clone's HEAD, building on the task's done commits.
 #[test]
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (dir, root) = layout_world("pool-repair-clone");
@@ -166,8 +166,8 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     assert!(!r.stderr.contains("the lane's ejected"), "{}", r.stderr);
 }
 
-/// The gate binary's doors as r116's world asks them: [`doors`]' and the keep's `resolve` form, which here resolves every unmerged
-/// path under `specs/` by the change's side (standing in for the carry's rules) and names the rest, exit 3 while any stands.
+// The gate binary's doors as r116's world asks them: [`doors`]' and the keep's `resolve` form, which here resolves every unmerged
+// path under `specs/` by the change's side (standing in for the carry's rules) and names the rest, exit 3 while any stands.
 fn resolving_doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors-resolve");
     write_executable(
@@ -177,9 +177,9 @@ fn resolving_doors(dir: &Path) -> Vec<String> {
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
-/// r116's shape: the change C (a script and its feature's plan) ejected, `staging` holding C, its revert and then a later commit
-/// to its plan and, with `script`, its script - so C no longer applies cleanly onto `staging`'s tip; with `then`, a second ejected
-/// change D after C. The ejected changes and `staging`'s tip.
+// r116's shape: the change C (a script and its feature's plan) ejected, `staging` holding C, its revert and then a later commit
+// to its plan and, with `script`, its script - so C no longer applies cleanly onto `staging`'s tip; with `then`, a second ejected
+// change D after C. The ejected changes and `staging`'s tip.
 fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, String) {
     git(root, &["update-ref", MAIN, "HEAD"]);
     put(root, "specs/9001-x/plan.md", "change\n");
@@ -214,7 +214,7 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
     (ejected, staging)
 }
 
-/// r1's brief asked in `root` under `e`: the reply and the tree T01 holds, if any.
+// r1's brief asked in `root` under `e`: the reply and the tree T01 holds, if any.
 fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
     let r = crate::builder_brief::run(
         &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
@@ -268,7 +268,7 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
     );
 }
 
-/// A conflict its rules resolve whole is handed out with nothing left; a resolve door that fails still refuses, the tree put back.
+// A conflict its rules resolve whole is handed out with nothing left; a resolve door that fails still refuses, the tree put back.
 #[test]
 fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failing_door_refuses() {
     let (dir, root) = layout_world("pool-repair-resolved");
@@ -296,7 +296,7 @@ fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failin
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
 }
 
-/// A conflict in the first of two ejected changes: the second is not applied but logged and named in the tree's rest.
+// A conflict in the first of two ejected changes: the second is not applied but logged and named in the tree's rest.
 #[test]
 fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
     let (dir, root) = layout_world("pool-repair-rest");

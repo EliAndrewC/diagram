@@ -1,18 +1,18 @@
-//! PROCESS: `GM_ESCALATIONS_FILTERED`
-//!
-//! `escalation-hooks` (the GM 2026-09-12; features 375, 429, 432; ported from the shell of the same name and `lib/hm_gm_question.py`, feature 449 T044): FINDINGS DO NOT REACH THE GM UNTIL AN
-//! INDEPENDENT CHECK HAS FILTERED THEM. A review agent's dispatch arms a requirement and an `escalation-check` dispatch disarms it; the turn may not close between (once per armed review, never a loop).
-//! A question or offer in the final message with no review behind it owes the filter too (feature 429), and a question kept for the GM is named the turn it is kept (feature 432). `ESCALATION_OK` with
-//! a reason in the dispatch prompt is the escape.
-//!
-//! PROMISES (461 T143): a Stop also reads the turn for a deferred one-off, held until it is on the owed list, and a standing change in how
-//! the session works, held until the filter has ruled it - `promise.rs` the detection and the two rules, `owed.rs` the list and its commands.
-//!
-//! THE SESSION'S OWN REVIEWS, ONCE EACH, AFTER THEY RETURN (451 T183; the GM 2026-11-23, request.md "Stop hooks that keep the session
-//! busy"): a sub-agent's dispatch (its payload's `agent_id`) neither arms nor disarms - a builder's own building-review is the builder's
-//! to dispose, and armed the session's turn three times on 2026-11-23 with findings it never relays; a review the session dispatched
-//! is `out` until its `SubagentStop` (an agent the session dispatched, `spawnDepth` 1, of the armed type), and a Stop while it is out
-//! passes, since its return wakes the session; then the turn is refused once for it.
+// PROCESS: `GM_ESCALATIONS_FILTERED`
+//
+// `escalation-hooks` (the GM 2026-09-12; features 375, 429, 432; ported from the shell of the same name and `lib/hm_gm_question.py`, feature 449 T044): FINDINGS DO NOT REACH THE GM UNTIL AN
+// INDEPENDENT CHECK HAS FILTERED THEM. A review agent's dispatch arms a requirement and an `escalation-check` dispatch disarms it; the turn may not close between (once per armed review, never a loop).
+// A question or offer in the final message with no review behind it owes the filter too (feature 429), and a question kept for the GM is named the turn it is kept (feature 432). `ESCALATION_OK` with
+// a reason in the dispatch prompt is the escape.
+//
+// PROMISES (461 T143): a Stop also reads the turn for a deferred one-off, held until it is on the owed list, and a standing change in how
+// the session works, held until the filter has ruled it - `promise.rs` the detection and the two rules, `owed.rs` the list and its commands.
+//
+// THE SESSION'S OWN REVIEWS, ONCE EACH, AFTER THEY RETURN (451 T183; the GM 2026-11-23, request.md "Stop hooks that keep the session
+// busy"): a sub-agent's dispatch (its payload's `agent_id`) neither arms nor disarms - a builder's own building-review is the builder's
+// to dispose, and armed the session's turn three times on 2026-11-23 with findings it never relays; a review the session dispatched
+// is `out` until its `SubagentStop` (an agent the session dispatched, `spawnDepth` 1, of the armed type), and a Stop while it is out
+// passes, since its return wakes the session; then the turn is refused once for it.
 
 use std::collections::BTreeSet;
 use std::io;
@@ -31,7 +31,7 @@ use crate::shared::session::Session;
 use crate::shared::sha1;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "escalation-hooks",
     // GUARD_EDIT_OK: feature 461 T143 - a prompt names the open owed items
@@ -40,7 +40,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The agents whose findings reach the GM: a short, stated roster, so a new reviewer is a deliberate addition.
+// The agents whose findings reach the GM: a short, stated roster, so a new reviewer is a deliberate addition.
 const REVIEW_AGENTS: [&str; 3] = ["settlement-review", "building-review", "size-audit"];
 const FILTER: &str = "escalation-check";
 
@@ -54,45 +54,45 @@ static FENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)```.*?```"));
 static CODE: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
 static QUOTED: LazyLock<Regex> =
     LazyLock::new(|| re("\"[^\"\\n]*\"|\u{201c}[^\u{201d}\\n]*\u{201d}"));
-/// An ask in a question's own words. `which` only as the interrogative (451 T235): `which of them give wrong answers`, `which would
-/// mean` and `which one clone holds` were 18 of the 30 statements on the corpus of 2026-10-26..11-25's firings, and no true ask.
+// An ask in a question's own words. `which` only as the interrogative (451 T235): `which of them give wrong answers`, `which would
+// mean` and `which one clone holds` were 18 of the 30 statements on the corpus of 2026-10-26..11-25's firings, and no true ask.
 static ASK: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(should I|shall I|do you want|would you (like|prefer|rather)|want me to|which (one |of (these|those|them|the two) )?(do you|would you|should I|shall I)|or should (I|we)|do you agree|is that (ok|okay|right|what you)|can you confirm|let me know (whether|which)|say (go|the word|yes)|approve or decline)\b",
     )
 });
-/// A decision STATED to be the GM's: an ask, unless its clause says no such thing waits (`NEGATED`) or it names a measure (`MEASURED`,
-/// `NAMED`) - 451 T235: "Nothing is waiting on you.", "442 minutes of waiting on you", "**Waiting on you** is still reported".
+// A decision STATED to be the GM's: an ask, unless its clause says no such thing waits (`NEGATED`) or it names a measure (`MEASURED`,
+// `NAMED`) - 451 T235: "Nothing is waiting on you.", "442 minutes of waiting on you", "**Waiting on you** is still reported".
 static STATED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(your call|for you to (decide|approve|choose|pick|confirm|rule)|ask (of )?you|needs your (words?|approval|decision|ruling|go-ahead|call|answer)|waiting (on|for) (you|your)|yours to (decide|call|choose))\b",
     )
 });
-/// The text before a stated ask, when its clause negates it: a `nothing`-like subject, or a `not` within two words of it, with no
-/// exceptive between (`This can't land without your call.`, `Nothing is left but your call.` stay asks; spec-fidelity, 2026-11-25).
+// The text before a stated ask, when its clause negates it: a `nothing`-like subject, or a `not` within two words of it, with no
+// exceptive between (`This can't land without your call.`, `Nothing is left but your call.` stay asks; spec-fidelity, 2026-11-25).
 static NEGATED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)(\b(nothing|none|nobody|neither|no one)\b((?!\b(but|except|without|until|unless|besides|than)\b)[^.;:!?,])*|\b(not|never|\w+n['\u{2019}]t)\s+((?!(but|except|without|until|unless|besides|than)\b)\w+\s+){0,2})$",
     )
 });
-/// The text after a negated stated ask that excepts it back in its clause (`Nothing else needs your decision except the budget.`); past
-/// a comma it is a new clause (`Nothing is waiting on you, but the page session is still running.` stays a statement).
+// The text after a negated stated ask that excepts it back in its clause (`Nothing else needs your decision except the budget.`); past
+// a comma it is a new clause (`Nothing is waiting on you, but the page session is still running.` stays a statement).
 static EXCEPTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[^.;:!?,]*\b(but|except|besides|other than|apart from)\b"));
 static MEASURED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(of|spent)\s+$"));
-/// `Waiting on you` opening its sentence as a measure's name: the subject of `is`/`was` (`**Waiting on you** is still reported`), or a
-/// table cell with no `:` in it (`| Waiting for you to answer | 0.5 |`). With a colon (`**Waiting on you:** the command`) it is a label,
-/// and with neither (`Waiting on your go-ahead to land it.`) an ask.
+// `Waiting on you` opening its sentence as a measure's name: the subject of `is`/`was` (`**Waiting on you** is still reported`), or a
+// table cell with no `:` in it (`| Waiting for you to answer | 0.5 |`). With a colon (`**Waiting on you:** the command`) it is a label,
+// and with neither (`Waiting on your go-ahead to land it.`) an ask.
 static SENTENCE_START: LazyLock<Regex> = LazyLock::new(|| re(r"(^|[.!?]\s+)[\s*_|#>\d.-]*$"));
 static NAME_OF: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^[*_]*\s+(is|was|were)\b"));
 static CELL: LazyLock<Regex> = LazyLock::new(|| re(r"\|\s*$"));
 static LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"^[^.|]*:"));
-/// `what's waiting on you` as one item of a list of contents (451 T272: `a morning handoff file in the repo: what landed, what's open,
-/// what was measured, what's waiting on you.`, a table row refused three times on 2026-11-25) names a kind of content, no decision:
-/// the `what` clause follows a list's `,` `;` `:` or `and`/`or`, and its own clause ends there or goes on to a sibling `what`. Naming
-/// the thing that waits is still an ask (`what's waiting on you: the budget`, `what's waiting on you is the split`, `what's waiting
-/// on your budget answer`, `what's waiting on you (the budget)`), and so is the clause with no list before it (`Here is what's
-/// waiting on you.`).
+// `what's waiting on you` as one item of a list of contents (451 T272: `a morning handoff file in the repo: what landed, what's open,
+// what was measured, what's waiting on you.`, a table row refused three times on 2026-11-25) names a kind of content, no decision:
+// the `what` clause follows a list's `,` `;` `:` or `and`/`or`, and its own clause ends there or goes on to a sibling `what`. Naming
+// the thing that waits is still an ask (`what's waiting on you: the budget`, `what's waiting on you is the split`, `what's waiting
+// on your budget answer`, `what's waiting on you (the budget)`), and so is the clause with no list before it (`Here is what's
+// waiting on you.`).
 static LISTED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)([,;:]\s*((and|or)\s+)?|\b(and|or)\s+)what(['\u{2019}]s|\s+is|\s+was|\s+were)\s+(still\s+)?$",
@@ -100,11 +100,11 @@ static LISTED: LazyLock<Regex> = LazyLock::new(|| {
 });
 static LIST_GOES_ON: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[*_]*\s*([.|]|$|,?\s*((and|or)\s+)?what\b)"));
-/// A FIGURE of the time spent waiting on the GM (451 T299: `485 minutes of blocking were waiting on you, 27% of the window's blocking.`,
-/// a task time breakdown's line of 2026-11-26) is a measurement: a count of minutes, hours or a share is the subject of `was`/`were`
-/// before it (never `is`/`are`: `Two hours of review are waiting on you.` is work put to him), and its clause ends after it or goes on to another figure. A count of things that wait (`3 questions were waiting on
-/// you`), a duration something has waited (`has been 40 minutes waiting on you`) and the thing that waits named after it (`: the
-/// budget's words`, `, the budget answer`) are still asks.
+// A FIGURE of the time spent waiting on the GM (451 T299: `485 minutes of blocking were waiting on you, 27% of the window's blocking.`,
+// a task time breakdown's line of 2026-11-26) is a measurement: a count of minutes, hours or a share is the subject of `was`/`were`
+// before it (never `is`/`are`: `Two hours of review are waiting on you.` is work put to him), and its clause ends after it or goes on to another figure. A count of things that wait (`3 questions were waiting on
+// you`), a duration something has waited (`has been 40 minutes waiting on you`) and the thing that waits named after it (`: the
+// budget's words`, `, the budget answer`) are still asks.
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b\d[\d.,]*\s*(%|(percent|minutes?|mins?|hours?|hrs?|seconds?|days?)\b)(\s+of\s+[^.;:!?,]*)?\s+(was|were)\s+$",
@@ -112,44 +112,44 @@ static FIGURE: LazyLock<Regex> = LazyLock::new(|| {
 });
 static FIGURE_ENDS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[*_]*\s*([.;|)]|$|,\s+(about\s+)?\d)"));
-/// `waiting on you` as a category of a breakdown set apart from the others (451 T299: `Blocking minutes, with waiting on you kept
-/// separate:`, 2026-11-26): `with` before it and the setting apart after it.
+// `waiting on you` as a category of a breakdown set apart from the others (451 T299: `Blocking minutes, with waiting on you kept
+// separate:`, 2026-11-26): `with` before it and the setting apart after it.
 static WITH: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bwith\s+$"));
 static SET_APART: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)^\s+(kept|counted|reported|shown|listed|left|held)\s+(separate(ly)?|apart|aside|out)\b",
     )
 });
-/// A report of an ask's own WORDING (451 T282: `"For you to confirm" does ask you for a confirmation, so the hook was right`,
-/// 2026-11-26): a quoted or backticked phrase is the subject of `does`/`did ask you`. Read before the spans are blanked, since the span
-/// is what tells it from the session's own `I do ask you`.
+// A report of an ask's own WORDING (451 T282: `"For you to confirm" does ask you for a confirmation, so the hook was right`,
+// 2026-11-26): a quoted or backticked phrase is the subject of `does`/`did ask you`. Read before the spans are blanked, since the span
+// is what tells it from the session's own `I do ask you`.
 static DESCRIBED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         "(?i)(`[^`\\n]*`|\"[^\"\\n]*\"|\u{201c}[^\u{201d}\\n]*\u{201d})\\s+(does|did)\\s+ask\\s+(of\\s+)?you\\b",
     )
 });
-/// A check described by the question it asks (451 T299: `It asks: is a pool tree free, and does the queue hold a task ...?`,
-/// 2026-11-26): the line's last sentence runs from `asks:` / `asks whether` / `asks if` to its `?` and names no `you` or `your`. A
-/// reported question that is put to him (`The review asks: are the wider banks acceptable to you?`) and a question of the session's
-/// own before or after it (`What do you make of the check? It asks: is a tree free?`, `... asks whether a tree is free. Can I hand it
-/// over?`) are still asks: the line's one `?` is the reported question's.
+// A check described by the question it asks (451 T299: `It asks: is a pool tree free, and does the queue hold a task ...?`,
+// 2026-11-26): the line's last sentence runs from `asks:` / `asks whether` / `asks if` to its `?` and names no `you` or `your`. A
+// reported question that is put to him (`The review asks: are the wider banks acceptable to you?`) and a question of the session's
+// own before or after it (`What do you make of the check? It asks: is a tree free?`, `... asks whether a tree is free. Can I hand it
+// over?`) are still asks: the line's one `?` is the reported question's.
 static REPORTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[^?]*\basks(:|\s+(whether|if)\b)((?!\b(you|your)\b)[^.!?])*\?$"));
-/// A CHECKLIST'S OWN QUESTIONS, listed (451 T299: `3. What do you expect to save?` under `It has six questions that a performance
-/// change answers in its plan:`, 2026-11-26): an item of a list of two or more whose every item is a question, under a lead-in ending
-/// `:` that names a checklist, or questions something `has`, `asks`, `holds`, `lists`, `poses`, `carries` or `answers`, and names
-/// neither the GM nor the session (`OWN`). Never every list: `Two questions for you:`, `Open questions:` and `I have two questions:`
-/// put their items to him, and an item in a question's own words (`ASK`, `STATED`) fires wherever it stands.
+// A CHECKLIST'S OWN QUESTIONS, listed (451 T299: `3. What do you expect to save?` under `It has six questions that a performance
+// change answers in its plan:`, 2026-11-26): an item of a list of two or more whose every item is a question, under a lead-in ending
+// `:` that names a checklist, or questions something `has`, `asks`, `holds`, `lists`, `poses`, `carries` or `answers`, and names
+// neither the GM nor the session (`OWN`). Never every list: `Two questions for you:`, `Open questions:` and `I have two questions:`
+// put their items to him, and an item in a question's own words (`ASK`, `STATED`) fires wherever it stands.
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+[.)]|[-*])\s+\S"));
 static CHECKLIST: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(checklist\b|(has|asks|holds|lists|poses|carries|answers)\b[^.?!]*\bquestions\b)[^.?!]*:$",
     )
 });
-/// A request that the GM FINISH a message of his that cut off (470 T99: `Your second sentence cut off at "Also, now that ...". What
-/// did you want to ask about that?`, 2026-12-04): the line quotes where his words stopped (a quoted span, read before blanking), says
-/// they stopped (`CUT_OFF`), and its one question, its last sentence, asks only for the rest (`FINISH`). No decision waits in it; an
-/// ask in a question's own words beside it (`ASK`, `STATED`) fires wherever it stands, and so does a second question.
+// A request that the GM FINISH a message of his that cut off (470 T99: `Your second sentence cut off at "Also, now that ...". What
+// did you want to ask about that?`, 2026-12-04): the line quotes where his words stopped (a quoted span, read before blanking), says
+// they stopped (`CUT_OFF`), and its one question, its last sentence, asks only for the rest (`FINISH`). No decision waits in it; an
+// ask in a question's own words beside it (`ASK`, `STATED`) fires wherever it stands, and so does a second question.
 static CUT_OFF: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(cut off|got cut|was cut|cuts off|truncated|trailed off|broke off|stopped (at|after|mid)|ended (at|after|mid))\b",
@@ -161,7 +161,7 @@ static FINISH: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// Does line `s` (blanked; `raw` as written) only ask the GM to finish his cut-off words (`FINISH`)?
+// Does line `s` (blanked; `raw` as written) only ask the GM to finish his cut-off words (`FINISH`)?
 fn finish_asked(s: &str, raw: &str) -> bool {
     s.matches('?').count() == 1
         && matches_any(&QUOTED, raw)
@@ -174,11 +174,11 @@ static OFFER: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(if you('d| would)? (want|like|prefer|rather)|if you agree|let me know if|happy to|say so and I'll|easy to (revert|reverse|undo)|I can (also |easily )?(revert|reverse|undo|switch|change|restore|raise|add|drop|re-?run|put (it|them) back))\b",
     )
 });
-/// `Say if ...` opening a sentence (451 T235); `I can't say if it helps` is none.
+// `Say if ...` opening a sentence (451 T235); `I can't say if it helps` is none.
 static SAY_IF: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|[.!?:]\s+)[\s*_-]*say if\b"));
 static ADDRESSED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(you|your|I)\b"));
 
-/// Does a stated decision in `s` put something to the GM?
+// Does a stated decision in `s` put something to the GM?
 fn stated_ask(s: &str) -> bool {
     STATED.find_iter(s).map_while(Result::ok).any(|m| {
         let (before, after) = (&s[..m.start()], &s[m.end()..]);
@@ -213,7 +213,7 @@ fn short(line: &str) -> String {
     line.chars().take(200).collect()
 }
 
-/// Is line `at` one of a checklist's own questions (`CHECKLIST`)?
+// Is line `at` one of a checklist's own questions (`CHECKLIST`)?
 fn checklist_item(lines: &[String], at: usize) -> bool {
     let item = |l: &String| matches_any(&ITEM, l);
     let Some(first) = (0..=at).rev().take_while(|i| item(&lines[*i])).last() else {
@@ -226,7 +226,7 @@ fn checklist_item(lines: &[String], at: usize) -> bool {
         && lead.is_some_and(|l| matches_any(&CHECKLIST, l) && !matches_any(&OWN, l))
 }
 
-/// (the lines that ASK the reader, the lines that only OFFER): an ask wins over an offer on the same line.
+// (the lines that ASK the reader, the lines that only OFFER): an ask wins over an offer on the same line.
 #[cfg(test)]
 pub(crate) fn classify(text: &str) -> (Vec<String>, Vec<String>) {
     let (asks, offers) = sorted(text);
@@ -234,11 +234,11 @@ pub(crate) fn classify(text: &str) -> (Vec<String>, Vec<String>) {
     (shown(asks), shown(offers))
 }
 
-/// Lines each with the line as written beside it (`sorted`'s halves).
+// Lines each with the line as written beside it (`sorted`'s halves).
 type Pairs = Vec<(String, String)>;
 
-/// `classify`'s lines in full, each with the line as written: a kept id is read from the line as written (467 T22), since the
-/// blanking takes a backquoted `451#3` out and the shown line stops at 200 characters.
+// `classify`'s lines in full, each with the line as written: a kept id is read from the line as written (467 T22), since the
+// blanking takes a backquoted `451#3` out and the shown line stops at 200 characters.
 fn sorted(text: &str) -> (Pairs, Pairs) {
     let (mut asks, mut offers) = (Vec::new(), Vec::new());
     let body = blank(&FENCE, text);
@@ -278,17 +278,17 @@ thread_local! {
     pub(crate) static PARSED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// The transcript's records, last first, read from the end (a main transcript runs to hundreds of MB), until `visit` says stop.
+// The transcript's records, last first, read from the end (a main transcript runs to hundreds of MB), until `visit` says stop.
 // GUARD_EDIT_OK: feature 470 T60 - shared with wake-calls-hooks, unchanged
 // GUARD_EDIT_OK: 477 T302 - fixing a slow guard: the shared reader from the end, every line still parsed for its callers
 pub(crate) fn backward(path: &str, visit: &mut dyn FnMut(&Value) -> bool) -> io::Result<()> {
     backward_where(path, &|_| true, visit)
 }
 
-/// [`backward`] over the lines `keep` takes by their bytes alone, the others never parsed (477 T302): read by the shared reader
-/// from the transcript's end (`transcript::backward::lines`, 477 T288). WHY: the rules that read back to the GM's last message parsed
-/// every line on the way, most of them tools' results - 0.17-0.64 s a Stop on the coordinator's 770 MB transcript (477 T288's
-/// probe, 2026-12-09).
+// [`backward`] over the lines `keep` takes by their bytes alone, the others never parsed (477 T302): read by the shared reader
+// from the transcript's end (`transcript::backward::lines`, 477 T288). WHY: the rules that read back to the GM's last message parsed
+// every line on the way, most of them tools' results - 0.17-0.64 s a Stop on the coordinator's 770 MB transcript (477 T288's
+// probe, 2026-12-09).
 pub(crate) fn backward_where(
     path: &str,
     keep: &dyn Fn(&[u8]) -> bool,
@@ -305,7 +305,7 @@ pub(crate) fn backward_where(
     .map(|_| ())
 }
 
-/// Whether `raw` names `word` (a quoted JSON key and value, or a name, as the transcript writes it, compact).
+// Whether `raw` names `word` (a quoted JSON key and value, or a name, as the transcript writes it, compact).
 fn names(raw: &[u8], word: &str) -> bool {
     std::str::from_utf8(raw).map_or_else(
         |_| String::from_utf8_lossy(raw).contains(word),
@@ -313,8 +313,8 @@ fn names(raw: &[u8], word: &str) -> bool {
     )
 }
 
-/// Whether the line `raw` may be the GM's message ([`is_gm_message`]) by its bytes: a user record that is not a tool's result alone -
-/// a result's line names a `tool_use_id` and, where it holds no block of words (`"type":"text"`), nothing the GM said.
+// Whether the line `raw` may be the GM's message ([`is_gm_message`]) by its bytes: a user record that is not a tool's result alone -
+// a result's line names a `tool_use_id` and, where it holds no block of words (`"type":"text"`), nothing the GM said.
 fn may_be_gm(raw: &[u8]) -> bool {
     names(raw, r#""type":"user""#)
         && (!names(raw, r#""tool_use_id""#) || names(raw, r#""type":"text""#))
@@ -335,7 +335,7 @@ fn is_gm_message(rec: &Value) -> bool {
     }
 }
 
-/// Was `escalation-check` dispatched after the GM's last message? True when the transcript cannot be read: never refuse on one the hook cannot see.
+// Was `escalation-check` dispatched after the GM's last message? True when the transcript cannot be read: never refuse on one the hook cannot see.
 fn filtered_since_gm(path: &str) -> bool {
     let mut seen = false;
     let read = backward_where(
@@ -371,7 +371,7 @@ fn gm_last_at(path: &str) -> String {
     at
 }
 
-/// Whether the line `raw` may be the GM's message or the session's words (an assistant record holding a block of words), by its bytes.
+// Whether the line `raw` may be the GM's message or the session's words (an assistant record holding a block of words), by its bytes.
 fn said_or_gm(raw: &[u8]) -> bool {
     may_be_gm(raw) || (names(raw, r#""type":"assistant""#) && names(raw, r#""type":"text""#))
 }
@@ -397,7 +397,7 @@ fn said_since_gm(path: &str) -> String {
     out.join("\n")
 }
 
-/// Each spec's `gm-review.jsonl`, with its feature number, in order.
+// Each spec's `gm-review.jsonl`, with its feature number, in order.
 fn review_files(clone: &Path) -> Vec<(u64, PathBuf)> {
     let dirs = std::fs::read_dir(clone.join("specs"))
         .into_iter()
@@ -415,7 +415,7 @@ fn review_files(clone: &Path) -> Vec<(u64, PathBuf)> {
     out
 }
 
-/// Every open question `escalation-check` kept, as (`NNN#row`, its row).
+// Every open question `escalation-check` kept, as (`NNN#row`, its row).
 fn kept_rows(clone: &Path) -> Vec<(String, Value)> {
     let mut out = Vec::new();
     for (number, file) in review_files(clone) {
@@ -435,7 +435,7 @@ fn kept_rows(clone: &Path) -> Vec<(String, Value)> {
     out
 }
 
-/// The kept questions since the GM's last message that the final message, or anything said since his last, does not name.
+// The kept questions since the GM's last message that the final message, or anything said since his last, does not name.
 pub(crate) fn unnamed(clone: &Path, input: &Value) -> Vec<String> {
     let path = field(input, "transcript_path");
     let since = gm_last_at(path);
@@ -457,7 +457,7 @@ pub(crate) fn unnamed(clone: &Path, input: &Value) -> Vec<String> {
         .collect()
 }
 
-/// Does `line` name the kept id `id` (`432#0`), not a longer number that ends or starts with it (`1432#0`, `432#01`)?
+// Does `line` name the kept id `id` (`432#0`), not a longer number that ends or starts with it (`1432#0`, `432#01`)?
 fn names_id(line: &str, id: &str) -> bool {
     line.match_indices(id).any(|(at, _)| {
         let before = line[..at].chars().next_back();
@@ -466,9 +466,9 @@ fn names_id(line: &str, id: &str) -> bool {
     })
 }
 
-/// `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
-/// `escalation-check` kept (`<feature>#<row>`, open in a `gm-review.jsonl`) has been filtered: its restatement in a later turn
-/// owes the filter nothing (467 T22: offers too, which the kept-id pass once skipped).
+// `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
+// `escalation-check` kept (`<feature>#<row>`, open in a `gm-review.jsonl`) has been filtered: its restatement in a later turn
+// owes the filter nothing (467 T22: offers too, which the kept-id pass once skipped).
 pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, String)> {
     let (asks, offers) = sorted(field(input, "last_assistant_message"));
     let cwd_given = field(input, "cwd");
@@ -497,8 +497,8 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
         .or_else(|| offers.into_iter().next().map(|o| ("offer", o)))
 }
 
-/// The state's file: the session's, so every tree keeps it in the git common directory (451 T441) the resolver reads (463 T017) -
-/// `<clone>/.git` today, the main checkout's `.git` in the develop branch layout; none where no `.git` stands above `clone`.
+// The state's file: the session's, so every tree keeps it in the git common directory (451 T441) the resolver reads (463 T017) -
+// `<clone>/.git` today, the main checkout's `.git` in the develop branch layout; none where no `.git` stands above `clone`.
 fn state_path(clone: &Path) -> Option<PathBuf> {
     crate::shared::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
 }
@@ -539,13 +539,13 @@ fn now_stamp() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-/// The clone's review ledger, its month files joined (484 T04); none where it is missing or not UTF-8 (the Python's raise).
+// The clone's review ledger, its month files joined (484 T04); none where it is missing or not UTF-8 (the Python's raise).
 fn ledger_text(clone: &Path) -> Option<String> {
     crate::shared::ledger::folder::read(&clone.join(crate::shared::ledger::folder::DIR)).ok()
 }
 
-/// How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read. The lint is `shared::ledger`, in
-/// process since feature 449 T83 (`ask:449-T83-scope`), where it was `ledger_lint.py` by path (T044 decision (b)).
+// How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read. The lint is `shared::ledger`, in
+// process since feature 449 T83 (`ask:449-T83-scope`), where it was `ledger_lint.py` by path (T044 decision (b)).
 fn ledger_count(clone: &Path) -> String {
     ledger_text(clone).map_or_else(
         || "0".to_owned(),
@@ -553,7 +553,7 @@ fn ledger_count(clone: &Path) -> String {
     )
 }
 
-/// Whether the review's own rows written since it was dispatched dispose of every finding.
+// Whether the review's own rows written since it was dispatched dispose of every finding.
 fn all_disposed(clone: &Path, agent: &str, rows: &str) -> bool {
     ledger_text(clone).is_some_and(|t| ledger::disposed_since(&t, agent, rows))
 }
@@ -587,7 +587,7 @@ fn message_key(input: &Value) -> String {
     sha1::hex(field(input, "last_assistant_message").as_bytes())
 }
 
-/// A review the session dispatched has returned: no longer `out` (451 T183).
+// A review the session dispatched has returned: no longer `out` (451 T183).
 fn returned(event: &Event, clone: &Path) {
     let input = &event.input;
     let state = read_state(clone);
@@ -646,10 +646,10 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
     vec![Answer::Refuse(text)]
 }
 
-/// The way past a restatement of what an earlier escalation-check kept (467 T22): its kept id named on the line.
+// The way past a restatement of what an earlier escalation-check kept (467 T22): its kept id named on the line.
 const KEPT_BEFORE: &str = "An escalation-check kept it earlier? Name its id (`<feature>#<row>`) on the line; one kept ad hoc takes an id from\n`make gm-question F= Q= SOURCE=`, then `make gm-escalated F= ROW= VERDICT=KEEP REASON=\"<the check's reason>\"`.";
 
-/// A question with no review behind it is filtered too, refused once per message.
+// A question with no review behind it is filtered too, refused once per message.
 fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let Some((what, line)) = judge_ask(&event.input, clone) else {
         return Vec::new();
@@ -750,7 +750,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &here)
 }
 
-/// The guard's entries that are no hook event: `state`, and the fixture-only `arm` and `disarm` seams.
+// The guard's entries that are no hook event: `state`, and the fixture-only `arm` and `disarm` seams.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let here = std::env::current_dir().unwrap_or_default();

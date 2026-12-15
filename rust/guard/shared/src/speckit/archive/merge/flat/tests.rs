@@ -1,6 +1,6 @@
-//! The done files' merge (465 T13) on scratch repositories: two branches ticking into a feature's flat `tasks-done.md` and
-//! `plan-done.md` (no archive yet), main's merge stopped on both; the incoming side's entries kept, the stopped side's added after
-//! them; a file both sides created; a task ticked on both sides kept once; an edit of an older entry and a deletion left.
+// The done files' merge (465 T13) on scratch repositories: two branches ticking into a feature's flat `tasks-done.md` and
+// `plan-done.md` (no archive yet), main's merge stopped on both; the incoming side's entries kept, the stopped side's added after
+// them; a file both sides created; a task ticked on both sides kept once; an edit of an older entry and a deletion left.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -29,12 +29,12 @@ fn ok(root: &Path, args: &[&str]) -> String {
     out
 }
 
-/// A tick's box in tasks-done.md, as `make tick` writes it.
+// A tick's box in tasks-done.md, as `make tick` writes it.
 fn entry(t: &str, by: &str) -> String {
     format!("- [x] {t} ticked on {by}\n      research: rendering\n      verify: DONE. {by}\n")
 }
 
-/// A tick's sections in plan-done.md, as the archive step writes them: its lead-in mark, the section and its Approach.
+// A tick's sections in plan-done.md, as the archive step writes them: its lead-in mark, the section and its Approach.
 fn section(t: &str) -> String {
     format!(
         "<!-- plan-archive: archived 2026-12-01 -->\n### {t} (why)\n\n- **Approach**: {t}'s.\n\n### {t} Approach (checklist part A)\n\n1. **The goal.** {t}'s.\n\n"
@@ -49,7 +49,7 @@ fn plan(ts: &[&str]) -> String {
     PLAN_HEAD.to_owned() + &ts.iter().map(|t| section(t)).collect::<String>()
 }
 
-/// Each `(path, text)` written (a text of `None` removed) and committed on the branch checked out.
+// Each `(path, text)` written (a text of `None` removed) and committed on the branch checked out.
 fn commit(root: &Path, files: &[(&str, Option<String>)]) {
     for (rel, text) in files {
         let at = root.join(rel);
@@ -67,8 +67,8 @@ fn commit(root: &Path, files: &[(&str, Option<String>)]) {
     ok(root, &["commit", "-q", "--allow-empty", "-m", "a tick"]);
 }
 
-/// A repository: `base` on main, `ours` on a branch from it, `theirs` on main after it, `ours` checked out and main's merge stopped:
-/// the root and the unmerged paths.
+// A repository: `base` on main, `ours` on a branch from it, `theirs` on main after it, `ours` checked out and main's merge stopped:
+// the root and the unmerged paths.
 fn stopped(
     t: &TempDir,
     base: &[(&str, Option<String>)],
@@ -97,9 +97,9 @@ fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
 
-/// 465's own case of 2026-12-01 (merge e24b28c711): T01-T03 ticked before the branches parted, the session's tick of T09 on
-/// staging, the lane's ticks of T04 and T05 on main - both done files stopped. Main's entries are kept as published, T09's after them,
-/// each plan section whole (the hand resolution interleaved T09's headings with T05's), and no archive is made.
+// 465's own case of 2026-12-01 (merge e24b28c711): T01-T03 ticked before the branches parted, the session's tick of T09 on
+// staging, the lane's ticks of T04 and T05 on main - both done files stopped. Main's entries are kept as published, T09's after them,
+// each plan section whole (the hand resolution interleaved T09's headings with T05's), and no archive is made.
 #[test]
 fn two_branches_ticks_in_the_unarchived_done_files_are_united_the_incoming_sides_first() {
     let t = TempDir::new("flat-merge-case");
@@ -142,8 +142,8 @@ fn two_branches_ticks_in_the_unarchived_done_files_are_united_the_incoming_sides
     ok(&root, &["commit", "-q", "--no-edit"]);
 }
 
-/// A new feature's first tick on each branch: both create tasks-done.md (an add/add conflict, no base) - the header once, main's
-/// entry then the stopped side's.
+// A new feature's first tick on each branch: both create tasks-done.md (an add/add conflict, no base) - the header once, main's
+// entry then the stopped side's.
 #[test]
 fn a_done_file_both_sides_created_keeps_one_header() {
     let t = TempDir::new("flat-merge-added");
@@ -159,8 +159,8 @@ fn a_done_file_both_sides_created_keeps_one_header() {
     );
 }
 
-/// A task ticked on both branches (465 T05's case, before an archive): main's copy alone kept, its plan section's lead-in mark
-/// with it; the stopped side's other tick added after.
+// A task ticked on both branches (465 T05's case, before an archive): main's copy alone kept, its plan section's lead-in mark
+// with it; the stopped side's other tick added after.
 #[test]
 fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_entry_alone() {
     let t = TempDir::new("flat-merge-twice");
@@ -205,8 +205,8 @@ fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_entry_alone() {
     assert_eq!(read(&root, PLAN), plan(&["T01", "T04", "T05", "T09"]));
 }
 
-/// The stopped side's change that is not an addition at the end (an older entry edited), and a side that removed the file, are
-/// left to the merge's own resolution: nothing written, the path still unmerged.
+// The stopped side's change that is not an addition at the end (an older entry edited), and a side that removed the file, are
+// left to the merge's own resolution: nothing written, the path still unmerged.
 #[test]
 fn an_older_entry_edited_or_a_removed_file_is_left() {
     let t = TempDir::new("flat-merge-left");
@@ -236,17 +236,17 @@ fn an_older_entry_edited_or_a_removed_file_is_left() {
     );
 }
 
-/// A path is a flat done file only under a named feature: `specs//tasks-done.md` is none.
+// A path is a flat done file only under a named feature: `specs//tasks-done.md` is none.
 #[test]
 fn a_done_file_of_no_feature_is_no_record() {
     assert_eq!(super::record_of(TASKS), Some("tasks-done.md"));
     assert_eq!(super::record_of("specs//tasks-done.md"), None);
 }
 
-/// The merged text's joins: no shared header with no base (the incoming side's last line unended, so a newline is put before
-/// the additions); a stopped side with nothing added (the incoming side's text as it stands); additions opening with the stopped
-/// side's own separator (the incoming side's trailing blank lines dropped for it); and a twice-ticked section after a kept one,
-/// its lead-in mark cut with it.
+// The merged text's joins: no shared header with no base (the incoming side's last line unended, so a newline is put before
+// the additions); a stopped side with nothing added (the incoming side's text as it stands); additions opening with the stopped
+// side's own separator (the incoming side's trailing blank lines dropped for it); and a twice-ticked section after a kept one,
+// its lead-in mark cut with it.
 #[test]
 fn the_merged_text_joins_the_two_sides_each_way() {
     let t = "tasks-done.md";

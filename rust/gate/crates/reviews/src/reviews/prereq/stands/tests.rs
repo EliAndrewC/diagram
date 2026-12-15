@@ -1,4 +1,4 @@
-//! A standing verdict is no round owed (451 T199), on a scratch repository.
+// A standing verdict is no round owed (451 T199), on a scratch repository.
 
 use serde_json::json;
 
@@ -6,8 +6,8 @@ use super::super::super::tests::{put, repo, sheet};
 use super::super::content_key;
 use super::standing;
 
-/// RED FIRST (451 T199): the 2026-11-23 wave's two shapes - hayakawa-magistracy's PASS with one nitpick on an unchanged sheet stands;
-/// ochiba-roundtrip-test's NEEDS-WORK whose error was fixed (in the docs) owes its round on the same unchanged sheet.
+// RED FIRST (451 T199): the 2026-11-23 wave's two shapes - hayakawa-magistracy's PASS with one nitpick on an unchanged sheet stands;
+// ochiba-roundtrip-test's NEEDS-WORK whose error was fixed (in the docs) owes its round on the same unchanged sheet.
 #[test]
 fn a_carried_verdict_with_only_minor_findings_stands_and_a_fixed_error_owes_its_round() {
     let r = repo("stands");

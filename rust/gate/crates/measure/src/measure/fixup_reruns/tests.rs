@@ -1,16 +1,16 @@
-//! `measure fixup-reruns` (468 T251) over a fixture lane log and its attempt logs, each figure worked by hand below.
+// `measure fixup-reruns` (468 T251) over a fixture lane log and its attempt logs, each figure worked by hand below.
 
 use super::{cli, is_ancestor, report};
 use l7r_shared::checks::arbiter::epoch_iso;
 use std::path::Path;
 use std::process::Command;
 
-/// The lane's log: a fix-up before the window (lane-0, not counted); lane-5's fix-up in the window before any runner start (no
-/// build, no repair, no units, no batch line of its own, its re-run never made); lane-1 whole - its reds the fixup line's unit, a
-/// second fixup line's and its owed lines' appended (one twice, another batch's not), its red attempt (15.3 min, and an older
-/// one before it), a red `fixed` line then its green one, a runner build started between them, its re-run on the fixed head (9.8
-/// min); lane-2, next after lane-1, whose first gate goes red in a suite and a crate lane-1 kept, with no fix-up re-run; lane-3, a
-/// batch with no gate yet; lane-4, the last batch, its re-run's log missing and its red attempt with no minutes.
+// The lane's log: a fix-up before the window (lane-0, not counted); lane-5's fix-up in the window before any runner start (no
+// build, no repair, no units, no batch line of its own, its re-run never made); lane-1 whole - its reds the fixup line's unit, a
+// second fixup line's and its owed lines' appended (one twice, another batch's not), its red attempt (15.3 min, and an older
+// one before it), a red `fixed` line then its green one, a runner build started between them, its re-run on the fixed head (9.8
+// min); lane-2, next after lane-1, whose first gate goes red in a suite and a crate lane-1 kept, with no fix-up re-run; lane-3, a
+// batch with no gate yet; lane-4, the last batch, its re-run's log missing and its red attempt with no minutes.
 const LANE: &str = r#"{"utc":"2026-12-05T20:00:00Z","event":"fixup","batch":"lane-0","repair":"r1","units":["old lint"]}
 {"utc":"2026-12-05T22:00:00Z","event":"fixup","batch":"lane-5"}
 {"utc":"2026-12-05T22:01:00Z","event":"start","pid":1,"built":"aaaaaaaaaaaa1"}
@@ -43,12 +43,12 @@ not json
 {"utc":"2026-12-05T22:44:00Z","event":"beside","batch":"lane-4","n":1,"head":"dddd","minutes":2.0,"attempt":"/x/attempts/lane-4.missing.log"}
 "#;
 
-/// lane-1's red attempt: the kept suites' shards there - a.sh's two (100 + 20) and b.sh's one (30): 3 shards, 150 suite-s, longest
-/// 100 - beside c.sh's, which lane-1's re-run ran.
+// lane-1's red attempt: the kept suites' shards there - a.sh's two (100 + 20) and b.sh's one (30): 3 shards, 150 suite-s, longest
+// 100 - beside c.sh's, which lane-1's re-run ran.
 const RED: &str = "hooks-test: ran a.sh.2 100.0s, c.sh 40.0s, b.sh 30.0s, a.sh.3 20.0s\n";
 
-/// lane-1's re-run: a.sh and b.sh kept, 3 green and 1 unchanged, c.sh's two shards run (64.4 + 1.0); cover kept on rust/gate and run
-/// on 34 of 36 (one unchanged), its builds 139.3 + 143.5, its tests 65.1, the step 418.6; lint run on 2.
+// lane-1's re-run: a.sh and b.sh kept, 3 green and 1 unchanged, c.sh's two shards run (64.4 + 1.0); cover kept on rust/gate and run
+// on 34 of 36 (one unchanged), its builds 139.3 + 143.5, its tests 65.1, the step 418.6; lint run on 2.
 const RERUN: &str = "\u{1b}[1m== hooks-test ==\u{1b}[0m
 hooks-test: a.sh kept across fix-up ffffffffff - green at attempt lane-1-1 (key 1), not run again
 hooks-test: b.sh kept across fix-up ffffffffff - green at attempt lane-1-1 (key 2), not run again
@@ -64,13 +64,13 @@ rust-checks: cover clean on 36 crate(s)
 \u{1b}[1m== static: rust cover ==\u{1b}[0m green 418.6 s
 ";
 
-/// lane-2's first gate: red in a.sh (kept by lane-1) and d.sh (not), and in cover on rust/gate (kept) and lint on rust/x (not).
+// lane-2's first gate: red in a.sh (kept by lane-1) and d.sh (not), and in cover on rust/gate (kept) and lint on rust/x (not).
 const NEXT_RED: &str = "\u{1b}[1mhooks-test FAILED: a.sh d.sh\u{1b}[0m
 rust-checks: cover FAILED on rust/gate
 rust-checks: lint FAILED on rust/x
 ";
 
-/// The fixture written under `dir`: the log and the attempts (lane-3's re-run log and lane-4's first gate green, its log empty).
+// The fixture written under `dir`: the log and the attempts (lane-3's re-run log and lane-4's first gate green, its log empty).
 fn lane(dir: &Path) {
     let at = dir.join("attempts");
     std::fs::create_dir_all(&at).unwrap();
@@ -89,7 +89,7 @@ fn lane(dir: &Path) {
     }
 }
 
-/// The runner build bbbbbbbbbb holds T203 and not T222; any other git cannot say.
+// The runner build bbbbbbbbbb holds T203 and not T222; any other git cannot say.
 fn holds(commit: &str, built: &str) -> Option<bool> {
     (built == "bbbbbbbbbbbb2").then_some(commit == "40713d3ab9")
 }
@@ -149,7 +149,7 @@ lane-4  repair r12  fixed dddd
     assert!(got.contains(said), "{got}");
 }
 
-/// `git -C dir <args>` with a fixed author, its stdout.
+// `git -C dir <args>` with a fixed author, its stdout.
 fn git(dir: &Path, args: &[&str]) -> String {
     let out = Command::new("git")
         .arg("-C")
@@ -228,7 +228,7 @@ fn the_door() {
     assert!(out.ends_with(tail), "{out}");
 }
 
-/// A next batch with no gate on the log yet is said so, its log never read; one with a gate is read through `attempt`.
+// A next batch with no gate on the log yet is said so, its log never read; one with a gate is read through `attempt`.
 #[test]
 fn the_next_gate_without_a_log_is_said_so() {
     let mut b = super::Batch {

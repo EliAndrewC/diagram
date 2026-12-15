@@ -1,5 +1,5 @@
-//! The embedder as a program (feature 449 T138): a stand-in launcher speaking `l7r-embed serve`'s protocol, its behavior chosen by the
-//! cache folder's name it is handed.
+// The embedder as a program (feature 449 T138): a stand-in launcher speaking `l7r-embed serve`'s protocol, its behavior chosen by the
+// cache folder's name it is handed.
 
 use std::path::{Path, PathBuf};
 
@@ -7,9 +7,9 @@ use l7r_shared::tempdir::TempDir;
 
 use super::{Embed, Program};
 
-/// The stand-in embedder: `ready`, then for each line of texts a vector `[length, 0.5]` a text, or the failure its cache path's name asks
-/// for. A shell script, not Python (feature 449 T167: the test starts it seven times, and seven Python starts took 154 ms against
-/// FR-008's tenth of a second); a text's length is read from the JSON line, 1 to 3 characters, as the test's texts are.
+// The stand-in embedder: `ready`, then for each line of texts a vector `[length, 0.5]` a text, or the failure its cache path's name asks
+// for. A shell script, not Python (feature 449 T167: the test starts it seven times, and seven Python starts took 154 ms against
+// FR-008's tenth of a second); a text's length is read from the JSON line, 1 to 3 characters, as the test's texts are.
 const FAKE: &str = r#"#!/bin/sh
 mode=${4##*/}
 [ "$mode" = noready ] && exit 3

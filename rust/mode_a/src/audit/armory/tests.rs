@@ -1,10 +1,10 @@
-//! The armory site's tests (feature 449 T303): small yards drawing each site, and the pool's five magistracies - each read as the pool
-//! sweep reads it ([`crate::sweep::sheet`]): a hand sheet as tracked, a declared generated exception composed in process from its
-//! tracked `<map>.compound.json`, never read from its svg on disk, which git ignores and a tree that never drew it lacks (feature 451
-//! T159: a fresh worktree's run failed `NotFound` on the two generated sheets, observed 2026-11-22 and 2026-11-26).
-//!
-//! Research:
-//!     the armory site's test yards - NONE: test sheets, deciding nothing about a building
+// The armory site's tests (feature 449 T303): small yards drawing each site, and the pool's five magistracies - each read as the pool
+// sweep reads it ([`crate::sweep::sheet`]): a hand sheet as tracked, a declared generated exception composed in process from its
+// tracked `<map>.compound.json`, never read from its svg on disk, which git ignores and a tree that never drew it lacks (feature 451
+// T159: a fresh worktree's run failed `NotFound` on the two generated sheets, observed 2026-11-22 and 2026-11-26).
+//
+// Research:
+//     the armory site's test yards - NONE: test sheets, deciding nothing about a building
 
 use std::path::{Path, PathBuf};
 
@@ -18,8 +18,8 @@ fn tree() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// A two-court yard: the divider at y 150, the main gate's posts on the south wall about (200, 280), the office hall in the outer court;
-/// `gate` the gatehouse (the passage runs through it for a range), `armory` the armory's rect.
+// A two-court yard: the divider at y 150, the main gate's posts on the south wall about (200, 280), the office hall in the outer court;
+// `gate` the gatehouse (the passage runs through it for a range), `armory` the armory's rect.
 fn yard(gate: &str, armory: &str) -> String {
     format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
@@ -37,14 +37,14 @@ const RANGE: &str =
     r##"<rect x="150" y="268" width="100" height="24" fill="#8C6F3E" data-kind="gatehouse"/>"##;
 const ONE_BAY: &str =
     r##"<rect x="260" y="250" width="60" height="24" fill="#8C6F3E" data-kind="gatehouse"/>"##;
-/// Ubame's form: the range's two rooms either side of an open passage, the armory the west one, its east end at the west post.
+// Ubame's form: the range's two rooms either side of an open passage, the armory the west one, its east end at the west post.
 const SPLIT_RANGE: &str =
     r##"<rect x="220" y="268" width="80" height="24" fill="#8C6F3E" data-kind="gatehouse"/>"##;
 const SPLIT_ARMORY: &str =
     r##"<rect x="150" y="268" width="36" height="24" fill="#8C6F3E" data-kind="armory"/>"##;
 const IN_HALL: &str =
     r##"<rect x="100" y="180" width="42" height="30" fill="#DDB87A" data-kind="armory"/>"##;
-/// The hall's east end bay (449 T367).
+// The hall's east end bay (449 T367).
 const IN_HALL_EAST: &str =
     r##"<rect x="258" y="180" width="42" height="30" fill="#DDB87A" data-kind="armory"/>"##;
 const IN_RANGE: &str =
@@ -54,9 +54,9 @@ const STORE_OUTER: &str =
 const STORE_INNER: &str =
     r##"<rect x="40" y="60" width="54" height="36" fill="#DDB87A" data-kind="armory"/>"##;
 
-/// The sites a sheet offers, in the roll's order (the round arbiter's ask:armory-store-ubame, route (a)): the gate range only where the
-/// main gate is drawn as one; on that order every pool sheet keeps the site 449 T276 rolled it under the two-way roll - Ubame the gate
-/// range, Hayakawa the hall, the three one-bay sheets the hall (measured 2026-11-22 against Python's `random`).
+// The sites a sheet offers, in the roll's order (the round arbiter's ask:armory-store-ubame, route (a)): the gate range only where the
+// main gate is drawn as one; on that order every pool sheet keeps the site 449 T276 rolled it under the two-way roll - Ubame the gate
+// range, Hayakawa the hall, the three one-bay sheets the hall (measured 2026-11-22 against Python's `random`).
 #[test]
 fn the_sites_and_the_pool_sheets_rolls() {
     assert_eq!(sites(true), [GATE_RANGE, HALL, STORE]);
@@ -77,7 +77,7 @@ fn the_sites_and_the_pool_sheets_rolls() {
     assert_eq!(stem("pool/x/ubame-magistracy.svg"), "ubame-magistracy");
 }
 
-/// Every pool magistracy draws its armory where its seed rolls it, its gate read as its notes record it, and passes the check.
+// Every pool magistracy draws its armory where its seed rolls it, its gate read as its notes record it, and passes the check.
 #[test]
 fn every_pool_magistracy_draws_its_armory_where_its_seed_rolls_it() {
     let tree = tree();
@@ -111,8 +111,8 @@ fn every_pool_magistracy_draws_its_armory_where_its_seed_rolls_it() {
     }
 }
 
-/// The pool test goes red on a generated sheet whose armory is placed off its roll: the county example's spec with the armory moved
-/// to the hall's east end, composed as the pool's is, reads east where its seed rolls west, and the check refuses it (451 T159).
+// The pool test goes red on a generated sheet whose armory is placed off its roll: the county example's spec with the armory moved
+// to the hall's east end, composed as the pool's is, reads east where its seed rolls west, and the check refuses it (451 T159).
 #[test]
 fn a_generated_sheet_with_its_armory_off_its_roll_is_refused() {
     let tree = tree();
@@ -136,7 +136,7 @@ fn a_generated_sheet_with_its_armory_off_its_roll_is_refused() {
     assert!(found[0].contains("rolls \"west\""), "{found:?}");
 }
 
-/// The three sites read off a sheet, and the check passing each where the seed rolls it.
+// The three sites read off a sheet, and the check passing each where the seed rolls it.
 #[test]
 fn each_site_passes_where_its_seed_rolls_it() {
     let plan = |g, a| parse_svg(&yard(g, a)).unwrap();
@@ -168,7 +168,7 @@ fn each_site_passes_where_its_seed_rolls_it() {
     assert!(armory_site(&plan(ONE_BAY, ""), "b", None).is_empty());
 }
 
-/// The check refuses an armory off its roll and a form that does not name its site; a store of its own stands where the sheet draws it.
+// The check refuses an armory off its roll and a form that does not name its site; a store of its own stands where the sheet draws it.
 #[test]
 fn an_armory_off_its_roll_or_its_form_is_refused() {
     let plan = |g, a| parse_svg(&yard(g, a)).unwrap();
@@ -182,10 +182,10 @@ fn an_armory_off_its_roll_or_its_form_is_refused() {
     assert!(armory_site(&plan(ONE_BAY, STORE_INNER), "b", Some(STORE_FORM)).is_empty());
 }
 
-/// The hall's end bay is a second roll (449 T367; 0123: the armory's side varied across county offices - Pingyao's west end bay,
-/// Jiexiu's both, Neixiang's on the left, Wuyang's to the right of its hall, Zhenping's east and west stores), keyed
-/// `<sheet>:armory end bay` among west and east in that order, read only where the site is the hall: the pool's four hall-bay sheets
-/// roll county and Ochiba west, Hayakawa and the round trip east (measured 2026-11-23 against Python's `random`).
+// The hall's end bay is a second roll (449 T367; 0123: the armory's side varied across county offices - Pingyao's west end bay,
+// Jiexiu's both, Neixiang's on the left, Wuyang's to the right of its hall, Zhenping's east and west stores), keyed
+// `<sheet>:armory end bay` among west and east in that order, read only where the site is the hall: the pool's four hall-bay sheets
+// roll county and Ochiba west, Hayakawa and the round trip east (measured 2026-11-23 against Python's `random`).
 #[test]
 fn the_end_bay_is_rolled_from_the_seed() {
     assert_eq!(end_bays(), [WEST, EAST]);
@@ -201,8 +201,8 @@ fn the_end_bay_is_rolled_from_the_seed() {
     }
 }
 
-/// An armory in the hall's other end bay is refused, the refusal naming the roll and the fix; one in its rolled end bay passes, and
-/// an armory elsewhere has no end bay.
+// An armory in the hall's other end bay is refused, the refusal naming the roll and the fix; one in its rolled end bay passes, and
+// an armory elsewhere has no end bay.
 #[test]
 fn an_armory_in_the_other_end_bay_is_refused() {
     let plan = |g, a| parse_svg(&yard(g, a)).unwrap();
@@ -224,7 +224,7 @@ fn an_armory_in_the_other_end_bay_is_refused() {
     assert!(east[0].contains("rolls \"west\""), "{east:?}");
 }
 
-/// A gate in a north-south wall: the range's two rooms stand north and south of its passage, across the passage's line.
+// A gate in a north-south wall: the range's two rooms stand north and south of its passage, across the passage's line.
 #[test]
 fn a_range_in_a_north_south_wall_flanks_its_passage() {
     let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">

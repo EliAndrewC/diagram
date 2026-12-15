@@ -1,5 +1,5 @@
-//! An unresolved merge conflict committed (feature 241; feature 449 T067, from `hm_conflict.py`): the guard's one detector, over every
-//! tracked file, for the gate and the push. The history here is never rewritten, so a conflict that lands is only fixed by a commit.
+// An unresolved merge conflict committed (feature 241; feature 449 T067, from `hm_conflict.py`): the guard's one detector, over every
+// tracked file, for the gate and the push. The history here is never rewritten, so a conflict that lands is only fixed by a commit.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -10,19 +10,19 @@ use l7r_shared::guards::conflict_marker_hooks::{
 
 use super::{git_z, scratch, Outcome};
 
-/// The name its runs are recorded under in the `usage_log`.
+// The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "conflict-markers";
 
 fn tracked(root: &Path) -> Vec<String> {
     git_z(root, &["ls-files", "-z"]).unwrap_or_default()
 }
 
-/// Does this tracked file carry a conflict? Unreadable as text - binary, a directory, gone - is no.
+// Does this tracked file carry a conflict? Unreadable as text - binary, a directory, gone - is no.
 fn carries(path: &Path) -> bool {
     std::fs::read_to_string(path).is_ok_and(|text| has_conflict(&text))
 }
 
-/// Every tracked file carrying a conflict, read on several threads: this runs at every push.
+// Every tracked file carrying a conflict, read on several threads: this runs at every push.
 fn scan(root: &Path, files: &[String]) -> Vec<String> {
     let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let check = |part: &[String]| -> Vec<String> {
@@ -46,7 +46,7 @@ fn scan(root: &Path, files: &[String]) -> Vec<String> {
     found
 }
 
-/// The file-level exemption's declarer among a file's first lines, if any.
+// The file-level exemption's declarer among a file's first lines, if any.
 fn declared(path: &Path) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     text.lines().take(HEAD_LINES).find_map(exemption_reason)
@@ -103,7 +103,7 @@ fn tracked_check(root: &str) -> Outcome {
     Outcome::refuse(format!("\nCONFLICT MARKERS IN TRACKED FILES - a merge was committed unresolved:\n{listed}\nResolve each and commit the resolution. The history here is never rewritten, so these cannot be\namended away - the fix is a commit on top. A file that must SHOW a triple says so with\n`{EXEMPT} <reason>` in its first {HEAD_LINES} lines (feature 241).\n\n"))
 }
 
-/// (a name, the text, is it a conflict): the markers are built here, so this file carries no triple of its own.
+// (a name, the text, is it a conflict): the markers are built here, so this file carries no triple of its own.
 fn cases() -> Vec<(&'static str, String, bool)> {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
     let triple = format!("{open} HEAD\nmine\n{mid}\ntheirs\n{close} other\n");
@@ -167,7 +167,7 @@ fn cases() -> Vec<(&'static str, String, bool)> {
     ]
 }
 
-/// The rows whose verdict is not what they say.
+// The rows whose verdict is not what they say.
 fn wrong_cases<'a>(rows: &'a [(&'a str, String, bool)]) -> Vec<&'a str> {
     rows.iter()
         .filter(|(_, text, want)| has_conflict(text) != *want)
@@ -175,10 +175,10 @@ fn wrong_cases<'a>(rows: &'a [(&'a str, String, bool)]) -> Vec<&'a str> {
         .collect()
 }
 
-/// (the command, where it runs, does it stage a conflict, a name).
+// (the command, where it runs, does it stage a conflict, a name).
 type Shape = (String, String, bool, &'static str);
 
-/// The command half: the recorded incident's own shape, which the first implementation missed.
+// The command half: the recorded incident's own shape, which the first implementation missed.
 fn shapes(at: &str) -> Vec<Shape> {
     vec![
         (
@@ -248,7 +248,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// `l7r-gate check conflict --selftest | --tracked [ROOT] | --list [ROOT]`.
+// `l7r-gate check conflict --selftest | --tracked [ROOT] | --list [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let root = args.get(1).map_or(".", String::as_str);
     match args.first().map(String::as_str) {

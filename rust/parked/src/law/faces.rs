@@ -1,15 +1,15 @@
-//! The faces of the lane web (feature 444 T30): the treads noded where they cross and where an end stands on another tread, the
-//! dangling legs pruned, and each bounded face traced round its edges; a face whose mean width (twice its area over its
-//! perimeter) is under a needle's is a NEEDLE OF GRASS, the same way drawn twice round nothing (`law/meet.py` `needle_loops`,
-//! `web_lines`, `web_faces` and `is_needle`, which polygonize shapely's noded union).
-//!
-//! A face with a lane loop standing free inside it keeps that loop's ground: the face's mean width is read from its outer ring,
-//! which reads a holed face wider than shapely's polygon does, never thinner - so no needle is found here that shapely would not.
-//!
-//! Research:
-//!     no sliver between the tree's lanes - research/questions/0081-village-lanes.drawing.html: two paths side by side are drawn as one (no needle, `needle_loops`)
-//!     a needle of grass - GUESS: no source could speak to it, a value of ours (homes H39); a face of the web under 20 ft of mean width
-//!     its salts, guards and sentinels - NONE: they decide nothing about the place - 1 (a noding speck's perimeter); 1e-6 (an end standing on a tread)
+// The faces of the lane web (feature 444 T30): the treads noded where they cross and where an end stands on another tread, the
+// dangling legs pruned, and each bounded face traced round its edges; a face whose mean width (twice its area over its
+// perimeter) is under a needle's is a NEEDLE OF GRASS, the same way drawn twice round nothing (`law/meet.py` `needle_loops`,
+// `web_lines`, `web_faces` and `is_needle`, which polygonize shapely's noded union).
+//
+// A face with a lane loop standing free inside it keeps that loop's ground: the face's mean width is read from its outer ring,
+// which reads a holed face wider than shapely's polygon does, never thinner - so no needle is found here that shapely would not.
+//
+// Research:
+//     no sliver between the tree's lanes - research/questions/0081-village-lanes.drawing.html: two paths side by side are drawn as one (no needle, `needle_loops`)
+//     a needle of grass - GUESS: no source could speak to it, a value of ours (homes H39); a face of the web under 20 ft of mean width
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 1 (a noding speck's perimeter); 1e-6 (an end standing on a tread)
 #![expect(
     clippy::cast_possible_truncation,
     reason = "vertex keys of tenths of a micron"
@@ -24,26 +24,26 @@ use crate::field::geom::{dist, seg_dist};
 use crate::ways::route::length;
 use crate::ways::track::{seg_intersect, segments_cross, Box4};
 
-/// A needle's mean width, and the perimeter under which a face is a noding speck (ft).
-///
-/// Research:
-///     a needle of grass - GUESS: no source could speak to it, a value of ours (homes H39); under 20 ft of mean width
-///     a noding speck - NONE: three lanes meeting at one point, noded a hair apart - 1 ft of perimeter
+// A needle's mean width, and the perimeter under which a face is a noding speck (ft).
+//
+// Research:
+//     a needle of grass - GUESS: no source could speak to it, a value of ours (homes H39); under 20 ft of mean width
+//     a noding speck - NONE: three lanes meeting at one point, noded a hair apart - 1 ft of perimeter
 pub const NEEDLE: (f64, f64) = (20.0, 1.0);
 
-/// A face of the web: its ring, its area and its perimeter.
+// A face of the web: its ring, its area and its perimeter.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Face {
-    /// Its ring.
+    // Its ring.
     pub ring: Vec<Pt>,
-    /// Its area.
+    // Its area.
     pub area: f64,
-    /// Its perimeter.
+    // Its perimeter.
     pub perimeter: f64,
 }
 
 impl Face {
-    /// Is the face a needle: past a noding speck, its mean width under a needle's?
+    // Is the face a needle: past a noding speck, its mean width under a needle's?
     #[must_use]
     pub fn is_needle(&self) -> bool {
         !(self.perimeter < NEEDLE.1 || 2.0 * self.area / self.perimeter >= NEEDLE.0)
@@ -54,9 +54,9 @@ fn key(p: Pt) -> (i64, i64) {
     ((p.0 * 1e7).round() as i64, (p.1 * 1e7).round() as i64)
 }
 
-/// Each segment's cuts, as fractions along it: its two ends, where another crosses it, and where another's end stands on it. Asked
-/// `near`, each segment only of the segments whose boxes meet its own (a crossing, or an end within 1e-6, lies in both boxes);
-/// else of every other - the walk of every pair was the stage's superlinear work (the work-budget audit at T30's landing).
+// Each segment's cuts, as fractions along it: its two ends, where another crosses it, and where another's end stands on it. Asked
+// `near`, each segment only of the segments whose boxes meet its own (a crossing, or an end within 1e-6, lies in both boxes);
+// else of every other - the walk of every pair was the stage's superlinear work (the work-budget audit at T30's landing).
 #[must_use]
 pub fn cuts_of(segs: &[(Pt, Pt)], near: bool, tests: &mut Counts) -> Vec<Vec<f64>> {
     let mut cuts: Vec<Vec<f64>> = vec![vec![0.0, 1.0]; segs.len()];
@@ -92,7 +92,7 @@ pub fn cuts_of(segs: &[(Pt, Pt)], near: bool, tests: &mut Counts) -> Vec<Vec<f64
     cuts
 }
 
-/// The bounded faces of the treads `ways` (each of two points or more and a foot long or more), noded where they cross.
+// The bounded faces of the treads `ways` (each of two points or more and a foot long or more), noded where they cross.
 #[must_use]
 pub fn web_faces(ways: &[Vec<Pt>], tests: &mut Counts) -> Vec<Face> {
     let lines: Vec<&Vec<Pt>> = ways
@@ -135,7 +135,7 @@ pub fn web_faces(ways: &[Vec<Pt>], tests: &mut Counts) -> Vec<Face> {
     faces_of(&verts, edges)
 }
 
-/// The bounded faces of the planar graph: its dangling legs pruned, then each face traced with its interior on the left.
+// The bounded faces of the planar graph: its dangling legs pruned, then each face traced with its interior on the left.
 fn faces_of(verts: &[Pt], mut edges: Vec<(usize, usize)>) -> Vec<Face> {
     loop {
         let mut degree = vec![0usize; verts.len()];
@@ -192,7 +192,7 @@ fn faces_of(verts: &[Pt], mut edges: Vec<(usize, usize)>) -> Vec<Face> {
     faces
 }
 
-/// How many faces of the web are needles of grass.
+// How many faces of the web are needles of grass.
 #[must_use]
 pub fn needles(ways: &[Vec<Pt>], tests: &mut Counts) -> usize {
     web_faces(ways, tests)

@@ -1,4 +1,4 @@
-//! 468 T265: a fix-up hunk `staging` already holds at its place, read from the three texts and from a repository.
+// 468 T265: a fix-up hunk `staging` already holds at its place, read from the three texts and from a repository.
 
 use std::path::Path;
 
@@ -6,12 +6,12 @@ use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
 use super::{at, hunks, narrowed, unheld, whole, Hunk};
 
-/// Lines `a..=b` numbered, one a line.
+// Lines `a..=b` numbered, one a line.
 fn lines(a: usize, b: usize) -> String {
     (a..=b).map(|i| i.to_string() + "\n").collect()
 }
 
-/// The hunks of `a` to `b`, as `git diff -U0` reads them (in a scratch repository's object store).
+// The hunks of `a` to `b`, as `git diff -U0` reads them (in a scratch repository's object store).
 fn diff(a: &str, b: &str) -> Vec<Hunk> {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-carry-stands-diff");
     let p = dir.path();
@@ -32,7 +32,7 @@ fn diff(a: &str, b: &str) -> Vec<Hunk> {
     hunks(&String::from_utf8_lossy(&out.stdout))
 }
 
-/// [`unheld`] over the three texts, each side's hunks from git.
+// [`unheld`] over the three texts, each side's hunks from git.
 fn left(base: &str, tip: &str, fix: &str) -> Option<String> {
     unheld(base, tip, fix, &diff(base, fix), &diff(base, tip), false)
 }
@@ -70,7 +70,7 @@ fn a_base_gap_is_placed_before_or_after_the_other_side_s_lines_there() {
     assert_eq!(at(10, &by, false), 13);
 }
 
-/// Lane-224's shape: the tip laid the fix-up's test before the base's last line, the fix-up after it - held, turned back.
+// Lane-224's shape: the tip laid the fix-up's test before the base's last line, the fix-up after it - held, turned back.
 #[test]
 fn an_insertion_the_tip_holds_beside_its_place_is_turned_back() {
     let base = "fn a() {\n    x;\n}\n";
@@ -116,7 +116,7 @@ fn a_replacement_is_held_only_where_the_tip_no_longer_holds_what_it_removes() {
     assert_eq!(left(&base, &tip, &fix), None);
 }
 
-/// Several hunks, only the held one turned back, the others' lines kept as the fix-up has them.
+// Several hunks, only the held one turned back, the others' lines kept as the fix-up has them.
 #[test]
 fn only_the_held_hunk_is_turned_back() {
     let base = lines(1, 30);
@@ -131,8 +131,8 @@ fn only_the_held_hunk_is_turned_back() {
     assert_eq!(left(&base, &tip, &fix), Some(want));
 }
 
-/// A repository with `f.txt` at `base` and `g.txt`, `staging` writing `tip` over it, and a fix-up on the base writing `fix`, adding
-/// `new.txt` and deleting `g.txt`: the repository, staging's tip and the fix-up.
+// A repository with `f.txt` at `base` and `g.txt`, `staging` writing `tip` over it, and a fix-up on the base writing `fix`, adding
+// `new.txt` and deleting `g.txt`: the repository, staging's tip and the fix-up.
 fn world(
     tag: &str,
     base: &str,
@@ -185,15 +185,15 @@ fn a_delta_is_narrowed_by_its_held_hunks_into_a_commit_on_its_parent() {
     );
 }
 
-/// [`unheld`] over the three texts of a Rust file (468 T270).
+// [`unheld`] over the three texts of a Rust file (468 T270).
 fn left_rs(base: &str, tip: &str, fix: &str) -> Option<String> {
     unheld(base, tip, fix, &diff(base, fix), &diff(base, tip), true)
 }
 
-/// 468 T270: in a Rust file, whole items the tip laid anywhere - 4 base lines off and further - are turned back.
+// 468 T270: in a Rust file, whole items the tip laid anywhere - 4 base lines off and further - are turned back.
 #[test]
 fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
-    let item = "\n/// t's doc\n#[test]\nfn t() {\n    y;\n}\n";
+    let item = "\n// t's doc\n#[test]\nfn t() {\n    y;\n}\n";
     let base = format!("{}fn a() {{\n    x;\n}}\n", lines(1, 20));
     let fix = format!("{base}{item}");
     // laid 4 base lines above the fix-up's place (just past NEAR), and at the top
@@ -215,8 +215,8 @@ fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
     assert_eq!(left_rs(&base, &tip, &fix), None);
 }
 
-/// 468 T272: a hunk inserting several whole items, of which the tip holds only some anywhere, is split by item - each held item
-/// turned back, the rest carried.
+// 468 T272: a hunk inserting several whole items, of which the tip holds only some anywhere, is split by item - each held item
+// turned back, the rest carried.
 #[test]
 fn a_hunk_s_whole_items_the_tip_holds_are_turned_back_one_by_one() {
     let (t, u) = (

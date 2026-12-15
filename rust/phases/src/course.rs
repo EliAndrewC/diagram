@@ -1,8 +1,8 @@
-//! The brook as the map draws it (feature 444 T26 D2): its course with every bend rounded on an arc, laid once by the stage that
-//! lays the brook (the field); a channel that leaves or joins it starts or ends on that drawn course.
-//!
-//! Research:
-//!     the brook as drawn - NONE: the course's geometry; each rule's claim is at the unit that keeps it
+// The brook as the map draws it (feature 444 T26 D2): its course with every bend rounded on an arc, laid once by the stage that
+// lays the brook (the field); a channel that leaves or joins it starts or ends on that drawn course.
+//
+// Research:
+//     the brook as drawn - NONE: the course's geometry; each rule's claim is at the unit that keeps it
 
 #![expect(
     clippy::many_single_char_names,
@@ -12,38 +12,38 @@
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// A bend's radius, in drawn widths of the course.
-///
-/// Research:
-///     the brook's bend - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "About 2.5 channel widths in radius"
+// A bend's radius, in drawn widths of the course.
+//
+// Research:
+//     the brook's bend - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "About 2.5 channel widths in radius"
 pub const BEND_WIDTHS: f64 = 2.5;
-/// The least turn a bend is rounded at (degrees): a gentler one shows no elbow.
-///
-/// Research:
-///     turn left sharp - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a turn under 8 deg is not rounded
+// The least turn a bend is rounded at (degrees): a gentler one shows no elbow.
+//
+// Research:
+//     turn left sharp - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a turn under 8 deg is not rounded
 pub const MIN_TURN_DEG: f64 = 8.0;
-/// The most of either straight leg a bend's radius takes.
-///
-/// Research:
-///     the bend's cap - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "A bend's radius is capped at 35% of the straight run on either side"
+// The most of either straight leg a bend's radius takes.
+//
+// Research:
+//     the bend's cap - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "A bend's radius is capped at 35% of the straight run on either side"
 pub const LEG_CAP: f64 = 0.35;
-/// The most of either leg a bend's tangent run takes, so two neighboring bends leave a straight between them.
-///
-/// Research:
-///     neighboring bends apart - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "Two neighboring bends never swallow the straight between them" - the page's 35% kept on the tangent run too, so neighbors leave at least 30% of a leg straight
+// The most of either leg a bend's tangent run takes, so two neighboring bends leave a straight between them.
+//
+// Research:
+//     neighboring bends apart - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "Two neighboring bends never swallow the straight between them" - the page's 35% kept on the tangent run too, so neighbors leave at least 30% of a leg straight
 pub const TANGENT_CAP: f64 = LEG_CAP;
-/// How near a channel's end lies to a vertex of the course to be its offtake there (feet).
-///
-/// Research:
-///     an offtake on the course - NONE: a tolerance, a foot
+// How near a channel's end lies to a vertex of the course to be its offtake there (feet).
+//
+// Research:
+//     an offtake on the course - NONE: a tolerance, a foot
 pub const ON_COURSE: f64 = 1.0;
-/// The points a bend's arc is drawn with past its first.
-///
-/// Research:
-///     the bend's samples - NONE: drawing resolution, six steps a bend
+// The points a bend's arc is drawn with past its first.
+//
+// Research:
+//     the bend's samples - NONE: drawing resolution, six steps a bend
 pub const BEND_STEPS: u32 = 6;
 
-/// The turn at interior vertex `i` of `pts`, in degrees (0 straight on), or None at a repeated vertex.
+// The turn at interior vertex `i` of `pts`, in degrees (0 straight on), or None at a repeated vertex.
 fn turn(pts: &[Pt], i: usize) -> Option<f64> {
     let (p0, p1, p2) = (pts[i - 1], pts[i], pts[i + 1]);
     let (v0, v1) = ((p0.0 - p1.0, p0.1 - p1.1), (p2.0 - p1.0, p2.1 - p1.1));
@@ -55,8 +55,8 @@ fn turn(pts: &[Pt], i: usize) -> Option<f64> {
     Some(180.0 - cos.acos().to_degrees())
 }
 
-/// The arc rounding the bend at `p1` between legs from `p0` and to `p2`, turning `deg`, its radius `r` capped by the legs
-/// (`LEG_CAP`, `TANGENT_CAP`): from the tangent point on the leg before to the one on the leg after, `BEND_STEPS` steps.
+// The arc rounding the bend at `p1` between legs from `p0` and to `p2`, turning `deg`, its radius `r` capped by the legs
+// (`LEG_CAP`, `TANGENT_CAP`): from the tangent point on the leg before to the one on the leg after, `BEND_STEPS` steps.
 fn arc(p0: Pt, p1: Pt, p2: Pt, deg: f64, r: f64) -> Vec<Pt> {
     let (l0, l1) = (dist(p0, p1), dist(p1, p2));
     let half = (deg / 2.0).to_radians();
@@ -90,13 +90,13 @@ fn arc(p0: Pt, p1: Pt, p2: Pt, deg: f64, r: f64) -> Vec<Pt> {
         .collect()
 }
 
-/// The brook as drawn: every interior bend of at least `MIN_TURN_DEG` rounded on an arc of `BEND_WIDTHS` drawn widths `w`, capped
-/// by its legs - but a vertex within `ON_COURSE` of a point of `held` (a race's offtake) left as it is. `tests` counts the bends
-/// asked and the points written.
-///
-/// Research:
-///     an earthen channel bends on a sweep - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every interior corner of 8 degrees or more filleted at about 2.5 widths, a gentler one left
-///     the main channel not rounded at an offtake - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "Where a branch leaves, the main channel is not rounded"
+// The brook as drawn: every interior bend of at least `MIN_TURN_DEG` rounded on an arc of `BEND_WIDTHS` drawn widths `w`, capped
+// by its legs - but a vertex within `ON_COURSE` of a point of `held` (a race's offtake) left as it is. `tests` counts the bends
+// asked and the points written.
+//
+// Research:
+//     an earthen channel bends on a sweep - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every interior corner of 8 degrees or more filleted at about 2.5 widths, a gentler one left
+//     the main channel not rounded at an offtake - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "Where a branch leaves, the main channel is not rounded"
 #[must_use]
 pub fn drawn(course: &[Pt], w: f64, held: &[Pt], tests: &mut u64) -> Vec<Pt> {
     if course.len() < 3 {
@@ -124,11 +124,11 @@ pub fn drawn(course: &[Pt], w: f64, held: &[Pt], tests: &mut u64) -> Vec<Pt> {
     out
 }
 
-/// Where a channel leaving or joining the course at `q` meets it as drawn: the nearest point of `drawn` (each segment asked once,
-/// counted in `tests`).
-///
-/// Research:
-///     a junction on the drawn course - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "a meeting is a junction when either channel's end lies inside the other's drawn width"
+// Where a channel leaving or joining the course at `q` meets it as drawn: the nearest point of `drawn` (each segment asked once,
+// counted in `tests`).
+//
+// Research:
+//     a junction on the drawn course - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "a meeting is a junction when either channel's end lies inside the other's drawn width"
 #[must_use]
 pub fn mouth(q: Pt, drawn: &[Pt], tests: &mut u64) -> Pt {
     *tests += drawn.len() as u64;

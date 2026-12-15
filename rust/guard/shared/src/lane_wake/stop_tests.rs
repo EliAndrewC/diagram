@@ -1,5 +1,5 @@
-//! The pool-idle Stop's lane and hold rules read the lane's log and the pool's log ONCE a Stop (470 T141): the owed dispatch, the
-//! heartbeat's stall, what the lane holds and the standing hold each asked of one reading, where each parsed both logs again.
+// The pool-idle Stop's lane and hold rules read the lane's log and the pool's log ONCE a Stop (470 T141): the owed dispatch, the
+// heartbeat's stall, what the lane holds and the standing hold each asked of one reading, where each parsed both logs again.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,7 +17,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// The parses of the file named `name` on this thread since the last [`clear`].
+// The parses of the file named `name` on this thread since the last [`clear`].
 fn parsed(name: &str) -> usize {
     PARSED.with_borrow(|p| {
         p.iter()
@@ -30,8 +30,8 @@ fn clear() {
     PARSED.with_borrow_mut(Vec::clear);
 }
 
-/// A checkout of the develop branch layout (476 T08), its registry naming the coordinator's tree, whose `origin/main` stood still past the ceiling with `develop` ahead, an open batch, a hand-in on the pool's log
-/// and a standing hold: every reading of the Stop's lane and hold rules runs. Returns the common directory and the Stop's time.
+// A checkout of the develop branch layout (476 T08), its registry naming the coordinator's tree, whose `origin/main` stood still past the ceiling with `develop` ahead, an open batch, a hand-in on the pool's log
+// and a standing hold: every reading of the Stop's lane and hold rules runs. Returns the common directory and the Stop's time.
 fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
@@ -92,8 +92,8 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
 }
 
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: the Stop's reading forms the batches once and parses only the lines its rules read
-/// 477 T356: the waiting hand-ins are assembled over the reading's own batches, not formed again (`lane_log::batches` was formed
-/// twice a Stop, once by the reading and once inside `waiting_unasked`).
+// 477 T356: the waiting hand-ins are assembled over the reading's own batches, not formed again (`lane_log::batches` was formed
+// twice a Stop, once by the reading and once inside `waiting_unasked`).
 #[test]
 fn a_stop_forms_the_lane_batches_once() {
     let t = TempDir::new("lane-stop-forms");
@@ -106,9 +106,9 @@ fn a_stop_forms_the_lane_batches_once() {
     assert_eq!(crate::lane_log::FORMED.get(), 1);
 }
 
-/// 477 T356: a reading whose whole logs no rule asked for parses only the lines its lane and hold rules can read - a line naming a
-/// batch, a commit list or the heartbeat in the lane's log, a `done`, `take`, `make`, `adopt` or `brief` line in the pool's - and
-/// its rules answer as over the whole logs.
+// 477 T356: a reading whose whole logs no rule asked for parses only the lines its lane and hold rules can read - a line naming a
+// batch, a commit list or the heartbeat in the lane's log, a `done`, `take`, `make`, `adopt` or `brief` line in the pool's - and
+// its rules answer as over the whole logs.
 #[test]
 fn a_stop_parses_only_the_lines_its_rules_read() {
     let t = TempDir::new("lane-stop-lines");
@@ -146,8 +146,8 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
 }
 
 // GUARD_EDIT_OK: 477 T371 - a slow guard: the reading's logs kept by their growth, only the lines a reader reads
-/// 477 T371: the logs as every reader of a reading gets them - the ranking's reads and its offer too - hold only the lines one of
-/// them can read: a `knob` in the lane's log, a `prewarm` in the pool's, is read by none.
+// 477 T371: the logs as every reader of a reading gets them - the ranking's reads and its offer too - hold only the lines one of
+// them can read: a `knob` in the lane's log, a `prewarm` in the pool's, is read by none.
 #[test]
 fn a_reading_parses_no_line_its_readers_never_read() {
     let t = TempDir::new("lane-reading-lines");
@@ -164,8 +164,8 @@ fn a_reading_parses_no_line_its_readers_never_read() {
     assert_eq!((lane.len(), pool.len()), (1, 1));
 }
 
-/// 477 T371: a reading keeps the lines it read by the log's growth (`<common>/l7r-cache`), and the next reads on from there: a
-/// line appended since is read, the kept ones still served.
+// 477 T371: a reading keeps the lines it read by the log's growth (`<common>/l7r-cache`), and the next reads on from there: a
+// line appended since is read, the kept ones still served.
 #[test]
 fn a_reading_keeps_its_lines_by_the_logs_growth() {
     let t = TempDir::new("lane-reading-kept");
@@ -184,9 +184,9 @@ fn a_reading_keeps_its_lines_by_the_logs_growth() {
 }
 
 // GUARD_EDIT_OK: 477 T377 - a slow guard: the pool's hand-ins folded by its growth, its brief lines parsed by no reading
-/// 477 T377: the pool's hand-ins are folded over its appended lines (`<common>/l7r-cache`), the briefs' kinds with them, so a
-/// reading parses no `take`, `make`, `adopt` or `brief` line: a build half's brief written before the last reading still marks the
-/// hand-in appended after it.
+// 477 T377: the pool's hand-ins are folded over its appended lines (`<common>/l7r-cache`), the briefs' kinds with them, so a
+// reading parses no `take`, `make`, `adopt` or `brief` line: a build half's brief written before the last reading still marks the
+// hand-in appended after it.
 #[test]
 fn a_reading_folds_the_hand_ins_and_parses_no_brief_line() {
     let t = TempDir::new("lane-reading-hand-ins");

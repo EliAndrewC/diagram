@@ -4,7 +4,7 @@ use super::cli;
 
 mod worktree;
 
-/// `speckit <verb>` on a file holding `text`: (exit, stdout).
+// `speckit <verb>` on a file holding `text`: (exit, stdout).
 fn run(d: &TempDir, verb: &str, text: &str) -> (i32, String) {
     let f = d.join("f.json");
     std::fs::write(&f, text).unwrap();

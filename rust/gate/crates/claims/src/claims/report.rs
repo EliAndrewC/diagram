@@ -1,6 +1,6 @@
-//! The report and the push's reading of the index (`scripts/record/claims.py`'s `report`, `open_findings`, `classify`, `base_tree` and
-//! the form check, ported by feature 449 T82): counts by verdict, the open findings, and whether a finding is introduced, pre-existing or
-//! carried against the merge base with origin/main.
+// The report and the push's reading of the index (`scripts/record/claims.py`'s `report`, `open_findings`, `classify`, `base_tree` and
+// the form check, ported by feature 449 T82): counts by verdict, the open findings, and whether a finding is introduced, pre-existing or
+// carried against the merge base with origin/main.
 
 #![expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -25,16 +25,16 @@ use super::units::Pair;
 use crate::record::repo::{fail, git, Fail};
 use crate::record::units::re;
 
-/// A constant's name as a decision names it.
+// A constant's name as a decision names it.
 static CONSTANT: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Z][A-Z0-9_]{2,}\b"));
 static CONSTANT_WHOLE: LazyLock<Regex> = LazyLock::new(|| re(r"\A(?:\b[A-Z][A-Z0-9_]{2,}\b)\z"));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 2] = [&CONSTANT, &CONSTANT_WHOLE];
-/// What the base read needs: the engine, the procedure documents and the questions. `rust` and `docs/guidance/maps/building-programs.md` since
-/// feature 449 T165: the Python's tuple named neither, so the merge base held no Rust unit and no program section, and a finding
-/// recorded on a Rust unit (or a program section) whose code had not changed read as INTRODUCED, where the same finding on a `.py`
-/// unit read as pre-existing; the push's claims gate judges both paths for the same reason (`cohort`'s `push::judges`).
-/// Each procedure document's parts too (484 T36), which it is read whole from.
+// What the base read needs: the engine, the procedure documents and the questions. `rust` and `docs/guidance/maps/building-programs.md` since
+// feature 449 T165: the Python's tuple named neither, so the merge base held no Rust unit and no program section, and a finding
+// recorded on a Rust unit (or a program section) whose code had not changed read as INTRODUCED, where the same finding on a `.py`
+// unit read as pre-existing; the push's claims gate judges both paths for the same reason (`cohort`'s `push::judges`).
+// Each procedure document's parts too (484 T36), which it is read whole from.
 pub const BASE_PATHS: [&str; 8] = [
     "l7r",
     "rust",
@@ -46,7 +46,7 @@ pub const BASE_PATHS: [&str; 8] = [
     QUESTIONS,
 ];
 
-/// Every coverage failure: a unit with no claim own or inherited, a claim that does not parse, a pointer to no question file.
+// Every coverage failure: a unit with no claim own or inherited, a claim that does not parse, a pointer to no question file.
 pub fn coverage(units: &[Pair], questions: &HashSet<String>) -> Vec<String> {
     let mut problems = Vec::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
@@ -78,7 +78,7 @@ pub fn coverage(units: &[Pair], questions: &HashSet<String>) -> Vec<String> {
     problems
 }
 
-/// The question files' names under `root`.
+// The question files' names under `root`.
 pub fn question_names(root: &Path) -> HashSet<String> {
     std::fs::read_dir(root.join(QUESTIONS))
         .into_iter()
@@ -89,9 +89,9 @@ pub fn question_names(root: &Path) -> HashSet<String> {
         .collect()
 }
 
-/// Each form problem whose file changed since `base`; a form is fixed, never carried. At a hand-in, the files the working tree changes
-/// against the base it names (461 T38): `origin/main...HEAD` there named every staged batch's files and none of the builder's own
-/// uncommitted ones, so a form problem the builder wrote passed and another task's refused it.
+// Each form problem whose file changed since `base`; a form is fixed, never carried. At a hand-in, the files the working tree changes
+// against the base it names (461 T38): `origin/main...HEAD` there named every staged batch's files and none of the builder's own
+// uncommitted ones, so a form problem the builder wrote passed and another task's refused it.
 pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
     let diff = match l7r_gate_core::delta_base::named(root) {
         Some(_) => super::carry::delta_paths(root).join("\n"),
@@ -116,7 +116,7 @@ pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
         .collect()
 }
 
-/// The units and single claims whose findings are DEFERRED (`docs/settings/claims-deferred.json`), or none.
+// The units and single claims whose findings are DEFERRED (`docs/settings/claims-deferred.json`), or none.
 pub fn load_deferred(path: &Path) -> Result<HashSet<String>, Fail> {
     let doc = Value::Object(load_map(path)?);
     let mut out = HashSet::new();
@@ -132,10 +132,10 @@ pub fn load_deferred(path: &Path) -> Result<HashSet<String>, Fail> {
     Ok(out)
 }
 
-/// A MISLABELED finding its claim's relabel answered ([`super::index::relabel_answered`]), as the report counts it (feature 451 T221).
+// A MISLABELED finding its claim's relabel answered ([`super::index::relabel_answered`]), as the report counts it (feature 451 T221).
 pub const ANSWERED: &str = "ANSWERED";
 
-/// A finding's verdict as the report shows it: DEFERRED where its unit is deferred, else its own.
+// A finding's verdict as the report shows it: DEFERRED where its unit is deferred, else its own.
 pub fn shown(key: &str, verdict: &str, deferred: &HashSet<String>) -> String {
     let unit = key.rsplit_once('#').map_or(key, |p| p.0);
     if FINDINGS.contains(&verdict) && (deferred.contains(key) || deferred.contains(unit)) {
@@ -145,7 +145,7 @@ pub fn shown(key: &str, verdict: &str, deferred: &HashSet<String>) -> String {
     }
 }
 
-/// A row's verdict: the failure Python's `v["verdict"]` raises where it has none.
+// A row's verdict: the failure Python's `v["verdict"]` raises where it has none.
 pub fn verdict_of(v: &Value) -> Result<&str, Fail> {
     match v.get("verdict") {
         Some(Value::String(s)) => Ok(s),
@@ -154,7 +154,7 @@ pub fn verdict_of(v: &Value) -> Result<&str, Fail> {
     }
 }
 
-/// (verdict as shown, key, note) for every finding the report lists by default, sorted by key.
+// (verdict as shown, key, note) for every finding the report lists by default, sorted by key.
 pub fn open_findings(
     rows: &Index,
     deferred: &HashSet<String>,
@@ -177,7 +177,7 @@ pub fn open_findings(
     Ok(out)
 }
 
-/// (path, NAME) of each constant whose every claim stands IN-STEP.
+// (path, NAME) of each constant whose every claim stands IN-STEP.
 pub fn in_step_constants(rows: &Index) -> HashSet<(String, String)> {
     let mut seen: HashMap<(String, String), bool> = HashMap::new();
     for (k, v) in rows {
@@ -196,7 +196,7 @@ pub fn in_step_constants(rows: &Index) -> HashSet<(String, String)> {
         .collect()
 }
 
-/// Whether an UNCLAIMED decision names a constant of its own file whose claims stand IN-STEP.
+// Whether an UNCLAIMED decision names a constant of its own file whose claims stand IN-STEP.
 pub fn names_claimed(key: &str, claimed: &HashSet<(String, String)>) -> bool {
     let (path, rest) = key.split_once("::").unwrap_or((key, ""));
     let decision = rest.split_once('#').map_or("", |p| p.1);
@@ -206,13 +206,13 @@ pub fn names_claimed(key: &str, claimed: &HashSet<(String, String)>) -> bool {
         .any(|n| claimed.contains(&(path.to_owned(), n.as_str().to_owned())))
 }
 
-/// `f"{text:<14}"`.
+// `f"{text:<14}"`.
 pub fn padded(text: &str) -> String {
     let n = text.chars().count();
     format!("{text}{}", " ".repeat(14usize.saturating_sub(n)))
 }
 
-/// Counts by verdict, the owed count, then every finding and every UNRESEARCHED claim (spec FR-011).
+// Counts by verdict, the owed count, then every finding and every UNRESEARCHED claim (spec FR-011).
 pub fn report(
     cur: &Cur,
     index: &Index,
@@ -306,7 +306,7 @@ pub fn report(
     Ok(lines.join("\n"))
 }
 
-/// The engine, procedures and questions at `base`, extracted under `into`.
+// The engine, procedures and questions at `base`, extracted under `into`.
 pub fn base_tree(git: &str, root: &Path, base: &str, into: &Path) -> Result<(), Fail> {
     // which of the paths the base holds, asked of ONE `git ls-tree` (feature 449 T165, when `BASE_PATHS` grew to six: a
     // `cat-file -e` each was a process a path); `git archive` fails whole on one missing pathspec, so only these are archived
@@ -351,7 +351,7 @@ pub fn base_tree(git: &str, root: &Path, base: &str, into: &Path) -> Result<(), 
     std::fs::create_dir_all(into.join("l7r/diagram/hamletgen")).map_err(fail)
 }
 
-/// What `classify` judges against: the merge base's index, cores and questions, the deferred and the answered.
+// What `classify` judges against: the merge base's index, cores and questions, the deferred and the answered.
 pub struct Base<'a> {
     pub index: &'a Index,
     pub cores: &'a HashMap<String, String>,
@@ -360,10 +360,10 @@ pub struct Base<'a> {
     pub answered: &'a HashSet<String>,
 }
 
-/// (introduced, pre-existing, carried (key, line)).
+// (introduced, pre-existing, carried (key, line)).
 pub type Judged = (Vec<String>, Vec<String>, Vec<(String, String)>);
 
-/// (introduced, pre-existing, carried) findings (spec FR-010; carried: 385 FR-013).
+// (introduced, pre-existing, carried) findings (spec FR-010; carried: 385 FR-013).
 pub fn classify(cur: &Cur, index: &Index, base: &Base) -> Result<Judged, Fail> {
     let head_uids = cur.uids();
     let gone_cores: HashSet<&str> = base
@@ -437,7 +437,7 @@ pub fn classify(cur: &Cur, index: &Index, base: &Base) -> Result<Judged, Fail> {
     Ok((intro, pre, carried))
 }
 
-/// A notice for each NEW unit whose only claim is its module's inherited `NONE` (feature 405 T37, D11).
+// A notice for each NEW unit whose only claim is its module's inherited `NONE` (feature 405 T37, D11).
 pub fn inherited_none(cur: &Cur, due: &[(String, String)]) -> Vec<String> {
     due.iter()
         .filter(|(k, why)| why == "new" && cur.get(k).is_some_and(|r| r.unit.inherited && r.claim.backing == "NONE"))
@@ -448,7 +448,7 @@ pub fn inherited_none(cur: &Cur, due: &[(String, String)]) -> Vec<String> {
         .collect()
 }
 
-/// The claim keys a `sep`-separated `text` names, a label's own separator joined back into the longest run that is a known key.
+// The claim keys a `sep`-separated `text` names, a label's own separator joined back into the longest run that is a known key.
 pub fn split_keys(text: &str, sep: char, known: &dyn Fn(&str) -> bool) -> Vec<String> {
     let parts: Vec<&str> = text.split(sep).collect();
     let mut keys = Vec::new();

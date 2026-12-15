@@ -1,4 +1,4 @@
-//! The six checks of a spec, each written by breaking its rule.
+// The six checks of a spec, each written by breaking its rule.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -33,7 +33,7 @@ fn found(spec: &str, research: Option<&str>) -> Vec<String> {
     checks_one_to_four(&dir)
 }
 
-/// Each file with its text, as the lint hands them to check 7.
+// Each file with its text, as the lint hands them to check 7.
 fn texts(files: &[PathBuf]) -> Vec<(PathBuf, String)> {
     files.iter().map(|f| (f.clone(), read(f))).collect()
 }
@@ -431,8 +431,8 @@ fn a_landed_spec_is_judged_on_what_the_push_introduces() {
     assert_eq!(touched_spec_dirs(&root).len(), 1);
 }
 
-/// 461 T37: at a hand-in the delta and what it introduced are read from the base it names - a staged batch's finding below that base
-/// is not the work's, and the work's own, uncommitted on the base, is.
+// 461 T37: at a hand-in the delta and what it introduced are read from the base it names - a staged batch's finding below that base
+// is not the work's, and the work's own, uncommitted on the base, is.
 #[test]
 fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
     let root = scratch("spec-lint-hand-in");
@@ -468,8 +468,8 @@ fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
     assert!(done.stdout.contains("FR-004") && !done.stdout.contains("FR-003"));
 }
 
-/// 451 T527: `--delta ROOT DIR` judges the one feature `make plan-delta` and `make decide` name, on what its every changed file
-/// introduced (a research.md figure too), and leaves another touched feature's findings to that feature.
+// 451 T527: `--delta ROOT DIR` judges the one feature `make plan-delta` and `make decide` name, on what its every changed file
+// introduced (a research.md figure too), and leaves another touched feature's findings to that feature.
 #[test]
 fn a_delta_narrowed_to_one_feature_judges_its_every_changed_file() {
     let root = scratch("spec-lint-one");
@@ -533,11 +533,11 @@ fn a_clean_directory_says_nothing_and_a_tree_with_no_base_reads_its_worktree() {
     );
 }
 
-/// RED FIRST (462 T547): one lint reads each file of a feature once - its spec, tasks.md and every part of a split archive - where
-/// it read spec.md once more for each task file and each task file twice (`make decide F=451` and the push's spec lint: spec.md 15
-/// times and the 10 tasks-done parts twice a lint, observed 2026-11-28, an `LD_PRELOAD` read counter on a copy of 451's records).
-/// RED FIRST (462 T564): spec.md and research.md once too, where the lint read spec.md three times (its own read, the measured
-/// figures' check, the approval's) and research.md twice (the withdrawn text's check, the measured figures').
+// RED FIRST (462 T547): one lint reads each file of a feature once - its spec, tasks.md and every part of a split archive - where
+// it read spec.md once more for each task file and each task file twice (`make decide F=451` and the push's spec lint: spec.md 15
+// times and the 10 tasks-done parts twice a lint, observed 2026-11-28, an `LD_PRELOAD` read counter on a copy of 451's records).
+// RED FIRST (462 T564): spec.md and research.md once too, where the lint read spec.md three times (its own read, the measured
+// figures' check, the approval's) and research.md twice (the withdrawn text's check, the measured figures').
 #[test]
 fn a_lint_reads_each_file_once_flat_and_split() {
     let (_root, dir) = feature(GOOD, Some(TASK), Some("# research\n\n## R1\n\nA note.\n"));
@@ -571,11 +571,11 @@ fn a_lint_reads_each_file_once_flat_and_split() {
     }
 }
 
-/// RED FIRST (462 T629): `--touched ROOT` judges the WHOLE of each spec file the delta touches. A builder's base (develop, staging)
-/// may already hold another task's unlabeled figure in a research.md the work then edits and keeps it in: `--delta` subtracts it as
-/// the base's and says nothing, which is how 358 T03's tree ran clean over 11 findings the lane's push-checks then refused
-/// (2026-12-01). A file the work does not touch - another feature's research.md, or this feature's while the work edits only its
-/// tasks.md - is left alone.
+// RED FIRST (462 T629): `--touched ROOT` judges the WHOLE of each spec file the delta touches. A builder's base (develop, staging)
+// may already hold another task's unlabeled figure in a research.md the work then edits and keeps it in: `--delta` subtracts it as
+// the base's and says nothing, which is how 358 T03's tree ran clean over 11 findings the lane's push-checks then refused
+// (2026-12-01). A file the work does not touch - another feature's research.md, or this feature's while the work edits only its
+// tasks.md - is left alone.
 #[test]
 fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     let root = scratch("spec-lint-touched");
@@ -628,10 +628,10 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     );
 }
 
-/// RED FIRST (the tier review's f100, lane-64): `--touched` refuses exactly what the push-checks would - the findings of a touched
-/// spec file less what MAIN (`git merge-base HEAD origin/main`) already holds in it. A figure main holds, in a file the work edits and
-/// leaves alone, is not the work's; a figure on the builder's base (develop, staging) and not on main still is (the 358 T03 case),
-/// and so is the work's own.
+// RED FIRST (the tier review's f100, lane-64): `--touched` refuses exactly what the push-checks would - the findings of a touched
+// spec file less what MAIN (`git merge-base HEAD origin/main`) already holds in it. A figure main holds, in a file the work edits and
+// leaves alone, is not the work's; a figure on the builder's base (develop, staging) and not on main still is (the 358 T03 case),
+// and so is the work's own.
 #[test]
 fn touched_subtracts_what_main_already_holds() {
     let root = scratch("spec-lint-touched-main");
@@ -689,8 +689,8 @@ fn touched_subtracts_what_main_already_holds() {
     );
 }
 
-/// 477 T381: check 8, an archive index entry with no file - named once, at its first line, whether a record's parts or a task's
-/// list names it; no index, or one that is not JSON, says nothing here.
+// 477 T381: check 8, an archive index entry with no file - named once, at its first line, whether a record's parts or a task's
+// list names it; no index, or one that is not JSON, says nothing here.
 #[test]
 fn check_8_an_archive_index_entry_with_no_file() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
@@ -715,12 +715,12 @@ fn check_8_an_archive_index_entry_with_no_file() {
     assert_eq!(check_archive_parts(&dir), Vec::<String>::new());
 }
 
-/// RED FIRST (477 T479): check 9, a task's plan section standing twice - in two of a split plan's parts (477's T462: a `make
-/// task-add` stub in `plan/54-t460-to-t462.md` beside the landed section in `plan/55-t462.md`, which `make arbiter-ruled` recorded
-/// CLEAR, 2026-12-13), or twice in one file. A task's run of headings (its section, then its Approach) is one section; a bundle's
-/// heading names each of its tasks; a fenced heading is no section; two written sections of one task in one file
-/// are the old layout's, said only where one is a stub; an addendum - its Approach, part B or
-/// performance checklist - written after other sections opens none; a plan with each task once says nothing.
+// RED FIRST (477 T479): check 9, a task's plan section standing twice - in two of a split plan's parts (477's T462: a `make
+// task-add` stub in `plan/54-t460-to-t462.md` beside the landed section in `plan/55-t462.md`, which `make arbiter-ruled` recorded
+// CLEAR, 2026-12-13), or twice in one file. A task's run of headings (its section, then its Approach) is one section; a bundle's
+// heading names each of its tasks; a fenced heading is no section; two written sections of one task in one file
+// are the old layout's, said only where one is a stub; an addendum - its Approach, part B or
+// performance checklist - written after other sections opens none; a plan with each task once says nothing.
 #[test]
 fn check_9_a_task_s_plan_section_standing_twice() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
@@ -771,10 +771,10 @@ fn check_9_a_task_s_plan_section_standing_twice() {
     assert!(got[1].contains(want), "{got:?}");
 }
 
-/// RED FIRST (477 T521): a ticked or ejected task's repair section, `### T<n> repair r<m> (<why>)` (fix.md), is its own subject,
-/// never the task's section again - in another part (477's `plan/80-t488-repair-r514.md` beside T488's section in
-/// `plan/65-t487-to-t491.md`, split there by hand on 2026-12-14 and by a part's roll-over since) it opens none; a heading whose
-/// "repair" names no `r<m>` still does.
+// RED FIRST (477 T521): a ticked or ejected task's repair section, `### T<n> repair r<m> (<why>)` (fix.md), is its own subject,
+// never the task's section again - in another part (477's `plan/80-t488-repair-r514.md` beside T488's section in
+// `plan/65-t487-to-t491.md`, split there by hand on 2026-12-14 and by a part's roll-over since) it opens none; a heading whose
+// "repair" names no `r<m>` still does.
 #[test]
 fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);

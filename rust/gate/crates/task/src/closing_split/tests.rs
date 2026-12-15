@@ -1,6 +1,6 @@
-//! `l7r-gate closing-split` (451 T311): the split the closing checks' embedded Python made, on the clone `tests/hooks/test-closing-checks.sh`
-//! section 6 builds - two tasks mid-edit beside each other, another feature's task of the same number, a landed task's line - and its
-//! feature's four sources, its two refusals and its command line.
+// `l7r-gate closing-split` (451 T311): the split the closing checks' embedded Python made, on the clone `tests/hooks/test-closing-checks.sh`
+// section 6 builds - two tasks mid-edit beside each other, another feature's task of the same number, a landed task's line - and its
+// feature's four sources, its two refusals and its command line.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -39,7 +39,7 @@ fn bash(ev: &str, t: &str, writes: &str, task: &str) -> String {
     format!("{{\"t\":\"{t}\",\"ev\":\"{ev}\",\"tool\":\"Bash\",\"cat\":\"other tool\",\"writes\":[{writes}],\"task\":\"{task}\"}}\n")
 }
 
-/// Section 6's clone: the five base files committed 100 s before the edits, 451-x's T77 and T78 landed 60 s after them.
+// Section 6's clone: the five base files committed 100 s before the edits, 451-x's T77 and T78 landed 60 s after them.
 fn world<'a>(feature: &'a str, task: &'a str, log: &'a str) -> World<'a> {
     let n = NOW;
     let later = "2026-11-27T10:00:30.000Z";
@@ -93,7 +93,7 @@ fn world<'a>(feature: &'a str, task: &'a str, log: &'a str) -> World<'a> {
     }
 }
 
-/// The clone's log: the landing newest, then the base commit with its five files.
+// The clone's log: the landing newest, then the base commit with its five files.
 fn log() -> String {
     let now = at(NOW);
     format!(

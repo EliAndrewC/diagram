@@ -1,12 +1,12 @@
-//! 485 T02 (plan D1): `make queue-add` copies a task line's `[procedure: <name>]` onto the entry as `procedure=<name>`, refusing a
-//! `PROCEDURE=` that differs from the line, and a bundle whose lines name different procedures.
+// 485 T02 (plan D1): `make queue-add` copies a task line's `[procedure: <name>]` onto the entry as `procedure=<name>`, refusing a
+// `PROCEDURE=` that differs from the line, and a bundle whose lines name different procedures.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::ask;
 use crate::builder_tree::tests::layout_world;
 
-/// `make queue-add T=<t> F=9001 KIND=fix FILES=docs/a.md [PROCEDURE=<p>]`'s arguments.
+// `make queue-add T=<t> F=9001 KIND=fix FILES=docs/a.md [PROCEDURE=<p>]`'s arguments.
 fn add(t: &str, procedure: &str) -> [String; 10] {
     [t, "9001", "fix", "", "", "", "docs/a.md", "", "", procedure].map(str::to_owned)
 }

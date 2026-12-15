@@ -1,7 +1,7 @@
-//! The placer's rules (feature 449 T202), each on a small sheet where the rule decides: research/questions/0242's and 0330's drawing
-//! pages, one test a rule.
-//!
-//! Research: the placer's rule tests - NONE: tests of the rules claimed where the placer decides them, deciding nothing themselves
+// The placer's rules (feature 449 T202), each on a small sheet where the rule decides: research/questions/0242's and 0330's drawing
+// pages, one test a rule.
+//
+// Research: the placer's rule tests - NONE: tests of the rules claimed where the placer decides them, deciding nothing themselves
 
 use std::fmt::Write as _;
 
@@ -16,7 +16,7 @@ mod drawn_edge;
 mod leader_cross;
 mod one_feature;
 
-/// A sheet of `body` over a view `w` x `h`.
+// A sheet of `body` over a view `w` x `h`.
 fn sheet(w: u32, h: u32, body: &str) -> String {
     format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><rect x="0" y="0" width="{w}" height="{h}" fill="#EFE3C2" data-kind="-"/>{body}</svg>"##
@@ -28,12 +28,12 @@ fn seats(src: &str) -> Vec<(Caption, Seat)> {
     seat(src, &shapes, view).unwrap()
 }
 
-/// The seat of the caption whose words are `text`.
+// The seat of the caption whose words are `text`.
 fn of<'a>(all: &'a [(Caption, Seat)], text: &str) -> &'a Seat {
     &all.iter().find(|(c, _)| c.text() == text).unwrap().1
 }
 
-/// Do two boxes stand apart (touching at most)?
+// Do two boxes stand apart (touching at most)?
 fn apart(a: Bx, b: Bx) -> bool {
     let eps = 1e-6;
     !(a.0 < b.2 - eps && b.0 < a.2 - eps && a.1 < b.3 - eps && b.1 < a.3 - eps)
@@ -43,28 +43,28 @@ fn block_box(s: &Seat) -> Bx {
     bbox(&block(s.center, s.w, s.h, s.angle))
 }
 
-/// A building of `kind` at `x, y`, `w` x `h`, filled and stroked, with its caption inside.
+// A building of `kind` at `x, y`, `w` x `h`, filled and stroked, with its caption inside.
 fn building(kind: &str, (x, y, w, h): (u32, u32, u32, u32), caption: &str) -> String {
     format!(
         r##"<g data-kind="{kind}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#DDB87A" stroke="#5A3F1E" stroke-width="1"/><text font-size="8">{caption}</text></g>"##
     )
 }
 
-/// A well: a disc of radius 5 at `cx, cy` with its caption.
+// A well: a disc of radius 5 at `cx, cy` with its caption.
 fn well(cx: u32, cy: u32, caption: &str) -> String {
     format!(
         r##"<g data-kind="well"><circle cx="{cx}" cy="{cy}" r="5" fill="#9C8C70"/><text font-size="8">{caption}</text></g>"##
     )
 }
 
-/// A plain blocking building with no caption.
+// A plain blocking building with no caption.
 fn block_at((x, y, w, h): (u32, u32, u32, u32)) -> String {
     format!(
         r##"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#C9A57A" data-kind="storehouse"/>"##
     )
 }
 
-/// 0242: a feature large enough to hold its name is named on itself, over its middle.
+// 0242: a feature large enough to hold its name is named on itself, over its middle.
 #[test]
 fn a_large_feature_is_named_over_its_middle() {
     let all = seats(&sheet(
@@ -78,7 +78,7 @@ fn a_large_feature_is_named_over_its_middle() {
     assert!(s.leader.is_none());
 }
 
-/// 0242: a small feature is named beside it, directly above first, half the letter height off its drawn edge.
+// 0242: a small feature is named beside it, directly above first, half the letter height off its drawn edge.
 #[test]
 fn a_small_feature_is_named_above_it_at_the_usual_gap() {
     let all = seats(&sheet(400, 300, &well(200, 150, "well")));
@@ -89,7 +89,7 @@ fn a_small_feature_is_named_above_it_at_the_usual_gap() {
     assert!((s.center.0 - 200.0).abs() < 1e-9);
 }
 
-/// 0242: the ranked places in the readers' order - above, then below, then right.
+// 0242: the ranked places in the readers' order - above, then below, then right.
 #[test]
 fn the_places_are_tried_in_the_readers_order() {
     let above = block_at((185, 120, 30, 19));
@@ -108,7 +108,7 @@ fn the_places_are_tried_in_the_readers_order() {
     assert_eq!(of(&all, "well").how, How::Gap(2));
 }
 
-/// 0242: a place that would run off the edge of the picture is never taken.
+// 0242: a place that would run off the edge of the picture is never taken.
 #[test]
 fn a_place_off_the_picture_is_never_taken() {
     let all = seats(&sheet(400, 300, &well(200, 8, "well")));
@@ -117,8 +117,8 @@ fn a_place_off_the_picture_is_never_taken() {
     assert!(block_box(s).1 >= 0.0);
 }
 
-/// 0242: at the usual gap a caption stands nearer its own feature than any other - a place with another building within a gap of it is
-/// refused, though nothing covers it.
+// 0242: at the usual gap a caption stands nearer its own feature than any other - a place with another building within a gap of it is
+// refused, though nothing covers it.
 #[test]
 fn at_the_usual_gap_a_caption_stands_nearer_its_own_feature() {
     // a building just above where the caption would stand, clear of it by under the 4 px gap
@@ -131,7 +131,7 @@ fn at_the_usual_gap_a_caption_stands_nearer_its_own_feature() {
     assert_eq!(of(&all, "well").how, How::Gap(1));
 }
 
-/// 0242 and 0330: every place at the usual gap taken, the same places are tried further out; within twice the gap no leader is drawn.
+// 0242 and 0330: every place at the usual gap taken, the same places are tried further out; within twice the gap no leader is drawn.
 #[test]
 fn a_step_out_within_twice_the_gap_has_no_leader() {
     // every place at the usual gap taken - a lid 0.5 px under the place above, buildings on the other seven - and the place a step out
@@ -156,7 +156,7 @@ fn a_step_out_within_twice_the_gap_has_no_leader() {
     assert!(139.5 - block_box(s).3 < s.h / 2.0);
 }
 
-/// 0330: a caption more than twice the usual gap from its feature is tied to it by a leader ending on the feature's drawn edge.
+// 0330: a caption more than twice the usual gap from its feature is tied to it by a leader ending on the feature's drawn edge.
 #[test]
 fn past_twice_the_gap_a_leader_ends_on_the_drawn_edge() {
     let walls = [
@@ -180,7 +180,7 @@ fn past_twice_the_gap_a_leader_ends_on_the_drawn_edge() {
     assert!(a.0 >= bx.0 - 1e-6 && a.0 <= bx.2 + 1e-6 && a.1 >= bx.1 - 1e-6 && a.1 <= bx.3 + 1e-6);
 }
 
-/// 0242: fields, gardens and open ground are not in the way at all.
+// 0242: fields, gardens and open ground are not in the way at all.
 #[test]
 fn open_ground_never_blocks() {
     let court = r##"<rect x="100" y="100" width="200" height="100" fill="#E8D9B0" data-kind="outer court"/>"##;
@@ -192,7 +192,7 @@ fn open_ground_never_blocks() {
     assert_eq!(of(&all, "well").how, How::Gap(0));
 }
 
-/// 0242: a ground's drawn border is ink though its floor is free (a dashed garden edge is not written over).
+// 0242: a ground's drawn border is ink though its floor is free (a dashed garden edge is not written over).
 #[test]
 fn a_grounds_drawn_border_is_ink() {
     let garden = r##"<rect x="150" y="128" width="100" height="10" fill="none" stroke="#7A9A5A" stroke-width="1" data-kind="garden"/>"##;
@@ -204,7 +204,7 @@ fn a_grounds_drawn_border_is_ink() {
     assert_ne!(of(&all, "well").how, How::Gap(0));
 }
 
-/// 0242: a caption never covers another caption while any other choice exists.
+// 0242: a caption never covers another caption while any other choice exists.
 #[test]
 fn a_caption_never_covers_another() {
     let all = seats(&sheet(
@@ -216,8 +216,8 @@ fn a_caption_never_covers_another() {
     assert!(!(a.0 < b.2 && b.0 < a.2 && a.1 < b.3 && b.1 < a.3));
 }
 
-/// 0242: with no free ground, a caption still goes down where it covers the least - a road crossed at half a building, before a
-/// building - and never off the picture.
+// 0242: with no free ground, a caption still goes down where it covers the least - a road crossed at half a building, before a
+// building - and never off the picture.
 #[test]
 fn with_no_free_ground_it_covers_the_least_a_way_before_a_building() {
     let road = r##"<rect x="0" y="0" width="100" height="25" fill="#C8B080" data-kind="road"/>"##;
@@ -237,7 +237,7 @@ fn with_no_free_ground_it_covers_the_least_a_way_before_a_building() {
     assert!(block_box(s).3 <= 25.0 + 1e-6);
 }
 
-/// 0242: a caption breaks across lines where one line would not fit its feature, cut where the longest line is shortest.
+// 0242: a caption breaks across lines where one line would not fit its feature, cut where the longest line is shortest.
 #[test]
 fn a_caption_wraps_to_fit_its_feature() {
     let river = r##"<g data-kind="river"><rect data-id="r" x="300" y="0" width="60" height="300" fill="#9CB4C8"/><text font-size="10" data-names="r">the swift river</text></g>"##;
@@ -250,7 +250,7 @@ fn a_caption_wraps_to_fit_its_feature() {
     assert!(out.contains("<tspan"), "{out}");
 }
 
-/// 0242: two names on one feature - the second takes the nearest free row off the middle.
+// 0242: two names on one feature - the second takes the nearest free row off the middle.
 #[test]
 fn a_second_name_takes_the_nearest_free_row() {
     let river = r##"<g data-kind="river"><rect data-id="r" x="300" y="0" width="80" height="300" fill="#9CB4C8"/><text font-size="10" data-names="r">river</text><text font-size="10" data-names="r">east bank</text></g>"##;
@@ -261,7 +261,7 @@ fn a_second_name_takes_the_nearest_free_row() {
     assert!(d > 0.0 && b.center.1 < a.center.1);
 }
 
-/// 0242: among loose parts, a caption is seated beside the box holding them all, never on the bare ground between them.
+// 0242: among loose parts, a caption is seated beside the box holding them all, never on the bare ground between them.
 #[test]
 fn loose_parts_are_named_beside_their_box() {
     let tubs = r##"<g data-kind="fire-water tubs"><circle cx="100" cy="150" r="4" fill="#7A9AB0"/><circle cx="260" cy="150" r="4" fill="#7A9AB0"/><text font-size="8">tubs</text></g>"##;
@@ -269,7 +269,7 @@ fn loose_parts_are_named_beside_their_box() {
     assert_eq!(of(&all, "tubs").how, How::Gap(0));
 }
 
-/// 0242: a caption is plainly the name of its feature and no other - a building's name avoids a named room inside it.
+// 0242: a caption is plainly the name of its feature and no other - a building's name avoids a named room inside it.
 #[test]
 fn a_name_avoids_another_named_area_on_its_feature() {
     let src = sheet(
@@ -286,7 +286,7 @@ fn a_name_avoids_another_named_area_on_its_feature() {
     );
 }
 
-/// 0242: a ground's name set on another named ground reads as naming it; a building's name on open ground does not.
+// 0242: a ground's name set on another named ground reads as naming it; a building's name on open ground does not.
 #[test]
 fn a_grounds_name_avoids_another_named_ground() {
     let src = sheet(
@@ -299,7 +299,7 @@ fn a_grounds_name_avoids_another_named_ground() {
     assert!(apart(court, (150.0, 120.0, 250.0, 180.0)));
 }
 
-/// Anything painted after a caption lies over it: open ground drawn later hides the middle of the building it names.
+// Anything painted after a caption lies over it: open ground drawn later hides the middle of the building it names.
 #[test]
 fn ink_painted_after_a_caption_hides_it() {
     let src = sheet(
@@ -319,7 +319,7 @@ fn ink_painted_after_a_caption_hides_it() {
     );
 }
 
-/// A part another caption names is that caption's: a building's name is not set on its own room that a room's caption names.
+// A part another caption names is that caption's: a building's name is not set on its own room that a room's caption names.
 #[test]
 fn a_part_another_caption_names_is_theirs() {
     let src = sheet(
@@ -334,7 +334,7 @@ fn a_part_another_caption_names_is_theirs() {
     );
 }
 
-/// A caption naming nothing drawn has no feature to stand by: refused, naming it.
+// A caption naming nothing drawn has no feature to stand by: refused, naming it.
 #[test]
 fn a_caption_naming_nothing_is_refused() {
     let src = sheet(
@@ -347,7 +347,7 @@ fn a_caption_naming_nothing_is_refused() {
     assert!(e.message.contains("well"), "{}", e.message);
 }
 
-/// The declared captions: a `data-cont` line joins the caption before it; furniture at its own `x` is no declaration.
+// The declared captions: a `data-cont` line joins the caption before it; furniture at its own `x` is no declaration.
 #[test]
 fn the_declarations_are_read_as_declared() {
     let src = sheet(
@@ -366,7 +366,7 @@ fn the_declarations_are_read_as_declared() {
     assert!(feature_angle(&shapes, &caps[0].parts).abs() < 1e-9);
 }
 
-/// The placed text: each line element at its seat, the declaration's marks dropped, a leader marked and kinded after the caption.
+// The placed text: each line element at its seat, the declaration's marks dropped, a leader marked and kinded after the caption.
 #[test]
 fn the_placed_text_writes_each_line_and_its_leader() {
     let walls = [
@@ -392,7 +392,7 @@ fn the_placed_text_writes_each_line_and_its_leader() {
     assert!(out.contains("\n  <line"));
 }
 
-/// A sheet written with a namespace prefix keeps it on what is written.
+// A sheet written with a namespace prefix keeps it on what is written.
 #[test]
 fn a_prefixed_sheet_keeps_its_prefix() {
     let src = r##"<s:svg xmlns:s="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><s:g data-kind="hall"><s:rect x="100" y="100" width="40" height="20" fill="#DDB87A"/><s:text font-size="8">a long name for it</s:text></s:g></s:svg>"##;
@@ -400,7 +400,7 @@ fn a_prefixed_sheet_keeps_its_prefix() {
     assert!(out.contains("<s:text x="), "{out}");
 }
 
-/// A placed caption's seat and its leader are written in the frame of the group the caption stands in.
+// A placed caption's seat and its leader are written in the frame of the group the caption stands in.
 #[test]
 fn a_seat_is_written_in_its_groups_frame() {
     let src = sheet(
@@ -412,7 +412,7 @@ fn a_seat_is_written_in_its_groups_frame() {
     assert!(out.contains("<text x=\"60.0\""), "{out}");
 }
 
-/// An empty text element (written `<text .../>`) is rewritten in place.
+// An empty text element (written `<text .../>`) is rewritten in place.
 #[test]
 fn a_self_closed_text_is_rewritten() {
     let src = sheet(
@@ -424,7 +424,7 @@ fn a_self_closed_text_is_rewritten() {
     assert!(out.contains("text-anchor=\"middle\""), "{out}");
 }
 
-/// A leader point's helper: nothing further to check than the seat's own block.
+// A leader point's helper: nothing further to check than the seat's own block.
 #[test]
 fn a_blocks_corners_hold_its_center() {
     let q = block((1.0, 2.0), 4.0, 2.0, 0.0);
@@ -432,7 +432,7 @@ fn a_blocks_corners_hold_its_center() {
     assert_eq!(c, (1.0, 2.0));
 }
 
-/// 0242: a place at the usual gap whose neighbor's box comes near but whose ink stands far off it is nearer its own feature.
+// 0242: a place at the usual gap whose neighbor's box comes near but whose ink stands far off it is nearer its own feature.
 #[test]
 fn a_neighbor_a_full_gap_away_does_not_refuse_the_usual_gap() {
     // a disc beside the place above, its box within a gap of the block's box but its curve a full gap off
@@ -442,7 +442,7 @@ fn a_neighbor_a_full_gap_away_does_not_refuse_the_usual_gap() {
     assert_eq!(of(&all, "well").how, How::Gap(0));
 }
 
-/// What blocks: a filled polygon, and an unfilled outline by its stroke alone (its floor free).
+// What blocks: a filled polygon, and an unfilled outline by its stroke alone (its floor free).
 #[test]
 fn a_polygon_and_an_unfilled_outline_block_by_their_ink() {
     let poly =
@@ -462,7 +462,7 @@ fn a_polygon_and_an_unfilled_outline_block_by_their_ink() {
     assert_eq!(of(&all, "well").how, How::Gap(0));
 }
 
-/// A ground painted between two captions hides only the earlier one; a named garden is no obstacle to a building's name.
+// A ground painted between two captions hides only the earlier one; a named garden is no obstacle to a building's name.
 #[test]
 fn ground_hides_only_what_it_is_painted_over() {
     let src = sheet(
@@ -480,8 +480,8 @@ fn ground_hides_only_what_it_is_painted_over() {
     assert_eq!(of(&all, "well").how, How::Gap(0));
 }
 
-/// The view clips the search: a feature at the picture's edge is searched only where its block stays on the picture, and a place whose
-/// still axis runs off the picture is dead.
+// The view clips the search: a feature at the picture's edge is searched only where its block stays on the picture, and a place whose
+// still axis runs off the picture is dead.
 #[test]
 fn the_pictures_edge_clips_every_search() {
     // a long hall running off the top, its middle on the picture blocked: the rows above run off first
@@ -517,7 +517,7 @@ fn the_pictures_edge_clips_every_search() {
     ));
 }
 
-/// An outline that is not a box: a free place in its notch is not on it, so the search goes on to a row that is.
+// An outline that is not a box: a free place in its notch is not on it, so the search goes on to a row that is.
 #[test]
 fn a_place_in_an_outlines_notch_is_not_on_it() {
     let l = r##"<g data-kind="hall"><polygon points="100,100 300,100 300,140 160,140 160,200 100,200" fill="#DDB87A"/><text font-size="8">hall</text></g>"##;
@@ -530,8 +530,8 @@ fn a_place_in_an_outlines_notch_is_not_on_it() {
     assert!(super::geom::inside(s.center, outline), "{:?}", s.center);
 }
 
-/// A feature whose every inside place is taken, and every place beside it: it covers least, its middle among the places scored; a
-/// caption that cuts into lines clears the place with its cut.
+// A feature whose every inside place is taken, and every place beside it: it covers least, its middle among the places scored; a
+// caption that cuts into lines clears the place with its cut.
 #[test]
 fn the_last_resort_scores_the_middle_and_cuts_where_that_clears() {
     let hall = r##"<g data-kind="hall"><rect x="10" y="10" width="40" height="20" fill="#DDB87A"/><text font-size="8">the hall</text></g><g data-kind="hearth"><rect x="20" y="10" width="20" height="20" fill="#333"/><text font-size="1">h</text></g>"##;
@@ -558,7 +558,7 @@ fn the_last_resort_scores_the_middle_and_cuts_where_that_clears() {
     assert!(block_box(s).3 <= 40.0 + 1e-6);
 }
 
-/// The sweep's intervals: an obstacle further out along a direction than its first free offset ends the scan there.
+// The sweep's intervals: an obstacle further out along a direction than its first free offset ends the scan there.
 #[test]
 fn the_sweep_stops_at_the_first_free_offset() {
     // a box of buildings round the disc, open above past y = 100: the nearest free offset is above, 45 px off the disc's box, the block's
@@ -583,7 +583,7 @@ fn the_sweep_stops_at_the_first_free_offset() {
     assert!(s.leader.is_some());
 }
 
-/// A building's name may lie on a named garden; only another ground's name may not.
+// A building's name may lie on a named garden; only another ground's name may not.
 #[test]
 fn a_buildings_name_may_lie_on_a_named_ground() {
     let src = sheet(
@@ -598,7 +598,7 @@ fn a_buildings_name_may_lie_on_a_named_ground() {
     assert_eq!(of(&all, "well").how, How::Gap(0));
 }
 
-/// 0242: an outline holding the others is named on itself though a step is drawn a little past its wall.
+// 0242: an outline holding the others is named on itself though a step is drawn a little past its wall.
 #[test]
 fn a_step_past_the_wall_leaves_the_building_its_name() {
     let src = sheet(
@@ -609,8 +609,8 @@ fn a_step_past_the_wall_leaves_the_building_its_name() {
     assert_eq!(of(&seats(&src), "hall").how, How::Inside(0.0));
 }
 
-/// 0242: captions are placed last - a caption declared before its building's shapes is written at its group's end, painted after them,
-/// and so may stand on its building; its kind is kept with its group.
+// 0242: captions are placed last - a caption declared before its building's shapes is written at its group's end, painted after them,
+// and so may stand on its building; its kind is kept with its group.
 #[test]
 fn a_caption_declared_first_is_written_last_in_its_group() {
     let src = sheet(
@@ -628,7 +628,7 @@ fn a_caption_declared_first_is_written_last_in_its_group() {
     assert!(out.contains("</text></g>"));
 }
 
-/// A caption inside an element within its group (a nested frame) is left where it is declared.
+// A caption inside an element within its group (a nested frame) is left where it is declared.
 #[test]
 fn a_caption_in_a_nested_element_stays_in_place() {
     let src = sheet(
@@ -640,7 +640,7 @@ fn a_caption_in_a_nested_element_stays_in_place() {
     assert!(out.find("<text x=").unwrap() < out.find("<rect x=\"100\"").unwrap());
 }
 
-/// A group's end is found past comments, CDATA, a quoted `>` and self-closed children; a group written `<g/>` has none.
+// A group's end is found past comments, CDATA, a quoted `>` and self-closed children; a group written `<g/>` has none.
 #[test]
 fn a_groups_end_is_found_by_its_tags() {
     let src = r#"<g a="1"><!-- <x> --><![CDATA[ <y> ]]><?p x?><!d><r b=">"/><g><t/></g><t c='>'>q</t></g>"#;
@@ -654,8 +654,8 @@ fn a_groups_end_is_found_by_its_tags() {
     assert!(super::write::group_end("<g>", (0, 3), &[]).is_none());
 }
 
-/// Ink painted before a building's filled outline lies beneath it: a house's floor under the kitchen drawn over its end does not keep
-/// the kitchen's name off the kitchen.
+// Ink painted before a building's filled outline lies beneath it: a house's floor under the kitchen drawn over its end does not keep
+// the kitchen's name off the kitchen.
 #[test]
 fn ink_beneath_a_features_outline_is_hidden_there() {
     let src = sheet(
@@ -666,8 +666,8 @@ fn ink_beneath_a_features_outline_is_hidden_there() {
     assert!(matches!(of(&seats(&src), "kitchen").how, How::Inside(_)));
 }
 
-/// A caption is not seated across a wall from its feature (a convention): the nearer place past the wall is passed over; a feature
-/// the wall runs through (a gate) keeps a side each way.
+// A caption is not seated across a wall from its feature (a convention): the nearer place past the wall is passed over; a feature
+// the wall runs through (a gate) keeps a side each way.
 #[test]
 fn a_caption_is_not_seated_across_a_wall() {
     // a well hard by a wall above it, every other side built up: past the wall would be nearest, but the place is on the well's side
@@ -693,8 +693,8 @@ fn a_caption_is_not_seated_across_a_wall() {
     assert!(dist(s.center, (200.0, 136.0)) < 40.0);
 }
 
-/// 0242 on loose parts: scattered tubs are named beside one of them, the nearest the middle of them all first - never on the bare
-/// ground between; a house of two blocks is named on one of its blocks.
+// 0242 on loose parts: scattered tubs are named beside one of them, the nearest the middle of them all first - never on the bare
+// ground between; a house of two blocks is named on one of its blocks.
 #[test]
 fn loose_parts_are_named_by_a_member() {
     let tubs = r##"<g data-kind="fire-water tubs"><circle cx="100" cy="150" r="4" fill="#7A9AB0"/><circle cx="300" cy="150" r="4" fill="#7A9AB0"/><circle cx="190" cy="150" r="4" fill="#7A9AB0"/><text font-size="8">tubs</text></g>"##;
@@ -707,8 +707,8 @@ fn loose_parts_are_named_by_a_member() {
     assert!(matches!(of(&all, "house").how, How::Inside(_)));
 }
 
-/// A region's name (a house whose rooms are named) is seated after its rooms' names, and on the house across the rooms' floors where no
-/// place on it is clear of them - never across the rooms' names.
+// A region's name (a house whose rooms are named) is seated after its rooms' names, and on the house across the rooms' floors where no
+// place on it is clear of them - never across the rooms' names.
 #[test]
 fn a_regions_name_is_set_after_and_across_its_rooms() {
     let src = sheet(
@@ -723,7 +723,7 @@ fn a_regions_name_is_set_after_and_across_its_rooms() {
     assert!(apart(block_box(r), block_box(w)) && apart(block_box(r), block_box(e)));
 }
 
-/// A row past the feature's edge is tried at the edge: a kitchen two blocks tall, its middle taken, is named on its free edge row.
+// A row past the feature's edge is tried at the edge: a kitchen two blocks tall, its middle taken, is named on its free edge row.
 #[test]
 fn the_last_row_is_at_the_features_edge() {
     let src = sheet(
@@ -734,7 +734,7 @@ fn the_last_row_is_at_the_features_edge() {
     assert!(matches!(of(&seats(&src), "kitchen pantries").how, How::Inside(d) if d > 0.0));
 }
 
-/// A concave outline is met by its part in the strip searched, not its box: a garden reaching round a house leaves the house's side free.
+// A concave outline is met by its part in the strip searched, not its box: a garden reaching round a house leaves the house's side free.
 #[test]
 fn a_concave_outline_is_met_by_its_part_in_the_strip() {
     let garden = r##"<polygon points="100,40 300,40 300,200 280,200 280,60 100,60" fill="#BCD0A0" stroke="#7A9A5A" stroke-width="1" data-kind="garden"/>"##;
@@ -746,7 +746,7 @@ fn a_concave_outline_is_met_by_its_part_in_the_strip() {
     assert_eq!(of(&all, "well").how, How::Gap(0));
 }
 
-/// 0242 on wraps: where one line clears no place at the usual gap, the first of two then three lines that does is taken there.
+// 0242 on wraps: where one line clears no place at the usual gap, the first of two then three lines that does is taken there.
 #[test]
 fn a_caption_cuts_to_clear_its_usual_gap() {
     // a slot 20 px wide over the well: the one line (about 21 px) covers its sides, the cut (about 8 px) clears them by a gap
@@ -766,8 +766,8 @@ fn a_caption_cuts_to_clear_its_usual_gap() {
     assert_eq!(s.cut.clone().unwrap(), ["aa", "bb"]);
 }
 
-/// A house whose every part is a room some other caption names (a gate range of named rooms): its name is set across the rooms and in
-/// the air about their names, clear of the names' letters.
+// A house whose every part is a room some other caption names (a gate range of named rooms): its name is set across the rooms and in
+// the air about their names, clear of the names' letters.
 #[test]
 fn a_region_of_named_parts_is_named_across_them() {
     let src = sheet(
@@ -781,7 +781,7 @@ fn a_region_of_named_parts_is_named_across_them() {
     assert!(apart(block_box(r), block_box(a)) && apart(block_box(r), block_box(b)));
 }
 
-/// On its feature a caption keeps off the feature's own lines where it can, and lies across them only where it cannot.
+// On its feature a caption keeps off the feature's own lines where it can, and lies across them only where it cannot.
 #[test]
 fn own_lines_are_kept_off_where_they_can_be() {
     let src = sheet(
@@ -810,8 +810,8 @@ fn own_lines_are_kept_off_where_they_can_be() {
     assert_eq!(of(&seats(&src), "hall").how, How::Inside(0.0));
 }
 
-/// A concave outline met in a row of the search on a feature is read by its part in the row: a garden hugging a hall's top and left
-/// edges, painted over it, leaves the hall's floor free.
+// A concave outline met in a row of the search on a feature is read by its part in the row: a garden hugging a hall's top and left
+// edges, painted over it, leaves the hall's floor free.
 #[test]
 fn a_concave_outline_is_met_by_its_part_in_a_row() {
     let src = sheet(
@@ -822,8 +822,8 @@ fn a_concave_outline_is_met_by_its_part_in_a_row() {
     assert!(matches!(of(&seats(&src), "hall").how, How::Inside(d) if d > 0.0));
 }
 
-/// A name may lie across its own feature's details - ink in its own group that no caption names, of a kind none names (a weighing
-/// floor's steelyard and bales) - never across another feature's (a well's gear drawn in a kitchen, its kind the well's).
+// A name may lie across its own feature's details - ink in its own group that no caption names, of a kind none names (a weighing
+// floor's steelyard and bales) - never across another feature's (a well's gear drawn in a kitchen, its kind the well's).
 #[test]
 fn a_name_lies_across_its_own_details_not_anothers() {
     let floor = r##"<g data-kind="weighing floor"><rect data-id="f" x="100" y="100" width="60" height="40" fill="#C9A57A"/><g data-kind="steelyard"><rect x="104" y="104" width="52" height="32" fill="#4A3318"/></g><text font-size="8" data-names="f">weighing</text></g>"##;
@@ -838,7 +838,7 @@ fn a_name_lies_across_its_own_details_not_anothers() {
     ));
 }
 
-/// A name as wide as its feature but not its feature's inside lies across the outline's own stroke, its feature's last pass.
+// A name as wide as its feature but not its feature's inside lies across the outline's own stroke, its feature's last pass.
 #[test]
 fn a_name_as_wide_as_its_feature_lies_across_its_own_outline() {
     let shed = r##"<g data-kind="shed"><rect data-id="s" x="100" y="100" width="18" height="30" fill="#C9A57A" stroke="#333" stroke-width="4"/><text font-size="8" data-names="s">shed</text></g><g data-kind="other"><rect data-id="o" x="90" y="80" width="40" height="70" fill="none"/><text font-size="8" data-names="o">x</text></g>"##;
@@ -861,8 +861,8 @@ fn a_name_as_wide_as_its_feature_lies_across_its_own_outline() {
     assert!(b.0 >= 100.0 - 1e-6 && b.2 <= 118.0 + 1e-6);
 }
 
-/// Across its rooms a region's name keeps a line's height above and below another caption's letters, so the two do not read as one
-/// block: a house of two rooms whose names stand in their rooms' upper halves is named in its lower band.
+// Across its rooms a region's name keeps a line's height above and below another caption's letters, so the two do not read as one
+// block: a house of two rooms whose names stand in their rooms' upper halves is named in its lower band.
 #[test]
 fn a_regions_name_is_not_stacked_on_a_rooms() {
     let src = sheet(
@@ -878,8 +878,8 @@ fn a_regions_name_is_not_stacked_on_a_rooms() {
     assert!(h.1 >= w.3 + 9.2 - 1e-6 || h.3 <= w.1 - 9.2 + 1e-6);
 }
 
-/// The names that fit on their own feature are seated before points' names: a yard's name takes its yard before the posts in it are
-/// named beside them.
+// The names that fit on their own feature are seated before points' names: a yard's name takes its yard before the posts in it are
+// named beside them.
 #[test]
 fn areas_are_named_before_the_points_in_them() {
     let src = sheet(
@@ -893,7 +893,7 @@ fn areas_are_named_before_the_points_in_them() {
     ));
 }
 
-/// A slanting band (a leader already drawn) is met by its part in the strip searched, not its box.
+// A slanting band (a leader already drawn) is met by its part in the strip searched, not its box.
 #[test]
 fn a_slanting_band_is_met_by_its_part_in_the_strip() {
     let src = sheet(

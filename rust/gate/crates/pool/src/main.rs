@@ -1,7 +1,7 @@
-//! `l7r-pool`: the pool walk's own program (feature 449 T220) - the work-budget review's counting run (`counts <tree>`, a counting build
-//! alone) and the walk's commands, from the tree `L7R_GATE_TREE` names (the wrapper's), else the working directory.
-//!
-//! Research: plumbing - NONE: prints the command's reply
+// `l7r-pool`: the pool walk's own program (feature 449 T220) - the work-budget review's counting run (`counts <tree>`, a counting build
+// alone) and the walk's commands, from the tree `L7R_GATE_TREE` names (the wrapper's), else the working directory.
+//
+// Research: plumbing - NONE: prints the command's reply
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

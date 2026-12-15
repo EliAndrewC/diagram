@@ -1,13 +1,13 @@
-//! PROCESS: `STALLED_SESSION_MARKED`
-//!
-//! `stall-watchdog-hooks` (feature 295 item 4; ported from the shell of the same name, feature 449 T016): A STALL IS SEEN FROM OUTSIDE
-//! EVERY SESSION. Nothing outside a session saw it stop: a headless check session sat two and a half hours with its work done and
-//! unreported (2026-09-30). Any session's prompt starts the loop, detached, when its pid file names no live process, so it outlives
-//! every session and comes back after a container restart. Each pass is a fresh process, through the wrapper, so an update to what a
-//! stall is takes effect without restarting the loop; every action is a line in the state directory's log.
-//!
-//! Plan T016's decisions: (a) `prompt` is the guard, `run` and `once` are [`cli`], the pass is [`pass`]; (b) the lock is the
-//! open file's and no child inherits it; (c) the self-check starts no loop; (d) `STALL_PASSES` ends a loop in a test.
+// PROCESS: `STALLED_SESSION_MARKED`
+//
+// `stall-watchdog-hooks` (feature 295 item 4; ported from the shell of the same name, feature 449 T016): A STALL IS SEEN FROM OUTSIDE
+// EVERY SESSION. Nothing outside a session saw it stop: a headless check session sat two and a half hours with its work done and
+// unreported (2026-09-30). Any session's prompt starts the loop, detached, when its pid file names no live process, so it outlives
+// every session and comes back after a container restart. Each pass is a fresh process, through the wrapper, so an update to what a
+// stall is takes effect without restarting the loop; every action is a line in the state directory's log.
+//
+// Plan T016's decisions: (a) `prompt` is the guard, `run` and `once` are [`cli`], the pass is [`pass`]; (b) the lock is the
+// open file's and no child inherits it; (c) the self-check starts no loop; (d) `STALL_PASSES` ends a loop in a test.
 
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ use crate::shared::tool::flock;
 
 pub(crate) mod pass;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "stall-watchdog-hooks",
     events: &["UserPromptSubmit"],
@@ -29,7 +29,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// What the guard and its loop read.
+// What the guard and its loop read.
 pub(crate) struct Config {
     pub state: PathBuf,
     pub period: f64,
@@ -60,7 +60,7 @@ impl Config {
         }
     }
 
-    /// The configuration from the environment, through `shared::env` (a test's own, feature 451 T32).
+    // The configuration from the environment, through `shared::env` (a test's own, feature 451 T32).
     fn read() -> Self {
         Self::from_env(&crate::shared::env::opt)
     }
@@ -77,7 +77,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &Config::read())
 }
 
-/// Start the loop when it is not running; says nothing.
+// Start the loop when it is not running; says nothing.
 pub(crate) fn judge(event: &Event, session: &Session, c: &Config) -> Vec<Answer> {
     if c.off || std::fs::create_dir_all(&c.state).is_err() {
         return Vec::new();
@@ -106,7 +106,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Config) -> Vec<Answer>
     Vec::new()
 }
 
-/// The loop: one instance on the host by the lock, then a pass every period, until its state directory goes.
+// The loop: one instance on the host by the lock, then a pass every period, until its state directory goes.
 pub(crate) fn run(c: &Config) -> i32 {
     if std::fs::create_dir_all(&c.state).is_err() {
         return 1;
@@ -127,7 +127,7 @@ pub(crate) fn run(c: &Config) -> i32 {
     0
 }
 
-/// One pass in a fresh process, through the wrapper, so an update reaches a running loop; its errors appended to the state's log.
+// One pass in a fresh process, through the wrapper, so an update reaches a running loop; its errors appended to the state's log.
 fn pass(c: &Config) {
     let errors = OpenOptions::new()
         .create(true)
@@ -141,7 +141,7 @@ fn pass(c: &Config) {
         .status();
 }
 
-/// `--stall-watchdog run` and `once` (one pass, printing what it did).
+// `--stall-watchdog run` and `once` (one pass, printing what it did).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     with(args, &Config::read())

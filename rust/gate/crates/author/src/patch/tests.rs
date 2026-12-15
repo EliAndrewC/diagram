@@ -1,5 +1,5 @@
-//! The anchored edits: each its own write, a stale or doubled anchor skipped, a wrapped one found, the payload's two shapes and what
-//! the Python refused or raised.
+// The anchored edits: each its own write, a stale or doubled anchor skipped, a wrapped one found, the payload's two shapes and what
+// the Python refused or raised.
 
 use std::path::Path;
 

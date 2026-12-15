@@ -1,5 +1,5 @@
-//! SHA-256 (FIPS 180-4), for the one hash a guard writes into a file name (`pair-hooks`' bypass log: `<utc>-<sha256[:6]>.json`) -
-//! a few lines here rather than a crate for six hex digits.
+// SHA-256 (FIPS 180-4), for the one hash a guard writes into a file name (`pair-hooks`' bypass log: `<utc>-<sha256[:6]>.json`) -
+// a few lines here rather than a crate for six hex digits.
 
 const K: [u32; 64] = [
     0x428a_2f98,
@@ -77,9 +77,9 @@ use std::arch::x86_64::{
     _mm_shuffle_epi8, _mm_storeu_si128,
 };
 
-/// The blocks of `data` (a whole number of 64-byte blocks) folded into the state: on the CPU's SHA instructions where it has them,
-/// else a round at a time. The rounds in Rust cost about 4,400 instructions a block, 290M of the claims walk's 2,206M; the SHA
-/// instructions about 150 (462 T605, callgrind 2026-11-29). `fast` is the detection's answer, given so a test runs both ways.
+// The blocks of `data` (a whole number of 64-byte blocks) folded into the state: on the CPU's SHA instructions where it has them,
+// else a round at a time. The rounds in Rust cost about 4,400 instructions a block, 290M of the claims walk's 2,206M; the SHA
+// instructions about 150 (462 T605, callgrind 2026-11-29). `fast` is the detection's answer, given so a test runs both ways.
 fn compress_all(h: &mut [u32; 8], data: &[u8], fast: bool) {
     #[cfg(target_arch = "x86_64")]
     if fast {
@@ -93,7 +93,7 @@ fn compress_all(h: &mut [u32; 8], data: &[u8], fast: bool) {
     }
 }
 
-/// Whether this CPU has the SHA extensions and the SSE levels their rounds use, asked once.
+// Whether this CPU has the SHA extensions and the SSE levels their rounds use, asked once.
 fn sha_ni() -> bool {
     #[cfg(target_arch = "x86_64")]
     {
@@ -108,13 +108,13 @@ fn sha_ni() -> bool {
     false
 }
 
-/// The state folded over `data`'s whole 64-byte blocks on the x86 SHA extensions (Intel's published sequence: the state held as ABEF
-/// and CDGH, four rounds a schedule word). An item of this file, in no module of its own, so the digests' and views' reach tests read
-/// it as the hashed code it is (462 T605's repair: an inline `mod` and its `use super::K` read there as reaches outside the set).
-///
-/// # Safety
-///
-/// The CPU has the `sha`, `sse2`, `ssse3` and `sse4.1` features.
+// The state folded over `data`'s whole 64-byte blocks on the x86 SHA extensions (Intel's published sequence: the state held as ABEF
+// and CDGH, four rounds a schedule word). An item of this file, in no module of its own, so the digests' and views' reach tests read
+// it as the hashed code it is (462 T605's repair: an inline `mod` and its `use super::K` read there as reaches outside the set).
+//
+// # Safety
+//
+// The CPU has the `sha`, `sse2`, `ssse3` and `sse4.1` features.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
 unsafe fn compress_ni(h: &mut [u32; 8], data: &[u8]) {
@@ -161,7 +161,7 @@ unsafe fn compress_ni(h: &mut [u32; 8], data: &[u8]) {
     }
 }
 
-/// One 64-byte block folded into the state, a round at a time: where the CPU has no SHA extensions.
+// One 64-byte block folded into the state, a round at a time: where the CPU has no SHA extensions.
 fn compress(h: &mut [u32; 8], block: &[u8]) {
     let mut w = [0u32; 64];
     for (i, word) in block.chunks_exact(4).enumerate() {
@@ -203,15 +203,15 @@ fn compress(h: &mut [u32; 8], block: &[u8]) {
     }
 }
 
-/// The hex digest of `data`.
+// The hex digest of `data`.
 #[must_use]
 pub fn hex(data: &[u8]) -> String {
     hex_with(data, sha_ni())
 }
 
-/// A review's content key of a sheet whose drawing and notes are these bytes (an absent file's are none): the first 16 hex digits of
-/// each file's name, a NUL, its bytes and a NUL, the drawing first. The reviews crate keys a verdict to it (`prereq::files_key`) and
-/// the scratch sweep reads it to tell a review snapshot that still carries a verdict (473 T09), so the two never drift apart.
+// A review's content key of a sheet whose drawing and notes are these bytes (an absent file's are none): the first 16 hex digits of
+// each file's name, a NUL, its bytes and a NUL, the drawing first. The reviews crate keys a verdict to it (`prereq::files_key`) and
+// the scratch sweep reads it to tell a review snapshot that still carries a verdict (473 T09), so the two never drift apart.
 #[must_use]
 pub fn sheet_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
     let mut data = Vec::new();
@@ -227,7 +227,7 @@ pub fn sheet_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
     hex(&data)[..16].to_owned()
 }
 
-/// [`hex`], on the SHA instructions or not as `fast` says.
+// [`hex`], on the SHA instructions or not as `fast` says.
 fn hex_with(data: &[u8], fast: bool) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut h: [u32; 8] = [

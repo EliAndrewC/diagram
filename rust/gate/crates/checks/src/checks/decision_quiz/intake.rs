@@ -1,12 +1,12 @@
-//! The question-writer's drafts taken in (483 T16, T30; spec US8 scenario 2, plan D15): a whole set once well formed, about half
-//! scenarios keyed outside the decision; or, beside a stored set short of scenarios, more of them, ids of their own, added to it.
+// The question-writer's drafts taken in (483 T16, T30; spec US8 scenario 2, plan D15): a whole set once well formed, about half
+// scenarios keyed outside the decision; or, beside a stored set short of scenarios, more of them, ids of their own, added to it.
 
 use std::path::Path;
 
 use super::form::{self, Question};
 use super::{bundles, parts, problems, Step};
 
-/// A first draft's problems: its form, its scenario share and its scenarios' keys.
+// A first draft's problems: its form, its scenario share and its scenarios' keys.
 pub(super) fn check(
     text: &str,
     pilot: bool,
@@ -28,14 +28,14 @@ pub(super) fn check(
     }
 }
 
-/// What a step did about a stored set short of scenarios: asked the writer for more, or took its draft in.
+// What a step did about a stored set short of scenarios: asked the writer for more, or took its draft in.
 pub(super) enum More {
     Asked(String),
     Taken(String),
 }
 
-/// The stored set `text` (its questions `questions`, stored at `stored`) given more scenario questions: the writer's bundle, or
-/// its draft taken in beside the set.
+// The stored set `text` (its questions `questions`, stored at `stored`) given more scenario questions: the writer's bundle, or
+// its draft taken in beside the set.
 pub(super) fn more(
     s: &Step<'_>,
     pilot: bool,

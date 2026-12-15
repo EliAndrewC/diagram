@@ -1,7 +1,7 @@
-//! THE TICK TAKEN BACK WITH ITS WORK (477 T354): an eject of a change whose promotion onto develop already ticked its task unticks
-//! the box - its block back in tasks.md as it stood open, gone from the archive (a part it alone held removed, the index and note
-//! written again) - and the round arbiter's fix the tick settled is reopened, its `done` row taken out. 2026-12-10: lane-382 ejected
-//! 477 T151 (034e01d555, repair r443) while T151 stood ticked by fe913f3c0f and `ask:t151-hold-three-occurrences` recorded done.
+// THE TICK TAKEN BACK WITH ITS WORK (477 T354): an eject of a change whose promotion onto develop already ticked its task unticks
+// the box - its block back in tasks.md as it stood open, gone from the archive (a part it alone held removed, the index and note
+// written again) - and the round arbiter's fix the tick settled is reopened, its `done` row taken out. 2026-12-10: lane-382 ejected
+// 477 T151 (034e01d555, repair r443) while T151 stood ticked by fe913f3c0f and `ask:t151-hold-three-occurrences` recorded done.
 
 use std::fmt::Write as _;
 
@@ -16,15 +16,15 @@ const ARBITER: &str = "specs/451-x/arbiter.jsonl";
 
 const OPEN: &str = "# Tasks\n\n## Tasks\n\n- [ ] T1 a\n      research: rendering\n- [ ] T2 c\n      research: rendering\n- [ ] T3 d\n      research: rendering\n- [ ] GM review (make gm-reviewed F=451) [lands-open]\n";
 const RULING: &str = "{\"trigger\": \"ask:t2-fix\", \"ruling\": \"continue\", \"tooling_fix\": \"build T2\", \"fix\": \"open\"}\n";
-/// The `done` row a tick of `t` (of spec directory `dir`) writes for its fix `ask:<t>-fix`: its note ends `(landed with <dir> <t>)`
-/// (`reviews`' `closing::landing::row_of`).
+// The `done` row a tick of `t` (of spec directory `dir`) writes for its fix `ask:<t>-fix`: its note ends `(landed with <dir> <t>)`
+// (`reviews`' `closing::landing::row_of`).
 fn done(dir: &str, t: &str) -> String {
     format!("{{\"fix_of\":\"ask:{}-fix\",\"status\":\"done\",\"note\":\"built (landed with {dir} {t})\"}}\n", t.to_lowercase())
 }
 const HEAD: &str = "# 451-x - tasks-done.md, part 1 (T2 to T2), cut by `make archive-split` (451 T537); what is where: archive/INDEX.md\n\n";
 
-/// The world after a change of T2 (and T3 where `both`) and the promotion's tick of `ticked`, then a filing that rewrites T3's line
-/// and adds T4 (as 477 T343's kind tags did between fe913f3c0f and the eject): the change's sha.
+// The world after a change of T2 (and T3 where `both`) and the promotion's tick of `ticked`, then a filing that rewrites T3's line
+// and adds T4 (as 477 T343's kind tags did between fe913f3c0f and the eject): the change's sha.
 fn ticked_world(tag: &str, ticked: &[&str]) -> (World, String) {
     let w = World::new(tag, &[(TASKS_MD, OPEN), (ARBITER, RULING)]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
@@ -134,7 +134,7 @@ fn a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopen
     assert_eq!(w.log()[1]["reopened"], serde_json::json!(["ask:t2-fix"]));
 }
 
-/// A task of another feature the change names `<key>:<id>` is unticked in that feature's own spec directory, its fix reopened there.
+// A task of another feature the change names `<key>:<id>` is unticked in that feature's own spec directory, its fix reopened there.
 #[test]
 fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
     let (tasks, arbiter) = ("specs/452-y/tasks.md", "specs/452-y/arbiter.jsonl");
@@ -200,7 +200,7 @@ fn a_flat_tasks_done_gives_its_block_back_to_the_end_of_a_tasks_md_with_no_last_
     assert_eq!(w.log()[1]["unticked"], "T2");
 }
 
-/// Two tasks of the change ticked by one commit are both unticked, that tick taken back once and both their fixes reopened.
+// Two tasks of the change ticked by one commit are both unticked, that tick taken back once and both their fixes reopened.
 #[test]
 fn two_tasks_of_the_change_ticked_by_one_commit_are_both_unticked() {
     let (w, change) = ticked_world("eject-untick-both", &["T2", "T3"]);
@@ -223,7 +223,7 @@ fn two_tasks_of_the_change_ticked_by_one_commit_are_both_unticked() {
     assert!(message.contains("T2 T3 unticked, its tick "), "{message}");
 }
 
-/// The revert commit's message.
+// The revert commit's message.
 fn git_message(w: &World, rev: &str) -> String {
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -234,8 +234,8 @@ fn git_message(w: &World, rev: &str) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// A block put back orders among lettered ids (`T1a`), and a tick's `arbiter.jsonl` line that is no row of its task (a torn line)
-/// is kept: nothing reopened.
+// A block put back orders among lettered ids (`T1a`), and a tick's `arbiter.jsonl` line that is no row of its task (a torn line)
+// is kept: nothing reopened.
 #[test]
 fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
     let done = "specs/451-x/tasks-done.md";
@@ -267,8 +267,8 @@ fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
     assert_eq!(w.log()[1]["reopened"], serde_json::json!([]));
 }
 
-/// A tick whose open block cannot be found - it changed no tasks.md, or the tasks.md it took the block from is gone at the tip - is
-/// left ticked and named `ticked` (477 T264).
+// A tick whose open block cannot be found - it changed no tasks.md, or the tasks.md it took the block from is gone at the tip - is
+// left ticked and named `ticked` (477 T264).
 #[test]
 fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
     let done = "specs/451-x/tasks-done.md";
@@ -297,7 +297,7 @@ fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
     assert_eq!(w.log()[1]["unticked"], "");
 }
 
-/// An untick that cannot write (the archive's note a directory) stops the eject, nothing moved and the tree back at the tip.
+// An untick that cannot write (the archive's note a directory) stops the eject, nothing moved and the tree back at the tip.
 #[test]
 fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
     let w = World::new("eject-untick-unwritable", &[(TASKS_MD, OPEN)]);
@@ -327,7 +327,7 @@ fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
     assert!(status.is_empty(), "{status}");
 }
 
-/// The tree's `git status --porcelain`.
+// The tree's `git status --porcelain`.
 fn git_status(w: &World) -> String {
     let out = std::process::Command::new("git")
         .arg("-C")

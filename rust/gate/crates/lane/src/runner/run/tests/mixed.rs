@@ -1,10 +1,10 @@
-//! A BATCH OF SEVERAL FEATURES (feature 461 T101, FR-004 as amended 2026-11-28): everything waiting is one batch, landed by ONE
-//! `make land` - one gate, one push - each task named to it with its feature, and a red or a hold read by that name, so two
-//! features' tasks of one id are two tasks and an ejected change's repair entry names its own feature.
+// A BATCH OF SEVERAL FEATURES (feature 461 T101, FR-004 as amended 2026-11-28): everything waiting is one batch, landed by ONE
+// `make land` - one gate, one push - each task named to it with its feature, and a red or a hold read by that name, so two
+// features' tasks of one id are two tasks and an ejected change's repair entry names its own feature.
 
 use super::*;
 
-/// The interleaved queue's shape: 461, 462, 461 - one batch, one run, one push, each feature's tasks ticked in its own tasks.md.
+// The interleaved queue's shape: 461, 462, 461 - one batch, one run, one push, each feature's tasks ticked in its own tasks.md.
 #[test]
 fn hand_ins_of_two_features_land_as_one_batch_by_one_landing_and_one_push() {
     let w = world("lane-run-mixed");
@@ -39,8 +39,8 @@ fn hand_ins_of_two_features_land_as_one_batch_by_one_landing_and_one_push() {
     assert!(w.refs().is_empty());
 }
 
-/// A red the record places on the second feature's change ejects it as a repair of ITS feature, and the rest - the first
-/// feature's task of the same id among them - lands on the next run, a set of one feature named as before.
+// A red the record places on the second feature's change ejects it as a repair of ITS feature, and the rest - the first
+// feature's task of the same id among them - lands on the next run, a set of one feature named as before.
 #[test]
 fn a_placed_red_in_a_mixed_batch_files_its_repair_under_the_change_s_own_feature() {
     let w = world("lane-run-mixed-red");
@@ -68,8 +68,8 @@ fn a_placed_red_in_a_mixed_batch_files_its_repair_under_the_change_s_own_feature
         .starts_with("- [ ] T01"));
 }
 
-/// A HOLD NAMES ITS TASKS AS THE LANDING WAS GIVEN THEM: 462's T01 held leaves 462's change waiting and 461's T01 lands - the
-/// same id, another task. T123's case with it: the held change, the oldest waiting, no longer stops the other feature's behind it.
+// A HOLD NAMES ITS TASKS AS THE LANDING WAS GIVEN THEM: 462's T01 held leaves 462's change waiting and 461's T01 lands - the
+// same id, another task. T123's case with it: the held change, the oldest waiting, no longer stops the other feature's behind it.
 #[test]
 fn a_hold_on_one_feature_s_task_leaves_the_other_feature_s_task_of_the_same_id_to_land() {
     let w = world("lane-run-mixed-hold");
@@ -100,8 +100,8 @@ make: *** [Makefile:662: land] Error 2
     assert_eq!(git(&w.clone, &["rev-parse", "refs/l7r/done/462-T01"]), held);
 }
 
-/// A set naming a feature with no spec directory in the lane's tree is the step's error before anything runs, whichever of its
-/// features it is.
+// A set naming a feature with no spec directory in the lane's tree is the step's error before anything runs, whichever of its
+// features it is.
 #[test]
 fn a_mixed_batch_naming_a_feature_with_no_spec_directory_is_an_error() {
     let w = world("lane-run-mixed-nospec");
@@ -111,8 +111,8 @@ fn a_mixed_batch_naming_a_feature_with_no_spec_directory_is_an_error() {
     assert!(err.contains("no single specs/499-* directory"));
 }
 
-/// THE TRIPWIRE'S HOLD IS THE HELD TASK'S FEATURE'S: 462's T02, pinned a second time in a batch filed under 461, is asked of the
-/// round arbiter under 462, its `stop` line names 462's spec, and the ruling recorded there files its repair in 462's queue.
+// THE TRIPWIRE'S HOLD IS THE HELD TASK'S FEATURE'S: 462's T02, pinned a second time in a batch filed under 461, is asked of the
+// round arbiter under 462, its `stop` line names 462's spec, and the ruling recorded there files its repair in 462's queue.
 #[test]
 fn a_second_pin_in_a_mixed_batch_asks_the_arbiter_under_the_held_task_s_own_feature() {
     let w = world("lane-run-mixed-trip");
@@ -149,7 +149,7 @@ fn a_second_pin_in_a_mixed_batch_asks_the_arbiter_under_the_held_task_s_own_feat
     assert_eq!(ruled["ejected"], json!([again]));
 }
 
-/// A GREEN MIXED SET WHOSE PUSH FAILED TWICE is an `integrate` entry a feature, each naming its own changes, and one owed line.
+// A GREEN MIXED SET WHOSE PUSH FAILED TWICE is an `integrate` entry a feature, each naming its own changes, and one owed line.
 #[test]
 fn a_mixed_batch_whose_push_fails_twice_files_an_integrate_entry_for_each_feature() {
     let w = world("lane-run-mixed-push");
@@ -173,9 +173,9 @@ fn a_mixed_batch_whose_push_fails_twice_files_an_integrate_entry_for_each_featur
         .contains(" - 461 T01 filed as repair r1, 462 T01 filed as repair r2 (integrate, push: "));
 }
 
-/// 464 T129: a repair spanning features is handed in under its first change's feature, the other feature's task named
-/// `<feature>:<task>` (464 T111) - the landing is told both features, each task by its own (never `461:462:T02`), each ticked in its
-/// own tasks.md, and the status line names each under its feature.
+// 464 T129: a repair spanning features is handed in under its first change's feature, the other feature's task named
+// `<feature>:<task>` (464 T111) - the landing is told both features, each task by its own (never `461:462:T02`), each ticked in its
+// own tasks.md, and the status line names each under its feature.
 #[test]
 fn a_hand_in_s_task_of_another_feature_lands_and_ticks_as_that_feature_s() {
     let w = world("lane-run-spanning");
@@ -203,7 +203,7 @@ fn a_hand_in_s_task_of_another_feature_lands_and_ticks_as_that_feature_s() {
     assert!(w.refs().is_empty());
 }
 
-/// 464 T129: such a hand-in whose every task `origin/main` already ticks, each in its own feature, reads as landed with no run.
+// 464 T129: such a hand-in whose every task `origin/main` already ticks, each in its own feature, reads as landed with no run.
 #[test]
 fn a_hand_in_s_task_of_another_feature_is_read_landed_by_its_own_feature_s_tick() {
     let w = world("lane-run-spanning-ticked");

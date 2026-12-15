@@ -1,4 +1,4 @@
-//! The decider on the suite's shapes (`tests/hooks/test-agent-stall-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes (`tests/hooks/test-agent-stall-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ fn dir(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     root.hold(d)
 }
 
-/// A transcript ending on a record of `kind`, last written `age` seconds ago.
+// A transcript ending on a record of `kind`, last written `age` seconds ago.
 fn agent(d: &Path, id: &str, kind: &str, age: u64) {
     let p = d.join(format!("agent-{id}.jsonl"));
     std::fs::write(
@@ -158,9 +158,9 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&[])).code, 2);
 }
 
-/// RED FIRST (477 T303): a short last record is found in a few kilobytes from the end, not a 64 KiB step - the 470 transcripts
-/// past `AGENT_STALE_S` of a day's session (their last lines 2.1 KB at the median, 26.6 KB at most, 2026-12-09) were 30 MB read at
-/// every prompt.
+// RED FIRST (477 T303): a short last record is found in a few kilobytes from the end, not a 64 KiB step - the 470 transcripts
+// past `AGENT_STALE_S` of a day's session (their last lines 2.1 KB at the median, 26.6 KB at most, 2026-12-09) were 30 MB read at
+// every prompt.
 #[test]
 fn a_short_last_record_is_read_in_a_few_kilobytes() {
     let d = dir("short");

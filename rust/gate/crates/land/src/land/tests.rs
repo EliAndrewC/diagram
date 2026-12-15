@@ -1,7 +1,7 @@
-//! `l7r-gate land` on scratch repositories (feature 449 T121): a clone with a bare origin, every tool the landing runs a stub that logs
-//! its call and answers from files a test writes, and the in-process questions answered by [`Fake`]. `scratchpad/t83s5/` compares the
-//! port with `land.py` over the same inputs and replays recorded landings through both. The tick and the first pass's tick check are
-//! the task gate's own, in process (feature 449 T131): each test's tasks are real, and so are their refusals.
+// `l7r-gate land` on scratch repositories (feature 449 T121): a clone with a bare origin, every tool the landing runs a stub that logs
+// its call and answers from files a test writes, and the in-process questions answered by [`Fake`]. `scratchpad/t83s5/` compares the
+// port with `land.py` over the same inputs and replays recorded landings through both. The tick and the first pass's tick check are
+// the task gate's own, in process (feature 449 T131): each test's tasks are real, and so are their refusals.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -17,11 +17,11 @@ use super::inproc::Inproc;
 use super::{Group, Land};
 use crate::Reply;
 
-/// Every stub: logs `<name> <args>` to `$STUB_DIR/log`, answers from `$STUB_DIR/<key>.{out,err,rcs,rc,sh}` (the key: the line, every
-/// character but `[A-Za-z0-9._=-]` an underscore). Run as `python`, its name is the script's, or the module's after `-m`; as `ruff`
-/// with no `.out` it echoes its input. The shell's builtins alone, no process of its own (feature 449 T167): it ran `basename`, `tr`,
-/// `cat`, `head`, `tail` and `mv`, about 6 ms a call where this takes under 1, and a landing's test calls ten or more. `emit` passes a
-/// file through as `cat` did, its last line's newline or its lack kept.
+// Every stub: logs `<name> <args>` to `$STUB_DIR/log`, answers from `$STUB_DIR/<key>.{out,err,rcs,rc,sh}` (the key: the line, every
+// character but `[A-Za-z0-9._=-]` an underscore). Run as `python`, its name is the script's, or the module's after `-m`; as `ruff`
+// with no `.out` it echoes its input. The shell's builtins alone, no process of its own (feature 449 T167): it ran `basename`, `tr`,
+// `cat`, `head`, `tail` and `mv`, about 6 ms a call where this takes under 1, and a landing's test calls ten or more. `emit` passes a
+// file through as `cat` did, its last line's newline or its lack kept.
 const STUB: &str = r#"#!/bin/sh
 emit() { while IFS= read -r l; do printf '%s\n' "$l"; done; printf '%s' "$l"; }
 name=${0##*/}
@@ -49,7 +49,7 @@ if [ -f "$f.rc" ]; then read -r rc < "$f.rc"; exit "$rc"; fi
 exit 0
 "#;
 
-/// The stub's key of a call line.
+// The stub's key of a call line.
 pub(super) fn key(line: &str) -> String {
     line.chars()
         .map(|c| {
@@ -62,30 +62,30 @@ pub(super) fn key(line: &str) -> String {
         .collect()
 }
 
-/// The in-process answers a test hands the landing, and what it asked.
+// The in-process answers a test hands the landing, and what it asked.
 #[derive(Default)]
 pub(super) struct Answers {
-    /// `claims <verb>` -> its reply's (code, stdout).
+    // `claims <verb>` -> its reply's (code, stdout).
     pub claims: RefCell<HashMap<String, (i32, String)>>,
-    /// `ledger-owed`: the reply of a listing (no `--write...`).
+    // `ledger-owed`: the reply of a listing (no `--write...`).
     pub ledger: RefCell<String>,
-    /// listings answered in turn before `ledger`, the first pass's first (451 T413)
+    // listings answered in turn before `ledger`, the first pass's first (451 T413)
     pub ledger_seq: RefCell<Vec<String>>,
     pub holding: RefCell<String>,
-    /// `--holding <dir>` answered by the directory's name before `holding` (451 T413)
+    // `--holding <dir>` answered by the directory's name before `holding` (451 T413)
     pub holding_by: RefCell<HashMap<String, String>>,
     pub flight: RefCell<Vec<String>>,
     pub flight_fails: RefCell<bool>,
     pub own: RefCell<Vec<String>>,
     pub asked: RefCell<Vec<String>>,
-    /// The `--delta-base=` each in-process claims call was given (461 T38).
+    // The `--delta-base=` each in-process claims call was given (461 T38).
     pub bases: RefCell<Vec<String>>,
-    /// A path the ledger write dirties, as a real write would.
+    // A path the ledger write dirties, as a real write would.
     pub ledger_writes: RefCell<Option<PathBuf>>,
-    /// The rows each write appends to the `--ledger` directory it was given, one entry a write in order, as a real write would (486
-    /// T09, `rows_filed.rs`).
+    // The rows each write appends to the `--ledger` directory it was given, one entry a write in order, as a real write would (486
+    // T09, `rows_filed.rs`).
     pub ledger_in_dir: RefCell<Vec<String>>,
-    /// Run at each write, before it writes: what moves meanwhile (486 T09, `staging` moved under the filing).
+    // Run at each write, before it writes: what moves meanwhile (486 T09, `staging` moved under the filing).
     pub on_write: RefCell<Option<Box<dyn Fn()>>>,
 }
 
@@ -179,7 +179,7 @@ impl Inproc for Fake {
     }
 }
 
-/// A landing on a scratch clone.
+// A landing on a scratch clone.
 pub(super) struct Fx {
     pub dir: TempDir,
     pub root: PathBuf,
@@ -189,27 +189,27 @@ pub(super) struct Fx {
 }
 
 impl Fx {
-    /// The stub's answer to `line`: `kind` is `out`, `err`, `rc`, `rcs` or `sh`.
+    // The stub's answer to `line`: `kind` is `out`, `err`, `rc`, `rcs` or `sh`.
     pub fn answer(&self, line: &str, kind: &str, text: &str) {
         std::fs::write(self.stub.join(format!("{}.{kind}", key(line))), text).unwrap();
     }
 
-    /// Every call the stubs logged.
+    // Every call the stubs logged.
     pub fn log(&self) -> String {
         std::fs::read_to_string(self.stub.join("log")).unwrap_or_default()
     }
 
-    /// What the landing printed: (stdout, stderr).
+    // What the landing printed: (stdout, stderr).
     pub fn said(&self) -> (String, String) {
         self.land.said.as_ref().unwrap().borrow().clone()
     }
 
-    /// The subjects of the commits since the fixture's first.
+    // The subjects of the commits since the fixture's first.
     pub fn subjects(&self) -> String {
         git(&self.root, &["log", "--format=%s", "origin/main..HEAD"])
     }
 
-    /// A file committed here, not on origin/main: the delta.
+    // A file committed here, not on origin/main: the delta.
     pub fn in_delta(&self, rel: &str, text: &str) {
         put(&self.root, rel, text);
         git(&self.root, &["add", "-A"]);
@@ -217,7 +217,7 @@ impl Fx {
     }
 }
 
-/// The first pass's call of the push's table, as the stub logs it (451 T307 part 2).
+// The first pass's call of the push's table, as the stub logs it (451 T307 part 2).
 pub(super) fn push_call(fx: &Fx) -> String {
     format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
@@ -226,24 +226,24 @@ pub(super) fn push_call(fx: &Fx) -> String {
     )
 }
 
-/// The feature's report committed, and `after` run in the clone once the first pass has asked everything (its last call's stub):
-/// what a tick meets only at the tick, the closing check being asked with the first pass since 451 T307 part 2.
+// The feature's report committed, and `after` run in the clone once the first pass has asked everything (its last call's stub):
+// what a tick meets only at the tick, the closing check being asked with the first pass since 451 T307 part 2.
 pub(super) fn after_first_pass(fx: &Fx, after: &str) {
     fx.in_delta("specs/449-x/report.md", "# r\n");
     fx.answer(&push_call(fx), "sh", after);
 }
 
-/// A tool of the stub tree as its stub logs it: its file name.
+// A tool of the stub tree as its stub logs it: its file name.
 pub(super) fn tool(rel: &str) -> String {
     rel.rsplit('/').next().unwrap_or_default().to_owned()
 }
 
-/// The feature every fixture lands.
+// The feature every fixture lands.
 const PLAN: &str = "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n";
 const PLAN_SHA: &str = "8c79c7a920ecbecd5310903d3d791bb5aa08b592d49e976db64a1860cf4334bb";
 pub(super) const TASKS: &str = "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n";
 
-/// The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`basename "$0"`).
+// The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`basename "$0"`).
 const TOOLS: [&str; 8] = [
     "tree/scripts/gates/l7r-gate.sh",
     "tree/scripts/gates/entry-gate.sh",
@@ -255,9 +255,9 @@ const TOOLS: [&str; 8] = [
     "bin/make",
 ];
 
-/// The guard census of these tests, never the live one (451 T94: a landing's tick wrote its fixture's `plan-gate` rows into
-/// `~/.claude/guard-log`, 978 of them by 2026-11-22): one directory for the process, set before the fixture is built, so every test
-/// whose landing ticks writes there (the plan and task crates' `quiet_census`).
+// The guard census of these tests, never the live one (451 T94: a landing's tick wrote its fixture's `plan-gate` rows into
+// `~/.claude/guard-log`, 978 of them by 2026-11-22): one directory for the process, set before the fixture is built, so every test
+// whose landing ticks writes there (the plan and task crates' `quiet_census`).
 pub(super) fn quiet_census() -> PathBuf {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -268,11 +268,11 @@ pub(super) fn quiet_census() -> PathBuf {
     .clone()
 }
 
-/// THE FIXTURE BUILT ONCE A TEST BINARY (feature 449 T167, as T164 built the owed crate's): a clone holding `specs/449-x/tasks.md` and
-/// its bare origin, and the stub tree, made by three git calls and one `install` where each landing's own took nine and seven - a
-/// third of a short landing test's time. The origin is the clone's objects and refs copied, as a local `clone --bare` lays them out,
-/// and `origin/main` its first commit; the remote is named per copy ([`fx`]), its path being the copy's. Under `make rust-test` it lives
-/// in the run's own temporary directory, removed whole with it (`beside_binary`).
+// THE FIXTURE BUILT ONCE A TEST BINARY (feature 449 T167, as T164 built the owed crate's): a clone holding `specs/449-x/tasks.md` and
+// its bare origin, and the stub tree, made by three git calls and one `install` where each landing's own took nine and seven - a
+// third of a short landing test's time. The origin is the clone's objects and refs copied, as a local `clone --bare` lays them out,
+// and `origin/main` its first commit; the remote is named per copy ([`fx`]), its path being the copy's. Under `make rust-test` it lives
+// in the run's own temporary directory, removed whole with it (`beside_binary`).
 fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -336,8 +336,8 @@ fn template() -> &'static Path {
     })
 }
 
-/// `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file
-/// busy", feature 449 T160's reason for `install`); every other file copied, as a test writes into its own.
+// `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file
+// busy", feature 449 T160's reason for `install`); every other file copied, as a test writes into its own.
 fn copy_tree(from: &Path, to: &Path) {
     use std::os::unix::fs::PermissionsExt as _;
     std::fs::create_dir_all(to).unwrap();
@@ -354,14 +354,14 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-/// `hay` holds `needle`, else the test fails saying what it held. One line, so the message a pass never prints is no line of its own
-/// for the cover to miss (an `assert!` rustfmt splits leaves it on one, 451 T101).
+// `hay` holds `needle`, else the test fails saying what it held. One line, so the message a pass never prints is no line of its own
+// for the cover to miss (an `assert!` rustfmt splits leaves it on one, 451 T101).
 pub(super) fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "{needle:?} is not in:\n{hay}");
 }
 
-/// A checkout of a bare origin holding `specs/449-x/tasks.md`, the registry naming it the coordinator's tree
-/// ([`layout::coordinator`]), the stub tools, the landing with its output captured: a copy of [`template`], its remote named.
+// A checkout of a bare origin holding `specs/449-x/tasks.md`, the registry naming it the coordinator's tree
+// ([`layout::coordinator`]), the stub tools, the landing with its output captured: a copy of [`template`], its remote named.
 pub(super) fn fx(tag: &str) -> Fx {
     let dir = scratch(tag);
     copy_tree(template(), &dir);
@@ -409,7 +409,7 @@ pub(super) fn fx(tag: &str) -> Fx {
     }
 }
 
-/// A clock that stands still but for the sleeps it is asked for (feature 449 T160).
+// A clock that stands still but for the sleeps it is asked for (feature 449 T160).
 pub(super) struct Stepped(pub std::cell::Cell<std::time::Instant>);
 
 impl super::Clock for Stepped {
@@ -433,7 +433,7 @@ mod ticked;
 mod tickless;
 mod untick;
 
-/// The real clock the landing runs on, every fixture standing [`Stepped`] in its place (feature 449 T167).
+// The real clock the landing runs on, every fixture standing [`Stepped`] in its place (feature 449 T167).
 #[test]
 fn the_real_clock_reads_the_time_and_sleeps() {
     use super::Clock as _;
@@ -442,8 +442,8 @@ fn the_real_clock_reads_the_time_and_sleeps() {
     assert!(super::RealClock.now() > before);
 }
 
-/// The stand-in ledger's write dirties [`Answers::ledger_writes`]'s path, as a real write would: the first-pass tests that set it
-/// and find no `review-ledger` change (486 T09) could see one were a write asked.
+// The stand-in ledger's write dirties [`Answers::ledger_writes`]'s path, as a real write would: the first-pass tests that set it
+// and find no `review-ledger` change (486 T09) could see one were a write asked.
 #[test]
 fn the_stand_in_ledger_write_dirties_its_path() {
     let dir = TempDir::new("land-fake-ledger-write");
@@ -461,17 +461,17 @@ fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// The landing of `T1`, start to end.
+// The landing of `T1`, start to end.
 fn land(fx: &Fx) -> Result<i32, String> {
     fx.land
         .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE)
 }
 
-/// The line a landing of `T1` says of its open box (486 T07).
+// The line a landing of `T1` says of its open box (486 T07).
 pub(super) const OWED_T1: &str = "land: T1 not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)\n";
 
-/// RED FIRST (486 T07, plan D3; FR-003): a landing ticks nothing - T1's box stays open, said as owed, and no tick commit is made;
-/// the old landing ticked T1, archived it and committed `449-x: T1 ticked (make land)`.
+// RED FIRST (486 T07, plan D3; FR-003): a landing ticks nothing - T1's box stays open, said as owed, and no tick commit is made;
+// the old landing ticked T1, archived it and committed `449-x: T1 ticked (make land)`.
 #[test]
 fn a_clean_landing_pushes_once_and_ticks_nothing() {
     let fx = fx("land-clean");
@@ -574,8 +574,8 @@ fn a_red_long_run_stops_before_the_ticks() {
     assert!(!fx.log().contains("sync-with-main.sh"));
 }
 
-/// RED FIRST (461 T84): the gate is told the landing it runs for, so a second red names it and its ruling is filed there - the
-/// ruling of red-gate@2026-11-28T03:47:58Z on 461's landing was filed under the clone's `.specify/feature.json` (462).
+// RED FIRST (461 T84): the gate is told the landing it runs for, so a second red names it and its ruling is filed there - the
+// ruling of red-gate@2026-11-28T03:47:58Z on 461's landing was filed under the clone's `.specify/feature.json` (462).
 #[test]
 fn the_gate_is_told_the_landing_it_runs_for() {
     let fx = fx("land-gate-told");
@@ -602,8 +602,8 @@ fn the_gate_is_told_the_landing_it_runs_for() {
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "449-x|T1");
 }
 
-/// RED FIRST (462 T609): the landing's gate lints only the crates whose own files changed since main (`make static LINT_OWN=`,
-/// 462 T581), its make told by the environment so the gate's command line stays as the fixtures answer it.
+// RED FIRST (462 T609): the landing's gate lints only the crates whose own files changed since main (`make static LINT_OWN=`,
+// 462 T581), its make told by the environment so the gate's command line stays as the fixtures answer it.
 #[test]
 fn the_landing_gate_lints_only_its_own_crates() {
     let fx = fx("land-gate-lint-own");
@@ -627,8 +627,8 @@ fn the_landing_gate_lints_only_its_own_crates() {
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "origin/main");
 }
 
-/// RED FIRST (486 T07): a change the tick would have refused, made after the first pass asked everything - T2's closing tick, its
-/// report gone - meets no tick: the landing ticks nothing, so it lands, both boxes open. The old landing refused T2's tick (exit 2).
+// RED FIRST (486 T07): a change the tick would have refused, made after the first pass asked everything - T2's closing tick, its
+// report gone - meets no tick: the landing ticks nothing, so it lands, both boxes open. The old landing refused T2's tick (exit 2).
 #[test]
 fn a_change_after_the_first_pass_meets_no_tick() {
     let fx = fx("land-tick");
@@ -656,7 +656,7 @@ fn a_push_that_merged_says_so() {
         .contains("the pull merged other sessions' edits"));
 }
 
-/// A failed push with no commit of the landing's own to revert (486 T07: a landing ticks nothing): nothing landed.
+// A failed push with no commit of the landing's own to revert (486 T07: a landing ticks nothing): nothing landed.
 #[test]
 fn a_push_that_failed_lands_nothing() {
     let fx = fx("land-push-failed");
@@ -695,8 +695,8 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     assert!(ran, "the fresh block never ran");
 }
 
-/// The second landing of [`an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget`], a test of its own (feature 449 T167:
-/// the two landings together ran over FR-008's tenth of a second).
+// The second landing of [`an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget`], a test of its own (feature 449 T167:
+// the two landings together ran over FR-008's tenth of a second).
 #[test]
 fn a_work_budget_run_that_is_no_json_fails_the_landing_after_its_push() {
     // a work-budget run that is no JSON fails the landing after its push, as the import raised
@@ -858,7 +858,7 @@ fn the_command_line_records_its_run_and_reports_a_raise() {
     assert_eq!(super::io(std::io::Error::other("gone")), "gone");
 }
 
-/// A TERM catch the tests never install.
+// A TERM catch the tests never install.
 pub(super) fn nothing() {}
 
 #[test]
@@ -889,14 +889,14 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     assert_eq!(fx.land.dirty().unwrap(), "");
 }
 
-/// The process's landing reads the process's environment, its root as given (feature 451 T38: every other test reads its own).
+// The process's landing reads the process's environment, its root as given (feature 451 T38: every other test reads its own).
 #[test]
 fn the_process_landing_keeps_its_root() {
     let land = Land::new(Path::new("/r"), Path::new("/r/scripts"));
     assert_eq!(land.root.path(), Path::new("/r"));
 }
 
-/// The census's entries holding `needle`.
+// The census's entries holding `needle`.
 fn census_holding(needle: &str) -> usize {
     let dir = quiet_census();
     let entries = std::fs::read_dir(dir).unwrap().flatten();
@@ -909,8 +909,8 @@ fn census_holding(needle: &str) -> usize {
         .count()
 }
 
-/// 451 T94: a landing's escapes are its root's environment, never the process's - a test's own map, so a session's exported
-/// `PLAN_REVIEW_OK`, `ARBITER_OK` or `BOXES=1` reaches no test - and its tick checks' firings go to the census, never `~/.claude/guard-log`.
+// 451 T94: a landing's escapes are its root's environment, never the process's - a test's own map, so a session's exported
+// `PLAN_REVIEW_OK`, `ARBITER_OK` or `BOXES=1` reaches no test - and its tick checks' firings go to the census, never `~/.claude/guard-log`.
 #[test]
 fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let mut fx = fx("land-own-escapes");

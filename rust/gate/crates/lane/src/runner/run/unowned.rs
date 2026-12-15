@@ -1,38 +1,38 @@
-//! A FIRST-PASS ROW ON FILES NO CHANGE HOLDS (feature 468 T11): a snapshot batch's first pass refused on rows naming no change of
-//! the batch, where those rows name files - a path the candidate holds, or a feature's spec directory - ENDS THE BATCH, nothing
-//! landed or ejected, with ONE `owed` line naming each file, its OWNER and the command, and the batch re-forms on `develop`'s next
-//! snapshot ([`waits`]: no batch forms again on the snapshot it froze). A file's owner is the last commit of the candidate past
-//! `origin/main` that wrote it and is none of the batch's own (its `batch` line's changes and review-only commits), so the
-//! session's filing - else, under `specs/<feature>/`, that feature's spec. WHY the batch's are passed over (477 T50): lane-256's
-//! a0bc8d71e1 (477 T36) wrote `specs/449-rust-codebase/noted.jsonl`, the last commit under the closing feature's directory, and
-//! would have been named the session's filing. The same files refusing the batch that follows say nothing new: its `landed` line
-//! alone (the session woken once).
-//!
-//! WHY: batches lane-63, lane-67 and lane-68 (2026-12-01) were refused so - spec-lint, the Affects check and the review gate, on
-//! specs the session filed - and each stopped the runner with no command named and nothing owed (89, about 60 and 3 minutes), each
-//! ended by the session's direct route; and a resume runs the frozen snapshot (`snapshot`'s doc, 464 T78), which holds the defect
-//! however the session fixes it. Ending the batch voids its tier review and its fix-up's wait (the fix-up's commit is carried at
-//! the end, `fixup::ended`); the next snapshot is reviewed afresh - the cost of a fix that is a filing's, not the batch's.
-//!
-//! A CLOSING THE PUSH REFUSES (477 T35): the push's `closing` row names a feature by its directory's name alone, so the files it
-//! names are each such feature's `specs/<feature>/`, its owner the filing that last wrote it - a closing that reached `develop`
-//! owing what closing owes (lane-254, 2026-12-07: 449's 5ddc212fa2, the runner stopped twice) ends the batch so, and its owes paid
-//! on `develop` move the snapshot the changes re-form on. An arbiter's open fix, the one reason naming no feature, still stops.
-//!
-//! A RECORD CHECK ANSWERED ONLY AT `develop`'S CONTENT (477 T127): the record gate's listing names the question pages that differ from
-//! `develop` beside `l7r_gate_core::record::units::AT_DEVELOP` (`owed`'s `record/owed/at_develop.rs`), so its row names files and the
-//! batch ends here; the `owed` line says the answer stands at develop's content and names no hand step - lane-280 (2026-12-07)
-//! stopped the runner on such a row at attempts 1-5, and the round arbiter's ruling `ask:lane-280-stale-originals` ended it by hand.
-//! Only where that row is the refusal's one row and every unit it owes is answered at develop (477 T138, the tier review of lane-283's
-//! finding f359): a unit unanswered anywhere, or another row, is still the session's, so the batch ends with the session's line,
-//! naming how many of the record gate's owed units develop answered beside the rest.
-//!
-//! STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
-//! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
-//! whatever files the rows do name, and each other row of the refusal that names a change of the batch, with that change ([`beside`],
-//! 477 T153: lane-292's stop line named its record row alone, and the push-checks row placed on 454 T17 was read as placed nowhere).
-//! But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip ([`past`], 477 T511), a
-//! re-formed one again and at a restart (477 T579).
+// A FIRST-PASS ROW ON FILES NO CHANGE HOLDS (feature 468 T11): a snapshot batch's first pass refused on rows naming no change of
+// the batch, where those rows name files - a path the candidate holds, or a feature's spec directory - ENDS THE BATCH, nothing
+// landed or ejected, with ONE `owed` line naming each file, its OWNER and the command, and the batch re-forms on `develop`'s next
+// snapshot ([`waits`]: no batch forms again on the snapshot it froze). A file's owner is the last commit of the candidate past
+// `origin/main` that wrote it and is none of the batch's own (its `batch` line's changes and review-only commits), so the
+// session's filing - else, under `specs/<feature>/`, that feature's spec. WHY the batch's are passed over (477 T50): lane-256's
+// a0bc8d71e1 (477 T36) wrote `specs/449-rust-codebase/noted.jsonl`, the last commit under the closing feature's directory, and
+// would have been named the session's filing. The same files refusing the batch that follows say nothing new: its `landed` line
+// alone (the session woken once).
+//
+// WHY: batches lane-63, lane-67 and lane-68 (2026-12-01) were refused so - spec-lint, the Affects check and the review gate, on
+// specs the session filed - and each stopped the runner with no command named and nothing owed (89, about 60 and 3 minutes), each
+// ended by the session's direct route; and a resume runs the frozen snapshot (`snapshot`'s doc, 464 T78), which holds the defect
+// however the session fixes it. Ending the batch voids its tier review and its fix-up's wait (the fix-up's commit is carried at
+// the end, `fixup::ended`); the next snapshot is reviewed afresh - the cost of a fix that is a filing's, not the batch's.
+//
+// A CLOSING THE PUSH REFUSES (477 T35): the push's `closing` row names a feature by its directory's name alone, so the files it
+// names are each such feature's `specs/<feature>/`, its owner the filing that last wrote it - a closing that reached `develop`
+// owing what closing owes (lane-254, 2026-12-07: 449's 5ddc212fa2, the runner stopped twice) ends the batch so, and its owes paid
+// on `develop` move the snapshot the changes re-form on. An arbiter's open fix, the one reason naming no feature, still stops.
+//
+// A RECORD CHECK ANSWERED ONLY AT `develop`'S CONTENT (477 T127): the record gate's listing names the question pages that differ from
+// `develop` beside `l7r_gate_core::record::units::AT_DEVELOP` (`owed`'s `record/owed/at_develop.rs`), so its row names files and the
+// batch ends here; the `owed` line says the answer stands at develop's content and names no hand step - lane-280 (2026-12-07)
+// stopped the runner on such a row at attempts 1-5, and the round arbiter's ruling `ask:lane-280-stale-originals` ended it by hand.
+// Only where that row is the refusal's one row and every unit it owes is answered at develop (477 T138, the tier review of lane-283's
+// finding f359): a unit unanswered anywhere, or another row, is still the session's, so the batch ends with the session's line,
+// naming how many of the record gate's owed units develop answered beside the rest.
+//
+// STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
+// lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
+// whatever files the rows do name, and each other row of the refusal that names a change of the batch, with that change ([`beside`],
+// 477 T153: lane-292's stop line named its record row alone, and the push-checks row placed on 454 T17 was read as placed nowhere).
+// But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip ([`past`], 477 T511), a
+// re-formed one again and at a restart (477 T579).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -43,16 +43,16 @@ use serde_json::{json, Value};
 use super::{git, short, stopped, Attempt, Lane};
 use crate::{attribute, log};
 
-/// The lane log's event of such a refusal.
+// The lane log's event of such a refusal.
 pub const EVENT: &str = "unowned";
 
-/// The push's `closing` row's refusal (`cohort/src/push.rs`'s `CHECKS`, the `closing` row): its reasons name each feature by its
-/// directory's name alone (`449-rust-codebase owes its implementation check ...`, `reviews::closing`'s reasons), never a path.
+// The push's `closing` row's refusal (`cohort/src/push.rs`'s `CHECKS`, the `closing` row): its reasons name each feature by its
+// directory's name alone (`449-rust-codebase owes its implementation check ...`, `reviews::closing`'s reasons), never a path.
 const CLOSING: &str = "a feature this push closes owes what closing owes";
 
-/// The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`;
-/// and, in the push's closing row ([`CLOSING`]), each feature its reasons name, as `specs/<feature>/` (477 T35: lane-254's row named
-/// 449's closing, a filing on `develop`, by `449-rust-codebase` alone, so it named no file and the runner stopped).
+// The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`;
+// and, in the push's closing row ([`CLOSING`]), each feature its reasons name, as `specs/<feature>/` (477 T35: lane-254's row named
+// 449's closing, a filing on `develop`, by `449-rust-codebase` alone, so it named no file and the runner stopped).
 pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
     let text = attribute::plain(text);
     let mut out: Vec<String> = Vec::new();
@@ -86,7 +86,7 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
     out
 }
 
-/// The owner of `p` in `tree` (the module's doc): the last commit past `origin/main` that wrote it and is none of `batch`.
+// The owner of `p` in `tree` (the module's doc): the last commit past `origin/main` that wrote it and is none of `batch`.
 fn owner(tree: &Path, p: &str, batch: &[String]) -> String {
     let args = ["log", "--format=%H%x09%s", "origin/main..HEAD", "--", p];
     let said = git(tree, &args).1;
@@ -103,7 +103,7 @@ fn owner(tree: &Path, p: &str, batch: &[String]) -> String {
     }
 }
 
-/// `files` by owner, in the order first named: `<owner>: <path>, <path>; <owner>: ...`.
+// `files` by owner, in the order first named: `<owner>: <path>, <path>; <owner>: ...`.
 fn by_owner(tree: &Path, files: &[String], batch: &[String]) -> String {
     let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
     for f in files {
@@ -120,7 +120,7 @@ fn by_owner(tree: &Path, files: &[String], batch: &[String]) -> String {
     each.join("; ")
 }
 
-/// Batch `id`'s own commits (its `batch` line's `changes` and review-only ones): never a file's owner (the module's doc).
+// Batch `id`'s own commits (its `batch` line's `changes` and review-only ones): never a file's owner (the module's doc).
 fn of_batch(lines: &[Value], id: &str) -> Vec<String> {
     let Some(first) = lines
         .iter()
@@ -136,7 +136,7 @@ fn of_batch(lines: &[Value], id: &str) -> Vec<String> {
         .collect()
 }
 
-/// Batch `id`'s changes alone (its `batch` line's `changes`, no review-only commit): what a row beside the stop may name (477 T153).
+// Batch `id`'s changes alone (its `batch` line's `changes`, no review-only commit): what a row beside the stop may name (477 T153).
 fn of_batch_changes(lines: &[Value], id: &str) -> Vec<String> {
     lines
         .iter()
@@ -148,7 +148,7 @@ fn of_batch_changes(lines: &[Value], id: &str) -> Vec<String> {
         .collect()
 }
 
-/// Each of `changes` (batch commits) with the files its commit writes, read as a change by its files alone (no tasks).
+// Each of `changes` (batch commits) with the files its commit writes, read as a change by its files alone (no tasks).
 fn by_files(tree: &Path, changes: &[String]) -> Vec<(String, attribute::Change)> {
     changes
         .iter()
@@ -170,9 +170,9 @@ fn by_files(tree: &Path, changes: &[String]) -> Vec<(String, attribute::Change)>
         .collect()
 }
 
-/// A FILE SEVERAL CHANGES HOLD (468 T284, `attribute`'s `shared`): for each stopping md-size row of `rows` whose file two or more of
-/// the batch's changes (`each`) write, ` - <file> is held by <n> of the batch's changes, its growth theirs together: no one builder's
-/// to answer`; empty where none is - so the line's `naming no change` is not read as no change holding it.
+// A FILE SEVERAL CHANGES HOLD (468 T284, `attribute`'s `shared`): for each stopping md-size row of `rows` whose file two or more of
+// the batch's changes (`each`) write, ` - <file> is held by <n> of the batch's changes, its growth theirs together: no one builder's
+// to answer`; empty where none is - so the line's `naming no change` is not read as no change holding it.
 fn shared(
     reds: &[attribute::Red],
     each: &[(String, attribute::Change)],
@@ -194,12 +194,12 @@ fn shared(
     said
 }
 
-/// THE ROWS BESIDE A STOP (477 T153): each first-pass row of `reds` not among the stopping `rows` that names a file of a change of
-/// `changes` (`attribute::Red::row_naming`, read by the change's files alone), as ` - beside it, <row> names the batch's <sha>
-/// (<its subject's head>), routed to it once the row(s) naming no change clear`; empty where none does. WHY: lane-292 (2026-12-07)
-/// stopped on the record gate's pathless row while its push-checks row named 454 T17's `client.rs:25` and was placed on it, yet the
-/// stop line named the stopping row alone, and the session read T17's row as placed nowhere (the round arbiter's
-/// `ask:lane-292-record-gate`, the batch ended by hand).
+// THE ROWS BESIDE A STOP (477 T153): each first-pass row of `reds` not among the stopping `rows` that names a file of a change of
+// `changes` (`attribute::Red::row_naming`, read by the change's files alone), as ` - beside it, <row> names the batch's <sha>
+// (<its subject's head>), routed to it once the row(s) naming no change clear`; empty where none does. WHY: lane-292 (2026-12-07)
+// stopped on the record gate's pathless row while its push-checks row named 454 T17's `client.rs:25` and was placed on it, yet the
+// stop line named the stopping row alone, and the session read T17's row as placed nowhere (the round arbiter's
+// `ask:lane-292-record-gate`, the batch ended by hand).
 fn beside(
     tree: &Path,
     reds: &[attribute::Red],
@@ -232,7 +232,7 @@ fn beside(
     said
 }
 
-/// The snapshot batch `id` froze (its `batch` line's), where it is a snapshot batch.
+// The snapshot batch `id` froze (its `batch` line's), where it is a snapshot batch.
 fn frozen(lines: &[Value], id: &str) -> Option<String> {
     let first = lines
         .iter()
@@ -242,18 +242,18 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
         .flatten()
 }
 
-/// Whether a batch frozen at `d` ended so (the module's doc): no batch forms again there.
+// Whether a batch frozen at `d` ended so (the module's doc): no batch forms again there.
 pub(super) fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
 }
 
-/// THE REFUSAL READ (the module's doc): batch `id`'s first pass at attempt `n`, in `tree`, refused on `rows` naming no change, its
-/// `output` and attempt file `at` - the batch's end line ([`Attempt::Unowned`], none where the batch before it ended on the same
-/// files), else the runner stopped as before.
-///
-/// # Errors
-///
-/// The stop's own, or a line that could not be written.
+// THE REFUSAL READ (the module's doc): batch `id`'s first pass at attempt `n`, in `tree`, refused on `rows` naming no change, its
+// `output` and attempt file `at` - the batch's end line ([`Attempt::Unowned`], none where the batch before it ended on the same
+// files), else the runner stopped as before.
+//
+// # Errors
+//
+// The stop's own, or a line that could not be written.
 #[expect(
     clippy::too_many_lines,
     reason = "one stop read whole: its rows, the batch's end line and the runner's stop, in order"
@@ -377,9 +377,9 @@ pub(super) fn read(
     ))))
 }
 
-/// The record gate's units in `rows` (477 T138): those answered only at `develop`'s content (`owed`'s `at_develop::said`, its
-/// `(<m> unit(s))`) and those owed (`record-owed`'s first line, `<n> unit(s) owed`, or its `<left> still unanswered`), summed over
-/// the rows naming [`AT_DEVELOP`]; none where no row does. A row whose count cannot be read owes `m + 1`, never read as all answered.
+// The record gate's units in `rows` (477 T138): those answered only at `develop`'s content (`owed`'s `at_develop::said`, its
+// `(<m> unit(s))`) and those owed (`record-owed`'s first line, `<n> unit(s) owed`, or its `<left> still unanswered`), summed over
+// the rows naming [`AT_DEVELOP`]; none where no row does. A row whose count cannot be read owes `m + 1`, never read as all answered.
 fn at_develop(rows: &[&str]) -> Option<(usize, usize)> {
     let count = |t: &str, end: &str| -> Option<usize> {
         let before = &t[..t.find(end)?];
@@ -401,11 +401,11 @@ fn at_develop(rows: &[&str]) -> Option<(usize, usize)> {
     sum
 }
 
-/// The end of a batch the same files refused again (the module's doc): its `landed` line alone, nothing landed.
-///
-/// # Errors
-///
-/// The line that could not be written.
+// The end of a batch the same files refused again (the module's doc): its `landed` line alone, nothing landed.
+//
+// # Errors
+//
+// The line that could not be written.
 pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
     let lines = log::batches(&log::read(l.common))
         .into_iter()

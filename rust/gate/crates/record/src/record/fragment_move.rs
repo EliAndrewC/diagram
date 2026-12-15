@@ -1,13 +1,13 @@
-//! Move a question of the record and every pointer to it, in one change (features 301 FR-015, 303 FR-019; feature 449 T79, from `fragment_move.py`).
-//!
-//! The GM, 2026-10-01: a pointer names *"the source which is fed into and used to generate that HTML page"* - the fragment. Since feature 303 a question
-//! is one STEM, `NNNN-<slug>`, whose slug is its research page's heading id (its drawing page's, for a question that has none), so retitling a question
-//! renames its stem and a renumbering moves it to a free number. This does the move with everything that names it: every file of the stem (`git mv`, so
-//! history follows them), the heading's `id`, every link inside the record, the `about:` markers, the `confusables.json` entries, every pointer in the
-//! repository's tracked files and the migration mapping (`research/moved-303.json`), so a late pointer is told the current name.
-//!
-//! It refuses rather than guesses: a source that is not a question's page, a target name that is not `NNNN-<slug>.html` (or `.drawing.html` for a
-//! drawing-only question), a number already another question's. `l7r-gate check research-pointers` (gate and push) catches a move made by hand.
+// Move a question of the record and every pointer to it, in one change (features 301 FR-015, 303 FR-019; feature 449 T79, from `fragment_move.py`).
+//
+// The GM, 2026-10-01: a pointer names *"the source which is fed into and used to generate that HTML page"* - the fragment. Since feature 303 a question
+// is one STEM, `NNNN-<slug>`, whose slug is its research page's heading id (its drawing page's, for a question that has none), so retitling a question
+// renames its stem and a renumbering moves it to a free number. This does the move with everything that names it: every file of the stem (`git mv`, so
+// history follows them), the heading's `id`, every link inside the record, the `about:` markers, the `confusables.json` entries, every pointer in the
+// repository's tracked files and the migration mapping (`research/moved-303.json`), so a late pointer is told the current name.
+//
+// It refuses rather than guesses: a source that is not a question's page, a target name that is not `NNNN-<slug>.html` (or `.drawing.html` for a
+// drawing-only question), a number already another question's. `l7r-gate check research-pointers` (gate and push) catches a move made by hand.
 
 use std::collections::BTreeSet;
 use std::io::ErrorKind;
@@ -38,7 +38,7 @@ fn compiled(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A question's page: Python's `$` also stands before one final newline.
+// A question's page: Python's `$` also stands before one final newline.
 static NAME: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"^(\d{4})-([^./\s]+)(\.drawing)?\.html\n?$"));
 
@@ -63,7 +63,7 @@ fn name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-/// What a move renames: the old and new stem, the old and new heading id.
+// What a move renames: the old and new stem, the old and new heading id.
 struct Move {
     old: String,
     new: String,
@@ -71,7 +71,7 @@ struct Move {
     new_id: String,
 }
 
-/// The move, or a refusal with what to do instead.
+// The move, or a refusal with what to do instead.
 fn plan(root: &Path, src: &str, dst: &str) -> Result<Move, String> {
     let qdir = root.join(RECORD).join(QUESTIONS);
     let (old, new) = (name(src), name(dst));
@@ -118,7 +118,7 @@ fn plan(root: &Path, src: &str, dst: &str) -> Result<Move, String> {
     })
 }
 
-/// Do the move; the files it changed, repository-relative, sorted.
+// Do the move; the files it changed, repository-relative, sorted.
 fn relocate(root: &Path, src: &str, dst: &str) -> Result<Vec<String>, String> {
     let m = plan(root, src, dst)?;
     let qdir = root.join(RECORD).join(QUESTIONS);
@@ -152,7 +152,7 @@ fn relocate(root: &Path, src: &str, dst: &str) -> Result<Vec<String>, String> {
     Ok(changed.into_iter().collect())
 }
 
-/// Every link inside the record that reached the question, re-aimed; its `about:` markers; the confusables; the mapping.
+// Every link inside the record that reached the question, re-aimed; its `about:` markers; the confusables; the mapping.
 fn repoint_record(root: &Path, m: &Move, owner: &str) -> Result<Vec<String>, String> {
     let record = root.join(RECORD);
     let qdir = record.join(QUESTIONS);
@@ -213,7 +213,7 @@ fn repoint_record(root: &Path, m: &Move, owner: &str) -> Result<Vec<String>, Str
     Ok(changed)
 }
 
-/// The `confusables.json` entries naming the question, re-aimed; whether any was. An entry with no anchor comes out with an empty one, as it always has.
+// The `confusables.json` entries naming the question, re-aimed; whether any was. An entry with no anchor comes out with an empty one, as it always has.
 fn repoint_confusables(data: &Path, m: &Move, owner: &str) -> Result<bool, String> {
     let shape = || format!("{}: not a list of a/b pairs", data.display());
     let mut pairs: Value =
@@ -242,7 +242,7 @@ fn repoint_confusables(data: &Path, m: &Move, owner: &str) -> Result<bool, Strin
     Ok(moved)
 }
 
-/// Every tracked file outside the record naming the stem - any of its pages, notes or originals.
+// Every tracked file outside the record naming the stem - any of its pages, notes or originals.
 fn repoint_tracked(root: &Path, old: &str, new: &str) -> Result<Vec<String>, String> {
     let stem = compiled(&format!(
         r"\b{RECORD}/{QUESTIONS}/{}(?=(?:\.drawing)?(?:\.notes|\.originals)?\.html)",
@@ -304,7 +304,7 @@ fn put(root: &Path, rel: &str, text: &str) -> Result<(), String> {
 const Q0120: &str = "research/questions/0120-ponds.html";
 const Q0125: &str = "research/questions/0125-reservoir-ponds.html";
 
-/// The move on a scratch repository: every refusal, then a move with all it carries, then a drawing-only question.
+// The move on a scratch repository: every refusal, then a move with all it carries, then a drawing-only question.
 fn selftest_in(root: &Path) -> Result<(), String> {
     seed(root)?;
     refusals(root)?;
@@ -473,7 +473,7 @@ fn selftest() -> Reply {
     selftest_reply(got)
 }
 
-/// `record fragment-move FROM TO [--root DIR] | --selftest`.
+// `record fragment-move FROM TO [--root DIR] | --selftest`.
 pub fn cli(args: &[String]) -> Reply {
     if args.first().is_some_and(|a| a == "--selftest") {
         return selftest();

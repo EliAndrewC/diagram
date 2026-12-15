@@ -1,27 +1,27 @@
-//! The waterward fringe (feature 444 T29): a polder's reed strips outside its dike, on the flanks that face the water it was
-//! reclaimed from - laid once the seat names the flank the village stands on, before the houses and the track, so both treat it as
-//! the wet ground it is. Nothing on a valley hamlet.
-//!
-//! Research:
-//!     the waterward fringe - NONE: the stage's machinery; each rule's claim is at the unit that keeps it
+// The waterward fringe (feature 444 T29): a polder's reed strips outside its dike, on the flanks that face the water it was
+// reclaimed from - laid once the seat names the flank the village stands on, before the houses and the track, so both treat it as
+// the wet ground it is. Nothing on a valley hamlet.
+//
+// Research:
+//     the waterward fringe - NONE: the stage's machinery; each rule's claim is at the unit that keeps it
 
 use std::collections::HashMap;
 
 use crate::field::fan::Pt;
 
-/// How far the strip runs past the dike's ends, across the other axis (feet): before its start and past its end.
-///
-/// Research:
-///     its reed strip's run - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - 30 ft before the dike's start, 20 ft past its end
+// How far the strip runs past the dike's ends, across the other axis (feet): before its start and past its end.
+//
+// Research:
+//     its reed strip's run - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - 30 ft before the dike's start, 20 ft past its end
 pub const RUN_PAST: (f64, f64) = (30.0, 20.0);
 
-/// How far off the canvas a strip may reach (feet).
-///
-/// Research:
-///     the strip off the frame - CONVENTION: wild ground continuing, carried 20 ft past the canvas edge
+// How far off the canvas a strip may reach (feet).
+//
+// Research:
+//     the strip off the frame - CONVENTION: wild ground continuing, carried 20 ft past the canvas edge
 pub const OFF_CANVAS: f64 = 20.0;
 
-/// The compass letter a map vector points to (the map's y grows down, so +y is S).
+// The compass letter a map vector points to (the map's y grows down, so +y is S).
 fn compass(v: Pt) -> char {
     if v.0.abs() >= v.1.abs() {
         if v.0 > 0.0 {
@@ -36,11 +36,11 @@ fn compass(v: Pt) -> char {
     }
 }
 
-/// Which flanks of the dike face the water it was reclaimed from: the foot (the outfall side, already wet) and the cross flanks the
-/// village does not stand on - not the head, where the header reservoir stands as the wild water.
-///
-/// Research:
-///     waterward flanks - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: every flank but the landward one holds water back; a reed fringe along the low foot where the outfall drains and along the cross flank off the shore, the wild pond that feeds the polder at its head - its water drawn there as the pond, so no reed strip is laid off the head
+// Which flanks of the dike face the water it was reclaimed from: the foot (the outfall side, already wet) and the cross flanks the
+// village does not stand on - not the head, where the header reservoir stands as the wild water.
+//
+// Research:
+//     waterward flanks - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: every flank but the landward one holds water back; a reed fringe along the low foot where the outfall drains and along the cross flank off the shore, the wild pond that feeds the polder at its head - its water drawn there as the pond, so no reed strip is laid off the head
 #[must_use]
 pub fn flanks(fall: Pt, seat_out: Option<Pt>) -> Vec<char> {
     let (dx, dy) = fall;
@@ -51,7 +51,7 @@ pub fn flanks(fall: Pt, seat_out: Option<Pt>) -> Vec<char> {
         .collect()
 }
 
-/// The side of the box `(x0, y0, x1, y1)` a point stands nearest: `W`, `E`, `N` or `S`, the first of them on a tie.
+// The side of the box `(x0, y0, x1, y1)` a point stands nearest: `W`, `E`, `N` or `S`, the first of them on a tie.
 fn nearest(p: Pt, (x0, y0, x1, y1): (f64, f64, f64, f64)) -> char {
     let near = [
         ('W', p.0 - x0),
@@ -64,23 +64,23 @@ fn nearest(p: Pt, (x0, y0, x1, y1): (f64, f64, f64, f64)) -> char {
         .0
 }
 
-/// The dike's corners each filed once to the side of the box it stands nearest (`nearest`), for every flank's face to ask: each
-/// corner's side, and the corners of each side in the ring's order, `W`, `E`, `N` and `S`.
-///
-/// Research:
-///     the corners filed - NONE: the filing `face` asks of each corner, held for all the flanks; which flank a corner faces is `face`'s claim
+// The dike's corners each filed once to the side of the box it stands nearest (`nearest`), for every flank's face to ask: each
+// corner's side, and the corners of each side in the ring's order, `W`, `E`, `N` and `S`.
+//
+// Research:
+//     the corners filed - NONE: the filing `face` asks of each corner, held for all the flanks; which flank a corner faces is `face`'s claim
 #[derive(Debug)]
 pub struct Filed {
-    /// Each corner's side, in the ring's order.
+    // Each corner's side, in the ring's order.
     side: Vec<char>,
-    /// The corners of each side, `W`, `E`, `N` and `S`, in the ring's order.
+    // The corners of each side, `W`, `E`, `N` and `S`, in the ring's order.
     own: [Vec<usize>; 4],
 }
 
-/// The place of a side among [`Filed`]'s own lists.
-///
-/// Research:
-///     a side's list - NONE: bookkeeping, the four sides' lists in a fixed order
+// The place of a side among [`Filed`]'s own lists.
+//
+// Research:
+//     a side's list - NONE: bookkeeping, the four sides' lists in a fixed order
 fn slot(side: char) -> usize {
     match side {
         'W' => 0,
@@ -90,11 +90,11 @@ fn slot(side: char) -> usize {
     }
 }
 
-/// The corners of `ring` filed to the sides of the box `bbox` round it, once for all the flanks (449 T250, audit-4 of
-/// `waterward.polder`: each flank's face had filed the whole ring again), a test a corner.
-///
-/// Research:
-///     the corners filed once - NONE: work, not the place - each corner's nearest side does not hang on the flank asked, so it is filed once; which flank a corner faces is `face`'s claim
+// The corners of `ring` filed to the sides of the box `bbox` round it, once for all the flanks (449 T250, audit-4 of
+// `waterward.polder`: each flank's face had filed the whole ring again), a test a corner.
+//
+// Research:
+//     the corners filed once - NONE: work, not the place - each corner's nearest side does not hang on the flank asked, so it is filed once; which flank a corner faces is `face`'s claim
 #[must_use]
 pub fn file(ring: &[Pt], bbox: (f64, f64, f64, f64), tests: &mut u64) -> Filed {
     *tests += ring.len() as u64;
@@ -106,15 +106,15 @@ pub fn file(ring: &[Pt], bbox: (f64, f64, f64, f64), tests: &mut u64) -> Filed {
     Filed { side, own }
 }
 
-/// The dike's outer face along one flank, as a polyline spanning `lo` to `hi` along the flank's axis: the outline `ring`'s corners
-/// that stand nearest the flank (of the box `bbox` round the ring, as `filed` filed them) in order along the axis - the face itself, point for point -
-/// carried at each end one corner on round the dike's corner, then to the box's own corner and on along its side, so the strip
-/// meets the next flank's at the corner's diagonal without turning onto its next face; each depth rounded outward to a tenth of a
-/// foot.
-///
-/// Research:
-///     strip at the dike's outer face - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); the reeds stop at the outermost face, meeting it point for point and never on the band (research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: the maps curve the dike's outer face with the water's edge)
-///     the flank's own face - GUESS: no page says where one flank's fringe gives way to the next at a corner; a corner of the outline is the flank whose side of the box it stands nearest, the strip carried one corner past it and out to the box's corner, so two strips meeting at a corner leave no bare ground between them and neither turns onto the other's face
+// The dike's outer face along one flank, as a polyline spanning `lo` to `hi` along the flank's axis: the outline `ring`'s corners
+// that stand nearest the flank (of the box `bbox` round the ring, as `filed` filed them) in order along the axis - the face itself, point for point -
+// carried at each end one corner on round the dike's corner, then to the box's own corner and on along its side, so the strip
+// meets the next flank's at the corner's diagonal without turning onto its next face; each depth rounded outward to a tenth of a
+// foot.
+//
+// Research:
+//     strip at the dike's outer face - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); the reeds stop at the outermost face, meeting it point for point and never on the band (research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: the maps curve the dike's outer face with the water's edge)
+//     the flank's own face - GUESS: no page says where one flank's fringe gives way to the next at a corner; a corner of the outline is the flank whose side of the box it stands nearest, the strip carried one corner past it and out to the box's corner, so two strips meeting at a corner leave no bare ground between them and neither turns onto the other's face
 #[must_use]
 pub fn face(
     ring: &[Pt],
@@ -181,8 +181,8 @@ pub fn face(
     line
 }
 
-/// The face's depth at `t` along its axis, read off the polyline `face` of (along, depth) pairs in order along the axis, held at its
-/// ends past them: the first point at or past `t` found by halving, a test a step.
+// The face's depth at `t` along its axis, read off the polyline `face` of (along, depth) pairs in order along the axis, held at its
+// ends past them: the first point at or past `t` found by halving, a test a step.
 fn face_at(face: &[(f64, f64)], t: f64, tests: &mut u64) -> f64 {
     *tests += steps(face.len());
     let i = face.partition_point(|p| p.0 < t);
@@ -196,13 +196,13 @@ fn face_at(face: &[(f64, f64)], t: f64, tests: &mut u64) -> f64 {
     }
 }
 
-/// The steps a halving search over `n` items takes: one more than the bits of `n`.
+// The steps a halving search over `n` items takes: one more than the bits of `n`.
 fn steps(n: usize) -> u64 {
     u64::from(usize::BITS - n.leading_zeros()) + 1
 }
 
-/// The ring `ring` cut to the half-plane where `n . p >= k` (Sutherland and Hodgman's walk), a test a corner: the corners on that
-/// side kept in order, a corner added where an edge crosses the line.
+// The ring `ring` cut to the half-plane where `n . p >= k` (Sutherland and Hodgman's walk), a test a corner: the corners on that
+// side kept in order, a corner added where an edge crosses the line.
 fn clip(ring: &[Pt], n: Pt, k: f64, tests: &mut u64) -> Vec<Pt> {
     *tests += ring.len() as u64;
     let side = |p: Pt| n.0 * p.0 + n.1 * p.1 - k;
@@ -221,11 +221,11 @@ fn clip(ring: &[Pt], n: Pt, k: f64, tests: &mut u64) -> Vec<Pt> {
     out
 }
 
-/// The four corners of a channel's bed along one straight reach `a` to `b`, `w` feet wide and carried half its width past each
-/// end, in order round it; `None` for a reach of no length.
-///
-/// Research:
-///     the channel's bed - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: the bed its drawn width across and run square half a width past each end of every reach, so a bend's outer corner is covered and the reeds come to the water's edge and stay out of the water (about 3 ft past a channel's drawn end inside the strip)
+// The four corners of a channel's bed along one straight reach `a` to `b`, `w` feet wide and carried half its width past each
+// end, in order round it; `None` for a reach of no length.
+//
+// Research:
+//     the channel's bed - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: the bed its drawn width across and run square half a width past each end of every reach, so a bend's outer corner is covered and the reeds come to the water's edge and stay out of the water (about 3 ft past a channel's drawn end inside the strip)
 fn bed(a: Pt, b: Pt, w: f64) -> Option<[Pt; 4]> {
     let len = crate::field::geom::dist(a, b);
     if len < 1e-9 {
@@ -243,12 +243,12 @@ fn bed(a: Pt, b: Pt, w: f64) -> Option<[Pt; 4]> {
     ])
 }
 
-/// How far past its sides a bed is taken out (feet), so a ring's edge lying along one of them - a strip's end set at the bed's
-/// nearest point - is crossed cleanly rather than touched.
+// How far past its sides a bed is taken out (feet), so a ring's edge lying along one of them - a strip's end set at the bed's
+// nearest point - is crossed cleanly rather than touched.
 const PAST_BED: f64 = 1e-10;
 
-/// Where a ring's edge crosses a bed's side: the edge (`i`) and how far along it (`s`, 0 to 1), the bed's side (`j`) and how far
-/// along it (`r`, feet), the point, and whether the ring goes in there.
+// Where a ring's edge crosses a bed's side: the edge (`i`) and how far along it (`s`, 0 to 1), the bed's side (`j`) and how far
+// along it (`r`, feet), the point, and whether the ring goes in there.
 #[derive(Clone, Copy)]
 struct Crossing {
     i: usize,
@@ -259,21 +259,21 @@ struct Crossing {
     enter: bool,
 }
 
-/// A side of a bed: its start, its direction and its inward normal (feet).
+// A side of a bed: its start, its direction and its inward normal (feet).
 type Side = (Pt, Pt, Pt);
 
-/// How far inside a bed's side `side` the point `x` stands (feet), the bed taken out `PAST_BED` past it.
+// How far inside a bed's side `side` the point `x` stands (feet), the bed taken out `PAST_BED` past it.
 fn depth((a, _, m): Side, x: Pt) -> f64 {
     m.0 * (x.0 - a.0) + m.1 * (x.1 - a.1) + PAST_BED
 }
 
-/// Whether the point `x` stands within the bed whose sides are `sides`, `PAST_BED` past them.
+// Whether the point `x` stands within the bed whose sides are `sides`, `PAST_BED` past them.
 fn within(sides: &[Side; 4], x: Pt) -> bool {
     sides.iter().all(|&j| depth(j, x) >= 0.0)
 }
 
-/// Where each edge of the ring `p` goes into and comes out of the bed whose sides are `sides` (Cyrus and Beck's clip of each edge
-/// to the bed), in order round the ring: four tests an edge.
+// Where each edge of the ring `p` goes into and comes out of the bed whose sides are `sides` (Cyrus and Beck's clip of each edge
+// to the bed), in order round the ring: four tests an edge.
 fn crossings(p: &[Pt], sides: &[Side; 4], tests: &mut u64) -> Vec<Crossing> {
     let n = p.len();
     let along = |(a, e, _): Side, x: Pt| e.0 * (x.0 - a.0) + e.1 * (x.1 - a.1);
@@ -320,10 +320,10 @@ fn crossings(p: &[Pt], sides: &[Side; 4], tests: &mut u64) -> Vec<Crossing> {
     xs
 }
 
-/// The ring `p` with the convex four-sided bed `q` taken out, as the rings left (Weiler and Atherton's walk): the ring's own edges
-/// outside the bed, and between each place it goes into the bed and the place it comes out the bed's own sides that lie in the
-/// ring, so the ring is cut along the bed itself. A bed wholly inside the ring is first parted across its middle; a ring wholly
-/// inside the bed is gone; a ring the bed misses is kept whole.
+// The ring `p` with the convex four-sided bed `q` taken out, as the rings left (Weiler and Atherton's walk): the ring's own edges
+// outside the bed, and between each place it goes into the bed and the place it comes out the bed's own sides that lie in the
+// ring, so the ring is cut along the bed itself. A bed wholly inside the ring is first parted across its middle; a ring wholly
+// inside the bed is gone; a ring the bed misses is kept whole.
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -411,17 +411,17 @@ fn difference(p: &[Pt], q: &[Pt; 4], tests: &mut u64) -> Vec<Vec<Pt>> {
     out
 }
 
-/// One flank's strip cut at the channels that cross it, each straight reach's bed (`bed`) taken out of it along the bed's own
-/// sides (`difference`), so the reeds run to each bank of a slanting reach as of a square one, round a reach's end where it stops
-/// inside the strip, and never over the water. A bed that reaches either end of the strip's span also ends the strip's run past the
-/// dike's end (`RUN_PAST`) square across at the bed's nearest point past the dike's extent. Each piece left lies between the
-/// strip's `outer` edge, the face and the beds - a piece between a slanting bed and the dike may touch neither the outer edge nor
-/// the strip's ends; a piece wholly past the dike's own extent along the axis (`ext`) - the run past a corner that the channel cuts
-/// off - is dropped.
-///
-/// Research:
-///     the strip stops at the channel's bank - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: its section "How our maps draw the marsh's edge" - where a stream or a ditch crosses the marsh the reeds are drawn right to the water's edge, and kept out of the water itself - each reach's bed taken out along its own sides at its drawn width, slanting or square; the strip ends at the bank of the channel that crosses the dike at a sluice (research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: water crosses the dike only at gated sluices; research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: where a channel crosses the dike the band is cut), so no reed is drawn across the channel the sluice shuts
-///     the run past the cut dropped - GUESS: a piece left wholly past the dike's own extent is the strip's run past the dike's end (`RUN_PAST`, itself a GUESS) beyond the channel, dropped so the strip stops at the cut, and a bed reaching the end of the strip's span ends that run square across at the bed's nearest point past the dike's extent; a channel crossing mid-flank leaves reeds on both its banks, as research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html lines each bank, but past a corner the far bank keeps only what another flank's strip lays there
+// One flank's strip cut at the channels that cross it, each straight reach's bed (`bed`) taken out of it along the bed's own
+// sides (`difference`), so the reeds run to each bank of a slanting reach as of a square one, round a reach's end where it stops
+// inside the strip, and never over the water. A bed that reaches either end of the strip's span also ends the strip's run past the
+// dike's end (`RUN_PAST`) square across at the bed's nearest point past the dike's extent. Each piece left lies between the
+// strip's `outer` edge, the face and the beds - a piece between a slanting bed and the dike may touch neither the outer edge nor
+// the strip's ends; a piece wholly past the dike's own extent along the axis (`ext`) - the run past a corner that the channel cuts
+// off - is dropped.
+//
+// Research:
+//     the strip stops at the channel's bank - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: its section "How our maps draw the marsh's edge" - where a stream or a ditch crosses the marsh the reeds are drawn right to the water's edge, and kept out of the water itself - each reach's bed taken out along its own sides at its drawn width, slanting or square; the strip ends at the bank of the channel that crosses the dike at a sluice (research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: water crosses the dike only at gated sluices; research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: where a channel crosses the dike the band is cut), so no reed is drawn across the channel the sluice shuts
+//     the run past the cut dropped - GUESS: a piece left wholly past the dike's own extent is the strip's run past the dike's end (`RUN_PAST`, itself a GUESS) beyond the channel, dropped so the strip stops at the cut, and a bed reaching the end of the strip's span ends that run square across at the bed's nearest point past the dike's extent; a channel crossing mid-flank leaves reeds on both its banks, as research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html lines each bank, but past a corner the far bank keeps only what another flank's strip lays there
 #[expect(
     clippy::too_many_arguments,
     reason = "the flank's face, edge, span and extent, the channels and the counter"
@@ -537,23 +537,23 @@ fn pieces(
     );
 }
 
-/// What the fringe laid: the flanks facing the water, each one's strip cut where a sluice's channel crosses it, and the counters.
+// What the fringe laid: the flanks facing the water, each one's strip cut where a sluice's channel crosses it, and the counters.
 #[derive(Debug, Default)]
 pub struct Fringe {
-    /// The flanks facing the water.
+    // The flanks facing the water.
     pub flanks: Vec<char>,
-    /// The strips, flank by flank in the order the flanks are asked, a flank's strip in as many pieces as the channels leave it.
+    // The strips, flank by flank in the order the flanks are asked, a flank's strip in as many pieces as the channels leave it.
     pub strips: Vec<Vec<Pt>>,
-    /// The counters (D5).
+    // The counters (D5).
     pub counts: HashMap<String, u64>,
 }
 
-/// The fringe of a polder whose dike's outer face is `dike`, the channels that cross it at its sluices `channels` (each its course
-/// and drawn width), the strip `depth` deep, on a `canvas`; nothing where no dike stands.
-///
-/// Research:
-///     reed fringe on the waterward flanks - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: a marsh strip off each water-facing flank
-///     stopped at each sluice's channel - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: the reeds drawn to the water's edge and kept out of the water itself (`pieces`)
+// The fringe of a polder whose dike's outer face is `dike`, the channels that cross it at its sluices `channels` (each its course
+// and drawn width), the strip `depth` deep, on a `canvas`; nothing where no dike stands.
+//
+// Research:
+//     reed fringe on the waterward flanks - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: a marsh strip off each water-facing flank
+//     stopped at each sluice's channel - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: the reeds drawn to the water's edge and kept out of the water itself (`pieces`)
 #[must_use]
 pub fn fringe(
     dike: &[Pt],

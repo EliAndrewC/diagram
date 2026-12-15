@@ -1,6 +1,6 @@
-//! The record's site (feature 449 T148): `cases.json` holds, for the crate's fixture tree under each of its edits, HEAD's Python build's
-//! answer - every file's sha256, or the exception's kind and `str` - written by the T148 scratch's `pyexpect.py` (its glossary read from the
-//! fixture's tree), and the Rust must give the same.
+// The record's site (feature 449 T148): `cases.json` holds, for the crate's fixture tree under each of its edits, HEAD's Python build's
+// answer - every file's sha256, or the exception's kind and `str` - written by the T148 scratch's `pyexpect.py` (its glossary read from the
+// fixture's tree), and the Rust must give the same.
 
 use std::path::Path;
 
@@ -39,8 +39,8 @@ fn edit(root: &Path, e: &[Value]) {
     }
 }
 
-/// The cases `cases.json` holds, every third from `first`: the 28 cases a fresh tree and a build each, about 4 ms a case, split three ways so
-/// each test stays under FR-008's tenth of a second (feature 449 T167); the three tests together build every case.
+// The cases `cases.json` holds, every third from `first`: the 28 cases a fresh tree and a build each, about 4 ms a case, split three ways so
+// each test stays under FR-008's tenth of a second (feature 449 T167); the three tests together build every case.
 fn cases_from(first: usize) -> Vec<(String, Value)> {
     let cases: serde_json::Map<String, Value> =
         serde_json::from_str(include_str!("cases.json")).unwrap();

@@ -1,4 +1,4 @@
-//! One hook event against the check state, the lock held (from `hm_checks.handle`, `_handle`, `close`, `main`).
+// One hook event against the check state, the lock held (from `hm_checks.handle`, `_handle`, `close`, `main`).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -24,13 +24,13 @@ use crate::log;
 mod part;
 use part::{Part, Row};
 
-/// Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` counts to FR-010 only.
+// Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` counts to FR-010 only.
 fn is_check_kind(check: &str) -> bool {
     PAGE_CHECKS.contains(&check) || check == "impl-drift"
 }
 
 const MANIFEST_REASON_TOKENS: [&str; 2] = ["FREEZE_OK", "ARBITER_OK"];
-/// The tool a restored plan section records in the usage log (`usage_log`'s registry, `check tool-signals`).
+// The tool a restored plan section records in the usage log (`usage_log`'s registry, `check tool-signals`).
 const USAGE_LOG_TOOL: &str = "planhold-restore";
 
 fn re(pattern: &str) -> Regex {
@@ -54,7 +54,7 @@ fn manifest_of(prompt: &str) -> (String, String) {
     (path, body)
 }
 
-/// A reason that is two words and eight characters: the escape is taken and RECORDED in the guard census; a bare token is no escape.
+// A reason that is two words and eight characters: the escape is taken and RECORDED in the guard census; a bare token is no escape.
 #[must_use]
 pub fn escaped(token: &str, body: &str) -> bool {
     let pattern = re(&format!(r#"\b{token}="([^"]*)""#));
@@ -82,8 +82,8 @@ pub fn escaped(token: &str, body: &str) -> bool {
     true
 }
 
-/// The directory a call with no `cwd` ran in (Claude Code sends one with every hook; a test's call may not): the process's working
-/// directory.
+// The directory a call with no `cwd` ran in (Claude Code sends one with every hook; a test's call may not): the process's working
+// directory.
 #[cfg(not(any(test, feature = "test-env")))]
 fn here() -> String {
     std::env::current_dir()
@@ -91,19 +91,19 @@ fn here() -> String {
         .unwrap_or_default()
 }
 
-/// A test build's: the test thread's own `PWD` (`crate::env`), and where the test names none no tree, so no test's call reaches a
-/// live clone's check state (451 T123: the guard's `PostToolUse` with no cwd, its tests run in the landing worktree while a review held
-/// a section of the clone, found the hold through the common dir, wrote it back and failed the landing).
+// A test build's: the test thread's own `PWD` (`crate::env`), and where the test names none no tree, so no test's call reaches a
+// live clone's check state (451 T123: the guard's `PostToolUse` with no cwd, its tests run in the landing worktree while a review held
+// a section of the clone, found the hold through the common dir, wrote it back and failed the landing).
 #[cfg(any(test, feature = "test-env"))]
 fn here() -> String {
     crate::env::opt("PWD").unwrap_or_else(|| "/nonexistent-l7r-test-cwd".to_owned())
 }
 
-/// The tree a call's work is in, which the plan hold snapshots, judges and writes back (451 T306, T295's D3 limit): a Bash call's
-/// is where its command lands as the walk reads its `cd`s and `-C`s - its first write's tree, else the tree it ends in - so a
-/// builder's `cd <worktree> && sed -i ... plan.md`, run with the session's clone as its cwd, is judged in the worktree, where it was
-/// neither refused nor written back. A command naming no `cd` or `-C` lands in its cwd and is not walked; any other tool's call is
-/// its cwd's tree.
+// The tree a call's work is in, which the plan hold snapshots, judges and writes back (451 T306, T295's D3 limit): a Bash call's
+// is where its command lands as the walk reads its `cd`s and `-C`s - its first write's tree, else the tree it ends in - so a
+// builder's `cd <worktree> && sed -i ... plan.md`, run with the session's clone as its cwd, is judged in the worktree, where it was
+// neither refused nor written back. A command naming no `cd` or `-C` lands in its cwd and is not walked; any other tool's call is
+// its cwd's tree.
 pub(crate) fn call_root(payload: &Value) -> Option<std::path::PathBuf> {
     let cwd = cwd_of(payload);
     let input = tool_input(payload);
@@ -124,7 +124,7 @@ pub(crate) fn call_root(payload: &Value) -> Option<std::path::PathBuf> {
     clone_root(&cwd)
 }
 
-/// The directory of the call `payload` describes: its `cwd`, else [`here`].
+// The directory of the call `payload` describes: its `cwd`, else [`here`].
 #[must_use]
 pub fn cwd_of(payload: &Value) -> String {
     let cwd = text(payload, "cwd");
@@ -135,7 +135,7 @@ pub fn cwd_of(payload: &Value) -> String {
     }
 }
 
-/// One hook event; a refusal message (the hook exits 2 with it) or "". Held under the state's lock.
+// One hook event; a refusal message (the hook exits 2 with it) or "". Held under the state's lock.
 pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     let Some(path) = state_path(&cwd_of(payload)) else {
         return String::new();
@@ -146,7 +146,7 @@ pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     out
 }
 
-/// The feature a state counts under, its root read off where the state file sits.
+// The feature a state counts under, its root read off where the state file sits.
 fn current_feature(path: &Path, payload: &Value) -> String {
     let parent = parent_of(path);
     let owner = if name_of(parent) == ".git" {
@@ -174,7 +174,7 @@ fn str_values(ti: &Value) -> String {
         .join(" ")
 }
 
-/// A launch's or a return's bookkeeping, the state saved by the caller.
+// A launch's or a return's bookkeeping, the state saved by the caller.
 fn book_keep(
     mode: &str,
     tool: &str,
@@ -303,7 +303,7 @@ fn handle_locked(mode: &str, payload: &Value, path: &Path, t: f64) -> String {
     out
 }
 
-/// A state counted under another feature than `feature` switched to it; whether it was. Reads and writes no row (451 T490).
+// A state counted under another feature than `feature` switched to it; whether it was. Reads and writes no row (451 T490).
 fn switch_feature(state: &mut Value, feature: &str) -> bool {
     let switched = state.get("feature").and_then(Value::as_str) != Some(feature);
     if switched {
@@ -325,8 +325,8 @@ fn switch_feature(state: &mut Value, feature: &str) -> bool {
     switched
 }
 
-/// What the plan hold reads and writes of the state - its holds and their kept text - compared around a call's snapshot and restore,
-/// so the 3.0 MB state is saved only where one changed (451 T387).
+// What the plan hold reads and writes of the state - its holds and their kept text - compared around a call's snapshot and restore,
+// so the 3.0 MB state is saved only where one changed (451 T387).
 fn hold_part(state: &Value) -> (Option<Value>, Option<Value>) {
     (
         state.get("plan_holds").cloned(),
@@ -334,10 +334,10 @@ fn hold_part(state: &Value) -> (Option<Value>, Option<Value>) {
     )
 }
 
-/// Whether a launch or a return books anything: an Agent launch whose call id is a dispatch's or a hold's; a return whose agent is
-/// a dispatch's or a hold's, or that a wave dispatch still waiting for its agent at `now` could be paired with (`rounds::pair_wave`,
-/// its wait bounded by `rounds::wave_waits`, 451 T505); a
-/// `TaskStop`, always (451 T387).
+// Whether a launch or a return books anything: an Agent launch whose call id is a dispatch's or a hold's; a return whose agent is
+// a dispatch's or a hold's, or that a wave dispatch still waiting for its agent at `now` could be paired with (`rounds::pair_wave`,
+// its wait bounded by `rounds::wave_waits`, 451 T505); a
+// `TaskStop`, always (451 T387).
 fn concerns(mode: &str, tool: &str, st: &Part, payload: &Value, now: f64) -> bool {
     // the dispatches' rows as the partial read keeps them (451 T490), and the holds', read the same way
     let holds: Vec<(&String, Row)> = st
@@ -360,11 +360,11 @@ fn concerns(mode: &str, tool: &str, st: &Part, payload: &Value, now: f64) -> boo
     rows.any(|(_, d)| d.aid == aid || (d.wave && rounds::wave_waits(&d.state, d.reply, d.t, now)))
 }
 
-/// A REFUSED dispatch saves nothing of what it counted - but the footnote hold's own record must outlive its refusal: the trigger
-/// it tripped (`flag_trips`) and the flags a ruling reset (`flags`), written onto the state as it stands on disk. WHY (feature 454's
-/// check session, 2026-11-24, ruling `ask:454-c1b-fixloop-retrip`): the trip was written into a state never saved, so a ruled
-/// trigger was never matched to its footnote and the same footnote tripped a new round number at every dispatch - three trips and
-/// three arbiter dispatches with no round run. `GUARD_EDIT_OK`: fixing a guard that fires on correct work.
+// A REFUSED dispatch saves nothing of what it counted - but the footnote hold's own record must outlive its refusal: the trigger
+// it tripped (`flag_trips`) and the flags a ruling reset (`flags`), written onto the state as it stands on disk. WHY (feature 454's
+// check session, 2026-11-24, ruling `ask:454-c1b-fixloop-retrip`): the trip was written into a state never saved, so a ruled
+// trigger was never matched to its footnote and the same footnote tripped a new round number at every dispatch - three trips and
+// three arbiter dispatches with no round run. `GUARD_EDIT_OK`: fixing a guard that fires on correct work.
 fn keep_trips(path: &Path, state: &Value) {
     // GUARD_EDIT_OK: the same fix, written with no branch a test cannot reach (the coverage floor)
     let trips = state.get("flag_trips").cloned().unwrap_or(Value::Null);
@@ -377,11 +377,11 @@ fn keep_trips(path: &Path, state: &Value) {
     }
 }
 
-/// What the `dispatch` branch decided.
+// What the `dispatch` branch decided.
 enum Flow {
-    /// `_handle` returns this now, nothing further saved.
+    // `_handle` returns this now, nothing further saved.
     Return(String),
-    /// The dispatch went through its counter; `out` is its refusal or "".
+    // The dispatch went through its counter; `out` is its refusal or "".
     Continue(String),
 }
 
@@ -555,7 +555,7 @@ fn unit_uid(line: &str) -> Option<String> {
     c[1].split_once(':').map(|(_, rest)| rest.to_owned())
 }
 
-/// A pop-up agent sent on ONE pop-up while `make record-owed` names it in a batch of two or more for the same agent; the refusal, or None.
+// A pop-up agent sent on ONE pop-up while `make record-owed` names it in a batch of two or more for the same agent; the refusal, or None.
 fn batch_refusal(root: Option<&Path>, check: &str, body: &str, t: f64) -> Option<String> {
     let root = root?;
     if !POPUP_AGENTS.contains(&check) {
@@ -592,9 +592,9 @@ fn batch_refusal(root: Option<&Path>, check: &str, body: &str, t: f64) -> Option
     Some(batch_said(check, &kinds))
 }
 
-/// The batch refusal's words over its pop-ups (feature 385 T81: one agent on them all). Its list is its fix command's argument, so it
-/// is never capped (`shared::listed`); 451 T177 holds it at its worst case in `suite_tools/messages/worst.rs` instead. `, batched`
-/// ends it, since [`escape_for`] reads its escape, `BATCH_OK`, from that.
+// The batch refusal's words over its pop-ups (feature 385 T81: one agent on them all). Its list is its fix command's argument, so it
+// is never capped (`shared::listed`); 451 T177 holds it at its worst case in `suite_tools/messages/worst.rs` instead. `, batched`
+// ends it, since [`escape_for`] reads its escape, `BATCH_OK`, from that.
 #[must_use]
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn batch_said(check: &str, kinds: &[String]) -> String {
@@ -660,7 +660,7 @@ fn edit_mode(st: &mut Part, payload: &Value, ti: &Value, tool: &str, t: f64) -> 
     String::new()
 }
 
-/// The escape that reaches the rule which refused (`hm_checks.escape_for`).
+// The escape that reaches the rule which refused (`hm_checks.escape_for`).
 #[must_use]
 pub fn escape_for(msg: &str) -> &'static str {
     if msg.ends_with(", batched") {
@@ -672,9 +672,9 @@ pub fn escape_for(msg: &str) -> &'static str {
     }
 }
 
-/// The refusal as the hook's stderr writes it: `BLOCKED: <msg>` and the escape line, which a message naming its escape already
-/// goes without (451 T170, message-check: the tripwire refusal says `ARBITER_OK` in full; the line's source path,
-/// `scripts/hooks/lib/hm_checks.py`, named a file deleted with the Python guards).
+// The refusal as the hook's stderr writes it: `BLOCKED: <msg>` and the escape line, which a message naming its escape already
+// goes without (451 T170, message-check: the tripwire refusal says `ARBITER_OK` in full; the line's source path,
+// `scripts/hooks/lib/hm_checks.py`, named a file deleted with the Python guards).
 #[must_use]
 pub fn blocked_text(msg: &str) -> String {
     let escape = escape_for(msg);
@@ -685,7 +685,7 @@ pub fn blocked_text(msg: &str) -> String {
     }
 }
 
-/// `make check-closed`: `(exit code, stdout, stderr)`.
+// `make check-closed`: `(exit code, stdout, stderr)`.
 #[must_use]
 pub fn close(
     root: &Path,

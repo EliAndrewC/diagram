@@ -1,7 +1,7 @@
-//! `l7r-gate record source-tags-contract [--check]` (`make source-tags-contract`; `tools/source_tags_contract.py`, feature 305 FR-012;
-//! ported by feature 449 T148): the source vocabulary derived into the `source-applicability` contract, so the agent - which launches
-//! without the record's CLAUDE.md files - judges tags against the same explanations the labels show; `--check` writes nothing and exits 1
-//! while the block is stale.
+// `l7r-gate record source-tags-contract [--check]` (`make source-tags-contract`; `tools/source_tags_contract.py`, feature 305 FR-012;
+// ported by feature 449 T148): the source vocabulary derived into the `source-applicability` contract, so the agent - which launches
+// without the record's CLAUDE.md files - judges tags against the same explanations the labels show; `--check` writes nothing and exits 1
+// while the block is stale.
 
 use std::path::Path;
 
@@ -11,13 +11,13 @@ use super::{said, usage, Run};
 use crate::record::source_tags as st;
 use crate::Error;
 
-/// The contract, from the tree: `.claude/agents/` beside the record.
+// The contract, from the tree: `.claude/agents/` beside the record.
 pub const CONTRACT: &str = ".claude/agents/source-applicability.md";
 
-/// The command in the repository `tree`; `--contract` and `--research-dir`, the Python's hidden test flags, kept.
-///
-/// # Errors
-/// The contract unreadable or not writable (the Python's uncaught `OSError`).
+// The command in the repository `tree`; `--contract` and `--research-dir`, the Python's hidden test flags, kept.
+//
+// # Errors
+// The contract unreadable or not writable (the Python's uncaught `OSError`).
 pub fn run(args: &[String], tree: &Path) -> Run {
     let parsed = match parse(
         args,

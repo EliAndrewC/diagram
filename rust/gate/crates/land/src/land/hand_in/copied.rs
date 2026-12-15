@@ -1,30 +1,30 @@
-//! A COPIED MEASUREMENT SCRIPT IS FLAGGED AT HAND-IN (461 T211; the GM 2026-11-29: "measurement / review tasks should default to
-//! producing reusable metrics-gathering scripts, even if those scripts are rarely used"): a hand-in whose commit ADDS a `.py` or
-//! `.sh` under `docs/records/measurements/` that repeats an earlier record's script, or is named for a measure subcommand, is told to promote
-//! the analysis to `rust/gate/crates/measure/` - a NOTICE beside the hand-in's line, never a refusal: the measurement still lands.
-//! WHY: 249 scripts were saved under `docs/records/measurements/` in November 2026 and none was reused as a tool (461 T210's count).
-//!
-//! CHEAP on purpose (the task's line: names and a content hash, no diff of every script): three git calls and one file read - the
-//! scripts the commit adds (`git diff --name-only --diff-filter=A`), their blob ids at the commit and every earlier script's at the base
-//! (`git ls-tree -r`, the blob id IS the content hash, so no script is read), and the measure subcommands from the dispatch's
-//! `Some("<name>") =>` arms ([`DISPATCH`]). Each added script gets ONE reason, the first that holds:
-//! 1. a COPY: its blob id is an earlier script's;
-//! 2. the SAME NAME: its name past a `t<n>-` prefix, without its extension, is an earlier script's (`t214-census.py` after
-//!    `t162-census.py`);
-//! 3. a SUBCOMMAND'S NAME: the words of that name hold a measure subcommand's words in a row (`t300-task-time.sh`, `task-time`).
-//!
-//! A decision (the algorithmically easier route, the task line silent): "repeats an analysis" is read from the name and the bytes
-//! alone; a script that repeats one under a new name and new bytes goes unflagged, the price of reading nothing.
+// A COPIED MEASUREMENT SCRIPT IS FLAGGED AT HAND-IN (461 T211; the GM 2026-11-29: "measurement / review tasks should default to
+// producing reusable metrics-gathering scripts, even if those scripts are rarely used"): a hand-in whose commit ADDS a `.py` or
+// `.sh` under `docs/records/measurements/` that repeats an earlier record's script, or is named for a measure subcommand, is told to promote
+// the analysis to `rust/gate/crates/measure/` - a NOTICE beside the hand-in's line, never a refusal: the measurement still lands.
+// WHY: 249 scripts were saved under `docs/records/measurements/` in November 2026 and none was reused as a tool (461 T210's count).
+//
+// CHEAP on purpose (the task's line: names and a content hash, no diff of every script): three git calls and one file read - the
+// scripts the commit adds (`git diff --name-only --diff-filter=A`), their blob ids at the commit and every earlier script's at the base
+// (`git ls-tree -r`, the blob id IS the content hash, so no script is read), and the measure subcommands from the dispatch's
+// `Some("<name>") =>` arms ([`DISPATCH`]). Each added script gets ONE reason, the first that holds:
+// 1. a COPY: its blob id is an earlier script's;
+// 2. the SAME NAME: its name past a `t<n>-` prefix, without its extension, is an earlier script's (`t214-census.py` after
+//    `t162-census.py`);
+// 3. a SUBCOMMAND'S NAME: the words of that name hold a measure subcommand's words in a row (`t300-task-time.sh`, `task-time`).
+//
+// A decision (the algorithmically easier route, the task line silent): "repeats an analysis" is read from the name and the bytes
+// alone; a script that repeats one under a new name and new bytes goes unflagged, the price of reading nothing.
 
 use std::path::Path;
 
 use super::must;
 use super::RECORDS;
 
-/// The measure crate's dispatch, whose `Some("<name>") =>` arms are the subcommands a script's name is held to.
+// The measure crate's dispatch, whose `Some("<name>") =>` arms are the subcommands a script's name is held to.
 pub(super) const DISPATCH: &str = "rust/gate/crates/measure/src/measure.rs";
 
-/// A script: `.py` or `.sh`.
+// A script: `.py` or `.sh`.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the repository names its scripts in lower case; a `.PY` file is no script of its tooling"
@@ -33,7 +33,7 @@ fn script(path: &str) -> bool {
     path.ends_with(".py") || path.ends_with(".sh")
 }
 
-/// A script's name past its directory and a `t<n>-` (or `t<n><letter>-`) task prefix, without its extension.
+// A script's name past its directory and a `t<n>-` (or `t<n><letter>-`) task prefix, without its extension.
 pub(super) fn stem(path: &str) -> &str {
     let name = path.rsplit('/').next().unwrap_or(path);
     let name = name.rsplit_once('.').map_or(name, |(s, _)| s);
@@ -51,14 +51,14 @@ pub(super) fn stem(path: &str) -> &str {
     }
 }
 
-/// The words of a name, split at `-`, `_` and `.`.
+// The words of a name, split at `-`, `_` and `.`.
 fn words(name: &str) -> Vec<&str> {
     name.split(['-', '_', '.'])
         .filter(|w| !w.is_empty())
         .collect()
 }
 
-/// The subcommands the dispatch's text names, each `Some("<name>") =>` arm once.
+// The subcommands the dispatch's text names, each `Some("<name>") =>` arm once.
 pub(super) fn subcommands(dispatch: &str) -> Vec<String> {
     let mut names: Vec<String> = dispatch
         .lines()
@@ -73,8 +73,8 @@ pub(super) fn subcommands(dispatch: &str) -> Vec<String> {
     names
 }
 
-/// The one reason each added script (`(blob, path)`) is flagged, against the earlier scripts and the subcommands; none for a script
-/// that holds no reason.
+// The one reason each added script (`(blob, path)`) is flagged, against the earlier scripts and the subcommands; none for a script
+// that holds no reason.
 pub(super) fn flags(
     added: &[(String, String)],
     earlier: &[(String, String)],
@@ -101,7 +101,7 @@ pub(super) fn flags(
     said
 }
 
-/// The `(blob, path)` pairs of `git ls-tree -r` output, scripts only.
+// The `(blob, path)` pairs of `git ls-tree -r` output, scripts only.
 fn listed(out: &str) -> Vec<(String, String)> {
     out.lines()
         .filter_map(|l| l.split_once('\t'))
@@ -110,8 +110,8 @@ fn listed(out: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The hand-in's notice over the commit `head` against `base`, read in `tree`: "" where no added script is flagged, or a git call fails
-/// (a notice never stops a hand-in).
+// The hand-in's notice over the commit `head` against `base`, read in `tree`: "" where no added script is flagged, or a git call fails
+// (a notice never stops a hand-in).
 pub(super) fn notice(tree: &Path, base: &str, head: &str) -> String {
     let added = must(
         tree,

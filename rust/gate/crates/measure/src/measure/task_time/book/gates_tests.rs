@@ -1,6 +1,6 @@
-//! Feature 471 T02 (451 T319): two of the three signals of second-tier blocking T298's task line names - a carry behind a running
-//! gate and a build slot the gate holds - booked to the batch whose gate was in flight; and a task carried into the clone that no
-//! landing has yet named booked from its carry under a key of its own on the second tier.
+// Feature 471 T02 (451 T319): two of the three signals of second-tier blocking T298's task line names - a carry behind a running
+// gate and a build slot the gate holds - booked to the batch whose gate was in flight; and a task carried into the clone that no
+// landing has yet named booked from its carry under a key of its own on the second tier.
 
 use std::collections::HashMap;
 
@@ -13,7 +13,7 @@ use super::tests::{at, line, post, pre};
 use super::tier::{Attempt, Batch, TIER};
 use super::{book, Ledger, World, CARRY};
 
-/// A batch of `tasks`, landed, its one attempt `t0` to `t1` with its gate in flight over `gate`.
+// A batch of `tasks`, landed, its one attempt `t0` to `t1` with its gate in flight over `gate`.
 fn batch(tasks: &[&str], (t0, t1): (&str, &str), gate: (&str, &str)) -> Batch {
     Batch {
         feature: "451-x".to_owned(),
@@ -31,7 +31,7 @@ fn batch(tasks: &[&str], (t0, t1): (&str, &str), gate: (&str, &str)) -> Batch {
     }
 }
 
-/// The ledger of `stream` and `aside`, with `batches`, the carries `carried` and the lane's runs `lanes`, over 00:00 to 06:00.
+// The ledger of `stream` and `aside`, with `batches`, the carries `carried` and the lane's runs `lanes`, over 00:00 to 06:00.
 fn booked(
     stream: &[Event],
     aside: &[Event],
@@ -63,7 +63,7 @@ fn booked(
     book(&world).unwrap()
 }
 
-/// The (minutes, blocking) of `cat` under `task` (a task id, or a batch's or a pending carry's whole task name).
+// The (minutes, blocking) of `cat` under `task` (a task id, or a batch's or a pending carry's whole task name).
 fn cell(l: &Ledger, task: &str, cat: &str) -> (f64, f64) {
     l.cells
         .iter()
@@ -71,9 +71,9 @@ fn cell(l: &Ledger, task: &str, cat: &str) -> (f64, f64) {
         .fold((0.0, 0.0), |(m, b), (_, c)| (m + c.min, b + c.block))
 }
 
-/// A session that carries T5 from 01:00 to 01:30 while the T1 batch's gate runs in the clone `c` from 00:50 to 02:00: a carry the
-/// gate refused (nothing merges into a tree while its gate runs; the refusal writes no carry line, so its tree is unknown) or one whose
-/// own line names the gate's tree is the batch's, minutes and blocking - never T5's.
+// A session that carries T5 from 01:00 to 01:30 while the T1 batch's gate runs in the clone `c` from 00:50 to 02:00: a carry the
+// gate refused (nothing merges into a tree while its gate runs; the refusal writes no carry line, so its tree is unknown) or one whose
+// own line names the gate's tree is the batch's, minutes and blocking - never T5's.
 #[test]
 fn a_carry_held_behind_a_running_gate_is_the_batch_s() {
     let carry = json!({"make": "carry", "task": "T5"});
@@ -103,7 +103,7 @@ fn a_carry_held_behind_a_running_gate_is_the_batch_s() {
     assert_eq!(cell(&l, "T5", CARRY), (30.0, 30.0));
 }
 
-/// The carry's own line, written at its end (01:29): it carried into the tree `clone`.
+// The carry's own line, written at its end (01:29): it carried into the tree `clone`.
 fn carried_into(clone: &str) -> Event {
     line(
         &json!({"t": at("01:29"), "ev": "Phase", "src": "overlap", "step": "carry", "t0": at("01:10"), "t1": at("01:29"),
@@ -111,9 +111,9 @@ fn carried_into(clone: &str) -> Event {
     )
 }
 
-/// 471 T17: a carry that ran (no failure) beside a gate in another tree - a lane run's, which holds the lane's tree `c-land`, not
-/// the clone `c` the session carries into - was held by nothing and stays the task's it carried; so does one with no line of its
-/// own (its tree unknown) that did not fail, and one that failed with its line naming another tree (a carry stopped on a conflict).
+// 471 T17: a carry that ran (no failure) beside a gate in another tree - a lane run's, which holds the lane's tree `c-land`, not
+// the clone `c` the session carries into - was held by nothing and stays the task's it carried; so does one with no line of its
+// own (its tree unknown) that did not fail, and one that failed with its line naming another tree (a carry stopped on a conflict).
 #[test]
 fn a_carry_no_gate_held_stays_the_task_s() {
     let carry = json!({"make": "carry", "task": "T5"});
@@ -163,8 +163,8 @@ fn a_carry_no_gate_held_stays_the_task_s() {
     assert_eq!(cell(&l, &lane_key, CARRY), (30.0, 30.0));
 }
 
-/// A test run of T1's from 01:00 to 02:00 waits for a build slot from 01:10 to 01:40 while the T7 batch's gate - here a lane run,
-/// 01:20 to 03:00 - holds one: the 20 s of the wait under the gate are the batch's, the 10 s before it T1's.
+// A test run of T1's from 01:00 to 02:00 waits for a build slot from 01:10 to 01:40 while the T7 batch's gate - here a lane run,
+// 01:20 to 03:00 - holds one: the 20 s of the wait under the gate are the batch's, the 10 s before it T1's.
 #[test]
 fn a_slot_wait_while_a_gate_holds_a_build_slot_is_the_batch_s() {
     let test = json!({"make": "rust-test", "named": 1});
@@ -205,8 +205,8 @@ fn a_slot_wait_while_a_gate_holds_a_build_slot_is_the_batch_s() {
     );
 }
 
-/// T5 carried at 01:10 and named by no landing yet (its landing after the window): its time from the carry on is a key of its own
-/// on the second tier, never its own table's; before the carry, its own.
+// T5 carried at 01:10 and named by no landing yet (its landing after the window): its time from the carry on is a key of its own
+// on the second tier, never its own table's; before the carry, its own.
 #[test]
 fn a_task_carried_that_no_landing_names_yet_is_the_second_tier_s_from_its_carry() {
     let carry = json!({"make": "carry", "task": "T5"});
@@ -234,7 +234,7 @@ fn a_task_carried_that_no_landing_names_yet_is_the_second_tier_s_from_its_carry(
     assert_eq!(cell(&l, "T5", CARRY), (10.0, 10.0));
 }
 
-/// The landing's gate lines are each attempt's gates in flight; an attempt in flight with no gate line yet is its whole span.
+// The landing's gate lines are each attempt's gates in flight; an attempt in flight with no gate line yet is its whole span.
 #[test]
 fn an_attempt_keeps_its_gate_spans() {
     let phase = |step: &str, t0: &str, t1: &str, more: &serde_json::Value| {

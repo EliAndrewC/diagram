@@ -1,6 +1,6 @@
-//! The fetch (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record), on a browser answering from
-//! tables. The lane meeting a blocked page mid-way is the round arbiter's `ask:449-T146-browser` case, held here: the page refused before
-//! any request, said as an error, the browser replaced, and the lane goes on.
+// The fetch (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record), on a browser answering from
+// tables. The lane meeting a blocked page mid-way is the round arbiter's `ask:449-T146-browser` case, held here: the page refused before
+// any request, said as an error, the browser replaced, and the lane goes on.
 
 use std::path::Path;
 
@@ -164,8 +164,8 @@ fn a_browser_that_will_not_start_is_each_pages_error_and_the_lanes_recycle() {
     );
 }
 
-/// The recycling, split from `a_browser_that_will_not_start_is_each_pages_error_and_the_lanes_recycle` and run at every third page
-/// where the lane's is every twenty-fifth: 26 unreadable pages logged was 0.29 s against FR-008's tenth of a second (feature 449 T167).
+// The recycling, split from `a_browser_that_will_not_start_is_each_pages_error_and_the_lanes_recycle` and run at every third page
+// where the lane's is every twenty-fifth: 26 unreadable pages logged was 0.29 s against FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn a_lane_recycles_its_browser_every_so_many_pages() {
     static STARTS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -222,8 +222,8 @@ fn the_lanes_sum_and_a_lanes_own_failure_is_the_runs() {
     assert_eq!(live_text(&got), "");
 }
 
-/// The not-kept list will not take an unreadable page's line: the lane stops (split from the test above, feature 449 T167: its two
-/// worlds took 151 ms against FR-008's tenth of a second).
+// The not-kept list will not take an unreadable page's line: the lane stops (split from the test above, feature 449 T167: its two
+// worlds took 151 ms against FR-008's tenth of a second).
 #[test]
 fn a_not_kept_list_that_takes_no_line_stops_the_lane() {
     let start = starter(fake);

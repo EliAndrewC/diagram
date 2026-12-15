@@ -1,6 +1,6 @@
-//! The engine code the Rust port replaces, exempt from the coverage floor (feature 449 T72, from `l7r/diagram/ci/coverage_exempt.py`; feature 448, the GM 2026-11-02). The record is `docs/settings/coverage-exempt.json`; a file not
-//! in it owes 100%. An entry names the stages whose old code it is, and is stale once its file is gone or every one of those stages is accepted in Rust. An entry naming no stages is refused: the round arbiter's
-//! `ask:449-T72-coverage-exempt` dropped the import-graph check that alone gave one a meaning, the engine it served being deleted.
+// The engine code the Rust port replaces, exempt from the coverage floor (feature 449 T72, from `l7r/diagram/ci/coverage_exempt.py`; feature 448, the GM 2026-11-02). The record is `docs/settings/coverage-exempt.json`; a file not
+// in it owes 100%. An entry names the stages whose old code it is, and is stale once its file is gone or every one of those stages is accepted in Rust. An entry naming no stages is refused: the round arbiter's
+// `ask:449-T72-coverage-exempt` dropped the import-graph check that alone gave one a meaning, the engine it served being deleted.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -27,7 +27,7 @@ fn path_of(entry: &Value) -> &str {
     entry["path"].as_str().unwrap_or_default()
 }
 
-/// The record, an absent file being an empty one; an entry naming no stages fails, naming it.
+// The record, an absent file being an empty one; an entry naming no stages fails, naming it.
 fn load(root: &Path) -> Result<Value, String> {
     let path = root.join(RECORD);
     if !path.is_file() {
@@ -45,7 +45,7 @@ fn load(root: &Path) -> Result<Value, String> {
     Ok(record)
 }
 
-/// The stages whose Rust has landed: `accepted` in the work-budget record.
+// The stages whose Rust has landed: `accepted` in the work-budget record.
 fn accepted(root: &Path) -> Result<BTreeSet<String>, String> {
     let path = root.join(BUDGETS);
     if !path.is_file() {
@@ -76,7 +76,7 @@ fn stale_why(root: &Path, entry: &Value, done: &BTreeSet<String>) -> Option<Stri
 
 type Split = (Vec<Value>, Vec<(Value, String)>);
 
-/// (live entries, stale entries with why).
+// (live entries, stale entries with why).
 fn split(root: &Path) -> Result<Split, String> {
     let done = accepted(root)?;
     let record = load(root)?;
@@ -127,9 +127,9 @@ fn list(root: &Path, prune: bool) -> Result<String, String> {
     Ok(out)
 }
 
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn paths(root: &Path) -> Result<Vec<String>, String> {
     let mut found: Vec<String> = split(root)?
         .0
@@ -140,8 +140,8 @@ pub fn paths(root: &Path) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
-/// `l7r-gate coverage-exempt omit | exempt | stale | list [--prune]` (`report [DATA]`, each entry's unrun lines from coverage.py, left
-/// with `codeid.py`, its one reader of them, feature 449 T247: no target or script asked it, and the record holds no entry).
+// `l7r-gate coverage-exempt omit | exempt | stale | list [--prune]` (`report [DATA]`, each entry's unrun lines from coverage.py, left
+// with `codeid.py`, its one reader of them, feature 449 T247: no target or script asked it, and the record holds no entry).
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let plain = |text: String| (text, 0);

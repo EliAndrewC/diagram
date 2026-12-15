@@ -1,13 +1,13 @@
-//! PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`
-//! `measure-hooks` (features 146, 162, 328; ported from `scripts/hooks/measure-hooks.sh`, feature 449 T008): THE EXPENSIVE
-//! MEASUREMENT IS BATCHED. A second `make done FULL=1` in a row with no engine edit and no commit between is
-//! refused once; a full gate within three hours of a green one is refused once (a run after a red gate is fixing what it found).
-//! `MEASURE_OK` with a reason stands it aside. The refusals' words are the shell's;
-//! the reasons behind each rule stand in its comments, kept in git history.
-//!
-//! Plan T008's decisions: (a) the sanitized command and the last full gate are read in-process, and `l7r-gate measure gatecost`'s median, for
-//! the first measurement's reminder, is asked by path; (b) the `git commit` reset reads the command as the shell's greedy `sed` did,
-//! its verdict kept; (c) `status` prints the count, as it did.
+// PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`
+// `measure-hooks` (features 146, 162, 328; ported from `scripts/hooks/measure-hooks.sh`, feature 449 T008): THE EXPENSIVE
+// MEASUREMENT IS BATCHED. A second `make done FULL=1` in a row with no engine edit and no commit between is
+// refused once; a full gate within three hours of a green one is refused once (a run after a red gate is fixing what it found).
+// `MEASURE_OK` with a reason stands it aside. The refusals' words are the shell's;
+// the reasons behind each rule stand in its comments, kept in git history.
+//
+// Plan T008's decisions: (a) the sanitized command and the last full gate are read in-process, and `l7r-gate measure gatecost`'s median, for
+// the first measurement's reminder, is asked by path; (b) the `git commit` reset reads the command as the shell's greedy `sed` did,
+// its verdict kept; (c) `status` prints the count, as it did.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -22,8 +22,8 @@ use crate::shared::shape::{strip_heredocs, strip_quotes};
 use crate::shared::state::{field, session_file};
 use crate::shared::tool::ask_gate;
 
-/// A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
-/// among its words (`make -C /diagram -n done`; it read `make -n` and `make --dry-run` alone before 467 T03).
+// A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
+// among its words (`make -C /diagram -n done`; it read `make -n` and `make --dry-run` alone before 467 T03).
 static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
     crate::shared::regex::build(
         r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
@@ -31,7 +31,7 @@ static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::n
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "measure-hooks",
     events: &["PreToolUse", "status"],
@@ -39,7 +39,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// What one decision reads besides the event: the streak's file, its budget, the cadence, the clock and the tree's tools.
+// What one decision reads besides the event: the streak's file, its budget, the cadence, the clock and the tree's tools.
 pub(crate) struct Seams {
     pub streak: PathBuf,
     pub budget: u64,
@@ -48,7 +48,7 @@ pub(crate) struct Seams {
     pub tree: PathBuf,
 }
 
-/// An environment variable read as a number, None where unset or not one.
+// An environment variable read as a number, None where unset or not one.
 fn number<T: std::str::FromStr>(k: &str) -> Option<T> {
     std::env::var(k).ok()?.parse().ok()
 }
@@ -75,7 +75,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &seams)
 }
 
-/// The measurements in the streak since its last reset.
+// The measurements in the streak since its last reset.
 fn count(streak: &Path) -> u64 {
     std::fs::read_to_string(streak)
         .ok()
@@ -157,8 +157,8 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     Vec::new()
 }
 
-/// The command as the shell's greedy `sed` read it (T008 decision (b)): from the input's last `"command"` key to its last quote, so
-/// a later field's words are read with it - the `git commit` reset's one reader, kept so its verdict is the shell's (FR-002).
+// The command as the shell's greedy `sed` read it (T008 decision (b)): from the input's last `"command"` key to its last quote, so
+// a later field's words are read with it - the `git commit` reset's one reader, kept so its verdict is the shell's (FR-002).
 fn greedy_command(input: &Value) -> String {
     let raw = input.to_string().replace('\n', " ");
     let Some(key) = raw.rfind("\"command\"") else {
@@ -175,7 +175,7 @@ fn greedy_command(input: &Value) -> String {
         .map_or_else(String::new, |end| body[..end].to_owned())
 }
 
-/// The last full gate's end, result and record, in the run records' store of the tree the hook stands in (its clone's, 462 T595).
+// The last full gate's end, result and record, in the run records' store of the tree the hook stands in (its clone's, 462 T595).
 fn last_gate(root: &Path) -> Option<(i64, String, String)> {
     let months = std::fs::read_dir(crate::shared::records::log_dir(
         root,
@@ -226,7 +226,7 @@ fn last_gate(root: &Path) -> Option<(i64, String, String)> {
     best
 }
 
-/// `YYYY-mm-ddTHH:MM:SSZ` as seconds since the epoch.
+// `YYYY-mm-ddTHH:MM:SSZ` as seconds since the epoch.
 pub(crate) fn parse_utc(stamp: &str) -> Option<i64> {
     let b = stamp.as_bytes();
     if b.len() != 20
@@ -251,7 +251,7 @@ pub(crate) fn parse_utc(stamp: &str) -> Option<i64> {
     Some((era * 146_097 + day_of_era - 719_468) * 86_400 + clock)
 }
 
-/// The work tree `cwd` stands in, and its git directory.
+// The work tree `cwd` stands in, and its git directory.
 fn tree_of(cwd: &Path) -> (PathBuf, PathBuf) {
     let Some(root) = cwd
         .ancestors()
@@ -269,7 +269,7 @@ fn tree_of(cwd: &Path) -> (PathBuf, PathBuf) {
     (root, git)
 }
 
-/// A full gate within the cadence of a green one, refused once a green run (feature 328, the GM 2026-10-08).
+// A full gate within the cadence of a green one, refused once a green run (feature 328, the GM 2026-10-08).
 fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
     let cwd = Some(field(&event.input, "cwd"))
         .filter(|c| !c.is_empty())
@@ -309,7 +309,7 @@ fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer>
     )))
 }
 
-/// The second expensive measurement of a streak refused once; the first reminded, with the last runs' median.
+// The second expensive measurement of a streak refused once; the first reminded, with the last runs' median.
 fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     let n = count(&s.streak) + 1;
     if n > s.budget {

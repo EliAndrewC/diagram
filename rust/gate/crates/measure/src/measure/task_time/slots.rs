@@ -1,13 +1,13 @@
-//! THE BUILD SLOT WAITS, RECONCILED (feature 472 T35): `make task-time` booked 805.0 of the 1,923.2 minutes of `slot-wait` lines over
-//! 2026-12-02T06:00Z-12-03T06:00Z (472 T15's record), and nothing said where the rest went. The footnote now names every line's
-//! fate: booked as `waiting on a build slot` (a session's run, the correctness tier, the lane), tied to no run, or the rest - waits
-//! that ran side by side in one call or runner, whose spans are unioned so a second is counted once, and a measurement's scratch
-//! holds (booked to no category, 451 T426).
+// THE BUILD SLOT WAITS, RECONCILED (feature 472 T35): `make task-time` booked 805.0 of the 1,923.2 minutes of `slot-wait` lines over
+// 2026-12-02T06:00Z-12-03T06:00Z (472 T15's record), and nothing said where the rest went. The footnote now names every line's
+// fate: booked as `waiting on a build slot` (a session's run, the correctness tier, the lane), tied to no run, or the rest - waits
+// that ran side by side in one call or runner, whose spans are unioned so a second is counted once, and a measurement's scratch
+// holds (booked to no category, 451 T426).
 
 use super::super::events::fixed;
 use super::super::where_time::columns::{Runs, SLOT_WAIT};
 
-/// The summed seconds of `spans` inside `(lo, hi)`, and how many reach into it.
+// The summed seconds of `spans` inside `(lo, hi)`, and how many reach into it.
 fn inside(spans: &[(f64, f64)], (lo, hi): (f64, f64)) -> (usize, f64) {
     spans
         .iter()
@@ -16,8 +16,8 @@ fn inside(spans: &[(f64, f64)], (lo, hi): (f64, f64)) -> (usize, f64) {
         .fold((0, 0.0), |(n, s), (a, b)| (n + 1, s + (b - a)))
 }
 
-/// The footnote's sentence on the window's slot waits, `booked` the seconds the ledger holds as [`SLOT_WAIT`]; nothing where the
-/// window holds no wait.
+// The footnote's sentence on the window's slot waits, `booked` the seconds the ledger holds as [`SLOT_WAIT`]; nothing where the
+// window holds no wait.
 #[must_use]
 pub fn note(runs: &Runs, booked: f64, window: (f64, f64)) -> String {
     let (n, all) = inside(&runs.waits, window);

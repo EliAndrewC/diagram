@@ -1,5 +1,5 @@
-//! A run's words read (moved out of `rustc.rs` for the 1,000-line bar, 477 T281): the commands, and each flag with the command it
-//! belongs to.
+// A run's words read (moved out of `rustc.rs` for the 1,000-line bar, 477 T281): the commands, and each flag with the command it
+// belongs to.
 
 use super::{changed, dependents, lint, only};
 

@@ -1,10 +1,10 @@
-//! The whole open tasks read and written back over rolled-over parts (477 T330).
+// The whole open tasks read and written back over rolled-over parts (477 T330).
 
 use super::*;
 use l7r_gate_core::ci::fixtures::put;
 
-/// A feature's tasks.md split by hand as the roll-over writes it: T01 and T02 in part 1, T03 in part 2, T04 and the GM's box after
-/// the list - the literal lines `tasks_parts` writes, so the readers' red-first tests hold on the old code.
+// A feature's tasks.md split by hand as the roll-over writes it: T01 and T02 in part 1, T03 in part 2, T04 and the GM's box after
+// the list - the literal lines `tasks_parts` writes, so the readers' red-first tests hold on the old code.
 pub(crate) fn rolled(d: &Path) {
     put(d, "tasks.md", &format!("# Tasks\n\n## Tasks\n\n{MARK}\n- `tasks/01-t01-to-t02.md`\n- `tasks/02-t03.md`\n{END}\n\n- [ ] T04 four\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n"));
     put(d, "tasks/01-t01-to-t02.md", "<!-- Part 1 of specs/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n      research: rendering\n");

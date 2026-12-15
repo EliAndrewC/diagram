@@ -1,5 +1,5 @@
-//! The view of what is enforced (feature 481 T17; spec FR-006, SC-005; plan D20): `check process-idents --view`, `make guards`,
-//! each citing file with its idents and what each `ident.json` gives, read on every run and written nowhere.
+// The view of what is enforced (feature 481 T17; spec FR-006, SC-005; plan D20): `check process-idents --view`, `make guards`,
+// each citing file with its idents and what each `ident.json` gives, read on every run and written nowhere.
 
 use super::super::DIR;
 use super::{cite, ident, run, with, GOOD};
@@ -30,7 +30,7 @@ fn a_guard_gaining_a_citation_shows_its_ident_on_the_next_run_with_no_other_edit
     put(
         &root,
         GUARD,
-        &format!("{}fn a() {{}}\n", cite("//!", "SOME_RULE")),
+        &format!("{}fn a() {{}}\n", cite("//", "SOME_RULE")),
     );
     let after = run(&root, &["--view"]);
     assert_eq!(after.code, 0, "{}{}", after.stdout, after.stderr);
@@ -68,7 +68,7 @@ fn each_file_names_its_idents_once_and_guess_none_missing_broken_and_retired_are
         &root,
         GUARD,
         &[
-            cite("//!", "SOME_RULE, OLD_RULE"),
+            cite("//", "SOME_RULE, OLD_RULE"),
             cite("//", "SOME_RULE, GUESS"),
             cite("//", "NONE"),
         ]

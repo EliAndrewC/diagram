@@ -1,19 +1,19 @@
-//! A trial's two tools (ported whole from `scripts/trial-start.py` and `trial-review.py` by feature 449 T135, `ask:449-phase3-remainder`).
-//!
-//! `l7r-gate trial-start <slug>` - `make trial SLUG=<slug>` (feature 438): a feature number claimed (in process, [`crate::claim`], the
-//! same lock and numbering as `make claim`, where the Python ran `claim-feature.py`) and its trial brief written. A trial is a question a
-//! measurement answers, asked before any decision to build (docs/process/spec-kit-and-reviews.md, "The trial form"): its `spec.md` is the brief
-//! `.specify/templates/trial-template.md` gives (`**Form**: trial`), measured first, reviewed once when the evidence is fixed and the
-//! status turns Done. WHY (feature 437): the array geometry trial's spec took three review rounds and a round-arbiter ruling - about 12
-//! minutes of reviewer time - because it was reviewed while its evidence changed beside it.
-//!
-//! `l7r-gate trial-review <n>` - `make trial-review F=<n>` (feature 442): the bundle and the dispatch of a trial's ONE review. Its
-//! research files record each measurement's output beside its figure, so the review CHECKS each figure against the output recorded
-//! beside it and re-runs a command only where an output is missing or disagrees - trial 441's review re-ran every profile to re-derive
-//! figures its research already held (about 3 of its 5.6 minutes). The bundle (`/tmp/l7r-check/trial-review-<NNN>/`) holds the brief,
-//! `request.md`, every `research/*.md` and `*.json` and a `MANIFEST.md`; the dispatch is printed for spec-fidelity, MODE 2.
-//!
-//! Both read the tree the wrapper names (`L7R_GATE_TREE`), where the Python read its own file's tree.
+// A trial's two tools (ported whole from `scripts/trial-start.py` and `trial-review.py` by feature 449 T135, `ask:449-phase3-remainder`).
+//
+// `l7r-gate trial-start <slug>` - `make trial SLUG=<slug>` (feature 438): a feature number claimed (in process, [`crate::claim`], the
+// same lock and numbering as `make claim`, where the Python ran `claim-feature.py`) and its trial brief written. A trial is a question a
+// measurement answers, asked before any decision to build (docs/process/spec-kit-and-reviews.md, "The trial form"): its `spec.md` is the brief
+// `.specify/templates/trial-template.md` gives (`**Form**: trial`), measured first, reviewed once when the evidence is fixed and the
+// status turns Done. WHY (feature 437): the array geometry trial's spec took three review rounds and a round-arbiter ruling - about 12
+// minutes of reviewer time - because it was reviewed while its evidence changed beside it.
+//
+// `l7r-gate trial-review <n>` - `make trial-review F=<n>` (feature 442): the bundle and the dispatch of a trial's ONE review. Its
+// research files record each measurement's output beside its figure, so the review CHECKS each figure against the output recorded
+// beside it and re-runs a command only where an output is missing or disagrees - trial 441's review re-ran every profile to re-derive
+// figures its research already held (about 3 of its 5.6 minutes). The bundle (`/tmp/l7r-check/trial-review-<NNN>/`) holds the brief,
+// `request.md`, every `research/*.md` and `*.json` and a `MANIFEST.md`; the dispatch is printed for spec-fidelity, MODE 2.
+//
+// Both read the tree the wrapper names (`L7R_GATE_TREE`), where the Python read its own file's tree.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -27,8 +27,8 @@ use crate::{raised, read_strict, reply};
 const REQUEST: &str =
     "# Feature {n} - the GM's request, verbatim\n\n> [the GM's words, verbatim]\n";
 
-/// The trial brief and the request stub written into a claimed feature `directory`, its approval line carrying `approved` (the GM's
-/// words, verbatim) when given, so the approval guard passes the brief's first commit (feature 440 T05).
+// The trial brief and the request stub written into a claimed feature `directory`, its approval line carrying `approved` (the GM's
+// words, verbatim) when given, so the approval guard passes the brief's first commit (feature 440 T05).
 fn brief(directory: &Path, today: &str, template: &Path, approved: &str) -> Result<(), String> {
     let name = directory
         .file_name()
@@ -57,7 +57,7 @@ fn brief(directory: &Path, today: &str, template: &Path, approved: &str) -> Resu
     Ok(())
 }
 
-/// `l7r-gate trial-start <slug>` over `tree`, `approved` the GM's words (`TRIAL_APPROVED`).
+// `l7r-gate trial-start <slug>` over `tree`, `approved` the GM's words (`TRIAL_APPROVED`).
 #[must_use]
 pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
     if args.len() != 1 || strip(&args[0]).is_empty() {
@@ -95,11 +95,11 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
 
 const INSTRUCTION: &str = "Each figure in the brief and its research is recorded with the command that measured it and its output (a fenced block beside it): CHECK each figure against the output recorded beside it, and re-run a command only where no output is recorded for it or the output disagrees with its figure.";
 
-/// A TRIAL THAT LANDED NO ENGINE CODE says so on its Status line (439, 441): only its review is told to check rather than re-run - a
-/// trial whose spike lands takes the ordinary full review (feature 442, the spec review's round 1).
+// A TRIAL THAT LANDED NO ENGINE CODE says so on its Status line (439, 441): only its review is told to check rather than re-run - a
+// trial whose spike lands takes the ordinary full review (feature 442, the spec review's round 1).
 const STOPPED: [&str; 2] = ["set down", "stopped at the measurement"];
 
-/// Does the brief's Status open Done and say the trial was set down or stopped at the measurement?
+// Does the brief's Status open Done and say the trial was set down or stopped at the measurement?
 fn measurement_only(spec_text: &str) -> bool {
     splitlines(spec_text)
         .into_iter()
@@ -111,7 +111,7 @@ fn measurement_only(spec_text: &str) -> bool {
         })
 }
 
-/// The entries of `dir` that `Path.glob("*")` yields (hidden ones among them, as `pathlib`'s glob takes them), in path order.
+// The entries of `dir` that `Path.glob("*")` yields (hidden ones among them, as `pathlib`'s glob takes them), in path order.
 fn listed(dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -123,14 +123,14 @@ fn listed(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// `shutil.copy`: the bytes and the mode.
+// `shutil.copy`: the bytes and the mode.
 fn copy(from: &Path, to: &Path) -> Result<(), String> {
     std::fs::copy(from, to)
         .map(|_| ())
         .map_err(|e| format!("{}: {e}", from.display()))
 }
 
-/// The trial's brief, request and research copied into `out` and its MANIFEST written; the MANIFEST's path.
+// The trial's brief, request and research copied into `out` and its MANIFEST written; the MANIFEST's path.
 fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> {
     let fail = |e: std::io::Error| format!("{}: {e}", out.display());
     if out.exists() || out.is_symlink() {
@@ -191,7 +191,7 @@ fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> 
     Ok(out.join("MANIFEST.md"))
 }
 
-/// `l7r-gate trial-review <n>` over `tree`, its bundle under `check_dir` (`/tmp/l7r-check`, the Python's `CHECK_DIR`).
+// `l7r-gate trial-review <n>` over `tree`, its bundle under `check_dir` (`/tmp/l7r-check`, the Python's `CHECK_DIR`).
 #[must_use]
 pub fn review_cli(args: &[String], tree: &Path, check_dir: &Path) -> Reply {
     let refuse = |why: String| reply(String::new(), why, 2);

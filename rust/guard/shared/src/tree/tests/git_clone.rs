@@ -1,12 +1,12 @@
-//! 451 T50's cases of a `git clone`, split from `tree/tests.rs` for its file-scale bar (476 T05).
+// 451 T50's cases of a `git clone`, split from `tree/tests.rs` for its file-scale bar (476 T05).
 
 use super::super::walk;
 use super::mirror;
 
-/// 451 T50: the shapes T33's dropped addition misread, kept as cases - main-tree#10 and #11 (a clone into the scratchpad, its URL
-/// holding `${PAT}`, read at its after5 build as a clone where the shell stood), a `\`-continued clone (its operands on a line the
-/// walk reads as a command of its own: its write is not placed, failing open as an unresolvable path does), and a clone into the
-/// trees' directory from the mirror.
+// 451 T50: the shapes T33's dropped addition misread, kept as cases - main-tree#10 and #11 (a clone into the scratchpad, its URL
+// holding `${PAT}`, read at its after5 build as a clone where the shell stood), a `\`-continued clone (its operands on a line the
+// walk reads as a command of its own: its write is not placed, failing open as an unresolvable path does), and a clone into the
+// trees' directory from the mirror.
 #[test]
 fn a_clone_lands_where_its_operands_say() {
     let (_d, m, _c) = mirror("git-clone");

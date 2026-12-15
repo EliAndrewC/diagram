@@ -1,4 +1,4 @@
-//! The hour-range Stop rule (470 T123), on the words of 2026-12-05's ruling and the shapes beside them.
+// The hour-range Stop rule (470 T123), on the words of 2026-12-05's ruling and the shapes beside them.
 
 use std::path::{Path, PathBuf};
 
@@ -25,7 +25,7 @@ fn stop(d: &Path, last: &str) -> Option<String> {
     rule(&[], &super::super::read(&[]), &event, &session, d)
 }
 
-/// An hour range on a line of work left is an estimate; one of time spent, or with no work left named, is none.
+// An hour range on a line of work left is an estimate; one of time spent, or with no work left named, is none.
 #[test]
 fn what_an_estimate_is() {
     for s in [
@@ -45,7 +45,7 @@ fn what_an_estimate_is() {
     }
 }
 
-/// With no list of what remains the Stop is held, its line quoted, the unfiled steps and the escape named.
+// With no list of what remains the Stop is held, its line quoted, the unfiled steps and the escape named.
 #[test]
 fn an_unlisted_estimate_is_held() {
     let d = world("held");
@@ -66,8 +66,8 @@ fn an_unlisted_estimate_is_held() {
     }
 }
 
-/// A list of two or more under the estimate, or under a lead-in naming what remains, passes; so do no estimate, quoted or
-/// fenced words and the escape with a reason.
+// A list of two or more under the estimate, or under a lead-in naming what remains, passes; so do no estimate, quoted or
+// fenced words and the escape with a reason.
 #[test]
 fn what_passes() {
     let d = world("passes");
@@ -86,7 +86,7 @@ fn what_passes() {
     }
 }
 
-/// The escape with no reason is held.
+// The escape with no reason is held.
 #[test]
 fn a_bare_escape_is_held() {
     let d = world("bare");

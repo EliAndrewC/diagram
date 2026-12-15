@@ -1,4 +1,4 @@
-//! The prefix reservation (feature 449 T145; each refusal's words `reserve-prefix.py`'s, the T145 differential holding the rest).
+// The prefix reservation (feature 449 T145; each refusal's words `reserve-prefix.py`'s, the T145 differential holding the rest).
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -13,8 +13,8 @@ const VOCAB: &str = r#"{"period": [{"id": "premodern", "name": "P", "description
 "kind": [{"id": "primary", "name": "K", "description": "d"}], "canon": {"id": "canon", "name": "C", "description": "d"}}"#;
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-/// The command line with its archiving at citation a stand-in that fails as a browser that cannot start would (feature 449 T146: the
-/// real one starts Chromium); `super::cli`, the real wiring, is asked only of a refusal that stops before it.
+// The command line with its archiving at citation a stand-in that fails as a browser that cannot start would (feature 449 T146: the
+// real one starts Chromium); `super::cli`, the real wiring, is asked only of a refusal that stops before it.
 fn cli(args: &[String], cwd: &Path) -> crate::Reply {
     cli_with(args, cwd, &|_, url, key, err| {
         let _ = writeln!(err, "Error: BrowserType.launch: none\nreserve: archiving {url} failed (exit 1) - `make archive URL='{url}' KEY={key}` retries it");
@@ -22,8 +22,8 @@ fn cli(args: &[String], cwd: &Path) -> crate::Reply {
     })
 }
 
-/// The develop branch layout's main checkout with a tree `.worktrees/c`, its record's vocabulary and blocked list (476 T45: the
-/// mirror found through the resolver, no longer a session clone's `.clones/` path).
+// The develop branch layout's main checkout with a tree `.worktrees/c`, its record's vocabulary and blocked list (476 T45: the
+// mirror found through the resolver, no longer a session clone's `.clones/` path).
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
     std::fs::create_dir_all(d.join("m/.specify")).unwrap();
@@ -412,7 +412,7 @@ fn the_command_line() {
     );
 }
 
-/// A browser to which every page is dead.
+// A browser to which every page is dead.
 struct Dead;
 
 impl l7r_gate_archive::fetch::Client for Dead {

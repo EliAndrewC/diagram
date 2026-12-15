@@ -1,11 +1,11 @@
-//! A TICK HELD FOR ORDERING HOLDS BACK ONLY ITS OWN CHANGES (feature 468 T164; batch lane-170 at 04:05Z on 2026-12-05): a first-pass
-//! row refusing a task's tick while the round arbiter's tooling fix is open (feature 379's ordering guard) is no change's red. The
-//! snapshot batch holds out the changes it names and those built on them - a later change whose pick stops without them - and lands
-//! every other change in the same run: nothing ejected, no repair filed, the held changes still on `staging` for the next snapshot.
+// A TICK HELD FOR ORDERING HOLDS BACK ONLY ITS OWN CHANGES (feature 468 T164; batch lane-170 at 04:05Z on 2026-12-05): a first-pass
+// row refusing a task's tick while the round arbiter's tooling fix is open (feature 379's ordering guard) is no change's red. The
+// snapshot batch holds out the changes it names and those built on them - a later change whose pick stops without them - and lands
+// every other change in the same run: nothing ejected, no repair filed, the held changes still on `staging` for the next snapshot.
 
 use super::*;
 
-/// Lane-170's row (`l7r-lane/attempts/lane-170-1.log`), its tasks the world's: T02's tick waiting on an arbiter fix not yet on main.
+// Lane-170's row (`l7r-lane/attempts/lane-170-1.log`), its tasks the world's: T02's tick waiting on an arbiter fix not yet on main.
 const ORDERING: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   T02: tick: refused - the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):
         ask:tier-461-T02-stuck: In the lane's correctness tier: eject no staging change for a red develop shows alone.
@@ -91,7 +91,7 @@ fn a_tick_held_for_an_open_arbiter_fix_holds_out_its_change_and_those_built_on_i
     assert!(lines_of(&w, "eject").is_empty());
 }
 
-/// Two ordering holds met one after the other in one run: the second holds its change out beside the first's, and the rest lands.
+// Two ordering holds met one after the other in one run: the second holds its change out beside the first's, and the rest lands.
 #[test]
 fn a_second_ordering_hold_in_the_same_run_holds_its_change_out_beside_the_first_s() {
     let w = world("lane-snapshot-held-out-twice");
@@ -124,10 +124,10 @@ fn a_second_ordering_hold_in_the_same_run_holds_its_change_out_beside_the_first_
     assert!(said[0].contains("461 T02 T04 held out"), "{said:?}");
 }
 
-/// A RED AFTER A HOLD-OUT IS BISECTED OVER THE PICKED COMMITS (468 T170): the candidate a hold-out formed again holds cherry-picked
-/// copies of the batch's changes, whose shas no hand-in names, so the bisection read every prefix as holding no change and ended on
-/// the bad change's copy as a commit it cannot eject. Each copy is read as the change it was picked from: the bad change is ejected,
-/// the green prefix lands and the rest runs on.
+// A RED AFTER A HOLD-OUT IS BISECTED OVER THE PICKED COMMITS (468 T170): the candidate a hold-out formed again holds cherry-picked
+// copies of the batch's changes, whose shas no hand-in names, so the bisection read every prefix as holding no change and ended on
+// the bad change's copy as a commit it cannot eject. Each copy is read as the change it was picked from: the bad change is ejected,
+// the green prefix lands and the rest runs on.
 #[test]
 fn a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_change() {
     let w = world("lane-snapshot-held-out-red");
@@ -173,8 +173,8 @@ fn a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_cha
         .any(|p| p[0] == json!(four)));
 }
 
-/// 461's round-arbiter fix `ask:x` open on main, made and pending on `task` of feature number `feature` - its `pending` row in
-/// 461's log (486 T16, plan D8).
+// 461's round-arbiter fix `ask:x` open on main, made and pending on `task` of feature number `feature` - its `pending` row in
+// 461's log (486 T16, plan D8).
 fn pending_fix(w: &World, feature: &str, task: &str) {
     put(
         &w.clone,
@@ -191,9 +191,9 @@ fn pending_fix(w: &World, feature: &str, task: &str) {
     git(&w.clone, &["fetch", "-q", "origin"]);
 }
 
-/// A TICK A FIX PENDING ELSEWHERE HOLDS IS HELD BEFORE THE GATE (477 T196; lane-327 at 14:30Z on 2026-12-08 ran 3.5 minutes to have
-/// 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187, which its snapshot lacked): 461's
-/// changes are held out with no first pass asked, the hold naming the task the fix is pending on, and stay on `staging`.
+// A TICK A FIX PENDING ELSEWHERE HOLDS IS HELD BEFORE THE GATE (477 T196; lane-327 at 14:30Z on 2026-12-08 ran 3.5 minutes to have
+// 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187, which its snapshot lacked): 461's
+// changes are held out with no first pass asked, the hold naming the task the fix is pending on, and stay on `staging`.
 #[test]
 fn a_change_whose_tick_waits_on_a_fix_pending_on_a_task_outside_the_batch_is_held_before_the_gate()
 {
@@ -216,9 +216,9 @@ fn a_change_whose_tick_waits_on_a_fix_pending_on_a_task_outside_the_batch_is_hel
     assert!(!on_main(&w, "f/T01.txt"));
 }
 
-/// A CHANGE ALREADY TICKED IS NOT HELD FOR A FIX PENDING ELSEWHERE (477 T210, the tier review of lane-331's f404): a change promoted
-/// and ticked on develop (477 T198) ticks nothing at its landing - the first pass drops its ticked tasks (461 T254) - so a fix
-/// pending on a task outside the batch holds back only the change still to tick, and the ticked one lands past it.
+// A CHANGE ALREADY TICKED IS NOT HELD FOR A FIX PENDING ELSEWHERE (477 T210, the tier review of lane-331's f404): a change promoted
+// and ticked on develop (477 T198) ticks nothing at its landing - the first pass drops its ticked tasks (461 T254) - so a fix
+// pending on a task outside the batch holds back only the change still to tick, and the ticked one lands past it.
 #[test]
 fn a_promoted_and_ticked_change_lands_past_a_fix_pending_on_a_task_outside_the_batch() {
     let w = world("lane-snapshot-held-pending-ticked");
@@ -241,9 +241,9 @@ fn a_promoted_and_ticked_change_lands_past_a_fix_pending_on_a_task_outside_the_b
     assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T02.txt"));
 }
 
-/// A CHANGE TICKED ONLY IN AN ARCHIVE PART IS NOT HELD EITHER (477 T227, the tier review of lane-332's f405): a tick folds the ticked
-/// task into `archive/tasks-done/*.md` wherever `archive/` stands, the feature then holding no flat tasks-done.md - the box is read
-/// there as the first pass reads it, so the promoted change lands past the fix and the change still to tick stays held.
+// A CHANGE TICKED ONLY IN AN ARCHIVE PART IS NOT HELD EITHER (477 T227, the tier review of lane-332's f405): a tick folds the ticked
+// task into `archive/tasks-done/*.md` wherever `archive/` stands, the feature then holding no flat tasks-done.md - the box is read
+// there as the first pass reads it, so the promoted change lands past the fix and the change still to tick stays held.
 #[test]
 fn a_change_ticked_only_in_an_archive_part_lands_past_a_fix_pending_on_a_task_outside_the_batch() {
     let w = world("lane-snapshot-held-pending-archived");
@@ -273,9 +273,9 @@ fn a_change_ticked_only_in_an_archive_part_lands_past_a_fix_pending_on_a_task_ou
     assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T02.txt"));
 }
 
-/// A CHANGE OF TWO FEATURES IS HELD ONLY BY THE FEATURES IT STILL TICKS (477 T218, seen by 477 T209): its task in 461, where a fix
-/// is pending on a task outside the batch, ticked on develop and its task in 462 open - the first pass drops the ticked 461 task
-/// (461 T254) and ticks only 462's, which no fix holds, so it lands; a 461 change still to tick stays held.
+// A CHANGE OF TWO FEATURES IS HELD ONLY BY THE FEATURES IT STILL TICKS (477 T218, seen by 477 T209): its task in 461, where a fix
+// is pending on a task outside the batch, ticked on develop and its task in 462 open - the first pass drops the ticked 461 task
+// (461 T254) and ticks only 462's, which no fix holds, so it lands; a 461 change still to tick stays held.
 #[test]
 fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_lands_past_it() {
     let w = world("lane-snapshot-held-pending-two-features");
@@ -298,7 +298,7 @@ fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_lands_past_it() {
     assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T03.txt"));
 }
 
-/// A hold whose attempt file cannot be written (here a file stands where the attempts' folder goes) stops the step, naming the file.
+// A hold whose attempt file cannot be written (here a file stands where the attempts' folder goes) stops the step, naming the file.
 #[test]
 fn a_pending_hold_whose_attempt_cannot_be_written_stops_the_step_naming_it() {
     let w = world("lane-snapshot-held-pending-unwritable");
@@ -315,7 +315,7 @@ fn a_pending_hold_whose_attempt_cannot_be_written_stops_the_step_naming_it() {
     assert!(said.contains(".pending-1.log"), "{got:?}");
 }
 
-/// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
+// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
 #[test]
 fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {
     let w = world("lane-snapshot-held-pending-carried");

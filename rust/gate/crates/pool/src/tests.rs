@@ -6,8 +6,8 @@ fn run(root: &std::path::Path, words: &[&str]) -> super::Said {
     cli(&args, root)
 }
 
-/// `index` writes the page, then finds it unchanged; what the walk could not classify goes to stderr; a page that cannot be written
-/// exits 1 with the fix.
+// `index` writes the page, then finds it unchanged; what the walk could not classify goes to stderr; a page that cannot be written
+// exits 1 with the fix.
 #[test]
 fn index_writes_then_leaves_the_page_and_says_what_it_could_not_classify() {
     let root = fixture("cli-index");
@@ -33,7 +33,7 @@ fn index_writes_then_leaves_the_page_and_says_what_it_could_not_classify() {
     );
 }
 
-/// `find` names a map's kind and folder, or its file where the listing holds it; none is exit 1.
+// `find` names a map's kind and folder, or its file where the listing holds it; none is exit 1.
 #[test]
 fn find_names_a_maps_kind_folder_and_files() {
     let root = fixture("cli-find");
@@ -57,7 +57,7 @@ fn find_names_a_maps_kind_folder_and_files() {
     );
 }
 
-/// `list` prints every folder with its kind; anything else is the usage, exit 2.
+// `list` prints every folder with its kind; anything else is the usage, exit 2.
 #[test]
 fn list_prints_every_folder_and_a_wrong_word_the_usage() {
     let root = fixture("cli-list");
@@ -71,7 +71,7 @@ fn list_prints_every_folder_and_a_wrong_word_the_usage() {
     assert_eq!((err.starts_with("usage: pool index"), code), (true, 2));
 }
 
-/// `counts <tree>` (a counting build): the tree's counted work as one JSON line, the index composed but not written.
+// `counts <tree>` (a counting build): the tree's counted work as one JSON line, the index composed but not written.
 #[cfg(feature = "counters")]
 #[test]
 fn counts_prints_a_trees_work_and_writes_nothing() {
@@ -89,8 +89,8 @@ fn counts_prints_a_trees_work_and_writes_nothing() {
     assert!(err.contains("no tree nowhere"));
 }
 
-/// `map` with a name no map bears refuses before any engine is asked; the review gate's question answers no for a map with no cache,
-/// a frozen exhibit and a name no map bears (feature 449 T221).
+// `map` with a name no map bears refuses before any engine is asked; the review gate's question answers no for a map with no cache,
+// a frozen exhibit and a name no map bears (feature 449 T221).
 #[test]
 fn map_refuses_an_unknown_name_and_is_current_answers_no_without_a_cache() {
     let root = fixture("cli-map");
@@ -101,8 +101,8 @@ fn map_refuses_an_unknown_name_and_is_current_answers_no_without_a_cache() {
     }
 }
 
-/// `counts pool` (a counting build): the second of two runs back to back, every map served - the derivation's all-hit run, nothing hashed;
-/// a map the second run did not serve is named; a cache that cannot be written is the error.
+// `counts pool` (a counting build): the second of two runs back to back, every map served - the derivation's all-hit run, nothing hashed;
+// a map the second run did not serve is named; a cache that cannot be written is the error.
 #[cfg(feature = "counters")]
 #[test]
 fn counts_on_the_pool_are_the_second_runs_and_name_what_it_did_not_serve() {
@@ -138,9 +138,9 @@ fn counts_on_the_pool_are_the_second_runs_and_name_what_it_did_not_serve() {
     );
 }
 
-/// `Currency` (449 T231): many maps asked in one process name each engine's binary once - the launcher started once an engine, where
-/// `is_current` starts it for every map - and answer as `is_current` does: a drawn hamlet and compound current, an edited one not, a
-/// frozen exhibit and a name no map bears never.
+// `Currency` (449 T231): many maps asked in one process name each engine's binary once - the launcher started once an engine, where
+// `is_current` starts it for every map - and answer as `is_current` does: a drawn hamlet and compound current, an edited one not, a
+// frozen exhibit and a name no map bears never.
 #[test]
 fn currency_asks_each_engine_once_and_answers_as_is_current() {
     use crate::cache::engine::{Binaries, Engine};
@@ -172,7 +172,7 @@ fn currency_asks_each_engine_once_and_answers_as_is_current() {
     assert!(!c.of("c"));
 }
 
-/// `drawn-from` prints the paths given that a live map's drawing is drawn from, a line each, and nothing for none (462 T590).
+// `drawn-from` prints the paths given that a live map's drawing is drawn from, a line each, and nothing for none (462 T590).
 #[test]
 fn drawn_from_names_the_paths_a_drawing_reads() {
     let root = std::path::Path::new(".");

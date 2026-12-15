@@ -1,5 +1,5 @@
-//! `l7r-gate lane segment` (470 T124, the GM's words by T127) on a real repository: an empty clone, a clone with builders, hand-ins
-//! and an open batch, each promotion's and the batch's states, a standing hold, and a directory in no repository.
+// `l7r-gate lane segment` (470 T124, the GM's words by T127) on a real repository: an empty clone, a clone with builders, hand-ins
+// and an open batch, each promotion's and the batch's states, a standing hold, and a directory in no repository.
 
 use std::path::Path;
 
@@ -8,8 +8,8 @@ use serde_json::json;
 
 use crate::lane::tests::ask;
 
-/// The line after its head, `<Y> / <X> builders active` (470 T150, 477 T417; `slots`' own tests read its counts), nothing outside
-/// a repository.
+// The line after its head, `<Y> / <X> builders active` (470 T150, 477 T417; `slots`' own tests read its counts), nothing outside
+// a repository.
 fn segment(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -21,8 +21,8 @@ fn segment(dir: &Path) -> String {
     rest.map(|(_, r)| r.to_owned()).unwrap_or_default()
 }
 
-/// 470 T162: a hand-in as `make lane` reads it - a commit with a subject of its own (one main's commit shares reads as carried
-/// there), its task branch, and its `done` line appended to the pool's log - `feature_task` as `470 T1`.
+// 470 T162: a hand-in as `make lane` reads it - a commit with a subject of its own (one main's commit shares reads as carried
+// there), its task branch, and its `done` line appended to the pool's log - `feature_task` as `470 T1`.
 pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
     let (feature, task) = feature_task.split_once(' ').unwrap();
     put(root, &format!("{feature}-{task}.txt"), "h\n");
@@ -52,7 +52,7 @@ fn lines(dir: &Path, lines: &[serde_json::Value]) {
     put(dir, ".git/l7r-lane/lane.jsonl", &text);
 }
 
-/// `utc`'s local 12-hour H:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
+// `utc`'s local 12-hour H:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
 fn local(utc: &str) -> String {
     let done = std::process::Command::new("date")
         .args(["-d", utc, "+%-I:%M"])
@@ -64,7 +64,7 @@ fn local(utc: &str) -> String {
 const AT: &str = "2026-12-05T16:55:00Z";
 const BATCH_AT: &str = "2026-12-05T16:50:00Z";
 
-/// The registry: the reserved trees, a free one and two held.
+// The registry: the reserved trees, a free one and two held.
 fn pool(dir: &Path, base: &str) {
     let root = dir.display();
     let registry = json!({"trees": [
@@ -590,7 +590,7 @@ fn a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_non
     assert_eq!(super::clock("not a time", None), None);
 }
 
-/// 470 T130: the repair entries, one a line, `repair` and `why` each.
+// 470 T130: the repair entries, one a line, `repair` and `why` each.
 fn repairs(dir: &Path, entries: &[(&str, &str)]) {
     let text: String = entries
         .iter()
@@ -599,13 +599,13 @@ fn repairs(dir: &Path, entries: &[(&str, &str)]) {
     put(dir, ".git/l7r-lane/repairs.jsonl", &text);
 }
 
-/// 470 T130: the pool's log, one line a value.
+// 470 T130: the pool's log, one line a value.
 fn pool_log(dir: &Path, lines: &[serde_json::Value]) {
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(dir, ".git/builder-pool.log", &text);
 }
 
-/// A line of snapshot `check-5`'s, `event` with `extra`.
+// A line of snapshot `check-5`'s, `event` with `extra`.
 fn tier5(event: &str, extra: &serde_json::Value) -> serde_json::Value {
     let mut v =
         json!({"utc": AT, "event": event, "tier": "check", "id": "check-5", "changes": ["p", "q"]});
@@ -615,7 +615,7 @@ fn tier5(event: &str, extra: &serde_json::Value) -> serde_json::Value {
     v
 }
 
-/// Snapshot `check-5` run red, then `more`.
+// Snapshot `check-5` run red, then `more`.
 fn red5(more: &[serde_json::Value]) -> Vec<serde_json::Value> {
     let mut v = vec![
         tier5("snapshot", &json!({})),
@@ -853,16 +853,16 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
     assert!(segment(root).starts_with("promotion queue empty · "));
 }
 
-/// A line of the tier review's replies (`l7r-lane/findings.jsonl`), not of the lane's log: marked by [`REPLY`].
+// A line of the tier review's replies (`l7r-lane/findings.jsonl`), not of the lane's log: marked by [`REPLY`].
 fn reply(mut v: serde_json::Value) -> serde_json::Value {
     v[REPLY] = json!(true);
     v
 }
 
-/// The mark [`reply`] puts on a line, taken off before it is written.
+// The mark [`reply`] puts on a line, taken off before it is written.
 const REPLY: &str = "to-findings";
 
-/// 470 T131: lane-214's own lines (2026-12-05) in the order written, each with the reading after it - `None` where none is asked.
+// 470 T131: lane-214's own lines (2026-12-05) in the order written, each with the reading after it - `None` where none is asked.
 fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
     let b = "lane-214";
     let fix = "66608815f9e54df1b411cd01613bc6c249ec6e07";

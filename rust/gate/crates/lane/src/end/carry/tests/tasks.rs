@@ -1,6 +1,6 @@
-//! 468 T174: a fix-up carry onto `staging` meeting a conflict in a feature's `tasks.md` takes the union, never a stop - lane-174's
-//! r231 (64585bd5df) edited 468 T165's open box where `staging` had archived it (the tick, `make land`), and lane-172's r229
-//! (5405ca032a) edited 470 T122's where `staging` had filed others beside it: each kept at `refs/l7r/fixup-ended/` for a hand carry.
+// 468 T174: a fix-up carry onto `staging` meeting a conflict in a feature's `tasks.md` takes the union, never a stop - lane-174's
+// r231 (64585bd5df) edited 468 T165's open box where `staging` had archived it (the tick, `make land`), and lane-172's r229
+// (5405ca032a) edited 470 T122's where `staging` had filed others beside it: each kept at `refs/l7r/fixup-ended/` for a hand carry.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::super::{Ended, STAGING};
 
 const TASKS: &str = "specs/468-x/tasks.md";
 
-/// The tasks.md of three open boxes, each with its research line.
+// The tasks.md of three open boxes, each with its research line.
 fn three() -> String {
     ["T1", "T2", "T3"]
         .iter()
@@ -26,8 +26,8 @@ fn three() -> String {
         .collect()
 }
 
-/// A repository whose `staging` wrote `ours` over [`three`] (and `rust/b.rs` where `code`), and a fix-up on the base writing
-/// `theirs` and `rust/b.rs` (its own text): the repository and the fix-up.
+// A repository whose `staging` wrote `ours` over [`three`] (and `rust/b.rs` where `code`), and a fix-up on the base writing
+// `theirs` and `rust/b.rs` (its own text): the repository and the fix-up.
 fn world(tag: &str, ours: &str, theirs: &str, code: bool) -> (l7r_shared::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
@@ -50,8 +50,8 @@ fn world(tag: &str, ours: &str, theirs: &str, code: bool) -> (l7r_shared::tempdi
     (dir, fix)
 }
 
-/// r231's case: `staging` archived T2 and filed T4 where the fix-up edited T2's open box and filed T5 - the union: T2's archive over
-/// its edit, both filed boxes, the fix-up's code carried; with no `hunks` (a carry of the whole fix-up), no compile check.
+// r231's case: `staging` archived T2 and filed T4 where the fix-up edited T2's open box and filed T5 - the union: T2's archive over
+// its edit, both filed boxes, the fix-up's code carried; with no `hunks` (a carry of the whole fix-up), no compile check.
 #[test]
 fn a_tasks_md_conflict_is_carried_as_the_union() {
     let ours = three().replace("- [ ] T2 the task T2\n      research: rendering\n", "")
@@ -68,8 +68,8 @@ fn a_tasks_md_conflict_is_carried_as_the_union() {
     assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
 }
 
-/// A tick on `staging` wins over the fix-up's edit of the open box; two edits of one task's box stop, the path named with why; a
-/// tasks.md taken beside a code file in conflict stops naming only the code file where no `hunks` are taken.
+// A tick on `staging` wins over the fix-up's edit of the open box; two edits of one task's box stop, the path named with why; a
+// tasks.md taken beside a code file in conflict stops naming only the code file where no `hunks` are taken.
 #[test]
 fn a_tasks_md_the_union_cannot_settle_stops_naming_it() {
     let quiet = || ();
@@ -95,7 +95,7 @@ fn a_tasks_md_the_union_cannot_settle_stops_naming_it() {
     assert_eq!(why, "its carry onto staging stops in conflict on rust/b.rs");
 }
 
-/// A tasks.md `staging` deleted where the fix-up edited it has no union to take: the carry stops naming it.
+// A tasks.md `staging` deleted where the fix-up edited it has no union to take: the carry stops naming it.
 #[test]
 fn a_tasks_md_one_side_deleted_stops() {
     let edited = three().replace("the task T2", "the task T2, edited");
@@ -115,8 +115,8 @@ fn a_tasks_md_one_side_deleted_stops() {
     );
 }
 
-/// 468 T177 (f242): with `hunks` (an ejected change's partial carry), a tasks.md the union cannot settle is taken hunk by hunk as
-/// before 468 T174, never a stop - two edits of one box take `staging`'s side, and a tasks.md `staging` deleted stays absent.
+// 468 T177 (f242): with `hunks` (an ejected change's partial carry), a tasks.md the union cannot settle is taken hunk by hunk as
+// before 468 T174, never a stop - two edits of one box take `staging`'s side, and a tasks.md `staging` deleted stays absent.
 #[test]
 fn with_hunks_a_tasks_md_the_union_cannot_settle_is_taken_hunk_by_hunk() {
     let quiet = || ();
@@ -142,8 +142,8 @@ fn with_hunks_a_tasks_md_the_union_cannot_settle_is_taken_hunk_by_hunk() {
     assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
 }
 
-/// Git's own failure is no conflict: a fix-up with no parent (its merge base `<commit>^` unread) is said as merge-tree's failure; a
-/// tree the scratch index cannot read leaves every conflicted path to a hand.
+// Git's own failure is no conflict: a fix-up with no parent (its merge base `<commit>^` unread) is said as merge-tree's failure; a
+// tree the scratch index cannot read leaves every conflicted path to a hand.
 #[test]
 fn a_merge_tree_or_index_git_refuses_is_said() {
     let ours = three() + "- [ ] T4 filed on staging\n";

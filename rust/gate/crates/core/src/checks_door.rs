@@ -1,5 +1,5 @@
-//! The modal batches `report` names, kept for the dispatch guard (feature 449 T86, from `checks_door.rs`, split out by T92). The doors' loop
-//! that lived here left with its last door, `owed-door`, when feature 449 T149 ported `entry_owed.py`, the door's last Python caller.
+// The modal batches `report` names, kept for the dispatch guard (feature 449 T86, from `checks_door.rs`, split out by T92). The doors' loop
+// that lived here left with its last door, `owed-door`, when feature 449 T149 ported `entry_owed.py`, the door's last Python caller.
 
 use std::path::Path;
 
@@ -9,11 +9,11 @@ use serde_json::{json, Value};
 
 const BATCHES: &str = "modal-batches.json";
 
-/// `record_owed.keep_batches`: the batches `report` names, kept for the dispatch guard, by atomic rename.
-///
-/// # Errors
-///
-/// The text of the write or the rename that failed.
+// `record_owed.keep_batches`: the batches `report` names, kept for the dispatch guard, by atomic rename.
+//
+// # Errors
+//
+// The text of the write or the rename that failed.
 pub fn keep_batches(root: &Path, batches: &Value) -> Result<(), String> {
     let common = checks::common_dir(root);
     let body = pyjson::dumps(

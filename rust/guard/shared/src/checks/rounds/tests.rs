@@ -614,7 +614,7 @@ fn a_wave_agent_is_paired_by_its_prompt() {
     pair_wave(&mut state, "ag4", "/no/such/transcript", 10.0);
 }
 
-/// A wave agent's transcript carrying `prompt`, and the `wave` and `wave_len` its dispatch row records.
+// A wave agent's transcript carrying `prompt`, and the `wave` and `wave_len` its dispatch row records.
 fn wave_agent(d: &Path, name: &str, prompt: &str) -> (String, Value) {
     let transcript = d.join(name);
     let line = json!({"message": {"role": "user", "content": format!("The computed task text follows: {prompt}")}});
@@ -623,9 +623,9 @@ fn wave_agent(d: &Path, name: &str, prompt: &str) -> (String, Value) {
     (transcript.to_string_lossy().into_owned(), row)
 }
 
-/// A wave's reading marks are applied as a single dispatch's launch applies them (451 T488): its seen sentences and notes read
-/// written, its fresh round's edits reset - for the whole run at its first return, so a later return of the run never wipes an
-/// earlier one's edits; another run's marks are left.
+// A wave's reading marks are applied as a single dispatch's launch applies them (451 T488): its seen sentences and notes read
+// written, its fresh round's edits reset - for the whole run at its first return, so a later return of the run never wipes an
+// earlier one's edits; another run's marks are left.
 #[test]
 fn a_wave_applies_its_reading_marks_once_for_its_run() {
     let tmp = dir("wave-marks");
@@ -843,8 +843,8 @@ fn a_silent_check_is_closed_by_name_or_silence() {
     assert_eq!((empty.closed, empty.still_running), (0, 0));
 }
 
-/// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-/// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
+// fail the test rather than hang it).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -852,9 +852,9 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-/// An `apply-edits` past a million steps, and after many `make` words (feature 449 T185): `APPLY` erred at `fancy_regex`'s old limit,
-/// and unlimited it tried every `make` to its segment's end, its time the square of their count (15 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log);
-/// it now starts at its segment's first `make`.
+// An `apply-edits` past a million steps, and after many `make` words (feature 449 T185): `APPLY` erred at `fancy_regex`'s old limit,
+// and unlimited it tried every `make` to its segment's end, its time the square of their count (15 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log);
+// it now starts at its segment's first `make`.
 #[test]
 fn an_apply_edits_past_a_million_steps_or_many_makes_is_read() {
     for lead in [
@@ -896,7 +896,7 @@ fn a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_throug
     assert!(dispatch(&mut json!({}), &own).contains("reversal:/f"));
 }
 
-/// One round of `modal-form` on the barracks pop-up as it ran on 2026-11-25: dispatched, launched and returned with `reply`.
+// One round of `modal-form` on the barracks pop-up as it ran on 2026-11-25: dispatched, launched and returned with `reply`.
 fn barracks_round(state: &mut Value, root: &Path, tid: &str, reply: &str) -> String {
     let mut ask = req(
         tid,

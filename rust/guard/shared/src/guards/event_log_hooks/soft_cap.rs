@@ -1,18 +1,18 @@
-//! THE SOFT CAP'S STOP AND ITS RAISE, AS LINES OF THE LOG (471 T15, from 462 T642): the weekly soft cap (`~/.claude/hooks/usage_cap.py`)
-//! told the main session to wind down on 2026-12-01 at about 12:22Z and the GM raised it at about 13:12Z; `make task-time` booked the
-//! hour between as ordinary blocking (the hand-ins and the owed lane-66 fix-up check waiting across it), since nothing in the logs said
-//! the cap had stopped the session. The cap's hook writes no log of its own and lives outside the repository, so this writer reads the
-//! state it keeps, at each main-session `Stop` and `UserPromptSubmit`:
-//! - THE STOP: `warned-<session>.json`, written once a session (per cap and week) when the wind-down note fires - a `Phase` line of
-//!   `src` [`SRC`], `step` `stop`, at the file's own time (the note's, not the session's later stop), its `cap`, `resets` (the week's
-//!   end, `seven_day_resets_at`) and the session's `account` (`latest-<session>.json`'s).
-//! - THE CAP SET: `caps.json`'s `set_at` for each account - a line of `step` `cap` at that time, its `cap` and `account`; a raise is one
-//!   whose cap is past a stop's (the reader's, `task_time::book::capped`).
-//!
-//! Each written once: what was written is kept beside the log in `soft-cap-seen.json` (no `.jsonl`, so no reader takes it for a log).
-//! WHY A `Phase` LINE: a new `ev` would join the time-gap stream every table books (`measure::events::ASIDE`), and no category takes
-//! `src` [`SRC`], so the line books no seconds anywhere (`land::carry::overlap`'s precedent); `make task-time` reads it.
-//! The backstop's refusal at cap + 5 writes no state and is not recorded: the stop before it already opened the window.
+// THE SOFT CAP'S STOP AND ITS RAISE, AS LINES OF THE LOG (471 T15, from 462 T642): the weekly soft cap (`~/.claude/hooks/usage_cap.py`)
+// told the main session to wind down on 2026-12-01 at about 12:22Z and the GM raised it at about 13:12Z; `make task-time` booked the
+// hour between as ordinary blocking (the hand-ins and the owed lane-66 fix-up check waiting across it), since nothing in the logs said
+// the cap had stopped the session. The cap's hook writes no log of its own and lives outside the repository, so this writer reads the
+// state it keeps, at each main-session `Stop` and `UserPromptSubmit`:
+// - THE STOP: `warned-<session>.json`, written once a session (per cap and week) when the wind-down note fires - a `Phase` line of
+//   `src` [`SRC`], `step` `stop`, at the file's own time (the note's, not the session's later stop), its `cap`, `resets` (the week's
+//   end, `seven_day_resets_at`) and the session's `account` (`latest-<session>.json`'s).
+// - THE CAP SET: `caps.json`'s `set_at` for each account - a line of `step` `cap` at that time, its `cap` and `account`; a raise is one
+//   whose cap is past a stop's (the reader's, `task_time::book::capped`).
+//
+// Each written once: what was written is kept beside the log in `soft-cap-seen.json` (no `.jsonl`, so no reader takes it for a log).
+// WHY A `Phase` LINE: a new `ev` would join the time-gap stream every table books (`measure::events::ASIDE`), and no category takes
+// `src` [`SRC`], so the line books no seconds anywhere (`land::carry::overlap`'s precedent); `make task-time` reads it.
+// The backstop's refusal at cap + 5 writes no state and is not recorded: the stop before it already opened the window.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -23,10 +23,10 @@ use super::{now_stamp, write_line};
 // GUARD_EDIT_OK: feature 477 T401 - the cap's directory, a session's file name and a file's object read as the pool's pause reads them (one copy)
 use crate::pool_hold::soft_cap::{cap_dir, object, safe};
 
-/// The lines' `src`.
+// The lines' `src`.
 pub const SRC: &str = "soft-cap";
 
-/// A line of `step` at `at`, its null fields left out.
+// A line of `step` at `at`, its null fields left out.
 fn row(at: SystemTime, sid: &str, step: &str, fields: [(&str, Value); 3]) -> Map<String, Value> {
     let t = now_stamp(at);
     let mut out = Map::new();
@@ -49,7 +49,7 @@ fn row(at: SystemTime, sid: &str, step: &str, fields: [(&str, Value); 3]) -> Map
     out
 }
 
-/// The stop and the caps set that `log`'s directory has not yet recorded, written to `log` (the module's doc). Never an error.
+// The stop and the caps set that `log`'s directory has not yet recorded, written to `log` (the module's doc). Never an error.
 pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) {
     let Some(dir) = cap_dir(env) else { return };
     let seen_path = log.with_file_name("soft-cap-seen.json");

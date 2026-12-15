@@ -1,7 +1,7 @@
-//! The lane law's water's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the water's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The lane law's water's unit tests (feature 444 T30).
+//
+// Research:
+//     the water's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::water::{
     corners_clear, crossing_deck, deck_quad, lands_dry, off_square, seat_deck, Waters,

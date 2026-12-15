@@ -1,4 +1,4 @@
-//! A workflow wave against the last hand-launched one.
+// A workflow wave against the last hand-launched one.
 
 use std::path::{Path, PathBuf};
 

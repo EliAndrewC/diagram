@@ -1,4 +1,4 @@
-//! The sources-consulted ledger (feature 449 T145; each expected value `sources.py`'s on the same input, 2026-11-16).
+// The sources-consulted ledger (feature 449 T145; each expected value `sources.py`'s on the same input, 2026-11-16).
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ fn clear() {
     VARS.with(|v| v.borrow_mut().clear());
 }
 
-/// A scratch record holding the blocked list.
+// A scratch record holding the blocked list.
 fn record(d: &Path) -> PathBuf {
     let r = d.join("research");
     std::fs::create_dir_all(&r).unwrap();

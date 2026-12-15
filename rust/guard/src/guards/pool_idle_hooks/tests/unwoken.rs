@@ -1,7 +1,7 @@
-//! RED FIRST (477 T385; the GM, 2026-12-11, 477 request.md: the coordinator sat idle for hours with work owed): the coordinator's
-//! Stop over an open item of the owed list, with nothing to wake the session - no `make lane-wait` of its clone, no agent or
-//! background task of its own still running - is held naming the wait; each wake source, a done list, a subagent and the lane's
-//! escape pass it.
+// RED FIRST (477 T385; the GM, 2026-12-11, 477 request.md: the coordinator sat idle for hours with work owed): the coordinator's
+// Stop over an open item of the owed list, with nothing to wake the session - no `make lane-wait` of its clone, no agent or
+// background task of its own still running - is held naming the wait; each wake source, a done list, a subagent and the lane's
+// escape pass it.
 // GUARD_EDIT_OK: feature 477 T385 - adding an operation: the Stop held over open owed items with no wake source, its cases
 
 use std::path::{Path, PathBuf};
@@ -12,13 +12,13 @@ use super::{process, put, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, lane_refusal, Lane};
 use crate::shared::tempdir::TempDir;
 
-/// An owed list's row: its note, its trigger and its state.
+// An owed list's row: its note, its trigger and its state.
 fn row(note: &str, when: &str, state: &str) -> String {
     json!({"utc": "2026-12-11T07:00:00Z", "at": 0, "note": note, "when": when, "state": state})
         .to_string()
 }
 
-/// A clone (no pool, its lane quiet) whose owed list holds `rows`, and a `/proc` with no process.
+// A clone (no pool, its lane quiet) whose owed list holds `rows`, and a `/proc` with no process.
 fn owed_world(tag: &str, rows: &[String]) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-unwoken-{tag}"));
     let clone = dir.join("c");
@@ -37,8 +37,8 @@ fn stop_in(message: &str, transcript: &Path) -> Value {
     s
 }
 
-/// 477 request.md's case: owed #234 waiting on 477 T384's line reaching develop, an event the hook cannot see come, and no wait
-/// running - the old rule said nothing (Quiet).
+// 477 request.md's case: owed #234 waiting on 477 T384's line reaching develop, an event the hook cannot see come, and no wait
+// running - the old rule said nothing (Quiet).
 #[test]
 fn an_open_owed_item_with_nothing_to_wake_the_session_holds_the_stop_naming_the_wait() {
     let rows = [
@@ -100,8 +100,8 @@ fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
 }
 
 // GUARD_EDIT_OK: feature 477 T398 - the watchdog named as the owed list's wake source, its case
-/// RED FIRST (477 T398; the GM, 2026-12-12, RN-188): a `make watchdog` of the clone running - its lock held - wakes the session when
-/// it finds it idle over work, so it is a wake source as a lane-wait is, and the block names it as the other start.
+// RED FIRST (477 T398; the GM, 2026-12-12, RN-188): a `make watchdog` of the clone running - its lock held - wakes the session when
+// it finds it idle over work, so it is a wake source as a lane-wait is, and the block names it as the other start.
 #[test]
 fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
     let rows = [row("land a repair", "T384 reaches develop", "open")];
@@ -118,7 +118,7 @@ fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
 }
 
-/// The whole hook over an unwoken Stop (lane-411's r458: its log line was reached by no test): the Stop blocked, naming the wait.
+// The whole hook over an unwoken Stop (lane-411's r458: its log line was reached by no test): the Stop blocked, naming the wait.
 #[test]
 fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
     crate::shared::log::quiet();
@@ -137,7 +137,7 @@ fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
     assert!(held, "{out}");
 }
 
-/// The whole hook's answer to `input`, a Stop of the clone `clone` with `/proc` at `proc`.
+// The whole hook's answer to `input`, a Stop of the clone `clone` with `/proc` at `proc`.
 fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
     crate::shared::env::set("POOL_IDLE_ROOT", clone);
     crate::shared::env::set("POOL_IDLE_PROC", proc);
@@ -152,10 +152,10 @@ fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
 }
 
 // GUARD_EDIT_OK: feature 477 T400 - the pool's pause no longer silences the wake rules: its cases
-/// RED FIRST (477 T400; 477-T399.md: all 78 coordinator Stops from 2026-12-12T05:13Z to 14:46Z passed as pool-paused under the soft
-/// cap's pause before this rule was asked): under the pool's pause an open owed item with nothing to wake the session still holds
-/// the Stop naming the wait; a rightly paused session - the GM stopped the run, nothing owed - is not held, and the lane's escape
-/// naming his stop passes the held one.
+// RED FIRST (477 T400; 477-T399.md: all 78 coordinator Stops from 2026-12-12T05:13Z to 14:46Z passed as pool-paused under the soft
+// cap's pause before this rule was asked): under the pool's pause an open owed item with nothing to wake the session still holds
+// the Stop naming the wait; a rightly paused session - the GM stopped the run, nothing owed - is not held, and the lane's escape
+// naming his stop passes the held one.
 #[test]
 fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_session() {
     crate::shared::log::quiet();
@@ -176,8 +176,8 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
 }
 
 // GUARD_EDIT_OK: feature 477 T401 - the soft cap's pause lifted at the coordinator's Stop, said once
-/// RED FIRST (477 T401): the coordinator's Stop under a soft cap's pause says nothing while the cap stands at the figure it was made
-/// at; once the cap is raised above it the Stop takes the pause out and says so, once, and the GM's own pause is never lifted.
+// RED FIRST (477 T401): the coordinator's Stop under a soft cap's pause says nothing while the cap stands at the figure it was made
+// at; once the cap is raised above it the Stop takes the pause out and says so, once, and the GM's own pause is never lifted.
 #[test]
 fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
     crate::shared::log::quiet();
@@ -215,10 +215,10 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
 }
 
 // GUARD_EDIT_OK: feature 477 T488 - the watchdog named first, the session's one standing wake source, its case
-/// RED FIRST (477 T488, owed #251): the block named `make lane-wait` first and the watchdog after it, so the coordinator started
-/// the wait alone and the watchdog stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z; the watchdog is named first.
-/// RED FIRST (477 T548): and alone - the watchdog runs the wait's own step, so a lane-wait beside it only wakes the session twice;
-/// the lane rule's `Held` and `Stalled` blocks name it alone too.
+// RED FIRST (477 T488, owed #251): the block named `make lane-wait` first and the watchdog after it, so the coordinator started
+// the wait alone and the watchdog stood unstarted from 477 T398's landing to 2026-12-13 ~14:30Z; the watchdog is named first.
+// RED FIRST (477 T548): and alone - the watchdog runs the wait's own step, so a lane-wait beside it only wakes the session twice;
+// the lane rule's `Held` and `Stalled` blocks name it alone too.
 // GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: every lane-rule block names the watchdog alone
 #[test]
 fn the_lane_rule_s_blocks_name_the_watchdog_alone() {

@@ -1,11 +1,11 @@
-//! The embedder (feature 449 T138, phase 4's S4; the round arbiter's `ask:449-phase4-slices` Q11: "a Rust embedder runs the same BGE-M3
-//! weights (fastembed-rs or ort over the same ONNX) against the stored index"). It turns texts into BGE-M3's vectors as
-//! `semantic_index.py`'s `model_embed` did through `fastembed`: the same files from the mirror's model cache, the same tokenizer settings,
-//! the same batches of eight, the same ONNX session on half the cores, the first token's state normalized as numpy normalized it. Its own
-//! binary: the gate's `semantic` crate runs `l7r-embed serve` through `scripts/gates/l7r-gate.sh embed` and never compiles ONNX Runtime.
-//!
-//! [`paths`] finds the model and the runtime, [`tok`] loads the tokenizer, [`pool`] normalizes, [`serve`] answers, [`model`] runs ONNX
-//! Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
+// The embedder (feature 449 T138, phase 4's S4; the round arbiter's `ask:449-phase4-slices` Q11: "a Rust embedder runs the same BGE-M3
+// weights (fastembed-rs or ort over the same ONNX) against the stored index"). It turns texts into BGE-M3's vectors as
+// `semantic_index.py`'s `model_embed` did through `fastembed`: the same files from the mirror's model cache, the same tokenizer settings,
+// the same batches of eight, the same ONNX session on half the cores, the first token's state normalized as numpy normalized it. Its own
+// binary: the gate's `semantic` crate runs `l7r-embed serve` through `scripts/gates/l7r-gate.sh embed` and never compiles ONNX Runtime.
+//
+// [`paths`] finds the model and the runtime, [`tok`] loads the tokenizer, [`pool`] normalizes, [`serve`] answers, [`model`] runs ONNX
+// Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
 
 pub mod model;
 pub mod paths;
@@ -15,7 +15,7 @@ pub mod tok;
 
 use std::path::PathBuf;
 
-/// What a command prints and its exit status.
+// What a command prints and its exit status.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Reply {
     pub stdout: String,
@@ -31,10 +31,10 @@ fn refuse(stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The network: one batch's token ids and attention mask in, each row's first-token state out (`n * dim` floats) with `dim`.
+// The network: one batch's token ids and attention mask in, each row's first-token state out (`n * dim` floats) with `dim`.
 pub trait Network {
-    /// # Errors
-    /// The runtime refused the batch.
+    // # Errors
+    // The runtime refused the batch.
     fn cls(
         &mut self,
         ids: Vec<i64>,
@@ -44,10 +44,10 @@ pub trait Network {
     ) -> Result<(Vec<f32>, usize), String>;
 }
 
-/// What opens the network for a command's options (ONNX Runtime in the binary, a stand-in in the tests).
+// What opens the network for a command's options (ONNX Runtime in the binary, a stand-in in the tests).
 pub type Opener = dyn Fn(&Options) -> Result<Box<dyn Network>, String>;
 
-/// `serve`'s options: where the model is, the runtime, the threads and the batch.
+// `serve`'s options: where the model is, the runtime, the threads and the batch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
     pub model_dir: PathBuf,
@@ -66,10 +66,10 @@ fn number(flag: &str, value: Option<&String>) -> Result<usize, String> {
         .ok_or_else(|| format!("l7r-embed: {flag} wants a positive number\n{USAGE}"))
 }
 
-/// `serve`'s options from its arguments and the environment.
-///
-/// # Errors
-/// An unknown option, a bad number, or no model named.
+// `serve`'s options from its arguments and the environment.
+//
+// # Errors
+// An unknown option, a bad number, or no model named.
 pub fn options(args: &[String], var: &dyn Fn(&str) -> String) -> Result<Options, String> {
     let mut cache = None;
     let mut model_dir = None;
@@ -102,8 +102,8 @@ pub fn options(args: &[String], var: &dyn Fn(&str) -> String) -> Result<Options,
     })
 }
 
-/// The command line: `serve` reading requests from `input` and answering on `output` (the process's stdin and stdout), the network
-/// opened by `open` (ONNX Runtime in the binary, a stand-in in the tests).
+// The command line: `serve` reading requests from `input` and answering on `output` (the process's stdin and stdout), the network
+// opened by `open` (ONNX Runtime in the binary, a stand-in in the tests).
 #[must_use]
 pub fn cli(
     args: &[String],
@@ -139,7 +139,7 @@ pub fn cli(
     }
 }
 
-/// The environment, as [`options`] reads it.
+// The environment, as [`options`] reads it.
 #[must_use]
 pub fn env_var(name: &str) -> String {
     std::env::var(name).unwrap_or_default()

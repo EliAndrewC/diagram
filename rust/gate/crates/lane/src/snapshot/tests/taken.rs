@@ -1,5 +1,5 @@
-//! 464 T131, RED FIRST: a snapshot that puts a task id on a second task line (464 T126 twice in 8ec3d29d88, met only by the landing
-//! gate) is held red with one owed line, `develop` unmoved and nothing ejected; a fix filed onto `staging` moves it.
+// 464 T131, RED FIRST: a snapshot that puts a task id on a second task line (464 T126 twice in 8ec3d29d88, met only by the landing
+// gate) is held red with one owed line, `develop` unmoved and nothing ejected; a fix filed onto `staging` moves it.
 
 use super::*;
 use crate::snapshot::TAKEN;
@@ -8,7 +8,7 @@ const TASKS_MD: &str = "specs/464-x/tasks.md";
 const TASKS: &str = "# Tasks\n\n- [ ] T124 a\n- [ ] T126 b\n- [ ] T128 c\n";
 
 impl World {
-    /// A hand-in's stand-in: `files` written in one commit on `staging`'s tip, `staging` moved to it.
+    // A hand-in's stand-in: `files` written in one commit on `staging`'s tip, `staging` moved to it.
     fn hand_in_files(&self, files: &[(&str, &str)]) -> String {
         let side = self.root.with_file_name("hand");
         if !side.is_dir() {
@@ -74,7 +74,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-/// A snapshot red in a check AND putting an id on a second line: owed for the id, the check's red placed and ejected as before.
+// A snapshot red in a check AND putting an id on a second line: owed for the id, the check's red placed and ejected as before.
 #[test]
 fn a_check_red_beside_a_taken_id_still_goes_to_its_placement() {
     let w = World::new("check-taken-red");

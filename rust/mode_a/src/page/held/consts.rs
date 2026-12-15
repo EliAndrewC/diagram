@@ -1,7 +1,7 @@
-//! The page writer's constants as the Python's `consts` case listed them (feature 449 T150, part A's lockstep), in the `pj` shape; a
-//! live-tree case since part B (the plain cursor's kinds are read from `page-text.json`).
-//!
-//! Research: the page writer's lockstep constants - NONE: the port's constants listed, deciding nothing about a building
+// The page writer's constants as the Python's `consts` case listed them (feature 449 T150, part A's lockstep), in the `pj` shape; a
+// live-tree case since part B (the plain cursor's kinds are read from `page-text.json`).
+//
+// Research: the page writer's lockstep constants - NONE: the port's constants listed, deciding nothing about a building
 
 use std::path::Path;
 
@@ -22,10 +22,10 @@ fn d(pairs: Vec<Value>) -> Value {
     json!({"d": Value::Array(pairs)})
 }
 
-/// The constants, as the Python lists them.
-///
-/// # Errors
-/// `page-text.json` unreadable.
+// The constants, as the Python lists them.
+//
+// # Errors
+// `page-text.json` unreadable.
 pub fn consts(tree: &Path) -> Result<Value, Error> {
     let widen = d(hits::HIT_WIDEN
         .iter()

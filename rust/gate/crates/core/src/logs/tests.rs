@@ -1,4 +1,4 @@
-//! Each record's shape and every refusal.
+// Each record's shape and every refusal.
 
 use std::path::Path;
 

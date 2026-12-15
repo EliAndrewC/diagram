@@ -1,5 +1,5 @@
-//! The shared case tables of four guards (feature 449 T050, from `tests/hooks/test_hooks_cases.py`, the 2026-08-24 enforcement audit): structured payloads - file paths, edit anchors,
-//! whole file contents - read better as a table than in shell quoting. Each case runs through `--only <guard> PreToolUse`, the entry the guard's replayed suite uses.
+// The shared case tables of four guards (feature 449 T050, from `tests/hooks/test_hooks_cases.py`, the 2026-08-24 enforcement audit): structured payloads - file paths, edit anchors,
+// whole file contents - read better as a table than in shell quoting. Each case runs through `--only <guard> PreToolUse`, the entry the guard's replayed suite uses.
 
 mod house_style_cases;
 mod repo_safety;
@@ -11,7 +11,7 @@ use crate::cli;
 use crate::protocol::Reply;
 use crate::shared::log::quiet;
 
-/// (label, the hook input, the verdict wanted): `blocked`, `ok`, `rewritten:<text>` or `warned:<word>`.
+// (label, the hook input, the verdict wanted): `blocked`, `ok`, `rewritten:<text>` or `warned:<word>`.
 pub(super) type Case = (&'static str, String, &'static str);
 
 pub(super) fn cmd(command: &str) -> String {
@@ -26,10 +26,10 @@ pub(super) fn write(path: &str, content: &str) -> String {
     json!({"tool_name": "Write", "tool_input": {"file_path": path, "content": content}}).to_string()
 }
 
-/// THE TABLES' MESSAGES REACH THE BUDGET CHECK (451 T174): a table's suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs
-/// this crate's tests, whose environment is the test thread's own (`shared::env`, 451 T32), so the corpus `hookrun.sh` exports never
-/// reached `protocol::keep`: repo-safety's, shell-check's, source-block's and house-style's tables rendered none of their messages
-/// (observed 2026-11-23, 451 T170: their corpus files empty). The process's corpus, where a suite names one, is named in the thread's.
+// THE TABLES' MESSAGES REACH THE BUDGET CHECK (451 T174): a table's suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs
+// this crate's tests, whose environment is the test thread's own (`shared::env`, 451 T32), so the corpus `hookrun.sh` exports never
+// reached `protocol::keep`: repo-safety's, shell-check's, source-block's and house-style's tables rendered none of their messages
+// (observed 2026-11-23, 451 T170: their corpus files empty). The process's corpus, where a suite names one, is named in the thread's.
 fn kept(corpus: Option<std::ffi::OsString>) {
     if let Some(dir) = corpus {
         crate::shared::env::set("L7R_MESSAGE_CORPUS", dir);
@@ -189,8 +189,8 @@ fn source_block_cases() {
     );
 }
 
-/// Every Bash command the motivating session ran, through the guard (SC-002): its false-positive rate, measured rather than asserted, and the reason the parse is
-/// `bash -O extglob -n` rather than `bash -n`. A false positive is a PARSE refusal of a command that ran; another rule refusing a corpus command is what that rule catches.
+// Every Bash command the motivating session ran, through the guard (SC-002): its false-positive rate, measured rather than asserted, and the reason the parse is
+// `bash -O extglob -n` rather than `bash -n`. A false positive is a PARSE refusal of a command that ran; another rule refusing a corpus command is what that rule catches.
 #[test]
 fn the_r6_corpus_replayed() {
     let file = concat!(
@@ -262,7 +262,7 @@ fn the_r6_corpus_replayed() {
     assert!(!parse.contains(&rows.last().unwrap()),);
 }
 
-/// One make-only row of the refusal corpus (feature 212): every such refusal recovered from the transcripts of 2026-08-25 to 09-07, with the verdict expected of it.
+// One make-only row of the refusal corpus (feature 212): every such refusal recovered from the transcripts of 2026-08-25 to 09-07, with the verdict expected of it.
 fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
     use crate::guards::make_only_hooks::{classify, wrapped};
     let (command, want) = (row["command"].as_str().unwrap_or_default(), &row["expect"]);
@@ -285,7 +285,7 @@ fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
     }
 }
 
-/// The corpus holds no entry-point rewrite since its pytest rows turned to permits (feature 449 T213), so the rewrite arm is held here.
+// The corpus holds no entry-point rewrite since its pytest rows turned to permits (feature 449 T213), so the rewrite arm is held here.
 #[test]
 fn a_rewrite_row_holds_on_its_rewritten_command_alone() {
     let makefile = "ci-status:\n\t$(RUN).ci status\n";

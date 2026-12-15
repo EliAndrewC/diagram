@@ -1,6 +1,6 @@
-//! The backfill (`archive.py backfill`, `make archive-sources`; ported by feature 449 T146): every cited URL with no row archived, in
-//! lanes that never ask one host twice at once, each lane its own browser; the Python's lanes were processes, these are threads, each
-//! holding its own `l7r-browser serve`.
+// The backfill (`archive.py backfill`, `make archive-sources`; ported by feature 449 T146): every cited URL with no row archived, in
+// lanes that never ask one host twice at once, each lane its own browser; the Python's lanes were processes, these are threads, each
+// holding its own `l7r-browser serve`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -15,20 +15,20 @@ use crate::manifest::{archive_url, owed, report, settle, LOCK_WAIT};
 use crate::store::Archive;
 use crate::{Error, Result};
 
-/// The backfill pushes once this much is committed and unpushed (plan D9: far under GitHub's 2 GB push limit, and a stopped run loses at
-/// most one batch's push - the captures stay in the working copy for the next run).
+// The backfill pushes once this much is committed and unpushed (plan D9: far under GitHub's 2 GB push limit, and a stopped run loses at
+// most one batch's push - the captures stay in the working copy for the next run).
 pub const PUSH_EVERY: u64 = 200 * (1 << 20);
-/// A backfill lane starts a fresh browser this often, so a lane's memory stays bounded: the containers share a 10 GB cap, and two
-/// lanes' browsers had grown to 1.8 GB (one renderer 0.7 GB) partway through the first backfill (observed 2026-10-02 at the host's
-/// low-memory warning).
+// A backfill lane starts a fresh browser this often, so a lane's memory stays bounded: the containers share a 10 GB cap, and two
+// lanes' browsers had grown to 1.8 GB (one renderer 0.7 GB) partway through the first backfill (observed 2026-10-02 at the host's
+// low-memory warning).
 #[cfg(not(test))]
 pub const RECYCLE_EVERY: usize = 25;
-/// ...and every third in the crate's own tests, whose lane test archived 26 URLs to reach one recycle, a push tried after each - 140 ms of
-/// git against FR-008's tenth of a second (feature 449 T167, observed 2026-11-17). The uncited crate builds against the 25.
+// ...and every third in the crate's own tests, whose lane test archived 26 URLs to reach one recycle, a push tried after each - 140 ms of
+// git against FR-008's tenth of a second (feature 449 T167, observed 2026-11-17). The uncited crate builds against the 25.
 #[cfg(test)]
 pub const RECYCLE_EVERY: usize = 3;
 
-/// `urls` dealt into `n` lanes, every URL of one host in one lane (plan D8: never two requests to a host at once).
+// `urls` dealt into `n` lanes, every URL of one host in one lane (plan D8: never two requests to a host at once).
 #[must_use]
 pub fn lanes(urls: &[String], n: usize) -> Vec<Vec<String>> {
     let mut by_host: Vec<(String, Vec<String>)> = Vec::new();
@@ -49,7 +49,7 @@ pub fn lanes(urls: &[String], n: usize) -> Vec<Vec<String>> {
     out.into_iter().filter(|l| !l.is_empty()).collect()
 }
 
-/// What a lane needs: the repository, who cites each URL, how a browser starts, and where each outcome line goes.
+// What a lane needs: the repository, who cites each URL, how a browser starts, and where each outcome line goes.
 pub struct Lane<'a> {
     pub root: &'a Path,
     pub who: &'a [(String, Cited)],
@@ -57,11 +57,11 @@ pub struct Lane<'a> {
     pub say: &'a (dyn Fn(&str) + Sync),
 }
 
-/// One lane: each URL archived unpushed, its outcome line said, a fresh browser every [`RECYCLE_EVERY`], and a push whenever the
-/// unpushed bytes pass [`PUSH_EVERY`].
-///
-/// # Errors
-/// The first URL the Python would have raised on.
+// One lane: each URL archived unpushed, its outcome line said, a fresh browser every [`RECYCLE_EVERY`], and a push whenever the
+// unpushed bytes pass [`PUSH_EVERY`].
+//
+// # Errors
+// The first URL the Python would have raised on.
 pub fn lane(
     how: &Lane<'_>,
     urls: &[String],
@@ -102,10 +102,10 @@ pub fn lane(
     Ok(out)
 }
 
-/// `make archive-sources`: the owed URLs in up to `workers` lanes, the last push, the held rows settled, then the coverage table.
-///
-/// # Errors
-/// A lane's error, as the Python's pool re-raised it; the record's refusal.
+// `make archive-sources`: the owed URLs in up to `workers` lanes, the last push, the held rows settled, then the coverage table.
+//
+// # Errors
+// A lane's error, as the Python's pool re-raised it; the record's refusal.
 pub fn backfill(
     root: &Path,
     workers: usize,

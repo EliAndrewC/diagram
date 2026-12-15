@@ -1,5 +1,5 @@
-//! Whole worlds reused through a run (feature 449 T179): each case still starts from a fresh world's state, `--fresh-worlds` keeps none,
-//! and no world outlives the run - nor one whose checkout failed.
+// Whole worlds reused through a run (feature 449 T179): each case still starts from a fresh world's state, `--fresh-worlds` keeps none,
+// and no world outlives the run - nor one whose checkout failed.
 
 use serde_json::{json, Value};
 
@@ -8,9 +8,9 @@ use super::Fx;
 use crate::cases::load;
 use crate::runner::{execute, Opts};
 
-/// The named cases, each the same step - it reads and lists the checkout, then writes in it and beside it, and leaves the listing of
-/// the worker's worlds (`work/`) in the root, where no comparison reads it - every side on a whole world at `old` (the working tree's overlay is
-/// `reuse.rs`'s tests').
+// The named cases, each the same step - it reads and lists the checkout, then writes in it and beside it, and leaves the listing of
+// the worker's worlds (`work/`) in the root, where no comparison reads it - every side on a whole world at `old` (the working tree's overlay is
+// `reuse.rs`'s tests').
 fn writing(old: &str, names: &[&str]) -> Value {
     let cases: Vec<Value> = names
         .iter()
@@ -33,7 +33,7 @@ fn writing(old: &str, names: &[&str]) -> Value {
     v
 }
 
-/// Each kept result's steps of `case`, its name put in for the case's own.
+// Each kept result's steps of `case`, its name put in for the case's own.
 fn steps_of(run: &(Value, Vec<String>), case: &str) -> Vec<String> {
     let rows = run.0[1].as_array().unwrap().iter();
     rows.filter(|r| r[0] == case)
@@ -41,7 +41,7 @@ fn steps_of(run: &(Value, Vec<String>), case: &str) -> Vec<String> {
         .collect()
 }
 
-/// A run from an empty state: its report's rows and every kept result, the clock's fields taken out; and what `work/` holds after.
+// A run from an empty state: its report's rows and every kept result, the clock's fields taken out; and what `work/` holds after.
 fn run(fx: &Fx, v: &Value, opts: &Opts) -> (Value, Vec<String>) {
     let state = fx.root().join("cases.diff-run");
     let _ = std::fs::remove_dir_all(&state);
@@ -78,8 +78,8 @@ fn run(fx: &Fx, v: &Value, opts: &Opts) -> (Value, Vec<String>) {
     (json!([rows, results]), left)
 }
 
-/// The second case of each side runs in the world the first left, reset: its results are the first's, which ran in a world made fresh,
-/// so a reset world gave a fresh world's results; and no world or copy outlives the run.
+// The second case of each side runs in the world the first left, reset: its results are the first's, which ran in a world made fresh,
+// so a reset world gave a fresh world's results; and no world or copy outlives the run.
 #[test]
 fn a_reset_world_gives_the_fresh_world_s_results_and_none_outlives_the_run() {
     let fx = Fx::new();
@@ -96,7 +96,7 @@ fn a_reset_world_gives_the_fresh_world_s_results_and_none_outlives_the_run() {
     assert_eq!(reused.1, Vec::<String>::new());
 }
 
-/// `--fresh-worlds` on the command line: every world made fresh and removed, none kept beside it.
+// `--fresh-worlds` on the command line: every world made fresh and removed, none kept beside it.
 #[test]
 fn fresh_worlds_keep_no_world() {
     let fx = Fx::new();

@@ -1,4 +1,4 @@
-//! The lit page (feature 449 T150), on the tests' Chromium: the steps run, the zoom key pressed until vector mode, each refusal.
+// The lit page (feature 449 T150), on the tests' Chromium: the steps run, the zoom key pressed until vector mode, each refusal.
 
 use std::time::Duration;
 
@@ -42,8 +42,8 @@ fn a_page_is_lit_and_photographed_before_and_after() {
     );
 }
 
-/// A raster that readies late is waited for (451 T70): the wait is the page's own answer, its ceiling the shipped minute, so a
-/// loaded host's slow answer passes - the real Chromium missed a 40 ms test-build ceiling once in 40 runs under `make closing-checks`.
+// A raster that readies late is waited for (451 T70): the wait is the page's own answer, its ceiling the shipped minute, so a
+// loaded host's slow answer passes - the real Chromium missed a 40 ms test-build ceiling once in 40 runs under `make closing-checks`.
 #[test]
 fn a_page_slow_to_ready_is_waited_for() {
     let dir = TempDir::new("browser-lit-late");

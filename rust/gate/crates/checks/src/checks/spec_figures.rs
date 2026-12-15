@@ -1,12 +1,12 @@
-//! spec-lint's check 5: a measured figure is derived, not typed (feature 239 section C; feature 449 T066, from `spec_figures.py`). A
-//! figure with a unit carries `m:<key>` in its paragraph, the key is in the feature's `measurements.json`, and the recorded value
-//! appears in that paragraph, numerically (FR-009a). The reach is the operative sections, all of `research.md` and the Review history
-//! (FR-009b); a backtick span names a figure rather than asserting it (FR-009c); a one-shot observation passes with its date and method
-//! (FR-010); `varies` belongs to a timing (FR-011b), and a timing names its sample (FR-011e).
-//!
-//! THE ONE DEFINITION OF A FIGURE (spec D4): check 1, check 5, the plan lint and feature 240's reviewer precondition read this pattern,
-//! so they cannot drift apart. It reads every touched spec, whatever its number: a cutoff at feature 239 was ruled NOT LEGITIMATE,
-//! because the case that motivated the rule was a feature below it.
+// spec-lint's check 5: a measured figure is derived, not typed (feature 239 section C; feature 449 T066, from `spec_figures.py`). A
+// figure with a unit carries `m:<key>` in its paragraph, the key is in the feature's `measurements.json`, and the recorded value
+// appears in that paragraph, numerically (FR-009a). The reach is the operative sections, all of `research.md` and the Review history
+// (FR-009b); a backtick span names a figure rather than asserting it (FR-009c); a one-shot observation passes with its date and method
+// (FR-010); `varies` belongs to a timing (FR-011b), and a timing names its sample (FR-011e).
+//
+// THE ONE DEFINITION OF A FIGURE (spec D4): check 1, check 5, the plan lint and feature 240's reviewer precondition read this pattern,
+// so they cannot drift apart. It reads every touched spec, whatever its number: a cutoff at feature 239 was ruled NOT LEGITIMATE,
+// because the case that motivated the rule was a feature below it.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -24,7 +24,7 @@ const OPERATIVE: [&str; 4] = [
     "success criteria",
     "decisions recorded",
 ];
-/// The shapes of check 5's own messages, so a test of checks 1 to 4 can set them aside by what they say.
+// The shapes of check 5's own messages, so a test of checks 1 to 4 can set them aside by what they say.
 const CHECK5_MARKS: [&str; 6] = [
     "carries no `m:<key>`",
     "is not in measurements.json",
@@ -43,10 +43,10 @@ static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?"));
 static ROUND_LABEL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:round \d+|this round)'s own run\b"));
-/// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item (461 T121).
+// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item (461 T121).
 static CLAUSE_END: LazyLock<Regex> =
     LazyLock::new(|| re(r"[.!?;](?=\s)|\n(?=[ \t]*(?:[-*+]|\d+\.)\s)"));
-/// A one-shot label whole, either way round, inside one sentence: the span no clause may end in (461 T175).
+// A one-shot label whole, either way round, inside one sentence: the span no clause may end in (461 T175).
 static ONE_SHOT_LABEL: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b[^.!?\n]*?method|\bmethod\b[^.!?\n]*?\bobserved \d{4}-\d{2}-\d{2}\b",
@@ -60,7 +60,7 @@ pub(super) fn is_check5(message: &str) -> bool {
     CHECK5_MARKS.iter().any(|m| message.contains(m))
 }
 
-/// Every number a recorded value holds: the value itself, or each number nested in a table of them.
+// Every number a recorded value holds: the value itself, or each number nested in a table of them.
 fn recorded_numbers(value: &Value) -> Vec<f64> {
     match value {
         Value::Number(n) => n.as_f64().into_iter().collect(),
@@ -71,7 +71,7 @@ fn recorded_numbers(value: &Value) -> Vec<f64> {
     }
 }
 
-/// FR-009a: some number token equals a recorded value, exactly or at the token's own precision.
+// FR-009a: some number token equals a recorded value, exactly or at the token's own precision.
 fn appears(value: &Value, paragraph: &str) -> bool {
     let numbers = recorded_numbers(value);
     TOKEN.find_iter(paragraph).map_while(Result::ok).any(|raw| {
@@ -84,7 +84,7 @@ fn appears(value: &Value, paragraph: &str) -> bool {
     })
 }
 
-/// (file, first line, paragraph, section kind) of every paragraph this check reads.
+// (file, first line, paragraph, section kind) of every paragraph this check reads.
 fn paragraphs_in_scope(spec_dir: &Path) -> Vec<(PathBuf, usize, String, &'static str)> {
     let mut out = Vec::new();
     for (name, whole_file) in [("spec.md", false), ("research.md", true)] {
@@ -172,10 +172,10 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     bad
 }
 
-/// The first figure of a paragraph whose own sentence or clause carries no label: a one-shot observation's `observed <date>` and
-/// `method`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
-/// stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise). No clause
-/// ends inside a one-shot label, so `(observed <date>; method: <how>)` labels the clause it closes.
+// The first figure of a paragraph whose own sentence or clause carries no label: a one-shot observation's `observed <date>` and
+// `method`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
+// stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise). No clause
+// ends inside a one-shot label, so `(observed <date>; method: <how>)` labels the clause it closes.
 fn unlabeled_figure(visible: &str, review: bool) -> Option<&str> {
     let labels: Vec<(usize, usize)> = ONE_SHOT_LABEL
         .find_iter(visible)
@@ -216,7 +216,7 @@ fn truthy(value: Option<&Value>) -> bool {
     }
 }
 
-/// FR-011b and FR-011e, on the measurements file itself.
+// FR-011b and FR-011e, on the measurements file itself.
 fn check_entries(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     let where_ = spec_dir.join("measurements.json");
     let where_ = where_.display();

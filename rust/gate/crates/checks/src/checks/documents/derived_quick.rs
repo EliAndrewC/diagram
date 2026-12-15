@@ -1,26 +1,26 @@
-//! The derived files are checked by `make quick` (feature 451 T198; the GM 2026-11-23, "check whether there are any other gaps like
-//! this"; the gap audit's item 10). `make done`'s preflight (`measure/src/preflight.rs`, `DERIVED`) regenerates each derived file and
-//! names it to commit, but `make quick` and the closing checks did not look at two of them, so a stale `docs/guidance/maps/building-programs.md` or
-//! glossary passed every check a builder runs and cost a red `make done`, about an hour each time (372's wave 106 met
-//! `building-programs.md` stale twice). So each derived target preflight regenerates has its `--check` line in `make quick`'s recipe,
-//! which the closing checks run, and a new derived file added to preflight is red here until quick checks it.
-//!
-//! A stale file through each check fails naming its regenerate command, pinned in its own crate: `mode_a`'s
-//! `programs/tests.rs` ("is STALE - run `make building-programs`"), `research`'s `tools/glossary/tests.rs` ("STALE against its
-//! per-term files - run `make glossary`") and `cohort`'s `make_docs` tests ("run `make docs`").
+// The derived files are checked by `make quick` (feature 451 T198; the GM 2026-11-23, "check whether there are any other gaps like
+// this"; the gap audit's item 10). `make done`'s preflight (`measure/src/preflight.rs`, `DERIVED`) regenerates each derived file and
+// names it to commit, but `make quick` and the closing checks did not look at two of them, so a stale `docs/guidance/maps/building-programs.md` or
+// glossary passed every check a builder runs and cost a red `make done`, about an hour each time (372's wave 106 met
+// `building-programs.md` stale twice). So each derived target preflight regenerates has its `--check` line in `make quick`'s recipe,
+// which the closing checks run, and a new derived file added to preflight is red here until quick checks it.
+//
+// A stale file through each check fails naming its regenerate command, pinned in its own crate: `mode_a`'s
+// `programs/tests.rs` ("is STALE - run `make building-programs`"), `research`'s `tools/glossary/tests.rs` ("STALE against its
+// per-term files - run `make glossary`") and `cohort`'s `make_docs` tests ("run `make docs`").
 
 use super::{re, read, root};
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
-/// Each derived target preflight regenerates, and the line of `make quick` that checks it (each 0.05 to 0.11 s, measured 2026-11-23;
-/// `building-programs` 0.7 s warm but 342 s where it builds a stale `l7r-mode-a` first, measured 2026-12-12 - so it runs last).
+// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
+// Each derived target preflight regenerates, and the line of `make quick` that checks it (each 0.05 to 0.11 s, measured 2026-11-23;
+// `building-programs` 0.7 s warm but 342 s where it builds a stale `l7r-mode-a` first, measured 2026-12-12 - so it runs last).
 const CHECKED: [(&str, &str); 3] = [
     ("docs", "make-docs . --check"),
     ("building-programs", "mode-a building-programs --check"),
     ("glossary", "record check glossary"),
 ];
 
-/// The recipe of `target:` in `makefile`: its tab-indented lines after the rule line, up to the first line that is not one.
+// The recipe of `target:` in `makefile`: its tab-indented lines after the rule line, up to the first line that is not one.
 fn recipe(makefile: &str, target: &str) -> String {
     let head = format!("{target}:");
     makefile
@@ -32,7 +32,7 @@ fn recipe(makefile: &str, target: &str) -> String {
         .join("\n")
 }
 
-/// The names in preflight's `const DERIVED: [&str; N] = [...]`.
+// The names in preflight's `const DERIVED: [&str; N] = [...]`.
 fn derived(preflight: &str) -> Vec<String> {
     let Ok(Some(c)) = re(r"const DERIVED: \[&str; \d+\] = \[([^\]]*)\]").captures(preflight) else {
         return Vec::new();
@@ -44,7 +44,7 @@ fn derived(preflight: &str) -> Vec<String> {
         .collect()
 }
 
-/// Each problem with its fix: a derived target quick does not check, and one this table does not know.
+// Each problem with its fix: a derived target quick does not check, and one this table does not know.
 fn problems(makefile: &str, preflight: &str) -> Vec<String> {
     let quick = recipe(makefile, "_quick");
     let mut out = Vec::new();
@@ -65,11 +65,11 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
     out
 }
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`
-/// THE ENGINE CHECK LAST (477 T409; the checks that cost seconds first): `mode-a ...` builds
-/// `l7r-mode-a` from the tree's own sources where it is stale (342 s cold in pool tree b4, 0.7 s warm, measured 2026-12-12), and
-/// every other line of `_quick` took 0.07 to 3.4 s, so a cheap check after it (`process-idents`' `escapes_backticked`, `md-size`)
-/// went red only after the build - about 100 s, twice in 483 T33's conversion. Each cheap check line after an engine line is named.
+// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`
+// THE ENGINE CHECK LAST (477 T409; the checks that cost seconds first): `mode-a ...` builds
+// `l7r-mode-a` from the tree's own sources where it is stale (342 s cold in pool tree b4, 0.7 s warm, measured 2026-12-12), and
+// every other line of `_quick` took 0.07 to 3.4 s, so a cheap check after it (`process-idents`' `escapes_backticked`, `md-size`)
+// went red only after the build - about 100 s, twice in 483 T33's conversion. Each cheap check line after an engine line is named.
 fn order_problems(makefile: &str) -> Vec<String> {
     let quick = recipe(makefile, "_quick");
     let checks: Vec<&str> = quick

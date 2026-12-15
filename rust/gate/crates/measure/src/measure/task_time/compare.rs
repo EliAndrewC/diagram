@@ -1,14 +1,14 @@
-//! `make measure-compare A=<window> B=<window>` (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing
-//! reusable metrics-gathering scripts, even if those scripts are rarely used"): TWO WINDOWS OF THE TASK TIME BREAKDOWN SIDE BY SIDE -
-//! the tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking figure with its two sources, and the
-//! blocking by category of each side, each a percentage of its side's working blocking, so windows of unlike length compare.
-//!
-//! WHY A COMMAND. 461 T31's measurement builder made 78 tool calls to set two windows beside each other: 37 reads and 28 inline
-//! snippets re-deriving what `make task-time` already computes. Each window here is read exactly as `make task-time SINCE=<from>
-//! UNTIL=<to> [F=]` reads it ([`super::figures`]: the same gathering, booking and sides), so a figure is the one that report prints.
-//!
-//! A WINDOW is `<from>[..<to>]`, each end as task-time's `SINCE=` takes it - `<N>h` hours before now, or an ISO UTC time; `<to>`
-//! left out, the window runs to its last line, as task-time's does with no `UNTIL=`.
+// `make measure-compare A=<window> B=<window>` (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing
+// reusable metrics-gathering scripts, even if those scripts are rarely used"): TWO WINDOWS OF THE TASK TIME BREAKDOWN SIDE BY SIDE -
+// the tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking figure with its two sources, and the
+// blocking by category of each side, each a percentage of its side's working blocking, so windows of unlike length compare.
+//
+// WHY A COMMAND. 461 T31's measurement builder made 78 tool calls to set two windows beside each other: 37 reads and 28 inline
+// snippets re-deriving what `make task-time` already computes. Each window here is read exactly as `make task-time SINCE=<from>
+// UNTIL=<to> [F=]` reads it ([`super::figures`]: the same gathering, booking and sides), so a figure is the one that report prints.
+//
+// A WINDOW is `<from>[..<to>]`, each end as task-time's `SINCE=` takes it - `<N>h` hours before now, or an ISO UTC time; `<to>`
+// left out, the window runs to its last line, as task-time's does with no `UNTIL=`.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -23,39 +23,39 @@ use super::cross::{self, Cross};
 use super::{iso_of, m, pct, since_of, Sides};
 use crate::Reply;
 
-/// One window's figures, as [`super::figures`] reads them.
+// One window's figures, as [`super::figures`] reads them.
 #[derive(Debug, Clone, Default)]
 pub struct Figures {
-    /// The window in UTC seconds.
+    // The window in UTC seconds.
     pub window: (f64, f64),
-    /// The tasks landed in it.
+    // The tasks landed in it.
     pub landed: usize,
-    /// Its wholes: the tasks' side's working time (the cross-blocking in its blocking), the landings' side's.
+    // Its wholes: the tasks' side's working time (the cross-blocking in its blocking), the landings' side's.
     pub sides: Sides,
-    /// The blocking seconds spent waiting on the GM or the soft cap (471 T15).
+    // The blocking seconds spent waiting on the GM or the soft cap (471 T15).
     pub gm_block: f64,
-    /// The tasks' side's categories (the GM's left out), largest first.
+    // The tasks' side's categories (the GM's left out), largest first.
     pub tasks: Vec<(String, Cell)>,
-    /// The landings' side's categories, largest first.
+    // The landings' side's categories, largest first.
     pub landings: Vec<(String, Cell)>,
-    /// A task's wait on a landing, with the pool trees held (tree-seconds).
+    // A task's wait on a landing, with the pool trees held (tree-seconds).
     pub cross: Cross,
 }
 
 impl Figures {
-    /// The window's hours.
+    // The window's hours.
     #[must_use]
     pub fn hours(&self) -> f64 {
         (self.window.1 - self.window.0).max(0.0) / 3600.0
     }
 
-    /// The pool trees held over the window, time-weighted.
+    // The pool trees held over the window, time-weighted.
     #[must_use]
     pub fn trees(&self) -> f64 {
         super::models::trees(&self.cross, self.window)
     }
 
-    /// The tasks landed per pool tree-hour, `None` where no tree was held.
+    // The tasks landed per pool tree-hour, `None` where no tree was held.
     #[must_use]
     pub fn per_tree_hour(&self) -> Option<f64> {
         let tree_hours = self.cross.held / 3600.0;
@@ -68,11 +68,11 @@ impl Figures {
     }
 }
 
-/// `<from>[..<to>]` as the two ends task-time reads, each `<N>h` counted back from `now`; `<to>` empty where left out.
-///
-/// # Errors
-///
-/// An empty window, or an end that is `<N>h` with no number.
+// `<from>[..<to>]` as the two ends task-time reads, each `<N>h` counted back from `now`; `<to>` empty where left out.
+//
+// # Errors
+//
+// An empty window, or an end that is `<N>h` with no number.
 pub fn window_of(text: &str, now: f64) -> Result<(String, String), String> {
     let (from, to) = text.split_once("..").unwrap_or((text, ""));
     if from.trim().is_empty() {
@@ -85,12 +85,12 @@ pub fn window_of(text: &str, now: f64) -> Result<(String, String), String> {
     Ok((since_of(from.trim(), now)?, to))
 }
 
-/// A number to `n` places, `-` where there is none.
+// A number to `n` places, `-` where there is none.
 fn opt(x: Option<f64>, n: usize) -> String {
     x.map_or_else(|| "-".to_owned(), |v| fixed(v, n))
 }
 
-/// `b - a`, signed, to `n` places; `-` where either is missing.
+// `b - a`, signed, to `n` places; `-` where either is missing.
 fn delta(a: Option<f64>, b: Option<f64>, n: usize) -> String {
     match (a, b) {
         (Some(a), Some(b)) => {
@@ -112,7 +112,7 @@ fn delta(a: Option<f64>, b: Option<f64>, n: usize) -> String {
     }
 }
 
-/// One row of the top table: a figure of each window and their difference.
+// One row of the top table: a figure of each window and their difference.
 fn row(out: &mut String, name: &str, (a, b): (Option<f64>, Option<f64>), n: usize) {
     let _ = writeln!(
         out,
@@ -123,8 +123,8 @@ fn row(out: &mut String, name: &str, (a, b): (Option<f64>, Option<f64>), n: usiz
     );
 }
 
-/// A side's blocking by category: each category of either window, its blocking minutes and share of its side's working blocking in
-/// each, and the change in that share (percentage points) - largest first by the larger share.
+// A side's blocking by category: each category of either window, its blocking minutes and share of its side's working blocking in
+// each, and the change in that share (percentage points) - largest first by the larger share.
 fn by_category(
     out: &mut String,
     heading: &str,
@@ -171,7 +171,7 @@ fn by_category(
     }
 }
 
-/// The two windows' figures side by side.
+// The two windows' figures side by side.
 #[must_use]
 #[expect(
     clippy::too_many_lines,
@@ -297,9 +297,9 @@ pub fn render(a: &Figures, b: &Figures) -> String {
 
 const USAGE: &str = "usage: l7r-gate measure compare --a <from>[..<to>] --b <from>[..<to>] [--feature F] [--root R] [--back 48h]   (each end <N>h or an ISO UTC time)";
 
-/// `l7r-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`): each window read as
-/// `make task-time` reads it, from the root's event logs and the transcripts under `projects`, `now` the time `<N>h` counts back
-/// from.
+// `l7r-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`): each window read as
+// `make task-time` reads it, from the root's event logs and the transcripts under `projects`, `now` the time `<N>h` counts back
+// from.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [

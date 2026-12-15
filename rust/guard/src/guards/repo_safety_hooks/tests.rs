@@ -1,4 +1,4 @@
-//! The decider on the shapes of its rules (`tests/hooks/test-repo-safety-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the shapes of its rules (`tests/hooks/test-repo-safety-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::json;
 
@@ -132,7 +132,7 @@ fn the_refusals_and_the_escape() {
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
 
-/// 451 T295: git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
+// 451 T295: git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     for s in [
@@ -172,7 +172,7 @@ fn git_is_read_however_it_is_spelled() {
     }
 }
 
-/// 451 T453: a quoted git is git (`"git" push -f` was blanked as a payload and passed); a quoted word that is no command stays one.
+// 451 T453: a quoted git is git (`"git" push -f` was blanked as a payload and passed); a quoted word that is no command stays one.
 #[test]
 fn a_quoted_git_is_read_as_git() {
     for (cmd, rule) in [

@@ -1,16 +1,16 @@
-//! `make pool-count` over a small pool log (470 T67): the takes against the count, the hold past a hand-in, the time-weighted
-//! trees held and the rule's deferrals, each figure worked by hand below.
+// `make pool-count` over a small pool log (470 T67): the takes against the count, the hold past a hand-in, the time-weighted
+// trees held and the rule's deferrals, each figure worked by hand below.
 
 use super::{cli, report};
 use l7r_shared::checks::arbiter::epoch_iso;
 
-/// The window 10:00Z to 12:00Z on 2026-12-01, the count 1 from 09:00Z.
-///
-/// - a: an ordinary take 10:00, done 10:30, released 10:31 (held 60 s past its hand-in), alone - under the count.
-/// - b: a measurement take 10:10 beside a - at the count; released 10:40.
-/// - c: a repair take 10:20 beside a and b - past it; released 10:50.
-/// - d: a take at 10:35 on a's tree again (`SCHED_OK`), beside b and c, released 11:00; e: a take with no brief at 11:30 alone,
-///   still held at the window's end; and one line with no time, one not JSON, both skipped.
+// The window 10:00Z to 12:00Z on 2026-12-01, the count 1 from 09:00Z.
+//
+// - a: an ordinary take 10:00, done 10:30, released 10:31 (held 60 s past its hand-in), alone - under the count.
+// - b: a measurement take 10:10 beside a - at the count; released 10:40.
+// - c: a repair take 10:20 beside a and b - past it; released 10:50.
+// - d: a take at 10:35 on a's tree again (`SCHED_OK`), beside b and c, released 11:00; e: a take with no brief at 11:30 alone,
+//   still held at the window's end; and one line with no time, one not JSON, both skipped.
 const LOG: &str = r#"{"utc":"2026-12-01T09:00:00Z","event":"adopt","tree":"/t/z","detail":"1 T0","builders":1}
 {"utc":"2026-12-01T10:00:00Z","event":"brief","tree":"/t/a","detail":"1 T1","kind":"fix"}
 {"utc":"2026-12-01T10:00:00Z","event":"take","tree":"/t/a","detail":"1 T1","builders":1}
@@ -121,8 +121,8 @@ fn an_empty_log_says_none_and_the_door_says_how_to_use_it() {
     assert_eq!(given.stdout, report(LOG, window()));
 }
 
-/// A take with no count read yet waits on nothing (`replay.py`'s `or 99`), a count of 0 likewise, and a take still waiting at the
-/// end of the log starts after the last hold ends.
+// A take with no count read yet waits on nothing (`replay.py`'s `or 99`), a count of 0 likewise, and a take still waiting at the
+// end of the log starts after the last hold ends.
 #[test]
 fn a_take_with_no_count_is_unbounded() {
     let log = r#"{"utc":"2026-12-01T10:00:00Z","event":"take","tree":"/t/a","detail":"1 T1"}
@@ -136,7 +136,7 @@ fn a_take_with_no_count_is_unbounded() {
     assert!(!out.contains("deferred takes"), "{out}");
 }
 
-/// Two takes of one class past the count are counted together, the class's line saying 2 of its 2.
+// Two takes of one class past the count are counted together, the class's line saying 2 of its 2.
 #[test]
 fn two_takes_of_one_class_past_the_count_share_its_line() {
     let log = r#"{"utc":"2026-12-01T10:00:00Z","event":"take","tree":"/t/a","detail":"1 T1","builders":1}

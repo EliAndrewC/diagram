@@ -1,4 +1,4 @@
-//! The source vocabulary derived into the contract (feature 449 T148): each answer `source_tags_contract.py`'s on the same tree.
+// The source vocabulary derived into the contract (feature 449 T148): each answer `source_tags_contract.py`'s on the same tree.
 
 use super::run;
 use crate::fixture::{put, tree};

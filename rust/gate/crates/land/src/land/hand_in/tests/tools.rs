@@ -1,6 +1,6 @@
-//! A batch's fix-up judged by the batch's own tools (477 T85): its first pass runs the tree's `scripts/` and the tree's own tool
-//! build, never the hand-in process's (the coordinator's, at develop's or staging's checks) - lane-265's fix-up r324 was refused by
-//! a `check-measurement-doc` develop had gained since the batch was cut, 241 problems in a batch that carried no such check.
+// A batch's fix-up judged by the batch's own tools (477 T85): its first pass runs the tree's `scripts/` and the tree's own tool
+// build, never the hand-in process's (the coordinator's, at develop's or staging's checks) - lane-265's fix-up r324 was refused by
+// a `check-measurement-doc` develop had gained since the batch was cut, 241 problems in a batch that carried no such check.
 
 use std::ffi::OsStr;
 use std::path::Path;
@@ -24,7 +24,7 @@ fn asked<'a>(tree: &'a Path, kind: &'a str) -> Asked<'a> {
     }
 }
 
-/// The variables a command of `land` is told to drop.
+// The variables a command of `land` is told to drop.
 fn dropped(land: &crate::land::Land) -> Vec<String> {
     let c = land.command(&["true"]);
     c.get_envs()
@@ -65,7 +65,7 @@ fn a_task_s_first_pass_keeps_the_hand_in_s_tools() {
     );
 }
 
-/// [`TOOL_PINS`] in the order a command lists its variables.
+// [`TOOL_PINS`] in the order a command lists its variables.
 fn pins() -> Vec<String> {
     let mut all: Vec<String> = TOOL_PINS.iter().map(|k| (*k).to_owned()).collect();
     all.sort();

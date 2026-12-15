@@ -1,5 +1,5 @@
-//! `l7r-gate task-unstart` (451 T359): this tree's mark of a task removed and an `unstart` row logged, which every reader of the
-//! start log takes with its start as no start; another tree's mark, no mark and a bundle's member refused.
+// `l7r-gate task-unstart` (451 T359): this tree's mark of a task removed and an `unstart` row logged, which every reader of the
+// start log takes with its start as no start; another tree's mark, no mark and a bundle's member refused.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_shared::speckit::marks;
@@ -12,8 +12,8 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// RED FIRST: a task started by mistake is unstarted - its mark gone, the log's pair read as no start, the task no longer the one
-/// the tick's wording check or a landing beside it reads as started - and a bundle goes whole under its first task.
+// RED FIRST: a task started by mistake is unstarted - its mark gone, the log's pair read as no start, the task no longer the one
+// the tick's wording check or a landing beside it reads as started - and a bundle goes whole under its first task.
 #[test]
 fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     let dir = repo("unstart");
@@ -87,8 +87,8 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     assert!(marks::all(&common).is_empty());
 }
 
-/// RED FIRST: another tree's mark is that tree's to remove; the main worktree's one-mark file of before is unstarted as its own;
-/// a phase task's hold goes with its start; a log that cannot be written raises.
+// RED FIRST: another tree's mark is that tree's to remove; the main worktree's one-mark file of before is unstarted as its own;
+// a phase task's hold goes with its start; a log that cannot be written raises.
 #[test]
 fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     let dir = repo("unstart-other");
@@ -144,8 +144,8 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     assert_eq!(cli(&words(&["9001", "T01"]), &root).code, 1);
 }
 
-/// The trees that hold `task` of 9001-x, each reader asked: its marks' trees, and its live start rows' trees - each resolved, sorted
-/// and once.
+// The trees that hold `task` of 9001-x, each reader asked: its marks' trees, and its live start rows' trees - each resolved, sorted
+// and once.
 fn holders(common: &std::path::Path, task: &str) -> (Vec<String>, Vec<String>) {
     let resolved = |t: &str| {
         std::fs::canonicalize(t).map_or(t.to_owned(), |p| p.to_string_lossy().into_owned())
@@ -168,7 +168,7 @@ fn holders(common: &std::path::Path, task: &str) -> (Vec<String>, Vec<String>) {
     (marked, logged)
 }
 
-/// A worktree of the fixture's repository beside it, `<dir>/other`, and its resolved path.
+// A worktree of the fixture's repository beside it, `<dir>/other`, and its resolved path.
 fn other_tree(dir: &std::path::Path, root: &std::path::Path) -> (std::path::PathBuf, String) {
     let other = dir.join("other");
     let (code, _) = crate::git(
@@ -186,8 +186,8 @@ fn other_tree(dir: &std::path::Path, root: &std::path::Path) -> (std::path::Path
     (other, shown.to_string_lossy().into_owned())
 }
 
-/// RED FIRST (451 T369): a task started in two trees keeps each tree's mark, so the second tree's unstart leaves the first tree's start
-/// true in every reader - its mark, its row of the log and the hold on its own landings - and the first tree unstarts it there.
+// RED FIRST (451 T369): a task started in two trees keeps each tree's mark, so the second tree's unstart leaves the first tree's start
+// true in every reader - its mark, its row of the log and the hold on its own landings - and the first tree unstarts it there.
 #[test]
 fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let dir = repo("unstart-two-trees");
@@ -220,8 +220,8 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     assert_eq!(holders(&common, "T01"), (vec![], vec![]));
 }
 
-/// RED FIRST (451 T369): the landing's way - a builder's pool tree started the task and was released, and the clone starts the
-/// carried task: an unstart in the clone leaves the builder's start, mark and row alike, and the landing's sweep removes every tree's.
+// RED FIRST (451 T369): the landing's way - a builder's pool tree started the task and was released, and the clone starts the
+// carried task: an unstart in the clone leaves the builder's start, mark and row alike, and the landing's sweep removes every tree's.
 #[test]
 fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     let dir = repo("unstart-pool");
@@ -251,8 +251,8 @@ fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     assert!(marks::all(&common).is_empty());
 }
 
-/// RED FIRST (451 T437): a mark of a tree that no longer exists - a worktree removed, or a path never made, in the layout of before
-/// T369 - is any tree's to remove: unstarted from this tree, its unstart row naming the tree the mark named, so its start rows go too.
+// RED FIRST (451 T437): a mark of a tree that no longer exists - a worktree removed, or a path never made, in the layout of before
+// T369 - is any tree's to remove: unstarted from this tree, its unstart row naming the tree the mark named, so its start rows go too.
 #[test]
 fn a_mark_of_a_tree_gone_is_unstarted_from_any_tree() {
     let dir = repo("unstart-gone");

@@ -1,8 +1,8 @@
-//! THE FIX-UP RIDES EVERY PREFIX OF A BISECTION (feature 464 T82; 461 T120's "the commit RIDES every later set of the batch"): a
-//! snapshot batch red, after its one fix-up arrived, in a red placed on no change is bisected by prefix - and each prefix is gated
-//! with the fix-up's commit on top, so a prefix is red only in what it holds of the batch, never in the one-pass red the fix-up
-//! answered. WHY: batch lane-26 (2026-11-30, 01:29Z to 01:41Z) bisected its chain with the fix-up 7bfec7c7ab left off every
-//! prefix, so each prefix was red again in the lint the fix-up had fixed and the halving read that red as the prefix's own.
+// THE FIX-UP RIDES EVERY PREFIX OF A BISECTION (feature 464 T82; 461 T120's "the commit RIDES every later set of the batch"): a
+// snapshot batch red, after its one fix-up arrived, in a red placed on no change is bisected by prefix - and each prefix is gated
+// with the fix-up's commit on top, so a prefix is red only in what it holds of the batch, never in the one-pass red the fix-up
+// answered. WHY: batch lane-26 (2026-11-30, 01:29Z to 01:41Z) bisected its chain with the fix-up 7bfec7c7ab left off every
+// prefix, so each prefix was red again in the lint the fix-up had fixed and the halving read that red as the prefix's own.
 
 use super::*;
 
@@ -40,8 +40,8 @@ fn a_bisection_after_the_fix_up_gates_each_prefix_with_its_commit_and_ejects_onl
     assert_eq!(of(&w, "fixup").len(), 1);
 }
 
-/// A fix-up a prefix cannot take whole (its pick stops: the prefix lacks a file it edits) rides that prefix with each hunk that
-/// applies (468 T119, lane-125: left off whole, its fixes of the prefix's own files went with it); the bisection goes on.
+// A fix-up a prefix cannot take whole (its pick stops: the prefix lacks a file it edits) rides that prefix with each hunk that
+// applies (468 T119, lane-125: left off whole, its fixes of the prefix's own files went with it); the bisection goes on.
 #[test]
 fn a_prefix_that_cannot_take_the_fix_up_whole_takes_each_hunk_that_applies() {
     let w = bad_world("lane-snapshot-bisect-fixup-off");

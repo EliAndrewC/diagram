@@ -1,4 +1,4 @@
-//! The carry record, the switch, the known drifts and the push's verdict at `report` and at `clean`.
+// The carry record, the switch, the known drifts and the push's verdict at `report` and at `clean`.
 
 use std::path::Path;
 
@@ -109,8 +109,8 @@ fn the_switch_and_the_record() {
     assert!(recorded_known(&root).unwrap().is_empty());
 }
 
-/// The carry's tree: the claims feature and the active one committed as `origin/main` (feature 449 T167 split the test of where a carry is
-/// filed, over FR-008's tenth of a second, into three, each on a tree of its own).
+// The carry's tree: the claims feature and the active one committed as `origin/main` (feature 449 T167 split the test of where a carry is
+// filed, over FR-008's tenth of a second, into three, each on a tree of its own).
 fn filing(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = fixture(tag);
     feature(&root);
@@ -118,7 +118,7 @@ fn filing(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// [`filing`] with the switch at `clean`.
+// [`filing`] with the switch at `clean`.
 fn filing_clean(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = filing(tag);
     put(
@@ -232,12 +232,12 @@ fn a_python_change_is_engine_code_as_any_engine_path_s_is() {
 
 const REACH: &str = "rust/phases/src/lib.rs::reach#reach";
 const GAP: &str = "rust/phases/src/lib.rs::GAP#gap";
-/// The GM's queue row `make claims-known` writes for `reach`, its `utc` a fixed one.
+// The GM's queue row `make claims-known` writes for `reach`, its `utc` a fixed one.
 const KNOWN_ROW: &str = "{\"kind\": \"known-drift\", \"claim\": \"rust/phases/src/lib.rs::reach#reach\", \"task\": \"T01\", \"finding\": \"DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code\", \"utc\": \"2026-11-17T00:00:00Z\"}\n";
-/// The claims feature's tasks as `make claims-known` leaves them: the GM's box added.
+// The claims feature's tasks as `make claims-known` leaves them: the GM's box added.
 const KNOWN_TASKS: &str = "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n";
 
-/// Every claim recorded on `origin/main`, then `reach` named for the claims feature's T01 in a commit of its own.
+// Every claim recorded on `origin/main`, then `reach` named for the claims feature's T01 in a commit of its own.
 fn pushed(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = crate::claims::tests::fixture(tag);
     feature(&root);
@@ -255,7 +255,7 @@ fn pushed(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// [`pushed`] with `reach` checked DRIFTED and `GAP` recorded a DRIFTED finding outside the change.
+// [`pushed`] with `reach` checked DRIFTED and `GAP` recorded a DRIFTED finding outside the change.
 fn drifted(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = pushed(tag);
     let o = root.join("b").to_string_lossy().into_owned();
@@ -278,7 +278,7 @@ fn drifted(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// [`drifted`] with the switch at `clean`.
+// [`drifted`] with the switch at `clean`.
 fn at_clean(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = drifted(tag);
     put(
@@ -289,7 +289,7 @@ fn at_clean(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// [`at_clean`] with the known drift recorded for the GM, as `make claims-known` records it.
+// [`at_clean`] with the known drift recorded for the GM, as `make claims-known` records it.
 fn known_recorded(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = at_clean(tag);
     put(&root, "specs/405-claims/tasks.md", KNOWN_TASKS);
@@ -388,7 +388,7 @@ fn a_carry_is_filed_into_the_active_feature_only() {
         .contains("filed only into the active task's (406-other), not 405"),);
 }
 
-/// The active feature with a task three and the round arbiter's trigger.
+// The active feature with a task three and the round arbiter's trigger.
 fn active(root: &Path) {
     put(
         root,
@@ -417,7 +417,7 @@ fn a_carry_files_the_finding_outside_the_change_into_a_task_of_its_own() {
     assert!(rows.starts_with(&CARRIED_ROW[..CARRIED_ROW.find("\"utc\"").unwrap()]));
 }
 
-/// The active feature's tasks and carried row as the carry above writes them, its `utc` a fixed one.
+// The active feature's tasks and carried row as the carry above writes them, its `utc` a fixed one.
 const CARRIED_TASKS: &str = "- [ ] T01 open\n- [ ] T03 three\n- [ ] T04 Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: rust/phases/src/lib.rs::GAP#gap [lands-open]\n      research: rendering\n";
 const CARRIED_ROW: &str = "{\"task\": \"T04\", \"keys\": [\"rust/phases/src/lib.rs::GAP#gap\"], \"utc\": \"2026-11-17T00:00:00Z\"}\n";
 
@@ -437,8 +437,8 @@ fn a_carried_finding_is_named_with_its_task_and_stays_open() {
     );
 }
 
-/// A ruling's carry, and the recorded drifts read as the Python read them: the engine change in the working tree, nothing recorded -
-/// the carry files the keys it is given (feature 449 T167: the push's last part, on a tree of its own).
+// A ruling's carry, and the recorded drifts read as the Python read them: the engine change in the working tree, nothing recorded -
+// the carry files the keys it is given (feature 449 T167: the push's last part, on a tree of its own).
 #[test]
 fn a_ruling_s_carry_needs_its_keys_and_the_recorded_drifts_read_as_python_read_them() {
     let root = filing_clean("claims-carry-ruling");
@@ -493,8 +493,8 @@ fn every_unit_the_base_held_is_gone() {
     assert!(gone);
 }
 
-/// A carry and a known drift a landing filed onto `staging` answer the gate beside the tree's own rows - RED FIRST (486 T25, plan D7):
-/// the gate read its own tree's alone, so a landing that files them onto `staging` re-met its own `carry:` and `known:` refusals.
+// A carry and a known drift a landing filed onto `staging` answer the gate beside the tree's own rows - RED FIRST (486 T25, plan D7):
+// the gate read its own tree's alone, so a landing that files them onto `staging` re-met its own `carry:` and `known:` refusals.
 #[test]
 fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
     let root = filing("claims-carry-staged");
@@ -526,8 +526,8 @@ fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
     assert_eq!(open("own").as_deref(), Some("T01"));
 }
 
-/// The landing's replay of a carry (486 T25, `land`'s `carry_filed.rs`) through `claims::carry_keys`: a new box where no task is
-/// named, its row in the carry record.
+// The landing's replay of a carry (486 T25, `land`'s `carry_filed.rs`) through `claims::carry_keys`: a new box where no task is
+// named, its row in the carry record.
 #[test]
 fn carry_keys_files_a_new_box_and_its_row() {
     let root = filing("claims-carry-keys");

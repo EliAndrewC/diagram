@@ -1,44 +1,44 @@
-//! WHERE A LINE IS FILED (feature 451 T26): the feature of the task the line carries, never the clone's `.specify/feature.json` alone.
-//! WHY: `make task-start` rewrites feature.json to the feature whose task started last, so with two features worked in one clone (449
-//! and 451 on 2026-11-20) every line landed in that one feature's log - a 451 builder's `T26` was booked in 449's log as 449's T26, 45
-//! lines of it and 5 of 451's T03 (observed 2026-11-20, method: the 449 log's lines whose `task` is no 449 task, matched to the clone's
-//! `task-starts.jsonl`), and `make where-time` read both features wrong.
-//!
-//! THE CHAIN (first that says wins, each read cheap - no `tasks.md` is read on a hook):
-//! - the FEATURE: a make command's `F=` (read outside its heredocs, 451 T53) where the command carries its own `T=` or no brief names a
-//!   feature; else the dispatch's brief - the Agent call's own `description`, or a subagent's meta file's, or for a first start, whose meta
-//!   file is not written yet, its dispatch's (`dispatches.rs`, 451 T53) - the feature it names ([`brief_feature`]); else the feature whose
-//!   task-start names the line's task, a start older than [`STALE_START_S`] naming none (451 T53); else the feature the builder pool
-//!   says holds the line's tree ([`pool_feature`], 451 T529); else the
-//!   FALLBACK, `feature_of` (the session's environment, then feature.json), and the line is marked `"fallback": true` unless the session's environment declared that feature;
-//! - the TASK: a `tick`, `task-start`, `decide` or `land` command's `T=` (`line`), or a `closing-checks` one's (451 T106); else, for an
-//!   Agent call, the `T<n>` its own description names; else the agent's CORRECTION (451 T106, [`renumbered`]); else the `T<n>` the
-//!   brief names; else, for an Agent call, its prompt's first line's (451 T07); else, for an agent's line, its builder's reading - its
-//!   description's head, else its own prompt's first line, else its dispatching builder's (451 T161, `set_down_hooks::agent_builder`);
-//!   else a page session's brief's (`L7R_PAGE_SESSION`, else the line's `session_id` listed in `page-sessions/index.txt`, 451 T167;
-//!   `set_down_hooks::page_session_brief`); else, for the main session's own line
-//!   alone - a gate tool's own row among them, a check's `Phase` line - the task the builder pool says holds the line's tree
-//!   ([`pool_task`], 451 T332), else the task-start in force for the line's feature (D2's last entry, now of the line's own feature,
-//!   not of feature.json's) - an agent's or page session's line naming no task carries none, never the clone's mark (451 T161).
-//!
-//! THE CORRECTION (451 T106): a builder the coordinator re-numbers keeps the task the correction names on every later line, its feature
-//! still the brief's. What says it, earliest first - the night's 136 builders, measured 2026-11-21 (a Python read of the session
-//! transcript, its subagents' transcripts and meta files, and the 451 log):
-//! - the coordinator's `SendMessage` to the agent: T101's, "Your task is T101, not T100", came 20 s into its run, before every one of its
-//!   writes (8 of its 230 lines, all reads, before it); a message NAMING another task is no correction - 40 of 108 messages to a briefed
-//!   agent named one and one was - so only `T<new>, not T<old>` counts, `T<old>` the task the agent is filed under now ([`CORRECTION`]);
-//! - the builder's own `make closing-checks`, `make decide` or `make task-start` `T=`: 1,113 of 1,695 Write and Edit lines came before
-//!   a builder's first such call, and no builder ran `task-start`, so it files the lines after it - the backstop where a correction is
-//!   worded otherwise.
-//!
-//! Earlier lines stay as filed: T101's 8 were reads, which neither land-alone's list nor the closing checks' split reads. Its handoff
-//! file's name is no signal: `context_cap_hooks` names it from [`filed_at`](super::filed_at)'s task, the brief's until now.
-//!
-//! A fallback line's task is a guess when two features are worked at once (the coordinator's own calls), so it says so: a reader of the
-//! task field (T07, T08, T14) can keep that time apart rather than book it to the task feature.json happened to name. The session's
-//! environment (`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE` in the hook's own process) is the fallback's, not first: the hook's
-//! environment is the whole Claude Code session's, shared by the main session and every builder it dispatches, so it cannot tell two
-//! builders apart; a line's own word can.
+// WHERE A LINE IS FILED (feature 451 T26): the feature of the task the line carries, never the clone's `.specify/feature.json` alone.
+// WHY: `make task-start` rewrites feature.json to the feature whose task started last, so with two features worked in one clone (449
+// and 451 on 2026-11-20) every line landed in that one feature's log - a 451 builder's `T26` was booked in 449's log as 449's T26, 45
+// lines of it and 5 of 451's T03 (observed 2026-11-20, method: the 449 log's lines whose `task` is no 449 task, matched to the clone's
+// `task-starts.jsonl`), and `make where-time` read both features wrong.
+//
+// THE CHAIN (first that says wins, each read cheap - no `tasks.md` is read on a hook):
+// - the FEATURE: a make command's `F=` (read outside its heredocs, 451 T53) where the command carries its own `T=` or no brief names a
+//   feature; else the dispatch's brief - the Agent call's own `description`, or a subagent's meta file's, or for a first start, whose meta
+//   file is not written yet, its dispatch's (`dispatches.rs`, 451 T53) - the feature it names ([`brief_feature`]); else the feature whose
+//   task-start names the line's task, a start older than [`STALE_START_S`] naming none (451 T53); else the feature the builder pool
+//   says holds the line's tree ([`pool_feature`], 451 T529); else the
+//   FALLBACK, `feature_of` (the session's environment, then feature.json), and the line is marked `"fallback": true` unless the session's environment declared that feature;
+// - the TASK: a `tick`, `task-start`, `decide` or `land` command's `T=` (`line`), or a `closing-checks` one's (451 T106); else, for an
+//   Agent call, the `T<n>` its own description names; else the agent's CORRECTION (451 T106, [`renumbered`]); else the `T<n>` the
+//   brief names; else, for an Agent call, its prompt's first line's (451 T07); else, for an agent's line, its builder's reading - its
+//   description's head, else its own prompt's first line, else its dispatching builder's (451 T161, `set_down_hooks::agent_builder`);
+//   else a page session's brief's (`L7R_PAGE_SESSION`, else the line's `session_id` listed in `page-sessions/index.txt`, 451 T167;
+//   `set_down_hooks::page_session_brief`); else, for the main session's own line
+//   alone - a gate tool's own row among them, a check's `Phase` line - the task the builder pool says holds the line's tree
+//   ([`pool_task`], 451 T332), else the task-start in force for the line's feature (D2's last entry, now of the line's own feature,
+//   not of feature.json's) - an agent's or page session's line naming no task carries none, never the clone's mark (451 T161).
+//
+// THE CORRECTION (451 T106): a builder the coordinator re-numbers keeps the task the correction names on every later line, its feature
+// still the brief's. What says it, earliest first - the night's 136 builders, measured 2026-11-21 (a Python read of the session
+// transcript, its subagents' transcripts and meta files, and the 451 log):
+// - the coordinator's `SendMessage` to the agent: T101's, "Your task is T101, not T100", came 20 s into its run, before every one of its
+//   writes (8 of its 230 lines, all reads, before it); a message NAMING another task is no correction - 40 of 108 messages to a briefed
+//   agent named one and one was - so only `T<new>, not T<old>` counts, `T<old>` the task the agent is filed under now ([`CORRECTION`]);
+// - the builder's own `make closing-checks`, `make decide` or `make task-start` `T=`: 1,113 of 1,695 Write and Edit lines came before
+//   a builder's first such call, and no builder ran `task-start`, so it files the lines after it - the backstop where a correction is
+//   worded otherwise.
+//
+// Earlier lines stay as filed: T101's 8 were reads, which neither land-alone's list nor the closing checks' split reads. Its handoff
+// file's name is no signal: `context_cap_hooks` names it from [`filed_at`](super::filed_at)'s task, the brief's until now.
+//
+// A fallback line's task is a guess when two features are worked at once (the coordinator's own calls), so it says so: a reader of the
+// task field (T07, T08, T14) can keep that time apart rather than book it to the task feature.json happened to name. The session's
+// environment (`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE` in the hook's own process) is the fallback's, not first: the hook's
+// environment is the whole Claude Code session's, shared by the main session and every builder it dispatches, so it cannot tell two
+// builders apart; a line's own word can.
 
 use std::cell::OnceCell;
 use std::collections::HashMap;
@@ -55,13 +55,13 @@ use super::{
 use crate::guards::set_down_hooks::{agent_builder, page_session_brief, page_session_listed};
 use crate::shape::strip_heredocs;
 
-/// How old a task start may be and still name a brief's bare task's feature (451 T53). WHY: `T47 plan review`, from a 451 T47 builder
-/// in a clone that never started 451's T47, was filed by 385's T47 start of 2026-10-18 - 23 lines, three spec-fidelity rounds, in
-/// 385's log on 2026-11-21 (observed 2026-11-21, method: `make events-refile DRY=1`'s lines left, joined to their meta files). GUESS knob:
-/// 72 h. Of 571 task-only briefs in the clone's logs, the start their log's feature made of that task was p50 0.3 h, p90 1.8 h old,
-/// 14 past 24 h, the longest of them 34.1 h (444's T16), and then 313, 618 and 799 h (7 agents), measured 2026-11-21 (each such
-/// subagent's first line against the clone's `task-starts.jsonl`); the bound keeps the 34 h one and drops the three weeks-old ones.
-/// PROCESS: `HOOK_EVENTS_LOGGED`
+// How old a task start may be and still name a brief's bare task's feature (451 T53). WHY: `T47 plan review`, from a 451 T47 builder
+// in a clone that never started 451's T47, was filed by 385's T47 start of 2026-10-18 - 23 lines, three spec-fidelity rounds, in
+// 385's log on 2026-11-21 (observed 2026-11-21, method: `make events-refile DRY=1`'s lines left, joined to their meta files). GUESS knob:
+// 72 h. Of 571 task-only briefs in the clone's logs, the start their log's feature made of that task was p50 0.3 h, p90 1.8 h old,
+// 14 past 24 h, the longest of them 34.1 h (444's T16), and then 313, 618 and 799 h (7 agents), measured 2026-11-21 (each such
+// subagent's first line against the clone's `task-starts.jsonl`); the bound keeps the 34 h one and drops the three weeks-old ones.
+// PROCESS: `HOOK_EVENTS_LOGGED`
 pub(super) const STALE_START_S: f64 = 72.0 * 3600.0;
 
 pattern!(FEATURE_ARG, r#"(?:^|\s)F=["']?([A-Za-z0-9][\w.-]*)"#);
@@ -75,16 +75,16 @@ pattern!(BARE_NUMBER, r"(?<![\w-])(\d+)(?![\w-])");
 // inputs). Its open side: a correction worded otherwise is filed by the builder's own closing step, from that call on
 pattern!(CORRECTION, r"\b(T\d+[a-z]?),?\s+\(?not\s+(T\d+[a-z]?)\b");
 
-/// The closing-step targets whose `T=` names the task a builder works on (451 T106): `make closing-checks`, `make decide`, `make
-/// task-start`.
+// The closing-step targets whose `T=` names the task a builder works on (451 T106): `make closing-checks`, `make decide`, `make
+// task-start`.
 const OWN_STEPS: [&str; 3] = ["closing-checks", "decide", "task-start"];
 
-/// The feature a dispatch's brief names (451 T26): the number before a task id, naming one feature directory; else a number standing
-/// alone that names one feature directory this clone has started a task of. WHY the second is held to started features: a brief's
-/// numbers are mostly counts and source ids - "Triage T09's 108 moved claims", "source-reader Qingshigao 122", "impl-drift on 154 owed
-/// claims" - and every one of those named an old feature's directory (observed 2026-11-20, method: the numbers of every subagent
-/// meta file's `description` under `~/.claude/projects` matched to `specs/<n>-*`; `make events-refile DRY=1` moved 545 lines to 008
-/// on "FR-008" before this rule).
+// The feature a dispatch's brief names (451 T26): the number before a task id, naming one feature directory; else a number standing
+// alone that names one feature directory this clone has started a task of. WHY the second is held to started features: a brief's
+// numbers are mostly counts and source ids - "Triage T09's 108 moved claims", "source-reader Qingshigao 122", "impl-drift on 154 owed
+// claims" - and every one of those named an old feature's directory (observed 2026-11-20, method: the numbers of every subagent
+// meta file's `description` under `~/.claude/projects` matched to `specs/<n>-*`; `make events-refile DRY=1` moved 545 lines to 008
+// on "FR-008" before this rule).
 pub fn brief_feature(
     brief: &str,
     named: &dyn Fn(&str) -> Option<String>,
@@ -106,21 +106,21 @@ pub fn brief_feature(
         })
 }
 
-/// Where a line goes: its feature (the log), its task, and whether the feature was only the fallback's.
+// Where a line goes: its feature (the log), its task, and whether the feature was only the fallback's.
 pub(super) struct Filed {
     pub feature: String,
     pub task: Option<String>,
     pub fallback: bool,
 }
 
-/// The `specs/` directory names, read at most once a line, and only when a word asks.
+// The `specs/` directory names, read at most once a line, and only when a word asks.
 struct Specs<'a> {
     root: &'a Path,
     names: OnceCell<Vec<String>>,
 }
 
 impl Specs<'_> {
-    /// The one feature directory `word` names: `specs/<word>` itself, else the single `specs/<word>-*`; None for none or several.
+    // The one feature directory `word` names: `specs/<word>` itself, else the single `specs/<word>-*`; None for none or several.
     fn named(&self, word: &str) -> Option<String> {
         let specs = self.root.join("specs");
         if specs.join(word).is_dir() {
@@ -144,10 +144,10 @@ impl Specs<'_> {
     }
 }
 
-/// The dispatch's briefs: an Agent call's own `description`; else, for a subagent's line, its meta file's `description`
-/// (`<transcript_path without .jsonl>/subagents/agent-<agent_id>.meta.json`, research R2; one read a line); else, for a first start,
-/// whose meta file is not written yet, the dispatches it may have come from (`dispatches.rs`, 451 T53). None where nothing is readable;
-/// several only for a start, which the caller takes where they agree.
+// The dispatch's briefs: an Agent call's own `description`; else, for a subagent's line, its meta file's `description`
+// (`<transcript_path without .jsonl>/subagents/agent-<agent_id>.meta.json`, research R2; one read a line); else, for a first start,
+// whose meta file is not written yet, the dispatches it may have come from (`dispatches.rs`, 451 T53). None where nothing is readable;
+// several only for a start, which the caller takes where they agree.
 fn briefs(payload: &Value, events: &Path, now: &str) -> Vec<String> {
     if text_of(payload.get("tool_name")) == "Agent" {
         let own = text_of(payload.get("tool_input").and_then(|t| t.get("description")));
@@ -168,8 +168,8 @@ fn briefs(payload: &Value, events: &Path, now: &str) -> Vec<String> {
     Vec::new()
 }
 
-/// Agent `aid`'s meta file's `description`, in the session the payload's `transcript_path` names (research R2); None where none is
-/// readable.
+// Agent `aid`'s meta file's `description`, in the session the payload's `transcript_path` names (research R2); None where none is
+// readable.
 fn meta_brief(payload: &Value, aid: &str) -> Option<String> {
     let transcript = Some(text_of(payload.get("transcript_path"))).filter(|t| !t.is_empty())?;
     let session = transcript.strip_suffix(".jsonl").unwrap_or(&transcript);
@@ -179,16 +179,16 @@ fn meta_brief(payload: &Value, aid: &str) -> Option<String> {
         .map(|m| text_of(m.get("description")))
 }
 
-/// The (feature number, tasks) agent `aid` builds by its builder's reading - its description's head, else its own prompt's first line,
-/// else the builder that dispatched it (`set_down_hooks::agent_builder`, 449 T268's and 451 T157's reading) - in the session the
-/// payload's `transcript_path` names; None where none is readable (451 T161).
+// The (feature number, tasks) agent `aid` builds by its builder's reading - its description's head, else its own prompt's first line,
+// else the builder that dispatched it (`set_down_hooks::agent_builder`, 449 T268's and 451 T157's reading) - in the session the
+// payload's `transcript_path` names; None where none is readable (451 T161).
 fn builder_named(payload: &Value, aid: &str) -> Option<(String, Vec<String>)> {
     let transcript = Some(text_of(payload.get("transcript_path"))).filter(|t| !t.is_empty())?;
     let session = transcript.strip_suffix(".jsonl").unwrap_or(&transcript);
     agent_builder(&Path::new(session).join("subagents"), aid)
 }
 
-/// Whether `word` is a task id: `T`, digits, at most one lowercase letter (`T07`, `T7a`).
+// Whether `word` is a task id: `T`, digits, at most one lowercase letter (`T07`, `T7a`).
 pub(super) fn is_task(word: &str) -> bool {
     let Some(rest) = word.strip_prefix('T') else {
         return false;
@@ -199,8 +199,8 @@ pub(super) fn is_task(word: &str) -> bool {
         && digits.bytes().all(|b| b.is_ascii_digit())
 }
 
-/// The task a command's own closing step names: the `T=` of a command that runs [`OWN_STEPS`]' target, read outside its heredocs (451
-/// T106); None for any other command.
+// The task a command's own closing step names: the `T=` of a command that runs [`OWN_STEPS`]' target, read outside its heredocs (451
+// T106); None for any other command.
 fn own_step(command: &str) -> Option<String> {
     let steps = crate::make::invoked(command);
     if !steps.iter().any(|t| OWN_STEPS.contains(&t.as_str())) {
@@ -209,17 +209,17 @@ fn own_step(command: &str) -> Option<String> {
     first_group(&TASK, &strip_heredocs(command))
 }
 
-/// The task agent `aid`'s lines are filed under now, this line's own word aside: its correction, else its meta file's brief's `T<n>`.
+// The task agent `aid`'s lines are filed under now, this line's own word aside: its correction, else its meta file's brief's `T<n>`.
 fn current(events: &Path, payload: &Value, sid: &str, aid: &str) -> Option<String> {
     dispatches::corrected(events, sid, aid)
         .or_else(|| meta_brief(payload, aid).and_then(|b| first_group(&TASK_NAMED, &b)))
         .or_else(|| builder_named(payload, aid).and_then(|(_, tasks)| tasks.into_iter().next()))
 }
 
-/// The agent a payload re-numbers and its new task, which `dispatches::record` keeps for the agent's later lines (451 T106): the main
-/// session's delivered `SendMessage` to an agent whose summary or message reads `T<new>, not T<old>`, `T<old>` the agent's task now
-/// ([`CORRECTION`]); or a builder's own [`OWN_STEPS`] call naming a task neither its brief names nor it is filed under now. None for
-/// any other payload.
+// The agent a payload re-numbers and its new task, which `dispatches::record` keeps for the agent's later lines (451 T106): the main
+// session's delivered `SendMessage` to an agent whose summary or message reads `T<new>, not T<old>`, `T<old>` the agent's task now
+// ([`CORRECTION`]); or a builder's own [`OWN_STEPS`] call naming a task neither its brief names nor it is filed under now. None for
+// any other payload.
 pub(super) fn renumbered(payload: &Value, events: &Path) -> Option<(String, String)> {
     let field = |k: &str| text_of(payload.get(k));
     let input = |k: &str| text_of(payload.get("tool_input").and_then(|i| i.get(k)));
@@ -264,14 +264,14 @@ pub(super) fn renumbered(payload: &Value, events: &Path) -> Option<(String, Stri
     Some((aid, task))
 }
 
-/// The one value every brief gives, None for none or a disagreement.
+// The one value every brief gives, None for none or a disagreement.
 fn agreed(each: impl Iterator<Item = Option<String>>) -> Option<String> {
     let mut each = each.peekable();
     let first = each.peek()?.clone();
     each.all(|v| v == first).then_some(first).flatten()
 }
 
-/// An Agent call's prompt's first line, "" for any other call (a later line quotes other tasks).
+// An Agent call's prompt's first line, "" for any other call (a later line quotes other tasks).
 fn prompt_head(payload: &Value) -> &str {
     if payload.get("tool_name").and_then(Value::as_str) != Some("Agent") {
         return "";
@@ -284,13 +284,13 @@ fn prompt_head(payload: &Value) -> &str {
         .unwrap_or_default()
 }
 
-/// One task start: its feature, its task, its epoch seconds where its `utc` parses.
+// One task start: its feature, its task, its epoch seconds where its `utc` parses.
 pub type Start = (String, String, Option<f64>);
 
-/// The task starts made in the tree at `root`, in file order: a row naming another tree is another worktree's builder's (451 T254,
-/// the parallel trials of 2026-11-25: a line of one worktree was booked under the other's start), and a row naming none is from
-/// before rows named their tree, read as before. A line that does not parse is skipped, a missing file is none. The one reader of
-/// `task-starts.jsonl` the writer and `make events-refile` share (451 T56), with [`in_force`] and [`started`].
+// The task starts made in the tree at `root`, in file order: a row naming another tree is another worktree's builder's (451 T254,
+// the parallel trials of 2026-11-25: a line of one worktree was booked under the other's start), and a row naming none is from
+// before rows named their tree, read as before. A line that does not parse is skipped, a missing file is none. The one reader of
+// `task-starts.jsonl` the writer and `make events-refile` share (451 T56), with [`in_force`] and [`started`].
 #[must_use]
 pub fn starts(root: &Path) -> Vec<Start> {
     starts_where(root, &|e: &Value| {
@@ -300,8 +300,8 @@ pub fn starts(root: &Path) -> Vec<Start> {
     })
 }
 
-/// Every task start of the clone, whichever tree made it: `make events-refile`'s reading, kept as it was before T254 (a re-file by
-/// each line's own tree is not built here; the writer files a line by its tree as it is written).
+// Every task start of the clone, whichever tree made it: `make events-refile`'s reading, kept as it was before T254 (a re-file by
+// each line's own tree is not built here; the writer files a line by its tree as it is written).
 #[must_use]
 pub fn every_start(root: &Path) -> Vec<Start> {
     starts_where(root, &|_: &Value| true)
@@ -321,7 +321,7 @@ fn starts_where(root: &Path, keep: &dyn Fn(&Value) -> bool) -> Vec<Start> {
         .collect()
 }
 
-/// The task in force for `feature`: its last start.
+// The task in force for `feature`: its last start.
 #[must_use]
 pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
     starts
@@ -331,21 +331,21 @@ pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
         .map(|(_, t, _)| t.clone())
 }
 
-/// The task the builder pool says holds the tree at `root` for `feature` (451 T332, T344): the first task of the registry's entry
-/// for this tree (`builder_pool`, `<git common dir>/builder-pool.json`), where its feature - `make builder-tree`'s key, the
-/// feature's number, or its directory's name - is the line's; None for a tree the pool does not list, a free one, and one held
-/// for another feature or for none, which leave the start in force to answer as before. (Since 451 T529 a line no word files is
-/// filed under the holder's feature, [`pool_feature`], so "another feature" is only a line whose own word named one.) A start the tree's builder made AFTER
-/// the handout (`since`) is its own later word and names the task instead - a bundle's member, `make task-start T=<b>` in a tree
-/// held for `a,b`; a start with no time is not one, and a handout whose time does not read is older than every timed start.
-/// WHY the pool and not the start log alone: a handout moves no start, and a builder that never runs `make task-start` (a
-/// measuring one; under two tiers, most) leaves the tree's last one in force - all 179 `Phase` lines of T315's check runs in
-/// `diagram-backlog-t269` carried T285, five handouts old, observed 2026-11-26 (method: the 451 log's `Phase` lines of that tree
-/// from 20:07 UTC counted by their task field, against `builder-pool.log`), so `make task-time` booked five tasks' build and
-/// test seconds to one. WHY read here and not written by the handout as a start: the start log has other readers a start nobody
-/// made would tell wrong - the landing's "was it started" (`land/ready.rs`), the stall check's (`set_down_hooks/stalls.rs`), the
-/// time breakdown's first start of a task (`measure/task_time.rs`) - and its undo at release (`marks::live_starts`) would erase
-/// the builder's own earlier starts of the task. One small file read a line that reaches this link.
+// The task the builder pool says holds the tree at `root` for `feature` (451 T332, T344): the first task of the registry's entry
+// for this tree (`builder_pool`, `<git common dir>/builder-pool.json`), where its feature - `make builder-tree`'s key, the
+// feature's number, or its directory's name - is the line's; None for a tree the pool does not list, a free one, and one held
+// for another feature or for none, which leave the start in force to answer as before. (Since 451 T529 a line no word files is
+// filed under the holder's feature, [`pool_feature`], so "another feature" is only a line whose own word named one.) A start the tree's builder made AFTER
+// the handout (`since`) is its own later word and names the task instead - a bundle's member, `make task-start T=<b>` in a tree
+// held for `a,b`; a start with no time is not one, and a handout whose time does not read is older than every timed start.
+// WHY the pool and not the start log alone: a handout moves no start, and a builder that never runs `make task-start` (a
+// measuring one; under two tiers, most) leaves the tree's last one in force - all 179 `Phase` lines of T315's check runs in
+// `diagram-backlog-t269` carried T285, five handouts old, observed 2026-11-26 (method: the 451 log's `Phase` lines of that tree
+// from 20:07 UTC counted by their task field, against `builder-pool.log`), so `make task-time` booked five tasks' build and
+// test seconds to one. WHY read here and not written by the handout as a start: the start log has other readers a start nobody
+// made would tell wrong - the landing's "was it started" (`land/ready.rs`), the stall check's (`set_down_hooks/stalls.rs`), the
+// time breakdown's first start of a task (`measure/task_time.rs`) - and its undo at release (`marks::live_starts`) would erase
+// the builder's own earlier starts of the task. One small file read a line that reaches this link.
 fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
     let held = crate::builder_pool::read(&common_git_dir(root))
         .into_iter()
@@ -361,14 +361,14 @@ fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
         .or_else(|| held.tasks.first().cloned())
 }
 
-/// The feature directory the builder pool says holds the tree at `root` (451 T529): its registry entry's feature, read as a word of
-/// the line's own ([`Specs::named`]); None for a tree the pool does not list, a free one, and a feature naming no one directory. Asked
-/// after every word the line carries and before the fallback, so [`pool_task`] then names the holder's task. WHY: the pool tree
-/// `diagram-backlog-b1` has no `.specify/feature.json`, so the fallback read no feature and the pool was never asked - 647 of its
-/// `Phase` lines of 2026-11-27, T417's builder-checks and rust-test runs among them, went to `_unassigned.jsonl` with no task; and
-/// `diagram-backlog-t269`, held for 461 T08, filed 6 lines in the 451 log under T285 by its stale `feature.json` (observed
-/// 2026-11-27, method: every log's `Phase` lines counted by clone, log, task and fallback). The holder beats the session's
-/// environment too: that is the whole session's, shared by every builder, where the registry names this tree's.
+// The feature directory the builder pool says holds the tree at `root` (451 T529): its registry entry's feature, read as a word of
+// the line's own ([`Specs::named`]); None for a tree the pool does not list, a free one, and a feature naming no one directory. Asked
+// after every word the line carries and before the fallback, so [`pool_task`] then names the holder's task. WHY: the pool tree
+// `diagram-backlog-b1` has no `.specify/feature.json`, so the fallback read no feature and the pool was never asked - 647 of its
+// `Phase` lines of 2026-11-27, T417's builder-checks and rust-test runs among them, went to `_unassigned.jsonl` with no task; and
+// `diagram-backlog-t269`, held for 461 T08, filed 6 lines in the 451 log under T285 by its stale `feature.json` (observed
+// 2026-11-27, method: every log's `Phase` lines counted by clone, log, task and fallback). The holder beats the session's
+// environment too: that is the whole session's, shared by every builder, where the registry names this tree's.
 fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
     crate::builder_pool::read(&common_git_dir(root))
         .into_iter()
@@ -377,9 +377,9 @@ fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
         .and_then(|t| specs.named(&t.feature))
 }
 
-/// The feature a task belongs to by the starts: the latest feature whose task in force it is, else the latest that started it at all -
-/// a start more than [`STALE_START_S`] before `now` counting for neither (a start or a `now` with no time is never stale). The re-file
-/// asks it with the starts made by a line's time and that time as `now`, so the two file a line alike (451 T56).
+// The feature a task belongs to by the starts: the latest feature whose task in force it is, else the latest that started it at all -
+// a start more than [`STALE_START_S`] before `now` counting for neither (a start or a `now` with no time is never stale). The re-file
+// asks it with the starts made by a line's time and that time as `now`, so the two file a line alike (451 T56).
 #[must_use]
 pub fn started(starts: &[Start], task: &str, now: Option<f64>) -> Option<String> {
     let mut last: HashMap<&str, &str> = HashMap::new();
@@ -403,10 +403,10 @@ pub fn started(starts: &[Start], task: &str, now: Option<f64>) -> Option<String>
         .map(|(f, _, _)| f.clone())
 }
 
-/// The page session a line is of (451 T167): its environment's `L7R_PAGE_SESSION`, else the line's own `session_id` where the clone's
-/// `page-sessions/index.txt` lists it; None for any other session. WHY: 449 T330's page sessions' lines were booked to the mark's T312
-/// and T328 (1,254 of 7e3b's lines, 141 of 2647's, 216 of f1d2's), observed 2026-11-23 (method: the 449 log's lines of the index's
-/// four T330 ids, counted by task) - the hook that wrote them predated T161's environment read; the session id is in every payload.
+// The page session a line is of (451 T167): its environment's `L7R_PAGE_SESSION`, else the line's own `session_id` where the clone's
+// `page-sessions/index.txt` lists it; None for any other session. WHY: 449 T330's page sessions' lines were booked to the mark's T312
+// and T328 (1,254 of 7e3b's lines, 141 of 2647's, 216 of f1d2's), observed 2026-11-23 (method: the 449 log's lines of the index's
+// four T330 ids, counted by task) - the hook that wrote them predated T161's environment read; the session id is in every payload.
 fn page_session(
     payload: &Value,
     root: &Path,
@@ -420,7 +420,7 @@ fn page_session(
         })
 }
 
-/// Does the hook's environment name the session's feature (`feature_of`'s first two sources)?
+// Does the hook's environment name the session's feature (`feature_of`'s first two sources)?
 fn declared(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let own = env("L7R_FEATURE_DIRECTORY").unwrap_or_default();
     let named = env("SPECIFY_FEATURE").unwrap_or_default();
@@ -429,8 +429,8 @@ fn declared(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
         || (!named.is_empty() && root.join("specs").join(named).is_dir())
 }
 
-/// Where the payload's line is filed at `now` (the line's `t`); `carried` is the task its own command names (`T=`), `named` the feature
-/// a gate tool names for its own line (451 T06: a landing's `F=`), read first, as a make command's `F=` is.
+// Where the payload's line is filed at `now` (the line's `t`); `carried` is the task its own command names (`T=`), `named` the feature
+// a gate tool names for its own line (451 T06: a landing's `F=`), read first, as a make command's `F=` is.
 pub(super) fn filed(
     payload: &Value,
     carried: Option<&str>,

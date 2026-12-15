@@ -1,7 +1,7 @@
-//! Taking a page apart: the assembly's inverse (`record/split.py`, feature 258; ported by feature 449 T144). A heading inside an HTML
-//! comment is not a section (`SOURCES.html` once held two whole `<h2>` groups in a comment), and a heading is recognized wherever it stands
-//! on its line. Offsets here are BYTE offsets into the text, where the Python's were characters; a message that names one names the
-//! character offset, as the Python's did.
+// Taking a page apart: the assembly's inverse (`record/split.py`, feature 258; ported by feature 449 T144). A heading inside an HTML
+// comment is not a section (`SOURCES.html` once held two whole `<h2>` groups in a comment), and a heading is recognized wherever it stands
+// on its line. Offsets here are BYTE offsets into the text, where the Python's were characters; a message that names one names the
+// character offset, as the Python's did.
 
 use std::sync::LazyLock;
 
@@ -12,19 +12,19 @@ use crate::{re, Error, Result};
 
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r#"id="([^"]*)""#));
-/// What closes every page of the record: the closing tags, with the pointer to its citations page before them where there is one.
+// What closes every page of the record: the closing tags, with the pointer to its citations page before them where there is one.
 const CLOSE: &str = "\n</main>\n</body>\n</html>";
 const CITATIONS: &str = "\n<section class=\"citations\">";
 const SECTION_END: &str = "</section>";
 
-/// One entry inside a section - a registry source: its heading and its body, verbatim.
+// One entry inside a section - a registry source: its heading and its body, verbatim.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub id: String,
     pub text: String,
 }
 
-/// One section of a page: its heading and everything to the next section, except what its entries hold.
+// One section of a page: its heading and everything to the next section, except what its entries hold.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Section {
     pub id: String,
@@ -32,7 +32,7 @@ pub struct Section {
     pub entries: Vec<Entry>,
 }
 
-/// A page taken apart: assembly is `front`, the sections in order, `tail`.
+// A page taken apart: assembly is `front`, the sections in order, `tail`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page {
     pub front: String,
@@ -40,7 +40,7 @@ pub struct Page {
     pub tail: String,
 }
 
-/// The [start, end) of every HTML comment.
+// The [start, end) of every HTML comment.
 #[must_use]
 pub fn comments(html: &str) -> Vec<(usize, usize)> {
     COMMENT
@@ -50,7 +50,7 @@ pub fn comments(html: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-/// Is the byte at `at` the start of a word character, as `re`'s `\b` reads one?
+// Is the byte at `at` the start of a word character, as `re`'s `\b` reads one?
 fn word_at(html: &str, at: usize) -> bool {
     html[at..]
         .chars()
@@ -58,8 +58,8 @@ fn word_at(html: &str, at: usize) -> bool {
         .is_some_and(|c| c.is_alphanumeric() || c == '_')
 }
 
-/// Where every `<hN` that opens a real section starts: not one inside a comment, wherever it sits on its line. By bisection over the
-/// comments' starts (feature 383: comments never overlap, so only the last to open at or before a heading can hide it).
+// Where every `<hN` that opens a real section starts: not one inside a comment, wherever it sits on its line. By bisection over the
+// comments' starts (feature 383: comments never overlap, so only the last to open at or before a heading can hide it).
 #[must_use]
 pub fn headings(html: &str, level: usize) -> Vec<usize> {
     let hidden = comments(html);
@@ -75,10 +75,10 @@ pub fn headings(html: &str, level: usize) -> Vec<usize> {
         .collect()
 }
 
-/// The id of the heading opening at `at`; a heading without one is refused, never given a made-up name.
-///
-/// # Errors
-/// No `>` closes the tag (Python's `str.index`), or the tag carries no id.
+// The id of the heading opening at `at`; a heading without one is refused, never given a made-up name.
+//
+// # Errors
+// No `>` closes the tag (Python's `str.index`), or the tag carries no id.
 pub fn heading_id(html: &str, at: usize) -> Result<String> {
     let tag_end = html[at..]
         .find('>')
@@ -97,11 +97,11 @@ pub fn heading_id(html: &str, at: usize) -> Result<String> {
     ))
 }
 
-/// Take a page apart into front, sections and tail; `entry_level` the heading level whose occurrences inside a section are entries of
-/// their own (3 for the registry), passed rather than guessed.
-///
-/// # Errors
-/// A page that does not end as every page of the record ends, or a heading with no id.
+// Take a page apart into front, sections and tail; `entry_level` the heading level whose occurrences inside a section are entries of
+// their own (3 for the registry), passed rather than guessed.
+//
+// # Errors
+// A page that does not end as every page of the record ends, or a heading with no id.
 pub fn split(html: &str, entry_level: Option<usize>, level: usize) -> Result<Page> {
     let tail_at = tail_start(html)?;
     let opens: Vec<usize> = headings(html, level)
@@ -153,9 +153,9 @@ fn section(html: &str, start: usize, stop: usize, entry_level: Option<usize>) ->
     })
 }
 
-/// Where the closing run begins (`_TAIL.search`, its `$` matching at the end or before a final newline): the closing tags, ended by at
-/// most two newlines, and before them the citations pointer opened at the earliest place a `</section>` just before the tags can close.
-/// Refused rather than guessed.
+// Where the closing run begins (`_TAIL.search`, its `$` matching at the end or before a final newline): the closing tags, ended by at
+// most two newlines, and before them the citations pointer opened at the earliest place a `</section>` just before the tags can close.
+// Refused rather than guessed.
 fn tail_start(html: &str) -> Result<usize> {
     let refused = || {
         Error::new(

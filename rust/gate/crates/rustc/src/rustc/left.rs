@@ -1,30 +1,30 @@
-//! A TEST RUN LEAVES NO PROCESS BEHIND (feature 451 T363, found by T340): rust/guard's stand-in sessions left nine `sleep 5`
-//! processes a run, alive as long as each stand-in was, and nothing said so; T364 (`drain.rs`) names only a process that holds the
-//! run's output pipe. The leak pin (`leak_checked`) runs a crate's tests with a `TMPDIR` of the run's own, and every process the tests
-//! start inherits it, wherever it is reparented once its parent exits. So once the run is over, every process still alive whose
-//! environment holds exactly that `TMPDIR` is one the tests left: named, ended (SIGKILL), and the crate failed, as a file left in the
-//! directory fails it. WHY the environment, not a process group: `land`'s stop sends TERM to the process groups it holds
-//! (`land/stop.rs`), and a test run in a group of its own would escape that; a test process that clears its environment escapes this
-//! one, and none does. A zombie is ended already and is not named; the environment is read from `/proc/<pid>/environ` as it was at
-//! the process's exec.
+// A TEST RUN LEAVES NO PROCESS BEHIND (feature 451 T363, found by T340): rust/guard's stand-in sessions left nine `sleep 5`
+// processes a run, alive as long as each stand-in was, and nothing said so; T364 (`drain.rs`) names only a process that holds the
+// run's output pipe. The leak pin (`leak_checked`) runs a crate's tests with a `TMPDIR` of the run's own, and every process the tests
+// start inherits it, wherever it is reparented once its parent exits. So once the run is over, every process still alive whose
+// environment holds exactly that `TMPDIR` is one the tests left: named, ended (SIGKILL), and the crate failed, as a file left in the
+// directory fails it. WHY the environment, not a process group: `land`'s stop sends TERM to the process groups it holds
+// (`land/stop.rs`), and a test run in a group of its own would escape that; a test process that clears its environment escapes this
+// one, and none does. A zombie is ended already and is not named; the environment is read from `/proc/<pid>/environ` as it was at
+// the process's exec.
 
 use std::path::Path;
 use std::time::Duration;
 
 use super::alive::stat;
 
-/// How long a process found left gets to end on its own before it is named, read once more after: a GUESS knob. Slack for a child a
-/// test has signalled and not yet seen end on a loaded machine. WHY 1 s: a falsely red batch gate costs about ten minutes and an
-/// arbiter round, and the machine's load reached 37 on 2026-11-27, where 100 ms is thin; it is waited only where something was found,
-/// never on a clean run, so a real leak pays it and a clean run does not (451 T363, the coordinating session's call, 2026-11-27).
-/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
+// How long a process found left gets to end on its own before it is named, read once more after: a GUESS knob. Slack for a child a
+// test has signalled and not yet seen end on a loaded machine. WHY 1 s: a falsely red batch gate costs about ten minutes and an
+// arbiter round, and the machine's load reached 37 on 2026-11-27, where 100 ms is thin; it is waited only where something was found,
+// never on a clean run, so a real leak pays it and a clean run does not (451 T363, the coordinating session's call, 2026-11-27).
+// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 const GRACE: Duration = Duration::from_secs(1);
 
-/// SIGKILL: a process a test left is ended outright, since nothing of it is wanted.
+// SIGKILL: a process a test left is ended outright, since nothing of it is wanted.
 const SIGKILL: i32 = 9;
 
-/// Each process of `proc` but `me`, alive and not a zombie, whose environment holds `TMPDIR=<tmp>` exactly, as its pid and
-/// `pid N (its command line)`, in pid order.
+// Each process of `proc` but `me`, alive and not a zombie, whose environment holds `TMPDIR=<tmp>` exactly, as its pid and
+// `pid N (its command line)`, in pid order.
 pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
     let want = format!("TMPDIR={}", tmp.display());
     let mut found = Vec::new();
@@ -53,8 +53,8 @@ pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
     found
 }
 
-/// The processes the run with `TMPDIR` `tmp` left, named and ended: those found, and found again after `GRACE`.
-/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
+// The processes the run with `TMPDIR` `tmp` left, named and ended: those found, and found again after `GRACE`.
+// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 pub(super) fn ended(tmp: &Path) -> Vec<String> {
     let proc = Path::new("/proc");
     let me = std::process::id();

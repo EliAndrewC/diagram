@@ -1,11 +1,11 @@
-//! PROCESS: `NO_LOCAL_BRANCHES`
-//! `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, spec-kit
-//! work included (GM 2026-07-27). Isolation already comes from the session's own tree, so a branch is a second axis that buys nothing, and
-//! it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
-//! escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
-//! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
-//! while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]), and a handout's `task/` branch
-//! `make builder-tree`'s alone (463 T157: [`task`]).
+// PROCESS: `NO_LOCAL_BRANCHES`
+// `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, spec-kit
+// work included (GM 2026-07-27). Isolation already comes from the session's own tree, so a branch is a second axis that buys nothing, and
+// it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
+// escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
+// It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
+// while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]), and a handout's `task/` branch
+// `make builder-tree`'s alone (463 T157: [`task`]).
 // GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
 // GUARD_EDIT_OK: feature 464 T125 - fixing a guard that fired on correct work: a branch creation matched per simple command
 // GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an unescaped update-ref --stdin of an unreadable input judged as an escaped one
@@ -18,7 +18,7 @@ use crate::shared::session::Session;
 use crate::shared::state::field;
 use crate::shared::tree;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "no-branch-hooks",
     events: &["PreToolUse"],
@@ -26,14 +26,14 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The options that make a branch, by subcommand: `checkout`'s, then `switch`'s.
+// The options that make a branch, by subcommand: `checkout`'s, then `switch`'s.
 const CREATES: [(&str, &[&str]); 2] = [
     ("checkout", &["-b", "-B", "--branch"]),
     ("switch", &["-c", "-C", "--create", "--force-create"]),
 ];
 
-/// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`shared::tree::commands`), so a mover named
-/// inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
+// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`shared::tree::commands`), so a mover named
+// inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
 fn creates(cmd: &str) -> bool {
     tree::commands(cmd).into_iter().any(|seg| {
         let words: Vec<&str> = seg.split_whitespace().collect();
@@ -45,11 +45,11 @@ fn creates(cmd: &str) -> bool {
     })
 }
 
-/// The refusal (GM 2026-07-27; reworded for the develop branch layout and cut by message-check, 476 T11). What it no longer says:
-/// a branch once broke the stop-work procedure for a whole session - sync-with-main.sh pushed the local ref NAMED main instead of
-/// HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; spec-kit
-/// passes because common.sh's `get_current_branch()` returns `SPECIFY_FEATURE` ahead of git, so `check_feature_branch()` in
-/// setup-plan.sh / setup-tasks.sh passes with no branch, and its branch creation is off (.specify/extensions.yml, `before_specify`).
+// The refusal (GM 2026-07-27; reworded for the develop branch layout and cut by message-check, 476 T11). What it no longer says:
+// a branch once broke the stop-work procedure for a whole session - sync-with-main.sh pushed the local ref NAMED main instead of
+// HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; spec-kit
+// passes because common.sh's `get_current_branch()` returns `SPECIFY_FEATURE` ahead of git, so `check_feature_branch()` in
+// setup-plan.sh / setup-tasks.sh passes with no branch, and its branch creation is off (.specify/extensions.yml, `before_specify`).
 const REFUSAL: &str =
     "BLOCKED (no-branch): this project does not use feature branches; your tree (.worktrees/<role>)
 already isolates you.
@@ -148,8 +148,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(REFUSAL.to_owned())]
 }
 
-/// An escaped command's hand move of `staging` or `develop` that drops the ref's tip, refused unless `descent::TOKEN` escapes it
-/// too (464 T35): `NO_BRANCH_OK` excuses a hand move, never one that loses a hand-in.
+// An escaped command's hand move of `staging` or `develop` that drops the ref's tip, refused unless `descent::TOKEN` escapes it
+// too (464 T35): `NO_BRANCH_OK` excuses a hand move, never one that loses a hand-in.
 fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
     let standing = field(&event.input, "cwd");
     let hit = descent::rewind(cmd, if standing.is_empty() { "." } else { standing })?;
@@ -172,7 +172,7 @@ fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<A
     answer.map(Answer::Refuse)
 }
 
-/// A session's push to main from a staged clone (464 T61), refused unless `main_push::TOKEN` escapes it.
+// A session's push to main from a staged clone (464 T61), refused unless `main_push::TOKEN` escapes it.
 fn to_main(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
     let hit = main_push::hit(cmd, field(&event.input, "cwd"))?;
     let (verdict, detail, key, answer) = match escape_or_refuse(cmd, main_push::TOKEN) {

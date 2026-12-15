@@ -1,5 +1,5 @@
-//! The guards, one module each, in the fixed order `lib::guards` runs them (plan D2): each ported from its shell guard by its own
-//! task (feature 449 T006-T049), its suite replayed against `l7r-guard --only <guard>` before its shell is deleted (D3, D4).
+// The guards, one module each, in the fixed order `lib::guards` runs them (plan D2): each ported from its shell guard by its own
+// task (feature 449 T006-T049), its suite replayed against `l7r-guard --only <guard>` before its shell is deleted (D3, D4).
 
 pub mod agent_model_hooks;
 pub mod agent_prefix_hooks;
@@ -16,12 +16,12 @@ pub mod builder_confine_hooks;
 pub mod builder_pool_hooks;
 pub mod check_bundle_hooks;
 pub mod checks_hooks;
-/// Write an executable a test will run, the file written by a child process.
-///
-/// A thread that forks in another test copies every open descriptor until its child execs, so a
-/// script this process has just written can still be open for writing in that child and running
-/// it fails with "Text file busy". `install` holds the only descriptor that writes the file, and
-/// it has exited by the time this returns.
+// Write an executable a test will run, the file written by a child process.
+//
+// A thread that forks in another test copies every open descriptor until its child execs, so a
+// script this process has just written can still be open for writing in that child and running
+// it fails with "Text file busy". `install` holds the only descriptor that writes the file, and
+// it has exited by the time this returns.
 #[cfg(test)]
 pub(crate) fn write_executable(path: &std::path::Path, text: &str) {
     let draft = path.with_extension("draft");
@@ -35,8 +35,8 @@ pub(crate) fn write_executable(path: &std::path::Path, text: &str) {
     std::fs::remove_file(&draft).unwrap();
 }
 
-/// A real clone at `<base>/clone` and a linked worktree of it at `<base>/tree` (`git worktree add`, as a builder's pool tree is), both
-/// canonical (451 T441): the tree's `.git` is a FILE, so a guard that joins its state onto `<tree>/.git` loses it.
+// A real clone at `<base>/clone` and a linked worktree of it at `<base>/tree` (`git worktree add`, as a builder's pool tree is), both
+// canonical (451 T441): the tree's `.git` is a FILE, so a guard that joins its state onto `<tree>/.git` loses it.
 #[cfg(test)]
 pub(crate) fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path::PathBuf) {
     let (clone, tree) = (base.join("clone"), base.join("tree"));
@@ -80,9 +80,9 @@ pub(crate) fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, st
     (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
 }
 
-/// A hang pin's deadline (451 T103's form, T113): the test `name` (its path in this crate) run again as a child with `var` set, which
-/// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
-/// the deadline and fails its test, rather than holding the run.
+// A hang pin's deadline (451 T103's form, T113): the test `name` (its path in this crate) run again as a child with `var` set, which
+// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
+// the deadline and fails its test, rather than holding the run.
 #[cfg(test)]
 pub(crate) fn passes_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
     use std::time::{Duration, Instant};
@@ -106,8 +106,8 @@ pub(crate) fn passes_in_time(name: &str, var: &str, secs: u64) -> (bool, String)
     (done.is_some_and(|s| s.success()), said)
 }
 
-/// Every text of up to `most` of `pieces`, the empty text first: a differential test's inputs, a scan held to the pattern it replaced
-/// on each (451 T103's form, T113).
+// Every text of up to `most` of `pieces`, the empty text first: a differential test's inputs, a scan held to the pattern it replaced
+// on each (451 T103's form, T113).
 #[cfg(test)]
 pub(crate) fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
     let mut texts = vec![String::new()];

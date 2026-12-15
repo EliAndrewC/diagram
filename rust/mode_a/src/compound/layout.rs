@@ -1,11 +1,11 @@
-//! The buildings seated (derivation T208, "The algorithm"): the court spine and the gates' approaches filed first; then the buildings in
-//! tiers - the north and south rows, which own the corners, then the east and west columns, which flow below them, then the divider -
-//! within a tier the highest order and then the largest first, each by one span search along its wall's band from its row's first
-//! long-enough gap; a house's ell at one of its ends; the middle gate fixed once the office hall stands; and each door at its seat on
-//! its face, its mouth and step asked clear. Every rule is asked before a thing is placed; nothing is placed and then moved, and a
-//! building with no room on its wall is reported, never squeezed (the GM, 2026-10-12: room first).
-//!
-//! Research: the seating's plumbing - NONE: the layout's records, keys and box helpers; each rule claimed on the unit that asks it
+// The buildings seated (derivation T208, "The algorithm"): the court spine and the gates' approaches filed first; then the buildings in
+// tiers - the north and south rows, which own the corners, then the east and west columns, which flow below them, then the divider -
+// within a tier the highest order and then the largest first, each by one span search along its wall's band from its row's first
+// long-enough gap; a house's ell at one of its ends; the middle gate fixed once the office hall stands; and each door at its seat on
+// its face, its mouth and step asked clear. Every rule is asked before a thing is placed; nothing is placed and then moved, and a
+// building with no room on its wall is reported, never squeezed (the GM, 2026-10-12: room first).
+//
+// Research: the seating's plumbing - NONE: the layout's records, keys and box helpers; each rule claimed on the unit that asks it
 
 #![expect(
     clippy::many_single_char_names,
@@ -21,73 +21,73 @@ use super::span::{centered, insert, nearest, walk, Ask, Strip};
 use super::spec::{Building, Bx, Court, Face, Program, Wall};
 use crate::types::Band;
 
-/// Half the compound wall's thickness (feet).
-///
-/// Research: compound wall thickness - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the wall drawn 3 ft thick, centered on its line
+// Half the compound wall's thickness (feet).
+//
+// Research: compound wall thickness - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the wall drawn 3 ft thick, centered on its line
 pub const WALL_HALF: f64 = 1.5;
-/// Half the divider's thickness (feet).
-///
-/// Research:
-///     divider thickness - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the divider drawn 2 ft thick, inside the page's real thickness of a foot or two for the lighter plastered wall (the page names no divider)
+// Half the divider's thickness (feet).
+//
+// Research:
+//     divider thickness - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the divider drawn 2 ft thick, inside the page's real thickness of a foot or two for the lighter plastered wall (the page names no divider)
 pub const DIVIDER_HALF: f64 = 1.0;
-/// The ground every building keeps clear of a wall's face (feet).
-///
-/// Research: a foot or two clear of the wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a building stands a foot or two off the wall's face, its eaves nearly touching; 1.5 ft, the page's GUESS spacing
+// The ground every building keeps clear of a wall's face (feet).
+//
+// Research: a foot or two clear of the wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a building stands a foot or two off the wall's face, its eaves nearly touching; 1.5 ft, the page's GUESS spacing
 pub const CLEAR: f64 = 1.5;
-/// The fire gap between neighbors along a wall (feet).
-///
-/// Research: fire gap along a wall - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 6 ft, the low end of the page's 6-8 ft between wooden buildings and 6-10 ft at a kura, both guesses there; a knob
+// The fire gap between neighbors along a wall (feet).
+//
+// Research: fire gap along a wall - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 6 ft, the low end of the page's 6-8 ft between wooden buildings and 6-10 ft at a kura, both guesses there; a knob
 pub const FIRE_GAP: f64 = 6.0;
-/// The lane a granary's or stable's door opens on where it stands on the building's end along its row: a cart's width clear past the
-/// fire-water tub beside the door (feet), about 9.3.
-///
-/// Research: a cart's lane past a door's tub - GUESS: 0082's drawing page's cart lane (`ground::CART_FT`, a guess there) kept clear past the fire-water tub beside the door, the tub's standoff and breadth (`parts::TUB_OFF`, `parts::TUB_R`) this project's allowance, no page's: 6 + 0.73 + 2.53 ft, about 9.3 ft, wider than the 6-8 ft fire gap (449 T388: in a 6 ft fire gap the county example's stables' tub left a cart 2.7 ft)
+// The lane a granary's or stable's door opens on where it stands on the building's end along its row: a cart's width clear past the
+// fire-water tub beside the door (feet), about 9.3.
+//
+// Research: a cart's lane past a door's tub - GUESS: 0082's drawing page's cart lane (`ground::CART_FT`, a guess there) kept clear past the fire-water tub beside the door, the tub's standoff and breadth (`parts::TUB_OFF`, `parts::TUB_R`) this project's allowance, no page's: 6 + 0.73 + 2.53 ft, about 9.3 ft, wider than the 6-8 ft fire gap (449 T388: in a 6 ft fire gap the county example's stables' tub left a cart 2.7 ft)
 pub const CART_LANE: f64 =
     super::ground::CART_FT + super::parts::TUB_OFF + 2.0 * super::parts::TUB_R;
-/// A gate's held approach, inside the wall (feet).
-///
-/// Research: a gate's held approach - GUESS: 12 ft, about the passage's own scale (the derivation's assumption 6); nothing stands in a gateway (docs/guidance/maps/buildings.md checklist, itself a GUESS of the project)
+// A gate's held approach, inside the wall (feet).
+//
+// Research: a gate's held approach - GUESS: 12 ft, about the passage's own scale (the derivation's assumption 6); nothing stands in a gateway (docs/guidance/maps/buildings.md checklist, itself a GUESS of the project)
 pub const APPROACH: f64 = 12.0;
-/// A gate post's side (feet), drawn outside the passage.
-///
-/// Research: gate posts - CONVENTION: a gate's posts drawn outside its passage, each post's inner face on the passage, 2 ft along the wall and about 4.3 ft across it on the generated plans, past the wall's ink on both faces (0093's drawing page; 449 T349, T365)
+// A gate post's side (feet), drawn outside the passage.
+//
+// Research: gate posts - CONVENTION: a gate's posts drawn outside its passage, each post's inner face on the passage, 2 ft along the wall and about 4.3 ft across it on the generated plans, past the wall's ink on both faces (0093's drawing page; 449 T349, T365)
 pub const POST: f64 = 2.0;
-/// A door's width and depth (feet).
-///
-/// Research: a door's block - research/questions/0117-doorways-and-doors-to.drawing.html: a door's small block set wholly inside its building, its outer edge on the wall it opens through, drawn 6 ft wide (one ken) by about 1.3 ft, a map drawing convention
+// A door's width and depth (feet).
+//
+// Research: a door's block - research/questions/0117-doorways-and-doors-to.drawing.html: a door's small block set wholly inside its building, its outer edge on the wall it opens through, drawn 6 ft wide (one ken) by about 1.3 ft, a map drawing convention
 pub const DOOR: (f64, f64) = (6.0, 4.0 / 3.0);
-/// The step before a door, held clear (feet).
-///
-/// Research: a door's step held clear - GUESS: 3 ft before a door's mouth kept clear of every part, so no tub or well stands in a doorway; a knob
+// The step before a door, held clear (feet).
+//
+// Research: a door's step held clear - GUESS: 3 ft before a door's mouth kept clear of every part, so no tub or well stands in a doorway; a knob
 pub const DOOR_STEP: f64 = 3.0;
-/// A formal entrance's porch: its width along the face and its depth out from it (feet).
-///
-/// Research: the genkan's porch - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: about 12 by 9 ft, the one shikidai found measured (the Sayama jin'ya's council hall, 1775), its 2 ken one side and its 6 mats making the other about 9 ft (the page's reading and arithmetic); drawn along the face by 9 ft out, a GUESS: which side was width and which depth the page does not say
+// A formal entrance's porch: its width along the face and its depth out from it (feet).
+//
+// Research: the genkan's porch - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: about 12 by 9 ft, the one shikidai found measured (the Sayama jin'ya's council hall, 1775), its 2 ken one side and its 6 mats making the other about 9 ft (the page's reading and arithmetic); drawn along the face by 9 ft out, a GUESS: which side was width and which depth the page does not say
 pub const GENKAN: (f64, f64) = (12.0, 9.0);
 
-/// The ground a compound shrine holds past its far end along its wall for its tree: the tree's crown and its clearance off the hall
-/// (feet).
-///
-/// Research: compound shrine tree - GUESS research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html#shrine-tree: every compound shrine in a corner of its grounds beside one tree; its ground held as the shrine is seated, the crown's 20 ft and its 3.5 ft off the hall (the tree's GUESSES, `fixtures::TREE`)
+// The ground a compound shrine holds past its far end along its wall for its tree: the tree's crown and its clearance off the hall
+// (feet).
+//
+// Research: compound shrine tree - GUESS research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html#shrine-tree: every compound shrine in a corner of its grounds beside one tree; its ground held as the shrine is seated, the crown's 20 ft and its 3.5 ft off the hall (the tree's GUESSES, `fixtures::TREE`)
 pub const TREE_ROOM: f64 = 2.0 * super::fixtures::TREE.0 + super::fixtures::TREE.1;
 
-/// A door seated: its building, face, block and step.
+// A door seated: its building, face, block and step.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Door {
-    /// The building's index.
+    // The building's index.
     pub b: usize,
-    /// The face it opens through.
+    // The face it opens through.
     pub face: Face,
-    /// Its block, inside the building.
+    // Its block, inside the building.
     pub bx: Bx,
-    /// The step before it.
+    // The step before it.
     pub step: Bx,
-    /// A formal entrance's porch, built out from the face, the door at its outer edge; None for a plain door.
+    // A formal entrance's porch, built out from the face, the door at its outer edge; None for a plain door.
     pub porch: Option<Bx>,
 }
 
 impl Door {
-    /// The door's middle.
+    // The door's middle.
     #[must_use]
     pub fn mid(&self) -> (f64, f64) {
         (
@@ -97,28 +97,28 @@ impl Door {
     }
 }
 
-/// A wall's row: its seated intervals along the wall, grown by their fire gaps, and its deepest building.
+// A wall's row: its seated intervals along the wall, grown by their fire gaps, and its deepest building.
 type Row = (Vec<(f64, f64)>, f64);
 
-/// The seated layout: the grid, each building's box, the seat order, the doors, and the openings in the walls.
+// The seated layout: the grid, each building's box, the seat order, the doors, and the openings in the walls.
 pub struct Layout {
-    /// The grid every thing is filed in.
+    // The grid every thing is filed in.
     pub grid: Grid,
-    /// Each building's box, by its index in the program.
+    // Each building's box, by its index in the program.
     pub seats: Vec<Option<Bx>>,
-    /// The order the buildings were seated in.
+    // The order the buildings were seated in.
     pub order: Vec<usize>,
-    /// The doors.
+    // The doors.
     pub doors: Vec<Door>,
-    /// The middle gate's opening along the divider.
+    // The middle gate's opening along the divider.
     pub middle: Option<(f64, f64)>,
     rows: BTreeMap<(u8, u8), Row>,
 }
 
-/// The face a building's wall gives it to the court: the side away from the wall.
-///
-/// Research:
-///     a building faces its court - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a building backs onto its wall, so it faces away from it; the divider's two sides are the two courts of research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html
+// The face a building's wall gives it to the court: the side away from the wall.
+//
+// Research:
+//     a building faces its court - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a building backs onto its wall, so it faces away from it; the divider's two sides are the two courts of research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html
 #[must_use]
 pub fn court_face(b: &Building) -> Face {
     match b.wall {
@@ -130,19 +130,19 @@ pub fn court_face(b: &Building) -> Face {
     }
 }
 
-/// The wall's face a building backs.
-///
-/// Research:
-///     a building backs its wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: each building that backs onto the wall
+// The wall's face a building backs.
+//
+// Research:
+//     a building backs its wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: each building that backs onto the wall
 #[must_use]
 pub fn back_face(b: &Building) -> Face {
     court_face(b).opposite()
 }
 
-/// The court's range along an east or west wall (feet).
-///
-/// Research:
-///     each court a step clear of its walls - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a building a foot or two clear of the wall's face; the two courts either side of the divider, research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html
+// The court's range along an east or west wall (feet).
+//
+// Research:
+//     each court a step clear of its walls - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a building a foot or two clear of the wall's face; the two courts either side of the divider, research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html
 #[must_use]
 pub fn court_range(p: &Program, c: Court) -> (f64, f64) {
     match c {
@@ -151,10 +151,10 @@ pub fn court_range(p: &Program, c: Court) -> (f64, f64) {
     }
 }
 
-/// A building's band along its wall at `inset`, and its length along the band.
-///
-/// Research:
-///     a building against its wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: each building backs its wall or the divider a step clear of the face, the wall's own ground taken
+// A building's band along its wall at `inset`, and its length along the band.
+//
+// Research:
+//     a building against its wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: each building backs its wall or the divider a step clear of the face, the wall's own ground taken
 #[must_use]
 pub fn band(p: &Program, b: &Building, inset: f64) -> (Strip, f64) {
     let off = WALL_HALF + CLEAR + inset;
@@ -198,9 +198,9 @@ fn row_key(b: &Building) -> (u8, u8) {
     (c, w)
 }
 
-/// The tier a building is seated in: 0 the north and south rows, 1 the east and west columns, 2 the divider.
-///
-/// Research: perimeter-first tiers - GUESS: the north and south rows first (they own the corners), then the east and west columns flowing below them, then the divider hall; within a tier the highest order, then the largest, first; a rank-2 store after its wall's row (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
+// The tier a building is seated in: 0 the north and south rows, 1 the east and west columns, 2 the divider.
+//
+// Research: perimeter-first tiers - GUESS: the north and south rows first (they own the corners), then the east and west columns flowing below them, then the divider hall; within a tier the highest order, then the largest, first; a rank-2 store after its wall's row (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
 #[must_use]
 pub fn tier(b: &Building) -> (u8, u8) {
     let t = match b.wall {
@@ -211,10 +211,10 @@ pub fn tier(b: &Building) -> (u8, u8) {
     (t, b.rank)
 }
 
-/// The buildings' seat order: by tier and rank, then highest order, then largest; an ell after its host, not in a tier.
-///
-/// Research:
-///     perimeter-first tiers - GUESS: the seating order - the tier, then the highest order, then the largest, each ell straight after its host (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
+// The buildings' seat order: by tier and rank, then highest order, then largest; an ell after its host, not in a tier.
+//
+// Research:
+//     perimeter-first tiers - GUESS: the seating order - the tier, then the highest order, then the largest, each ell straight after its host (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
 #[must_use]
 pub fn seat_order(p: &Program) -> Vec<usize> {
     let mut idx: Vec<usize> = (0..p.buildings.len())
@@ -239,11 +239,11 @@ pub fn seat_order(p: &Program) -> Vec<usize> {
     out
 }
 
-/// The gap rule a building's search keeps: another building's fire gap along the wall (none across it, so a rear strip holds stores
-/// behind an inset house), a zone's and a gate's edge.
-///
-/// Research:
-///     the buildings seated - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: buildings a fire gap apart along a wall, none on the named grounds
+// The gap rule a building's search keeps: another building's fire gap along the wall (none across it, so a rear strip holds stores
+// behind an inset house), a zone's and a gate's edge.
+//
+// Research:
+//     the buildings seated - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: buildings a fire gap apart along a wall, none on the named grounds
 #[must_use]
 pub fn building_rule(e: &super::grid::Ent) -> Option<(f64, f64)> {
     match e.what {
@@ -260,11 +260,11 @@ fn refuse(message: String) -> Error {
 }
 
 impl Layout {
-    /// The spine and the gates filed, nothing seated.
-    ///
-    /// Research:
-    ///     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: the spine's grounds filed before any building, so no building takes them
-    ///     the walls' ground taken - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the wall's ink is its own ground, no part stands on it
+    // The spine and the gates filed, nothing seated.
+    //
+    // Research:
+    //     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: the spine's grounds filed before any building, so no building takes them
+    //     the walls' ground taken - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the wall's ink is its own ground, no part stands on it
     #[must_use]
     pub fn new(p: &Program) -> Self {
         let mut grid = Grid::new(p.w, p.h);
@@ -295,13 +295,13 @@ impl Layout {
         }
     }
 
-    /// Every building seated in its tier, the ells beside their hosts and the middle gate behind the office hall.
-    ///
-    /// # Errors
-    /// A building with no room on its wall, outside its size band, or an ell with no free end: the program is refused, nothing squeezed.
-    ///
-    /// Research:
-    ///     the divider's first building centered - GUESS: only the divider's first building takes the centered seat, the later ones the free span nearest the middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns, a value of the project's); the rest orchestration
+    // Every building seated in its tier, the ells beside their hosts and the middle gate behind the office hall.
+    //
+    // # Errors
+    // A building with no room on its wall, outside its size band, or an ell with no free end: the program is refused, nothing squeezed.
+    //
+    // Research:
+    //     the divider's first building centered - GUESS: only the divider's first building takes the centered seat, the later ones the free span nearest the middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns, a value of the project's); the rest orchestration
     pub fn seat_all(&mut self, p: &Program, bands: &[(String, Band)]) -> Result<(), Error> {
         self.spine_apart(p)?;
         let mut divider_first = true;
@@ -324,9 +324,9 @@ impl Layout {
         Ok(())
     }
 
-    /// Each ground of the spine asked of the grid: grounds may abut, never overlap.
-    ///
-    /// Research: named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open, each its own named ground
+    // Each ground of the spine asked of the grid: grounds may abut, never overlap.
+    //
+    // Research: named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open, each its own named ground
     fn spine_apart(&mut self, p: &Program) -> Result<(), Error> {
         for (i, z) in p.zones.iter().enumerate() {
             let hits = self.grid.query(z.bx, "compound_zone");
@@ -344,14 +344,14 @@ impl Layout {
         Ok(())
     }
 
-    /// Research:
-    ///     packed from the wall's low end - GUESS: a row or column seats each building at the first free span from its wall's low end, so the north and south rows own the corners (docs/guidance/maps/buildings.md, Composition, a value of the project's)
-    ///     the divider's first building centered - GUESS: centered in the free ground holding the wall's middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns)
-    ///     gatehouse beside the gate - research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the gatekeepers in a gatehouse of their own beside a one-bay gate, seated nearest the main gate, against its wall beside the gate or inside behind it as the sheet's `gatehouse site` knob rolls ([`GATEHOUSE_SITES`])
-    ///     the program's start - GUESS: a building the program starts at a point along its wall takes the free span nearest it, the derivation's start-end knob
-    ///     second rank - research/questions/0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html, research/questions/0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html: the rear rank holds stores, set behind its wall's rank-1 row by a fire gap; servants lodge on the street edge, never in a rear rank
-    ///     the shrine in its corner - research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html: a compound shrine in a corner of its grounds beside one tree, the tree's ground held past the shrine's far end
-    ///     a cart's lane past a door's tub - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: a granary or stable whose door is on an end along its row is seated with `CART_LANE` of ground on that end, each end a door is on (449 T397), held as it is seated, so a neighbor seated before or after it, or the wall or divider ending its row, stands a cart's width past the door's tub (449 T388)
+    // Research:
+    //     packed from the wall's low end - GUESS: a row or column seats each building at the first free span from its wall's low end, so the north and south rows own the corners (docs/guidance/maps/buildings.md, Composition, a value of the project's)
+    //     the divider's first building centered - GUESS: centered in the free ground holding the wall's middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns)
+    //     gatehouse beside the gate - research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the gatekeepers in a gatehouse of their own beside a one-bay gate, seated nearest the main gate, against its wall beside the gate or inside behind it as the sheet's `gatehouse site` knob rolls ([`GATEHOUSE_SITES`])
+    //     the program's start - GUESS: a building the program starts at a point along its wall takes the free span nearest it, the derivation's start-end knob
+    //     second rank - research/questions/0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html, research/questions/0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html: the rear rank holds stores, set behind its wall's rank-1 row by a fire gap; servants lodge on the street edge, never in a rear rank
+    //     the shrine in its corner - research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html: a compound shrine in a corner of its grounds beside one tree, the tree's ground held past the shrine's far end
+    //     a cart's lane past a door's tub - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: a granary or stable whose door is on an end along its row is seated with `CART_LANE` of ground on that end, each end a door is on (449 T397), held as it is seated, so a neighbor seated before or after it, or the wall or divider ending its row, stands a cart's width past the door's tub (449 T388)
     fn seat_one(&mut self, p: &Program, i: usize, divider_first: bool) -> Result<Bx, Error> {
         let b = &p.buildings[i];
         let key = row_key(b);
@@ -446,11 +446,11 @@ impl Layout {
         Ok(strip.bx(b0, b1, 0.0))
     }
 
-    /// The ell at one of its host's ends, the program's end or the one toward the middle of the wall first, one query each.
-    ///
-    /// Research:
-    ///     kitchen abuts the house - research/questions/0091-samurai-residences-and-their-rooms-buke-yashiki.html: the kitchen projects from one side of the house as an ell, no corridor, keeping its fire gap from every other building
-    ///     the ell's end toward the middle - GUESS: an ell tries its host's end toward the compound's middle first, where the program names no end
+    // The ell at one of its host's ends, the program's end or the one toward the middle of the wall first, one query each.
+    //
+    // Research:
+    //     kitchen abuts the house - research/questions/0091-samurai-residences-and-their-rooms-buke-yashiki.html: the kitchen projects from one side of the house as an ell, no corridor, keeping its fire gap from every other building
+    //     the ell's end toward the middle - GUESS: an ell tries its host's end toward the compound's middle first, where the program names no end
     fn seat_ell(&mut self, p: &Program, i: usize, host: &str) -> Result<Bx, Error> {
         let b = &p.buildings[i];
         // the host is seated: the seat order puts an ell straight after its host, and a host with no seat refused the program
@@ -497,11 +497,11 @@ impl Layout {
         )))
     }
 
-    /// The building's rules asked and the building filed: its size band and its court (its wall's band holds it to its wall; the coverage
-    /// band is the audit's to measure); its row where it touches the wall's face.
-    ///
-    /// Research:
-    ///     the buildings seated - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: each building held to its size band and kept in its court, its row grown by the fire gap
+    // The building's rules asked and the building filed: its size band and its court (its wall's band holds it to its wall; the coverage
+    // band is the audit's to measure); its row where it touches the wall's face.
+    //
+    // Research:
+    //     the buildings seated - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: each building held to its size band and kept in its court, its row grown by the fire gap
     fn keep(
         &mut self,
         p: &Program,
@@ -537,10 +537,10 @@ impl Layout {
         Ok(())
     }
 
-    /// The middle gate in the divider beside the office hall, at the first stretch whose approach on both sides stands clear, nearest the
-    /// hall's middle; its approach filed.
-    ///
-    /// Research: the middle gate beside the office hall - DEVIATION research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html#middle-gate-beside-hall: the docs seat the divider's gate behind the office hall (a GUESS: no page places a jin'ya's middle gate); the hall backs the divider with only the clear ground between, so the gate opens at the first stretch beside it whose approach is clear on both sides, the hall still the privacy baffle between the hearing court and the house
+    // The middle gate in the divider beside the office hall, at the first stretch whose approach on both sides stands clear, nearest the
+    // hall's middle; its approach filed.
+    //
+    // Research: the middle gate beside the office hall - DEVIATION research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html#middle-gate-beside-hall: the docs seat the divider's gate behind the office hall (a GUESS: no page places a jin'ya's middle gate); the hall backs the divider with only the clear ground between, so the gate opens at the first stretch beside it whose approach is clear on both sides, the hall still the privacy baffle between the hearing court and the house
     fn middle_gate(&mut self, p: &Program, hall: Bx) -> Result<(), Error> {
         let reach = DIVIDER_HALF + APPROACH;
         let rule = |e: &super::grid::Ent| match e.what {
@@ -573,15 +573,15 @@ impl Layout {
         Ok(())
     }
 
-    /// Every seated building's doors: the program's, or one to each dwelling at its middle, or one at the middle of its court face; each
-    /// door's step asked clear of every other building and door and filed.
-    ///
-    /// # Errors
-    /// A door whose step another building or door stands in.
-    ///
-    /// Research:
-    ///     a door at each dwelling's middle - GUESS: no page seats a dwelling's door along its face; each at its dwelling's middle (feature 449 T187)
-    ///     the default door on the court face - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: guest doors feed courts and service doors work space; a building the program gives no door opens at the middle of the face it turns to its court
+    // Every seated building's doors: the program's, or one to each dwelling at its middle, or one at the middle of its court face; each
+    // door's step asked clear of every other building and door and filed.
+    //
+    // # Errors
+    // A door whose step another building or door stands in.
+    //
+    // Research:
+    //     a door at each dwelling's middle - GUESS: no page seats a dwelling's door along its face; each at its dwelling's middle (feature 449 T187)
+    //     the default door on the court face - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: guest doors feed courts and service doors work space; a building the program gives no door opens at the middle of the face it turns to its court
     pub fn seat_doors(&mut self, p: &Program) -> Result<(), Error> {
         for &i in &self.order.clone() {
             let b = &p.buildings[i];
@@ -618,10 +618,10 @@ impl Layout {
     }
 }
 
-/// A gate's passage and held approach inside the wall, its posts included.
-///
-/// Research:
-///     a gate's held approach - GUESS: 12 ft held clear inside the wall across the passage and its posts (the derivation's assumption 6)
+// A gate's passage and held approach inside the wall, its posts included.
+//
+// Research:
+//     a gate's held approach - GUESS: 12 ft held clear inside the wall across the passage and its posts (the derivation's assumption 6)
 #[must_use]
 pub fn gate_approach(p: &Program, wall: Face, at: f64, width: f64) -> Bx {
     let (a0, a1) = (at - width / 2.0 - POST, at + width / 2.0 + POST);
@@ -642,17 +642,17 @@ fn grown(b: Bx, g: f64) -> Bx {
     (b.0 - g, b.1 - g, b.2 + g, b.3 + g)
 }
 
-/// Research:
-///     a building inside its walls - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a foot or two clear of the wall's face
+// Research:
+//     a building inside its walls - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: a foot or two clear of the wall's face
 fn inside(p: &Program, b: Bx) -> bool {
     let m = WALL_HALF + CLEAR - 1e-6;
     b.0 >= m && b.1 >= m && b.2 <= p.w - m && b.3 <= p.h - m
 }
 
-/// An ell's box at `end` of its host, flush with the host's wall-side edge.
-///
-/// Research:
-///     the ell flush with its host - GUESS: an ell's back flush with its host's back at the host's end; no page says how a kitchen ell lines up with its house
+// An ell's box at `end` of its host, flush with the host's wall-side edge.
+//
+// Research:
+//     the ell flush with its host - GUESS: an ell's back flush with its host's back at the host's end; no page says how a kitchen ell lines up with its house
 #[must_use]
 pub fn ell_box(hb: Bx, back: Face, end: Face, w: f64, h: f64) -> Bx {
     match (back, end) {
@@ -667,14 +667,14 @@ pub fn ell_box(hb: Bx, back: Face, end: Face, w: f64, h: f64) -> Bx {
     }
 }
 
-/// The two seats 0093 attests for a gatekeepers' house of its own: against the side of the gate, and inside, behind it.
-///
-/// Research: two seats of a gatehouse - research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the Kita-in guardroom now stands against the side of the temple's gate, but a plan of 1841 draws it inside, behind the gate - two attested forms, so a knob rolled from the sheet's seed (the root CLAUDE.md's research rule), never a choice (449 T398)
+// The two seats 0093 attests for a gatekeepers' house of its own: against the side of the gate, and inside, behind it.
+//
+// Research: two seats of a gatehouse - research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the Kita-in guardroom now stands against the side of the temple's gate, but a plan of 1841 draws it inside, behind the gate - two attested forms, so a knob rolled from the sheet's seed (the root CLAUDE.md's research rule), never a choice (449 T398)
 pub const GATEHOUSE_SITES: [&str; 2] = ["beside the gate", "behind the gate"];
 
-/// The sheet's gatehouse site, rolled from its seed: `random.Random(zlib.crc32(b"<sheet>:gatehouse site")).choice(GATEHOUSE_SITES)`.
-///
-/// Research: two seats of a gatehouse - CANON: the root CLAUDE.md's research rule (the GM's): several attested forms are a knob rolled from the map's seed, never a choice
+// The sheet's gatehouse site, rolled from its seed: `random.Random(zlib.crc32(b"<sheet>:gatehouse site")).choice(GATEHOUSE_SITES)`.
+//
+// Research: two seats of a gatehouse - CANON: the root CLAUDE.md's research rule (the GM's): several attested forms are a knob rolled from the map's seed, never a choice
 #[must_use]
 pub fn gatehouse_site(p: &Program) -> &'static str {
     let forms = GATEHOUSE_SITES.map(str::to_owned);
@@ -685,10 +685,10 @@ pub fn gatehouse_site(p: &Program) -> &'static str {
         .unwrap_or(GATEHOUSE_SITES[0])
 }
 
-/// A gatehouse's span inside, behind the gate: the free span nearest the gate's passage on either side of it, its end at a post's
-/// outer face or past it, so it stands beside the way in and never across it (east first on a tie).
-///
-/// Research: behind the gate - GUESS: 0093's plan of 1841 draws the guardroom inside, behind the gate, but the page gives no offset; set back past the gate's held approach (`APPROACH`), to one side of its passage, so the way in from the gate runs past its end, the algorithmically easier of the two sides taken by distance
+// A gatehouse's span inside, behind the gate: the free span nearest the gate's passage on either side of it, its end at a post's
+// outer face or past it, so it stands beside the way in and never across it (east first on a tie).
+//
+// Research: behind the gate - GUESS: 0093's plan of 1841 draws the guardroom inside, behind the gate, but the page gives no offset; set back past the gate's held approach (`APPROACH`), to one side of its passage, so the way in from the gate runs past its end, the algorithmically easier of the two sides taken by distance
 fn behind_gate(grid: &mut Grid, ask: &Ask, g: &super::spec::Gate) -> Option<f64> {
     let (a0, a1) = (g.at - g.width / 2.0 - POST, g.at + g.width / 2.0 + POST);
     let east = walk(grid, ask, &[], a1, 1.0);
@@ -699,11 +699,11 @@ fn behind_gate(grid: &mut Grid, ask: &Ask, g: &super::spec::Gate) -> Option<f64>
     }
 }
 
-/// The ground a building holds along its row past its fire gap for the lanes its doors open on, at its low and its high end: a granary
-/// or stable that takes a tub, a door on an end of the building along the row, so the door's tub stands in the gap between it and its
-/// neighbor - each end a door is on, so a building with doors on both ends holds a lane at both (449 T397).
-///
-/// Research: a cart's lane past a door's tub - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: the lane for the cart route's doors (`ground::CART_KINDS`), the cart's width past the tub (`CART_LANE`), at every end door; a door on the court or rear face opens on open ground and holds none
+// The ground a building holds along its row past its fire gap for the lanes its doors open on, at its low and its high end: a granary
+// or stable that takes a tub, a door on an end of the building along the row, so the door's tub stands in the gap between it and its
+// neighbor - each end a door is on, so a building with doors on both ends holds a lane at both (449 T397).
+//
+// Research: a cart's lane past a door's tub - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: the lane for the cart route's doors (`ground::CART_KINDS`), the cart's width past the tub (`CART_LANE`), at every end door; a door on the court or rear face opens on open ground and holds none
 fn door_lane(p: &Program, i: usize, along_x: bool) -> Option<(bool, bool)> {
     let b = &p.buildings[i];
     if !super::ground::CART_KINDS.contains(&b.kind.as_str()) || super::parts::tubs_owed(p, i) == 0 {
@@ -719,15 +719,15 @@ fn door_lane(p: &Program, i: usize, along_x: bool) -> Option<(bool, bool)> {
     (lo || hi).then_some((lo, hi))
 }
 
-/// The doors a building opens by: the program's, or none for an open shed, or one on a stable's gable into its passage, or one at each
-/// dwelling's middle on its court face, or one at its court face's middle.
-///
-/// Research:
-///     a stable entered at its gable - research/questions/0108-stables-umaya.html: the Shomei's three-bay warrior's stable, the most formal of its day, is gable-entered, and its earth passage (kusa-no-ma) runs the building's length before the stalls, the grooms' room across it - so a stable the program gives no door opens at a gable end into the passage, its door's middle at the passage's middle (449 T388: on its court face it opened into the grooms' room)
-///     which gable - GUESS: the record does not say which end a stable was entered at; the west gable (the north one where the court face runs north-south), the algorithmically easier route of the two, as the county example's stables kept theirs (feature 374 wave 128); a program names the other end by declaring the door (the round-trip test's east)
-///     an open shed doorless - CONVENTION: an open-sided workshop under a roof on posts is entered between its posts, so it is drawn with no door, as the hand sheet's cinnabar workshop is (ochiba-magistracy.svg; 449 T359)
-///     a door at each dwelling's middle - GUESS: no page seats a dwelling's door along its face (feature 449 T187); a building's one door at its face's middle
-///     the default door on the court face - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: guest doors feed courts and service doors work space; a building the program gives no door opens through the face toward its court
+// The doors a building opens by: the program's, or none for an open shed, or one on a stable's gable into its passage, or one at each
+// dwelling's middle on its court face, or one at its court face's middle.
+//
+// Research:
+//     a stable entered at its gable - research/questions/0108-stables-umaya.html: the Shomei's three-bay warrior's stable, the most formal of its day, is gable-entered, and its earth passage (kusa-no-ma) runs the building's length before the stalls, the grooms' room across it - so a stable the program gives no door opens at a gable end into the passage, its door's middle at the passage's middle (449 T388: on its court face it opened into the grooms' room)
+//     which gable - GUESS: the record does not say which end a stable was entered at; the west gable (the north one where the court face runs north-south), the algorithmically easier route of the two, as the county example's stables kept theirs (feature 374 wave 128); a program names the other end by declaring the door (the round-trip test's east)
+//     an open shed doorless - CONVENTION: an open-sided workshop under a roof on posts is entered between its posts, so it is drawn with no door, as the hand sheet's cinnabar workshop is (ochiba-magistracy.svg; 449 T359)
+//     a door at each dwelling's middle - GUESS: no page seats a dwelling's door along its face (feature 449 T187); a building's one door at its face's middle
+//     the default door on the court face - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: guest doors feed courts and service doors work space; a building the program gives no door opens through the face toward its court
 #[must_use]
 pub fn door_specs(b: &Building) -> Vec<super::spec::DoorSpec> {
     if !b.doors.is_empty() {
@@ -776,10 +776,10 @@ pub fn door_specs(b: &Building) -> Vec<super::spec::DoorSpec> {
         .collect()
 }
 
-/// A door's block and step on `face` of `bx`, its middle at `at` along the face, kept inside the face.
-///
-/// Research:
-///     a door's block - research/questions/0117-doorways-and-doors-to.drawing.html: a door's small block set wholly inside its building, its outer edge on the wall it opens through, 6 ft by about 1.3 ft
+// A door's block and step on `face` of `bx`, its middle at `at` along the face, kept inside the face.
+//
+// Research:
+//     a door's block - research/questions/0117-doorways-and-doors-to.drawing.html: a door's small block set wholly inside its building, its outer edge on the wall it opens through, 6 ft by about 1.3 ft
 #[must_use]
 pub fn door_at(b: usize, bx: Bx, face: Face, at: f64) -> Door {
     let (a0, a1) = if face.along_x() {
@@ -817,11 +817,11 @@ pub fn door_at(b: usize, bx: Bx, face: Face, at: f64) -> Door {
     }
 }
 
-/// A formal entrance on `face` of `bx`, its middle at `at` along the face: a porch of [`GENKAN`] built out from the face, and the door
-/// on the porch's outer edge, its step before it.
-///
-/// Research:
-///     the genkan built out from the face - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: in a warrior's house the projecting board floor where a palanquin was set down was the genkan, and a guest of rank stepped from the palanquin straight into the building, so the porch stands out from the hall and opens onto open ground
+// A formal entrance on `face` of `bx`, its middle at `at` along the face: a porch of [`GENKAN`] built out from the face, and the door
+// on the porch's outer edge, its step before it.
+//
+// Research:
+//     the genkan built out from the face - research/questions/0104-the-formal-entrance-and-a-guests-arrival-genkan.html: in a warrior's house the projecting board floor where a palanquin was set down was the genkan, and a guest of rank stepped from the palanquin straight into the building, so the porch stands out from the hall and opens onto open ground
 #[must_use]
 pub fn genkan_at(b: usize, bx: Bx, face: Face, at: f64) -> Door {
     let (a0, a1) = if face.along_x() {

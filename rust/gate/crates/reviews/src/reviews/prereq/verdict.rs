@@ -1,5 +1,5 @@
-//! `reviews prereq verdict`, a review check's last act (`make review-verdict`), split from `prereq.rs` at the 1,000-line bar
-//! (feature 451 T219): the findings file read, an `outside` finding with no named effect refused, the verdict recorded.
+// `reviews prereq verdict`, a review check's last act (`make review-verdict`), split from `prereq.rs` at the 1,000-line bar
+// (feature 451 T219): the findings file read, an `outside` finding with no named effect refused, the verdict recorded.
 
 use super::{
     py_path, read_json, reply, scoped, text_of, unit_gate_state, write_verdict, Parsed, Path,
@@ -70,9 +70,9 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed) -> Reply {
     )
 }
 
-/// The refusal of a findings file holding an `outside` finding that names no wrong outcome a reader of the map, the sheet or the page,
-/// or the user of a tool, would meet (feature 451 T219): a finding on a part the occasion did not change is a row to file only then; the rest are listed in
-/// the review's reply and dropped.
+// The refusal of a findings file holding an `outside` finding that names no wrong outcome a reader of the map, the sheet or the page,
+// or the user of a tool, would meet (feature 451 T219): a finding on a part the occasion did not change is a row to file only then; the rest are listed in
+// the review's reply and dropped.
 fn outside_without_effect(findings: &[Value]) -> Option<String> {
     let bare: Vec<String> = findings
         .iter()

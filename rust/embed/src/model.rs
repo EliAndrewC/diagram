@@ -1,9 +1,9 @@
-//! ONNX Runtime, as `fastembed`'s `OnnxModel` opened it (feature 449 T138; `fastembed/common/onnx_model.py`, 0.9.1): the CPU provider,
-//! `ORT_ENABLE_ALL`, intra- and inter-op threads both the thread count, the model's own inputs fed (`input_ids` always, `attention_mask`
-//! and `token_type_ids` - zeros - where it declares them), its first output read and each row's first token taken (`PoolingType.CLS`).
-//!
-//! The one part of the crate only the real model and runtime reach: `#[cfg(not(test))]`, its lines run by the kept end-to-end case in
-//! `tests/hooks/test-l7r-gate.3.sh` (the T146 pattern), the unit tests feeding [`crate::serve`] a stand-in [`crate::Network`].
+// ONNX Runtime, as `fastembed`'s `OnnxModel` opened it (feature 449 T138; `fastembed/common/onnx_model.py`, 0.9.1): the CPU provider,
+// `ORT_ENABLE_ALL`, intra- and inter-op threads both the thread count, the model's own inputs fed (`input_ids` always, `attention_mask`
+// and `token_type_ids` - zeros - where it declares them), its first output read and each row's first token taken (`PoolingType.CLS`).
+//
+// The one part of the crate only the real model and runtime reach: `#[cfg(not(test))]`, its lines run by the kept end-to-end case in
+// `tests/hooks/test-l7r-gate.3.sh` (the T146 pattern), the unit tests feeding [`crate::serve`] a stand-in [`crate::Network`].
 
 #[cfg(not(test))]
 use crate::{paths, Network, Options};
@@ -19,10 +19,10 @@ fn said(e: impl std::fmt::Display) -> String {
     format!("ONNX Runtime: {e}")
 }
 
-/// The model of `o` in the runtime of `o`.
-///
-/// # Errors
-/// No runtime library where `o` names it (the message names the installer), or the runtime refused the model.
+// The model of `o` in the runtime of `o`.
+//
+// # Errors
+// No runtime library where `o` names it (the message names the installer), or the runtime refused the model.
 #[cfg(not(test))]
 pub fn open(o: &Options) -> Result<Box<dyn Network>, String> {
     use ort::session::builder::GraphOptimizationLevel;

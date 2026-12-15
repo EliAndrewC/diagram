@@ -1,8 +1,8 @@
-//! The notes census's port (feature 449 T170): the block, its refusals on a manifest of the wrong shape, the command, and the typed
-//! counts - each expected value the deleted Python's on the same input (observed 2026-11-17, `notes_census.py` at HEAD run on each).
-//!
-//! Research:
-//!     the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The notes census's port (feature 449 T170): the block, its refusals on a manifest of the wrong shape, the command, and the typed
+// counts - each expected value the deleted Python's on the same input (observed 2026-11-17, `notes_census.py` at HEAD run on each).
+//
+// Research:
+//     the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use std::os::unix::fs::PermissionsExt as _;
 
@@ -134,8 +134,8 @@ fn a_manifest_of_the_wrong_shape_is_refused_in_the_python_s_words() {
     }
 }
 
-/// T171: an entrance board's line counts the households' ways out that pass it (feature 261 FR-015), not the farmhouses within 250 ft;
-/// a board of any other seat keeps the 250-ft count.
+// T171: an entrance board's line counts the households' ways out that pass it (feature 261 FR-015), not the farmhouses within 250 ft;
+// a board of any other seat keeps the 250-ft count.
 #[test]
 fn an_entrance_board_is_judged_by_the_ways_out_that_pass_it() {
     let lanes = json!([
@@ -369,7 +369,7 @@ fn a_typed_count_is_held_to_the_manifest_and_history_is_exempt() {
     );
 }
 
-/// A sheet drawing two tubs, a privy (its hatch beside it, of another fill) and a well, under a precinct.
+// A sheet drawing two tubs, a privy (its hatch beside it, of another fill) and a well, under a precinct.
 const SHEET: &str = r##"<svg><rect id="precinct" x="0" y="0" width="99" height="99" fill="#fff"/>
 <g fill="#8FB0C6"><circle cx="5" cy="5" r="2"/><circle cx="9" cy="5" r="2"/></g>
 <g data-kind="latrine"><rect x="1" y="1" width="4" height="4" fill="#7E726A"/><rect x="6" y="1" width="2" height="2" fill="#000"/></g>

@@ -1,4 +1,4 @@
-//! A MOOT REPAIR'S TASKS TICKED (468 T169): [`moot_ticked`], after `make builder-done ALREADY_BUILT=` answers a lane repair moot.
+// A MOOT REPAIR'S TASKS TICKED (468 T169): [`moot_ticked`], after `make builder-done ALREADY_BUILT=` answers a lane repair moot.
 
 use std::path::Path;
 
@@ -12,8 +12,8 @@ use super::super::followed;
 use super::super::staged::{self, HAND_IN_TRIES};
 use super::{onto_staging, ticked, Close, Onto};
 
-/// What [`moot_ticked`] adds to the moot's reply: said inside its parentheses, its end (`nothing owed`, or the tick owed), and a
-/// refusal put before its stderr.
+// What [`moot_ticked`] adds to the moot's reply: said inside its parentheses, its end (`nothing owed`, or the tick owed), and a
+// refusal put before its stderr.
 pub(super) struct Ticked {
     pub(super) said: String,
     pub(super) owed: String,
@@ -23,7 +23,7 @@ pub(super) struct Ticked {
 const NOTHING_OWED: &str = "nothing owed";
 
 impl Ticked {
-    /// Nothing said, nothing refused: only the reply's end.
+    // Nothing said, nothing refused: only the reply's end.
     fn quiet(owed: String) -> Self {
         Self {
             said: String::new(),
@@ -33,16 +33,16 @@ impl Ticked {
     }
 }
 
-/// THE MOOT REPAIR'S TASKS TICKED (468 T169; the 2026-12-05 case): r224 (463 T151) and r228 (463 T149,T153,T155) were answered moot
-/// here at ~05:08Z, their changes f41b970ba8 and 562ef8922f on origin/main (landed in lane-172 unreverted, their ticks refused), and
-/// their boxes stayed open - the moot only said "make tick now takes its tasks" - until the session ticked all four by hand. So where
-/// the moot line ([`moot_tasks`]) found every change on origin/main, its tasks still open at `staging`'s tip are ticked there as
-/// `make tick` ticks them, the note `why` (the feature's report written first where they are its last boxes, as a withdrawal's last
-/// boxes are), committed and swapped as a withdrawal is. A DECISION: a refused tick (the round arbiter's open fix of feature 379, a
-/// closing check) does not undo the moot - the moot is the lane's answer and stands - so the tree is put back and freed, the one line
-/// ending with the tick owed and the refusal said on stderr; the queue passes the tasks over as owed their tick
-/// (`builder_queue::policy::on_main`). A change found on `staging` alone, or a hand-in base off `staging`, ticks nothing here: its
-/// tasks are owed their landing, and the queue passes them over so (the same reader).
+// THE MOOT REPAIR'S TASKS TICKED (468 T169; the 2026-12-05 case): r224 (463 T151) and r228 (463 T149,T153,T155) were answered moot
+// here at ~05:08Z, their changes f41b970ba8 and 562ef8922f on origin/main (landed in lane-172 unreverted, their ticks refused), and
+// their boxes stayed open - the moot only said "make tick now takes its tasks" - until the session ticked all four by hand. So where
+// the moot line ([`moot_tasks`]) found every change on origin/main, its tasks still open at `staging`'s tip are ticked there as
+// `make tick` ticks them, the note `why` (the feature's report written first where they are its last boxes, as a withdrawal's last
+// boxes are), committed and swapped as a withdrawal is. A DECISION: a refused tick (the round arbiter's open fix of feature 379, a
+// closing check) does not undo the moot - the moot is the lane's answer and stands - so the tree is put back and freed, the one line
+// ending with the tick owed and the refusal said on stderr; the queue passes the tasks over as owed their tick
+// (`builder_queue::policy::on_main`). A change found on `staging` alone, or a hand-in base off `staging`, ticks nothing here: its
+// tasks are owed their landing, and the queue passes them over so (the same reader).
 pub(super) fn moot_ticked(
     f: &Found,
     knob: Base,
@@ -119,9 +119,9 @@ pub(super) fn moot_ticked(
     })
 }
 
-/// THE TASKS A MOOT LINE TICKS (468 T169): of the pool's log under `common`, the last `moot` line answering `repair` - where its
-/// evidence found every change on origin/main (none `on` staging; a `why` `main` entry's names no base, which is main's) - each
-/// hand-in's tasks of its changes (their `done` lines), each by its own feature (`lane_log::own`), once, in the log's order.
+// THE TASKS A MOOT LINE TICKS (468 T169): of the pool's log under `common`, the last `moot` line answering `repair` - where its
+// evidence found every change on origin/main (none `on` staging; a `why` `main` entry's names no base, which is main's) - each
+// hand-in's tasks of its changes (their `done` lines), each by its own feature (`lane_log::own`), once, in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
     let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let Some(line) = pool
@@ -158,7 +158,7 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// Whether `task`'s box is open in `feature`'s tasks.md in `tree`'s repository.
+// Whether `task`'s box is open in `feature`'s tasks.md in `tree`'s repository.
 fn open_at(tree: &Path, feature: &str, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     tick::spec_dir(&tick::repo_root(tree), feature)

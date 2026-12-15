@@ -1,6 +1,6 @@
-//! 477 T312: a builder that ends without its own `make builder-done` (a context-cap handoff, a killed run) leaves its reversal rows,
-//! which T278's sweep never reaches - its successor's `by` differs - so any builder's hand-in sweeps the rows whose author shows no
-//! life: neither the row nor the author's transcript written for [`crate::checks::arbiter::ENDED_S`].
+// 477 T312: a builder that ends without its own `make builder-done` (a context-cap handoff, a killed run) leaves its reversal rows,
+// which T278's sweep never reaches - its successor's `by` differs - so any builder's hand-in sweeps the rows whose author shows no
+// life: neither the row nor the author's transcript written for [`crate::checks::arbiter::ENDED_S`].
 
 use std::fs::File;
 use std::path::Path;
@@ -13,9 +13,9 @@ use super::clone;
 use crate::checks::arbiter::{owed, ENDED_S};
 use crate::checks::{common_dir, now, with_owed};
 
-/// RED FIRST: the hand-in of builder `b2` sweeps the old row of `b1`, whose transcript is gone, and of `b3`, whose transcript is
-/// stale; the old row of `b4`, whose transcript was written just now, a young row of `b5` with no transcript, and the session's
-/// own old row (no `by`) stay. With no `HOME` to look in, nothing but the builder's own row goes.
+// RED FIRST: the hand-in of builder `b2` sweeps the old row of `b1`, whose transcript is gone, and of `b3`, whose transcript is
+// stale; the old row of `b4`, whose transcript was written just now, a young row of `b5` with no transcript, and the session's
+// own old row (no `by`) stay. With no `HOME` to look in, nothing but the builder's own row goes.
 #[test]
 fn a_hand_in_sweeps_the_reversals_of_builders_that_ended() {
     let d = clone("reversal-ended");
@@ -79,8 +79,8 @@ fn none(_: &str) -> Option<String> {
     None
 }
 
-/// The sweep itself: a `projects` root that is no directory judges no one ended, and a row with no time of its own is as old as
-/// can be.
+// The sweep itself: a `projects` root that is no directory judges no one ended, and a row with no time of its own is as old as
+// can be.
 #[test]
 fn no_projects_root_sweeps_nothing_and_a_row_with_no_time_is_old() {
     let d = clone("reversal-ended-root");

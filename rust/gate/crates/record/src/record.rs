@@ -1,4 +1,4 @@
-//! The research record's small tools (feature 449 T79, from `canon.py`, `money_conversions.py` and `found.py`): `l7r-gate record ...`.
+// The research record's small tools (feature 449 T79, from `canon.py`, `money_conversions.py` and `found.py`): `l7r-gate record ...`.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -28,7 +28,7 @@ const CANON_WIDTH: usize = 400;
 const MONEY_SOURCE: &str = "/host-l7r-repo/gm-assistant/webapp/l7r/money/data/conversions.json";
 const MONEY_COPY: &str = "research/assets/money-conversions.json";
 
-/// The repository this runs in (`git rev-parse --show-toplevel`, "." outside one), as the record tools' root.
+// The repository this runs in (`git rev-parse --show-toplevel`, "." outside one), as the record tools' root.
 fn top_level() -> PathBuf {
     let done = crate::cohort::git(Path::new("."), &["rev-parse", "--show-toplevel"]).1;
     PathBuf::from(Some(done.trim()).filter(|t| !t.is_empty()).unwrap_or("."))
@@ -38,7 +38,7 @@ fn current_dir() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
-/// The canon: every markdown and text file under the setting directories, their CLAUDE.md files excepted, each root's in path order.
+// The canon: every markdown and text file under the setting directories, their CLAUDE.md files excepted, each root's in path order.
 fn canon_files(roots: &[PathBuf]) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for root in roots {
@@ -66,7 +66,7 @@ fn canon_files(roots: &[PathBuf]) -> Vec<PathBuf> {
     out
 }
 
-/// Every hit of each term, `file:line [heading] text`, in file order.
+// Every hit of each term, `file:line [heading] text`, in file order.
 fn canon_search(terms: &[String], files: &[PathBuf]) -> HashMap<String, Vec<String>> {
     let mut hits: HashMap<String, Vec<String>> =
         terms.iter().map(|t| (t.clone(), Vec::new())).collect();
@@ -102,7 +102,7 @@ fn canon_search(terms: &[String], files: &[PathBuf]) -> HashMap<String, Vec<Stri
     hits
 }
 
-/// `record canon "a|b|c"`: every term of a claim, in one pass over the GM's canon (feature 250 D16).
+// `record canon "a|b|c"`: every term of a claim, in one pass over the GM's canon (feature 250 D16).
 fn canon(args: &[String], roots: &[PathBuf]) -> Reply {
     let terms: Vec<String> = args
         .first()
@@ -137,7 +137,7 @@ fn canon(args: &[String], roots: &[PathBuf]) -> Reply {
     reply(out, String::new(), 0)
 }
 
-/// `record money-conversions [--check]`: the record's byte-for-byte copy of gm-assistant's money table (feature 413 FR-001).
+// `record money-conversions [--check]`: the record's byte-for-byte copy of gm-assistant's money table (feature 413 FR-001).
 fn money(args: &[String], source: &Path, root: &Path) -> Reply {
     let Ok(fresh) = std::fs::read(source) else {
         return reply(format!("money-conversions: gm-assistant's table is not here ({}) - nothing to compare; the record builds from {MONEY_COPY}\n", source.display()), String::new(), 0);
@@ -187,17 +187,17 @@ fn is_task(task: &str) -> bool {
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// The no-defect settlement's form, which each of its refusals prints (449 T269).
+// The no-defect settlement's form, which each of its refusals prints (449 T269).
 const NO_DEFECT_FORM: &str =
     "WHY=\"not a defect (constitution XIV): <the checker> ruled <the ruling the finding states>\"";
-/// A finding's own words that rule it no defect (449 T269: row 140's "so this is no defect and needs no fix").
+// A finding's own words that rule it no defect (449 T269: row 140's "so this is no defect and needs no fix").
 const RULED: [&str; 3] = ["no defect", "not a defect", "needs no fix"];
 
-/// Close the numbered rows (1-based, file order): filed as `task`, or settled with `why`, refusing a row already closed.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Close the numbered rows (1-based, file order): filed as `task`, or settled with `why`, refusing a row already closed.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn close_rows(
     rows: &mut [Value],
     numbers: &[usize],
@@ -293,7 +293,7 @@ fn found_list(rows: &[Value], path: &Path) -> String {
     out
 }
 
-/// `record found list|close --feature <dir> ...`: a feature's findings, each `open` until filed as a task or settled (feature 405 T29).
+// `record found list|close --feature <dir> ...`: a feature's findings, each `open` until filed as a task or settled (feature 405 T29).
 fn found(args: &[String]) -> Reply {
     let (verb, feature) = (
         args.first().map_or("", String::as_str),
@@ -364,7 +364,7 @@ fn found(args: &[String]) -> Reply {
     )
 }
 
-/// The record's site and its small tools (feature 449 T148): each the research crate's command, run in the repository `tree` from `cwd`.
+// The record's site and its small tools (feature 449 T148): each the research crate's command, run in the repository `tree` from `cwd`.
 fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
     use l7r_gate_research::tools;
     tools::reply(match verb {
@@ -388,7 +388,7 @@ fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
     })
 }
 
-/// `l7r-gate record canon | money-conversions | found ...`.
+// `l7r-gate record canon | money-conversions | found ...`.
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     match args.first().map(String::as_str) {

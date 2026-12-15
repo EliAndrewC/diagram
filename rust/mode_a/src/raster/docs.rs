@@ -1,9 +1,9 @@
-//! The documents a picture is rendered from (`raster.py`'s off-map rule and tiles, features 200, 326, 327; ported by feature 449 T150):
-//! a drawn string less every element, and every merged subpath, lying wholly outside the viewBox plus [`super::OFFMAP_MARGIN`] - invisible
-//! by construction, the viewBox clipping what is dropped - and a tile's text, its window as the viewBox and each classed line clipped to it.
-//! The parse and the judgment are two steps (feature 327): a picture parses a line once for all its tiles.
-//!
-//! Research: raster plumbing - NONE: what is cut is outside the window that clips it
+// The documents a picture is rendered from (`raster.py`'s off-map rule and tiles, features 200, 326, 327; ported by feature 449 T150):
+// a drawn string less every element, and every merged subpath, lying wholly outside the viewBox plus [`super::OFFMAP_MARGIN`] - invisible
+// by construction, the viewBox clipping what is dropped - and a tile's text, its window as the viewBox and each classed line clipped to it.
+// The parse and the judgment are two steps (feature 327): a picture parses a line once for all its tiles.
+//
+// Research: raster plumbing - NONE: what is cut is outside the window that clips it
 
 use std::sync::LazyLock;
 
@@ -18,12 +18,12 @@ use crate::py::fmt_g;
 static PATH: LazyLock<Regex> = LazyLock::new(|| py(r#"(<path [^>]*?d=")([^"]*)("[^>]*/>)"#));
 static SHAPE: LazyLock<Regex> =
     LazyLock::new(|| py(r"<(circle|ellipse|line|rect|polygon|polyline)\b([^>]*)/>"));
-/// The merge's own grammar (`page._sub`): a line `M x,y L x,y`, a disc `M x-r,y a r,r 0 1 0 2r,0 a ...`, matched whole.
+// The merge's own grammar (`page._sub`): a line `M x,y L x,y`, a disc `M x-r,y a r,r 0 1 0 2r,0 a ...`, matched whole.
 static MERGE_GRAMMAR: LazyLock<Regex> =
     LazyLock::new(|| py(r"\A(?:(M-?[\d.]+,-?[\d.]+(L-?[\d.]+,-?[\d.]+|a[^Mm]*))+)\z"));
 static SUBPATH: LazyLock<Regex> = LazyLock::new(|| py(r"[Mm][^Mm]*"));
 static VIEWBOX_ATTR: LazyLock<Regex> = LazyLock::new(|| py(r#"viewBox="[^"]*""#));
-/// The writer's own attribute order, read directly (feature 224); any other order falls to the general parse, with the same verdict.
+// The writer's own attribute order, read directly (feature 224); any other order falls to the general parse, with the same verdict.
 static FAST_CIRCLE: LazyLock<Regex> =
     LazyLock::new(|| py(r#"\A\s*cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="(-?[\d.]+)""#));
 static FAST_ELLIPSE: LazyLock<Regex> =
@@ -34,14 +34,14 @@ static FAST_RECT: LazyLock<Regex> = LazyLock::new(|| {
     py(r#"\A\s*x="(-?[\d.]+)" y="(-?[\d.]+)" width="(-?[\d.]+)" height="(-?[\d.]+)""#)
 });
 
-/// How `page.wrap` opens a classed string - the strings the page itself clips to its viewBox.
+// How `page.wrap` opens a classed string - the strings the page itself clips to its viewBox.
 const CLASSED_LINE: &str = "<g class=\"f ";
 
-/// A box: x min, x max, y min, y max.
+// A box: x min, x max, y min, y max.
 pub type Box4 = (f64, f64, f64, f64);
 
-/// One part of a prepared line: text kept whole, a shape with its box, or a merged path's opening, its subpaths with their boxes, and its
-/// closing.
+// One part of a prepared line: text kept whole, a shape with its box, or a merged path's opening, its subpaths with their boxes, and its
+// closing.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Part {
     Text(String),
@@ -49,7 +49,7 @@ pub enum Part {
     Path(String, Vec<(String, Box4)>, String),
 }
 
-/// A prepared document: each line, a classed one prepared.
+// A prepared document: each line, a classed one prepared.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Line {
     Plain(String),
@@ -71,10 +71,10 @@ fn fast(tag: &str) -> Option<&'static Regex> {
     })
 }
 
-/// The extent the off-map rule judges a shape by, or none for one it does not judge (kept whole) (`raster._shape_box`).
-///
-/// # Errors
-/// A figure of the writer's own order that `[\d.]+` took and the Python's `float()` refused (read outside its `try`).
+// The extent the off-map rule judges a shape by, or none for one it does not judge (kept whole) (`raster._shape_box`).
+//
+// # Errors
+// A figure of the writer's own order that `[\d.]+` took and the Python's `float()` refused (read outside its `try`).
 pub fn shape_box(tag: &str, body: &str) -> Result<Option<Box4>, Error> {
     if let Some(c) = fast(tag).and_then(|re| re.captures(body).ok().flatten()) {
         let g: Vec<f64> = (1..c.len())
@@ -142,10 +142,10 @@ pub fn shape_box(tag: &str, body: &str) -> Result<Option<Box4>, Error> {
     Ok(Some(bx(&xs, &ys)))
 }
 
-/// A merged subpath's box: its numbers in pairs, and an arc subpath's disc (it starts a radius left of its center).
-///
-/// # Errors
-/// An arc subpath with no number after its `a` (the Python's `IndexError`).
+// A merged subpath's box: its numbers in pairs, and an arc subpath's disc (it starts a radius left of its center).
+//
+// # Errors
+// An arc subpath with no number after its `a` (the Python's `IndexError`).
 pub fn subpath_box(sp: &str) -> Result<Box4, Error> {
     let nums = |t: &str| -> Vec<f64> {
         NUM.find_iter(t)
@@ -166,11 +166,11 @@ pub fn subpath_box(sp: &str) -> Result<Box4, Error> {
     Ok(bx(&xs, &ys))
 }
 
-/// One drawn string as the parts the off-map rule judges, each with its extent, parsed ONCE (`raster.prepare_offmap`): a string carrying a
-/// `transform` is one whole part, and so is a path outside the merge grammar and a shape the rule does not read.
-///
-/// # Errors
-/// [`shape_box`]'s or [`subpath_box`]'s.
+// One drawn string as the parts the off-map rule judges, each with its extent, parsed ONCE (`raster.prepare_offmap`): a string carrying a
+// `transform` is one whole part, and so is a path outside the merge grammar and a shape the rule does not read.
+//
+// # Errors
+// [`shape_box`]'s or [`subpath_box`]'s.
 pub fn prepare_offmap(s: &str) -> Result<Vec<Part>, Error> {
     if s.contains("transform=") {
         return Ok(vec![Part::Text(s.to_owned())]);
@@ -224,8 +224,8 @@ pub fn prepare_offmap(s: &str) -> Result<Vec<Part>, Error> {
     Ok(parts)
 }
 
-/// A prepared string less every part, and every merged subpath, wholly outside the viewBox plus the margin; a merged path none of whose
-/// subpaths stays is dropped whole (`raster.assemble_offmap`).
+// A prepared string less every part, and every merged subpath, wholly outside the viewBox plus the margin; a merged path none of whose
+// subpaths stays is dropped whole (`raster.assemble_offmap`).
 #[must_use]
 pub fn assemble_offmap(parts: &[Part], vb: Viewbox) -> String {
     let (x0, y0) = (vb.0 - OFFMAP_MARGIN, vb.1 - OFFMAP_MARGIN);
@@ -257,18 +257,18 @@ pub fn assemble_offmap(parts: &[Part], vb: Viewbox) -> String {
     out
 }
 
-/// One drawn string less what lies wholly outside the viewBox plus the margin (`raster.drop_offmap`).
-///
-/// # Errors
-/// [`prepare_offmap`]'s.
+// One drawn string less what lies wholly outside the viewBox plus the margin (`raster.drop_offmap`).
+//
+// # Errors
+// [`prepare_offmap`]'s.
 pub fn drop_offmap(s: &str, vb: Viewbox) -> Result<String, Error> {
     Ok(assemble_offmap(&prepare_offmap(s)?, vb))
 }
 
-/// The picture's text a line at a time, each classed line prepared once (`raster.prepare_doc`).
-///
-/// # Errors
-/// [`prepare_offmap`]'s.
+// The picture's text a line at a time, each classed line prepared once (`raster.prepare_doc`).
+//
+// # Errors
+// [`prepare_offmap`]'s.
 pub fn prepare_doc(svg_text: &str) -> Result<Vec<Line>, Error> {
     svg_text
         .split('\n')
@@ -282,8 +282,8 @@ pub fn prepare_doc(svg_text: &str) -> Result<Vec<Line>, Error> {
         .collect()
 }
 
-/// The page's text as one tile renders it (`raster.tile_doc`, feature 326): the tile's window as the viewBox, every classed line less what
-/// lies wholly outside it.
+// The page's text as one tile renders it (`raster.tile_doc`, feature 326): the tile's window as the viewBox, every classed line less what
+// lies wholly outside it.
 #[must_use]
 pub fn tile_doc(lines: &[Line], b: Viewbox) -> String {
     let text: Vec<String> = lines

@@ -1,39 +1,39 @@
-//! The research switch's one reader (feature 451 T244, the GM 2026-11-25: "I would like to essentially defer all of it until at least
-//! tomorrow"): `docs/settings/switches.json`'s `research` entry, `open` (the shipped rules: research runs when a decision needs it) or `deferred`
-//! (no search pass and no page session starts unasked; a physical task's boxes may be answered `deferred: UNRESEARCHED`). The guard, the
-//! tick and the switches tool (`l7r-gate switches`) all read it here, since the guard builds on no gate crate.
-//!
-//! A MISSING OR MALFORMED ENTRY READS `open`, with MALFORMED in its why: `open` is the state in which the research rules bind, as
-//! `clean` is the claims switch's, so a broken file never silently defers research.
-//!
-//! A RECORD MISSING FROM A TREE OF THIS PROJECT (477 T179, after T174) reads `open` too, but is no "never set": `missing` is set and
-//! `why` is [`crate::settings::missing`]'s sentence, for the guard to refuse a research start with (the GM may have deferred it) and
-//! `make switches` to show.
+// The research switch's one reader (feature 451 T244, the GM 2026-11-25: "I would like to essentially defer all of it until at least
+// tomorrow"): `docs/settings/switches.json`'s `research` entry, `open` (the shipped rules: research runs when a decision needs it) or `deferred`
+// (no search pass and no page session starts unasked; a physical task's boxes may be answered `deferred: UNRESEARCHED`). The guard, the
+// tick and the switches tool (`l7r-gate switches`) all read it here, since the guard builds on no gate crate.
+//
+// A MISSING OR MALFORMED ENTRY READS `open`, with MALFORMED in its why: `open` is the state in which the research rules bind, as
+// `clean` is the claims switch's, so a broken file never silently defers research.
+//
+// A RECORD MISSING FROM A TREE OF THIS PROJECT (477 T179, after T174) reads `open` too, but is no "never set": `missing` is set and
+// `why` is [`crate::settings::missing`]'s sentence, for the guard to refuse a research start with (the GM may have deferred it) and
+// `make switches` to show.
 
 use std::path::Path;
 
 use serde_json::Value;
 
-/// The file, relative to the repository's top.
+// The file, relative to the repository's top.
 pub const FILE: &str = "docs/settings/switches.json";
-/// The research axis' states, the default first.
+// The research axis' states, the default first.
 pub const RESEARCH_STATES: [&str; 2] = ["open", "deferred"];
-/// The answer a deferred research box carries on its own line (T244).
+// The answer a deferred research box carries on its own line (T244).
 pub const DEFERRED_ANSWER: &str = "deferred: UNRESEARCHED";
 
-/// The research axis as read: its state and, where thrown, why, by whom and when; `why` names a malformed entry.
+// The research axis as read: its state and, where thrown, why, by whom and when; `why` names a malformed entry.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Research {
     pub state: String,
     pub why: String,
     pub who: String,
     pub utc: String,
-    /// The record is missing from a tree of this project (477 T179): `why` says which file, where and from which build.
+    // The record is missing from a tree of this project (477 T179): `why` says which file, where and from which build.
     pub missing: bool,
 }
 
 impl Research {
-    /// Is research deferred?
+    // Is research deferred?
     #[must_use]
     pub fn deferred(&self) -> bool {
         self.state == "deferred"
@@ -52,7 +52,7 @@ fn text(raw: &Value, key: &str) -> String {
     raw[key].as_str().unwrap_or_default().to_owned()
 }
 
-/// The research axis of `data`, the file's parsed text (`None` where it did not parse).
+// The research axis of `data`, the file's parsed text (`None` where it did not parse).
 #[must_use]
 pub fn research_of(data: Option<&Value>) -> Research {
     let Some(data) = data.filter(|d| d.is_object()) else {
@@ -79,7 +79,7 @@ pub fn research_of(data: Option<&Value>) -> Research {
     }
 }
 
-/// The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
+// The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {
     if let Some(gone) = crate::settings::missing(root, FILE) {

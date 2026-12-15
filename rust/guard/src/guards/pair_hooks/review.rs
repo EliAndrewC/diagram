@@ -1,7 +1,7 @@
-//! PROCESS: `CHECKS_DECIDE_THEN_FREEZE`
-//!
-//! A review check's dispatch (`pair-hooks.sh`'s Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
-//! prerequisites met, under the round cap, and a green gate for the content it reviews - each refusal in the shell's words.
+// PROCESS: `CHECKS_DECIDE_THEN_FREEZE`
+//
+// A review check's dispatch (`pair-hooks.sh`'s Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
+// prerequisites met, under the round cap, and a green gate for the content it reviews - each refusal in the shell's words.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -27,7 +27,7 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     crate::shared::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/l7r-check/[^ `")]*"#).unwrap()
 });
 
-/// The first capture of `re` in `text`, or "".
+// The first capture of `re` in `text`, or "".
 fn quoted(re: &Regex, text: &str) -> String {
     re.captures(text)
         .ok()
@@ -37,7 +37,7 @@ fn quoted(re: &Regex, text: &str) -> String {
         .unwrap_or_default()
 }
 
-/// A prompt written to a temporary file, for the tools that read one (`--prompt-file`); removed when dropped.
+// A prompt written to a temporary file, for the tools that read one (`--prompt-file`); removed when dropped.
 struct PromptFile(std::path::PathBuf);
 
 impl PromptFile {
@@ -58,17 +58,17 @@ impl Drop for PromptFile {
     }
 }
 
-/// The units a tool named, one a line, as the shell's `tr '\n' ' '` read them.
+// The units a tool named, one a line, as the shell's `tr '\n' ' '` read them.
 fn words(text: &str) -> Vec<String> {
     text.split_whitespace().map(str::to_owned).collect()
 }
 
-/// The review units owed now (`l7r-gate reviews owed`).
+// The review units owed now (`l7r-gate reviews owed`).
 fn owed(cx: &Ctx) -> Vec<String> {
     words(&reviews(cx, &["owed", "--root", &cx.clone.to_string_lossy()]).out)
 }
 
-/// One agent asked for several units: refused, naming each unit's own prompt file (feature 248 D1, no escape).
+// One agent asked for several units: refused, naming each unit's own prompt file (feature 248 D1, no escape).
 fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
     let mut text = format!(
         "\n\x1b[1mBLOCKED: this {atype} asks for {} units in ONE agent - one unit per agent, all in this same message.\x1b[0m\n\
@@ -180,10 +180,10 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
     vec![Answer::Refuse(text)]
 }
 
-/// A review beside a RED paired gate is thrown away (the 449 arbiter's fix on round:building-review|building-review--county-magistracy-example@3):
-/// `reviews prereq verdict` records any verdict NOT-REVIEWABLE while `gate-state` reads red, so `PAIR_OK` - one-sided beside a gate
-/// that is running - lets no review go on a red one, unless `GATE_RED_OK="<why>"`. On 2026-11-22 two building-reviews dispatched with
-/// `PAIR_OK` and `REVIEW_PREREQ_OK` ran 687 s and 558 s on a red gate and were both recorded NOT-REVIEWABLE.
+// A review beside a RED paired gate is thrown away (the 449 arbiter's fix on round:building-review|building-review--county-magistracy-example@3):
+// `reviews prereq verdict` records any verdict NOT-REVIEWABLE while `gate-state` reads red, so `PAIR_OK` - one-sided beside a gate
+// that is running - lets no review go on a red one, unless `GATE_RED_OK="<why>"`. On 2026-11-22 two building-reviews dispatched with
+// `PAIR_OK` and `REVIEW_PREREQ_OK` ran 687 s and 558 s on a red gate and were both recorded NOT-REVIEWABLE.
 fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     if ptext.contains("GATE_RED_OK=") {
         let why = match reasoned(cx, atype, &GATE_RED_OK, "GATE_RED_OK", ptext, "gate-red") {
@@ -213,7 +213,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     )))
 }
 
-/// DECIDE FIRST (feature 375): a check's dispatch waits for the plan's decisions to be ruled, unless `DECIDE_OK="<reason>"`.
+// DECIDE FIRST (feature 375): a check's dispatch waits for the plan's decisions to be ruled, unless `DECIDE_OK="<reason>"`.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);
     if why.split_whitespace().count() >= 2 && why.chars().count() >= 8 {
@@ -236,7 +236,7 @@ fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     )))
 }
 
-/// The reason an `*_OK="<why>"` escape gives, refused when it is not two words and eight characters.
+// The reason an `*_OK="<why>"` escape gives, refused when it is not two words and eight characters.
 fn reasoned(
     cx: &Ctx,
     atype: &str,
@@ -255,7 +255,7 @@ fn reasoned(
     Ok(why)
 }
 
-/// A glyph unit goes out at its hour, with the others (feature 294), unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
+// A glyph unit goes out at its hour, with the others (feature 294), unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
 fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, Answer> {
     if atype != "glyph-check" || named.is_empty() {
         return Ok(false);
@@ -294,7 +294,7 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
     Ok(false)
 }
 
-/// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's (451 T164).
+// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's (451 T164).
 fn snap_gate(cx: &Ctx, unit: &str) -> String {
     let clone = cx.clone.to_string_lossy();
     let mut args = vec!["prereq", "gate-state", "--clone", &clone];
@@ -304,7 +304,7 @@ fn snap_gate(cx: &Ctx, unit: &str) -> String {
     reviews(cx, &args).out.trim().to_owned()
 }
 
-/// The round is not spent on unverified work (feature 240), unless `REVIEW_PREREQ_OK="<why>"`.
+// The round is not spent on unverified work (feature 240), unless `REVIEW_PREREQ_OK="<why>"`.
 fn prerequisites(
     cx: &Ctx,
     atype: &str,
@@ -379,8 +379,8 @@ fn prerequisites(
     )))
 }
 
-/// The prerequisites' refusal: each problem - the first few and the file holding them all (451 T170: a refusal's items reached a
-/// session at 1,870 characters, 2026-11-23) - and the escape.
+// The prerequisites' refusal: each problem - the first few and the file holding them all (451 T170: a refusal's items reached a
+// session at 1,870 characters, 2026-11-23) - and the escape.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     let items: Vec<String> = problems.lines().map(|l| format!("  - {l}")).collect();
@@ -392,7 +392,7 @@ pub(crate) fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> Str
     )
 }
 
-/// A review unit's sheet as it reads now (`l7r-gate reviews prereq content-key`), or "" where it has none.
+// A review unit's sheet as it reads now (`l7r-gate reviews prereq content-key`), or "" where it has none.
 fn unit_content_key(cx: &Ctx, unit: &str) -> String {
     let bare = unit.split_once('|').map_or(unit, |(_, b)| b);
     reviews(
@@ -411,7 +411,7 @@ fn unit_content_key(cx: &Ctx, unit: &str) -> String {
     .to_owned()
 }
 
-/// `(closed, ...)`, `(owed, ...)` or `(continue, )`: the round arbiter's check on a third round, in-process.
+// `(closed, ...)`, `(owed, ...)` or `(continue, )`: the round arbiter's check on a third round, in-process.
 fn arbiter_verdict(cx: &Ctx, unit: &str, n: usize) -> String {
     let (root, prefix) = (&cx.clone, format!("round:{unit}@"));
     let ck = if checks::arbiter::closed(root, &prefix, None).is_empty() {
@@ -442,7 +442,7 @@ fn arbiter_verdict(cx: &Ctx, unit: &str, n: usize) -> String {
     "continue\t".to_owned()
 }
 
-/// The round cap, two a feature (feature 294 FR-009), past which the round arbiter rules.
+// The round cap, two a feature (feature 294 FR-009), past which the round arbiter rules.
 fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> {
     if named.is_empty() || key.is_empty() {
         return None;
@@ -468,7 +468,7 @@ fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> 
     )))
 }
 
-/// Each dispatched unit recorded: its glyph hour, its dispatch (and whether the owed units went out in parallel), its round.
+// Each dispatched unit recorded: its glyph hour, its dispatch (and whether the owed units went out in parallel), its round.
 fn dispatched(cx: &Ctx, atype: &str, named: &[String], key: &str, glyph_escaped: bool) {
     if named.is_empty() || key.is_empty() {
         return;

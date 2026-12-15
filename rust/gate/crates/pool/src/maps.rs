@@ -1,28 +1,28 @@
-//! `make maps` (feature 449 T252; Constitution VI, "THERE IS ONE COMMAND, AND IT PICKS ITS OWN SCOPE", GM 2026-08-23, rebuilt on the
-//! GM's 2026-11-22 ruling "okay good, please proceed on that basis then"): the one self-scoping command over the Rust sweeps. It reads
-//! how the LAST run went from one record, `.git/maps-state.json`, and decides both the scope and the verbosity from it:
-//!
-//! - last run PASSED: every tier row's whole run, every failure reported together;
-//! - last run FAILED, or no last run: each row's reference map alone, drawn and judged, stopping at the FIRST problem; only when every
-//!   reference is clean does the same run widen to the whole of every row;
-//! - `SCOPE=reference` / `SCOPE=all` says what is meant; `TIER=<row>` runs that row alone.
-//!
-//! WHY (measured 2026-11-22, this tree, warm): a reference map costs about half a second (Inashiro's roll 0.4-0.7 s, one Mode A sheet's
-//! audit 0.09 s) where the whole run costs the cohort's 4.4-4.8 s and the Mode A crate's 315 tests about 25 s fresh (1.6 s where its
-//! last green result stands) - and each larger tier adds its own. The Python `make maps` (`mapcheck.py`) went with the Python engine
-//! (feature 444 T39), leaving two commands, `make map MAP=` and the pool sweep, which the clause forbids.
-//!
-//! THE TIER TABLE ([`TIERS`]): one row a tier, its pool folders and its named reference map; each larger tier (villages, towns,
-//! provincial cities) adds its row as it gains a live generator. A row's steps are the launcher's own commands
-//! (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine: drawing is `pool map` (the generation cache, `make map`'s), and
-//! judging is the engine's check - `mode-a sweep <map>` (one sheet through its tier's registered checks) and `hamlet --check <spec>`
-//! (the roll's refusals and the finished map's rules), since a draw judges no rule and a cached map runs nothing at all. A row's whole
-//! run draws every live map of its folders, the reference first, then judges the tier: the Mode A crate's tests and pool sweep
-//! (`rust test --crate rust/mode_a`, `make rust-test CRATE=rust/mode_a`'s), or every pool hamlet checked and the 48-seed cohort
-//! (`make cohort`'s). Widening re-runs the references inside the whole runs (a cached draw and a judge, about half a second a row),
-//! so a narrow run is always a prefix of a wide one.
-//!
-//! Research: plumbing - NONE: runs the tiers' existing draws and checks and records how the run went, deciding nothing about a place
+// `make maps` (feature 449 T252; Constitution VI, "THERE IS ONE COMMAND, AND IT PICKS ITS OWN SCOPE", GM 2026-08-23, rebuilt on the
+// GM's 2026-11-22 ruling "okay good, please proceed on that basis then"): the one self-scoping command over the Rust sweeps. It reads
+// how the LAST run went from one record, `.git/maps-state.json`, and decides both the scope and the verbosity from it:
+//
+// - last run PASSED: every tier row's whole run, every failure reported together;
+// - last run FAILED, or no last run: each row's reference map alone, drawn and judged, stopping at the FIRST problem; only when every
+//   reference is clean does the same run widen to the whole of every row;
+// - `SCOPE=reference` / `SCOPE=all` says what is meant; `TIER=<row>` runs that row alone.
+//
+// WHY (measured 2026-11-22, this tree, warm): a reference map costs about half a second (Inashiro's roll 0.4-0.7 s, one Mode A sheet's
+// audit 0.09 s) where the whole run costs the cohort's 4.4-4.8 s and the Mode A crate's 315 tests about 25 s fresh (1.6 s where its
+// last green result stands) - and each larger tier adds its own. The Python `make maps` (`mapcheck.py`) went with the Python engine
+// (feature 444 T39), leaving two commands, `make map MAP=` and the pool sweep, which the clause forbids.
+//
+// THE TIER TABLE ([`TIERS`]): one row a tier, its pool folders and its named reference map; each larger tier (villages, towns,
+// provincial cities) adds its row as it gains a live generator. A row's steps are the launcher's own commands
+// (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine: drawing is `pool map` (the generation cache, `make map`'s), and
+// judging is the engine's check - `mode-a sweep <map>` (one sheet through its tier's registered checks) and `hamlet --check <spec>`
+// (the roll's refusals and the finished map's rules), since a draw judges no rule and a cached map runs nothing at all. A row's whole
+// run draws every live map of its folders, the reference first, then judges the tier: the Mode A crate's tests and pool sweep
+// (`rust test --crate rust/mode_a`, `make rust-test CRATE=rust/mode_a`'s), or every pool hamlet checked and the 48-seed cohort
+// (`make cohort`'s). Widening re-runs the references inside the whole runs (a cached draw and a judge, about half a second a row),
+// so a narrow run is always a prefix of a wide one.
+//
+// Research: plumbing - NONE: runs the tiers' existing draws and checks and records how the run went, deciding nothing about a place
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -33,22 +33,22 @@ use serde_json::{json, Value};
 use crate::walk::{walk, Map, Walk};
 use crate::LIVE;
 
-/// The command's usage.
+// The command's usage.
 pub const USAGE: &str = "usage: pool maps [--scope auto|reference|all] [--tier <row>]  (make maps [SCOPE=reference|all] [TIER=<row>])\n";
 
-/// The record's file in the checkout's git directory.
+// The record's file in the checkout's git directory.
 const NAME: &str = "maps-state.json";
 
-/// How a row's maps are judged.
+// How a row's maps are judged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Judge {
-    /// `mode-a sweep <map>` for one sheet; the crate's tests and pool sweep for the tier.
+    // `mode-a sweep <map>` for one sheet; the crate's tests and pool sweep for the tier.
     ModeA,
-    /// `hamlet --check <spec>...` for the pool's hamlets; the cohort besides for the tier.
+    // `hamlet --check <spec>...` for the pool's hamlets; the cohort besides for the tier.
     Hamlet,
 }
 
-/// One tier row: its name, the pool folders it covers, its reference map, how it is judged.
+// One tier row: its name, the pool folders it covers, its reference map, how it is judged.
 #[derive(Clone, Copy, Debug)]
 pub struct Row {
     pub name: &'static str,
@@ -57,9 +57,9 @@ pub struct Row {
     pub judge: Judge,
 }
 
-/// THE TIER TABLE. The hamlet reference is Constitution VI's canonical hamlet, Inashiro. The Mode A reference is a GENERATED compound,
-/// `county-magistracy-example`, because the clause is about generator changes and a hand sheet does not move under one (chosen by the
-/// session for T252, 2026-11-22). Add a tier by adding its row and naming its reference deliberately, never alphabetically.
+// THE TIER TABLE. The hamlet reference is Constitution VI's canonical hamlet, Inashiro. The Mode A reference is a GENERATED compound,
+// `county-magistracy-example`, because the clause is about generator changes and a hand sheet does not move under one (chosen by the
+// session for T252, 2026-11-22). Add a tier by adding its row and naming its reference deliberately, never alphabetically.
 pub const TIERS: &[Row] = &[
     Row {
         name: "hamlets",
@@ -75,7 +75,7 @@ pub const TIERS: &[Row] = &[
     },
 ];
 
-/// What was asked for.
+// What was asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
     Auto,
@@ -83,12 +83,12 @@ pub enum Scope {
     All,
 }
 
-/// Runs a launcher command: whether it passed, and what it said.
+// Runs a launcher command: whether it passed, and what it said.
 pub trait Launch {
     fn run(&mut self, args: &[String]) -> (bool, String);
 }
 
-/// The launcher, `scripts/gates/l7r-gate.sh <words>` from the root, its stdout and stderr kept in that order.
+// The launcher, `scripts/gates/l7r-gate.sh <words>` from the root, its stdout and stderr kept in that order.
 pub struct Launcher {
     pub root: PathBuf,
 }
@@ -114,7 +114,7 @@ impl Launch for Launcher {
     }
 }
 
-/// One step: its label, and the launcher's words.
+// One step: its label, and the launcher's words.
 struct Step {
     label: String,
     args: Vec<String>,
@@ -124,7 +124,7 @@ fn step(label: String, args: Vec<String>) -> Step {
     Step { label, args }
 }
 
-/// The last run, as the record holds it.
+// The last run, as the record holds it.
 #[derive(Debug)]
 pub struct Last {
     pub ok: bool,
@@ -132,17 +132,17 @@ pub struct Last {
     pub failed: Vec<String>,
 }
 
-/// Where the record lives: a worktree's `.git` is a file naming its own git directory, so two checkouts never share one. In the
-/// develop branch layout that holds for every tree, the coordinator's too (`<checkout>/.git/worktrees/<role>`), so the record is
-/// deliberately NOT the layout resolver's common directory (`l7r_shared::layout::common_dir`), which every tree shares: a builder's
-/// run would then set the coordinator's scope (463 T059). The
-/// layout resolver's answer for a tree's own record (`TREE_RECORDS`), where step 9's move-in puts the coordinator's (463 T91).
+// Where the record lives: a worktree's `.git` is a file naming its own git directory, so two checkouts never share one. In the
+// develop branch layout that holds for every tree, the coordinator's too (`<checkout>/.git/worktrees/<role>`), so the record is
+// deliberately NOT the layout resolver's common directory (`l7r_shared::layout::common_dir`), which every tree shares: a builder's
+// run would then set the coordinator's scope (463 T059). The
+// layout resolver's answer for a tree's own record (`TREE_RECORDS`), where step 9's move-in puts the coordinator's (463 T91).
 #[must_use]
 pub fn state_file(root: &Path) -> PathBuf {
     l7r_shared::layout::own_git_dir(root).join(NAME)
 }
 
-/// The last run, or None where there is none or it does not read (both are taken as failed).
+// The last run, or None where there is none or it does not read (both are taken as failed).
 #[must_use]
 pub fn read(root: &Path) -> Option<Last> {
     let v: Value = serde_json::from_str(&std::fs::read_to_string(state_file(root)).ok()?).ok()?;
@@ -161,7 +161,7 @@ pub fn read(root: &Path) -> Option<Last> {
     })
 }
 
-/// A row's live maps, its reference first (Err where the reference is not among them).
+// A row's live maps, its reference first (Err where the reference is not among them).
 fn maps<'a>(w: &'a Walk, row: &Row) -> Result<Vec<&'a Map>, String> {
     let mut found: Vec<&Map> = w
         .in_tree(LIVE)
@@ -184,7 +184,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// The hamlet driver's check of these maps' specs.
+// The hamlet driver's check of these maps' specs.
 fn hamlet_check(maps: &[&Map]) -> Vec<String> {
     let mut args = words(&["hamlet", "--check"]);
     args.extend(
@@ -194,7 +194,7 @@ fn hamlet_check(maps: &[&Map]) -> Vec<String> {
     args
 }
 
-/// A row's reference: drawn, then judged.
+// A row's reference: drawn, then judged.
 fn reference_steps(w: &Walk, row: &Row) -> Result<Vec<Step>, String> {
     let r = maps(w, row)?[0];
     let judged = match row.judge {
@@ -210,7 +210,7 @@ fn reference_steps(w: &Walk, row: &Row) -> Result<Vec<Step>, String> {
     ])
 }
 
-/// A row's whole run: every live map drawn, the reference first, then the tier judged.
+// A row's whole run: every live map drawn, the reference first, then the tier judged.
 fn wide_steps(w: &Walk, row: &Row) -> Result<Vec<Step>, String> {
     let all = maps(w, row)?;
     let mut drawn = words(&["pool", "map"]);
@@ -235,7 +235,7 @@ fn wide_steps(w: &Walk, row: &Row) -> Result<Vec<Step>, String> {
     Ok(out)
 }
 
-/// What a run did: its output, its failures, the steps it ran.
+// What a run did: its output, its failures, the steps it ran.
 #[derive(Default)]
 struct Ran {
     out: String,
@@ -244,7 +244,7 @@ struct Ran {
 }
 
 impl Ran {
-    /// The steps of each row; `stop` ends the run at the first problem.
+    // The steps of each row; `stop` ends the run at the first problem.
     fn rows(
         &mut self,
         w: &Walk,
@@ -282,7 +282,7 @@ impl Ran {
     }
 }
 
-/// `make maps` over `rows` (the tier table in a run): the scope picked, the steps run through `launch`, the record written.
+// `make maps` over `rows` (the tier table in a run): the scope picked, the steps run through `launch`, the record written.
 #[must_use]
 pub fn run(
     root: &Path,
@@ -369,7 +369,7 @@ pub fn run(
     (ran.out, String::new(), i32::from(!ok))
 }
 
-/// `maps [--scope auto|reference|all] [--tier <row>]`, through the launcher, over the tier table.
+// `maps [--scope auto|reference|all] [--tier <row>]`, through the launcher, over the tier table.
 #[must_use]
 pub fn cli(root: &Path, args: &[&str]) -> crate::Said {
     let (mut scope, mut tier) = (Scope::Auto, None);

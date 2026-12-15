@@ -1,6 +1,6 @@
-//! The entry-drift report on a scratch record (feature 449 T149; the lines and words `entry_owed.py`'s). FR-008's tenth of a second a
-//! test: the fixture holds four kinds' files, not the registry's 160, built once a test binary and copied; the report is handed those
-//! four kinds as its registries (`owed_from`'s `load`), and the two tests of the real loading write the other files uncommitted.
+// The entry-drift report on a scratch record (feature 449 T149; the lines and words `entry_owed.py`'s). FR-008's tenth of a second a
+// test: the fixture holds four kinds' files, not the registry's 160, built once a test binary and copied; the report is handed those
+// four kinds as its registries (`owed_from`'s `load`), and the two tests of the real loading write the other files uncommitted.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use l7r_gate_registry::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
 const Q: &str = "research/questions";
 
-/// The fixture's kinds: three of the hamlet vocabulary and one of the Mode A kinds, the key both registries hold.
+// The fixture's kinds: three of the hamlet vocabulary and one of the Mode A kinds, the key both registries hold.
 const HAMLET: [&str; 3] = ["alder", "barley", "byre"];
 const SHEET: [&str; 1] = ["well"];
 
@@ -31,7 +31,7 @@ fn modal_rel(registry: &Registry, key: &str) -> String {
     l7r_gate_registry::about::modal_rel(registry, key)
 }
 
-/// The fixture's kinds as the report's registries, read from their files as the real loading reads them.
+// The fixture's kinds as the report's registries, read from their files as the real loading reads them.
 fn few(root: &Path) -> Result<Loaded, Fail> {
     let read = |registry: &Registry, keys: &[&str]| -> Result<Vec<_>, Fail> {
         keys.iter()
@@ -52,9 +52,9 @@ fn few(root: &Path) -> Result<Loaded, Fail> {
     ])
 }
 
-/// The repository every test starts from, built once a test binary (FR-006's fixture built once) in the directory the test runner
-/// removes whole when the crate's run ends (`beside_binary`): the four kinds written from questions 0001, 0005 and 0006, committed once
-/// and set as its own origin/main.
+// The repository every test starts from, built once a test binary (FR-006's fixture built once) in the directory the test runner
+// removes whole when the crate's run ends (`beside_binary`): the four kinds written from questions 0001, 0005 and 0006, committed once
+// and set as its own origin/main.
 fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -106,14 +106,14 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-/// A copy of the template repository a test owns.
+// A copy of the template repository a test owns.
 fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     copy_tree(template(), &root);
     root
 }
 
-/// The findings of question 0001 moved in the working tree.
+// The findings of question 0001 moved in the working tree.
 fn move_findings(root: &Path) {
     put(
         root,
@@ -335,8 +335,8 @@ fn the_command_line_s_refusals() {
     assert!(failed.code == 1 && failed.stderr.starts_with("OSError: "));
 }
 
-/// 461 T42: at a hand-in the entries owed are read against the base it names, the work uncommitted on it - not another task's staged
-/// batch below the base, whose moved findings the merge base with origin/main owed too.
+// 461 T42: at a hand-in the entries owed are read against the base it names, the work uncommitted on it - not another task's staged
+// batch below the base, whose moved findings the merge base with origin/main owed too.
 #[test]
 fn at_a_hand_in_the_entries_owed_are_the_work_s() {
     let root = repo("entry-hand-in");

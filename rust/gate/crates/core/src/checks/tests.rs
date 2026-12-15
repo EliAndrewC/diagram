@@ -1,4 +1,4 @@
-//! The shared text helpers: Python's line split and `repr`, the figure pattern, git's text, a scratch directory.
+// The shared text helpers: Python's line split and `repr`, the figure pattern, git's text, a scratch directory.
 
 use super::{figure_pattern, git_text, has_ext, one_shot_pattern, py_lines, scratch};
 

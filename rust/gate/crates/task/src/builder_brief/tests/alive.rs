@@ -1,6 +1,6 @@
-//! 477 T489: A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED. At 14:26:53Z on 2026-12-13 the session briefed repair r497
-//! (477 T440) into b4 a second time while its first builder (`a10d640d6a839a86a`, briefed 14:01:04Z) still wrote its transcript, to
-//! 14:48Z; `make builder-status` had said nothing was live. Red on the old code: 1 of 1 (2026-12-13), the second brief passed.
+// 477 T489: A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED. At 14:26:53Z on 2026-12-13 the session briefed repair r497
+// (477 T440) into b4 a second time while its first builder (`a10d640d6a839a86a`, briefed 14:01:04Z) still wrote its transcript, to
+// 14:48Z; `make builder-status` had said nothing was live. Red on the old code: 1 of 1 (2026-12-13), the second brief passed.
 
 use std::time::{Duration, SystemTime};
 
@@ -8,7 +8,7 @@ use l7r_shared::builder_brief::parse;
 
 use super::{env, run, words, world};
 
-/// The session's agent `id` briefed by `block`'s marker, its transcript last moved `ago` seconds before now.
+// The session's agent `id` briefed by `block`'s marker, its transcript last moved `ago` seconds before now.
 fn agent(config: &std::path::Path, id: &str, block: &str, ago: u64) {
     let dir = config.join("projects/-diagram/s1/subagents");
     std::fs::create_dir_all(&dir).unwrap();
@@ -24,8 +24,8 @@ fn agent(config: &std::path::Path, id: &str, block: &str, ago: u64) {
         .unwrap();
 }
 
-/// The first brief takes the tree; its builder at work 30 s ago, a second brief of the same task is refused naming it, with the
-/// tree still held; its escape passes it, said; a builder silent past the bound, another session's or the runner's brief is no hold.
+// The first brief takes the tree; its builder at work 30 s ago, a second brief of the same task is refused naming it, with the
+// tree still held; its escape passes it, said; a builder silent past the bound, another session's or the runner's brief is no hold.
 #[test]
 fn a_second_brief_into_a_tree_a_live_builder_holds_is_refused() {
     let (dir, root) = world("brief-alive");

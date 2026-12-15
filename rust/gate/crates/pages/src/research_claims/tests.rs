@@ -1,5 +1,5 @@
-//! The claims sheet over a scratch checkout and its tree: what is live, a claim recorded or refused, a release, the sweep of closed features,
-//! and every refusal and raise of the command.
+// The claims sheet over a scratch checkout and its tree: what is live, a claim recorded or refused, a release, the sweep of closed features,
+// and every refusal and raise of the command.
 
 use std::path::{Path, PathBuf};
 
@@ -18,10 +18,10 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-/// The develop branch layout's main checkout `<d>/diagram` in git with one tree `.worktrees/me`, a real linked worktree (the command
-/// reads its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two
-/// features closed (one in the checkout, one in the tree) and one open, and feature 303's move record naming an old page's section
-/// (the question's path built from parts: no research pointer in a fixture). 476 T43: it was a session clone `<mirror>/.clones/me`.
+// The develop branch layout's main checkout `<d>/diagram` in git with one tree `.worktrees/me`, a real linked worktree (the command
+// reads its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two
+// features closed (one in the checkout, one in the tree) and one open, and feature 303's move record naming an old page's section
+// (the question's path built from parts: no research pointer in a fixture). 476 T43: it was a session clone `<mirror>/.clones/me`.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
     let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");

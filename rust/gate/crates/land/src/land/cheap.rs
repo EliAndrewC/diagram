@@ -1,8 +1,8 @@
-//! PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
-//!
-//! Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
-//! and the records the landing writes for itself on the way: the carries and the known drifts, filed onto `staging` (486 T25, `carry_filed.rs`) (the ledger rows, 486 T09, and the
-//! make-targets page, `refs.json` and the claims' moved rows, 486 T10, are the hand-in's; its own escape records are written to the run records' store, outside the tree, 462 T595).
+// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
+//
+// Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
+// and the records the landing writes for itself on the way: the carries and the known drifts, filed onto `staging` (486 T25, `carry_filed.rs`) (the ledger rows, 486 T09, and the
+// make-targets page, `refs.json` and the claims' moved rows, 486 T10, are the hand-in's; its own escape records are written to the run records' store, outside the tree, 462 T595).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -25,13 +25,13 @@ fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A reply as `run` read a command's: its code, its stdout then its stderr.
+// A reply as `run` read a command's: its code, its stdout then its stderr.
 fn said(r: Reply) -> (i32, String) {
     (r.code, r.stdout + &r.stderr)
 }
 
-/// The gates the first pass asks, in its order: the push's own, the record gate among them since 451 T307 part 2 (the push ran
-/// `entry-gate.sh` beside the claims gate and the first pass never asked it).
+// The gates the first pass asks, in its order: the push's own, the record gate among them since 451 T307 part 2 (the push ran
+// `entry-gate.sh` beside the claims gate and the first pass never asked it).
 const GATES: [&str; 4] = [
     "claims-gate.sh",
     "review-gate.sh",
@@ -39,41 +39,41 @@ const GATES: [&str; 4] = [
     "entry-gate.sh",
 ];
 
-/// The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
+// The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
 const RANGED: [&str; 2] = ["review-gate.sh", "plan-gate.sh"];
-/// The variable the checks that read their own delta take the hand-in base in (461 T34): `push-checks`, `entry-gate.sh`'s
-/// `record-owed` and the claims gate, each through `l7r_gate_core::delta_base`.
+// The variable the checks that read their own delta take the hand-in base in (461 T34): `push-checks`, `entry-gate.sh`'s
+// `record-owed` and the claims gate, each through `l7r_gate_core::delta_base`.
 const DELTA_BASE: &str = l7r_gate_core::delta_base::VAR;
 
-/// The first pass's two modes (461 T06, D4): the landing's, and the hand-in's in a builder's tree, whose delta is the working tree
-/// against `base` (the hand-in base: the clone's HEAD in phase 1, `origin/main` from phase 2, D3), whose records are written into the
-/// tree uncommitted, and which asks what the builder can answer - each task's tick check, the phase checklist, open claims, the named
-/// files, the stale coverage-exempt entry, the ledger rows owed, the four gates and the push's table - and not what is the lane's:
-/// another writer's changes, the mark's hold, the red-gate tripwire (the gate's stamp rows are the landing's skip in both). No
-/// coverage runs in either (FR-002).
+// The first pass's two modes (461 T06, D4): the landing's, and the hand-in's in a builder's tree, whose delta is the working tree
+// against `base` (the hand-in base: the clone's HEAD in phase 1, `origin/main` from phase 2, D3), whose records are written into the
+// tree uncommitted, and which asks what the builder can answer - each task's tick check, the phase checklist, open claims, the named
+// files, the stale coverage-exempt entry, the ledger rows owed, the four gates and the push's table - and not what is the lane's:
+// another writer's changes, the mark's hold, the red-gate tripwire (the gate's stamp rows are the landing's skip in both). No
+// coverage runs in either (FR-002).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Pass {
-    /// `make land`'s first pass.
+    // `make land`'s first pass.
     Landing,
-    /// The hand-in's, over a tree applied onto `base` and not yet committed.
+    // The hand-in's, over a tree applied onto `base` and not yet committed.
     HandIn {
-        /// The commit the work was applied onto.
+        // The commit the work was applied onto.
         base: String,
-        /// Whether the tasks' plan sections are owed here: `Closing` for a build half's (461 T44, T75).
+        // Whether the tasks' plan sections are owed here: `Closing` for a build half's (461 T44, T75).
         section: Section,
     },
 }
 
-/// The rows of the push's table (`cohort`'s `push::CHECKS`) the first pass cannot ask before its gate: the green-gate stamp, which
-/// the gate itself writes (and the landing's second pass reads, `long_runs`).
+// The rows of the push's table (`cohort`'s `push::CHECKS`) the first pass cannot ask before its gate: the green-gate stamp, which
+// the gate itself writes (and the landing's second pass reads, `long_runs`).
 pub(super) const AFTER_GATE: [&str; 2] = ["gate-stamp selftest", "gate-stamp"];
-/// ...and the row it asks in its own form, naming the tasks it lands as the push will find them ticked (`--landing --tasks`).
+// ...and the row it asks in its own form, naming the tasks it lands as the push will find them ticked (`--landing --tasks`).
 pub(super) const OWN_FORM: [&str; 1] = ["ledger-owed"];
 
 impl Land {
-    /// `l7r-gate claims --root <root> --delta-base=<base> <args>`, in process (`ask:449-T83-scope`): the hand-in's base, else none
-    /// given empty (461 T38) - this process never sees the `L7R_DELTA_BASE` the gates are handed, so the carry, the known drifts and the
-    /// report read it from here, and an export of it never narrows a landing's own.
+    // `l7r-gate claims --root <root> --delta-base=<base> <args>`, in process (`ask:449-T83-scope`): the hand-in's base, else none
+    // given empty (461 T38) - this process never sees the `L7R_DELTA_BASE` the gates are handed, so the carry, the known drifts and the
+    // report read it from here, and an export of it never narrows a landing's own.
     pub(super) fn claims(&self, args: &[&str]) -> (i32, String) {
         let root = self.root.to_string_lossy().into_owned();
         let base = self.hand_in.borrow().clone().unwrap_or_default();
@@ -82,21 +82,21 @@ impl Land {
         said(self.inproc.claims(&all))
     }
 
-    /// `l7r-gate reviews ledger-owed <args>`, in process (`ask:449-T83-scope`), run from the root as the command was.
+    // `l7r-gate reviews ledger-owed <args>`, in process (`ask:449-T83-scope`), run from the root as the command was.
     fn ledger(&self, args: &[&str]) -> (i32, String) {
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
         said(self.inproc.ledger(&args, &self.root))
     }
 
-    /// The ledger rows the landing still owes, as the push's ledger row asks: '' where none, else the refusal naming `make ledger-owed
-    /// WRITE=`. Asked in the first pass and again after the claims wait (451 T413); the landing writes none of them (486 T09, the
-    /// rows owed for its tasks handed in before T09 filed onto `staging` first, `rows_filed.rs`). The landing owes the rows
-    /// of its own tasks' passes and every pass no other landing writes; another open task's plan review is left to that task's landing
-    /// (451 T147, `reviews`' `ledger_passes/left.rs`), as the push's `--refuse` leaves it once the landing's tasks are ticked.
-    /// A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
-    /// session's to the session's own push (461 T122, `left/lane.rs`); the variable reaches the ask in process.
-    /// A hand-in's ask (the root the pool tree the registry holds for `tasks`) counts only those tasks' passes the same way (461 T124,
-    /// `left/hand_in.rs`): no variable, the registry alone.
+    // The ledger rows the landing still owes, as the push's ledger row asks: '' where none, else the refusal naming `make ledger-owed
+    // WRITE=`. Asked in the first pass and again after the claims wait (451 T413); the landing writes none of them (486 T09, the
+    // rows owed for its tasks handed in before T09 filed onto `staging` first, `rows_filed.rs`). The landing owes the rows
+    // of its own tasks' passes and every pass no other landing writes; another open task's plan review is left to that task's landing
+    // (451 T147, `reviews`' `ledger_passes/left.rs`), as the push's `--refuse` leaves it once the landing's tasks are ticked.
+    // A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
+    // session's to the session's own push (461 T122, `left/lane.rs`); the variable reaches the ask in process.
+    // A hand-in's ask (the root the pool tree the registry holds for `tasks`) counts only those tasks' passes the same way (461 T124,
+    // `left/hand_in.rs`): no variable, the registry alone.
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
         let ledger = self.root.join(l7r_shared::ledger::folder::DIR);
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());
@@ -116,8 +116,8 @@ impl Land {
         String::new()
     }
 
-    /// Every carried claims finding filed as an open task of the feature and filed onto `staging` (405 T36, D10; 486 T25) - asked in the first pass and
-    /// again in the claims wait, where a round beside the gate meets new carries (405 T77).
+    // Every carried claims finding filed as an open task of the feature and filed onto `staging` (405 T36, D10; 486 T25) - asked in the first pass and
+    // again in the claims wait, where a round beside the gate meets new carries (405 T77).
     pub(super) fn file_carries(&self, d: &Path) -> Result<(), String> {
         let name = name_of(d);
         let num = name.split('-').next().unwrap_or_default();
@@ -145,8 +145,8 @@ impl Land {
         Ok(())
     }
 
-    /// Every known drift the claims gate would refuse unrecorded, recorded for the GM in its task's feature and filed onto `staging` (feature 430
-    /// T06, D6): the claims gate admits a known drift once `make claims-known` has recorded it, and the landing runs it.
+    // Every known drift the claims gate would refuse unrecorded, recorded for the GM in its task's feature and filed onto `staging` (feature 430
+    // T06, D6): the claims gate admits a known drift once `make claims-known` has recorded it, and the landing runs it.
     pub(super) fn file_known(&self) -> Result<(), String> {
         let (rc, out) = self.claims(&["known"]);
         // ...not its "no known drift is unrecorded"
@@ -163,7 +163,7 @@ impl Land {
         Ok(())
     }
 
-    /// `sorted((root / "specs").glob("*/<file>"))`, relative to the root.
+    // `sorted((root / "specs").glob("*/<file>"))`, relative to the root.
     pub(super) fn each_spec(&self, file: &str) -> Vec<String> {
         let mut out: Vec<String> = std::fs::read_dir(self.root.join("specs"))
             .into_iter()
@@ -177,7 +177,7 @@ impl Land {
         out
     }
 
-    /// A stale entry of the coverage-exempt record (feature 448 D4), asked in seconds here rather than at the gate's floor.
+    // A stale entry of the coverage-exempt record (feature 448 D4), asked in seconds here rather than at the gate's floor.
     fn stale_exempt_refusal(&self) -> Result<String, String> {
         let gate = self.gate();
         let out = self
@@ -204,9 +204,9 @@ impl Land {
         ))
     }
 
-    /// Pass 1: every refusal the landing would meet that costs seconds to ask, all of them - but the claims gate's, which goes to
-    /// `deferred` when given (405 T50, D23: the claims round runs beside the gate, and the landing waits for it before the push).
-    /// In its hand-in mode ([`Pass::HandIn`], 461 T06) it asks what the builder can answer and not what is the lane's (D4).
+    // Pass 1: every refusal the landing would meet that costs seconds to ask, all of them - but the claims gate's, which goes to
+    // `deferred` when given (405 T50, D23: the claims round runs beside the gate, and the landing waits for it before the push).
+    // In its hand-in mode ([`Pass::HandIn`], 461 T06) it asks what the builder can answer and not what is the lane's (D4).
     pub(super) fn cheap_refusals(
         &self,
         d: &Path,
@@ -235,13 +235,13 @@ impl Land {
             .collect())
     }
 
-    /// THE FIRST PASS OF A BATCH'S FIX-UP (461 T155; FR-002: every hand-in asks the first pass before it commits), over the fix-up's
-    /// own delta - the tree against `base`, the batch as carried: THE DELTA-WIDE PART ONLY, the history, the stale coverage-exempt
-    /// entry, the four gates and the push's table, each told the base as a hand-in's is. No task's rows, ledger rows or hold: a
-    /// fix-up ticks nothing and writes no plan section, its tasks are the BATCH's - in a batch of several features `<feature>:<task>`
-    /// tokens no one spec directory holds - and their rows were asked at each one's own hand-in and are asked again by the batch's
-    /// landing. No record is written on the way (the ledger, the make-targets page, the claims' carries): they are the batch's
-    /// landing's. `d` is the filing feature's directory, which the push's table is told as a hand-in's is.
+    // THE FIRST PASS OF A BATCH'S FIX-UP (461 T155; FR-002: every hand-in asks the first pass before it commits), over the fix-up's
+    // own delta - the tree against `base`, the batch as carried: THE DELTA-WIDE PART ONLY, the history, the stale coverage-exempt
+    // entry, the four gates and the push's table, each told the base as a hand-in's is. No task's rows, ledger rows or hold: a
+    // fix-up ticks nothing and writes no plan section, its tasks are the BATCH's - in a batch of several features `<feature>:<task>`
+    // tokens no one spec directory holds - and their rows were asked at each one's own hand-in and are asked again by the batch's
+    // landing. No record is written on the way (the ledger, the make-targets page, the claims' carries): they are the batch's
+    // landing's. `d` is the filing feature's directory, which the push's table is told as a hand-in's is.
     pub(super) fn fixup_refusals(&self, d: &Path, base: &str) -> Result<Vec<String>, String> {
         let prior = self.hand_in.replace(Some(base.to_owned()));
         let out = self.delta_wide(d, base);
@@ -252,7 +252,7 @@ impl Land {
             .collect())
     }
 
-    /// [`Land::fixup_refusals`]'s asks, the hand-in base set.
+    // [`Land::fixup_refusals`]'s asks, the hand-in base set.
     fn delta_wide(&self, d: &Path, base: &str) -> Result<Vec<String>, String> {
         let unrelated = self.unrelated_history()?;
         if !unrelated.is_empty() {
@@ -271,8 +271,8 @@ impl Land {
         Ok(stops)
     }
 
-    /// The landing's first pass over its groups (461 T101, [`super::groups`]): [`Land::cheap_refusals`]'s landing form for several
-    /// features' tasks, or one's.
+    // The landing's first pass over its groups (461 T101, [`super::groups`]): [`Land::cheap_refusals`]'s landing form for several
+    // features' tasks, or one's.
     pub(super) fn cheap_groups(
         &self,
         groups: &[Group],
@@ -282,8 +282,8 @@ impl Land {
         self.first_pass(groups, note, Section::Owed, deferred)
     }
 
-    /// Once for the landing: the history, the records, the writers, the tripwire, the gates and the push's table. For each group:
-    /// its tasks' rows (each task named as `T=` named it), its ledger rows and its hold.
+    // Once for the landing: the history, the records, the writers, the tripwire, the gates and the push's table. For each group:
+    // its tasks' rows (each task named as `T=` named it), its ledger rows and its hold.
     fn first_pass(
         &self,
         groups: &[Group],
@@ -366,9 +366,9 @@ impl Land {
         Ok(stops)
     }
 
-    /// One group's tasks' rows: each task's tick refusal, its phase checklist, its open claims and the files its words name, a
-    /// refusal several tasks share said once, naming them all - each as `T=` named it ([`Group::token`]). `batch` is the landing's
-    /// tasks of every group, qualified (468 T167, `groups::ticked`).
+    // One group's tasks' rows: each task's tick refusal, its phase checklist, its open claims and the files its words name, a
+    // refusal several tasks share said once, naming them all - each as `T=` named it ([`Group::token`]). `batch` is the landing's
+    // tasks of every group, qualified (468 T167, `groups::ticked`).
     fn task_rows(
         &self,
         (g, batch): (
@@ -453,8 +453,8 @@ impl Land {
             .collect())
     }
 
-    /// The four gates of the first pass, each refusal a stop - but the claims gate's that a round in flight may answer, which goes to
-    /// `deferred` (and at hand-in, with none given, is the lane's and quiet).
+    // The four gates of the first pass, each refusal a stop - but the claims gate's that a round in flight may answer, which goes to
+    // `deferred` (and at hand-in, with none given, is the lane's and quiet).
     fn gate_refusals(
         &self,
         base: Option<&str>,
@@ -506,12 +506,12 @@ impl Land {
         Ok(())
     }
 
-    /// THE PUSH'S OWN TABLE, ASKED BEFORE THE GATE (451 T307 part 2). WHY: the push ran `l7r-gate push-checks` after the landing's
-    /// gate, and the first pass asked two of its 26 rows (the ledger's and the make-targets page's), so a file past the line bar, a
-    /// research pointer, a spec-lint finding or an unresolved conflict was a refusal met after a whole gate run. One call of the same
-    /// table, every refusing row said (`--every`), so a row added to the push is asked here by construction; skipped are the rows
-    /// that cannot precede the gate ([`AFTER_GATE`]), the row asked above in the landing's form ([`OWN_FORM`]) and, as the push
-    /// skips it, the closing row under a `CLOSE_OK` that states a reason. Run with what the push is told: the tasks and the feature.
+    // THE PUSH'S OWN TABLE, ASKED BEFORE THE GATE (451 T307 part 2). WHY: the push ran `l7r-gate push-checks` after the landing's
+    // gate, and the first pass asked two of its 26 rows (the ledger's and the make-targets page's), so a file past the line bar, a
+    // research pointer, a spec-lint finding or an unresolved conflict was a refusal met after a whole gate run. One call of the same
+    // table, every refusing row said (`--every`), so a row added to the push is asked here by construction; skipped are the rows
+    // that cannot precede the gate ([`AFTER_GATE`]), the row asked above in the landing's form ([`OWN_FORM`]) and, as the push
+    // skips it, the closing row under a `CLOSE_OK` that states a reason. Run with what the push is told: the tasks and the feature.
     fn push_refusal(&self, d: &Path, ticks: &str) -> Result<String, String> {
         let (gate, root) = (self.gate(), self.root.to_string_lossy().into_owned());
         let mut cmd = vec![gate.as_str(), "push-checks", root.as_str(), "--every"];
@@ -534,10 +534,10 @@ impl Land {
         Ok(format!("push-checks: {}", every_row_said(&out)))
     }
 
-    /// The records the first pass writes: the carries and the known drifts, and the ledger rows owed for a landing's tasks handed in
-    /// before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`; the carries and the known drifts 486 T25, `carry_filed.rs`). No make-targets page, `refs.json` or claims rows: a
-    /// generated file a check compares is the hand-in's, which writes it into its commit (`hand_in/page.rs`, `hand_in/generated.rs`;
-    /// 486 T10, plan D7), and a landing writes none (spec FR-008).
+    // The records the first pass writes: the carries and the known drifts, and the ledger rows owed for a landing's tasks handed in
+    // before 486 T09, filed onto `staging`, never main (486 T09, `rows_filed.rs`; the carries and the known drifts 486 T25, `carry_filed.rs`). No make-targets page, `refs.json` or claims rows: a
+    // generated file a check compares is the hand-in's, which writes it into its commit (`hand_in/page.rs`, `hand_in/generated.rs`;
+    // 486 T10, plan D7), and a landing writes none (spec FR-008).
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
         for g in groups {
             self.file_owed_rows(&g.d, &g.tasks)?;
@@ -550,8 +550,8 @@ impl Land {
         self.file_known()
     }
 
-    /// A feature-444 phase task (`phase: <stage>` in its lines) lands only with its checklist, `phases/<stage>.md`, holding every box
-    /// of the template, each ticked (feature 443 FR-010, plan D12); '' when it may land, else the file and the first box short.
+    // A feature-444 phase task (`phase: <stage>` in its lines) lands only with its checklist, `phases/<stage>.md`, holding every box
+    // of the template, each ticked (feature 443 FR-010, plan D12); '' when it may land, else the file and the first box short.
     fn phase_refusal(&self, d: &Path, text: &str, task: &str) -> Result<String, String> {
         let Some(stage) = phase_of(d, text, task) else {
             return Ok(String::new());
@@ -574,11 +574,11 @@ impl Land {
         Ok(String::new())
     }
 
-    /// A RUST STAGE LANDS WITH NO OPEN CLAIM (feature 444 FR-021, amendment 6, the GM 2026-10-31: "every Rust stage end its initial
-    /// implementation with zero open claims"): a phase task's landing is refused while `make claims-report` lists an open finding in the
-    /// stage's own code - its Rust the delta changes, a Python unit the delta adds or changes, a Python unit its seam reads at run time
-    /// (`claims_scope`, FR-021 as amended 2026-11-01). '' otherwise. (`land.py`'s `file_left` branch, which filed the other findings to
-    /// the open-claims feature, had no caller that set it, so it is not ported.)
+    // A RUST STAGE LANDS WITH NO OPEN CLAIM (feature 444 FR-021, amendment 6, the GM 2026-10-31: "every Rust stage end its initial
+    // implementation with zero open claims"): a phase task's landing is refused while `make claims-report` lists an open finding in the
+    // stage's own code - its Rust the delta changes, a Python unit the delta adds or changes, a Python unit its seam reads at run time
+    // (`claims_scope`, FR-021 as amended 2026-11-01). '' otherwise. (`land.py`'s `file_left` branch, which filed the other findings to
+    // the open-claims feature, had no caller that set it, so it is not ported.)
     fn open_claims_refusal(&self, d: &Path, text: &str, task: &str) -> Result<String, String> {
         if phase_of(d, text, task).is_none() {
             return Ok(String::new());
@@ -611,12 +611,12 @@ impl Land {
     }
 }
 
-/// What `push-checks --every` said, as the first pass shows it: EVERY refusing row's `sync-with-main:` line whole (451 T307 part 2: one
-/// tail of the whole output, as a gate's refusal was shown until 468 T08, cut the earliest rows' lines where several refused - the very list `--every`
-/// exists to give), each carrying that row's own first and summary lines (`cohort/src/push.rs`, `own_lines`; 464 T152, 462 T631). The
-/// rows' output before them is said only where no row line came - the command itself failed - by its heads (`push::heads`, 468 T08). WHY (462
-/// T631): that tail was of every row's output together, the passing rows' too, so it began mid-line (lane-63's " that measured it, ...",
-/// spec-lint's finding with its path cut away) and repeated what the row lines now carry whole.
+// What `push-checks --every` said, as the first pass shows it: EVERY refusing row's `sync-with-main:` line whole (451 T307 part 2: one
+// tail of the whole output, as a gate's refusal was shown until 468 T08, cut the earliest rows' lines where several refused - the very list `--every`
+// exists to give), each carrying that row's own first and summary lines (`cohort/src/push.rs`, `own_lines`; 464 T152, 462 T631). The
+// rows' output before them is said only where no row line came - the command itself failed - by its heads (`push::heads`, 468 T08). WHY (462
+// T631): that tail was of every row's output together, the passing rows' too, so it began mid-line (lane-63's " that measured it, ...",
+// spec-lint's finding with its path cut away) and repeated what the row lines now carry whole.
 fn every_row_said(out: &str) -> String {
     let (rows, rest): (Vec<&str>, Vec<&str>) = splitlines(out)
         .into_iter()
@@ -627,7 +627,7 @@ fn every_row_said(out: &str) -> String {
     rows.into_iter().map(strip).collect::<Vec<_>>().join(" | ")
 }
 
-/// The stage a feature-444 phase task names (`phase: <stage>` in its lines), or None.
+// The stage a feature-444 phase task names (`phase: <stage>` in its lines), or None.
 fn phase_of(d: &Path, text: &str, task: &str) -> Option<String> {
     if !name_of(d).starts_with("444-") {
         return None;
@@ -640,7 +640,7 @@ fn phase_of(d: &Path, text: &str, task: &str) -> Option<String> {
         .map(|m| m[1].to_owned())
 }
 
-/// The lines of `task` in a tasks.md: its box line and what follows it, up to the next task's box.
+// The lines of `task` in a tasks.md: its box line and what follows it, up to the next task's box.
 fn task_block(text: &str, task: &str) -> String {
     let pattern = format!(
         r"(?ms)^- \[[ xX]\] {}\b.*?(?=^- \[|\z)",
@@ -652,7 +652,7 @@ fn task_block(text: &str, task: &str) -> String {
         .map_or_else(String::new, |m| m.as_str().to_owned())
 }
 
-/// `_BOX.findall`: (tick, box) of every box line.
+// `_BOX.findall`: (tick, box) of every box line.
 fn boxes_in(text: &str) -> Vec<(String, String)> {
     BOX.captures_iter(text)
         .map_while(Result::ok)

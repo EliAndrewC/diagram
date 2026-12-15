@@ -1,4 +1,4 @@
-//! Feature 451 T522: what a task's counts count, and a pool tree's line tied to its holder's run.
+// Feature 451 T522: what a task's counts count, and a pool tree's line tied to its holder's run.
 
 use std::collections::HashMap;
 
@@ -22,8 +22,8 @@ fn phase(step: &str, (t0, t1): (&str, &str), make: &str, task: &str) -> Event {
     )
 }
 
-/// Every compiler invocation a compile, a unit-test run apart from a coverage run, a `make quick` line none; a compile under the
-/// knob counted as a no-op, the writer's `compiled` taken first.
+// Every compiler invocation a compile, a unit-test run apart from a coverage run, a `make quick` line none; a compile under the
+// knob counted as a no-op, the writer's `compiled` taken first.
 #[test]
 fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
     let lines = [
@@ -84,9 +84,9 @@ fn call(id: &str, by: &str, task: &str, make: &str, (t0, t1): (&str, &str)) -> [
     [line("PreToolUse", t0), line("PostToolUse", t1)]
 }
 
-/// T417's case (2026-11-27): two builders of one session, each in a `make rust-test`; T2's build line from its pool tree, held for
-/// T2, falls inside both runs. Before T522 it went to T1's run, started later, wherever T2's run did not hold it; now only to T2's,
-/// and to no run where T2's does not hold it. A lint (no category) and a pre-warm (no run) are counted all the same.
+// T417's case (2026-11-27): two builders of one session, each in a `make rust-test`; T2's build line from its pool tree, held for
+// T2, falls inside both runs. Before T522 it went to T1's run, started later, wherever T2's run did not hold it; now only to T2's,
+// and to no run where T2's does not hold it. A lint (no category) and a pre-warm (no run) are counted all the same.
 #[test]
 fn a_pool_trees_line_ties_only_to_its_holders_run() {
     let stream: Vec<Event> = [
@@ -136,9 +136,9 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
     assert_eq!(r.prewarm[0].key.1, "T2");
 }
 
-/// 461 T219: a launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line
-/// marked `nested`. Inside its holder's `test` step it is booked compile and the step's tests only the rest, the two summing to
-/// the step's span; tied to no run, it is not counted loose, the holder's own line (loose too) holding its seconds.
+// 461 T219: a launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line
+// marked `nested`. Inside its holder's `test` step it is booked compile and the step's tests only the rest, the two summing to
+// the step's span; tied to no run, it is not counted loose, the holder's own line (loose too) holding its seconds.
 #[test]
 fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
@@ -172,8 +172,8 @@ fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     assert!((r.loose.1 - 80.0).abs() < 1e-6, "{}", r.loose.1);
 }
 
-/// 472 T35: every `slot-wait` line is in the footnote's total, and one tied to no run is among the loose waits too; one its run
-/// holds, and a scratch hold, are not.
+// 472 T35: every `slot-wait` line is in the footnote's total, and one tied to no run is among the loose waits too; one its run
+// holds, and a scratch hold, are not.
 #[test]
 fn a_slot_wait_tied_to_no_run_is_a_loose_wait() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
@@ -202,10 +202,10 @@ fn a_slot_wait_tied_to_no_run_is_a_loose_wait() {
     assert_eq!(r.loose.0, 1);
 }
 
-/// 477 T297: a line weighs only the runs of its session near its own time. One session held 22,937 of a 72-hour read's 28,058 runs
-/// (2026-12-09), and each of its 107,358 lines weighed every one: `make tier-counts SINCE=168h`'s tie took 509 s of its 692 s. Here
-/// 100 runs of one session an hour apart, a build line in each: every line still tied to its own run, and one whose `t1` is before
-/// its `t0` tied as before (the run whose span it meets), with at most a few runs weighed a line, not the 100.
+// 477 T297: a line weighs only the runs of its session near its own time. One session held 22,937 of a 72-hour read's 28,058 runs
+// (2026-12-09), and each of its 107,358 lines weighed every one: `make tier-counts SINCE=168h`'s tie took 509 s of its 692 s. Here
+// 100 runs of one session an hour apart, a build line in each: every line still tied to its own run, and one whose `t1` is before
+// its `t0` tied as before (the run whose span it meets), with at most a few runs weighed a line, not the 100.
 #[test]
 fn a_line_weighs_only_the_runs_near_it() {
     let when = |i: usize, ms: &str| format!("2026-12-{:02}T{:02}:{ms}Z", 1 + i / 24, i % 24);

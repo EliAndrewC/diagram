@@ -1,5 +1,5 @@
-//! A page as the index read it (feature 449 T138): the expected values are `semantic_index.py`'s own (observed 2026-11-16, in the
-//! interpreter).
+// A page as the index read it (feature 449 T138): the expected values are `semantic_index.py`'s own (observed 2026-11-16, in the
+// interpreter).
 
 use l7r_shared::tempdir::TempDir;
 

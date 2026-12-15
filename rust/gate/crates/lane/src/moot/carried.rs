@@ -1,22 +1,22 @@
-//! `make repair-moot R=<id> REASON= BY=<a hand-in's commit>` (477 T166): a round arbiter's repair whose ruling's ROUTE a named
-//! hand-in already carried out, closed moot on that hand-in.
-//!
-//! WHY: the arbiter's continue on ask:lane-484-T09 asked the change's work done another way - 633f54c48c re-applied under 477, not
-//! 484 - and 477 T165 (1d5aef458b) did it and was handed in at 06:51:59Z; the lane filed the ruling as repair r359 at 06:54:25Z, after.
-//! `make repair-moot` refused it (a continue asking work of the change, [`super::moot`]'s 468 T52 rule) and `make builder-brief`
-//! refused it too (fix-up r355 had removed 484 T09 from its tasks.md), so it headed every pick unclosable (ask:r359-unbriefable).
-//! A DECISION: the hand-in is named, never searched for - which hand-in carried out a ruling's words is the session's reading, which
-//! no rule of the code can make; the arbiter ruled "repair-moot takes a repair whose route a named hand-in on staging carried out,
-//! and records that commit".
-//!
-//! WHAT IT ASKS of `BY`, each refused naming what is missing, nothing written:
-//! 1. the entry is the round arbiter's (`why` `arbiter`): any other repair's change is its own evidence ([`super::moot`]);
-//! 2. ONE `done` line of the pool's log, a hand-in's (`handed_in`), names a commit `BY` begins (7 characters or more);
-//! 3. it is not one of the entry's ejected changes - those were reverted, the ruling's route is the work after;
-//! 4. it was handed in after the change's first `eject` line - a hand-in before the eject cannot have carried out a ruling on it;
-//! 5. it, or a commit of its patch, stands on `origin/main` or else `staging` (`super::copy_on`).
-//!
-//! The moot line is [`super::moot`]'s, its `on_main` evidence the hand-in's (`by` `hand-in`), and `carried_by` its commit.
+// `make repair-moot R=<id> REASON= BY=<a hand-in's commit>` (477 T166): a round arbiter's repair whose ruling's ROUTE a named
+// hand-in already carried out, closed moot on that hand-in.
+//
+// WHY: the arbiter's continue on ask:lane-484-T09 asked the change's work done another way - 633f54c48c re-applied under 477, not
+// 484 - and 477 T165 (1d5aef458b) did it and was handed in at 06:51:59Z; the lane filed the ruling as repair r359 at 06:54:25Z, after.
+// `make repair-moot` refused it (a continue asking work of the change, [`super::moot`]'s 468 T52 rule) and `make builder-brief`
+// refused it too (fix-up r355 had removed 484 T09 from its tasks.md), so it headed every pick unclosable (ask:r359-unbriefable).
+// A DECISION: the hand-in is named, never searched for - which hand-in carried out a ruling's words is the session's reading, which
+// no rule of the code can make; the arbiter ruled "repair-moot takes a repair whose route a named hand-in on staging carried out,
+// and records that commit".
+//
+// WHAT IT ASKS of `BY`, each refused naming what is missing, nothing written:
+// 1. the entry is the round arbiter's (`why` `arbiter`): any other repair's change is its own evidence ([`super::moot`]);
+// 2. ONE `done` line of the pool's log, a hand-in's (`handed_in`), names a commit `BY` begins (7 characters or more);
+// 3. it is not one of the entry's ejected changes - those were reverted, the ruling's route is the work after;
+// 4. it was handed in after the change's first `eject` line - a hand-in before the eject cannot have carried out a ruling on it;
+// 5. it, or a commit of its patch, stands on `origin/main` or else `staging` (`super::copy_on`).
+//
+// The moot line is [`super::moot`]'s, its `on_main` evidence the hand-in's (`by` `hand-in`), and `carried_by` its commit.
 
 use std::path::Path;
 
@@ -27,11 +27,11 @@ use serde_json::{json, Value};
 use super::{append, copy_on, handed, refuse, short, MAIN, ON_MAIN, ON_STAGING, STAGING};
 
 const USAGE: &str = "repair-moot: make repair-moot R=<repair id, r<n>> REASON=\"<why it is moot, two words or more>\" BY=<the hand-in's commit, 7 characters or more>\n";
-/// The shortest commit prefix `BY` may give: git's own default abbreviation, so a short hash a log prints is taken as it stands.
-/// PROCESS: NONE
+// The shortest commit prefix `BY` may give: git's own default abbreviation, so a short hash a log prints is taken as it stands.
+// PROCESS: NONE
 const PREFIX: usize = 7;
 
-/// The `done` lines of `pool` a hand-in wrote whose commit begins `by`.
+// The `done` lines of `pool` a hand-in wrote whose commit begins `by`.
 fn hand_ins<'a>(pool: &'a [Value], by: &str) -> Vec<&'a Value> {
     pool.iter()
         .filter(|l| l["event"] == "done" && l["handed_in"] == true)
@@ -39,7 +39,7 @@ fn hand_ins<'a>(pool: &'a [Value], by: &str) -> Vec<&'a Value> {
         .collect()
 }
 
-/// The first `eject` line's time of any of `changes` in the lane's log under `common`, empty where none.
+// The first `eject` line's time of any of `changes` in the lane's log under `common`, empty where none.
 fn ejected_at(common: &Path, changes: &[String]) -> String {
     l7r_shared::lane_log::lines_of(
         &common
@@ -59,8 +59,8 @@ fn ejected_at(common: &Path, changes: &[String]) -> String {
     .to_owned()
 }
 
-/// `make repair-moot BY=`: the arbiter's repair `id` of the lane under `common` answered moot on `reason` at `now`, its ruling's
-/// route carried out by the hand-in `by` (the module's doc).
+// `make repair-moot BY=`: the arbiter's repair `id` of the lane under `common` answered moot on `reason` at `now`, its ruling's
+// route carried out by the hand-in `by` (the module's doc).
 #[must_use]
 pub fn moot_by(
     common: &Path,

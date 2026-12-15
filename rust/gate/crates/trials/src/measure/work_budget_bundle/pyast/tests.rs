@@ -1,5 +1,5 @@
-//! The parser held to `CPython`'s `ast` on the shapes the audit reads (feature 449 T134's differential: 1,038 files, the standard
-//! library, this repository and 197 snippets, 0 differing): each snippet here parses, or fails, as `ast.parse` does.
+// The parser held to `CPython`'s `ast` on the shapes the audit reads (feature 449 T134's differential: 1,038 files, the standard
+// library, this repository and 197 snippets, 0 differing): each snippet here parses, or fails, as `ast.parse` does.
 
 use super::{is_number, parse, scope_names, walk, Callee, Module, What};
 
@@ -123,7 +123,7 @@ fn numbers_are_pythons() {
     }
 }
 
-/// Programs `ast.parse` reads.
+// Programs `ast.parse` reads.
 const VALID: &[&str] = &[
     "", "\n\n\n", "# only a comment\n", "x = 1; y = 2;\n", "if x: y = 1; z = 2\n", "class A: x = 1; yy = 2\n", "x = 1 \\\n  + 2\n",
     "x = [i for i in range(3) for j in range(i) if i if j]\n", "x = (i for i in a)\n", "f((x for x in y))\n", "f(x for x in y)\n", "x = {**a}\n", "x = {}\n",
@@ -156,7 +156,7 @@ const VALID: &[&str] = &[
     "for *a, b in x:\n    pass\n", "x = 1", "raise A\n", "x = u'a'\n", "x = 'a' # c\n", "f(a)[b](c).d(e)\n", "print(x, end='')\n", "a = b = c = d\n", "a.b = c[d] = e\n", "x = y if z else (yield)\n",
 ];
 
-/// Programs `ast.parse` refuses.
+// Programs `ast.parse` refuses.
 const INVALID: &[&str] = &[
     "f(a=1, b)\n",
     "f(**a, *b)\n",

@@ -1,13 +1,13 @@
-//! The citations (plan D9): in Rust a `//`, `///` or `//!` comment, in shell, a Makefile or TOML a `#` comment, opening with
-//! `PROCESS:` and its idents, comma-separated, each bare or in one pair of backticks (479 T37); in Markdown an HTML comment `<!-- PROCESS: ... -->`. Read from every tracked or
-//! untracked (not ignored) file under `CITED`; a file of another kind (a JSON knob file has no comments) cites nothing.
-//!
-//! A comment marker counts only at a line's start or after white space, so a string literal holding the form (a test's fixture) is
-//! no citation; and a citation whose words open with `<` is the form written out with a placeholder (`docs/process/process-idents.md`), no
-//! citation either.
-//!
-//! Moved here from `checks`' `process_idents` by feature 479 T15, so the process claims (`super`) read the very citations `check
-//! process-idents` reads (plan D14); `checks` re-exports it.
+// The citations (plan D9): in Rust a `//`, `///` or `//!` comment, in shell, a Makefile or TOML a `#` comment, opening with
+// `PROCESS:` and its idents, comma-separated, each bare or in one pair of backticks (479 T37); in Markdown an HTML comment `<!-- PROCESS: ... -->`. Read from every tracked or
+// untracked (not ignored) file under `CITED`; a file of another kind (a JSON knob file has no comments) cites nothing.
+//
+// A comment marker counts only at a line's start or after white space, so a string literal holding the form (a test's fixture) is
+// no citation; and a citation whose words open with `<` is the form written out with a placeholder (`docs/process/process-idents.md`), no
+// citation either.
+//
+// Moved here from `checks`' `process_idents` by feature 479 T15, so the process claims (`super`) read the very citations `check
+// process-idents` reads (plan D14); `checks` re-exports it.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -16,7 +16,7 @@ use fancy_regex::Regex;
 
 use crate::record::repo::git;
 
-/// Where a citation is read (plan job 2 of T05).
+// Where a citation is read (plan job 2 of T05).
 pub const CITED: [&str; 6] = [
     "rust/gate",
     "rust/guard",
@@ -33,38 +33,38 @@ fn build(pattern: &str) -> Regex {
 static SLASHES: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(//[/!]?)\s*PROCESS:(.*)$"));
 static HASH: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(#+)\s*PROCESS:(.*)$"));
 static HTML: LazyLock<Regex> = LazyLock::new(|| build(r"(<!--)\s*PROCESS:(.*?)-->"));
-/// An ident, bare or quoted in one pair of backticks (479 T37: clippy's `doc_markdown` machine fix, `make lint-fix`, quotes a doc
-/// line's ident so); `<IDENT>.<rule>` names one of its decision's rules (483 T11, plan D11), a citation of the decision.
+// An ident, bare or quoted in one pair of backticks (479 T37: clippy's `doc_markdown` machine fix, `make lint-fix`, quotes a doc
+// line's ident so); `<IDENT>.<rule>` names one of its decision's rules (483 T11, plan D11), a citation of the decision.
 const NAME: &str = r"(?:`[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?`|[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)";
 static NAMES: LazyLock<Regex> =
     LazyLock::new(|| build(&format!(r"^\s*({NAME}(?:\s*,\s*{NAME})*)")));
 
-/// One citation: its file, its line and the idents it names (none: a citation naming nothing).
+// One citation: its file, its line and the idents it names (none: a citation naming nothing).
 pub struct Citation {
     pub path: String,
     pub line: usize,
     pub names: Vec<String>,
-    /// Each name written `<IDENT>.<rule>`, as written but its backticks (483 T11, plan D11): its ident is among `names`.
+    // Each name written `<IDENT>.<rule>`, as written but its backticks (483 T11, plan D11): its ident is among `names`.
     pub rules: Vec<String>,
-    /// The words after its names (483 plan D5), a leading `-` dropped and trimmed; none where the words end at the names.
+    // The words after its names (483 plan D5), a leading `-` dropped and trimmed; none where the words end at the names.
     pub summary: Option<String>,
-    /// Where it stands on its line, for `check process-idents --cite` (483 plan D6).
+    // Where it stands on its line, for `check process-idents --cite` (483 plan D6).
     pub place: Place,
 }
 
-/// A citation's place on its line, in bytes of the line without its ending.
+// A citation's place on its line, in bytes of the line without its ending.
 pub struct Place {
-    /// Its comment marker as written: `//`, `///`, `//!`, a run of `#`, or `<!--`.
+    // Its comment marker as written: `//`, `///`, `//!`, a run of `#`, or `<!--`.
     pub marker: String,
-    /// Where the marker starts.
+    // Where the marker starts.
     pub marker_at: usize,
-    /// Its words after `PROCESS:`, to the line's end or, in HTML, to the `-->` that closes it.
+    // Its words after `PROCESS:`, to the line's end or, in HTML, to the `-->` that closes it.
     pub words: std::ops::Range<usize>,
-    /// Its idents' list as written, backticks and commas kept.
+    // Its idents' list as written, backticks and commas kept.
     pub list: std::ops::Range<usize>,
 }
 
-/// The comment form a file's kind cites in, none for a kind that cites nothing.
+// The comment form a file's kind cites in, none for a kind that cites nothing.
 fn form(path: &str) -> Option<&'static Regex> {
     let base = path.rsplit('/').next().unwrap_or(path);
     let ext = base.rsplit_once('.').map(|(_, e)| e);
@@ -77,8 +77,8 @@ fn form(path: &str) -> Option<&'static Regex> {
     }
 }
 
-/// The idents a citation's words name and their list's span in the words, none where the words open with a placeholder (`None`: no
-/// citation) - each a rule's `<IDENT>.<rule>` cut to its ident - and the rules as written.
+// The idents a citation's words name and their list's span in the words, none where the words open with a placeholder (`None`: no
+// citation) - each a rule's `<IDENT>.<rule>` cut to its ident - and the rules as written.
 fn names(words: &str) -> Option<(Vec<String>, Vec<String>, std::ops::Range<usize>)> {
     if words.trim_start().starts_with('<') {
         return None;
@@ -108,7 +108,7 @@ fn names(words: &str) -> Option<(Vec<String>, Vec<String>, std::ops::Range<usize
     ))
 }
 
-/// The words after a citation's names (483 plan D5): trimmed, a leading `-` and the space after it dropped; none where nothing follows.
+// The words after a citation's names (483 plan D5): trimmed, a leading `-` and the space after it dropped; none where nothing follows.
 fn summary(rest: &str) -> Option<String> {
     let rest = rest.trim();
     if rest.is_empty() {
@@ -120,7 +120,7 @@ fn summary(rest: &str) -> Option<String> {
     Some(dashed.unwrap_or(rest).trim().to_owned())
 }
 
-/// Every citation in `text`, the file at `path`.
+// Every citation in `text`, the file at `path`.
 pub fn of(path: &str, text: &str) -> Vec<Citation> {
     let Some(pattern) = form(path) else {
         return Vec::new();
@@ -155,7 +155,7 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
     out
 }
 
-/// Every file under `CITED` at `root` of a kind that cites, tracked or untracked (not ignored), sorted.
+// Every file under `CITED` at `root` of a kind that cites, tracked or untracked (not ignored), sorted.
 #[must_use]
 pub fn files(root: &Path) -> Vec<String> {
     let mut args = vec![
@@ -177,7 +177,7 @@ pub fn files(root: &Path) -> Vec<String> {
     paths
 }
 
-/// Every citation under `CITED` at `root`.
+// Every citation under `CITED` at `root`.
 #[must_use]
 pub fn read(root: &Path) -> Vec<Citation> {
     files(root)

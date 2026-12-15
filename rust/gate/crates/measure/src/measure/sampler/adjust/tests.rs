@@ -1,4 +1,4 @@
-//! The builder count's own step (461 T231) on fixture histories, and its record written where the queue's count reads it.
+// The builder count's own step (461 T231) on fixture histories, and its record written where the queue's count reads it.
 
 use serde_json::{json, Value};
 
@@ -9,7 +9,7 @@ use super::{
 };
 use l7r_shared::builder_auto;
 
-/// A history of samples every ten seconds over `secs`, ending at `end`, each from `f`.
+// A history of samples every ten seconds over `secs`, ending at `end`, each from `f`.
 fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
     (0..=secs / 10).map(|i| f(end - secs + i * 10)).collect()
 }
@@ -281,7 +281,7 @@ fn the_count_steps_back_up_only_once_the_slot_waits_have_stayed_under_the_line()
         .contains("(none now) and "));
 }
 
-/// The clone `common` with a pool of `trees` (each held by `461 T1`) and an event log `log` holding `lines`.
+// The clone `common` with a pool of `trees` (each held by `461 T1`) and an event log `log` holding `lines`.
 fn pool_with(common: &std::path::Path, trees: &[&str]) {
     std::fs::create_dir_all(common.join("l7r-events")).unwrap();
     let trees: Vec<Value> = trees
@@ -493,7 +493,7 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
     assert!(w.waits.is_empty());
 }
 
-/// A calm sample whose shared cap holds `used` of 10 GiB.
+// A calm sample whose shared cap holds `used` of 10 GiB.
 fn filled(at: u64, used: f64) -> Seen {
     Seen {
         mem: Some((used, 10.0)),
@@ -573,8 +573,8 @@ mod pids;
 mod reasons;
 mod report_only;
 
-/// A calm sample whose handout reading is `used` GiB against a 4.19 GiB line, a fixture value: the line 470 T41 set at 0.6 of 10 GiB less both runners' 0.97e9 bytes reserved, kept
-/// though 470 T69's 0.7 puts the live line at 5.19 - the step judges a reading against whatever line the sample carries.
+// A calm sample whose handout reading is `used` GiB against a 4.19 GiB line, a fixture value: the line 470 T41 set at 0.6 of 10 GiB less both runners' 0.97e9 bytes reserved, kept
+// though 470 T69's 0.7 puts the live line at 5.19 - the step judges a reading against whatever line the sample carries.
 fn lined(at: u64, used: f64) -> Seen {
     #[expect(
         clippy::cast_possible_truncation,
@@ -588,8 +588,8 @@ fn lined(at: u64, used: f64) -> Seen {
     }
 }
 
-/// THE HANDOUT'S LINE HELD AGAINST RUNNING BUILDERS (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier
-/// runner at 9.0 GB in use with five builders running, the handout line held only for new trees.
+// THE HANDOUT'S LINE HELD AGAINST RUNNING BUILDERS (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier
+// runner at 9.0 GB in use with five builders running, the handout line held only for new trees.
 #[test]
 fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_count_up() {
     // RED FIRST: past the line for its window, no step - the shared cap's room (2.6 of 10 GiB) is wide

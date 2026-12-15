@@ -1,5 +1,5 @@
-//! The runner's supervisor (486 T12, plan D9, US4): its judgment of a child's exit, its restart line, its cap and the wait's one
-//! wake past it, and SC-007 - a runner killed with no session and no hand-in started again within `restart-s`.
+// The runner's supervisor (486 T12, plan D9, US4): its judgment of a child's exit, its restart line, its cap and the wait's one
+// wake past it, and SC-007 - a runner killed with no session and no hand-in started again within `restart-s`.
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -97,8 +97,8 @@ fn a_death_with_work_waiting_is_restarted_and_with_none_ends_it() {
     ));
 }
 
-/// A supervisor run over seams: each child "runs" by `child(n)` (its lines put on the log) and exits; the clock moves by each
-/// sleep. Its result, the children run and the sleeps.
+// A supervisor run over seams: each child "runs" by `child(n)` (its lines put on the log) and exits; the clock moves by each
+// sleep. Its result, the children run and the sleeps.
 fn drive(
     common: &Path,
     which: Which,
@@ -354,8 +354,8 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
     assert_eq!(lane_work(&common), Some("batch lane-1 open".to_owned()));
 }
 
-/// A stand-in runner for the supervisor's real child: it takes the lane's lock, writes its pid and a `start` line, and - the
-/// first time - sleeps to be killed; the second time it writes an `idle` stop and exits.
+// A stand-in runner for the supervisor's real child: it takes the lane's lock, writes its pid and a `start` line, and - the
+// first time - sleeps to be killed; the second time it writes an `idle` stop and exits.
 fn fake_runner(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-runner.sh");
     l7r_gate_core::write_executable(
@@ -413,7 +413,7 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
     assert!(!held(&common, Which::Lane));
 }
 
-/// `f` asked every 20 ms until it answers, for 10 s at most: its last answer.
+// `f` asked every 20 ms until it answers, for 10 s at most: its last answer.
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
     let until = Instant::now() + Duration::from_secs(10);
     loop {
@@ -466,8 +466,8 @@ fn now_s_end_terms_the_supervisor_holding_its_lock_and_none_is_a_no_op() {
     assert!(!status.success());
 }
 
-/// US4's edge case 4: the runner restarted over the open batch its killed predecessor left resumes it - the real loop
-/// (`runner::work`) as the second child, its Recovery seam recording what it was handed, the work read by the real `lane_work`.
+// US4's edge case 4: the runner restarted over the open batch its killed predecessor left resumes it - the real loop
+// (`runner::work`) as the second child, its Recovery seam recording what it was handed, the work read by the real `lane_work`.
 #[test]
 fn a_restarted_lane_runner_s_recovery_resumes_the_open_batch_its_killed_one_left() {
     let dir = repo("supervise-recover");
@@ -599,8 +599,8 @@ fn make_lane_shows_each_supervisor_and_its_last_restart_or_gave_up_line() {
     );
 }
 
-/// The plan review of 2026-12-14: a RESTART that cannot be spawned is no end - judged again after the grace, tried again with its
-/// own `restart` line naming the spawn's error, counted toward the cap, and past it the one `gave-up` line.
+// The plan review of 2026-12-14: a RESTART that cannot be spawned is no end - judged again after the grace, tried again with its
+// own `restart` line naming the spawn's error, counted toward the cap, and past it the one `gave-up` line.
 #[test]
 fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() {
     let dir = repo("supervise-respawn");
@@ -647,8 +647,8 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
     assert_eq!(gave[0]["why"], spawn);
 }
 
-/// Fix-up r527: the lane's work is a hand-in waiting or `develop` ahead of `origin/main` too, and the tier's a change on `staging`
-/// not promoted to `develop`.
+// Fix-up r527: the lane's work is a hand-in waiting or `develop` ahead of `origin/main` too, and the tier's a change on `staging`
+// not promoted to `develop`.
 #[test]
 fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_ahead() {
     use l7r_gate_core::ci::fixtures::git;
@@ -696,8 +696,8 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
     assert_eq!(lane_work(&common), Some("1 hand-in(s) waiting".to_owned()));
 }
 
-/// Fix-up r527: a supervisor whose lock another holds as it starts runs its child all the same; and the tier's supervisor, its
-/// child gone with no work on `staging`, ends.
+// Fix-up r527: a supervisor whose lock another holds as it starts runs its child all the same; and the tier's supervisor, its
+// child gone with no work on `staging`, ends.
 #[test]
 fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let dir = repo("supervise-cli-held");

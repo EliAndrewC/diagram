@@ -1,15 +1,15 @@
-//! The sluices' frames kept clear of the dike's crowns (449 T427), apart from `tests.rs`, which stands at the file-size bar.
-//!
-//! Research:
-//!     the frame's tests - NONE: fixtures and assertions; the rule's claim is at `field::dike::FRAME_REACH_FT`
+// The sluices' frames kept clear of the dike's crowns (449 T427), apart from `tests.rs`, which stands at the file-size bar.
+//
+// Research:
+//     the frame's tests - NONE: fixtures and assertions; the rule's claim is at `field::dike::FRAME_REACH_FT`
 
 use super::{sluice_channel, sluice_frame};
 use crate::driver::{roll, spec::parse};
 use crate::field::geom::{dist, inside, seg_dist};
 
-/// NO CROWN ON A SLUICE'S FRAME (449 T427): the rows' 15 ft gap (`GAP_HALF_FT`) let the broadest willow (5.5 ft) reach 9.5 ft
-/// from a channel's middle line, inside the post's outer face 10 ft out - on seed 66 of the dike-pond form a crown overlapped a
-/// post by 0.17 ft, on seed 37 of the rice polder one touched it.
+// NO CROWN ON A SLUICE'S FRAME (449 T427): the rows' 15 ft gap (`GAP_HALF_FT`) let the broadest willow (5.5 ft) reach 9.5 ft
+// from a channel's middle line, inside the post's outer face 10 ft out - on seed 66 of the dike-pond form a crown overlapped a
+// post by 0.17 ft, on seed 37 of the rice polder one touched it.
 #[test]
 fn no_dike_crown_stands_on_a_sluices_frame() {
     use crate::field::dike::FRAME_REACH_FT;

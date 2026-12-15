@@ -1,4 +1,4 @@
-//! 464 T131: a task id put on a second task line between two commits, named; one standing already, or a change elsewhere, not.
+// 464 T131: a task id put on a second task line between two commits, named; one standing already, or a change elsewhere, not.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

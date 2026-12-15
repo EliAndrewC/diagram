@@ -1,10 +1,10 @@
-//! The rules the track out asks (feature 444 T30): it bends like a path, no long leg runs through a building, it lies on nothing
-//! the overlap matrix forbids a way on, and it crosses each brook at most once (`ways/track.py` `connector_keeps_the_law`;
-//! `law/shape.py` `bends_badly`, `law/ends.py` `breaks_through`, `law_water.py` `crossing_points`, `overlap/registry.py`
-//! `forbidden_segment`).
-//!
-//! Research:
-//!     the track's law - NONE: each rule's claim is at its function or constant
+// The rules the track out asks (feature 444 T30): it bends like a path, no long leg runs through a building, it lies on nothing
+// the overlap matrix forbids a way on, and it crosses each brook at most once (`ways/track.py` `connector_keeps_the_law`;
+// `law/shape.py` `bends_badly`, `law/ends.py` `breaks_through`, `law_water.py` `crossing_points`, `overlap/registry.py`
+// `forbidden_segment`).
+//
+// Research:
+//     the track's law - NONE: each rule's claim is at its function or constant
 #![expect(
     clippy::many_single_char_names,
     clippy::cast_possible_truncation,
@@ -19,38 +19,38 @@ use crate::field::geom::dist;
 use crate::ways::squaring::kink_spans;
 use crate::ways::track::{poly_box, seg_intersect, segments_cross, Box4};
 
-/// A leg longer than this whose midpoint stands in a building's box has run straight through it (ft).
-///
-/// Research:
-///     a leg long enough to break - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A2, 2026-10-25); only a leg over `BREAK_SPAN_FT` (60 ft) with its midpoint in a building counts
+// A leg longer than this whose midpoint stands in a building's box has run straight through it (ft).
+//
+// Research:
+//     a leg long enough to break - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A2, 2026-10-25); only a leg over `BREAK_SPAN_FT` (60 ft) with its midpoint in a building counts
 pub const BREAK_SPAN_FT: f64 = 60.0;
 
-/// The placer's margin each side of a way's width when the matrix is asked of it (ft).
-///
-/// Research:
-///     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 0.2 (the placer's margin either side of a way)
+// The placer's margin each side of a way's width when the matrix is asked of it (ft).
+//
+// Research:
+//     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 0.2 (the placer's margin either side of a way)
 pub const PLACER_MARGIN_FT: f64 = 0.2;
 
-/// The connector's tread (ft).
-///
-/// Research:
-///     connector width - research/questions/0081-village-lanes.drawing.html: 6 ft
+// The connector's tread (ft).
+//
+// Research:
+//     connector width - research/questions/0081-village-lanes.drawing.html: 6 ft
 pub const CONNECTOR_WIDTH_FT: f64 = 6.0;
 
-/// Does the run fail to bend like a path?
-///
-/// Research:
-///     bends like a path - research/questions/0081-village-lanes.drawing.html: no hairpin, no zigzag
+// Does the run fail to bend like a path?
+//
+// Research:
+//     bends like a path - research/questions/0081-village-lanes.drawing.html: no hairpin, no zigzag
 #[must_use]
 pub fn bends_badly(p: &[Pt]) -> bool {
     !kink_spans(p).is_empty()
 }
 
-/// Each leg of the run longer than the break span whose midpoint stands inside one of the buildings' boxes (houses, farm sheds
-/// and byres), with its midpoint.
-///
-/// Research:
-///     no tread through a building - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html
+// Each leg of the run longer than the break span whose midpoint stands inside one of the buildings' boxes (houses, farm sheds
+// and byres), with its midpoint.
+//
+// Research:
+//     no tread through a building - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html
 #[must_use]
 pub fn breaks_through(p: &[Pt], solid: &[Box4]) -> Vec<(usize, Pt)> {
     p.windows(2)
@@ -74,21 +74,21 @@ fn cell(v: f64) -> i64 {
     (v / 64.0).floor() as i64
 }
 
-/// Every crossing of the course by the run, as its run segment and point, in the run's order: the course's segments filed by
-/// 64 ft cell once, each run segment asking the cells its box covers.
-///
-/// Research:
-///     each brook crossed at most once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 64 (spatial-index cell)
+// Every crossing of the course by the run, as its run segment and point, in the run's order: the course's segments filed by
+// 64 ft cell once, each run segment asking the cells its box covers.
+//
+// Research:
+//     each brook crossed at most once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 64 (spatial-index cell)
 #[must_use]
 pub fn crossing_points(p: &[Pt], course: &[Pt], tests: &mut Counts) -> Vec<(usize, Pt)> {
     tests.add("pt_test@crossing_points", course.len() as u64);
     crossing_points_in(p, course, poly_box(course), tests)
 }
 
-/// `crossing_points` with the course's box known (`Waters`, `Tree`: read once where the courses are held): none where the run's box
-/// misses it, the course filed only where it meets (a household's way, short and far from the brook, filed the whole course afresh on
-/// every ask - 9 million cells at 40, the work-budget run of 2026-11-05).
+// `crossing_points` with the course's box known (`Waters`, `Tree`: read once where the courses are held): none where the run's box
+// misses it, the course filed only where it meets (a household's way, short and far from the brook, filed the whole course afresh on
+// every ask - 9 million cells at 40, the work-budget run of 2026-11-05).
 #[must_use]
 pub fn crossing_points_in(
     p: &[Pt],
@@ -136,7 +136,7 @@ pub fn crossing_points_in(
     out
 }
 
-/// Do two convex polygons overlap (the separating axes; touching edges do not count)?
+// Do two convex polygons overlap (the separating axes; touching edges do not count)?
 #[must_use]
 pub fn sat_overlap(p: &[Pt], q: &[Pt]) -> bool {
     [p, q].iter().all(|poly| {
@@ -155,7 +155,7 @@ pub fn sat_overlap(p: &[Pt], q: &[Pt]) -> bool {
     })
 }
 
-/// A segment's ribbon at half-width `hw`: its four corners.
+// A segment's ribbon at half-width `hw`: its four corners.
 #[must_use]
 pub fn ribbon(a: Pt, b: Pt, hw: f64) -> [Pt; 4] {
     let l = dist(a, b);
@@ -169,11 +169,11 @@ pub fn ribbon(a: Pt, b: Pt, hw: f64) -> [Pt; 4] {
     ]
 }
 
-/// The first segment of the run, drawn `width` wide and the placer's margin each side, rounded to the record's 0.1 ft, that lies
-/// on one of the extents the matrix forbids a way on (each with its box); None where it lies on none.
-///
-/// Research:
-///     nothing the matrix forbids - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no dry plot, well or steading part
+// The first segment of the run, drawn `width` wide and the placer's margin each side, rounded to the record's 0.1 ft, that lies
+// on one of the extents the matrix forbids a way on (each with its box); None where it lies on none.
+//
+// Research:
+//     nothing the matrix forbids - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no dry plot, well or steading part
 #[must_use]
 pub fn forbidden_segment(
     p: &[Pt],
@@ -190,8 +190,8 @@ pub fn forbidden_segment(
     )
 }
 
-/// The first segment whose ribbon overlaps what the matrix forbids, each ribbon tested only against the parts `near` hands back
-/// for its box (every part, or an index's parts near it: a part whose box misses the ribbon's is never a hit).
+// The first segment whose ribbon overlaps what the matrix forbids, each ribbon tested only against the parts `near` hands back
+// for its box (every part, or an index's parts near it: a part whose box misses the ribbon's is never a hit).
 pub fn forbidden_segment_among(
     p: &[Pt],
     width: f64,
@@ -213,12 +213,12 @@ pub fn forbidden_segment_among(
     })
 }
 
-/// May the run be drawn as the connector: it bends like a path, no leg runs through a building, it lies on nothing the matrix
-/// forbids a way on, and it crosses each brook at most once?
-///
-/// Research:
-///     no building on the connector - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no leg through a building's box
-///     bends like a path - research/questions/0081-village-lanes.drawing.html: no hairpin and no zigzag on the track out either
+// May the run be drawn as the connector: it bends like a path, no leg runs through a building, it lies on nothing the matrix
+// forbids a way on, and it crosses each brook at most once?
+//
+// Research:
+//     no building on the connector - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no leg through a building's box
+//     bends like a path - research/questions/0081-village-lanes.drawing.html: no hairpin and no zigzag on the track out either
 #[must_use]
 pub fn connector_keeps_the_law(
     run: &[Pt],

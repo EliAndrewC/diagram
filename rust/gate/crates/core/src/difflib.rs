@@ -1,12 +1,12 @@
-//! Python's `difflib.SequenceMatcher(None, a, b, autojunk=False)` over lines (feature 449 T79): the same matching blocks and opcodes, because what a
-//! change "replaced" decides what several tools owe. With no junk and no popular lines, a longest match cannot extend, so `find_longest_match`'s two extension
-//! loops have nothing to do and are left out. Over any items that hash (feature 449 T145): `quote_verbatim`'s nearest stretch of a page and its
-//! differences match characters, and `find_longest_match` and `ratio` are its.
+// Python's `difflib.SequenceMatcher(None, a, b, autojunk=False)` over lines (feature 449 T79): the same matching blocks and opcodes, because what a
+// change "replaced" decides what several tools owe. With no junk and no popular lines, a longest match cannot extend, so `find_longest_match`'s two extension
+// loops have nothing to do and are left out. Over any items that hash (feature 449 T145): `quote_verbatim`'s nearest stretch of a page and its
+// differences match characters, and `find_longest_match` and `ratio` are its.
 
 use std::collections::HashMap;
 use std::hash::Hash;
 
-/// What an opcode does to its two ranges.
+// What an opcode does to its two ranges.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tag {
     Replace,
@@ -15,7 +15,7 @@ pub enum Tag {
     Equal,
 }
 
-/// `(tag, i1, i2, j1, j2)`.
+// `(tag, i1, i2, j1, j2)`.
 pub type Opcode = (Tag, usize, usize, usize, usize);
 
 struct Matcher<'a, T> {
@@ -61,13 +61,13 @@ impl<'a, T: Eq + Hash> Matcher<'a, T> {
     }
 }
 
-/// `find_longest_match(0, len(a), 0, len(b))`: `(i, j, n)`, the earliest in `a` of the longest, then the earliest in `b`.
+// `find_longest_match(0, len(a), 0, len(b))`: `(i, j, n)`, the earliest in `a` of the longest, then the earliest in `b`.
 #[must_use]
 pub fn longest_match<T: Eq + Hash>(a: &[T], b: &[T]) -> (usize, usize, usize) {
     Matcher::new(a, b).longest(0, a.len(), 0, b.len())
 }
 
-/// `ratio()`: twice the matched items over the items of both, 1.0 for two empty sequences.
+// `ratio()`: twice the matched items over the items of both, 1.0 for two empty sequences.
 #[must_use]
 #[expect(
     clippy::cast_precision_loss,
@@ -82,7 +82,7 @@ pub fn ratio<T: Eq + Hash>(a: &[T], b: &[T]) -> f64 {
     2.0 * matched as f64 / total as f64
 }
 
-/// `get_matching_blocks`: `(i, j, n)`, adjacent blocks merged, ending in the `(len a, len b, 0)` sentinel.
+// `get_matching_blocks`: `(i, j, n)`, adjacent blocks merged, ending in the `(len a, len b, 0)` sentinel.
 #[must_use]
 pub fn matching_blocks<T: Eq + Hash>(left: &[T], right: &[T]) -> Vec<(usize, usize, usize)> {
     let matcher = Matcher::new(left, right);
@@ -112,7 +112,7 @@ pub fn matching_blocks<T: Eq + Hash>(left: &[T], right: &[T]) -> Vec<(usize, usi
     merged
 }
 
-/// `get_opcodes`.
+// `get_opcodes`.
 #[must_use]
 pub fn opcodes<T: Eq + Hash>(a: &[T], b: &[T]) -> Vec<Opcode> {
     let (mut i, mut j) = (0, 0);
@@ -135,7 +135,7 @@ pub fn opcodes<T: Eq + Hash>(a: &[T], b: &[T]) -> Vec<Opcode> {
     out
 }
 
-/// `get_grouped_opcodes(n)`.
+// `get_grouped_opcodes(n)`.
 fn grouped(mut codes: Vec<Opcode>, n: usize) -> Vec<Vec<Opcode>> {
     if let Some(first) = codes.first_mut().filter(|c| c.0 == Tag::Equal) {
         first.1 = first.1.max(first.2.saturating_sub(n));
@@ -162,7 +162,7 @@ fn grouped(mut codes: Vec<Opcode>, n: usize) -> Vec<Vec<Opcode>> {
     out
 }
 
-/// `_format_range_unified`.
+// `_format_range_unified`.
 fn range(start: usize, stop: usize) -> String {
     let (beginning, length) = (start + 1, stop - start);
     match length {
@@ -172,7 +172,7 @@ fn range(start: usize, stop: usize) -> String {
     }
 }
 
-/// `difflib.unified_diff(a, b, from_file, to_file, lineterm="", n=n)` over lines (no line of `a` or `b` carries its end).
+// `difflib.unified_diff(a, b, from_file, to_file, lineterm="", n=n)` over lines (no line of `a` or `b` carries its end).
 #[must_use]
 pub fn unified_diff(
     a: &[&str],
@@ -209,9 +209,9 @@ pub fn unified_diff(
     out
 }
 
-/// Each run of lines `b` changed from `a`, as a later review round is handed it (451 T189's pairs): `file`, its text before and after
-/// in fenced blocks. `deletes` false leaves out a run `b` only dropped (a split's target, whose source shows the deletion). Shared by
-/// the record checks' change section (`bundle::earlier`) and building-review's change-scoped round (`reviews::prereq::scoped`, T199).
+// Each run of lines `b` changed from `a`, as a later review round is handed it (451 T189's pairs): `file`, its text before and after
+// in fenced blocks. `deletes` false leaves out a run `b` only dropped (a split's target, whose source shows the deletion). Shared by
+// the record checks' change section (`bundle::earlier`) and building-review's change-scoped round (`reviews::prereq::scoped`, T199).
 #[must_use]
 pub fn paired(file: &str, a: &[&str], b: &[&str], deletes: bool) -> Vec<String> {
     opcodes(a, b)
@@ -235,7 +235,7 @@ mod tests {
         text.split('\n').collect()
     }
 
-    /// Each expected string is `difflib.unified_diff(a, b, ..., lineterm="", n=n)`'s, from `CPython`.
+    // Each expected string is `difflib.unified_diff(a, b, ..., lineterm="", n=n)`'s, from `CPython`.
     #[test]
     fn unified_diff_matches_pythons() {
         let (a, b) = (

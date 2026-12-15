@@ -1,31 +1,31 @@
-//! A COMMIT PUT UNDER `staging` MERGED BY THE SPEC FILES' OWN RULES (477 T224; check-1933 promoted 7 hand-ins and ticked none:
-//! `refs/heads/staging a644898cec does not merge with fed83baaca cleanly`). A tick made on `develop`'s tip archives its tasks' boxes
-//! and plan sections, and a task `staging` filed after the last of them meanwhile is a text conflict in that feature's tasks.md
-//! and plan.md - every one of the 4 conflicted paths of check-1933's merge. git's merge stops there; the carry's rules do not:
-//!
-//! - a `specs/*/tasks.md`: their UNION (`carry`'s `tasks_union`, 468 T174), `staging` first - the box one side archived gone, the
-//!   other's new box kept;
-//! - a `specs/*/plan.md`: by SECTION (`carry/sections.rs`), the commit taken in standing as the rule's clone, whose archive markers
-//!   a tick writes, as `pull_archive.rs`'s `by_section` stands main (477 T145) - a section it archived dropped, `staging`'s new
-//!   ones kept. Measured on check-1933's two commits, 2026-12-08: all 4 paths merged, the 7 tasks' boxes and sections gone,
-//!   477 T219's box and section kept, each archive marker the tick wrote kept.
-//!   A section one side archived and the other edited is archived, the edit written into its part in the tree after the archive's
-//!   parts are settled (477 T501, `carry/sections/archived.rs`).
-//!
-//! - a `specs/*/tasks.md` git merged WITHOUT a conflict, its text neither side's (477 T233): a task block both sides hold that git
-//!   laid twice laid once (`carry/once.rs`) - git's merge-tree lays it twice as `merge-file` does (477 T231), and with no conflict
-//!   there the union never ran (measured 2026-12-08: of 6 of 477 T231's shapes as commits, 4 merged cleanly and 3 of them held
-//!   T10 twice).
-//!
-//! THE FAST TRACK'S OWN MERGES TOO (477 T235): a filing's lay onto `develop` (`tip` given as the base: `develop`'s side is then
-//! the hand-ins' change taken back, so a rule lays the filing's lines alone - a hand-in's line before the filing's, its archived box
-//! and its plan section all stay off `develop`) and `promote`'s merge of a snapshot with `develop`'s tip, which waited or returned
-//! the caller's error on any conflict (477 T234's test: 2 of 477 T231's 6 shapes conflict in git, both forms). Measured
-//! 2026-12-08: 3 of 4 hand-in shapes and both of 477 T231's laid right where the old merge waited or erred.
-//!
-//! Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. A DECISION: the
-//! merge's rules, not the task line's other roads - a tick made again on `staging`'s tip runs every check of the tick twice, on
-//! a tip whose own state can refuse it, and a retry meets the same conflict.
+// A COMMIT PUT UNDER `staging` MERGED BY THE SPEC FILES' OWN RULES (477 T224; check-1933 promoted 7 hand-ins and ticked none:
+// `refs/heads/staging a644898cec does not merge with fed83baaca cleanly`). A tick made on `develop`'s tip archives its tasks' boxes
+// and plan sections, and a task `staging` filed after the last of them meanwhile is a text conflict in that feature's tasks.md
+// and plan.md - every one of the 4 conflicted paths of check-1933's merge. git's merge stops there; the carry's rules do not:
+//
+// - a `specs/*/tasks.md`: their UNION (`carry`'s `tasks_union`, 468 T174), `staging` first - the box one side archived gone, the
+//   other's new box kept;
+// - a `specs/*/plan.md`: by SECTION (`carry/sections.rs`), the commit taken in standing as the rule's clone, whose archive markers
+//   a tick writes, as `pull_archive.rs`'s `by_section` stands main (477 T145) - a section it archived dropped, `staging`'s new
+//   ones kept. Measured on check-1933's two commits, 2026-12-08: all 4 paths merged, the 7 tasks' boxes and sections gone,
+//   477 T219's box and section kept, each archive marker the tick wrote kept.
+//   A section one side archived and the other edited is archived, the edit written into its part in the tree after the archive's
+//   parts are settled (477 T501, `carry/sections/archived.rs`).
+//
+// - a `specs/*/tasks.md` git merged WITHOUT a conflict, its text neither side's (477 T233): a task block both sides hold that git
+//   laid twice laid once (`carry/once.rs`) - git's merge-tree lays it twice as `merge-file` does (477 T231), and with no conflict
+//   there the union never ran (measured 2026-12-08: of 6 of 477 T231's shapes as commits, 4 merged cleanly and 3 of them held
+//   T10 twice).
+//
+// THE FAST TRACK'S OWN MERGES TOO (477 T235): a filing's lay onto `develop` (`tip` given as the base: `develop`'s side is then
+// the hand-ins' change taken back, so a rule lays the filing's lines alone - a hand-in's line before the filing's, its archived box
+// and its plan section all stay off `develop`) and `promote`'s merge of a snapshot with `develop`'s tip, which waited or returned
+// the caller's error on any conflict (477 T234's test: 2 of 477 T231's 6 shapes conflict in git, both forms). Measured
+// 2026-12-08: 3 of 4 hand-in shapes and both of 477 T231's laid right where the old merge waited or erred.
+//
+// Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. A DECISION: the
+// merge's rules, not the task line's other roads - a tick made again on `staging`'s tip runs every check of the tick twice, on
+// a tip whose own state can refuse it, and a retry meets the same conflict.
 
 use std::path::Path;
 use std::process::Command;
@@ -33,7 +33,7 @@ use std::process::Command;
 use super::super::carry::{once, plan_file, sections, tasks_md, tasks_union};
 use super::super::unfinished::{git, lines};
 
-/// `git -C tree args` against the scratch index `index`: its stdout, or why not.
+// `git -C tree args` against the scratch index `index`: its stdout, or why not.
 fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     let out = l7r_shared::spawn::output(
         Command::new("git")
@@ -53,9 +53,9 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     })
 }
 
-/// One conflicted path's text merged by its file's rule from its three stages' blobs (`1` the base, `2` ours - `staging` - and `3`
-/// the commit taken in), with a plan's sections one side archived (477 T501, `sides` the commits ours and theirs asked which) -
-/// or why it is left.
+// One conflicted path's text merged by its file's rule from its three stages' blobs (`1` the base, `2` ours - `staging` - and `3`
+// the commit taken in), with a plan's sections one side archived (477 T501, `sides` the commits ours and theirs asked which) -
+// or why it is left.
 fn ruled(
     tree: &Path,
     path: &str,
@@ -85,11 +85,11 @@ fn ruled(
     }
 }
 
-/// The tree of `ours` (`staging`'s tip) and `theirs` merged (`base` their merge base where given), a conflicted tasks.md or plan.md
-/// merged by its rule (the module's doc): `Ok(Err)` naming the path left and why, or what failed.
-///
-/// # Errors
-/// A git call that cannot be started.
+// The tree of `ours` (`staging`'s tip) and `theirs` merged (`base` their merge base where given), a conflicted tasks.md or plan.md
+// merged by its rule (the module's doc): `Ok(Err)` naming the path left and why, or what failed.
+//
+// # Errors
+// A git call that cannot be started.
 pub(super) fn merged(
     tree: &Path,
     base: Option<&str>,
@@ -130,7 +130,7 @@ pub(super) fn merged(
         .and_then(|of| laid_once(tree, [ours, theirs], &of)))
 }
 
-/// The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
+// The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
 fn both_changed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Vec<String>, String> {
     let mut each = Vec::new();
     for side in sides {
@@ -144,7 +144,7 @@ fn both_changed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Vec<String>, 
         .collect())
 }
 
-/// `path`'s mode and text in `at`, or why not (a side lacking a path git merged is a modify/delete conflict, met before this).
+// `path`'s mode and text in `at`, or why not (a side lacking a path git merged is a modify/delete conflict, met before this).
 fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
     let (_, entry) = git(tree, &["ls-tree", at, "--", path])?;
     let (info, _) = entry
@@ -155,8 +155,8 @@ fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
     Ok((f[0].to_owned(), text))
 }
 
-/// The tree `of` with each `specs/*/tasks.md` git merged from both of `sides` holding a task block twice that neither side does,
-/// laid once (477 T233, the module's doc) - or the path and why its two copies were left.
+// The tree `of` with each `specs/*/tasks.md` git merged from both of `sides` holding a task block twice that neither side does,
+// laid once (477 T233, the module's doc) - or the path and why its two copies were left.
 fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
     let mut fixed = Vec::new();
     for path in both_changed(tree, sides, of)? {
@@ -173,7 +173,7 @@ fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> 
     written(tree, of, &fixed, &[])
 }
 
-/// The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out, written by a scratch index.
+// The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out, written by a scratch index.
 fn written(
     tree: &Path,
     of: &str,
@@ -208,16 +208,16 @@ fn written(
     indexed(tree, &index, &["write-tree"])
 }
 
-/// One conflicted path of a merge-tree: its mode and its stages' blobs.
+// One conflicted path of a merge-tree: its mode and its stages' blobs.
 struct Conflicted {
     path: String,
     mode: String,
     blobs: [Option<String>; 3],
 }
 
-/// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
-/// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362).
-/// `sides_at` is `staging`'s tip and the commit taken in, asked which side archived a plan section (477 T501).
+// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
+// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362).
+// `sides_at` is `staging`'s tip and the commit taken in, asked which side archived a plan section (477 T501).
 fn settled(
     tree: &Path,
     of: &str,

@@ -1,9 +1,9 @@
-//! The printed report and the command (feature 449 T175, `pack_audit/report.py` whole): the packing figures - coverage, the vacant
-//! rectangles, the per-region density, the aligned gaps, the tubs and the gate openings - and then every registered check in registry
-//! order, its findings or OK ([`check_lines`]); [`main`] prints it for each sheet named, as `make pack-audit` runs it.
-//!
-//! Research:
-//!     the audit's report - NONE: the measures and the checks' findings printed in order, deciding nothing about a building
+// The printed report and the command (feature 449 T175, `pack_audit/report.py` whole): the packing figures - coverage, the vacant
+// rectangles, the per-region density, the aligned gaps, the tubs and the gate openings - and then every registered check in registry
+// order, its findings or OK ([`check_lines`]); [`main`] prints it for each sheet named, as `make pack-audit` runs it.
+//
+// Research:
+//     the audit's report - NONE: the measures and the checks' findings printed in order, deciding nothing about a building
 
 use std::fmt::Write as _;
 use std::path::{Component, Path, PathBuf};
@@ -30,10 +30,10 @@ use crate::parse::{parse_svg, ParsedPlan};
 use crate::py::{fixed, grouped};
 use crate::types::{by_tier, tiers, BuildingType};
 
-/// How many vacant rectangles the report lists (its call's `n=4`).
+// How many vacant rectangles the report lists (its call's `n=4`).
 pub const REPORT_VACANT_N: usize = 4;
 
-/// Python's `a / b` of two counts, a `ZeroDivisionError` where `b` is 0.
+// Python's `a / b` of two counts, a `ZeroDivisionError` where `b` is 0.
 #[expect(
     clippy::cast_precision_loss,
     reason = "a grid's cell counts, far inside f64's integers"
@@ -45,11 +45,11 @@ fn share(a: usize, b: usize) -> Result<f64, Error> {
     Ok(a as f64 / b as f64)
 }
 
-/// The human-readable packing report (pure, as the CLI prints it): `text` is the sheet's source, `tier` its declared type (None: the shared
-/// layer only), `btype` and `form` what the program checks read (feature 254), `tree` where the declaration and a manifest are read.
-///
-/// # Errors
-/// A measure or a check raised, as the Python's did.
+// The human-readable packing report (pure, as the CLI prints it): `text` is the sheet's source, `tier` its declared type (None: the shared
+// layer only), `btype` and `form` what the program checks read (feature 254), `tree` where the declaration and a manifest are read.
+//
+// # Errors
+// A measure or a check raised, as the Python's did.
 #[expect(
     clippy::too_many_arguments,
     reason = "the Python's keyword arguments, and the tree the Python found by its package's place"
@@ -160,7 +160,7 @@ pub fn format_report(
     Ok(lines.join("\n"))
 }
 
-/// The report's gaps, tubs and gate openings, after its measures.
+// The report's gaps, tubs and gate openings, after its measures.
 fn gaps_tubs_and_gates(plan: &ParsedPlan) -> Vec<String> {
     let mut lines = Vec::new();
     lines.push(
@@ -240,10 +240,10 @@ fn gaps_tubs_and_gates(plan: &ParsedPlan) -> Vec<String> {
 // `re.M`'s `$` is the end of any line (`pyre::py` reads `$` as the end of the text)
 static FORM: LazyLock<Regex> = LazyLock::new(|| py(r"(?m)^\*\*Form\*\*:\s*([^\n]+?)\s*(?=\n|\z)"));
 
-/// The `**Form**: ...` line of the sheet's notes file (`<stem>.notes.md` beside it), or None.
-///
-/// # Errors
-/// The notes cannot be read.
+// The `**Form**: ...` line of the sheet's notes file (`<stem>.notes.md` beside it), or None.
+//
+// # Errors
+// The notes cannot be read.
 pub fn read_form(svg_path: &str) -> Result<Option<String>, Error> {
     let Some(notes) = read_notes(svg_path)? else {
         return Ok(None);
@@ -255,11 +255,11 @@ pub fn read_form(svg_path: &str) -> Result<Option<String>, Error> {
         .map(|m| strip(&m[1]).to_owned()))
 }
 
-/// The REGISTERED checks (feature 254): each applicable check in registry order, its findings or OK - the registry is the one list, so a
-/// check the sweep runs is a check the report prints, with the same fix sentence.
-///
-/// # Errors
-/// The declaration cannot be read, or a check raised.
+// The REGISTERED checks (feature 254): each applicable check in registry order, its findings or OK - the registry is the one list, so a
+// check the sweep runs is a check the report prints, with the same fix sentence.
+//
+// # Errors
+// The declaration cannot be read, or a check raised.
 pub fn check_lines(ctx: &Context, tier: Option<&str>) -> Result<Vec<String>, Error> {
     let layer = tier.map_or_else(
         || "shared layer only".to_owned(),
@@ -285,7 +285,7 @@ pub fn check_lines(ctx: &Context, tier: Option<&str>) -> Result<Vec<String>, Err
     Ok(lines)
 }
 
-/// `os.path.abspath`: joined to the working directory and normalized (`.` dropped, `..` climbing), links not followed.
+// `os.path.abspath`: joined to the working directory and normalized (`.` dropped, `..` climbing), links not followed.
 fn abspath(path: &str) -> PathBuf {
     let joined = std::env::current_dir().unwrap_or_default().join(path);
     let mut out = PathBuf::new();
@@ -303,7 +303,7 @@ fn abspath(path: &str) -> PathBuf {
     out
 }
 
-/// The sheet's type: its pool tier when the folder above its own is a declared one (feature 254).
+// The sheet's type: its pool tier when the folder above its own is a declared one (feature 254).
 fn tier_of(path: &str, tree: &Path) -> Result<Option<String>, Error> {
     let abs = abspath(path);
     let tier = abs
@@ -315,7 +315,7 @@ fn tier_of(path: &str, tree: &Path) -> Result<Option<String>, Error> {
     Ok(tiers(tree)?.contains(&tier).then_some(tier))
 }
 
-/// One sheet's block of the command's output.
+// One sheet's block of the command's output.
 fn sheet(path: &str, tree: &Path, out: &mut String) -> Result<(), Error> {
     let text = l7r_gate_core::record::read_text(Path::new(path))
         .map_err(|e| crate::py::os_error(&e, path))?;
@@ -344,8 +344,8 @@ fn sheet(path: &str, tree: &Path, out: &mut String) -> Result<(), Error> {
     Ok(())
 }
 
-/// The command: the report of each sheet named, a blank line after each; no sheet is the usage line and exit 2; an uncaught error ends
-/// the run with its traceback's last line and exit 1, what was printed before it kept.
+// The command: the report of each sheet named, a blank line after each; no sheet is the usage line and exit 2; an uncaught error ends
+// the run with its traceback's last line and exit 1, what was printed before it kept.
 #[must_use]
 pub fn main(args: &[String], tree: &Path) -> Reply {
     if args.is_empty() {

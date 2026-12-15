@@ -1,17 +1,17 @@
-//! Seating a nucleated cluster (feature 444 T30): the first house on the free ground nearest the seat's center, each next house
-//! offered from a standing one at the distance their footprints part, ring by ring, jittered by the standing house's position,
-//! wider rings while households are left; each offer laid on its four garden sides and judged - the house's box, the union of the
-//! sides, each side's own box with at most one computed move off a single neighbor, the parts' rules - and the first side by its rank
-//! kept. Every household is seated or the seating stops short; no house is taken back. The GM, 2026-10-02 (feature 308): "once you've
-//! placed the first house, you should notionally be able to compute the minimum distance needed to seat a second house, then place
-//! it in a direction, then repeat, with a little randomized jitter to the distance and direction so that it's not jhusgt [just] an
-//! unrealistic grid" - and "keep in mind the sunlight / shade requirements when computing minimum distance".
-//!
-//! Research:
-//!     the grown irregular cluster - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the cluster grown from its first house
-//!     nearest the seat first, the field a tie-break - CANON: the GM's ruling of 2026-10-03 (specs/318-grow-outward-no-restart/request.md), all else being equal; the ring a GUESS
-//!     no house refused for its distance from the fields - research/questions/0032-how-our-maps-pack-a-clustered-villages-houses.drawing.html
-//!     the exhaustive seat order - research/questions/0029-farmhouses-minka.drawing.html: every legal grid point on the canvas, nearest the seat first
+// Seating a nucleated cluster (feature 444 T30): the first house on the free ground nearest the seat's center, each next house
+// offered from a standing one at the distance their footprints part, ring by ring, jittered by the standing house's position,
+// wider rings while households are left; each offer laid on its four garden sides and judged - the house's box, the union of the
+// sides, each side's own box with at most one computed move off a single neighbor, the parts' rules - and the first side by its rank
+// kept. Every household is seated or the seating stops short; no house is taken back. The GM, 2026-10-02 (feature 308): "once you've
+// placed the first house, you should notionally be able to compute the minimum distance needed to seat a second house, then place
+// it in a direction, then repeat, with a little randomized jitter to the distance and direction so that it's not jhusgt [just] an
+// unrealistic grid" - and "keep in mind the sunlight / shade requirements when computing minimum distance".
+//
+// Research:
+//     the grown irregular cluster - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the cluster grown from its first house
+//     nearest the seat first, the field a tie-break - CANON: the GM's ruling of 2026-10-03 (specs/318-grow-outward-no-restart/request.md), all else being equal; the ring a GUESS
+//     no house refused for its distance from the fields - research/questions/0032-how-our-maps-pack-a-clustered-villages-houses.drawing.html
+//     the exhaustive seat order - research/questions/0029-farmhouses-minka.drawing.html: every legal grid point on the canvas, nearest the seat first
 #![expect(
     clippy::manual_midpoint,
     reason = "two half-sizes summed at a map's few hundred feet, where no overflow is possible"
@@ -33,58 +33,58 @@ use super::passage::{passage_of, yard_side, Passage, Tight, TIGHT};
 use crate::field::fan::Pt;
 use crate::field::geom::seg_dist;
 
-/// The growth's levels: the directions offered round each standing house, and the rings out (in footprints) at each.
-///
-/// Research:
-///     growth levels - GUESS: no source could speak to it, a value of ours; 8, 12 and 16 directions on rings of 1 to 2 footprints, then 16 on one ring widening by half a footprint
+// The growth's levels: the directions offered round each standing house, and the rings out (in footprints) at each.
+//
+// Research:
+//     growth levels - GUESS: no source could speak to it, a value of ours; 8, 12 and 16 directions on rings of 1 to 2 footprints, then 16 on one ring widening by half a footprint
 pub const LEVELS: [(u32, &[f64]); 3] = [(8, &[1.0]), (12, &[1.0, 1.5]), (16, &[1.25, 1.75, 2.0])];
 
-/// The direction jitter at eight directions (degrees, scaled with the step) and the distance jitter (a share).
-///
-/// Research:
-///     direction jitter - GUESS: scaled with the step, so neighboring directions never cross; 12 degrees at eight
-///     distance jitter - GUESS: no source could speak to it, a value of ours; up to 12% further
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 300 (direction salt); 400 (distance salt); 12 (side-hand salt)
+// The direction jitter at eight directions (degrees, scaled with the step) and the distance jitter (a share).
+//
+// Research:
+//     direction jitter - GUESS: scaled with the step, so neighboring directions never cross; 12 degrees at eight
+//     distance jitter - GUESS: no source could speak to it, a value of ours; up to 12% further
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 300 (direction salt); 400 (distance salt); 12 (side-hand salt)
 pub const JITTER: (f64, f64) = (12.0, 0.12);
 
-/// The ring the growth's queue orders its offers by (feet).
-///
-/// Research:
-///     the queue's ring - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 20 ft
+// The ring the growth's queue orders its offers by (feet).
+//
+// Research:
+//     the queue's ring - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 20 ft
 pub const TIE_RING_FT: f64 = 20.0;
 
-/// A reserved wood seat's clump, by which a standing homestead's footprint reaches past the seat (feet).
-///
-/// Research:
-///     the household's wood - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html, research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html: its reserved copse seats inside its footprint, beside its house, so no lane comes between them - in every account found the way runs outside the grove or through a gap in it to the house - 12 (`growth.py` `WOOD_CLUMP_PX`)
+// A reserved wood seat's clump, by which a standing homestead's footprint reaches past the seat (feet).
+//
+// Research:
+//     the household's wood - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html, research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html: its reserved copse seats inside its footprint, beside its house, so no lane comes between them - in every account found the way runs outside the grove or through a gap in it to the house - 12 (`growth.py` `WOOD_CLUMP_PX`)
 pub const WOOD_CLUMP_FT: f64 = 12.0;
 
-/// The narrowest gap a way takes between two homesteads, and the parting the growth adds (feet).
-///
-/// Research:
-///     the gap a way threads - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 18 ft between two homesteads, so a way can always be laid between them
-///     the parting - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the 2 ft the cluster's growth leaves between neighbors
+// The narrowest gap a way takes between two homesteads, and the parting the growth adds (feet).
+//
+// Research:
+//     the gap a way threads - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 18 ft between two homesteads, so a way can always be laid between them
+//     the parting - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the 2 ft the cluster's growth leaves between neighbors
 pub const GAP_FT: (f64, f64) = (18.0, 2.0);
 
-/// The moves a settled seat makes while its household's envelope outgrows the one it was offered for.
-///
-/// Research:
-///     its search steps and tolerances - NONE: a search's breadth, deciding nothing about the place - 4 moves
+// The moves a settled seat makes while its household's envelope outgrows the one it was offered for.
+//
+// Research:
+//     its search steps and tolerances - NONE: a search's breadth, deciding nothing about the place - 4 moves
 pub const SETTLE_TRIES: usize = 4;
 
-/// The first house's seat grid (feet: a third of the bundle's 100 ft pitch), the sheet's inset, and the offers in a row that may
-/// seat none before the first house's search ends.
-///
-/// Research:
-///     about as near - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); one grid pitch
-///     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 6 (seat grid inset 6 px from the sheet edge)
-///     its search steps and tolerances - NONE: a search's breadth - 400 offers
+// The first house's seat grid (feet: a third of the bundle's 100 ft pitch), the sheet's inset, and the offers in a row that may
+// seat none before the first house's search ends.
+//
+// Research:
+//     about as near - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); one grid pitch
+//     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 6 (seat grid inset 6 px from the sheet edge)
+//     its search steps and tolerances - NONE: a search's breadth - 400 offers
 pub const FIRST: (f64, f64, usize) = (100.0 / 3.0, 6.0, 400);
 
-/// A homestead's reach from its house's center: west, east, north and south (feet).
+// A homestead's reach from its house's center: west, east, north and south (feet).
 pub type Footprint = (f64, f64, f64, f64);
 
-/// The reach of a box from a center.
+// The reach of a box from a center.
 #[must_use]
 pub fn box_reach(c: Pt, b: Rect) -> Footprint {
     (
@@ -95,14 +95,14 @@ pub fn box_reach(c: Pt, b: Rect) -> Footprint {
     )
 }
 
-/// The union of two reaches.
+// The union of two reaches.
 #[must_use]
 pub fn union(a: Footprint, b: Footprint) -> Footprint {
     (a.0.max(b.0), a.1.max(b.1), a.2.max(b.2), a.3.max(b.3))
 }
 
-/// Where a homestead of reach `new` stands from one of reach `standing` at `center`, along `angle`, the two parting by `gap` on
-/// the axis that parts them first.
+// Where a homestead of reach `new` stands from one of reach `standing` at `center`, along `angle`, the two parting by `gap` on
+// the axis that parts them first.
 #[must_use]
 pub fn seat_toward(center: Pt, standing: Footprint, new: Footprint, angle: f64, gap: f64) -> Pt {
     let (dx, dy) = (angle.cos(), angle.sin());
@@ -130,7 +130,7 @@ pub fn seat_toward(center: Pt, standing: Footprint, new: Footprint, angle: f64, 
     (center.0 + dx * t, center.1 + dy * t)
 }
 
-/// Does a box keep `gap` from the standing homestead's reach about `center`, on one axis at least?
+// Does a box keep `gap` from the standing homestead's reach about `center`, on one axis at least?
 #[must_use]
 pub fn keeps_its_distance(b: Rect, center: Pt, standing: Footprint, gap: f64) -> bool {
     let apart_x = ((b.0 - b.2 / 2.0) - (center.0 + standing.1))
@@ -140,23 +140,23 @@ pub fn keeps_its_distance(b: Rect, center: Pt, standing: Footprint, gap: f64) ->
     apart_x.max(apart_y) >= gap - 1e-9
 }
 
-/// The distance a moved seat must still keep: from the standing homestead it was offered from by the parting, and from every other
-/// by the threading gap - the one a tight seat stands against by the tight parting alone; and the tight seat's context.
+// The distance a moved seat must still keep: from the standing homestead it was offered from by the parting, and from every other
+// by the threading gap - the one a tight seat stands against by the tight parting alone; and the tight seat's context.
 pub struct Keep {
-    /// The center and reach of the homestead it was offered from.
+    // The center and reach of the homestead it was offered from.
     pub from: (Pt, Footprint),
-    /// The parting kept from it.
+    // The parting kept from it.
     pub gap: f64,
-    /// Every standing homestead's center and reach.
+    // Every standing homestead's center and reach.
     pub standing: Vec<(Pt, Footprint)>,
-    /// The gap kept from every other.
+    // The gap kept from every other.
     pub others: f64,
-    /// The tight seat it is, where it is one.
+    // The tight seat it is, where it is one.
     pub tight: Option<Tight>,
 }
 
 impl Keep {
-    /// Does the box `b` keep its distance?
+    // Does the box `b` keep its distance?
     #[must_use]
     pub fn holds(&self, b: Rect) -> bool {
         keeps_its_distance(b, self.from.0, self.from.1, self.gap)
@@ -171,88 +171,88 @@ impl Keep {
     }
 }
 
-/// What the seating reads: the free ground and its reach, the field's outline the queue's tie-break measures, the streams, the
-/// canvas, the margin the houses turn with and the common bearing, the lots and the forms, the sun rule's reach.
+// What the seating reads: the free ground and its reach, the field's outline the queue's tie-break measures, the streams, the
+// canvas, the margin the houses turn with and the common bearing, the lots and the forms, the sun rule's reach.
 pub struct Site<'a> {
-    /// The free ground's raster over the seating's window.
+    // The free ground's raster over the seating's window.
     pub ground: &'a Ground,
-    /// Whether a point past the window is taken.
+    // Whether a point past the window is taken.
     pub beyond: &'a dyn Fn(Pt) -> bool,
-    /// The reach of the way out.
+    // The reach of the way out.
     pub reach: &'a Reach,
-    /// The field's outline.
+    // The field's outline.
     pub field: &'a [Pt],
-    /// The streams' segments.
+    // The streams' segments.
     pub streams: &'a [(Pt, Pt)],
-    /// The canvas (feet).
+    // The canvas (feet).
     pub canvas: Pt,
-    /// The field margin's bend, and the common bearing (degrees).
+    // The field margin's bend, and the common bearing (degrees).
     pub bearing: (&'a Margin, f64),
-    /// The households' lots.
+    // The households' lots.
     pub lots: &'a Lots,
-    /// The byre form a keeper's stall takes, where the byres are the households' own.
+    // The byre form a keeper's stall takes, where the byres are the households' own.
     pub byre: Option<super::layout::Byre>,
-    /// The hamlet's fixture forms.
+    // The hamlet's fixture forms.
     pub forms: &'a Forms,
-    /// The persimmon's reach off the plots' sun.
+    // The persimmon's reach off the plots' sun.
     pub shade: f64,
-    /// What the rules read past the raster.
+    // What the rules read past the raster.
     pub rules: &'a super::fit_rules::Rules,
 }
 
-/// A household seated: its lot's ordinal, the seat it was offered and its homestead.
+// A household seated: its lot's ordinal, the seat it was offered and its homestead.
 #[derive(Debug)]
 pub struct Seated {
-    /// The lot it took.
+    // The lot it took.
     pub lot: usize,
-    /// The seat its rolls are keyed on.
+    // The seat its rolls are keyed on.
     pub seat: Pt,
-    /// Its homestead.
+    // Its homestead.
     pub bundle: Bundle,
-    /// Its share of the homestead wood: the seats it reserved.
+    // Its share of the homestead wood: the seats it reserved.
     pub wood: Vec<Pt>,
-    /// Its passage across a neighbor's yard, where it is reached by one.
+    // Its passage across a neighbor's yard, where it is reached by one.
     pub passage: Option<Passage>,
 }
 
-/// A seat placed: where its house stands, its homestead, its wood's seats, its copse keep-outs and its passage.
+// A seat placed: where its house stands, its homestead, its wood's seats, its copse keep-outs and its passage.
 type Placement = (Pt, Bundle, Vec<Pt>, super::wood::Keepouts, Option<Passage>);
 
-/// How a box stands against the ground and the standing homesteads.
+// How a box stands against the ground and the standing homesteads.
 #[derive(Clone, Copy, PartialEq)]
 enum Block {
-    /// Clear.
+    // Clear.
     Clear,
-    /// Refused outright: off the canvas, on taken ground, or over two homesteads.
+    // Refused outright: off the canvas, on taken ground, or over two homesteads.
     Refused,
-    /// Over exactly one standing homestead's box.
+    // Over exactly one standing homestead's box.
     One(Rect),
 }
 
-/// The seating's state: what stands, and what each search counted.
+// The seating's state: what stands, and what each search counted.
 #[derive(Default)]
 pub struct Seating {
-    /// The homesteads standing, filed for the rules.
+    // The homesteads standing, filed for the rules.
     pub standing: Standing,
-    /// The households seated, in order.
+    // The households seated, in order.
     pub seated: Vec<Seated>,
-    /// The offers, the positions, the rectangles and the part layouts tried.
+    // The offers, the positions, the rectangles and the part layouts tried.
     pub search: (u64, u64, u64, u64),
-    /// The operations counted.
+    // The operations counted.
     pub tests: Counts,
-    /// The households' wood reservations.
+    // The households' wood reservations.
     pub wood: super::wood::Shares,
-    /// The wood seats reserved so far.
+    // The wood seats reserved so far.
     pub seats: Vec<Pt>,
-    /// How many passages lie between each seated household and a way of its own.
+    // How many passages lie between each seated household and a way of its own.
     pub depth: Vec<Option<u32>>,
-    /// The passages' walks, kept clear of every later homestead.
+    // The passages' walks, kept clear of every later homestead.
     pub walks: super::access::AccessTree,
-    /// The passages the settlement's share has left.
+    // The passages the settlement's share has left.
     pub passage_left: usize,
-    /// A row village's holdings reserved so far, which no later part stands on.
+    // A row village's holdings reserved so far, which no later part stands on.
     pub holdings: Vec<Vec<Pt>>,
-    /// The streams filed once a seating, for the layouts' stream test (`parts_refused`).
+    // The streams filed once a seating, for the layouts' stream test (`parts_refused`).
     pub streams: Option<crate::field::index::Index>,
 }
 
@@ -289,8 +289,8 @@ impl Seating {
         )
     }
 
-    /// What a walk keeps off besides the two households' parts, at the tight seat against `nb`: every other homestead's box and the
-    /// boxes placed before the houses, the taken ground and the reserved wood.
+    // What a walk keeps off besides the two households' parts, at the tight seat against `nb`: every other homestead's box and the
+    // boxes placed before the houses, the taken ground and the reserved wood.
     fn walls<'s>(&'s self, site: &'s Site, nb: usize) -> super::passage::Walls<'s> {
         let boxes = (0..self.standing.all.len())
             .filter(|&k| k != nb)
@@ -306,7 +306,7 @@ impl Seating {
         }
     }
 
-    /// The passage the layout `b` at the tight seat `t` is reached by, or None (`passage.passage_of`).
+    // The passage the layout `b` at the tight seat `t` is reached by, or None (`passage.passage_of`).
     fn passage_for(
         &self,
         site: &Site,
@@ -325,8 +325,8 @@ impl Seating {
         )
     }
 
-    /// Is the household at the tight seat `t` on land the custom covers - some laid side with a walk to the neighbor's yard and none
-    /// with a way of its own (`passage.landlocked`)?
+    // Is the household at the tight seat `t` on land the custom covers - some laid side with a walk to the neighbor's yard and none
+    // with a way of its own (`passage.landlocked`)?
     fn landlocked(
         &mut self,
         site: &Site,
@@ -346,8 +346,8 @@ impl Seating {
         got
     }
 
-    /// Does a rule of the parts refuse the layout `b` - a neighbor's persimmon in its sun (its own dropped), the sun both ways, the
-    /// taken ground, the stream, the paddy's chords, the water, the registry, a neighbor's eaves or the ground no way reaches?
+    // Does a rule of the parts refuse the layout `b` - a neighbor's persimmon in its sun (its own dropped), the sun both ways, the
+    // taken ground, the stream, the paddy's chords, the water, the registry, a neighbor's eaves or the ground no way reaches?
     fn parts_refused(&mut self, site: &Site, b: &mut Bundle) -> bool {
         let rules = site.rules;
         // the streams near the layout's box, from the index filed once a seating: a stream crossing the line from the house to a
@@ -385,8 +385,8 @@ impl Seating {
             || super::fit_rules::unreachable((b.house.0, b.house.1), rules, t)
     }
 
-    /// A layout moved at the tight seat `t`, asked for its passage: none once a layout here had a way of its own (`own_way`), none
-    /// with no walk to the neighbor's yard, none - and `own_way` set - where its yard opens onto lane ground (`fit._parts_fit`).
+    // A layout moved at the tight seat `t`, asked for its passage: none once a layout here had a way of its own (`own_way`), none
+    // with no walk to the neighbor's yard, none - and `own_way` set - where its yard opens onto lane ground (`fit._parts_fit`).
     fn tight_passage(
         &mut self,
         site: &Site,
@@ -407,7 +407,7 @@ impl Seating {
         (!*own_way).then_some(got)
     }
 
-    /// The wood seats the layout `b` would reserve among its keep-outs `own` (`wood.rs` `Shares::share`), or None.
+    // The wood seats the layout `b` would reserve among its keep-outs `own` (`wood.rs` `Shares::share`), or None.
     fn wood_share(
         &mut self,
         site: &Site,
@@ -423,12 +423,12 @@ impl Seating {
             .share((b.house.0, b.house.1), b.turn, own, &wsite, &mut self.tests)
     }
 
-    /// May a passage cross to the seated household `k` - reached within the chain?
+    // May a passage cross to the seated household `k` - reached within the chain?
     fn crossable(&self, k: usize) -> bool {
         self.depth[k].is_some_and(|d| d < super::passage::PASSAGE.1)
     }
 
-    /// The envelope the household of `lot` lays at `q`, its rake the seat's.
+    // The envelope the household of `lot` lays at `q`, its rake the seat's.
     fn envelope_at(&mut self, site: &Site, lot: &Lot, q: Pt) -> Rect {
         let turn = Self::turn(site, q, &mut self.tests);
         super::bundle::envelope(
@@ -445,7 +445,7 @@ impl Seating {
         )
     }
 
-    /// How a box stands: clear, refused by the canvas, the ground or two homesteads, or over exactly one standing homestead's box.
+    // How a box stands: clear, refused by the canvas, the ground or two homesteads, or over exactly one standing homestead's box.
     fn blocked(&mut self, site: &Site, b: Rect) -> Block {
         let (lo, hi) = (
             (b.0 - b.2 / 2.0, b.1 - b.3 / 2.0),
@@ -498,9 +498,9 @@ impl Seating {
         }
     }
 
-    /// The seat at (x, y) for the next household: its four sides laid, the union tested, each side's own box with at most one
-    /// computed move off a single neighbor, the parts' rules asked, the first side by its rank kept. `keep` is the growth's distance a
-    /// moved box must still keep.
+    // The seat at (x, y) for the next household: its four sides laid, the union tested, each side's own box with at most one
+    // computed move off a single neighbor, the parts' rules asked, the first side by its rank kept. `keep` is the growth's distance a
+    // moved box must still keep.
     #[expect(
         clippy::cast_possible_truncation,
         reason = "a seat's position in eighths of a foot, a few hundred thousand"
@@ -612,8 +612,8 @@ impl Seating {
         best.map(|(_, p)| p)
     }
 
-    /// A homestead's copse keep-outs, from its parts as drawn: its house, kura, byre and retirement house, its yard and beds, and
-    /// its well pocket (`wood_share.py` `bundle_parts`, `copse_keepouts`: of the fixtures only the retirement house is a solid).
+    // A homestead's copse keep-outs, from its parts as drawn: its house, kura, byre and retirement house, its yard and beds, and
+    // its well pocket (`wood_share.py` `bundle_parts`, `copse_keepouts`: of the fixtures only the retirement house is a solid).
     pub(super) fn keepouts_of(b: &Bundle) -> super::wood::Keepouts {
         let mut solids = vec![b.house];
         solids.extend(b.kura);
@@ -674,7 +674,7 @@ impl Seating {
         });
     }
 
-    /// Offer the seat (x, y) to the next household; true where it is seated.
+    // Offer the seat (x, y) to the next household; true where it is seated.
     pub fn offer(&mut self, site: &Site, x: f64, y: f64, keep: Option<&Keep>) -> bool {
         self.search.0 += 1;
         let Some(lot) = self.lot(site) else {
@@ -687,7 +687,7 @@ impl Seating {
         true
     }
 
-    /// The footprint of a seated homestead: its box, and its yard's and beds' south sun.
+    // The footprint of a seated homestead: its box, and its yard's and beds' south sun.
     #[expect(
         clippy::many_single_char_names,
         reason = "the plane geometry's own names: a reach's w, e, n and s"
@@ -712,8 +712,8 @@ impl Seating {
     }
 }
 
-/// How far `q` stands from the nearest chord of the field's facing chains (unsigned), 0 where there are none - the growth's tie-break
-/// within a ring (`growth.py` `field_distance`, `chain_distance`).
+// How far `q` stands from the nearest chord of the field's facing chains (unsigned), 0 where there are none - the growth's tie-break
+// within a ring (`growth.py` `field_distance`, `chain_distance`).
 #[must_use]
 pub fn chain_distance(q: Pt, chains: &[Vec<super::fit_rules::Chord>]) -> f64 {
     let d = chains
@@ -728,7 +728,7 @@ pub fn chain_distance(q: Pt, chains: &[Vec<super::fit_rules::Chord>]) -> f64 {
     }
 }
 
-/// How far `q` stands from the field's outline - the first house's tie-break within a ring.
+// How far `q` stands from the field's outline - the first house's tie-break within a ring.
 #[must_use]
 pub fn field_distance(q: Pt, field: &[Pt]) -> f64 {
     let n = field.len();
@@ -737,16 +737,16 @@ pub fn field_distance(q: Pt, field: &[Pt]) -> f64 {
         .fold(f64::MAX, f64::min)
 }
 
-/// A queued seat's offer: the standing homestead's center and reach it was offered from, its bearing, its scale, and the neighbor
-/// it is a tight seat against.
+// A queued seat's offer: the standing homestead's center and reach it was offered from, its bearing, its scale, and the neighbor
+// it is a tight seat against.
 type Offer = (Pt, Footprint, f64, f64, Option<usize>);
 
-/// An offer's place in the growth's queue: its ring, its field distance and its distance (each non-negative, so its bits order as
-/// it does - Python's float key exactly), and its order queued - the least first (`Reverse`), and the offer itself by its ordinal.
+// An offer's place in the growth's queue: its ring, its field distance and its distance (each non-negative, so its bits order as
+// it does - Python's float key exactly), and its order queued - the least first (`Reverse`), and the offer itself by its ordinal.
 type QueueKey = std::cmp::Reverse<(i64, u64, u64, usize)>;
 
-/// Seat `want` households of a nucleated cluster about `center`: the first on the free ground nearest it, the rest grown from the
-/// standing ones. Returns the seating; fewer seated than wanted where the ground is full.
+// Seat `want` households of a nucleated cluster about `center`: the first on the free ground nearest it, the rest grown from the
+// standing ones. Returns the seating; fewer seated than wanted where the ground is full.
 #[must_use]
 #[expect(
     clippy::too_many_lines,
@@ -958,7 +958,7 @@ pub fn grow(site: &Site, center: Pt, want: usize) -> Seating {
     st
 }
 
-/// Does a seat's smallest yard, in front of the house at `q`, touch the reach - the first house's ground a way can come to?
+// Does a seat's smallest yard, in front of the house at `q`, touch the reach - the first house's ground a way can come to?
 fn opens_at(site: &Site, q: Pt, tests: &mut Counts) -> bool {
     let hh = 28.0 * 0.90;
     let y = (q.0, q.1 + hh / 2.0 + 3.0 + 10.0, 30.0, 20.0);

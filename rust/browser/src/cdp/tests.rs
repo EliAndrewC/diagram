@@ -1,4 +1,4 @@
-//! The pipe (feature 449 T146), against the tests' Chromium and a few scripts that misbehave.
+// The pipe (feature 449 T146), against the tests' Chromium and a few scripts that misbehave.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -48,8 +48,8 @@ fn a_command_gets_its_reply_and_the_events_wait_for_whoever_asks() {
     );
 }
 
-/// A browser that reads the command and dies before it answers: the write went through, the reply never comes (feature 449 T167, the
-/// call's second "closed" path, which the test above reached only when its sleep ran short).
+// A browser that reads the command and dies before it answers: the write went through, the reply never comes (feature 449 T167, the
+// call's second "closed" path, which the test above reached only when its sleep ran short).
 #[test]
 fn a_browser_that_dies_under_a_command_has_closed() {
     let dir = TempDir::new("browser-cdp-dies");
@@ -133,9 +133,9 @@ fn a_browser_that_will_not_close_is_killed() {
     drop(still);
 }
 
-/// A closing browser is waited for by its exit, never by a short clock (462 T575): the test build's wait is a minute's ceiling, which
-/// a browser that exits pays none of. At the 300 ms it once was, the fake - this test binary under coverage, writing its profile as it
-/// exits - was killed mid-write beside a busy disk, and the report then refused the cut profiles with no test named.
+// A closing browser is waited for by its exit, never by a short clock (462 T575): the test build's wait is a minute's ceiling, which
+// a browser that exits pays none of. At the 300 ms it once was, the fake - this test binary under coverage, writing its profile as it
+// exits - was killed mid-write beside a busy disk, and the report then refused the cut profiles with no test named.
 #[test]
 fn a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches() {
     let dir = TempDir::new("browser-cdp-late");
@@ -151,7 +151,7 @@ fn a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches()
     assert!(left.exists());
 }
 
-/// A browser that shuts its pipe and lives on: the pipe's end is not its exit, so it is still asked for to the wait's end and killed.
+// A browser that shuts its pipe and lives on: the pipe's end is not its exit, so it is still asked for to the wait's end and killed.
 #[test]
 fn a_browser_that_shuts_its_pipe_and_lives_on_is_killed() {
     let dir = TempDir::new("browser-cdp-shut");

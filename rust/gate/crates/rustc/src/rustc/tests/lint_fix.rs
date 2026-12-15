@@ -1,6 +1,6 @@
-//! THE LANE'S LINT FIX (feature 468 T73): `l7r-gate rust lint --fix --crate DIR...` runs every lint pass of each crate with clippy's
-//! `--fix`, then formats it, then lints it strictly (468 T93), one crate after another; a crate whose fix fails, or that is still red
-//! under `-D warnings` after it, is red and the next is still fixed.
+// THE LANE'S LINT FIX (feature 468 T73): `l7r-gate rust lint --fix --crate DIR...` runs every lint pass of each crate with clippy's
+// `--fix`, then formats it, then lints it strictly (468 T93), one crate after another; a crate whose fix fails, or that is still red
+// under `-D warnings` after it, is red and the next is still fixed.
 
 use super::{calls, dispatch, parse, two_crates, world_with};
 
@@ -8,7 +8,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// The fake cargo's calls past its `--version` asks, each up to its manifest, with the crate it named.
+// The fake cargo's calls past its `--version` asks, each up to its manifest, with the crate it named.
 fn asked(world: &crate::rustc::World) -> Vec<String> {
     calls(world)
         .iter()
@@ -138,7 +138,7 @@ fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 
-/// 468 T238: a fake cargo whose fix passes of `rust/a` rewrite its `lib.rs`, `then` the case arms after it.
+// 468 T238: a fake cargo whose fix passes of `rust/a` rewrite its `lib.rs`, `then` the case arms after it.
 fn rewriting(root: &std::path::Path, then: &str) -> String {
     let lib = root.join("rust/a/src/lib.rs");
     format!(
@@ -241,7 +241,7 @@ fn a_verdict_is_clean_red_or_kept() {
     assert_eq!(verdict(0, true), "kept");
 }
 
-/// The fake cargo's clippy calls so far.
+// The fake cargo's clippy calls so far.
 fn clippies(world: &crate::rustc::World) -> usize {
     calls(world)
         .iter()
@@ -249,7 +249,7 @@ fn clippies(world: &crate::rustc::World) -> usize {
         .count()
 }
 
-/// Each crate's `lint-fix` verdict line so far (468 T269), in order.
+// Each crate's `lint-fix` verdict line so far (468 T269), in order.
 fn verdicts(root: &std::path::Path) -> Vec<String> {
     let lines = super::phases::phases(root);
     let fixes = lines.iter().filter(|l| l["step"] == "lint-fix");
@@ -362,7 +362,7 @@ fn a_crate_whose_lint_stands_but_whose_format_fails_is_red() {
     );
 }
 
-/// A fake cargo whose format rewrites crate a's lib, then answers by `then`'s case arms.
+// A fake cargo whose format rewrites crate a's lib, then answers by `then`'s case arms.
 fn formatting(root: &std::path::Path, then: &str) -> String {
     let lib = root.join("rust/a/src/lib.rs");
     format!(

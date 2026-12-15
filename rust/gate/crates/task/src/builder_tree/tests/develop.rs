@@ -1,7 +1,7 @@
-//! THE START BASE AT `develop` (feature 461 T134, plan D18): main taken into `staging` in the handed-out tree, the tree at
-//! `develop`'s tip with `origin/main` merged into its own base kept at `refs/l7r/base/<feature>-<tasks>` until its release,
-//! `develop` never moved, and the registry recording the start and the base. The land crate's doors are its own tests'
-//! (`land/take_main/base/tests.rs`); here they are a stand-in program doing what each door does to the refs.
+// THE START BASE AT `develop` (feature 461 T134, plan D18): main taken into `staging` in the handed-out tree, the tree at
+// `develop`'s tip with `origin/main` merged into its own base kept at `refs/l7r/base/<feature>-<tasks>` until its release,
+// `develop` never moved, and the registry recording the start and the base. The land crate's doors are its own tests'
+// (`land/take_main/base/tests.rs`); here they are a stand-in program doing what each door does to the refs.
 
 use std::path::{Path, PathBuf};
 
@@ -17,10 +17,10 @@ const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 const BASE: &str = "refs/l7r/base/9001-T01";
 
-/// The stand-in for the gate binary's `land` doors: `--take-main` moves `staging` to `origin/main` where it does not hold it
-/// already, and exits `take`;
-/// `--file-onto-staging <sha>` moves `staging` to that sha (464 T130);
-/// `--merge-main <ref>` merges `origin/main` onto that ref in the tree with git's own merge, the base's sha on stdout, 3 on a conflict.
+// The stand-in for the gate binary's `land` doors: `--take-main` moves `staging` to `origin/main` where it does not hold it
+// already, and exits `take`;
+// `--file-onto-staging <sha>` moves `staging` to that sha (464 T130);
+// `--merge-main <ref>` merges `origin/main` onto that ref in the tree with git's own merge, the base's sha on stdout, 3 on a conflict.
 pub(super) fn doors(dir: &Path, take: i32) -> Vec<String> {
     let script = dir.join(format!("land-doors-{take}"));
     write_executable(
@@ -40,7 +40,7 @@ pub(super) fn doors(dir: &Path, take: i32) -> Vec<String> {
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
-/// The clone with `develop` one commit past its HEAD and `origin/main` one commit past it the other way: their shas.
+// The clone with `develop` one commit past its HEAD and `origin/main` one commit past it the other way: their shas.
 fn branches(root: &Path) -> (String, String) {
     git(root, &["update-ref", STAGING, "HEAD"]);
     commit(root, "scripts/ran.py", "ran = 1\n");
@@ -256,7 +256,7 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
-/// The pool's log's lines of `event`, parsed.
+// The pool's log's lines of `event`, parsed.
 fn events(root: &Path, event: &str) -> Vec<serde_json::Value> {
     std::fs::read_to_string(common_of(root).join("builder-pool.log"))
         .unwrap_or_default()

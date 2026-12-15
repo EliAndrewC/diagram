@@ -1,4 +1,4 @@
-//! The source tree's answers merged as the shell's jq merged them.
+// The source tree's answers merged as the shell's jq merged them.
 
 use serde_json::{json, Value};
 

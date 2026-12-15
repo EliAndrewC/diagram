@@ -1,5 +1,5 @@
-//! Feature 451 T532: every token figure split by model (each call's `message.model`) - a landed task's by actor and model, each
-//! actor's window totals by model, and the window's model mix beside its concurrency; raw counts, no rate or weight.
+// Feature 451 T532: every token figure split by model (each call's `message.model`) - a landed task's by actor and model, each
+// actor's window totals by model, and the window's model mix beside its concurrency; raw counts, no rate or weight.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::super::where_time::columns::spent::Tok;
 use super::tests::{args, world};
 use super::*;
 
-/// A usage row of a transcript on `model`, none where it is empty; a session call booked to a task runs a command naming it.
+// A usage row of a transcript on `model`, none where it is empty; a session call booked to a task runs a command naming it.
 fn usage(id: &str, t: &str, model: &str, (out, cached): (u64, u64)) -> String {
     let mut msg = json!({"id": id, "usage": {"output_tokens": out, "input_tokens": 0, "cache_read_input_tokens": cached,
         "cache_creation_input_tokens": 0}});
@@ -32,9 +32,9 @@ fn append(p: &Path, text: &str) {
     std::fs::write(p, t).unwrap();
 }
 
-/// The observed case (451 T532's task line: one session's transcript on two models): the session's calls on two models, one of
-/// them before 451-x T1's own line and naming T1 in its command (451 T513), a builder of T1 on a third, and a call naming no
-/// model - each split, each sum the unsplit one.
+// The observed case (451 T532's task line: one session's transcript on two models): the session's calls on two models, one of
+// them before 451-x T1's own line and naming T1 in its command (451 T513), a builder of T1 on a third, and a call naming no
+// model - each split, each sum the unsplit one.
 #[test]
 fn every_token_figure_is_split_by_model() {
     let (d, root) = world();
@@ -88,8 +88,8 @@ fn every_token_figure_is_split_by_model() {
     }
 }
 
-/// The split's sums are the unsplit figures (each task's actor by actor, the window's every call), the window's concurrency is its
-/// tree-seconds over its seconds, and a window of no calls says so.
+// The split's sums are the unsplit figures (each task's actor by actor, the window's every call), the window's concurrency is its
+// tree-seconds over its seconds, and a window of no calls says so.
 #[test]
 fn the_split_sums_to_the_unsplit_figures_and_the_concurrency_is_time_weighted() {
     use super::super::where_time::columns::spent::{add_call, Call, Models};

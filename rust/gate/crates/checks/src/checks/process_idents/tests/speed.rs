@@ -1,7 +1,7 @@
-//! How often a run asks git of the whole tree (477 T363): `check process-idents` is `make quick`'s longest check and the whole of
-//! `make task-add`'s quick phase, and each new-layout ident cost it three greps of the tree (its `refs.json`'s `named_by` and
-//! `rules`, and `rules.rs`'s check again) and each landings trigger a `git log origin/main`. One grep a run reads every new-layout
-//! ident's references, and one log every landings trigger; what they find is the same, byte for byte.
+// How often a run asks git of the whole tree (477 T363): `check process-idents` is `make quick`'s longest check and the whole of
+// `make task-add`'s quick phase, and each new-layout ident cost it three greps of the tree (its `refs.json`'s `named_by` and
+// `rules`, and `rules.rs`'s check again) and each landings trigger a `git log origin/main`. One grep a run reads every new-layout
+// ident's references, and one log every landings trigger; what they find is the same, byte for byte.
 
 use serde_json::json;
 
@@ -10,7 +10,7 @@ use super::layouts::new_ident;
 use super::{ident, run, with};
 use crate::checks::tests::{put, repo};
 
-/// The tree-wide calls asked since the last take, `what`'s counted, and the count cleared.
+// The tree-wide calls asked since the last take, `what`'s counted, and the count cleared.
 fn taken(what: &str) -> usize {
     ASKED.with(|a| {
         let n = a.borrow().iter().filter(|w| **w == what).count();
@@ -54,8 +54,8 @@ fn a_run_reads_main_s_log_once_for_every_landings_trigger() {
     assert_eq!(taken("log"), 1);
 }
 
-/// The one grep finds what the three found: a file naming an ident as a whole word (a binary one too) and each `<IDENT>.<rule>`
-/// bounded as a whole word, outside a binary file, a file's name aside, for two idents in the same files.
+// The one grep finds what the three found: a file naming an ident as a whole word (a binary one too) and each `<IDENT>.<rule>`
+// bounded as a whole word, outside a binary file, a file's name aside, for two idents in the same files.
 #[test]
 fn one_grep_finds_what_each_ident_s_own_greps_found() {
     let root = repo("pi-speed-same");

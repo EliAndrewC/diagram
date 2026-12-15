@@ -1,4 +1,4 @@
-//! The check, on scratch trees.
+// The check, on scratch trees.
 
 use std::path::Path;
 

@@ -1,18 +1,18 @@
-//! Another writer in the clone (451 T242), on the landing's scratch clone: a writer arriving during the gate is met before the push, and
-//! a builder's linked worktree bears on nothing (the commit of the fixes' rows, a tick's until 486 T07, went with 486 T16). Each
-//! asserts the clone's end state - its status, its index, its files and its commits - not the landing's words alone.
+// Another writer in the clone (451 T242), on the landing's scratch clone: a writer arriving during the gate is met before the push, and
+// a builder's linked worktree bears on nothing (the commit of the fixes' rows, a tick's until 486 T07, went with 486 T16). Each
+// asserts the clone's end state - its status, its index, its files and its commits - not the landing's words alone.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, tool, Fx, NOTE, TASKS};
 
-/// The landing of T1.
+// The landing of T1.
 fn land(fx: &Fx) -> Result<i32, String> {
     fx.land
         .land(&fx.root.join("specs/449-x"), &["T1".to_owned()], NOTE)
 }
 
-/// The clone as the landing left it: `git status --porcelain` (trimmed), the staged names, tasks.md and the commits since origin/main.
+// The clone as the landing left it: `git status --porcelain` (trimmed), the staged names, tasks.md and the commits since origin/main.
 fn left(fx: &Fx) -> (String, String, String, String) {
     (
         git(&fx.root, &["status", "--porcelain"]),
@@ -22,7 +22,7 @@ fn left(fx: &Fx) -> (String, String, String, String) {
     )
 }
 
-/// The gate's stamp check (pass 2, after the first pass) runs `sh` in the clone: a writer arriving there.
+// The gate's stamp check (pass 2, after the first pass) runs `sh` in the clone: a writer arriving there.
 fn writer_during_the_gate(fx: &Fx, sh: &str) {
     fx.answer(
         &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),

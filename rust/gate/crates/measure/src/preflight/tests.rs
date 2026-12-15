@@ -1,4 +1,4 @@
-//! The cases of `test_preflight.py` the phase and the tree check answer, with a stand-in for `make`.
+// The cases of `test_preflight.py` the phase and the tree check answer, with a stand-in for `make`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -32,7 +32,7 @@ fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// A stand-in for `make` (exit 0, or 3 for the target named in `fail`).
+// A stand-in for `make` (exit 0, or 3 for the target named in `fail`).
 fn tools(root: &Path, fail: &str) -> Tools {
     let make = root.join("fake-make");
     crate::write_executable(&make, &format!("#!/bin/sh\necho \"$@\" >> {}/make-ran\n[ \"$2\" = \"{fail}\" ] && {{ echo make-out; echo make-err >&2; exit 3; }}\nexit 0\n", root.display()));
@@ -175,8 +175,8 @@ fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     assert_eq!(tree(&root)["notes.md"], "?", "a path that cannot be hashed");
 }
 
-/// 451 T446: the gate-write guard asks this tree of the clone while the gate runs, on an add or a commit; with an entry's stat data
-/// stale, the read leaves the clone's index as it was, so the gate's own commit there does not meet its lock.
+// 451 T446: the gate-write guard asks this tree of the clone while the gate runs, on an add or a commit; with an entry's stat data
+// stale, the read leaves the clone's index as it was, so the gate's own commit there does not meet its lock.
 #[test]
 fn the_tree_is_read_without_rewriting_the_index() {
     let root = repo("pf-tree-stale");
@@ -381,8 +381,8 @@ fn skip_quick_runs_no_quick_and_a_regenerated_file_is_named() {
     assert!(!root.join("quick-ran").exists());
 }
 
-/// One failing step's phase, stopped and said (each its own repository and fake tools, feature 449 T167: the four in one test took
-/// 130 ms against FR-008's tenth of a second).
+// One failing step's phase, stopped and said (each its own repository and fake tools, feature 449 T167: the four in one test took
+// 130 ms against FR-008's tenth of a second).
 fn fails_and_says(target: &str, words: &str) {
     let root = repo(&format!("pf-fail-{target}"));
     let t = tools(&root, target);
@@ -506,10 +506,10 @@ fn the_phase_runs_its_steps_and_ends_clean() {
     );
 }
 
-/// 461 T28 (451 T405's option (C), plan D10, FR-001): every landing is gated in the lane's tree at its commit, so what the coordinator
-/// writes in its clone while that gate runs - `make task-add`'s plan stub, a measurement record committed, a fetch log appended, even an
-/// engine file edited - neither voids the gate's tree check nor moves the green-gate stamp's key; the same writes in the gated tree do
-/// both, which is why options (A) and (B) are not built: nothing but the landing writes there.
+// 461 T28 (451 T405's option (C), plan D10, FR-001): every landing is gated in the lane's tree at its commit, so what the coordinator
+// writes in its clone while that gate runs - `make task-add`'s plan stub, a measurement record committed, a fetch log appended, even an
+// engine file edited - neither voids the gate's tree check nor moves the green-gate stamp's key; the same writes in the gated tree do
+// both, which is why options (A) and (B) are not built: nothing but the landing writes there.
 #[test]
 fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/461-x/plan.md";

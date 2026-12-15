@@ -1,14 +1,14 @@
-//! The engines' identities and the launcher (feature 449 T221).
-//!
-//! Research: the engines' tests - NONE: fixtures and assertions, deciding nothing about a map
+// The engines' identities and the launcher (feature 449 T221).
+//
+// Research: the engines' tests - NONE: fixtures and assertions, deciding nothing about a map
 
 use std::path::Path;
 
 use super::{gnu_build_id, identity, run, Binaries, Engine, Launcher};
 use crate::walk::Kind;
 
-/// This test binary, linked as the engines are, carries a GNU build id; a file with none is hashed whole; one not there is an error;
-/// a file shaped like an ELF header that does not hold its notes is no build id.
+// This test binary, linked as the engines are, carries a GNU build id; a file with none is hashed whole; one not there is an error;
+// a file shaped like an ELF header that does not hold its notes is no build id.
 #[test]
 fn a_binary_is_its_build_id_and_any_other_file_its_hash() {
     let me = std::env::current_exe().unwrap();
@@ -79,7 +79,7 @@ fn a_binary_is_its_build_id_and_any_other_file_its_hash() {
     assert_eq!(gnu_build_id(&elf), None);
 }
 
-/// Each live kind's engine, and none for a frozen exhibit or an unclassified folder.
+// Each live kind's engine, and none for a frozen exhibit or an unclassified folder.
 #[test]
 fn each_live_kind_names_its_engine() {
     assert_eq!(Engine::of(Kind::Hamlet), Some(Engine::Hamlet));
@@ -93,8 +93,8 @@ fn each_live_kind_names_its_engine() {
     );
 }
 
-/// The launcher is asked for the fresh binary - building it, or with `STALE_OK` building none - and its refusals say which; a binary
-/// is run from the root with the tree named to it.
+// The launcher is asked for the fresh binary - building it, or with `STALE_OK` building none - and its refusals say which; a binary
+// is run from the root with the tree named to it.
 #[test]
 fn the_launcher_names_a_fresh_binary_or_says_why_not() {
     let dir = l7r_shared::tempdir::TempDir::new("cache-launcher");
@@ -153,8 +153,8 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         .contains("did not start"));
 }
 
-/// A tooling crate's change is no drawing's (461 T169's hand-in: rust/gate/crates/lane alone); an engine's source, the workspace's
-/// manifest, a pool spec and the building types' declaration each are (462 T590).
+// A tooling crate's change is no drawing's (461 T169's hand-in: rust/gate/crates/lane alone); an engine's source, the workspace's
+// manifest, a pool spec and the building types' declaration each are (462 T590).
 #[test]
 fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
     for p in [
@@ -180,9 +180,9 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
     }
 }
 
-/// THE LIST HOLDS WHAT EACH ENGINE IS BUILT FROM: every source the launcher's `mode-a` and `hamlet` arms walk for staleness, and every
-/// path crate `rust/mode_a` names, is drawn from - so an engine that comes to build on another crate fails here until the list names it
-/// (the launcher's whole `rust/guard` aside: an engine links its `shared` crate alone).
+// THE LIST HOLDS WHAT EACH ENGINE IS BUILT FROM: every source the launcher's `mode-a` and `hamlet` arms walk for staleness, and every
+// path crate `rust/mode_a` names, is drawn from - so an engine that comes to build on another crate fails here until the list names it
+// (the launcher's whole `rust/guard` aside: an engine links its `shared` crate alone).
 #[test]
 fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

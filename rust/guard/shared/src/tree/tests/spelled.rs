@@ -1,7 +1,7 @@
-//! 451 T295: the walk reads a program by its name however the command spells it - a path (`/usr/bin/git`), a `\` that skips an
-//! alias (`\git`), quotes (`"git"`), a wrapper spelled by its path (`/usr/bin/env git`) - where it read git by its bare name alone:
-//! `/usr/bin/git worktree add <clones>/x` was no write, so every guard reading the walk passed it (measured 2026-11-26). A program
-//! whose name only ends in the one asked for (`/tmp/mygit`) is another program.
+// 451 T295: the walk reads a program by its name however the command spells it - a path (`/usr/bin/git`), a `\` that skips an
+// alias (`\git`), quotes (`"git"`), a wrapper spelled by its path (`/usr/bin/env git`) - where it read git by its bare name alone:
+// `/usr/bin/git worktree add <clones>/x` was no write, so every guard reading the walk passed it (measured 2026-11-26). A program
+// whose name only ends in the one asked for (`/tmp/mygit`) is another program.
 
 use super::{mirror, walk};
 use crate::tree::command_head;

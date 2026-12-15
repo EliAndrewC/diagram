@@ -1,70 +1,70 @@
-//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`
-//! PROCESS: `WHO_MAY_WRITE_WHERE`
-//!
-//! `coordinator-hooks` (feature 461 T129; the GM 2026-11-28: "anytime you say you'll do something differently, it should be presumed
-//! that you cannot \"simply just remember to be correct in the future\" without structural tooling-based enforcement"): THE THIN
-//! COORDINATOR, HELD BY A GUARD. That day the coordinating session wrote two spec amendments through ten review rounds itself and
-//! carried, merged and hand-landed five changes itself, then promised to hand such work to agents "starting now". Three rules, each
-//! on the MAIN session alone:
-//!
-//! - `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `spec`: a write of `specs/<feature>/spec.md` or `specs/<feature>/plan.md` in its clone is refused, naming the ONE dispatch
-//!   of the `spec-cycle` agent (`.claude/agents/spec-cycle.md`, 464 T84), which runs `spec-amend` and `spec-fidelity` to FAITHFUL;
-//! - `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `code`: a write of a file under `rust/` or `scripts/` in its clone is refused ("the coordinator's own code changes go to a
-//!   builder", plan D13 - stated, unenforced until here), naming `make builder-brief`;
-//! - `COORDINATOR_ONLY_ORCHESTRATES.carries`, `carry`: `make carry` run in its clone needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane
-//!   needs `LAND_HERE_OK` (`rust/gate/crates/land/src/land/route.rs`). WHY here and not in the gate: only a hook's payload says
-//!   whether a call is the main session's.
-//!
-//! WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):
-//! a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
-//! the lane's runner started (468 T81: its environment marker, `shared::lane_wake::agent`), in a clone
-//! that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
-//! the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
-//! common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
-//! not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
-//!
-//! WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
-//! event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
-//! write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
-//! under it, and `stash pop|apply` a write of the clone). And under `COORDINATOR_ONLY_ORCHESTRATES.carries` since 461 T148: `git merge <rev>` and `git cherry-pick
-//! <rev>` in the clone are the hand carry `make carry` is (the measurement of 2026-11-29: 37 unescaped merges in one night wrote
-//! 431 held paths, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`). NOT SEEN: what a program writes inside itself - `make`
-//! and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree
-//! `checkout`, a patch on stdin: none wrote a held file in the main session's 506 Bash calls after T148 landed, 461 T203's
-//! count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
-//!
-//! - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
-//!   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
-//!   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
-//!   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
-//!   the review ledger's month files (`docs/records/review-ledger/`, 484 T04) - or its git directory is refused,
-//!   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
-//!   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
-//!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
-//!   same list (a heredoc or redirect into `docs/process/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
-//!   git DISCARD of such a file - the committed text put back - passes (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`);
-//! - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
-//!   one-line read, naming a measurement brief or a `model: sonnet` read agent.
-//!
-//! - `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (`unbriefed.rs`, 470 T13): an ad-hoc SUBAGENT's Edit, Write or `NotebookEdit` of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds, where its
-//!   dispatch carried no `BUILDER-BRIEF` line - a builder briefed by hand, building in the coordinator's tree.
-//!
-//! - `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (`scratch.rs`, 470 T102): the main session's Read of a file under a Claude scratchpad, re-attached whole after
-//!   every compaction, naming its `cat` or `sed -n` through Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
-//!
-//! - `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` (`doc.rs`, 477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
-//!   wording in them without a full task seems important"): the main session's SMALL Edit of a `.md` doc that `COORDINATOR_ONLY_ORCHESTRATES.code_writes` or `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds
-//!   passes, told its filing by `make file-staged MSG= FILES=<the doc>` - not a generated file, a pool map's notes, a test fixture or
-//!   a changed quotation; a doc it still refuses, and a shell write of one, is told this route first, then a builder's.
-//!
-//! Scratch (but for `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`'s Read), a pool tree's files and the kept files match no rule.
-//!
-//! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
-//! `COORDINATOR_EDIT_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `COORDINATOR_ONLY_ORCHESTRATES.other_writes` and `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - in the Bash command that writes, or, for the Edit and Write tools (which
-//! carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
-//! for the session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`);
-//! `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`. Neither covers the other's rules, and a token with no
-//! reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`
+// PROCESS: `WHO_MAY_WRITE_WHERE`
+//
+// `coordinator-hooks` (feature 461 T129; the GM 2026-11-28: "anytime you say you'll do something differently, it should be presumed
+// that you cannot \"simply just remember to be correct in the future\" without structural tooling-based enforcement"): THE THIN
+// COORDINATOR, HELD BY A GUARD. That day the coordinating session wrote two spec amendments through ten review rounds itself and
+// carried, merged and hand-landed five changes itself, then promised to hand such work to agents "starting now". Three rules, each
+// on the MAIN session alone:
+//
+// - `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `spec`: a write of `specs/<feature>/spec.md` or `specs/<feature>/plan.md` in its clone is refused, naming the ONE dispatch
+//   of the `spec-cycle` agent (`.claude/agents/spec-cycle.md`, 464 T84), which runs `spec-amend` and `spec-fidelity` to FAITHFUL;
+// - `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `code`: a write of a file under `rust/` or `scripts/` in its clone is refused ("the coordinator's own code changes go to a
+//   builder", plan D13 - stated, unenforced until here), naming `make builder-brief`;
+// - `COORDINATOR_ONLY_ORCHESTRATES.carries`, `carry`: `make carry` run in its clone needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane
+//   needs `LAND_HERE_OK` (`rust/gate/crates/land/src/land/route.rs`). WHY here and not in the gate: only a hook's payload says
+//   whether a call is the main session's.
+//
+// WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):
+// a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
+// the lane's runner started (468 T81: its environment marker, `shared::lane_wake::agent`), in a clone
+// that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
+// the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
+// common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
+// not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
+//
+// WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
+// event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
+// write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
+// under it, and `stash pop|apply` a write of the clone). And under `COORDINATOR_ONLY_ORCHESTRATES.carries` since 461 T148: `git merge <rev>` and `git cherry-pick
+// <rev>` in the clone are the hand carry `make carry` is (the measurement of 2026-11-29: 37 unescaped merges in one night wrote
+// 431 held paths, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`). NOT SEEN: what a program writes inside itself - `make`
+// and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree
+// `checkout`, a patch on stdin: none wrote a held file in the main session's 506 Bash calls after T148 landed, 461 T203's
+// count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
+//
+// - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
+//   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
+//   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
+//   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
+//   the review ledger's month files (`docs/records/review-ledger/`, 484 T04) - or its git directory is refused,
+//   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
+//   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
+//   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
+//   same list (a heredoc or redirect into `docs/process/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
+//   git DISCARD of such a file - the committed text put back - passes (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`);
+// - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
+//   one-line read, naming a measurement brief or a `model: sonnet` read agent.
+//
+// - `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (`unbriefed.rs`, 470 T13): an ad-hoc SUBAGENT's Edit, Write or `NotebookEdit` of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds, where its
+//   dispatch carried no `BUILDER-BRIEF` line - a builder briefed by hand, building in the coordinator's tree.
+//
+// - `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (`scratch.rs`, 470 T102): the main session's Read of a file under a Claude scratchpad, re-attached whole after
+//   every compaction, naming its `cat` or `sed -n` through Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
+//
+// - `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` (`doc.rs`, 477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
+//   wording in them without a full task seems important"): the main session's SMALL Edit of a `.md` doc that `COORDINATOR_ONLY_ORCHESTRATES.code_writes` or `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds
+//   passes, told its filing by `make file-staged MSG= FILES=<the doc>` - not a generated file, a pool map's notes, a test fixture or
+//   a changed quotation; a doc it still refuses, and a shell write of one, is told this route first, then a builder's.
+//
+// Scratch (but for `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`'s Read), a pool tree's files and the kept files match no rule.
+//
+// THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
+// `COORDINATOR_EDIT_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `COORDINATOR_ONLY_ORCHESTRATES.other_writes` and `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - in the Bash command that writes, or, for the Edit and Write tools (which
+// carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
+// for the session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`);
+// `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`. Neither covers the other's rules, and a token with no
+// reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`).
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -78,7 +78,7 @@ use crate::shared::session::Session;
 use crate::shared::state::field;
 use crate::shared::tree::realpath;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "coordinator-hooks",
     events: &["PreToolUse"],
@@ -88,22 +88,22 @@ pub const GUARD: Guard = Guard {
 
 const EDIT_TOKEN: &str = "COORDINATOR_EDIT_OK";
 const CARRY_TOKEN: &str = "CARRY_HERE_OK";
-/// How long a stated reason lets the session's Edit and Write calls through. A GUESS knob (ten minutes, `make phase-read`'s
-/// window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
+// How long a stated reason lets the session's Edit and Write calls through. A GUESS knob (ten minutes, `make phase-read`'s
+// window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 const PERMIT_SECONDS: f64 = 600.0;
 const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
-/// The hand fixes of tooling gaps that tasks automate (461 T255's line): a tasks.md or archive merge is 464 T118/T133, a sync
-/// merge 464 T130, a stale done ref 461 T254. The numbers stay here, not in the message (461 T265: message-check BREVITY).
+// The hand fixes of tooling gaps that tasks automate (461 T255's line): a tasks.md or archive merge is 464 T118/T133, a sync
+// merge 464 T130, a stale done ref 461 T254. The numbers stay here, not in the message (461 T265: message-check BREVITY).
 const HAND_FIXES: &str =
     "A tooling gap's hand fix is its task's: a tasks.md or archive merge, a sync merge, a stale done ref.";
 
-/// Which rule holds a file.
+// Which rule holds a file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Rule {
     Spec,
     Code,
-    /// `COORDINATOR_ONLY_ORCHESTRATES.other_writes` 461 T255: any other file of the clone an Edit or Write names - but those the coordinator keeps (`kept`).
+    // `COORDINATOR_ONLY_ORCHESTRATES.other_writes` 461 T255: any other file of the clone an Edit or Write names - but those the coordinator keeps (`kept`).
     Other,
 }
 
@@ -117,10 +117,10 @@ impl Rule {
     }
 }
 
-/// The rule that holds `path` in the clone, with the path as the clone names it; None for a file no rule holds or outside it. By
-/// whole components: `<clone>-t271` is another tree, `plan-done.md` and `contracts/x.md` are other files.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
+// The rule that holds `path` in the clone, with the path as the clone names it; None for a file no rule holds or outside it. By
+// whole components: `<clone>-t271` is another tree, `plan-done.md` and `contracts/x.md` are other files.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
 pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     let real = realpath(Path::new(path));
     let inside = real.strip_prefix(realpath(clone)).ok()?;
@@ -141,18 +141,18 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     Some((rule, parts.join("/")))
 }
 
-/// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
-/// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_shared::coordinator`, which
-/// `make file-staged` commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
+// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
+// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_shared::coordinator`, which
+// `make file-staged` commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
 // GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 fn kept(parts: &[&str]) -> bool {
     matches!(parts, [".git", ..]) || crate::shared::coordinator::kept(parts)
 }
 
-/// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a
-/// spec's or code's rule, else any file of the clone the coordinator does not keep.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
+// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a
+// spec's or code's rule, else any file of the clone the coordinator does not keep.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
     if let Some(hit) = held(path, clone) {
         return Some(hit);
@@ -167,14 +167,14 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
     (!named.is_empty() && !kept(&named)).then(|| (Rule::Other, parts.join("/")))
 }
 
-/// The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
-/// rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
-/// committed text put back, `shared::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
-/// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
-/// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
-/// made it.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
+// The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
+// rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
+// committed text put back, `shared::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
+// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
+// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
+// made it.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
     use crate::shared::tree::written::{discards, written};
     let paths = written(cmd, standing, home);
@@ -193,10 +193,10 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
         .find_map(|p| held_edit(p, clone))
 }
 
-/// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
-/// clone itself, `rust`, `scripts`, `specs`, a feature's directory or its `plan/` (477 T561: every directory a held file can lie
-/// under; deeper ones are `held`'s own `rust/<x>/..` and `scripts/<x>/..`); None for a file or any other directory.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
+// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
+// clone itself, `rust`, `scripts`, `specs`, a feature's directory or its `plan/` (477 T561: every directory a held file can lie
+// under; deeper ones are `held`'s own `rust/<x>/..` and `scripts/<x>/..`); None for a file or any other directory.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     let real = realpath(Path::new(dir));
     if !real.is_dir() {
@@ -224,9 +224,9 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
     ))
 }
 
-/// The carry a walk target's command makes, by its name in a message: `make carry`, or (461 T148) `git merge` or `git cherry-pick`
-/// of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
+// The carry a walk target's command makes, by its name in a message: `make carry`, or (461 T148) `git merge` or `git cherry-pick`
+// of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
 fn carry_of(head: &str) -> Option<&'static str> {
     if crate::shared::make::targets(head).contains("carry") {
         return Some("make carry");
@@ -251,9 +251,9 @@ fn carry_of(head: &str) -> Option<&'static str> {
     }
 }
 
-/// The carry the command makes in the clone, if any: each carry of the walk where it runs; one the walk cannot place runs where
-/// the call stands.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
+// The carry the command makes in the clone, if any: each carry of the walk where it runs; one the walk cannot place runs where
+// the call stands.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
 fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str> {
     if !["carry", "merge", "cherry-pick"]
         .iter()
@@ -277,7 +277,7 @@ fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str>
         .map(|(kind, _)| kind)
 }
 
-/// The time a permit is granted and judged at: `L7R_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
+// The time a permit is granted and judged at: `L7R_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
 fn now(seam: Option<String>) -> f64 {
     let clock = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -285,10 +285,10 @@ fn now(seam: Option<String>) -> f64 {
     seam.and_then(|n| n.parse().ok()).unwrap_or(clock)
 }
 
-/// The git common directory of the coordinator's tree `clone`, by the layout resolver (463 T016, plan D2): `<clone>/.git` today, the
-/// checkout's `.git` for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir FILE. A tree with
-/// no `.git` of its own is never resolved upward (463 T004's rule: the walk would reach the mirror's): its `<clone>/.git`, which holds
-/// nothing.
+// The git common directory of the coordinator's tree `clone`, by the layout resolver (463 T016, plan D2): `<clone>/.git` today, the
+// checkout's `.git` for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir FILE. A tree with
+// no `.git` of its own is never resolved upward (463 T004's rule: the walk would reach the mirror's): its `<clone>/.git`, which holds
+// nothing.
 // GUARD_EDIT_OK: feature 470 T60 - shared with wake-calls-hooks, unchanged
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
@@ -297,8 +297,8 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
         .unwrap_or_else(|| clone.join(".git"))
 }
 
-/// The reason of the clone's live permit, or None.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
+// The reason of the clone's live permit, or None.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 fn permit(clone: &Path, at: f64) -> Option<String> {
     let store = common_of(clone).join(PERMIT_FILE);
     let row: Value = serde_json::from_str(&std::fs::read_to_string(store).ok()?).ok()?;
@@ -308,7 +308,7 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
         .then(|| field(&row, "reason").to_owned())
 }
 
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 fn grant(clone: &Path, at: f64, why: &str) {
     let store = common_of(clone).join(PERMIT_FILE);
     let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
@@ -491,16 +491,16 @@ pub(crate) fn judge(
     }
 }
 
-/// The refusal of a write of `rel` under `rule` in `clone`, the escape as the call can give it: in the command (`shell`), or a
-/// permit first. WHAT EACH NAMES, from the replay of 2026-11-28 (461 T129's plan section): the escape line names the REPAIR OF A
-/// CARRY'S CONFLICT, since all 10 of that day's plan.md refusals and 2 of its code ones were such repairs after a carry in the
-/// clone, for which the agent or a builder is the wrong route - a carry taken with `CARRY_HERE_OK` owes this second reason for
-/// its repair (one reason for both was weighed and left: the repairs were shell writes, which no permit covers, so it would need
-/// a second permit store); the spec refusal names a first spec and the `## Review history` line as the agent's, the 8 calls of
-/// that day the session made by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
+// The refusal of a write of `rel` under `rule` in `clone`, the escape as the call can give it: in the command (`shell`), or a
+// permit first. WHAT EACH NAMES, from the replay of 2026-11-28 (461 T129's plan section): the escape line names the REPAIR OF A
+// CARRY'S CONFLICT, since all 10 of that day's plan.md refusals and 2 of its code ones were such repairs after a carry in the
+// clone, for which the agent or a builder is the wrong route - a carry taken with `CARRY_HERE_OK` owes this second reason for
+// its repair (one reason for both was weighed and left: the repairs were shell writes, which no permit covers, so it would need
+// a second permit store); the spec refusal names a first spec and the `## Review history` line as the agent's, the 8 calls of
+// that day the session made by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> String {
     let escape = escape(shell);
     match rule {
@@ -534,10 +534,10 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
     }
 }
 
-/// The escape as the call can give it: in the command (`shell`), or a permit first - its case the repair of a carry's conflict
-/// (`refusal`'s WHAT EACH NAMES).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
+// The escape as the call can give it: in the command (`shell`), or a permit first - its case the repair of a carry's conflict
+// (`refusal`'s WHAT EACH NAMES).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
 pub(crate) fn escape(shell: bool) -> String {
     let own =
         "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";

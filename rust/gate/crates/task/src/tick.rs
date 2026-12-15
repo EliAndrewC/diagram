@@ -1,21 +1,21 @@
-//! `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: ONE task ticked in a spec-kit feature's
-//! tasks.md, with its verify note. Ported from `scripts/tick-task.py` by feature 449 T131 (`ask:449-phase3-remainder` Q2 task A), every
-//! refusal and line as the Python had them, the usage text naming `tick-task.py` byte for byte (`ask:449-usage-text`).
-//!
-//! WHY (feature 188, GM 2026-09-05: *"The idea of a make tick helper. does indeed seem good. So we should go ahead and do that."*). The
-//! session that measured the cost of a one-line CSS change found about a third of its model turns were bookkeeping: hand-rolled regex
-//! scripts to tick a task, two of which matched nothing and wrote nothing, and one heredoc that truncated a task file before reading it.
-//! A single-purpose tool that REFUSES rather than guesses removes the class.
-//!
-//! `note` becomes `verify: DONE. <note>`; `--boxes` ticks a physical task's research boxes; `--note-from-env` takes the note from
-//! `$TICK_NOTE`, because a note quoting code in backticks must never pass through a shell that would run it; `--landing` is `make land`'s
-//! tick, written before the push that carries it, for a task named in `L7R_LAND_TICKS`. Refusals exit 2 and write nothing. The last tick
-//! closes the feature only past the closing check (feature 375 FR-009/FR-014), and a tick archives the plan's finished sections (feature
-//! 385 T63). `--land-check <feature> <note> <task>... [--boxes]` prints, as JSON, what `make land`'s first pass asks of each task, which
-//! the land asks in process ([`land_check`]); `--resolve <feature>` prints the repository root and the feature's directory as JSON, no run
-//! recorded - its caller `scripts/task-add.py` ported in T135 and asks [`repo_root`] and [`spec_dir`] in process, and the form is kept
-//! (T119's rule that no command form vanishes unannounced). `--archive <feature>` moves the feature's ticked tasks to tasks-done.md, the
-//! tick's last step alone (feature 449 T142).
+// `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: ONE task ticked in a spec-kit feature's
+// tasks.md, with its verify note. Ported from `scripts/tick-task.py` by feature 449 T131 (`ask:449-phase3-remainder` Q2 task A), every
+// refusal and line as the Python had them, the usage text naming `tick-task.py` byte for byte (`ask:449-usage-text`).
+//
+// WHY (feature 188, GM 2026-09-05: *"The idea of a make tick helper. does indeed seem good. So we should go ahead and do that."*). The
+// session that measured the cost of a one-line CSS change found about a third of its model turns were bookkeeping: hand-rolled regex
+// scripts to tick a task, two of which matched nothing and wrote nothing, and one heredoc that truncated a task file before reading it.
+// A single-purpose tool that REFUSES rather than guesses removes the class.
+//
+// `note` becomes `verify: DONE. <note>`; `--boxes` ticks a physical task's research boxes; `--note-from-env` takes the note from
+// `$TICK_NOTE`, because a note quoting code in backticks must never pass through a shell that would run it; `--landing` is `make land`'s
+// tick, written before the push that carries it, for a task named in `L7R_LAND_TICKS`. Refusals exit 2 and write nothing. The last tick
+// closes the feature only past the closing check (feature 375 FR-009/FR-014), and a tick archives the plan's finished sections (feature
+// 385 T63). `--land-check <feature> <note> <task>... [--boxes]` prints, as JSON, what `make land`'s first pass asks of each task, which
+// the land asks in process ([`land_check`]); `--resolve <feature>` prints the repository root and the feature's directory as JSON, no run
+// recorded - its caller `scripts/task-add.py` ported in T135 and asks [`repo_root`] and [`spec_dir`] in process, and the form is kept
+// (T119's rule that no command form vanishes unannounced). `--archive <feature>` moves the feature's ticked tasks to tasks-done.md, the
+// tick's last step alone (feature 449 T142).
 
 pub mod briefed;
 mod late;
@@ -35,18 +35,18 @@ use crate::{raised, read_strict, reply, Reply};
 pub use refusal::{Ask, Env, Section};
 use text::Refused;
 
-/// What raised, as its message: the Python's uncaught exception.
+// What raised, as its message: the Python's uncaught exception.
 pub type Raise<T> = Result<T, String>;
 
-/// The name the tick's automatic archive step is recorded under in the usage log (`usage_log` by the tool's one writer, feature 406
-/// T03, D162), which `scripts/tool-registry.json` registers; the tick itself records no run, as `tick-task.py` recorded none.
+// The name the tick's automatic archive step is recorded under in the usage log (`usage_log` by the tool's one writer, feature 406
+// T03, D162), which `scripts/tool-registry.json` registers; the tick itself records no run, as `tick-task.py` recorded none.
 const USAGE_LOG_TOOL: &str = "tick-archive";
 const USAGE: &str =
     "usage: tick-task.py <feature> <task> <note> [--boxes]   (make tick F=188 T=T03 NOTE=...)";
 const LAND_USAGE: &str = "usage: tick-task.py --land-check <feature> <note> <task>... [--boxes]";
 
-/// The repository root: git's answer, or the nearest ancestor holding `specs/` (`tick-task.repo_root`; the land's copy since T121, one
-/// copy again here).
+// The repository root: git's answer, or the nearest ancestor holding `specs/` (`tick-task.repo_root`; the land's copy since T121, one
+// copy again here).
 #[must_use]
 pub fn repo_root(start: &Path) -> PathBuf {
     let out = l7r_gate_core::spawn::output(
@@ -65,7 +65,7 @@ pub fn repo_root(start: &Path) -> PathBuf {
     }
 }
 
-/// `specs/<feature>` when that exists, else the ONE `specs/<feature>-*` - None when neither, or several (`tick-task.spec_dir`).
+// `specs/<feature>` when that exists, else the ONE `specs/<feature>-*` - None when neither, or several (`tick-task.spec_dir`).
 #[must_use]
 pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {
     let specs = root.join("specs");
@@ -89,9 +89,9 @@ pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {
     (hits.len() == 1).then(|| hits.remove(0))
 }
 
-/// What `make land`'s first pass asks of one task: the refusal [`text::tick`] raises ("" when it would tick), what [`refusal::refusal`]
-/// says with the landed check left out ("" when none; not asked where the tick refused), and whether [`text::boxes_refusal`] finds a
-/// research box open, which the land reads to choose `--boxes` for the task's tick under `BOXES=1` (feature 449 T121's choice, kept).
+// What `make land`'s first pass asks of one task: the refusal [`text::tick`] raises ("" when it would tick), what [`refusal::refusal`]
+// says with the landed check left out ("" when none; not asked where the tick refused), and whether [`text::boxes_refusal`] finds a
+// research box open, which the land reads to choose `--boxes` for the task's tick under `BOXES=1` (feature 449 T121's choice, kept).
 #[derive(Debug, PartialEq, Eq)]
 pub struct Checked {
     pub task: String,
@@ -100,14 +100,14 @@ pub struct Checked {
     pub box_open: bool,
 }
 
-/// The first pass's question of every task in `dir`, its tasks.md read once (`land_check` in the Python, one process for every task as
-/// `land.py`'s import asked them in one; in the land's own process since feature 449 T131).
-///
-/// `section` says whether the tasks' plan sections are owed ([`Section`]): `Closing` at a build half's hand-in alone, which also puts
-/// off the feature-close check ([`close_owed`], 461 T60).
-///
-/// # Errors
-/// What the Python raised: tasks.md missing or unreadable, a refusal that could not be asked.
+// The first pass's question of every task in `dir`, its tasks.md read once (`land_check` in the Python, one process for every task as
+// `land.py`'s import asked them in one; in the land's own process since feature 449 T131).
+//
+// `section` says whether the tasks' plan sections are owed ([`Section`]): `Closing` at a build half's hand-in alone, which also puts
+// off the feature-close check ([`close_owed`], 461 T60).
+//
+// # Errors
+// What the Python raised: tasks.md missing or unreadable, a refusal that could not be asked.
 pub fn checks(
     root: &Path,
     dir: &Path,
@@ -120,13 +120,13 @@ pub fn checks(
     checks_of(root, dir, note, (tasks, &[]), boxes, env, section)
 }
 
-/// [`checks`] of `tasks` in a landing that also ticks `batch`, its tasks of every feature qualified (468 T167): a round-arbiter
-/// tooling fix pending on one of them for THIS feature's ruling is carried by the landing (`landing::fix_hold_landing`), so this
-/// feature's hold excuses it - where only the fix's own feature's tasks were told, the home's ticks were refused in the very batch
-/// that carried the fix (ask:468-tick-guard-deadlock).
-///
-/// # Errors
-/// As [`checks`].
+// [`checks`] of `tasks` in a landing that also ticks `batch`, its tasks of every feature qualified (468 T167): a round-arbiter
+// tooling fix pending on one of them for THIS feature's ruling is carried by the landing (`landing::fix_hold_landing`), so this
+// feature's hold excuses it - where only the fix's own feature's tasks were told, the home's ticks were refused in the very batch
+// that carried the fix (ask:468-tick-guard-deadlock).
+//
+// # Errors
+// As [`checks`].
 pub fn checks_of(
     root: &Path,
     dir: &Path,
@@ -171,9 +171,9 @@ pub fn checks_of(
     Ok(out)
 }
 
-/// The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch` ([`checks_of`]'s), and the land's of a task its
-/// tick finds no open box for in `dir` but the lane batch's snapshot holds open (477 T200): that one's [`refusal::refusal`] is asked with
-/// `tasks_text` set to the snapshot's tasks.md, where its line is - [`checks_of`] asks none where the tick refused.
+// The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch` ([`checks_of`]'s), and the land's of a task its
+// tick finds no open box for in `dir` but the lane batch's snapshot holds open (477 T200): that one's [`refusal::refusal`] is asked with
+// `tasks_text` set to the snapshot's tasks.md, where its line is - [`checks_of`] asks none where the tick refused.
 pub fn pass_ask<'a>(
     (root, dir, task, note): (&'a Path, &'a Path, &'a str, &'a str),
     env: Env<'a>,
@@ -187,10 +187,10 @@ pub fn pass_ask<'a>(
     ask
 }
 
-/// THE CLOSING CHECK, ASKED WITH THE FIRST PASS (feature 451 T307 part 2). WHY: [`tick`] asks it only at the tick that leaves no open
-/// box, which `make land` writes after its gate - so a landing of a feature's last tasks ran its whole gate and was then refused for a
-/// missing report. Where the tasks that would tick are every open box of `text`, the closing check's reasons join the last one's
-/// refusal, in the tick's own words.
+// THE CLOSING CHECK, ASKED WITH THE FIRST PASS (feature 451 T307 part 2). WHY: [`tick`] asks it only at the tick that leaves no open
+// box, which `make land` writes after its gate - so a landing of a feature's last tasks ran its whole gate and was then refused for a
+// missing report. Where the tasks that would tick are every open box of `text`, the closing check's reasons join the last one's
+// refusal, in the tick's own words.
 fn close_owed(
     root: &Path,
     dir: &Path,
@@ -227,9 +227,9 @@ fn close_owed(
     Ok(())
 }
 
-/// [`text::tick`] over tasks.md, a task archived in tasks-done.md read as "already ticked" where tasks.md no longer holds it (feature
-/// 449 T142): the archive is the ticked tasks' place, not a task that never was. Its line is read as the tick reads one, `- [x]` in
-/// lower case alone, so a task the tick called "no open task" before the archive (an old `- [X]`) it calls so after.
+// [`text::tick`] over tasks.md, a task archived in tasks-done.md read as "already ticked" where tasks.md no longer holds it (feature
+// 449 T142): the archive is the ticked tasks' place, not a task that never was. Its line is read as the tick reads one, `- [x]` in
+// lower case alone, so a task the tick called "no open task" before the archive (an old `- [X]`) it calls so after.
 fn tick_text(
     dir: &Path,
     text: &str,
@@ -251,7 +251,7 @@ fn tick_text(
     }
 }
 
-/// `--land-check <feature> <note> <task>... [--boxes]`: [`checks`] as JSON, `[{"task", "tick", "refusal", "box_open"}, ...]`.
+// `--land-check <feature> <note> <task>... [--boxes]`: [`checks`] as JSON, `[{"task", "tick", "refusal", "box_open"}, ...]`.
 fn land_check_cli(words: &[String], cwd: &Path, env: Env) -> Reply {
     let boxes = words.iter().any(|a| a == "--boxes");
     let args: Vec<&String> = words.iter().filter(|a| *a != "--boxes").collect();
@@ -290,9 +290,9 @@ fn no_dir(feature: &str, root: &Path) -> Reply {
     )
 }
 
-/// The closing check at the tick that would close the feature, in process (`reviews::closing`, where the Python ran `close-check
-/// --reasons-json`), its implementation check `claims::impl_check` in process too (feature 449 T132): may it close? The refusal goes
-/// to `err`.
+// The closing check at the tick that would close the feature, in process (`reviews::closing`, where the Python ran `close-check
+// --reasons-json`), its implementation check `claims::impl_check` in process too (feature 449 T132): may it close? The refusal goes
+// to `err`.
 fn closing(ask: &Ask, err: &mut String) -> Raise<bool> {
     let reasons = closing_reasons(ask)?;
     if reasons.is_empty() {
@@ -302,7 +302,7 @@ fn closing(ask: &Ask, err: &mut String) -> Raise<bool> {
     Ok(false)
 }
 
-/// The closing check's reasons for the feature of `ask`, none where it may close.
+// The closing check's reasons for the feature of `ask`, none where it may close.
 fn closing_reasons(ask: &Ask) -> Raise<Vec<String>> {
     let tools = l7r_gate_reviews::reviews::closing::Tools {
         tree: &ask.tree,
@@ -316,7 +316,7 @@ fn closing_reasons(ask: &Ask) -> Raise<Vec<String>> {
     Ok(found.each.pop().unwrap_or_default())
 }
 
-/// The tick's refusal for the closing check's `reasons`.
+// The tick's refusal for the closing check's `reasons`.
 fn closing_said(reasons: &[String]) -> String {
     format!(
         "tick: refused - this tick would close the feature, and:\n  {}",
@@ -324,9 +324,9 @@ fn closing_said(reasons: &[String]) -> String {
     )
 }
 
-/// One task ticked in `dir` of `root` - every refusal asked first (the landed check left out when `landing`), the closing check at the
-/// last tick, the plan's finished sections archived after; the reply `make tick` prints. `make land` ticks its tasks through this in
-/// process, its `L7R_LAND_TICKS` its own list.
+// One task ticked in `dir` of `root` - every refusal asked first (the landed check left out when `landing`), the closing check at the
+// last tick, the plan's finished sections archived after; the reply `make tick` prints. `make land` ticks its tasks through this in
+// process, its `L7R_LAND_TICKS` its own list.
 #[must_use]
 pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let Ask {
@@ -432,9 +432,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     reply(out, err, 0)
 }
 
-/// The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's tail, and `make task-add`'s
-/// first step (484 T59), so a baselined tasks.md or plan.md `check md-size` holds at its row has room for a filing. Whether a plan
-/// section or a ticked task moved; `plan` false leaves plan.md as it stands (a filing that writes it no section).
+// The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's tail, and `make task-add`'s
+// first step (484 T59), so a baselined tasks.md or plan.md `check md-size` holds at its row has room for a filing. Whether a plan
+// section or a ticked task moved; `plan` false leaves plan.md as it stands (a filing that writes it no section).
 pub(crate) fn archived(
     dir: &Path,
     tool: &str,
@@ -516,12 +516,12 @@ pub(crate) fn archived(
     !(moved.is_empty() && archived.is_empty())
 }
 
-/// THE GM'S BOX TICKED WITH THE LAST TASK (477 T08): where the tick leaves the GM-review box the one open box, no row of
-/// gm-review.jsonl waits on the GM and the close check passes, the box is ticked in `new` as `make gm-reviewed` ticks it
-/// (`reviews::gm_review`, through the same check), so tasks.md agrees with the state rule, which reads such a feature closed (477 T04,
-/// T07). WHY: 385, 413, 431, 450 and 453 read closed or owing with their box left open, nothing ever ticking it. A row still
-/// unreviewed leaves the box to the GM, nothing said; an owed close check leaves it open, said - the task's tick stands either way.
-/// What it says: `(ticked, the line)`, none where the box is not the one left open or a row waits.
+// THE GM'S BOX TICKED WITH THE LAST TASK (477 T08): where the tick leaves the GM-review box the one open box, no row of
+// gm-review.jsonl waits on the GM and the close check passes, the box is ticked in `new` as `make gm-reviewed` ticks it
+// (`reviews::gm_review`, through the same check), so tasks.md agrees with the state rule, which reads such a feature closed (477 T04,
+// T07). WHY: 385, 413, 431, 450 and 453 read closed or owing with their box left open, nothing ever ticking it. A row still
+// unreviewed leaves the box to the GM, nothing said; an owed close check leaves it open, said - the task's tick stands either way.
+// What it says: `(ticked, the line)`, none where the box is not the one left open or a row waits.
 fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
     let lines = l7r_shared::speckit::splitlines(&new);
     let mut open = lines.iter().filter(|l| l.starts_with("- [ ] "));
@@ -546,8 +546,8 @@ fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
     Ok((ticked, Some((true, said.to_owned()))))
 }
 
-/// `new`, the tasks' text with `task` ticked on `line`, with ` built inside T<host>` appended to that line where a section names the
-/// task built inside it ([`l7r_gate_plan::plan::built_inside`]); and that host.
+// `new`, the tasks' text with `task` ticked on `line`, with ` built inside T<host>` appended to that line where a section names the
+// task built inside it ([`l7r_gate_plan::plan::built_inside`]); and that host.
 fn inside_box(
     dir: &Path,
     task: &str,
@@ -564,8 +564,8 @@ fn inside_box(
     )
 }
 
-/// The tick of a task built inside `host`'s section, after its box (451 T307 part 2): its unfilled stub removed from plan.md, where
-/// one stands, and a `TaskBuiltInside` line written to the feature's event log; what it says.
+// The tick of a task built inside `host`'s section, after its box (451 T307 part 2): its unfilled stub removed from plan.md, where
+// one stands, and a `TaskBuiltInside` line written to the feature's event log; what it says.
 fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> {
     let (dir, task) = (ask.dir, ask.task);
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -599,7 +599,7 @@ fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> 
     Ok(said + "\n")
 }
 
-/// `--resolve <feature>`: `[root, dir or null]`, the root and the feature's directory as the tick finds them.
+// `--resolve <feature>`: `[root, dir or null]`, the root and the feature's directory as the tick finds them.
 fn resolve_cli(args: &[String], cwd: &Path) -> Reply {
     if args.len() != 1 {
         return reply(
@@ -614,8 +614,8 @@ fn resolve_cli(args: &[String], cwd: &Path) -> Reply {
     reply(format!("{}\n", dumps(&said, None, true)), String::new(), 0)
 }
 
-/// `--archive <feature>`: the tick's archive step alone - every ticked task that may move, to tasks-done.md (feature 449 T142) - for a
-/// feature whose tasks were ticked before the tick moved them and that has no plan.md for `make plan-archive` to run it; no run recorded.
+// `--archive <feature>`: the tick's archive step alone - every ticked task that may move, to tasks-done.md (feature 449 T142) - for a
+// feature whose tasks were ticked before the tick moved them and that has no plan.md for `make plan-archive` to run it; no run recorded.
 fn archive_cli(args: &[String], cwd: &Path) -> Reply {
     if args.len() != 1 {
         return reply(
@@ -647,13 +647,13 @@ fn archive_cli(args: &[String], cwd: &Path) -> Reply {
     }
 }
 
-/// `l7r-gate tick ...` from `cwd`, the process's environment read.
+// `l7r-gate tick ...` from `cwd`, the process's environment read.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path) -> Reply {
     cli_with(words, cwd, &|k| std::env::var(k).ok())
 }
 
-/// `l7r-gate tick ...` from `cwd`, `env` what the environment says.
+// `l7r-gate tick ...` from `cwd`, `env` what the environment says.
 pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     match words.first().map(String::as_str) {
         Some("--land-check") => return land_check_cli(&words[1..], cwd, env),

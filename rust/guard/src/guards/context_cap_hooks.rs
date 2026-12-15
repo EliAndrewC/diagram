@@ -1,50 +1,50 @@
-//! `context-cap-hooks` (feature 451 T12, FR-006, plan D8 and D9; research R2, R3): A BUILDER PAST THE CONTEXT CAP WRITES ITS HANDOFF
-//! AND STOPS. WHY: a builder's model calls slow as its context grows - 10 s per 1,000 output tokens under 200k tokens, 23 s over 700k
-//! (measured 2026-11-19, 3,280 builder calls by context size, the spec's User Story 2) - and T152 and T221 each passed 1.3 million. The
-//! approved route is "a fresh builder per stage, with a handoff file": past [`CONTEXT_CAP_TOKENS`] every tool call of a builder is
-//! refused but its handoff's Write, the refusal naming the file and the next step.
-//!
-//! WHO IS A BUILDER (D8): a payload with `agent_id` - present only inside a subagent, absent on the main thread (the schema's own
-//! words) - whose `agent_type` names no `.claude/agents/<agent_type>.md` in the clone. Measured 2026-11-20 (the payloads pinned in
-//! `context_cap_hooks/payloads.json`, captured from Claude Code 2.1.325 by a `PreToolUse` hook writing its stdin): a builder's call carries
-//! `agent_type` `general-purpose`, a defined agent's its own name, the main session's neither key. The main session and a defined agent
-//! return before any file is read, so a review agent finishing is never held. A HEADLESS BUILDER (468 T92, [`builder_of`]): the lane
-//! runner's fix-up builder is a top-level `claude -p` with no `agent_id`, known by `L7R_LANE_AGENT` on its process and the
-//! `BUILDER-BRIEF` marker in its first prompt; its id is its `session_id`, its transcript the payload's own.
-//!
-//! ITS CONTEXT (D9): its own transcript, `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl` (the payload's
-//! `transcript_path` is the SESSION's, R2 - the same capture), read backwards to the last `assistant` row with a `message.usage`:
-//! `input_tokens + cache_read_input_tokens + cache_creation_input_tokens`. Only an `assistant` row: a `user` row holding an Agent
-//! call's result carries that child's `usage` (the same capture: 2 such rows), and a row of zero (a synthetic message) is no model call.
-//! Any failure to read - no file, no such row within [`TAIL_BYTES`] - passes: a guard that cannot see the context does not guess it.
-//!
-//! THE WRAP-UP BAND (451 T417, [`band`]): from the cap to [`WRAP_UP_CEILING_TOKENS`] (340k, a GUESS knob) a builder may still run its
-//! stop point's own steps - the stop point's make targets, git status and diff, a read, the one plan review's dispatch - each recorded,
-//! rule `wrap-up`; anything else is refused naming what is still allowed. Past the ceiling, the one exit below alone.
-//!
-//! THE ONE EXIT: a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`, or of a builder's report file
-//! `<git common dir>/l7r-reports/<feature>-<task>.md` (464 T104: the full report a file, the final message its headline) (`<agent_id>.md` where the call's line
-//! carries no task) - any file there whose name ends `<agent_id>.md`, or that the builder's brief names there (451 T352, [`named`]:
-//! `<task>-build.md`, `done-pending-<task>.md`), the refusal then naming the brief's file - so the refusal and the Write agree even where the task the event
-//! log's chain reads moves between them, and no two builders share a file. The Read is let through so a handoff once written can be
-//! overwritten (the Write tool refuses a file it has not read). A Write there passed the live guard chain from a background builder
-//! (observed 2026-11-20, method: this task's builder writing `.git/l7r-handoffs/probe-<its id>.md` in its clone, then removing it).
-//! The git dir, the task's starts and the permit are the SESSION's clone's (`shared::session`'s resolve, as `clone_sync_hooks` routes
-//! an edit), the call's cwd's tree only where that resolves no work tree (451 T60): a builder whose shell was reset to the mirror wrote
-//! its handoff in the mirror's `.git` (2026-11-21, T10's and T55's).
-//!
-//! The escape (FR-012): `CONTEXT_OK="<reason>"` in a Bash command, recorded; or, for any tool, the session's per-agent permit
-//! `make context-ok AID= WHY=` (D9: the guard-edit permit's store, keyed `<clone>/context-cap:<agent id>`, an hour), each call it
-//! lets through recorded. A call outside any clone passes.
-//!
-//! A BUILDER RESUMED (D10, 451 T13): a `SendMessage` whose `to` is a builder (its meta `agent-<to>.meta.json` beside its transcript, its
-//! `agentType` no defined agent) is refused where that builder is past the cap, or its task - D2's chain: its brief's `T<n>`, else its
-//! FIRST log line's task (`by` or `aid`), else the `task-starts.jsonl` entry in force at its dispatch (the Agent call's log line by the
-//! meta's `toolUseId`, else its first line, else its transcript's first row) - has an `end` line, `landed` true, after that dispatch,
-//! or is ticked; the refusal names a fresh dispatch with the handoff. No task found passes, recorded `resume, no task`, under the cap
-//! only. Its escape: `CONTEXT_OK="<reason>"` in the `SendMessage`'s `summary`. Measured 2026-11-20 (the session transcript's `SendMessage`
-//! rows): a `SendMessage`'s input is `{to, summary, message}`, `to` the agent id; the builder's own log lines carry `by`, its
-//! `SubagentStart` and its Agent call's `PostToolUse` `aid` (grep of the clone's 451 log).
+// `context-cap-hooks` (feature 451 T12, FR-006, plan D8 and D9; research R2, R3): A BUILDER PAST THE CONTEXT CAP WRITES ITS HANDOFF
+// AND STOPS. WHY: a builder's model calls slow as its context grows - 10 s per 1,000 output tokens under 200k tokens, 23 s over 700k
+// (measured 2026-11-19, 3,280 builder calls by context size, the spec's User Story 2) - and T152 and T221 each passed 1.3 million. The
+// approved route is "a fresh builder per stage, with a handoff file": past [`CONTEXT_CAP_TOKENS`] every tool call of a builder is
+// refused but its handoff's Write, the refusal naming the file and the next step.
+//
+// WHO IS A BUILDER (D8): a payload with `agent_id` - present only inside a subagent, absent on the main thread (the schema's own
+// words) - whose `agent_type` names no `.claude/agents/<agent_type>.md` in the clone. Measured 2026-11-20 (the payloads pinned in
+// `context_cap_hooks/payloads.json`, captured from Claude Code 2.1.325 by a `PreToolUse` hook writing its stdin): a builder's call carries
+// `agent_type` `general-purpose`, a defined agent's its own name, the main session's neither key. The main session and a defined agent
+// return before any file is read, so a review agent finishing is never held. A HEADLESS BUILDER (468 T92, [`builder_of`]): the lane
+// runner's fix-up builder is a top-level `claude -p` with no `agent_id`, known by `L7R_LANE_AGENT` on its process and the
+// `BUILDER-BRIEF` marker in its first prompt; its id is its `session_id`, its transcript the payload's own.
+//
+// ITS CONTEXT (D9): its own transcript, `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl` (the payload's
+// `transcript_path` is the SESSION's, R2 - the same capture), read backwards to the last `assistant` row with a `message.usage`:
+// `input_tokens + cache_read_input_tokens + cache_creation_input_tokens`. Only an `assistant` row: a `user` row holding an Agent
+// call's result carries that child's `usage` (the same capture: 2 such rows), and a row of zero (a synthetic message) is no model call.
+// Any failure to read - no file, no such row within [`TAIL_BYTES`] - passes: a guard that cannot see the context does not guess it.
+//
+// THE WRAP-UP BAND (451 T417, [`band`]): from the cap to [`WRAP_UP_CEILING_TOKENS`] (340k, a GUESS knob) a builder may still run its
+// stop point's own steps - the stop point's make targets, git status and diff, a read, the one plan review's dispatch - each recorded,
+// rule `wrap-up`; anything else is refused naming what is still allowed. Past the ceiling, the one exit below alone.
+//
+// THE ONE EXIT: a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`, or of a builder's report file
+// `<git common dir>/l7r-reports/<feature>-<task>.md` (464 T104: the full report a file, the final message its headline) (`<agent_id>.md` where the call's line
+// carries no task) - any file there whose name ends `<agent_id>.md`, or that the builder's brief names there (451 T352, [`named`]:
+// `<task>-build.md`, `done-pending-<task>.md`), the refusal then naming the brief's file - so the refusal and the Write agree even where the task the event
+// log's chain reads moves between them, and no two builders share a file. The Read is let through so a handoff once written can be
+// overwritten (the Write tool refuses a file it has not read). A Write there passed the live guard chain from a background builder
+// (observed 2026-11-20, method: this task's builder writing `.git/l7r-handoffs/probe-<its id>.md` in its clone, then removing it).
+// The git dir, the task's starts and the permit are the SESSION's clone's (`shared::session`'s resolve, as `clone_sync_hooks` routes
+// an edit), the call's cwd's tree only where that resolves no work tree (451 T60): a builder whose shell was reset to the mirror wrote
+// its handoff in the mirror's `.git` (2026-11-21, T10's and T55's).
+//
+// The escape (FR-012): `CONTEXT_OK="<reason>"` in a Bash command, recorded; or, for any tool, the session's per-agent permit
+// `make context-ok AID= WHY=` (D9: the guard-edit permit's store, keyed `<clone>/context-cap:<agent id>`, an hour), each call it
+// lets through recorded. A call outside any clone passes.
+//
+// A BUILDER RESUMED (D10, 451 T13): a `SendMessage` whose `to` is a builder (its meta `agent-<to>.meta.json` beside its transcript, its
+// `agentType` no defined agent) is refused where that builder is past the cap, or its task - D2's chain: its brief's `T<n>`, else its
+// FIRST log line's task (`by` or `aid`), else the `task-starts.jsonl` entry in force at its dispatch (the Agent call's log line by the
+// meta's `toolUseId`, else its first line, else its transcript's first row) - has an `end` line, `landed` true, after that dispatch,
+// or is ticked; the refusal names a fresh dispatch with the handoff. No task found passes, recorded `resume, no task`, under the cap
+// only. Its escape: `CONTEXT_OK="<reason>"` in the `SendMessage`'s `summary`. Measured 2026-11-20 (the session transcript's `SendMessage`
+// rows): a `SendMessage`'s input is `{to, summary, message}`, `to` the agent id; the builder's own log lines carry `by`, its
+// `SubagentStart` and its Agent call's `PostToolUse` `aid` (grep of the clone's 451 log).
 
 use std::fs::File;
 use std::io::{BufRead as _, BufReader};
@@ -67,7 +67,7 @@ use crate::shared::session::Session;
 use crate::shared::speckit::tasks::{all_text, archived};
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "context-cap-hooks",
     events: &["PreToolUse"],
@@ -75,53 +75,53 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The context, in tokens, past which a builder's next tool call is refused: the shared crate's [`crate::shared::context::CAP_TOKENS`]
-/// (moved there by 451 T193, whose idle check tells a capped builder's wake from a stalled one's).
-/// PROCESS: `BUILDER_CONTEXT_CAP`
+// The context, in tokens, past which a builder's next tool call is refused: the shared crate's [`crate::shared::context::CAP_TOKENS`]
+// (moved there by 451 T193, whose idle check tells a capped builder's wake from a stalled one's).
+// PROCESS: `BUILDER_CONTEXT_CAP`
 pub const CONTEXT_CAP_TOKENS: u64 = crate::shared::context::CAP_TOKENS;
 
 const TOKEN: &str = "CONTEXT_OK";
 
-/// The handoffs' directory under the clone's common git dir.
+// The handoffs' directory under the clone's common git dir.
 const HANDOFFS: &str = "l7r-handoffs";
 
-/// The builders' reports' directory beside it (464 T104): a builder's full report is a file there, its final message the headline.
+// The builders' reports' directory beside it (464 T104): a builder's full report is a file there, its final message the headline.
 const REPORTS: &str = "l7r-reports";
 
-/// What the guard says of a builder's call past the cap.
+// What the guard says of a builder's call past the cap.
 #[derive(Debug, PartialEq, Eq)]
 enum Said {
-    /// The handoff's own Write, Edit or Read: passed, recorded.
+    // The handoff's own Write, Edit or Read: passed, recorded.
     Handoff(String),
-    /// Escaped by `CONTEXT_OK` and its reason.
+    // Escaped by `CONTEXT_OK` and its reason.
     Escaped(String),
-    /// `CONTEXT_OK` with no reason: the escape's own refusal.
+    // `CONTEXT_OK` with no reason: the escape's own refusal.
     NoReason(String),
-    /// Refused, naming the handoff file; `code` where its brief makes it a code builder (451 T237, [`split`]).
+    // Refused, naming the handoff file; `code` where its brief makes it a code builder (451 T237, [`split`]).
     Refused {
         agent: String,
         tokens: u64,
         handoff: PathBuf,
         code: bool,
     },
-    /// A code builder's dispatch of a claims agent (451 T237, [`split`]).
+    // A code builder's dispatch of a claims agent (451 T237, [`split`]).
     Split(Split),
-    /// In the wrap-up band (451 T417, [`band`]): a stop point's step, let through, what it is recorded.
+    // In the wrap-up band (451 T417, [`band`]): a stop point's step, let through, what it is recorded.
     Band(String),
-    /// In the wrap-up band: anything else, refused, naming what and the handoff.
+    // In the wrap-up band: anything else, refused, naming what and the handoff.
     BandRefused {
         agent: String,
         tokens: u64,
         handoff: PathBuf,
         what: String,
     },
-    /// Past the cap, let through by the session's `make context-ok` permit for this agent, its reason.
+    // Past the cap, let through by the session's `make context-ok` permit for this agent, its reason.
     Permitted(String),
-    /// A resume of a builder whose task none of D2's rungs finds: passed, recorded.
+    // A resume of a builder whose task none of D2's rungs finds: passed, recorded.
     ResumeNoTask(String),
-    /// A resume of an agent with no meta file beside its transcript: passed, recorded.
+    // A resume of an agent with no meta file beside its transcript: passed, recorded.
     ResumeNoMeta(String),
-    /// A resume refused (D10): the agent and why it is stale.
+    // A resume refused (D10): the agent and why it is stale.
     Resume {
         agent: String,
         stale: Stale,
@@ -129,16 +129,16 @@ enum Said {
     },
 }
 
-/// Why a resumed builder is stale.
+// Why a resumed builder is stale.
 #[derive(Debug, PartialEq, Eq)]
 enum Stale {
-    /// Past the cap, its context.
+    // Past the cap, its context.
     PastCap(u64),
-    /// Its task landed since its dispatch, or is ticked.
+    // Its task landed since its dispatch, or is ticked.
     Landed(String),
 }
 
-/// The time a permit is judged at: `L7R_PERMIT_NOW` (the guard-edit permit's seam), else the clock.
+// The time a permit is judged at: `L7R_PERMIT_NOW` (the guard-edit permit's seam), else the clock.
 fn now(env: &dyn Fn(&str) -> Option<String>) -> f64 {
     env("L7R_PERMIT_NOW")
         .and_then(|n| n.parse().ok())
@@ -149,8 +149,8 @@ fn now(env: &dyn Fn(&str) -> Option<String>) -> f64 {
         })
 }
 
-/// D9's permit key, the "file" `make context-ok` grants: `<the clone's top level>/context-cap:<agent id>`. The top level, not a bare
-/// key: the permit store is found by `git -C <its parent> rev-parse --absolute-git-dir`, which a bare key would run from `/`.
+// D9's permit key, the "file" `make context-ok` grants: `<the clone's top level>/context-cap:<agent id>`. The top level, not a bare
+// key: the permit store is found by `git -C <its parent> rev-parse --absolute-git-dir`, which a bare key would run from `/`.
 fn permit_key(tree: &Path, agent: &str) -> String {
     format!("{}/context-cap:{agent}", tree.display())
 }
@@ -160,7 +160,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     answer(event, session, &here, &|k| std::env::var(k).ok())
 }
 
-/// The answers to one call, its environment read through `env`, and each firing recorded.
+// The answers to one call, its environment read through `env`, and each firing recorded.
 fn answer(
     event: &Event,
     session: &Session,
@@ -266,10 +266,10 @@ fn answer(
     }
 }
 
-/// The verdict on one hook input against the cap `cap`: None to pass it silently. A `SendMessage` is judged as a resume (D10) once its
-/// sender's own cap lets it through: a builder past its cap is refused its `SendMessage` as any other call. A code builder's dispatch
-/// of a claims agent is judged by the split (451 T237) once the cap lets it through. `clone` is the session's clone, asked only past
-/// the cap or on a resume of a builder (451 T60, [`seat`]).
+// The verdict on one hook input against the cap `cap`: None to pass it silently. A `SendMessage` is judged as a resume (D10) once its
+// sender's own cap lets it through: a builder past its cap is refused its `SendMessage` as any other call. A code builder's dispatch
+// of a claims agent is judged by the split (451 T237) once the cap lets it through. `clone` is the session's clone, asked only past
+// the cap or on a resume of a builder (451 T60, [`seat`]).
 fn judge(
     input: &Value,
     here: &Path,
@@ -307,19 +307,19 @@ fn judge(
     resume(input, here, env, cap, clone)
 }
 
-/// A builder's call (D8; 468 T92): the working tree it stands in, its id and its own transcript.
+// A builder's call (D8; 468 T92): the working tree it stands in, its id and its own transcript.
 struct Builder {
     tree: PathBuf,
     agent: String,
     own: PathBuf,
 }
 
-/// The builder behind a call (D8): None for the main session (no `agent_id`), an id no path can take, a call in no tree, or a defined
-/// agent (its type names a file of the tree's `.claude/agents/`, a stat and no read). A HEADLESS BUILDER (468 T92,
-/// `shared::context::headless`) is one too: a session the lane's runner started (`L7R_LANE_AGENT` in `env`) with no `agent_id`, whose
-/// first prompt holds the `BUILDER-BRIEF` marker - its id the session's, its own transcript the session's. WHY: the runner's fix-up
-/// builder (468 T87) is a top-level `claude -p`, which carries no `agent_id`, so the cap, its band and exit and the split never saw
-/// it. Only such a session's transcript is read before the agent type is asked; the main session returns with nothing read.
+// The builder behind a call (D8): None for the main session (no `agent_id`), an id no path can take, a call in no tree, or a defined
+// agent (its type names a file of the tree's `.claude/agents/`, a stat and no read). A HEADLESS BUILDER (468 T92,
+// `shared::context::headless`) is one too: a session the lane's runner started (`L7R_LANE_AGENT` in `env`) with no `agent_id`, whose
+// first prompt holds the `BUILDER-BRIEF` marker - its id the session's, its own transcript the session's. WHY: the runner's fix-up
+// builder (468 T87) is a top-level `claude -p`, which carries no `agent_id`, so the cap, its band and exit and the split never saw
+// it. Only such a session's transcript is read before the agent type is asked; the main session returns with nothing read.
 fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Builder> {
     let lane = started_by(env(LANE_ENV).as_deref());
     let (agent, own) = builder_transcript(input, lane)?;
@@ -335,7 +335,7 @@ fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) 
     (!defined).then_some(Builder { tree, agent, own })
 }
 
-/// The verdict on a call against its own builder's cap (D8, D9).
+// The verdict on a call against its own builder's cap (D8, D9).
 fn own_cap(
     input: &Value,
     here: &Path,
@@ -412,8 +412,8 @@ fn own_cap(
     })
 }
 
-/// D10: the verdict on a `SendMessage` resuming the agent `to` - refused where it is a builder past the cap, or whose task (D2's chain)
-/// has landed since its dispatch or is ticked; passed where nothing names it a builder, or anything it needs will not read.
+// D10: the verdict on a `SendMessage` resuming the agent `to` - refused where it is a builder past the cap, or whose task (D2's chain)
+// has landed since its dispatch or is ticked; passed where nothing names it a builder, or anything it needs will not read.
 fn resume(
     input: &Value,
     here: &Path,
@@ -467,8 +467,8 @@ fn resume(
     }
 }
 
-/// A resumed builder's task by D2's chain - its brief's `T<n>`, else its FIRST log line's task, else the start in force at its
-/// dispatch - and whether it has landed since that dispatch (an `end` line, `landed` true, naming it) or is ticked.
+// A resumed builder's task by D2's chain - its brief's `T<n>`, else its FIRST log line's task, else the start in force at its
+// dispatch - and whether it has landed since that dispatch (an `end` line, `landed` true, naming it) or is ticked.
 fn task_landed(
     root: &Path,
     feature: &str,
@@ -545,8 +545,8 @@ fn text<'a>(line: &'a Value, k: &str) -> &'a str {
     line.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
-/// A time as one form compares (`static_runs_hooks`' rule): `task-starts.jsonl`'s `utc` is to the second, a log line's `t` and a
-/// transcript row's `timestamp` to the millisecond.
+// A time as one form compares (`static_runs_hooks`' rule): `task-starts.jsonl`'s `utc` is to the second, a log line's `t` and a
+// transcript row's `timestamp` to the millisecond.
 fn stamp(t: &str) -> String {
     match t.strip_suffix('Z') {
         Some(head) if !head.contains('.') => format!("{head}.000Z"),
@@ -554,7 +554,7 @@ fn stamp(t: &str) -> String {
     }
 }
 
-/// The first `timestamp` among a transcript's first rows: the dispatch where the log holds none.
+// The first `timestamp` among a transcript's first rows: the dispatch where the log holds none.
 fn first_timestamp(own: &Path) -> Option<String> {
     BufReader::new(File::open(own).ok()?)
         .lines()
@@ -565,7 +565,7 @@ fn first_timestamp(own: &Path) -> Option<String> {
         .find(|t| !t.is_empty())
 }
 
-/// The first `T<n>` (a letter after it allowed) a brief's description names.
+// The first `T<n>` (a letter after it allowed) a brief's description names.
 fn task_named(description: &str) -> Option<String> {
     description
         .split(|c: char| !c.is_ascii_alphanumeric())
@@ -580,8 +580,8 @@ fn task_named(description: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// The handoff a resumed builder's refusal names: a file its brief names there that is written (451 T352, [`named`]), else one it
-/// wrote ending `<agent>.md`, else the brief's first, else the one the cap would name.
+// The handoff a resumed builder's refusal names: a file its brief names there that is written (451 T352, [`named`]), else one it
+// wrote ending `<agent>.md`, else the brief's first, else the one the cap would name.
 fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> PathBuf {
     let dir = common_of(tree).join(HANDOFFS);
     let briefed = named::named(brief, &dir);
@@ -605,9 +605,9 @@ fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> Path
         .unwrap_or_else(|| dir.join(task.map_or_else(|| mine.clone(), |t| format!("{t}-{mine}"))))
 }
 
-/// The git common directory of the tree `root`, where the handoffs, the reports and the task starts are, by the layout resolver (463
-/// T016, plan D2): `<clone>/.git` today, the checkout's `.git` for a tree `<checkout>/.worktrees/<role>`, whose `.git` is a gitdir
-/// FILE. A tree with no `.git` of its own is never resolved upward (463 T004's rule): `event_log_hooks::common_git_dir`'s answer.
+// The git common directory of the tree `root`, where the handoffs, the reports and the task starts are, by the layout resolver (463
+// T016, plan D2): `<clone>/.git` today, the checkout's `.git` for a tree `<checkout>/.worktrees/<role>`, whose `.git` is a gitdir
+// FILE. A tree with no `.git` of its own is never resolved upward (463 T004's rule): `event_log_hooks::common_git_dir`'s answer.
 fn common_of(root: &Path) -> PathBuf {
     Some(root)
         .filter(|r| r.join(".git").exists())
@@ -615,7 +615,7 @@ fn common_of(root: &Path) -> PathBuf {
         .unwrap_or_else(|| common_git_dir(root))
 }
 
-/// A name safe to join into a path: letters, digits, `-` and `_`, and not empty.
+// A name safe to join into a path: letters, digits, `-` and `_`, and not empty.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
@@ -623,7 +623,7 @@ fn plain(name: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
-/// The working tree holding `cwd`, walked up to its `.git` (`event_log_hooks::clone_root`'s walk).
+// The working tree holding `cwd`, walked up to its `.git` (`event_log_hooks::clone_root`'s walk).
 fn tree_of(cwd: &Path) -> Option<PathBuf> {
     let p = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
     p.ancestors()
@@ -631,11 +631,11 @@ fn tree_of(cwd: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-/// The tree a builder's handoff, its task's starts and its permit are read in (451 T60): the session's clone (`shared::session`'s
-/// resolve - the claim map, else the session's name - as `clone_sync_hooks` routes an edit) where it is a work tree, else `tree`,
-/// the one the call's cwd stands in. WHY: a builder whose shell was reset to the mirror was named its handoff under the MIRROR's `.git`,
-/// and wrote it there (2026-11-21: T10's and T55's handoffs at /diagram/.git/l7r-handoffs/, the mirror being no workspace), its
-/// task looked up in the mirror's starts, not the clone's, and its `make context-ok` permit, keyed by the clone, unseen.
+// The tree a builder's handoff, its task's starts and its permit are read in (451 T60): the session's clone (`shared::session`'s
+// resolve - the claim map, else the session's name - as `clone_sync_hooks` routes an edit) where it is a work tree, else `tree`,
+// the one the call's cwd stands in. WHY: a builder whose shell was reset to the mirror was named its handoff under the MIRROR's `.git`,
+// and wrote it there (2026-11-21: T10's and T55's handoffs at /diagram/.git/l7r-handoffs/, the mirror being no workspace), its
+// task looked up in the mirror's starts, not the clone's, and its `make context-ok` permit, keyed by the clone, unseen.
 fn seat(clone: Option<PathBuf>, tree: &Path) -> PathBuf {
     clone.filter(|c| c.join(".git").exists()).map_or_else(
         || tree.to_path_buf(),
@@ -643,7 +643,7 @@ fn seat(clone: Option<PathBuf>, tree: &Path) -> PathBuf {
     )
 }
 
-/// `input` with its `cwd` the tree `home`, so its line's feature, log and task are read where its handoff is written.
+// `input` with its `cwd` the tree `home`, so its line's feature, log and task are read where its handoff is written.
 fn with_cwd(input: &Value, home: &Path) -> Value {
     let mut at = input.clone();
     if let Some(o) = at.as_object_mut() {
@@ -652,7 +652,7 @@ fn with_cwd(input: &Value, home: &Path) -> Value {
     at
 }
 
-/// Whether `file` is this agent's handoff: in `dir`, its name ending `<agent>.md`.
+// Whether `file` is this agent's handoff: in `dir`, its name ending `<agent>.md`.
 fn is_handoff(file: &str, dir: &Path, agent: &str) -> bool {
     let p = Path::new(file);
     p.file_name()
@@ -660,13 +660,13 @@ fn is_handoff(file: &str, dir: &Path, agent: &str) -> bool {
         && p.parent().is_some_and(|d| real(d) == real(dir))
 }
 
-/// Whether `file` is a builder's report (464 T104): a `.md` file directly in `reports`, compared by its real directory.
+// Whether `file` is a builder's report (464 T104): a `.md` file directly in `reports`, compared by its real directory.
 fn is_report(file: &str, reports: &Path) -> bool {
     let p = Path::new(file);
     p.extension().is_some_and(|e| e == "md") && p.parent().is_some_and(|d| real(d) == real(reports))
 }
 
-/// Whether `file` is one of `briefed` (451 T352): its name one of theirs, in their directory, compared by its real path.
+// Whether `file` is one of `briefed` (451 T352): its name one of theirs, in their directory, compared by its real path.
 fn in_dir_named(file: &str, briefed: &[PathBuf]) -> bool {
     let p = Path::new(file);
     briefed.iter().any(|b| {
@@ -681,9 +681,9 @@ fn real(d: &Path) -> PathBuf {
     std::fs::canonicalize(d).unwrap_or_else(|_| d.to_path_buf())
 }
 
-/// The refusal: the context against the cap, the handoff file, the next step, the escape. 451 T177 (message-check): the why is one
-/// clause; its figures (10 s per 1,000 output tokens under 200k, 23 s over 700k) and its spec line (451 FR-006) are this module's.
-/// A code builder's (`code`, 451 T237) also names the split: it hands off at its stop point, the claims round not its own.
+// The refusal: the context against the cap, the handoff file, the next step, the escape. 451 T177 (message-check): the why is one
+// clause; its figures (10 s per 1,000 output tokens under 200k, 23 s over 700k) and its spec line (451 FR-006) are this module's.
+// A code builder's (`code`, 451 T237) also names the split: it hands off at its stop point, the claims round not its own.
 fn refusal(tokens: u64, handoff: &Path, code: bool) -> String {
     let path = handoff.display();
     let split = if code {
@@ -701,7 +701,7 @@ Escape: {TOKEN}=\"<reason>\" (two words or more) in a Bash command, recorded in 
     )
 }
 
-/// The wrap-up band's refusal (451 T417, [`band`]): where the builder stands, what was refused, what it may still run, the handoff.
+// The wrap-up band's refusal (451 T417, [`band`]): where the builder stands, what was refused, what it may still run, the handoff.
 fn band_refusal(tokens: u64, handoff: &Path, what: &str) -> String {
     let path = handoff.display();
     let ceiling = band::CEILING_TOKENS;
@@ -717,7 +717,7 @@ Escape: {TOKEN}=\"<reason>\" (two words or more) in a Bash command, recorded in 
     )
 }
 
-/// A resume's refusal (D10): why the builder is stale, the fresh dispatch with its handoff, the escape and the permit after it.
+// A resume's refusal (D10): why the builder is stale, the fresh dispatch with its handoff, the escape and the permit after it.
 fn resume_refusal(agent: &str, stale: &Stale, handoff: &Path) -> String {
     let path = handoff.display();
     let (why, brief) = match stale {
@@ -752,7 +752,7 @@ mod band;
 mod named;
 mod split;
 
-/// The wrap-up band's ceiling (451 T417, [`band::CEILING_TOKENS`], a GUESS knob).
+// The wrap-up band's ceiling (451 T417, [`band::CEILING_TOKENS`], a GUESS knob).
 pub const WRAP_UP_CEILING_TOKENS: u64 = band::CEILING_TOKENS;
 
 use split::Split;

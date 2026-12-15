@@ -1,7 +1,7 @@
-//! The track stage's door (feature 444 T32): a row village's road from Python's gathered state.
-//!
-//! Research:
-//!     the door - NONE: plumbing, the road's inputs and its runs
+// The track stage's door (feature 444 T32): a row village's road from Python's gathered state.
+//
+// Research:
+//     the door - NONE: plumbing, the road's inputs and its runs
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -18,10 +18,10 @@ fn field<'py, T: FromPyObject<'py>>(d: &Bound<'py, PyDict>, key: &str) -> PyResu
         .extract()
 }
 
-/// A row village's road (`track.row_road`): its runs, the nearer end's first, and the work counted.
-///
-/// # Errors
-/// `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.
+// A row village's road (`track.row_road`): its runs, the nearer end's first, and the work counted.
+//
+// # Errors
+// `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.
 #[pyfunction]
 pub fn row_road_runs<'py>(
     py: Python<'py>,

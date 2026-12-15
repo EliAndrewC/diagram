@@ -1,14 +1,14 @@
-//! THE REGISTRY'S TURN (477 T195, T199): `flock` on the pool's lock file, waited for while its holder lives; moved out of
-//! `builder_tree.rs` by 477 T199, which took that file past the 1,000-line bar.
+// THE REGISTRY'S TURN (477 T195, T199): `flock` on the pool's lock file, waited for while its holder lives; moved out of
+// `builder_tree.rs` by 477 T199, which took that file past the 1,000-line bar.
 
 use std::path::{Path, PathBuf};
 
-/// The registry's turn (477 T195): a new name, so a gate built before it, which deletes `builder-pool.lock` at its turn's end, never
-/// deletes the file a newer one holds; a `.lock` still, which the cutover's inventory leaves with the clone by form.
+// The registry's turn (477 T195): a new name, so a gate built before it, which deletes `builder-pool.lock` at its turn's end, never
+// deletes the file a newer one holds; a `.lock` still, which the cutover's inventory leaves with the clone by form.
 const LOCK: &str = "builder-pool-turn.lock";
 
-/// The registry's turn, given back when dropped: the open lock file `flock(1)` took, none where this thread already held the turn
-/// (a turn asked inside another is the outer one's) or the file could not be opened (then the registry cannot be written either).
+// The registry's turn, given back when dropped: the open lock file `flock(1)` took, none where this thread already held the turn
+// (a turn asked inside another is the outer one's) or the file could not be opened (then the registry cannot be written either).
 pub struct Lock(pub(super) Option<(PathBuf, std::fs::File)>);
 
 impl Drop for Lock {
@@ -22,21 +22,21 @@ impl Drop for Lock {
 }
 
 std::thread_local! {
-    /// The lock files this thread holds the turn on, so a turn asked inside one is never a wait on itself.
+    // The lock files this thread holds the turn on, so a turn asked inside one is never a wait on itself.
     static HELD: std::cell::RefCell<std::collections::HashSet<PathBuf>> = std::cell::RefCell::default();
 }
 
-/// This command's turn on the registry, waited for while its holder lives (477 T195): `flock` on the lock file, which the kernel
-/// gives back when its holder ends, so no turn is ever taken from a live one. After `tries` tenths of a second the wait is said on
-/// stderr and goes on. WHY: the turn was a file made with `create_new` and, after 10 s, taken whatever held it; on 2026-12-08 a
-/// take whose turn outlasted that (git calls on each free tree) wrote its earlier read over four releases made meanwhile, and the
-/// registry kept their trees held for 1-2.7 hours.
+// This command's turn on the registry, waited for while its holder lives (477 T195): `flock` on the lock file, which the kernel
+// gives back when its holder ends, so no turn is ever taken from a live one. After `tries` tenths of a second the wait is said on
+// stderr and goes on. WHY: the turn was a file made with `create_new` and, after 10 s, taken whatever held it; on 2026-12-08 a
+// take whose turn outlasted that (git calls on each free tree) wrote its earlier read over four releases made meanwhile, and the
+// registry kept their trees held for 1-2.7 hours.
 #[must_use]
 pub fn lock(common: &Path, tries: u32) -> Lock {
     lock_by(common, tries, l7r_shared::tool::flock_within)
 }
 
-/// [`lock`] by `take` (`flock_within`), so a test can make its first wait one in which no `flock` could be started.
+// [`lock`] by `take` (`flock_within`), so a test can make its first wait one in which no `flock` could be started.
 pub(crate) fn lock_by(
     common: &Path,
     tries: u32,
@@ -68,8 +68,8 @@ pub(crate) fn lock_by(
     Lock(Some((path, file)))
 }
 
-/// Whether the lock file at `path` can be opened as `flock_within` opens it (its directory made): an error from a wait on one that can
-/// is no `flock` started, not a turn that can never be had.
+// Whether the lock file at `path` can be opened as `flock_within` opens it (its directory made): an error from a wait on one that can
+// is no `flock` started, not a turn that can never be had.
 fn opens(path: &Path) -> bool {
     path.parent()
         .is_some_and(|d| std::fs::create_dir_all(d).is_ok())

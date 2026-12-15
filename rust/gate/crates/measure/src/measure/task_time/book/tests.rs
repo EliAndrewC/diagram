@@ -1,6 +1,6 @@
-//! One task's worked day: a main session that reads, edits, runs a test, dispatches a builder and waits; the builder runs a test in the
-//! background and waits on it with a wait loop, dispatches a plan review and waits on it, then reads; the session runs cargo. Each
-//! second's booking is worked by hand in the comments, the blocking summing to the session's 410-second clock.
+// One task's worked day: a main session that reads, edits, runs a test, dispatches a builder and waits; the builder runs a test in the
+// background and waits on it with a wait loop, dispatches a plan review and waits on it, then reads; the session runs cargo. Each
+// second's booking is worked by hand in the comments, the blocking summing to the session's 410-second clock.
 
 use std::collections::HashMap;
 
@@ -38,7 +38,7 @@ pub(super) fn post(t: &str, tool: &str, id: &str, by: &str, extra: &Value) -> Ev
     e
 }
 
-/// The day's lines, the set-aside lines, and the commands.
+// The day's lines, the set-aside lines, and the commands.
 #[must_use]
 pub fn day() -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
     let none = json!({});
@@ -103,11 +103,11 @@ pub fn day() -> (Vec<Event>, Vec<Event>, HashMap<String, String>) {
     (stream, aside, commands)
 }
 
-/// The day booked.
-///
-/// # Panics
-///
-/// Where the fixture's lines do not read or book.
+// The day booked.
+//
+// # Panics
+//
+// Where the fixture's lines do not read or book.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `World` holds")]
 pub fn booked(
@@ -119,7 +119,7 @@ pub fn booked(
     booked_to(stream, aside, commands, pages, (&at("00:00"), &at("06:50")))
 }
 
-/// The day booked to `until`.
+// The day booked to `until`.
 pub(super) fn booked_to(
     stream: &[Event],
     aside: &[Event],
@@ -130,7 +130,7 @@ pub(super) fn booked_to(
     booked_beside(stream, aside, &[], commands, pages, window)
 }
 
-/// [`booked_to`], with agent start and stop lines that another feature's log holds and `stream` does not (`columns::flight`).
+// [`booked_to`], with agent start and stop lines that another feature's log holds and `stream` does not (`columns::flight`).
 pub(super) fn booked_beside(
     stream: &[Event],
     aside: &[Event],
@@ -170,7 +170,7 @@ pub(super) fn booked_beside(
     book(&world).unwrap()
 }
 
-/// Seconds by category: (minutes, blocking, foreground blocking).
+// Seconds by category: (minutes, blocking, foreground blocking).
 #[must_use]
 pub fn by_cat(l: &Ledger) -> HashMap<String, (f64, f64, f64)> {
     let mut out: HashMap<String, (f64, f64, f64)> = HashMap::new();
@@ -190,9 +190,9 @@ pub fn by_cat(l: &Ledger) -> HashMap<String, (f64, f64, f64)> {
     out
 }
 
-/// A cargo call that waited for a build slot (feature 451 T284) wrote its wait as a `slot-wait` phase: `make static`'s lint waited
-/// from 00:35, and its test build, booked from 00:40, got the slot at 00:45. The wait is a category of its own, taken out ahead of the
-/// compile whose span holds its last five seconds, and blocking as the run it was part of.
+// A cargo call that waited for a build slot (feature 451 T284) wrote its wait as a `slot-wait` phase: `make static`'s lint waited
+// from 00:35, and its test build, booked from 00:40, got the slot at 00:45. The wait is a category of its own, taken out ahead of the
+// compile whose span holds its last five seconds, and blocking as the run it was part of.
 #[test]
 fn a_wait_on_a_build_slot_is_booked_under_its_own_name_ahead_of_the_compile() {
     let (stream, mut aside, commands) = day();
@@ -324,7 +324,7 @@ fn a_monitor_wait_goes_to_the_page_session_and_the_gm_is_named() {
     assert_eq!(alone[MONITOR], (0.0, 255.0, 0.0));
 }
 
-/// A run of the given bucket and targets, its id `id`.
+// A run of the given bucket and targets, its id `id`.
 pub(super) fn run(bucket: &'static str, makes: &[&str], id: &str) -> Run {
     Run {
         id: id.to_owned(),

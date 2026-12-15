@@ -1,17 +1,17 @@
-//! The picture's tiles pasted and encoded (`raster.encode_picture` and its PIL child, features 208, 222, 324; ported by feature 449 T150):
-//! each tile's PNG decoded, its alpha dropped as PIL's `convert('RGB')` drops it (the picture is opaque, the sheet drawn under it), pasted
-//! at its column's and row's offset, and the whole written as a JPEG at [`super::PICTURE_QUALITY`] with no chroma subsampling.
-//!
-//! WHERE THIS DIFFERS FROM THE PYTHON: PIL's encoder is libjpeg's, this one the `jpeg-encoder` crate's, so the JPEG's bytes differ and its
-//! decoded pixels differ by a few levels where the two encoders' transforms round apart - the GM's rule (2026-11-17, "the resulting maps do
-//! NOT need to be bitwise identical"), held by part A's lockstep (2026-11-18) to the tolerance `picture_diff` judges two renders by (`diagnostics/picture_diff.rs`). In
-//! process, one tile decoded at a time (feature 324's memory rule; the Python's child existed only to give PIL's buffers back to the OS).
-//!
-//! Research: raster plumbing - NONE: decoding, pasting and encoding the rendered tiles
+// The picture's tiles pasted and encoded (`raster.encode_picture` and its PIL child, features 208, 222, 324; ported by feature 449 T150):
+// each tile's PNG decoded, its alpha dropped as PIL's `convert('RGB')` drops it (the picture is opaque, the sheet drawn under it), pasted
+// at its column's and row's offset, and the whole written as a JPEG at [`super::PICTURE_QUALITY`] with no chroma subsampling.
+//
+// WHERE THIS DIFFERS FROM THE PYTHON: PIL's encoder is libjpeg's, this one the `jpeg-encoder` crate's, so the JPEG's bytes differ and its
+// decoded pixels differ by a few levels where the two encoders' transforms round apart - the GM's rule (2026-11-17, "the resulting maps do
+// NOT need to be bitwise identical"), held by part A's lockstep (2026-11-18) to the tolerance `picture_diff` judges two renders by (`diagnostics/picture_diff.rs`). In
+// process, one tile decoded at a time (feature 324's memory rule; the Python's child existed only to give PIL's buffers back to the OS).
+//
+// Research: raster plumbing - NONE: decoding, pasting and encoding the rendered tiles
 
 use l7r_gate_research::Error;
 
-/// `base64.b64encode(data)`: the standard alphabet, padded.
+// `base64.b64encode(data)`: the standard alphabet, padded.
 #[must_use]
 pub fn base64(data: &[u8]) -> String {
     const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -36,7 +36,7 @@ pub fn base64(data: &[u8]) -> String {
     out
 }
 
-/// A decoded tile: its width, height and RGB bytes.
+// A decoded tile: its width, height and RGB bytes.
 #[derive(Debug)]
 pub struct Rgb {
     pub width: usize,
@@ -51,10 +51,10 @@ fn failed(what: &str, e: impl std::fmt::Display) -> Error {
     )
 }
 
-/// A PNG's width and height, from its header alone (PIL opens a tile lazily).
-///
-/// # Errors
-/// Bytes that are no PNG.
+// A PNG's width and height, from its header alone (PIL opens a tile lazily).
+//
+// # Errors
+// Bytes that are no PNG.
 pub fn png_size(png: &[u8]) -> Result<(usize, usize), Error> {
     let reader = png::Decoder::new(std::io::Cursor::new(png))
         .read_info()
@@ -66,11 +66,11 @@ pub fn png_size(png: &[u8]) -> Result<(usize, usize), Error> {
     ))
 }
 
-/// A PNG decoded to RGB as PIL's `convert('RGB')` makes it: 8-bit gray, gray with alpha, RGB and RGBA (resvg writes RGBA), its alpha
-/// dropped, never composited.
-///
-/// # Errors
-/// Bytes that are no PNG, or a form resvg does not write (16-bit, a palette).
+// A PNG decoded to RGB as PIL's `convert('RGB')` makes it: 8-bit gray, gray with alpha, RGB and RGBA (resvg writes RGBA), its alpha
+// dropped, never composited.
+//
+// # Errors
+// Bytes that are no PNG, or a form resvg does not write (16-bit, a palette).
 pub fn decode_rgb(png: &[u8]) -> Result<Rgb, Error> {
     let mut reader = png::Decoder::new(std::io::Cursor::new(png))
         .read_info()
@@ -110,11 +110,11 @@ pub fn decode_rgb(png: &[u8]) -> Result<Rgb, Error> {
     })
 }
 
-/// The tiles `(column, row, PNG)` pasted into one image (the PIL child's canvas): each column as wide as its tile in the first row, each
-/// row as tall as its tile in the first column, every tile pasted at the sum before it and clipped to the canvas.
-///
-/// # Errors
-/// A tile that is no PNG, or a grid with a missing tile.
+// The tiles `(column, row, PNG)` pasted into one image (the PIL child's canvas): each column as wide as its tile in the first row, each
+// row as tall as its tile in the first column, every tile pasted at the sum before it and clipped to the canvas.
+//
+// # Errors
+// A tile that is no PNG, or a grid with a missing tile.
 pub fn paste(tiles: &[(i64, i64, Vec<u8>)]) -> Result<Rgb, Error> {
     let mut cols: Vec<i64> = tiles.iter().map(|t| t.0).collect();
     let mut rows: Vec<i64> = tiles.iter().map(|t| t.1).collect();
@@ -164,10 +164,10 @@ pub fn paste(tiles: &[(i64, i64, Vec<u8>)]) -> Result<Rgb, Error> {
     })
 }
 
-/// An RGB image as the page's JPEG: quality [`super::PICTURE_QUALITY`], 4:4:4.
-///
-/// # Errors
-/// An image past the JPEG's 65,535 px a side, or the encoder's own failure.
+// An RGB image as the page's JPEG: quality [`super::PICTURE_QUALITY`], 4:4:4.
+//
+// # Errors
+// An image past the JPEG's 65,535 px a side, or the encoder's own failure.
 pub fn jpeg(image: &Rgb) -> Result<Vec<u8>, Error> {
     let side = |v: usize| u16::try_from(v).map_err(|_| failed("the picture's size", v));
     let (w, h) = (side(image.width)?, side(image.height)?);
@@ -180,10 +180,10 @@ pub fn jpeg(image: &Rgb) -> Result<Vec<u8>, Error> {
     Ok(out)
 }
 
-/// The rendered tiles pasted into one image and encoded as the page's picture (`raster.encode_picture`).
-///
-/// # Errors
-/// [`paste`]'s or [`jpeg`]'s.
+// The rendered tiles pasted into one image and encoded as the page's picture (`raster.encode_picture`).
+//
+// # Errors
+// [`paste`]'s or [`jpeg`]'s.
 pub fn encode_picture(tiles: &[(i64, i64, Vec<u8>)]) -> Result<Vec<u8>, Error> {
     jpeg(&paste(tiles)?)
 }

@@ -1,6 +1,6 @@
-//! ONE HAND-IN A TASK FROM ONE REPAIR BUILDER (468 T202, T200's rest): a tree briefed for a repair of several tasks hands in a
-//! subset of them, the tree kept held for the rest, each done line answering its own tasks of the entry; a task handed in already
-//! is refused, and the last of them releases the tree.
+// ONE HAND-IN A TASK FROM ONE REPAIR BUILDER (468 T202, T200's rest): a tree briefed for a repair of several tasks hands in a
+// subset of them, the tree kept held for the rest, each done line answering its own tasks of the entry; a task handed in already
+// is refused, and the last of them releases the tree.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -8,7 +8,7 @@ use super::repairs::{stacking, two_dones};
 use super::{done, held};
 use crate::builder_tree::tests::{common_of, pool_of, words};
 
-/// The pool log's last `done` line.
+// The pool log's last `done` line.
 fn last_done(root: &std::path::Path) -> String {
     let log = std::fs::read_to_string(common_of(root).join("builder-pool.log")).unwrap();
     log.lines()
@@ -17,8 +17,8 @@ fn last_done(root: &std::path::Path) -> String {
         .to_owned()
 }
 
-/// RED FIRST: on the old code the first hand-in, `T=T01` of a tree held by `T01,T02`, was refused ("is held by 9001 T01,T02"), so
-/// one builder briefed for both handed both in as one commit.
+// RED FIRST: on the old code the first hand-in, `T=T01` of a tree held by `T01,T02`, was refused ("is held by 9001 T01,T02"), so
+// one builder briefed for both handed both in as one commit.
 #[test]
 fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let (dir, root, mut e, b1) = held("done-repair-subset", "T01");
@@ -87,7 +87,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
-/// A tree briefed for no repair still hands in its whole hold: a subset is refused as before.
+// A tree briefed for no repair still hands in its whole hold: a subset is refused as before.
 #[test]
 fn a_subset_of_a_hold_briefed_for_no_repair_is_refused() {
     let (_dir, root, e, b1) = held("done-subset-plain", "T01,T02");

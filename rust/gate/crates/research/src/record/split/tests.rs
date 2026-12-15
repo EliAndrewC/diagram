@@ -1,4 +1,4 @@
-//! The splitter against the Python's own answers (feature 449 T144; each expected value is `split.py`'s on the same text, 2026-11-16).
+// The splitter against the Python's own answers (feature 449 T144; each expected value is `split.py`'s on the same text, 2026-11-16).
 
 use super::{comments, heading_id, headings, split};
 use crate::record::assemble;

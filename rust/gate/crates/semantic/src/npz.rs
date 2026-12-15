@@ -1,14 +1,14 @@
-//! A shard of the index as `semantic_index.py`'s `save_shard` wrote it and `load_shard` read it (feature 449 T138): `np.savez` of four
-//! arrays - `fps` (`<U20`), `vecs` (`<f2`, rows of 1,024), `paths` (`<U` its longest), `spans` (`<i8`, rows of two) - a zip whose members
-//! are stored, not compressed, each an `.npy` file. Read here from any zip `np.savez` writes (its local headers carry the zip64 extra
-//! `force_zip64` puts there); written as numpy writes the `.npy` members, byte for byte, in a plain stored zip whose times are the
-//! write's (Python's are too, so no two writes of a shard were ever the same bytes: the index is compared by its arrays, never its files).
+// A shard of the index as `semantic_index.py`'s `save_shard` wrote it and `load_shard` read it (feature 449 T138): `np.savez` of four
+// arrays - `fps` (`<U20`), `vecs` (`<f2`, rows of 1,024), `paths` (`<U` its longest), `spans` (`<i8`, rows of two) - a zip whose members
+// are stored, not compressed, each an `.npy` file. Read here from any zip `np.savez` writes (its local headers carry the zip64 extra
+// `force_zip64` puts there); written as numpy writes the `.npy` members, byte for byte, in a plain stored zip whose times are the
+// write's (Python's are too, so no two writes of a shard were ever the same bytes: the index is compared by its arrays, never its files).
 
 use std::path::Path;
 
 use crate::{Error, Result};
 
-/// One shard's arrays: `vecs` as half-precision bits, `rows * dim`.
+// One shard's arrays: `vecs` as half-precision bits, `rows * dim`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Shard {
     pub fps: Vec<String>,
@@ -32,7 +32,7 @@ fn u32_at(b: &[u8], at: usize) -> Option<usize> {
     usize::try_from(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?)).ok()
 }
 
-/// The stored members of a zip: (name, bytes), in the central directory's order.
+// The stored members of a zip: (name, bytes), in the central directory's order.
 fn members<'a>(z: &'a [u8], path: &Path) -> Result<Vec<(String, &'a [u8])>> {
     let tail = z.len().saturating_sub(65_557);
     let end = (tail..z.len().saturating_sub(21))
@@ -69,7 +69,7 @@ fn members<'a>(z: &'a [u8], path: &Path) -> Result<Vec<(String, &'a [u8])>> {
     Ok(out)
 }
 
-/// One `.npy` member: its `descr`, its shape and its data.
+// One `.npy` member: its `descr`, its shape and its data.
 fn npy<'a>(b: &'a [u8], path: &Path) -> Result<(String, Vec<usize>, &'a [u8])> {
     if !b.starts_with(b"\x93NUMPY") || b.len() < 10 {
         return Err(bad("an array member that is not .npy", path));
@@ -99,7 +99,7 @@ fn npy<'a>(b: &'a [u8], path: &Path) -> Result<(String, Vec<usize>, &'a [u8])> {
     Ok((descr, shape, b.get(at + len..).unwrap_or_default()))
 }
 
-/// A `<U{n}` array's strings, numpy's trailing NULs dropped.
+// A `<U{n}` array's strings, numpy's trailing NULs dropped.
 fn strings(descr: &str, shape: &[usize], data: &[u8], path: &Path) -> Result<Vec<String>> {
     let width = descr
         .strip_prefix("<U")
@@ -122,10 +122,10 @@ fn strings(descr: &str, shape: &[usize], data: &[u8], path: &Path) -> Result<Vec
     Ok(out)
 }
 
-/// The shard at `path`, or none where there is no file (`load_shard`).
-///
-/// # Errors
-/// The file cannot be read or is not a shard `np.savez` wrote.
+// The shard at `path`, or none where there is no file (`load_shard`).
+//
+// # Errors
+// The file cannot be read or is not a shard `np.savez` wrote.
 pub fn read(path: &Path) -> Result<Option<Shard>> {
     if !path.is_file() {
         return Ok(None);
@@ -168,8 +168,8 @@ pub fn read(path: &Path) -> Result<Option<Shard>> {
     Ok(Some(s))
 }
 
-/// numpy's `.npy` file of `descr`, `shape` and `data` (`format.write_array`, version 1.0: the header's keys sorted, room for the first
-/// axis to grow to 21 digits, padded to 64 bytes with spaces and a newline).
+// numpy's `.npy` file of `descr`, `shape` and `data` (`format.write_array`, version 1.0: the header's keys sorted, room for the first
+// axis to grow to 21 digits, padded to 64 bytes with spaces and a newline).
 fn npy_file(descr: &str, shape: &[usize], data: &[u8]) -> Vec<u8> {
     let dims = match shape {
         [n] => format!("({n},)"),
@@ -196,7 +196,7 @@ fn npy_file(descr: &str, shape: &[usize], data: &[u8]) -> Vec<u8> {
     out
 }
 
-/// `np.array(rows, dtype=str)`, its width its longest (at least one), or `dtype="U<fixed>"`.
+// `np.array(rows, dtype=str)`, its width its longest (at least one), or `dtype="U<fixed>"`.
 fn unicode(rows: &[String], fixed: Option<usize>) -> (String, Vec<u8>) {
     let longest = rows
         .iter()
@@ -218,7 +218,7 @@ fn unicode(rows: &[String], fixed: Option<usize>) -> (String, Vec<u8>) {
     (format!("<U{width}"), data)
 }
 
-/// `zlib.crc32`.
+// `zlib.crc32`.
 fn crc32(data: &[u8]) -> u32 {
     let mut crc = !0u32;
     for &b in data {
@@ -234,7 +234,7 @@ fn crc32(data: &[u8]) -> u32 {
     !crc
 }
 
-/// A stored zip of `files`, its times `(date, time)` in DOS form.
+// A stored zip of `files`, its times `(date, time)` in DOS form.
 fn zip(files: &[(&str, Vec<u8>)], when: (u16, u16)) -> Vec<u8> {
     let mut out = Vec::new();
     let mut central = Vec::new();
@@ -275,7 +275,7 @@ fn zip(files: &[(&str, Vec<u8>)], when: (u16, u16)) -> Vec<u8> {
     out
 }
 
-/// The DOS date and time of `secs` since the epoch, in UTC (the container's local time).
+// The DOS date and time of `secs` since the epoch, in UTC (the container's local time).
 #[must_use]
 pub fn dos_time(secs: u64) -> (u16, u16) {
     let days = i64::try_from(secs / 86_400).unwrap_or(0);
@@ -299,10 +299,10 @@ pub fn dos_time(secs: u64) -> (u16, u16) {
     )
 }
 
-/// `save_shard`: the four arrays written to `path`, its folder made.
-///
-/// # Errors
-/// The folder or the file cannot be written.
+// `save_shard`: the four arrays written to `path`, its folder made.
+//
+// # Errors
+// The folder or the file cannot be written.
 pub fn write(path: &Path, s: &Shard, when: (u16, u16)) -> Result<()> {
     let (fd, fdata) = unicode(&s.fps, Some(20));
     let (pd, pdata) = unicode(&s.paths, None);
@@ -324,7 +324,7 @@ pub fn write(path: &Path, s: &Shard, when: (u16, u16)) -> Result<()> {
     std::fs::write(path, zip(&files, when)).map_err(|e| bad(&e.to_string(), path))
 }
 
-/// The half-precision `h` as a float (numpy's `npy_halfbits_to_floatbits`).
+// The half-precision `h` as a float (numpy's `npy_halfbits_to_floatbits`).
 #[must_use]
 pub fn half_to_f32(h: u16) -> f32 {
     let sign = u32::from(h & 0x8000) << 16;
@@ -347,8 +347,8 @@ pub fn half_to_f32(h: u16) -> f32 {
     f32::from_bits(bits)
 }
 
-/// The float `x` in half precision, rounded to nearest even (numpy's `npy_floatbits_to_halfbits`, the `astype(np.float16)` of
-/// `save_shard`).
+// The float `x` in half precision, rounded to nearest even (numpy's `npy_floatbits_to_halfbits`, the `astype(np.float16)` of
+// `save_shard`).
 #[must_use]
 pub fn f32_to_half(x: f32) -> u16 {
     let f = x.to_bits();

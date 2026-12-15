@@ -1,6 +1,6 @@
-//! 461 T122's pin, 2026-11-28's case: a lane batch landing 449-x T1 is refused on T1's own plan review and never on the session's
-//! escalation-check (a pass naming no task); a hand landing, a push not the lane's, the variable set outside the lane's tree and a
-//! batch no longer open each still refuse on the session's pass.
+// 461 T122's pin, 2026-11-28's case: a lane batch landing 449-x T1 is refused on T1's own plan review and never on the session's
+// escalation-check (a pass naming no task); a hand landing, a push not the lane's, the variable set outside the lane's tree and a
+// batch no longer open each still refuse on the session's pass.
 
 use serde_json::json;
 
@@ -14,8 +14,8 @@ const OWN: &str = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, ta
 const SESSION: &str =
     "Judge this draft item for the GM (KEEP / CUT / MERGE). Context: the GM asked why";
 
-/// The world: 449-x with T1 open, its plan review and the session's escalation-check owed; the repository the lane's tree in the
-/// pool's registry (or `lane_tree`, where given) and the batch `449-1` opened in the lane's log, then `closing` (`landed`, or none).
+// The world: 449-x with T1 open, its plan review and the session's escalation-check owed; the repository the lane's tree in the
+// pool's registry (or `lane_tree`, where given) and the batch `449-1` opened in the lane's log, then `closing` (`landed`, or none).
 fn lane_world(
     tag: &str,
     lane_tree: Option<&str>,
@@ -68,8 +68,8 @@ fn lane_world(
     (d, env)
 }
 
-/// `--refuse` asked as the first pass (`--landing 449-x --tasks T1`) or as the push (no landing): its exit, whether it named the
-/// batch's own pass and the session's, and its stdout.
+// `--refuse` asked as the first pass (`--landing 449-x --tasks T1`) or as the push (no landing): its exit, whether it named the
+// batch's own pass and the session's, and its stdout.
 fn refused(env: &super::super::super::Env, first_pass: bool) -> (i32, bool, bool, String) {
     let landing: &[&str] = if first_pass {
         &["--refuse", "--landing", "449-x", "--tasks", "T1"]

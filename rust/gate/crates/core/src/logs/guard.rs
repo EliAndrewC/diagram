@@ -1,12 +1,12 @@
-//! The shell's door to the guard log (feature 449 T143, `ask:449-phase4-slices` Q12): `l7r-gate log guard <guard> <event> <detail> <sid>
-//! [rule] [context]`, the hook input on stdin, is `scripts/hooks/lib/guardlog.sh`'s `guard_log` - its inline Python and the
-//! `clone-resolve.sh resolve` it ran for the session's name, both deleted - over the guard's one writer (`shared::log::write_entry`) and
-//! its one resolver (`shared::session`), since the shell cannot reach the guard's functions but by a command.
-//!
-//! WHY THE GATE'S BINARY, NOT THE GUARD'S: every caller but one is a gate, `sync-with-main.sh` or `make`'s `LOGESCAPE`, which has just run
-//! `l7r-gate.sh escape reason-ok`, so the binary is there and current; and the suites' fixture trees stand `l7r-gate.sh` in as a link to
-//! the real one, where a guard binary is found by its tree's own build directory under `HOME`, which a suite moves. The one hook-time
-//! caller, `l7r-guard.sh`'s no-binary path, runs it with `L7R_GATE_STALE_OK` and `L7R_GATE_NO_BUILD`, so a hook never waits on a build.
+// The shell's door to the guard log (feature 449 T143, `ask:449-phase4-slices` Q12): `l7r-gate log guard <guard> <event> <detail> <sid>
+// [rule] [context]`, the hook input on stdin, is `scripts/hooks/lib/guardlog.sh`'s `guard_log` - its inline Python and the
+// `clone-resolve.sh resolve` it ran for the session's name, both deleted - over the guard's one writer (`shared::log::write_entry`) and
+// its one resolver (`shared::session`), since the shell cannot reach the guard's functions but by a command.
+//
+// WHY THE GATE'S BINARY, NOT THE GUARD'S: every caller but one is a gate, `sync-with-main.sh` or `make`'s `LOGESCAPE`, which has just run
+// `l7r-gate.sh escape reason-ok`, so the binary is there and current; and the suites' fixture trees stand `l7r-gate.sh` in as a link to
+// the real one, where a guard binary is found by its tree's own build directory under `HOME`, which a suite moves. The one hook-time
+// caller, `l7r-guard.sh`'s no-binary path, runs it with `L7R_GATE_STALE_OK` and `L7R_GATE_NO_BUILD`, so a hook never waits on a build.
 
 use std::ffi::OsString;
 use std::io::Read;
@@ -23,9 +23,9 @@ use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate log guard <guard> <event> <detail> <sid> [rule] [context] (the hook input on stdin)\n";
 
-/// One entry into `dir`: exit 0 when it is written, 1 when it is not (the Python's raise, which `guard_log` swallowed), 2 for a usage
-/// error. Each argument is read from its bytes as the Python's `sys.argv` read it (`surrogateescape`); the input is a dict only when it
-/// parses as JSON (`json.load` of it raising made it `{}`); the context is its JSON, else the text itself, else none.
+// One entry into `dir`: exit 0 when it is written, 1 when it is not (the Python's raise, which `guard_log` swallowed), 2 for a usage
+// error. Each argument is read from its bytes as the Python's `sys.argv` read it (`surrogateescape`); the input is a dict only when it
+// parses as JSON (`json.load` of it raising made it `{}`); the context is its JSON, else the text itself, else none.
 pub fn cli(args: &[OsString], stdin: &mut dyn Read, dir: &Path) -> Reply {
     let text: Vec<String> = args
         .iter()

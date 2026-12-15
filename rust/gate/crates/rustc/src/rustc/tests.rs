@@ -1,4 +1,4 @@
-//! The crate checks, over a fake cargo.
+// The crate checks, over a fake cargo.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -60,11 +60,11 @@ mod times;
 mod tmpfs;
 mod under_load;
 
-/// `dirname` and `basename` as the shell's own functions: a fake's every `$(dirname "$0")` started the program, about a millisecond each,
-/// several a fake call and a dozen fake calls a test (feature 449 T167, FR-008's tenth of a second).
+// `dirname` and `basename` as the shell's own functions: a fake's every `$(dirname "$0")` started the program, about a millisecond each,
+// several a fake call and a dozen fake calls a test (feature 449 T167, FR-008's tenth of a second).
 const SHELL_NAMES: &str = "dirname() { case \"$1\" in */*) printf '%s\\n' \"${1%/*}\";; *) echo .;; esac; }\nbasename() { printf '%s\\n' \"${1##*/}\"; }\n";
 
-/// The fake cargo: `sh` where it was `env bash`, two programs' start a call less (feature 449 T167), its words noted in `calls`.
+// The fake cargo: `sh` where it was `env bash`, two programs' start a call less (feature 449 T167), its words noted in `calls`.
 fn fake_cargo(dir: &Path, body: &str) -> String {
     let path = dir.join("cargo");
     crate::write_executable(
@@ -102,7 +102,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
     target.hold(world)
 }
 
-/// One crate's coverage run: its lines no test reaches.
+// One crate's coverage run: its lines no test reaches.
 fn uncovered(world: &World, manifest: &Path) -> BTreeMap<String, Vec<u32>> {
     let m = manifest.to_path_buf();
     uncovered_each(world, &[&m])
@@ -111,7 +111,7 @@ fn uncovered(world: &World, manifest: &Path) -> BTreeMap<String, Vec<u32>> {
         .unwrap_or_default()
 }
 
-/// A stand-in test binary at `at`: it notes its run in the fake cargo's `calls` as `exe <name>` and passes; `tag` makes another binary.
+// A stand-in test binary at `at`: it notes its run in the fake cargo's `calls` as `exe <name>` and passes; `tag` makes another binary.
 fn test_binary(at: &Path, tag: &str) {
     crate::write_executable(
         at,
@@ -291,8 +291,8 @@ fn a_public_function_nothing_calls_is_refused() {
     );
 }
 
-/// A fake cargo for the coverage run: its build writes a test binary that records where and how it ran, and names it in the build's
-/// JSON; its report records what its build directory holds and writes the lcov the test put beside it.
+// A fake cargo for the coverage run: its build writes a test binary that records where and how it ran, and names it in the build's
+// JSON; its report records what its build directory holds and writes the lcov the test put beside it.
 const LCOV_CARGO: &str = r#"d="$(dirname "$0")"
 case "$1 $2" in
   "llvm-cov show-env") echo "export FOO='bar'"; echo "not an assignment";;
@@ -350,8 +350,8 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
     assert_eq!(check(&cover, "cover", &a, false).code, 1);
 }
 
-/// The floor reads the crate's own report (T108): a report directory holding the crate's test binary alone, gone after the run; the
-/// tests run from the crate's directory with cargo's variables, quietly, their profiles written in that directory.
+// The floor reads the crate's own report (T108): a report directory holding the crate's test binary alone, gone after the run; the
+// tests run from the crate's directory with cargo's variables, quietly, their profiles written in that directory.
 #[test]
 fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
     let (root, a, _) = two_crates();
@@ -546,8 +546,8 @@ fn a_nested_source_is_read_a_check_is_dispatched_and_cargo_is_found() {
     assert_eq!(super::cargo_exe(&a), a.display().to_string());
 }
 
-/// The linker's flags are every build's input (feature 449 T96): a changed `.cargo/config.toml` runs every crate's checks again, though
-/// no crate owns it and none declares it.
+// The linker's flags are every build's input (feature 449 T96): a changed `.cargo/config.toml` runs every crate's checks again, though
+// no crate owns it and none declares it.
 #[test]
 fn the_cargo_config_moves_every_check_s_key() {
     let (root, a, b) = two_crates();
@@ -561,9 +561,9 @@ fn the_cargo_config_moves_every_check_s_key() {
     }
 }
 
-/// Every cargo call runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld, feature 449 T96), whatever directory
-/// started the check: the test, both lints, and the coverage run's show-env, build and report (its tests run from the crate's own
-/// directory, T108).
+// Every cargo call runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld, feature 449 T96), whatever directory
+// started the check: the test, both lints, and the coverage run's show-env, build and report (its tests run from the crate's own
+// directory, T108).
 #[test]
 fn every_cargo_call_runs_from_the_tree_s_root() {
     let (root, a, _) = two_crates();
@@ -581,8 +581,8 @@ fn every_cargo_call_runs_from_the_tree_s_root() {
     assert!(seen.lines().all(|l| l == want), "{seen}");
 }
 
-/// The rust-lld `.cargo/config.toml` links with is the active toolchain's (feature 449 T96): no toolchain is pinned, and one that moves
-/// leaves the `-B` path naming a directory that is gone, every link failing with gcc's "cannot find 'ld'".
+// The rust-lld `.cargo/config.toml` links with is the active toolchain's (feature 449 T96): no toolchain is pinned, and one that moves
+// leaves the `-B` path naming a directory that is gone, every link failing with gcc's "cannot find 'ld'".
 #[test]
 fn the_configured_rust_lld_is_the_active_toolchain_s() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -607,8 +607,8 @@ fn the_configured_rust_lld_is_the_active_toolchain_s() {
     assert!(lld.is_file(), "{fix}: {} is missing", lld.display());
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the real cargo over the fixture crate, every other test here standing a fake
-/// cargo in its place.
+// FR-008's one end-to-end test (ask:449-T167-realtree): the real cargo over the fixture crate, every other test here standing a fake
+// cargo in its place.
 #[test]
 fn the_real_cargo_tests_a_real_crate() {
     let root = scratch("rustc-real");
@@ -645,8 +645,8 @@ fn the_real_cargo_tests_a_real_crate() {
     assert!(got.stdout.contains("test result: ok"), "{}", got.stdout);
 }
 
-/// The gate's shape (feature 449 T92): a binary crate `g` whose directory holds its crates, `g/crates/low` and `g/crates/mid`, the binary
-/// building from `mid` and `mid` from `low`.
+// The gate's shape (feature 449 T92): a binary crate `g` whose directory holds its crates, `g/crates/low` and `g/crates/mid`, the binary
+// building from `mid` and `mid` from `low`.
 fn nested_crates() -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let root = scratch("rustc-nested");
     let make = |dir: &str, manifest: &str, lib: &str| {
@@ -758,7 +758,7 @@ fn a_nested_crate_s_lines_and_calls_are_its_own_and_the_family_shares_one_covera
     );
 }
 
-/// `two_crates` in a repository, so a kept result has a git directory to live in.
+// `two_crates` in a repository, so a kept result has a git directory to live in.
 fn kept_crates() -> (TempDir, PathBuf, PathBuf) {
     let (root, a, b) = two_crates();
     assert!(Command::new("git")
@@ -801,7 +801,7 @@ fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused()
     assert!(undeclared(&both).is_empty());
 }
 
-/// A cargo whose test build names one executable, `exe` beside it, and fails when `nobuild` is there; every other call passes.
+// A cargo whose test build names one executable, `exe` beside it, and fails when `nobuild` is there; every other call passes.
 const BINARY_CARGO: &str = r#"case "$1 $2" in
   "test --no-run") [ -f "$(dirname "$0")/nobuild" ] && exit 1; echo '{"executable":"'"$(dirname "$0")"'/exe","target":{"kind":["lib"],"name":"a"}}';;
   "test --tests") echo 'test result: ok. 1 passed';;

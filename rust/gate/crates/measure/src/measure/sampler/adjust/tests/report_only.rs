@@ -1,8 +1,8 @@
-//! THE BUILD-SLOT WAITS REPORTED, NOT DECIDING (470 T106): the GM set 5 builders at 12:45:22Z on 2026-12-04 for a trial judged on
-//! task throughput alone ("slot waits and step-downs are reported, not deciding"; `docs/process/process-decisions.md`, "The 5-builder
-//! trial"), and at 12:55:47Z the sampler stepped the count to 4 on "build-slot waits over 6 min a tree-hour for 10 min (26.0 now)".
-//! With the tiers' knob `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; memory, the process
-//! slots and the host's io still step the count down.
+// THE BUILD-SLOT WAITS REPORTED, NOT DECIDING (470 T106): the GM set 5 builders at 12:45:22Z on 2026-12-04 for a trial judged on
+// task throughput alone ("slot waits and step-downs are reported, not deciding"; `docs/process/process-decisions.md`, "The 5-builder
+// trial"), and at 12:55:47Z the sampler stepped the count to 4 on "build-slot waits over 6 min a tree-hour for 10 min (26.0 now)".
+// With the tiers' knob `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; memory, the process
+// slots and the host's io still step the count down.
 
 use serde_json::json;
 
@@ -15,13 +15,13 @@ use l7r_shared::builder_auto;
 // The fixtures' 26.0 slot reading stands over the line, held at compile time (clippy's assertions_on_constants refuses it at run time).
 const _: () = assert!(SLOT_LINE < 26.0);
 
-/// A row with every reading calm, one pool tree held: its slot reading is the waits the adjuster holds.
+// A row with every reading calm, one pool tree held: its slot reading is the waits the adjuster holds.
 fn row() -> serde_json::Value {
     json!({"held": ["b1"], "host": {"io_full": [0.0, 0.0, 1.0]}, "others": [],
         "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}})
 }
 
-/// The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
+// The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
 fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let dir = l7r_shared::tempdir::TempDir::new(name);
     let common = dir.join("git");
@@ -38,8 +38,8 @@ fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::
     (dir, common)
 }
 
-/// The sampler run from a count of 5 (the ceiling) over `SLOT_DOWN_S` and a minute, one tree waiting on a slot throughout: what
-/// it said.
+// The sampler run from a count of 5 (the ceiling) over `SLOT_DOWN_S` and a minute, one tree waiting on a slot throughout: what
+// it said.
 fn run(common: &std::path::Path) -> Option<String> {
     let end: u64 = 1_796_391_347;
     let mut a = Adjuster::new();
@@ -78,7 +78,7 @@ fn with_the_knob_on_build_slot_waits_step_nothing_down() {
     }
 }
 
-/// A sample every reading calls calm but the build-slot waits, far over their line (2026-12-04 12:55:47Z's 26.0).
+// A sample every reading calls calm but the build-slot waits, far over their line (2026-12-04 12:55:47Z's 26.0).
 fn slow(at: u64) -> Seen {
     Seen {
         at,

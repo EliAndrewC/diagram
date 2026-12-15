@@ -1,5 +1,5 @@
-//! The paths a row names and their owners (468 T11); the batch's end on them is `tests/snapshot/unowned.rs`'s and
-//! `tests/snapshot/review/first_pass.rs`'s.
+// The paths a row names and their owners (468 T11); the batch's end on them is `tests/snapshot/unowned.rs`'s and
+// `tests/snapshot/review/first_pass.rs`'s.
 
 use super::*;
 use l7r_gate_core::ci::fixtures::{commit, git as run, repo};

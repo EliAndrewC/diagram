@@ -1,5 +1,5 @@
-//! A builder's filtered test run (feature 451 T435, `only.rs`): the filter reaches every test binary, the run is kept as no crate's
-//! green, and its `test` Phase line is marked.
+// A builder's filtered test run (feature 451 T435, `only.rs`): the filter reaches every test binary, the run is kept as no crate's
+// green, and its `test` Phase line is marked.
 
 use serde_json::Value;
 
@@ -211,7 +211,7 @@ fn a_filter_with_no_crate_is_refused_with_the_command_to_run() {
         .starts_with("usage:"));
 }
 
-/// A whole test run of `crates`: the binaries it ran, sorted, and its lines.
+// A whole test run of `crates`: the binaries it ran, sorted, and its lines.
 fn whole(world: &Held<World>, crates: &[&str]) -> (Vec<String>, String) {
     let asked: Vec<String> = crates.iter().map(|c| format!("rust/{c}")).collect();
     let before = calls(world).len();
@@ -223,7 +223,7 @@ fn whole(world: &Held<World>, crates: &[&str]) -> (Vec<String>, String) {
     (ran, done.stdout)
 }
 
-/// An edit cargo builds: the crate's source and its test binaries both move (`tag` marks the build, `red` a failing library run).
+// An edit cargo builds: the crate's source and its test binaries both move (`tag` marks the build, `red` a failing library run).
 fn edit(root: &Path, world: &World, krate: &str, tag: &str, red: bool) {
     std::fs::write(
         root.join(format!("rust/{krate}/src/lib.rs")),
@@ -241,9 +241,9 @@ fn edit(root: &Path, world: &World, krate: &str, tag: &str, red: bool) {
     }
 }
 
-/// 477 T87, the run order of 477 T86's tree: a crate green and kept, its source edited, filtered runs (red, then green) and a whole
-/// run of it beside a second crate; then only the second crate edited and both run whole again. The edited crate runs whole, never
-/// standing on the green kept before its edit; it stands only after a whole green of its current code, its key unmoved since.
+// 477 T87, the run order of 477 T86's tree: a crate green and kept, its source edited, filtered runs (red, then green) and a whole
+// run of it beside a second crate; then only the second crate edited and both run whole again. The edited crate runs whole, never
+// standing on the green kept before its edit; it stands only after a whole green of its current code, its key unmoved since.
 #[test]
 fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_stands() {
     let (root, world) = built("t87-old");

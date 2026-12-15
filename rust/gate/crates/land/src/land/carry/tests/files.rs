@@ -1,6 +1,6 @@
-//! The carry's rules for files outside a feature's spec directory (451 T300, part 2): the generated target page regenerated, a
-//! prose hunk merged by words, two added blocks kept both, a line-per-record file's records kept - each a stop of 2026-11-26 the
-//! session resolved by hand (`docs/records/measurements/2026-11-26/carry-replay/`).
+// The carry's rules for files outside a feature's spec directory (451 T300, part 2): the generated target page regenerated, a
+// prose hunk merged by words, two added blocks kept both, a line-per-record file's records kept - each a stop of 2026-11-26 the
+// session resolved by hand (`docs/records/measurements/2026-11-26/carry-replay/`).
 
 use std::path::{Path, PathBuf};
 
@@ -18,8 +18,8 @@ fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
 
-/// Files both trees changed from one base - each `(path, [base, the clone's, the builder's])` - the builder's commit holding a code
-/// file too: the clone and the carry's reply.
+// Files both trees changed from one base - each `(path, [base, the clone's, the builder's])` - the builder's commit holding a code
+// file too: the clone and the carry's reply.
 fn met(tag: &str, files: &[(&str, [&str; 3])]) -> (TempDir, PathBuf, (i32, String, String)) {
     let (dir, root, builder) = trees(tag);
     let side =
@@ -34,7 +34,7 @@ fn met(tag: &str, files: &[(&str, [&str; 3])]) -> (TempDir, PathBuf, (i32, Strin
     (dir, root, said)
 }
 
-/// A target's block of a Makefile.
+// A target's block of a Makefile.
 fn target(name: &str) -> String {
     format!(
         "# {name}'s own comment\n.PHONY: {name}\n{name}:  ## [project] does {name}\n\t@true\n\n"
@@ -118,8 +118,7 @@ fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
     // against f5007f94d3's parent) - one long line each side added words to
     let row = "| crate | what |\n|---|---|\n| `task` | the task gate: `tick` (`tick.rs`) and `task-add` (`add.rs`) |\n| `land` | the landing |\n";
     let help = "builder-tree:   ## [project] a builder's worktree from the pool: a free tree held by the task   T=<task>\n\t@true\n";
-    let doc =
-        "//! The pool: a tree is handed out warm and released at the landing.\nfn pool() {}\n";
+    let doc = "// The pool: a tree is handed out warm and released at the landing.\nfn pool() {}\n";
     let ours = |text: &str| {
         text.replace("(`tick.rs`)", "(`tick.rs`, its `--resolve` kept as a form)")
             .replace("held by the task", "held by the task (feature 451 T285)")
@@ -375,7 +374,7 @@ fn words_are_merged_only_in_prose_and_never_by_choosing() {
     assert_eq!(rust, Ok("    // z a b c\n".to_owned()));
 }
 
-/// A diff3 merge's text: `plain`, then one conflict of the three sides.
+// A diff3 merge's text: `plain`, then one conflict of the three sides.
 fn conflict(plain: &str, ours: &str, base: &str, theirs: &str) -> String {
     format!("{plain}<<<<<<< ours\n{ours}||||||| base\n{base}=======\n{theirs}>>>>>>> theirs\n")
 }

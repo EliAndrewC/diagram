@@ -1,4 +1,4 @@
-//! 486 T09: the session's plan reviews' rows written by `make file-staged` before its commit.
+// 486 T09: the session's plan reviews' rows written by `make file-staged` before its commit.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::tempdir::TempDir;

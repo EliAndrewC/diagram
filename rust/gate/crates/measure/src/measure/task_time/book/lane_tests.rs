@@ -1,4 +1,4 @@
-//! Feature 461 T100: the lane's batch runs, read from its log, their tree's lines tagged and booked on the landings' side.
+// Feature 461 T100: the lane's batch runs, read from its log, their tree's lines tagged and booked on the landings' side.
 
 use serde_json::json;
 
@@ -198,7 +198,7 @@ fn a_run_no_line_is_tagged_for_and_a_line_of_another_tree_book_nothing() {
     assert!(l.cells.is_empty());
 }
 
-/// 468 T77: the runner's `move` lines read from a lane log and counted by move inside the window; none inside, no line.
+// 468 T77: the runner's `move` lines read from a lane log and counted by move inside the window; none inside, no line.
 #[test]
 fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
     use super::lane::{moves_in, moves_line, moves_of};

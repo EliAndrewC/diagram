@@ -1,6 +1,6 @@
-//! AT `staged` THE CLONE FILES ONTO `staging`, NOT MAIN (464 T61; the GM 2026-11-29, evening): a clone ahead of `origin/main` by
-//! filings `staging` holds is no refusal; one holding commits `staging` lacks is refused naming `make file-staged`; a `staging` the
-//! clone cannot read is refused naming `make tiers-init`.
+// AT `staged` THE CLONE FILES ONTO `staging`, NOT MAIN (464 T61; the GM 2026-11-29, evening): a clone ahead of `origin/main` by
+// filings `staging` holds is no refusal; one holding commits `staging` lacks is refused naming `make file-staged`; a `staging` the
+// clone cannot read is refused naming `make tiers-init`.
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
@@ -52,10 +52,10 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     );
 }
 
-/// 464 T130, RED FIRST: the prompt hook's `sync-in` merged `origin/main` into the clone as a commit `staging` lacks, and every
-/// `make builder-brief` refused until `make file-staged` was run by hand (2026-11-30, three times). At a `develop` start the sync's
-/// merges are no refusal: the tree is handed out and the clone's HEAD filed onto `staging` from it (`land --file-onto-staging`,
-/// the stand-in here); a commit of the clone's own is still refused, naming `make file-staged`.
+// 464 T130, RED FIRST: the prompt hook's `sync-in` merged `origin/main` into the clone as a commit `staging` lacks, and every
+// `make builder-brief` refused until `make file-staged` was run by hand (2026-11-30, three times). At a `develop` start the sync's
+// merges are no refusal: the tree is handed out and the clone's HEAD filed onto `staging` from it (`land --file-onto-staging`,
+// the stand-in here); a commit of the clone's own is still refused, naming `make file-staged`.
 #[test]
 fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-sync-merge");
@@ -99,9 +99,9 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
 }
 
-/// lane-40 f69, RED FIRST: `start-base` `develop` with `hand-in-base` `clone` is a setting the tiers allow, and there the clone's
-/// HEAD is routinely not under `staging`; the filing is `staged`'s alone, so the handout neither files nor asks the door, whose
-/// real one refuses off `staged` ("hand-in-base is not staged") and would refuse every handout in that setting.
+// lane-40 f69, RED FIRST: `start-base` `develop` with `hand-in-base` `clone` is a setting the tiers allow, and there the clone's
+// HEAD is routinely not under `staging`; the filing is `staged`'s alone, so the handout neither files nor asks the door, whose
+// real one refuses off `staged` ("hand-in-base is not staged") and would refuse every handout in that setting.
 #[test]
 fn a_develop_start_off_staged_files_nothing_onto_staging() {
     let (dir, root) = layout_world("pool-develop-clone");
@@ -128,7 +128,7 @@ fn a_develop_start_off_staged_files_nothing_onto_staging() {
     assert_eq!(git(&root, &["rev-parse", STAGING]), main);
 }
 
-/// 464 T155: at `staged`, a sync merge the door refuses to file stops the handout naming `make file-staged`, `staging` unmoved.
+// 464 T155: at `staged`, a sync merge the door refuses to file stops the handout naming `make file-staged`, `staging` unmoved.
 #[test]
 fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
     let (dir, root) = layout_world("pool-sync-refused");
@@ -170,10 +170,10 @@ fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
     assert_ne!(handed, synced);
 }
 
-/// 468 T10, RED FIRST: a spec-cycle's own commit - 358's spec 126bd04cc7, 463's plan 1269da7fd6 and 4f73097c8c, 2026-12-01 -
-/// sat in the clone unfiled and every `make builder-brief` refused until `make file-staged` was run by hand, a brief round each.
-/// At a `develop` start the clone's own commits that change only spec and coordinator files (file-staged's path set) are filed by
-/// the handout with its HEAD, said in one line; one that changes anything else is still refused, named, with the one command.
+// 468 T10, RED FIRST: a spec-cycle's own commit - 358's spec 126bd04cc7, 463's plan 1269da7fd6 and 4f73097c8c, 2026-12-01 -
+// sat in the clone unfiled and every `make builder-brief` refused until `make file-staged` was run by hand, a brief round each.
+// At a `develop` start the clone's own commits that change only spec and coordinator files (file-staged's path set) are filed by
+// the handout with its HEAD, said in one line; one that changes anything else is still refused, named, with the one command.
 #[test]
 fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-spec-cycle");
@@ -227,11 +227,11 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
     assert_eq!(git(&root, &["rev-parse", STAGING]), head);
 }
 
-/// 468 T16, RED FIRST: while 468 T13 holds a spec draft back, a filing gives `staging` a commit of its own (its tree the filing's
-/// less the held directory) and leaves the clone's HEAD where it stood, ahead of `staging` by design. The held draft alone is let
-/// through (a spec file, filed by the handout); but every other commit of the clone's own under it - one `make file-staged` already
-/// filed, its change on `staging` - stayed unreachable from `staging` and refused every brief until the draft turned FAITHFUL. Only
-/// a commit whose change `staging` lacks counts: compared by content, `staging` against the clone's HEAD.
+// 468 T16, RED FIRST: while 468 T13 holds a spec draft back, a filing gives `staging` a commit of its own (its tree the filing's
+// less the held directory) and leaves the clone's HEAD where it stood, ahead of `staging` by design. The held draft alone is let
+// through (a spec file, filed by the handout); but every other commit of the clone's own under it - one `make file-staged` already
+// filed, its change on `staging` - stayed unreachable from `staging` and refused every brief until the draft turned FAITHFUL. Only
+// a commit whose change `staging` lacks counts: compared by content, `staging` against the clone's HEAD.
 #[test]
 fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds() {
     let (dir, root) = layout_world("pool-held-draft");
@@ -283,10 +283,10 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
     );
 }
 
-/// 477 T124, RED FIRST: under a held spec draft, an own commit that APPENDED to a file `staging` has grown since (the record's
-/// `research/source-attempts.jsonl`, written by every `make check-bundle`) refused every handout from ~17:05Z on 2026-12-07 -
-/// `staging`'s copy differs from the commit's snapshot forever, though it holds the commit's lines. Only a change `staging` lacks
-/// counts: the commit's added lines, each in `staging`'s copy, are held; a replaced line still counts.
+// 477 T124, RED FIRST: under a held spec draft, an own commit that APPENDED to a file `staging` has grown since (the record's
+// `research/source-attempts.jsonl`, written by every `make check-bundle`) refused every handout from ~17:05Z on 2026-12-07 -
+// `staging`'s copy differs from the commit's snapshot forever, though it holds the commit's lines. Only a change `staging` lacks
+// counts: the commit's added lines, each in `staging`'s copy, are held; a replaced line still counts.
 #[test]
 fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() {
     let (dir, root) = layout_world("pool-held-append");
@@ -320,10 +320,10 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// RED FIRST (the round arbiter's ruling `ask:handouts-blocked-superseded-line`, 2026-12-07): a commit filed onto `staging` by
-/// content, not by hash, and then one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc line of the
-/// coordinator's T124 commit df0547b4c4 - is held: `staging` held the commit's very blob and moved past it. On added lines alone it
-/// counted for good, and refused every handout from ~17:36Z.
+// RED FIRST (the round arbiter's ruling `ask:handouts-blocked-superseded-line`, 2026-12-07): a commit filed onto `staging` by
+// content, not by hash, and then one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc line of the
+// coordinator's T124 commit df0547b4c4 - is held: `staging` held the commit's very blob and moved past it. On added lines alone it
+// counted for good, and refused every handout from ~17:36Z.
 #[test]
 fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-moved-past");
@@ -358,9 +358,9 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// RED FIRST (the round arbiter, ask:handouts-blocked-moved-ledger): a clone commit whose added lines staging holds, but under the
-/// name staging later moved the file to (484 T11 moved dev/review-ledger.md to docs/records/), refused every handout - the check
-/// read `staging:<old path>`, which no longer exists. It follows staging's rename records to the newest name.
+// RED FIRST (the round arbiter, ask:handouts-blocked-moved-ledger): a clone commit whose added lines staging holds, but under the
+// name staging later moved the file to (484 T11 moved dev/review-ledger.md to docs/records/), refused every handout - the check
+// read `staging:<old path>`, which no longer exists. It follows staging's rename records to the newest name.
 #[test]
 fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-renamed");
@@ -396,9 +396,9 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// RED FIRST (ask:handouts-blocked-moved-ledger, extended): staging moved P to Q, a clone commit added a row to Q, then staging put
-/// the file back at P (the eject revert 71f5bbbad5 and the restore of dev/review-ledger.md). Staging holds the row in P; the check
-/// follows a rename back to the name staging holds when the forward name is gone.
+// RED FIRST (ask:handouts-blocked-moved-ledger, extended): staging moved P to Q, a clone commit added a row to Q, then staging put
+// the file back at P (the eject revert 71f5bbbad5 and the restore of dev/review-ledger.md). Staging holds the row in P; the check
+// follows a rename back to the name staging holds when the forward name is gone.
 #[test]
 fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-moved-back");
@@ -439,9 +439,9 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// The world of a split (ask:handouts-blocked-split-ledger): staging took the clone's `row 2` by content, moved `dev/ledger.md` to
-/// `docs/ledger.md`, then deleted it and split its lines into a folder of month files (484 T04, 5d9037d897). The clone holds the
-/// held draft and its own commit adding `added` under the old name.
+// The world of a split (ask:handouts-blocked-split-ledger): staging took the clone's `row 2` by content, moved `dev/ledger.md` to
+// `docs/ledger.md`, then deleted it and split its lines into a folder of month files (484 T04, 5d9037d897). The clone holds the
+// held draft and its own commit adding `added` under the old name.
 fn split_world(
     name: &str,
     added: &str,
@@ -483,10 +483,10 @@ fn split_world(
     (dir, e, root)
 }
 
-/// RED FIRST (the round arbiter, ask:handouts-blocked-split-ledger): every handout was refused for 5 clone commits each adding a row
-/// to dev/review-ledger.md, every row a whole line of staging's tip, after 484 T04 deleted docs/records/review-ledger.md and split
-/// it into month files - no rename record names where the rows went. Where the rename chain ends at a path staging does not hold,
-/// the change is held when every non-blank line it adds is a whole line of some file of staging's tip.
+// RED FIRST (the round arbiter, ask:handouts-blocked-split-ledger): every handout was refused for 5 clone commits each adding a row
+// to dev/review-ledger.md, every row a whole line of staging's tip, after 484 T04 deleted docs/records/review-ledger.md and split
+// it into month files - no rename record names where the rows went. Where the rename chain ends at a path staging does not hold,
+// the change is held when every non-blank line it adds is a whole line of some file of staging's tip.
 #[test]
 fn at_staged_a_commit_to_a_file_staging_split_refuses_no_handout() {
     let (_dir, e, root) = split_world("pool-held-split", "row 2\n");
@@ -494,8 +494,8 @@ fn at_staged_a_commit_to_a_file_staging_split_refuses_no_handout() {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// ask:handouts-blocked-split-ledger, the other side: one added line staging's tip holds nowhere - the commit is not filed, and the
-/// handout is still refused.
+// ask:handouts-blocked-split-ledger, the other side: one added line staging's tip holds nowhere - the commit is not filed, and the
+// handout is still refused.
 #[test]
 fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     let (_dir, e, root) = split_world("pool-held-split-missing", "row 2\nrow 9\n");
@@ -503,9 +503,9 @@ fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     assert_ne!(said.code, 0, "{}", said.stdout);
 }
 
-/// The world of a superseded edit (ask:handouts-blocked-stray-test-commits): the clone commits `x.md` three times - lines added,
-/// then replaced, then cut - and staging took the clone's last copy by content, so no commit's own added lines are a whole set
-/// of staging's. `staged` is what staging holds at `x.md` (None: no file there).
+// The world of a superseded edit (ask:handouts-blocked-stray-test-commits): the clone commits `x.md` three times - lines added,
+// then replaced, then cut - and staging took the clone's last copy by content, so no commit's own added lines are a whole set
+// of staging's. `staged` is what staging holds at `x.md` (None: no file there).
 fn superseded_world(
     name: &str,
     staged: Option<&str>,
@@ -549,10 +549,10 @@ fn superseded_world(
     (dir, e, root)
 }
 
-/// RED FIRST (the round arbiter, ask:handouts-blocked-stray-test-commits): three clone commits edited one file in turn and
-/// staging holds the clone tip's very copy (5245d9d2a7, f6ccbda447, d06ff81ba4 and t.md, 2026-12-08), yet each commit's own
-/// added lines were judged and the replaced ones are nowhere on staging, so every handout was refused. A path whose clone tip
-/// and staging tip are the same blob is held.
+// RED FIRST (the round arbiter, ask:handouts-blocked-stray-test-commits): three clone commits edited one file in turn and
+// staging holds the clone tip's very copy (5245d9d2a7, f6ccbda447, d06ff81ba4 and t.md, 2026-12-08), yet each commit's own
+// added lines were judged and the replaced ones are nowhere on staging, so every handout was refused. A path whose clone tip
+// and staging tip are the same blob is held.
 #[test]
 fn at_staged_superseded_edits_of_a_file_staging_holds_as_the_tip_refuse_no_handout() {
     let (_dir, e, root) =
@@ -561,8 +561,8 @@ fn at_staged_superseded_edits_of_a_file_staging_holds_as_the_tip_refuse_no_hando
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// ask:handouts-blocked-stray-test-commits, the other side: staging's copy differs from the clone tip's - the edits are not filed,
-/// and the handout is still refused.
+// ask:handouts-blocked-stray-test-commits, the other side: staging's copy differs from the clone tip's - the edits are not filed,
+// and the handout is still refused.
 #[test]
 fn at_staged_superseded_edits_staging_lacks_still_refuse() {
     let (_dir, e, root) = superseded_world("pool-held-superseded-differs", Some("# Tasks\n"));
@@ -570,10 +570,10 @@ fn at_staged_superseded_edits_staging_lacks_still_refuse() {
     assert_ne!(said.code, 0, "{}", said.stdout);
 }
 
-/// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
-/// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
-/// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until
-/// FAITHFUL. A commit wholly inside spec directories is left out; a merge and any other commit still count.
+// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
+// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
+// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until
+// FAITHFUL. A commit wholly inside spec directories is left out; a merge and any other commit still count.
 #[test]
 fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-origin");

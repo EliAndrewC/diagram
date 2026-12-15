@@ -1,13 +1,13 @@
-//! A RED STAGING'S TIP NO LONGER HAS (feature 465 T20): lane-55's shape. Its snapshot 554ad8403c held 465 T16 (493c6f32fd), red in
-//! three crates' lint; `staging`'s tip by then held T18's re-hand 3739c26c53, which carried the fix-up r94 that mended that lint. The
-//! lane filed integrate repair r96 for T16 anyway, and its builder found nothing to do (`cherry-pick -n` of r94 an empty delta, lint
-//! clean, `make builder-done` refused "nothing to commit"). Now, before a red owes a repair or an eject, its check alone runs again
-//! over its crates on `staging`'s tip: green there, the repair is dropped in one line, nothing ejected, and the batch's changes wait
-//! for `develop`'s next snapshot; red there, the red goes on as before.
+// A RED STAGING'S TIP NO LONGER HAS (feature 465 T20): lane-55's shape. Its snapshot 554ad8403c held 465 T16 (493c6f32fd), red in
+// three crates' lint; `staging`'s tip by then held T18's re-hand 3739c26c53, which carried the fix-up r94 that mended that lint. The
+// lane filed integrate repair r96 for T16 anyway, and its builder found nothing to do (`cherry-pick -n` of r94 an empty delta, lint
+// clean, `make builder-done` refused "nothing to commit"). Now, before a red owes a repair or an eject, its check alone runs again
+// over its crates on `staging`'s tip: green there, the repair is dropped in one line, nothing ejected, and the batch's changes wait
+// for `develop`'s next snapshot; red there, the red goes on as before.
 
 use super::*;
 
-/// The gate's red `test` and `lint` of the crate `lib/two`, as `make done` writes them in the lane's tree.
+// The gate's red `test` and `lint` of the crate `lib/two`, as `make done` writes them in the lane's tree.
 const TEST: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
     "\n"
@@ -16,23 +16,23 @@ const LINT: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"lint","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
     "\n"
 );
-/// The gate's red `cover-build` of the crate family `lib/two` and `lib/three` (465 T22).
+// The gate's red `cover-build` of the crate family `lib/two` and `lib/three` (465 T22).
 const COVER_BUILD: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"cover-build","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two","lib/three"]}"#,
     "\n"
 );
 
-/// The re-check's stand-in (`make rust-recheck`): its words kept in the common directory's `rechecked` file, green where the tree
-/// holds `lib/two/fixed.rs` - the fix a later hand-in carries.
+// The re-check's stand-in (`make rust-recheck`): its words kept in the common directory's `rechecked` file, green where the tree
+// holds `lib/two/fixed.rs` - the fix a later hand-in carries.
 const RECHECK: &str = concat!(
     "rust-recheck:\n\t",
     r#"@echo "STEP=$(STEP) CRATE=$(CRATE)" >> "$$(git rev-parse --path-format=absolute --git-common-dir)/rechecked"; test -f lib/two/fixed.rs"#,
     "\n"
 );
 
-/// A staged world whose Makefile has the re-check's stand-in, on `origin/main` before `staging` and `develop` are made there; T01
-/// and T02 (`lib/two`) on `develop`, T02 red in `phase`'s step; and, where `fixed`, a later hand-in T03 on `staging` alone that
-/// mends it with the crate `lib/three` beside it (`develop` left at T02, as the correctness tier had not yet moved it). The world, T01's commit, T02's, `staging`'s tip.
+// A staged world whose Makefile has the re-check's stand-in, on `origin/main` before `staging` and `develop` are made there; T01
+// and T02 (`lib/two`) on `develop`, T02 red in `phase`'s step; and, where `fixed`, a later hand-in T03 on `staging` alone that
+// mends it with the crate `lib/three` beside it (`develop` left at T02, as the correctness tier had not yet moved it). The world, T01's commit, T02's, `staging`'s tip.
 fn lane55(tag: &str, phase: &str, fixed: bool) -> (World, String, String, String) {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -58,9 +58,9 @@ fn lane55(tag: &str, phase: &str, fixed: bool) -> (World, String, String, String
     (w, one, two, staging)
 }
 
-/// lane-57's shape (465 T22, the tier review's f94): a red the attempt's OUTPUT names by a file - `said`, T02's refusal-free red text -
-/// T02 adding `rust/two/src/a.rs` to the crate `rust/two`, and a later hand-in T03 on `staging` alone that mends it. The world and
-/// `staging`'s tip.
+// lane-57's shape (465 T22, the tier review's f94): a red the attempt's OUTPUT names by a file - `said`, T02's refusal-free red text -
+// T02 adding `rust/two/src/a.rs` to the crate `rust/two`, and a later hand-in T03 on `staging` alone that mends it. The world and
+// `staging`'s tip.
 fn by_file(tag: &str, said: &str) -> (World, String) {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -187,7 +187,7 @@ fn no_re_check_where_staging_s_tip_is_the_snapshot() {
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
 }
 
-/// 465 T22: a crate family's red `cover-build` is the crate-scoped `cover` step over its crates, once.
+// 465 T22: a crate family's red `cover-build` is the crate-scoped `cover` step over its crates, once.
 #[test]
 fn a_cover_build_red_green_on_staging_s_tip_drops_its_repair() {
     let (w, _, _, _) = lane55("lane-recheck-cover-build", COVER_BUILD, true);
@@ -200,7 +200,7 @@ fn a_cover_build_red_green_on_staging_s_tip_drops_its_repair() {
     assert!(w.owed().join("\n").contains("repair dropped"));
 }
 
-/// 465 T22 (lane-57's f94): a failing test's file is its crate's `test` step, the crate read from the path on `staging`'s tip.
+// 465 T22 (lane-57's f94): a failing test's file is its crate's `test` step, the crate read from the path on `staging`'s tip.
 #[test]
 fn a_failing_test_s_file_green_on_staging_s_tip_drops_its_repair() {
     let said = "thread 'a::t' panicked at two/src/a.rs:1:1:\nred\n";
@@ -218,7 +218,7 @@ fn a_failing_test_s_file_green_on_staging_s_tip_drops_its_repair() {
     assert!(repairs::read(&w.common).is_empty());
 }
 
-/// 465 T22: a file the cover step names is its crate's `cover` step - green there, no fix-up is owed.
+// 465 T22: a file the cover step names is its crate's `cover` step - green there, no fix-up is owed.
 #[test]
 fn a_file_no_test_reaches_green_on_staging_s_tip_owes_no_fix_up() {
     let said = "rust/two/src/a.rs - lines no test reaches: 3\n";
@@ -231,22 +231,22 @@ fn a_file_no_test_reaches_green_on_staging_s_tip_owes_no_fix_up() {
     assert_eq!(asked, "STEP=cover CRATE=rust/two\n");
 }
 
-/// The gate's red `cover-run` of the crate `rust/two`, a failing test under coverage (465 T22's f97).
+// The gate's red `cover-run` of the crate `rust/two`, a failing test under coverage (465 T22's f97).
 const COVER_RUN: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"cover-run","t0":"@T@","t1":"@T@","code":1,"clone":"@TREE@","crates":["rust/two"]}"#,
     "\n"
 );
 
-/// The landing's output ahead of its checks, outside its first pass: the common directory's `said` file where there is one, printed
-/// by a prerequisite.
+// The landing's output ahead of its checks, outside its first pass: the common directory's `said` file where there is one, printed
+// by a prerequisite.
 const SAID: &str = concat!(
     "ifndef L7R_LAND_FIRST_PASS\nland: said\nendif\nsaid:\n\t",
     r#"@c=$$(git rev-parse --git-common-dir); if [ -f "$$c/said" ]; then cat "$$c/said"; fi"#,
     "\n"
 );
 
-/// 465 T22's f97: the recorded shape of a failing test under coverage (461-13, lane-27, lane-50) - its crate's `cover-run` beside its
-/// file's `test` - is one `cover` run over the crate; green there, no repair is owed.
+// 465 T22's f97: the recorded shape of a failing test under coverage (461-13, lane-27, lane-50) - its crate's `cover-run` beside its
+// file's `test` - is one `cover` run over the crate; green there, no repair is owed.
 #[test]
 fn a_failing_test_under_coverage_green_on_staging_s_tip_drops_its_repair() {
     let (w, _) = by_file("lane-recheck-test-cover", "");

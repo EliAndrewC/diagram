@@ -1,12 +1,12 @@
-//! What the plan gates share with the rest of the gate (feature 449 T066, from `plan.rs`, split out by T92): a record file's JSON, and
-//! git's one line.
+// What the plan gates share with the rest of the gate (feature 449 T066, from `plan.rs`, split out by T92): a record file's JSON, and
+// git's one line.
 
 use std::path::Path;
 use std::process::Command;
 
 use serde_json::Value;
 
-/// A value as the record files write it: one-space indent, a final newline.
+// A value as the record files write it: one-space indent, a final newline.
 #[must_use]
 pub fn pretty(value: &Value) -> String {
     use serde::Serialize as _;
@@ -19,7 +19,7 @@ pub fn pretty(value: &Value) -> String {
     String::from_utf8_lossy(&out).into_owned() + "\n"
 }
 
-/// `git <args>`'s stdout, trimmed; empty where git cannot start.
+// `git <args>`'s stdout, trimmed; empty where git cannot start.
 #[must_use]
 pub fn git_line(root: &Path, args: &[&str]) -> String {
     let done = Command::new("git").arg("-C").arg(root).args(args).output();

@@ -1,4 +1,4 @@
-//! The verdicts (feature 449 T145; each expected value `quote_verbatim.py`'s `_verdict`, `judge_note` and `report` on the same input, 2026-11-16).
+// The verdicts (feature 449 T145; each expected value `quote_verbatim.py`'s `_verdict`, `judge_note` and `report` on the same input, 2026-11-16).
 
 use serde_json::{json, Map, Value};
 

@@ -1,4 +1,4 @@
-//! 472 T30: a handout held past the memory line booked as blocking of its task, from the refusal to its next handout.
+// 472 T30: a handout held past the memory line booked as blocking of its task, from the refusal to its next handout.
 
 use serde_json::json;
 

@@ -1,14 +1,14 @@
-//! `make open-questions` - every guess and every unfound source, read from where they are marked (`scripts/record/open_questions.py`,
-//! feature 285; ported by feature 449 T149 under `ask:449-phase4-slices` Q5, the registry's reader).
-//!
-//! WHY DERIVED. The GM, 2026-09-28: "a make target which assembles a list of guesses that could use a research pass is better than trying
-//! to assemble something by hand, which then will drift out of date due to repeating ourselves in multiple places." The record already
-//! labels each GUESS and writes an absence note for each source not found, so the list is those labels, collected.
-//!
-//! WHAT IT READS (specs/285 plan): the record's question pages and the notes beside each - never a built page (D1), comments stripped as
-//! session notes (D2) - and every other tracked text file outside `research/` and `tests/` for a whole-word GUESS (D7), the tooling's own
-//! logs skipped. A question's map features come by three routes (D3): a class's `Entry:` or `Drawing:` names it, a question a class names
-//! links to it (one hop), or an engine `.py` file quotes its anchor or its heading.
+// `make open-questions` - every guess and every unfound source, read from where they are marked (`scripts/record/open_questions.py`,
+// feature 285; ported by feature 449 T149 under `ask:449-phase4-slices` Q5, the registry's reader).
+//
+// WHY DERIVED. The GM, 2026-09-28: "a make target which assembles a list of guesses that could use a research pass is better than trying
+// to assemble something by hand, which then will drift out of date due to repeating ourselves in multiple places." The record already
+// labels each GUESS and writes an absence note for each source not found, so the list is those labels, collected.
+//
+// WHAT IT READS (specs/285 plan): the record's question pages and the notes beside each - never a built page (D1), comments stripped as
+// session notes (D2) - and every other tracked text file outside `research/` and `tests/` for a whole-word GUESS (D7), the tooling's own
+// logs skipped. A question's map features come by three routes (D3): a class's `Entry:` or `Drawing:` names it, a question a class names
+// links to it (one hop), or an engine `.py` file quotes its anchor or its heading.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -28,11 +28,11 @@ static TAGS: LazyLock<Regex> = LazyLock::new(|| py(r"<!-- tags: subject=([a-z0-9
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| py(r"(?s)<!--.*?-->"));
 static TAG: LazyLock<Regex> = LazyLock::new(|| py(r"<[^>]+>"));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| py(r#"(?s)<h2 id="([^"]+)">(.*?)</h2>"#));
-/// the label and its plural ("the shares are GUESSES")
+// the label and its plural ("the shares are GUESSES")
 static GUESS: LazyLock<Regex> = LazyLock::new(|| py(r"\bGUESS(?:ES)?\b"));
 
-/// Does `text` carry the label? Its letters first: the pattern's word boundaries are Python's, lookarounds the backtracking engine runs
-/// slowly over the whole tree's text, and no text without the letters can match.
+// Does `text` carry the label? Its letters first: the pattern's word boundaries are Python's, lookarounds the backtracking engine runs
+// slowly over the whole tree's text, and no text without the letters can match.
 fn guessed(text: &str) -> bool {
     text.contains("GUESS") && GUESS.is_match(text).unwrap_or(false)
 }
@@ -41,12 +41,12 @@ static SETTLED: LazyLock<Regex> = LazyLock::new(|| py(r"\bsettled \d{4}-\d{2}-\d
 static NOTE_LI: LazyLock<Regex> =
     LazyLock::new(|| py(r#"(?s)<li data-note="([^"]+)"[^>]*>(.*?)</li>"#));
 static LINK: LazyLock<Regex> = LazyLock::new(|| py(r##"href="[^"#]*#([^"]+)""##));
-/// a block boundary: text on either side is a separate passage
+// a block boundary: text on either side is a separate passage
 static BOUNDARY: LazyLock<Regex> = LazyLock::new(|| {
     py(r"</?(?:p|li|ul|ol|h[1-6]|td|th|tr|table|dd|dt|dl|blockquote|div|section)\b[^>]*>")
 });
 static SENTENCE_END: LazyLock<Regex> = LazyLock::new(|| py(r#"(?<=[.?!])\s+(?=[A-Z("'])"#));
-/// tracked files outside the record that repeat a source or are the tooling's own logs (D7)
+// tracked files outside the record that repeat a source or are the tooling's own logs (D7)
 static SKIP_OUTSIDE: LazyLock<Regex> =
     LazyLock::new(|| py(r"^(research|tests)/|^dev/(bypass-log|run-log|perf-log)/"));
 static RUN: LazyLock<Regex> = LazyLock::new(|| py(r"[A-Za-z0-9_-]+"));
@@ -70,7 +70,7 @@ fn splits<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
         .collect()
 }
 
-/// The text a reader sees: comments dropped, tags dropped, whitespace folded.
+// The text a reader sees: comments dropped, tags dropped, whitespace folded.
 #[must_use]
 pub fn visible(html: &str) -> String {
     collapse(&drop(&TAG, &drop(&COMMENT, html)))
@@ -85,7 +85,7 @@ fn sentences(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The question's text split at block boundaries, comments dropped, tags still in (a note's marker is a tag).
+// The question's text split at block boundaries, comments dropped, tags still in (a note's marker is a tag).
 fn passages(html: &str) -> Vec<String> {
     let text = drop(&COMMENT, html);
     splits(&BOUNDARY, &text)
@@ -95,7 +95,7 @@ fn passages(html: &str) -> Vec<String> {
         .collect()
 }
 
-/// Each sentence of the question's visible text carrying a GUESS label, once however many it carries.
+// Each sentence of the question's visible text carrying a GUESS label, once however many it carries.
 fn guess_sentences(html: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for inner in passages(html) {
@@ -108,7 +108,7 @@ fn guess_sentences(html: &str) -> Vec<String> {
     out
 }
 
-/// The sentence of the question that carries the note `key`, or "" when none does.
+// The sentence of the question that carries the note `key`, or "" when none does.
 fn claim_of(html: &str, key: &str) -> String {
     let mark = format!("data-note=\"{key}\"");
     for inner in passages(html) {
@@ -122,7 +122,7 @@ fn claim_of(html: &str, key: &str) -> String {
     String::new()
 }
 
-/// One open item: a guess, an absence, or an absence searched twice and settled.
+// One open item: a guess, an absence, or an absence searched twice and settled.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Item {
     kind: &'static str,
@@ -130,7 +130,7 @@ struct Item {
     claim: String,
 }
 
-/// One question page and what it holds open.
+// One question page and what it holds open.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Question {
     page: String,
@@ -141,8 +141,8 @@ struct Question {
     items: Vec<Item>,
 }
 
-/// What a report groups a question by: its primary subject, read from its own tags or, for a drawing page, from the research page of its
-/// stem; `untagged` when neither states one.
+// What a report groups a question by: its primary subject, read from its own tags or, for a drawing page, from the research page of its
+// stem; `untagged` when neither states one.
 fn subject_of(path: &Path) -> String {
     let name = path
         .file_name()
@@ -158,7 +158,7 @@ fn subject_of(path: &Path) -> String {
     "untagged".to_owned()
 }
 
-/// A file's text as Python's `read_text` gives it, or None where it is no UTF-8 file.
+// A file's text as Python's `read_text` gives it, or None where it is no UTF-8 file.
 fn read(path: &Path) -> Option<String> {
     path.is_file()
         .then(|| l7r_gate_core::record::read_text(path).ok())
@@ -247,7 +247,7 @@ fn questions(root: &Path) -> Vec<Question> {
         .collect()
 }
 
-/// anchor -> the classes a question feeds: its own (`Entry:` names it) and, one hop, those of a question that links to it.
+// anchor -> the classes a question feeds: its own (`Entry:` names it) and, one hop, those of a question that links to it.
 fn class_routes(
     entries: &BTreeMap<String, Vec<String>>,
     qs: &[Question],
@@ -283,7 +283,7 @@ fn class_routes(
     out
 }
 
-/// What a code comment quotes of a heading: the question up to its first '?'.
+// What a code comment quotes of a heading: the question up to its first '?'.
 fn heading_key(question: &str) -> String {
     match question.split_once('?') {
         Some((head, _)) => format!("{head}?"),
@@ -291,7 +291,7 @@ fn heading_key(question: &str) -> String {
     }
 }
 
-/// `file:line` of every engine line quoting the question's anchor or its heading.
+// `file:line` of every engine line quoting the question's anchor or its heading.
 fn code_citations(sources: &[(&str, &str)], anchor: &str, key: &str) -> Vec<String> {
     let mut out = Vec::new();
     for (path, text) in sources {
@@ -310,9 +310,9 @@ fn code_citations(sources: &[(&str, &str)], anchor: &str, key: &str) -> Vec<Stri
     out
 }
 
-/// [`code_citations`] of every question without scanning the whole engine once per question (feature 321, 2026-10-04: that scan was
-/// memory-bound and took the target past its bound). Exact: a needle's occurrence holds its longest identifier run, so only the files
-/// holding that run may quote it; a needle with no run is looked for in every file.
+// [`code_citations`] of every question without scanning the whole engine once per question (feature 321, 2026-10-04: that scan was
+// memory-bound and took the target past its bound). Exact: a needle's occurrence holds its longest identifier run, so only the files
+// holding that run may quote it; a needle with no run is looked for in every file.
 fn cite_all(
     sources: &[(String, String)],
     qs: &[&Question],
@@ -385,7 +385,7 @@ fn outside_guesses(files: &[(String, String)]) -> Vec<(String, usize, String)> {
     out
 }
 
-/// The tracked files, as `git ls-files -z` lists them.
+// The tracked files, as `git ls-files -z` lists them.
 fn tracked(root: &Path) -> Vec<String> {
     let done = std::process::Command::new("git")
         .arg("-C")
@@ -402,7 +402,7 @@ fn tracked(root: &Path) -> Vec<String> {
     .unwrap_or_default()
 }
 
-/// One question's lines in the report: the map features it touches, then each open item.
+// One question's lines in the report: the map features it touches, then each open item.
 fn question_lines(
     q: &Question,
     routes: &HashMap<String, Vec<String>>,
@@ -533,14 +533,14 @@ fn report(
     lines.join("\n") + "\n"
 }
 
-/// The report over the tree at `root`.
+// The report over the tree at `root`.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's `rel.endswith(\".py\")`, which this port keeps, is case-sensitive"
 )]
-///
-/// # Errors
-/// The hamlet registry not loading (the Python's import error).
+//
+// # Errors
+// The hamlet registry not loading (the Python's import error).
 pub fn run(root: &Path) -> Result<String> {
     let classes = classes(root)?;
     let research = root.join("research");
@@ -585,7 +585,7 @@ pub fn run(root: &Path) -> Result<String> {
     Ok(report(&qs, &routes, &cites, &outside_guesses(&outside)))
 }
 
-/// `l7r-gate record open-questions --root <dir>`: the report on stdout (`open_questions.py`'s own command line).
+// `l7r-gate record open-questions --root <dir>`: the report on stdout (`open_questions.py`'s own command line).
 #[must_use]
 pub fn cli(args: &[String]) -> l7r_gate_core::Reply {
     let reply = |stdout: String, stderr: String, code: i32| l7r_gate_core::Reply {

@@ -1,4 +1,4 @@
-//! The digest index's file: what it writes it reads back, anything else it reads as nothing, and a save keeps what is on disk.
+// The digest index's file: what it writes it reads back, anything else it reads as nothing, and a save keeps what is on disk.
 
 use super::super::Version;
 use super::{entries, file, header, header_of, keep_text, read, runs, save, unruns, Index, HEADER};
@@ -114,8 +114,8 @@ fn a_save_keeps_what_another_process_wrote_and_a_failed_write_leaves_nothing() {
     save(std::path::Path::new(""), &mut two(), Index::default());
 }
 
-/// 451 T474: the header is the stamp of the code that computes the digests, so an index written by a parser whose code differs in
-/// any hashed file - though it digest the canary commit alike - reads as nothing.
+// 451 T474: the header is the stamp of the code that computes the digests, so an index written by a parser whose code differs in
+// any hashed file - though it digest the canary commit alike - reads as nothing.
 #[test]
 fn an_index_written_by_other_digest_code_reads_as_nothing() {
     let mut other = SOURCES;
@@ -128,7 +128,7 @@ fn an_index_written_by_other_digest_code_reads_as_nothing() {
     assert!(Index::decode(&two().encode()).is_some());
 }
 
-/// A text aged `days` back, `bytes` long, at `path`.
+// A text aged `days` back, `bytes` long, at `path`.
 fn aged(path: &std::path::Path, bytes: usize, days: u64) {
     std::fs::write(path, "x".repeat(bytes)).unwrap();
     let at = std::time::SystemTime::now() - std::time::Duration::from_secs(days * 86_400);
@@ -136,7 +136,7 @@ fn aged(path: &std::path::Path, bytes: usize, days: u64) {
     file.set_modified(at).unwrap();
 }
 
-/// The names in `dir`, sorted.
+// The names in `dir`, sorted.
 fn names(dir: &std::path::Path) -> Vec<String> {
     let mut left: Vec<String> = std::fs::read_dir(dir)
         .unwrap()
@@ -147,8 +147,8 @@ fn names(dir: &std::path::Path) -> Vec<String> {
     left
 }
 
-/// 451 T478: writing a text prunes the texts' directory to its cap, least recently used first, never the text just written; the
-/// same text kept again is a read, which touches it.
+// 451 T478: writing a text prunes the texts' directory to its cap, least recently used first, never the text just written; the
+// same text kept again is a read, which touches it.
 #[test]
 fn a_kept_text_written_prunes_the_texts_to_their_cap_least_recent_first() {
     let held = scratch("plan-index-texts");

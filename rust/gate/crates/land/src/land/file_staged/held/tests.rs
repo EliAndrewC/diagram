@@ -1,4 +1,4 @@
-//! The held-back reading's own failure paths and a delta that removes a feature directory (468 T22: lines no test reached).
+// The held-back reading's own failure paths and a delta that removes a feature directory (468 T22: lines no test reached).
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo, scratch};
 
@@ -53,8 +53,8 @@ fn a_feature_directory_the_delta_removes_holds_nothing_back() {
     assert!(err.starts_with("git diff "), "{err}");
 }
 
-/// A clone's `head` off `tip` with a held draft and a filed task list, the filing's own commit `own` (`tip` with the task list
-/// alone), and `staging`'s final tip: `own` and a hand-in on it, `hand_in` its one file - as the fast track reads it again.
+// A clone's `head` off `tip` with a held draft and a filed task list, the filing's own commit `own` (`tip` with the task list
+// alone), and `staging`'s final tip: `own` and a hand-in on it, `hand_in` its one file - as the fast track reads it again.
 fn filed_then_handed_in(
     tag: &str,
     hand_in: (&str, &str),

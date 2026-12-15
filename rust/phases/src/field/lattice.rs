@@ -1,25 +1,25 @@
-//! The comb's lattice (feature 444 T16): the fan cut into rows across the fall and each row into basins along it, every basin a
-//! four-cornered ring of the lattice's own crossings. Written from `phases/field_greenfield.derivation.md`'s algorithm and
-//! `phases/field.md`'s "The comb's design, next"; the old field code unread.
-//!
-//! Research:
-//!     a basin's size - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it
-//!     the bunds converge - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a fan of paddies narrows toward its drain, its bunds converging
+// The comb's lattice (feature 444 T16): the fan cut into rows across the fall and each row into basins along it, every basin a
+// four-cornered ring of the lattice's own crossings. Written from `phases/field_greenfield.derivation.md`'s algorithm and
+// `phases/field.md`'s "The comb's design, next"; the old field code unread.
+//
+// Research:
+//     a basin's size - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it
+//     the bunds converge - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a fan of paddies narrows toward its drain, its bunds converging
 
 use super::fan::{Fan, Pt};
 use crate::pyrand::knob_rng;
 
-/// A basin's breadth across its canal: the spacing of the rows down the fall (feet).
-///
-/// Research:
-///     the row spacing - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal
+// A basin's breadth across its canal: the spacing of the rows down the fall (feet).
+//
+// Research:
+//     the row spacing - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal
 pub const ROW_FT: f64 = 48.0;
 
-/// The rows' spacing by the plan's `plot_size`: the small irregular plots' 40 ft, the page's medium 48, the large block's 60.
-///
-/// Research:
-///     paddy plot size - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a hamlet basin about 48 ft across its canal (`ROW_FT`), the plan's medium
-///     the small and large rows - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a hamlet basin some 40 to 60 ft across - a small plot's 40 ft at its foot, a large block's 60 ft at its top
+// The rows' spacing by the plan's `plot_size`: the small irregular plots' 40 ft, the page's medium 48, the large block's 60.
+//
+// Research:
+//     paddy plot size - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a hamlet basin about 48 ft across its canal (`ROW_FT`), the plan's medium
+//     the small and large rows - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a hamlet basin some 40 to 60 ft across - a small plot's 40 ft at its foot, a large block's 60 ft at its top
 #[must_use]
 pub fn row_ft_for(plot_size: &str) -> f64 {
     match plot_size {
@@ -29,32 +29,32 @@ pub fn row_ft_for(plot_size: &str) -> f64 {
     }
 }
 
-/// A basin's length along its canal, the band each one is rolled from (feet).
-///
-/// Research:
-///     the basin's length - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: 26 to 36 ft along it
+// A basin's length along its canal, the band each one is rolled from (feet).
+//
+// Research:
+//     the basin's length - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: 26 to 36 ft along it
 pub const ALONG_FT: (u32, u32) = (26, 36);
 
-/// One basin: its row (0 at the head), its place in the row (0 at the fan's left looking downhill) and its ring of four corners.
-///
-/// Research:
-///     a basin's record - NONE: the record's type, holding what `basins` decides
+// One basin: its row (0 at the head), its place in the row (0 at the fan's left looking downhill) and its ring of four corners.
+//
+// Research:
+//     a basin's record - NONE: the record's type, holding what `basins` decides
 #[derive(Debug, Clone, PartialEq)]
 pub struct Basin {
     pub row: usize,
     pub col: usize,
     pub ring: Vec<Pt>,
-    /// Whether the basin's right side (its `ring[1]` to `ring[2]`) lies on the drain, and whether its left side (`ring[3]` to
-    /// `ring[0]`) does.
+    // Whether the basin's right side (its `ring[1]` to `ring[2]`) lies on the drain, and whether its left side (`ring[3]` to
+    // `ring[0]`) does.
     pub on_drain_right: bool,
     pub on_drain_left: bool,
 }
 
 impl Basin {
-    /// The basin's side on the drain, from its top to its foot, if it has one: the drain's hem.
-    ///
-    /// Research:
-    ///     the hem along the drain - GUESS: the record is silent on a drawn hem; the basins' sides on the drain, the bund it runs in
+    // The basin's side on the drain, from its top to its foot, if it has one: the drain's hem.
+    //
+    // Research:
+    //     the hem along the drain - GUESS: the record is silent on a drawn hem; the basins' sides on the drain, the bund it runs in
     #[must_use]
     pub fn drain_side(&self) -> Option<[Pt; 2]> {
         if self.on_drain_right {
@@ -67,26 +67,26 @@ impl Basin {
     }
 }
 
-/// `cuts_counted` with its work thrown away, for the tests.
-///
-/// Research:
-///     the cuts - NONE: `cuts_counted`'s own claims; this drops the count
+// `cuts_counted` with its work thrown away, for the tests.
+//
+// Research:
+//     the cuts - NONE: `cuts_counted`'s own claims; this drops the count
 #[cfg(test)]
 #[must_use]
 pub fn cuts(seed: i64, row: usize, breadth: f64) -> Vec<f64> {
     cuts_counted(seed, row, breadth, &mut 0)
 }
 
-/// The cut positions across one row, as fractions s in [-1, 1], with a cut at 0 where the drain runs down the fan's middle: each
-/// half's lengths rolled in `ALONG_FT` from the row's own stream (positional, so a change to one row re-rolls only it), as many as
-/// the band holds across the half's breadth (the count nearest its middle), then fitted to it: what they fall short or run over
-/// is shared among them, each held inside the band. Each fit's reads of its lengths are counted in `work` (the work-budget
-/// audit at T16's landing: `fit`'s passes uncounted).
-///
-/// Research:
-///     the basin's length - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: 26 to 36 ft along it, a knob rolled each basin, every basin of a half-row inside the band where a whole count fits it
-///     a half-row between counts - GUESS: research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html silent on a row no whole count of such basins fills; the count nearest the band's middle, its basins as long as the breadth makes them (the fan narrowing toward its drain) - the same count on both halves of a row, the drain at its middle, each basin's length rolled from the row's own stream
-///     the drain a bund of its own - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: one drain gathering the water along the lowest line
+// The cut positions across one row, as fractions s in [-1, 1], with a cut at 0 where the drain runs down the fan's middle: each
+// half's lengths rolled in `ALONG_FT` from the row's own stream (positional, so a change to one row re-rolls only it), as many as
+// the band holds across the half's breadth (the count nearest its middle), then fitted to it: what they fall short or run over
+// is shared among them, each held inside the band. Each fit's reads of its lengths are counted in `work` (the work-budget
+// audit at T16's landing: `fit`'s passes uncounted).
+//
+// Research:
+//     the basin's length - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: 26 to 36 ft along it, a knob rolled each basin, every basin of a half-row inside the band where a whole count fits it
+//     a half-row between counts - GUESS: research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html silent on a row no whole count of such basins fills; the count nearest the band's middle, its basins as long as the breadth makes them (the fan narrowing toward its drain) - the same count on both halves of a row, the drain at its middle, each basin's length rolled from the row's own stream
+//     the drain a bund of its own - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: one drain gathering the water along the lowest line
 #[must_use]
 pub fn cuts_counted(seed: i64, row: usize, breadth: f64, work: &mut u64) -> Vec<f64> {
     let (lo, hi) = (f64::from(ALONG_FT.0), f64::from(ALONG_FT.1));
@@ -129,11 +129,11 @@ pub fn cuts_counted(seed: i64, row: usize, breadth: f64, work: &mut u64) -> Vec<
     out
 }
 
-/// `lengths` brought to sum to `whole`: what they fall short or run over shared evenly among those still inside `band`, each held
-/// inside it, until they sum or none can move (then the rest shared among them all, unbounded).
-///
-/// Research:
-///     the fit - NONE: arithmetic; the band is `cuts`'s
+// `lengths` brought to sum to `whole`: what they fall short or run over shared evenly among those still inside `band`, each held
+// inside it, until they sum or none can move (then the rest shared among them all, unbounded).
+//
+// Research:
+//     the fit - NONE: arithmetic; the band is `cuts`'s
 fn fit(lengths: &mut [f64], whole: f64, band: (f64, f64), work: &mut u64) {
     // THE SUM KEPT AS THE LENGTHS MOVE, and done the moment a share moves none onto the band (the work-budget audit at T16's
     // landing: every pass summed and tested every length again, about five reads a basin): one sum, then each pass reads only
@@ -182,18 +182,18 @@ fn fit(lengths: &mut [f64], whole: f64, band: (f64, f64), work: &mut u64) {
     }
 }
 
-/// How far an interior row line bows off straight, as a share of the row's spacing (a GUESS: the record draws the comb's bunds as
-/// a patchwork, never the grid of rectangles; so no bund runs ruled across the fan).
-///
-/// Research:
-///     the bund's bow - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles; the bow's size a GUESS, up to 15% of a row
+// How far an interior row line bows off straight, as a share of the row's spacing (a GUESS: the record draws the comb's bunds as
+// a patchwork, never the grid of rectangles; so no bund runs ruled across the fan).
+//
+// Research:
+//     the bund's bow - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles; the bow's size a GUESS, up to 15% of a row
 pub const BOW: f64 = 0.15;
 
-/// The comb's row lines: how many rows, their spacing down the fall, and each interior line's bow (its amplitude in feet and its
-/// phase), rolled from the line's own stream.
-///
-/// Research:
-///     the lines' record - NONE: the record's type, holding what `Lines::new` decides
+// The comb's row lines: how many rows, their spacing down the fall, and each interior line's bow (its amplitude in feet and its
+// phase), rolled from the line's own stream.
+//
+// Research:
+//     the lines' record - NONE: the record's type, holding what `Lines::new` decides
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lines {
     pub rows: usize,
@@ -202,12 +202,12 @@ pub struct Lines {
 }
 
 impl Lines {
-    /// The fan's rows at about `row_ft`, each interior line bowed from `comb_bow:<line>`; the head's and the foot's lines straight.
-    ///
-    /// Research:
-    ///     the bund's bow - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles - each interior line's bow rolled up to `BOW` of a row at its own phase
-    ///     the head's and foot's lines straight - NONE: they are the fan's own edges, the head race's line and the foot's
-    ///     whole rows - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal - the rows evenly spaced, as many as the fan's length holds at about `row_ft`, so whole rows fill it
+    // The fan's rows at about `row_ft`, each interior line bowed from `comb_bow:<line>`; the head's and the foot's lines straight.
+    //
+    // Research:
+    //     the bund's bow - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles - each interior line's bow rolled up to `BOW` of a row at its own phase
+    //     the head's and foot's lines straight - NONE: they are the fan's own edges, the head race's line and the foot's
+    //     whole rows - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal - the rows evenly spaced, as many as the fan's length holds at about `row_ft`, so whole rows fill it
     #[must_use]
     pub fn new(fan: &Fan, seed: i64, row_ft: f64) -> Self {
         #[expect(
@@ -231,10 +231,10 @@ impl Lines {
         Self { rows, step, bows }
     }
 
-    /// Line `r`'s distance down the fall at `s` across it: its place, bowed by one wave across the fan's breadth.
-    ///
-    /// Research:
-    ///     the bow's shape - GUESS: research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html silent on how a bund bows; one full wave across the fan's breadth
+    // Line `r`'s distance down the fall at `s` across it: its place, bowed by one wave across the fan's breadth.
+    //
+    // Research:
+    //     the bow's shape - GUESS: research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html silent on how a bund bows; one full wave across the fan's breadth
     #[must_use]
     pub fn u(&self, r: usize, s: f64) -> f64 {
         let (amp, ph) = self.bows[r.min(self.rows)];
@@ -244,11 +244,11 @@ impl Lines {
     }
 }
 
-/// The comb's basins on its `Lines`: each row cut across by `cuts` at fixed s, so the bunds of a row converge with the fan; a
-/// row's cuts are its own, meeting the next row's bund in a T as a fan's paddies do.
-///
-/// Research:
-///     the comb - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it, the bunds converging toward the drain
+// The comb's basins on its `Lines`: each row cut across by `cuts` at fixed s, so the bunds of a row converge with the fan; a
+// row's cuts are its own, meeting the next row's bund in a T as a fan's paddies do.
+//
+// Research:
+//     the comb - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it, the bunds converging toward the drain
 #[cfg(test)]
 #[must_use]
 pub fn basins(fan: &Fan, seed: i64, row_ft: f64) -> Vec<Basin> {
@@ -261,24 +261,24 @@ pub fn basins(fan: &Fan, seed: i64, row_ft: f64) -> Vec<Basin> {
     )
 }
 
-/// How far a divider's ends may lean along the row, as a share of the narrower basin beside it.
-///
-/// Research:
-///     the bunds askew - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles - each divider's two ends set apart along the row; the share a GUESS, up to 0.4 of the narrower basin either way (between the 0.33 and 0.45 measured 2026-11-07 against the Python field's area CV 0.23 and p90 corner deviation 26.4 degrees), no basin folding and every row kept to `rules::held`
+// How far a divider's ends may lean along the row, as a share of the narrower basin beside it.
+//
+// Research:
+//     the bunds askew - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a patchwork of small, irregular paddies, never the tidy grid of rectangles - each divider's two ends set apart along the row; the share a GUESS, up to 0.4 of the narrower basin either way (between the 0.33 and 0.45 measured 2026-11-07 against the Python field's area CV 0.23 and p90 corner deviation 26.4 degrees), no basin folding and every row kept to `rules::held`
 pub const SLANT: f64 = 0.4;
-/// The odds that a row's divider nearest a flank runs to the flank, closing its edge basin to a triangle.
-///
-/// Research:
-///     the triangles - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: "a triangular basin is legitimate, and several stand on every map" - one row end in `TRIANGLE_IN` closed so, a GUESS that leaves a few on a hamlet's field
+// The odds that a row's divider nearest a flank runs to the flank, closing its edge basin to a triangle.
+//
+// Research:
+//     the triangles - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: "a triangular basin is legitimate, and several stand on every map" - one row end in `TRIANGLE_IN` closed so, a GUESS that leaves a few on a hamlet's field
 pub const TRIANGLE_IN: u32 = 10;
 
-/// A row's dividers with their two ends leant apart (feature 444 T25): each divider but the field's flanks and the drain
-/// moved up to `SLANT` of the narrower basin beside it, its top and its foot apart; the divider nearest each flank run to it
-/// one row end in `TRIANGLE_IN`, its top or its foot.
-///
-/// Research:
-///     the bunds askew - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: never the tidy grid of rectangles
-///     the triangles - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a triangular basin is legitimate, several on every map
+// A row's dividers with their two ends leant apart (feature 444 T25): each divider but the field's flanks and the drain
+// moved up to `SLANT` of the narrower basin beside it, its top and its foot apart; the divider nearest each flank run to it
+// one row end in `TRIANGLE_IN`, its top or its foot.
+//
+// Research:
+//     the bunds askew - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: never the tidy grid of rectangles
+//     the triangles - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a triangular basin is legitimate, several on every map
 #[must_use]
 pub fn slanted(seed: i64, row: usize, s: &[f64], triangles: bool) -> (Vec<f64>, Vec<f64>) {
     let mut rng = crate::pyrand::knob_rng(seed, &format!("bund:{row}"));
@@ -311,9 +311,9 @@ pub fn slanted(seed: i64, row: usize, s: &[f64], triangles: bool) -> (Vec<f64>, 
     (top, bottom)
 }
 
-/// One row's basins between its cuts `s`, each divider's top at `top` and its foot at `bottom`; a divider run to the flank
-/// closes its edge basin to a triangle, which keeps its four corners - two of them one - so every reader of a basin's corners by
-/// their order (its divider `ring[1]`-`ring[2]`, its foot `ring[3]`-`ring[2]`) reads a triangle as it reads a basin.
+// One row's basins between its cuts `s`, each divider's top at `top` and its foot at `bottom`; a divider run to the flank
+// closes its edge basin to a triangle, which keeps its four corners - two of them one - so every reader of a basin's corners by
+// their order (its divider `ring[1]`-`ring[2]`, its foot `ring[3]`-`ring[2]`) reads a triangle as it reads a basin.
 fn row_basins(
     fan: &Fan,
     lines: &Lines,
@@ -342,13 +342,13 @@ fn row_basins(
     out
 }
 
-/// `basins`, counting as it lays them each basin's 4 corners and its record (5, the derivation's interior basin: every basin of
-/// the comb is one, its corners the lattice's own crossings) and each row's cuts, for the counters (D6); each row's first and last
-/// basin recorded in `ends` as the row is laid, so no reader walks the basins to find a row (the work-budget audit, T16).
-///
-/// Research:
-///     the comb - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it, the bunds converging toward the drain
-///     the row's form - GUESS: the deleted engine's fallback order - askew with its triangles, then askew, then square - and a planned field's rows always square
+// `basins`, counting as it lays them each basin's 4 corners and its record (5, the derivation's interior basin: every basin of
+// the comb is one, its corners the lattice's own crossings) and each row's cuts, for the counters (D6); each row's first and last
+// basin recorded in `ends` as the row is laid, so no reader walks the basins to find a row (the work-budget audit, T16).
+//
+// Research:
+//     the comb - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it, the bunds converging toward the drain
+//     the row's form - GUESS: the deleted engine's fallback order - askew with its triangles, then askew, then square - and a planned field's rows always square
 #[must_use]
 pub fn basins_counted(
     fan: &Fan,

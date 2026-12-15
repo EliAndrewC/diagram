@@ -1,5 +1,5 @@
-//! The conditional waiter backgrounded for you (477 T397): a foreground `make wait-for`, or `make owe` on a condition, through the
-//! whole no-poll judge.
+// The conditional waiter backgrounded for you (477 T397): a foreground `make wait-for`, or `make owe` on a condition, through the
+// whole no-poll judge.
 // GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter backgrounded, its tests
 
 use std::path::PathBuf;

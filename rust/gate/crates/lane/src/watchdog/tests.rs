@@ -1,6 +1,6 @@
-//! RED FIRST (477 T398; the GM, 2026-12-12, RN-188 and the additions after it): the coordinator watchdog wakes the session only
-//! where a condition holds AND the session has been inactive its bound - never on every check, never over work it has begun - each
-//! wake and stop recorded; the session's stop with a reason ends it; one a clone.
+// RED FIRST (477 T398; the GM, 2026-12-12, RN-188 and the additions after it): the coordinator watchdog wakes the session only
+// where a condition holds AND the session has been inactive its bound - never on every check, never over work it has begun - each
+// wake and stop recorded; the session's stop with a reason ends it; one a clone.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -22,8 +22,8 @@ fn lane(common: &Path) {
     std::fs::create_dir_all(l7r_shared::lane_wake::dir(common)).unwrap();
 }
 
-/// Checks 1 and 2 find nothing, check 3 finds a pick with the session at work (written 10 s ago), check 4 finds it with the session
-/// quiet 90 s: only check 4 wakes, its line recorded with the idle seconds.
+// Checks 1 and 2 find nothing, check 3 finds a pick with the session at work (written 10 s ago), check 4 finds it with the session
+// quiet 90 s: only check 4 wakes, its line recorded with the idle seconds.
 #[test]
 fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
     let t = TempDir::new("lane-watchdog-wake");
@@ -134,8 +134,8 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     assert!(watch(&w).is_err());
 }
 
-/// The command: a knob that is no number refused, a second watchdog refused while one holds the lock, a lock that cannot be made the
-/// error; and a whole run over an owed item due wakes at once with no transcript read (`LANE_WATCHDOG_S=0`).
+// The command: a knob that is no number refused, a second watchdog refused while one holds the lock, a lock that cannot be made the
+// error; and a whole run over an owed item due wakes at once with no transcript read (`LANE_WATCHDOG_S=0`).
 #[test]
 fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let t = TempDir::new("lane-watchdog-cli");
@@ -186,7 +186,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     assert_eq!(cli(t2.path(), &|_| None).code, 1);
 }
 
-/// A commit on `develop` at `at` (epoch seconds) writing `text` to a feature's `tasks.md` in the repository at `repo`.
+// A commit on `develop` at `at` (epoch seconds) writing `text` to a feature's `tasks.md` in the repository at `repo`.
 fn tasks_commit(repo: &Path, at: f64, text: &str) {
     let file = repo.join("specs/477-x/tasks.md");
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
@@ -219,9 +219,9 @@ fn tasks_commit(repo: &Path, at: f64, text: &str) {
     }
 }
 
-/// The report: a wake is correct where an owed item closed, a builder was briefed, a task was filed (a commit on `develop` or
-/// `staging` adding an open box to a `tasks.md`) or its owed dispatch was made inside the window; a wake with none of these - a tick
-/// alone is none - is not, and one whose window has not passed is pending.
+// The report: a wake is correct where an owed item closed, a builder was briefed, a task was filed (a commit on `develop` or
+// `staging` adding an open box to a `tasks.md`) or its owed dispatch was made inside the window; a wake with none of these - a tick
+// alone is none - is not, and one whose window has not passed is pending.
 #[test]
 fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let t = TempDir::new("lane-watchdog-judge");
@@ -287,13 +287,13 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     assert!(zero, "{none:?}");
 }
 
-/// RED FIRST (477 T494): the lane's owed lines are a finding whose wake prints the lines the take returns, the mark moved as the wait
-/// moves it; where another reader took them first (the take empty) that check wakes nothing for them - the watch goes on, and wakes
-/// at a later check for the other condition.
-/// 477 T548: the wait's step polled every `poll_s` between the checks every `every_s`: its lines wake the watch at once, the
-/// session at work or not, recorded as a wake of kind `lane-owed`; a step that errs is the watch's error.
-/// RED FIRST (477 T558): the lines open `lane:`, so a session reading the wake's `watchdog: ` lines saw its restart line alone
-/// (2026-12-15 08:50Z, 09:25Z): the wake heads them with a `watchdog: ` line naming them.
+// RED FIRST (477 T494): the lane's owed lines are a finding whose wake prints the lines the take returns, the mark moved as the wait
+// moves it; where another reader took them first (the take empty) that check wakes nothing for them - the watch goes on, and wakes
+// at a later check for the other condition.
+// 477 T548: the wait's step polled every `poll_s` between the checks every `every_s`: its lines wake the watch at once, the
+// session at work or not, recorded as a wake of kind `lane-owed`; a step that errs is the watch's error.
+// RED FIRST (477 T558): the lines open `lane:`, so a session reading the wake's `watchdog: ` lines saw its restart line alone
+// (2026-12-15 08:50Z, 09:25Z): the wake heads them with a `watchdog: ` line naming them.
 #[test]
 fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     let t = TempDir::new("lane-watchdog-lane");
@@ -356,8 +356,8 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     assert_eq!(watch(&w).unwrap_err(), "lane: the log cannot be written");
 }
 
-/// The command's live lane reader and take: a stall the lane owes past the mark, the wait quiet (`run-dispatch=runner`, a run list
-/// standing) and nothing alive working it - `wake::quiet::alive` asked and false - so it wakes, its line taken and printed.
+// The command's live lane reader and take: a stall the lane owes past the mark, the wait quiet (`run-dispatch=runner`, a run list
+// standing) and nothing alive working it - `wake::quiet::alive` asked and false - so it wakes, its line taken and printed.
 #[test]
 fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
     let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-stall");
@@ -387,8 +387,8 @@ fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
     );
 }
 
-/// 477 T547: each check frees the trees that mend themselves, a `release` line each, whether the session is idle or not, and the
-/// watch goes on - waking only at a finding.
+// 477 T547: each check frees the trees that mend themselves, a `release` line each, whether the session is idle or not, and the
+// watch goes on - waking only at a finding.
 #[test]
 fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
     let t = TempDir::new("lane-watchdog-heal");
@@ -439,7 +439,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
     );
 }
 
-/// 477 T547: the release is `make builder-tree-release`'s own call, from the coordinator's tree - with no pool there, its refusal.
+// 477 T547: the release is `make builder-tree-release`'s own call, from the coordinator's tree - with no pool there, its refusal.
 #[test]
 fn the_release_is_builder_tree_release_s_own_call() {
     let t = TempDir::new("lane-watchdog-release");
@@ -454,8 +454,8 @@ fn the_release_is_builder_tree_release_s_own_call() {
     assert!(said.stderr.contains("builder-tree"), "{said:?}");
 }
 
-/// 477 T548: ONE WAKE-UP A SESSION - the watchdog runs `make lane-wait`'s own step, so what the wait writes and wakes on (here a
-/// dead runner over an open batch, its line written after the grace) wakes the watchdog, no lane-wait running beside it.
+// 477 T548: ONE WAKE-UP A SESSION - the watchdog runs `make lane-wait`'s own step, so what the wait writes and wakes on (here a
+// dead runner over an open batch, its line written after the grace) wakes the watchdog, no lane-wait running beside it.
 #[test]
 fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
     let t = TempDir::new("lane-watchdog-dead");
@@ -491,7 +491,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
     assert_eq!(logged["found"][0]["kind"], super::find::LANE, "{logged}");
 }
 
-/// The command: a knob of the wait it steps (`LANE_DEAD_GRACE_S`) that is no number refused, exit 2, as its own knobs are.
+// The command: a knob of the wait it steps (`LANE_DEAD_GRACE_S`) that is no number refused, exit 2, as its own knobs are.
 #[test]
 fn the_command_refuses_a_wait_knob_that_is_no_number() {
     let t = TempDir::new("lane-watchdog-wait-knob");
@@ -511,10 +511,10 @@ fn the_command_refuses_a_wait_knob_that_is_no_number() {
     );
 }
 
-/// RED FIRST (477 T570): the runner that stops on its own `owed` line (`"stopped": true`) writes a `stop` line whose `why` is that
-/// line, and the wait's step says it again as `lane: the runner stopped (error: <line>) - ...`. Where a watchdog's wake already
-/// said that line - lane-508's plan-gate refusal said at 13:27:37Z and again, as the stop, by the restarted watchdog at 13:28:18Z
-/// on 2026-12-15 (`l7r-lane/watchdog.jsonl`) - the restatement wakes no one, and the watch goes on to the next line that does.
+// RED FIRST (477 T570): the runner that stops on its own `owed` line (`"stopped": true`) writes a `stop` line whose `why` is that
+// line, and the wait's step says it again as `lane: the runner stopped (error: <line>) - ...`. Where a watchdog's wake already
+// said that line - lane-508's plan-gate refusal said at 13:27:37Z and again, as the stop, by the restarted watchdog at 13:28:18Z
+// on 2026-12-15 (`l7r-lane/watchdog.jsonl`) - the restatement wakes no one, and the watch goes on to the next line that does.
 #[test]
 fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
     let t = TempDir::new("lane-watchdog-restated");

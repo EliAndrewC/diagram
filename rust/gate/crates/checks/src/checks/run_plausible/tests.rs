@@ -1,4 +1,4 @@
-//! A run too fast to have worked does not get to say it passed.
+// A run too fast to have worked does not get to say it passed.
 
 use super::{baseline, check, cli, dry_run, floor_for, ABSOLUTE_MIN};
 use crate::checks::scratch;

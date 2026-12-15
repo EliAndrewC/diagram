@@ -3,8 +3,8 @@ use super::*;
 use crate::builder_pool::{Tree, COORDINATOR};
 use crate::tempdir::TempDir;
 
-/// A worktree at `tree` of the repository whose common directory is `common`: its `.git` file names `common/worktrees/<id>` (in
-/// `gitdir` form, as git writes it), whose `commondir` is `../..`.
+// A worktree at `tree` of the repository whose common directory is `common`: its `.git` file names `common/worktrees/<id>` (in
+// `gitdir` form, as git writes it), whose `commondir` is `../..`.
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -13,7 +13,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-/// The coordinator's entry written to the registry of `common`, the switch to the new layout (D3, step 8).
+// The coordinator's entry written to the registry of `common`, the switch to the new layout (D3, step 8).
 fn name_coordinator(common: &Path, tree: &Path) {
     let entry = Tree {
         tree: tree.to_path_buf(),
@@ -114,9 +114,9 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
     }
 }
 
-/// Feature 463 T122: step 7's `make layout-move STEP=trees` (T116) writes the new trees into the main checkout's registry FREE, the
-/// coordinator's among them, and the cutover (T118) writes the reserved holders; the resolver must stay on today's shape until then,
-/// so `render-sync` and the mirror's sync in `/diagram` resolve today's clone. Only the [`COORDINATOR`] holder switches it.
+// Feature 463 T122: step 7's `make layout-move STEP=trees` (T116) writes the new trees into the main checkout's registry FREE, the
+// coordinator's among them, and the cutover (T118) writes the reserved holders; the resolver must stay on today's shape until then,
+// so `render-sync` and the mirror's sync in `/diagram` resolve today's clone. Only the [`COORDINATOR`] holder switches it.
 #[test]
 fn the_new_trees_written_free_leave_today_s_shape_until_the_cutover_holds_the_coordinator_s() {
     let dir = TempDir::new("layout-free");
@@ -214,8 +214,8 @@ fn the_common_directory_is_read_from_the_files_alone() {
     assert_eq!(top.role_tree("land"), PathBuf::from("/-land"));
 }
 
-/// Feature 463 T82: a tree's OWN git directory - `.git` itself where it is a directory or stands nowhere (never an ancestor's), the
-/// directory a `.git` file names, absolute or relative to the tree; for the new layout's coordinator, its `worktrees/coordinator`.
+// Feature 463 T82: a tree's OWN git directory - `.git` itself where it is a directory or stands nowhere (never an ancestor's), the
+// directory a `.git` file names, absolute or relative to the tree; for the new layout's coordinator, its `worktrees/coordinator`.
 #[test]
 fn a_tree_s_own_git_directory_is_never_the_common_one() {
     let dir = TempDir::new("layout-own");
@@ -252,8 +252,8 @@ fn a_tree_s_own_git_directory_is_never_the_common_one() {
     assert_eq!(own_git_dir(&bare), bare.join(".git"));
 }
 
-/// Feature 463 T91: step 9's move-in sends a [`TREE_RECORDS`] record where its reader looks from the coordinator's tree - its OWN git
-/// directory - and every other entry into the common one; today both are the clone's `.git`.
+// Feature 463 T91: step 9's move-in sends a [`TREE_RECORDS`] record where its reader looks from the coordinator's tree - its OWN git
+// directory - and every other entry into the common one; today both are the clone's `.git`.
 #[test]
 fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     let dir = TempDir::new("layout-records");
@@ -299,8 +299,8 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     }
 }
 
-/// THE RESEARCH CLAIMS SHEET'S HOME (463 T92, D1): the main checkout's, shared by every session and tree - `<mirror>/.clones/` today,
-/// `<checkout>/.worktrees/` once the registry names the coordinator; outside any repository, today's fixed sheet.
+// THE RESEARCH CLAIMS SHEET'S HOME (463 T92, D1): the main checkout's, shared by every session and tree - `<mirror>/.clones/` today,
+// `<checkout>/.worktrees/` once the registry names the coordinator; outside any repository, today's fixed sheet.
 #[test]
 fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
     let dir = TempDir::new("layout-sheet");

@@ -1,10 +1,10 @@
-//! THE LOW-DISK TRIGGER (451 T245; the GM 2026-11-25: "we might even want to trigger something automatically if our disk space ever
-//! drops below a certain percentage of free space"). A prompt reads the cache's disk (`df`, one process: the hook stays cheap); below
-//! `L7R_DISK_FREE_PCT` free it starts `--scratch-sweep evict`, detached, at most once an hour (`EVERY`: a disk with nothing the eviction
-//! may take would otherwise walk the 180 GB cache on every prompt). The eviction takes what `make cache-clean` takes, and live trees'
-//! idle profiles (`sweep/evict.rs`) until the cache is within its budget and the disk back at the share free, whichever asks more; it
-//! writes one line of what it freed, which the next prompt says and removes. A build running anywhere holds all of it but the prune
-//! inside live profiles (451 T515, `sweep/prune.rs`), which runs; the rest is tried at the next eviction, an hour on.
+// THE LOW-DISK TRIGGER (451 T245; the GM 2026-11-25: "we might even want to trigger something automatically if our disk space ever
+// drops below a certain percentage of free space"). A prompt reads the cache's disk (`df`, one process: the hook stays cheap); below
+// `L7R_DISK_FREE_PCT` free it starts `--scratch-sweep evict`, detached, at most once an hour (`EVERY`: a disk with nothing the eviction
+// may take would otherwise walk the 180 GB cache on every prompt). The eviction takes what `make cache-clean` takes, and live trees'
+// idle profiles (`sweep/evict.rs`) until the cache is within its budget and the disk back at the share free, whichever asks more; it
+// writes one line of what it freed, which the next prompt says and removes. A build running anywhere holds all of it but the prune
+// inside live profiles (451 T515, `sweep/prune.rs`), which runs; the rest is tried at the next eviction, an hour on.
 
 use std::fs::File;
 use std::path::PathBuf;
@@ -17,8 +17,8 @@ use super::super::{locked_by, record, sweep, Config};
 use super::gb;
 use crate::protocol::Reply;
 
-/// At most one eviction this often (GUESS, a constant): an eviction's walk of the measured cache took 23 s (2026-11-25, `time make
-/// cache-clean DRY=1`); an hour lets a disk filling under a day's builds be caught within it.
+// At most one eviction this often (GUESS, a constant): an eviction's walk of the measured cache took 23 s (2026-11-25, `time make
+// cache-clean DRY=1`); an hour lets a disk filling under a day's builds be caught within it.
 const EVERY: Duration = Duration::from_secs(3600);
 
 fn stamp(c: &Config) -> PathBuf {
@@ -29,7 +29,7 @@ fn said(c: &Config) -> PathBuf {
     c.state.join("evicted")
 }
 
-/// The bytes short of the free-space share; 0 at or above it, or where the disk cannot be read.
+// The bytes short of the free-space share; 0 at or above it, or where the disk cannot be read.
 fn short(c: &Config) -> u64 {
     c.disk().map_or(0, |(size, free)| {
         #[expect(
@@ -43,7 +43,7 @@ fn short(c: &Config) -> u64 {
     })
 }
 
-/// The hook's half: below the share free and no eviction within the hour, start one, detached; whether it started.
+// The hook's half: below the share free and no eviction within the hour, start one, detached; whether it started.
 pub(in super::super) fn trigger(c: &Config, keep: &str, now: SystemTime) -> bool {
     if short(c) == 0 {
         return false;
@@ -67,14 +67,14 @@ pub(in super::super) fn trigger(c: &Config, keep: &str, now: SystemTime) -> bool
     true
 }
 
-/// The line the last eviction wrote, said once: read and removed.
+// The line the last eviction wrote, said once: read and removed.
 pub(in super::super) fn note(c: &Config) -> Option<String> {
     let text = std::fs::read_to_string(said(c)).ok()?;
     std::fs::remove_file(said(c)).ok()?;
     Some(text.trim().to_owned()).filter(|t| !t.is_empty())
 }
 
-/// `evict` (the trigger's) and `evict-dry` (what it would take): the cache's plan with the disk's shortfall, under the sweep's lock.
+// `evict` (the trigger's) and `evict-dry` (what it would take): the cache's plan with the disk's shortfall, under the sweep's lock.
 pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let short = short(c);
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);

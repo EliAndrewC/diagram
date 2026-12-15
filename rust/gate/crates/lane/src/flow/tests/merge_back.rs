@@ -1,8 +1,8 @@
-//! CASE 4, MAIN MERGED BACK (486 T02; spec US3 scenario 4, SC-003): after the landing, main taken into `staging` and `develop` (the
-//! correctness tier's next step takes main into `staging` and promotes it) leaves one line for each task id in feature 900's tasks,
-//! open or archived, and the correctness tier's taken-ids check (`taken_ids::introduced`, check-2565's) passes on the result. The
-//! T472 shape of 2026-12-13 (8d1f7e9c28): T01 archived on main, and a filing onto `staging` meanwhile amending T02's line, the next
-//! one, so the merge of main back meets the tick's removal of T01's open line beside the filing's change.
+// CASE 4, MAIN MERGED BACK (486 T02; spec US3 scenario 4, SC-003): after the landing, main taken into `staging` and `develop` (the
+// correctness tier's next step takes main into `staging` and promotes it) leaves one line for each task id in feature 900's tasks,
+// open or archived, and the correctness tier's taken-ids check (`taken_ids::introduced`, check-2565's) passes on the result. The
+// T472 shape of 2026-12-13 (8d1f7e9c28): T01 archived on main, and a filing onto `staging` meanwhile amending T02's line, the next
+// one, so the merge of main back meets the tick's removal of T01's open line beside the filing's change.
 
 use std::fmt::Write as _;
 
@@ -43,8 +43,8 @@ fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
-/// The filing onto `staging` meanwhile adds tasks enough to roll tasks.md over (`make task-add`'s boxes filed by `make
-/// file-staged`), moving T01's still open block into a part - the T472 shape, whose open line stood in `tasks/05` beside its archive.
+// The filing onto `staging` meanwhile adds tasks enough to roll tasks.md over (`make task-add`'s boxes filed by `make
+// file-staged`), moving T01's still open block into a part - the T472 shape, whose open line stood in `tasks/05` beside its archive.
 #[test]
 fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
     let w = World::new("flow-merge-back-rolled");

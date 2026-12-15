@@ -1,5 +1,5 @@
-//! What the task gate's tests share: a repository holding a feature whose every task answers its approach block, an `origin/main`,
-//! the guard census kept off the live log; and the crate's own helpers.
+// What the task gate's tests share: a repository holding a feature whose every task answers its approach block, an `origin/main`,
+// the guard census kept off the live log; and the crate's own helpers.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ pub(crate) const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affe
 pub(crate) const TASKS: &str = "# Tasks\n\n- [ ] T01 the first\n      research: rendering\n      verify: old\n- [ ] T02 the second\n- [ ] T03 physical\n      research: physical\n      - [ ] research pass\n- [x] T09 done\n";
 pub(crate) const REASON: &str = "a test of the task gate";
 
-/// The guard census of these tests, never the live one: one directory for the process (the plan crate's `quiet_census`).
+// The guard census of these tests, never the live one: one directory for the process (the plan crate's `quiet_census`).
 pub(crate) fn quiet_census() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
@@ -25,7 +25,7 @@ pub(crate) fn quiet_census() -> PathBuf {
     .clone()
 }
 
-/// A plan answering part A for each of `tasks`, as the checklist the fixture writes asks.
+// A plan answering part A for each of `tasks`, as the checklist the fixture writes asks.
 pub(crate) fn plan(tasks: &[&str]) -> String {
     tasks.iter().fold(String::new(), |mut all, t| {
         let _ = write!(
@@ -36,8 +36,8 @@ pub(crate) fn plan(tasks: &[&str]) -> String {
     })
 }
 
-/// A repository at its first commit, `origin/main` a bare clone's, with `specs/9001-x` (spec, tasks, a plan answering every task),
-/// the approach checklist and `dev/`.
+// A repository at its first commit, `origin/main` a bare clone's, with `specs/9001-x` (spec, tasks, a plan answering every task),
+// the approach checklist and `dev/`.
 pub(crate) fn repo(tag: &str) -> TempDir {
     quiet_census();
     let dir = scratch(&format!("task-{tag}"));
@@ -88,7 +88,7 @@ pub(crate) fn repo(tag: &str) -> TempDir {
     dir
 }
 
-/// The clone record of `root` with the review tier `tier` (461 T173), uncommitted where the fixture is already committed.
+// The clone record of `root` with the review tier `tier` (461 T173), uncommitted where the fixture is already committed.
 pub(crate) fn at_tier(root: &Path, tier: &str) {
     put(
         root,
@@ -97,12 +97,12 @@ pub(crate) fn at_tier(root: &Path, tier: &str) {
     );
 }
 
-/// The repository of a [`repo`] fixture.
+// The repository of a [`repo`] fixture.
 pub(crate) fn root_of(dir: &Path) -> PathBuf {
     dir.join("repo")
 }
 
-/// A tick's ask in the fixture: the plan gate escaped with a reason, the tools the fixture's own.
+// A tick's ask in the fixture: the plan gate escaped with a reason, the tools the fixture's own.
 pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a str) -> Ask<'a> {
     Ask {
         root,
@@ -121,12 +121,12 @@ pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a st
     }
 }
 
-/// No name set: the fixture's own event log, never a session's.
+// No name set: the fixture's own event log, never a session's.
 fn no_env(_: &str) -> Option<String> {
     None
 }
 
-/// An environment of the given names alone.
+// An environment of the given names alone.
 pub(crate) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
     let owned: Vec<(String, String)> = pairs
         .iter()
@@ -199,8 +199,8 @@ fn the_crate_s_helpers_read_as_python_reads() {
     );
 }
 
-/// 463 T96: a git that FAILED - here a repository whose config git cannot read (exit 128, "bad config line") - is no answer: never
-/// the "" or "." a relative path is built from. Only git's own "not a git repository" (or a directory gone) is no repository.
+// 463 T96: a git that FAILED - here a repository whose config git cannot read (exit 128, "bad config line") - is no answer: never
+// the "" or "." a relative path is built from. Only git's own "not a git repository" (or a directory gone) is no repository.
 #[test]
 fn a_git_that_fails_is_an_error_never_an_empty_or_dot_path() {
     let dir = scratch("task-git-fails");
@@ -224,7 +224,7 @@ fn a_git_that_fails_is_an_error_never_an_empty_or_dot_path() {
     assert!(refused, "{tick}");
 }
 
-/// The start no test can fail, and a signal's exit, in their words (lane-74's fix-up r118).
+// The start no test can fail, and a signal's exit, in their words (lane-74's fix-up r118).
 #[test]
 fn a_start_that_failed_and_a_signal_s_exit_are_said() {
     let failed: std::io::Result<std::process::Output> = Err(std::io::Error::other("no git"));

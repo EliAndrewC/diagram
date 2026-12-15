@@ -1,5 +1,5 @@
-//! The quiz's agents are defined types (483 T18): each role the step names dispatches a type of `.claude/agents/`, and each type's file
-//! carries the tools and the model its work wants - a reader reads (sonnet), the writer and the grader judge (the session's model).
+// The quiz's agents are defined types (483 T18): each role the step names dispatches a type of `.claude/agents/`, and each type's file
+// carries the tools and the model its work wants - a reader reads (sonnet), the writer and the grader judge (the session's model).
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use super::super::{Reader, GRADER, READER, WRITER};
 use crate::checks::documents::agent_models::frontmatter;
 
-/// The repository the test reads, as the documents checks find it.
+// The repository the test reads, as the documents checks find it.
 fn agents() -> PathBuf {
     PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
         .join("../../../../.claude/agents")
@@ -26,8 +26,8 @@ fn each_reader_role_dispatches_the_reader_type() {
     }
 }
 
-/// A wrong-tools or wrong-model definition is the risk 483 T18 names: a blind reader given Grep or Bash could search the
-/// repository for the key, and a judge pinned to a model would not follow the GM's switch.
+// A wrong-tools or wrong-model definition is the risk 483 T18 names: a blind reader given Grep or Bash could search the
+// repository for the key, and a judge pinned to a model would not follow the GM's switch.
 #[test]
 fn each_quiz_agent_file_names_its_type_its_tools_and_its_model() {
     let want = [

@@ -1,6 +1,6 @@
-//! An agent's reply awaited by its form (468 T33), red first: lane-71's interim stop ("I'll wait for the background task's
-//! completion notification.") is no reply in any form; each form's closing line is; and the agent files that dispatch or reply
-//! name the wait (T33) and the rule against ending a turn on one's own background work (T34).
+// An agent's reply awaited by its form (468 T33), red first: lane-71's interim stop ("I'll wait for the background task's
+// completion notification.") is no reply in any form; each form's closing line is; and the agent files that dispatch or reply
+// name the wait (T33) and the rule against ending a turn on one's own background work (T34).
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -215,10 +215,10 @@ fn a_reviewer_finishes_its_verdict_in_its_own_turn() {
     }
 }
 
-/// 477 T390: a later round RESUMES the round-1 spec-amend (`SendMessage`), whose transcript - the launch's `output_file`, a link to
-/// `subagents/agent-<id>.jsonl` - already ends in round 1's `COMMIT:` reply, and the resume's own prompt lands there 0.2 s to
-/// 19.3 s after the send (451 T297's record, 130 resumes). Waited on as before, that stale reply came back at once; given the
-/// reply saved for the previous prompt (`PRIOR`), only a new one is the reply.
+// 477 T390: a later round RESUMES the round-1 spec-amend (`SendMessage`), whose transcript - the launch's `output_file`, a link to
+// `subagents/agent-<id>.jsonl` - already ends in round 1's `COMMIT:` reply, and the resume's own prompt lands there 0.2 s to
+// 19.3 s after the send (451 T297's record, 130 resumes). Waited on as before, that stale reply came back at once; given the
+// reply saved for the previous prompt (`PRIOR`), only a new one is the reply.
 #[test]
 fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
     let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-resumed");
@@ -300,10 +300,10 @@ fn spec_cycle_resumes_its_round_one_spec_amend_and_says_its_fallback() {
     assert!(!fresh, "spec-cycle.md: each round's spec-amend fresh");
 }
 
-/// 477 T407: a builder's plan review (`spec-fidelity` MODE 4) replies `CLEAR` or `BLOCKED`, a form `wait-reply` did not know, so a
-/// builder had no wait that ended on it and slept a fixed timer instead (`timeout 160 tail -f /dev/null`, `sleep 150`, `tail
-/// --pid=$$`): over 151 plan reviews in the builders' transcripts to 2026-12-12, 48 waits outlasted the reply, 4,636 s idle, median
-/// 116 s. `FORM=plan-review` closes on the verdict line and the call ends the moment it lands, the read step's 2 s after it.
+// 477 T407: a builder's plan review (`spec-fidelity` MODE 4) replies `CLEAR` or `BLOCKED`, a form `wait-reply` did not know, so a
+// builder had no wait that ended on it and slept a fixed timer instead (`timeout 160 tail -f /dev/null`, `sleep 150`, `tail
+// --pid=$$`): over 151 plan reviews in the builders' transcripts to 2026-12-12, 48 waits outlasted the reply, 4,636 s idle, median
+// 116 s. `FORM=plan-review` closes on the verdict line and the call ends the moment it lands, the read step's 2 s after it.
 #[test]
 fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
     let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-plan-review");
@@ -346,10 +346,10 @@ fn a_builder_waits_on_its_plan_review_by_its_reply_never_a_fixed_sleep() {
     assert!(sleep, "common.md lost the fixed sleep's refusal (477 T407)");
 }
 
-/// 477 T445: a plan review's final message names its verdict in the middle of a sentence as often as it opens a line with it, and
-/// `FORM=plan-review` saw only the second, so 477 T413's wait ran its full 160 s on "I recorded **CLEAR** for all 4 blocks". Each
-/// wording below is one seen in the reviewers' final messages to 2026-12-13: a bold verdict word anywhere in a line, or the line
-/// `make plan-verdict` prints, quoted. A line that names both words, or one not bold, is still no verdict.
+// 477 T445: a plan review's final message names its verdict in the middle of a sentence as often as it opens a line with it, and
+// `FORM=plan-review` saw only the second, so 477 T413's wait ran its full 160 s on "I recorded **CLEAR** for all 4 blocks". Each
+// wording below is one seen in the reviewers' final messages to 2026-12-13: a bold verdict word anywhere in a line, or the line
+// `make plan-verdict` prints, quoted. A line that names both words, or one not bold, is still no verdict.
 #[test]
 fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
     let form = Form::named("plan-review").expect("plan-review is a form");
@@ -373,9 +373,9 @@ fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
     }
 }
 
-/// 477 T508: on 2026-12-13 486's spec and plan cycles stopped six times on a drafter's open item a reviewer could rule. Its
-/// `FOR REVIEW:` items now go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the reply
-/// is still the one its verdict word closes, and the drafter's report with them is still its form.
+// 477 T508: on 2026-12-13 486's spec and plan cycles stopped six times on a drafter's open item a reviewer could rule. Its
+// `FOR REVIEW:` items now go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the reply
+// is still the one its verdict word closes, and the drafter's report with them is still its form.
 #[test]
 fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     let ruled = "RULED 1: the record's page says 12; FR-003 keeps it.\nNOT RULABLE 2: the GM's words are silent on the rate.";
@@ -405,9 +405,9 @@ fn a_drafters_open_items_go_to_the_reviewer_and_its_rulings_close_no_reply() {
     assert!(!stops, "disputed item stops it (477 T508)");
 }
 
-/// 485 T56: the close-out cycle waits on each agent of a conversion's close-out by its own reply's form - `process-format`'s
-/// count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling, the decision
-/// quiz's report line and a fix round builder's `STATE:` headline - so an interim stop of any of them is no reply.
+// 485 T56: the close-out cycle waits on each agent of a conversion's close-out by its own reply's form - `process-format`'s
+// count line, `process-drift`'s, the claims triage's `TOUCHES`/`NONE` lines, the round arbiter's JSON ruling, the decision
+// quiz's report line and a fix round builder's `STATE:` headline - so an interim stop of any of them is no reply.
 #[test]
 fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     let cases = [
@@ -448,7 +448,7 @@ fn the_close_out_cycle_waits_on_each_of_its_agents_by_its_reply_form() {
     ));
 }
 
-/// 485 T56: the close-out cycle's agent file names each wait it runs, and the quiz agents open their report line as it waits on.
+// 485 T56: the close-out cycle's agent file names each wait it runs, and the quiz agents open their report line as it waits on.
 #[test]
 fn the_close_out_cycle_names_each_wait_and_the_quiz_agents_their_report_line() {
     let text = agent("close-out-cycle.md");

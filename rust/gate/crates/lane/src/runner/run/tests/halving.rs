@@ -1,23 +1,23 @@
-//! THE HALVING end to end (feature 461 T24, plan D6 steps 3 and 5 and its table): a red the gate's record cannot place is halved
-//! over the batch in hand-in order, each green half pushed at once, a red half halved again, the change left last after every other
-//! landed ejected without a run of its own (`inferred`), one ejected after its own one-change red run `red`. n = 4 and n = 6 with the
-//! bad change in each half land the good ones within ceil(log2 n) + 1 further runs; the tripwire by task stays quiet through the
-//! n = 6 halving whose bad change is C and fires when a task left last by one halving is left last again by a later batch's.
+// THE HALVING end to end (feature 461 T24, plan D6 steps 3 and 5 and its table): a red the gate's record cannot place is halved
+// over the batch in hand-in order, each green half pushed at once, a red half halved again, the change left last after every other
+// landed ejected without a run of its own (`inferred`), one ejected after its own one-change red run `red`. n = 4 and n = 6 with the
+// bad change in each half land the good ones within ceil(log2 n) + 1 further runs; the tripwire by task stays quiet through the
+// n = 6 halving whose bad change is C and fires when a task left last by one halving is left last again by a later batch's.
 
 use super::*;
 
-/// A red no change's delta touches (the crate `lib/none`): the record cannot place it, so the batch is halved.
+// A red no change's delta touches (the crate `lib/none`): the record cannot place it, so the batch is halved.
 const UNPLACED: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/none"]}"#,
     "\n"
 );
 
-/// `task`'s landing red from now on, wherever it runs, as a red the record cannot place.
+// `task`'s landing red from now on, wherever it runs, as a red the record cannot place.
 fn bad(w: &World, task: &str) {
     std::fs::write(w.common.join(format!("phase-{task}")), UNPLACED).unwrap();
 }
 
-/// One hand-in a task of `tasks`, each its own file, in that order; their commits.
+// One hand-in a task of `tasks`, each its own file, in that order; their commits.
 fn hand_ins(w: &World, tasks: &[&str]) -> Vec<String> {
     tasks
         .iter()
@@ -25,7 +25,7 @@ fn hand_ins(w: &World, tasks: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// Each `run` line of batch `b`'s set, as its tasks (`shas` and `tasks` side by side), in the order run.
+// Each `run` line of batch `b`'s set, as its tasks (`shas` and `tasks` side by side), in the order run.
 fn sets(w: &World, b: &str, shas: &[String], tasks: &[&str]) -> Vec<String> {
     w.lane()
         .iter()
@@ -45,7 +45,7 @@ fn sets(w: &World, b: &str, shas: &[String], tasks: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// Batch `b`'s `eject` lines: each change's task and `why`.
+// Batch `b`'s `eject` lines: each change's task and `why`.
 fn ejects(w: &World, b: &str, shas: &[String], tasks: &[&str]) -> Vec<(String, String)> {
     w.lane()
         .iter()
@@ -58,12 +58,12 @@ fn ejects(w: &World, b: &str, shas: &[String], tasks: &[&str]) -> Vec<(String, S
         .collect()
 }
 
-/// US4's bound on the runs after the batch's first red run.
+// US4's bound on the runs after the batch's first red run.
 fn bound(n: u32) -> usize {
     (n.next_power_of_two().trailing_zeros() + 1) as usize
 }
 
-/// A batch of `tasks` whose change `culprit` alone is red, run: the sets its runs took and its ejections.
+// A batch of `tasks` whose change `culprit` alone is red, run: the sets its runs took and its ejections.
 fn halved(tag: &str, tasks: &[&str], culprit: &str) -> (World, Vec<String>, Vec<(String, String)>) {
     let w = world(tag);
     let shas = hand_ins(&w, tasks);
@@ -200,14 +200,14 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
     assert_eq!(w.origin_holds("f/T07.txt"), "T07");
 }
 
-/// A red naming the crate `lib/two`, which only the changes with a file under it touch.
+// A red naming the crate `lib/two`, which only the changes with a file under it touch.
 const UNDER_TWO: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
     "\n"
 );
 
-/// Five hand-ins, T02 and T04 under `lib/two/`, the rest elsewhere, and `culprits` red under `lib/two` wherever they run: batch
-/// lane-1 stepped, its sets and its ejections.
+// Five hand-ins, T02 and T04 under `lib/two/`, the rest elsewhere, and `culprits` red under `lib/two` wherever they run: batch
+// lane-1 stepped, its sets and its ejections.
 fn two_of_five(tag: &str, culprits: &[&str]) -> (World, Vec<String>, Vec<(String, String)>) {
     let tasks = ["T01", "T02", "T03", "T04", "T05"];
     let w = world(tag);
@@ -233,8 +233,8 @@ fn two_of_five(tag: &str, culprits: &[&str]) -> (World, Vec<String>, Vec<(String
     (w, runs, out)
 }
 
-/// D6 step 2's narrowing (461 T78): a red naming two of five changes halves over those two alone, the other three riding with the
-/// first half - here the first half (T02) and its riders land green, and T04, left last, is ejected by inference.
+// D6 step 2's narrowing (461 T78): a red naming two of five changes halves over those two alone, the other three riding with the
+// first half - here the first half (T02) and its riders land green, and T04, left last, is ejected by inference.
 #[test]
 fn a_red_naming_two_of_five_changes_halves_over_those_two_the_others_riding() {
     let (w, runs, out) = two_of_five("lane-narrow-second", &["T04"]);
@@ -249,8 +249,8 @@ fn a_red_naming_two_of_five_changes_halves_over_those_two_the_others_riding() {
     assert_eq!(attribute["candidates"].as_array().unwrap().len(), 2);
 }
 
-/// The narrowing's pin rule (461 T78): T02, the first half, red beside its riders is ejected `red` though the run was not its own;
-/// no rider is ejected, pinned or asked about, and they land with T04.
+// The narrowing's pin rule (461 T78): T02, the first half, red beside its riders is ejected `red` though the run was not its own;
+// no rider is ejected, pinned or asked about, and they land with T04.
 #[test]
 fn a_lone_candidate_red_beside_riders_is_ejected_red_and_no_rider_is_pinned() {
     let (w, runs, out) = two_of_five("lane-narrow-first", &["T02"]);
@@ -263,8 +263,8 @@ fn a_lone_candidate_red_beside_riders_is_ejected_red_and_no_rider_is_pinned() {
     assert_eq!(repairs::read(&w.common).len(), 1);
 }
 
-/// A rider red after all (T01, red under `lib/two` though its delta is not): each candidate run beside it is ejected, the cost the
-/// rule accepts, and once the halving is done the riders run again, read afresh, so T01 is found and T03 and T05 land.
+// A rider red after all (T01, red under `lib/two` though its delta is not): each candidate run beside it is ejected, the cost the
+// rule accepts, and once the halving is done the riders run again, read afresh, so T01 is found and T03 and T05 land.
 #[test]
 fn a_red_rider_costs_its_candidates_their_ejection_and_is_read_afresh_after() {
     let (w, runs, out) = two_of_five("lane-narrow-rider", &["T01", "T04"]);

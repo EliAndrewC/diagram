@@ -1,20 +1,20 @@
-//! WHAT A CALL INSIDE A CRATE NAMES (477 T327): the function a call reaches, read as the compiler resolves it, by modules, `use`
-//! declarations and `impl` blocks, never by its bare name alone. By bare names 477 T311's one-line change of `plan`'s `tick_held`
-//! reached 676 of `land`'s 690 tests, 1,027 of `lane`'s and 523 of `task`'s (2026-12-09), through each crate's own like-named
-//! helpers (`run`, `take`, `put`, `of`): a reached `run` anywhere made every bare `run(` of the crate a caller.
-//!
-//! A bare call `x(` names the free function `x` its module sees: one defined in that module, or one a `use` there brings in - by its
-//! name, under an `as`, or by a glob (`use super::*`), followed through the modules it names and their own `use` declarations,
-//! re-exports among them. A path call (`super::x(`, `crate::a::x(`, `a::x(` of a child module or one imported) names the free `x`
-//! its module path sees. A function of an `impl` or `trait` block is called through a type or a receiver alone: a method call
-//! (`.x(`) names every `x` taking `self`, as the receiver's type is not read; a path through a type (`T::x(`) the `x` of the blocks
-//! naming `T` as their type or trait or sharing a block with it (a trait `T` implements, so its default `x` is reached), `Self::x(`
-//! those of the caller's own block's names the same way, and where no block of the crate names `T`
-//! (an alias, a generic, a segment no word as `<T as U>::x(`) every `x` of a block. A path the crate's modules do not hold (another
-//! crate's, `std::`) names none of its functions: another crate's names cross by `Said::reaches`. Label: the algorithmically easier
-//! route - modules, imports and blocks read by lines, no type read; what it can miss is a call through a macro's own path
-//! (`$crate::x`), a free function called as a value (`map(x)`), or a block's function reached through a type alias a block also
-//! names - a `use` inside a function's body is read as its module's, which holds it, so a call it imports is still seen there.
+// WHAT A CALL INSIDE A CRATE NAMES (477 T327): the function a call reaches, read as the compiler resolves it, by modules, `use`
+// declarations and `impl` blocks, never by its bare name alone. By bare names 477 T311's one-line change of `plan`'s `tick_held`
+// reached 676 of `land`'s 690 tests, 1,027 of `lane`'s and 523 of `task`'s (2026-12-09), through each crate's own like-named
+// helpers (`run`, `take`, `put`, `of`): a reached `run` anywhere made every bare `run(` of the crate a caller.
+//
+// A bare call `x(` names the free function `x` its module sees: one defined in that module, or one a `use` there brings in - by its
+// name, under an `as`, or by a glob (`use super::*`), followed through the modules it names and their own `use` declarations,
+// re-exports among them. A path call (`super::x(`, `crate::a::x(`, `a::x(` of a child module or one imported) names the free `x`
+// its module path sees. A function of an `impl` or `trait` block is called through a type or a receiver alone: a method call
+// (`.x(`) names every `x` taking `self`, as the receiver's type is not read; a path through a type (`T::x(`) the `x` of the blocks
+// naming `T` as their type or trait or sharing a block with it (a trait `T` implements, so its default `x` is reached), `Self::x(`
+// those of the caller's own block's names the same way, and where no block of the crate names `T`
+// (an alias, a generic, a segment no word as `<T as U>::x(`) every `x` of a block. A path the crate's modules do not hold (another
+// crate's, `std::`) names none of its functions: another crate's names cross by `Said::reaches`. Label: the algorithmically easier
+// route - modules, imports and blocks read by lines, no type read; what it can miss is a call through a macro's own path
+// (`$crate::x`), a free function called as a value (`map(x)`), or a block's function reached through a type alias a block also
+// names - a `use` inside a function's body is read as its module's, which holds it, so a call it imports is still seen there.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
@@ -23,29 +23,29 @@ use fancy_regex::Regex;
 
 use super::{Call, Source};
 
-/// A function's identity in its crate: its module path and its name.
+// A function's identity in its crate: its module path and its name.
 pub(super) type Id = (String, String);
 
-/// An `impl` block's opening, what follows the word captured.
+// An `impl` block's opening, what follows the word captured.
 static IMPL: LazyLock<Regex> = LazyLock::new(|| super::re(r"^\s*(?:unsafe\s+)?impl\b(.*)"));
 
-/// A `trait` block's opening, its name captured.
+// A `trait` block's opening, its name captured.
 static TRAIT: LazyLock<Regex> =
     LazyLock::new(|| super::re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?trait\s+(\w+)"));
 
-/// A signature's `self` receiver: `self`, `&self`, `&'a mut self`, `mut self` first among its parameters.
+// A signature's `self` receiver: `self`, `&self`, `&'a mut self`, `mut self` first among its parameters.
 static RECEIVER: LazyLock<Regex> =
     LazyLock::new(|| super::re(r"\(\s*(?:&\s*(?:'\w+\s+)?)?(?:mut\s+)?self\b"));
 
-/// An `impl` or `trait` block of a file: its first and last lines, and the names a path calls its functions through - its type's
-/// and its trait's.
+// An `impl` or `trait` block of a file: its first and last lines, and the names a path calls its functions through - its type's
+// and its trait's.
 pub(super) struct Block {
     start: usize,
     end: usize,
     pub(super) names: Vec<String>,
 }
 
-/// A path's last word, as a type names it: `&'a mut a::Foo<T>` is `Foo`.
+// A path's last word, as a type names it: `&'a mut a::Foo<T>` is `Foo`.
 fn type_word(text: &str) -> Option<String> {
     let path = text
         .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == ':' || c == '\''))
@@ -56,7 +56,7 @@ fn type_word(text: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// `text` past its opening generics, where it opens with them (`<T: Fn(u8)> Foo<T>` is ` Foo<T>`).
+// `text` past its opening generics, where it opens with them (`<T: Fn(u8)> Foo<T>` is ` Foo<T>`).
 fn past_generics(text: &str) -> &str {
     let text = text.trim_start();
     if !text.starts_with('<') {
@@ -78,7 +78,7 @@ fn past_generics(text: &str) -> &str {
     ""
 }
 
-/// The `impl` and `trait` blocks of `source`, each with the names its functions are called through.
+// The `impl` and `trait` blocks of `source`, each with the names its functions are called through.
 pub(super) fn blocks(source: &Source) -> Vec<Block> {
     let code = &source.code;
     let mut found = Vec::new();
@@ -117,8 +117,8 @@ pub(super) fn blocks(source: &Source) -> Vec<Block> {
     found
 }
 
-/// The names a path calls `func` through, where it is a function of an `impl` or `trait` block - the innermost block or function
-/// around it a block - and whether it takes `self`.
+// The names a path calls `func` through, where it is a function of an `impl` or `trait` block - the innermost block or function
+// around it a block - and whether it takes `self`.
 pub(super) fn member(
     source: &Source,
     blocks: &[Block],
@@ -147,23 +147,23 @@ pub(super) fn member(
     ))
 }
 
-/// One name a `use` brings into its module: the path's segments, the last the name brought in or `*` for a glob, and the name it is
-/// seen by there (its own, an `as`'s, or `*`).
+// One name a `use` brings into its module: the path's segments, the last the name brought in or `*` for a glob, and the name it is
+// seen by there (its own, an `as`'s, or `*`).
 struct Import {
     path: Vec<String>,
     seen: String,
 }
 
-/// One function of a block: its identity, its block's names and whether it takes `self`.
+// One function of a block: its identity, its block's names and whether it takes `self`.
 struct Member {
     id: Id,
     names: Vec<String>,
     receiver: bool,
 }
 
-/// A crate's modules, its free functions by name and the modules defining each, its blocks' functions by name, every name a block
-/// is called through with each name it shares a block with (a type's traits, so `T::x(` reaches a trait's default `x`), and each
-/// module's imports.
+// A crate's modules, its free functions by name and the modules defining each, its blocks' functions by name, every name a block
+// is called through with each name it shares a block with (a type's traits, so `T::x(` reaches a trait's default `x`), and each
+// module's imports.
 #[derive(Default)]
 pub(super) struct Scope {
     modules: BTreeSet<String>,
@@ -173,8 +173,8 @@ pub(super) struct Scope {
     imports: BTreeMap<String, Vec<Import>>,
 }
 
-/// The paths of one `use` declaration's text (the `use` to its `;`), each with the name it is seen by: `use a::{b, c as d, e::*}`
-/// is `a::b` as `b`, `a::c` as `d` and `a::e::*` as `*`; `a::{self}` is `a` as `a`; an `as _` brings no name.
+// The paths of one `use` declaration's text (the `use` to its `;`), each with the name it is seen by: `use a::{b, c as d, e::*}`
+// is `a::b` as `b`, `a::c` as `d` and `a::e::*` as `*`; `a::{self}` is `a` as `a`; an `as _` brings no name.
 fn use_paths(text: &str) -> Vec<(Vec<String>, String)> {
     let body = text.split_once("use ").map_or("", |(_, b)| b);
     let body = body.split(';').next().unwrap_or_default();
@@ -202,7 +202,7 @@ fn use_paths(text: &str) -> Vec<(Vec<String>, String)> {
     out
 }
 
-/// One use tree of `tokens` from `i` under `prefix` into `out`; the token after it.
+// One use tree of `tokens` from `i` under `prefix` into `out`; the token after it.
 fn tree(
     tokens: &[String],
     mut i: usize,
@@ -252,20 +252,20 @@ fn tree(
     i
 }
 
-/// `module`'s parent module, the crate's root its own.
+// `module`'s parent module, the crate's root its own.
 fn parent(module: &str) -> String {
     module
         .rsplit_once("::")
         .map_or(String::new(), |(p, _)| p.to_owned())
 }
 
-/// `name` under `module`, the root's names bare.
+// `name` under `module`, the root's names bare.
 fn under(module: &str, name: &str) -> String {
     super::joined(module, name)
 }
 
 impl Scope {
-    /// A module the crate holds: `module` itself (every file's and inline module's, and the root).
+    // A module the crate holds: `module` itself (every file's and inline module's, and the root).
     pub(super) fn module(&mut self, module: &str) {
         let mut at = module.to_owned();
         self.modules.insert(at.clone());
@@ -275,7 +275,7 @@ impl Scope {
         }
     }
 
-    /// A function `name` defined in `module`: a free one, or a block's (`member`, its block's names and whether it takes `self`).
+    // A function `name` defined in `module`: a free one, or a block's (`member`, its block's names and whether it takes `self`).
     pub(super) fn def(&mut self, module: &str, name: &str, member: Option<(Vec<String>, bool)>) {
         self.module(module);
         let Some((names, receiver)) = member else {
@@ -296,8 +296,8 @@ impl Scope {
             });
     }
 
-    /// A block's names, each sharing the block with the others - an empty `impl Trait for T {}` too, as `T::x(` then reaches the
-    /// trait's default `x`.
+    // A block's names, each sharing the block with the others - an empty `impl Trait for T {}` too, as `T::x(` then reaches the
+    // trait's default `x`.
     pub(super) fn block(&mut self, names: &[String]) {
         for name in names {
             self.typed
@@ -307,7 +307,7 @@ impl Scope {
         }
     }
 
-    /// A `use` declaration's text, in `module`.
+    // A `use` declaration's text, in `module`.
     pub(super) fn import(&mut self, module: &str, text: &str) {
         let imports = self.imports.entry(module.to_owned()).or_default();
         imports.extend(
@@ -317,9 +317,9 @@ impl Scope {
         );
     }
 
-    /// The module `segs` names, read from `at` as the compiler reads a path: `crate`, `self` and `super` from the root, `at` and its
-    /// parents; a first word one of `at`'s child modules, or a module a `use` of `at` brings in under that name. None where a segment
-    /// leaves the crate's modules (another crate's path, a type's).
+    // The module `segs` names, read from `at` as the compiler reads a path: `crate`, `self` and `super` from the root, `at` and its
+    // parents; a first word one of `at`'s child modules, or a module a `use` of `at` brings in under that name. None where a segment
+    // leaves the crate's modules (another crate's path, a type's).
     fn base(
         &self,
         at: &str,
@@ -347,7 +347,7 @@ impl Scope {
         Some(path)
     }
 
-    /// The module a `use` of `at` brings in under `word`, where one does.
+    // The module a `use` of `at` brings in under `word`, where one does.
     fn imported_module(
         &self,
         at: &str,
@@ -373,8 +373,8 @@ impl Scope {
         found
     }
 
-    /// The functions `name` seen in `module`: its own, and each a `use` of it brings in, followed to where it is defined; `seen` the
-    /// lookups in flight, so a cycle of globs (`a` and `b` each `use` the other's `*`) ends.
+    // The functions `name` seen in `module`: its own, and each a `use` of it brings in, followed to where it is defined; `seen` the
+    // lookups in flight, so a cycle of globs (`a` and `b` each `use` the other's `*`) ends.
     fn visible(
         &self,
         module: &str,
@@ -408,10 +408,10 @@ impl Scope {
         found
     }
 
-    /// The names in another crate `name` seen in `module` is (477 T337), each with the words of the paths it leaves the crate by: each
-    /// `use` bringing `name` in - by its name, an `as` or a glob, followed through the crate's own modules - from a path that leaves
-    /// the crate through one of `quals`, the words a crate it builds on is named by; the name that path ends in, or `name` itself for a
-    /// glob.
+    // The names in another crate `name` seen in `module` is (477 T337), each with the words of the paths it leaves the crate by: each
+    // `use` bringing `name` in - by its name, an `as` or a glob, followed through the crate's own modules - from a path that leaves
+    // the crate through one of `quals`, the words a crate it builds on is named by; the name that path ends in, or `name` itself for a
+    // glob.
     fn outside(
         &self,
         module: &str,
@@ -452,9 +452,9 @@ impl Scope {
         found
     }
 
-    /// The names in another crate a call written in `module` names through a `use` there (`outside`), each with the words of its
-    /// path: a bare call's own, or the name of a path call whose first segment a `use` brings in from that crate (`use plan as p;`
-    /// then `p::x(`), its segments among the words.
+    // The names in another crate a call written in `module` names through a `use` there (`outside`), each with the words of its
+    // path: a bare call's own, or the name of a path call whose first segment a `use` brings in from that crate (`use plan as p;`
+    // then `p::x(`), its segments among the words.
     pub(super) fn called_outside(
         &self,
         module: &str,
@@ -486,7 +486,7 @@ impl Scope {
         }
     }
 
-    /// The functions of blocks named `name` that `fits` - by its block's names and whether it takes `self`.
+    // The functions of blocks named `name` that `fits` - by its block's names and whether it takes `self`.
     fn members(&self, name: &str, fits: impl Fn(&[String], bool) -> bool) -> BTreeSet<Id> {
         self.members
             .get(name)
@@ -497,7 +497,7 @@ impl Scope {
             .collect()
     }
 
-    /// The functions a call written in `module` reaches, `own` the names of the block its caller is a function of.
+    // The functions a call written in `module` reaches, `own` the names of the block its caller is a function of.
     pub(super) fn callees(
         &self,
         module: &str,

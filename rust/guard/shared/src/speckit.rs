@@ -1,37 +1,37 @@
-//! PROCESS: `LANDING_TAKES_FINISHED_WORK`
-//!
-//! A spec-kit feature's state, what it affects and what holds its landing (feature 330; ported from `scripts/speckit-todo.py` by
-//! feature 449 T118, the round arbiter's `ask:449-T83-scope`: "its Rust callers calling it in-process").
-//!
-//! THE STATE RULE (feature 330 plan D1). A feature is CLOSED when its tasks (`tasks.md` and the ticked ones `make tick` archived in
-//! `tasks-done.md`, feature 449 T142, [`tasks`]) hold at least one task and no open one, or when its
-//! spec's `**Status**:` value begins with one of [`CLOSING`]. Otherwise it is OPEN: FILED (no tasks yet), PLANNED (tasks, none ticked)
-//! or IN PROGRESS (some ticked). A task is a box at column 0 - the form `make tick` writes and `l7r-gate plan` counts; an indented box
-//! is part of its task. `Implemented` closes nothing: features say it while holding open tasks, so only the tasks or a closing word
-//! decide. A checkbox form this does not read leaves the feature OPEN - a parsing miss shows as open work, never as finished work.
-//!
-//! WHAT IT AFFECTS, AND THE STAGE FROM THAT (the GM, 2026-10-10). Every open feature names what it affects in an `**Affects**:` line -
-//! tags from `.specify/affects.json` - and the stage it is owed at is DERIVED: the earliest stage among its tags (*"If something will be
-//! required for both towns and cities, then it is owed at the towns stage"*). An `**Owed at**:` line naming a stage overrides it.
-//!
-//! WHAT HOLDS A LANDING (feature 405 T32, D4; the GM, 2026-10-20: "I do not want each landing to owe a lands open line"). A feature in
-//! progress holds a landing only through the tasks being worked - the started task of the pushing tree (`make task-start`, its own
-//! mark, [`marks`], 451 T254), and another tree's started task only where the push's delta carries its edits ([`touch`]) - while that task is open and the landing does not tick it (`L7R_LAND_TICKS`, the ids `make land` sets, ticks of the feature `SPECIFY_FEATURE` names alone: another feature's task of the same id still holds, 451 T479). A task nobody has started holds
-//! nothing, nor does the GM-review box. NOR DOES IT HOLD A LANDING THAT RULED ITS OWN TASKS READY (feature 451 T101): with builders
-//! rolling (T88) the mark names whichever task started last, so a finished task was refused "held by" a task started after it - T81,
-//! T88 and T93, each CLEAR, at 18:32:27Z on 2026-11-21, the mark moved by hand to land them and back after. `make land` rules each of
-//! its tasks started, its plan section CLEAR and its delta's files its own (`rust/gate/crates/land/src/land/ready.rs`) and names
-//! those it ruled in `L7R_LAND_READY`; the push and the CI merge ask this hold again under that export, so it is asked here, once.
-//! The ruling is the landed feature's alone (`SPECIFY_FEATURE`, exported beside it): another feature's hold stands (451 T432).
-//!
-//! WHY HERE, IN THE GUARD (feature 449 T118): `set_down_hooks` asks whether a status line closes a feature and `feature_approval_hooks`
-//! reads the same status line and boxes at a past revision, and the guard cannot build on the gate's crates; the gate's CI merge
-//! (`ci::features`), the glyph hour (`reviews::glyph`) and `l7r-gate speckit-todo` (the `cohort` crate) build on this one copy (FR-003),
-//! as T117 put the review ledger's lint here.
-//!
-//! The reads keep Python's: a file read as `read_text(errors="replace")` (invalid UTF-8 replaced, `\r\n` and `\r` read as `\n`),
-//! `str.splitlines`, `str.strip` and `re`'s `\s` (`py_text`). A read that raised in the Python is an `Err` carrying the reason, which
-//! the command prints as the traceback did.
+// PROCESS: `LANDING_TAKES_FINISHED_WORK`
+//
+// A spec-kit feature's state, what it affects and what holds its landing (feature 330; ported from `scripts/speckit-todo.py` by
+// feature 449 T118, the round arbiter's `ask:449-T83-scope`: "its Rust callers calling it in-process").
+//
+// THE STATE RULE (feature 330 plan D1). A feature is CLOSED when its tasks (`tasks.md` and the ticked ones `make tick` archived in
+// `tasks-done.md`, feature 449 T142, [`tasks`]) hold at least one task and no open one, or when its
+// spec's `**Status**:` value begins with one of [`CLOSING`]. Otherwise it is OPEN: FILED (no tasks yet), PLANNED (tasks, none ticked)
+// or IN PROGRESS (some ticked). A task is a box at column 0 - the form `make tick` writes and `l7r-gate plan` counts; an indented box
+// is part of its task. `Implemented` closes nothing: features say it while holding open tasks, so only the tasks or a closing word
+// decide. A checkbox form this does not read leaves the feature OPEN - a parsing miss shows as open work, never as finished work.
+//
+// WHAT IT AFFECTS, AND THE STAGE FROM THAT (the GM, 2026-10-10). Every open feature names what it affects in an `**Affects**:` line -
+// tags from `.specify/affects.json` - and the stage it is owed at is DERIVED: the earliest stage among its tags (*"If something will be
+// required for both towns and cities, then it is owed at the towns stage"*). An `**Owed at**:` line naming a stage overrides it.
+//
+// WHAT HOLDS A LANDING (feature 405 T32, D4; the GM, 2026-10-20: "I do not want each landing to owe a lands open line"). A feature in
+// progress holds a landing only through the tasks being worked - the started task of the pushing tree (`make task-start`, its own
+// mark, [`marks`], 451 T254), and another tree's started task only where the push's delta carries its edits ([`touch`]) - while that task is open and the landing does not tick it (`L7R_LAND_TICKS`, the ids `make land` sets, ticks of the feature `SPECIFY_FEATURE` names alone: another feature's task of the same id still holds, 451 T479). A task nobody has started holds
+// nothing, nor does the GM-review box. NOR DOES IT HOLD A LANDING THAT RULED ITS OWN TASKS READY (feature 451 T101): with builders
+// rolling (T88) the mark names whichever task started last, so a finished task was refused "held by" a task started after it - T81,
+// T88 and T93, each CLEAR, at 18:32:27Z on 2026-11-21, the mark moved by hand to land them and back after. `make land` rules each of
+// its tasks started, its plan section CLEAR and its delta's files its own (`rust/gate/crates/land/src/land/ready.rs`) and names
+// those it ruled in `L7R_LAND_READY`; the push and the CI merge ask this hold again under that export, so it is asked here, once.
+// The ruling is the landed feature's alone (`SPECIFY_FEATURE`, exported beside it): another feature's hold stands (451 T432).
+//
+// WHY HERE, IN THE GUARD (feature 449 T118): `set_down_hooks` asks whether a status line closes a feature and `feature_approval_hooks`
+// reads the same status line and boxes at a past revision, and the guard cannot build on the gate's crates; the gate's CI merge
+// (`ci::features`), the glyph hour (`reviews::glyph`) and `l7r-gate speckit-todo` (the `cohort` crate) build on this one copy (FR-003),
+// as T117 put the review ledger's lint here.
+//
+// The reads keep Python's: a file read as `read_text(errors="replace")` (invalid UTF-8 replaced, `\r\n` and `\r` read as `\n`),
+// `str.splitlines`, `str.strip` and `re`'s `\s` (`py_text`). A read that raised in the Python is an `Err` carrying the reason, which
+// the command prints as the traceback did.
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::{LazyLock, OnceLock};
@@ -46,18 +46,18 @@ pub mod marks;
 pub mod tasks;
 pub mod touch;
 
-/// What a `**Status**:` value begins with when a feature is closed without every task ticked (plan D1, D3).
+// What a `**Status**:` value begins with when a feature is closed without every task ticked (plan D1, D3).
 pub const CLOSING: [&str; 3] = ["done", "superseded by", "withdrawn"];
-/// The open states, in the report's order.
+// The open states, in the report's order.
 pub const STATES: [&str; 4] = [
     "filed",
     "planned",
     "in progress",
     "done - GM review pending",
 ];
-/// When an open feature is owed, in the order the work reaches it (the GM, 2026-10-10).
+// When an open feature is owed, in the order the work reaches it (the GM, 2026-10-10).
 pub const STAGES: [&str; 5] = ["now", "village", "town", "provincial city", "capital"];
-/// The tag vocabulary, relative to the repository root.
+// The tag vocabulary, relative to the repository root.
 pub const AFFECTS: &str = ".specify/affects.json";
 
 fn re(pattern: &str) -> Regex {
@@ -68,9 +68,9 @@ fn re(pattern: &str) -> Regex {
     crate::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A task box at column 0.
+// A task box at column 0.
 pub static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x|X)\] "));
-/// The status line, in either bold form.
+// The status line, in either bold form.
 pub static STATUS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\*\*Status\*\*:?\s*(.+)$|^\*\*Status:\*\*\s*(.+)$"));
 static OWED: LazyLock<Regex> =
@@ -82,7 +82,7 @@ static TITLE: LazyLock<Regex> =
 static TASK_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^(\s*)- \[([ xX])\] (\S+)"));
 static OPEN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*- \[ \] (.*)$"));
 
-/// One feature directory's state, tags and stage.
+// One feature directory's state, tags and stage.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Feature {
     pub name: String,
@@ -97,22 +97,22 @@ pub struct Feature {
     pub unknown: Vec<String>,
 }
 
-/// The tags and the stage of each, the aliases, and each later stage's placeholder feature, in the file's order.
+// The tags and the stage of each, the aliases, and each later stage's placeholder feature, in the file's order.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Vocabulary {
-    /// Each tag and its stage (`None` where the file's stage is not a string, which names no stage).
+    // Each tag and its stage (`None` where the file's stage is not a string, which names no stage).
     pub stage: Vec<(String, Option<String>)>,
     pub aliases: Vec<(String, Vec<String>)>,
     pub placeholders: Vec<(String, Value)>,
 }
 
 impl Vocabulary {
-    /// The tag's entry: its name and its stage, where the vocabulary knows it.
+    // The tag's entry: its name and its stage, where the vocabulary knows it.
     fn entry(&self, tag: &str) -> Option<&(String, Option<String>)> {
         self.stage.iter().find(|(t, _)| t == tag)
     }
 
-    /// The placeholder feature of a stage, where the file names one.
+    // The placeholder feature of a stage, where the file names one.
     #[must_use]
     pub fn placeholder(&self, stage: &str) -> Option<&Value> {
         self.placeholders
@@ -122,7 +122,7 @@ impl Vocabulary {
     }
 }
 
-/// `Path(text)` as Python reads it: `.` parts and repeated or trailing slashes dropped, the empty path `.`.
+// `Path(text)` as Python reads it: `.` parts and repeated or trailing slashes dropped, the empty path `.`.
 #[must_use]
 pub fn py_path(text: &str) -> PathBuf {
     let path = Path::new(text);
@@ -137,7 +137,7 @@ pub fn py_path(text: &str) -> PathBuf {
     }
 }
 
-/// `path.parent` as Python reads it: `.` above a relative name, `/` above the root.
+// `path.parent` as Python reads it: `.` above a relative name, `/` above the root.
 #[must_use]
 pub fn py_parent(path: &Path) -> PathBuf {
     match path.parent() {
@@ -147,7 +147,7 @@ pub fn py_parent(path: &Path) -> PathBuf {
     }
 }
 
-/// `path.name`: "" for `.` and `/`.
+// `path.name`: "" for `.` and `/`.
 #[must_use]
 pub fn py_name(path: &Path) -> String {
     path.file_name()
@@ -155,7 +155,7 @@ pub fn py_name(path: &Path) -> String {
         .unwrap_or_default()
 }
 
-/// `str.splitlines()` (Python's line boundaries, the separators `\x0b`, `\x0c`, `\x1c`-`\x1e`, `\x85`, U+2028 and U+2029 among them).
+// `str.splitlines()` (Python's line boundaries, the separators `\x0b`, `\x0c`, `\x1c`-`\x1e`, `\x85`, U+2028 and U+2029 among them).
 #[must_use]
 pub fn splitlines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -180,10 +180,10 @@ pub fn splitlines(text: &str) -> Vec<&str> {
     out
 }
 
-/// A file as `read_text(errors="replace")` reads it: invalid UTF-8 replaced, every `\r\n` and `\r` a `\n`.
-///
-/// # Errors
-/// What the read raised (a missing file, a directory, no permission).
+// A file as `read_text(errors="replace")` reads it: invalid UTF-8 replaced, every `\r\n` and `\r` a `\n`.
+//
+// # Errors
+// What the read raised (a missing file, a directory, no permission).
 pub fn read_text(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(String::from_utf8_lossy(&bytes)
@@ -191,7 +191,7 @@ pub fn read_text(path: &Path) -> Result<String, String> {
         .replace('\r', "\n"))
 }
 
-/// The file's text where it is a file, else "".
+// The file's text where it is a file, else "".
 fn text_if_file(path: &Path) -> Result<String, String> {
     if path.is_file() {
         read_text(path)
@@ -200,7 +200,7 @@ fn text_if_file(path: &Path) -> Result<String, String> {
     }
 }
 
-/// The first capture of a two-form line pattern (`group(1) or group(2)`), or None when the text has no such line.
+// The first capture of a two-form line pattern (`group(1) or group(2)`), or None when the text has no such line.
 fn line_value(pattern: &Regex, text: &str) -> Option<String> {
     let caps = pattern.captures(text).ok().flatten()?;
     let got = caps
@@ -210,10 +210,10 @@ fn line_value(pattern: &Regex, text: &str) -> Option<String> {
     Some(got.map_or_else(String::new, |m| m.as_str().to_owned()))
 }
 
-/// The tags and the stage of each, the aliases and the placeholders, from `.specify/affects.json`; none when the file is absent.
-///
-/// # Errors
-/// What the Python raised: the file unreadable or not JSON, or a tag with no `stage`.
+// The tags and the stage of each, the aliases and the placeholders, from `.specify/affects.json`; none when the file is absent.
+//
+// # Errors
+// What the Python raised: the file unreadable or not JSON, or a tag with no `stage`.
 pub fn vocabulary(root: &Path) -> Result<Vocabulary, String> {
     let path = root.join(AFFECTS);
     if !path.is_file() {
@@ -256,7 +256,7 @@ fn object(value: Option<&Value>) -> impl Iterator<Item = (&String, &Value)> {
     value.and_then(Value::as_object).into_iter().flatten()
 }
 
-/// The known tags an `**Affects**:` line names (aliases expanded, in order, once each) and the unknown ones.
+// The known tags an `**Affects**:` line names (aliases expanded, in order, once each) and the unknown ones.
 #[must_use]
 pub fn affects(text: &str, vocab: &Vocabulary) -> (Vec<String>, Vec<String>) {
     let line = line_value(&AFFECTS_LINE, text).unwrap_or_default();
@@ -284,7 +284,7 @@ pub fn affects(text: &str, vocab: &Vocabulary) -> (Vec<String>, Vec<String>) {
     (known, unknown)
 }
 
-/// The earliest stage among the tags, "" for none.
+// The earliest stage among the tags, "" for none.
 #[must_use]
 pub fn derived_stage(tags: &[String], vocab: &Vocabulary) -> String {
     tags.iter()
@@ -294,7 +294,7 @@ pub fn derived_stage(tags: &[String], vocab: &Vocabulary) -> String {
         .map_or_else(String::new, |i| STAGES[i].to_owned())
 }
 
-/// The stage an overriding `**Owed at**:` line names, or "" when there is none or it names no stage (a reason may follow).
+// The stage an overriding `**Owed at**:` line names, or "" when there is none or it names no stage (a reason may follow).
 #[must_use]
 pub fn owed_at(text: &str) -> String {
     let value = line_value(&OWED, text).map_or_else(String::new, |v| strip(&v).to_lowercase());
@@ -309,23 +309,23 @@ pub fn owed_at(text: &str) -> String {
         .map_or_else(String::new, |st| (*st).to_owned())
 }
 
-/// The status line's value, stripped, or "" where the spec has none.
+// The status line's value, stripped, or "" where the spec has none.
 fn status_of(text: &str) -> String {
     line_value(&STATUS, text).map_or_else(String::new, |s| strip(&s).to_owned())
 }
 
-/// Does a status value open with one of [`CLOSING`]?
+// Does a status value open with one of [`CLOSING`]?
 #[must_use]
 pub fn closes(status: &str) -> bool {
     let lower = status.to_lowercase();
     CLOSING.iter().any(|w| lower.starts_with(w))
 }
 
-/// Is `line` the box of a task closed by `make task-withdraw` (feature 451 T359): ticked, and carrying ` Withdrawn YYYY-MM-DD: ` - the
-/// word a spec's status closes on ([`CLOSING`]), the day and a colon, as that command appends them to the task's line? THE ONE RULE OF
-/// THE FORM: its writer's test holds its line to it, and a reader that must tell a withdrawn task from a landed one asks here (the
-/// plan gate's scope: a withdrawn task decided nothing, so it owes no plan review). The word alone, or with no date, is no
-/// withdrawal: a task's own title may say it (451 T359's quotes `'Withdrawn: <why>'`).
+// Is `line` the box of a task closed by `make task-withdraw` (feature 451 T359): ticked, and carrying ` Withdrawn YYYY-MM-DD: ` - the
+// word a spec's status closes on ([`CLOSING`]), the day and a colon, as that command appends them to the task's line? THE ONE RULE OF
+// THE FORM: its writer's test holds its line to it, and a reader that must tell a withdrawn task from a landed one asks here (the
+// plan gate's scope: a withdrawn task decided nothing, so it owes no plan review). The word alone, or with no date, is no
+// withdrawal: a task's own title may say it (451 T359's quotes `'Withdrawn: <why>'`).
 #[must_use]
 pub fn withdrawn_box(line: &str) -> bool {
     let boxed = line.trim_start();
@@ -343,15 +343,15 @@ pub fn withdrawn_box(line: &str) -> bool {
             .any(|(at, word)| dated(&boxed.as_bytes()[at + word.len()..]))
 }
 
-/// The number before a directory name's first `-`.
+// The number before a directory name's first `-`.
 fn number_of(name: &str) -> &str {
     name.split('-').next().unwrap_or_default()
 }
 
-/// One feature directory's state, tags and stage, from its own files; `vocab` is the tree's.
-///
-/// # Errors
-/// A file that cannot be read.
+// One feature directory's state, tags and stage, from its own files; `vocab` is the tree's.
+//
+// # Errors
+// A file that cannot be read.
 pub fn feature(d: &Path, vocab: &Vocabulary) -> Result<Feature, String> {
     let spec = d.join("spec.md");
     let text = text_if_file(&spec)?;
@@ -389,39 +389,39 @@ pub fn feature(d: &Path, vocab: &Vocabulary) -> Result<Feature, String> {
     })
 }
 
-/// The GM-review box open at column 0 (`- [ ] GM review (make gm-reviewed F=<n>) [lands-open]`, or its bare older form).
+// The GM-review box open at column 0 (`- [ ] GM review (make gm-reviewed F=<n>) [lands-open]`, or its bare older form).
 static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] GM review\b"));
 
-/// Is the GM-review box open in `tasks`? Where it is the one open box and gm-review.jsonl holds no unreviewed row, the feature has
-/// nothing left for the GM and reads closed (477 T04: 385, 413, 431, 450 and 453, every row reviewed or none written, sat under IN
-/// PROGRESS on 2026-12-06). The state rule and the feature-approval guard's reading at a revision both ask it.
+// Is the GM-review box open in `tasks`? Where it is the one open box and gm-review.jsonl holds no unreviewed row, the feature has
+// nothing left for the GM and reads closed (477 T04: 385, 413, 431, 450 and 453, every row reviewed or none written, sat under IN
+// PROGRESS on 2026-12-06). The state rule and the feature-approval guard's reading at a revision both ask it.
 #[must_use]
 pub fn gm_box_open(tasks: &str) -> bool {
     GM_BOX.is_match(tasks).unwrap_or(false)
 }
 
-/// What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the check
-/// raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above this one, so
-/// the gate hands it in once a process ([`ask_close_check`]); a process that hands in none (the guard's) reads the arm as 477 T04 did.
+// What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the check
+// raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above this one, so
+// the gate hands it in once a process ([`ask_close_check`]); a process that hands in none (the guard's) reads the arm as 477 T04 did.
 pub type CloseOwed = fn(&Path) -> Result<Vec<String>, String>;
 
-/// The close check handed in by the gate's entry, asked by the state rule's GM-box arm (477 T07).
+// The close check handed in by the gate's entry, asked by the state rule's GM-box arm (477 T07).
 static CLOSE_OWED: OnceLock<CloseOwed> = OnceLock::new();
 
-/// Hand the state rule its close check (477 T07): the first one handed in holds for the process.
+// Hand the state rule its close check (477 T07): the first one handed in holds for the process.
 pub fn ask_close_check(owed: CloseOwed) {
     let _ = CLOSE_OWED.set(owed);
 }
 
-/// The close check this process was handed, if any: the feature-approval guard's reading at a revision asks it in the gate's process
-/// and the gate's launcher in the guard's (477 T10).
+// The close check this process was handed, if any: the feature-approval guard's reading at a revision asks it in the gate's process
+// and the gate's launcher in the guard's (477 T10).
 #[must_use]
 pub fn close_check() -> Option<CloseOwed> {
     CLOSE_OWED.get().copied()
 }
 
-/// What `d` owes its close check, said as the state's why (`owes 3 implementation-check entries (...)`), or `None` where it passes or
-/// no check was handed in. A check that raises closes nothing: its last line is the why.
+// What `d` owes its close check, said as the state's why (`owes 3 implementation-check entries (...)`), or `None` where it passes or
+// no check was handed in. A check that raises closes nothing: its last line is the why.
 fn owes(d: &Path) -> Option<String> {
     let asked = format!("(l7r-gate close-check specs/{})", py_name(d));
     let reasons = match CLOSE_OWED.get().map_or(Ok(Vec::new()), |f| f(d)) {
@@ -464,7 +464,7 @@ fn owes(d: &Path) -> Option<String> {
     Some(format!("owes {} {asked}", parts.join(", ")))
 }
 
-/// The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
+// The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
 fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), String> {
     // the ticked tasks archived in tasks-done.md count as they did in tasks.md (feature 449 T142): a feature whose every task moved
     // there is closed, not filed
@@ -506,30 +506,30 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
     Ok((state.to_owned(), why, ticked, total))
 }
 
-/// One feature directory's state alone - what the glyph hour and the Python callers ask - as the Python's `feature(d).state` read it:
-/// the vocabulary of the tree two levels above `d` first, which raised where `.specify/affects.json` was broken and so fails here too
-/// (FR-002, the plan review of feature 449 T118, its decision D7); an absent vocabulary reads as none.
-///
-/// # Errors
-/// The vocabulary above `d`, or a file of `d`, that cannot be read.
+// One feature directory's state alone - what the glyph hour and the Python callers ask - as the Python's `feature(d).state` read it:
+// the vocabulary of the tree two levels above `d` first, which raised where `.specify/affects.json` was broken and so fails here too
+// (FR-002, the plan review of feature 449 T118, its decision D7); an absent vocabulary reads as none.
+//
+// # Errors
+// The vocabulary above `d`, or a file of `d`, that cannot be read.
 pub fn state(d: &Path) -> Result<String, String> {
     vocabulary(&py_parent(&py_parent(d)))?;
     state_given_vocabulary(d)
 }
 
-/// The state of `d` where the caller has read the vocabulary already (`feature(d, vocab)`): no vocabulary is read.
-///
-/// # Errors
-/// A file of `d` that cannot be read.
+// The state of `d` where the caller has read the vocabulary already (`feature(d, vocab)`): no vocabulary is read.
+//
+// # Errors
+// A file of `d` that cannot be read.
 pub fn state_given_vocabulary(d: &Path) -> Result<String, String> {
     let text = text_if_file(&d.join("spec.md"))?;
     Ok(state_parts(d, &text)?.0)
 }
 
-/// Does the spec's `**Status**:` line open with one of [`CLOSING`]? Only the line - no task is read.
-///
-/// # Errors
-/// A spec that cannot be read.
+// Does the spec's `**Status**:` line open with one of [`CLOSING`]? Only the line - no task is read.
+//
+// # Errors
+// A spec that cannot be read.
 pub fn closed_by_status(d: &Path) -> Result<bool, String> {
     let spec = d.join("spec.md");
     if !spec.is_file() {
@@ -539,13 +539,13 @@ pub fn closed_by_status(d: &Path) -> Result<bool, String> {
 }
 
 // GUARD_EDIT_OK: feature 470 T153 - the status line's closing word asked of spec text already read
-/// Does the spec text `text`'s `**Status**:` line open with one of [`CLOSING`]? [`closed_by_status`] over text already read (470 T153).
+// Does the spec text `text`'s `**Status**:` line open with one of [`CLOSING`]? [`closed_by_status`] over text already read (470 T153).
 #[must_use]
 pub fn closed_text(text: &str) -> bool {
     closes(&status_of(text))
 }
 
-/// Python's `str()` of a JSON value, and whether it is truthy.
+// Python's `str()` of a JSON value, and whether it is truthy.
 fn py_str(v: &Value) -> (String, bool) {
     match v {
         Value::Null => ("None".to_owned(), false),
@@ -560,10 +560,10 @@ fn py_str(v: &Value) -> (String, bool) {
     }
 }
 
-/// The tree's started task (`make task-start`, this tree's newest mark, [`marks::of_tree`]) when it is this feature's, else "".
-///
-/// # Errors
-/// The mark naming a value that is not an object, which the Python's `.get` raised on, or a legacy mark that cannot be read.
+// The tree's started task (`make task-start`, this tree's newest mark, [`marks::of_tree`]) when it is this feature's, else "".
+//
+// # Errors
+// The mark naming a value that is not an object, which the Python's `.get` raised on, or a legacy mark that cannot be read.
 pub fn active_task(d: &Path) -> Result<String, String> {
     let got = marks::of_tree(d)?;
     if got.is_null() {
@@ -583,11 +583,11 @@ pub fn active_task(d: &Path) -> Result<String, String> {
         .unwrap_or_default())
 }
 
-/// The GM's open review rows for the feature (`gm-review.jsonl`, plan D12): its GM-review box is shown while there is one. A row the GM
-/// has reviewed carries `reviewed`.
-///
-/// # Errors
-/// A file that cannot be read.
+// The GM's open review rows for the feature (`gm-review.jsonl`, plan D12): its GM-review box is shown while there is one. A row the GM
+// has reviewed carries `reviewed`.
+//
+// # Errors
+// A file that cannot be read.
 pub fn gm_rows(d: &Path) -> Result<usize, String> {
     let text = text_if_file(&d.join("gm-review.jsonl"))?;
     Ok(splitlines(&text)
@@ -596,16 +596,16 @@ pub fn gm_rows(d: &Path) -> Result<usize, String> {
         .count())
 }
 
-/// The open boxes that hold the landing: each started task of this feature (a mark of any tree still there, [`marks::all`] but
-/// [`marks::gone`], 451 T437), open, not ticked by
-/// the landing (`L7R_LAND_TICKS`, where `SPECIFY_FEATURE` names this feature, 451 T479) nor ruled ready beside them
-/// (`L7R_LAND_READY`, 451 T101, where `SPECIFY_FEATURE` names this feature, 451 T432, or the ruling names it itself,
-/// `<feature>:<task>`, 461 T101) - this tree's own whatever the delta
-/// carries (feature 405 D4), another tree's only where the push's delta carries its edits ([`touch`], 451 T254); every other open
-/// box holds nothing.
-///
-/// # Errors
-/// A file that cannot be read, or an active-task mark that is not an object.
+// The open boxes that hold the landing: each started task of this feature (a mark of any tree still there, [`marks::all`] but
+// [`marks::gone`], 451 T437), open, not ticked by
+// the landing (`L7R_LAND_TICKS`, where `SPECIFY_FEATURE` names this feature, 451 T479) nor ruled ready beside them
+// (`L7R_LAND_READY`, 451 T101, where `SPECIFY_FEATURE` names this feature, 451 T432, or the ruling names it itself,
+// `<feature>:<task>`, 461 T101) - this tree's own whatever the delta
+// carries (feature 405 D4), another tree's only where the push's delta carries its edits ([`touch`], 451 T254); every other open
+// box holds nothing.
+//
+// # Errors
+// A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding(d: &Path) -> Result<Vec<String>, String> {
     // `shared::env`: a test's own environment, never a landing's export (feature 451 T32)
     holding_for(
@@ -615,22 +615,22 @@ pub fn holding(d: &Path) -> Result<Vec<String>, String> {
     )
 }
 
-/// [`holding`], the landing's tasks handed in rather than read from `L7R_LAND_TICKS`, and taken as THIS feature's: the Rust land asks
-/// it in process of the landed feature's own directory (feature 449 T121), where `land.py` set the variable on the one command it ran,
-/// never in its own environment; another feature's directory is asked with no ticks (451 T479).
-///
-/// # Errors
-/// A file that cannot be read, or an active-task mark that is not an object.
+// [`holding`], the landing's tasks handed in rather than read from `L7R_LAND_TICKS`, and taken as THIS feature's: the Rust land asks
+// it in process of the landed feature's own directory (feature 449 T121), where `land.py` set the variable on the one command it ran,
+// never in its own environment; another feature's directory is asked with no ticks (451 T479).
+//
+// # Errors
+// A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding_with(d: &Path, ticks: &str) -> Result<Vec<String>, String> {
     holding_for(d, ticks, &py_name(d))
 }
 
-/// [`holding`], the landing's `ticks` handed in with the feature `landed` they are ticked in: they exempt this feature's started tasks
-/// only where `landed` names it, so feature 449's landing of T5 leaves feature 451's started T5 holding (451 T479, as T432 scoped the
-/// ready ruling); a landing naming no feature exempts none.
-///
-/// # Errors
-/// A file that cannot be read, or an active-task mark that is not an object.
+// [`holding`], the landing's `ticks` handed in with the feature `landed` they are ticked in: they exempt this feature's started tasks
+// only where `landed` names it, so feature 449's landing of T5 leaves feature 451's started T5 holding (451 T479, as T432 scoped the
+// ready ruling); a landing naming no feature exempts none.
+//
+// # Errors
+// A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, String> {
     let tasks = d.join("tasks.md");
     if !tasks.is_file() {
@@ -749,8 +749,8 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     Ok(out)
 }
 
-/// The open line of `task` in a tasks.md: its own box's title where open, else the first open box nested under its line (a research
-/// pass: the task is not done, feature 330's indented rule); none where neither is open.
+// The open line of `task` in a tasks.md: its own box's title where open, else the first open box nested under its line (a research
+// pass: the task is not done, feature 330's indented rule); none where neither is open.
 fn open_line(text: &str, task: &str) -> Option<String> {
     let lines = splitlines(text);
     for (i, line) in lines.iter().enumerate() {
@@ -778,7 +778,7 @@ fn open_line(text: &str, task: &str) -> Option<String> {
     None
 }
 
-/// The feature directories of `specs`, sorted by name; none where `specs` is not a directory.
+// The feature directories of `specs`, sorted by name; none where `specs` is not a directory.
 #[must_use]
 pub fn feature_dirs(specs: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(specs)
@@ -792,10 +792,10 @@ pub fn feature_dirs(specs: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-/// Every feature directory; a tree with no `specs/` has none (the push runs `--check` in any repository).
-///
-/// # Errors
-/// The vocabulary, or a feature's file, that cannot be read.
+// Every feature directory; a tree with no `specs/` has none (the push runs `--check` in any repository).
+//
+// # Errors
+// The vocabulary, or a feature's file, that cannot be read.
 pub fn features(specs: &Path) -> Result<Vec<Feature>, String> {
     let vocab = vocabulary(&py_parent(specs))?;
     feature_dirs(specs)

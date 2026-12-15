@@ -1,5 +1,5 @@
-//! The transcripts are read once a report (462 T544): each main transcript in one pass, its enqueue rows with the rest, and a transcript
-//! last written before the window's start (less the slack) not at all.
+// The transcripts are read once a report (462 T544): each main transcript in one pass, its enqueue rows with the rest, and a transcript
+// last written before the window's start (less the slack) not at all.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -17,7 +17,7 @@ fn secs(t: SystemTime) -> f64 {
     t.duration_since(UNIX_EPOCH).unwrap().as_secs_f64()
 }
 
-/// A session `s` with an enqueue row and a call in its own transcript, a subagent written now and one last written a day ago.
+// A session `s` with an enqueue row and a call in its own transcript, a subagent written now and one last written a day ago.
 fn fixture(name: &str, now: SystemTime) -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch(name);
     let at = iso(now);

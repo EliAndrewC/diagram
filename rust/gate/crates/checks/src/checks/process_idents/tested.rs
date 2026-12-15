@@ -1,13 +1,13 @@
-//! The test-derived scenario check's bundle part (feature 483 T44; the GM 2026-12-12, 483 request.md, after the pilot's quiz of
-//! 2026-12-12T14-37-41Z left four behaviors its files never stated - a `replace_all` Edit refused, a rewrap passing, a diff then an
-//! apply judged by the diff's paths, the git directory not held against a subagent - each one the guard's tests assert): the
-//! `process-format` bundle lists the tests of the code citing the ident, so the judged rule `tested_behaviors_stated` asks of each
-//! tested behavior whether the card or why.md states it. An ident citing no code, or code with no test found, is told the rule
-//! reads history.md's decided cases instead.
-//!
-//! The tests are found from `refs.json`'s code files (`decision_quiz`'s `citing`: its citations and its rules' files under `rust/`
-//! or `scripts/`): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
-//! and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
+// The test-derived scenario check's bundle part (feature 483 T44; the GM 2026-12-12, 483 request.md, after the pilot's quiz of
+// 2026-12-12T14-37-41Z left four behaviors its files never stated - a `replace_all` Edit refused, a rewrap passing, a diff then an
+// apply judged by the diff's paths, the git directory not held against a subagent - each one the guard's tests assert): the
+// `process-format` bundle lists the tests of the code citing the ident, so the judged rule `tested_behaviors_stated` asks of each
+// tested behavior whether the card or why.md states it. An ident citing no code, or code with no test found, is told the rule
+// reads history.md's decided cases instead.
+//
+// The tests are found from `refs.json`'s code files (`decision_quiz`'s `citing`: its citations and its rules' files under `rust/`
+// or `scripts/`): a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`,
+// and for a guard's file (`rust/guard/src/guards/<guard>`) its suite `tests/hooks/test-<guard>.sh`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -18,17 +18,17 @@ use l7r_gate_core::comment_form;
 
 use super::super::decision_quiz::bundles::citing;
 
-/// The most string literals listed for one test, its first in order: a table of 30 commands is a test's data, not its behaviors.
+// The most string literals listed for one test, its first in order: a table of 30 commands is a test's data, not its behaviors.
 // PROCESS: GUESS
 const MOST_CASES: usize = 16;
-/// The fewest characters a listed literal holds (`"x"`, `"y"` are placeholders) and the most (a fixture's text is no case).
+// The fewest characters a listed literal holds (`"x"`, `"y"` are placeholders) and the most (a fixture's text is no case).
 // PROCESS: GUESS
 const CASE_CHARS: (usize, usize) = (4, 100);
 
-/// The guards' own directory: a file under it has a suite under `tests/hooks/`.
+// The guards' own directory: a file under it has a suite under `tests/hooks/`.
 const GUARDS: &str = "rust/guard/src/guards/";
 
-/// A suite's case line: an optional environment, its check function, the quoted label and the outcome it expects.
+// A suite's case line: an optional environment, its check function, the quoted label and the outcome it expects.
 static CASE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(
         r#"^\s*(?:[A-Z_][A-Z0-9_]*=\S+\s+)*([a-z_]+)\s+"((?:[^"\\]|\\.)*)"\s+(ok|blocked|yes|no|pass|passes|refused)\b"#,
@@ -36,13 +36,13 @@ static CASE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// A suite's numbered section heading.
+// A suite's numbered section heading.
 static SECTION: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r#"^\s*echo\s+"(\d+\.\s[^"]*)""#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// The test files of `code`, each once, in the order found.
+// The test files of `code`, each once, in the order found.
 fn test_files(root: &Path, code: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut add = |rel: String| {
@@ -87,7 +87,7 @@ fn test_files(root: &Path, code: &[String]) -> Vec<String> {
     out
 }
 
-/// Every `.rs` file under `dir`, sorted.
+// Every `.rs` file under `dir`, sorted.
 fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -105,7 +105,7 @@ fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// The string literals of `body` in source form, a raw string's too; a char literal's quote is no string.
+// The string literals of `body` in source form, a raw string's too; a char literal's quote is no string.
 fn literals(body: &str) -> Vec<String> {
     let chars: Vec<char> = body.chars().collect();
     let mut out = Vec::new();
@@ -149,8 +149,8 @@ fn literals(body: &str) -> Vec<String> {
     out
 }
 
-/// Whether a test's literal `lit` reads as a case it asserts on: within [`CASE_CHARS`], holding a letter, and none of a fixture's
-/// marks - a line break, a format template's `{`, a flag's leading `-`, or a path's `/` with no word beside it.
+// Whether a test's literal `lit` reads as a case it asserts on: within [`CASE_CHARS`], holding a letter, and none of a fixture's
+// marks - a line break, a format template's `{`, a flag's leading `-`, or a path's `/` with no word beside it.
 fn case(lit: &str) -> bool {
     (CASE_CHARS.0..=CASE_CHARS.1).contains(&lit.chars().count())
         && lit.chars().any(char::is_alphabetic)
@@ -160,7 +160,7 @@ fn case(lit: &str) -> bool {
         && (!lit.contains('/') || lit.contains(' '))
 }
 
-/// Each `#[test]` of a Rust file's `text`: its name, doc comment, body comments and its cases.
+// Each `#[test]` of a Rust file's `text`: its name, doc comment, body comments and its cases.
 fn rust_tests(rel: &str, text: &str, md: &mut String) {
     let lines: Vec<&str> = text.lines().collect();
     for (at, line) in lines.iter().enumerate() {
@@ -230,7 +230,7 @@ fn rust_tests(rel: &str, text: &str, md: &mut String) {
     }
 }
 
-/// A guard suite's header, its sections and each case with the outcome it expects.
+// A guard suite's header, its sections and each case with the outcome it expects.
 fn suite(rel: &str, text: &str, md: &mut String) {
     let header: Vec<&str> = text
         .lines()
@@ -250,7 +250,7 @@ fn suite(rel: &str, text: &str, md: &mut String) {
     }
 }
 
-/// The bundle's section of the tests of the code citing the ident at `dir`, or why the rule reads its decided cases instead.
+// The bundle's section of the tests of the code citing the ident at `dir`, or why the rule reads its decided cases instead.
 pub(super) fn section(root: &Path, dir: &Path) -> String {
     let mut md = String::from("\n## The tests of the code citing it\n\n");
     let code = citing(dir);

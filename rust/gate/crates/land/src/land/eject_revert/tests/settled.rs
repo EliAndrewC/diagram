@@ -1,5 +1,5 @@
-//! An eject of a change an earlier ejection already reverted (477 T467): settled, never an error - lane-444's runner stopped three
-//! times on "7237f27e26 changes nothing outside the record - nothing to revert", 483 T59 reverted from staging by db397c48e7 (r488).
+// An eject of a change an earlier ejection already reverted (477 T467): settled, never an error - lane-444's runner stopped three
+// times on "7237f27e26 changes nothing outside the record - nothing to revert", 483 T59 reverted from staging by db397c48e7 (r488).
 
 use super::super::{eject, Ejected};
 use super::{events, World, NOW};

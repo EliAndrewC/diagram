@@ -1,6 +1,6 @@
-//! The guards on Claude Code's tool calls (feature 449 phase 1): one process for a hook event, every guard's check in it, their
-//! answers merged by the hook protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). Each guard moves here from its shell
-//! one task at a time (T006-T049); until then the dispatcher holds none.
+// The guards on Claude Code's tool calls (feature 449 phase 1): one process for a hook event, every guard's check in it, their
+// answers merged by the hook protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). Each guard moves here from its shell
+// one task at a time (T006-T049); until then the dispatcher holds none.
 
 pub mod guards;
 // the hook protocol and what every guard reads live in `l7r_shared` (`shared/`, feature 451 T58), so the gate's crates build on it
@@ -11,7 +11,7 @@ pub mod suite_tools;
 
 use protocol::{run, Answer, Event, Guard, Reply};
 
-/// The guards, in their fixed order (plan D2): each moves here from its shell in its own task (T006-T049).
+// The guards, in their fixed order (plan D2): each moves here from its shell in its own task (T006-T049).
 #[must_use]
 pub fn guards() -> Vec<Guard> {
     vec![
@@ -80,9 +80,9 @@ pub fn guards() -> Vec<Guard> {
     ]
 }
 
-/// The command line: `<event>` decides the hook input on `stdin` with every guard; `--only <guard> <event>` with that one guard
-/// (its suite's entry point, plan D4); `--self-check` runs every guard on a fixed input, which a build must pass to be kept as the
-/// last good one (plan D7); `--version`. An input that is not JSON runs no guard and lets the call go on (T012).
+// The command line: `<event>` decides the hook input on `stdin` with every guard; `--only <guard> <event>` with that one guard
+// (its suite's entry point, plan D4); `--self-check` runs every guard on a fixed input, which a build must pass to be kept as the
+// last good one (plan D7); `--version`. An input that is not JSON runs no guard and lets the call go on (T012).
 #[must_use]
 pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
     let say = |stderr: String, code: i32| Reply {
@@ -214,7 +214,7 @@ fn decide(event: &str, stdin: &str, guards: &[Guard]) -> Reply {
     }
 }
 
-/// The guard binary's version, which `l7r-guard --version` prints.
+// The guard binary's version, which `l7r-guard --version` prints.
 #[must_use]
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
@@ -233,7 +233,7 @@ mod tests {
         a.iter().map(|s| (*s).to_owned()).collect()
     }
 
-    /// The idle check's block reaches the command line as exit 2 and its words on stderr (451 T183: asyncRewake wakes the session).
+    // The idle check's block reaches the command line as exit 2 and its words on stderr (451 T183: asyncRewake wakes the session).
     #[test]
     fn the_idle_check_s_block_is_exit_2() {
         let g: [Guard; 0] = [];
@@ -285,7 +285,7 @@ mod tests {
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 
-    /// The guards' fixed order, by name (moved out of the test below when it passed its line limit, 451 T285).
+    // The guards' fixed order, by name (moved out of the test below when it passed its line limit, 451 T285).
     const ORDER: &[&str] = &[
         "pair-hooks",
         "gate-hooks",

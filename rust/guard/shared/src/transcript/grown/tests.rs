@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use super::{folded, forget, kept_at, stamp, Kept};
 
-/// A test's facts: every line, in order.
+// A test's facts: every line, in order.
 #[derive(Clone, Default, Debug, PartialEq)]
 struct Lines(Vec<String>);
 
@@ -36,7 +36,7 @@ fn grow(t: &Path, text: &str) {
     f.write_all(text.as_bytes()).unwrap();
 }
 
-/// The facts and the bytes folded, the kept file at its place under the stamp `v1`, or the error of a transcript that cannot be read.
+// The facts and the bytes folded, the kept file at its place under the stamp `v1`, or the error of a transcript that cannot be read.
 fn fold(t: &Path) -> std::io::Result<(Vec<String>, u64)> {
     let kept = kept_at(t, "test");
     folded(
@@ -61,8 +61,8 @@ fn lines(n: std::ops::Range<usize>) -> String {
     })
 }
 
-/// Each reading folds only the bytes appended since the last, in a process and across processes (its memory forgotten); the facts
-/// are the whole reading's, an empty line passed.
+// Each reading folds only the bytes appended since the last, in a process and across processes (its memory forgotten); the facts
+// are the whole reading's, an empty line passed.
 #[test]
 fn each_reading_folds_only_the_bytes_appended() {
     let (_d, t) = world("append");
@@ -95,7 +95,7 @@ fn each_reading_folds_only_the_bytes_appended() {
     );
 }
 
-/// A last line with no `\n` yet is folded into the answer and never kept: read again until it ends, then kept once.
+// A last line with no `\n` yet is folded into the answer and never kept: read again until it ends, then kept once.
 #[test]
 fn an_unended_line_is_answered_and_folded_again_once_it_ends() {
     let (_d, t) = world("unended");
@@ -113,8 +113,8 @@ fn an_unended_line_is_answered_and_folded_again_once_it_ends() {
     );
 }
 
-/// A rewrite (shorter, its last kept bytes changed, another inode) is folded afresh, as are a torn or foreign kept file; a
-/// transcript with no session directory is kept in memory alone; no transcript is an error.
+// A rewrite (shorter, its last kept bytes changed, another inode) is folded afresh, as are a torn or foreign kept file; a
+// transcript with no session directory is kept in memory alone; no transcript is an error.
 #[test]
 fn a_rewrite_or_a_torn_kept_file_is_folded_afresh() {
     let (d, t) = world("rewrite");

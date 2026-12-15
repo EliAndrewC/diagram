@@ -1,6 +1,6 @@
-//! A LANDING OF SEVERAL FEATURES (461 T101, `groups.rs`): one gate, one claims wait and one push, each feature's rows and hold its
-//! own, none ticked (486 T07) - on the fixture's scratch clone, whose gates, `make` and `sync-with-main.sh` are the stub and whose
-//! commits are real.
+// A LANDING OF SEVERAL FEATURES (461 T101, `groups.rs`): one gate, one claims wait and one push, each feature's rows and hold its
+// own, none ticked (486 T07) - on the fixture's scratch clone, whose gates, `make` and `sync-with-main.sh` are the stub and whose
+// commits are real.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{fx, has, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
 
-/// The fixture with further features beside `449-x`, each holding the same `T1` and `T2`, its plan reviewed CLEAR, on origin/main.
+// The fixture with further features beside `449-x`, each holding the same `T1` and `T2`, its plan reviewed CLEAR, on origin/main.
 fn several(tag: &str, names: &[&str]) -> Fx {
     let fx = fx(tag);
     for name in names {
@@ -28,7 +28,7 @@ fn several(tag: &str, names: &[&str]) -> Fx {
     fx
 }
 
-/// The groups of `pairs`, each a feature's number and its tasks, as `main` forms them.
+// The groups of `pairs`, each a feature's number and its tasks, as `main` forms them.
 fn groups(fx: &Fx, pairs: &[(&str, &[&str])]) -> Vec<Group> {
     let found = pairs
         .iter()
@@ -131,8 +131,8 @@ fn a_hold_on_one_feature_names_its_task_and_its_directory_is_no_other_feature_in
     assert!(!asked.contains("specs/450-y []"), "{asked}");
 }
 
-/// Both features' tasks started in the clone, so each is ready beside a started task (its plan `decided` by the stub, no file of the
-/// delta another task's).
+// Both features' tasks started in the clone, so each is ready beside a started task (its plan `decided` by the stub, no file of the
+// delta another task's).
 fn started(fx: &Fx) {
     let rows = ["449-x", "450-y"].map(|f| {
         format!("{{\"feature\": \"{f}\", \"task\": \"T2\", \"utc\": \"2026-11-21T00:00:00Z\"}}\n")

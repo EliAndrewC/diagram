@@ -1,4 +1,4 @@
-//! The tasks archive over scratch texts and directories (feature 449 T142).
+// The tasks archive over scratch texts and directories (feature 449 T142).
 
 use std::path::Path;
 
@@ -120,7 +120,7 @@ fn the_directory_forms_read_and_write_both_files() {
     assert_eq!(archive(&d).unwrap(), vec!["T3"]);
 }
 
-/// 464 T131: the ids on two task lines, once each; an indented box and a box with no id read as none.
+// 464 T131: the ids on two task lines, once each; an indented box and a box with no id read as none.
 #[test]
 fn taken_names_each_id_on_two_task_lines_once() {
     let text = "- [ ] T126 a\n      research: rendering\n- [x] T2 b\n      - [ ] T126 indented\n- [ ] T126 a\n- [ ] GM review\n- [x] T2 again\n- [ ] T126 third\n- [ ] T12 not T126\n";
@@ -130,7 +130,7 @@ fn taken_names_each_id_on_two_task_lines_once() {
     assert!(taken("- [ ] T1 a\n- [ ] T2 b\n").is_empty());
 }
 
-/// 474 T23: ids of two widths are one id - 463 held both T076 and T76 - named as the later line writes it; a suffix keeps its own.
+// 474 T23: ids of two widths are one id - 463 held both T076 and T76 - named as the later line writes it; a suffix keeps its own.
 #[test]
 fn ids_of_two_widths_are_one() {
     assert_eq!(
@@ -153,8 +153,8 @@ fn git_at(at: &Path, args: &[&str]) {
     assert!(out.status.success(), "git {args:?}");
 }
 
-/// 472 T08: a rev's tasks read whole - its archive's parts in the index's order (a part's header line dropped), then the flat
-/// tail, then nothing for a part the index names that the rev lacks - and "" for a missing rev, key or a key two directories match.
+// 472 T08: a rev's tasks read whole - its archive's parts in the index's order (a part's header line dropped), then the flat
+// tail, then nothing for a part the index names that the rev lacks - and "" for a missing rev, key or a key two directories match.
 #[test]
 fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     let tmp = TempDir::new("guard-speckit-all-text-at");
@@ -281,8 +281,8 @@ fn parse_batch_keeps_blobs_skips_missing_and_stops_where_the_reply_is_cut_short(
     assert!(none.is_empty());
 }
 
-/// 477 T22: the archived tasks at a rev - its archive's parts in the index's order (a part's header line dropped), then the flat
-/// tail - read from the rev, never the working tree; "" where the rev holds none.
+// 477 T22: the archived tasks at a rev - its archive's parts in the index's order (a part's header line dropped), then the flat
+// tail - read from the rev, never the working tree; "" where the rev holds none.
 #[test]
 fn done_text_at_reads_the_revs_parts_then_its_tail() {
     let tmp = TempDir::new("guard-speckit-done-text-at");
@@ -329,14 +329,14 @@ fn done_text_at_reads_the_revs_parts_then_its_tail() {
     assert_eq!(done_text_at(&root, "HEAD", "specs/10-none"), "");
 }
 
-/// A tasks.md rolled over into one part (477 T330), its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.
+// A tasks.md rolled over into one part (477 T330), its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.
 const ROLLED: &str = "# Tasks - feature 9\n\n## Tasks\n\n<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->\n- `tasks/01-t1-to-t2.md`\n<!-- the open tasks' parts end here: a task below it was filed since the last split -->\n\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
 const PART: &str = "<!-- Part 1 of specs/9-scratch/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n";
 const WHOLE: &str = "# Tasks - feature 9\n\n## Tasks\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
 
-/// RED FIRST (477 T330): the open tasks of a feature whose tasks.md rolled over are read whole, its part in its place - by the
-/// working tree's reader and at a revision - and the tick's archive takes a ticked task out of the part, dropping it once emptied.
-/// Old code: tasks.md alone, T1 and T2 unseen and T1 never archived.
+// RED FIRST (477 T330): the open tasks of a feature whose tasks.md rolled over are read whole, its part in its place - by the
+// working tree's reader and at a revision - and the tick's archive takes a ticked task out of the part, dropping it once emptied.
+// Old code: tasks.md alone, T1 and T2 unseen and T1 never archived.
 #[test]
 fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
     let tmp = TempDir::new("guard-speckit-tasks-rolled");

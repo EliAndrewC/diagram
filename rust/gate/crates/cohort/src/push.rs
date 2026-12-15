@@ -1,8 +1,8 @@
-//! The push's checks (feature 383, 430; feature 449 T067, from `push_checks.py` and `push_gates.py`): what each push gate judges, so a push
-//! whose delta holds none of it skips the gate (a push of records alone took 10.9 s, observed 2026-10-26, method: the push timed gate by
-//! gate), and the push's own checks in order, the first refusal printing the shell's line and ending the run. The rows still in Python
-//! run as their own processes until their tasks port them (`ask:449-T067-scope`); a passing self-test is kept per version of `scripts/`, and a
-//! Rust one per gate binary too (T109).
+// The push's checks (feature 383, 430; feature 449 T067, from `push_checks.py` and `push_gates.py`): what each push gate judges, so a push
+// whose delta holds none of it skips the gate (a push of records alone took 10.9 s, observed 2026-10-26, method: the push timed gate by
+// gate), and the push's own checks in order, the first refusal printing the shell's line and ending the run. The rows still in Python
+// run as their own processes until their tasks port them (`ask:449-T067-scope`); a passing self-test is kept per version of `scripts/`, and a
+// Rust one per gate binary too (T109).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,10 +15,10 @@ use serde_json::{json, Value};
 use crate::plan::{git_line, pretty};
 use crate::Reply;
 
-/// Each run of a gate's skip is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// Each run of a gate's skip is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "push_gates";
 
-/// What each gate judges, read off the gate's own constants and pinned by `test_push_gates.py`.
+// What each gate judges, read off the gate's own constants and pinned by `test_push_gates.py`.
 #[must_use]
 pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
     match gate {
@@ -62,8 +62,8 @@ fn split(text: &str) -> impl Iterator<Item = String> + '_ {
     text.split_whitespace().map(str::to_owned)
 }
 
-/// (the merge base, every path the delta holds, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
-/// the base is the one it names (`l7r_gate_core::delta_base`, 461 T34), so the work applied on it is judged, not every staged batch.
+// (the merge base, every path the delta holds, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
+// the base is the one it names (`l7r_gate_core::delta_base`, 461 T34), so the work applied on it is judged, not every staged batch.
 fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
     let base = l7r_gate_core::delta_base::named(root)
         .unwrap_or_else(|| git_line(root, &["merge-base", "HEAD", "origin/main"]));
@@ -83,7 +83,7 @@ fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
     Some((base, paths, dirty))
 }
 
-/// The paths of `paths` under one of `prefixes`.
+// The paths of `paths` under one of `prefixes`.
 #[must_use]
 pub fn judged(prefixes: &[&str], paths: &[String]) -> Vec<String> {
     paths
@@ -116,7 +116,7 @@ fn store(root: &Path) -> PathBuf {
     root.join(common).join("push-gates")
 }
 
-/// Why the gate need not run, or "".
+// Why the gate need not run, or "".
 fn skip(root: &Path, gate: &str, prefixes: &[&str], what: &str) -> String {
     let Some((base, paths, dirty)) = delta(root) else {
         return String::new();
@@ -150,7 +150,7 @@ fn record_pass(root: &Path, gate: &str, prefixes: &[&str]) {
     }
 }
 
-/// `l7r-gate push-gate skip|pass <gate>`.
+// `l7r-gate push-gate skip|pass <gate>`.
 pub fn gate_cli(args: &[String], root: &Path) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let usage = || {
@@ -197,17 +197,17 @@ pub fn gate_cli(args: &[String], root: &Path) -> Reply {
     reply
 }
 
-/// What runs a row.
+// What runs a row.
 #[derive(Clone, Copy)]
 enum Tool {
-    /// `l7r-gate <args>`.
+    // `l7r-gate <args>`.
     Gate,
-    /// A check asked in process, given the clone (`make-docs`, feature 449 T135, where it ran `scripts/make-docs.py`); its arguments
-    /// are its command form, which make's timing runs.
+    // A check asked in process, given the clone (`make-docs`, feature 449 T135, where it ran `scripts/make-docs.py`); its arguments
+    // are its command form, which make's timing runs.
     InProcess(fn(&Path) -> Reply),
 }
 
-/// A row of the push: its name, what runs it, its arguments (`{root}` is the clone), the refusal, is it a self-test, what it needs.
+// A row of the push: its name, what runs it, its arguments (`{root}` is the clone), the refusal, is it a self-test, what it needs.
 struct Row(
     &'static str,
     Tool,
@@ -249,8 +249,8 @@ const CHECKS: [Row; 29] = [
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),
 ];
 
-/// The record's build check and the glossary's, in process (feature 449 T148, phase 4's S5): `memo_check.py record|glossary` ran each as a
-/// Python process; the research crate's checks now, each run recorded in the usage log under `memo_check`'s name as before.
+// The record's build check and the glossary's, in process (feature 449 T148, phase 4's S5): `memo_check.py record|glossary` ran each as a
+// Python process; the research crate's checks now, each run recorded in the usage log under `memo_check`'s name as before.
 fn record_check(root: &Path) -> Reply {
     l7r_gate_research::tools::reply(l7r_gate_research::tools::memo::cli(
         &["record".to_owned()],
@@ -271,7 +271,7 @@ fn glossary_check(root: &Path) -> Reply {
 
 const STAMPS: &str = "l7r-cache/selftests.json";
 
-/// A version of `scripts/`: what a kept self-test is kept against, so any change to the Python it could import runs it again.
+// A version of `scripts/`: what a kept self-test is kept against, so any change to the Python it could import runs it again.
 fn scripts_version(tree: &Path) -> String {
     let listed = git_line(tree, &["ls-files", "-s", "--", "scripts"]);
     let changed = git_line(tree, &["diff", "--name-only", "--", "scripts"]);
@@ -282,12 +282,12 @@ fn scripts_version(tree: &Path) -> String {
     sha256::hex(text.as_bytes())
 }
 
-/// THE RUST SELF-TESTS KEPT PER BINARY (feature 449 T109; the GM 2026-11-11): the six ran on every push whether or not the binary had
-/// changed, 0.28 s of a 3.7 s push at load 0.5 and about 0.4 s under the sync-with-main suite's load (2026-11-11). Each tests the binary
-/// on fixtures of its own, but gate-stamp's, which hashed `.py` files through the tree's `codeid.py` until feature 449 T247 (the key
-/// on `scripts/` kept since: a wider key only runs a self-test more often): so a Rust self-test is kept
-/// against the version of `scripts/` and the binary as a file - its path, inode, size and time, which a rebuild writes anew. Hashing
-/// its 15.6 MB took 33 ms, a ninth of what keeping it saves; a binary whose file cannot be read keeps nothing.
+// THE RUST SELF-TESTS KEPT PER BINARY (feature 449 T109; the GM 2026-11-11): the six ran on every push whether or not the binary had
+// changed, 0.28 s of a 3.7 s push at load 0.5 and about 0.4 s under the sync-with-main suite's load (2026-11-11). Each tests the binary
+// on fixtures of its own, but gate-stamp's, which hashed `.py` files through the tree's `codeid.py` until feature 449 T247 (the key
+// on `scripts/` kept since: a wider key only runs a self-test more often): so a Rust self-test is kept
+// against the version of `scripts/` and the binary as a file - its path, inode, size and time, which a rebuild writes anew. Hashing
+// its 15.6 MB took 33 ms, a ninth of what keeping it saves; a binary whose file cannot be read keeps nothing.
 fn binary_id(path: &Path) -> Option<String> {
     let meta = std::fs::metadata(path).ok()?;
     let at = meta
@@ -319,15 +319,15 @@ fn holds(root: &Path, needs: &str) -> bool {
     }
 }
 
-/// Where the tools are, for this run.
+// Where the tools are, for this run.
 struct Tools {
     tree: PathBuf,
     off: bool,
-    /// The gate binary the Rust self-tests run, this process's own: what a passed one is kept against (T109).
+    // The gate binary the Rust self-tests run, this process's own: what a passed one is kept against (T109).
     binary: Option<PathBuf>,
 }
 
-/// A row's command, in the clone.
+// A row's command, in the clone.
 fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
     let root_text = root.display().to_string();
     let args: Vec<String> = row
@@ -341,7 +341,7 @@ fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
     command
 }
 
-/// The push's rows as `make`'s timing reads them: the one-process run, then each row its own process, a row the clone cannot run named with no command; a row the push would skip on this delta is timed all the same, the measure being what the checks cost.
+// The push's rows as `make`'s timing reads them: the one-process run, then each row its own process, a row the clone cannot run named with no command; a row the push would skip on this delta is timed all the same, the measure being what the checks cost.
 #[must_use]
 pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     let tools = Tools {
@@ -362,8 +362,8 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     rows
 }
 
-/// Run one row in the clone: its output passes through, but for a self-test's stdout.
-/// Run one row in the clone, its output kept to be shown in the table's order (a self-test's stdout dropped); none where it cannot start.
+// Run one row in the clone: its output passes through, but for a self-test's stdout.
+// Run one row in the clone, its output kept to be shown in the table's order (a self-test's stdout dropped); none where it cannot start.
 fn run_row(tools: &Tools, row: &Row, root: &Path) -> Option<std::process::Output> {
     if let Tool::InProcess(check) = row.1 {
         let said = check(root);
@@ -381,19 +381,19 @@ fn run_row(tools: &Tools, row: &Row, root: &Path) -> Option<std::process::Output
     command.output().ok()
 }
 
-/// The push's run, which ends at its first refusal (the tests' form; the command asks [`run_every`]).
+// The push's run, which ends at its first refusal (the tests' form; the command asks [`run_every`]).
 #[cfg(test)]
 fn run_checks(tools: &Tools, rows: &[Row], root: &Path, skips: &[String]) -> Reply {
     run_every(tools, rows, root, skips, false)
 }
 
-/// The landing's word for every refusal in one run (`push-checks <root> --every`, feature 451 T307 part 2).
+// The landing's word for every refusal in one run (`push-checks <root> --every`, feature 451 T307 part 2).
 const EVERY: &str = "--every";
 
-/// [`run_checks`], and with `every` the run that does not end at its first refusal: each refusing row's line, in the table's order,
-/// its own last lines on it ([`own_lines`], 464 T152).
-/// WHY: `make land`'s first pass asks the push's own table before its gate, so no row is met only at the push, and a landing is told
-/// every refusal together (451 T307: the ledger rows of 2026-11-26 refused a landing once up front and once at the push, after its gate).
+// [`run_checks`], and with `every` the run that does not end at its first refusal: each refusing row's line, in the table's order,
+// its own last lines on it ([`own_lines`], 464 T152).
+// WHY: `make land`'s first pass asks the push's own table before its gate, so no row is met only at the push, and a landing is told
+// every refusal together (451 T307: the ledger rows of 2026-11-26 refused a landing once up front and once at the push, after its gate).
 fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: bool) -> Reply {
     let at = stamps_file(root, tools.off);
     let mut stamps: Value = at
@@ -474,25 +474,25 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
     }
 }
 
-/// The characters of each line of a refusing row's own output kept beside its line under `--every`: its head, where a finding names its
-/// file and line first (a GUESS knob: lane-63's spec-lint path was 41 characters of a 330-character line).
+// The characters of each line of a refusing row's own output kept beside its line under `--every`: its head, where a finding names its
+// file and line first (a GUESS knob: lane-63's spec-lint path was 41 characters of a 330-character line).
 const OWN_LINE: usize = 240;
-/// The first lines of a refusing row's own output kept before its last (summary) line; the rest counted (a GUESS knob).
+// The first lines of a refusing row's own output kept before its last (summary) line; the rest counted (a GUESS knob).
 const OWN_FIRST: usize = 3;
 
-/// A refusing row's own lines, as the landing shows a refusal (`land/cheap.rs`, `kept_lines`): each stripped, the empty and the
-/// "pre-existing" ones dropped, then [`bounded`]. WHY (464 T152): the landing kept ONE 600-character tail over every row's output, so a
-/// later row's lines cut a refusing row's own - lane-43 lost audit-register's item line, which names its file, and read the row as naming
-/// no change; only here is each row's output still its own.
+// A refusing row's own lines, as the landing shows a refusal (`land/cheap.rs`, `kept_lines`): each stripped, the empty and the
+// "pre-existing" ones dropped, then [`bounded`]. WHY (464 T152): the landing kept ONE 600-character tail over every row's output, so a
+// later row's lines cut a refusing row's own - lane-43 lost audit-register's item line, which names its file, and read the row as naming
+// no change; only here is each row's output still its own.
 fn own_lines(out: &std::process::Output) -> String {
     let text =
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
     heads(&text)
 }
 
-/// A refusal's text as the landing shows it: each line trimmed, the empty and the "pre-existing" ones dropped, then [`bounded`] - a
-/// push-checks row's own lines and, since 468 T08 (462 T644), a refusing gate script's output (`land/cheap.rs`, `claims_wait.rs`),
-/// whose 600-character tail cut lane-63's plan-gate.sh line away from its path.
+// A refusal's text as the landing shows it: each line trimmed, the empty and the "pre-existing" ones dropped, then [`bounded`] - a
+// push-checks row's own lines and, since 468 T08 (462 T644), a refusing gate script's output (`land/cheap.rs`, `claims_wait.rs`),
+// whose 600-character tail cut lane-63's plan-gate.sh line away from its path.
 pub fn heads(text: &str) -> String {
     let kept: Vec<&str> = text
         .lines()
@@ -502,10 +502,10 @@ pub fn heads(text: &str) -> String {
     bounded(&kept)
 }
 
-/// A row's lines bounded by their HEADS, never a blind tail: its first [`OWN_FIRST`] lines, a count of the rest, and its last line, each
-/// cut to its first [`OWN_LINE`] characters, joined by " | ". WHY (462 T631): the row's last 300 characters were kept, so where a
-/// finding's line names its file first and its explanation runs on - spec-lint's, lane-63 on 2026-12-01 - the path was cut away and the
-/// lane read the row as naming no change; a check's findings come first and its summary last.
+// A row's lines bounded by their HEADS, never a blind tail: its first [`OWN_FIRST`] lines, a count of the rest, and its last line, each
+// cut to its first [`OWN_LINE`] characters, joined by " | ". WHY (462 T631): the row's last 300 characters were kept, so where a
+// finding's line names its file first and its explanation runs on - spec-lint's, lane-63 on 2026-12-01 - the path was cut away and the
+// lane read the row as naming no change; a check's findings come first and its summary last.
 fn bounded(lines: &[&str]) -> String {
     let head = |l: &str| {
         if l.chars().count() > OWN_LINE {
@@ -549,7 +549,7 @@ fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {
     }
 }
 
-/// `l7r-gate push-checks <root> [--skip <name> ...] [--every] [--list]`.
+// `l7r-gate push-checks <root> [--skip <name> ...] [--every] [--list]`.
 pub fn checks_cli(args: &[String], tree: &Path, off: bool) -> Reply {
     let usage = |text: String| Reply {
         stdout: String::new(),

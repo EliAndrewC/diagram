@@ -11,7 +11,7 @@ fn dir_with(text: Option<&str>) -> TempDir {
     d
 }
 
-/// Each answer is `blocked.domains` / `blocked.host` on the same input (observed 2026-11-16, `CPython` 3.13).
+// Each answer is `blocked.domains` / `blocked.host` on the same input (observed 2026-11-16, `CPython` 3.13).
 #[test]
 fn the_list_is_read_as_the_python_reads_it() {
     let d = dir_with(None);
@@ -108,7 +108,7 @@ fn a_host_is_read_as_urlsplit_reads_it() {
     );
 }
 
-/// A list file that names no `domains` is an empty list, as Python's `data.get("domains", [])` reads it.
+// A list file that names no `domains` is an empty list, as Python's `data.get("domains", [])` reads it.
 #[test]
 fn a_file_naming_no_list_blocks_nothing() {
     assert_eq!(domains(&dir_with(Some("{}"))).unwrap(), Vec::<Rule>::new());

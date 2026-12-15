@@ -1,4 +1,4 @@
-//! The ledger's merge by row (461 T149), on its three sides alone; the carry's and the hand-in's runs of it are `carry/tests/union.rs`.
+// The ledger's merge by row (461 T149), on its three sides alone; the carry's and the hand-in's runs of it are `carry/tests/union.rs`.
 
 use super::merged;
 
@@ -8,7 +8,7 @@ pub(in crate::land) const THEIRS: &str = include_str!("../fixtures/t101-ledger/l
 pub(in crate::land) const RESOLVED: &str =
     include_str!("../fixtures/t101-ledger/ledger.md.resolved");
 
-/// A whole measured row: its subject, its `acted on` cell and its wall cell.
+// A whole measured row: its subject, its `acted on` cell and its wall cell.
 fn row(subject: &str, acted: &str, wall: &str) -> String {
     format!("| 2026-11-28 | message-check | {subject} | PASS | - | nothing | - | {acted} | {wall} | 14k in (10k cached) / 0.6k out |\n")
 }
@@ -96,7 +96,7 @@ fn the_rule_applies_only_to_rows_added_at_a_table_the_clones_text_ends_in() {
     assert_eq!(got.as_deref(), Ok("its words\n| a |\n| w |\n| z |\n"));
 }
 
-/// The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
+// The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
 fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_shared::tempdir::TempDir, [String; 3]) {
     let dir = l7r_shared::tempdir::TempDir::new(tag);
     let files = [("base", b), ("ours", o), ("theirs", t)].map(|(name, text)| {
@@ -113,7 +113,7 @@ fn drive(files: &[String; 3], path: &str) -> l7r_gate_core::Reply {
     super::driver(&args)
 }
 
-/// 65ebf1d46b's shape: both sides appended the same pass in one hunk, beside a row of their own.
+// 65ebf1d46b's shape: both sides appended the same pass in one hunk, beside a row of their own.
 const BOTH: [&str; 3] = [
     "| r0 |\n",
     "| r0 |\n| a | clone |\n| s | both |\n",

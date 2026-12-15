@@ -1,36 +1,36 @@
-//! `make audit`'s count of the plan gate's escapes (`PLAN_REVIEW_OK`) by what the gate held, read from each record's `held` list -
-//! the `{feature, rule, blocks}` rows the plan gate writes where it honors the escape (`bypass_record`, the plan crate) - and never
-//! from its reason.
-//!
-//! WHY (feature 451 T270): the reason is the session's wording, a standing one carried from push to push. 451 T261's builder,
-//! reading reasons, counted 60% of the escapes as unstarted tasks' template stubs; replayed at their commits (2026-11-26, 12
-//! records) the gate held no such stub in any and nothing at all in 7, and T261 was withdrawn on it.
-//!
-//! The classes are the shapes the record has. It names the place (`plan-gate push`, `plan-gate tick <feature>`): the place says
-//! what the gate judged there (451 T84) - at a push the ticked tasks' sections, at a tick the asked task's and those ticked before
-//! it, at both the blocks outside every task's section. A tick's record also names the task asked for (`task`, 474 T12), and the
-//! tick escapes are counted by it; a record written before 474 T12 has none and is counted apart.
+// `make audit`'s count of the plan gate's escapes (`PLAN_REVIEW_OK`) by what the gate held, read from each record's `held` list -
+// the `{feature, rule, blocks}` rows the plan gate writes where it honors the escape (`bypass_record`, the plan crate) - and never
+// from its reason.
+//
+// WHY (feature 451 T270): the reason is the session's wording, a standing one carried from push to push. 451 T261's builder,
+// reading reasons, counted 60% of the escapes as unstarted tasks' template stubs; replayed at their commits (2026-11-26, 12
+// records) the gate held no such stub in any and nothing at all in 7, and T261 was withdrawn on it.
+//
+// The classes are the shapes the record has. It names the place (`plan-gate push`, `plan-gate tick <feature>`): the place says
+// what the gate judged there (451 T84) - at a push the ticked tasks' sections, at a tick the asked task's and those ticked before
+// it, at both the blocks outside every task's section. A tick's record also names the task asked for (`task`, 474 T12), and the
+// tick escapes are counted by it; a record written before 474 T12 has none and is counted apart.
 
 use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-/// What one honored escape's record says the gate held.
+// What one honored escape's record says the gate held.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Class {
-    /// No `held` list: a record written before 451 T262, or a push recorded with no range.
+    // No `held` list: a record written before 451 T262, or a push recorded with no range.
     NotRecorded,
-    /// An empty list: the gate listed no feature.
+    // An empty list: the gate listed no feature.
     Nothing,
-    /// Rows, none with a block: `plan-missing` or `plan-review-missing`, where the gate lists no block.
+    // Rows, none with a block: `plan-missing` or `plan-review-missing`, where the gate lists no block.
     NoBlock,
-    /// A block held at a push.
+    // A block held at a push.
     Push,
-    /// A block held at a tick.
+    // A block held at a tick.
     Tick,
 }
 
-/// Every class, in the order the count prints them.
+// Every class, in the order the count prints them.
 const ALL: [Class; 5] = [
     Class::NotRecorded,
     Class::Nothing,
@@ -51,8 +51,8 @@ impl Class {
     }
 }
 
-/// The class of a bypass record; None for a record of another escape (the plan gate's `decide-defer` among them, which is the
-/// decide lint's `DEFER_FORM_OK` and carries no `held`).
+// The class of a bypass record; None for a record of another escape (the plan gate's `decide-defer` among them, which is the
+// decide lint's `DEFER_FORM_OK` and carries no `held`).
 pub(super) fn class(record: &Value) -> Option<Class> {
     let target = record.get("target").and_then(Value::as_str)?;
     let tick = target.starts_with("plan-gate tick ");
@@ -77,14 +77,14 @@ pub(super) fn class(record: &Value) -> Option<Class> {
     })
 }
 
-/// The task a tick's escape record asked for: `Named` with `<feature> <task>` (the feature from its place), `Unnamed` for a tick's
-/// record with no `task` (written before 474 T12).
+// The task a tick's escape record asked for: `Named` with `<feature> <task>` (the feature from its place), `Unnamed` for a tick's
+// record with no `task` (written before 474 T12).
 enum TickTask {
     Named(String),
     Unnamed,
 }
 
-/// The tick's task of a record, None for a record of no tick.
+// The tick's task of a record, None for a record of no tick.
 fn tick_task(record: &Value) -> Option<TickTask> {
     let feature = record
         .get("target")
@@ -100,8 +100,8 @@ fn tick_task(record: &Value) -> Option<TickTask> {
     )
 }
 
-/// The count's lines over every bypass record: none where no record is a plan-gate escape, else a heading and each class's count,
-/// then the tick escapes by the task asked (474 T12), most first.
+// The count's lines over every bypass record: none where no record is a plan-gate escape, else a heading and each class's count,
+// then the tick escapes by the task asked (474 T12), most first.
 pub(super) fn lines(records: &[Value]) -> Vec<String> {
     let classes: Vec<Class> = records.iter().filter_map(class).collect();
     if classes.is_empty() {

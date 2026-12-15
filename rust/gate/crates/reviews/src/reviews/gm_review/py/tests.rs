@@ -1,4 +1,4 @@
-//! Python's own readings, each against what `CPython` 3.14 answers (the values below are its).
+// Python's own readings, each against what `CPython` 3.14 answers (the values below are its).
 
 use std::path::Path;
 
@@ -154,7 +154,7 @@ fn a_files_bad_bytes_raise_as_pythons_decoder_words_them() {
     );
 }
 
-/// A terminal 80 columns wide, and one that says it has none.
+// A terminal 80 columns wide, and one that says it has none.
 const EIGHTY: fn() -> Option<usize> = || Some(80);
 const ZERO: fn() -> Option<usize> = || Some(0);
 

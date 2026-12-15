@@ -1,4 +1,4 @@
-//! The selection over a fixture tree: each kind of a hook's own source selects its suite, and a source no suite owns selects none.
+// The selection over a fixture tree: each kind of a hook's own source selects its suite, and a source no suite owns selects none.
 
 use std::path::Path;
 

@@ -1,9 +1,9 @@
-//! PROCESS: `ARCHIVE_READ_BEFORE_WEB`
-//!
-//! `archive-first-hooks` (feature 376 FR-006; ported from the shell of the same name and `lib/hm_archive_first.py`, feature 449 T030): THE FIRST
-//! WEBFETCH OF A PAGE THE SOURCE ARCHIVE ALREADY HOLDS IS REFUSED WITH THE ARCHIVED TEXT'S PATH (the GM, 2026-10-10: "search our existing research
-//! findings prior to going out and doing new research"). The same URL fetched again by the same actor passes: the actor has seen the
-//! archived copy and wants the live page.
+// PROCESS: `ARCHIVE_READ_BEFORE_WEB`
+//
+// `archive-first-hooks` (feature 376 FR-006; ported from the shell of the same name and `lib/hm_archive_first.py`, feature 449 T030): THE FIRST
+// WEBFETCH OF A PAGE THE SOURCE ARCHIVE ALREADY HOLDS IS REFUSED WITH THE ARCHIVED TEXT'S PATH (the GM, 2026-10-10: "search our existing research
+// findings prior to going out and doing new research"). The same URL fetched again by the same actor passes: the actor has seen the
+// archived copy and wants the live page.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -17,7 +17,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "archive-first-hooks",
     events: &["PreToolUse"],
@@ -25,9 +25,9 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The archived text's path and its capture date, where the archive holds readable text of `url`.
-/// The store's home is the main checkout, the layout resolver's (463 T014): `/diagram` for today's clone or a tree beside it and for a
-/// tree `/diagram/.worktrees/<role>` alike; where no `.git` stands above `root`, the `.clones/` cut as before.
+// The archived text's path and its capture date, where the archive holds readable text of `url`.
+// The store's home is the main checkout, the layout resolver's (463 T014): `/diagram` for today's clone or a tree beside it and for a
+// tree `/diagram/.worktrees/<role>` alike; where no `.git` stands above `root`, the `.clones/` cut as before.
 pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(String, String)> {
     let mirror = match Layout::of(root) {
         Some(layout) => layout.main_checkout(),
@@ -58,7 +58,7 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         .then(|| (text.to_string_lossy().into_owned(), captured))
 }
 
-/// Has this actor been refused this URL already, so this fetch is the deliberate second? Records it if not.
+// Has this actor been refused this URL already, so this fetch is the deliberate second? Records it if not.
 fn seen_before(state: &Path, actor: &str, url: &str) -> bool {
     let _ = std::fs::create_dir_all(state);
     let name: String = actor

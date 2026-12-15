@@ -1,6 +1,6 @@
-//! WHERE A FREED TREE IS PARKED (461 T216): at the shared tools' good build's commit where the tools are on for the clone, so the
-//! tree's next make matches a kept build (`tools_same`) instead of building its own; at the clone's HEAD otherwise, and where work
-//! the tree holds is in HEAD but not in that commit.
+// WHERE A FREED TREE IS PARKED (461 T216): at the shared tools' good build's commit where the tools are on for the clone, so the
+// tree's next make matches a kept build (`tools_same`) instead of building its own; at the clone's HEAD otherwise, and where work
+// the tree holds is in HEAD but not in that commit.
 
 use std::path::Path;
 

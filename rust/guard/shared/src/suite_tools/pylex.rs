@@ -1,18 +1,18 @@
-//! The three facts `hookdeps.py` asked Python's `ast` for, read without Python (feature 449 T050): which lines hold a docstring, what a file imports, and
-//! the string constants of its code. A lexer rather than a parser: every fact here is decided by tokens and logical lines, and the port was held to the
-//! Python's own answers over the whole repository before that was deleted (`m:t050-deps-differential`).
+// The three facts `hookdeps.py` asked Python's `ast` for, read without Python (feature 449 T050): which lines hold a docstring, what a file imports, and
+// the string constants of its code. A lexer rather than a parser: every fact here is decided by tokens and logical lines, and the port was held to the
+// Python's own answers over the whole repository before that was deleted (`m:t050-deps-differential`).
 
 use std::collections::BTreeSet;
 use std::mem::take;
 
-/// What a Python file says, or None for what `ast.parse` could not read either (an unterminated string, an unbalanced bracket).
+// What a Python file says, or None for what `ast.parse` could not read either (an unterminated string, an unbalanced bracket).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Facts {
-    /// The lines of every docstring (of the module, a function, a class).
+    // The lines of every docstring (of the module, a function, a class).
     pub docstring_lines: BTreeSet<usize>,
-    /// The last part of each module imported, and each name a `from` import takes.
+    // The last part of each module imported, and each name a `from` import takes.
     pub imported: Vec<String>,
-    /// Every string constant of the code, adjacent literals joined, an f-string's literal parts each its own.
+    // Every string constant of the code, adjacent literals joined, an f-string's literal parts each its own.
     pub strings: Vec<String>,
 }
 
@@ -68,7 +68,7 @@ impl Lexer {
         self.text[start..self.at].iter().collect()
     }
 
-    /// The tokens up to the end of the text, or (in an f-string's hole) up to the `}`, `:` or `!` that closes the expression.
+    // The tokens up to the end of the text, or (in an f-string's hole) up to the `}`, `:` or `!` that closes the expression.
     fn tokens(&mut self, in_hole: bool) -> Option<Vec<Tok>> {
         let (mut out, mut depth) = (Vec::<Tok>::new(), 0usize);
         while let Some(c) = self.peek(0) {
@@ -206,7 +206,7 @@ impl Lexer {
         })
     }
 
-    /// An f-string's `{...}`: the strings of its expression, then its conversion and its format spec.
+    // An f-string's `{...}`: the strings of its expression, then its conversion and its format spec.
     fn hole(&mut self) -> Option<()> {
         self.at += 1;
         let toks = self.tokens(true)?;
@@ -230,7 +230,7 @@ impl Lexer {
         (self.bump()? == '}').then_some(())
     }
 
-    /// Each run of adjacent string tokens as its constants.
+    // Each run of adjacent string tokens as its constants.
     fn runs(&mut self, toks: &[Tok]) {
         let (mut current, mut open) = (String::new(), false);
         for t in toks {
@@ -260,7 +260,7 @@ fn name_of(t: Option<&Tok>) -> &str {
     }
 }
 
-/// The token after a `def` or `class` header's colon, for a line that is one.
+// The token after a `def` or `class` header's colon, for a line that is one.
 fn body_of(line: &[Tok]) -> Option<usize> {
     let first = name_of(line.first());
     if !(matches!(first, "def" | "class") || (first == "async" && name_of(line.get(1)) == "def")) {
@@ -343,16 +343,16 @@ fn from_import(rest: &[Tok], out: &mut Vec<String>) {
     }
 }
 
-/// One top-level class that assigns a string `key`, as `ast` reads it (`modal_owed.kinds_in`).
+// One top-level class that assigns a string `key`, as `ast` reads it (`modal_owed.kinds_in`).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct KindClass {
-    /// The class's name.
+    // The class's name.
     pub name: String,
-    /// The value of its first constant `key = ...` assignment.
+    // The value of its first constant `key = ...` assignment.
     pub key: String,
-    /// The line its `class` keyword stands on.
+    // The line its `class` keyword stands on.
     pub line: usize,
-    /// Its docstring, as `ast.get_docstring` cleans it; "" for none.
+    // Its docstring, as `ast.get_docstring` cleans it; "" for none.
     pub doc: String,
 }
 
@@ -381,7 +381,7 @@ fn is_plain_eq(stmt: &[Tok], i: usize) -> bool {
             ))
 }
 
-/// The parts of an assignment split at its depth-zero `=` signs.
+// The parts of an assignment split at its depth-zero `=` signs.
 fn assignment_parts(stmt: &[Tok]) -> Vec<&[Tok]> {
     let (mut parts, mut depth, mut start) = (Vec::new(), 0, 0);
     for (i, t) in stmt.iter().enumerate() {
@@ -399,7 +399,7 @@ fn assignment_parts(stmt: &[Tok]) -> Vec<&[Tok]> {
     parts
 }
 
-/// `toks` without the parentheses that wrap the whole of it (`('p' 'q')`, `(key)`): grouping, not a tuple, to `ast`.
+// `toks` without the parentheses that wrap the whole of it (`('p' 'q')`, `(key)`): grouping, not a tuple, to `ast`.
 fn unwrapped(mut toks: &[Tok]) -> &[Tok] {
     while toks.len() >= 2
         && toks[0].kind == Kind::Op('(')
@@ -423,15 +423,15 @@ fn unwrapped(mut toks: &[Tok]) -> &[Tok] {
     toks
 }
 
-/// A statement's constant value as `ast.Constant` holds it: a string's text, any other constant, or None for anything else.
-/// An `ast.Constant`: a string's text, or any other constant (a number, `None`, bytes).
+// A statement's constant value as `ast.Constant` holds it: a string's text, any other constant, or None for anything else.
+// An `ast.Constant`: a string's text, or any other constant (a number, `None`, bytes).
 #[derive(Debug, PartialEq, Eq)]
 enum Constant {
     Text(String),
     Other,
 }
 
-/// A string token's pieces and flags, or None for any other token.
+// A string token's pieces and flags, or None for any other token.
 fn str_of(t: &Tok) -> Option<(&[String], bool, bool)> {
     match &t.kind {
         Kind::Str {
@@ -472,7 +472,7 @@ fn constant_of(value: &[Tok]) -> Option<Constant> {
     number.then_some(Constant::Other)
 }
 
-/// What a body statement sets `key` to, where it is an `ast.Assign` of a constant to the bare name `key`.
+// What a body statement sets `key` to, where it is an `ast.Assign` of a constant to the bare name `key`.
 fn key_of(stmt: &[Tok]) -> Option<Constant> {
     let parts = assignment_parts(stmt);
     let (value, targets) = parts.split_last()?;
@@ -486,7 +486,7 @@ fn key_of(stmt: &[Tok]) -> Option<Constant> {
     constant_of(value)
 }
 
-/// `inspect.cleandoc`, as `CPython` 3.14 cleans a docstring.
+// `inspect.cleandoc`, as `CPython` 3.14 cleans a docstring.
 fn cleandoc(doc: &str) -> String {
     let mut lines: Vec<Vec<char>> = doc
         .split('\n')
@@ -538,7 +538,7 @@ fn statements(line: &[Tok]) -> Vec<&[Tok]> {
         .collect()
 }
 
-/// A class's body statements: what follows its colon on its own line, else the logical lines one indent in.
+// A class's body statements: what follows its colon on its own line, else the logical lines one indent in.
 fn body_statements<'a>(
     lines: &[&'a [Tok]],
     at: usize,
@@ -562,7 +562,7 @@ fn body_statements<'a>(
         .collect()
 }
 
-/// The classes of `src` that set a string `key` (`modal_owed.kinds_in`), or None where it is no Python a lexer can follow. The same lexer as [`read`], so a class's text is read the way a file's facts are.
+// The classes of `src` that set a string `key` (`modal_owed.kinds_in`), or None where it is no Python a lexer can follow. The same lexer as [`read`], so a class's text is read the way a file's facts are.
 #[must_use]
 pub fn kinds(src: &str) -> Option<Vec<KindClass>> {
     let mut lexer = Lexer {
@@ -609,7 +609,7 @@ pub fn kinds(src: &str) -> Option<Vec<KindClass>> {
     Some(out)
 }
 
-/// The facts of `src`, or None where it is no Python a lexer can follow.
+// The facts of `src`, or None where it is no Python a lexer can follow.
 #[must_use]
 pub fn read(src: &str) -> Option<Facts> {
     let mut lexer = Lexer {

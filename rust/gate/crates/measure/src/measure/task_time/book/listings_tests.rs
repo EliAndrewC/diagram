@@ -1,5 +1,5 @@
-//! 472 T29: the batches' listings read once give every (feature number, task) the batches `Batch::listed` finds, in their order,
-//! each by the name it lists the task by.
+// 472 T29: the batches' listings read once give every (feature number, task) the batches `Batch::listed` finds, in their order,
+// each by the name it lists the task by.
 
 use super::tier::{listings, Batch};
 

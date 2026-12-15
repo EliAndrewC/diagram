@@ -1,12 +1,12 @@
-//! 468 T197: the trailer is the session's model, from `L7R_SESSION_MODEL`, else the session transcript's last assistant turn, else
-//! the plain `Claude` - never a constant model.
+// 468 T197: the trailer is the session's model, from `L7R_SESSION_MODEL`, else the session transcript's last assistant turn, else
+// the plain `Claude` - never a constant model.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use super::of;
 
-/// The trailer `of` writes under the environment `vars`.
+// The trailer `of` writes under the environment `vars`.
 fn under(vars: &[(&str, &str)]) -> String {
     let map: BTreeMap<String, String> = vars
         .iter()
@@ -19,7 +19,7 @@ fn trailer(name: &str) -> String {
     format!("Co-Authored-By: {name} <noreply@anthropic.com>")
 }
 
-/// A transcript of session `id` under the config directory `config`, its lines `lines`.
+// A transcript of session `id` under the config directory `config`, its lines `lines`.
 fn transcript(config: &Path, id: &str, lines: &[serde_json::Value]) {
     let dir = config.join("projects").join("-diagram");
     std::fs::create_dir_all(&dir).unwrap();

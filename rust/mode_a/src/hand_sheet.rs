@@ -1,11 +1,11 @@
-//! What the size table reads of `l7r/diagram/labels/hand_sheet.py` (feature 449 T174): [`start_tags`], one function; the rest of that
-//! module (the hand sheet's caption placer) is the plan's step 3 (S8) and stays Python.
-//!
-//! THE PYTHON IS DELETED: `hand_sheet.py` went with T152, and the lockstep that held this to it with the Python audit (T212); this
-//! module's own tests pin it.
-//!
-//! Research:
-//!     the hand sheet's start tags - NONE: where each element's start tag lies in a sheet's text, deciding nothing about a building
+// What the size table reads of `l7r/diagram/labels/hand_sheet.py` (feature 449 T174): [`start_tags`], one function; the rest of that
+// module (the hand sheet's caption placer) is the plan's step 3 (S8) and stays Python.
+//
+// THE PYTHON IS DELETED: `hand_sheet.py` went with T152, and the lockstep that held this to it with the Python audit (T212); this
+// module's own tests pin it.
+//
+// Research:
+//     the hand sheet's start tags - NONE: where each element's start tag lies in a sheet's text, deciding nothing about a building
 
 use std::sync::LazyLock;
 
@@ -14,13 +14,13 @@ use l7r_gate_research::pyre::py;
 
 use crate::sheet::Offsets;
 
-/// FEATURE 449 T182: the sheet reader's own tokens ([`crate::sheet::TOKENS`]), so a CDATA section's tag-like run is no element, an element
-/// named outside [A-Za-z] is one, and a `>` in a quoted attribute value does not end its tag - each had shifted the index every later
-/// element is paired by.
+// FEATURE 449 T182: the sheet reader's own tokens ([`crate::sheet::TOKENS`]), so a CDATA section's tag-like run is no element, an element
+// named outside [A-Za-z] is one, and a `>` in a quoted attribute value does not end its tag - each had shifted the index every later
+// element is paired by.
 static TAG: LazyLock<Regex> = LazyLock::new(|| py(crate::sheet::TOKENS));
 
-/// Where each element's start tag lies in the source, in document order - the order `ET` iterates in, so a Shape's `at` is its index
-/// here. Comments, declarations and end tags are not elements. Each span is the Python's `m.span()`, in code points.
+// Where each element's start tag lies in the source, in document order - the order `ET` iterates in, so a Shape's `at` is its index
+// here. Comments, declarations and end tags are not elements. Each span is the Python's `m.span()`, in code points.
 #[must_use]
 pub fn start_tags(src: &str) -> Vec<(usize, usize)> {
     let offsets = Offsets::new(src);

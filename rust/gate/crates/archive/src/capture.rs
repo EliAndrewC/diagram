@@ -1,6 +1,6 @@
-//! One capture (`archive.py`'s second part; ported by feature 449 T146): a cited URL's outcome and the files that go in the archive for
-//! it, in the order of plan D2 - the live fetch first; a DEAD page then a Wayback snapshot, then the GM's copy, else `unreachable`; a
-//! REFUSED page the GM's copy first, then a snapshot, else `partial`.
+// One capture (`archive.py`'s second part; ported by feature 449 T146): a cited URL's outcome and the files that go in the archive for
+// it, in the order of plan D2 - the live fetch first; a DEAD page then a Wayback snapshot, then the GM's copy, else `unreachable`; a
+// REFUSED page the GM's copy first, then a snapshot, else `partial`.
 
 use std::path::Path;
 
@@ -10,10 +10,10 @@ use serde_json::{json, Map, Value};
 use crate::fetch::{ext_of, failure, fetch, revision, snapshot_raw, wayback, Client, Fetched};
 use crate::Result;
 
-/// Files by name, in the order the Python's dict kept them.
+// Files by name, in the order the Python's dict kept them.
 pub type Files = Vec<(String, Vec<u8>)>;
 
-/// One URL's outcome and the files that go in the archive for it, by name in the Python's order.
+// One URL's outcome and the files that go in the archive for it, by name in the Python's order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Capture {
     pub outcome: String,
@@ -22,7 +22,7 @@ pub struct Capture {
     pub reason: String,
 }
 
-/// `served.<ext>`, `page.mhtml` where it rendered and `text.txt` where it has text.
+// `served.<ext>`, `page.mhtml` where it rendered and `text.txt` where it has text.
 #[must_use]
 pub fn files_of(got: &Fetched) -> Vec<(String, Vec<u8>)> {
     let mut out = vec![(
@@ -38,7 +38,7 @@ pub fn files_of(got: &Fetched) -> Vec<(String, Vec<u8>)> {
     out
 }
 
-/// The capture's record, its keys in the Python's order.
+// The capture's record, its keys in the Python's order.
 #[must_use]
 pub fn record_of(url: &str, got: &Fetched, origin: &str) -> Map<String, Value> {
     let mut m = Map::new();
@@ -65,17 +65,17 @@ pub fn record_of(url: &str, got: &Fetched, origin: &str) -> Map<String, Value> {
     m
 }
 
-/// `{**a, k: v}`: `a` with `k` set, an existing key keeping its place.
+// `{**a, k: v}`: `a` with `k` set, an existing key keeping its place.
 #[must_use]
 pub fn with(mut a: Map<String, Value>, k: &str, v: Value) -> Map<String, Value> {
     a.insert(k.to_owned(), v);
     a
 }
 
-/// The newest Wayback snapshot of `url` captured, or none where there is none or it will not fetch.
-///
-/// # Errors
-/// As [`fetch`] and [`wayback`].
+// The newest Wayback snapshot of `url` captured, or none where there is none or it will not fetch.
+//
+// # Errors
+// As [`fetch`] and [`wayback`].
 pub fn from_snapshot(
     client: &mut dyn Client,
     url: &str,
@@ -108,10 +108,10 @@ pub fn from_snapshot(
     }))
 }
 
-/// One cited URL captured in the order of plan D2 (see the module).
-///
-/// # Errors
-/// As [`fetch`] and [`wayback`]: a blocked URL, or an answer the Python raised on.
+// One cited URL captured in the order of plan D2 (see the module).
+//
+// # Errors
+// As [`fetch`] and [`wayback`]: a blocked URL, or an answer the Python raised on.
 pub fn capture(
     client: &mut dyn Client,
     url: &str,
@@ -183,7 +183,7 @@ pub fn capture(
         .unwrap_or_else(|| otherwise("unreachable", cached)))
 }
 
-/// `{**a, **b}` of two file lists.
+// `{**a, **b}` of two file lists.
 fn merged(a: Vec<(String, Vec<u8>)>, b: Vec<(String, Vec<u8>)>) -> Vec<(String, Vec<u8>)> {
     let mut out = a;
     for (k, v) in b {
@@ -195,10 +195,10 @@ fn merged(a: Vec<(String, Vec<u8>)>, b: Vec<(String, Vec<u8>)>) -> Vec<(String, 
     out
 }
 
-/// A file past this is stored in parts: GitHub refuses a file past 100 MB, and 95 leaves room.
+// A file past this is stored in parts: GitHub refuses a file past 100 MB, and 95 leaves room.
 pub const PART: usize = 95 * (1 << 20);
 
-/// Files past `part` bytes cut into `<name>.partN`, with each whole file's SHA-256 and part count to join it by.
+// Files past `part` bytes cut into `<name>.partN`, with each whole file's SHA-256 and part count to join it by.
 #[must_use]
 pub fn split_large(files: Files, part: usize) -> (Files, Map<String, Value>) {
     let mut out = Vec::new();

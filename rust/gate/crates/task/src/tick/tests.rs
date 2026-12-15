@@ -1,5 +1,5 @@
-//! `l7r-gate tick` (feature 449 T131): its arguments, the feature found, every refusal path of the command, the closing tick, the archive
-//! and its record, the land's first pass, and `--resolve` for `task-add.py`.
+// `l7r-gate tick` (feature 449 T131): its arguments, the feature found, every refusal path of the command, the closing tick, the archive
+// and its record, the land's first pass, and `--resolve` for `task-add.py`.
 
 use std::path::Path;
 
@@ -257,7 +257,7 @@ fn a_finished_section_is_archived_at_the_tick() {
     );
 }
 
-/// The untracked files under the fixture's feature directory (464 T81: none, after a tick).
+// The untracked files under the fixture's feature directory (464 T81: none, after a tick).
 fn untracked(root: &Path) -> String {
     git(
         root,
@@ -275,8 +275,8 @@ fn untracked(root: &Path) -> String {
     .join("\n")
 }
 
-/// The archive's test's failures, on a repository of their own (feature 449 T167: they read nothing the archive wrote, and the two
-/// together took over FR-008's tenth of a second).
+// The archive's test's failures, on a repository of their own (feature 449 T167: they read nothing the archive wrote, and the two
+// together took over FR-008's tenth of a second).
 #[test]
 fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
     let dir = repo("archive-fails");
@@ -297,8 +297,8 @@ fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
     assert_eq!(locked.code, 1, "{}", locked.stderr);
 }
 
-/// 451 T537: where the feature's records are split, what a tick archives is folded into a new part; a fold that cannot write is said
-/// and the tick done, its task in the flat tail.
+// 451 T537: where the feature's records are split, what a tick archives is folded into a new part; a fold that cannot write is said
+// and the tick done, its task in the flat tail.
 #[test]
 fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     let dir = repo("split");
@@ -479,9 +479,9 @@ fn the_archive_form_moves_the_ticked_tasks_alone() {
     assert!(failed.stderr.starts_with("tick --archive: "));
 }
 
-/// RED FIRST (feature 451 T182): a round-arbiter tooling fix recorded as landing with a task (`make arbiter-fix-done ... LANDING=`)
-/// holds the land's first pass of that task no longer - its pending row (486 T16, plan D8) read done where that tick is - while a landing of
-/// another task, and a plain `make tick`, are still held (observed 2026-11-23: 451 T177's land refused by the fix it carried).
+// RED FIRST (feature 451 T182): a round-arbiter tooling fix recorded as landing with a task (`make arbiter-fix-done ... LANDING=`)
+// holds the land's first pass of that task no longer - its pending row (486 T16, plan D8) read done where that tick is - while a landing of
+// another task, and a plain `make tick`, are still held (observed 2026-11-23: 451 T177's land refused by the fix it carried).
 #[test]
 fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     let dir = repo("checks-fix");
@@ -519,9 +519,9 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     );
 }
 
-/// RED FIRST (451 T307 part 2): a task whose work was built inside another task's reviewed section closes with it - `Built here:`
-/// in the host's section, the host CLEAR and in the landing or ticked, its own section the unfilled stub - and is refused otherwise,
-/// in the first pass (`checks`) as at the tick.
+// RED FIRST (451 T307 part 2): a task whose work was built inside another task's reviewed section closes with it - `Built here:`
+// in the host's section, the host CLEAR and in the landing or ticked, its own section the unfilled stub - and is refused otherwise,
+// in the first pass (`checks`) as at the tick.
 #[test]
 fn a_task_built_inside_another_s_section_closes_with_it() {
     let dir = repo("built-inside");
@@ -605,8 +605,8 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
     assert!(!first(&["T05"])[0].refusal.contains("built inside"));
 }
 
-/// A task built inside a host already archived to plan-done.md, with no plan.md left and no stub of its own: closed, nothing
-/// removed; and a plan.md that cannot be read as text raises the tick (451 T307 part 2, the batch gate's coverage).
+// A task built inside a host already archived to plan-done.md, with no plan.md left and no stub of its own: closed, nothing
+// removed; and a plan.md that cannot be read as text raises the tick (451 T307 part 2, the batch gate's coverage).
 #[test]
 fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     let dir = repo("built-inside-archived");
@@ -676,9 +676,9 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     assert!(raised.stderr.contains("UnicodeDecodeError"));
 }
 
-/// 461 T44: a stub section's two asks - the plan gate's of the task and its Approach block's - are put off at `Section::Closing` (a
-/// build half's hand-in, since 461 T75 the one kind that puts them off), every other ask standing; `Section::Owed`, and the tick
-/// itself, still ask both.
+// 461 T44: a stub section's two asks - the plan gate's of the task and its Approach block's - are put off at `Section::Closing` (a
+// build half's hand-in, since 461 T75 the one kind that puts them off), every other ask standing; `Section::Owed`, and the tick
+// itself, still ask both.
 #[test]
 fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     let dir = repo("section-later");
@@ -750,8 +750,8 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
     assert!(!asks, "{got}");
 }
 
-/// 461 T136, plan D21 step 3's rule (i): a task whose newest hand-in the lane's log reads ejected is not ticked; a later hand-in of
-/// the task (its repair's) answers it.
+// 461 T136, plan D21 step 3's rule (i): a task whose newest hand-in the lane's log reads ejected is not ticked; a later hand-in of
+// the task (its repair's) answers it.
 #[test]
 fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let dir = repo("ejected");
@@ -803,8 +803,8 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
 
-/// 464 T129, finding f71 of lane-41's review: 9001's T03 ejected, its repair handed in under another feature spanning both
-/// (`462 T621,9001:T03`, 464 T111's filing) - the tick of 9001 T03 that repair's landing makes is not refused.
+// 464 T129, finding f71 of lane-41's review: 9001's T03 ejected, its repair handed in under another feature spanning both
+// (`462 T621,9001:T03`, 464 T111's filing) - the tick of 9001 T03 that repair's landing makes is not refused.
 #[test]
 fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
     let dir = repo("ejected-spanning");
@@ -826,7 +826,7 @@ fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
 
-/// 464 T97: an ejected task whose repair `make repair-moot` answered (its change already on main) is ticked with no repair hand-in.
+// 464 T97: an ejected task whose repair `make repair-moot` answered (its change already on main) is ticked with no repair hand-in.
 #[test]
 fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     let dir = repo("ejected-moot");
@@ -844,9 +844,9 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
 
-/// 465 T04: an ejected task answered by an INTEGRATE repair (464 T71 and T130, repair r75: its builder's `done` line names
-/// `repair_of` and its commit, 7a4c2848d7, reached `origin/main`, but an integrate repair hands nothing in to the lane, so no later
-/// hand-in of the task exists) is ticked once that commit is on `origin/main`; while it is not, the tick is still refused.
+// 465 T04: an ejected task answered by an INTEGRATE repair (464 T71 and T130, repair r75: its builder's `done` line names
+// `repair_of` and its commit, 7a4c2848d7, reached `origin/main`, but an integrate repair hands nothing in to the lane, so no later
+// hand-in of the task exists) is ticked once that commit is on `origin/main`; while it is not, the tick is still refused.
 #[test]
 fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
     let dir = repo("ejected-integrate");
@@ -880,9 +880,9 @@ fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
 
-/// 464 T69 (2): while the tiers are live (`hand-in-base` `staged`) a hand `make tick` in a tree with `main` checked out is refused,
-/// naming the filing onto `staging` - the coordinator ticked and committed on main on 2026-11-29 under the tiers, so main and
-/// `staging` diverged in tasks.md; a landing's tick (the lane's) and a tick in a tree detached at `staging`'s tip still tick.
+// 464 T69 (2): while the tiers are live (`hand-in-base` `staged`) a hand `make tick` in a tree with `main` checked out is refused,
+// naming the filing onto `staging` - the coordinator ticked and committed on main on 2026-11-29 under the tiers, so main and
+// `staging` diverged in tasks.md; a landing's tick (the lane's) and a tick in a tree detached at `staging`'s tip still tick.
 #[test]
 fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks() {
     let dir = repo("tick-on-main");
@@ -939,8 +939,8 @@ mod owed;
 mod parts;
 mod procedure;
 
-/// The tick refusal of a task whose line another tasks.md holds (the tier review's f395 on lane-330, 477 T200): the land's snapshot
-/// box asks it of [`pass_ask`] with `tasks_text` set, the feature's own tasks.md lacking the task; a refusal that raises fails it.
+// The tick refusal of a task whose line another tasks.md holds (the tier review's f395 on lane-330, 477 T200): the land's snapshot
+// box asks it of [`pass_ask`] with `tasks_text` set, the feature's own tasks.md lacking the task; a refusal that raises fails it.
 #[test]
 fn a_task_s_refusal_is_asked_of_the_text_given() {
     let dir = repo("refusal-in-text");

@@ -1,5 +1,5 @@
-//! The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both (feature 451 T17, D15). Each test has
-//! a feature of its own, since the guard log the escape is read back from is one directory for the whole test process.
+// The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both (feature 451 T17, D15). Each test has
+// a feature of its own, since the guard log the escape is read back from is one directory for the whole test process.
 
 use std::path::{Path, PathBuf};
 
@@ -16,14 +16,14 @@ fn plan(found: &str) -> String {
     format!("# plan\n\n## T05 the wells\n\n- **Approach**: the wells, by the kitchen.\n\n**Found and left?**\n{found}\n\n**Performance work?** no\n")
 }
 
-/// A feature named `name` holding `found`'s plan and the fixture's tasks.
+// A feature named `name` holding `found`'s plan and the fixture's tasks.
 fn at(root: &Path, name: &str, found: &str) -> PathBuf {
     let dir = feature_at(root, Some(&plan(found)), None, name);
     std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
     dir
 }
 
-/// The plan recorded CLEAR, then its block changed, so `make plan-delta` lints it.
+// The plan recorded CLEAR, then its block changed, so `make plan-delta` lints it.
 fn cleared_then_changed(root: &Path, dir: &Path, number: &str) {
     let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
     let src = write_json(root, "w.json", &current(&[], "CLEAR", &text));
@@ -157,8 +157,8 @@ fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
     assert!(decided_under(&plain).is_empty());
 }
 
-/// History (D15): plan-done.md is read by neither `make decide` (its section is plan.md's) nor `make plan-delta`'s lint (plan.md's
-/// changed blocks), so an archived section's old deferral form never holds a landing.
+// History (D15): plan-done.md is read by neither `make decide` (its section is plan.md's) nor `make plan-delta`'s lint (plan.md's
+// changed blocks), so an archived section's old deferral form never holds a landing.
 #[test]
 fn an_archived_section_is_never_judged() {
     let root = repo();
@@ -180,7 +180,7 @@ fn an_archived_section_is_never_judged() {
     );
 }
 
-/// Only the plan gate's own escape records count: a blocked entry of the rule, or another guard's, names no task (feature 451 T17).
+// Only the plan gate's own escape records count: a blocked entry of the rule, or another guard's, names no task (feature 451 T17).
 #[test]
 fn only_an_escaped_record_of_the_plan_gate_counts() {
     let root = repo();

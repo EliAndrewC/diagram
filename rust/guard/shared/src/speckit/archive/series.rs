@@ -1,13 +1,13 @@
-//! A feature's open file rolled over into parts (477 T238 built it for plan.md; 477 T330 made it one series, tasks.md the second):
-//! where the file runs past [`MD_BOUND`], the md-size bar, its oldest units - a plan's task sections ([`super::plan_parts`]), a
-//! tasks.md's task blocks ([`super::tasks_parts`]) - move, whole and in order, to `<dir>/<nn>-<first>-to-<last>.md` beside it, and the
-//! file keeps its head, a list of the parts where the units stood, and its newer units after the list's end mark, where a filing
-//! appends as before. A later run moves the oldest units after the end mark into the next parts. A series may carry a second inside
-//! its file's head ([`Series::head`], 477 T384: the plan's decisions), read back first and rolled where the first leaves the file
-//! past the bar.
-//!
-//! THE FILE IS NEVER CHANGED BY THE CUT: a part holds whole units, each byte as it stood, after one comment line naming it;
-//! [`Series::full_with`] reads the file back byte for byte as it stood unsplit. A unit's own edits are made in the part that holds it.
+// A feature's open file rolled over into parts (477 T238 built it for plan.md; 477 T330 made it one series, tasks.md the second):
+// where the file runs past [`MD_BOUND`], the md-size bar, its oldest units - a plan's task sections ([`super::plan_parts`]), a
+// tasks.md's task blocks ([`super::tasks_parts`]) - move, whole and in order, to `<dir>/<nn>-<first>-to-<last>.md` beside it, and the
+// file keeps its head, a list of the parts where the units stood, and its newer units after the list's end mark, where a filing
+// appends as before. A later run moves the oldest units after the end mark into the next parts. A series may carry a second inside
+// its file's head ([`Series::head`], 477 T384: the plan's decisions), read back first and rolled where the first leaves the file
+// past the bar.
+//
+// THE FILE IS NEVER CHANGED BY THE CUT: a part holds whole units, each byte as it stood, after one comment line naming it;
+// [`Series::full_with`] reads the file back byte for byte as it stood unsplit. A unit's own edits are made in the part that holds it.
 // GUARD_EDIT_OK: 477 T330 plan_parts' roll-over made one series over plan.md and tasks.md, adding no refusal
 
 use std::fmt::Write as _;
@@ -16,50 +16,50 @@ use std::path::{Path, PathBuf};
 use super::{io, report::slug, Read, MD_BOUND};
 use crate::plan_text::leading_tasks;
 
-/// A part's first line opens with this.
+// A part's first line opens with this.
 const PART: &str = "<!-- Part ";
-/// What a split leaves the file at most, its oldest units moved until it stands within: half the bar, so filings and the builders'
-/// sections have room before the next split (a plan stub is about 2,500 bytes, 477's of 2026-12-09).
-/// PROCESS: GUESS
+// What a split leaves the file at most, its oldest units moved until it stands within: half the bar, so filings and the builders'
+// sections have room before the next split (a plan stub is about 2,500 bytes, 477's of 2026-12-09).
+// PROCESS: GUESS
 pub(super) const KEEP: usize = MD_BOUND / 2;
-/// A part's most bytes as written: half the bar, so a builder filling a stub in place (477 T308's and T310's filled sections ran
-/// 3,919 and 3,701 bytes, 2026-12-09) leaves the part within the bar.
-/// PROCESS: GUESS
+// A part's most bytes as written: half the bar, so a builder filling a stub in place (477 T308's and T310's filled sections ran
+// 3,919 and 3,701 bytes, 2026-12-09) leaves the part within the bar.
+// PROCESS: GUESS
 pub(super) const FILL: usize = MD_BOUND / 2;
 
-/// One rolling file of a feature directory and how it rolls over.
+// One rolling file of a feature directory and how it rolls over.
 pub struct Series {
-    /// The file, feature-relative.
+    // The file, feature-relative.
     pub file: &'static str,
-    /// Its parts' directory, feature-relative.
+    // Its parts' directory, feature-relative.
     pub dir: &'static str,
-    /// The line the list of parts opens with, where the moved units stood.
+    // The line the list of parts opens with, where the moved units stood.
     pub mark: &'static str,
-    /// The line the list ends at: the newer units follow it.
+    // The line the list ends at: the newer units follow it.
     pub end: &'static str,
-    /// What a part holds, in its opening line ("its open task sections").
+    // What a part holds, in its opening line ("its open task sections").
     pub holds: &'static str,
-    /// The task that rolls the file over, in a part's opening line.
+    // The task that rolls the file over, in a part's opening line.
     pub task: &'static str,
-    /// The start of each unit in a text from a byte on: each a run moved whole.
+    // The start of each unit in a text from a byte on: each a run moved whole.
     pub cuts: fn(&str, usize) -> Vec<usize>,
-    /// Whether a part's line is one a taken-out unit leaves behind (a part of nothing else is emptied).
+    // Whether a part's line is one a taken-out unit leaves behind (a part of nothing else is emptied).
     pub left: fn(&str) -> bool,
-    /// What a part's file name opens with before its number ("" for the task units; the plan's decisions' `decisions-`, 477 T384).
+    // What a part's file name opens with before its number ("" for the task units; the plan's decisions' `decisions-`, 477 T384).
     pub prefix: &'static str,
-    /// The name a unit gives a part's file name: its leading task id ([`led`]), or its decision's id.
+    // The name a unit gives a part's file name: its leading task id ([`led`]), or its decision's id.
     pub name: fn(&str) -> String,
-    /// A series rolled over inside this file's head, read back before this one's and rolled where this one's units leave the file
-    /// past the bar (477 T384: the plan's head's decisions, `plan_parts::HEAD`); none for a file whose head never rolls.
+    // A series rolled over inside this file's head, read back before this one's and rolled where this one's units leave the file
+    // past the bar (477 T384: the plan's head's decisions, `plan_parts::HEAD`); none for a file whose head never rolls.
     pub head: Option<&'static Series>,
 }
 
-/// Where the line holding `at` ends, past its newline.
+// Where the line holding `at` ends, past its newline.
 fn line_end(text: &str, at: usize) -> usize {
     text[at..].find('\n').map_or(text.len(), |n| at + n + 1)
 }
 
-/// A part's units, its opening comment line and the blank line after it left out.
+// A part's units, its opening comment line and the blank line after it left out.
 pub(super) fn body(part: &str) -> &str {
     if !part.starts_with(PART) {
         return part;
@@ -68,20 +68,20 @@ pub(super) fn body(part: &str) -> &str {
     rest.strip_prefix('\n').unwrap_or(rest)
 }
 
-/// What follows the list's end in `text`: past the end line and the one blank line a split writes after it.
+// What follows the list's end in `text`: past the end line and the one blank line a split writes after it.
 pub(super) fn after_end(text: &str, end: usize) -> &str {
     let rest = &text[line_end(text, end)..];
     rest.strip_prefix('\n').unwrap_or(rest)
 }
 
-/// A part's file name's number, none for a name that is no part's.
+// A part's file name's number, none for a name that is no part's.
 pub(super) fn number(path: &str) -> Option<usize> {
     let name = path.rsplit('/').next()?.strip_suffix(".md")?;
     let digits: String = name.chars().take_while(char::is_ascii_digit).collect();
     digits.parse().ok()
 }
 
-/// The first task id a unit's first line leads with (a heading's or a box's), "" where none.
+// The first task id a unit's first line leads with (a heading's or a box's), "" where none.
 #[must_use]
 pub fn led(unit: &str) -> String {
     let first = unit.lines().next().unwrap_or("");
@@ -99,7 +99,7 @@ pub fn led(unit: &str) -> String {
 }
 
 impl Series {
-    /// The parts a split file's `text` lists, feature-relative, in order; none for a file not split.
+    // The parts a split file's `text` lists, feature-relative, in order; none for a file not split.
     #[must_use]
     pub fn listed(&self, text: &str) -> Vec<String> {
         let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
@@ -112,9 +112,9 @@ impl Series {
             .collect()
     }
 
-    /// The whole file of a feature directory as it stood unsplit, each file read by `read` (feature-relative, the working tree's or a
-    /// revision's): the file itself where it is not split, else its head, every listed part's units in order and what follows the
-    /// list's end; a [`Self::head`] series' list read back first (477 T384). A file that cannot be read is "".
+    // The whole file of a feature directory as it stood unsplit, each file read by `read` (feature-relative, the working tree's or a
+    // revision's): the file itself where it is not split, else its head, every listed part's units in order and what follows the
+    // list's end; a [`Self::head`] series' list read back first (477 T384). A file that cannot be read is "".
     #[must_use]
     pub fn full_with(&self, read: Read) -> String {
         let text = self.head.map_or_else(
@@ -131,9 +131,9 @@ impl Series {
         out + after_end(&text, end)
     }
 
-    /// Where byte `at` of `text` read whole by this series' own list stands (477 T331, T384): its file, feature-relative, and its
-    /// byte there - `text`'s own before the list's mark and after its end, a part's below its opening line. `text` is the file with
-    /// any [`Self::head`] list already read back; none where it holds no list of this series.
+    // Where byte `at` of `text` read whole by this series' own list stands (477 T331, T384): its file, feature-relative, and its
+    // byte there - `text`'s own before the list's mark and after its end, a part's below its opening line. `text` is the file with
+    // any [`Self::head`] list already read back; none where it holds no list of this series.
     #[must_use]
     pub fn locate(&self, text: &str, read: Read, at: usize) -> Option<(String, usize)> {
         let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
@@ -155,13 +155,13 @@ impl Series {
         Some((self.file.to_owned(), tail + at - start))
     }
 
-    /// [`Self::full_with`] reading feature directory `d`'s working tree.
+    // [`Self::full_with`] reading feature directory `d`'s working tree.
     #[must_use]
     pub fn full(&self, d: &Path) -> String {
         self.full_with(&super::files(d))
     }
 
-    /// The files a unit of feature directory `d`'s file may stand in: the file, then each listed part that stands.
+    // The files a unit of feature directory `d`'s file may stand in: the file, then each listed part that stands.
     #[must_use]
     pub fn files(&self, d: &Path) -> Vec<PathBuf> {
         let text = std::fs::read_to_string(d.join(self.file)).unwrap_or_default();
@@ -175,8 +175,8 @@ impl Series {
             .collect()
     }
 
-    /// Whether `path` (absolute, or relative from the repository or a directory above `specs/`) names a part of this series,
-    /// `specs/<feature>/<dir>/<name>.md`.
+    // Whether `path` (absolute, or relative from the repository or a directory above `specs/`) names a part of this series,
+    // `specs/<feature>/<dir>/<name>.md`.
     #[must_use]
     pub fn is_part(&self, path: &str) -> bool {
         let parts: Vec<&str> = path.split('/').collect();
@@ -189,11 +189,11 @@ impl Series {
                 .is_some_and(|e| e == "md")
     }
 
-    /// The split of a file's `text` where `adding` more bytes would carry it past [`MD_BOUND`]: the new file's text and each new part's
-    /// (its path, feature-relative, and its text); none where it stands within or holds no unit to move. The oldest units after the
-    /// list's end (after the head where it is not split yet) move, whole, until the file stands within [`KEEP`] or one unit is left;
-    /// they are packed in order, each part within [`FILL`] with its opening line, a unit larger than that in a part alone. Where the
-    /// file still runs past the bar, its [`Self::head`] series rolls the same way (477 T384: a plan whose head alone is past it).
+    // The split of a file's `text` where `adding` more bytes would carry it past [`MD_BOUND`]: the new file's text and each new part's
+    // (its path, feature-relative, and its text); none where it stands within or holds no unit to move. The oldest units after the
+    // list's end (after the head where it is not split yet) move, whole, until the file stands within [`KEEP`] or one unit is left;
+    // they are packed in order, each part within [`FILL`] with its opening line, a unit larger than that in a part alone. Where the
+    // file still runs past the bar, its [`Self::head`] series rolls the same way (477 T384: a plan whose head alone is past it).
     #[must_use]
     pub fn split_room(
         &self,
@@ -213,7 +213,7 @@ impl Series {
         (!parts.is_empty()).then_some((file, parts))
     }
 
-    /// [`Self::split_room`] over this series' own units alone.
+    // [`Self::split_room`] over this series' own units alone.
     fn split_units(
         &self,
         feature: &str,
@@ -261,7 +261,7 @@ impl Series {
         Some((format!("{index}{}\n\n{kept}", self.end), parts))
     }
 
-    /// A part's opening line, part `n` of `feature`'s file.
+    // A part's opening line, part `n` of `feature`'s file.
     fn header(&self, feature: &str, n: usize) -> String {
         format!(
             "{PART}{n} of specs/{feature}/{}, {}, whole and in order ({}); {} lists every part -->\n\n",
@@ -269,9 +269,9 @@ impl Series {
         )
     }
 
-    /// `runs` packed in order into new parts numbered after `last`, each within [`FILL`] with its opening line (a unit larger than that
-    /// in a part alone), named for its first and last unit, the first opening with `lead` so the order stands: each part's path,
-    /// feature-relative, and its text.
+    // `runs` packed in order into new parts numbered after `last`, each within [`FILL`] with its opening line (a unit larger than that
+    // in a part alone), named for its first and last unit, the first opening with `lead` so the order stands: each part's path,
+    // feature-relative, and its text.
     fn packed(
         &self,
         feature: &str,
@@ -315,7 +315,7 @@ impl Series {
         parts
     }
 
-    /// The highest number this series' parts listed in `text` carry, 0 where none.
+    // The highest number this series' parts listed in `text` carry, 0 where none.
     fn last_number(&self, text: &str) -> usize {
         self.listed(text)
             .iter()
@@ -324,12 +324,12 @@ impl Series {
             .unwrap_or(0)
     }
 
-    /// Split feature directory `d`'s file ([`Self::split_room`]) where `adding` more bytes would carry it past [`MD_BOUND`], its new
-    /// parts numbered after any an earlier split wrote: the parts written, feature-relative, none where it stands as it was. The file
-    /// and the parts are staged.
-    ///
-    /// # Errors
-    /// A file that cannot be read or written.
+    // Split feature directory `d`'s file ([`Self::split_room`]) where `adding` more bytes would carry it past [`MD_BOUND`], its new
+    // parts numbered after any an earlier split wrote: the parts written, feature-relative, none where it stands as it was. The file
+    // and the parts are staged.
+    //
+    // # Errors
+    // A file that cannot be read or written.
     pub fn write_room(&self, d: &Path, adding: usize) -> Result<Vec<String>, String> {
         let at = d.join(self.file);
         let text = io(&at, std::fs::read_to_string(&at))?;
@@ -352,18 +352,18 @@ impl Series {
         Ok(written)
     }
 
-    /// Whether a part's body holds no unit: blank, or only the lines a taken-out unit leaves behind.
+    // Whether a part's body holds no unit: blank, or only the lines a taken-out unit leaves behind.
     fn emptied(&self, part: &str) -> bool {
         body(part)
             .lines()
             .all(|l| l.trim().is_empty() || (self.left)(l))
     }
 
-    /// After a writer took units out of feature directory `d`'s parts: each emptied part removed and dropped from the file's list, and
-    /// the list itself where no part is left; whether anything changed.
-    ///
-    /// # Errors
-    /// A file or part that cannot be written or removed.
+    // After a writer took units out of feature directory `d`'s parts: each emptied part removed and dropped from the file's list, and
+    // the list itself where no part is left; whether anything changed.
+    //
+    // # Errors
+    // A file or part that cannot be written or removed.
     pub fn tidy(&self, d: &Path) -> Result<bool, String> {
         let at = d.join(self.file);
         let Ok(text) = std::fs::read_to_string(&at) else {

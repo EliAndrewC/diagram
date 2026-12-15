@@ -1,8 +1,8 @@
-//! The seat's indexes (feature 444 T27, the derivation's Indexes): a ring's edges filed by horizontal strip, so a point is tested
-//! against the edges of its own strip; and a grid of cells, each holding the items whose boxes cover it.
-//!
-//! Research:
-//!     the indexes - NONE: plane geometry and its indexes
+// The seat's indexes (feature 444 T27, the derivation's Indexes): a ring's edges filed by horizontal strip, so a point is tested
+// against the edges of its own strip; and a grid of cells, each holding the items whose boxes cover it.
+//
+// Research:
+//     the indexes - NONE: plane geometry and its indexes
 
 #![expect(
     clippy::many_single_char_names,
@@ -14,23 +14,23 @@ use std::collections::HashMap;
 use crate::field::fan::Pt;
 use crate::field::geom::signed_area;
 
-/// The strips' and the cells' side (feet).
-///
-/// Research:
-///     index cells - NONE: an index's grain, which decides nothing about the place - 64 ft
+// The strips' and the cells' side (feet).
+//
+// Research:
+//     index cells - NONE: an index's grain, which decides nothing about the place - 64 ft
 pub const CELL: f64 = 64.0;
 
 fn row(y: f64) -> i64 {
     (y / CELL).floor() as i64
 }
 
-/// A ring's edges filed by horizontal strip.
+// A ring's edges filed by horizontal strip.
 pub struct Strips {
     strips: HashMap<i64, Vec<(Pt, Pt)>>,
 }
 
 impl Strips {
-    /// The ring's edges, each filed in every strip its height spans.
+    // The ring's edges, each filed in every strip its height spans.
     #[must_use]
     pub fn new(ring: &[Pt], filed: &mut u64) -> Self {
         let mut strips: HashMap<i64, Vec<(Pt, Pt)>> = HashMap::new();
@@ -45,8 +45,8 @@ impl Strips {
         Self { strips }
     }
 
-    /// Whether `p` lies inside the ring (even-odd), from the edges of its strip alone: an edge the point's horizontal ray can
-    /// cross spans the point's height, so it is filed in the point's strip.
+    // Whether `p` lies inside the ring (even-odd), from the edges of its strip alone: an edge the point's horizontal ray can
+    // cross spans the point's height, so it is filed in the point's strip.
     #[must_use]
     pub fn inside(&self, p: Pt, tests: &mut u64) -> bool {
         *tests += 1;
@@ -64,14 +64,14 @@ impl Strips {
     }
 }
 
-/// A grid of cells, each holding the indexes of the items whose boxes cover it.
+// A grid of cells, each holding the indexes of the items whose boxes cover it.
 pub struct Cells {
     side: f64,
     cells: HashMap<(i64, i64), Vec<usize>>,
 }
 
 impl Cells {
-    /// An empty grid of cells `side` feet across.
+    // An empty grid of cells `side` feet across.
     #[must_use]
     pub fn new(side: f64) -> Self {
         Self {
@@ -84,7 +84,7 @@ impl Cells {
         (v / self.side).floor() as i64
     }
 
-    /// Item `i` filed in every cell its box covers; returns the cells filed.
+    // Item `i` filed in every cell its box covers; returns the cells filed.
     pub fn file(&mut self, i: usize, pts: &[Pt]) -> u64 {
         let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
         for p in pts {
@@ -103,7 +103,7 @@ impl Cells {
         n
     }
 
-    /// The distinct items filed in the cells a box covers, and the cells read.
+    // The distinct items filed in the cells a box covers, and the cells read.
     #[must_use]
     pub fn in_box(&self, lo: Pt, hi: Pt) -> (Vec<usize>, u64) {
         let mut seen = Vec::new();
@@ -123,7 +123,7 @@ impl Cells {
     }
 }
 
-/// `subject` clipped to the convex ring `clip` (Sutherland-Hodgman), its corners turning either way.
+// `subject` clipped to the convex ring `clip` (Sutherland-Hodgman), its corners turning either way.
 #[must_use]
 pub fn clipped(subject: &[Pt], clip: &[Pt]) -> Vec<Pt> {
     let sense = signed_area(clip).signum();
@@ -153,7 +153,7 @@ pub fn clipped(subject: &[Pt], clip: &[Pt]) -> Vec<Pt> {
     out
 }
 
-/// The area of a ring, unsigned.
+// The area of a ring, unsigned.
 #[must_use]
 pub fn area(ring: &[Pt]) -> f64 {
     signed_area(ring).abs()

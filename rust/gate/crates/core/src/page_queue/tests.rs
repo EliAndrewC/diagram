@@ -1,4 +1,4 @@
-//! 477 T154: a page-session queue's mark - held and taken down, and read as running only where its pid's argv holds its run log.
+// 477 T154: a page-session queue's mark - held and taken down, and read as running only where its pid's argv holds its run log.
 
 use std::path::Path;
 

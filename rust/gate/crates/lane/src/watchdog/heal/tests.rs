@@ -1,5 +1,5 @@
-//! A held tree the watchdog mends itself (477 T547): freed where its run-list builder ended since the hold with its report written
-//! and nothing left in it, left to its end's line where that end owed the session and work stands in it, else the orphan finding.
+// A held tree the watchdog mends itself (477 T547): freed where its run-list builder ended since the hold with its report written
+// and nothing left in it, left to its end's line where that end owed the session and work stands in it, else the orphan finding.
 
 use std::path::{Path, PathBuf};
 
@@ -26,7 +26,7 @@ fn mv(utc: &str, fields: &Value) -> Value {
     l
 }
 
-/// 477 T531's b1 on 2026-12-14: dispatched 18:36:57Z (before its `since`, the sweep's stamp), ended 18:59:41Z.
+// 477 T531's b1 on 2026-12-14: dispatched 18:36:57Z (before its `since`, the sweep's stamp), ended 18:59:41Z.
 fn run(owes: bool) -> Vec<Value> {
     let out = "/agents/run-477-T531.log";
     vec![

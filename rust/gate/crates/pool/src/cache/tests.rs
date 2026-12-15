@@ -1,7 +1,7 @@
-//! The generation cache on a fixture pool with stand-in engines (feature 449 T221): shell scripts that draw as the engines do - into the
-//! staging folder `--out` names, the Mode A one replying with the reads a fixture file lists - so no test builds an engine.
-//!
-//! Research: the cache's tests - NONE: fixtures and assertions, deciding nothing about a map
+// The generation cache on a fixture pool with stand-in engines (feature 449 T221): shell scripts that draw as the engines do - into the
+// staging folder `--out` names, the Mode A one replying with the reads a fixture file lists - so no test builds an engine.
+//
+// Research: the cache's tests - NONE: fixtures and assertions, deciding nothing about a map
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -12,9 +12,9 @@ use crate::counts::Counts;
 use crate::walk::tests::{put, TYPES};
 use crate::walk::{walk, Map, DECLARATION, LIVE};
 
-/// The stand-in Mode A engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
-/// `engine-mode` says (`refuse`, `census`, `nopng`, `touch:<path>` - append to a read while it runs - or nothing), writes the page,
-/// the picture (none where `skip` exists) and, a compound, the sheet, and replies with its reads and the spec.
+// The stand-in Mode A engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
+// `engine-mode` says (`refuse`, `census`, `nopng`, `touch:<path>` - append to a read while it runs - or nothing), writes the page,
+// the picture (none where `skip` exists) and, a compound, the sheet, and replies with its reads and the spec.
 const MODE_A: &str = r#"#!/bin/sh
 T=$L7R_GATE_TREE; cmd=$1; spec=$2; out=$4
 mode=$(cat "$T/engine-mode" 2>/dev/null)
@@ -33,8 +33,8 @@ if [ "$mode" = census ]; then echo "$name.svg: untagged ink ['x']; unknown kinds
 exit 0
 "#;
 
-/// The stand-in hamlet driver: `<spec>`, its map and record written beside it; `engine-mode` `refuse` exits 1, `hamlet-touch:<path>`
-/// appends to a file (a read of the sheets drawn around it) and waits out the clock's tick.
+// The stand-in hamlet driver: `<spec>`, its map and record written beside it; `engine-mode` `refuse` exits 1, `hamlet-touch:<path>`
+// appends to a file (a read of the sheets drawn around it) and waits out the clock's tick.
 const HAMLET: &str = r#"#!/bin/sh
 mode=$(cat "$L7R_GATE_TREE/engine-mode" 2>/dev/null)
 [ "$mode" = refuse ] && { echo "hamlet: no" >&2; exit 1; }
@@ -42,7 +42,7 @@ case "$mode" in hamlet-touch:*) printf 'more' >> "${mode#hamlet-touch:}"; sleep 
 d=$(dirname "$1"); echo svg > "$d/h.driver.svg"; echo json > "$d/h.driver.json"; echo "hamlet: rolled"
 "#;
 
-/// The stand-in engines, by path; an engine with none cannot be named.
+// The stand-in engines, by path; an engine with none cannot be named.
 pub(crate) struct Stand(pub BTreeMap<Engine, PathBuf>);
 
 impl Binaries for Stand {
@@ -54,10 +54,10 @@ impl Binaries for Stand {
     }
 }
 
-/// A fixture pool: a hamlet, a compound, two hand sheets, a frozen exhibit and an unclassified folder; the stand-in engines; a read
-/// the sheets share; a font root.
+// A fixture pool: a hamlet, a compound, two hand sheets, a frozen exhibit and an unclassified folder; the stand-in engines; a read
+// the sheets share; a font root.
 pub(crate) struct Fixture {
-    /// held so the scratch tree outlives the test
+    // held so the scratch tree outlives the test
     pub _held: l7r_shared::tempdir::TempDir,
     pub root: PathBuf,
     pub stand: Stand,
@@ -115,13 +115,13 @@ impl Fixture {
         }
     }
 
-    /// The maps named, from a fresh walk.
+    // The maps named, from a fresh walk.
     pub(crate) fn maps(&self, names: &[&str]) -> Vec<Map> {
         let w = walk(&self.root);
         names.iter().map(|n| w.folder(n).unwrap().clone()).collect()
     }
 
-    /// One run over the maps named (every live map: `every`), each outcome's verdict, and the counts.
+    // One run over the maps named (every live map: `every`), each outcome's verdict, and the counts.
     pub(crate) fn run(
         &mut self,
         names: &[&str],
@@ -148,15 +148,15 @@ impl Fixture {
         put(&self.root, "engine-mode", mode);
     }
 
-    /// A file rewritten, and the filesystem's clock waited past it.
+    // A file rewritten, and the filesystem's clock waited past it.
     pub(crate) fn edit(&self, rel: &str, text: &str) {
         put(&self.root, rel, text);
         tick(&self.root);
     }
 }
 
-/// The filesystem's clock waited out to its next tick: a file written before is settled against any time taken after (its timestamps are
-/// the kernel's coarse clock, a tick of a few milliseconds).
+// The filesystem's clock waited out to its next tick: a file written before is settled against any time taken after (its timestamps are
+// the kernel's coarse clock, a tick of a few milliseconds).
 pub(crate) fn tick(root: &Path) {
     let probe = root.join(".tick");
     let start = super::stat::fs_clock(&probe).unwrap();
@@ -165,7 +165,7 @@ pub(crate) fn tick(root: &Path) {
     }
 }
 
-/// The file's stat moved with its content kept: its mtime set long ago (its ctime moves to now), and the clock waited past it.
+// The file's stat moved with its content kept: its mtime set long ago (its ctime moves to now), and the clock waited past it.
 pub(crate) fn touch(root: &Path, p: &Path) {
     let then = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
     std::fs::File::options()
@@ -188,8 +188,8 @@ fn why(v: &Verdict) -> String {
     }
 }
 
-/// Every live kind drawn on a cold run, published, and linked into its folder; the next run serves each from the cache; a frozen
-/// exhibit is FROZEN and an unclassified folder fails, both never keyed.
+// Every live kind drawn on a cold run, published, and linked into its folder; the next run serves each from the cache; a frozen
+// exhibit is FROZEN and an unclassified folder fails, both never keyed.
 #[test]
 fn a_cold_run_draws_every_kind_and_the_next_serves_them() {
     let mut f = fixture("cold");
@@ -221,8 +221,8 @@ fn a_cold_run_draws_every_kind_and_the_next_serves_them() {
     assert!(f.current("s") && f.current("h"));
 }
 
-/// THE WARM ALL-HIT RUN (the derivation's counted run): every row held by its stat, nothing hashed, each kind counted as the derivation
-/// prices it - 3 a row, 2 a live map, 3 a spec, 3 an artifact.
+// THE WARM ALL-HIT RUN (the derivation's counted run): every row held by its stat, nothing hashed, each kind counted as the derivation
+// prices it - 3 a row, 2 a live map, 3 a spec, 3 an artifact.
 #[cfg(feature = "counters")]
 #[test]
 fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
@@ -257,8 +257,8 @@ fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
     );
 }
 
-/// A MISS IS A READ (T219's derivation, assumption 3): a file the engine looked for and did not find, created later, regenerates the
-/// sheet - and the read the sheets share, changed, regenerates them both, a single map's run removing the other's entry too (Keep 3).
+// A MISS IS A READ (T219's derivation, assumption 3): a file the engine looked for and did not find, created later, regenerates the
+// sheet - and the read the sheets share, changed, regenerates them both, a single map's run removing the other's entry too (Keep 3).
 #[test]
 fn a_looked_for_file_created_later_and_a_shared_read_changed_regenerate() {
     let mut f = fixture("miss");
@@ -288,8 +288,8 @@ fn a_looked_for_file_created_later_and_a_shared_read_changed_regenerate() {
     assert_eq!(f.verdicts(&["s", "t"]), [Verdict::Cached, Verdict::Cached]);
 }
 
-/// A file whose stat moved and whose content did not is re-hashed and its row refreshed, the map served; the spec the same; a spec edit
-/// alone re-keys its map (Keep 8).
+// A file whose stat moved and whose content did not is re-hashed and its row refreshed, the map served; the spec the same; a spec edit
+// alone re-keys its map (Keep 8).
 #[test]
 fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
     let mut f = fixture("touch");
@@ -310,7 +310,7 @@ fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
     assert_eq!(v[1], Verdict::Cached);
 }
 
-/// A new engine binary, or the picture switch thrown, regenerates; an engine that cannot be named draws nothing and is not current.
+// A new engine binary, or the picture switch thrown, regenerates; an engine that cannot be named draws nothing and is not current.
 #[test]
 fn the_engine_and_the_picture_switch_key_the_map() {
     let mut f = fixture("engine");
@@ -336,8 +336,8 @@ fn the_engine_and_the_picture_switch_key_the_map() {
     assert_eq!(why(&f.verdicts(&["s"])[0]), "no mode-a engine");
 }
 
-/// An artifact gone from the map's folder is linked back from the entry and the map served; one edited in place (the entry's own file,
-/// a hard link) is no longer the one published, and the map is drawn again.
+// An artifact gone from the map's folder is linked back from the entry and the map served; one edited in place (the entry's own file,
+// a hard link) is no longer the one published, and the map is drawn again.
 #[test]
 fn a_lost_artifact_is_linked_back_and_an_edited_one_redrawn() {
     let mut f = fixture("artifact");
@@ -353,9 +353,9 @@ fn a_lost_artifact_is_linked_back_and_an_edited_one_redrawn() {
     assert_eq!(std::fs::read_to_string(&png).unwrap(), "png\n");
 }
 
-/// A READ CHANGED WHILE THE ENGINE RAN (the second judgment on the derivation, 2026-11-19): its digest, taken after the run, is not of the
-/// content the map was drawn from, so the entry is not published - the map's folder shows what was drawn, and the next run draws it again.
-/// Red first: before the rule, the run published the new content's digest and the next run served the stale map as CACHED.
+// A READ CHANGED WHILE THE ENGINE RAN (the second judgment on the derivation, 2026-11-19): its digest, taken after the run, is not of the
+// content the map was drawn from, so the entry is not published - the map's folder shows what was drawn, and the next run draws it again.
+// Red first: before the rule, the run published the new content's digest and the next run served the stale map as CACHED.
 #[test]
 fn a_read_changed_while_the_engine_ran_is_never_recorded() {
     let mut f = fixture("racy");
@@ -371,8 +371,8 @@ fn a_read_changed_while_the_engine_ran_is_never_recorded() {
     assert_eq!(f.verdicts(&["s"]), [Verdict::Cached]);
 }
 
-/// An absent read whose directory moved while the engine ran, a spec edited while it ran, and a read the table cannot hold are each not
-/// published either.
+// An absent read whose directory moved while the engine ran, a spec edited while it ran, and a read the table cannot hold are each not
+// published either.
 #[test]
 fn an_absence_or_spec_unsettled_or_an_unholdable_read_is_not_published() {
     let mut f = fixture("unsettled");
@@ -398,8 +398,8 @@ fn an_absence_or_spec_unsettled_or_an_unholdable_read_is_not_published() {
     assert!(matches!(&v[0], Verdict::Unpublished(w) if w.contains("a\tb")));
 }
 
-/// A refusal, a census that fails (its page linked so its folder shows it) and an artifact the engine owed and did not write each fail
-/// the map and publish nothing; a hamlet's refusal too.
+// A refusal, a census that fails (its page linked so its folder shows it) and an artifact the engine owed and did not write each fail
+// the map and publish nothing; a hamlet's refusal too.
 #[test]
 fn a_refusal_a_failed_census_and_a_missing_artifact_fail_the_map() {
     let mut f = fixture("fail");
@@ -418,7 +418,7 @@ fn a_refusal_a_failed_census_and_a_missing_artifact_fail_the_map() {
     assert!(!f.current("s"));
 }
 
-/// The table gone, or not a table, throws every entry away: no entry is trusted whose reads nothing watches.
+// The table gone, or not a table, throws every entry away: no entry is trusted whose reads nothing watches.
 #[test]
 fn no_table_that_reads_throws_every_entry_away() {
     let mut f = fixture("table");
@@ -431,8 +431,8 @@ fn no_table_that_reads_throws_every_entry_away() {
     assert_eq!(f.verdicts(&["s"]), [Verdict::Cached]);
 }
 
-/// THE FONT SET: a font added under a root moves its directory's stat, which removes every sheet's entry and walks the set again; a
-/// hamlet's run holds no font row.
+// THE FONT SET: a font added under a root moves its directory's stat, which removes every sheet's entry and walks the set again; a
+// hamlet's run holds no font row.
 #[test]
 fn a_font_added_regenerates_the_sheets_and_not_the_hamlet() {
     let mut f = fixture("fonts");
@@ -449,9 +449,9 @@ fn a_font_added_regenerates_the_sheets_and_not_the_hamlet() {
     assert_eq!(f.verdicts(&["s", "c"]), [Verdict::Cached, Verdict::Cached]);
 }
 
-/// A map drawn earlier in a run whose read a later map's draw finds changed (here by the hamlet drawn between them) has its entry removed
-/// before its meta is renamed - so it is not published, and the next run draws it again; the cache's own directory that cannot be made
-/// fails the run.
+// A map drawn earlier in a run whose read a later map's draw finds changed (here by the hamlet drawn between them) has its entry removed
+// before its meta is renamed - so it is not published, and the next run draws it again; the cache's own directory that cannot be made
+// fails the run.
 #[test]
 fn a_run_publishes_no_entry_it_removed_and_fails_where_it_cannot_write() {
     let mut f = fixture("late");
@@ -501,7 +501,7 @@ fn a_run_publishes_no_entry_it_removed_and_fails_where_it_cannot_write() {
     .is_err());
 }
 
-/// The process's options read the render switch and the font roots; a frozen exhibit has no spec.
+// The process's options read the render switch and the font roots; a frozen exhibit has no spec.
 #[test]
 fn the_options_are_the_processes_and_a_frozen_map_has_no_spec() {
     assert_eq!(Options::current().font_roots, super::fonts::system_roots());
@@ -517,8 +517,8 @@ fn the_options_are_the_processes_and_a_frozen_map_has_no_spec() {
     assert_eq!(super::map_id(&frozen), "t/n");
 }
 
-/// A run waits for another's lock only so long, then says so; a staging folder a crashed run left is cleared before the engine draws
-/// into it; a verdict with no reason has none.
+// A run waits for another's lock only so long, then says so; a staging folder a crashed run left is cleared before the engine draws
+// into it; a verdict with no reason has none.
 #[test]
 fn a_held_lock_refuses_and_a_leftover_staging_folder_is_cleared() {
     let mut f = fixture("lock");

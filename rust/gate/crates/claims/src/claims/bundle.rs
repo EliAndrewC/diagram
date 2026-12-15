@@ -1,6 +1,6 @@
-//! The bundle `impl-drift` reads (`scripts/record/claims.py`'s `bundle`, ported by feature 449 T82): each unit's source with the lines the
-//! delta changed marked, its claims, what it calls or reads as context, the cited questions as files beside the MANIFEST, and units.json
-//! with the fingerprints `claims-checked` records.
+// The bundle `impl-drift` reads (`scripts/record/claims.py`'s `bundle`, ported by feature 449 T82): each unit's source with the lines the
+// delta changed marked, its claims, what it calls or reads as context, the cited questions as files beside the MANIFEST, and units.json
+// with the fingerprints `claims-checked` records.
 
 #![expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -26,17 +26,17 @@ use super::units::{items, splitlines};
 use crate::record::repo::{fail, git, read_text, Fail};
 use crate::record::units::{digest, re};
 
-/// The questions' part's answer: the numbered blocks, the snapshots, the pages read.
+// The questions' part's answer: the numbered blocks, the snapshots, the pages read.
 type Cited = (Map<String, Value>, Map<String, Value>, PageMemo);
 
 static HUNK_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\A@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@"));
 static BACKTICKED: LazyLock<Regex> = LazyLock::new(|| re(r"`([A-Za-z_]\w*)"));
-/// A claim whose label names a distance, gap or standoff (`claims_context.DISTANCE`).
+// A claim whose label names a distance, gap or standoff (`claims_context.DISTANCE`).
 static DISTANCE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:distance|gaps?|standoff|apart|reach|clear of|off the|ft|feet)\b")
 });
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 3] = [&HUNK_LINE, &BACKTICKED, &DISTANCE];
 
 const HEAD: [&str; 5] = [
@@ -47,7 +47,7 @@ const HEAD: [&str; 5] = [
     "LINES MARKED `+` ARE THE CHANGE being landed (against main). A DRIFTED, NEEDS-RESEARCH, MISLABELED or CANNOT-TELL verdict, or an UNCLAIMED decision, that rests on NO marked line - code the change did not touch, under a claim it did not add or reword - begins its note `[outside the change]`: it is listed by `make claims-report`, not held against the change (features 405 T36, 445). Anything the change made or could have made untrue carries no tag. A unit with no marked line has no tag to give.\n",
 ];
 
-/// path -> the lines the delta added or changed, against the merge base with `base`, the working tree included (405 T36).
+// path -> the lines the delta added or changed, against the merge base with `base`, the working tree included (405 T36).
 pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>> {
     let mb = git(root, &["merge-base", "HEAD", base]);
     let mb = l7r_shared::py_text::strip(&mb);
@@ -76,9 +76,9 @@ pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>>
     out
 }
 
-/// `out`'s lines of a split procedure document's head and parts as the whole document's, the one file its units show (484 T44): a
-/// part's line moved past the head's opening and the parts before it, a line the whole leaves out (the head's parts list, a part's
-/// header) dropped. An unsplit document's lines stand.
+// `out`'s lines of a split procedure document's head and parts as the whole document's, the one file its units show (484 T44): a
+// part's line moved past the head's opening and the parts before it, a line the whole leaves out (the head's parts list, a part's
+// header) dropped. An unsplit document's lines stand.
 fn whole_lines(root: &Path, out: &mut HashMap<String, HashSet<usize>>) {
     use l7r_gate_core::split_doc::{line_spans, part_path};
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
@@ -105,7 +105,7 @@ fn whole_lines(root: &Path, out: &mut HashMap<String, HashSet<usize>>) {
     }
 }
 
-/// `src` (starting at line `first`) with each line the delta changed marked `+ `, the rest indented to match - or as it is when none is.
+// `src` (starting at line `first`) with each line the delta changed marked `+ `, the rest indented to match - or as it is when none is.
 pub fn mark_changed(src: &str, first: usize, changed: Option<&HashSet<usize>>) -> String {
     let lines: Vec<&str> = src.split('\n').collect();
     let hit = |i: usize| changed.is_some_and(|c| c.contains(&(first + i)));
@@ -120,8 +120,8 @@ pub fn mark_changed(src: &str, first: usize, changed: Option<&HashSet<usize>>) -
         .join("\n")
 }
 
-/// The source of `path::qualname`, a Rust item by the item scan; any other reference is refused (a `.py` unit's source, read by
-/// Python's syntax tree through the runner, left with the engine's Python, feature 449 T158).
+// The source of `path::qualname`, a Rust item by the item scan; any other reference is refused (a `.py` unit's source, read by
+// Python's syntax tree through the runner, left with the engine's Python, feature 449 T158).
 pub fn context_source(root: &Path, reference: &str) -> Result<String, Fail> {
     let (path, qual) = reference.split_once("::").unwrap_or((reference, ""));
     if !path.ends_with(".rs") {
@@ -140,7 +140,7 @@ fn dedupe(v: Vec<String>) -> Vec<String> {
     v.into_iter().filter(|x| seen.insert(x.clone())).collect()
 }
 
-/// Every name a CANNOT-TELL verdict's note of `rows` puts in backticks: what a re-bundle chases.
+// Every name a CANNOT-TELL verdict's note of `rows` puts in backticks: what a re-bundle chases.
 fn asked(rows: &[&Row], index: &Map<String, Value>) -> Vec<String> {
     let mut asked = Vec::new();
     for r in rows {
@@ -157,7 +157,7 @@ fn asked(rows: &[&Row], index: &Map<String, Value>) -> Vec<String> {
     asked
 }
 
-/// Whether a claim of `rows` names a distance, gap or standoff: its context follows two calls down.
+// Whether a claim of `rows` names a distance, gap or standoff: its context follows two calls down.
 fn distance(rows: &[&Row]) -> bool {
     rows.iter()
         .any(|r| DISTANCE.is_match(&r.claim.label).unwrap_or(false))
@@ -316,9 +316,9 @@ fn questions_part(
     Ok((numbered, snapshots, memo))
 }
 
-/// Every question page a claim cites: its backing's pointers, then each page its line names besides (an account's `; research/...`, a
-/// `GUESS: research/...`), in order, once - feature 449 T241: `off_the_dike`'s claims cited 0027 in their accounts, and its bundle held
-/// only the backings' 0019 and 0081, so its dike figures were judged without the page they cite.
+// Every question page a claim cites: its backing's pointers, then each page its line names besides (an account's `; research/...`, a
+// `GUESS: research/...`), in order, once - feature 449 T241: `off_the_dike`'s claims cited 0027 in their accounts, and its bundle held
+// only the backings' 0019 and 0081, so its dike figures were judged without the page they cite.
 pub(crate) fn cited_pages(c: &Claim) -> Vec<String> {
     let named = POINTER.find_iter(&c.line).map_while(Result::ok);
     let all = c.pointers.iter().map(|p| page_name(p).to_owned());
@@ -328,14 +328,14 @@ pub(crate) fn cited_pages(c: &Claim) -> Vec<String> {
     )
 }
 
-/// Every page a claim's check reads: its cited pages, then the pages their split pointers reach (feature 451 T196, T185's pointers: a
-/// block moved to another page is read there, so an edit of it re-owes the claim and impl-drift reads where its support now stands).
-/// A page with no pointer reads as [`cited_pages`] alone, so no unsplit claim's fingerprint moves.
+// Every page a claim's check reads: its cited pages, then the pages their split pointers reach (feature 451 T196, T185's pointers: a
+// block moved to another page is read there, so an edit of it re-owes the claim and impl-drift reads where its support now stands).
+// A page with no pointer reads as [`cited_pages`] alone, so no unsplit claim's fingerprint moves.
 pub(crate) fn read_pages(c: &Claim, qdir: &Path) -> Vec<String> {
     follow_names(&cited_pages(c), qdir)
 }
 
-/// `names` (pages under `qdir`) and the pages their pointers reach, by name ([`change::follow`], the pop-ups' own).
+// `names` (pages under `qdir`) and the pages their pointers reach, by name ([`change::follow`], the pop-ups' own).
 pub(crate) fn follow_names(names: &[String], qdir: &Path) -> Vec<String> {
     crate::record::triage::change::follow(
         names,
@@ -344,7 +344,7 @@ pub(crate) fn follow_names(names: &[String], qdir: &Path) -> Vec<String> {
     )
 }
 
-/// Writes the bundle for `keys` (rows of `cur`) under `out`; the MANIFEST's path.
+// Writes the bundle for `keys` (rows of `cur`) under `out`; the MANIFEST's path.
 pub fn bundle(
     root: &Path,
     cur: &Cur,

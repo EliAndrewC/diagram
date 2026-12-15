@@ -1,7 +1,7 @@
-//! The rules a hamlet stage and a pool-sheet stage share (feature 449 T243, split from `rules.rs` at the file-scale bar): a raise's
-//! readiness, whether it raises and its caps against the first figure; a change's words and re-pointing; an accept's audit and its
-//! hold of one counted figure to its budget. `rules.rs` asks each at a hamlet stage's sizes, `sheets.rs` on a pool-sheet stage's
-//! sheets.
+// The rules a hamlet stage and a pool-sheet stage share (feature 449 T243, split from `rules.rs` at the file-scale bar): a raise's
+// readiness, whether it raises and its caps against the first figure; a change's words and re-pointing; an accept's audit and its
+// hold of one counted figure to its budget. `rules.rs` asks each at a hamlet stage's sizes, `sheets.rs` on a pool-sheet stage's
+// sheets.
 
 use std::path::Path;
 
@@ -11,15 +11,15 @@ use serde_json::Value;
 use super::super::{fixed, verdict_of, LEEWAY, MISSED, R, RAISE_CAP, SOUND};
 use super::{accepted_by, is, missed_work};
 
-/// A re-derived figure `at` (`at 40`, `on all sheets`) that is no raise on its standing one: why, else none. A pool-sheet stage's
-/// raise asks it of its sheets together, as a hamlet stage's asks it at its top size (feature 449 T243).
+// A re-derived figure `at` (`at 40`, `on all sheets`) that is no raise on its standing one: why, else none. A pool-sheet stage's
+// raise asks it of its sheets together, as a hamlet stage's asks it at its top size (feature 449 T243).
 pub(in super::super) fn no_raise(phase: &str, at: &str, new: f64, standing: f64) -> Option<String> {
     (new <= standing).then(|| format!("`{phase}`'s re-derived budget {at}, {}, is no raise on {} - a lowering re-pins with LOWER=1", fixed(new, 0, true), fixed(standing, 0, true)))
 }
 
-/// A raise's caps on one figure `at` against its `first` (444 FR-022): past ten times it, the GM's words (`to` the change's figure
-/// form); past twice it, a second SOUND (`sound`: the raise's verdict and its second) - "" when within. A hamlet stage's raise asks
-/// it at its top size, a pool-sheet stage's on each sheet (feature 449 T243).
+// A raise's caps on one figure `at` against its `first` (444 FR-022): past ten times it, the GM's words (`to` the change's figure
+// form); past twice it, a second SOUND (`sound`: the raise's verdict and its second) - "" when within. A hamlet stage's raise asks
+// it at its top size, a pool-sheet stage's on each sheet (feature 449 T243).
 pub(in super::super) fn past_first(
     root: &Path,
     phase: &str,
@@ -62,9 +62,9 @@ pub(in super::super) fn past_first(
     Ok(String::new())
 }
 
-/// What a raise owes before its figures (444 FR-022): a budgeted stage, before its acceptance - or an accepted one the round
-/// arbiter `opened` to it (449 T250, ask:449-T250-raise-accepted) - and a derivation naming the work its first one missed - "" when
-/// it owes nothing more. A hamlet stage's and a pool-sheet stage's (feature 449 T243).
+// What a raise owes before its figures (444 FR-022): a budgeted stage, before its acceptance - or an accepted one the round
+// arbiter `opened` to it (449 T250, ask:449-T250-raise-accepted) - and a derivation naming the work its first one missed - "" when
+// it owes nothing more. A hamlet stage's and a pool-sheet stage's (feature 449 T243).
 pub(in super::super) fn raise_ready(
     root: &Path,
     phase: &str,
@@ -83,12 +83,12 @@ pub(in super::super) fn raise_ready(
     Ok(String::new())
 }
 
-/// A change without the GM's words, refused.
+// A change without the GM's words, refused.
 pub(in super::super) const NO_WORDS: &str =
     "no WORDS - a budget changes only with the GM's own words";
 
-/// A change's re-pointing (444 FR-015): both a DERIVATION and its VERDICT or neither, the derivation a file, the verdict SOUND - ""
-/// when it holds. A hamlet stage's change and a pool-sheet stage's (feature 449 T243).
+// A change's re-pointing (444 FR-015): both a DERIVATION and its VERDICT or neither, the derivation a file, the verdict SOUND - ""
+// when it holds. A hamlet stage's change and a pool-sheet stage's (feature 449 T243).
 pub(in super::super) fn repoint_refusal(root: &Path, derivation: &str, verdict: &str) -> R<String> {
     if derivation.is_empty() != verdict.is_empty() {
         return Ok("re-pointing a stage names both its DERIVATION= and its VERDICT=".to_owned());
@@ -102,8 +102,8 @@ pub(in super::super) fn repoint_refusal(root: &Path, derivation: &str, verdict: 
     Ok(String::new())
 }
 
-/// An accept's audit (444 FR-005, FR-013): its MODE AUDIT WITHIN or LEEWAY, or the round arbiter's accept naming the phase - ""
-/// when it stands. A hamlet stage's accept and a pool-sheet stage's (feature 449 T243).
+// An accept's audit (444 FR-005, FR-013): its MODE AUDIT WITHIN or LEEWAY, or the round arbiter's accept naming the phase - ""
+// when it stands. A hamlet stage's accept and a pool-sheet stage's (feature 449 T243).
 pub(in super::super) fn audit_refusal(
     root: &Path,
     phase: &str,
@@ -125,8 +125,8 @@ pub(in super::super) fn audit_refusal(
     Ok(String::new())
 }
 
-/// One figure an accept holds: the phase, where (`at 40 households`, `on beta-sheet`), its budget there, its first before a raise,
-/// and whether its raise had a second SOUND.
+// One figure an accept holds: the phase, where (`at 40 households`, `on beta-sheet`), its budget there, its first before a raise,
+// and whether its raise had a second SOUND.
 pub(in super::super) struct Held<'a> {
     pub phase: &'a str,
     pub at: &'a str,
@@ -135,7 +135,7 @@ pub(in super::super) struct Held<'a> {
     pub second: bool,
 }
 
-/// A counted figure an accept holds to its budget (444 FR-022 rules 1 and 2): "" when within, else why not.
+// A counted figure an accept holds to its budget (444 FR-022 rules 1 and 2): "" when within, else why not.
 pub(in super::super) fn over_refusal(
     root: &Path,
     held: &Held,

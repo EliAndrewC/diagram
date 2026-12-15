@@ -1,14 +1,14 @@
-//! A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36, `waits.rs`): r133 - 468 T62 (987ad24ce3) was built on a tree whose
-//! base held 468 T58 (14923e0a7f); T58 was ejected from `staging` at check-631, T62 handed in onto the revert at 06:17Z, and
-//! check-633 ran T62 without T58 and ejected it, its line naming no T58 to wait on. Here the dependent's `done` line names the
-//! commits its base held (`built_on`), and the tier holds its snapshot short of the dependent until the dependency's repair is on
-//! `staging` - in both orders: the dependent handed in after the ejection, and one already on `staging` when it came - and a
-//! repair handed in red and ejected in its turn answers nothing (lane-97's tier review, finding f148).
+// A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36, `waits.rs`): r133 - 468 T62 (987ad24ce3) was built on a tree whose
+// base held 468 T58 (14923e0a7f); T58 was ejected from `staging` at check-631, T62 handed in onto the revert at 06:17Z, and
+// check-633 ran T62 without T58 and ejected it, its line naming no T58 to wait on. Here the dependent's `done` line names the
+// commits its base held (`built_on`), and the tier holds its snapshot short of the dependent until the dependency's repair is on
+// `staging` - in both orders: the dependent handed in after the ejection, and one already on `staging` when it came - and a
+// repair handed in red and ejected in its turn answers nothing (lane-97's tier review, finding f148).
 
 use super::direct::handed_in;
 use super::*;
 
-/// `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
+// `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
 fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
     let side = w.root.with_file_name("hand");
     if !side.is_dir() {
@@ -38,8 +38,8 @@ fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> S
     sha
 }
 
-/// Red where the tree holds T58's red `bad.txt` or another change's red `worse.txt`, or T62's `uses.txt` without T58's `mod.txt`
-/// (the module T62 was built on), or `uses2.txt` without T59's `mod2.txt`.
+// Red where the tree holds T58's red `bad.txt` or another change's red `worse.txt`, or T62's `uses.txt` without T58's `mod.txt`
+// (the module T62 was built on), or `uses2.txt` without T59's `mod2.txt`.
 fn checks(tree: &Path, _: &str) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     i32::from(
@@ -61,7 +61,7 @@ fn ejected(w: &World) -> Vec<String> {
         .collect()
 }
 
-/// The world with feature 77's tasks file on every branch, so a hand-in's box reads.
+// The world with feature 77's tasks file on every branch, so a hand-in's box reads.
 fn world(tag: &str) -> World {
     let (w, _origin) = super::direct::world(tag);
     handed_in(&w, "T01", "- [ ] T01 a task", "");
@@ -147,9 +147,9 @@ fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wa
     assert_eq!(ejected(&w), [x, d]);
 }
 
-/// 470 T64: a dependency the tripwire HELD (its `eject` line naming no repair, the round arbiter asked) left the dependent no lever
-/// but a later hand-in of its tasks - `make repair-moot R=` cannot name an empty repair. `make repair-moot C=<the change>` answers
-/// the wait by the change itself: the dependent runs (red here, so ejected as before).
+// 470 T64: a dependency the tripwire HELD (its `eject` line naming no repair, the round arbiter asked) left the dependent no lever
+// but a later hand-in of its tasks - `make repair-moot R=` cannot name an empty repair. `make repair-moot C=<the change>` answers
+// the wait by the change itself: the dependent runs (red here, so ejected as before).
 #[test]
 fn a_dependency_held_for_the_arbiter_is_answered_by_a_moot_of_its_change() {
     let w = world("waits-held");
@@ -254,9 +254,9 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
     assert!(first(&w.root, &revert, &["ccccccc".to_owned()], &pool, &lane).is_some());
 }
 
-/// 470 T63: once the dependency's repair is on `staging` the wait lifts, but a snapshot red for ANOTHER change is bisected, and a
-/// prefix ending between the dependent and the repair lacks the repair: run as it stands it charged the dependent. Such a prefix
-/// runs with the repair applied uncommitted, as a span's revert is, and `develop` is never moved to it.
+// 470 T63: once the dependency's repair is on `staging` the wait lifts, but a snapshot red for ANOTHER change is bisected, and a
+// prefix ending between the dependent and the repair lacks the repair: run as it stands it charged the dependent. Such a prefix
+// runs with the repair applied uncommitted, as a span's revert is, and `develop` is never moved to it.
 #[test]
 fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_the_repair() {
     let w = world("waits-bisect");
@@ -290,9 +290,9 @@ fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_
     assert_eq!(at_d["repaired"], serde_json::json!([r]));
 }
 
-/// Lane-115's tier review, f167: the first red prefix ran with the dependency's repair, and the repair is itself red (it carries
-/// `bad.txt` again). Run alone on `develop`, just before the dependent, the repair is red: the repair is charged, never the
-/// dependent held under 470 T36.
+// Lane-115's tier review, f167: the first red prefix ran with the dependency's repair, and the repair is itself red (it carries
+// `bad.txt` again). Run alone on `develop`, just before the dependent, the repair is red: the repair is charged, never the
+// dependent held under 470 T36.
 #[test]
 fn a_red_repair_the_first_red_prefix_ran_with_is_charged_and_never_its_dependent() {
     let w = world("waits-bisect-red-repair");
@@ -312,9 +312,9 @@ fn a_red_repair_the_first_red_prefix_ran_with_is_charged_and_never_its_dependent
     assert_eq!(alone[0]["code"], 2);
 }
 
-/// f167's second arm, and a prefix's second repair failing after its first applied: T62 is built on T58 and T59, both ejected; T58's
-/// repair applies at the first red prefix, T59's does not (it changes `q.txt`, which T66 made after T62), so that prefix ran without
-/// it and is red for the missing T59 - T59's repair is charged, never the dependent.
+// f167's second arm, and a prefix's second repair failing after its first applied: T62 is built on T58 and T59, both ejected; T58's
+// repair applies at the first red prefix, T59's does not (it changes `q.txt`, which T66 made after T62), so that prefix ran without
+// it and is red for the missing T59 - T59's repair is charged, never the dependent.
 #[test]
 fn a_repair_that_does_not_apply_at_the_first_red_prefix_is_charged_and_never_its_dependent() {
     let w = world("waits-bisect-unapplied");
@@ -344,7 +344,7 @@ fn a_repair_that_does_not_apply_at_the_first_red_prefix_is_charged_and_never_its
     assert_eq!(out[..3], [x, y, ry], "{:?}", of(&w, "run"));
 }
 
-/// Two dependents of one ejected change wait on its one repair; a prefix holding both runs with the repair once.
+// Two dependents of one ejected change wait on its one repair; a prefix holding both runs with the repair once.
 #[test]
 fn two_dependents_of_one_repair_run_with_it_once_and_neither_is_charged() {
     let w = world("waits-bisect-two");
@@ -366,8 +366,8 @@ fn two_dependents_of_one_repair_run_with_it_once_and_neither_is_charged() {
     assert_eq!(at_later["repaired"], serde_json::json!([r]), "{at_later}");
 }
 
-/// A dependency ejected with no revert on `staging` names no repair, and a dependent built on two ejected changes that one later
-/// hand-in repairs (it shares both's tasks) names that repair once.
+// A dependency ejected with no revert on `staging` names no repair, and a dependent built on two ejected changes that one later
+// hand-in repairs (it shares both's tasks) names that repair once.
 #[test]
 fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once() {
     use crate::snapshot::waits::repaired;
@@ -393,11 +393,11 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
     );
 }
 
-/// 477 T103: a blocking hand-in (468 T44) between a waiting dependent and its dependency's repair. The whole tip holds the repair,
-/// so nothing waits there, but the prefix through the blocking hand-in lacks it: the tier took that prefix first, its wait cut it to
-/// `develop` itself, and the step ended there at every poll - the whole tip never ran (2026-12-07 from 13:51Z: 477 T92, c42d877f95,
-/// built on 479 T33's ejected f4e4bb2a5f; 454 T07's blocking 96687bc803 before T33's repair r327, 724468ebce; no snapshot for an
-/// hour). A blocking hand-in whose prefix a wait holds is not taken first: the whole tip runs, the dependent with its repair.
+// 477 T103: a blocking hand-in (468 T44) between a waiting dependent and its dependency's repair. The whole tip holds the repair,
+// so nothing waits there, but the prefix through the blocking hand-in lacks it: the tier took that prefix first, its wait cut it to
+// `develop` itself, and the step ended there at every poll - the whole tip never ran (2026-12-07 from 13:51Z: 477 T92, c42d877f95,
+// built on 479 T33's ejected f4e4bb2a5f; 454 T07's blocking 96687bc803 before T33's repair r327, 724468ebce; no snapshot for an
+// hour). A blocking hand-in whose prefix a wait holds is not taken first: the whole tip runs, the dependent with its repair.
 #[test]
 fn a_blocking_hand_in_between_a_waiting_dependent_and_its_repair_is_not_taken_first() {
     let w = world("waits-blocking");

@@ -1,4 +1,4 @@
-//! The combined search (feature 449 T138).
+// The combined search (feature 449 T138).
 
 use std::collections::BTreeSet;
 

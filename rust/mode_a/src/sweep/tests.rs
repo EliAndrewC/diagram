@@ -1,8 +1,8 @@
-//! The one-sheet sweep's tests (feature 449 T252): the reference map and a hand sheet passing by name, a generated exception composed
-//! never read, each finding a line, and what is not a Mode A sheet refused.
-//!
-//! Research:
-//!     the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The one-sheet sweep's tests (feature 449 T252): the reference map and a hand sheet passing by name, a generated exception composed
+// never read, each finding a line, and what is not a Mode A sheet refused.
+//
+// Research:
+//     the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ fn args(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// The reference map of `make maps`' Mode A row (a generated compound, composed in process) and a hand sheet both pass by name.
+// The reference map of `make maps`' Mode A row (a generated compound, composed in process) and a hand sheet both pass by name.
 #[test]
 fn a_pool_sheet_named_passes_its_tiers_checks() {
     let r = main(
@@ -31,7 +31,7 @@ fn a_pool_sheet_named_passes_its_tiers_checks() {
     assert!(r.stdout.contains("ubame-magistracy: clean"));
 }
 
-/// A generated exception is composed from its spec, not read from its svg on disk; a hand sheet is read as tracked.
+// A generated exception is composed from its spec, not read from its svg on disk; a hand sheet is read as tracked.
 #[test]
 fn a_generated_exception_is_composed_and_a_hand_sheet_read() {
     let tree = tree();
@@ -65,7 +65,7 @@ fn a_generated_exception_is_composed_and_a_hand_sheet_read() {
     assert_eq!(judged, Vec::<String>::new());
 }
 
-/// Findings are each a line, under the map's name, and fail the run; none is the map's clean line.
+// Findings are each a line, under the map's name, and fail the run; none is the map's clean line.
 #[test]
 fn each_finding_is_a_line_and_fails() {
     assert_eq!(
@@ -78,7 +78,7 @@ fn each_finding_is_a_line_and_fails() {
     assert_eq!(listed("m", &[]), ("m: clean\n".to_owned(), false));
 }
 
-/// What is not a Mode A pool sheet is refused with the way to name one: no map, a hamlet, a frozen exhibit, a sheet with no svg.
+// What is not a Mode A pool sheet is refused with the way to name one: no map, a hamlet, a frozen exhibit, a sheet with no svg.
 #[test]
 fn what_is_not_a_mode_a_sheet_is_refused() {
     let r = main(&args(&[]), &tree());
@@ -92,8 +92,8 @@ fn what_is_not_a_mode_a_sheet_is_refused() {
     assert!(r.stderr.contains("not a Mode A tier"));
 }
 
-/// A sheet whose svg is missing and is no declared generated exception is an error naming the fix; an unparseable sheet is the
-/// uncaught error's line and exit 1.
+// A sheet whose svg is missing and is no declared generated exception is an error naming the fix; an unparseable sheet is the
+// uncaught error's line and exit 1.
 #[test]
 fn a_sheet_that_cannot_be_read_or_parsed_is_an_error() {
     let scratch = l7r_shared::tempdir::TempDir::new("mode-a-sweep");

@@ -1,4 +1,4 @@
-//! `l7r-gate registry dump | silent` (feature 449 T149): the library's reading of a tree, refusals named where the Python raised.
+// `l7r-gate registry dump | silent` (feature 449 T149): the library's reading of a tree, refusals named where the Python raised.
 
 use serde_json::Value;
 

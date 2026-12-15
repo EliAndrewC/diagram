@@ -1,5 +1,5 @@
-//! The settings rule on scratch trees (479 T06's fixtures): each kind of setting uncited refused and cited passed, the baseline's
-//! carry, its shrinking and its two writes, and the value match. A citation is written through [`mark`], never as a literal.
+// The settings rule on scratch trees (479 T06's fixtures): each kind of setting uncited refused and cited passed, the baseline's
+// carry, its shrinking and its two writes, and the value match. A citation is written through [`mark`], never as a literal.
 
 use std::path::Path;
 
@@ -8,7 +8,7 @@ use super::{literals, number, to_semicolon, BASELINE};
 use crate::checks::tests::{based, commit, put, repo};
 use crate::checks::Outcome;
 
-/// A citation's words in a file's comment syntax (`//` or `#`).
+// A citation's words in a file's comment syntax (`//` or `#`).
 fn mark(marker: &str, words: &str) -> String {
     format!("{marker} {}: {words}", "PROCESS")
 }
@@ -30,7 +30,7 @@ fn refused(root: &Path, says: &str) {
     assert!(out.stderr.contains(says), "{}", out.stderr);
 }
 
-/// Each kind of setting, at `path` with `text`, refused uncited naming `name`, and passed with GUESS or NONE beside it.
+// Each kind of setting, at `path` with `text`, refused uncited naming `name`, and passed with GUESS or NONE beside it.
 fn each_kind_refused_and_passed(path: &str, uncited: &str, cited: &str, name: &str) {
     let root = repo("pi-set");
     put(&root, path, uncited);
@@ -46,7 +46,7 @@ fn a_new_uncited_setting_of_each_kind_is_refused_and_a_cited_one_passes() {
     each_kind_refused_and_passed(
         rs,
         "pub const CAP: usize = 4;\n",
-        &format!("{}\npub const CAP: usize = 4;\n", mark("///", "GUESS")),
+        &format!("{}\npub const CAP: usize = 4;\n", mark("//", "GUESS")),
         "CAP",
     );
     each_kind_refused_and_passed(
@@ -87,7 +87,7 @@ fn what_is_no_setting_is_not_read() {
     put(
         &root,
         "rust/gate/a.rs",
-        "//! a module\nconst NAME: &str = \"v2\"; // 3 of them\nconst C: char = '7';\nconst R: &str = r#\"9\"#;\nconst M: u32 = u32::MAX;\nconst fn f() -> u32 { 3 }\nlazy_static! {\n    static ref RE: u32 = 5;\n}\nextern \"C\" {\n    static ERRNO: i32;\n}\n#[cfg(test)]\nmod tests { const T: u32 = 6; }\n",
+        "// a module\nconst NAME: &str = \"v2\"; // 3 of them\nconst C: char = '7';\nconst R: &str = r#\"9\"#;\nconst M: u32 = u32::MAX;\nconst fn f() -> u32 { 3 }\nlazy_static! {\n    static ref RE: u32 = 5;\n}\nextern \"C\" {\n    static ERRNO: i32;\n}\n#[cfg(test)]\nmod tests { const T: u32 = 6; }\n",
     );
     put(&root, "rust/gate/x/tests.rs", "const T: u32 = 6;\n");
     put(&root, "rust/gate/x/tests/a.rs", "const T: u32 = 6;\n");
@@ -108,8 +108,8 @@ fn what_is_no_setting_is_not_read() {
     passes(&root);
 }
 
-/// 479 T22 (the session's ruling of 2026-12-07, D13 read literally): a `const` or `static` inside a function body is a setting, named
-/// after the functions it stands in, at its own line, cited as a top-level item is, and its value matched through an `at` naming it.
+// 479 T22 (the session's ruling of 2026-12-07, D13 read literally): a `const` or `static` inside a function body is a setting, named
+// after the functions it stands in, at its own line, cited as a top-level item is, and its value matched through an `at` naming it.
 #[test]
 fn a_const_inside_a_function_body_is_a_setting() {
     let root = repo("pi-infn");
@@ -137,8 +137,8 @@ fn a_const_inside_a_function_body_is_a_setting() {
     refused(&root, "the value 8 differs from the literal 7");
 }
 
-/// 479 T22: a line the base's copy lacks for a setting that stood uncited, file, name and initializer alike, in the base's own tree is
-/// the reader catching up (T22's settings in function bodies, seeded with it), never a new setting excused; one new since is refused.
+// 479 T22: a line the base's copy lacks for a setting that stood uncited, file, name and initializer alike, in the base's own tree is
+// the reader catching up (T22's settings in function bodies, seeded with it), never a new setting excused; one new since is refused.
 #[test]
 fn a_gained_line_for_a_setting_standing_uncited_at_the_base_passes() {
     let root = repo("pi-caught");
@@ -176,16 +176,16 @@ fn a_marker_above_through_attributes_and_comments_cites_and_a_module_doc_does_no
         &format!(
             "{}\n// why\n#[allow(dead_code)]\nstatic mut HITS: u64 = 0;\nstruct S;\nimpl S {{\n    {}\n    const STEP: u32 = 2;\n}}\n",
             mark("//", "GUESS"),
-            mark("///", "NONE")
+            mark("//", "NONE")
         ),
     );
     passes(&root);
     put(
         &root,
         "rust/guard/b.rs",
-        &format!("{}\nconst FIRST: u32 = 1;\n", mark("//!", "GUESS")),
+        &format!("{}\n\nconst FIRST: u32 = 1;\n", mark("//", "GUESS")),
     );
-    refused(&root, "rust/guard/b.rs:2: the setting FIRST (1)");
+    refused(&root, "rust/guard/b.rs:3: the setting FIRST (1)");
     // a marker on a code line above is that line's, not the next's
     put(
         &root,
@@ -369,7 +369,7 @@ fn a_prune_with_no_baseline_writes_nothing() {
     );
 }
 
-/// An ident whose values are `values` (a JSON list), its directory whole.
+// An ident whose values are `values` (a JSON list), its directory whole.
 fn valued(root: &Path, values: &str) {
     put(
         root,
@@ -462,8 +462,8 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
     refused(&root, "ident.json does not parse");
 }
 
-/// 479 T25 (tier finding f334): an initializer is read to its item's ending `;` at depth 0, not to its first closing brace, so a
-/// change past that brace leaves the baseline and owes its marker, and the value match counts every literal.
+// 479 T25 (tier finding f334): an initializer is read to its item's ending `;` at depth 0, not to its first closing brace, so a
+// change past that brace leaves the baseline and owes its marker, and the value match counts every literal.
 #[test]
 fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
     let root = repo("pi-whole");
@@ -508,8 +508,8 @@ fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
     );
 }
 
-/// 479 T25: a base line keyed again because the key is read differently now is no gained line (T22's `stood_at`: the base's own
-/// source reads as that new key); a line whose setting changed too is still gained.
+// 479 T25: a base line keyed again because the key is read differently now is no gained line (T22's `stood_at`: the base's own
+// source reads as that new key); a line whose setting changed too is still gained.
 #[test]
 fn a_base_line_keyed_again_by_the_reader_is_not_gained() {
     let root = repo("pi-rekey");
@@ -595,7 +595,7 @@ fn literals_are_read_outside_strings_chars_and_comments() {
     assert_eq!(number("1e"), None);
 }
 
-/// 479 T31: an item's text read to its ending `;` at depth 0 - one with none (an initializer left open at a file's end) is read whole.
+// 479 T31: an item's text read to its ending `;` at depth 0 - one with none (an initializer left open at a file's end) is read whole.
 #[test]
 fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
     let at = |s: &str| to_semicolon(&s.chars().collect::<Vec<_>>());
@@ -604,9 +604,9 @@ fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
     assert_eq!(at("= ( 1; 2"), 8);
 }
 
-/// 477 T126: a marker written mid-line, after a comment's sentence, is no citation (`cite.rs` counts one only opening its comment
-/// line); the refusal names its line and says to move it to a line of its own, in the comment's own form - a marker that would cite
-/// nothing even there (a placeholder) is not named.
+// 477 T126: a marker written mid-line, after a comment's sentence, is no citation (`cite.rs` counts one only opening its comment
+// line); the refusal names its line and says to move it to a line of its own, in the comment's own form - a marker that would cite
+// nothing even there (a placeholder) is not named.
 #[test]
 fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
     let root = repo("pi-midline");
@@ -614,11 +614,11 @@ fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
         &root,
         "rust/gate/crates/x/src/a.rs",
         &format!(
-            "/// why half an hour.\n/// read 2026-12-07. {}\npub const FROZEN_S: f64 = 30.0 * 60.0;\n",
+            "// why half an hour.\n// read 2026-12-07. {}\npub const FROZEN_S: f64 = 30.0 * 60.0;\n",
             mark("", "GUESS").trim_start()
         ),
     );
-    refused(&root, "rust/gate/crates/x/src/a.rs:3: the setting FROZEN_S (30.0 * 60.0) cites no process decision - its PROCESS: on line 2 stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `/// PROCESS: GUESS`");
+    refused(&root, "rust/gate/crates/x/src/a.rs:3: the setting FROZEN_S (30.0 * 60.0) cites no process decision - its PROCESS: on line 2 stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `// PROCESS: GUESS`");
     put(
         &root,
         "rust/gate/crates/x/src/a.rs",

@@ -1,5 +1,5 @@
-//! THE ONE READER every handout path asks (FR-011), moved out of `policy.rs` for the file-scale bar by 470 T148, which added its
-//! form over the pool-idle Stop's one reading of the logs ([`ranked_in`]).
+// THE ONE READER every handout path asks (FR-011), moved out of `policy.rs` for the file-scale bar by 470 T148, which added its
+// form over the pool-idle Stop's one reading of the logs ([`ranked_in`]).
 // GUARD_EDIT_OK: feature 470 T148 - the ranking moved to its own module (the file-scale bar), its form over the Stop's reading added
 
 #[allow(
@@ -8,8 +8,8 @@
 )]
 use super::*;
 
-/// THE ONE READER every handout path asks (FR-011): the clone at `clone`'s record, queues, pool, done refs, lane repairs and
-/// unlisted performance tasks, ranked by the policy, `prefer` the caller's feature key (empty for none).
+// THE ONE READER every handout path asks (FR-011): the clone at `clone`'s record, queues, pool, done refs, lane repairs and
+// unlisted performance tasks, ranked by the policy, `prefer` the caller's feature key (empty for none).
 #[must_use]
 pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     ranked_in(
@@ -19,8 +19,8 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     )
 }
 
-/// [`ranked`] over `logs`, the pool-idle Stop's one reading of the clone's lane and pool logs, which the ranking parses no more
-/// (470 T148).
+// [`ranked`] over `logs`, the pool-idle Stop's one reading of the clone's lane and pool logs, which the ranking parses no more
+// (470 T148).
 #[must_use]
 pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -> Ranking {
     let _memo = super::super::memo::Scope::begin(); // GUARD_EDIT_OK: feature 470 T135 - reads kept a ranking

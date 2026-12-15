@@ -7,19 +7,19 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
@@ -27,47 +27,47 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/drain.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/left.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/left.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/run.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/stale.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
-      "citation": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
     }
   ],
   "named_by": [

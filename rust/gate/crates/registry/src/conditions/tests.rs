@@ -1,4 +1,4 @@
-//! A modal item's knob conditions, as `conditions.py` reads, shows and checks them (feature 449 T149; expected values the Python's).
+// A modal item's knob conditions, as `conditions.py` reads, shows and checks them (feature 449 T149; expected values the Python's).
 
 use serde_json::{json, Map, Value};
 

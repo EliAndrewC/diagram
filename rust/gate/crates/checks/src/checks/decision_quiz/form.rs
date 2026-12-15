@@ -1,28 +1,28 @@
-//! The quiz's three files and their forms (483 T16, plan D14): the question-writer's `questions.md`, each reader's `answers.md` and
-//! the grader's `grades.md`. Each is a Markdown file of `## <id>` sections, `<key>: <value>` lines under each heading (a line that
-//! is no key continues the field above it); `questions.md` opens with a `sources:` list, the paths its writer read.
-//!
-//! ```text
-//! sources:
-//! - specs/461-coordinator/tasks.md
-//!
-//! ## Q1
-//! question: Why may the coordinating session not edit a file itself?
-//! answer: ...
-//! source: 461 T129's task line, specs/461-coordinator/tasks.md
-//! ```
-//!
-//! A reader writes `answer:` under each question's id (`answer: cannot tell` where its files do not settle it), and the grader one
-//! line a reader, `<reader>: right | cannot tell | confidently wrong`, and an optional `why:`.
+// The quiz's three files and their forms (483 T16, plan D14): the question-writer's `questions.md`, each reader's `answers.md` and
+// the grader's `grades.md`. Each is a Markdown file of `## <id>` sections, `<key>: <value>` lines under each heading (a line that
+// is no key continues the field above it); `questions.md` opens with a `sources:` list, the paths its writer read.
+//
+// ```text
+// sources:
+// - specs/461-coordinator/tasks.md
+//
+// ## Q1
+// question: Why may the coordinating session not edit a file itself?
+// answer: ...
+// source: 461 T129's task line, specs/461-coordinator/tasks.md
+// ```
+//
+// A reader writes `answer:` under each question's id (`answer: cannot tell` where its files do not settle it), and the grader one
+// line a reader, `<reader>: right | cannot tell | confidently wrong`, and an optional `why:`.
 
 use std::fmt::Write as _;
 
 use super::Reader;
 
-/// The grader's three grades (spec US7 scenario 6).
+// The grader's three grades (spec US7 scenario 6).
 pub const GRADES: [&str; 3] = ["right", "cannot tell", "confidently wrong"];
 
-/// One section: its id (the heading's text), its line, its fields in order.
+// One section: its id (the heading's text), its line, its fields in order.
 pub struct Section {
     pub id: String,
     pub line: usize,
@@ -30,7 +30,7 @@ pub struct Section {
 }
 
 impl Section {
-    /// The field `key`'s value, the first where there are several; empty where there is none.
+    // The field `key`'s value, the first where there are several; empty where there is none.
     pub fn get(&self, key: &str) -> &str {
         self.fields
             .iter()
@@ -39,13 +39,13 @@ impl Section {
     }
 }
 
-/// A file read: the `sources:` list above the first heading, and each section with the fields `keys` names.
+// A file read: the `sources:` list above the first heading, and each section with the fields `keys` names.
 pub struct Read {
     pub sources: Vec<String>,
     pub sections: Vec<Section>,
 }
 
-/// `text` read as the module's header says, `keys` the field names its sections take.
+// `text` read as the module's header says, `keys` the field names its sections take.
 pub fn read(text: &str, keys: &[&str]) -> Read {
     let mut r = Read {
         sources: Vec::new(),
@@ -90,33 +90,33 @@ pub fn read(text: &str, keys: &[&str]) -> Read {
     r
 }
 
-/// A question's kind (483 T30, spec US8 scenario 2): a scenario tests a rule itself, history the choices behind it. A question with
-/// no `kind:` line is history: the pilot's first fourteen were written before scenarios were asked for.
+// A question's kind (483 T30, spec US8 scenario 2): a scenario tests a rule itself, history the choices behind it. A question with
+// no `kind:` line is history: the pilot's first fourteen were written before scenarios were asked for.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
     Scenario,
     History,
 }
 
-/// One question as the writer wrote it.
+// One question as the writer wrote it.
 pub struct Question {
     pub id: String,
     pub text: String,
     pub kind: Kind,
 }
 
-/// Whether `text` names history.md: a question so sourced would test history.md against itself.
+// Whether `text` names history.md: a question so sourced would test history.md against itself.
 fn names_history(text: &str) -> bool {
     text.to_lowercase().contains("history.md")
 }
 
-/// Whether a source is a transcript: read only for the pilot, or where it is an answer's only record (spec US7 scenario 6).
+// Whether a source is a transcript: read only for the pilot, or where it is an answer's only record (spec US7 scenario 6).
 fn transcript(source: &str) -> bool {
     let s = source.to_lowercase();
     s.contains("transcript") || s.contains(".claude/projects")
 }
 
-/// `questions.md` checked: its questions, or each problem with its line. `pilot` lets a transcript stand as any source.
+// `questions.md` checked: its questions, or each problem with its line. `pilot` lets a transcript stand as any source.
 pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> {
     let r = read(text, &["kind", "question", "answer", "source"]);
     let mut problems = Vec::new();
@@ -172,10 +172,10 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
     }
 }
 
-/// The scenario questions' least share of a set, `SHARE.0` in `SHARE.1`: plan D15's "about half" (spec US8 scenario 2).
+// The scenario questions' least share of a set, `SHARE.0` in `SHARE.1`: plan D15's "about half" (spec US8 scenario 2).
 pub const SHARE: (usize, usize) = (2, 5); // PROCESS: GUESS
 
-/// How many of `questions` are scenarios.
+// How many of `questions` are scenarios.
 pub fn scenarios(questions: &[Question]) -> usize {
     questions
         .iter()
@@ -183,7 +183,7 @@ pub fn scenarios(questions: &[Question]) -> usize {
         .count()
 }
 
-/// The fewest scenario questions to add to a set of `history` and `scenario` ones for it to reach [`SHARE`].
+// The fewest scenario questions to add to a set of `history` and `scenario` ones for it to reach [`SHARE`].
 pub fn wanted(history: usize, scenario: usize) -> usize {
     // `history * SHARE.0` more always reach it, since `SHARE.0 < SHARE.1`: the search is bounded there.
     (0..=history * SHARE.0)
@@ -191,7 +191,7 @@ pub fn wanted(history: usize, scenario: usize) -> usize {
         .unwrap_or(0)
 }
 
-/// The set's problem where its scenarios fall short of [`SHARE`].
+// The set's problem where its scenarios fall short of [`SHARE`].
 pub fn short(questions: &[Question]) -> Option<String> {
     let s = scenarios(questions);
     let h = questions.len() - s;
@@ -205,8 +205,8 @@ pub fn short(questions: &[Question]) -> Option<String> {
     ))
 }
 
-/// Each scenario question of `text` keyed outside the decision (spec US8 scenario 2, plan D15): its source names no file of
-/// `ident`'s directory but `refs.json`, and, where `citing` lists the files citing it, one of them.
+// Each scenario question of `text` keyed outside the decision (spec US8 scenario 2, plan D15): its source names no file of
+// `ident`'s directory but `refs.json`, and, where `citing` lists the files citing it, one of them.
 pub fn keyed(text: &str, ident: &str, citing: &[String]) -> Vec<String> {
     let own = format!("{}/{ident}/", crate::checks::process_idents::DIR);
     let r = read(text, &["kind", "question", "answer", "source"]);
@@ -234,7 +234,7 @@ pub fn keyed(text: &str, ident: &str, citing: &[String]) -> Vec<String> {
     problems
 }
 
-/// Where `text`'s first question begins.
+// Where `text`'s first question begins.
 fn body_at(text: &str) -> usize {
     if text.starts_with("## ") {
         return 0;
@@ -242,8 +242,8 @@ fn body_at(text: &str) -> usize {
     text.find("\n## ").map_or(text.len(), |i| i + 1)
 }
 
-/// The stored set with a writer's further questions beside it: their sources it lacks added to its `sources:` list, the questions
-/// after its own.
+// The stored set with a writer's further questions beside it: their sources it lacks added to its `sources:` list, the questions
+// after its own.
 pub fn merge(stored: &str, more: &str) -> String {
     let (head, body) = stored.split_at(body_at(stored));
     let have = read(stored, &[]).sources;
@@ -268,7 +268,7 @@ pub fn merge(stored: &str, more: &str) -> String {
     out + &more[body_at(more)..]
 }
 
-/// The questions as a reader sees them: each id and its question, never its answer or its source.
+// The questions as a reader sees them: each id and its question, never its answer or its source.
 pub fn blind(ident: &str, questions: &[Question]) -> String {
     let mut out = format!("# {ident}: the decision quiz's questions\n");
     for q in questions {
@@ -277,7 +277,7 @@ pub fn blind(ident: &str, questions: &[Question]) -> String {
     out
 }
 
-/// A reader's `answers.md` checked: every question answered, no answer to a question the quiz lacks.
+// A reader's `answers.md` checked: every question answered, no answer to a question the quiz lacks.
 pub fn answers(text: &str, questions: &[Question]) -> Result<(), Vec<String>> {
     let r = read(text, &["answer", "from"]);
     let mut problems = Vec::new();
@@ -302,8 +302,8 @@ pub fn answers(text: &str, questions: &[Question]) -> Result<(), Vec<String>> {
     }
 }
 
-/// The grader's `grades.md` checked: each question graded for each reader with one of [`GRADES`]. Its grades, a question's
-/// readers in `readers`' order.
+// The grader's `grades.md` checked: each question graded for each reader with one of [`GRADES`]. Its grades, a question's
+// readers in `readers`' order.
 pub fn grades(
     text: &str,
     questions: &[Question],

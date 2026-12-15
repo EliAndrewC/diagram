@@ -1,4 +1,4 @@
-//! The trial's five figures over a scratch clone, its lane logs and its builders' transcripts (477 T296).
+// The trial's five figures over a scratch clone, its lane logs and its builders' transcripts (477 T296).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -13,7 +13,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A commit of `rel` with `text`, its subject `subject`; its sha.
+// A commit of `rel` with `text`, its subject `subject`; its sha.
 fn change(dir: &Path, rel: &str, text: &str, subject: &str) -> String {
     put(dir, rel, text);
     git(dir, &["add", "-A"]);
@@ -21,7 +21,7 @@ fn change(dir: &Path, rel: &str, text: &str, subject: &str) -> String {
     git(dir, &["rev-parse", "HEAD"])
 }
 
-/// A builder's transcript: its brief at `start`, two calls, its last record `minutes` later.
+// A builder's transcript: its brief at `start`, two calls, its last record `minutes` later.
 fn builder(projects: &Path, name: &str, brief: &str, start: f64, minutes: f64) {
     let at = |s: f64| iso_of(start + s);
     let call = |id: &str, out: i64, s: f64| {
@@ -282,8 +282,8 @@ fn the_helpers_cut_and_count_as_the_baseline_did() {
     assert_eq!(task_keys("477 T1,2"), ["477 T1", "477 T2"]);
 }
 
-/// A transcript's lines a builder's reading passes by - one not JSON, one with no timestamp, a timestamp later than the earliest
-/// before its brief and one earlier than the latest after it - and a transcript with no user record, no builder and no brief.
+// A transcript's lines a builder's reading passes by - one not JSON, one with no timestamp, a timestamp later than the earliest
+// before its brief and one earlier than the latest after it - and a transcript with no user record, no builder and no brief.
 #[test]
 fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
     let dir = scratch("pre-review-builders");
@@ -326,9 +326,9 @@ fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
     );
 }
 
-/// 477 T343: figure (1) by the kind of change each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's
-/// tasks.md and its archive), its follow-ups counted under it, beside each kind's expected rate; a change whose tasks carry no tag
-/// counted as untagged.
+// 477 T343: figure (1) by the kind of change each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's
+// tasks.md and its archive), its follow-ups counted under it, beside each kind's expected rate; a change whose tasks carry no tag
+// counted as untagged.
 #[test]
 fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     let dir = repo("pre-review-kinds");

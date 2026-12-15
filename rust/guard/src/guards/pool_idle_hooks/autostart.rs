@@ -1,24 +1,24 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE`
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-//!
-//! THE WATCHDOG STARTED AT SESSION START (477 T488): `l7r-guard --watchdog-start`, a `SessionStart` entry of
-//! `.claude/settings.json` run with `asyncRewake`, runs the clone's `make watchdog` (477 T398; `l7r-gate lane watchdog`) for the
-//! coordinator's own session and wakes it as the watchdog's exit would: the watchdog's wake lines on stderr, exit 2. Nothing else
-//! starts: an agent's or a sub-agent's session, a session the lane's runner started (`lane_wake::agent`), a session in any tree but
-//! the coordinator's (a builder's, the lane's) - each exits 0 at once. Idempotent by the watchdog's lock: one held (a watchdog of
-//! the clone already runs, after a resume, a clear or a compaction) starts none, and a lock the watchdog refuses is said nowhere.
-//! A watchdog stopped by `make watchdog-stop` or ended by an error wakes nothing. WHY: nothing launched the watchdog at a session's
-//! start and the pool-idle Stop named `make lane-wait` first, so the coordinator ran the wait alone and the watchdog stood unstarted
-//! from 477 T398's landing to 2026-12-13 ~14:30Z (owed #251).
-//!
-//! AND RESTARTED AT EACH STOP (477 T515): the watchdog exits once it has woken the session, so a second `asyncRewake` entry, on
-//! `Stop` beside the idle check (what starts the session's waits as its turn ends), runs the same `--watchdog-start`: where the
-//! watchdog woke the session and exited, the turn's end starts it again; where one runs, its lock starts none. The input is
-//! read alike (a `Stop`'s carries the same `session_id` and `cwd`). A start that finds the lock held stands by for it up to
-//! [`STANDBY_S`] and starts the watchdog again where it ended on a wake ([`stand_by`], 477 T569), so a watchdog that wakes while
-//! the turn end's entries run is restarted by that turn end. WHY: on 2026-12-14 the watchdog was down from 01:25Z, its
-//! one report made, so nothing flagged three runner builders hung from ~04:10Z on a DNS outage.
+// PROCESS: `COORDINATOR_KEPT_AWAKE`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+//
+// THE WATCHDOG STARTED AT SESSION START (477 T488): `l7r-guard --watchdog-start`, a `SessionStart` entry of
+// `.claude/settings.json` run with `asyncRewake`, runs the clone's `make watchdog` (477 T398; `l7r-gate lane watchdog`) for the
+// coordinator's own session and wakes it as the watchdog's exit would: the watchdog's wake lines on stderr, exit 2. Nothing else
+// starts: an agent's or a sub-agent's session, a session the lane's runner started (`lane_wake::agent`), a session in any tree but
+// the coordinator's (a builder's, the lane's) - each exits 0 at once. Idempotent by the watchdog's lock: one held (a watchdog of
+// the clone already runs, after a resume, a clear or a compaction) starts none, and a lock the watchdog refuses is said nowhere.
+// A watchdog stopped by `make watchdog-stop` or ended by an error wakes nothing. WHY: nothing launched the watchdog at a session's
+// start and the pool-idle Stop named `make lane-wait` first, so the coordinator ran the wait alone and the watchdog stood unstarted
+// from 477 T398's landing to 2026-12-13 ~14:30Z (owed #251).
+//
+// AND RESTARTED AT EACH STOP (477 T515): the watchdog exits once it has woken the session, so a second `asyncRewake` entry, on
+// `Stop` beside the idle check (what starts the session's waits as its turn ends), runs the same `--watchdog-start`: where the
+// watchdog woke the session and exited, the turn's end starts it again; where one runs, its lock starts none. The input is
+// read alike (a `Stop`'s carries the same `session_id` and `cwd`). A start that finds the lock held stands by for it up to
+// [`STANDBY_S`] and starts the watchdog again where it ended on a wake ([`stand_by`], 477 T569), so a watchdog that wakes while
+// the turn end's entries run is restarted by that turn end. WHY: on 2026-12-14 the watchdog was down from 01:25Z, its
+// one report made, so nothing flagged three runner builders hung from ~04:10Z on a DNS outage.
 // GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
 // GUARD_EDIT_OK: feature 477 T515 - adding an operation: the same start run at each Stop, so the watchdog stands again after its wake
 
@@ -33,12 +33,12 @@ use crate::shared::builder_pool;
 use crate::shared::lane_wake;
 use crate::shared::state::field;
 
-/// The test seam: the program run in place of the tree's `scripts/gates/l7r-gate.sh`.
+// The test seam: the program run in place of the tree's `scripts/gates/l7r-gate.sh`.
 pub(crate) const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
 
-/// The coordinator's tree, where the session of `input` is the coordinator's own: no agent's or sub-agent's (`agent_id`,
-/// `agent_type`), not one the lane's runner started (`runner`), and standing in the tree the clone's pool registry holds for the
-/// coordinator; none otherwise.
+// The coordinator's tree, where the session of `input` is the coordinator's own: no agent's or sub-agent's (`agent_id`,
+// `agent_type`), not one the lane's runner started (`runner`), and standing in the tree the clone's pool registry holds for the
+// coordinator; none otherwise.
 pub(crate) fn coordinator_tree(input: &Value, runner: bool) -> Option<PathBuf> {
     if runner || !field(input, "agent_id").is_empty() || !field(input, "agent_type").is_empty() {
         return None;
@@ -52,35 +52,35 @@ pub(crate) fn coordinator_tree(input: &Value, runner: bool) -> Option<PathBuf> {
 }
 
 // GUARD_EDIT_OK: feature 477 T569 - fixing a guard that fires on correct work: the restart stands by for a running watchdog's wake
-/// PROCESS: GUESS - How long a start that finds the watchdog's lock held stands by for it to end, in seconds: UNRESEARCHED, a knob -
-/// the `Stop` entries' own timeout (60 s, `.claude/settings.json`), so a watchdog that wakes while the turn end's entries run is
-/// started again within that turn end (477 T569).
+// PROCESS: GUESS - How long a start that finds the watchdog's lock held stands by for it to end, in seconds: UNRESEARCHED, a knob -
+// the `Stop` entries' own timeout (60 s, `.claude/settings.json`), so a watchdog that wakes while the turn end's entries run is
+// started again within that turn end (477 T569).
 pub(crate) const STANDBY_S: f64 = 60.0;
 
-/// The knob's variable, read as seconds; [`STANDBY_S`] where unset or no number (the tests' short bound).
+// The knob's variable, read as seconds; [`STANDBY_S`] where unset or no number (the tests' short bound).
 // GUARD_EDIT_OK: feature 477 T569 - the stand-by's knob, so a test bounds it
 pub(crate) const STANDBY_VAR: &str = "L7R_WATCHDOG_STANDBY_S";
 
-/// The stand-by's bound: [`STANDBY_VAR`]'s seconds, else [`STANDBY_S`].
+// The stand-by's bound: [`STANDBY_VAR`]'s seconds, else [`STANDBY_S`].
 fn standby_s() -> f64 {
     crate::shared::env::opt(STANDBY_VAR)
         .and_then(|s| s.trim().parse().ok())
         .unwrap_or(STANDBY_S)
 }
 
-/// PROCESS: NONE - How often the stand-by reads the lock again: a polling interval, UNRESEARCHED.
+// PROCESS: NONE - How often the stand-by reads the lock again: a polling interval, UNRESEARCHED.
 const STANDBY_POLL: std::time::Duration = std::time::Duration::from_millis(100);
 
-/// The watchdog's log in the lane's directory (the lane crate's `watchdog::LOG`).
+// The watchdog's log in the lane's directory (the lane crate's `watchdog::LOG`).
 const LOG: &str = "watchdog.jsonl";
 
-/// THE RESTART STANDS BY (477 T569): whether the watchdog whose lock under `common` is held ends within `wait` seconds with a wake -
-/// its log's last line a `wake` once the lock is free - so it is started again at once. A watchdog stopped (`make watchdog-stop`),
-/// ended without a line (killed) or still running at the bound is not. WHY: the Stop's restart found a running watchdog's lock
-/// held and started none; that watchdog then woke on a lane line and exited while the Stop's entries ran, and the lane rule read no
-/// lock and no starter and held the open batch with "no watchdog of this clone runs" (13:27:37Z and 13:46:32Z on 2026-12-15,
-/// the session's transcript and `watchdog.jsonl`), the session starting it by hand. Standing by keeps this entry's
-/// `--watchdog-start` in `/proc`, so the lane rule waits for the restart (`starting.rs`, 477 T560).
+// THE RESTART STANDS BY (477 T569): whether the watchdog whose lock under `common` is held ends within `wait` seconds with a wake -
+// its log's last line a `wake` once the lock is free - so it is started again at once. A watchdog stopped (`make watchdog-stop`),
+// ended without a line (killed) or still running at the bound is not. WHY: the Stop's restart found a running watchdog's lock
+// held and started none; that watchdog then woke on a lane line and exited while the Stop's entries ran, and the lane rule read no
+// lock and no starter and held the open batch with "no watchdog of this clone runs" (13:27:37Z and 13:46:32Z on 2026-12-15,
+// the session's transcript and `watchdog.jsonl`), the session starting it by hand. Standing by keeps this entry's
+// `--watchdog-start` in `/proc`, so the lane rule waits for the restart (`starting.rs`, 477 T560).
 pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
     let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(wait.max(0.0));
     while lane_wake::lock_held(common, lane_wake::WATCHDOG_LOCK) {
@@ -96,8 +96,8 @@ pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
         .is_some_and(|l| l["event"] == "wake")
 }
 
-/// The hook's answer to the watchdog's exit `code` and `stdout`: its wake (exit 0, lines that are no stop's) on stderr, exit 2,
-/// which `asyncRewake` hands the session; a stop, a refusal (its lock held, a knob) or an error silent, exit 0.
+// The hook's answer to the watchdog's exit `code` and `stdout`: its wake (exit 0, lines that are no stop's) on stderr, exit 2,
+// which `asyncRewake` hands the session; a stop, a refusal (its lock held, a knob) or an error silent, exit 0.
 pub(crate) fn answer(code: Option<i32>, stdout: &str) -> Reply {
     let woke =
         code == Some(0) && !stdout.trim().is_empty() && !stdout.starts_with("watchdog: stopped");
@@ -112,9 +112,9 @@ pub(crate) fn answer(code: Option<i32>, stdout: &str) -> Reply {
     }
 }
 
-/// `l7r-guard --watchdog-start`: the `SessionStart` input `stdin` read; for the coordinator's own session with no watchdog of its
-/// clone running, the watchdog run in its tree (its session id handed on, so it reads this session's transcript) and its exit
-/// answered ([`answer`]); exit 0 otherwise.
+// `l7r-guard --watchdog-start`: the `SessionStart` input `stdin` read; for the coordinator's own session with no watchdog of its
+// clone running, the watchdog run in its tree (its session id handed on, so it reads this session's transcript) and its exit
+// answered ([`answer`]); exit 0 otherwise.
 pub(crate) fn cli(stdin: &str) -> Reply {
     let input: Value = serde_json::from_str(stdin).unwrap_or_default();
     let runner = lane_wake::agent::started();

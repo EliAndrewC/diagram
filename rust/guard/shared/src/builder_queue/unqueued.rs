@@ -1,36 +1,36 @@
-//! AN OPEN FEATURE WITH NO QUEUE (470 T16, found 2026-12-01): features 467-474 - 115 open tasks, their specs FAITHFUL - had neither a
-//! `queue.txt` nor a started task, so the class walk ([`crate::guards::set_down_hooks::open_bugfix`], which read the started and
-//! queued features) and the policy's unlisted walk (which puts forward the features the record names `all` or `floor`) passed every
-//! one over, and `make builder-next` said "0 of 6 builders in flight" with every tree free. A feature named here is walked by both:
-//! its class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Under the builder
-//! tier (FR-012) nothing is queued, so its boxes are its list, as a queue's READY lines are a queued feature's.
-//!
-//! A BUILDERS' QUEUE NAMES ONLY ITS LINES (470 T68, found 2026-12-02): until T68 any `queue.txt` walked its feature out, so features
-//! 467, 469, 470, 472 and 473 - 50 open tasks, 473's queue only its header - offered none but their class work once their queues'
-//! lines were landed or in flight, and `make builder-next` named no pick and no reason with a slot free. A builders' queue now quiets
-//! only the tasks its lines name (the unlisted walk's `listed`); its feature's other open boxes are offered at its form.
-//!
-//! WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` of another form than the builders' (a page session's
-//! queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
-//! Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
-//! amendment's round under review hands out none until it is faithful again). Its open boxes, set-downs and holds are the walks' own.
+// AN OPEN FEATURE WITH NO QUEUE (470 T16, found 2026-12-01): features 467-474 - 115 open tasks, their specs FAITHFUL - had neither a
+// `queue.txt` nor a started task, so the class walk ([`crate::guards::set_down_hooks::open_bugfix`], which read the started and
+// queued features) and the policy's unlisted walk (which puts forward the features the record names `all` or `floor`) passed every
+// one over, and `make builder-next` said "0 of 6 builders in flight" with every tree free. A feature named here is walked by both:
+// its class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Under the builder
+// tier (FR-012) nothing is queued, so its boxes are its list, as a queue's READY lines are a queued feature's.
+//
+// A BUILDERS' QUEUE NAMES ONLY ITS LINES (470 T68, found 2026-12-02): until T68 any `queue.txt` walked its feature out, so features
+// 467, 469, 470, 472 and 473 - 50 open tasks, 473's queue only its header - offered none but their class work once their queues'
+// lines were landed or in flight, and `make builder-next` named no pick and no reason with a slot free. A builders' queue now quiets
+// only the tasks its lines name (the unlisted walk's `listed`); its feature's other open boxes are offered at its form.
+//
+// WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` of another form than the builders' (a page session's
+// queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
+// Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
+// amendment's round under review hands out none until it is faithful again). Its open boxes, set-downs and holds are the walks' own.
 // GUARD_EDIT_OK: feature 470 T16 - a new reading, the open FAITHFUL features no queue or start names
 
 use std::path::Path;
 
-/// The closing and not-yet-open Status words, lowercased: [`crate::speckit::CLOSING`]'s three, and the two that hold a feature back.
+// The closing and not-yet-open Status words, lowercased: [`crate::speckit::CLOSING`]'s three, and the two that hold a feature back.
 const NOT_OPEN: [&str; 5] = ["done", "superseded", "withdrawn", "deferred", "draft"];
 
-/// Is the spec text `spec` open and its last verdict FAITHFUL?
+// Is the spec text `spec` open and its last verdict FAITHFUL?
 #[must_use]
 pub fn ready(spec: &str) -> bool {
     held_back(spec).is_none()
 }
 
 // GUARD_EDIT_OK: feature 477 T63 - the one condition that holds a feature back named, where one reason named three
-/// Why the spec text `spec` is not [`ready`], the one condition that holds (477 T63: `make builder-next` said "not open and FAITHFUL,
-/// or set down" for 479, whose verdict was FAITHFUL and whose Status opened Draft): its Status word, no Status line, or its last
-/// verdict; `None` where it is ready.
+// Why the spec text `spec` is not [`ready`], the one condition that holds (477 T63: `make builder-next` said "not open and FAITHFUL,
+// or set down" for 479, whose verdict was FAITHFUL and whose Status opened Draft): its Status word, no Status line, or its last
+// verdict; `None` where it is ready.
 #[must_use]
 pub fn held_back(spec: &str) -> Option<String> {
     let Some(status) = spec
@@ -65,10 +65,10 @@ pub fn held_back(spec: &str) -> Option<String> {
 }
 
 // GUARD_EDIT_OK: feature 477 T66 - the reason a feature is not put forward names only a cause it checked
-/// Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn: its spec
-/// ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start (`set_down`, the log's own reading), the
-/// open features' reading that failed (`unread`, [`crate::guards::set_down_hooks::open_unqueued`]'s error), its log unread, and
-/// else a reason that names no cause (477 T66: "set down since its last start" was said where nothing was set down).
+// Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn: its spec
+// ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start (`set_down`, the log's own reading), the
+// open features' reading that failed (`unread`, [`crate::guards::set_down_hooks::open_unqueued`]'s error), its log unread, and
+// else a reason that names no cause (477 T66: "set down since its last start" was said where nothing was set down).
 #[must_use]
 pub fn not_forward(
     spec: &str,
@@ -93,19 +93,19 @@ pub fn not_forward(
     }
 }
 
-/// Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
+// Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
 pub(crate) fn foreign_queue(dir: &Path) -> bool {
     std::fs::read_to_string(dir.join(super::FILE)).is_ok_and(|t| super::parse(&t).is_err())
 }
 
-/// The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
+// The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
 #[must_use]
 pub fn features(clone: &Path) -> Vec<String> {
     // GUARD_EDIT_OK: feature 470 T135 - read once a ranking (three walks asked it)
     super::memo::kept("unqueued", clone, || read_features(clone))
 }
 
-/// [`features`] read afresh.
+// [`features`] read afresh.
 fn read_features(clone: &Path) -> Vec<String> {
     let dirs: Vec<_> = std::fs::read_dir(clone.join("specs"))
         .map(|d| {
@@ -134,7 +134,7 @@ fn read_features(clone: &Path) -> Vec<String> {
 mod tests {
     use super::{not_forward, ready};
 
-    /// 477 T66: each cause said only where it was checked and holds, in turn; "set down" only where the log says so.
+    // 477 T66: each cause said only where it was checked and holds, in turn; "set down" only where the log says so.
     #[test]
     fn a_feature_not_put_forward_is_said_by_the_cause_that_holds() {
         let open = "**Status**: Open\n## Review history\n- round 1: FAITHFUL.\n";

@@ -1,6 +1,6 @@
-//! 485 T04 (plan D5): a task whose procedure replaces the plan review is held at the tick on its close-out record at every review
-//! tier - past the builder's the plan gate is not asked, so its close-out is asked by itself - and put off at a hand-in
-//! (`Section::Closing`); once `make procedure-close` writes its row the tick passes it.
+// 485 T04 (plan D5): a task whose procedure replaces the plan review is held at the tick on its close-out record at every review
+// tier - past the builder's the plan gate is not asked, so its close-out is asked by itself - and put off at a hand-in
+// (`Section::Closing`); once `make procedure-close` writes its row the tick passes it.
 
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
@@ -12,8 +12,8 @@ use crate::tests::{env_of, repo, root_of};
 const OWED: &str =
     "T06 runs procedure conv, which replaces the plan review: its close-out is unrecorded";
 
-/// RED FIRST: at review-tier `develop-to-main` and `builder` alike the tick of an unrecorded procedure task names its close-out; a
-/// hand-in's ask puts it off; the record lets it through.
+// RED FIRST: at review-tier `develop-to-main` and `builder` alike the tick of an unrecorded procedure task names its close-out; a
+// hand-in's ask puts it off; the record lets it through.
 #[test]
 fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
     let dir = repo("procedure-tick");

@@ -1,4 +1,4 @@
-//! Each review check's yield, from the ledger's measured rows.
+// Each review check's yield, from the ledger's measured rows.
 
 use serde_json::Value;
 
@@ -130,8 +130,8 @@ fn a_check_with_no_hours_acts_at_no_rate() {
     assert_eq!(check(&t, "q")["acted on per hour"], 0.0);
 }
 
-/// 461 T166: a pass written twice - its row repeated, every cell but `acted on` the same (two writers in two trees, 451 T105's kind)
-/// - is one pass; a second FINDING of one pass (another finding cell) stays a row of its own.
+// 461 T166: a pass written twice - its row repeated, every cell but `acted on` the same (two writers in two trees, 451 T105's kind)
+// - is one pass; a second FINDING of one pass (another finding cell) stays a row of its own.
 #[test]
 fn a_pass_written_twice_under_another_acted_on_cell_is_counted_once() {
     let row = |finding: &str, acted: &str| {

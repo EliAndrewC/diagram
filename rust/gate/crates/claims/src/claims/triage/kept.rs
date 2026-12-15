@@ -1,6 +1,6 @@
-//! The texts a triage shows a claim's removed blocks from (feature 375 T04; a procedure section's, feature 451 T210, T215): each page a
-//! recorded snapshot was taken of kept as a git blob in the clone (git's history holds a page's), each section's words in the
-//! repository ([`SECTION_WORDS`]), and the words of a block that no longer stands found in the kept text, then the history.
+// The texts a triage shows a claim's removed blocks from (feature 375 T04; a procedure section's, feature 451 T210, T215): each page a
+// recorded snapshot was taken of kept as a git blob in the clone (git's history holds a page's), each section's words in the
+// repository ([`SECTION_WORDS`]), and the words of a block that no longer stands found in the kept text, then the history.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -24,7 +24,7 @@ fn blob_map(qdir: &Path) -> Option<std::path::PathBuf> {
     (!common.is_empty()).then(|| Path::new(common).join(BLOBS))
 }
 
-/// Each page a recorded snapshot was taken of kept as a git blob, while the page still stands at it (feature 375 T04).
+// Each page a recorded snapshot was taken of kept as a git blob, while the page still stands at it (feature 375 T04).
 pub fn keep_texts(qdir: &Path, units: &Map<String, Value>) -> Result<usize, Fail> {
     let mut pages: BTreeMap<String, String> = BTreeMap::new();
     for u in units.values() {
@@ -53,10 +53,10 @@ pub fn keep_texts(qdir: &Path, units: &Map<String, Value>) -> Result<usize, Fail
     })
 }
 
-/// What [`keep_blobs`] is told to keep, given the blob map as it stands: (key, text) pairs.
+// What [`keep_blobs`] is told to keep, given the blob map as it stands: (key, text) pairs.
 type Pick<'a> = dyn FnMut(&Map<String, Value>) -> Result<Vec<(String, String)>, Fail> + 'a;
 
-/// Each text `pick` names, from the clone's blob map as it stands, written as a git blob and recorded under its key; how many.
+// Each text `pick` names, from the clone's blob map as it stands, written as a git blob and recorded under its key; how many.
 fn keep_blobs(at: &Path, pick: &mut Pick) -> Result<usize, Fail> {
     let Some(path) = blob_map(at) else {
         return Ok(0);
@@ -80,10 +80,10 @@ fn keep_blobs(at: &Path, pick: &mut Pick) -> Result<usize, Fail> {
     Ok(kept)
 }
 
-/// The key a bundle's procedure-section words are written under (feature 451 T210): `{section core: [its blocks]}`, beside its snapshots.
+// The key a bundle's procedure-section words are written under (feature 451 T210): `{section core: [its blocks]}`, beside its snapshots.
 pub const SECTION_TEXTS: &str = "section_texts";
 
-/// The words of every procedure section `keys`' claims sit in, as a bundle reads them: `{its core: [its blocks]}` ([`SECTION_TEXTS`]).
+// The words of every procedure section `keys`' claims sit in, as a bundle reads them: `{its core: [its blocks]}` ([`SECTION_TEXTS`]).
 pub fn section_texts(cur: &Cur, keys: &[String]) -> Map<String, Value> {
     let mut out = Map::new();
     for k in keys {
@@ -95,20 +95,20 @@ pub fn section_texts(cur: &Cur, keys: &[String]) -> Map<String, Value> {
     out
 }
 
-/// The repository's record of the procedure sections' kept words (feature 451 T215): one line a block, `{"block": its digest, "words":
-/// its words}`, sorted by digest, holding every block of every section snapshot the index names. In the repository, not the clone's
-/// `.git` (T210 kept them there): they can be the only copy of what was judged - a snapshot of words that never reached a commit - so
-/// another clone, or a fresh one, found none and forced the section's claims. One line a block: a regenerated row adds its new block's
-/// line and drops its old one, and two clones' lines never conflict (`merge=union` in `.gitattributes`; a line is its block's alone).
+// The repository's record of the procedure sections' kept words (feature 451 T215): one line a block, `{"block": its digest, "words":
+// its words}`, sorted by digest, holding every block of every section snapshot the index names. In the repository, not the clone's
+// `.git` (T210 kept them there): they can be the only copy of what was judged - a snapshot of words that never reached a commit - so
+// another clone, or a fresh one, found none and forced the section's claims. One line a block: a regenerated row adds its new block's
+// line and drops its old one, and two clones' lines never conflict (`merge=union` in `.gitattributes`; a line is its block's alone).
 pub const SECTION_WORDS: &str = "docs/records/claims-section-words.jsonl";
 
-/// The kept words of each block [`SECTION_WORDS`] holds, by digest; a line that does not parse, or whose words do not hash to its
-/// digest (a hand edit), is not read, so its words are sought in the history.
+// The kept words of each block [`SECTION_WORDS`] holds, by digest; a line that does not parse, or whose words do not hash to its
+// digest (a hand edit), is not read, so its words are sought in the history.
 fn section_blocks(root: &Path) -> BTreeMap<String, String> {
     blocks_of(&std::fs::read_to_string(root.join(SECTION_WORDS)).unwrap_or_default())
 }
 
-/// The blocks a text of [`SECTION_WORDS`] holds, as [`section_blocks`] reads them.
+// The blocks a text of [`SECTION_WORDS`] holds, as [`section_blocks`] reads them.
 fn blocks_of(text: &str) -> BTreeMap<String, String> {
     text.lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
@@ -119,10 +119,10 @@ fn blocks_of(text: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
-/// Each procedure section a recorded snapshot was taken of kept by its words, as the bundle read them, in [`SECTION_WORDS`] (feature
-/// 451 T210, T215: a snapshot of words that never reached a commit - a generated row edited by hand, then regenerated - left the triage
-/// no removed block to show, and it forced every claim of the section); `data` a bundle's `blocks.json` or `triage.json`, `index` and
-/// `store` the rows and snapshots as recorded, whose named section snapshots the file is pruned to. How many blocks it holds.
+// Each procedure section a recorded snapshot was taken of kept by its words, as the bundle read them, in [`SECTION_WORDS`] (feature
+// 451 T210, T215: a snapshot of words that never reached a commit - a generated row edited by hand, then regenerated - left the triage
+// no removed block to show, and it forced every claim of the section); `data` a bundle's `blocks.json` or `triage.json`, `index` and
+// `store` the rows and snapshots as recorded, whose named section snapshots the file is pruned to. How many blocks it holds.
 pub fn keep_sections(
     root: &Path,
     data: &Value,
@@ -160,7 +160,7 @@ pub fn keep_sections(
     Ok(blocks.len())
 }
 
-/// The text of the page snapshot `fp`, from the clone's kept blobs, or "".
+// The text of the page snapshot `fp`, from the clone's kept blobs, or "".
 pub fn kept_text(qdir: &Path, fp: &str) -> Result<String, Fail> {
     let blob = match blob_map(qdir) {
         Some(p) if p.is_file() => {
@@ -175,7 +175,7 @@ pub fn kept_text(qdir: &Path, fp: &str) -> Result<String, Fail> {
     })
 }
 
-/// The words of the blocks `digests` of the question `name` that no longer stand: the snapshot's kept text, then the page's history.
+// The words of the blocks `digests` of the question `name` that no longer stand: the snapshot's kept text, then the page's history.
 pub fn removed_words(
     qdir: &Path,
     name: &str,
@@ -204,9 +204,9 @@ pub fn removed_words(
     Ok(found)
 }
 
-/// The words of the blocks `digests` of the procedure section `title` of `path` that no longer stand: the repository's kept words
-/// ([`SECTION_WORDS`], feature 451 T210, T215), then its history, then the kept words' own history (T223: the file is pruned to the
-/// snapshots the index names today, and a landing reads a row at an earlier answer, whose snapshot's words the file held then).
+// The words of the blocks `digests` of the procedure section `title` of `path` that no longer stand: the repository's kept words
+// ([`SECTION_WORDS`], feature 451 T210, T215), then its history, then the kept words' own history (T223: the file is pruned to the
+// snapshots the index names today, and a landing reads a row at an earlier answer, whose snapshot's words the file held then).
 pub fn section_words(
     root: &Path,
     path: &str,

@@ -1,8 +1,8 @@
-//! PROCESS: `HOUSE_STYLE_CORRECTED`
-//! `house-style-hooks` (ported from the shell of the same name and the decision of `lib/hm_house.py`, feature 449 T036): THE TWO HOUSE-STYLE RULES A REGEX CAN DECIDE. Hyphens only,
-//! and American spellings, corrected rather than refused where the correction is exact (the GM 2026-08-30). The GM's own writing, the files that must quote the rule, and a quotation of
-//! someone else's text are exempt. A Bash command carries text it WRITES and text it only NAMES, so it is read in ranges: corrected by default, left alone where a word is named, warned
-//! on where the command is the spelling fix (the GM 2026-09-12). The word table is `house_style_words.tsv`, generated from `hm_house.py`, because this hook would correct a copy typed here.
+// PROCESS: `HOUSE_STYLE_CORRECTED`
+// `house-style-hooks` (ported from the shell of the same name and the decision of `lib/hm_house.py`, feature 449 T036): THE TWO HOUSE-STYLE RULES A REGEX CAN DECIDE. Hyphens only,
+// and American spellings, corrected rather than refused where the correction is exact (the GM 2026-08-30). The GM's own writing, the files that must quote the rule, and a quotation of
+// someone else's text are exempt. A Bash command carries text it WRITES and text it only NAMES, so it is read in ranges: corrected by default, left alone where a word is named, warned
+// on where the command is the spelling fix (the GM 2026-09-12). The word table is `house_style_words.tsv`, generated from `hm_house.py`, because this hook would correct a copy typed here.
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -18,7 +18,7 @@ use crate::shape::quoted_spans;
 use crate::state::field;
 use crate::tree::walk;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "house-style-hooks",
     events: &["PreToolUse"],
@@ -39,14 +39,14 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// (the spelling corrected, the house form), in the table's order.
+// (the spelling corrected, the house form), in the table's order.
 static PAIRS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
     include_str!("house_style_words.tsv")
         .lines()
         .filter_map(|l| l.split_once('\t'))
         .collect()
 });
-/// Each pair's whole-word pattern, in the table's order.
+// Each pair's whole-word pattern, in the table's order.
 static PAIR_PATTERNS: LazyLock<Vec<(Regex, &'static str, &'static str)>> = LazyLock::new(|| {
     PAIRS
         .iter()
@@ -60,8 +60,8 @@ pub static WORDS: LazyLock<Regex> = LazyLock::new(|| {
         .collect();
     re(&format!(r"(?i)\b({})\b|[{DASHES}]", list.join("|")))
 });
-/// git by its name however spelled, with a closing quote (451 T453: `\git grep` and `$(/usr/bin/git grep ...)` were no search, and
-/// their patterns were corrected).
+// git by its name however spelled, with a closing quote (451 T453: `\git grep` and `$(/usr/bin/git grep ...)` were no search, and
+// their patterns were corrected).
 static GIT: LazyLock<String> =
     LazyLock::new(|| format!(r#"{}git\b["']?"#, crate::spelled::before("git")));
 static LEAD: LazyLock<Regex> = LazyLock::new(|| {
@@ -88,9 +88,9 @@ static HELD_SHAPES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
         re(r#"(['"])[\w\\.?*+()\[\]{}|-]{1,40}\1"#),
     ]
 });
-/// A Python `re` call through its pattern argument's opening quote. The held shape was this and the quoted string after it,
-/// `(?s)re\.(...)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1`, whose backtracking search held an argument nothing closes before forty
-/// escapes past 30 s of CPU (451 T108); the argument is read by shape's scan (`re_call_patterns`).
+// A Python `re` call through its pattern argument's opening quote. The held shape was this and the quoted string after it,
+// `(?s)re\.(...)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1`, whose backtracking search held an argument nothing closes before forty
+// escapes past 30 s of CPU (451 T108); the argument is read by shape's scan (`re_call_patterns`).
 static RE_CALL: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}['"]"#,
@@ -105,9 +105,9 @@ static HEREDOC_TO: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>/\S+)\s*<<-?\s*(?P<q1>['"]?)(?P<t1>\w+)\k<q1>|\bcat\s*<<-?\s*(?P<q2>['"]?)(?P<t2>\w+)\k<q2>\s*>>?\s*(?P<p2>/\S+))[^\n]*\n"#,
     )
 });
-/// A name is a FILE, never a directory on the way to one (451 T45): `/tmp/t42/run.py8Q/diagram/...` named `/tmp/t42/run.py`, and a
-/// replay whose temporary directory's random letters began `py`, `sh` or `md` judged 11 project writes outside the project. The
-/// extension keeps the word characters after it (`.jsonl`, `.pyc`: a word boundary instead turned a /tmp `.jsonl` write into a correction).
+// A name is a FILE, never a directory on the way to one (451 T45): `/tmp/t42/run.py8Q/diagram/...` named `/tmp/t42/run.py`, and a
+// replay whose temporary directory's random letters began `py`, `sh` or `md` judged 11 project writes outside the project. The
+// extension keeps the word characters after it (`.jsonl`, `.pyc`: a word boundary instead turned a /tmp `.jsonl` write into a correction).
 static NAMED_PATH: LazyLock<Regex> =
     LazyLock::new(|| re(r"[\w./-]+\.(?:md|py|sh|toml|json)\w*(?![\w/])"));
 static EXEMPT: LazyLock<Regex> = LazyLock::new(|| {
@@ -126,7 +126,7 @@ static SPAN: LazyLock<Regex> = LazyLock::new(|| re(CODE_AND_QUOTE));
 static PROSE_SPAN: LazyLock<Regex> =
     LazyLock::new(|| re(&format!("{CODE_AND_QUOTE}|\"[^\"\\n]*\"")));
 
-/// `text` with each match of `pattern` replaced by what `with` says of it.
+// `text` with each match of `pattern` replaced by what `with` says of it.
 fn sub_all(pattern: &Regex, text: &str, with: &dyn Fn(&str) -> String) -> String {
     let (mut out, mut from) = (String::new(), 0);
     for m in pattern.find_iter(text).map_while(Result::ok) {
@@ -150,7 +150,7 @@ fn cased(src: &str, dst: &str) -> String {
     dst.to_owned()
 }
 
-/// The mechanical corrections on text with no span held out: a dash to a hyphen, the table, case kept.
+// The mechanical corrections on text with no span held out: a dash to a hyphen, the table, case kept.
 fn correct_plain(text: &str) -> (String, Vec<String>) {
     let (mut text, mut notes) = (text.to_owned(), Vec::new());
     for (dash, name) in [(EM, "em-dash"), (EN, "en-dash")] {
@@ -175,7 +175,7 @@ fn correct_plain(text: &str) -> (String, Vec<String>) {
     (text, notes)
 }
 
-/// The corrected text and what was corrected, the spans exactly as they are.
+// The corrected text and what was corrected, the spans exactly as they are.
 fn correct(text: &str, spans: &Regex) -> (String, Vec<String>) {
     let (mut out, mut notes, mut last) = (String::new(), Vec::new(), 0);
     for m in spans.find_iter(text).map_while(Result::ok) {
@@ -190,22 +190,22 @@ fn correct(text: &str, spans: &Regex) -> (String, Vec<String>) {
     (out + &piece, notes)
 }
 
-/// The spans [`americanize`] holds out: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a straight-quoted span on one
-/// line.
+// The spans [`americanize`] holds out: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a straight-quoted span on one
+// line.
 static HELD: LazyLock<Regex> = LazyLock::new(|| {
     re("(?s)```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>|\"[^\"\n]*\"")
 });
 
-/// Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans and quotations are held out as this hook holds
-/// them in a prose file.
+// Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans and quotations are held out as this hook holds
+// them in a prose file.
 #[must_use]
 pub fn americanize(text: &str) -> String {
     correct(text, &HELD).0
 }
 
-/// `text` with only its bytes `at..end` in the house style, every span [`americanize`] holds read over the WHOLE text (477 T69): a
-/// tool's new words written into a file keep a source's spelling where the file quotes them, though the words carry no quote mark of
-/// their own - `make apply-edits` wrote `centre` back as `center` inside Ng 1980's quoted sentence. `at` and `end` are char bounds.
+// `text` with only its bytes `at..end` in the house style, every span [`americanize`] holds read over the WHOLE text (477 T69): a
+// tool's new words written into a file keep a source's spelling where the file quotes them, though the words carry no quote mark of
+// their own - `make apply-edits` wrote `centre` back as `center` inside Ng 1980's quoted sentence. `at` and `end` are char bounds.
 #[must_use]
 pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
     let mut out = text[..at].to_owned();
@@ -226,10 +226,10 @@ pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
     out + &text[end..]
 }
 
-/// Every British spelling of the table in `text` with its byte offset and house form, outside the spans that keep another's
-/// spelling: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`, a `SOURCE: GM NOTES` block and, in a prose file (`prose`), a
-/// straight-quoted span on one line - the spans the push's delta check (`checks/house_style_delta.rs`) holds (477 T512: the spec
-/// agents' commits are read so, `spec_commit_hooks::style`).
+// Every British spelling of the table in `text` with its byte offset and house form, outside the spans that keep another's
+// spelling: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`, a `SOURCE: GM NOTES` block and, in a prose file (`prose`), a
+// straight-quoted span on one line - the spans the push's delta check (`checks/house_style_delta.rs`) holds (477 T512: the spec
+// agents' commits are read so, `spec_commit_hooks::style`).
 #[must_use]
 pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, String)> {
     let held: Vec<(usize, usize)> = (if prose { &PROSE_SPAN } else { &SPAN })
@@ -252,16 +252,16 @@ pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, St
     out
 }
 
-/// Text a recorder writes into a JSON record, in the house style (feature 449 T242): as [`americanize`], but a straight-quoted span is
-/// corrected too, because the push's delta check (`checks/house_style_delta.rs`) holds straight quotes only in a prose file - a
-/// reviewer's straight-quoted British word in `plan-review.json` would otherwise turn `make quick` red. A quotation keeps its words in
-/// the spans that check holds everywhere: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`.
+// Text a recorder writes into a JSON record, in the house style (feature 449 T242): as [`americanize`], but a straight-quoted span is
+// corrected too, because the push's delta check (`checks/house_style_delta.rs`) holds straight quotes only in a prose file - a
+// reviewer's straight-quoted British word in `plan-review.json` would otherwise turn `make quick` red. A quotation keeps its words in
+// the spans that check holds everywhere: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`.
 #[must_use]
 pub fn americanize_record(text: &str) -> String {
     correct(text, &SPAN).0
 }
 
-/// Every string of a JSON value through [`americanize_record`], at any depth; keys as written (they name, not say).
+// Every string of a JSON value through [`americanize_record`], at any depth; keys as written (they name, not say).
 #[must_use]
 pub fn americanize_json(value: &Value) -> Value {
     match value {
@@ -276,7 +276,7 @@ pub fn americanize_json(value: &Value) -> Value {
     }
 }
 
-/// `cmd` with heredoc bodies and the insides of quoted strings blanked, at the same length: a separator inside quotes is not a separator.
+// `cmd` with heredoc bodies and the insides of quoted strings blanked, at the same length: a separator inside quotes is not a separator.
 fn masked(cmd: &str) -> String {
     let mut bytes = cmd.as_bytes().to_vec();
     for m in HEREDOC_BODY.captures_iter(cmd).map_while(Result::ok) {
@@ -303,7 +303,7 @@ fn split_segments(cmd: &str) -> Vec<(usize, usize)> {
     out
 }
 
-/// The program a segment runs, past whatever stands in front of it.
+// The program a segment runs, past whatever stands in front of it.
 fn head(text: &str) -> &str {
     let lead = LEAD.find(text).ok().flatten().map_or(0, |m| m.end());
     let rest = if lead > 0 {
@@ -331,7 +331,7 @@ fn outside(path: &str) -> bool {
     path.starts_with("/tmp/") || path.contains("/.claude/projects/")
 }
 
-/// The body of each heredoc whose file lands outside the project, held whole: a reply is a quotation (feature 405 T109).
+// The body of each heredoc whose file lands outside the project, held whole: a reply is a quotation (feature 405 T109).
 fn outside_heredocs(cmd: &str) -> Vec<Held> {
     let mut out = Vec::new();
     for m in HEREDOC_TO.captures_iter(cmd).map_while(Result::ok) {
@@ -373,9 +373,9 @@ fn held_ranges(cmd: &str) -> Vec<Held> {
     held
 }
 
-/// Each Python `re` call's pattern argument, held from its `re.` through the quote closing it, as the held shape's search found
-/// them (451 T108): the argument is the scan's first quoted string of the text from the call's quote, where it opens there; a call
-/// whose quote nothing closes holds nothing, and the search goes on from the character after its `r`, past a closed one from its end.
+// Each Python `re` call's pattern argument, held from its `re.` through the quote closing it, as the held shape's search found
+// them (451 T108): the argument is the scan's first quoted string of the text from the call's quote, where it opens there; a call
+// whose quote nothing closes holds nothing, and the search goes on from the character after its `r`, past a closed one from its end.
 fn re_call_patterns(cmd: &str) -> Vec<Held> {
     let (mut out, mut from) = (Vec::new(), 0);
     while let Ok(Some(m)) = RE_CALL.find_from_pos(cmd, from) {
@@ -390,7 +390,7 @@ fn re_call_patterns(cmd: &str) -> Vec<Held> {
     out
 }
 
-/// The held ranges as one sorted, non-overlapping list; a range the sed shape covers stays a warning.
+// The held ranges as one sorted, non-overlapping list; a range the sed shape covers stays a warning.
 fn merged(mut held: Vec<Held>) -> Vec<Held> {
     held.sort_unstable();
     let mut out: Vec<Held> = Vec::new();
@@ -414,7 +414,7 @@ fn unique(items: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-/// (the command to run, the corrections made, the words warned on and left as typed).
+// (the command to run, the corrections made, the words warned on and left as typed).
 fn plan(cmd: &str, spans: &Regex) -> (String, Vec<String>, Vec<String>) {
     if !found(&WORDS, cmd) {
         return (cmd.to_owned(), Vec::new(), Vec::new());
@@ -463,7 +463,7 @@ fn plan(cmd: &str, spans: &Regex) -> (String, Vec<String>, Vec<String>) {
     (out, unique(notes), unique(warned))
 }
 
-/// What the guard says of a call.
+// What the guard says of a call.
 #[derive(Debug, PartialEq)]
 pub(crate) enum Report {
     Silent,
@@ -476,12 +476,12 @@ fn first_six(items: &[String]) -> String {
     items.iter().take(6).cloned().collect::<Vec<_>>().join(", ")
 }
 
-/// Each word in a code span, as a notice names it (see `correct_plain`'s notes).
+// Each word in a code span, as a notice names it (see `correct_plain`'s notes).
 fn spans(words: &[String]) -> Vec<String> {
     words.iter().map(|w| format!("`{w}`")).collect()
 }
 
-/// Whether the call lands wholly outside the project: decided by where the write lands, the paths it merely mentions the fall-back.
+// Whether the call lands wholly outside the project: decided by where the write lands, the paths it merely mentions the fall-back.
 fn lands_outside(cmd: &str, is_bash: bool, start: Option<&str>, path: &str) -> bool {
     let home = std::env::var("HOME").unwrap_or_default();
     let targets: Vec<Option<String>> = if is_bash {
@@ -550,7 +550,7 @@ fn word_hits(visible: &str) -> Vec<String> {
     hits
 }
 
-/// Whether lower-cased input text holds a word of the table or a forbidden dash at all.
+// Whether lower-cased input text holds a word of the table or a forbidden dash at all.
 fn can_hit(text: &str) -> bool {
     text.contains(['\u{2014}', '\u{2013}'])
         || PAIRS.iter().any(|(british, _)| text.contains(british))
@@ -638,12 +638,12 @@ pub(crate) fn report(event: &Event) -> Report {
     ))
 }
 
-/// The refusal. 451 T174 (message-check, acae655332fe5aa6c, which failed it on FIDELITY, for never naming the way to keep a
-/// quotation, and on BREVITY): it named no way out but "if this fired on a legitimate quotation of the GM, that is a bug in this hook worth
-/// fixing rather than working around", which pointed its reader away from the quotation the guard leaves alone, so that line and the
-/// "NOT flagged, deliberately" paragraph became what the guard leaves alone and how to use it; the rule's thirty spellings became five,
-/// "CLAUDE.md, project-wide and for everything - generated content, prose, docs, specs, tests, comments and code identifiers alike"
-/// became "everything here", and the source footer was cut (the files that quote the rule to state it are exempt, as before).
+// The refusal. 451 T174 (message-check, acae655332fe5aa6c, which failed it on FIDELITY, for never naming the way to keep a
+// quotation, and on BREVITY): it named no way out but "if this fired on a legitimate quotation of the GM, that is a bug in this hook worth
+// fixing rather than working around", which pointed its reader away from the quotation the guard leaves alone, so that line and the
+// "NOT flagged, deliberately" paragraph became what the guard leaves alone and how to use it; the rule's thirty spellings became five,
+// "CLAUDE.md, project-wide and for everything - generated content, prose, docs, specs, tests, comments and code identifiers alike"
+// became "everything here", and the source footer was cut (the files that quote the rule to state it are exempt, as before).
 fn refusal(report: &str) -> String {
     let forbidden = concat!("deme", "sne");
     format!(
@@ -690,7 +690,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
 }
 
-/// Whether `file` is a name the rule's own text must quote in (a seam for the tests).
+// Whether `file` is a name the rule's own text must quote in (a seam for the tests).
 #[cfg(test)]
 fn exempt(file: &str) -> bool {
     found(&EXEMPT, file)

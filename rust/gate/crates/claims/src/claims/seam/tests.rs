@@ -1,4 +1,4 @@
-//! A Rust stage's own findings split from the rest.
+// A Rust stage's own findings split from the rest.
 
 use super::split;
 

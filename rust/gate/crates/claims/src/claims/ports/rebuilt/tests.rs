@@ -1,5 +1,5 @@
-//! A rebuilt file (feature 449 T152, `ask:449-T152-rebuilt-claims`): the entry's form and its tie to its phase task, the push's
-//! refusals, and `claims rekey`'s drop - on rows built in memory; the commands end to end are `ports::flow`'s tests.
+// A rebuilt file (feature 449 T152, `ask:449-T152-rebuilt-claims`): the entry's form and its tie to its phase task, the push's
+// refusals, and `claims rekey`'s drop - on rows built in memory; the commands end to end are `ports::flow`'s tests.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
@@ -21,13 +21,13 @@ const NEW: &str = "rust/mode_a/src/m";
 const OLD_A: &str = "l7r/diagram/m.py::A#a rule";
 const OLD_B: &str = "l7r/diagram/m.py::B#b rule";
 
-/// The phase task's block: `old-code:` naming `words`, and `derivation:` the line `derivation` where given.
+// The phase task's block: `old-code:` naming `words`, and `derivation:` the line `derivation` where given.
 fn tasks(old_code: &str, derivation: Option<&str>) -> String {
     let line = derivation.map_or(String::new(), |d| format!("      derivation: {d}\n"));
     format!("# Tasks\n\n- [x] T010 another task\n      old-code: {FILE}\n- [ ] T01 phase: m - rebuilt from its derivation\n      research: rendering\n{line}      old-code: {old_code} rust/x.rs\n- [ ] T02 the next\n      old-code: elsewhere.py\n")
 }
 
-/// A tree holding the derivation, the rebuilt module and the task `T01`'s block with `old_code` and `derivation`.
+// A tree holding the derivation, the rebuilt module and the task `T01`'s block with `old_code` and `derivation`.
 fn tree(tag: &str, old_code: &str, derivation: Option<&str>) -> l7r_shared::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     put(&root, DERIVATION, "# the derivation\n");
@@ -85,7 +85,7 @@ fn an_entry_tied_to_its_task_is_read() {
     assert!(load(&root).is_ok());
 }
 
-/// `load`'s refusal at `root` with `PORTS` holding `doc`.
+// `load`'s refusal at `root` with `PORTS` holding `doc`.
 fn refused(root: &std::path::Path, doc: &str) -> String {
     put(root, PORTS, doc);
     load(root).unwrap_err()
@@ -231,7 +231,7 @@ fn as_covers_the_paths_at_and_under_it() {
     assert_eq!(of(&map(false).rebuilt, "l7r/diagram/n.py::A"), None);
 }
 
-/// The merge base's rows of two units of the rebuilt file, an UNCLAIMED decision beside them.
+// The merge base's rows of two units of the rebuilt file, an UNCLAIMED decision beside them.
 fn base() -> Index {
     json!({
         OLD_A: {"verdict": "IN-STEP", "code": "py", "claim": "a rule - NONE: x"},
@@ -243,10 +243,10 @@ fn base() -> Index {
     .clone()
 }
 
-/// The tree's rows: the rebuilt module's own claims.
+// The tree's rows: the rebuilt module's own claims.
 fn cur() -> Cur {
     let mut cur = Cur::default();
-    let src = "/// Research: c rule - NONE: the rebuilt code's own\npub fn f() {}\n";
+    let src = "// Research: c rule - NONE: the rebuilt code's own\npub fn f() {}\n";
     for u in rust_units(src, "rust/mode_a/src/m.rs").1 {
         let u = Rc::new(u);
         for c in &u.claims {
@@ -262,12 +262,12 @@ fn cur() -> Cur {
     cur
 }
 
-/// No claim text from the merge base: the rows here hold their own, but the one the precedence test strips.
+// No claim text from the merge base: the rows here hold their own, but the one the precedence test strips.
 fn no_text(_: &str) -> Option<String> {
     None
 }
 
-/// What the push says of the rebuilt file's claims, `owed` the tree's owed keys and `now` its index.
+// What the push says of the rebuilt file's claims, `owed` the tree's owed keys and `now` its index.
 fn push(map: &PortMap, owed: &[String], now: &Index) -> Vec<String> {
     let base = base();
     let uids: HashSet<String> = base

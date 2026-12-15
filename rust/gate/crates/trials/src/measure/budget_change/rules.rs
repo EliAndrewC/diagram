@@ -1,6 +1,6 @@
-//! The budget rules themselves (feature 443 FR-005; feature 444 FR-002, FR-005, FR-006, FR-013, FR-015, FR-022, D2; ported by feature
-//! 449 T134 from `scripts/budget_change.py`): each returns "" when done, its refusal's words when not, and an error where the
-//! Python raised.
+// The budget rules themselves (feature 443 FR-005; feature 444 FR-002, FR-005, FR-006, FR-013, FR-015, FR-022, D2; ported by feature
+// 449 T134 from `scripts/budget_change.py`): each returns "" when done, its refusal's words when not, and an error where the
+// Python raised.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -17,12 +17,12 @@ use super::{
     GROWTH_SLACK, HELD, ITEM_SIZES, MISSED, R, RUNS, SOUND, TABLE,
 };
 
-/// Request.md: "a sensible design needs a few thousand basic operations per house" (2,000-4,000, a GUESS).
+// Request.md: "a sensible design needs a few thousand basic operations per house" (2,000-4,000, a GUESS).
 const REFERENCE_PER_HOUSE: f64 = 4000.0;
 
 static SPREAD: LazyLock<Regex> = LazyLock::new(|| py_re(r"^[\d,]+-[\d,]+ at \d+$"));
 
-/// Python's truth of a stored value.
+// Python's truth of a stored value.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -34,8 +34,8 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-/// A stage's entry - or a FORM of one, `<stage>.<form>` (`field.polder`), budgeted at its own bounded n (the round arbiter's
-/// ruling on ask:444-polder-sizes), unbudgeted until its first pin: the entry, or why there is none.
+// A stage's entry - or a FORM of one, `<stage>.<form>` (`field.polder`), budgeted at its own bounded n (the round arbiter's
+// ruling on ask:444-polder-sizes), unbudgeted until its first pin: the entry, or why there is none.
 fn stage(table: &Map<String, Value>, phase: &str) -> R<Result<Map<String, Value>, String>> {
     let Some(Value::Object(stages)) = table.get("stages") else {
         return Err("KeyError or AttributeError: the table's stages".to_owned());
@@ -70,12 +70,12 @@ fn is(v: &Value, word: &str) -> bool {
     v.as_str() == Some(word)
 }
 
-/// The stage's budget at `h`: per thing times its items there.
+// The stage's budget at `h`: per thing times its items there.
 fn budget_at(st: &Map<String, Value>, h: i64) -> R<f64> {
     Ok(as_float(st.get("per_thing"))? * as_float(st.get(&format!("items_at_{h}")))?)
 }
 
-/// The stage's budget at `h` households before its first raise (`first`, recorded at the raise), else its standing budget.
+// The stage's budget at `h` households before its first raise (`first`, recorded at the raise), else its standing budget.
 fn first_budget(st: &Map<String, Value>, h: i64) -> R<f64> {
     let first = match st.get("first") {
         Some(v) if truthy(v) => match v {
@@ -90,7 +90,7 @@ fn first_budget(st: &Map<String, Value>, h: i64) -> R<f64> {
     }
 }
 
-/// The name a derivation's rounds run under: its file's name before `.derivation.md` (`web`, `web_greenfield`).
+// The name a derivation's rounds run under: its file's name before `.derivation.md` (`web`, `web_greenfield`).
 fn stem(derivation: &str) -> String {
     let name = Path::new(derivation)
         .file_name()
@@ -101,24 +101,24 @@ fn stem(derivation: &str) -> String {
         .map_or_else(|| name.clone(), str::to_owned)
 }
 
-/// The derivation's two levels up (`specs/<feature>/` above its `phases/`), as `Path.parents[1]` reads it.
+// The derivation's two levels up (`specs/<feature>/` above its `phases/`), as `Path.parents[1]` reads it.
 fn grandparent(path: &Path) -> R<&Path> {
     path.parent()
         .and_then(Path::parent)
         .ok_or_else(|| "IndexError: the derivation has no feature above it".to_owned())
 }
 
-/// Does the round arbiter's log of the derivation's feature (`specs/<feature>/arbiter.jsonl`, beside its `phases/`) hold an ACCEPT
-/// at `trigger` naming `phase` - in its trigger or its instruction (feature 444 FR-013)? A greenfield derivation's rounds run under
-/// its own name (`<stage>_greenfield`, feature 444 FR-015), so an accept naming that names the stage too.
+// Does the round arbiter's log of the derivation's feature (`specs/<feature>/arbiter.jsonl`, beside its `phases/`) hold an ACCEPT
+// at `trigger` naming `phase` - in its trigger or its instruction (feature 444 FR-013)? A greenfield derivation's rounds run under
+// its own name (`<stage>_greenfield`, feature 444 FR-015), so an accept naming that names the stage too.
 fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
     let path = grandparent(&root.join(derivation))?.join("arbiter.jsonl");
     ruled_by(&[path], derivation, phase, trigger, &["accept"])
 }
 
-/// Does any feature's round-arbiter log (`specs/*/arbiter.jsonl`) hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
-/// `accepted_by` names it? That ruling opens an accepted stage to a raise (449 T250, the arbiter's tooling fix on
-/// ask:449-T250-raise-accepted: the stage's acceptance was taken on a tree without the work the raise prices).
+// Does any feature's round-arbiter log (`specs/*/arbiter.jsonl`) hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
+// `accepted_by` names it? That ruling opens an accepted stage to a raise (449 T250, the arbiter's tooling fix on
+// ask:449-T250-raise-accepted: the stage's acceptance was taken on a tree without the work the raise prices).
 fn raise_opened_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
     let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
         .map(|dir| {
@@ -131,7 +131,7 @@ fn raise_opened_by(root: &Path, derivation: &str, phase: &str, trigger: &str) ->
     ruled_by(&logs, derivation, phase, trigger, &["continue", "accept"])
 }
 
-/// Does one of `logs` hold a ruling of `rulings` at `trigger` naming `phase` - in its trigger or its instruction?
+// Does one of `logs` hold a ruling of `rulings` at `trigger` naming `phase` - in its trigger or its instruction?
 fn ruled_by(
     logs: &[PathBuf],
     derivation: &str,
@@ -177,7 +177,7 @@ fn ruled_by(
     Ok(false)
 }
 
-/// The stage's counted operations at 40 households in the newest `make work-budget` run, or none when no run counts it.
+// The stage's counted operations at 40 households in the newest `make work-budget` run, or none when no run counts it.
 fn today_at_40(root: &Path, phase: &str) -> Option<f64> {
     let newest = glob(&root.join(RUNS), "", ".json").pop()?;
     let run: Value = loads(&read(&newest).ok()?).ok()?;
@@ -193,7 +193,7 @@ fn today_at_40(root: &Path, phase: &str) -> Option<f64> {
     as_float(per.get("ops")).ok()
 }
 
-/// The items under the derivation's `MISSED` section - its `- ` lines up to the next heading - or none when it has none.
+// The items under the derivation's `MISSED` section - its `- ` lines up to the next heading - or none when it has none.
 pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
     let text = match std::fs::read_to_string(root.join(derivation)) {
         Ok(t) => l7r_gate_core::record::repo::universal(&t),
@@ -217,8 +217,8 @@ pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
         .collect())
 }
 
-/// The exponent from 20 to 80 households of a figure at each (rubric S6) - or across a bounded n's sizes, `ratio` apart; 0 where
-/// either is 0.
+// The exponent from 20 to 80 households of a figure at each (rubric S6) - or across a bounded n's sizes, `ratio` apart; 0 where
+// either is 0.
 fn growth(at20: f64, at80: f64, ratio: f64) -> f64 {
     if at20 > 0.0 && at80 > 0.0 {
         (at80 / at20).ln() / ratio.ln()
@@ -227,7 +227,7 @@ fn growth(at20: f64, at80: f64, ratio: f64) -> f64 {
     }
 }
 
-/// `sum()` of floats as `CPython` adds them (compensated, Neumaier's), so a total's last digit is Python's.
+// `sum()` of floats as `CPython` adds them (compensated, Neumaier's), so a total's last digit is Python's.
 fn py_sum(values: &[f64]) -> f64 {
     let (mut total, mut c) = (0.0_f64, 0.0_f64);
     for x in values {
@@ -245,7 +245,7 @@ fn py_sum(values: &[f64]) -> f64 {
     total
 }
 
-/// The program's sum at 40 households per household, against the design's reference - printed at every pin (ask:444-budget-standard).
+// The program's sum at 40 households per household, against the design's reference - printed at every pin (ask:444-budget-standard).
 pub(super) fn per_house(root: &Path) -> R<String> {
     // read after a pin, which needed its stages a mapping
     let table = load(root)?;
@@ -281,7 +281,7 @@ pub(super) fn per_house(root: &Path) -> R<String> {
     ))
 }
 
-/// A first budget's pin, as `make budget-set` gives it.
+// A first budget's pin, as `make budget-set` gives it.
 pub(super) struct Pin<'a> {
     pub phase: &'a str,
     pub per_thing: f64,
@@ -298,7 +298,7 @@ pub(super) struct Pin<'a> {
     pub second: &'a str,
 }
 
-/// Figures by size as a JSON mapping (`{"20": ...}`, as `json.dumps` writes an int key).
+// Figures by size as a JSON mapping (`{"20": ...}`, as `json.dumps` writes an int key).
 fn by_size(sz: &[i64], f: impl Fn(i64) -> R<f64>) -> R<Value> {
     let mut m = Map::new();
     for h in sz {
@@ -307,8 +307,8 @@ fn by_size(sz: &[i64], f: impl Fn(i64) -> R<f64>) -> R<Value> {
     Ok(Value::Object(m))
 }
 
-/// The checks a raise (`RAISE=1`) owes before it pins: at its top size, past its standing budget, within ten times its first, and
-/// past twice it only on a second, independent SOUND.
+// The checks a raise (`RAISE=1`) owes before it pins: at its top size, past its standing budget, within ten times its first, and
+// past twice it only on a second, independent SOUND.
 fn raise_refusal(
     root: &Path,
     pin: &Pin,
@@ -337,12 +337,12 @@ fn raise_refusal(
     )
 }
 
-/// A first budget, from a SOUND verdict or the round arbiter's accept of the derivation (feature 444 FR-013, the GM 2026-10-28):
-/// "" when set, else why not. `lower` re-pins a budgeted stage at no more than its standing budget at any size (no GM words: a
-/// lowering asks nothing of him, ask:444-budget-standard). A pin above the stage's counted operations at 40 in the newest `make
-/// work-budget` run is refused unless `reason` names why: a budget the stage already meets is no target (the GM 2026-10-28: "I
-/// thought the idea was to REDUCE the number of operations"); the count is read here, outside the bundle, so it anchors no
-/// derivation.
+// A first budget, from a SOUND verdict or the round arbiter's accept of the derivation (feature 444 FR-013, the GM 2026-10-28):
+// "" when set, else why not. `lower` re-pins a budgeted stage at no more than its standing budget at any size (no GM words: a
+// lowering asks nothing of him, ask:444-budget-standard). A pin above the stage's counted operations at 40 in the newest `make
+// work-budget` run is refused unless `reason` names why: a budget the stage already meets is no target (the GM 2026-10-28: "I
+// thought the idea was to REDUCE the number of operations"); the count is read here, outside the bundle, so it anchors no
+// derivation.
 #[expect(
     clippy::too_many_lines,
     reason = "the rules in the order the Python checked them, each refusal's words beside its check"
@@ -574,9 +574,9 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
     Ok(String::new())
 }
 
-/// A budgeted stage's figure changed with the GM's words, and logged: "" when done, else why not. With `derivation` and `verdict`,
-/// the stage is re-pointed at the derivation the raise comes from (feature 444 FR-015: a greenfield figure above its standing pin,
-/// raised on the GM's words, stands on its own derivation and SOUND verdict, no longer the one it replaces).
+// A budgeted stage's figure changed with the GM's words, and logged: "" when done, else why not. With `derivation` and `verdict`,
+// the stage is re-pointed at the derivation the raise comes from (feature 444 FR-015: a greenfield figure above its standing pin,
+// raised on the GM's words, stands on its own derivation and SOUND verdict, no longer the one it replaces).
 #[expect(
     clippy::too_many_arguments,
     reason = "the command's own arguments, as the Python took them"
@@ -664,19 +664,19 @@ pub(super) fn change_budget(
     Ok(String::new())
 }
 
-/// A rebuilt phase accepted (feature 444 FR-005, checklist boxes 6-8): its MODE AUDIT verdict WITHIN, and its counted operations at
-/// its sizes (`sizes`, a form's bounded n; else 40 and 80 households) in the newest `make work-budget` run at most its budget,
-/// recorded as `accepted` - the figures the push's ratchet then holds it to. The sizes accepted at when done, else why not.
-///
-/// THE RUN IS THE NEWEST BY THE STAMP ITS NAME OPENS WITH, whatever its name's form (`<stamp>-<code id>[-spec].json`, the Python
-/// roll's; `<stamp>-rust-<engine>.json`, the Rust driver's), and it counts a stage or a form under the phase's own name (feature
-/// 449 T226: on 2026-11-20 the accept read a Python-era `-spec` run, which held the stage's name at 0 operations, past the newest
-/// run that held the form's counts). A size it has no count at - none, or 0 operations, a count its counters missed - is refused,
-/// never recorded as 0; and the audit is a file of the repository, kept beside the stage's derivation, recorded relative to it.
-///
-/// ...OR THE ROUND ARBITER'S ACCEPT IN ITS PLACE (`arbiter`, a trigger naming the phase in its log): feature 444 T16's sixth MODE AUDIT
-/// was made final for box 7, came back UNCOUNTED, and the arbiter accepted the cheaper rebuild that followed rather than owe a
-/// seventh (ask:444-T16-field-after-audit-6) - so `audit` is then the last audit, and every budget check below still holds.
+// A rebuilt phase accepted (feature 444 FR-005, checklist boxes 6-8): its MODE AUDIT verdict WITHIN, and its counted operations at
+// its sizes (`sizes`, a form's bounded n; else 40 and 80 households) in the newest `make work-budget` run at most its budget,
+// recorded as `accepted` - the figures the push's ratchet then holds it to. The sizes accepted at when done, else why not.
+//
+// THE RUN IS THE NEWEST BY THE STAMP ITS NAME OPENS WITH, whatever its name's form (`<stamp>-<code id>[-spec].json`, the Python
+// roll's; `<stamp>-rust-<engine>.json`, the Rust driver's), and it counts a stage or a form under the phase's own name (feature
+// 449 T226: on 2026-11-20 the accept read a Python-era `-spec` run, which held the stage's name at 0 operations, past the newest
+// run that held the form's counts). A size it has no count at - none, or 0 operations, a count its counters missed - is refused,
+// never recorded as 0; and the audit is a file of the repository, kept beside the stage's derivation, recorded relative to it.
+//
+// ...OR THE ROUND ARBITER'S ACCEPT IN ITS PLACE (`arbiter`, a trigger naming the phase in its log): feature 444 T16's sixth MODE AUDIT
+// was made final for box 7, came back UNCOUNTED, and the arbiter accepted the cheaper rebuild that followed rather than owe a
+// seventh (ask:444-T16-field-after-audit-6) - so `audit` is then the last audit, and every budget check below still holds.
 pub(super) fn accept_stage(
     root: &Path,
     phase: &str,
@@ -714,8 +714,8 @@ pub(super) fn accept_stage(
     )
 }
 
-/// `audit` as a path of the repository at `root`, relative to it - `.` and `..` resolved by their names, as the file need not
-/// exist yet - or none when it lies outside.
+// `audit` as a path of the repository at `root`, relative to it - `.` and `..` resolved by their names, as the file need not
+// exist yet - or none when it lies outside.
 pub(super) fn in_repo(root: &Path, audit: &str) -> Option<String> {
     use std::path::Component;
     let lexical = |p: &Path| {
@@ -739,8 +739,8 @@ pub(super) fn in_repo(root: &Path, audit: &str) -> Option<String> {
     )
 }
 
-/// Why an audit outside the repository is refused, and where it belongs: beside the stage's derivation, under the name the
-/// existing audits take (`<phase, its dot an underscore>.audit-<n>.txt`, the next `n`).
+// Why an audit outside the repository is refused, and where it belongs: beside the stage's derivation, under the name the
+// existing audits take (`<phase, its dot an underscore>.audit-<n>.txt`, the next `n`).
 pub(super) fn outside(root: &Path, audit: &str, phase: &str, derivation: &str) -> String {
     let said = format!("{audit} is outside the repository - an audit verdict belongs beside the stage's derivation, as specs/444-work-budget-program/phases/waterward.audit-4.txt is");
     if derivation.is_empty() {
@@ -765,26 +765,26 @@ pub(super) fn outside(root: &Path, audit: &str, phase: &str, derivation: &str) -
     )
 }
 
-/// Sizes as a sentence names them: `10 and 20`, `20, 40 and 80`.
+// Sizes as a sentence names them: `10 and 20`, `20, 40 and 80`.
 pub(super) fn households_said(sizes: &[i64]) -> String {
     and_said(&sizes.iter().map(i64::to_string).collect::<Vec<_>>())
 }
 
-/// Names as a sentence lists them: `alpha-sheet and beta-sheet`, `a, b and c`.
+// Names as a sentence lists them: `alpha-sheet and beta-sheet`, `a, b and c`.
 pub(super) fn and_said(parts: &[String]) -> String {
     let all = parts.join(", ");
     all.rsplit_once(", ")
         .map_or_else(|| all.clone(), |(rest, last)| format!("{rest} and {last}"))
 }
 
-/// The stamp a run's name opens with (`20261120T053709Z`, the name up to its first `-`), the runs' order.
+// The stamp a run's name opens with (`20261120T053709Z`, the name up to its first `-`), the runs' order.
 fn stamp_of(run: &Path) -> String {
     let name = run.file_name().unwrap_or_default().to_string_lossy();
     name.split('-').next().unwrap_or_default().to_owned()
 }
 
-/// A form's own sizes, its bounded n (`waterward.polder`'s 10 and 20, feature 444 T29), or none for a stage, which an accept holds
-/// at 40 and 80 and a change sizes at 20, 40 and 80.
+// A form's own sizes, its bounded n (`waterward.polder`'s 10 and 20, feature 444 T29), or none for a stage, which an accept holds
+// at 40 and 80 and a change sizes at 20, 40 and 80.
 fn form_sizes(phase: &str, st: &Map<String, Value>) -> R<Option<Vec<i64>>> {
     let form = phase.contains('.');
     match st.get("sizes") {
@@ -798,7 +798,7 @@ fn form_sizes(phase: &str, st: &Map<String, Value>) -> R<Option<Vec<i64>>> {
     }
 }
 
-/// Every check of an accept after its stage and its audit's place, and the write: the sizes accepted at, else why not.
+// Every check of an accept after its stage and its audit's place, and the write: the sizes accepted at, else why not.
 #[expect(
     clippy::too_many_lines,
     reason = "the rules in the order the Python checked them, each refusal's words beside its check"
@@ -918,7 +918,7 @@ fn accept_checked(
     Ok(Ok(sizes))
 }
 
-/// The whole roll's budget (444 FR-002), set with the GM's words and logged: "" when done, else why not.
+// The whole roll's budget (444 FR-002), set with the GM's words and logged: "" when done, else why not.
 pub(super) fn set_program(root: &Path, ops_at_40: i64, exponent: f64, words: &str) -> R<String> {
     if strip(words).is_empty() {
         return Ok(

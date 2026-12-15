@@ -1,29 +1,29 @@
-//! The claims tools end to end on a scratch repository: each command through [`super::cli`], over the Rust units and the procedure
-//! sections (the stub runner of the `.py` half left with the engine's Python, feature 449 T158).
+// The claims tools end to end on a scratch repository: each command through [`super::cli`], over the Rust units and the procedure
+// sections (the stub runner of the `.py` half left with the engine's Python, feature 449 T158).
 
 use std::path::{Path, PathBuf};
 
 use crate::record::testkit::{git, put};
 
-pub const LIB: &str = "//! The probe.
-//!
-//! Research:
-//!     plumbing - NONE
+pub const LIB: &str = "// The probe.
+//
+// Research:
+//     plumbing - NONE
 
-/// A gap.
-///
-/// Research:
-///     gap - research/questions/0001-gap.html: kept 12 ft
+// A gap.
+//
+// Research:
+//     gap - research/questions/0001-gap.html: kept 12 ft
 pub const GAP: f64 = 12.0;
 
-/// Research: reach - research/questions/0001-gap.html: within GAP
+// Research: reach - research/questions/0001-gap.html: within GAP
 pub fn reach(x: f64) -> f64 {
     let y = 3.25; // a number
     x + GAP + y
 }
 
 impl Thing {
-    /// Research: method guess - GUESS: wider than the page, 40 ft
+    // Research: method guess - GUESS: wider than the page, 40 ft
     pub fn m(&self) -> u32 {
         let s = \"77\";
         let a = [0; 5];
@@ -46,12 +46,12 @@ mod tests {
 pub const PAGE: &str = "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n<p>A second block.</p>\n";
 pub const BUILDINGS: &str = "# Buildings\n\n## Walls\n<!-- Research: walls - CONVENTION -->\n<!-- Research: wall height - research/questions/0001-gap.html: 12 ft -->\n\nWalls stand.\n\n- a list item\n  continued\n| a | table |\n|---|---|\n\n### Deep\n\nNo claim here.\n\n##### Too deep\n";
 
-/// A repository with the probe's Rust, procedures and questions, committed and set as origin/main; its root.
+// A repository with the probe's Rust, procedures and questions, committed and set as origin/main; its root.
 pub fn fixture(tag: &str) -> l7r_shared::tempdir::TempDir {
     fixture_with(tag, &|_| {})
 }
 
-/// [`fixture`], `more` writing its own files into the tree before the one commit (feature 449 T166: a commit fewer a test).
+// [`fixture`], `more` writing its own files into the tree before the one commit (feature 449 T166: a commit fewer a test).
 pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_shared::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     // the repository `git init -b main` makes, with its three settings, written as git writes them: four processes saved (feature 449
@@ -66,7 +66,7 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_shared::tempdir::Tem
     put(
         &root,
         "rust/parked/src/lib.rs",
-        "/// Research: parked - NONE\npub fn p() {}\n",
+        "// Research: parked - NONE\npub fn p() {}\n",
     );
     put(&root, "rust/gate/src/lib.rs", "pub fn g() {}\n");
     put(&root, "rust/phases/target/x.rs", "pub fn t() {}\n");
@@ -86,8 +86,8 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_shared::tempdir::Tem
     root
 }
 
-/// Every change of the tree committed, and that commit made `origin/main` as the fixture makes it: the loose ref copied, where
-/// `commit` and `git update-ref` took two processes more (feature 449 T167, as [`fixture_with`]).
+// Every change of the tree committed, and that commit made `origin/main` as the fixture makes it: the loose ref copied, where
+// `commit` and `git update-ref` took two processes more (feature 449 T167, as [`fixture_with`]).
 pub fn commit_as_origin(root: &Path, msg: &str) {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", msg, "--allow-empty"]);
@@ -95,14 +95,14 @@ pub fn commit_as_origin(root: &Path, msg: &str) {
     put(root, ".git/refs/remotes/origin/main", &head);
 }
 
-/// `l7r-gate claims --root <root> args...`.
+// `l7r-gate claims --root <root> args...`.
 pub fn claims(root: &Path, args: &[&str]) -> crate::Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
     all.extend(args.iter().map(|a| (*a).to_owned()));
     super::cli(&all)
 }
 
-/// Every claim of the fixture recorded IN-STEP through a bundle and its reply; the bundle's directory.
+// Every claim of the fixture recorded IN-STEP through a bundle and its reply; the bundle's directory.
 pub fn record_all(root: &Path) -> PathBuf {
     let out = root.join("b-all");
     let got = claims(root, &["bundle", "--owed", "--out", &out.to_string_lossy()]);
@@ -225,9 +225,9 @@ fn the_inline_audit_runs_from_the_command_line() {
     assert!(!got.stdout.contains("x.py"));
 }
 
-/// What `land.py` asked through `claims-door` until feature 449 T121, asked in process since: the land's scope split and live marks
-/// (their tests moved here from the door's when feature 449 T132 deleted it; the replay's migration and owing left with `make
-/// replay-owing`, feature 449 T247).
+// What `land.py` asked through `claims-door` until feature 449 T121, asked in process since: the land's scope split and live marks
+// (their tests moved here from the door's when feature 449 T132 deleted it; the replay's migration and owing left with `make
+// replay-owing`, feature 449 T247).
 #[test]
 fn the_land_asks_in_process() {
     let root = fixture("claims-in-process");
@@ -245,9 +245,9 @@ fn the_land_asks_in_process() {
     assert_eq!(super::flight_live(&root), Ok(Vec::new()));
 }
 
-/// The fixture's six Rust and procedure units as [`record_all`] records them (their `date` the day's): written by hand, so a test whose
-/// subject comes after the recording starts no bundle, no record and no Python for it - those two commands were most of two tests'
-/// time against FR-008's tenth of a second (feature 449 T167). [`the_recorded_state_is_what_record_all_writes`] holds them to a run.
+// The fixture's six Rust and procedure units as [`record_all`] records them (their `date` the day's): written by hand, so a test whose
+// subject comes after the recording starts no bundle, no record and no Python for it - those two commands were most of two tests'
+// time against FR-008's tenth of a second (feature 449 T167). [`the_recorded_state_is_what_record_all_writes`] holds them to a run.
 pub const RECORDED: &str = r#"{
 "docs/guidance/maps/buildings.md::Walls#wall height": {"body": "ba7196821a227394", "claim": "wall height - gap: 12 ft", "code": "0fe5636fcc226192", "core": "5a446aed967da80f", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "section": "5a446aed967da80f", "verdict": "IN-STEP"},
 "docs/guidance/maps/buildings.md::Walls#walls": {"body": "ba7196821a227394", "claim": "walls - CONVENTION", "code": "2e2e47bc6b29892d", "core": "5a446aed967da80f", "note": "fine", "pages": {}, "research": "", "section": "5a446aed967da80f", "verdict": "IN-STEP"},
@@ -257,23 +257,23 @@ pub const RECORDED: &str = r#"{
 "rust/phases/src/lib.rs::reach#reach": {"body": "d55170eb8b81e067", "claim": "reach - gap: within GAP", "code": "0b7dd99fe7ba3f86", "core": "6a39a13cbbb5eb5a", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "reads": "cda22d6495590d0e", "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "verdict": "IN-STEP"}
 }"#;
 
-/// The page and section snapshots [`record_all`] keeps for [`RECORDED`] (`docs/generated/claims-pages.json`).
+// The page and section snapshots [`record_all`] keeps for [`RECORDED`] (`docs/generated/claims-pages.json`).
 pub const RECORDED_PAGES: &str = r#"{"5a446aed967da80f": ["7d5a07ee41496c5d", "25080c5fca325e96", "9769715ae09a3066"], "d8de3199da52b188": ["920c9aa4904322d0", "3c34bf75e966571a"]}"#;
 
-/// The kept blob [`record_all`] writes into the common git directory: the fixture's question page, committed with it.
+// The kept blob [`record_all`] writes into the common git directory: the fixture's question page, committed with it.
 pub const RECORDED_BLOBS: &str =
     r#"{"d8de3199da52b188": "3b949ddad95e20557cee0f406ee7ff635fd4b75d"}"#;
 
-/// The Walls section's words as [`record_all`] keeps them in the repository (feature 451 T210, T215: `docs/records/claims-section-words.jsonl`),
-/// one line a block, sorted by digest.
+// The Walls section's words as [`record_all`] keeps them in the repository (feature 451 T210, T215: `docs/records/claims-section-words.jsonl`),
+// one line a block, sorted by digest.
 pub const RECORDED_SECTION: &str = concat!(
     "{\"block\": \"25080c5fca325e96\", \"words\": \"- a list item continued\"}\n",
     "{\"block\": \"7d5a07ee41496c5d\", \"words\": \"Walls stand.\"}\n",
     "{\"block\": \"9769715ae09a3066\", \"words\": \"| a | table |\"}\n",
 );
 
-/// What [`record_all`] leaves, written by hand: [`RECORDED`] and `units`, each dated today as the record dates them, and the
-/// snapshots - [`RECORDED_PAGES`] and `pages` - the kept blob and the section's kept words.
+// What [`record_all`] leaves, written by hand: [`RECORDED`] and `units`, each dated today as the record dates them, and the
+// snapshots - [`RECORDED_PAGES`] and `pages` - the kept blob and the section's kept words.
 pub fn write_recorded(root: &Path, units: &str, pages: &str) {
     let today = crate::record::bundle::today();
     let mut index: serde_json::Map<String, serde_json::Value> =
@@ -305,7 +305,7 @@ pub fn write_recorded(root: &Path, units: &str, pages: &str) {
     );
 }
 
-/// The four files [`write_recorded`] writes: three as parsed values, the section words as written.
+// The four files [`write_recorded`] writes: three as parsed values, the section words as written.
 fn recorded_files(root: &Path) -> Vec<serde_json::Value> {
     let mut files: Vec<serde_json::Value> = [
         "docs/generated/claims-index.json",
@@ -321,8 +321,8 @@ fn recorded_files(root: &Path) -> Vec<serde_json::Value> {
     files
 }
 
-/// [`write_recorded`] writes what a run of [`record_all`] writes: the hand-written state is pinned to the commands, so a change to what
-/// they record fails here rather than leaving the tests that start from it on a stale state (feature 449 T167).
+// [`write_recorded`] writes what a run of [`record_all`] writes: the hand-written state is pinned to the commands, so a change to what
+// they record fails here rather than leaving the tests that start from it on a stale state (feature 449 T167).
 #[test]
 fn the_recorded_rust_units_are_what_record_all_writes() {
     let rust = fixture("claims-recorded-rust");
@@ -354,8 +354,8 @@ fn rust_items_reads_a_constant_and_an_impl_s_and_skips_a_mod_s() {
     assert!(!names.iter().any(|(n, _)| *n == "t"), "{names:?}");
 }
 
-/// The fixture's procedure document split as 484 T36 splits one: a head keeping its path, its section in `buildings/part-1.md`, whose
-/// relative links gained the `../` its folder needs. Read whole it is [`BUILDINGS`] byte for byte.
+// The fixture's procedure document split as 484 T36 splits one: a head keeping its path, its section in `buildings/part-1.md`, whose
+// relative links gained the `../` its folder needs. Read whole it is [`BUILDINGS`] byte for byte.
 pub fn split_buildings(root: &Path) {
     put(
         root,

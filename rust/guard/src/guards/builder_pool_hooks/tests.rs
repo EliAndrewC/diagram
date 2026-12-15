@@ -1,6 +1,6 @@
-//! The guard on a main checkout in the develop branch layout (463 T013, FR-008; step 11's world, 476 T13): its `.git` the one
-//! registry, naming the coordinator's tree and a pool tree at `<checkout>/.worktrees/<role>` - a hand-made worktree refused, the
-//! pool's trees and caches kept, a mention and a scratch worktree passed.
+// The guard on a main checkout in the develop branch layout (463 T013, FR-008; step 11's world, 476 T13): its `.git` the one
+// registry, naming the coordinator's tree and a pool tree at `<checkout>/.worktrees/<role>` - a hand-made worktree refused, the
+// pool's trees and caches kept, a mention and a scratch worktree passed.
 
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ use crate::protocol::{Answer, Event};
 use crate::shared::builder_pool::{write, Tree, COORDINATOR, LANE};
 use crate::shared::session::Session;
 
-/// A registry entry for `<main>/.worktrees/<role>`, held by `tasks` (none: free).
+// A registry entry for `<main>/.worktrees/<role>`, held by `tasks` (none: free).
 fn held(main: &Path, role: &str, tasks: &[&str]) -> Tree {
     Tree {
         tree: main.join(".worktrees").join(role),
@@ -21,15 +21,15 @@ fn held(main: &Path, role: &str, tasks: &[&str]) -> Tree {
     }
 }
 
-/// `trees` written to the main checkout's registry after the coordinator's entry, the layout's switch.
+// `trees` written to the main checkout's registry after the coordinator's entry, the layout's switch.
 fn register(main: &Path, trees: &[Tree]) {
     let mut all = vec![held(main, "coordinator", &[COORDINATOR])];
     all.extend_from_slice(trees);
     write(&main.join(".git"), &all).unwrap();
 }
 
-/// A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache; its
-/// `.clones/` holds only an old-shape leftover with a live reader (`.tools/`), no clone.
+// A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache; its
+// `.clones/` holds only an old-shape leftover with a live reader (`.tools/`), no clone.
 fn world(tag: &str) -> (crate::shared::tempdir::TempDir, PathBuf) {
     let dir = crate::shared::tempdir::TempDir::new(&format!("builder-pool-{tag}"));
     let main = dir.join("m");
@@ -40,7 +40,7 @@ fn world(tag: &str) -> (crate::shared::tempdir::TempDir, PathBuf) {
     (dir, main)
 }
 
-/// The refusal `cmd` earns run from the coordinator's tree.
+// The refusal `cmd` earns run from the coordinator's tree.
 fn ask(cmd: &str, main: &Path) -> Option<&'static str> {
     let at = main.join(".worktrees/coordinator");
     refusal(
@@ -155,8 +155,8 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
     ));
 }
 
-/// 461 T45: the lane's tree, held by `lane` (461 T13), is the registry's too: a hand removal or move of it, or an `rm` of its warm
-/// cache, is refused as a builder's tree is - `pools` leaves it out of the builders' counting, the guard reads the registry whole.
+// 461 T45: the lane's tree, held by `lane` (461 T13), is the registry's too: a hand removal or move of it, or an `rm` of its warm
+// cache, is refused as a builder's tree is - `pools` leaves it out of the builders' counting, the guard reads the registry whole.
 #[test]
 fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
     let (_d, main) = world("lane");
@@ -173,8 +173,8 @@ fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
     assert_eq!(ask("rm -rf ~/.cache/l7r-cargo-target/b1", &main), None);
 }
 
-/// What a command's head does to a tree: a worktree verb that changes none is no verb, and a head the shell's quoting rules
-/// cannot split is still read by its words.
+// What a command's head does to a tree: a worktree verb that changes none is no verb, and a head the shell's quoting rules
+// cannot split is still read by its words.
 #[test]
 fn a_head_is_read_by_its_verb() {
     assert_eq!(super::verb("git worktree list"), None);
@@ -184,9 +184,9 @@ fn a_head_is_read_by_its_verb() {
     assert_eq!(super::verb("ls"), None);
 }
 
-/// 451 T295: git and rm are read by name however the command spells them - `/usr/bin/git worktree add` passed (the walk read git
-/// by its bare name alone), `command git` too (the head keeps its wrapper, read as the program) - and a program whose name only
-/// ends in git is another program.
+// 451 T295: git and rm are read by name however the command spells them - `/usr/bin/git worktree add` passed (the walk read git
+// by its bare name alone), `command git` too (the head keeps its wrapper, read as the program) - and a program whose name only
+// ends in git is another program.
 #[test]
 fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
     let (_d, main) = world("spelled");

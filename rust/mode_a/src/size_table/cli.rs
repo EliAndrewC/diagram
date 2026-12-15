@@ -1,9 +1,9 @@
-//! `make size-table PLAN=<svg>`'s command (feature 449 T174): `l7r-mode-a size-table <plan> [--json PATH]`, the Python script's
-//! `argparse` and `main` reproduced - the table printed, then the sized marks, then the JSON written, each step's failure ending the run
-//! where the Python's ended it (what was printed before it stays printed).
-//!
-//! Research:
-//!     the size table's command - NONE: its arguments read and its two sections printed, deciding nothing about a building
+// `make size-table PLAN=<svg>`'s command (feature 449 T174): `l7r-mode-a size-table <plan> [--json PATH]`, the Python script's
+// `argparse` and `main` reproduced - the table printed, then the sized marks, then the JSON written, each step's failure ending the run
+// where the Python's ended it (what was printed before it stays printed).
+//
+// Research:
+//     the size table's command - NONE: its arguments read and its two sections printed, deciding nothing about a building
 
 use std::path::Path;
 
@@ -29,7 +29,7 @@ options:
   --json JSON
 ";
 
-/// What the arguments ask.
+// What the arguments ask.
 #[derive(Debug, PartialEq)]
 enum Ask {
     Help,
@@ -37,8 +37,8 @@ enum Ask {
     Run { plan: String, json: String },
 }
 
-/// argparse's taking of an argument as an option: a dash and more, not a negative number, not a phrase with a space - unless it names an
-/// option itself.
+// argparse's taking of an argument as an option: a dash and more, not a negative number, not a phrase with a space - unless it names an
+// option itself.
 fn optional(arg: &str) -> bool {
     let negative = arg.strip_prefix('-').is_some_and(|n| {
         let (int, frac) = n.split_once('.').unwrap_or((n, ""));
@@ -50,15 +50,15 @@ fn optional(arg: &str) -> bool {
     arg.starts_with('-') && arg.len() > 1 && (known || !(negative || arg.contains(' ')))
 }
 
-/// A long option, exact or by a unique prefix (argparse's `allow_abbrev`); `--` itself prefixes both.
+// A long option, exact or by a unique prefix (argparse's `allow_abbrev`); `--` itself prefixes both.
 fn long(word: &str) -> Option<&'static str> {
     ["--help", "--json"]
         .into_iter()
         .find(|o| word.len() > 2 && o.starts_with(word))
 }
 
-/// The Python's `argparse` over `plan` and `--json` (observed 2026-11-17 in `CPython` 3.14.4's argparse, 57 argument forms): a malformed
-/// option refused at once, `-h` anywhere before that asking for the help, then a missing plan, then what was not recognized.
+// The Python's `argparse` over `plan` and `--json` (observed 2026-11-17 in `CPython` 3.14.4's argparse, 57 argument forms): a malformed
+// option refused at once, `-h` anywhere before that asking for the help, then a missing plan, then what was not recognized.
 fn parse(args: &[String]) -> Ask {
     let (mut plan, mut json, mut extras) = (None::<String>, String::new(), Vec::new());
     let mut positional = |arg: &String, extras: &mut Vec<String>| {
@@ -128,8 +128,8 @@ fn ignored(value: &str) -> Ask {
     ))
 }
 
-/// A path as Python's `pathlib.PurePosixPath` writes it: `.` components and repeated or trailing slashes dropped, a leading `//` kept
-/// (POSIX leaves it to the system), nothing at all written `.`.
+// A path as Python's `pathlib.PurePosixPath` writes it: `.` components and repeated or trailing slashes dropped, a leading `//` kept
+// (POSIX leaves it to the system), nothing at all written `.`.
 #[must_use]
 pub fn pathlib(path: &str) -> String {
     let root = if path.starts_with("//") && !path.starts_with("///") {
@@ -159,7 +159,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The command (`main`).
+// The command (`main`).
 #[must_use]
 pub fn main(args: &[String]) -> Reply {
     let (plan, json) = match parse(args) {
@@ -183,7 +183,7 @@ pub fn main(args: &[String]) -> Reply {
     }
 }
 
-/// The table, the marks and the JSON, `out` holding what was printed before a failure.
+// The table, the marks and the JSON, `out` holding what was printed before a failure.
 fn run(plan: &str, json: &str, out: &mut String) -> Result<(), Error> {
     let text = l7r_gate_core::record::read_text(Path::new(plan)).map_err(|e| os_error(&e, plan))?;
     let data = table(&text)?;

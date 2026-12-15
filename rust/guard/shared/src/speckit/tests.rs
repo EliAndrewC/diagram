@@ -1,5 +1,5 @@
-//! The state rule, the tags and the holding box over scratch feature directories (feature 449 T118); `scratchpad/t83s2/` compares the
-//! command with the Python it replaced.
+// The state rule, the tags and the holding box over scratch feature directories (feature 449 T118); `scratchpad/t83s2/` compares the
+// command with the Python it replaced.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// A scratch git repository, its path canonical.
+// A scratch git repository, its path canonical.
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(&format!("guard-speckit-{tag}"));
     let at = d.canonicalize().unwrap();
@@ -141,9 +141,9 @@ fn an_owed_at_line_names_a_stage_or_nothing() {
     assert_eq!(owed_at("nothing\n"), "");
 }
 
-/// 477 T04: a landed feature whose one open box is the GM's review, with no gm-review.jsonl row left unreviewed, has nothing for the
-/// GM to review and reads closed - on 2026-12-06 431, 450 and 453 had no gm-review.jsonl and 385 and 413 every row reviewed, and all
-/// five sat under IN PROGRESS. An unreviewed row keeps it `done - GM review pending`.
+// 477 T04: a landed feature whose one open box is the GM's review, with no gm-review.jsonl row left unreviewed, has nothing for the
+// GM to review and reads closed - on 2026-12-06 431, 450 and 453 had no gm-review.jsonl and 385 and 413 every row reviewed, and all
+// five sat under IN PROGRESS. An unreviewed row keeps it `done - GM review pending`.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed() {
     let (_d, at) = repo("gm-box");
@@ -202,8 +202,8 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     ));
 }
 
-/// The close check's stand-in for these tests: the lines of the directory's `close-owed` (none where it is absent), or a raise where
-/// it says `raise`. Handed in once for the test process, as the gate's entry hands in the real one.
+// The close check's stand-in for these tests: the lines of the directory's `close-owed` (none where it is absent), or a raise where
+// it says `raise`. Handed in once for the test process, as the gate's entry hands in the real one.
 fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
     let text = std::fs::read_to_string(d.join("close-owed")).unwrap_or_default();
     if text == "raise" {
@@ -212,9 +212,9 @@ fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
     Ok(text.lines().map(str::to_owned).collect())
 }
 
-/// 477 T07 (amended by the coordinator 2026-12-06): a feature whose one open box is the GM review reads closed only when its close
-/// check passes too - 385 and 413 read closed under T04 while `l7r-gate close-check` named 3 and 23 owed implementation-check entries,
-/// so a push touching either was refused. One that owes reads in progress, its why naming what it owes.
+// 477 T07 (amended by the coordinator 2026-12-06): a feature whose one open box is the GM review reads closed only when its close
+// check passes too - 385 and 413 read closed under T04 while `l7r-gate close-check` named 3 and 23 owed implementation-check entries,
+// so a push touching either was refused. One that owes reads in progress, its why naming what it owes.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
     ask_close_check(owed_in_fixture);
@@ -382,14 +382,14 @@ fn the_active_task_is_the_marks_when_it_names_this_feature() {
     assert!(active_task(&d).is_err());
 }
 
-/// `git <args>` in `at`, its stdout; the test fails where git does.
+// `git <args>` in `at`, its stdout; the test fails where git does.
 fn git(at: &Path, args: &[&str]) -> String {
     let said = ask(at, "git", args, "");
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out
 }
 
-/// A task's edit of `tree`/`rel`, half a second after `at`'s HEAD was committed: what the event log writer files for an Edit.
+// A task's edit of `tree`/`rel`, half a second after `at`'s HEAD was committed: what the event log writer files for an Edit.
 fn edited(at: &Path, tree: &Path, feature: &str, task: &str, rel: &str) {
     let secs: u64 = git(at, &["log", "-1", "--format=%ct"])
         .trim()
@@ -406,7 +406,7 @@ fn edited(at: &Path, tree: &Path, feature: &str, task: &str, rel: &str) {
     std::fs::write(log, text).unwrap();
 }
 
-/// A mark as `make task-start` writes it, in `tree`.
+// A mark as `make task-start` writes it, in `tree`.
 fn mark(at: &Path, tree: &Path, feature: &str, task: &str, utc: &str) {
     marks::write(
         &at.join(".git"),
@@ -417,7 +417,7 @@ fn mark(at: &Path, tree: &Path, feature: &str, task: &str, utc: &str) {
     .unwrap();
 }
 
-/// A commit of what is staged in `at`, by a fixed author.
+// A commit of what is staged in `at`, by a fixed author.
 fn commit_all(at: &Path, message: &str) {
     git(
         at,
@@ -433,7 +433,7 @@ fn commit_all(at: &Path, message: &str) {
     );
 }
 
-/// A landing of several features tells each feature's ready ruling by the feature's own name (461 T101).
+// A landing of several features tells each feature's ready ruling by the feature's own name (461 T101).
 #[test]
 fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     // 461 T101: a landing of several features names another in `SPECIFY_FEATURE` and tells this one's ruling as
@@ -456,9 +456,9 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     crate::env::unset("SPECIFY_FEATURE");
 }
 
-/// RED FIRST (feature 451 T254, its plan review's round 2): this tree's STARTED task holds its push whatever the delta carries, another
-/// worktree's only by the files of its the push carries, and a landing that ticks a task, or rules its tasks ready (451 T101), is not
-/// held by it.
+// RED FIRST (feature 451 T254, its plan review's round 2): this tree's STARTED task holds its push whatever the delta carries, another
+// worktree's only by the files of its the push carries, and a landing that ticks a task, or rules its tasks ready (451 T101), is not
+// held by it.
 #[test]
 fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_carries() {
     let (_d, at) = repo("holding");
@@ -575,8 +575,8 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert!(holding(&n).unwrap()[0].ends_with("F=draft-y T=T7706"));
 }
 
-/// RED FIRST (451 T479): a landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside
-/// `L7R_LAND_TICKS`), so feature 008's landing of T7708 leaves feature 007's started T7708 holding; a push naming no feature exempts none.
+// RED FIRST (451 T479): a landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside
+// `L7R_LAND_TICKS`), so feature 008's landing of T7708 leaves feature 007's started T7708 holding; a push naming no feature exempts none.
 #[test]
 fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
     let (_d, at) = repo("colliding-tick");
@@ -637,8 +637,8 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
     assert_eq!(state_given_vocabulary(&d).unwrap(), "closed");
 }
 
-/// 451 T254's edges of the hold: a feature outside any repository holds nothing, another tree's started task holds nothing where git
-/// cannot say what the push carries (no `origin/main`), and the starts file's rows name trees the edit lines are read against.
+// 451 T254's edges of the hold: a feature outside any repository holds nothing, another tree's started task holds nothing where git
+// cannot say what the push carries (no `origin/main`), and the starts file's rows name trees the edit lines are read against.
 #[test]
 fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     let outside = TempDir::new("guard-speckit-no-repo");
@@ -689,8 +689,8 @@ fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     assert!(holding(&d).unwrap().is_empty());
 }
 
-/// 451 T359: the box of a withdrawn task is a ticked one carrying ` Withdrawn YYYY-MM-DD: ` - at any indent, either case of the
-/// tick - and nothing else is: an open box, the word with no date, a date that is no date, or a line cut short of its why.
+// 451 T359: the box of a withdrawn task is a ticked one carrying ` Withdrawn YYYY-MM-DD: ` - at any indent, either case of the
+// tick - and nothing else is: an open box, the word with no date, a date that is no date, or a line cut short of its why.
 #[test]
 fn a_withdrawn_box_is_ticked_and_dated() {
     for yes in [

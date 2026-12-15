@@ -1,11 +1,11 @@
-//! THE TRIPWIRE BY TASK end to end (feature 461 T18, plan D6 step 4, D7's table): an ejected task's repair handed in red again in a
-//! later batch stops the lane - no second repair, the arbiter asked with the two attempt files, one owed line; the task held off every
-//! batch until the ruling, the rest of the lane's work landing meanwhile; the ruling's repair filed once (`why` `arbiter`); a third pin
-//! asked again under a subject of its own, the stale ruling filing nothing for it.
+// THE TRIPWIRE BY TASK end to end (feature 461 T18, plan D6 step 4, D7's table): an ejected task's repair handed in red again in a
+// later batch stops the lane - no second repair, the arbiter asked with the two attempt files, one owed line; the task held off every
+// batch until the ruling, the rest of the lane's work landing meanwhile; the ruling's repair filed once (`why` `arbiter`); a third pin
+// asked again under a subject of its own, the stale ruling filing nothing for it.
 
 use super::*;
 
-/// The common directory's `asked` file: each ask's words line, then its WHY.
+// The common directory's `asked` file: each ask's words line, then its WHY.
 fn asked(w: &World) -> Vec<String> {
     std::fs::read_to_string(w.common.join("asked"))
         .unwrap_or_default()
@@ -14,7 +14,7 @@ fn asked(w: &World) -> Vec<String> {
         .collect()
 }
 
-/// The round arbiter's ruling on `trigger`, recorded where `make arbiter-ruled` run in the clone records it.
+// The round arbiter's ruling on `trigger`, recorded where `make arbiter-ruled` run in the clone records it.
 fn rule(w: &World, trigger: &str, ruling: &str, what: &str) {
     let row = json!({"trigger": trigger, "kind": "ask", "unit": "", "asked": "q", "ruling": ruling, "why": "w", "what": what});
     let file = w.clone.join("specs/461-x/arbiter.jsonl");
@@ -23,8 +23,8 @@ fn rule(w: &World, trigger: &str, ruling: &str, what: &str) {
     std::fs::write(&file, text).unwrap();
 }
 
-/// T02's landing red in `lib/two` from now on: its Phase line WITH its newline, as the event log's writer ends every line, so the
-/// batches' lines are each their own.
+// T02's landing red in `lib/two` from now on: its Phase line WITH its newline, as the event log's writer ends every line, so the
+// batches' lines are each their own.
 fn red(w: &World) {
     std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
 }
@@ -38,8 +38,8 @@ fn attempt_of(lines: &[Value], batch: &str) -> String {
         .to_owned()
 }
 
-/// T02 pinned twice: ejected red in batch lane-1 (repair r1), its repair handed in red again in batch lane-2; the world, the repair's
-/// commit and the second step's error.
+// T02 pinned twice: ejected red in batch lane-1 (repair r1), its repair handed in red again in batch lane-2; the world, the repair's
+// commit and the second step's error.
 fn tripped(tag: &str) -> (World, String, String) {
     let w = world(tag);
     w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
@@ -186,9 +186,9 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
 
-/// 463 T050, RED FIRST: in the develop branch layout (the registry names the coordinator's tree, `l7r_shared::layout`) the ruling
-/// `make arbiter-ruled` records in the coordinator's tree is the one read and its repair filed - not a `specs/` beside the common
-/// directory, which in that layout is the main checkout's; and the lane's tree is still brought and a hand-in landed from there.
+// 463 T050, RED FIRST: in the develop branch layout (the registry names the coordinator's tree, `l7r_shared::layout`) the ruling
+// `make arbiter-ruled` records in the coordinator's tree is the one read and its repair filed - not a `specs/` beside the common
+// directory, which in that layout is the main checkout's; and the lane's tree is still brought and a hand-in landed from there.
 #[test]
 fn in_the_new_layout_the_ruling_is_read_from_the_coordinator_s_tree_and_the_lane_still_lands() {
     let (w, again, _) = tripped("lane-trip-layout");
@@ -267,7 +267,7 @@ fn an_ask_that_cannot_start_is_exit_minus_one_its_error_the_stderr() {
     assert!(!err.is_empty());
 }
 
-/// The open batch, where one is.
+// The open batch, where one is.
 fn open_or_none(w: &World) -> Option<String> {
     log::batches(&w.lane())
         .pop()

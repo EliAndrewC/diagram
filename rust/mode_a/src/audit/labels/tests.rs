@@ -1,9 +1,9 @@
-//! The program's labels on a declaration of LABELED items (feature 254 D7), which no declared tier carries since feature 262: an item
-//! found by its pattern over a caption's words, by its kind, or by an element declared with its id; its band held on the footprint its
-//! captions are tagged with (the checks' lockstep read the same declaration until feature 449 T212 deleted it with the Python).
-//!
-//! Research:
-//!     the program labels' tests - NONE: fixtures and assertions, deciding nothing about a building
+// The program's labels on a declaration of LABELED items (feature 254 D7), which no declared tier carries since feature 262: an item
+// found by its pattern over a caption's words, by its kind, or by an element declared with its id; its band held on the footprint its
+// captions are tagged with (the checks' lockstep read the same declaration until feature 449 T212 deleted it with the Python).
+//
+// Research:
+//     the program labels' tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use super::{check_bands, check_program, kinds_of, matches};
 use crate::parse::parse_svg;
 use crate::types::{parse_types, Kinds};
 
-/// Two tiers: one of labeled items (and one kind item), one whose only item is of a kind no registry knows.
+// Two tiers: one of labeled items (and one kind item), one whose only item is of a kind no registry knows.
 const TYPES: &str = r#"[
  {"tier": "labeled", "title": "L", "program": "P", "hand_drawn": true, "checks": [], "required": [
   {"id": "kitchen", "label": "kitch\\w+", "band_ft": {"w": [5, 10], "h": [5, 10]}, "class": "guess", "why": "a test's"},
@@ -28,8 +28,8 @@ const TYPES: &str = r#"[
  {"tier": "unknown", "title": "U", "program": "P", "hand_drawn": true, "checks": [], "required": [
   {"id": "store", "kind": "no such kind", "band_ft": {"w": [1, 2], "h": [1, 2]}}]}]"#;
 
-/// The kitchen 20 x 15 ft and the hall 30 x 20 ft, each captioned inside its tagged group; a porch inside its band's one side; a shed
-/// captioned on open ground, a byre on ground tagged `ground`; a pond's caption; a store of the unknown kind.
+// The kitchen 20 x 15 ft and the hall 30 x 20 ft, each captioned inside its tagged group; a porch inside its band's one side; a shed
+// captioned on open ground, a byre on ground tagged `ground`; a pond's caption; a store of the unknown kind.
 const SHEET: &str = r##"<svg><rect id="precinct" x="0" y="0" width="300" height="200" fill="url(#court-earth)"/><g data-kind="kitchen"><rect x="10" y="10" width="60" height="45" fill="#C9A57A"/><text x="20" y="30">Kitchen  yard</text></g><g data-kind="hall"><rect x="100" y="10" width="90" height="60" fill="#DDB87A"/><text x="110" y="30">GREAT   Hall</text></g><g data-kind="porch"><rect x="100" y="100" width="9" height="9" fill="#DDB87A"/><text x="100" y="100">porch</text></g><text x="200" y="150">shed</text><g data-kind="ground"><text x="10" y="180">byre</text></g><rect id="gate" x="1" y="1" width="2" height="2" fill="#000"/><g data-kind="no such kind"><rect x="200" y="100" width="30" height="30" fill="#C9A57A"/></g><text x="10" y="150">Pond</text></svg>"##;
 
 fn tree() -> std::path::PathBuf {
@@ -98,8 +98,8 @@ fn a_labeled_item_s_band_is_held_on_its_tagged_footprint() {
     assert!(check_bands(&plan, &types[1], None, &mut kinds).is_err());
 }
 
-/// The magistrate's dais is required (449 T368: 0099's drawing page makes it the front of the office hall over every hearing court):
-/// Ochiba's hand sheet passes with its dais and is refused with it taken out.
+// The magistrate's dais is required (449 T368: 0099's drawing page makes it the front of the office hall over every hearing court):
+// Ochiba's hand sheet passes with its dais and is refused with it taken out.
 #[test]
 fn a_magistracy_drawn_without_its_dais_is_refused() {
     let tree = tree();

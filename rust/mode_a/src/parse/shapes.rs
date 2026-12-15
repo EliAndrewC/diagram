@@ -1,9 +1,9 @@
-//! The parse's shapes (feature 449 T170, `parse.py`'s `_rects`, `path_rings`, `_path_rects`, `rooms_folded`, `_wall_bands`, `_trees`
-//! and `_roofed_courts`): every rect, a rectilinear path as the rects it covers, the walls' inked bands, the canopies and the roofed
-//! courts, each read as the Python read it.
-//!
-//! Research:
-//!     the parse's shapes - NONE: a sheet's rects, paths, walls and canopies read by their tags and palette, deciding nothing about a building
+// The parse's shapes (feature 449 T170, `parse.py`'s `_rects`, `path_rings`, `_path_rects`, `rooms_folded`, `_wall_bands`, `_trees`
+// and `_roofed_courts`): every rect, a rectilinear path as the rects it covers, the walls' inked bands, the canopies and the roofed
+// courts, each read as the Python read it.
+//
+// Research:
+//     the parse's shapes - NONE: a sheet's rects, paths, walls and canopies read by their tags and palette, deciding nothing about a building
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -54,7 +54,7 @@ fn get<'a>(a: &'a Attrs, key: &str) -> &'a str {
     a.get(key).map_or("", String::as_str)
 }
 
-/// `float(attrs[key])`: a missing attribute is the Python's `KeyError`.
+// `float(attrs[key])`: a missing attribute is the Python's `KeyError`.
 fn number(a: &Attrs, key: &str) -> Result<f64, Error> {
     let text = a
         .get(key)
@@ -62,8 +62,8 @@ fn number(a: &Attrs, key: &str) -> Result<f64, Error> {
     float(text)
 }
 
-/// Every `<rect>` with x, y, width, height and a fill (any rect at all with `need_fill` false, its fill ""), whatever its attribute
-/// order, in draw order - with the filled rectilinear paths' rects among them where a fill is needed.
+// Every `<rect>` with x, y, width, height and a fill (any rect at all with `need_fill` false, its fill ""), whatever its attribute
+// order, in draw order - with the filled rectilinear paths' rects among them where a fill is needed.
 pub(super) fn rects(text: &str, need_fill: bool) -> Result<Vec<Rect>, Error> {
     let offsets = Offsets::new(text);
     let mut out = Vec::new();
@@ -105,7 +105,7 @@ pub(super) fn rects(text: &str, need_fill: bool) -> Result<Vec<Rect>, Error> {
     Ok(out)
 }
 
-/// Python's `sorted()` order of two floats: equal ones (`-0.0` and `0.0`) keep their order, the sort being stable.
+// Python's `sorted()` order of two floats: equal ones (`-0.0` and `0.0`) keep their order, the sort being stable.
 #[expect(
     clippy::trivially_copy_pass_by_ref,
     reason = "`sort_by`'s comparator takes its items by reference"
@@ -114,14 +114,14 @@ fn py_order(a: &f64, b: &f64) -> std::cmp::Ordering {
     a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal)
 }
 
-/// One ring of a path.
+// One ring of a path.
 pub type Ring = Vec<(f64, f64)>;
 
-/// The rings of a path drawn only with absolute moves, lines and axis steps, every edge axis-aligned - the form a hand sheet draws an
-/// L-shaped or holed ground in; None for any other path (a curve, a relative step, a diagonal).
-///
-/// # Errors
-/// The Python's: a coordinate missing after a move (`IndexError`) or a command letter where a number is read (`ValueError`).
+// The rings of a path drawn only with absolute moves, lines and axis steps, every edge axis-aligned - the form a hand sheet draws an
+// L-shaped or holed ground in; None for any other path (a curve, a relative step, a diagonal).
+//
+// # Errors
+// The Python's: a coordinate missing after a move (`IndexError`) or a command letter where a number is read (`ValueError`).
 #[expect(
     clippy::float_cmp,
     reason = "an edge is axis-aligned when its ends' coordinates are EQUAL, as the Python compared them"
@@ -177,8 +177,8 @@ pub fn path_rings(d: &str) -> Result<Option<Vec<Ring>>, Error> {
     Ok(if kept.is_empty() { None } else { Some(kept) })
 }
 
-/// A filled rectilinear `<path>` as the rects it covers, cut into horizontal slabs by the even-odd rule (feature 283: Ochiba's inner
-/// garden, drawn as an L, was invisible to every fills-based check).
+// A filled rectilinear `<path>` as the rects it covers, cut into horizontal slabs by the even-odd rule (feature 283: Ochiba's inner
+// garden, drawn as an L, was invisible to every fills-based check).
 #[expect(
     clippy::float_cmp,
     reason = "an edge is vertical when its ends' x are EQUAL, as the Python compared them"
@@ -238,8 +238,8 @@ fn path_rects(text: &str, offsets: &Offsets) -> Result<Vec<Rect>, Error> {
     Ok(out)
 }
 
-/// The buildings less their ROOMS: a rect of a building's own fill drawn wholly inside an earlier one is a room's floor (feature 264),
-/// not a second building.
+// The buildings less their ROOMS: a rect of a building's own fill drawn wholly inside an earlier one is a room's floor (feature 264),
+// not a second building.
 #[must_use]
 pub fn rooms_folded(buildings: Vec<Rect>) -> Vec<Rect> {
     let mut out: Vec<Rect> = Vec::new();
@@ -257,8 +257,8 @@ pub fn rooms_folded(buildings: Vec<Rect>) -> Vec<Rect> {
     out
 }
 
-/// The INKED band of every wall or court-divider stroke as an axis-aligned rect, a `<g>`'s attributes inherited by its lines (both
-/// authoring forms in the pool); `fill` carries the stroke's color, and a square cap inks half a stroke past each end.
+// The INKED band of every wall or court-divider stroke as an axis-aligned rect, a `<g>`'s attributes inherited by its lines (both
+// authoring forms in the pool); `fill` carries the stroke's color, and a square cap inks half a stroke past each end.
 pub(super) fn wall_bands(text: &str, offsets: &Offsets) -> Result<Vec<Rect>, Error> {
     let mut stack: Vec<Attrs> = Vec::new();
     let mut out = Vec::new();
@@ -318,7 +318,7 @@ pub(super) fn wall_bands(text: &str, offsets: &Offsets) -> Result<Vec<Rect>, Err
     Ok(out)
 }
 
-/// Every court floor drawn with a roof's solid outline, in draw order.
+// Every court floor drawn with a roof's solid outline, in draw order.
 pub(super) fn roofed_courts(text: &str, offsets: &Offsets) -> Result<Vec<Rect>, Error> {
     let mut out = Vec::new();
     for tag in RECT_TAG.captures_iter(text).map_while(Result::ok) {
@@ -335,8 +335,8 @@ pub(super) fn roofed_courts(text: &str, offsets: &Offsets) -> Result<Vec<Rect>, 
     Ok(out)
 }
 
-/// Every canopy on the sheet as its bounding rect, `pos` the circle's offset (so the glyph pass can skip it): a circle in the canopy
-/// green, or any circle in a group marked `id="trees"` or painted that green, outside the definitions and at least the glyph floor.
+// Every canopy on the sheet as its bounding rect, `pos` the circle's offset (so the glyph pass can skip it): a circle in the canopy
+// green, or any circle in a group marked `id="trees"` or painted that green, outside the definitions and at least the glyph floor.
 pub(super) fn trees(text: &str, offsets: &Offsets) -> Result<Vec<Rect>, Error> {
     let mut starts: Vec<usize> = Vec::new();
     for grp in TREE_GROUP.captures_iter(text).map_while(Result::ok) {

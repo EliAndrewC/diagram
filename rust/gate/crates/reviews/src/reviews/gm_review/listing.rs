@@ -1,7 +1,7 @@
-//! What `make gm-review` prints (feature 449 T91, from `scripts/gm_review.py`'s `listing`, `explain` and `_needs_you`): the questions
-//! escalation-check KEPT (the GM's decisions, the one source - feature 432), the ones OWED it, the ranking rows held behind another
-//! (328's `audit/overrides.json`, which waits on other work and is no decision of his), and per feature the rows he may overturn; with
-//! `EXPLAIN=1`, each row in full - what fired it, what the arbiter ruled and why, the tooling fix and its fate, what he is asked.
+// What `make gm-review` prints (feature 449 T91, from `scripts/gm_review.py`'s `listing`, `explain` and `_needs_you`): the questions
+// escalation-check KEPT (the GM's decisions, the one source - feature 432), the ones OWED it, the ranking rows held behind another
+// (328's `audit/overrides.json`, which waits on other work and is no decision of his), and per feature the rows he may overturn; with
+// `EXPLAIN=1`, each row in full - what fired it, what the arbiter ruled and why, the tooling fix and its fate, what he is asked.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,10 +15,10 @@ use serde_json::{Map, Value};
 use super::py::{get, has, head, len, py_str, read_text, rstrip, text, truthy, wrap, Raised, R};
 use super::{feature, name, num, re, rows, Ctx, QUESTION};
 
-/// 328's ranking: its rows held behind another wait on other work, never on the GM (feature 432, FR-004).
+// 328's ranking: its rows held behind another wait on other work, never on the GM (feature 432, FR-004).
 const HELD: &str = "specs/328-match-the-research/audit/overrides.json";
 
-/// Each kind of row, in the order a feature's rows are shown, with its heading and its count's word.
+// Each kind of row, in the order a feature's rows are shown, with its heading and its count's word.
 const KINDS: [(&str, &str, &str); 5] = [
     ("arbiter", "arbiter rulings", "rulings"),
     ("accepted", "findings accepted with a reason", "accepted"),
@@ -39,7 +39,7 @@ const KINDS: [(&str, &str, &str); 5] = [
     ),
 ];
 
-/// What each ruling DID, in the words the GM reads it in (continue lifts a cap by one round, accept and process-fault close the unit).
+// What each ruling DID, in the words the GM reads it in (continue lifts a cap by one round, accept and process-fault close the unit).
 const VERDICTS: [(&str, &str); 3] = [
     ("accept", "ACCEPT - stop checking; the work stands as it is now and this check runs no further round on it"),
     ("continue", "CONTINUE - allow one more round of the check"),
@@ -65,7 +65,7 @@ fn caps(r: &Regex, t: &str) -> Option<Vec<String>> {
     })
 }
 
-/// `_fit`: a line cut to `width` with `...`.
+// `_fit`: a line cut to `width` with `...`.
 fn fit(line: &str, width: i128) -> String {
     if i128::try_from(len(line)).unwrap_or(i128::MAX) <= width {
         return line.to_owned();
@@ -73,7 +73,7 @@ fn fit(line: &str, width: i128) -> String {
     format!("{}...", rstrip(&head(line, width - 3)))
 }
 
-/// `_wrap`: a labeled paragraph wrapped under a four-space indent; nothing where the text is empty.
+// `_wrap`: a labeled paragraph wrapped under a four-space indent; nothing where the text is empty.
 fn para(label: &str, t: &str, width: i128) -> Vec<String> {
     if t.is_empty() {
         return Vec::new();
@@ -81,7 +81,7 @@ fn para(label: &str, t: &str, width: i128) -> Vec<String> {
     wrap(&format!("{label}{t}"), width, "    ", "      ")
 }
 
-/// `_wrap` of a row's value: nothing where it is false, its `str()` otherwise.
+// `_wrap` of a row's value: nothing where it is false, its `str()` otherwise.
 fn para_of(label: &str, v: Option<&Value>, width: i128) -> Vec<String> {
     if !truthy(v) {
         return Vec::new();
@@ -89,8 +89,8 @@ fn para_of(label: &str, v: Option<&Value>, width: i128) -> Vec<String> {
     para(label, &v.map_or_else(String::new, py_str), width)
 }
 
-/// A row's trigger as (check, subject): `round:modal-form|modal:sheet/kitchen@3` -> (`modal-form`, `sheet/kitchen`), `red-gate@<utc>`
-/// -> (`red-gate`, `<utc>`), a reversal -> its file's name; an accepted finding is its own subject.
+// A row's trigger as (check, subject): `round:modal-form|modal:sheet/kitchen@3` -> (`modal-form`, `sheet/kitchen`), `red-gate@<utc>`
+// -> (`red-gate`, `<utc>`), a reversal -> its file's name; an accepted finding is its own subject.
 fn subject(r: &Value) -> R<(String, String)> {
     let trigger = get(r, "trigger")?;
     let t = if truthy(trigger) {
@@ -115,7 +115,7 @@ fn subject(r: &Value) -> R<(String, String)> {
     Ok((String::new(), t))
 }
 
-/// `" ".join(x for x in _subject(r) if x)`.
+// `" ".join(x for x in _subject(r) if x)`.
 fn subject_line(r: &Value) -> R<String> {
     let (a, b) = subject(r)?;
     Ok([a, b]
@@ -125,7 +125,7 @@ fn subject_line(r: &Value) -> R<String> {
         .join(" "))
 }
 
-/// Row numbers as runs: [0, 1, 2, 5] -> `0-2,5`.
+// Row numbers as runs: [0, 1, 2, 5] -> `0-2,5`.
 fn ids(ids: &[usize]) -> String {
     let mut runs: Vec<(usize, usize)> = Vec::new();
     for &i in ids {
@@ -148,10 +148,10 @@ fn ids(ids: &[usize]) -> String {
 
 type Open = Vec<(PathBuf, Vec<(usize, Value)>)>;
 
-/// Rows sharing one reason: (the ruling, the why or the fix) and the rows.
+// Rows sharing one reason: (the ruling, the why or the fix) and the rows.
 type Group<'a> = ((Value, Value), Vec<&'a (usize, Value)>);
 
-/// `sorted((root / "specs").glob("*/"))`: every directory, hidden ones and links to one included.
+// `sorted((root / "specs").glob("*/"))`: every directory, hidden ones and links to one included.
 fn spec_dirs(root: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
         .into_iter()
@@ -164,7 +164,7 @@ fn spec_dirs(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Each feature with rows the GM has not reviewed, and those rows with their numbers (OVERTURN= takes the number).
+// Each feature with rows the GM has not reviewed, and those rows with their numbers (OVERTURN= takes the number).
 pub(super) fn open_rows(root: &Path) -> R<Open> {
     let mut out = Vec::new();
     for d in spec_dirs(root) {
@@ -181,7 +181,7 @@ pub(super) fn open_rows(root: &Path) -> R<Open> {
     Ok(out)
 }
 
-/// Every open question of `status` (owed or kept), by feature and row.
+// Every open question of `status` (owed or kept), by feature and row.
 fn questions(root: &Path, status: &str) -> R<Vec<(PathBuf, usize, Value)>> {
     let mut out = Vec::new();
     for (d, o) in open_rows(root)? {
@@ -194,19 +194,19 @@ fn questions(root: &Path, status: &str) -> R<Vec<(PathBuf, usize, Value)>> {
     Ok(out)
 }
 
-/// `r.get(key) == want`.
+// `r.get(key) == want`.
 fn is(r: &Value, key: &str, want: &str) -> R<bool> {
     Ok(get(r, key)?.and_then(Value::as_str) == Some(want))
 }
 
-/// `r.get("kind", "")`, the value a row's kind is grouped by.
+// `r.get("kind", "")`, the value a row's kind is grouped by.
 fn kind_of(r: &Value) -> R<Value> {
     Ok(get(r, "kind")?
         .cloned()
         .unwrap_or_else(|| Value::String(String::new())))
 }
 
-/// The kinds of `o` in the order `KINDS` gives, any other after them (the Python's tie among those was its set's order; here, by name).
+// The kinds of `o` in the order `KINDS` gives, any other after them (the Python's tie among those was its set's order; here, by name).
 fn kinds(o: &[(usize, Value)]) -> R<Vec<Value>> {
     let mut ks: Vec<Value> = Vec::new();
     for (_, r) in o {
@@ -239,7 +239,7 @@ fn kind_word(k: &Value, which: usize) -> String {
         )
 }
 
-/// `49 rulings (2 continue), 34 fixes made` - the feature's rows by kind; a ruling other than accept is counted by verdict.
+// `49 rulings (2 continue), 34 fixes made` - the feature's rows by kind; a ruling other than accept is counted by verdict.
 fn counts(o: &[(usize, Value)]) -> R<String> {
     let mut parts = Vec::new();
     for kind in kinds(o)? {
@@ -280,7 +280,7 @@ fn counts(o: &[(usize, Value)]) -> R<String> {
     Ok(parts.join(", "))
 }
 
-/// One feature's rows by kind; rows sharing one reason are one line naming every subject.
+// One feature's rows by kind; rows sharing one reason are one line naming every subject.
 fn detail(d: &Path, o: &[(usize, Value)], width: i128) -> R<Vec<String>> {
     let mut out = vec![format!("{}: {} row(s) - {}", name(d), o.len(), counts(o)?)];
     for kind in kinds(o)? {
@@ -329,9 +329,9 @@ fn detail(d: &Path, o: &[(usize, Value)], width: i128) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// The rows of 328's ranking held behind another row (`Held behind ...`), which wait on other work (`full`: the whole flag, and the
-/// fix it would make). A ranking row's own "Held" flag or `held` key is NOT a decision of the GM's: those come only from the questions
-/// escalation-check kept (feature 432, FR-004).
+// The rows of 328's ranking held behind another row (`Held behind ...`), which wait on other work (`full`: the whole flag, and the
+// fix it would make). A ranking row's own "Held" flag or `held` key is NOT a decision of the GM's: those come only from the questions
+// escalation-check kept (feature 432, FR-004).
 fn held(root: &Path, full: bool) -> R<Vec<String>> {
     let f = root.join(HELD);
     let load = |p: &Path| -> R<Value> {
@@ -377,7 +377,7 @@ fn held(root: &Path, full: bool) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// `listing`: the whole queue, or one feature's rows.
+// `listing`: the whole queue, or one feature's rows.
 pub(super) fn listing(ctx: &Ctx, feat: &str) -> R<String> {
     let width = i128::try_from((ctx.columns)(140).max(80)).unwrap_or(i128::MAX);
     let features = open_rows(ctx.root)?;
@@ -465,7 +465,7 @@ pub(super) fn listing(ctx: &Ctx, feat: &str) -> R<String> {
     Ok(out.join("\n") + "\n")
 }
 
-/// The TO REVIEW block: each feature's landed rows counted, then what to run.
+// The TO REVIEW block: each feature's landed rows counted, then what to run.
 fn to_review(rest: &Open, kept: usize, width: i128) -> R<Vec<String>> {
     let mut out = vec!["TO REVIEW - landed; the GM may overturn any row".to_owned()];
     let mut declined = 0;
@@ -494,7 +494,7 @@ fn to_review(rest: &Open, kept: usize, width: i128) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// What a check judges, from its agent file's description (the text before ` - run`).
+// What a check judges, from its agent file's description (the text before ` - run`).
 fn check_says(root: &Path, check: &str) -> R<String> {
     let f = root
         .join(".claude")
@@ -510,7 +510,7 @@ fn check_says(root: &Path, check: &str) -> R<String> {
     }))
 }
 
-/// The file a trigger's subject lives in: a research question's page, a pop-up's write-up, a reversal's file.
+// The file a trigger's subject lives in: a research question's page, a pop-up's write-up, a reversal's file.
 fn where_(root: &Path, trigger: &str) -> String {
     if let Some(m) = caps(&Q_PAGE, trigger) {
         let mut pages: Vec<PathBuf> = std::fs::read_dir(root.join("research").join("questions"))
@@ -548,7 +548,7 @@ fn where_(root: &Path, trigger: &str) -> String {
         })
 }
 
-/// What fired the ruling, in plain words.
+// What fired the ruling, in plain words.
 fn happened(root: &Path, r: &Value) -> R<String> {
     let (t, asked) = (text(r, "trigger")?, text(r, "asked")?);
     let tail = if asked.is_empty() {
@@ -578,7 +578,7 @@ fn happened(root: &Path, r: &Value) -> R<String> {
     Ok(said + &tail)
 }
 
-/// The lines of one tooling fix and its fate.
+// The lines of one tooling fix and its fate.
 fn fix_lines(i: usize, fx: &Value, width: i128, f: i128) -> R<Vec<String>> {
     let kind = text(fx, "kind")?;
     let status = kind.strip_prefix("arbiter-fix-").unwrap_or(&kind);
@@ -606,7 +606,7 @@ fn fix_lines(i: usize, fx: &Value, width: i128, f: i128) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// A row's time to the minute, `2026-10-07 00:00`; empty where it has none.
+// A row's time to the minute, `2026-10-07 00:00`; empty where it has none.
 fn minute(r: &Value) -> R<String> {
     match get(r, "utc")? {
         None => Ok(String::new()),
@@ -619,8 +619,8 @@ fn minute(r: &Value) -> R<String> {
     }
 }
 
-/// A question row in full (468 T103): its question, its status and how it is answered - never a ruling to overturn, which it is not.
-/// Kept: the GM's, answered with his words. Owed: escalation-check's first (the session's step), though he may answer it now.
+// A question row in full (468 T103): its question, its status and how it is answered - never a ruling to overturn, which it is not.
+// Kept: the GM's, answered with his words. Owed: escalation-check's first (the session's step), though he may answer it now.
 fn question_row(f: i128, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
     let kept = is(r, "status", "kept")?;
     let state = if kept {
@@ -749,7 +749,7 @@ fn explain_row(
     Ok(out)
 }
 
-/// The arbiter's own record of each ruling (`arbiter.jsonl`: the next step, the question as fired), by trigger and time.
+// The arbiter's own record of each ruling (`arbiter.jsonl`: the next step, the question as fired), by trigger and time.
 fn detail_of(d: &Path) -> R<Vec<((Value, Value), Value)>> {
     let f = d.join("arbiter.jsonl");
     let mut out: Vec<((Value, Value), Value)> = Vec::new();
@@ -776,8 +776,8 @@ fn detail_of(d: &Path) -> R<Vec<((Value, Value), Value)>> {
     Ok(out)
 }
 
-/// `explain`: each open row in full: what fired it, what the arbiter ruled and why, the tooling fix and its fate, and what the GM is
-/// asked. With no feature: only what NEEDS the GM - the held questions and the fixes declined to him.
+// `explain`: each open row in full: what fired it, what the arbiter ruled and why, the tooling fix and its fate, and what the GM is
+// asked. With no feature: only what NEEDS the GM - the held questions and the fixes declined to him.
 pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
     let width = i128::try_from((ctx.columns)(110).min(110)).unwrap_or(110);
     if feat.is_empty() {
@@ -869,7 +869,7 @@ pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
     })
 }
 
-/// `_needs_you`: the questions kept for the GM, the fixes declined to him, then what waits on other work.
+// `_needs_you`: the questions kept for the GM, the fixes declined to him, then what waits on other work.
 fn needs_you(root: &Path, width: i128) -> R<String> {
     let waits = held(root, true)?;
     let asks = questions(root, "kept")?;

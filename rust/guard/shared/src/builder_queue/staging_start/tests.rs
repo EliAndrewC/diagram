@@ -1,5 +1,5 @@
-//! 468 T49, 470 T34, r122, 463 T152: the staging start's reasons, moved here with the rule from the task crate's
-//! `builder_tree/tests/staging_start.rs` (468 T186); the handout's own start at `staging`'s tip stays tested there.
+// 468 T49, 470 T34, r122, 463 T152: the staging start's reasons, moved here with the rule from the task crate's
+// `builder_tree/tests/staging_start.rs` (468 T186); the handout's own start at `staging`'s tip stays tested there.
 
 use std::path::{Path, PathBuf};
 
@@ -28,8 +28,8 @@ fn world(tag: &str) -> (TempDir, PathBuf) {
     (dir, root)
 }
 
-/// `develop` one commit past the start, `staging` another holding `tasks` as the feature's tasks.md: `(develop, staging)`, the
-/// clone's HEAD left at the start.
+// `develop` one commit past the start, `staging` another holding `tasks` as the feature's tasks.md: `(develop, staging)`, the
+// clone's HEAD left at the start.
 fn three(root: &Path, tasks: &str) -> (String, String) {
     let start = git(root, &["rev-parse", "HEAD"]);
     git(
@@ -43,7 +43,7 @@ fn three(root: &Path, tasks: &str) -> (String, String) {
     (develop, staging)
 }
 
-/// A commit on `parent` holding `tasks` as the feature's tasks.md, `staging` moved onto it, the clone's HEAD put back: its sha.
+// A commit on `parent` holding `tasks` as the feature's tasks.md, `staging` moved onto it, the clone's HEAD put back: its sha.
 fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);
@@ -57,7 +57,7 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     sha
 }
 
-/// A commit of `subject` on `staging`'s tip, `staging` moved onto it, the clone's HEAD put back: its sha.
+// A commit of `subject` on `staging`'s tip, `staging` moved onto it, the clone's HEAD put back: its sha.
 fn on_staging(root: &Path, subject: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", STAGING]);
@@ -216,7 +216,7 @@ fn a_task_line_is_found_by_its_id_whatever_its_mark() {
     assert!(is_task("T12a") && !is_task("T12ab") && !is_task("T") && !is_task("Tx"));
 }
 
-/// A commit of `subject` on `staging`'s tip writing the file `path`, `staging` moved onto it, the clone's HEAD put back: its sha.
+// A commit of `subject` on `staging`'s tip writing the file `path`, `staging` moved onto it, the clone's HEAD put back: its sha.
 fn touching(root: &Path, subject: &str, path: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", STAGING]);

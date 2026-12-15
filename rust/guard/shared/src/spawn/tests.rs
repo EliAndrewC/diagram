@@ -7,7 +7,7 @@ fn os(code: i32) -> io::Error {
     io::Error::from_raw_os_error(code)
 }
 
-/// A start that fails with each of `codes` in turn, then succeeds with the number of starts; `asked` counts them.
+// A start that fails with each of `codes` in turn, then succeeds with the number of starts; `asked` counts them.
 fn starts(
     codes: &[i32],
 ) -> (

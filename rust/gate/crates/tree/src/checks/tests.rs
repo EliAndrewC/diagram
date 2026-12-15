@@ -1,4 +1,4 @@
-//! Which retained check a change starts.
+// Which retained check a change starts.
 
 use std::process::Command;
 
@@ -143,7 +143,7 @@ fn needs_run_is_needs_exit_zero_and_the_top_is_the_repository() {
     assert!(crate::top().join("rust").is_dir());
 }
 
-/// 461 T37: at a hand-in a row is started by the work applied on the base it names, not by a staged batch below that base.
+// 461 T37: at a hand-in a row is started by the work applied on the base it names, not by a staged batch below that base.
 #[test]
 fn at_a_hand_in_a_row_is_started_by_the_work_on_the_base_it_names() {
     let dir = repo("needs-hand-in");

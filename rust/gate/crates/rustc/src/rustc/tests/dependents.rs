@@ -1,5 +1,5 @@
-//! The crates built on a changed crate, compiled (477 T281, `dependents.rs`): 477 T265 changed a function of `rust/guard/shared`
-//! that `rust/gate/crates/task` calls, its builder's checks ran the changed crate alone, and the E0308 reached staging.
+// The crates built on a changed crate, compiled (477 T281, `dependents.rs`): 477 T265 changed a function of `rust/guard/shared`
+// that `rust/gate/crates/task` calls, its builder's checks ran the changed crate alone, and the E0308 reached staging.
 
 use std::path::Path;
 
@@ -11,8 +11,8 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// The live case's shape: `guard/shared`, the guard building on it, a gate crate building on it from another family (`task`), the
-/// gate's binary building on `task` alone, and a gate crate building on none of them (`core`).
+// The live case's shape: `guard/shared`, the guard building on it, a gate crate building on it from another family (`task`), the
+// gate's binary building on `task` alone, and a gate crate building on none of them (`core`).
 fn families() -> TempDir {
     let root = scratch("rustc-dependents");
     let make = |dir: &str, deps: &str| {
@@ -36,10 +36,10 @@ fn families() -> TempDir {
     root
 }
 
-/// The fake cargo: `task`'s compile fails as T265's caller did, every other passes.
+// The fake cargo: `task`'s compile fails as T265's caller did, every other passes.
 const CALLER_BROKEN: &str = "case \"$*\" in *gate/crates/task/Cargo.toml*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac\nexit 0";
 
-/// The crate directories the fake cargo was asked to check, in order.
+// The crate directories the fake cargo was asked to check, in order.
 fn checked(world: &super::World, root: &Path) -> Vec<String> {
     let at = format!("{}/rust/", root.display());
     calls(world)

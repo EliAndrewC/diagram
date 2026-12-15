@@ -1,14 +1,14 @@
-//! A sampler on code its tools' build has moved past (470 T32): the shared tools' build lives at `good.<commit>/l7r-gate` beside a
-//! `good` link that each build moves, and a sampler's own path (`current_exe`, the kernel's link resolved) named the versioned file
-//! no build writes again - so pid 19106, started 2026-12-02T02:02:57Z from `good.93f514a8c3`, never ran 470 T25's build and wrote no
-//! `mem_use` in any of its samples. The loop follows the `good` link; a start finding a sampler whose program is deleted replaces it.
+// A sampler on code its tools' build has moved past (470 T32): the shared tools' build lives at `good.<commit>/l7r-gate` beside a
+// `good` link that each build moves, and a sampler's own path (`current_exe`, the kernel's link resolved) named the versioned file
+// no build writes again - so pid 19106, started 2026-12-02T02:02:57Z from `good.93f514a8c3`, never ran 470 T25's build and wrote no
+// `mem_use` in any of its samples. The loop follows the `good` link; a start finding a sampler whose program is deleted replaces it.
 
 use std::path::Path;
 
 use super::super::{stable, verb, PID};
 use super::{lines, looped, put, real, words, world};
 
-/// The tools' directory under `dir`: `good.<sha>/l7r-gate` built and `good` linked to it.
+// The tools' directory under `dir`: `good.<sha>/l7r-gate` built and `good` linked to it.
 fn build(tools: &Path, sha: &str) -> std::path::PathBuf {
     let bin = tools.join(format!("good.{sha}/l7r-gate"));
     put(&bin, &format!("the build of {sha}"));

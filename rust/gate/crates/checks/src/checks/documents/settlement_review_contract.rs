@@ -1,17 +1,17 @@
-//! The settlement-review agent's first stage and verdict record, found in its own file (feature 240, SC-006) - the port of
-//! `tests/test_settlement_review_contract.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
-//!
-//! An agent file is prose, so what a test can prove is that the contract is WRITTEN where the agent reads it, in the order it must run,
-//! and that every command it names exists. Whether an agent obeys is the hook's half and the verdict writer's (`make review-verdict`
-//! re-reads the gate itself) - D2: each layer the other's backstop. Feature 294 split the old settlement-review into three checks that
-//! each write a verdict record: settlement-review, fix-check and glyph-check.
+// The settlement-review agent's first stage and verdict record, found in its own file (feature 240, SC-006) - the port of
+// `tests/test_settlement_review_contract.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
+//
+// An agent file is prose, so what a test can prove is that the contract is WRITTEN where the agent reads it, in the order it must run,
+// and that every command it names exists. Whether an agent obeys is the hook's half and the verdict writer's (`make review-verdict`
+// re-reads the gate itself) - D2: each layer the other's backstop. Feature 294 split the old settlement-review into three checks that
+// each write a verdict record: settlement-review, fix-check and glyph-check.
 
 use std::path::Path;
 
 use super::{re, read, root};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
-/// The files the Python test read on import, `perf-audit.md` among them: one gone failed every test.
+// The files the Python test read on import, `perf-audit.md` among them: one gone failed every test.
 const READ: [&str; 5] = [
     ".claude/agents/settlement-review.md",
     ".claude/agents/fix-check.md",
@@ -20,7 +20,7 @@ const READ: [&str; 5] = [
     "Makefile",
 ];
 
-/// The `## <heading>` section of `text`, to the next `## ` heading.
+// The `## <heading>` section of `text`, to the next `## ` heading.
 fn section<'t>(heading: &str, text: &'t str) -> Option<&'t str> {
     let m = re(&format!(
         r"(?sm)^## {}.*?(?=^## )",
@@ -35,7 +35,7 @@ fn absent(name: &str, heading: &str) -> String {
     format!("{name}.md has no '## {heading}' section followed by another - restore the section")
 }
 
-/// The texts by name, and a problem for each file that is gone.
+// The texts by name, and a problem for each file that is gone.
 fn load(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
     let mut texts = Vec::new();
     let mut bad = Vec::new();
@@ -79,7 +79,7 @@ fn first_stage_first(texts: &[(String, String)]) -> Vec<String> {
     bad
 }
 
-/// Feature 294 dispatches a check only on a GREEN gate (US6), so the stage reads it once and again before the verdict.
+// Feature 294 dispatches a check only on a GREEN gate (US6), so the stage reads it once and again before the verdict.
 fn paired_gate(texts: &[(String, String)]) -> Vec<String> {
     let mut bad = Vec::new();
     for name in CHECKS {
@@ -101,7 +101,7 @@ fn paired_gate(texts: &[(String, String)]) -> Vec<String> {
     bad
 }
 
-/// Feature 240's worked example moved with the question it answers: did a fix's record read the thing complained of.
+// Feature 240's worked example moved with the question it answers: did a fix's record read the thing complained of.
 fn canopy_example(texts: &[(String, String)]) -> Vec<String> {
     let Some(judged) = section("What you judge", text(texts, "fix-check")) else {
         return vec![absent("fix-check", "What you judge")];

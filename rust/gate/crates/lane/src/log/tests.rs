@@ -1,5 +1,5 @@
-//! The lane's log (feature 461 T11): its write, its reading of a torn line and the repairs open; the computed states' tests moved
-//! with them to `l7r_shared::lane_log` (461 T63).
+// The lane's log (feature 461 T11): its write, its reading of a torn line and the repairs open; the computed states' tests moved
+// with them to `l7r_shared::lane_log` (461 T63).
 
 use serde_json::{json, Value};
 
@@ -48,9 +48,9 @@ fn a_line_is_appended_whole_and_a_torn_or_foreign_line_is_skipped_on_reading() {
     assert!(err.starts_with("lane: ") && err.contains("l7r-lane/lane.jsonl"));
 }
 
-/// The repairs open are the queue's reader's (461 T65): an entry filed and ejected is open, listed once however many `eject`
-/// lines name it, until a done line answers it by `repair_of`; an entry no `eject` line names is not yet open. (The supersede is
-/// pinned through `make lane`'s status, `lane::tests`.)
+// The repairs open are the queue's reader's (461 T65): an entry filed and ejected is open, listed once however many `eject`
+// lines name it, until a done line answers it by `repair_of`; an entry no `eject` line names is not yet open. (The supersede is
+// pinned through `make lane`'s status, `lane::tests`.)
 #[test]
 fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-log-repairs");

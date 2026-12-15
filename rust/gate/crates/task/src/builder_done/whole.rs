@@ -1,27 +1,27 @@
-//! A BUILD HALF'S HAND-IN NEVER WAITS SILENTLY (feature 465 T12). A build half's commit is kept off `staging` at its done ref until
-//! its closing half hands in (461 T133, the land crate's `hand_in/staged.rs`); on 2026-11-30/12-01 461 T236 (1a0adc863f) and T248
-//! (ef56e44934) were briefed `build-half`, reported the whole task built ("no closing half needed"), and were told `handed in to the
-//! lane` - so no closing half was briefed, and neither commit reached `staging`, `develop` or main while 461 stayed open. Three rules:
-//!
-//! 1. [`kind`]: a build half whose message says it completes its task - a `Completes:` line, or the words "no closing half" - is a
-//!    FIX's hand-in: its base `staging`'s tip, `staging` moved to it, its `done` line's base `staged`. Taken over refusing the claim
-//!    (the coordinator's other road, 2026-12-01): the builder that built the whole task has the context to stand by it, and the
-//!    tier review reads its Decisions list as it reads a fix's; a refusal would send a fresh closing half to re-read work already
-//!    done. A measurement's `Completes:` line is its own rule (464 T69) and keeps its kind.
-//! 2. [`lane_line`]: any other build half is told, where a hand-in's `handed in to the lane` stood, that its commit is NOT on
-//!    `staging` and waits on its closing half, with that brief's command.
-//! 3. [`off_staging`]: THE CHECK - every done ref whose commit neither `staging` nor `origin/main` holds (by the carried rule,
-//!    `held_by`), each named with what it waits on: a build half's closing half; a lane fix-up or repair (its `done` line's
-//!    `repair_of`, its base not `staged`) its batch, which carries it onto `staging` at its end (the lane's `fixup` `ended`); for any
-//!    other, LOST WORK and the carry that puts it on `staging`. Said by every `make builder-done` and by `make builder-trees`; nothing
-//!    where `staging` does not exist (the `origin` setting, where the lane lands from the done refs themselves). WHY the repair's own
-//!    line (465 T16, lane-53's finding f90): r88's fix-up 05e00b3437 stood on neither branch while lane-50 ran (05:23-05:53Z
-//!    2026-12-01), and LOST WORK would have ordered a carry duplicating the lane's own; a repair handed in to `staging` (`base`
-//!    `staged`) that `staging` lacks is still lost work. A fix-up whose batch the lane has ENDED ([`ended`], 468 T63) waits on no
-//!    batch: it is named with the `make repair-moot` that closes it (468 T62). WHY: at 468 T62's hand-in r124's 02c17b77dc
-//!    (`refs/l7r/done/463-T115`, `468-T55`) was listed as waiting on lane-78, which had ended superseded at 04:17Z 2026-12-02.
-//!    A fix-up the lane's end CARRIED, its copy a delta under a subject of its own, is held by that copy (`carried::copies`, 477
-//!    T40: r299's 00a315b30e, carried as bdebc2702d, was named "none carries it").
+// A BUILD HALF'S HAND-IN NEVER WAITS SILENTLY (feature 465 T12). A build half's commit is kept off `staging` at its done ref until
+// its closing half hands in (461 T133, the land crate's `hand_in/staged.rs`); on 2026-11-30/12-01 461 T236 (1a0adc863f) and T248
+// (ef56e44934) were briefed `build-half`, reported the whole task built ("no closing half needed"), and were told `handed in to the
+// lane` - so no closing half was briefed, and neither commit reached `staging`, `develop` or main while 461 stayed open. Three rules:
+//
+// 1. [`kind`]: a build half whose message says it completes its task - a `Completes:` line, or the words "no closing half" - is a
+//    FIX's hand-in: its base `staging`'s tip, `staging` moved to it, its `done` line's base `staged`. Taken over refusing the claim
+//    (the coordinator's other road, 2026-12-01): the builder that built the whole task has the context to stand by it, and the
+//    tier review reads its Decisions list as it reads a fix's; a refusal would send a fresh closing half to re-read work already
+//    done. A measurement's `Completes:` line is its own rule (464 T69) and keeps its kind.
+// 2. [`lane_line`]: any other build half is told, where a hand-in's `handed in to the lane` stood, that its commit is NOT on
+//    `staging` and waits on its closing half, with that brief's command.
+// 3. [`off_staging`]: THE CHECK - every done ref whose commit neither `staging` nor `origin/main` holds (by the carried rule,
+//    `held_by`), each named with what it waits on: a build half's closing half; a lane fix-up or repair (its `done` line's
+//    `repair_of`, its base not `staged`) its batch, which carries it onto `staging` at its end (the lane's `fixup` `ended`); for any
+//    other, LOST WORK and the carry that puts it on `staging`. Said by every `make builder-done` and by `make builder-trees`; nothing
+//    where `staging` does not exist (the `origin` setting, where the lane lands from the done refs themselves). WHY the repair's own
+//    line (465 T16, lane-53's finding f90): r88's fix-up 05e00b3437 stood on neither branch while lane-50 ran (05:23-05:53Z
+//    2026-12-01), and LOST WORK would have ordered a carry duplicating the lane's own; a repair handed in to `staging` (`base`
+//    `staged`) that `staging` lacks is still lost work. A fix-up whose batch the lane has ENDED ([`ended`], 468 T63) waits on no
+//    batch: it is named with the `make repair-moot` that closes it (468 T62). WHY: at 468 T62's hand-in r124's 02c17b77dc
+//    (`refs/l7r/done/463-T115`, `468-T55`) was listed as waiting on lane-78, which had ended superseded at 04:17Z 2026-12-02.
+//    A fix-up the lane's end CARRIED, its copy a delta under a subject of its own, is held by that copy (`carried::copies`, 477
+//    T40: r299's 00a315b30e, carried as bdebc2702d, was named "none carries it").
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -30,19 +30,19 @@ use serde_json::Value;
 
 use super::{dones, held_by, Done};
 
-/// The branch a staged hand-in moves (the land crate's `branches::STAGING`, which this crate cannot name: land builds on it).
+// The branch a staged hand-in moves (the land crate's `branches::STAGING`, which this crate cannot name: land builds on it).
 const STAGING: &str = "refs/heads/staging";
-/// The kind a build half's brief names.
+// The kind a build half's brief names.
 const BUILD_HALF: &str = "build-half";
 
-/// Whether MSG's `body` says the hand-in completes its task (rule 1).
+// Whether MSG's `body` says the hand-in completes its task (rule 1).
 fn whole(body: &str) -> bool {
     body.lines()
         .any(|l| l.trim_start().starts_with("Completes:"))
         || body.to_lowercase().contains("no closing half")
 }
 
-/// The kind a hand-in is read as (rule 1): the brief's, but a build half claiming its whole task a fix.
+// The kind a hand-in is read as (rule 1): the brief's, but a build half claiming its whole task a fix.
 pub(super) fn kind(kind: Option<String>, body: &str) -> Option<String> {
     match kind {
         Some(k) if k == BUILD_HALF && whole(body) => Some("fix".to_owned()),
@@ -50,13 +50,13 @@ pub(super) fn kind(kind: Option<String>, body: &str) -> Option<String> {
     }
 }
 
-/// The closing half's brief for `feature`'s `tasks`.
+// The closing half's brief for `feature`'s `tasks`.
 fn closing(feature: &str, tasks: &str) -> String {
     format!("make builder-brief T={tasks} F={feature} KIND=closing-half")
 }
 
-/// The closing half's brief for the tasks the ref `refname` stands for in `all` (a task branch's each, 463 T152), the first's
-/// feature the brief's and another feature's task named `<feature>:<task>` as `lane_log::own` reads it.
+// The closing half's brief for the tasks the ref `refname` stands for in `all` (a task branch's each, 463 T152), the first's
+// feature the brief's and another feature's task named `<feature>:<task>` as `lane_log::own` reads it.
 fn closing_of(all: &[Done], refname: &str) -> String {
     let split = |n: &str| {
         n.rsplit_once('-')
@@ -83,8 +83,8 @@ fn closing_of(all: &[Done], refname: &str) -> String {
     closing(&lead, &tasks.join(","))
 }
 
-/// The line where `handed in to the lane` stands (rule 2): a build half's (`base` `start`) says it waits off `staging`; each task of
-/// `also` built in full by the hand-in (468 T161) is named after it, passed over by `make builder-next` and the pool-idle Stop.
+// The line where `handed in to the lane` stands (rule 2): a build half's (`base` `start`) says it waits off `staging`; each task of
+// `also` built in full by the hand-in (468 T161) is named after it, passed over by `make builder-next` and the pool-idle Stop.
 pub(super) fn lane_line(
     base: Option<&str>,
     feature: &str,
@@ -101,7 +101,7 @@ pub(super) fn lane_line(
     line
 }
 
-/// Each done commit's `done` lines on the pool's log under the git common directory `common`.
+// Each done commit's `done` lines on the pool's log under the git common directory `common`.
 fn done_lines(common: Option<&Path>) -> Vec<Value> {
     common
         .map(|c| l7r_shared::lane_log::lines_of(&c.join(l7r_shared::builder_queue::LOG)))
@@ -111,9 +111,9 @@ fn done_lines(common: Option<&Path>) -> Vec<Value> {
         .collect()
 }
 
-/// The batch of the fix-up entry `id` under `common` where the lane's log has ENDED it (landed, however, or stopped:
-/// `lane_log::state_of`, the one mapping the land crate's `ended_fixup::batch_ended` reads too, which this crate cannot name); none
-/// for another kind of entry or a batch still running.
+// The batch of the fix-up entry `id` under `common` where the lane's log has ENDED it (landed, however, or stopped:
+// `lane_log::state_of`, the one mapping the land crate's `ended_fixup::batch_ended` reads too, which this crate cannot name); none
+// for another kind of entry or a batch still running.
 fn ended(common: Option<&Path>, id: &str) -> Option<String> {
     use l7r_shared::builder_queue::repairs;
     use l7r_shared::lane_log::{lines_of, state_of, BatchState};
@@ -129,8 +129,8 @@ fn ended(common: Option<&Path>, id: &str) -> Option<String> {
     matches!(state_of(&own), BatchState::Landed | BatchState::Stopped).then_some(batch)
 }
 
-/// THE CHECK (rule 3): the done refs whose commit `staging` and `origin/main` both lack, one line each; "" where none, or where
-/// `staging` does not exist.
+// THE CHECK (rule 3): the done refs whose commit `staging` and `origin/main` both lack, one line each; "" where none, or where
+// `staging` does not exist.
 #[must_use]
 pub fn off_staging(clone: &Path) -> String {
     let at = super::git(clone, &["rev-parse", "-q", "--verify", STAGING]).1;
@@ -140,7 +140,7 @@ pub fn off_staging(clone: &Path) -> String {
     off_staging_of(clone, dones(clone))
 }
 
-/// [`off_staging`] past its `staging` read, from the done refs' read (`dones`, whose failed start 462 T650 says, never as none).
+// [`off_staging`] past its `staging` read, from the done refs' read (`dones`, whose failed start 462 T650 says, never as none).
 pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
     let all = match read {
         Ok(d) => d,
@@ -214,17 +214,17 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
     out.replacen(&head(off_count), &head(shown), 1)
 }
 
-/// The check's first line, for `n` refs.
+// The check's first line, for `n` refs.
 fn head(n: usize) -> String {
     format!("builder-done: {n} done commit(s) {STAGING} does not hold:\n")
 }
 
-/// Whether the ref `d` stands at is LOST WORK (468 T196): no task it stands for (`all`'s under its name) is held in `pool`, so no
-/// hand-in is still to come, and its tip carries a commit, a merge's aside, that neither `staging` nor `origin/main` reaches. WHY:
-/// 470 T125's hand-in named task/463-T035+T190 at 01670440b3, a take-main merge, as lost work while its builder was mid-hand-in
-/// (its tree detached, so 463 T161's checked-out pass did not hold), and that hand-in's 992e0eccd2 reached staging a minute later.
-/// A merge's own resolution is not read as a change: a take-main merge's content reaches staging through the hand-in. A git that
-/// cannot answer reads as lost, so the notice is said, never dropped.
+// Whether the ref `d` stands at is LOST WORK (468 T196): no task it stands for (`all`'s under its name) is held in `pool`, so no
+// hand-in is still to come, and its tip carries a commit, a merge's aside, that neither `staging` nor `origin/main` reaches. WHY:
+// 470 T125's hand-in named task/463-T035+T190 at 01670440b3, a take-main merge, as lost work while its builder was mid-hand-in
+// (its tree detached, so 463 T161's checked-out pass did not hold), and that hand-in's 992e0eccd2 reached staging a minute later.
+// A merge's own resolution is not read as a change: a take-main merge's content reaches staging through the hand-in. A git that
+// cannot answer reads as lost, so the notice is said, never dropped.
 fn lost(clone: &Path, all: &[Done], d: &Done, pool: &[l7r_shared::builder_pool::Tree]) -> bool {
     let held = all.iter().filter(|o| o.refname == d.refname).any(|o| {
         let (f, t) = o.name.rsplit_once('-').unwrap_or_default();

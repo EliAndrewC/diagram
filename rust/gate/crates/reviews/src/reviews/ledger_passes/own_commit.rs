@@ -1,24 +1,24 @@
-//! `ledger-owed --write ... --commit "<message>"` (467 T42): A WRITE COMMITS ITS OWN ROWS ALONE. Two `spec-cycle`s side by side in one
-//! clone each append rows to the one working-tree ledger, so a cycle's `git commit -- <the ledger>` carried the other's
-//! uncommitted rows too: a pathspec commit takes the path's whole working-tree text, and a staged hunk is not what it commits. So the
-//! write commits HEAD's ledger with only the rows it wrote appended, built in a private index (the shared one, and every other path,
-//! untouched) and moved onto HEAD only where HEAD has not moved since it was read (`update-ref`'s old value; a moved HEAD is read again).
-//! The shared index's ledger entry follows the commit where it held HEAD's, and the working tree keeps the other rows after the
-//! committed text, so they stay the other cycle's to commit.
+// `ledger-owed --write ... --commit "<message>"` (467 T42): A WRITE COMMITS ITS OWN ROWS ALONE. Two `spec-cycle`s side by side in one
+// clone each append rows to the one working-tree ledger, so a cycle's `git commit -- <the ledger>` carried the other's
+// uncommitted rows too: a pathspec commit takes the path's whole working-tree text, and a staged hunk is not what it commits. So the
+// write commits HEAD's ledger with only the rows it wrote appended, built in a private index (the shared one, and every other path,
+// untouched) and moved onto HEAD only where HEAD has not moved since it was read (`update-ref`'s old value; a moved HEAD is read again).
+// The shared index's ledger entry follows the commit where it held HEAD's, and the working tree keeps the other rows after the
+// committed text, so they stay the other cycle's to commit.
 
 use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// How many times a HEAD moved under the commit is read again before the commit is given up.
+// How many times a HEAD moved under the commit is read again before the commit is given up.
 const TRIES: usize = 5;
 
-/// An I/O step of `git args`: its value, or why it failed.
+// An I/O step of `git args`: its value, or why it failed.
 fn io<T>(args: &[&str], r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("git {}: {e}", args.join(" ")))
 }
 
-/// `git -C dir args` with `stdin` fed and `env` set: its stdout, or why it failed.
+// `git -C dir args` with `stdin` fed and `env` set: its stdout, or why it failed.
 fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(dir).args(args);
@@ -46,7 +46,7 @@ fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<
     }
 }
 
-/// `text` with `rows` appended, one a line.
+// `text` with `rows` appended, one a line.
 fn with_rows(text: &str, rows: &[String]) -> String {
     let mut out = text.to_owned();
     if !out.is_empty() && !out.ends_with('\n') {
@@ -59,8 +59,8 @@ fn with_rows(text: &str, rows: &[String]) -> String {
     out
 }
 
-/// The working tree's ledger after the commit: the committed text, then the lines the tree held past `head` that are not the rows
-/// committed (each row taken once). None where the tree does not open with `head` - it is left as it is.
+// The working tree's ledger after the commit: the committed text, then the lines the tree held past `head` that are not the rows
+// committed (each row taken once). None where the tree does not open with `head` - it is left as it is.
 pub(super) fn tree_after(
     tree: &str,
     head: &str,
@@ -81,8 +81,8 @@ pub(super) fn tree_after(
     Some(out)
 }
 
-/// The shared index follows the commit where it held HEAD's ledger; a ledger someone staged stays theirs. (Split from `commit` by
-/// lane-111's fix-up r159, clippy's 100-line bar.)
+// The shared index follows the commit where it held HEAD's ledger; a ledger someone staged stays theirs. (Split from `commit` by
+// lane-111's fix-up r159, clippy's 100-line bar.)
 fn follow_index(top: &Path, head: &str, rel: &str, blob: &str) -> Result<(), String> {
     let staged = git(
         top,
@@ -106,7 +106,7 @@ fn follow_index(top: &Path, head: &str, rel: &str, blob: &str) -> Result<(), Str
         .map(|_| ())
 }
 
-/// `once` asked up to [`TRIES`] times while it answers None (HEAD moved under it): its first answer, else the refusal.
+// `once` asked up to [`TRIES`] times while it answers None (HEAD moved under it): its first answer, else the refusal.
 fn tries(mut once: impl FnMut() -> Result<Option<String>, String>) -> Result<String, String> {
     for _ in 0..TRIES {
         if let Some(made) = once()? {
@@ -118,22 +118,22 @@ fn tries(mut once: impl FnMut() -> Result<Option<String>, String>) -> Result<Str
     ))
 }
 
-/// `text` written to `path`, or why not.
+// `text` written to `path`, or why not.
 fn written(path: &Path, text: &str) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The ledger's place: its repository's top, its path there, and the private index the commit builds in.
+// The ledger's place: its repository's top, its path there, and the private index the commit builds in.
 struct At<'a> {
     ledger: &'a Path,
-    /// The text a month file HEAD lacks opens with ([`l7r_shared::ledger::folder::head`], 484 T04): its part of the commit.
+    // The text a month file HEAD lacks opens with ([`l7r_shared::ledger::folder::head`], 484 T04): its part of the commit.
     opening: String,
     top: std::path::PathBuf,
     rel: String,
     index: std::path::PathBuf,
 }
 
-/// One try of [`commit`] at `head`: the commit's short id, or None where HEAD moved from `head` before the swap.
+// One try of [`commit`] at `head`: the commit's short id, or None where HEAD moved from `head` before the swap.
 fn attempt(
     at: &At<'_>,
     head: &str,
@@ -182,11 +182,11 @@ fn attempt(
     git(top, &["rev-parse", "--short", &made], "", &[]).map(|s| Some(s.trim().to_owned()))
 }
 
-/// Commit `rows` onto HEAD's `ledger` with `message`, in the ledger's repository: the commit's short id.
-///
-/// # Errors
-///
-/// Where the ledger is in no repository, git refuses a step, or HEAD kept moving through every try.
+// Commit `rows` onto HEAD's `ledger` with `message`, in the ledger's repository: the commit's short id.
+//
+// # Errors
+//
+// Where the ledger is in no repository, git refuses a step, or HEAD kept moving through every try.
 pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<String, String> {
     let dir = ledger.parent().unwrap_or(Path::new("."));
     let name = ledger
@@ -229,12 +229,12 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
     made
 }
 
-/// Each file's rows of `written` (the file a row went to, and the row; 484 T04: the folder's month files) committed by [`commit`], in
-/// the order first written: the commits' short ids.
-///
-/// # Errors
-///
-/// [`commit`]'s, at the first file it refuses.
+// Each file's rows of `written` (the file a row went to, and the row; 484 T04: the folder's month files) committed by [`commit`], in
+// the order first written: the commits' short ids.
+//
+// # Errors
+//
+// [`commit`]'s, at the first file it refuses.
 pub(super) fn commit_each(
     written: &[(std::path::PathBuf, String)],
     message: &str,

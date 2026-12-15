@@ -1,6 +1,6 @@
-//! A batch's fix-up handed in (461 T155): one commit on the batch as carried, the batch's ref moved onto it - no done ref, no
-//! hand-in line - the first pass asked over its delta, an engine edit ruled on by it (461 T168), and each way it refuses with the work left in the
-//! tree.
+// A batch's fix-up handed in (461 T155): one commit on the batch as carried, the batch's ref moved onto it - no done ref, no
+// hand-in line - the first pass asked over its delta, an engine edit ruled on by it (461 T168), and each way it refuses with the work left in the
+// tree.
 
 use std::path::{Path, PathBuf};
 
@@ -17,8 +17,8 @@ use super::{
 
 const AT: &str = "refs/l7r/batch/9001-1";
 
-/// [`pool`]'s world with batch 9001-1 awaiting its fix-up (repair r1), kept at [`AT`], the tree handed out there and briefed as
-/// `fixup` for it; the batch's base beside them.
+// [`pool`]'s world with batch 9001-1 awaiting its fix-up (repair r1), kept at [`AT`], the tree handed out there and briefed as
+// `fixup` for it; the batch's base beside them.
 fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     let (dir, root, tree) = pool(tag);
     // the batch as carried: a commit the clone's HEAD does not hold
@@ -48,10 +48,10 @@ fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     (dir, root, tree, base)
 }
 
-/// The fix-up's test file: tooling, which no claim walks.
+// The fix-up's test file: tooling, which no claim walks.
 const REACH: &str = "rust/gate/crates/x/tests/reach.rs";
 
-/// A refusal with nothing handed in: the ref still at the base, no done ref, the tree held, its work uncommitted there.
+// A refusal with nothing handed in: the ref still at the base, no done ref, the tree held, its work uncommitted there.
 fn refused(root: &Path, tree: &Path, base: &str, said: &Reply, code: i32, why: &str) {
     assert_eq!((said.code, said.stdout.as_str()), (code, ""));
     has(&said.stderr, why);
@@ -179,7 +179,7 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
     assert!(held(&root) && !holds(&root, DONE));
 }
 
-/// FR-002: the fix-up's hand-in asks the first pass, and a commit it refuses is not moved onto the ref; answered, it is.
+// FR-002: the fix-up's hand-in asks the first pass, and a commit it refuses is not moved onto the ref; answered, it is.
 #[test]
 fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     let (_dir, root, tree, base) = awaiting("fixup-first-pass");
@@ -204,9 +204,9 @@ fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
 }
 
-/// 461 T168: a fix-up's engine edit - a test reaching an engine crate's lines, a lint fixed in its code - is no longer refused by its
-/// path: the first pass is asked over it as over any other edit, its claims and review gates ruling on what it owes (an owed claim,
-/// a declaration), a refusal said with the work left in the tree, a clear pass committed and moved onto the ref.
+// 461 T168: a fix-up's engine edit - a test reaching an engine crate's lines, a lint fixed in its code - is no longer refused by its
+// path: the first pass is asked over it as over any other edit, its claims and review gates ruling on what it owes (an owed claim,
+// a declaration), a refusal said with the work left in the tree, a clear pass committed and moved onto the ref.
 #[test]
 fn a_fix_up_s_engine_edit_is_ruled_on_by_the_first_pass_not_refused_by_its_path() {
     let (_dir, root, tree, base) = awaiting("fixup-engine");
@@ -238,9 +238,9 @@ fn a_fix_up_s_engine_edit_is_ruled_on_by_the_first_pass_not_refused_by_its_path(
     assert_eq!(names, engine.join("\n"));
 }
 
-/// The REAL first pass asked as a fix-up (`pass`, `Land::fixup_refusals`): the delta-wide part alone - a task token no tasks file
-/// of the feature holds (a mixed batch's) refuses nothing, where a hand-in of that token cannot be asked at all; a gate's refusal
-/// over the delta against the batch's base is said; and a round arbiter's fix is none of a fix-up's.
+// The REAL first pass asked as a fix-up (`pass`, `Land::fixup_refusals`): the delta-wide part alone - a task token no tasks file
+// of the feature holds (a mixed batch's) refuses nothing, where a hand-in of that token cannot be asked at all; a gate's refusal
+// over the delta against the batch's base is said; and a round arbiter's fix is none of a fix-up's.
 #[test]
 fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
     let (fx, tree) = at_hand_in("fixup-real-pass");
@@ -330,8 +330,8 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
     has(&said[0], "this tree's history shares no commit with main's");
 }
 
-/// 461 T194: the first pass of a fix-up runs before its commit exists, so the review gate is told the message the commit will carry
-/// (`l7r_gate_core::pending_message::VAR`): an `Occasion:` line in `MSG` answers drawing or placement code the fix-up moved.
+// 461 T194: the first pass of a fix-up runs before its commit exists, so the review gate is told the message the commit will carry
+// (`l7r_gate_core::pending_message::VAR`): an `Occasion:` line in `MSG` answers drawing or placement code the fix-up moved.
 #[test]
 fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
     let (fx, tree) = at_hand_in("fixup-pending-message");
@@ -360,10 +360,10 @@ fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
     assert_eq!(std::fs::read_to_string(&told).unwrap(), message);
 }
 
-/// 468 T39 (lane-72, repair r112, 2026-12-01): the lane ended the batch as superseded - its changes all on origin/main by another
-/// route, its ref deleted - while its fix-up's builder still worked in the tree (held since 468 T38). The hand-in keeps that work:
-/// ONE commit on the tree's HEAD, kept under the tasks' done refs for a carry, the tree released - no first pass (the carry's
-/// landing asks it wherever the commit goes), no `handed_in` line (no batch is left to take it), the closed entry named answered.
+// 468 T39 (lane-72, repair r112, 2026-12-01): the lane ended the batch as superseded - its changes all on origin/main by another
+// route, its ref deleted - while its fix-up's builder still worked in the tree (held since 468 T38). The hand-in keeps that work:
+// ONE commit on the tree's HEAD, kept under the tasks' done refs for a carry, the tree released - no first pass (the carry's
+// landing asks it wherever the commit goes), no `handed_in` line (no batch is left to take it), the closed entry named answered.
 #[test]
 fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_tree() {
     let (_dir, root, tree, base) = awaiting("fixup-superseded");
@@ -417,9 +417,9 @@ fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_
     );
 }
 
-/// 468 T58 (lane-79's r126 kept 13 s before lane-80's r127 was asked for the same reds, 2026-12-02): a superseded batch's fix-up
-/// the lane has FOLDED into a later batch's fix-up is kept off the done refs a carry spends - parked at `refs/l7r/fixup-ended/`
-/// under its batch, named as the later builder's head start - so no hand carry of it meets that builder's fix of the same reds.
+// 468 T58 (lane-79's r126 kept 13 s before lane-80's r127 was asked for the same reds, 2026-12-02): a superseded batch's fix-up
+// the lane has FOLDED into a later batch's fix-up is kept off the done refs a carry spends - parked at `refs/l7r/fixup-ended/`
+// under its batch, named as the later builder's head start - so no hand carry of it meets that builder's fix of the same reds.
 #[test]
 fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carry() {
     let (_dir, root, tree, base) = awaiting("fixup-folded");
@@ -439,8 +439,8 @@ fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carr
     has(&said.stdout, &format!("folded into fix-up r2 (batch 9001-2), which owes its reds now: parked at {kept}, off the done refs a carry spends ({DONE}) - no carry; r2's builder takes it as a head start: git cherry-pick -n {sha}"));
 }
 
-/// 468 T39: a superseded batch's fix-up the tree cannot commit - nothing there, or a commit git refuses - is refused as any tree is,
-/// the tree held, the way to free it named.
+// 468 T39: a superseded batch's fix-up the tree cannot commit - nothing there, or a commit git refuses - is refused as any tree is,
+// the tree held, the way to free it named.
 #[test]
 fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held() {
     let (_dir, root, tree, _base) = awaiting("fixup-superseded-empty");
@@ -476,8 +476,8 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     assert!(held(&root) && !holds(&root, DONE));
 }
 
-/// [`awaiting`]'s world with its fix-up owed while the gate of attempt 1 (`/a.log`) runs (468 T18): the `fixup` line marked early,
-/// and `appended` later reds of the same attempt on one `owed` wake (468 T20) - the lane's runner alive while `lock` is held.
+// [`awaiting`]'s world with its fix-up owed while the gate of attempt 1 (`/a.log`) runs (468 T18): the `fixup` line marked early,
+// and `appended` later reds of the same attempt on one `owed` wake (468 T20) - the lane's runner alive while `lock` is held.
 fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, String, std::fs::File) {
     let (dir, root, tree, base) = awaiting(tag);
     let wake = serde_json::json!({"event": "owed", "batch": "9001-1", "repair": "r1", "appended": appended}).to_string();
@@ -491,7 +491,7 @@ fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, Strin
     (dir, root, tree, base, lock)
 }
 
-/// The lane's line `line` appended to the world of `root`.
+// The lane's line `line` appended to the world of `root`.
 fn lane_line(root: &Path, line: &str) {
     let file = root.join(".git/l7r-lane/lane.jsonl");
     let text = std::fs::read_to_string(&file).unwrap();
@@ -540,9 +540,9 @@ fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }
 
-/// 468 T154: a fix-up ticks no task, so a message claiming one closed is refused with the work left in the tree (lane-125's
-/// 48c4a2da2d said `closes 472 T36's warning` and T36 stayed open on staging and develop until a tier review asked it); the
-/// claim dropped, it hands in.
+// 468 T154: a fix-up ticks no task, so a message claiming one closed is refused with the work left in the tree (lane-125's
+// 48c4a2da2d said `closes 472 T36's warning` and T36 stayed open on staging and develop until a tier review asked it); the
+// claim dropped, it hands in.
 #[test]
 fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     let (_dir, root, tree, base) = awaiting("fixup-closes");
@@ -571,8 +571,8 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }
 
-/// 468 T209: the lane's own head start asked the first pass as a fix-up's hand-in asks it, the tree's own tools; a tree with no spec
-/// directory for the repair's feature is a reason, never a clear.
+// 468 T209: the lane's own head start asked the first pass as a fix-up's hand-in asks it, the tree's own tools; a tree with no spec
+// directory for the repair's feature is a reason, never a clear.
 #[test]
 fn the_lanes_head_start_is_asked_the_fix_up_s_first_pass() {
     let dir = TempDir::new("fixup-lane-pass");

@@ -1,11 +1,11 @@
-//! The shards' format (feature 449 T138).
+// The shards' format (feature 449 T138).
 
 use crate::testkit::q;
 use l7r_shared::tempdir::TempDir;
 
 use super::{dos_time, f32_to_half, half_to_f32, read, write, Shard};
 
-/// A shard `semantic_index.save_shard` wrote (2026-11-16): two rows of four, the second fingerprint at the full twenty, a path not ASCII.
+// A shard `semantic_index.save_shard` wrote (2026-11-16): two rows of four, the second fingerprint at the full twenty, a path not ASCII.
 const SAMPLE: &[u8] = include_bytes!("sample.npz");
 
 #[test]

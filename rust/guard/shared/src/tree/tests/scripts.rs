@@ -1,9 +1,9 @@
-//! 467 T02 (found by 451 T33, 2026-11-20): a Python program run from a script file is read by `walk_scripts` as one run from stdin
-//! is - the command's own `cat > P <<EOF` before the run, else the file at the call - and by no other walk.
+// 467 T02 (found by 451 T33, 2026-11-20): a Python program run from a script file is read by `walk_scripts` as one run from stdin
+// is - the command's own `cat > P <<EOF` before the run, else the file at the call - and by no other walk.
 
 use super::super::{walk_judged, walk_scripts};
 
-/// The program each write of a script walk carries, standing in `here`.
+// The program each write of a script walk carries, standing in `here`.
 fn programs(cmd: &str, here: &str) -> Vec<Option<String>> {
     walk_scripts(cmd, Some(here), "", "/home/x")
         .targets
@@ -68,7 +68,7 @@ fn a_script_that_writes_is_a_write_where_the_shell_stands() {
     );
 }
 
-/// The writes (path, how) and the program of each target of a script walk standing in `here`.
+// The writes (path, how) and the program of each target of a script walk standing in `here`.
 fn targets(cmd: &str, here: &str) -> Vec<(Option<String>, &'static str, Option<String>)> {
     walk_scripts(cmd, Some(here), "", "/home/x")
         .targets
@@ -77,9 +77,9 @@ fn targets(cmd: &str, here: &str) -> Vec<(Option<String>, &'static str, Option<S
         .collect()
 }
 
-/// 467 T33 (found by T02): a script written by `tee P <<EOF` is read as `cat > P <<EOF`'s is, its every file and `-a` alike; one
-/// appended to (`cat >> P <<EOF`, `tee -a P <<EOF`) is the text before it - the command's own earlier heredoc, else the file at the
-/// call - and the body after.
+// 467 T33 (found by T02): a script written by `tee P <<EOF` is read as `cat > P <<EOF`'s is, its every file and `-a` alike; one
+// appended to (`cat >> P <<EOF`, `tee -a P <<EOF`) is the text before it - the command's own earlier heredoc, else the file at the
+// call - and the body after.
 #[test]
 fn a_script_teed_or_appended_is_read_whole() {
     let d = crate::tempdir::TempDir::new("guard-tree-t33");
@@ -126,8 +126,8 @@ fn a_script_teed_or_appended_is_read_whole() {
     }
 }
 
-/// 467 T33 (found by T02): a script that writes only through `sys.argv[N]` writes the command's N-th word after the script, placed as
-/// 451 T89 places a `-c` program's; one that writes otherwise stays a write where the shell stands.
+// 467 T33 (found by T02): a script that writes only through `sys.argv[N]` writes the command's N-th word after the script, placed as
+// 451 T89 places a `-c` program's; one that writes otherwise stays a write where the shell stands.
 #[test]
 fn a_script_writes_the_word_its_argv_names() {
     let d = crate::tempdir::TempDir::new("guard-tree-t33-argv");
@@ -160,8 +160,8 @@ fn a_script_writes_the_word_its_argv_names() {
     );
 }
 
-/// 467 T34: a script file's program reads a root it binds from its own arguments as the word the command passes (467 T06's
-/// reading, before it given only to a `-c` program and a stdin `-` one).
+// 467 T34: a script file's program reads a root it binds from its own arguments as the word the command passes (467 T06's
+// reading, before it given only to a `-c` program and a stdin `-` one).
 #[test]
 fn a_script_reads_a_root_from_its_own_arguments() {
     let d = crate::tempdir::TempDir::new("guard-tree-t34");
@@ -188,10 +188,10 @@ fn a_script_reads_a_root_from_its_own_arguments() {
     );
 }
 
-/// 477 T46 (2026-12-07, four refusals): a script at rest in the home directory's `.claude/hooks/` - the GM's own installed hooks and
-/// tools, `issue_watch.py` among them - is run, not read: its text names what its subcommands may write (`install` registering hooks
-/// in `~/.claude/settings.json`), which a run of another subcommand never touches. The command's own heredoc into that place is
-/// still the text run.
+// 477 T46 (2026-12-07, four refusals): a script at rest in the home directory's `.claude/hooks/` - the GM's own installed hooks and
+// tools, `issue_watch.py` among them - is run, not read: its text names what its subcommands may write (`install` registering hooks
+// in `~/.claude/settings.json`), which a run of another subcommand never touches. The command's own heredoc into that place is
+// still the text run.
 #[test]
 fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
     let d = crate::tempdir::TempDir::new("guard-tree-t46");
@@ -224,9 +224,9 @@ fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
     }
 }
 
-/// 477 T52 (T46's widening): an installed script run with a subcommand documented as writing the settings (`issue_watch.py
-/// install` registers its hooks in `~/.claude/settings.json`) is read as before, so its write stays a write; its read and post
-/// subcommands are run, not read.
+// 477 T52 (T46's widening): an installed script run with a subcommand documented as writing the settings (`issue_watch.py
+// install` registers its hooks in `~/.claude/settings.json`) is read as before, so its write stays a write; its read and post
+// subcommands are run, not read.
 #[test]
 fn an_installed_script_run_with_a_writing_subcommand_is_read() {
     let d = crate::tempdir::TempDir::new("guard-tree-t52");

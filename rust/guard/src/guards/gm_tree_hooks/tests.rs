@@ -1,4 +1,4 @@
-//! The decider on the suite's shapes (`tests/hooks/test-gm-tree-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes (`tests/hooks/test-gm-tree-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::json;
 
@@ -138,9 +138,9 @@ fn no_mention_of_the_tree_is_no_business_of_this_guard() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// 451 T295: a git command is left to the other guards however git is spelled - the walk now reads `/usr/bin/git` as git, and the
-/// exemption read the segment's first letters, so the path's spelling would have been refused where the bare one passes; a
-/// program whose name only ends in git is no git.
+// 451 T295: a git command is left to the other guards however git is spelled - the walk now reads `/usr/bin/git` as git, and the
+// exemption read the segment's first letters, so the path's spelling would have been refused where the bare one passes; a
+// program whose name only ends in git is no git.
 #[test]
 fn a_git_command_is_exempt_however_git_is_spelled() {
     for s in [
@@ -160,9 +160,9 @@ fn a_git_command_is_exempt_however_git_is_spelled() {
     ));
 }
 
-/// 463 T019 (FR-008): a tree's directory is a tree's in both layouts (`tree::classify`'s `TREE_DIRS`, 463 T005), so a write into a
-/// worktree under the main tree's `.worktrees/` is no write into the main working tree, as one under `.clones/` is none; the main
-/// tree's own files beside them stay held.
+// 463 T019 (FR-008): a tree's directory is a tree's in both layouts (`tree::classify`'s `TREE_DIRS`, 463 T005), so a write into a
+// worktree under the main tree's `.worktrees/` is no write into the main working tree, as one under `.clones/` is none; the main
+// tree's own files beside them stay held.
 #[test]
 fn a_write_in_a_tree_of_either_layout_is_no_main_tree_write() {
     let edit = |path: &str| run(&event("Edit", &json!({"file_path": path}), "/tmp"));

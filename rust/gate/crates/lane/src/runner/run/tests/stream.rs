@@ -1,30 +1,30 @@
-//! THE GATE READ AS IT RUNS (feature 468 T18; the GM 2026-12-01: "we have to wait for everything to be finished before beginning
-//! work fixing lint errors"): a red that one pass fixes, placed on a change of the set, owes the batch's one fix-up while the gate
-//! still runs - its `fixup` and `owed` lines written before the attempt's `run` line - and the attempt's end writes no second
-//! entry or wake; a red of another kind owes nothing early.
+// THE GATE READ AS IT RUNS (feature 468 T18; the GM 2026-12-01: "we have to wait for everything to be finished before beginning
+// work fixing lint errors"): a red that one pass fixes, placed on a change of the set, owes the batch's one fix-up while the gate
+// still runs - its `fixup` and `owed` lines written before the attempt's `run` line - and the attempt's end writes no second
+// entry or wake; a red of another kind owes nothing early.
 
 use super::super::fixup;
 use super::super::stream::{KNOB, WAKE_KNOB};
 use super::*;
 
-/// The landing's stand-in, put first in its recipe: where the common directory holds `stream-red` and the tree no `fixed.txt` (the
-/// file the fix-up adds), the red's Phase line written to the feature's event log as a check writes its own, then the gate goes on
-/// "running" - up to 10 s - until the lane's log holds a `fixup` line; `seen` says whether it did (`early`) or not (`late`); red.
+// The landing's stand-in, put first in its recipe: where the common directory holds `stream-red` and the tree no `fixed.txt` (the
+// file the fix-up adds), the red's Phase line written to the feature's event log as a check writes its own, then the gate goes on
+// "running" - up to 10 s - until the lane's log holds a `fixup` line; `seen` says whether it did (`early`) or not (`late`); red.
 const STREAM: &str = "land:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/stream-red\" ] && [ ! -f fixed.txt ]; then mkdir -p \"$$c/l7r-events\"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" \"$$c/stream-red\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; i=0; while [ $$i -lt 100 ] && ! grep -q '\"event\":\"fixup\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"event\":\"fixup\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen\"; else echo late > \"$$c/seen\"; fi; exit 1; fi\n";
 
-/// A red Phase line of `step` over the crate `lib` (`@T@` and `@TREE@` the stand-in's).
+// A red Phase line of `step` over the crate `lib` (`@T@` and `@TREE@` the stand-in's).
 fn phase(step: &str) -> String {
     phase_of("lib", step)
 }
 
-/// A red Phase line of `step` over the crate `dir`.
+// A red Phase line of `step` over the crate `dir`.
 fn phase_of(dir: &str, step: &str) -> String {
     format!(
         "{{\"ev\":\"Phase\",\"src\":\"rust\",\"step\":\"{step}\",\"t0\":\"@T@\",\"t1\":\"@T@\",\"code\":101,\"clone\":\"@TREE@\",\"crates\":[\"{dir}\"]}}\n"
     )
 }
 
-/// A world whose landing streams the red `phase`.
+// A world whose landing streams the red `phase`.
 fn streaming(tag: &str, phase: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -40,7 +40,7 @@ fn streaming(tag: &str, phase: &str) -> World {
     w
 }
 
-/// The lane's environment: the gate read every 0.1 s, each appended red's wake said at once (468 T37's hold at 0).
+// The lane's environment: the gate read every 0.1 s, each appended red's wake said at once (468 T37's hold at 0).
 fn fast(key: &str) -> Option<String> {
     match key {
         KNOB => Some("0.1".to_owned()),
@@ -49,8 +49,8 @@ fn fast(key: &str) -> Option<String> {
     }
 }
 
-/// A fake brief shell printing a fix-up's marker on `pool`, and a fake `claude` running `script`: their paths as the lane's
-/// environment names them.
+// A fake brief shell printing a fix-up's marker on `pool`, and a fake `claude` running `script`: their paths as the lane's
+// environment names them.
 fn brief_and_claude(w: &World, pool: &std::path::Path, script: &str) -> (String, String) {
     let shell = w.dir.path().join("shell");
     l7r_gate_core::write_executable(
@@ -145,10 +145,10 @@ fn a_test_red_owes_nothing_while_the_gate_runs_and_is_ejected_at_its_end_as_befo
     assert!(events.contains(&"eject".to_owned()), "{events:?}");
 }
 
-/// THE GATE READ AS IT RUNS IN THE LANE'S OWN MODE (468 T25, lane-71's review finding f110): a snapshot batch at `review-tier`
-/// `develop-to-main` gates first beside its owed tier review (`review::beside_if`) and, where no such gate stands, alone at the reply
-/// (`review::gated`) - neither by `make land` - so T18's reading never ran there. A world whose `make done` streams the red
-/// `phase` (the [`STREAM`] recipe, as the landing's), its `stream-red` written by the caller.
+// THE GATE READ AS IT RUNS IN THE LANE'S OWN MODE (468 T25, lane-71's review finding f110): a snapshot batch at `review-tier`
+// `develop-to-main` gates first beside its owed tier review (`review::beside_if`) and, where no such gate stands, alone at the reply
+// (`review::gated`) - neither by `make land` - so T18's reading never ran there. A world whose `make done` streams the red
+// `phase` (the [`STREAM`] recipe, as the landing's), its `stream-red` written by the caller.
 fn reviewed_streaming(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -161,7 +161,7 @@ fn reviewed_streaming(tag: &str) -> World {
     w
 }
 
-/// The reviewer's `reply` recorded for batch `id`, as `make tier-review DO=record` records it.
+// The reviewer's `reply` recorded for batch `id`, as `make tier-review DO=record` records it.
 fn record(w: &World, id: &str, reply: &str) {
     let file = w.dir.path().join(format!("reply-{id}.md"));
     std::fs::write(&file, reply).unwrap();
@@ -174,12 +174,12 @@ fn record(w: &World, id: &str, reply: &str) {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
-/// The fix-up builder's one commit on batch `id`'s ref, adding `fixed.txt`: its sha.
+// The fix-up builder's one commit on batch `id`'s ref, adding `fixed.txt`: its sha.
 fn fix_up(w: &World, id: &str) -> String {
     fix_up_in(w, id, "fixed.txt")
 }
 
-/// The fix-up builder's one commit on batch `id`'s ref, adding `file`: its sha.
+// The fix-up builder's one commit on batch `id`'s ref, adding `file`: its sha.
 fn fix_up_in(w: &World, id: &str, file: &str) -> String {
     let name = format!("{}{id}", fixup::REF);
     let tree = w.dir.path().join(format!("fix-{id}-{file}"));
@@ -284,19 +284,19 @@ fn a_lint_red_in_the_gate_a_red_review_runs_alone_owes_the_fix_up_with_the_findi
     assert_eq!(step(&l), Ok(false));
 }
 
-/// THE LATER REDS OF THE SAME ATTEMPT (468 T20, T30): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - the common
-/// directory's `stream-out` printed as the gate's output (a cover step's line), then, where `stream-wait` stands, the gate goes on
-/// until the lane's log holds an `appended` wake (`seen2` early or late).
+// THE LATER REDS OF THE SAME ATTEMPT (468 T20, T30): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - the common
+// directory's `stream-out` printed as the gate's output (a cover step's line), then, where `stream-wait` stands, the gate goes on
+// until the lane's log holds an `appended` wake (`seen2` early or late).
 const LATER: &str = "if [ -f \"$$c/stream-out\" ]; then cat \"$$c/stream-out\"; if [ -f \"$$c/stream-wait\" ]; then i=0; while [ $$i -lt 100 ] && ! grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen2\"; else echo late > \"$$c/seen2\"; fi; fi; fi;";
 
-/// [`STREAM`]'s recipe body (after `land:`) with [`LATER`] before its red's `exit 1`.
+// [`STREAM`]'s recipe body (after `land:`) with [`LATER`] before its red's `exit 1`.
 fn with_later() -> String {
     let body = &STREAM["land:\n".len()..];
     let (head, tail) = body.rsplit_once(" exit 1; fi\n").unwrap();
     format!("{head} {LATER} exit 1; fi\n{tail}")
 }
 
-/// The cover step's line for `lib/a.txt`, as `rustc.rs`'s `cover_ran` prints it.
+// The cover step's line for `lib/a.txt`, as `rustc.rs`'s `cover_ran` prints it.
 const COVER: &str = "lib/a.txt - lines no test reaches: 3\n";
 
 fn seen2(w: &World) -> String {
@@ -305,7 +305,7 @@ fn seen2(w: &World) -> String {
         .unwrap_or_default()
 }
 
-/// A world whose landing (`target` `land`) or gate (`done`) streams a lint red first and its later reds after the fix-up is owed.
+// A world whose landing (`target` `land`) or gate (`done`) streams a lint red first and its later reds after the fix-up is owed.
 fn streaming_later(tag: &str, target: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -379,13 +379,13 @@ fn a_red_written_as_the_gate_ends_is_appended_by_the_reading_at_its_end_once() {
     );
 }
 
-/// ONE WAKE FOR REDS THAT COME TOGETHER (468 T37): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - each line of
-/// the common directory's `stream-more` (a Phase line) written to the event log 0.3 s after the one before, then the gate goes on
-/// until the lane's log holds an `appended` wake (`seen2` early or late).
+// ONE WAKE FOR REDS THAT COME TOGETHER (468 T37): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - each line of
+// the common directory's `stream-more` (a Phase line) written to the event log 0.3 s after the one before, then the gate goes on
+// until the lane's log holds an `appended` wake (`seen2` early or late).
 const MORE: &str = "if [ -f \"$$c/stream-more\" ]; then n=0; while IFS= read -r x; do sleep 0.3; if [ -f \"$$c/stream-apart\" ]; then i=0; while [ $$i -lt 100 ] && [ $$(grep -c '\"appended\"' \"$$c/l7r-lane/lane.jsonl\") -lt $$n ]; do sleep 0.1; i=$$((i+1)); done; fi; n=$$((n+1)); now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; echo \"$$x\" | sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; done < \"$$c/stream-more\"; i=0; while [ $$i -lt 100 ] && ! grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen2\"; else echo late > \"$$c/seen2\"; fi; fi;";
 
-/// A world of four crates - `a` building on `lib`, `b` on `a`, `z` on none - whose landing streams `lib`'s lint red first and then
-/// `more`, one Phase line each 0.3 s (with `stream-apart` in the common directory, each once the lines before it have each woken).
+// A world of four crates - `a` building on `lib`, `b` on `a`, `z` on none - whose landing streams `lib`'s lint red first and then
+// `more`, one Phase line each 0.3 s (with `stream-apart` in the common directory, each once the lines before it have each woken).
 fn streaming_more(tag: &str, more: &[String]) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -421,7 +421,7 @@ fn streaming_more(tag: &str, more: &[String]) -> World {
     w
 }
 
-/// The lane's environment: the gate read every 0.1 s, an appended red's wake held 1.5 s for another to join it.
+// The lane's environment: the gate read every 0.1 s, an appended red's wake held 1.5 s for another to join it.
 fn holding(key: &str) -> Option<String> {
     match key {
         KNOB => Some("0.1".to_owned()),
@@ -430,7 +430,7 @@ fn holding(key: &str) -> Option<String> {
     }
 }
 
-/// The lane's `owed` lines that appended reds.
+// The lane's `owed` lines that appended reds.
 fn wakes(w: &World) -> Vec<Value> {
     w.lane()
         .into_iter()
@@ -494,7 +494,7 @@ fn reds_farther_apart_than_the_hold_wake_once_each_and_a_red_crate_on_no_shared_
         .contains("likely one root"));
 }
 
-/// A red `make static` step's line (468 T29, `scripts/gates/static-run.sh`): its kept log `log`, its first findings none.
+// A red `make static` step's line (468 T29, `scripts/gates/static-run.sh`): its kept log `log`, its first findings none.
 fn static_step(name: &str, log: &str) -> String {
     format!(
         "{{\"ev\":\"Phase\",\"src\":\"static\",\"step\":\"static\",\"name\":\"{name}\",\"t0\":\"@T@\",\"t1\":\"@T@\",\"code\":1,\"clone\":\"@TREE@\",\"log\":\"{log}\"}}\n"
@@ -553,7 +553,7 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
     );
 }
 
-/// The pool log's `done` line of the fix-up's hand-in of `sha`, answering repair `r1` (`Found::fixed`).
+// The pool log's `done` line of the fix-up's hand-in of `sha`, answering repair `r1` (`Found::fixed`).
 fn handed(w: &World, sha: &str) {
     let line = json!({"utc": "2026-12-01T00:00:01Z", "event": "done", "repair_of": "r1", "detail": "461 T01", "commit": sha});
     let log = w.common.join(l7r_shared::builder_queue::LOG);
@@ -621,9 +621,9 @@ fn a_red_reply_after_the_fix_up_s_commit_arrived_is_appended_and_owed_again_on_t
     );
 }
 
-/// 468 T40 on a start's resume, and a squash that cannot be made (lane-74's fix-up r118): the red reply after the fix-up's commit is
-/// owed again by the resume as by the step, which then passes the batch by; a second commit whose batch as carried names no commit
-/// is refused, the batch left open.
+// 468 T40 on a start's resume, and a squash that cannot be made (lane-74's fix-up r118): the red reply after the fix-up's commit is
+// owed again by the resume as by the step, which then passes the batch by; a second commit whose batch as carried names no commit
+// is refused, the batch left open.
 #[test]
 fn a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused() {
     let w = reviewed_streaming("lane-stream-late-resume");
@@ -670,9 +670,9 @@ fn a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused() {
     );
 }
 
-/// The batch of a late red reply (468 T40) whose lane log reads as nothing once `settle` has written to it: a byte no UTF-8 holds
-/// put on the log's end, so `lane_log::lines_of`'s read fails and gives no line, as a log it cannot read does. Its lane, the batch
-/// before `settle`, the log's length then and the log's path.
+// The batch of a late red reply (468 T40) whose lane log reads as nothing once `settle` has written to it: a byte no UTF-8 holds
+// put on the log's end, so `lane_log::lines_of`'s read fails and gives no line, as a log it cannot read does. Its lane, the batch
+// before `settle`, the log's length then and the log's path.
 fn unreadable_after_settle(tag: &str) -> (World, Batch, usize, std::path::PathBuf) {
     let w = reviewed_streaming(tag);
     std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
@@ -699,7 +699,7 @@ fn unreadable_after_settle(tag: &str) -> (World, Batch, usize, std::path::PathBu
     (w, b, before, file)
 }
 
-/// The log read again with the unreadable byte taken out: the lines `settle` and anything after it wrote.
+// The log read again with the unreadable byte taken out: the lines `settle` and anything after it wrote.
 fn after_settle(w: &World, file: &std::path::Path, before: usize) -> Vec<Value> {
     let bytes: Vec<u8> = std::fs::read(file)
         .unwrap()
@@ -710,9 +710,9 @@ fn after_settle(w: &World, file: &std::path::Path, before: usize) -> Vec<Value> 
     w.lane()[before..].to_vec()
 }
 
-/// lane-77's tier review finding f125: where the batch cannot be read again after `settle` owed its fix-up again, a resume STOPS -
-/// it never runs the attempt from the batch as it was before `settle`, which lacks the re-owed line and reads the first fix-up
-/// commit as arrived.
+// lane-77's tier review finding f125: where the batch cannot be read again after `settle` owed its fix-up again, a resume STOPS -
+// it never runs the attempt from the batch as it was before `settle`, which lacks the re-owed line and reads the first fix-up
+// commit as arrived.
 #[test]
 fn a_resume_whose_log_reads_as_nothing_after_settle_stops_and_runs_no_attempt() {
     let (w, b, before, file) = unreadable_after_settle("lane-stream-late-unread-resume");
@@ -729,7 +729,7 @@ fn a_resume_whose_log_reads_as_nothing_after_settle_stops_and_runs_no_attempt() 
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
 }
 
-/// f125 on the step's poll: the batch unread after `settle` owed its fix-up again is passed by, nothing taken or run.
+// f125 on the step's poll: the batch unread after `settle` owed its fix-up again is passed by, nothing taken or run.
 #[test]
 fn a_poll_whose_log_reads_as_nothing_after_settle_stops_and_takes_nothing() {
     let (w, b, before, file) = unreadable_after_settle("lane-stream-late-unread-poll");
@@ -750,10 +750,10 @@ mod head;
 mod reply;
 mod unbriefed;
 
-/// 468 T87, T227: at the knob's `runner` the fix-up owed while the gate runs wakes no session - and since 468 T227 its builder
-/// is started at that early red, its lint head start made in a tree of its own (`fixup::head::beside`), not held for the gate's end:
-/// the attempt's end makes no second head start and writes no second owed line (468 T220: the wait to the builder's launch held
-/// 66.1 of 426.6 fix-up minutes on 2026-12-05).
+// 468 T87, T227: at the knob's `runner` the fix-up owed while the gate runs wakes no session - and since 468 T227 its builder
+// is started at that early red, its lint head start made in a tree of its own (`fixup::head::beside`), not held for the gate's end:
+// the attempt's end makes no second head start and writes no second owed line (468 T220: the wait to the builder's launch held
+// 66.1 of 426.6 fix-up minutes on 2026-12-05).
 #[test]
 fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_still_runs() {
     let w = streaming("lane-stream-runner", &phase("lint"));
@@ -807,7 +807,7 @@ fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_st
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
 }
 
-/// 468 T87: a wake for reds appended before the runner's builder starts is held for its one brief; once it started, said as before.
+// 468 T87: a wake for reds appended before the runner's builder starts is held for its one brief; once it started, said as before.
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_starts() {
     let w = world("lane-stream-runner-appended");
@@ -856,10 +856,10 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
     assert_eq!(last["appended"], json!(added));
 }
 
-/// 468 T228 (468 T100's restart retired): reds appended to the repair while the runner's builder is at work RIDE its line - no
-/// builder stopped, none started, no session woken - and its hand-in names them (the land crate's `hand_in/fixup/later.rs` refuses
-/// a hand-in that leaves them), so the one fix-up still mends them; on 2026-12-05 the restart threw away 10.5 builder minutes in 6
-/// stops (`docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md`).
+// 468 T228 (468 T100's restart retired): reds appended to the repair while the runner's builder is at work RIDE its line - no
+// builder stopped, none started, no session woken - and its hand-in names them (the land crate's `hand_in/fixup/later.rs` refuses
+// a hand-in that leaves them), so the one fix-up still mends them; on 2026-12-05 the restart threw away 10.5 builder minutes in 6
+// stops (`docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md`).
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name() {
     let w = world("lane-stream-runner-restart");

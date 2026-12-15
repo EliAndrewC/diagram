@@ -1,4 +1,4 @@
-//! The door's command lines: every form `usage_log.py` and `hm_escape.py reason-ok` took, and every refusal argparse made.
+// The door's command lines: every form `usage_log.py` and `hm_escape.py reason-ok` took, and every refusal argparse made.
 
 use std::path::Path;
 
@@ -154,7 +154,7 @@ fn goals_are_each_recorded_ran_and_none_is_nothing() {
     assert_eq!(goals_cli(&words(&["x"]), &nowhere).code, 0);
 }
 
-/// A stdin whose every read fails.
+// A stdin whose every read fails.
 struct Broken;
 
 impl std::io::Read for Broken {

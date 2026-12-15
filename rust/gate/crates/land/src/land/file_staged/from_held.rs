@@ -1,5 +1,5 @@
-//! The clone's commit filed from a held tree (`l7r-gate land --file-onto-staging <sha>`, 464 T130), moved out of `file_staged.rs`
-//! at the 1,000-line bar (main repair r477).
+// The clone's commit filed from a held tree (`l7r-gate land --file-onto-staging <sha>`, 464 T130), moved out of `file_staged.rs`
+// at the 1,000-line bar (main repair r477).
 
 use std::path::Path;
 
@@ -11,17 +11,17 @@ use super::super::take_main::common_dir;
 use super::super::unfinished::{git, lines, refusals_sparing};
 use super::{filed, kept_ref, must, refused, said};
 
-/// THE CLONE'S COMMIT FILED FROM A HELD TREE (464 T130; the task line: "the sync files its own merge onto `staging`, or builder-brief
-/// does so itself before handing out"): `l7r-gate land --file-onto-staging <sha>`, run by a `develop` handout in the tree it holds,
-/// clean, right after it takes main (`builder_tree/base.rs`). Under the staged tiers the prompt hook's `sync-in` merges `origin/main`
-/// into the clone as a commit `staging` lacks, and every `make builder-brief` then refused until `make file-staged` was run by hand
-/// (2026-11-30, three times). The handout refuses only for the clone's OWN commits (`builder_tree/settled.rs`); a clone ahead of
-/// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or a merge
-/// by the taking of main's rules - in the held tree, never the clone's: the clone's HEAD is not touched (a filing in the clone checks
-/// out and, on a stop, resets) unless a directory was held back, when the clone, or the tree filing its own HEAD, is moved beside
-/// the new tip by a plain checkout, its uncommitted work carried ([`kept_ref::beside`], 477 T44). The clone's HEAD is filed merged
-/// with its kept ref, as `make file-staged` files it ([`kept_ref::of_clone`], 477 T394). Refused (2), nothing done, off `staged`, in
-/// a tree not clean, with no `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
+// THE CLONE'S COMMIT FILED FROM A HELD TREE (464 T130; the task line: "the sync files its own merge onto `staging`, or builder-brief
+// does so itself before handing out"): `l7r-gate land --file-onto-staging <sha>`, run by a `develop` handout in the tree it holds,
+// clean, right after it takes main (`builder_tree/base.rs`). Under the staged tiers the prompt hook's `sync-in` merges `origin/main`
+// into the clone as a commit `staging` lacks, and every `make builder-brief` then refused until `make file-staged` was run by hand
+// (2026-11-30, three times). The handout refuses only for the clone's OWN commits (`builder_tree/settled.rs`); a clone ahead of
+// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or a merge
+// by the taking of main's rules - in the held tree, never the clone's: the clone's HEAD is not touched (a filing in the clone checks
+// out and, on a stop, resets) unless a directory was held back, when the clone, or the tree filing its own HEAD, is moved beside
+// the new tip by a plain checkout, its uncommitted work carried ([`kept_ref::beside`], 477 T44). The clone's HEAD is filed merged
+// with its kept ref, as `make file-staged` files it ([`kept_ref::of_clone`], 477 T394). Refused (2), nothing done, off `staged`, in
+// a tree not clean, with no `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
 #[must_use]
 pub fn file_from(tree: &Path, sha: &str) -> Reply {
     match from(tree, sha) {

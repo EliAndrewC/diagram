@@ -1,7 +1,7 @@
-//! 477 T542, RED FIRST: a coordinator's kept filing at `staged` - its box and plan stub - committed alone on the tree's HEAD, beside
-//! another writer's uncommitted draft of the same plan.md, and filed onto `staging` by `land --file-staged` with `COMMITTED=1`. Old
-//! code: `make task-add` left both uncommitted, and a later `make file-staged` committed tasks.md but left the plan.md holding a
-//! draft, so the stub reached `staging` after its builder's section, beside it.
+// 477 T542, RED FIRST: a coordinator's kept filing at `staged` - its box and plan stub - committed alone on the tree's HEAD, beside
+// another writer's uncommitted draft of the same plan.md, and filed onto `staging` by `land --file-staged` with `COMMITTED=1`. Old
+// code: `make task-add` left both uncommitted, and a later `make file-staged` committed tasks.md but left the plan.md holding a
+// draft, so the stub reached `staging` after its builder's section, beside it.
 
 use std::path::{Path, PathBuf};
 
@@ -11,8 +11,8 @@ use l7r_gate_task::task_add::wrote::Wrote;
 
 const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
 
-/// A repository holding feature 461's tasks.md and plan.md, committed; a draft line of another writer appended to plan.md,
-/// uncommitted; then the filing's box and stub written, and what it wrote. A stand-in gate binary exiting `code` beside it.
+// A repository holding feature 461's tasks.md and plan.md, committed; a draft line of another writer appended to plan.md,
+// uncommitted; then the filing's box and stub written, and what it wrote. A stand-in gate binary exiting `code` beside it.
 fn world(tag: &str, code: i32) -> (l7r_shared::tempdir::TempDir, Wrote, PathBuf) {
     let dir = repo(tag);
     put(
@@ -99,8 +99,8 @@ fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() 
     );
 }
 
-/// Off `staged` (or out of the coordinator's tree), a refused filing, and a kept one that wrote nothing: as they stand, nothing
-/// committed or run.
+// Off `staged` (or out of the coordinator's tree), a refused filing, and a kept one that wrote nothing: as they stand, nothing
+// committed or run.
 #[test]
 fn a_filing_off_staged_refused_or_writing_nothing_is_left_as_it_stands() {
     let (dir, wrote, gate) = world("at-once-off", 0);
@@ -120,8 +120,8 @@ fn a_filing_off_staged_refused_or_writing_nothing_is_left_as_it_stands() {
     assert!(!dir.join("gate.log").exists());
 }
 
-/// A text no longer in its file commits nothing and names `make file-staged`; a door that refuses, or a gate that cannot start,
-/// names `make file-staged COMMITTED=1`.
+// A text no longer in its file commits nothing and names `make file-staged`; a door that refuses, or a gate that cannot start,
+// names `make file-staged COMMITTED=1`.
 #[test]
 fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
     let (dir, mut wrote, gate) = world("at-once-gone", 0);
@@ -152,7 +152,7 @@ fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
     assert!(said.stderr.contains("could not run"), "{}", said.stderr);
 }
 
-/// The command's own entry: a filing refused (no feature named) comes back as the task crate says it.
+// The command's own entry: a filing refused (no feature named) comes back as the task crate says it.
 #[test]
 fn the_entry_answers_a_refused_filing_as_it_stands() {
     let dir = repo("at-once-entry");
@@ -160,8 +160,8 @@ fn the_entry_answers_a_refused_filing_as_it_stands() {
     assert_eq!(said.code, 2, "{}", said.stdout);
 }
 
-/// A filing whose only write is its archive step's move (484 T62), its reply naming no id: the moved record committed alone, its
-/// subject "a task".
+// A filing whose only write is its archive step's move (484 T62), its reply naming no id: the moved record committed alone, its
+// subject "a task".
 #[test]
 fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     let (dir, _, gate) = world("at-once-moved", 0);
@@ -191,9 +191,9 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     );
 }
 
-/// 477 T575, RED FIRST: a filing whose roll-over (`Series::write_room`) staged plan.md before the stub went in - T569, T59 and T574
-/// on 2026-12-15 - leaves the index at the commit it made, not at the rolled text without the stub, which held the next
-/// `make file-staged` as unfinished work in the clone until `git restore --staged`.
+// 477 T575, RED FIRST: a filing whose roll-over (`Series::write_room`) staged plan.md before the stub went in - T569, T59 and T574
+// on 2026-12-15 - leaves the index at the commit it made, not at the rolled text without the stub, which held the next
+// `make file-staged` as unfinished work in the clone until `git restore --staged`.
 #[test]
 fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     let dir = repo("at-once-rolled");

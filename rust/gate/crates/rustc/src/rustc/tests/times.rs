@@ -1,11 +1,11 @@
-//! `make test-times` (feature 449 T169): each test of a crate timed alone by T99's method, over a fake cargo and a stand-in test binary.
+// `make test-times` (feature 449 T169): each test of a crate timed alone by T99's method, over a fake cargo and a stand-in test binary.
 
 use std::collections::BTreeSet;
 
 use super::*;
 use crate::rustc::times::{test_times, BAR, CALIBRATE, END_TO_END};
 
-/// A fake cargo whose `--no-run` build names one test binary, `<target>/a-lib`, and fails for a crate whose manifest says `broken`.
+// A fake cargo whose `--no-run` build names one test binary, `<target>/a-lib`, and fails for a crate whose manifest says `broken`.
 const ONE_BINARY: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done
 case "$1 $2" in
   "test --no-run") if grep -q broken "$m"; then echo 'error: could not compile' >&2; exit 101; fi
@@ -13,7 +13,7 @@ case "$1 $2" in
 esac
 exit 0"#;
 
-/// The stand-in binary: three tests and a benchmark listed; a run notes its test and its TMPDIR, and `m::broken` fails.
+// The stand-in binary: three tests and a benchmark listed; a run notes its test and its TMPDIR, and `m::broken` fails.
 const BINARY: &str = r#"#!/bin/sh
 d="${0%/*}"
 if [ "$1" = --list ]; then printf 'm::fast: test\nm::whole_run: test\nm::broken: test\nbench_it: benchmark\n'; exit 0; fi
@@ -121,8 +121,8 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
     assert_eq!(named.code, 1);
 }
 
-/// On the tmpfs (462 T565), each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a
-/// test well under the bar stays under it.
+// On the tmpfs (462 T565), each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a
+// test well under the bar stays under it.
 #[test]
 fn on_the_tmpfs_the_wrap_s_own_cost_is_said_and_taken_off_each_time() {
     let (_root, world) = timed_world();

@@ -1,6 +1,6 @@
-//! What the session's transcript says (`hm_approval.gm_messages`): every message the GM wrote - typed prompts, the messages he sent
-//! while the session worked (`queued_command` attachments), and his answers to `AskUserQuestion` - each with its curly quotes made
-//! straight and its whitespace collapsed (`norm`).
+// What the session's transcript says (`hm_approval.gm_messages`): every message the GM wrote - typed prompts, the messages he sent
+// while the session worked (`queued_command` attachments), and his answers to `AskUserQuestion` - each with its curly quotes made
+// straight and its whitespace collapsed (`norm`).
 
 pub mod backward;
 pub mod grown; // GUARD_EDIT_OK: 477 T373 - a slow guard: a transcript's facts kept by its growth
@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-/// The harness's words for an answered question, when the result carries no `answers`.
+// The harness's words for an answered question, when the result carries no `answers`.
 static ANSWERED: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(
         r"^\s*(?:Your questions have been answered|User has answered your questions)\b",
@@ -19,7 +19,7 @@ static ANSWERED: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-/// `text` with curly quotes straightened and its whitespace collapsed to single spaces (`norm`).
+// `text` with curly quotes straightened and its whitespace collapsed to single spaces (`norm`).
 #[must_use]
 pub fn norm(text: &str) -> String {
     let straight: String = text
@@ -48,7 +48,7 @@ fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-/// A `user` record the GM typed, not one the harness or an SDK caller wrote (`_typed`).
+// A `user` record the GM typed, not one the harness or an SDK caller wrote (`_typed`).
 fn typed(rec: &Value) -> bool {
     if ["isMeta", "isSidechain", "isCompactSummary"]
         .iter()
@@ -63,7 +63,7 @@ fn typed(rec: &Value) -> bool {
     !s(rec, "entrypoint").starts_with("sdk")
 }
 
-/// The text of a tool result's content: a string, or its parts' `text` joined by spaces.
+// The text of a tool result's content: a string, or its parts' `text` joined by spaces.
 fn result_text(body: Option<&Value>) -> String {
     match body {
         Some(Value::String(t)) => t.clone(),
@@ -77,7 +77,7 @@ fn result_text(body: Option<&Value>) -> String {
     }
 }
 
-/// A queued message the GM sent while the session worked, or None.
+// A queued message the GM sent while the session worked, or None.
 fn queued(rec: &Value) -> Option<String> {
     let att = rec.get("attachment")?;
     let human = att.get("origin").is_some_and(|o| s(o, "kind") == "human");
@@ -85,7 +85,7 @@ fn queued(rec: &Value) -> Option<String> {
         .then(|| att.get("prompt").and_then(Value::as_str).map(str::to_owned))?
 }
 
-/// The answers a `user` record carries to the questions `asked`.
+// The answers a `user` record carries to the questions `asked`.
 fn answers(rec: &Value, content: &[Value], asked: &HashSet<String>) -> Vec<String> {
     let result = rec.get("toolUseResult");
     content
@@ -100,7 +100,7 @@ fn answers(rec: &Value, content: &[Value], asked: &HashSet<String>) -> Vec<Strin
         .collect()
 }
 
-/// Every message the GM wrote in the transcript `text` (JSON lines), in order and normalized.
+// Every message the GM wrote in the transcript `text` (JSON lines), in order and normalized.
 #[must_use]
 pub fn gm_messages(text: &str) -> Vec<String> {
     let mut out = Vec::new();

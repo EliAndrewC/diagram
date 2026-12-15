@@ -1,5 +1,5 @@
-//! The reviews' shared fixtures - a scratch git repository with the tools the port asks by command stubbed (the gate wrapper, the
-//! finished-run probe, the bundle runner) - and the module root's own tests.
+// The reviews' shared fixtures - a scratch git repository with the tools the port asks by command stubbed (the gate wrapper, the
+// finished-run probe, the bundle runner) - and the module root's own tests.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -8,14 +8,14 @@ use serde_json::json;
 
 use super::*;
 
-/// A fresh directory for one test.
+// A fresh directory for one test.
 pub(super) fn dir(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     let d = l7r_shared::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
     d.hold(root)
 }
 
-/// `sh -c cmd` in `root`, which must succeed.
+// `sh -c cmd` in `root`, which must succeed.
 pub(super) fn sh(root: &Path, cmd: &str) {
     let o = Command::new("sh")
         .arg("-c")
@@ -27,15 +27,15 @@ pub(super) fn sh(root: &Path, cmd: &str) {
     assert!(o.status.success(), "{cmd}: {said}");
 }
 
-/// Write `text` to `root/rel`, its directories made.
+// Write `text` to `root/rel`, its directories made.
 pub(super) fn put(root: &Path, rel: &str, text: &str) {
     let p = root.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
     std::fs::write(p, text).unwrap();
 }
 
-/// `git <args>` in `root`, which must succeed: started directly, not through `sh` (feature 449 T167, FR-008 - a shell's start is a
-/// third of a commit's cost here, and the crate's slowest tests are their git calls).
+// `git <args>` in `root`, which must succeed: started directly, not through `sh` (feature 449 T167, FR-008 - a shell's start is a
+// third of a commit's cost here, and the crate's slowest tests are their git calls).
 fn git_ok(root: &Path, args: &[&str]) {
     let o = Command::new("git")
         .args(args)
@@ -46,22 +46,22 @@ fn git_ok(root: &Path, args: &[&str]) {
     assert!(o.status.success(), "git {args:?}: {said}");
 }
 
-/// A linked worktree of `root` at its HEAD, `<root>/linked`, as a builder's pool tree is one of the clone (451 T442).
+// A linked worktree of `root` at its HEAD, `<root>/linked`, as a builder's pool tree is one of the clone (451 T442).
 pub(super) fn linked(root: &Path) -> PathBuf {
     let wt = root.join("linked");
     git_ok(root, &["worktree", "add", "-q", "--detach", "linked"]);
     wt
 }
 
-/// Commit everything in `root`.
+// Commit everything in `root`.
 pub(super) fn commit(root: &Path, msg: &str) {
     git_ok(root, &["add", "-A"]);
     git_ok(root, &["commit", "-q", "--allow-empty", "-m", msg]);
 }
 
-/// The stubs of what the port asks by command (a feature's state is asked in process since feature 449 T118): the gate wrapper (`stamp --fresh` green while `.git/green` exists; `check spec-lint --figure-pattern` a figure with `s` or
-/// `px`), the finished-run probe (`.git/live`'s lines; exit 1 with no output while `.git/probe-dead` exists, as the real one fails open with no guard binary, 474 T02) and the engine key. (The generation cache is asked in process since feature 449
-/// T221, where `scripts/bundle_door.py`'s `is_current` was stubbed here.)
+// The stubs of what the port asks by command (a feature's state is asked in process since feature 449 T118): the gate wrapper (`stamp --fresh` green while `.git/green` exists; `check spec-lint --figure-pattern` a figure with `s` or
+// `px`), the finished-run probe (`.git/live`'s lines; exit 1 with no output while `.git/probe-dead` exists, as the real one fails open with no guard binary, 474 T02) and the engine key. (The generation cache is asked in process since feature 449
+// T221, where `scripts/bundle_door.py`'s `is_current` was stubbed here.)
 pub(super) fn tools(root: &Path) {
     // written by `install`, another process, never by this one: a script this process writes while another test thread forks is
     // held open by that child until its exec, and running it then fails `Text file busy`, which `gate_state` reads as a red gate
@@ -83,9 +83,9 @@ pub(super) fn tools(root: &Path) {
     );
 }
 
-/// A repository with one commit, `origin/main` at it, and the stubbed tools (untracked): two git calls, the identity written into the
-/// repository's config and `origin/main` written as its ref file in process (feature 449 T167, FR-008: the shell and the three other
-/// git calls were six of the eight starts every test of the crate paid for its repository).
+// A repository with one commit, `origin/main` at it, and the stubbed tools (untracked): two git calls, the identity written into the
+// repository's config and `origin/main` written as its ref file in process (feature 449 T167, FR-008: the shell and the three other
+// git calls were six of the eight starts every test of the crate paid for its repository).
 pub(super) fn repo(name: &str) -> l7r_shared::tempdir::Held<PathBuf> {
     let d = dir(name);
     git_ok(&d, &["init", "-q"]);
@@ -110,9 +110,9 @@ pub(super) fn repo(name: &str) -> l7r_shared::tempdir::Held<PathBuf> {
     d
 }
 
-/// A map folder: its manifest with these ink classes; in the live pool its spec too, which makes it a hamlet to the pool walk (feature
-/// 449 T220; a legacy folder with its manifest alone is a frozen exhibit; its `.gen.py` left with T221). A live hamlet's elements are
-/// its Rust drawing's since 449 T230: `drawn` draws one.
+// A map folder: its manifest with these ink classes; in the live pool its spec too, which makes it a hamlet to the pool walk (feature
+// 449 T220; a legacy folder with its manifest alone is a frozen exhibit; its `.gen.py` left with T221). A live hamlet's elements are
+// its Rust drawing's since 449 T230: `drawn` draws one.
 pub(super) fn map(root: &Path, tree: &str, name: &str, classes: &[&str]) {
     if tree == "pool" {
         put(
@@ -136,19 +136,19 @@ fn census(classes: &[&str]) -> String {
     json!({"ink_classes": census}).to_string()
 }
 
-/// A live hamlet with its tracked manifest and the Rust driver's current drawing, both holding these classes (449 T230).
+// A live hamlet with its tracked manifest and the Rust driver's current drawing, both holding these classes (449 T230).
 pub(super) fn hamlet(root: &Path, name: &str, classes: &[&str]) {
     map(root, "pool", name, classes);
     drawn(root, name, classes);
 }
 
-/// The Rust driver's drawing of the live hamlet `name` as the generation cache publishes it (449 T230): its `.driver.json` holding these
-/// classes as its ink census, the entry's meta naming it and the stand-in engine the stub launcher names, so the drawing is current.
+// The Rust driver's drawing of the live hamlet `name` as the generation cache publishes it (449 T230): its `.driver.json` holding these
+// classes as its ink census, the entry's meta naming it and the stand-in engine the stub launcher names, so the drawing is current.
 pub(super) fn drawn(root: &Path, name: &str, classes: &[&str]) {
     drawn_as(root, name, &census(classes));
 }
 
-/// The driver's current drawing of `name` with this record (`drawn`'s, its text given).
+// The driver's current drawing of `name` with this record (`drawn`'s, its text given).
 pub(super) fn drawn_as(root: &Path, name: &str, record: &str) {
     put(
         root,
@@ -165,8 +165,8 @@ pub(super) fn drawn_as(root: &Path, name: &str, record: &str) {
     );
 }
 
-/// A generated compound, drawn and current (449 T231): its program, its `.svg` tagging these kinds and the cache entry the Mode A
-/// engine's stand-in names, as `drawn` does for a hamlet.
+// A generated compound, drawn and current (449 T231): its program, its `.svg` tagging these kinds and the cache entry the Mode A
+// engine's stand-in names, as `drawn` does for a hamlet.
 pub(super) fn compound(root: &Path, name: &str, kinds: &[&str]) {
     sheet(root, "pool", name, kinds);
     put(
@@ -177,14 +177,14 @@ pub(super) fn compound(root: &Path, name: &str, kinds: &[&str]) {
     entry(root, "compounds", name, "mode-a", ".compound.json", ".svg");
 }
 
-/// Generated compound `name` drawn again as `svg`, and current (449 T377: a change the code cannot tell is judged on the drawn marks).
+// Generated compound `name` drawn again as `svg`, and current (449 T377: a change the code cannot tell is judged on the drawn marks).
 pub(super) fn redraw(root: &Path, name: &str, svg: &str) {
     put(root, &format!("pool/compounds/{name}/{name}.svg"), svg);
     entry(root, "compounds", name, "mode-a", ".compound.json", ".svg");
 }
 
-/// The generation cache's entry for `pool/<tier>/<name>`, drawn by `engine` (the stand-in the stub launcher names) from its spec, with
-/// its one artifact, so the drawing is served as current.
+// The generation cache's entry for `pool/<tier>/<name>`, drawn by `engine` (the stand-in the stub launcher names) from its spec, with
+// its one artifact, so the drawing is served as current.
 fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact: &str) {
     use l7r_gate_pool::cache::{engine as eng, entry, stat, table, DIR, ENTRIES, TABLE};
     use std::os::unix::fs::MetadataExt as _;
@@ -220,8 +220,8 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
     std::fs::write(root.join(DIR).join(TABLE), format!("{}\n", table::HEADER)).unwrap();
 }
 
-/// A Mode A sheet: its SVG tagging these kinds, in a tier the building types declaration declares (the pool walk tells a hand sheet by
-/// it, feature 449 T220).
+// A Mode A sheet: its SVG tagging these kinds, in a tier the building types declaration declares (the pool walk tells a hand sheet by
+// it, feature 449 T220).
 pub(super) fn sheet(root: &Path, tree: &str, name: &str, kinds: &[&str]) {
     put(
         root,
@@ -239,7 +239,7 @@ pub(super) fn sheet(root: &Path, tree: &str, name: &str, kinds: &[&str]) {
     );
 }
 
-/// The feature `.specify/feature.json` names, with a spec and these tasks.
+// The feature `.specify/feature.json` names, with a spec and these tasks.
 pub(super) fn feature(root: &Path, name: &str, tasks: &str) {
     put(
         root,
@@ -254,7 +254,7 @@ pub(super) fn feature(root: &Path, name: &str, tasks: &str) {
     );
 }
 
-/// The clone's started task (`make task-start F=<feature> T=<task>`): its mark in the git common directory, as `task_start.rs` writes it.
+// The clone's started task (`make task-start F=<feature> T=<task>`): its mark in the git common directory, as `task_start.rs` writes it.
 pub(super) fn started(root: &Path, feature: &str, task: &str) {
     // the tree's own mark, as `make task-start` writes it, and its only one (476 T47: the legacy `.git/active-task` is the session
     // clone's mark of its main worktree, which the develop branch layout's checkout is not)
@@ -268,7 +268,7 @@ pub(super) fn started(root: &Path, feature: &str, task: &str) {
     .unwrap();
 }
 
-/// No task started in `root`: every mark gone.
+// No task started in `root`: every mark gone.
 pub(super) fn unstarted(root: &Path) {
     let marks = root.join(".git").join(l7r_shared::speckit::marks::DIR);
     if marks.exists() {
@@ -276,7 +276,7 @@ pub(super) fn unstarted(root: &Path) {
     }
 }
 
-/// The feature's event log: one event a row, `(seconds ago, ev, gm)`.
+// The feature's event log: one event a row, `(seconds ago, ev, gm)`.
 pub(super) fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
     let now = l7r_shared::checks::now();
     let lines: String = rows
@@ -361,8 +361,8 @@ fn the_helpers_read_as_python_did() {
     assert!(now() > 1.0e9);
 }
 
-/// RED FIRST (451 T442): the review state is the clone's - its verdicts, clock, pairing and event log - so a linked worktree of it (a
-/// builder's pool tree, the landing worktree) reads it from the COMMON git directory, not the tree's own.
+// RED FIRST (451 T442): the review state is the clone's - its verdicts, clock, pairing and event log - so a linked worktree of it (a
+// builder's pool tree, the landing worktree) reads it from the COMMON git directory, not the tree's own.
 #[test]
 fn a_linked_worktree_finds_the_clones_git_dir() {
     let r = repo("gitdir-linked");

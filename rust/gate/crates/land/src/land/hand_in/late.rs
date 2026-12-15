@@ -1,12 +1,12 @@
-//! A LATE NOTE THE BUILDER'S TREE HELD IS HANDED IN UNMARKED (477 T42; 477 T37's report, its first open window). `make task-add
-//! FOLD_INTO=T<n>` marks a note late where T<n> was in flight when it was filed (`l7r_gate_plan::plan::folded::LATE`), and the tick
-//! of T<n> keeps each late note open as a box of its own - right where the builder never saw it, wrong where its own tree held the
-//! note: `make plan-section` printed it beside the task's section, so the builder built it (a tree handed out after the note was
-//! filed, a later builder of the same task). So before the hand-in's first pass, each late note under a handed task whose finding
-//! the tree's own tasks.md held when its work was first put aside (the first scratch commit, step 3, `Hand::held`) loses its mark
-//! in the tree, and the commit hands it in a plain note, archived with its task at the tick. A note the tree did not hold keeps its
-//! mark. Never a later scratch commit (477 T49): a resume whose base moved, and a lost swap's carry, each commit the work again on a
-//! base whose late notes the builder never saw.
+// A LATE NOTE THE BUILDER'S TREE HELD IS HANDED IN UNMARKED (477 T42; 477 T37's report, its first open window). `make task-add
+// FOLD_INTO=T<n>` marks a note late where T<n> was in flight when it was filed (`l7r_gate_plan::plan::folded::LATE`), and the tick
+// of T<n> keeps each late note open as a box of its own - right where the builder never saw it, wrong where its own tree held the
+// note: `make plan-section` printed it beside the task's section, so the builder built it (a tree handed out after the note was
+// filed, a later builder of the same task). So before the hand-in's first pass, each late note under a handed task whose finding
+// the tree's own tasks.md held when its work was first put aside (the first scratch commit, step 3, `Hand::held`) loses its mark
+// in the tree, and the commit hands it in a plain note, archived with its task at the tick. A note the tree did not hold keeps its
+// mark. Never a later scratch commit (477 T49): a resume whose base moved, and a lost swap's carry, each commit the work again on a
+// base whose late notes the builder never saw.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -16,8 +16,8 @@ use l7r_shared::speckit::archive::tasks_parts;
 
 use super::{io, must, Hand};
 
-/// The marks cut, as the module's doc says, from the tasks.md of `hand`'s feature in its tree; what the hand-in says of it, one line a
-/// task whose notes lost their mark, "" where none did (no spec directory, no tasks.md, or none the first scratch commit holds).
+// The marks cut, as the module's doc says, from the tasks.md of `hand`'s feature in its tree; what the hand-in says of it, one line a
+// task whose notes lost their mark, "" where none did (no spec directory, no tasks.md, or none the first scratch commit holds).
 pub(super) fn seen(hand: &Hand) -> Result<String, String> {
     let Some((paths, held)) = read(hand) else {
         return Ok(String::new());
@@ -31,7 +31,7 @@ pub(super) fn seen(hand: &Hand) -> Result<String, String> {
     Ok(said)
 }
 
-/// [`seen`] over one file of the open tasks, `path` holding `now`, the first scratch commit's tasks `held`.
+// [`seen`] over one file of the open tasks, `path` holding `now`, the first scratch commit's tasks `held`.
 fn unmarked(hand: &Hand, path: &Path, now: &str, held: &str) -> Result<String, String> {
     let mut text = now.to_owned();
     let mut said = String::new();
@@ -57,8 +57,8 @@ fn unmarked(hand: &Hand, path: &Path, now: &str, held: &str) -> Result<String, S
     Ok(said)
 }
 
-/// The open tasks' files of `hand`'s feature in its tree (tasks.md and its rolled-over parts, 477 T330) and its whole open tasks in
-/// the first scratch commit; none where the tree holds no spec directory of the feature, or either cannot be read.
+// The open tasks' files of `hand`'s feature in its tree (tasks.md and its rolled-over parts, 477 T330) and its whole open tasks in
+// the first scratch commit; none where the tree holds no spec directory of the feature, or either cannot be read.
 fn read(hand: &Hand) -> Option<(Vec<PathBuf>, String)> {
     let dir = l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature())?;
     std::fs::read_to_string(dir.join("tasks.md")).ok()?;

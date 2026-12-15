@@ -1,24 +1,24 @@
-//! THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
-//! commits - the own commits of every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
-//! settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
-//! `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
-//! path nor a comment-only change of a file the task may touch.
-//!
-//! IN SCOPE BY ITS PATH ALONE: the ident's directory, `docs/process/<IDENT>/`; the records make targets write for the
-//! conversion, which stand outside the builder's own edits - `make queue-add`'s `specs/<feature>/queue.txt` entry (485 T21: the
-//! task's own commits carry its queuing, which declares the scope), `make task-add`'s `specs/<feature>/tasks.md` line and its
-//! `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row, and the rest a filing writes (485 T15): the
-//! roll-over's `plan/` and `tasks/` parts, the archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts - and the process
-//! claims triage's records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
-//! names the index, the blocks file beside it this task's reading), the list `l7r_shared::procedure::conversion_records` holds for
-//! the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
-//! path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
-//!
-//! ANY OTHER FILE is refused unless it is in the queue entry's declared `files=` or carries a `PROCESS: <IDENT>` citation at the
-//! commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
-//! `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
-//! binary change, or a file of any other kind, is no comment-only change.
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+// THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
+// commits - the own commits of every hand-in ref (`l7r_shared::builder_queue::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
+// settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
+// `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
+// path nor a comment-only change of a file the task may touch.
+//
+// IN SCOPE BY ITS PATH ALONE: the ident's directory, `docs/process/<IDENT>/`; the records make targets write for the
+// conversion, which stand outside the builder's own edits - `make queue-add`'s `specs/<feature>/queue.txt` entry (485 T21: the
+// task's own commits carry its queuing, which declares the scope), `make task-add`'s `specs/<feature>/tasks.md` line and its
+// `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row, and the rest a filing writes (485 T15): the
+// roll-over's `plan/` and `tasks/` parts, the archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts - and the process
+// claims triage's records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
+// names the index, the blocks file beside it this task's reading), the list `l7r_shared::procedure::conversion_records` holds for
+// the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
+// path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
+//
+// ANY OTHER FILE is refused unless it is in the queue entry's declared `files=` or carries a `PROCESS: <IDENT>` citation at the
+// commit, AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
+// `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
+// binary change, or a file of any other kind, is no comment-only change.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 // WHAT THE CONVERSION'S OWN CHECKS WRITE (485 T51, T87, T89; ask:t64-procedure-close's tooling fix, after 485 T47, T67 and T64 each
 // cost an arbiter ask for it) is in scope by what it changes, never by a ruling:
@@ -32,7 +32,7 @@ use std::process::Command;
 
 use l7r_shared::builder_queue::{self, task_refs};
 
-/// What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=`.
+// What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=`.
 pub(super) struct Scope<'a> {
     pub ident: &'a str,
     pub feature: &'a str,
@@ -40,15 +40,15 @@ pub(super) struct Scope<'a> {
 }
 
 impl Scope<'_> {
-    /// Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes - the one list the
-    /// opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
+    // Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes - the one list the
+    // opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
             || path == format!("specs/{}/{}", self.feature, builder_queue::FILE)
             || l7r_shared::procedure::is_conversion_record(self.feature, path)
     }
 
-    /// Whether `path` is one the queue entry declares: the path itself or under a declared directory.
+    // Whether `path` is one the queue entry declares: the path itself or under a declared directory.
     fn declared(&self, path: &str) -> bool {
         self.declared.iter().any(|d| {
             let d = d.trim_end_matches('/');
@@ -85,7 +85,7 @@ fn unpruned(f: &Touched, ident: &str, text_of: &dyn Fn(&str) -> Option<String>) 
         .cloned()
 }
 
-/// The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads.
+// The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads.
 fn opener(path: &str) -> Option<&'static str> {
     let name = path.rsplit('/').next().unwrap_or(path);
     let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
@@ -98,7 +98,7 @@ fn opener(path: &str) -> Option<&'static str> {
     }
 }
 
-/// Whether `text` has a `PROCESS:` line citing `ident` as a whole word (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
+// Whether `text` has a `PROCESS:` line citing `ident` as a whole word (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
 pub(super) fn cites(text: &str, ident: &str) -> bool {
     text.lines()
         .filter_map(|l| l.split_once("PROCESS:").map(|(_, rest)| rest))
@@ -117,7 +117,7 @@ struct Touched {
     binary: bool,
 }
 
-/// The files of `diff` (`git diff -U0 --no-renames` text), each with its changed lines.
+// The files of `diff` (`git diff -U0 --no-renames` text), each with its changed lines.
 fn files_of(diff: &str) -> Vec<Touched> {
     let mut out: Vec<Touched> = Vec::new();
     let mut in_hunk = false;
@@ -145,7 +145,7 @@ fn files_of(diff: &str) -> Vec<Touched> {
     out
 }
 
-/// Each file of `diff` out of `scope`, a refusal line each; `text_of` gives a file's text at the commit, none where it is gone.
+// Each file of `diff` out of `scope`, a refusal line each; `text_of` gives a file's text at the commit, none where it is gone.
 #[cfg(test)]
 pub(super) fn out_of_scope(
     diff: &str,
@@ -202,7 +202,7 @@ fn out_of_scope_at(
     why
 }
 
-/// `git -C root <args>`'s output, none where it did not run or failed.
+// `git -C root <args>`'s output, none where it did not run or failed.
 fn git(root: &Path, args: &[&str]) -> Option<String> {
     let o = Command::new("git")
         .arg("-C")
@@ -215,26 +215,26 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
-/// Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>` and no digit or letter follows
-/// (`483 T59: ...`, `483 T59 (fix round 1): ...`; never `483 T590`).
+// Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>` and no digit or letter follows
+// (`483 T59: ...`, `483 T59 (fix round 1): ...`; never `483 T590`).
 pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
     subject
         .strip_prefix(&format!("{number} {task}"))
         .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
 }
 
-/// The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds (485 T29).
+// The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds (485 T29).
 const INTEGRATION: [&str; 3] = [
     "refs/heads/staging",
     "refs/heads/develop",
     "refs/remotes/origin/main",
 ];
 
-/// The task's own commits on the hand-in ref at `commit` (485 T29, ask:t24-procedure-close's tooling fix (a)): every commit but a
-/// merge reachable from it and from none of `tips`, the [`INTEGRATION`] branches the repository has - the diff from where it left
-/// them, never its tip against its first parent, which for a task branch standing at its handout's base (485 T24's, a `take main`
-/// merge) is another lane's merged work. With no tip, the commit itself alone (`--no-walk`), a merge none; the refusal where git
-/// fails.
+// The task's own commits on the hand-in ref at `commit` (485 T29, ask:t24-procedure-close's tooling fix (a)): every commit but a
+// merge reachable from it and from none of `tips`, the [`INTEGRATION`] branches the repository has - the diff from where it left
+// them, never its tip against its first parent, which for a task branch standing at its handout's base (485 T24's, a `take main`
+// merge) is another lane's merged work. With no tip, the commit itself alone (`--no-walk`), a merge none; the refusal where git
+// fails.
 fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, String> {
     let mut args = vec!["rev-list", "--no-merges", commit];
     if tips.is_empty() {
@@ -247,8 +247,8 @@ fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, 
     Ok(out.lines().map(str::to_owned).collect())
 }
 
-/// The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on
-/// any ref whose subject [`carries`] it, each once; the refusal where a read fails (462 T650's rule: never read as none).
+// The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on
+// any ref whose subject [`carries`] it, each once; the refusal where a read fails (462 T650's rule: never read as none).
 pub(in super::super) fn commits_of(
     root: &Path,
     number: &str,
@@ -292,15 +292,15 @@ pub(in super::super) fn commits_of(
     Ok(commits)
 }
 
-/// The refusals of the diffs of the commits carrying the task under `root` ([`commits_of`]), `dir` its feature directory, nothing
-/// waived (the close-out itself asks [`waived_refusals`]).
+// The refusals of the diffs of the commits carrying the task under `root` ([`commits_of`]), `dir` its feature directory, nothing
+// waived (the close-out itself asks [`waived_refusals`]).
 #[cfg(test)]
 pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<String> {
     waived_refusals(root, dir, task, ident, &|_| false).0
 }
 
-/// [`refusals`], a file `waived` names (485 T31: a round arbiter's accept, `RULED=`) left out: (the refusals, the paths waived,
-/// sorted, each once).
+// [`refusals`], a file `waived` names (485 T31: a round arbiter's accept, `RULED=`) left out: (the refusals, the paths waived,
+// sorted, each once).
 pub(super) fn waived_refusals(
     root: &Path,
     dir: &Path,

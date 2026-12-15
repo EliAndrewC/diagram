@@ -1,5 +1,5 @@
-//! The decider over a fixture clone and its ledger, read in process by `shared::ledger` (`tests/hooks/test-escalation-hooks.sh`, replayed
-//! through the shim, is the verdict).
+// The decider over a fixture clone and its ledger, read in process by `shared::ledger` (`tests/hooks/test-escalation-hooks.sh`, replayed
+// through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -26,7 +26,7 @@ fn review_row(acted: &str) -> String {
     format!("| 2026-10-12 | settlement-review | s | v | a bug | judgment | no | {acted} | 1 s | 1k in (0k cached) / 1.0k out |\n")
 }
 
-/// The clone's ledger: seven rows, then `more`.
+// The clone's ledger: seven rows, then `more`.
 fn ledger(d: &Path, more: &str) {
     let rows: String = (0..7).map(|_| review_row("held for the GM")).collect();
     std::fs::create_dir_all(d.join("docs/records/review-ledger")).unwrap();
@@ -45,7 +45,7 @@ fn agent(kind: &str, prompt: &str, d: &Path) -> Vec<Answer> {
     judge(&e, &Session::from_input(&e.input), d)
 }
 
-/// The `SubagentStop` of agent `id` of `kind`, its meta written at `depth` beside the session's transcript `d/tr.jsonl`.
+// The `SubagentStop` of agent `id` of `kind`, its meta written at `depth` beside the session's transcript `d/tr.jsonl`.
 fn back(kind: &str, id: &str, depth: u64, d: &Path) -> Vec<Answer> {
     let dir = d.join("tr/subagents");
     std::fs::create_dir_all(&dir).unwrap();
@@ -61,9 +61,9 @@ fn back(kind: &str, id: &str, depth: u64, d: &Path) -> Vec<Answer> {
     judge(&e, &Session::from_input(&e.input), d)
 }
 
-/// 451 T183, the shapes of 2026-11-23: a builder's own building-review (its dispatch carries the builder's `agent_id`) neither arms nor
-/// disarms the session's filter; the session's own review is out until it returns - a sub-agent's of its type, another type's, or one
-/// with no meta does not end it - and its return, read from the agent's own transcript path too, is refused once.
+// 451 T183, the shapes of 2026-11-23: a builder's own building-review (its dispatch carries the builder's `agent_id`) neither arms nor
+// disarms the session's filter; the session's own review is out until it returns - a sub-agent's of its type, another type's, or one
+// with no meta does not end it - and its return, read from the agent's own transcript path too, is refused once.
 #[test]
 fn only_the_session_s_own_review_arms_and_only_once_it_has_returned() {
     let d = world("own");
@@ -200,8 +200,8 @@ fn asks_and_offers_are_told_apart() {
     assert_eq!(classify("Is it done?").0.len(), 0);
 }
 
-/// 451 T235: the statements the Stop rule read as questions put to the GM on 2026-11-16..25 (each escalation-check run kept them as
-/// information, about 70k tokens each), and the asks and offers beside them that must still fire.
+// 451 T235: the statements the Stop rule read as questions put to the GM on 2026-11-16..25 (each escalation-check run kept them as
+// information, about 70k tokens each), and the asks and offers beside them that must still fire.
 #[test]
 fn a_statement_that_nothing_waits_on_the_gm_is_no_ask() {
     let statements = [
@@ -256,9 +256,9 @@ fn a_statement_that_nothing_waits_on_the_gm_is_no_ask() {
     assert_eq!(classify("I can't say if it helps.").1.len(), 0);
 }
 
-/// 451 T272: `what's waiting on you` as one item of a list of contents (the handoff-file row of 2026-11-25's final message, refused three
-/// times) names a kind of content and puts nothing to the GM; the same words naming the thing that waits still do, and so does a
-/// statement marked `for you to confirm` (2026-11-26's, which escalation-check kept as an offer: a true positive, pinned).
+// 451 T272: `what's waiting on you` as one item of a list of contents (the handoff-file row of 2026-11-25's final message, refused three
+// times) names a kind of content and puts nothing to the GM; the same words naming the thing that waits still do, and so does a
+// statement marked `for you to confirm` (2026-11-26's, which escalation-check kept as an offer: a true positive, pinned).
 #[test]
 fn what_is_waiting_on_the_gm_as_a_listed_content_is_no_ask() {
     let statements = [
@@ -286,8 +286,8 @@ fn what_is_waiting_on_the_gm_as_a_listed_content_is_no_ask() {
     }
 }
 
-/// 470 T99: asking the GM to finish a message of his that cut off, quoting where it stopped, puts nothing to him (2026-12-04's
-/// firing); a real question beside the cut-off, or a resend asked with no quote of his words, still fires.
+// 470 T99: asking the GM to finish a message of his that cut off, quoting where it stopped, puts nothing to him (2026-12-04's
+// firing); a real question beside the cut-off, or a resend asked with no quote of his words, still fires.
 #[test]
 fn asking_the_gm_to_finish_his_cut_off_message_is_no_ask() {
     let statements = [
@@ -312,9 +312,9 @@ fn asking_the_gm_to_finish_his_cut_off_message_is_no_ask() {
     }
 }
 
-/// 451 T299 and T282: the statements of 2026-11-26's firings - a report that describes an ask's wording, a check described by the
-/// question it asks, a checklist's own questions listed, and a figure of the time spent waiting on the GM - put nothing to him; the
-/// ask beside each still fires.
+// 451 T299 and T282: the statements of 2026-11-26's firings - a report that describes an ask's wording, a check described by the
+// question it asks, a checklist's own questions listed, and a figure of the time spent waiting on the GM - put nothing to him; the
+// ask beside each still fires.
 #[test]
 fn a_report_of_an_ask_a_check_s_question_or_a_figure_is_no_ask() {
     const CHECKLIST: &str = "`docs/process/performance-checklist.md`, from late October. It has six questions that a performance change answers in its plan:\n1. Where does the time go?\n2. Does the change remove work, or only move it?\n3. What do you expect to save?\n4. How does the work grow?\n\nEvery task marked as performance work gets those questions.";
@@ -440,8 +440,8 @@ fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
     assert!(unnamed(&d, &json!({"transcript_path": "/no/such"})).is_empty());
 }
 
-/// 467 T22 (451 T335): an offer the escalation-check kept, restated in a later turn of the session, names its kept id and is not
-/// owed the filter again; a number that only ends in the id (`1432#0`, `432#01`) is not that id.
+// 467 T22 (451 T335): an offer the escalation-check kept, restated in a later turn of the session, names its kept id and is not
+// owed the filter again; a number that only ends in the id (`1432#0`, `432#01`) is not that id.
 #[test]
 fn a_kept_offer_restated_by_its_id_is_no_new_offer() {
     let d = world("kept-offer");
@@ -538,8 +538,8 @@ fn outside_a_repository_nothing_is_said() {
     assert!(decide(&bash, &Session::from_input(&bash.input)).is_empty());
 }
 
-/// 451 T441, RED FIRST: the escalation state is the SESSION's, so a review armed from a linked worktree of the clone (a pool tree,
-/// its `.git` a file) is kept in the clone's common git dir and read from either tree; before, the arming was lost.
+// 451 T441, RED FIRST: the escalation state is the SESSION's, so a review armed from a linked worktree of the clone (a pool tree,
+// its `.git` a file) is kept in the clone's common git dir and read from either tree; before, the arming was lost.
 #[test]
 fn a_review_armed_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
@@ -551,9 +551,9 @@ fn a_review_armed_in_a_linked_worktree_is_the_clones() {
     assert!(clone.join(".git/escalation-state.json").is_file());
 }
 
-/// 463 T017, the develop branch layout (D2): the escalation state stands in the git common directory the resolver reads - the main
-/// checkout's, where the registry names the coordinator's linked worktree - so an arming in the coordinator's tree is read from the
-/// checkout too. A path with no `.git` above it has no state: it reads as none and an arming there writes nothing.
+// 463 T017, the develop branch layout (D2): the escalation state stands in the git common directory the resolver reads - the main
+// checkout's, where the registry names the coordinator's linked worktree - so an arming in the coordinator's tree is read from the
+// checkout too. A path with no `.git` above it has no state: it reads as none and an arming there writes nothing.
 #[test]
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
@@ -578,9 +578,9 @@ fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     assert_eq!(armed(&nowhere), "");
 }
 
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) shares the clone's
-/// state but is not the coordinator: its Stop is not refused for the coordinator's returned review - nor spends that one refusal -
-/// and its own review dispatch arms nothing.
+// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) shares the clone's
+// state but is not the coordinator: its Stop is not refused for the coordinator's returned review - nor spends that one refusal -
+// and its own review dispatch arms nothing.
 #[test]
 fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s_refusal() {
     let d = world("runner-agent");
@@ -596,10 +596,10 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
 }
 
-/// RED FIRST (477 T302): on the way back to the GM's last message, a line that cannot be his message, the filter's dispatch or the
-/// session's words - a tool's result, a call - is passed by its bytes, never parsed. WHY: every line back to his last message was
-/// parsed as JSON, 0.17-0.64 s a Stop on the coordinator's 770 MB transcript (477 T288's probe, 2026-12-09), most of them tools'
-/// results.
+// RED FIRST (477 T302): on the way back to the GM's last message, a line that cannot be his message, the filter's dispatch or the
+// session's words - a tool's result, a call - is passed by its bytes, never parsed. WHY: every line back to his last message was
+// parsed as JSON, 0.17-0.64 s a Stop on the coordinator's 770 MB transcript (477 T288's probe, 2026-12-09), most of them tools'
+// results.
 #[test]
 fn a_tool_result_is_not_parsed_on_the_way_back_to_the_gm() {
     let d = world("parsed");
@@ -621,7 +621,7 @@ fn a_tool_result_is_not_parsed_on_the_way_back_to_the_gm() {
     assert_eq!(super::PARSED.with(std::cell::Cell::get), 4);
 }
 
-/// A line that is not UTF-8 is still asked for its words, read lossily.
+// A line that is not UTF-8 is still asked for its words, read lossily.
 #[test]
 fn a_line_not_utf8_is_read_for_its_words() {
     assert!(super::names(

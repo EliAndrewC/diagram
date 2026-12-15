@@ -1,9 +1,9 @@
-//! The homesteads' door to Python (feature 444 T30 D1): what the thin Python gathered from the settlement, read from a dict by
-//! name, and the stage's results as plain Python values. The track out first (`track_out`): Python's own state, frozen once the
-//! last house stands, can be run through it and the two tracks compared before the stage is wired.
-//!
-//! Research:
-//!     the homesteads' door - NONE: the extension's own machinery; each record's claims are at the Rust that makes it
+// The homesteads' door to Python (feature 444 T30 D1): what the thin Python gathered from the settlement, read from a dict by
+// name, and the stage's results as plain Python values. The track out first (`track_out`): Python's own state, frozen once the
+// last house stands, can be run through it and the two tracks compared before the stage is wired.
+//
+// Research:
+//     the homesteads' door - NONE: the extension's own machinery; each record's claims are at the Rust that makes it
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -29,7 +29,7 @@ use crate::ways::route::Crossing;
 use crate::ways::through::{Fabric, Law};
 use crate::ways::track::{poly_box, Box4, Pond, TrackSite};
 
-/// A field of the gathered dict, by name.
+// A field of the gathered dict, by name.
 pub(super) fn field<'py, T: FromPyObject<'py>>(d: &Bound<'py, PyDict>, key: &str) -> PyResult<T> {
     d.get_item(key)?
         .ok_or_else(|| pyo3::exceptions::PyKeyError::new_err(key.to_owned()))?
@@ -54,11 +54,11 @@ fn segs(course: &[Pt]) -> Vec<(Pt, Pt)> {
     course.windows(2).map(|w| (w[0], w[1])).collect()
 }
 
-/// The track out, chosen once the last house stands (`ways/gateway.rs`), from Python's gathered state: the run and whether it
-/// took a reserved wood seat, and the work counted; None where no way leaves the frame.
-///
-/// # Errors
-/// `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.
+// The track out, chosen once the last house stands (`ways/gateway.rs`), from Python's gathered state: the run and whether it
+// took a reserved wood seat, and the work counted; None where no way leaves the frame.
+//
+// # Errors
+// `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.
 #[pyfunction]
 pub fn track_out<'py>(
     py: Python<'py>,
@@ -156,8 +156,8 @@ pub fn track_out<'py>(
     Ok(Some(d))
 }
 
-/// A household as Python gathers it: its turned house, yard, beds and annexes, its fixtures (each marked where it is a
-/// persimmon), its house and yard before the turn, the turn, the box round its homestead, and its house's center.
+// A household as Python gathers it: its turned house, yard, beds and annexes, its fixtures (each marked where it is a
+// persimmon), its house and yard before the turn, the turn, the box round its homestead, and its house's center.
 type PyHousehold = (
     Rect,
     Rect,
@@ -172,7 +172,7 @@ type PyHousehold = (
     Option<Rect>,
 );
 
-/// What an end may reach as Python gathers it: the houses and way targets, the worked ground's edge, the steadings.
+// What an end may reach as Python gathers it: the houses and way targets, the worked ground's edge, the steadings.
 type PyDestinations = (Vec<Pt>, Vec<(Pt, Pt)>, Vec<Vec<Pt>>);
 
 fn household(h: PyHousehold) -> Household {
@@ -214,7 +214,7 @@ fn house_of((x, y, w, h, rot): (f64, f64, f64, f64, f64)) -> House {
     }
 }
 
-/// The lane law's ground as Python's `Lawful` reads it, from the gathered dict.
+// The lane law's ground as Python's `Lawful` reads it, from the gathered dict.
 fn law_ground(d: &Bound<'_, PyDict>) -> PyResult<LawGround> {
     let houses: Vec<(f64, f64, f64, f64, f64)> = field(d, "houses")?;
     let yards: Vec<(Vec<Pt>, Option<Pt>)> = field(d, "yards")?;
@@ -245,7 +245,7 @@ fn law_ground(d: &Bound<'_, PyDict>) -> PyResult<LawGround> {
     })
 }
 
-/// The judge, every verdict it gave kept for the comparison: the way, the household (None for a leg's ground), and the verdict.
+// The judge, every verdict it gave kept for the comparison: the way, the household (None for a leg's ground), and the verdict.
 struct Recorded<'a> {
     judge: WaysJudge<'a>,
     verdicts: Vec<(Vec<Pt>, Option<usize>, Option<&'static str>)>,
@@ -270,12 +270,12 @@ impl Judge for Recorded<'_> {
     }
 }
 
-/// Every household's way laid in the gaps once the last house stands (`homesteads/gap_ways.rs`), from Python's gathered state:
-/// each household's way as drawn, or the neighbor it is reached across, and the work counted.
-///
-/// # Errors
-/// `KeyError` naming a field the dict lacks, a `TypeError` where one does not convert, or `ValueError` where the raster's cells
-/// are not one a cell.
+// Every household's way laid in the gaps once the last house stands (`homesteads/gap_ways.rs`), from Python's gathered state:
+// each household's way as drawn, or the neighbor it is reached across, and the work counted.
+//
+// # Errors
+// `KeyError` naming a field the dict lacks, a `TypeError` where one does not convert, or `ValueError` where the raster's cells
+// are not one a cell.
 #[pyfunction]
 pub fn households_ways<'py>(
     py: Python<'py>,

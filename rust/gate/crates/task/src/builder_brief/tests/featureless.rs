@@ -1,13 +1,13 @@
-//! RED FIRST (477 T108; the round arbiter's ruling ask:r329-unbriefable): r329, the lane's integrate repair of 2026-12-07, names
-//! no feature, and its ejected change was the `main` repair r326's hand-in. `make builder-next` printed `make builder-brief T=r326
-//! F= KIND=fix REPAIR=r329`, refused by its usage line (F= required), and `T=r326 F=477` was refused as not the entry's brief: no
-//! route briefed it. A lane repair is briefed by `REPAIR=` alone, its task, feature and kind the entry's.
+// RED FIRST (477 T108; the round arbiter's ruling ask:r329-unbriefable): r329, the lane's integrate repair of 2026-12-07, names
+// no feature, and its ejected change was the `main` repair r326's hand-in. `make builder-next` printed `make builder-brief T=r326
+// F= KIND=fix REPAIR=r329`, refused by its usage line (F= required), and `T=r326 F=477` was refused as not the entry's brief: no
+// route briefed it. A lane repair is briefed by `REPAIR=` alone, its task, feature and kind the entry's.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, pool_of, run, words, world};
 
-/// r329's entry, its eject line and its change's done line, as the lane and the pool logged them.
+// r329's entry, its eject line and its change's done line, as the lane and the pool logged them.
 const R329: &str = r#"{"utc":"2026-12-07T14:05:26Z","repair":"r329","feature":"","tasks":[],"kind":"integrate","ejected":["5b145f35a14ddbf4bf7ee90d95a6830fdc89565c"],"batch":"lane-267","why":"with","units":["rust/gate/crates/rustc/src/rustc/kept/stood.rs (added or deleted by one side)"],"attempt":"reverted with c95a7d6971 (repair r328) and carried back onto refs/heads/staging 4875283ab0, it stops - it rests on that change's lines"}"#;
 const EJECT: &str = r#"{"utc":"2026-12-07T14:05:26Z","event":"eject","batch":"lane-267","change":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair":"r329","why":"with","with":"r328"}"#;
 const DONE: &str = r#"{"utc":"2026-12-07T14:02:11Z","event":"done","tree":"/diagram/.worktrees/b4","detail":"main r326","commit":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair_of":"r326","base":"staged"}"#;

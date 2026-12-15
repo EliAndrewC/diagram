@@ -1,7 +1,7 @@
-//! A section one side ARCHIVED at its tick while the other edited it (477 T501): the shape of 477 T457 and 483 T58 on
-//! 2026-12-13 - `develop` adc24c1342 ticked each task and moved its section to an archive part, `origin/main` 17054e3ccb held it
-//! open with a builder's change - which stopped every handout's base ("the builder changed the section ..., which the clone
-//! removed"). The archived section wins and the open side's words are carried into its archive part; the merge never stops.
+// A section one side ARCHIVED at its tick while the other edited it (477 T501): the shape of 477 T457 and 483 T58 on
+// 2026-12-13 - `develop` adc24c1342 ticked each task and moved its section to an archive part, `origin/main` 17054e3ccb held it
+// open with a builder's change - which stopped every handout's base ("the builder changed the section ..., which the clone
+// removed"). The archived section wins and the open side's words are carried into its archive part; the merge never stops.
 
 use super::super::super::super::branches::DEVELOP;
 use super::{commit_to, git, merge_main, world, Based, MAIN_REF};
@@ -16,7 +16,7 @@ const FILLED: &str =
     "### T2 (the reason)\n\nfilled\n\n### T2 Approach (checklist part A)\n\n1. goal\n\n";
 const T3: &str = "### T3 (c)\n\nthree\n";
 
-/// An archive part holding `sections` as `make archive-split` writes one.
+// An archive part holding `sections` as `make archive-split` writes one.
 fn part(sections: &str) -> String {
     format!(
         "# 451-x - plan-done.md, part 1\n\n<!-- plan-archive: archived 2026-12-13 -->\n{sections}"

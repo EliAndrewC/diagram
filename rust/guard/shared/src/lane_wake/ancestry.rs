@@ -1,14 +1,14 @@
-//! WHICH WAITING HAND-INS `origin/main` ALREADY HOLDS, ASKED IN TWO SPAWNS (feature 477 T249). What the lane holds ([`super::holds`])
-//! and the heartbeat's stall ([`super::heartbeat::standing`]) each asked `git merge-base --is-ancestor <commit> origin/main` once a
-//! waiting hand-in: 576 spawns, 20.9 s of a 44 s pool-idle Stop on 2026-12-09 (the GM saw the Stop pass 45 s). Here the same
-//! question is asked of them all at once, kept in the Stop's one reading ([`super::Reading::on_main`]):
-//!
-//! - `git cat-file --batch-check` resolves each commit as written to its object, and says which are missing or no commit - a commit
-//!   `merge-base` could not read is not held, as before;
-//! - `git rev-list --stdin ^<main>` lists every commit the resolved ones reach that main does not: a commit is main's ancestor
-//!   exactly when it is not listed (it reaches itself). One walk, from the hand-ins down to main, for all of them.
-//!
-//! A git that cannot be started or fails holds none, as a failed `merge-base` held none.
+// WHICH WAITING HAND-INS `origin/main` ALREADY HOLDS, ASKED IN TWO SPAWNS (feature 477 T249). What the lane holds ([`super::holds`])
+// and the heartbeat's stall ([`super::heartbeat::standing`]) each asked `git merge-base --is-ancestor <commit> origin/main` once a
+// waiting hand-in: 576 spawns, 20.9 s of a 44 s pool-idle Stop on 2026-12-09 (the GM saw the Stop pass 45 s). Here the same
+// question is asked of them all at once, kept in the Stop's one reading ([`super::Reading::on_main`]):
+//
+// - `git cat-file --batch-check` resolves each commit as written to its object, and says which are missing or no commit - a commit
+//   `merge-base` could not read is not held, as before;
+// - `git rev-list --stdin ^<main>` lists every commit the resolved ones reach that main does not: a commit is main's ancestor
+//   exactly when it is not listed (it reaches itself). One walk, from the hand-ins down to main, for all of them.
+//
+// A git that cannot be started or fails holds none, as a failed `merge-base` held none.
 // GUARD_EDIT_OK: feature 477 T249 - the Stop's ancestry questions asked in two spawns, not one a waiting hand-in
 
 use std::collections::HashSet;
@@ -16,7 +16,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// `git -C common <args>` fed `ask` on its stdin: its stdout where it started and succeeded, else none.
+// `git -C common <args>` fed `ask` on its stdin: its stdout where it started and succeeded, else none.
 fn piped(common: &Path, args: &[&str], ask: String) -> Option<String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C")
@@ -38,7 +38,7 @@ fn piped(common: &Path, args: &[&str], ask: String) -> Option<String> {
         .map(|d| String::from_utf8_lossy(&d.stdout).into_owned())
 }
 
-/// Of `commits` (as written), those the ref `main` of the repository at `common` contains by ancestry; no git spawned for none.
+// Of `commits` (as written), those the ref `main` of the repository at `common` contains by ancestry; no git spawned for none.
 #[must_use]
 pub fn contained<'a>(
     common: &Path,
@@ -49,8 +49,8 @@ pub fn contained<'a>(
     held(common, &asked, main)
 }
 
-/// [`contained`]'s work over the commits collected, outside its generic body: a closure there is one function a caller's type,
-/// and the coverage run counts a line no test runs in any one of them as unreached.
+// [`contained`]'s work over the commits collected, outside its generic body: a closure there is one function a caller's type,
+// and the coverage run counts a line no test runs in any one of them as unreached.
 fn held(common: &Path, asked: &[&str], main: &str) -> HashSet<String> {
     if asked.is_empty() {
         return HashSet::new();

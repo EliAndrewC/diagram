@@ -3,16 +3,13 @@
 use super::{doc_marks, item_doc, module_header, plain, text};
 
 #[test]
-fn a_comment_line_says_its_words_in_any_of_the_three_forms() {
+fn a_comment_line_says_its_words_past_its_two_slashes() {
     assert_eq!(text("    // a"), Some("a"));
-    assert_eq!(text("/// a"), Some("a"));
-    assert_eq!(text("//! a"), Some("a"));
     assert_eq!(text("//"), Some(""));
-    assert_eq!(text("///"), Some(""));
-    assert_eq!(text("//!"), Some(""));
-    // a run of four is a plain comment whose words open with two slashes
-    assert_eq!(text("//// a"), Some("// a"));
     assert_eq!(text("//x"), Some("x"));
+    // the old forms are swept (477 T580): one the check let through reads as a plain comment
+    assert_eq!(text("/// a"), Some("/ a"));
+    assert_eq!(text("//! a"), Some("! a"));
     assert_eq!(text("fn a() {} // b"), None);
     assert_eq!(text(""), None);
 }
@@ -35,19 +32,9 @@ fn the_module_header_is_the_top_comment_block_a_blank_line_or_an_inner_attribute
 }
 
 #[test]
-fn a_file_still_in_the_old_form_has_every_module_doc_line_for_its_header() {
-    assert_eq!(
-        module_header(
-            "// a plain note\n\n//! The module.\nuse x;\n//! more\n/// a's doc\nfn a() {}\n"
-        ),
-        "The module.\nmore"
-    );
-}
-
-#[test]
 fn an_item_s_doc_is_the_comment_run_directly_above_it_through_its_attributes() {
     let lines: Vec<&str> =
-        "// the header\n\n// a note\n/// a's doc\n#[test]\n// more\nfn a() {}\n//! old header\nfn b() {}\nlet x = 1;\nfn c() {}\n"
+        "// the header\n\n// a note\n// a's doc\n#[test]\n// more\nfn a() {}\n\nfn b() {}\nlet x = 1;\nfn c() {}\n"
             .lines()
             .collect();
     assert_eq!(item_doc(&lines, 6), vec!["a note", "a's doc", "more"]);

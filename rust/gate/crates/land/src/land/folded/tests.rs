@@ -1,5 +1,5 @@
-//! A superseded batch's fix-up folded into the next one (468 T58): the fold read from the lane's log, and a kept commit parked off
-//! the done refs a carry spends.
+// A superseded batch's fix-up folded into the next one (468 T58): the fold read from the lane's log, and a kept commit parked off
+// the done refs a carry spends.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 

@@ -1,4 +1,4 @@
-//! The tokenizer's shapes and the cache's rules (a `.py` file's id its blob id since feature 449 T247).
+// The tokenizer's shapes and the cache's rules (a `.py` file's id its blob id since feature 449 T247).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

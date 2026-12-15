@@ -1,14 +1,14 @@
-//! `Path.glob(pattern)` as `CPython` 3.14 matches it, for a task block's `old-code:` globs (feature 449 T131): the pattern split on `/`, a
-//! `**` part any number of directories (symlinked ones not entered), any other part matched against each name by `fnmatch`'s rules - `*`,
-//! `?`, `[...]` and `[!...]`, a leading dot no different - and a part with none of them taken as a literal name. An empty or absolute
-//! pattern raises, as Python's does.
+// `Path.glob(pattern)` as `CPython` 3.14 matches it, for a task block's `old-code:` globs (feature 449 T131): the pattern split on `/`, a
+// `**` part any number of directories (symlinked ones not entered), any other part matched against each name by `fnmatch`'s rules - `*`,
+// `?`, `[...]` and `[!...]`, a leading dot no different - and a part with none of them taken as a literal name. An empty or absolute
+// pattern raises, as Python's does.
 
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
 
-/// The body of a `[...]` class as `fnmatch._translate` writes it (`pat[i..j]` between the brackets): an empty range dropped (`z-a`),
-/// backslashes and a literal hyphen escaped, `&`, `~` and `|` escaped; `None` for a class that matches nothing.
+// The body of a `[...]` class as `fnmatch._translate` writes it (`pat[i..j]` between the brackets): an empty range dropped (`z-a`),
+// backslashes and a literal hyphen escaped, `&`, `~` and `|` escaped; `None` for a class that matches nothing.
 fn class_body(pat: &[char], start: usize, end: usize) -> Option<String> {
     let text = |a: usize, b: usize| pat[a..b].iter().collect::<String>();
     let mut stuff = if pat[start..end].contains(&'-') {
@@ -75,8 +75,8 @@ fn class_body(pat: &[char], start: usize, end: usize) -> Option<String> {
     Some(format!("[{body}]"))
 }
 
-/// `fnmatch.translate` of one part: the name must match whole. A class whose ranges are all empty matches nothing (`(?!)`), as
-/// Python's does.
+// `fnmatch.translate` of one part: the name must match whole. A class whose ranges are all empty matches nothing (`(?!)`), as
+// Python's does.
 fn part_regex(part: &str) -> Result<Regex, String> {
     let chars: Vec<char> = part.chars().collect();
     let mut out = String::from("(?s)^");
@@ -117,8 +117,8 @@ fn compiled(pattern: &str) -> Result<Regex, String> {
     l7r_shared::regex::build(pattern).map_err(|e| format!("re.error: {e}"))
 }
 
-/// The test build's compile refuses at a size limit of 64 KiB where the engine's is 10 MiB (feature 449 T160): the test of a part the
-/// engine cannot compile built a 400,000-character pattern to reach the real limit, 0.45 s twice against FR-008's tenth of a second.
+// The test build's compile refuses at a size limit of 64 KiB where the engine's is 10 MiB (feature 449 T160): the test of a part the
+// engine cannot compile built a 400,000-character pattern to reach the real limit, 0.45 s twice against FR-008's tenth of a second.
 #[cfg(test)]
 fn compiled(pattern: &str) -> Result<Regex, String> {
     l7r_shared::regex::builder(pattern)
@@ -131,7 +131,7 @@ fn is_magic(part: &str) -> bool {
     part.contains(['*', '?', '['])
 }
 
-/// The directory's entries, its names in no particular order.
+// The directory's entries, its names in no particular order.
 fn entries(dir: &Path) -> Vec<(String, PathBuf, bool)> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -148,7 +148,7 @@ fn entries(dir: &Path) -> Vec<(String, PathBuf, bool)> {
         .collect()
 }
 
-/// Every directory at or under `dir`, symlinked ones not entered.
+// Every directory at or under `dir`, symlinked ones not entered.
 fn descend(dir: &Path, out: &mut Vec<PathBuf>) {
     out.push(dir.to_path_buf());
     for (_, path, is_dir) in entries(dir) {
@@ -194,10 +194,10 @@ fn step(here: Vec<PathBuf>, part: &str, last: bool) -> Result<Vec<PathBuf>, Stri
     Ok(next)
 }
 
-/// What `root.glob(pattern)` yields, in no particular order.
-///
-/// # Errors
-/// What Python raises: an empty pattern, or an absolute one.
+// What `root.glob(pattern)` yields, in no particular order.
+//
+// # Errors
+// What Python raises: an empty pattern, or an absolute one.
 pub(crate) fn glob(root: &Path, pattern: &str) -> Result<Vec<PathBuf>, String> {
     if pattern.is_empty() {
         return Err(format!("ValueError: Unacceptable pattern: {pattern:?}"));

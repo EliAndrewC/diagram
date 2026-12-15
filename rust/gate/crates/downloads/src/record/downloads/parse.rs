@@ -1,5 +1,5 @@
-//! The download list's grammar (feature 313 plan D2): an entry is a `### <id>. <title>` heading and the lines up to the next heading; directly under the
-//! heading a blank line and the three mark lines, then once marks are recorded a `- Marks recorded <date>` line; the rest is the entry's body.
+// The download list's grammar (feature 313 plan D2): an entry is a `### <id>. <title>` heading and the lines up to the next heading; directly under the
+// heading a blank line and the three mark lines, then once marks are recorded a `- Marks recorded <date>` line; the rest is the entry's body.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -8,9 +8,9 @@ use fancy_regex::Regex;
 
 use super::compiled;
 
-/// `[...]` with Python's `\s`, which also takes the four separators `\x1c`-`\x1f`.
+// `[...]` with Python's `\s`, which also takes the four separators `\x1c`-`\x1f`.
 const BOX: &str = r"\[[\s\x1c-\x1f]*([xX]?)[\s\x1c-\x1f]*\]";
-/// The states `MARK=<id>=<state>` may name for marks the GM ticked in contradiction.
+// The states `MARK=<id>=<state>` may name for marks the GM ticked in contradiction.
 pub(super) const RESOLVE_STATES: [&str; 4] = ["downloaded", "partial", "paywalled", "not-found"];
 
 pub(super) static HEAD: LazyLock<Regex> = LazyLock::new(|| compiled(r"^### (H?\d+)\. "));
@@ -30,13 +30,13 @@ static MARK3: LazyLock<Regex> =
 pub static RECORDED: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"^- Marks recorded (\d{4}-\d{2}-\d{2})\b.*$"));
 
-/// Python's `str.strip()`: what `char::is_whitespace` strips and the four separators it leaves.
+// Python's `str.strip()`: what `char::is_whitespace` strips and the four separators it leaves.
 #[must_use]
 pub fn strip(text: &str) -> &str {
     text.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
 }
 
-/// Python's `str.split()`.
+// Python's `str.split()`.
 #[must_use]
 pub fn words(text: &str) -> Vec<&str> {
     text.split(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
@@ -44,7 +44,7 @@ pub fn words(text: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The GM's marks on one entry.
+// The GM's marks on one entry.
 #[expect(clippy::struct_excessive_bools, reason = "the five boxes the GM ticks")]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Marks {
@@ -100,7 +100,7 @@ impl Marks {
         self.downloaded || self.partial || self.paywalled || self.not_found || self.elsewhere
     }
 
-    /// Why these marks contradict themselves (spec FR-005), else "".
+    // Why these marks contradict themselves (spec FR-005), else "".
     pub(super) fn problem(&self) -> &'static str {
         if self.elsewhere && !(self.downloaded || self.partial) {
             return "found elsewhere is ticked without downloaded or partial - it says where a copy you have came from";
@@ -111,7 +111,7 @@ impl Marks {
         ""
     }
 
-    /// These marks with the one state the GM named in place of the ones they ticked (`MARK=`); a copy only had leaves where it came from and the file's name.
+    // These marks with the one state the GM named in place of the ones they ticked (`MARK=`); a copy only had leaves where it came from and the file's name.
     pub(super) fn resolved(&self, state: &str) -> Result<Self, String> {
         if !RESOLVE_STATES.contains(&state) {
             return Err(format!(
@@ -141,7 +141,7 @@ impl Marks {
     }
 }
 
-/// One entry of the list.
+// One entry of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
     pub id: String,
@@ -168,13 +168,13 @@ impl Entry {
         self.body.join("\n")
     }
 
-    /// The heading and the body, as the comparison reads an entry.
+    // The heading and the body, as the comparison reads an entry.
     pub(super) fn whole(&self) -> String {
         format!("{}\n{}", self.heading, self.body_text())
     }
 }
 
-/// A run of text, or an entry.
+// A run of text, or an entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Block {
     Text(String),
@@ -189,7 +189,7 @@ fn is_match(pattern: &Regex, line: &str) -> bool {
     pattern.is_match(line).unwrap_or(false)
 }
 
-/// The three mark lines, or None where they are not there in their form.
+// The three mark lines, or None where they are not there in their form.
 fn parse_marks(lines: &[&str]) -> Option<Marks> {
     let first = MARK1.captures(lines[0]).ok().flatten()?;
     let second = MARK2.captures(lines[1]).ok().flatten()?;
@@ -242,7 +242,7 @@ fn make_entry(lines: &[&str]) -> Entry {
     }
 }
 
-/// The list as text runs and entries, in order; `render(parse(t)) == t` for any text.
+// The list as text runs and entries, in order; `render(parse(t)) == t` for any text.
 #[must_use]
 pub fn parse(text: &str) -> Vec<Block> {
     let mut blocks = Vec::new();
@@ -303,7 +303,7 @@ pub fn entries(blocks: &[Block]) -> impl Iterator<Item = &Entry> {
     blocks.iter().filter_map(Block::item)
 }
 
-/// A dict of the entries by id: the ids in first-seen order, and each id's block - the last entry of that id, as a later key overwrites in Python.
+// A dict of the entries by id: the ids in first-seen order, and each id's block - the last entry of that id, as a later key overwrites in Python.
 pub(super) fn by_id(blocks: &[Block]) -> (Vec<String>, HashMap<String, usize>) {
     let mut order = Vec::new();
     let mut at = HashMap::new();
@@ -317,7 +317,7 @@ pub(super) fn by_id(blocks: &[Block]) -> (Vec<String>, HashMap<String, usize>) {
     (order, at)
 }
 
-/// The entry at a block `by_id` named.
+// The entry at a block `by_id` named.
 pub(super) fn entry_at(blocks: &mut [Block], index: usize) -> &mut Entry {
     blocks[index]
         .item_mut()

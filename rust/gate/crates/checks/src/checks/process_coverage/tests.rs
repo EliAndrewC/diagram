@@ -1,5 +1,5 @@
-//! The check on scratch trees (479 T03's fixtures): a small notes file and its ledger, each rule broken once, and the ratchet against
-//! a committed base.
+// The check on scratch trees (479 T03's fixtures): a small notes file and its ledger, each rule broken once, and the ratchet against
+// a committed base.
 
 use std::path::Path;
 
@@ -7,7 +7,7 @@ use super::{cli, judge, Tree, LEDGER, NOTES, RULINGS};
 use crate::checks::tests::{based, commit, put, repo};
 use crate::checks::Outcome;
 
-/// A title and header with no id, a section whose passage has the session's text before and after its block, and a blockless section.
+// A title and header with no id, a section whose passage has the session's text before and after its block, and a blockless section.
 const NOTES_TEXT: &str = "# The notes\n\nHeader: what to load it for. Nothing here is decided.\n\n## His first message\n\nThe session's text before the block.\n\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\nThe session's note after it: measure the waits.\n\n### What the session found\n<!-- item: RN-002 -->\n\nA section with no block.\n";
 
 fn row(id: &str, rest: &str) -> String {
@@ -20,7 +20,7 @@ fn ledger(rows: &[String]) -> String {
     rows.concat()
 }
 
-/// The two notes rows and one kept elsewhere, all UNCOVERED.
+// The two notes rows and one kept elsewhere, all UNCOVERED.
 fn plain() -> Vec<String> {
     vec![
         row("RN-001", "\"status\": \"UNCOVERED\", "),
@@ -115,8 +115,8 @@ fn an_id_line_out_of_place_or_written_twice_is_refused() {
     );
 }
 
-/// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item in a part is read there and named by its part's
-/// line, and an id written in two parts is refused.
+// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item in a part is read there and named by its part's
+// line, and an id written in two parts is refused.
 #[test]
 fn an_item_in_a_part_of_the_notes_is_read_there() {
     let part = |n: u32| format!("docs/process/reviewer-notes/part-{n}.md");
@@ -226,7 +226,7 @@ fn a_bad_status_and_missing_fields_are_refused() {
     assert!(out.stderr.contains("RN-002's returns is not a list"));
 }
 
-/// RN-001 split into RN-004 and RN-005, each quoting a concern of its passage; `parent` the passage's status and fields.
+// RN-001 split into RN-004 and RN-005, each quoting a concern of its passage; `parent` the passage's status and fields.
 fn split(parent: &str, four: &str, five: &str) -> Vec<String> {
     vec![
         row("RN-001", &format!("{parent}\"split_into\": [\"RN-004\", \"RN-005\"], ")),
@@ -243,7 +243,7 @@ const UNC: &str = "\"status\": \"UNCOVERED\", \"returns\": []";
 const COV_CHILD: &str = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\", \"returns\": []";
 const RULING: &str = "{\"id\": \"CR-001\", \"item\": \"RN-001\", \"idents\": [\"GATE_WAIT_BOUND\"], \"ruling\": \"PARTIAL\", \"why\": \"two concerns\", \"concerns\": [\"First concern: builders wait on the gate.\", \"Second concern: reviews repeat themselves.\"], \"date\": \"2026-12-06\", \"commit\": \"abc\"}\n";
 
-/// A committed base with `base` as its ledger, then `now` as the ledger on top.
+// A committed base with `base` as its ledger, then `now` as the ledger on top.
 fn ratcheted(tag: &str, base: &[String], now: &[String], rulings: Option<&str>) -> Outcome {
     let root = tree(tag, NOTES_TEXT, base);
     commit(&root);
@@ -294,7 +294,7 @@ fn a_split_of_an_uncovered_passage_and_an_anchor_in_the_session_s_text_pass() {
     assert!(out.stdout.contains("4 items (3 in the notes, 1 kept elsewhere), 3 UNCOVERED, 1 COVERED, 0 DECLINED; 0 returns; 1 UNCOVERED split children"));
 }
 
-/// A child split again quotes its passage's passage, and a row with no `returns` field reads as none.
+// A child split again quotes its passage's passage, and a row with no `returns` field reads as none.
 #[test]
 fn a_split_child_split_again_quotes_the_first_passage() {
     let mut rows = split(
@@ -472,7 +472,7 @@ fn a_tree_with_neither_file_has_nothing_to_check_and_a_bad_argument_is_usage() {
     assert_eq!(cli(&["a".to_owned(), "b".to_owned()]).code, 2);
 }
 
-/// Both files deleted while the base's ledger has rows: each base row is reported gone, never "nothing to check" (479 T21, f331).
+// Both files deleted while the base's ledger has rows: each base row is reported gone, never "nothing to check" (479 T21, f331).
 #[test]
 fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gone() {
     let none = |_: &str| None;
@@ -500,7 +500,7 @@ fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gon
     refused(&run(&root), "RN-003 was a row at the base and is gone");
 }
 
-/// What `make file-staged` hands in: a tree read through closures, and the base ledger as text.
+// What `make file-staged` hands in: a tree read through closures, and the base ledger as text.
 #[test]
 fn the_judgment_reads_any_tree_it_is_handed() {
     let read = |p: &str| match p {
@@ -532,7 +532,7 @@ fn the_judgment_reads_any_tree_it_is_handed() {
     assert!(v.summary.starts_with("2 items"));
 }
 
-/// The notes and ledger T02 wrote (84b1a1e7f6), as the tree holds them: every item UNCOVERED passes (SC-009).
+// The notes and ledger T02 wrote (84b1a1e7f6), as the tree holds them: every item UNCOVERED passes (SC-009).
 #[test]
 fn the_real_notes_and_ledger_pass() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -541,8 +541,8 @@ fn the_real_notes_and_ledger_pass() {
     assert!(out.stdout.contains(" UNCOVERED, "), "{}", out.stdout);
 }
 
-/// The GM's words moved to their home (484 T53, spec 484 FR-010): the block of RN-001 left as a pointer line, and its words in a
-/// rulings part.
+// The GM's words moved to their home (484 T53, spec 484 FR-010): the block of RN-001 left as a pointer line, and its words in a
+// rulings part.
 const MOVED_TO: &str = "docs/gm-rulings/part-9.md";
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: His first message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First concern: not this one.\n<!-- END SOURCE -->\n";
 

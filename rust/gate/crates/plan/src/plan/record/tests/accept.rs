@@ -1,7 +1,7 @@
-//! RED FIRST (feature 451 T92): the round arbiter's accept on one task's plan round is that task's verdict and no other's. Measured
-//! 2026-11-21 (`ask:451-T79-third-plan-round`, plan-review.json's history): `make arbiter-ruled` recorded 28 blocks CLEAR where the
-//! question was T79's section alone - T76's and T77's changed blocks among them - and left T79's task verdict BLOCKED, the one the
-//! tick, the push and `l7r-gate plan decided` read.
+// RED FIRST (feature 451 T92): the round arbiter's accept on one task's plan round is that task's verdict and no other's. Measured
+// 2026-11-21 (`ask:451-T79-third-plan-round`, plan-review.json's history): `make arbiter-ruled` recorded 28 blocks CLEAR where the
+// question was T79's section alone - T76's and T77's changed blocks among them - and left T79's task verdict BLOCKED, the one the
+// tick, the push and `l7r-gate plan decided` read.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -18,10 +18,10 @@ use super::super::{arbiter_accept, record_blocks, record_task};
 use super::read;
 
 const BEFORE: &str = "# plan\n\n## Shared\n\nthe shared rule.\n\n## T01 the bath\n\n- one tub\n\n### T01 Approach (checklist part A)\n\n1. **The goal.** a bath\n\n## T02 the wells\n\n- a well\n";
-/// The shared block, T01's and T02's each changed since their CLEAR review.
+// The shared block, T01's and T02's each changed since their CLEAR review.
 const AFTER: &str = "# plan\n\n## Shared\n\nthe shared rule, changed.\n\n## T01 the bath\n\n- one tub, by the door\n\n### T01 Approach (checklist part A)\n\n1. **The goal.** a bath\n\n## T02 the wells\n\n- a well, deeper\n";
 
-/// Every block of BEFORE reviewed CLEAR, then AFTER written, T01's section reviewed BLOCKED and `trigger` accepted: T79's history.
+// Every block of BEFORE reviewed CLEAR, then AFTER written, T01's section reviewed BLOCKED and `trigger` accepted: T79's history.
 fn accepted_on(trigger: &str, review: &str) -> (Held<PathBuf>, Value) {
     let dir = feature(Some(BEFORE), None);
     let all: serde_json::Map<String, Value> = blocks(BEFORE)

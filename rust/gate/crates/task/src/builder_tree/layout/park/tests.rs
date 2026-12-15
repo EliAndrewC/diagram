@@ -1,7 +1,7 @@
-//! `make layout-move STEP=park` and `make layout-restore STEP=park` on a scratch world (463 T120, the plan's M3): a mirror, the
-//! session clone under its `.clones/` the cutover marked parked-pending, a pool tree of the clone with a commit of its own, every
-//! commit carried into the mirror, the cutover's `layout` line on the mirror's lane log. A round trip, the move then the restore;
-//! every ground of step 12's precondition refused, nothing written; a move stopped part way finished by the restore.
+// `make layout-move STEP=park` and `make layout-restore STEP=park` on a scratch world (463 T120, the plan's M3): a mirror, the
+// session clone under its `.clones/` the cutover marked parked-pending, a pool tree of the clone with a commit of its own, every
+// commit carried into the mirror, the cutover's `layout` line on the mirror's lane log. A round trip, the move then the restore;
+// every ground of step 12's precondition refused, nothing written; a move stopped part way finished by the restore.
 
 use std::path::{Path, PathBuf};
 
@@ -18,9 +18,9 @@ fn layout(at: &Path, dir: &Path, verb: &str) -> l7r_gate_core::Reply {
     run(&words(&["layout", verb, "park"]), at, &env(dir))
 }
 
-/// The world after the cutover: the clone `<root>/.clones/sess` and its pool tree `sess-b1` (a commit ahead of the clone), both
-/// carried into the mirror under `refs/l7r` and `staging`, the clone marked parked-pending, the cutover's line on the mirror's lane
-/// log. Returns (the clone, its tree).
+// The world after the cutover: the clone `<root>/.clones/sess` and its pool tree `sess-b1` (a commit ahead of the clone), both
+// carried into the mirror under `refs/l7r` and `staging`, the clone marked parked-pending, the cutover's line on the mirror's lane
+// log. Returns (the clone, its tree).
 fn after_cutover(root: &Path) -> (PathBuf, PathBuf) {
     let clone = root.join(".clones").join("sess");
     let (r, c) = (root.to_string_lossy(), clone.to_string_lossy());
@@ -365,7 +365,7 @@ fn a_restore_onto_an_occupied_path_is_refused_and_writes_nothing() {
     has(&lost.stderr, &["neither", "sess.git"]);
 }
 
-/// `path` given the Unix mode `mode` (a test's way to make one step of the move or the restore fail: the tests run unprivileged).
+// `path` given the Unix mode `mode` (a test's way to make one step of the move or the restore fail: the tests run unprivileged).
 fn mode(path: &Path, mode: u32) {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
@@ -498,8 +498,8 @@ fn a_record_the_restore_cannot_remove_stops_it() {
     assert!(parked.join("sess.json").is_file());
 }
 
-/// 463 T189: a stash below the top of the clone's stash list is on no ref (`refs/stash` names only the top), so the reachability
-/// ground reads the stash list's reflog too - on 2026-12-05 a clone's `stash@{1}` and `stash@{2}` were carried nowhere and not named.
+// 463 T189: a stash below the top of the clone's stash list is on no ref (`refs/stash` names only the top), so the reachability
+// ground reads the stash list's reflog too - on 2026-12-05 a clone's `stash@{1}` and `stash@{2}` were carried nowhere and not named.
 #[test]
 fn every_entry_of_the_clones_stash_list_is_a_tip() {
     let (dir, root) = world("park-stash");

@@ -1,6 +1,6 @@
-//! RED FIRST (468 T169), the 2026-12-05 case: repairs r224 (463 T151) and r228 (463 T149,T153,T155) were answered moot through
-//! `make builder-done ALREADY_BUILT=` at ~05:08Z, their changes on origin/main, and their boxes stayed open until the session
-//! ticked all four by hand. A moot repair whose changes are all on origin/main has its open tasks ticked onto `staging`.
+// RED FIRST (468 T169), the 2026-12-05 case: repairs r224 (463 T151) and r228 (463 T149,T153,T155) were answered moot through
+// `make builder-done ALREADY_BUILT=` at ~05:08Z, their changes on origin/main, and their boxes stayed open until the session
+// ticked all four by hand. A moot repair whose changes are all on origin/main has its open tasks ticked onto `staging`.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -16,8 +16,8 @@ use super::{
 
 const CHANGE: &str = "562ef8922f209e81cad0218252944feb4391d3f1";
 
-/// A moot as the lane writes it: a `done` line handing in `tasks` as `CHANGE`, then the `moot` line answering r9, its change found
-/// `on` that base; its reply.
+// A moot as the lane writes it: a `done` line handing in `tasks` as `CHANGE`, then the `moot` line answering r9, its change found
+// `on` that base; its reply.
 fn moot_on(root: &Path, tasks: &str, on: &str) -> Reply {
     let log = root.join(".git/builder-pool.log");
     let done = serde_json::json!({"utc": "2026-12-05T02:21:27Z", "event": "done", "tree": "/t", "detail": tasks, "commit": CHANGE, "handed_in": true, "base": "staged"});
@@ -31,8 +31,8 @@ fn moot_on(root: &Path, tasks: &str, on: &str) -> Reply {
     }
 }
 
-/// RED FIRST: the moot's change on origin/main - its task 9001 T01, still open, is ticked on staging's tip, staging moved, the tree
-/// freed, one line. Old code: staging unmoved, T01 open.
+// RED FIRST: the moot's change on origin/main - its task 9001 T01, still open, is ticked on staging's tip, staging moved, the tree
+// freed, one line. Old code: staging unmoved, T01 open.
 #[test]
 fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_staging() {
     let (_dir, root, tree) = repair_world("moot-ticks");
@@ -64,7 +64,7 @@ fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_stag
     assert!(!held(&root));
 }
 
-/// Found on staging alone, nothing is ticked: its tasks are owed their landing, which the queue reads.
+// Found on staging alone, nothing is ticked: its tasks are owed their landing, which the queue reads.
 #[test]
 fn a_moot_found_on_staging_alone_ticks_nothing() {
     let (_dir, root, tree) = repair_world("moot-staging");
@@ -81,7 +81,7 @@ fn a_moot_found_on_staging_alone_ticks_nothing() {
     assert!(!held(&root));
 }
 
-/// Every task already ticked (the session ticked them by hand first): nothing written, nothing owed.
+// Every task already ticked (the session ticked them by hand first): nothing written, nothing owed.
 #[test]
 fn a_moot_whose_tasks_are_already_ticked_writes_nothing() {
     let (_dir, root, tree) = repair_world("moot-ticked");
@@ -98,8 +98,8 @@ fn a_moot_whose_tasks_are_already_ticked_writes_nothing() {
     assert!(!held(&root));
 }
 
-/// A tick refused (here the feature's last boxes, whose report cannot be written): the moot stands, the tree is put back (nothing left in it) and freed,
-/// the line ends with the tick owed and the refusal is said on stderr.
+// A tick refused (here the feature's last boxes, whose report cannot be written): the moot stands, the tree is put back (nothing left in it) and freed,
+// the line ends with the tick owed and the refusal is said on stderr.
 #[test]
 fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
     let (_dir, root, tree) = repair_world("moot-refused");
@@ -131,7 +131,7 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
     assert!(!held(&root));
 }
 
-/// A hand-in base off staging ticks nothing and says the tick owed.
+// A hand-in base off staging ticks nothing and says the tick owed.
 #[test]
 fn a_base_off_staging_says_the_tick_owed() {
     let (_dir, root, tree) = repair_world("moot-origin");
@@ -157,8 +157,8 @@ fn a_base_off_staging_says_the_tick_owed() {
     assert_eq!(tip(&root), was);
 }
 
-/// A tick refused on a task that is not the feature's last box (here a `research: physical` task with a research box open): the
-/// moot stands, the refusal names it a moot repair's task, and the tick is owed.
+// A tick refused on a task that is not the feature's last box (here a `research: physical` task with a research box open): the
+// moot stands, the refusal names it a moot repair's task, and the tick is owed.
 #[test]
 fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
     let (_dir, root, tree) = repair_world("moot-boxes");
@@ -186,7 +186,7 @@ fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
     assert!(!held(&root));
 }
 
-/// Every swap of staging lost while the moot's tasks are ticked: the moot stands, the tick owed.
+// Every swap of staging lost while the moot's tasks are ticked: the moot stands, the tick owed.
 #[test]
 fn a_moot_whose_swap_is_lost_every_time_says_the_tick_owed() {
     let (_dir, root, tree) = repair_world("moot-lost");
@@ -212,7 +212,7 @@ fn a_moot_whose_swap_is_lost_every_time_says_the_tick_owed() {
     assert!(!held(&root));
 }
 
-/// Staging gone by the time the moot's tasks are ticked: the moot stands, staging's refusal said on stderr, the tick owed.
+// Staging gone by the time the moot's tasks are ticked: the moot stands, staging's refusal said on stderr, the tick owed.
 #[test]
 fn a_moot_whose_staging_cannot_be_read_says_the_tick_owed() {
     let (_dir, root, tree) = repair_world("moot-base");

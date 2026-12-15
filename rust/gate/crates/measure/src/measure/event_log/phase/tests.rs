@@ -1,4 +1,4 @@
-//! The shell's door to the Phase writer (feature 451 T153): each span a line in the one form, a bad span refused whole.
+// The shell's door to the Phase writer (feature 451 T153): each span a line in the one form, a bad span refused whole.
 
 use l7r_shared::env::Rooted;
 use serde_json::Value;
@@ -71,7 +71,7 @@ fn each_span_writes_its_phase_line() {
     assert_eq!(ends, want_ends);
 }
 
-/// 451 T414: a failed hook suite's span carries its kept log, relative to the common git directory, as the line's `log`.
+// 451 T414: a failed hook suite's span carries its kept log, relative to the common git directory, as the line's `log`.
 #[test]
 fn a_span_carries_its_kept_log() {
     let d = crate::checks::scratch("measure-phase-door-log");
@@ -145,8 +145,8 @@ fn a_span_it_cannot_read_writes_nothing() {
     assert_eq!(got.len(), 1);
 }
 
-/// 451 T286: `--task` names the task the lines are filed under - `closing-checks.sh`'s launch line carries its caller's `T=`, as the
-/// call's own `PreToolUse` line does, so the static-run count reads the two under one task.
+// 451 T286: `--task` names the task the lines are filed under - `closing-checks.sh`'s launch line carries its caller's `T=`, as the
+// call's own `PreToolUse` line does, so the static-run count reads the two under one task.
 #[test]
 fn a_named_task_is_the_lines_task() {
     let d = crate::checks::scratch("measure-phase-door-task");
@@ -176,8 +176,8 @@ fn a_named_task_is_the_lines_task() {
     );
 }
 
-/// 461 T219: `--nested` marks each line `"nested": true` - a launcher's tool build under a holder's slot mark, whose span the
-/// holder's own step already holds; a line without it carries no such key.
+// 461 T219: `--nested` marks each line `"nested": true` - a launcher's tool build under a holder's slot mark, whose span the
+// holder's own step already holds; a line without it carries no such key.
 #[test]
 fn nested_marks_each_line() {
     let d = crate::checks::scratch("measure-phase-door-nested");

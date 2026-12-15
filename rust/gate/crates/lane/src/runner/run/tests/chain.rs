@@ -1,10 +1,10 @@
-//! A HAND-IN CARRIED WITH THE CHANGES IT IS BUILT ON (477 T175, the round arbiter's `ask:t13-chain-split`): 484 T13's case on a
-//! scratch world - a change ejected, its repair's hand-in a commit on top of it, the batch carrying both in order and landing them;
-//! a resumed batch keeping the change carried ahead; a hand-in built on a change ejected and unanswered waiting, said once.
+// A HAND-IN CARRIED WITH THE CHANGES IT IS BUILT ON (477 T175, the round arbiter's `ask:t13-chain-split`): 484 T13's case on a
+// scratch world - a change ejected, its repair's hand-in a commit on top of it, the batch carrying both in order and landing them;
+// a resumed batch keeping the change carried ahead; a hand-in built on a change ejected and unanswered waiting, said once.
 
 use super::*;
 
-/// `x` ejected by batch lane-1 as `repair`, as the lane's log writes it.
+// `x` ejected by batch lane-1 as `repair`, as the lane's log writes it.
 fn eject(w: &World, x: &str, repair: &str) {
     for (event, fields) in [
         ("batch", json!({"batch": "lane-1", "changes": [x]})),
@@ -21,8 +21,8 @@ fn eject(w: &World, x: &str, repair: &str) {
     }
 }
 
-/// A hand-in of `feature` `task` committed ON `x` (its tree's base held it), `file` written: its done ref and its `done` line with
-/// `built_on` naming `x`, as `make builder-done` writes it under the staged setting.
+// A hand-in of `feature` `task` committed ON `x` (its tree's base held it), `file` written: its done ref and its `done` line with
+// `built_on` naming `x`, as `make builder-done` writes it under the staged setting.
 fn built_on(
     w: &World,
     x: &str,
@@ -64,7 +64,7 @@ fn built_on(
     sha
 }
 
-/// THE REAL CASE (lane-323): the repair's hand-in alone stopped in conflict; carried after the change it is built on, both land.
+// THE REAL CASE (lane-323): the repair's hand-in alone stopped in conflict; carried after the change it is built on, both land.
 #[test]
 fn a_repair_built_on_its_ejected_change_lands_with_it_in_one_batch() {
     let w = world("lane-chain-repair");
@@ -81,7 +81,7 @@ fn a_repair_built_on_its_ejected_change_lands_with_it_in_one_batch() {
     assert_eq!(w.origin_holds("a.txt"), "a\nb");
 }
 
-/// A resumed batch keeps a change carried ahead of its successor, which 461 T77's drop of a superseded change would lose.
+// A resumed batch keeps a change carried ahead of its successor, which 461 T77's drop of a superseded change would lose.
 #[test]
 fn a_resumed_batch_keeps_the_change_carried_ahead_of_its_successor() {
     let w = world("lane-chain-resume");
@@ -100,8 +100,8 @@ fn a_resumed_batch_keeps_the_change_carried_ahead_of_its_successor() {
     assert_eq!(w.origin_holds("a.txt"), "a\nb");
 }
 
-/// A hand-in of another task built on a change ejected with its repair not handed in forms no batch: one `waits` line names it, the
-/// change and its repair, and the next step says it no more.
+// A hand-in of another task built on a change ejected with its repair not handed in forms no batch: one `waits` line names it, the
+// change and its repair, and the next step says it no more.
 #[test]
 fn a_hand_in_built_on_an_unanswered_ejection_waits_said_once() {
     let w = world("lane-chain-waits");
@@ -125,7 +125,7 @@ fn a_hand_in_built_on_an_unanswered_ejection_waits_said_once() {
     assert!(!w.events().iter().skip(3).any(|e| e == "batch"));
 }
 
-/// A wait on a change no repair answers (it waits, not ejected) is written with an empty `repair`, its state as the log reads it.
+// A wait on a change no repair answers (it waits, not ejected) is written with an empty `repair`, its state as the log reads it.
 #[test]
 fn a_wait_on_a_change_not_ejected_names_no_repair() {
     let w = world("lane-chain-waiting");
@@ -155,7 +155,7 @@ fn a_wait_on_a_change_not_ejected_names_no_repair() {
     assert_eq!(waits[0]["state"], log::HandInState::Waiting.to_string());
 }
 
-/// A hand-in built on a change still waiting ahead of it in the lane is batched after it, that change carried once.
+// A hand-in built on a change still waiting ahead of it in the lane is batched after it, that change carried once.
 #[test]
 fn a_hand_in_built_on_a_waiting_change_is_batched_after_it_once() {
     let w = world("lane-chain-waiting-ahead");

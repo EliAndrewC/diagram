@@ -1,12 +1,12 @@
-//! The checklist's form and a reply's completeness on scratch files (479 T08's fixtures: SC-014, SC-015, SC-017, SC-018).
+// The checklist's form and a reply's completeness on scratch files (479 T08's fixtures: SC-014, SC-015, SC-017, SC-018).
 
 use super::{cli, form, reply};
 use crate::checks::process_idents::{judge, DIR};
 use crate::checks::tests::{put, repo};
 use crate::checks::Outcome;
 
-/// A checklist that passes: its PROCESS tag (479 T07's rule for a checklist), two items, each with its evidence and origin, the open
-/// question last.
+// A checklist that passes: its PROCESS tag (479 T07's rule for a checklist), two items, each with its evidence and origin, the open
+// question last.
 const FORM: &str = "# SOME_RULE: self-assessment
 <!-- PROCESS: SOME_RULE -->
 
@@ -20,7 +20,7 @@ const FORM: &str = "# SOME_RULE: self-assessment
 ## What is wrong that no item covers?
 ";
 
-/// A complete reply: one of each verdict, each with what it needs, an answer to the open question.
+// A complete reply: one of each verdict, each with what it needs, an answer to the open question.
 const REPLY: &str = "# SOME_RULE: self-assessment
 <!-- PROCESS: SOME_RULE -->
 

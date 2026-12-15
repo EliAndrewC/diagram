@@ -1,5 +1,5 @@
-//! The launch: the floor's flags, the write cap at launch, every kind of queue item, the detached start, and the command line's refusals
-//! and raises. The queue's own loop is `work/tests.rs`; neither starts a real session.
+// The launch: the floor's flags, the write cap at launch, every kind of queue item, the detached start, and the command line's refusals
+// and raises. The queue's own loop is `work/tests.rs`; neither starts a real session.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -22,8 +22,8 @@ pub(super) fn executable(path: &Path, text: &str) {
     l7r_gate_core::write_executable(path, text);
 }
 
-/// A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the two prompt files, its record
-/// holding questions 0001-0003 (no real pointer: a scratch record); 476 T43: it was a session clone `<mirror>/.clones/me`.
+// A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the two prompt files, its record
+// holding questions 0001-0003 (no real pointer: a scratch record); 476 T43: it was a session clone `<mirror>/.clones/me`.
 pub(super) fn tree(d: &Path) -> String {
     let (_, root) = crate::tests::layout_tree(d, "me");
     put(
@@ -40,7 +40,7 @@ pub(super) fn tree(d: &Path) -> String {
     root.to_string_lossy().into_owned()
 }
 
-/// The main checkout of [`tree`]'s tree, which holds the git common directory its sessions' logs are made in.
+// The main checkout of [`tree`]'s tree, which holds the git common directory its sessions' logs are made in.
 pub(super) fn checkout(root: &str) -> &str {
     root.trim_end_matches("/.worktrees/me")
 }

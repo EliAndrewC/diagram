@@ -1,18 +1,18 @@
-//! The web as walked (feature 444 T30): lanes met end to end read as one way; a way may not run beside another past a pitch; a
-//! free end that stops short of a way it is making for is carried onto it, as the settle carries it; and a farmhouse discharges at
-//! most two free ends (`joints.py` `as_walked`; `serve.py` `sampled`, `shadow_measure`, `runs_beside`, `shadowed_by`; `tree.py`
-//! `tree_shadows`, `walked_shadows`, `as_joined`; `law/meet.py` `near_misses`, `free_end`, `box_gap`, `span_walkable`,
-//! `meets_clean`; `law/shape.py` `reach_to_steading`; `law/ends.py` `fronting_ends`).
-//!
-//! Research:
-//!     lanes met end to end are one - research/questions/0081-village-lanes.drawing.html: read as one way
-//!     no doubled band - DEVIATION research/questions/0081-village-lanes.drawing.html: two paths running side by side are drawn as one, and two lanes met end to end are read as one (`walked_shadows`) - an access lane may not run beside another past a pitch, measured with no angle where the page's test is under 20 degrees, a departure the code keeps until feature 417 T32
-//!     two ways read apart - CONVENTION: 30 ft at fit zoom
-//!     the along-row span - NONE: the pitch a way may run beside another for, 100 ft
-//!     a join that stops short - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined
-//!     making for a way - CONVENTION: within 60 degrees of the end's heading
-//!     an end reaches a farmhouse - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: "within 60 ft of the house, or within 12 ft of the steading's built ground" (the page's own guess)
-//!     free ends at a house - GUESS: searched, the record silent (feature 417 T29 pass A2, 2026-10-25) - one main door served a minka's household (JAANUS, Edo period, pass A2); no page gives how many ends meet at one; at most `DOORSTEP_MAX` (2) free lane ends at a house
+// The web as walked (feature 444 T30): lanes met end to end read as one way; a way may not run beside another past a pitch; a
+// free end that stops short of a way it is making for is carried onto it, as the settle carries it; and a farmhouse discharges at
+// most two free ends (`joints.py` `as_walked`; `serve.py` `sampled`, `shadow_measure`, `runs_beside`, `shadowed_by`; `tree.py`
+// `tree_shadows`, `walked_shadows`, `as_joined`; `law/meet.py` `near_misses`, `free_end`, `box_gap`, `span_walkable`,
+// `meets_clean`; `law/shape.py` `reach_to_steading`; `law/ends.py` `fronting_ends`).
+//
+// Research:
+//     lanes met end to end are one - research/questions/0081-village-lanes.drawing.html: read as one way
+//     no doubled band - DEVIATION research/questions/0081-village-lanes.drawing.html: two paths running side by side are drawn as one, and two lanes met end to end are read as one (`walked_shadows`) - an access lane may not run beside another past a pitch, measured with no angle where the page's test is under 20 degrees, a departure the code keeps until feature 417 T32
+//     two ways read apart - CONVENTION: 30 ft at fit zoom
+//     the along-row span - NONE: the pitch a way may run beside another for, 100 ft
+//     a join that stops short - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined
+//     making for a way - CONVENTION: within 60 degrees of the end's heading
+//     an end reaches a farmhouse - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: "within 60 ft of the house, or within 12 ft of the steading's built ground" (the page's own guess)
+//     free ends at a house - GUESS: searched, the record silent (feature 417 T29 pass A2, 2026-10-25) - one main door served a minka's household (JAANUS, Edo period, pass A2); no page gives how many ends meet at one; at most `DOORSTEP_MAX` (2) free lane ends at a house
 #![expect(
     clippy::many_single_char_names,
     clippy::cast_possible_truncation,
@@ -32,28 +32,28 @@ use crate::ways::route::length;
 use crate::ways::squaring::kink_spans;
 use crate::ways::track::{crosses_fabric, in_poly, poly_box, segments_cross, Box4};
 
-/// How near two ways read as one, and how long beside one another they may run (ft).
-///
-/// Research:
-///     two ways read apart - CONVENTION: 30 ft at fit zoom
-///     the along-row span - NONE: the pitch a way may run beside another for, 100 ft
+// How near two ways read as one, and how long beside one another they may run (ft).
+//
+// Research:
+//     two ways read apart - CONVENTION: 30 ft at fit zoom
+//     the along-row span - NONE: the pitch a way may run beside another for, 100 ft
 pub const SHADOW: (f64, f64) = (30.0, 100.0);
 
-/// A join's reach, the bearing it is made for within (degrees), and the most free ends one farmhouse may discharge.
-///
-/// Research:
-///     a join that stops short - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined
-///     making for a way - CONVENTION: within 60 degrees of the end's heading
-///     ends one house may absolve - GUESS: searched, the record silent (feature 417 T29 pass A2, 2026-10-25); two
+// A join's reach, the bearing it is made for within (degrees), and the most free ends one farmhouse may discharge.
+//
+// Research:
+//     a join that stops short - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined
+//     making for a way - CONVENTION: within 60 degrees of the end's heading
+//     ends one house may absolve - GUESS: searched, the record silent (feature 417 T29 pass A2, 2026-10-25); two
 pub const JOIN: (f64, f64, usize) = (25.0, 60.0, 2);
 
-/// An end's reach to a farmhouse: from its center, and from its steading's built ground (ft).
-///
-/// Research:
-///     an end reaches a farmhouse - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: within 60 ft of the house, or within 12 ft of the steading's built ground
+// An end's reach to a farmhouse: from its center, and from its steading's built ground (ft).
+//
+// Research:
+//     an end reaches a farmhouse - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: within 60 ft of the house, or within 12 ft of the steading's built ground
 pub const STEADING: (f64, f64) = (60.0, 12.0);
 
-/// The ways a walker reads: every chain of lanes met end to end joined into one polyline, and each lane's way.
+// The ways a walker reads: every chain of lanes met end to end joined into one polyline, and each lane's way.
 #[must_use]
 pub fn as_walked(lanes: &[Lane]) -> (Vec<Vec<Pt>>, Vec<usize>) {
     crate::counts::note("write@as_walked", lanes.len() as u64);
@@ -100,7 +100,7 @@ pub fn as_walked(lanes: &[Lane]) -> (Vec<Vec<Pt>>, Vec<usize>) {
     (ways, owner)
 }
 
-/// A way's points every 4 ft, and its last.
+// A way's points every 4 ft, and its last.
 #[must_use]
 pub fn sampled(p: &[Pt]) -> Vec<Pt> {
     let mut out = Vec::new();
@@ -116,7 +116,7 @@ pub fn sampled(p: &[Pt]) -> Vec<Pt> {
     out
 }
 
-/// Does way `p` (its samples `run`) run beside way `o`, within the shadow, unbroken, for more than a pitch?
+// Does way `p` (its samples `run`) run beside way `o`, within the shadow, unbroken, for more than a pitch?
 #[must_use]
 pub fn runs_beside(p: &[Pt], run: &[Pt], o: &[Pt], tests: &mut Counts) -> bool {
     let (near, pitch) = SHADOW;
@@ -140,7 +140,7 @@ pub fn runs_beside(p: &[Pt], run: &[Pt], o: &[Pt], tests: &mut Counts) -> bool {
     worst as f64 * step > pitch
 }
 
-/// The first other way that way `i` runs beside, or None.
+// The first other way that way `i` runs beside, or None.
 #[must_use]
 pub fn shadowed_by(ways: &[Vec<Pt>], i: usize, tests: &mut Counts) -> Option<usize> {
     let p = &ways[i];
@@ -151,7 +151,7 @@ pub fn shadowed_by(ways: &[Vec<Pt>], i: usize, tests: &mut Counts) -> Option<usi
     (0..ways.len()).find(|&j| j != i && runs_beside(p, &run, &ways[j], tests))
 }
 
-/// Does the last way run beside another past a pitch, or another beside it?
+// Does the last way run beside another past a pitch, or another beside it?
 #[must_use]
 pub fn tree_shadows(ways: &[Vec<Pt>], tests: &mut Counts) -> bool {
     let last = ways.len() - 1;
@@ -160,8 +160,8 @@ pub fn tree_shadows(ways: &[Vec<Pt>], tests: &mut Counts) -> bool {
             .any(|i| shadowed_by(&[ways[i].clone(), ways[last].clone()], 0, tests).is_some())
 }
 
-/// Does the way the last lane is read as - the lanes met end to end joined - run beside another way past a pitch, or another
-/// beside it?
+// Does the way the last lane is read as - the lanes met end to end joined - run beside another way past a pitch, or another
+// beside it?
 #[must_use]
 pub fn walked_shadows(lanes: &[Lane], tests: &mut Counts) -> bool {
     let (ways, owner) = as_walked(lanes);
@@ -176,7 +176,7 @@ pub fn walked_shadows(lanes: &[Lane], tests: &mut Counts) -> bool {
     tree_shadows(&order, tests)
 }
 
-/// How far `q` lies from the box (0 inside it).
+// How far `q` lies from the box (0 inside it).
 #[must_use]
 pub fn box_gap(q: Pt, b: Box4) -> f64 {
     crate::counts::note("dist@box_gap", 1);
@@ -186,14 +186,14 @@ pub fn box_gap(q: Pt, b: Box4) -> f64 {
         .hypot((b.1 - q.1).max(0.0).max(q.1 - b.3))
 }
 
-/// The ways' segments filed in the lane law's box grid, each with its way: an end asks only the segments near it.
+// The ways' segments filed in the lane law's box grid, each with its way: an end asks only the segments near it.
 pub struct WayIndex {
     segs: Vec<(Pt, Pt, usize)>,
     grid: BoxGrid,
 }
 
 impl WayIndex {
-    /// The segments of `ways` (a way of fewer than two points has none), filed by box.
+    // The segments of `ways` (a way of fewer than two points has none), filed by box.
     #[must_use]
     pub fn new(ways: &[Vec<Pt>]) -> Self {
         let segs: Vec<(Pt, Pt, usize)> = ways
@@ -208,7 +208,7 @@ impl WayIndex {
         Self { segs, grid }
     }
 
-    /// The ways with a segment whose box comes within `r` of `q`, each once, in order.
+    // The ways with a segment whose box comes within `r` of `q`, each once, in order.
     #[must_use]
     pub fn ways_near(&self, q: Pt, r: f64) -> Vec<usize> {
         let mut out: Vec<usize> = self
@@ -221,7 +221,7 @@ impl WayIndex {
         out
     }
 
-    /// Does the end `q` of way `i` touch no other way (`free_end`, asked of the segments within the touch of it)?
+    // Does the end `q` of way `i` touch no other way (`free_end`, asked of the segments within the touch of it)?
     #[must_use]
     pub fn free_end(&self, i: usize, q: Pt) -> bool {
         let t = TOUCH.1;
@@ -234,7 +234,7 @@ impl WayIndex {
     }
 }
 
-/// Does the end `q` of way `i` touch no other way?
+// Does the end `q` of way `i` touch no other way?
 #[must_use]
 pub fn free_end(ways: &[Vec<Pt>], i: usize, q: Pt) -> bool {
     crate::counts::note("seg_test@free_end", ways.len().saturating_sub(1) as u64);
@@ -251,7 +251,7 @@ pub fn free_end(ways: &[Vec<Pt>], i: usize, q: Pt) -> bool {
         })
 }
 
-/// Does the run's last end meet the way `tread` as the law asks: no hook, no needle, no hairpin at the track's start, no fold?
+// Does the run's last end meet the way `tread` as the law asks: no hook, no needle, no hairpin at the track's start, no fold?
 #[must_use]
 pub fn meets_clean(run: &[Pt], tread: &[Pt], connector: bool) -> bool {
     let pair = [
@@ -280,8 +280,8 @@ pub fn meets_clean(run: &[Pt], tread: &[Pt], connector: bool) -> bool {
             .any(|&(i, ei, j, ej)| (i, ei) == (0, -1) || (j, ej) == (0, -1))
 }
 
-/// May a short span of tread be laid from `p` to `q`: across no water, no field, dry plot or marsh, no farmhouse, no yard or
-/// garden, and not along a way other than the lanes `skip`?
+// May a short span of tread be laid from `p` to `q`: across no water, no field, dry plot or marsh, no farmhouse, no yard or
+// garden, and not along a way other than the lanes `skip`?
 #[must_use]
 pub fn span_walkable(
     g: &LawGround,
@@ -323,9 +323,9 @@ pub fn span_walkable(
         })
 }
 
-/// Every free lane end that stops short of a way it is making for - within a join's reach, within the bearing, a walkable span
-/// to it that meets the way cleanly and bends no worse - as (lane, end, the point it should meet). A household's way's door end
-/// serves its house, and the track out's ends are never joins.
+// Every free lane end that stops short of a way it is making for - within a join's reach, within the bearing, a walkable span
+// to it that meets the way cleanly and bends no worse - as (lane, end, the point it should meet). A household's way's door end
+// serves its house, and the track out's ends are never joins.
 #[must_use]
 pub fn near_misses(g: &LawGround, lanes: &[Lane], tests: &mut Counts) -> Vec<(usize, i8, Pt)> {
     let ways: Vec<Vec<Pt>> = lanes.iter().map(|l| l.pts.clone()).collect();
@@ -382,7 +382,7 @@ pub fn near_misses(g: &LawGround, lanes: &[Lane], tests: &mut Counts) -> Vec<(us
     out
 }
 
-/// The first `n` lanes of the trial web with every end that stops short of a way carried onto it.
+// The first `n` lanes of the trial web with every end that stops short of a way carried onto it.
 #[must_use]
 pub fn as_joined(g: &LawGround, trial: &[Lane], n: usize, tests: &mut Counts) -> Vec<Lane> {
     let mut out: Vec<Lane> = trial[..n].to_vec();
@@ -398,11 +398,11 @@ pub fn as_joined(g: &LawGround, trial: &[Lane], n: usize, tests: &mut Counts) ->
     out
 }
 
-/// A farmhouse and the built ground of its steading, as an end reaches them.
+// A farmhouse and the built ground of its steading, as an end reaches them.
 pub struct Steading {
-    /// The house.
+    // The house.
     pub house: House,
-    /// Its byres, sheds, threshing yard and gardens.
+    // Its byres, sheds, threshing yard and gardens.
     pub parts: Vec<Vec<Pt>>,
 }
 
@@ -415,7 +415,7 @@ fn ring_gap(q: Pt, r: &[Pt]) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// Does a lane end reach this farmhouse: within its reach of the house's center, or of its steading's built ground?
+// Does a lane end reach this farmhouse: within its reach of the house's center, or of its steading's built ground?
 #[must_use]
 pub fn reach_to_steading(end: Pt, s: &Steading) -> bool {
     let (center, built) = STEADING;
@@ -424,8 +424,8 @@ pub fn reach_to_steading(end: Pt, s: &Steading) -> bool {
         || s.parts.iter().any(|r| ring_gap(end, r) <= built)
 }
 
-/// How many free lane ends each farmhouse discharges: an end, the track out's aside, touching no other way and reaching its
-/// nearest farmhouse.
+// How many free lane ends each farmhouse discharges: an end, the track out's aside, touching no other way and reaching its
+// nearest farmhouse.
 #[must_use]
 pub fn fronting_counts(lanes: &[Lane], steadings: &[Steading]) -> Vec<usize> {
     let index = WayIndex::new(&lanes.iter().map(|l| l.pts.clone()).collect::<Vec<_>>());

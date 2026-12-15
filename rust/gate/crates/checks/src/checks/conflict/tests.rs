@@ -1,4 +1,4 @@
-//! The detector over a tree of its own.
+// The detector over a tree of its own.
 
 use super::super::tests::{commit, put, repo};
 use super::{cases, cli, command_shapes, tracked_check};

@@ -1,14 +1,14 @@
-//! The usual gap off a feature's drawn edge (feature 449 T209): research/questions/0242's drawing page, "The gap is measured from the
-//! edge of the feature as it is drawn" - a stroked building's drawn edge is its stroke's outer edge, and the nearness test and the seat
-//! both measure from it, so the place directly above a stroked building is not refused by the building's own stroke.
-//!
-//! Research: the drawn-edge tests - NONE: tests of the gap rule claimed where the placer decides it, deciding nothing themselves
+// The usual gap off a feature's drawn edge (feature 449 T209): research/questions/0242's drawing page, "The gap is measured from the
+// edge of the feature as it is drawn" - a stroked building's drawn edge is its stroke's outer edge, and the nearness test and the seat
+// both measure from it, so the place directly above a stroked building is not refused by the building's own stroke.
+//
+// Research: the drawn-edge tests - NONE: tests of the gap rule claimed where the placer decides it, deciding nothing themselves
 
 use super::super::geom::{turn, Pt};
 use super::super::search::How;
 use super::{block_box, of, seats, sheet};
 
-/// A small storehouse at `x, y`, `w` x `h`, filled and stroked `sw` px wide, turned `deg` about its middle, its name too wide for it.
+// A small storehouse at `x, y`, `w` x `h`, filled and stroked `sw` px wide, turned `deg` about its middle, its name too wide for it.
 fn storehouse((x, y, w, h): (u32, u32, u32, u32), sw: f64, deg: i32) -> String {
     let (cx, cy) = (
         f64::from(x) + f64::from(w) / 2.0,
@@ -19,8 +19,8 @@ fn storehouse((x, y, w, h): (u32, u32, u32, u32), sw: f64, deg: i32) -> String {
     )
 }
 
-/// 0242: a stroked building too small for its name is named directly above it, the first ranked place, half the letter height off
-/// its stroke's outer edge - not refused by its own stroke and sent to a diagonal.
+// 0242: a stroked building too small for its name is named directly above it, the first ranked place, half the letter height off
+// its stroke's outer edge - not refused by its own stroke and sent to a diagonal.
 #[test]
 fn a_stroked_building_is_named_above_it_off_its_drawn_edge() {
     for sw in [1.0, 1.5, 3.0] {
@@ -37,7 +37,7 @@ fn a_stroked_building_is_named_above_it_off_its_drawn_edge() {
     }
 }
 
-/// 0242: a turned stroked building is named directly above it as the words read, the gap measured off its turned stroke's outer edge.
+// 0242: a turned stroked building is named directly above it as the words read, the gap measured off its turned stroke's outer edge.
 #[test]
 fn a_turned_stroked_building_is_named_above_it_off_its_drawn_edge() {
     let all = seats(&sheet(400, 300, &storehouse((190, 140, 20, 20), 2.0, 30)));
@@ -51,8 +51,8 @@ fn a_turned_stroked_building_is_named_above_it_off_its_drawn_edge() {
     assert!((top - 4.0 - foot).abs() < 1e-6, "foot {foot}, top {top}");
 }
 
-/// 0242: a road's name stands the usual gap off the road's drawn edge - its stroke's outer edge, not its center line - directly above
-/// it as the words read.
+// 0242: a road's name stands the usual gap off the road's drawn edge - its stroke's outer edge, not its center line - directly above
+// it as the words read.
 #[test]
 fn a_roads_name_stands_off_its_drawn_edge() {
     let all = seats(&sheet(

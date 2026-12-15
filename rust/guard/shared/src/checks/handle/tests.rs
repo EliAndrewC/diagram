@@ -502,8 +502,8 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
     assert_eq!(code, 0);
 }
 
-/// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-/// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
+// fail the test rather than hang it).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -511,8 +511,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-/// A `make done` past a million steps of command (feature 449 T185): `MAKE_DONE` erred at `fancy_regex`'s old limit and read as no
-/// gate run, so the arbiter's hold was not asked.
+// A `make done` past a million steps of command (feature 449 T185): `MAKE_DONE` erred at `fancy_regex`'s old limit and read as no
+// gate run, so the arbiter's hold was not asked.
 #[test]
 fn a_make_done_past_a_million_steps_is_seen() {
     let command = format!(
@@ -525,8 +525,8 @@ fn a_make_done_past_a_million_steps_is_seen() {
     );
 }
 
-/// A plan review's dispatch records the tree its call ran in, a directory inside it read as the tree's root: the one tree its hold's
-/// write-back runs in (451 T123).
+// A plan review's dispatch records the tree its call ran in, a directory inside it read as the tree's root: the one tree its hold's
+// write-back runs in (451 T123).
 #[test]
 fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
     let (root, _) = setup("dispatch-root");
@@ -543,9 +543,9 @@ fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
     assert!(rooted, "{said} {recorded}");
 }
 
-/// The footnote hold's trip outlives the refusal that made it (ruling `ask:454-c1b-fixloop-retrip`): a refused dispatch saves the
-/// trigger, so the next dispatch names the SAME trigger, and once that trigger is ruled the dispatch goes through.
-/// `GUARD_EDIT_OK`: the test of a fix to a guard that fired on correct work.
+// The footnote hold's trip outlives the refusal that made it (ruling `ask:454-c1b-fixloop-retrip`): a refused dispatch saves the
+// trigger, so the next dispatch names the SAME trigger, and once that trigger is ruled the dispatch goes through.
+// `GUARD_EDIT_OK`: the test of a fix to a guard that fired on correct work.
 #[test]
 fn a_refused_dispatch_keeps_the_footnote_holds_trip() {
     let (root, manifest) = setup("fixloop-kept");
@@ -583,7 +583,7 @@ fn a_refused_dispatch_keeps_the_footnote_holds_trip() {
     assert!(state(&root)["flag_trips"].get("0105#bath").is_none());
 }
 
-/// One record-format round on 0097 through the hook's three events, its reply `reply`.
+// One record-format round on 0097 through the hook's three events, its reply `reply`.
 fn record_round(root: &Path, prompt: &str, tid: &str, at: f64) -> String {
     let said = handle(
         "dispatch",
@@ -656,14 +656,14 @@ fn git(at: &Path, args: &[&str]) {
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
-/// Commit everything in `at` as `msg`.
+// Commit everything in `at` as `msg`.
 fn commit(at: &Path, msg: &str) {
     git(at, &["add", "-A"]);
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     git(at, &[&who[..], &["commit", "-q", "-m", msg]].concat());
 }
 
-/// A clone with 0097's page committed and pushed to a bare `origin`, and a second clone of that origin: another session.
+// A clone with 0097's page committed and pushed to a bare `origin`, and a second clone of that origin: another session.
 fn two_sessions(
     tag: &str,
 ) -> (
@@ -694,7 +694,7 @@ fn two_sessions(
     (root, up, other)
 }
 
-/// The other session lands `file` with `body`; this clone fetches and merges it (a fetch move of `origin/main`).
+// The other session lands `file` with `body`; this clone fetches and merges it (a fetch move of `origin/main`).
 fn they_land(root: &Path, other: &Path, file: &str, body: &str) {
     git(other, &["fetch", "-q", "origin"]);
     git(other, &["merge", "-q", "--ff-only", "origin/main"]);
@@ -707,7 +707,7 @@ fn they_land(root: &Path, other: &Path, file: &str, body: &str) {
     git(root, &["merge", "-q", "--ff-only", "origin/main"]);
 }
 
-/// This clone lands `file` with `body` (a push move of `origin/main`).
+// This clone lands `file` with `body` (a push move of `origin/main`).
 fn we_land(root: &Path, file: &str, body: &str) {
     let path = root.join(file);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -716,7 +716,7 @@ fn we_land(root: &Path, file: &str, body: &str) {
     git(root, &["push", "-q", "origin", "HEAD:main"]);
 }
 
-/// A record round dispatched, returned and answered (`make record-answer`), as 0097's 2026-11-24 rounds stand in the clone's state.
+// A record round dispatched, returned and answered (`make record-answer`), as 0097's 2026-11-24 rounds stand in the clone's state.
 fn answered_round(root: &Path, prompt: &str, tid: &str, at: f64) -> String {
     let said = record_round(root, prompt, tid, at);
     crate::checks::rounds::record_answer(root, "record-format", &["record-format:0097".to_owned()]);
@@ -780,9 +780,9 @@ fn a_later_batch_whose_page_another_session_moved_starts_a_fresh_count() {
         .contains("round 5 of `record-format` on q:0097 passes its cap of 4"));
 }
 
-/// 451 T306 (T295's D3 limit): a Bash call is placed in the tree its command lands in, as the walk reads its `cd`s and `-C`s, so a
-/// builder's `cd <worktree> && sed -i ... plan.md`, run with the session's clone as its cwd, is judged and written back in the
-/// worktree; a call that moves nowhere, and any other tool's, stays in its cwd's tree.
+// 451 T306 (T295's D3 limit): a Bash call is placed in the tree its command lands in, as the walk reads its `cd`s and `-C`s, so a
+// builder's `cd <worktree> && sed -i ... plan.md`, run with the session's clone as its cwd, is judged and written back in the
+// worktree; a call that moves nowhere, and any other tool's, stays in its cwd's tree.
 #[test]
 fn a_bash_call_is_placed_where_its_command_lands() {
     let clone = clone_at("lands-clone");
@@ -817,7 +817,7 @@ fn a_bash_call_is_placed_where_its_command_lands() {
     assert_eq!(super::call_root(&edit), Some(clone.to_path_buf()));
 }
 
-/// `n` record-check dispatches, each made inside the window.
+// `n` record-check dispatches, each made inside the window.
 fn dispatched(n: usize) -> Value {
     let rows: serde_json::Map<String, Value> = (0..n)
         .map(|i| (format!("d{i}"), json!({"t": 10.0})))
@@ -842,9 +842,9 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     assert!(owed.contains("10 check dispatches over 0 changed lines"));
 }
 
-/// RED FIRST (477 T321): the round arbiter's dispatch reads the rulings of its trigger's own feature, not the active one's (483's
-/// plan round, asked while 477 was active, was dispatched again after its ruling), and an already-ruled trigger's owed row is cleared
-/// with the refusal, so a row written owed again from a tree that lacked the ruling never outlives it.
+// RED FIRST (477 T321): the round arbiter's dispatch reads the rulings of its trigger's own feature, not the active one's (483's
+// plan round, asked while 477 was active, was dispatched again after its ruling), and an already-ruled trigger's owed row is cleared
+// with the refusal, so a row written owed again from a tree that lacked the ruling never outlives it.
 #[test]
 fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owed_row_cleared() {
     let (root, _) = setup("t321-ruled");

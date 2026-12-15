@@ -1,6 +1,6 @@
-//! A modal check's BUNDLE and its PREPASS (from `modal_bundle.py`, feature 319, plan D5): what `modal-form`, `modal-research` or `modal-depiction` reads, copied OUT of the repository; refused while a check before it in the order (form, research, depiction) is owed (feature 375 amendment 3) or a unit owed only a triage is untriaged (feature 375 FR-001).
-//!
-//! `l7r-gate record modal-bundle KIND [--for modal-form|modal-research|modal-depiction] [--out DIR] [--root DIR] [--prepass] [--reason WHY]`.
+// A modal check's BUNDLE and its PREPASS (from `modal_bundle.py`, feature 319, plan D5): what `modal-form`, `modal-research` or `modal-depiction` reads, copied OUT of the repository; refused while a check before it in the order (form, research, depiction) is owed (feature 375 amendment 3) or a unit owed only a triage is untriaged (feature 375 FR-001).
+//
+// `l7r-gate record modal-bundle KIND [--for modal-form|modal-research|modal-depiction] [--out DIR] [--root DIR] [--prepass] [--reason WHY]`.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -35,7 +35,7 @@ const QUESTIONS: &str = "research/questions";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
 const STANDARD: &str = "docs/guidance/maps/modals.md";
 const PARTICULAR: &str = "docs/guidance/maps/modals-particular.md";
-/// Record talk and the old feature-level label, barred from the About tab (`docs/guidance/maps/modals.md` M11, M16).
+// Record talk and the old feature-level label, barred from the About tab (`docs/guidance/maps/modals.md` M11, M16).
 const BARRED: [&str; 10] = [
     r"\bthis project\b",
     r"\bthe record\b",
@@ -66,7 +66,7 @@ static SENTENCE: LazyLock<Regex> = LazyLock::new(|| pyre(r"[.!?](\s|$)"));
 static BARRED_RE: LazyLock<Vec<Regex>> =
     LazyLock::new(|| BARRED.iter().map(|p| pyre(&format!("(?i){p}"))).collect());
 
-/// The About tab's word band, per form (`docs/guidance/maps/modals.md` M3, `docs/guidance/maps/modals-particular.md` P3; raised by the GM, 2026-10-09).
+// The About tab's word band, per form (`docs/guidance/maps/modals.md` M3, `docs/guidance/maps/modals-particular.md` P3; raised by the GM, 2026-10-09).
 fn band(form: &str) -> (usize, usize) {
     if form == "particular" {
         (80, 400)
@@ -83,7 +83,7 @@ fn guide(form: &str) -> &'static str {
     }
 }
 
-/// `m.tags.get(name, default)`.
+// `m.tags.get(name, default)`.
 fn tag_or<'a>(m: &'a Modal, name: &str, default: &'a str) -> &'a str {
     m.tags
         .iter()
@@ -91,7 +91,7 @@ fn tag_or<'a>(m: &'a Modal, name: &str, default: &'a str) -> &'a str {
         .map_or(default, |(_, v)| v.as_str())
 }
 
-/// A page's reader-visible words: comments and tags out, entities unescaped, whitespace folded.
+// A page's reader-visible words: comments and tags out, entities unescaped, whitespace folded.
 pub fn visible(text: &str) -> String {
     let bare = COMMENT.replace_all(text, " ");
     let bare = TAG.replace_all(&bare, " ");
@@ -124,7 +124,7 @@ fn subjects(text: &str) -> Vec<String> {
     Vec::new()
 }
 
-/// Every question and drawing page - not the notes, not the originals.
+// Every question and drawing page - not the notes, not the originals.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the record's page names, as `str.endswith` read them"
@@ -146,7 +146,7 @@ fn question_pages(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// The kind's words: its name, its key, and every glossary variant of either, longest first.
+// The kind's words: its name, its key, and every glossary variant of either, longest first.
 fn terms_of(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     let base: HashSet<String> = [m.tag("Name"), m.key.as_str()]
         .iter()
@@ -173,10 +173,10 @@ fn terms_of(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     Ok(out)
 }
 
-/// One candidate: (score, file, heading, tags, term hits, first words).
+// One candidate: (score, file, heading, tags, term hits, first words).
 pub type Candidate = (usize, String, String, Vec<String>, usize, String);
 
-/// Every candidate, best first - the UNION rule, never cut (plan D5).
+// Every candidate, best first - the UNION rule, never cut (plan D5).
 fn candidates(root: &Path, m: &Modal) -> Result<Vec<Candidate>, Fail> {
     let entry: Vec<String> = m.entry_files();
     let mut tags: HashSet<String> = HashSet::new();
@@ -227,7 +227,7 @@ fn candidates(root: &Path, m: &Modal) -> Result<Vec<Candidate>, Fail> {
     Ok(out)
 }
 
-/// A knob condition opening a modal item shown as "(only where <knob> is <value>)" (FR-015, plan D14).
+// A knob condition opening a modal item shown as "(only where <knob> is <value>)" (FR-015, plan D14).
 fn conditions_shown(text: &str) -> String {
     COND.replace_all(text, |c: &Captures<'_>| {
         let parts: Vec<String> = ONE
@@ -261,7 +261,7 @@ fn paragraphs(text: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The Guesses tab as the reader meets it: a reference to a tagged item filled from its tag (feature 451 T187), as the page writes it.
+// The Guesses tab as the reader meets it: a reference to a tagged item filled from its tag (feature 451 T187), as the page writes it.
 fn guesses(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     let raw: Vec<String> = py_lines(m.tag("Guesses"))
         .into_iter()
@@ -271,7 +271,7 @@ fn guesses(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     l7r_gate_registry::items::bullets(root, &m.key, raw).map_err(|e| fail(&e.message))
 }
 
-/// The modal as its reader meets it: the heading, each tab's text, and the questions the References tab lists.
+// The modal as its reader meets it: the heading, each tab's text, and the questions the References tab lists.
 fn render(root: &Path, m: &Modal) -> Result<String, Fail> {
     let mut lines = vec![
         format!("# {}", tag_or(m, "Name", &m.key)),
@@ -322,7 +322,7 @@ fn render(root: &Path, m: &Modal) -> Result<String, Fail> {
     Ok(conditions_shown(&lines.join("\n")))
 }
 
-/// The text `window` characters either side of the byte range `start..end` of `text`.
+// The text `window` characters either side of the byte range `start..end` of `text`.
 fn around(text: &str, start: usize, end: usize, window: usize) -> String {
     let (before, after) = (text[..start].chars().count(), text[..end].chars().count());
     text.chars()
@@ -331,7 +331,7 @@ fn around(text: &str, start: usize, end: usize, window: usize) -> String {
         .collect()
 }
 
-/// The mechanical half of the modal checks: the About band, barred phrases, long guesses, Entry files.
+// The mechanical half of the modal checks: the About band, barred phrases, long guesses, Entry files.
 pub fn prepass(root: &Path, m: &Modal) -> String {
     let about = m.tag("About");
     let n = split(about).len();
@@ -378,13 +378,13 @@ pub fn prepass(root: &Path, m: &Modal) -> String {
     out.join("\n") + "\n"
 }
 
-/// The wording `modal-research` rounds fixed on the pop-up `uid` that still stands in `text` (343's border-court ruling): `record apply-edits` (`apply_edits.rs`) refuses a modal-form EDIT that drops one.
+// The wording `modal-research` rounds fixed on the pop-up `uid` that still stands in `text` (343's border-court ruling): `record apply-edits` (`apply_edits.rs`) refuses a modal-form EDIT that drops one.
 #[must_use]
 pub fn research_held(root: &Path, uid: &str, text: &str) -> Vec<String> {
     research_held_in(root, uid, text, &transcripts_base())
 }
 
-/// [`research_held`], the transcripts under `base`.
+// [`research_held`], the transcripts under `base`.
 fn research_held_in(root: &Path, uid: &str, text: &str, base: &Path) -> Vec<String> {
     let state =
         load(&state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")));
@@ -425,8 +425,8 @@ fn research_held_in(root: &Path, uid: &str, text: &str, base: &Path) -> Vec<Stri
     out
 }
 
-/// Why `for_` must wait on `m`: a check BEFORE it in the order has a unit owed and unanswered in the answer records `s` (feature
-/// 375 amendment 3, FR-019a).
+// Why `for_` must wait on `m`: a check BEFORE it in the order has a unit owed and unanswered in the answer records `s` (feature
+// 375 amendment 3, FR-019a).
 fn order_hold(s: &Path, m: &Modal, for_: &str, rows: &[Unit]) -> String {
     let at = ORDER.iter().position(|a| *a == for_).unwrap_or(0);
     for agent in &ORDER[..at] {
@@ -446,7 +446,7 @@ fn order_hold(s: &Path, m: &Modal, for_: &str, rows: &[Unit]) -> String {
     String::new()
 }
 
-/// The MANIFEST's owed section: `owed-checks:`, a `unit:` line each, the pages kept as blobs (feature 375 plan D1), what owed each.
+// The MANIFEST's owed section: `owed-checks:`, a `unit:` line each, the pages kept as blobs (feature 375 plan D1), what owed each.
 fn owed_lines(root: &Path, m: &Modal, for_: &str, owed: &[Unit]) -> Result<String, Fail> {
     let (fp_form, fp_research) = modals::fingerprints(root, m)?;
     let units: Vec<(String, String)> = if for_ == FORM_CHECK {
@@ -500,16 +500,16 @@ fn owed_lines(root: &Path, m: &Modal, for_: &str, owed: &[Unit]) -> Result<Strin
     Ok(text)
 }
 
-/// What a bundle copies, in its MANIFEST's order.
+// What a bundle copies, in its MANIFEST's order.
 pub struct Put {
     pub out: PathBuf,
     pub rows: Vec<(String, String, String)>,
 }
 
 impl Put {
-    /// # Errors
-    ///
-    /// Where what it reads, writes or runs fails: the error says which and why.
+    // # Errors
+    //
+    // Where what it reads, writes or runs fails: the error says which and why.
     pub fn put(&mut self, name: &str, text: &str, origin: &str, what: &str) -> Result<(), Fail> {
         write(&self.out.join(name), text)?;
         self.rows
@@ -592,7 +592,7 @@ fn research_parts(
     Ok(())
 }
 
-/// The refusals before a bundle is written; Some(exit) where one stands.
+// The refusals before a bundle is written; Some(exit) where one stands.
 fn held_back(
     run: &mut Run,
     root: &Rooted,
@@ -637,7 +637,7 @@ fn held_back(
     Ok(Ok((!held.is_empty(), first)))
 }
 
-/// What a bundle is asked for: the check, the OUT given, the REASON and the `CHECK_ORDER_OK` escapes.
+// What a bundle is asked for: the check, the OUT given, the REASON and the `CHECK_ORDER_OK` escapes.
 pub struct Ask<'a> {
     pub for_: &'a str,
     pub out: &'a str,
@@ -645,7 +645,7 @@ pub struct Ask<'a> {
     pub order_ok: &'a str,
 }
 
-/// The MANIFEST's head, its table of copies and every copy inlined.
+// The MANIFEST's head, its table of copies and every copy inlined.
 fn manifest_lines(m: &Modal, for_: &str, put: &Put, beside: bool) -> Result<Vec<String>, Fail> {
     let mut manifest = vec![
         format!("# Check bundle - modal {}, for {for_}", m.cls),
@@ -676,8 +676,8 @@ fn manifest_lines(m: &Modal, for_: &str, put: &Put, beside: bool) -> Result<Vec<
     Ok(manifest)
 }
 
-/// The labeled items new on the pop-up's drawing pages since the merge base that its Guesses tab does not reference (451 T226), for the
-/// form check's Guesses look: none, no part.
+// The labeled items new on the pop-up's drawing pages since the merge base that its Guesses tab does not reference (451 T226), for the
+// form check's Guesses look: none, no part.
 fn drawing_items(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
     let items = modals::labeled::of_modal(root, &merge_base(root), m)?;
     if items.is_empty() {
@@ -708,11 +708,11 @@ fn drawing_items(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
     )
 }
 
-/// One pop-up's bundle (`bundle`).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// One pop-up's bundle (`bundle`).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result<i32, Fail> {
     let (for_, out_arg, reason) = (ask.for_, ask.out, ask.reason);
     let now = modals::modals_now(root, true)?;
@@ -811,7 +811,7 @@ pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result
     Ok(0)
 }
 
-/// ONE AGENT FOR SEVERAL POP-UPS OF ONE CHECK (feature 385 T02, plan D12): each its own bundle, one top MANIFEST.
+// ONE AGENT FOR SEVERAL POP-UPS OF ONE CHECK (feature 385 T02, plan D12): each its own bundle, one top MANIFEST.
 fn bundles(run: &mut Run, root: &Rooted, kinds: &[&str], ask: &Ask<'_>) -> Result<i32, Fail> {
     let (for_, out_arg) = (ask.for_, ask.out);
     let out = if out_arg.is_empty() {
@@ -896,13 +896,13 @@ fn specs() -> [Spec; 5] {
     ]
 }
 
-/// `record modal-bundle ...`.
+// `record modal-bundle ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-/// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let p = match parse_with(args, &specs(), 1) {

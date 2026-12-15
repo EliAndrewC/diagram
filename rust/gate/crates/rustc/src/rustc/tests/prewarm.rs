@@ -1,7 +1,7 @@
-//! The pre-warm of a pool tree (feature 451 T316): the test builds of the crates the commits since a handout moved, asked as a real
-//! run asks them; ended by a real run in its tree and starting nothing while no slot is spare, each only once the build in flight
-//! is done - a build is never cut (feature 451 T336) - never in the slots' queue, off at `L7R_PREWARM=0`, one a tree, and exit 0
-//! whatever cargo said.
+// The pre-warm of a pool tree (feature 451 T316): the test builds of the crates the commits since a handout moved, asked as a real
+// run asks them; ended by a real run in its tree and starting nothing while no slot is spare, each only once the build in flight
+// is done - a build is never cut (feature 451 T336) - never in the slots' queue, off at `L7R_PREWARM=0`, one a tree, and exit 0
+// whatever cargo said.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -33,8 +33,8 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// Two crates in a repository, `b` building on `a`, committed; then `edited`'s library changed and committed. The first commit comes
-/// back: what a handout would name as `--since`.
+// Two crates in a repository, `b` building on `a`, committed; then `edited`'s library changed and committed. The first commit comes
+// back: what a handout would name as `--since`.
 pub(super) fn moved_tree(edited: &str) -> (TempDir, String) {
     let (root, _, b) = kept_crates();
     std::fs::write(&b, "[package]\n[dependencies]\na = { path = \"../a\" }\n").unwrap();
@@ -48,9 +48,9 @@ pub(super) fn moved_tree(edited: &str) -> (TempDir, String) {
     (root, since)
 }
 
-/// A ceiling no load reaches before the pre-warm asks its first build (468 T262): its clock starts before its first look at the tree, so
-/// 50 ms passed with no build asked under the correctness tier's load (check-1365) and `until_calls` waited out its minute. A test of
-/// the ceiling passing mid-build sleeps it out after the first build is seen asked, so it has passed before that build ends.
+// A ceiling no load reaches before the pre-warm asks its first build (468 T262): its clock starts before its first look at the tree, so
+// 50 ms passed with no build asked under the correctness tier's load (check-1365) and `until_calls` waited out its minute. A test of
+// the ceiling passing mid-build sleeps it out after the first build is seen asked, so it has passed before that build ends.
 const CEILING_MS: u64 = 2_000;
 
 pub(super) fn knobs(ceiling_ms: u64) -> Knobs {
@@ -65,7 +65,7 @@ pub(super) fn knobs(ceiling_ms: u64) -> Knobs {
     }
 }
 
-/// A slot taken by a later compile while the pre-warm's build is in flight, waited for `secs` at most.
+// A slot taken by a later compile while the pre-warm's build is in flight, waited for `secs` at most.
 fn third(slots: &Slots, secs: u64) -> Option<crate::rustc::slot::Hold> {
     let slots = Slots {
         ceiling: Duration::from_secs(secs),
@@ -78,13 +78,13 @@ pub(super) fn since(commit: &str) -> Vec<String> {
     vec!["--since".to_owned(), commit.to_owned()]
 }
 
-/// The builds asked of the fake cargo (its `--version`, which a key reads, left out).
+// The builds asked of the fake cargo (its `--version`, which a key reads, left out).
 pub(super) fn builds(world: &World) -> Vec<String> {
     let all = calls(world);
     all.into_iter().filter(|c| c.starts_with("test")).collect()
 }
 
-/// The fake cargo's calls so far, waited for until there are `n` (a bound no load reaches).
+// The fake cargo's calls so far, waited for until there are `n` (a bound no load reaches).
 pub(super) fn until_calls(world: &World, n: usize) {
     let began = Instant::now();
     while builds(world).len() < n {
@@ -93,7 +93,7 @@ pub(super) fn until_calls(world: &World, n: usize) {
     }
 }
 
-/// The codes of the tree's `prewarm` phase lines.
+// The codes of the tree's `prewarm` phase lines.
 fn codes(root: &Path) -> Vec<i64> {
     phases(root)
         .iter()
@@ -102,9 +102,9 @@ fn codes(root: &Path) -> Vec<i64> {
         .collect()
 }
 
-/// Is the one slot under `dir` let go? Asked of a taker that waits, a minute at most: a slot just let go can read held for a moment, a
-/// child another test's thread is starting holding a copy of its open file until its exec (`slot.rs`) - so a bare `spare` straight
-/// after a pre-warm failed once inside a batch gate's coverage run (451 T424), where a hold never let go still fails here.
+// Is the one slot under `dir` let go? Asked of a taker that waits, a minute at most: a slot just let go can read held for a moment, a
+// child another test's thread is starting holding a copy of its open file until its exec (`slot.rs`) - so a bare `spare` straight
+// after a pre-warm failed once inside a batch gate's coverage run (451 T424), where a hold never let go still fails here.
 fn let_go(dir: &Path) -> bool {
     let slots = Slots {
         ceiling: Duration::from_secs(60),
@@ -165,7 +165,7 @@ fn the_moved_crates_test_builds_are_asked_as_a_real_run_asks_them_a_crate_before
     );
 }
 
-/// The pre-warm's build in flight has gone on for a while with nothing written of it: no phase line, so no cut.
+// The pre-warm's build in flight has gone on for a while with nothing written of it: no phase line, so no cut.
 pub(super) fn still_building(root: &Path) {
     std::thread::sleep(Duration::from_millis(150));
     assert!(codes(root).is_empty(), "{:?}", codes(root));
@@ -329,7 +329,7 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
     assert_eq!((builds(&world).len(), codes(&root)), (1, vec![137]));
 }
 
-/// The record a hung build's line names (470 T20), read; the line's other words held to `ran` and the next line's to `left`.
+// The record a hung build's line names (470 T20), read; the line's other words held to `ran` and the next line's to `left`.
 fn read_first(said: &str, ran: &str, left: &str) -> String {
     let before = format!("prewarm: rust/a - {ran} (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: ");
     let after = "; a link it leaves mixed is healed by the builder's next build\n";
@@ -343,11 +343,11 @@ fn read_first(said: &str, ran: &str, left: &str) -> String {
         .unwrap_or_else(|_| panic!("no record at {}", &said[at..end]))
 }
 
-/// `SLOW` for a lint pass: the test builds end at once, each clippy call stays in its build while `slow` lies beside it (30 s at most).
+// `SLOW` for a lint pass: the test builds end at once, each clippy call stays in its build while `slow` lies beside it (30 s at most).
 const SLOW_LINT: &str =
     "i=0\n[ \"$1\" = clippy ] && while [ -f \"$(dirname \"$0\")/slow\" ] && [ $i -lt 600 ]; do sleep 0.05; i=$((i+1)); done\nexit 0";
 
-/// The clippy calls of the fake cargo so far.
+// The clippy calls of the fake cargo so far.
 fn lint_calls(world: &World) -> usize {
     calls(world)
         .iter()
@@ -355,7 +355,7 @@ fn lint_calls(world: &World) -> usize {
         .count()
 }
 
-/// Waits, a minute at most, for the pre-warm's first lint pass to be asked.
+// Waits, a minute at most, for the pre-warm's first lint pass to be asked.
 fn until_lint(world: &World) {
     let began = Instant::now();
     while lint_calls(world) == 0 {
@@ -528,7 +528,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     assert_eq!(usage.code, 2);
 }
 
-/// `fixture`'s crates committed, then `a`'s code edited and committed: the first commit comes back, as a handout names it.
+// `fixture`'s crates committed, then `a`'s code edited and committed: the first commit comes back, as a handout names it.
 pub(super) fn handed_out(root: &Path) -> String {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "one"]);
@@ -539,14 +539,14 @@ pub(super) fn handed_out(root: &Path) -> String {
     since
 }
 
-/// The cargo calls of a world's fake cargo but its `--version`, which a key reads.
+// The cargo calls of a world's fake cargo but its `--version`, which a key reads.
 fn asked(world: &World) -> Vec<String> {
     let mut all = calls(world);
     all.retain(|c| c != "--version");
     all
 }
 
-/// The keys kept under a world's target directory, by name.
+// The keys kept under a world's target directory, by name.
 fn keys(world: &World) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(world.target.join(DIR))
         .into_iter()
@@ -558,14 +558,14 @@ fn keys(world: &World) -> Vec<String> {
     names
 }
 
-/// A builder's first test run of `a`: the telling and lane of its binary key's build (its run's own `cargo test` after it left out).
+// A builder's first test run of `a`: the telling and lane of its binary key's build (its run's own `cargo test` after it left out).
 fn first_test(world: &World, root: &Path) -> Vec<String> {
     let before = phases(root).len();
     assert_eq!(answer(world, "test", &["rust/a".to_owned()], false).code, 0);
     slot_lines(root, before)[..2].to_vec()
 }
 
-/// A fake cargo whose test builds fail while `fail-test` lies beside it, and whose clippy calls fail while `fail-clippy` does.
+// A fake cargo whose test builds fail while `fail-test` lies beside it, and whose clippy calls fail while `fail-clippy` does.
 const FAILS: &str = "[ -f \"$(dirname \"$0\")/fail-$1\" ] && exit 101\nexit 0";
 
 #[test]
@@ -681,7 +681,7 @@ fn a_crate_that_names_itself_is_warmed_at_all_three_passes_and_the_lint_is_off_a
     assert!(!off.stdout.contains("lint pass"), "{}", off.stdout);
 }
 
-/// Each pre-warm build's line names the crates cargo compiled (451 T528): the test build one, each lint pass two.
+// Each pre-warm build's line names the crates cargo compiled (451 T528): the test build one, each lint pass two.
 #[test]
 fn each_pre_warm_build_writes_the_crates_cargo_compiled() {
     let (root, _) = fixture();
@@ -697,7 +697,7 @@ fn each_pre_warm_build_writes_the_crates_cargo_compiled() {
     assert_eq!(counted, [1, 2, 2].map(serde_json::Value::from));
 }
 
-/// The commit the tree's own git directory keeps as its cache's warm one (470 T08), empty where none is kept.
+// The commit the tree's own git directory keeps as its cache's warm one (470 T08), empty where none is kept.
 pub(super) fn built(root: &Path) -> String {
     std::fs::read_to_string(root.join(".git/prewarm-built"))
         .unwrap_or_default()
@@ -763,7 +763,7 @@ fn the_locks_section_names_each_cargo_lock_and_who_holds_or_waits_on_it() {
     );
 }
 
-/// A hung build whose record could not be written says so on its line (470 T20's `none written`).
+// A hung build whose record could not be written says so on its line (470 T20's `none written`).
 #[test]
 fn a_hung_build_with_no_record_says_none_written() {
     use crate::rustc::prewarm::{said_of, End, Job};
@@ -808,9 +808,9 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     drop(real);
 }
 
-/// 468 T189: a hung build's kill starts no process, so a container at its process limit still ends it - the group's leader and its
-/// member alike. Only a real child's pid is ever passed here: the old body, handed 4294967295, ran `kill -s KILL -- -4294967295
-/// 4294967295`, which procps reads as -1, and ended the container twice (2026-12-05 14:04Z, 14:08Z).
+// 468 T189: a hung build's kill starts no process, so a container at its process limit still ends it - the group's leader and its
+// member alike. Only a real child's pid is ever passed here: the old body, handed 4294967295, ran `kill -s KILL -- -4294967295
+// 4294967295`, which procps reads as -1, and ended the container twice (2026-12-05 14:04Z, 14:08Z).
 #[test]
 fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
     use std::os::unix::process::CommandExt as _;
@@ -829,9 +829,9 @@ fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
     assert!(!member.wait().unwrap().success());
 }
 
-/// 468 T189, T193: no pid that is not a child's is ever sent a signal - 0 (the caller's own group), 1 (init, its group everything),
-/// past `i32` (the old program's -1) - the targets asked of `kill_targets` and read through the shared guard's `arg`, so no signal
-/// is sent whatever the answer.
+// 468 T189, T193: no pid that is not a child's is ever sent a signal - 0 (the caller's own group), 1 (init, its group everything),
+// past `i32` (the old program's -1) - the targets asked of `kill_targets` and read through the shared guard's `arg`, so no signal
+// is sent whatever the answer.
 #[test]
 fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
     use crate::rustc::prewarm::kill_targets;
@@ -846,7 +846,7 @@ fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
     assert_eq!(kill_targets(2).map(arg), [Some(-2), Some(2)]);
 }
 
-/// `--since <commit> --cover`: a fix-up's pre-warm (468 T229).
+// `--since <commit> --cover`: a fix-up's pre-warm (468 T229).
 fn covered(commit: &str) -> Vec<String> {
     vec![
         "--since".to_owned(),
@@ -855,16 +855,16 @@ fn covered(commit: &str) -> Vec<String> {
     ]
 }
 
-/// A fake cargo that notes each build's target directory in `targets` beside itself, then does `rest`.
+// A fake cargo that notes each build's target directory in `targets` beside itself, then does `rest`.
 fn noting_targets(rest: &str) -> String {
     format!(
         "[ \"$1\" = test ] && echo \"$CARGO_TARGET_DIR\" >> \"$(dirname \"$0\")/targets\"\n{rest}"
     )
 }
 
-/// 468 T229: a fix-up's tree is handed out at its batch's commit and its first `make crate-checks` compiled the coverage build cold
-/// (20 to 38 crates, 218-432 s, 11 fix-ups on 2026-12-05) - so `--cover` warms each moved crate's coverage build too, after the test
-/// builds and before the lint passes, in the crate's cover directory and with the coverage run's own words, so that run finds it fresh.
+// 468 T229: a fix-up's tree is handed out at its batch's commit and its first `make crate-checks` compiled the coverage build cold
+// (20 to 38 crates, 218-432 s, 11 fix-ups on 2026-12-05) - so `--cover` warms each moved crate's coverage build too, after the test
+// builds and before the lint passes, in the crate's cover directory and with the coverage run's own words, so that run finds it fresh.
 #[test]
 fn a_fixup_s_pre_warm_warms_the_moved_crates_coverage_builds_where_the_coverage_run_builds_them() {
     let (root, from) = moved_tree("b");
@@ -960,8 +960,8 @@ fn a_flag_after_since_other_than_cover_is_a_usage_error() {
     assert!(builds(&world).is_empty());
 }
 
-/// 468 T229: a named crate's coverage build is asked by its package (`-p`), as the coverage run asks it - lane-220's uncovered
-/// `-p`, the tree above naming no package.
+// 468 T229: a named crate's coverage build is asked by its package (`-p`), as the coverage run asks it - lane-220's uncovered
+// `-p`, the tree above naming no package.
 #[test]
 fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
     let (root, _) = moved_tree("b");

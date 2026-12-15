@@ -1,4 +1,4 @@
-//! The attempts log (feature 449 T145; each expected value `attempts.py`'s on the same input, 2026-11-16).
+// The attempts log (feature 449 T145; each expected value `attempts.py`'s on the same input, 2026-11-16).
 
 use std::path::{Path, PathBuf};
 
@@ -17,7 +17,7 @@ fn set(name: &str, value: &str) {
     VARS.with(|v| v.borrow_mut().insert(name.to_owned(), value.to_owned()));
 }
 
-/// A clone with the blocked list and a ledger home beside it; the test thread's environment cleared.
+// A clone with the blocked list and a ledger home beside it; the test thread's environment cleared.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     VARS.with(|v| v.borrow_mut().clear());
     let d = TempDir::new(&format!("attempts-{tag}"));

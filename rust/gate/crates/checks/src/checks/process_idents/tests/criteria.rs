@@ -1,5 +1,5 @@
-//! An ident's reviewer criteria (479 T11; spec FR-020, SC-013; plan D17): the check of an enforcement `reviewer` entry against its
-//! ident's `criteria.md` and its agent's file, the idents a diff cites, and the criteria an agent is fed.
+// An ident's reviewer criteria (479 T11; spec FR-020, SC-013; plan D17): the check of an enforcement `reviewer` entry against its
+// ident's `criteria.md` and its agent's file, the idents a diff cites, and the criteria an agent is fed.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -96,7 +96,7 @@ fn an_enforcement_reviewer_entry_names_an_agent_with_a_file_and_a_criterion_crit
     assert!(!out.stderr.contains("lacks"), "{}", out.stderr);
 }
 
-/// A unified diff of `files`, each `(path, hunk lines)`.
+// A unified diff of `files`, each `(path, hunk lines)`.
 fn diff(files: &[(&str, &str)]) -> String {
     let mut out = String::new();
     for (path, hunk) in files {

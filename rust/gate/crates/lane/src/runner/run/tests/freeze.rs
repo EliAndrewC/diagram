@@ -1,11 +1,11 @@
-//! THE FREEZE (feature 461 T101, plan D14; the GM 2026-11-28: "that's more about not in more things mid-landing", as dictated): a
-//! batch is its `batch` line's changes, read once when it forms. A hand-in that arrives while the batch is open - while it gates
-//! and runs again after a red, while it halves, while it stands stopped - joins the NEXT batch, never the open one, however large
-//! either is. The freeze, not a size cap, is what bounds a landing.
+// THE FREEZE (feature 461 T101, plan D14; the GM 2026-11-28: "that's more about not in more things mid-landing", as dictated): a
+// batch is its `batch` line's changes, read once when it forms. A hand-in that arrives while the batch is open - while it gates
+// and runs again after a red, while it halves, while it stands stopped - joins the NEXT batch, never the open one, however large
+// either is. The freeze, not a size cap, is what bounds a landing.
 
 use super::*;
 
-/// The changes of every `run` line of batch `id`, by their short shas.
+// The changes of every `run` line of batch `id`, by their short shas.
 fn ran(w: &World, id: &str) -> Vec<String> {
     let mut out = Vec::new();
     for l in w.lane() {
@@ -18,13 +18,13 @@ fn ran(w: &World, id: &str) -> Vec<String> {
     out
 }
 
-/// A hand-in of the other feature, made after the batch formed.
+// A hand-in of the other feature, made after the batch formed.
 fn late(w: &World, task: &str) -> String {
     w.hand_in("462", task, &format!("late-{task}.txt"), "late\n")
 }
 
-/// STOPPED WITH THE BATCH OPEN (a refusal naming no change): the late hand-in forms no batch while it stands, the resume runs the
-/// batch's own changes alone, and the next step's batch is the late one's.
+// STOPPED WITH THE BATCH OPEN (a refusal naming no change): the late hand-in forms no batch while it stands, the resume runs the
+// batch's own changes alone, and the next step's batch is the late one's.
 #[test]
 fn a_hand_in_that_arrives_while_a_batch_stands_stopped_joins_the_next_batch() {
     let w = world("lane-freeze-stopped");
@@ -54,8 +54,8 @@ fn a_hand_in_that_arrives_while_a_batch_stands_stopped_joins_the_next_batch() {
     assert_eq!(ran(&w, "lane-2"), [&arrived[..10]]);
 }
 
-/// GATING AND HALVING: a batch red at every run is run again and halved to its end by its own changes alone, though a hand-in
-/// waited beside it from its first run on - the stand-in's landing writes that hand-in's line itself, mid-run.
+// GATING AND HALVING: a batch red at every run is run again and halved to its end by its own changes alone, though a hand-in
+// waited beside it from its first run on - the stand-in's landing writes that hand-in's line itself, mid-run.
 #[test]
 fn a_hand_in_that_arrives_while_a_batch_gates_and_halves_is_in_none_of_its_runs() {
     let w = world("lane-freeze-halving");
@@ -86,8 +86,8 @@ fn a_hand_in_that_arrives_while_a_batch_gates_and_halves_is_in_none_of_its_runs(
     assert_eq!(log::batches(&w.lane())[1].changes, [arrived]);
 }
 
-/// STOPPED FOR A REPAIR (the tripwire's arbiter hold, 461 T18): the batch ended with its twice-pinned change held for the round
-/// arbiter. A hand-in that arrives then is the next batch's, alone - the held change is in no batch until its ruling's repair.
+// STOPPED FOR A REPAIR (the tripwire's arbiter hold, 461 T18): the batch ended with its twice-pinned change held for the round
+// arbiter. A hand-in that arrives then is the next batch's, alone - the held change is in no batch until its ruling's repair.
 #[test]
 fn a_hand_in_that_arrives_while_a_change_is_held_for_the_arbiter_joins_the_next_batch_without_it() {
     let w = world("lane-freeze-arbiter");

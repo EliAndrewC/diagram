@@ -1,6 +1,6 @@
-//! What the research record's tools share (feature 449 T79-T88, from `record.rs`, split out by T92): a reply, a flag's value, Python's
-//! `splitlines` and `read_text`, and the modules every record tool reads through - the git and Python seams (`repo`), argparse's reading
-//! (`args`), a delta's units (`units`), the bundles' helpers and runner (`bundle`).
+// What the research record's tools share (feature 449 T79-T88, from `record.rs`, split out by T92): a reply, a flag's value, Python's
+// `splitlines` and `read_text`, and the modules every record tool reads through - the git and Python seams (`repo`), argparse's reading
+// (`args`), a delta's units (`units`), the bundles' helpers and runner (`bundle`).
 
 use std::io::ErrorKind;
 use std::path::Path;
@@ -24,7 +24,7 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The value after `name` in `args`, or "".
+// The value after `name` in `args`, or "".
 #[must_use]
 pub fn flag<'a>(args: &'a [String], name: &str) -> &'a str {
     args.windows(2)
@@ -32,7 +32,7 @@ pub fn flag<'a>(args: &'a [String], name: &str) -> &'a str {
         .map_or("", |w| w[1].as_str())
 }
 
-/// `text` split as Python's `str.splitlines` splits it, so a form feed still ends a line and a line number means what it did.
+// `text` split as Python's `str.splitlines` splits it, so a form feed still ends a line and a line number means what it did.
 #[must_use]
 pub fn py_lines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -64,17 +64,17 @@ pub fn py_lines(text: &str) -> Vec<&str> {
     out
 }
 
-/// The first `n` characters of `text`.
+// The first `n` characters of `text`.
 #[must_use]
 pub fn first_chars(text: &str, n: usize) -> String {
     text.chars().take(n).collect()
 }
 
-/// `Path.read_text(encoding="utf-8")`: strict UTF-8, and universal newlines, so a file this rewrites comes out with Python's line ends.
-///
-/// # Errors
-///
-/// The read's failure, or `InvalidData` where the bytes are not UTF-8.
+// `Path.read_text(encoding="utf-8")`: strict UTF-8, and universal newlines, so a file this rewrites comes out with Python's line ends.
+//
+// # Errors
+//
+// The read's failure, or `InvalidData` where the bytes are not UTF-8.
 pub fn read_text(path: &Path) -> std::io::Result<String> {
     let text = String::from_utf8(std::fs::read(path)?).map_err(|_| ErrorKind::InvalidData)?;
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))

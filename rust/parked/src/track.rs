@@ -1,15 +1,15 @@
-//! The track stage (feature 444 T32): a row village's road - its first street's drawn span run on off the sheet at both ends
-//! along each end's last leg, each run over the brook at the ford that makes the walk shortest, threaded through the steadings
-//! and squared where it crosses water (`ways/track.py` `stage_track`; `ways/street.py` `drawn_span`, `street_span`,
-//! `brook_bounds`, `row_reach`, `street_runs_out`, `run_to_edge`; `ways/checks.py` `ford_crossing`, `ford_leg`;
-//! `ways/track.py` `thread_over_the_ford`). Every other form draws the track out the homesteads chose (`way_out_track`).
-//!
-//! Research:
-//!     street runs on off the map - research/questions/0033-row-villages-resson.drawing.html: the street runs on off the map as the road into it; it stands for the road the row stands on
-//!     street spans its farms - research/questions/0033-row-villages-resson.drawing.html, research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: from its first farm to its last, plus the run past them
-//!     square at the ford - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: the ford that makes the walk shortest, landings square to the reach
-//!     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square
-//!     street end short of the brook - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses the water only at one of its crossing places; the street stops short of the crossing
+// The track stage (feature 444 T32): a row village's road - its first street's drawn span run on off the sheet at both ends
+// along each end's last leg, each run over the brook at the ford that makes the walk shortest, threaded through the steadings
+// and squared where it crosses water (`ways/track.py` `stage_track`; `ways/street.py` `drawn_span`, `street_span`,
+// `brook_bounds`, `row_reach`, `street_runs_out`, `run_to_edge`; `ways/checks.py` `ford_crossing`, `ford_leg`;
+// `ways/track.py` `thread_over_the_ford`). Every other form draws the track out the homesteads chose (`way_out_track`).
+//
+// Research:
+//     street runs on off the map - research/questions/0033-row-villages-resson.drawing.html: the street runs on off the map as the road into it; it stands for the road the row stands on
+//     street spans its farms - research/questions/0033-row-villages-resson.drawing.html, research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: from its first farm to its last, plus the run past them
+//     square at the ford - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: the ford that makes the walk shortest, landings square to the reach
+//     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square
+//     street end short of the brook - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses the water only at one of its crossing places; the street stops short of the crossing
 
 #[cfg(feature = "python")]
 pub mod py;
@@ -24,38 +24,38 @@ use crate::law::rules::crossing_points;
 use crate::ways::squaring::square_run;
 use crate::ways::through::{thread_the_fabric, Fabric};
 
-/// How far the road is carried past the sheet's edge (ft).
-///
-/// Research:
-///     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 60 (run carried past the sheet's edge)
+// How far the road is carried past the sheet's edge (ft).
+//
+// Research:
+//     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 60 (run carried past the sheet's edge)
 pub const BEYOND_FT: f64 = 60.0;
 
-/// A ford's landing off the brook, square to its reach (ft).
-///
-/// Research:
-///     street end's stand-off - GUESS: `FORD_LANDING_FT` (22 ft) short of the crossing, a stand-off of ours; 0035, which gives the crossing places, is silent on the distance (searched, feature 417 T29 pass D)
+// A ford's landing off the brook, square to its reach (ft).
+//
+// Research:
+//     street end's stand-off - GUESS: `FORD_LANDING_FT` (22 ft) short of the crossing, a stand-off of ours; 0035, which gives the crossing places, is silent on the distance (searched, feature 417 T29 pass D)
 pub const FORD_LANDING_FT: f64 = 22.0;
 
-/// The street's vertices kept no nearer than this along it (ft).
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours - 40 (the drawn street's vertex step)
+// The street's vertices kept no nearer than this along it (ft).
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours - 40 (the drawn street's vertex step)
 pub const VERTEX_FT: f64 = 40.0;
 
-/// A row farm's frame where none is recorded (ft).
-///
-/// Research:
-///     a farm frame where none is recorded - research/questions/0033-row-villages-resson.drawing.html: a row village's holding 220 to 260 ft, drawn at its middle
+// A row farm's frame where none is recorded (ft).
+//
+// Research:
+//     a farm frame where none is recorded - research/questions/0033-row-villages-resson.drawing.html: a row village's holding 220 to 260 ft, drawn at its middle
 pub const ROW_FRAME_FT: f64 = 240.0;
 
-/// How far off a street a farm may stand and still be its own, and how far the street runs past its end farms, in frames.
-///
-/// Research:
-///     a farm's own street - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); a farm within 1.5 frames of the street is its own
-///     street run past its end farms - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); half a frame past the end farms at both ends of the span
+// How far off a street a farm may stand and still be its own, and how far the street runs past its end farms, in frames.
+//
+// Research:
+//     a farm's own street - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); a farm within 1.5 frames of the street is its own
+//     street run past its end farms - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); half a frame past the end farms at both ends of the span
 pub const ROW_REACH_FRAMES: (f64, f64) = (1.5, 0.5);
 
-/// The nearest point of the segment a-b to `p`.
+// The nearest point of the segment a-b to `p`.
 fn closest(p: Pt, a: Pt, b: Pt) -> Pt {
     let (vx, vy) = (b.0 - a.0, b.1 - a.1);
     let len2 = vx * vx + vy * vy;
@@ -67,8 +67,8 @@ fn closest(p: Pt, a: Pt, b: Pt) -> Pt {
     (a.0 + vx * t, a.1 + vy * t)
 }
 
-/// How far off a planned street a farm may stand and still be its own, and how far the street runs past its end farms: from
-/// the widest farm's frame (each frame's longer side), else `ROW_FRAME_FT`.
+// How far off a planned street a farm may stand and still be its own, and how far the street runs past its end farms: from
+// the widest farm's frame (each frame's longer side), else `ROW_FRAME_FT`.
 #[must_use]
 pub fn row_reach(frames: &[f64]) -> (f64, f64) {
     let fw = frames
@@ -79,8 +79,8 @@ pub fn row_reach(frames: &[f64]) -> (f64, f64) {
     (ROW_REACH_FRAMES.0 * fw, ROW_REACH_FRAMES.1 * fw)
 }
 
-/// `lo` and `hi` (arc lengths along `line`, cumulative `arc`) drawn in to `FORD_LANDING_FT` short of the nearest crossing of
-/// `brook` beyond the end farms' projections `first` and `last` - never past those projections themselves.
+// `lo` and `hi` (arc lengths along `line`, cumulative `arc`) drawn in to `FORD_LANDING_FT` short of the nearest crossing of
+// `brook` beyond the end farms' projections `first` and `last` - never past those projections themselves.
 #[must_use]
 pub fn brook_bounds(
     line: &[Pt],
@@ -108,9 +108,9 @@ pub fn brook_bounds(
     (lo, hi)
 }
 
-/// The stretch of a planned street its farms stand along: from the first farm's projection less `pad` to the last's plus
-/// `pad`, over the farms within `reach` of the line, stopped short of the brook past its end farms; empty when no farm is. The
-/// line's own vertices are kept, thinned to `VERTEX_FT`, its last kept.
+// The stretch of a planned street its farms stand along: from the first farm's projection less `pad` to the last's plus
+// `pad`, over the farms within `reach` of the line, stopped short of the brook past its end farms; empty when no farm is. The
+// line's own vertices are kept, thinned to `VERTEX_FT`, its last kept.
 #[must_use]
 pub fn street_span(
     line: &[Pt],
@@ -184,7 +184,7 @@ pub fn street_span(
     kept.into_iter().map(|i| line[i]).collect()
 }
 
-/// How far `end` stands from the sheet's edge straight on along the leg from `prev`, and that run carried `BEYOND_FT` past it.
+// How far `end` stands from the sheet's edge straight on along the leg from `prev`, and that run carried `BEYOND_FT` past it.
 #[must_use]
 pub fn run_to_edge(end: Pt, prev: Pt, sheet: Pt) -> (f64, Vec<Pt>) {
     let (dx, dy) = (end.0 - prev.0, end.1 - prev.1);
@@ -215,8 +215,8 @@ pub fn run_to_edge(end: Pt, prev: Pt, sheet: Pt) -> (f64, Vec<Pt>) {
     )
 }
 
-/// The run off the sheet from each end of a street, its first end's then its last's, each along that end's last leg (the 9th
-/// point in, or the street's other end where it is shorter).
+// The run off the sheet from each end of a street, its first end's then its last's, each along that end's last leg (the 9th
+// point in, or the street's other end where it is shorter).
 #[must_use]
 pub fn street_runs_out(street: &[Pt], sheet: Pt) -> [(f64, Vec<Pt>); 2] {
     let n = street.len();
@@ -226,8 +226,8 @@ pub fn street_runs_out(street: &[Pt], sheet: Pt) -> [(f64, Vec<Pt>); 2] {
     ]
 }
 
-/// The two landings of a square crossing at the ford that makes start -> ford -> end shortest, ordered from the start's bank;
-/// none where the straight run does not cross the brook or there is no ford.
+// The two landings of a square crossing at the ford that makes start -> ford -> end shortest, ordered from the start's bank;
+// none where the straight run does not cross the brook or there is no ford.
 #[must_use]
 pub fn ford_crossing(
     start: Pt,
@@ -273,9 +273,9 @@ pub fn ford_crossing(
     }
 }
 
-/// A run threaded round the steadings that crosses the brook at the ford it was laid over (`via`, the two landings): each leg
-/// threaded to its landing apart and the deck kept; threaded whole where the landings' middle is no recorded ford or a leg is
-/// clipped short of its landing.
+// A run threaded round the steadings that crosses the brook at the ford it was laid over (`via`, the two landings): each leg
+// threaded to its landing apart and the deck kept; threaded whole where the landings' middle is no recorded ford or a leg is
+// clipped short of its landing.
 #[must_use]
 pub fn thread_over_the_ford(
     f: &Fabric,
@@ -311,30 +311,30 @@ pub fn thread_over_the_ford(
     near.into_iter().chain(far).collect()
 }
 
-/// What a row village's road reads: its first planned street, that street's farms, the farms' frames, the brook, its fords,
-/// the sheet, the water the road is squared at, and the fabric it is threaded through.
+// What a row village's road reads: its first planned street, that street's farms, the farms' frames, the brook, its fords,
+// the sheet, the water the road is squared at, and the fabric it is threaded through.
 pub struct RoadSite<'a> {
-    /// The first planned street.
+    // The first planned street.
     pub street: &'a [Pt],
-    /// The houses of that street's farms.
+    // The houses of that street's farms.
     pub farms: &'a [Pt],
-    /// Each farm's frame's longer side.
+    // Each farm's frame's longer side.
     pub frames: &'a [f64],
-    /// The brook.
+    // The brook.
     pub brook: &'a [Pt],
-    /// Its fords.
+    // Its fords.
     pub fords: &'a [Pt],
-    /// The sheet (its width and height).
+    // The sheet (its width and height).
     pub sheet: Pt,
-    /// The water a run is squared at: each course with its half-width.
+    // The water a run is squared at: each course with its half-width.
     pub waters: &'a [(Vec<Pt>, f64)],
-    /// What a run is threaded through.
+    // What a run is threaded through.
     pub fabric: &'a Fabric<'a>,
 }
 
-/// A row village's road: the street as drawn (its farms' span, or the planned street where that span is short) run on off
-/// the sheet at both ends, the nearer end's run first, each over the brook at a ford, threaded and squared; the second the
-/// road running on.
+// A row village's road: the street as drawn (its farms' span, or the planned street where that span is short) run on off
+// the sheet at both ends, the nearer end's run first, each over the brook at a ford, threaded and squared; the second the
+// road running on.
 #[must_use]
 pub fn row_road(r: &RoadSite, tests: &mut Counts) -> Vec<Vec<Pt>> {
     if r.street.len() < 2 {

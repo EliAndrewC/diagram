@@ -1,4 +1,4 @@
-//! The command lines, read as argparse reads them.
+// The command lines, read as argparse reads them.
 
 use super::{parse, Spec};
 

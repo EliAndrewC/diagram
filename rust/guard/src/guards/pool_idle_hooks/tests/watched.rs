@@ -1,7 +1,7 @@
-//! RED FIRST (477 T494, T488's third part): a running `make watchdog` of the clone - its lock held - is a wake source for the lane
-//! rule's `Held` block as a lane-wait is (it takes the lane's owed lines past the read mark), and for its `Stalled` block where no
-//! lane runner lives (its own stall finding's case) - and since 477 T548 where one lives too: it runs the wait's own step, which
-//! writes the heartbeat each ceiling.
+// RED FIRST (477 T494, T488's third part): a running `make watchdog` of the clone - its lock held - is a wake source for the lane
+// rule's `Held` block as a lane-wait is (it takes the lane's owed lines past the read mark), and for its `Stalled` block where no
+// lane runner lives (its own stall finding's case) - and since 477 T548 where one lives too: it runs the wait's own step, which
+// writes the heartbeat each ceiling.
 // GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: the watchdog passes the stall a runner alive or not
 // GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the lane rule's Held and runner-less Stalled holds, its cases
 
@@ -13,7 +13,7 @@ use crate::guards::pool_idle_hooks::{judge_lane, Lane};
 use crate::shared::lane_wake::{dir, RUNNER_LOCK, WATCHDOG_LOCK};
 use crate::shared::tool::flock_within;
 
-/// The lock `name` of the clone's lane held for the returned file's life.
+// The lock `name` of the clone's lane held for the returned file's life.
 fn hold(clone: &Path, name: &str) -> std::fs::File {
     let lock = dir(&clone.join(".git")).join(name);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
@@ -55,9 +55,9 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
 }
 
 // GUARD_EDIT_OK: feature 477 T560 - a watchdog the Stop's own entry is starting passes the hold once its lock is taken, its case
-/// RED FIRST (477 T560): the Stop runs the pool-idle check beside the watchdog's restart (477 T515), which takes the lock only once
-/// started - so the check read the lock free and held the stop with "no watchdog of this clone runs" (twice on 2026-12-15). A
-/// starter of the clone's watchdog alive, the check waits for the lock; a starter that ends without it leaves the hold.
+// RED FIRST (477 T560): the Stop runs the pool-idle check beside the watchdog's restart (477 T515), which takes the lock only once
+// started - so the check read the lock free and held the stop with "no watchdog of this clone runs" (twice on 2026-12-15). A
+// starter of the clone's watchdog alive, the check waits for the lock; a starter that ends without it leaves the hold.
 #[test]
 fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock() {
     let (_dir, clone, proc) = lane_world("starting");

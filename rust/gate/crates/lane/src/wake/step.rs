@@ -1,12 +1,12 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-//!
-//! ONE POLL OF THE WAIT (477 T548): `make lane-wait`'s loop body, cut out of [`super::wait`] so the coordinator watchdog
-//! (`crate::watchdog`) steps the same wait once a poll - the lines the wait writes (a dead runner's, a stall's, the heartbeat, a
-//! hold gone stale, the promotion's) written and the wakes it gives (the lane's owed lines, an owed item come due, a handout
-//! served again, a pick offered, the lane drained) given by the one process a session runs. WHY: two wake-ups, `make lane-wait`
-//! and `make watchdog`, fired for the same lane line and were restarted apart, and on 2026-12-15 the pool-idle Stop trusted a
-//! lane-wait's record whose process was gone (477 T543's bgd1vetek), the session's wake down unnoticed.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+//
+// ONE POLL OF THE WAIT (477 T548): `make lane-wait`'s loop body, cut out of [`super::wait`] so the coordinator watchdog
+// (`crate::watchdog`) steps the same wait once a poll - the lines the wait writes (a dead runner's, a stall's, the heartbeat, a
+// hold gone stale, the promotion's) written and the wakes it gives (the lane's owed lines, an owed item come due, a handout
+// served again, a pick offered, the lane drained) given by the one process a session runs. WHY: two wake-ups, `make lane-wait`
+// and `make watchdog`, fired for the same lane line and were restarted apart, and on 2026-12-15 the pool-idle Stop trusted a
+// lane-wait's record whose process was gone (477 T543's bgd1vetek), the session's wake down unnoticed.
 
 use std::collections::BTreeSet;
 
@@ -22,44 +22,44 @@ use super::{
 };
 use crate::log;
 
-/// The opening of the line a runner's error stop is said by ([`stop_line`]).
+// The opening of the line a runner's error stop is said by ([`stop_line`]).
 const STOP_HEAD: &str = "lane: the runner stopped (error: ";
-/// The close of the line a runner's error stop is said by ([`stop_line`]).
+// The close of the line a runner's error stop is said by ([`stop_line`]).
 const STOP_TAIL: &str = ") - make lane shows the lane's state; make lane-start resumes it";
 
-/// The line the wait says a runner's error stop by, `why` its `stop` line's (`error: ...`).
+// The line the wait says a runner's error stop by, `why` its `stop` line's (`error: ...`).
 #[must_use]
 pub fn stop_line(why: &str) -> String {
     format!("lane: the runner stopped ({why}{STOP_TAIL}")
 }
 
-/// The line a runner's error stop restates, where `line` is said by [`stop_line`] (477 T570): a runner stopped on its own `owed`
-/// line (`runner/run/attempt.rs`'s `stopped`) stops with that line as its error, so the stop says it again.
+// The line a runner's error stop restates, where `line` is said by [`stop_line`] (477 T570): a runner stopped on its own `owed`
+// line (`runner/run/attempt.rs`'s `stopped`) stops with that line as its error, so the stop says it again.
 #[must_use]
 pub fn restated(line: &str) -> Option<&str> {
     line.strip_prefix(STOP_HEAD)?.strip_suffix(STOP_TAIL)
 }
 
-/// What a wait carries from one poll to the next, as it started.
+// What a wait carries from one poll to the next, as it started.
 pub struct Waiter {
-    /// When the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded.
+    // When the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded.
     since: Option<f64>,
-    /// The runner's error stops as the wait started (464 T67).
+    // The runner's error stops as the wait started (464 T67).
     stops_before: usize,
-    /// The owed items due as the wait started, which the session has seen (470 T114).
+    // The owed items due as the wait started, which the session has seen (470 T114).
     due_before: BTreeSet<usize>,
-    /// A handout refusal standing (470 T114).
+    // A handout refusal standing (470 T114).
     refused: Option<Refused>,
-    /// The pick offered as the wait started (468 T184).
+    // The pick offered as the wait started (468 T184).
     seen: offer::Seen,
-    /// The lane idle as the wait started (468 T275).
+    // The lane idle as the wait started (468 T275).
     drain: drained::Seen,
-    /// When the open repairs were last asked (477 T104; never yet).
+    // When the open repairs were last asked (477 T104; never yet).
     asked: f64,
 }
 
 impl Waiter {
-    /// The wait's state as it starts over `w`.
+    // The wait's state as it starts over `w`.
     #[must_use]
     pub fn start(w: &Wait) -> Self {
         Self {
@@ -76,12 +76,12 @@ impl Waiter {
         }
     }
 
-    /// One poll: the lines that wake the session, where it wakes; none where the wait sleeps till the next poll. A line it writes
-    /// is read again at once, as the wait's loop did.
-    ///
-    /// # Errors
-    ///
-    /// A line of the lane's log that could not be written.
+    // One poll: the lines that wake the session, where it wakes; none where the wait sleeps till the next poll. A line it writes
+    // is read again at once, as the wait's loop did.
+    //
+    // # Errors
+    //
+    // A line of the lane's log that could not be written.
     pub fn step(&mut self, w: &Wait) -> Result<Option<Vec<String>>, String> {
         loop {
             // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that

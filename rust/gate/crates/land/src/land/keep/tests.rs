@@ -1,7 +1,7 @@
-//! The conflict-kept form of the staged setting's integrate repairs (feature 464 T03) on a scratch repository: main merged in
-//! uncommitted, its conflict left with git's merge in progress and a clean one left staged; a change reverted uncommitted, the record
-//! put back as the tip has it and the code's stop left; and the refusals - a tree not clean, a form it does not know, a merge that
-//! cannot start.
+// The conflict-kept form of the staged setting's integrate repairs (feature 464 T03) on a scratch repository: main merged in
+// uncommitted, its conflict left with git's merge in progress and a clean one left staged; a change reverted uncommitted, the record
+// put back as the tip has it and the code's stop left; and the refusals - a tree not clean, a form it does not know, a merge that
+// cannot start.
 
 use std::path::Path;
 
@@ -12,7 +12,7 @@ use super::cli;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
-/// `files` committed on `from`, the tree left there: the commit's sha.
+// `files` committed on `from`, the tree left there: the commit's sha.
 fn commit_on(root: &Path, from: &str, files: &[(&str, &str)], subject: &str) -> String {
     git(root, &["checkout", "-q", "--detach", from]);
     for (rel, text) in files {
@@ -239,9 +239,9 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
     );
 }
 
-/// lane-85's tier review, f134: a pass that resolves a feature's archive index and then stops on a code file has written and staged
-/// that index; the next pass asks only what is still unmerged, so the index keeps its merge (never rewritten from stages gone, an
-/// empty one) and is reported resolved beside the code left unmerged.
+// lane-85's tier review, f134: a pass that resolves a feature's archive index and then stops on a code file has written and staged
+// that index; the next pass asks only what is still unmerged, so the index keeps its merge (never rewritten from stages gone, an
+// empty one) and is reported resolved beside the code left unmerged.
 #[test]
 fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
     let (_dir, root) = repo("keep-resolve-archive");
@@ -290,8 +290,8 @@ fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
     assert!(kept.contains("\"v\""), "{kept}");
 }
 
-/// 468 T51's pairs: a Makefile no rule resolves sets the generated page aside with it, and a plan.md no rule resolves its feature's
-/// review record - each rule reads the other - so all four are left unmerged, none asked again alone.
+// 468 T51's pairs: a Makefile no rule resolves sets the generated page aside with it, and a plan.md no rule resolves its feature's
+// review record - each rule reads the other - so all four are left unmerged, none asked again alone.
 #[test]
 fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     let (_dir, root) = repo("keep-resolve-aside");
@@ -327,8 +327,8 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     assert_eq!(unmerged(&root), all);
 }
 
-/// 483 T32's pair: an ident's file no rule resolves sets its generated `refs.json` aside with it, since the refs read their own
-/// directory - both left unmerged, the refs never asked again alone.
+// 483 T32's pair: an ident's file no rule resolves sets its generated `refs.json` aside with it, since the refs read their own
+// directory - both left unmerged, the refs never asked again alone.
 #[test]
 fn an_ident_s_refs_are_set_aside_with_its_own_file() {
     let (_dir, root) = repo("keep-resolve-refs");

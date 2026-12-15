@@ -1,4 +1,4 @@
-//! The About form read and refused as `_base.py` reads and refuses it (feature 449 T149; each expected message the Python's own words).
+// The About form read and refused as `_base.py` reads and refuses it (feature 449 T149; each expected message the Python's own words).
 
 use super::{
     about_feature, about_paragraphs, classes, compound_classes, feature, get, guess_bullets,

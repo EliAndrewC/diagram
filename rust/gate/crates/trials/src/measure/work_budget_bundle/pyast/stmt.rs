@@ -1,6 +1,6 @@
-//! Python's statements, as the grammar of `ast.parse` reads them (feature 449 T134): each in `CPython`'s shape and field order (a
-//! function's arguments, body, decorators, returns and type parameters; a class's bases, keywords, body, decorators and type
-//! parameters; an `elif` as an `If` in its parent's `orelse`).
+// Python's statements, as the grammar of `ast.parse` reads them (feature 449 T134): each in `CPython`'s shape and field order (a
+// function's arguments, body, decorators, returns and type parameters; a class's bases, keywords, body, decorators and type
+// parameters; an `elif` as an `If` in its parent's `orelse`).
 
 use super::expr::check_target;
 use super::lex::Tok;
@@ -11,7 +11,7 @@ const AUGMENTED: [&str; 13] = [
 ];
 
 impl Parser {
-    /// Every statement to the end of the tokens.
+    // Every statement to the end of the tokens.
     pub(super) fn file(&mut self) -> R<Vec<Node>> {
         let mut body = Vec::new();
         while self.peek(0) != &Tok::End {
@@ -27,7 +27,7 @@ impl Parser {
         self.simple_stmts()
     }
 
-    /// A `:` and the block after it: its statements on the same line, or an indented run of them.
+    // A `:` and the block after it: its statements on the same line, or an indented run of them.
     fn block(&mut self) -> R<Vec<Node>> {
         self.expect_op(":")?;
         if self.peek(0) != &Tok::Newline {
@@ -46,7 +46,7 @@ impl Parser {
         Ok(body)
     }
 
-    /// `else:` and its block, or nothing.
+    // `else:` and its block, or nothing.
     fn orelse(&mut self) -> R<Vec<Node>> {
         if self.eat_word("else") {
             return self.block();
@@ -116,7 +116,7 @@ impl Parser {
         }))
     }
 
-    /// `[T: bound = default, *Ts, **P]`: each a type parameter holding its bound and its default.
+    // `[T: bound = default, *Ts, **P]`: each a type parameter holding its bound and its default.
     fn type_params(&mut self) -> R<Vec<Node>> {
         let mut out = Vec::new();
         if !self.eat_op("[") {
@@ -148,7 +148,7 @@ impl Parser {
         Ok(out)
     }
 
-    /// `def name[T](params) -> returns: body`: a `FunctionDef`.
+    // `def name[T](params) -> returns: body`: a `FunctionDef`.
     fn funcdef(&mut self, decorators: Vec<Node>) -> R<Node> {
         self.expect_word("def")?;
         let name = self.ident()?;
@@ -168,7 +168,7 @@ impl Parser {
         Ok(node(What::Def(name), kids))
     }
 
-    /// `class name[T](bases, keywords): body`: a `ClassDef`, with the names its body binds at its own level.
+    // `class name[T](bases, keywords): body`: a `ClassDef`, with the names its body binds at its own level.
     fn classdef(&mut self, decorators: Vec<Node>) -> R<Node> {
         self.expect_word("class")?;
         let name = self.ident()?;
@@ -186,7 +186,7 @@ impl Parser {
         Ok(node(What::Class(name, own), kids))
     }
 
-    /// `if test: body` with its `elif`s (each an `If` in the `orelse` before it) and its `else`.
+    // `if test: body` with its `elif`s (each an `If` in the `orelse` before it) and its `else`.
     fn if_stmt(&mut self) -> R<Node> {
         self.at += 1;
         let mut kids = vec![self.named_expression()?];
@@ -199,7 +199,7 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// `try`: its body, its handlers (each its type, then its body), its `else`, its `finally`.
+    // `try`: its body, its handlers (each its type, then its body), its `else`, its `finally`.
     fn try_stmt(&mut self) -> R<Node> {
         self.at += 1;
         let mut kids = self.block()?;
@@ -239,7 +239,7 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// One `with` item: its context expression and its target.
+    // One `with` item: its context expression and its target.
     fn with_item(&mut self) -> R<Node> {
         let mut kids = vec![self.expression()?];
         if self.eat_word("as") {
@@ -249,7 +249,7 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// A single target (`as` binds one, a tuple only in brackets).
+    // A single target (`as` binds one, a tuple only in brackets).
     fn star_targets_one(&mut self) -> R<Node> {
         let target = if self.eat_op("*") {
             node(What::Starred, vec![self.bitwise_or()?])
@@ -260,7 +260,7 @@ impl Parser {
         Ok(target)
     }
 
-    /// `with` items (bracketed or not) and its body.
+    // `with` items (bracketed or not) and its body.
     fn with_stmt(&mut self) -> R<Node> {
         self.at += 1;
         let mut kids = Vec::new();
@@ -293,7 +293,7 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// `match subject:` and its cases (each its pattern, its guard, its body); a pattern holds no call, so it is skipped whole.
+    // `match subject:` and its cases (each its pattern, its guard, its body); a pattern holds no call, so it is skipped whole.
     fn match_stmt(&mut self) -> R<Node> {
         self.at += 1;
         let mut kids = vec![self.star_named_list()?];
@@ -332,7 +332,7 @@ impl Parser {
         Ok(other(kids))
     }
 
-    /// Simple statements to the end of their line, `;` between them.
+    // Simple statements to the end of their line, `;` between them.
     fn simple_stmts(&mut self) -> R<Vec<Node>> {
         let mut out = vec![self.simple_stmt()?];
         while self.eat_op(";") && self.peek(0) != &Tok::Newline {
@@ -345,7 +345,7 @@ impl Parser {
         Ok(out)
     }
 
-    /// A dotted module name.
+    // A dotted module name.
     fn dotted(&mut self) -> R<String> {
         let mut name = self.ident()?;
         while self.eat_op(".") {
@@ -355,7 +355,7 @@ impl Parser {
         Ok(name)
     }
 
-    /// `name [as other]`, `dotted` reading the name.
+    // `name [as other]`, `dotted` reading the name.
     fn alias(&mut self, dotted: bool) -> R<(String, Option<String>)> {
         let name = if dotted {
             self.dotted()?
@@ -370,7 +370,7 @@ impl Parser {
         Ok((name, asname))
     }
 
-    /// `from .module import a as b, c`: the module, its level, the names.
+    // `from .module import a as b, c`: the module, its level, the names.
     fn import_from(&mut self) -> R<Node> {
         self.at += 1;
         let mut level = 0;
@@ -495,7 +495,7 @@ impl Parser {
         }
     }
 
-    /// An expression statement, an assignment (its targets, then its value), an augmented one or an annotated one.
+    // An expression statement, an assignment (its targets, then its value), an augmented one or an annotated one.
     fn assignment(&mut self) -> R<Node> {
         let first = self.rhs()?;
         if self.eat_op(":") {

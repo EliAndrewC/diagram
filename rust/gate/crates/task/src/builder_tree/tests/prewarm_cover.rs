@@ -1,13 +1,13 @@
-//! A BATCH'S FIX-UP'S PRE-WARM WARMS THE COVERAGE BUILDS TOO (468 T229): its builder runs `make crate-checks`, whose coverage build
-//! compiled 20 to 38 crates cold (218-432 s, 11 fix-ups on 2026-12-05) while the pre-warm warmed the test builds alone - so its
-//! handout starts `rust prewarm --since <commit> --cover`, and any other handout the pre-warm as before.
+// A BATCH'S FIX-UP'S PRE-WARM WARMS THE COVERAGE BUILDS TOO (468 T229): its builder runs `make crate-checks`, whose coverage build
+// compiled 20 to 38 crates cold (218-432 s, 11 fix-ups on 2026-12-05) while the pre-warm warmed the test builds alone - so its
+// handout starts `rust prewarm --since <commit> --cover`, and any other handout the pre-warm as before.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, env, warm_world, words};
 use crate::builder_tree::run;
 
-/// The fixture's gate wrapper's lines for `tree`, waited for until there are `n` (it runs detached).
+// The fixture's gate wrapper's lines for `tree`, waited for until there are `n` (it runs detached).
 fn noted(tree: &std::path::Path, n: usize) -> Vec<String> {
     let marker = tree.with_extension("prewarm");
     let began = std::time::Instant::now();
@@ -28,7 +28,7 @@ fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one
     let first = git(&b1, &["rev-parse", "HEAD"]);
     run(&words(&["release", "T01", "9001"]), &root, &e);
     // the batch as the lane carried it moved a crate
-    commit(&root, "rust/a/src/lib.rs", "//! the batch\n");
+    commit(&root, "rust/a/src/lib.rs", "// the batch\n");
     let batch = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/batch/9001-1", &batch]);
     let fixup = run(
@@ -55,7 +55,7 @@ fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one
     );
     // an ordinary handout after it: the test builds alone
     run(&words(&["release", "T01", "9001"]), &root, &e);
-    commit(&root, "rust/a/src/lib.rs", "//! after\n");
+    commit(&root, "rust/a/src/lib.rs", "// after\n");
     let plain = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     assert!(
@@ -70,9 +70,9 @@ fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one
     );
 }
 
-/// 468 T239: a fix-up's handout at a commit its tree's test builds are already warm for still starts the pre-warm with `--cover`,
-/// whose coverage builds count from their own base (`rustc/prewarm.rs`'s `prewarm-cover-built`), which no ordinary builder's run
-/// advances; an ordinary handout there starts none, as before.
+// 468 T239: a fix-up's handout at a commit its tree's test builds are already warm for still starts the pre-warm with `--cover`,
+// whose coverage builds count from their own base (`rustc/prewarm.rs`'s `prewarm-cover-built`), which no ordinary builder's run
+// advances; an ordinary handout there starts none, as before.
 #[test]
 fn a_fix_up_s_handout_with_its_test_builds_warm_still_starts_the_coverage_pre_warm() {
     let (dir, root) = warm_world("pool-prewarm-cover-warm");
@@ -118,9 +118,9 @@ fn a_fix_up_s_handout_with_its_test_builds_warm_still_starts_the_coverage_pre_wa
     );
 }
 
-/// 468 T255: a fix-up's pre-warm leaves its trace past its tree's next handouts - the pool log's `prewarm` line says whether
-/// `--cover` was asked, and its log is kept by its repair id (`prewarm-<r<n>>.log`), not as `prewarm.log`, which the tree's next two
-/// handouts set aside and then cut (r267's on b1, 2026-12-06T01:46Z, was gone by 02:27Z).
+// 468 T255: a fix-up's pre-warm leaves its trace past its tree's next handouts - the pool log's `prewarm` line says whether
+// `--cover` was asked, and its log is kept by its repair id (`prewarm-<r<n>>.log`), not as `prewarm.log`, which the tree's next two
+// handouts set aside and then cut (r267's on b1, 2026-12-06T01:46Z, was gone by 02:27Z).
 #[test]
 fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repair_id() {
     let (dir, root) = warm_world("pool-prewarm-cover-kept");
@@ -128,7 +128,7 @@ fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repa
     let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     run(&words(&["release", "T01", "9001"]), &root, &e);
-    commit(&root, "rust/a/src/lib.rs", "//! the batch\n");
+    commit(&root, "rust/a/src/lib.rs", "// the batch\n");
     let base = git(&root, &["rev-parse", "HEAD"]);
     let at = "refs/l7r/batch/lane-9";
     git(&root, &["update-ref", at, &base]);
@@ -168,7 +168,7 @@ fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repa
     for (n, task) in ["T02", "T03"].iter().enumerate() {
         run(&words(&["release", "T01", "9001"]), &root, &e);
         run(&words(&["release", "T02", "9001"]), &root, &e);
-        commit(&root, "rust/a/src/lib.rs", &format!("//! after {n}\n"));
+        commit(&root, "rust/a/src/lib.rs", &format!("// after {n}\n"));
         let plain = run(&words(&["take", task, "9001"]), &root, &e);
         assert_eq!(plain.code, 0, "{}", plain.stderr);
         noted(&b1, n + 2);

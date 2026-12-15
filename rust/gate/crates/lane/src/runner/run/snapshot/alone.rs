@@ -1,32 +1,32 @@
-//! A DEVELOP AHEAD OF MAIN WITH NO HAND-IN LANDS ALONE (464 T163): a snapshot holding no change, whose span holds an integrate
-//! repair's commit ([`super::review_only`]) or engine code (`l7r_gate_tree::delta::is_engine`), was HELD before - said hourly while
-//! it waited for the next hand-in's batch to review and gate it (464 T162), a hand-in that may not come. It is a batch of its own:
-//!
-//! 1. FORM. The `batch` line carries `"mode": "snapshot"`, `snapshot` D, `changes` none, [`ALONE`] true, `engine` the engine paths
-//!    `git diff origin/main D` names, and `review_only` DEVELOP'S OWN COMMITS the tier review reads: the integrate repairs' and each
-//!    other commit of the span (merges left out) that touches an engine path, in chain order. WHY those and not every commit: the
-//!    rest are filings, which a filings batch carries to main with no review (464 T159); a merge's diff is main's.
-//! 2. THE TIER REVIEW, at `review-tier` `develop-to-main` (FR-012: "`main` moves only on a green batch, the review included"): the
-//!    bundle of those commits (`crate::review::write_bundle` reads them off the `batch` line) and ONE `owed` line - the snapshot
-//!    batch's own ([`super::review::owed`]) - the batch held open; the next step takes it once the reply is recorded
-//!    ([`super::review::poll`], which routes here through [`super::again`]). No gate is run beside the owed review, and no fix-up
-//!    is asked: a red review ends the batch (step 4).
-//! 3. THE GATE: `make done` over the candidate (the lane's tree at D, `origin/main` merged in where D does not hold it - a resume's,
-//!    main moved while the review was owed; a merge that does not end clean is step 4's, `why` `main`), its output the attempt's file and one `run` line (`gate` `done`); green, the candidate
-//!    is pushed to main (`crate::snapshot::direct::push`, never forced), the mirror refreshed, main taken into `staging`
-//!    ([`super::after_push`]), the `landed` line (nothing landed: no hand-in, so no tick) and ONE `owed` line. WHY `make done` and
-//!    not `make land`: a landing names the tasks it ticks, and nothing here is a task's; `make done` is the gate a landing runs.
-//! 4. A RED - the review's findings, the gate's red, a push refused or failed - files ONE `integrate` repair entry (`why`
-//!    `review`, `red` or `push`; `units` the findings or the red units) and ends the batch, nothing landed, its `owed` line
-//!    [`super::filings::HELD`]'s keyed by D, so the tip is held - no batch formed again over it, said again once
-//!    [`super::HOLD_WAIT_S`] has passed - until the repair reaches develop (465 T03, lane-48's f84: [`unfixed`]): a move of develop
-//!    that does not carry its answer - a filing, a take-main merge - is held too, its new tip said once, never a second batch over
-//!    the same code. The entry is the builders' queue's (`l7r_shared::builder_queue::repairs::alone`, f83: held under `main`, its
-//!    id its task), its hand-in ONE commit on `staging` that the correctness tier carries onto develop; a red review's `attempt` is
-//!    the tier review's findings log, where its units are read.
-//!
-//! The gate and the repair entry are filed under the feature of the first integrate repair's `done` line (its `detail`'s first
-//! word), else [`crate::review::HOME`]: engine code with no hand-in names no feature.
+// A DEVELOP AHEAD OF MAIN WITH NO HAND-IN LANDS ALONE (464 T163): a snapshot holding no change, whose span holds an integrate
+// repair's commit ([`super::review_only`]) or engine code (`l7r_gate_tree::delta::is_engine`), was HELD before - said hourly while
+// it waited for the next hand-in's batch to review and gate it (464 T162), a hand-in that may not come. It is a batch of its own:
+//
+// 1. FORM. The `batch` line carries `"mode": "snapshot"`, `snapshot` D, `changes` none, [`ALONE`] true, `engine` the engine paths
+//    `git diff origin/main D` names, and `review_only` DEVELOP'S OWN COMMITS the tier review reads: the integrate repairs' and each
+//    other commit of the span (merges left out) that touches an engine path, in chain order. WHY those and not every commit: the
+//    rest are filings, which a filings batch carries to main with no review (464 T159); a merge's diff is main's.
+// 2. THE TIER REVIEW, at `review-tier` `develop-to-main` (FR-012: "`main` moves only on a green batch, the review included"): the
+//    bundle of those commits (`crate::review::write_bundle` reads them off the `batch` line) and ONE `owed` line - the snapshot
+//    batch's own ([`super::review::owed`]) - the batch held open; the next step takes it once the reply is recorded
+//    ([`super::review::poll`], which routes here through [`super::again`]). No gate is run beside the owed review, and no fix-up
+//    is asked: a red review ends the batch (step 4).
+// 3. THE GATE: `make done` over the candidate (the lane's tree at D, `origin/main` merged in where D does not hold it - a resume's,
+//    main moved while the review was owed; a merge that does not end clean is step 4's, `why` `main`), its output the attempt's file and one `run` line (`gate` `done`); green, the candidate
+//    is pushed to main (`crate::snapshot::direct::push`, never forced), the mirror refreshed, main taken into `staging`
+//    ([`super::after_push`]), the `landed` line (nothing landed: no hand-in, so no tick) and ONE `owed` line. WHY `make done` and
+//    not `make land`: a landing names the tasks it ticks, and nothing here is a task's; `make done` is the gate a landing runs.
+// 4. A RED - the review's findings, the gate's red, a push refused or failed - files ONE `integrate` repair entry (`why`
+//    `review`, `red` or `push`; `units` the findings or the red units) and ends the batch, nothing landed, its `owed` line
+//    [`super::filings::HELD`]'s keyed by D, so the tip is held - no batch formed again over it, said again once
+//    [`super::HOLD_WAIT_S`] has passed - until the repair reaches develop (465 T03, lane-48's f84: [`unfixed`]): a move of develop
+//    that does not carry its answer - a filing, a take-main merge - is held too, its new tip said once, never a second batch over
+//    the same code. The entry is the builders' queue's (`l7r_shared::builder_queue::repairs::alone`, f83: held under `main`, its
+//    id its task), its hand-in ONE commit on `staging` that the correctness tier carries onto develop; a red review's `attempt` is
+//    the tier review's findings log, where its units are read.
+//
+// The gate and the repair entry are filed under the feature of the first integrate repair's `done` line (its `detail`'s first
+// word), else [`crate::review::HOME`]: engine code with no hand-in names no feature.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -42,15 +42,15 @@ use super::super::{
 use super::{bring, filings, rev_list, ALONE, MODE, REVIEW_ONLY};
 use crate::{attribute, batch, log};
 
-/// THE HOLD AFTER A RED (465 T03, lane-48's f84): the last batch formed alone, where it ended with nothing landed and its repair
-/// has not reached `d` - its id and why. Keyed to the exact tip before, so any move of develop - a plain filing, a take-main merge -
-/// formed a new batch over the same unfixed code, owing another review and gate and filing a second entry for one red. Held now:
-/// - while its repair entry is OPEN as the queue reads it (`l7r_shared::builder_queue::repairs::open`, the one rule: unanswered, and
-///   `origin/main` lacking the snapshot);
-/// - while it is ANSWERED by a hand-in whose commit `d` does not hold yet (the correctness tier has not promoted it);
-/// - and, an entry no file holds, while `d` is the snapshot itself (the rule before).
-///
-/// Released by a `moot` line, an answer `d` holds, or `origin/main` holding the snapshot (another batch landed it).
+// THE HOLD AFTER A RED (465 T03, lane-48's f84): the last batch formed alone, where it ended with nothing landed and its repair
+// has not reached `d` - its id and why. Keyed to the exact tip before, so any move of develop - a plain filing, a take-main merge -
+// formed a new batch over the same unfixed code, owing another review and gate and filing a second entry for one red. Held now:
+// - while its repair entry is OPEN as the queue reads it (`l7r_shared::builder_queue::repairs::open`, the one rule: unanswered, and
+//   `origin/main` lacking the snapshot);
+// - while it is ANSWERED by a hand-in whose commit `d` does not hold yet (the correctness tier has not promoted it);
+// - and, an entry no file holds, while `d` is the snapshot itself (the rule before).
+//
+// Released by a `moot` line, an answer `d` holds, or `origin/main` holding the snapshot (another batch landed it).
 fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
     let b = log::batches(lane)
         .into_iter()
@@ -101,8 +101,8 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
     Some((b.id, why))
 }
 
-/// Develop's own commits the review reads (the module's doc, step 1): `review`'s and each non-merge commit of `origin/main..d`
-/// touching an engine path, in chain order.
+// Develop's own commits the review reads (the module's doc, step 1): `review`'s and each non-merge commit of `origin/main..d`
+// touching an engine path, in chain order.
 fn own_commits(dir: &Path, d: &str, review: &[String]) -> Vec<String> {
     let span = format!("origin/main..{d}");
     let merges = rev_list(dir, &["--merges", &span]);
@@ -122,12 +122,12 @@ fn own_commits(dir: &Path, d: &str, review: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// THE STEP over `develop`'s tip `d` holding no change, but the integrate repairs' commits `review` or the engine paths `code`
-/// (the module's doc): held where its batch ended red, else its batch formed and run. True: a batch ran, or `d` stands held.
-///
-/// # Errors
-///
-/// A line that could not be written, or the run's own.
+// THE STEP over `develop`'s tip `d` holding no change, but the integrate repairs' commits `review` or the engine paths `code`
+// (the module's doc): held where its batch ended red, else its batch formed and run. True: a batch ran, or `d` stands held.
+//
+// # Errors
+//
+// A line that could not be written, or the run's own.
 pub(in crate::runner::run) fn step(
     l: &Lane,
     d: &str,
@@ -150,8 +150,8 @@ pub(in crate::runner::run) fn step(
     run(l, &id, d).map(|()| true)
 }
 
-/// The feature batch `id`'s gate and repair are filed under (the module's doc), as its spec directory's name in `tree` where one
-/// is there.
+// The feature batch `id`'s gate and repair are filed under (the module's doc), as its spec directory's name in `tree` where one
+// is there.
 fn feature(l: &Lane, tree: &Path, id: &str) -> String {
     let lane = log::read(l.common);
     let commits: Vec<String> = log::batches(&lane)
@@ -182,11 +182,11 @@ fn feature(l: &Lane, tree: &Path, id: &str) -> String {
     spec_of(tree, id, &f).unwrap_or(f)
 }
 
-/// The run of batch `id` over `d` (the module's doc, steps 2 to 4): a first step's, or a resume's once its review is recorded.
-///
-/// # Errors
-///
-/// A line that could not be written, a gate that could not start, or the lane's tree that could not be brought.
+// The run of batch `id` over `d` (the module's doc, steps 2 to 4): a first step's, or a resume's once its review is recorded.
+//
+// # Errors
+//
+// A line that could not be written, a gate that could not start, or the lane's tree that could not be brought.
 pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
     let mut n = log::batches(&log::read(l.common))
         .into_iter()
@@ -282,7 +282,7 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
     }
 }
 
-/// Step 3's push of the green candidate in `tree`, its mirror and the taking of main; a push refused or failed is step 4's.
+// Step 3's push of the green candidate in `tree`, its mirror and the taking of main; a push refused or failed is step 4's.
 fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), String> {
     if let Err(e) = crate::snapshot::direct::push(tree, "HEAD") {
         l.append(
@@ -321,7 +321,7 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
     l.append("owed", &json!({"batch": id, "line": line, info: true}))
 }
 
-/// Batch `id`'s lines in the lane's log.
+// Batch `id`'s lines in the lane's log.
 fn batch_lines(l: &Lane, id: &str) -> Vec<Value> {
     log::batches(&log::read(l.common))
         .into_iter()
@@ -329,7 +329,7 @@ fn batch_lines(l: &Lane, id: &str) -> Vec<Value> {
         .map_or(Vec::new(), |b| b.lines)
 }
 
-/// Step 4's ONE `integrate` repair entry of batch `id`, `why` and `units`: its end line.
+// Step 4's ONE `integrate` repair entry of batch `id`, `why` and `units`: its end line.
 fn repair(
     l: &Lane,
     tree: &Path,
@@ -355,8 +355,8 @@ fn repair(
     ))
 }
 
-/// The batch's end with nothing landed: its `landed` line and ONE `owed` line `line`, keyed [`filings::HELD`] by `d` so the tip is
-/// held (the module's doc, step 4).
+// The batch's end with nothing landed: its `landed` line and ONE `owed` line `line`, keyed [`filings::HELD`] by `d` so the tip is
+// held (the module's doc, step 4).
 fn end(l: &Lane, id: &str, d: &str, runs: usize, line: &str) -> Result<(), String> {
     fixup::ended(l, id);
     let lines = batch_lines(l, id);

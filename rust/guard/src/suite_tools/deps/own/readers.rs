@@ -1,31 +1,31 @@
-//! A shared module as a guard's own source (feature 467 T38): 467 T36 changed `shared::tree::program`, which the make-only, readme,
-//! gate-write and event-log guards read, and `make hooks-changed` ran none of their suites (147, 87, 47 and 25 cases, green by
-//! hand 2026-12-01) - their keys moved, their hooks did not. A changed file of a shared module (`rust/guard/shared/src/<m>.rs` or
-//! under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m` - read at the top
-//! module (`tree`, not `tree::program`), comments and tests left out: a doubt runs the suite, the safe side.
-//!
-//! DIRECT READERS ONLY, measured 2026-12-01 over the tree at 879921e9b1: the closure through the shared modules that read `m` in
-//! turn reaches `log` and `session` from every module tried (`tree`, `spelled`, `tiers`, `make`, `shape`) and selects 55 of the 60
-//! guard modules, the full run this tier exists to avoid; the direct readers are 14 to 16 for `tree`, `spelled`, `make` and
-//! `shape`, 4 for `tiers`. A reader reached only through another shared module is the crates' tests' at this tier, as the Rust
-//! behind a launcher is, and every suite runs at the develop-to-main promotion.
-//!
-//! KEPT, measured 2026-12-02 (467 T49): no promotion's full run of 115 since 461 T182 (9 since T38) was red in a guard module's
-//! suite, so none slipped through an indirect reader; don't widen to the closure without one (`docs/process/process-decisions.md`, "make
-//! hooks-changed keeps a shared module's direct readers").
+// A shared module as a guard's own source (feature 467 T38): 467 T36 changed `shared::tree::program`, which the make-only, readme,
+// gate-write and event-log guards read, and `make hooks-changed` ran none of their suites (147, 87, 47 and 25 cases, green by
+// hand 2026-12-01) - their keys moved, their hooks did not. A changed file of a shared module (`rust/guard/shared/src/<m>.rs` or
+// under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m` - read at the top
+// module (`tree`, not `tree::program`), comments and tests left out: a doubt runs the suite, the safe side.
+//
+// DIRECT READERS ONLY, measured 2026-12-01 over the tree at 879921e9b1: the closure through the shared modules that read `m` in
+// turn reaches `log` and `session` from every module tried (`tree`, `spelled`, `tiers`, `make`, `shape`) and selects 55 of the 60
+// guard modules, the full run this tier exists to avoid; the direct readers are 14 to 16 for `tree`, `spelled`, `make` and
+// `shape`, 4 for `tiers`. A reader reached only through another shared module is the crates' tests' at this tier, as the Rust
+// behind a launcher is, and every suite runs at the develop-to-main promotion.
+//
+// KEPT, measured 2026-12-02 (467 T49): no promotion's full run of 115 since 461 T182 (9 since T38) was red in a guard module's
+// suite, so none slipped through an indirect reader; don't widen to the closure without one (`docs/process/process-decisions.md`, "make
+// hooks-changed keeps a shared module's direct readers").
 
 use std::path::Path;
 
-/// The shared crate's sources.
+// The shared crate's sources.
 const SHARED: &str = "rust/guard/shared/src/";
 
-/// A module's tests: a `tests` directory or a `tests.rs` below its top.
+// A module's tests: a `tests` directory or a `tests.rs` below its top.
 fn is_test(parts: &[&str]) -> bool {
     parts.iter().any(|p| *p == "tests" || *p == "tests.rs")
 }
 
-/// The top module a changed path of the shared crate belongs to: none for the crate root, its guards (`module_of` selects those by
-/// name), a module's tests, or a file that is no Rust.
+// The top module a changed path of the shared crate belongs to: none for the crate root, its guards (`module_of` selects those by
+// name), a module's tests, or a file that is no Rust.
 fn module(path: &str) -> Option<&str> {
     let rest = path.strip_prefix(SHARED)?;
     let parts: Vec<&str> = rest.split('/').collect();
@@ -40,7 +40,7 @@ fn module(path: &str) -> Option<&str> {
     kept.then_some(top)
 }
 
-/// The Rust code under `at` (a file, or a directory walked whole, its tests left out), its line comments left out.
+// The Rust code under `at` (a file, or a directory walked whole, its tests left out), its line comments left out.
 fn code(at: &Path, out: &mut String) {
     let name = at.file_name().map(|n| n.to_string_lossy().into_owned());
     if is_test(&[name.as_deref().unwrap_or_default()]) {
@@ -63,7 +63,7 @@ fn code(at: &Path, out: &mut String) {
     }
 }
 
-/// The shared modules the `changed` paths name, sorted and once each.
+// The shared modules the `changed` paths name, sorted and once each.
 #[must_use]
 pub(super) fn named(changed: &[String]) -> Vec<String> {
     let mut names: Vec<String> = changed
@@ -76,8 +76,8 @@ pub(super) fn named(changed: &[String]) -> Vec<String> {
     names
 }
 
-/// The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
-/// shared crate: `crate::m` (a guard of the shared crate), `shared::m`, `l7r_shared::m`, or a `{...}` group naming it.
+// The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
+// shared crate: `crate::m` (a guard of the shared crate), `shared::m`, `l7r_shared::m`, or a `{...}` group naming it.
 #[must_use]
 pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool {
     if names.is_empty() {

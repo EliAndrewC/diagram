@@ -1,7 +1,7 @@
-//! The ways out's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the ways out's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The ways out's unit tests (feature 444 T30).
+//
+// Research:
+//     the ways out's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::meet::Lane;
 use super::routes::{adds_a_way_out_crossing, departure_routes, way_outs_crossing};

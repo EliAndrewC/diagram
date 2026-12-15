@@ -1,23 +1,23 @@
-//! THE TASK'S PROCEDURE IN ITS BRIEF (485 T03; plan D3, D4; spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006):
-//! a task line's `[procedure: <name>]` names `docs/process/procedures/<name>.md`, whose three parts - its opening check, its
-//! working checklist and its close-out - the brief carries in place of the default's opening steps where the opening check's
-//! `replaces: plan review` line says so (the plan section, `make decide` and the plan review; US1 scenario 4: a procedure naming
-//! none keeps the plan review). A name with no file runs the default (US3's kinds, each until its amendment).
-//!
-//! THE OPENING CHECK runs before the tree is taken, so before any edit (D4); a refusal names the task and the default, with no
-//! escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
-//! `docs/process/<IDENT>/` directory at the tree's base, and each `files=` path of its queue entries is under that directory, is
-//! a file carrying a `PROCESS: <IDENT>` citation, or is one of the conversion's own records (485 T10, D4 as amended:
-//! `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read, a file under its directories with
-//! them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked.
-//!
-//! The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
-//! `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
-//!
-//! THE ONE READER (485 T07): the tag and the file are read by 485 T02's `l7r_shared::procedure`, as `make task-add` and `make
-//! quick` read them, so a tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file
-//! `make quick` refuses are refused here too. The file is read at the tree's base (`staging`'s at `staged`), so by
-//! [`procedure::parse`] over that text rather than [`procedure::find`], which reads the clone's own.
+// THE TASK'S PROCEDURE IN ITS BRIEF (485 T03; plan D3, D4; spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006):
+// a task line's `[procedure: <name>]` names `docs/process/procedures/<name>.md`, whose three parts - its opening check, its
+// working checklist and its close-out - the brief carries in place of the default's opening steps where the opening check's
+// `replaces: plan review` line says so (the plan section, `make decide` and the plan review; US1 scenario 4: a procedure naming
+// none keeps the plan review). A name with no file runs the default (US3's kinds, each until its amendment).
+//
+// THE OPENING CHECK runs before the tree is taken, so before any edit (D4); a refusal names the task and the default, with no
+// escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
+// `docs/process/<IDENT>/` directory at the tree's base, and each `files=` path of its queue entries is under that directory, is
+// a file carrying a `PROCESS: <IDENT>` citation, or is one of the conversion's own records (485 T10, D4 as amended:
+// `l7r_shared::procedure::conversion_records`, the list the close-out's D6 check is to read, a file under its directories with
+// them, 485 T15 - never any other file of `specs/<feature>/`). A diff growing past that scope later is the close-out's record's to catch (D6); a scope no queue entry declares is refused, since it cannot be checked.
+//
+// The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
+// `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
+//
+// THE ONE READER (485 T07): the tag and the file are read by 485 T02's `l7r_shared::procedure`, as `make task-add` and `make
+// quick` read them, so a tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file
+// `make quick` refuses are refused here too. The file is read at the tree's base (`staging`'s at `staged`), so by
+// [`procedure::parse`] over that text rather than [`procedure::find`], which reads the clone's own.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -26,28 +26,28 @@ use l7r_shared::{builder_queue, procedure};
 
 use super::STAGING;
 
-/// The conversion kind's name (485 T01's file).
+// The conversion kind's name (485 T01's file).
 pub(crate) const CONVERSION: &str = "process-decision-conversion";
 
-/// A task's procedure as its brief carries it.
+// A task's procedure as its brief carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Procedure {
     pub(super) name: String,
-    /// Its opening check names the close-out that replaces the plan review.
+    // Its opening check names the close-out that replaces the plan review.
     pub(super) replaces: bool,
-    /// The top-level items of each part, in [`procedure::PARTS`]' order.
+    // The top-level items of each part, in [`procedure::PARTS`]' order.
     counts: [usize; 3],
-    /// What its opening check found, said in the block (the ident checked and the file to read).
+    // What its opening check found, said in the block (the ident checked and the file to read).
     found: String,
 }
 
 impl Procedure {
-    /// The file's path under the tree's base.
+    // The file's path under the tree's base.
     fn path(&self) -> String {
         format!("{}/{}.md", procedure::DIR, self.name)
     }
 
-    /// The block's line carrying the procedure (D3).
+    // The block's line carrying the procedure (D3).
     pub(super) fn line(&self) -> String {
         let [open, work, close] = self.counts;
         if self.replaces {
@@ -57,13 +57,13 @@ impl Procedure {
         }
     }
 
-    /// The STOP POINT of a procedure replacing the plan review: no plan section, `make decide` or plan review asked.
+    // The STOP POINT of a procedure replacing the plan review: no plan section, `make decide` or plan review asked.
     pub(super) fn stop(&self) -> String {
         format!("STOP POINT (fix, procedure {}): its Working checklist, then hand in; the close-out is the session's - no plan section, `make decide`, plan review or claims step.", self.name)
     }
 }
 
-/// The text of `rel` at the tree's base: `staging`'s where `staged`, else the clone's own file.
+// The text of `rel` at the tree's base: `staging`'s where `staged`, else the clone's own file.
 fn text_at(clone: &Path, staged: bool, rel: &str) -> Option<String> {
     if !staged {
         return std::fs::read_to_string(clone.join(rel)).ok();
@@ -74,7 +74,7 @@ fn text_at(clone: &Path, staged: bool, rel: &str) -> Option<String> {
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-/// Whether `rel` is a directory at the tree's base.
+// Whether `rel` is a directory at the tree's base.
 fn dir_at(clone: &Path, staged: bool, rel: &str) -> bool {
     if !staged {
         return clone.join(rel).is_dir();
@@ -83,8 +83,8 @@ fn dir_at(clone: &Path, staged: bool, rel: &str) -> bool {
         .is_ok_and(|o| o.status.success() && o.stdout.starts_with(b"tree"))
 }
 
-/// Procedure `name`, its file `text` (at `path`) read by [`procedure::parse`], the reader `make quick` checks every file by
-/// (485 T07); the refusal where that reader refuses it.
+// Procedure `name`, its file `text` (at `path`) read by [`procedure::parse`], the reader `make quick` checks every file by
+// (485 T07); the refusal where that reader refuses it.
 fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
     let read = procedure::parse(name, text)
         .map_err(|why| format!("builder-brief: refused - {path}: {why}\n"))?;
@@ -98,8 +98,8 @@ fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
     })
 }
 
-/// The idents `line` names in backticks, sorted and once each: the conversion's opening check's reading, `make task-add`'s at
-/// filing too (485 T17).
+// The idents `line` names in backticks, sorted and once each: the conversion's opening check's reading, `make task-add`'s at
+// filing too (485 T17).
 pub(crate) fn backticked(line: &str) -> Vec<&str> {
     let mut ids: Vec<&str> = line
         .split('`')
@@ -112,7 +112,7 @@ pub(crate) fn backticked(line: &str) -> Vec<&str> {
     ids
 }
 
-/// An ident: a capital, then capitals, digits and underscores.
+// An ident: a capital, then capitals, digits and underscores.
 pub(crate) fn ident(word: &str) -> bool {
     let mut chars = word.chars();
     chars.next().is_some_and(|c| c.is_ascii_uppercase())
@@ -120,7 +120,7 @@ pub(crate) fn ident(word: &str) -> bool {
         && chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
 }
 
-/// Whether `text` has a `PROCESS:` line citing `id` as a whole ident (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
+// Whether `text` has a `PROCESS:` line citing `id` as a whole ident (`NO_POLLING_TOO` is no citation of `NO_POLLING`).
 pub(crate) fn cites(text: &str, id: &str) -> bool {
     text.lines()
         .filter_map(|l| l.split_once("PROCESS:").map(|(_, rest)| rest))
@@ -130,24 +130,24 @@ pub(crate) fn cites(text: &str, id: &str) -> bool {
         })
 }
 
-/// What a brief asks of its procedure: the clone, its tree's base, the feature and the tasks with their lines.
+// What a brief asks of its procedure: the clone, its tree's base, the feature and the tasks with their lines.
 pub(super) struct Of<'a> {
     pub(super) clone: &'a Path,
     pub(super) staged: bool,
     pub(super) key: &'a str,
-    /// The feature directory's name, `specs/<name>/`.
+    // The feature directory's name, `specs/<name>/`.
     pub(super) name: &'a str,
     pub(super) kind: &'a str,
     pub(super) task: &'a str,
-    /// The git common directory, where `l7r-process-format/<run>/` holds the process-format runs (485 T44).
+    // The git common directory, where `l7r-process-format/<run>/` holds the process-format runs (485 T44).
     pub(super) common: &'a Path,
-    /// The task's first brief: no lane repair, and no source notes written by an earlier one (a fix round's, 477 T410).
+    // The task's first brief: no lane repair, and no source notes written by an earlier one (a fix round's, 477 T410).
     pub(super) first: bool,
 }
 
-/// The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The
-/// refusal, before any tree is taken, where the bundle mixes procedures, a replacing one is briefed as another kind than a fix,
-/// its file lacks a part, or its opening check fails.
+// The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The
+// refusal, before any tree is taken, where the bundle mixes procedures, a replacing one is briefed as another kind than a fix,
+// its file lacks a part, or its opening check fails.
 pub(super) fn of(
     o: &Of,
     lines: &[(&String, String)],
@@ -199,7 +199,7 @@ pub(super) fn of(
     Ok(Some(p))
 }
 
-/// The refusal of a bundle whose tasks run different procedures.
+// The refusal of a bundle whose tasks run different procedures.
 fn mixed(o: &Of, tags: &[(&str, Option<String>)]) -> String {
     let each: Vec<String> = tags
         .iter()
@@ -213,12 +213,12 @@ fn mixed(o: &Of, tags: &[(&str, Option<String>)]) -> String {
     )
 }
 
-/// The refusal of task `task`'s tag, `why` the shared reader's (485 T07): the task is re-filed, its tag naming a procedure or gone.
+// The refusal of task `task`'s tag, `why` the shared reader's (485 T07): the task is re-filed, its tag naming a procedure or gone.
 fn refiled(o: &Of, task: &str, why: &str) -> String {
     format!("builder-brief: refused - {} {task}'s procedure tag: {why}: re-file it naming a procedure, or without the tag to run the default\n", o.key)
 }
 
-/// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses.
+// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses.
 fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
     let ids = backticked(line);
     let [id] = ids[..] else {
@@ -259,19 +259,19 @@ fn conversion(o: &Of, task: &str, line: &str) -> Result<String, String> {
     ))
 }
 
-/// The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s
-/// `close.rs`, 485 T29).
+// The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s
+// `close.rs`, 485 T29).
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
-/// THE FORMAT FIRST (485 T44; the procedure's "Before the brief", 485 T32): a first brief of a task on an ident already converted -
-/// its directory at the tree's base holding `CLAUDE.md` and `why.md` and no `decision.md`, so a citation run or a re-conversion -
-/// whose ident has no passing process-format verdict, why it is refused; none where one has passed, the ident is in the old layout
-/// (its conversion's close-out runs process-format), or the brief is a later one (a fix round or a lane repair, whose close-out
-/// has not yet run). A verdict passes as `make procedure-close` takes it (`close.rs`): the agent's reply counting `0 finding(s)`
-/// for the ident with no rule ruled BROKEN, or a round arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside
-/// that ident's bundle in a run directory under `l7r-process-format/`. WHY: 485 T39's opening check passed
-/// `COORDINATOR_KEPT_AWAKE` with no bundle ever written for it, so its close-out's three runs judged the earlier conversion's text
-/// beside the citations (T42's findings).
+// THE FORMAT FIRST (485 T44; the procedure's "Before the brief", 485 T32): a first brief of a task on an ident already converted -
+// its directory at the tree's base holding `CLAUDE.md` and `why.md` and no `decision.md`, so a citation run or a re-conversion -
+// whose ident has no passing process-format verdict, why it is refused; none where one has passed, the ident is in the old layout
+// (its conversion's close-out runs process-format), or the brief is a later one (a fix round or a lane repair, whose close-out
+// has not yet run). A verdict passes as `make procedure-close` takes it (`close.rs`): the agent's reply counting `0 finding(s)`
+// for the ident with no rule ruled BROKEN, or a round arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside
+// that ident's bundle in a run directory under `l7r-process-format/`. WHY: 485 T39's opening check passed
+// `COORDINATOR_KEPT_AWAKE` with no bundle ever written for it, so its close-out's three runs judged the earlier conversion's text
+// beside the citations (T42's findings).
 fn unformatted(o: &Of, line: &str) -> Option<String> {
     // the one ident `conversion` has already held the line to
     let id = *backticked(line).first()?;
@@ -292,8 +292,8 @@ fn unformatted(o: &Of, line: &str) -> Option<String> {
     (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
 }
 
-/// Whether the saved verdict `text` passes for `id`: a round arbiter's ruling, or the agent's reply counting no finding and
-/// ruling no rule BROKEN.
+// Whether the saved verdict `text` passes for `id`: a round arbiter's ruling, or the agent's reply counting no finding and
+// ruling no rule BROKEN.
 fn passes(text: &str, id: &str) -> bool {
     if serde_json::from_str::<serde_json::Value>(text)
         .is_ok_and(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
@@ -305,7 +305,7 @@ fn passes(text: &str, id: &str) -> bool {
     lines.clone().any(|l| l == zero) && !lines.any(|l| l.ends_with(": BROKEN"))
 }
 
-/// `count` of `word`, its plural an `s` past one.
+// `count` of `word`, its plural an `s` past one.
 fn counted(count: usize, word: &str) -> String {
     if count == 1 {
         format!("1 {word}")
@@ -314,12 +314,12 @@ fn counted(count: usize, word: &str) -> String {
     }
 }
 
-/// A BATCH'S FIX-UP OF TAGGED TASKS (the plan review's round 2, FR-003): one line a procedure with a file that any of the batch's
-/// `tasks` (`<feature>:<task>` or this feature's bare id, their lines read at the tree's base) runs - `PROCEDURE <name>: <tasks>.`,
-/// what it asks said once in `common.md`'s THE PROCEDURE, since the fix-up's block stood at 1,986 of its 2,000 with it (2026-12-12) -
-/// so its builder fixes those tasks' reds by the file's checklist; none where no task runs one. No opening check runs: a fix-up mends the
-/// batch's reds in the files its tasks already changed, so it declares no scope of its own, and refusing it would stall the batch
-/// the lane owes; the procedures' close-outs stay the session's. Its block already asks none of the steps a procedure replaces.
+// A BATCH'S FIX-UP OF TAGGED TASKS (the plan review's round 2, FR-003): one line a procedure with a file that any of the batch's
+// `tasks` (`<feature>:<task>` or this feature's bare id, their lines read at the tree's base) runs - `PROCEDURE <name>: <tasks>.`,
+// what it asks said once in `common.md`'s THE PROCEDURE, since the fix-up's block stood at 1,986 of its 2,000 with it (2026-12-12) -
+// so its builder fixes those tasks' reds by the file's checklist; none where no task runs one. No opening check runs: a fix-up mends the
+// batch's reds in the files its tasks already changed, so it declares no scope of its own, and refusing it would stall the batch
+// the lane owes; the procedures' close-outs stay the session's. Its block already asks none of the steps a procedure replaces.
 pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
     let mut runs: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {

@@ -1,34 +1,34 @@
-//! THE REGRESSION TAG (471 T18; the GM 2026-12-02 asked for a regression rate, saying "like all metrics it can be misleading and
-//! gamed in unhealthy ways if we're not careful"): `make task-add REGRESSES=<commit or task>` writes `[regresses: <ref>]` on the
-//! filed line, after its leading tags, and `make task-time` and `make feature-report` count a regression by it (the measure crate's
-//! `regressions`).
-//!
-//! WHY A TAG. No text rule tells a regression apart in a title: the hand count of 2026-12-01 19:00Z to 12-02 05:00Z (8 of 94 filings)
-//! was a judgment, and a match on titles would count a line like "468 T63 filed from ... after its hand-in". A tag can be gamed by
-//! leaving it off, so the readers also count, apart, the untagged `[bugfix]` lines that name a commit ([`shas`]).
-//!
-//! THE FORM: a commit's sha (7 to 40 hex digits, written lowercase), or a task - `T<n>` (the filing's own feature) or
-//! `<feature number> T<n>` (also given `<n>:T<n>`), written `<n> T<n>`. Here and not in the shared crate beside the class tags: that
-//! crate is a guard file, and this is no guard.
+// THE REGRESSION TAG (471 T18; the GM 2026-12-02 asked for a regression rate, saying "like all metrics it can be misleading and
+// gamed in unhealthy ways if we're not careful"): `make task-add REGRESSES=<commit or task>` writes `[regresses: <ref>]` on the
+// filed line, after its leading tags, and `make task-time` and `make feature-report` count a regression by it (the measure crate's
+// `regressions`).
+//
+// WHY A TAG. No text rule tells a regression apart in a title: the hand count of 2026-12-01 19:00Z to 12-02 05:00Z (8 of 94 filings)
+// was a judgment, and a match on titles would count a line like "468 T63 filed from ... after its hand-in". A tag can be gamed by
+// leaving it off, so the readers also count, apart, the untagged `[bugfix]` lines that name a commit ([`shas`]).
+//
+// THE FORM: a commit's sha (7 to 40 hex digits, written lowercase), or a task - `T<n>` (the filing's own feature) or
+// `<feature number> T<n>` (also given `<n>:T<n>`), written `<n> T<n>`. Here and not in the shared crate beside the class tags: that
+// crate is a guard file, and this is no guard.
 
-/// The tag's opening; it closes at the next `]`.
+// The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[regresses: ";
 
-/// The form a refusal names.
+// The form a refusal names.
 pub const FORM: &str =
     "REGRESSES=<commit sha> or REGRESSES=\"<feature> T<n>\" (or T<n>, the filing's own feature)";
 
-/// What a tag names.
+// What a tag names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
-    /// A commit, its sha (or prefix) lowercase.
+    // A commit, its sha (or prefix) lowercase.
     Commit(String),
-    /// A task: its feature's number, `None` for the filing's own, and its id `T<n>`.
+    // A task: its feature's number, `None` for the filing's own, and its id `T<n>`.
     Task(Option<String>, String),
 }
 
 impl Target {
-    /// The tag's written form.
+    // The tag's written form.
     #[must_use]
     pub fn written(&self) -> String {
         match self {
@@ -39,22 +39,22 @@ impl Target {
     }
 }
 
-/// Is `w` a sha's form: 7 to 40 hex digits?
+// Is `w` a sha's form: 7 to 40 hex digits?
 fn hex(w: &str) -> bool {
     (7..=40).contains(&w.len()) && w.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-/// `T<n>` from `w` (either case), else `None`.
+// `T<n>` from `w` (either case), else `None`.
 fn task_id(w: &str) -> Option<String> {
     let n = w.strip_prefix(['T', 't'])?;
     (!n.is_empty() && n.chars().all(|c| c.is_ascii_digit())).then(|| format!("T{n}"))
 }
 
-/// `given` read as a target.
-///
-/// # Errors
-///
-/// A form that names no commit and no task, with [`FORM`].
+// `given` read as a target.
+//
+// # Errors
+//
+// A form that names no commit and no task, with [`FORM`].
 pub fn parse(given: &str) -> Result<Target, String> {
     let given = given.trim();
     let words: Vec<&str> = given.split([' ', ':']).filter(|w| !w.is_empty()).collect();
@@ -72,12 +72,12 @@ pub fn parse(given: &str) -> Result<Target, String> {
     }
 }
 
-/// [`parse`]'s refusal of `given`.
+// [`parse`]'s refusal of `given`.
 fn refused(given: &str) -> String {
     format!("`{given}` names no commit and no task: give {FORM}")
 }
 
-/// The tag a line carries, read: `None` where it has none, `Some(Err)` where its inside is no [`parse`] form.
+// The tag a line carries, read: `None` where it has none, `Some(Err)` where its inside is no [`parse`] form.
 #[must_use]
 pub fn of(line: &str) -> Option<Result<Target, String>> {
     let (_, rest) = line.split_once(OPEN)?;
@@ -87,7 +87,7 @@ pub fn of(line: &str) -> Option<Result<Target, String>> {
     })
 }
 
-/// `title` with the tag of `target` written after its leading bracketed tags.
+// `title` with the tag of `target` written after its leading bracketed tags.
 #[must_use]
 pub fn tagged(title: &str, target: &Target) -> String {
     let mut rest = title;
@@ -110,8 +110,8 @@ pub fn tagged(title: &str, target: &Target) -> String {
         .join(" ")
 }
 
-/// The words of `line` in a sha's form, lowercase - 7 to 40 hex digits holding a digit and a letter, so a word like `defaced` or a
-/// number like `1000000` is none (GUESS: a 10-digit sha lacks a letter about 1 time in 110, `(10/16)^10`, and is missed then).
+// The words of `line` in a sha's form, lowercase - 7 to 40 hex digits holding a digit and a letter, so a word like `defaced` or a
+// number like `1000000` is none (GUESS: a 10-digit sha lacks a letter about 1 time in 110, `(10/16)^10`, and is missed then).
 #[must_use]
 pub fn shas(line: &str) -> Vec<String> {
     line.split(|c: char| !c.is_ascii_alphanumeric())

@@ -1,5 +1,5 @@
-//! 462 T647: a git start whose tries are spent (`l7r_shared::spawn`) is never read as an empty answer where that answer steers a
-//! write - a tree's held paths, the pre-warm's "nothing moved", a branch's tip.
+// 462 T647: a git start whose tries are spent (`l7r_shared::spawn`) is never read as an empty answer where that answer steers a
+// write - a tree's held paths, the pre-warm's "nothing moved", a branch's tip.
 
 use std::io;
 use std::os::unix::process::ExitStatusExt as _;
@@ -10,12 +10,12 @@ use super::super::base::tip_of;
 use super::super::prewarm::moved_none;
 use super::super::{differs, held_of};
 
-/// A start that failed as T638's shim makes it fail.
+// A start that failed as T638's shim makes it fail.
 fn unstarted() -> io::Result<Output> {
     Err(io::Error::from_raw_os_error(14))
 }
 
-/// A run that exited `code` having printed `out`.
+// A run that exited `code` having printed `out`.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the io::Result a git start returns, the type every reader under test takes"

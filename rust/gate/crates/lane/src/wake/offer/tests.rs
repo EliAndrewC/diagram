@@ -1,4 +1,4 @@
-//! The pick the wait asks (468 T184): none while a builder is in flight or under a pause, and named as the pool-idle Stop names it.
+// The pick the wait asks (468 T184): none while a builder is in flight or under a pause, and named as the pool-idle Stop names it.
 
 use std::path::PathBuf;
 
@@ -79,10 +79,10 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     assert!(pick(&common)().is_empty());
 }
 
-/// RED FIRST (470 T164): the offer named the ranking's first pick unasked, so over a refused base (`origin/main` not merging onto
-/// `develop`) the fix ranked first, whose handout starts at `develop`, was offered while the one below it - its line naming a commit
-/// `staging` holds and `develop` lacks, so its handout starts at `staging`'s tip - went unoffered. It now walks the ranking as the
-/// pool-idle Stop does (470 T160) and offers the first pick the handout serves.
+// RED FIRST (470 T164): the offer named the ranking's first pick unasked, so over a refused base (`origin/main` not merging onto
+// `develop`) the fix ranked first, whose handout starts at `develop`, was offered while the one below it - its line naming a commit
+// `staging` holds and `develop` lacks, so its handout starts at `staging`'s tip - went unoffered. It now walks the ranking as the
+// pool-idle Stop does (470 T160) and offers the first pick the handout serves.
 #[test]
 fn over_a_refused_base_the_pick_starting_at_stagings_tip_below_the_first_is_offered() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -138,9 +138,9 @@ fn over_a_refused_base_the_pick_starting_at_stagings_tip_below_the_first_is_offe
     assert_eq!(pick(&common)(), ["451 T4"]);
 }
 
-/// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
-/// T133) every take is refused until `staging` or `origin/main` moves, yet the offer named the ranking's first. It now offers
-/// nothing while the refusal stands, and the pick again once `staging` moves.
+// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
+// T133) every take is refused until `staging` or `origin/main` moves, yet the offer named the ranking's first. It now offers
+// nothing while the refusal stands, and the pick again once `staging` moves.
 #[test]
 fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -190,9 +190,9 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     assert_eq!(pick(&common)(), ["451 T3"]);
 }
 
-/// 477 T398: the coordinator watchdog's "a free tree with work offered" - a free tree is offered the pick with a builder in flight
-/// beside it (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every
-/// take refused.
+// 477 T398: the coordinator watchdog's "a free tree with work offered" - a free tree is offered the pick with a builder in flight
+// beside it (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every
+// take refused.
 #[test]
 fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     use l7r_gate_core::ci::fixtures::{git, put};

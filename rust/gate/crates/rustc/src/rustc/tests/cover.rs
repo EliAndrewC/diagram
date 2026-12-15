@@ -1,4 +1,4 @@
-//! The coverage run's build (feature 449 T100, T105, T108): what instruments which crate, and the builds a family's owed crates share.
+// The coverage run's build (feature 449 T100, T105, T108): what instruments which crate, and the builds a family's owed crates share.
 
 use std::collections::BTreeMap;
 use std::process::Command;
@@ -6,9 +6,9 @@ use std::process::Command;
 use super::super::cover::{uncovered_each, workspace_only};
 use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with};
 
-/// Coverage instruments the workspace's crates only (T100): the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
-/// wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
-/// nothing done.
+// Coverage instruments the workspace's crates only (T100): the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
+// wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
+// nothing done.
 #[test]
 fn coverage_instruments_the_workspace_s_crates_only() {
     let dir = scratch("rustc-cover-wrapper");
@@ -55,8 +55,8 @@ fn coverage_instruments_the_workspace_s_crates_only() {
     assert!(none.is_empty());
 }
 
-/// The coverage builds together (T105): a family's owed crates in one cargo call, each named by its package, a family of one by its
-/// manifest alone; a failed build of several asked again a crate at a time, and a crate with no binary named failing by name (T108).
+// The coverage builds together (T105): a family's owed crates in one cargo call, each named by its package, a family of one by its
+// manifest alone; a failed build of several asked again a crate at a time, and a crate with no binary named failing by name (T108).
 #[test]
 fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate() {
     let (root, g, mid, low) = nested_crates();
@@ -97,10 +97,10 @@ fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate()
     assert_eq!(builds(&alone).len(), 1);
 }
 
-/// A COVERAGE BUILD'S LINK ON A MIXED SESSION, healed once (feature 462 T206, the test build's heal of 451 T336, `stale.rs`): the
-/// family's build directory holds a crate's sessions and fingerprints the linker names; they are dropped and the group asked once
-/// more, a `link-heal` line beside its `cover-build` line. Where that build fails too, the crate-by-crate builds heal nothing again,
-/// though cargo wrote the crate's sessions anew.
+// A COVERAGE BUILD'S LINK ON A MIXED SESSION, healed once (feature 462 T206, the test build's heal of 451 T336, `stale.rs`): the
+// family's build directory holds a crate's sessions and fingerprints the linker names; they are dropped and the group asked once
+// more, a `link-heal` line beside its `cover-build` line. Where that build fails too, the crate-by-crate builds heal nothing again,
+// though cargo wrote the crate's sessions anew.
 #[test]
 fn a_coverage_build_s_link_on_a_mixed_session_is_healed_once() {
     use super::stale::{cache, link_error};
@@ -136,8 +136,8 @@ fn a_coverage_build_s_link_on_a_mixed_session_is_healed_once() {
     }
 }
 
-/// A fake cargo whose report fails while `report-error` stands beside it and its report calls number at most `report-fails`: the
-/// error is its stderr.
+// A fake cargo whose report fails while `report-error` stands beside it and its report calls number at most `report-fails`: the
+// error is its stderr.
 fn report_failing() -> String {
     format!(
         "d=\"$(dirname \"$0\")\"\nif [ \"$1 $2\" = 'llvm-cov report' ] && [ -f \"$d/report-error\" ] && [ \"$(grep -c '^llvm-cov report' \"$d/calls\")\" -le \"$(cat \"$d/report-fails\")\" ]; then cat \"$d/report-error\" >&2; exit 1; fi\n{}",
@@ -145,7 +145,7 @@ fn report_failing() -> String {
     )
 }
 
-/// 462 T575's red report, as `t572-red-run.txt` kept it: profiles cut short, then the merge refused.
+// 462 T575's red report, as `t572-red-run.txt` kept it: profiles cut short, then the merge refused.
 const CUT: &str = "warning: cover-browser/view/browser/rust-3077229-17576447610726479430_1.profraw: invalid instrumentation profile data (file header is corrupt)\nwarning: cover-browser/view/browser/rust-3077195-17576447610726479430_11.profraw: invalid instrumentation profile data (file header is corrupt)\nwarning: rust-863020-17576447610726479430_4.profraw: empty raw profile file\nerror: no profile can be merged\nerror: failed to merge profile data: process didn't exit successfully: `llvm-profdata merge` (exit status: 1)\n";
 const CUT_NAMES: &str = "rust-3077229-17576447610726479430_1.profraw, rust-3077195-17576447610726479430_11.profraw, rust-863020-17576447610726479430_4.profraw";
 
@@ -154,17 +154,17 @@ fn count(world: &super::World, call: &str) -> usize {
     calls.iter().filter(|c| c.starts_with(call)).count()
 }
 
-/// The file a red coverage run of the fixture's crate `a` is kept in, and its line naming it.
+// The file a red coverage run of the fixture's crate `a` is kept in, and its line naming it.
 fn kept(world: &super::World) -> (std::path::PathBuf, String) {
     let at = world.target.join("cover-a/red-a.log");
     let line = format!("  the red run's whole output: {}\n", at.display());
     (at, line)
 }
 
-/// A REPORT THAT FAILS ON CUT PROFILES, every test green (462 T584, T575's case): the crate's coverage is run again once, tests and
-/// report, and said so on the timing lines; green the second time, the crate passes. Red again, the line says REPORT, that every
-/// test passed, the report's own errors, the profiles refused, why no report over the rest, and the fix - beside the two lines the
-/// landing lane reads, unchanged - and the whole output is kept where the line says, until the crate's next green run.
+// A REPORT THAT FAILS ON CUT PROFILES, every test green (462 T584, T575's case): the crate's coverage is run again once, tests and
+// report, and said so on the timing lines; green the second time, the crate passes. Red again, the line says REPORT, that every
+// test passed, the report's own errors, the profiles refused, why no report over the rest, and the fix - beside the two lines the
+// landing lane reads, unchanged - and the whole output is kept where the line says, until the crate's next green run.
 #[test]
 fn a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report() {
     let (root, a, _) = two_crates();
@@ -215,8 +215,8 @@ fn a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report() {
     assert!(!at.exists());
 }
 
-/// A report that fails on anything else is not run again, and says its own error; more than five profiles are counted past the
-/// fifth; a report that exits 0 and writes nothing says so.
+// A report that fails on anything else is not run again, and says its own error; more than five profiles are counted past the
+// fifth; a report that exits 0 and writes nothing says so.
 #[test]
 fn a_report_s_other_failures_say_report_and_are_not_run_again() {
     let (root, a, _) = two_crates();
@@ -259,8 +259,8 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
     assert_eq!((done.code, done.stderr), (1, format!("{head}{none}{line}")));
 }
 
-/// A run whose TESTS fail says tests and names them, cargo's own lines kept below; one that names none says so; a failed BUILD says
-/// build; and a run green but for what its tests left says that - none of them the report's line, and no report asked of red tests.
+// A run whose TESTS fail says tests and names them, cargo's own lines kept below; one that names none says so; a failed BUILD says
+// build; and a run green but for what its tests left says that - none of them the report's line, and no report asked of red tests.
 #[test]
 fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed() {
     let (root, a, _) = two_crates();
@@ -311,7 +311,7 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
     assert!(done.stderr.ends_with(&line));
 }
 
-/// The fixture's coverage cargo whose build appends `version`, where the test wrote one, to the instrumented binary: a new binary.
+// The fixture's coverage cargo whose build appends `version`, where the test wrote one, to the instrumented binary: a new binary.
 fn versioned() -> String {
     super::LCOV_CARGO.replace(
         "esac\nexit 0",
@@ -319,10 +319,10 @@ fn versioned() -> String {
     )
 }
 
-/// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574): a crate whose key moved - a source of its own or of a crate it builds
-/// from - but whose instrumented test binary and every input of its run but its Rust sources already passed coverage clean runs no
-/// test and no report, and is clean; a new binary, a moved input that is no Rust source, a run that was not clean and a fresh run
-/// each run it.
+// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574): a crate whose key moved - a source of its own or of a crate it builds
+// from - but whose instrumented test binary and every input of its run but its Rust sources already passed coverage clean runs no
+// test and no report, and is clean; a new binary, a moved input that is no Rust source, a run that was not clean and a fresh run
+// each run it.
 #[test]
 fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     let (root, a, _) = super::kept_crates();
@@ -404,10 +404,10 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     );
 }
 
-/// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT AT ITS OWN -j (feature 470 T48, T76; 470 T45: past the wide slot's 2.0 GiB at
-/// cargo's -j 22, 4.85-5.23 GiB at its peak): a group of `L7R_COVER_WIDE_CRATES` crates or more runs at `-j L7R_COVER_JOBS` in one
-/// wide slot, as any build - every wide slot only under `L7R_COVER_EVERY_SLOT=1` (T48's hold, freed by T76's measurement); a smaller
-/// group holds one and gets cargo's own -j; `0` turns either count knob off.
+// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT AT ITS OWN -j (feature 470 T48, T76; 470 T45: past the wide slot's 2.0 GiB at
+// cargo's -j 22, 4.85-5.23 GiB at its peak): a group of `L7R_COVER_WIDE_CRATES` crates or more runs at `-j L7R_COVER_JOBS` in one
+// wide slot, as any build - every wide slot only under `L7R_COVER_EVERY_SLOT=1` (T48's hold, freed by T76's measurement); a smaller
+// group holds one and gets cargo's own -j; `0` turns either count knob off.
 #[test]
 fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     use super::super::cover::{EVERY_SLOT, JOBS, WIDE_CRATES};
@@ -480,9 +480,9 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     }
 }
 
-/// THE JOINED FAMILIES' ONE COVERAGE BUILD (feature 472 T37, measured by 472 T25): the families `L7R_COVER_JOINED` names (by default
-/// browser, embed, gate and `mode_a`) share one cover directory and one cargo call, and a family it does not name - the guard, whose
-/// dev-dependency turns on `l7r_shared`'s `test-env` - keeps its own; the knob empty gives every family its own again.
+// THE JOINED FAMILIES' ONE COVERAGE BUILD (feature 472 T37, measured by 472 T25): the families `L7R_COVER_JOINED` names (by default
+// browser, embed, gate and `mode_a`) share one cover directory and one cargo call, and a family it does not name - the guard, whose
+// dev-dependency turns on `l7r_shared`'s `test-env` - keeps its own; the knob empty gives every family its own again.
 #[test]
 fn the_joined_families_build_in_one_call_and_the_guard_apart() {
     use super::super::cover::{cover_dir, JOINED};

@@ -1,4 +1,4 @@
-//! Each form over a record of its own, and the walk of a tree.
+// Each form over a record of its own, and the walk of a tree.
 
 use super::super::tests::{commit, put, repo};
 use super::{cli, exempt};
@@ -104,15 +104,15 @@ fn a_line_with_no_pointer_but_an_old_number_is_still_asked() {
     assert_eq!(refused.stderr.matches("docs/a.md:1:").count(), 1);
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the check run on the live repository, every pointer in it resolving to a
-/// fragment; its time grows with the tree, held by SC-003's suite total, not the bar.
-///
-/// The whole repository's pointers, a check of the tree rather than of the code: under the coverage build it took 8.25 s against 0.27 s
-/// plain, the regular expressions it runs over every file instrumented in this crate, the whole of a core edit's longest coverage run
-/// (feature 449 T116, 2026-11-12). The fixture tests reach every line it does (`the_alternation_puts_a_longer_name_first`), so the coverage build leaves it out and
-/// the plain run,
-/// which `make rust-test` owes this crate after every coverage pass (T111 keeps no test result for a crate that reads `cfg(coverage)`),
-/// runs it.
+// FR-008's one end-to-end test (ask:449-T167-realtree): the check run on the live repository, every pointer in it resolving to a
+// fragment; its time grows with the tree, held by SC-003's suite total, not the bar.
+//
+// The whole repository's pointers, a check of the tree rather than of the code: under the coverage build it took 8.25 s against 0.27 s
+// plain, the regular expressions it runs over every file instrumented in this crate, the whole of a core edit's longest coverage run
+// (feature 449 T116, 2026-11-12). The fixture tests reach every line it does (`the_alternation_puts_a_longer_name_first`), so the coverage build leaves it out and
+// the plain run,
+// which `make rust-test` owes this crate after every coverage pass (T111 keeps no test result for a crate that reads `cfg(coverage)`),
+// runs it.
 #[cfg(not(coverage))]
 #[test]
 fn every_pointer_in_the_repository_resolves_to_a_fragment() {
@@ -168,16 +168,16 @@ fn a_self_test_row_with_the_wrong_verdict_is_named() {
     );
 }
 
-/// A shorter name never wins over a longer one it opens: the alternation lists the longest first, and none matches nothing.
+// A shorter name never wins over a longer one it opens: the alternation lists the longest first, and none matches nothing.
 #[test]
 fn the_alternation_puts_a_longer_name_first() {
     assert_eq!(super::alternation(vec!["ab", "abc", "a"]), "abc|ab|a");
     assert_eq!(super::alternation(Vec::new()), "(?!)");
 }
 
-/// 467 T28: a crate's `research/` directory, a site's, is no pointer into the record; a path from the repository's root, absolute,
-/// relative, from a worktree of the develop branch layout (463 T044), through a variable or on its GitHub page, still is. The
-/// rows are the self-test's own, its last six.
+// 467 T28: a crate's `research/` directory, a site's, is no pointer into the record; a path from the repository's root, absolute,
+// relative, from a worktree of the develop branch layout (463 T044), through a variable or on its GitHub page, still is. The
+// rows are the self-test's own, its last six.
 #[test]
 fn only_a_path_from_the_repository_root_is_a_pointer() {
     let (forms, mapping) = super::own_record();
@@ -189,7 +189,7 @@ fn only_a_path_from_the_repository_root_is_a_pointer() {
     );
 }
 
-/// The download list's parts folder (477 T202) is a current directory of the record, never a retired page directory.
+// The download list's parts folder (477 T202) is a current directory of the record, never a retired page directory.
 #[test]
 fn the_download_lists_parts_folder_is_a_current_directory() {
     let dir = repo("todownload");

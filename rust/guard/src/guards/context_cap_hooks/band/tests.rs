@@ -1,4 +1,4 @@
-//! The band's verdict on each kind of call (451 T417): each stop-point step let through, each other kind refused.
+// The band's verdict on each kind of call (451 T417): each stop-point step let through, each other kind refused.
 
 use serde_json::json;
 
@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use super::{At, Band, MAKE};
 
-/// The handoff the cap's exit allows in these tests: outside /tmp, so a redirect to it passes as the handoff alone.
+// The handoff the cap's exit allows in these tests: outside /tmp, so a redirect to it passes as the handoff alone.
 const HANDOFF: &str = "/c/.git/l7r-handoffs/T1-build.md";
 
 fn judge(tool: &str, ti: &Value) -> Band {

@@ -1,9 +1,9 @@
-//! `l7r-embed serve` (feature 449 T138): the model loaded once, then one request a line - a JSON array of texts - answered with
-//! `ok <rows> <dim>` and the vectors as little-endian float32, row after row, or `err <message>`; end of input ends it. The gate's
-//! `semantic` crate keeps one running for a build or a search, as `semantic_index.py` kept one `TextEmbedding`.
-//!
-//! A request's texts go through the network in batches of `BATCH`, in order, as `fastembed`'s `embed(texts, batch_size=8)` cut them:
-//! a text's vector depends on its batch (`tok.rs` says why), so the batches are the Python's.
+// `l7r-embed serve` (feature 449 T138): the model loaded once, then one request a line - a JSON array of texts - answered with
+// `ok <rows> <dim>` and the vectors as little-endian float32, row after row, or `err <message>`; end of input ends it. The gate's
+// `semantic` crate keeps one running for a build or a search, as `semantic_index.py` kept one `TextEmbedding`.
+//
+// A request's texts go through the network in batches of `BATCH`, in order, as `fastembed`'s `embed(texts, batch_size=8)` cut them:
+// a text's vector depends on its batch (`tok.rs` says why), so the batches are the Python's.
 
 use std::io::{BufRead, Write};
 
@@ -11,13 +11,13 @@ use tokenizers::Tokenizer;
 
 use crate::Network;
 
-/// `semantic_index.py`'s `BATCH`, the texts the network takes at once.
+// `semantic_index.py`'s `BATCH`, the texts the network takes at once.
 pub const BATCH: usize = 8;
 
-/// The vectors of `texts`, `batch` at a time: `rows * dim` floats and `dim` (0 for no texts).
-///
-/// # Errors
-/// The tokenizer or the network refused a batch.
+// The vectors of `texts`, `batch` at a time: `rows * dim` floats and `dim` (0 for no texts).
+//
+// # Errors
+// The tokenizer or the network refused a batch.
 pub fn embed(
     t: &Tokenizer,
     net: &mut dyn Network,
@@ -35,10 +35,10 @@ pub fn embed(
     Ok((out, dim))
 }
 
-/// Answers each request line of `input` on `output` until the input ends.
-///
-/// # Errors
-/// The output cannot be written.
+// Answers each request line of `input` on `output` until the input ends.
+//
+// # Errors
+// The output cannot be written.
 pub fn serve(
     t: &mut Tokenizer,
     net: &mut dyn Network,

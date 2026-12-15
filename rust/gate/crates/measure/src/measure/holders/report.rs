@@ -1,21 +1,21 @@
-//! What `measure holders` prints (470 T50): the three readings of each kind's memory, the regression, the high samples, and a
-//! burst's samples with every span live at each (`--at`).
+// What `measure holders` prints (470 T50): the three readings of each kind's memory, the regression, the high samples, and a
+// burst's samples with every span live at each (`--at`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use super::{Row, Span};
 
-/// A holder shorter than this is left out of the readings (two samples at the most).
+// A holder shorter than this is left out of the readings (two samples at the most).
 const SHORTEST_S: f64 = 20.0;
-/// A holder's BASE is the lowest sample in this many seconds before it starts.
+// A holder's BASE is the lowest sample in this many seconds before it starts.
 const BASE_S: f64 = 30.0;
-/// The `shared.used` lines the high samples are counted past, in GiB (memguard's kill point is about 9.3, 470 T40).
+// The `shared.used` lines the high samples are counted past, in GiB (memguard's kill point is about 9.3, 470 T40).
 const EDGES: [f64; 4] = [8.0, 8.6, 9.0, 9.3];
-/// The highest samples with no coverage build live listed.
+// The highest samples with no coverage build live listed.
 const HIGHEST: usize = 8;
 
-/// The spans sorted by start, searched by the longest one's length, so every span live at a time or overlapping another is found.
+// The spans sorted by start, searched by the longest one's length, so every span live at a time or overlapping another is found.
 struct Index<'a> {
     spans: &'a [Span],
     longest: f64,
@@ -27,7 +27,7 @@ impl<'a> Index<'a> {
         Self { spans, longest }
     }
 
-    /// The spans that start in `[from, to]`, by index.
+    // The spans that start in `[from, to]`, by index.
     fn starting(&self, from: f64, to: f64) -> std::ops::Range<usize> {
         let lo = self.spans.partition_point(|h| h.a < from);
         lo..self.spans.partition_point(|h| h.a <= to).max(lo)
@@ -40,7 +40,7 @@ impl<'a> Index<'a> {
             .filter(move |h| h.a <= t && t <= h.b)
     }
 
-    /// The other spans overlapping the `i`th.
+    // The other spans overlapping the `i`th.
     fn beside(&self, i: usize) -> impl Iterator<Item = &'a Span> + '_ {
         let (spans, h) = (self.spans, &self.spans[i]);
         self.starting(h.a - self.longest, h.b)
@@ -50,7 +50,7 @@ impl<'a> Index<'a> {
     }
 }
 
-/// A clone's name as the tables print it: past `diagram-backlog`, `clone` for the clone itself.
+// A clone's name as the tables print it: past `diagram-backlog`, `clone` for the clone itself.
 fn tree(h: &Span) -> &str {
     let c = if h.clone.is_empty() { "?" } else { &h.clone };
     Some(c.rsplit("diagram-backlog").next().unwrap_or(c))
@@ -58,7 +58,7 @@ fn tree(h: &Span) -> &str {
         .unwrap_or("clone")
 }
 
-/// A span's crates, each its last path part.
+// A span's crates, each its last path part.
 fn crates(h: &Span) -> String {
     h.crates
         .iter()
@@ -68,7 +68,7 @@ fn crates(h: &Span) -> String {
         .join(",")
 }
 
-/// `--at`: each sample in the window with every span live at it, its kind, slot, tree, crates and seconds since it began.
+// `--at`: each sample in the window with every span live at it, its kind, slot, tree, crates and seconds since it began.
 pub(super) fn at(spans: &[Span], rows: &[Row], (from, to): (f64, f64)) -> String {
     let index = Index::new(spans);
     let mut out = String::new();
@@ -98,8 +98,8 @@ pub(super) fn at(spans: &[Span], rows: &[Row], (from, to): (f64, f64)) -> String
     out
 }
 
-/// One holder's reading: the GiB it added, the top sample, the most rustc inside, its seconds, the top's stamp, its slot, its
-/// crates and its base.
+// One holder's reading: the GiB it added, the top sample, the most rustc inside, its seconds, the top's stamp, its slot, its
+// crates and its base.
 struct Reading {
     added: f64,
     top: f64,
@@ -111,7 +111,7 @@ struct Reading {
     base: f64,
 }
 
-/// The reading of the `i`th span, none where it is short or no sample falls inside it or in the base's window.
+// The reading of the `i`th span, none where it is short or no sample falls inside it or in the base's window.
 fn reading(spans: &[Span], rows: &[Row], i: usize) -> Option<Reading> {
     let h = &spans[i];
     if h.b - h.a < SHORTEST_S {
@@ -139,17 +139,17 @@ fn reading(spans: &[Span], rows: &[Row], i: usize) -> Option<Reading> {
     })
 }
 
-/// A reading's name and the class of span beside it that keeps a span out of it.
+// A reading's name and the class of span beside it that keeps a span out of it.
 type Rule = (&'static str, fn(&Span) -> bool);
 
-/// The three readings, each a span counted only where no span beside it is of the class named.
+// The three readings, each a span counted only where no span beside it is of the class named.
 const READS: [Rule; 3] = [
     ("ALONE", |_| true),
     ("NO-WIDE", |o| o.slot == "wide"),
     ("ANY", |_| false),
 ];
 
-/// Values counted in the order first seen (a `Counter`'s order; the kinds' tables keep it for their ties).
+// Values counted in the order first seen (a `Counter`'s order; the kinds' tables keep it for their ties).
 fn counted<'a>(items: impl Iterator<Item = &'a str>) -> Vec<(&'a str, usize)> {
     let mut out: Vec<(&str, usize)> = Vec::new();
     for x in items {
@@ -224,7 +224,7 @@ fn table(
     }
 }
 
-/// The report: the window line, the three readings' tables, the regression and the high samples.
+// The report: the window line, the three readings' tables, the regression and the high samples.
 pub(super) fn report(spans: &[Span], rows: &[Row], (from, to): (&str, &str)) -> String {
     let long: Vec<&Span> = spans.iter().filter(|h| h.b - h.a >= SHORTEST_S).collect();
     let kinds = counted(long.iter().map(|h| h.kind.as_str()));
@@ -258,8 +258,8 @@ pub(super) fn report(spans: &[Span], rows: &[Row], (from, to): (&str, &str)) -> 
     out
 }
 
-/// The high samples: past each edge, how many had a coverage build live; the highest with none, and what was live at each; the
-/// coverage builds by size.
+// The high samples: past each edge, how many had a coverage build live; the highest with none, and what was live at each; the
+// coverage builds by size.
 fn high(out: &mut String, spans: &[Span], rows: &[Row], index: &Index) {
     let cov = |t: f64| index.live(t).any(|h| h.kind.starts_with("coverage build"));
     let _ = writeln!(

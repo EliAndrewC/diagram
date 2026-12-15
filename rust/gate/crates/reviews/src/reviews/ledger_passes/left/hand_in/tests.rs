@@ -1,6 +1,6 @@
-//! 461 T124's pin, 2026-11-28's case: the hand-in of 449-x T1, asked from the pool tree the registry holds for T1, is refused on
-//! T1's own plan review and never on the session's escalation-check (a pass naming no task); a hand landing in the clone, the push
-//! from that tree, and a tree the registry does not hold for that task each still refuse on the session's pass.
+// 461 T124's pin, 2026-11-28's case: the hand-in of 449-x T1, asked from the pool tree the registry holds for T1, is refused on
+// T1's own plan review and never on the session's escalation-check (a pass naming no task); a hand landing in the clone, the push
+// from that tree, and a tree the registry does not hold for that task each still refuse on the session's pass.
 
 use serde_json::json;
 
@@ -21,8 +21,8 @@ type World = (
     super::super::super::Env,
 );
 
-/// The world: 449-x with T1, T2 and T3 open, T1's plan review, T2's and the session's escalation-check owed; the repository a tree
-/// of the pool's registry (or `tree`, where given) held by `feature` and `tasks`, or no registry at all where `tasks` is None.
+// The world: 449-x with T1, T2 and T3 open, T1's plan review, T2's and the session's escalation-check owed; the repository a tree
+// of the pool's registry (or `tree`, where given) held by `feature` and `tasks`, or no registry at all where `tasks` is None.
 fn pool_world(tag: &str, tree: Option<&str>, feature: &str, tasks: Option<&[&str]>) -> World {
     let log = [
         pass("spec-fidelity", "o1", OWN, &json!({})),
@@ -53,8 +53,8 @@ fn pool_world(tag: &str, tree: Option<&str>, feature: &str, tasks: Option<&[&str
     (d, env)
 }
 
-/// `--refuse` asked as the hand-in's first pass asks it (`--landing 449-x --tasks <tasks>`), or as the push (no tasks): its exit,
-/// whether it named T1's own pass and the session's, and its stdout.
+// `--refuse` asked as the hand-in's first pass asks it (`--landing 449-x --tasks <tasks>`), or as the push (no tasks): its exit,
+// whether it named T1's own pass and the session's, and its stdout.
 fn refused(env: &super::super::super::Env, tasks: &str) -> (i32, bool, bool, String) {
     let landing: &[&str] = if tasks.is_empty() {
         &["--refuse"]

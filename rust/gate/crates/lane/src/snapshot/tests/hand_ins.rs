@@ -1,18 +1,18 @@
-//! A RED THE HAND-INS LEFT BEHIND A RED MERGE OF MAIN (477 T79; check-1594, 2026-12-07): the bisection stops at the first red
-//! prefix, the merge that took main, and the snapshot's reds that prefix is not red in - the hand-ins' - are filed as their own
-//! repair, at `staging`'s tip; and where the merge's own repair was already handed in, nothing claims it was filed again.
+// A RED THE HAND-INS LEFT BEHIND A RED MERGE OF MAIN (477 T79; check-1594, 2026-12-07): the bisection stops at the first red
+// prefix, the merge that took main, and the snapshot's reds that prefix is not red in - the hand-ins' - are filed as their own
+// repair, at `staging`'s tip; and where the merge's own repair was already handed in, nothing claims it was filed again.
 
 use std::fmt::Write as _;
 
 use super::*;
 
-/// The queue's `why` of the hand-ins' repair.
+// The queue's `why` of the hand-ins' repair.
 const HAND_INS: &str = l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS;
-/// The suite file whose hand-in the record places `make-only-hooks.sh`'s red on.
+// The suite file whose hand-in the record places `make-only-hooks.sh`'s red on.
 const SUITE: &str = "tests/hooks/test-make-only-hooks.sh";
 
-/// A make stand-in: a target red where the tree holds a file of its, its `HOOK TESTS FAILED: <suite>` line written (none where
-/// `quiet`, an output naming no unit).
+// A make stand-in: a target red where the tree holds a file of its, its `HOOK TESTS FAILED: <suite>` line written (none where
+// `quiet`, an output naming no unit).
 struct Suites {
     by: Vec<(&'static str, &'static str, &'static str)>,
     quiet: bool,
@@ -60,8 +60,8 @@ fn step_with(w: &World, m: &Suites) -> bool {
     step(&tier, &mut None).unwrap()
 }
 
-/// check-1594's chain: main (red in `l7r-guard.sh`) merged into `staging` first, then a hand-in of each of `files`; the merge's sha
-/// and the hand-ins'.
+// check-1594's chain: main (red in `l7r-guard.sh`) merged into `staging` first, then a hand-in of each of `files`; the merge's sha
+// and the hand-ins'.
 fn merged_first(w: &World, files: &[&str]) -> (String, Vec<String>) {
     let side = w.root.with_file_name("merge");
     git(
@@ -80,7 +80,7 @@ fn merged_first(w: &World, files: &[&str]) -> (String, Vec<String>) {
     (merge, shas)
 }
 
-/// The suites by file: main's `m.txt` red in `l7r-guard.sh`, a hand-in's `bad` in `make-only-hooks.sh`.
+// The suites by file: main's `m.txt` red in `l7r-guard.sh`, a hand-in's `bad` in `make-only-hooks.sh`.
 fn suites(bad: &'static str) -> Suites {
     Suites {
         by: vec![
@@ -91,7 +91,7 @@ fn suites(bad: &'static str) -> Suites {
     }
 }
 
-/// `sha` handed in as 479 `task`: its pool log's `done` line.
+// `sha` handed in as 479 `task`: its pool log's `done` line.
 fn done(w: &World, line: &Value) {
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
@@ -106,7 +106,7 @@ fn entries(w: &World, why: &str) -> Vec<Value> {
         .collect()
 }
 
-/// The owed lines naming repair `id`.
+// The owed lines naming repair `id`.
 fn said_of(w: &World, id: &str) -> Vec<String> {
     of(w, "owed")
         .iter()
@@ -175,7 +175,7 @@ fn a_red_two_hand_ins_could_hold_names_both() {
     assert!(said[0].contains(&both), "{}", said[0]);
 }
 
-/// check-1591's r315: the merge `merge`'s repair `r1`, filed, and handed in as `commit`.
+// check-1591's r315: the merge `merge`'s repair `r1`, filed, and handed in as `commit`.
 fn handed_in(w: &World, merge: &str, commit: &str) {
     let first = format!(
         r#"{{"utc": "2026-12-07T08:51:45Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{merge}", "why": "main", "units": ["hooks-test"], "attempt": "/a/check-0.log"}}"#
@@ -190,8 +190,8 @@ fn handed_in(w: &World, merge: &str, commit: &str) {
     );
 }
 
-/// The merge's repair `r1` not in the snapshot's chain after the merge: main's red is filed as before, onto `r1` (filed once), and
-/// the hand-ins' entry holds only the red the merge's prefix lacks.
+// The merge's repair `r1` not in the snapshot's chain after the merge: main's red is filed as before, onto `r1` (filed once), and
+// the hand-ins' entry holds only the red the merge's prefix lacks.
 fn main_red_filed_again(w: &World, hand_ins: &[&str]) {
     assert!(step_with(w, &suites("bad.txt")));
     let said: Vec<String> = of(w, "owed")

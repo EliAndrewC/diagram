@@ -1,5 +1,5 @@
-//! The registry on the real tree (feature 449 T149): its counts and order, and every kind's modal file. The test that held it equal to
-//! the Python classes it mirrored went with those classes (feature 449 T158: a lockstep test retires with its Python).
+// The registry on the real tree (feature 449 T149): its counts and order, and every kind's modal file. The test that held it equal to
+// the Python classes it mirrored went with those classes (feature 449 T158: a lockstep test retires with its Python).
 
 use std::path::{Path, PathBuf};
 

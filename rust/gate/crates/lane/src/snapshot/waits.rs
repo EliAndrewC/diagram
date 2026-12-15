@@ -1,24 +1,24 @@
-//! A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36): a hand-in's `done` line names the commits its tree's base held
-//! that `origin/main` lacked (`built_on`, written by `make builder-done`); where one of them, X, has been ejected from `staging`
-//! by a revert this snapshot holds, the base did not hold that revert too, and no later hand-in of X's tasks (its repair, or work
-//! that supersedes it) is on `staging` up to the snapshot's tip, the dependent WAITS: the tier's snapshot is cut short of it - and
-//! short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
-//! lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
-//! `make repair-moot` answers X's repair, or X itself by `C=`, 470 T64) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
-//! dependency, written once.
-//!
-//! WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
-//! was handed in onto the revert at 06:17Z, and check-633 ran T62 without T58 and ejected it (6e4421c8fc), while T58's repair
-//! (cace09658c) reached `staging` later. 470 T34 starts a tree at `staging`'s tip only for a dependency its task line names; T62's
-//! named none. The base's commits are recorded at the hand-in because the base ref (`refs/l7r/base/<f>-<t>`) goes at the release.
-//!
-//! A PREFIX BETWEEN A DEPENDENT AND THE REPAIR (470 T63): once the repair is on `staging` the wait lifts, but a snapshot red for
-//! another change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair lacks the repair - run
-//! as it stands it is red for the dependency's absence and charges the dependent. [`repaired`] names each such dependent and its
-//! repair; the bisection runs those prefixes with the repair applied uncommitted, as a span's revert is, and moves `develop` to none.
-//!
-//! A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
-//! and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
+// A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36): a hand-in's `done` line names the commits its tree's base held
+// that `origin/main` lacked (`built_on`, written by `make builder-done`); where one of them, X, has been ejected from `staging`
+// by a revert this snapshot holds, the base did not hold that revert too, and no later hand-in of X's tasks (its repair, or work
+// that supersedes it) is on `staging` up to the snapshot's tip, the dependent WAITS: the tier's snapshot is cut short of it - and
+// short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
+// lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
+// `make repair-moot` answers X's repair, or X itself by `C=`, 470 T64) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
+// dependency, written once.
+//
+// WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
+// was handed in onto the revert at 06:17Z, and check-633 ran T62 without T58 and ejected it (6e4421c8fc), while T58's repair
+// (cace09658c) reached `staging` later. 470 T34 starts a tree at `staging`'s tip only for a dependency its task line names; T62's
+// named none. The base's commits are recorded at the hand-in because the base ref (`refs/l7r/base/<f>-<t>`) goes at the release.
+//
+// A PREFIX BETWEEN A DEPENDENT AND THE REPAIR (470 T63): once the repair is on `staging` the wait lifts, but a snapshot red for
+// another change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair lacks the repair - run
+// as it stands it is red for the dependency's absence and charges the dependent. [`repaired`] names each such dependent and its
+// repair; the bisection runs those prefixes with the repair applied uncommitted, as a span's revert is, and moves `develop` to none.
+//
+// A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
+// and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
 
 use std::path::Path;
 
@@ -29,10 +29,10 @@ use serde_json::{json, Value};
 use super::{chain, line};
 use crate::log;
 
-/// The tier's line of a dependent held short of the snapshot.
+// The tier's line of a dependent held short of the snapshot.
 pub const EVENT: &str = "waits";
 
-/// A dependent that waits: its commit, the dependency, that dependency's revert and repair, and the chain index the cut stands at.
+// A dependent that waits: its commit, the dependency, that dependency's revert and repair, and the chain index the cut stands at.
 #[derive(Debug)]
 pub(super) struct Wait {
     change: String,
@@ -46,7 +46,7 @@ fn holds(tree: &Path, sha: &str, tip: &str) -> bool {
     crate::lane::git(tree, &["merge-base", "--is-ancestor", sha, tip]).is_some()
 }
 
-/// The revert on `staging` of `x` (as the reverted change or one reverted with it): the last `revert` line naming it, its `to`.
+// The revert on `staging` of `x` (as the reverted change or one reverted with it): the last `revert` line naming it, its `to`.
 pub(super) fn revert_of(lane: &[Value], x: &str) -> Option<String> {
     let named = |l: &Value| {
         l["reverted"].as_str().is_some_and(|c| names(x, c))
@@ -60,7 +60,7 @@ pub(super) fn revert_of(lane: &[Value], x: &str) -> Option<String> {
         .and_then(|l| l["to"].as_str().map(str::to_owned))
 }
 
-/// The repair the last `eject` line naming `x` filed it under (empty where none names one).
+// The repair the last `eject` line naming `x` filed it under (empty where none names one).
 pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
     lane.iter()
         .rev()
@@ -70,11 +70,11 @@ pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
         .to_owned()
 }
 
-/// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, its
-/// repair answered moot, or `x` itself answered moot by change (470 T64, `make repair-moot C=`: a change the tripwire held names
-/// no repair to moot). A later hand-in ejected itself (a red repair reverted on `staging`) answers nothing, so the dependent goes
-/// on waiting until a hand-in of the same tasks stands (lane-97's tier review, finding f148: 14 of the 98 `eject` lines named a
-/// repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
+// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, its
+// repair answered moot, or `x` itself answered moot by change (470 T64, `make repair-moot C=`: a change the tripwire held names
+// no repair to moot). A later hand-in ejected itself (a red repair reverted on `staging`) answers nothing, so the dependent goes
+// on waiting until a hand-in of the same tasks stands (lane-97's tier review, finding f148: 14 of the 98 `eject` lines named a
+// repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
 fn answered(t: &Ask, x: &str, revert: &str, repair: &str, at: &str) -> bool {
     if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
         return true;
@@ -88,7 +88,7 @@ fn answered(t: &Ask, x: &str, revert: &str, repair: &str, at: &str) -> bool {
         .any(|o| holds(t.tree, &o.commit, at) && !holds(t.tree, &o.commit, revert))
 }
 
-/// What [`answered`] reads: the tree, every hand-in, the pool's log and the lane's.
+// What [`answered`] reads: the tree, every hand-in, the pool's log and the lane's.
 struct Ask<'a> {
     tree: &'a Path,
     all: &'a [HandIn],
@@ -96,10 +96,10 @@ struct Ask<'a> {
     lane: &'a [Value],
 }
 
-/// The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
-/// the repair's and its commit - the first later hand-in of the dependency's tasks the chain holds after the dependent, that its
-/// revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or none)
-/// names nothing: the prefix holds its repair, or the wait holds the chain.
+// The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
+// the repair's and its commit - the first later hand-in of the dependency's tasks the chain holds after the dependent, that its
+// revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or none)
+// names nothing: the prefix holds its repair, or the wait holds the chain.
 pub(super) fn repaired(
     tree: &Path,
     chain: &[String],
@@ -135,7 +135,7 @@ pub(super) fn repaired(
     out
 }
 
-/// The commits the `done` line of the hand-in `change` names its base held (`built_on`).
+// The commits the `done` line of the hand-in `change` names its base held (`built_on`).
 pub(crate) fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
     pool.iter()
         .find(|l| {
@@ -154,7 +154,7 @@ pub(crate) fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
         .unwrap_or_default()
 }
 
-/// The first wait of the chain `develop`..`at` (the module's doc): the one whose cut stands earliest.
+// The first wait of the chain `develop`..`at` (the module's doc): the one whose cut stands earliest.
 pub(super) fn first(
     tree: &Path,
     at: &str,
@@ -206,12 +206,12 @@ pub(super) fn first(
     found
 }
 
-/// The commit the snapshot `develop` `d`..`at` is cut to where a hand-in in it waits (`d` itself where nothing before the cut is
-/// left to run), its `waits` line written once; none where nothing waits.
-///
-/// # Errors
-///
-/// The `waits` line that could not be written.
+// The commit the snapshot `develop` `d`..`at` is cut to where a hand-in in it waits (`d` itself where nothing before the cut is
+// left to run), its `waits` line written once; none where nothing waits.
+//
+// # Errors
+//
+// The `waits` line that could not be written.
 pub(super) fn cut(
     common: &Path,
     tree: &Path,

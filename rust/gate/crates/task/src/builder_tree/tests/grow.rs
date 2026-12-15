@@ -1,6 +1,6 @@
-//! A REPAIR'S HOLD GROWN (468 T201): a later ejection joined repair r1 while its builder held its tree for T01 alone; the restart's
-//! brief names T01 and T02 and both ejected changes. Today's refusal (`holder_of`: "a bundle is one hold, taken whole") becomes
-//! the tree grown - its edits carried onto `staging`'s tip as it now stands, the joined change applied there, the hold T01,T02.
+// A REPAIR'S HOLD GROWN (468 T201): a later ejection joined repair r1 while its builder held its tree for T01 alone; the restart's
+// brief names T01 and T02 and both ejected changes. Today's refusal (`holder_of`: "a bundle is one hold, taken whole") becomes
+// the tree grown - its edits carried onto `staging`'s tip as it now stands, the joined change applied there, the hold T01,T02.
 
 use std::path::{Path, PathBuf};
 
@@ -14,12 +14,12 @@ const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 
-/// The gate binary's doors: main already taken, and the keep's `resolve` form leaving every unmerged path, exit 3.
+// The gate binary's doors: main already taken, and the keep's `resolve` form leaving every unmerged path, exit 3.
 fn doors(dir: &Path) -> Vec<String> {
     doors_keeping(dir, "left=$(git diff --name-only --diff-filter=U); echo \"$left\"; echo \"keep: IN CONFLICT\" >&2; exit 3")
 }
 
-/// [`doors`] with the keep's `resolve` form `keep`.
+// [`doors`] with the keep's `resolve` form `keep`.
 fn doors_keeping(dir: &Path, keep: &str) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
@@ -29,7 +29,7 @@ fn doors_keeping(dir: &Path, keep: &str) -> Vec<String> {
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
-/// The no-commit carry's door: `git cherry-pick -n` of its last word, but a commit named in `<script>.fail` fails.
+// The no-commit carry's door: `git cherry-pick -n` of its last word, but a commit named in `<script>.fail` fails.
 fn apply(dir: &Path) -> Vec<String> {
     let script = dir.join("apply.sh");
     write_executable(
@@ -51,7 +51,7 @@ fn staged(dir: &Path) -> Env {
     }
 }
 
-/// `make builder-brief T=<tasks> F=9001 KIND=fix REPAIR=r1` in `root` under `e`.
+// `make builder-brief T=<tasks> F=9001 KIND=fix REPAIR=r1` in `root` under `e`.
 fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
     crate::builder_brief::run(
         &words(&[tasks, "9001", "fix", "", "", "", "", "", "", "r1"]),
@@ -61,9 +61,9 @@ fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
     )
 }
 
-/// The world as the join leaves it: C1 (T01) and C2 (T02) committed, `staging` at C1's revert when r1's tree was handed out for
-/// T01 (C2 still committed there) and its builder edited it; then C2 ejected too - reverted on `staging` (and, with `clash`, a
-/// later commit there adding the file C1 adds), and joined to r1. The tree, C1, C2 and the tip it was handed out at.
+// The world as the join leaves it: C1 (T01) and C2 (T02) committed, `staging` at C1's revert when r1's tree was handed out for
+// T01 (C2 still committed there) and its builder edited it; then C2 ejected too - reverted on `staging` (and, with `clash`, a
+// later commit there adding the file C1 adds), and joined to r1. The tree, C1, C2 and the tip it was handed out at.
 fn joined(tag: &str, clash: bool) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
     let (dir, root) = layout_world(tag);
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
@@ -272,7 +272,7 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
     );
 }
 
-/// The hold under `tree` in `root`'s registry.
+// The hold under `tree` in `root`'s registry.
 fn hold(root: &Path, tree: &Path) -> Vec<String> {
     pool_of(root)
         .into_iter()
@@ -369,10 +369,10 @@ fn unmerged_paths_git_could_not_read_refuse_the_growth() {
     );
 }
 
-/// THE HAND-IN HISTORY KEPT ACROSS A GROW (468 T211, the tier review's f260): T01 handed in from a hold grown to T01,T02, then a
-/// third ejection joins T03 and the restart grows the hold again. RED FIRST: the grow's `take` line ended the hold's reading, so
-/// T01's `done` line was no longer counted - T01 handed in a second time, and the last hand-in left T01 in the rest, the tree never
-/// released.
+// THE HAND-IN HISTORY KEPT ACROSS A GROW (468 T211, the tier review's f260): T01 handed in from a hold grown to T01,T02, then a
+// third ejection joins T03 and the restart grows the hold again. RED FIRST: the grow's `take` line ended the hold's reading, so
+// T01's `done` line was no longer counted - T01 handed in a second time, and the last hand-in left T01 in the rest, the tree never
+// released.
 #[test]
 fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_the_tree() {
     let (dir, root, tree, _) = joined("pool-grow-handed", false);

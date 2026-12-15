@@ -1,8 +1,8 @@
-//! A browser context and its pages, set up as Playwright set them up (feature 449 T146): the same protocol commands in the same order
-//! for a new page - the window and its metrics, the user agent and its metadata, the font families, the emulated media - read off
-//! Playwright's own protocol log for `archive.py`'s render and `glyph_crop.py`'s crop (observed 2026-11-16 with `DEBUG=pw:protocol`),
-//! so a page lays out and draws as it did. What Playwright did only for its own bookkeeping (its utility world, the network domain it
-//! tracked requests by, its download folder) is not done.
+// A browser context and its pages, set up as Playwright set them up (feature 449 T146): the same protocol commands in the same order
+// for a new page - the window and its metrics, the user agent and its metadata, the font families, the emulated media - read off
+// Playwright's own protocol log for `archive.py`'s render and `glyph_crop.py`'s crop (observed 2026-11-16 with `DEBUG=pw:protocol`),
+// so a page lays out and draws as it did. What Playwright did only for its own bookkeeping (its utility world, the network domain it
+// tracked requests by, its download folder) is not done.
 
 use std::time::{Duration, Instant};
 
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use crate::chromium::Launched;
 
-/// How a context's pages are made (Playwright's `new_context` and `new_page` options this repository passes).
+// How a context's pages are made (Playwright's `new_context` and `new_page` options this repository passes).
 #[derive(Debug, Clone)]
 pub struct Options {
     pub width: u32,
@@ -19,7 +19,7 @@ pub struct Options {
     pub ignore_https_errors: bool,
 }
 
-/// A page of the context: its target, its protocol session and its main frame.
+// A page of the context: its target, its protocol session and its main frame.
 #[derive(Debug, Clone)]
 pub struct Page {
     pub target: String,
@@ -27,7 +27,7 @@ pub struct Page {
     pub frame: String,
 }
 
-/// The browser, one context in it.
+// The browser, one context in it.
 pub struct Browser {
     pub launched: Launched,
     pub context: String,
@@ -42,11 +42,11 @@ fn text_of(v: &Value, key: &str) -> String {
 }
 
 impl Browser {
-    /// Starts the browser and makes its context, downloads refused (a page that turns out to be a download fails to render, as it
-    /// failed under Playwright, and no file lands anywhere).
-    ///
-    /// # Errors
-    /// The browser cannot start or answer.
+    // Starts the browser and makes its context, downloads refused (a page that turns out to be a download fails to render, as it
+    // failed under Playwright, and no file lands anywhere).
+    //
+    // # Errors
+    // The browser cannot start or answer.
     pub fn open(var: &dyn Fn(&str) -> String, options: Options) -> Result<Self, String> {
         let mut launched = Launched::start(var)?;
         let made = launched.cdp.call(
@@ -71,10 +71,10 @@ impl Browser {
         self.launched.cdp.call(method, params, Some(&page.session))
     }
 
-    /// A new blank page, its emulation set as Playwright set it.
-    ///
-    /// # Errors
-    /// A protocol command failed.
+    // A new blank page, its emulation set as Playwright set it.
+    //
+    // # Errors
+    // A protocol command failed.
     pub fn new_page(&mut self) -> Result<Page, String> {
         let cdp = &mut self.launched.cdp;
         let made = cdp.call(
@@ -161,11 +161,11 @@ impl Browser {
         })
     }
 
-    /// `page.goto(url, wait_until="load", timeout=...)`: the navigation, then its document's load event. Returns the navigation's
-    /// loader, which [`Browser::wait_idle`] waits on.
-    ///
-    /// # Errors
-    /// Playwright's words: the network error the navigation met (`page.goto: net::ERR_... at <url>`), or the timeout.
+    // `page.goto(url, wait_until="load", timeout=...)`: the navigation, then its document's load event. Returns the navigation's
+    // loader, which [`Browser::wait_idle`] waits on.
+    //
+    // # Errors
+    // Playwright's words: the network error the navigation met (`page.goto: net::ERR_... at <url>`), or the timeout.
     pub fn goto(&mut self, page: &Page, url: &str, timeout: Duration) -> Result<String, String> {
         let deadline = Instant::now() + timeout;
         let went = self.page_call(
@@ -194,8 +194,8 @@ impl Browser {
         Ok(loader)
     }
 
-    /// `page.wait_for_load_state("networkidle", timeout=...)`: true once the document's network has been idle (Chromium's own
-    /// `networkIdle`: no request for 500 ms), false at the timeout.
+    // `page.wait_for_load_state("networkidle", timeout=...)`: true once the document's network has been idle (Chromium's own
+    // `networkIdle`: no request for 500 ms), false at the timeout.
     pub fn wait_idle(&mut self, page: &Page, loader: &str, timeout: Duration) -> bool {
         let (frame, session) = (page.frame.clone(), page.session.clone());
         self.launched
@@ -206,29 +206,29 @@ impl Browser {
             .is_some()
     }
 
-    /// The page saved whole as MHTML (`Page.captureSnapshot`, as `archive.py` asked it through a CDP session).
-    ///
-    /// # Errors
-    /// The protocol's.
+    // The page saved whole as MHTML (`Page.captureSnapshot`, as `archive.py` asked it through a CDP session).
+    //
+    // # Errors
+    // The protocol's.
     pub fn mhtml(&mut self, page: &Page) -> Result<String, String> {
         let got = self.page_call(page, "Page.captureSnapshot", json!({"format": "mhtml"}))?;
         Ok(text_of(&got, "data"))
     }
 
-    /// `page.evaluate(function, arg)`: `function` (a JavaScript function's source) called with `arg`, its promise awaited, its value
-    /// returned by value.
-    ///
-    /// # Errors
-    /// The page's exception, or the protocol's.
+    // `page.evaluate(function, arg)`: `function` (a JavaScript function's source) called with `arg`, its promise awaited, its value
+    // returned by value.
+    //
+    // # Errors
+    // The page's exception, or the protocol's.
     pub fn evaluate(&mut self, page: &Page, function: &str, arg: &Value) -> Result<Value, String> {
         self.evaluate_within(page, function, arg, crate::cdp::ANSWER)
     }
 
-    /// [`Browser::evaluate`] answered within `wait`: a promise the page settles late (`page_lit`'s wait for its raster, a minute,
-    /// feature 449 T150).
-    ///
-    /// # Errors
-    /// The page's exception, the protocol's, or no answer within `wait`.
+    // [`Browser::evaluate`] answered within `wait`: a promise the page settles late (`page_lit`'s wait for its raster, a minute,
+    // feature 449 T150).
+    //
+    // # Errors
+    // The page's exception, the protocol's, or no answer within `wait`.
     pub fn evaluate_within(
         &mut self,
         page: &Page,
@@ -253,10 +253,10 @@ impl Browser {
         Ok(got.pointer("/result/value").cloned().unwrap_or(Value::Null))
     }
 
-    /// `page.inner_text("body")`: the body's rendered text, once there is a body (Playwright waited up to its 30-second default).
-    ///
-    /// # Errors
-    /// No body within the wait, or the protocol's.
+    // `page.inner_text("body")`: the body's rendered text, once there is a body (Playwright waited up to its 30-second default).
+    //
+    // # Errors
+    // No body within the wait, or the protocol's.
     pub fn body_text(&mut self, page: &Page, wait: Duration) -> Result<String, String> {
         let deadline = Instant::now() + wait;
         loop {
@@ -281,10 +281,10 @@ impl Browser {
         }
     }
 
-    /// `page.mouse.move(x, y)`, no modifier held (as Playwright sent it).
-    ///
-    /// # Errors
-    /// The protocol's.
+    // `page.mouse.move(x, y)`, no modifier held (as Playwright sent it).
+    //
+    // # Errors
+    // The protocol's.
     pub fn mouse_move(&mut self, page: &Page, x: f64, y: f64) -> Result<(), String> {
         self.page_call(
             page,
@@ -294,10 +294,10 @@ impl Browser {
         .map(drop)
     }
 
-    /// `keyboard.down("Control")`, `mouse.wheel(0, dy)` at (x, y), `keyboard.up("Control")`: the events Playwright sent for them.
-    ///
-    /// # Errors
-    /// The protocol's.
+    // `keyboard.down("Control")`, `mouse.wheel(0, dy)` at (x, y), `keyboard.up("Control")`: the events Playwright sent for them.
+    //
+    // # Errors
+    // The protocol's.
     pub fn control_wheel(&mut self, page: &Page, x: f64, y: f64, dy: f64) -> Result<(), String> {
         self.page_call(
             page,
@@ -319,11 +319,11 @@ impl Browser {
         .map(drop)
     }
 
-    /// `page.keyboard.press("Control+=")`, the page's own zoom key: the four events Playwright sent for it, Control held through the
-    /// equals key's down and up (observed 2026-11-18 with `DEBUG=pw:protocol` on `page_lit --vector`, feature 449 T150).
-    ///
-    /// # Errors
-    /// The protocol's.
+    // `page.keyboard.press("Control+=")`, the page's own zoom key: the four events Playwright sent for it, Control held through the
+    // equals key's down and up (observed 2026-11-18 with `DEBUG=pw:protocol` on `page_lit --vector`, feature 449 T150).
+    //
+    // # Errors
+    // The protocol's.
     pub fn control_equal(&mut self, page: &Page) -> Result<(), String> {
         self.page_call(
             page,
@@ -351,10 +351,10 @@ impl Browser {
         .map(drop)
     }
 
-    /// `page.screenshot(clip=...)`: the PNG Chromium encodes for the clip, after the page's fonts are ready (as Playwright waited).
-    ///
-    /// # Errors
-    /// The protocol's, or a reply that is not base64.
+    // `page.screenshot(clip=...)`: the PNG Chromium encodes for the clip, after the page's fonts are ready (as Playwright waited).
+    //
+    // # Errors
+    // The protocol's, or a reply that is not base64.
     pub fn screenshot(&mut self, page: &Page, clip: &Value) -> Result<Vec<u8>, String> {
         self.evaluate(
             page,
@@ -371,10 +371,10 @@ impl Browser {
         crate::base64::decode(&text_of(&got, "data"))
     }
 
-    /// The context's cookies (`Storage.getCookies`).
-    ///
-    /// # Errors
-    /// The protocol's.
+    // The context's cookies (`Storage.getCookies`).
+    //
+    // # Errors
+    // The protocol's.
     pub fn cookies(&mut self) -> Result<Vec<Value>, String> {
         let got = self.launched.cdp.call(
             "Storage.getCookies",
@@ -388,10 +388,10 @@ impl Browser {
             .unwrap_or_default())
     }
 
-    /// Cookies stored in the context (`Storage.setCookies`), as Playwright stored a response's.
-    ///
-    /// # Errors
-    /// The protocol's.
+    // Cookies stored in the context (`Storage.setCookies`), as Playwright stored a response's.
+    //
+    // # Errors
+    // The protocol's.
     pub fn set_cookies(&mut self, cookies: &[Value]) -> Result<(), String> {
         if cookies.is_empty() {
             return Ok(());
@@ -406,7 +406,7 @@ impl Browser {
             .map(drop)
     }
 
-    /// `page.close()`.
+    // `page.close()`.
     pub fn close_page(&mut self, page: &Page) {
         let _ =
             self.launched
@@ -415,7 +415,7 @@ impl Browser {
     }
 }
 
-/// Whether `e` is the lifecycle event `name` of the page's frame and loader.
+// Whether `e` is the lifecycle event `name` of the page's frame and loader.
 fn lifecycle(e: &Value, session: &str, frame: &str, loader: &str, name: &str) -> bool {
     e.get("method").and_then(Value::as_str) == Some("Page.lifecycleEvent")
         && e.get("sessionId").and_then(Value::as_str) == Some(session)

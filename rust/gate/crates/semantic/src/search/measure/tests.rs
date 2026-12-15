@@ -1,5 +1,5 @@
-//! The measures a source shows (feature 449 T138): the expected spans are `research_search.measure_passages`'s own on the same texts
-//! (observed 2026-11-16, in the interpreter).
+// The measures a source shows (feature 449 T138): the expected spans are `research_search.measure_passages`'s own on the same texts
+// (observed 2026-11-16, in the interpreter).
 
 use super::measure_passages;
 

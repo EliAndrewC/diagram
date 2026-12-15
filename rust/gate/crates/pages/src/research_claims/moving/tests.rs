@@ -1,6 +1,6 @@
-//! The sheet's one safe move over a scratch sheet (463 T104): copied under its lock, renamed into place, compared, the switch run inside
-//! the hold, the old sealed; and every refusal - a lock held, a line half-written, no sheet, a copy there that differs, a switch that
-//! failed - leaving every live claim where a reader finds it.
+// The sheet's one safe move over a scratch sheet (463 T104): copied under its lock, renamed into place, compared, the switch run inside
+// the hold, the old sealed; and every refusal - a lock held, a line half-written, no sheet, a copy there that differs, a switch that
+// failed - leaving every live claim where a reader finds it.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// A scratch directory holding the old sheet `old/s.md` (with `text`) and its lock, and the env that reads it.
+// A scratch directory holding the old sheet `old/s.md` (with `text`) and its lock, and the env that reads it.
 fn world(tag: &str, text: &str) -> (l7r_shared::tempdir::TempDir, Env) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
     let old = d.join("old");
@@ -199,16 +199,16 @@ fn a_copy_read_back_unequal_or_unreadable_is_an_error() {
     assert!(super::verify(b"short\n", &copy).is_ok());
 }
 
-/// 463 T105: the clone's live claims change owner at the move - one release line and one reclaim line each (feature, status) of
-/// FROM's live claims, written under the hold before the copy - so the coordinator claims what the clone held and another owner's
-/// claim still refuses it.
+// 463 T105: the clone's live claims change owner at the move - one release line and one reclaim line each (feature, status) of
+// FROM's live claims, written under the hold before the copy - so the coordinator claims what the clone held and another owner's
+// claim still refuses it.
 const OWNED: &str = "# owner | feature | item\n\
 diagram-backlog | 463 | Q=0070,0071 | in progress | 2026-12-01\n\
 diagram-backlog | 378 | Q=0072 | checking | 2026-12-01\n\
 diagram-backlog | 378 | Q=0073 | released by diagram-backlog: gone | 2026-12-01\n\
 other | 378 | Q=0080 | in progress | 2026-12-01\n";
 
-/// A claim of `qs` on feature 463, in progress.
+// A claim of `qs` on feature 463, in progress.
 fn ask(qs: &[String]) -> super::super::Ask<'_> {
     super::super::Ask {
         qs,
@@ -403,8 +403,8 @@ fn a_reown_with_no_live_claim_of_its_owner_writes_nothing_and_reuses_an_equal_co
     assert!(!writable(&env.sheet));
 }
 
-/// f157 (lane-108's tier review): an I/O error after the reown - the copy's placement, the new lock's opening - gives the claims back
-/// on the still-live sheet, as a failed switch does, so the clone still claims its own questions there.
+// f157 (lane-108's tier review): an I/O error after the reown - the copy's placement, the new lock's opening - gives the claims back
+// on the still-live sheet, as a failed switch does, so the clone still claims its own questions there.
 #[test]
 fn an_error_after_a_reown_gives_the_claims_back_on_the_live_sheet() {
     for blocked in ["s.md.moving", "s.md.lock"] {

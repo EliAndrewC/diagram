@@ -1,4 +1,4 @@
-//! Feature 464 T04: the correctness tier's `Phase` lines booked as a category of their own, minutes only.
+// Feature 464 T04: the correctness tier's `Phase` lines booked as a category of their own, minutes only.
 
 use serde_json::json;
 

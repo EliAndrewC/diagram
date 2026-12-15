@@ -1,5 +1,5 @@
-//! Feature 451 T04 (FR-002, plan D3): a background run's start and end both in the log - `bg` on the launch's `PostToolUse`, a `BgEnd`
-//! line from the main session's completion notice, `inflight` on every `Stop` and `SubagentStop`.
+// Feature 451 T04 (FR-002, plan D3): a background run's start and end both in the log - `bg` on the launch's `PostToolUse`, a `BgEnd`
+// line from the main session's completion notice, `inflight` on every `Stop` and `SubagentStop`.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use super::super::{append, append_row_in};
 use super::{last_line, none, Builders};
 
-/// R2's observed shell notice (the main session's queue, 2026-11-16, `-diagram/c6fd72d1-...jsonl`), its exit code and summary given.
+// R2's observed shell notice (the main session's queue, 2026-11-16, `-diagram/c6fd72d1-...jsonl`), its exit code and summary given.
 fn shell_notice(tool_use: &str, summary: &str) -> String {
     format!(
         "<task-notification>\n<task-id>bx2d0japp</task-id>\n<tool-use-id>{tool_use}</tool-use-id>\n\
@@ -17,8 +17,8 @@ fn shell_notice(tool_use: &str, summary: &str) -> String {
     )
 }
 
-/// An agent's notice as the queue holds it: it names the launching call's `<tool-use-id>` too (3,801 of the 3,986 agent notices,
-/// measured 2026-11-20 (the `-diagram` and clone transcripts' queue rows tallied by summary and tags)).
+// An agent's notice as the queue holds it: it names the launching call's `<tool-use-id>` too (3,801 of the 3,986 agent notices,
+// measured 2026-11-20 (the `-diagram` and clone transcripts' queue rows tallied by summary and tags)).
 fn agent_notice(tool_use: &str) -> String {
     format!(
         "<task-notification>\n<task-id>a7edba00fee798166</task-id>\n<tool-use-id>{tool_use}</tool-use-id>\n\
@@ -57,9 +57,9 @@ fn ends(log: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// The shell's notice writes a `BgEnd` beside its launch - in the launch's feature's log, not feature.json's - with the launch's tool-use
-/// id, its task id, its status and exit code, and the launch's `make`, `cat`, `task` and start (`t0`): the run's span. The prompt's own
-/// line is kept.
+// The shell's notice writes a `BgEnd` beside its launch - in the launch's feature's log, not feature.json's - with the launch's tool-use
+// id, its task id, its status and exit code, and the launch's `make`, `cat`, `task` and start (`t0`): the run's span. The prompt's own
+// line is kept.
 #[test]
 fn a_shell_notice_writes_its_end_beside_its_launch() {
     let b = Builders::new("bg-shell");
@@ -117,8 +117,8 @@ fn a_shell_notice_writes_its_end_beside_its_launch() {
     );
 }
 
-/// Every exit form the notices take (the summaries of the `-diagram` and clone transcripts tallied, measured 2026-11-20): the code is
-/// the summary's LAST `exit code N`, the quoted description being free text; none where the run was stopped or the session ended.
+// Every exit form the notices take (the summaries of the `-diagram` and clone transcripts tallied, measured 2026-11-20): the code is
+// the summary's LAST `exit code N`, the quoted description being free text; none where the run was stopped or the session ended.
 #[test]
 fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
     let b = Builders::new("bg-forms");
@@ -169,9 +169,9 @@ fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
     assert_eq!(ends(&b.log("449-b")).len(), 7);
 }
 
-/// An agent's notice writes no end - its `SubagentStop` is its end - though it names the launching call's tool-use id; nor does an
-/// end named only inside its `<result>`, a notice whose launch was an Agent call, a prompt the GM typed that quotes a notice, or a notice
-/// with no tool-use id (a Monitor's event).
+// An agent's notice writes no end - its `SubagentStop` is its end - though it names the launching call's tool-use id; nor does an
+// end named only inside its `<result>`, a notice whose launch was an Agent call, a prompt the GM typed that quotes a notice, or a notice
+// with no tool-use id (a Monitor's event).
 #[test]
 fn an_agent_notice_and_a_quoted_one_write_none() {
     let b = Builders::new("bg-agent");
@@ -202,8 +202,8 @@ fn an_agent_notice_and_a_quoted_one_write_none() {
     );
 }
 
-/// Every `Stop` and `SubagentStop` names the background work in flight (the payload's `background_tasks`, research R2): each one's id
-/// and type, and a shell's make target; an empty list is written (nothing in flight), a payload with none writes no field.
+// Every `Stop` and `SubagentStop` names the background work in flight (the payload's `background_tasks`, research R2): each one's id
+// and type, and a shell's make target; an empty list is written (nothing in flight), a payload with none writes no field.
 #[test]
 fn a_stop_names_the_runs_in_flight() {
     let b = Builders::new("bg-inflight");
@@ -231,9 +231,9 @@ fn a_stop_names_the_runs_in_flight() {
     assert!(last_line(&log).get("inflight").is_none());
 }
 
-/// `append_row` (D4), the writer a gate tool calls in process: filed by the task it carries as a hook's line is, stamped now and given the
-/// session's id from `CLAUDE_CODE_SESSION_ID` where it names neither, under `L7R_EVENTS_DIR` where that is set; a row naming no event
-/// writes nothing (T207).
+// `append_row` (D4), the writer a gate tool calls in process: filed by the task it carries as a hook's line is, stamped now and given the
+// session's id from `CLAUDE_CODE_SESSION_ID` where it names neither, under `L7R_EVENTS_DIR` where that is set; a row naming no event
+// writes nothing (T207).
 #[test]
 fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     let b = Builders::new("bg-append-row");
@@ -294,8 +294,8 @@ fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     assert!(row["t"].as_str().unwrap().ends_with('Z'), "{row}");
 }
 
-/// A row whose feature the tool names (451 T06, a landing's `F=`): filed in that feature's log whatever its task's starts say - a task
-/// never started there is not the session's - its task kept and not marked; a word naming no one feature leaves T26's chain to file it.
+// A row whose feature the tool names (451 T06, a landing's `F=`): filed in that feature's log whatever its task's starts say - a task
+// never started there is not the session's - its task kept and not marked; a word naming no one feature leaves T26's chain to file it.
 #[test]
 fn a_gate_tools_row_names_its_feature() {
     let b = Builders::new("bg-append-row-for");

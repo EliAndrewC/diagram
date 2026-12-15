@@ -1,5 +1,5 @@
-//! The tests' embedder and world (feature 449 T138): a stand-in [`Embed`] whose vector is a text's characters folded into 1,024 places,
-//! so like texts are near and the same text is the same vector, and a record and archive laid out as the real ones are.
+// The tests' embedder and world (feature 449 T138): a stand-in [`Embed`] whose vector is a text's characters folded into 1,024 places,
+// so like texts are near and the same text is the same vector, and a record and archive laid out as the real ones are.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -7,7 +7,7 @@ use std::path::Path;
 use crate::embed::Embed;
 use crate::{Error, Result, DIM};
 
-/// A vector for `text`: each character's code point adds to a place, then the whole normalized.
+// A vector for `text`: each character's code point adds to a place, then the whole normalized.
 #[must_use]
 pub fn vector(text: &str) -> Vec<f32> {
     let mut v = vec![0.0_f32; DIM];
@@ -18,7 +18,7 @@ pub fn vector(text: &str) -> Vec<f32> {
     v.iter().map(|x| x / norm).collect()
 }
 
-/// The stand-in: each call's texts recorded; `fail` refuses, `short` answers one vector too few, `narrow` gives 3-long vectors.
+// The stand-in: each call's texts recorded; `fail` refuses, `short` answers one vector too few, `narrow` gives 3-long vectors.
 #[derive(Default)]
 pub struct Fake {
     pub calls: RefCell<Vec<Vec<String>>>,
@@ -48,19 +48,19 @@ impl Embed for Fake {
     }
 }
 
-/// A record page's path in the repository, from its name (built from parts, so no fixture names a question of the real record).
+// A record page's path in the repository, from its name (built from parts, so no fixture names a question of the real record).
 #[must_use]
 pub fn q(name: &str) -> String {
     format!("{}/{name}", crate::QUESTIONS)
 }
 
-/// A file written, its folders made.
+// A file written, its folders made.
 pub fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
-/// An archive of texts under `dir` (`<shard>/<id>/<stamp>/text.txt`) and record pages under `root`.
+// An archive of texts under `dir` (`<shard>/<id>/<stamp>/text.txt`) and record pages under `root`.
 pub fn corpus(dir: &Path, root: &Path) {
     put(
         &dir.join("ab/abc123/20260101T000000Z/text.txt"),

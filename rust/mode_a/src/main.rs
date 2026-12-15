@@ -1,7 +1,7 @@
-//! `l7r-mode-a`: the Mode A engine's command (feature 449 T168), which `scripts/gates/l7r-gate.sh mode-a ...` runs.
-//!
-//! Research:
-//!     the binary - NONE: prints the command's reply
+// `l7r-mode-a`: the Mode A engine's command (feature 449 T168), which `scripts/gates/l7r-gate.sh mode-a ...` runs.
+//
+// Research:
+//     the binary - NONE: prints the command's reply
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

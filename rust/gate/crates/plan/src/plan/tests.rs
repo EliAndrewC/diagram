@@ -1,4 +1,4 @@
-//! The plan gate's command line, and what the other test modules share.
+// The plan gate's command line, and what the other test modules share.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -28,9 +28,9 @@ pub(super) fn within() -> Value {
     json!({"id": "P2", "summary": "a module", "class": "within", "why": "w"})
 }
 
-/// The guard census of these tests: never the live one.
-/// The census's guard log, once a process, in the test build (`beside_binary`): nothing set for the whole process is dropped to remove a
-/// `TempDir` (feature 449 T101).
+// The guard census of these tests: never the live one.
+// The census's guard log, once a process, in the test build (`beside_binary`): nothing set for the whole process is dropped to remove a
+// `TempDir` (feature 449 T101).
 pub(super) fn quiet_census() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
@@ -99,8 +99,8 @@ pub(super) fn repo() -> l7r_shared::tempdir::TempDir {
     repo_at("builder")
 }
 
-/// A repository whose clone record sets the review tier to `tier` (461 T173): `repo()` is the builder's, the process these tests
-/// were written for.
+// A repository whose clone record sets the review tier to `tier` (461 T173): `repo()` is the builder's, the process these tests
+// were written for.
 pub(super) fn repo_at(tier: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
@@ -114,7 +114,7 @@ pub(super) fn run(root: &Path, words: &[&str]) -> crate::Reply {
     run_with(root, words, "")
 }
 
-/// `run` with `DEFER_FORM_OK` set to `why` in the environment the command reads (no process variable is set: feature 451 T32).
+// `run` with `DEFER_FORM_OK` set to `why` in the environment the command reads (no process variable is set: feature 451 T32).
 pub(super) fn run_deferred(root: &Path, words: &[&str], why: &str) -> crate::Reply {
     quiet_census();
     let owned: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
@@ -129,7 +129,7 @@ pub(super) fn run_deferred(root: &Path, words: &[&str], why: &str) -> crate::Rep
     )
 }
 
-/// The claims tools, as a plan test sees them: nothing owed a triage.
+// The claims tools, as a plan test sees them: nothing owed a triage.
 pub(super) fn no_claims(_: &[String]) -> crate::Reply {
     crate::Reply {
         stdout: String::new(),
@@ -387,8 +387,8 @@ fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
         .contains("(1) T05 has no `### T05 Approach` block"));
 }
 
-/// Feature 451 T25: a section with findings of three kinds is refused once with all three, each with its plan.md line and its fix - one
-/// run, where the lint stopped at its first finding and a section of four took four runs (2026-11-20).
+// Feature 451 T25: a section with findings of three kinds is refused once with all three, each with its plan.md line and its fix - one
+// run, where the lint stopped at its first finding and a section of four took four runs (2026-11-20).
 #[test]
 fn decide_reports_every_finding_of_the_section_in_one_run() {
     let root = repo();
@@ -611,7 +611,7 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
     assert_eq!(ask(None), (true, String::new()));
 }
 
-/// The bypass records of `root`, oldest first.
+// The bypass records of `root`, oldest first.
 fn bypass_records(root: &Path) -> Vec<Value> {
     let mut files: Vec<PathBuf> =
         std::fs::read_dir(l7r_shared::records::log_dir(root, "bypass-log"))
@@ -883,11 +883,11 @@ fn what_the_other_tools_ask_of_the_plan_answers_nothing_on_an_empty_tree() {
     assert!(super::arbiter_accept_listed(&root, "t").blocks.is_empty());
 }
 
-/// RED FIRST (feature 451 T84): A TICK ANSWERS FOR ITS OWN TASK, THE TASKS TICKED BEFORE IT AND THE BLOCKS OUTSIDE EVERY TASK'S SECTION -
-/// never for an open task's section nobody's tick has reached. Measured 2026-11-21 (each of feature 451's 16 landings of 2026-11-20/21
-/// replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 8
-/// of those 14 on other open tasks' sections or a filled template's old heading alone, so each landing took `PLAN_REVIEW_OK`.
-/// 477 T311 narrowed it again: a tick asks its own section and what it cites, and names the ticked sections and shared blocks unasked.
+// RED FIRST (feature 451 T84): A TICK ANSWERS FOR ITS OWN TASK, THE TASKS TICKED BEFORE IT AND THE BLOCKS OUTSIDE EVERY TASK'S SECTION -
+// never for an open task's section nobody's tick has reached. Measured 2026-11-21 (each of feature 451's 16 landings of 2026-11-20/21
+// replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 8
+// of those 14 on other open tasks' sections or a filled template's old heading alone, so each landing took `PLAN_REVIEW_OK`.
+// 477 T311 narrowed it again: a tick asks its own section and what it cites, and names the ticked sections and shared blocks unasked.
 #[test]
 fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let root = repo();

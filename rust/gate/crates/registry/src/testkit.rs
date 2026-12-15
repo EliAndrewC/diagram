@@ -1,18 +1,18 @@
-//! A scratch tree the registry loads from (feature 449 T149): every kind's modal file, minimal and valid, and an empty sibling table, so
-//! a crate whose tests load the registries (`owed`'s entry-drift report) needs no copy of the real modals.
+// A scratch tree the registry loads from (feature 449 T149): every kind's modal file, minimal and valid, and an empty sibling table, so
+// a crate whose tests load the registries (`owed`'s entry-drift report) needs no copy of the real modals.
 
 use std::path::Path;
 
 use crate::about::modal_rel;
 use crate::kinds::{Registry, HAMLET_REGISTRY, REGISTRIES};
 
-/// A modal's text naming `entry` as the questions it was written from.
+// A modal's text naming `entry` as the questions it was written from.
 #[must_use]
 pub fn modal(name: &str, entry: &str) -> String {
     format!("About: A {name}.\n\nName: {name}\nCovers: `{name}`\nSources: not recorded\nEntry: {entry}\n")
 }
 
-/// Every kind's file under `root`, each written from `entry`, and an empty sibling table.
+// Every kind's file under `root`, each written from `entry`, and an empty sibling table.
 pub fn modals(root: &Path, entry: &str) {
     for registry in &REGISTRIES {
         kinds(root, registry, entry);
@@ -20,8 +20,8 @@ pub fn modals(root: &Path, entry: &str) {
     siblings(root);
 }
 
-/// The hamlet vocabulary's files alone and the sibling table: what a reader of `classes` alone loads, a smaller fixture for FR-008's
-/// tenth of a second.
+// The hamlet vocabulary's files alone and the sibling table: what a reader of `classes` alone loads, a smaller fixture for FR-008's
+// tenth of a second.
 pub fn hamlet(root: &Path, entry: &str) {
     kinds(root, &HAMLET_REGISTRY, entry);
     siblings(root);

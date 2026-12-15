@@ -1,4 +1,4 @@
-//! The words a check reads of a subject (from `record_units.read_page` and `hm_checks.subject_blocks`): a question's pages and a pop-up's paragraphs, what the first-look and reversal tests compare.
+// The words a check reads of a subject (from `record_units.read_page` and `hm_checks.subject_blocks`): a question's pages and a pop-up's paragraphs, what the first-look and reversal tests compare.
 
 use std::borrow::Cow;
 use std::path::Path;
@@ -21,16 +21,16 @@ fn re(pattern: &str) -> Regex {
 // (`claims triage-owed`, 124 pages, observed 2026-11-29, method: callgrind).
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<h[23][^>]*>(.*?)</h[23]>"));
 static INTRO: LazyLock<Regex> = LazyLock::new(|| re(r#"\bclass="intro""#));
-/// A word character to the regex crate's Unicode `\b`, asked of a character past ASCII.
+// A word character to the regex crate's Unicode `\b`, asked of a character past ASCII.
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"\A\w"));
 const BLOCK_TAGS: [&str; 5] = ["p", "li", "blockquote", "td", "dd"];
 const MARK_OPEN: &str = "<sup class=\"fn\" data-note=\"";
 const MARK_CLOSE: &str = "\"></sup>";
 
-/// A match `at` found in the text it was given: its start, its end and what replaces it.
+// A match `at` found in the text it was given: its start, its end and what replaces it.
 type Found = Option<(usize, usize, String)>;
 
-/// `text` with each match `at` finds replaced, left to right: `at(rest)` is the first match in `rest`, `None` past the last.
+// `text` with each match `at` finds replaced, left to right: `at(rest)` is the first match in `rest`, `None` past the last.
 fn replace_each(text: &str, at: impl Fn(&str) -> Found) -> Cow<'_, str> {
     let (mut out, mut rest) = (String::new(), text);
     while let Some((s, e, with)) = at(rest) {
@@ -45,14 +45,14 @@ fn replace_each(text: &str, at: impl Fn(&str) -> Found) -> Cow<'_, str> {
     Cow::Owned(out)
 }
 
-/// The first `(?s)<!--.*?-->`.
+// The first `(?s)<!--.*?-->`.
 fn comment_at(rest: &str) -> Found {
     let s = rest.find("<!--")?;
     let e = rest[s + 4..].find("-->")? + s + 7;
     Some((s, e, String::new()))
 }
 
-/// The first `<sup class="fn" data-note="([^"]+)"></sup>`: its start, its end and its key.
+// The first `<sup class="fn" data-note="([^"]+)"></sup>`: its start, its end and its key.
 fn mark_span(rest: &str) -> Option<(usize, usize, &str)> {
     let mut from = 0;
     loop {
@@ -66,7 +66,7 @@ fn mark_span(rest: &str) -> Option<(usize, usize, &str)> {
     }
 }
 
-/// The note mark that opens `rest`, if one does: its end and its key.
+// The note mark that opens `rest`, if one does: its end and its key.
 fn mark_here(rest: &str) -> Option<(usize, &str)> {
     let after = rest.strip_prefix(MARK_OPEN)?;
     let key = after.split('"').next().unwrap_or_default();
@@ -74,12 +74,12 @@ fn mark_here(rest: &str) -> Option<(usize, &str)> {
         .then(|| (MARK_OPEN.len() + key.len() + MARK_CLOSE.len(), key))
 }
 
-/// The first note mark, as ` [^key]`.
+// The first note mark, as ` [^key]`.
 fn mark_at(rest: &str) -> Found {
     mark_span(rest).map(|(s, e, key)| (s, e, format!(" [^{key}]")))
 }
 
-/// The note keys `inner` carries, in order, once each.
+// The note keys `inner` carries, in order, once each.
 fn marks_of(inner: &str) -> Vec<String> {
     let (mut marks, mut rest) = (Vec::<String>::new(), inner);
     while let Some((_, e, key)) = mark_span(rest) {
@@ -91,7 +91,7 @@ fn marks_of(inner: &str) -> Vec<String> {
     marks
 }
 
-/// The end of the `(?i)<br[\s]*/?>` (Python's whitespace) that opens `rest`, if one does.
+// The end of the `(?i)<br[\s]*/?>` (Python's whitespace) that opens `rest`, if one does.
 fn break_end(rest: &str) -> Option<usize> {
     if !rest.get(1..3).is_some_and(|b| b.eq_ignore_ascii_case("br")) {
         return None;
@@ -101,7 +101,7 @@ fn break_end(rest: &str) -> Option<usize> {
     tail.starts_with('>').then(|| rest.len() - tail.len() + 1)
 }
 
-/// The first `(?i)<br[\s]*/?>` (Python's whitespace), as a space.
+// The first `(?i)<br[\s]*/?>` (Python's whitespace), as a space.
 fn break_at(rest: &str) -> Found {
     let mut from = 0;
     loop {
@@ -113,11 +113,11 @@ fn break_at(rest: &str) -> Found {
     }
 }
 
-/// The note marks, breaks and tags of a comment-free `text` replaced in ONE scan, as the passes [`mark_at`], [`break_at`] and
-/// [`tag_at`] replace them one after another; `None` where the scan cannot tell it would read the same - a tag holding a `<` before
-/// its `>` (a mark or a break the earlier passes replace may lie inside it) or a mark whose key holds a `<` (the later passes read the
-/// key) - and the passes must run. The three passes and the comments' were 35M of the 63M of `words` in `claims triage-owed` (472 T09,
-/// callgrind 2026-12-01).
+// The note marks, breaks and tags of a comment-free `text` replaced in ONE scan, as the passes [`mark_at`], [`break_at`] and
+// [`tag_at`] replace them one after another; `None` where the scan cannot tell it would read the same - a tag holding a `<` before
+// its `>` (a mark or a break the earlier passes replace may lie inside it) or a mark whose key holds a `<` (the later passes read the
+// key) - and the passes must run. The three passes and the comments' were 35M of the 63M of `words` in `claims triage-owed` (472 T09,
+// callgrind 2026-12-01).
 fn markup_gone(text: &str) -> Option<Cow<'_, str>> {
     let (mut out, mut done, mut from) = (String::new(), 0, 0);
     while let Some(i) = text[from..].find('<') {
@@ -162,7 +162,7 @@ fn markup_gone(text: &str) -> Option<Cow<'_, str>> {
     Some(Cow::Owned(out))
 }
 
-/// The first `<[^>]+>`; with no `>` past a `<`, no later `<` matches either.
+// The first `<[^>]+>`; with no `>` past a `<`, no later `<` matches either.
 fn tag_at(rest: &str) -> Found {
     let mut from = 0;
     loop {
@@ -175,7 +175,7 @@ fn tag_at(rest: &str) -> Found {
     }
 }
 
-/// The block tag `body` opens at `s` (a `<`), as `<(?:p|li|blockquote|td|dd)\b` reads it: the name, then no word character.
+// The block tag `body` opens at `s` (a `<`), as `<(?:p|li|blockquote|td|dd)\b` reads it: the name, then no word character.
 fn opener(body: &str, s: usize) -> Option<&'static str> {
     let after = &body[s + 1..];
     BLOCK_TAGS.into_iter().find(|t| {
@@ -189,7 +189,7 @@ fn opener(body: &str, s: usize) -> Option<&'static str> {
     })
 }
 
-/// Where the first block opener at or past `pos` starts, and its tag.
+// Where the first block opener at or past `pos` starts, and its tag.
 fn next_opener(body: &str, pos: usize) -> Option<(usize, &'static str)> {
     let mut from = pos;
     loop {
@@ -201,9 +201,9 @@ fn next_opener(body: &str, pos: usize) -> Option<(usize, &'static str)> {
     }
 }
 
-/// (tag, attributes, inner text) of every block of `body`, as `_BLOCK.finditer` reads them. `record_units`' `_BLOCK` is
-/// `<(p|li|blockquote|td|dd)\b([^>]*)>(.*?)(?:</\1>|(?=<(?:p|li|blockquote|td|dd)\b)|\Z)`: a block runs to its own closing tag or to the
-/// next opening tag, whichever comes first, else to the end. An opener with no `>` after it opens nothing, and nor can a later one.
+// (tag, attributes, inner text) of every block of `body`, as `_BLOCK.finditer` reads them. `record_units`' `_BLOCK` is
+// `<(p|li|blockquote|td|dd)\b([^>]*)>(.*?)(?:</\1>|(?=<(?:p|li|blockquote|td|dd)\b)|\Z)`: a block runs to its own closing tag or to the
+// next opening tag, whichever comes first, else to the end. An opener with no `>` after it opens nothing, and nor can a later one.
 fn blocks_of(body: &str) -> Vec<(&str, &str, &str)> {
     let (mut out, mut pos) = (Vec::new(), 0);
     while let Some((s, tag)) = next_opener(body, pos) {
@@ -227,28 +227,28 @@ fn blocks_of(body: &str) -> Vec<(&str, &str, &str)> {
     out
 }
 
-/// One block of a question page as its reader meets it (`record_units.Block`).
+// One block of a question page as its reader meets it (`record_units.Block`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Block {
-    /// The block's words.
+    // The block's words.
     pub words: String,
-    /// The note keys it carries, in order, once each.
+    // The note keys it carries, in order, once each.
     pub marks: Vec<String>,
-    /// Whether it is the question's intro.
+    // Whether it is the question's intro.
     pub intro: bool,
 }
 
-/// A question page: its heading and every block in order (`record_units.Page`).
+// A question page: its heading and every block in order (`record_units.Page`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Page {
-    /// The heading's words, or "".
+    // The heading's words, or "".
     pub heading: String,
-    /// The blocks, in order.
+    // The blocks, in order.
     pub blocks: Vec<Block>,
 }
 
 impl Page {
-    /// The intro's words, or "".
+    // The intro's words, or "".
     #[must_use]
     pub fn intro(&self) -> &str {
         self.blocks
@@ -258,7 +258,7 @@ impl Page {
     }
 }
 
-/// A fragment's words: comments and markup gone, entities decoded, whitespace collapsed, each note mark a `[^key]` (`record_units.words`).
+// A fragment's words: comments and markup gone, entities decoded, whitespace collapsed, each note mark a `[^key]` (`record_units.words`).
 #[must_use]
 pub fn words(text: &str) -> String {
     let t = replace_each(text, comment_at);
@@ -271,7 +271,7 @@ pub fn words(text: &str) -> String {
     py_text::collapse(&unescape(&t))
 }
 
-/// A question page as its reader meets it: the heading, then every block in order, the intro flagged (`record_units.read_page`).
+// A question page as its reader meets it: the heading, then every block in order, the intro flagged (`record_units.read_page`).
 #[must_use]
 pub fn read_page(text: &str) -> Page {
     let body = replace_each(text, comment_at);
@@ -299,7 +299,7 @@ pub fn read_page(text: &str) -> Page {
     Page { heading, blocks }
 }
 
-/// A question page's block words, in order (`record_units.read_page`'s blocks).
+// A question page's block words, in order (`record_units.read_page`'s blocks).
 fn page_blocks(text: &str) -> Vec<String> {
     read_page(text)
         .blocks
@@ -329,7 +329,7 @@ fn question_pages(root: &Path, number: &str) -> Vec<String> {
         .collect()
 }
 
-/// The subject's blocks as its checks read them: a question's pages, a pop-up's paragraphs (`hm_checks.subject_blocks`).
+// The subject's blocks as its checks read them: a question's pages, a pop-up's paragraphs (`hm_checks.subject_blocks`).
 #[must_use]
 pub fn subject_blocks(root: &Path, subject: &str) -> Vec<String> {
     if let Some(number) = subject.strip_prefix("q:") {
@@ -418,7 +418,7 @@ mod tests {
         assert!(subject_blocks(&d, "x").is_empty());
     }
 
-    /// The patterns the scans replaced (462 T566), read as before: the oracle each scan is held to.
+    // The patterns the scans replaced (462 T566), read as before: the oracle each scan is held to.
     mod oracle {
         use std::sync::LazyLock;
 
@@ -448,7 +448,7 @@ mod tests {
             py_text::strip(&SPACE.replace_all(&unescape(&t), " ")).to_owned()
         }
 
-        /// (tag, attributes, words, marks) of every block, by the old scan.
+        // (tag, attributes, words, marks) of every block, by the old scan.
         pub fn blocks(text: &str) -> Vec<(String, String, String, Vec<String>)> {
             let body = COMMENT.replace_all(text, "");
             let (mut out, mut pos) = (Vec::new(), 0);
@@ -481,7 +481,7 @@ mod tests {
         }
     }
 
-    /// Each scan reads what its pattern read (462 T566): over the record's 1,705 pages the reader's blocks were the same when it landed.
+    // Each scan reads what its pattern read (462 T566): over the record's 1,705 pages the reader's blocks were the same when it landed.
     #[test]
     fn the_scans_read_what_the_patterns_read() {
         let cases = [

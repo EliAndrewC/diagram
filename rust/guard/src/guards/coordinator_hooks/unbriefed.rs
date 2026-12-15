@@ -1,23 +1,23 @@
-//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`
-//! `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (feature 470 T13, filed as 462 T484 and 451 T484 by T353's builder, 2026-11-27): A BUILDER BRIEFED BY HAND IS HELD AT
-//! ITS FIRST EDIT OF THE COORDINATOR'S TREE. `builder_brief_hooks` judges a dispatch by its prompt: a pool tree named, a marker, or a
-//! `STOP POINT` line (451 T353). Of the 357 ad-hoc dispatches of 2026-11-20..27 that wrote source naming no pool tree
-//! (`docs/records/measurements/2026-11-27/builder-brief-clone/t353-week.tsv`), that rule refuses 23 and misses 334 - 331 before the line
-//! existed, 3 after it - and since 2026-12-01 a brief kept in a file (`Your full brief is at <file>`) puts its STOP POINT line out of
-//! the prompt's sight. A prompt-reading rule cannot see a builder that names nothing; what it DOES is seen: its Edit, Write or
-//! `NotebookEdit` of a file of the coordinator's tree. So here, where the main session's own writes are judged (rule `COORDINATOR_ONLY_ORCHESTRATES.other_writes`), an ad-hoc
-//! subagent's write of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds is refused where its dispatch - its own transcript's first row, `shared::context::brief`,
-//! as `context_cap_hooks` reads it - carries no `BUILDER-BRIEF` line. A READER IS NEVER REFUSED: nothing here judges a read, a
-//! dispatch, or a call outside the coordinator's tree, so the 107 dispatches of that week that wrote nothing are untouched.
-//!
-//! Passed: a defined agent (`<tree>/.claude/agents/<type>.md`: `spec-amend` writes a spec there by design), a briefed builder (its
-//! marker; `builder_confine_hooks` holds it to its own tree), the kept files and the git directory (a report, a handoff), scratch
-//! and a pool tree's files, and a subagent whose brief cannot be read (a guard that cannot see does not guess, as the context cap).
-//! The escapes: the dispatch's own `BUILDER_BRIEF_OK: <reason>` line (the one `builder_brief_hooks` takes - an ad-hoc agent sent to
-//! edit the coordinator's tree states why it is no builder at its dispatch), or the clone's live `COORDINATOR_EDIT_OK` permit.
-//!
-//! NOT SEEN: a subagent's shell write (only the edit tools are judged: `held_shell`'s walk is the main session's, and a builder's
-//! edits measured in T353's week were Edit and Write calls), and a write outside the coordinator's tree (a hand worktree's).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`
+// `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (feature 470 T13, filed as 462 T484 and 451 T484 by T353's builder, 2026-11-27): A BUILDER BRIEFED BY HAND IS HELD AT
+// ITS FIRST EDIT OF THE COORDINATOR'S TREE. `builder_brief_hooks` judges a dispatch by its prompt: a pool tree named, a marker, or a
+// `STOP POINT` line (451 T353). Of the 357 ad-hoc dispatches of 2026-11-20..27 that wrote source naming no pool tree
+// (`docs/records/measurements/2026-11-27/builder-brief-clone/t353-week.tsv`), that rule refuses 23 and misses 334 - 331 before the line
+// existed, 3 after it - and since 2026-12-01 a brief kept in a file (`Your full brief is at <file>`) puts its STOP POINT line out of
+// the prompt's sight. A prompt-reading rule cannot see a builder that names nothing; what it DOES is seen: its Edit, Write or
+// `NotebookEdit` of a file of the coordinator's tree. So here, where the main session's own writes are judged (rule `COORDINATOR_ONLY_ORCHESTRATES.other_writes`), an ad-hoc
+// subagent's write of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds is refused where its dispatch - its own transcript's first row, `shared::context::brief`,
+// as `context_cap_hooks` reads it - carries no `BUILDER-BRIEF` line. A READER IS NEVER REFUSED: nothing here judges a read, a
+// dispatch, or a call outside the coordinator's tree, so the 107 dispatches of that week that wrote nothing are untouched.
+//
+// Passed: a defined agent (`<tree>/.claude/agents/<type>.md`: `spec-amend` writes a spec there by design), a briefed builder (its
+// marker; `builder_confine_hooks` holds it to its own tree), the kept files and the git directory (a report, a handoff), scratch
+// and a pool tree's files, and a subagent whose brief cannot be read (a guard that cannot see does not guess, as the context cap).
+// The escapes: the dispatch's own `BUILDER_BRIEF_OK: <reason>` line (the one `builder_brief_hooks` takes - an ad-hoc agent sent to
+// edit the coordinator's tree states why it is no builder at its dispatch), or the clone's live `COORDINATOR_EDIT_OK` permit.
+//
+// NOT SEEN: a subagent's shell write (only the edit tools are judged: `held_shell`'s walk is the main session's, and a builder's
+// edits measured in T353's week were Edit and Write calls), and a write outside the coordinator's tree (a hand worktree's).
 
 use std::path::Path;
 
@@ -33,7 +33,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// A name a path can take: an agent's id or type.
+// A name a path can take: an agent's id or type.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
@@ -41,8 +41,8 @@ fn plain(name: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
-/// The verdict on a subagent's call (the caller has seen its `agent_id`).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`
+// The verdict on a subagent's call (the caller has seen its `agent_id`).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`
 pub(super) fn judge(
     event: &Event,
     session: &Session,
@@ -102,7 +102,7 @@ pub(super) fn judge(
     vec![Answer::Refuse(refusal(&rel, clone))]
 }
 
-/// The refusal: what the subagent is, and what the session that dispatched it runs instead.
+// The refusal: what the subagent is, and what the session that dispatched it runs instead.
 pub(super) fn refusal(rel: &str, clone: &Path) -> String {
     format!(
         "BLOCKED: {rel} - this subagent was dispatched with no BUILDER-BRIEF line and writes in the coordinating session's tree \

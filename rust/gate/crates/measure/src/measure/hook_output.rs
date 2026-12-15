@@ -1,16 +1,16 @@
-//! `l7r-gate measure hook-output` - a session transcript's hook-output firings and bytes per window: the `l7r-hook` notes a
-//! `UserPromptSubmit` added and the holds a `Stop` raised (468 T133, promoting `docs/records/measurements/2026-12-03/468-t116-owed-after/replay.py`;
-//! the method: that directory's `results.md`): `make hook-output`.
-//!
-//! WHY: 461 T211's hand-in flag named the script the same shape as `2026-11-26/builder-brief-replay/t334-replay.py`; a repeat analysis
-//! is a `measure` subcommand, never another scratch copy.
-//!
-//! THE METHOD. Main-session records (no sidechain) with `--from <= timestamp < --to` are read. A PROMPT is an `l7r-hook`
-//! `UserPromptSubmit` `hook_success` attachment; a NOTE is the first match of `--note` in its text (`stdout`, else `content`). A HOLD is
-//! the first match of `--hold` in an `l7r-hook Stop]` error of a `stop_hook_summary`; it is ALONE when that error says nothing else (the
-//! hold alone cost the extra turn). A block's bytes are its UTF-8 bytes plus one closing newline, as the session reads it. Each block is
-//! also counted by its FORM: its text up to the first ` - `, `:` or newline, digits read as `N`. The patterns default to the owed
-//! reminders', old and new (468 T106), so T116's windows replay with none given.
+// `l7r-gate measure hook-output` - a session transcript's hook-output firings and bytes per window: the `l7r-hook` notes a
+// `UserPromptSubmit` added and the holds a `Stop` raised (468 T133, promoting `docs/records/measurements/2026-12-03/468-t116-owed-after/replay.py`;
+// the method: that directory's `results.md`): `make hook-output`.
+//
+// WHY: 461 T211's hand-in flag named the script the same shape as `2026-11-26/builder-brief-replay/t334-replay.py`; a repeat analysis
+// is a `measure` subcommand, never another scratch copy.
+//
+// THE METHOD. Main-session records (no sidechain) with `--from <= timestamp < --to` are read. A PROMPT is an `l7r-hook`
+// `UserPromptSubmit` `hook_success` attachment; a NOTE is the first match of `--note` in its text (`stdout`, else `content`). A HOLD is
+// the first match of `--hold` in an `l7r-hook Stop]` error of a `stop_hook_summary`; it is ALONE when that error says nothing else (the
+// hold alone cost the extra turn). A block's bytes are its UTF-8 bytes plus one closing newline, as the session reads it. Each block is
+// also counted by its FORM: its text up to the first ` - `, `:` or newline, digits read as `N`. The patterns default to the owed
+// reminders', old and new (468 T106), so T116's windows replay with none given.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -27,12 +27,12 @@ use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure hook-output --transcript <session.jsonl> --from ISO --to ISO [--note REGEX] [--hold REGEX] [--list] [--json]\n";
 
-/// The owed note, old (`OWED, OPEN - `, before 468 T106) and new (`OWED, DUE - `, `owed: N open, none due`).
+// The owed note, old (`OWED, OPEN - `, before 468 T106) and new (`OWED, DUE - `, `owed: N open, none due`).
 pub const NOTE: &str = r"(OWED, OPEN - [^\n]*\n(?:  [^\n]*(?:\n|$))*|OWED, DUE - [^\n]*\n(?:  [^\n]*(?:\n|$))*|owed: \d+ open, none due - `make owed`)";
-/// The owed Stop hold, old (`OWED, STILL OPEN:`) and new (`OWED, DUE:`).
+// The owed Stop hold, old (`OWED, STILL OPEN:`) and new (`OWED, DUE:`).
 pub const HOLD: &str = r"(OWED, (?:STILL OPEN|DUE):\n(?:  [^\n]*\n)*Do each[^\n]*\nOne [^\n]*`make owed` lists them\.)";
 
-/// One kind of block's tally: how many, their bytes, and both by form.
+// One kind of block's tally: how many, their bytes, and both by form.
 #[derive(Default, Debug, PartialEq, Eq)]
 pub struct Tally {
     pub count: usize,
@@ -57,7 +57,7 @@ impl Tally {
     }
 }
 
-/// A window's figures.
+// A window's figures.
 #[derive(Default, Debug)]
 pub struct Figures {
     pub prompts: usize,
@@ -65,17 +65,17 @@ pub struct Figures {
     pub notes: Tally,
     pub holds: Tally,
     pub alone: usize,
-    /// One line per block found, for `--list`.
+    // One line per block found, for `--list`.
     pub listed: Vec<String>,
 }
 
-/// A block's bytes as the session reads it: its UTF-8 bytes with one closing newline.
+// A block's bytes as the session reads it: its UTF-8 bytes with one closing newline.
 #[must_use]
 pub fn bytes(text: &str) -> usize {
     text.len() + usize::from(!text.ends_with('\n'))
 }
 
-/// A block's form: its text up to the first ` - `, `:` or newline, digits read as `N`.
+// A block's form: its text up to the first ` - `, `:` or newline, digits read as `N`.
 #[must_use]
 pub fn form(text: &str) -> String {
     let end = [text.find(" - "), text.find(':'), text.find('\n')]
@@ -89,13 +89,13 @@ pub fn form(text: &str) -> String {
         .collect()
 }
 
-/// The first capture (else the whole match) of `pattern` in `text`.
+// The first capture (else the whole match) of `pattern` in `text`.
 fn first<'t>(pattern: &Regex, text: &'t str) -> Option<&'t str> {
     let c = pattern.captures(text).ok().flatten()?;
     c.get(1).or_else(|| c.get(0)).map(|m| m.as_str())
 }
 
-/// The record's `"timestamp"` value read off the raw line, so a record outside the window is never parsed.
+// The record's `"timestamp"` value read off the raw line, so a record outside the window is never parsed.
 fn stamp(line: &str) -> Option<&str> {
     let key = "\"timestamp\":\"";
     let at = line.find(key)? + key.len();
@@ -103,7 +103,7 @@ fn stamp(line: &str) -> Option<&str> {
     Some(&rest[..rest.find('"')?])
 }
 
-/// Every window figure of a transcript's lines.
+// Every window figure of a transcript's lines.
 pub fn tally(lines: impl BufRead, window: (f64, f64), note: &Regex, hold: &Regex) -> Figures {
     let mut out = Figures::default();
     for line in lines.lines().map_while(Result::ok) {
@@ -164,12 +164,12 @@ pub fn tally(lines: impl BufRead, window: (f64, f64), note: &Regex, hold: &Regex
     out
 }
 
-/// A block's first 70 characters on one line.
+// A block's first 70 characters on one line.
 fn head(text: &str) -> String {
     text.chars().take(70).collect::<String>().replace('\n', " ")
 }
 
-/// The report: the window, then each kind with its forms.
+// The report: the window, then each kind with its forms.
 #[must_use]
 pub fn report(f: &Figures, from: &str, to: &str) -> String {
     let mut s = format!(
@@ -196,7 +196,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `l7r-gate measure hook-output ...`.
+// `l7r-gate measure hook-output ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let p = match parse(

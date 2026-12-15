@@ -1,7 +1,7 @@
-//! `l7r-gate registry <verb>` (feature 449 T149): `dump`, the library's reading of a tree - both registries, the rulings, the knobs, the
-//! choices table, and for each map's recorded knobs what its page would show - which the slice's differential compares with the Python's
-//! reading of the same tree (`ask:449-phase4-slices` Q1: a slice's Rust is held to the Python it mirrors on the real inputs); and
-//! `silent`, `make audit`'s list of the declared silences, which the Makefile asked of the Python in one line.
+// `l7r-gate registry <verb>` (feature 449 T149): `dump`, the library's reading of a tree - both registries, the rulings, the knobs, the
+// choices table, and for each map's recorded knobs what its page would show - which the slice's differential compares with the Python's
+// reading of the same tree (`ask:449-phase4-slices` Q1: a slice's Rust is held to the Python it mirrors on the real inputs); and
+// `silent`, `make audit`'s list of the declared silences, which the Makefile asked of the Python in one line.
 
 use std::path::Path;
 
@@ -20,7 +20,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// A result as the dump writes it: the value, or `{"error": "<kind>: <message>"}` where the Python raised.
+// A result as the dump writes it: the value, or `{"error": "<kind>: <message>"}` where the Python raised.
 fn or_error(result: Result<Value>) -> Value {
     result.unwrap_or_else(|e| json!({"error": format!("{}: {}", e.kind, e.message)}))
 }
@@ -29,7 +29,7 @@ fn listed(defs: &[FeatureClass]) -> Value {
     Value::Array(defs.iter().map(FeatureClass::json).collect())
 }
 
-/// What `page.explanations` shows of one class on a map with these knobs: the conditions checked, then each tab's items shown.
+// What `page.explanations` shows of one class on a map with these knobs: the conditions checked, then each tab's items shown.
 fn shown(tree: &Path, fc: &FeatureClass, meta: &Map<String, Value>) -> Result<Value> {
     let mut conds: Vec<Option<conditions::Cond>> = Vec::new();
     for item in fc.about.iter().chain(&fc.depiction).chain(&fc.guesses) {
@@ -63,7 +63,7 @@ fn shown(tree: &Path, fc: &FeatureClass, meta: &Map<String, Value>) -> Result<Va
     }))
 }
 
-/// One map's knobs read: what its title card lists and what each class's modal shows there.
+// One map's knobs read: what its title card lists and what each class's modal shows there.
 fn map_view(
     tree: &Path,
     meta: &Map<String, Value>,
@@ -88,7 +88,7 @@ fn map_view(
     Value::Object(out)
 }
 
-/// A map's recorded knobs: its manifest's `meta`, or the file's whole object where it has none.
+// A map's recorded knobs: its manifest's `meta`, or the file's whole object where it has none.
 fn meta_of(path: &Path) -> Result<Map<String, Value>> {
     let text = l7r_gate_core::record::read_text(path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
@@ -98,7 +98,7 @@ fn meta_of(path: &Path) -> Result<Map<String, Value>> {
     Ok(meta.as_object().cloned().unwrap_or_default())
 }
 
-/// The dump of the tree at `tree`, with a view of each map whose manifest is in `maps`.
+// The dump of the tree at `tree`, with a view of each map whose manifest is in `maps`.
 #[must_use]
 pub fn dump(tree: &Path, maps: &[String]) -> Value {
     let hamlet = classes(tree);
@@ -150,7 +150,7 @@ pub fn dump(tree: &Path, maps: &[String]) -> Value {
     Value::Object(out)
 }
 
-/// `--root <dir>` and the rest, in order.
+// `--root <dir>` and the rest, in order.
 fn root_and_rest(args: &[String]) -> (String, Vec<String>) {
     let mut root = ".".to_owned();
     let mut rest = Vec::new();
@@ -165,7 +165,7 @@ fn root_and_rest(args: &[String]) -> (String, Vec<String>) {
     (root, rest)
 }
 
-/// `l7r-gate registry dump [--root DIR] [MANIFEST...]` | `silent [--root DIR]`.
+// `l7r-gate registry dump [--root DIR] [MANIFEST...]` | `silent [--root DIR]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let (root, rest) = root_and_rest(args.get(1..).unwrap_or(&[]));

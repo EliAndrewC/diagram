@@ -1,15 +1,15 @@
-//! A claim's class held to the tag of the item it names (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk":
-//! *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*). A claim whose
-//! pointer names an item, `research/questions/NNNN-<slug>[.drawing].html#<id>`, carries the class its tag says
-//! (`l7r_gate_research::record::items`): `GUESS`, `CONVENTION`, `DEVIATION`, or a plain pointer for ATTESTED. A relabel on the page makes
-//! this name each claim to flip, and the flip moves no fingerprint (`grammar::Claim::normalized`), so it owes no impl-drift.
-//!
-//! A MOVED ITEM (451 T200, the gap audit's item 12b; the GM 2026-11-23: "a split is a move", and "as long as the original page being
-//! linked to directs a reader to the other page where the full information can be found, then nothing needs to cascade simply because
-//! a split occurs"): an item no longer on the page a claim names is FOLLOWED where that page's split pointers reach the one page that
-//! now tags it - the claim owes no edit, its class held to that tag, and its round reads the reached page already
-//! (`bundle::read_pages`). Where no pointer directs the reader there, an item tagged on exactly one other page is named with the
-//! pointer to write, since the cited page no longer leads to it.
+// A claim's class held to the tag of the item it names (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk":
+// *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*). A claim whose
+// pointer names an item, `research/questions/NNNN-<slug>[.drawing].html#<id>`, carries the class its tag says
+// (`l7r_gate_research::record::items`): `GUESS`, `CONVENTION`, `DEVIATION`, or a plain pointer for ATTESTED. A relabel on the page makes
+// this name each claim to flip, and the flip moves no fingerprint (`grammar::Claim::normalized`), so it owes no impl-drift.
+//
+// A MOVED ITEM (451 T200, the gap audit's item 12b; the GM 2026-11-23: "a split is a move", and "as long as the original page being
+// linked to directs a reader to the other page where the full information can be found, then nothing needs to cascade simply because
+// a split occurs"): an item no longer on the page a claim names is FOLLOWED where that page's split pointers reach the one page that
+// now tags it - the claim owes no edit, its class held to that tag, and its round reads the reached page already
+// (`bundle::read_pages`). Where no pointer directs the reader there, an item tagged on exactly one other page is named with the
+// pointer to write, since the cited page no longer leads to it.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -20,7 +20,7 @@ use super::scope::all_units;
 use super::units::Unit;
 use crate::record::repo::Fail;
 
-/// Every tagged item of every research and drawing page of the record (not a notes page), each with its page's repository path.
+// Every tagged item of every research and drawing page of the record (not a notes page), each with its page's repository path.
 pub(super) fn every_tag(root: &Path) -> Vec<(String, Item)> {
     let dir = "research/questions";
     let mut names: Vec<String> = std::fs::read_dir(root.join(dir))
@@ -46,7 +46,7 @@ pub(super) fn every_tag(root: &Path) -> Vec<(String, Item)> {
         .collect()
 }
 
-/// The backing a claim on `file#id` writes for an item labeled `label`.
+// The backing a claim on `file#id` writes for an item labeled `label`.
 fn backing(label: &str, file: &str, id: &str) -> String {
     let want = if label == "ATTESTED" {
         String::new()
@@ -56,7 +56,7 @@ fn backing(label: &str, file: &str, id: &str) -> String {
     format!("{want}{file}#{id}")
 }
 
-/// The claim class an item's label asks for.
+// The claim class an item's label asks for.
 fn class_for(label: &str) -> &str {
     if label == "ATTESTED" {
         "POINTER"
@@ -65,7 +65,7 @@ fn class_for(label: &str) -> &str {
     }
 }
 
-/// Each claim on a tagged item whose class its tag does not hold, with the fix.
+// Each claim on a tagged item whose class its tag does not hold, with the fix.
 #[must_use]
 pub fn disagreements(root: &Path, units: &[Unit]) -> Vec<String> {
     let mut pages: HashMap<String, Vec<Item>> = HashMap::new();
@@ -138,10 +138,10 @@ pub fn disagreements(root: &Path, units: &[Unit]) -> Vec<String> {
     out
 }
 
-/// [`disagreements`] over every unit in scope at `root`.
-///
-/// # Errors
-/// Where a unit's source cannot be read.
+// [`disagreements`] over every unit in scope at `root`.
+//
+// # Errors
+// Where a unit's source cannot be read.
 pub fn check(root: &Path) -> Result<Vec<String>, Fail> {
     let units: Vec<Unit> = all_units(root, false)?
         .into_iter()

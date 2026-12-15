@@ -1,5 +1,5 @@
-//! The sampler on fixture cgroup and `/proc` files, its loop on a clock of the test's, its start and stop on a real process that
-//! names itself as the sampler does, and the report's arithmetic on fixture samples and hand logs (feature 451 T274).
+// The sampler on fixture cgroup and `/proc` files, its loop on a clock of the test's, its start and stop on a real process that
+// names itself as the sampler does, and the report's arithmetic on fixture samples and hand logs (feature 451 T274).
 
 use std::path::{Path, PathBuf};
 
@@ -14,7 +14,7 @@ pub(super) fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// The tests' re-run: each argv it is asked for a line of `exec-argv` in the `--common` directory it names, and the re-run failed.
+// The tests' re-run: each argv it is asked for a line of `exec-argv` in the `--common` directory it names, and the re-run failed.
 fn told(argv: &[String]) -> std::io::Error {
     let common = argv.iter().skip_while(|a| *a != "--common").nth(1).unwrap();
     super::append(&Path::new(common).join("exec-argv"), &argv.join(" "));
@@ -25,9 +25,9 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A git common directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held - and the
-/// lane's tree, which `held` leaves out (461 T59: the sampler started 09:44:04Z on 2026-11-27, before T13 landed, listed `lane` in 215
-/// samples).
+// A git common directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held - and the
+// lane's tree, which `held` leaves out (461 T59: the sampler started 09:44:04Z on 2026-11-27, before T13 landed, listed `lane` in 215
+// samples).
 pub(super) fn world(tag: &str) -> (TempDir, Env) {
     let dir = TempDir::new(&format!("sampler-{tag}"));
     let (common, cgroup, proc) = (dir.join("git"), dir.join("cgroup"), dir.join("proc"));
@@ -140,7 +140,7 @@ fn a_process_s_start_time_is_read_past_its_name_and_a_zombie_is_gone() {
     assert!(began(Path::new("/proc"), std::process::id()).is_some());
 }
 
-/// The loop on a clock that moves ten seconds a reading and a nap that counts.
+// The loop on a clock that moves ten seconds a reading and a nap that counts.
 pub(super) fn looped(env: &Env, nap: &mut dyn FnMut(u64)) -> &'static str {
     let mut at = 1_795_694_390;
     let mut clock = || {
@@ -202,7 +202,7 @@ fn the_loop_ends_at_the_size_bound_and_when_the_pid_file_names_another() {
     );
 }
 
-/// A stand-in sampler that names itself as the real one does - its pid and start time into the pid file - and waits.
+// A stand-in sampler that names itself as the real one does - its pid and start time into the pid file - and waits.
 fn stand_in(common: &Path) -> Vec<String> {
     let script =
         "set -- $(sed 's/.*) //' /proc/$$/stat); echo \"$$ ${20}\" > \"$0\"; exec sleep 60";
@@ -338,7 +338,7 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory() {
     assert_eq!(cli(&words(&["status"]), &dir).code, 2);
 }
 
-/// A sampler's line at `secs` past noon: `anon` in GiB, the memory stall so far in seconds, the load, the trees held.
+// A sampler's line at `secs` past noon: `anon` in GiB, the memory stall so far in seconds, the load, the trees held.
 pub(super) fn row(secs: u64, anon: f64, stall: f64, load: f64, held: usize) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -496,7 +496,7 @@ fn a_counter_that_fell_is_a_gap_and_its_pair_is_booked_to_no_row() {
     );
 }
 
-/// A world whose sampler runs `bin`: this process's `proc/self/exe` is the same file (a hard link, as the kernel's link is).
+// A world whose sampler runs `bin`: this process's `proc/self/exe` is the same file (a hard link, as the kernel's link is).
 fn built(tag: &str) -> (TempDir, Env, PathBuf) {
     let (dir, mut env) = world(tag);
     let bin = dir.join("bin/l7r-gate");
@@ -589,9 +589,9 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
     );
 }
 
-/// A tree of the develop branch layout (463 T055): `<checkout>/.git` the common directory holding the registry, whose coordinator's tree
-/// is `<checkout>/.worktrees/coordinator`, and `<checkout>/.worktrees/<role>` a tree whose `.git` is a FILE naming its git directory,
-/// whose `commondir` is `../..`. No git repository: the files alone say where everything is.
+// A tree of the develop branch layout (463 T055): `<checkout>/.git` the common directory holding the registry, whose coordinator's tree
+// is `<checkout>/.worktrees/coordinator`, and `<checkout>/.worktrees/<role>` a tree whose `.git` is a FILE naming its git directory,
+// whose `commondir` is `../..`. No git repository: the files alone say where everything is.
 fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("sampler-layout-{tag}"));
     let checkout = dir.join("diagram");
@@ -609,8 +609,8 @@ fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, checkout, common)
 }
 
-/// RED FIRST (463 T055): the door asked git for the common directory, and git refuses a tree its files alone describe; it now reads them
-/// (`layout::common_dir`), so a layout tree's sampler is the checkout's one.
+// RED FIRST (463 T055): the door asked git for the common directory, and git refuses a tree its files alone describe; it now reads them
+// (`layout::common_dir`), so a layout tree's sampler is the checkout's one.
 #[test]
 fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
     let (_dir, checkout, common) = layout_world("door");
@@ -626,8 +626,8 @@ fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
     );
 }
 
-/// The ceiling is the builders' count the coordinator's tree records (463 T055): its switch record's home (the old shape's
-/// clone, holding the common directory and its own record, removed by 476 T40).
+// The ceiling is the builders' count the coordinator's tree records (463 T055): its switch record's home (the old shape's
+// clone, holding the common directory and its own record, removed by 476 T40).
 #[test]
 fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
@@ -650,9 +650,9 @@ mod mem_use;
 mod pids;
 mod stale;
 
-/// 468 T189, T193: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init),
-/// past `i32` (the `kill` program's -1, every process) - the target asked of `term_target` and read through the shared guard's `arg`,
-/// so no signal is sent whatever the answer.
+// 468 T189, T193: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init),
+// past `i32` (the `kill` program's -1, every process) - the target asked of `term_target` and read through the shared guard's `arg`,
+// so no signal is sent whatever the answer.
 #[test]
 fn a_sampler_s_term_targets_no_pid_but_its_own() {
     use l7r_shared::signal::{arg, Target};

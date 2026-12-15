@@ -1,7 +1,7 @@
-//! The one-time relayout (`archive_ops.relayout`, feature 309; ported by feature 449 T147 with the rest of its file, the command kept
-//! as the Python had it): the first ~1,700 captures were filed `<key>/<id>/`, `notes/<id>/` and `<key>/gm-copy/<name>`; the GM asked for
-//! a layout that stays browsable past 5,000 (2026-10-02), so they move to `<id[:2]>/<id>/` and `gm-copies/<name>` (git renames), and the
-//! manifest's rows to `research/archive/<id[:2]>/<id>.json`. On today's archive it finds nothing to move.
+// The one-time relayout (`archive_ops.relayout`, feature 309; ported by feature 449 T147 with the rest of its file, the command kept
+// as the Python had it): the first ~1,700 captures were filed `<key>/<id>/`, `notes/<id>/` and `<key>/gm-copy/<name>`; the GM asked for
+// a layout that stays browsable past 5,000 (2026-10-02), so they move to `<id[:2]>/<id>/` and `gm-copies/<name>` (git renames), and the
+// manifest's rows to `research/archive/<id[:2]>/<id>.json`. On today's archive it finds nothing to move.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ use crate::manifest::{
 use crate::store::Archive;
 use crate::{Error, Result};
 
-/// `os.path.dirname` and `os.path.basename`.
+// `os.path.dirname` and `os.path.basename`.
 pub(crate) fn split_last(p: &str) -> (&str, &str) {
     match p.rfind('/') {
         Some(i) => {
@@ -34,7 +34,7 @@ pub(crate) fn split_last(p: &str) -> (&str, &str) {
     }
 }
 
-/// `renames[old] = new` (`replace`) or `renames.setdefault(old, new)`, in the dict's order.
+// `renames[old] = new` (`replace`) or `renames.setdefault(old, new)`, in the dict's order.
 fn rename(renames: &mut Vec<(String, String)>, old: String, new: String, replace: bool) {
     match renames.iter_mut().find(|(o, _)| *o == old) {
         Some((_, n)) if replace => *n = new,
@@ -43,7 +43,7 @@ fn rename(renames: &mut Vec<(String, String)>, old: String, new: String, replace
     }
 }
 
-/// The flat rows: `research/archive/[0-9a-f]*.json`, sorted.
+// The flat rows: `research/archive/[0-9a-f]*.json`, sorted.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the glob's `*.json` matched the name's case exactly, as this does"
@@ -64,7 +64,7 @@ fn flat_rows(root: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Every directory under `dir`, deepest first.
+// Every directory under `dir`, deepest first.
 fn dirs_deepest_first(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut todo = vec![dir.to_path_buf()];
@@ -84,7 +84,7 @@ fn empty(d: &Path) -> bool {
     std::fs::read_dir(d).is_ok_and(|mut r| r.next().is_none())
 }
 
-/// The renames made: a directory under its new name as one `git mv`, or its children moved into a new one.
+// The renames made: a directory under its new name as one `git mv`, or its children moved into a new one.
 fn apply_renames(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     for (old, new) in renames {
         if !store.dir.join(old).exists() || old == new {
@@ -116,7 +116,7 @@ fn apply_renames(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     Ok(())
 }
 
-/// The old top-level folders the renames emptied, removed deepest first.
+// The old top-level folders the renames emptied, removed deepest first.
 fn sweep(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     let mut tops: Vec<&str> = renames
         .iter()
@@ -140,10 +140,10 @@ fn sweep(store: &Archive, renames: &[(String, String)]) -> Result<()> {
     Ok(())
 }
 
-/// Move the first captures to the sharded layout (git renames), and the manifest's rows with them. Returns the rows moved.
-///
-/// # Errors
-/// The lock, the table, a row, a git step; a failed push (`RuntimeError`), after the table is written.
+// Move the first captures to the sharded layout (git renames), and the manifest's rows with them. Returns the rows moved.
+//
+// # Errors
+// The lock, the table, a row, a git step; a failed push (`RuntimeError`), after the table is written.
 pub fn relayout(root: &Path, store: &Archive) -> Result<usize> {
     let mut moved = 0;
     let (table, failure) = {

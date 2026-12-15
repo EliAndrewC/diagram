@@ -1,4 +1,4 @@
-//! The decider over a fixture clone, the record tools stubbed by shell snippets (`tests/hooks/test-review-round-hooks.sh`, replayed through the shim, runs the real ones).
+// The decider over a fixture clone, the record tools stubbed by shell snippets (`tests/hooks/test-review-round-hooks.sh`, replayed through the shim, runs the real ones).
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +23,7 @@ pub(super) fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     d.hold(held)
 }
 
-/// The gate stub: `plan door active-task` answers `active`, every other call `stale` (feature 449 T141: the guard asks the gate itself).
+// The gate stub: `plan door active-task` answers `active`, every other call `stale` (feature 449 T141: the guard asks the gate itself).
 fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
     crate::guards::write_executable(
@@ -37,7 +37,7 @@ fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
     }
 }
 
-/// The active feature's arbiter record: one row a `<trigger>:<ruling>`.
+// The active feature's arbiter record: one row a `<trigger>:<ruling>`.
 fn ruled(d: &Path, rows: &[&str]) {
     std::fs::create_dir_all(d.join(".specify")).unwrap();
     std::fs::write(
@@ -64,7 +64,7 @@ fn dispatch(kind: &str, prompt: &str, transcript: &str, d: &Path, c: &Ctx) -> Op
     verdict(&input, "Agent", &d.to_string_lossy(), c).map(passed)
 }
 
-/// `o` as a dispatch that passed every guard: its kept writes applied, as the protocol's merge applies them (477 T566).
+// `o` as a dispatch that passed every guard: its kept writes applied, as the protocol's merge applies them (477 T566).
 pub(super) fn passed(o: Outcome) -> Outcome {
     for a in &o.answer {
         if let Answer::OnPass(w) = a {
@@ -100,7 +100,7 @@ fn refused(o: &Outcome, words: &str) -> bool {
     matches!(&o.answer[..], [Answer::Refuse(t)] if t.contains(words))
 }
 
-/// A subagent transcript of `prompt` ending in `last`, the session transcript's path.
+// A subagent transcript of `prompt` ending in `last`, the session transcript's path.
 pub(super) fn subagent(d: &Path, name: &str, prompt: &str, last: &str, when: u64) -> String {
     let sub = d.join("sess/subagents");
     std::fs::create_dir_all(&sub).unwrap();
@@ -446,8 +446,8 @@ fn past_the_spec_cap_the_arbiter_rules() {
         .contains("round 1 of feature"));
 }
 
-/// 467 T15: a task's own section rounds count through its CLEAR; a CLEAR of a review naming another task's section too ends the
-/// count of the reviews that name both, and the task's own rounds before it still count.
+// 467 T15: a task's own section rounds count through its CLEAR; a CLEAR of a review naming another task's section too ends the
+// count of the reviews that name both, and the task's own rounds before it still count.
 #[test]
 fn a_tasks_plan_rounds_count_through_its_own_clear() {
     let d = world("plan");
@@ -469,8 +469,8 @@ fn a_tasks_plan_rounds_count_through_its_own_clear() {
     assert_eq!(plan_rounds(&d.join("none"), "T14"), 0);
 }
 
-/// 451 T462: T448's stub rode in other tasks' bundles, BLOCKED three times on their points; those are no rounds of its section, written
-/// or not, and its first round once written counts from one. A real section's BLOCKED rounds beside it still count.
+// 451 T462: T448's stub rode in other tasks' bundles, BLOCKED three times on their points; those are no rounds of its section, written
+// or not, and its first round once written counts from one. A real section's BLOCKED rounds beside it still count.
 #[test]
 fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero() {
     let d = world("plan-stub");
@@ -489,9 +489,9 @@ fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero(
     assert_eq!(plan_rounds(&dir, "T48"), 1);
 }
 
-/// 451 T493: the count reads the block reviews' `blocks` and `verdict` alone - the 4.7 MB file was parsed whole into values, 40 ms of
-/// a plan review's dispatch. What it skips is never made a value: a number past f64 there (which a whole parse refuses, counting 0)
-/// leaves the count as it is.
+// 451 T493: the count reads the block reviews' `blocks` and `verdict` alone - the 4.7 MB file was parsed whole into values, 40 ms of
+// a plan review's dispatch. What it skips is never made a value: a number past f64 there (which a whole parse refuses, counting 0)
+// leaves the count as it is.
 #[test]
 fn a_plan_round_count_reads_the_block_reviews_alone() {
     let d = world("plan-slim");
@@ -501,7 +501,7 @@ fn a_plan_round_count_reads_the_block_reviews_alone() {
     assert_eq!(plan_rounds(&dir, "T14"), 2);
 }
 
-/// The count over the whole file parsed (before 451 T493 the only parse): the reference every shape below is held to.
+// The count over the whole file parsed (before 451 T493 the only parse): the reference every shape below is held to.
 fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
     let doc = std::fs::read_to_string(feature_dir.join("plan-review.json"))
         .ok()
@@ -509,8 +509,8 @@ fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
     super::rounds_in(doc.as_ref(), task, None)
 }
 
-/// 451 T493: every shape the file can take - a wrong type at each level, duplicate keys, a truncated or trailing file - counts as the
-/// whole parse counted it.
+// 451 T493: every shape the file can take - a wrong type at each level, duplicate keys, a truncated or trailing file - counts as the
+// whole parse counted it.
 #[test]
 fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     let d = world("plan-shapes");
@@ -548,7 +548,7 @@ fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     }
 }
 
-/// A bundle's rounds (451 T141): its one heading's reviews, counted once, whichever member the mark names.
+// A bundle's rounds (451 T141): its one heading's reviews, counted once, whichever member the mark names.
 #[test]
 fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
     let d = world("plan-bundle");
@@ -616,8 +616,8 @@ fn the_third_plan_round_goes_to_the_arbiter() {
     }
 }
 
-/// 451 T240: a section dispatch's round is the section it names, whatever the active task names; a named feature not in the clone
-/// falls back to the active task.
+// 451 T240: a section dispatch's round is the section it names, whatever the active task names; a named feature not in the clone
+// falls back to the active task.
 #[test]
 fn a_section_dispatch_counts_the_section_it_names() {
     let d = world("plansection");
@@ -648,8 +648,8 @@ fn a_section_dispatch_counts_the_section_it_names() {
     assert_eq!(spec(&delta("T03"), &d, &c).rule, "other-mode");
 }
 
-/// 477 T342: a repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start - r437's
-/// first round was held as "round 3" for T295's two settled rounds (2026-12-10) and the round arbiter's accept stood in for any review.
+// 477 T342: a repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start - r437's
+// first round was held as "round 3" for T295's two settled rounds (2026-12-10) and the round arbiter's accept stood in for any review.
 #[test]
 fn a_repair_section_counts_its_rounds_from_its_own_start() {
     let d = world("planrepair");
@@ -698,8 +698,8 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     assert_eq!(plan_rounds(&dir, "T295"), 0);
 }
 
-/// 451 T497: a block review naming N tasks reads `plan-review.json` once, not once a task; every task is still counted (the last is
-/// held), a missing file is read once and holds nothing, and a dispatch naming no task reads none.
+// 451 T497: a block review naming N tasks reads `plan-review.json` once, not once a task; every task is still counted (the last is
+// held), a missing file is read once and holds nothing, and a dispatch naming no task reads none.
 #[test]
 fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     let d = world("planonce");
@@ -866,9 +866,9 @@ fn inside_a_repository_the_clone_is_its_top_level() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// 451 T441, RED FIRST: a review's rounds are the feature's, so a first dispatch from a linked worktree of the clone (a pool tree,
-/// its `.git` a file; the clone `git rev-parse --show-toplevel` names is the tree) keeps its snapshot and round in the clone's
-/// common git dir, and `state` reads them from either tree; before, nothing could be written there.
+// 451 T441, RED FIRST: a review's rounds are the feature's, so a first dispatch from a linked worktree of the clone (a pool tree,
+// its `.git` a file; the clone `git rev-parse --show-toplevel` names is the tree) keeps its snapshot and round in the clone's
+// common git dir, and `state` reads them from either tree; before, nothing could be written there.
 #[test]
 fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
@@ -891,9 +891,9 @@ fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     assert_eq!(cli(&args(&clone)).stdout, "round=1 snapshot=yes");
 }
 
-/// 463 T022 (FR-008): in the develop branch layout a review's rounds are the main checkout's common directory's (`/diagram/.git`),
-/// whichever `.worktrees/<role>` tree the dispatch comes from - the coordinator's or a builder's, each `.git` a FILE (a gitdir
-/// pointer, relative as `git worktree add --relative-paths` writes it) - and `state` reads them from either tree or the checkout.
+// 463 T022 (FR-008): in the develop branch layout a review's rounds are the main checkout's common directory's (`/diagram/.git`),
+// whichever `.worktrees/<role>` tree the dispatch comes from - the coordinator's or a builder's, each `.git` a FILE (a gitdir
+// pointer, relative as `git worktree add --relative-paths` writes it) - and `state` reads them from either tree or the checkout.
 #[test]
 fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     let d = world("layout");
@@ -943,10 +943,10 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     assert_eq!(cli(&args(&bare)).stdout, "round=0 snapshot=no");
 }
 
-/// 467 T15 (462 T135, 451 T135): T87's section went five MODE 4 rounds on 2026-11-21 - CLEAR, BLOCKED, CLEAR, CLEAR, CLEAR after the
-/// arbiter's accept of its stub (451's plan-review.json rows 120-163, the BLOCKED round as T240 now records it) - and no round was
-/// held: each CLEAR restarted the count. A task section's own rounds count through a CLEAR, back to its stub or the arbiter's accept;
-/// a block review naming other tasks' sections still counts back to the CLEAR alone.
+// 467 T15 (462 T135, 451 T135): T87's section went five MODE 4 rounds on 2026-11-21 - CLEAR, BLOCKED, CLEAR, CLEAR, CLEAR after the
+// arbiter's accept of its stub (451's plan-review.json rows 120-163, the BLOCKED round as T240 now records it) - and no round was
+// held: each CLEAR restarted the count. A task section's own rounds count through a CLEAR, back to its stub or the arbiter's accept;
+// a block review naming other tasks' sections still counts back to the CLEAR alone.
 #[test]
 fn t87_s_five_rounds_count_through_their_clears() {
     let d = world("plan-t87");

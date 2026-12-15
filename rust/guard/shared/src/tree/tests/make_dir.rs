@@ -1,7 +1,7 @@
-//! 451 T409: a make runs where its own directory options put it, as GNU make 4.4.1 reads them (measured 2026-11-26 on a scratch
-//! Makefile echoing `$(CURDIR)`, `t409-make` in the builders' scratchpad): `-C D`, `-CD`, `--directory=D`, `--directory D` and an
-//! unambiguous prefix of it (`--di=D`), each relative to the one before (`-C a -C b` is `a/b`), an absolute one starting afresh,
-//! anywhere among the goals (`x -C a`), inside a cluster (`-sC a`, `-sCa`), and none past `--`.
+// 451 T409: a make runs where its own directory options put it, as GNU make 4.4.1 reads them (measured 2026-11-26 on a scratch
+// Makefile echoing `$(CURDIR)`, `t409-make` in the builders' scratchpad): `-C D`, `-CD`, `--directory=D`, `--directory D` and an
+// unambiguous prefix of it (`--di=D`), each relative to the one before (`-C a -C b` is `a/b`), an absolute one starting afresh,
+// anywhere among the goals (`x -C a`), inside a cluster (`-sC a`, `-sCa`), and none past `--`.
 
 use super::super::{judge, walk};
 use super::{input, mirror};

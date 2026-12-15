@@ -1,32 +1,32 @@
-//! `l7r-gate speckit-todo` - every spec-kit feature not yet closed, by state (feature 330; ported from `scripts/speckit-todo.py` by
-//! feature 449 T118, `ask:449-T83-scope`).
-//!
-//! The GM, 2026-10-08: *"we then need some way to mechanically easily see what spec kit features are open"* - once the old future-work
-//! directory was retired, open work lives in `specs/` only, and this is how anyone finds it. The state rule, the tags and what holds a
-//! landing are the guard's `shared::speckit`, the one copy the guards and the gate's crates call in process; this is the command line
-//! over it, the report and the push's `--check`.
-//!
-//! ```text
-//! speckit-todo [--root <repo>] [--all]            --all adds the closed features and why each is closed
-//! speckit-todo [--root <repo>] --affects T,U      only the features carrying any of those tags, same layout
-//! speckit-todo [--root <repo>] --by-affects       the open features grouped by tag (a feature under each of its tags)
-//! speckit-todo [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown
-//! speckit-todo --state <specs/NNN-slug>           one feature's state
-//! speckit-todo --closed-by-status <dir>           `yes` when the spec's status line closes it, else `no`
-//! speckit-todo --holding <dir>                    the open boxes that hold the landing, one a line (none: it may land)
-//! speckit-todo [--root <repo>] --each-state <dir>...  each directory's state, one a line; one that cannot be read is an
-//!                                                 `error: <why>` line and the exit is 1
-//! ```
-//!
-//! `--each-state` is new with the port (feature 449 T118): the Python callers that imported the module by path
-//! (`close_check.py` until feature 449 T127 asked it in process, `plan_hold.py` and `tick-task.py` until T131 did, `research_claims.py` until T137 did) ask it instead, one process for every directory where the
-//! import read each in process. Each directory's state reads the vocabulary two levels above it, as `feature(d)` did, so a broken
-//! `.specify/affects.json` fails that directory as the import raised there; with `--root`, the root's vocabulary is read once
-//! instead, as `feature(d, vocab)` was handed one (`research_claims.py`; its port, `pages::research_claims`, reads `shared::speckit` in process, and the form stays, T119's rule), and a broken one fails the run with nothing printed. A run
-//! with any failure exits 1, its reasons on stderr, so a caller that let the import's raise through fails, and one that caught
-//! it per directory (`research_claims.py`, until feature 449 T137) reads the other lines. It records no run in the usage log, as the import recorded none;
-//! every other form records the run in the working directory's repository as `usage_log.exited` did (`passed`, or `refused` on a
-//! non-zero exit). Argparse's own usage text is not kept (`ask:449-usage-text`); its exit 2 is.
+// `l7r-gate speckit-todo` - every spec-kit feature not yet closed, by state (feature 330; ported from `scripts/speckit-todo.py` by
+// feature 449 T118, `ask:449-T83-scope`).
+//
+// The GM, 2026-10-08: *"we then need some way to mechanically easily see what spec kit features are open"* - once the old future-work
+// directory was retired, open work lives in `specs/` only, and this is how anyone finds it. The state rule, the tags and what holds a
+// landing are the guard's `shared::speckit`, the one copy the guards and the gate's crates call in process; this is the command line
+// over it, the report and the push's `--check`.
+//
+// ```text
+// speckit-todo [--root <repo>] [--all]            --all adds the closed features and why each is closed
+// speckit-todo [--root <repo>] --affects T,U      only the features carrying any of those tags, same layout
+// speckit-todo [--root <repo>] --by-affects       the open features grouped by tag (a feature under each of its tags)
+// speckit-todo [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown
+// speckit-todo --state <specs/NNN-slug>           one feature's state
+// speckit-todo --closed-by-status <dir>           `yes` when the spec's status line closes it, else `no`
+// speckit-todo --holding <dir>                    the open boxes that hold the landing, one a line (none: it may land)
+// speckit-todo [--root <repo>] --each-state <dir>...  each directory's state, one a line; one that cannot be read is an
+//                                                 `error: <why>` line and the exit is 1
+// ```
+//
+// `--each-state` is new with the port (feature 449 T118): the Python callers that imported the module by path
+// (`close_check.py` until feature 449 T127 asked it in process, `plan_hold.py` and `tick-task.py` until T131 did, `research_claims.py` until T137 did) ask it instead, one process for every directory where the
+// import read each in process. Each directory's state reads the vocabulary two levels above it, as `feature(d)` did, so a broken
+// `.specify/affects.json` fails that directory as the import raised there; with `--root`, the root's vocabulary is read once
+// instead, as `feature(d, vocab)` was handed one (`research_claims.py`; its port, `pages::research_claims`, reads `shared::speckit` in process, and the form stays, T119's rule), and a broken one fails the run with nothing printed. A run
+// with any failure exits 1, its reasons on stderr, so a caller that let the import's raise through fails, and one that caught
+// it per directory (`research_claims.py`, until feature 449 T137) reads the other lines. It records no run in the usage log, as the import recorded none;
+// every other form records the run in the working directory's repository as `usage_log.exited` did (`passed`, or `refused` on a
+// non-zero exit). Argparse's own usage text is not kept (`ask:449-usage-text`); its exit 2 is.
 
 mod report;
 pub mod work_budget_view;
@@ -42,7 +42,7 @@ use l7r_shared::speckit::{
 
 use crate::Reply;
 
-/// The name the usage log records a run under (feature 406 T01).
+// The name the usage log records a run under (feature 406 T01).
 const USAGE_LOG_TOOL: &str = "speckit-todo";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
@@ -53,7 +53,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The reply the Python's uncaught raise gave: exit 1, what it had printed, and its message after a `Traceback` line.
+// The reply the Python's uncaught raise gave: exit 1, what it had printed, and its message after a `Traceback` line.
 fn raised(why: &str) -> Reply {
     reply(
         String::new(),
@@ -62,7 +62,7 @@ fn raised(why: &str) -> Reply {
     )
 }
 
-/// The run recorded in the working directory's repository (`usage_log.exited`, its `root` None), by the one writer (feature 449 T129).
+// The run recorded in the working directory's repository (`usage_log.exited`, its `root` None), by the one writer (feature 449 T129).
 fn record(cwd: &Path, code: i32) {
     l7r_shared::usage::record(
         cwd,
@@ -72,7 +72,7 @@ fn record(cwd: &Path, code: i32) {
     );
 }
 
-/// The command line: what `speckit-todo.py`'s `main` answered, its run recorded in `cwd`'s repository where the Python recorded one.
+// The command line: what `speckit-todo.py`'s `main` answered, its run recorded in `cwd`'s repository where the Python recorded one.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let specs = [
@@ -121,7 +121,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     }
 }
 
-/// `--holding <dir>`'s lines, the landing's tasks handed in, of the feature `landed` names (451 T479); with none, the directory's own.
+// `--holding <dir>`'s lines, the landing's tasks handed in, of the feature `landed` names (451 T479); with none, the directory's own.
 fn holding_text(dir: &str, ticks: &str, landed: Option<&str>) -> Result<String, String> {
     let d = py_path(dir);
     let held = match landed {
@@ -131,8 +131,8 @@ fn holding_text(dir: &str, ticks: &str, landed: Option<&str>) -> Result<String, 
     Ok(held?.into_iter().map(|l| l + "\n").collect())
 }
 
-/// `speckit-todo --holding <dir>` as the landing asks it, in process since feature 449 T121 (`ask:449-T83-scope`: the Rust land calls
-/// `speckit-todo` in process): the same reply and the same usage line as the command `land.py` ran, its `L7R_LAND_TICKS` handed in.
+// `speckit-todo --holding <dir>` as the landing asks it, in process since feature 449 T121 (`ask:449-T83-scope`: the Rust land calls
+// `speckit-todo` in process): the same reply and the same usage line as the command `land.py` ran, its `L7R_LAND_TICKS` handed in.
 #[must_use]
 pub fn holding_reply(dir: &str, ticks: &str, cwd: &Path) -> Reply {
     match holding_text(dir, ticks, None) {
@@ -144,8 +144,8 @@ pub fn holding_reply(dir: &str, ticks: &str, cwd: &Path) -> Reply {
     }
 }
 
-/// `--each-state`: each directory's state, or an `error:` line where its reading failed, exit 1 when one did; with `root`, that
-/// root's vocabulary read once (a broken one fails the run, nothing printed) and none above each directory.
+// `--each-state`: each directory's state, or an `error:` line where its reading failed, exit 1 when one did; with `root`, that
+// root's vocabulary read once (a broken one fails the run, nothing printed) and none above each directory.
 fn each_state(dirs: &[String], root: Option<&str>) -> Reply {
     if let Some(root) = root {
         if let Err(why) = vocabulary(&py_path(root)) {
@@ -172,7 +172,7 @@ fn each_state(dirs: &[String], root: Option<&str>) -> Reply {
     reply(out, err, code)
 }
 
-/// The flags `main` reads; an empty value is an unset one, as the Python's `if args.holding:` read it.
+// The flags `main` reads; an empty value is an unset one, as the Python's `if args.holding:` read it.
 struct Flags<'a> {
     all: bool,
     check: bool,
@@ -183,7 +183,7 @@ struct Flags<'a> {
     holding: &'a str,
 }
 
-/// `main`, in its order: the holding boxes, the status line, the check, one state, the tag filter, the report.
+// `main`, in its order: the holding boxes, the status line, the check, one state, the tag filter, the report.
 fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
     if !f.holding.is_empty() {
         let ticks = std::env::var("L7R_LAND_TICKS").unwrap_or_default();
@@ -246,7 +246,7 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
     Ok(reply(out, String::new(), 0))
 }
 
-/// The tags and aliases a line may name, comma-separated.
+// The tags and aliases a line may name, comma-separated.
 fn known_tags(vocab: &Vocabulary) -> String {
     vocab
         .stage
@@ -257,7 +257,7 @@ fn known_tags(vocab: &Vocabulary) -> String {
         .join(", ")
 }
 
-/// The open features that name no known tag, or an unknown one - none in a repository with no vocabulary.
+// The open features that name no known tag, or an unknown one - none in a repository with no vocabulary.
 fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
     listed
         .iter()
@@ -265,10 +265,10 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
         .collect()
 }
 
-/// What the push's Affects check (`--check`) says of the one feature `f` in the repository at `root`: no spec.md, no **Affects**
-/// line or a tag it does not know - none where it passes, it is closed, or the repository has no vocabulary. The one reading
-/// `make file-staged` asks too before it files a feature's directory (468 T13), so a filing never puts on `staging` what this
-/// check refuses there (lane-67, 2026-12-01: eight feature directories filed with no spec.md).
+// What the push's Affects check (`--check`) says of the one feature `f` in the repository at `root`: no spec.md, no **Affects**
+// line or a tag it does not know - none where it passes, it is closed, or the repository has no vocabulary. The one reading
+// `make file-staged` asks too before it files a feature's directory (468 T13), so a filing never puts on `staging` what this
+// check refuses there (lane-67, 2026-12-01: eight feature directories filed with no spec.md).
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
     let owes = root.join(l7r_shared::speckit::AFFECTS).is_file()
@@ -287,7 +287,7 @@ fn problem(f: &Feature) -> String {
     }
 }
 
-/// The refusal, with the line to add and the tags it may name - empty when nothing is missing.
+// The refusal, with the line to add and the tags it may name - empty when nothing is missing.
 fn check_message(missing: &[&Feature], vocab: &Vocabulary) -> String {
     if missing.is_empty() {
         return String::new();
@@ -308,8 +308,8 @@ fn check_message(missing: &[&Feature], vocab: &Vocabulary) -> String {
     )
 }
 
-/// The open features owed at a tier not yet scripted that are not that tier's placeholder (the GM, 2026-10-10: *"all of the things
-/// that are owed when we implement villages should be consolidated into a single spec kit feature"*, and the same for each later tier).
+// The open features owed at a tier not yet scripted that are not that tier's placeholder (the GM, 2026-10-10: *"all of the things
+// that are owed when we implement villages should be consolidated into a single spec kit feature"*, and the same for each later tier).
 fn off_placeholder<'a>(vocab: &Vocabulary, listed: &'a [Feature]) -> Vec<&'a Feature> {
     listed
         .iter()
@@ -321,7 +321,7 @@ fn off_placeholder<'a>(vocab: &Vocabulary, listed: &'a [Feature]) -> Vec<&'a Fea
         .collect()
 }
 
-/// The refusal, naming each feature's placeholder - empty when every later-tier item is in its placeholder.
+// The refusal, naming each feature's placeholder - empty when every later-tier item is in its placeholder.
 fn placeholder_message(off: &[&Feature], vocab: &Vocabulary) -> Result<String, String> {
     if off.is_empty() {
         return Ok(String::new());
@@ -356,7 +356,7 @@ fn placeholder_message(off: &[&Feature], vocab: &Vocabulary) -> Result<String, S
     ))
 }
 
-/// Python's truth of a JSON value.
+// Python's truth of a JSON value.
 fn truthy(v: &serde_json::Value) -> bool {
     use serde_json::Value;
     match v {

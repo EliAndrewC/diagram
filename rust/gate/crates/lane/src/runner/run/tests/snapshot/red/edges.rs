@@ -1,6 +1,6 @@
-//! A SNAPSHOT BATCH'S RED, ITS EDGES (feature 464 T42, the night's coverage debt): a first-pass row naming two changes, the second
-//! reverted with the first and so passed by; a green prefix whose push fails; a prefix that cannot take main; and a bisection that
-//! ends on a merge that took main.
+// A SNAPSHOT BATCH'S RED, ITS EDGES (feature 464 T42, the night's coverage debt): a first-pass row naming two changes, the second
+// reverted with the first and so passed by; a green prefix whose push fails; a prefix that cannot take main; and a bisection that
+// ends on a merge that took main.
 
 use super::*;
 
@@ -105,7 +105,7 @@ fn a_bisection_ending_on_a_merge_that_took_main_files_one_integrate_entry() {
     );
 }
 
-/// The gate's red record placing the change that touches `lib/two` (the batch's [`super::super::super::PHASE`]).
+// The gate's red record placing the change that touches `lib/two` (the batch's [`super::super::super::PHASE`]).
 fn placed_on(w: &World, task: &str) {
     std::fs::write(
         w.common.join(format!("phase-{task}")),
@@ -163,8 +163,8 @@ fn a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter() {
     assert!(!ejected(&w).contains(&two));
 }
 
-/// A CHANGE WHOSE REVERT ON STAGING CANNOT BE MADE IS HELD OUT (468 T175; lane-170's r224 ended the batch with nothing landed): its
-/// integrate repair filed, it and the changes built on it are held out of the candidate, and the rest lands in the same batch.
+// A CHANGE WHOSE REVERT ON STAGING CANNOT BE MADE IS HELD OUT (468 T175; lane-170's r224 ended the batch with nothing landed): its
+// integrate repair filed, it and the changes built on it are held out of the candidate, and the rest lands in the same batch.
 fn cannot_be_reverted(tag: &str, refuse: fn(&World)) {
     let w = bad_world(tag);
     let one = w.on_develop("T01", "lib/two/x.rs", "x\n");
@@ -223,7 +223,7 @@ fn a_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_rest_land
     cannot_be_reverted("lane-snapshot-cannot", |w| placed_on(w, "T01"));
 }
 
-/// A land refusal's named change is ejected by the same revert, so its revert that cannot be made holds it out too.
+// A land refusal's named change is ejected by the same revert, so its revert that cannot be made holds it out too.
 #[test]
 fn a_refused_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_rest_lands() {
     cannot_be_reverted("lane-snapshot-cannot-refused", |w| {
@@ -232,9 +232,9 @@ fn a_refused_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_r
     });
 }
 
-/// A CHANGE REVERTED ON STAGING WHOSE REVERT ON THE CANDIDATE CANNOT BE MADE IS HELD OUT (468 T176): its ejection on `staging`
-/// stands, the change and those built on it leave the candidate, and the rest lands in the same batch - where until T176 the batch
-/// ended there with nothing landed.
+// A CHANGE REVERTED ON STAGING WHOSE REVERT ON THE CANDIDATE CANNOT BE MADE IS HELD OUT (468 T176): its ejection on `staging`
+// stands, the change and those built on it leave the candidate, and the rest lands in the same batch - where until T176 the batch
+// ended there with nothing landed.
 #[test]
 fn a_change_reverted_on_staging_but_not_on_the_candidate_is_held_out_and_the_rest_lands() {
     let w = bad_world("lane-snapshot-candidate");

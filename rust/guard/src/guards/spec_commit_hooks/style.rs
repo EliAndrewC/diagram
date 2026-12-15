@@ -1,11 +1,11 @@
-//! `style` (477 T512): A SPEC AGENT'S COMMIT CARRIES NO BRITISH SPELLING OF ITS OWN PROSE. On 2026-12-13 a spec cycle committed 488's
-//! research passes, copied whole into `specs/488-.../passes/` by a shell command the house-style hook corrects nothing of, with three
-//! British spellings in the pass notes' own words; `make quick`'s delta check failed lane-467's preflight on them, and its bisection
-//! ended on another task, landing nothing (33ed389713, 27f42b8f4c corrected them by hand). So a `spec-amend` or `spec-cycle` commit
-//! whose paths are its own (`super::judge`) is read once more: each line it adds (`git diff -U0` against `HEAD`, the index for a commit
-//! with no pathspec and no `-a`) is searched for the house-style table's words, and a word outside a quotation is refused, named with
-//! its house form. Only a quotation keeps another's spelling - the spans `house_style_hooks::british_outside_quotes` holds, those of
-//! the delta check - and the GM's own `request.md` (and its parts) is never read. `SPEC_COMMIT_OK="<reason>"` escapes, as for the paths.
+// `style` (477 T512): A SPEC AGENT'S COMMIT CARRIES NO BRITISH SPELLING OF ITS OWN PROSE. On 2026-12-13 a spec cycle committed 488's
+// research passes, copied whole into `specs/488-.../passes/` by a shell command the house-style hook corrects nothing of, with three
+// British spellings in the pass notes' own words; `make quick`'s delta check failed lane-467's preflight on them, and its bisection
+// ended on another task, landing nothing (33ed389713, 27f42b8f4c corrected them by hand). So a `spec-amend` or `spec-cycle` commit
+// whose paths are its own (`super::judge`) is read once more: each line it adds (`git diff -U0` against `HEAD`, the index for a commit
+// with no pathspec and no `-a`) is searched for the house-style table's words, and a word outside a quotation is refused, named with
+// its house form. Only a quotation keeps another's spelling - the spans `house_style_hooks::british_outside_quotes` holds, those of
+// the delta check - and the GM's own `request.md` (and its parts) is never read. `SPEC_COMMIT_OK="<reason>"` escapes, as for the paths.
 // GUARD_EDIT_OK: 477 T512 - the spec-commit guard's house-style check
 
 use std::path::Path;
@@ -15,10 +15,10 @@ use crate::shared::tool::ask_git_private;
 
 use super::{pathspecs, short_flag, Commit};
 
-/// A finding: the path, its line, the word as written and its house form.
+// A finding: the path, its line, the word as written and its house form.
 pub(crate) type Hit = (String, usize, String, String);
 
-/// The GM's own writing, never corrected: `specs/<feature>/request.md` and a split request's parts (477 T294).
+// The GM's own writing, never corrected: `specs/<feature>/request.md` and a split request's parts (477 T294).
 fn verbatim(path: &str) -> bool {
     let mut parts = path.split('/');
     parts.next() == Some("specs")
@@ -36,7 +36,7 @@ fn prose(path: &str) -> bool {
     [".md", ".html", ".txt"].iter().any(|e| path.ends_with(e))
 }
 
-/// Each path's added line numbers, read from a `-U0` diff.
+// Each path's added line numbers, read from a `-U0` diff.
 fn added(diff: &str) -> Vec<(String, Vec<usize>)> {
     let mut out: Vec<(String, Vec<usize>)> = Vec::new();
     let mut line = 0;
@@ -60,7 +60,7 @@ fn added(diff: &str) -> Vec<(String, Vec<usize>)> {
     out
 }
 
-/// Every British spelling outside a quotation on a line the commit adds to `paths`, in path and line order.
+// Every British spelling outside a quotation on a line the commit adds to `paths`, in path and line order.
 pub(crate) fn hits(c: &Commit, paths: &[String]) -> Vec<Hit> {
     let paths: Vec<&str> = paths
         .iter()
@@ -102,7 +102,7 @@ pub(crate) fn hits(c: &Commit, paths: &[String]) -> Vec<Hit> {
     out
 }
 
-/// The refusal: each word with its line and house form, and the escape.
+// The refusal: each word with its line and house form, and the escape.
 pub(crate) fn refusal(agent: &str, hits: &[Hit]) -> String {
     let listed = hits
         .iter()

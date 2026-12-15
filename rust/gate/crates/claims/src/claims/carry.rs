@@ -1,6 +1,6 @@
-//! A finding a page edit surfaced on code left unchanged is CARRIED, not refused, and the push's claims gate (`scripts/record/
-//! claims_carry.py`, ported by feature 449 T82; feature 385 amendment 3, FR-013, plan D26-D29, and feature 445's switch): the record
-//! `specs/<feature>/claims-carried.jsonl`, the known drifts, and what the gate refuses and warns.
+// A finding a page edit surfaced on code left unchanged is CARRIED, not refused, and the push's claims gate (`scripts/record/
+// claims_carry.py`, ported by feature 449 T82; feature 385 amendment 3, FR-013, plan D26-D29, and feature 445's switch): the record
+// `specs/<feature>/claims-carried.jsonl`, the known drifts, and what the gate refuses and warns.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -15,12 +15,12 @@ use crate::record::repo::{fail, git, read_text, Fail};
 use crate::record::units::re;
 
 pub const RECORD: &str = "claims-carried.jsonl";
-/// The standing feature that fixes claims findings (the GM, 2026-10-26): a landing with no engine code files its carries here.
+// The standing feature that fixes claims findings (the GM, 2026-10-26): a landing with no engine code files its carries here.
 pub const CLAIMS_FEATURE: &str = "405";
 const LANDS_OPEN: &str = " [lands-open]";
-/// The kind of a gm-review.jsonl row that records an admitted known drift (feature 430 D6).
+// The kind of a gm-review.jsonl row that records an admitted known drift (feature 430 D6).
 pub const KNOWN_KIND: &str = "known-drift";
-/// The words an accept records when the round arbiter accepts a known drift.
+// The words an accept records when the round arbiter accepts a known drift.
 pub const ACCEPTED: &str = "a known drift accepted by the round arbiter";
 const BY_ARBITER: &str = "accepted by the round arbiter";
 
@@ -29,7 +29,7 @@ static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ x]\] GM review
 static TASK_NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"feature (\d{3}) (T\d+)"));
 static KNOWN_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\Aknown: (.*) - a known drift \((\d{3}) (T\d+[a-z]?)\) to record"));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&BOX, &GM_BOX, &TASK_NAMED, &KNOWN_LINE];
 
 fn canon(p: &Path) -> PathBuf {
@@ -45,16 +45,16 @@ fn git_lines(root: &Path, args: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// Does this tree's delta change engine code, as the gate's one list decides it? Every engine path the delta names, untracked ones among
-/// them: a `.py` file whose docstring-blind content id held was left out, asked of `codeid.py`, until feature 449 T247 deleted it with the
-/// last `.py` file, so a `.py` file's change is engine code as any other's is. At a hand-in, from the base it names (461 T38): from the merge
-/// base, another task's staged engine code sent a builder's carries into its own feature, not the claims feature's.
+// Does this tree's delta change engine code, as the gate's one list decides it? Every engine path the delta names, untracked ones among
+// them: a `.py` file whose docstring-blind content id held was left out, asked of `codeid.py`, until feature 449 T247 deleted it with the
+// last `.py` file, so a `.py` file's change is engine code as any other's is. At a hand-in, from the base it names (461 T38): from the merge
+// base, another task's staged engine code sent a builder's carries into its own feature, not the claims feature's.
 pub fn touches_engine(root: &Path) -> bool {
     delta_paths(root).iter().any(|p| crate::delta::is_engine(p))
 }
 
-/// Every path the working tree changes against its base, untracked ones among them: the base a hand-in names (461 T34's
-/// `delta_base::named`), else the merge base with origin/main, else HEAD.
+// Every path the working tree changes against its base, untracked ones among them: the base a hand-in names (461 T34's
+// `delta_base::named`), else the merge base with origin/main, else HEAD.
 pub fn delta_paths(root: &Path) -> Vec<String> {
     let base = l7r_gate_core::delta_base::named(root)
         .or_else(|| {
@@ -79,7 +79,7 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
     }
 }
 
-/// The open task ids of a feature's tasks.md.
+// The open task ids of a feature's tasks.md.
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     let text = read_or_empty(&d.join("tasks.md"))?;
     // read whole, a rolled-over tasks.md's parts too (477 T330)
@@ -91,7 +91,7 @@ pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     Ok(open_in(&text))
 }
 
-/// The open task ids of a tasks.md's whole `text`.
+// The open task ids of a tasks.md's whole `text`.
 fn open_in(text: &str) -> HashSet<String> {
     BOX.captures_iter(text)
         .map_while(Result::ok)
@@ -100,12 +100,12 @@ fn open_in(text: &str) -> HashSet<String> {
         .collect()
 }
 
-/// The rows of a feature's carry record.
+// The rows of a feature's carry record.
 pub fn rows(d: &Path) -> Result<Vec<Value>, Fail> {
     rows_in(&read_or_empty(&d.join(RECORD))?)
 }
 
-/// The rows of a carry record's `text`.
+// The rows of a carry record's `text`.
 fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
     text.lines()
         .filter(|l| !l7r_shared::py_text::strip(l).is_empty())
@@ -113,7 +113,7 @@ fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
         .collect()
 }
 
-/// The feature carried findings are filed into: the claims feature for a delta with no engine code, while it has an open task; the active one otherwise.
+// The feature carried findings are filed into: the claims feature for a delta with no engine code, while it has an open task; the active one otherwise.
 pub fn target(root: &Path) -> Result<Option<PathBuf>, Fail> {
     if !touches_engine(root) {
         if let Some(claims) = crate::plan::resolve_feature(CLAIMS_FEATURE, root) {
@@ -125,7 +125,7 @@ pub fn target(root: &Path) -> Result<Option<PathBuf>, Fail> {
     Ok(crate::plan::active_feature(root))
 }
 
-/// key -> its open task, for every key the record of the feature carries file into files.
+// key -> its open task, for every key the record of the feature carries file into files.
 pub fn filed(target: Option<&Path>) -> Result<HashMap<String, String>, Fail> {
     let Some(d) = target else {
         return Ok(HashMap::new());
@@ -139,7 +139,7 @@ pub fn filed(target: Option<&Path>) -> Result<HashMap<String, String>, Fail> {
     Ok(out)
 }
 
-/// key -> its task, for every row of `rows` whose task is one of `live`.
+// key -> its task, for every row of `rows` whose task is one of `live`.
 fn keyed(rows: &[Value], live: &HashSet<String>) -> HashMap<String, String> {
     let mut out = HashMap::new();
     for r in rows {
@@ -191,8 +191,8 @@ fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String
     Err(format!("no task {task} in tasks.md"))
 }
 
-/// A new open box for the carried keys, its id one past every id of the feature's - `done` the ticked tasks archived in tasks-done.md,
-/// whose ids are taken (feature 449 T142).
+// A new open box for the carried keys, its id one past every id of the feature's - `done` the ticked tasks archived in tasks-done.md,
+// whose ids are taken (feature 449 T142).
 fn new_box(text: &str, done: &str, keys: &[String], ruling: &str) -> (String, String) {
     let all = l7r_shared::speckit::tasks::joined(text, done);
     let top = BOX
@@ -217,7 +217,7 @@ fn new_box(text: &str, done: &str, keys: &[String], ruling: &str) -> (String, St
     }
 }
 
-/// The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.
+// The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.
 pub fn claims_mode(root: &Path) -> String {
     let path = root.join("docs/settings/switches.json");
     if !path.is_file() {
@@ -241,9 +241,9 @@ pub fn claims_mode(root: &Path) -> String {
     }
 }
 
-/// Files `keys` into the feature being landed; what was done, or the error naming what to do instead. `here` reads the [`target`]:
-/// `make claims-carry` hands in the one it already read to know what is filed, where reading it again cost the command a merge base,
-/// a diff and a listing of the tree (feature 449 T167).
+// Files `keys` into the feature being landed; what was done, or the error naming what to do instead. `here` reads the [`target`]:
+// `make claims-carry` hands in the one it already read to know what is filed, where reading it again cost the command a merge base,
+// a diff and a listing of the tree (feature 449 T167).
 pub fn carry(
     root: &Path,
     here: &dyn Fn(&Path) -> Result<Option<PathBuf>, Fail>,
@@ -298,12 +298,12 @@ pub fn carry(
     file_keys(&d, task, keys, ruling)
 }
 
-/// `keys` filed into feature directory `d`: into its open `task`, or a new box where `task` is "" - its tasks.md and its carry
-/// record written; what was done. The landing replays a carry onto `staging` through it (486 T25, `land`'s `carry_filed.rs`).
-///
-/// # Errors
-///
-/// A ticked or missing `task`, or a file that cannot be read or written.
+// `keys` filed into feature directory `d`: into its open `task`, or a new box where `task` is "" - its tasks.md and its carry
+// record written; what was done. The landing replays a carry onto `staging` through it (486 T25, `land`'s `carry_filed.rs`).
+//
+// # Errors
+//
+// A ticked or missing `task`, or a file that cannot be read or written.
 pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
     // a task's box is filed into in the file it stands in, a rolled-over part where one holds it; a new box goes into tasks.md
     // (477 T330)
@@ -353,13 +353,13 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     Ok(format!("claims-carry: {} finding(s) filed into {name} {task}; commit tasks.md and {RECORD} with the landing", keys.len()))
 }
 
-/// The claim key a classified line (`f"{verdict:<14} {key} - {note}"`) names.
+// The claim key a classified line (`f"{verdict:<14} {key} - {note}"`) names.
 pub fn key_of(line: &str) -> String {
     let rest: String = line.chars().skip(14).collect();
     l7r_shared::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
 }
 
-/// key -> `<feature> <task>` for every DRIFTED claim whose text names an open task row naming its unit, and every DRIFTED claim the arbiter accepted.
+// key -> `<feature> <task>` for every DRIFTED claim whose text names an open task row naming its unit, and every DRIFTED claim the arbiter accepted.
 pub fn known_drifts(
     cur: &Cur,
     index: &Index,
@@ -426,7 +426,7 @@ pub fn known_drifts(
     Ok(out)
 }
 
-/// `sorted((root / "specs").glob(f"{feat}-*[/leaf]"))`.
+// `sorted((root / "specs").glob(f"{feat}-*[/leaf]"))`.
 pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
     let prefix = format!("{feat}-");
     let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
@@ -441,7 +441,7 @@ pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
     out
 }
 
-/// Every claim key a feature's `gm-review.jsonl` records as an admitted known drift.
+// Every claim key a feature's `gm-review.jsonl` records as an admitted known drift.
 pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
         .into_iter()
@@ -462,7 +462,7 @@ pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     Ok(out)
 }
 
-/// Every claim key a `gm-review.jsonl`'s `text` records as an admitted known drift, put in `out`.
+// Every claim key a `gm-review.jsonl`'s `text` records as an admitted known drift, put in `out`.
 fn known_in(text: &str, out: &mut HashSet<String>) -> Result<(), Fail> {
     for ln in super::units::splitlines(text) {
         let Ok(r) = serde_json::from_str::<Value>(&ln) else {
@@ -478,16 +478,16 @@ fn known_in(text: &str, out: &mut HashSet<String>) -> Result<(), Fail> {
     Ok(())
 }
 
-/// (owed refusals, introduced, pre-existing, carried (key, line)).
+// (owed refusals, introduced, pre-existing, carried (key, line)).
 pub type Classified = (Vec<String>, Vec<String>, Vec<String>, Vec<(String, String)>);
 
-/// What the gate reads of a tree: the rows now, the index, and what is owed.
+// What the gate reads of a tree: the rows now, the index, and what is owed.
 pub struct Reading {
     pub cur: Cur,
     pub index: Index,
 }
 
-/// (owed refusals, introduced, pre-existing, carried) at `root` against its merge base with origin/main.
+// (owed refusals, introduced, pre-existing, carried) at `root` against its merge base with origin/main.
 pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     let store = super::landing::store(root)?;
     let due = owed(
@@ -585,7 +585,7 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     Ok((refuse, intro, pre, carried))
 }
 
-/// (key, refusal) for every open finding `make claims-report` lists: what the gate refuses at `clean`.
+// (key, refusal) for every open finding `make claims-report` lists: what the gate refuses at `clean`.
 pub fn open_lines(root: &Path, at: &Reading) -> Result<Vec<(String, String)>, Fail> {
     let rows = live_rows(&at.cur, &at.index);
     // a finding its relabel answered is not open (feature 451 T221)
@@ -601,7 +601,7 @@ pub fn open_lines(root: &Path, at: &Reading) -> Result<Vec<(String, String)>, Fa
         .collect())
 }
 
-/// (refusals, warnings) for the push: owed units, introduced findings, carried ones not yet filed, unrecorded known drifts; at `clean` every open finding.
+// (refusals, warnings) for the push: owed units, introduced findings, carried ones not yet filed, unrecorded known drifts; at `clean` every open finding.
 pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fail> {
     let (refuse, intro, pre, carried) = classified(root, at)?;
     let known = known_drifts(&at.cur, &at.index, root)?;
@@ -674,9 +674,9 @@ pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fai
     Ok((r, w))
 }
 
-/// `make claims-known`: each known drift the gate would refuse unrecorded, written as a row of its task's feature's `gm-review.jsonl` with the GM's box, by the
-/// GM-review queue's one writer in process (`gm_review::add_row`, feature 449 T91, `ask:449-T82-claims`; `bundle_door.py`'s `gm_review_add_row` verb before);
-/// the lines written.
+// `make claims-known`: each known drift the gate would refuse unrecorded, written as a row of its task's feature's `gm-review.jsonl` with the GM's box, by the
+// GM-review queue's one writer in process (`gm_review::add_row`, feature 449 T91, `ask:449-T82-claims`; `bundle_door.py`'s `gm_review_add_row` verb before);
+// the lines written.
 pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
     let (refuse, _) = gate(root, at)?;
     let mut written = Vec::new();
@@ -703,8 +703,8 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
 #[cfg(test)]
 mod more;
 mod staged;
-/// Whether a unit the base held is gone from the tree: always, since T158 no `.py` unit is in the base's `uids`, so `unported`
-/// never asks (feature 449 T158).
+// Whether a unit the base held is gone from the tree: always, since T158 no `.py` unit is in the base's `uids`, so `unported`
+// never asks (feature 449 T158).
 fn every_unit_gone(_: &str) -> bool {
     true
 }

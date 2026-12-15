@@ -1,8 +1,8 @@
-//! THE OPEN PLAN'S ROLL-OVER AT ITS FILING (477 T328): `make task-add` rolls a feature's plan.md near the md-size bar over into its
-//! `plan/` parts (`l7r_shared`'s `archive::plan_parts`, 477 T238) before its section goes in, and the parts' writer stages them; and
-//! a plan.md the filing commits that stands past the bar is rolled over here, as a request.md is split ([`super::requests_split`]).
-//! WHY: the roll-over was `make plan-split` by hand, so 477's plan.md reached `staging` at 48,580 bytes against its 25,108-byte row
-//! and every lane batch failed `make done`'s preflight md-size on it (ask:lane-370-stuck-on-rows-naming-no-change, 2026-12-09).
+// THE OPEN PLAN'S ROLL-OVER AT ITS FILING (477 T328): `make task-add` rolls a feature's plan.md near the md-size bar over into its
+// `plan/` parts (`l7r_shared`'s `archive::plan_parts`, 477 T238) before its section goes in, and the parts' writer stages them; and
+// a plan.md the filing commits that stands past the bar is rolled over here, as a request.md is split ([`super::requests_split`]).
+// WHY: the roll-over was `make plan-split` by hand, so 477's plan.md reached `staging` at 48,580 bytes against its 25,108-byte row
+// and every lane batch failed `make done`'s preflight md-size on it (ask:lane-370-stuck-on-rows-naming-no-change, 2026-12-09).
 
 use std::path::Path;
 
@@ -11,14 +11,14 @@ use l7r_shared::speckit::archive::{self, backfill_parts, plan_parts, series::Ser
 use super::super::hand_in::plan::guides;
 use super::super::unfinished::git;
 
-/// The rolling files a filing rolls over: the plan (477 T328), the open tasks (477 T330) and feature 413's money backfill (487 T08).
+// The rolling files a filing rolls over: the plan (477 T328), the open tasks (477 T330) and feature 413's money backfill (487 T08).
 const SERIES: [Series; 3] = [
     plan_parts::SERIES,
     tasks_parts::SERIES,
     backfill_parts::SERIES,
 ];
 
-/// The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
+// The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
 fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
     let rest = path.strip_prefix("specs/")?;
     let (feature, file) = rest.split_once('/')?;
@@ -28,12 +28,12 @@ fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
     (!feature.is_empty() && (file == series.file || part)).then_some(feature)
 }
 
-/// The feature directory name of a feature's plan.md or of a file under its `plan/` parts, none for any other path.
+// The feature directory name of a feature's plan.md or of a file under its `plan/` parts, none for any other path.
 fn feature_of(path: &str) -> Option<&str> {
     feature_in(&plan_parts::SERIES, path)
 }
 
-/// Feature `feature`'s whole file of `series` at `rev` (`HEAD`, or "" for the index), its parts read too; "" where it cannot be read.
+// Feature `feature`'s whole file of `series` at `rev` (`HEAD`, or "" for the index), its parts read too; "" where it cannot be read.
 fn whole_in(series: &Series, tree: &Path, rev: &str, feature: &str) -> String {
     series.full_with(&|rel: &str| {
         let (rc, out) = git(tree, &["show", &format!("{rev}:specs/{feature}/{rel}")]).ok()?;
@@ -41,12 +41,12 @@ fn whole_in(series: &Series, tree: &Path, rev: &str, feature: &str) -> String {
     })
 }
 
-/// Feature `feature`'s whole plan at `rev` ([`whole_in`]).
+// Feature `feature`'s whole plan at `rev` ([`whole_in`]).
 fn whole_at(tree: &Path, rev: &str, feature: &str) -> String {
     whole_in(&plan_parts::SERIES, tree, rev, feature)
 }
 
-/// Feature `feature`'s whole open tasks at `rev` ([`whole_in`], 477 T330), none where `rev` holds no tasks.md of it.
+// Feature `feature`'s whole open tasks at `rev` ([`whole_in`], 477 T330), none where `rev` holds no tasks.md of it.
 pub(super) fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
     let (rc, _) = git(
         tree,
@@ -56,9 +56,9 @@ pub(super) fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> 
     (rc == 0).then(|| whole_in(&tasks_parts::SERIES, tree, rev, feature))
 }
 
-/// Whether a staged `path` is a roll-over's alone (step 1's spare, beside the tick's archive writes): a feature's plan.md or
-/// tasks.md or one of their parts, where the file the index holds, read whole, is HEAD's - the roll-over changes no byte of it as
-/// it reads.
+// Whether a staged `path` is a roll-over's alone (step 1's spare, beside the tick's archive writes): a feature's plan.md or
+// tasks.md or one of their parts, where the file the index holds, read whole, is HEAD's - the roll-over changes no byte of it as
+// it reads.
 pub(super) fn only(tree: &Path, path: &str) -> bool {
     SERIES.iter().any(|s| {
         feature_in(s, path)
@@ -66,8 +66,8 @@ pub(super) fn only(tree: &Path, path: &str) -> bool {
     })
 }
 
-/// Feature `feature`'s whole plan at HEAD, none where HEAD holds no plan.md of it (`git show` keeps no trailing newline, as
-/// [`super::sections`] compares).
+// Feature `feature`'s whole plan at HEAD, none where HEAD holds no plan.md of it (`git show` keeps no trailing newline, as
+// [`super::sections`] compares).
 pub(super) fn at_head(tree: &Path, feature: &str) -> Option<String> {
     let (rc, _) = git(
         tree,
@@ -77,9 +77,9 @@ pub(super) fn at_head(tree: &Path, feature: &str) -> Option<String> {
     (rc == 0).then(|| whole_at(tree, "HEAD", feature))
 }
 
-/// Each plan.md of `mine` (the paths the filing commits) past the md-size bar rolled over by `make plan-split`'s own step
-/// ([`plan_parts::write`], which stages plan.md and the parts, so the commit takes them), and each tasks.md likewise (477 T330,
-/// [`tasks_parts::write`]); a line each said.
+// Each plan.md of `mine` (the paths the filing commits) past the md-size bar rolled over by `make plan-split`'s own step
+// ([`plan_parts::write`], which stages plan.md and the parts, so the commit takes them), and each tasks.md likewise (477 T330,
+// [`tasks_parts::write`]); a line each said.
 pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
     for p in mine {
@@ -139,10 +139,10 @@ pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String
     Ok(said)
 }
 
-/// THE CRATES' ROW INDEXES AT THE FILING (477 T463): each crate directory whose `CLAUDE.md` or `guide/` part one of `paths` names,
-/// rolled over by topic in place by the hand-in's own step ([`guides::roll`], 477 T423), with the paths written from the tree's
-/// root (the index first); a crate where nothing moved left out. WHY: only the hand-in rolled a crate index, so one the session grew
-/// past the bar was held by the filing's md-size (477 T411) until a hand-in touching the crate rolled it.
+// THE CRATES' ROW INDEXES AT THE FILING (477 T463): each crate directory whose `CLAUDE.md` or `guide/` part one of `paths` names,
+// rolled over by topic in place by the hand-in's own step ([`guides::roll`], 477 T423), with the paths written from the tree's
+// root (the index first); a crate where nothing moved left out. WHY: only the hand-in rolled a crate index, so one the session grew
+// past the bar was held by the filing's md-size (477 T411) until a hand-in touching the crate rolled it.
 fn guides_rolled(tree: &Path, paths: &[String]) -> Result<Vec<(String, Vec<String>)>, String> {
     let mut out = Vec::new();
     for dir in guides::crates_of(paths) {
@@ -155,7 +155,7 @@ fn guides_rolled(tree: &Path, paths: &[String]) -> Result<Vec<(String, Vec<Strin
     Ok(out)
 }
 
-/// A crate roll's written paths but its index, as its line names them.
+// A crate roll's written paths but its index, as its line names them.
 fn parts_of(paths: &[String]) -> String {
     paths
         .iter()
@@ -165,8 +165,8 @@ fn parts_of(paths: &[String]) -> String {
         .join(", ")
 }
 
-/// A rolling file of a feature directory as [`carried`] rolls it: the file, its parts' directory, its writer (which stages the file
-/// and its parts and names the parts written, none where the file stood within the bar) and what the line says was done.
+// A rolling file of a feature directory as [`carried`] rolls it: the file, its parts' directory, its writer (which stages the file
+// and its parts and names the parts written, none where the file stood within the bar) and what the line says was done.
 type Roll = (
     &'static str,
     &'static str,
@@ -174,8 +174,8 @@ type Roll = (
     &'static str,
 );
 
-/// The four rolling series a filing carries: the GM's words (477 T294), the plan (477 T238), the open tasks (477 T330) and feature
-/// 413's money backfill (487 T08), whose writer rolls 413's alone.
+// The four rolling series a filing carries: the GM's words (477 T294), the plan (477 T238), the open tasks (477 T330) and feature
+// 413's money backfill (487 T08), whose writer rolls 413's alone.
 const ROLLS: [Roll; 4] = [
     (
         archive::request::REQUEST,
@@ -203,13 +203,13 @@ const ROLLS: [Roll; 4] = [
     ),
 ];
 
-/// THE ROLL-OVER OF WHAT THE CLONE'S COMMITS CARRIED (477 T411, RN-190): each rolling file ([`ROLLS`]) a commit on `tree`'s HEAD that
-/// `staging` lacks changed (`staging...HEAD`), standing past the md-size bar, rolled over by its own tool and committed on HEAD in a
-/// commit of its own (`git commit -- <file> <parts>`: nothing else staged or changed is taken), as `process_refs` commits the refs -
-/// before either clone door's by-ref filing; a file with an uncommitted edit is the session's, left as it stands - and where its
-/// carried copy stands past the bar, the filing refused (the inner error), which would file it whole. A line each said. WHY: step 2 rolls only what it commits itself, and `COMMITTED=1` nothing, so a spec-cycle's own commit of a request.md past the
-/// bar reached `staging` whole and was first refused at the lane (lane-430: 483's request.md at 22,442 bytes, 2026-12-12; lane-424
-/// 477's), a hand split and a lane round each.
+// THE ROLL-OVER OF WHAT THE CLONE'S COMMITS CARRIED (477 T411, RN-190): each rolling file ([`ROLLS`]) a commit on `tree`'s HEAD that
+// `staging` lacks changed (`staging...HEAD`), standing past the md-size bar, rolled over by its own tool and committed on HEAD in a
+// commit of its own (`git commit -- <file> <parts>`: nothing else staged or changed is taken), as `process_refs` commits the refs -
+// before either clone door's by-ref filing; a file with an uncommitted edit is the session's, left as it stands - and where its
+// carried copy stands past the bar, the filing refused (the inner error), which would file it whole. A line each said. WHY: step 2 rolls only what it commits itself, and `COMMITTED=1` nothing, so a spec-cycle's own commit of a request.md past the
+// bar reached `staging` whole and was first refused at the lane (lane-430: 483's request.md at 22,442 bytes, 2026-12-12; lane-424
+// 477's), a hand split and a lane round each.
 pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
     let range = format!("{}...HEAD", super::super::branches::STAGING);
     let changed = super::must(tree, &["diff", "--name-only", "--no-renames", &range])?;

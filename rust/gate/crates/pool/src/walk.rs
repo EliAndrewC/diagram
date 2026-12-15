@@ -1,41 +1,41 @@
-//! THE POOL WALK (feature 449 T220, rebuilt from `specs/449-rust-codebase/derivations/T219-pipeline.md`, "The algorithm", its `walk:`
-//! step; the derivation's Keep 7: one walk serves every consumer, each folder classified exactly once).
-//!
-//! Each tree's root is listed once, each of its tiers once, each map folder once, and every entry of a map folder is matched once against
-//! the kinds' file names; a folder's kind is then decided from what that matching found, by precedence:
-//!
-//! - a `<map>.spec.json` beside it: a HAMLET (the hamlet driver's spec);
-//! - else a `<map>.compound.json`: a GENERATED COMPOUND (the compound generator's program);
-//! - else a `<map>.svg` in a tier the building types declaration declares: a HAND SHEET;
-//! - else, in the legacy tree, a `<map>.json`: a FROZEN EXHIBIT, listed and never keyed or regenerated (Keep 6);
-//! - else nothing a map is made of: REPORTED, never guessed at.
-//!
-//! No file's contents are read to classify it, no path is stat-ed beyond the listings, and no git index is asked: a hand sheet's svg is
-//! told by precedence (no spec, no program, a declared tier), where asking the index which svg is tracked would cost its 28,194 entries a
-//! run (the derivation's `tracked_lookup`, 0). The one file read is the building types declaration, for its tiers, once a run.
-//!
-//! Each folder's entry names are kept with it, so a consumer asks [`Map::has`] of the listing rather than listing or stat-ing again.
-//!
-//! Research: plumbing - NONE: finds and sorts the pool's map folders by their file names, and decides nothing about a place
+// THE POOL WALK (feature 449 T220, rebuilt from `specs/449-rust-codebase/derivations/T219-pipeline.md`, "The algorithm", its `walk:`
+// step; the derivation's Keep 7: one walk serves every consumer, each folder classified exactly once).
+//
+// Each tree's root is listed once, each of its tiers once, each map folder once, and every entry of a map folder is matched once against
+// the kinds' file names; a folder's kind is then decided from what that matching found, by precedence:
+//
+// - a `<map>.spec.json` beside it: a HAMLET (the hamlet driver's spec);
+// - else a `<map>.compound.json`: a GENERATED COMPOUND (the compound generator's program);
+// - else a `<map>.svg` in a tier the building types declaration declares: a HAND SHEET;
+// - else, in the legacy tree, a `<map>.json`: a FROZEN EXHIBIT, listed and never keyed or regenerated (Keep 6);
+// - else nothing a map is made of: REPORTED, never guessed at.
+//
+// No file's contents are read to classify it, no path is stat-ed beyond the listings, and no git index is asked: a hand sheet's svg is
+// told by precedence (no spec, no program, a declared tier), where asking the index which svg is tracked would cost its 28,194 entries a
+// run (the derivation's `tracked_lookup`, 0). The one file read is the building types declaration, for its tiers, once a run.
+//
+// Each folder's entry names are kept with it, so a consumer asks [`Map::has`] of the listing rather than listing or stat-ing again.
+//
+// Research: plumbing - NONE: finds and sorts the pool's map folders by their file names, and decides nothing about a place
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::counts::Counts;
 
-/// The live pool: its maps are kept current by their engines.
+// The live pool: its maps are kept current by their engines.
 pub const LIVE: &str = "pool";
-/// The frozen exhibits (the GM, 2026-08-16): hand-authored maps awaiting conversion, never regenerated.
+// The frozen exhibits (the GM, 2026-08-16): hand-authored maps awaiting conversion, never regenerated.
 pub const LEGACY: &str = "legacy-hand-authored-pool";
-/// Both trees, the live pool first: the order every consumer meets their maps in.
+// Both trees, the live pool first: the order every consumer meets their maps in.
 pub const TREES: [&str; 2] = [LIVE, LEGACY];
-/// The building types declaration, whose objects' `tier`s are the Mode A tiers a hand sheet is drawn in.
+// The building types declaration, whose objects' `tier`s are the Mode A tiers a hand sheet is drawn in.
 pub const DECLARATION: &str = "l7r/diagram/buildings/types.json";
 
-/// The derivation's block for a parse: 64 bytes.
+// The derivation's block for a parse: 64 bytes.
 const BLOCK: usize = 64;
 
-/// What a map folder is, by the precedence above.
+// What a map folder is, by the precedence above.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
     Hamlet,
@@ -46,19 +46,19 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// A map an engine keeps current: a hamlet, a generated compound or a hand sheet.
+    // A map an engine keeps current: a hamlet, a generated compound or a hand sheet.
     #[must_use]
     pub fn is_live(self) -> bool {
         matches!(self, Self::Hamlet | Self::Compound | Self::HandSheet)
     }
 
-    /// A Mode A sheet: a generated compound or a hand sheet.
+    // A Mode A sheet: a generated compound or a hand sheet.
     #[must_use]
     pub fn is_sheet(self) -> bool {
         matches!(self, Self::Compound | Self::HandSheet)
     }
 
-    /// The kind's one-word tag, as `l7r-gate pool find` and `list` print it.
+    // The kind's one-word tag, as `l7r-gate pool find` and `list` print it.
     #[must_use]
     pub fn tag(self) -> &'static str {
         match self {
@@ -70,7 +70,7 @@ impl Kind {
         }
     }
 
-    /// The kind as the index names it.
+    // The kind as the index names it.
     #[must_use]
     pub fn label(self) -> &'static str {
         match self {
@@ -83,7 +83,7 @@ impl Kind {
     }
 }
 
-/// One map folder, `<tree>/<tier>/<name>/`, with its entries' names (sorted) and its kind.
+// One map folder, `<tree>/<tier>/<name>/`, with its entries' names (sorted) and its kind.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Map {
     pub tree: &'static str,
@@ -95,13 +95,13 @@ pub struct Map {
 }
 
 impl Map {
-    /// The folder's file `<name><suffix>` (`.svg`, `.notes.md`, ...), whether or not it is there.
+    // The folder's file `<name><suffix>` (`.svg`, `.notes.md`, ...), whether or not it is there.
     #[must_use]
     pub fn file(&self, suffix: &str) -> PathBuf {
         self.dir.join(format!("{}{suffix}", self.name))
     }
 
-    /// Whether the folder's listing holds `<name><suffix>`: asked of the walk's listing, with no stat.
+    // Whether the folder's listing holds `<name><suffix>`: asked of the walk's listing, with no stat.
     #[must_use]
     pub fn has(&self, suffix: &str) -> bool {
         self.files
@@ -109,26 +109,26 @@ impl Map {
             .is_ok()
     }
 
-    /// The folder from the tree's root: `<tree>/<tier>/<name>`.
+    // The folder from the tree's root: `<tree>/<tier>/<name>`.
     #[must_use]
     pub fn rel(&self) -> String {
         format!("{}/{}/{}", self.tree, self.tier, self.name)
     }
 }
 
-/// A directory under a tree that is there but could not be listed (a permission refused): reported, and kept with its error's kind so a
-/// consumer that must refuse rather than read a partial pool can.
+// A directory under a tree that is there but could not be listed (a permission refused): reported, and kept with its error's kind so a
+// consumer that must refuse rather than read a partial pool can.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unlisted {
     pub dir: PathBuf,
     pub kind: std::io::ErrorKind,
-    /// The system's error number, 0 where the error carried none.
+    // The system's error number, 0 where the error carried none.
     pub code: i32,
     pub message: String,
 }
 
-/// One walk of both trees: every map folder in the trees' order (the live pool first, then by tier and name), the declared tiers, what
-/// was reported (the unlisted directories among it), and the counted work.
+// One walk of both trees: every map folder in the trees' order (the live pool first, then by tier and name), the declared tiers, what
+// was reported (the unlisted directories among it), and the counted work.
 #[derive(Clone, Debug, Default)]
 pub struct Walk {
     pub maps: Vec<Map>,
@@ -139,20 +139,20 @@ pub struct Walk {
 }
 
 impl Walk {
-    /// The first folder named `name` in the walk's order, of any kind: where a consumer finds a map or sheet by its name.
+    // The first folder named `name` in the walk's order, of any kind: where a consumer finds a map or sheet by its name.
     #[must_use]
     pub fn folder(&self, name: &str) -> Option<&Map> {
         self.maps.iter().find(|m| m.name == name)
     }
 
-    /// The folders of `tree`, in the walk's order.
+    // The folders of `tree`, in the walk's order.
     pub fn in_tree<'a>(&'a self, tree: &'a str) -> impl Iterator<Item = &'a Map> + 'a {
         self.maps.iter().filter(move |m| m.tree == tree)
     }
 }
 
-/// A directory's entries, `(name, is a directory)`, sorted; one listing counted, and each name read from it. A directory that is not
-/// there has none and counts nothing; one there that cannot be listed has none too, and is reported.
+// A directory's entries, `(name, is a directory)`, sorted; one listing counted, and each name read from it. A directory that is not
+// there has none and counts nothing; one there that cannot be listed has none too, and is reported.
 fn list(w: &mut Walk, dir: &Path, tree: &'static str) -> Vec<(String, bool)> {
     let read = match std::fs::read_dir(dir) {
         Ok(read) => read,
@@ -188,8 +188,8 @@ fn list(w: &mut Walk, dir: &Path, tree: &'static str) -> Vec<(String, bool)> {
     out
 }
 
-/// The tiers the building types declaration declares: its file read once and parsed (counted in 64-byte blocks), charged to the live
-/// pool. A declaration that is missing or does not read declares none, and is reported: no svg is then a hand sheet.
+// The tiers the building types declaration declares: its file read once and parsed (counted in 64-byte blocks), charged to the live
+// pool. A declaration that is missing or does not read declares none, and is reported: no svg is then a hand sheet.
 fn declared(root: &Path, counts: &mut Counts, reports: &mut Vec<String>) -> BTreeSet<String> {
     let Ok(text) = std::fs::read_to_string(root.join(DECLARATION)) else {
         reports.push(format!(
@@ -212,7 +212,7 @@ fn declared(root: &Path, counts: &mut Counts, reports: &mut Vec<String>) -> BTre
         .collect()
 }
 
-/// What a map folder's entries showed: each kind's file present.
+// What a map folder's entries showed: each kind's file present.
 #[derive(Default)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -225,7 +225,7 @@ struct Found {
     json: bool,
 }
 
-/// The folder's entries matched once each against the kinds' file names.
+// The folder's entries matched once each against the kinds' file names.
 fn found(name: &str, files: &[String], counts: &mut Counts, tree: &'static str) -> Found {
     let mut f = Found::default();
     for file in files {
@@ -241,7 +241,7 @@ fn found(name: &str, files: &[String], counts: &mut Counts, tree: &'static str) 
     f
 }
 
-/// The folder's kind by the precedence of the module's head.
+// The folder's kind by the precedence of the module's head.
 fn kind_of(f: &Found, declared_tier: bool, tree: &str) -> Kind {
     if f.spec {
         Kind::Hamlet
@@ -256,7 +256,7 @@ fn kind_of(f: &Found, declared_tier: bool, tree: &str) -> Kind {
     }
 }
 
-/// Walk both trees under `root` (the derivation's `walk:` step): each map folder listed once and classified once.
+// Walk both trees under `root` (the derivation's `walk:` step): each map folder listed once and classified once.
 #[must_use]
 pub fn walk(root: &Path) -> Walk {
     let mut w = Walk::default();

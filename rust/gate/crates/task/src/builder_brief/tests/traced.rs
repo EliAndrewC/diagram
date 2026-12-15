@@ -1,21 +1,21 @@
-//! RED FIRST (477 T396; r461, 2026-12-12): a red alone batch of develop's own commits files an integrate repair held under `main`,
-//! and its brief's STOP POINT named `make plan-delta F=main` - refused by the plan steps, which read a feature's plan ("no single
-//! specs/main* directory with a plan.md"). r461's builder put its section into 477's plan by hand, the feature of 477 T389, the one
-//! commit the batch's review read. The brief names that feature and task, the plan steps' own form.
+// RED FIRST (477 T396; r461, 2026-12-12): a red alone batch of develop's own commits files an integrate repair held under `main`,
+// and its brief's STOP POINT named `make plan-delta F=main` - refused by the plan steps, which read a feature's plan ("no single
+// specs/main* directory with a plan.md"). r461's builder put its section into 477's plan by hand, the feature of 477 T389, the one
+// commit the batch's review read. The brief names that feature and task, the plan steps' own form.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, run, words, world};
 
-/// The STOP POINT line of a brief's block.
+// The STOP POINT line of a brief's block.
 fn stop(out: &str) -> &str {
     out.lines()
         .find(|l| l.starts_with("STOP POINT ("))
         .unwrap_or_default()
 }
 
-/// r461's shape over the fixture: develop's own commit `subject` touching `path`, an alone batch over it whose review read it, red
-/// on `unit`, and the repair entry it filed under `main`; the brief asked by `REPAIR=r1` alone, at review-tier `builder`.
+// r461's shape over the fixture: develop's own commit `subject` touching `path`, an alone batch over it whose review read it, red
+// on `unit`, and the repair entry it filed under `main`; the brief asked by `REPAIR=r1` alone, at review-tier `builder`.
 fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String) {
     let (dir, root) = world(tag);
     put(

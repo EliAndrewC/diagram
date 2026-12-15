@@ -1,5 +1,5 @@
 // GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test, moved from tests.rs to keep it under the file-scale bar
-//! THE LANE HOLD AT THE PROMPT (461 T152, 468 T107): its own file beside `layout.rs`, so `tests.rs` stays under the file-scale bar.
+// THE LANE HOLD AT THE PROMPT (461 T152, 468 T107): its own file beside `layout.rs`, so `tests.rs` stays under the file-scale bar.
 
 use serde_json::json;
 
@@ -7,10 +7,10 @@ use super::World;
 
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation: RED FIRST, a standing hold on the lane named at the prompt
 // GUARD_EDIT_OK: feature 468 T107 - RED FIRST: the hold named once until it changes (was at every prompt)
-/// RED FIRST (461 T152, 468 T107): while `make lane-hold` stands over the clone's lane, the coordinator's next prompt names it in one
-/// line - its age, holder and reason, the hand-ins waiting under it and the release command - after the lane's unread lines and
-/// before the only-session return, and later prompts say nothing of it until another hold stands or it is released and placed
-/// again; a subagent's prompt, and a lane with no hold, say nothing of it.
+// RED FIRST (461 T152, 468 T107): while `make lane-hold` stands over the clone's lane, the coordinator's next prompt names it in one
+// line - its age, holder and reason, the hand-ins waiting under it and the release command - after the lane's unread lines and
+// before the only-session return, and later prompts say nothing of it until another hold stands or it is released and placed
+// again; a subagent's prompt, and a lane with no hold, say nothing of it.
 #[test]
 fn a_standing_hold_on_the_lane_is_named_once_until_it_changes() {
     let w = World::new("lane-hold");

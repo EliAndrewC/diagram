@@ -1,33 +1,33 @@
-//! A BUILDER'S FILTERED TEST RUN (feature 451 T435, measured by T342: `docs/records/measurements/2026-11-27/test-selection/results.md`).
-//! `make rust-test CRATE=<dir> ONLY="<filter> ..."` is `l7r-gate rust test --crate <dir> --only "<filter> ..."`: the words go to
-//! every test binary of the crate (and its doctest pass), after cargo's `--`, as libtest's name filters - `land::carry` runs the
-//! tests whose path holds it. While a builder iterates it runs the tests its change reaches: the land crate's `land::carry` is 39 of
-//! its 155 tests, 0.54 to 0.92 s of wall against 1.68 to 9.16 s whole, measured 2026-11-27 (the record's section 3).
-//!
-//! A FILTERED RUN IS NO CRATE'S GREEN: it keeps no result (`answer` skips `keep_green`, so neither the run's key nor the test
-//! binary's passed line is written), so the run after it - a `make builder-checks`, a `make rust-test` without `ONLY=`, a
-//! `test-counters` sharing the binary - still runs the whole crate and never reads "unchanged - its last green result stands" from
-//! it. It may READ one: where the whole crate's green stands on this code, its filtered part passed too, and nothing runs. Its
-//! `test` Phase line carries `"only"`, the words, so a reader can tell a part from the crate's run. `make builder-checks` stays the
-//! whole crate at a builder's end (T342's DECISION; `scripts/container/builder-brief.md`).
-//!
-//! Only `test` takes it: `test-counters`, `cover` and the rest keep results a part would stand in for, and `test-times` times each
-//! test alone already. A word starting with `-` is refused (libtest would read it as its own flag), and a filter that runs no test
-//! of a crate is that crate's failure, so a mistyped module is not read as a pass. So a filter names its crate: with no `--crate`
-//! every crate the filter misses would fail, and the line is refused with the command to run (`uncrated`).
+// A BUILDER'S FILTERED TEST RUN (feature 451 T435, measured by T342: `docs/records/measurements/2026-11-27/test-selection/results.md`).
+// `make rust-test CRATE=<dir> ONLY="<filter> ..."` is `l7r-gate rust test --crate <dir> --only "<filter> ..."`: the words go to
+// every test binary of the crate (and its doctest pass), after cargo's `--`, as libtest's name filters - `land::carry` runs the
+// tests whose path holds it. While a builder iterates it runs the tests its change reaches: the land crate's `land::carry` is 39 of
+// its 155 tests, 0.54 to 0.92 s of wall against 1.68 to 9.16 s whole, measured 2026-11-27 (the record's section 3).
+//
+// A FILTERED RUN IS NO CRATE'S GREEN: it keeps no result (`answer` skips `keep_green`, so neither the run's key nor the test
+// binary's passed line is written), so the run after it - a `make builder-checks`, a `make rust-test` without `ONLY=`, a
+// `test-counters` sharing the binary - still runs the whole crate and never reads "unchanged - its last green result stands" from
+// it. It may READ one: where the whole crate's green stands on this code, its filtered part passed too, and nothing runs. Its
+// `test` Phase line carries `"only"`, the words, so a reader can tell a part from the crate's run. `make builder-checks` stays the
+// whole crate at a builder's end (T342's DECISION; `scripts/container/builder-brief.md`).
+//
+// Only `test` takes it: `test-counters`, `cover` and the rest keep results a part would stand in for, and `test-times` times each
+// test alone already. A word starting with `-` is refused (libtest would read it as its own flag), and a filter that runs no test
+// of a crate is that crate's failure, so a mistyped module is not read as a pass. So a filter names its crate: with no `--crate`
+// every crate the filter misses would fail, and the line is refused with the command to run (`uncrated`).
 
 use super::{Ran, World};
 
-/// The command-line flag; its value is the filter words, split on white space.
+// The command-line flag; its value is the filter words, split on white space.
 pub(super) const FLAG: &str = "--only";
 
-/// The filter words of one `--only` value: none where it is empty or a word would be a libtest flag.
+// The filter words of one `--only` value: none where it is empty or a word would be a libtest flag.
 pub(super) fn words(value: &str) -> Option<Vec<String>> {
     let words: Vec<String> = value.split_whitespace().map(str::to_owned).collect();
     (!words.is_empty() && !words.iter().any(|w| w.starts_with('-'))).then_some(words)
 }
 
-/// Every filter word the arguments name (`parse` has refused a malformed one).
+// Every filter word the arguments name (`parse` has refused a malformed one).
 pub(super) fn of(args: &[String]) -> Vec<String> {
     args.windows(2)
         .filter(|w| w[0] == FLAG)
@@ -36,7 +36,7 @@ pub(super) fn of(args: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// The tests a run's output says ran (passed, failed or ignored) and filtered out, over every binary's `test result:` line.
+// The tests a run's output says ran (passed, failed or ignored) and filtered out, over every binary's `test result:` line.
 fn tally(stdout: &str) -> (u64, u64) {
     let (mut ran, mut out) = (0, 0);
     for line in stdout.lines().filter(|l| l.starts_with("test result:")) {
@@ -52,8 +52,8 @@ fn tally(stdout: &str) -> (u64, u64) {
     (ran, out)
 }
 
-/// A green filtered run's crate judged (its caller passes no red one): its line said, and one that ran none of its tests made its
-/// crate's failure.
+// A green filtered run's crate judged (its caller passes no red one): its line said, and one that ran none of its tests made its
+// crate's failure.
 pub(super) fn judge(world: &World, shown: &str, done: &mut Ran, stdout: &mut String) {
     match summary(world, shown, &done.stdout) {
         Ok(line) => stdout.push_str(&line),
@@ -61,7 +61,7 @@ pub(super) fn judge(world: &World, shown: &str, done: &mut Ran, stdout: &mut Str
     }
 }
 
-/// A green filtered run's line for a crate, or, where the filter ran none of its tests, the failure that says so.
+// A green filtered run's line for a crate, or, where the filter ran none of its tests, the failure that says so.
 fn summary(world: &World, shown: &str, stdout: &str) -> Result<String, String> {
     let filter = world.only.join(" ");
     match tally(stdout) {
@@ -74,7 +74,7 @@ fn summary(world: &World, shown: &str, stdout: &str) -> Result<String, String> {
     }
 }
 
-/// The run's last line where it was filtered: that a part of each crate ran and none is kept; nothing for a whole run.
+// The run's last line where it was filtered: that a part of each crate ran and none is kept; nothing for a whole run.
 pub(super) fn noted(world: &World) -> String {
     if world.only.is_empty() {
         return String::new();
@@ -85,8 +85,8 @@ pub(super) fn noted(world: &World) -> String {
     )
 }
 
-/// A `test` line's filter with no `--crate`: refused, with the command to run (451 T435's closing half) - every crate the filter
-/// misses would turn red by the zero-match rule above, so a crate-wide filter can only fail; `None` where a crate is named.
+// A `test` line's filter with no `--crate`: refused, with the command to run (451 T435's closing half) - every crate the filter
+// misses would turn red by the zero-match rule above, so a crate-wide filter can only fail; `None` where a crate is named.
 pub(super) fn uncrated(args: &[String]) -> Option<String> {
     let filter = of(args).join(" ");
     (args.first().map(String::as_str) == Some("test")

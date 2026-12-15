@@ -1,11 +1,11 @@
-//! A CHANGE ASKED EJECTED BY HAND (477 T146; lane-292, 2026-12-07): a snapshot batch stopped open on a first-pass row naming no
-//! change of it, and the round arbiter's ruling to eject one change, which no command carried out (the batch was ended and formed
-//! again in its place, 13 minutes by hand). `make lane-eject` asks it; the runner's next run of the batch ejects it by a revert on
-//! `staging` and the candidate, filed as the ruling's repair, and lands the rest.
+// A CHANGE ASKED EJECTED BY HAND (477 T146; lane-292, 2026-12-07): a snapshot batch stopped open on a first-pass row naming no
+// change of it, and the round arbiter's ruling to eject one change, which no command carried out (the batch was ended and formed
+// again in its place, 13 minutes by hand). `make lane-eject` asks it; the runner's next run of the batch ejects it by a revert on
+// `staging` and the candidate, filed as the ruling's repair, and lands the rest.
 
 use super::*;
 
-/// lane-292's record-gate row: it names no change of the batch and no file, so the runner stops with the batch open.
+// lane-292's record-gate row: it names no change of the batch and no file, so the runner stops with the batch open.
 const ROW: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed | translation-check:0018#wuhurec-wanchun-5
 ";

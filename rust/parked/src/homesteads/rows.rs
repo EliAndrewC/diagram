@@ -1,19 +1,19 @@
-//! The row village's streets (feature 444 T30, `rows.py`): a linear hamlet's farms stand in rows along their streets, never in ranks
-//! behind a row. This module is the plane geometry of it - the first street (`best_row_line`, `street_on`), the streets set out
-//! parallel to it (`parallel`), the frame centers along a street (`row_seats`), a far-row farm's holding (`holding_quad`,
-//! `holding_clear`) and the tests a seat's frame meets (`door_clear`, `frame_refused`); `row_seat.rs` seats the farms on it.
-//!
-//! Research:
-//!     row geometry - NONE: lines, offsets, clipping and seat arithmetic; the units that decide carry their own claims
-//!     line form - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: a street laid first straight, the dry edge curving with the field's margin
-//!     farm spacing - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: one frame apart (its longer side), or the lot's frontage where narrower
-//!     one side or both - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: the far side only, or both sides of the street
-//!     seat order - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); from the line's middle outward, alternating ends
-//!     next street beside, never behind - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: each further street past the far row's holdings and a lane's room
-//!     further streets parallel - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: each next street a true parallel of the first
-//!     the parallel traced - NONE: the raw offset (each segment set out, a round join at each vertex) sampled every 2 ft and every sample nearer the line than the offset dropped, in place of shapely's `offset_curve` (a departure: GEOS splits a near-collinear offset into parts and Python kept the longest, 8 ft short of the line at each offset; ours is the whole curve)
-//!     where the street runs - research/questions/0033-row-villages-resson.drawing.html: the stretch within a row's length of the seat that holds the most farms
-//!     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N3, 2026-10-25) - 8 (street sampled every 8 ft), 16 (candidate lines sampled)
+// The row village's streets (feature 444 T30, `rows.py`): a linear hamlet's farms stand in rows along their streets, never in ranks
+// behind a row. This module is the plane geometry of it - the first street (`best_row_line`, `street_on`), the streets set out
+// parallel to it (`parallel`), the frame centers along a street (`row_seats`), a far-row farm's holding (`holding_quad`,
+// `holding_clear`) and the tests a seat's frame meets (`door_clear`, `frame_refused`); `row_seat.rs` seats the farms on it.
+//
+// Research:
+//     row geometry - NONE: lines, offsets, clipping and seat arithmetic; the units that decide carry their own claims
+//     line form - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: a street laid first straight, the dry edge curving with the field's margin
+//     farm spacing - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: one frame apart (its longer side), or the lot's frontage where narrower
+//     one side or both - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: the far side only, or both sides of the street
+//     seat order - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); from the line's middle outward, alternating ends
+//     next street beside, never behind - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: each further street past the far row's holdings and a lane's room
+//     further streets parallel - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: each next street a true parallel of the first
+//     the parallel traced - NONE: the raw offset (each segment set out, a round join at each vertex) sampled every 2 ft and every sample nearer the line than the offset dropped, in place of shapely's `offset_curve` (a departure: GEOS splits a near-collinear offset into parts and Python kept the longest, 8 ft short of the line at each offset; ours is the whole curve)
+//     where the street runs - research/questions/0033-row-villages-resson.drawing.html: the stretch within a row's length of the seat that holds the most farms
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N3, 2026-10-25) - 8 (street sampled every 8 ft), 16 (candidate lines sampled)
 
 #![expect(
     clippy::cast_possible_truncation,
@@ -34,74 +34,74 @@ use crate::seat::exit::seg_seg;
 use crate::seat::index::area;
 use crate::ways::track::in_poly;
 
-/// How far a row's street runs off its field's margin: the lane's room less the tread's half - a map drawing convention.
-///
-/// Research:
-///     street off the field - research/questions/0081-village-lanes.drawing.html: 24 ft, the lane's room (homesteads/715) less the tread's half
+// How far a row's street runs off its field's margin: the lane's room less the tread's half - a map drawing convention.
+//
+// Research:
+//     street off the field - research/questions/0081-village-lanes.drawing.html: 24 ft, the lane's room (homesteads/715) less the tread's half
 pub const FIELD_KEEP_FT: f64 = 24.0;
 
-/// Half a street's tread, and the pad its reserved tread is grown by while its farms are seated.
-///
-/// Research:
-///     street tread - research/questions/0081-village-lanes.drawing.html: a 6 ft street; 0.5 ft pad (NONE: a tolerance)
+// Half a street's tread, and the pad its reserved tread is grown by while its farms are seated.
+//
+// Research:
+//     street tread - research/questions/0081-village-lanes.drawing.html: a 6 ft street; 0.5 ft pad (NONE: a tolerance)
 pub const STREET_HALF_FT: (f64, f64) = (3.0, 0.5);
 
-/// The widest lot a row farm stands on along its street (Santome's 240 ft lots).
-///
-/// Research:
-///     farms one frame apart, never more than 240 ft - research/questions/0033-row-villages-resson.drawing.html: the row steps one frame, never past Santome's 240 ft lots
+// The widest lot a row farm stands on along its street (Santome's 240 ft lots).
+//
+// Research:
+//     farms one frame apart, never more than 240 ft - research/questions/0033-row-villages-resson.drawing.html: the row steps one frame, never past Santome's 240 ft lots
 pub const ROW_FRONTAGE_MAX_FT: f64 = 240.0;
 
-/// The most parallel streets a row village grows.
-///
-/// Research:
-///     most streets - research/questions/0033-row-villages-resson.drawing.html: six parallel streets at most
+// The most parallel streets a row village grows.
+//
+// Research:
+//     most streets - research/questions/0033-row-villages-resson.drawing.html: six parallel streets at most
 pub const MAX_STREETS: usize = 6;
 
-/// A far-row farm's holding behind its lot, in lots: a street laid first, and the dry edge.
-///
-/// Research:
-///     far-row dry-field share - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: a fixed depth behind the lot, 3 lots on a street laid first and 1 on the dry edge
+// A far-row farm's holding behind its lot, in lots: a street laid first, and the dry edge.
+//
+// Research:
+//     far-row dry-field share - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: a fixed depth behind the lot, 3 lots on a street laid first and 1 on the dry edge
 pub const HOLDING_DEPTH_FRAMES: (f64, f64) = (3.0, 1.0);
 
-/// How far past the yard's front edge the door `door_clear` tests stands (`DOOR_STEP_FT`, 8 ft, and 4 ft), and the room it needs
-/// off the hard ground.
-///
-/// Research:
-///     door point past the yard's front - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 12 ft past the yard's front edge
-///     door room - NONE: 16 ft, a routing tolerance a way needs to start
+// How far past the yard's front edge the door `door_clear` tests stands (`DOOR_STEP_FT`, 8 ft, and 4 ft), and the room it needs
+// off the hard ground.
+//
+// Research:
+//     door point past the yard's front - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 12 ft past the yard's front edge
+//     door room - NONE: 16 ft, a routing tolerance a way needs to start
 pub const DOOR_FT: (f64, f64) = (8.0 + 4.0, 16.0);
 
-/// The radius a further street is rounded at on the inside of a corner: twice the radius at which one 40 ft step of the lane law's
-/// bend run turns a 50 degree kink - about 92 ft.
-///
-/// Research:
-///     street bend radius - CONVENTION: about 92 ft, from the lane law's bend figures
+// The radius a further street is rounded at on the inside of a corner: twice the radius at which one 40 ft step of the lane law's
+// bend run turns a 50 degree kink - about 92 ft.
+//
+// Research:
+//     street bend radius - CONVENTION: about 92 ft, from the lane law's bend figures
 #[must_use]
 pub fn street_bend_radius_ft() -> f64 {
     2.0 * 40.0 / 50.0_f64.to_radians()
 }
 
-/// The street's sampling, the parallel's tracing step, and the probe that orients a normal (feet).
-///
-/// Research:
-///     its search steps and tolerances - NONE: an 8 ft street sample, a 2 ft tracing step, a 5 ft probe
+// The street's sampling, the parallel's tracing step, and the probe that orients a normal (feet).
+//
+// Research:
+//     its search steps and tolerances - NONE: an 8 ft street sample, a 2 ft tracing step, a 5 ft probe
 const STEP_FT: (f64, f64, f64) = (8.0, 2.0, 5.0);
 
-/// A street: its samples, each a point and the outward normal there.
+// A street: its samples, each a point and the outward normal there.
 pub type Line = Vec<(Pt, Pt)>;
 
-/// The two line forms: a street laid first, straight, or the dry edge, curving with the ground.
+// The two line forms: a street laid first, straight, or the dry edge, curving with the ground.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Form {
-    /// Straight, fitted to the ground's edge.
+    // Straight, fitted to the ground's edge.
     Street,
-    /// The ground's edge itself.
+    // The ground's edge itself.
     Edge,
 }
 
-/// The exterior of the part of the hard ground grown by `d` nearest `anchor`, clockwise as shapely gives a buffer's; None where
-/// there is no hard ground.
+// The exterior of the part of the hard ground grown by `d` nearest `anchor`, clockwise as shapely gives a buffer's; None where
+// there is no hard ground.
 #[must_use]
 pub fn ring_near(hard: &Hard, anchor: Pt, d: f64, tests: &mut Counts) -> Option<Vec<Pt>> {
     let rings = hard.grown_rings(d, tests);
@@ -118,7 +118,7 @@ pub fn ring_near(hard: &Hard, anchor: Pt, d: f64, tests: &mut Counts) -> Option<
     Some(ring)
 }
 
-/// The unit normal to tangent `t` at `p` that points away from the hard ground.
+// The unit normal to tangent `t` at `p` that points away from the hard ground.
 fn normal_away(hard: &Hard, p: Pt, t: Pt, tests: &mut Counts) -> Pt {
     let n1 = (-t.1, t.0);
     let k = STEP_FT.2;
@@ -131,7 +131,7 @@ fn normal_away(hard: &Hard, p: Pt, t: Pt, tests: &mut Counts) -> Pt {
     }
 }
 
-/// `n` points `length` long along `ring`, centered on arc length `s0`.
+// `n` points `length` long along `ring`, centered on arc length `s0`.
 fn arc_of(ring: &[Pt], s0: f64, length: f64) -> Vec<Pt> {
     let n = 2.max((length / STEP_FT.0) as usize + 1);
     (0..n)
@@ -139,10 +139,10 @@ fn arc_of(ring: &[Pt], s0: f64, length: f64) -> Vec<Pt> {
         .collect()
 }
 
-/// The street on `ring` (the hard ground's edge grown by the street's offset) as samples every 8 ft, `length` long, centered on the
-/// point of it nearest `anchor`. The dry EDGE follows the ring; a STREET laid first is the line fitted to the same stretch (its
-/// principal axis), set out until the whole stretch lies behind it. `slack` lengthens the line at both ends without changing the
-/// stretch it is fitted to.
+// The street on `ring` (the hard ground's edge grown by the street's offset) as samples every 8 ft, `length` long, centered on the
+// point of it nearest `anchor`. The dry EDGE follows the ring; a STREET laid first is the line fitted to the same stretch (its
+// principal axis), set out until the whole stretch lies behind it. `slack` lengthens the line at both ends without changing the
+// stretch it is fitted to.
 #[must_use]
 pub fn street_on(
     ring: &[Pt],
@@ -205,18 +205,18 @@ pub fn street_on(
         .collect()
 }
 
-/// How far an axis-aligned frame (`cx, cy, w, h`) reaches along a unit `direction`, end to end.
+// How far an axis-aligned frame (`cx, cy, w, h`) reaches along a unit `direction`, end to end.
 #[must_use]
 pub fn frame_extent(frame: Rect, direction: Pt) -> f64 {
     direction.0.abs() * frame.2 + direction.1.abs() * frame.3
 }
 
-/// How far apart a street's farms stand: the frame's reach along the street, the most over every turn of the line (an axis-aligned
-/// frame reaches farther along a diagonal street than its longer side, `(w + h) / sqrt 2` at 45 degrees) - its longer side where
-/// the line has no length.
-///
-/// Research:
-///     farms one frame apart - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: one frame apart, a grove farm's own ground, grove and lane room, a physical necessity since a grove farm cannot stand on a narrower lot: stepped at the frame's longer side capped at the 240 ft frontage, every other farm on a diagonal street or a frame past 240 ft lapped its neighbor and was refused (the Rust stage gate, seeds 406155 and 406169), so the 240 ft bounds the holding's width and the step is the frame's reach
+// How far apart a street's farms stand: the frame's reach along the street, the most over every turn of the line (an axis-aligned
+// frame reaches farther along a diagonal street than its longer side, `(w + h) / sqrt 2` at 45 degrees) - its longer side where
+// the line has no length.
+//
+// Research:
+//     farms one frame apart - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: one frame apart, a grove farm's own ground, grove and lane room, a physical necessity since a grove farm cannot stand on a narrower lot: stepped at the frame's longer side capped at the 240 ft frontage, every other farm on a diagonal street or a frame past 240 ft lapped its neighbor and was refused (the Rust stage gate, seeds 406155 and 406169), so the 240 ft bounds the holding's width and the step is the frame's reach
 #[must_use]
 pub fn row_step(line: &[(Pt, Pt)], frame: Rect) -> f64 {
     line.windows(2)
@@ -232,12 +232,12 @@ pub fn row_step(line: &[(Pt, Pt)], frame: Rect) -> f64 {
         .unwrap_or_else(|| frame.2.max(frame.3))
 }
 
-/// A row seat: its frame's center, its side of the street (+1 the far side, away from the field, -1 the near), the street's
-/// tangent and its outward normal there.
+// A row seat: its frame's center, its side of the street (+1 the far side, away from the field, -1 the near), the street's
+// tangent and its outward normal there.
 pub type Seat = (Pt, i32, Pt, Pt);
 
-/// The frame centers along one street, `pitch` apart (the frame's longer side where it is unbounded), from the middle outward
-/// alternating the two ends; each on the far side and, for `both`, the near side too, `gap` off the centerline.
+// The frame centers along one street, `pitch` apart (the frame's longer side where it is unbounded), from the middle outward
+// alternating the two ends; each on the far side and, for `both`, the near side too, `gap` off the centerline.
 #[must_use]
 pub fn row_seats(line: &[(Pt, Pt)], frame: Rect, both: bool, gap: f64, pitch: f64) -> Vec<Seat> {
     if line.len() < 2 {
@@ -284,8 +284,8 @@ pub fn row_seats(line: &[(Pt, Pt)], frame: Rect, both: bool, gap: f64, pitch: f6
     out
 }
 
-/// Each street's offset from the field's margin: the first `keep` out for one side, or past a near row for `both`; each next past
-/// the last street's far row, its holdings (`holding` deep, `both` only) and a lane's room.
+// Each street's offset from the field's margin: the first `keep` out for one side, or past a near row for `both`; each next past
+// the last street's far row, its holdings (`holding` deep, `both` only) and a lane's room.
 #[must_use]
 pub fn row_offsets(
     frame_depth: f64,
@@ -304,7 +304,7 @@ pub fn row_offsets(
     (0..streets).map(|i| first + i as f64 * per).collect()
 }
 
-/// A holding's rectangle, `along` wide on the tangent `t` and `depth` deep on the normal `n`, about `center`.
+// A holding's rectangle, `along` wide on the tangent `t` and `depth` deep on the normal `n`, about `center`.
 #[must_use]
 pub fn holding_quad(center: Pt, t: Pt, n: Pt, along: f64, depth: f64) -> Vec<Pt> {
     let (ax, ay) = (t.0 * along / 2.0, t.1 * along / 2.0);
@@ -318,7 +318,7 @@ pub fn holding_quad(center: Pt, t: Pt, n: Pt, along: f64, depth: f64) -> Vec<Pt>
     ]
 }
 
-/// A convex polygon clipped to the box `(x0, y0, x1, y1)` (Sutherland-Hodgman).
+// A convex polygon clipped to the box `(x0, y0, x1, y1)` (Sutherland-Hodgman).
 #[must_use]
 pub fn clip_to(poly: &[Pt], b: (f64, f64, f64, f64)) -> Vec<Pt> {
     let edges: [(usize, f64, bool); 4] = [
@@ -347,7 +347,7 @@ pub fn clip_to(poly: &[Pt], b: (f64, f64, f64, f64)) -> Vec<Pt> {
     out
 }
 
-/// Do two polygons meet - touch or overlap?
+// Do two polygons meet - touch or overlap?
 #[must_use]
 pub fn polys_meet(a: &[Pt], b: &[Pt], tests: &mut Counts) -> bool {
     tests.add("seg_test@polys_meet", (a.len() * b.len()) as u64);
@@ -359,11 +359,11 @@ pub fn polys_meet(a: &[Pt], b: &[Pt], tests: &mut Counts) -> bool {
         })
 }
 
-/// The holding clipped to the sheet's `bounds`, or None where it meets the hard ground or any reserved box, or where less than a
-/// quarter of it is on the sheet.
-///
-/// Research:
-///     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 0.25 (holding drawn only if a quarter of it is on the sheet)
+// The holding clipped to the sheet's `bounds`, or None where it meets the hard ground or any reserved box, or where less than a
+// quarter of it is on the sheet.
+//
+// Research:
+//     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 0.25 (holding drawn only if a quarter of it is on the sheet)
 #[must_use]
 pub fn holding_clear(
     quad: &[Pt],
@@ -382,8 +382,8 @@ pub fn holding_clear(
     .then_some(clipped)
 }
 
-/// Is a frame's front door - the middle of its `front` edge, less its lane `pad`, `DOOR_FT.0` out - at least `room` off the hard
-/// ground?
+// Is a frame's front door - the middle of its `front` edge, less its lane `pad`, `DOOR_FT.0` out - at least `room` off the hard
+// ground?
 #[must_use]
 pub fn door_clear(
     frame: Rect,
@@ -402,8 +402,8 @@ pub fn door_clear(
     ) >= room
 }
 
-/// Is a row seat's frame refused: its door has no room, it reaches across any of the row's streets, or it stands on a holding
-/// already reserved?
+// Is a row seat's frame refused: its door has no room, it reaches across any of the row's streets, or it stands on a holding
+// already reserved?
 #[must_use]
 pub fn frame_refused(
     frame: Rect,
@@ -427,7 +427,7 @@ pub fn frame_refused(
     }) || holdings.iter().any(|q| polys_meet(&fb, q, tests))
 }
 
-/// The longest run of consecutive `line` samples inside `bounds` (x0, y0, x1, y1); empty where none is.
+// The longest run of consecutive `line` samples inside `bounds` (x0, y0, x1, y1); empty where none is.
 #[must_use]
 pub fn inside_the_sheet(line: &[(Pt, Pt)], bounds: (f64, f64, f64, f64)) -> Line {
     let (mut best, mut run): (&[(Pt, Pt)], usize) = (&[], 0);
@@ -444,19 +444,19 @@ pub fn inside_the_sheet(line: &[(Pt, Pt)], bounds: (f64, f64, f64, f64)) -> Line
     best.to_vec()
 }
 
-/// The most segments a simplified line is asked whole, sample by sample, rather than through its cells.
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: a cost crossover, one 64 ft cell's worth of the 2 ft samples
+// The most segments a simplified line is asked whole, sample by sample, rather than through its cells.
+//
+// Research:
+//     its salts, guards and sentinels - NONE: a cost crossover, one 64 ft cell's worth of the 2 ft samples
 const FEW_SEGMENTS: usize = 32;
 
-/// How near a line set out keeps to the line it is set out from, its vertices dropped within it (feet).
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: a drawing grain, half the 4 ft grid an edge is traced on (its own error)
+// How near a line set out keeps to the line it is set out from, its vertices dropped within it (feet).
+//
+// Research:
+//     its salts, guards and sentinels - NONE: a drawing grain, half the 4 ft grid an edge is traced on (its own error)
 const SET_OUT_TOL_FT: f64 = 2.0;
 
-/// `pts` with every vertex dropped that lies within `tol` of the chord the kept ones span (Douglas-Peucker), its ends kept.
+// `pts` with every vertex dropped that lies within `tol` of the chord the kept ones span (Douglas-Peucker), its ends kept.
 fn simplified(pts: &[Pt], tol: f64, tests: &mut Counts) -> Vec<Pt> {
     if pts.len() < 3 {
         return pts.to_vec();
@@ -478,9 +478,9 @@ fn simplified(pts: &[Pt], tol: f64, tests: &mut Counts) -> Vec<Pt> {
     pts.iter().zip(keep).filter(|p| p.1).map(|p| *p.0).collect()
 }
 
-/// `pts` set out `d` on its left (`d` < 0 its right) as a true parallel curve, rounded at the joins: the raw offset - each segment
-/// set out, a round join round each vertex - sampled every `STEP_FT.1`, every sample nearer the line than `d` dropped (the inside
-/// of a bend, where the raw offset loops), the runs either side of a dropped loop joined, the longest run kept.
+// `pts` set out `d` on its left (`d` < 0 its right) as a true parallel curve, rounded at the joins: the raw offset - each segment
+// set out, a round join round each vertex - sampled every `STEP_FT.1`, every sample nearer the line than `d` dropped (the inside
+// of a bend, where the raw offset loops), the runs either side of a dropped loop joined, the longest run kept.
 pub(crate) fn offset_curve(pts: &[Pt], d: f64, tests: &mut Counts) -> Vec<Pt> {
     let segs: Vec<(Pt, Pt)> = pts
         .windows(2)
@@ -576,14 +576,14 @@ pub(crate) fn offset_curve(pts: &[Pt], d: f64, tests: &mut Counts) -> Vec<Pt> {
         .unwrap_or_default()
 }
 
-/// An open polyline's length.
+// An open polyline's length.
 fn poly_len(pts: &[Pt]) -> f64 {
     pts.windows(2).map(|w| dist(w[0], w[1])).sum()
 }
 
-/// `line` set out `d` on its outward side (the next street of a row village), as a true parallel curve rounded on the inside of a
-/// corner at `radius` (set out `d + radius`, then back `radius`: a closing), resampled at the line's own spacing, each sample's
-/// normal square to the new street's own tangent on the first street's outward side.
+// `line` set out `d` on its outward side (the next street of a row village), as a true parallel curve rounded on the inside of a
+// corner at `radius` (set out `d + radius`, then back `radius`: a closing), resampled at the line's own spacing, each sample's
+// normal square to the new street's own tangent on the first street's outward side.
 #[must_use]
 pub fn parallel(line: &[(Pt, Pt)], d: f64, radius: f64, tests: &mut Counts) -> Line {
     if line.len() < 2 || d == 0.0 {
@@ -650,7 +650,7 @@ pub fn parallel(line: &[(Pt, Pt)], d: f64, radius: f64, tests: &mut Counts) -> L
         .collect()
 }
 
-/// The point at arc length `s` along an open polyline (clamped to its ends).
+// The point at arc length `s` along an open polyline (clamped to its ends).
 fn along(pts: &[Pt], s: f64) -> Pt {
     let mut s = s.max(0.0);
     for w in pts.windows(2) {
@@ -666,23 +666,23 @@ fn along(pts: &[Pt], s: f64) -> Pt {
     pts[pts.len() - 1]
 }
 
-/// What a row seat's frame is judged by: the frame itself (its offset from the house, its size), whether both sides of the street
-/// are seated, the frame's gap off the street, the sheet's bounds, and the front face, its lane pad and the door's room.
+// What a row seat's frame is judged by: the frame itself (its offset from the house, its size), whether both sides of the street
+// are seated, the frame's gap off the street, the sheet's bounds, and the front face, its lane pad and the door's room.
 #[derive(Clone, Copy, Debug)]
 pub struct Frames {
-    /// The frame (its center's offset from the house, its width and height).
+    // The frame (its center's offset from the house, its width and height).
     pub frame: Rect,
-    /// Both sides of the street?
+    // Both sides of the street?
     pub both: bool,
-    /// The frame's gap off the street's centerline.
+    // The frame's gap off the street's centerline.
     pub gap: f64,
-    /// The sheet's bounds a frame stays inside.
+    // The sheet's bounds a frame stays inside.
     pub bounds: (f64, f64, f64, f64),
-    /// The front face (a page direction), its lane pad and the door's room.
+    // The front face (a page direction), its lane pad and the door's room.
     pub door: (Pt, f64, f64),
 }
 
-/// How many of a line's row seats hold a frame clear of the hard ground, inside the bounds, with room at its door.
+// How many of a line's row seats hold a frame clear of the hard ground, inside the bounds, with room at its door.
 #[must_use]
 pub fn clear_frames(line: &[(Pt, Pt)], fr: &Frames, hard: &Hard, tests: &mut Counts) -> usize {
     let (w, h) = (fr.frame.2, fr.frame.3);
@@ -702,16 +702,16 @@ pub fn clear_frames(line: &[(Pt, Pt)], fr: &Frames, hard: &Hard, tests: &mut Cou
         .count()
 }
 
-/// How many farms a row whose first street is the line given holds, its further streets with it.
+// How many farms a row whose first street is the line given holds, its further streets with it.
 pub type Capacity<'a> = dyn Fn(&[(Pt, Pt)], &mut Counts) -> usize + 'a;
 
-/// The first street of a row village: of the lines centered on the planned seat's point of the hard ground's edge grown by
-/// `offset` and on 16 points of that edge within a row's `length` either way of it, the one whose whole row - this street and the
-/// streets `capacity` sets out beside it, each on the sheet - holds the most farms, then the one holding the most clear frames
-/// itself, the nearest the seat among equals. Empty where there is no hard ground.
-///
-/// Research:
-///     where the street runs - research/questions/0033-row-villages-resson.drawing.html: the stretch within a row's length of the seat that holds the most farms - the whole row's farms, its further streets with it: ranked by its first street alone, a row against the sheet's edge set its further streets off the sheet and seated 8 of 13 (the Rust stage gate, seed 406155)
+// The first street of a row village: of the lines centered on the planned seat's point of the hard ground's edge grown by
+// `offset` and on 16 points of that edge within a row's `length` either way of it, the one whose whole row - this street and the
+// streets `capacity` sets out beside it, each on the sheet - holds the most farms, then the one holding the most clear frames
+// itself, the nearest the seat among equals. Empty where there is no hard ground.
+//
+// Research:
+//     where the street runs - research/questions/0033-row-villages-resson.drawing.html: the stretch within a row's length of the seat that holds the most farms - the whole row's farms, its further streets with it: ranked by its first street alone, a row against the sheet's edge set its further streets off the sheet and seated 8 of 13 (the Rust stage gate, seed 406155)
 #[must_use]
 pub fn best_row_line(
     hard: &Hard,
@@ -734,10 +734,10 @@ pub fn best_row_line(
     .0
 }
 
-/// The first street ranked two ways over the same candidates: by its whole row's farms (`best_row_line`), and by its own clear
-/// frames alone, the nearest the seat among equals (`rows.py` `best_row_line`) - each count a promise the seating may not keep, so
-/// the row is seated from the second where the first falls short (the Rust stage gate, seed 290494: the whole row's count chose a
-/// street whose frames the seating refused, 14 of 19, where the street Python chose seats all 19).
+// The first street ranked two ways over the same candidates: by its whole row's farms (`best_row_line`), and by its own clear
+// frames alone, the nearest the seat among equals (`rows.py` `best_row_line`) - each count a promise the seating may not keep, so
+// the row is seated from the second where the first falls short (the Rust stage gate, seed 290494: the whole row's count chose a
+// street whose frames the seating refused, 14 of 19, where the street Python chose seats all 19).
 #[must_use]
 pub fn row_lines(
     hard: &Hard,

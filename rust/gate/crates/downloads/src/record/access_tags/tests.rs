@@ -1,4 +1,4 @@
-//! The tag's rules, on scratch trees.
+// The tag's rules, on scratch trees.
 
 use std::path::Path;
 

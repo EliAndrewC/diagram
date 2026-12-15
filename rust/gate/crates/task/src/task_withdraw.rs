@@ -1,25 +1,25 @@
-//! `l7r-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=` (feature 451 T359): the way out for a filed task that
-//! turned out a duplicate or no defect. Before it the only way to close a box was a landing, which asks a plan section and its review
-//! of nothing: on 2026-11-26 `make land` refused T322, T323, T356 and T358 for their unfilled plan stubs.
-//!
-//! WHAT IT WRITES, and commits none of it:
-//! - THE BOX TICKED, its line's text kept and ` Withdrawn YYYY-MM-DD: <why>` appended. A ticked box at column 0 is the form every
-//!   reader of a closed task already takes - the state rule and `make speckit-todo` count it ticked, the feature report counts it of
-//!   the total, the next tick archives its block to tasks-done.md - so no reader is taught a new mark; the word is a spec's own
-//!   closing status (`speckit::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
-//! - ITS UNFILLED PLAN STUB REMOVED from plan.md, or the rolled-over part holding it (477 T329): the template `make task-add` wrote
-//!   for the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json` holds a verdict for, is refused: that task
-//!   was worked, and it closes by a landing.
-//! - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
-//!
-//! REFUSED, every task's reasons together and nothing written while one stands: a task started in any tree (a mark, `make
-//! task-unstart` named), held by a builder's pool tree with no start made (the pool's registry, `make builder-tree-release` named:
-//! 451 T366 - on 2026-11-26 `make task-withdraw F=451 T="T322 T359"` named no refusal for T359 while its builder held a tree), already ticked, not filed, with code carried in the clone (a commit since `origin/main` whose subject's head
-//! names the feature's number and the task: `451 T359: ...`, and that changes a file outside `specs/`, `docs/process/audits/` and
-//! `docs/records/review-ledger.md` - a filing or a move stays withdrawable, 464 T156), with an open box under its line (a `research: physical` task's boxes: a
-//! ticked task holding one is never archived), or the feature's last open boxes (the last tick runs the closing check; this does not).
-//! The reserved id stays taken (`task-ids.txt`): a withdrawn id is never filed again. The filing lock (`task_add`'s) is held from the
-//! read to the write, so a `make task-add` beside it loses nothing.
+// `l7r-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=` (feature 451 T359): the way out for a filed task that
+// turned out a duplicate or no defect. Before it the only way to close a box was a landing, which asks a plan section and its review
+// of nothing: on 2026-11-26 `make land` refused T322, T323, T356 and T358 for their unfilled plan stubs.
+//
+// WHAT IT WRITES, and commits none of it:
+// - THE BOX TICKED, its line's text kept and ` Withdrawn YYYY-MM-DD: <why>` appended. A ticked box at column 0 is the form every
+//   reader of a closed task already takes - the state rule and `make speckit-todo` count it ticked, the feature report counts it of
+//   the total, the next tick archives its block to tasks-done.md - so no reader is taught a new mark; the word is a spec's own
+//   closing status (`speckit::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
+// - ITS UNFILLED PLAN STUB REMOVED from plan.md, or the rolled-over part holding it (477 T329): the template `make task-add` wrote
+//   for the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json` holds a verdict for, is refused: that task
+//   was worked, and it closes by a landing.
+// - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
+//
+// REFUSED, every task's reasons together and nothing written while one stands: a task started in any tree (a mark, `make
+// task-unstart` named), held by a builder's pool tree with no start made (the pool's registry, `make builder-tree-release` named:
+// 451 T366 - on 2026-11-26 `make task-withdraw F=451 T="T322 T359"` named no refusal for T359 while its builder held a tree), already ticked, not filed, with code carried in the clone (a commit since `origin/main` whose subject's head
+// names the feature's number and the task: `451 T359: ...`, and that changes a file outside `specs/`, `docs/process/audits/` and
+// `docs/records/review-ledger.md` - a filing or a move stays withdrawable, 464 T156), with an open box under its line (a `research: physical` task's boxes: a
+// ticked task holding one is never archived), or the feature's last open boxes (the last tick runs the closing check; this does not).
+// The reserved id stays taken (`task-ids.txt`): a withdrawn id is never filed again. The filing lock (`task_add`'s) is held from the
+// read to the write, so a `make task-add` beside it loses nothing.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -39,7 +39,7 @@ use crate::{common_text, git, now_secs, raised, read_strict, reply, utc_text, wr
 
 const USAGE: &str = "usage: make task-withdraw F=<feature> T=<task(s)> WHY=\"<two words or more: the task it duplicates, or why it is no defect>\"\n";
 
-/// What the refusals read, once for every task asked.
+// What the refusals read, once for every task asked.
 struct Read {
     name: String,
     number: String,
@@ -50,28 +50,28 @@ struct Read {
     marks: Vec<Value>,
     pool: Vec<builder_pool::Tree>,
     subjects: String,
-    /// The builder's own pool tree, whose hold and start are the withdrawer's own (468 T104: `make builder-done ALREADY_BUILT=`).
+    // The builder's own pool tree, whose hold and start are the withdrawer's own (468 T104: `make builder-done ALREADY_BUILT=`).
     own: Option<PathBuf>,
 }
 
-/// Whether `tree` is the withdrawer's own tree, by path as given or as resolved.
+// Whether `tree` is the withdrawer's own tree, by path as given or as resolved.
 fn is_own(own: Option<&Path>, tree: &Path) -> bool {
     // a path that does not resolve is compared as given alone
     let real = |p: &Path| std::fs::canonicalize(p).ok();
     own.is_some_and(|o| o == tree || real(o).is_some_and(|r| real(tree) == Some(r)))
 }
 
-/// Does a commit subject name the task as its own: its head, before the first colon, opening with the feature's number and holding
-/// the task as a word (`451 T359: ...`, `451 T299 T282: ...`)? A subject that only mentions the id further on does not.
+// Does a commit subject name the task as its own: its head, before the first colon, opening with the feature's number and holding
+// the task as a word (`451 T359: ...`, `451 T299 T282: ...`)? A subject that only mentions the id further on does not.
 fn names(subject: &str, number: &str, task: &str) -> bool {
     let head = subject.split(':').next().unwrap_or_default();
     let mut words = head.split(|c: char| !c.is_ascii_alphanumeric());
     words.next() == Some(number) && words.any(|w| w == task)
 }
 
-/// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`: a commit whose every changed path is under
-/// `specs/` or `docs/process/audits/`, or is a review ledger month file (`docs/records/review-ledger/`, 484 T04), is a filing, a move or a record, never a task's code (464 T156: on
-/// 2026-11-30 the commit "461 T251 moved to 462 T625; ..." changed only tasks.md and request.md and held T251's withdrawal).
+// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`: a commit whose every changed path is under
+// `specs/` or `docs/process/audits/`, or is a review ledger month file (`docs/records/review-ledger/`, 484 T04), is a filing, a move or a record, never a task's code (464 T156: on
+// 2026-11-30 the commit "461 T251 moved to 462 T625; ..." changed only tasks.md and request.md and held T251's withdrawal).
 fn code_subjects(log: &str) -> String {
     let record = |p: &str| {
         p.starts_with("specs/")
@@ -89,7 +89,7 @@ fn code_subjects(log: &str) -> String {
         .collect()
 }
 
-/// Why `task` is not withdrawn, or none.
+// Why `task` is not withdrawn, or none.
 fn refusal(read: &Read, task: &str) -> Option<String> {
     let Read { name, number, .. } = read;
     let (open, ticked) = (task_line(" ", task), task_line("[xX]", task));
@@ -141,7 +141,7 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     None
 }
 
-/// The tasks' text with `task`'s open box ticked and the withdrawal appended to its line.
+// The tasks' text with `task`'s open box ticked and the withdrawal appended to its line.
 fn ticked(tasks: &str, task: &str, date: &str, why: &str) -> String {
     let open = task_line(" ", task);
     tasks
@@ -157,9 +157,9 @@ fn ticked(tasks: &str, task: &str, date: &str, why: &str) -> String {
         .collect()
 }
 
-/// Who and why, a line a task in the feature's event log (the hooks' writer gives it its time and the session's id): where it was
-/// written, as the last line says it, "" where no log could be made; where git could not name the tree, nothing is written and that
-/// is said (463 T96).
+// Who and why, a line a task in the feature's event log (the hooks' writer gives it its time and the session's id): where it was
+// written, as the last line says it, "" where no log could be made; where git could not name the tree, nothing is written and that
+// is said (463 T96).
 fn record(root: &Path, name: &str, tasks: &[String], why: &str, env: Env) -> String {
     let top = match crate::toplevel_or_dot(root) {
         Ok(top) => top,
@@ -174,8 +174,8 @@ fn record(root: &Path, name: &str, tasks: &[String], why: &str, env: Env) -> Str
     log.map_or_else(String::new, |p| format!("; recorded in {}", p.display()))
 }
 
-/// Every start mark under `common` but a gone tree's: a mark of a tree that no longer exists is no start (451 T437), its
-/// `make -C` one that could not run.
+// Every start mark under `common` but a gone tree's: a mark of a tree that no longer exists is no start (451 T437), its
+// `make -C` one that could not run.
 fn started(common: &Path) -> Vec<Value> {
     let all = marks::all(common);
     all.into_iter()
@@ -183,8 +183,8 @@ fn started(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// What a withdrawal in feature directory `d` of the repository at `root` reads: its open tasks and finished ones, the whole plan,
-/// its plan review, the start marks, the pool, the code subjects since `origin/main`, and the tree whose own start is `own`.
+// What a withdrawal in feature directory `d` of the repository at `root` reads: its open tasks and finished ones, the whole plan,
+// its plan review, the start marks, the pool, the code subjects since `origin/main`, and the tree whose own start is `own`.
 fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     let name = d
         .file_name()
@@ -225,7 +225,7 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     })
 }
 
-/// The tasks withdrawn: what was printed, or the refusal.
+// The tasks withdrawn: what was printed, or the refusal.
 fn withdraw(
     cwd: &Path,
     feature: &str,
@@ -311,14 +311,14 @@ fn withdraw(
     Ok(Ok(out))
 }
 
-/// The open boxes of a tasks.md's `text`.
+// The open boxes of a tasks.md's `text`.
 fn open_boxes(text: &str) -> usize {
     text.lines().filter(|l| l.starts_with("- [ ] ")).count()
 }
 
-/// WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository (468 T143): what a withdrawal refuses, since
-/// the feature's last tick runs the closing check and a withdrawal does not - so `make builder-done ALREADY_BUILT=` ticks them in its
-/// place. False where no single spec directory holds a tasks.md (the withdrawal's own refusal says so).
+// WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository (468 T143): what a withdrawal refuses, since
+// the feature's last tick runs the closing check and a withdrawal does not - so `make builder-done ALREADY_BUILT=` ticks them in its
+// place. False where no single spec directory holds a tasks.md (the withdrawal's own refusal says so).
 #[must_use]
 pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
     spec_dir(&repo_root(cwd), feature)
@@ -326,8 +326,8 @@ pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
         .is_some_and(|text| every_open_named(&text, tasks))
 }
 
-/// Whether every open box of `text` is one of `tasks` (477 T187): a count compared with `tasks.len()` read a landing of T1 and a task with
-/// no box here (its box in a lane batch's snapshot alone) as closing a feature that still held T2 open.
+// Whether every open box of `text` is one of `tasks` (477 T187): a count compared with `tasks.len()` read a landing of T1 and a task with
+// no box here (its box in a lane batch's snapshot alone) as closing a feature that still held T2 open.
 fn every_open_named(text: &str, tasks: &[String]) -> bool {
     let named: Vec<String> = tasks.iter().map(|t| archive::id_key(t)).collect();
     text.lines()
@@ -335,13 +335,13 @@ fn every_open_named(text: &str, tasks: &[String]) -> bool {
         .all(|l| archive::line_id(l).is_some_and(|id| named.contains(&archive::id_key(id))))
 }
 
-/// `l7r-gate task-withdraw <feature> <task(s)>` from `cwd`, `why` what `TASK_WHY` says.
+// `l7r-gate task-withdraw <feature> <task(s)>` from `cwd`, `why` what `TASK_WHY` says.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, why: &str) -> Reply {
     cli_with(args, cwd, why, &|k| std::env::var(k).ok())
 }
 
-/// [`cli`] with the environment's variables read through `env` (a closure in the tests).
+// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(args: &[String], cwd: &Path, why: &str, env: Env) -> Reply {
     let why = strip(why);
     let tasks = args
@@ -361,12 +361,12 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, why: &str, env: Env) -> Repl
     }
 }
 
-/// THE WITHDRAWAL A BUILDER MAKES OF ITS OWN TASK (468 T104, `make builder-done ALREADY_BUILT=`): the tasks withdrawn in the tree
-/// `own`, as `make task-withdraw` withdraws them, but for the hold and the start that are `own`'s - the builder's own, which the
-/// hand-in releases and ends after; every other refusal stands. What was printed, or the refusal's text.
-///
-/// # Errors
-/// The refusal, nothing written, or a step that failed.
+// THE WITHDRAWAL A BUILDER MAKES OF ITS OWN TASK (468 T104, `make builder-done ALREADY_BUILT=`): the tasks withdrawn in the tree
+// `own`, as `make task-withdraw` withdraws them, but for the hold and the start that are `own`'s - the builder's own, which the
+// hand-in releases and ends after; every other refusal stands. What was printed, or the refusal's text.
+//
+// # Errors
+// The refusal, nothing written, or a step that failed.
 pub fn in_own_tree(
     own: &Path,
     feature: &str,

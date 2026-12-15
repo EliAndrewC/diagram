@@ -1,5 +1,5 @@
-//! One pass on fixtures: real git repositories, the registry's pid this process, tmux a recording `sh` script.
-//! (`tests/hooks/test-stall-watchdog-hooks.sh`, replayed through the shim, is the verdict.)
+// One pass on fixtures: real git repositories, the registry's pid this process, tmux a recording `sh` script.
+// (`tests/hooks/test-stall-watchdog-hooks.sh`, replayed through the shim, is the verdict.)
 
 use std::path::{Path, PathBuf};
 
@@ -35,7 +35,7 @@ struct World {
     p: Paths,
 }
 
-/// A mirror on main, a clone of it, an empty registry and projects, a fake tmux and a fake `finished-run-hooks.sh`.
+// A mirror on main, a clone of it, an empty registry and projects, a fake tmux and a fake `finished-run-hooks.sh`.
 fn world(tag: &str) -> World {
     let root = crate::shared::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
     let (mirror, clone) = (root.join("mirror"), root.join("clone"));
@@ -69,7 +69,7 @@ fn world(tag: &str) -> World {
 }
 
 impl World {
-    /// A live registry entry (this process's pid), claimed by the clone, last active `age` seconds ago.
+    // A live registry entry (this process's pid), claimed by the clone, last active `age` seconds ago.
     fn session(&self, sid: &str, extra: &Value, age: u64) -> Value {
         let mut e = json!({"pid": std::process::id(), "sessionId": sid, "name": format!("name-{sid}"), "kind": "interactive", "status": "idle"});
         for (k, v) in extra.as_object().unwrap() {
@@ -459,7 +459,7 @@ fn a_tab_that_cannot_be_found_and_a_host_tab() {
     .is_empty());
 }
 
-/// A `/proc` holding one process, started `age` seconds ago.
+// A `/proc` holding one process, started `age` seconds ago.
 fn process(w: &mut World, pid: &str, argv0: &str, cwd: &Path, age: u64) {
     let proc = w.root.join("proc");
     let dir = proc.join(pid);
@@ -618,9 +618,9 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     assert!(judge(&w.p, &e, t).is_some());
 }
 
-/// RED FIRST (461 T47, 468 T137): the coordinator's backgrounded `make lane-wait` runs as long as the lane owes it nothing, by design
-/// (D9, 468 T129), so the long-run warning passes it over whether or not the lane's runner lives - and only it: a long `make static`
-/// beside it is still told.
+// RED FIRST (461 T47, 468 T137): the coordinator's backgrounded `make lane-wait` runs as long as the lane owes it nothing, by design
+// (D9, 468 T129), so the long-run warning passes it over whether or not the lane's runner lives - and only it: a long `make static`
+// beside it is still told.
 #[test]
 fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     let mut w = world("long-lane");
@@ -656,8 +656,8 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
 }
 
 // GUARD_EDIT_OK: feature 477 T398 - the coordinator's backgrounded make watchdog passed over by the long-run warning, its case
-/// RED FIRST (477 T398): the coordinator's backgrounded `make watchdog` runs until it finds the session idle over work, by design,
-/// so the long-run warning passes it over as it does `make lane-wait` - a long `make static` beside it still told.
+// RED FIRST (477 T398): the coordinator's backgrounded `make watchdog` runs until it finds the session idle over work, by design,
+// so the long-run warning passes it over as it does `make lane-wait` - a long `make static` beside it still told.
 #[test]
 fn a_long_make_watchdog_is_not_told() {
     let mut w = world("long-watchdog");
@@ -730,9 +730,9 @@ fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
     }
 }
 
-/// RED FIRST (463 T024, FR-008): in the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a
-/// file, and the lane's runner works on the one common directory, `<main checkout>/.git` (the layout resolver's word, never
-/// `<tree>/.git`) - so the session waiting on it there is exempt as it is in today's clone.
+// RED FIRST (463 T024, FR-008): in the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a
+// file, and the lane's runner works on the one common directory, `<main checkout>/.git` (the layout resolver's word, never
+// `<tree>/.git`) - so the session waiting on it there is exempt as it is in today's clone.
 #[test]
 fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_directory_exempts_its_waiting_session(
 ) {
@@ -761,9 +761,9 @@ fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_di
     assert!(!lane_works(&w.p, &t, Some(me)));
 }
 
-/// 477 T509: a headless session (`claude -p`, the registry's `entrypoint` `sdk-cli`) names in its `tmux` the pane it was started
-/// from, never a pane of its own - session 59455a97, a runner-started builder in b1, carried `%0`, the GM's own pane, and every pass
-/// from 22:32Z 2026-12-13 retitled it `STALLED 4h38m - b1-db`. It is logged, never marked on that pane, and never nudged there.
+// 477 T509: a headless session (`claude -p`, the registry's `entrypoint` `sdk-cli`) names in its `tmux` the pane it was started
+// from, never a pane of its own - session 59455a97, a runner-started builder in b1, carried `%0`, the GM's own pane, and every pass
+// from 22:32Z 2026-12-13 retitled it `STALLED 4h38m - b1-db`. It is logged, never marked on that pane, and never nudged there.
 #[test]
 fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
     let w = world("inherited");

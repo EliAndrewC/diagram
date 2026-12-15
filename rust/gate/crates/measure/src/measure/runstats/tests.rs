@@ -1,4 +1,4 @@
-//! A fake `/proc` and `/sys` holding every figure the snapshot reads.
+// A fake `/proc` and `/sys` holding every figure the snapshot reads.
 
 use std::path::Path;
 
@@ -298,13 +298,13 @@ fn numbers_print_as_python_printed_them() {
     assert!((tenth(1.25) - 1.2).abs() < 1e-9);
 }
 
-/// No environment: a test's Phase line goes to its scratch clone's log, never a session's exported `L7R_EVENTS_DIR` (451 T38).
+// No environment: a test's Phase line goes to its scratch clone's log, never a session's exported `L7R_EVENTS_DIR` (451 T38).
 fn no_env(_: &str) -> Option<String> {
     None
 }
 
-/// Feature 451 T153: a gate phase named with its tree writes its `Phase` line - `src: gate`, the phase its step, its span its seconds back
-/// from now, code 1 where the run marked it failed; without the tree, none (the form before T153).
+// Feature 451 T153: a gate phase named with its tree writes its `Phase` line - `src: gate`, the phase its step, its span its seconds back
+// from now, code 1 where the run marked it failed; without the tree, none (the form before T153).
 #[test]
 fn a_gate_phase_with_its_tree_writes_its_phase_line() {
     let dir = scratch("phase-line");

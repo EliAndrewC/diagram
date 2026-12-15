@@ -1,6 +1,6 @@
-//! The numbers that are OURS (`scripts/record/tunables.py`, ported by feature 449 T82; feature 417 T28, D31): every claim whose value no
-//! source states, and with `--inline` every number inside the map code its unit's claims never state - the Rust read here (a `.py`
-//! file's numbers, read by Python's syntax tree through the runner, left with the engine's Python, feature 449 T158).
+// The numbers that are OURS (`scripts/record/tunables.py`, ported by feature 449 T82; feature 417 T28, D31): every claim whose value no
+// source states, and with `--inline` every number inside the map code its unit's claims never state - the Rust read here (a `.py`
+// file's numbers, read by Python's syntax tree through the runner, left with the engine's Python, feature 449 T158).
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -14,10 +14,10 @@ use super::units::{items, rel, rglob, walked};
 use crate::record::repo::{read_text, Fail};
 use crate::record::units::re;
 
-/// The labels whose value is ours, searched and silent first.
+// The labels whose value is ours, searched and silent first.
 const OURS: [&str; 3] = ["GUESS", "UNRESEARCHED", "CONVENTION"];
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w.])\d+(?:\.\d+)?(?![\w])"));
-/// Numbers too plain to be a decision.
+// Numbers too plain to be a decision.
 const TRIVIAL: [f64; 12] = [
     0.0, 1.0, 2.0, 3.0, 4.0, 10.0, 100.0, 90.0, 180.0, 360.0, 255.0, 0.5,
 ];
@@ -29,12 +29,12 @@ static RUST_NUMBER: LazyLock<Regex> = LazyLock::new(|| {
 static CFG_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#\[cfg\(test\)\]"));
 static LINE_COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"//.*"));
 static STRING: LazyLock<Regex> = LazyLock::new(|| re(r#""(?:[^"\\]|\\.)*""#));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 5] =
     [&FIGURE, &RUST_NUMBER, &CFG_TEST, &LINE_COMMENT, &STRING];
 
-/// `f"{v:g}"`: the guard's `py_text::fmt_g` since feature 449 T135, where `make set-down`'s and `make claim`'s refusals write a figure
-/// as Python's `:g` did and the crates below `claims` could not reach this copy (`ask:449-phase3-remainder`, one implementation, FR-003).
+// `f"{v:g}"`: the guard's `py_text::fmt_g` since feature 449 T135, where `make set-down`'s and `make claim`'s refusals write a figure
+// as Python's `:g` did and the crates below `claims` could not reach this copy (`ask:449-phase3-remainder`, one implementation, FR-003).
 pub use l7r_shared::py_text::fmt_g;
 
 fn stated(value: f64, text: &str) -> bool {
@@ -50,7 +50,7 @@ fn trivial(v: f64) -> bool {
     TRIVIAL.contains(&v) || v.abs() < 1e-3
 }
 
-/// (label, key, account) for every claim labeled one of [`OURS`] under `path`, sorted by label then key; with `figures_only`, only those naming a figure.
+// (label, key, account) for every claim labeled one of [`OURS`] under `path`, sorted by label then key; with `figures_only`, only those naming a figure.
 pub fn tunables(cur: &Cur, path: &str, figures_only: bool) -> Vec<(String, String, String)> {
     let mut out: Vec<(String, String, String)> = cur
         .iter()
@@ -71,7 +71,7 @@ pub fn tunables(cur: &Cur, path: &str, figures_only: bool) -> Vec<(String, Strin
     out
 }
 
-/// (function, line, value) for every non-trivial number in a Rust function's body its claims never state.
+// (function, line, value) for every non-trivial number in a Rust function's body its claims never state.
 pub fn unstated_rust(
     source: &str,
     unit_text: &HashMap<String, String>,
@@ -108,11 +108,11 @@ pub fn unstated_rust(
     out
 }
 
-/// One audit line: (file, line, function, value).
+// One audit line: (file, line, function, value).
 pub type Found = (String, usize, String, f64);
 
-/// Every number `unstated` finds in the map code under `root` (and `path`): the Rust (the `.py` files' arm, by the Python, left with
-/// the engine's Python, feature 449 T158).
+// Every number `unstated` finds in the map code under `root` (and `path`): the Rust (the `.py` files' arm, by the Python, left with
+// the engine's Python, feature 449 T158).
 pub fn inline(root: &Path, cur: &Cur, path: &str) -> Result<Vec<Found>, Fail> {
     let mut text: HashMap<String, HashMap<String, String>> = HashMap::new();
     for row in cur.iter() {
@@ -143,7 +143,7 @@ pub fn inline(root: &Path, cur: &Cur, path: &str) -> Result<Vec<Found>, Fail> {
     Ok(out)
 }
 
-/// The inline audit, or its count by file.
+// The inline audit, or its count by file.
 pub fn render_inline(found: &[Found], count: bool) -> String {
     let mut per: Vec<(String, usize)> = Vec::new();
     for (f, ..) in found {
@@ -166,7 +166,7 @@ pub fn render_inline(found: &[Found], count: bool) -> String {
     lines.join("\n")
 }
 
-/// The list, or its counts, with the line that says what it is for.
+// The list, or its counts, with the line that says what it is for.
 pub fn render(found: &[(String, String, String)], count: bool) -> String {
     let tally = |l: &str| found.iter().filter(|f| f.0 == l).count();
     let head = if found.is_empty() {

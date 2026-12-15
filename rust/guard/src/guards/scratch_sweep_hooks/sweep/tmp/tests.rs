@@ -1,5 +1,5 @@
-//! `/tmp`'s share and the task outputs' on a fixture: a stand-in `/tmp`, a root of session scratch, a clone with a scratch worktree,
-//! every entry's age set by hand.
+// `/tmp`'s share and the task outputs' on a fixture: a stand-in `/tmp`, a root of session scratch, a clone with a scratch worktree,
+// every entry's age set by hand.
 
 use std::fs::File;
 use std::os::fd::AsRawFd;
@@ -83,8 +83,8 @@ fn a_builder_s_scratch_and_a_mktemp_go_once_idle_a_day_but_one_holding_a_worktre
     assert!(idle_scratch(&other, ago(24), ago(0)).is_empty());
 }
 
-/// 462 T301 part 3 and T374: every other name of this uid's goes once idle past the sessions' threshold (four days here, past three),
-/// but the root, the directories later steps read, and an entry holding a socket or a pipe.
+// 462 T301 part 3 and T374: every other name of this uid's goes once idle past the sessions' threshold (four days here, past three),
+// but the root, the directories later steps read, and an entry holding a socket or a pipe.
 #[test]
 fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root_and_a_socket_s_stay(
 ) {

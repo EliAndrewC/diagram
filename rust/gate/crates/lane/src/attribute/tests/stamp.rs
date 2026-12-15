@@ -1,4 +1,4 @@
-//! The green-gate stamp's refusal after green gates (468 T218): a unit a stale area, no change's - never placed, never a row.
+// The green-gate stamp's refusal after green gates (468 T218): a unit a stale area, no change's - never placed, never a row.
 
 use super::{attribute, change, refusal, units, Refusal, Verdict};
 use crate::attribute::reds;

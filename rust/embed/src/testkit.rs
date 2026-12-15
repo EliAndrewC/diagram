@@ -1,11 +1,11 @@
-//! The tests' model (feature 449 T138): a small tokenizer in BGE-M3's form (a Unigram vocabulary under Metaspace, `<s> A </s>`) and a
-//! stand-in network, so every path of the crate but ONNX Runtime itself runs without the model.
+// The tests' model (feature 449 T138): a small tokenizer in BGE-M3's form (a Unigram vocabulary under Metaspace, `<s> A </s>`) and a
+// stand-in network, so every path of the crate but ONNX Runtime itself runs without the model.
 
 use std::path::Path;
 
 use crate::Network;
 
-/// A tokenizer of eleven pieces, `<pad>` at 1 as XLM-R has it.
+// A tokenizer of eleven pieces, `<pad>` at 1 as XLM-R has it.
 pub const TOKENIZER: &str = r#"{"version": "1.0", "truncation": null, "padding": null,
  "added_tokens": [
   {"id": 0, "content": "<s>", "single_word": false, "lstrip": false, "rstrip": false, "normalized": false, "special": true},
@@ -24,7 +24,7 @@ pub const TOKENIZER: &str = r#"{"version": "1.0", "truncation": null, "padding":
   "vocab": [["<s>", 0.0], ["<pad>", 0.0], ["</s>", 0.0], ["<unk>", 0.0], ["▁a", -1.0], ["▁b", -1.0], ["a", -2.0], ["b", -2.0],
             ["▁", -3.0], ["<mask>", 0.0], ["c", -2.0]]}}"#;
 
-/// The model directory: the tokenizer, its config with `config`'s fields, the special tokens map `map` (none where empty).
+// The model directory: the tokenizer, its config with `config`'s fields, the special tokens map `map` (none where empty).
 pub fn model_dir(dir: &Path, config: &str, map: &str) {
     std::fs::create_dir_all(dir).unwrap();
     std::fs::write(dir.join("tokenizer.json"), TOKENIZER).unwrap();
@@ -34,13 +34,13 @@ pub fn model_dir(dir: &Path, config: &str, map: &str) {
     }
 }
 
-/// BGE-M3's own config and map, cut to what `fastembed` reads.
+// BGE-M3's own config and map, cut to what `fastembed` reads.
 pub const CONFIG: &str = r#"{"model_max_length": 8192, "pad_token": "<pad>"}"#;
 pub const MAP: &str = r#"{"bos_token": {"content": "<s>", "lstrip": false, "normalized": false, "rstrip": false, "single_word": false},
  "mask_token": {"content": "<mask>", "lstrip": true, "normalized": false, "rstrip": false, "single_word": false},
  "pad_token": "<pad>", "additional_special_tokens": ["</s>", 7]}"#;
 
-/// A network whose first-token state is the row's ids summed, its length and its mask summed; `fail` refuses every batch.
+// A network whose first-token state is the row's ids summed, its length and its mask summed; `fail` refuses every batch.
 pub struct Stand {
     pub fail: bool,
     pub batches: Vec<usize>,

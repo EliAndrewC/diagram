@@ -1,4 +1,4 @@
-//! The report's git and run-log readers over the scratch feature, and the raises the Python's readers had.
+// The report's git and run-log readers over the scratch feature, and the raises the Python's readers had.
 
 use std::collections::HashSet;
 

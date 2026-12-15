@@ -1,5 +1,5 @@
-//! 477 T328: a filing rolls a plan.md past the md-size bar over into its `plan/` parts (477 T238's `plan_parts`) and files them, and
-//! takes a plan `make task-add` rolled over itself as that filing's own.
+// 477 T328: a filing rolls a plan.md past the md-size bar over into its `plan/` parts (477 T238's `plan_parts`) and files them, and
+// takes a plan `make task-add` rolled over itself as that filing's own.
 
 use std::fmt::Write as _;
 
@@ -13,7 +13,7 @@ use super::{the_draft_stands, with_a_foreign_draft};
 const PLAN_MD: &str = "specs/451-x/plan.md";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
-/// The open sections of `ids`, each about 2,500 bytes, after a plan's head.
+// The open sections of `ids`, each about 2,500 bytes, after a plan's head.
 fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
     std::iter::once("# Plan\n\n".to_owned())
         .chain(ids.map(|n| {
@@ -25,7 +25,7 @@ fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
         .collect()
 }
 
-/// The boxes of `ids`.
+// The boxes of `ids`.
 fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
     ids.fold(String::new(), |mut s, n| {
         let _ = writeln!(s, "- [ ] T{n:02} open");
@@ -33,10 +33,10 @@ fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
     })
 }
 
-/// RED FIRST (477 T328): a plan.md whose only change is `make task-add`'s sections was filed onto `staging` whole whatever its size,
-/// so one past the bar stood for the next lane gate's md-size red (477's at 48,580 bytes on staging, 2026-12-09). The filing now rolls
-/// it over first - its oldest open sections into plan/ parts, plan.md within the bar, all in the filing's commit, said; one within
-/// the bar is filed as it stands. Old code: filed whole, no line.
+// RED FIRST (477 T328): a plan.md whose only change is `make task-add`'s sections was filed onto `staging` whole whatever its size,
+// so one past the bar stood for the next lane gate's md-size red (477's at 48,580 bytes on staging, 2026-12-09). The filing now rolls
+// it over first - its oldest open sections into plan/ parts, plan.md within the bar, all in the filing's commit, said; one within
+// the bar is filed as it stands. Old code: filed whole, no line.
 #[test]
 fn a_filing_rolls_a_plan_past_the_md_size_bar_over_into_its_parts_and_files_them() {
     let w = with_a_foreign_draft("file-staged-plan-roll");
@@ -86,9 +86,9 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_into_its_parts_and_files_them
     the_draft_stands(&w);
 }
 
-/// RED FIRST (477 T328): `make task-add` rolls a plan near the bar over before its section goes in (staged), then writes the section
-/// (unstaged). The filing reads the plan whole on both sides, so its only change is still that section, and files it with the parts.
-/// Old code: plan.md compared as one file was no task-add's, left uncommitted beside the staged split.
+// RED FIRST (477 T328): `make task-add` rolls a plan near the bar over before its section goes in (staged), then writes the section
+// (unstaged). The filing reads the plan whole on both sides, so its only change is still that section, and files it with the parts.
+// Old code: plan.md compared as one file was no task-add's, left uncommitted beside the staged split.
 #[test]
 fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     let w = with_a_foreign_draft("file-staged-plan-rolled");
@@ -124,7 +124,7 @@ fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     the_draft_stands(&w);
 }
 
-/// The boxes of `ids`, each about 900 bytes, after a tasks.md's head.
+// The boxes of `ids`, each about 900 bytes, after a tasks.md's head.
 fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
     std::iter::once("# Tasks\n\n## Tasks\n\n".to_owned())
         .chain(ids.map(|n| {
@@ -136,9 +136,9 @@ fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
         .collect()
 }
 
-/// RED FIRST (477 T330): a tasks.md the filing commits past the md-size bar was filed whole; it now rolls over into its `tasks/`
-/// parts as the plan does, every part in the filing's commit, said. And a roll-over `make task-add` made first (staged) is spared as
-/// its own, the tasks read whole on both sides. Old code: filed whole, no line; the staged roll-over refused as unfinished work.
+// RED FIRST (477 T330): a tasks.md the filing commits past the md-size bar was filed whole; it now rolls over into its `tasks/`
+// parts as the plan does, every part in the filing's commit, said. And a roll-over `make task-add` made first (staged) is spared as
+// its own, the tasks read whole on both sides. Old code: filed whole, no line; the staged roll-over refused as unfinished work.
 #[test]
 fn a_filing_rolls_a_tasks_md_past_the_bar_over_and_files_a_task_add_roll_over_as_its_own() {
     use l7r_shared::speckit::archive::tasks_parts;
@@ -179,9 +179,9 @@ fn a_filing_rolls_a_tasks_md_past_the_bar_over_and_files_a_task_add_roll_over_as
     the_draft_stands(&w);
 }
 
-/// 477 T411 through the plain door: a plan.md a commit of the clone carried past the bar, with a hand edit the filing leaves (not
-/// `make task-add`'s sections), cannot be rolled under that edit and would stand whole on `staging` - the filing is refused,
-/// `staging` unmoved and the edit kept, as `COMMITTED=1` refuses it.
+// 477 T411 through the plain door: a plan.md a commit of the clone carried past the bar, with a hand edit the filing leaves (not
+// `make task-add`'s sections), cannot be rolled under that edit and would stand whole on `staging` - the filing is refused,
+// `staging` unmoved and the edit kept, as `COMMITTED=1` refuses it.
 #[test]
 fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_is_refused() {
     let w = with_a_foreign_draft("file-staged-plan-carried-edit");
@@ -208,7 +208,7 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_is_refused() {
 
 const BACKFILL_MD: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
 
-/// A backfill.md of feature 413: its head and `n` passed-over lines, each about 600 bytes.
+// A backfill.md of feature 413: its head and `n` passed-over lines, each about 600 bytes.
 fn backfill_of(n: usize) -> String {
     std::iter::once("# The passed-over amounts\n\n## Each on its own line\n\n".to_owned())
         .chain((1..=n).map(|k| {
@@ -220,10 +220,10 @@ fn backfill_of(n: usize) -> String {
         .collect()
 }
 
-/// RED FIRST (487 T08): feature 413's backfill.md, which every money write session appends to, past the md-size bar was filed whole
-/// (refused by md-size at 108,952 bytes, 487's queue run-ead0cd69); the filing now rolls it over into its `backfill/` parts as it does
-/// a tasks.md - the file it commits, and one a commit of the clone carried in a commit of its own - its lines read back whole. Old
-/// code: filed whole, no line.
+// RED FIRST (487 T08): feature 413's backfill.md, which every money write session appends to, past the md-size bar was filed whole
+// (refused by md-size at 108,952 bytes, 487's queue run-ead0cd69); the filing now rolls it over into its `backfill/` parts as it does
+// a tasks.md - the file it commits, and one a commit of the clone carried in a commit of its own - its lines read back whole. Old
+// code: filed whole, no line.
 #[test]
 fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     use l7r_shared::speckit::archive::backfill_parts;

@@ -1,7 +1,7 @@
-//! RED FIRST (468 T161): a task built in full under another task's hand-in - 470 T115 built and handed in under 470 T122
-//! (7e34483491, 2026-12-05 ~04:12Z), which took only the held task - stayed offered by `make builder-next` and the pool-idle Stop
-//! until T122 landed. `make builder-done ALSO=<Tnn>` names it: its `Built here:` line in the commit's message, a done ref of its own
-//! on the hand-in's commit and the `done` line's `also`, which the ranking reads as handed in (`on_main`, the done refs).
+// RED FIRST (468 T161): a task built in full under another task's hand-in - 470 T115 built and handed in under 470 T122
+// (7e34483491, 2026-12-05 ~04:12Z), which took only the held task - stayed offered by `make builder-next` and the pool-idle Stop
+// until T122 landed. `make builder-done ALSO=<Tnn>` names it: its `Built here:` line in the commit's message, a done ref of its own
+// on the hand-in's commit and the `done` line's `also`, which the ranking reads as handed in (`on_main`, the done refs).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -17,7 +17,7 @@ use super::{landed, pool};
 
 const ALSO_DONE: &str = "refs/l7r/done/9001-T03";
 
-/// The pool's last `done` line.
+// The pool's last `done` line.
 fn done_line(root: &Path) -> Value {
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap_or_default();
     log.lines()
@@ -26,7 +26,7 @@ fn done_line(root: &Path) -> Value {
         .unwrap()
 }
 
-/// 9001 T01's hand-in at `base`, MSG `msg`.
+// 9001 T01's hand-in at `base`, MSG `msg`.
 fn handed(tree: &Path, msg: &str, base: Base) -> l7r_gate_core::Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     run(&args, tree, (msg, "", ""), &Ok(base), &clear)

@@ -1,5 +1,5 @@
-//! The context's plain request (feature 449 T146): curl against a loopback server of the test's own, the cookies passed through the
-//! tests' Chromium; no network beyond 127.0.0.1.
+// The context's plain request (feature 449 T146): curl against a loopback server of the test's own, the cookies passed through the
+// tests' Chromium; no network beyond 127.0.0.1.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -13,7 +13,7 @@ use crate::page::{Browser, Options};
 use crate::testkit::{fake_chrome, var_for};
 use crate::url::parse;
 
-/// A server answering `n` requests by path, each on its own connection; its port.
+// A server answering `n` requests by path, each on its own connection; its port.
 fn serve(n: usize) -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -229,8 +229,8 @@ fn a_jar_line_and_back() {
     );
 }
 
-/// A server answering one request with `body`, a byte every `gap` after a `pause` (454 T17: a large PDF arrives steadily for minutes); its
-/// port.
+// A server answering one request with `body`, a byte every `gap` after a `pause` (454 T17: a large PDF arrives steadily for minutes); its
+// port.
 fn trickle(body: &'static [u8], pause: Duration, gap: Duration) -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();

@@ -4,8 +4,8 @@ use super::{compare, page, write, INDEX};
 use crate::walk::tests::{fixture, put};
 use crate::walk::{walk, LEGACY};
 
-/// Every map has its row, of whatever kind - the hamlets, the frozen exhibits and the unclassified included - grouped by tree and tier,
-/// its name linking its page where its folder holds one, and its picture, drawing and notes beside it.
+// Every map has its row, of whatever kind - the hamlets, the frozen exhibits and the unclassified included - grouped by tree and tier,
+// its name linking its page where its folder holds one, and its picture, drawing and notes beside it.
 #[test]
 fn every_map_has_a_row_linking_what_its_folder_holds() {
     let root = fixture("index-rows");
@@ -37,9 +37,9 @@ fn every_map_has_a_row_linking_what_its_folder_holds() {
     assert!(html.ends_with("</ul>\n</main>\n</body>\n</html>\n"));
 }
 
-/// A hamlet's row links only what the Rust driver writes (feature 449 T222): a `.png`, `.html` or `.svg` beside its spec is the deleted
-/// Python engine's last picture, page or drawing (444 T39), stale since, which main's hamlets still held - linked, it showed the GM a
-/// map no engine draws as the hamlet's own.
+// A hamlet's row links only what the Rust driver writes (feature 449 T222): a `.png`, `.html` or `.svg` beside its spec is the deleted
+// Python engine's last picture, page or drawing (444 T39), stale since, which main's hamlets still held - linked, it showed the GM a
+// map no engine draws as the hamlet's own.
 #[test]
 fn a_hamlet_links_the_driver_s_drawing_never_the_python_s_leftovers() {
     let root = fixture("index-leftovers");
@@ -55,7 +55,7 @@ fn a_hamlet_links_the_driver_s_drawing_never_the_python_s_leftovers() {
     );
 }
 
-/// A tree with no maps says so; one map is "1 map"; a name is escaped; nothing unclassified, nothing said of it.
+// A tree with no maps says so; one map is "1 map"; a name is escaped; nothing unclassified, nothing said of it.
 #[test]
 fn an_empty_tree_says_so_and_a_name_is_escaped() {
     let root = l7r_shared::tempdir::TempDir::new("pool-index-empty");
@@ -70,7 +70,7 @@ fn an_empty_tree_says_so_and_a_name_is_escaped() {
     assert_eq!(super::escape("<\"x\">"), "&lt;&quot;x&quot;&gt;");
 }
 
-/// The page is written where it differs and left alone where it does not; the same pool composes the same page.
+// The page is written where it differs and left alone where it does not; the same pool composes the same page.
 #[test]
 fn the_index_is_written_only_when_it_differs() {
     let root = fixture("index-write");
@@ -89,7 +89,7 @@ fn the_index_is_written_only_when_it_differs() {
     assert_eq!(std::fs::read_dir(root.join("pool")).unwrap().count(), 5);
 }
 
-/// A page that cannot be written (no pool/), or not renamed into place, is an error, and leaves no temporary file.
+// A page that cannot be written (no pool/), or not renamed into place, is an error, and leaves no temporary file.
 #[test]
 fn an_index_that_cannot_be_written_is_an_error() {
     let root = l7r_shared::tempdir::TempDir::new("pool-index-nowhere");
@@ -103,7 +103,7 @@ fn an_index_that_cannot_be_written_is_an_error() {
         .all(|e| !e.file_name().to_string_lossy().contains(".tmp")));
 }
 
-/// One `index_row` a map, charged to its tree.
+// One `index_row` a map, charged to its tree.
 #[cfg(feature = "counters")]
 #[test]
 fn each_row_is_counted_to_its_tree() {
@@ -114,8 +114,8 @@ fn each_row_is_counted_to_its_tree() {
     assert!(w.counts.of(LEGACY).contains(&("index_row", 2)));
 }
 
-/// THE REAL POOL'S INDEX LISTS EVERY MAP (T220): one row a map folder of either tree, each named. The page `make pool-index` wrote
-/// before linked 6 of the 30 maps, the six Mode A sheets (a measurement of that page on 2026-11-19, not a run of this test).
+// THE REAL POOL'S INDEX LISTS EVERY MAP (T220): one row a map folder of either tree, each named. The page `make pool-index` wrote
+// before linked 6 of the 30 maps, the six Mode A sheets (a measurement of that page on 2026-11-19, not a run of this test).
 #[test]
 fn the_real_pools_index_lists_every_map_of_both_trees() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");

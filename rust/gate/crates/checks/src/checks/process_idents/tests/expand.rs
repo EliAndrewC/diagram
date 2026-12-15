@@ -1,5 +1,5 @@
-//! `--rule` (485 T53, the GM 2026-12-15): a rule citation expanded - per `<IDENT>.<rule>` the decision's title, its card bullet and
-//! its why.md bullet; a bare `<IDENT>` its card's summary line; an unknown ident or rule refused naming the decision's rules.
+// `--rule` (485 T53, the GM 2026-12-15): a rule citation expanded - per `<IDENT>.<rule>` the decision's title, its card bullet and
+// its why.md bullet; a bare `<IDENT>` its card's summary line; an unknown ident or rule refused naming the decision's rules.
 
 use std::path::Path;
 
@@ -8,11 +8,11 @@ use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// A card naming three rules, `held_writes` running on to a second line.
+// A card naming three rules, `held_writes` running on to a second line.
 const CARD: &str = "the rule's summary\n\n**Refused:**\n\n- `held_writes`: a write of a held file,\n  judged by its paths;\n- `carries`: `make carry` in its tree.\n- `escapes`: a reason under two words.\n\nThe others.\n";
 
-/// Its why.md: `held_writes` with a sub-bullet, `carries` and `escapes` sharing one bullet, a bullet whose prose alone names
-/// `held_writes`.
+// Its why.md: `held_writes` with a sub-bullet, `carries` and `escapes` sharing one bullet, a bullet whose prose alone names
+// `held_writes`.
 const WHY: &str = "The opening.\n\n- **`held_writes`: a held file is the session's.** Its reason,\n  on two lines.\n  - Its limit: one.\n- **`carries` and `escapes`: a carry states both.** Their reason.\n- **Other: prose naming `held_writes`.** Not it.\n";
 
 fn decision(root: &Path) {

@@ -1,7 +1,7 @@
-//! PROCESS: `DOWNLOAD_COPY_MARKED_BY_GM`
-//! `download-copy-hooks` (feature 313; ported from the shell of the same name, feature 449 T033): A SESSION DOES NOT WRITE THE GM'S COPY OF THE
-//! DOWNLOAD LIST. `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` is his working copy, whose boxes he ticks; the canonical list is
-//! `research/to-download/`, a folder of parts (477 T202). `DOWNLOAD_COPY_OK` with a reason that quotes the GM is the escape.
+// PROCESS: `DOWNLOAD_COPY_MARKED_BY_GM`
+// `download-copy-hooks` (feature 313; ported from the shell of the same name, feature 449 T033): A SESSION DOES NOT WRITE THE GM'S COPY OF THE
+// DOWNLOAD LIST. `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` is his working copy, whose boxes he ticks; the canonical list is
+// `research/to-download/`, a folder of parts (477 T202). `DOWNLOAD_COPY_OK` with a reason that quotes the GM is the escape.
 
 use std::sync::LazyLock;
 
@@ -13,7 +13,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "download-copy-hooks",
     events: &["PreToolUse"],
@@ -42,7 +42,7 @@ static SHAPES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     ]
 });
 
-/// What would write the GM's copy, or None.
+// What would write the GM's copy, or None.
 pub(crate) fn hit(event: &Event) -> Option<String> {
     let input = event.input.get("tool_input")?;
     if ["Write", "Edit", "NotebookEdit"].contains(&event.tool()) {

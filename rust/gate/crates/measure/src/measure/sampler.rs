@@ -1,43 +1,43 @@
-//! `l7r-gate measure sampler` (feature 451 T274): THE MEMORY AND LOAD SAMPLER. The number of builders at once is certified against
-//! the container's memory limit (10 GiB, no swap) from samples, and on 2026-11-26 those samples were a shell loop the coordinating
-//! session started by hand - so the three- and four-at-once comment batches ran unsampled (`docs/process/process-decisions.md`, "Two code
-//! builders at once"). Tooling, not remembering: `make builder-tree` starts the sampler with every handout.
-//!
-//! - `start` (`make sampler-start`): one sampler a clone. `<git common dir>/l7r-sampler.pid` holds the sampler's pid and its start
-//!   time (the 22nd field of its `/proc/<pid>/stat`); a start that finds that process alive says one is running, and one that finds
-//!   it gone (or a zombie) replaces it. The sampler is `l7r-gate measure sampler run`, started through `setsid` with its standard
-//!   streams `/dev/null` and none of the caller's descriptors (a caller reading the start through a pipe would otherwise wait
-//!   twelve hours, and a build slot's `flock` descriptor would be held as long).
-//! - `run`: the sampler itself. It writes its own pid and start time to the pid file, then every `L7R_SAMPLE_S` seconds (10) one
-//!   JSON line to `<git common dir>/l7r-events/samples/mem-samples.jsonl`, read straight from the cgroup's files and `/proc` - no
-//!   `make`, no program started a sample. It ends when the pid file no longer names it (a stop, a second sampler, the clone
-//!   deleted), after `L7R_SAMPLE_MAX_H` hours (12), and when the file passes [`MAX_BYTES`]; each end is a line of `sampler.log`
-//!   beside the samples. Where a build replaces its binary it `exec`s the new one (`run --common <dir> --first <its first
-//!   start>`, the same pid, its hours counted from the first start), so a sample reads with the built code within one interval
-//!   (461 T61); a re-run that fails samples on and asks again at the next sample. The path watched is the shared tools' `good`
-//!   link's where the program is a versioned build under it ([`stable`], 470 T32), and a start that finds the running sampler's
-//!   program deleted stops it and starts a new one.
-//! - `stop` (`make sampler-stop`): the pid file removed and the sampler sent `TERM`.
-//! - `status` (`make sampler`): running or not, the file's lines and size, the last line of `sampler.log`.
-//! - `report` (`make sampler-report`): [`report`].
-//!
-//! WHY A FOLDER OF ITS OWN under `l7r-events/`: every reader of that directory takes a `.jsonl` there for a feature's event log -
-//! the hook's launch lookup scans the most recently written first (`event_log_hooks.rs`, `launch_line`), `make task-time` and the
-//! step-back bundle read every one, and `make speckit-todo` calls a clone active by the newest file's time - so a file written
-//! every ten seconds beside them would be scanned by every hook and keep an idle clone "active". None of them descends.
-//!
-//! THE OTHER CONTAINERS (461 T230, `others.rs`): each sample also holds the host's pressure beside this container's own (`host`,
-//! `own`) and every other container's load read through `host-diag` (`others`, or `others_unknown` with why) - the one program a
-//! sample starts, killed past its timeout. THE COUNT'S OWN STEP (461 T231, `adjust.rs`): after each sample the builder count is
-//! stepped down one while another container is busy, or while the build slots' waits a tree-hour stay over their line
-//! (461 T244), and back up once neither has been; a sampler's end removes its stepped count.
-//!
-//! THE SIZE BOUND, [`MAX_BYTES`], is 16 MiB: a line was about 280 bytes with four trees held (11,097 bytes for 40 samples,
-//! measured 2026-11-26) and is about 1,000 with the host's pressure and four other containers (461 T230), so a twelve-hour run at
-//! ten seconds is 4,320 lines, about 4.3 MB, and 16 MiB holds about 46 sampled hours. A start
-//! that finds the file past the bound moves it to `mem-samples.1.jsonl` (the one before it dropped) and begins a new one, so
-//! sampling never ends for good at the bound and the two files together are at most 32 MiB, about 92 sampled hours; the report
-//! reads both.
+// `l7r-gate measure sampler` (feature 451 T274): THE MEMORY AND LOAD SAMPLER. The number of builders at once is certified against
+// the container's memory limit (10 GiB, no swap) from samples, and on 2026-11-26 those samples were a shell loop the coordinating
+// session started by hand - so the three- and four-at-once comment batches ran unsampled (`docs/process/process-decisions.md`, "Two code
+// builders at once"). Tooling, not remembering: `make builder-tree` starts the sampler with every handout.
+//
+// - `start` (`make sampler-start`): one sampler a clone. `<git common dir>/l7r-sampler.pid` holds the sampler's pid and its start
+//   time (the 22nd field of its `/proc/<pid>/stat`); a start that finds that process alive says one is running, and one that finds
+//   it gone (or a zombie) replaces it. The sampler is `l7r-gate measure sampler run`, started through `setsid` with its standard
+//   streams `/dev/null` and none of the caller's descriptors (a caller reading the start through a pipe would otherwise wait
+//   twelve hours, and a build slot's `flock` descriptor would be held as long).
+// - `run`: the sampler itself. It writes its own pid and start time to the pid file, then every `L7R_SAMPLE_S` seconds (10) one
+//   JSON line to `<git common dir>/l7r-events/samples/mem-samples.jsonl`, read straight from the cgroup's files and `/proc` - no
+//   `make`, no program started a sample. It ends when the pid file no longer names it (a stop, a second sampler, the clone
+//   deleted), after `L7R_SAMPLE_MAX_H` hours (12), and when the file passes [`MAX_BYTES`]; each end is a line of `sampler.log`
+//   beside the samples. Where a build replaces its binary it `exec`s the new one (`run --common <dir> --first <its first
+//   start>`, the same pid, its hours counted from the first start), so a sample reads with the built code within one interval
+//   (461 T61); a re-run that fails samples on and asks again at the next sample. The path watched is the shared tools' `good`
+//   link's where the program is a versioned build under it ([`stable`], 470 T32), and a start that finds the running sampler's
+//   program deleted stops it and starts a new one.
+// - `stop` (`make sampler-stop`): the pid file removed and the sampler sent `TERM`.
+// - `status` (`make sampler`): running or not, the file's lines and size, the last line of `sampler.log`.
+// - `report` (`make sampler-report`): [`report`].
+//
+// WHY A FOLDER OF ITS OWN under `l7r-events/`: every reader of that directory takes a `.jsonl` there for a feature's event log -
+// the hook's launch lookup scans the most recently written first (`event_log_hooks.rs`, `launch_line`), `make task-time` and the
+// step-back bundle read every one, and `make speckit-todo` calls a clone active by the newest file's time - so a file written
+// every ten seconds beside them would be scanned by every hook and keep an idle clone "active". None of them descends.
+//
+// THE OTHER CONTAINERS (461 T230, `others.rs`): each sample also holds the host's pressure beside this container's own (`host`,
+// `own`) and every other container's load read through `host-diag` (`others`, or `others_unknown` with why) - the one program a
+// sample starts, killed past its timeout. THE COUNT'S OWN STEP (461 T231, `adjust.rs`): after each sample the builder count is
+// stepped down one while another container is busy, or while the build slots' waits a tree-hour stay over their line
+// (461 T244), and back up once neither has been; a sampler's end removes its stepped count.
+//
+// THE SIZE BOUND, [`MAX_BYTES`], is 16 MiB: a line was about 280 bytes with four trees held (11,097 bytes for 40 samples,
+// measured 2026-11-26) and is about 1,000 with the host's pressure and four other containers (461 T230), so a twelve-hour run at
+// ten seconds is 4,320 lines, about 4.3 MB, and 16 MiB holds about 46 sampled hours. A start
+// that finds the file past the bound moves it to `mem-samples.1.jsonl` (the one before it dropped) and begins a new one, so
+// sampling never ends for good at the bound and the two files together are at most 32 MiB, about 92 sampled hours; the report
+// reads both.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -55,63 +55,63 @@ pub mod adjust;
 pub mod others;
 pub mod report;
 
-/// The pid file, in the git common directory: `<pid> <start time>`.
+// The pid file, in the git common directory: `<pid> <start time>`.
 pub const PID: &str = builder_auto::SAMPLER_PID;
-/// The samples' folder, under the git common directory.
+// The samples' folder, under the git common directory.
 pub const DIR: &str = "l7r-events/samples";
-/// The samples being written.
+// The samples being written.
 pub const FILE: &str = "mem-samples.jsonl";
-/// The file before it, moved there when a start found it past the bound.
+// The file before it, moved there when a start found it past the bound.
 pub const KEPT: &str = "mem-samples.1.jsonl";
-/// Each start and end of a sampler, a line.
+// Each start and end of a sampler, a line.
 const LOG: &str = "sampler.log";
-/// The seconds between samples unless `L7R_SAMPLE_S` says otherwise: the hand loop's interval of 2026-11-26, kept so the kept logs
-/// and the sampler's compare sample for sample.
+// The seconds between samples unless `L7R_SAMPLE_S` says otherwise: the hand loop's interval of 2026-11-26, kept so the kept logs
+// and the sampler's compare sample for sample.
 pub const EVERY_S: u64 = 10;
-/// The hours a sampler runs unless `L7R_SAMPLE_MAX_H` says otherwise. GUESS: longer than any batch of builders run so far (the
-/// longest, 2026-11-25/26, about ten hours), so a sampler nobody stops still ends.
+// The hours a sampler runs unless `L7R_SAMPLE_MAX_H` says otherwise. GUESS: longer than any batch of builders run so far (the
+// longest, 2026-11-25/26, about ten hours), so a sampler nobody stops still ends.
 pub const MAX_H: u64 = 12;
-/// The size past which a sampler ends and the next start begins a new file (the module's note has the arithmetic).
+// The size past which a sampler ends and the next start begins a new file (the module's note has the arithmetic).
 pub const MAX_BYTES: u64 = 16 << 20;
-/// The anonymous memory, in GiB, a sample is counted over unless `L7R_MEM_MARGIN_GIB` says otherwise. GUESS: 3 GiB under the
-/// 10 GiB limit, the margin the two- and three-builder runs of 2026-11-26 were read against (peaks 6.3 and 6.4 GiB); a knob.
+// The anonymous memory, in GiB, a sample is counted over unless `L7R_MEM_MARGIN_GIB` says otherwise. GUESS: 3 GiB under the
+// 10 GiB limit, the margin the two- and three-builder runs of 2026-11-26 were read against (peaks 6.3 and 6.4 GiB); a knob.
 pub const MARGIN_GIB: f64 = 7.0;
 
 const USAGE: &str = "usage: l7r-gate measure sampler start | stop | status | run --common <git common dir> | report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...\n";
 
-/// What a sampler reads of the world outside its clone.
+// What a sampler reads of the world outside its clone.
 pub struct Env {
-    /// The clone's git common directory.
+    // The clone's git common directory.
     pub common: PathBuf,
-    /// The cgroup's files (`/sys/fs/cgroup`).
+    // The cgroup's files (`/sys/fs/cgroup`).
     pub cgroup: PathBuf,
-    /// `/proc`.
+    // `/proc`.
     pub proc: PathBuf,
-    /// The seconds between samples.
+    // The seconds between samples.
     pub every_s: u64,
-    /// The seconds a sampler runs.
+    // The seconds a sampler runs.
     pub max_s: u64,
-    /// The size past which it ends.
+    // The size past which it ends.
     pub max_bytes: u64,
-    /// The machine's cores.
+    // The machine's cores.
     pub cores: usize,
-    /// The margin a sample is counted over, GiB.
+    // The margin a sample is counted over, GiB.
     pub margin_gib: f64,
-    /// The detached sampler's program and arguments.
+    // The detached sampler's program and arguments.
     pub worker: Vec<String>,
-    /// The tenths of a second a start waits for its sampler to name itself.
+    // The tenths of a second a start waits for its sampler to name itself.
     pub wait_tenths: u32,
-    /// The program this sampler runs, where it re-runs itself once rebuilt (none: never).
+    // The program this sampler runs, where it re-runs itself once rebuilt (none: never).
     pub exe: Option<PathBuf>,
-    /// When the first sampler of this run began, where this one is its re-run (`--first`).
+    // When the first sampler of this run began, where this one is its re-run (`--first`).
     pub first: Option<u64>,
-    /// Replaces this process by the program and arguments given; what it returns is why it could not.
+    // Replaces this process by the program and arguments given; what it returns is why it could not.
     pub exec: fn(&[String]) -> std::io::Error,
-    /// The `host-diag` client and its words before the host's command (`others.rs`); empty: none, every reading unknown.
+    // The `host-diag` client and its words before the host's command (`others.rs`); empty: none, every reading unknown.
     pub host_diag: Vec<String>,
-    /// The milliseconds a `host-diag` call may take.
+    // The milliseconds a `host-diag` call may take.
     pub host_timeout_ms: u64,
-    /// The builders' ceiling where a test names it; none: the tiers' setting, read each sample.
+    // The builders' ceiling where a test names it; none: the tiers' setting, read each sample.
     pub ceiling: Option<usize>,
 }
 
@@ -151,8 +151,8 @@ impl Env {
         }
     }
 
-    /// The builders' ceiling (461 T231): the count the tiers record (`make builders-set`) in the switch record's home - the
-    /// coordinator's tree (463 T055, the layout resolver's answer).
+    // The builders' ceiling (461 T231): the count the tiers record (`make builders-set`) in the switch record's home - the
+    // coordinator's tree (463 T055, the layout resolver's answer).
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
             let home = l7r_shared::layout::Layout::from_common(&self.common).switch_home();
@@ -165,7 +165,7 @@ impl Env {
     }
 }
 
-/// The `host-diag` client: `L7R_HOST_DIAG` where set (empty there: none, `0` too), else [`others::HOST_DIAG`] where it is a file.
+// The `host-diag` client: `L7R_HOST_DIAG` where set (empty there: none, `0` too), else [`others::HOST_DIAG`] where it is a file.
 fn host_diag(given: Option<&str>) -> Vec<String> {
     let path = given.unwrap_or(others::HOST_DIAG);
     if path.is_empty() || path == "0" || !Path::new(path).is_file() {
@@ -174,7 +174,7 @@ fn host_diag(given: Option<&str>) -> Vec<String> {
     vec![path.to_owned()]
 }
 
-/// This process replaced by `argv`'s program, `exec(3)`: it returns only where that failed.
+// This process replaced by `argv`'s program, `exec(3)`: it returns only where that failed.
 fn exec_live(argv: &[String]) -> std::io::Error {
     use std::os::unix::process::CommandExt as _;
     let Some((program, words)) = argv.split_first() else {
@@ -195,20 +195,20 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
-/// The number after `key` on the line of `text` that opens with it (`anon 123` of `memory.stat`, `oom_kill 0` of `memory.events`).
+// The number after `key` on the line of `text` that opens with it (`anon 123` of `memory.stat`, `oom_kill 0` of `memory.events`).
 fn keyed(text: &str, key: &str) -> Option<u64> {
     text.lines()
         .find_map(|l| l.strip_prefix(key)?.strip_prefix(' ')?.trim().parse().ok())
 }
 
-/// A pressure file's `total=` on its `some` or `full` line, microseconds stalled since the cgroup began.
+// A pressure file's `total=` on its `some` or `full` line, microseconds stalled since the cgroup began.
 fn stalled(text: &str, kind: &str) -> Option<u64> {
     let line = text.lines().find(|l| l.starts_with(kind))?;
     line.split_whitespace()
         .find_map(|w| w.strip_prefix("total=")?.parse().ok())
 }
 
-/// The processes whose command name is `rustc`.
+// The processes whose command name is `rustc`.
 fn rustc(proc: &Path) -> usize {
     std::fs::read_dir(proc)
         .into_iter()
@@ -224,16 +224,16 @@ fn rustc(proc: &Path) -> usize {
         .count()
 }
 
-/// The command names of the builds' own processes: the compiler, cargo, and the linkers it runs.
+// The command names of the builds' own processes: the compiler, cargo, and the linkers it runs.
 const BUILDS: [&str; 9] = [
     "rustc", "cargo", "cc", "c++", "ld", "ld.lld", "rust-lld", "collect2", "mold",
 ];
 
-/// The longest command line a sample keeps, in bytes (461 T209): enough for a program and its first arguments - a GUESS knob, so a
-/// sample line stays a line (a compiler's command line, which the builds' rule leaves out anyway, runs to tens of kilobytes).
+// The longest command line a sample keeps, in bytes (461 T209): enough for a program and its first arguments - a GUESS knob, so a
+// sample line stays a line (a compiler's command line, which the builds' rule leaves out anyway, runs to tens of kilobytes).
 pub const ARGS_CAP: usize = 240;
 
-/// The largest process outside the builds: its pid, command name, command line and resident bytes.
+// The largest process outside the builds: its pid, command name, command line and resident bytes.
 #[derive(Debug, PartialEq, Eq)]
 struct Top {
     pid: u32,
@@ -242,8 +242,8 @@ struct Top {
     rss: u64,
 }
 
-/// A process's command line, its NUL-separated words joined by spaces and cut at [`ARGS_CAP`] on a character's boundary, ` ...`
-/// marking the cut; empty where it gives none (a kernel thread, a zombie).
+// A process's command line, its NUL-separated words joined by spaces and cut at [`ARGS_CAP`] on a character's boundary, ` ...`
+// marking the cut; empty where it gives none (a kernel thread, a zombie).
 fn args_of(dir: &Path) -> String {
     let raw = std::fs::read(dir.join("cmdline")).unwrap_or_default();
     let text = String::from_utf8_lossy(&raw).replace('\0', " ");
@@ -258,12 +258,12 @@ fn args_of(dir: &Path) -> String {
     format!("{} ...", text[..cut].trim_end())
 }
 
-/// THE LARGEST PROCESS OUTSIDE THE BUILDS (461 T163): its pid, command name, command line and resident bytes (`VmRSS` of its
-/// `status`), a process of the builds' own ([`BUILDS`]) or one whose program is under a `target/` directory (a test binary, a build
-/// script) left out - so a resident that is no build's shows in the samples (on 2026-11-28 the session's rust-analyzer grew from 1.4
-/// to 3.2 GiB over six hours and no sample said so: `docs/records/measurements/2026-11-28/t35-builders/`). The pid and command line since 461
-/// T209: an `l7r-gate` of 1.23 GiB was the largest 2026-11-29 16:01-16:11Z and no record said which one, nor whether it grew. None
-/// where no process gives a size.
+// THE LARGEST PROCESS OUTSIDE THE BUILDS (461 T163): its pid, command name, command line and resident bytes (`VmRSS` of its
+// `status`), a process of the builds' own ([`BUILDS`]) or one whose program is under a `target/` directory (a test binary, a build
+// script) left out - so a resident that is no build's shows in the samples (on 2026-11-28 the session's rust-analyzer grew from 1.4
+// to 3.2 GiB over six hours and no sample said so: `docs/records/measurements/2026-11-28/t35-builders/`). The pid and command line since 461
+// T209: an `l7r-gate` of 1.23 GiB was the largest 2026-11-29 16:01-16:11Z and no record said which one, nor whether it grew. None
+// where no process gives a size.
 fn largest(proc: &Path) -> Option<Top> {
     std::fs::read_dir(proc)
         .into_iter()
@@ -296,14 +296,14 @@ fn largest(proc: &Path) -> Option<Top> {
         .max_by(|a, b| a.rss.cmp(&b.rss).then_with(|| b.comm.cmp(&a.comm)))
 }
 
-/// What the pid file names: a pid and its start time.
+// What the pid file names: a pid and its start time.
 fn named(env: &Env) -> Option<(u32, u64)> {
     let text = read(&env.common.join(PID));
     let (pid, start) = text.trim().split_once(' ')?;
     Some((pid.parse().ok()?, start.parse().ok()?))
 }
 
-/// The sampler the pid file names, where that process is alive.
+// The sampler the pid file names, where that process is alive.
 fn running(env: &Env) -> Option<u32> {
     let (pid, start) = named(env)?;
     (began(&env.proc, pid) == Some(start)).then_some(pid)
@@ -321,12 +321,12 @@ fn now() -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-/// ONE SAMPLE at `secs`: anonymous memory (`anon`, the in-use figure here: shmem and unreclaimable slab are zero, the rest of
-/// `cur` is page cache, which is given back), `memory.current`, `memory.peak` and `memory.max` in bytes, the memory and CPU
-/// stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, who holds each
-/// held pool tree, the largest process outside the builds (`top`, `top_rss`, `top_pid`, `top_args`: [`largest`]), and the process
-/// slots - `pids` (`pids.current`, `pids.max`) and `pid_top`, the command names holding the most threads (463 T108). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
-/// `/proc/pressure/cpu` is not there).
+// ONE SAMPLE at `secs`: anonymous memory (`anon`, the in-use figure here: shmem and unreclaimable slab are zero, the rest of
+// `cur` is page cache, which is given back), `memory.current`, `memory.peak` and `memory.max` in bytes, the memory and CPU
+// stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, who holds each
+// held pool tree, the largest process outside the builds (`top`, `top_rss`, `top_pid`, `top_args`: [`largest`]), and the process
+// slots - `pids` (`pids.current`, `pids.max`) and `pid_top`, the command names holding the most threads (463 T108). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
+// `/proc/pressure/cpu` is not there).
 #[must_use]
 pub fn sample(env: &Env, secs: u64) -> Value {
     let cg = |name: &str| read(&env.cgroup.join(name));
@@ -394,10 +394,10 @@ pub fn sample(env: &Env, secs: u64) -> Value {
     Value::Object(fields)
 }
 
-/// THE HANDOUT'S MEMORY READING put on `row` as `mem_use` (470 T25): the shared slice's anon + kernel where the row's `shared`
-/// holds it, else this container's own under `cgroup` - `l7r_shared::memuse`'s reading as `make builder-tree` takes it from this
-/// row - with its `from`, the refusal's `line` and the `reserve` under it (470 T38: the lane gate's and the tier's peaks less what
-/// their sessions hold, `l7r_shared::memuse::reserve`); nothing where neither reads.
+// THE HANDOUT'S MEMORY READING put on `row` as `mem_use` (470 T25): the shared slice's anon + kernel where the row's `shared`
+// holds it, else this container's own under `cgroup` - `l7r_shared::memuse`'s reading as `make builder-tree` takes it from this
+// row - with its `from`, the refusal's `line` and the `reserve` under it (470 T38: the lane gate's and the tier's peaks less what
+// their sessions hold, `l7r_shared::memuse::reserve`); nothing where neither reads.
 pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
     let reading = l7r_shared::memuse::of_row(row).or_else(|| l7r_shared::memuse::own(cgroup));
     if let (Some(u), Some(fields)) = (reading, row.as_object_mut()) {
@@ -405,7 +405,7 @@ pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
     }
 }
 
-/// The other containers' reading through `host-diag` (`others.rs`), or why there is none.
+// The other containers' reading through `host-diag` (`others.rs`), or why there is none.
 fn host_reading(env: &Env) -> Result<String, String> {
     if env.host_diag.is_empty() {
         return Err(format!(
@@ -418,8 +418,8 @@ fn host_reading(env: &Env) -> Result<String, String> {
     others::call(&argv, std::time::Duration::from_millis(env.host_timeout_ms))
 }
 
-/// `line` at the end of `path`; a line that cannot be written is lost, never an error of the sampler's - and its folder is not
-/// made here: a sampler whose clone was deleted under it ends without making the clone's directories again.
+// `line` at the end of `path`; a line that cannot be written is lost, never an error of the sampler's - and its folder is not
+// made here: a sampler whose clone was deleted under it ends without making the clone's directories again.
 fn append(path: &Path, line: &str) {
     let file = std::fs::OpenOptions::new()
         .create(true)
@@ -434,11 +434,11 @@ fn size(path: &Path) -> u64 {
     path.metadata().map_or(0, |m| m.len())
 }
 
-/// The program at this sampler's path where it is no longer the one this process runs - a build replaced it (461 T61: pid
-/// 3387947 ran the code it started with for its twelve hours, listing the lane's tree in 215 samples after 461 T13 left it out).
-/// Two `stat`s, the cheap stand-in for a content id: `<proc>/self/exe` follows the kernel's link to the file this process runs,
-/// even once unlinked, and its device and inode are the path's until a build puts a new file there. A path not there (a build
-/// mid-link) is no rebuild. The path is [`stable`]'s, the `good` link's where the program is a versioned tools' build.
+// The program at this sampler's path where it is no longer the one this process runs - a build replaced it (461 T61: pid
+// 3387947 ran the code it started with for its twelve hours, listing the lane's tree in 215 samples after 461 T13 left it out).
+// Two `stat`s, the cheap stand-in for a content id: `<proc>/self/exe` follows the kernel's link to the file this process runs,
+// even once unlinked, and its device and inode are the path's until a build puts a new file there. A path not there (a build
+// mid-link) is no rebuild. The path is [`stable`]'s, the `good` link's where the program is a versioned tools' build.
 fn rebuilt(env: &Env) -> Option<PathBuf> {
     use std::os::unix::fs::MetadataExt as _;
     // the tools' `good` link where the program is a versioned build under it (470 T32, [`stable`])
@@ -448,10 +448,10 @@ fn rebuilt(env: &Env) -> Option<PathBuf> {
     (running != there).then_some(exe)
 }
 
-/// THE PATH A SAMPLER WATCHES for its next build (470 T32): the shared tools' `good` link's where `exe` sits in a versioned build
-/// beside it (`<tools>/good.<commit>/l7r-gate`, the `good` link naming the newest), else `exe` itself. `current_exe` resolves the
-/// link, and a versioned file is never written again - so pid 19106, started 2026-12-02T02:02:57Z from `good.93f514a8c3`, watched a
-/// path no build moved and ran without 470 T25's `mem_use` for four hours.
+// THE PATH A SAMPLER WATCHES for its next build (470 T32): the shared tools' `good` link's where `exe` sits in a versioned build
+// beside it (`<tools>/good.<commit>/l7r-gate`, the `good` link naming the newest), else `exe` itself. `current_exe` resolves the
+// link, and a versioned file is never written again - so pid 19106, started 2026-12-02T02:02:57Z from `good.93f514a8c3`, watched a
+// path no build moved and ran without 470 T25's `mem_use` for four hours.
 pub(super) fn stable(exe: &Path) -> PathBuf {
     let linked = || {
         let dir = exe.parent()?;
@@ -462,7 +462,7 @@ pub(super) fn stable(exe: &Path) -> PathBuf {
     linked().unwrap_or_else(|| exe.to_path_buf())
 }
 
-/// The re-run's words: the sampler's own `run`, its first start carried so its hours count from there.
+// The re-run's words: the sampler's own `run`, its first start carried so its hours count from there.
 fn rerun(env: &Env, exe: &Path, first: u64) -> Vec<String> {
     let common = env.common.to_string_lossy();
     [
@@ -479,9 +479,9 @@ fn rerun(env: &Env, exe: &Path, first: u64) -> Vec<String> {
     .to_vec()
 }
 
-/// THE SAMPLER'S LOOP, as process `me` (its pid and start time): the pid file written, then a sample and a nap until the pid file
-/// names another, the hours pass or the file passes its bound - and, its binary rebuilt, the new one `exec`ed in its place, the
-/// same pid and start time, so the pid file still names it (461 T61). Why it ended, which `sampler.log` keeps too.
+// THE SAMPLER'S LOOP, as process `me` (its pid and start time): the pid file written, then a sample and a nap until the pid file
+// names another, the hours pass or the file passes its bound - and, its binary rebuilt, the new one `exec`ed in its place, the
+// same pid and start time, so the pid file still names it (461 T61). Why it ended, which `sampler.log` keeps too.
 pub fn work(
     env: &Env,
     me: (u32, u64),
@@ -557,9 +557,9 @@ pub fn work(
     why
 }
 
-/// Every descriptor past the standard three marked close-on-exec, so the detached sampler holds none of the caller's (as the page
-/// sessions' runner does, `pages/src/runner.rs`): a `make builder-tree` read through a pipe would otherwise wait for the sampler
-/// to end, and a build slot's or a run lock's `flock` would be held for its twelve hours.
+// Every descriptor past the standard three marked close-on-exec, so the detached sampler holds none of the caller's (as the page
+// sessions' runner does, `pages/src/runner.rs`): a `make builder-tree` read through a pipe would otherwise wait for the sampler
+// to end, and a build slot's or a run lock's `flock` would be held for its twelve hours.
 fn close_inherited() {
     extern "C" {
         fn fcntl(fd: i32, cmd: i32, arg: i32) -> i32;
@@ -578,30 +578,30 @@ fn close_inherited() {
     }
 }
 
-/// The sampler `pid` sent `TERM` by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program
-/// started here before cannot start at the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and the
-/// sampler then ran on - beside a new one at a start, for its twelve hours at a stop - with nothing said. A target gone reads ESRCH,
-/// ignored as the program's failure was.
+// The sampler `pid` sent `TERM` by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program
+// started here before cannot start at the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and the
+// sampler then ran on - beside a new one at a start, for its twelve hours at a stop - with nothing said. A target gone reads ESRCH,
+// ignored as the program's failure was.
 fn term(pid: u32) {
     l7r_shared::signal::send(term_target(pid), l7r_shared::signal::SIGTERM);
 }
 
-/// What [`term`] signals for `pid`: the process itself, never its group. The shared guard sends nothing to 0 (the caller's own
-/// group), 1 (init) or a pid no `i32` holds (the `kill` program read 4294967295 as -1, every process) - a pid file can name any of
-/// them. Kept apart so a test reads that refusal (`l7r_shared::signal::arg`) without a signal sent.
+// What [`term`] signals for `pid`: the process itself, never its group. The shared guard sends nothing to 0 (the caller's own
+// group), 1 (init) or a pid no `i32` holds (the `kill` program read 4294967295 as -1, every process) - a pid file can name any of
+// them. Kept apart so a test reads that refusal (`l7r_shared::signal::arg`) without a signal sent.
 fn term_target(pid: u32) -> l7r_shared::signal::Target {
     l7r_shared::signal::Target::Process(pid)
 }
 
-/// Whether process `pid`'s program is deleted - the kernel's link to it reads ` (deleted)` - as a versioned tools' build is once pruned
-/// (470 T32: pid 19106 ran `good.93f514a8c3/l7r-gate (deleted)`, and every handout's start said one was running).
+// Whether process `pid`'s program is deleted - the kernel's link to it reads ` (deleted)` - as a versioned tools' build is once pruned
+// (470 T32: pid 19106 ran `good.93f514a8c3/l7r-gate (deleted)`, and every handout's start said one was running).
 fn deleted(env: &Env, pid: u32) -> bool {
     std::fs::read_link(env.proc.join(pid.to_string()).join("exe"))
         .is_ok_and(|p| p.to_string_lossy().ends_with(" (deleted)"))
 }
 
-/// `start`: the running sampler named, or a new one started detached - a dead one's pid file replaced, a samples file past its
-/// bound moved aside first.
+// `start`: the running sampler named, or a new one started detached - a dead one's pid file replaced, a samples file past its
+// bound moved aside first.
 fn start(env: &Env) -> Reply {
     let file = env.samples();
     let mut said = String::new();
@@ -665,7 +665,7 @@ fn start(env: &Env) -> Reply {
     }
 }
 
-/// `stop`: the pid file removed, which ends the sampler at its next sample, and the process sent `TERM`, which ends it now.
+// `stop`: the pid file removed, which ends the sampler at its next sample, and the process sent `TERM`, which ends it now.
 fn stop(env: &Env) -> Reply {
     let was = running(env);
     let _ = std::fs::remove_file(env.common.join(PID));
@@ -686,7 +686,7 @@ fn stop(env: &Env) -> Reply {
     )
 }
 
-/// `status`: running or not, what the samples file holds, and the log's last line.
+// `status`: running or not, what the samples file holds, and the log's last line.
 fn status(env: &Env) -> Reply {
     let file = env.samples();
     let state = running(env).map_or_else(
@@ -719,7 +719,7 @@ fn status(env: &Env) -> Reply {
     )
 }
 
-/// `run`: the sampler, as this process, on the clock.
+// `run`: the sampler, as this process, on the clock.
 fn run(env: &Env) -> Reply {
     let pid = std::process::id();
     let me = (pid, began(&env.proc, pid).unwrap_or(0));
@@ -740,8 +740,8 @@ fn verb(args: &[String], env: &Env) -> Reply {
     }
 }
 
-/// `l7r-gate measure sampler <args>` from `cwd`: the clone is `--common <dir>`'s, else the one `cwd` is in, read from the files by the
-/// layout resolver and no git asked (463 T055: git refused a tree its files alone describe); `--first <secs>` is a re-run's first start.
+// `l7r-gate measure sampler <args>` from `cwd`: the clone is `--common <dir>`'s, else the one `cwd` is in, read from the files by the
+// layout resolver and no git asked (463 T055: git refused a tree its files alone describe); `--first <secs>` is a re-run's first start.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let flag = |name: &str| {

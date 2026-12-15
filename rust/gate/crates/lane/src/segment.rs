@@ -1,70 +1,70 @@
-//! `l7r-gate lane segment` (470 T124; the GM 2026-12-05: builders and the lane run as separate processes, so the session cannot see
-//! at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
-//! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process/process-decisions.md`, "The two stages
-//! are PROMOTION and VALIDATION") - e.g.
-//! `2 / 3 builders active · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`.
-//! No batch id, never "tier", a tier number or "b <n>";
-//! `, <m> queued` only where m > 0 (the GM: no `0 waiting`; 470 T155, the GM 2026-12-05: "queued", not "waiting"):
-//!
-//! - THE BUILDERS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
-//!   like to see something like 3 builder slots"; 470 T155, the GM the same day: "build", not "builder", read `<n> build slots`
-//!   until 477 T417, the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): `<Y> / <X> builders
-//!   active` ([`slots`]) - X the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count,
-//!   `make builders-set`, lowered to the living sampler's stepped one, `L7R_BUILDERS` over both; the sampler's liveness from its
-//!   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
-//!   holds, a repair's the lane's runner briefed among them, whose holder wrote a line of the event log within 15 minutes - a
-//!   dead builder's tree, still held, is none;
-//! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
-//!   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
-//!   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
-//!   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
-//!   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
-//!   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them whatever the state;
-//! - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
-//!   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
-//!   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
-//!   gate run of the batch, the gate beside its review and the re-run after a fix-up included, a landing that takes the gate beside
-//!   it none (468 T214) ([`validating`]);
-//! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> queued`, its
-//!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
-//!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
-//!   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> queued`, or
-//!   `validation held[, <j> queued]` under `make lane-hold`;
-//! - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
-//!   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
-//!   queue's words and before a conflict's `stuck - ...` (`promotion: 5 queued (rebuilding tools since 3:24)`) - from the runner's
-//!   own `rebuild` line to its `rebuilt`, `start` or `stop` line; and validation's likewise while any holder has the lane's tree's
-//!   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
-//!   its restart on a new build among them), since the hold's start - `validation: 5 queued (rebuilding tools since 8:22)`.
-//!
-//! EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
-//! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
-//! fix-up check's end from its reply's line in the tier review's own log (`l7r-lane/findings.jsonl`, 470 T131: lane-214 read
-//! `review` for 19 minutes after its reply, the lane's log saying nothing until its `taken` line).
-//!
-//! H:MM is the snapshot's or the batch line's `utc` in the machine's local time, in 12-hour form (`date`'s `%-I:%M`; the GM: "11:55
-//! should be obvious", and 470 T131, "I would like to see 12-hour time instead of 24-hour time" - `since 1:57`), no date, no am/pm,
-//! left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
-//!
-//! THE COUNTS ARE EACH STAGE'S OWN "CHANGES" (the task line): PROMOTION counts as the correctness runner does (`snapshot.rs`'s
-//! `chain`), the first-parent chain - `<n>` the snapshot line's `changes` (`develop`..S), `<m>` `git rev-list --first-parent S..staging`
-//! (`develop..staging` once develop moved or before any snapshot): a builder's hand-in is one commit, and a `make file-staged` filing,
-//! a merge that took main into staging (its side's commits none) and an ejection's revert are one change each, as the snapshot
-//! counts them. VALIDATION counts hand-ins alone, as the batch does (`runner/run/snapshot.rs`, step 1): `<k>` the batch line's
-//! `changes`, `<j>` `make lane`'s `<j> waiting` in every state (470 T162, `crate::lane::waiting_now`: the same reading of the pool's
-//! log, the hand-in refs, the lane's log and `origin/main`) - filings, take-main merges, ejection reverts and the batch's review-only
-//! integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s
-//! reading too slow for the redraw), and a promotion that moves develop leaves the hand-ins it carried with no ref - at ~03:45Z
-//! 2026-12-06 the line read `4 validating since 10:01 (rechecking run #2)` with no count while `make lane` said `12 waiting`, and at
-//! 03:54Z `validation queue empty` beside `14 waiting`. A hand-in still on `staging` waits in both stages' counts, as `make lane`
-//! reads it waiting.
-//!
-//! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
-//! sampler's step and pid file (470 T150), the event log's recently written ends (477 T417, [`active`]), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
-//! `pid` still under `/proc/<pid>`, the lock file's mtime its start), the lane's log read from its end, `make lane`'s git reads, one
-//! `git rev-list --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness
-//! is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner). THE STATUS LINE NEVER WAITS FOR IT (470 T162,
-//! [`kept`]): its redraw shows the line a refresh beside it made last.
+// `l7r-gate lane segment` (470 T124; the GM 2026-12-05: builders and the lane run as separate processes, so the session cannot see
+// at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
+// `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process/process-decisions.md`, "The two stages
+// are PROMOTION and VALIDATION") - e.g.
+// `2 / 3 builders active · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`.
+// No batch id, never "tier", a tier number or "b <n>";
+// `, <m> queued` only where m > 0 (the GM: no `0 waiting`; 470 T155, the GM 2026-12-05: "queued", not "waiting"):
+//
+// - THE BUILDERS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
+//   like to see something like 3 builder slots"; 470 T155, the GM the same day: "build", not "builder", read `<n> build slots`
+//   until 477 T417, the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): `<Y> / <X> builders
+//   active` ([`slots`]) - X the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count,
+//   `make builders-set`, lowered to the living sampler's stepped one, `L7R_BUILDERS` over both; the sampler's liveness from its
+//   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
+//   holds, a repair's the lane's runner briefed among them, whose holder wrote a line of the event log within 15 minutes - a
+//   dead builder's tree, still held, is none;
+// - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
+//   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
+//   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
+//   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
+//   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
+//   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them whatever the state;
+// - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
+//   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
+//   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
+//   gate run of the batch, the gate beside its review and the re-run after a fix-up included, a landing that takes the gate beside
+//   it none (468 T214) ([`validating`]);
+// - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> queued`, its
+//   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
+//   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
+//   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> queued`, or
+//   `validation held[, <j> queued]` under `make lane-hold`;
+// - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
+//   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
+//   queue's words and before a conflict's `stuck - ...` (`promotion: 5 queued (rebuilding tools since 3:24)`) - from the runner's
+//   own `rebuild` line to its `rebuilt`, `start` or `stop` line; and validation's likewise while any holder has the lane's tree's
+//   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
+//   its restart on a new build among them), since the hold's start - `validation: 5 queued (rebuilding tools since 8:22)`.
+//
+// EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
+// `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
+// fix-up check's end from its reply's line in the tier review's own log (`l7r-lane/findings.jsonl`, 470 T131: lane-214 read
+// `review` for 19 minutes after its reply, the lane's log saying nothing until its `taken` line).
+//
+// H:MM is the snapshot's or the batch line's `utc` in the machine's local time, in 12-hour form (`date`'s `%-I:%M`; the GM: "11:55
+// should be obvious", and 470 T131, "I would like to see 12-hour time instead of 24-hour time" - `since 1:57`), no date, no am/pm,
+// left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
+//
+// THE COUNTS ARE EACH STAGE'S OWN "CHANGES" (the task line): PROMOTION counts as the correctness runner does (`snapshot.rs`'s
+// `chain`), the first-parent chain - `<n>` the snapshot line's `changes` (`develop`..S), `<m>` `git rev-list --first-parent S..staging`
+// (`develop..staging` once develop moved or before any snapshot): a builder's hand-in is one commit, and a `make file-staged` filing,
+// a merge that took main into staging (its side's commits none) and an ejection's revert are one change each, as the snapshot
+// counts them. VALIDATION counts hand-ins alone, as the batch does (`runner/run/snapshot.rs`, step 1): `<k>` the batch line's
+// `changes`, `<j>` `make lane`'s `<j> waiting` in every state (470 T162, `crate::lane::waiting_now`: the same reading of the pool's
+// log, the hand-in refs, the lane's log and `origin/main`) - filings, take-main merges, ejection reverts and the batch's review-only
+// integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s
+// reading too slow for the redraw), and a promotion that moves develop leaves the hand-ins it carried with no ref - at ~03:45Z
+// 2026-12-06 the line read `4 validating since 10:01 (rechecking run #2)` with no count while `make lane` said `12 waiting`, and at
+// 03:54Z `validation queue empty` beside `14 waiting`. A hand-in still on `staging` waits in both stages' counts, as `make lane`
+// reads it waiting.
+//
+// FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
+// sampler's step and pid file (470 T150), the event log's recently written ends (477 T417, [`active`]), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
+// `pid` still under `/proc/<pid>`, the lock file's mtime its start), the lane's log read from its end, `make lane`'s git reads, one
+// `git rev-list --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness
+// is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner). THE STATUS LINE NEVER WAITS FOR IT (470 T162,
+// [`kept`]): its redraw shows the line a refresh beside it made last.
 
 use std::path::Path;
 use std::process::Command;
@@ -77,10 +77,10 @@ use serde_json::Value;
 use crate::runner::run::snapshot::review::TOOK;
 use crate::{hold, log};
 
-/// What joins the line's parts.
+// What joins the line's parts.
 pub const SEP: &str = " · ";
 
-/// `l7r-gate lane segment` from `cwd`: the line, or nothing where `cwd` is in no repository git answers for.
+// `l7r-gate lane segment` from `cwd`: the line, or nothing where `cwd` is in no repository git answers for.
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     let stdout = match crate::lane::common_dir(cwd) {
@@ -94,7 +94,7 @@ pub fn cli(cwd: &Path) -> Reply {
     }
 }
 
-/// The line under `common`, its refs read from `cwd`.
+// The line under `common`, its refs read from `cwd`.
 #[must_use]
 pub fn line(common: &Path, cwd: &Path) -> String {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
@@ -114,7 +114,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     .join(SEP)
 }
 
-/// Staging's changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.
+// Staging's changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.
 fn staged_after(cwd: &Path, from: &str) -> usize {
     crate::lane::git(
         cwd,
@@ -129,7 +129,7 @@ fn staged_after(cwd: &Path, from: &str) -> usize {
     .unwrap_or(0)
 }
 
-/// ` since H:MM`: a log line's `utc` in local time ([`clock`]), or nothing where it has none `date` reads.
+// ` since H:MM`: a log line's `utc` in local time ([`clock`]), or nothing where it has none `date` reads.
 fn since(v: &Value) -> String {
     v["utc"]
         .as_str()
@@ -138,8 +138,8 @@ fn since(v: &Value) -> String {
         .unwrap_or_default()
 }
 
-/// `utc`'s 12-hour H:MM, no am/pm (470 T131), in the machine's local time (the standard library reads no time zone, so `date` answers, as `reviews::local_time`
-/// asks it), or in `zone` where one is given (a test's `TZ`); none where `date` did not read it.
+// `utc`'s 12-hour H:MM, no am/pm (470 T131), in the machine's local time (the standard library reads no time zone, so `date` answers, as `reviews::local_time`
+// asks it), or in `zone` where one is given (a test's `TZ`); none where `date` did not read it.
 fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     let mut c = Command::new("date");
     c.args(["-d", utc, "+%-I:%M"]);
@@ -151,17 +151,17 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
-/// The line's head (470 T150; 477 T417, the GM's form): `<active> / <n> builders active`, "builders" whatever the counts.
+// The line's head (470 T150; 477 T417, the GM's form): `<active> / <n> builders active`, "builders" whatever the counts.
 fn slots(active: usize, n: usize) -> String {
     format!("{active} / {n} builders active")
 }
 
-/// The builders working now under `common` (477 T417, [`active::count`]).
+// The builders working now under `common` (477 T417, [`active::count`]).
 fn active(common: &Path) -> usize {
     active::count(common, std::time::SystemTime::now())
 }
 
-/// The queued count's tail: `, <m> queued` (470 T155), nothing where none waits (the GM, 470 T129: no `0 waiting`).
+// The queued count's tail: `, <m> queued` (470 T155), nothing where none waits (the GM, 470 T129: no `0 waiting`).
 fn waiting(m: usize) -> String {
     if m == 0 {
         String::new()
@@ -170,8 +170,8 @@ fn waiting(m: usize) -> String {
     }
 }
 
-/// The run tail of a state's word (470 T130; the GM 2026-12-05, "which iteration are we on"), in the GM's form (470 T131, `(gate
-/// run #2)`): ` run #<k>`, nothing for the first run.
+// The run tail of a state's word (470 T130; the GM 2026-12-05, "which iteration are we on"), in the GM's form (470 T131, `(gate
+// run #2)`): ` run #<k>`, nothing for the first run.
 fn run_no(k: usize) -> String {
     if k > 1 {
         format!(" run #{k}")
@@ -180,9 +180,9 @@ fn run_no(k: usize) -> String {
     }
 }
 
-/// PROMOTION'S RUN: the snapshot `from[0]` (the tier's lines from it back, newest first) is run 1 plus one for each re-check
-/// after an ejection - each snapshot, back from it, cut after an ejection of its own snapshot before ([`tier_eject`]) - counted
-/// back to the snapshot first frozen, the first one cut after no ejection.
+// PROMOTION'S RUN: the snapshot `from[0]` (the tier's lines from it back, newest first) is run 1 plus one for each re-check
+// after an ejection - each snapshot, back from it, cut after an ejection of its own snapshot before ([`tier_eject`]) - counted
+// back to the snapshot first frozen, the first one cut after no ejection.
 fn promotion_run(from: &[Value]) -> usize {
     let mut runs = 1;
     let mut rest = from.get(1..).unwrap_or_default();
@@ -199,24 +199,24 @@ fn promotion_run(from: &[Value]) -> usize {
     }
 }
 
-/// Whether `l` is a line of the promotion's: the correctness tier's own, or an `eject` of one of its snapshots (`batch` `check-<n>`,
-/// written with no `tier`).
+// Whether `l` is a line of the promotion's: the correctness tier's own, or an `eject` of one of its snapshots (`batch` `check-<n>`,
+// written with no `tier`).
 fn promotion_line(l: &str) -> bool {
     l.contains("\"tier\":\"check\"")
         || (l.contains("\"event\":\"eject\"") && l.contains("\"batch\":\"check-"))
 }
 
-/// An `eject` line of a correctness tier's snapshot that took a change out of `staging` - a revert that could not be made, whose
-/// `eject` line ejected nothing (470 T130), is none.
+// An `eject` line of a correctness tier's snapshot that took a change out of `staging` - a revert that could not be made, whose
+// `eject` line ejected nothing (470 T130), is none.
 fn tier_eject(v: &Value) -> bool {
     v["event"] == "eject"
         && v["why"] != stuck::NO_REVERT
         && v["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
 }
 
-/// PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
-/// taking of main in conflict ([`stuck`]) is said in the state's parentheses whatever the state: among a stuck snapshot's causes,
-/// else after its state (`checking; stuck - main conflict: r4 queued`), else after the queue's words.
+// PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
+// taking of main in conflict ([`stuck`]) is said in the state's parentheses whatever the state: among a stuck snapshot's causes,
+// else after its state (`checking; stuck - main conflict: r4 queued`), else after the queue's words.
 fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
     let mut repairs = stuck::Repairs::new(common);
     let conflict = repairs.conflict(lines, cwd);
@@ -279,7 +279,7 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
     parenthesized(queue, &said)
 }
 
-/// `words` with `said` joined by `; ` in parentheses after it, or `words` alone where nothing is said.
+// `words` with `said` joined by `; ` in parentheses after it, or `words` alone where nothing is said.
 fn parenthesized(words: String, said: &[String]) -> String {
     if said.is_empty() {
         words
@@ -288,20 +288,20 @@ fn parenthesized(words: String, said: &[String]) -> String {
     }
 }
 
-/// A snapshot's state as [`promoting`] reads it: a state's words, or stuck with its `owed` lines, oldest first, whose causes
-/// [`stuck::Repairs::cause`] names.
+// A snapshot's state as [`promoting`] reads it: a state's words, or stuck with its `owed` lines, oldest first, whose causes
+// [`stuck::Repairs::cause`] names.
 enum Promoting<'a> {
     Is(&'static str),
     Stuck(Vec<&'a Value>),
 }
 
-/// The state of snapshot `v` from the tier's lines after it (`newer`, newest first), `after` an ejection or not; none once it moved
-/// `develop`. Its checks under way `checking` (`rechecking` after an ejection); a red of its own run, or any bisection line of its
-/// (`attribute`, `probe`, a prefix's run or move), `finding the bad commit`; an ejection of its `rechecking`, the snapshot again
-/// coming; its `owed` line with nothing ejected `stuck` (a red no change can be ejected for: the runner waits for staging to move),
-/// with every owed line of its since its last ejection (470 T130: each names a cause); and, but where stuck, the runner's own
-/// `stop` after the newest `start` `stopped` (470 T126; an arbiter's `stop`, which names the snapshot, is none). A revert that
-/// could not be made writes an `eject` line that ejected nothing ([`tier_eject`]): no recheck (470 T130).
+// The state of snapshot `v` from the tier's lines after it (`newer`, newest first), `after` an ejection or not; none once it moved
+// `develop`. Its checks under way `checking` (`rechecking` after an ejection); a red of its own run, or any bisection line of its
+// (`attribute`, `probe`, a prefix's run or move), `finding the bad commit`; an ejection of its `rechecking`, the snapshot again
+// coming; its `owed` line with nothing ejected `stuck` (a red no change can be ejected for: the runner waits for staging to move),
+// with every owed line of its since its last ejection (470 T130: each names a cause); and, but where stuck, the runner's own
+// `stop` after the newest `start` `stopped` (470 T126; an arbiter's `stop`, which names the snapshot, is none). A revert that
+// could not be made writes an `eject` line that ejected nothing ([`tier_eject`]): no recheck (470 T130).
 fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting<'a>> {
     let id = &v["id"];
     let mut state = if after { "rechecking" } else { "checking" };
@@ -340,9 +340,9 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
     })
 }
 
-/// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
-/// review's log (`replies`, its text) and `queued`, `make lane`'s `<m> waiting` (470 T162); `tree` the lane's tree's hold's start
-/// where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it.
+// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
+// review's log (`replies`, its text) and `queued`, `make lane`'s `<m> waiting` (470 T162); `tree` the lane's tree's hold's start
+// where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it.
 fn validation(
     lines: &[&str],
     replies: &str,
@@ -399,7 +399,7 @@ fn validation(
     parenthesized(queue, &Vec::from_iter(rebuilding))
 }
 
-/// What of an open batch runs at once, read from its lines in order.
+// What of an open batch runs at once, read from its lines in order.
 #[derive(Default)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -411,32 +411,32 @@ struct Running {
     review: bool,
     fixup: bool,
     check: bool,
-    /// An end stage that stands alone: `pushing`, `splitting` or `ejecting`.
+    // An end stage that stands alone: `pushing`, `splitting` or `ejecting`.
     end: Option<&'static str>,
 }
 
-/// An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first) and the whole lane's
-/// log `log` (newest first, read for ejections, [`fates`]); none for one
-/// ended (`landed`, `stop`; a `stop` marked open no end, 477 T248). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
-/// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
-/// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
-///   reply, but where it takes the gate beside it, 468 T214), beside an owed review until its `beside` line, and ends at a `run`;
-/// - the review from its `owed` line with `review`, the fix-up check from one with `fixup` too, both to their reply recorded
-///   (`replies`, the batch's lines of the tier review's log, [`replied`]; 470 T131) or a `taken` `review`;
-/// - the fix-up from its `fixup` line to its `fixed` line, then `rechecking` (468 T203's re-run after a fix-up, read as the
-///   `fixed` line and the run after it) to the next `beside` or `run`;
-/// - a green `run` or a `push` `pushing`; a red `run`, an `attribute` or a prefix's `run` (`halve.rs`) `splitting`; an `eject`
-///   `ejecting`, each until a line of the others.
-///
-/// A batch whose lines say nothing runs (none of the above standing) reads `gate`: the runner is between its steps.
-///
-/// Its RUN past the first follows the gate's word, or the end stage's - `gate run #3` (470 T130, in the GM's form since 470 T131) -
-/// counting EVERY gate run of the batch: each `beside` (the gate run beside a review or a fix-up check) and each `run` line but one
-/// that took the gate beside it ([`gate_runs`], 468 T214), one more while a gate is under way (or the runner is between its steps,
-/// the next a gate - never a landing that takes the gate beside it). WHY: the runner's attempt number (`attempts/
-/// <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
-/// `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
-/// stage in it (`review + fix-up`) says no run.
+// An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first) and the whole lane's
+// log `log` (newest first, read for ejections, [`fates`]); none for one
+// ended (`landed`, `stop`; a `stop` marked open no end, 477 T248). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
+// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
+// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
+//   reply, but where it takes the gate beside it, 468 T214), beside an owed review until its `beside` line, and ends at a `run`;
+// - the review from its `owed` line with `review`, the fix-up check from one with `fixup` too, both to their reply recorded
+//   (`replies`, the batch's lines of the tier review's log, [`replied`]; 470 T131) or a `taken` `review`;
+// - the fix-up from its `fixup` line to its `fixed` line, then `rechecking` (468 T203's re-run after a fix-up, read as the
+//   `fixed` line and the run after it) to the next `beside` or `run`;
+// - a green `run` or a `push` `pushing`; a red `run`, an `attribute` or a prefix's `run` (`halve.rs`) `splitting`; an `eject`
+//   `ejecting`, each until a line of the others.
+//
+// A batch whose lines say nothing runs (none of the above standing) reads `gate`: the runner is between its steps.
+//
+// Its RUN past the first follows the gate's word, or the end stage's - `gate run #3` (470 T130, in the GM's form since 470 T131) -
+// counting EVERY gate run of the batch: each `beside` (the gate run beside a review or a fix-up check) and each `run` line but one
+// that took the gate beside it ([`gate_runs`], 468 T214), one more while a gate is under way (or the runner is between its steps,
+// the next a gate - never a landing that takes the gate beside it). WHY: the runner's attempt number (`attempts/
+// <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
+// `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
+// stage in it (`review + fix-up`) says no run.
 fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Option<String> {
     let mut r = Running {
         gate: true,
@@ -525,13 +525,13 @@ fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Optio
     })
 }
 
-/// The gate runs of a batch's lines `own` (468 T214): each `beside` and each `run` (a prefix's too, a halving's own gate) but a
-/// run that took the gate beside it; and that `beside`'s `done` while no line has read it yet - the batch's last `beside`, not
-/// dropped, of the attempt after the last `run` (`n`, as `review::standing` holds it), with no `run`, `carry`, `again`, `flaky` run
-/// again or `fixed` (the head moved) after it. A `run` line written since 468 T215 took that gate only where it names it in `took`
-/// ([`since_t215`], 470 T138). WHY: a landing after a gate beside its review gates nothing again - lane-211
-/// (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
-/// `make land` on beside 2's stamp, the push checks alone.
+// The gate runs of a batch's lines `own` (468 T214): each `beside` and each `run` (a prefix's too, a halving's own gate) but a
+// run that took the gate beside it; and that `beside`'s `done` while no line has read it yet - the batch's last `beside`, not
+// dropped, of the attempt after the last `run` (`n`, as `review::standing` holds it), with no `run`, `carry`, `again`, `flaky` run
+// again or `fixed` (the head moved) after it. A `run` line written since 468 T215 took that gate only where it names it in `took`
+// ([`since_t215`], 470 T138). WHY: a landing after a gate beside its review gates nothing again - lane-211
+// (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
+// `make land` on beside 2's stamp, the push checks alone.
 pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     let (mut ran, mut runs, mut unread) = (0, 0, None);
     for x in own {
@@ -559,25 +559,25 @@ pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     (ran, unread)
 }
 
-/// The landing of 468 T215 itself (lane-217's `landed` line): every `run` line the runner wrote after it names the gate beside it
-/// that it took in `took` ([`TOOK`]), and one that names none gated its own tree.
+// The landing of 468 T215 itself (lane-217's `landed` line): every `run` line the runner wrote after it names the gate beside it
+// that it took in `took` ([`TOOK`]), and one that names none gated its own tree.
 const T215_LANDED: &str = "2026-12-05T21:58:10Z";
 
-/// Whether the `run` line `x` was written since 468 T215 landed (470 T138, the tier review's finding f266): read by its own `took`,
-/// not inferred. WHY: the snapshot road rebuilds the lane's tree on a moved main and writes no line saying so, so a landing that
-/// gated afresh after an unread `beside` read as taking it - the landed line and the segment counted 1 run where 2 ran. A line with
-/// no time is read as an older one.
+// Whether the `run` line `x` was written since 468 T215 landed (470 T138, the tier review's finding f266): read by its own `took`,
+// not inferred. WHY: the snapshot road rebuilds the lane's tree on a moved main and writes no line saying so, so a landing that
+// gated afresh after an unread `beside` read as taking it - the landed line and the segment counted 1 run where 2 ran. A line with
+// no time is read as an older one.
 fn since_t215(x: &Value) -> bool {
     x["utc"].as_str().is_some_and(|t| t > T215_LANDED)
 }
 
-/// Whether batch `id`'s review, its lines of the tier review's log `replies`, leaves a finding open that owes a fix-up (468 T217):
-/// red as the runner reads it (`tier_review::state`, `review::reply_units`), each finding on a change the lane's log ejects
-/// (`lane_log::ejected` over `fates`, [`fates`]) answered; no reply yet, nothing open. WHY (review f264): read from the last reply
-/// line alone - a `reviewed` verdict not `CLEAR`, a `fixed` line with a finding - an `edge` finding carried to a filed task (468
-/// T165) read red, though its `deferred` line answers it and the runner takes the gate beside it and pushes: the segment said
-/// `fix-up` where none was owed. WHY the whole log (468 T234, review f276): read over the batch's own `eject` lines alone, a change
-/// another batch ejected and carried again under the same hash read red here and answered in the runner (`review::unejected`).
+// Whether batch `id`'s review, its lines of the tier review's log `replies`, leaves a finding open that owes a fix-up (468 T217):
+// red as the runner reads it (`tier_review::state`, `review::reply_units`), each finding on a change the lane's log ejects
+// (`lane_log::ejected` over `fates`, [`fates`]) answered; no reply yet, nothing open. WHY (review f264): read from the last reply
+// line alone - a `reviewed` verdict not `CLEAR`, a `fixed` line with a finding - an `edge` finding carried to a filed task (468
+// T165) read red, though its `deferred` line answers it and the runner takes the gate beside it and pushes: the segment said
+// `fix-up` where none was owed. WHY the whole log (468 T234, review f276): read over the batch's own `eject` lines alone, a change
+// another batch ejected and carried again under the same hash read red here and answered in the runner (`review::unejected`).
 fn reply_red(id: &str, fates: &[Value], replies: &[Value]) -> bool {
     let ejected: Vec<String> = replies
         .iter()
@@ -592,8 +592,8 @@ fn reply_red(id: &str, fates: &[Value], replies: &[Value]) -> bool {
     )
 }
 
-/// The lines of the lane's log `log` (newest first, as [`line`] reads it) that settle a change's ejection - each `eject` and
-/// `landed` line, oldest first, all `lane_log::ejected` reads - parsed only where a reply is asked.
+// The lines of the lane's log `log` (newest first, as [`line`] reads it) that settle a change's ejection - each `eject` and
+// `landed` line, oldest first, all `lane_log::ejected` reads - parsed only where a reply is asked.
 fn fates(log: &[&str]) -> Vec<Value> {
     let mut out: Vec<Value> = log
         .iter()
@@ -605,9 +605,9 @@ fn fates(log: &[&str]) -> Vec<Value> {
     out
 }
 
-/// Whether the review or fix-up check owed line `x` asks has its reply recorded in `replies` (the batch's lines of the tier review's
-/// log, `l7r_gate_reviews::reviews::tier_review`'s): a review by a `reviewed` line no older than `x`, a check by the `fixed` or
-/// `voided` line of its fix-up's commit. A line with no time to compare reads every `reviewed` line as after it.
+// Whether the review or fix-up check owed line `x` asks has its reply recorded in `replies` (the batch's lines of the tier review's
+// log, `l7r_gate_reviews::reviews::tier_review`'s): a review by a `reviewed` line no older than `x`, a check by the `fixed` or
+// `voided` line of its fix-up's commit. A line with no time to compare reads every `reviewed` line as after it.
 fn replied(x: &Value, replies: &[Value]) -> bool {
     let after = |l: &Value| match (x["utc"].as_str(), l["utc"].as_str()) {
         (Some(asked), Some(said)) => said >= asked,

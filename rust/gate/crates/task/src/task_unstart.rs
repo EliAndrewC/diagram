@@ -1,21 +1,21 @@
-//! `l7r-gate task-unstart <feature> <task>` - `make task-unstart F= T=` (feature 451 T359, the second half of T343's line): the undo
-//! of `make task-start`. On 2026-11-26 a task started by mistake in a tree held every landing that carried its edits, and the only
-//! way out was moving its mark file by hand.
-//!
-//! It removes THIS TREE'S mark of the task (`task-marks/<feature>/<task>/<tree key>.json`, one a tree, 451 T369 - another tree's
-//! mark of the same task stays; or the main worktree's one-mark file of before 451 T254 where that names it) and appends one `unstart` row a task the mark names to `task-starts.jsonl` -
-//! `{"unstart": {"feature", "task"}, "tree", "utc"}` - which every reader of that file reads, with every earlier start of that task
-//! in that tree, as no start (`l7r_shared::speckit::marks::live_starts`, the one filter: a task started twice here and unstarted
-//! once has no mark, and reads as not started). The row names its feature and task under `unstart`, never at its top:
-//! a reader that has not met the filter then reads it as no task's row, not as a second start.
-//!
-//! A MARK OF A TREE THAT NO LONGER EXISTS (a pool tree dropped, a worktree removed: `marks::gone`, 451 T437) is removed from any
-//! tree, its `unstart` row naming the tree the mark named; before T437 it was refused with a `make -C` that could not run.
-//!
-//! REFUSED: a mark another tree wrote (run there: the command is printed), a task with no mark, and a bundle's member that is not
-//! its first task - the bundle's one mark is its first task's (451 T141), and unstarting that unstarts every member. A phase task's
-//! hold on its stage's old code (`phase-sources.json`) goes with its start. `.specify/feature.json` stays: it names the tree's
-//! feature, which the next start writes again.
+// `l7r-gate task-unstart <feature> <task>` - `make task-unstart F= T=` (feature 451 T359, the second half of T343's line): the undo
+// of `make task-start`. On 2026-11-26 a task started by mistake in a tree held every landing that carried its edits, and the only
+// way out was moving its mark file by hand.
+//
+// It removes THIS TREE'S mark of the task (`task-marks/<feature>/<task>/<tree key>.json`, one a tree, 451 T369 - another tree's
+// mark of the same task stays; or the main worktree's one-mark file of before 451 T254 where that names it) and appends one `unstart` row a task the mark names to `task-starts.jsonl` -
+// `{"unstart": {"feature", "task"}, "tree", "utc"}` - which every reader of that file reads, with every earlier start of that task
+// in that tree, as no start (`l7r_shared::speckit::marks::live_starts`, the one filter: a task started twice here and unstarted
+// once has no mark, and reads as not started). The row names its feature and task under `unstart`, never at its top:
+// a reader that has not met the filter then reads it as no task's row, not as a second start.
+//
+// A MARK OF A TREE THAT NO LONGER EXISTS (a pool tree dropped, a worktree removed: `marks::gone`, 451 T437) is removed from any
+// tree, its `unstart` row naming the tree the mark named; before T437 it was refused with a `make -C` that could not run.
+//
+// REFUSED: a mark another tree wrote (run there: the command is printed), a task with no mark, and a bundle's member that is not
+// its first task - the bundle's one mark is its first task's (451 T141), and unstarting that unstarts every member. A phase task's
+// hold on its stage's old code (`phase-sources.json`) goes with its start. `.specify/feature.json` stays: it names the tree's
+// feature, which the next start writes again.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -30,7 +30,7 @@ use crate::{common_text, now_secs, raised, reply, utc_text, Reply};
 
 const USAGE: &str = "usage: make task-unstart F=<feature> T=<task>\n";
 
-/// The start undone: what was printed, or the refusal.
+// The start undone: what was printed, or the refusal.
 fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String>> {
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
@@ -109,7 +109,7 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
     Ok(Ok(format!("task-unstart: {name} {} is no longer started in {tree} - its mark removed ({}), an unstart row in {}{said}\n", members.join(", "), file.display(), starts.display())))
 }
 
-/// `l7r-gate task-unstart <feature> <task>` from `cwd`.
+// `l7r-gate task-unstart <feature> <task>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let [feature, task] = args else {

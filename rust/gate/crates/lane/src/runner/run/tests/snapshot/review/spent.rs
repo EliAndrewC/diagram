@@ -1,13 +1,13 @@
-//! A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (468 T157; the round arbiter's ruling `ask:468-lane-169-stopped`, its
-//! `tooling_fix`): lane-169's sequence - a finding answered by the batch's one fix-up, whose check files a `stops: yes` finding on the
-//! fix-up's own commit - no longer stops the runner. The batch ends, nothing landed and nothing ejected, its fix-up carried onto
-//! `staging`, the finding filed as ONE integrate repair `why` `spent` held under `main`, and no snapshot batch forms again until
-//! that repair's commit is on `develop`. Its own file to keep review.rs under the file-scale bar (464 T155).
+// A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (468 T157; the round arbiter's ruling `ask:468-lane-169-stopped`, its
+// `tooling_fix`): lane-169's sequence - a finding answered by the batch's one fix-up, whose check files a `stops: yes` finding on the
+// fix-up's own commit - no longer stops the runner. The batch ends, nothing landed and nothing ejected, its fix-up carried onto
+// `staging`, the finding filed as ONE integrate repair `why` `spent` held under `main`, and no snapshot batch forms again until
+// that repair's commit is on `develop`. Its own file to keep review.rs under the file-scale bar (464 T155).
 
 use super::*;
 use l7r_shared::builder_queue::repairs as queue;
 
-/// The pool log's `done` line answering repair `r` with `commit`, as an integrate repair's hand-in writes it.
+// The pool log's `done` line answering repair `r` with `commit`, as an integrate repair's hand-in writes it.
 fn answered(w: &World, r: &str, commit: &str) {
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
@@ -16,7 +16,7 @@ fn answered(w: &World, r: &str, commit: &str) {
     std::fs::write(&log, text).unwrap();
 }
 
-/// A commit writing `file` on `staging`'s tip, `staging` moved to it (not `develop`): its sha.
+// A commit writing `file` on `staging`'s tip, `staging` moved to it (not `develop`): its sha.
 fn on_staging(w: &World, file: &str) -> String {
     let tree = w.dir.path().join(format!("staging-{file}"));
     let tip = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
@@ -30,7 +30,7 @@ fn on_staging(w: &World, file: &str) -> String {
     sha
 }
 
-/// Lane-169 at 03:10:13Z (2026-12-05): f1 answered by the fix-up, f2 filed on the fix-up's own commit `stops: yes`, the fix-up spent.
+// Lane-169 at 03:10:13Z (2026-12-05): f1 answered by the fix-up, f2 filed on the fix-up's own commit `stops: yes`, the fix-up spent.
 #[test]
 fn a_stopping_finding_on_the_spent_fix_up_s_own_commit_ends_the_batch_files_its_repair_and_holds_the_next_snapshot(
 ) {
@@ -103,9 +103,9 @@ fn a_stopping_finding_on_the_spent_fix_up_s_own_commit_ends_the_batch_files_its_
     );
 }
 
-/// The same end where the fix-up's carry onto `staging` stops in conflict and the runner dispatches: the fix-up kept at
-/// `refs/l7r/fixup-ended/<batch>` and named on the repair as its first step, the builder asked through the tier's owe (none starts
-/// here: the tier's line is the session's) - and a repair mooted with no done line holds the next snapshot no longer.
+// The same end where the fix-up's carry onto `staging` stops in conflict and the runner dispatches: the fix-up kept at
+// `refs/l7r/fixup-ended/<batch>` and named on the repair as its first step, the builder asked through the tier's owe (none starts
+// here: the tier's line is the session's) - and a repair mooted with no done line holds the next snapshot no longer.
 #[test]
 fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_mooted_repair_holds_nothing(
 ) {

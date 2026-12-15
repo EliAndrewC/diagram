@@ -1,9 +1,9 @@
-//! SHA-1 (FIPS 180-4), for the digests the event log keeps of an edit's strings (`event_log.py`'s `digest`, its first 12 hex
-//! digits) - a few lines here rather than a crate, as `sha256` is.
+// SHA-1 (FIPS 180-4), for the digests the event log keeps of an edit's strings (`event_log.py`'s `digest`, its first 12 hex
+// digits) - a few lines here rather than a crate, as `sha256` is.
 
 use std::fmt::Write as _;
 
-/// The hex digest of `data`.
+// The hex digest of `data`.
 #[must_use]
 #[expect(
     clippy::many_single_char_names,

@@ -1,6 +1,6 @@
-//! `make repair-moot R= REASON= RULING=ask:<id>` (477 T532) on r521's shape: an integrate repair whose change (a fix-up's commit)
-//! staging carries in other code, no patch-id matching it, and the round arbiter's ruling `ask:r521-moot` closing it by hand,
-//! recorded in the coordinator's tree. Every refusal writes nothing.
+// `make repair-moot R= REASON= RULING=ask:<id>` (477 T532) on r521's shape: an integrate repair whose change (a fix-up's commit)
+// staging carries in other code, no patch-id matching it, and the round arbiter's ruling `ask:r521-moot` closing it by hand,
+// recorded in the coordinator's tree. Every refusal writes nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -14,7 +14,7 @@ const REASON: &str = "carried in substance by 477 T520/T521's repair()";
 const TRIGGER: &str = "ask:r521-moot";
 const WHAT: &str = "The session closes r521 by hand as moot on this ruling.";
 
-/// A refused `make repair-moot` case: its variables, its exit code and a line its output holds.
+// A refused `make repair-moot` case: its variables, its exit code and a line its output holds.
 type Case<'a> = (&'a [(&'a str, &'a str)], i32, &'a str);
 
 struct World {
@@ -27,7 +27,7 @@ fn line(l: &Value) -> String {
     l.to_string() + "\n"
 }
 
-/// r521's shape: the fix-up's commit on no base, ejected as integrate repair r521 of ended lane-472; `rows` the arbiter's record.
+// r521's shape: the fix-up's commit on no base, ejected as integrate repair r521 of ended lane-472; `rows` the arbiter's record.
 fn world(tag: &str, rows: &[Value]) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -60,7 +60,7 @@ fn world(tag: &str, rows: &[Value]) -> World {
     }
 }
 
-/// An arbiter's row on r521 as recorded 2026-12-14, `ruling` its verdict and `what` its words.
+// An arbiter's row on r521 as recorded 2026-12-14, `ruling` its verdict and `what` its words.
 fn row(trigger: &str, ruling: &str, what: &str) -> Value {
     json!({"trigger": trigger, "kind": "ask", "unit": "", "asked": "Repair r521 cannot be closed: make repair-moot refuses it with no patch-id match.", "ruling": ruling, "why": "Only the code layout differs.", "what": what})
 }
@@ -81,8 +81,8 @@ impl World {
     }
 }
 
-/// r521: refused by `R=` alone (no patch-id on any base), closed by `RULING=` - one moot line naming the ruling, the repair no
-/// longer open.
+// r521: refused by `R=` alone (no patch-id on any base), closed by `RULING=` - one moot line naming the ruling, the repair no
+// longer open.
 #[test]
 fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
     let w = world("moot-ruled-r521", &[row(TRIGGER, "continue", WHAT)]);
@@ -105,8 +105,8 @@ fn a_repair_the_arbiter_ruled_moot_is_closed_on_its_ruling() {
     assert!(open(&w.common).is_empty());
 }
 
-/// Each refusal names what is missing and writes nothing: the usage, an entry not open, no ruling, a process-fault, a ruling that
-/// names the repair but not as moot, one that names another repair.
+// Each refusal names what is missing and writes nothing: the usage, an entry not open, no ruling, a process-fault, a ruling that
+// names the repair but not as moot, one that names another repair.
 #[test]
 fn each_refusal_names_what_is_missing_and_writes_nothing() {
     let rows = [
@@ -189,7 +189,7 @@ fn each_refusal_names_what_is_missing_and_writes_nothing() {
     assert!(w.pool().is_empty());
 }
 
-/// Answered once, the repair is not open, and a second close is refused.
+// Answered once, the repair is not open, and a second close is refused.
 #[test]
 fn a_repair_already_closed_is_not_closed_again() {
     let w = world("moot-ruled-twice", &[row(TRIGGER, "accept", WHAT)]);
@@ -200,7 +200,7 @@ fn a_repair_already_closed_is_not_closed_again() {
     assert_eq!(w.pool().len(), 1);
 }
 
-/// A repair whose change handed in a task names it to tick; a pool's log that cannot be written refuses naming it.
+// A repair whose change handed in a task names it to tick; a pool's log that cannot be written refuses naming it.
 #[test]
 fn its_handed_tasks_are_named_and_an_unwritable_log_refuses() {
     let w = world("moot-ruled-handed", &[row(TRIGGER, "continue", WHAT)]);

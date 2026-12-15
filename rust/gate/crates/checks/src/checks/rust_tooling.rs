@@ -1,5 +1,5 @@
-//! Every check that reads Python's syntax, `.py` or `.rs` files, or runs a Python-only tool, has its row in `docs/guidance/engine/rust-tooling.md` (feature 444 FR-011; feature 449 T065, from `check-rust-tooling.py`), so that no such check goes
-//! unlisted the silent way. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// Every check that reads Python's syntax, `.py` or `.rs` files, or runs a Python-only tool, has its row in `docs/guidance/engine/rust-tooling.md` (feature 444 FR-011; feature 449 T065, from `check-rust-tooling.py`), so that no such check goes
+// unlisted the silent way. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -11,7 +11,7 @@ use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
 const INVENTORY: &str = "docs/guidance/engine/rust-tooling.md";
-/// What holds records and texts, no tool: `docs/` beside `dev/`, whose records 484 T10 on moves there.
+// What holds records and texts, no tool: `docs/` beside `dev/`, whose records 484 T10 on moves there.
 const SKIP: [&str; 6] = [
     "specs/",
     "research/",
@@ -26,8 +26,8 @@ fn pattern(text: &str) -> Regex {
     l7r_shared::regex::build(text).unwrap()
 }
 
-/// What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one - compiled once a process, not once a
-/// call (feature 449 T167: a test asking sixteen times spent a third of its 117 ms compiling them, against FR-008's tenth of a second).
+// What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one - compiled once a process, not once a
+// call (feature 449 T167: a test asking sixteen times spent a third of its 117 ms compiling them, against FR-008's tenth of a second).
 static READS: std::sync::LazyLock<[Regex; 3]> = std::sync::LazyLock::new(|| {
     [
         pattern(
@@ -42,7 +42,7 @@ static READS: std::sync::LazyLock<[Regex; 3]> = std::sync::LazyLock::new(|| {
     ]
 });
 
-/// The tracked files that read Python's syntax tree or `.py` or `.rs` files.
+// The tracked files that read Python's syntax tree or `.py` or `.rs` files.
 fn readers(root: &Path, files: &[&str]) -> Vec<String> {
     files
         .iter()
@@ -58,7 +58,7 @@ fn readers(root: &Path, files: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// The Makefile targets whose recipe runs a Python-only tool or globs `*.py`.
+// The Makefile targets whose recipe runs a Python-only tool or globs `*.py`.
 fn tool_targets(makefile: &str) -> Vec<String> {
     let tools = pattern(
         r#"\b(?:ruff|pyrefly|pytest|coverage|testmon|vulture|rust_checks|cargo|clippy|rustfmt|llvm-cov)\b|["']\*\.py["']|-name\s+['"]\*\.py['"]"#,
@@ -92,7 +92,7 @@ fn tool_targets(makefile: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every key of the inventory's rows: the backticked items of each row's last cell.
+// Every key of the inventory's rows: the backticked items of each row's last cell.
 fn keys(inventory: &str) -> Vec<String> {
     let mut out = Vec::new();
     for line in inventory
@@ -114,7 +114,7 @@ fn keys(inventory: &str) -> Vec<String> {
     out
 }
 
-/// The inventory's rows of a proven fate that the "Proven on the fixture" table does not name exactly.
+// The inventory's rows of a proven fate that the "Proven on the fixture" table does not name exactly.
 fn unproven(inventory: &str) -> Vec<String> {
     let (mut rows, mut proven, mut table) = (Vec::new(), BTreeSet::new(), "");
     for line in inventory.lines() {
@@ -142,7 +142,7 @@ fn unproven(inventory: &str) -> Vec<String> {
     rows.into_iter().filter(|r| !proven.contains(r)).collect()
 }
 
-/// `fnmatch`: `*` and `?` over the whole text, `/` no different from any other character.
+// `fnmatch`: `*` and `?` over the whole text, `/` no different from any other character.
 pub(super) fn fnmatches(text: &str, glob: &str) -> bool {
     let body: String = glob
         .chars()
@@ -180,7 +180,7 @@ fn problems(root: &Path) -> Vec<String> {
     out
 }
 
-/// `l7r-gate check rust-tooling [--root ROOT]`.
+// `l7r-gate check rust-tooling [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = args
         .iter()

@@ -1,4 +1,4 @@
-//! The list as a folder of parts (477 T202): every verb reads the parts joined and writes them back within the bar.
+// The list as a folder of parts (477 T202): every verb reads the parts joined and writes them back within the bar.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -67,7 +67,7 @@ fn ctx(root: &Path, inbox: &Path) -> Ctx<'static> {
     }
 }
 
-/// Entry `id`, its body padded to about `size` bytes.
+// Entry `id`, its body padded to about `size` bytes.
 fn entry(id: &str, size: usize) -> String {
     let head = format!("### {id}. Work {id}\n\n{BLANK}\n");
     let pad = "x".repeat(size.saturating_sub(head.len() + 4));

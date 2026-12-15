@@ -1,11 +1,11 @@
-//! THE SHEET AS REVIEWED, FOUND AGAIN IN GIT HISTORY (451 T214). A verdict written before T199 kept no copy of the sheet its review
-//! read, so `make review-fixed` could not show the edit and owed the full round for a nitpick fixed in the notes: the cascade test's
-//! round-trip sheet. The verdict's content key is a hash of the drawing and the notes ([`super::super::files_key`]), so the sheet as
-//! reviewed is any version of the two that hashes to it: each committed version of either file, and the drawing as it reads now
-//! (a generated compound's drawing is never committed, and a notes fix leaves it as it was). On the round-trip sheet, measured
-//! 2026-11-24: the drawing as it reads now with the notes at 03cc1514d1 hash to its verdict's `9b7b9464d35cc002`.
-//!
-//! Research: the sheet as reviewed found in history - NONE: review bookkeeping, no map decision
+// THE SHEET AS REVIEWED, FOUND AGAIN IN GIT HISTORY (451 T214). A verdict written before T199 kept no copy of the sheet its review
+// read, so `make review-fixed` could not show the edit and owed the full round for a nitpick fixed in the notes: the cascade test's
+// round-trip sheet. The verdict's content key is a hash of the drawing and the notes ([`super::super::files_key`]), so the sheet as
+// reviewed is any version of the two that hashes to it: each committed version of either file, and the drawing as it reads now
+// (a generated compound's drawing is never committed, and a notes fix leaves it as it was). On the round-trip sheet, measured
+// 2026-11-24: the drawing as it reads now with the notes at 03cc1514d1 hash to its verdict's `9b7b9464d35cc002`.
+//
+// Research: the sheet as reviewed found in history - NONE: review bookkeeping, no map decision
 
 use std::path::Path;
 
@@ -15,12 +15,12 @@ use super::super::files_key;
 use super::files;
 use crate::record::repo::cat_blobs;
 
-/// The versions of the sheet's files git holds, newest first: this many commits back at most (a sheet's notes move a few times a day
-/// at the busiest, measured 2026-11-24: the round-trip sheet's 15 commits over seven weeks).
+// The versions of the sheet's files git holds, newest first: this many commits back at most (a sheet's notes move a few times a day
+// at the busiest, measured 2026-11-24: the round-trip sheet's 15 commits over seven weeks).
 const DEPTH: &str = "200";
 
-/// Find the sheet `on` as the review that wrote content key `at` read it - its files now in `folder`, or a version git holds - and
-/// keep it in `kept`, as [`super::keep`] would have: whether it was found.
+// Find the sheet `on` as the review that wrote content key `at` read it - its files now in `folder`, or a version git holds - and
+// keep it in `kept`, as [`super::keep`] would have: whether it was found.
 pub fn recover(clone: &Path, folder: &Path, on: &str, at: &str, kept: &Path) -> bool {
     // the sheet's own pool folder holds its history, wherever the review tree's copy of it is
     let pool = walk(clone);

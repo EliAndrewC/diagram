@@ -1,4 +1,4 @@
-//! One fetch (feature 449 T146): each expected value `archive.py`'s on the same input (HEAD's Python, 2026-11-16).
+// One fetch (feature 449 T146): each expected value `archive.py`'s on the same input (HEAD's Python, 2026-11-16).
 
 use serde_json::json;
 

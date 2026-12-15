@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::{cli, read, run, state_file, Judge, Launch, Launcher, Row, Scope, TIERS};
 use crate::walk::tests::{fixture, put};
 
-/// The fixture's table: a hamlet row (reference `a`) and a Mode A row (reference `c`, a generated compound; `h` a hand sheet).
+// The fixture's table: a hamlet row (reference `a`) and a Mode A row (reference `c`, a generated compound; `h` a hand sheet).
 const ROWS: &[Row] = &[
     Row {
         name: "hamlets",
@@ -19,7 +19,7 @@ const ROWS: &[Row] = &[
     },
 ];
 
-/// A launcher stand-in: each command line it was handed, and a failure wherever one of `failing` is among its words.
+// A launcher stand-in: each command line it was handed, and a failure wherever one of `failing` is among its words.
 #[derive(Default)]
 struct Fake {
     ran: Vec<String>,
@@ -35,10 +35,10 @@ impl Launch for Fake {
     }
 }
 
-/// `checkout` made the develop branch layout's main checkout: its `.git` the common directory, two trees `.worktrees/coordinator`
-/// and `.worktrees/b1`, each `.git` a FILE naming its own `<checkout>/.git/worktrees/<role>` (whose `commondir` is `../..`), and
-/// the registry naming the coordinator's. Each tree's top and own git directory, the coordinator's first. 476 T44: the cases' world
-/// was a bare `.git` no layout named.
+// `checkout` made the develop branch layout's main checkout: its `.git` the common directory, two trees `.worktrees/coordinator`
+// and `.worktrees/b1`, each `.git` a FILE naming its own `<checkout>/.git/worktrees/<role>` (whose `commondir` is `../..`), and
+// the registry naming the coordinator's. Each tree's top and own git directory, the coordinator's first. 476 T44: the cases' world
+// was a bare `.git` no layout named.
 fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
     let common = checkout.join(".git");
     let tree = |role: &str| {
@@ -62,8 +62,8 @@ fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
     trees
 }
 
-/// No last run is a failed one: each row's reference map drawn and judged first; the first problem stops the run there, and the
-/// record says it failed on it.
+// No last run is a failed one: each row's reference map drawn and judged first; the first problem stops the run there, and the
+// record says it failed on it.
 #[test]
 fn with_no_last_run_the_reference_maps_go_first_and_the_first_problem_stops_it() {
     let root = fixture("maps-first");
@@ -85,7 +85,7 @@ fn with_no_last_run_the_reference_maps_go_first_and_the_first_problem_stops_it()
     assert_eq!(last.failed, vec!["hamlets: a judged".to_owned()]);
 }
 
-/// A clean reference run widens in the same run: every row's whole run follows, the reference first in each.
+// A clean reference run widens in the same run: every row's whole run follows, the reference first in each.
 #[test]
 fn a_clean_reference_run_widens_to_every_tier() {
     let root = fixture("maps-widen");
@@ -118,7 +118,7 @@ fn a_clean_reference_run_widens_to_every_tier() {
     assert_eq!((last.ok, last.scope.as_str()), (true, "all"));
 }
 
-/// After a pass the whole of every tier runs, and every failure is reported together rather than the first stopping it.
+// After a pass the whole of every tier runs, and every failure is reported together rather than the first stopping it.
 #[test]
 fn after_a_pass_every_tier_runs_whole_and_every_failure_is_reported() {
     let root = fixture("maps-wide");
@@ -149,8 +149,8 @@ fn after_a_pass_every_tier_runs_whole_and_every_failure_is_reported() {
     assert!(out.starts_with("make maps: last run FAILED on hamlets: the cohort, 48 seeds, mode-a: the crate's tests and the pool sweep -> the reference maps first"));
 }
 
-/// SCOPE= says what is meant: `reference` after a pass runs the reference maps alone and widens nothing; `all` after a failure runs
-/// every tier whole, stopping at nothing.
+// SCOPE= says what is meant: `reference` after a pass runs the reference maps alone and widens nothing; `all` after a failure runs
+// every tier whole, stopping at nothing.
 #[test]
 fn scope_says_what_is_meant() {
     let root = fixture("maps-scope");
@@ -171,7 +171,7 @@ fn scope_says_what_is_meant() {
     assert!(out.starts_with("make maps: SCOPE=all -> every tier whole"));
 }
 
-/// TIER= runs its row alone; a tier no row names is refused with the rows' names.
+// TIER= runs its row alone; a tier no row names is refused with the rows' names.
 #[test]
 fn tier_runs_its_row_alone() {
     let root = fixture("maps-tier");
@@ -191,7 +191,7 @@ fn tier_runs_its_row_alone() {
     assert!(err.contains("no tier row villages - the rows: hamlets, mode-a"));
 }
 
-/// A reference map the walk does not find live in its row's folders is the row's first problem, named with the fix.
+// A reference map the walk does not find live in its row's folders is the row's first problem, named with the fix.
 #[test]
 fn a_missing_reference_map_is_a_problem() {
     let root = fixture("maps-missing");
@@ -211,11 +211,11 @@ fn a_missing_reference_map_is_a_problem() {
     assert!(out.contains("hamlets: the reference map gone is no live map"));
 }
 
-/// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, its `.git` a FILE naming
-/// `<checkout>/.git/worktrees/<role>` - the coordinator's (the registry's entry) and a builder's alike - and each keeps its own
-/// record there, never the checkout's `.git/maps-state.json` nor the common directory the layout resolver answers. A record that
-/// does not read is no last run, and one that cannot be written is said (476 T44 folded these in from a case whose checkout's `.git`
-/// file named a git directory inside it, a shape no tree of the layout takes).
+// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, its `.git` a FILE naming
+// `<checkout>/.git/worktrees/<role>` - the coordinator's (the registry's entry) and a builder's alike - and each keeps its own
+// record there, never the checkout's `.git/maps-state.json` nor the common directory the layout resolver answers. A record that
+// does not read is no last run, and one that cannot be written is said (476 T44 folded these in from a case whose checkout's `.git`
+// file named a git directory inside it, a shape no tree of the layout takes).
 #[test]
 fn in_the_new_layout_each_tree_keeps_its_own_record() {
     let root = fixture("maps-layout");
@@ -252,7 +252,7 @@ fn in_the_new_layout_each_tree_keeps_its_own_record() {
     assert!(err.contains("make maps: the run's record could not be written"));
 }
 
-/// The command line: the scope and tier read; anything else is the usage, exit 2.
+// The command line: the scope and tier read; anything else is the usage, exit 2.
 #[test]
 fn the_command_line() {
     let root = fixture("maps-cli");
@@ -277,7 +277,7 @@ fn the_command_line() {
     assert_eq!(code, 1);
 }
 
-/// The launcher runs `scripts/gates/l7r-gate.sh` with the words, from the root, its output and its exit kept.
+// The launcher runs `scripts/gates/l7r-gate.sh` with the words, from the root, its output and its exit kept.
 #[test]
 fn the_launcher_runs_the_gate_script() {
     let root = fixture("maps-launcher");
@@ -298,8 +298,8 @@ fn the_launcher_runs_the_gate_script() {
     assert!(!l.run(&["no".to_owned()]).0);
 }
 
-/// The real table: every row's reference is a live map in one of its folders, and every Mode A tier the building types declare with a
-/// pool folder is some row's - a renamed reference, or a new tier with no row, goes red here.
+// The real table: every row's reference is a live map in one of its folders, and every Mode A tier the building types declare with a
+// pool folder is some row's - a renamed reference, or a new tier with no row, goes red here.
 #[test]
 fn the_real_table_names_live_maps_and_covers_every_tier() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -327,8 +327,8 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
     assert!(rowed.contains(&"hamlets"));
 }
 
-/// The record step 9's move-in puts where the coordinator's tree reads it (463 T91): the layout resolver's home of a tree's own
-/// record, the coordinator's own git directory, never the common one a builder's tree shares.
+// The record step 9's move-in puts where the coordinator's tree reads it (463 T91): the layout resolver's home of a tree's own
+// record, the coordinator's own git directory, never the common one a builder's tree shares.
 #[test]
 fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
     use l7r_shared::layout::{Layout, TREE_RECORDS};

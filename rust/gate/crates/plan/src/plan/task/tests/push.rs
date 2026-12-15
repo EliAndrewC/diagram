@@ -1,7 +1,7 @@
-//! RED FIRST (477 T317): THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Under review-tier builder each builder's review clears its
-//! own section alone, so a busy feature's other blocks - its preamble, its summary, another task's section - stay owed, and the push
-//! (451 T84's scope: every ticked task's section and every block outside a task's section) refused every push of the feature's work
-//! though each landing task's own section was CLEAR. 477 T311 narrowed the tick the same way.
+// RED FIRST (477 T317): THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Under review-tier builder each builder's review clears its
+// own section alone, so a busy feature's other blocks - its preamble, its summary, another task's section - stay owed, and the push
+// (451 T84's scope: every ticked task's section and every block outside a task's section) refused every push of the feature's work
+// though each landing task's own section was CLEAR. 477 T311 narrowed the tick the same way.
 
 use std::path::{Path, PathBuf};
 
@@ -11,8 +11,8 @@ use super::super::{push_owed, range_base};
 
 const T05: &str = "- the bath 10 x 8 ft (GUESS)";
 
-/// A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
-/// `t05`; then its preamble, summary and T06 edited past a typo with nobody's review since, and that committed as the push's base.
+// A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
+// `t05`; then its preamble, summary and T06 edited past a typo with nobody's review since, and that committed as the push's base.
 fn base_of(t05: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, String) {
     let root = repo();
     let plan = format!("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Summary\n\n- the baths of one house\n\n## T04 the drain\n\n- one drain a tub\n\n## T05 the bath\n\n{t05}\n\n## T06 the wells\n\n- a well by the kitchen\n");
@@ -45,7 +45,7 @@ fn base_of(t05: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, String) {
     (root, dir, base)
 }
 
-/// T05 ticked, and `plan` applied to plan.md, committed: the push's range from `base`. The rules the push refused on, each feature's.
+// T05 ticked, and `plan` applied to plan.md, committed: the push's range from `base`. The rules the push refused on, each feature's.
 fn landed(root: &Path, dir: &Path, base: &str, plan: impl Fn(&str) -> String) -> Vec<String> {
     let boxes = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
     std::fs::write(

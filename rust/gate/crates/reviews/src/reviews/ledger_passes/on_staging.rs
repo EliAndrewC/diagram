@@ -1,23 +1,23 @@
-//! A ROW ON `staging` ANSWERS A LANDING'S REFUSAL (486 T09; plan D7, FR-008): the landing writes no ledger row onto main, and the rows
-//! it files are those owed for its tasks handed in before T09, filed onto `staging` by the filing's own route (`land`'s
-//! `rows_filed.rs`), reaching main with the next batch; every other row on `staging` came by a hand-in or `make file-staged`. So a
-//! `--refuse` that is a landing's (`--landing <feature dir>`) or the lane's (`left/lane.rs`, the push of a batch) counts as written a
-//! pass whose row stands in the ledger of `staging`'s tip, read in the ledger's repository: its row is in the record, on its way to main.
-//! The session's own push names no landing and is unchanged: it refuses on what its own tree's ledger lacks.
+// A ROW ON `staging` ANSWERS A LANDING'S REFUSAL (486 T09; plan D7, FR-008): the landing writes no ledger row onto main, and the rows
+// it files are those owed for its tasks handed in before T09, filed onto `staging` by the filing's own route (`land`'s
+// `rows_filed.rs`), reaching main with the next batch; every other row on `staging` came by a hand-in or `make file-staged`. So a
+// `--refuse` that is a landing's (`--landing <feature dir>`) or the lane's (`left/lane.rs`, the push of a batch) counts as written a
+// pass whose row stands in the ledger of `staging`'s tip, read in the ledger's repository: its row is in the record, on its way to main.
+// The session's own push names no landing and is unchanged: it refuses on what its own tree's ledger lacks.
 
 use std::path::Path;
 use std::process::Command;
 
 use super::{settle, Pass};
 
-/// The ref whose ledger is read.
+// The ref whose ledger is read.
 const STAGING: &str = "refs/heads/staging";
 
-/// The passes of `owed` still owed once `staging`'s ledger in `repo` is read; `owed` itself where `repo` has no `staging`.
-///
-/// # Errors
-///
-/// A pass with no `wall` or `tokens`, as [`settle::unanswered`] raises.
+// The passes of `owed` still owed once `staging`'s ledger in `repo` is read; `owed` itself where `repo` has no `staging`.
+//
+// # Errors
+//
+// A pass with no `wall` or `tokens`, as [`settle::unanswered`] raises.
 pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     if owed.is_empty() {
         return Ok(owed);
@@ -39,7 +39,7 @@ pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     settle::unanswered(&owed, &text)
 }
 
-/// `git -C <repo> <args>`'s stdout, "" where it fails.
+// `git -C <repo> <args>`'s stdout, "" where it fails.
 fn git(repo: &Path, args: &[&str]) -> String {
     Command::new("git")
         .arg("-C")

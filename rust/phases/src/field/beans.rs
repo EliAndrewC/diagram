@@ -1,7 +1,7 @@
-//! The beans sown on the bunds (feature 444 T16): runs of beads along the bunds between a row's basins, none drawn in the water.
-//!
-//! Research:
-//!     beans on the bunds - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: some bunds carry a row of soybeans, drawn as dark green beads
+// The beans sown on the bunds (feature 444 T16): runs of beads along the bunds between a row's basins, none drawn in the water.
+//
+// Research:
+//     beans on the bunds - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: some bunds carry a row of soybeans, drawn as dark green beads
 
 use super::fan::Pt;
 use super::geom::{seg_dist, unit};
@@ -9,39 +9,39 @@ use super::index::Index;
 use super::lattice::Basin;
 use crate::pyrand::knob_rng;
 
-/// Of this many bunds between a row's basins, `BUND_SHARE.0` carry a run of beans.
-///
-/// Research:
-///     which bunds - GUESS: the record silent on how many, 0014 says some bunds carry a row and not how many; three in eight, near the density today's maps draw
+// Of this many bunds between a row's basins, `BUND_SHARE.0` carry a run of beans.
+//
+// Research:
+//     which bunds - GUESS: the record silent on how many, 0014 says some bunds carry a row and not how many; three in eight, near the density today's maps draw
 pub const BUND_SHARE: (u32, u32) = (3, 8);
-/// The beads a run holds, at least two.
-///
-/// Research:
-///     a run - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a stretch of bund that carries them shows at least two beads; the most, four, a GUESS
+// The beads a run holds, at least two.
+//
+// Research:
+//     a run - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a stretch of bund that carries them shows at least two beads; the most, four, a GUESS
 pub const RUN_BEADS: (u32, u32) = (2, 4);
-/// The spacing of a run's beads (feet).
-///
-/// Research:
-///     the beads' spacing - GUESS: the record silent on it, 0014 gives a bead about 3 ft across in a single row, not their spacing; 8 ft, so each reads apart
+// The spacing of a run's beads (feet).
+//
+// Research:
+//     the beads' spacing - GUESS: the record silent on it, 0014 gives a bead about 3 ft across in a single row, not their spacing; 8 ft, so each reads apart
 pub const BEAD_STEP_FT: f64 = 8.0;
-/// A bead's radius (feet).
-///
-/// Research:
-///     the bead - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a round bead about 3 ft across
+// A bead's radius (feet).
+//
+// Research:
+//     the bead - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a round bead about 3 ft across
 pub const BEAD_R_FT: f64 = 1.5;
 
-/// The runs of beans on `basins`' bunds: a basin's bund with the next in its row (never the flank's, nor the drain's at the fan's
-/// middle), chosen at `BUND_SHARE` from the map's seed and the bund's place, its beads `BEAD_STEP_FT` apart about its middle. No
-/// bead is asked of the water here: the bunds chosen run between two basins of a row, where no ditch is laid, and every bead meets
-/// the map's final water once, at its finish (`settle`) - the test here dropped none on the reference rolls (the MODE BUDGET, T16).
-///
-/// Research:
-///     no bead in the water - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: in a single row on the bund - held at the map's finish (`settle`), against its final water
-///     which bunds - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on which bunds carry them; the bund between two neighbors in a row, never a row's foot, the fan's outer bund or the bund the drain runs in
-///     how many - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on how many bunds carry a row, saying only that some do; three bunds in eight (`BUND_SHARE`), each its own roll
-///     a run's beads - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a stretch of bund that carries them shows at least two beads
-///     a run's most and its spacing - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on how many beads a run holds and how far apart; four at most (`RUN_BEADS`), `BEAD_STEP_FT` apart
-///     the run on its bund - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on where along a bund the row stands, saying only in a single row on it; about the bund's middle, none past a bead's radius of either end
+// The runs of beans on `basins`' bunds: a basin's bund with the next in its row (never the flank's, nor the drain's at the fan's
+// middle), chosen at `BUND_SHARE` from the map's seed and the bund's place, its beads `BEAD_STEP_FT` apart about its middle. No
+// bead is asked of the water here: the bunds chosen run between two basins of a row, where no ditch is laid, and every bead meets
+// the map's final water once, at its finish (`settle`) - the test here dropped none on the reference rolls (the MODE BUDGET, T16).
+//
+// Research:
+//     no bead in the water - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: in a single row on the bund - held at the map's finish (`settle`), against its final water
+//     which bunds - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on which bunds carry them; the bund between two neighbors in a row, never a row's foot, the fan's outer bund or the bund the drain runs in
+//     how many - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on how many bunds carry a row, saying only that some do; three bunds in eight (`BUND_SHARE`), each its own roll
+//     a run's beads - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a stretch of bund that carries them shows at least two beads
+//     a run's most and its spacing - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on how many beads a run holds and how far apart; four at most (`RUN_BEADS`), `BEAD_STEP_FT` apart
+//     the run on its bund - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on where along a bund the row stands, saying only in a single row on it; about the bund's middle, none past a bead's radius of either end
 #[must_use]
 pub fn bean_runs(basins: &[Basin], seed: i64, tag: &str, work: &mut u64) -> Vec<Vec<Pt>> {
     let mut runs = Vec::new();
@@ -75,14 +75,14 @@ pub fn bean_runs(basins: &[Basin], seed: i64, tag: &str, work: &mut u64) -> Vec<
     runs
 }
 
-/// The runs that survive the map's final water (finish's settling, feature 287 W33): each bead within a bead's radius past a
-/// segment's half-width of `segs`, or inside one of `ponds` (x, y, rx, ry) grown by a bead's radius, drowned and dropped; a run
-/// left with fewer than two dropped whole. `counts` takes the work, [the water segments filed and asked of, the beads dropped].
-///
-/// Research:
-///     a drowned bead alone - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on a row that meets water; the drowned bead dropped and the rest of its run left where it stands, the gap shown as the water crossing it
-///     a run shows at least two - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a stretch of bund that carries them shows at least two beads
-///     no bead in the water - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: in a single row on the bund - none inside a pond grown by a bead's radius, none within a bead's radius past a line's half-width
+// The runs that survive the map's final water (finish's settling, feature 287 W33): each bead within a bead's radius past a
+// segment's half-width of `segs`, or inside one of `ponds` (x, y, rx, ry) grown by a bead's radius, drowned and dropped; a run
+// left with fewer than two dropped whole. `counts` takes the work, [the water segments filed and asked of, the beads dropped].
+//
+// Research:
+//     a drowned bead alone - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on a row that meets water; the drowned bead dropped and the rest of its run left where it stands, the gap shown as the water crossing it
+//     a run shows at least two - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a stretch of bund that carries them shows at least two beads
+//     no bead in the water - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: in a single row on the bund - none inside a pond grown by a bead's radius, none within a bead's radius past a line's half-width
 #[must_use]
 pub fn settle(
     runs: &[Vec<Pt>],
@@ -121,11 +121,11 @@ pub fn settle(
     kept
 }
 
-/// Whether a bead at `p` lies in the water filed in `ix`, each segment at its width in `widths` (the widest, `widest`, the reach
-/// asked of the index).
-///
-/// Research:
-///     the test - NONE: geometry against the filed water
+// Whether a bead at `p` lies in the water filed in `ix`, each segment at its width in `widths` (the widest, `widest`, the reach
+// asked of the index).
+//
+// Research:
+//     the test - NONE: geometry against the filed water
 fn drowned(p: Pt, ix: &mut Index, (widths, widest): (&[f64], f64)) -> bool {
     let reach = BEAD_R_FT + widest / 2.0;
     ix.near((p.0 - reach, p.1 - reach), (p.0 + reach, p.1 + reach))

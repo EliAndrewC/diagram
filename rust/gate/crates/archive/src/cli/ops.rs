@@ -1,6 +1,6 @@
-//! `archive_ops.py`'s five commands as `l7r-gate record archive <verb>` (feature 449 T147, phase 4's S3b): `inbox`, `consulted`, `find`,
-//! `urls` and `relayout`, their flags and refusals read as its argparse read them (`ask:449-usage-text`: the refusal's words are the
-//! port's, its exit 2 and empty stdout the Python's).
+// `archive_ops.py`'s five commands as `l7r-gate record archive <verb>` (feature 449 T147, phase 4's S3b): `inbox`, `consulted`, `find`,
+// `urls` and `relayout`, their flags and refusals read as its argparse read them (`ask:449-usage-text`: the refusal's words are the
+// port's, its exit 2 and empty stdout the Python's).
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::{raised, reply, usage, Reach};
 use crate::ops::{self, find::find, py_int, relayout::relayout};
 use crate::Reply;
 
-/// An `int` flag's value, or argparse's refusal.
+// An `int` flag's value, or argparse's refusal.
 fn int_flag(
     p: &l7r_gate_core::record::args::Parsed,
     name: &str,
@@ -23,7 +23,7 @@ fn int_flag(
     py_int(raw).ok_or_else(|| usage(&format!("argument {name}: invalid int value: '{raw}'")))
 }
 
-/// One of the five, from `root`.
+// One of the five, from `root`.
 #[must_use]
 pub fn cli(verb: &str, rest: &[String], root: &Path, reach: &Reach<'_>) -> Reply {
     let flags: &[Spec] = match verb {

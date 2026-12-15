@@ -1,4 +1,4 @@
-//! The manifest and one URL archived (feature 449 T146), on the research crate's test record and a local archive.
+// The manifest and one URL archived (feature 449 T146), on the research crate's test record and a local archive.
 
 use serde_json::{json, Value};
 
@@ -270,9 +270,9 @@ fn one_url_archived_its_capture_committed_its_gms_copies_placed_and_its_row_writ
     assert_eq!(again["gm_copies"], json!(["gm-copies/g.pdf"]));
 }
 
-/// What was the tail of the test above, on its world: a dead page with the page cache's text, a blocked URL, a table that will not read.
-/// It reads nothing the capture above wrote, so it stands apart on a world of its own - the two together were past FR-008's tenth of a
-/// second (feature 449 T167).
+// What was the tail of the test above, on its world: a dead page with the page cache's text, a blocked URL, a table that will not read.
+// It reads nothing the capture above wrote, so it stands apart on a world of its own - the two together were past FR-008's tenth of a
+// second (feature 449 T167).
 #[test]
 fn a_dead_page_keeps_the_caches_text_and_a_blocked_url_or_a_bad_table_is_refused() {
     let world = World::new("manifest-dead");
@@ -333,7 +333,7 @@ fn a_dead_page_keeps_the_caches_text_and_a_blocked_url_or_a_bad_table_is_refused
     .is_err());
 }
 
-/// The three rows the copies' sync is told to: one partial, one archived, one keyed elsewhere.
+// The three rows the copies' sync is told to: one partial, one archived, one keyed elsewhere.
 fn three_rows(w: &World) {
     write_row(&w.root, "https://e.org/a", &json!({"url": "https://e.org/a", "keys": ["src-a"], "outcome": "partial", "gm_copies": ["old"]})).unwrap();
     write_row(
@@ -378,8 +378,8 @@ fn the_gms_copies_told_to_their_rows_the_held_rows_settled_and_the_coverage_repo
     assert_eq!(sync_gm_copies(&w.root, &store).unwrap(), 0);
 }
 
-/// The sync's failures - a refused push, a row with no outcome, a row that will not read - apart from the test above on a world of
-/// their own holding its rows: the four syncs' pushes together were past FR-008's tenth of a second (feature 449 T167).
+// The sync's failures - a refused push, a row with no outcome, a row that will not read - apart from the test above on a world of
+// their own holding its rows: the four syncs' pushes together were past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn a_sync_whose_push_is_refused_or_whose_row_will_not_read_fails() {
     let w = World::new("manifest-sync-fails");
@@ -408,9 +408,9 @@ fn a_sync_whose_push_is_refused_or_whose_row_will_not_read_fails() {
     std::fs::remove_file(row_path(&w.root, "https://e.org/z")).unwrap();
 }
 
-/// What was the tail of the test above: the held rows settled, what is owed, and the coverage table. None of it runs git, so it stands
-/// apart on a world of its own holding the row the sync left standing - the two together were past FR-008's tenth of a second
-/// (feature 449 T167).
+// What was the tail of the test above: the held rows settled, what is owed, and the coverage table. None of it runs git, so it stands
+// apart on a world of its own holding the row the sync left standing - the two together were past FR-008's tenth of a second
+// (feature 449 T167).
 #[test]
 fn the_held_rows_settled_and_the_coverage_reported() {
     let world = World::new("manifest-settle");

@@ -1,7 +1,7 @@
-//! The dry exit's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the dry exit's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The dry exit's unit tests (feature 444 T30).
+//
+// Research:
+//     the dry exit's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::dry_exit::{
     blocked, clear_of_bands, connector_dry_exit, fill, push_out_of, DrySite, Grid, OVERSHOOT_FT,

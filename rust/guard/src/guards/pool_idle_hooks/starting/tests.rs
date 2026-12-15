@@ -1,5 +1,5 @@
-//! A watchdog the Stop is starting counts as one running (477 T560): its starters read, the wait's bound, and the wake-then-turn-end
-//! sequence run through the restart's own entry (`autostart::cli`) beside the lane rule on the real `/proc`.
+// A watchdog the Stop is starting counts as one running (477 T560): its starters read, the wait's bound, and the wake-then-turn-end
+// sequence run through the restart's own entry (`autostart::cli`) beside the lane rule on the real `/proc`.
 // GUARD_EDIT_OK: feature 477 T560 - adding an operation: the pool-idle hold waits for the watchdog the Stop is starting, its cases
 
 use std::path::{Path, PathBuf};
@@ -56,7 +56,7 @@ fn each_start_of_the_watchdog_is_read_and_nothing_else() {
     }
 }
 
-/// A starter that lives on without taking the lock is waited for no longer than the bound.
+// A starter that lives on without taking the lock is waited for no longer than the bound.
 #[test]
 fn a_starter_that_never_takes_the_lock_is_waited_for_up_to_the_bound() {
     let dir = TempDir::new("guard-watchdog-starting-bound");
@@ -79,7 +79,7 @@ fn a_starter_that_never_takes_the_lock_is_waited_for_up_to_the_bound() {
     assert!(bounded, "{took:?}");
 }
 
-/// The coordinator's tree `c`, named so by its pool registry, with an open batch on its lane.
+// The coordinator's tree `c`, named so by its pool registry, with an open batch on its lane.
 fn world() -> (TempDir, PathBuf) {
     let dir = TempDir::new("guard-watchdog-starting-turn");
     let coord = dir.path().join("c");
@@ -93,12 +93,12 @@ fn world() -> (TempDir, PathBuf) {
     (dir, coord)
 }
 
-/// RED FIRST's whole sequence (477 T560): the watchdog wakes the session and exits; the turn's end then runs the Stop's restart
-/// beside the lane rule. The stand-in gate wakes once, and on its second run takes the lock only after a pause, as the real start
-/// does after its launcher and the gate's wrapper - its shell, a starter by its `lane watchdog` words, living on while `flock`
-/// takes the lock as the real gate's process does (repair r536: an `exec flock` gave the starter's words up before the lock was
-/// taken, and the rule read neither, 35 of 320 runs red under load, 2026-12-15). The lane rule, reading the real `/proc`, finds the restart under way and passes
-/// the open batch, where it held the stop with "no watchdog of this clone runs".
+// RED FIRST's whole sequence (477 T560): the watchdog wakes the session and exits; the turn's end then runs the Stop's restart
+// beside the lane rule. The stand-in gate wakes once, and on its second run takes the lock only after a pause, as the real start
+// does after its launcher and the gate's wrapper - its shell, a starter by its `lane watchdog` words, living on while `flock`
+// takes the lock as the real gate's process does (repair r536: an `exec flock` gave the starter's words up before the lock was
+// taken, and the rule read neither, 35 of 320 runs red under load, 2026-12-15). The lane rule, reading the real `/proc`, finds the restart under way and passes
+// the open batch, where it held the stop with "no watchdog of this clone runs".
 #[test]
 fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     let (tmp, coord) = world();
@@ -141,11 +141,11 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
 }
 
 // GUARD_EDIT_OK: feature 477 T569 - the watchdog that wakes during the Stop, restarted by the Stop's own entry, its case
-/// RED FIRST (477 T569): the watchdog RUNS as the turn ends, so the Stop's restart finds its lock held and starts none; the watchdog
-/// then wakes on a lane line and exits while the Stop's entries still run, and the lane rule, reading after, finds no lock and no
-/// starter and holds the open batch with "no watchdog of this clone runs" - 13:27:37Z and 13:46:32Z on 2026-12-15, the session
-/// starting it by hand each time. The restart now stands by while the lock is held and, the watchdog's last line a wake, starts it
-/// again at once: the stand-in gate runs and the lane rule passes the open batch.
+// RED FIRST (477 T569): the watchdog RUNS as the turn ends, so the Stop's restart finds its lock held and starts none; the watchdog
+// then wakes on a lane line and exits while the Stop's entries still run, and the lane rule, reading after, finds no lock and no
+// starter and holds the open batch with "no watchdog of this clone runs" - 13:27:37Z and 13:46:32Z on 2026-12-15, the session
+// starting it by hand each time. The restart now stands by while the lock is held and, the watchdog's last line a wake, starts it
+// again at once: the stand-in gate runs and the lane rule passes the open batch.
 #[test]
 fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     let (tmp, coord) = world();

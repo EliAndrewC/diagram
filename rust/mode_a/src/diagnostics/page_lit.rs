@@ -1,15 +1,15 @@
-//! Light one class on a map's page and report which classes' pixels change - the reviewer's page measurement (`tools/page_lit.py`,
-//! feature 231; ported by feature 449 T150, the engine port's step 2, and the Python deleted).
-//!
-//! WHY THIS EXISTS (feature 231, the GM 2026-09-12: *"there's no reason to need to write a scratch script to do pixel checks every single
-//! time ... think about what that reviewer pass is actually doing and what tools it needs, and then give it those tools"*): for a class
-//! lit on the page, what share of every OTHER class's pixels changes? The page knows which class every map pixel belongs to - its class
-//! id map, carried in its payload with its palette - and exposes `window.l7rMap.highlight`, so the measure is a screenshot before and
-//! after lighting, each screen pixel attributed through the SVG's screen transform to the class the id map answers there. The browser
-//! half is `l7r-browser lit` (`rust/browser/src/lit.rs`), run as a program through the tree's launcher, as the gate's archive runs it;
-//! the attribution and the report are here, the numpy arithmetic's exactly. MEASUREMENT, NEVER VERDICT (feature 193).
-//!
-//! Research: the page measure - NONE: a measurement for a reviewer, no map decision
+// Light one class on a map's page and report which classes' pixels change - the reviewer's page measurement (`tools/page_lit.py`,
+// feature 231; ported by feature 449 T150, the engine port's step 2, and the Python deleted).
+//
+// WHY THIS EXISTS (feature 231, the GM 2026-09-12: *"there's no reason to need to write a scratch script to do pixel checks every single
+// time ... think about what that reviewer pass is actually doing and what tools it needs, and then give it those tools"*): for a class
+// lit on the page, what share of every OTHER class's pixels changes? The page knows which class every map pixel belongs to - its class
+// id map, carried in its payload with its palette - and exposes `window.l7rMap.highlight`, so the measure is a screenshot before and
+// after lighting, each screen pixel attributed through the SVG's screen transform to the class the id map answers there. The browser
+// half is `l7r-browser lit` (`rust/browser/src/lit.rs`), run as a program through the tree's launcher, as the gate's archive runs it;
+// the attribution and the report are here, the numpy arithmetic's exactly. MEASUREMENT, NEVER VERDICT (feature 193).
+//
+// Research: the page measure - NONE: a measurement for a reviewer, no map decision
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -29,7 +29,7 @@ Light one class on a map's page and report which classes' pixels change - the re
 positional arguments:\n  page        the map's .html\n  key         the class to light, e.g. 'mulberry dike'\n\noptions:\n  \
 -h, --help  show this help message and exit\n  --vector    zoom past the raster switch first\n  --out OUT   save the lit screenshot here\n";
 
-/// What the browser answered: the page's mode and zoom, the map's screen transform and viewBox, and the two screenshots.
+// What the browser answered: the page's mode and zoom, the map's screen transform and viewBox, and the two screenshots.
 pub struct Shot {
     pub mode: Value,
     pub zoom: Value,
@@ -39,7 +39,7 @@ pub struct Shot {
     pub after: Vec<u8>,
 }
 
-/// A JSON number as Python's `float()` takes it.
+// A JSON number as Python's `float()` takes it.
 fn number(v: &Value, what: &str) -> Result<f64, Error> {
     v.as_f64().ok_or_else(|| {
         Error::new(
@@ -52,7 +52,7 @@ fn number(v: &Value, what: &str) -> Result<f64, Error> {
     })
 }
 
-/// The `n` numbers of a JSON list, unpacked as the Python unpacked them.
+// The `n` numbers of a JSON list, unpacked as the Python unpacked them.
 fn numbers(v: &Value, n: usize, what: &str) -> Result<Vec<f64>, Error> {
     let items = v.as_array().map(Vec::as_slice).unwrap_or_default();
     if items.len() != n {
@@ -64,16 +64,16 @@ fn numbers(v: &Value, n: usize, what: &str) -> Result<Vec<f64>, Error> {
     items.iter().map(|x| number(x, what)).collect()
 }
 
-/// A class and its (changed pixels, on-screen pixels).
+// A class and its (changed pixels, on-screen pixels).
 pub type Share = (String, (usize, usize));
 
-/// `{class: (changed pixels, on-screen pixels)}` for a screenshot pair (`attribute`): each screen pixel's center carried to map
-/// coordinates through the inverse of the screen transform, shifted by the viewBox's origin and scaled by the id map's pixels per user
-/// unit (feature 200 crops the viewBox, so the id map IS the viewBox), and answered by the id map as the page answers the pointer. Each
-/// operation in numpy's order, nothing fused.
-///
-/// # Errors
-/// Screenshots of different sizes, or a transform or viewBox that is not numbers.
+// `{class: (changed pixels, on-screen pixels)}` for a screenshot pair (`attribute`): each screen pixel's center carried to map
+// coordinates through the inverse of the screen transform, shifted by the viewBox's origin and scaled by the id map's pixels per user
+// unit (feature 200 crops the viewBox, so the id map IS the viewBox), and answered by the id map as the page answers the pointer. Each
+// operation in numpy's order, nothing fused.
+//
+// # Errors
+// Screenshots of different sizes, or a transform or viewBox that is not numbers.
 #[expect(
     clippy::many_single_char_names,
     reason = "the screen transform's own names, a to f, as `getScreenCTM` and the Python name them"
@@ -148,10 +148,10 @@ pub fn attribute(
     Ok(out)
 }
 
-/// The shares, largest first; the lit class is what should sit at the top (`report`).
-///
-/// # Errors
-/// A zoom that is no number.
+// The shares, largest first; the lit class is what should sit at the top (`report`).
+//
+// # Errors
+// A zoom that is no number.
 pub fn report(
     key: &str,
     mode: &Value,
@@ -186,7 +186,7 @@ pub fn report(
     Ok(lines.join("\n"))
 }
 
-/// `os.path.abspath`: joined to the working directory and normalized, `.` and `..` resolved by name, no link followed.
+// `os.path.abspath`: joined to the working directory and normalized, `.` and `..` resolved by name, no link followed.
 #[must_use]
 pub fn abspath(path: &str) -> String {
     let joined = if path.starts_with('/') {
@@ -207,10 +207,10 @@ pub fn abspath(path: &str) -> String {
     format!("/{}", parts.join("/"))
 }
 
-/// The browser's half run as a program: `<launcher> browser lit <page> <key> <before> <after> [--vector]`.
-///
-/// # Errors
-/// The browser failed (its own words), or its answer is not what `lit` prints.
+// The browser's half run as a program: `<launcher> browser lit <page> <key> <before> <after> [--vector]`.
+//
+// # Errors
+// The browser failed (its own words), or its answer is not what `lit` prints.
 pub fn shoot(launcher: &Path, page: &str, key: &str, vector: bool) -> Result<Shot, Error> {
     let dir = l7r_shared::tempdir::TempDir::new("page-lit");
     let (before, after) = (dir.path().join("before.png"), dir.path().join("after.png"));
@@ -244,11 +244,11 @@ pub fn shoot(launcher: &Path, page: &str, key: &str, vector: bool) -> Result<Sho
     })
 }
 
-/// The sides of the icons PIL wrote (`IcoImagePlugin._save`'s default `sizes`), each square.
+// The sides of the icons PIL wrote (`IcoImagePlugin._save`'s default `sizes`), each square.
 const ICON_SIDES: [u32; 7] = [16, 24, 32, 48, 64, 128, 256];
 
-/// The size PIL's `thumbnail` gives a `w` x `h` image fitted in a `side` square: the long side the square's, the short one whichever of its
-/// floor and ceiling keeps the aspect closer (the floor on a tie, never below 1), in exact integers where PIL compared floats.
+// The size PIL's `thumbnail` gives a `w` x `h` image fitted in a `side` square: the long side the square's, the short one whichever of its
+// floor and ceiling keeps the aspect closer (the floor on a tie, never below 1), in exact integers where PIL compared floats.
 fn thumbnail(w: u32, h: u32, side: u32) -> (u32, u32) {
     let (w, h, s) = (u64::from(w), u64::from(h), u64::from(side));
     let fit = |n: u64| u32::try_from(n.max(1)).unwrap_or(side);
@@ -264,8 +264,8 @@ fn thumbnail(w: u32, h: u32, side: u32) -> (u32, u32) {
     }
 }
 
-/// One of PIL's frames of an icon: the shot fitted in a `side` square by PIL's `thumbnail` size, resampled by the `image` crate's
-/// Lanczos3 (PIL's LANCZOS is the same three-lobed kernel; its pixels differ by the two filters' rounding, measured in the tests).
+// One of PIL's frames of an icon: the shot fitted in a `side` square by PIL's `thumbnail` size, resampled by the `image` crate's
+// Lanczos3 (PIL's LANCZOS is the same three-lobed kernel; its pixels differ by the two filters' rounding, measured in the tests).
 fn icon_frame(
     image: &image::RgbImage,
     side: u32,
@@ -275,13 +275,13 @@ fn icon_frame(
     image::codecs::ico::IcoFrame::as_png(frame.as_raw(), fw, fh, image::ExtendedColorType::Rgb8)
 }
 
-/// The lit shot saved where `--out` names (PIL's `after.save(out)`): the format chosen by the name's extension, as PIL chose it - a PNG
-/// as the screenshot's own bytes (the same pixels PIL's re-encode held), any other format the `image` crate writes encoded from the
-/// screenshot's pixels (feature 449 T150; a lossy or quantizing format's pixels are its encoder's, not PIL's - measured in the task's
-/// report). A name with no format PIL or this port knows is refused in PIL's words.
-///
-/// # Errors
-/// The name's format unknown or not written here, or the file unwritable.
+// The lit shot saved where `--out` names (PIL's `after.save(out)`): the format chosen by the name's extension, as PIL chose it - a PNG
+// as the screenshot's own bytes (the same pixels PIL's re-encode held), any other format the `image` crate writes encoded from the
+// screenshot's pixels (feature 449 T150; a lossy or quantizing format's pixels are its encoder's, not PIL's - measured in the task's
+// report). A name with no format PIL or this port knows is refused in PIL's words.
+//
+// # Errors
+// The name's format unknown or not written here, or the file unwritable.
 pub fn save(out: &str, png: &[u8]) -> Result<(), Error> {
     let ext = Path::new(out)
         .extension()
@@ -359,8 +359,8 @@ pub fn save(out: &str, png: &[u8]) -> Result<(), Error> {
     std::fs::write(out, buf.into_inner()).map_err(write_err)
 }
 
-/// The measure (`measure` and `report`): the page's id map first (no browser where it carries none), the shots, the lit one saved to
-/// `out` - as a PNG, the screenshot's own bytes - then the attribution.
+// The measure (`measure` and `report`): the page's id map first (no browser where it carries none), the shots, the lit one saved to
+// `out` - as a PNG, the screenshot's own bytes - then the attribution.
 fn measure(
     launcher: &Path,
     page: &str,
@@ -387,7 +387,7 @@ fn measure(
     Ok(report(key, &shot.mode, &shot.zoom, &classes)? + "\n")
 }
 
-/// `make page-lit`: the command line read as the Python's argparse read it, and the measure, the browser started through `launcher`.
+// `make page-lit`: the command line read as the Python's argparse read it, and the measure, the browser started through `launcher`.
 #[must_use]
 pub fn main(args: &[String], launcher: &Path) -> Reply {
     let opts = [("vector", Takes::Flag), ("out", Takes::Value)];

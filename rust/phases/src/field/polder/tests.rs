@@ -1,13 +1,13 @@
-//! The polder's tests: the block's shape and plots, a dike-pond's creeks (their width, their place between the banks, the drift
-//! eased to give them room), the resting plots and the outfall.
-//!
-//! Research:
-//!     the polder's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
+// The polder's tests: the block's shape and plots, a dike-pond's creeks (their width, their place between the banks, the drift
+// eased to give them room), the resting plots and the outfall.
+//
+// Research:
+//     the polder's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
 
 use super::{outfall, polder, rest, shape, MODULE_FT};
 use crate::field::geom::{inside, seg_dist, signed_area};
 
-/// A dike-pond block's share of water and its leftover form: Kuwabata's three parts water to seven of dike, every parcel a pond.
+// A dike-pond block's share of water and its leftover form: Kuwabata's three parts water to seven of dike, every parcel a pond.
 const WET: Option<(f64, &str)> = Some((0.3, "none"));
 
 #[test]
@@ -95,11 +95,11 @@ fn a_rice_polder_and_a_dike_pond_block() {
     assert_ne!(flat.plots, warped.plots, "the mosaic bends the lattice");
 }
 
-/// A CREEK HAS ROOM BETWEEN ITS BANKS (449 T420): over forty rolled blocks, mosaic and chessboard, no creek's water reaches
-/// more than the page's foot and a half or so over a parcel's edge (0018's drawing page: a canal may graze the edge of a
-/// bank) - each creek midway between the sides it runs between, and a mosaic whose drift would pinch a corridor under its
-/// creek's width eased until none is, the others and every chessboard keeping the whole; each creek's rounded end stops at
-/// the ring canal's middle line, inside the dike's foot.
+// A CREEK HAS ROOM BETWEEN ITS BANKS (449 T420): over forty rolled blocks, mosaic and chessboard, no creek's water reaches
+// more than the page's foot and a half or so over a parcel's edge (0018's drawing page: a canal may graze the edge of a
+// bank) - each creek midway between the sides it runs between, and a mosaic whose drift would pinch a corridor under its
+// creek's width eased until none is, the others and every chessboard keeping the whole; each creek's rounded end stops at
+// the ring canal's middle line, inside the dike's foot.
 #[test]
 fn a_creek_stands_midway_between_its_banks_and_a_pinched_mosaic_is_eased() {
     let paddy = 15.0 * 1.3 * 43_560.0;
@@ -155,11 +155,11 @@ fn a_creek_stands_midway_between_its_banks_and_a_pinched_mosaic_is_eased() {
     assert!(eased > 0 && whole > 0, "{eased} eased, {whole} whole");
 }
 
-/// A DIKE-POND'S CHANNELS ARE CREEKS, A RICE POLDER'S DITCHES (449 T420): the channels between a dike-pond block's ponds, down
-/// its columns and across its rows, are each 6 to 8 ft wide (0018's drawing page), one width the block over, where they took
-/// the rice polder's delivery rung, 1.2 to 2.5 ft down a column and 0.75 of it across a row; a rice polder's column ditches
-/// keep that rung and it has no row channels; the ring canal's four trunks are 0068's on the rice polder, and on a dike-pond block
-/// each reach is the larger of its rung and the creek's width (449 T427: the next test).
+// A DIKE-POND'S CHANNELS ARE CREEKS, A RICE POLDER'S DITCHES (449 T420): the channels between a dike-pond block's ponds, down
+// its columns and across its rows, are each 6 to 8 ft wide (0018's drawing page), one width the block over, where they took
+// the rice polder's delivery rung, 1.2 to 2.5 ft down a column and 0.75 of it across a row; a rice polder's column ditches
+// keep that rung and it has no row channels; the ring canal's four trunks are 0068's on the rice polder, and on a dike-pond block
+// each reach is the larger of its rung and the creek's width (449 T427: the next test).
 #[test]
 fn a_dike_ponds_channels_are_creeks_and_a_rice_polders_stay_ditches() {
     let paddy = 15.0 * 1.3 * 43_560.0;
@@ -257,8 +257,8 @@ fn a_dike_pond_ring_canal_is_no_narrower_than_its_creeks_and_a_rice_polders_keep
     }
 }
 
-/// A BLOCK NO DRIFT LEAVES ROOM FOR IS LAID STRAIGHT (449 T430): where no share of the drift lets every parcel hold its bank,
-/// the block keeps none of it and lays its modules as the lattice has them.
+// A BLOCK NO DRIFT LEAVES ROOM FOR IS LAID STRAIGHT (449 T430): where no share of the drift lets every parcel hold its bank,
+// the block keeps none of it and lays its modules as the lattice has them.
 #[test]
 fn a_block_whose_banks_never_hold_keeps_none_of_its_drift() {
     let plot = |col: usize| {

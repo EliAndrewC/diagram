@@ -1,39 +1,39 @@
-//! `builder-confine-hooks` (feature 470 T06, part 3 of 451 T302; the GM 2026-11-26, confirming "Every session does indeed have its own
-//! clone"): A BUILDER WRITES ONLY IN ITS OWN TREE. WHY: a builder's shell is reset to the session's clone between calls, so a relative
-//! write, or an absolute one copied from the session's paths, lands in the clone, where the landing then finds it uncommitted and
-//! nobody's - on 2026-11-26, of the eleven landings after builders moved to worktrees, the one that took the dirty-clone path was the
-//! mistaken T270 landing, whose "uncommitted, nobody's" work was the task's own code.
-//!
-//! WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief` -
-//! holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`); and the lane runner's HEADLESS
-//! builder (468 T92, `shared::context::headless`): a session with `L7R_LANE_AGENT` and no `agent_id`, the marker in its first
-//! prompt. Its tree is the one the pool's
-//! registry (`shared::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
-//! tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
-//! main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
-//! marker whose tree resolves no git directory and a clone with no registry pass (a guard that cannot see the pool does not guess it).
-//!
-//! WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`shared::tree::written`, the coordinator
-//! guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal), outside the places it may write:
-//! its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
-//! git directory, its handoff and report directories (`l7r-handoffs/`, `l7r-reports/`, which its brief names). The rest of the
-//! common git directory's tooling state is written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes
-//! a make recipe makes and no word of the command names, so they pass unseen. The refusal names the tree and, where the file lies in
-//! another tree (the session's clone, another pool tree), the same path in the builder's own.
-//!
-//! A GIT WRITE WHERE GIT RUNS, AND A LINE AFTER A `cd` THAT MAY FAIL (477 T232, `stray.rs`): a git write (`add`, `commit`, `reset`,
-//! `init` and the rest the walk reads) is judged at the place it changes, and every write after a `cd` whose failure the command
-//! does not stop (`|| exit 1`) also where the shell stood before it - its reset place, the session's clone.
-//!
-//! The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and for
-//! the Edit and Write tools, which carry no command, a line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching
-//! session's grant, since only it can say a builder's job lies outside its tree.
-//!
-//! ITS PLAN READ BY `make plan-section` (472 T23, `plan.rs`): its Read, Grep or shell read of a plan file refused, `PLAN_READ_OK`
-//! the escape.
-//!
-//! ITS PLAN REVIEW WAITED ON BY ITS REPLY (477 T413, `sleep.rs`): a Bash call that only sleeps while the review it launched is
-//! unanswered is refused naming `make wait-reply FORM=plan-review`, `REVIEW_SLEEP_OK` the escape.
+// `builder-confine-hooks` (feature 470 T06, part 3 of 451 T302; the GM 2026-11-26, confirming "Every session does indeed have its own
+// clone"): A BUILDER WRITES ONLY IN ITS OWN TREE. WHY: a builder's shell is reset to the session's clone between calls, so a relative
+// write, or an absolute one copied from the session's paths, lands in the clone, where the landing then finds it uncommitted and
+// nobody's - on 2026-11-26, of the eleven landings after builders moved to worktrees, the one that took the dirty-clone path was the
+// mistaken T270 landing, whose "uncommitted, nobody's" work was the task's own code.
+//
+// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief` -
+// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`); and the lane runner's HEADLESS
+// builder (468 T92, `shared::context::headless`): a session with `L7R_LANE_AGENT` and no `agent_id`, the marker in its first
+// prompt. Its tree is the one the pool's
+// registry (`shared::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
+// tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
+// main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
+// marker whose tree resolves no git directory and a clone with no registry pass (a guard that cannot see the pool does not guess it).
+//
+// WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`shared::tree::written`, the coordinator
+// guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal), outside the places it may write:
+// its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
+// git directory, its handoff and report directories (`l7r-handoffs/`, `l7r-reports/`, which its brief names). The rest of the
+// common git directory's tooling state is written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes
+// a make recipe makes and no word of the command names, so they pass unseen. The refusal names the tree and, where the file lies in
+// another tree (the session's clone, another pool tree), the same path in the builder's own.
+//
+// A GIT WRITE WHERE GIT RUNS, AND A LINE AFTER A `cd` THAT MAY FAIL (477 T232, `stray.rs`): a git write (`add`, `commit`, `reset`,
+// `init` and the rest the walk reads) is judged at the place it changes, and every write after a `cd` whose failure the command
+// does not stop (`|| exit 1`) also where the shell stood before it - its reset place, the session's clone.
+//
+// The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and for
+// the Edit and Write tools, which carry no command, a line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching
+// session's grant, since only it can say a builder's job lies outside its tree.
+//
+// ITS PLAN READ BY `make plan-section` (472 T23, `plan.rs`): its Read, Grep or shell read of a plan file refused, `PLAN_READ_OK`
+// the escape.
+//
+// ITS PLAN REVIEW WAITED ON BY ITS REPLY (477 T413, `sleep.rs`): a Bash call that only sleeps while the review it launched is
+// unanswered is refused naming `make wait-reply FORM=plan-review`, `REVIEW_SLEEP_OK` the escape.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
 
 use std::fmt::Write as _;
@@ -53,7 +53,7 @@ use crate::shared::state::field;
 use crate::shared::tree::realpath;
 use crate::shared::tree::written::written;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-confine-hooks",
     events: &["PreToolUse"],
@@ -66,11 +66,11 @@ mod plan;
 mod sleep;
 mod stray;
 
-/// The escape's token, in a Bash command or opening a line of the brief.
+// The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
 
-/// The places outside its tree any builder may write, by prefix: Claude's own scratch root (the scratchpad lies under it), the
-/// check scratch the tooling names, and the devices.
+// The places outside its tree any builder may write, by prefix: Claude's own scratch root (the scratchpad lies under it), the
+// check scratch the tooling names, and the devices.
 const OPEN: [&str; 3] = ["/tmp/claude-", "/tmp/l7r-check", "/dev/"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -79,11 +79,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &open, &home)
 }
 
-/// The common git directory's state a builder writes by hand: its handoff and its report (the brief names both).
+// The common git directory's state a builder writes by hand: its handoff and its report (the brief names both).
 const STATE_DIRS: [&str; 2] = ["l7r-handoffs", "l7r-reports"];
 
-/// A confined builder: its marker, the tree the registry holds for its task (None once released), the common git directory and
-/// the session's grant from its brief.
+// A confined builder: its marker, the tree the registry holds for its task (None once released), the common git directory and
+// the session's grant from its brief.
 struct Builder {
     feature: String,
     task: String,
@@ -91,13 +91,13 @@ struct Builder {
     common: PathBuf,
     granted: Option<String>,
     plan_granted: Option<String>,
-    /// the marker's tree, whose `specs/` says which plan sections `make plan-section` prints (472 T23)
+    // the marker's tree, whose `specs/` says which plan sections `make plan-section` prints (472 T23)
     home: PathBuf,
-    /// its own transcript, where its plan review's launch and notification stand (477 T413)
+    // its own transcript, where its plan review's launch and notification stand (477 T413)
     own: PathBuf,
 }
 
-/// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
+// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
     // a subagent's own transcript, or the lane runner's headless builder's session transcript (468 T92)
     let (_, own) = builder_transcript(input, crate::shared::lane_wake::agent::started())?;
@@ -134,7 +134,7 @@ fn builder(input: &Value) -> Option<Builder> {
 }
 
 impl Builder {
-    /// Whether the builder may write `path` (absolute).
+    // Whether the builder may write `path` (absolute).
     fn may(&self, path: &str, open: &[String]) -> bool {
         let real = realpath(Path::new(path));
         let shown = real.to_string_lossy();
@@ -148,7 +148,7 @@ impl Builder {
             || fresh_mktemp(&real)
     }
 
-    /// The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).
+    // The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).
     fn in_own(&self, path: &str) -> Option<PathBuf> {
         let tree = self.tree.as_ref()?;
         let real = realpath(Path::new(path));
@@ -161,8 +161,8 @@ impl Builder {
         Some(tree.join(inner))
     }
 
-    /// The refusal of its reads of the plan files `read`. It states the escape's reason rule (`enough`, both forms) as the
-    /// escape's own refusal does, or a one-word reason is refused a second time (472 T33, message-check FIDELITY).
+    // The refusal of its reads of the plan files `read`. It states the escape's reason rule (`enough`, both forms) as the
+    // escape's own refusal does, or a one-word reason is refused a second time (472 T33, message-check FIDELITY).
     fn plan_refusal(&self, read: &[String]) -> String {
         let first = self.task.split(',').next().unwrap_or_default();
         format!(
@@ -174,8 +174,8 @@ impl Builder {
         )
     }
 
-    /// The refusal of the writes `outside`, `shell` whether a Bash command made them and `strayed` whether a git write's place or a
-    /// line after a `cd` that may fail is among them (477 T232).
+    // The refusal of the writes `outside`, `shell` whether a Bash command made them and `strayed` whether a git write's place or a
+    // line after a `cd` that may fail is among them (477 T232).
     fn refusal(&self, outside: &[String], (shell, strayed): (bool, bool)) -> String {
         let who = format!("{} {}", self.feature, self.task);
         let mut text = match &self.tree {
@@ -213,10 +213,10 @@ impl Builder {
     }
 }
 
-/// Whether `real` lies in a place `mktemp` makes fresh - the walk places `$(mktemp -d)` at its template, `tmp.XXXXXXXXXX` or the
-/// command's own, mktemp's at least three trailing `X`s kept - with no git tree above it: a fixture's directory no tree holds. The
-/// replay of 2026-12-01's 260 builders (470 T06's closing half) found two of its six refusals were such fixtures; one made inside a
-/// tree (`mktemp -d -p <clone>`) dirties that tree and stays refused.
+// Whether `real` lies in a place `mktemp` makes fresh - the walk places `$(mktemp -d)` at its template, `tmp.XXXXXXXXXX` or the
+// command's own, mktemp's at least three trailing `X`s kept - with no git tree above it: a fixture's directory no tree holds. The
+// replay of 2026-12-01's 260 builders (470 T06's closing half) found two of its six refusals were such fixtures; one made inside a
+// tree (`mktemp -d -p <clone>`) dirties that tree and stays refused.
 fn fresh_mktemp(real: &Path) -> bool {
     real.ancestors()
         .find(|a| {
@@ -227,8 +227,8 @@ fn fresh_mktemp(real: &Path) -> bool {
         .is_some_and(|above| !above.ancestors().any(|a| a.join(".git").exists()))
 }
 
-/// The verdict on `event`, the places outside a builder's tree it may write given by prefix in `open` (the tests' seam: a fixture
-/// lies under `TMPDIR`, which may itself lie in Claude's scratch).
+// The verdict on `event`, the places outside a builder's tree it may write given by prefix in `open` (the tests' seam: a fixture
+// lies under `TMPDIR`, which may itself lie in Claude's scratch).
 pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &str) -> Vec<Answer> {
     let said = confine(event, session, open, home);
     let null = Value::Null;
@@ -256,7 +256,7 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     }
 }
 
-/// The refusal of a builder's call `cmd` that only sleeps while the plan review it launched is unanswered (477 T413); None passes it.
+// The refusal of a builder's call `cmd` that only sleeps while the plan review it launched is unanswered (477 T413); None passes it.
 fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
     let b = builder(&event.input)?;
     let review = crate::guards::builder_stop_hooks::review_in_flight(&b.own)?;
@@ -291,7 +291,7 @@ fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
     }
 }
 
-/// The confinement's verdict on `event`: its writes and its plan reads.
+// The confinement's verdict on `event`: its writes and its plan reads.
 fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec<Answer> {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
@@ -373,8 +373,8 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
     vec![Answer::Refuse(b.refusal(&outside, (shell, strayed)))]
 }
 
-/// The refusal of a builder's call that reads the plan files `read` (472 T23); None sends it on to the write check, so a read
-/// `make plan-section` does not serve, or one escaped, is no pass for the same command's writes.
+// The refusal of a builder's call that reads the plan files `read` (472 T23); None sends it on to the write check, so a read
+// `make plan-section` does not serve, or one escaped, is no pass for the same command's writes.
 fn plan_verdict(
     event: &Event,
     session: &Session,

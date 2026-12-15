@@ -1,5 +1,5 @@
-//! The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults, but in a tree of this project (477 T179) closes as malformed does, said MISSING; malformed closes: remote off, claims `clean`, the port at the last
-//! committed state. Unknown keys are ignored, on purpose (feature 185): only the named axes are read, so a leftover block from before a lock was retired is simply not looked at.
+// The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults, but in a tree of this project (477 T179) closes as malformed does, said MISSING; malformed closes: remote off, claims `clean`, the port at the last
+// committed state. Unknown keys are ignored, on purpose (feature 185): only the named axes are read, so a leftover block from before a lock was retired is simply not looked at.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,7 +17,7 @@ const DEFAULT_CLAIMS: &str = "report";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 const DEFAULT_PORT: &str = "rust-only";
 const DEFAULT_RESEARCH: &str = "open";
-/// The idle timer's entry in its command line (feature 449 T014).
+// The idle timer's entry in its command line (feature 449 T014).
 const IDLE_TIMER_MARK: &str = "--idle-tests";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -43,12 +43,12 @@ impl Axis {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Switches {
-    /// Non-empty when the file was malformed, or missing from a tree of this project (477 T179): the axes are then closed. It opens
-    /// MALFORMED or MISSING.
+    // Non-empty when the file was malformed, or missing from a tree of this project (477 T179): the axes are then closed. It opens
+    // MALFORMED or MISSING.
     pub error: String,
     pub claims: Axis,
     pub port: Axis,
-    /// `open` or `deferred` (451 T244).
+    // `open` or `deferred` (451 T244).
     pub research: Axis,
 }
 
@@ -63,7 +63,7 @@ impl Switches {
     }
 }
 
-/// The state of the last committed file, the state in force when the working copy's port entry is malformed.
+// The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
     let done = Command::new("git")
         .arg("-C")
@@ -85,7 +85,7 @@ fn committed_port(root: &Path) -> String {
     .to_owned()
 }
 
-/// The axes closed: claims `clean`, the port at the last committed state; `label` is MALFORMED or MISSING, `error` its detail.
+// The axes closed: claims `clean`, the port at the last committed state; `label` is MALFORMED or MISSING, `error` its detail.
 fn closed(label: &str, error: &str, root: &Path) -> Switches {
     let why = format!("switches.json is {label} ({error}) - failing closed");
     Switches {
@@ -108,7 +108,7 @@ fn text(raw: &Value, key: &str) -> String {
     raw[key].as_str().unwrap_or_default().to_owned()
 }
 
-/// An axis, or why its entry is malformed; a missing entry is its default.
+// An axis, or why its entry is malformed; a missing entry is its default.
 fn axis(data: &Value, name: &str, allowed: &[&str; 2], default: &str) -> Result<Axis, String> {
     let Some(raw) = data.get(name) else {
         return Ok(Axis::bare(default));
@@ -131,7 +131,7 @@ fn axis(data: &Value, name: &str, allowed: &[&str; 2], default: &str) -> Result<
     })
 }
 
-/// The research axis through its one reader (`l7r_shared::switches`), which the guard and the tick share.
+// The research axis through its one reader (`l7r_shared::switches`), which the guard and the tick share.
 fn research_axis(root: &Path) -> Axis {
     let r = l7r_shared::switches::research(root);
     Axis {
@@ -196,11 +196,11 @@ fn who_am_i(root: &Path) -> String {
         .unwrap_or("unknown".to_owned())
 }
 
-/// Set one axis, keeping the others; a malformed file is replaced here, the throw being the repair and a diff someone reads.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Set one axis, keeping the others; a malformed file is replaced here, the throw being the repair and a diff someone reads.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn write(
     root: &Path,
     name: &str,
@@ -253,7 +253,7 @@ pub fn write(
     Ok(out)
 }
 
-/// The tiers' knobs the file at `path` holds, each entry as it stands; none where the file does not parse.
+// The tiers' knobs the file at `path` holds, each entry as it stands; none where the file does not parse.
 fn knobs(path: &Path) -> serde_json::Map<String, Value> {
     let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default())
         .unwrap_or_default();
@@ -262,9 +262,9 @@ fn knobs(path: &Path) -> serde_json::Map<String, Value> {
     held.into_iter().filter(|(k, _)| named(k)).collect()
 }
 
-/// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the switch record's home
-/// the layout resolver names (463 T044) - the coordinator's tree in the develop branch layout, whichever tree asks - else from
-/// `root`'s where no git directory stands above it.
+// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the switch record's home
+// the layout resolver names (463 T044) - the coordinator's tree in the develop branch layout, whichever tree asks - else from
+// `root`'s where no git directory stands above it.
 fn tiers(root: &Path) -> String {
     let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
     l7r_shared::tiers::describe(&home)
@@ -301,7 +301,7 @@ pub fn describe(sw: &Switches) -> String {
     .join("\n")
 }
 
-/// The process table this needs, injected so that which exit of the walk a test reaches is not decided by the machine (feature 174).
+// The process table this needs, injected so that which exit of the walk a test reaches is not decided by the machine (feature 174).
 pub trait Table {
     fn parent(&self, pid: u32) -> Option<u32>;
     fn cmdline(&self, pid: u32) -> String;
@@ -338,7 +338,7 @@ fn ancestors(pid: u32, table: &dyn Table) -> Vec<u32> {
     out
 }
 
-/// Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile's `DONE_NAME` picks `idle-done` from it, the mechanism by which an unattended gate neither grants nor revokes a push.
+// Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile's `DONE_NAME` picks `idle-done` from it, the mechanism by which an unattended gate neither grants nor revokes a push.
 pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
     // the git common directory, where the timer writes it: a worktree's `.git` is a file (463 T044)
     let common = layout::common_dir(top).unwrap_or_else(|| top.join(".git"));
@@ -354,7 +354,7 @@ pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
         && line.contains(" timer ")
 }
 
-/// `l7r-gate switches show | state AXIS | idle | set AXIS STATE --why W`.
+// `l7r-gate switches show | state AXIS | idle | set AXIS STATE --why W`.
 pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
     let say = |stdout: String, stderr: String, code: i32| crate::Reply {
         stdout,
@@ -397,7 +397,7 @@ fn utc_of(secs: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-/// `l7r-gate switches ...`, refused outside this project's make.
+// `l7r-gate switches ...`, refused outside this project's make.
 pub fn guarded(args: &[String], root: &Path, procs: &dyn super::via_make::Procs) -> crate::Reply {
     let tree = crate::codeid::gate_tree(root);
     if let Some(text) = super::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches") {

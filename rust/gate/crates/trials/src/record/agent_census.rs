@@ -1,11 +1,11 @@
-//! What each subagent check has cost, read from the session transcripts (feature 251, FR-001; feature 449 T79, from `agent_census.py`).
-//!
-//! The GM asked on 2026-09-19 whether the subagent checks could cost fewer tokens "without a loss of quality with different levels of models involved",
-//! and the first step was to measure which agents the tokens go to. Claude Code writes one transcript per subagent run at
-//! `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, with `agent-<id>.meta.json` beside it naming the agent type.
-//!
-//! The fold over a run's records is `model_trial::fold_usage`, the one implementation (`ask:449-T77-replays`). The dispatch's own `model` field is an
-//! OVERRIDE and absent on most runs, so the model a run used is read from the assistant records, never from the meta.
+// What each subagent check has cost, read from the session transcripts (feature 251, FR-001; feature 449 T79, from `agent_census.py`).
+//
+// The GM asked on 2026-09-19 whether the subagent checks could cost fewer tokens "without a loss of quality with different levels of models involved",
+// and the first step was to measure which agents the tokens go to. Claude Code writes one transcript per subagent run at
+// `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, with `agent-<id>.meta.json` beside it naming the agent type.
+//
+// The fold over a run's records is `model_trial::fold_usage`, the one implementation (`ask:449-T77-replays`). The dispatch's own `model` field is an
+// OVERRIDE and absent on most runs, so the model a run used is read from the assistant records, never from the meta.
 
 use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use crate::measure::model_trial::{children, fold_usage, named};
 use crate::measure::subagent_cache::commas;
 use crate::Reply;
 
-/// Agent types with no file under `.claude/agents/`: a dispatch of one inherits the session's model unless it names one, which the ad-hoc block reports (spec FR-010).
+// Agent types with no file under `.claude/agents/`: a dispatch of one inherits the session's model unless it names one, which the ad-hoc block reports (spec FR-010).
 const BUILTIN: [&str; 7] = [
     "general-purpose",
     "claude",
@@ -31,7 +31,7 @@ const BUILTIN: [&str; 7] = [
 ];
 const USAGE: &str = "usage: l7r-gate record agent-census [--root DIR] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json FILE] [--record FILE]\n";
 
-/// A Counter in insertion order.
+// A Counter in insertion order.
 type Counts = Vec<(String, i64)>;
 
 #[derive(Default)]
@@ -61,7 +61,7 @@ fn tally(counts: &mut Counts, key: &str) {
     }
 }
 
-/// `Counter.most_common()`: by count, ties in insertion order.
+// `Counter.most_common()`: by count, ties in insertion order.
 fn most_common(counts: &mut Counts) {
     counts.sort_by_key(|c| Reverse(c.1));
 }
@@ -74,7 +74,7 @@ fn entry<T>(list: &mut Vec<T>, same: impl Fn(&T) -> bool, make: impl FnOnce() ->
     &mut list[at]
 }
 
-/// `(meta, folded usage)` of one subagent transcript; a line that is not JSON is skipped. Split as Python's `splitlines` splits, so a raw U+2028 inside a record costs that record, as it did.
+// `(meta, folded usage)` of one subagent transcript; a line that is not JSON is skipped. Split as Python's `splitlines` splits, so a raw U+2028 inside a record costs that record, as it did.
 fn read_run(transcript: &Path) -> (Value, Value) {
     let meta = std::fs::read_to_string(transcript.with_extension("").with_extension("meta.json"))
         .ok()
@@ -89,7 +89,7 @@ fn read_run(transcript: &Path) -> (Value, Value) {
     (meta, fold_usage(&records))
 }
 
-/// Every subagent transcript of this repository's sessions: the mirror's project and its clones'.
+// Every subagent transcript of this repository's sessions: the mirror's project and its clones'.
 fn transcripts(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for project in children(root) {
@@ -110,7 +110,7 @@ fn transcripts(root: &Path) -> Vec<PathBuf> {
     found
 }
 
-/// `(one row per agent type, one row per ad-hoc type)`, `since` inclusive and `until` exclusive against each run's first timestamp; `until` is what makes a recorded census re-runnable, since the transcripts only grow.
+// `(one row per agent type, one row per ad-hoc type)`, `since` inclusive and `until` exclusive against each run's first timestamp; `until` is what makes a recorded census re-runnable, since the transcripts only grow.
 fn rows(runs: &[(Value, Value)], since: &str, until: &str) -> (Vec<Row>, Vec<Adhoc>) {
     let (mut table, mut adhoc): (Vec<Row>, Vec<Adhoc>) = (Vec::new(), Vec::new());
     for (meta, usage) in runs {
@@ -166,7 +166,7 @@ fn rows(runs: &[(Value, Value)], since: &str, until: &str) -> (Vec<Row>, Vec<Adh
     (table, adhoc)
 }
 
-/// `round(a / b)`: Python's half-to-even, for a count over a positive count.
+// `round(a / b)`: Python's half-to-even, for a count over a positive count.
 fn rounded(a: i64, b: i64) -> i64 {
     let (q, r) = (a / b, a % b);
     q + i64::from(2 * r > b || (2 * r == b && q % 2 == 1))
@@ -177,7 +177,7 @@ fn joined(counts: &Counts) -> String {
     shown.join(", ")
 }
 
-/// The census as text: totals per agent type, per-run means, the models used, the ad-hoc block.
+// The census as text: totals per agent type, per-run means, the models used, the ad-hoc block.
 fn render(table: &[Row], adhoc: &[Adhoc]) -> String {
     let head = format!(
         "{:<22}{:>6}{:>8}{:>14}{:>16}{:>12}{:>11}{:>12}{:>10}  models",
@@ -230,14 +230,14 @@ fn counts_json(counts: &Counts) -> Value {
     Value::Object(counts.iter().map(|(k, v)| (k.clone(), json!(v))).collect())
 }
 
-/// The rows as `--json` writes them.
+// The rows as `--json` writes them.
 fn rows_json(since: &str, table: &[Row], adhoc: &[Adhoc]) -> Value {
     let agents: Vec<Value> = table.iter().map(|r| json!({"agent": r.agent, "runs": r.runs, "turns": r.turns, "fresh": r.fresh, "cached": r.cached, "output": r.output, "thinking": r.thinking, "models": counts_json(&r.models)})).collect();
     let ad: Vec<Value> = adhoc.iter().map(|a| json!({"agent": a.agent, "runs": a.runs, "no_model": a.no_model, "inherited": counts_json(&a.inherited)})).collect();
     json!({"since": since, "agents": agents, "adhoc": ad})
 }
 
-/// The census in the `measurements.json` shape `make figures` re-runs: one keyed value per figure.
+// The census in the `measurements.json` shape `make figures` re-runs: one keyed value per figure.
 fn figures(table: &[Row], adhoc: &[Adhoc], command: &str) -> Map<String, Value> {
     let mut out = Map::new();
     let mut add = |key: String, value: i64| {
@@ -272,7 +272,7 @@ fn figures(table: &[Row], adhoc: &[Adhoc], command: &str) -> Map<String, Value> 
     out
 }
 
-/// What was asked for: every flag `agent_census.py` took.
+// What was asked for: every flag `agent_census.py` took.
 struct Asked {
     root: String,
     since: String,
@@ -281,7 +281,7 @@ struct Asked {
     record: String,
 }
 
-/// The flags as `--name value` or `--name=value`, or `None` for anything else.
+// The flags as `--name value` or `--name=value`, or `None` for anything else.
 fn parse(args: &[String], root: String) -> Option<Asked> {
     let mut asked = Asked {
         root,
@@ -314,7 +314,7 @@ fn parse(args: &[String], root: String) -> Option<Asked> {
     Some(asked)
 }
 
-/// Merge the census into a `measurements.json`, replacing its earlier `census.` figures.
+// Merge the census into a `measurements.json`, replacing its earlier `census.` figures.
 fn record_into(path: &Path, fresh: Map<String, Value>) -> Result<(), String> {
     let mut kept: Value = if path.is_file() {
         let body = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
@@ -328,7 +328,7 @@ fn record_into(path: &Path, fresh: Map<String, Value>) -> Result<(), String> {
     std::fs::write(path, py_dumps(&kept, 1, true) + "\n").map_err(|e| e.to_string())
 }
 
-/// `record agent-census [--root DIR] [--since D] [--until D] [--json FILE] [--record FILE]`.
+// `record agent-census [--root DIR] [--since D] [--until D] [--json FILE] [--record FILE]`.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> Reply {
     let default_root = home.join(".claude/projects").display().to_string();

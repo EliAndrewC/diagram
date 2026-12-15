@@ -1,13 +1,13 @@
-//! Its unit tests (feature 449 T174).
-//!
-//! Research:
-//!     its tests - NONE: tests, deciding nothing about a building
+// Its unit tests (feature 449 T174).
+//
+// Research:
+//     its tests - NONE: tests, deciding nothing about a building
 
 use super::{gaps, render, table, to_json, Table};
 
-/// A sheet with each form the table reads: definitions skipped, a stroke inherited, collinear walls on both axes and a shift that
-/// rounds to the axis, a rotation flagged, a kind past 42 characters, a rect with no area, a negative zero stroke (`CPython` 3.14.4's
-/// `size_table.table` and `render` gave every figure below).
+// A sheet with each form the table reads: definitions skipped, a stroke inherited, collinear walls on both axes and a shift that
+// rounds to the axis, a rotation flagged, a kind past 42 characters, a rect with no area, a negative zero stroke (`CPython` 3.14.4's
+// `size_table.table` and `render` gave every figure below).
 const SHEET: &str = r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><rect x="0" y="0" width="9" height="9"/></defs>
 <g data-kind="hall" stroke="#2D2A24" stroke-width="6"><rect x="10" y="10" width="60" height="30"/><line x1="0" y1="0" x2="30" y2="0.5"/><line x1="40" y1="0.2" x2="90" y2="0"/></g>
 <g transform="translate(5, 7) rotate(3)"><rect x="1" y="1" width="3" height="3" data-kind="a very long kind name that runs past forty-two characters"/></g>

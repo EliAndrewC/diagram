@@ -300,7 +300,7 @@ fn the_cron_keeps_the_period() {
     assert_eq!(poll_reason("x"), "");
 }
 
-/// Quoted words before a wait's head are read past, quote by quote, and the proof of life lands where it would without them.
+// Quoted words before a wait's head are read past, quote by quote, and the proof of life lands where it would without them.
 #[test]
 fn quoted_words_before_a_wait_leave_its_proof_of_life_in_place() {
     let got = proof_of_life(
@@ -311,7 +311,7 @@ fn quoted_words_before_a_wait_leave_its_proof_of_life_in_place() {
     assert!(got.starts_with("echo 'a b' \"c\"; until grep -q x /tmp/a.log || { w \"/tmp/a.log\" || exit 3; false; }; do"), "{got}");
 }
 
-/// A loop held by something other than the time is no period.
+// A loop held by something other than the time is no period.
 #[test]
 fn a_loop_held_by_a_file_is_no_period() {
     let bg =
@@ -319,11 +319,11 @@ fn a_loop_held_by_a_file_is_no_period() {
     assert_eq!(periodic(&bg, "."), None);
 }
 
-/// The variable that makes a child run read the loop (451 T108).
+// The variable that makes a child run read the loop (451 T108).
 const LOOP_CHILD: &str = "L7R_WAIT_QUOTE_IN_TIME";
 
-/// A file-watching loop whose condition holds a quote no later quote closes, then forty escapes: 2^40 tries for the backtracking
-/// search `cond_grammar` once neutralized its quotes with (`QUOTED`, the pattern shape's `quoted_spans` replaced - 451 T103).
+// A file-watching loop whose condition holds a quote no later quote closes, then forty escapes: 2^40 tries for the backtracking
+// search `cond_grammar` once neutralized its quotes with (`QUOTED`, the pattern shape's `quoted_spans` replaced - 451 T103).
 fn unclosed_loop() -> String {
     format!(
         "until grep -q it's {} /tmp/a.log; do sleep 5; done",
@@ -331,8 +331,8 @@ fn unclosed_loop() -> String {
     )
 }
 
-/// 451 T108: the loop is read in a process of its own - this test run again as that process - under T103's deadline (a GUESS: the
-/// fixed read answers in milliseconds). Before the fix it gave no answer in 10 s (measured 2026-11-21, the T108 plan section).
+// 451 T108: the loop is read in a process of its own - this test run again as that process - under T103's deadline (a GUESS: the
+// fixed read answers in milliseconds). Before the fix it gave no answer in 10 s (measured 2026-11-21, the T108 plan section).
 #[test]
 fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
     use std::time::{Duration, Instant};
@@ -367,9 +367,9 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
     assert!(said.contains("T108 read true"), "{said}");
 }
 
-/// 451 T108: a condition is neutralized as the pattern the scan replaced (`QUOTED`, built here) neutralized it - each quoted
-/// string its body, its punctuation dropped - on every text to 6 characters over a double and a single quote, a backslash, a letter,
-/// a pipe and a character of two bytes (none of them a ceiling's, a proof's or a discarded stderr's, which the grammar drops first).
+// 451 T108: a condition is neutralized as the pattern the scan replaced (`QUOTED`, built here) neutralized it - each quoted
+// string its body, its punctuation dropped - on every text to 6 characters over a double and a single quote, a backslash, a letter,
+// a pipe and a character of two bytes (none of them a ceiling's, a proof's or a discarded stderr's, which the grammar drops first).
 #[test]
 fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
     let quoted = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
@@ -394,7 +394,7 @@ fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
     }
 }
 
-/// Run `script` under `shell -c` with `env`, the run's (status, stdout, stderr).
+// Run `script` under `shell -c` with `env`, the run's (status, stdout, stderr).
 fn run_under(shell: &str, script: &str, env: &[(&str, &str)]) -> (i32, String, String) {
     let out = std::process::Command::new("timeout")
         .args(["10", shell, "-c", script])
@@ -439,10 +439,10 @@ fn a_ceiled_file_watch_is_still_a_file_watch() {
     assert!(file_watching_loop(&ceiled));
 }
 
-/// 467 T60: the coordinator's wait of 2026-12-05 ~18:55Z, its reason holding the word `until`.
+// 467 T60: the coordinator's wait of 2026-12-05 ~18:55Z, its reason holding the word `until`.
 const FOR_WAIT: &str = r#"POLL_OK="retry turning on fixup-partial until the tools' build includes 468 T203" bash -c 'for i in $(seq 1 30); do out=$(make tiers SET="land-tier-checks=fixup-partial" REASON="the GM 2026-12-05, Validation re-runs only what the fix-up touched (468 T203)" 2>&1); case "$out" in *committed:*) echo "set after ${i} tries"; echo "$out" | tail -1 | cut -c1-200; exit 0;; esac; sleep 30; done; echo "still refused after 15 min"; echo "$out" | tail -2'"#;
 
-/// The script a command runs by `bash -c '...'`, its single-quoted string.
+// The script a command runs by `bash -c '...'`, its single-quoted string.
 fn inner_script(cmd: &str) -> &str {
     let open = cmd.find("bash -c '").unwrap() + "bash -c '".len();
     &cmd[open..cmd.len() - 1]
@@ -495,7 +495,7 @@ fn a_loop_word_in_prose_is_no_loop_head() {
     );
 }
 
-/// `text` single-quoted for a shell.
+// `text` single-quoted for a shell.
 fn shell_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', r"'\''"))
 }

@@ -1,17 +1,17 @@
-//! 451 T359: a task closed by `make task-withdraw` owes no plan review. Its box is ticked `Withdrawn YYYY-MM-DD: <why>` and its
-//! unfilled stub removed from plan.md; a stub a whole-plan or a delta review had recorded is then a `(removed)` block of a ticked
-//! task with no CLEAR verdict, which every later tick and the push answered for (`status::in_scope`) though nobody decided anything
-//! in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing ([`l7r_shared::speckit::withdrawn_box`],
-//! the one rule of the form; `template::stub_block`, the one stub test, which `make task-withdraw` removes a section by), while a
-//! live block that names it and has no other owner is still answered for - and so is a removed block that was filled in (D15b).
-//! Since 477 T311 a later tick asks none of these, as it cites none: the blocks the push answers for are named to it, unasked.
+// 451 T359: a task closed by `make task-withdraw` owes no plan review. Its box is ticked `Withdrawn YYYY-MM-DD: <why>` and its
+// unfilled stub removed from plan.md; a stub a whole-plan or a delta review had recorded is then a `(removed)` block of a ticked
+// task with no CLEAR verdict, which every later tick and the push answered for (`status::in_scope`) though nobody decided anything
+// in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing ([`l7r_shared::speckit::withdrawn_box`],
+// the one rule of the form; `template::stub_block`, the one stub test, which `make task-withdraw` removes a section by), while a
+// live block that names it and has no other owner is still answered for - and so is a removed block that was filled in (D15b).
+// Since 477 T311 a later tick asks none of these, as it cites none: the blocks the push answers for are named to it, unasked.
 
 use super::super::template::stubs;
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 
-/// RED FIRST: the recorded stub of a withdrawn task, removed, holds no later tick - in tasks.md or archived in tasks-done.md - while a
-/// task ticked any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
+// RED FIRST: the recorded stub of a withdrawn task, removed, holds no later tick - in tasks.md or archived in tasks-done.md - while a
+// task ticked any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
 #[test]
 fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let root = repo();
@@ -74,8 +74,8 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     }
 }
 
-/// RED FIRST (T359-D15b): the form of the box alone exempts nothing. A box ticked by hand in the Withdrawn form whose FILLED block
-/// was removed is still answered for - only a removed block whose earlier text is the unfilled template's is nobody's decision.
+// RED FIRST (T359-D15b): the form of the box alone exempts nothing. A box ticked by hand in the Withdrawn form whose FILLED block
+// was removed is still answered for - only a removed block whose earlier text is the unfilled template's is nobody's decision.
 #[test]
 fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     let root = repo();

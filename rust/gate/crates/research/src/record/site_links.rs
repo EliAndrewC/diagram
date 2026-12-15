@@ -1,9 +1,9 @@
-//! Where a link in the record goes once the record is a site (`record/site_links.py`, features 301, 303; ported by feature 449 T148,
-//! `ask:449-phase4-slices`). A question's fragment links from `questions/`: another question's page as its file name, an id on the same
-//! page as `#id`, the registry as `../SOURCES.html#<key>`, an asset as `../assets/...`, a section as `../contents.json#<section id>`. The
-//! site writes every page twice - its own small page and its anchor on the single page - so each `href` is resolved once, against the
-//! page it was written in, and written for both. Nothing is guessed: a link that lands nowhere is a refusal naming the fragment (spec 301
-//! FR-006); a link in a session note (an HTML comment) is not a link and is left alone.
+// Where a link in the record goes once the record is a site (`record/site_links.py`, features 301, 303; ported by feature 449 T148,
+// `ask:449-phase4-slices`). A question's fragment links from `questions/`: another question's page as its file name, an id on the same
+// page as `#id`, the registry as `../SOURCES.html#<key>`, an asset as `../assets/...`, a section as `../contents.json#<section id>`. The
+// site writes every page twice - its own small page and its anchor on the single page - so each `href` is resolved once, against the
+// page it was written in, and written for both. Nothing is guessed: a link that lands nowhere is a refusal naming the fragment (spec 301
+// FR-006); a link in a session note (an HTML comment) is not a link and is left alone.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -13,16 +13,16 @@ use fancy_regex::Regex;
 use crate::pyre::py;
 use crate::re;
 
-/// The registry's page, as a link names it, and its site directory.
+// The registry's page, as a link names it, and its site directory.
 pub const REGISTRY: &str = "SOURCES.html";
 pub const REGISTRY_DIR: &str = "sources";
-/// The record's table of contents: a link to `contents.json#<id>` is a link to that section.
+// The record's table of contents: a link to `contents.json#<id>` is a link to that section.
 pub const CONTENTS: &str = "contents.json";
 pub const QUESTIONS: &str = "questions";
-/// Where a question's small page is - flat, so a regrouping moves no URL (spec 303 FR-004).
+// Where a question's small page is - flat, so a regrouping moves no URL (spec 303 FR-004).
 pub const QUESTION_DIR: &str = "q";
 
-/// Where each half's section pages are in the site.
+// Where each half's section pages are in the site.
 #[must_use]
 pub fn section_dir(half: &str) -> &'static str {
     if half == "research" {
@@ -32,13 +32,13 @@ pub fn section_dir(half: &str) -> &'static str {
     }
 }
 
-/// Python's `\w` for one character (`pyre::WORD`).
+// Python's `\w` for one character (`pyre::WORD`).
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(&format!("^[{}]$", crate::pyre::WORD)));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static SCHEME: LazyLock<Regex> = LazyLock::new(|| py(r"(?i)^[a-z][a-z0-9+.-]*:"));
 
-/// Where an anchor lives in the site: a question page (`q`, its heading id), the registry (`source`, an entry's key or none for the
-/// registry's own page) or a section (`section`, its anchor on the single page, `half-id`), and the anchor (none for the top).
+// Where an anchor lives in the site: a question page (`q`, its heading id), the registry (`source`, an entry's key or none for the
+// registry's own page) or a section (`section`, its anchor on the single page, `half-id`), and the anchor (none for the top).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Loc {
     pub kind: &'static str,
@@ -46,7 +46,7 @@ pub struct Loc {
     pub anchor: Option<String>,
 }
 
-/// What a link resolves to: a place in the site, a file of the record that is not a page (an asset), or nothing (it leaves the record).
+// What a link resolves to: a place in the site, a file of the record that is not a page (an asset), or nothing (it leaves the record).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
     Loc(Loc),
@@ -58,9 +58,9 @@ fn is_word(c: Option<char>) -> bool {
     c.is_some_and(|c| WORD.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false))
 }
 
-/// Every id in a piece of markup, outside session notes: the Python's `\bid="([^"]+)"` found by hand, because the regex engine has no
-/// `\b` of Python's and the backtracking one took two seconds of the build's index over the record (feature 449 T148): an `id="` whose
-/// `i` follows no word character, then one or more characters to the next quote; a failed one is tried again a character on.
+// Every id in a piece of markup, outside session notes: the Python's `\bid="([^"]+)"` found by hand, because the regex engine has no
+// `\b` of Python's and the backtracking one took two seconds of the build's index over the record (feature 449 T148): an `id="` whose
+// `i` follows no word character, then one or more characters to the next quote; a failed one is tried again a character on.
 #[must_use]
 pub fn ids_in(html: &str) -> Vec<String> {
     let bare = COMMENT.replace_all(html, "");
@@ -81,8 +81,8 @@ pub fn ids_in(html: &str) -> Vec<String> {
     out
 }
 
-/// One link or image source, found as the Python's `(<(?:a|img)\b[^>]*?\s(?:href|src)=")([^"]*)(")` finds it: the tag's opening, its
-/// value, and where the match ends. By hand for the reason [`ids_in`] gives.
+// One link or image source, found as the Python's `(<(?:a|img)\b[^>]*?\s(?:href|src)=")([^"]*)(")` finds it: the tag's opening, its
+// value, and where the match ends. By hand for the reason [`ids_in`] gives.
 fn attr_at(text: &str, start: usize) -> Option<(usize, usize, usize)> {
     let rest = &text[start + 1..];
     let name = if rest.starts_with('a') {
@@ -119,15 +119,15 @@ fn attr_at(text: &str, start: usize) -> Option<(usize, usize, usize)> {
     None
 }
 
-/// Every id in the record, mapped to where it lives - built once, asked per link.
+// Every id in the record, mapped to where it lives - built once, asked per link.
 #[derive(Debug, Default)]
 pub struct Index {
-    /// question file name to its page's heading id
+    // question file name to its page's heading id
     pub files: HashMap<String, String>,
     ids: HashMap<String, HashSet<String>>,
-    /// id on the registry to the entry holding it (None: its own page)
+    // id on the registry to the entry holding it (None: its own page)
     pub registry: HashMap<String, Option<String>>,
-    /// section id to the half whose page a link to it opens
+    // section id to the half whose page a link to it opens
     sections: HashMap<String, String>,
 }
 
@@ -137,7 +137,7 @@ impl Index {
         Self::default()
     }
 
-    /// A section with a page in `half`; the first half given is the one a link opens.
+    // A section with a page in `half`; the first half given is the one a link opens.
     pub fn add_section(&mut self, section_id: &str, half: &str) {
         self.sections
             .entry(section_id.to_owned())
@@ -162,10 +162,10 @@ impl Index {
         }
     }
 
-    /// What `href` points at, written in the question page `own` (or, with `own` none, in the registry).
-    ///
-    /// # Errors
-    /// A link into the record that lands nowhere, its words naming the link.
+    // What `href` points at, written in the question page `own` (or, with `own` none, in the registry).
+    //
+    // # Errors
+    // A link into the record that lands nowhere, its words naming the link.
     pub fn resolve(&self, href: &str, own: Option<&str>) -> Result<Target, String> {
         if href.is_empty() || SCHEME.is_match(href).unwrap_or(false) || href.starts_with("//") {
             return Ok(Target::Outside);
@@ -244,7 +244,7 @@ impl Index {
     }
 }
 
-/// The site file a place in the record is on.
+// The site file a place in the record is on.
 #[must_use]
 pub fn site_file(loc: &Loc) -> String {
     match (loc.kind, &loc.page) {
@@ -259,7 +259,7 @@ pub fn site_file(loc: &Loc) -> String {
     }
 }
 
-/// The link from the site file `here` to `loc` on the multi-page site.
+// The link from the site file `here` to `loc` on the multi-page site.
 #[must_use]
 pub fn site_href(loc: &Loc, here: &str) -> String {
     let file = site_file(loc);
@@ -273,7 +273,7 @@ pub fn site_href(loc: &Loc, here: &str) -> String {
     }
 }
 
-/// The same link on the single page, where every page is an anchor (a section's is its `page`, `half-id`).
+// The same link on the single page, where every page is an anchor (a section's is its `page`, `half-id`).
 #[must_use]
 pub fn single_href(loc: &Loc, registry_title: &str) -> String {
     let to = loc
@@ -285,7 +285,7 @@ pub fn single_href(loc: &Loc, registry_title: &str) -> String {
     format!("#{to}")
 }
 
-/// A file of the record that is not a page (`assets/record.css`), from the site file `here`.
+// A file of the record that is not a page (`assets/record.css`), from the site file `here`.
 #[must_use]
 pub fn asset_href(target: &str, here: &str) -> String {
     let (path, anchor) = target.split_once('#').unwrap_or((target, ""));
@@ -297,8 +297,8 @@ pub fn asset_href(target: &str, here: &str) -> String {
     }
 }
 
-/// `markup` with every link rewritten for one form - the small pages (`single` false, `here` the file it is written to) or the single
-/// page - and the refusals, each naming `place`. `own` is the question page the markup belongs to (none: the registry).
+// `markup` with every link rewritten for one form - the small pages (`single` false, `here` the file it is written to) or the single
+// page - and the refusals, each naming `place`. `own` is the question page the markup belongs to (none: the registry).
 #[must_use]
 pub fn rewrite(
     markup: &str,
@@ -345,7 +345,7 @@ pub fn rewrite(
     (out, errors)
 }
 
-/// `posixpath.dirname`.
+// `posixpath.dirname`.
 #[must_use]
 pub fn dirname(p: &str) -> &str {
     let head = &p[..p.rfind('/').map_or(0, |at| at + 1)];
@@ -356,8 +356,8 @@ pub fn dirname(p: &str) -> &str {
     }
 }
 
-/// `posixpath.normpath`: `.` and empty parts dropped, `..` taken back over the part before it (at the root of an absolute path,
-/// dropped), the leading slash kept - two kept as two, three or more as one.
+// `posixpath.normpath`: `.` and empty parts dropped, `..` taken back over the part before it (at the root of an absolute path,
+// dropped), the leading slash kept - two kept as two, three or more as one.
 #[must_use]
 pub fn normpath(p: &str) -> String {
     let lead = match p.bytes().take_while(|b| *b == b'/').count() {
@@ -384,9 +384,9 @@ pub fn normpath(p: &str) -> String {
     }
 }
 
-/// `posixpath.relpath(path, start)`, `start` "" read as `.`: both made absolute from the working directory first, as `abspath` makes them
-/// (a relative pair's common part cancels; an absolute link in the record is written relative to where the build ran, as the Python
-/// wrote it).
+// `posixpath.relpath(path, start)`, `start` "" read as `.`: both made absolute from the working directory first, as `abspath` makes them
+// (a relative pair's common part cancels; an absolute link in the record is written relative to where the build ran, as the Python
+// wrote it).
 #[must_use]
 pub fn relpath(path: &str, start: &str) -> String {
     let cwd = std::env::current_dir().unwrap_or_default();

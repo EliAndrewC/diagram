@@ -1,7 +1,7 @@
-//! EACH STEP IS GIVEN BACK ON ITS OWN READING (470 T62): on 2026-12-02 the sampler stepped 4 to 3 at 03:44:43Z and again at
-//! 13:15:21Z on build-slot waits, and the all-calm up that alone gave such a step back held in 201 of 4,571 samples (the slot
-//! reading under its line for ten minutes in 354, the host's io under 3% for twenty in 3,051): a step a busy container, the
-//! host's io, the build-slot waits or the process slots took waited on every other reading as well.
+// EACH STEP IS GIVEN BACK ON ITS OWN READING (470 T62): on 2026-12-02 the sampler stepped 4 to 3 at 03:44:43Z and again at
+// 13:15:21Z on build-slot waits, and the all-calm up that alone gave such a step back held in 201 of 4,571 samples (the slot
+// reading under its line for ten minutes in 354, the host's io under 3% for twenty in 3,051): a step a busy container, the
+// host's io, the build-slot waits or the process slots took waited on every other reading as well.
 
 use serde_json::json;
 
@@ -11,8 +11,8 @@ use super::super::{
 };
 use l7r_shared::builder_auto;
 
-/// A row with the host's io between its lines (neither down nor up), another container quiet, memory roomy and the build-slot
-/// waits under their line: only the slot waits' own reading is calm.
+// A row with the host's io between its lines (neither down nor up), another container quiet, memory roomy and the build-slot
+// waits under their line: only the slot waits' own reading is calm.
 fn row(slot: f64) -> serde_json::Value {
     json!({"host": {"io_full": [0.0, 0.0, 4.0]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64},
         "slot_wait": {"per_tree_hour": slot}})
@@ -49,7 +49,7 @@ fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_
     assert_eq!(rec["owed"]["slot"].as_u64(), Some(0));
 }
 
-/// A sample every reading calls calm but the host's io, between its lines (neither down nor up).
+// A sample every reading calls calm but the host's io, between its lines (neither down nor up).
 fn between(at: u64) -> Seen {
     Seen {
         at,
@@ -218,9 +218,9 @@ fn a_record_s_owed_is_read_from_its_owed_its_mem_owed_or_its_why() {
     assert_eq!(of(json!({})), Owed::default());
 }
 
-/// THE FLOOR'S OWN READING IS UNDER THE LINE (470 T65): on 2026-12-02 00:00-13:38Z the slot reading with 2 pool trees held had a
-/// median of 3.9 min a tree-hour (615 samples) and with 3 a median of 5.2 (1,360), so a line of 3.0 held the count at the floor of
-/// two on waits a step cannot remove. At those readings no slot step is taken, and a slot step owed is given back.
+// THE FLOOR'S OWN READING IS UNDER THE LINE (470 T65): on 2026-12-02 00:00-13:38Z the slot reading with 2 pool trees held had a
+// median of 3.9 min a tree-hour (615 samples) and with 3 a median of 5.2 (1,360), so a line of 3.0 held the count at the floor of
+// two on waits a step cannot remove. At those readings no slot step is taken, and a slot step owed is given back.
 #[test]
 fn the_floor_s_own_slot_reading_takes_no_step_and_gives_a_slot_step_back() {
     for floor in [3.9, 5.2] {

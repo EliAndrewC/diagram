@@ -1,12 +1,12 @@
-//! The hard ground's distance and its level sets (feature 444 T30, for the row village's streets, `rows.py`): the ground a row may
-//! not stand on - the field, the site's other no-build rings, each water course at its clearance - as an exact distance (0 inside a
-//! polygon, else to its nearest edge; a course's segment less its clearance), and the line at a given distance from it traced on a
-//! grid by marching squares (`hard.buffer(d)`'s outline, which shapely draws with round joins). The grid is windowed to the hard
-//! ground's box grown by the distance, its members filed by cell, so a sample reads only the edges near it.
-//!
-//! Research:
-//!     the hard ground - research/questions/0033-row-villages-resson.drawing.html: a row's line runs off the field, the site's other no-build outline and each water course at its clearance, not the field alone
-//!     the line traced on a grid - NONE: a level set on 4 ft cells, linearly interpolated, in place of shapely's buffer (a departure: within a foot of shapely's ring)
+// The hard ground's distance and its level sets (feature 444 T30, for the row village's streets, `rows.py`): the ground a row may
+// not stand on - the field, the site's other no-build rings, each water course at its clearance - as an exact distance (0 inside a
+// polygon, else to its nearest edge; a course's segment less its clearance), and the line at a given distance from it traced on a
+// grid by marching squares (`hard.buffer(d)`'s outline, which shapely draws with round joins). The grid is windowed to the hard
+// ground's box grown by the distance, its members filed by cell, so a sample reads only the edges near it.
+//
+// Research:
+//     the hard ground - research/questions/0033-row-villages-resson.drawing.html: a row's line runs off the field, the site's other no-build outline and each water course at its clearance, not the field alone
+//     the line traced on a grid - NONE: a level set on 4 ft cells, linearly interpolated, in place of shapely's buffer (a departure: within a foot of shapely's ring)
 
 #![expect(
     clippy::cast_possible_truncation,
@@ -25,21 +25,21 @@ use crate::field::geom::{dist, seg_dist};
 use crate::seat::exit::seg_seg;
 use crate::ways::track::in_poly;
 
-/// The level set's cell and the members' filing cell (feet).
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: a sampling grain (4 ft) and a spatial-index cell (64 ft)
+// The level set's cell and the members' filing cell (feet).
+//
+// Research:
+//     its salts, guards and sentinels - NONE: a sampling grain (4 ft) and a spatial-index cell (64 ft)
 pub const CELLS: (f64, f64) = (4.0, 64.0);
 
-/// The hard ground: its polygons, and every polygon edge and strip (a segment with its clearance) filed in a dense grid of cells by
-/// the cells it reaches.
+// The hard ground: its polygons, and every polygon edge and strip (a segment with its clearance) filed in a dense grid of cells by
+// the cells it reaches.
 pub struct Hard {
-    /// The polygons (the field and the other rings).
+    // The polygons (the field and the other rings).
     pub polys: Vec<Vec<Pt>>,
     edges: Vec<(Pt, Pt, f64)>,
-    /// Each filing cell's members, row by row over the cells they reach.
+    // Each filing cell's members, row by row over the cells they reach.
     cells: Vec<Vec<usize>>,
-    /// The first filing cell, and how many a side.
+    // The first filing cell, and how many a side.
     span: ((i64, i64), (usize, usize)),
 }
 
@@ -47,7 +47,7 @@ fn cell(v: f64) -> i64 {
     (v / CELLS.1).floor() as i64
 }
 
-/// The filing cells a member reaches: its box grown by its clearance.
+// The filing cells a member reaches: its box grown by its clearance.
 fn reach(&(a, b, c): &(Pt, Pt, f64)) -> (i64, i64, i64, i64) {
     (
         cell(a.0.min(b.0) - c),
@@ -58,8 +58,8 @@ fn reach(&(a, b, c): &(Pt, Pt, f64)) -> (i64, i64, i64, i64) {
 }
 
 impl Hard {
-    /// The hard ground of `polys` (rings of three points or more) and `strips` (a zero-length one passed, a clearance at least half a
-    /// foot), filed.
+    // The hard ground of `polys` (rings of three points or more) and `strips` (a zero-length one passed, a clearance at least half a
+    // foot), filed.
     #[must_use]
     pub fn new(polys: &[Vec<Pt>], strips: &[(Pt, Pt, f64)], tests: &mut Counts) -> Self {
         let polys: Vec<Vec<Pt>> = polys.iter().filter(|p| p.len() >= 3).cloned().collect();
@@ -83,7 +83,7 @@ impl Hard {
         h
     }
 
-    /// A bare polyline as hard ground: its segments, no clearance - the ground a parallel street is offset from.
+    // A bare polyline as hard ground: its segments, no clearance - the ground a parallel street is offset from.
     #[must_use]
     pub fn line(pts: &[Pt], tests: &mut Counts) -> Self {
         let mut h = Self::new(&[], &[], tests);
@@ -96,7 +96,7 @@ impl Hard {
         h
     }
 
-    /// File every member in the dense grid of cells it reaches.
+    // File every member in the dense grid of cells it reaches.
     fn refile(&mut self, tests: &mut Counts) {
         let (i0, j0, i1, j1) = self
             .edges
@@ -124,13 +124,13 @@ impl Hard {
         self.span = ((i0, j0), (w, h));
     }
 
-    /// Is there no hard ground?
+    // Is there no hard ground?
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.edges.is_empty()
     }
 
-    /// The box round the hard ground, its strips' clearance in it.
+    // The box round the hard ground, its strips' clearance in it.
     #[must_use]
     pub fn bounds(&self) -> (f64, f64, f64, f64) {
         self.edges
@@ -145,15 +145,15 @@ impl Hard {
             })
     }
 
-    /// Is `p` inside a polygon?
+    // Is `p` inside a polygon?
     #[must_use]
     pub fn inside(&self, p: Pt, tests: &mut Counts) -> bool {
         tests.add("pt_test@Hard::inside", self.polys.len() as u64);
         self.polys.iter().any(|r| in_poly(p, r))
     }
 
-    /// The distance from `p` to the hard ground, read no farther than `cap` (beyond it, `cap`): 0 inside a polygon, else the least of
-    /// its distance to a polygon's edge and to a strip's segment less the strip's clearance.
+    // The distance from `p` to the hard ground, read no farther than `cap` (beyond it, `cap`): 0 inside a polygon, else the least of
+    // its distance to a polygon's edge and to a strip's segment less the strip's clearance.
     #[must_use]
     pub fn dist(&self, p: Pt, cap: f64, tests: &mut Counts) -> f64 {
         if self.inside(p, tests) {
@@ -162,9 +162,9 @@ impl Hard {
         self.near(p, cap, tests)
     }
 
-    /// `dist` for a point known to stand outside every polygon: the members filed in the cells about it, ring by ring of cells outward,
-    /// stopped once a ring's nearest point lies past the best distance found or past `cap`; a member filed in two cells read twice,
-    /// the least kept.
+    // `dist` for a point known to stand outside every polygon: the members filed in the cells about it, ring by ring of cells outward,
+    // stopped once a ring's nearest point lies past the best distance found or past `cap`; a member filed in two cells read twice,
+    // the least kept.
     fn near(&self, p: Pt, cap: f64, tests: &mut Counts) -> f64 {
         let ((i0, j0), (w, h)) = self.span;
         let (ci, cj) = (cell(p.0) - i0, cell(p.1) - j0);
@@ -190,7 +190,7 @@ impl Hard {
         best
     }
 
-    /// Is `p` nearer than `d` to the hard ground? The cells within `d` of it read ring by ring, stopped at the first member nearer.
+    // Is `p` nearer than `d` to the hard ground? The cells within `d` of it read ring by ring, stopped at the first member nearer.
     #[must_use]
     pub fn nearer_than(&self, p: Pt, d: f64, tests: &mut Counts) -> bool {
         if self.inside(p, tests) {
@@ -224,9 +224,9 @@ impl Hard {
         found
     }
 
-    /// Does the polygon `poly` meet the hard ground - touch or overlap a polygon, or come within a strip's clearance (shapely's
-    /// `intersects` of the hard ground)? A vertex on the ground, a member's end inside the polygon, or an edge within a member's
-    /// clearance of one of the polygon's, the members read from the cells the polygon's box reaches.
+    // Does the polygon `poly` meet the hard ground - touch or overlap a polygon, or come within a strip's clearance (shapely's
+    // `intersects` of the hard ground)? A vertex on the ground, a member's end inside the polygon, or an edge within a member's
+    // clearance of one of the polygon's, the members read from the cells the polygon's box reaches.
     #[must_use]
     pub fn meets(&self, poly: &[Pt], tests: &mut Counts) -> bool {
         if self.is_empty() || poly.len() < 3 {
@@ -257,8 +257,8 @@ impl Hard {
         })
     }
 
-    /// The exterior rings of the ground within `d` of the hard ground - each a closed ring, the first point not repeated - traced on a
-    /// grid of `CELLS.0` over the hard ground's box grown by `d` and two cells.
+    // The exterior rings of the ground within `d` of the hard ground - each a closed ring, the first point not repeated - traced on a
+    // grid of `CELLS.0` over the hard ground's box grown by `d` and two cells.
     #[must_use]
     pub fn grown_rings(&self, d: f64, tests: &mut Counts) -> Vec<Vec<Pt>> {
         if self.is_empty() {
@@ -314,7 +314,7 @@ impl Hard {
     }
 }
 
-/// Fill the nodes of a grid (origin `o`, cell `h`, `n` nodes a side) whose points lie inside `ring`, by scanlines through the nodes.
+// Fill the nodes of a grid (origin `o`, cell `h`, `n` nodes a side) whose points lie inside `ring`, by scanlines through the nodes.
 fn fill(ring: &[Pt], o: Pt, h: f64, n: (usize, usize), out: &mut [bool], tests: &mut Counts) {
     let (nx, ny) = n;
     let (lo, hi) = ring
@@ -342,11 +342,11 @@ fn fill(ring: &[Pt], o: Pt, h: f64, n: (usize, usize), out: &mut [bool], tests: 
     }
 }
 
-/// The zero level of a grid's values traced by marching squares into closed rings (the grid's border nodes read as above the level,
-/// so every ring closes), each crossing on a cell edge interpolated linearly; a saddle cell joined through its center where the
-/// center's mean is below the level. Each crossing is shared by the two cells either side of its grid edge, so the rings are linked
-/// undirected.
-/// A crossing named by the grid edge it lies on: (i, j, 0) the edge from node (i, j) east, (i, j, 1) south.
+// The zero level of a grid's values traced by marching squares into closed rings (the grid's border nodes read as above the level,
+// so every ring closes), each crossing on a cell edge interpolated linearly; a saddle cell joined through its center where the
+// center's mean is below the level. Each crossing is shared by the two cells either side of its grid edge, so the rings are linked
+// undirected.
+// A crossing named by the grid edge it lies on: (i, j, 0) the edge from node (i, j) east, (i, j, 1) south.
 type Edge = (usize, usize, u8);
 
 pub(crate) fn march(v: &[f64], n: (usize, usize), at: &dyn Fn(usize, usize) -> Pt) -> Vec<Vec<Pt>> {
@@ -420,7 +420,7 @@ pub(crate) fn march(v: &[f64], n: (usize, usize), at: &dyn Fn(usize, usize) -> P
     rings
 }
 
-/// The rings inside no other ring.
+// The rings inside no other ring.
 fn exteriors(rings: Vec<Vec<Pt>>) -> Vec<Vec<Pt>> {
     let held: Vec<bool> = rings
         .iter()
@@ -440,7 +440,7 @@ fn exteriors(rings: Vec<Vec<Pt>>) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-/// A closed ring's arc length to the point of it nearest `p` (`LinearRing.project`).
+// A closed ring's arc length to the point of it nearest `p` (`LinearRing.project`).
 #[must_use]
 pub fn project(ring: &[Pt], p: Pt) -> f64 {
     let (mut best, mut at, mut run) = (f64::INFINITY, 0.0, 0.0);
@@ -461,7 +461,7 @@ pub fn project(ring: &[Pt], p: Pt) -> f64 {
     at
 }
 
-/// A closed ring's length.
+// A closed ring's length.
 #[must_use]
 pub fn length(ring: &[Pt]) -> f64 {
     (0..ring.len())
@@ -469,7 +469,7 @@ pub fn length(ring: &[Pt]) -> f64 {
         .sum()
 }
 
-/// The point at arc length `s` along a closed ring, `s` taken round it (`LinearRing.interpolate` of `s` modulo its length).
+// The point at arc length `s` along a closed ring, `s` taken round it (`LinearRing.interpolate` of `s` modulo its length).
 #[must_use]
 pub fn interpolate(ring: &[Pt], s: f64) -> Pt {
     let total = length(ring);
@@ -486,7 +486,7 @@ pub fn interpolate(ring: &[Pt], s: f64) -> Pt {
     ring[0]
 }
 
-/// The distance from `p` to a closed ring's line.
+// The distance from `p` to a closed ring's line.
 #[must_use]
 pub fn ring_dist(ring: &[Pt], p: Pt) -> f64 {
     (0..ring.len())

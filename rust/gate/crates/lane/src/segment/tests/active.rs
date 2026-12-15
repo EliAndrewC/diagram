@@ -1,6 +1,6 @@
-//! 477 T417: the builders active are the held builders' trees whose holder wrote an event-log line within `LIVE_S` - in its own
-//! feature's file, or in any for a repair's tree; a stale line, another feature's, a file not written lately and a torn line count
-//! for none.
+// 477 T417: the builders active are the held builders' trees whose holder wrote an event-log line within `LIVE_S` - in its own
+// feature's file, or in any for a repair's tree; a stale line, another feature's, a file not written lately and a torn line count
+// for none.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
@@ -10,7 +10,7 @@ use serde_json::json;
 
 use super::super::active::{count, LIVE_S, TAIL};
 
-/// `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`), asked of `date`.
+// `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`), asked of `date`.
 fn stamp(secs: u64) -> String {
     let at = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -24,12 +24,12 @@ fn stamp(secs: u64) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-/// A tool call's line of `task`, `secs` ago.
+// A tool call's line of `task`, `secs` ago.
 fn line(task: &str, secs: u64) -> String {
     json!({"t": stamp(secs), "ev": "PreToolUse", "tool": "Bash", "task": task}).to_string() + "\n"
 }
 
-/// The event log's file `name` under the repository's git directory, holding `text`.
+// The event log's file `name` under the repository's git directory, holding `text`.
 fn events(root: &Path, name: &str, text: &str) {
     put(root, &format!(".git/l7r-events/{name}"), text);
 }

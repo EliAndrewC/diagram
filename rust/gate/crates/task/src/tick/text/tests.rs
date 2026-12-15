@@ -1,5 +1,5 @@
-//! The tick's text and its research boxes (feature 449 T131): each refusal, the verify note replaced or added, the boxes kept and
-//! ticked, and Python's line boundaries.
+// The tick's text and its research boxes (feature 449 T131): each refusal, the verify note replaced or added, the boxes kept and
+// ticked, and Python's line boundaries.
 
 use super::{boxes_refusal, is_boxes_line, lines_kept, tick, Refused};
 
@@ -84,8 +84,8 @@ fn an_open_research_box_refuses_a_physical_task_unless_this_tick_ticks_it() {
     );
 }
 
-/// 451 T244: while the research switch is deferred, a box answered `deferred: UNRESEARCHED` on its own line is no refusal and is not
-/// ticked by `BOXES=1` (a tick would say a pass ran); while it is open, the answer is refused, `BOXES=1` or not, naming the switch.
+// 451 T244: while the research switch is deferred, a box answered `deferred: UNRESEARCHED` on its own line is no refusal and is not
+// ticked by `BOXES=1` (a tick would say a pass ran); while it is open, the answer is refused, `BOXES=1` or not, naming the switch.
 #[test]
 fn a_box_answered_deferred_lands_only_while_research_is_deferred() {
     let answered = "- [ ] T03 p\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed  deferred: UNRESEARCHED (the ford's width, on make research-backlog)\n      - [x] recorded and cited\n";

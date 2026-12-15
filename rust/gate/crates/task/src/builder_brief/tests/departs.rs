@@ -1,5 +1,5 @@
-//! THE DEPARTURE REFUSAL (461 T82, US6, FR-011): a brief below the scheduling policy's pick is refused naming the pick; a bundle is
-//! asked member by member (461 T114); and the refusal names the queue line that quiets a pick that waits (461 T201).
+// THE DEPARTURE REFUSAL (461 T82, US6, FR-011): a brief below the scheduling policy's pick is refused naming the pick; a bundle is
+// asked member by member (461 T114); and the refusal names the queue line that quiets a pick that waits (461 T201).
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_shared::builder_pool;
@@ -7,11 +7,11 @@ use l7r_shared::builder_pool;
 use super::{common_of, env, pool_of, run, words, world};
 use crate::builder_tree::Env;
 
-/// 461 T82 (US6, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): with the record giving
-/// feature 9002 every builder, a brief of 9001's T01 is refused BEFORE any tree is taken, naming the pick (9002's unlisted T05) and
-/// the command it owes; `SCHED_OK` with a ground of two words or more passes it, said on stderr and logged on the brief's line; a
-/// re-brief of the tasks a tree already holds spends no free builder and is no departure; and the commands `make builder-next` names
-/// are never a brief this refusal turns away - first the pick's queue line, then its brief, which is taken.
+// 461 T82 (US6, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): with the record giving
+// feature 9002 every builder, a brief of 9001's T01 is refused BEFORE any tree is taken, naming the pick (9002's unlisted T05) and
+// the command it owes; `SCHED_OK` with a ground of two words or more passes it, said on stderr and logged on the brief's line; a
+// re-brief of the tasks a tree already holds spends no free builder and is no departure; and the commands `make builder-next` names
+// are never a brief this refusal turns away - first the pick's queue line, then its brief, which is taken.
 #[test]
 fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let (dir, root) = world("brief-departs");
@@ -100,9 +100,9 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     drop(dir);
 }
 
-/// 461 T201: a pick that WAITS (461 T157, the GM's to approve, passed on `SCHED_OK` 22 times on 2026-11-29 with one ground) is quieted
-/// for every later brief by one queue line; the refusal names that line beside `SCHED_OK` - for an unlisted pick its `make queue-add`
-/// with `WAITS=`, for a listed one the `waits=` its line in the queue takes. Added with `WAITS=GM`, the pick moves on.
+// 461 T201: a pick that WAITS (461 T157, the GM's to approve, passed on `SCHED_OK` 22 times on 2026-11-29 with one ground) is quieted
+// for every later brief by one queue line; the refusal names that line beside `SCHED_OK` - for an unlisted pick its `make queue-add`
+// with `WAITS=`, for a listed one the `waits=` its line in the queue takes. Added with `WAITS=GM`, the pick moves on.
 #[test]
 fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
     let (dir, root) = world("brief-departs-waits");
@@ -156,9 +156,9 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
     drop(dir);
 }
 
-/// 461 T114: a BUNDLE is asked member by member (T104's D3) - a class member beside one of no class hid the other's departure, the
-/// bundle asked as one piece of work taking the class of any member. With 9001 T02 the bugfix pick, a brief of T01 (no class) with
-/// T03 (a bugfix) is refused naming T01 as the member below the pick; T03 alone, and a bundle holding the pick, are no departure.
+// 461 T114: a BUNDLE is asked member by member (T104's D3) - a class member beside one of no class hid the other's departure, the
+// bundle asked as one piece of work taking the class of any member. With 9001 T02 the bugfix pick, a brief of T01 (no class) with
+// T03 (a bugfix) is refused naming T01 as the member below the pick; T03 alone, and a bundle holding the pick, are no departure.
 #[test]
 fn a_bundle_s_brief_is_asked_member_by_member() {
     let (dir, root) = world("brief-bundle-departs");

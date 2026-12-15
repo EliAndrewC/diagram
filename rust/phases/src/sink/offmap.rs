@@ -1,10 +1,10 @@
-//! The drain off the map (feature 444 T26 D5): joining the passing brook where it runs on within reach of the outfall, else run
-//! out of the collector's exit off the map - the run searched nearest first, the first that keeps every rule taken, and where none
-//! does, the sink refused by name (the round arbiter, ask:444-T26-constructed-turn: a route constructed round the field's hull
-//! held 0060's 55-degree turn on its first leg only, and no seed of the Rust gate's 54 nor any pool map took it).
-//!
-//! Research:
-//!     the off-map branch - NONE: the branch's machinery; each rule's claim is at the unit that keeps it
+// The drain off the map (feature 444 T26 D5): joining the passing brook where it runs on within reach of the outfall, else run
+// out of the collector's exit off the map - the run searched nearest first, the first that keeps every rule taken, and where none
+// does, the sink refused by name (the round arbiter, ask:444-T26-constructed-turn: a route constructed round the field's hull
+// held 0060's 55-degree turn on its first leg only, and no seed of the Rust gate's 54 nor any pool map took it).
+//
+// Research:
+//     the off-map branch - NONE: the branch's machinery; each rule's claim is at the unit that keeps it
 
 #![expect(
     clippy::many_single_char_names,
@@ -19,67 +19,67 @@ use super::{tally, SinkIn, SinkRefused, Sunk};
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// How far from the outfall the brook is joined (feet).
-///
-/// Research:
-///     join reach - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); 500 ft from the outfall (420 until feature 444 T26: the field port laid Kashikawa's brook 464 ft off its outfall, and the confluence its generator declares was lost)
+// How far from the outfall the brook is joined (feet).
+//
+// Research:
+//     join reach - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); 500 ft from the outfall (420 until feature 444 T26: the field port laid Kashikawa's brook 464 ft off its outfall, and the confluence its generator declares was lost)
 pub const JOIN_REACH: f64 = 500.0;
-/// The stride the brook is walked at for a confluence (feet).
-///
-/// Research:
-///     the walk's stride - NONE: a search step, 10 ft
+// The stride the brook is walked at for a confluence (feet).
+//
+// Research:
+//     the walk's stride - NONE: a search step, 10 ft
 pub const JOIN_STRIDE: f64 = 10.0;
-/// How far below the outfall a confluence has fallen, so the drain's run descends to it (feet).
-///
-/// Research:
-///     confluence fallen below the outfall - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 20 ft down the fall
+// How far below the outfall a confluence has fallen, so the drain's run descends to it (feet).
+//
+// Research:
+//     confluence fallen below the outfall - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 20 ft down the fall
 pub const JOIN_DESCENT: f64 = 20.0;
-/// The share of a run to a confluence that may lie in the rice as the field's own edge.
-///
-/// Research:
-///     crop lead tolerance - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 0.3 of the drain's run
+// The share of a run to a confluence that may lie in the rice as the field's own edge.
+//
+// Research:
+//     crop lead tolerance - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 0.3 of the drain's run
 pub const JOIN_LEAD: f64 = 0.3;
-/// The most a drain run off the map turns out of the collector's exit (degrees).
-///
-/// Research:
-///     drain junction turn - research/questions/0060-field-drains-akusuiro.drawing.html: "The turn is held to 55 degrees or less"
+// The most a drain run off the map turns out of the collector's exit (degrees).
+//
+// Research:
+//     drain junction turn - research/questions/0060-field-drains-akusuiro.drawing.html: "The turn is held to 55 degrees or less"
 pub const TURN_MAX_DEG: f64 = 55.0;
-/// The swings off a base bearing a run tries, nearest first (degrees).
-///
-/// Research:
-///     bearing swings - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 12, 24, 38 and 54 degrees each way, inside the 55 degree turn
+// The swings off a base bearing a run tries, nearest first (degrees).
+//
+// Research:
+//     bearing swings - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 12, 24, 38 and 54 degrees each way, inside the 55 degree turn
 pub const SWINGS: [f64; 9] = [0.0, 12.0, -12.0, 24.0, -24.0, 38.0, -38.0, 54.0, -54.0];
-/// The junction distances a run tries, the near sweep then the wide (feet).
-///
-/// Research:
-///     junction distances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 70 to 230 ft, then 300 and 400
+// The junction distances a run tries, the near sweep then the wide (feet).
+//
+// Research:
+//     junction distances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 70 to 230 ft, then 300 and 400
 pub const JUNCTIONS: ([f64; 4], [f64; 2]) = ([70.0, 110.0, 160.0, 230.0], [300.0, 400.0]);
-/// How far back up the collector the run's start may move to stand inside the field (feet), nearest first.
-///
-/// Research:
-///     the start inside the field - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 0 to 60 ft back
+// How far back up the collector the run's start may move to stand inside the field (feet), nearest first.
+//
+// Research:
+//     the start inside the field - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 0 to 60 ft back
 pub const BACK_OFF: [f64; 5] = [0.0, 12.0, 24.0, 40.0, 60.0];
-/// How far past the canvas edge a run is carried (feet), and the least it runs to the edge.
-///
-/// Research:
-///     run carried off the canvas - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 260 ft past the edge, at least 120 to it
+// How far past the canvas edge a run is carried (feet), and the least it runs to the edge.
+//
+// Research:
+//     run carried off the canvas - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); 260 ft past the edge, at least 120 to it
 pub const OFF_CANVAS: (f64, f64) = (260.0, 120.0);
 fn u(p: Pt, f: Pt) -> f64 {
     p.0 * f.0 + p.1 * f.1
 }
 
-/// The angle between two bearings in degrees, 0 to 180.
+// The angle between two bearings in degrees, 0 to 180.
 fn off(a: f64, b: f64) -> f64 {
     ((a - b + 180.0).rem_euclid(360.0) - 180.0).abs()
 }
 
-/// The run's rules, every one asked of a candidate before it is drawn: the turn out of the collector, the rice, downhill, the
-/// drainage bearing, the brook (not crossed mid-run, not run beside as its twin) and the resting basins.
-///
-/// Research:
-///     runs downhill - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: net travel down the fall, strictly under 90 degrees off it
-///     with the drainage bearing - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: under 90 degrees off the water's flow
-///     not the brook's twin - research/questions/0067-do-two-ditches-run-side-by-side-across-the-fields-not-in-the-old-forms-the-map-draws.html
+// The run's rules, every one asked of a candidate before it is drawn: the turn out of the collector, the rice, downhill, the
+// drainage bearing, the brook (not crossed mid-run, not run beside as its twin) and the resting basins.
+//
+// Research:
+//     runs downhill - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: net travel down the fall, strictly under 90 degrees off it
+//     with the drainage bearing - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: under 90 degrees off the water's flow
+//     not the brook's twin - research/questions/0067-do-two-ditches-run-side-by-side-across-the-fields-not-in-the-old-forms-the-map-draws.html
 fn keeps(
     inp: &SinkIn,
     crop: &Crop,
@@ -109,12 +109,12 @@ fn keeps(
         && off_resting(run, &inp.resting, inp.run_w, anchored, tests)
 }
 
-/// The confluence: the nearest point on the brook as drawn within `JOIN_REACH` of the outfall, fallen `JOIN_DESCENT` below it,
-/// with the trunk's length (`SinkIn::join_trunk`) of brook on the canvas below it, reached without crossing the crop past the run's
-/// lead - a point of the drawn course, so the drain's mouth lies in it (D2).
-///
-/// Research:
-///     the nearest fallen point, off the crop - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); the nearest fallen candidate is the confluence
+// The confluence: the nearest point on the brook as drawn within `JOIN_REACH` of the outfall, fallen `JOIN_DESCENT` below it,
+// with the trunk's length (`SinkIn::join_trunk`) of brook on the canvas below it, reached without crossing the crop past the run's
+// lead - a point of the drawn course, so the drain's mouth lies in it (D2).
+//
+// Research:
+//     the nearest fallen point, off the crop - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); the nearest fallen candidate is the confluence
 fn confluence(
     inp: &SinkIn,
     crop: &Crop,
@@ -150,10 +150,10 @@ fn confluence(
     best.map(|(_, q)| q)
 }
 
-/// Whether the brook runs on the trunk's length on the canvas below `q` on segment `i`, walked down from it until it has.
-///
-/// Research:
-///     brook below a confluence - CONVENTION: the trunk's length on the canvas, so the junction reads
+// Whether the brook runs on the trunk's length on the canvas below `q` on segment `i`, walked down from it until it has.
+//
+// Research:
+//     brook below a confluence - CONVENTION: the trunk's length on the canvas, so the junction reads
 fn trunk_below(inp: &SinkIn, brook: &mut Brook, i: usize, q: Pt, tests: &mut u64) -> bool {
     let mut len = 0.0;
     let mut from = q;
@@ -169,7 +169,7 @@ fn trunk_below(inp: &SinkIn, brook: &mut Brook, i: usize, q: Pt, tests: &mut u64
     false
 }
 
-/// The length of segment `a-b` on the canvas (Liang-Barsky's clip to the canvas's box).
+// The length of segment `a-b` on the canvas (Liang-Barsky's clip to the canvas's box).
 #[must_use]
 pub fn on_canvas(a: Pt, b: Pt, canvas: Pt) -> f64 {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
@@ -196,11 +196,11 @@ pub fn on_canvas(a: Pt, b: Pt, canvas: Pt) -> f64 {
     (t1 - t0).max(0.0) * dist(a, b)
 }
 
-/// Whether a straight run from the outfall to `q` goes through the rice past its lead: the first `JOIN_LEAD` of it, where it
-/// leaves the field, is the field's own edge.
-///
-/// Research:
-///     not through the rice - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); the run leaves the field within its lead and never re-enters it
+// Whether a straight run from the outfall to `q` goes through the rice past its lead: the first `JOIN_LEAD` of it, where it
+// leaves the field, is the field's own edge.
+//
+// Research:
+//     not through the rice - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); the run leaves the field within its lead and never re-enters it
 fn through_crop(crop: &Crop, out: Pt, q: Pt, tests: &mut u64) -> bool {
     let at = |t: f64| (out.0 + (q.0 - out.0) * t, out.1 + (q.1 - out.1) * t);
     let lead = (0..=20)
@@ -210,12 +210,12 @@ fn through_crop(crop: &Crop, out: Pt, q: Pt, tests: &mut u64) -> bool {
     lead > JOIN_LEAD || !crop.run_clear(&[at(lead), q], false, tests)
 }
 
-/// The runs searched, nearest first: bearings swung round the fall and round the collector's heading, at the near junction
-/// distances and then the wide; the junction on the bisector of the heading and the bearing, so the run turns half the angle
-/// twice; the run carried past the canvas edge along its bearing.
-///
-/// Research:
-///     the run's form and order - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); a lead on the bisector, then straight off the map, the fall's bearings before the heading's and the near junctions before the wide
+// The runs searched, nearest first: bearings swung round the fall and round the collector's heading, at the near junction
+// distances and then the wide; the junction on the bisector of the heading and the bearing, so the run turns half the angle
+// twice; the run carried past the canvas edge along its bearing.
+//
+// Research:
+//     the run's form and order - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25); a lead on the bisector, then straight off the map, the fall's bearings before the heading's and the near junctions before the wide
 fn searched(inp: &SinkIn, out: Pt, head: Pt) -> Vec<Vec<Pt>> {
     let fall_deg = inp.fall.1.atan2(inp.fall.0).to_degrees();
     let head_deg = head.1.atan2(head.0).to_degrees();
@@ -258,16 +258,16 @@ fn searched(inp: &SinkIn, out: Pt, head: Pt) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-/// The off-map sink: the confluence where one is found, else the first searched run that keeps every rule - refused by name where
-/// none does.
-///
-/// # Errors
-/// `SinkRefused` where no searched run keeps every rule.
-///
-/// Research:
-///     the drain joins the passing brook - research/questions/0060-field-drains-akusuiro.drawing.html: "Where the passing brook comes near the collector's outfall, the drain joins it, as a district's drainage returned to the river to be taken up below"
-///     else off the map - research/questions/0060-field-drains-akusuiro.drawing.html: "where it does not, the drain runs on as a ditch to the edge of the map"
-///     the run to the brook bowed - GUESS: no source could speak to it, a value of ours; bowed off its chord as the pond's ditch is (`pond::BOW`)
+// The off-map sink: the confluence where one is found, else the first searched run that keeps every rule - refused by name where
+// none does.
+//
+// # Errors
+// `SinkRefused` where no searched run keeps every rule.
+//
+// Research:
+//     the drain joins the passing brook - research/questions/0060-field-drains-akusuiro.drawing.html: "Where the passing brook comes near the collector's outfall, the drain joins it, as a district's drainage returned to the river to be taken up below"
+//     else off the map - research/questions/0060-field-drains-akusuiro.drawing.html: "where it does not, the drain runs on as a ditch to the edge of the map"
+//     the run to the brook bowed - GUESS: no source could speak to it, a value of ours; bowed off its chord as the pond's ditch is (`pond::BOW`)
 pub fn lay(
     inp: &SinkIn,
     crop: &Crop,

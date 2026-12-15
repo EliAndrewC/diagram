@@ -1,6 +1,6 @@
-//! 451 T305's pin, 2026-11-26's case as it stood: a message-check round the builder of T295 ran from its pool tree, T295 holding the
-//! tree and started nowhere, refused the landing of T281. The landing of T281 is not refused on it and does not write its row; the
-//! landing of T295 owes it and writes it; a pass no task can be tied to refuses as before.
+// 451 T305's pin, 2026-11-26's case as it stood: a message-check round the builder of T295 ran from its pool tree, T295 holding the
+// tree and started nowhere, refused the landing of T281. The landing of T281 is not refused on it and does not write its row; the
+// landing of T295 owes it and writes it; a pass no task can be tied to refuses as before.
 
 use serde_json::json;
 
@@ -9,14 +9,14 @@ use super::super::super::cli;
 use super::super::super::tests::{args, pass, transcript, world};
 
 const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
-/// The subject every message-check pass of the day was logged under (cut at 100 characters), which names no task and no tree.
+// The subject every message-check pass of the day was logged under (cut at 100 characters), which names no task and no tree.
 const JUDGE: &str =
     "Judge the guard message unit(s) in the bundle: read /tmp/l7r-check/guard-messages/MANIFEST.md and th";
 
-/// The day's world: feature 451-y with T281, T295 and T303 open and none of them started; the pool tree `<d>/pool-t270` taken by
-/// T295 at 15:42, released at 16:54 and taken by T303 at 17:13 (the clone's own log's lines); the builders `ba` (T295) and `bc`
-/// (T303), each briefed into that tree with a description that opens "Build" (so `builder_brief` reads neither); and the passes
-/// `(agent, when its transcript opens, its meta)`.
+// The day's world: feature 451-y with T281, T295 and T303 open and none of them started; the pool tree `<d>/pool-t270` taken by
+// T295 at 15:42, released at 16:54 and taken by T303 at 17:13 (the clone's own log's lines); the builders `ba` (T295) and `bc`
+// (T303), each briefed into that tree with a description that opens "Build" (so `builder_brief` reads neither); and the passes
+// `(agent, when its transcript opens, its meta)`.
 fn day(
     tag: &str,
     log: &[String],
@@ -83,18 +83,18 @@ fn day(
     (d, env)
 }
 
-/// A check a builder dispatched (`spawnDepth` 2, its parent the builder).
+// A check a builder dispatched (`spawnDepth` 2, its parent the builder).
 fn by(builder: &str) -> serde_json::Value {
     json!({"description": "Message check static-runs", "spawnDepth": 2, "parentAgentId": builder})
 }
 
-/// The nine passes of the day's world, in order, with what ties each (or does not):
-/// - m1: T295's builder's round, 16:19, as logged that day; m2: a round T303's builder ran from the same tree once it was handed on;
-/// - m3: the main session's own round, tied to no task;
-/// - m4, m5: rounds of T295's builder's while the tree was free (17:00) and before the pool's log begins (14:00);
-/// - m6: a pass whose own words name the tree and its feature, 16:20 - the feature's trace reaches it, and T295 holds its tree;
-/// - m7: a tree beside the pool's (`pool-t270-old`), which is not the pool's; m8: under a hold naming no feature (18:40);
-/// - m9: a pass whose transcript's first record carries no time.
+// The nine passes of the day's world, in order, with what ties each (or does not):
+// - m1: T295's builder's round, 16:19, as logged that day; m2: a round T303's builder ran from the same tree once it was handed on;
+// - m3: the main session's own round, tied to no task;
+// - m4, m5: rounds of T295's builder's while the tree was free (17:00) and before the pool's log begins (14:00);
+// - m6: a pass whose own words name the tree and its feature, 16:20 - the feature's trace reaches it, and T295 holds its tree;
+// - m7: a tree beside the pool's (`pool-t270-old`), which is not the pool's; m8: under a hold naming no feature (18:40);
+// - m9: a pass whose transcript's first record carries no time.
 fn nine(
     tag: &str,
 ) -> (
@@ -135,22 +135,22 @@ fn nine(
     (d, env)
 }
 
-/// Which of the nine `got` names as owed.
+// Which of the nine `got` names as owed.
 fn owed(got: &crate::Reply) -> [bool; 9] {
     ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9"]
         .map(|m| got.stderr.contains(&format!("pass-{m} ")))
 }
 
-/// The landing of `tasks` asking what it owes.
+// The landing of `tasks` asking what it owes.
 fn landing(env: &super::super::super::Env, tasks: &str) -> crate::Reply {
     let asked = ["--refuse", "--landing", "451-y", "--tasks", tasks];
     cli(&args(&[&L[..], &asked[..]].concat()), env)
 }
 
-/// The passes tied to no task: the main session's, one made while the tree was free or before its log, a tree beside the pool's, a
-/// hold with no feature, a transcript with no time.
+// The passes tied to no task: the main session's, one made while the tree was free or before its log, a tree beside the pool's, a
+// hold with no feature, a transcript with no time.
 const UNTIED: [bool; 9] = [false, false, true, true, true, false, true, true, true];
-/// What T295's landing owes: its own two beside the untied.
+// What T295's landing owes: its own two beside the untied.
 const T295_S: [bool; 9] = [true, false, true, true, true, true, true, true, true];
 
 #[test]

@@ -1,12 +1,12 @@
-//! The GM's campaign notes as a citation's page (474 T42). A footnote citing an `l7r-*` key links its registry entry
-//! (`../SOURCES.html#l7r-...`), a link into this project, so every passage of it was NOT-CHECKED and the note NOT-READABLE - though the
-//! notes are canon, the one source the record never judges unreadable. Such a note is pointed instead at the GitHub sections of the
-//! GM's notes its registry entry names, and each is read from the mounted checkout (`/host-l7r-repo`, `l7r` at its root and
-//! `gm-assistant` under it), never fetched: the raw markdown keeps a table row a quotation copies (`| 100 | Total | 3000 | 600 |`)
-//! that GitHub's rendered page would not. A section is its heading, GitHub's anchor for it, down to the next heading of its level or
-//! above; a link with no anchor reads the whole file. The page text is the raw section and, after it, the same with its emphasis, code
-//! and link markup dropped, since a quotation may copy either (`**Do hamlets have their own village headsman?**`, or
-//! `<em>surrounding county</em>` for `*surrounding county*`).
+// The GM's campaign notes as a citation's page (474 T42). A footnote citing an `l7r-*` key links its registry entry
+// (`../SOURCES.html#l7r-...`), a link into this project, so every passage of it was NOT-CHECKED and the note NOT-READABLE - though the
+// notes are canon, the one source the record never judges unreadable. Such a note is pointed instead at the GitHub sections of the
+// GM's notes its registry entry names, and each is read from the mounted checkout (`/host-l7r-repo`, `l7r` at its root and
+// `gm-assistant` under it), never fetched: the raw markdown keeps a table row a quotation copies (`| 100 | Total | 3000 | 600 |`)
+// that GitHub's rendered page would not. A section is its heading, GitHub's anchor for it, down to the next heading of its level or
+// above; a link with no anchor reads the whole file. The page text is the raw section and, after it, the same with its emphasis, code
+// and link markup dropped, since a quotation may copy either (`**Do hamlets have their own village headsman?**`, or
+// `<em>surrounding county</em>` for `*surrounding county*`).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -20,10 +20,10 @@ use super::fetch::Got;
 use crate::re;
 use crate::sources::Entry;
 
-/// Where the GM's notes are mounted.
+// Where the GM's notes are mounted.
 pub const NOTES_ROOT: &str = "/host-l7r-repo";
 
-/// Each repository of the GM's notes on GitHub, and where it sits under [`NOTES_ROOT`].
+// Each repository of the GM's notes on GitHub, and where it sits under [`NOTES_ROOT`].
 const REPOS: [(&str, &str); 2] = [
     ("https://github.com/EliAndrewC/l7r/blob/master/", ""),
     (
@@ -39,10 +39,10 @@ static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"^(#{1,6})[ \t]+(.*?)[ \t
 static LINK: LazyLock<Regex> = LazyLock::new(|| re(r"!?\[([^\]]*)\]\([^)]*\)"));
 static EMPHASIS: LazyLock<Regex> = LazyLock::new(|| re(r"\*+|`+"));
 
-/// The key prefix of the registry entries that are the GM's campaign notes.
+// The key prefix of the registry entries that are the GM's campaign notes.
 const CANON_PREFIX: &str = "l7r-";
 
-/// A GitHub URL of the GM's notes as its path under the mount and its anchor ("" for none); None for any other URL.
+// A GitHub URL of the GM's notes as its path under the mount and its anchor ("" for none); None for any other URL.
 #[must_use]
 pub fn local_path(url: &str) -> Option<(String, String)> {
     let (prefix, under) = REPOS.iter().find(|(p, _)| url.starts_with(p))?;
@@ -51,15 +51,15 @@ pub fn local_path(url: &str) -> Option<(String, String)> {
     Some((format!("{under}{path}"), anchor.to_owned()))
 }
 
-/// Markdown's emphasis, code and link markup dropped: the text a reader of the rendered page sees.
+// Markdown's emphasis, code and link markup dropped: the text a reader of the rendered page sees.
 #[must_use]
 pub fn plain(markdown: &str) -> String {
     let linked = LINK.replace_all(markdown, "$1");
     EMPHASIS.replace_all(&linked, "").into_owned()
 }
 
-/// GitHub's anchor for a heading: its visible text lowercased, every character but a letter, a digit, a space, `-` or `_` dropped,
-/// each space a hyphen.
+// GitHub's anchor for a heading: its visible text lowercased, every character but a letter, a digit, a space, `-` or `_` dropped,
+// each space a hyphen.
 #[must_use]
 pub fn slug(heading: &str) -> String {
     plain(heading)
@@ -70,8 +70,8 @@ pub fn slug(heading: &str) -> String {
         .collect()
 }
 
-/// The section of `markdown` whose GitHub anchor is `anchor` (a repeated heading's later anchors `-1`, `-2` ...): its heading down
-/// to the next heading of its level or above; None where no heading has that anchor. A `#` line inside a code fence is no heading.
+// The section of `markdown` whose GitHub anchor is `anchor` (a repeated heading's later anchors `-1`, `-2` ...): its heading down
+// to the next heading of its level or above; None where no heading has that anchor. A `#` line inside a code fence is no heading.
 #[must_use]
 pub fn section(markdown: &str, anchor: &str) -> Option<String> {
     let lines: Vec<&str> = markdown.lines().collect();
@@ -107,7 +107,7 @@ pub fn section(markdown: &str, anchor: &str) -> Option<String> {
     start.map(|(from, _)| lines[from..].join("\n"))
 }
 
-/// The page a GM's-notes URL names, read under `root`; None where the URL is not the GM's notes, which the caller fetches as before.
+// The page a GM's-notes URL names, read under `root`; None where the URL is not the GM's notes, which the caller fetches as before.
 #[must_use]
 pub fn read(root: &Path, url: &str) -> Option<Got> {
     let (rel, anchor) = local_path(url)?;
@@ -141,7 +141,7 @@ pub fn read(root: &Path, url: &str) -> Option<Got> {
     Some(got)
 }
 
-/// Each `l7r-*` registry key to the GitHub URLs of the GM's notes its citation line names, in its order; a key naming none is left out.
+// Each `l7r-*` registry key to the GitHub URLs of the GM's notes its citation line names, in its order; a key naming none is left out.
 #[must_use]
 pub fn note_links(entries: &[(String, Entry)]) -> HashMap<String, Vec<String>> {
     entries
@@ -160,7 +160,7 @@ pub fn note_links(entries: &[(String, Entry)]) -> HashMap<String, Vec<String>> {
         .collect()
 }
 
-/// Each citation of a key in `links` pointed at the sections of the GM's notes its registry entry names, in place of its own links.
+// Each citation of a key in `links` pointed at the sections of the GM's notes its registry entry names, in place of its own links.
 pub fn point_at_notes<S: std::hash::BuildHasher>(
     notes: &mut [Map<String, Value>],
     links: &HashMap<String, Vec<String>, S>,

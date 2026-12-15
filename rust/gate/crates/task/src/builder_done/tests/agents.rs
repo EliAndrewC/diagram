@@ -1,6 +1,6 @@
-//! A NEW AGENT TYPE NEEDS A SESSION RESTART (483 T21): Claude Code loads `.claude/agents/` at a session's start, so the running
-//! coordinating session cannot dispatch a type a hand-in adds - 483 T14's `process-format` went out as general-purpose reading its
-//! definition (2026-12-12), and 483 T18's three history-quiz types meet the same case. The hand-in says so, with the fallback.
+// A NEW AGENT TYPE NEEDS A SESSION RESTART (483 T21): Claude Code loads `.claude/agents/` at a session's start, so the running
+// coordinating session cannot dispatch a type a hand-in adds - 483 T14's `process-format` went out as general-purpose reading its
+// definition (2026-12-12), and 483 T18's three history-quiz types meet the same case. The hand-in says so, with the fallback.
 
 use super::*;
 

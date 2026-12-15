@@ -1,11 +1,11 @@
-//! An entry's meta, its removal, an atomic write and a link (feature 449 T221).
-//!
-//! Research: the entry's tests - NONE: fixtures and assertions, deciding nothing about a map
+// An entry's meta, its removal, an atomic write and a link (feature 449 T221).
+//
+// Research: the entry's tests - NONE: fixtures and assertions, deciding nothing about a map
 
 use super::{artifact, link, read, remove, replace, Artifact, Meta, Record, META};
 use crate::cache::stat::{stat, Stat};
 
-/// A meta reads back as it was written; one that does not read is none; an artifact's record is its file's.
+// A meta reads back as it was written; one that does not read is none; an artifact's record is its file's.
 #[test]
 fn a_meta_round_trips_and_an_artifact_is_its_file() {
     let dir = l7r_shared::tempdir::TempDir::new("cache-entry");
@@ -45,8 +45,8 @@ fn a_meta_round_trips_and_an_artifact_is_its_file() {
     assert!(replace(&f.join("under-a-file"), b"x").is_err());
 }
 
-/// An entry is removed meta first, whether one stood is said, and a directory with no meta is cleared too; a link replaces the file it
-/// lands on, and a copy stands in where a link cannot be made.
+// An entry is removed meta first, whether one stood is said, and a directory with no meta is cleared too; a link replaces the file it
+// lands on, and a copy stands in where a link cannot be made.
 #[test]
 fn an_entry_is_removed_meta_first_and_a_link_replaces_its_target() {
     let dir = l7r_shared::tempdir::TempDir::new("cache-entry-rm");

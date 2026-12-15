@@ -1,10 +1,10 @@
-//! 463 T005 (step 2, unit G3): the walk's trees (FR-008), under the mirror's `.worktrees/` (`layout::WORKTREES`), the
-//! coordinator's among them, each a linked worktree whose `.git` is a file. A write there is a tree's, never the mirror's, and a
-//! `cd` into one is never rewritten.
+// 463 T005 (step 2, unit G3): the walk's trees (FR-008), under the mirror's `.worktrees/` (`layout::WORKTREES`), the
+// coordinator's among them, each a linked worktree whose `.git` is a file. A write there is a tree's, never the mirror's, and a
+// `cd` into one is never rewritten.
 
 use super::{classify, input, judge, mirror, walk};
 
-/// A mirror whose coordinator tree stands at `.worktrees/coordinator`, its `.git` a worktree's file.
+// A mirror whose coordinator tree stands at `.worktrees/coordinator`, its `.git` a worktree's file.
 fn layout(tag: &str) -> (crate::tempdir::TempDir, String, String) {
     let d = crate::tempdir::TempDir::new(&format!("guard-tree-layout-{tag}"));
     let main = d.join("diagram");

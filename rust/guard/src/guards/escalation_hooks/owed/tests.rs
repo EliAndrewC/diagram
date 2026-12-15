@@ -1,4 +1,4 @@
-//! The owed list's and the rulings' commands, and the proof's replay over a fixture transcript.
+// The owed list's and the rulings' commands, and the proof's replay over a fixture transcript.
 
 use std::path::PathBuf;
 
@@ -30,7 +30,7 @@ fn the_clock_and_the_knob_have_their_seams() {
     assert_eq!((now(), hold_minutes()), (86400, 5));
 }
 
-/// The list is written in the clone's git directory, an item's id its line; a wrong call says what it takes.
+// The list is written in the clone's git directory, an item's id its line; a wrong call says what it takes.
 #[test]
 fn the_list_s_commands() {
     let d = world("list");
@@ -120,7 +120,7 @@ fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
     );
 }
 
-/// The replay reads a day's final messages as the Stop rule would: a hit once a turn, marked by where it was said.
+// The replay reads a day's final messages as the Stop rule would: a hit once a turn, marked by where it was said.
 #[test]
 fn the_replay_counts_a_day_s_final_messages() {
     let d = world("scan");
@@ -188,9 +188,9 @@ fn the_replay_counts_a_day_s_final_messages() {
     );
 }
 
-/// A FILE ruling ranks the task it names (461 T224): its open box tagged `[bugfix]`, the scheduling policy's class, so the promise is
-/// not left to the queue; a box already in a class is left as it is; a task with no open box, or a NAMED that is a title, is refused
-/// with the filing that ranks it.
+// A FILE ruling ranks the task it names (461 T224): its open box tagged `[bugfix]`, the scheduling policy's class, so the promise is
+// not left to the queue; a box already in a class is left as it is; a task with no open box, or a NAMED that is a title, is refused
+// with the filing that ranks it.
 #[test]
 fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let d = world("file-tags");
@@ -277,8 +277,8 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     assert_eq!(rulings_since(&d, "").len(), 5);
 }
 
-/// 468 T142: a date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item
-/// whose `#<id>` its description or prompt names, and nothing else.
+// 468 T142: a date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item
+// whose `#<id>` its description or prompt names, and nothing else.
 #[test]
 fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     use super::{due, in_hand, running};
@@ -298,7 +298,7 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     assert!(running("").is_empty() && running("/nonexistent/t.jsonl").is_empty());
 }
 
-/// 468 T142: the reminder passes over a due item a running agent of the session names, and names the one no agent holds.
+// 468 T142: the reminder passes over a due item a running agent of the session names, and names the one no agent holds.
 #[test]
 fn the_reminder_passes_an_item_a_running_agent_holds() {
     use super::remind;
@@ -323,9 +323,9 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
     assert!(late[0].starts_with("#2 unheld"), "{late:?}");
 }
 
-/// 477 T276: an owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules
-/// it, beside the owed list's line or alone - `ask:lane-477-T241` sat unruled 7 h while every prompt said `none due`. A builder's
-/// own reversal (its `by`) holds only that builder's dispatches and is not the session's to rule, so it is left out.
+// 477 T276: an owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules
+// it, beside the owed list's line or alone - `ask:lane-477-T241` sat unruled 7 h while every prompt said `none due`. A builder's
+// own reversal (its `by`) holds only that builder's dispatches and is not the session's to rule, so it is left out.
 #[test]
 fn a_prompt_names_the_owed_arbiter_triggers() {
     use crate::guards::escalation_hooks::judge;

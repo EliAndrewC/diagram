@@ -1,5 +1,5 @@
-//! `make builder-brief` on a real repository and its pool (feature 451 T334): each sizing refusal before any tree is taken, the block
-//! of each kind with its marker and its STOP POINT line, shorter than the prefix guard's block, and the pool's refusals passed on.
+// `make builder-brief` on a real repository and its pool (feature 451 T334): each sizing refusal before any tree is taken, the block
+// of each kind with its marker and its STOP POINT line, shorter than the prefix guard's block, and the pool's refusals passed on.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ use crate::tests::{repo, root_of};
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [ ] T03 the second open one\n- [ ] T04 the third open one\n- [x] T09 done\n";
 
-/// 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
+// 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
 const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n";
 const HINT: &str = "Hint: this task reads as a sweep (the code may overrule it).\n";
 
@@ -59,8 +59,8 @@ fn env(dir: &Path) -> Env {
     }
 }
 
-/// The fixture's checkout with a guard wrapper, a Makefile of two targets and three tasks of feature 9001, in the develop branch
-/// layout (476 T86): answers the coordinator's tree, a pool tree `.worktrees/<role>` beside it.
+// The fixture's checkout with a guard wrapper, a Makefile of two targets and three tasks of feature 9001, in the develop branch
+// layout (476 T86): answers the coordinator's tree, a pool tree `.worktrees/<role>` beside it.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -161,11 +161,11 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
     assert!(full.stderr.contains("the pool is at its cap of 1"),);
 }
 
-/// A block's length as a real brief's would be (462 T600): the fixture's tree, feature and task read as a real pool tree's path,
-/// feature directory and task id, each longer than the fixture's (a real develop-to-main fix brief with SWEEP=1 ran to 2,031
-/// characters while the fixture's counted under 2,000). The fixture's checkout reads as the real one, `/diagram` (476 T86: its
-/// pool trees are `/diagram/.worktrees/<role>` as the fixture's are), and the rest of its temp directory as the same: its paths
-/// under `TempDir`'s own subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about.
+// A block's length as a real brief's would be (462 T600): the fixture's tree, feature and task read as a real pool tree's path,
+// feature directory and task id, each longer than the fixture's (a real develop-to-main fix brief with SWEEP=1 ran to 2,031
+// characters while the fixture's counted under 2,000). The fixture's checkout reads as the real one, `/diagram` (476 T86: its
+// pool trees are `/diagram/.worktrees/<role>` as the fixture's are), and the rest of its temp directory as the same: its paths
+// under `TempDir`'s own subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about.
 fn real_length(out: &str, dir: &Path) -> usize {
     out.replace(&*root_of(dir).to_string_lossy(), "/diagram")
         .replace(&*dir.to_string_lossy(), "/diagram")
@@ -178,8 +178,8 @@ fn real_length(out: &str, dir: &Path) -> usize {
         .count()
 }
 
-/// One kind's block asked of [`run`], with what every kind's block holds checked: under the cap, its STOP POINT line, no
-/// consult, and its hand-in after what its stop point ends at.
+// One kind's block asked of [`run`], with what every kind's block holds checked: under the cap, its STOP POINT line, no
+// consult, and its hand-in after what its stop point ends at.
 fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply {
     let r = run(&words(a), root, e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -443,10 +443,10 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     assert_eq!(pool_of(&root).len(), 1);
 }
 
-/// 470 T26: a TICKED TASK IS REFUSED before any tree is taken, open in tasks.md or archived, alone or in a bundle - the pool
-/// counted a tree held only by ticked tasks free at the next handout until 468 T172, so its builder's edits would go to the next builder's reset (the
-/// session briefed integrate repair r122's fix as 468 T49, ticked, and t269 went to 473 T09 minutes later). The refusal names the
-/// lane repair's route and the filing of new work.
+// 470 T26: a TICKED TASK IS REFUSED before any tree is taken, open in tasks.md or archived, alone or in a bundle - the pool
+// counted a tree held only by ticked tasks free at the next handout until 468 T172, so its builder's edits would go to the next builder's reset (the
+// session briefed integrate repair r122's fix as 468 T49, ticked, and t269 went to 473 T09 minutes later). The refusal names the
+// lane repair's route and the filing of new work.
 #[test]
 fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
     let (dir, root) = world("brief-ticked");
@@ -470,9 +470,9 @@ fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
     assert_eq!(open.code, 0, "{}", open.stderr);
 }
 
-/// THE ENTRY A BUILDER SERVES IS NAMED (451 T313's review, round 1, the T416 case): `ENTRY=` is written on a `brief` line of the
-/// pool's log beside the take, a successor briefed by hand without it inherits the entry its tree was briefed for, and `make
-/// builder-done` writes that entry on its `done` line; a word that is no entry's number is refused before any tree is taken.
+// THE ENTRY A BUILDER SERVES IS NAMED (451 T313's review, round 1, the T416 case): `ENTRY=` is written on a `brief` line of the
+// pool's log beside the take, a successor briefed by hand without it inherits the entry its tree was briefed for, and `make
+// builder-done` writes that entry on its `done` line; a word that is no entry's number is refused before any tree is taken.
 #[test]
 fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
     let (dir, root) = world("brief-entry");
@@ -530,8 +530,8 @@ fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
     assert!(!last.contains("\"entry\""), "{last}");
 }
 
-/// 461 T95: an integrate entry's REPAIR line says how the lane could not land it - its push, its carry - and its several changes
-/// stand one over the other, handed in as one commit (T96).
+// 461 T95: an integrate entry's REPAIR line says how the lane could not land it - its push, its carry - and its several changes
+// stand one over the other, handed in as one commit (T96).
 #[test]
 fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
     let r = Repair {
@@ -555,7 +555,7 @@ fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
     assert!(said.ends_with("Read first: the carry's log /l/9001-2-2.log"));
 }
 
-/// 464 T103: a develop red's ONE repair names every change ejected for it, and its builder fixes the cause, not their code.
+// 464 T103: a develop red's ONE repair names every change ejected for it, and its builder fixes the cause, not their code.
 #[test]
 fn a_develop_red_s_line_names_every_change_and_fixes_the_cause() {
     let r = Repair {
@@ -572,8 +572,8 @@ fn a_develop_red_s_line_names_every_change_and_fixes_the_cause() {
     assert_eq!(said, line);
 }
 
-/// THE REVIEW TIER (461 T173): past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions
-/// list - no plan section, `make decide` or plan review - and the hand-in waits on the checks, not a review.
+// THE REVIEW TIER (461 T173): past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions
+// list - no plan section, `make decide` or plan review - and the hand-in waits on the checks, not a review.
 #[test]
 fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     let (dir, root) = world("brief-tier");
@@ -620,8 +620,8 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     assert!(!fix.contains("Completes:"), "{fix}");
 }
 
-/// 464 T86: a check run is waited on in 170 s blocks, since a subagent's foreground call is moved to the background at 180 s, and
-/// a plan review by its reply (477 T407); and a repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
+// 464 T86: a check run is waited on in 170 s blocks, since a subagent's foreground call is moved to the background at 180 s, and
+// a plan review by its reply (477 T407); and a repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
 #[test]
 fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_coverage_red() {
     let (dir, root) = world("brief-wait");
@@ -649,7 +649,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
     assert!(linted.contains(&format!("the landing tier's.{wait}")),);
 }
 
-/// A fix's ask of 9001 for repair r3.
+// A fix's ask of 9001 for repair r3.
 fn ask_of(t: &str) -> super::Ask<'_> {
     super::Ask {
         task: t,
@@ -689,8 +689,8 @@ mod taskless;
 // 477 T396: an alone repair names the feature its reds trace to, the plan steps' form
 mod traced;
 
-/// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it
-/// may send the block to a builder that has reported; the block itself is the same, so its length under the cap does not move.
+// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it
+// may send the block to a builder that has reported; the block itself is the same, so its length under the cap does not move.
 #[test]
 fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
@@ -707,7 +707,7 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\",\"tier\":\"builder\"}"));
 }
 
-/// 464 T124 (lane-34's f56): a review finding a stale task line alone answers is the fix-up's to restate, so its block says so.
+// 464 T124 (lane-34's f56): a review finding a stale task line alone answers is the fix-up's to restate, so its block says so.
 #[test]
 fn a_fix_up_may_restate_a_task_line_a_finding_names() {
     let restated =
@@ -715,8 +715,8 @@ fn a_fix_up_may_restate_a_task_line_a_finding_names() {
     assert!(restated);
 }
 
-/// 468 T91 (the GM 2026-12-03): a fix-up's block lets it make a small behavior fix a finding names, with its test, runs the lane's
-/// lint fix first, and has it say why of what one pass cannot fix rather than file it - the fix-up check carries that as a task.
+// 468 T91 (the GM 2026-12-03): a fix-up's block lets it make a small behavior fix a finding names, with its test, runs the lane's
+// lint fix first, and has it say why of what one pass cannot fix rather than file it - the fix-up check carries that as a task.
 #[test]
 fn a_fix_up_fixes_small_findings_and_behavior_and_says_why_of_the_rest() {
     for said in [
@@ -731,10 +731,10 @@ fn a_fix_up_fixes_small_findings_and_behavior_and_says_why_of_the_rest() {
     assert!(!super::FIXUP_STOP.contains("no behavior changed"));
 }
 
-/// 464 T153: lint leaves the builder (the GM for feature 462: "any amount of time that we spend fixing lint errors in the builders
-/// affects our task throughput"; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea"). A brief's
-/// CHECKS line runs `make builder-checks` without lint - 464 T123's `BUILDER_LINT=1` reversed - but for a lint-repair brief, whose
-/// REPAIR line names a lint red: there the lint is the job.
+// 464 T153: lint leaves the builder (the GM for feature 462: "any amount of time that we spend fixing lint errors in the builders
+// affects our task throughput"; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea"). A brief's
+// CHECKS line runs `make builder-checks` without lint - 464 T123's `BUILDER_LINT=1` reversed - but for a lint-repair brief, whose
+// REPAIR line names a lint red: there the lint is the job.
 #[test]
 fn only_a_lint_repair_s_checks_line_turns_lint_on() {
     let (dir, root) = world("brief-lint");
@@ -766,8 +766,8 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
     assert!(on, "{linted}");
 }
 
-/// 465 T03 (lane-48's f83): a red alone batch's entry, held under `main` with its id its task, stands at `staging`'s tip, which holds
-/// develop's own commits, nothing kept, and is lined from its gate's output.
+// 465 T03 (lane-48's f83): a red alone batch's entry, held under `main` with its id its task, stands at `staging`'s tip, which holds
+// develop's own commits, nothing kept, and is lined from its gate's output.
 #[test]
 fn a_red_alone_batch_s_repair_is_lined_and_taken_at_staging() {
     let red = Repair {
@@ -788,9 +788,9 @@ fn a_red_alone_batch_s_repair_is_lined_and_taken_at_staging() {
     );
 }
 
-/// 474 T31: the push refuses a measurement saved under docs/records/measurements/ that no entry of docs/process/process-decisions.md or docs/process/audits/
-/// names (474 T15; replayed, 95 of 143 past landings would have been), so a measurement's STOP POINT, and a fix's SHAPE whose line
-/// implies one, say where its decision entry goes; a fix whose line measures nothing is not told, and both blocks stay under the cap.
+// 474 T31: the push refuses a measurement saved under docs/records/measurements/ that no entry of docs/process/process-decisions.md or docs/process/audits/
+// names (474 T15; replayed, 95 of 143 past landings would have been), so a measurement's STOP POINT, and a fix's SHAPE whose line
+// implies one, say where its decision entry goes; a fix whose line measures nothing is not told, and both blocks stay under the cap.
 #[test]
 fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     let named = "its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks)";
@@ -826,9 +826,9 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     assert!(n < 2000, "{n}");
 }
 
-/// RED FIRST (477 T543): r525 and r526 were both repairs of 486 T12, and their briefs named one report, `486-T12.md` - r526's runner
-/// read r525's `handed in, nothing owed` there for each of its own three empty ends. A repair's report carries its id; a task's own
-/// brief, and a repair whose task is its id (`T=r5 F=main`), keep the name they had.
+// RED FIRST (477 T543): r525 and r526 were both repairs of 486 T12, and their briefs named one report, `486-T12.md` - r526's runner
+// read r525's `handed in, nothing owed` there for each of its own three empty ends. A repair's report carries its id; a task's own
+// brief, and a repair whose task is its id (`T=r5 F=main`), keep the name they had.
 #[test]
 fn a_repair_s_report_is_named_for_its_repair() {
     assert_eq!(super::report_name("486", "T12", "r526"), "486-T12-r526");

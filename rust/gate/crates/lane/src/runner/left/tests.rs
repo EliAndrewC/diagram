@@ -1,6 +1,6 @@
-//! 477 T485: the changes of a batch still to run leave out those a hold-out took off its candidate - lane-446's attempt 3 ran its 10
-//! changes on a fix-up ref holding 3, the 7 its attempt 1 held out with 83e1cadc4a (`built_on`) named in its `set`, so their ticks
-//! were refused and ejected (r492-r498).
+// 477 T485: the changes of a batch still to run leave out those a hold-out took off its candidate - lane-446's attempt 3 ran its 10
+// changes on a fix-up ref holding 3, the 7 its attempt 1 held out with 83e1cadc4a (`built_on`) named in its `set`, so their ticks
+// were refused and ejected (r492-r498).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -15,7 +15,7 @@ const E906: &str = "e906fcff31b009374687c9d79d9ce0a95c32d849";
 const D58DC: &str = "58dc60cd883d1e07e49f5afeaee5f6a8e236ae3c";
 const E83E1: &str = "83e1cadc4a2664121421df6941da96c04f4e7626";
 
-/// The open batch lane-446 of `changes`, its lines after the `batch` line `lines`, read back from the log.
+// The open batch lane-446 of `changes`, its lines after the `batch` line `lines`, read back from the log.
 fn batch_of(common: &Path, changes: &[&str], lines: &[(&str, Value)]) -> log::Batch {
     let put = |event: &str, fields: Value| {
         log::append(common, "2026-12-13T13:00:00Z", event, &fields).unwrap();

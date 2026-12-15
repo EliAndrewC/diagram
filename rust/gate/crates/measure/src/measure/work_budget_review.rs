@@ -1,20 +1,20 @@
-//! `make work-budget-review` - the push's ratchet on the work budget (feature 443 FR-006, plan D7; feature 444 FR-022; feature 449
-//! T224, which replaced the recipe that printed "suspended ... T42" and passed every push while six stages stood accepted).
-//!
-//! On a push carrying engine code (the GATED routes), every ACCEPTED hamlet stage is held at 40 and 80 households (a form's own
-//! `sizes` where it has them, the polder's 10 and 20) to its accepted figure and to twice its budget (FR-022 rule 1: an accepted figure
-//! is at most twice the budget, and LEEWAY carries nothing past that); every pool-sheet stage of Mode A (`sheet_stages`, T201) is held
-//! on each sheet to twice its budget, the line its phase landed under (T202, T152), and an accepted one (`make budget-accept
-//! COUNTS=`, T243) to its accepted figure on each sheet too, as a hamlet stage is at its sizes. A stage the counting runs do not reach is printed as such, never passed in silence: a
-//! stage on `NOT_ON_REFERENCE` with its reason, a pool-sheet stage with no counter (`SHEET_COUNTERS`) as UNCOUNTED, and an accepted
-//! stage missing from a run that should hold it refuses. No round-arbiter accept clears a refusal; the GM's words do.
-//!
-//! The counts are re-counted only when what they read moved (the GM's push cost, T224): each counting run is keyed on its crate's
-//! sources, the workspace manifests and the inputs it reads (`delta::worktree_key`), its output kept under the git directory; a push
-//! whose engine delta touches neither keeps both. Growth (FR-022 rule 3) is the MODE AUDIT's to judge at acceptance, not this ratchet's:
-//! the deleted Python review held the two figures above and no exponent, and a stage's growth is bounded here by its held sizes.
-//!
-//! Research: plumbing - NONE: holds counted work against the budgets the work-budget agent judged
+// `make work-budget-review` - the push's ratchet on the work budget (feature 443 FR-006, plan D7; feature 444 FR-022; feature 449
+// T224, which replaced the recipe that printed "suspended ... T42" and passed every push while six stages stood accepted).
+//
+// On a push carrying engine code (the GATED routes), every ACCEPTED hamlet stage is held at 40 and 80 households (a form's own
+// `sizes` where it has them, the polder's 10 and 20) to its accepted figure and to twice its budget (FR-022 rule 1: an accepted figure
+// is at most twice the budget, and LEEWAY carries nothing past that); every pool-sheet stage of Mode A (`sheet_stages`, T201) is held
+// on each sheet to twice its budget, the line its phase landed under (T202, T152), and an accepted one (`make budget-accept
+// COUNTS=`, T243) to its accepted figure on each sheet too, as a hamlet stage is at its sizes. A stage the counting runs do not reach is printed as such, never passed in silence: a
+// stage on `NOT_ON_REFERENCE` with its reason, a pool-sheet stage with no counter (`SHEET_COUNTERS`) as UNCOUNTED, and an accepted
+// stage missing from a run that should hold it refuses. No round-arbiter accept clears a refusal; the GM's words do.
+//
+// The counts are re-counted only when what they read moved (the GM's push cost, T224): each counting run is keyed on its crate's
+// sources, the workspace manifests and the inputs it reads (`delta::worktree_key`), its output kept under the git directory; a push
+// whose engine delta touches neither keeps both. Growth (FR-022 rule 3) is the MODE AUDIT's to judge at acceptance, not this ratchet's:
+// the deleted Python review held the two figures above and no exponent, and a stage's growth is bounded here by its held sizes.
+//
+// Research: plumbing - NONE: holds counted work against the budgets the work-budget agent judged
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -29,35 +29,35 @@ use crate::codeid::common_git_dir;
 use l7r_gate_pool::{walk, Walk, LIVE, TREES};
 use l7r_gate_tree::delta::worktree_key;
 
-/// The sizes an accepted stage is held at, where its entry names none (443 FR-006).
-///
-/// Research: plumbing - NONE: the sizes the feature's rule names
+// The sizes an accepted stage is held at, where its entry names none (443 FR-006).
+//
+// Research: plumbing - NONE: the sizes the feature's rule names
 const HELD: [i64; 2] = [40, 80];
 
-/// An accepted figure may stand at up to twice its budget and no further (444 FR-022 rule 1, the GM 2026-11-03: "I would frankly be
-/// okay with things that are 50% higher or even twice as high").
-///
-/// Research: plumbing - NONE: the GM's band for an estimate's leeway
+// An accepted figure may stand at up to twice its budget and no further (444 FR-022 rule 1, the GM 2026-11-03: "I would frankly be
+// okay with things that are 50% higher or even twice as high").
+//
+// Research: plumbing - NONE: the GM's band for an estimate's leeway
 const LEEWAY: f64 = 2.0;
 
-/// Accepted stages the reference roll never runs, each with why (checked against the run: a stage named here that the run DOES count
-/// is held like any other).
+// Accepted stages the reference roll never runs, each with why (checked against the run: a stage named here that the run DOES count
+// is held like any other).
 const NOT_ON_REFERENCE: [(&str, &str); 1] = [(
     "waterward",
     "the driver runs it on a polder alone (`driver::roll` hands a polder to `roll_polder` before any comb stage), so no comb counts it, whatever its sink (accepted at 0); its one form that runs, the polder's, is budgeted at the ten to twenty households a small polder holds, not the 40 and 80 this entry is held at, so it is counted by `hamlet --budget polder` and held as waterward.polder",
 )];
 
-/// What a counting command is handed for each sheet a stage is budgeted on.
+// What a counting command is handed for each sheet a stage is budgeted on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Source {
-    /// The sheet's file in the live pool: its program where it is generated, else its hand-drawn svg.
+    // The sheet's file in the live pool: its program where it is generated, else its hand-drawn svg.
     Sheet,
-    /// The sheet is a pool tree, named as it is (the pipeline's "sheets" are the two trees, T219's derivation).
+    // The sheet is a pool tree, named as it is (the pipeline's "sheets" are the two trees, T219's derivation).
     Tree,
 }
 
-/// One counted pool-sheet stage: its command, the crate and binary that run it (its counting build), what its counts read (the key of a
-/// kept count) and what it is handed.
+// One counted pool-sheet stage: its command, the crate and binary that run it (its counting build), what its counts read (the key of a
+// kept count) and what it is handed.
 struct Counter {
     stage: &'static str,
     command: &'static str,
@@ -67,8 +67,8 @@ struct Counter {
     source: Source,
 }
 
-/// The pool-sheet stages a counting command reaches, and the command. A counter in a crate outside its group's reads (`MODE_A_READS`,
-/// `PIPELINE_READS`) extends those reads, or its counts are kept past a change to its code.
+// The pool-sheet stages a counting command reaches, and the command. A counter in a crate outside its group's reads (`MODE_A_READS`,
+// `PIPELINE_READS`) extends those reads, or its counts are kept past a change to its code.
 const SHEET_COUNTERS: [Counter; 3] = [
     Counter {
         stage: "placer",
@@ -98,11 +98,11 @@ const SHEET_COUNTERS: [Counter; 3] = [
     },
 ];
 
-/// What the pipeline's counts read (feature 449 T220, T221): the pool crate, the workspace's manifests, both pool trees and the building
-/// types declaration; and, since the counting run holds the generation cache's read table (T221), what the table's rows are made of - the
-/// Mode A engine's crates (what a sheet reads is its code's to say; the hamlet driver reads its spec alone, so its code moves no row) and
-/// the files the sheets read (the page's assets and modals, the question fragments they link). The trees' renders are ignored files no
-/// key of the tree sees, so the walk's listing is asked too (`asked_sheets`).
+// What the pipeline's counts read (feature 449 T220, T221): the pool crate, the workspace's manifests, both pool trees and the building
+// types declaration; and, since the counting run holds the generation cache's read table (T221), what the table's rows are made of - the
+// Mode A engine's crates (what a sheet reads is its code's to say; the hamlet driver reads its spec alone, so its code moves no row) and
+// the files the sheets read (the page's assets and modals, the question fragments they link). The trees' renders are ignored files no
+// key of the tree sees, so the walk's listing is asked too (`asked_sheets`).
 const PIPELINE_READS: [&str; 12] = [
     "rust/gate/crates/pool/",
     "rust/Cargo.toml",
@@ -118,7 +118,7 @@ const PIPELINE_READS: [&str; 12] = [
     "research/questions/",
 ];
 
-/// What `l7r-mode-a`'s counts read: its crate, the crates it builds on by path, the manifests, the pool sheets and the building types.
+// What `l7r-mode-a`'s counts read: its crate, the crates it builds on by path, the manifests, the pool sheets and the building types.
 const MODE_A_READS: [&str; 10] = [
     "rust/mode_a/",
     "rust/gate/crates/core/",
@@ -132,7 +132,7 @@ const MODE_A_READS: [&str; 10] = [
     "l7r/diagram/buildings/",
 ];
 
-/// What a group's counts read.
+// What a group's counts read.
 fn group_reads(group: &str) -> &'static [&'static str] {
     if group == "pipeline" {
         &PIPELINE_READS
@@ -141,12 +141,12 @@ fn group_reads(group: &str) -> &'static [&'static str] {
     }
 }
 
-/// Bumped when what a kept count holds changes, so an older one is never read as this one.
+// Bumped when what a kept count holds changes, so an older one is never read as this one.
 const KEPT_FORM: &str = "1";
 
-/// A counting run's kept output, or a fresh run's when its key moved: (the output, whether it was kept). The key is what the run reads
-/// and `asked`, what it is asked to count - a sheet or a counted stage added to the table re-counts, where a key of the code alone
-/// read the old output, which lacks it.
+// A counting run's kept output, or a fresh run's when its key moved: (the output, whether it was kept). The key is what the run reads
+// and `asked`, what it is asked to count - a sheet or a counted stage added to the table re-counts, where a key of the code alone
+// read the old output, which lacks it.
 fn kept_or_run(
     root: &Path,
     group: &str,
@@ -183,7 +183,7 @@ fn kept_or_run(
     Ok((text, false))
 }
 
-/// One counting run through the wrapper: `l7r-gate.sh rust hamlet --crate <crate>` with the counters on.
+// One counting run through the wrapper: `l7r-gate.sh rust hamlet --crate <crate>` with the counters on.
 fn wrapped(root: &Path, krate: &str, args: &str, envs: &[(&str, &str)]) -> Result<String, String> {
     let done = Command::new(root.join("scripts/gates/l7r-gate.sh"))
         .args(["rust", "hamlet", "--crate"])
@@ -205,7 +205,7 @@ fn wrapped(root: &Path, krate: &str, args: &str, envs: &[(&str, &str)]) -> Resul
     }
 }
 
-/// The hamlet driver's two budget runs, the reference comb's and the polder's.
+// The hamlet driver's two budget runs, the reference comb's and the polder's.
 fn hamlet_counts(root: &Path) -> Result<String, String> {
     let comb = wrapped(root, "rust/phases", "--budget", &[])?;
     let polder = wrapped(root, "rust/phases", "--budget polder", &[])?;
@@ -215,8 +215,8 @@ fn hamlet_counts(root: &Path) -> Result<String, String> {
     Ok(both)
 }
 
-/// The file a sheet is counted from: its program where it is generated, else its hand-drawn svg, from the one pool walk (feature 449
-/// T220); None where the live pool holds neither.
+// The file a sheet is counted from: its program where it is generated, else its hand-drawn svg, from the one pool walk (feature 449
+// T220); None where the live pool holds neither.
 fn sheet_source(pool: &Walk, sheet: &str) -> Option<String> {
     [".compound.json", ".svg"].iter().find_map(|end| {
         pool.in_tree(LIVE)
@@ -225,8 +225,8 @@ fn sheet_source(pool: &Walk, sheet: &str) -> Option<String> {
     })
 }
 
-/// What a group's sheet counts are asked for: each counted stage's command and sheets; the pipeline's, the walk's listing too (its
-/// count moves with the folders' entries, renders included, which the tree's key does not see).
+// What a group's sheet counts are asked for: each counted stage's command and sheets; the pipeline's, the walk's listing too (its
+// count moves with the folders' entries, renders included, which the tree's key does not see).
 fn asked_sheets(root: &Path, sheets: &Value, group: &str) -> String {
     let mut asked: Vec<String> = SHEET_COUNTERS
         .iter()
@@ -252,8 +252,8 @@ fn asked_sheets(root: &Path, sheets: &Value, group: &str) -> String {
     asked.join("\n")
 }
 
-/// Each counted pool-sheet stage of `group`, its total on each of its sheets, one `stage sheet total` line each; a sheet with no source is
-/// `stage sheet -`.
+// Each counted pool-sheet stage of `group`, its total on each of its sheets, one `stage sheet total` line each; a sheet with no source is
+// `stage sheet -`.
 fn sheet_counts(root: &Path, sheets: &Value, group: &str) -> Result<String, String> {
     let mut out = String::new();
     let pool = walk(root);
@@ -300,14 +300,14 @@ fn sheet_counts(root: &Path, sheets: &Value, group: &str) -> Result<String, Stri
     Ok(out)
 }
 
-/// What the review found: the lines it prints, and the refusals.
+// What the review found: the lines it prints, and the refusals.
 #[derive(Default)]
 struct Held {
     lines: Vec<String>,
     refused: Vec<String>,
 }
 
-/// Each accepted hamlet stage against the counts.
+// Each accepted hamlet stage against the counts.
 #[expect(
     clippy::cast_precision_loss,
     reason = "counted operations, far inside f64's exact range"
@@ -376,7 +376,7 @@ fn hold_hamlet(stages: &Value, counts: &Means, held: &mut Held) {
     }
 }
 
-/// Each pool-sheet stage against its counts per sheet.
+// Each pool-sheet stage against its counts per sheet.
 #[expect(
     clippy::cast_precision_loss,
     reason = "counted operations, far inside f64's exact range"
@@ -449,13 +449,13 @@ fn whole(x: f64) -> String {
     commas(x.round() as i64)
 }
 
-/// Each stage's (mean counted operations, seeds rolled) by size.
+// Each stage's (mean counted operations, seeds rolled) by size.
 type Means = BTreeMap<String, BTreeMap<i64, (i64, i64)>>;
 
-/// The seeds the driver's budget run rolls at each size (`hamlet --budget`: 4, 25, 39, 47).
+// The seeds the driver's budget run rolls at each size (`hamlet --budget`: 4, 25, 39, 47).
 const SEEDS: i64 = 4;
 
-/// Each stage's mean counted operations by size, from the driver's lines.
+// Each stage's mean counted operations by size, from the driver's lines.
 fn means(text: &str) -> Result<Means, String> {
     let (counts, _) = parse(text)?;
     Ok(counts
@@ -464,7 +464,7 @@ fn means(text: &str) -> Result<Means, String> {
         .collect())
 }
 
-/// `ops` as a multiple of `budget`, as `make work-budget`'s ratio column prints it.
+// `ops` as a multiple of `budget`, as `make work-budget`'s ratio column prints it.
 #[expect(
     clippy::cast_precision_loss,
     reason = "counted operations, far inside f64's exact range"
@@ -565,7 +565,7 @@ fn review(route: &str, root: &Path) -> Result<(i32, String), String> {
     Ok((1, out))
 }
 
-/// `l7r-gate measure work-budget-review <ROUTE>`.
+// `l7r-gate measure work-budget-review <ROUTE>`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let route = args.first().map_or("", String::as_str);

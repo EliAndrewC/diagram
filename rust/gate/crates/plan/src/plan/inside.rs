@@ -1,10 +1,10 @@
-//! A TASK BUILT INSIDE ANOTHER TASK'S SECTION (feature 451 T307 part 2). A filed task whose work a builder did inside another task's
-//! reviewed section - T393 in T391, T398 in T394, T366 in T359, T395 and half of T297 in T313, T410 in T308 (2026-11-26/27) - had no
-//! way out: its plan stub stood unfilled, so its tick was refused (no review, no Approach block), and `make task-withdraw` refused it
-//! for its carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide`
-//! holds to an open box with an unfilled stub ([`lint`](super::lint)'s `BuiltHere`) and the host's plan review therefore reads and
-//! rules on; and a landing of both (or of the task alone, its host already ticked) ticks it with ` built inside T<host>` appended to its
-//! box, its stub removed - the tick's own work, `l7r_gate_task::tick`, which asks [`built_inside`] here.
+// A TASK BUILT INSIDE ANOTHER TASK'S SECTION (feature 451 T307 part 2). A filed task whose work a builder did inside another task's
+// reviewed section - T393 in T391, T398 in T394, T366 in T359, T395 and half of T297 in T313, T410 in T308 (2026-11-26/27) - had no
+// way out: its plan stub stood unfilled, so its tick was refused (no review, no Approach block), and `make task-withdraw` refused it
+// for its carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide`
+// holds to an open box with an unfilled stub ([`lint`](super::lint)'s `BuiltHere`) and the host's plan review therefore reads and
+// rules on; and a landing of both (or of the task alone, its host already ticked) ticks it with ` built inside T<host>` appended to its
+// box, its stub removed - the tick's own work, `l7r_gate_task::tick`, which asks [`built_inside`] here.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -16,14 +16,14 @@ use super::sections::{re, task_sections};
 use super::status::{section_clear, section_current, RECORD};
 use super::template::without_stub;
 
-/// The line, at a line's start or as a list item: `Built here: T<n> - <what>`, `<what>` not empty - or in the section template's
-/// bold field form, `- **Built here**: T<n> - <what>`. WHY the bold form (483 T27): 483 T15's sections wrote it after the
-/// template's `- **Approach**:` field, and with it unread T17 found no host and its tick was refused for its stub.
+// The line, at a line's start or as a list item: `Built here: T<n> - <what>`, `<what>` not empty - or in the section template's
+// bold field form, `- **Built here**: T<n> - <what>`. WHY the bold form (483 T27): 483 T15's sections wrote it after the
+// template's `- **Approach**:` field, and with it unread T17 found no host and its tick was refused for its stub.
 static LINE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?m)^(?:- )?(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - (\S[^\n]*)$")
 });
 
-/// Each `Built here:` line of `section`: (its offset, the task it names, what was built).
+// Each `Built here:` line of `section`: (its offset, the task it names, what was built).
 pub(super) fn named(section: &str) -> Vec<(usize, String, String)> {
     LINE.captures_iter(section)
         .map_while(Result::ok)
@@ -37,10 +37,10 @@ pub(super) fn named(section: &str) -> Vec<(usize, String, String)> {
         .collect()
 }
 
-/// Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span
-/// to its line's end, the task it names, the words from it to there). WHY (477 T466): 477 T424's section named T437 mid-line ("... no
-/// hand-in. Built here: T437 - the left count, filed by ..."), its hand-in no `make builder-done ALSO=`, so T437's tick found no host
-/// ([`built_inside`]) and was refused for its unfilled stub; `make decide` names the own-line form instead.
+// Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span
+// to its line's end, the task it names, the words from it to there). WHY (477 T466): 477 T424's section named T437 mid-line ("... no
+// hand-in. Built here: T437 - the left count, filed by ..."), its hand-in no `make builder-done ALSO=`, so T437's tick found no host
+// ([`built_inside`]) and was refused for its unfilled stub; `make decide` names the own-line form instead.
 pub(super) fn mid_line(section: &str) -> Vec<((usize, usize), String, String)> {
     static AT: LazyLock<Regex> =
         LazyLock::new(|| re(r"(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - "));
@@ -63,18 +63,18 @@ pub(super) fn mid_line(section: &str) -> Vec<((usize, usize), String, String)> {
         .collect()
 }
 
-/// What a host found by its hand-in's `also` list built ([`built_inside`]), as `make builder-done ALSO=` writes it in the commit.
+// What a host found by its hand-in's `also` list built ([`built_inside`]), as `make builder-done ALSO=` writes it in the commit.
 pub const ALSO: &str = "built in full by this hand-in (make builder-done ALSO=)";
 
-/// The words the tick appends to a task's box built inside `host`: its line then ends ` built inside T<host>`.
+// The words the tick appends to a task's box built inside `host`: its line then ends ` built inside T<host>`.
 #[must_use]
 pub fn box_suffix(host: &str) -> String {
     format!(" built inside {host}")
 }
 
-/// The task a box was BUILT INSIDE, or None: ticked, its line ending [`box_suffix`] - THE ONE RULE OF THE FORM, which the tick writes
-/// and the plan gate's scope reads as it reads a withdrawal (`shared::speckit::withdrawn_box`): nothing was decided in the task's own
-/// section. Anchored at the line's end, so a title that only says the words (`a task built inside T391 ...`) is none.
+// The task a box was BUILT INSIDE, or None: ticked, its line ending [`box_suffix`] - THE ONE RULE OF THE FORM, which the tick writes
+// and the plan gate's scope reads as it reads a withdrawal (`shared::speckit::withdrawn_box`): nothing was decided in the task's own
+// section. Anchored at the line's end, so a title that only says the words (`a task built inside T391 ...`) is none.
 #[must_use]
 pub fn built_inside_box(line: &str) -> Option<&str> {
     static END: LazyLock<Regex> =
@@ -83,23 +83,23 @@ pub fn built_inside_box(line: &str) -> Option<&str> {
     found.get(1).map(|m| m.as_str())
 }
 
-/// The task whose section names a task built inside it, and what its review says.
+// The task whose section names a task built inside it, and what its review says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Host {
-    /// The host task's id.
+    // The host task's id.
     pub task: String,
-    /// What the `Built here:` line says was built.
+    // What the `Built here:` line says was built.
     pub what: String,
-    /// Its section carries a current CLEAR verdict, read as the archive reads one ([`task_current`] or [`section_clear`]).
+    // Its section carries a current CLEAR verdict, read as the archive reads one ([`task_current`] or [`section_clear`]).
     pub clear: bool,
-    /// Its section stands in plan-done.md (archived at its tick), not plan.md.
+    // Its section stands in plan-done.md (archived at its tick), not plan.md.
     pub archived: bool,
 }
 
-/// The task whose section in `dir`'s plan.md - or plan-done.md, where its tick archived it before this task's - names `task` in a
-/// `Built here:` line; None where no section does. A task's own section naming itself is no host. The first found: plan.md's
-/// sections in id order, then plan-done.md's. Where none does, the task a hand-in carried under `make builder-done ALSO=` naming it
-/// ([`carried_by`], 477 T455), its `what` [`ALSO`], its verdict its own section's (not CLEAR where it has none).
+// The task whose section in `dir`'s plan.md - or plan-done.md, where its tick archived it before this task's - names `task` in a
+// `Built here:` line; None where no section does. A task's own section naming itself is no host. The first found: plan.md's
+// sections in id order, then plan-done.md's. Where none does, the task a hand-in carried under `make builder-done ALSO=` naming it
+// ([`carried_by`], 477 T455), its `what` [`ALSO`], its verdict its own section's (not CLEAR where it has none).
 #[must_use]
 pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
     let by_line = |host: &str, section: &str| {
@@ -122,7 +122,7 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
     }))
 }
 
-/// The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict.
+// The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict.
 fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Host> {
     let read = |name: &str| super::once::text(&dir.join(name));
     let plan_path = dir.join("plan.md");
@@ -162,11 +162,11 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
     None
 }
 
-/// THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=` (477 T455): the first task of the last `done` line of the pool's log
-/// (`l7r_shared::builder_queue::LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
-/// `<feature>:T<n>` - its own task of that feature. WHY: ALSO writes its `Built here:` line in the commit alone, and 477 T436's
-/// section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
-/// for their unfilled stubs, owed again at every promotion.
+// THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=` (477 T455): the first task of the last `done` line of the pool's log
+// (`l7r_shared::builder_queue::LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
+// `<feature>:T<n>` - its own task of that feature. WHY: ALSO writes its `Built here:` line in the commit alone, and 477 T436's
+// section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
+// for their unfilled stubs, owed again at every promotion.
 fn carried_by(dir: &Path, task: &str) -> Option<String> {
     let name = dir.file_name()?.to_string_lossy();
     let number = name.split('-').next()?;
@@ -193,10 +193,10 @@ fn carried_by(dir: &Path, task: &str) -> Option<String> {
         })
 }
 
-/// What `make decide` says of each `Built here:` line of `section`, the plan of `members`: (its span, why it does not stand). A line
-/// stands where it names an OPEN box of tasks.md whose plan section is its unfilled stub or none ([`without_stub`]) - or, the section
-/// decided again later, a box already ticked built inside one of `members` ([`built_inside_box`]). WHY judged here: the host's review
-/// is the only one the absorbed task's work gets, so the line must name a task whose landing would remove nothing anybody decided.
+// What `make decide` says of each `Built here:` line of `section`, the plan of `members`: (its span, why it does not stand). A line
+// stands where it names an OPEN box of tasks.md whose plan section is its unfilled stub or none ([`without_stub`]) - or, the section
+// decided again later, a box already ticked built inside one of `members` ([`built_inside_box`]). WHY judged here: the host's review
+// is the only one the absorbed task's work gets, so the line must name a task whose landing would remove nothing anybody decided.
 pub(super) fn decide_findings(
     spec_dir: &Path,
     section: &str,

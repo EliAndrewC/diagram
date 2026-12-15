@@ -1,5 +1,5 @@
-//! A filing's task id (moved out of `task_add.rs` whole by 484 T59, past the file bar): the next free id of a feature, and the
-//! reservation every tree of the clone shares, so two trees never hand out one id.
+// A filing's task id (moved out of `task_add.rs` whole by 484 T59, past the file bar): the next free id of a feature, and the
+// reservation every tree of the clone shares, so two trees never hand out one id.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -20,19 +20,19 @@ static ID: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-/// One more than the highest id of the feature's own tasks - its boxes and its plan's `## T<n>` sections - zero-padded as its ids are.
-/// Never an id a title or a section merely QUOTES (feature 405 T31, D3): 405's moved titles name "(385 T147)", and reading every
-/// `T<n>` gave its new tasks T148 on.
-///
-/// ONE WRITER ACROSS TREES (feature 451 T255; the parallel trials of 2026-11-25: builders in two worktrees each filed T247, then
-/// T248, renumbered by hand): the id is also past every id of the same four files on `main` and `origin/main` as last fetched
-/// (`git show <ref>:./<file>`, no fetch under the lock), and past every id [`RESERVED`] records for the feature - the file every
-/// worktree of the clone shares, written under the filing lock ([`super::lock`], already in the git common directory) before the box goes
-/// in ([`reserve`]). A filing withdrawn gives its id back ([`release`]), so the next filing takes it, as before.
-///
-/// STAGING AND DEVELOP TOO (477 T393): since 477 T355 `make file-staged` never moves the coordinator's tree to `staging`'s tip, so an id a
-/// builder filed and handed in onto `staging` - or one `develop` took - is in the tree only once its sync-in merges `develop`; a
-/// filing there took such an id and the next `make file-staged` stopped on it as taken. The id is past every id of [`REFS`].
+// One more than the highest id of the feature's own tasks - its boxes and its plan's `## T<n>` sections - zero-padded as its ids are.
+// Never an id a title or a section merely QUOTES (feature 405 T31, D3): 405's moved titles name "(385 T147)", and reading every
+// `T<n>` gave its new tasks T148 on.
+//
+// ONE WRITER ACROSS TREES (feature 451 T255; the parallel trials of 2026-11-25: builders in two worktrees each filed T247, then
+// T248, renumbered by hand): the id is also past every id of the same four files on `main` and `origin/main` as last fetched
+// (`git show <ref>:./<file>`, no fetch under the lock), and past every id [`RESERVED`] records for the feature - the file every
+// worktree of the clone shares, written under the filing lock ([`super::lock`], already in the git common directory) before the box goes
+// in ([`reserve`]). A filing withdrawn gives its id back ([`release`]), so the next filing takes it, as before.
+//
+// STAGING AND DEVELOP TOO (477 T393): since 477 T355 `make file-staged` never moves the coordinator's tree to `staging`'s tip, so an id a
+// builder filed and handed in onto `staging` - or one `develop` took - is in the tree only once its sync-in merges `develop`; a
+// filing there took such an id and the next `make file-staged` stopped on it as taken. The id is past every id of [`REFS`].
 pub(super) fn next_id(d: &Path) -> Result<String, String> {
     let mut text = String::new();
     for name in FILES {
@@ -99,9 +99,9 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
     Ok(format!("T{:0width$}", top + 1))
 }
 
-/// The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched (451 T255), and the lane's
-/// `staging` and `develop` (477 T393), each read where the clone has it.
-/// PROCESS: NONE - the refs a filed id can already stand on (the lane's branches, `docs/process/worktrees.md`), no decision's choice.
+// The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched (451 T255), and the lane's
+// `staging` and `develop` (477 T393), each read where the clone has it.
+// PROCESS: NONE - the refs a filed id can already stand on (the lane's branches, `docs/process/worktrees.md`), no decision's choice.
 const REFS: [&str; 4] = [
     "main",
     "origin/main",
@@ -109,7 +109,7 @@ const REFS: [&str; 4] = [
     "refs/heads/develop",
 ];
 
-/// The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.
+// The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.
 const FILES: [&str; 4] = [
     "tasks.md",
     l7r_shared::speckit::tasks::DONE,
@@ -117,18 +117,18 @@ const FILES: [&str; 4] = [
     "plan-done.md",
 ];
 
-/// The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
-/// [`release`] under the lock. A tree git does not know has no other worktree to clash with, and keeps none.
+// The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
+// [`release`] under the lock. A tree git does not know has no other worktree to clash with, and keeps none.
 pub(super) const RESERVED: &str = "task-ids.txt";
 
-/// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
-/// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
-/// cannot answer for among them.
+// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
+// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
+// cannot answer for among them.
 fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
     common_dir(d).map(|c| c.join(RESERVED))
 }
 
-/// The ids [`RESERVED`] holds for `d`'s feature, as numbers with their lines; none where it cannot be read.
+// The ids [`RESERVED`] holds for `d`'s feature, as numbers with their lines; none where it cannot be read.
 fn reserved(d: &Path) -> Vec<(u128, String)> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     reserved_path(d)
@@ -143,7 +143,7 @@ fn reserved(d: &Path) -> Vec<(u128, String)> {
         .collect()
 }
 
-/// `tid` recorded as handed out for `d`'s feature, under the filing lock.
+// `tid` recorded as handed out for `d`'s feature, under the filing lock.
 pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {
     use std::io::Write as _;
     let Some(path) = reserved_path(d) else {
@@ -158,7 +158,7 @@ pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// `tid` given back: a withdrawn filing's id is the next filing's again. A file that cannot be rewritten leaves a gap, never a clash.
+// `tid` given back: a withdrawn filing's id is the next filing's again. A file that cannot be rewritten leaves a gap, never a clash.
 pub(super) fn release(d: &Path, tid: &str) {
     let Some(path) = reserved_path(d) else {
         return;

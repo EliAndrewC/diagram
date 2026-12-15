@@ -1,41 +1,41 @@
-//! A GATE RED ONLY IN `hooks-test` HAS ITS FAILED SUITES RUN AGAIN, ONCE AND ALONE (feature 461 T125; the round arbiter's tooling fix
-//! on `ask:lane-T82-T94`, 2026-11-28), before the red is placed or anything ejected. WHY: batch 461-10's attempt 2 was red in one
-//! case of 119, `l7r-guard.sh`'s load-timed `slow: one build tried` (got [0]), which had failed the same way twice that day on trees
-//! without the batch's change (14:10:51Z, 15:07:41Z); the lane ejected 461 T82/T94 for it - a gate, a second pin and an arbiter's
-//! round for a test with a wall-clock wait. No list of known-flaky suites (the arbiter's words): a suite is flaky here only by going
-//! green alone, on this tree, now.
-//!
-//! WHEN ([`alone`]): the attempt's gate was red in `hooks-test` and nothing else, and the attempt's units name a suite (`hooks <guard
-//! file>`). "Nothing else" is read from `make done`'s own words ([`only_hooks`]): its `GATE FAILED:` line naming that one phase (a
-//! red `static`, `format` or `seeds` writes no unit, so the units alone could not say "only"), or, with no such line, its stale-stamp
-//! path (`make done: ...but the hooks stamp is stale ... running make hooks-test first`), which runs the suites over a gate already
-//! verified and so is red in them alone.
-//!
-//! HOW: `make hooks-test` in the lane's tree, under the lock the batch already holds, its output `attempts/<batch>-<n>-hooks.log`,
-//! its `SPECIFY_FEATURE` the set's filing feature's as the landing's was (a set of several features, 461 T101: the first).
-//! The hooks runner's own selection runs the failed suites alone: every suite that went green in the gate is stamped at its content
-//! key and skipped, and no other phase of the gate runs beside them.
-//!
-//! - GREEN: one `flaky` line - `n`, `suites`, `logs` (each suite's kept log, as the gate's `HOOK TESTS FAILED` line names it),
-//!   `rerun` (this run's file), `tree` (the content run: the lane's tree's `HEAD^{tree}`), `again` true - and THE SAME SET RUNS
-//!   AGAIN, WHOLE, as its next attempt, as a set does after its first failed push; nothing is placed, halved, ejected or pinned.
-//!   WHY the whole attempt and not a push on the first's record: the push rests on the landing's own green `make done` and its
-//!   stamp, which that attempt's red gate did not write, and nothing here writes a gate's record by hand - so no other red can ride
-//!   through. The second gate reuses each crate's last green result and the hooks stamp the re-run just wrote (both keyed by
-//!   content, which the re-carry does not move): batch 462-11's second run over its same one change took 2.0 minutes after a first
-//!   of 9.0 (`lane.jsonl`, 2026-11-28; one observation, a guide, no bar).
-//! - RED, some suite green alone: those are filed (`again` false) and the red is read again from the re-run's output - its units
-//!   and its verdict the suites still red - so a suite that passed alone ejects no change; then FR-004 as before.
-//! - RED otherwise (every suite red again, a re-run naming no suite, one that could not run or be written): the red goes on as it
-//!   was, FR-004's.
-//!
-//! EVERY SUCH RED HAS ITS ONE RE-RUN, AND THE LOOP ENDS BY CONTENT: a set runs again for a flaky suite once on one content of the
-//! tree. The suites that passed alone are stamped at that content, so the gate run again over it skips them and cannot be red in
-//! them; were it red in `hooks-test` all the same, on the tree a `flaky` line of the batch already names (`tree`, read from the log
-//! so a resumed batch counts its earlier one), the red is read as a red, with no re-run. A later hooks-only red of the batch on
-//! other content - a halving's half, the rest after an ejection, the set carried onto a moved `origin/main` - has its own re-run.
-//! This is D6 step 5's "no retry of a flake" set aside for this one red by the arbiter's ruling: `halve::LANE_RETRY` stays 0, and
-//! every other red is read red at once.
+// A GATE RED ONLY IN `hooks-test` HAS ITS FAILED SUITES RUN AGAIN, ONCE AND ALONE (feature 461 T125; the round arbiter's tooling fix
+// on `ask:lane-T82-T94`, 2026-11-28), before the red is placed or anything ejected. WHY: batch 461-10's attempt 2 was red in one
+// case of 119, `l7r-guard.sh`'s load-timed `slow: one build tried` (got [0]), which had failed the same way twice that day on trees
+// without the batch's change (14:10:51Z, 15:07:41Z); the lane ejected 461 T82/T94 for it - a gate, a second pin and an arbiter's
+// round for a test with a wall-clock wait. No list of known-flaky suites (the arbiter's words): a suite is flaky here only by going
+// green alone, on this tree, now.
+//
+// WHEN ([`alone`]): the attempt's gate was red in `hooks-test` and nothing else, and the attempt's units name a suite (`hooks <guard
+// file>`). "Nothing else" is read from `make done`'s own words ([`only_hooks`]): its `GATE FAILED:` line naming that one phase (a
+// red `static`, `format` or `seeds` writes no unit, so the units alone could not say "only"), or, with no such line, its stale-stamp
+// path (`make done: ...but the hooks stamp is stale ... running make hooks-test first`), which runs the suites over a gate already
+// verified and so is red in them alone.
+//
+// HOW: `make hooks-test` in the lane's tree, under the lock the batch already holds, its output `attempts/<batch>-<n>-hooks.log`,
+// its `SPECIFY_FEATURE` the set's filing feature's as the landing's was (a set of several features, 461 T101: the first).
+// The hooks runner's own selection runs the failed suites alone: every suite that went green in the gate is stamped at its content
+// key and skipped, and no other phase of the gate runs beside them.
+//
+// - GREEN: one `flaky` line - `n`, `suites`, `logs` (each suite's kept log, as the gate's `HOOK TESTS FAILED` line names it),
+//   `rerun` (this run's file), `tree` (the content run: the lane's tree's `HEAD^{tree}`), `again` true - and THE SAME SET RUNS
+//   AGAIN, WHOLE, as its next attempt, as a set does after its first failed push; nothing is placed, halved, ejected or pinned.
+//   WHY the whole attempt and not a push on the first's record: the push rests on the landing's own green `make done` and its
+//   stamp, which that attempt's red gate did not write, and nothing here writes a gate's record by hand - so no other red can ride
+//   through. The second gate reuses each crate's last green result and the hooks stamp the re-run just wrote (both keyed by
+//   content, which the re-carry does not move): batch 462-11's second run over its same one change took 2.0 minutes after a first
+//   of 9.0 (`lane.jsonl`, 2026-11-28; one observation, a guide, no bar).
+// - RED, some suite green alone: those are filed (`again` false) and the red is read again from the re-run's output - its units
+//   and its verdict the suites still red - so a suite that passed alone ejects no change; then FR-004 as before.
+// - RED otherwise (every suite red again, a re-run naming no suite, one that could not run or be written): the red goes on as it
+//   was, FR-004's.
+//
+// EVERY SUCH RED HAS ITS ONE RE-RUN, AND THE LOOP ENDS BY CONTENT: a set runs again for a flaky suite once on one content of the
+// tree. The suites that passed alone are stamped at that content, so the gate run again over it skips them and cannot be red in
+// them; were it red in `hooks-test` all the same, on the tree a `flaky` line of the batch already names (`tree`, read from the log
+// so a resumed batch counts its earlier one), the red is read as a red, with no re-run. A later hooks-only red of the batch on
+// other content - a halving's half, the rest after an ejection, the set carried onto a moved `origin/main` - has its own re-run.
+// This is D6 step 5's "no retry of a flake" set aside for this one red by the arbiter's ruling: `halve::LANE_RETRY` stays 0, and
+// every other red is read red at once.
 
 use std::path::Path;
 use std::process::Stdio;
@@ -46,20 +46,20 @@ use super::{change_of, features, git, in_tree, spec_of, HandIn, Lane, Redden, Ru
 use crate::attribute::{self, Change};
 use crate::log;
 
-/// `make done`'s line for a red gate, its red phases after it (the Makefile's `done` recipe).
+// `make done`'s line for a red gate, its red phases after it (the Makefile's `done` recipe).
 const GATE: &str = "GATE FAILED:";
-/// The one phase a re-run answers.
+// The one phase a re-run answers.
 const PHASE: &str = "hooks-test";
-/// A red suite's unit (`crate::attribute`: `hooks <guard file>`).
+// A red suite's unit (`crate::attribute`: `hooks <guard file>`).
 const UNIT: &str = "hooks ";
-/// `make hooks-test`'s line for a red job, and its kept log's clause (the Makefile's `hooks-test` recipe; `hookrun.sh`, 451 T414).
+// `make hooks-test`'s line for a red job, and its kept log's clause (the Makefile's `hooks-test` recipe; `hookrun.sh`, 451 T414).
 const FAILED: &str = "HOOK TESTS FAILED: ";
 const KEPT: &str = "(whole log kept: ";
-/// `make done`'s line where it runs the suites over a gate already verified (the Makefile's `done` recipe), red in them alone.
+// `make done`'s line where it runs the suites over a gate already verified (the Makefile's `done` recipe), red in them alone.
 const STALE: &str = "the hooks stamp is stale";
 
-/// Whether `output`'s gate was red in `hooks-test` and nothing else: its last [`GATE`] line names that phase alone, or it has none
-/// and took the stale-stamp path ([`STALE`]).
+// Whether `output`'s gate was red in `hooks-test` and nothing else: its last [`GATE`] line names that phase alone, or it has none
+// and took the stale-stamp path ([`STALE`]).
 fn only_hooks(output: &str) -> bool {
     output
         .lines()
@@ -69,7 +69,7 @@ fn only_hooks(output: &str) -> bool {
         .unwrap_or_else(|| output.contains(STALE))
 }
 
-/// The kept logs `output` names for the jobs of `suites` (a suite's own job, or its shards `<suite>.<k>`).
+// The kept logs `output` names for the jobs of `suites` (a suite's own job, or its shards `<suite>.<k>`).
 fn kept(output: &str, suites: &[String]) -> Vec<String> {
     output
         .lines()
@@ -88,12 +88,12 @@ fn kept(output: &str, suites: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// A red attempt of batch `id`, from `run_batch`'s one call: its suites run again alone ([`alone`]), then, unless the set runs
-/// again, the red handed on to `b` as before (`Run::red`: placed, halved or ejected).
-///
-/// # Errors
-///
-/// [`alone`]'s, or the ejection's own.
+// A red attempt of batch `id`, from `run_batch`'s one call: its suites run again alone ([`alone`]), then, unless the set runs
+// again, the red handed on to `b` as before (`Run::red`: placed, halved or ejected).
+//
+// # Errors
+//
+// [`alone`]'s, or the ejection's own.
 pub(super) fn red(
     l: &Lane,
     id: &str,
@@ -116,12 +116,12 @@ pub(super) fn red(
     b.red(l, id, tree, todo, out)
 }
 
-/// The red attempt `out` of `todo` in `tree` (the module's doc): true where its failed suites went green alone and the set runs
-/// again, its `flaky` line written; false where the red goes on, `out` narrowed to the suites still red where some went green.
-///
-/// # Errors
-///
-/// A `flaky` line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
+// The red attempt `out` of `todo` in `tree` (the module's doc): true where its failed suites went green alone and the set runs
+// again, its `flaky` line written; false where the red goes on, `out` narrowed to the suites still red where some went green.
+//
+// # Errors
+//
+// A `flaky` line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
 pub(super) fn alone(
     l: &Lane,
     id: &str,

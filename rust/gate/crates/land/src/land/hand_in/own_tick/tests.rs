@@ -46,7 +46,7 @@ fn a_task_named_twice_is_ticked_once() {
     );
 }
 
-/// A feature number naming two spec directories is refused, its box not to be told; one naming none is said and not ticked.
+// A feature number naming two spec directories is refused, its box not to be told; one naming none is said and not ticked.
 #[test]
 fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     let dir = l7r_shared::tempdir::TempDir::new("own-tick-dirs");
@@ -61,8 +61,8 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     assert_eq!(said, "hand-in: no specs/9003* directory - T01 not ticked\n");
 }
 
-/// 486 T15: where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing
-/// ticked; where they leave a box open, no report is asked.
+// 486 T15: where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing
+// ticked; where they leave a box open, no report is asked.
 #[test]
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     let dir = l7r_shared::tempdir::TempDir::new("own-tick-report");
@@ -77,7 +77,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
         .contains("- [ ] T01 one"));
 }
 
-/// A tick the task's own refusal stops refuses them with its words; its feature left open, no report is asked.
+// A tick the task's own refusal stops refuses them with its words; its feature left open, no report is asked.
 #[test]
 fn a_tick_refused_refuses_them_with_its_words() {
     let dir = l7r_shared::tempdir::TempDir::new("own-tick-refused");

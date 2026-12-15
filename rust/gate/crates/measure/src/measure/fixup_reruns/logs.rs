@@ -1,10 +1,10 @@
-//! What `measure fixup-reruns` reads of one attempt's log (468 T251, 468 T223's method): the hooks-test lines - the suites kept
-//! across a fix-up, the green and unchanged counts, the `ran` line's shards and the red suites - the rust-checks lines a check at a
-//! time, and the cover step's seconds. A log's terminal color codes are taken out first: the gate's headings carry them.
+// What `measure fixup-reruns` reads of one attempt's log (468 T251, 468 T223's method): the hooks-test lines - the suites kept
+// across a fix-up, the green and unchanged counts, the `ran` line's shards and the red suites - the rust-checks lines a check at a
+// time, and the cover step's seconds. A log's terminal color codes are taken out first: the gate's headings carry them.
 
 use std::collections::BTreeSet;
 
-/// A log's text with its terminal color codes (`ESC [ ... <letter>`) taken out.
+// A log's text with its terminal color codes (`ESC [ ... <letter>`) taken out.
 #[must_use]
 pub fn plain(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -24,7 +24,7 @@ pub fn plain(text: &str) -> String {
     out
 }
 
-/// Shards summed: how many, their seconds added up (a load measure - the shards run side by side) and the longest one's.
+// Shards summed: how many, their seconds added up (a load measure - the shards run side by side) and the longest one's.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Spent {
     pub shards: usize,
@@ -33,7 +33,7 @@ pub struct Spent {
 }
 
 impl Spent {
-    /// The shards given, summed.
+    // The shards given, summed.
     pub fn of<'a>(seconds: impl IntoIterator<Item = &'a f64>) -> Self {
         seconds.into_iter().fold(Self::default(), |s, &t| Self {
             shards: s.shards + 1,
@@ -43,7 +43,7 @@ impl Spent {
     }
 }
 
-/// The `hooks-test: ran` line's shards, each name (`<suite>` or `<suite>.<n>`) with its seconds.
+// The `hooks-test: ran` line's shards, each name (`<suite>` or `<suite>.<n>`) with its seconds.
 #[must_use]
 pub fn shards(log: &str) -> Vec<(String, f64)> {
     log.lines()
@@ -56,7 +56,7 @@ pub fn shards(log: &str) -> Vec<(String, f64)> {
         .collect()
 }
 
-/// The suite a shard belongs to: `l7r-gate.sh.3` is `l7r-gate.sh`'s third shard, `entry-gate.sh` a suite run whole.
+// The suite a shard belongs to: `l7r-gate.sh.3` is `l7r-gate.sh`'s third shard, `entry-gate.sh` a suite run whole.
 #[must_use]
 pub fn suite_of(shard: &str) -> &str {
     match shard.rsplit_once('.') {
@@ -65,7 +65,7 @@ pub fn suite_of(shard: &str) -> &str {
     }
 }
 
-/// The shards of `ran` whose suite is one of `suites`, summed: the kept suites priced at the red attempt.
+// The shards of `ran` whose suite is one of `suites`, summed: the kept suites priced at the red attempt.
 #[must_use]
 pub fn priced(ran: &[(String, f64)], suites: &BTreeSet<String>) -> Spent {
     Spent::of(
@@ -75,28 +75,28 @@ pub fn priced(ran: &[(String, f64)], suites: &BTreeSet<String>) -> Spent {
     )
 }
 
-/// One attempt's hooks-test lines.
+// One attempt's hooks-test lines.
 #[derive(Debug, Default)]
 pub struct Hooks {
-    /// The suites kept across a fix-up, not run (`hooks-test: <suite> kept across fix-up ...`).
+    // The suites kept across a fix-up, not run (`hooks-test: <suite> kept across fix-up ...`).
     pub kept: BTreeSet<String>,
-    /// The summary's green and unchanged counts, None where the run printed none (a red run stops before it).
+    // The summary's green and unchanged counts, None where the run printed none (a red run stops before it).
     pub counts: Option<(usize, usize)>,
-    /// The red suites (`hooks-test FAILED: <suite> ...`).
+    // The red suites (`hooks-test FAILED: <suite> ...`).
     pub failed: BTreeSet<String>,
-    /// The `ran` line's shards, summed.
+    // The `ran` line's shards, summed.
     pub ran: Spent,
 }
 
 impl Hooks {
-    /// The suites run: the green ones and the red.
+    // The suites run: the green ones and the red.
     #[must_use]
     pub fn run(&self) -> Option<usize> {
         self.counts.map(|(green, _)| green + self.failed.len())
     }
 }
 
-/// The hooks-test lines of `log` (already [`plain`]).
+// The hooks-test lines of `log` (already [`plain`]).
 #[must_use]
 pub fn hooks(log: &str) -> Hooks {
     let mut out = Hooks {
@@ -119,13 +119,13 @@ pub fn hooks(log: &str) -> Hooks {
     out
 }
 
-/// One crate check's lines in an attempt (`format`, `lint`, `cover`, ...).
+// One crate check's lines in an attempt (`format`, `lint`, `cover`, ...).
 #[derive(Debug, Default)]
 pub struct Check {
     pub name: String,
-    /// The crates it named as run: `<check> on <crate>:`, `<check> report <crate>`, `<check> FAILED on <crate>`.
+    // The crates it named as run: `<check> on <crate>:`, `<check> report <crate>`, `<check> FAILED on <crate>`.
     pub named: BTreeSet<String>,
-    /// The largest `<check> clean on <N> crate(s)`: every crate it stood green over, the unchanged and kept among them.
+    // The largest `<check> clean on <N> crate(s)`: every crate it stood green over, the unchanged and kept among them.
     pub clean: usize,
     pub unchanged: BTreeSet<String>,
     pub kept: BTreeSet<String>,
@@ -133,8 +133,8 @@ pub struct Check {
 }
 
 impl Check {
-    /// The crates it ran: those it stood clean over less those that stood unchanged or kept, or those it named as run, whichever is
-    /// more (a red check prints no clean line).
+    // The crates it ran: those it stood clean over less those that stood unchanged or kept, or those it named as run, whichever is
+    // more (a red check prints no clean line).
     #[must_use]
     pub fn run(&self) -> usize {
         let stood = self.unchanged.union(&self.kept).count();
@@ -142,12 +142,12 @@ impl Check {
     }
 }
 
-/// The text up to `end`, or all of it.
+// The text up to `end`, or all of it.
 fn upto<'a>(text: &'a str, end: &str) -> &'a str {
     text.split_once(end).map_or(text, |(head, _)| head)
 }
 
-/// The rust-checks lines of `log` (already [`plain`]), a check each, in the order each first appears.
+// The rust-checks lines of `log` (already [`plain`]), a check each, in the order each first appears.
 #[must_use]
 pub fn checks(log: &str) -> Vec<Check> {
     let mut out: Vec<Check> = Vec::new();
@@ -184,7 +184,7 @@ pub fn checks(log: &str) -> Vec<Check> {
     out
 }
 
-/// What one rust-checks line says of a check, past its name.
+// What one rust-checks line says of a check, past its name.
 enum Said {
     Unchanged(String),
     Kept(String),
@@ -193,7 +193,7 @@ enum Said {
     Clean(usize),
 }
 
-/// The line's tail (past `rust-checks: <check> `) read, None where it says none of these.
+// The line's tail (past `rust-checks: <check> `) read, None where it says none of these.
 fn said(tail: &str) -> Option<Said> {
     let crate_of = |r: &str, end: &str| upto(r, end).to_owned();
     if let Some(r) = tail.strip_prefix("unchanged on ") {
@@ -212,7 +212,7 @@ fn said(tail: &str) -> Option<Said> {
     }
 }
 
-/// The check named `name` in `out`, added at the end where it is not there yet.
+// The check named `name` in `out`, added at the end where it is not there yet.
 fn entry<'a>(out: &'a mut Vec<Check>, name: &str) -> &'a mut Check {
     let at = out.iter().position(|c| c.name == name).unwrap_or_else(|| {
         out.push(Check {
@@ -224,7 +224,7 @@ fn entry<'a>(out: &'a mut Vec<Check>, name: &str) -> &'a mut Check {
     &mut out[at]
 }
 
-/// The cover step's seconds: its builds added up, its tests and reports, and the step whole.
+// The cover step's seconds: its builds added up, its tests and reports, and the step whole.
 #[derive(Debug, Default, PartialEq)]
 pub struct Cover {
     pub build: Option<f64>,
@@ -232,12 +232,12 @@ pub struct Cover {
     pub whole: Option<f64>,
 }
 
-/// The seconds a line ends with (`... 139.3 s`).
+// The seconds a line ends with (`... 139.3 s`).
 fn secs_at_end(line: &str) -> Option<f64> {
     line.strip_suffix(" s")?.rsplit(' ').next()?.parse().ok()
 }
 
-/// The cover step's seconds in `log` (already [`plain`]).
+// The cover step's seconds in `log` (already [`plain`]).
 #[must_use]
 pub fn cover(log: &str) -> Cover {
     let mut out = Cover::default();

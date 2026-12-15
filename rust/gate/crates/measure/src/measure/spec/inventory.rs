@@ -1,10 +1,10 @@
-//! Feature 242's work list and feature 238's shares, derived from feature 238's four reader reports (feature 449 T139, from
-//! `specs/242-cite-the-unfootnoted-assertions/measure/inventory_census.py` and `specs/238-unfootnoted-assertions-researched/measure/inventory_shares.py`,
-//! `ask:449-phase3-remainder` Q4).
-//!
-//! One parser serves both, as the Python's 238 script loaded 242's by path rather than copy it: it is the one that reproduces all four
-//! reports' own stated totals (171 / 203 / 153 / 168 = 695), which is what makes its marker split trustworthy at all. Where it disagrees
-//! with the readers' own stated marker counts the disagreement is reported, and the wider bound is the one to plan with.
+// Feature 242's work list and feature 238's shares, derived from feature 238's four reader reports (feature 449 T139, from
+// `specs/242-cite-the-unfootnoted-assertions/measure/inventory_census.py` and `specs/238-unfootnoted-assertions-researched/measure/inventory_shares.py`,
+// `ask:449-phase3-remainder` Q4).
+//
+// One parser serves both, as the Python's 238 script loaded 242's by path rather than copy it: it is the one that reproduces all four
+// reports' own stated totals (171 / 203 / 153 / 168 = 695), which is what makes its marker split trustworthy at all. Where it disagrees
+// with the readers' own stated marker counts the disagreement is reported, and the wider bound is the one to plan with.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -25,8 +25,8 @@ const REPORTS: &str = "specs/238-unfootnoted-assertions-researched/reader-report
 const RECORD_242: &str = "specs/242-cite-the-unfootnoted-assertions/measurements.json";
 const RECORD_238: &str = "specs/238-unfootnoted-assertions-researched/measurements.json";
 
-/// What the four readers themselves stated, from feature 238's T02-T05 verify lines. The parser is only believable if it reproduces
-/// these, so they are asserted rather than trusted.
+// What the four readers themselves stated, from feature 238's T02-T05 verify lines. The parser is only believable if it reproduces
+// these, so they are asserted rather than trusted.
 const STATED_ITEMS: [(&str, usize); 4] = [
     ("religion-vegetation-and-urban-features.md", 171),
     ("the-city-pages.md", 203),
@@ -35,9 +35,9 @@ const STATED_ITEMS: [(&str, usize); 4] = [
 ];
 const STATED_MARKED: usize = 34 + 59 + 51 + 67;
 
-/// Closed by feature 238 in a class OTHER than the marker conversion (its research.md R7 items 2, 3, 5 and 6), so absent from the
-/// successor's list though the items carry no marker. R7 item 4, the twelve defects, is deliberately not here: those were found in the
-/// second reading, of material that already carried a footnote, so the two populations are disjoint by construction.
+// Closed by feature 238 in a class OTHER than the marker conversion (its research.md R7 items 2, 3, 5 and 6), so absent from the
+// successor's list though the items carry no marker. R7 item 4, the twelve defects, is deliberately not here: those were found in the
+// second reading, of material that already carried a footnote, so the two populations are disjoint by construction.
 const CLOSED_BARE: [(&str, usize); 5] = [
     ("roster-hidden on urban-features", 9),
     ("roster-hidden on buildings", 5),
@@ -46,11 +46,11 @@ const CLOSED_BARE: [(&str, usize); 5] = [
     ("the caravan inn (one bare item, homesteads report 148)", 1),
 ];
 
-/// The readers hedged some items with a compound label; those are their own tiers, since rounding a deliberate hedge in either direction
-/// invents a judgment the reader declined to make.
+// The readers hedged some items with a compound label; those are their own tiers, since rounding a deliberate hedge in either direction
+// invents a judgment the reader declined to make.
 const TIERS: [&str; 5] = ["HIGH", "MEDIUM-HIGH", "MEDIUM", "LOW-MEDIUM", "LOW"];
 
-/// urban-features is the single heaviest page; its item count is stated in the reader's own report (238's shares).
+// urban-features is the single heaviest page; its item count is stated in the reader's own report (238's shares).
 const URBAN: usize = 103;
 
 static SPLIT: LazyLock<Regex> = LazyLock::new(|| re(r"\n(?=\*\*[A-Z]{1,3}\d+[.*])"));
@@ -69,7 +69,7 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// One block per inventory item. Two shapes: a bold label, or a numbered list.
+// One block per inventory item. Two shapes: a bold label, or a numbered list.
 fn items(text: &str) -> Vec<String> {
     let (mut parts, mut last) = (Vec::new(), 0);
     for m in SPLIT.find_iter(text).map_while(Result::ok) {
@@ -103,7 +103,7 @@ fn items(text: &str) -> Vec<String> {
     out.into_iter().filter(|b| hit(&CONFIDENT, b)).collect()
 }
 
-/// The research page an item belongs to: the nearest `# ` heading above it that names an `.html`.
+// The research page an item belongs to: the nearest `# ` heading above it that names an `.html`.
 fn page_of(text: &str) -> String {
     PAGE.captures_iter(text)
         .map_while(Result::ok)
@@ -119,7 +119,7 @@ fn page_of(text: &str) -> String {
         .unwrap_or_default()
 }
 
-/// A block's tier: "HIGH-MEDIUM" named once as "MEDIUM-HIGH"; an unrecognized compound returned as it is, for the census to refuse.
+// A block's tier: "HIGH-MEDIUM" named once as "MEDIUM-HIGH"; an unrecognized compound returned as it is, for the census to refuse.
 fn confidence(block: &str) -> String {
     let Some(c) = TIER.captures(block).ok().flatten() else {
         return "unlabeled".to_owned();
@@ -137,7 +137,7 @@ fn confidence(block: &str) -> String {
     }
 }
 
-/// Did the assertion carry an inline unsourced-class marker in the prose the reader quoted?
+// Did the assertion carry an inline unsourced-class marker in the prose the reader quoted?
 fn carries_marker(block: &str) -> bool {
     let low = block.to_lowercase();
     if hit(&NO_MARKER, &low) || hit(&MARKER_NONE, &low) {
@@ -149,7 +149,7 @@ fn carries_marker(block: &str) -> bool {
         || low.contains("they are a guess")
 }
 
-/// `sorted(REPORTS.glob("*.md"))`, each with its text.
+// `sorted(REPORTS.glob("*.md"))`, each with its text.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "`glob(\"*.md\")` is case-sensitive and matches a file named `.md`, which `Path::extension` would not"
@@ -176,7 +176,7 @@ fn reports(root: &Path) -> Result<Vec<(String, String)>, Raised> {
         .collect()
 }
 
-/// A tally in first-seen order, as a `Counter` keeps it.
+// A tally in first-seen order, as a `Counter` keeps it.
 #[derive(Default)]
 struct Tally(Vec<(String, usize)>);
 
@@ -212,7 +212,7 @@ fn share(n: usize, total: usize) -> Result<f64, Raised> {
     Ok(py_round((100 * n) as f64 / total as f64, 1))
 }
 
-/// `--per-page`: bare items per research page, the shape feature 242's task file is written from.
+// `--per-page`: bare items per research page, the shape feature 242's task file is written from.
 fn per_page(root: &Path, out: &mut String) -> Ran {
     let mut pages = Tally::default();
     for (_, text) in reports(root)? {
@@ -240,7 +240,7 @@ fn entry(cmd: &str, note: &str, unit: &str, value: impl Into<Value>) -> Value {
     json!({"command": cmd, "note": note, "taken": "2026-09-13", "unit": unit, "value": value.into()})
 }
 
-/// `l7r-gate measure spec 242 inventory-census [--record | --per-page]`.
+// `l7r-gate measure spec 242 inventory-census [--record | --per-page]`.
 pub(super) fn census(args: &[String], root: &Path, out: &mut String) -> Ran {
     if args.iter().any(|a| a == "--per-page") {
         return per_page(root, out);
@@ -345,7 +345,7 @@ pub(super) fn census(args: &[String], root: &Path, out: &mut String) -> Ran {
     summary(&counted, args, root, out)
 }
 
-/// What the census counted, for its closing lines and its figures.
+// What the census counted, for its closing lines and its figures.
 struct Counted {
     total: usize,
     marked: usize,
@@ -358,7 +358,7 @@ struct Counted {
     hedged_and_closed: usize,
 }
 
-/// The census's work list, its tiers and hedges, and under `--record` its twelve figures.
+// The census's work list, its tiers and hedges, and under `--record` its twelve figures.
 fn summary(c: &Counted, args: &[String], root: &Path, out: &mut String) -> Ran {
     let Counted {
         total,
@@ -410,13 +410,13 @@ fn summary(c: &Counted, args: &[String], root: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-/// A count as Python's int, which goes below zero where a difference does (the readers' stated marker total is not asserted).
+// A count as Python's int, which goes below zero where a difference does (the readers' stated marker total is not asserted).
 fn signed(n: usize) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
 
-/// `l7r-gate measure spec 238 inventory-shares [--record]`: the shares feature 238's research record states, derived, since R3b stated
-/// them by hand and three of the four were wrong.
+// `l7r-gate measure spec 238 inventory-shares [--record]`: the shares feature 238's research record states, derived, since R3b stated
+// them by hand and three of the four were wrong.
 pub(super) fn shares(args: &[String], root: &Path, out: &mut String) -> Ran {
     let mut tiers = Tally::default();
     let (mut total, mut bare) = (0, 0);

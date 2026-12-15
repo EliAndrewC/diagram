@@ -1,15 +1,15 @@
-//! THE PROCEDURE TAG (485 T02, plan D1; `l7r_shared::procedure`): `PROCEDURE=<name>` (`TASK_PROCEDURE`) written on the line as
-//! `[procedure: <name>]` after its leading tags, its kind tag among them - the procedure the task's builder runs in place of the
-//! default (`make builder-brief`, 485 T03). A name with a procedure file is accepted, as is one of US3's kinds with none yet (its task
-//! runs the default); a name with neither, or one given beside a title carrying its own tag, refused with nothing written. A title's
-//! own tag is held to the same names.
-//!
-//! A CONVERSION'S IDENT AT FILING (485 T17): a line running `process-decision-conversion` is held to its opening check's ident rule
-//! (`builder_brief::procedure::backticked`, the brief's own reading) when it is filed, not first at its brief - 483 T59's brief was
-//! refused for naming its ident bare (2026-12-13, "names 0 idents in backticks"). One ident in backticks with its `docs/process/<IDENT>/`
-//! directory is written as given; none in backticks and one bare word that is an ident with that directory is put in backticks, said on
-//! stderr (outside code spans alone, whose text is a command's); anything else refused with nothing written, what it needs said. The
-//! rest of the opening check (the queue entry's `files=`) is the brief's; the entry it reads is written at filing by [`queued`] (485 T18).
+// THE PROCEDURE TAG (485 T02, plan D1; `l7r_shared::procedure`): `PROCEDURE=<name>` (`TASK_PROCEDURE`) written on the line as
+// `[procedure: <name>]` after its leading tags, its kind tag among them - the procedure the task's builder runs in place of the
+// default (`make builder-brief`, 485 T03). A name with a procedure file is accepted, as is one of US3's kinds with none yet (its task
+// runs the default); a name with neither, or one given beside a title carrying its own tag, refused with nothing written. A title's
+// own tag is held to the same names.
+//
+// A CONVERSION'S IDENT AT FILING (485 T17): a line running `process-decision-conversion` is held to its opening check's ident rule
+// (`builder_brief::procedure::backticked`, the brief's own reading) when it is filed, not first at its brief - 483 T59's brief was
+// refused for naming its ident bare (2026-12-13, "names 0 idents in backticks"). One ident in backticks with its `docs/process/<IDENT>/`
+// directory is written as given; none in backticks and one bare word that is an ident with that directory is put in backticks, said on
+// stderr (outside code spans alone, whose text is a command's); anything else refused with nothing written, what it needs said. The
+// rest of the opening check (the queue entry's `files=`) is the brief's; the entry it reads is written at filing by [`queued`] (485 T18).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -21,7 +21,7 @@ use crate::builder_brief::procedure::{backticked, cites, ident, CONVERSION};
 use crate::tick::Env;
 use crate::{reply, Reply};
 
-/// The refusal, nothing written, `why` said.
+// The refusal, nothing written, `why` said.
 fn refusal(why: &str) -> Reply {
     reply(
         String::new(),
@@ -30,7 +30,7 @@ fn refusal(why: &str) -> Reply {
     )
 }
 
-/// `title` with its procedure tag, the names read under the tree `root`, and the note a conversion's wrapped ident says on stderr.
+// `title` with its procedure tag, the names read under the tree `root`, and the note a conversion's wrapped ident says on stderr.
 pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, String), Reply> {
     let given = env("TASK_PROCEDURE")
         .map(|w| strip(&w).to_owned())
@@ -61,8 +61,8 @@ pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, Str
     }
 }
 
-/// A conversion's `line` naming its one ident in backticks, a bare one with its directory put in them (and the note saying so), or
-/// what the line lacks.
+// A conversion's `line` naming its one ident in backticks, a bare one with its directory put in them (and the note saying so), or
+// what the line lacks.
 fn idented(line: &str, root: &Path) -> Result<(String, String), String> {
     let dir = |id: &str| root.join("docs/process").join(id).is_dir();
     match backticked(line)[..] {
@@ -98,17 +98,17 @@ fn idented(line: &str, root: &Path) -> Result<(String, String), String> {
     }
 }
 
-/// The parts of `line` outside its code spans.
+// The parts of `line` outside its code spans.
 fn outside(line: &str) -> impl Iterator<Item = &str> {
     line.split('`').step_by(2)
 }
 
-/// A character of an ident's word.
+// A character of an ident's word.
 fn word_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
-/// `line` with each whole word `id` outside its code spans put in backticks.
+// `line` with each whole word `id` outside its code spans put in backticks.
 fn wrapped(line: &str, id: &str) -> String {
     let mut out = String::new();
     for (i, seg) in line.split('`').enumerate() {
@@ -139,13 +139,13 @@ fn wrapped(line: &str, id: &str) -> String {
     out
 }
 
-/// A CONVERSION QUEUED AT FILING (485 T18): `said`, a filing of box `tid` with `line` kept, with the conversion's queue entry
-/// written by `make queue-add`'s own code (`builder_queue::run`, its checks and its clone-only rule) - `<tid> fix crates=-
-/// files=<dir>,<citing files> procedure=process-decision-conversion` - since the brief's opening check refuses a conversion whose
-/// entries declare no `files=` (483 T59's second brief, 2026-12-13). The files are the ident's `docs/process/<IDENT>` directory and
-/// each tracked file a `git grep` finds citing it by `PROCESS:` (the brief's own reading, `cites`); the brief reads the clone's
-/// queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
-/// or a refused filing, passes as it is.
+// A CONVERSION QUEUED AT FILING (485 T18): `said`, a filing of box `tid` with `line` kept, with the conversion's queue entry
+// written by `make queue-add`'s own code (`builder_queue::run`, its checks and its clone-only rule) - `<tid> fix crates=-
+// files=<dir>,<citing files> procedure=process-decision-conversion` - since the brief's opening check refuses a conversion whose
+// entries declare no `files=` (483 T59's second brief, 2026-12-13). The files are the ident's `docs/process/<IDENT>` directory and
+// each tracked file a `git grep` finds citing it by `PROCESS:` (the brief's own reading, `cites`); the brief reads the clone's
+// queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
+// or a refused filing, passes as it is.
 pub(super) fn queued(
     (root, _, feature): (&Path, &Path, &str),
     tid: &str,
@@ -187,7 +187,7 @@ pub(super) fn queued(
     said
 }
 
-/// The tracked files under `root` that cite `id` by a `PROCESS:` line, sorted.
+// The tracked files under `root` that cite `id` by a `PROCESS:` line, sorted.
 fn citing(root: &Path, id: &str) -> Vec<String> {
     let out = crate::git_out(root, &["grep", "-l", "-F", "-e", id])
         .map(|o| o.stdout)

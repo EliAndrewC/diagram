@@ -1,23 +1,23 @@
-//! A LANE REPAIR THE SESSION CANNOT WORK, PASSED OVER (468 T163; the GM 2026-12-05: "I keep seeing this stop hook error over and over
-//! again, which looks like it is costing us a lot of extra turns and tokens"): [`super::offer`] passes over an open entry
-//! - HELD by `make pool-hold TASKS=r<n>` (`crate::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it - or SET ASIDE by
-//!   a `SCHED_OK` that named it at a Stop, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
-//!   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold (470 T158);
-//! - WAITING ON A ROUND-ARBITER TOOLING FIX open on `origin/main` in its own feature's `arbiter.jsonl` (`checks::arbiter::
-//!   open_fixes_in`) - made and pending on another task's hand-in (the fix's last `pending` row, `make arbiter-fix-done LANDING=`'s,
-//!   in that `arbiter.jsonl` on `staging`, else `develop`: 486 T11, T22), or not made yet - since its builder's hand-in would be
-//!   refused at its tick the same way, until that fix's done row is on main. An entry of the task the fix is pending on carries it,
-//!   and an arbiter's own entry, a fix-up and a `main` entry are never held so.
-//!   So does an entry of the task a done row on `develop` or `staging` names (its note's `(landed with <feature> <task>)`, 477 T352,
-//!   or its `task`, `<number> <task>`, a hand-in's done row since 486 T11): its
-//!   landing ticked it and settled the fix there, the pending entry forgotten as it pushed, and the lane then ejected it - the
-//!   repair IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443 as waiting on
-//!   `ask:t151-hold-three-occurrences` (open, not yet made), the fix T151 built, and it was briefed by hand with a `SCHED_OK`.
-//!
-//! WHY: from ~04:10Z on 2026-12-05 r224 (463 T151), rehanding a change ejected because 468 T156's fix for
-//! `ask:tier-463-T149-T153-T155-stuck` was not yet on main, was the pool-idle Stop's pick at every turn (a `SCHED_OK` satisfied one
-//! Stop only), and the memory line's yield to an owed repair (470 T28) and the count's pass (470 T66), which read this offer, held
-//! room for it that refused every other tree. Passed over, it is said once, by `make builder-next`'s passed list, with its reason.
+// A LANE REPAIR THE SESSION CANNOT WORK, PASSED OVER (468 T163; the GM 2026-12-05: "I keep seeing this stop hook error over and over
+// again, which looks like it is costing us a lot of extra turns and tokens"): [`super::offer`] passes over an open entry
+// - HELD by `make pool-hold TASKS=r<n>` (`crate::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it - or SET ASIDE by
+//   a `SCHED_OK` that named it at a Stop, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
+//   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold (470 T158);
+// - WAITING ON A ROUND-ARBITER TOOLING FIX open on `origin/main` in its own feature's `arbiter.jsonl` (`checks::arbiter::
+//   open_fixes_in`) - made and pending on another task's hand-in (the fix's last `pending` row, `make arbiter-fix-done LANDING=`'s,
+//   in that `arbiter.jsonl` on `staging`, else `develop`: 486 T11, T22), or not made yet - since its builder's hand-in would be
+//   refused at its tick the same way, until that fix's done row is on main. An entry of the task the fix is pending on carries it,
+//   and an arbiter's own entry, a fix-up and a `main` entry are never held so.
+//   So does an entry of the task a done row on `develop` or `staging` names (its note's `(landed with <feature> <task>)`, 477 T352,
+//   or its `task`, `<number> <task>`, a hand-in's done row since 486 T11): its
+//   landing ticked it and settled the fix there, the pending entry forgotten as it pushed, and the lane then ejected it - the
+//   repair IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443 as waiting on
+//   `ask:t151-hold-three-occurrences` (open, not yet made), the fix T151 built, and it was briefed by hand with a `SCHED_OK`.
+//
+// WHY: from ~04:10Z on 2026-12-05 r224 (463 T151), rehanding a change ejected because 468 T156's fix for
+// `ask:tier-463-T149-T153-T155-stuck` was not yet on main, was the pool-idle Stop's pick at every turn (a `SCHED_OK` satisfied one
+// Stop only), and the memory line's yield to an owed repair (470 T28) and the count's pass (470 T66), which read this offer, held
+// room for it that refused every other tree. Passed over, it is said once, by `make builder-next`'s passed list, with its reason.
 // GUARD_EDIT_OK: feature 468 T163 - adding an operation, the lane repairs passed over as held, set aside or waiting on a tooling fix
 // GUARD_EDIT_OK: feature 477 T352 - the module's account of a repair that carries its fix through a done row on develop or staging
 
@@ -35,8 +35,8 @@ use crate::sched_pass::{self, Pass};
 
 // GUARD_EDIT_OK: feature 486 T22 - a fix's pending task read from its tracked rows on staging and develop, the git-directory entry
 // arbiter-fix-landing.json (no writer since 486 T11) no longer read
-/// The readings one offer shares: the hold, and each feature's open fixes on `origin/main` and its `arbiter.jsonl` on `staging` and
-/// `develop`, read once asked.
+// The readings one offer shares: the hold, and each feature's open fixes on `origin/main` and its `arbiter.jsonl` on `staging` and
+// `develop`, read once asked.
 pub(in crate::builder_queue) struct Reader<'a> {
     common: &'a Path,
     hold: Vec<Held>,
@@ -61,9 +61,9 @@ impl<'a> Reader<'a> {
     }
 
     // GUARD_EDIT_OK: feature 470 T158 - a repair's remembered state carries its feature's open tooling fixes (tier finding f238)
-    /// `r`'s state as a remembered `SCHED_OK` stands over it (468 T173, tier finding f238 on T163): [`Repair::state`], then the
-    /// triggers of its feature's tooling fixes open on `origin/main` - so the pass ends when such a fix lands, which the entry alone
-    /// never showed.
+    // `r`'s state as a remembered `SCHED_OK` stands over it (468 T173, tier finding f238 on T163): [`Repair::state`], then the
+    // triggers of its feature's tooling fixes open on `origin/main` - so the pass ends when such a fix lands, which the entry alone
+    // never showed.
     pub(in crate::builder_queue) fn state(&mut self, r: &Repair) -> String {
         let fixes: Vec<String> = self
             .open_on_main(&r.key)
@@ -78,7 +78,7 @@ impl<'a> Reader<'a> {
     }
 
     // GUARD_EDIT_OK: feature 470 T158 - a repair held by make pool-hold, or set aside by a SCHED_OK's pass while its state stands
-    /// Why `r` is passed over as held, set aside or waiting on a tooling fix; none where it is not.
+    // Why `r` is passed over as held, set aside or waiting on a tooling fix; none where it is not.
     pub(super) fn why(&mut self, r: &Repair) -> Option<String> {
         if let Some(h) = pool_hold::holding(&self.hold, &r.id) {
             return Some(format!(
@@ -128,8 +128,8 @@ impl<'a> Reader<'a> {
     }
 
     // GUARD_EDIT_OK: feature 486 T22 - the pending rows on staging and develop in place of the retired git-directory entry
-    /// Each (trigger, task) a `pending` row of feature `key`'s `arbiter.jsonl` names (`make arbiter-fix-done LANDING=`'s, its task
-    /// `<number> <task>`, 486 T11), the last row first, `staging`'s before `develop`'s - read in the coordinator's tree.
+    // Each (trigger, task) a `pending` row of feature `key`'s `arbiter.jsonl` names (`make arbiter-fix-done LANDING=`'s, its task
+    // `<number> <task>`, 486 T11), the last row first, `staging`'s before `develop`'s - read in the coordinator's tree.
     fn pending(&mut self, key: &str) -> Vec<(String, String)> {
         let common = self.common;
         self.pending
@@ -158,8 +158,8 @@ impl<'a> Reader<'a> {
             .clone()
     }
 
-    /// Feature `key`'s open tooling fixes as `origin/main` holds its `arbiter.jsonl`, read in the coordinator's tree; none where it
-    /// cannot be read.
+    // Feature `key`'s open tooling fixes as `origin/main` holds its `arbiter.jsonl`, read in the coordinator's tree; none where it
+    // cannot be read.
     fn open_on_main(&mut self, key: &str) -> Vec<(String, String)> {
         let common = self.common;
         self.open
@@ -173,9 +173,9 @@ impl<'a> Reader<'a> {
     }
 
     // GUARD_EDIT_OK: feature 477 T352 - the tasks the done rows on develop and staging name as having landed each fix
-    /// Each (trigger, task) a done row of feature `key`'s `arbiter.jsonl` on `develop` or `staging` names as its fix's carrier -
-    /// its `task` (`<number> <task>`, a hand-in's done row, 486 T11) or else its note ending `(<how> with <feature> <task>)`, the
-    /// form the landing's `row_of` wrote before it - read in the coordinator's tree.
+    // Each (trigger, task) a done row of feature `key`'s `arbiter.jsonl` on `develop` or `staging` names as its fix's carrier -
+    // its `task` (`<number> <task>`, a hand-in's done row, 486 T11) or else its note ending `(<how> with <feature> <task>)`, the
+    // form the landing's `row_of` wrote before it - read in the coordinator's tree.
     fn landed(&mut self, key: &str) -> Vec<(String, String)> {
         let common = self.common;
         self.landed
@@ -192,7 +192,7 @@ impl<'a> Reader<'a> {
 }
 
 // GUARD_EDIT_OK: feature 477 T352 - one reading of a feature's arbiter.jsonl at a ref, shared by origin/main's and develop's
-/// Feature `key`'s directory and its `arbiter.jsonl` at `at`, read in the coordinator's tree; none where either cannot be read.
+// Feature `key`'s directory and its `arbiter.jsonl` at `at`, read in the coordinator's tree; none where either cannot be read.
 fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
     let tree = crate::layout::Layout::from_common(common).coordinator();
     let dir = std::fs::read_dir(tree.join("specs"))
@@ -213,8 +213,8 @@ fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
     Some((dir, rows))
 }
 
-/// The (trigger, task) of each done row in `rows` whose `task` is `<dir's number> <task>` (486 T11), or with no `task`, whose note
-/// ends `(<how> with <dir> <task>)`: the task of feature `dir` it landed with.
+// The (trigger, task) of each done row in `rows` whose `task` is `<dir's number> <task>` (486 T11), or with no `task`, whose note
+// ends `(<how> with <dir> <task>)`: the task of feature `dir` it landed with.
 fn carriers(dir: &str, rows: &str) -> Vec<(String, String)> {
     rows.lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())

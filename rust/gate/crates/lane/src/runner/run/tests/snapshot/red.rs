@@ -1,20 +1,20 @@
-//! A RED AT THE DEVELOP-TO-MAIN TIER UNDER A SNAPSHOT end to end (feature 464 T02; 461 plan D22's reds): a red only in what one pass
-//! fixes waits for ONE fix-up on the candidate's ref and the batch lands whole; a placed red ejects its change by a revert on the
-//! candidate AND on `staging`, which the taking of main after the push merges as one; one bad change among four, placed on none,
-//! is found by prefix, the green prefix pushed at once, the rest landing within ceil(log2 n) + 1 further runs and no ref rewritten;
-//! a prefix inside a span is gated with that ejection's revert applied and never pushed; a push that fails twice is one
-//! `integrate` entry with no `eject` line; and a tree started on the ejected code has its `built-on-refused` lines.
+// A RED AT THE DEVELOP-TO-MAIN TIER UNDER A SNAPSHOT end to end (feature 464 T02; 461 plan D22's reds): a red only in what one pass
+// fixes waits for ONE fix-up on the candidate's ref and the batch lands whole; a placed red ejects its change by a revert on the
+// candidate AND on `staging`, which the taking of main after the push merges as one; one bad change among four, placed on none,
+// is found by prefix, the green prefix pushed at once, the rest landing within ceil(log2 n) + 1 further runs and no ref rewritten;
+// a prefix inside a span is gated with that ejection's revert applied and never pushed; a push that fails twice is one
+// `integrate` entry with no `eject` line; and a tree started on the ejected code has its `built-on-refused` lines.
 
 use super::*;
 use l7r_shared::builder_pool::{self, Started, Tree};
 
-/// The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names.
+// The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names.
 pub(super) const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; exit 1; fi; done; fi\n";
 
-/// T120's stand-in cover step (`tests/fixup.rs`'s): red with the `gap` file's text while the tree holds no `fixed.txt`.
+// T120's stand-in cover step (`tests/fixup.rs`'s): red with the `gap` file's text while the tree holds no `fixed.txt`.
 const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
 
-/// A staged world whose landing and gate read [`BAD`] and [`GAP`], on `origin/main` before `staging` and `develop` are made there.
+// A staged world whose landing and gate read [`BAD`] and [`GAP`], on `origin/main` before `staging` and `develop` are made there.
 fn bad_world(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -182,8 +182,8 @@ fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_me
     assert_eq!(at_hand_in[0]["commit"], json!(one));
 }
 
-/// A hold met beside an ejection keeps the batch's revert on the candidate (464 T10; a hold-out since 468 T176): the candidate formed
-/// again takes that revert again by cherry-pick, so the rest lands without the ejected change.
+// A hold met beside an ejection keeps the batch's revert on the candidate (464 T10; a hold-out since 468 T176): the candidate formed
+// again takes that revert again by cherry-pick, so the rest lands without the ejected change.
 #[test]
 fn a_hold_beside_an_ejection_keeps_the_candidate_s_revert_and_the_rest_lands_without_the_ejected_change(
 ) {
@@ -207,9 +207,9 @@ fn a_hold_beside_an_ejection_keeps_the_candidate_s_revert_and_the_rest_lands_wit
     assert!(!tree_holds(&w, "origin/main", "f/T03.txt"));
 }
 
-/// THE CANDIDATE TAKES ONLY THE EJECTION'S OWN COMMITS (464 T28, the tier review's 2c6061153b): a hand-in that reaches `staging`
-/// between the ejection's revert and the candidate's pick stays on `staging` and never joins the batch - where `staging`'s whole new
-/// span was picked, it rode the candidate to main outside the batch's changes.
+// THE CANDIDATE TAKES ONLY THE EJECTION'S OWN COMMITS (464 T28, the tier review's 2c6061153b): a hand-in that reaches `staging`
+// between the ejection's revert and the candidate's pick stays on `staging` and never joins the batch - where `staging`'s whole new
+// span was picked, it rode the candidate to main outside the batch's changes.
 #[test]
 fn a_hand_in_reaching_staging_during_an_ejection_is_not_picked_onto_the_candidate() {
     let w = bad_world("lane-snapshot-eject-window");
@@ -243,8 +243,8 @@ fn a_hand_in_reaching_staging_during_an_ejection_is_not_picked_onto_the_candidat
     assert!(tree_holds(&w, "refs/heads/staging", "late.txt"));
 }
 
-/// A hold met after the batch's fix-up arrived keeps the fix-up's commit on the candidate it forms again (464 T10; a hold-out since
-/// 468 T176), so the rest lands fixed instead of going red again in what the one pass fixed.
+// A hold met after the batch's fix-up arrived keeps the fix-up's commit on the candidate it forms again (464 T10; a hold-out since
+// 468 T176), so the rest lands fixed instead of going red again in what the one pass fixed.
 #[test]
 fn a_hold_after_the_fix_up_keeps_its_commit_and_the_rest_lands_fixed() {
     let w = bad_world("lane-snapshot-cut-fixup");
@@ -328,8 +328,8 @@ fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_
     assert!(w.holds_main("refs/heads/staging"));
 }
 
-/// A bisection that ends on a commit no change of the batch owns - a coordinator's filing on `develop` - ejects nothing: the batch
-/// ends with what landed, saying why.
+// A bisection that ends on a commit no change of the batch owns - a coordinator's filing on `develop` - ejects nothing: the batch
+// ends with what landed, saying why.
 #[test]
 fn a_bisection_ending_on_a_filing_ejects_nothing_and_ends_the_batch() {
     let w = bad_world("lane-snapshot-bisect-filing");
@@ -419,12 +419,12 @@ fn a_push_that_fails_twice_is_one_integrate_entry_with_no_eject_line_and_the_bat
         .contains("push failed twice"));
 }
 
-/// A first-pass hold of the task the `waits` file names first unless the landing's set also holds the one it names second (464 T12):
-/// `waits-text` printed, the landing red - the hold a prefix meets that cuts off the task its change waits for.
+// A first-pass hold of the task the `waits` file names first unless the landing's set also holds the one it names second (464 T12):
+// `waits-text` printed, the landing red - the hold a prefix meets that cuts off the task its change waits for.
 const WAITS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/waits\" ]; then a=$$(cut -d' ' -f1 \"$$c/waits\"); b=$$(cut -d' ' -f2 \"$$c/waits\"); case \" $(T) \" in *\" $$a \"*) case \" $(T) \" in *\" $$b \"*) ;; *) cat \"$$c/waits-text\"; exit 1;; esac;; esac; fi\n";
 
-/// A prefix whose landing the first pass holds is no red prefix (464 T12): it is gated alone, never pushed, and the bisection ejects
-/// the bad change - not the held one at the chain's head.
+// A prefix whose landing the first pass holds is no red prefix (464 T12): it is gated alone, never pushed, and the bisection ejects
+// the bad change - not the held one at the chain's head.
 #[test]
 fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_is_ejected() {
     let w = bad_world("lane-snapshot-bisect-held");
@@ -468,8 +468,8 @@ fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_
     assert!(tree_holds(&w, "origin/main", "f/T01.txt"));
 }
 
-/// A change reverted with an ejected one and carried back has its done ref moved to the carried commit (`eject_revert`'s); the batch
-/// that lands it deletes that ref at its end (464 T12), as it deletes every landed change's.
+// A change reverted with an ejected one and carried back has its done ref moved to the carried commit (`eject_revert`'s); the batch
+// that lands it deletes that ref at its end (464 T12), as it deletes every landed change's.
 #[test]
 fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_deleted() {
     let w = bad_world("lane-snapshot-carried");
@@ -514,8 +514,8 @@ fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_delet
     );
 }
 
-/// A candidate that cannot merge `origin/main` files its ONE `integrate` entry and ends its batch; the next poll forms no batch while
-/// neither `develop` nor `origin/main` has moved (464 T11: a batch formed and ended on every poll), and forms one as soon as main moves.
+// A candidate that cannot merge `origin/main` files its ONE `integrate` entry and ends its batch; the next poll forms no batch while
+// neither `develop` nor `origin/main` has moved (464 T11: a batch formed and ended on every poll), and forms one as soon as main moves.
 #[test]
 fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
     let w = world("lane-snapshot-unmerged");
@@ -570,9 +570,9 @@ fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
     assert_eq!(step(&l), Ok(false));
 }
 
-/// A TAKE-MAIN IN FLIGHT (468 T136): `staging` has taken `origin/main` (a merge settling the conflict) and `develop` has not yet - the
-/// correctness tier has not moved it - so no batch is formed, no repair filed and no line written (lane-138 r189, lane-140 r192,
-/// lane-141 r193 on 2026-12-03, each a dead batch and a wake); once `develop` holds the taken main its snapshot lands.
+// A TAKE-MAIN IN FLIGHT (468 T136): `staging` has taken `origin/main` (a merge settling the conflict) and `develop` has not yet - the
+// correctness tier has not moved it - so no batch is formed, no repair filed and no line written (lane-138 r189, lane-140 r192,
+// lane-141 r193 on 2026-12-03, each a dead batch and a wake); once `develop` holds the taken main its snapshot lands.
 #[test]
 fn a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet() {
     let w = world("lane-snapshot-take-main-in-flight");
@@ -623,9 +623,9 @@ fn a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet() {
     assert!(repairs::read(&w.common).is_empty());
 }
 
-/// A TAKE-MAIN CONFLICT OPEN (468 T150): the correctness tier's taking of `origin/main` stopped in a conflict and filed its repair
-/// (2026-12-04 r204), so `staging` lacks main; `develop`'s snapshot, which does not merge clean with main either, forms no batch and
-/// files no integrate repair behind it (r205) while that repair is open - once it is answered, the lane's own reading stands again.
+// A TAKE-MAIN CONFLICT OPEN (468 T150): the correctness tier's taking of `origin/main` stopped in a conflict and filed its repair
+// (2026-12-04 r204), so `staging` lacks main; `develop`'s snapshot, which does not merge clean with main either, forms no batch and
+// files no integrate repair behind it (r205) while that repair is open - once it is answered, the lane's own reading stands again.
 #[test]
 fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
     let w = world("lane-snapshot-take-main-open");
@@ -674,10 +674,10 @@ fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
 
-/// RED FIRST (477 T136): the correctness tier's taking of an EARLIER tip of main stopped in conflict and its repair is open (r337,
-/// main 06ee6ac80d), then main moved (7518ab69c0) before the tier took it again - `develop`'s snapshot met the same conflict and
-/// filed r339 at 18:32:30Z, 24 s before the tier's own r340 for the new tip, and a builder spent 13 minutes on it. Any open taking
-/// holds the batch, whichever tip of main it took.
+// RED FIRST (477 T136): the correctness tier's taking of an EARLIER tip of main stopped in conflict and its repair is open (r337,
+// main 06ee6ac80d), then main moved (7518ab69c0) before the tier took it again - `develop`'s snapshot met the same conflict and
+// filed r339 at 18:32:30Z, 24 s before the tier's own r340 for the new tip, and a builder spent 13 minutes on it. Any open taking
+// holds the batch, whichever tip of main it took.
 #[test]
 fn a_snapshot_files_no_integrate_repair_while_a_taking_of_an_earlier_main_is_open() {
     let w = world("lane-snapshot-take-earlier-main-open");
@@ -724,10 +724,10 @@ fn a_snapshot_files_no_integrate_repair_while_a_taking_of_an_earlier_main_is_ope
     assert_eq!(w.lane().pop().unwrap()["event"], "declines");
 }
 
-/// A change that merges with `origin/main` only beside a held one is held out with it (468 T176; until then 464 T29's cut prefix that
-/// could not merge main, an `integrate` entry and the quiet rule's own recheck): its pick onto main stops without the held change, so
-/// it is read as built on it, the batch ends as the hold's with nothing landed and no entry filed, and once the hold clears develop's
-/// whole snapshot - which merges clean - lands.
+// A change that merges with `origin/main` only beside a held one is held out with it (468 T176; until then 464 T29's cut prefix that
+// could not merge main, an `integrate` entry and the quiet rule's own recheck): its pick onto main stops without the held change, so
+// it is read as built on it, the batch ends as the hold's with nothing landed and no entry filed, and once the hold clears develop's
+// whole snapshot - which merges clean - lands.
 #[test]
 fn a_change_that_merges_main_only_beside_a_held_one_is_held_out_with_it_until_the_hold_clears() {
     let w = world("lane-snapshot-cut-unmerged");

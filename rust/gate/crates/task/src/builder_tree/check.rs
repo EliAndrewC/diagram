@@ -1,11 +1,11 @@
-//! THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, a worktree the pool MAKES ONCE - unlike the lane's,
-//! which is adopted - and holds under the reserved holder `check` (`builder_pool::CHECK`): never free, so no handout takes it;
-//! holding no feature, so no landing frees it; outside the cap, which counts builders' trees; kept by the sweep, which reads the
-//! registry whole. `builder-tree check [<commit>]` (the correctness tier's runner's call before each snapshot, through the
-//! crate's `cli`) makes it where the registry holds none - detached at the clone's HEAD, its build cache cold that first time,
-//! said - and brings it to `<commit>` (default `refs/heads/staging`, else the clone's HEAD) by the lane's rule: `reset --hard`,
-//! `clean -fdq`, `checkout --detach`. The tree is the tool's, nobody's work lives there, so whatever it holds goes. Its path on
-//! stdout. A tree in the registry but gone from disk is made again at its path, its cache beside it by name, so it stays warm.
+// THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, a worktree the pool MAKES ONCE - unlike the lane's,
+// which is adopted - and holds under the reserved holder `check` (`builder_pool::CHECK`): never free, so no handout takes it;
+// holding no feature, so no landing frees it; outside the cap, which counts builders' trees; kept by the sweep, which reads the
+// registry whole. `builder-tree check [<commit>]` (the correctness tier's runner's call before each snapshot, through the
+// crate's `cli`) makes it where the registry holds none - detached at the clone's HEAD, its build cache cold that first time,
+// said - and brings it to `<commit>` (default `refs/heads/staging`, else the clone's HEAD) by the lane's rule: `reset --hard`,
+// `clean -fdq`, `checkout --detach`. The tree is the tool's, nobody's work lives there, so whatever it holds goes. Its path on
+// stdout. A tree in the registry but gone from disk is made again at its path, its cache beside it by name, so it stays warm.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,16 +15,16 @@ use l7r_shared::builder_pool::{self, Tree};
 
 use super::{git, lock, note, refused, reply, save, text, Env, Pool};
 
-/// The runner's lock, in the lane's directory: the lane crate's `runner::check::LOCK` (this crate cannot build on that one).
+// The runner's lock, in the lane's directory: the lane crate's `runner::check::LOCK` (this crate cannot build on that one).
 const RUNNER_LOCK: &str = "check.lock";
 
-/// Where the correctness tier's tree is made: the resolver's tree of the role `check` - `<clone>-check` beside the clone today,
-/// `.worktrees/check` in the develop branch layout (463 T063).
+// Where the correctness tier's tree is made: the resolver's tree of the role `check` - `<clone>-check` beside the clone today,
+// `.worktrees/check` in the develop branch layout (463 T063).
 pub(super) fn path_of(p: &Pool) -> PathBuf {
     p.layout.role_tree(builder_pool::CHECK)
 }
 
-/// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held).
+// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held).
 pub(super) fn busy(common: &Path) -> Option<String> {
     let f = std::fs::File::open(common.join("l7r-lane").join(RUNNER_LOCK)).ok()?;
     let free = l7r_shared::tool::flock(&f, "-n");
@@ -35,7 +35,7 @@ pub(super) fn busy(common: &Path) -> Option<String> {
     Some("the correctness tier's runner lives - make lane-stop".to_owned())
 }
 
-/// `builder-tree check [<commit>]` (the module's doc).
+// `builder-tree check [<commit>]` (the module's doc).
 pub(super) fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
     let mut said = String::new();
     let tree = {
@@ -104,7 +104,7 @@ pub(super) fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
     reply(format!("{}\n", tree.display()), said, 0)
 }
 
-/// `tree` made detached at the clone's HEAD, a stale worktree entry at its path pruned first.
+// `tree` made detached at the clone's HEAD, a stale worktree entry at its path pruned first.
 fn add(p: &Pool, tree: &Path) -> bool {
     git(&p.clone, &["worktree", "prune"]);
     let tree_text = tree.to_string_lossy();

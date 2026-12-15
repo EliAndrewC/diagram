@@ -1,5 +1,5 @@
-//! The glossary's term files (feature 449 T148): `expected.json` holds HEAD's `glossary_source.py` and `glossary.py` on the same small
-//! trees (the T148 scratch's `pygloss.py`).
+// The glossary's term files (feature 449 T148): `expected.json` holds HEAD's `glossary_source.py` and `glossary.py` on the same small
+// trees (the T148 scratch's `pygloss.py`).
 
 use std::path::{Path, PathBuf};
 

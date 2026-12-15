@@ -1,15 +1,15 @@
-//! Two renders of a map compared: how many pixels differ, by how much, where, and on which class's ink (`tools/picture_diff.py`, feature
-//! 231; ported by feature 449 T150, the engine port's step 2, and the Python deleted).
-//!
-//! WHY THIS EXISTS (feature 231, the GM 2026-09-12): the other half of what a settlement-review of a rendering change does by hand - on
-//! feature 228 the reviewer rendered main's SVG and the clone's at full size, diffed them, and measured how far every differing pixel
-//! lay from a pond outline, eight of its eighteen minutes. Two renders (a PNG, or an SVG rendered here by the engine's own `resvg` at
-//! the other's width), the share of differing pixels, the largest channel delta, the bounding box, and - when the map's PAGE is given -
-//! the share of differing pixels on each class's ink, read from the id map the page carries. MEASUREMENT, NEVER VERDICT (feature 193):
-//! the reviewer decides whether 0.14% at the pond's edge is antialiasing or a defect. The counts and figures are the numpy statistics'
-//! exactly, the same pixels counted the same way and printed in the same words.
-//!
-//! Research: the picture measure - NONE: a measurement for a reviewer, no map decision
+// Two renders of a map compared: how many pixels differ, by how much, where, and on which class's ink (`tools/picture_diff.py`, feature
+// 231; ported by feature 449 T150, the engine port's step 2, and the Python deleted).
+//
+// WHY THIS EXISTS (feature 231, the GM 2026-09-12): the other half of what a settlement-review of a rendering change does by hand - on
+// feature 228 the reviewer rendered main's SVG and the clone's at full size, diffed them, and measured how far every differing pixel
+// lay from a pond outline, eight of its eighteen minutes. Two renders (a PNG, or an SVG rendered here by the engine's own `resvg` at
+// the other's width), the share of differing pixels, the largest channel delta, the bounding box, and - when the map's PAGE is given -
+// the share of differing pixels on each class's ink, read from the id map the page carries. MEASUREMENT, NEVER VERDICT (feature 193):
+// the reviewer decides whether 0.14% at the pond's edge is antialiasing or a defect. The counts and figures are the numpy statistics'
+// exactly, the same pixels counted the same way and printed in the same words.
+//
+// Research: the picture measure - NONE: a measurement for a reviewer, no map decision
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -22,9 +22,9 @@ use super::image::{decode_idmap, palette_key_of, rgb, Key};
 use crate::raster::encode::Rgb;
 use crate::raster::Host;
 
-/// A channel must move by MORE than this for a pixel to count as differing (see `page_lit`'s threshold).
+// A channel must move by MORE than this for a pixel to count as differing (see `page_lit`'s threshold).
 pub const THRESHOLD: i64 = 6;
-/// Where a differing pixel on no class's ink is counted.
+// Where a differing pixel on no class's ink is counted.
 pub const OFF_CLASS: &str = "off any class";
 
 const USAGE: &str =
@@ -37,7 +37,7 @@ b                     the second render (.png or .svg) - the clone's\n\noptions:
 --page PAGE           the map's rendered .html - its own id map answers which class each differing pixel lies on\n  \
 --threshold THRESHOLD\n";
 
-/// The statistics of two renders: pixels, differing, the largest channel delta, the bbox (inclusive) and which pixels differ.
+// The statistics of two renders: pixels, differing, the largest channel delta, the bbox (inclusive) and which pixels differ.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Stats {
     pub width: usize,
@@ -48,7 +48,7 @@ pub struct Stats {
     pub mask: Vec<bool>,
 }
 
-/// The largest channel delta of each pixel (`np.abs(a - b).max(axis=2)`).
+// The largest channel delta of each pixel (`np.abs(a - b).max(axis=2)`).
 #[must_use]
 pub fn deltas(a: &Rgb, b: &Rgb) -> Vec<u8> {
     a.data
@@ -58,10 +58,10 @@ pub fn deltas(a: &Rgb, b: &Rgb) -> Vec<u8> {
         .collect()
 }
 
-/// `diff_stats`: the pixels whose largest channel delta is over `threshold`.
-///
-/// # Errors
-/// Renders of different sizes.
+// `diff_stats`: the pixels whose largest channel delta is over `threshold`.
+//
+// # Errors
+// Renders of different sizes.
 pub fn diff_stats(a: &Rgb, b: &Rgb, threshold: i64) -> Result<Stats, Error> {
     if (a.width, a.height) != (b.width, b.height) {
         return Err(Error::new(
@@ -91,10 +91,10 @@ pub fn diff_stats(a: &Rgb, b: &Rgb, threshold: i64) -> Result<Stats, Error> {
     })
 }
 
-/// The class each `(red, green)` answers, at `red * 256 + green`: for each palette entry in order, `lut[max(0, r - 1) : min(256, r + 2)] = i`
-/// with Python's slice bounds - the page answers a red value within 1 of an entry's as that class (`page.js keyAtPoint`) - and, where the
-/// palette has rows past its first (more than 63 kinds), a green value within 1 of the entry's row too; on a palette of one row the green
-/// channel is not read, as the Python never read it.
+// The class each `(red, green)` answers, at `red * 256 + green`: for each palette entry in order, `lut[max(0, r - 1) : min(256, r + 2)] = i`
+// with Python's slice bounds - the page answers a red value within 1 of an entry's as that class (`page.js keyAtPoint`) - and, where the
+// palette has rows past its first (more than 63 kinds), a green value within 1 of the entry's row too; on a palette of one row the green
+// channel is not read, as the Python never read it.
 #[must_use]
 pub fn lookup(keys: &[Key]) -> Vec<i64> {
     let mut lut = vec![-1_i64; 256 * 256];
@@ -122,13 +122,13 @@ pub fn lookup(keys: &[Key]) -> Vec<i64> {
     lut
 }
 
-/// `{key: class}` with a repeated key's last class, as a Python dict keeps it, in sorted order (row, then red).
+// `{key: class}` with a repeated key's last class, as a Python dict keeps it, in sorted order (row, then red).
 #[must_use]
 pub fn sorted_palette(palette: &[(Key, String)]) -> BTreeMap<Key, String> {
     palette.iter().cloned().collect()
 }
 
-/// `(name, count)` pairs set as a dict sets them: a repeated name keeps its first place and takes the last count.
+// `(name, count)` pairs set as a dict sets them: a repeated name keeps its first place and takes the last count.
 pub fn set(out: &mut Vec<(String, usize)>, name: &str, n: usize) {
     match out.iter_mut().find(|(k, _)| k == name) {
         Some(slot) => slot.1 = n,
@@ -136,8 +136,8 @@ pub fn set(out: &mut Vec<(String, usize)>, name: &str, n: usize) {
     }
 }
 
-/// `by_class`: the differing pixels on each class's ink, a picture pixel read at its map coordinate (`scale` picture px per map px), the
-/// rest under [`OFF_CLASS`].
+// `by_class`: the differing pixels on each class's ink, a picture pixel read at its map coordinate (`scale` picture px per map px), the
+// rest under [`OFF_CLASS`].
 #[must_use]
 pub fn by_class(
     stats: &Stats,
@@ -181,7 +181,7 @@ pub fn by_class(
     out
 }
 
-/// The report's lines (`report`).
+// The report's lines (`report`).
 #[must_use]
 pub fn report(stats: &Stats, classes: Option<&[(String, usize)]>) -> String {
     let share = super::f(stats.differing) / super::f(stats.pixels);
@@ -214,10 +214,10 @@ pub fn report(stats: &Stats, classes: Option<&[(String, usize)]>) -> String {
     lines.join("\n")
 }
 
-/// `load`: a PNG as it is; an SVG rendered by resvg at `width` px (at 1 px per map px when none), with the page's font mapping.
-///
-/// # Errors
-/// The file unreadable or no image, or the render's own failure.
+// `load`: a PNG as it is; an SVG rendered by resvg at `width` px (at 1 px per map px when none), with the page's font mapping.
+//
+// # Errors
+// The file unreadable or no image, or the render's own failure.
 pub fn load(host: &Host, path: &str, width: Option<usize>) -> Result<Rgb, Error> {
     if !is_svg(path) {
         let bytes = std::fs::read(path).map_err(|e| crate::py::os_error(&e, path))?;
@@ -234,7 +234,7 @@ pub fn load(host: &Host, path: &str, width: Option<usize>) -> Result<Rgb, Error>
     rgb(&host.resvg_png(&text, &args)?, path)
 }
 
-/// The Python's `path.endswith(".svg")`: a `.SVG` was read as an image, not rendered.
+// The Python's `path.endswith(".svg")`: a `.SVG` was read as an image, not rendered.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's own test, case and all"
@@ -243,10 +243,10 @@ fn is_svg(path: &str) -> bool {
     path.ends_with(".svg")
 }
 
-/// An id map read for the attribution: its red and green channels, its width and its palette.
+// An id map read for the attribution: its red and green channels, its width and its palette.
 type Ids = (Vec<u8>, Vec<u8>, usize, BTreeMap<Key, String>);
 
-/// The id map of a document carrying class groups (`id_map_of`): none where it carries no class group.
+// The id map of a document carrying class groups (`id_map_of`): none where it carries no class group.
 fn id_map_of(host: &Host, svg_text: &str) -> Result<Option<Ids>, Error> {
     let keys = crate::raster::class_keys(svg_text);
     if keys.is_empty() {
@@ -266,7 +266,7 @@ fn id_map_of(host: &Host, svg_text: &str) -> Result<Option<Ids>, Error> {
     )))
 }
 
-/// The measure the arguments ask for: its report, or the Python's refusal.
+// The measure the arguments ask for: its report, or the Python's refusal.
 fn measure(
     host: &Host,
     a: &str,
@@ -302,7 +302,7 @@ fn measure(
     Ok(report(&stats, classes.as_deref()) + "\n")
 }
 
-/// `make picture-diff`: the command line read as the Python's argparse read it, and the measure.
+// `make picture-diff`: the command line read as the Python's argparse read it, and the measure.
 #[must_use]
 pub fn main(args: &[String], host: &Host) -> Reply {
     let opts = [

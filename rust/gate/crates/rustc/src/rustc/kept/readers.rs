@@ -1,19 +1,19 @@
-//! THE TESTS THAT READ THE TREE KEYED APART (477 T122): a crate's declared reads (`reads`) moved its whole test run, every test of it,
-//! though only a few of its tests read them - `checks` declares `"."` for 75 of its 407 tests, and 1,155 of its test runs from
-//! 2026-11-27 to 2026-12-07 built nothing yet ran all of it, 9,072 s (`docs/records/measurements/2026-12-07/477-t120-binary-key/
-//! record.md`). A crate may name those tests beside its reads (`[package.metadata.l7r] readers = ["<test path>", "<module>::"]`): where
-//! its test binaries already passed WHOLE with every input of theirs but the declared reads as it is now - the `whole-binary` key,
-//! [`own_key`] - a moved read runs the named readers alone, through libtest's name filters, and their green stands for the crate.
-//! What the others read stood still since they passed, so their green stands as it was.
-//!
-//! What holds the names true: every line of the crate's sources that names the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) lies
-//! in a named test or module, or in a helper whose every caller is a named test ([`unnamed_readers`]), the run refused otherwise. A
-//! function ends at its closing brace, so a line between functions is its module's (477 T252); a helper's callers are looked for
-//! wherever it is seen - a private one's module and the modules under it, any other every file of the crate (477 T251). An inline
-//! module (`mod tests { }`) is in the path of what it holds, as libtest names it: `tree::tests::reads` (477 T256). Label: the
-//! algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers, its strings, characters and
-//! comments blanked first; a call is its name followed by `(`, so a like-named function's call is counted too and refuses on the
-//! safe side.
+// THE TESTS THAT READ THE TREE KEYED APART (477 T122): a crate's declared reads (`reads`) moved its whole test run, every test of it,
+// though only a few of its tests read them - `checks` declares `"."` for 75 of its 407 tests, and 1,155 of its test runs from
+// 2026-11-27 to 2026-12-07 built nothing yet ran all of it, 9,072 s (`docs/records/measurements/2026-12-07/477-t120-binary-key/
+// record.md`). A crate may name those tests beside its reads (`[package.metadata.l7r] readers = ["<test path>", "<module>::"]`): where
+// its test binaries already passed WHOLE with every input of theirs but the declared reads as it is now - the `whole-binary` key,
+// [`own_key`] - a moved read runs the named readers alone, through libtest's name filters, and their green stands for the crate.
+// What the others read stood still since they passed, so their green stands as it was.
+//
+// What holds the names true: every line of the crate's sources that names the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) lies
+// in a named test or module, or in a helper whose every caller is a named test ([`unnamed_readers`]), the run refused otherwise. A
+// function ends at its closing brace, so a line between functions is its module's (477 T252); a helper's callers are looked for
+// wherever it is seen - a private one's module and the modules under it, any other every file of the crate (477 T251). An inline
+// module (`mod tests { }`) is in the path of what it holds, as libtest names it: `tree::tests::reads` (477 T256). Label: the
+// algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers, its strings, characters and
+// comments blanked first; a call is its name followed by `(`, so a like-named function's call is counted too and refuses on the
+// safe side.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -23,20 +23,20 @@ use fancy_regex::Regex;
 use super::{metadata_list, re, World, TREE_READER};
 use crate::Reply;
 
-/// A function's opening line, its visibility and its name captured.
+// A function's opening line, its visibility and its name captured.
 static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(pub(?:\([^)]*\))?\s+)?fn\s+(\w+)"));
 
-/// An inline module's opening line (`mod tests {`), its name captured; a `mod x;` is a file of its own, read by [`module_of`].
+// An inline module's opening line (`mod tests {`), its name captured; a `mod x;` is a file of its own, read by [`module_of`].
 static MOD_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{"));
 
-/// The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
-/// from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
+// The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
+// from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
 pub(in super::super) fn declared_readers(manifest: &Path) -> Vec<String> {
     metadata_list(manifest, "readers")
 }
 
-/// Each line of a crate naming readers that names the tree outside a named reader: `<file>:<line> <its function's path>`.
+// Each line of a crate naming readers that names the tree outside a named reader: `<file>:<line> <its function's path>`.
 pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<String> {
     let mut unnamed = Vec::new();
     for manifest in found {
@@ -66,8 +66,8 @@ pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<S
     unnamed
 }
 
-/// A source file's module path from its crate's root, as libtest names its tests: `src/a/b.rs` and `src/a/b/mod.rs` are `a::b`,
-/// `src/lib.rs` the root itself.
+// A source file's module path from its crate's root, as libtest names its tests: `src/a/b.rs` and `src/a/b/mod.rs` are `a::b`,
+// `src/lib.rs` the root itself.
 pub(super) fn module_of(file: &Path, src: &Path) -> String {
     let rel = file.strip_prefix(src).unwrap_or(file).with_extension("");
     let parts: Vec<String> = rel
@@ -81,12 +81,12 @@ pub(super) fn module_of(file: &Path, src: &Path) -> String {
     parts[..keep].join("::")
 }
 
-/// Is `path` (a test's, a helper's or a module's own `<module>::`) under a reader's name?
+// Is `path` (a test's, a helper's or a module's own `<module>::`) under a reader's name?
 fn named(readers: &[String], path: &str) -> bool {
     readers.iter().any(|r| path.starts_with(r.as_str()))
 }
 
-/// `name` under module path `module`, as libtest names it: the name alone under the crate's root.
+// `name` under module path `module`, as libtest names it: the name alone under the crate's root.
 pub(super) fn joined(module: &str, name: &str) -> String {
     if module.is_empty() {
         name.to_owned()
@@ -95,8 +95,8 @@ pub(super) fn joined(module: &str, name: &str) -> String {
     }
 }
 
-/// One function of a file: its name, the module it is in (its file's and every inline module around it, 477 T256), its first and
-/// last lines (from 0), and whether it is private to that module.
+// One function of a file: its name, the module it is in (its file's and every inline module around it, 477 T256), its first and
+// last lines (from 0), and whether it is private to that module.
 pub(super) struct Func {
     pub(super) name: String,
     pub(super) module: String,
@@ -105,8 +105,8 @@ pub(super) struct Func {
     pub(super) private: bool,
 }
 
-/// One source file as the scan reads it: its module path, each line's (the file's and every inline module around the line), its lines
-/// as written and with strings, characters and comments blanked, and its functions in the order of their first lines.
+// One source file as the scan reads it: its module path, each line's (the file's and every inline module around the line), its lines
+// as written and with strings, characters and comments blanked, and its functions in the order of their first lines.
 pub(super) struct Source {
     pub(super) module: String,
     pub(super) modules: Vec<String>,
@@ -159,12 +159,12 @@ impl Source {
         }
     }
 
-    /// The innermost function whose lines hold line `i`, none for a line between functions.
+    // The innermost function whose lines hold line `i`, none for a line between functions.
     pub(super) fn owner(&self, i: usize) -> Option<&Func> {
         self.fns.iter().rev().find(|f| f.start <= i && i <= f.end)
     }
 
-    /// Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it?
+    // Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it?
     pub(super) fn is_test(&self, at: usize) -> bool {
         self.lines[..at]
             .iter()
@@ -173,7 +173,7 @@ impl Source {
             .any(|l| l.trim() == "#[test]")
     }
 
-    /// Does this file see a function of module `of`: any where it is public, else where this file is that module or one under it?
+    // Does this file see a function of module `of`: any where it is public, else where this file is that module or one under it?
     fn sees(&self, of: &str, private: bool) -> bool {
         !private
             || of.is_empty()
@@ -182,7 +182,7 @@ impl Source {
     }
 }
 
-/// `text` with every string, character and comment blanked to spaces, its line breaks kept where they were.
+// `text` with every string, character and comment blanked to spaces, its line breaks kept where they were.
 fn blanked(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let at = |j: usize| chars.get(j).copied();
@@ -250,8 +250,8 @@ fn blanked(text: &str) -> String {
     out
 }
 
-/// The last line of the function opening at line `start`, its signature read from byte `from` of that line on: where its body's
-/// braces close, or where a `;` ends a function with no body.
+// The last line of the function opening at line `start`, its signature read from byte `from` of that line on: where its body's
+// braces close, or where a `;` ends a function with no body.
 pub(super) fn fn_end(code: &[String], start: usize, from: usize) -> usize {
     let (mut nest, mut braces) = (0i64, 0i64);
     for (i, line) in code.iter().enumerate().skip(start) {
@@ -275,8 +275,8 @@ pub(super) fn fn_end(code: &[String], start: usize, from: usize) -> usize {
     code.len() - 1
 }
 
-/// The lines of one file that name the tree outside a named reader, each with its function's path (its module's, `<module>::`, for a
-/// line in no function).
+// The lines of one file that name the tree outside a named reader, each with its function's path (its module's, `<module>::`, for a
+// line in no function).
 fn unnamed_in(source: &Source, sources: &[Source], readers: &[String]) -> Vec<(usize, String)> {
     let mut unnamed = Vec::new();
     for (i, line) in source.lines.iter().enumerate() {
@@ -314,8 +314,8 @@ fn unnamed_in(source: &Source, sources: &[Source], readers: &[String]) -> Vec<(u
     unnamed
 }
 
-/// Is helper `func` of `source` covered by its callers: one at least, and every one a named test, in every file that sees it - a call
-/// outside any function no test's? Its own file is always looked in, though an inline module of it hides a private one from the rest.
+// Is helper `func` of `source` covered by its callers: one at least, and every one a named test, in every file that sees it - a call
+// outside any function no test's? Its own file is always looked in, though an inline module of it hides a private one from the rest.
 fn covered(source: &Source, func: &Func, sources: &[Source], readers: &[String]) -> bool {
     let call = re(&format!(r"(?<!fn )\b{}\s*\(", func.name));
     let mut callers = 0;
@@ -342,7 +342,7 @@ fn covered(source: &Source, func: &Func, sources: &[Source], readers: &[String])
     callers > 0
 }
 
-/// The refusal where a crate names its readers but a line naming the tree lies outside them ([`unnamed_readers`]); none where all do.
+// The refusal where a crate names its readers but a line naming the tree lies outside them ([`unnamed_readers`]); none where all do.
 pub(in super::super) fn readers_refused(root: &Path, found: &[PathBuf]) -> Option<Reply> {
     let unnamed = unnamed_readers(root, found);
     let names: String = unnamed.iter().map(|u| format!("  {u}\n")).collect();
@@ -353,8 +353,8 @@ pub(in super::super) fn readers_refused(root: &Path, found: &[PathBuf]) -> Optio
     })
 }
 
-/// The line a crate's run of its readers alone is said by, before its result; nothing for a whole run, or a builder's filtered one,
-/// whose words are its own.
+// The line a crate's run of its readers alone is said by, before its result; nothing for a whole run, or a builder's filtered one,
+// whose words are its own.
 pub(in super::super) fn readers_said(
     world: &World,
     cmd: &str,
@@ -367,14 +367,14 @@ pub(in super::super) fn readers_said(
     format!("rust-checks: {cmd} on {shown}: its binary passed whole and only what its tests declare they read moved - its readers alone run: {}\n", readers.join(" "))
 }
 
-/// The key a crate's binaries passed WHOLE under (`whole-binary`), asked only of a crate naming readers: [`super::run_key`]'s but for
-/// what the tests declare they read - the binaries, the compiler and every other input but the Rust sources.
+// The key a crate's binaries passed WHOLE under (`whole-binary`), asked only of a crate naming readers: [`super::run_key`]'s but for
+// what the tests declare they read - the binaries, the compiler and every other input but the Rust sources.
 pub(super) fn own_key(root: &Path, manifest: &Path, kept: &super::Kept, exes: &[&Path]) -> String {
     super::keyed(root, manifest, kept, ("whole-binary", exes), false)
 }
 
-/// A crate's `whole-binary` keys: where they live, the last eight its binaries passed whole under, and this run's (none for a crate
-/// naming no readers, or where no binary was built).
+// A crate's `whole-binary` keys: where they live, the last eight its binaries passed whole under, and this run's (none for a crate
+// naming no readers, or where no binary was built).
 #[derive(Default)]
 pub(super) struct Whole {
     at: Option<PathBuf>,
@@ -383,8 +383,8 @@ pub(super) struct Whole {
 }
 
 impl Whole {
-    /// This run's `whole-binary` key `key` asked of `manifest`'s kept ones: the readers to run alone where it passed whole before,
-    /// none where not.
+    // This run's `whole-binary` key `key` asked of `manifest`'s kept ones: the readers to run alone where it passed whole before,
+    // none where not.
     pub(super) fn ask(git_dir: &str, manifest: &Path, key: Option<String>) -> (Self, Vec<String>) {
         let at = key
             .as_ref()
@@ -401,7 +401,7 @@ impl Whole {
         (Whole { at, kept, key }, readers)
     }
 
-    /// A green run, whole or its readers': the binaries' key without the reads kept, as what the other tests read still stands.
+    // A green run, whole or its readers': the binaries' key without the reads kept, as what the other tests read still stands.
     pub(super) fn keep(self) {
         super::keep_line(self.at.as_deref(), self.kept, self.key, Some(super::now()));
     }

@@ -1,7 +1,7 @@
-//! RED FIRST (468 T83; 468 T82's report, 2026-12-02): a carry done in a pool tree by hand (`make carry`'s cherry-pick commit) and
-//! a builder's commit on top of it were lost to the hand-in, which committed only the tree's uncommitted work as its scratch commit
-//! and applied that one commit's diff: the commits since the tree's base never reached the done commit. The hand-in now folds every
-//! commit since the base the registry records for the tree into the work, so the done commit holds them all.
+// RED FIRST (468 T83; 468 T82's report, 2026-12-02): a carry done in a pool tree by hand (`make carry`'s cherry-pick commit) and
+// a builder's commit on top of it were lost to the hand-in, which committed only the tree's uncommitted work as its scratch commit
+// and applied that one commit's diff: the commits since the tree's base never reached the done commit. The hand-in now folds every
+// commit since the base the registry records for the tree into the work, so the done commit holds them all.
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,7 @@ use l7r_shared::tempdir::TempDir;
 use super::super::none as clear;
 use super::{commit, done, handed, landed, nothing_done, pool};
 
-/// The tree's start recorded on the registry as a handout records it, its base `base`.
+// The tree's start recorded on the registry as a handout records it, its base `base`.
 fn started_at(root: &Path, tree: &Path, base: &str) {
     let at = Started {
         start: "origin".to_owned(),
@@ -124,10 +124,10 @@ fn a_build_half_at_staged_folds_nothing_its_base_its_own_head() {
     assert_eq!(done(&root), (kept, "rust/held.rs".to_owned()));
 }
 
-/// RED FIRST (468 T242; 468 T241's hand-in, 2026-12-05): the tree handed out at `head`, another task's commit made on `head` and
-/// kept under `kept_at`, and the tree's HEAD moved to it - as 468 T241's builder moved b1 to 468 T240's 26b0d2c702 - then the
-/// builder's own work left uncommitted. The hand-in folded every commit since the recorded base, so the other task's commit was
-/// handed in as this one's own.
+// RED FIRST (468 T242; 468 T241's hand-in, 2026-12-05): the tree handed out at `head`, another task's commit made on `head` and
+// kept under `kept_at`, and the tree's HEAD moved to it - as 468 T241's builder moved b1 to 468 T240's 26b0d2c702 - then the
+// builder's own work left uncommitted. The hand-in folded every commit since the recorded base, so the other task's commit was
+// handed in as this one's own.
 fn moved_onto(tag: &str, kept_at: &str) -> (TempDir, PathBuf, PathBuf, String) {
     let (dir, root, tree) = pool(tag);
     let head = git(&root, &["rev-parse", "HEAD"]);

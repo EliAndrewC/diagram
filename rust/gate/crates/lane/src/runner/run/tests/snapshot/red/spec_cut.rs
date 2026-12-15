@@ -1,8 +1,8 @@
-//! A BISECTION'S PREFIX REFUSED ON A SPEC ROW A LATER CHANGE OF THE BATCH FIXED (465 T16, lane-53's finding f88): lane-50's attempt 5
-//! ran the prefix [96a8fa5480] of a bisection, and its first pass refused `.../archive/tasks-done/039-T168-T168.md:3: task id T168 is
-//! taken` - a duplicate part the snapshot's own later commit bfc151cb1a removes, so the batch's candidate never held it. The row named
-//! no change, the tree stood off the batch's ref, and the runner stopped. Such a row is no red of the prefix: the prefix is gated
-//! alone and never pushed, as a prefix's first-pass hold or refusal is (464 T12), and the bisection goes on.
+// A BISECTION'S PREFIX REFUSED ON A SPEC ROW A LATER CHANGE OF THE BATCH FIXED (465 T16, lane-53's finding f88): lane-50's attempt 5
+// ran the prefix [96a8fa5480] of a bisection, and its first pass refused `.../archive/tasks-done/039-T168-T168.md:3: task id T168 is
+// taken` - a duplicate part the snapshot's own later commit bfc151cb1a removes, so the batch's candidate never held it. The row named
+// no change, the tree stood off the batch's ref, and the runner stopped. Such a row is no red of the prefix: the prefix is gated
+// alone and never pushed, as a prefix's first-pass hold or refusal is (464 T12), and the bisection goes on.
 
 use super::*;
 
@@ -12,7 +12,7 @@ const ROW: &str = "land: refused before anything ran - nothing landed, nothing t
   push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id
 ";
 
-/// A staged hand-in of `task` whose one commit removes `file`, on `develop`'s tip ([`World::on_develop`]'s other half).
+// A staged hand-in of `task` whose one commit removes `file`, on `develop`'s tip ([`World::on_develop`]'s other half).
 fn removed_on_develop(w: &World, task: &str, file: &str) -> String {
     let sha = w.on_develop(task, "rm.txt", "r\n");
     let tree = w.dir.path().join(format!("s-{task}-rm.txt"));

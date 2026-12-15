@@ -1,4 +1,4 @@
-//! The title card's choices and their modals, as `choices.py` lists them (feature 449 T149; expected values the Python's).
+// The title card's choices and their modals, as `choices.py` lists them (feature 449 T149; expected values the Python's).
 
 use serde_json::{json, Map, Value};
 

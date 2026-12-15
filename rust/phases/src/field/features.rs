@@ -1,8 +1,8 @@
-//! The features in the middle of the fields (feature 444 T16): the pocket pond sunk in one low plot, and the grave - an island
-//! that splits its plot in two, or a corner grave the bund is carried round.
-//!
-//! Research:
-//!     ponds, rocks and graves - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: paddy on a broad valley floor - a pond on a low plot, no rock outcrop, may have a grave
+// The features in the middle of the fields (feature 444 T16): the pocket pond sunk in one low plot, and the grave - an island
+// that splits its plot in two, or a corner grave the bund is carried round.
+//
+// Research:
+//     ponds, rocks and graves - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: paddy on a broad valley floor - a pond on a low plot, no rock outcrop, may have a grave
 
 use super::fan::Pt;
 use super::geom::{dist, seg_dist, signed_area};
@@ -10,38 +10,38 @@ use super::lattice::Basin;
 use super::rules::{held, FieldRefused};
 use crate::pyrand::knob_rng;
 
-/// The share of maps with low plots that sink a pond in one, in hundredths.
-///
-/// Research:
-///     the pond's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a little over half the time, where it has low plots, a GUESS
+// The share of maps with low plots that sink a pond in one, in hundredths.
+//
+// Research:
+//     the pond's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a little over half the time, where it has low plots, a GUESS
 pub const POND_PCT: u32 = 55;
-/// The pond's radii as shares of its plot's shorter side.
-///
-/// Research:
-///     the pond's size - GUESS: the record silent on its size, 0008 sinks it wholly in one plot, never across a bund, and gives no size; 0.4 and 0.28 of the plot's shorter side
+// The pond's radii as shares of its plot's shorter side.
+//
+// Research:
+//     the pond's size - GUESS: the record silent on its size, 0008 sinks it wholly in one plot, never across a bund, and gives no size; 0.4 and 0.28 of the plot's shorter side
 pub const POND_SHARE: (f64, f64) = (0.4, 0.28);
-/// The share of the room from the pond's middle to its plot's nearest side its longer radius may take.
-///
-/// Research:
-///     the fit - NONE: a margin of the geometry, so the edge stands just inside the plot rather than on its bund
+// The share of the room from the pond's middle to its plot's nearest side its longer radius may take.
+//
+// Research:
+//     the fit - NONE: a margin of the geometry, so the edge stands just inside the plot rather than on its bund
 pub const POND_FIT: f64 = 0.95;
-/// The share of maps that draw a grave in the fields, in tenths.
-///
-/// Research:
-///     the grave's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: about three maps in ten, this project's choice and an arbitrary one
+// The share of maps that draw a grave in the fields, in tenths.
+//
+// Research:
+//     the grave's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: about three maps in ten, this project's choice and an arbitrary one
 pub const GRAVE_IN_TEN: u32 = 3;
-/// How far a corner grave's middle stands clear of each edge of its corner, and how far every way the plot keeps off a grave's
-/// mound (feet): the mound's 6.5 ft half-length and a bund's 1.5.
-///
-/// Research:
-///     the corner grave - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a short step in from its corner, clear of any ditch or path along the plot's edge, with the bund carried round it; the step a GUESS, 8 ft clear of each edge
-///     the plot kept off the mound - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on how far; the mound's half-length and a bund, 8 ft every way
+// How far a corner grave's middle stands clear of each edge of its corner, and how far every way the plot keeps off a grave's
+// mound (feet): the mound's 6.5 ft half-length and a bund's 1.5.
+//
+// Research:
+//     the corner grave - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a short step in from its corner, clear of any ditch or path along the plot's edge, with the bund carried round it; the step a GUESS, 8 ft clear of each edge
+//     the plot kept off the mound - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on how far; the mound's half-length and a bund, 8 ft every way
 pub const CORNER_FT: (f64, f64) = (8.0, 8.0);
 
-/// A pocket pond: its middle and its two radii (feet).
-///
-/// Research:
-///     a pond's record - NONE: the record's type, holding what `pocket_pond` decides
+// A pocket pond: its middle and its two radii (feet).
+//
+// Research:
+//     a pond's record - NONE: the record's type, holding what `pocket_pond` decides
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pond {
     pub x: f64,
@@ -50,10 +50,10 @@ pub struct Pond {
     pub ry: f64,
 }
 
-/// A grave in the fields: where it stands, its form, and the plots it leaves in place of its host (the host's index first).
-///
-/// Research:
-///     a grave's record - NONE: the record's type, holding what `grave` decides
+// A grave in the fields: where it stands, its form, and the plots it leaves in place of its host (the host's index first).
+//
+// Research:
+//     a grave's record - NONE: the record's type, holding what `grave` decides
 #[derive(Debug, Clone, PartialEq)]
 pub struct Grave {
     pub at: Pt,
@@ -62,10 +62,10 @@ pub struct Grave {
     pub rings: Vec<Vec<Pt>>,
 }
 
-/// The mean of a ring's corners.
-///
-/// Research:
-///     the middle - NONE: geometry
+// The mean of a ring's corners.
+//
+// Research:
+//     the middle - NONE: geometry
 fn centroid(ring: &[Pt]) -> Pt {
     #[expect(clippy::cast_precision_loss, reason = "a basin's handful of corners")]
     let n = ring.len() as f64;
@@ -75,16 +75,16 @@ fn centroid(ring: &[Pt]) -> Pt {
     )
 }
 
-/// The pocket pond, if this map sinks one: in a plot of the lowest row chosen from the seed, at its middle, its radii fitted once
-/// inside the middle's least distance to the plot's sides, so its edge lies wholly inside the plot.
-///
-/// Research:
-///     which low plot - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on which low plot holds the pond; any plot of the lowest row, at even odds
-///     the pond in a low plot - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: sunk wholly in one low plot, never across a bund - sixteen points of its edge held inside the plot
-///     at the plot's middle - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on where in its plot a pond lies; at the host's centroid, and no pond where the centroid falls outside the plot
-///     the pond's form - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on a dish pond's shape and where in its plot; an ellipse squared to the map at the plot's middle
-///     the pond's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a little over half the time, where it has low plots (`POND_PCT`)
-///     the pond's size - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on a dish pond's size; `POND_SHARE` of the plot's shortest side, fitted once to `POND_FIT` of the room from its middle to the plot's nearest side where that is smaller
+// The pocket pond, if this map sinks one: in a plot of the lowest row chosen from the seed, at its middle, its radii fitted once
+// inside the middle's least distance to the plot's sides, so its edge lies wholly inside the plot.
+//
+// Research:
+//     which low plot - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on which low plot holds the pond; any plot of the lowest row, at even odds
+//     the pond in a low plot - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: sunk wholly in one low plot, never across a bund - sixteen points of its edge held inside the plot
+//     at the plot's middle - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on where in its plot a pond lies; at the host's centroid, and no pond where the centroid falls outside the plot
+//     the pond's form - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on a dish pond's shape and where in its plot; an ellipse squared to the map at the plot's middle
+//     the pond's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a little over half the time, where it has low plots (`POND_PCT`)
+//     the pond's size - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on a dish pond's size; `POND_SHARE` of the plot's shortest side, fitted once to `POND_FIT` of the room from its middle to the plot's nearest side where that is smaller
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -141,20 +141,20 @@ pub fn pocket_pond(
     within(rx, ry).then_some((i, Pond { x, y, rx, ry }))
 }
 
-/// The grave, if this map draws one: a plot rolled from the seed (never `skip`, the pond's), its form `form` (the `grave_form`
-/// knob, rolled by the caller from its table). An island splits its host through the mound into two plots across the fall, each
-/// notched `CORNER_FT.1` round the mound; a corner grave carves a corner rolled from the seed round its mound, set `CORNER_FT.0`
-/// clear of both its edges. A cut that would break a basin's rule is refused, and the next plot tried, a bounded number of times.
-///
-/// Research:
-///     the island splits its plot - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: the host plot is split in two through the mound, as if a bund were run out to the island, and each half stops short of the mound, a GUESS - the split across the fall, from one side's middle to the other's
-///     the bund round the corner - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a corner grave stands a short step in from its corner, clear of any ditch or path along the plot's edge, and the plot's bund is carried round it out to the corner, a GUESS - the corner rolled among the plot's four
-///     no basin under the grave - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: no flooded basin runs under a field grave; the paddy is carved round it
-///     the grave's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: about three maps in ten draw a grave in the fields (`GRAVE_IN_TEN`)
-///     its host - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on which plot keeps a grave; any of the field's plots at even odds, the low ones among them, the pond's plot excepted
-///
-/// # Errors
-/// `FieldRefused` when no plot tried takes the grave within its rules.
+// The grave, if this map draws one: a plot rolled from the seed (never `skip`, the pond's), its form `form` (the `grave_form`
+// knob, rolled by the caller from its table). An island splits its host through the mound into two plots across the fall, each
+// notched `CORNER_FT.1` round the mound; a corner grave carves a corner rolled from the seed round its mound, set `CORNER_FT.0`
+// clear of both its edges. A cut that would break a basin's rule is refused, and the next plot tried, a bounded number of times.
+//
+// Research:
+//     the island splits its plot - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: the host plot is split in two through the mound, as if a bund were run out to the island, and each half stops short of the mound, a GUESS - the split across the fall, from one side's middle to the other's
+//     the bund round the corner - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a corner grave stands a short step in from its corner, clear of any ditch or path along the plot's edge, and the plot's bund is carried round it out to the corner, a GUESS - the corner rolled among the plot's four
+//     no basin under the grave - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: no flooded basin runs under a field grave; the paddy is carved round it
+//     the grave's odds - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: about three maps in ten draw a grave in the fields (`GRAVE_IN_TEN`)
+//     its host - GUESS: research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html silent on which plot keeps a grave; any of the field's plots at even odds, the low ones among them, the pond's plot excepted
+//
+// # Errors
+// `FieldRefused` when no plot tried takes the grave within its rules.
 pub fn grave(
     basins: &[Basin],
     seed: i64,
@@ -202,11 +202,11 @@ pub fn grave(
     })
 }
 
-/// An island grave in `r`: the mound at the middle of the split across the fall (from `r[0]`-`r[3]`'s middle to `r[1]`-`r[2]`'s),
-/// the two halves notched `CORNER_FT.1` every way round it.
-///
-/// Research:
-///     the split and its notch - NONE: geometry; the rules are `grave`'s
+// An island grave in `r`: the mound at the middle of the split across the fall (from `r[0]`-`r[3]`'s middle to `r[1]`-`r[2]`'s),
+// the two halves notched `CORNER_FT.1` every way round it.
+//
+// Research:
+//     the split and its notch - NONE: geometry; the rules are `grave`'s
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -247,11 +247,11 @@ fn island(r: &[Pt]) -> (Pt, Vec<Vec<Pt>>) {
     (m, vec![upper, lower])
 }
 
-/// A corner grave in `r`'s first corner: its middle `CORNER_FT.0` clear of both edges along the corner's bisector, the corner cut
-/// off along a chord that keeps `CORNER_FT.1` clear of it.
-///
-/// Research:
-///     the carve - NONE: geometry; the rules are `grave`'s
+// A corner grave in `r`'s first corner: its middle `CORNER_FT.0` clear of both edges along the corner's bisector, the corner cut
+// off along a chord that keeps `CORNER_FT.1` clear of it.
+//
+// Research:
+//     the carve - NONE: geometry; the rules are `grave`'s
 fn corner(r: &[Pt]) -> (Pt, Vec<Vec<Pt>>) {
     let (e1, e3) = (super::geom::unit(r[0], r[1]), super::geom::unit(r[0], r[3]));
     let bis = super::geom::unit((0.0, 0.0), (e1.0 + e3.0, e1.1 + e3.1));
@@ -271,18 +271,18 @@ fn corner(r: &[Pt]) -> (Pt, Vec<Vec<Pt>>) {
     )
 }
 
-/// The midpoint of two points.
-///
-/// Research:
-///     the midpoint - NONE: geometry
+// The midpoint of two points.
+//
+// Research:
+//     the midpoint - NONE: geometry
 fn mid(a: Pt, b: Pt) -> Pt {
     (f64::midpoint(a.0, b.0), f64::midpoint(a.1, b.1))
 }
 
-/// The point `d` feet from `a` toward `b`.
-///
-/// Research:
-///     the step - NONE: geometry
+// The point `d` feet from `a` toward `b`.
+//
+// Research:
+//     the step - NONE: geometry
 fn toward(a: Pt, b: Pt, d: f64) -> Pt {
     let u = super::geom::unit(a, b);
     (a.0 + u.0 * d, a.1 + u.1 * d)

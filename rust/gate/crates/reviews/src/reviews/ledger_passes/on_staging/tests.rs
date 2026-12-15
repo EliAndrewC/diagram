@@ -1,4 +1,4 @@
-//! 486 T09: a landing's refusal reads `staging`'s rows beside its own; the session's push does not.
+// 486 T09: a landing's refusal reads `staging`'s rows beside its own; the session's push does not.
 
 use serde_json::json;
 

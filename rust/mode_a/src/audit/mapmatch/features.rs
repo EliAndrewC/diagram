@@ -1,10 +1,10 @@
-//! A settlement map's recorded features as the map check reads them (feature 449 T175, `mapmatch.py`'s `MapFeature`, `_pairs`,
-//! `_features` and `load_map`): each manifest list in map px, as a point, a circle, a rect or a line, in the shapes research.md R2 names -
-//! read from the JSON as Python's `json.load` made it, so a `float()` of a string or a bool, a missing key and a value of the wrong type
-//! fail or pass as they did.
-//!
-//! Research:
-//!     the map's features - NONE: a recorded manifest read into shapes, deciding nothing about a building
+// A settlement map's recorded features as the map check reads them (feature 449 T175, `mapmatch.py`'s `MapFeature`, `_pairs`,
+// `_features` and `load_map`): each manifest list in map px, as a point, a circle, a rect or a line, in the shapes research.md R2 names -
+// read from the JSON as Python's `json.load` made it, so a `float()` of a string or a bool, a missing key and a value of the wrong type
+// fail or pass as they did.
+//
+// Research:
+//     the map's features - NONE: a recorded manifest read into shapes, deciding nothing about a building
 
 use std::path::Path;
 
@@ -15,13 +15,13 @@ use serde_json::{Map, Value};
 use crate::audit::checks::min_of;
 use crate::py::{hypot, max, min};
 
-/// The mark `pyjson::loads` keeps a number `serde_json` cannot hold under (an integer past 64 bits, a NaN, an infinity).
+// The mark `pyjson::loads` keeps a number `serde_json` cannot hold under (an integer past 64 bits, a NaN, an infinity).
 const KEPT: char = '\u{10FE00}';
 
-/// Python's `float()` of what `json.load` made of a value.
-///
-/// # Errors
-/// `float()`'s `ValueError` for a string it cannot read, its `TypeError` for `None`, a list or a dict.
+// Python's `float()` of what `json.load` made of a value.
+//
+// # Errors
+// `float()`'s `ValueError` for a string it cannot read, its `TypeError` for `None`, a list or a dict.
 pub fn json_float(v: &Value) -> Result<f64, Error> {
     match v {
         Value::Bool(b) => Ok(f64::from(u8::from(*b))),
@@ -40,20 +40,20 @@ pub fn json_float(v: &Value) -> Result<f64, Error> {
     }
 }
 
-/// `rec[key]`, the Python's `KeyError` where it is missing.
-///
-/// # Errors
-/// The key is not there.
+// `rec[key]`, the Python's `KeyError` where it is missing.
+//
+// # Errors
+// The key is not there.
 pub fn item<'v>(rec: &'v Map<String, Value>, key: &str) -> Result<&'v Value, Error> {
     rec.get(key).ok_or_else(|| Error::new("KeyError", key))
 }
 
-/// `float(rec.get(key, 0.0))`.
+// `float(rec.get(key, 0.0))`.
 fn float_or_zero(rec: &Map<String, Value>, key: &str) -> Result<f64, Error> {
     rec.get(key).map_or(Ok(0.0), json_float)
 }
 
-/// One recorded map feature in map px: a point (`r` 0), a circle, a rect (`w`, `h`) or a line (`pts`).
+// One recorded map feature in map px: a point (`r` 0), a circle, a rect (`w`, `h`) or a line (`pts`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MapFeature {
     pub cls: String,
@@ -79,7 +79,7 @@ impl MapFeature {
         }
     }
 
-    /// How far (px, py) is from the feature's edge - zero inside a rect or a circle, on a line.
+    // How far (px, py) is from the feature's edge - zero inside a rect or a circle, on a line.
     #[must_use]
     pub fn distance(&self, px: f64, py: f64) -> f64 {
         if !self.pts.is_empty() {
@@ -107,7 +107,7 @@ impl MapFeature {
         max(0.0, hypot(px - self.x, py - self.y) - self.r)
     }
 
-    /// Any part of the feature lies inside the frame (x0, y0, x1, y1).
+    // Any part of the feature lies inside the frame (x0, y0, x1, y1).
     #[must_use]
     pub fn in_frame(&self, frame: (f64, f64, f64, f64)) -> bool {
         let (x0, y0, x1, y1) = frame;
@@ -130,7 +130,7 @@ impl MapFeature {
     }
 }
 
-/// From a point to a segment (`mapmatch._seg_distance`: the foot `a + t * d` taken first).
+// From a point to a segment (`mapmatch._seg_distance`: the foot `a + t * d` taken first).
 #[must_use]
 pub fn seg_distance(px: f64, py: f64, a: (f64, f64), b: (f64, f64)) -> f64 {
     let ((ax, ay), (bx, by)) = (a, b);
@@ -145,7 +145,7 @@ pub fn seg_distance(px: f64, py: f64, a: (f64, f64), b: (f64, f64)) -> f64 {
     hypot(px - (ax + t * dx), py - (ay + t * dy))
 }
 
-/// A segment with both ends outside the frame still crosses it when the point of it closest to the frame's center lies inside.
+// A segment with both ends outside the frame still crosses it when the point of it closest to the frame's center lies inside.
 fn seg_crosses(a: (f64, f64), b: (f64, f64), frame: (f64, f64, f64, f64)) -> bool {
     let (x0, y0, x1, y1) = frame;
     let (cx, cy) = (crate::py::half_sum(x0, x1), crate::py::half_sum(y0, y1));
@@ -162,11 +162,11 @@ fn seg_crosses(a: (f64, f64), b: (f64, f64), frame: (f64, f64, f64, f64)) -> boo
     x0 <= qx && qx <= x1 && y0 <= qy && qy <= y1
 }
 
-/// `_pairs(seq)`: every item of `seq` that is a list of at least two, as a point; iterating a string's characters or a dict's keys finds
-/// none.
-///
-/// # Errors
-/// `seq` is no iterable (a number, a bool, None), or a coordinate `float()` refuses.
+// `_pairs(seq)`: every item of `seq` that is a list of at least two, as a point; iterating a string's characters or a dict's keys finds
+// none.
+//
+// # Errors
+// `seq` is no iterable (a number, a bool, None), or a coordinate `float()` refuses.
 pub fn pairs(seq: &Value) -> Result<Vec<(f64, f64)>, Error> {
     let mut out = Vec::new();
     for p in crate::py::iterate(seq)? {
@@ -179,13 +179,13 @@ pub fn pairs(seq: &Value) -> Result<Vec<(f64, f64)>, Error> {
     Ok(out)
 }
 
-/// The keys whose value is one polyline, a flat list of points, rather than a list of records.
+// The keys whose value is one polyline, a flat list of points, rather than a list of records.
 pub const POLYLINE_KEYS: [&str; 3] = ["lane", "road", "ring_road"];
 
-/// The manifest list `key` as features of class `cls`.
-///
-/// # Errors
-/// A coordinate `float()` refuses, a record missing the key its shape needs, a value that is not iterable where one is.
+// The manifest list `key` as features of class `cls`.
+//
+// # Errors
+// A coordinate `float()` refuses, a record missing the key its shape needs, a value that is not iterable where one is.
 pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFeature>, Error> {
     let mut out = Vec::new();
     let Some(Value::Array(recs)) = recs else {
@@ -277,14 +277,14 @@ pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFea
     Ok(out)
 }
 
-/// The map's recorded manifest (`json.load` of the file; the Python's memo of 8 is not carried - a reading is a pure function of the file,
-/// which nothing writes during a run).
-///
-/// Research:
-///     the map's manifest - NONE: the recorded manifest read as `json.load` reads it, each time asked (the Python's memo of 8 not carried), deciding nothing about the place
-///
-/// # Errors
-/// The file cannot be read, or is not JSON.
+// The map's recorded manifest (`json.load` of the file; the Python's memo of 8 is not carried - a reading is a pure function of the file,
+// which nothing writes during a run).
+//
+// Research:
+//     the map's manifest - NONE: the recorded manifest read as `json.load` reads it, each time asked (the Python's memo of 8 not carried), deciding nothing about the place
+//
+// # Errors
+// The file cannot be read, or is not JSON.
 pub fn load_map(path: &Path) -> Result<Value, Error> {
     let text = l7r_gate_core::record::read_text(path)
         .map_err(|e| crate::py::os_error(&e, &path.to_string_lossy()))?;
@@ -292,10 +292,10 @@ pub fn load_map(path: &Path) -> Result<Value, Error> {
         .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))
 }
 
-/// `m.get(key)` of a manifest: a dict's value, the Python's `AttributeError` for anything else `json.load` can make.
-///
-/// # Errors
-/// The manifest is not a dict.
+// `m.get(key)` of a manifest: a dict's value, the Python's `AttributeError` for anything else `json.load` can make.
+//
+// # Errors
+// The manifest is not a dict.
 pub fn get<'v>(m: &'v Value, key: &str) -> Result<Option<&'v Value>, Error> {
     match m {
         Value::Object(map) => Ok(map.get(key)),

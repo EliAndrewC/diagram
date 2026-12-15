@@ -1,7 +1,7 @@
-//! `make layout-move STEP=trees` and `make layout-restore STEP=trees` on a scratch world (463 T116, step 6's unit M1b): the move
-//! refused, nothing written, while a precondition does not stand; the round trip - the move, then the restore - on a ready world,
-//! each tree made at `origin/main` and named FREE in the checkout's registry, then removed with its cache and its entry; each run's
-//! `layout` line; and the restore refused, nothing removed, over a tree not empty, a held entry or the cutover's.
+// `make layout-move STEP=trees` and `make layout-restore STEP=trees` on a scratch world (463 T116, step 6's unit M1b): the move
+// refused, nothing written, while a precondition does not stand; the round trip - the move, then the restore - on a ready world,
+// each tree made at `origin/main` and named FREE in the checkout's registry, then removed with its cache and its entry; each run's
+// `layout` line; and the restore refused, nothing removed, over a tree not empty, a held entry or the cutover's.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ fn layout(root: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Rep
     run(&words(&["layout", verb, step]), root, &env(dir))
 }
 
-/// The `layout` lines of the lane's log under `root`'s common directory.
+// The `layout` lines of the lane's log under `root`'s common directory.
 fn layout_lines(root: &Path) -> Vec<serde_json::Value> {
     let text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap_or_default();
     text.lines()

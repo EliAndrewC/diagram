@@ -1,5 +1,5 @@
-//! `wake-calls-hooks` (470 T60) on a fixture clone with a pool and a transcript: a wake's tool-calling turns counted from its last
-//! wake, the notice past the bar on a turn's first call alone, the Stop's one log line, and everyone but the coordinator passing.
+// `wake-calls-hooks` (470 T60) on a fixture clone with a pool and a transcript: a wake's tool-calling turns counted from its last
+// wake, the notice past the bar on a turn's first call alone, the Stop's one log line, and everyone but the coordinator passing.
 // GUARD_EDIT_OK: feature 470 T60 - the new guard's tests
 
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// A clone `c` with a pool of one tree, and its events directory.
+// A clone `c` with a pool of one tree, and its events directory.
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-wake-calls-{tag}"));
     let base = dir.path().canonicalize().unwrap();
@@ -34,7 +34,7 @@ fn result(id: &str) -> Value {
     json!({"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": id}]}})
 }
 
-/// One assistant record of message `msg`: a tool call `id`, or words where `id` is "".
+// One assistant record of message `msg`: a tool call `id`, or words where `id` is "".
 fn said(msg: &str, id: &str) -> Value {
     let block = if id.is_empty() {
         json!({"type": "text", "text": "done"})
@@ -44,8 +44,8 @@ fn said(msg: &str, id: &str) -> Value {
     json!({"type": "assistant", "message": {"id": msg, "role": "assistant", "content": [block]}})
 }
 
-/// A transcript: an old wake and its turn, then `wake`, then `turns` turns of one call each (`m<i>`, `u<i>`), the last one's second
-/// parallel call `u<n>b` written beside it.
+// A transcript: an old wake and its turn, then `wake`, then `turns` turns of one call each (`m<i>`, `u<i>`), the last one's second
+// parallel call `u<n>b` written beside it.
 fn transcript(clone: &Path, wake: &str, turns: usize) -> String {
     let mut rows = vec![
         user(
@@ -164,8 +164,8 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(pre(&clone, &past, "u5").is_empty());
 }
 
-/// RED FIRST (468 T107; the GM 2026-12-03: "make each say a thing once until it changes"): the notice is said on the first turn
-/// past the bar of a wake, and not on the wake's later turns; a new wake past the bar is said again.
+// RED FIRST (468 T107; the GM 2026-12-03: "make each say a thing once until it changes"): the notice is said on the first turn
+// past the bar of a wake, and not on the wake's later turns; a new wake past the bar is said again.
 // GUARD_EDIT_OK: feature 468 T107 - the notice said once a wake
 #[test]
 fn the_notice_is_said_once_a_wake() {
@@ -317,8 +317,8 @@ fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     assert!(pre(&bare, &path, "u6").is_empty());
 }
 
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator:
-/// past the bar its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
+// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator:
+// past the bar its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
@@ -334,14 +334,14 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     assert!(lines(&clone).is_empty());
 }
 
-/// A message the GM typed while a turn ran, as the harness writes it: an `attachment` record of type `queued_command`, its origin
-/// human (a background task's notification arrives the same way, its origin `task-notification`).
+// A message the GM typed while a turn ran, as the harness writes it: an `attachment` record of type `queued_command`, its origin
+// human (a background task's notification arrives the same way, its origin `task-notification`).
 fn queued(kind: &str, t: &str) -> Value {
     json!({"type": "attachment", "timestamp": t, "attachment": {"type": "queued_command", "commandMode": "prompt",
         "origin": {"kind": kind}, "prompt": "Okay, I am about to leave for work", "timestamp": t}})
 }
 
-/// A transcript of a GM wake and one turn (`m1`, `u1`), then `after` and the asked turn's call `u2`.
+// A transcript of a GM wake and one turn (`m1`, `u1`), then `after` and the asked turn's call `u2`.
 fn mid_turn(clone: &Path, after: &[Value]) -> String {
     let mut rows = vec![
         user("please look at the map", "2026-12-10T13:21:17.000Z"),
@@ -356,8 +356,8 @@ fn mid_turn(clone: &Path, after: &[Value]) -> String {
     path.to_string_lossy().into_owned()
 }
 
-/// RED FIRST (477 T353; the GM 2026-12-10, 477 request.md: "I had to wait for several minutes for an acknowledgement to what I've said
-/// to you"): a message the GM typed mid-turn is told on the next call, quoted, below the wake's bar too - once for that message.
+// RED FIRST (477 T353; the GM 2026-12-10, 477 request.md: "I had to wait for several minutes for an acknowledgement to what I've said
+// to you"): a message the GM typed mid-turn is told on the next call, quoted, below the wake's bar too - once for that message.
 #[test]
 fn a_gm_message_typed_mid_turn_is_told_once() {
     let (_dir, clone) = world("mid-turn");
@@ -373,9 +373,9 @@ acknowledge it in one line of text before your next tool call.";
     assert_eq!(pre(&clone, &later, "u2").len(), 1);
 }
 
-/// The plan review of T353, round 1: a line of text after the message is no bar - a hook cannot tell an acknowledgement from a
-/// progress line (the 13:25:34Z message's first line was one) - so it is told all the same; a task's notification says nothing,
-/// and of two messages the newest is quoted.
+// The plan review of T353, round 1: a line of text after the message is no bar - a hook cannot tell an acknowledgement from a
+// progress line (the 13:25:34Z message's first line was one) - so it is told all the same; a task's notification says nothing,
+// and of two messages the newest is quoted.
 #[test]
 fn a_line_of_text_after_the_message_is_no_bar_and_a_tasks_notification_says_nothing() {
     let (_dir, clone) = world("mid-turn-text");

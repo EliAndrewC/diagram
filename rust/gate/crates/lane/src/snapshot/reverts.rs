@@ -1,32 +1,32 @@
-//! A SNAPSHOT THAT REVERTS WHAT `develop` HOLDS (477 T481): before the correctness tier moves `develop`, each lane eject on the
-//! snapshot's chain (`eject: revert <feature> <tasks> (<sha>) of snapshot ...`, `land`'s `eject_revert.rs`) whose reverted hand-in
-//! `develop` already holds - promoted, so its box ticked there (477 T198) - is asked whether it still stands: a file it changed
-//! outside `specs/` that the snapshot holds as the revert left it, or with the hand-in's change undone though a
-//! later commit edited it since (a line it added missing, a run it removed standing again with its neighbors), and `develop`
-//! holds otherwise. Any such: the snapshot held red
-//! (its `run` line's red unit and `owed` `why` [`REVERTS`]), one `owed` line naming each task and file, `develop` unmoved and nothing
-//! ejected - as a task id on a second line is held (464 T131) - until a repair puts the files back on `staging`.
-//!
-//! AN EJECT A LATER REPAIR CANCELS (477 T551): where the chain holds, after the eject, a repair's hand-in of one of its tasks
-//! (`<key> <tasks> ... repair r<n>`) that no later eject reverts, the eject does not refuse: the net change against `develop` of
-//! the files it still reverts is written to the attempt as information. WHY: on 2026-12-15 lane-484's eject of 486 T12
-//! (afc8c82b28) and r526's re-apply with its mend (b9a5d2b6e2) held the tier from 03:04Z to past 04:32Z, two arbiter asks
-//! (ask:tier-reverts-r526, -2) and a `make tier-carry` - the mend read as the hand-in undone. A DECISION of T551 (the record
-//! silent): the repair is read from its subject, so a repair hand-in whose subject names no `repair r<n>` cancels nothing.
-//!
-//! WHY: on 2026-12-13 lane-446's ejects (63905205c0, 5b1c68dbb1, 517094d123, 8e010b714c) reverted on `staging` the code of 477
-//! T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a; the next promotion would have
-//! taken each off `develop`, its box still ticked, and a repair answered moot as already built (r492's form) left it so. The cause
-//! of those ejects, the lane's tick refusing a task already ticked on develop, is 477 T480's.
+// A SNAPSHOT THAT REVERTS WHAT `develop` HOLDS (477 T481): before the correctness tier moves `develop`, each lane eject on the
+// snapshot's chain (`eject: revert <feature> <tasks> (<sha>) of snapshot ...`, `land`'s `eject_revert.rs`) whose reverted hand-in
+// `develop` already holds - promoted, so its box ticked there (477 T198) - is asked whether it still stands: a file it changed
+// outside `specs/` that the snapshot holds as the revert left it, or with the hand-in's change undone though a
+// later commit edited it since (a line it added missing, a run it removed standing again with its neighbors), and `develop`
+// holds otherwise. Any such: the snapshot held red
+// (its `run` line's red unit and `owed` `why` [`REVERTS`]), one `owed` line naming each task and file, `develop` unmoved and nothing
+// ejected - as a task id on a second line is held (464 T131) - until a repair puts the files back on `staging`.
+//
+// AN EJECT A LATER REPAIR CANCELS (477 T551): where the chain holds, after the eject, a repair's hand-in of one of its tasks
+// (`<key> <tasks> ... repair r<n>`) that no later eject reverts, the eject does not refuse: the net change against `develop` of
+// the files it still reverts is written to the attempt as information. WHY: on 2026-12-15 lane-484's eject of 486 T12
+// (afc8c82b28) and r526's re-apply with its mend (b9a5d2b6e2) held the tier from 03:04Z to past 04:32Z, two arbiter asks
+// (ask:tier-reverts-r526, -2) and a `make tier-carry` - the mend read as the hand-in undone. A DECISION of T551 (the record
+// silent): the repair is read from its subject, so a repair hand-in whose subject names no `repair r<n>` cancels nothing.
+//
+// WHY: on 2026-12-13 lane-446's ejects (63905205c0, 5b1c68dbb1, 517094d123, 8e010b714c) reverted on `staging` the code of 477
+// T461, T440, T464 and T459's record, all four ticked onto `develop` by check-2518's 8ebde2da3a; the next promotion would have
+// taken each off `develop`, its box still ticked, and a repair answered moot as already built (r492's form) left it so. The cause
+// of those ejects, the lane's tick refusing a task already ticked on develop, is 477 T480's.
 
 use std::path::Path;
 
 use l7r_gate_land::land::branches::short;
 
-/// A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
+// A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
 pub const REVERTS: &str = "reverts-develop";
 
-/// An eject's subject read: its feature, its tasks and the short sha of the hand-in it reverts.
+// An eject's subject read: its feature, its tasks and the short sha of the hand-in it reverts.
 fn eject_of(subject: &str) -> Option<(&str, &str, &str)> {
     let rest = subject.strip_prefix("eject: revert ")?;
     let (head, tail) = rest.split_once(" (")?;
@@ -35,7 +35,7 @@ fn eject_of(subject: &str) -> Option<(&str, &str, &str)> {
     Some((feature, tasks, sha))
 }
 
-/// The blob `rev` holds at `path`; none where it holds no such file.
+// The blob `rev` holds at `path`; none where it holds no such file.
 fn blob(tree: &Path, rev: &str, path: &str) -> Option<String> {
     crate::lane::git(
         tree,
@@ -43,8 +43,8 @@ fn blob(tree: &Path, rev: &str, path: &str) -> Option<String> {
     )
 }
 
-/// Each run of lines `diff` removed, with its neighbors on the old side (a context or removed line), trimmed - the hunk an eject
-/// puts back.
+// Each run of lines `diff` removed, with its neighbors on the old side (a context or removed line), trimmed - the hunk an eject
+// puts back.
 fn removed_runs(diff: &str) -> Vec<Vec<&str>> {
     let mut runs = Vec::new();
     let mut pre: Vec<(&str, bool)> = Vec::new();
@@ -62,7 +62,7 @@ fn removed_runs(diff: &str) -> Vec<Vec<&str>> {
     runs
 }
 
-/// The removed runs of one hunk's old side `pre`, each with the line before and after it where the hunk has one.
+// The removed runs of one hunk's old side `pre`, each with the line before and after it where the hunk has one.
 fn runs_of<'a>(pre: &[(&'a str, bool)], runs: &mut Vec<Vec<&'a str>>) {
     let mut i = 0;
     while i < pre.len() {
@@ -79,9 +79,9 @@ fn runs_of<'a>(pre: &[(&'a str, bool)], runs: &mut Vec<Vec<&'a str>>) {
     }
 }
 
-/// Whether the hand-in `sha`'s change to `path` is undone at `s`, though a later commit edited the file the eject reverted (the
-/// plan review of 477 T481, rounds 1 and 2): a line it added missing (blank lines aside), or a run of lines it removed standing
-/// again with its neighbors.
+// Whether the hand-in `sha`'s change to `path` is undone at `s`, though a later commit edited the file the eject reverted (the
+// plan review of 477 T481, rounds 1 and 2): a line it added missing (blank lines aside), or a run of lines it removed standing
+// again with its neighbors.
 fn undone(tree: &Path, sha: &str, s: &str, path: &str) -> bool {
     let diff =
         crate::lane::git(tree, &["diff", &format!("{sha}^"), sha, "--", path]).unwrap_or_default();
@@ -100,7 +100,7 @@ fn undone(tree: &Path, sha: &str, s: &str, path: &str) -> bool {
             .any(|run| lines.windows(run.len()).any(|w| w == run.as_slice()))
 }
 
-/// The task ids a list names (`T12`, `T12,T13`, `T12 T13`).
+// The task ids a list names (`T12`, `T12,T13`, `T12 T13`).
 fn ids(tasks: &str) -> Vec<&str> {
     tasks
         .split([',', ' '])
@@ -108,8 +108,8 @@ fn ids(tasks: &str) -> Vec<&str> {
         .collect()
 }
 
-/// Whether `subject` is a repair's hand-in of a task of `tasks` in feature `key` (`486 T12 repair r526: ...`, `483 T59 (fix round
-/// 1, repair r488): ...`): its leading task list sharing one, the words `repair r` and a digit after it.
+// Whether `subject` is a repair's hand-in of a task of `tasks` in feature `key` (`486 T12 repair r526: ...`, `483 T59 (fix round
+// 1, repair r488): ...`): its leading task list sharing one, the words `repair r` and a digit after it.
 fn repairs(subject: &str, key: &str, tasks: &[&str]) -> bool {
     let Some(rest) = subject.strip_prefix(key).and_then(|r| r.strip_prefix(' ')) else {
         return false;
@@ -123,8 +123,8 @@ fn repairs(subject: &str, key: &str, tasks: &[&str]) -> bool {
     shares && numbered
 }
 
-/// A REPAIR THAT CANCELS AN EJECT (477 T551): the later commit of `subjects` (the chain's, oldest first, with their commits) after
-/// the eject at `at` of `feature`'s `tasks`, that is a repair of one of them and that no later eject reverts; none where none is.
+// A REPAIR THAT CANCELS AN EJECT (477 T551): the later commit of `subjects` (the chain's, oldest first, with their commits) after
+// the eject at `at` of `feature`'s `tasks`, that is a repair of one of them and that no later eject reverts; none where none is.
 fn cancelled_by<'a>(
     subjects: &'a [(String, String)],
     at: usize,
@@ -148,19 +148,19 @@ fn cancelled_by<'a>(
         .next_back()
 }
 
-/// What [`standing`] reads of a snapshot's ejects: those still reverting a hand-in `develop` holds (held), and those a later repair
-/// of the same task cancels (information alone).
+// What [`standing`] reads of a snapshot's ejects: those still reverting a hand-in `develop` holds (held), and those a later repair
+// of the same task cancels (information alone).
 #[derive(Default)]
 pub(super) struct Reading {
-    /// `<feature> <tasks>, ejected by <eject> (reverting <sha>), still reverting (<file>, ...)` each.
+    // `<feature> <tasks>, ejected by <eject> (reverting <sha>), still reverting (<file>, ...)` each.
     pub held: Vec<String>,
-    /// `<feature> <tasks>, ejected by <eject> (reverting <sha>), cancelled by <repair>; net against develop:` and the diff, each.
+    // `<feature> <tasks>, ejected by <eject> (reverting <sha>), cancelled by <repair>; net against develop:` and the diff, each.
     pub repaired: Vec<String>,
 }
 
-/// Each eject of `chain` (the snapshot `s`'s commits over `develop` `d`) still reverting, at `s`, a hand-in `d` holds - but one a
-/// later repair of the same task cancels (477 T551: lane-484's eject of 486 T12 and r526's re-apply held the tier 90 minutes), whose
-/// net change against `d` of its files is said as information.
+// Each eject of `chain` (the snapshot `s`'s commits over `develop` `d`) still reverting, at `s`, a hand-in `d` holds - but one a
+// later repair of the same task cancels (477 T551: lane-484's eject of 486 T12 and r526's re-apply held the tier 90 minutes), whose
+// net change against `d` of its files is said as information.
 pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Reading {
     let mut out = Reading::default();
     let subjects: Vec<(String, String)> = chain
@@ -216,7 +216,7 @@ pub(super) fn standing(tree: &Path, d: &str, s: &str, chain: &[String]) -> Readi
     out
 }
 
-/// The `owed` line's text of snapshot `id` (`s`, over `develop` `d`) reverting what `develop` holds, `standing` each eject.
+// The `owed` line's text of snapshot `id` (`s`, over `develop` `d`) reverting what `develop` holds, `standing` each eject.
 pub(super) fn said(id: &str, s: &str, d: &str, standing: &[String]) -> String {
     format!(
         "lane: the correctness tier's snapshot {id} ({}) reverts on staging what develop holds - a lane eject of a hand-in develop already took, its box ticked there, would take it off develop: {} - develop stays at {}; put each file back as develop has it (`git checkout develop -- <its files>` in a repair's tree, any duplicate plan stub the eject left dropped; 477 T481) and hand it in",

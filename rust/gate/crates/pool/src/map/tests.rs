@@ -1,13 +1,13 @@
-//! `make map`'s command (feature 449 T221): a map named by its folder, a file in it or its name; its line; a failure's exit.
-//!
-//! Research: the map command's tests - NONE: fixtures and assertions, deciding nothing about a map
+// `make map`'s command (feature 449 T221): a map named by its folder, a file in it or its name; its line; a failure's exit.
+//
+// Research: the map command's tests - NONE: fixtures and assertions, deciding nothing about a map
 
 use super::{cli, resolve, USAGE};
 use crate::cache::tests::fixture;
 use crate::walk::walk;
 
-/// A folder (with or without its root, a trailing slash), a file in it and a bare name each name the map; anything else is refused with
-/// the forms.
+// A folder (with or without its root, a trailing slash), a file in it and a bare name each name the map; anything else is refused with
+// the forms.
 #[test]
 fn a_map_is_named_by_its_folder_a_file_in_it_or_its_name() {
     let f = fixture("map-resolve");
@@ -31,8 +31,8 @@ fn a_map_is_named_by_its_folder_a_file_in_it_or_its_name() {
     assert!(err.contains("MAP=pool/<tier>/<map>"), "{err}");
 }
 
-/// The command draws, then serves, each map and says so; a frozen exhibit is FROZEN; an unclassified folder, a name no map bears, a
-/// failed map and the cache unwritable each exit 1; no target or a flag is the usage.
+// The command draws, then serves, each map and says so; a frozen exhibit is FROZEN; an unclassified folder, a name no map bears, a
+// failed map and the cache unwritable each exit 1; no target or a flag is the usage.
 #[test]
 fn the_command_says_each_maps_verdict() {
     let mut f = fixture("map-cli");

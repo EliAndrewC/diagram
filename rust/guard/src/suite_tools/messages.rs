@@ -1,34 +1,34 @@
-//! EVERY GUARD MESSAGE HELD TO A BUDGET AND REVIEWED ONCE A WORDING (feature 451 T170; the GM 2026-11-23, on hook output length:
-//! "could we accomplish the same thing with no loss of fidelity and fewer tokens? ... Maybe even something mechanically enforced,
-//! where each hook must contain a comment explaining how many words it uses and mentioning the subagent check that reviewed it").
-//! A comment beside a message drifts from the text it describes, so the text itself is read: each refusal, block and notice a guard
-//! suite renders (`protocol::keep`, under `tests/hooks/hookrun.sh`) is held to its kind's budget, and its wording - the text with its
-//! paths, ids and numbers masked, keyed by the SHA-256 of guard, kind and that text - must have a verdict in `docs/records/guard-messages.tsv`:
-//! `PASS` from the `message-check` agent (`.claude/agents/message-check.md`), or `BASELINE`, a message that stood before T170 and is
-//! unreviewed. A new or changed wording is owed that review; past its budget it passes only where the review rules every word needed.
-//! A message that grows with a list is held at its worst case too, many items, rendered by [`worst`] beside the suites' renderings.
-//!
-//! ```text
-//! l7r-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
-//! l7r-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
-//! l7r-guard messages owed <corpus dir> <record> <bundles dir> <tree>   the same, written to `<bundles dir>/<tree>/<guard|all>/MANIFEST.md`
-//!                                         (each tree's and suite's own, 477 T21; `make guard-messages BUNDLE=1`)
-//!                                         (check and owed take `--only=<guard>` last: that guard's worst cases alone, 470 T09)
-//! l7r-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
-//!                                         (BREVITY:<failed key>: a second review failing on brevity alone, <failed key> the failed wording
-//!                                         this text replaced - the text stands, 451 T177); a key the store lacks is
-//!                                         looked up in the clone's keyed renderings too (474 T33)
-//! l7r-guard messages verdict <corpus dir> <record> <key> BASELINE <why>   a wording newly rendered left unreviewed, <why> its measured
-//!                                         characters a session under T177's break-even (451 T174)
-//! l7r-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
-//! l7r-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
-//! l7r-guard messages prune <corpus dir> <record> [<kept dir>] [--only=<guard>]   the recorded wordings no suite renders now dropped,
-//!                                         of a guard the store holds, once it owes nothing (477 T101; `check` names them); a wording
-//!                                         <kept dir> renders is kept, never owed (477 T137: another suite's rendering at no key of
-//!                                         this tree's content)
-//! ```
-//!
-//! The corpus directory is the TREE's own store, never one the clone's worktrees share (451 T281): [`store`].
+// EVERY GUARD MESSAGE HELD TO A BUDGET AND REVIEWED ONCE A WORDING (feature 451 T170; the GM 2026-11-23, on hook output length:
+// "could we accomplish the same thing with no loss of fidelity and fewer tokens? ... Maybe even something mechanically enforced,
+// where each hook must contain a comment explaining how many words it uses and mentioning the subagent check that reviewed it").
+// A comment beside a message drifts from the text it describes, so the text itself is read: each refusal, block and notice a guard
+// suite renders (`protocol::keep`, under `tests/hooks/hookrun.sh`) is held to its kind's budget, and its wording - the text with its
+// paths, ids and numbers masked, keyed by the SHA-256 of guard, kind and that text - must have a verdict in `docs/records/guard-messages.tsv`:
+// `PASS` from the `message-check` agent (`.claude/agents/message-check.md`), or `BASELINE`, a message that stood before T170 and is
+// unreviewed. A new or changed wording is owed that review; past its budget it passes only where the review rules every word needed.
+// A message that grows with a list is held at its worst case too, many items, rendered by [`worst`] beside the suites' renderings.
+//
+// ```text
+// l7r-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
+// l7r-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
+// l7r-guard messages owed <corpus dir> <record> <bundles dir> <tree>   the same, written to `<bundles dir>/<tree>/<guard|all>/MANIFEST.md`
+//                                         (each tree's and suite's own, 477 T21; `make guard-messages BUNDLE=1`)
+//                                         (check and owed take `--only=<guard>` last: that guard's worst cases alone, 470 T09)
+// l7r-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
+//                                         (BREVITY:<failed key>: a second review failing on brevity alone, <failed key> the failed wording
+//                                         this text replaced - the text stands, 451 T177); a key the store lacks is
+//                                         looked up in the clone's keyed renderings too (474 T33)
+// l7r-guard messages verdict <corpus dir> <record> <key> BASELINE <why>   a wording newly rendered left unreviewed, <why> its measured
+//                                         characters a session under T177's break-even (451 T174)
+// l7r-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
+// l7r-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
+// l7r-guard messages prune <corpus dir> <record> [<kept dir>] [--only=<guard>]   the recorded wordings no suite renders now dropped,
+//                                         of a guard the store holds, once it owes nothing (477 T101; `check` names them); a wording
+//                                         <kept dir> renders is kept, never owed (477 T137: another suite's rendering at no key of
+//                                         this tree's content)
+// ```
+//
+// The corpus directory is the TREE's own store, never one the clone's worktrees share (451 T281): [`store`].
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -40,19 +40,19 @@ use serde_json::Value;
 use crate::protocol::Reply;
 use crate::shared::sha256;
 
-/// THE BUDGETS, in characters, a GUESS (451 T170): a notice is read on the call it rides, often every call, a refusal or a block once
-/// a fix. Set 2026-11-23 from the wordings `make hooks-test HOOKS_ALL=1` rendered after T170's cuts: the longest notice 838
-/// characters (main-tree's), refusal 1,777 (measure's), block 514, each rounded up; the 90th percentiles, 675 and 967, were priced
-/// and not taken, since a baselined message is not yet known to be needed. A knob, moved by a measurement, never a target to defend.
+// THE BUDGETS, in characters, a GUESS (451 T170): a notice is read on the call it rides, often every call, a refusal or a block once
+// a fix. Set 2026-11-23 from the wordings `make hooks-test HOOKS_ALL=1` rendered after T170's cuts: the longest notice 838
+// characters (main-tree's), refusal 1,777 (measure's), block 514, each rounded up; the 90th percentiles, 675 and 967, were priced
+// and not taken, since a baselined message is not yet known to be needed. A knob, moved by a measurement, never a target to defend.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 pub const NOTICE_BUDGET: usize = 900;
-/// A refusal's or a block's budget (see [`NOTICE_BUDGET`]).
+// A refusal's or a block's budget (see [`NOTICE_BUDGET`]).
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 pub const REFUSE_BUDGET: usize = 1_800;
 
 const HEADER: &str = "key\tverdict\tchars\tguard\tkind\tby\tover\thead";
 
-/// One wording as the suites rendered it: its guard, kind, longest rendering and that text.
+// One wording as the suites rendered it: its guard, kind, longest rendering and that text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Message {
     pub guard: String,
@@ -71,7 +71,7 @@ impl Message {
     }
 }
 
-/// A row of the record.
+// A row of the record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     pub verdict: String,
@@ -117,15 +117,15 @@ impl Masks {
         }
     }
 
-    /// A head as the record stores it: its relative paths masked too, so no stored row is a pointer a check resolves (451 T170 at
-    /// its landing: record-edit's notice, rendered with its fixture's edited path, a built research page, failed the gate's pointer
-    /// check). Neither a space nor a backtick is masked, so a head's words and code spans stand.
+    // A head as the record stores it: its relative paths masked too, so no stored row is a pointer a check resolves (451 T170 at
+    // its landing: record-edit's notice, rendered with its fixture's edited path, a built research page, failed the gate's pointer
+    // check). Neither a space nor a backtick is masked, so a head's words and code spans stand.
     fn stored(&self, head: &str) -> String {
         self.relative.replace_all(head, "<path>").into_owned()
     }
 
-    /// The wording: `text` with its paths, ids and numbers masked and its whitespace one space - what a suite's fixture or clock
-    /// changes and a guard's author does not.
+    // The wording: `text` with its paths, ids and numbers masked and its whitespace one space - what a suite's fixture or clock
+    // changes and a guard's author does not.
     fn wording(&self, text: &str) -> String {
         let t = self.ansi.replace_all(text, "");
         let t = self.quoted.replace(&t, "${1}  <the line>");
@@ -137,13 +137,13 @@ impl Masks {
     }
 }
 
-/// The key of a wording: the first 16 hex digits of SHA-256 over guard, kind and wording.
+// The key of a wording: the first 16 hex digits of SHA-256 over guard, kind and wording.
 #[must_use]
 pub fn key(guard: &str, kind: &str, wording: &str) -> String {
     sha256::hex(format!("{guard}\0{kind}\0{wording}").as_bytes())[..16].to_owned()
 }
 
-/// Every wording the corpus directory's `*.jsonl` files hold, by key, each at its longest rendering.
+// Every wording the corpus directory's `*.jsonl` files hold, by key, each at its longest rendering.
 #[must_use]
 pub fn corpus(dir: &Path) -> BTreeMap<String, Message> {
     let masks = Masks::new();
@@ -189,7 +189,7 @@ pub fn corpus(dir: &Path) -> BTreeMap<String, Message> {
     out
 }
 
-/// The record, by key; an absent or unreadable record is empty.
+// The record, by key; an absent or unreadable record is empty.
 #[must_use]
 pub fn record(path: &Path) -> BTreeMap<String, Row> {
     let text = std::fs::read_to_string(path).unwrap_or_default();
@@ -234,11 +234,11 @@ fn write_record(path: &Path, rows: &BTreeMap<String, Row>) -> std::io::Result<()
     std::fs::write(path, out)
 }
 
-/// The first words of a message's wording - its paths, ids and numbers masked as its key masks them, so a suite's temporary
-/// directories and pids never reach the record - as the record's `head` shows it, where its relative paths are masked too
-/// ([`Masks::stored`]), which a key leaves so that no key moves. It never ends inside a code span: the push's
-/// house-style delta check pairs a file's backticks across its lines, so a head cut mid-span left the next row's named word bare
-/// (451 T170: three cut heads turned `centre` in a later row's code span into a British spelling).
+// The first words of a message's wording - its paths, ids and numbers masked as its key masks them, so a suite's temporary
+// directories and pids never reach the record - as the record's `head` shows it, where its relative paths are masked too
+// ([`Masks::stored`]), which a key leaves so that no key moves. It never ends inside a code span: the push's
+// house-style delta check pairs a file's backticks across its lines, so a head cut mid-span left the next row's named word bare
+// (451 T170: three cut heads turned `centre` in a later row's code span into a British spelling).
 fn head(masks: &Masks, text: &str) -> String {
     let wording = masks.wording(text);
     let mut words: Vec<&str> = wording.split(' ').take(12).collect();
@@ -251,13 +251,13 @@ fn head(masks: &Masks, text: &str) -> String {
 const CUT: &str = "shorten it - keep its fix command and escape in full; a list gives its first few items and `and N more: \
 <the command that prints them all>` (shared::listed)";
 
-/// Whether a review of `m` is a SECOND on its subject: `first`, the key of the wording `m` replaced, is a FAIL of the same guard and
-/// kind that nothing renders now and no other second review has named; that FAIL's `by` where it is. 451 T177, the round arbiter's
-/// tooling fix on ask:guard-wordings-sleep-and-slot: a second review failing on BREVITY alone, its FIDELITY passing, leaves the text
-/// as reviewed and passes it (`VERDICT=BREVITY:<first>`), the cap ask:guard-wordings-third-round set - two asks in 15 minutes had
-/// ruled the same loop of reviewer taste. A FIDELITY failure is still a FAIL, fixed. WHY the key is named: guard and kind alone hold
-/// several wordings (make-only's refusals, finished-run's four), so a FAIL of the kind matched a sibling's first review too (MODE 4 on
-/// T177's plan, round 2, D6c); one FAIL is the first of one second review.
+// Whether a review of `m` is a SECOND on its subject: `first`, the key of the wording `m` replaced, is a FAIL of the same guard and
+// kind that nothing renders now and no other second review has named; that FAIL's `by` where it is. 451 T177, the round arbiter's
+// tooling fix on ask:guard-wordings-sleep-and-slot: a second review failing on BREVITY alone, its FIDELITY passing, leaves the text
+// as reviewed and passes it (`VERDICT=BREVITY:<first>`), the cap ask:guard-wordings-third-round set - two asks in 15 minutes had
+// ruled the same loop of reviewer taste. A FIDELITY failure is still a FAIL, fixed. WHY the key is named: guard and kind alone hold
+// several wordings (make-only's refusals, finished-run's four), so a FAIL of the kind matched a sibling's first review too (MODE 4 on
+// T177's plan, round 2, D6c); one FAIL is the first of one second review.
 fn second_review(
     found: &BTreeMap<String, Message>,
     rows: &BTreeMap<String, Row>,
@@ -272,7 +272,7 @@ fn second_review(
         .map(|r| r.by.clone())
 }
 
-/// What a message owes: None where its row passes it, else the failure's text with its fix.
+// What a message owes: None where its row passes it, else the failure's text with its fix.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 // PROCESS: GUARD_MESSAGE_TERSE
 fn owes(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
@@ -299,10 +299,10 @@ fn owes(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
     }
 }
 
-/// The recorded keys no rendering produces now, of a guard in `guards` - the guards whose suites the store holds (477 T101). A guard
-/// the store lacks is unknown here, never stale: a tree's store holds only what its runs rendered (`make guard-messages SUITE=`, a
-/// changed suite's run), so a row of another guard may be live. WHY: workflow-hooks' three UNTYPED BASELINE rows outlived 451 T216's
-/// cut of their wording, and 477 T96's audit, reading the record, took their verdicts for live findings.
+// The recorded keys no rendering produces now, of a guard in `guards` - the guards whose suites the store holds (477 T101). A guard
+// the store lacks is unknown here, never stale: a tree's store holds only what its runs rendered (`make guard-messages SUITE=`, a
+// changed suite's run), so a row of another guard may be live. WHY: workflow-hooks' three UNTYPED BASELINE rows outlived 451 T216's
+// cut of their wording, and 477 T96's audit, reading the record, took their verdicts for live findings.
 fn stale<'a>(
     found: &BTreeMap<String, Message>,
     rows: &'a BTreeMap<String, Row>,
@@ -313,7 +313,7 @@ fn stale<'a>(
         .collect()
 }
 
-/// The check's lines naming the stale rows (the first few, the count all), or nothing.
+// The check's lines naming the stale rows (the first few, the count all), or nothing.
 fn named(stale: &[(&String, &Row)]) -> String {
     if stale.is_empty() {
         return String::new();
@@ -336,10 +336,10 @@ fn named(stale: &[(&String, &Row)]) -> String {
     )
 }
 
-/// `prune`: the stale rows dropped (477 T101) - refused while a guard of the scope owes a review or a cut, since the owed bundle shows
-/// its reviewer the recorded wordings no suite renders (one may be the text it replaced) and a second review names a failed one.
-/// 477 T137: `kept` holds renderings at no key of this tree's content (another suite's, the key not this tree's) - a guess that only
-/// keeps the rows it renders, never owing nor clearing a review.
+// `prune`: the stale rows dropped (477 T101) - refused while a guard of the scope owes a review or a cut, since the owed bundle shows
+// its reviewer the recorded wordings no suite renders (one may be the text it replaced) and a second review names a failed one.
+// 477 T137: `kept` holds renderings at no key of this tree's content (another suite's, the key not this tree's) - a guess that only
+// keeps the rows it renders, never owing nor clearing a review.
 fn prune(
     found: &BTreeMap<String, Message>,
     kept: &BTreeMap<String, Message>,
@@ -371,7 +371,7 @@ fn prune(
     )
 }
 
-/// `check`: every message's verdict and budget, and the recorded wordings no suite renders named (`stale`, [`named`]'s lines).
+// `check`: every message's verdict and budget, and the recorded wordings no suite renders named (`stale`, [`named`]'s lines).
 fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale: &str) -> Reply {
     if corpus.is_empty() {
         return reply(
@@ -406,11 +406,11 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale
     )
 }
 
-/// The bundle `make guard-messages BUNDLE=1` writes for the tree at `tree` (its suite's guard, `only`, or `all`), under `bundles`.
-/// 477 T21: every bundle had been the one `/tmp/l7r-check/guard-messages/MANIFEST.md`, so a second builder's bundle replaced the
-/// first's before its message-check read it. The tree is spelled with `-` for `/`, never as its own path: the ledger's pool rung
-/// (`ledger_passes/left/pool.rs`) reads a tree path in a pass's subject, cut at 100 characters, as the tree it ran from, and a cut
-/// `/diagram/.worktrees/b1` of `.../b10` would hand the pass to b1's holder.
+// The bundle `make guard-messages BUNDLE=1` writes for the tree at `tree` (its suite's guard, `only`, or `all`), under `bundles`.
+// 477 T21: every bundle had been the one `/tmp/l7r-check/guard-messages/MANIFEST.md`, so a second builder's bundle replaced the
+// first's before its message-check read it. The tree is spelled with `-` for `/`, never as its own path: the ledger's pool rung
+// (`ledger_passes/left/pool.rs`) reads a tree path in a pass's subject, cut at 100 characters, as the tree it ran from, and a cut
+// `/diagram/.worktrees/b1` of `.../b10` would hand the pass to b1's holder.
 fn bundle_in(bundles: &Path, tree: &str, only: Option<&str>) -> std::path::PathBuf {
     let tree = tree.trim_matches('/').replace('/', "-");
     bundles
@@ -419,7 +419,7 @@ fn bundle_in(bundles: &Path, tree: &str, only: Option<&str>) -> std::path::PathB
         .join("MANIFEST.md")
 }
 
-/// `owed`: the bundle message-check reads, one unit a message, and the units named on stdout.
+// `owed`: the bundle message-check reads, one unit a message, and the units named on stdout.
 fn owed(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, bundle: &Path) -> Reply {
     let mut text =
         String::from("# Guard messages owed a review (message-check, feature 451 T170)\n");
@@ -500,7 +500,7 @@ fn row(masks: &Masks, m: &Message, verdict: &str, by: &str, over: &str) -> Row {
     }
 }
 
-/// The command line.
+// The command line.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -607,8 +607,8 @@ pub fn cli(args: &[String]) -> Reply {
     }
 }
 
-/// `verdict <key> PASS|FAIL|BREVITY[:<key>] <by> [<over>]`: one message-check reply recorded against the wording it judged (out of
-/// `cli` for its length, 474 T36).
+// `verdict <key> PASS|FAIL|BREVITY[:<key>] <by> [<over>]`: one message-check reply recorded against the wording it judged (out of
+// `cli` for its length, 474 T36).
 fn verdict(
     found: &BTreeMap<String, Message>,
     mut rows: BTreeMap<String, Row>,
@@ -647,10 +647,10 @@ fn verdict(
     written(path, &rows, &format!("guard-messages: {k} recorded {v}\n"))
 }
 
-/// `verdict <key> BASELINE <why>` (451 T174): a wording a suite renders newly - one sessions already read, brought to the check by a
-/// suite that rendered none of its guard's messages - left unreviewed where its review would not repay itself, T177's break-even (one
-/// review, 31,680 characters, against what the wording costs a session). `why` carries that measured figure, a number in it. A wording
-/// with a verdict keeps it, and one past its budget is cut or ruled needed: neither is baselined.
+// `verdict <key> BASELINE <why>` (451 T174): a wording a suite renders newly - one sessions already read, brought to the check by a
+// suite that rendered none of its guard's messages - left unreviewed where its review would not repay itself, T177's break-even (one
+// review, 31,680 characters, against what the wording costs a session). `why` carries that measured figure, a number in it. A wording
+// with a verdict keeps it, and one past its budget is cut or ruled needed: neither is baselined.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 fn baselined(
     found: &BTreeMap<String, Message>,
@@ -691,8 +691,8 @@ fn baselined(
     )
 }
 
-/// The messages that grow with a list at their worst case ([`worst::worst`]), in the repository holding `record` - static-runs' at
-/// every crate of it; none outside one.
+// The messages that grow with a list at their worst case ([`worst::worst`]), in the repository holding `record` - static-runs' at
+// every crate of it; none outside one.
 fn worst_cases(record: &Path) -> BTreeMap<String, Message> {
     let at = record
         .parent()

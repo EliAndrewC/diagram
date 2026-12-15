@@ -1,5 +1,5 @@
-//! The gate's view of the tree (feature 449 T92): the green-gate stamps, the delta and the engine paths, the verification state, the
-//! coverage exemptions, the host-wide lock, the time ratchets, and which retained check a change starts.
+// The gate's view of the tree (feature 449 T92): the green-gate stamps, the delta and the engine paths, the verification state, the
+// coverage exemptions, the host-wide lock, the time ratchets, and which retained check a change starts.
 
 pub mod checks;
 pub mod delta;
@@ -8,7 +8,7 @@ pub mod lock;
 pub mod stamp;
 pub mod state;
 
-/// The time ratchets (`l7r-gate measure ratchet`, `docs/settings/ratchets.json`), beside the cost tools' shared helpers.
+// The time ratchets (`l7r-gate measure ratchet`, `docs/settings/ratchets.json`), beside the cost tools' shared helpers.
 pub mod measure {
     pub use l7r_gate_core::measure::*;
     pub mod ratchet;
@@ -19,7 +19,7 @@ pub use l7r_gate_core::{codeid, Reply};
 #[cfg(test)]
 pub(crate) mod layout_world;
 
-/// The repository the command was started in, or `.` outside one.
+// The repository the command was started in, or `.` outside one.
 #[must_use]
 pub fn top() -> std::path::PathBuf {
     stamp::toplevel().unwrap_or(std::path::PathBuf::from("."))

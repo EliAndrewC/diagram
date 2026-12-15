@@ -1,19 +1,19 @@
-//! The run (feature 449 T161): which sides of which cases rerun, the kept results, the report.
-//!
-//! THE STATE DIRECTORY, beside the cases file `<dir>/<stem>.json`, is `<dir>/<stem>.diff-run/`:
-//! - `results/<case id>.old.json`, `results/<case id>.new.json`: each side's kept result and the key it ran under (a whole world's
-//!   `.old.whole.json`, `.new.whole.json` where the file declares a sparse list, feature 449 T169);
-//! - `reports/diff-run-<kind>-<UTC>.json`: one report a run, `<kind>` one of `incremental`, `only`, `twice`, `verify`, `all` - only a
-//!   `--verify` run's path carries `diff-run-verify`, the path `make decide`'s lint asks a plan's differential count to cite;
-//! - `work/old`, `work/new`: a side's world while it runs, removed after; on a run of several workers (`--jobs`), `work/old-<w>` and
-//!   `work/new-<w>`, each worker's own. A whole world's checkout is kept for the run instead, beside it its `.git` copy
-//!   (`work/<side>[-<w>].git`), and reset between the worker's cases (feature 449 T179, `reuse.rs`); both removed when the worker is done.
-//!
-//! SEVERAL WORKERS (`--jobs N`, feature 449 T173): T170's verify run took 392.6 s wall for 105 cases whose sides' own commands summed to
-//! 11.6 s - the rest a side's world (a whole checkout of 27,770 files, its setup, two snapshots, its removal), about 1.8 s a side, 210
-//! sides one after another. The owed sides now run on N threads, each in its own world; the main thread alone keeps the record - it
-//! builds each case's row and prints its line once that case and every case before it are done, so the report, the lines and their
-//! order are a serial run's. A side's error names the world a serial run would have named, so no text depends on the worker.
+// The run (feature 449 T161): which sides of which cases rerun, the kept results, the report.
+//
+// THE STATE DIRECTORY, beside the cases file `<dir>/<stem>.json`, is `<dir>/<stem>.diff-run/`:
+// - `results/<case id>.old.json`, `results/<case id>.new.json`: each side's kept result and the key it ran under (a whole world's
+//   `.old.whole.json`, `.new.whole.json` where the file declares a sparse list, feature 449 T169);
+// - `reports/diff-run-<kind>-<UTC>.json`: one report a run, `<kind>` one of `incremental`, `only`, `twice`, `verify`, `all` - only a
+//   `--verify` run's path carries `diff-run-verify`, the path `make decide`'s lint asks a plan's differential count to cite;
+// - `work/old`, `work/new`: a side's world while it runs, removed after; on a run of several workers (`--jobs`), `work/old-<w>` and
+//   `work/new-<w>`, each worker's own. A whole world's checkout is kept for the run instead, beside it its `.git` copy
+//   (`work/<side>[-<w>].git`), and reset between the worker's cases (feature 449 T179, `reuse.rs`); both removed when the worker is done.
+//
+// SEVERAL WORKERS (`--jobs N`, feature 449 T173): T170's verify run took 392.6 s wall for 105 cases whose sides' own commands summed to
+// 11.6 s - the rest a side's world (a whole checkout of 27,770 files, its setup, two snapshots, its removal), about 1.8 s a side, 210
+// sides one after another. The owed sides now run on N threads, each in its own world; the main thread alone keeps the record - it
+// builds each case's row and prints its line once that case and every case before it are done, so the report, the lines and their
+// order are a serial run's. A side's error names the world a serial run would have named, so no text depends on the worker.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -30,7 +30,7 @@ use crate::keys::{applying, keys, Hasher};
 use crate::norm::{compare, kept, Kept};
 use crate::reuse::Held;
 
-/// What the command line asked for.
+// What the command line asked for.
 #[derive(Default)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -42,15 +42,15 @@ pub struct Opts {
     pub twice: bool,
     pub all: bool,
     pub reason: Option<String>,
-    /// The workers the owed sides run on (`--jobs`, feature 449 T173): 0 and 1 alike one, the run as it always was.
+    // The workers the owed sides run on (`--jobs`, feature 449 T173): 0 and 1 alike one, the run as it always was.
     pub jobs: usize,
-    /// Every whole world made fresh for its side, none reset and reused (`--fresh-worlds`, feature 449 T179: the run as it was before).
+    // Every whole world made fresh for its side, none reset and reused (`--fresh-worlds`, feature 449 T179: the run as it was before).
     pub fresh_worlds: bool,
 }
 
 impl Opts {
-    /// The worlds the run builds (feature 449 T169): whole for a `--verify` or `--all` run - the record a plan cites - and wherever no
-    /// sparse path list is declared; sparse for the runs that iterate.
+    // The worlds the run builds (feature 449 T169): whole for a `--verify` or `--all` run - the record a plan cites - and wherever no
+    // sparse path list is declared; sparse for the runs that iterate.
     #[must_use]
     pub fn worlds(&self, cases: &Cases) -> Worlds {
         if self.verify || self.all || !cases.declares_sparse() {
@@ -60,7 +60,7 @@ impl Opts {
         }
     }
 
-    /// The run's kind, as the report and its path name it.
+    // The run's kind, as the report and its path name it.
     #[must_use]
     pub fn kind(&self) -> &'static str {
         if self.all {
@@ -77,7 +77,7 @@ impl Opts {
     }
 }
 
-/// `YYYYMMDDTHHMMSSZ` now.
+// `YYYYMMDDTHHMMSSZ` now.
 #[must_use]
 pub fn stamp() -> String {
     let secs = SystemTime::now()
@@ -87,7 +87,7 @@ pub fn stamp() -> String {
     format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
 }
 
-/// A case's file name in `results/`: its name made safe, and a short hash of the name so two names that read alike never share one.
+// A case's file name in `results/`: its name made safe, and a short hash of the name so two names that read alike never share one.
 #[must_use]
 pub fn case_id(name: &str) -> String {
     let safe: String = name
@@ -104,8 +104,8 @@ pub fn case_id(name: &str) -> String {
     format!("{safe}-{}", &l7r_shared::sha256::hex(name.as_bytes())[..10])
 }
 
-/// A side's kept result: `<case id>.<side>.json`, and `<case id>.<side>.whole.json` for a whole world's where the file declares a sparse
-/// list (feature 449 T169), so a verify's old sides stand from one verify to the next while the sparse runs keep their own.
+// A side's kept result: `<case id>.<side>.json`, and `<case id>.<side>.whole.json` for a whole world's where the file declares a sparse
+// list (feature 449 T169), so a verify's old sides stand from one verify to the next while the sparse runs keep their own.
 fn result_path(cases: &Cases, case: &Case, which: &str, worlds: Worlds) -> PathBuf {
     let whole = if worlds == Worlds::Whole && cases.declares_sparse() {
         ".whole"
@@ -118,7 +118,7 @@ fn result_path(cases: &Cases, case: &Case, which: &str, worlds: Worlds) -> PathB
         .join(format!("{}.{which}{whole}.json", case_id(&case.name)))
 }
 
-/// The kept result of one side and the key it ran under, if any.
+// The kept result of one side and the key it ran under, if any.
 fn load(path: &Path) -> Option<(String, Kept)> {
     let v: Value = serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
     Some((
@@ -133,15 +133,15 @@ fn save(path: &Path, key: &str, case: &Case, k: &Kept) -> Result<(), String> {
     write(path, &(text + "\n"))
 }
 
-/// A file written, its directory made first.
+// A file written, its directory made first.
 fn write(path: &Path, text: &str) -> Result<(), String> {
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new(".")))
         .and_then(|()| std::fs::write(path, text))
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// One side of one case: its kept result when its key stands and nothing forces it, else a fresh run, kept at once (an interrupted run
-/// keeps what it finished).
+// One side of one case: its kept result when its key stands and nothing forces it, else a fresh run, kept at once (an interrupted run
+// keeps what it finished).
 #[derive(Default)]
 struct SideRun {
     kept: Option<Kept>,
@@ -149,7 +149,7 @@ struct SideRun {
     error: Option<String>,
 }
 
-/// One side's run, and for `--twice`'s old side the noise between its two runs.
+// One side's run, and for `--twice`'s old side the noise between its two runs.
 #[derive(Default)]
 struct Done {
     side: SideRun,
@@ -158,8 +158,8 @@ struct Done {
 
 const SIDES: [&str; 2] = ["old", "new"];
 
-/// Whether the run reruns `which` whatever its key: every side under `--all`, the old under `--twice`, the new under `--verify` and
-/// `--only`.
+// Whether the run reruns `which` whatever its key: every side under `--all`, the old under `--twice`, the new under `--verify` and
+// `--only`.
 fn forced(opts: &Opts, which: &str) -> bool {
     opts.all
         || if which == "old" {
@@ -169,7 +169,7 @@ fn forced(opts: &Opts, which: &str) -> bool {
         }
 }
 
-/// The side's kept result where its key stands and nothing forces it; `None` where the side is owed a run.
+// The side's kept result where its key stands and nothing forces it; `None` where the side is owed a run.
 fn standing(
     cases: &Cases,
     case: &Case,
@@ -188,8 +188,8 @@ fn standing(
     })
 }
 
-/// One owed side run fresh in `world`, kept at once (an interrupted run keeps what it finished); `--twice`'s old side run again there
-/// and the two compared.
+// One owed side run fresh in `world`, kept at once (an interrupted run keeps what it finished); `--twice`'s old side run again there
+// and the two compared.
 fn rerun(
     cases: &Cases,
     case: &Case,
@@ -230,8 +230,8 @@ fn rerun(
     Done { side, noise }
 }
 
-/// The world a side runs in: `work/<which>` on a run of one worker, as always, and `work/<which>-<w>` for worker `w` of several, so no
-/// two sides running at once share one (feature 449 T173).
+// The world a side runs in: `work/<which>` on a run of one worker, as always, and `work/<which>-<w>` for worker `w` of several, so no
+// two sides running at once share one (feature 449 T173).
 fn world(cases: &Cases, which: &str, worker: Option<usize>) -> PathBuf {
     let name = worker.map_or_else(|| which.to_owned(), |w| format!("{which}-{w}"));
     cases.state.join("work").join(name)
@@ -260,7 +260,7 @@ fn fresh(
     Ok(kept(&raw, &applying(cases, case), cases.max_text))
 }
 
-/// The report's path: `reports/diff-run-<kind>-<stamp>.json`, `-2` and on where a run of the same kind wrote one in the same second.
+// The report's path: `reports/diff-run-<kind>-<stamp>.json`, `-2` and on where a run of the same kind wrote one in the same second.
 pub(crate) fn report_path(state: &Path, kind: &str, stamp: &str) -> PathBuf {
     let dir = state.join("reports");
     let base = format!("diff-run-{kind}-{stamp}");
@@ -277,7 +277,7 @@ fn side_row(r: &SideRun, key: &str) -> Value {
     json!({"key": key, "rerun": r.rerun, "took_s": r.kept.as_ref().map(|k| k.took_s)})
 }
 
-/// One case's two sides compared: its report row, `same` where both sides agree with no run-to-run noise.
+// One case's two sides compared: its report row, `same` where both sides agree with no run-to-run noise.
 fn one_case(
     cases: &Cases,
     case: &Case,
@@ -331,9 +331,9 @@ fn line(row: &Value) -> String {
     )
 }
 
-/// Every case's row, in the cases' order, each case's line printed as soon as it and every case before it are done. The kept sides are
-/// read here; the owed ones run on `opts.jobs` workers, clamped to their count, each worker in its own world (feature 449 T173). The
-/// main thread alone writes `progress` and builds the rows, so they come out as a serial run's whichever side finishes first.
+// Every case's row, in the cases' order, each case's line printed as soon as it and every case before it are done. The kept sides are
+// read here; the owed ones run on `opts.jobs` workers, clamped to their count, each worker in its own world (feature 449 T173). The
+// main thread alone writes `progress` and builds the rows, so they come out as a serial run's whichever side finishes first.
 fn run_cases(
     cases: &Cases,
     opts: &Opts,
@@ -414,11 +414,11 @@ fn run_cases(
     rows
 }
 
-/// The run: the report's JSON and its path, the printed summary, and whether every case was the same.
-///
-/// # Errors
-///
-/// What refuses the run before any case runs: an unknown `--only`, a declared path that does not exist, a failed build.
+// The run: the report's JSON and its path, the printed summary, and whether every case was the same.
+//
+// # Errors
+//
+// What refuses the run before any case runs: an unknown `--only`, a declared path that does not exist, a failed build.
 pub fn execute(
     cases: &Cases,
     opts: &Opts,

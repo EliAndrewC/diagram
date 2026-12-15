@@ -1,7 +1,7 @@
-//! RED FIRST (464 T03): a staged setting's integrate repair handed in - a taking's conflict as a MERGE commit onto `staging` (parents
-//! its tip and the entry's tip of main), a red merge's and a revert's repair as one plain commit there, a lost swap carried onto the
-//! tip that stands (cleanly, or stopped for the builder and resumed), no done ref and no `handed_in` kept, a revert's hand-in not
-//! refused for the failing change's uncarried done ref - and each way it refuses with nothing done.
+// RED FIRST (464 T03): a staged setting's integrate repair handed in - a taking's conflict as a MERGE commit onto `staging` (parents
+// its tip and the entry's tip of main), a red merge's and a revert's repair as one plain commit there, a lost swap carried onto the
+// tip that stands (cleanly, or stopped for the builder and resumed), no done ref and no `handed_in` kept, a revert's hand-in not
+// refused for the failing change's uncarried done ref - and each way it refuses with nothing done.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ use super::{commit, held, holds, pool};
 const STAGING: &str = "refs/heads/staging";
 const SCRATCH: &str = "refs/l7r/hand-in/main-r1";
 
-/// The seam between a commit and its swap, cleared at the end.
+// The seam between a commit and its swap, cleared at the end.
 struct Seam;
 
 impl Seam {
@@ -41,7 +41,7 @@ impl Drop for Seam {
     }
 }
 
-/// A commit of `files` on `parent` in `root`, made without moving any ref.
+// A commit of `files` on `parent` in `root`, made without moving any ref.
 fn on(root: &Path, parent: &str, subject: &str, files: &[(&str, &str)]) -> String {
     let side = root.join("../side");
     if !side.exists() {
@@ -67,7 +67,7 @@ fn parents(root: &Path, sha: &str) -> Vec<String> {
         .collect()
 }
 
-/// The pool's log lines of `event`.
+// The pool's log lines of `event`.
 fn events(root: &Path, event: &str) -> Vec<Value> {
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap_or_default();
     log.lines()
@@ -76,7 +76,7 @@ fn events(root: &Path, event: &str) -> Vec<Value> {
         .collect()
 }
 
-/// The tree held by `feature` `task`, briefed as a fix for `repair`.
+// The tree held by `feature` `task`, briefed as a fix for `repair`.
 fn hold(root: &Path, tree: &Path, feature: &str, task: &str, repair: &str) {
     let held = builder_pool::Tree {
         tree: tree.to_path_buf(),
@@ -91,20 +91,20 @@ fn hold(root: &Path, tree: &Path, feature: &str, task: &str, repair: &str) {
     std::fs::write(&log, had + &brief).unwrap();
 }
 
-/// The hand-in of `task` `feature` at `staged`, its message `msg`.
+// The hand-in of `task` `feature` at `staged`, its message `msg`.
 fn said_as(tree: &Path, task: &str, feature: &str, msg: &str) -> Reply {
     let args = [task.to_owned(), feature.to_owned()];
     run(&args, tree, (msg, "", ""), &Ok(Base::Staged), &clear)
 }
 
-/// [`said_as`] with a Decisions list, which the default review tier asks.
+// [`said_as`] with a Decisions list, which the default review tier asks.
 fn handed(tree: &Path, task: &str, feature: &str) -> Reply {
     said_as(tree, task, feature, "the repair\n\nDecisions: none")
 }
 
-/// A world with a taking's conflict filed as r1: `staging` and main each changed `rust/lib.rs` from the clone's HEAD, the tree held
-/// for `main r1` and standing at `staging`'s tip with main merged in uncommitted, in conflict (as `land --keep merge` leaves it).
-/// With `taken` false the entry is a red merge's: no `take-main` line, the tree clean at the tip.
+// A world with a taking's conflict filed as r1: `staging` and main each changed `rust/lib.rs` from the clone's HEAD, the tree held
+// for `main r1` and standing at `staging`'s tip with main merged in uncommitted, in conflict (as `land --keep merge` leaves it).
+// With `taken` false the entry is a red merge's: no `take-main` line, the tree clean at the tip.
 fn main_world(tag: &str, taken: bool) -> (TempDir, PathBuf, PathBuf, String, String) {
     let (dir, root, tree) = pool(tag);
     let base = git(&root, &["rev-parse", "HEAD"]);
@@ -130,13 +130,13 @@ fn main_world(tag: &str, taken: bool) -> (TempDir, PathBuf, PathBuf, String, Str
     (dir, root, tree, staging, main)
 }
 
-/// The builder's resolution of the merge: both sides kept, added.
+// The builder's resolution of the merge: both sides kept, added.
 fn resolved(tree: &Path) {
     put(tree, "rust/lib.rs", "fn s() {}\nfn m() {}\n");
     git(tree, &["add", "-A"]);
 }
 
-/// The repair kept: the `done` line answers it, `base` staged, no done ref, no `handed_in`, the entry closed and the tree free.
+// The repair kept: the `done` line answers it, `base` staged, no done ref, no `handed_in`, the entry closed and the tree free.
 fn answered(root: &Path, id: &str) {
     let done = events(root, "done").pop().unwrap();
     assert_eq!(
@@ -222,8 +222,8 @@ fn a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip() {
     answered(&root, "r1");
 }
 
-/// 465 T03 (lane-48's f83): a red alone batch's repair - develop's own commits gated red, no hand-in among them - is held under
-/// `main` and handed in as a red merge's is: one plain commit on `staging`'s tip, the entry answered.
+// 465 T03 (lane-48's f83): a red alone batch's repair - develop's own commits gated red, no hand-in among them - is held under
+// `main` and handed in as a red merge's is: one plain commit on `staging`'s tip, the entry answered.
 #[test]
 fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-alone", false);
@@ -248,9 +248,9 @@ fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     answered(&root, "r1");
 }
 
-/// 468 T54 (r121, 2026-12-02): a taskless fix repair - its ejected change a session's hand carry, no task named - is held under
-/// `main` as a red merge's is (the queue's reader) and handed in the same way: the change and its fix one plain commit on `staging`'s
-/// tip, the entry answered.
+// 468 T54 (r121, 2026-12-02): a taskless fix repair - its ejected change a session's hand carry, no task named - is held under
+// `main` as a red merge's is (the queue's reader) and handed in the same way: the change and its fix one plain commit on `staging`'s
+// tip, the entry answered.
 #[test]
 fn a_taskless_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-taskless", false);
@@ -483,9 +483,9 @@ fn an_integrate_hand_in_refuses_with_nothing_done() {
     assert!(held(&root));
 }
 
-/// A lost swap whose carry cannot be made (464 T15): `staging` moved meanwhile in the seam, and `broken` - run there too, on the tree
-/// and the root - makes the carry onto the tip that stands refuse after its clean checkout. The reply names the carry's why, and the
-/// work is back uncommitted on the HEAD it stood on, the commit kept at the scratch ref, the tree held.
+// A lost swap whose carry cannot be made (464 T15): `staging` moved meanwhile in the seam, and `broken` - run there too, on the tree
+// and the root - makes the carry onto the tip that stands refuse after its clean checkout. The reply names the carry's why, and the
+// work is back uncommitted on the HEAD it stood on, the commit kept at the scratch ref, the tree held.
 fn back(tree: &Path, root: &Path, broken: impl Fn(&Path, &Path) + 'static) -> (Reply, String) {
     let staging = tip(root);
     let once = Rc::new(Cell::new(false));
@@ -592,9 +592,9 @@ fn a_plain_carry_s_end_that_does_not_verify_puts_the_work_back() {
     assert_eq!(of(not), Carry::Back("a; b".to_owned()));
 }
 
-/// 468 T249 (r266, 2026-12-05): a tree handed out before 468 T247 stood on its lane-made base - develop's tip with main merged in,
-/// kept at `refs/l7r/base/<feature>-<tasks>` or recorded as the registry's `base` - which `staging`'s chain never held. Its HEAD is
-/// the handout's, not a commit made by hand: a world whose tree stands on such a base, `staging` holding a line the base lacks.
+// 468 T249 (r266, 2026-12-05): a tree handed out before 468 T247 stood on its lane-made base - develop's tip with main merged in,
+// kept at `refs/l7r/base/<feature>-<tasks>` or recorded as the registry's `base` - which `staging`'s chain never held. Its HEAD is
+// the handout's, not a commit made by hand: a world whose tree stands on such a base, `staging` holding a line the base lacks.
 fn based_world(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
     let (dir, root, tree, staging, _main) = main_world(tag, false);
     let first = git(&root, &["rev-parse", &format!("{staging}^")]);
@@ -670,9 +670,9 @@ fn a_tree_on_its_recorded_base_whose_carry_stops_is_left_for_the_builder() {
     answered(&root, "r1");
 }
 
-/// 468 T259 (tier finding f290): a taking's conflict's tree on its lane-made base - develop's tip with main merged in - whose entry
-/// names that tip of main. The work is carried onto `staging`'s tip by MERGING, so the commit that names main its second parent holds
-/// main's changes; a plain carry brought the builder's diff alone and recorded main merged with none of it.
+// 468 T259 (tier finding f290): a taking's conflict's tree on its lane-made base - develop's tip with main merged in - whose entry
+// names that tip of main. The work is carried onto `staging`'s tip by MERGING, so the commit that names main its second parent holds
+// main's changes; a plain carry brought the builder's diff alone and recorded main merged with none of it.
 #[test]
 fn a_taking_s_tree_on_its_lane_made_base_merges_main_in_with_its_work() {
     let (_dir, root, tree, staging, main) = main_world("integrate-based-main", true);

@@ -1,6 +1,6 @@
-//! 468 T151: the hand-in reads its own delta for the two defects the lane's fix-ups carried that no check of theirs could see - an
-//! item inserted between another item's doc comment and that item (f176, f183), and a scratch file at the repository's root (f211)
-//! or under a root scratch directory (477 T457).
+// 468 T151: the hand-in reads its own delta for the two defects the lane's fix-ups carried that no check of theirs could see - an
+// item inserted between another item's doc comment and that item (f176, f183), and a scratch file at the repository's root (f211)
+// or under a root scratch directory (477 T457).
 
 use std::path::PathBuf;
 
@@ -11,10 +11,10 @@ use super::{done, refused};
 use crate::builder_tree::tests::{env, layout_world, words};
 use crate::builder_tree::{self, Env};
 
-/// `tier/tests.rs` as lane-124's batch carried it, before its fix-up ee42b338c8.
-const BEFORE: &str = "use x;\n\n/// Whether `done` holds within five seconds, asked every 20 ms.\nfn within(done: impl Fn() -> bool) -> bool {\n    done()\n}\n";
+// `tier/tests.rs` as lane-124's batch carried it, before its fix-up ee42b338c8.
+const BEFORE: &str = "use x;\n\n// Whether `done` holds within five seconds, asked every 20 ms.\nfn within(done: impl Fn() -> bool) -> bool {\n    done()\n}\n";
 
-/// The fixture's clone with `path` committed as `text`, and the tree `T01` took on it.
+// The fixture's clone with `path` committed as `text`, and the tree `T01` took on it.
 fn held_on(
     tag: &str,
     path: &str,
@@ -39,11 +39,11 @@ fn an_item_inserted_under_another_s_doc_comment_is_refused() {
     let (_dir, root, e, b1) = held_on("delta-doc", TIER, BEFORE);
     let after = BEFORE.replace(
         "asked every 20 ms.\n",
-        "asked every 20 ms.\n/// The runner's environment naming `program` and `sh`, nothing else.\nfn env_of(program: String) -> String {\n    program\n}\n\n#[test]\nfn the_environment_names_nothing_else() {}\n\n",
+        "asked every 20 ms.\n// The runner's environment naming `program` and `sh`, nothing else.\nfn env_of(program: String) -> String {\n    program\n}\n\n#[test]\nfn the_environment_names_nothing_else() {}\n\n",
     );
     put(&b1, TIER, &after);
     let said = done(&root, &e, "T01", "m", "");
-    refused(&root, &said, &format!("{TIER}: the doc comment `/// Whether `done` holds within five seconds, asked every 20 ms.` now stands on the inserted `fn env_of(program: String) -> String {{`"));
+    refused(&root, &said, &format!("{TIER}: the doc comment `// Whether `done` holds within five seconds, asked every 20 ms.` now stands on the inserted `fn env_of(program: String) -> String {{`"));
     assert!(
         said.stderr
             .contains("move the inserted item above that doc comment"),
@@ -59,10 +59,10 @@ fn a_doc_extended_an_attribute_added_or_an_item_renamed_is_not_refused() {
     let after = BEFORE
         .replace(
             "asked every 20 ms.\n",
-            "asked every 20 ms.\n/// Its last answer is the one read.\n#[must_use]\n",
+            "asked every 20 ms.\n// Its last answer is the one read.\n#[must_use]\n",
         )
         .replace("fn within(done", "pub fn within(done")
-        .replace("use x;\n\n", "use x;\n\n/// One.\nfn one() {}\n\n");
+        .replace("use x;\n\n", "use x;\n\n// One.\nfn one() {}\n\n");
     put(&b1, TIER, &after);
     let said = done(&root, &e, "T01", "m", "");
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -130,7 +130,7 @@ fn a_new_file_under_a_root_scratch_directory_is_refused() {
 
 #[test]
 fn the_diff_reader_names_each_displaced_doc_and_passes_a_replaced_item() {
-    let diff = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n // Doc of b.\n+fn a() {}\n+\n fn b() {}\n+++ b/c.rs\n@@ -1,2 +1,2 @@\n /// Doc of d.\n-fn d() {}\n+fn e() {}\n+++ b/n.md\n@@ -1 +1,2 @@\n /// not rust\n+fn x() {}\n x\n";
+    let diff = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n // Doc of b.\n+fn a() {}\n+\n fn b() {}\n+++ b/c.rs\n@@ -1,2 +1,2 @@\n // Doc of d.\n-fn d() {}\n+fn e() {}\n+++ b/n.md\n@@ -1 +1,2 @@\n // not rust\n+fn x() {}\n x\n";
     assert_eq!(
         delta::displaced(diff),
         vec![
@@ -139,10 +139,10 @@ fn the_diff_reader_names_each_displaced_doc_and_passes_a_replaced_item() {
         ]
     );
     // an insertion that runs to the hunk's end has no old item after it
-    assert!(delta::displaced("+++ b/a.rs\n /// Doc.\n+fn a() {}\n").is_empty());
+    assert!(delta::displaced("+++ b/a.rs\n // Doc.\n+fn a() {}\n").is_empty());
     // a `pub`, `pub(...)` and qualified item is an item too
     for new in ["pub fn a() {}", "pub(crate) async fn a() {}", "pub(super)"] {
-        let diff = format!("+++ b/a.rs\n /// Doc.\n+{new}\n fn b() {{}}\n");
+        let diff = format!("+++ b/a.rs\n // Doc.\n+{new}\n fn b() {{}}\n");
         assert_eq!(
             delta::displaced(&diff).len(),
             usize::from(new != "pub(super)"),

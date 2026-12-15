@@ -1,12 +1,12 @@
-//! A hand-in from a tree on its handout's task branch (463 T158, step 9's unit B1): the scratch commit is made with the tree
-//! detached, so the branch moves only to the hand-in's own commit, and a hand-in undone leaves it at its base - before, the
-//! scratch commit moved the branch, and an undone hand-in left it at a commit every reader of the hand-in refs read as done.
+// A hand-in from a tree on its handout's task branch (463 T158, step 9's unit B1): the scratch commit is made with the tree
+// detached, so the branch moves only to the hand-in's own commit, and a hand-in undone leaves it at its base - before, the
+// scratch commit moved the branch, and an undone hand-in left it at a commit every reader of the hand-in refs read as done.
 
 use super::*;
 
 const BRANCH: &str = "refs/heads/task/9001-T01";
 
-/// The pool's tree on its task branch at the clone's HEAD, the knob `hand-in-ref` at `branch`, as the handout leaves it.
+// The pool's tree on its task branch at the clone's HEAD, the knob `hand-in-ref` at `branch`, as the handout leaves it.
 fn on_branch(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
     let by = l7r_shared::tiers::By {

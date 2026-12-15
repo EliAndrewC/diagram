@@ -1,6 +1,6 @@
-//! RED FIRST (468 T104; the GM 2026-12-03 asked it prioritized): `make builder-done ... ALREADY_BUILT="<commit or evidence>"` closes a
-//! task its builder found already built, from the builder's own tree - the withdrawal written onto `staging`'s tip and `staging` moved
-//! to it by the swap, the tree freed, one line printed - and refuses, nothing done, a tree that carries any change.
+// RED FIRST (468 T104; the GM 2026-12-03 asked it prioritized): `make builder-done ... ALREADY_BUILT="<commit or evidence>"` closes a
+// task its builder found already built, from the builder's own tree - the withdrawal written onto `staging`'s tip and `staging` moved
+// to it by the swap, the tree freed, one line printed - and refuses, nothing done, a tree that carries any change.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -20,8 +20,8 @@ const STAGING: &str = "refs/heads/staging";
 const SPEC: &str = "specs/9001-x/tasks.md";
 const OPEN: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n";
 
-/// A pool tree held by 9001 T01 at the clone's first commit (the tree's start), and a later commit filing 9001's tasks, which only
-/// `staging` holds - as a brief reads a task's line from `staging` while its tree stands at `develop`.
+// A pool tree held by 9001 T01 at the clone's first commit (the tree's start), and a later commit filing 9001's tasks, which only
+// `staging` holds - as a brief reads a task's line from `staging` while its tree stands at `develop`.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
     commit(&root, "9001 filed", &[(SPEC, OPEN)]);
@@ -29,14 +29,14 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
-/// A feature report written as `make feature-report WRITE=1` writes it: report.md in the feature's directory.
+// A feature report written as `make feature-report WRITE=1` writes it: report.md in the feature's directory.
 #[expect(clippy::unnecessary_wraps, reason = "a `Close::report`")]
 fn reported(tree: &Path, feature: &str) -> Result<(), String> {
     put(tree, &format!("specs/{feature}-x/report.md"), "# report\n");
     Ok(())
 }
 
-/// No lane here: a test that reaches the moot fails.
+// No lane here: a test that reaches the moot fails.
 fn no_moot(r: &str, _: &str) -> Reply {
     panic!("moot asked of {r}")
 }
@@ -59,7 +59,7 @@ fn tip(root: &Path) -> String {
     git(root, &["rev-parse", STAGING])
 }
 
-/// A refusal with nothing done: staging unmoved, the tree still held at its HEAD, no done ref.
+// A refusal with nothing done: staging unmoved, the tree still held at its HEAD, no done ref.
 fn refused(root: &Path, tree: &Path, said: &Reply, why: &str, (was, head): (&str, &str)) {
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     has(&said.stderr, why);
@@ -189,7 +189,7 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
     refused(&root, &tree, &said, "T01 is already ticked", (&was, &head));
 }
 
-/// The staging that holds T01 as 9001's last open box.
+// The staging that holds T01 as 9001's last open box.
 fn last_box(root: &Path) -> String {
     commit(
         root,
@@ -200,8 +200,8 @@ fn last_box(root: &Path) -> String {
     tip(root)
 }
 
-/// RED FIRST (468 T143): the feature's last open box, which a withdrawal refuses (its last tick runs the closing check), is TICKED -
-/// its report written first - committed onto staging and the tree freed. Old code: refused "would leave 9001-x no open box".
+// RED FIRST (468 T143): the feature's last open box, which a withdrawal refuses (its last tick runs the closing check), is TICKED -
+// its report written first - committed onto staging and the tree freed. Old code: refused "would leave 9001-x no open box".
 #[test]
 fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     let (_dir, root, tree) = world("built-last");
@@ -235,7 +235,7 @@ fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     assert!(!holds(&root, DONE));
 }
 
-/// A report that cannot be written, or a tick the closing check refuses: nothing done, and what was written cleaned from the tree.
+// A report that cannot be written, or a tick the closing check refuses: nothing done, and what was written cleaned from the tree.
 #[test]
 fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
     let (_dir, root, tree) = world("built-last-refused");
@@ -293,7 +293,7 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
 }
 
-/// A pool tree held for the lane's repair r9 (`main r9`), briefed with `REPAIR=r9`.
+// A pool tree held for the lane's repair r9 (`main r9`), briefed with `REPAIR=r9`.
 fn repair_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = world(tag);
     let held = builder_pool::Tree {
@@ -323,8 +323,8 @@ fn repair_ran(tree: &Path, moot: &dyn Fn(&str, &str) -> Reply) -> Reply {
     )
 }
 
-/// RED FIRST (468 T143): a lane repair found already built is answered MOOT, as `make repair-moot` answers it - no commit, staging
-/// unmoved - and its tree freed. Old code: refused "no single specs/main* directory with a tasks.md".
+// RED FIRST (468 T143): a lane repair found already built is answered MOOT, as `make repair-moot` answers it - no commit, staging
+// unmoved - and its tree freed. Old code: refused "no single specs/main* directory with a tasks.md".
 #[test]
 fn an_already_built_repair_is_answered_moot_and_its_tree_freed() {
     let (_dir, root, tree) = repair_world("built-repair");
@@ -360,7 +360,7 @@ fn an_already_built_repair_is_answered_moot_and_its_tree_freed() {
     assert!(log.contains("\"moot\":\"r9\""), "{log}");
 }
 
-/// The moot refused (its change on neither main nor staging): said, nothing done, the tree still held.
+// The moot refused (its change on neither main nor staging): said, nothing done, the tree still held.
 #[test]
 fn a_repair_the_lane_will_not_moot_is_refused_with_its_tree_held() {
     let (_dir, root, tree) = repair_world("built-repair-refused");
@@ -378,7 +378,7 @@ fn a_repair_the_lane_will_not_moot_is_refused_with_its_tree_held() {
     assert!(held(&root));
 }
 
-/// The process's path for a repair: `ALREADY_BUILT` set, the moot asked of the lane's hold - here none, so refused, the tree held.
+// The process's path for a repair: `ALREADY_BUILT` set, the moot asked of the lane's hold - here none, so refused, the tree held.
 #[test]
 fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
     let (_dir, root, tree) = repair_world("built-repair-cli");
@@ -398,7 +398,7 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
     assert!(held(&root));
 }
 
-/// A tree a stopped hand-in left at staging's tip (r198): the commits since its start that staging holds are no change of its own.
+// A tree a stopped hand-in left at staging's tip (r198): the commits since its start that staging holds are no change of its own.
 #[test]
 fn commits_since_the_start_that_staging_holds_are_no_change() {
     let (_dir, root, tree) = world("built-at-tip");
@@ -463,7 +463,7 @@ fn a_lost_swap_writes_the_withdrawal_again_on_the_tip_that_stands() {
     has(&text, "- [x] T01 one Withdrawn ");
 }
 
-/// The hand-in's arm: `ALREADY_BUILT` set sends `make builder-done` here, the base read from the clone's switch record.
+// The hand-in's arm: `ALREADY_BUILT` set sends `make builder-done` here, the base read from the clone's switch record.
 #[test]
 fn the_hand_in_s_already_built_variable_takes_this_path() {
     let (_dir, root, tree) = world("built-cli");
@@ -480,7 +480,7 @@ fn the_hand_in_s_already_built_variable_takes_this_path() {
     refused(&root, &tree, &said, "refused - nothing done", (&was, &head));
 }
 
-/// No base, no task named, and no staging branch: each refused, nothing done.
+// No base, no task named, and no staging branch: each refused, nothing done.
 #[test]
 fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     let (_dir, root, tree) = world("built-unread");
@@ -516,7 +516,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     assert!(held(&root));
 }
 
-/// A commit git refuses (a failing pre-commit hook): an error, the tree put back at its HEAD and still held.
+// A commit git refuses (a failing pre-commit hook): an error, the tree put back at its HEAD and still held.
 #[test]
 fn a_refused_commit_puts_the_tree_back_and_holds_it() {
     let (_dir, root, tree) = world("built-hook");
@@ -533,7 +533,7 @@ fn a_refused_commit_puts_the_tree_back_and_holds_it() {
     assert!(held(&root));
 }
 
-/// Every swap lost: STOPPED, the tree back at its HEAD and still held.
+// Every swap lost: STOPPED, the tree back at its HEAD and still held.
 #[test]
 fn a_swap_lost_every_time_stops_with_the_tree_held() {
     let (_dir, root, tree) = world("built-lost");
@@ -563,7 +563,7 @@ fn a_swap_lost_every_time_stops_with_the_tree_held() {
     assert!(held(&root));
 }
 
-/// The seam's own answer where no lane is reached (`NoHold`, a landing asked of the land crate alone): refused, naming the command.
+// The seam's own answer where no lane is reached (`NoHold`, a landing asked of the land crate alone): refused, naming the command.
 #[test]
 fn no_lane_answers_a_moot_through_no_hold() {
     use crate::land::HandHold as _;
@@ -572,7 +572,7 @@ fn no_lane_answers_a_moot_through_no_hold() {
     has(&said.stderr, "make repair-moot R=r9 REASON=");
 }
 
-/// The process's report is `make feature-report F= WRITE=1`'s, written into the tree; a feature with no directory is its refusal.
+// The process's report is `make feature-report F= WRITE=1`'s, written into the tree; a feature with no directory is its refusal.
 #[test]
 fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
     let (_dir, _root, tree) = world("built-report");

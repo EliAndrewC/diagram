@@ -1,7 +1,7 @@
-//! The router's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the router's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The router's unit tests (feature 444 T30).
+//
+// Research:
+//     the router's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::route::{
     clear_link, clear_runs, clip_to_clear, crosses_the_crop, ease_corner, length, link_survives,

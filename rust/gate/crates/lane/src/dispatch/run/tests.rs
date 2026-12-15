@@ -1,7 +1,7 @@
-//! The run list taken by the lane's runner (477 T416): the run list's pick taken by name, its brief run as an ordinary one (no
-//! runner's marker) and its builder started in the block's tree; a refusal waking once under that list (retried since 477 T453); a
-//! builder's end read from its report, waking only where it owes the session; the run list's landing said once a branch; and
-//! nothing at the knob's default. No real `claude` is ever started: the program is a stand-in that exits by itself.
+// The run list taken by the lane's runner (477 T416): the run list's pick taken by name, its brief run as an ordinary one (no
+// runner's marker) and its builder started in the block's tree; a refusal waking once under that list (retried since 477 T453); a
+// builder's end read from its report, waking only where it owes the session; the run list's landing said once a branch; and
+// nothing at the knob's default. No real `claude` is ever started: the program is a stand-in that exits by itself.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -28,7 +28,7 @@ const BY: By = By {
     utc: "2026-12-12T12:00:00Z",
 };
 
-/// A git repository at a scratch directory, one commit made: the directory, its common directory and a git runner in it.
+// A git repository at a scratch directory, one commit made: the directory, its common directory and a git runner in it.
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(tag);
     git(t.path(), &["init", "-q"]);
@@ -48,13 +48,13 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&o.stdout).trim().to_owned()
 }
 
-/// The run list of `names` set under `common` at `utc`.
+// The run list of `names` set under `common` at `utc`.
 fn run_list(common: &Path, names: &[&str], utc: &str) {
     let names: Vec<(String, Option<u64>)> = names.iter().map(|n| ((*n).to_owned(), None)).collect();
     l7r_shared::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
-/// Whether `done` holds within five seconds, asked every 20 ms.
+// Whether `done` holds within five seconds, asked every 20 ms.
 fn within(done: impl Fn() -> bool) -> bool {
     (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
@@ -62,7 +62,7 @@ fn within(done: impl Fn() -> bool) -> bool {
     })
 }
 
-/// The moves of `common`'s lane log named `m`.
+// The moves of `common`'s lane log named `m`.
 fn moves_named(common: &Path, m: &str) -> Vec<Value> {
     log::read(common)
         .into_iter()
@@ -496,9 +496,9 @@ fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
     assert_eq!(of_verdict(None, &run), None);
 }
 
-/// RED FIRST (477 T420): `make pool-run` setting a run list at `run-dispatch=runner` starts the lane's runner where none lives, as a
-/// hand-in does, so the run list's next task is taken with no hand-in to start it; nothing at the knob's default, at the `clone`
-/// base, with no run list standing, for a refused verb or another verb.
+// RED FIRST (477 T420): `make pool-run` setting a run list at `run-dispatch=runner` starts the lane's runner where none lives, as a
+// hand-in does, so the run list's next task is taken with no hand-in to start it; nothing at the knob's default, at the `clone`
+// base, with no run list standing, for a refused verb or another verb.
 #[test]
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     use l7r_shared::tiers::HAND_IN_BASE;
@@ -560,8 +560,8 @@ mod resume;
 mod retry;
 mod twice;
 
-/// A stand-in run-list builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own,
-/// marker `mark` on it - a `claude -p` held open after its report by a Stop hook's waiter; its group killed when dropped.
+// A stand-in run-list builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own,
+// marker `mark` on it - a `claude -p` held open after its report by a Stop hook's waiter; its group killed when dropped.
 struct Lingering(u32, Option<std::thread::JoinHandle<()>>);
 
 impl Lingering {
@@ -604,8 +604,8 @@ impl Drop for Lingering {
     }
 }
 
-/// 477 T509's other door: a run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its
-/// stderr file beside it) is ended past the grace too, its move saying its run ended.
+// 477 T509's other door: a run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its
+// stderr file beside it) is ended past the grace too, its move saying its run ended.
 #[test]
 fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     let (t, common) = repo("t509-ran-out");
@@ -625,10 +625,10 @@ fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     drop(c);
 }
 
-/// RED FIRST (477 T509): session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and lived
-/// on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter, its tree held and its end never read. A run-list builder whose
-/// report is written and whose process outlives it past the grace is ended by the runner (`reap` moves, keyed by its output), and
-/// its end's line says so; one whose report is unwritten, or written within the grace, is left.
+// RED FIRST (477 T509): session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and lived
+// on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter, its tree held and its end never read. A run-list builder whose
+// report is written and whose process outlives it past the grace is ended by the runner (`reap` moves, keyed by its output), and
+// its end's line says so; one whose report is unwritten, or written within the grace, is left.
 #[test]
 fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     let (t, common) = repo("t509-outlived");

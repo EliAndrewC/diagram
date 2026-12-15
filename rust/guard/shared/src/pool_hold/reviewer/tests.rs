@@ -1,4 +1,4 @@
-//! The process reviewer's holds (477 T283): a note's clause read, and the notes read from the clone or, at `staged`, from `staging`.
+// The process reviewer's holds (477 T283): a note's clause read, and the notes read from the clone or, at `staged`, from `staging`.
 // GUARD_EDIT_OK: feature 477 T283 - the reviewer notes' holds' tests
 
 use super::*;
@@ -8,8 +8,8 @@ fn names(h: &[Held]) -> Vec<&str> {
     h.iter().map(|h| h.name.as_str()).collect()
 }
 
-/// The part-14.md line as the GM's case wrote it: 477 T31 alone is held, though 477 T22 and T30 stand in the same line, and the
-/// count beside `lane-253:` is no feature.
+// The part-14.md line as the GM's case wrote it: 477 T31 alone is held, though 477 T22 and T30 stand in the same line, and the
+// count beside `lane-253:` is no feature.
 #[test]
 fn a_clause_saying_held_for_holds_the_tasks_named_before_it() {
     let line = "A first case (the GM, 2026-12-07): 477 T22 reached main by the direct route; 477 T30 makes the next batch hold the \
@@ -51,7 +51,7 @@ fn git(root: &Path, args: &[&str]) {
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
 }
 
-/// The clone's own notes, in name order; at `staged`, `staging`'s alone; no notes, nothing.
+// The clone's own notes, in name order; at `staged`, `staging`'s alone; no notes, nothing.
 #[test]
 fn the_notes_are_read_where_the_queue_reads_its_tasks() {
     let tmp = TempDir::new("reviewer-holds");

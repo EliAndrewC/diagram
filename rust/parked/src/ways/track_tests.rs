@@ -1,7 +1,7 @@
-//! The track out's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the track's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The track out's unit tests (feature 444 T30).
+//
+// Research:
+//     the track's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::track::{
     connector, crosses_fabric, crossing_lands_on_crop, edge_dist, fabric_hits, grown, in_poly,

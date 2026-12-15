@@ -1,4 +1,4 @@
-//! A self-assessment run from start to close on a scratch repository (479 T09's fixtures: SC-016, SC-017, SC-019).
+// A self-assessment run from start to close on a scratch repository (479 T09's fixtures: SC-016, SC-017, SC-019).
 
 use std::path::Path;
 
@@ -8,7 +8,7 @@ use crate::checks::tests::{commit, put, repo};
 
 const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 
-/// The checklist: two items, each with the evidence its MET needs, the open question last.
+// The checklist: two items, each with the evidence its MET needs, the open question last.
 const FORM: &str = "# SOME_RULE: self-assessment
 <!-- PROCESS: SOME_RULE -->
 
@@ -22,7 +22,7 @@ const FORM: &str = "# SOME_RULE: self-assessment
 ## What is wrong that no item covers?
 ";
 
-/// `FORM` filled: the two verdicts given, the open question's answers under it.
+// `FORM` filled: the two verdicts given, the open question's answers under it.
 fn filled(first: &str, second: &str, answers: &str) -> String {
     FORM.replace(
         "  origin: CR-1\n",
@@ -34,7 +34,7 @@ fn filled(first: &str, second: &str, answers: &str) -> String {
     ) + answers
 }
 
-/// The author's copy: its evidence a string no bundle may hold.
+// The author's copy: its evidence a string no bundle may hold.
 fn author() -> String {
     filled(
         "MET\n  evidence: AUTHOR-SAW-5-OF-6",
@@ -43,7 +43,7 @@ fn author() -> String {
     )
 }
 
-/// An ident with its checklist, a recorded measurement whose value no measurer's bundle may hold, and a stated value.
+// An ident with its checklist, a recorded measurement whose value no measurer's bundle may hold, and a stated value.
 fn ident(root: &Path) {
     for (file, text) in [
         ("decision.md", "# The decision\n"),
@@ -62,7 +62,7 @@ fn ident(root: &Path) {
     }
 }
 
-/// Every file under `dir`, its text.
+// Every file under `dir`, its text.
 fn texts(dir: &Path) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for entry in std::fs::read_dir(dir).unwrap().flatten() {
@@ -87,7 +87,7 @@ fn holds(dir: &Path, needle: &str) -> bool {
     texts(dir).iter().any(|(_, t)| t.contains(needle))
 }
 
-/// A started run with the author's copy filled and committed.
+// A started run with the author's copy filled and committed.
 fn authored(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = repo(tag);
     ident(&root);
@@ -456,7 +456,7 @@ fn a_bundle_or_a_run_that_cannot_be_written_is_refused() {
     has(&blocked, "cannot be written");
 }
 
-/// `authored`, the measurer's figures written and the assessor's bundle taken, its record committed.
+// `authored`, the measurer's figures written and the assessor's bundle taken, its record committed.
 fn assessed(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = authored(tag);
     put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
@@ -472,7 +472,7 @@ fn assessed(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// `author.md`'s blob at HEAD, as the assessor's bundle records it.
+// `author.md`'s blob at HEAD, as the assessor's bundle records it.
 fn head_blob(root: &Path) -> String {
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -483,7 +483,7 @@ fn head_blob(root: &Path) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
 
-/// The assessor's copy, one verdict off the author's.
+// The assessor's copy, one verdict off the author's.
 fn assessor_copy(root: &Path) {
     put(
         root,
@@ -492,7 +492,7 @@ fn assessor_copy(root: &Path) {
     );
 }
 
-/// The author's copy amended to agree with the assessor's.
+// The author's copy amended to agree with the assessor's.
 fn amend_author(root: &Path) {
     put(
         root,
@@ -640,7 +640,7 @@ fn close_wants_the_assessor_s_bundle_recorded() {
     has(&held, "ROLE=assessor");
 }
 
-/// `git` in the fixture, its output.
+// `git` in the fixture, its output.
 fn git_out(root: &Path, args: &[&str]) -> String {
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -729,7 +729,7 @@ fn a_record_the_bundle_cannot_commit_is_taken_back_and_refused() {
     );
 }
 
-/// 479 T10: once an answer to a finding is recorded, a second close would write the rounds away - it is refused.
+// 479 T10: once an answer to a finding is recorded, a second close would write the rounds away - it is refused.
 #[test]
 fn close_is_refused_once_a_dispute_has_begun() {
     let root = assessed("psa-disputed");

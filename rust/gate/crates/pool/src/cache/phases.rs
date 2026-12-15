@@ -1,15 +1,15 @@
-//! `make map`'s PHASE LINES (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes, especially
-//! for compiling, running tests, and generating maps"): a map's generation, its render and its page were one span of a Bash call, and a
-//! CACHED hit was not told from a draw. Each map now writes its steps through the one Phase writer (`phase_row`, `append_row_with`), `src:
-//! map`, `name` the map:
-//!
-//! - `cached`: the key held and the map served, from the entry's read to its last artifact linked;
-//! - `generate`, `render`, `page`: a drawn map's engine run, cut where each artifact was last written. THE ENGINE IS NOT ASKED (a
-//!   deliberate reading): the engine runs as one program, writing a Mode A sheet's svg, then its png (unless the picture switch is set),
-//!   then its page (`compound/cli.rs`'s `draw`), so each file's mtime in the staging folder is the end of its step, and an edit of the
-//!   engine to report its own timings would move every map's engine id and redraw the pool for a measurement. A hamlet's driver writes
-//!   its svg and manifest at once, all `generate`; a hand sheet has no svg of its own to generate, its first step `render`. A step whose
-//!   file is not there writes none; the last step runs to the engine's exit, whatever it wrote after its file.
+// `make map`'s PHASE LINES (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes, especially
+// for compiling, running tests, and generating maps"): a map's generation, its render and its page were one span of a Bash call, and a
+// CACHED hit was not told from a draw. Each map now writes its steps through the one Phase writer (`phase_row`, `append_row_with`), `src:
+// map`, `name` the map:
+//
+// - `cached`: the key held and the map served, from the entry's read to its last artifact linked;
+// - `generate`, `render`, `page`: a drawn map's engine run, cut where each artifact was last written. THE ENGINE IS NOT ASKED (a
+//   deliberate reading): the engine runs as one program, writing a Mode A sheet's svg, then its png (unless the picture switch is set),
+//   then its page (`compound/cli.rs`'s `draw`), so each file's mtime in the staging folder is the end of its step, and an edit of the
+//   engine to report its own timings would move every map's engine id and redraw the pool for a measurement. A hamlet's driver writes
+//   its svg and manifest at once, all `generate`; a hand sheet has no svg of its own to generate, its first step `render`. A step whose
+//   file is not there writes none; the last step runs to the engine's exit, whatever it wrote after its file.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -20,7 +20,7 @@ use serde_json::Value;
 use super::Run;
 use crate::walk::{Kind, Map};
 
-/// Each step of `kind`'s engine run and the artifact ending it, in the order the engine writes them.
+// Each step of `kind`'s engine run and the artifact ending it, in the order the engine writes them.
 fn steps(kind: Kind) -> &'static [(&'static str, &'static str)] {
     match kind {
         Kind::Hamlet => &[("generate", ".driver.json")],
@@ -29,8 +29,8 @@ fn steps(kind: Kind) -> &'static [(&'static str, &'static str)] {
     }
 }
 
-/// A drawn map's spans: each step from the last one's end to its artifact's mtime in `staging` (the last to the engine's exit `t1`),
-/// clamped inside the run `[t0, t1]`; a step whose artifact is not there is skipped.
+// A drawn map's spans: each step from the last one's end to its artifact's mtime in `staging` (the last to the engine's exit `t1`),
+// clamped inside the run `[t0, t1]`; a step whose artifact is not there is skipped.
 #[must_use]
 pub fn drawn(
     m: &Map,
@@ -59,7 +59,7 @@ pub fn drawn(
 }
 
 impl Run<'_> {
-    /// One step of map `m`'s, its line written now. It feeds the task time breakdown (`make task-time`, 451 T243).
+    // One step of map `m`'s, its line written now. It feeds the task time breakdown (`make task-time`, 451 T243).
     pub(super) fn phase(&self, m: &Map, step: &str, span: (SystemTime, SystemTime), code: i32) {
         let mut row = phase_row("map", step, span, code, &self.make, &self.root);
         row.insert("name".into(), Value::from(m.rel()));

@@ -1,4 +1,4 @@
-//! `record glossary` (feature 449 T148): each answer `glossary_asset.py`'s on the same tree.
+// `record glossary` (feature 449 T148): each answer `glossary_asset.py`'s on the same tree.
 
 use super::{check, run};
 use crate::fixture::{put, tree};

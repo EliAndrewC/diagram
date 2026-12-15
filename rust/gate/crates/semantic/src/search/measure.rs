@@ -1,10 +1,10 @@
-//! A number with a unit of measure (feature 447 amendment 4, ported by feature 449 T138): the field-size runs dropped sources whose
-//! printed passage was the nearest by meaning but held no size - Hattori's sizes, Bray's "twenty yards square" and Huizhou's 0.715-mu
-//! parcel stood elsewhere in their files (`specs/447-semantic-index/research/t05-why.md`) - so each source also shows the passage where a
-//! measure stands nearest the question's terms. Number and unit forms are those the archive's cases use (t05-why.md: Hattori and Ofuro
-//! write ㎡, Bray "twenty yards square", the Huizhou register formal numerals with 分 厘 毫 步); a false hit (歩 "step", 分 "part") costs a
-//! line, a miss a source. The pattern is the Python's, compiled through `research::pyre` so `\b`, `\s` and `re.IGNORECASE` read as
-//! Python's.
+// A number with a unit of measure (feature 447 amendment 4, ported by feature 449 T138): the field-size runs dropped sources whose
+// printed passage was the nearest by meaning but held no size - Hattori's sizes, Bray's "twenty yards square" and Huizhou's 0.715-mu
+// parcel stood elsewhere in their files (`specs/447-semantic-index/research/t05-why.md`) - so each source also shows the passage where a
+// measure stands nearest the question's terms. Number and unit forms are those the archive's cases use (t05-why.md: Hattori and Ofuro
+// write ㎡, Bray "twenty yards square", the Huizhou register formal numerals with 分 厘 毫 步); a false hit (歩 "step", 分 "part") costs a
+// line, a miss a source. The pattern is the Python's, compiled through `research::pyre` so `\b`, `\s` and `re.IGNORECASE` read as
+// Python's.
 
 use std::sync::LazyLock;
 
@@ -27,14 +27,14 @@ static MEASURE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_gate_research::pyre::py(&format!(r"(?i){num}\s*{unit}"))
 });
 
-/// Characters either side of a measure in which the question's terms are counted, first close then near (measured 2026-10-30: with only
-/// the 300-character count every measure on Hattori's page tied, and its site area "2万㎡" won over its plots' "10㎡ほど ... 180㎡"; on the
-/// Ofuro page a menu's "第一歩" won over "1区画3-5㎡").
+// Characters either side of a measure in which the question's terms are counted, first close then near (measured 2026-10-30: with only
+// the 300-character count every measure on Hattori's page tied, and its site area "2万㎡" won over its plots' "10㎡ほど ... 180㎡"; on the
+// Ofuro page a menu's "第一歩" won over "1区画3-5㎡").
 pub const CLOSE: usize = 60;
 pub const NEAR: usize = 300;
 
-/// The (start, end) of the passages around the `n` best measures that do not overlap - best by the most of `terms` within CLOSE, then
-/// within NEAR, then the most other measures within CLOSE (a run of sizes), the earliest on a tie.
+// The (start, end) of the passages around the `n` best measures that do not overlap - best by the most of `terms` within CLOSE, then
+// within NEAR, then the most other measures within CLOSE (a run of sizes), the earliest on a tie.
 #[must_use]
 pub fn measure_passages(body: &str, terms: &[String], n: usize) -> Vec<(i64, i64)> {
     let low: Vec<char> = body.to_lowercase().chars().collect();

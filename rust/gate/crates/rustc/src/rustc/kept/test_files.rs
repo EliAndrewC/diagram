@@ -1,12 +1,12 @@
-//! A crate's test files as the crates built on it see them (feature 464 T65): [`test_only`].
+// A crate's test files as the crates built on it see them (feature 464 T65): [`test_only`].
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::{declared_reads, rel_dir, under, Reads};
 
-/// Take out of a key's `keyed` inputs each of `tests` another crate holds - the crate's own test files stay, and a file its tests
-/// declare they read.
+// Take out of a key's `keyed` inputs each of `tests` another crate holds - the crate's own test files stay, and a file its tests
+// declare they read.
 pub(super) fn drop_theirs(
     keyed: &mut Vec<(&str, &str)>,
     (root, manifest, reads): (&Path, &Path, Reads),
@@ -31,7 +31,7 @@ pub(super) fn drop_theirs(
     });
 }
 
-/// The crate directory of `dirs` that holds `path` most nearly: the gate's `crates/*` sit inside the binary's (feature 449 T92).
+// The crate directory of `dirs` that holds `path` most nearly: the gate's `crates/*` sit inside the binary's (feature 449 T92).
 fn owner_of<'a>(path: &str, dirs: &'a [String]) -> Option<&'a str> {
     dirs.iter()
         .filter(|d| path.starts_with(d.as_str()))
@@ -39,15 +39,15 @@ fn owner_of<'a>(path: &str, dirs: &'a [String]) -> Option<&'a str> {
         .map(String::as_str)
 }
 
-/// THE FILES ONLY THEIR OWN CRATE'S TESTS COMPILE (feature 464 T65; the GM 2026-11-29: "if there is 1 red test, then we re-run all 10
-/// minutes of tests? Is that necessary?"): each file a `#[cfg(test)] mod` declaration loads (the views' `t:` and `T:` tags,
-/// `code::modules`), and every module such a file declares in turn, but a file any other file declares plainly (`m:`, `M:`) - so a file
-/// two declarations name is a test file only where both are tests' - and a file the tree does not hold. A crate built on another
-/// never compiles these: `cfg(test)` is set only for the crate under test. So a dependency's test file moves no lint, test or
-/// coverage key of a crate built on it (`kept::key_inputs`); it still moves its own crate's, and a dependent's that declares it reads it.
-/// The modules of a `#[path]` file are not followed (where rustc looks for them is not read here), so they stay in every key. WHY:
-/// lane-20's fix-up (2026-11-29, `223e5eb10a`) edited two test files of `rust/guard/shared`, and its second gate attempt built the
-/// instrumented binaries of all 35 crates (273 s of cover builds) and the counting test builds (139 s) to find 27 of them unchanged.
+// THE FILES ONLY THEIR OWN CRATE'S TESTS COMPILE (feature 464 T65; the GM 2026-11-29: "if there is 1 red test, then we re-run all 10
+// minutes of tests? Is that necessary?"): each file a `#[cfg(test)] mod` declaration loads (the views' `t:` and `T:` tags,
+// `code::modules`), and every module such a file declares in turn, but a file any other file declares plainly (`m:`, `M:`) - so a file
+// two declarations name is a test file only where both are tests' - and a file the tree does not hold. A crate built on another
+// never compiles these: `cfg(test)` is set only for the crate under test. So a dependency's test file moves no lint, test or
+// coverage key of a crate built on it (`kept::key_inputs`); it still moves its own crate's, and a dependent's that declares it reads it.
+// The modules of a `#[path]` file are not followed (where rustc looks for them is not read here), so they stay in every key. WHY:
+// lane-20's fix-up (2026-11-29, `223e5eb10a`) edited two test files of `rust/guard/shared`, and its second gate attempt built the
+// instrumented binaries of all 35 crates (273 s of cover builds) and the counting test builds (139 s) to find 27 of them unchanged.
 pub(in crate::rustc) fn test_only(
     modules: &BTreeMap<String, Vec<String>>,
     ids: &BTreeMap<String, String>,

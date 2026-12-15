@@ -1,26 +1,26 @@
-//! `l7r-gate measure reads --rank` - which `.md` files every transcript of the window read most, how often, by which agent types and
-//! at what token cost, ranked (477 T113, replacing 477 T102's one-off `md_reads.py`; 461 T211: a repeat analysis is a `measure`
-//! subcommand).
-//!
-//! STREAMED (477 T113; T102's first script read each transcript whole and was killed at 6.8 GB): one transcript at a time, line by
-//! line, each record parsed and dropped; what a transcript keeps is a pending call's file names and its events' byte counts, never a
-//! result's text, and what the run keeps is counts by file, plus each line-matched file's lines as 64-bit hashes.
-//!
-//! THE METHOD is T102's (`docs/records/measurements/2026-12-07/477-t102-md-reads/results.md`): every `*.jsonl` transcript under a `-diagram*`
-//! project of `--projects`, a session or a subagent, with a record timestamped in [`--since`, `--until`) (a file last written
-//! before `--since` is not opened); a record timestamped outside it is skipped, one with no timestamp read. A READ OF A `.md` FILE
-//! is a Read whose `file_path` ends `.md`; a Grep whose path or glob names one; a Bash naming one and running cat, head, tail, sed,
-//! awk, less, grep, egrep, rg, wc or nl, its result split equally among the files it names; a Bash `make plan-section`, counted to
-//! `<plan.md via plan-section>`; and a `nested_memory` attachment (a folder `CLAUDE.md` attached when a file under it is read), its
-//! content's bytes. Paths are made repository-relative by stripping `/diagram/`, `/diagram/.worktrees/<tree>/` and
-//! `/diagram/.clones/<clone>/`. A Bash or Grep result's ENTRY bytes for a file `--root` (else the path itself) holds now are only
-//! its LINE-MATCHED bytes, by `measure reads`' own rule (`super::matched_by`) over that file's lines: a lower bound.
-//!
-//! COSTS (bytes are UTF-8 bytes of the text; tokens an ESTIMATE at 4 bytes a token): ENTRY tokens, what a read adds to the context
-//! once; CARRIED token-calls, entry tokens times the transcript's later model calls (distinct assistant message ids after it), each a
-//! cache read - an upper bound, since a compaction drops them. The AGENT TYPE is a subagent's `.meta.json` `agentType`; a transcript
-//! whose first prompt holds `BUILDER-BRIEF` is a builder - `builder`, `builder(<type>)` under another type, `builder(headless)` as a
-//! session - and any other session `session`.
+// `l7r-gate measure reads --rank` - which `.md` files every transcript of the window read most, how often, by which agent types and
+// at what token cost, ranked (477 T113, replacing 477 T102's one-off `md_reads.py`; 461 T211: a repeat analysis is a `measure`
+// subcommand).
+//
+// STREAMED (477 T113; T102's first script read each transcript whole and was killed at 6.8 GB): one transcript at a time, line by
+// line, each record parsed and dropped; what a transcript keeps is a pending call's file names and its events' byte counts, never a
+// result's text, and what the run keeps is counts by file, plus each line-matched file's lines as 64-bit hashes.
+//
+// THE METHOD is T102's (`docs/records/measurements/2026-12-07/477-t102-md-reads/results.md`): every `*.jsonl` transcript under a `-diagram*`
+// project of `--projects`, a session or a subagent, with a record timestamped in [`--since`, `--until`) (a file last written
+// before `--since` is not opened); a record timestamped outside it is skipped, one with no timestamp read. A READ OF A `.md` FILE
+// is a Read whose `file_path` ends `.md`; a Grep whose path or glob names one; a Bash naming one and running cat, head, tail, sed,
+// awk, less, grep, egrep, rg, wc or nl, its result split equally among the files it names; a Bash `make plan-section`, counted to
+// `<plan.md via plan-section>`; and a `nested_memory` attachment (a folder `CLAUDE.md` attached when a file under it is read), its
+// content's bytes. Paths are made repository-relative by stripping `/diagram/`, `/diagram/.worktrees/<tree>/` and
+// `/diagram/.clones/<clone>/`. A Bash or Grep result's ENTRY bytes for a file `--root` (else the path itself) holds now are only
+// its LINE-MATCHED bytes, by `measure reads`' own rule (`super::matched_by`) over that file's lines: a lower bound.
+//
+// COSTS (bytes are UTF-8 bytes of the text; tokens an ESTIMATE at 4 bytes a token): ENTRY tokens, what a read adds to the context
+// once; CARRIED token-calls, entry tokens times the transcript's later model calls (distinct assistant message ids after it), each a
+// cache read - an upper bound, since a compaction drops them. The AGENT TYPE is a subagent's `.meta.json` `agentType`; a transcript
+// whose first prompt holds `BUILDER-BRIEF` is a builder - `builder`, `builder(<type>)` under another type, `builder(headless)` as a
+// session - and any other session `session`.
 
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -48,10 +48,10 @@ static READERS: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(cat|head|tail|sed|awk|less|grep|egrep|rg|wc|nl)\b"));
 static PLANSEC: LazyLock<Regex> = LazyLock::new(|| re(r"\bmake\s+plan-section\b"));
 
-/// What `make plan-section` is counted to: it prints plan.md's text without naming the file.
+// What `make plan-section` is counted to: it prints plan.md's text without naming the file.
 pub const PLAN_SECTION: &str = "<plan.md via plan-section>";
 
-/// The classes of files reported together: generated bundles and per-feature files (T102's).
+// The classes of files reported together: generated bundles and per-feature files (T102's).
 const CLASSES: [(&str, &str); 8] = [
     (
         "lane tier-review bundles .git/l7r-lane/reviews/*.md",
@@ -73,7 +73,7 @@ const CLASSES: [(&str, &str); 8] = [
     ),
 ];
 
-/// A path made repository-relative.
+// A path made repository-relative.
 #[must_use]
 pub fn norm(p: &str) -> String {
     TREE.replace(p, "").into_owned()
@@ -87,7 +87,7 @@ fn md_paths(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The `.md` files a call reads, each getting an equal share of its result; empty where it reads none.
+// The `.md` files a call reads, each getting an equal share of its result; empty where it reads none.
 #[must_use]
 pub fn targets(tool: &str, input: &Value) -> Vec<String> {
     let get = |k: &str| input.get(k).and_then(Value::as_str).unwrap_or_default();
@@ -112,7 +112,7 @@ pub fn targets(tool: &str, input: &Value) -> Vec<String> {
     }
 }
 
-/// A transcript's agent type: its `.meta.json`'s beside it for a subagent, a builder by its first prompt.
+// A transcript's agent type: its `.meta.json`'s beside it for a subagent, a builder by its first prompt.
 #[must_use]
 pub fn kind_of(path: &Path, first_prompt: &str) -> String {
     let brief = first_prompt.contains("BUILDER-BRIEF");
@@ -147,7 +147,7 @@ fn hash(s: &str) -> u64 {
     h.finish()
 }
 
-/// Each line-matched file's lines as they are now, by hash, read once a run; none where neither `root` nor the path holds it.
+// Each line-matched file's lines as they are now, by hash, read once a run; none where neither `root` nor the path holds it.
 pub struct Lines {
     root: PathBuf,
     cache: HashMap<String, Option<HashSet<u64>>>,
@@ -176,26 +176,26 @@ impl Lines {
     }
 }
 
-/// One file's counts over the window.
+// One file's counts over the window.
 #[derive(Default)]
 pub struct File {
     pub reads: usize,
-    /// Entry bytes (line-matched for a Bash or Grep result of a file known).
+    // Entry bytes (line-matched for a Bash or Grep result of a file known).
     pub entry: usize,
-    /// Whole-output bytes, the upper bound.
+    // Whole-output bytes, the upper bound.
     pub whole: usize,
-    /// Entry bytes times later model calls.
+    // Entry bytes times later model calls.
     pub carried: usize,
     pub max: usize,
     pub transcripts: usize,
-    /// Reads and entry bytes by agent type.
+    // Reads and entry bytes by agent type.
     pub kinds: BTreeMap<String, (usize, usize)>,
     pub tools: BTreeMap<String, usize>,
-    /// Reads and entry bytes by UTC day.
+    // Reads and entry bytes by UTC day.
     pub days: BTreeMap<String, (usize, usize)>,
 }
 
-/// The run's counts.
+// The run's counts.
 #[derive(Default)]
 pub struct Tally {
     pub files: BTreeMap<String, File>,
@@ -204,10 +204,10 @@ pub struct Tally {
     pub kinds: BTreeMap<String, (usize, usize)>,
 }
 
-/// One file's share of a read: the file, its entry and whole bytes.
+// One file's share of a read: the file, its entry and whole bytes.
 struct Share(String, usize, usize);
 
-/// A transcript's read, kept as counts until its later calls are known.
+// A transcript's read, kept as counts until its later calls are known.
 struct Event {
     shares: Vec<Share>,
     tool: String,
@@ -215,13 +215,13 @@ struct Event {
     day: String,
 }
 
-/// The window, `[since, until)`, of ISO times.
+// The window, `[since, until)`, of ISO times.
 pub struct Window {
     pub since: String,
     pub until: String,
 }
 
-/// The shares of a result `text` among `files`: a Bash or Grep result of a file known counts its line-matched bytes.
+// The shares of a result `text` among `files`: a Bash or Grep result of a file known counts its line-matched bytes.
 fn shares(text: &str, files: Vec<String>, tool: &str, lines: &mut Lines) -> Vec<Share> {
     let whole = text.len() / files.len().max(1);
     files
@@ -241,7 +241,7 @@ fn shares(text: &str, files: Vec<String>, tool: &str, lines: &mut Lines) -> Vec<
         .collect()
 }
 
-/// A `nested_memory` attachment's path and content.
+// A `nested_memory` attachment's path and content.
 fn attachment(d: &Value) -> Option<(String, String)> {
     let a = d.get("attachment")?;
     (a.get("type").and_then(Value::as_str) == Some("nested_memory")).then_some(())?;
@@ -258,7 +258,7 @@ fn attachment(d: &Value) -> Option<(String, String)> {
     ))
 }
 
-/// The reads of one transcript, streamed line by line, added to `tally` where it has a record in the window.
+// The reads of one transcript, streamed line by line, added to `tally` where it has a record in the window.
 pub fn scan(path: &Path, w: &Window, lines: &mut Lines, tally: &mut Tally) {
     let Ok(file) = std::fs::File::open(path) else {
         return;
@@ -349,7 +349,7 @@ pub fn scan(path: &Path, w: &Window, lines: &mut Lines, tally: &mut Tally) {
     add(tally, &who, events, calls.len());
 }
 
-/// A transcript's `events` added to `tally` under its agent type `who`, `calls` its model calls in all.
+// A transcript's `events` added to `tally` under its agent type `who`, `calls` its model calls in all.
 fn add(tally: &mut Tally, who: &str, events: Vec<Event>, calls: usize) {
     let mut seen: HashSet<String> = HashSet::new();
     for e in events {
@@ -385,8 +385,8 @@ fn k(bytes: usize) -> String {
     format!("{}k", thousands(bytes / 4000))
 }
 
-/// The report: totals, the ranking of the files over `over` bytes, every file's top `top`, the classes, the top files by day and
-/// the agent types.
+// The report: totals, the ranking of the files over `over` bytes, every file's top `top`, the classes, the top files by day and
+// the agent types.
 #[must_use]
 pub fn report(t: &Tally, w: &Window, root: &Path, over: usize, top: usize) -> String {
     let (entry, carried) = t
@@ -484,7 +484,7 @@ pub fn report(t: &Tally, w: &Window, root: &Path, over: usize, top: usize) -> St
     out
 }
 
-/// `measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR]`, over `projects`.
+// `measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR]`, over `projects`.
 pub fn cli(p: &Parsed, projects: &Path, usage: impl Fn(&str) -> Reply) -> Reply {
     let (since, until) = (p.text("--since", ""), p.text("--until", ""));
     let Some(from) =

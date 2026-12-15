@@ -1,7 +1,7 @@
-//! A household reached across a neighbor's yard: the passage's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the passage's tests - NONE: fixtures and assertions, deciding nothing about the place
+// A household reached across a neighbor's yard: the passage's unit tests (feature 444 T30).
+//
+// Research:
+//     the passage's tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(clippy::many_single_char_names, reason = "the tests' own short names")]
 
 use super::access::parts_of;
@@ -40,12 +40,12 @@ fn laid_with(at: Pt, fixtures: Vec<Kind>) -> Bundle {
     )
 }
 
-/// A household with no fixtures (a walk keeps off each by its leg tests; the test asks the walk round the houses, and moves none).
+// A household with no fixtures (a walk keeps off each by its leg tests; the test asks the walk round the houses, and moves none).
 fn laid(at: Pt) -> Bundle {
     laid_with(at, vec![])
 }
 
-/// A household laid south of `a` and 40 ft east, on its yard's side, moved whole so its box stands a foot off `a`'s.
+// A household laid south of `a` and 40 ft east, on its yard's side, moved whole so its box stands a foot off `a`'s.
 fn south_of(a: &Bundle) -> Bundle {
     let mut b = laid((a.house.0 + 40.0, a.house.1 + 200.0));
     let dy = (a.bbox.1 + a.bbox.3 / 2.0 + 1.0 + b.bbox.3 / 2.0) - b.bbox.1;

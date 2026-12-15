@@ -1,9 +1,9 @@
-//! The research backlog (feature 451 T236; the GM 2026-11-25, request.md "a research backlog": *"have some kind of research backlog.
-//! Where we make a best guess about what to render, and then note it as being something that is unresearched"*): every decision
-//! recorded UNRESEARCHED - not yet searched, a guess drawn meanwhile - as a claim of the code (`<label> - UNRESEARCHED[ <file>#<id>]`)
-//! or an item tagged on a page (`data-label="UNRESEARCHED"`), listed by the code file it belongs to, so a port stage's end works the
-//! items that stage touched. A page item belongs to the files of the claims that name it; one no claim names is listed under its page.
-//! `make claims-report`'s UNRESEARCHED list is this list's claims, unscoped.
+// The research backlog (feature 451 T236; the GM 2026-11-25, request.md "a research backlog": *"have some kind of research backlog.
+// Where we make a best guess about what to render, and then note it as being something that is unresearched"*): every decision
+// recorded UNRESEARCHED - not yet searched, a guess drawn meanwhile - as a claim of the code (`<label> - UNRESEARCHED[ <file>#<id>]`)
+// or an item tagged on a page (`data-label="UNRESEARCHED"`), listed by the code file it belongs to, so a port stage's end works the
+// items that stage touched. A page item belongs to the files of the claims that name it; one no claim names is listed under its page.
+// `make claims-report`'s UNRESEARCHED list is this list's claims, unscoped.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -18,16 +18,16 @@ use super::units::{rel, rglob, walked};
 use crate::record::args::{parse, Spec};
 use crate::Reply;
 
-/// The work budget, whose stages a `STAGE=` names.
+// The work budget, whose stages a `STAGE=` names.
 const BUDGET: &str = "docs/settings/work-budget.json";
-/// The label the backlog lists.
+// The label the backlog lists.
 const LABEL: &str = "UNRESEARCHED";
-/// A stage's function, which marks the crate holding the stages.
+// A stage's function, which marks the crate holding the stages.
 static STAGE_FN: LazyLock<Regex> =
     LazyLock::new(|| crate::record::units::re(r"\bfn stage_[a-z_]+\b"));
 
-/// What `STAGE=` narrows the backlog to: a stage's own module and the stage crate's shared files (its driver), or a path glob over
-/// the code files and pages.
+// What `STAGE=` narrows the backlog to: a stage's own module and the stage crate's shared files (its driver), or a path glob over
+// the code files and pages.
 pub enum Scope {
     All,
     Stage {
@@ -39,7 +39,7 @@ pub enum Scope {
 }
 
 impl Scope {
-    /// Whether a code file or a page is in scope.
+    // Whether a code file or a page is in scope.
     #[must_use]
     pub fn holds(&self, path: &str) -> bool {
         match self {
@@ -49,7 +49,7 @@ impl Scope {
         }
     }
 
-    /// The heading a code file's entries stand under: a shared file says so.
+    // The heading a code file's entries stand under: a shared file says so.
     fn heading(&self, path: &str) -> String {
         match self {
             Self::Stage { shared, .. } if shared.iter().any(|f| f == path) => {
@@ -68,7 +68,7 @@ impl Scope {
     }
 }
 
-/// A path glob as a pattern: `**` any path, `*` and `?` within one component.
+// A path glob as a pattern: `**` any path, `*` and `?` within one component.
 fn glob(g: &str) -> Regex {
     let mut out = String::from("^");
     let mut chars = g.chars().peekable();
@@ -87,7 +87,7 @@ fn glob(g: &str) -> Regex {
     crate::record::units::re(&out)
 }
 
-/// The backlog's text: its head line, then each code file (or page no claim names) with its claims and items.
+// The backlog's text: its head line, then each code file (or page no claim names) with its claims and items.
 fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut claims = 0;
@@ -156,7 +156,7 @@ fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
     lines.join("\n") + "\n"
 }
 
-/// The work budget's stages, read from `docs/settings/work-budget.json`; none where it does not read.
+// The work budget's stages, read from `docs/settings/work-budget.json`; none where it does not read.
 fn stages(root: &Path) -> Vec<String> {
     std::fs::read_to_string(root.join(BUDGET))
         .ok()
@@ -169,7 +169,7 @@ fn stages(root: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The Rust files the claims walk reads, relative to `root`, with their text.
+// The Rust files the claims walk reads, relative to `root`, with their text.
 fn sources(root: &Path) -> Vec<(String, String)> {
     let base = root.join("rust");
     let mut out: Vec<(String, String)> = rglob(&base, ".rs")
@@ -181,12 +181,12 @@ fn sources(root: &Path) -> Vec<(String, String)> {
     out
 }
 
-/// A file's crate: its path up to `/src/`.
+// A file's crate: its path up to `/src/`.
 fn crate_of(path: &str) -> &str {
     path.find("/src/").map_or(path, |i| &path[..i])
 }
 
-/// Whether a file is in a stage's own module: `<stage>.rs` or a file under `<stage>/`, a form's stage (`field.polder`) its stage's.
+// Whether a file is in a stage's own module: `<stage>.rs` or a file under `<stage>/`, a form's stage (`field.polder`) its stage's.
 fn in_module(path: &str, stage: &str) -> bool {
     let stage = stage.split_once('.').map_or(stage, |(s, _)| s);
     let parts: Vec<&str> = path.split('/').collect();
@@ -194,11 +194,11 @@ fn in_module(path: &str, stage: &str) -> bool {
         || parts.last() == Some(&format!("{stage}.rs").as_str())
 }
 
-/// A stage's scope: its own module in the crates that define a `stage_<name>` function (the stages' crates; never `rust/mode_a`'s
-/// `labels/`, measured 2026-11-25: the stage `labels` matched eight Mode A files), and every file of those crates no stage's module
-/// holds - the driver, which defines every `stage_<name>` and draws for several (`driver.rs::draw_field`), so a stage's end sees the
-/// shared code it touched. Not the work budget's `stage_files`, which names the driver alone (`seat`'s was `rust/phases/src/driver.rs`,
-/// its `seat/fords.rs` left out).
+// A stage's scope: its own module in the crates that define a `stage_<name>` function (the stages' crates; never `rust/mode_a`'s
+// `labels/`, measured 2026-11-25: the stage `labels` matched eight Mode A files), and every file of those crates no stage's module
+// holds - the driver, which defines every `stage_<name>` and draws for several (`driver.rs::draw_field`), so a stage's end sees the
+// shared code it touched. Not the work budget's `stage_files`, which names the driver alone (`seat`'s was `rust/phases/src/driver.rs`,
+// its `seat/fords.rs` left out).
 fn stage_scope(root: &Path, stage: &str, stages: &[String]) -> Scope {
     let files = sources(root);
     let crates: Vec<&str> = files
@@ -228,7 +228,7 @@ fn stage_scope(root: &Path, stage: &str, stages: &[String]) -> Scope {
     }
 }
 
-/// `l7r-gate research-backlog --root <root> [--stage <stage or path glob>]`.
+// `l7r-gate research-backlog --root <root> [--stage <stage or path glob>]`.
 #[must_use]
 pub fn backlog_cli(args: &[String]) -> Reply {
     let reply = |stdout: String, stderr: String, code: i32| Reply {

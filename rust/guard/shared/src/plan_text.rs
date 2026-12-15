@@ -1,4 +1,4 @@
-//! A plan read for its sections (moved from `rust/gate/src/plan/sections.rs` by feature 449 T86, so the guards' plan hold reads them in-process): each task's section and each block.
+// A plan read for its sections (moved from `rust/gate/src/plan/sections.rs` by feature 449 T86, so the guards' plan hold reads them in-process): each task's section and each block.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -9,19 +9,19 @@ fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A heading, its level and its title.
+// A heading, its level and its title.
 pub static HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{2,4})\s+(.*)$"));
 pub static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b(T\d+[a-z]?)\b"));
 static ANY_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s.*$"));
 
-/// `{task id: its section}`: every heading naming a task id, to the next heading at its level or above (feature 375 FR-003(a)). A
-/// title that begins with the id is that task's own (feature 385 T56), and every one of its own headings counts (405 T26).
+// `{task id: its section}`: every heading naming a task id, to the next heading at its level or above (feature 375 FR-003(a)). A
+// title that begins with the id is that task's own (feature 385 T56), and every one of its own headings counts (405 T26).
 #[must_use]
 pub fn task_sections(plan: &str) -> BTreeMap<String, String> {
     ordered_sections(plan).into_iter().collect()
 }
 
-/// The sections in the order a reader meets their ids: those a heading only mentions, then each task's own (`archive` moves them so).
+// The sections in the order a reader meets their ids: those a heading only mentions, then each task's own (`archive` moves them so).
 #[must_use]
 pub fn ordered_sections(plan: &str) -> Vec<(String, String)> {
     section_spans(plan)
@@ -30,9 +30,9 @@ pub fn ordered_sections(plan: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The places a task's section stands in `plan`, as byte spans in document order: its spans with adjacent ones joined, so one place
-/// for a section that stands whole and one a run for a section whose own headings stand apart (451 T80: the plan hold's write-back
-/// restores each place; the joined section stands nowhere in the plan).
+// The places a task's section stands in `plan`, as byte spans in document order: its spans with adjacent ones joined, so one place
+// for a section that stands whole and one a run for a section whose own headings stand apart (451 T80: the plan hold's write-back
+// restores each place; the joined section stands nowhere in the plan).
 #[must_use]
 pub fn section_places(plan: &str, task: &str) -> Vec<(usize, usize)> {
     let spans = section_spans(plan)
@@ -50,7 +50,7 @@ pub fn section_places(plan: &str, task: &str) -> Vec<(usize, usize)> {
     places
 }
 
-/// [`ordered_sections`] as byte spans: a mentioned task's one heading, or each of a task's own headings not inside another.
+// [`ordered_sections`] as byte spans: a mentioned task's one heading, or each of a task's own headings not inside another.
 fn section_spans(plan: &str) -> Vec<(String, Vec<(usize, usize)>)> {
     let heads: Vec<(usize, usize, &str)> = HEAD
         .captures_iter(plan)
@@ -101,12 +101,12 @@ fn section_spans(plan: &str) -> Vec<(String, Vec<(usize, usize)>)> {
     mentioned
 }
 
-/// The title after the id of the first heading `make task-add` writes in a task's unfilled section (`plan::template::TEMPLATE`, whose
-/// test pins this copy): a heading `### <task> STUB_TITLE` stands only in a section nobody has written. The review-round guard reads it
-/// to count no round of a stub (451 T462).
+// The title after the id of the first heading `make task-add` writes in a task's unfilled section (`plan::template::TEMPLATE`, whose
+// test pins this copy): a heading `### <task> STUB_TITLE` stands only in a section nobody has written. The review-round guard reads it
+// to count no round of a stub (451 T462).
 pub const STUB_TITLE: &str = "(<why: the finding or measurement that files it>)";
 
-/// The task id a title opens with, if it opens with one.
+// The task id a title opens with, if it opens with one.
 #[must_use]
 pub fn leading_task(title: &str) -> Option<&str> {
     TASK_ID
@@ -117,15 +117,15 @@ pub fn leading_task(title: &str) -> Option<&str> {
         .map(|m| m.as_str())
 }
 
-/// A bundle's heading (451 T141): a list of task ids, then its marker - `(bundle)`, or the Approach, part B or performance checklist
-/// headings the section's template writes. A list followed by anything else (feature 405's `## T17, T16, T27 - ...`) is not one.
+// A bundle's heading (451 T141): a list of task ids, then its marker - `(bundle)`, or the Approach, part B or performance checklist
+// headings the section's template writes. A list followed by anything else (feature 405's `## T17, T16, T27 - ...`) is not one.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(T\d+[a-z]?(?:,\s*T\d+[a-z]?)+)\s+(?:\(bundle\)|Approach\b|part B\b|Performance checklist\b)",
     )
 });
 
-/// The tasks whose own heading `title` is: a bundle's every listed id (451 T141), else the id it opens with, else none.
+// The tasks whose own heading `title` is: a bundle's every listed id (451 T141), else the id it opens with, else none.
 #[must_use]
 pub fn leading_tasks(title: &str) -> Vec<&str> {
     let listed = BUNDLE
@@ -140,7 +140,7 @@ pub fn leading_tasks(title: &str) -> Vec<&str> {
     }
 }
 
-/// (key, text, offset) of every block (D60, FR-043): each heading line to the next heading, and the text before the first as `preamble`.
+// (key, text, offset) of every block (D60, FR-043): each heading line to the next heading, and the text before the first as `preamble`.
 #[must_use]
 pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
     let heads: Vec<(usize, &str)> = ANY_HEAD
@@ -191,8 +191,8 @@ mod tests {
         assert_eq!(blocks("no heads")[0].1, "no heads");
     }
 
-    /// A task's section as the places it stands (451 T80): one place where its headings stand together, one a run where they stand
-    /// apart, the mentioning heading for a task with no own heading, none for a task the plan does not name.
+    // A task's section as the places it stands (451 T80): one place where its headings stand together, one a run where they stand
+    // apart, the mentioning heading for a task with no own heading, none for a task the plan does not name.
     #[test]
     fn a_section_reads_as_the_places_it_stands() {
         let plan = "# plan\n\n## T01 the bath\n\nbody\n\n### T01 Approach\n\nmore\n\n## About T02\n\nx\n\n## T03 the well\n\ny\n\n## T01 part B\n\nz\n";
@@ -216,8 +216,8 @@ mod tests {
         assert!(none.is_empty());
     }
 
-    /// A bundle's headings (451 T141): `### Ta, Tb, Tc (bundle)` and its Approach, owned by every task they list, so each reads the one
-    /// section byte for byte; a list heading without the marker (feature 405's `## T17, T16, T27 - ...`) stays its first task's own.
+    // A bundle's headings (451 T141): `### Ta, Tb, Tc (bundle)` and its Approach, owned by every task they list, so each reads the one
+    // section byte for byte; a list heading without the marker (feature 405's `## T17, T16, T27 - ...`) stays its first task's own.
     #[test]
     fn a_bundle_heading_is_each_listed_task_s_own() {
         let plan = "# plan\n\n### T05, T06, T07 (bundle)\n\nthe table\n\n### T05, T06, T07 Approach (checklist part A)\n\n1. x\n\n### T08 the next\n\ny\n";

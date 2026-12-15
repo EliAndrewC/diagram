@@ -1,29 +1,29 @@
-//! PROCESS: `BUILDER_TREES_FROM_POOL`, `WHO_MAY_WRITE_WHERE`
-//!
-//! `builder-pool-hooks` (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create
-//! worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the
-//! future"): A BUILDER'S WORKTREE COMES FROM THE POOL AND NOTHING ELSE. On 2026-11-26 the coordinating session made each builder a
-//! fresh worktree by hand (`git -C <clone> worktree add --detach /diagram/.clones/<clone>-<tag> HEAD`) and removed it and its build
-//! cache after the landing, against the reused-worktrees rule it had recorded that morning, so every builder's first closing checks
-//! compiled everything: 14-30 minutes against about one (`docs/process/process-decisions.md`, "Two code builders at once").
-//!
-//! Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task/src/builder_tree.rs`):
-//! - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
-//!   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
-//!   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
-//!   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes. In the
-//!   develop branch layout (463 T013, the layout resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike.
-//! - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
-//!   66.5 s), and an `rm` whose operand is a pool tree, its build cache or a directory holding either.
-//!
-//! A pool tree is one a clone's registry names (`shared::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
-//! the lane's tree (held by `lane`, 461 T13) among them, though the builders' reading of the pool leaves it out (461 T45).
-//! The command is read by the shared walk (`shared::tree::walk`: each write with where it lands, its variables and `cd`s followed),
-//! so a mention - a `grep`, an `echo`, a commit message - is no invocation. `BUILDER_TREE_OK` with a reason of two words or more is
-//! the escape, checked first.
-//!
-//! And (464 T89, `runner.rs`) a `kill`, `pkill` or `killall` of a live lane runner, refused naming `make lane-stop NOW=1`, its own
-//! escape `LANE_KILL_OK`.
+// PROCESS: `BUILDER_TREES_FROM_POOL`, `WHO_MAY_WRITE_WHERE`
+//
+// `builder-pool-hooks` (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create
+// worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the
+// future"): A BUILDER'S WORKTREE COMES FROM THE POOL AND NOTHING ELSE. On 2026-11-26 the coordinating session made each builder a
+// fresh worktree by hand (`git -C <clone> worktree add --detach /diagram/.clones/<clone>-<tag> HEAD`) and removed it and its build
+// cache after the landing, against the reused-worktrees rule it had recorded that morning, so every builder's first closing checks
+// compiled everything: 14-30 minutes against about one (`docs/process/process-decisions.md`, "Two code builders at once").
+//
+// Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task/src/builder_tree.rs`):
+// - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
+//   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
+//   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
+//   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes. In the
+//   develop branch layout (463 T013, the layout resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike.
+// - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
+//   66.5 s), and an `rm` whose operand is a pool tree, its build cache or a directory holding either.
+//
+// A pool tree is one a clone's registry names (`shared::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
+// the lane's tree (held by `lane`, 461 T13) among them, though the builders' reading of the pool leaves it out (461 T45).
+// The command is read by the shared walk (`shared::tree::walk`: each write with where it lands, its variables and `cd`s followed),
+// so a mention - a `grep`, an `echo`, a commit message - is no invocation. `BUILDER_TREE_OK` with a reason of two words or more is
+// the escape, checked first.
+//
+// And (464 T89, `runner.rs`) a `kill`, `pkill` or `killall` of a live lane runner, refused naming `make lane-stop NOW=1`, its own
+// escape `LANE_KILL_OK`.
 
 use std::path::{Path, PathBuf};
 
@@ -38,7 +38,7 @@ use crate::shared::spelled;
 use crate::shared::state::field;
 use crate::shared::tree::walk;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-pool-hooks",
     events: &["PreToolUse"],
@@ -57,7 +57,7 @@ To free a tree: make builder-tree-release T=<task> (keeps the cache; make land d
 To remove one for real: make builder-tree-drop TREE=<path> REASON=\"<two words or more>\".
 Otherwise append `# BUILDER_TREE_OK: <reason, two words or more>`.";
 
-/// What a write's command does to a tree: `add`, `remove` (`git worktree remove` or `move`) or `rm`; None for any other.
+// What a write's command does to a tree: `add`, `remove` (`git worktree remove` or `move`) or `rm`; None for any other.
 fn verb(head: &str) -> Option<&'static str> {
     let toks = shlex(head).unwrap_or_else(|| head.split_whitespace().map(str::to_owned).collect());
     // the command word past its wrappers, by its name however spelled (451 T295: `command git worktree add` was read as `command`)
@@ -76,8 +76,8 @@ fn verb(head: &str) -> Option<&'static str> {
     }
 }
 
-/// The refusal `cmd` earns, run from `dir` with the mirror at `main`: the first of its writes that makes a worktree under the
-/// clones directory, or removes a pool tree or its build cache under `cache`.
+// The refusal `cmd` earns, run from `dir` with the mirror at `main`: the first of its writes that makes a worktree under the
+// clones directory, or removes a pool tree or its build cache under `cache`.
 pub(crate) fn refusal(
     cmd: &str,
     dir: &str,

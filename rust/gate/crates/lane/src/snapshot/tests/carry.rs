@@ -1,10 +1,10 @@
-//! A CUT HELD AT A STUCK EJECT REVERT (477 T500): on 2026-12-13 check-2527 to check-2536 each snapshotted `staging` cut short at
-//! dcd61d460b - the lane's eject revert of 485 T18, a change `develop` held, on which check-2527's bisection was stuck - because
-//! 477 T493 waited (`waits.rs`) on 477 T450, whose revert 80892707fa came next. The prefix through dcd61d460b reverted what
-//! `develop` holds, so it was red by construction, and the tier ran it again at every poll (~10 min each), never reaching r500's
-//! 3c6e616e31 that put T18 back. Here: a cut whose prefix holds a stuck commit is carried through the repair of each eject revert
-//! in it that the chain holds after the cut; a cut already run red is not run again; and `make tier-carry` carries the tier past a
-//! commit on the round arbiter's ruling (ask:tier-dcd61d460b-no-carry: no command did).
+// A CUT HELD AT A STUCK EJECT REVERT (477 T500): on 2026-12-13 check-2527 to check-2536 each snapshotted `staging` cut short at
+// dcd61d460b - the lane's eject revert of 485 T18, a change `develop` held, on which check-2527's bisection was stuck - because
+// 477 T493 waited (`waits.rs`) on 477 T450, whose revert 80892707fa came next. The prefix through dcd61d460b reverted what
+// `develop` holds, so it was red by construction, and the tier ran it again at every poll (~10 min each), never reaching r500's
+// 3c6e616e31 that put T18 back. Here: a cut whose prefix holds a stuck commit is carried through the repair of each eject revert
+// in it that the chain holds after the cut; a cut already run red is not run again; and `make tier-carry` carries the tier past a
+// commit on the round arbiter's ruling (ask:tier-dcd61d460b-no-carry: no command did).
 
 use l7r_gate_land::land::branches::short;
 use serde_json::json;
@@ -12,7 +12,7 @@ use serde_json::json;
 use super::direct::handed_in;
 use super::*;
 
-/// Every check green: the reds here are the tier's own `reverts-develop` (`reverts.rs`).
+// Every check green: the reds here are the tier's own `reverts-develop` (`reverts.rs`).
 fn green(_: &Path, _: &str) -> i32 {
     0
 }
@@ -21,7 +21,7 @@ fn step_once(w: &World) -> bool {
     super::direct::stepped(w, &green, &|_, _| Ok(()), &|_| Ok(()))
 }
 
-/// The side tree a hand-in or an eject is committed in, brought to `staging`'s tip.
+// The side tree a hand-in or an eject is committed in, brought to `staging`'s tip.
 fn side(w: &World) -> PathBuf {
     let side = w.root.with_file_name("hand");
     if !side.is_dir() {
@@ -42,7 +42,7 @@ fn pool_line(w: &World, line: &Value) {
     std::fs::write(&log, text).unwrap();
 }
 
-/// `file` handed in as feature 77's `task` onto `staging`, its `done` line naming `built_on` and `repair_of` where given.
+// `file` handed in as feature 77's `task` onto `staging`, its `done` line naming `built_on` and `repair_of` where given.
 fn hand(w: &World, task: &str, file: &str, built_on: &[&str], repair_of: Option<&str>) -> String {
     let side = side(w);
     std::fs::write(side.join(file), format!("{task}\n")).unwrap();
@@ -70,8 +70,8 @@ fn of_pool(w: &World) -> usize {
         .count()
 }
 
-/// The lane's eject of `x` (`task`, its `file`) on `staging` as `land`'s `eject_revert.rs` writes it: the revert commit, its
-/// `revert` and `eject` lines filing `repair`.
+// The lane's eject of `x` (`task`, its `file`) on `staging` as `land`'s `eject_revert.rs` writes it: the revert commit, its
+// `revert` and `eject` lines filing `repair`.
 fn eject(w: &World, x: &str, task: &str, file: &str, repair: &str) -> String {
     let side = side(w);
     git(&side, &["rm", "-q", file]);
@@ -90,7 +90,7 @@ fn eject(w: &World, x: &str, task: &str, file: &str, repair: &str) -> String {
     revert
 }
 
-/// An earlier snapshot's bisection stuck on `change` (`red/stuck.rs`'s owed line).
+// An earlier snapshot's bisection stuck on `change` (`red/stuck.rs`'s owed line).
 fn stuck_on(w: &World, change: &str) {
     crate::log::append(
         &w.common,
@@ -108,9 +108,9 @@ fn snapshots(w: &World) -> Vec<String> {
         .collect()
 }
 
-/// The incident's shape: T18, T50 and T66 handed in and taken by `develop`; then their lane ejects on `staging` (T18's first, the
-/// stuck one), and T93 built on T50 handed in onto them, so it waits on T50's repair - the cut standing before T50's revert, at
-/// T18's. Returns the world, T18, T50 and T66's changes, T18's revert and T93.
+// The incident's shape: T18, T50 and T66 handed in and taken by `develop`; then their lane ejects on `staging` (T18's first, the
+// stuck one), and T93 built on T50 handed in onto them, so it waits on T50's repair - the cut standing before T50's revert, at
+// T18's. Returns the world, T18, T50 and T66's changes, T18's revert and T93.
 fn incident(tag: &str) -> (World, [String; 3], String, String) {
     let (w, _origin) = super::direct::world(tag);
     handed_in(&w, "T01", "- [ ] T01 a task", "");
@@ -172,7 +172,7 @@ fn a_cut_already_run_red_is_not_run_again_when_staging_moves() {
     assert_eq!(snapshots(&w), [r18]);
 }
 
-/// `make tier-carry` as `lane.rs` calls it, run from the world's tree.
+// `make tier-carry` as `lane.rs` calls it, run from the world's tree.
 fn carry(w: &World, change: &str, reason: &str) -> l7r_gate_core::Reply {
     crate::end::tier_carry::carry(&w.common, &w.root, Some(change), Some(reason))
 }

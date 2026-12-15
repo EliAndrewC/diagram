@@ -1,7 +1,7 @@
-//! RED FIRST (470 T160): the pool-idle Stop asked the handout's refusal (470 T157) of the ranking's first pick alone, so where that
-//! pick was refused - the memory line, the yield to an owed repair, the refused base at `develop`'s start - a lower-ranked pick the
-//! handout would serve (a measurement on its share, one starting at `staging`'s tip by `staging_start`) was never named and the Stop
-//! passed. It now walks the ranked work to the first pick `handout::refusal` clears and holds the Stop over it, naming what it passed.
+// RED FIRST (470 T160): the pool-idle Stop asked the handout's refusal (470 T157) of the ranking's first pick alone, so where that
+// pick was refused - the memory line, the yield to an owed repair, the refused base at `develop`'s start - a lower-ranked pick the
+// handout would serve (a measurement on its share, one starting at `staging`'s tip by `staging_start`) was never named and the Stop
+// passed. It now walks the ranked work to the first pick `handout::refusal` clears and holds the Stop over it, naming what it passed.
 // GUARD_EDIT_OK: feature 470 T160 - the pool-idle Stop walks the ranked work to the first pick the handout serves: its tests
 
 use std::path::Path;
@@ -11,8 +11,8 @@ use super::{put, stop, world};
 use crate::guards::pool_idle_hooks::{judge, refusal, Said};
 use crate::shared::base_refused::{record, DEVELOP, MAIN};
 
-/// RED FIRST, the memory line: past it the fix ranked first is refused, and the measurement ranked after it takes a warm tree on
-/// its share (470 T47) - the old code passed the Stop on the fix's refusal.
+// RED FIRST, the memory line: past it the fix ranked first is refused, and the measurement ranked after it takes a warm tree on
+// its share (470 T47) - the old code passed the Stop on the fix's refusal.
 #[test]
 fn past_the_line_a_measurement_ranked_below_a_refused_fix_is_held() {
     let (_dir, clone) = world(
@@ -45,7 +45,7 @@ fn past_the_line_a_measurement_ranked_below_a_refused_fix_is_held() {
     );
 }
 
-/// `git` in `clone`, its identity set.
+// `git` in `clone`, its identity set.
 fn git(clone: &Path, args: &[&str]) -> String {
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -65,9 +65,9 @@ fn git(clone: &Path, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 
-/// RED FIRST, the base: with `origin/main`'s merge onto `develop` refused, the fix ranked first starts at `develop` and is refused,
-/// and the one after it names a commit `staging` holds and `develop` lacks, so its handout starts at `staging`'s tip
-/// (`staging_start`, 468 T49) - the old code passed the Stop on the first pick's wait.
+// RED FIRST, the base: with `origin/main`'s merge onto `develop` refused, the fix ranked first starts at `develop` and is refused,
+// and the one after it names a commit `staging` holds and `develop` lacks, so its handout starts at `staging`'s tip
+// (`staging_start`, 468 T49) - the old code passed the Stop on the first pick's wait.
 #[test]
 fn over_a_refused_base_a_pick_starting_at_stagings_tip_ranked_below_is_held() {
     let (_dir, clone) = world(

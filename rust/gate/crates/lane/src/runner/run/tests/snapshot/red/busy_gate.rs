@@ -1,12 +1,12 @@
-//! A BISECTION'S PREFIX THE GATE LOCK REFUSED IS NO RED PREFIX (feature 464 T88; `runner/run/gate_lock.rs`): a snapshot batch red
-//! in a red placed on no change is bisected by prefix, and a prefix's landing - or its gate alone - refused by the lane's tree's
-//! gate lock while another live gate holds it waits that gate out and gates the prefix again, so only the bad change is ejected.
-//! WHY: batch lane-26 (2026-11-30, 01:29Z) halved on such a refusal, read as a red placed on no change.
+// A BISECTION'S PREFIX THE GATE LOCK REFUSED IS NO RED PREFIX (feature 464 T88; `runner/run/gate_lock.rs`): a snapshot batch red
+// in a red placed on no change is bisected by prefix, and a prefix's landing - or its gate alone - refused by the lane's tree's
+// gate lock while another live gate holds it waits that gate out and gates the prefix again, so only the bad change is ejected.
+// WHY: batch lane-26 (2026-11-30, 01:29Z) halved on such a refusal, read as a red placed on no change.
 
 use super::*;
 use crate::runner::run::tests::busy_gate::lock_lines;
 
-/// [`bad_world`] whose landing reads the `lock-at` counter and whose gate the `lock-done-at` one ([`lock_lines`]).
+// [`bad_world`] whose landing reads the `lock-at` counter and whose gate the `lock-done-at` one ([`lock_lines`]).
 fn lock_world(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();

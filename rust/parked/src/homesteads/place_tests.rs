@@ -1,7 +1,7 @@
-//! The seating's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the seating's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The seating's unit tests (feature 444 T30).
+//
+// Research:
+//     the seating's tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(
     clippy::manual_midpoint,
     reason = "two half-sizes summed in the tests' own checks"
@@ -443,7 +443,7 @@ fn a_seat_is_refused_off_the_canvas_unlaid_or_unreached_and_a_full_ground_stops_
     assert!(!st.seated.is_empty() && st.seated.len() < 30);
 }
 
-/// Do two boxes stand apart on one axis at least?
+// Do two boxes stand apart on one axis at least?
 fn apart(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
     let dx = (a.0 - b.0).abs() >= (a.2 + b.2) / 2.0 - 1e-6;
     let dy = (a.1 - b.1).abs() >= (a.3 + b.3) / 2.0 - 1e-6;

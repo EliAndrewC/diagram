@@ -1,25 +1,25 @@
-//! PROCESS: `MECHANISM_ARRIVES_WITH_AUDIT`
-//!
-//! The audit register (feature 451 T259; `specs/449-rust-codebase/port-talk-agenda.md` item 13, the GM 2026-11-25: "when we make this
-//! kind of optimization, then we should be documenting the logic behind it, the measurements that we took, and then also crucially
-//! what we would look at that would falsify the notion that this is a good idea"). One Markdown file per entry under `docs/process/audits/`,
-//! its fields a front matter of `key: value` lines between `---` lines, its reasoning the prose below - Markdown because an entry is
-//! mostly prose the GM reads, and a `key: value` front matter needs no parser the crate does not already have (JSON would hold the
-//! reasoning as escaped strings). An entry is of one of two kinds (`kind:`): `adopted`, a mechanism in force, or `declined`, an option weighed
-//! and not built - its `measurement` what declined it and its `falsifier` what would reopen it (the GM 2026-11-25: "We should also make
-//! sure our processes record decisions about what NOT to implement for future reference in the same way we record decisions about the
-//! processes and tooling we DO implement."). `l7r-gate check audit-register`:
-//!
-//! - `--delta ROOT` (`make static` and the push): every entry well formed, and each guard module, numeric threshold, gate-chain make
-//!   target, landing step (a script newly called from a landing recipe among them, 451 T269) and agent file the delta adds
-//!   (`detect.rs`) named by an entry's `covers:` line; else refused with the entry to write.
-//!   and each measurement it saves under `docs/records/measurements/` named by an entry of `docs/process/process-decisions.md` or `docs/process/audits/`
-//!   (`measured.rs`, 451 T320); `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
-//! - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or none) - the replay
-//!   that measures whether it fires on correct work;
-//! - `--list [--root R] [--today YYYY-MM-DD]` (`make audits`): every entry, the overdue first by its cadence, each with its falsifier
-//!   and last audit;
-//! - `--selftest`.
+// PROCESS: `MECHANISM_ARRIVES_WITH_AUDIT`
+//
+// The audit register (feature 451 T259; `specs/449-rust-codebase/port-talk-agenda.md` item 13, the GM 2026-11-25: "when we make this
+// kind of optimization, then we should be documenting the logic behind it, the measurements that we took, and then also crucially
+// what we would look at that would falsify the notion that this is a good idea"). One Markdown file per entry under `docs/process/audits/`,
+// its fields a front matter of `key: value` lines between `---` lines, its reasoning the prose below - Markdown because an entry is
+// mostly prose the GM reads, and a `key: value` front matter needs no parser the crate does not already have (JSON would hold the
+// reasoning as escaped strings). An entry is of one of two kinds (`kind:`): `adopted`, a mechanism in force, or `declined`, an option weighed
+// and not built - its `measurement` what declined it and its `falsifier` what would reopen it (the GM 2026-11-25: "We should also make
+// sure our processes record decisions about what NOT to implement for future reference in the same way we record decisions about the
+// processes and tooling we DO implement."). `l7r-gate check audit-register`:
+//
+// - `--delta ROOT` (`make static` and the push): every entry well formed, and each guard module, numeric threshold, gate-chain make
+//   target, landing step (a script newly called from a landing recipe among them, 451 T269) and agent file the delta adds
+//   (`detect.rs`) named by an entry's `covers:` line; else refused with the entry to write.
+//   and each measurement it saves under `docs/records/measurements/` named by an entry of `docs/process/process-decisions.md` or `docs/process/audits/`
+//   (`measured.rs`, 451 T320); `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
+// - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or none) - the replay
+//   that measures whether it fires on correct work;
+// - `--list [--root R] [--today YYYY-MM-DD]` (`make audits`): every entry, the overdue first by its cadence, each with its falsifier
+//   and last audit;
+// - `--selftest`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -32,15 +32,15 @@ mod measured;
 
 use detect::{Head, Item};
 
-/// The name its runs are recorded under in the `usage_log`.
+// The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-audit-register";
-/// The register's directory.
+// The register's directory.
 const DIR: &str = "docs/process/audits";
-/// git's empty tree: the base `make audits` reads the whole tree's mechanisms against, for the backfill.
+// git's empty tree: the base `make audits` reads the whole tree's mechanisms against, for the backfill.
 const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-/// The escape, whose value is its reason.
+// The escape, whose value is its reason.
 const ESCAPE: &str = "AUDIT_ENTRY_OK";
-/// The fields every entry holds, in the order an entry writes them.
+// The fields every entry holds, in the order an entry writes them.
 const FIELDS: [&str; 11] = [
     "kind",
     "title",
@@ -55,7 +55,7 @@ const FIELDS: [&str; 11] = [
     "cadence-days",
 ];
 
-/// One entry, as read.
+// One entry, as read.
 #[derive(Debug, Default)]
 struct Entry {
     file: String,
@@ -72,7 +72,7 @@ impl Entry {
     }
 }
 
-/// An entry's text read: its front matter's fields, its `covers:` lines apart.
+// An entry's text read: its front matter's fields, its `covers:` lines apart.
 fn parse(file: &str, text: &str) -> Entry {
     let mut entry = Entry {
         file: file.to_owned(),
@@ -101,7 +101,7 @@ fn parse(file: &str, text: &str) -> Entry {
     entry
 }
 
-/// The days since 1970-01-01 of a `YYYY-MM-DD` date, or None.
+// The days since 1970-01-01 of a `YYYY-MM-DD` date, or None.
 fn days(date: &str) -> Option<i64> {
     let mut parts = date.splitn(3, '-').map(str::parse::<i64>);
     let (y, m, d) = (
@@ -122,7 +122,7 @@ fn days(date: &str) -> Option<i64> {
     Some(era * 146_097 + day_of_era - 719_468)
 }
 
-/// What is wrong with an entry's form: each a line, empty when it is well formed.
+// What is wrong with an entry's form: each a line, empty when it is well formed.
 fn problems(entry: &Entry) -> Vec<String> {
     let mut out = Vec::new();
     for key in FIELDS {
@@ -162,7 +162,7 @@ fn problems(entry: &Entry) -> Vec<String> {
     out
 }
 
-/// The register's entries in the working tree, by file name.
+// The register's entries in the working tree, by file name.
 fn read_tree(root: &Path) -> Vec<Entry> {
     let Ok(dir) = std::fs::read_dir(root.join(DIR)) else {
         return Vec::new();
@@ -197,7 +197,7 @@ fn git(root: &Path, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-/// The register's entries at a commit.
+// The register's entries at a commit.
 fn read_rev(root: &Path, rev: &str) -> Vec<Entry> {
     git(root, &["ls-tree", "--name-only", &format!("{rev}:{DIR}")])
         .lines()
@@ -209,7 +209,7 @@ fn read_rev(root: &Path, rev: &str) -> Vec<Entry> {
         .collect()
 }
 
-/// The items no entry's `covers:` line names.
+// The items no entry's `covers:` line names.
 fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
     items
         .into_iter()
@@ -217,9 +217,9 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
         .collect()
 }
 
-/// The refusal: each malformed entry, the entry to write, and each item with no entry LAST, with the file adding it (464 T146: the
-/// landing's first pass shows a refusal's last 600 characters, and lane-42's showed only the skeleton's tail, `covers: TRIES` and no
-/// path, so the lane placed the row on no change and stopped; the lane routes a row by a path of a change it names).
+// The refusal: each malformed entry, the entry to write, and each item with no entry LAST, with the file adding it (464 T146: the
+// landing's first pass shows a refusal's last 600 characters, and lane-42's showed only the skeleton's tail, `covers: TRIES` and no
+// path, so the lane placed the row on no change and stopped; the lane routes a row by a path of a change it names).
 fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
     let mut err = String::new();
     for line in bad {
@@ -249,7 +249,7 @@ fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
     err
 }
 
-/// What a field holds, for the refusal's skeleton.
+// What a field holds, for the refusal's skeleton.
 fn hint(key: &str) -> &'static str {
     match key {
         "kind" => "adopted (in force) or declined (weighed and not built: then measurement is what declined it, falsifier what would reopen it)",
@@ -266,7 +266,7 @@ fn hint(key: &str) -> &'static str {
     }
 }
 
-/// Today's date, `YYYY-MM-DD`, in UTC.
+// Today's date, `YYYY-MM-DD`, in UTC.
 fn today() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -275,7 +275,7 @@ fn today() -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-/// `make audits`: every entry, the overdue first (most overdue first), then by the day each falls due.
+// `make audits`: every entry, the overdue first (most overdue first), then by the day each falls due.
 fn list(entries: &[Entry], today: &str, backfill: &[Item]) -> String {
     let now = days(today).unwrap_or_default();
     let mut rows: Vec<(i64, &Entry)> = entries
@@ -329,7 +329,7 @@ fn list(entries: &[Entry], today: &str, backfill: &[Item]) -> String {
     out
 }
 
-/// The judgment over a delta's items, the measurements no entry names (`measured::judge`'s) and a register.
+// The judgment over a delta's items, the measurements no entry names (`measured::judge`'s) and a register.
 fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usize, String> {
     let bad: Vec<String> = entries.iter().flat_map(problems).collect();
     let count = items.len();
@@ -341,8 +341,8 @@ fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usiz
     }
 }
 
-/// The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`,
-/// 461 T37).
+// The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`,
+// 461 T37).
 fn base(root: &Path) -> String {
     let base = l7r_gate_core::delta_base::named(root)
         .unwrap_or_else(|| git(root, &["merge-base", "HEAD", "origin/main"]));
@@ -354,7 +354,7 @@ fn base(root: &Path) -> String {
     }
 }
 
-/// `--delta ROOT`, the escape read from `escape`.
+// `--delta ROOT`, the escape read from `escape`.
 fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     let entries = read_tree(root);
     let base = base(root);
@@ -378,7 +378,7 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     }
 }
 
-/// A firing, recorded in the guard log.
+// A firing, recorded in the guard log.
 fn record(log: &Path, event: &str, detail: &str) {
     let _ = l7r_shared::log::write_at(
         log,
@@ -395,7 +395,7 @@ fn record(log: &Path, event: &str, detail: &str) {
     );
 }
 
-/// `--range BASE HEAD`: the replay over a past delta.
+// `--range BASE HEAD`: the replay over a past delta.
 fn range(root: &Path, base: &str, head: &str, empty: bool) -> Outcome {
     let entries = if empty {
         Vec::new()
@@ -421,7 +421,7 @@ fn range(root: &Path, base: &str, head: &str, empty: bool) -> Outcome {
     }
 }
 
-/// The self-test: the readers on known text.
+// The self-test: the readers on known text.
 fn selftest() -> Outcome {
     let make = "done: export X := 1\ndone: static ## help\n\t$(MAKE) --no-print-directory _quick || exit 1\n_quick:\n\t@true\nstatic:\n\t@x\nother:\n\t@y\n";
     let reach = detect::chain_reach(make);
@@ -446,7 +446,7 @@ fn selftest() -> Outcome {
     Outcome::selftest(passed, "audit-register selftest passed\n", "audit-register selftest FAILED - the check itself is broken; fix rust/gate/crates/checks/src/checks/audit_register.rs\n".to_owned())
 }
 
-/// `l7r-gate check audit-register --delta ROOT | --range BASE HEAD [--root R] [--empty-register] | --list [--root R] [--today D] | --selftest`.
+// `l7r-gate check audit-register --delta ROOT | --range BASE HEAD [--root R] [--empty-register] | --list [--root R] [--today D] | --selftest`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let after = |flag: &str, n: usize| {
         args.iter()

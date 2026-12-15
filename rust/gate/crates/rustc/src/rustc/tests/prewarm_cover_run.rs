@@ -1,9 +1,9 @@
-//! A FIX-UP'S COVERAGE PRE-WARM GOES ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254): 468 T229's `--cover`
-//! pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - the builder's first `rust-test` or `lint-fix`, 2 to 3 min after the
-//! handout, ended it with its coverage builds still queued behind 34 or 35 test builds, and a test or lint run never builds them
-//! (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`). A coverage build has its own cover directory, so a test
-//! or lint run takes the test builds and lint passes from the pre-warm and the coverage builds go on until a coverage run starts;
-//! and the red crates named after `--cover` have their coverage builds asked before anything else.
+// A FIX-UP'S COVERAGE PRE-WARM GOES ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254): 468 T229's `--cover`
+// pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - the builder's first `rust-test` or `lint-fix`, 2 to 3 min after the
+// handout, ended it with its coverage builds still queued behind 34 or 35 test builds, and a test or lint run never builds them
+// (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`). A coverage build has its own cover directory, so a test
+// or lint run takes the test builds and lint passes from the pre-warm and the coverage builds go on until a coverage run starts;
+// and the red crates named after `--cover` have their coverage builds asked before anything else.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ use super::world_with;
 use crate::rustc::prewarm::run;
 use crate::rustc::runlock::RECORD;
 
-/// `--since <commit> --cover [<red crate> ...]`: a fix-up's pre-warm.
+// `--since <commit> --cover [<red crate> ...]`: a fix-up's pre-warm.
 fn covered(commit: &str, red: &[&str]) -> Vec<String> {
     let mut words = vec![
         "--since".to_owned(),
@@ -27,7 +27,7 @@ fn covered(commit: &str, red: &[&str]) -> Vec<String> {
     words
 }
 
-/// A run of the checks in the tree whose `rust <cmd>` is at work: one live member of the tree's record (this process).
+// A run of the checks in the tree whose `rust <cmd>` is at work: one live member of the tree's record (this process).
 fn staged(dir: &Path, cmd: &str) {
     std::fs::write(
         dir.join(RECORD),
@@ -38,7 +38,7 @@ fn staged(dir: &Path, cmd: &str) {
     .unwrap();
 }
 
-/// The test build the pre-warm asks of `crate_dir`'s crate.
+// The test build the pre-warm asks of `crate_dir`'s crate.
 fn test_of(root: &Path, crate_dir: &str) -> String {
     format!(
         "test --no-run --quiet --message-format=json-render-diagnostics --manifest-path {}",
@@ -46,7 +46,7 @@ fn test_of(root: &Path, crate_dir: &str) -> String {
     )
 }
 
-/// The coverage build the pre-warm asks of `crate_dir`'s crate.
+// The coverage build the pre-warm asks of `crate_dir`'s crate.
 fn cover_of(root: &Path, crate_dir: &str) -> String {
     format!(
         "test --no-run --lib --quiet -j 10 --message-format=json-render-diagnostics --manifest-path {}",

@@ -1,5 +1,5 @@
-//! The start through the lane tree's launcher (feature 461 T51): a stale `l7r-gate` is built before the detached spawn, so a build
-//! longer than the start's wait never reads as "holds no lock"; a build that fails starts nothing and says why.
+// The start through the lane tree's launcher (feature 461 T51): a stale `l7r-gate` is built before the detached spawn, so a build
+// longer than the start's wait never reads as "holds no lock"; a build that fails starts nothing and says why.
 
 use std::path::{Path, PathBuf};
 
@@ -10,17 +10,17 @@ use l7r_gate_core::ci::fixtures::repo;
 
 use super::{holder, start, stop};
 
-/// The start's wait in these tests (461 T58): 0.3 s was red 2 of 30 whole-crate runs ten at once (2026-11-27), and with the fake's
-/// spawn slowed 0.5 s, 10 of 10. Measured 2026-11-27 (the lane test binary 6x10 at once, load 31 to 86 on 22 cores, the start's
-/// wait timed): a spawn to the lock took 0.066 s at the median and 0.749 s at the most of 419 starts that came up, so 3.0 s holds
-/// that worst plus the fake's 0.5 s near 2.4 times; a lock seen ends the wait at once, so it costs a green run nothing.
+// The start's wait in these tests (461 T58): 0.3 s was red 2 of 30 whole-crate runs ten at once (2026-11-27), and with the fake's
+// spawn slowed 0.5 s, 10 of 10. Measured 2026-11-27 (the lane test binary 6x10 at once, load 31 to 86 on 22 cores, the start's
+// wait timed): a spawn to the lock took 0.066 s at the median and 0.749 s at the most of 419 starts that came up, so 3.0 s holds
+// that worst plus the fake's 0.5 s near 2.4 times; a lock seen ends the wait at once, so it costs a green run nothing.
 const WAIT_S: f64 = 3.0;
 
-/// A stand-in for `scripts/gates/l7r-gate.sh`: with `L7R_GATE_PRINT_FRESH` it "builds" - 3.5 s where `<it>.stale` exists, a line
-/// in `<it>.builds` - and prints its path, or fails as cargo does where `<it>.fail` exists; without it, it runs as the runner (the
-/// same build first where still stale, a `run-built` line, but none under `L7R_GATE_STALE_OK`, and with `L7R_GATE_NO_BUILD` where
-/// `<it>.missing` exists it exits 1 unbuilt, as the real launcher does with no binary), taking the lock and holding it after a slow spawn of 0.5 s, as a loaded machine's (see [`WAIT_S`]).
-/// Every start of it gets [`WAIT_S`], which the build outlasts.
+// A stand-in for `scripts/gates/l7r-gate.sh`: with `L7R_GATE_PRINT_FRESH` it "builds" - 3.5 s where `<it>.stale` exists, a line
+// in `<it>.builds` - and prints its path, or fails as cargo does where `<it>.fail` exists; without it, it runs as the runner (the
+// same build first where still stale, a `run-built` line, but none under `L7R_GATE_STALE_OK`, and with `L7R_GATE_NO_BUILD` where
+// `<it>.missing` exists it exits 1 unbuilt, as the real launcher does with no binary), taking the lock and holding it after a slow spawn of 0.5 s, as a loaded machine's (see [`WAIT_S`]).
+// Every start of it gets [`WAIT_S`], which the build outlasts.
 fn fake_launcher(dir: &Path) -> PathBuf {
     let gates = dir.join("gates");
     std::fs::create_dir_all(&gates).unwrap();
@@ -41,7 +41,7 @@ fn fake_launcher(dir: &Path) -> PathBuf {
     exe
 }
 
-/// The runner a start may have left, stopped whatever the start said (on the old code it comes up after the start gave up).
+// The runner a start may have left, stopped whatever the start said (on the old code it comes up after the start gave up).
 fn reap(common: &Path) {
     for _ in 0..150 {
         if holder(common).is_some() {
@@ -104,18 +104,18 @@ fn a_build_that_fails_or_a_launcher_that_cannot_run_starts_nothing_and_says_why(
     assert!(!super::lock_path(&common).exists());
 }
 
-/// 461 T55's stand-in for the lane tree's `scripts/gates/l7r-gate.sh`, committed in the world: like cargo, it fails on a conflict's
-/// markers in a `rust/` file - in both of its modes, as the real launcher builds where stale whether printing or running - else prints
-/// its path (`L7R_GATE_PRINT_FRESH`) or runs as the runner, taking the lock and holding it.
+// 461 T55's stand-in for the lane tree's `scripts/gates/l7r-gate.sh`, committed in the world: like cargo, it fails on a conflict's
+// markers in a `rust/` file - in both of its modes, as the real launcher builds where stale whether printing or running - else prints
+// its path (`L7R_GATE_PRINT_FRESH`) or runs as the runner, taking the lock and holding it.
 const BUILDS_FROM_RUST: &str = "#!/bin/sh\n\
     t=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)\"\n\
     grep -rqs '^<<<<<<<' \"$t/rust\" && { echo 'error: this file contains an unclosed delimiter' >&2; exit 1; }\n\
     [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
     exec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n";
 
-/// The main checkout, its bare `origin`, and the lane's tree in the pool's registry at `origin/main` beside the coordinator's
-/// (`.worktrees/land` and `.worktrees/coordinator`, the new shape, 476 T34), whose `rust/x.rs` a hand-in's commit (the returned
-/// sha) changed another way: picked onto the tree it stops in conflict, as a stopped carry leaves it.
+// The main checkout, its bare `origin`, and the lane's tree in the pool's registry at `origin/main` beside the coordinator's
+// (`.worktrees/land` and `.worktrees/coordinator`, the new shape, 476 T34), whose `rust/x.rs` a hand-in's commit (the returned
+// sha) changed another way: picked onto the tree it stops in conflict, as a stopped carry leaves it.
 struct Stopped {
     _dir: l7r_shared::tempdir::TempDir,
     checkout: PathBuf,
@@ -196,7 +196,7 @@ fn stopped_world(tag: &str) -> Stopped {
 }
 
 impl Stopped {
-    /// The hand-in picked onto the lane's tree: it stops in conflict, the pick left in progress.
+    // The hand-in picked onto the lane's tree: it stops in conflict, the pick left in progress.
     fn pick(&self) {
         let done = l7r_gate_core::spawn::output(
             std::process::Command::new("git")
@@ -221,7 +221,7 @@ impl Stopped {
         .success()
     }
 
-    /// The lane's log as a runner whose carry stopped leaves it: the batch, its stopped `carry`, the runner's `stop` (no batch).
+    // The lane's log as a runner whose carry stopped leaves it: the batch, its stopped `carry`, the runner's `stop` (no batch).
     fn stopped_carry(&self) {
         let lines = [
             (
@@ -300,15 +300,15 @@ fn a_pick_in_progress_with_no_stopped_carry_open_is_left_as_it_is_and_the_build_
     assert!(w.picking());
 }
 
-/// 461 T72's stand-in for a launcher from before the lane crate: it "builds" fine, but run as the runner it knows no `lane`
-/// subcommand and ends, taking no lock - as diagram-backlog-land's efc35ccc4f did at the first phase-2 start (2026-11-28).
+// 461 T72's stand-in for a launcher from before the lane crate: it "builds" fine, but run as the runner it knows no `lane`
+// subcommand and ends, taking no lock - as diagram-backlog-land's efc35ccc4f did at the first phase-2 start (2026-11-28).
 const NO_LANE: &str = "#!/bin/sh\n\
     [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
     echo \"l7r-gate: unknown subcommand $1\" >&2; exit 2\n";
 
-/// The stopped world with no pick standing, origin/main given the old launcher and then the lane's one back, and the lane's tree
-/// at the old: behind origin/main, as a tree left since before the lane crate; `ahead` one more commit on it (off origin/main, a
-/// landing alone's in this shared tree).
+// The stopped world with no pick standing, origin/main given the old launcher and then the lane's one back, and the lane's tree
+// at the old: behind origin/main, as a tree left since before the lane crate; `ahead` one more commit on it (off origin/main, a
+// landing alone's in this shared tree).
 fn stale_world(tag: &str, ahead: bool) -> Stopped {
     use l7r_gate_core::ci::fixtures::git;
     let w = stopped_world(tag);
@@ -399,8 +399,8 @@ fn a_reset_that_fails_starts_nothing_and_says_both_why() {
     assert!(w.picking());
 }
 
-/// 461 T113: a hand landing holding the lane's tree (its lock, `crate::tree_lock`) is never reset or built under by a start: both are
-/// left to the runner, whose batch step and resume take the lock first, and the start says so naming the holder.
+// 461 T113: a hand landing holding the lane's tree (its lock, `crate::tree_lock`) is never reset or built under by a start: both are
+// left to the runner, whose batch step and resume take the lock first, and the start says so naming the holder.
 #[test]
 fn a_hand_landing_holding_the_lane_s_tree_is_left_its_tree_by_a_start() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -431,10 +431,10 @@ fn a_hand_landing_holding_the_lane_s_tree_is_left_its_tree_by_a_start() {
     assert_eq!(git(&w.land, &["rev-parse", "HEAD"]), old);
 }
 
-/// 461 T115: while another holds the lane's tree the start's spawn builds nothing either - the launcher is told to run
-/// the tool there is (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), so a stale tool is no build outside the lock and no "holds no
-/// lock" of a runner that comes up after it; the runner rebuilds once it holds the lock (461 T153). A tree with no tool built
-/// starts no runner, and the refusal says why, naming the holder its lock file names (lane-22's review, f33).
+// 461 T115: while another holds the lane's tree the start's spawn builds nothing either - the launcher is told to run
+// the tool there is (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), so a stale tool is no build outside the lock and no "holds no
+// lock" of a runner that comes up after it; the runner rebuilds once it holds the lock (461 T153). A tree with no tool built
+// starts no runner, and the refusal says why, naming the holder its lock file names (lane-22's review, f33).
 #[test]
 fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
     let dir = repo("lane-start-held-unbuilt");
@@ -475,10 +475,10 @@ fn a_tree_lock_that_cannot_be_opened_starts_nothing_and_names_it() {
     assert!(!super::lock_path(&common).exists());
 }
 
-/// 461 T153, the case of 2026-11-28T19:28Z: a runner killed after its batch's carry (`make lane-stop NOW=1`) leaves the lane's tree
-/// clean at the carried commit, off origin/main, with no pick in progress - neither a stopped carry nor a tree behind - and a
-/// landing then moves origin/main. The start brings that tree to origin/main before the build, so the tool it builds and spawns is
-/// the one of the tree the resume runs on, not the tree's before it.
+// 461 T153, the case of 2026-11-28T19:28Z: a runner killed after its batch's carry (`make lane-stop NOW=1`) leaves the lane's tree
+// clean at the carried commit, off origin/main, with no pick in progress - neither a stopped carry nor a tree behind - and a
+// landing then moves origin/main. The start brings that tree to origin/main before the build, so the tool it builds and spawns is
+// the one of the tree the resume runs on, not the tree's before it.
 #[test]
 fn an_open_batch_s_finished_carry_off_origin_main_is_brought_to_it_before_the_build() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -526,10 +526,10 @@ fn an_open_batch_s_finished_carry_off_origin_main_is_brought_to_it_before_the_bu
     );
 }
 
-/// 461 T153's stand-in for the lane tree's launcher: it "builds" - failing as cargo does where `<common>/build-fails` exists - and
-/// prints its binary, `<common>/tool` (the test writes the build's id beside it, `tool.build.json`, out of the reset's reach); run
-/// as the runner a runner replaced itself with (`L7R_LANE_LOCK_FD`: the lock handed down, held by that descriptor) it sleeps,
-/// the descriptor kept; as a start's it takes the lock and holds it.
+// 461 T153's stand-in for the lane tree's launcher: it "builds" - failing as cargo does where `<common>/build-fails` exists - and
+// prints its binary, `<common>/tool` (the test writes the build's id beside it, `tool.build.json`, out of the reset's reach); run
+// as the runner a runner replaced itself with (`L7R_LANE_LOCK_FD`: the lock handed down, held by that descriptor) it sleeps,
+// the descriptor kept; as a start's it takes the lock and holds it.
 const STAMPED: &str = "#!/bin/sh\n\
     c=$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\n\
     [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
@@ -537,7 +537,7 @@ const STAMPED: &str = "#!/bin/sh\n\
     [ -n \"$L7R_LANE_LOCK_FD\" ] && { echo \"$L7R_LANE_LOCK_FD\" > \"$c/handed-down\"; exec sleep 30; }\n\
     exec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n";
 
-/// The stopped world with no pick standing and [`STAMPED`] the launcher of origin/main and of the lane's tree.
+// The stopped world with no pick standing and [`STAMPED`] the launcher of origin/main and of the lane's tree.
 fn stamped_world(tag: &str) -> Stopped {
     use l7r_gate_core::ci::fixtures::git;
     let w = stopped_world(tag);
@@ -605,12 +605,12 @@ fn a_runner_is_compared_with_its_tree_s_tool_by_the_build_s_id_once_the_build_is
         .starts_with(&format!("{}: ", launcher.display())));
 }
 
-/// An `exec` that fails, as one whose launcher is gone.
+// An `exec` that fails, as one whose launcher is gone.
 fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
     std::io::Error::other("no such launcher")
 }
 
-/// The world of a runner over an open batch whose tree's tool, built from `main`, is not its own build.
+// The world of a runner over an open batch whose tree's tool, built from `main`, is not its own build.
 fn moved_world(tag: &str) -> Stopped {
     let w = stamped_world(tag);
     let main = l7r_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
@@ -635,15 +635,15 @@ fn own(k: &str) -> Option<String> {
     (k == "L7R_GATE_BUILD").then(|| OWN.to_owned())
 }
 
-/// Where the runner of the test below leaves what it said, should it ever return: beside the common directory it was given.
+// Where the runner of the test below leaves what it said, should it ever return: beside the common directory it was given.
 fn returned(common: &Path) -> PathBuf {
     common.with_extension("returned")
 }
 
-/// The child of the test below: this test binary run again as the runner itself, in the common directory `T153_RUNNER_COMMON`
-/// names, with the process's environment - where its tree's tool moved it never returns: it is the launcher now. A runner that
-/// does return leaves what it said in [`returned`]: run by the harness on its own it is given a directory that is none, which
-/// every runner refuses before it takes a lock, so the mark the test below finds absent is one a return writes.
+// The child of the test below: this test binary run again as the runner itself, in the common directory `T153_RUNNER_COMMON`
+// names, with the process's environment - where its tree's tool moved it never returns: it is the launcher now. A runner that
+// does return leaves what it said in [`returned`]: run by the harness on its own it is given a directory that is none, which
+// every runner refuses before it takes a lock, so the mark the test below finds absent is one a return writes.
 #[test]
 fn the_runner_of_the_test_below() {
     let none = std::env::temp_dir().join(format!("t153-no-common-{}", std::process::id()));
@@ -658,9 +658,9 @@ fn the_runner_of_the_test_below() {
     );
 }
 
-/// THE RESTART HAS NO INSTANT WITHOUT A RUNNER: the runner whose tree's tool moved goes on as the tree's launcher under the SAME
-/// pid, the lock held throughout by the descriptor handed down - so `make lane-stop NOW=1`, asked after the move, ends it, and
-/// nothing comes up after.
+// THE RESTART HAS NO INSTANT WITHOUT A RUNNER: the runner whose tree's tool moved goes on as the tree's launcher under the SAME
+// pid, the lock held throughout by the descriptor handed down - so `make lane-stop NOW=1`, asked after the move, ends it, and
+// nothing comes up after.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_kept_and_a_stop_now_ends_it(
 ) {
@@ -735,7 +735,7 @@ fn an_exec_that_fails_ends_the_runner_with_a_second_stop_line_saying_so_its_lock
     // the real exec of a launcher that is gone: `exec_tests`'s, run in a child (486 T18)
 }
 
-/// A stop asked while the runner built its tree's tool ends it there: the tree's build is not started for nothing.
+// A stop asked while the runner built its tree's tool ends it there: the tree's build is not started for nothing.
 #[test]
 fn a_stop_request_left_while_the_runner_found_its_tool_moved_ends_it_before_the_exec() {
     let w = moved_world("lane-work-moved-stop");
@@ -754,7 +754,7 @@ fn a_stop_request_left_while_the_runner_found_its_tool_moved_ends_it_before_the_
         .open());
 }
 
-/// The lock handed down is adopted only where the descriptor named is this process's, the lock's own file and holds the lock.
+// The lock handed down is adopted only where the descriptor named is this process's, the lock's own file and holds the lock.
 #[test]
 fn a_runner_adopts_the_lock_handed_down_and_takes_its_own_for_any_other_value() {
     use std::os::fd::{AsRawFd as _, IntoRawFd as _};

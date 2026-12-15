@@ -1,5 +1,5 @@
-//! 468 T94: a `waits=lane:<batch|repair>` holds its entry while the lane's log reads that batch (a repair's, its own) not landed, and
-//! ends on its own when it lands. Found 2026-12-03: 468 T87's real hold was "a clean lane batch after r164", which no word checked.
+// 468 T94: a `waits=lane:<batch|repair>` holds its entry while the lane's log reads that batch (a repair's, its own) not landed, and
+// ends on its own when it lands. Found 2026-12-03: 468 T87's real hold was "a clean lane batch after r164", which no word checked.
 
 use super::*;
 

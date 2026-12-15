@@ -1,7 +1,7 @@
-//! The hand sheet driver (feature 449 T151): a small sheet drawn whole - placed, rendered or not, its page written, its census judged -
-//! and each refusal; the real country shrine drawn by it is the crate's end-to-end test's (`pool_sweep.rs`).
-//!
-//! Research: the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The hand sheet driver (feature 449 T151): a small sheet drawn whole - placed, rendered or not, its page written, its census judged -
+// and each refusal; the real country shrine drawn by it is the crate's end-to-end test's (`pool_sweep.rs`).
+//
+// Research: the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use std::path::Path;
 
@@ -15,7 +15,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A wide, short sheet (its picture 2400 px wide is 2400 x 24) with one building and its caption, which the placer seats.
+// A wide, short sheet (its picture 2400 px wide is 2400 x 24) with one building and its caption, which the placer seats.
 const SHEET: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 4">
   <rect x="0" y="0" width="400" height="4" fill="#EFE3C2" data-kind="-"/>
   <rect x="100" y="0" width="200" height="4" fill="#DDB87A" data-kind="well" data-id="w"/>
@@ -23,7 +23,7 @@ const SHEET: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400
 </svg>
 "##;
 
-/// One kind of the sheet's vocabulary, built here: the whole registry's modal files would take a test past FR-008's tenth of a second.
+// One kind of the sheet's vocabulary, built here: the whole registry's modal files would take a test past FR-008's tenth of a second.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the registry reader's signature, which the command takes"

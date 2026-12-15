@@ -1,5 +1,5 @@
-//! A folded finding (468 T152): answered in its batch as a deferral is, handed to the next fix-up once, to a restart of that fix-up
-//! again, to no other batch's after.
+// A folded finding (468 T152): answered in its batch as a deferral is, handed to the next fix-up once, to a restart of that fix-up
+// again, to no other batch's after.
 
 use serde_json::json;
 

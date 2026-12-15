@@ -1,23 +1,23 @@
-//! WHAT A FILING HOLDS BACK (468 T13): a feature directory the landing's first pass would refuse once it stood on `staging`. On
-//! 2026-12-01 the session filed eight new features' drafts - first with no spec.md (their request.md alone), then with unreviewed
-//! specs - and every lane batch stopped on its first pass: lane-67 on the Affects push-check ("no spec.md - write one first"),
-//! lane-68 on the review gate ("has no fidelity verdict"), each "a row naming no change of the batch" that no builder could answer.
-//! A closing that owes what closing owes is held the same way, the push's own reasons asked ([`closing`], 477 T34).
-//!
-//! The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
-//! [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
-//! [`l7r_gate_cohort::speckit_todo::affects_problem`] (`speckit-todo --check`'s per-feature test), plus a directory with no spec.md
-//! at all, which the Affects check names only where the repository has a vocabulary. Judged of every feature directory the
-//! filing's delta (`staging`'s tip to what it would move to) touches, as the review gate judges every directory a delta touches,
-//! read from that commit's own files: the clone's untracked drafts never count. A request.md alone, or tasks.md, in a directory
-//! whose spec is FAITHFUL is filed; the same in one whose spec owes its verdict is held with it, as the gate would refuse it.
-//!
-//! Held is the whole directory: `staging` gets a commit of its own whose tree is what the filing would put there with each held
-//! directory as `staging`'s tip had it ([`without`]), its one parent that tip. The clone moves to its own commit merged with that
-//! new tip, the drafts in its tree ([`kept`], 477 T41: with the clone left at its own commit, a file filed beside a held directory
-//! and changed again by the clone conflicted at the next filing; a filing from a held tree moves it the same way, 477 T44), and
-//! the next filing merges HEAD again: a directory whose spec-cycle has since recorded FAITHFUL goes through - the clone converging
-//! under `staging` then.
+// WHAT A FILING HOLDS BACK (468 T13): a feature directory the landing's first pass would refuse once it stood on `staging`. On
+// 2026-12-01 the session filed eight new features' drafts - first with no spec.md (their request.md alone), then with unreviewed
+// specs - and every lane batch stopped on its first pass: lane-67 on the Affects push-check ("no spec.md - write one first"),
+// lane-68 on the review gate ("has no fidelity verdict"), each "a row naming no change of the batch" that no builder could answer.
+// A closing that owes what closing owes is held the same way, the push's own reasons asked ([`closing`], 477 T34).
+//
+// The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
+// [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
+// [`l7r_gate_cohort::speckit_todo::affects_problem`] (`speckit-todo --check`'s per-feature test), plus a directory with no spec.md
+// at all, which the Affects check names only where the repository has a vocabulary. Judged of every feature directory the
+// filing's delta (`staging`'s tip to what it would move to) touches, as the review gate judges every directory a delta touches,
+// read from that commit's own files: the clone's untracked drafts never count. A request.md alone, or tasks.md, in a directory
+// whose spec is FAITHFUL is filed; the same in one whose spec owes its verdict is held with it, as the gate would refuse it.
+//
+// Held is the whole directory: `staging` gets a commit of its own whose tree is what the filing would put there with each held
+// directory as `staging`'s tip had it ([`without`]), its one parent that tip. The clone moves to its own commit merged with that
+// new tip, the drafts in its tree ([`kept`], 477 T41: with the clone left at its own commit, a file filed beside a held directory
+// and changed again by the clone conflicted at the next filing; a filing from a held tree moves it the same way, 477 T44), and
+// the next filing merges HEAD again: a directory whose spec-cycle has since recorded FAITHFUL goes through - the clone converging
+// under `staging` then.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -30,8 +30,8 @@ use l7r_shared::tempdir::TempDir;
 use super::super::unfinished::git;
 use super::{must, must_raw};
 
-/// A path a filing holds back: a feature directory `specs/<feature>`, or a file of the reviewer notes or their ledger whose pointer
-/// reaches one (477 T415, [`super::coverage::pointing`]) - and why, naming what owes it.
+// A path a filing holds back: a feature directory `specs/<feature>`, or a file of the reviewer notes or their ledger whose pointer
+// reaches one (477 T415, [`super::coverage::pointing`]) - and why, naming what owes it.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Held {
     pub(super) dir: String,
@@ -39,7 +39,7 @@ pub(super) struct Held {
 }
 
 impl Held {
-    /// The held paths and their whys, for the filing's line: paths held for one why said together, as `a, b (why)`.
+    // The held paths and their whys, for the filing's line: paths held for one why said together, as `a, b (why)`.
     pub(super) fn said_all(held: &[Self]) -> String {
         let mut out: Vec<(Vec<&str>, &str)> = Vec::new();
         for h in held {
@@ -55,7 +55,7 @@ impl Held {
     }
 }
 
-/// The feature directory a changed path is in, where it is one.
+// The feature directory a changed path is in, where it is one.
 fn dir_of(path: &str) -> Option<String> {
     let mut parts = path.splitn(3, '/');
     match (parts.next(), parts.next(), parts.next()) {
@@ -66,7 +66,7 @@ fn dir_of(path: &str) -> Option<String> {
     }
 }
 
-/// Each path `at` holds under `dirs`, and the vocabulary, written under `into` as `at` has them.
+// Each path `at` holds under `dirs`, and the vocabulary, written under `into` as `at` has them.
 fn written(tree: &Path, at: &str, dirs: &[String], into: &Path) -> Result<(), String> {
     let mut args = vec!["ls-tree", "-r", "-z", "--name-only", at, "--", AFFECTS];
     args.extend(dirs.iter().map(String::as_str));
@@ -77,7 +77,7 @@ fn written(tree: &Path, at: &str, dirs: &[String], into: &Path) -> Result<(), St
     Ok(())
 }
 
-/// `text` written at `path`, its directories made first.
+// `text` written at `path`, its directories made first.
 fn write_at(path: &Path, text: &str) -> Result<(), String> {
     // no parent (the root, or an empty path) is the empty path, which `create_dir_all` takes as made
     let parent = path.parent().unwrap_or(Path::new(""));
@@ -85,7 +85,7 @@ fn write_at(path: &Path, text: &str) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The feature directories `tip..to` touches that the landing's first pass would refuse on `staging`, each with why.
+// The feature directories `tip..to` touches that the landing's first pass would refuse on `staging`, each with why.
 pub(super) fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String> {
     let names = must_raw(
         tree,
@@ -140,8 +140,8 @@ pub(super) fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String
     Ok(out)
 }
 
-/// The commit `staging` takes in place of `to` where `held` is not empty: `to`'s tree with each held directory as `tip` has it
-/// (absent where `tip` has none), its one parent `tip` - or none where that tree is `tip`'s own, nothing new to file.
+// The commit `staging` takes in place of `to` where `held` is not empty: `to`'s tree with each held directory as `tip` has it
+// (absent where `tip` has none), its one parent `tip` - or none where that tree is `tip`'s own, nothing new to file.
 pub(super) fn without(
     tree: &Path,
     tip: &str,
@@ -209,18 +209,18 @@ pub(super) fn without(
     )?))
 }
 
-/// Where the clone stands after a filing that held something back (477 T41): a commit of `merged`'s tree - what the filing would
-/// have put on `staging`, the held drafts with it - whose parents are the clone's `head` and `staging`'s new tip `filed`. So what
-/// the filing took is common ground for the next one: a file it filed and the clone changes again merges as the clone's change
-/// alone, where with `head` alone its common ancestor with `staging` was older than both copies and the two conflicted (staging's
-/// 12792fc41d, then 606365254d's filing stopped on 479's spec.md). The held directories read, against that tip, as the clone's
-/// change still, so the next filing judges them again.
-///
-/// Its tree is `merged` merged with `filed` (477 T47, f322): on the fast track `filed` is the tip the filing read again from
-/// `staging`, which a hand-in may have moved past the filing's own commit `own` since the swap - with `merged`'s tree alone the
-/// clone's commit stood on that tip without the hand-in's change, and the next filing from it reverted the hand-in on `staging`.
-/// Where the two do not merge cleanly (a hand-in that wrote a path a held draft writes), its second parent is `own` in place of
-/// `filed` and its tree `merged`'s: nothing of `staging` is lost to the clone, and the next filing merges the hand-in then.
+// Where the clone stands after a filing that held something back (477 T41): a commit of `merged`'s tree - what the filing would
+// have put on `staging`, the held drafts with it - whose parents are the clone's `head` and `staging`'s new tip `filed`. So what
+// the filing took is common ground for the next one: a file it filed and the clone changes again merges as the clone's change
+// alone, where with `head` alone its common ancestor with `staging` was older than both copies and the two conflicted (staging's
+// 12792fc41d, then 606365254d's filing stopped on 479's spec.md). The held directories read, against that tip, as the clone's
+// change still, so the next filing judges them again.
+//
+// Its tree is `merged` merged with `filed` (477 T47, f322): on the fast track `filed` is the tip the filing read again from
+// `staging`, which a hand-in may have moved past the filing's own commit `own` since the swap - with `merged`'s tree alone the
+// clone's commit stood on that tip without the hand-in's change, and the next filing from it reverted the hand-in on `staging`.
+// Where the two do not merge cleanly (a hand-in that wrote a path a held draft writes), its second parent is `own` in place of
+// `filed` and its tree `merged`'s: nothing of `staging` is lost to the clone, and the next filing merges the hand-in then.
 pub(super) fn kept(
     tree: &Path,
     head: &str,
@@ -248,8 +248,8 @@ pub(super) fn kept(
     )
 }
 
-/// What a git call `args` gave, its stdout trimmed where it succeeded, else the failure: git that could not be started, or
-/// its status and stderr.
+// What a git call `args` gave, its stdout trimmed where it succeeded, else the failure: git that could not be started, or
+// its status and stderr.
 fn checked(args: &[&str], out: std::io::Result<std::process::Output>) -> Result<String, String> {
     match out {
         Ok(out) if out.status.success() => {

@@ -1,14 +1,14 @@
-//! PROCESS: `README_WRITTEN_BY_GM`
-//! `readme-hooks` (constitution XVII; ported from the shell of the same name, feature 449 T032): A SESSION DOES NOT WRITE A README. A README is
-//! not loaded into a session's context; a directory `CLAUDE.md` is, automatically, whenever work happens in that directory, so anything a README
-//! holds is invisible to the next session unless it happens to look. `README_OK` with a reason that quotes the GM's authorization is the escape.
-//!
-//! Judged (451 T67): the file a file tool names, and a Bash command's WRITE targets as `shared::tree`'s walk finds them - a README written
-//! in the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it; a name the
-//! command merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) and a README outside the tree (a
-//! `/tmp` scratch file or a scratch repository of its own, by either route) are not. T58's builder's
-//! `cp rust/guard/src/guards/readme_hooks.rs /tmp/t58/readme.keep` was refused, its destination a README by name outside the tree
-//! (observed 2026-11-21, method: the guard log's refusals, each replayed or read).
+// PROCESS: `README_WRITTEN_BY_GM`
+// `readme-hooks` (constitution XVII; ported from the shell of the same name, feature 449 T032): A SESSION DOES NOT WRITE A README. A README is
+// not loaded into a session's context; a directory `CLAUDE.md` is, automatically, whenever work happens in that directory, so anything a README
+// holds is invisible to the next session unless it happens to look. `README_OK` with a reason that quotes the GM's authorization is the escape.
+//
+// Judged (451 T67): the file a file tool names, and a Bash command's WRITE targets as `shared::tree`'s walk finds them - a README written
+// in the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it; a name the
+// command merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) and a README outside the tree (a
+// `/tmp` scratch file or a scratch repository of its own, by either route) are not. T58's builder's
+// `cp rust/guard/src/guards/readme_hooks.rs /tmp/t58/readme.keep` was refused, its destination a README by name outside the tree
+// (observed 2026-11-21, method: the guard log's refusals, each replayed or read).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -25,7 +25,7 @@ use crate::shared::shape::{shlex, triple_quoted_spans};
 use crate::shared::state::field;
 use crate::shared::tree::{classify, normpath, walk_judged, Target};
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "readme-hooks",
     events: &["PreToolUse"],
@@ -38,40 +38,40 @@ fn re(pattern: &str) -> Regex {
 }
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
-/// The old guard's write positions before a README (a redirect, `sed -i`, `tee`, a copy's or move's second word), a variable's
-/// characters allowed in the path: what judges a destination the walk cannot resolve.
+// The old guard's write positions before a README (a redirect, `sed -i`, `tee`, a copy's or move's second word), a variable's
+// characters allowed in the path: what judges a destination the walk cannot resolve.
 static UNRESOLVED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)(?:>>?\s*|sed\s+-i\b[^;|&]*?|tee\s+(?:-a\s+)?|cp\s+\S+\s+|mv\s+\S+\s+)[\w./${}`-]*README(?:\.[A-Za-z0-9]+)?(?=\s|$)",
     )
 });
-/// A Python program's README literal written in place (`Path('README.md').write_text`), the old guard's rule.
+// A Python program's README literal written in place (`Path('README.md').write_text`), the old guard's rule.
 static PY_WRITE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?i)README(?:\.[A-Za-z0-9]+)?['"]\s*\)?\s*\)?\s*\.write_text"#));
-/// A Python line that writes a file: a write, an open (its read-only opens exempt by the literal reader), a move or a removal.
+// A Python line that writes a file: a write, an open (its read-only opens exempt by the literal reader), a move or a removal.
 static PY_WRITES: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\.write(?:_text|_bytes)?\(|\bopen\(|\.(?:touch|unlink|rename)\(|\bshutil\.\w+\(|\bos\.(?:rename|replace|remove|unlink)\(",
     )
 });
-/// A `mktemp` substitution, with the directory its `-p` names.
+// A `mktemp` substitution, with the directory its `-p` names.
 static MKTEMP: LazyLock<Regex> =
     LazyLock::new(|| re(r"\$\(\s*mktemp\b(?:[^()]*?\s-p\s+([^\s()]+))?[^()]*\)"));
-/// The shells whose `-c` program is walked as a command of its own.
+// The shells whose `-c` program is walked as a command of its own.
 const SHELLS: [&str; 4] = ["bash", "sh", "dash", "zsh"];
-/// A call that makes a work tree, whose new directory is not on disk when the guard reads: git's own global options (its valued
-/// ones with their values), then the subcommand `worktree add` or `clone`, and its arguments. Only options may stand between, so a
-/// word after a subcommand - a commit message's "the clone step", `git grep -n clone` - is no such call: the loose form refused T67's
-/// own cp after `git commit -qm "the clone step"`; over every transcript's Bash commands it matched 519 times, this form 374, the
-/// difference each a mention (measured 2026-11-21, `/tmp/t67/makes2.py`). A match inside quoted text writes its probe there, where
-/// the walk finds no write: a word takes a quote only whole and with no space inside, so a message's closing quote is never taken
-/// for an argument (`git commit -m "git clone the tree"` unbalanced the probe's quotes until it was).
+// A call that makes a work tree, whose new directory is not on disk when the guard reads: git's own global options (its valued
+// ones with their values), then the subcommand `worktree add` or `clone`, and its arguments. Only options may stand between, so a
+// word after a subcommand - a commit message's "the clone step", `git grep -n clone` - is no such call: the loose form refused T67's
+// own cp after `git commit -qm "the clone step"`; over every transcript's Bash commands it matched 519 times, this form 374, the
+// difference each a mention (measured 2026-11-21, `/tmp/t67/makes2.py`). A match inside quoted text writes its probe there, where
+// the walk finds no write: a word takes a quote only whole and with no space inside, so a message's closing quote is never taken
+// for an argument (`git commit -m "git clone the tree"` unbalanced the probe's quotes until it was).
 static MAKES: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"\bgit((?:[ \t]+(?:-(?:[Cc]|-git-dir|-work-tree|-namespace|-config-env)[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+|-(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+))*)[ \t]+(worktree[ \t]+add|clone)\b((?:[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+)*)"#,
     )
 });
-/// `git clone`'s options that take the next word as their value, so its source is the word after.
+// `git clone`'s options that take the next word as their value, so its source is the word after.
 const CLONE_VALUED: [&str; 14] = [
     "-b",
     "-o",
@@ -88,37 +88,37 @@ const CLONE_VALUED: [&str; 14] = [
     "--upload-pack",
     "--jobs",
 ];
-/// `git worktree add`'s options that take the next word as their value, so its place is the word after (`git worktree add -h`,
-/// git 2.53).
+// `git worktree add`'s options that take the next word as their value, so its place is the word after (`git worktree add -h`,
+// git 2.53).
 const WORKTREE_VALUED: [&str; 3] = ["-b", "-B", "--reason"];
-/// The files a made work tree's call is written as, for the walk to resolve, each followed by the call's number (`made_trees`):
-/// the source's, whose place says whether it is this project's, and the new work tree's own.
+// The files a made work tree's call is written as, for the walk to resolve, each followed by the call's number (`made_trees`):
+// the source's, whose place says whether it is this project's, and the new work tree's own.
 const MADE: &str = ".l7r-readme-made.";
 const PLACE: &str = ".l7r-readme-place.";
 static PROBE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.l7r-readme-(made|place)\.(\d+)$"));
-/// What the walk keeps of a segment (`shared::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
-/// its number.
+// What the walk keeps of a segment (`shared::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
+// its number.
 const SEGMENT_KEPT: usize = 120;
-/// A quoted string held in a string's text (`'(tmp / "README.md").write_text(1)'`): the string is a program's text, not a path.
+// A quoted string held in a string's text (`'(tmp / "README.md").write_text(1)'`): the string is a program's text, not a path.
 static HELD: LazyLock<Regex> = LazyLock::new(|| re(r#"(['"])[^'"]*\1"#));
 
-/// Whether a path is a README by its name.
+// Whether a path is a README by its name.
 fn named(path: &str) -> bool {
     FILE.is_match(path.trim_matches(['\'', '"']))
         .unwrap_or(false)
 }
 
-/// Whether a path lies in the tree: the mirror, one of its clones, or a copy of this project anywhere else (`copy`).
+// Whether a path lies in the tree: the mirror, one of its clones, or a copy of this project anywhere else (`copy`).
 fn in_tree(path: &str, main: &str) -> bool {
     matches!(classify(Some(path), main), "main" | "clone") || copy(path, main)
 }
 
-/// Whether a path lies in a copy of this project outside the mirror and its clones, known by what its directory IS, never by its
-/// path (451 T67, round 2): the repository nearest above it is a copy when its common git dir is the mirror's or a clone's (a
-/// builder's `git worktree add /tmp/t58/wt`), or its origin is this repository - the mirror, a clone, the mirror's own origin by
-/// any scheme, or a local repository that is itself a copy, followed three hops. A scratch repository of its own (2026-10-10's
-/// `git init`), a clone of another repository and a directory in no repository are not. Read from the disk, no process started;
-/// `classify` stays the path rule every other guard's walk reads (`main_tree_hooks` moves a write by it).
+// Whether a path lies in a copy of this project outside the mirror and its clones, known by what its directory IS, never by its
+// path (451 T67, round 2): the repository nearest above it is a copy when its common git dir is the mirror's or a clone's (a
+// builder's `git worktree add /tmp/t58/wt`), or its origin is this repository - the mirror, a clone, the mirror's own origin by
+// any scheme, or a local repository that is itself a copy, followed three hops. A scratch repository of its own (2026-10-10's
+// `git init`), a clone of another repository and a directory in no repository are not. Read from the disk, no process started;
+// `classify` stays the path rule every other guard's walk reads (`main_tree_hooks` moves a write by it).
 fn copy(path: &str, main: &str) -> bool {
     Path::new(path)
         .ancestors()
@@ -127,21 +127,21 @@ fn copy(path: &str, main: &str) -> bool {
         .is_some_and(|git| ours(&git, main, 3))
 }
 
-/// The common git dir of the repository whose work tree is `dir`, the layout resolver's (463 T022, D2): its `.git` directory, or the
-/// git dir a `.git` file names (a worktree's - in the develop branch layout every `.worktrees/<role>` tree's - or a submodule's,
-/// relative to `dir` or absolute), through that git dir's `commondir` where it has one. A `dir` with no `.git` of its own is none:
-/// the resolver's walk up is the caller's (`copy`'s ancestors), never taken twice.
+// The common git dir of the repository whose work tree is `dir`, the layout resolver's (463 T022, D2): its `.git` directory, or the
+// git dir a `.git` file names (a worktree's - in the develop branch layout every `.worktrees/<role>` tree's - or a submodule's,
+// relative to `dir` or absolute), through that git dir's `commondir` where it has one. A `dir` with no `.git` of its own is none:
+// the resolver's walk up is the caller's (`copy`'s ancestors), never taken twice.
 fn repo(dir: &Path) -> Option<String> {
     dir.join(".git").exists().then_some(())?;
     layout::common_dir(dir).map(|git| normpath(&git.to_string_lossy()))
 }
 
-/// The common git dir of the mirror `main`, the resolver's, else `<main>/.git` (a fixture's mirror, read for its `origin` alone).
+// The common git dir of the mirror `main`, the resolver's, else `<main>/.git` (a fixture's mirror, read for its `origin` alone).
 fn mirror_git(main: &str) -> String {
     repo(Path::new(main)).unwrap_or_else(|| format!("{main}/.git"))
 }
 
-/// Whether the repository whose git dir is `git` is this project's: the mirror's or a clone's, or its origin this repository.
+// Whether the repository whose git dir is `git` is this project's: the mirror's or a clone's, or its origin this repository.
 fn ours(git: &str, main: &str, hops: u8) -> bool {
     let tree = |p: &str| matches!(classify(Some(&normpath(p)), main), "main" | "clone");
     let Some(url) = origin(git) else {
@@ -163,7 +163,7 @@ fn ours(git: &str, main: &str, hops: u8) -> bool {
         || (hops > 0 && local.starts_with('/') && next().is_some_and(|g| ours(&g, main, hops - 1)))
 }
 
-/// The URL of a repository's `origin` remote, read from its git dir's `config`.
+// The URL of a repository's `origin` remote, read from its git dir's `config`.
 fn origin(git: &str) -> Option<String> {
     let text = std::fs::read_to_string(format!("{git}/config")).ok()?;
     let mut inside = false;
@@ -177,9 +177,9 @@ fn origin(git: &str) -> Option<String> {
     })
 }
 
-/// A remote's URL as the repository it names: its scheme and user dropped, an scp-style host's `:` a `/`, a trailing `/` and
-/// `.git` dropped - `git@github.com:EliAndrewC/diagram.git` and `https://github.com/EliAndrewC/diagram` are one, compared whole,
-/// so `.../diagram-research` is another.
+// A remote's URL as the repository it names: its scheme and user dropped, an scp-style host's `:` a `/`, a trailing `/` and
+// `.git` dropped - `git@github.com:EliAndrewC/diagram.git` and `https://github.com/EliAndrewC/diagram` are one, compared whole,
+// so `.../diagram-research` is another.
 fn key(url: &str) -> String {
     let rest = url.split_once("://").map_or(url, |(_, r)| r);
     let rest = rest
@@ -191,10 +191,10 @@ fn key(url: &str) -> String {
         .replacen(':', "/", 1)
 }
 
-/// A Python program with each one-line string that holds a quoted string of its own blanked to `""`, read as Python's lexer reads
-/// it (a `#` outside a string ends the line's code, kept as it is; a backslash escapes the next character; a string left open at
-/// its line's end kept as it is): such a string is the program's text - a test's `write_text('(tmp / "README.md").write_text(1)')`
-/// - never a path, which holds no quoted string (451 T67, round 2, the review's L1).
+// A Python program with each one-line string that holds a quoted string of its own blanked to `""`, read as Python's lexer reads
+// it (a `#` outside a string ends the line's code, kept as it is; a backslash escapes the next character; a string left open at
+// its line's end kept as it is): such a string is the program's text - a test's `write_text('(tmp / "README.md").write_text(1)')`
+// - never a path, which holds no quoted string (451 T67, round 2, the review's L1).
 fn without_held(body: &str) -> String {
     let mut out = String::with_capacity(body.len());
     for line in body.split_inclusive('\n') {
@@ -230,7 +230,7 @@ fn without_held(body: &str) -> String {
     out
 }
 
-/// What would write a README in the tree `main`, or None.
+// What would write a README in the tree `main`, or None.
 pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
     // every README is named in the input; with none there the walk is not owed (T052)
@@ -262,7 +262,7 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     command_hit(&cmd, standing, &tree, main, home)
 }
 
-/// Whether a path is a directory or lies under it, component by component (`/tmp/t58/wt-notes` is not under `/tmp/t58/wt`).
+// Whether a path is a directory or lies under it, component by component (`/tmp/t58/wt-notes` is not under `/tmp/t58/wt`).
 fn under(path: &str, dir: &str) -> bool {
     path == dir
         || path
@@ -270,9 +270,9 @@ fn under(path: &str, dir: &str) -> bool {
             .is_some_and(|r| r.starts_with('/'))
 }
 
-/// A call's word as git reads it, for the walk to resolve where the command stands: under the call's `-C` (`at`) when relative
-/// there; a variable's or home's word (`$d/wt`, `~/wt`), and any word of a call with no `-C`, as it stands - never under `.`, where
-/// the walk took `./$d/wt` for a directory under the command's own, passing a README in `$d/wt`.
+// A call's word as git reads it, for the walk to resolve where the command stands: under the call's `-C` (`at`) when relative
+// there; a variable's or home's word (`$d/wt`, `~/wt`), and any word of a call with no `-C`, as it stands - never under `.`, where
+// the walk took `./$d/wt` for a directory under the command's own, passing a README in `$d/wt`.
 fn at_git(at: Option<&str>, word: &str) -> String {
     match at {
         Some(c) if !word.starts_with(['/', '$', '~']) => format!("{c}/{word}"),
@@ -280,8 +280,8 @@ fn at_git(at: Option<&str>, word: &str) -> String {
     }
 }
 
-/// The places of the work trees of this project a command makes (`made_trees`), and those its shells' `-c` programs make, whose
-/// calls are quoted text to the command's own walk; None where one cannot be resolved.
+// The places of the work trees of this project a command makes (`made_trees`), and those its shells' `-c` programs make, whose
+// calls are quoted text to the command's own walk; None where one cannot be resolved.
 fn made_all(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<String>> {
     let mut places = made_trees(cmd, standing, main, home)?;
     for program in programs(cmd) {
@@ -290,7 +290,7 @@ fn made_all(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<Str
     Some(places)
 }
 
-/// The `-c` programs a command's shells run (`SHELLS`), each one word to the walk.
+// The `-c` programs a command's shells run (`SHELLS`), each one word to the walk.
 fn programs(cmd: &str) -> Vec<String> {
     shlex(cmd)
         .unwrap_or_default()
@@ -300,7 +300,7 @@ fn programs(cmd: &str) -> Vec<String> {
         .collect()
 }
 
-/// A call's words that are neither an option nor an option's value (`valued`, the options whose value is the next word), unquoted.
+// A call's words that are neither an option nor an option's value (`valued`, the options whose value is the next word), unquoted.
 fn positional<'a>(args: &[&'a str], valued: &[&str]) -> Vec<&'a str> {
     let (mut i, mut out) = (0, Vec::new());
     while let Some(a) = args.get(i) {
@@ -314,9 +314,9 @@ fn positional<'a>(args: &[&'a str], valued: &[&str]) -> Vec<&'a str> {
     out
 }
 
-/// The directory `git clone` makes from its source when given none: the source's last component, a trailing `/`, `/.git` and
-/// `.git` dropped (`/repo/.clones/c/` is `c`, `git@host:o/project.git` is `project`); None for a source that names none, or whose
-/// name is a variable's or a substitution's (`git clone $S`), known only once the shell expands it - a place failing closed.
+// The directory `git clone` makes from its source when given none: the source's last component, a trailing `/`, `/.git` and
+// `.git` dropped (`/repo/.clones/c/` is `c`, `git@host:o/project.git` is `project`); None for a source that names none, or whose
+// name is a variable's or a substitution's (`git clone $S`), known only once the shell expands it - a place failing closed.
 fn humanish(src: &str) -> Option<String> {
     let s = src.trim_end_matches('/');
     let s = s.strip_suffix("/.git").unwrap_or(s).trim_end_matches('/');
@@ -325,15 +325,15 @@ fn humanish(src: &str) -> Option<String> {
     (!name.is_empty() && !name.contains(['$', '`'])).then(|| name.to_owned())
 }
 
-/// The places of the work trees of this project a command makes (451 T67, round 2; the plan review's (b)3c), or None where one
-/// cannot be resolved - every README the command writes then counts, failing closed. A `git worktree add` whose repository - its
-/// `-C`, else where git runs - is the tree, or a `git clone` of this repository - a URL by the mirror's origin, a path in the tree, a
-/// copy or a work tree an earlier call of the command makes; its place `worktree add`'s path or the clone's directory (else the one
-/// git names from the source), relative to the `-C` (a variable's or home's word as the walk expands it, `at_git`). Each source and
-/// place is resolved by the walk itself where the command stands
-/// when it runs, the call written as two numbered `touch`es there; a source the walk cannot resolve (`git clone $UNSET y`) counts as
-/// this project's. A scratch clone of a repository of its own (`git clone -q remote.git seed` in a `mktemp` directory, twice in the
-/// corpus) is no copy, and a README outside every place passes: T67's own cp beside the `git worktree add` it opened with.
+// The places of the work trees of this project a command makes (451 T67, round 2; the plan review's (b)3c), or None where one
+// cannot be resolved - every README the command writes then counts, failing closed. A `git worktree add` whose repository - its
+// `-C`, else where git runs - is the tree, or a `git clone` of this repository - a URL by the mirror's origin, a path in the tree, a
+// copy or a work tree an earlier call of the command makes; its place `worktree add`'s path or the clone's directory (else the one
+// git names from the source), relative to the `-C` (a variable's or home's word as the walk expands it, `at_git`). Each source and
+// place is resolved by the walk itself where the command stands
+// when it runs, the call written as two numbered `touch`es there; a source the walk cannot resolve (`git clone $UNSET y`) counts as
+// this project's. A scratch clone of a repository of its own (`git clone -q remote.git seed` in a `mktemp` directory, twice in the
+// corpus) is no copy, and a README outside every place passes: T67's own cp beside the `git worktree add` it opened with.
 fn made_trees(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<String>> {
     if !MAKES.is_match(cmd).unwrap_or(false) {
         return Some(Vec::new());
@@ -419,7 +419,7 @@ fn made_trees(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<S
     made.into_iter().collect()
 }
 
-/// The README a command writes in the tree (`tree` says where it lies), standing in `standing`, or None.
+// The README a command writes in the tree (`tree` says where it lies), standing in `standing`, or None.
 fn command_hit(
     cmd: &str,
     standing: &str,
@@ -439,7 +439,7 @@ fn command_hit(
     })
 }
 
-/// The README a write target puts in the tree, or None.
+// The README a write target puts in the tree, or None.
 fn written(t: &Target, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     if t.how == "read" {
         return None;
@@ -459,7 +459,7 @@ fn written(t: &Target, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     }
 }
 
-/// The README a Python program writes in the tree, standing in `here` (None where unknown), or None.
+// The README a Python program writes in the tree, standing in `here` (None where unknown), or None.
 fn program_writes(body: &str, here: Option<&str>, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     // a literal that is a path where it stands, resolved (make-only's reader as gate-write reads it, 451 T33): a README in the tree
     // counts; one resolved outside it (`Path('/tmp/x') / 'README.md'`) answers for the program
@@ -489,11 +489,11 @@ fn program_writes(body: &str, here: Option<&str>, tree: &dyn Fn(&str) -> bool) -
         .map(|m| m.as_str().to_owned())
 }
 
-/// `body` with each of its triple-quoted strings, a Python program's own words rather than its code, put down as `""` - as the
-/// pattern it replaced, `TRIPLE` (`(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''`, make-only's), put them down with
-/// `replace_all`. The strings are shape's `triple_quoted_spans` (451 T113): the pattern's backtracking search held the guard past
-/// 10 s on an opening nothing closes before forty escapes (measured 2026-11-21, the T113 plan section). A test holds the two equal
-/// on every text of up to 5 pieces (`tests.rs`).
+// `body` with each of its triple-quoted strings, a Python program's own words rather than its code, put down as `""` - as the
+// pattern it replaced, `TRIPLE` (`(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''`, make-only's), put them down with
+// `replace_all`. The strings are shape's `triple_quoted_spans` (451 T113): the pattern's backtracking search held the guard past
+// 10 s on an opening nothing closes before forty escapes (measured 2026-11-21, the T113 plan section). A test holds the two equal
+// on every text of up to 5 pieces (`tests.rs`).
 fn without_triples(body: &str) -> String {
     let (mut out, mut from) = (String::new(), 0);
     for (at, end) in triple_quoted_spans(body) {

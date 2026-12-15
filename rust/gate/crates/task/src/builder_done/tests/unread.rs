@@ -1,5 +1,5 @@
-//! 462 T647: a commit whose HEAD cannot be read after it is never kept as "" - undone where git can, said where it cannot - and a git
-//! that did not start says so where its stderr would be.
+// 462 T647: a commit whose HEAD cannot be read after it is never kept as "" - undone where git can, said where it cannot - and a git
+// that did not start says so where its stderr would be.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
@@ -112,8 +112,8 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
     );
 }
 
-/// The fixture's pool with its clone named by a path no git can start in (a NUL byte, refused at the start, as no fixture's git
-/// can be made to fail): each reader of the done refs.
+// The fixture's pool with its clone named by a path no git can start in (a NUL byte, refused at the start, as no fixture's git
+// can be made to fail): each reader of the done refs.
 fn unreadable(
     tag: &str,
 ) -> (
@@ -127,7 +127,7 @@ fn unreadable(
     (dir, p, e)
 }
 
-/// What every reader says of the refs it could not read.
+// What every reader says of the refs it could not read.
 const UNREAD: &str =
     "the done commits (refs/l7r/done/, refs/heads/task/) could not be read in /r155";
 

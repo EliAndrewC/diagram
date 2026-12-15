@@ -1,6 +1,6 @@
-//! The ledger's rows judged alone and against the notes (479 plan D4, D5): one row an id, each a valid status with its fields, a row
-//! kept outside the notes naming a file that exists, a `COVERED BY` ident of D8's form, and a split's rows (D3): `split_into` and
-//! `split_from` naming each other, a child's anchor standing in its passage's words, and a `split_ruling` that holds.
+// The ledger's rows judged alone and against the notes (479 plan D4, D5): one row an id, each a valid status with its fields, a row
+// kept outside the notes naming a file that exists, a `COVERED BY` ident of D8's form, and a split's rows (D3): `split_into` and
+// `split_from` naming each other, a child's anchor standing in its passage's words, and a `split_ruling` that holds.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 use super::notes::{flat, Notes};
 use super::{Tree, LEDGER, NOTES, RULINGS};
 
-/// One row of the ledger: its line and its fields.
+// One row of the ledger: its line and its fields.
 pub(super) struct Row {
     pub(super) line: usize,
     pub(super) id: String,
@@ -40,7 +40,7 @@ impl Row {
             .map_or(0, Vec::len)
     }
 
-    /// Whether some `returns` entry gives a reason.
+    // Whether some `returns` entry gives a reason.
     pub(super) fn returned_with_reason(&self) -> bool {
         self.v
             .get("returns")
@@ -55,7 +55,7 @@ fn has_text(v: &Value, key: &str) -> bool {
         .is_some_and(|s| !s.trim().is_empty())
 }
 
-/// The ledger's rows, each JSON object with an id of the series; a line that is neither a problem.
+// The ledger's rows, each JSON object with an id of the series; a line that is neither a problem.
 pub(super) fn rows(text: &str, problems: &mut Vec<String>) -> Vec<Row> {
     let mut out = Vec::new();
     for (at, line) in text.lines().enumerate() {
@@ -78,7 +78,7 @@ pub(super) fn rows(text: &str, problems: &mut Vec<String>) -> Vec<Row> {
     out
 }
 
-/// Rows read by id, the first of each.
+// Rows read by id, the first of each.
 pub(super) fn by_id(rows: &[Row]) -> BTreeMap<&str, &Row> {
     let mut out = BTreeMap::new();
     for r in rows {
@@ -87,7 +87,7 @@ pub(super) fn by_id(rows: &[Row]) -> BTreeMap<&str, &Row> {
     out
 }
 
-/// The rulings file's lines by their `id` (an absent file is none, D5).
+// The rulings file's lines by their `id` (an absent file is none, D5).
 pub(super) fn rulings(text: Option<&str>) -> BTreeMap<String, Value> {
     text.unwrap_or_default()
         .lines()
@@ -96,8 +96,8 @@ pub(super) fn rulings(text: Option<&str>) -> BTreeMap<String, Value> {
         .collect()
 }
 
-/// Why `parent`'s `split_ruling` does not hold, where it names one: the ruling must exist, rule this passage `PARTIAL`, and hold
-/// each child's anchor among its `concerns`.
+// Why `parent`'s `split_ruling` does not hold, where it names one: the ruling must exist, rule this passage `PARTIAL`, and hold
+// each child's anchor among its `concerns`.
 pub(super) fn ruling_fault(
     parent: &Row,
     rows: &BTreeMap<&str, &Row>,
@@ -139,7 +139,7 @@ pub(super) fn ruling_fault(
     })
 }
 
-/// Whether `ident` is of D8's form: upper snake case, two words or more, at most 40 characters, no word all digits.
+// Whether `ident` is of D8's form: upper snake case, two words or more, at most 40 characters, no word all digits.
 pub(in crate::checks) fn ident_form(ident: &str) -> bool {
     let words: Vec<&str> = ident.split('_').collect();
     ident.len() <= 40
@@ -205,7 +205,7 @@ fn fields(row: &Row, out: &mut Vec<String>) {
     }
 }
 
-/// The words a split child's anchor must stand in: a notes item's words, a split child's its passage's, else its source file's.
+// The words a split child's anchor must stand in: a notes item's words, a split child's its passage's, else its source file's.
 fn words_of(
     id: &str,
     rows: &BTreeMap<&str, &Row>,
@@ -268,7 +268,7 @@ fn splits(
     }
 }
 
-/// Every row's problems, and the notes' ids against the rows.
+// Every row's problems, and the notes' ids against the rows.
 pub(super) fn judge(
     rows: &[Row],
     notes: &Notes,

@@ -1,4 +1,4 @@
-//! The decider on a fixture archive (`tests/hooks/test-archive-first-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on a fixture archive (`tests/hooks/test-archive-first-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::Path;
 
@@ -12,12 +12,12 @@ use crate::shared::sha256::hex;
 
 const URL: &str = "https://example.org/page";
 
-/// The tree a session works in: a pool tree of the develop branch layout.
+// The tree a session works in: a pool tree of the develop branch layout.
 const TREE: &str = "repo/.worktrees/b1";
 
-/// The develop branch layout from the files alone (463 T014): a main checkout `repo/` whose `.git` is the one registry, the
-/// coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1` ([`TREE`]), whose archive holds `URL` -
-/// and a store with its text.
+// The develop branch layout from the files alone (463 T014): a main checkout `repo/` whose `.git` is the one registry, the
+// coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1` ([`TREE`]), whose archive holds `URL` -
+// and a store with its text.
 fn world(tag: &str) -> crate::shared::tempdir::TempDir {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-archive-{tag}"));
@@ -108,8 +108,8 @@ fn what_the_archive_does_not_hold_passes() {
     assert!(fetch(&d, URL, "a").is_empty());
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -167,9 +167,9 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// THE OLD SHAPE'S ONE CASE, kept until `held`'s clones-directory arm goes (476 T101; step 11's R0 removes the resolver's
-/// old arm first): with no `.git` above it the store is still found by the `.clones/` cut - only the old shape reaches it, and it is
-/// that arm's only test.
+// THE OLD SHAPE'S ONE CASE, kept until `held`'s clones-directory arm goes (476 T101; step 11's R0 removes the resolver's
+// old arm first): with no `.git` above it the store is still found by the `.clones/` cut - only the old shape reaches it, and it is
+// that arm's only test.
 #[test]
 fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
     let d = crate::shared::tempdir::TempDir::new("guard-archive-bare");

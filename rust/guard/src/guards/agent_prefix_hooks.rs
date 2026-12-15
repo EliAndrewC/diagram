@@ -1,10 +1,10 @@
-//! PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`, `AGENT_WAVE_THROUGH_WORKFLOW`
-//!
-//! `agent-prefix-hooks` (feature 383 amendment 6, FR-034; ported from the shell of the same name and `lib/hm_agent_prefix.py`, feature 449 T042): A LARGE
-//! BLOCK AN AGENT PROMPT REPEATS FROM AN EARLIER DISPATCH OF ITS TYPE IS REFUSED, WHEREVER IT SITS. Only a subagent's system prompt - its agent file - is
-//! reused across launches (research R16); the launch prompt has no cache breakpoint, so a repeated block is written fresh every time. A prompt identical
-//! to an earlier one as a whole passes (R14). And a 4th launch of one type within seconds goes through the `check-wave` workflow (amendment 7, FR-045).
-//! Escapes, in the prompt with a reason: `AGENT_PREFIX_OK` (a repeated block), `WAVE_OK` (a hand-launched wave).
+// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`, `AGENT_WAVE_THROUGH_WORKFLOW`
+//
+// `agent-prefix-hooks` (feature 383 amendment 6, FR-034; ported from the shell of the same name and `lib/hm_agent_prefix.py`, feature 449 T042): A LARGE
+// BLOCK AN AGENT PROMPT REPEATS FROM AN EARLIER DISPATCH OF ITS TYPE IS REFUSED, WHEREVER IT SITS. Only a subagent's system prompt - its agent file - is
+// reused across launches (research R16); the launch prompt has no cache breakpoint, so a repeated block is written fresh every time. A prompt identical
+// to an earlier one as a whole passes (R14). And a 4th launch of one type within seconds goes through the `check-wave` workflow (amendment 7, FR-045).
+// Escapes, in the prompt with a reason: `AGENT_PREFIX_OK` (a repeated block), `WAVE_OK` (a hand-launched wave).
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -22,7 +22,7 @@ use crate::shared::sha256;
 use crate::shared::state::field;
 use crate::shared::tool::ask;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "agent-prefix-hooks",
     events: &["PreToolUse"],
@@ -30,13 +30,13 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// CONVENTION: the block that matters, ~500 tokens, where a cached prefix starts to count against the ~2.5k a dispatch writes regardless (research R13). A number to move.
+// CONVENTION: the block that matters, ~500 tokens, where a cached prefix starts to count against the ~2.5k a dispatch writes regardless (research R13). A number to move.
 const SHARED: usize = 2000;
-/// CONVENTION: how much of a prompt is compared and kept.
+// CONVENTION: how much of a prompt is compared and kept.
 const CAP: usize = 65536;
-/// CONVENTION: the session's last dispatches that passed, kept.
+// CONVENTION: the session's last dispatches that passed, kept.
 const KEEP: usize = 30;
-/// CONVENTION: this many launches of one type inside `WAVE_S` seconds is the most that goes by hand (feature 383 amendment 7, plan D46). Design numbers to move.
+// CONVENTION: this many launches of one type inside `WAVE_S` seconds is the most that goes by hand (feature 383 amendment 7, plan D46). Design numbers to move.
 const WAVE_N: usize = 3;
 const WAVE_S: f64 = 10.0;
 
@@ -51,7 +51,7 @@ fn matches(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// `str.splitlines(keepends=True)`.
+// `str.splitlines(keepends=True)`.
 pub(crate) fn lines_kept(text: &str) -> Vec<&str> {
     let (mut out, mut start) = (Vec::new(), 0);
     let mut chars = text.char_indices().peekable();
@@ -87,7 +87,7 @@ fn width(line: &str) -> usize {
     line.chars().count()
 }
 
-/// (characters, start offset in `new`) of each maximal run of consecutive identical lines both texts hold that reaches `least` characters, in the order they start.
+// (characters, start offset in `new`) of each maximal run of consecutive identical lines both texts hold that reaches `least` characters, in the order they start.
 fn shared_runs(new: &str, old: &str, least: usize) -> Vec<(usize, usize)> {
     let (nl, ol) = (lines_kept(new), lines_kept(old));
     let mut wherever: HashMap<&str, Vec<usize>> = HashMap::new();
@@ -122,7 +122,7 @@ fn shared_runs(new: &str, old: &str, least: usize) -> Vec<(usize, usize)> {
         .collect()
 }
 
-/// The first block of `SHARED`+ characters `new` repeats from `old`, wherever it sits; none when the two prompts are identical as a whole.
+// The first block of `SHARED`+ characters `new` repeats from `old`, wherever it sits; none when the two prompts are identical as a whole.
 fn finding(new: &str, old: &str) -> Option<(usize, usize)> {
     let new: String = new.chars().take(CAP).collect();
     let old: String = old.chars().take(CAP).collect();
@@ -139,7 +139,7 @@ fn store(git_dir: &Path, session: &str) -> PathBuf {
         .join(format!("{}.jsonl", &name[..16]))
 }
 
-/// Every row kept for the session; none when the file is unreadable or holds a line that is not JSON.
+// Every row kept for the session; none when the file is unreadable or holds a line that is not JSON.
 fn all_rows(git_dir: &Path, session: &str) -> Vec<Value> {
     let Ok(text) = std::fs::read_to_string(store(git_dir, session)) else {
         return Vec::new();
@@ -151,7 +151,7 @@ fn all_rows(git_dir: &Path, session: &str) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-/// Would a launch of `kind` at `now` be past the hand-launched wave?
+// Would a launch of `kind` at `now` be past the hand-launched wave?
 fn waved(rows: &[Value], kind: &str, now: f64) -> bool {
     let near = |r: &&Value| {
         let age = now - r.get("t").and_then(Value::as_f64).unwrap_or(0.0);
@@ -177,7 +177,7 @@ fn remember(git_dir: &Path, session: &str, key: &str, prompt: &str, now: f64) {
     let _ = std::fs::write(&path, rows[from..].join("\n") + "\n");
 }
 
-/// What the decider said.
+// What the decider said.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Said {
     Pass,
@@ -297,7 +297,7 @@ pub(crate) fn judge(
     }
 }
 
-/// The suite's clock, a wave's own unit, a headless session.
+// The suite's clock, a wave's own unit, a headless session.
 fn switches(env: &dyn Fn(&str) -> Option<String>) -> (Option<f64>, bool, bool) {
     (
         env("L7R_AGENT_NOW").and_then(|c| c.parse().ok()),

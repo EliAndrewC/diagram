@@ -1,12 +1,12 @@
-//! The session's facts, each read once a process and handed to every guard (plan D6): the mirror (`derive_main`), and the session's
-//! clone (`clone-sync-hooks.sh resolve`: the claim map, else the transcript's last `/rename`, else the sessions json). Each read is
-//! counted, so a test pins it to once.
-//!
-//! THE ONE RESOLVER (feature 449 T143, `ask:449-phase4-slices` Q12): `scripts/hooks/lib/clone-resolve.sh` and its inline Python are deleted, and
-//! the shell's guard log names its session through this module (`l7r-gate log guard`); each step reads its sources as the Python read
-//! them - `str.isspace` for the kebab case, `str()` of a name that is not a string, a dot file not globbed, and a record that is no dict
-//! ending the lookup with no name, as the Python's `AttributeError` did (in the transcript, read from its end since 451 T385, only one
-//! standing after the last good record: [`last_title`]).
+// The session's facts, each read once a process and handed to every guard (plan D6): the mirror (`derive_main`), and the session's
+// clone (`clone-sync-hooks.sh resolve`: the claim map, else the transcript's last `/rename`, else the sessions json). Each read is
+// counted, so a test pins it to once.
+//
+// THE ONE RESOLVER (feature 449 T143, `ask:449-phase4-slices` Q12): `scripts/hooks/lib/clone-resolve.sh` and its inline Python are deleted, and
+// the shell's guard log names its session through this module (`l7r-gate log guard`); each step reads its sources as the Python read
+// them - `str.isspace` for the kebab case, `str()` of a name that is not a string, a dot file not globbed, and a record that is no dict
+// ending the lookup with no name, as the Python's `AttributeError` did (in the transcript, read from its end since 451 T385, only one
+// standing after the last good record: [`last_title`]).
 
 use std::cell::{Cell, OnceCell};
 use std::io::{Read as _, Seek as _, SeekFrom};
@@ -17,12 +17,12 @@ use serde_json::Value;
 use crate::py_text;
 use crate::pyjson::{py_str, truthy};
 
-/// One event's session facts, read lazily and once.
+// One event's session facts, read lazily and once.
 pub struct Session {
     pub id: String,
     pub cwd: String,
     pub transcript: String,
-    /// The `CLONE_MAIN` and `CLONE_SESSIONS_DIR` test seams, read from the environment by `from_input`.
+    // The `CLONE_MAIN` and `CLONE_SESSIONS_DIR` test seams, read from the environment by `from_input`.
     pub main_seam: Option<String>,
     pub sessions_dir: PathBuf,
     main: OnceCell<PathBuf>,
@@ -32,21 +32,21 @@ pub struct Session {
     named: OnceCell<String>,
     text: OnceCell<Option<String>>,
     messages: OnceCell<Vec<String>>,
-    /// The file reads made, for the tests that pin them.
+    // The file reads made, for the tests that pin them.
     pub reads: Cell<u32>,
 }
 
 impl Session {
-    /// The facts of the hook `input`, with the test seams and `HOME` taken from the environment as the guard reads it
-    /// ([`crate::env::opt`]): the process's own, a test build's the test thread's map - so a test's `CLONE_MAIN` or
-    /// `CLONE_SESSIONS_DIR` reaches it and the host's never does (468 T88: a status probe's cwd-`/` session resolved this host's
-    /// coordinator tree through `/diagram`'s registry).
+    // The facts of the hook `input`, with the test seams and `HOME` taken from the environment as the guard reads it
+    // ([`crate::env::opt`]): the process's own, a test build's the test thread's map - so a test's `CLONE_MAIN` or
+    // `CLONE_SESSIONS_DIR` reaches it and the host's never does (468 T88: a status probe's cwd-`/` session resolved this host's
+    // coordinator tree through `/diagram`'s registry).
     #[must_use]
     pub fn from_input(input: &Value) -> Self {
         Self::with_env(input, crate::env::opt)
     }
 
-    /// The facts of `input` with the environment read through `env`.
+    // The facts of `input` with the environment read through `env`.
     pub fn with_env(input: &Value, env: impl Fn(&str) -> Option<String>) -> Self {
         let field = |k: &str| {
             input
@@ -78,10 +78,10 @@ impl Session {
         }
     }
 
-    /// The mirror: `CLONE_MAIN`, else the top of the work tree `cwd` stands in, cut at `/.clones/` (`derive_main`) - found by
-    /// walking up for `.git`, the answer `git rev-parse --show-toplevel` gives, with no process started. The walk starts from the
-    /// directory's real path, as git's answer is one, and a `cwd` that is no directory has no top, as `git -C` fails on it (feature 449
-    /// T143: an empty `cwd` walked up from the process's own directory).
+    // The mirror: `CLONE_MAIN`, else the top of the work tree `cwd` stands in, cut at `/.clones/` (`derive_main`) - found by
+    // walking up for `.git`, the answer `git rev-parse --show-toplevel` gives, with no process started. The walk starts from the
+    // directory's real path, as git's answer is one, and a `cwd` that is no directory has no top, as `git -C` fails on it (feature 449
+    // T143: an empty `cwd` walked up from the process's own directory).
     pub fn main(&self) -> &Path {
         self.main.get_or_init(|| {
             if let Some(m) = &self.main_seam {
@@ -115,17 +115,17 @@ impl Session {
         })
     }
 
-    /// The session's clone, or None where it does not resolve (`resolve`): the registry's coordinator tree first, the claim map and
-    /// the session's name only where the registry names none (463 T003, D3).
+    // The session's clone, or None where it does not resolve (`resolve`): the registry's coordinator tree first, the claim map and
+    // the session's name only where the registry names none (463 T003, D3).
     pub fn clone_dir(&self) -> Option<&Path> {
         self.clone.get_or_init(|| self.resolve()).as_deref()
     }
 
-    /// The clone's directory name, the guard log's `session_name` - or "" where it does not resolve. Named as `guard_log` named it from
-    /// the text `clone-resolve.sh resolve` printed (feature 449 T143): the claim map's text as it stands, its last line and that line's
-    /// part after its last `/` (`tail -1`, `${name##*/}`), a byte that is not UTF-8 one character as Python's `surrogateescape` read it,
-    /// and nothing for a map that cannot be read (the script's `cat` failing under `set -e`); else the clone the name gives. Where the
-    /// registry names the coordinator's tree, that tree's own name, as `clone_dir` follows it there (463 T75, D3).
+    // The clone's directory name, the guard log's `session_name` - or "" where it does not resolve. Named as `guard_log` named it from
+    // the text `clone-resolve.sh resolve` printed (feature 449 T143): the claim map's text as it stands, its last line and that line's
+    // part after its last `/` (`tail -1`, `${name##*/}`), a byte that is not UTF-8 one character as Python's `surrogateescape` read it,
+    // and nothing for a map that cannot be read (the script's `cat` failing under `set -e`); else the clone the name gives. Where the
+    // registry names the coordinator's tree, that tree's own name, as `clone_dir` follows it there (463 T75, D3).
     pub fn name(&self) -> String {
         self.named
             .get_or_init(|| {
@@ -140,7 +140,7 @@ impl Session {
             .clone()
     }
 
-    /// `name`'s answer where the registry names no coordinator: the claim map's last line's base, else the name's clone.
+    // `name`'s answer where the registry names no coordinator: the claim map's last line's base, else the name's clone.
     fn claimed_or_named(&self) -> String {
         match self.map_entry() {
             MapEntry::Text(raw) => {
@@ -159,8 +159,8 @@ impl Session {
         }
     }
 
-    /// The coordinator's tree where the registry names one (D3, `Shape::Layout`), read once and shared by `clone_dir` and `name`;
-    /// None with no session id, as both answer nothing without one.
+    // The coordinator's tree where the registry names one (D3, `Shape::Layout`), read once and shared by `clone_dir` and `name`;
+    // None with no session id, as both answer nothing without one.
     fn coordinator(&self) -> Option<&Path> {
         self.coordinator
             .get_or_init(|| {
@@ -174,7 +174,7 @@ impl Session {
             .as_deref()
     }
 
-    /// The claim map's entry for this session, read once.
+    // The claim map's entry for this session, read once.
     fn map_entry(&self) -> &MapEntry {
         self.map.get_or_init(|| {
             if self.id.is_empty() {
@@ -189,14 +189,14 @@ impl Session {
         })
     }
 
-    /// The transcript's text, read once; None where it cannot be read.
+    // The transcript's text, read once; None where it cannot be read.
     pub fn transcript_text(&self) -> Option<&str> {
         self.text
             .get_or_init(|| self.read(Path::new(&self.transcript)))
             .as_deref()
     }
 
-    /// Every message the GM wrote in this session (`transcript::gm_messages`), read once.
+    // Every message the GM wrote in this session (`transcript::gm_messages`), read once.
     pub fn gm_messages(&self) -> &[String] {
         self.messages.get_or_init(|| {
             self.transcript_text()
@@ -226,8 +226,8 @@ impl Session {
         self.canonical()
     }
 
-    /// The clone the session's NAME gives (`canonical_clone`): the transcript's last `/rename`, else the sessions json - the claim
-    /// map left out, as the pretool guard compares the two (T013).
+    // The clone the session's NAME gives (`canonical_clone`): the transcript's last `/rename`, else the sessions json - the claim
+    // map left out, as the pretool guard compares the two (T013).
     pub fn canonical(&self) -> Option<PathBuf> {
         if self.id.is_empty() {
             return None;
@@ -259,7 +259,7 @@ impl Session {
         (!kebab.is_empty()).then(|| self.main().join(".clones").join(kebab))
     }
 
-    /// The transcript's last `custom-title` record (the session's `/rename`), read from the transcript's END ([`last_title`]).
+    // The transcript's last `custom-title` record (the session's `/rename`), read from the transcript's END ([`last_title`]).
     fn titled(&self) -> Found {
         self.reads.set(self.reads.get() + 1);
         let path = Path::new(&self.transcript);
@@ -272,7 +272,7 @@ impl Session {
             .unwrap_or(Found::Ended)
     }
 
-    /// The sessions json naming this session: `glob("*.json")`'s files in the directory's order, a dot file not among them.
+    // The sessions json naming this session: `glob("*.json")`'s files in the directory's order, a dot file not among them.
     fn listed(&self) -> Found {
         let Ok(entries) = std::fs::read_dir(&self.sessions_dir) else {
             return Found::Nothing;
@@ -308,36 +308,36 @@ impl Session {
     }
 }
 
-/// The claim map's entry for a session: no file there, a file that cannot be read, or its bytes.
+// The claim map's entry for a session: no file there, a file that cannot be read, or its bytes.
 enum MapEntry {
     Absent,
     Unreadable,
     Text(Vec<u8>),
 }
 
-/// What a lookup of the session's name found: a name and its source, nothing (the next source is asked), or a record that is no dict,
-/// which ended the Python's lookup with no name at all (a transcript's only where the read from its end reaches it, [`last_title`]).
+// What a lookup of the session's name found: a name and its source, nothing (the next source is asked), or a record that is no dict,
+// which ended the Python's lookup with no name at all (a transcript's only where the read from its end reaches it, [`last_title`]).
 enum Found {
     Name((String, String)),
     Nothing,
     Ended,
 }
 
-/// The bytes of a transcript read at a time from its end: a `custom-title` record recurred every 56 KB of the session's transcript
-/// measured on 2026-11-26, so one block usually holds the last. A GUESS knob: any size reads the same name (the tests sweep it).
+// The bytes of a transcript read at a time from its end: a `custom-title` record recurred every 56 KB of the session's transcript
+// measured on 2026-11-26, so one block usually holds the last. A GUESS knob: any size reads the same name (the tests sweep it).
 const BLOCK: u64 = 64 * 1024;
 
-/// The LAST `custom-title` record of a transcript, read BACKWARD a block at a time and stopped at the first line that answers
-/// (feature 451 T385). WHY: the forward read took every line of the file for a record that stands near its end - 383 ms of every
-/// Edit and Write in the session's clone, the transcript 274 MB, 1.4 ms a MB (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`,
-/// lever C); a session's transcript reached 658 MB on 2026-11-08.
-///
-/// What a line says is the forward read's, a line at a time ([`title_line`]): lines end as Python's text mode ends them (`\r` too),
-/// only WHOLE lines are decoded - a block's unfinished head waits in `later` for the block before it, so a record or a character cut
-/// by a block's edge is read whole - and the last line counts with no newline after it (one still being written parses as no JSON
-/// and is passed over). The last record wins, as before. WHAT CHANGES, the one case: a line holding `custom-title` that is JSON and
-/// no object ended the forward lookup with no name wherever it stood; read from the end, such a line BEFORE the last good record is
-/// never reached, and one after it (or with no good record at all) ends the lookup as before.
+// The LAST `custom-title` record of a transcript, read BACKWARD a block at a time and stopped at the first line that answers
+// (feature 451 T385). WHY: the forward read took every line of the file for a record that stands near its end - 383 ms of every
+// Edit and Write in the session's clone, the transcript 274 MB, 1.4 ms a MB (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`,
+// lever C); a session's transcript reached 658 MB on 2026-11-08.
+//
+// What a line says is the forward read's, a line at a time ([`title_line`]): lines end as Python's text mode ends them (`\r` too),
+// only WHOLE lines are decoded - a block's unfinished head waits in `later` for the block before it, so a record or a character cut
+// by a block's edge is read whole - and the last line counts with no newline after it (one still being written parses as no JSON
+// and is passed over). The last record wins, as before. WHAT CHANGES, the one case: a line holding `custom-title` that is JSON and
+// no object ended the forward lookup with no name wherever it stood; read from the end, such a line BEFORE the last good record is
+// never reached, and one after it (or with no good record at all) ends the lookup as before.
 fn last_title(file: &mut std::fs::File, block: u64) -> std::io::Result<Found> {
     let ends = |b: &u8| matches!(*b, b'\n' | b'\r');
     let mut at = file.metadata()?.len();
@@ -371,9 +371,9 @@ fn last_title(file: &mut std::fs::File, block: u64) -> std::io::Result<Found> {
     Ok(Found::Nothing)
 }
 
-/// What one whole line of a transcript says of the session's title: its name where it is a `custom-title` record with one, the
-/// lookup's end where it holds `custom-title` and is JSON but no object (the Python's `AttributeError`), None for any other line.
-/// Only a line holding `custom-title` is parsed; a title that is not a string is named by its `str()`.
+// What one whole line of a transcript says of the session's title: its name where it is a `custom-title` record with one, the
+// lookup's end where it holds `custom-title` and is JSON but no object (the Python's `AttributeError`), None for any other line.
+// Only a line holding `custom-title` is parsed; a title that is not a string is named by its `str()`.
 fn title_line(part: &[u8]) -> Option<Found> {
     let line = String::from_utf8_lossy(part);
     if !line.contains("custom-title") {
@@ -389,7 +389,7 @@ fn title_line(part: &[u8]) -> Option<Found> {
     .then(|| Found::Name((title, "transcript".to_owned())))
 }
 
-/// A name as the Python's `str(name or "")` wrote it: "" for a false value, a string as it is, `str()` of anything else.
+// A name as the Python's `str(name or "")` wrote it: "" for a false value, a string as it is, `str()` of anything else.
 fn named(v: &Value) -> String {
     if truthy(v) {
         py_str(v)
@@ -398,14 +398,14 @@ fn named(v: &Value) -> String {
     }
 }
 
-/// `HOME`, else `/home/agent`, as the shell's `${HOME:-/home/agent}` - outside the generic `with_env`, so its one fallback is one line
-/// to cover, not one an instantiation never reaches.
+// `HOME`, else `/home/agent`, as the shell's `${HOME:-/home/agent}` - outside the generic `with_env`, so its one fallback is one line
+// to cover, not one an instantiation never reaches.
 fn home_or_default(home: Option<String>) -> String {
     home.and_then(non_empty)
         .unwrap_or_else(|| "/home/agent".to_owned())
 }
 
-/// `s`, unless it is empty (an exported but empty seam is no seam).
+// `s`, unless it is empty (an exported but empty seam is no seam).
 fn non_empty(s: String) -> Option<String> {
     (!s.is_empty()).then_some(s)
 }

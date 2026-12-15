@@ -1,5 +1,5 @@
-//! The guard on the new code alone (468 T190): [`arg`] read without a send, and [`send`] only with signal 0, which kill(2) delivers to
-//! nobody, so a guard broken here still signals no process; the one live target is a child this test started.
+// The guard on the new code alone (468 T190): [`arg`] read without a send, and [`send`] only with signal 0, which kill(2) delivers to
+// nobody, so a guard broken here still signals no process; the one live target is a child this test started.
 
 use std::process::{Command, Stdio};
 

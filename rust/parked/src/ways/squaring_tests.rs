@@ -1,7 +1,7 @@
-//! The squaring's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the squaring's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The squaring's unit tests (feature 444 T30).
+//
+// Research:
+//     the squaring's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::squaring::{
     boxes_meet, kink_spans, square_crossings, square_run, squared_against, water, Kink,

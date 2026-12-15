@@ -1,6 +1,6 @@
-//! `l7r-gate land`'s verbs that are not a landing (477 T89, split out of `land.rs`'s `cli_held` at the 1,000-line bar): what stands
-//! unfinished in a tree, asked by the push's scripts, a builder's commit carried into this one (451 T292), the hand-in, git's merge
-//! drivers, the two branches, the filings onto `staging`, the taking of main and a builder's base. None is recorded as a landing.
+// `l7r-gate land`'s verbs that are not a landing (477 T89, split out of `land.rs`'s `cli_held` at the 1,000-line bar): what stands
+// unfinished in a tree, asked by the push's scripts, a builder's commit carried into this one (451 T292), the hand-in, git's merge
+// drivers, the two branches, the filings onto `staging`, the taking of main and a builder's base. None is recorded as a landing.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use super::{
 };
 use crate::Reply;
 
-/// The reply of the verb `args` names, or `None` where `args` names none of these and so a landing (or `--stop`).
+// The reply of the verb `args` names, or `None` where `args` names none of these and so a landing (or `--stop`).
 pub(super) fn dispatch(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Option<Reply> {
     let root = || l7r_gate_task::tick::repo_root(cwd);
     Some(match args.first().map(String::as_str) {

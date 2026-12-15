@@ -1,7 +1,7 @@
-//! The gaps' ways' unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the gaps' ways' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The gaps' ways' unit tests (feature 444 T30).
+//
+// Research:
+//     the gaps' ways' tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::access::{parts_of, AccessTree};
 use super::bundle::Bundle;

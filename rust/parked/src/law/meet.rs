@@ -1,15 +1,15 @@
-//! The lane law where lanes meet (feature 444 T30): two lanes met end to end are one way and may not fold back; a lane's short
-//! last leg may not double back on the track out's start; a lane's end leg may not run back along another way's tread at a
-//! needle's angle; an end may not run on beside another way; and every end reaches something worth walking to
-//! (`law/meet.py` `folded_joint_pairs`, `connector_hairpin_ends`, `needle_ends`, `_tread_bearings`; `joints.py` `joints`,
-//! `oriented`, `hairpin_over_a_short_leg`; `tails.py` `along_tail`, `_parallel`; `law/ends.py` `dangling_lane_ends`,
-//! `_walked_to`; `geom.py` `end_serves`).
-//!
-//! Research:
-//!     lanes meet as a T - research/questions/0081-village-lanes.drawing.html: no needle, fold or hairpin at either end
-//!     an end reaches something seen - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no dangling end
-//!     no doubled tail - research/questions/0081-village-lanes.drawing.html: an end running back along another way under 20 degrees, either way round; asked here at 15 (`_DOUBLED_DEG`) - a known gap, carried to 405 T101 (the side-by-side family)
-//!     a forced turn is lawful - research/questions/0081-village-lanes.drawing.html: the angle limits read as describing open ground; a turn or meeting whose straighter way the mapped ground blocks is drawn as walked (the GM, 2026-10-17)
+// The lane law where lanes meet (feature 444 T30): two lanes met end to end are one way and may not fold back; a lane's short
+// last leg may not double back on the track out's start; a lane's end leg may not run back along another way's tread at a
+// needle's angle; an end may not run on beside another way; and every end reaches something worth walking to
+// (`law/meet.py` `folded_joint_pairs`, `connector_hairpin_ends`, `needle_ends`, `_tread_bearings`; `joints.py` `joints`,
+// `oriented`, `hairpin_over_a_short_leg`; `tails.py` `along_tail`, `_parallel`; `law/ends.py` `dangling_lane_ends`,
+// `_walked_to`; `geom.py` `end_serves`).
+//
+// Research:
+//     lanes meet as a T - research/questions/0081-village-lanes.drawing.html: no needle, fold or hairpin at either end
+//     an end reaches something seen - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no dangling end
+//     no doubled tail - research/questions/0081-village-lanes.drawing.html: an end running back along another way under 20 degrees, either way round; asked here at 15 (`_DOUBLED_DEG`) - a known gap, carried to 405 T101 (the side-by-side family)
+//     a forced turn is lawful - research/questions/0081-village-lanes.drawing.html: the angle limits read as describing open ground; a turn or meeting whose straighter way the mapped ground blocks is drawn as walked (the GM, 2026-10-17)
 #![expect(
     clippy::many_single_char_names,
     clippy::cast_possible_truncation,
@@ -22,25 +22,25 @@ use crate::field::fan::Pt;
 use crate::field::geom::{dist, seg_dist};
 use crate::ways::route::{length, turn_deg};
 
-/// Is the straight way from one point to another, at a width, not lawful ground?
+// Is the straight way from one point to another, at a width, not lawful ground?
 pub type Blocked<'a> = &'a mut dyn FnMut(Pt, Pt, f64) -> bool;
 
-/// A lane as the law reads it: its points, its width, and whether it is the track out or a row's street.
+// A lane as the law reads it: its points, its width, and whether it is the track out or a row's street.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Lane {
-    /// Its points.
+    // Its points.
     pub pts: Vec<Pt>,
-    /// Its width (ft).
+    // Its width (ft).
     pub w: f64,
-    /// The track out.
+    // The track out.
     pub connector: bool,
-    /// A row village's street.
+    // A row village's street.
     pub street: bool,
-    /// The household whose way it is, by its house's center.
+    // The household whose way it is, by its house's center.
     pub of: Option<Pt>,
 }
 
-/// The point of the segment u-v nearest `q`.
+// The point of the segment u-v nearest `q`.
 #[must_use]
 pub fn foot(q: Pt, (u, v): (Pt, Pt)) -> Pt {
     let (dx, dy) = (v.0 - u.0, v.1 - u.1);
@@ -53,41 +53,41 @@ pub fn foot(q: Pt, (u, v): (Pt, Pt)) -> Pt {
     (u.0 + t * dx, u.1 + t * dy)
 }
 
-/// Two lane ends this close are one point; a way within this of an end touches it (ft).
-///
-/// Research:
-///     one point - NONE: the knot and touch passes put two ends on one vertex - 1
-///     the web's join tolerance - NONE: the ink's touch - 4
+// Two lane ends this close are one point; a way within this of an end touches it (ft).
+//
+// Research:
+//     one point - NONE: the knot and touch passes put two ends on one vertex - 1
+//     the web's join tolerance - NONE: the ink's touch - 4
 pub const TOUCH: (f64, f64) = (1.0, 4.0);
 
-/// A hairpin's turn, a short returning leg, a needle's angle and leg, the connector's start (degrees and ft).
-///
-/// Research:
-///     hairpin - research/questions/0081-village-lanes.drawing.html: 140 degrees
-///     two turns read as one - research/questions/0081-village-lanes.drawing.html: a returning leg under 40 ft is cut
-///     a needle, not a T - CONVENTION: under 20 degrees two treads read as one smudged wedge
-///     needle leg - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A2, 2026-10-25); a leg over 20 ft, shorter is the approach to the junction
-///     the connector's start - NONE: a lane end within 1.5 ft of the connector's first point meets its start
+// A hairpin's turn, a short returning leg, a needle's angle and leg, the connector's start (degrees and ft).
+//
+// Research:
+//     hairpin - research/questions/0081-village-lanes.drawing.html: 140 degrees
+//     two turns read as one - research/questions/0081-village-lanes.drawing.html: a returning leg under 40 ft is cut
+//     a needle, not a T - CONVENTION: under 20 degrees two treads read as one smudged wedge
+//     needle leg - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A2, 2026-10-25); a leg over 20 ft, shorter is the approach to the junction
+//     the connector's start - NONE: a lane end within 1.5 ft of the connector's first point meets its start
 pub const MEET: (f64, f64, f64, f64, f64) = (140.0, 40.0, 20.0, 20.0, 1.5);
 
-/// The doubled tail: centerlines this close, for at least this long, within this angle (ft, ft, degrees).
-///
-/// Research:
-///     doubled tread distance - CONVENTION: centerlines within 14 ft read as one tread
-///     tail run length - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A2, 2026-10-25); 30 ft beside a way before it is a doubled tail
-///     doubled tail angle - CANON: the GM's ruling of 2026-10-25 (specs/417-all-seeds-pass/request.md) - the angle is a goal of 20, "arbitrary and not an actual hard requirement", free to move to 15 or 25 if placement or the look needs it; asked here at 15
+// The doubled tail: centerlines this close, for at least this long, within this angle (ft, ft, degrees).
+//
+// Research:
+//     doubled tread distance - CONVENTION: centerlines within 14 ft read as one tread
+//     tail run length - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A2, 2026-10-25); 30 ft beside a way before it is a doubled tail
+//     doubled tail angle - CANON: the GM's ruling of 2026-10-25 (specs/417-all-seeds-pass/request.md) - the angle is a goal of 20, "arbitrary and not an actual hard requirement", free to move to 15 or 25 if placement or the look needs it; asked here at 15
 pub const ALONG: (f64, f64, f64) = (14.0, 30.0, 15.0);
 
-/// An end's reaches: a way or a farmhouse, the bund, a steading's built ground (ft).
-///
-/// Research:
-///     an end reaches a way - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: within 60 ft of another way or a farmhouse
-///     reached on the bund - GUESS research/questions/0014-bunds-between-the-paddies-aze.drawing.html: within 6 ft of its edge
-///     arrived at a steading - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: within 12 ft of its built ground, how close counts as serving
+// An end's reaches: a way or a farmhouse, the bund, a steading's built ground (ft).
+//
+// Research:
+//     an end reaches a way - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: within 60 ft of another way or a farmhouse
+//     reached on the bund - GUESS research/questions/0014-bunds-between-the-paddies-aze.drawing.html: within 6 ft of its edge
+//     arrived at a steading - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: within 12 ft of its built ground, how close counts as serving
 pub const REACHES: (f64, f64, f64) = (60.0, 6.0, 12.0);
 
-/// Every point where exactly two lane ends meet and no other way touches, as `(i, end_i, j, end_j)` (an end 0 or -1); the
-/// track out and a street count as a way touching, and two lanes that meet at both ends are a loop, not a joint.
+// Every point where exactly two lane ends meet and no other way touches, as `(i, end_i, j, end_j)` (an end 0 or -1); the
+// track out and a street count as a way touching, and two lanes that meet at both ends are a loop, not a joint.
 #[must_use]
 pub fn joints(lanes: &[Lane]) -> Vec<(usize, i8, usize, i8)> {
     let segs: usize = lanes.iter().map(|l| l.pts.len().saturating_sub(1)).sum();
@@ -128,7 +128,7 @@ pub fn joints(lanes: &[Lane]) -> Vec<(usize, i8, usize, i8)> {
     out
 }
 
-/// The two lanes of a joint as one walk: the first ends at the joint and the second starts there.
+// The two lanes of a joint as one walk: the first ends at the joint and the second starts there.
 #[must_use]
 pub fn oriented(lanes: &[Lane], j: (usize, i8, usize, i8)) -> (Vec<Pt>, Vec<Pt>) {
     let (i, ei, k, ek) = j;
@@ -143,7 +143,7 @@ pub fn oriented(lanes: &[Lane], j: (usize, i8, usize, i8)) -> (Vec<Pt>, Vec<Pt>)
     (x, y)
 }
 
-/// The joints where two lanes met end to end turn back by a hairpin's turn or more, but those the ground forces.
+// The joints where two lanes met end to end turn back by a hairpin's turn or more, but those the ground forces.
 pub fn folded_joint_pairs(lanes: &[Lane], blocked: Blocked) -> Vec<(usize, i8, usize, i8)> {
     joints(lanes)
         .into_iter()
@@ -155,8 +155,8 @@ pub fn folded_joint_pairs(lanes: &[Lane], blocked: Blocked) -> Vec<(usize, i8, u
         .collect()
 }
 
-/// Do a lane's last two points a -> b, its short last leg b -> j and the other way's first leg j -> c double back - more than a
-/// hairpin's turn in all, the leg under the returning leg's length?
+// Do a lane's last two points a -> b, its short last leg b -> j and the other way's first leg j -> c double back - more than a
+// hairpin's turn in all, the leg under the returning leg's length?
 #[must_use]
 pub fn hairpin_over_a_short_leg(a: Pt, b: Pt, j: Pt, c: Pt) -> bool {
     let signed = |p: Pt, q: Pt, r: Pt| {
@@ -168,8 +168,8 @@ pub fn hairpin_over_a_short_leg(a: Pt, b: Pt, j: Pt, c: Pt) -> bool {
     dist(b, j) <= MEET.1 && (signed(a, b, j) + signed(b, j, c)).abs() > MEET.0
 }
 
-/// (connector, lane, end) wherever a lane's short last leg meets the track out's start and the two double back, but where the
-/// ground forces it.
+// (connector, lane, end) wherever a lane's short last leg meets the track out's start and the two double back, but where the
+// ground forces it.
 pub fn connector_hairpin_ends(lanes: &[Lane], blocked: Blocked) -> Vec<(usize, usize, i8)> {
     let mut out = Vec::new();
     for (ci, co) in lanes
@@ -199,7 +199,7 @@ pub fn connector_hairpin_ends(lanes: &[Lane], blocked: Blocked) -> Vec<(usize, u
     out
 }
 
-/// The unit directions a tread u-v runs from the point on it nearest `q`, toward each end it still extends to.
+// The unit directions a tread u-v runs from the point on it nearest `q`, toward each end it still extends to.
 #[must_use]
 pub fn tread_bearings(q: Pt, u: Pt, v: Pt) -> Vec<Pt> {
     let l2 = (v.0 - u.0).powi(2) + (v.1 - u.1).powi(2);
@@ -218,8 +218,8 @@ pub fn tread_bearings(q: Pt, u: Pt, v: Pt) -> Vec<Pt> {
         .collect()
 }
 
-/// Is a needle forced: a rung across the sliver between the end leg back -> end and the tread u-v, at a third, two thirds and
-/// the leg's far vertex, not lawful ground?
+// Is a needle forced: a rung across the sliver between the end leg back -> end and the tread u-v, at a third, two thirds and
+// the leg's far vertex, not lawful ground?
 fn forced_meeting(
     blocked: &mut dyn FnMut(Pt, Pt, f64) -> bool,
     end: Pt,
@@ -234,8 +234,8 @@ fn forced_meeting(
     })
 }
 
-/// (lane, end, tread lane, u, v) wherever a lane's end leg longer than a needle's meets another way's tread within the touch and
-/// runs back along it under a needle's angle, but where the ground forces it.
+// (lane, end, tread lane, u, v) wherever a lane's end leg longer than a needle's meets another way's tread within the touch and
+// runs back along it under a needle's angle, but where the ground forces it.
 pub fn needle_ends(lanes: &[Lane], blocked: Blocked) -> Vec<(usize, i8, usize, Pt, Pt)> {
     let mut out = Vec::new();
     let tol = TOUCH.1;
@@ -295,8 +295,8 @@ fn parallel(u: Pt, v: Pt, deg: f64) -> bool {
             <= deg
 }
 
-/// The index of the sample of `pts` (every 4 ft from its end inward) where its end starts running alongside `other` - within the
-/// doubled tread's distance of it, within `deg` of parallel, for at least the tail's run - or None.
+// The index of the sample of `pts` (every 4 ft from its end inward) where its end starts running alongside `other` - within the
+// doubled tread's distance of it, within `deg` of parallel, for at least the tail's run - or None.
 #[must_use]
 pub fn along_tail(pts: &[Pt], other: &[Pt], deg: f64) -> Option<usize> {
     let mut samples: Vec<Pt> = Vec::new();
@@ -340,7 +340,7 @@ pub fn along_tail(pts: &[Pt], other: &[Pt], deg: f64) -> Option<usize> {
     (length(&samples[k..]) >= ALONG.1).then_some(k)
 }
 
-/// Does either end of `p` run on beside `o` at the doubled tail's angle?
+// Does either end of `p` run on beside `o` at the doubled tail's angle?
 #[must_use]
 pub fn tail_doubled(p: &[Pt], o: &[Pt]) -> bool {
     crate::counts::note("seg_test@tail_doubled", 1);
@@ -348,19 +348,19 @@ pub fn tail_doubled(p: &[Pt], o: &[Pt]) -> bool {
     o.len() >= 2 && (along_tail(p, o, ALONG.2).is_some() || along_tail(&rev, o, ALONG.2).is_some())
 }
 
-/// What an end may reach besides the ways: the farmhouses and way targets, the worked ground's edge, the steadings' built
-/// ground.
+// What an end may reach besides the ways: the farmhouses and way targets, the worked ground's edge, the steadings' built
+// ground.
 #[derive(Default)]
 pub struct Destinations {
-    /// The farmhouses' centers and the way targets.
+    // The farmhouses' centers and the way targets.
     pub centers: Vec<Pt>,
-    /// The worked ground's edge, as segments.
+    // The worked ground's edge, as segments.
     pub edge: Vec<(Pt, Pt)>,
-    /// The steadings' built ground.
+    // The steadings' built ground.
     pub steadings: Vec<Vec<Pt>>,
 }
 
-/// Does a lane end reach something worth walking to: another way, a farmhouse, the bund, or the built ground of a steading?
+// Does a lane end reach something worth walking to: another way, a farmhouse, the bund, or the built ground of a steading?
 #[must_use]
 pub fn end_serves(q: Pt, segs: &[(Pt, Pt)], d: &Destinations) -> bool {
     crate::counts::note(
@@ -377,8 +377,8 @@ pub fn end_serves(q: Pt, segs: &[(Pt, Pt)], d: &Destinations) -> bool {
         })
 }
 
-/// (lane, end) for every end of a lane but the track out that reaches nothing other than the way its own far end stands on:
-/// the other ways' segments asked, less those within the touch of the lane's far end and those the lane did not walk toward.
+// (lane, end) for every end of a lane but the track out that reaches nothing other than the way its own far end stands on:
+// the other ways' segments asked, less those within the touch of the lane's far end and those the lane did not walk toward.
 #[must_use]
 pub fn dangling_lane_ends(
     lanes: &[Lane],

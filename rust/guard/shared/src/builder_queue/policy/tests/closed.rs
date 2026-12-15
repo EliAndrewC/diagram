@@ -1,6 +1,6 @@
-//! 470 T153: an open box of a feature its spec's Status closes is reached by no walk - 467 T60 [bugfix] and T61 (`Done 2026-12-04`)
-//! and 464 T179 and T180 (`Done 2026-12-01`) sat unnamed on 2026-12-05 - so [`policy_closed::passed`] names each, the newest feature first,
-//! less those the ranking already names: passed over, held by a tree or on a queue line.
+// 470 T153: an open box of a feature its spec's Status closes is reached by no walk - 467 T60 [bugfix] and T61 (`Done 2026-12-04`)
+// and 464 T179 and T180 (`Done 2026-12-01`) sat unnamed on 2026-12-05 - so [`policy_closed::passed`] names each, the newest feature first,
+// less those the ranking already names: passed over, held by a tree or on a queue line.
 
 use super::*;
 use crate::builder_queue::policy::closed as policy_closed;
@@ -92,8 +92,8 @@ fn commit(clone: &Path) {
     }
 }
 
-/// 477 T330: a closed feature's tasks.md rolled over into `tasks/` parts is read whole at its close, so a box a part held then is
-/// left behind on purpose, and only the box filed in tasks.md after the close is named.
+// 477 T330: a closed feature's tasks.md rolled over into `tasks/` parts is read whole at its close, so a box a part held then is
+// left behind on purpose, and only the box filed in tasks.md after the close is named.
 #[test]
 fn a_box_a_part_held_at_the_close_is_not_named() {
     use crate::speckit::archive::tasks_parts::{END, MARK};
@@ -119,9 +119,9 @@ fn a_box_a_part_held_at_the_close_is_not_named() {
     assert_eq!(names, ["9136 T6"]);
 }
 
-/// 470 T159 (the tier review of lane-222, f287): a box the feature held when its Status closed it is work the close left behind on
-/// purpose - 181 such boxes in 22 closed features on 2026-12-05 (42 in 126, 36 in 405, 18 in 021) - so only a box filed after the
-/// commit that set the closing Status is named; a Status no commit holds names every open box, as no close can be dated.
+// 470 T159 (the tier review of lane-222, f287): a box the feature held when its Status closed it is work the close left behind on
+// purpose - 181 such boxes in 22 closed features on 2026-12-05 (42 in 126, 36 in 405, 18 in 021) - so only a box filed after the
+// commit that set the closing Status is named; a Status no commit holds names every open box, as no close can be dated.
 #[test]
 fn only_a_box_filed_after_the_close_is_named() {
     let (_dir, clone) = world("closed-late", "");

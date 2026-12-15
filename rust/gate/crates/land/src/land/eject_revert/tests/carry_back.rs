@@ -1,6 +1,6 @@
-//! A later hand-in reverted with the failing change and carried back: a lost swap carried again on the tip that stands, lost every
-//! time given up, a carry the carry refuses said and the tree put back, an apply whose end did not verify read as a conflict (split
-//! out of `tests.rs` at the 1,000-line bar, 477 T23).
+// A later hand-in reverted with the failing change and carried back: a lost swap carried again on the tip that stands, lost every
+// time given up, a carry the carry refuses said and the tree put back, an apply whose end did not verify read as a conflict (split
+// out of `tests.rs` at the 1,000-line bar, 477 T23).
 
 use std::rc::Rc;
 
@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::{eject, Back};
 use super::{parent, reverted, seam, unseam, World, NOW, STAGING};
 
-/// The world of a later hand-in reverted with the failing change and carried back clean: the world, the change and the hand-in.
+// The world of a later hand-in reverted with the failing change and carried back clean: the world, the change and the hand-in.
 fn carried_world(tag: &str) -> (Rc<World>, String, String) {
     let w = World::new(tag, &[("docs/notes.md", "The quick brown fox jumps.\n")]);
     let c = w.on_staging(

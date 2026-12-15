@@ -1,7 +1,7 @@
-//! A fix's state read from its tracked rows (486 T16, plan D8): a pending row done where its task is ticked in the tree read, the
-//! first pass's hold carrying a fix pending on a task it ticks and naming one pending elsewhere, and the clone's held homes. The
-//! flow - the hand-in's done row on `staging`, `develop` and main, and the eject that reopens it - is the `lane` crate's flow case
-//! `flow/tests/fix.rs`.
+// A fix's state read from its tracked rows (486 T16, plan D8): a pending row done where its task is ticked in the tree read, the
+// first pass's hold carrying a fix pending on a task it ticks and naming one pending elsewhere, and the clone's held homes. The
+// flow - the hand-in's done row on `staging`, `develop` and main, and the eject that reopens it - is the `lane` crate's flow case
+// `flow/tests/fix.rs`.
 
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ use super::super::super::tests::{dir, put};
 use super::super::{fix_hold, open_fixes};
 use super::{fix_hold_landing, held_homes, of, pending, pending_in, task_of, waiting, Ticked};
 
-/// `t` of 200-a, as a landing of it ticks them.
+// `t` of 200-a, as a landing of it ticks them.
 fn mine(t: &[&str]) -> Vec<Ticked> {
     of(
         Path::new("specs/200-a"),
@@ -19,8 +19,8 @@ fn mine(t: &[&str]) -> Vec<Ticked> {
     )
 }
 
-/// A clone with open fixes `t1` and `t2` in 200-a, its log's last line unterminated, and feature 477-z's tasks: T175 open, T187
-/// ticked and archived.
+// A clone with open fixes `t1` and `t2` in 200-a, its log's last line unterminated, and feature 477-z's tasks: T175 open, T187
+// ticked and archived.
 fn clone(tag: &str) -> l7r_shared::tempdir::Held<PathBuf> {
     let root = dir(tag);
     std::fs::create_dir_all(root.join(".git")).unwrap();
@@ -38,19 +38,19 @@ fn clone(tag: &str) -> l7r_shared::tempdir::Held<PathBuf> {
     root
 }
 
-/// A pending row of `trigger` on `task` (`<feature> <task>`), as `make arbiter-fix-done LANDING=` writes it (486 T11).
+// A pending row of `trigger` on `task` (`<feature> <task>`), as `make arbiter-fix-done LANDING=` writes it (486 T11).
 fn pending_row(trigger: &str, task: &str) -> Value {
     json!({"fix_of": trigger, "status": "pending", "note": format!("{trigger} built"), "test": "tests/t.sh", "task": task, "utc": "now"})
 }
 
-/// `row` appended to 200-a's log.
+// `row` appended to 200-a's log.
 fn append(root: &Path, row: &Value) {
     let path = root.join("specs/200-a/arbiter.jsonl");
     let text = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, format!("{text}\n{row}")).unwrap();
 }
 
-/// A fix's rows read: the last pending row of each fix still open, a done row closing its fix, a line not JSON skipped.
+// A fix's rows read: the last pending row of each fix still open, a done row closing its fix, a line not JSON skipped.
 #[test]
 fn the_pending_rows_are_the_last_of_each_fix_still_open() {
     let rows = [
@@ -68,8 +68,8 @@ fn the_pending_rows_are_the_last_of_each_fix_still_open() {
     assert!(pending(Path::new("/nonexistent/specs/200-a")).is_empty());
 }
 
-/// A row's task read in a tree: by its feature's number, or its directory's whole name; none where the tree holds no single
-/// directory of it, or the row names no task.
+// A row's task read in a tree: by its feature's number, or its directory's whole name; none where the tree holds no single
+// directory of it, or the row names no task.
 #[test]
 fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
     let root = clone("landing-task-of");
@@ -83,9 +83,9 @@ fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
     assert_eq!(task_of(&json!({}), &root), None);
 }
 
-/// RED FIRST (486 T16, plan D8): a fix PENDING on a task ticked in the tree read is done there - the hand-in that ticked the task
-/// carries the fix (486 T05) - so neither the open fixes nor the closing check's hold name it; one pending on a task still open is
-/// open. On T11's code the pending row was no state at all: the fix read open until a landing settled the git directory's entry.
+// RED FIRST (486 T16, plan D8): a fix PENDING on a task ticked in the tree read is done there - the hand-in that ticked the task
+// carries the fix (486 T05) - so neither the open fixes nor the closing check's hold name it; one pending on a task still open is
+// open. On T11's code the pending row was no state at all: the fix read open until a landing settled the git directory's entry.
 #[test]
 fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let root = clone("landing-ticked");
@@ -115,10 +115,10 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     assert_eq!(open_fixes(&loose).len(), 1);
 }
 
-/// 477 T196 (lane-327, 2026-12-08: 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187): a fix
-/// open here and pending on a task the tick does not carry is named with that task, and [`waiting`] returns its row; where every
-/// fix the hold names is so, the hold tells no one to make it. One pending on a task the tick carries, of any feature (468 T167),
-/// is carried and named by neither.
+// 477 T196 (lane-327, 2026-12-08: 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187): a fix
+// open here and pending on a task the tick does not carry is named with that task, and [`waiting`] returns its row; where every
+// fix the hold names is so, the hold tells no one to make it. One pending on a task the tick carries, of any feature (468 T167),
+// is carried and named by neither.
 #[test]
 fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is_asked_made() {
     let root = clone("landing-waiting");
@@ -148,8 +148,8 @@ fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is
     assert!(waiting(&a, &root, &with).is_empty());
 }
 
-/// 477 T254: the clone's feature directories a pool tree lacks (one `make file-staged` held back) are its held homes; the clone
-/// itself has none.
+// 477 T254: the clone's feature directories a pool tree lacks (one `make file-staged` held back) are its held homes; the clone
+// itself has none.
 #[test]
 fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
     let root = clone("landing-held-home");

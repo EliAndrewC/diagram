@@ -1,4 +1,4 @@
-//! A round's findings and how each stands to the rounds before it (from `arbiter_bundle.py`, feature 375): NEW, REPEATED (an earlier round raised it) or REVERSING (its EDIT undoes an earlier round's), what the arbiter's bundle and a record check's earlier rounds (feature 393) both mark.
+// A round's findings and how each stands to the rounds before it (from `arbiter_bundle.py`, feature 375): NEW, REPEATED (an earlier round raised it) or REVERSING (its EDIT undoes an earlier round's), what the arbiter's bundle and a record check's earlier rounds (feature 393) both mark.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -45,7 +45,7 @@ const STOP: [&str; 26] = [
     "this", "that", "with", "as", "by", "for", "from", "be", "at", "not", "no",
 ];
 
-/// `" ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower()).split())`.
+// `" ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower()).split())`.
 #[must_use]
 pub fn words(text: &str) -> String {
     let lowered: String = text
@@ -66,7 +66,7 @@ pub fn words(text: &str) -> String {
         .join(" ")
 }
 
-/// A reply's findings, each WHOLE - its first line with its continuation lines and sub-bullets (`findings_of`).
+// A reply's findings, each WHOLE - its first line with its continuation lines and sub-bullets (`findings_of`).
 pub fn findings_of(reply_text: &str) -> Vec<String> {
     let lines = py_lines(reply_text);
     let numbered = lines.iter().any(|ln| hit(&NUMBERED_START, ln));
@@ -121,7 +121,7 @@ fn overlap(a: &HashSet<String>, b: &HashSet<String>) -> f64 {
     a.intersection(b).count() as f64 / a.union(b).count().max(1) as f64
 }
 
-/// Whether finding `f` re-raises an earlier one (`_repeats`).
+// Whether finding `f` re-raises an earlier one (`_repeats`).
 fn repeats(f: &str, earlier: &[String]) -> bool {
     let (w, q, pages, codes, mine) = (
         words(f),
@@ -142,7 +142,7 @@ fn repeats(f: &str, earlier: &[String]) -> bool {
     })
 }
 
-/// The words `n` adds to `o` when it keeps every word of `o` in order, else None (`_insertion`).
+// The words `n` adds to `o` when it keeps every word of `o` in order, else None (`_insertion`).
 fn insertion(o: &str, n: &str) -> Option<String> {
     let (wa, wb) = (words(o), words(n));
     let a: Vec<&str> = wa.split(' ').filter(|w| !w.is_empty()).collect();
@@ -173,7 +173,7 @@ fn trigrams(text: &str) -> HashSet<Vec<String>> {
     w.windows(3).map(<[String]>::to_vec).collect()
 }
 
-/// An EDIT that adds back words an earlier EDIT deleted (`_near_reversal`).
+// An EDIT that adds back words an earlier EDIT deleted (`_near_reversal`).
 fn near_reversal(o: &str, n: &str, earlier: &[(String, String)]) -> bool {
     if let Some(inserted) = insertion(o, n) {
         let tail = trigrams(&inserted);
@@ -190,7 +190,7 @@ fn near_reversal(o: &str, n: &str, earlier: &[(String, String)]) -> bool {
     })
 }
 
-/// Each round's findings, `(mark, finding)` (`mark_rounds`); `others` are other checks' EDITs on the subject.
+// Each round's findings, `(mark, finding)` (`mark_rounds`); `others` are other checks' EDITs on the subject.
 pub fn mark_rounds(replies: &[String], others: &[(String, String)]) -> Vec<Vec<(String, String)>> {
     let mut seen: Vec<String> = Vec::new();
     let mut edits: Vec<(String, String)> = others.to_vec();
@@ -245,15 +245,15 @@ pub fn mark_rounds(replies: &[String], others: &[(String, String)]) -> Vec<Vec<(
     out
 }
 
-/// Where a background agent's transcript lives, by its id.
+// Where a background agent's transcript lives, by its id.
 #[must_use]
 pub fn transcripts() -> PathBuf {
     crate::measure::home().join(".claude").join("projects")
 }
 
-/// Where [`reply_of`] and `research_held` read the transcripts: [`transcripts`]; in this crate's test build the empty path, which holds
-/// nothing, so no test reads the machine's (451 T312, as the arbiter crate's `transcripts_base`, 451 T309) - a test that wants one names
-/// its base to [`reply_in`] or `research_held_in`.
+// Where [`reply_of`] and `research_held` read the transcripts: [`transcripts`]; in this crate's test build the empty path, which holds
+// nothing, so no test reads the machine's (451 T312, as the arbiter crate's `transcripts_base`, 451 T309) - a test that wants one names
+// its base to [`reply_in`] or `research_held_in`.
 #[must_use]
 pub fn transcripts_base() -> PathBuf {
     #[cfg(test)]
@@ -262,7 +262,7 @@ pub fn transcripts_base() -> PathBuf {
     transcripts()
 }
 
-/// `sorted(TRANSCRIPTS.glob("*/*/subagents/agent-<aid>.jsonl"))`'s first, a wave agent's `*/*/subagents/workflows/*/agent-<aid>.jsonl` among them.
+// `sorted(TRANSCRIPTS.glob("*/*/subagents/agent-<aid>.jsonl"))`'s first, a wave agent's `*/*/subagents/workflows/*/agent-<aid>.jsonl` among them.
 #[must_use]
 pub fn transcript_of(base: &Path, aid: &str) -> Option<PathBuf> {
     let name = format!("agent-{aid}.jsonl");
@@ -286,16 +286,16 @@ pub fn transcript_of(base: &Path, aid: &str) -> Option<PathBuf> {
     found.into_iter().next()
 }
 
-/// A round's reply: the agent's own, read from its transcript while it lives, else the copy the hook kept.
-///
-/// The transcript comes first because the kept copy can be wrong: before 449 T349 a wave agent's kept reply was the request blob before its
-/// `StructuredOutput` call (334 of 341 kept wave replies), so the next round's earlier-round file held a truncated manifest, not round 1's reply.
+// A round's reply: the agent's own, read from its transcript while it lives, else the copy the hook kept.
+//
+// The transcript comes first because the kept copy can be wrong: before 449 T349 a wave agent's kept reply was the request blob before its
+// `StructuredOutput` call (334 of 341 kept wave replies), so the next round's earlier-round file held a truncated manifest, not round 1's reply.
 #[must_use]
 pub fn reply_of(v: &Value) -> String {
     reply_in(v, &transcripts_base())
 }
 
-/// [`reply_of`], the transcripts under `base`.
+// [`reply_of`], the transcripts under `base`.
 pub fn reply_in(v: &Value, base: &Path) -> String {
     let aid = match v.get("aid") {
         Some(Value::String(s)) => s.clone(),
@@ -323,9 +323,9 @@ pub fn reply_in(v: &Value, base: &Path) -> String {
 static LINKED: LazyLock<Regex> = LazyLock::new(|| pyre(r"research/questions/[^\s,;]+?\.html"));
 static KEYED_LINE: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?m)^(?:Entry|Drawing):(.*)$"));
 
-/// The files a subject's checks read: a question's pages, or a pop-up's file with the pages its Entry: and Drawing: name; then each
-/// page a split's pointer on them reaches (`modals::followed`, the pop-ups' readers' own), a question's with that page's notes and
-/// originals, as its own are read (451 T196: a later round's change section pairs an edit there too).
+// The files a subject's checks read: a question's pages, or a pop-up's file with the pages its Entry: and Drawing: name; then each
+// page a split's pointer on them reaches (`modals::followed`, the pop-ups' readers' own), a question's with that page's notes and
+// originals, as its own are read (451 T196: a later round's change section pairs an edit there too).
 #[must_use]
 pub fn subject_files(root: &Path, subject: &str) -> Vec<String> {
     let own = own_files(root, subject);
@@ -347,7 +347,7 @@ pub fn subject_files(root: &Path, subject: &str) -> Vec<String> {
     out
 }
 
-/// A subject's own files, before the pointers are followed.
+// A subject's own files, before the pointers are followed.
 fn own_files(root: &Path, subject: &str) -> Vec<String> {
     if let Some(q) = subject.strip_prefix("q:") {
         let dir = root.join("research").join("questions");
@@ -378,7 +378,7 @@ fn own_files(root: &Path, subject: &str) -> Vec<String> {
     Vec::new()
 }
 
-/// The last answered round's EDIT blocks, each marked applied or not against the files as they stand (`last_edits`).
+// The last answered round's EDIT blocks, each marked applied or not against the files as they stand (`last_edits`).
 #[must_use]
 pub fn last_edits(root: &Path, reply_text: &str, files: &[String]) -> Vec<String> {
     let text = files

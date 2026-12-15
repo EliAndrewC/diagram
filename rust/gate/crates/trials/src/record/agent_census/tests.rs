@@ -1,4 +1,4 @@
-//! The census, on scratch transcripts.
+// The census, on scratch transcripts.
 
 use std::path::Path;
 
@@ -20,7 +20,7 @@ fn turn(id: &str, model: &str, n: i64) -> String {
     json!({"type": "assistant", "timestamp": "2026-09-10T00:00:00Z", "message": {"id": id, "model": model, "usage": {"input_tokens": n, "cache_read_input_tokens": 1000, "output_tokens": n, "output_tokens_details": {"thinking_tokens": 2}}}}).to_string()
 }
 
-/// A projects directory: one check run, two ad-hoc ones, a run outside the repository and one that never answered.
+// A projects directory: one check run, two ad-hoc ones, a run outside the repository and one that never answered.
 fn projects(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     let run = "-diagram-x/s1/subagents";

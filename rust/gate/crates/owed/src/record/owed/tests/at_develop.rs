@@ -1,6 +1,6 @@
-//! A unit answered only at `develop`'s content (477 T127): lane-280's record gate refused source-reader:0359#oishi-...-2 at attempts
-//! 3-5 while its answer stood at the coordinator's originals page 86d8ba3371 and the batch held 8911e1e6df, the refusal never saying
-//! so. `--unanswered` now opens with the words the lane reads and the files that differ, and marks the unit.
+// A unit answered only at `develop`'s content (477 T127): lane-280's record gate refused source-reader:0359#oishi-...-2 at attempts
+// 3-5 while its answer stood at the coordinator's originals page 86d8ba3371 and the batch held 8911e1e6df, the refusal never saying
+// so. `--unanswered` now opens with the words the lane reads and the files that differ, and marks the unit.
 
 use l7r_gate_core::record::units::AT_DEVELOP;
 
@@ -9,13 +9,13 @@ use crate::record::testkit::NOTES;
 
 const DEVELOP: &str = "refs/heads/develop";
 
-/// The note `k` with the link `href`: the quote-check unit on it owed against the base's.
+// The note `k` with the link `href`: the quote-check unit on it owed against the base's.
 fn note(href: &str) -> String {
     format!("<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"{href}\"><code>key-a</code></a></li>\n<li data-note=\"t\">\"the hedge\" \u{300c}\u{57a3}\u{6839}\u{300d} (translated)<span class=\"orig\" data-orig=\"o1\"></span></li>\n<li data-note=\"z\">no publicly readable source</li>\n</ol>\n")
 }
 
-/// The record with HEAD holding the note at `e.org/b` (the batch's older content) and `develop` one commit on, at `e.org/c`; the
-/// base's commit.
+// The record with HEAD holding the note at `e.org/b` (the batch's older content) and `develop` one commit on, at `e.org/c`; the
+// base's commit.
 fn frozen_before(tag: &str) -> (crate::checks::TempDir, String) {
     let root = record(tag);
     let base = git(&root, &["rev-parse", "HEAD"]);

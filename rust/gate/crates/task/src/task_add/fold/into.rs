@@ -1,20 +1,20 @@
-//! `FOLD_INTO=T<n>` (477 T26; the GM 2026-12-06: fold small fixes that share a crate or file group into one task, up to a brief's
-//! three jobs): a small finding written as one note under open T<n>'s box - `l7r_gate_plan::plan::folded`'s line, after the box's
-//! own lines - in place of a box of its own: no id taken, no plan section, no `queue.txt` entry. `make plan-section T=T<n>` prints it
-//! beside T<n>'s section, so T<n>'s builder builds it; the carry stops rather than drop it with a box the other side removed.
-//!
-//! A filing's road, a note's text: under the feature's filing lock (the caller's), its in-flight mark written before the note goes in
-//! (468 T36, `under` naming T<n>, so a hand-in that sets it aside puts it back under that box), `make quick`'s checks over it as over a
-//! box (withdrawn and refused where they newly fail, escape `QUICK_OK`), and its end through the filing's own ([`super::super::ended`]):
-//! a released pool tree's note committed and filed onto `staging` (464 T147).
-//!
-//! A TASK IN FLIGHT IS TOLD, NEVER REFUSED (477 T37): where another pool tree holds T<n>, or its hand-in waits on its landing
-//! ([`flying`]), the note carries the late mark (`folded::LATE`, naming who held it) and the filing says so - that builder read its
-//! plan section before the note was there, so its hand-in may miss it, and T<n>'s tick keeps the note open as a box of its own
-//! (`tick/late.rs`) rather than archive it unbuilt.
-//!
-//! REFUSED, NOTHING WRITTEN, ONLY where T<n> is no open box of the feature (the task line), or where the words cannot be a note: a
-//! `FOLD_INTO`= that is no task id, or one given beside `SECTION=` or `RESEARCH=physical`, which a note has no place for.
+// `FOLD_INTO=T<n>` (477 T26; the GM 2026-12-06: fold small fixes that share a crate or file group into one task, up to a brief's
+// three jobs): a small finding written as one note under open T<n>'s box - `l7r_gate_plan::plan::folded`'s line, after the box's
+// own lines - in place of a box of its own: no id taken, no plan section, no `queue.txt` entry. `make plan-section T=T<n>` prints it
+// beside T<n>'s section, so T<n>'s builder builds it; the carry stops rather than drop it with a box the other side removed.
+//
+// A filing's road, a note's text: under the feature's filing lock (the caller's), its in-flight mark written before the note goes in
+// (468 T36, `under` naming T<n>, so a hand-in that sets it aside puts it back under that box), `make quick`'s checks over it as over a
+// box (withdrawn and refused where they newly fail, escape `QUICK_OK`), and its end through the filing's own ([`super::super::ended`]):
+// a released pool tree's note committed and filed onto `staging` (464 T147).
+//
+// A TASK IN FLIGHT IS TOLD, NEVER REFUSED (477 T37): where another pool tree holds T<n>, or its hand-in waits on its landing
+// ([`flying`]), the note carries the late mark (`folded::LATE`, naming who held it) and the filing says so - that builder read its
+// plan section before the note was there, so its hand-in may miss it, and T<n>'s tick keeps the note open as a box of its own
+// (`tick/late.rs`) rather than archive it unbuilt.
+//
+// REFUSED, NOTHING WRITTEN, ONLY where T<n> is no open box of the feature (the task line), or where the words cannot be a note: a
+// `FOLD_INTO`= that is no task id, or one given beside `SECTION=` or `RESEARCH=physical`, which a note has no place for.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -38,7 +38,7 @@ fn refused(why: &str) -> Reply {
     )
 }
 
-/// `FOLD_INTO=`'s task, none where it is not given; refused where it is no task id or comes with words a note has no place for.
+// `FOLD_INTO=`'s task, none where it is not given; refused where it is no task id or comes with words a note has no place for.
 pub(in crate::task_add) fn asked(
     env: Env,
     section: &str,
@@ -61,7 +61,7 @@ pub(in crate::task_add) fn asked(
     Ok(Some(into))
 }
 
-/// One note under `into`'s box in the tasks.md at `path`: where it went, none where `into` has no open box.
+// One note under `into`'s box in the tasks.md at `path`: where it went, none where `into` has no open box.
 struct Note<'a> {
     root: &'a Path,
     d: &'a Path,
@@ -70,7 +70,7 @@ struct Note<'a> {
 }
 
 impl Note<'_> {
-    /// The note put under the box in the file as it is now, the tree's lock held and the in-flight mark written first.
+    // The note put under the box in the file as it is now, the tree's lock held and the in-flight mark written first.
     fn put_in(&self) -> Result<Option<Insert>, String> {
         let _tree = in_flight::hold(self.root)?;
         // the file holding the box: tasks.md or a rolled-over part (477 T330)
@@ -87,7 +87,7 @@ impl Note<'_> {
         Ok(Some(put))
     }
 
-    /// The note taken out of the file as it is now, whatever else was written meanwhile.
+    // The note taken out of the file as it is now, whatever else was written meanwhile.
     fn take_out(&self, put: &Insert) -> Result<(), String> {
         let _tree = in_flight::hold(self.root)?;
         let path = l7r_shared::speckit::archive::tasks_parts::holding(self.d, self.into);
@@ -96,8 +96,8 @@ impl Note<'_> {
         write_file(&path, left.as_bytes())
     }
 
-    /// Quick's checks over the note, as `checked` runs them over a box: kept when green or red as before; else withdrawn and
-    /// refused, unless `QUICK_OK` gives a reason.
+    // Quick's checks over the note, as `checked` runs them over a box: kept when green or red as before; else withdrawn and
+    // refused, unless `QUICK_OK` gives a reason.
     fn checked(
         &self,
         put: &Insert,
@@ -146,9 +146,9 @@ impl Note<'_> {
     }
 }
 
-/// WHO HAS `into` IN FLIGHT (477 T37): a pool tree other than `root` that holds it, else a hand-in of it (its done ref or task
-/// branch) still waiting on its landing - the words a late note's mark carries; none where neither. Its builder took its tree, and read
-/// its plan section, before this note was there, so its hand-in may not hold it.
+// WHO HAS `into` IN FLIGHT (477 T37): a pool tree other than `root` that holds it, else a hand-in of it (its done ref or task
+// branch) still waiting on its landing - the words a late note's mark carries; none where neither. Its builder took its tree, and read
+// its plan section, before this note was there, so its hand-in may not hold it.
 fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let key = crate::builder_tree::feature_key(&name);
@@ -173,8 +173,8 @@ fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
     Some(format!("{into}'s hand-in {short} waited on its landing"))
 }
 
-/// The finding `title` folded under open `into`'s box of the feature at `d` (`at`: the tree, that directory and the feature as
-/// named), the filing lock held by the caller; `released` the tree's state at the start, as a filing's.
+// The finding `title` folded under open `into`'s box of the feature at `d` (`at`: the tree, that directory and the feature as
+// named), the filing lock held by the caller; `released` the tree's state at the start, as a filing's.
 pub(in crate::task_add) fn file(
     at: (&Path, &Path, &str),
     into: &str,

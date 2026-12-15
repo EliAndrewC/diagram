@@ -1,16 +1,16 @@
-//! An http(s) URL as Playwright's request client read it (feature 449 T146): parsed and serialized by the WHATWG URL rules Node's
-//! `new URL()` follows - the scheme and host lowercased, a default port dropped, an empty path made `/`, dot segments resolved, and
-//! the characters each part may not hold percent-encoded - because that form is what the request sent and what `response.url`
-//! reported, and `archive.py` wrote that report into a capture's record and its manifest row (`final_url`). Observed 2026-11-16 on
-//! Playwright 1.62: `http://WWW.Site-A.test:80/a/../p` became `http://www.site-a.test/p`, a space in the path `%20`, `|` kept and
-//! `^` encoded in a path, `'` encoded in a query, a fragment kept (method: the T146 differential's `url_probe.py`).
-//!
-//! Only what a citation can hold is handled: no IPv4 renumbering, no IPv6 zone, a host's non-ASCII labels lowercased and punycoded
-//! without UTS 46's full mapping.
+// An http(s) URL as Playwright's request client read it (feature 449 T146): parsed and serialized by the WHATWG URL rules Node's
+// `new URL()` follows - the scheme and host lowercased, a default port dropped, an empty path made `/`, dot segments resolved, and
+// the characters each part may not hold percent-encoded - because that form is what the request sent and what `response.url`
+// reported, and `archive.py` wrote that report into a capture's record and its manifest row (`final_url`). Observed 2026-11-16 on
+// Playwright 1.62: `http://WWW.Site-A.test:80/a/../p` became `http://www.site-a.test/p`, a space in the path `%20`, `|` kept and
+// `^` encoded in a path, `'` encoded in a query, a fragment kept (method: the T146 differential's `url_probe.py`).
+//
+// Only what a citation can hold is handled: no IPv4 renumbering, no IPv6 zone, a host's non-ASCII labels lowercased and punycoded
+// without UTS 46's full mapping.
 
 use std::fmt::Write as _;
 
-/// The C0 controls and space, and what WHATWG adds for each part.
+// The C0 controls and space, and what WHATWG adds for each part.
 fn encode_set(part: Part, b: u8) -> bool {
     if b <= 0x20 || b >= 0x7F {
         return true;
@@ -65,8 +65,8 @@ fn encode(text: &str, part: Part) -> String {
     out
 }
 
-/// RFC 3492's punycode of one label (the `xn--` prefix added by the caller), in its own words: `code` the code point being placed
-/// (RFC's `n`), `placed` how many are placed (`h`), `delta` and `bias` its state.
+// RFC 3492's punycode of one label (the `xn--` prefix added by the caller), in its own words: `code` the code point being placed
+// (RFC's `n`), `placed` how many are placed (`h`), `delta` and `bias` its state.
 fn punycode(label: &str) -> String {
     const BASE: u32 = 36;
     // RFC 3492's digits: 0-25 are a-z, 26-35 are 0-9
@@ -129,7 +129,7 @@ fn punycode(label: &str) -> String {
     out
 }
 
-/// RFC 3492 section 6.1's bias adaptation.
+// RFC 3492 section 6.1's bias adaptation.
 fn adapt(delta: u32, points: u32, first: bool) -> u32 {
     let mut d = if first { delta / 700 } else { delta / 2 };
     d += d / points;
@@ -155,7 +155,7 @@ fn host_of(raw: &str) -> String {
         .join(".")
 }
 
-/// Dot segments resolved, as WHATWG's path state does (`.` and `%2e` alike).
+// Dot segments resolved, as WHATWG's path state does (`.` and `%2e` alike).
 fn resolve_path(path: &str) -> String {
     let mut out: Vec<&str> = Vec::new();
     let segments: Vec<&str> = path.split('/').skip(1).collect();
@@ -180,22 +180,22 @@ fn resolve_path(path: &str) -> String {
     format!("/{}", out.join("/"))
 }
 
-/// A URL in its parts, serialized.
+// A URL in its parts, serialized.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Url {
     pub scheme: String,
     pub host: String,
     pub port: Option<u16>,
-    /// `scheme://[user@]host[:port]path[?query]`, the form a request sends (no fragment).
+    // `scheme://[user@]host[:port]path[?query]`, the form a request sends (no fragment).
     pub target: String,
-    /// The whole serialization, the fragment included: what `response.url` reported where no redirect happened.
+    // The whole serialization, the fragment included: what `response.url` reported where no redirect happened.
     pub href: String,
 }
 
-/// `new URL(text)` for an http(s) URL.
-///
-/// # Errors
-/// Playwright's words for a URL it would not request: another scheme, or no host.
+// `new URL(text)` for an http(s) URL.
+//
+// # Errors
+// Playwright's words for a URL it would not request: another scheme, or no host.
 pub fn parse(text: &str) -> Result<Url, String> {
     let trimmed: String = text
         .trim_matches(|c: char| c <= ' ')

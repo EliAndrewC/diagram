@@ -1,14 +1,14 @@
-//! An escape taken outside a hook, read and recorded the way the guards record theirs (feature 274). Ported whole from
-//! `scripts/pages/escape_log.py` by feature 449 T137 (`ask:449-phase3-remainder`): the page-session runner asks [`escape`] in process,
-//! and so does `l7r-gate record reserve` (`make reserve`'s key cap, feature 449 T145). Its command form, `l7r-gate escape take`, left
-//! with `reserve-prefix.py`'s own reservation (T145: that file is a forwarder to `record reserve` now).
-//!
-//! WHY. The write cap on a page session (`WRITE_CAP_OK`, the runner) and the key cap on `make reserve` (`KEY_CAP_OK`) are refused outside
-//! a hook, and the guard doctrine asks that every escape state a reason of two words or more and be counted by `make audit`. So the
-//! reason is held to the floor every hook uses (the guard's `shared::escape::enough`, which `l7r-gate escape reason-ok` serves the shell),
-//! and the entry is written in `~/.claude/guard-log/`'s own format, one file per entry, renamed into place by the guard's one writer of
-//! that file (`shared::log::place`). The entry's text is Python's `json.dumps(entry, indent=2)`, every non-ASCII character escaped, as
-//! the Python wrote it and `make audit` reads it.
+// An escape taken outside a hook, read and recorded the way the guards record theirs (feature 274). Ported whole from
+// `scripts/pages/escape_log.py` by feature 449 T137 (`ask:449-phase3-remainder`): the page-session runner asks [`escape`] in process,
+// and so does `l7r-gate record reserve` (`make reserve`'s key cap, feature 449 T145). Its command form, `l7r-gate escape take`, left
+// with `reserve-prefix.py`'s own reservation (T145: that file is a forwarder to `record reserve` now).
+//
+// WHY. The write cap on a page session (`WRITE_CAP_OK`, the runner) and the key cap on `make reserve` (`KEY_CAP_OK`) are refused outside
+// a hook, and the guard doctrine asks that every escape state a reason of two words or more and be counted by `make audit`. So the
+// reason is held to the floor every hook uses (the guard's `shared::escape::enough`, which `l7r-gate escape reason-ok` serves the shell),
+// and the entry is written in `~/.claude/guard-log/`'s own format, one file per entry, renamed into place by the guard's one writer of
+// that file (`shared::log::place`). The entry's text is Python's `json.dumps(entry, indent=2)`, every non-ASCII character escaped, as
+// the Python wrote it and `make audit` reads it.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -19,18 +19,18 @@ use l7r_shared::py_text::strip;
 use l7r_shared::pyjson::dumps;
 use serde_json::{json, Value};
 
-/// What the process reads of its environment for one escape, handed in so a test runs without touching the process's own.
+// What the process reads of its environment for one escape, handed in so a test runs without touching the process's own.
 pub struct Env<'a> {
-    /// A variable of the environment (`os.environ.get`).
+    // A variable of the environment (`os.environ.get`).
     pub var: &'a dyn Fn(&str) -> Option<String>,
-    /// The working directory (`Path.cwd()`), whose name is the entry's `session_name`.
+    // The working directory (`Path.cwd()`), whose name is the entry's `session_name`.
     pub cwd: PathBuf,
-    /// The caller's command line, as `" ".join(sys.argv)` gave it.
+    // The caller's command line, as `" ".join(sys.argv)` gave it.
     pub command: String,
 }
 
 impl Env<'_> {
-    /// The process's own: its environment, its working directory and its command line.
+    // The process's own: its environment, its working directory and its command line.
     #[must_use]
     pub fn of_process() -> Env<'static> {
         Env {
@@ -41,19 +41,19 @@ impl Env<'_> {
     }
 }
 
-/// The refusal when `token` is set with too little to audit.
+// The refusal when `token` is set with too little to audit.
 fn no_reason(token: &str) -> String {
     format!(
         "{token} needs a REASON, not just a value - two words and eight characters; say why this case is legitimate"
     )
 }
 
-/// True when `token` is set in the environment with a reason, having logged it; false when it is not set.
-///
-/// # Errors
-///
-/// The refusal when it is set with too little to audit: the missing thing is the session's reasoning, which no tool can supply, so that
-/// is a refusal rather than a pass (the doctrine the guards' `escape_or_refuse` states). The refusal is logged first.
+// True when `token` is set in the environment with a reason, having logged it; false when it is not set.
+//
+// # Errors
+//
+// The refusal when it is set with too little to audit: the missing thing is the session's reasoning, which no tool can supply, so that
+// is a refusal rather than a pass (the doctrine the guards' `escape_or_refuse` states). The refusal is logged first.
 pub fn escape(
     token: &str,
     guard: &str,
@@ -81,8 +81,8 @@ pub fn escape(
     Ok(true)
 }
 
-/// The log's directory: `GUARD_LOG_DIR` unless unset or empty, else `~/.claude/guard-log` (the Python's `or`, which an empty value fell
-/// through).
+// The log's directory: `GUARD_LOG_DIR` unless unset or empty, else `~/.claude/guard-log` (the Python's `or`, which an empty value fell
+// through).
 fn log_dir(env: &Env) -> PathBuf {
     match (env.var)("GUARD_LOG_DIR").filter(|d| !d.is_empty()) {
         Some(d) => PathBuf::from(d),
@@ -90,7 +90,7 @@ fn log_dir(env: &Env) -> PathBuf {
     }
 }
 
-/// One guard-log entry; never fails - a failed log must not take the caller down with it.
+// One guard-log entry; never fails - a failed log must not take the caller down with it.
 pub fn log(guard: &str, event: &str, detail: &str, rule: &str, context: Option<&Value>, env: &Env) {
     log_at(guard, event, detail, rule, context, env, SystemTime::now());
 }

@@ -1,29 +1,29 @@
-//! A plan review record's merge (feature 451 T256): git's merge driver for `specs/*/plan-review.json`, so two worktrees' tasks carried
-//! into one clone keep both sides' verdicts with no hand merge. Every carry-over in the parallel trials (2026-11-25) conflicted there.
-//! `.gitattributes` names the driver; `scripts/sync-with-main.sh` defines it in the clone's git config (a driver is local config).
-//!
-//! The merge is three-way against the base (451 T256-D2): the top level and the `blocks` and `tasks` maps key by key, each entry WHOLE,
-//! never field by field - one side's digest beside the other's verdict could read CLEAR on a text nobody cleared. Both sides changing one
-//! key: the later `reviewed` day wins, a tie the incoming side's; each entry carries its digest, so a wrong pick only owes a review again.
-//! BUT FIRST THE TEXT THERE (451 T495): where the merged plan.md is known - `make carry` merges it before the record - an entry whose
-//! digest that plan holds for its key wins over one whose digest it does not, since the text a reviewer judged is the text there.
-//! WHY: T310's carry (cec429b447) replaced the clone's CLEAR on T475's filled Approach with the pool tree's same-day verdict on its
-//! unfilled stub, the tie going to the incoming side, and the orphaned block then refused a landing's ticks (451 T487). git's own
-//! driver (`merge-record %O %A %B`) is given no merged plan - mid-merge the work tree holds ours' (probed 2026-11-27, git 2.53) - so
-//! there the day rule stands; the carry runs its pick with that driver failing, so the record reaches the in-process merge.
-//! THE CARRIED COMMIT'S OWN ENTRIES ALONE ARE ITS SIDE'S (461 T147): where the carry also knows the plan.md of the carried commit and
-//! of its parent, and the tasks it was handed in for ([`Carried`]), a `blocks` or `tasks` key that is not the commit's own takes the
-//! clone's side whole - its entry, or its having none (an entry the clone lacks is kept only where the merged plan holds its digest:
-//! a verdict on the text there). Its own ([`Own`]): its tasks' sections and headings, and every block and section whose text its plan
-//! changed against its parent's - a stub it filled, filed or removed, a decision it amended. WHY: a plan review in a pool tree writes
-//! an entry for every block it read, other tasks' unfilled stubs among them, and main meanwhile fills those stubs under new headings,
-//! lands them and archives them. On 2026-11-28 the stub entries of 461 T94 and T107 rode in on T126's hand-in (7d2dff5b3f onto
-//! 9e9c7051ff) and on T101's done commit carried by the lane (8ebe07a70c onto 5a9b463df7, batch 461-16): `### T94 (<why...>)`, which
-//! neither the base nor main held, was kept as the incoming side's addition, and `### T94 Approach (checklist part A)` went to the
-//! incoming side on the same-day tie, the merged plan holding neither digest (T94 archived) - and the first pass refused both as
-//! `(removed)` blocks, stopping the lane. plan.md itself merged right both times (`carry/sections.rs` dropped the stub main archived).
-//! `block_reviews` is an append-only log (T256-D3): ours, then theirs' rows the base and ours lack, each side's order kept (the
-//! review-round guard counts a task's trailing rows).
+// A plan review record's merge (feature 451 T256): git's merge driver for `specs/*/plan-review.json`, so two worktrees' tasks carried
+// into one clone keep both sides' verdicts with no hand merge. Every carry-over in the parallel trials (2026-11-25) conflicted there.
+// `.gitattributes` names the driver; `scripts/sync-with-main.sh` defines it in the clone's git config (a driver is local config).
+//
+// The merge is three-way against the base (451 T256-D2): the top level and the `blocks` and `tasks` maps key by key, each entry WHOLE,
+// never field by field - one side's digest beside the other's verdict could read CLEAR on a text nobody cleared. Both sides changing one
+// key: the later `reviewed` day wins, a tie the incoming side's; each entry carries its digest, so a wrong pick only owes a review again.
+// BUT FIRST THE TEXT THERE (451 T495): where the merged plan.md is known - `make carry` merges it before the record - an entry whose
+// digest that plan holds for its key wins over one whose digest it does not, since the text a reviewer judged is the text there.
+// WHY: T310's carry (cec429b447) replaced the clone's CLEAR on T475's filled Approach with the pool tree's same-day verdict on its
+// unfilled stub, the tie going to the incoming side, and the orphaned block then refused a landing's ticks (451 T487). git's own
+// driver (`merge-record %O %A %B`) is given no merged plan - mid-merge the work tree holds ours' (probed 2026-11-27, git 2.53) - so
+// there the day rule stands; the carry runs its pick with that driver failing, so the record reaches the in-process merge.
+// THE CARRIED COMMIT'S OWN ENTRIES ALONE ARE ITS SIDE'S (461 T147): where the carry also knows the plan.md of the carried commit and
+// of its parent, and the tasks it was handed in for ([`Carried`]), a `blocks` or `tasks` key that is not the commit's own takes the
+// clone's side whole - its entry, or its having none (an entry the clone lacks is kept only where the merged plan holds its digest:
+// a verdict on the text there). Its own ([`Own`]): its tasks' sections and headings, and every block and section whose text its plan
+// changed against its parent's - a stub it filled, filed or removed, a decision it amended. WHY: a plan review in a pool tree writes
+// an entry for every block it read, other tasks' unfilled stubs among them, and main meanwhile fills those stubs under new headings,
+// lands them and archives them. On 2026-11-28 the stub entries of 461 T94 and T107 rode in on T126's hand-in (7d2dff5b3f onto
+// 9e9c7051ff) and on T101's done commit carried by the lane (8ebe07a70c onto 5a9b463df7, batch 461-16): `### T94 (<why...>)`, which
+// neither the base nor main held, was kept as the incoming side's addition, and `### T94 Approach (checklist part A)` went to the
+// incoming side on the same-day tie, the merged plan holding neither digest (T94 archived) - and the first pass refused both as
+// `(removed)` blocks, stopping the lane. plan.md itself merged right both times (`carry/sections.rs` dropped the stub main archived).
+// `block_reviews` is an append-only log (T256-D3): ours, then theirs' rows the base and ours lack, each side's order kept (the
+// review-round guard counts a task's trailing rows).
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -34,15 +34,15 @@ use serde_json::{Map, Value};
 use super::pretty;
 use super::sections::{digests, heading_text};
 
-/// The maps merged key by key; any other value is merged whole.
+// The maps merged key by key; any other value is merged whole.
 const KEYED: [&str; 2] = ["blocks", "tasks"];
 
 fn reviewed(v: &Value) -> &str {
     v.get("reviewed").and_then(Value::as_str).unwrap_or("")
 }
 
-/// The digests the merged plan holds, by the record's map: `blocks` by each block's (`sha256`), `tasks` by each section's
-/// (`section_sha256`).
+// The digests the merged plan holds, by the record's map: `blocks` by each block's (`sha256`), `tasks` by each section's
+// (`section_sha256`).
 #[derive(Default)]
 struct Held {
     blocks: HashMap<String, String>,
@@ -60,7 +60,7 @@ impl Held {
         }
     }
 
-    /// The field an entry of `map` keeps its digest in, and the digest the plan holds for `key`.
+    // The field an entry of `map` keeps its digest in, and the digest the plan holds for `key`.
     fn at(&self, map: &str, key: &str) -> Option<(&'static str, &str)> {
         match map {
             "blocks" => self.blocks.get(key).map(|d| ("sha256", d.as_str())),
@@ -70,8 +70,8 @@ impl Held {
     }
 }
 
-/// What a carry knows beside the record (461 T147): the merged plan.md, the carried commit's and its parent's, and the tasks the
-/// commit was handed in for (`T101`; none where no ref names them).
+// What a carry knows beside the record (461 T147): the merged plan.md, the carried commit's and its parent's, and the tasks the
+// commit was handed in for (`T101`; none where no ref names them).
 pub struct Carried<'a> {
     pub plan: &'a str,
     pub base: &'a str,
@@ -79,7 +79,7 @@ pub struct Carried<'a> {
     pub tasks: &'a [String],
 }
 
-/// The record's keys that are the carried commit's OWN (461 T147), by the record's map.
+// The record's keys that are the carried commit's OWN (461 T147), by the record's map.
 #[derive(Default)]
 struct Own {
     blocks: HashSet<String>,
@@ -87,8 +87,8 @@ struct Own {
 }
 
 impl Own {
-    /// The named tasks, each block their heading leads or their own section holds (never one whose heading only mentions them), and every block and task section whose text the
-    /// commit's plan changed, added or removed against its parent's.
+    // The named tasks, each block their heading leads or their own section holds (never one whose heading only mentions them), and every block and task section whose text the
+    // commit's plan changed, added or removed against its parent's.
     fn of(carried: &Carried) -> Self {
         let (base_blocks, base_tasks) = digests::of(carried.base);
         let (their_blocks, their_tasks) = digests::of(carried.theirs);
@@ -132,8 +132,8 @@ impl Own {
     }
 }
 
-/// A key that is not the carried commit's own (461 T147): the clone's entry or, where it has none, theirs only where the merged
-/// plan holds its digest.
+// A key that is not the carried commit's own (461 T147): the clone's entry or, where it has none, theirs only where the merged
+// plan holds its digest.
 fn theirs_aside(
     ours: Option<&Value>,
     theirs: Option<&Value>,
@@ -144,8 +144,8 @@ fn theirs_aside(
     ours.or(theirs.filter(holds)).cloned()
 }
 
-/// One value merged whole: where the two sides differ and the plan holds one's digest and not the other's, that one; else an
-/// unchanged side takes the other's; both changed, the later `reviewed` wins, a tie theirs.
+// One value merged whole: where the two sides differ and the plan holds one's digest and not the other's, that one; else an
+// unchanged side takes the other's; both changed, the later `reviewed` wins, a tie theirs.
 fn whole(
     base: Option<&Value>,
     ours: Option<&Value>,
@@ -166,9 +166,9 @@ fn whole(
     }
 }
 
-/// Ours, but a base row theirs dropped, then each of theirs' rows that neither the base nor ours holds. WHY the drop (462 T545):
-/// `make archive-split` moves a closed task's rounds out of the record, so a side still holding the base's row unchanged is not a
-/// newer round - kept, it came back from a pre-split tree carried as ours; a map entry already merges so (`whole`).
+// Ours, but a base row theirs dropped, then each of theirs' rows that neither the base nor ours holds. WHY the drop (462 T545):
+// `make archive-split` moves a closed task's rounds out of the record, so a side still holding the base's row unchanged is not a
+// newer round - kept, it came back from a pre-split tree carried as ours; a map entry already merges so (`whole`).
 fn rows(base: Option<&Value>, ours: Option<&Value>, theirs: Option<&Value>) -> Value {
     let list = |v: Option<&Value>| v.and_then(Value::as_array).cloned().unwrap_or_default();
     let (base, theirs_rows) = (list(base), list(theirs));
@@ -219,8 +219,8 @@ fn keyed(
     Some(Value::Object(out))
 }
 
-/// The three records merged, beside the merged plan where it is known - `plan`, or `carried`'s, which also tells the carried
-/// commit's own keys from the rest (461 T147); the error names the side that is not JSON.
+// The three records merged, beside the merged plan where it is known - `plan`, or `carried`'s, which also tells the carried
+// commit's own keys from the rest (461 T147); the error names the side that is not JSON.
 pub(super) fn merge_beside(
     base: &str,
     ours: &str,
@@ -248,15 +248,15 @@ pub(super) fn merge_beside(
     Ok(keyed(Some(&b), Some(&o), Some(&t), None, &held, own.as_ref()).unwrap_or_default())
 }
 
-/// `l7r-gate plan merge-record %O %A %B`: the merge written to `%A`, git's contract; exit 1 leaves `%A` as it was, unmerged; `plan`
-/// is none there. Asked in process by `make carry` (the `land` crate's `carry.rs`, 451 T292) with the merged plan.md's text (451 T495).
+// `l7r-gate plan merge-record %O %A %B`: the merge written to `%A`, git's contract; exit 1 leaves `%A` as it was, unmerged; `plan`
+// is none there. Asked in process by `make carry` (the `land` crate's `carry.rs`, 451 T292) with the merged plan.md's text (451 T495).
 #[must_use]
 pub fn merge_files(base: &Path, ours: &Path, theirs: &Path, plan: Option<&str>) -> crate::Reply {
     merge_carried(base, ours, theirs, plan, None)
 }
 
-/// [`merge_files`] as a carry asks it where it knows the carried commit's plan and its parent's (461 T147): `carried`'s merged plan
-/// stands for `plan`.
+// [`merge_files`] as a carry asks it where it knows the carried commit's plan and its parent's (461 T147): `carried`'s merged plan
+// stands for `plan`.
 #[must_use]
 pub fn merge_carried(
     base: &Path,

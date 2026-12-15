@@ -1,24 +1,24 @@
-//! THE HAND-IN WRITES ITS LEDGER ROWS (486 T09; plan D7, spec US2 scenario 1, FR-008): a task's plan-review row and the rows of the
-//! passes traced to it are written into the tree by its hand-in, before the first pass reads the ledger, and go into its one commit
-//! with the work (step 7's `git add -A`) - the two writes the landing made (`cheap.rs`'s `write_ledger`, since removed), asked of the
-//! tree with the hand-in's feature and tasks as the landing asked them of its own (`--landing <feature dir> --tasks "<ids>"`): its own
-//! tasks' plan reviews, open as they still are before the tick, and every pass traced to its feature that no other open task's landing
-//! owns (451 T231, T305, `reviews`' `ledger_passes/left.rs`). So the landing writes none, and an eject's revert keeps them as the record
-//! (SC-004, `eject_revert.rs`'s `kept`).
-//!
-//! A write that cannot run refuses nothing: its words are said in the reply, and the rows it owed stay owed - the landing's first pass,
-//! which writes none, refuses them as it always did.
+// THE HAND-IN WRITES ITS LEDGER ROWS (486 T09; plan D7, spec US2 scenario 1, FR-008): a task's plan-review row and the rows of the
+// passes traced to it are written into the tree by its hand-in, before the first pass reads the ledger, and go into its one commit
+// with the work (step 7's `git add -A`) - the two writes the landing made (`cheap.rs`'s `write_ledger`, since removed), asked of the
+// tree with the hand-in's feature and tasks as the landing asked them of its own (`--landing <feature dir> --tasks "<ids>"`): its own
+// tasks' plan reviews, open as they still are before the tick, and every pass traced to its feature that no other open task's landing
+// owns (451 T231, T305, `reviews`' `ledger_passes/left.rs`). So the landing writes none, and an eject's revert keeps them as the record
+// (SC-004, `eject_revert.rs`'s `kept`).
+//
+// A write that cannot run refuses nothing: its words are said in the reply, and the rows it owed stay owed - the landing's first pass,
+// which writes none, refuses them as it always did.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-/// THE HAND-IN'S MARK (486 T09, plan D7's cutoff): the trailer a hand-in whose writes both ran puts in its commit's message, so the
-/// landing tells a hand-in that carried its rows from one made before this phase - or by a binary built before T09, as the
-/// coordinator's is until it takes T09 - whose owed rows it files onto `staging` (`rows_filed.rs`).
+// THE HAND-IN'S MARK (486 T09, plan D7's cutoff): the trailer a hand-in whose writes both ran puts in its commit's message, so the
+// landing tells a hand-in that carried its rows from one made before this phase - or by a binary built before T09, as the
+// coordinator's is until it takes T09 - whose owed rows it files onto `staging` (`rows_filed.rs`).
 pub(in crate::land) const MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
 
-/// `message` with [`MARK`] as its last trailer where `wrote` (its writes all ran), else as it stands: on the trailer block where the
-/// message ends in one (`Co-Authored-By: ...`), else in a paragraph of its own.
+// `message` with [`MARK`] as its last trailer where `wrote` (its writes all ran), else as it stands: on the trailer block where the
+// message ends in one (`Co-Authored-By: ...`), else in a paragraph of its own.
 pub(super) fn stamped(message: &str, wrote: bool) -> String {
     if !wrote {
         return message.to_owned();
@@ -33,8 +33,8 @@ pub(super) fn stamped(message: &str, wrote: bool) -> String {
     format!("{body}{}{MARK}\n", if trailer { "\n" } else { "\n\n" })
 }
 
-/// The rows the hand-in of `tasks` under `feature` owes, written into `tree`'s ledger; "" where both writes ran, else one line a
-/// write that failed.
+// The rows the hand-in of `tasks` under `feature` owes, written into `tree`'s ledger; "" where both writes ran, else one line a
+// write that failed.
 pub(super) fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
     let Some(dir) = l7r_gate_task::tick::spec_dir(tree, feature) else {
         return String::new();
@@ -63,7 +63,7 @@ pub(super) fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
     out
 }
 
-/// `l7r-gate reviews ledger-owed <args>` in process, run from `tree` as the landing's `inproc::Real` asks it of its root.
+// `l7r-gate reviews ledger-owed <args>` in process, run from `tree` as the landing's `inproc::Real` asks it of its root.
 fn ask(args: &[String], tree: &Path) -> l7r_gate_core::Reply {
     use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
     let mut env = Env::of_process();

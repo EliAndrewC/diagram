@@ -1,7 +1,7 @@
-//! A footnote that quotes several passages, shown as a list (`record/passages.py`, feature 292; ported by feature 449 T144). The notes a
-//! session writes do not change; the assembly writes `<span class="pass">` per passage inside `<span class="passages">` and keeps every
-//! separator it replaces in a hidden `<span class="sep">`, so the page's text, tags stripped, is exactly what it was. A split is made only
-//! at depth zero and only where the next thing is a passage.
+// A footnote that quotes several passages, shown as a list (`record/passages.py`, feature 292; ported by feature 449 T144). The notes a
+// session writes do not change; the assembly writes `<span class="pass">` per passage inside `<span class="passages">` and keeps every
+// separator it replaces in a hidden `<span class="sep">`, so the page's text, tags stripped, is exactly what it was. A split is made only
+// at depth zero and only where the next thing is a passage.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -19,8 +19,8 @@ static KEY_HEAD: LazyLock<Regex> = LazyLock::new(|| {
 const STARTS: [&str; 4] = ["\u{300c}", "\"", "\u{201c}", "<a href="];
 static NOTE: LazyLock<Regex> = LazyLock::new(|| re(r#"(?s)(<li data-note="[^"]+">)(.*?)(</li>)"#));
 
-/// (index, kind) of each `;`, `/` and `:` at depth zero; a tag, a comment and a collapsed original are each one unit, and an unclosed
-/// one ends the scan.
+// (index, kind) of each `;`, `/` and `:` at depth zero; a tag, a comment and a collapsed original are each one unit, and an unclosed
+// one ends the scan.
 fn depth0_marks(text: &str) -> Vec<(usize, char)> {
     let mut marks = Vec::new();
     let (mut depth, mut in_quote, mut i) = (0_i32, false, 0);
@@ -51,13 +51,13 @@ fn depth0_marks(text: &str) -> Vec<(usize, char)> {
     marks
 }
 
-/// Where a passage starts after the separator at `at`, or None when what follows is not a passage.
+// Where a passage starts after the separator at `at`, or None when what follows is not a passage.
 fn next_is_passage(text: &str, at: usize) -> Option<usize> {
     let j = at + 1 + text[at + 1..].bytes().take_while(|b| *b == b' ').count();
     STARTS.iter().any(|s| text[j..].starts_with(s)).then_some(j)
 }
 
-/// One note's body with its passages as a list, when it quotes more than one; unchanged otherwise.
+// One note's body with its passages as a list, when it quotes more than one; unchanged otherwise.
 #[must_use]
 pub fn bulleted(body: &str) -> String {
     let Some(head) = KEY_HEAD.captures(body).ok().flatten() else {
@@ -107,7 +107,7 @@ pub fn bulleted(body: &str) -> String {
     out
 }
 
-/// Every note of a notes file, each with its passages listed when it has several.
+// Every note of a notes file, each with its passages listed when it has several.
 #[must_use]
 pub fn bulleted_notes(notes_html: &str) -> String {
     NOTE.replace_all(notes_html, |m: &Captures| {

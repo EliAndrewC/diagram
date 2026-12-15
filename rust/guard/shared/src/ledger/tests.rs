@@ -1,4 +1,4 @@
-//! The lint over hand-made tables: every refusal, every disposition and the rows the table reader skips.
+// The lint over hand-made tables: every refusal, every disposition and the rows the table reader skips.
 
 use super::{cell, disposed, disposed_since, measured_rows, problems, COLUMNS, MEASURED_HEADING};
 
@@ -28,8 +28,8 @@ fn the_rows_under_the_heading_are_read_by_line() {
     assert!(problems(&text).is_empty());
 }
 
-/// 477 T336: a rule or blank row is read without copying the line, as `strip(line.replace("|", ""))` all dashes and spaces read
-/// it - another space than ' ' passes at either end and not between dashes.
+// 477 T336: a rule or blank row is read without copying the line, as `strip(line.replace("|", ""))` all dashes and spaces read
+// it - another space than ' ' passes at either end and not between dashes.
 #[test]
 fn a_rule_is_read_as_the_copy_read_it() {
     let copied = |l: &str| {

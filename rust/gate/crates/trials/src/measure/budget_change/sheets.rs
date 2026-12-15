@@ -1,17 +1,17 @@
-//! A Mode A stage's budget, per pool sheet (feature 449 T201): a stage whose derivation's `Sizes:` line names the pool sheets is no
-//! stage of the hamlet roll and has no households, so its budget is not per thing x items at 20/40/80 but the derivation's own Totals
-//! line on each sheet - per-caption cost runs 40 to 305 operations across T198's six sheets, so no single per-thing figure carries it.
-//! It is kept under `sheet_stages`, beside the roll's `stages`, which every reader of the table (`make work-budget`, the program's sum,
-//! the coverage exemptions, the view) reads as the roll's alone.
-//!
-//! What is built: the first budget (`make budget-set` on a pool-sheet derivation and its SOUND verdict), the comparison of
-//! counted operations per sheet against it (`budget-change sheets`, `make budget-sheets`), and (feature 449 T243, 444 FR-022) its
-//! raise, change and accept as a hamlet stage takes them, through the hamlet's own rules (`rules.rs`): the raise (`make budget-set
-//! RAISE=1`) on a SOUND re-derivation naming the work its first missed, judged on the sheets together for being a raise and on each
-//! sheet against its first for the caps (twice it a second SOUND, ten times it the GM's words); the change (`make budget-change`,
-//! the GM's words) to the figures `TO="<sheet>=<ops> ..."` names or a re-pointed derivation's Totals; the accept (`make
-//! budget-accept`) on its MODE AUDIT and each sheet's count, `COUNTS="<sheet>=<ops> ..."`. Not built: a pool-sheet stage's lowering,
-//! and the counts read straight off `l7r-mode-a caption-counts` - the comparison and the accept take them as given.
+// A Mode A stage's budget, per pool sheet (feature 449 T201): a stage whose derivation's `Sizes:` line names the pool sheets is no
+// stage of the hamlet roll and has no households, so its budget is not per thing x items at 20/40/80 but the derivation's own Totals
+// line on each sheet - per-caption cost runs 40 to 305 operations across T198's six sheets, so no single per-thing figure carries it.
+// It is kept under `sheet_stages`, beside the roll's `stages`, which every reader of the table (`make work-budget`, the program's sum,
+// the coverage exemptions, the view) reads as the roll's alone.
+//
+// What is built: the first budget (`make budget-set` on a pool-sheet derivation and its SOUND verdict), the comparison of
+// counted operations per sheet against it (`budget-change sheets`, `make budget-sheets`), and (feature 449 T243, 444 FR-022) its
+// raise, change and accept as a hamlet stage takes them, through the hamlet's own rules (`rules.rs`): the raise (`make budget-set
+// RAISE=1`) on a SOUND re-derivation naming the work its first missed, judged on the sheets together for being a raise and on each
+// sheet against its first for the caps (twice it a second SOUND, ten times it the GM's words); the change (`make budget-change`,
+// the GM's words) to the figures `TO="<sheet>=<ops> ..."` names or a re-pointed derivation's Totals; the accept (`make
+// budget-accept`) on its MODE AUDIT and each sheet's count, `COUNTS="<sheet>=<ops> ..."`. Not built: a pool-sheet stage's lowering,
+// and the counts read straight off `l7r-mode-a caption-counts` - the comparison and the accept take them as given.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -24,10 +24,10 @@ use super::{
     fixed, load, log, read, save, verdict_of, Args, ITEM_FLAGS, LEEWAY, LOG, R, SOUND, TABLE,
 };
 
-/// The key of the table the pool-sheet stages are kept under.
+// The key of the table the pool-sheet stages are kept under.
 const SHEETS: &str = "sheet_stages";
 
-/// `set` on a pool-sheet derivation: (why not, the reply).
+// `set` on a pool-sheet derivation: (why not, the reply).
 pub(super) fn set_cli(a: &Args) -> R<(String, String)> {
     let (root, phase) = (&a.root, &a.pos[0]);
     // the first hamlet-only argument given, which a pool-sheet stage does not take
@@ -62,17 +62,17 @@ pub(super) fn set_cli(a: &Args) -> R<(String, String)> {
     Ok((why, done))
 }
 
-/// Why a hamlet-only argument is refused on a pool-sheet derivation.
+// Why a hamlet-only argument is refused on a pool-sheet derivation.
 fn taken_not(derivation: &str, arg: &str) -> String {
     format!("{derivation} sizes pool sheets: its budget is its Totals line on each sheet (feature 449 T201), so `{arg}` - a hamlet stage's - is not taken; give PHASE, DERIVATION and VERDICT alone, RAISE=1 [SECOND=] to raise it")
 }
 
-/// Whether `phase` is a pool-sheet stage of the table (feature 449 T243: its change and accept are this module's).
+// Whether `phase` is a pool-sheet stage of the table (feature 449 T243: its change and accept are this module's).
 pub(super) fn is_sheet_stage(root: &Path, phase: &str) -> bool {
     load(root).is_ok_and(|t| t.get(SHEETS).and_then(|s| s.get(phase)).is_some())
 }
 
-/// The pool-sheet stage `phase`'s entry, or why there is none.
+// The pool-sheet stage `phase`'s entry, or why there is none.
 fn entry_of(table: &Map<String, Value>, phase: &str) -> Result<Map<String, Value>, String> {
     match table.get(SHEETS).and_then(|s| s.get(phase)) {
         Some(Value::Object(st)) => Ok(st.clone()),
@@ -80,7 +80,7 @@ fn entry_of(table: &Map<String, Value>, phase: &str) -> Result<Map<String, Value
     }
 }
 
-/// Each sheet's standing budget, in the entry's order.
+// Each sheet's standing budget, in the entry's order.
 fn standing(st: &Map<String, Value>, phase: &str) -> R<Vec<(String, f64)>> {
     let Some(Value::Object(sheets)) = st.get("sheets") else {
         return Err(format!("TypeError: `{phase}`'s sheets are no mapping"));
@@ -91,7 +91,7 @@ fn standing(st: &Map<String, Value>, phase: &str) -> R<Vec<(String, f64)>> {
         .collect())
 }
 
-/// The entry written back under its phase, and the table saved.
+// The entry written back under its phase, and the table saved.
 fn put_entry(
     root: &Path,
     mut table: Map<String, Value>,
@@ -105,12 +105,12 @@ fn put_entry(
     save(root, &table)
 }
 
-/// Figures by sheet as a JSON mapping.
+// Figures by sheet as a JSON mapping.
 fn by_sheet(figures: &[(String, f64)]) -> Value {
     Value::Object(figures.iter().map(|(n, f)| (n.clone(), num(*f))).collect())
 }
 
-/// The derivation's Totals per sheet, or why they do not read.
+// The derivation's Totals per sheet, or why they do not read.
 fn totals(
     root: &Path,
     phase: &str,
@@ -121,7 +121,7 @@ fn totals(
     }))
 }
 
-/// A SOUND verdict at `verdict`, or why not.
+// A SOUND verdict at `verdict`, or why not.
 fn sound_refusal(root: &Path, phase: &str, derivation: &str, verdict: &str) -> R<String> {
     let got = verdict_of(&root.join(verdict))?;
     Ok(if got == SOUND {
@@ -134,9 +134,9 @@ fn sound_refusal(root: &Path, phase: &str, derivation: &str, verdict: &str) -> R
     })
 }
 
-/// A pool-sheet stage raised on a SOUND re-derivation (444 FR-022, feature 449 T243): "" when raised, else why not. It owes what a
-/// hamlet raise owes (`rules::raise_ready`, `no_raise`, `past_first`): judged a raise on the sheets together, capped on each sheet
-/// against its first figure, which the first raise records and every later one keeps.
+// A pool-sheet stage raised on a SOUND re-derivation (444 FR-022, feature 449 T243): "" when raised, else why not. It owes what a
+// hamlet raise owes (`rules::raise_ready`, `no_raise`, `past_first`): judged a raise on the sheets together, capped on each sheet
+// against its first figure, which the first raise records and every later one keeps.
 fn raise_sheet_budget(
     root: &Path,
     phase: &str,
@@ -231,7 +231,7 @@ fn raise_sheet_budget(
     Ok(String::new())
 }
 
-/// `<sheet>=<figure>` pairs read against the stage's sheets: each pair, or why not (`noun`: what a figure is, `count` or `figure`).
+// `<sheet>=<figure>` pairs read against the stage's sheets: each pair, or why not (`noun`: what a figure is, `count` or `figure`).
 fn pairs(
     phase: &str,
     sheets: &[(String, f64)],
@@ -258,8 +258,8 @@ fn pairs(
     Ok(out)
 }
 
-/// `change PHASE "<sheet>=<ops> ..." --words W [--derivation D --verdict V]` on a pool-sheet stage (feature 449 T243): the figures
-/// changed with the GM's words, as a hamlet stage's are (`rules::NO_WORDS`, `rules::repoint_refusal`), and logged.
+// `change PHASE "<sheet>=<ops> ..." --words W [--derivation D --verdict V]` on a pool-sheet stage (feature 449 T243): the figures
+// changed with the GM's words, as a hamlet stage's are (`rules::NO_WORDS`, `rules::repoint_refusal`), and logged.
 pub(super) fn change_cli(a: &Args) -> R<(String, String)> {
     let (root, phase) = (&a.root, &a.pos[0]);
     let text = |f: &str| a.parsed.text(f, "").to_owned();
@@ -327,8 +327,8 @@ pub(super) fn change_cli(a: &Args) -> R<(String, String)> {
     ))
 }
 
-/// `accept PHASE AUDIT --counts "<sheet>=<ops> ..." [--arbiter A]` on a pool-sheet stage (feature 449 T243): its audit and each
-/// sheet's count held as a hamlet stage's sizes are (`rules::audit_refusal`, `rules::over_refusal`), recorded as `accepted`.
+// `accept PHASE AUDIT --counts "<sheet>=<ops> ..." [--arbiter A]` on a pool-sheet stage (feature 449 T243): its audit and each
+// sheet's count held as a hamlet stage's sizes are (`rules::audit_refusal`, `rules::over_refusal`), recorded as `accepted`.
 pub(super) fn accept_cli(a: &Args) -> R<(String, String)> {
     let (root, phase) = (&a.root, &a.pos[0]);
     let (arbiter, counts) = (
@@ -412,7 +412,7 @@ pub(super) fn accept_cli(a: &Args) -> R<(String, String)> {
     ))
 }
 
-/// `sheets PHASE "<sheet>=<ops> ..."`: (why not, the table).
+// `sheets PHASE "<sheet>=<ops> ..."`: (why not, the table).
 pub(super) fn compare_cli(a: &Args) -> R<(String, String)> {
     let counts: Vec<String> = a.pos[1].split_whitespace().map(str::to_owned).collect();
     Ok(match compare(&a.root, &a.pos[0], &counts)? {
@@ -421,7 +421,7 @@ pub(super) fn compare_cli(a: &Args) -> R<(String, String)> {
     })
 }
 
-/// A first per-sheet budget from a SOUND verdict: "" when set, else why not. `hamlet` names the first hamlet-only argument given.
+// A first per-sheet budget from a SOUND verdict: "" when set, else why not. `hamlet` names the first hamlet-only argument given.
 fn set_sheet_budget(root: &Path, phase: &str, derivation: &str, verdict: &str) -> R<String> {
     let mut table = load(root)?;
     // a stage of the roll, or a form of one (`<stage>.<form>`, as `stage` reads it)
@@ -465,7 +465,7 @@ fn set_sheet_budget(root: &Path, phase: &str, derivation: &str, verdict: &str) -
     Ok(String::new())
 }
 
-/// The per-sheet budget just written, for the reply: `verb` says how (`budgeted`, `raised`, `changed`).
+// The per-sheet budget just written, for the reply: `verb` says how (`budgeted`, `raised`, `changed`).
 fn figures_reply(root: &Path, phase: &str, verb: &str) -> R<String> {
     let table = load(root)?;
     let st = &table[SHEETS][phase];
@@ -485,8 +485,8 @@ fn figures_reply(root: &Path, phase: &str, verb: &str) -> R<String> {
     Ok(out)
 }
 
-/// Counted operations per sheet (`<sheet>=<ops>`) against a pool-sheet stage's budget: a table, each sheet's ratio and the sheets
-/// together, and the sheets past twice their budget (the audit's leeway, 444 FR-022) - or why it cannot compare.
+// Counted operations per sheet (`<sheet>=<ops>`) against a pool-sheet stage's budget: a table, each sheet's ratio and the sheets
+// together, and the sheets past twice their budget (the audit's leeway, 444 FR-022) - or why it cannot compare.
 fn compare(root: &Path, phase: &str, counts: &[String]) -> R<Result<String, String>> {
     let table = load(root)?;
     let st = match entry_of(&table, phase) {

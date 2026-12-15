@@ -1,19 +1,19 @@
-//! A GLYPH UNIT THE ROUND ARBITER DISCHARGED (feature 449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`, its what (3): "If
-//! the push has no route that reads an arbiter accept as a glyph unit's discharge, that route is built with the fix and its test"). An
-//! `ask:` ruling names the units it discharges in its words alone, and the push read only a `round:` ruling bound to one unit (`arbiter
-//! unit-ruled`, asked only once a unit has a verdict record), so a discharged glyph unit reached the review gate with no record and was
-//! refused - `ask:449-land-final-glyphs`'s 50 units, then this ruling's 48, carried only by `REVIEW_GATE_OK`.
-//!
-//! `l7r-gate reviews discharge --root DIR --ruling TRIGGER UNIT...` records, for each glyph unit owed now, the accept that discharges it
-//! and its kind's marks on its map as they read now (`marks::digest`: its tags and text, and the `<defs>` entries they use):
-//! `<git dir>/review-verdicts/<unit>.discharge.json`, beside the verdicts, in the clone's common git dir that every worktree of it
-//! (a pool tree, the landing worktree) reads (451 T442). The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature's `arbiter.jsonl` and whose kind's
-//! marks hash as recorded - so `make verify`, the glyph hour, the checkpoint and the push all read it discharged - and owes it again once
-//! they move (the ruling: "If a sheet changes again before the push, any kind whose marks change is owed again under the rule"). The
-//! session names the units, since only the ruling's words do; the tool refuses a ruling that is no accept, and a unit not owed, not a
-//! glyph check, or drawn by no mark of its kind to bind it to (a hamlet's, whose drawing is no sheet read by kind) - all before it writes.
-//!
-//! Research: plumbing - NONE: records and reads a ruling's discharge of a review unit, deciding nothing about a map
+// A GLYPH UNIT THE ROUND ARBITER DISCHARGED (feature 449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`, its what (3): "If
+// the push has no route that reads an arbiter accept as a glyph unit's discharge, that route is built with the fix and its test"). An
+// `ask:` ruling names the units it discharges in its words alone, and the push read only a `round:` ruling bound to one unit (`arbiter
+// unit-ruled`, asked only once a unit has a verdict record), so a discharged glyph unit reached the review gate with no record and was
+// refused - `ask:449-land-final-glyphs`'s 50 units, then this ruling's 48, carried only by `REVIEW_GATE_OK`.
+//
+// `l7r-gate reviews discharge --root DIR --ruling TRIGGER UNIT...` records, for each glyph unit owed now, the accept that discharges it
+// and its kind's marks on its map as they read now (`marks::digest`: its tags and text, and the `<defs>` entries they use):
+// `<git dir>/review-verdicts/<unit>.discharge.json`, beside the verdicts, in the clone's common git dir that every worktree of it
+// (a pool tree, the landing worktree) reads (451 T442). The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature's `arbiter.jsonl` and whose kind's
+// marks hash as recorded - so `make verify`, the glyph hour, the checkpoint and the push all read it discharged - and owes it again once
+// they move (the ruling: "If a sheet changes again before the push, any kind whose marks change is owed again under the rule"). The
+// session names the units, since only the ruling's words do; the tool refuses a ruling that is no accept, and a unit not owed, not a
+// glyph check, or drawn by no mark of its kind to bind it to (a hamlet's, whose drawing is no sheet read by kind) - all before it writes.
+//
+// Research: plumbing - NONE: records and reads a ruling's discharge of a review unit, deciding nothing about a map
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -30,8 +30,8 @@ use crate::Reply;
 const SUFFIX: &str = ".discharge.json";
 const USAGE: &str = "usage: l7r-gate reviews discharge [--root DIR] --ruling TRIGGER UNIT...\n";
 
-/// Where unit `slug`'s discharge is recorded: the git common directory's, beside the verdicts, as the layout resolver reads it from
-/// the files (463 T062: a worktree's `.git` is a file, so nothing joins `.git` onto a tree); None where no repository stands above.
+// Where unit `slug`'s discharge is recorded: the git common directory's, beside the verdicts, as the layout resolver reads it from
+// the files (463 T062: a worktree's `.git` is a file, so nothing joins `.git` onto a tree); None where no repository stands above.
 fn record_of(root: &Path, slug: &str) -> Option<PathBuf> {
     Some(
         l7r_shared::layout::common_dir(root)?
@@ -44,8 +44,8 @@ fn text<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or_default()
 }
 
-/// `trigger`'s ruling and the feature directory (from the root) whose `arbiter.jsonl` holds it: `only` that one where given, else the
-/// first of every feature's (an ask is filed under the feature the session was on, not always the one it names).
+// `trigger`'s ruling and the feature directory (from the root) whose `arbiter.jsonl` holds it: `only` that one where given, else the
+// first of every feature's (an ask is filed under the feature the session was on, not always the one it names).
 fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, String)> {
     let dirs: Vec<PathBuf> = only.map_or_else(
         || l7r_shared::checks::arbiter::spec_dirs(root, ""),
@@ -66,7 +66,7 @@ fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, 
     None
 }
 
-/// The digest of each map's kinds' marks as drawn now, each sheet read once.
+// The digest of each map's kinds' marks as drawn now, each sheet read once.
 struct Sheets<'t> {
     tree: &'t Tree<'t>,
     read: BTreeMap<String, Option<marks::Marks>>,
@@ -80,7 +80,7 @@ impl<'t> Sheets<'t> {
         }
     }
 
-    /// `kind`'s marks on map `on` now, hashed; `None` where `on` has no drawn sheet or no mark of it.
+    // `kind`'s marks on map `on` now, hashed; `None` where `on` has no drawn sheet or no mark of it.
     fn digest(&mut self, on: &str, kind: &str) -> Option<String> {
         let tree = self.tree;
         let sheet = self.read.entry(on.to_owned()).or_insert_with(|| {
@@ -94,7 +94,7 @@ impl<'t> Sheets<'t> {
     }
 }
 
-/// Whether unit `u`'s recorded discharge stands: its ruling an accept in its feature's log, its kind's marks as they were recorded.
+// Whether unit `u`'s recorded discharge stands: its ruling an accept in its feature's log, its kind's marks as they were recorded.
 fn stands(root: &Path, sheets: &mut Sheets, u: &Unit) -> Option<String> {
     let rec: Value =
         serde_json::from_str(&std::fs::read_to_string(record_of(root, &u.slug())?).ok()?).ok()?;
@@ -104,7 +104,7 @@ fn stands(root: &Path, sheets: &mut Sheets, u: &Unit) -> Option<String> {
         .then(|| trigger.to_owned())
 }
 
-/// The glyph units a standing discharge answers, taken out of `units`: each `(slug, ruling)`.
+// The glyph units a standing discharge answers, taken out of `units`: each `(slug, ruling)`.
 pub(super) fn take(tree: &Tree, units: &mut Vec<Unit>) -> Vec<Discharged> {
     let mut sheets = Sheets::new(tree);
     let mut taken = Vec::new();
@@ -120,7 +120,7 @@ pub(super) fn take(tree: &Tree, units: &mut Vec<Unit>) -> Vec<Discharged> {
     taken
 }
 
-/// `l7r-gate reviews discharge`'s command line: every unit judged first, then each recorded - or none, and every refusal listed.
+// `l7r-gate reviews discharge`'s command line: every unit judged first, then each recorded - or none, and every refusal listed.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let specs = [Spec::value("--root"), Spec::value("--ruling")];

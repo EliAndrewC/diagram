@@ -1,4 +1,4 @@
-//! The door: each past measurement by its feature and name, a failure the Python's exit 1, and the one writer of their figures.
+// The door: each past measurement by its feature and name, a failure the Python's exit 1, and the one writer of their figures.
 
 use serde_json::{json, Value};
 

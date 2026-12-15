@@ -1,5 +1,5 @@
-//! The small records the gate's shell writes (feature 449 T069, from the inline Python of the Makefile's `LOGRUN` and `LOGBYPASS`, the three push
-//! gates' bypass heredocs and `land-tooling.sh`): a run, a bypass, a landing's line, and the two reads the shell's branches take.
+// The small records the gate's shell writes (feature 449 T069, from the inline Python of the Makefile's `LOGRUN` and `LOGBYPASS`, the three push
+// gates' bypass heredocs and `land-tooling.sh`): a run, a bypass, a landing's line, and the two reads the shell's branches take.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -17,7 +17,7 @@ use crate::Reply;
 pub mod guard;
 pub mod usage;
 
-/// Two records written by one process in one second never share a name.
+// Two records written by one process in one second never share a name.
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
@@ -28,7 +28,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The moment a record is stamped with.
+// The moment a record is stamped with.
 struct Now {
     secs: u64,
     micros: u32,
@@ -55,7 +55,7 @@ impl Now {
         format!("{y:04}-{mo:02}")
     }
 
-    /// `YYYYMMDDTHHMMSS`, what a record's file name opens with.
+    // `YYYYMMDDTHHMMSS`, what a record's file name opens with.
     fn compact(&self) -> String {
         let (y, mo, d, h, mi, s) = civil(self.secs);
         format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}")
@@ -71,13 +71,13 @@ pub fn one_line(value: &Value) -> String {
     dumps(value, None, true)
 }
 
-/// `json.dumps(value, indent=indent, ensure_ascii=ascii)`, byte for byte.
+// `json.dumps(value, indent=indent, ensure_ascii=ascii)`, byte for byte.
 #[must_use]
 pub fn py_dumps(value: &Value, indent: usize, ascii: bool) -> String {
     dumps(value, Some(indent), ascii)
 }
 
-/// One line as `json.dumps(value, ensure_ascii=False)` writes it.
+// One line as `json.dumps(value, ensure_ascii=False)` writes it.
 #[must_use]
 pub fn one_line_utf8(value: &Value) -> String {
     dumps(value, None, false)
@@ -90,7 +90,7 @@ fn head(root: &Path) -> String {
         .to_owned()
 }
 
-/// A record under the store's `<log>/<month>/` (`l7r_shared::records`, 462 T595), named by its time and this process; its path.
+// A record under the store's `<log>/<month>/` (`l7r_shared::records`, 462 T595), named by its time and this process; its path.
 fn write_dated(root: &Path, log: &str, now: &Now, record: &Value) -> Result<PathBuf, String> {
     let dir = l7r_shared::records::log_dir(root, log).join(now.month());
     std::fs::create_dir_all(&dir).map_err(crate::measure::text_err)?;
@@ -104,7 +104,7 @@ fn write_dated(root: &Path, log: &str, now: &Now, record: &Value) -> Result<Path
     Ok(file)
 }
 
-/// What a `make` gate run adds to its record from its environment.
+// What a `make` gate run adds to its record from its environment.
 pub struct RunEnv {
     pub mode: Option<String>,
     pub selected: String,
@@ -122,7 +122,7 @@ impl RunEnv {
     }
 }
 
-/// `log run <target> <scope> <seconds> <result> [cache]`: the record of a gate run, and the git directory's pointer to it.
+// `log run <target> <scope> <seconds> <result> [cache]`: the record of a gate run, and the git directory's pointer to it.
 fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> {
     let [target, scope, seconds, result, rest @ ..] = args else {
         return Err(
@@ -169,7 +169,7 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
     .map_err(crate::measure::text_err)
 }
 
-/// `log bypass <target> <outcome> <why>`: a bypass a `make` recipe permitted, refused or saw cancelled.
+// `log bypass <target> <outcome> <why>`: a bypass a `make` recipe permitted, refused or saw cancelled.
 fn bypass(args: &[String], root: &Path) -> Result<(), String> {
     let [target, outcome, why] = args else {
         return Err("usage: l7r-gate log bypass <target> <outcome> <why>".to_owned());
@@ -179,7 +179,7 @@ fn bypass(args: &[String], root: &Path) -> Result<(), String> {
     write_dated(root, l7r_shared::records::BYPASS, &now, &record).map(|_| ())
 }
 
-/// `log gate-bypass <gate> <dir> <why>`: a push gate's escape, which ships with the push and which `make audit` lists.
+// `log gate-bypass <gate> <dir> <why>`: a push gate's escape, which ships with the push and which `make audit` lists.
 fn gate_bypass(args: &[String], root: &Path) -> Result<(), String> {
     let [gate, dir, why] = args else {
         return Err("usage: l7r-gate log gate-bypass <gate> <dir> <why>".to_owned());
@@ -200,9 +200,9 @@ fn gate_bypass(args: &[String], root: &Path) -> Result<(), String> {
     std::fs::write(file, indented(&record)).map_err(crate::measure::text_err)
 }
 
-/// `log land-tooling <git-dir> <files> <outcome>`: one line for a `make land-tooling`, naming the task the session had started - the
-/// last start of the tree at `root` (451 T254: a start row naming another worktree is that tree's builder's, so it never labels this
-/// tree's landing; a row naming no tree is from before rows named theirs, read as before; outside a repository every row is read).
+// `log land-tooling <git-dir> <files> <outcome>`: one line for a `make land-tooling`, naming the task the session had started - the
+// last start of the tree at `root` (451 T254: a start row naming another worktree is that tree's builder's, so it never labels this
+// tree's landing; a row naming no tree is from before rows named theirs, read as before; outside a repository every row is read).
 fn land_tooling(args: &[String], root: &Path) -> Result<(), String> {
     let [git_dir, files, outcome] = args else {
         return Err("usage: l7r-gate log land-tooling <git-dir> <files> <outcome>".to_owned());
@@ -249,8 +249,8 @@ pub fn log_cli(args: &[String], root: &Path) -> Reply {
     }
 }
 
-/// `json-field <file> <key>...`: each key's text on one line, `-` for an empty or missing one, so a shell `read` splits it; nothing and exit 1 when
-/// the file does not read.
+// `json-field <file> <key>...`: each key's text on one line, `-` for an empty or missing one, so a shell `read` splits it; nothing and exit 1 when
+// the file does not read.
 #[must_use]
 pub fn json_field(args: &[String]) -> Reply {
     let [file, keys @ ..] = args else {

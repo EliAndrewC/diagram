@@ -1,8 +1,8 @@
-//! The cases file (feature 449 T161): the two sides, the world, the normalizations and the cases, read from JSON and checked whole before
-//! anything runs - a refusal names the field, so a harness is fixed before an hour of running, not after.
-//!
-//! The format is `docs/process/diff-run.md`'s; every path is read relative to `root` (the cases file's directory unless given) after `{NAME}`
-//! templates are filled from `vars`.
+// The cases file (feature 449 T161): the two sides, the world, the normalizations and the cases, read from JSON and checked whole before
+// anything runs - a refusal names the field, so a harness is fixed before an hour of running, not after.
+//
+// The format is `docs/process/diff-run.md`'s; every path is read relative to `root` (the cases file's directory unless given) after `{NAME}`
+// templates are filled from `vars`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-/// Where a normalization applies: a step's output, a file's content, a file's name.
+// Where a normalization applies: a step's output, a file's content, a file's name.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Target {
     Stdout,
@@ -19,34 +19,34 @@ pub enum Target {
     Names,
 }
 
-/// What a normalization does: a regex and its replacement, or the text split at a separator and its pieces sorted (a server's log, a
-/// set of commits written by concurrent lanes: run-to-run order the harnesses of T146 sorted by hand).
+// What a normalization does: a regex and its replacement, or the text split at a separator and its pieces sorted (a server's log, a
+// set of commits written by concurrent lanes: run-to-run order the harnesses of T146 sorted by hand).
 pub enum Kind {
     Replace(Regex, String),
     Sort(Regex),
 }
 
-/// One named normalization.
+// One named normalization.
 pub struct Norm {
     pub name: String,
     pub kind: Kind,
     pub on: Vec<Target>,
-    /// Only files whose (raw, world-relative) name matches; `None` every file.
+    // Only files whose (raw, world-relative) name matches; `None` every file.
     pub only_files: Option<Regex>,
-    /// Applied only to the cases that name it in their `norms` (T146's `sort_stdout`).
+    // Applied only to the cases that name it in their `norms` (T146's `sort_stdout`).
     pub opt_in: bool,
-    /// Its definition as written, for the keys.
+    // Its definition as written, for the keys.
     pub raw: Value,
 }
 
-/// A fingerprint entry: a path's content, or a git revision's tree (the old side's Python at its revision, read without a checkout).
+// A fingerprint entry: a path's content, or a git revision's tree (the old side's Python at its revision, read without a checkout).
 pub enum Print {
     Path(String),
     Git { repo: String, rev: String },
 }
 
-/// One side: its command template (`{CMD}` in a step), its environment and variables, the commands that make its binaries current
-/// before anything runs, and the files it runs from.
+// One side: its command template (`{CMD}` in a step), its environment and variables, the commands that make its binaries current
+// before anything runs, and the files it runs from.
 pub struct Side {
     pub label: String,
     pub cmd: Vec<String>,
@@ -54,46 +54,46 @@ pub struct Side {
     pub vars: BTreeMap<String, String>,
     pub build: Vec<Vec<String>>,
     pub fingerprint: Vec<Print>,
-    /// The definition without its fingerprint list, for the keys: a case that declares its sources is keyed on those, so a change to
-    /// the side's fingerprint list must not move it.
+    // The definition without its fingerprint list, for the keys: a case that declares its sources is keyed on those, so a change to
+    // the side's fingerprint list must not move it.
     pub raw: Value,
 }
 
-/// One step: its argv, and whether its output is compared (a `between` step of T146's sets the world up mid-case and is not).
+// One step: its argv, and whether its output is compared (a `between` step of T146's sets the world up mid-case and is not).
 pub struct Step {
     pub argv: Vec<String>,
     pub compare: bool,
 }
 
-/// One case.
+// One case.
 pub struct Case {
     pub name: String,
     pub steps: Vec<Step>,
     pub env: Map<String, Value>,
     pub inputs: Vec<String>,
-    /// The new side's declared sources; `None` keys the new side on its whole fingerprint.
+    // The new side's declared sources; `None` keys the new side on its whole fingerprint.
     pub sources: Option<Vec<String>>,
     pub files: Option<Vec<String>>,
     pub norms: Vec<String>,
-    /// The definition without `sources`, for the old side's key: tightening a declaration never reruns an old side.
+    // The definition without `sources`, for the old side's key: tightening a declaration never reruns an old side.
     pub raw: Value,
 }
 
-/// A named extra output beside the world's files: a file anywhere, or a command's stdout (a git log, a status).
+// A named extra output beside the world's files: a file anywhere, or a command's stdout (a git log, a status).
 pub struct Extra {
     pub name: String,
     pub from: From,
 }
 
-/// Where an extra is read from.
+// Where an extra is read from.
 pub enum From {
     Path(String),
     Cmd(Vec<String>),
 }
 
-/// The world's checkout (feature 449 T169), made by the runner before `world.setup`: a clone of `repo` at `rev` into `{WORLD}/<into>`,
-/// limited to the `sparse` paths where any are named. `rev` `WORKTREE` is the repository's `HEAD` with its uncommitted changes and
-/// untracked files laid over it - the new side of a port whose work is not yet committed.
+// The world's checkout (feature 449 T169), made by the runner before `world.setup`: a clone of `repo` at `rev` into `{WORLD}/<into>`,
+// limited to the `sparse` paths where any are named. `rev` `WORKTREE` is the repository's `HEAD` with its uncommitted changes and
+// untracked files laid over it - the new side of a port whose work is not yet committed.
 pub struct Checkout {
     pub repo: String,
     pub rev: String,
@@ -101,17 +101,17 @@ pub struct Checkout {
     pub sparse: Vec<String>,
 }
 
-/// The worlds a run builds (feature 449 T169, the plan review's ruling): `Sparse` - `world.checkout.sparse` honored - for iterating
-/// (an incremental, `--only` or `--twice` run); `Whole` for a `--verify` or `--all` run, whose report is the record a plan cites. WHY: a
-/// path list too narrow fails both sides alike, which the comparison reads as agreement - a false pass in the comparison FR-002 rests on -
-/// so the record is never built on a sparse world.
+// The worlds a run builds (feature 449 T169, the plan review's ruling): `Sparse` - `world.checkout.sparse` honored - for iterating
+// (an incremental, `--only` or `--twice` run); `Whole` for a `--verify` or `--all` run, whose report is the record a plan cites. WHY: a
+// path list too narrow fails both sides alike, which the comparison reads as agreement - a false pass in the comparison FR-002 rests on -
+// so the record is never built on a sparse world.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Worlds {
     Whole,
     Sparse,
 }
 
-/// The whole cases file.
+// The whole cases file.
 pub struct Cases {
     pub file: PathBuf,
     pub root: PathBuf,
@@ -133,19 +133,19 @@ pub struct Cases {
     pub old: Side,
     pub new: Side,
     pub cases: Vec<Case>,
-    /// The world's definition as written, for both keys.
+    // The world's definition as written, for both keys.
     pub world_raw: Value,
 }
 
 impl Cases {
-    /// Whether the world's checkout names a sparse path list: only then do a run's worlds differ by its kind.
+    // Whether the world's checkout names a sparse path list: only then do a run's worlds differ by its kind.
     #[must_use]
     pub fn declares_sparse(&self) -> bool {
         self.checkout.as_ref().is_some_and(|c| !c.sparse.is_empty())
     }
 }
 
-/// `{NAME}` filled from `vars` until nothing more changes (a variable may name another); an unknown name stays as written.
+// `{NAME}` filled from `vars` until nothing more changes (a variable may name another); an unknown name stays as written.
 #[must_use]
 pub fn fill(text: &str, vars: &BTreeMap<String, String>) -> String {
     let mut out = text.to_owned();
@@ -303,7 +303,7 @@ fn side(v: &Value, which: &str) -> Result<Side, String> {
     })
 }
 
-/// A path inside the world or the repository, as `checkout` takes one: relative, and never climbing out with `..`.
+// A path inside the world or the repository, as `checkout` takes one: relative, and never climbing out with `..`.
 fn inside(path: &str) -> bool {
     !path.is_empty() && !path.starts_with('/') && !path.split('/').any(|p| p == "..")
 }
@@ -404,18 +404,18 @@ fn case(v: &Value, norms: &[Norm]) -> Result<Case, String> {
     })
 }
 
-/// The state directory beside a cases file: `<dir>/<stem>.diff-run/`.
+// The state directory beside a cases file: `<dir>/<stem>.diff-run/`.
 #[must_use]
 pub fn state_dir(file: &Path) -> PathBuf {
     let stem = file.file_stem().unwrap_or_default().to_string_lossy();
     file.with_file_name(format!("{stem}.diff-run"))
 }
 
-/// The cases file at `file`, read and checked.
-///
-/// # Errors
-///
-/// What is wrong with it, naming the field.
+// The cases file at `file`, read and checked.
+//
+// # Errors
+//
+// What is wrong with it, naming the field.
 pub fn load(file: &Path) -> Result<Cases, String> {
     let text = std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
     let v: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", file.display()))?;

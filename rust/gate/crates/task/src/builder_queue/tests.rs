@@ -1,5 +1,5 @@
-//! `make queue`, `make queue-add` and `make builder-next` on a real repository and its pool (feature 451 T313, T395, T297): the
-//! queue listed with each state computed, an entry appended or refused, the next entry named with what it passed over and why.
+// `make queue`, `make queue-add` and `make builder-next` on a real repository and its pool (feature 451 T313, T395, T297): the
+// queue listed with each state computed, an entry appended or refused, the next entry named with what it passed over and why.
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,7 @@ use crate::builder_tree::{self, Env};
 
 const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
 
-/// An open GM question naming T01 and T05, row 0 of 9001's `gm-review.jsonl` (468 T90: a `waits=GM` holds only while one does).
+// An open GM question naming T01 and T05, row 0 of 9001's `gm-review.jsonl` (468 T90: a `waits=GM` holds only while one does).
 const ASKED: &str =
     "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"may T01 and T05 go?\"}\n";
 
@@ -20,7 +20,7 @@ fn ask(verb: &str, args: &[&str], root: &Path) -> Reply {
     run(verb, &words(args), root, "", 3)
 }
 
-/// The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
+// The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
 fn queued(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
@@ -111,8 +111,8 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     assert!(!given.contains("stepped count"), "{given}");
 }
 
-/// 470 T68: with no pick, each open task the ranking passed over is said by reason - on 2026-12-02 `make builder-next` named only
-/// its queues' lines while some 80 open tasks stood.
+// 470 T68: with no pick, each open task the ranking passed over is said by reason - on 2026-12-02 `make builder-next` named only
+// its queues' lines while some 80 open tasks stood.
 #[test]
 fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
     let (_dir, root, _e, _tree) = queued("queue-no-pick");
@@ -309,9 +309,9 @@ fn an_entry_is_appended_as_one_line_or_refused() {
         .starts_with("queue-add: specs/9001-x/queue.txt: "));
 }
 
-/// 477 T64: `make queue-add` refuses a second line of an entry already open in the queue (its tasks and kind, not landed or built),
-/// naming the line; another kind of the same task (a closing half after its build half) is still appended. WHY: 479 T18 run twice
-/// on 2026-12-07 left `T18 fix ... waits=T17` twice in its queue.txt.
+// 477 T64: `make queue-add` refuses a second line of an entry already open in the queue (its tasks and kind, not landed or built),
+// naming the line; another kind of the same task (a closing half after its build half) is still appended. WHY: 479 T18 run twice
+// on 2026-12-07 left `T18 fix ... waits=T17` twice in its queue.txt.
 #[test]
 fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
     let (_dir, root) = layout_world("queue-add-twice");
@@ -346,7 +346,7 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
     assert_eq!(after.lines().count(), 8, "{after}");
 }
 
-/// The started feature 9001 with an open `[perf]` task T06 on top of [`queued`]'s fixture.
+// The started feature 9001 with an open `[perf]` task T06 on top of [`queued`]'s fixture.
 fn with_perf(tag: &str, queue: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env) {
     let (dir, root, e, _tree) = queued(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
@@ -364,7 +364,7 @@ fn with_perf(tag: &str, queue: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, 
     (dir, root, e)
 }
 
-/// A printed `make <verb> K=V ...` command's values by name, as make would hand them over.
+// A printed `make <verb> K=V ...` command's values by name, as make would hand them over.
 fn values(command: &str) -> std::collections::BTreeMap<String, String> {
     command
         .split_whitespace()
@@ -373,9 +373,9 @@ fn values(command: &str) -> std::collections::BTreeMap<String, String> {
         .collect()
 }
 
-/// 451 T313's round-3 ruling (T421): `make builder-next` and `make queue` name an open performance task no queue line names FIRST;
-/// since 461 T178 it is the policy's pick, offered as a READY entry is, by the `make builder-brief` command that briefs it (FR-012's
-/// builder tier queues nothing), and that command runs as printed. A line written for it, `make queue-add`'s, makes it an entry.
+// 451 T313's round-3 ruling (T421): `make builder-next` and `make queue` name an open performance task no queue line names FIRST;
+// since 461 T178 it is the policy's pick, offered as a READY entry is, by the `make builder-brief` command that briefs it (FR-012's
+// builder tier queues nothing), and that command runs as printed. A line written for it, `make queue-add`'s, makes it an entry.
 #[test]
 fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_printed() {
     let (dir, root, mut e) = with_perf("queue-unlisted", QUEUE);
@@ -405,11 +405,11 @@ fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_print
     drop(dir);
 }
 
-/// The reviewer's "not assumed" point (451 T313's round 3): the `make builder-brief` command the queue names for a performance entry,
-/// run as named, takes its tree, and that task's `make task-start` meets no FR-013 refusal - builder-brief itself runs no task-start
-/// (neither it nor builder-tree calls it), and the refusal passes any task FR-013's own test calls performance work. Since 461 T104
-/// the start asks the scheduling policy, whose pick is work a FREE builder could take: once the brief holds T06's tree, T06 is no
-/// pick, and a start of T02 beside it departs from nothing (the converse, a start below an open pick, is task-start's own test).
+// The reviewer's "not assumed" point (451 T313's round 3): the `make builder-brief` command the queue names for a performance entry,
+// run as named, takes its tree, and that task's `make task-start` meets no FR-013 refusal - builder-brief itself runs no task-start
+// (neither it nor builder-tree calls it), and the refusal passes any task FR-013's own test calls performance work. Since 461 T104
+// the start asks the scheduling policy, whose pick is work a FREE builder could take: once the brief holds T06's tree, T06 is no
+// pick, and a start of T02 beside it departs from nothing (the converse, a start below an open pick, is task-start's own test).
 #[test]
 fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
     let (dir, root, mut e) = with_perf(
@@ -453,9 +453,9 @@ fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
     drop(dir);
 }
 
-/// 451 T408: a tree handed out by hand - `make builder-tree`, or `make builder-brief T=<a task picked by hand>` through it -
-/// names on stderr each task in flight its queue entry overlaps, a notice and never a refusal; nothing where it overlaps none or
-/// the task has no entry.
+// 451 T408: a tree handed out by hand - `make builder-tree`, or `make builder-brief T=<a task picked by hand>` through it -
+// names on stderr each task in flight its queue entry overlaps, a notice and never a refusal; nothing where it overlaps none or
+// the task has no entry.
 #[test]
 fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-overlap");
@@ -484,8 +484,8 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     drop(dir);
 }
 
-/// 470 T30: the notice reads every held tree by the paths `policy::held` reads (470 T27) - a task no queue line names by its box line's
-/// paths, a held tree no entry in flight names by its tasks' lines' - so an unlisted task briefed by hand beside a held tree says so.
+// 470 T30: the notice reads every held tree by the paths `policy::held` reads (470 T27) - a task no queue line names by its box line's
+// paths, a held tree no entry in flight names by its tasks' lines' - so an unlisted task briefed by hand beside a held tree says so.
 #[test]
 fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
@@ -527,8 +527,8 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     drop(dir);
 }
 
-/// 470 T35: a held tree whose task lines name no path is read by its brief's crates, kept on its registry entry, as the ranking
-/// reads it (`policy::held`).
+// 470 T35: a held tree whose task lines name no path is read by its brief's crates, kept on its registry entry, as the ranking
+// reads it (`policy::held`).
 #[test]
 fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let (dir, root, mut e, _held) = queued("queue-take-brief-crates");
@@ -557,8 +557,8 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     drop(dir);
 }
 
-/// The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
-/// `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
+// The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
+// `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
 fn mechanisms(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let (dir, root) = layout_world(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
@@ -581,8 +581,8 @@ const MISREAD: &str = "or, where the test misreads the line (a quoted refusal ph
 const FIX10: &str =
     "make builder-brief T=T10 F=9001 KIND=fix ENTRY=1 SIZING_OK=\"<why, two words or more>\"";
 
-/// 451 T412: `make queue` and `make builder-next` flag a fix entry `make builder-brief` would refuse, by the brief's own mechanism
-/// test, naming what it read, the build-half command and the escape a misread line takes; the entry stays READY and is still named.
+// 451 T412: `make queue` and `make builder-next` flag a fix entry `make builder-brief` would refuse, by the brief's own mechanism
+// test, naming what it read, the build-half command and the escape a misread line takes; the entry stays READY and is still named.
 #[test]
 fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_command() {
     let (dir, root) = mechanisms("queue-flag");
@@ -623,7 +623,7 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
     drop(dir);
 }
 
-/// 451 T412: `make queue-add` says the same flag when the entry it writes is a fix its brief would refuse, and writes it.
+// 451 T412: `make queue-add` says the same flag when the entry it writes is a fix its brief would refuse, and writes it.
 #[test]
 fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
     let (_dir, root) = mechanisms("queue-add-flag");
@@ -651,9 +651,9 @@ fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
     assert!(!plain.stdout.contains("FLAG"), "{}", plain.stdout);
 }
 
-/// 451 T418: with no feature named, `make queue` and `make builder-next` pass over another feature's `queue.txt` of another form
-/// (a page session's, features 269 and 280), saying so once on stderr, and list the builders' queues; named, it is still an error,
-/// and where no queue parses the first one's error stands.
+// 451 T418: with no feature named, `make queue` and `make builder-next` pass over another feature's `queue.txt` of another form
+// (a page session's, features 269 and 280), saying so once on stderr, and list the builders' queues; named, it is still an error,
+// and where no queue parses the first one's error stands.
 #[test]
 fn with_no_feature_named_a_queue_of_another_form_is_passed_over_once() {
     let (_dir, root, _e, _tree) = queued("queue-foreign");
@@ -681,8 +681,8 @@ fn with_no_feature_named_a_queue_of_another_form_is_passed_over_once() {
     assert!(none.stderr.starts_with(first), "{}", none.stderr);
 }
 
-/// The lane's repair entries for 9001: r1 (T02, READY), r2 (T01, in flight in [`queued`]'s tree), r3 (`integrate`) and r4 (T05,
-/// READY after r1), each ejected.
+// The lane's repair entries for 9001: r1 (T02, READY), r2 (T01, in flight in [`queued`]'s tree), r3 (`integrate`) and r4 (T05,
+// READY after r1), each ejected.
 fn repaired(root: &Path) {
     let entry = |id: &str, task: &str, kind: &str| {
         format!("{{\"repair\": \"{id}\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"{kind}\", \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a-{id}.log\"}}\n")
@@ -706,9 +706,9 @@ fn repaired(root: &Path) {
     );
 }
 
-/// 461 T16 (D7), T82: `make builder-next`, `make queue` and `make builder-done`'s step 1 name the lane's open repair entry where the
-/// scheduling policy ranks it first - its own feature's oldest built work, before its queue's entries (T81 D6; `LANE_REPAIR_FIRST`
-/// is retired) - each other open entry passed over with why; and with no queue to read, alone.
+// 461 T16 (D7), T82: `make builder-next`, `make queue` and `make builder-done`'s step 1 name the lane's open repair entry where the
+// scheduling policy ranks it first - its own feature's oldest built work, before its queue's entries (T81 D6; `LANE_REPAIR_FIRST`
+// is retired) - each other open entry passed over with why; and with no queue to read, alone.
 #[test]
 fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let (_dir, root, _e, tree) = queued("queue-repair");
@@ -769,7 +769,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     assert!(super::dispatch(&p, "9001").starts_with("make builder-brief T=T03 F=9001 KIND=fix ENTRY=1   (9001 T03, line 1 of specs/9001-x/queue.txt: the scheduling policy's pick - feature 9001 (share))\n"));
 }
 
-/// 464 T37: a task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
+// 464 T37: a task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
 #[test]
 fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     let (_dir, root, _e, _tree) = queued("queue-owed");
@@ -797,8 +797,8 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     assert!(said.contains(&want), "{said}");
 }
 
-/// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart - owed its promotion
-/// since 477 T198 ticks a box when its work reaches develop (477 T203); once develop holds it, its box still open, it is owed its tick.
+// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart - owed its promotion
+// since 477 T198 ticks a box when its work reaches develop (477 T203); once develop holds it, its box still open, it is owed its tick.
 #[test]
 fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick() {
     let (_dir, root, _e, _tree) = queued("queue-landing");
@@ -845,9 +845,9 @@ fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_t
     assert!(!said.contains("owed its promotion"), "{said}");
 }
 
-/// 461 T200: an entry whose own brief the sizing refuses (a measurement past `MEASURES_MAX`) is never named the next dispatch -
-/// `make builder-next` names the next entry the brief takes, and lists the one set aside with its command and why, so its line
-/// is mended or the task split; the brief refuses that command as listed.
+// 461 T200: an entry whose own brief the sizing refuses (a measurement past `MEASURES_MAX`) is never named the next dispatch -
+// `make builder-next` names the next entry the brief takes, and lists the one set aside with its command and why, so its line
+// is mended or the task split; the brief refuses that command as listed.
 #[test]
 fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
     let (dir, root) = layout_world("queue-oversized");
@@ -874,8 +874,8 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
     drop(dir);
 }
 
-/// 468 T90: `make queue-add` refuses a `waits=GM` no open GM question names, and `make queue` says how long each waiting line with
-/// `waits=` has held, by its line's last commit. Found 2026-12-03: 468 T87 sat ~4 h on a `waits=GM` written for a lane condition.
+// 468 T90: `make queue-add` refuses a `waits=GM` no open GM question names, and `make queue` says how long each waiting line with
+// `waits=` has held, by its line's last commit. Found 2026-12-03: 468 T87 sat ~4 h on a `waits=GM` written for a lane condition.
 #[test]
 fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     let (_dir, root) = layout_world("queue-gm");
@@ -919,7 +919,7 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     assert!(aged && why, "{listed}");
 }
 
-/// 468 T94: a lane wait holds while its batch (a repair's, its own) is not landed, ends on its own, and says how long it has held.
+// 468 T94: a lane wait holds while its batch (a repair's, its own) is not landed, ends on its own, and says how long it has held.
 #[test]
 fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_how_long() {
     let (_dir, root) = layout_world("queue-lane");

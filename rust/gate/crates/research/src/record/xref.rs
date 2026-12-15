@@ -1,6 +1,6 @@
-//! Cross-links between a research page and the drawing page about it (`record/xref.py`, features 292, 303; ported by feature 449 T144). A
-//! link is never typed: the pairing is the STEM, or a lone drawing page's `about:`, and the build writes a small link under both headings,
-//! two-way by construction (the GM, 2026-09-29: *"that linking should be automated"*).
+// Cross-links between a research page and the drawing page about it (`record/xref.py`, features 292, 303; ported by feature 449 T144). A
+// link is never typed: the pairing is the STEM, or a lone drawing page's `about:`, and the build writes a small link under both headings,
+// two-way by construction (the GM, 2026-09-29: *"that linking should be automated"*).
 
 use crate::record::questions::{Page, Record};
 use crate::{re, Error, Result};
@@ -8,14 +8,14 @@ use crate::{re, Error, Result};
 pub const TO_RENDERING: &str = "How it's drawn";
 pub const TO_RESEARCH: &str = "The history behind it";
 
-/// A drawing page and the research page it is about, by file name.
+// A drawing page and the research page it is about, by file name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pair {
     pub drawing: String,
     pub research: String,
 }
 
-/// Every drawing page with the research page it is about, in number order.
+// Every drawing page with the research page it is about, in number order.
 #[must_use]
 pub fn pairs(record: &Record) -> Vec<Pair> {
     let mut out = Vec::new();
@@ -36,10 +36,10 @@ pub fn pairs(record: &Record) -> Vec<Pair> {
     out
 }
 
-/// The page with a `<span class="xref">` written at the start of its heading, linking each page it is paired with.
-///
-/// # Errors
-/// A page whose heading is not in its text (the Python's assertion; `questions.load` read every heading from this text).
+// The page with a `<span class="xref">` written at the start of its heading, linking each page it is paired with.
+//
+// # Errors
+// A page whose heading is not in its text (the Python's assertion; `questions.load` read every heading from this text).
 pub fn link(page_html: &str, page: &Page, all_pairs: &[Pair]) -> Result<String> {
     let mut anchors: Vec<String> = all_pairs
         .iter()

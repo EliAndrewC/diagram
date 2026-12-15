@@ -1,4 +1,4 @@
-//! Each label fault a claim's own words show, and none on a right label.
+// Each label fault a claim's own words show, and none on a right label.
 
 use std::collections::HashMap;
 

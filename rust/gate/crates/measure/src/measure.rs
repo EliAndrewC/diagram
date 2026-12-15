@@ -1,6 +1,6 @@
-//! What things cost (feature 449 T75, the second slice of `scripts/measure/`, `ask:449-T068-scope`): the recorded figures re-run, the time
-//! ratchets and what a gate run costs. `probe`, which set each seed's verdict beside HEAD's, was removed by T230: no seed is let fail
-//! now (`make seeds` refuses any), so worse than HEAD is any failure, which `make cohort` names.
+// What things cost (feature 449 T75, the second slice of `scripts/measure/`, `ask:449-T068-scope`): the recorded figures re-run, the time
+// ratchets and what a gate run costs. `probe`, which set each seed's verdict beside HEAD's, was removed by T230: no seed is let fail
+// now (`make seeds` refuses any), so worse than HEAD is any failure, which `make cohort` names.
 
 use std::path::Path;
 
@@ -50,7 +50,7 @@ pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;
 pub use l7r_gate_trials::measure::*;
 
-/// `l7r-gate measure ...`.
+// `l7r-gate measure ...`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     match args.first().map(String::as_str) {
@@ -147,14 +147,14 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-/// Seconds since the epoch, now.
+// Seconds since the epoch, now.
 fn now_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
 }
 
-/// The date seven days before today, as `YYYY-MM-DD`: the default window of the subagent report.
+// The date seven days before today, as `YYYY-MM-DD`: the default window of the subagent report.
 fn a_week_ago() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

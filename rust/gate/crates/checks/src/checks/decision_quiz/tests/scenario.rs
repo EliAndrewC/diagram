@@ -1,5 +1,5 @@
-//! The question-writer asked for about half scenario questions, keyed to the rule's exits in its citing code, and more of them beside
-//! a stored set short of them (483 T30; spec US8 scenarios 1-2, FR-030, SC-018; plan D15).
+// The question-writer asked for about half scenario questions, keyed to the rule's exits in its citing code, and more of them beside
+// a stored set short of them (483 T30; spec US8 scenarios 1-2, FR-030, SC-018; plan D15).
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use crate::checks::tests::{put, repo};
 const CODE: &str = "rust/guard/src/guards/some.rs";
 const RULED: &str = "rust/guard/src/guards/some/held.rs";
 
-/// `SOME_RULE` with a refs.json naming its citing file twice.
+// `SOME_RULE` with a refs.json naming its citing file twice.
 fn cited(root: &Path) {
     ident(root, "SOME_RULE");
     let one =

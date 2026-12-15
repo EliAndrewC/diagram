@@ -1,22 +1,22 @@
-//! A WARM BUILDER's calls split among its briefs (471 T14, from 462 T615; the `builder-reuse` knob of 462 T588). A builder's lines
-//! all carry the task of its launch's brief (`flight::Agent::task`, its meta file), so under `warm`, where the session sends the
-//! next task's brief to a builder that has reported, every call of every later task was booked to the first, and only
-//! `reuse`'s column sum was whole.
-//!
-//! THE BRIEFS OF A BUILDER are read from the pool's log (`builder-pool.log`, its `brief` and `done` lines) and its own calls'
-//! times: its FIRST is the last brief at or before its first call whose holder names its feature number and its task; each later
-//! brief logged `reuse: warm` goes, in time order, to the builder whose current brief has handed in at or before it (a builder that
-//! has reported) and whose first call after it comes soonest - the brief's `SendMessage` wakes that builder, while a builder still
-//! idle makes no call, so no other field is needed (none of the pool's or event log's lines names the agent a brief went to). A
-//! builder's waking call past a later warm brief is that brief's, not this one's. A warm brief no reported builder wakes for is a
-//! fresh dispatch's in all but its word, and is left to its own agent. Two warm briefs a few seconds apart whose builders both
-//! wake after the second can be paired wrongly: a GUESS rule (the pool log names no agent), measured on no warm window yet -
-//! the pool logs held no `reuse: warm` line on 2026-12-01.
-//!
-//! EACH CALL is booked to the brief whose time is the last at or before it (a call before the first warm brief, the first brief's
-//! task, as before): so a builder's report written after its hand-in stays its task's, and its next brief's calls begin at that
-//! brief. A brief is booked under its feature's key and its FIRST task, as a fresh builder of a bundle is (`Agent::task`, its
-//! dispatch's first task); a landed task of the brief's tasks is preferred, so a bundle's sum (`beside::bundles`) takes it either way.
+// A WARM BUILDER's calls split among its briefs (471 T14, from 462 T615; the `builder-reuse` knob of 462 T588). A builder's lines
+// all carry the task of its launch's brief (`flight::Agent::task`, its meta file), so under `warm`, where the session sends the
+// next task's brief to a builder that has reported, every call of every later task was booked to the first, and only
+// `reuse`'s column sum was whole.
+//
+// THE BRIEFS OF A BUILDER are read from the pool's log (`builder-pool.log`, its `brief` and `done` lines) and its own calls'
+// times: its FIRST is the last brief at or before its first call whose holder names its feature number and its task; each later
+// brief logged `reuse: warm` goes, in time order, to the builder whose current brief has handed in at or before it (a builder that
+// has reported) and whose first call after it comes soonest - the brief's `SendMessage` wakes that builder, while a builder still
+// idle makes no call, so no other field is needed (none of the pool's or event log's lines names the agent a brief went to). A
+// builder's waking call past a later warm brief is that brief's, not this one's. A warm brief no reported builder wakes for is a
+// fresh dispatch's in all but its word, and is left to its own agent. Two warm briefs a few seconds apart whose builders both
+// wake after the second can be paired wrongly: a GUESS rule (the pool log names no agent), measured on no warm window yet -
+// the pool logs held no `reuse: warm` line on 2026-12-01.
+//
+// EACH CALL is booked to the brief whose time is the last at or before it (a call before the first warm brief, the first brief's
+// task, as before): so a builder's report written after its hand-in stays its task's, and its next brief's calls begin at that
+// brief. A brief is booked under its feature's key and its FIRST task, as a fresh builder of a bundle is (`Agent::task`, its
+// dispatch's first task); a landed task of the brief's tasks is preferred, so a bundle's sum (`beside::bundles`) takes it either way.
 
 use std::collections::HashMap;
 
@@ -28,24 +28,24 @@ use super::super::where_time::columns::Agent;
 use super::book::{review_cat, Key};
 use super::held::holder;
 
-/// Each split builder's segments, by agent id: (from when, the key its calls from then are booked to), in time order. A builder
-/// with no warm brief is not in it.
+// Each split builder's segments, by agent id: (from when, the key its calls from then are booked to), in time order. A builder
+// with no warm brief is not in it.
 pub type Segments = HashMap<String, Vec<(f64, Key)>>;
 
-/// Each agent's model calls in time order: (when, tokens, model).
+// Each agent's model calls in time order: (when, tokens, model).
 pub type Timed = HashMap<String, Vec<(f64, Tok, String)>>;
 
-/// What the split reads.
+// What the split reads.
 pub struct Warm<'a> {
-    /// The pool logs' text, every clone's.
+    // The pool logs' text, every clone's.
     pub pools: &'a [String],
-    /// Each agent's calls, timed.
+    // Each agent's calls, timed.
     pub timed: &'a Timed,
-    /// The landed tasks' keys.
+    // The landed tasks' keys.
     pub landed: &'a [Key],
 }
 
-/// A brief: (when, tree, detail, its feature number, its tasks, warm).
+// A brief: (when, tree, detail, its feature number, its tasks, warm).
 struct Brief {
     at: f64,
     tree: String,
@@ -62,7 +62,7 @@ fn field(v: &Value, k: &str) -> String {
         .to_owned()
 }
 
-/// The builders' segments: `feature` is each agent's feature (its lines'), `agents` every agent (a review agent never split).
+// The builders' segments: `feature` is each agent's feature (its lines'), `agents` every agent (a review agent never split).
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
 #[expect(
@@ -181,7 +181,7 @@ pub fn segments(w: &Warm, agents: &[Agent], feature: &HashMap<String, String>) -
     out
 }
 
-/// The key `at` is booked to under `segs`, `base` before the first.
+// The key `at` is booked to under `segs`, `base` before the first.
 #[must_use]
 pub fn key_at(segs: &[(f64, Key)], at: f64, base: &Key) -> Key {
     segs.iter()

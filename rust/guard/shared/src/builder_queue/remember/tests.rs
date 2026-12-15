@@ -1,5 +1,5 @@
-//! 468 T173: a task's remembered state names each hand-in ref of it with its commit and its hand-in's state on the lane (468 T178),
-//! so the memory ends when the hand-in moves on the lane.
+// 468 T173: a task's remembered state names each hand-in ref of it with its commit and its hand-in's state on the lane (468 T178),
+// so the memory ends when the hand-in moves on the lane.
 // GUARD_EDIT_OK: feature 468 fix-up r234 - a test of HandIns::state reaching its hand-in refs
 
 use std::fmt::Write as _;
@@ -106,8 +106,8 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
 }
 
 // GUARD_EDIT_OK: feature 477 T18 - a test of Waits, the owed repairs a pass's line names
-/// 477 T18: a pass's line naming an owed repair holding no tree adds it to the state; a line naming none, or a repair not owed, adds
-/// nothing; the repair holding its tree, nothing.
+// 477 T18: a pass's line naming an owed repair holding no tree adds it to the state; a line naming none, or a repair not owed, adds
+// nothing; the repair holding its tree, nothing.
 #[test]
 fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one() {
     let dir = crate::tempdir::TempDir::new("builder-queue-remember-waits");
@@ -144,9 +144,9 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
 }
 
 // GUARD_EDIT_OK: feature 477 T240 - a test of Waits naming the pool tree a pass's line names, so the pass ends when it frees
-/// RED FIRST (477 T240): a pass's line naming a task a pool tree holds (`451 T5`'s builder) or the tree itself (`b0`) adds that
-/// tree's hold to the state, so the pass ends once the tree frees or is taken for other work; a free tree, a tree the line does not
-/// name, and a name only inside a longer word add nothing.
+// RED FIRST (477 T240): a pass's line naming a task a pool tree holds (`451 T5`'s builder) or the tree itself (`b0`) adds that
+// tree's hold to the state, so the pass ends once the tree frees or is taken for other work; a free tree, a tree the line does not
+// name, and a name only inside a longer word add nothing.
 #[test]
 fn a_line_naming_a_held_tree_or_its_task_waits_on_that_tree() {
     let dir = crate::tempdir::TempDir::new("builder-queue-remember-tree");

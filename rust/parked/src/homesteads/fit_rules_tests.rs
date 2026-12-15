@@ -1,7 +1,7 @@
-//! The fit rules past the raster: their unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the fit rules' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The fit rules past the raster: their unit tests (feature 444 T30).
+//
+// Research:
+//     the fit rules' tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(
     clippy::many_single_char_names,
     reason = "a bundle, its yard and the tally, named as the rules name them"
@@ -49,7 +49,7 @@ fn square(c: Pt, r: f64) -> Vec<Pt> {
     ]
 }
 
-/// The persimmon of `b` moved to `at`, its box with it.
+// The persimmon of `b` moved to `at`, its box with it.
 fn tree_at(b: &mut Bundle, at: Pt) {
     let k = b
         .fixtures

@@ -1,7 +1,7 @@
-//! The web's faces' unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the faces' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The web's faces' unit tests (feature 444 T30).
+//
+// Research:
+//     the faces' tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::faces::{cuts_of, needles, web_faces, Face};
 use super::Counts;

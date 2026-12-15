@@ -1,10 +1,10 @@
-//! A hold-out's reading of a commit as another's pick ([`same`]) on its own: a hold-out reads the batch's fix-up and its reverts by it.
+// A hold-out's reading of a commit as another's pick ([`same`]) on its own: a hold-out reads the batch's fix-up and its reverts by it.
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 
 use super::same;
 
-/// A commit of `rel` on `dir`'s HEAD with the subject `subject`, its sha.
+// A commit of `rel` on `dir`'s HEAD with the subject `subject`, its sha.
 fn made(dir: &std::path::Path, rel: &str, subject: &str) -> String {
     put(dir, rel, subject);
     git(dir, &["add", "-A"]);

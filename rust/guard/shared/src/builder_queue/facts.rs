@@ -1,4 +1,4 @@
-//! The facts a queue's states are computed from (split out of `builder_queue.rs` at the 1,000-line bar, 2026-11-29).
+// The facts a queue's states are computed from (split out of `builder_queue.rs` at the 1,000-line bar, 2026-11-29).
 
 // GUARD_EDIT_OK: feature 464 T61 - a new operation: the queue reads develop's tasks.md and plan.md at hand-in-base staged
 
@@ -10,64 +10,64 @@ use serde_json::Value;
 use super::{is_task, list, Entry, Facts, State};
 use crate::builder_pool::Tree;
 
-/// A feature directory's key: the number its name opens with.
+// A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     name.chars().take_while(char::is_ascii_digit).collect()
 }
 
-/// The repairs answered moot, and each repair's `done` commits ([`Reads`]' `answered`).
+// The repairs answered moot, and each repair's `done` commits ([`Reads`]' `answered`).
 type Answered = (BTreeSet<String>, BTreeMap<String, Vec<String>>);
 
-/// A `done` line of the pool's log ([`Reads`]' `dones`): its tasks as (feature, task), each read by its own feature, and the entry
-/// it names (`"entry": k`), none where it names none, and whether its commit is a build half's hand-in (477 T538: [`facts_in`]'s
-/// `halves`).
+// A `done` line of the pool's log ([`Reads`]' `dones`): its tasks as (feature, task), each read by its own feature, and the entry
+// it names (`"entry": k`), none where it names none, and whether its commit is a build half's hand-in (477 T538: [`facts_in`]'s
+// `halves`).
 type Done = (Vec<(String, String)>, Option<usize>, bool);
 
-/// THE READS EVERY BOARD OF A RANKING SHARES (472 T12): the pool's log, the lane's log, the hand-ins and the done refs, read once
-/// a ranking, and which repair-answering commits `origin/main` holds, asked once and only where a board asks it. Each board read
-/// them afresh - the lane's log (1.0 MB) and the pool's (0.64 MB, twice) parsed per board and a `git merge-base --is-ancestor` a
-/// commit, 33 of 1,118 git starts a `make builder-next` (observed 2026-12-01, method: a git shim on PATH logging every call).
+// THE READS EVERY BOARD OF A RANKING SHARES (472 T12): the pool's log, the lane's log, the hand-ins and the done refs, read once
+// a ranking, and which repair-answering commits `origin/main` holds, asked once and only where a board asks it. Each board read
+// them afresh - the lane's log (1.0 MB) and the pool's (0.64 MB, twice) parsed per board and a `git merge-base --is-ancestor` a
+// commit, 33 of 1,118 git starts a `make builder-next` (observed 2026-12-01, method: a git shim on PATH logging every call).
 pub struct Reads {
     // 470 T148: the logs as the pool-idle Stop's one reading parsed them ([`crate::lane_wake::Reading::logs`]), shared
     pool: std::sync::Arc<Vec<Value>>,
     lane: std::sync::Arc<Vec<Value>>,
     all: Vec<crate::lane_log::HandIn>,
     fix_ups: Vec<crate::lane_log::HandIn>, // GUARD_EDIT_OK: 477 T377 - the reading's fold's, for the owed tick
-    /// The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`super::task_refs::read`],
-    /// 463 T149); a read that failed, none.
+    // The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`super::task_refs::read`],
+    // 463 T149); a read that failed, none.
     pub refs: BTreeSet<String>,
     on_main: std::cell::OnceCell<BTreeSet<String>>,
     // GUARD_EDIT_OK: feature 470 T135 - the lane log's index by commit, built once a ranking where a board asks it
-    /// The lane's log by the commits its lines name ([`crate::lane_log::Mentions`]), built the first time a board asks (470 T135).
+    // The lane's log by the commits its lines name ([`crate::lane_log::Mentions`]), built the first time a board asks (470 T135).
     index: std::cell::OnceCell<crate::lane_log::Mentions>,
-    /// The repairs a `moot` line answers and each repair's `done` commits, from the pool's log in one pass the first time a board asks
-    /// ([`crate::lane_log::moots`], [`crate::lane_log::answers`]; 470 T135).
+    // The repairs a `moot` line answers and each repair's `done` commits, from the pool's log in one pass the first time a board asks
+    // ([`crate::lane_log::moots`], [`crate::lane_log::answers`]; 470 T135).
     answered: std::cell::OnceCell<Answered>,
-    /// The pool log's `done` lines, each its tasks with their own features ([`crate::lane_log::own`]) and the entry it names, read
-    /// once a ranking the first time a board asks (470 T135: each board split every line of the log, 0.5 of the ranking's 2.5
-    /// billion instructions on 2026-12-05).
+    // The pool log's `done` lines, each its tasks with their own features ([`crate::lane_log::own`]) and the entry it names, read
+    // once a ranking the first time a board asks (470 T135: each board split every line of the log, 0.5 of the ranking's 2.5
+    // billion instructions on 2026-12-05).
     dones: std::cell::OnceCell<Vec<Done>>,
-    /// Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asked `tasks.md` and `plan.md` of one feature up
-    /// to five times, each a `git show` at `staged` - 65 of a `make builder-next`'s 118 git starts, for 33 files (472 T13, observed
-    /// 2026-12-02 by a git shim on PATH logging every call).
+    // Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asked `tasks.md` and `plan.md` of one feature up
+    // to five times, each a `git show` at `staged` - 65 of a `make builder-next`'s 118 git starts, for 33 files (472 T13, observed
+    // 2026-12-02 by a git shim on PATH logging every call).
     texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
-    /// The git common directory, where a lane wait's repair entries are read (468 T94, [`super::lane::all`]).
+    // The git common directory, where a lane wait's repair entries are read (468 T94, [`super::lane::all`]).
     pub(super) common: std::path::PathBuf,
     // GUARD_EDIT_OK: feature 477 T265 - the lane's batches in the Stop's reading's cell, formed once between them
-    /// The lane's batches, in the cell the reading read over shares ([`crate::lane_wake::Reading::batches_cell`], 477 T265).
+    // The lane's batches, in the cell the reading read over shares ([`crate::lane_wake::Reading::batches_cell`], 477 T265).
     batches: std::rc::Rc<std::cell::OnceCell<Vec<crate::lane_log::Batch>>>,
 }
 
 impl Reads {
-    /// The reads of `clone`, whose git common directory is `common`.
+    // The reads of `clone`, whose git common directory is `common`.
     #[must_use]
     pub fn of(clone: &Path, common: &Path) -> Self {
         Self::over(clone, &crate::lane_wake::Reading::new(common.to_path_buf()))
     }
 
-    /// The reads of `clone` over `read`, the pool-idle Stop's one reading of the lane's and the pool's logs under its git common
-    /// directory (470 T148: the ranking parsed both again beside it, 905M of a 1.79G-instruction Stop, callgrind 2026-12-05).
+    // The reads of `clone` over `read`, the pool-idle Stop's one reading of the lane's and the pool's logs under its git common
+    // directory (470 T148: the ranking parsed both again beside it, 905M of a 1.79G-instruction Stop, callgrind 2026-12-05).
     #[must_use]
     pub fn over(clone: &Path, read: &crate::lane_wake::Reading) -> Self {
         let (lane, pool) = read.logs();
@@ -94,25 +94,25 @@ impl Reads {
     }
 
     // GUARD_EDIT_OK: feature 477 T265 - the lane's batches formed once a ranking and its reading, for the lane waits
-    /// The lane's batches ([`crate::lane_log::batches`]), formed at the first ask of this or the reading it was read over (477 T265).
+    // The lane's batches ([`crate::lane_log::batches`]), formed at the first ask of this or the reading it was read over (477 T265).
     pub(super) fn batches(&self) -> &[crate::lane_log::Batch] {
         self.batches
             .get_or_init(|| crate::lane_log::batches(&self.lane))
     }
 
-    /// The lane's log, as read once a ranking (468 T94: a lane wait's batch).
+    // The lane's log, as read once a ranking (468 T94: a lane wait's batch).
     pub(super) fn lane(&self) -> &[Value] {
         &self.lane
     }
 
-    /// The pool's log, as read once a ranking (470 T135: `policy::on_main` parsed it again).
+    // The pool's log, as read once a ranking (470 T135: `policy::on_main` parsed it again).
     pub(super) fn pool(&self) -> &[Value] {
         &self.pool
     }
 
-    /// Whether the repair `r` is answered: a `moot` line of the pool's log answers it ([`crate::lane_log::mooted`]), or a `done`
-    /// line answering it names a commit `origin/main` holds ([`crate::lane_log::answered_on_main`]) - their rules, the pool's log
-    /// gathered once a ranking (470 T135: a pass of it an ejected hand-in, 0.5 of the ranking's 2.5 billion instructions).
+    // Whether the repair `r` is answered: a `moot` line of the pool's log answers it ([`crate::lane_log::mooted`]), or a `done`
+    // line answering it names a commit `origin/main` holds ([`crate::lane_log::answered_on_main`]) - their rules, the pool's log
+    // gathered once a ranking (470 T135: a pass of it an ejected hand-in, 0.5 of the ranking's 2.5 billion instructions).
     fn answered(&self, clone: &Path, r: &str) -> bool {
         let (moots, answers) = self.answered.get_or_init(|| {
             let own = |s: &&str| (*s).to_owned();
@@ -132,7 +132,7 @@ impl Reads {
                     .is_some_and(|cs| cs.iter().any(|c| self.on_main(clone, c))))
     }
 
-    /// The pool log's `done` lines read once a ranking ([`Reads`]' `dones`).
+    // The pool log's `done` lines read once a ranking ([`Reads`]' `dones`).
     fn dones(&self) -> &[Done] {
         self.dones.get_or_init(|| {
             // the build halves' hand-in commits, their kinds folded from the briefs (477 T538; the pool's reading keeps no brief line)
@@ -161,33 +161,33 @@ impl Reads {
         })
     }
 
-    /// The lane's log indexed by commit, built once a ranking (470 T135).
+    // The lane's log indexed by commit, built once a ranking (470 T135).
     fn mentions(&self) -> &crate::lane_log::Mentions {
         self.index
             .get_or_init(|| crate::lane_log::Mentions::new(&self.lane))
     }
 
     // GUARD_EDIT_OK: 477 T377 - the hand-ins and fix-ups from the reading's fold of the pool's done lines
-    /// The pool's hand-ins, as the reading read them ([`crate::lane_wake::Reading::hand_ins`]).
+    // The pool's hand-ins, as the reading read them ([`crate::lane_wake::Reading::hand_ins`]).
     pub(super) fn hand_ins(&self) -> &[crate::lane_log::HandIn] {
         &self.all
     }
 
-    /// The pool's hand-ins and fix-ups ([`crate::lane_log::hand_ins_and_fix_ups`]) from the reading's fold of the pool's done
-    /// lines ([`crate::lane_wake::Reading::done_lines`], 477 T377), for the owed tick.
+    // The pool's hand-ins and fix-ups ([`crate::lane_log::hand_ins_and_fix_ups`]) from the reading's fold of the pool's done
+    // lines ([`crate::lane_wake::Reading::done_lines`], 477 T377), for the owed tick.
     pub(super) fn fix_ups(&self) -> Vec<crate::lane_log::HandIn> {
         self.fix_ups.clone()
     }
 
-    /// The features the pool's hand-ins name, by key: those `policy::on_main::read` asks the open boxes of (472 T31).
+    // The features the pool's hand-ins name, by key: those `policy::on_main::read` asks the open boxes of (472 T31).
     pub(super) fn hand_in_keys(&self) -> BTreeSet<&str> {
         self.all.iter().map(|h| h.feature.as_str()).collect()
     }
 
-    /// Every spec file this ranking read, by its path in the clone: kept on the ranking so `policy::asked` reads no file again
-    /// (472 T31). THE LOGS ARE FREED ON A THREAD OF THEIR OWN (470 T142): dropping the two logs' values was 64 million of `make
-    /// builder-next`'s 1.17 billion instructions (callgrind 2026-12-05), 21 ms in the test build, all of it on the ranking's path;
-    /// where that thread cannot start they are freed here.
+    // Every spec file this ranking read, by its path in the clone: kept on the ranking so `policy::asked` reads no file again
+    // (472 T31). THE LOGS ARE FREED ON A THREAD OF THEIR OWN (470 T142): dropping the two logs' values was 64 million of `make
+    // builder-next`'s 1.17 billion instructions (callgrind 2026-12-05), 21 ms in the test build, all of it on the ranking's path;
+    // where that thread cannot start they are freed here.
     #[must_use]
     pub fn into_texts(self) -> BTreeMap<std::path::PathBuf, String> {
         // GUARD_EDIT_OK: feature 470 T142 - the parsed logs freed off the ranking's path
@@ -206,7 +206,7 @@ impl Reads {
         texts.into_inner()
     }
 
-    /// [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.
+    // [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.
     pub fn spec(&self, dir: &Path, name: &str) -> String {
         let at = dir.join(name);
         if let Some(t) = self.texts.borrow().get(&at) {
@@ -218,7 +218,7 @@ impl Reads {
     }
 
     // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read once a ranking, where tasks.md is
-    /// [`done_text`] of the feature directory `dir`, read once a ranking (477 T22), kept beside the spec files under its path.
+    // [`done_text`] of the feature directory `dir`, read once a ranking (477 T22), kept beside the spec files under its path.
     pub fn done(&self, dir: &Path) -> String {
         let at = dir.join(crate::speckit::tasks::DONE);
         if let Some(t) = self.texts.borrow().get(&at) {
@@ -229,9 +229,9 @@ impl Reads {
         text
     }
 
-    /// Reads `tasks.md` and `plan.md` of each of the feature directories `dirs` (of one clone) not yet read, at `staged` in ONE
-    /// `git cat-file --batch` ([`crate::speckit::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
-    /// Elsewhere nothing: the clone's own files are read as asked, no git started.
+    // Reads `tasks.md` and `plan.md` of each of the feature directories `dirs` (of one clone) not yet read, at `staged` in ONE
+    // `git cat-file --batch` ([`crate::speckit::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
+    // Elsewhere nothing: the clone's own files are read as asked, no git started.
     pub fn preload(&self, dirs: &[std::path::PathBuf]) {
         let Some(first) = dirs.first() else {
             return;
@@ -291,8 +291,8 @@ impl Reads {
         }
     }
 
-    /// Whether `origin/main` holds `c`, a commit of a `done` line answering a repair: every such commit asked in one
-    /// [`held_by`] the first time, none where no board asks.
+    // Whether `origin/main` holds `c`, a commit of a `done` line answering a repair: every such commit asked in one
+    // [`held_by`] the first time, none where no board asks.
     fn on_main(&self, clone: &Path, c: &str) -> bool {
         self.on_main
             .get_or_init(|| {
@@ -308,19 +308,19 @@ impl Reads {
     }
 }
 
-/// THOSE OF `commits` THAT `rev` HOLDS (an ancestor of it, or it), as `git merge-base --is-ancestor` reads each, in two git calls
-/// whatever their count (472 T12): `rev-list --no-walk` names the commits the clone has (a name it cannot read is held by
-/// nothing, as `--is-ancestor` refuses it), then `rev-list ^rev` those commits names the ones `rev` lacks. A `rev` git cannot read
-/// holds none: `--ignore-missing` drops `^rev`, so every commit reads as lacking. Each is returned as it was asked.
+// THOSE OF `commits` THAT `rev` HOLDS (an ancestor of it, or it), as `git merge-base --is-ancestor` reads each, in two git calls
+// whatever their count (472 T12): `rev-list --no-walk` names the commits the clone has (a name it cannot read is held by
+// nothing, as `--is-ancestor` refuses it), then `rev-list ^rev` those commits names the ones `rev` lacks. A `rev` git cannot read
+// holds none: `--ignore-missing` drops `^rev`, so every commit reads as lacking. Each is returned as it was asked.
 pub(super) fn held_by(clone: &Path, commits: &[&str], rev: &str) -> BTreeSet<String> {
     held_by_each(clone, &[(rev, commits.to_vec())])
         .pop()
         .unwrap_or_default()
 }
 
-/// [`held_by`] for several revs, each with its own commits, in one more git call a rev (470 T97): the commits the clone has named by
-/// ONE `rev-list --no-walk` over every rev's asks, then one `rev-list ^rev` a rev - `make lane`'s repairs asked `staging` and
-/// `origin/main` in four calls, now three. Each rev's held set in `asks`' order.
+// [`held_by`] for several revs, each with its own commits, in one more git call a rev (470 T97): the commits the clone has named by
+// ONE `rev-list --no-walk` over every rev's asks, then one `rev-list ^rev` a rev - `make lane`'s repairs asked `staging` and
+// `origin/main` in four calls, now three. Each rev's held set in `asks`' order.
 pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTreeSet<String>> {
     let run = |head: &[&str], tail: &[&str]| {
         let args: Vec<&str> = head.iter().chain(tail).copied().collect();
@@ -364,13 +364,13 @@ pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTre
         .collect()
 }
 
-/// The facts of the feature at `dir` in `clone`, whose git common directory is `common` and whose pool is `trees`.
+// The facts of the feature at `dir` in `clone`, whose git common directory is `common` and whose pool is `trees`.
 #[must_use]
 pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
     facts_in(clone, dir, trees, &Reads::of(clone, common))
 }
 
-/// [`facts`] over a ranking's shared `reads` ([`Reads`]).
+// [`facts`] over a ranking's shared `reads` ([`Reads`]).
 #[must_use]
 pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Facts {
     let key = key_of(dir);
@@ -448,7 +448,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     }
 }
 
-/// The task ids of `text`'s ticked boxes (`- [x] T<n>` or `- [X] T<n>`, indented or not).
+// The task ids of `text`'s ticked boxes (`- [x] T<n>` or `- [X] T<n>`, indented or not).
 fn ticked_in(text: &str) -> BTreeSet<String> {
     text.lines()
         .map(str::trim_start)
@@ -463,14 +463,14 @@ fn ticked_in(text: &str) -> BTreeSet<String> {
 
 // GUARD_EDIT_OK: feature 486 T04 - a new operation: a wait's box read on develop, its tasks and archive
 // PROCESS: TASK_TICK_BRANCH.waits_read_develop
-/// A WAIT READS ITS TASK'S BOX ON `develop` (486 T04; plan D6, spec FR-006): the tasks of the feature at `dir` whose boxes
-/// [`super::policy::on_main::DEVELOP`] holds ticked, in its `tasks.md` (its rolled-over parts too) or its archive - at
-/// `hand-in-base` `staged`, where the queue's other reads are `staging`'s ([`spec_text`]); elsewhere `ticked`, the clone's own
-/// files being the one record. Read only where `waits` (some entry of the queue names a `waits=`): ONE `git cat-file --batch` for
-/// `tasks.md`, the archive's index and its flat file, one more for the parts they name; none where nothing is waited on (then
-/// empty). A `develop` git cannot read holds no box: every wait on a task stays unmet (the safe side). WHY: once a hand-in ticks
-/// its box on `staging` (D2), a wait read there would be met before the correctness tier promoted the work, earlier than today;
-/// the open boxes the queue offers stay `staging`'s, so a task handed in is not offered again.
+// A WAIT READS ITS TASK'S BOX ON `develop` (486 T04; plan D6, spec FR-006): the tasks of the feature at `dir` whose boxes
+// [`super::policy::on_main::DEVELOP`] holds ticked, in its `tasks.md` (its rolled-over parts too) or its archive - at
+// `hand-in-base` `staged`, where the queue's other reads are `staging`'s ([`spec_text`]); elsewhere `ticked`, the clone's own
+// files being the one record. Read only where `waits` (some entry of the queue names a `waits=`): ONE `git cat-file --batch` for
+// `tasks.md`, the archive's index and its flat file, one more for the parts they name; none where nothing is waited on (then
+// empty). A `develop` git cannot read holds no box: every wait on a task stays unmet (the safe side). WHY: once a hand-in ticks
+// its box on `staging` (D2), a wait read there would be met before the correctness tier promoted the work, earlier than today;
+// the open boxes the queue offers stay `staging`'s, so a task handed in is not offered again.
 pub(super) fn promoted(
     clone: &Path,
     dir: &Path,
@@ -502,14 +502,14 @@ pub(super) fn promoted(
     ticked_in(&(open_md + "\n" + &crate::speckit::archive::text(&both, done)))
 }
 
-/// A WAIT ENDS ON MAIN, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
-/// `done` line of the pool's log carrying a commit - a repair's after the change it repairs - names a commit that is not an ancestor
-/// of origin/main ([`super::policy::on_main::MAIN`]), nor, where `develop` says the start base is `develop` ([`develop_start`], 477 T61), of `develop`, with
-/// that commit. WHY: the done ref goes at the carry onto `staging`, so on
-/// 2026-12-01 `make builder-next` offered 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
-/// Each task's feature read by [`crate::lane_log::own`] (`9 T1,451:T3` is 451's T3). A commit the clone lacks, or an origin/main it
-/// cannot read, is not on main: the line waits (the safe side), naming the commit. Read from the ranking's shared [`Reads`] (472
-/// T12): the pool's log already parsed, and every waited commit asked in one [`held_by`]; no git call where nothing is waited on.
+// A WAIT ENDS ON MAIN, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
+// `done` line of the pool's log carrying a commit - a repair's after the change it repairs - names a commit that is not an ancestor
+// of origin/main ([`super::policy::on_main::MAIN`]), nor, where `develop` says the start base is `develop` ([`develop_start`], 477 T61), of `develop`, with
+// that commit. WHY: the done ref goes at the carry onto `staging`, so on
+// 2026-12-01 `make builder-next` offered 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
+// Each task's feature read by [`crate::lane_log::own`] (`9 T1,451:T3` is 451's T3). A commit the clone lacks, or an origin/main it
+// cannot read, is not on main: the line waits (the safe side), naming the commit. Read from the ranking's shared [`Reads`] (472
+// T12): the pool's log already parsed, and every waited commit asked in one [`held_by`]; no git call where nothing is waited on.
 pub(super) fn unlanded(
     clone: &Path,
     reads: &Reads,
@@ -543,24 +543,24 @@ pub(super) fn unlanded(
     last
 }
 
-/// IS A BUILDER'S TREE STARTED AT `develop`'s TIP (477 T61; `start-base`, 461 plan D18)? Then a wait is met by a commit `develop`
-/// holds as well as one origin/main holds: the handout stands at `develop`'s tip with origin/main merged into the tree's own base,
-/// so either is in the tree a builder starts from - the test `make builder-brief`'s handout applies. WHY: on 2026-12-07 ~05:00Z
-/// `make builder-next` held 479 T03 and T04 (waits=T02) for T02's 84b1a1e7f6 not yet on origin/main, while `make builder-brief
-/// T=T03 F=479` handed out b3, which held it - each link of a chained feature waited a lane landing (hours). b3 stood at
-/// `staging`'s tip, not `develop`'s (develop first held 84b1a1e7f6 at dcb720b4e5, 05:00:13Z): T03's line names T02, whose done commit
-/// `staging` held and `develop` lacked, so its handout started there ([`super::staging_start::staging_start`]); such an entry's wait
-/// is met on `staging` too ([`staging_met`], lane-259 f329). Any other entry's commit on `staging` alone still waits (470 T19).
-/// A knob the record cannot give reads as `origin`, the stricter.
+// IS A BUILDER'S TREE STARTED AT `develop`'s TIP (477 T61; `start-base`, 461 plan D18)? Then a wait is met by a commit `develop`
+// holds as well as one origin/main holds: the handout stands at `develop`'s tip with origin/main merged into the tree's own base,
+// so either is in the tree a builder starts from - the test `make builder-brief`'s handout applies. WHY: on 2026-12-07 ~05:00Z
+// `make builder-next` held 479 T03 and T04 (waits=T02) for T02's 84b1a1e7f6 not yet on origin/main, while `make builder-brief
+// T=T03 F=479` handed out b3, which held it - each link of a chained feature waited a lane landing (hours). b3 stood at
+// `staging`'s tip, not `develop`'s (develop first held 84b1a1e7f6 at dcb720b4e5, 05:00:13Z): T03's line names T02, whose done commit
+// `staging` held and `develop` lacked, so its handout started there ([`super::staging_start::staging_start`]); such an entry's wait
+// is met on `staging` too ([`staging_met`], lane-259 f329). Any other entry's commit on `staging` alone still waits (470 T19).
+// A knob the record cannot give reads as `origin`, the stricter.
 pub(super) fn develop_start(clone: &Path) -> bool {
     crate::tiers::value(clone, crate::tiers::START_BASE).is_ok_and(|v| v == "develop")
 }
 
-/// THE WAITS A `staging` START MEETS (477 T61, lane-259 f329): at `start-base` `develop` (`develop`), each entry some of whose
-/// waited-on tasks' `unlanded` done commits `staging` holds, and whose handout starts at `staging`'s tip
-/// ([`super::staging_start::staging_start`] gives a reason), by its line, with those tasks: the tree it starts from holds them, the
-/// test `make builder-brief` applies. Every other entry's staging-only commit still waits (470 T19). One rev-list over `staging`
-/// where anything is unlanded, a `staging_start` only for an entry waiting on such a commit.
+// THE WAITS A `staging` START MEETS (477 T61, lane-259 f329): at `start-base` `develop` (`develop`), each entry some of whose
+// waited-on tasks' `unlanded` done commits `staging` holds, and whose handout starts at `staging`'s tip
+// ([`super::staging_start::staging_start`] gives a reason), by its line, with those tasks: the tree it starts from holds them, the
+// test `make builder-brief` applies. Every other entry's staging-only commit still waits (470 T19). One rev-list over `staging`
+// where anything is unlanded, a `staging_start` only for an entry waiting on such a commit.
 pub(super) fn staging_met(
     clone: &Path,
     key: &str,
@@ -588,8 +588,8 @@ pub(super) fn staging_met(
         .collect()
 }
 
-/// The tasks an added line of a commit's diff opens as a box (`+- [ ] T<n> ...`) that no removed line held: the boxes a change
-/// filed, never one it edited.
+// The tasks an added line of a commit's diff opens as a box (`+- [ ] T<n> ...`) that no removed line held: the boxes a change
+// filed, never one it edited.
 #[must_use]
 pub fn filed_in(diff: &str) -> Vec<String> {
     let ids = |mark: &'static str| {
@@ -605,15 +605,15 @@ pub fn filed_in(diff: &str) -> Vec<String> {
         .collect()
 }
 
-/// Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged`: where the brief reads a task's line
-/// (464 T144, T154).
+// Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged`: where the brief reads a task's line
+// (464 T144, T154).
 pub const STAGING: &str = super::policy::on_main::STAGING;
 
-/// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base`
-/// `staged` as [`STAGING`] holds it, where the coordinator files (`make file-staged`) and the brief reads (464 T144); else the
-/// clone's own file. The knob is read from the clone's switch record (no git call); "" where the file or the rev holds nothing.
-/// WHY [`STAGING`] (464 T154): 464 T61 read `develop`, so a task filed onto `staging` and not yet promoted was briefable but not
-/// offered - the brief and the policy disagreed (lane-43's tier review, f77); `staging` holds every line `develop` does.
+// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base`
+// `staged` as [`STAGING`] holds it, where the coordinator files (`make file-staged`) and the brief reads (464 T144); else the
+// clone's own file. The knob is read from the clone's switch record (no git call); "" where the file or the rev holds nothing.
+// WHY [`STAGING`] (464 T154): 464 T61 read `develop`, so a task filed onto `staging` and not yet promoted was briefable but not
+// offered - the brief and the policy disagreed (lane-43's tier review, f77); `staging` holds every line `develop` does.
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
@@ -631,10 +631,10 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 }
 
 // GUARD_EDIT_OK: feature 477 T22 - the archived tasks read where tasks.md is, so a box staging archived is never "no box"
-/// THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS (477 T22): `tasks-done.md` of `dir`, its parts too, from where [`spec_text`]
-/// reads `tasks.md` - at `staged` as [`STAGING`] holds it, else the clone's own ([`crate::speckit::tasks::done_text`]). WHY: the
-/// queue read `staging`'s tasks.md beside the clone's tasks-done.md, so between a landing's tick on `staging` and the coordinator's
-/// tree taking it the ticked box stood in neither: 476 T60 read "waiting on T12 (no box of 476's ...)" on 2026-12-06, T12 landed.
+// THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS (477 T22): `tasks-done.md` of `dir`, its parts too, from where [`spec_text`]
+// reads `tasks.md` - at `staged` as [`STAGING`] holds it, else the clone's own ([`crate::speckit::tasks::done_text`]). WHY: the
+// queue read `staging`'s tasks.md beside the clone's tasks-done.md, so between a landing's tick on `staging` and the coordinator's
+// tree taking it the ticked box stood in neither: 476 T60 read "waiting on T12 (no box of 476's ...)" on 2026-12-06, T12 landed.
 #[must_use]
 pub fn done_text(dir: &Path) -> String {
     let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
@@ -647,9 +647,9 @@ pub fn done_text(dir: &Path) -> String {
     crate::speckit::tasks::done_text_at(clone, STAGING, &format!("specs/{feature}"))
 }
 
-/// [`spec_text`] of `name` for each of the feature directories `dirs` of one clone, in their order: at `staged` every file read by
-/// ONE `git cat-file --batch` (472 T12: `unqueued::features` asked a `git show` of each of some 330 specs, three times a ranking -
-/// 990 of a `make builder-next`'s 1,118 git starts, observed 2026-12-01 by a git shim on PATH logging every call).
+// [`spec_text`] of `name` for each of the feature directories `dirs` of one clone, in their order: at `staged` every file read by
+// ONE `git cat-file --batch` (472 T12: `unqueued::features` asked a `git show` of each of some 330 specs, three times a ranking -
+// 990 of a `make builder-next`'s 1,118 git starts, observed 2026-12-01 by a git shim on PATH logging every call).
 #[must_use]
 pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
     let Some(first) = dirs.first() else {
@@ -726,11 +726,11 @@ pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
-/// D21 STEP 3'S RULES (ii) AND (iii) FOR THE QUEUE (461 T136): the feature's tasks whose newest hand-in is ejected (with its repair),
-/// and the boxes each ejected hand-in of the feature filed, waiting on its task until that task is ticked or a later hand-in of it
-/// (the repair's), not itself ejected, is an ancestor of `develop` - "on `develop`" read by ancestry, the hand-in commit being the
-/// one `staging` took (D17) and `develop` moved to; with no `develop` (the origin setting) the repair's landing ticks the task. The
-/// lane's and the pool's logs read once; a git call an ejected hand-in, and none where the lane's log names no ejection.
+// D21 STEP 3'S RULES (ii) AND (iii) FOR THE QUEUE (461 T136): the feature's tasks whose newest hand-in is ejected (with its repair),
+// and the boxes each ejected hand-in of the feature filed, waiting on its task until that task is ticked or a later hand-in of it
+// (the repair's), not itself ejected, is an ancestor of `develop` - "on `develop`" read by ancestry, the hand-in commit being the
+// one `staging` took (D17) and `develop` moved to; with no `develop` (the origin setting) the repair's landing ticks the task. The
+// lane's and the pool's logs read once; a git call an ejected hand-in, and none where the lane's log names no ejection.
 pub(super) fn ejections(
     clone: &Path,
     reads: &Reads,
@@ -820,11 +820,11 @@ pub(super) fn ejections(
     (ejected, filed)
 }
 
-/// THE OPEN PERFORMANCE TASKS OF THE READY ENTRIES (FR-013): a task whose open box carries the `[perf]` tag after its id, or whose
-/// plan section opens with the checklist `make task-add PERF=1` writes - `set_down_hooks::performance`, the one test `make
-/// task-start` and the Stop hook's next task already ask. FR-013's measurement clause (work that measures where the time goes)
-/// is read through that tag, which such tasks carry (T08-T11, T22, T53), never from an entry's kind: a `measurement` entry may
-/// measure a correctness question. Asked of READY entries only, the plan read once, so a Stop pays for no other box.
+// THE OPEN PERFORMANCE TASKS OF THE READY ENTRIES (FR-013): a task whose open box carries the `[perf]` tag after its id, or whose
+// plan section opens with the checklist `make task-add PERF=1` writes - `set_down_hooks::performance`, the one test `make
+// task-start` and the Stop hook's next task already ask. FR-013's measurement clause (work that measures where the time goes)
+// is read through that tag, which such tasks carry (T08-T11, T22, T53), never from an entry's kind: a `measurement` entry may
+// measure a correctness question. Asked of READY entries only, the plan read once, so a Stop pays for no other box.
 pub(super) fn perf_of(
     dir: &Path,
     entries: &[Entry],

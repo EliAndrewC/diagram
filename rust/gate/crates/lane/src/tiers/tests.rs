@@ -1,6 +1,6 @@
-//! `make tiers` on a real repository (461 T130): the record shown; a set written in the coordinator's tree with its `knob` line on
-//! the lane's log; each refusal, nothing written. Every world in the develop branch layout (476 T38, step 11's unit R-T13): the
-//! main checkout holding the common directory, the coordinator's tree under its `.worktrees/` named in the registry.
+// `make tiers` on a real repository (461 T130): the record shown; a set written in the coordinator's tree with its `knob` line on
+// the lane's log; each refusal, nothing written. Every world in the develop branch layout (476 T38, step 11's unit R-T13): the
+// main checkout holding the common directory, the coordinator's tree under its `.worktrees/` named in the registry.
 
 use l7r_gate_core::ci::fixtures::{git, repo};
 use serde_json::json;
@@ -10,7 +10,7 @@ use crate::log;
 
 const NOW: &str = "2026-11-28T20:00:00Z";
 
-/// Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
+// Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
 fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
     let record = "docs/settings/switches.json";
     let none = !coordinator.join(record).exists() && !checkout.join(record).exists();
@@ -156,13 +156,13 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     );
 }
 
-/// The env var that makes [`the_lane_s_command_line_as_the_make_recipe_runs_it`] the gate binary: the lane's command line, its
-/// words one a line, after `lane`.
+// The env var that makes [`the_lane_s_command_line_as_the_make_recipe_runs_it`] the gate binary: the lane's command line, its
+// words one a line, after `lane`.
 const SHIM: &str = "L7R_LANE_TEST_SHIM_ARGS";
 
-/// The gate binary as a test's stub `scripts/gates/l7r-gate.sh` runs it (461 T161): this test binary, asked for this test alone
-/// with [`SHIM`] set, runs the lane's command line from its working directory and exits with its code. Run as a test of the
-/// suite, with no [`SHIM`], it does nothing.
+// The gate binary as a test's stub `scripts/gates/l7r-gate.sh` runs it (461 T161): this test binary, asked for this test alone
+// with [`SHIM`] set, runs the lane's command line from its working directory and exits with its code. Run as a test of the
+// suite, with no [`SHIM`], it does nothing.
 #[test]
 fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
     let Ok(words) = std::env::var(SHIM) else {
@@ -181,10 +181,10 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
     std::process::exit(said.code);
 }
 
-/// `make builders-set N= REASON=` end to end in a scratch repository (461 T161): the Makefile's own recipe, run in the coordinator's
-/// tree, the gate binary stood in for by this test binary ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]), sets the knob
-/// `builders`, commits that tree's `docs/settings/switches.json` and writes the lane's `knob` line; every tree of the repository reads the
-/// count; N missing is refused naming the command, nothing written.
+// `make builders-set N= REASON=` end to end in a scratch repository (461 T161): the Makefile's own recipe, run in the coordinator's
+// tree, the gate binary stood in for by this test binary ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]), sets the knob
+// `builders`, commits that tree's `docs/settings/switches.json` and writes the lane's `knob` line; every tree of the repository reads the
+// count; N missing is refused naming the command, nothing written.
 #[test]
 fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line() {
     let dir = repo("lane-builders-set");
@@ -273,10 +273,10 @@ fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_
     }
 }
 
-/// THE CORRECTNESS TIER LINTS ITS DELTA'S OWN CRATES (464 T101): lane-26, -27 and -29 each reached `develop` with a lint red the tier
-/// never ran, turning a whole batch red at the landing. Every target of `check-tier-checks`' default is a rule of the real Makefile,
-/// a lint among them, and `make check-tier lint-changed` runs `l7r-gate rust lint --own develop` - 462 T609's own-crate lint, the
-/// crates built on them not linted - and nothing else.
+// THE CORRECTNESS TIER LINTS ITS DELTA'S OWN CRATES (464 T101): lane-26, -27 and -29 each reached `develop` with a lint red the tier
+// never ran, turning a whole batch red at the landing. Every target of `check-tier-checks`' default is a rule of the real Makefile,
+// a lint among them, and `make check-tier lint-changed` runs `l7r-gate rust lint --own develop` - 462 T609's own-crate lint, the
+// crates built on them not linted - and nothing else.
 #[test]
 fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     use l7r_shared::tiers::{knob, CHECK_TIER_CHECKS};
@@ -320,10 +320,10 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     assert_eq!(called, ["rust lint --own develop"], "{calls}");
 }
 
-/// 483 T55 (its plan review, rounds 1 and 2): `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past
-/// `origin/main` holds a commit, no merge, whose message carries a `Decisions:` list - a hand-in past the builder's tier, owed its
-/// review at the develop-to-main batch - whatever paths it touches; a filing (no list) holds nothing, and once main holds develop's
-/// commits the switch is taken.
+// 483 T55 (its plan review, rounds 1 and 2): `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past
+// `origin/main` holds a commit, no merge, whose message carries a `Decisions:` list - a hand-in past the builder's tier, owed its
+// review at the develop-to-main batch - whatever paths it touches; a filing (no list) holds nothing, and once main holds develop's
+// commits the switch is taken.
 #[test]
 fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_commits() {
     let dir = repo("lane-tiers-staged");

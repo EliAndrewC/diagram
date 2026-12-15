@@ -1,5 +1,5 @@
-//! The builders' scheduling policy (461 T81, FR-011): the record read or refused by its line, its default, the [bugfix] tag, the
-//! ranking's five steps, and the 2026-11-28 case it was filed on.
+// The builders' scheduling policy (461 T81, FR-011): the record read or refused by its line, its default, the [bugfix] tag, the
+// ranking's five steps, and the 2026-11-28 case it was filed on.
 
 use std::path::{Path, PathBuf};
 
@@ -84,7 +84,7 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     assert_eq!(r.policy.form("461"), Form::All);
 }
 
-/// The repository's own record parses.
+// The repository's own record parses.
 #[test]
 fn the_repository_s_record_parses() {
     // parses, whatever lines the GM's words add (the crate's `reads` names `docs/settings/builder-policy.txt`, so an edit re-runs this)
@@ -129,9 +129,9 @@ fn the_bugfix_tag_is_read_among_the_tags_after_the_id_and_never_from_the_title()
     assert!(!bugfix("[open tag [bugfix]"));
 }
 
-/// THE CASE FR-011 WAS FILED ON (2026-11-28): 462's disk entries were handed builders while 461's phase 3 tasks stood ready -
-/// asked from a 462 tree (`make builder-done`'s caller) and from the Stop guard (no caller). Under `461 all`, every pick is 461's
-/// while one stands ready, and a performance or bugfix task of any feature goes ahead of both.
+// THE CASE FR-011 WAS FILED ON (2026-11-28): 462's disk entries were handed builders while 461's phase 3 tasks stood ready -
+// asked from a 462 tree (`make builder-done`'s caller) and from the Stop guard (no caller). Under `461 all`, every pick is 461's
+// while one stands ready, and a performance or bugfix task of any feature goes ahead of both.
 #[test]
 fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s_queue() {
     let p = parse(&format!(
@@ -170,7 +170,7 @@ fn the_2026_11_28_case_a_feature_given_every_builder_is_picked_over_the_caller_s
     assert_eq!(names(&r)[0], "461 T77");
 }
 
-/// A floor not yet met ranks first, even over `all`; met, its feature fills only what no other contends for.
+// A floor not yet met ranks first, even over `all`; met, its feature fills only what no other contends for.
 #[test]
 fn a_floor_is_a_guarantee_until_met_and_then_ranks_last() {
     let p = parse(&format!("461 all{WORDS}\n462 floor 1{WORDS}\n")).unwrap();
@@ -195,9 +195,9 @@ fn a_floor_is_a_guarantee_until_met_and_then_ranks_last() {
     );
 }
 
-/// Within one feature and form: its queue's entries in their order, then its unlisted tasks in their boxes' order. An OWED REPAIR
-/// OR FIX-UP of the lane ranks first of all (461 T234): its open batch's critical path, above every class, `[blocking]` included -
-/// lane-34's fix-up r66 was refused on 2026-11-30 as departing from the blocking pick 462 T614, its task of no class.
+// Within one feature and form: its queue's entries in their order, then its unlisted tasks in their boxes' order. An OWED REPAIR
+// OR FIX-UP of the lane ranks first of all (461 T234): its open batch's critical path, above every class, `[blocking]` included -
+// lane-34's fix-up r66 was refused on 2026-11-30 as departing from the blocking pick 462 T614, its task of no class.
 #[test]
 fn within_a_feature_its_queue_then_its_unlisted_tasks_and_an_owed_repair_first_of_all() {
     let p = Policy::default();
@@ -227,8 +227,8 @@ fn within_a_feature_its_queue_then_its_unlisted_tasks_and_an_owed_repair_first_o
     assert_eq!(r[0].short, "an owed repair (r1) first of all, then share");
 }
 
-/// A feature's repairs stand in their filing order, by number: r2 before r10, which text put first (461 T105); an id that is no
-/// `r<n>` after them, and every repair before the queue's entries.
+// A feature's repairs stand in their filing order, by number: r2 before r10, which text put first (461 T105); an id that is no
+// `r<n>` after them, and every repair before the queue's entries.
 #[test]
 fn a_features_repairs_rank_by_their_number_never_as_text() {
     let repair =
@@ -252,8 +252,8 @@ fn a_features_repairs_rank_by_their_number_never_as_text() {
     );
 }
 
-/// A checkout, its trees under `.worktrees/`: 461 with a queue whose entries are landed and phase 3 tasks no line names, 462 with READY disk entries, a pool of four
-/// trees with one free, a repair of 462's, and the policy's record as given.
+// A checkout, its trees under `.worktrees/`: 461 with a queue whose entries are landed and phase 3 tasks no line names, 462 with READY disk entries, a pool of four
+// trees with one free, a repair of 462's, and the policy's record as given.
 fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("policy-{tag}"));
     let clone = dir.join("c");
@@ -332,8 +332,8 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
-/// The world's repair r1 answered: no repair of the lane owed, so the class and form rules the test is about decide the pick (an
-/// owed repair ranks first of all, 461 T234).
+// The world's repair r1 answered: no repair of the lane owed, so the class and form rules the test is about decide the pick (an
+// owed repair ranks first of all, 461 T234).
 fn answered(clone: &Path) {
     std::fs::remove_file(clone.join(".git/l7r-lane/repairs.jsonl")).unwrap();
 }
@@ -389,7 +389,7 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     assert_eq!(names(&ranked(&clone, "").work), vec!["462 T301"]);
 }
 
-/// A repair whose task is a performance task ranks with the class; a repair of a feature with no directory has no class.
+// A repair whose task is a performance task ranks with the class; a repair of a feature with no directory has no class.
 #[test]
 fn a_repair_is_classed_by_its_own_task_s_box() {
     let (_dir, clone) = world("repair-class", "");
@@ -436,7 +436,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
     );
 }
 
-/// A floor not met puts its feature's unlisted tasks forward, met it does not; a new mechanism's unlisted task is listed build-half.
+// A floor not met puts its feature's unlisted tasks forward, met it does not; a new mechanism's unlisted task is listed build-half.
 #[test]
 fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half() {
     let (_dir, clone) = world("floor", &format!("461 floor 2{WORDS}\n"));
@@ -528,7 +528,7 @@ fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
 }
 
 // GUARD_EDIT_OK: feature 461 T82 - a verdict's Idle, both arms reached, so a test asks it with no unreached panic line
-/// A verdict's `Idle`, none for another verdict.
+// A verdict's `Idle`, none for another verdict.
 fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idle> {
     match v {
         crate::builder_queue::Verdict::Idle(i) => Some(i),
@@ -536,7 +536,7 @@ fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idl
     }
 }
 
-/// The 2026-11-28 world with no class work: 461 given every builder, its phase 3 tasks unlisted, 462's disk tasks READY.
+// The 2026-11-28 world with no class work: 461 given every builder, its phase 3 tasks unlisted, 462's disk tasks READY.
 fn case(tag: &str) -> (TempDir, PathBuf) {
     let (dir, clone) = world(tag, &format!("461 all{WORDS}\n"));
     put(
@@ -659,10 +659,10 @@ fn the_stop_guard_passes_over_the_work_a_sched_ok_line_names() {
 }
 
 // GUARD_EDIT_OK: feature 461 T178 - the red-first case: a feature with a builders' queue and no live start still has its class work
-/// 461 T178 (found 2026-11-29): under FR-012's builder tier nothing runs `make task-start`, so a feature worked by builders has no
-/// live start (461's one start, T107, was unstarted) and the class walk, which read only started features, named none of its open
-/// bugfix and performance tasks to a caller preferring no feature - `make builder-next` and the pool-idle Stop guard - while
-/// `make builder-done`, preferring its own feature, named them all. A feature holding a builders' queue is walked too.
+// 461 T178 (found 2026-11-29): under FR-012's builder tier nothing runs `make task-start`, so a feature worked by builders has no
+// live start (461's one start, T107, was unstarted) and the class walk, which read only started features, named none of its open
+// bugfix and performance tasks to a caller preferring no feature - `make builder-next` and the pool-idle Stop guard - while
+// `make builder-done`, preferring its own feature, named them all. A feature holding a builders' queue is walked too.
 #[test]
 fn a_feature_with_a_builders_queue_and_no_live_start_names_its_class_work_to_every_caller() {
     let (_dir, clone) = world("queued-unstarted", "");
@@ -720,9 +720,9 @@ mod run;
 // GUARD_EDIT_OK: feature 477 T539 - a tick-only task offered with the session's make tick, never a brief
 mod tick_only;
 
-/// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
-/// record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,
-/// 2026-11-29: "this is blocking EVERYTHING"); its tag is read as the bugfix tag is, among the tags after the id.
+// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
+// record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,
+// 2026-11-29: "this is blocking EVERYTHING"); its tag is read as the bugfix tag is, among the tags after the id.
 #[test]
 fn a_blocking_task_ranks_above_every_class_and_every_form() {
     assert!(blocking("[blocking] a red review stops the runner"));
@@ -766,8 +766,8 @@ fn a_blocking_task_ranks_above_every_class_and_every_form() {
     assert!(named, "{why}");
 }
 
-/// 461 T228: an unlisted `[blocking]` task of a `share` feature no queue line names is put forward, first, by the one reader - as an
-/// unlisted bugfix is - and a brief for anything else departs from it.
+// 461 T228: an unlisted `[blocking]` task of a `share` feature no queue line names is put forward, first, by the one reader - as an
+// unlisted bugfix is - and a brief for anything else departs from it.
 #[test]
 fn the_one_reader_names_an_unlisted_blocking_task_first() {
     let (_dir, clone) = world(
@@ -802,7 +802,7 @@ fn the_one_reader_names_an_unlisted_blocking_task_first() {
 }
 
 // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the handout of no work, its early return reached
-/// 461 T82: a ranking with no work hands out nothing - no pick and nothing above it.
+// 461 T82: a ranking with no work hands out nothing - no pick and nothing above it.
 #[test]
 fn the_handout_of_no_work_is_no_pick_and_nothing_above_it() {
     let (above, pick) = handout(&[]);
@@ -810,9 +810,9 @@ fn the_handout_of_no_work_is_no_pick_and_nothing_above_it() {
 }
 
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: the specs directory listed once a ranking
-/// 477 T356: a ranking lists `specs/` once, however many features it asks the directory of (each ask listed the 400 entries
-/// again, 99M of a 2.14G-instruction free-tree Stop, callgrind 2026-12-10); outside a ranking each ask lists afresh, and the
-/// directory found is the first by name whose key matches and that holds a tasks.md.
+// 477 T356: a ranking lists `specs/` once, however many features it asks the directory of (each ask listed the 400 entries
+// again, 99M of a 2.14G-instruction free-tree Stop, callgrind 2026-12-10); outside a ranking each ask lists afresh, and the
+// directory found is the first by name whose key matches and that holds a tasks.md.
 #[test]
 fn a_ranking_lists_the_specs_directory_once() {
     let t = TempDir::new("dir-of-listed");

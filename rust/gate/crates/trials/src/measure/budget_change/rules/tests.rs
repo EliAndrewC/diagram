@@ -1,5 +1,5 @@
-//! Each budget rule's refusal and its pin, on a scratch table (feature 449 T134; the same rules its differential ran against
-//! `budget_change.py` over the real table, the 444 arbiter log and its derivations, 0 differing).
+// Each budget rule's refusal and its pin, on a scratch table (feature 449 T134; the same rules its differential ran against
+// `budget_change.py` over the real table, the 444 arbiter log and its derivations, 0 differing).
 #![expect(
     clippy::float_cmp,
     reason = "figures Python computes exactly, compared as it compares them"
@@ -657,9 +657,9 @@ fn a_change_takes_the_gms_words_and_repoints() {
     assert_eq!(run(&d, &["change", "web", "1", "--words", "a b c"]).code, 1,);
 }
 
-/// 449 T250 (the round arbiter's tooling fix on ask:449-T250-raise-accepted): an accepted stage is raised on RAISE=1 with ARBITER=
-/// naming a continue or accept ruling on that stage, its acceptance and audit dropped; the bare refusal stands without it, and a
-/// ruling on another stage opens nothing.
+// 449 T250 (the round arbiter's tooling fix on ask:449-T250-raise-accepted): an accepted stage is raised on RAISE=1 with ARBITER=
+// naming a continue or accept ruling on that stage, its acceptance and audit dropped; the bare refusal stands without it, and a
+// ruling on another stage opens nothing.
 #[test]
 fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     let d = scratch("bc-raise-accepted");
@@ -719,8 +719,8 @@ fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     assert_eq!(again, "budget-set: `field.polder` was raised on ask:r already - a ruling opens one raise; another owes a new ask (449 T250)\n");
 }
 
-/// 449 T253: a form whose sizes start at 10 (`waterward.polder`) changes its items at 10 as at 20, and a change names only its
-/// stage's own sizes.
+// 449 T253: a form whose sizes start at 10 (`waterward.polder`) changes its items at 10 as at 20, and a change names only its
+// stage's own sizes.
 #[test]
 fn a_forms_change_takes_its_items_at_10() {
     let d = scratch("bc-change-form");

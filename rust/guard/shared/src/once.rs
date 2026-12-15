@@ -1,24 +1,24 @@
-//! A STOP BLOCK SAID ONCE (feature 451 T171; the GM 2026-11-23, on hook output length: "That amount of output consumes tokens, so
-//! could we accomplish the same thing with no loss of fidelity and fewer tokens?"). A Stop guard's refusal is said in full the first
-//! time, its fix command and escape with it; while its text is unchanged, a repeat is one line, `still: <its first 8 words> - unchanged
-//! since HH:MM` (UTC, the time it was said in full), and it is still a refusal. A changed text is said in full again, and so is a block
-//! that returns after a Stop that passed without it: a block back hours later, past a compaction, must carry its command again.
-//!
-//! Each guard's last full block is kept by the SHA-256 of its text in one file a session, `<git dir>/l7r-said/<session id>.json`, so
-//! a fixture clone holds its own and sessions sharing a clone never read each other's. A payload with no session id keeps nothing and
-//! says every block in full. A file that cannot be read or written says the block in full: the summary saves words, never a refusal.
-//!
-//! Measured 2026-11-23 on a replay of the coordinator's Stops since 2026-11-22 00:00 UTC (its transcript's `stop_hook_summary`
-//! records against the event log's 422 Stop lines): 28 of set-down's 69 blocks repeated the block said before them, unchanged.
+// A STOP BLOCK SAID ONCE (feature 451 T171; the GM 2026-11-23, on hook output length: "That amount of output consumes tokens, so
+// could we accomplish the same thing with no loss of fidelity and fewer tokens?"). A Stop guard's refusal is said in full the first
+// time, its fix command and escape with it; while its text is unchanged, a repeat is one line, `still: <its first 8 words> - unchanged
+// since HH:MM` (UTC, the time it was said in full), and it is still a refusal. A changed text is said in full again, and so is a block
+// that returns after a Stop that passed without it: a block back hours later, past a compaction, must carry its command again.
+//
+// Each guard's last full block is kept by the SHA-256 of its text in one file a session, `<git dir>/l7r-said/<session id>.json`, so
+// a fixture clone holds its own and sessions sharing a clone never read each other's. A payload with no session id keeps nothing and
+// says every block in full. A file that cannot be read or written says the block in full: the summary saves words, never a refusal.
+//
+// Measured 2026-11-23 on a replay of the coordinator's Stops since 2026-11-22 00:00 UTC (its transcript's `stop_hook_summary`
+// records against the event log's 422 Stop lines): 28 of set-down's 69 blocks repeated the block said before them, unchanged.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-/// How many of a block's words its one-line summary repeats (the GM's form, through the coordinator's brief of 2026-11-23).
+// How many of a block's words its one-line summary repeats (the GM's form, through the coordinator's brief of 2026-11-23).
 const WORDS: usize = 8;
 
-/// The session's file, `<git dir>/l7r-said/<session id>.json`, its directory made; None for a payload with no session id.
+// The session's file, `<git dir>/l7r-said/<session id>.json`, its directory made; None for a payload with no session id.
 #[must_use]
 pub fn file(git_dir: &Path, input: &Value) -> Option<PathBuf> {
     if crate::state::field(input, "session_id").is_empty() {
@@ -36,8 +36,8 @@ fn record(file: &Path) -> serde_json::Map<String, Value> {
         .unwrap_or_default()
 }
 
-/// The words to say for `guard`'s block `text` at `now` (seconds past the epoch): `text` itself, recorded, unless the block recorded
-/// for `guard` is this one, when its one-line summary.
+// The words to say for `guard`'s block `text` at `now` (seconds past the epoch): `text` itself, recorded, unless the block recorded
+// for `guard` is this one, when its one-line summary.
 #[must_use]
 pub fn say(file: Option<&Path>, guard: &str, text: &str, now: i64) -> String {
     let Some(since) = repeat(file, guard, text, now) else {
@@ -51,8 +51,8 @@ pub fn say(file: Option<&Path>, guard: &str, text: &str, now: i64) -> String {
     )
 }
 
-/// When `guard`'s `text` was said in full, where the text recorded for `guard` is this one; else None, and `text` is recorded as
-/// said at `now`. A guard whose repeat is its own short line (the clone-sync notice, 451 T170) asks this rather than [`say`].
+// When `guard`'s `text` was said in full, where the text recorded for `guard` is this one; else None, and `text` is recorded as
+// said at `now`. A guard whose repeat is its own short line (the clone-sync notice, 451 T170) asks this rather than [`say`].
 #[must_use]
 pub fn repeat(file: Option<&Path>, guard: &str, text: &str, now: i64) -> Option<i64> {
     let file = file?;
@@ -70,27 +70,27 @@ pub fn repeat(file: Option<&Path>, guard: &str, text: &str, now: i64) -> Option<
     None
 }
 
-/// `HH:MM` (UTC) of `at`, seconds past the epoch.
+// `HH:MM` (UTC) of `at`, seconds past the epoch.
 #[must_use]
 pub fn hhmm(at: i64) -> String {
     let day = at.rem_euclid(86_400);
     format!("{:02}:{:02}", day / 3600, day % 3600 / 60)
 }
 
-/// The `SessionStart` sources after which the context may no longer hold a block said in full (Claude Code's `source`: `compact` after
-/// a compaction, `clear` after `/clear`, `resume` on a resumed session); `startup` is a new session id, whose record is empty already.
+// The `SessionStart` sources after which the context may no longer hold a block said in full (Claude Code's `source`: `compact` after
+// a compaction, `clear` after `/clear`, `resume` on a resumed session); `startup` is a new session id, whose record is empty already.
 const FORGETS: [&str; 3] = ["compact", "clear", "resume"];
 
-/// A COMPACTION FORGETS WHAT WAS SAID (451 T171): a `SessionStart` of `source` in [`FORGETS`] removes the session's record, so the next
-/// Stop says each block in full, its fix command with it. WHY: a repeat shown only as its `still:` line after a compaction had lost
-/// the command the full block carried (the GM 2026-11-23, 451's request.md: "no loss of fidelity").
+// A COMPACTION FORGETS WHAT WAS SAID (451 T171): a `SessionStart` of `source` in [`FORGETS`] removes the session's record, so the next
+// Stop says each block in full, its fix command with it. WHY: a repeat shown only as its `still:` line after a compaction had lost
+// the command the full block carried (the GM 2026-11-23, 451's request.md: "no loss of fidelity").
 pub fn forget(file: Option<&Path>, source: &str) {
     if let Some(file) = file.filter(|_| FORGETS.contains(&source)) {
         let _ = std::fs::remove_file(file);
     }
 }
 
-/// A Stop that passed without `guard`'s block: its record dropped, so the block's return is said in full.
+// A Stop that passed without `guard`'s block: its record dropped, so the block's return is said in full.
 pub fn clear(file: Option<&Path>, guard: &str) {
     let Some(file) = file else {
         return;

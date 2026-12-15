@@ -1,4 +1,4 @@
-//! The `l7r-gate arbiter` command line end to end, on fixture clones; the fixtures are `super`'s (split at the file-scale bar).
+// The `l7r-gate arbiter` command line end to end, on fixture clones; the fixtures are `super`'s (split at the file-scale bar).
 
 use std::path::Path;
 
@@ -280,8 +280,8 @@ fn fixes_are_settled_and_nits_answered() {
     // ENGINE=1's settling of a fix committed here gave way to LANDING= (451 T182), whose test is `tests/landing.rs`
 }
 
-/// 483 T34: a spec review's accept is read from the feature its trigger names, whatever feature is active, and its nit is made in
-/// that feature's spec files - the edit made, the nit is taken; OLD still in any of them, it is refused, naming them.
+// 483 T34: a spec review's accept is read from the feature its trigger names, whatever feature is active, and its nit is made in
+// that feature's spec files - the edit made, the nit is taken; OLD still in any of them, it is refused, naming them.
 #[test]
 fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
     let root = clone_at("nit-spec");
@@ -317,9 +317,9 @@ fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
     );
 }
 
-/// 483 T56: a plan review's accept (`spec-fidelity|plan:<NNN-slug>#<T>`) has its nit made in that task's plan section, wherever it
-/// stands - plan.md or a rolled-over `plan/<nn>-<t>.md` part - so OLD in another task's section is no matter; OLD still in its own,
-/// it is refused, naming the section.
+// 483 T56: a plan review's accept (`spec-fidelity|plan:<NNN-slug>#<T>`) has its nit made in that task's plan section, wherever it
+// stands - plan.md or a rolled-over `plan/<nn>-<t>.md` part - so OLD in another task's section is no matter; OLD still in its own,
+// it is refused, naming the section.
 #[test]
 fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
     use l7r_shared::speckit::archive::plan_parts::{END, MARK};

@@ -1,14 +1,14 @@
-//! 461 T248: a process bugfix against small performance work. On 2026-11-30 ~12:25Z the policy ranked 462 T614, a `[perf]` task
-//! of `[benefit: 0.5 min/day, ...]`, above 464 T143, a `[bugfix]` that refused every landing, so 464 T143's brief was refused as a
-//! departure and escaped with `SCHED_OK`. A `[perf]` task whose estimate is under [`super::super::benefit::PERF_OVER_BUGFIX_MIN`]
-//! now ranks after the bugfix class; a `[bugfix]` whose line names a stopped lane, runner or landing ranks as `[blocking]`.
+// 461 T248: a process bugfix against small performance work. On 2026-11-30 ~12:25Z the policy ranked 462 T614, a `[perf]` task
+// of `[benefit: 0.5 min/day, ...]`, above 464 T143, a `[bugfix]` that refused every landing, so 464 T143's brief was refused as a
+// departure and escaped with `SCHED_OK`. A `[perf]` task whose estimate is under [`super::super::benefit::PERF_OVER_BUGFIX_MIN`]
+// now ranks after the bugfix class; a `[bugfix]` whose line names a stopped lane, runner or landing ranks as `[blocking]`.
 
 use super::*;
 
 const T614: &str = "- [ ] T614 [perf] [benefit: 0.5 min/day, its line's 2026-11-29 tails (apply 8-13 s, keep 5-16 s, 2 of 136 hand-in lines, 462 T604)] read a day of the hand-in's apply:<part> and keep:<part> lines\n";
 const T143: &str = "- [ ] T143 [bugfix] the no-branch guard's nine refusal messages (464 T52/T54/T70/T125/T128) fail message-check, all nine on BREVITY and six on FIDELITY (lane-42, 2026-11-30 ~12:10Z)\n";
 
-/// The 2026-11-30 case: 464 T143 is the pick over 462 T614, its brief no departure, and 462 T614's brief departs from it.
+// The 2026-11-30 case: 464 T143 is the pick over 462 T614, its brief no departure, and 462 T614's brief departs from it.
 #[test]
 fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
     let (_dir, clone) = world("bugfix-rank", "");
@@ -47,9 +47,9 @@ fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
     );
 }
 
-/// In the pure ranking: at or over the line a perf task stays first; under it, after every bugfix and before work of no class;
-/// unestimated it stays in its class (the line reads an estimate, never its absence); a small perf task that is a bugfix too ranks
-/// as a bugfix; a record that puts bugfix first, or names no bugfix class, ranks as T220 did (benefit, then unestimated).
+// In the pure ranking: at or over the line a perf task stays first; under it, after every bugfix and before work of no class;
+// unestimated it stays in its class (the line reads an estimate, never its absence); a small perf task that is a bugfix too ranks
+// as a bugfix; a record that puts bugfix first, or names no bugfix class, ranks as T220 did (benefit, then unestimated).
 #[test]
 fn a_perf_task_under_the_line_ranks_after_the_bugfix_class_and_above_no_class() {
     let with = |task: &str, b: Option<u64>, perf: bool, bugfix: bool| Work {
@@ -94,7 +94,7 @@ fn a_perf_task_under_the_line_ranks_after_the_bugfix_class_and_above_no_class() 
     );
 }
 
-/// The stop reading: a stop word within a few words of a lane, a runner or a landing; never a command's name or a stop elsewhere.
+// The stop reading: a stop word within a few words of a lane, a runner or a landing; never a command's name or a stop elsewhere.
 #[test]
 fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
     use super::super::stopped::names_a_stop;

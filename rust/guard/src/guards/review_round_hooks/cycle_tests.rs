@@ -1,8 +1,8 @@
-//! A later round's previous verdict is a REVIEWER's (477 T431): the session's subagent directory also holds the spec-cycle that
-//! dispatches the rounds, and the cycle's transcript names the feature and is the newest file while it waits on the round. Measured:
-//! 485's first plan, round 2 (2026-12-12 19:38:49Z), was handed the cycle's own "spec-cycle 485: FAITHFUL at round 3" as its
-//! previous verdict, called round 1 of a new pass, and returned unreviewed; re-sent with `REVIEW_ROUND_OK` 3.5 minutes later
-//! (docs/records/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md).
+// A later round's previous verdict is a REVIEWER's (477 T431): the session's subagent directory also holds the spec-cycle that
+// dispatches the rounds, and the cycle's transcript names the feature and is the newest file while it waits on the round. Measured:
+// 485's first plan, round 2 (2026-12-12 19:38:49Z), was handed the cycle's own "spec-cycle 485: FAITHFUL at round 3" as its
+// previous verdict, called round 1 of a new pass, and returned unreviewed; re-sent with `REVIEW_ROUND_OK` 3.5 minutes later
+// (docs/records/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md).
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use serde_json::json;
 
 use super::{verdict, Ctx};
 
-/// A subagent transcript `name`, its `.meta.json` naming `agent_type`, of `prompt` ending in `last`, written at `when` seconds.
+// A subagent transcript `name`, its `.meta.json` naming `agent_type`, of `prompt` ending in `last`, written at `when` seconds.
 fn agent(sub: &Path, name: &str, agent_type: &str, prompt: &str, last: &str, when: u64) {
     let lines = [
         json!({"message": {"role": "user", "content": prompt}}).to_string(),
@@ -26,7 +26,7 @@ fn agent(sub: &Path, name: &str, agent_type: &str, prompt: &str, last: &str, whe
     file.set_modified(time).unwrap();
 }
 
-/// Round 2 of a spec-cycle's plan review, the cycle's own transcript the newest: the prompt it is rewritten to.
+// Round 2 of a spec-cycle's plan review, the cycle's own transcript the newest: the prompt it is rewritten to.
 fn round_two() -> String {
     crate::shared::log::quiet();
     let held = crate::shared::tempdir::TempDir::new("guard-round-cycle");

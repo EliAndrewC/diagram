@@ -1,18 +1,18 @@
-//! An ident's references, a generated `docs/process/<IDENT>/refs.json` (feature 483 T06, T07; spec US5 scenario 8, FR-017, SC-011;
-//! plan D10): `check process-idents --refs <IDENT>` (`make process-refs IDENT=`) writes it, and the check assembles it afresh on
-//! every run and refuses a new-layout ident whose file is missing or differs, in place of a hand-kept list in why.md.
-//!
-//! Four lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
-//! number, so an edit above it leaves the file fresh); `named_by`, every file outside `docs/process/<IDENT>/` naming it as a whole
-//! word (`git grep -w`, one a run for every new-layout ident, `Scan`); and `names`, what the ident's own files name - each path git
-//! holds (a file, or a directory holding one), written from the tree's top and outside its own directory, and each feature and task
-//! id, `<three digits> T<digits>` - with the file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its
-//! directory with its file, sorted, no line (`rules.rs`). `citations`, `named_by` and `rules`, read from files outside the
-//! ident's directory, are DERIVED AND UNCHECKED - written for their reader, their contents never compared by `stale` (483 T12,
-//! T17), the file's first key `derived_unchecked` saying so; `names` alone is compared, and a derived list missing is refused. A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
-//! commit of the same files changes nothing; `refs.json` is left out of its own scan. Each list is sorted and nothing dated, so a
-//! second run writes the same bytes. An old-layout ident takes none until the rollout (FR-001), and the target exits 2 on one, or
-//! on an ident with no directory.
+// An ident's references, a generated `docs/process/<IDENT>/refs.json` (feature 483 T06, T07; spec US5 scenario 8, FR-017, SC-011;
+// plan D10): `check process-idents --refs <IDENT>` (`make process-refs IDENT=`) writes it, and the check assembles it afresh on
+// every run and refuses a new-layout ident whose file is missing or differs, in place of a hand-kept list in why.md.
+//
+// Four lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
+// number, so an edit above it leaves the file fresh); `named_by`, every file outside `docs/process/<IDENT>/` naming it as a whole
+// word (`git grep -w`, one a run for every new-layout ident, `Scan`); and `names`, what the ident's own files name - each path git
+// holds (a file, or a directory holding one), written from the tree's top and outside its own directory, and each feature and task
+// id, `<three digits> T<digits>` - with the file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its
+// directory with its file, sorted, no line (`rules.rs`). `citations`, `named_by` and `rules`, read from files outside the
+// ident's directory, are DERIVED AND UNCHECKED - written for their reader, their contents never compared by `stale` (483 T12,
+// T17), the file's first key `derived_unchecked` saying so; `names` alone is compared, and a derived list missing is refused. A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
+// commit of the same files changes nothing; `refs.json` is left out of its own scan. Each list is sorted and nothing dated, so a
+// second run writes the same bytes. An old-layout ident takes none until the rollout (FR-001), and the target exits 2 on one, or
+// on an ident with no directory.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -30,19 +30,19 @@ mod refresh;
 pub use refresh::Refreshed;
 pub(super) use refresh::{refresh, regenerate};
 
-/// The generated file's name in an ident's directory (plan D10's choice).
+// The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";
 
-/// The four lists, in the file's order.
+// The four lists, in the file's order.
 const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
 
-/// A feature and task id, `461 T148` (plan D10's choice of pattern).
+// A feature and task id, `461 T148` (plan D10's choice of pattern).
 pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"\b(\d{3}) T(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// One reference an ident's own file names: a path, or a feature and task id sorted by its numbers, `461 T9` before `461 T10`,
-/// and written as it stands.
+// One reference an ident's own file names: a path, or a feature and task id sorted by its numbers, `461 T9` before `461 T10`,
+// and written as it stands.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum Named {
     Path(String),
@@ -58,24 +58,24 @@ impl Named {
     }
 }
 
-/// The tree read once a run for its new-layout idents' references (477 T363): its citations, its files and paths, and ONE `git grep`
-/// for every ident's name, from whose lines each ident's `named_by` and `<IDENT>.<rule>` references are told apart in process. WHY:
-/// a grep per list per ident (and `rules.rs`'s check a third) made `check process-idents` `make quick`'s longest check, 3.5 to 20.1
-/// s alone at load 26 to 37 (477 T359, 2026-12-10), its cost growing with every ident 483 moves to the new layout.
+// The tree read once a run for its new-layout idents' references (477 T363): its citations, its files and paths, and ONE `git grep`
+// for every ident's name, from whose lines each ident's `named_by` and `<IDENT>.<rule>` references are told apart in process. WHY:
+// a grep per list per ident (and `rules.rs`'s check a third) made `check process-idents` `make quick`'s longest check, 3.5 to 20.1
+// s alone at load 26 to 37 (477 T359, 2026-12-10), its cost growing with every ident 483 moves to the new layout.
 pub(super) struct Scan<'a> {
     cited: &'a [cite::Citation],
-    /// Every file git tracks or would (untracked, not ignored), sorted.
+    // Every file git tracks or would (untracked, not ignored), sorted.
     files: Vec<String>,
-    /// Each of those files and each directory holding one.
+    // Each of those files and each directory holding one.
     paths: BTreeSet<String>,
-    /// Each ident's files naming it as a whole word, its own directory's among them.
+    // Each ident's files naming it as a whole word, its own directory's among them.
     named_by: BTreeMap<String, BTreeSet<String>>,
-    /// Each ident's `<IDENT>.<rule>` references, in the grep's order.
+    // Each ident's `<IDENT>.<rule>` references, in the grep's order.
     rules: BTreeMap<String, Vec<Reference>>,
 }
 
 impl<'a> Scan<'a> {
-    /// The tree at `root` read for `names`; nothing asked of git where there are none.
+    // The tree at `root` read for `names`; nothing asked of git where there are none.
     pub(super) fn read(root: &Path, cited: &'a [cite::Citation], names: &[&str]) -> Self {
         let mut scan = Self {
             cited,
@@ -111,8 +111,8 @@ impl<'a> Scan<'a> {
         scan
     }
 
-    /// The one grep: every line naming any of `names` as a whole word (`-w -F`, git's own test of a word), each read for each name
-    /// in turn; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
+    // The one grep: every line naming any of `names` as a whole word (`-w -F`, git's own test of a word), each read for each name
+    // in turn; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
     fn grep(&mut self, root: &Path, names: &[&str]) {
         #[cfg(test)]
         super::asked("grep");
@@ -171,13 +171,13 @@ impl<'a> Scan<'a> {
         }
     }
 
-    /// Every `name.<rule>` in the tree, its own directory's among them, sorted by file and rule.
+    // Every `name.<rule>` in the tree, its own directory's among them, sorted by file and rule.
     pub(super) fn rules(&self, name: &str) -> &[Reference] {
         self.rules.get(name).map_or(&[], Vec::as_slice)
     }
 }
 
-/// Each of `files` and each directory holding one: the paths `names` tells a named word against.
+// Each of `files` and each directory holding one: the paths `names` tells a named word against.
 fn paths_of(files: &[String]) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
     for file in files {
@@ -191,7 +191,7 @@ fn paths_of(files: &[String]) -> BTreeSet<String> {
     paths
 }
 
-/// Whether `hay` holds `word` as a whole word: no letter, digit or `_` either side, git's `-w`.
+// Whether `hay` holds `word` as a whole word: no letter, digit or `_` either side, git's `-w`.
 fn whole(hay: &[u8], word: &str) -> bool {
     let w = word.as_bytes();
     let part = |b: &u8| b.is_ascii_alphanumeric() || *b == b'_';
@@ -201,7 +201,7 @@ fn whole(hay: &[u8], word: &str) -> bool {
         })
 }
 
-/// What `text` names: each word holding a `/` that is a path outside `own`, a trailing `/` or `.` dropped, and each id.
+// What `text` names: each word holding a `/` that is a path outside `own`, a trailing `/` or `.` dropped, and each id.
 fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
     let mut out = BTreeSet::new();
     let word = |c: char| c.is_ascii_alphanumeric() || "_./-".contains(c);
@@ -224,7 +224,7 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
     out
 }
 
-/// `name`'s references in the tree at `root`, as `scan` read it: the JSON `refs.json` holds.
+// `name`'s references in the tree at `root`, as `scan` read it: the JSON `refs.json` holds.
 fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
     let own = place(name);
     let mut citations: Vec<(String, String)> = scan
@@ -273,19 +273,19 @@ fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
     })
 }
 
-/// The JSON's text as the file holds it: indented, a newline last.
+// The JSON's text as the file holds it: indented, a newline last.
 fn text(refs: &Value) -> String {
     serde_json::to_string_pretty(refs).unwrap_or_default() + "\n"
 }
 
-/// Whether `dir` holds the new layout's decision files (483 plan D2).
+// Whether `dir` holds the new layout's decision files (483 plan D2).
 fn new_layout(dir: &Path) -> bool {
     use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
 }
 
-/// `make process-refs IDENT=`: `name`'s `refs.json` written in the tree at `root`, where it differs.
+// `make process-refs IDENT=`: `name`'s `refs.json` written in the tree at `root`, where it differs.
 pub(super) fn run(root: &Path, name: &str) -> Outcome {
     let own = place(name);
     let dir = root.join(&own);
@@ -326,25 +326,25 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     }
 }
 
-/// The lists computed from files outside the ident's directory, written for their reader and never compared by `stale` (483 T12,
-/// T17): `citations` (the citing files), `named_by` (every file naming it) and `rules` (every `<IDENT>.<rule>` outside it).
+// The lists computed from files outside the ident's directory, written for their reader and never compared by `stale` (483 T12,
+// T17): `citations` (the citing files), `named_by` (every file naming it) and `rules` (every `<IDENT>.<rule>` outside it).
 const DERIVED: [&str; 3] = ["citations", "named_by", "rules"];
 
-/// The key marking the file's derived lists plainly, the ruling `ask:refs-json-cascade`'s term ("plainly marked derived and
-/// unchecked"), written first so a reader meets it before the lists.
+// The key marking the file's derived lists plainly, the ruling `ask:refs-json-cascade`'s term ("plainly marked derived and
+// unchecked"), written first so a reader meets it before the lists.
 const MARK: &str = "derived_unchecked";
 
-/// What `MARK` says.
+// What `MARK` says.
 pub(super) const MARKED: &str = "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all";
 
-/// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. Every `DERIVED` list's
-/// contents are unchecked (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`; 483 T17): each is read from
-/// files outside the ident's directory, so any change of a batch touching one moved it at the batch's combined tree and refused
-/// correct work (`named_by`: lanes 391, 392 and 395, 15 changes held off main; `rules`: lane-400, 483 T15 ejected as r456). The
-/// stored copy's derived lists are laid over what the files say now before the bytes are compared, so `names`, what the ident's own
-/// files name, the `MARK` and the file's layout are held as before, and a derived list missing is refused by name: a batch's other
-/// changes move a list's contents, never its key. Whatever needs a derived list assembles it from the tree (`assemble`,
-/// `Scan::rules`), never from the stored copy.
+// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. Every `DERIVED` list's
+// contents are unchecked (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`; 483 T17): each is read from
+// files outside the ident's directory, so any change of a batch touching one moved it at the batch's combined tree and refused
+// correct work (`named_by`: lanes 391, 392 and 395, 15 changes held off main; `rules`: lane-400, 483 T15 ejected as r456). The
+// stored copy's derived lists are laid over what the files say now before the bytes are compared, so `names`, what the ident's own
+// files name, the `MARK` and the file's layout are held as before, and a derived list missing is refused by name: a batch's other
+// changes move a list's contents, never its key. Whatever needs a derived list assembles it from the tree (`assemble`,
+// `Scan::rules`), never from the stored copy.
 pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
     let own = place(name);
     let Ok(stored) = std::fs::read_to_string(root.join(&own).join(FILE)) else {

@@ -1,5 +1,5 @@
-//! Feature 238's reader reports parsed as the Python parsed them: both item shapes, the tiers and the markers, the census's refusals,
-//! its per-page form, and the shares.
+// Feature 238's reader reports parsed as the Python parsed them: both item shapes, the tiers and the markers, the census's refusals,
+// its per-page form, and the shares.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -12,7 +12,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A labeled report of `n` items, every third bare and HIGH, the rest marked, one hedged item near the start.
+// A labeled report of `n` items, every third bare and HIGH, the rest marked, one hedged item near the start.
 fn labeled(n: usize, caravan: bool) -> String {
     let mut text = String::from(concat!(
         "# Inventory\n\n# rese",

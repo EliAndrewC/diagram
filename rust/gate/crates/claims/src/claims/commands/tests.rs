@@ -1,5 +1,5 @@
-//! Each command end to end on the fixture: what is owed, a bundle and its reply recorded, the triage and its reply, the backfills, the
-//! accept, the report and the gate.
+// Each command end to end on the fixture: what is owed, a bundle and its reply recorded, the triage and its reply, the backfills, the
+// accept, the report and the gate.
 
 use std::path::Path;
 
@@ -22,13 +22,13 @@ fn reply(root: &Path, text: &str) -> String {
     p.to_string_lossy().into_owned()
 }
 
-/// A second Rust file beside the fixture's: a claimed table, a helper whose account departs, an inherited plumbing unit, and a module
-/// doc (the `.py` half these stood in, feature 449 T158).
+// A second Rust file beside the fixture's: a claimed table, a helper whose account departs, an inherited plumbing unit, and a module
+// doc (the `.py` half these stood in, feature 449 T158).
 fn owed_units(root: &Path) {
     put(
         root,
         "rust/phases/src/owed.rs",
-        "//! Research:\n//!     plumbing - NONE\n\n/// Research: table - research/questions/0001-gap.html: 12 ft\npub const TABLE: u32 = 12;\n\n/// Research: help - GUESS: 3 households, stricter than the page\npub fn assist() -> u32 {\n    TABLE\n}\n\npub fn plumb() {}\n",
+        "// Research:\n//     plumbing - NONE\n\n// Research: table - research/questions/0001-gap.html: 12 ft\npub const TABLE: u32 = 12;\n\n// Research: help - GUESS: 3 households, stricter than the page\npub fn assist() -> u32 {\n    TABLE\n}\n\npub fn plumb() {}\n",
     );
 }
 
@@ -75,8 +75,8 @@ fn what_is_owed_then_bundled_then_recorded() {
     }
 }
 
-/// The test's second half (feature 449 T167: the two took over FR-008's tenth of a second together, and the second reads only the
-/// bundle of `owed.rs`'s units, which it makes on a fixture of its own): those units bundled, the reply recorded, reported.
+// The test's second half (feature 449 T167: the two took over FR-008's tenth of a second together, and the second reads only the
+// bundle of `owed.rs`'s units, which it makes on a fixture of its own): those units bundled, the reply recorded, reported.
 #[test]
 fn a_bundle_of_units_is_recorded_and_reported() {
     let root = fixture("claims-cmd-recorded");
@@ -102,8 +102,8 @@ fn a_bundle_of_units_is_recorded_and_reported() {
     record_and_report(&root, &out);
 }
 
-/// Feature 451 T267: in a linked worktree `.git` is a file, so the held searches joined onto `<root>/.git/` failed with "File exists
-/// (os error 17)". They are kept in the tree's own git directory, `<clone>/.git/worktrees/<name>/`, never the clone's.
+// Feature 451 T267: in a linked worktree `.git` is a file, so the held searches joined onto `<root>/.git/` failed with "File exists
+// (os error 17)". They are kept in the tree's own git directory, `<clone>/.git/worktrees/<name>/`, never the clone's.
 #[test]
 fn a_silent_finding_is_held_in_a_linked_worktree_and_its_search_kept_in_that_tree_s_git_dir() {
     let main = fixture_with("claims-cmd-silent-worktree", &|root| {
@@ -150,8 +150,8 @@ fn a_silent_finding_is_held_in_a_linked_worktree_and_its_search_kept_in_that_tre
     );
 }
 
-/// Feature 451 T218: a reply that says the pages are silent is not recorded until the record's nearest pages for its words are in
-/// the bundle - the line is held, the page named with the command that adds it, and the same line recorded once it was read.
+// Feature 451 T218: a reply that says the pages are silent is not recorded until the record's nearest pages for its words are in
+// the bundle - the line is held, the page named with the command that adds it, and the same line recorded once it was read.
 #[test]
 fn a_silent_finding_is_held_until_the_record_s_nearest_pages_are_bundled() {
     let root = fixture("claims-cmd-silent");
@@ -219,7 +219,7 @@ fn a_silent_finding_is_held_until_the_record_s_nearest_pages_are_bundled() {
     );
 }
 
-/// The second half: the bundle's reply recorded in each form, then reported with and without the deferred.
+// The second half: the bundle's reply recorded in each form, then reported with and without the deferred.
 fn record_and_report(root: &Path, out: &Path) {
     let root = root.to_path_buf();
     let o = out.to_string_lossy().into_owned();
@@ -316,8 +316,8 @@ fn a_bundle_is_refused_on_what_it_cannot_name() {
         .contains("of these claims are not owed (first: rust/phases/src/lib.rs::GAP#gap)"));
 }
 
-/// The refusals' second half, on a tree of its own every claim of which is recorded (feature 449 T167: the two halves read nothing of
-/// each other's, and took over FR-008's tenth of a second together).
+// The refusals' second half, on a tree of its own every claim of which is recorded (feature 449 T167: the two halves read nothing of
+// each other's, and took over FR-008's tenth of a second together).
 #[test]
 fn a_re_check_is_refused_on_a_page_or_a_context_it_cannot_name() {
     let root = fixture("claims-cmd-refuse-recheck");
@@ -375,8 +375,8 @@ fn a_re_check_is_refused_on_a_page_or_a_context_it_cannot_name() {
         .contains("claims-bundle: re-check of 1 claim(s) not owed, because: a re check"));
 }
 
-/// The backfills' tree: the fixture, every claim recorded (feature 449 T167 split the test of the backfills, the
-/// rekey and the refingerprint, over FR-008's tenth of a second, into three, each on a tree of its own or none).
+// The backfills' tree: the fixture, every claim recorded (feature 449 T167 split the test of the backfills, the
+// rekey and the refingerprint, over FR-008's tenth of a second, into three, each on a tree of its own or none).
 fn backfilled(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = fixture(tag);
     record_all(&root);
@@ -418,7 +418,7 @@ fn a_moved_unit_is_rekeyed_and_a_star_change_refingerprinted() {
     put(
         &root,
         "rust/phases/src/moved.rs",
-        "//! Research:\n//!     plumbing - NONE\n\npub fn helper() -> u32 {\n    1\n}\n",
+        "// Research:\n//     plumbing - NONE\n\npub fn helper() -> u32 {\n    1\n}\n",
     );
     let got = claims(&root, &["rekey"]);
     assert_eq!(
@@ -486,8 +486,8 @@ fn the_triage_clears_what_a_page_move_alone_owes_and_bundles_the_rest() {
     assert_eq!(got.stdout, "0\n");
 }
 
-/// The triage's tree: every claim recorded on `origin/main`, then two Rust claims' code and a procedure
-/// section changed (feature 449 T167 split the triage's test, over FR-008's tenth of a second, into three on a tree each).
+// The triage's tree: every claim recorded on `origin/main`, then two Rust claims' code and a procedure
+// section changed (feature 449 T167 split the triage's test, over FR-008's tenth of a second, into three on a tree each).
 fn recorded(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = fixture(tag);
     record_all(&root);
@@ -495,8 +495,8 @@ fn recorded(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// [`recorded`] with three Rust claims' code and a procedure section changed: a list item rewritten in words the `wall height` claim
-/// repeats, and the walls' own sentence in words no claim does (feature 451 T191: the `walls` claim cleared by the tool).
+// [`recorded`] with three Rust claims' code and a procedure section changed: a list item rewritten in words the `wall height` claim
+// repeats, and the walls' own sentence in words no claim does (feature 451 T191: the `walls` claim cleared by the tool).
 fn changed(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = recorded(tag);
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
@@ -518,7 +518,7 @@ fn changed(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// The triage bundle of [`changed`], at `t/`.
+// The triage bundle of [`changed`], at `t/`.
 fn triaged(root: &Path) -> String {
     let t = root.join("t");
     let to = t.to_string_lossy().into_owned();
@@ -575,8 +575,8 @@ fn the_triage_s_reply_sends_on_what_it_names_and_refuses_the_rest() {
     );
 }
 
-/// A reply line the triage cannot read refuses the whole reply, the line and the form named, and the index is left as it was: never
-/// a claim cleared because its TOUCHES line wore a bullet, bold or a non-ASCII dash (feature 451 T195, gap audit item 3).
+// A reply line the triage cannot read refuses the whole reply, the line and the form named, and the index is left as it was: never
+// a claim cleared because its TOUCHES line wore a bullet, bold or a non-ASCII dash (feature 451 T195, gap audit item 3).
 #[test]
 fn a_triage_reply_the_parser_cannot_read_is_refused_and_clears_nothing() {
     let root = changed("claims-cmd-triaged-closed");
@@ -632,8 +632,8 @@ fn a_triage_reply_the_parser_cannot_read_is_refused_and_clears_nothing() {
     );
 }
 
-/// A claim the triage cleared under a build holding other builders' uncommitted code carries that build, and a landing alone owes it
-/// again, naming the files; a clean build stamps no row, and outside a landing the clear stands (feature 451 T197, gap audit item 9).
+// A claim the triage cleared under a build holding other builders' uncommitted code carries that build, and a landing alone owes it
+// again, naming the files; a clean build stamps no row, and outside a landing the clear stands (feature 451 T197, gap audit item 9).
 #[test]
 fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
     use l7r_gate_core::build::with;
@@ -680,8 +680,8 @@ fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
     assert!(index(&root)[key].get("build").is_none());
 }
 
-/// The round arbiter's red fixture, for a claim (feature 451 T225, `ask:stamp-reads-committed-code-as-mixed`): a clear by a build
-/// whose stamped blob is the file's at an earlier commit of the landing's delta, and not HEAD's, is the landing's own answer.
+// The round arbiter's red fixture, for a claim (feature 451 T225, `ask:stamp-reads-committed-code-as-mixed`): a clear by a build
+// whose stamped blob is the file's at an earlier commit of the landing's delta, and not HEAD's, is the landing's own answer.
 #[test]
 fn a_triage_clear_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     use l7r_gate_core::build::with;
@@ -721,8 +721,8 @@ fn a_triage_clear_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     assert!(!owed.stdout.contains(key), "{}", owed.stdout);
 }
 
-/// Feature 451 T191's replay: what `claims triage` would do, read only - each claim owed a triage and its fate, then the counts - and
-/// nothing of the index written.
+// Feature 451 T191's replay: what `claims triage` would do, read only - each claim owed a triage and its fate, then the counts - and
+// nothing of the index written.
 #[test]
 fn the_triage_replay_names_each_claim_s_fate_and_writes_nothing() {
     let root = changed("claims-cmd-replay");
@@ -769,8 +769,8 @@ fn the_triage_replay_names_each_claim_s_fate_and_writes_nothing() {
     );
 }
 
-/// Feature 451 T191: a triage the tool clears whole dispatches nothing, and owes nothing after; a small one whose bundle cannot be
-/// written says nothing of a skip.
+// Feature 451 T191: a triage the tool clears whole dispatches nothing, and owes nothing after; a small one whose bundle cannot be
+// written says nothing of a skip.
 #[test]
 fn a_triage_the_tool_clears_whole_dispatches_nothing() {
     let root = recorded("claims-cmd-tool-clears");
@@ -820,7 +820,7 @@ fn a_small_triage_goes_straight_to_impl_drift_and_a_bare_one_to_its_full_check()
     );
 }
 
-/// The path helper's own cases, apart from the triage they sat in (feature 449 T167): they read no tree.
+// The path helper's own cases, apart from the triage they sat in (feature 449 T167): they read no tree.
 #[test]
 fn a_path_reads_as_python_s_normpath_reads_it() {
     assert_eq!(path_text("a//b/./c/"), "a/b/c");

@@ -1,4 +1,4 @@
-//! Feature 462 T587: a hand-in's `Phase` lines read as one table a step - median, range and sum over the window's hand-ins.
+// Feature 462 T587: a hand-in's `Phase` lines read as one table a step - median, range and sum over the window's hand-ins.
 
 use serde_json::json;
 
@@ -28,8 +28,8 @@ fn r(step: &str, n: usize, (median, lo, hi, sum): (f64, f64, f64, f64)) -> Row {
     }
 }
 
-/// Two hand-ins in the window - one with its first pass's checks, one refused - and one ended before it: the steps in the
-/// writer's order, a `pass:<name>` after `first-pass` and out of the time no step covers, which is each hand-in less its steps.
+// Two hand-ins in the window - one with its first pass's checks, one refused - and one ended before it: the steps in the
+// writer's order, a `pass:<name>` after `first-pass` and out of the time no step covers, which is each hand-in less its steps.
 #[test]
 fn a_hand_ins_lines_are_one_row_a_step() {
     let mut aside = vec![
@@ -81,7 +81,7 @@ fn a_hand_ins_lines_are_one_row_a_step() {
     }
 }
 
-/// A window with no hand-in says so in one line; a step the writer's order does not name follows `lane-start`, before `end`.
+// A window with no hand-in says so in one line; a step the writer's order does not name follows `lane-start`, before `end`.
 #[test]
 fn no_hand_in_is_one_line_and_an_unnamed_step_comes_last() {
     let mut out = String::new();
@@ -106,9 +106,9 @@ fn no_hand_in_is_one_line_and_an_unnamed_step_comes_last() {
     assert!(of(&[bad_end], (0.0, f64::MAX)).is_err());
 }
 
-/// 462 T611: every step the writer names (`phase.rs`'s `HAND_IN` doc, T610's `ready`, `base`, `resume`, `settle` and `carry`
-/// among them) ranks in the writer's order, wherever its line falls in the log; a `pass:<name>` still follows `first-pass`
-/// and a step the writer does not name still follows `lane-start`.
+// 462 T611: every step the writer names (`phase.rs`'s `HAND_IN` doc, T610's `ready`, `base`, `resume`, `settle` and `carry`
+// among them) ranks in the writer's order, wherever its line falls in the log; a `pass:<name>` still follows `first-pass`
+// and a step the writer does not name still follows `lane-start`.
 #[test]
 fn every_step_the_writer_names_is_in_its_order() {
     let writer = [
@@ -142,8 +142,8 @@ fn every_step_the_writer_names_is_in_its_order() {
     assert_eq!(steps, want);
 }
 
-/// 462 T604: a step's own parts (`apply:<part>`, `keep:<part>`), as a first pass's checks, nest in their step - each just after
-/// it, in the order written, and out of the time no step covers - so a long `apply` or `keep` says which part of it ran long.
+// 462 T604: a step's own parts (`apply:<part>`, `keep:<part>`), as a first pass's checks, nest in their step - each just after
+// it, in the order written, and out of the time no step covers - so a long `apply` or `keep` says which part of it ran long.
 #[test]
 fn a_steps_parts_nest_in_it_as_the_first_pass_s_checks_do() {
     let aside = [

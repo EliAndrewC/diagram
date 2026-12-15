@@ -1,11 +1,11 @@
-//! PROCESS: `GM_ASSISTANT_TREE_UNWRITTEN`
-//!
-//! `gm-tree-hooks` (feature 429; ported from the shell of the same name and `lib/hm_gm_tree.py`, feature 449 T019): NO WRITE LANDS IN
-//! GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION. A money session left setting-note edits uncommitted there (2026-10-20,
-//! diagram#10), and a dirty main tree refuses every gm-assistant push. Judged: the file a file tool names, and a Bash command's WRITE
-//! targets as the main-tree guard's interpreter finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are
-//! not this guard's business, and git's writes there are repo-safety's. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit
-//! say-so; an edit has no escape, because the compliant route is a clone.
+// PROCESS: `GM_ASSISTANT_TREE_UNWRITTEN`
+//
+// `gm-tree-hooks` (feature 429; ported from the shell of the same name and `lib/hm_gm_tree.py`, feature 449 T019): NO WRITE LANDS IN
+// GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION. A money session left setting-note edits uncommitted there (2026-10-20,
+// diagram#10), and a dirty main tree refuses every gm-assistant push. Judged: the file a file tool names, and a Bash command's WRITE
+// targets as the main-tree guard's interpreter finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are
+// not this guard's business, and git's writes there are repo-safety's. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit
+// say-so; an edit has no escape, because the compliant route is a clone.
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
@@ -14,7 +14,7 @@ use crate::shared::session::Session;
 use crate::shared::state::field;
 use crate::shared::tree::{classify, normpath, walk_judged};
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "gm-tree-hooks",
     events: &["PreToolUse"],
@@ -24,7 +24,7 @@ pub const GUARD: Guard = Guard {
 
 const TREE: &str = "/host-l7r-repo/gm-assistant";
 
-/// The first path the call would write inside the tree (outside its trees' directories, `.clones/` and `.worktrees/`: 463 T005, T019).
+// The first path the call would write inside the tree (outside its trees' directories, `.clones/` and `.worktrees/`: 463 T005, T019).
 pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
     if event.tool() != "Bash" {

@@ -1,4 +1,4 @@
-//! What a pattern can find on a research page (feature 449 T145; each expected value `record_prepass.py`'s on the same record, 2026-11-16).
+// What a pattern can find on a research page (feature 449 T145; each expected value `record_prepass.py`'s on the same record, 2026-11-16).
 
 use std::collections::{HashMap, HashSet};
 use std::os::unix::fs::PermissionsExt as _;

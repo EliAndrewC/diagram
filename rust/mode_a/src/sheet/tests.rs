@@ -1,7 +1,7 @@
-//! The sheet's reader (feature 449 T170): the tree, its offsets, its kinds and its refusals.
-//!
-//! Research:
-//!     the sheet reader's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The sheet's reader (feature 449 T170): the tree, its offsets, its kinds and its refusals.
+//
+// Research:
+//     the sheet reader's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{element_kinds, parse, Offsets};
 use crate::py::uncaught;
@@ -62,9 +62,9 @@ fn a_sheet_that_does_not_balance_is_refused() {
     assert_eq!(kinds.values().collect::<Vec<_>>(), ["-", "-", "-"]);
 }
 
-/// T182: the reader reads what `ElementTree` reads - a `>` in a quoted value, a CDATA section's tag-like run (kept as the sheet's text),
-/// a declaration's internal subset, an element named outside [A-Za-z], a `data-kind` in single quotes - each of which it refused or
-/// misread.
+// T182: the reader reads what `ElementTree` reads - a `>` in a quoted value, a CDATA section's tag-like run (kept as the sheet's text),
+// a declaration's internal subset, an element named outside [A-Za-z], a `data-kind` in single quotes - each of which it refused or
+// misread.
 #[test]
 fn the_reader_reads_every_sheet_the_xml_reader_accepts() {
     let svg = "<!DOCTYPE svg [<!ENTITY e \"x\">]><svg><text data-kind='note' title=\"a>b\"><![CDATA[ a > <b> </c> ]]></text>\

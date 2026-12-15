@@ -1,5 +1,5 @@
-//! The kept pages that are one work with another (feature 312, the write-ups' dedupe): by URL under another spelling, by the same saved
-//! text, or by a body similar to a page on the same host once the host's boilerplate is set aside.
+// The kept pages that are one work with another (feature 312, the write-ups' dedupe): by URL under another spelling, by the same saved
+// text, or by a body similar to a page on the same host once the host's boilerplate is set aside.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -11,21 +11,21 @@ use crate::lists::{field, read, unkeep};
 use crate::set::work;
 use crate::{name_of, read_text, registry_files, squeeze, text_of, Result, KEPT};
 
-/// A page's character 4-grams.
+// A page's character 4-grams.
 pub type Grams = HashSet<[char; 4]>;
 
-/// Retired unread only at or above this; below it a pair is listed to read - the North and South magistracy pages of one ward site, two
-/// works, scored 0.78 once their live text replaced the saved copies (2026-10-02).
+// Retired unread only at or above this; below it a pair is listed to read - the North and South magistracy pages of one ward site, two
+// works, scored 0.78 once their live text replaced the saved copies (2026-10-02).
 pub const SIMILAR_SURE: f64 = 0.95;
-/// Measured 2026-10-02 over the kept pages: one article under two URLs (redirects, variants, an import and a fetch) 0.69-1.00; two pages
-/// of one site or one property sharing its template (two magistrate offices, two Yokota buildings, two blog posts) 0.51-0.59. Two true
-/// pairs fall below (生垣, 庙会, 0.57) - left to source-applicability.
+// Measured 2026-10-02 over the kept pages: one article under two URLs (redirects, variants, an import and a fetch) 0.69-1.00; two pages
+// of one site or one property sharing its template (two magistrate offices, two Yokota buildings, two blog posts) 0.51-0.59. Two true
+// pairs fall below (生垣, 庙会, 0.57) - left to source-applicability.
 pub const SIMILAR: f64 = 0.65;
-/// The 4-grams a host repeats on this many pages or more are its boilerplate.
+// The 4-grams a host repeats on this many pages or more are its boilerplate.
 pub const BOILERPLATE_DOCS: usize = 4;
 
-/// The saved text of one revision, whatever URL reached it: two redirects to one article (杖刑 and 笞刑, 2026-10-02) save the same body.
-/// The head is skipped (the title a redirect may carry); a page too short to tell gives none.
+// The saved text of one revision, whatever URL reached it: two redirects to one article (杖刑 and 笞刑, 2026-10-02) save the same body.
+// The head is skipped (the title a redirect may carry); a page too short to tell gives none.
 #[must_use]
 pub fn fingerprint(text: Option<&str>) -> String {
     let body: Vec<char> = squeeze(text.unwrap_or("")).chars().collect();
@@ -36,20 +36,20 @@ pub fn fingerprint(text: Option<&str>) -> String {
     l7r_shared::sha1::hex(tail.as_bytes())
 }
 
-/// Every `n`-gram of a text's first `limit` characters, its whitespace squeezed first.
+// Every `n`-gram of a text's first `limit` characters, its whitespace squeezed first.
 #[must_use]
 pub fn grams_of(text: &str, limit: usize) -> Grams {
     let t: Vec<char> = squeeze(text).chars().take(limit).collect();
     t.windows(4).map(|w| [w[0], w[1], w[2], w[3]]).collect()
 }
 
-/// Character 4-grams of a page's first 30,000 characters; what the host repeats is set aside by [`boilerplate`].
+// Character 4-grams of a page's first 30,000 characters; what the host repeats is set aside by [`boilerplate`].
 #[must_use]
 pub fn body_grams(text: Option<&str>) -> Grams {
     grams_of(text.unwrap_or(""), 30_000)
 }
 
-/// The share of two sets' grams held by both (0 where either is empty).
+// The share of two sets' grams held by both (0 where either is empty).
 #[must_use]
 #[expect(
     clippy::cast_precision_loss,
@@ -63,9 +63,9 @@ pub fn overlap(a: &Grams, b: &Grams) -> f64 {
     both as f64 / (a.len() + b.len() - both) as f64
 }
 
-/// The 4-grams a host repeats on [`BOILERPLATE_DOCS`] pages or more (navigation, a category's navbox, a database's template). One work
-/// saved as two or three spellings (a redirect, a variant, an import) shares its own text on at most three; short articles of one category
-/// share only their navbox, and without this scored as one work (寺内町 and 宿場, 2026-10-02).
+// The 4-grams a host repeats on [`BOILERPLATE_DOCS`] pages or more (navigation, a category's navbox, a database's template). One work
+// saved as two or three spellings (a redirect, a variant, an import) shares its own text on at most three; short articles of one category
+// share only their navbox, and without this scored as one work (寺内町 and 宿場, 2026-10-02).
 #[must_use]
 pub fn boilerplate(docs: &[&Grams]) -> Grams {
     let mut df: HashMap<[char; 4], usize> = HashMap::new();
@@ -80,19 +80,19 @@ pub fn boilerplate(docs: &[&Grams]) -> Grams {
         .collect()
 }
 
-/// A URL's host as the duplicates read it: its normalized form up to the first `/`.
+// A URL's host as the duplicates read it: its normalized form up to the first `/`.
 fn host_of(n: &str) -> String {
     n.split('/').next().unwrap_or_default().to_owned()
 }
 
-/// A duplicate found: the kept page's raw URL, what it duplicates (a key or an earlier kept page's raw URL), and why.
+// A duplicate found: the kept page's raw URL, what it duplicates (a key or an earlier kept page's raw URL), and why.
 pub type Duplicate = (String, String, String);
 
-/// Kept pages that are one work with a cited entry's URL or an earlier kept page - by URL under another spelling ([`work`]), by the same
-/// saved text ([`fingerprint`]), or by a body [`SIMILAR`] to a page on the same host once the host's boilerplate is set aside.
-///
-/// # Errors
-/// The registry, the kept list or the cache that will not read.
+// Kept pages that are one work with a cited entry's URL or an earlier kept page - by URL under another spelling ([`work`]), by the same
+// saved text ([`fingerprint`]), or by a body [`SIMILAR`] to a page on the same host once the host's boilerplate is set aside.
+//
+// # Errors
+// The registry, the kept list or the cache that will not read.
 pub fn duplicate_works(root: &Path) -> Result<Vec<Duplicate>> {
     let mut seen: HashMap<String, String> = HashMap::new();
     let home = consulted::home(root);
@@ -193,12 +193,12 @@ pub fn duplicate_works(root: &Path) -> Result<Vec<Duplicate>> {
     Ok(out)
 }
 
-/// Every duplicate [`duplicate_works`] finds retired: a written entry by `merge`, an unwritten kept page by moving its line to the
-/// not-kept list. What it duplicates stays (a cited entry, or the first kept page). A pair only similar below [`SIMILAR_SURE`] is listed to
-/// read, never retired.
-///
-/// # Errors
-/// The duplicates, an entry, the merge or the move.
+// Every duplicate [`duplicate_works`] finds retired: a written entry by `merge`, an unwritten kept page by moving its line to the
+// not-kept list. What it duplicates stays (a cited entry, or the first kept page). A pair only similar below [`SIMILAR_SURE`] is listed to
+// read, never retired.
+//
+// # Errors
+// The duplicates, an entry, the merge or the move.
 pub fn dedupe(root: &Path, dry: bool) -> Result<Vec<String>> {
     let mut done = Vec::new();
     for (raw, into, why) in duplicate_works(root)? {

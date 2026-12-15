@@ -1,5 +1,5 @@
-//! The works a question cites and what kind of note each is (feature 449 T148): `expected.json` holds HEAD's `citations.py` on the same
-//! bodies (the T148 scratch's `pycite.py`); the works block is pinned through the site's cases (`record/site/cases.json`).
+// The works a question cites and what kind of note each is (feature 449 T148): `expected.json` holds HEAD's `citations.py` on the same
+// bodies (the T148 scratch's `pycite.py`); the works block is pinned through the site's cases (`record/site/cases.json`).
 
 use std::collections::BTreeSet;
 

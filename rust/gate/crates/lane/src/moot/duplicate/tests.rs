@@ -1,4 +1,4 @@
-//! 468 T141 on lane-147's shape: r197 (check-958), r198 (lane-147) and r199 (check-959), one failing test filed three times.
+// 468 T141 on lane-147's shape: r197 (check-958), r198 (lane-147) and r199 (check-959), one failing test filed three times.
 
 use l7r_gate_core::ci::fixtures::{put, repo};
 use l7r_shared::builder_queue::repairs::open;

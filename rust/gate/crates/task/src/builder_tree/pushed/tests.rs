@@ -1,5 +1,5 @@
-//! A hold its push landed (461 T174): a builder's tree whose work - uncommitted or committed - `origin/main` holds is named by the
-//! push's `pushed` and by `list`, and left held (468 T168); a tree with no work, or work main lacks, is named by neither.
+// A hold its push landed (461 T174): a builder's tree whose work - uncommitted or committed - `origin/main` holds is named by the
+// push's `pushed` and by `list`, and left held (468 T168); a tree with no work, or work main lacks, is named by neither.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
@@ -80,10 +80,10 @@ fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
     assert!(!run(&words(&["list"]), &root, &e).stdout.contains("LANDED"));
 }
 
-/// 468 T168: at 05:08:00Z 2026-12-05 lane-172's push released b2 (463 T150, repair r226) and b3 (463 T156, r227) from under their
-/// running builders - each handout had re-applied a change `origin/main` already held, so the trees' work read as landed - and b2 went
-/// to r228 four seconds later; both hand-ins were refused ("holds no pool tree"). A held tree is freed only by its own builder's
-/// `make builder-done` or `make builder-tree-release`: the push names it, releases nothing, and the next handout passes it over.
+// 468 T168: at 05:08:00Z 2026-12-05 lane-172's push released b2 (463 T150, repair r226) and b3 (463 T156, r227) from under their
+// running builders - each handout had re-applied a change `origin/main` already held, so the trees' work read as landed - and b2 went
+// to r228 four seconds later; both hand-ins were refused ("holds no pool tree"). A held tree is freed only by its own builder's
+// `make builder-done` or `make builder-tree-release`: the push names it, releases nothing, and the next handout passes it over.
 #[test]
 fn a_push_landing_a_running_builder_s_work_leaves_its_tree_held_and_never_handed_out() {
     let (dir, root) = layout_world("pool-pushed-live");

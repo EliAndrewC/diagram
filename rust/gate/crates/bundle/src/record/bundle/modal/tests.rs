@@ -1,4 +1,4 @@
-//! Modal bundles and the prepass on the testkit's record: each check's parts, the order, the triage, the batch.
+// Modal bundles and the prepass on the testkit's record: each check's parts, the order, the triage, the batch.
 
 use std::path::Path;
 
@@ -21,23 +21,23 @@ fn run_on(root: &Path) -> Run {
     Run::new(root)
 }
 
-/// A root read with the test's own environment (feature 451 T38): never a session's exported `RECORD_CHECKS_DIR` or
-/// `CHECK_ORDER_OK`.
+// A root read with the test's own environment (feature 451 T38): never a session's exported `RECORD_CHECKS_DIR` or
+// `CHECK_ORDER_OK`.
 fn own(root: &Path) -> l7r_shared::env::Rooted {
     l7r_shared::env::Rooted::with(root, &[])
 }
 
-/// [`super::bundle`] on [`own`].
+// [`super::bundle`] on [`own`].
 fn bundle(run: &mut Run, root: &Path, kind: &str, ask: &Ask<'_>) -> Result<i32, Fail> {
     super::bundle(run, &own(root), kind, ask)
 }
 
-/// [`super::bundles`] on [`own`].
+// [`super::bundles`] on [`own`].
 fn bundles(run: &mut Run, root: &Path, kinds: &[&str], ask: &Ask<'_>) -> Result<i32, Fail> {
     super::bundles(run, &own(root), kinds, ask)
 }
 
-/// [`super::cli`] on [`own`].
+// [`super::cli`] on [`own`].
 fn cli(args: &[String]) -> Reply {
     cli_in(args, &own(Path::new(".")))
 }
@@ -102,7 +102,7 @@ fn the_prepass() {
     assert_eq!(cli(&args(&["hamlet/well", "--root", &r])).code, 1);
 }
 
-/// The scratch record the modal bundles below are built on: the glossary's variants and three questions, two of them on water.
+// The scratch record the modal bundles below are built on: the glossary's variants and three questions, two of them on water.
 fn wells(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch(tag);
     put(
@@ -124,7 +124,7 @@ fn wells(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// Feature 451 T185: a split's pointer on an Entry page puts the page it names in the research bundle, read as an Entry page.
+// Feature 451 T185: a split's pointer on an Entry page puts the page it names in the research bundle, read as an Entry page.
 #[test]
 fn a_research_bundle_follows_a_splits_pointer() {
     let root = wells("modal-bundle-split");
@@ -139,9 +139,9 @@ fn a_research_bundle_follows_a_splits_pointer() {
     assert!(text.contains("a page a split moved part of an Entry page to"));
 }
 
-/// The modal-research bundle of a hamlet pop-up. What was one test of each check's bundle is eight, each on a scratch
-/// record of its own - its ten bundles together were nearly three times FR-008's tenth of a second (feature 449 T167); the name kept on
-/// the first.
+// The modal-research bundle of a hamlet pop-up. What was one test of each check's bundle is eight, each on a scratch
+// record of its own - its ten bundles together were nearly three times FR-008's tenth of a second (feature 449 T167); the name kept on
+// the first.
 #[test]
 fn each_checks_bundle() {
     let root = wells("modal-bundle");
@@ -189,7 +189,7 @@ fn a_sheets_pop_up_has_its_research_bundle() {
     );
 }
 
-/// The pop-up's research rounds, one with a reply fixing its wording, and a form round: the state the form bundles below are built on.
+// The pop-up's research rounds, one with a reply fixing its wording, and a form round: the state the form bundles below are built on.
 fn held_rounds(root: &Path) {
     let reply = root.join("held.md");
     put(root, "held.md", "EDIT l7r/diagram/interactive/assets/modals/hamlet/well.md\n<<<\nold\n===\nA well in the yard.\n>>>\nEDIT x\n<<<\nold\n===\n  \n>>>\n");
@@ -199,7 +199,7 @@ fn held_rounds(root: &Path) {
     );
 }
 
-/// A modal-form bundle keeps the wording the research rounds fixed.
+// A modal-form bundle keeps the wording the research rounds fixed.
 #[test]
 fn a_form_bundle_keeps_the_research_rounds_wording() {
     let root = wells("modal-bundle-form");
@@ -229,7 +229,7 @@ fn a_form_bundle_keeps_the_research_rounds_wording() {
     assert!(research_held(&root, "sheet/well", "x").is_empty());
 }
 
-/// A pop-up that is not there, or an out directory that is not a bundle, is refused.
+// A pop-up that is not there, or an out directory that is not a bundle, is refused.
 #[test]
 fn a_missing_pop_up_or_a_busy_out_directory_is_refused() {
     let root = wells("modal-bundle-refused");
@@ -253,7 +253,7 @@ fn a_missing_pop_up_or_a_busy_out_directory_is_refused() {
     );
 }
 
-/// Several pop-ups in one bundle for one agent, and one that is not there refused.
+// Several pop-ups in one bundle for one agent, and one that is not there refused.
 #[test]
 fn several_pop_ups_bundled_for_one_agent() {
     let root = wells("modal-bundle-several");
@@ -280,7 +280,7 @@ fn several_pop_ups_bundled_for_one_agent() {
     );
 }
 
-/// A batch naming a pop-up that is not there is refused.
+// A batch naming a pop-up that is not there is refused.
 #[test]
 fn a_batch_naming_a_pop_up_that_is_not_there_is_refused() {
     let root = wells("modal-bundle-several-nope");
@@ -381,8 +381,8 @@ fn the_order_and_the_triage_hold_a_bundle() {
         .contains("check-order-escape: an audit asked\n"));
 }
 
-/// The triage holds a bundle without a reason: apart from the order above, on its own scratch record as it always was, the two
-/// together past FR-008's tenth of a second (feature 449 T167).
+// The triage holds a bundle without a reason: apart from the order above, on its own scratch record as it always was, the two
+// together past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn the_triage_holds_a_bundle_without_a_reason() {
     let fresh = scratch("modal-triage-held");
@@ -460,9 +460,9 @@ fn the_rare_paths_of_a_modal_bundle() {
     assert_eq!(terms_of(&root, &m).unwrap(), vec!["pail", "well"]);
 }
 
-/// The record of the test above as it stood at its end, its well now of the particular form: the rest of what was one test of a modal
-/// bundle's rare paths, split in three on scratch records of their own - its five bundles together were past FR-008's tenth of a second
-/// (feature 449 T167).
+// The record of the test above as it stood at its end, its well now of the particular form: the rest of what was one test of a modal
+// bundle's rare paths, split in three on scratch records of their own - its five bundles together were past FR-008's tenth of a second
+// (feature 449 T167).
 fn rare(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch(tag);
     put(
@@ -488,7 +488,7 @@ fn rare(tag: &str) -> l7r_shared::tempdir::TempDir {
     root
 }
 
-/// A particular pop-up's research bundle, and the wording a research round fixed read from the round's transcript.
+// A particular pop-up's research bundle, and the wording a research round fixed read from the round's transcript.
 #[test]
 fn a_particular_pop_up_and_the_wording_held_from_a_transcript() {
     let root = rare("modal-rare-particular");
@@ -524,7 +524,7 @@ fn a_particular_pop_up_and_the_wording_held_from_a_transcript() {
     );
 }
 
-/// A bundle and a batch with no out directory are named for what they hold.
+// A bundle and a batch with no out directory are named for what they hold.
 #[test]
 fn a_bundle_with_no_out_directory_is_named_for_its_pop_ups() {
     let root = rare("modal-rare-names");
@@ -574,8 +574,8 @@ fn an_answered_check_holds_nothing() {
     assert!(order_hold(&s, &m, "modal-research", &rows).is_empty());
 }
 
-/// Feature 451 T187: a Guesses reference reaches the agent as the reader meets it, filled from its item's tag; one no tag answers
-/// fails the bundle with its fix.
+// Feature 451 T187: a Guesses reference reaches the agent as the reader meets it, filled from its item's tag; one no tag answers
+// fails the bundle with its fix.
 #[test]
 fn a_guesses_reference_is_filled_from_its_tag() {
     let root = wells("modal-bundle-items");
@@ -615,8 +615,8 @@ fn a_guesses_reference_is_filled_from_its_tag() {
     );
 }
 
-/// Feature 451 T226, red first: a form bundle shows the labeled items new on the pop-up's drawing pages that its Guesses tab does not
-/// reference, and its unit line carries the fingerprint that owed it, so its answer is recorded where the owing looks.
+// Feature 451 T226, red first: a form bundle shows the labeled items new on the pop-up's drawing pages that its Guesses tab does not
+// reference, and its unit line carries the fingerprint that owed it, so its answer is recorded where the owing looks.
 #[test]
 fn a_form_bundle_shows_its_drawing_pages_new_labeled_items() {
     let root = scratch("modal-bundle-items");

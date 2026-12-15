@@ -1,12 +1,12 @@
-//! The waterward fringe's unit tests (feature 444 T29).
-//!
-//! Research:
-//!     the fringe's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The waterward fringe's unit tests (feature 444 T29).
+//
+// Research:
+//     the fringe's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::{bed, clip, difference, face, face_at, file, flanks, fringe, nearest};
 use crate::field::fan::Pt;
 
-/// A box's outline walked round, 21 corners a side (each side's last the next one's first, so 84 in all).
+// A box's outline walked round, 21 corners a side (each side's last the next one's first, so 84 in all).
 fn ring(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<(f64, f64)> {
     let side = |a: Pt, b: Pt| {
         (0..=20).map(move |k| {
@@ -23,7 +23,7 @@ fn ring(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<(f64, f64)> {
 
 const SQUARE: (f64, f64, f64, f64) = (1000.0, 1000.0, 2000.0, 2000.0);
 
-/// A flank's face of `dike`, its corners filed afresh (`file`), the filing's tests left uncounted.
+// A flank's face of `dike`, its corners filed afresh (`file`), the filing's tests left uncounted.
 fn face_of(
     dike: &[Pt],
     bbox: (f64, f64, f64, f64),
@@ -75,9 +75,9 @@ fn the_strip_follows_the_dike_s_outer_face() {
     assert!(wide.iter().all(|p| (p.0 - 1000.0).abs() < 1e-9));
 }
 
-/// THE STRIP KEEPS OFF THE DIKE (449 T236): round a cut-off corner the strip's end holds only the next face's corners - the old rule,
-/// the outermost of the flank's half in each of 32 bins, took them and turned the strip 40 ft onto the north face; and where the
-/// face steps out, the face follows it corner for corner, so it never runs inside the ring.
+// THE STRIP KEEPS OFF THE DIKE (449 T236): round a cut-off corner the strip's end holds only the next face's corners - the old rule,
+// the outermost of the flank's half in each of 32 bins, took them and turned the strip 40 ft onto the north face; and where the
+// face steps out, the face follows it corner for corner, so it never runs inside the ring.
 #[test]
 fn the_face_keeps_to_its_own_side_round_a_corner_and_never_runs_inside_the_ring() {
     // a square with its north-west corner cut off 40 ft each way, and its west face stepped 10 ft out below y = 1500
@@ -114,7 +114,7 @@ fn the_face_is_read_between_its_points_and_held_past_its_ends() {
     assert!((face_at(&[], 5.0, &mut t)).abs() < 1e-9);
 }
 
-/// Whether the strip `s` reaches into the band `lo` to `hi` along `axis`: any of its points inside it.
+// Whether the strip `s` reaches into the band `lo` to `hi` along `axis`: any of its points inside it.
 fn reaches(s: &[Pt], axis: usize, lo: f64, hi: f64) -> bool {
     s.iter().any(|p| {
         let v = if axis == 0 { p.0 } else { p.1 };
@@ -122,8 +122,8 @@ fn reaches(s: &[Pt], axis: usize, lo: f64, hi: f64) -> bool {
     })
 }
 
-/// THE REEDS STOP AT THE CUT (449 T236): a channel through the foot's middle parts its strip in two, each ending at a bank; a
-/// channel out of a corner cuts the cross flank's run past the corner off, and the foot's sliver beyond it is dropped.
+// THE REEDS STOP AT THE CUT (449 T236): a channel through the foot's middle parts its strip in two, each ending at a bank; a
+// channel out of a corner cuts the cross flank's run past the corner off, and the foot's sliver beyond it is dropped.
 #[test]
 fn a_strip_stops_at_each_bank_of_the_channel_that_crosses_it() {
     let dike = ring(1000.0, 1000.0, 2000.0, 2000.0);
@@ -240,10 +240,10 @@ fn a_polder_s_strips_run_off_toward_the_frame_and_none_without_a_dike() {
         .is_empty());
 }
 
-/// THE CORNERS FILED ONCE (449 T250, audit-4 of `waterward.polder`): a dike corner is filed to the side of the box it stands nearest
-/// once for all the flanks, so corners added on the head's side, a side no flank faces, cost the fringe one test each - not one a
-/// flank asked and one more for its own walk. Red before T250's fix: each flank's face filed and walked the whole ring again, four
-/// tests a corner over the west and south flanks.
+// THE CORNERS FILED ONCE (449 T250, audit-4 of `waterward.polder`): a dike corner is filed to the side of the box it stands nearest
+// once for all the flanks, so corners added on the head's side, a side no flank faces, cost the fringe one test each - not one a
+// flank asked and one more for its own walk. Red before T250's fix: each flank's face filed and walked the whole ring again, four
+// tests a corner over the west and south flanks.
 #[test]
 #[cfg(feature = "counters")]
 fn each_dike_corner_is_filed_once_for_all_the_flanks() {
@@ -273,9 +273,9 @@ fn each_dike_corner_is_filed_once_for_all_the_flanks() {
     assert_eq!((added, grown, same), (60, 60, true));
 }
 
-/// How far out from the channel `a` to `b` (`w` feet wide) the reeds stand beside its banks, at depths `ys` into the foot's strip:
-/// for each depth and each bank, the least step along the strip past the bank (to 300 ft, by half a foot) that lands inside a
-/// strip, the worst of them; and whether any point of the channel's own course at those depths lies under the reeds.
+// How far out from the channel `a` to `b` (`w` feet wide) the reeds stand beside its banks, at depths `ys` into the foot's strip:
+// for each depth and each bank, the least step along the strip past the bank (to 300 ft, by half a foot) that lands inside a
+// strip, the worst of them; and whether any point of the channel's own course at those depths lies under the reeds.
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -303,11 +303,11 @@ fn stand_off(strips: &[Vec<Pt>], (a, b): (Pt, Pt), w: f64, ys: &[f64]) -> (f64, 
     (worst, wet)
 }
 
-/// THE REEDS RUN TO THE BANK OF A SLANTING CHANNEL (449 T236, research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html
-/// "How our maps draw the marsh's edge": where a ditch crosses the marsh the reeds are drawn right to the water's edge). A reach 30
-/// degrees off square across the foot's whole strip, and a reach 45 degrees off square ending inside it (Kuwabata's outfall's first
-/// stretch), each leave the reeds within half a foot of each bank at every depth sampled, and none over the water. Red before the
-/// fix: the box round each reach took the reeds beside its banks, 156 and 56 ft along the strip from the nearest bank at worst.
+// THE REEDS RUN TO THE BANK OF A SLANTING CHANNEL (449 T236, research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html
+// "How our maps draw the marsh's edge": where a ditch crosses the marsh the reeds are drawn right to the water's edge). A reach 30
+// degrees off square across the foot's whole strip, and a reach 45 degrees off square ending inside it (Kuwabata's outfall's first
+// stretch), each leave the reeds within half a foot of each bank at every depth sampled, and none over the water. Red before the
+// fix: the box round each reach took the reeds beside its banks, 156 and 56 ft along the strip from the nearest bank at worst.
 #[test]
 fn the_reeds_reach_each_bank_of_a_slanting_channel() {
     let dike = ring(1000.0, 1000.0, 2000.0, 2000.0);
@@ -345,15 +345,15 @@ fn the_reeds_reach_each_bank_of_a_slanting_channel() {
     assert_eq!((crossing, ending), ((0.5, false), (0.5, false)));
 }
 
-/// The area of a ring, unsigned.
+// The area of a ring, unsigned.
 fn area(r: &[Pt]) -> f64 {
     crate::field::geom::signed_area(r).abs()
 }
 
-/// A BED TAKEN OUT ALONG ITS OWN SIDES (449 T236): a bed biting into a ring's edge leaves one ring notched by it, whichever way
-/// the ring runs and wherever it starts; a bed across it leaves two; a bed wholly inside is parted across its middle and leaves
-/// two, round it; a notch reaching into the bed from one side is walked round the bed's whole far side; a ring wholly inside the
-/// bed is gone; a bed beside it takes nothing.
+// A BED TAKEN OUT ALONG ITS OWN SIDES (449 T236): a bed biting into a ring's edge leaves one ring notched by it, whichever way
+// the ring runs and wherever it starts; a bed across it leaves two; a bed wholly inside is parted across its middle and leaves
+// two, round it; a notch reaching into the bed from one side is walked round the bed's whole far side; a ring wholly inside the
+// bed is gone; a bed beside it takes nothing.
 #[test]
 fn a_bed_is_taken_out_of_a_ring_along_its_own_sides() {
     let square = vec![(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)];
@@ -414,9 +414,9 @@ fn a_bed_is_taken_out_of_a_ring_along_its_own_sides() {
     assert_eq!(clip(&square, (1.0, 0.0), 50.0, &mut t).len(), 4);
 }
 
-/// THE RUN PAST THE DIKE STOPS AT THE CHANNEL AT EITHER END (449 T236): a channel out of the north-west corner and up outside the
-/// west face ends the west strip's run before the dike's start at its south bank, as one out of the south-west corner ends its run
-/// past the dike's end; a reach of no length is passed over.
+// THE RUN PAST THE DIKE STOPS AT THE CHANNEL AT EITHER END (449 T236): a channel out of the north-west corner and up outside the
+// west face ends the west strip's run before the dike's start at its south bank, as one out of the south-west corner ends its run
+// past the dike's end; a reach of no length is passed over.
 #[test]
 fn the_run_past_the_dike_ends_at_a_channel_at_either_end_of_the_span() {
     let dike = ring(1000.0, 1000.0, 2000.0, 2000.0);
@@ -441,8 +441,8 @@ fn the_run_past_the_dike_ends_at_a_channel_at_either_end_of_the_span() {
     assert!(west.iter().any(|p| (p.1 - 992.5).abs() < 1e-9));
 }
 
-/// A SQUARE REACH ENDING INSIDE THE STRIP IS BITTEN OUT, AS BEFORE (449 T236): a reach straight out of the foot, 6 ft wide, ending
-/// 100 ft out, leaves the foot's strip in one piece notched by its bed - the reeds at each bank and past its end, none on the bed.
+// A SQUARE REACH ENDING INSIDE THE STRIP IS BITTEN OUT, AS BEFORE (449 T236): a reach straight out of the foot, 6 ft wide, ending
+// 100 ft out, leaves the foot's strip in one piece notched by its bed - the reeds at each bank and past its end, none on the bed.
 #[test]
 fn a_square_reach_ending_inside_the_strip_is_bitten_out_of_one_piece() {
     let dike = ring(1000.0, 1000.0, 2000.0, 2000.0);
@@ -468,9 +468,9 @@ fn a_square_reach_ending_inside_the_strip_is_bitten_out_of_one_piece() {
     assert!((area(foot) - (1050.0 * 280.0 - 6.0 * 103.0)).abs() < 1e-6);
 }
 
-/// EVERY PASS OVER THE RING COUNTED (449 T236, the work-budget audit's UNCOUNTED): a bed whose box meets a ring but takes nothing
-/// walks the ring five times - its sense read (n), each edge asked of the bed's four sides (4n), each corner asked whether it
-/// stands within the bed (4n), and the bed's middle asked of the ring (n): 10 tests a corner, 40 for a square.
+// EVERY PASS OVER THE RING COUNTED (449 T236, the work-budget audit's UNCOUNTED): a bed whose box meets a ring but takes nothing
+// walks the ring five times - its sense read (n), each edge asked of the bed's four sides (4n), each corner asked whether it
+// stands within the bed (4n), and the bed's middle asked of the ring (n): 10 tests a corner, 40 for a square.
 #[cfg(feature = "counters")]
 #[test]
 fn a_bed_that_takes_nothing_counts_every_pass_over_the_ring() {

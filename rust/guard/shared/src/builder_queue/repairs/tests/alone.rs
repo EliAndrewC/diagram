@@ -1,6 +1,6 @@
-//! A RED ALONE BATCH'S REPAIR (465 T03, lane-48's f83): a batch of develop's own commits with no hand-in (the lane's
-//! `snapshot/alone.rs`, 464 T163) files ONE `integrate` entry `why` `review`, `red` or `push` with no `eject` line - nothing is
-//! ejected - so rule 1 never offered it and the tip waited, held, for a builder nobody was told to send.
+// A RED ALONE BATCH'S REPAIR (465 T03, lane-48's f83): a batch of develop's own commits with no hand-in (the lane's
+// `snapshot/alone.rs`, 464 T163) files ONE `integrate` entry `why` `review`, `red` or `push` with no `eject` line - nothing is
+// ejected - so rule 1 never offered it and the tip waited, held, for a builder nobody was told to send.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use crate::tempdir::TempDir;
 
 const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
-/// A clone whose `origin/main` stands at `base`, and develop's tip `d` a commit ahead of it.
+// A clone whose `origin/main` stands at `base`, and develop's tip `d` a commit ahead of it.
 fn clone(tag: &str) -> (TempDir, PathBuf, String, String) {
     let dir = TempDir::new(&format!("builder-queue-repairs-alone-{tag}"));
     let clone = dir.join("c");
@@ -33,7 +33,7 @@ fn ids(rs: &[Repair]) -> Vec<&str> {
     rs.iter().map(|r| r.id.as_str()).collect()
 }
 
-/// The lane's log of an alone batch `id` over `d` that ended with nothing landed.
+// The lane's log of an alone batch `id` over `d` that ended with nothing landed.
 fn ended(common: &Path, id: &str, d: &str, alone: bool) {
     let batch = format!(
         r#"{{"utc": "2026-12-01T01:00:00Z", "event": "batch", "batch": "{id}", "mode": "snapshot", "snapshot": "{d}", "changes": [], "alone": {alone}}}"#
@@ -53,8 +53,8 @@ fn entry(id: &str, batch: &str, why: &str, units: &str, attempt: &str) -> String
     )
 }
 
-/// RED FIRST (f83): a red gate's entry is offered - held as a `why` `main` entry is, its id its task and `main` its feature - until a
-/// done line answers it, or `origin/main` holds the snapshot it was formed over (landed by another route).
+// RED FIRST (f83): a red gate's entry is offered - held as a `why` `main` entry is, its id its task and `main` its feature - until a
+// done line answers it, or `origin/main` holds the snapshot it was formed over (landed by another route).
 #[test]
 fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapshot() {
     let (_dir, common, base, d) = clone("red");
@@ -108,9 +108,9 @@ fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapsh
     assert!(open(&common).is_empty());
 }
 
-/// A red review's entry reads its findings where the tier review's log holds them, and names no crate; a refused push's reads the
-/// push's output. An entry of a batch that did not form alone (T19's push failed twice) is not this rule's: rule 1 keeps it closed
-/// with no `eject` line.
+// A red review's entry reads its findings where the tier review's log holds them, and names no crate; a refused push's reads the
+// push's output. An entry of a batch that did not form alone (T19's push failed twice) is not this rule's: rule 1 keeps it closed
+// with no `eject` line.
 #[test]
 fn a_red_review_s_and_a_push_s_entries_are_read_as_theirs_and_only_an_alone_batch_s_are_this_rule_s(
 ) {

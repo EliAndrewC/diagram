@@ -1,4 +1,4 @@
-//! The repositories the crate's tests build (feature 449 T167): a history written by one `git fast-import`.
+// The repositories the crate's tests build (feature 449 T167): a history written by one `git fast-import`.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -7,11 +7,11 @@ use std::process::{Command, Stdio};
 use l7r_gate_core::ci::fixtures::{git, scratch};
 use l7r_shared::tempdir::TempDir;
 
-/// A repository whose history is `commits` on `main`, each a commit of its files, with `origin/main` at the commit `main_at` counts and
-/// the work tree and index at `main`; each commit's id, oldest first. Git's `fast-import` writes the whole history in one process, and
-/// the repository's directory is written as `git init` writes the part git reads (its `HEAD`, `objects/`, `refs/` and a config naming
-/// the committer), where `ci`'s `repo` and the commits after it started git a dozen times: about 5 ms a process here, and a test's
-/// tenth of a second under FR-008 (feature 449 T167).
+// A repository whose history is `commits` on `main`, each a commit of its files, with `origin/main` at the commit `main_at` counts and
+// the work tree and index at `main`; each commit's id, oldest first. Git's `fast-import` writes the whole history in one process, and
+// the repository's directory is written as `git init` writes the part git reads (its `HEAD`, `objects/`, `refs/` and a config naming
+// the committer), where `ci`'s `repo` and the commits after it started git a dozen times: about 5 ms a process here, and a test's
+// tenth of a second under FR-008 (feature 449 T167).
 pub fn built(tag: &str, commits: &[&[(&str, &str)]], main_at: usize) -> (TempDir, Vec<String>) {
     let root = scratch(tag);
     for dir in [".git/objects", ".git/refs/heads", ".git/refs/tags"] {
@@ -70,7 +70,7 @@ pub fn built(tag: &str, commits: &[&[(&str, &str)]], main_at: usize) -> (TempDir
     (root, marks.into_iter().map(|(_, id)| id).collect())
 }
 
-/// A commit's id as `git rev-parse --short` gives it in a repository this small: its first seven characters.
+// A commit's id as `git rev-parse --short` gives it in a repository this small: its first seven characters.
 pub fn short(id: &str) -> String {
     id[..7].to_owned()
 }

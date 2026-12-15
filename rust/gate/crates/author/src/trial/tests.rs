@@ -1,4 +1,4 @@
-//! A trial started (its number claimed in process, its brief written) and its one review bundled.
+// A trial started (its number claimed in process, its brief written) and its one review bundled.
 
 use std::path::Path;
 

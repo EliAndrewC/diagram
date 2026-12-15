@@ -1,15 +1,15 @@
-//! A RUNNER REBUILDING ITS TOOLS (470 T134): `rebuilding tools since H:MM`, read from the runner's own `rebuild` line
-//! (`runner::tool_moved_said`) while no later `rebuilt` line, nor a `start` or `stop` of a runner (one with a `pid`: its restart on
-//! the new build, or its end), of the same stage follows it. The correctness tier's lines (`tier` `check`) are promotion's, the lane
-//! runner's (no `tier`) validation's. An arbiter's `stop` of a snapshot or a batch names no pid and ends none. WHY: check-1249's
-//! runner rebuilt its tools for 4.5 minutes after it moved develop (2026-12-05, 20:23:55Z-20:28:33Z) while the line read a bare
-//! `promotion: 5 waiting`. A runner killed mid-build with no restart still reads rebuilding: the segment never reads liveness
-//! (`make lane-wait` says a dead runner).
+// A RUNNER REBUILDING ITS TOOLS (470 T134): `rebuilding tools since H:MM`, read from the runner's own `rebuild` line
+// (`runner::tool_moved_said`) while no later `rebuilt` line, nor a `start` or `stop` of a runner (one with a `pid`: its restart on
+// the new build, or its end), of the same stage follows it. The correctness tier's lines (`tier` `check`) are promotion's, the lane
+// runner's (no `tier`) validation's. An arbiter's `stop` of a snapshot or a batch names no pid and ends none. WHY: check-1249's
+// runner rebuilt its tools for 4.5 minutes after it moved develop (2026-12-05, 20:23:55Z-20:28:33Z) while the line read a bare
+// `promotion: 5 waiting`. A runner killed mid-build with no restart still reads rebuilding: the segment never reads liveness
+// (`make lane-wait` says a dead runner).
 
 use serde_json::Value;
 
-/// The phrase while the stage's runner rebuilds (`check`: the correctness tier's, else the lane runner's), from the lane's log
-/// read from its end (`lines`, newest first); none where it does not.
+// The phrase while the stage's runner rebuilds (`check`: the correctness tier's, else the lane runner's), from the lane's log
+// read from its end (`lines`, newest first); none where it does not.
 pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<String> {
     // `rebuil` opens both `rebuild` and `rebuilt`
     let marks = [

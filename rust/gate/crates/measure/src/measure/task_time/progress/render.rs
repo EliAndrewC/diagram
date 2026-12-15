@@ -1,5 +1,5 @@
-//! The tasks in flight as text (feature 451 T293): a block a builder's task, a block a landing, then one line each for the other
-//! things running, the pool's free trees and the tasks staged in the clone.
+// The tasks in flight as text (feature 451 T293): a block a builder's task, a block a landing, then one line each for the other
+// things running, the pool's free trees and the tasks staged in the clone.
 
 use std::fmt::Write as _;
 
@@ -8,12 +8,12 @@ use l7r_shared::context::CAP_TOKENS;
 use super::super::super::events::fixed;
 use super::{AgentNow, Block, PageNow, View};
 
-/// Minutes, one decimal.
+// Minutes, one decimal.
 pub fn m(secs: f64) -> String {
     fixed(secs.max(0.0) / 60.0, 1)
 }
 
-/// A UTC time of day to the second.
+// A UTC time of day to the second.
 pub fn hms(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -24,12 +24,12 @@ pub fn hms(t: f64) -> String {
     format!("{h:02}:{mi:02}:{s:02}")
 }
 
-/// An agent's id as a reader can tell it from another: its first eight characters.
+// An agent's id as a reader can tell it from another: its first eight characters.
 pub fn short(aid: &str) -> &str {
     aid.get(..8).unwrap_or(aid)
 }
 
-/// The category table of `rows`, each with its share of their sum.
+// The category table of `rows`, each with its share of their sum.
 fn table(out: &mut String, rows: &[(String, f64)]) {
     let all: f64 = rows.iter().map(|r| r.1).sum();
     out.push_str("| category | minutes | % |\n|---|---|---|\n");
@@ -44,7 +44,7 @@ fn table(out: &mut String, rows: &[(String, f64)]) {
     let _ = writeln!(out, "| all | {} | |\n", m(all));
 }
 
-/// A context against the cap, and where the figure is from.
+// A context against the cap, and where the figure is from.
 fn context((n, from): (u64, &str)) -> String {
     #[expect(clippy::cast_precision_loss, reason = "a token count, far under 2^52")]
     let pct = 100.0 * n as f64 / CAP_TOKENS as f64;
@@ -56,7 +56,7 @@ fn context((n, from): (u64, &str)) -> String {
     )
 }
 
-/// One builder's line: its state, its dispatch, its context against the cap and how long since its last line.
+// One builder's line: its state, its dispatch, its context against the cap and how long since its last line.
 fn agent(out: &mut String, a: &AgentNow, now: f64) {
     let state = match (a.running, a.resumed, a.stop) {
         (true, true, _) => "RUNNING, resumed after a stop".to_owned(),
@@ -113,7 +113,7 @@ fn block(out: &mut String, b: &Block, now: f64) {
     table(out, &b.rows);
 }
 
-/// One page session's block (471 T08): its runner's line, its open session's context, its sessions' minutes.
+// One page session's block (471 T08): its runner's line, its open session's context, its sessions' minutes.
 fn page(out: &mut String, p: &PageNow) {
     let _ = writeln!(out, "## Page session: {}\n\n- {}", p.task, p.line);
     let _ = writeln!(
@@ -136,7 +136,7 @@ fn page(out: &mut String, p: &PageNow) {
     table(out, &p.rows);
 }
 
-/// The report (the module's doc).
+// The report (the module's doc).
 pub fn render(v: &View) -> String {
     let (lo, now) = v.span;
     let mut out = format!(

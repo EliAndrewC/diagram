@@ -1,8 +1,8 @@
-//! RED FIRST (485 T03; plan D3, D4; spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003): a task whose
-//! line carries `[procedure: process-decision-conversion]` was briefed as any fix - its plan section, `make decide` and plan review
-//! asked, its declared scope unchecked. Its brief now runs the conversion's opening check before the tree is taken, refusing a
-//! scope past one decision's directory, and carries the procedure in place of the default's opening steps; a default task's
-//! block is unchanged.
+// RED FIRST (485 T03; plan D3, D4; spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003): a task whose
+// line carries `[procedure: process-decision-conversion]` was briefed as any fix - its plan section, `make decide` and plan review
+// asked, its declared scope unchecked. Its brief now runs the conversion's opening check before the tree is taken, refusing a
+// scope past one decision's directory, and carries the procedure in place of the default's opening steps; a default task's
+// block is unchanged.
 
 use std::path::Path;
 
@@ -10,17 +10,17 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{env, pool_of, real_length, run, words, world, HAND_IN};
 
-/// The procedure file as 485 T01 wrote it, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
+// The procedure file as 485 T01 wrote it, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
 const CONVERSION: &str = "# The process-decision conversion procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One ident in backticks.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- process-format.md read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- process-format.\n- The quiz.\n- The triage.\n- The record, by make procedure-close.\n";
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T20 [procedure: process-decision-conversion] convert `NO_POLLING` to the format\n- [ ] T21 [procedure: process-decision-conversion] convert `NO_POLLING` and `OTHER_ONE`\n- [ ] T22 [procedure: process-decision-conversion] convert the polling decision\n- [ ] T23 [procedure: process-decision-conversion] convert `NOT_THERE`\n- [ ] T24 [procedure: process-decision-conversion] convert `NO_POLLING`, reaching its guard\n- [ ] T25 [procedure: research] research the roads\n- [ ] T26 [procedure: process-decision-conversion] convert `NO_POLLING` again\n- [ ] T27 [procedure: process-decision-conversion] convert `NO_POLLING`, editing its spec\n- [ ] T28 [procedure: process-decision-conversion] convert `NO_POLLING`, its whole feature directory\n- [ ] T29 [procedure: Bad Name] a tag naming no procedure\n- [ ] T30 [procedure: no-such-kind] a tag naming neither a file nor a listed kind\n";
 
 const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/tasks.md,specs/9001-x/plan.md,specs/9001-x/plan/01-t20.md,specs/9001-x/tasks/,specs/9001-x/plan-done.md,specs/9001-x/tasks-done.md,specs/9001-x/archive/plan/01-t1.md,specs/9001-x/plan-review.json,docs/process/claims-index.json,docs/process/claims-blocks.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\nT27 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/spec.md\nT28 fix crates=- files=specs/9001-x\n";
 
-/// The opening check's refusal of a `files=` path past the conversion's scope, after the path.
+// The opening check's refusal of a `files=` path past the conversion's scope, after the path.
 const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json)";
 
-/// The world's 9001 with the procedure, the decision's directory, a citing file and an uncited one, and the queue.
+// The world's 9001 with the procedure, the decision's directory, a citing file and an uncited one, and the queue.
 fn filed(root: &Path) {
     put(
         root,
@@ -31,12 +31,12 @@ fn filed(root: &Path) {
     put(
         root,
         "rust/x/src/cites.rs",
-        "//! PROCESS: `NO_POLLING`, `OTHER`\nfn f() {}\n",
+        "// PROCESS: `NO_POLLING`, `OTHER`\nfn f() {}\n",
     );
     put(
         root,
         "rust/x/src/guard.rs",
-        "//! PROCESS: `NO_POLLING_TOO`\nfn g() {}\n",
+        "// PROCESS: `NO_POLLING_TOO`\nfn g() {}\n",
     );
     put(root, "specs/9001-x/tasks.md", TASKS);
     put(root, "specs/9001-x/queue.txt", QUEUE);
@@ -194,7 +194,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     drop(dir);
 }
 
-/// At `staged` the procedure, the decision's directory and the cited files are read where the task's line is, on `staging`.
+// At `staged` the procedure, the decision's directory and the cited files are read where the task's line is, on `staging`.
 #[test]
 fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     let (dir, root) = world("brief-procedure-staged");
@@ -224,9 +224,9 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     drop(dir);
 }
 
-/// The plan review's round 1 (485 T03): a lane repair's brief of a tagged task carries the procedure as its first brief does, its
-/// opening check run again; a fix-up's carries none of the default's opening steps (`FIXUP_STOP`: "No plan section, decide,
-/// review"), so it reads no tag.
+// The plan review's round 1 (485 T03): a lane repair's brief of a tagged task carries the procedure as its first brief does, its
+// opening check run again; a fix-up's carries none of the default's opening steps (`FIXUP_STOP`: "No plan section, decide,
+// review"), so it reads no tag.
 #[test]
 fn a_repair_of_a_conversion_carries_its_procedure() {
     let (dir, root) = world("brief-procedure-repair");
@@ -280,8 +280,8 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
     drop(dir);
 }
 
-/// The plan review's round 2 (485 T03, FR-003): a batch's fix-up whose tasks run a procedure names it and its tasks, under the
-/// block's cap; a task of another feature with no spec here and one whose tag has no file add nothing.
+// The plan review's round 2 (485 T03, FR-003): a batch's fix-up whose tasks run a procedure names it and its tasks, under the
+// block's cap; a task of another feature with no spec here and one whose tag has no file add nothing.
 #[test]
 fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     let (dir, root) = world("brief-procedure-fixup");
@@ -336,10 +336,10 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     drop(dir);
 }
 
-/// RED FIRST (485 T07): the brief reads the tag and the file by `l7r_shared::procedure`, the one reader `make task-add` and `make
-/// quick` read them by, so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file
-/// `make quick` refuses (here, no `replaces:` line) are refused at the brief, before any tree is taken; the old reader ran the first
-/// two as the default and kept the plan review for the third.
+// RED FIRST (485 T07): the brief reads the tag and the file by `l7r_shared::procedure`, the one reader `make task-add` and `make
+// quick` read them by, so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file
+// `make quick` refuses (here, no `replaces:` line) are refused at the brief, before any tree is taken; the old reader ran the first
+// two as the default and kept the plan review for the third.
 #[test]
 fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     let (dir, root) = world("brief-procedure-shared");
@@ -372,11 +372,11 @@ fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     drop(dir);
 }
 
-/// RED FIRST (485 T44, citation trial 3): the opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task (485 T39) though no
-/// process-format run had passed on the ident, so the close-out judged the earlier conversion's text beside the citations. A task
-/// on an ident already converted (its directory holding `CLAUDE.md` and `why.md`, no `decision.md`) is now refused until a passing
-/// verdict is saved beside one of its bundles; a first conversion (the old layout), a later brief of the same task (its source
-/// notes written) and a lane repair are not held to it.
+// RED FIRST (485 T44, citation trial 3): the opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task (485 T39) though no
+// process-format run had passed on the ident, so the close-out judged the earlier conversion's text beside the citations. A task
+// on an ident already converted (its directory holding `CLAUDE.md` and `why.md`, no `decision.md`) is now refused until a passing
+// verdict is saved beside one of its bundles; a first conversion (the old layout), a later brief of the same task (its source
+// notes written) and a lane repair are not held to it.
 #[test]
 fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused() {
     let (dir, root) = world("brief-procedure-format-first");
@@ -475,7 +475,7 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     }
 }
 
-/// The world's `NO_POLLING` in the new layout (485 T44): `CLAUDE.md` and `why.md`, committed.
+// The world's `NO_POLLING` in the new layout (485 T44): `CLAUDE.md` and `why.md`, committed.
 fn converted(root: &Path) {
     put(root, "docs/process/NO_POLLING/CLAUDE.md", "# card\n");
     put(root, "docs/process/NO_POLLING/why.md", "# why\n");

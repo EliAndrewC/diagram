@@ -1,4 +1,4 @@
-//! The driver's lines to the record, through a stand-in for the driver.
+// The driver's lines to the record, through a stand-in for the driver.
 
 use serde_json::{json, Value};
 
@@ -6,7 +6,7 @@ use super::{budget_at, cli, exponent, forms, over, parse, run_file, table};
 
 const LINES: &str = "4\t10\tfield\t100\n4\t10\tfield\tcells\t7\n25\t10\tfield\t200\n4\t40\tfield\t4000\n4\t20\tfield\t1000\n4\t80\tfield\t16000\n4\t40\tsink\t50\nnot a budget line\n";
 
-/// The polder form's lines: a stage at its own sizes, and one counted at a size its entry does not name.
+// The polder form's lines: a stage at its own sizes, and one counted at a size its entry does not name.
 const FORM: &str = "4\t10\tward.polder\t100\n4\t20\tward.polder\t300\n4\t10\tfield.polder\t50\n";
 
 fn budgets() -> Value {

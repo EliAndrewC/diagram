@@ -1,5 +1,5 @@
-//! No directory of an importable tree left holding only `__pycache__` (features 184, 449 T065, from `check-stale-dirs.py`): it would be an importable PEP 420 namespace package, so a long-lived clone behaves differently from a
-//! fresh one, in the direction that hides the bug. One whose caches hold only `.pyc` files is removed; anything else is left for a person (the GM, 2026-10-19). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// No directory of an importable tree left holding only `__pycache__` (features 184, 449 T065, from `check-stale-dirs.py`): it would be an importable PEP 420 namespace package, so a long-lived clone behaves differently from a
+// fresh one, in the direction that hides the bug. One whose caches hold only `.pyc` files is removed; anything else is left for a person (the GM, 2026-10-19). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-stale-dirs";
 const IMPORTABLE: [&str; 2] = ["l7r", "tests"];
-/// `WORKTREES`: another tree's copy (463 T043, the layout resolver's name; the old layout's `.clones` dropped by 476 T28).
+// `WORKTREES`: another tree's copy (463 T043, the layout resolver's name; the old layout's `.clones` dropped by 476 T28).
 const SKIP: [&str; 5] = [".git", WORKTREES, "node_modules", ".venv", "venv"];
 const CACHE: &str = "__pycache__";
 
@@ -102,7 +102,7 @@ fn check(root: &Path) -> Outcome {
     }
 }
 
-/// Plant a stale directory and prove the scan fires on it, and that a package with source, a data directory and a tree outside the importable ones all pass.
+// Plant a stale directory and prove the scan fires on it, and that a package with source, a data directory and a tree outside the importable ones all pass.
 fn selftest() -> Outcome {
     let root = super::scratch("stale-dirs");
     let mk = |rel: &str| {
@@ -130,7 +130,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// `l7r-gate check stale-dirs [ROOT] | --selftest`.
+// `l7r-gate check stale-dirs [ROOT] | --selftest`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),

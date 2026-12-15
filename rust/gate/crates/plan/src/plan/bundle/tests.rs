@@ -1,4 +1,4 @@
-//! What a plan review reads.
+// What a plan review reads.
 
 use std::path::Path;
 
@@ -136,11 +136,11 @@ fn a_requirement_written_as_a_heading_is_cited_whole() {
     assert_eq!(got.len(), 3);
 }
 
-/// A requirement written with no list dash (`**FR-007** ...`, `**FR-004 - title.** ...`: 24 specs of features 129 to 271 write some
-/// so, measured 2026-11-21) is carried with its text, to the next requirement or heading (451 T82: it was NOT FOUND, 449's
-/// "FR-007 of feature 239" among them). A dashed item or a heading of the same id still wins: 170's `### FR-006` restated in bold
-/// under it, and 177's dashed FR-006a beside a later bold "FR-006a, PROVEN" commentary. An indented sub-item with its own id (184's and
-/// 295's FR-005a to FR-005d) is read too, found by this task's own bundle naming them NOT FOUND.
+// A requirement written with no list dash (`**FR-007** ...`, `**FR-004 - title.** ...`: 24 specs of features 129 to 271 write some
+// so, measured 2026-11-21) is carried with its text, to the next requirement or heading (451 T82: it was NOT FOUND, 449's
+// "FR-007 of feature 239" among them). A dashed item or a heading of the same id still wins: 170's `### FR-006` restated in bold
+// under it, and 177's dashed FR-006a beside a later bold "FR-006a, PROVEN" commentary. An indented sub-item with its own id (184's and
+// 295's FR-005a to FR-005d) is read too, found by this task's own bundle naming them NOT FOUND.
 #[test]
 fn a_requirement_with_no_list_dash_is_cited_with_its_text() {
     let spec = "## Requirements\n\n**FR-001** The bench MUST refuse a guard,\nnaming FR-002.\n\nIts own paragraph.\n\n**FR-002 - what a failed proof does.** The field.\n**FR-009a** lettered.\n\n**SC-003a** (`done`) the median.\n\n- **FR-010** dashed beside them.\n\n**FR-010, PROVEN rather than assured** commentary.\n\n- **FR-012** parent.\n  - **FR-012a** its sub-item.\n    continued.\n\nA paragraph of the section.\n\n### FR-006 - a guard file's reason\n\n**FR-006 - restated in bold.** under it.\n\n### FR-007 - next\n\nx\n\n## After\n\n**FR-011** last.\n";
@@ -173,9 +173,9 @@ fn a_requirement_with_no_list_dash_is_cited_with_its_text() {
     assert_eq!(got.len(), 10);
 }
 
-/// Another feature's dashless requirement arrives under its feature's line, never as NOT FOUND (451 T82: 449's plan-done.md line 967,
-/// "FR-007 of feature 239", and 383's plan.md line 503, "256's FR-004", each got a NOT FOUND line on the plan crate unedited, measured
-/// 2026-11-21).
+// Another feature's dashless requirement arrives under its feature's line, never as NOT FOUND (451 T82: 449's plan-done.md line 967,
+// "FR-007 of feature 239", and 383's plan.md line 503, "256's FR-004", each got a NOT FOUND line on the plan crate unedited, measured
+// 2026-11-21).
 #[test]
 fn another_feature_s_dashless_requirement_is_carried_from_it() {
     let (root, dir) = feature();
@@ -394,8 +394,8 @@ fn the_bundle_is_lean_and_shows_each_earlier_verdict() {
     assert!(read(none.parent().unwrap(), "earlier.md").contains("every block here is new"));
 }
 
-/// 461 T70: a reviewer copies a block's key from its comment into `make plan-verdict BLOCKS=1`, so the comment carries the heading
-/// as plan.md holds it - a double quote and a non-ASCII letter unescaped (T32,T33's first record was refused on a `\"`).
+// 461 T70: a reviewer copies a block's key from its comment into `make plan-verdict BLOCKS=1`, so the comment carries the heading
+// as plan.md holds it - a double quote and a non-ASCII letter unescaped (T32,T33's first record was refused on a `\"`).
 #[test]
 fn a_block_s_key_comment_is_the_heading_as_plan_md_holds_it() {
     let (_dir, dir) = feature();
@@ -625,11 +625,11 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
     assert!(read(&first, "blocks.md").contains("two to a lane"));
 }
 
-/// A decision past a megabyte of plan (feature 449, found 2026-11-18): the decisions are read from plan.md and plan-done.md together, and
-/// once 449's two passed 1,000,000 bytes `fancy_regex` gave up `DECISION`'s search (a lookahead runs it in the backtracking VM, about
-/// one step a character) with an error the `.flatten()` here repeated without advancing - `make decide F=449 T=T194` spun without end in
-/// `task_prompt` (measured 2026-11-18 on a scratch copy, probes around `decide`'s three calls, 10 KB of prose added to plan-done.md). The
-/// scan reads to the end, bounded here so that the test cannot spin.
+// A decision past a megabyte of plan (feature 449, found 2026-11-18): the decisions are read from plan.md and plan-done.md together, and
+// once 449's two passed 1,000,000 bytes `fancy_regex` gave up `DECISION`'s search (a lookahead runs it in the backtracking VM, about
+// one step a character) with an error the `.flatten()` here repeated without advancing - `make decide F=449 T=T194` spun without end in
+// `task_prompt` (measured 2026-11-18 on a scratch copy, probes around `decide`'s three calls, 10 KB of prose added to plan-done.md). The
+// scan reads to the end, bounded here so that the test cannot spin.
 #[test]
 fn a_decision_past_a_megabyte_of_plan_is_read() {
     let text = format!(
@@ -647,9 +647,9 @@ fn a_decision_past_a_megabyte_of_plan_is_read() {
     );
 }
 
-/// A decision is carried whole, its lists included, to the next decision or heading (feature 451 T37, found by T19's plan review
-/// 2026-11-20): the fixture is 451's plan.md D14 to D17 verbatim as of 07cc8f2cd1, where `spec-cited.md` stopped D15 at its colon and
-/// D16 at "Two things make the comparison real:", the first blank line, and a reviewer judged each without its bullets.
+// A decision is carried whole, its lists included, to the next decision or heading (feature 451 T37, found by T19's plan review
+// 2026-11-20): the fixture is 451's plan.md D14 to D17 verbatim as of 07cc8f2cd1, where `spec-cited.md` stopped D15 at its colon and
+// D16 at "Two things make the comparison real:", the first blank line, and a reviewer judged each without its bullets.
 #[test]
 fn a_decision_is_carried_whole_with_its_lists() {
     let plan = include_str!("fixtures/451-d14-d17.md");
@@ -670,8 +670,8 @@ fn a_decision_is_carried_whole_with_its_lists() {
     assert!(!got["D14"].as_str().unwrap().contains("D15 - "));
 }
 
-/// A list item - an FR or SC, a decision written as a bullet - runs on across a blank line only into its own indented lines, and
-/// stops at a heading with no blank line before it (feature 451 T37: 383's FR-041 carried the `### Amendment 7` heading under it).
+// A list item - an FR or SC, a decision written as a bullet - runs on across a blank line only into its own indented lines, and
+// stops at a heading with no blank line before it (feature 451 T37: 383's FR-041 carried the `### Amendment 7` heading under it).
 #[test]
 fn a_list_item_runs_on_into_its_indented_lines_only() {
     let spec = "- **FR-004**: What owes what:\n\n  | a | b |\n  |---|---|\n\n- **FR-005** next\n  its line\n\nA paragraph of the section, not the item's.\n\n- **FR-041** The sweep.\n  classed\n### Amendment 7\n\n- **FR-042** x";
@@ -690,10 +690,10 @@ fn a_list_item_runs_on_into_its_indented_lines_only() {
     );
 }
 
-/// A decision named as another feature's is carried from that feature and never from the reviewed one (feature 451 T46, found by T42's
-/// plan review 2026-11-20): the fixture is T42's section verbatim from 451's plan-done.md at 212266c482, which names "feature 204 D5",
-/// "feature 204 spec D5, D6", a bare "D5's form" and "; D6 (unknown resolves toward main)", and "house style's D11" - and
-/// `spec-cited.md` carried 451's own D5, D6 and D11 for all three. Feature 204 keeps its decisions in its spec (no plan.md).
+// A decision named as another feature's is carried from that feature and never from the reviewed one (feature 451 T46, found by T42's
+// plan review 2026-11-20): the fixture is T42's section verbatim from 451's plan-done.md at 212266c482, which names "feature 204 D5",
+// "feature 204 spec D5, D6", a bare "D5's form" and "; D6 (unknown resolves toward main)", and "house style's D11" - and
+// `spec-cited.md` carried 451's own D5, D6 and D11 for all three. Feature 204 keeps its decisions in its spec (no plan.md).
 #[test]
 fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     let root = repo();
@@ -781,7 +781,7 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     assert!(cited.contains("<!-- feature 451's FR-013, cited bare; the blocks also name style's FR-013, so a bare FR-013 may mean either -->\n- **FR-013**: Performance"));
 }
 
-/// A block citing another feature's requirement does not answer this feature's amendment holding the same id (451 T46).
+// A block citing another feature's requirement does not answer this feature's amendment holding the same id (451 T46).
 #[test]
 fn another_feature_s_id_answers_no_amendment_of_this_one() {
     let (_root, dir) = feature();
@@ -805,8 +805,8 @@ fn another_feature_s_id_answers_no_amendment_of_this_one() {
     assert!(read(m.parent().unwrap(), "request.md").contains("> one"));
 }
 
-/// An index line is the requirement's first sentence whole, its wrapped lines joined (feature 451 T46: FR-009's line stopped at "unless
-/// it states why the defect is not"); a sentence past `INDEX_CAP` is cut at a word and marked, never cut silently.
+// An index line is the requirement's first sentence whole, its wrapped lines joined (feature 451 T46: FR-009's line stopped at "unless
+// it states why the defect is not"); a sentence past `INDEX_CAP` is cut at a word and marked, never cut silently.
 #[test]
 fn an_index_line_is_carried_whole() {
     let (_root, dir) = feature();
@@ -848,8 +848,8 @@ fn an_index_line_is_carried_whole() {
         .contains("\n- **FR-030**: Kinds (e.g. [...]\n- **FR-031**: A thing (it runs. [...]\n"));
 }
 
-/// A number then a task's possessive names that feature's id ("444 T20's FR-043", "433 T01's D3b"; 451 T46's plan review): it is
-/// carried from that feature or named NOT FOUND, never dropped as this feature's.
+// A number then a task's possessive names that feature's id ("444 T20's FR-043", "433 T01's D3b"; 451 T46's plan review): it is
+// carried from that feature or named NOT FOUND, never dropped as this feature's.
 #[test]
 fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
     let (root, dir) = feature();
@@ -894,9 +894,9 @@ fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
     );
 }
 
-/// Ids inside a clause naming another feature by its number ("FR-010 of feature 134", "spec D1 of feature 207", "FR-025 of 132") are
-/// that feature's: carried from it or named NOT FOUND, never this feature's same-named id (451 T48, measured 2026-11-21 over every
-/// plan: 4 of the 5 real clauses carried the reviewed feature's own text unmarked, 319's FR-010 among them).
+// Ids inside a clause naming another feature by its number ("FR-010 of feature 134", "spec D1 of feature 207", "FR-025 of 132") are
+// that feature's: carried from it or named NOT FOUND, never this feature's same-named id (451 T48, measured 2026-11-21 over every
+// plan: 4 of the 5 real clauses carried the reviewed feature's own text unmarked, 319's FR-010 among them).
 #[test]
 fn ids_in_a_clause_naming_another_feature_are_that_feature_s() {
     let (root, dir) = feature();
@@ -940,16 +940,16 @@ fn ids_in_a_clause_naming_another_feature_are_that_feature_s() {
     assert!(mine.contains("D3 - the well.") && mine.contains("its lane") && !mine.contains("<!--"));
 }
 
-/// The bundle directory a dispatch prompt names.
+// The bundle directory a dispatch prompt names.
 fn bundle_of(prompt: &str) -> std::path::PathBuf {
     let manifest = prompt.split("read ").nth(1).unwrap();
     let manifest = manifest.split(" and the files").next().unwrap();
     Path::new(manifest).parent().unwrap().to_owned()
 }
 
-/// TWO TREES, ONE BUNDLES DIRECTORY (451 T271): two worktrees of one feature owe the same changed blocks whenever their plans
-/// agree, and the second `make plan-delta` rewrote the first's bundle - its tree line and recording command the other tree's - under
-/// the first's reviewer. The changed-blocks bundle is the tree's, and so is a task's own bundle (451 T288).
+// TWO TREES, ONE BUNDLES DIRECTORY (451 T271): two worktrees of one feature owe the same changed blocks whenever their plans
+// agree, and the second `make plan-delta` rewrote the first's bundle - its tree line and recording command the other tree's - under
+// the first's reviewer. The changed-blocks bundle is the tree's, and so is a task's own bundle (451 T288).
 #[test]
 fn two_trees_owing_the_same_blocks_get_a_bundle_each_and_one_tree_keeps_its_own() {
     let ((one, dir_one), (two, dir_two)) = (feature(), feature());

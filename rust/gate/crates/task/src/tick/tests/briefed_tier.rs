@@ -1,6 +1,6 @@
-//! 477 T309 (`ask:pre-review-switch-blocks-old-ticks`, ruled process-fault): a tick honors the review tier its task was briefed at.
-//! The switch to review-tier builder (477 T290) refused 477 T307's promotion tick for a plan review its brief, at develop-to-main,
-//! told its builder not to ask.
+// 477 T309 (`ask:pre-review-switch-blocks-old-ticks`, ruled process-fault): a tick honors the review tier its task was briefed at.
+// The switch to review-tier builder (477 T290) refused 477 T307's promotion tick for a plan review its brief, at develop-to-main,
+// told its builder not to ask.
 
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
@@ -11,11 +11,11 @@ use crate::tests::{env_of, repo, root_of};
 
 const UNREVIEWED: &str = "plan decisions have no current CLEAR review";
 
-/// RED FIRST: at review-tier builder, a task whose last brief line in the pool's log carries no tier and was written before the first
-/// builder-tier brief (477 T308's, 2026-12-09T14:48:38Z), or a tier past the builder's, ticks with no plan review; one with no tier
-/// from that brief on was briefed at builder; one briefed at builder, and one never briefed, are asked it as the tier in
-/// force says. The last brief naming the task decides - a task briefed twice across the switch is judged by its later brief - and a
-/// bundle's brief (`9001 T08,T09`) names each of its tasks; another feature's brief of the same task id names none of this one's.
+// RED FIRST: at review-tier builder, a task whose last brief line in the pool's log carries no tier and was written before the first
+// builder-tier brief (477 T308's, 2026-12-09T14:48:38Z), or a tier past the builder's, ticks with no plan review; one with no tier
+// from that brief on was briefed at builder; one briefed at builder, and one never briefed, are asked it as the tier in
+// force says. The last brief naming the task decides - a task briefed twice across the switch is judged by its later brief - and a
+// bundle's brief (`9001 T08,T09`) names each of its tasks; another feature's brief of the same task id names none of this one's.
 #[test]
 fn a_tick_asks_the_plan_review_only_of_a_task_briefed_at_builder() {
     let dir = repo("briefed-tier");

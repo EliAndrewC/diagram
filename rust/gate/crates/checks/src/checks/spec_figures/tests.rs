@@ -1,4 +1,4 @@
-//! Check 5: a measured figure is derived, not typed.
+// Check 5: a measured figure is derived, not typed.
 
 use std::path::{Path, PathBuf};
 
@@ -126,8 +126,8 @@ fn a_labeled_one_shot_passes_and_its_label_may_open_a_sentence() {
     );
 }
 
-/// A one-shot label covers its own clause, as T121 made the round label do: one `observed <date>` and the word `method` anywhere in a
-/// paragraph let every figure of it pass, a whole Review history list included (461 T175).
+// A one-shot label covers its own clause, as T121 made the round label do: one `observed <date>` and the word `method` anywhere in a
+// paragraph let every figure of it pass, a whole Review history list included (461 T175).
 #[test]
 fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
     let got = check("## Summary\n\nThe container ran at 5 s per call (observed 2026-09-13; method: a stopwatch). The suite took 81 s.\n");
@@ -140,8 +140,8 @@ fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
     assert_eq!(check("## Review history\n\n- round 2: 32 min (observed 2026-11-27; method: a stopwatch); then 9 s on this round's own run.\n- method: a stopwatch, observed 2026-11-28, 3 s.\n"), Vec::<String>::new());
 }
 
-/// The refusal prints the label's form, and the form it prints passes (451 T519: "date and method" was refused four pushes running,
-/// since only the literal `observed YYYY-MM-DD` with the word `method` in the same paragraph passes).
+// The refusal prints the label's form, and the form it prints passes (451 T519: "date and method" was refused four pushes running,
+// since only the literal `observed YYYY-MM-DD` with the word `method` in the same paragraph passes).
 #[test]
 fn the_refusal_prints_the_one_shot_label_it_accepts() {
     let para = "## Summary\n\nThe container ran at 5 s per call.\n";

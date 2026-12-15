@@ -1,9 +1,9 @@
-//! The request's cut (477 T294) over scratch feature directories. `GUARD_EDIT_OK`: 477 T294 the request split's own tests.
+// The request's cut (477 T294) over scratch feature directories. `GUARD_EDIT_OK`: 477 T294 the request split's own tests.
 
 use super::*;
 use crate::tempdir::TempDir;
 
-/// A dated section of `bytes` or so: its heading, a `### ` subsection and prose.
+// A dated section of `bytes` or so: its heading, a `### ` subsection and prose.
 fn section(n: usize, bytes: usize) -> String {
     format!(
         "## The GM's words, part {n} (2026-12-0{})\n\nHe wrote: {}\n\n### The session's answer {n}\n\nThe color stays.\n\n",
@@ -12,7 +12,7 @@ fn section(n: usize, bytes: usize) -> String {
     )
 }
 
-/// A request of `count` sections of `bytes` each under its title.
+// A request of `count` sections of `bytes` each under its title.
 fn request(count: usize, bytes: usize) -> String {
     let mut t = String::from("# 999 - a scratch feature\n\n");
     for n in 1..=count {

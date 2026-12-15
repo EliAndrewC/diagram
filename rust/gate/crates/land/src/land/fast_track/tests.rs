@@ -1,6 +1,6 @@
-//! 468 T192: the fast track's grounds - what is spec-only, each wait said, nothing said where nothing is new - and the correctness
-//! tier's move of `develop` over a filing put there while it ran: merged and held by `staging`, a move by code still the caller's
-//! error.
+// 468 T192: the fast track's grounds - what is spec-only, each wait said, nothing said where nothing is new - and the correctness
+// tier's move of `develop` over a filing put there while it ran: merged and held by `staging`, a move by code still the caller's
+// error.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -14,7 +14,7 @@ use super::{carried, filed, must, promote, spec_only, under_staging, Track};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
-/// One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
+// One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
 type Shape = (
     &'static [&'static str],
     &'static [&'static str],
@@ -22,7 +22,7 @@ type Shape = (
     &'static [&'static str],
 );
 
-/// A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
+// A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
 fn tiers(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = repo(tag);
     put(
@@ -40,7 +40,7 @@ fn tiers(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     (dir, root)
 }
 
-/// `files` committed on `at`, the commit's id; the tree left there.
+// `files` committed on `at`, the commit's id; the tree left there.
 fn on(root: &Path, at: &str, files: &[(&str, &str)]) -> String {
     git(root, &["checkout", "-q", "--detach", at]);
     for (rel, text) in files {
@@ -204,9 +204,9 @@ fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_wi
     assert_eq!(promote(&root, &h5, &code, &code).unwrap(), Err(code));
 }
 
-/// A reference-transaction hook: while `<git dir>/veto` stands, every move of the ref its first line names is refused, and on each
-/// refusal the hook moves that ref itself to whichever of its next two lines it does not stand at - a swap lost to another writer;
-/// a fourth line `once` lifts the veto after the first.
+// A reference-transaction hook: while `<git dir>/veto` stands, every move of the ref its first line names is refused, and on each
+// refusal the hook moves that ref itself to whichever of its next two lines it does not stand at - a swap lost to another writer;
+// a fourth line `once` lifts the veto after the first.
 const VETO: &str = "#!/bin/sh
 f=\"$(git rev-parse --git-common-dir)/veto\"
 [ -f \"$f\" ] || exit 0
@@ -310,8 +310,8 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
     assert_eq!(promoted, Err(stands));
 }
 
-/// 468 T278: the direct route's tick made on develop's tip goes onto develop under staging; one carrying more than the record, one
-/// staging will not take and a swap of develop lost are each said, develop left where it stood.
+// 468 T278: the direct route's tick made on develop's tip goes onto develop under staging; one carrying more than the record, one
+// staging will not take and a swap of develop lost are each said, develop left where it stood.
 #[test]
 fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() {
     let (_d, root) = tiers("fast-track-carried");
@@ -350,9 +350,9 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
     assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
 }
 
-/// 477 T221: a filing laid onto a `develop` whose tasks.md differs from `staging`'s at the block before it (a hand-in on `staging`
-/// replaced develop's last task) went back into `staging` twice: the merge under `staging` read develop's tip as its base, so
-/// `staging`'s append (before the shared closing line) and the laid commit's (after it) were both kept - 477 T220 at 1cce64d821.
+// 477 T221: a filing laid onto a `develop` whose tasks.md differs from `staging`'s at the block before it (a hand-in on `staging`
+// replaced develop's last task) went back into `staging` twice: the merge under `staging` read develop's tip as its base, so
+// `staging`'s append (before the shared closing line) and the laid commit's (after it) were both kept - 477 T220 at 1cce64d821.
 #[test]
 fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
     let (_d, root) = tiers("fast-track-once");
@@ -394,10 +394,10 @@ fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
     assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
 }
 
-/// 477 T224, RED FIRST: check-1933's promotion ticks went to no box ('refs/heads/staging a644898cec does not merge with fed83baaca
-/// cleanly'): the tick made on `develop`'s tip archived its tasks' boxes and plan sections, while `staging` had filed a task after
-/// the last of them - a text conflict in tasks.md and plan.md each. Those two files are merged under `staging` by the carry's own
-/// rules (tasks.md as their union, plan.md by section, the tick standing as the clone whose archive markers it writes).
+// 477 T224, RED FIRST: check-1933's promotion ticks went to no box ('refs/heads/staging a644898cec does not merge with fed83baaca
+// cleanly'): the tick made on `develop`'s tip archived its tasks' boxes and plan sections, while `staging` had filed a task after
+// the last of them - a text conflict in tasks.md and plan.md each. Those two files are merged under `staging` by the carry's own
+// rules (tasks.md as their union, plan.md by section, the tick standing as the clone whose archive markers it writes).
 #[test]
 fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-tick-beside");
@@ -472,8 +472,8 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     assert!(archived && kept, "{plan}");
 }
 
-/// 477 T224: what the spec files' rules leave is said with its path - a tasks.md one side deleted, two edits of one box (the union's
-/// own stop) - and a merge git cannot run names the git call that failed.
+// 477 T224: what the spec files' rules leave is said with its path - a tasks.md one side deleted, two edits of one box (the union's
+// own stop) - and a merge git cannot run names the git call that failed.
 #[test]
 fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     let (_d, root) = tiers("fast-track-spec-files");
@@ -516,7 +516,7 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     assert!(why.starts_with("git read-tree "), "{why}");
 }
 
-/// Two-line task blocks under a fixed head, the closing line after them: the shape of 477 T220's tasks.md.
+// Two-line task blocks under a fixed head, the closing line after them: the shape of 477 T220's tasks.md.
 fn blocks(ids: &[&str]) -> String {
     let each = ids.iter().fold(String::new(), |mut out, id| {
         let _ = write!(out, "- [ ] {id} filed\n      research: rendering\n");
@@ -525,9 +525,9 @@ fn blocks(ids: &[&str]) -> String {
     format!("# Tasks\n\n## Dependencies\n\n{each}")
 }
 
-/// 477 T226: the correctness tier's merge of a snapshot with a filing laid onto develop goes under `staging` once - `staging` holds
-/// both the snapshot and develop's tip, so git's merge base for it is their own merge, the merge's tree, and the tip's tree stands,
-/// a later hand-in's replacement of a block beside the filing's kept.
+// 477 T226: the correctness tier's merge of a snapshot with a filing laid onto develop goes under `staging` once - `staging` holds
+// both the snapshot and develop's tip, so git's merge base for it is their own merge, the merge's tree, and the tip's tree stands,
+// a later hand-in's replacement of a block beside the filing's kept.
 #[test]
 fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_twice() {
     let (_d, root) = tiers("fast-track-promote-once");
@@ -566,8 +566,8 @@ fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_tw
     assert!(holds(&root, &moved, STAGING), "staging holds develop");
 }
 
-/// 477 T226: a filing that takes a duplicate task block out of `staging` (477 T220 twice there, once on develop) waits: laid onto
-/// develop on the filing's own base, git read its removal as of develop's one copy and took T220 from both (f0410bcaf7).
+// 477 T226: a filing that takes a duplicate task block out of `staging` (477 T220 twice there, once on develop) waits: laid onto
+// develop on the filing's own base, git read its removal as of develop's one copy and took T220 from both (f0410bcaf7).
 #[test]
 fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() {
     let (_d, root) = tiers("fast-track-lost");
@@ -592,9 +592,9 @@ fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() 
     assert_eq!(develop.matches("T10 filed").count(), 1, "{develop}");
 }
 
-/// 477 T233, RED FIRST: 477 T231's shapes - a block both sides hold and the base lacks, one side having archived the box before it,
-/// put under `staging` as commits. git's merge-tree lays the block twice as git's merge-file does, and with no conflict in the
-/// tasks.md (rc 0) the merge never reached `tasks_union`, so the doubled block went under `staging` as it stood.
+// 477 T233, RED FIRST: 477 T231's shapes - a block both sides hold and the base lacks, one side having archived the box before it,
+// put under `staging` as commits. git's merge-tree lays the block twice as git's merge-file does, and with no conflict in the
+// tasks.md (rc 0) the merge never reached `tasks_union`, so the doubled block went under `staging` as it stood.
 #[test]
 fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() {
     let (_d, root) = tiers("fast-track-clean-once");
@@ -666,9 +666,9 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
     assert!(why.starts_with(stop), "{why}");
 }
 
-/// 477 T234, RED FIRST: 477 T231's shapes through `fast_track`'s own merge - a filing's lay onto develop (its base given) and the
-/// tier's merge of a snapshot with develop's tip (git's base) - each laid the block both sides hold once, the two shapes git
-/// conflicts on settled by the union since 477 T235 (they waited, or were the caller's error).
+// 477 T234, RED FIRST: 477 T231's shapes through `fast_track`'s own merge - a filing's lay onto develop (its base given) and the
+// tier's merge of a snapshot with develop's tip (git's base) - each laid the block both sides hold once, the two shapes git
+// conflicts on settled by the union since 477 T235 (they waited, or were the caller's error).
 #[test]
 fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
     let (_d, root) = tiers("fast-track-merged-once");
@@ -732,7 +732,7 @@ fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
     assert_eq!(got_all, want_all);
 }
 
-/// `ids`' plan sections, one a task.
+// `ids`' plan sections, one a task.
 fn sections(ids: &[&str]) -> String {
     ids.iter().fold(String::new(), |mut out, i| {
         let _ = write!(out, "### {i} section\n\ntext of {i}\n\n");
@@ -740,10 +740,10 @@ fn sections(ids: &[&str]) -> String {
     })
 }
 
-/// 477 T235, RED FIRST: a filing whose lay onto develop conflicts in git beside a hand-in's change to the same spec file (the
-/// hand-in's line before the filing's, its edit of the line beside it, its archived box, its plan section before the filing's):
-/// the spec files' rules, `tip` as the base, lay the filing's change alone, where the old merge waited for the promotion on any
-/// conflict.
+// 477 T235, RED FIRST: a filing whose lay onto develop conflicts in git beside a hand-in's change to the same spec file (the
+// hand-in's line before the filing's, its edit of the line beside it, its archived box, its plan section before the filing's):
+// the spec files' rules, `tip` as the base, lay the filing's change alone, where the old merge waited for the promotion on any
+// conflict.
 #[test]
 fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-filed-ruled");
@@ -816,8 +816,8 @@ fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules
     assert_eq!(conflicts, [TASKS_MD, TASKS_MD, plan_md]);
 }
 
-/// 477 T235, RED FIRST: 477 T231's two shapes git conflicts on, through the correctness tier's move of `develop` over a filing it
-/// took meanwhile: merged by `tasks_union`, where the old merge returned the caller's error (develop moved by another writer).
+// 477 T235, RED FIRST: 477 T231's two shapes git conflicts on, through the correctness tier's move of `develop` over a filing it
+// took meanwhile: merged by `tasks_union`, where the old merge returned the caller's error (develop moved by another writer).
 #[test]
 fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_union() {
     let (_d, root) = tiers("fast-track-promote-ruled");
@@ -864,6 +864,6 @@ fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_u
     assert_eq!(got_all, want_all);
 }
 
-/// 477 T362: the archive index and note under `staging`.
+// 477 T362: the archive index and note under `staging`.
 mod archive;
 mod archived_section;

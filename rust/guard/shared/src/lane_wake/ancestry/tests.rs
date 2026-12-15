@@ -1,5 +1,5 @@
-//! Which commits `origin/main` holds, asked at once (477 T249): the answer `merge-base --is-ancestor` gives each, a missing or
-//! non-commit object and a missing main holding none.
+// Which commits `origin/main` holds, asked at once (477 T249): the answer `merge-base --is-ancestor` gives each, a missing or
+// non-commit object and a missing main holding none.
 
 use std::path::Path;
 use std::process::Command;
@@ -38,8 +38,8 @@ fn is_ancestor(repo: &Path, c: &str) -> bool {
     .success()
 }
 
-/// Each commit's answer is `merge-base --is-ancestor`'s: main's own tip and its ancestors (one by its abbreviation) held; one past
-/// main, one on a side branch, a missing object, a tree and a name that is no object not.
+// Each commit's answer is `merge-base --is-ancestor`'s: main's own tip and its ancestors (one by its abbreviation) held; one past
+// main, one on a side branch, a missing object, a tree and a name that is no object not.
 #[test]
 fn each_commit_is_held_exactly_where_merge_base_says_it_is_an_ancestor() {
     let t = TempDir::new("ancestry-held");
@@ -70,7 +70,7 @@ fn each_commit_is_held_exactly_where_merge_base_says_it_is_an_ancestor() {
     assert_eq!(held.len(), 3);
 }
 
-/// Nothing asked spawns nothing; a repository with no main, or none at all, holds nothing.
+// Nothing asked spawns nothing; a repository with no main, or none at all, holds nothing.
 #[test]
 fn nothing_asked_no_main_or_no_repository_holds_nothing() {
     let t = TempDir::new("ancestry-none");

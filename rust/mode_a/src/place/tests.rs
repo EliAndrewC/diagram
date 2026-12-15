@@ -1,7 +1,7 @@
-//! The place card's own edges (feature 449 T150); part A's page lockstep held the card, its sentences and its counts to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every
-//! pool hamlet and every tier of the legacy pool.
-//!
-//! Research: the place card's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The place card's own edges (feature 449 T150); part A's page lockstep held the card, its sentences and its counts to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every
+// pool hamlet and every tier of the legacy pool.
+//
+// Research: the place card's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use serde_json::json;
 
@@ -65,9 +65,9 @@ fn a_count_takes_the_length_python_measures() {
     );
 }
 
-/// FIXED (feature 449 T183, T150's finding): a households value given as text was multiplied as Python multiplies a string - `"12"`
-/// five times over, a population of 1,212,121,212 - and never equaled the drawn count. It is read as the number it names, as `int()`
-/// reads it, and refused in `int()`'s words when it names none.
+// FIXED (feature 449 T183, T150's finding): a households value given as text was multiplied as Python multiplies a string - `"12"`
+// five times over, a population of 1,212,121,212 - and never equaled the drawn count. It is read as the number it names, as `int()`
+// reads it, and refused in `int()`'s words when it names none.
 #[test]
 fn a_households_text_is_read_as_its_number() {
     let meta = |v: serde_json::Value| json!({ "households": v }).as_object().unwrap().clone();
@@ -103,9 +103,9 @@ fn a_households_text_is_read_as_its_number() {
     );
 }
 
-/// FIXED (feature 449 T271): a town's card left its drawn farmhouses out of its count as a city's does, against 0004's drawing page ("A
-/// town counts its drawn farmhouses among its dwellings"; "A city counts no farmhouse at all"). Read from the real `place.json`, a
-/// town counts its farmhouses and its other dwellings, a city only the other dwellings.
+// FIXED (feature 449 T271): a town's card left its drawn farmhouses out of its count as a city's does, against 0004's drawing page ("A
+// town counts its drawn farmhouses among its dwellings"; "A city counts no farmhouse at all"). Read from the real `place.json`, a
+// town counts its farmhouses and its other dwellings, a city only the other dwellings.
 #[test]
 fn a_town_counts_its_farmhouses_and_a_city_none() {
     let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -142,9 +142,9 @@ fn a_regional_wind_is_the_northwest_or_one_of_its_two_sides() {
     }
 }
 
-/// FIXED (feature 449 T317): a record declaring a local wind from the northwest printed "a local wind from the northwest that departs
-/// from the region's northwesterly winter wind", the card contradicting itself. A declared wind from the region's own quarter is the
-/// regional wind, so its card says so; a declared north or west wind still departs from the northwesterly one.
+// FIXED (feature 449 T317): a record declaring a local wind from the northwest printed "a local wind from the northwest that departs
+// from the region's northwesterly winter wind", the card contradicting itself. A declared wind from the region's own quarter is the
+// regional wind, so its card says so; a declared north or west wind still departs from the northwesterly one.
 #[test]
 fn a_declared_northwest_wind_is_the_regions_own() {
     let card = |q: &str, src: &str| {

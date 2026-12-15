@@ -1,7 +1,7 @@
-//! `make guard-log`: the guard firings, listed so a refusal can be audited after the fact (feature 204; feature 449 T76, from `guard-log.py`).
-//!
-//! WHY (GM 2026-09-07): "anytime we block a command invocation, we can see what specifically was happening and whether the command was
-//! rewritable safely." A reader, not a report generator: filters and columns, nothing derived.
+// `make guard-log`: the guard firings, listed so a refusal can be audited after the fact (feature 204; feature 449 T76, from `guard-log.py`).
+//
+// WHY (GM 2026-09-07): "anytime we block a command invocation, we can see what specifically was happening and whether the command was
+// rewritable safely." A reader, not a report generator: filters and columns, nothing derived.
 
 use std::collections::HashMap;
 use std::io::Write;
@@ -14,16 +14,16 @@ use super::reply;
 
 const EVENTS: [&str; 4] = ["blocked", "rewrote", "escaped", "reminded"];
 
-/// THE INDEX (477 T408, the GM's cut of 2026-12-12 in 483's request): one JSON line a firing, beside the entries, holding what a listing
-/// filters by and its short line, so a listing reads this one file and only the entries written since the last; `--full` reads the
-/// matched entries alone. WHY: reading and parsing every entry took `make guard-log GUARD=no-poll` about 121 s twice in 483 T33's trial
-/// (221,841 entries, 40.1 s cold and 32.9 s warm here on 2026-12-12). Safe because an entry is linked into place whole and never
-/// rewritten (`l7r_shared::log`'s `place`); one removed drops out (only the directory's own names are listed), and a line cut by a
-/// crash or written twice by two listings at once is read past or read once. Its version is in its name: a change of its fields is a
-/// new file, the old one ignored.
+// THE INDEX (477 T408, the GM's cut of 2026-12-12 in 483's request): one JSON line a firing, beside the entries, holding what a listing
+// filters by and its short line, so a listing reads this one file and only the entries written since the last; `--full` reads the
+// matched entries alone. WHY: reading and parsing every entry took `make guard-log GUARD=no-poll` about 121 s twice in 483 T33's trial
+// (221,841 entries, 40.1 s cold and 32.9 s warm here on 2026-12-12). Safe because an entry is linked into place whole and never
+// rewritten (`l7r_shared::log`'s `place`); one removed drops out (only the directory's own names are listed), and a line cut by a
+// crash or written twice by two listings at once is read past or read once. Its version is in its name: a change of its fields is a
+// new file, the old one ignored.
 const INDEX: &str = "guard-log-index.v1.jsonl";
 
-/// One firing as the index holds it: its file's name, its time, its guard and event where each is text, and its short line.
+// One firing as the index holds it: its file's name, its time, its guard and event where each is text, and its short line.
 #[derive(Serialize, Deserialize)]
 struct Indexed {
     n: String,
@@ -49,7 +49,7 @@ fn entry(dir: &Path, name: &str) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(dir.join(name)).ok()?).ok()
 }
 
-/// The firings in `dir`, by time: the index's rows for the entries it holds, the rest read and added to it.
+// The firings in `dir`, by time: the index's rows for the entries it holds, the rest read and added to it.
 fn load(dir: &Path) -> Vec<Indexed> {
     let mut names: Vec<String> = std::fs::read_dir(dir)
         .into_iter()
@@ -97,7 +97,7 @@ fn load(dir: &Path) -> Vec<Indexed> {
     rows
 }
 
-/// `row.get(key)` as text, empty when absent.
+// `row.get(key)` as text, empty when absent.
 fn text(row: &Value, key: &str) -> String {
     match &row[key] {
         Value::Null => String::new(),
@@ -119,7 +119,7 @@ fn session_name(row: &Value) -> String {
     }
 }
 
-/// What the rows are filtered by.
+// What the rows are filtered by.
 #[derive(Default)]
 struct Filter<'a> {
     guard: Option<&'a str>,
@@ -147,7 +147,7 @@ fn or_dash(s: String) -> String {
     }
 }
 
-/// The command (else the detail) and the rule (else the event) of a firing, and its head: time, session, guard, event/rule.
+// The command (else the detail) and the rule (else the event) of a firing, and its head: time, session, guard, event/rule.
 fn parts(r: &Value) -> (String, String) {
     let command = [text(r, "command"), text(r, "detail")]
         .into_iter()
@@ -167,7 +167,7 @@ fn parts(r: &Value) -> (String, String) {
     (head, command)
 }
 
-/// A firing's one line: its head, its cwd and its command's first line.
+// A firing's one line: its head, its cwd and its command's first line.
 fn short(r: &Value) -> String {
     let (head, command) = parts(r);
     let first = command.split('\n').next().unwrap_or_default();
@@ -178,8 +178,8 @@ fn short(r: &Value) -> String {
     )
 }
 
-/// The listing: each firing's short line, or with `full` its entry read whole - its cwd, tool, every line of its command and its
-/// context (an entry gone unreadable since it was indexed keeps its short line).
+// The listing: each firing's short line, or with `full` its entry read whole - its cwd, tool, every line of its command and its
+// context (an entry gone unreadable since it was indexed keeps its short line).
 fn render(dir: &Path, rows: &[Indexed], full: bool) -> Vec<String> {
     let mut out = Vec::new();
     for ix in rows {
@@ -211,7 +211,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
-/// `l7r-gate measure guard-log [--guard G] [--since D] [--event E] [--full] [--dir D]`.
+// `l7r-gate measure guard-log [--guard G] [--since D] [--event E] [--full] [--dir D]`.
 pub fn cli(args: &[String], home: &Path) -> crate::Reply {
     let event = flag(args, "--event");
     if event.is_some_and(|e| !EVENTS.contains(&e)) {

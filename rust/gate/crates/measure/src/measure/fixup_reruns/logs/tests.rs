@@ -1,4 +1,4 @@
-//! The attempt-log readers of `measure fixup-reruns` (468 T251) over lines in the forms the gate prints, each figure worked by hand.
+// The attempt-log readers of `measure fixup-reruns` (468 T251) over lines in the forms the gate prints, each figure worked by hand.
 
 use super::{checks, cover, hooks, plain, priced, shards, suite_of, Spent};
 use std::collections::BTreeSet;

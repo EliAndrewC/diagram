@@ -1,4 +1,4 @@
-//! The reading alone (468 T118); the bisection's end on it is `tests/snapshot/red/gm_cut.rs`'s.
+// The reading alone (468 T118); the bisection's end on it is `tests/snapshot/red/gm_cut.rs`'s.
 
 use super::*;
 use l7r_gate_core::ci::fixtures::{commit, git as run, repo};

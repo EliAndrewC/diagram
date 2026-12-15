@@ -1,8 +1,8 @@
-//! 470 T156: a hold of the lane's tree with no batch formed reads `rebuilding tools since H:MM`. At ~01:30Z 2026-12-06 `make lane`
-//! said "the lane's tree is held by the lane's runner (pid 10431), forming a batch" and "the runner (pid 10431) is the build of
-//! 12e3c302f2; develop is at 4c7b99f06a ... the runner starts again on that build before its next batch", while the segment read a
-//! bare `validation: 5 waiting`: the runner brings the lane's tree and builds its tools under that hold before it writes its
-//! `rebuild` line, so 470 T134's reading of the log named nothing.
+// 470 T156: a hold of the lane's tree with no batch formed reads `rebuilding tools since H:MM`. At ~01:30Z 2026-12-06 `make lane`
+// said "the lane's tree is held by the lane's runner (pid 10431), forming a batch" and "the runner (pid 10431) is the build of
+// 12e3c302f2; develop is at 4c7b99f06a ... the runner starts again on that build before its next batch", while the segment read a
+// bare `validation: 5 waiting`: the runner brings the lane's tree and builds its tools under that hold before it writes its
+// `rebuild` line, so 470 T134's reading of the log named nothing.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use crate::segment::tree_hold;
 use crate::tree_lock;
 use l7r_gate_core::ci::fixtures::{git, repo};
 
-/// Five hand-ins on develop, none on main, the lane runner started on an older build and no batch formed.
+// Five hand-ins on develop, none on main, the lane runner started on an older build and no batch formed.
 fn five_waiting(root: &Path) {
     for k in 1..=5 {
         super::hand_in(root, &format!("470 T{k}"));
@@ -30,7 +30,7 @@ fn five_waiting(root: &Path) {
     );
 }
 
-/// The lock taken by `who`, its file's time set to `at` (the time its holder named itself).
+// The lock taken by `who`, its file's time set to `at` (the time its holder named itself).
 fn hold(root: &Path, who: &str, at: &str) -> tree_lock::Held {
     let common = root.join(".git");
     let who = who.replace("PID", &std::process::id().to_string());
@@ -172,8 +172,8 @@ fn a_hold_is_a_standing_name_whose_pid_lives_and_the_release_clears_it() {
     assert!(tree_lock::path(&common).is_file());
 }
 
-/// 470 T161: the runner takes the tree's lock on every poll, before it knows there is a batch to form, and lets go at once where there
-/// is none - a hold younger than a poll reads the queue's words alone, so an ordinary poll never reads as a rebuild.
+// 470 T161: the runner takes the tree's lock on every poll, before it knows there is a batch to form, and lets go at once where there
+// is none - a hold younger than a poll reads the queue's words alone, so an ordinary poll never reads as a rebuild.
 #[test]
 fn a_hold_younger_than_a_poll_reads_the_queue_words_alone() {
     let dir = repo("lane-segment-tree-hold-young");
@@ -190,8 +190,8 @@ fn a_hold_younger_than_a_poll_reads_the_queue_words_alone() {
     );
 }
 
-/// 470 T161: the threshold itself - a hold reads as one from a whole poll (5 s) after its file's time, never before, nor at a `now`
-/// before that time (a clock set back).
+// 470 T161: the threshold itself - a hold reads as one from a whole poll (5 s) after its file's time, never before, nor at a `now`
+// before that time (a clock set back).
 #[test]
 fn a_hold_stands_from_a_whole_poll_after_its_time() {
     let dir = repo("lane-segment-tree-hold-age");

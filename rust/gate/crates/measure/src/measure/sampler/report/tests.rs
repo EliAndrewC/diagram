@@ -1,5 +1,5 @@
-//! The builder-count columns (461 T163): the largest process outside the builds sampled, and the report's code builders, hours,
-//! hand-ins, slot waits and largest process, read from fixture pool and event logs beside fixture samples.
+// The builder-count columns (461 T163): the largest process outside the builds sampled, and the report's code builders, hours,
+// hand-ins, slot waits and largest process, read from fixture pool and event logs beside fixture samples.
 
 use std::time::{Duration, UNIX_EPOCH};
 
@@ -118,7 +118,7 @@ fn the_waits_beside_are_read_in_time_order_past_a_log_that_cannot_be_read() {
     assert!(got.waits[0].0 < got.waits[1].0);
 }
 
-/// A sampler's line at `secs` past noon with these holders and, where given, the largest process outside the builds.
+// A sampler's line at `secs` past noon with these holders and, where given, the largest process outside the builds.
 fn held_row(secs: u64, anon: f64, held: &[&str], top: Option<(&str, u64)>) -> String {
     let mut v: Value = serde_json::from_str(&row(secs, anon, 0.0, 1.0, 0)).unwrap();
     v["held"] = json!(held);
@@ -229,7 +229,7 @@ fn a_row_splits_out_the_measurements_and_books_its_hours_hand_ins_waits_and_larg
     assert!(out.contains("\n     2 |    2 |      13 | 0.04 | "), "{out}");
 }
 
-/// 471 T09: a row a count of pool trees AT WORK - a build, test, lint or cover span over the sample - beside the rows by trees held.
+// 471 T09: a row a count of pool trees AT WORK - a build, test, lint or cover span over the sample - beside the rows by trees held.
 #[test]
 fn a_row_for_each_count_of_trees_at_work() {
     let (dir, env) = world("at-work");

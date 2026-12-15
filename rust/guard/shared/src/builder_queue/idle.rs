@@ -1,6 +1,6 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.idle_stop`
-//! THE IDLE RULE the pool-idle Stop guard asks (451 T313, 461 T82), moved out of `builder_queue.rs` for the file-scale bar by
-//! 470 T143, which added its form over the Stop's one reading of the logs ([`idle_past_in`]).
+// THE IDLE RULE the pool-idle Stop guard asks (451 T313, 461 T82), moved out of `builder_queue.rs` for the file-scale bar by
+// 470 T143, which added its form over the Stop's one reading of the logs ([`idle_past_in`]).
 // GUARD_EDIT_OK: feature 470 T143 - the idle rule moved to its own module (the file-scale bar), its form over the Stop's reading added
 
 #[allow(
@@ -9,21 +9,21 @@
 )]
 use super::*;
 
-/// THE RULE THE STOP GUARD ASKS, whole: in the pool of the clone at `clone` a tree stands free (and on disk), fewer than `builders`
-/// trees are held, and a queue of the clone holds a next entry ([`next`]: READY, overlapping nothing in flight, `alone` kept). "No
-/// handout followed the tree's release" is the state itself: a handout of that entry would make it `in flight`, and one of any
-/// other raises the held count. A free tree belongs to no feature, so it is judged against every queue the clone holds, in
-/// directory order. A clone with no pool has no free tree: quiet. A `queue.txt` that cannot be read hides no other: another
-/// feature may hold a file of that name in another form (a page session's, as features 269 and 280 do), so the walk goes on
-/// past it, and the first unread one is the verdict only where no queue has an entry to hand out.
+// THE RULE THE STOP GUARD ASKS, whole: in the pool of the clone at `clone` a tree stands free (and on disk), fewer than `builders`
+// trees are held, and a queue of the clone holds a next entry ([`next`]: READY, overlapping nothing in flight, `alone` kept). "No
+// handout followed the tree's release" is the state itself: a handout of that entry would make it `in flight`, and one of any
+// other raises the held count. A free tree belongs to no feature, so it is judged against every queue the clone holds, in
+// directory order. A clone with no pool has no free tree: quiet. A `queue.txt` that cannot be read hides no other: another
+// feature may hold a file of that name in another form (a page session's, as features 269 and 280 do), so the walk goes on
+// past it, and the first unread one is the verdict only where no queue has an entry to hand out.
 #[must_use]
 pub fn idle(clone: &Path, builders: usize) -> Verdict {
     idle_past(clone, builders, "")
 }
 
 // GUARD_EDIT_OK: feature 461 T82 - the Stop's SCHED_OK escape passes over the work its line names (FR-011's ground)
-/// [`idle`], passing over each piece of ranked work whose name (`461 T83`) `skip` holds - the reason of a `SCHED_OK:` line, which says
-/// why the pick cannot be worked yet (FR-011): the next the policy ranks is named in its place.
+// [`idle`], passing over each piece of ranked work whose name (`461 T83`) `skip` holds - the reason of a `SCHED_OK:` line, which says
+// why the pick cannot be worked yet (FR-011): the next the policy ranks is named in its place.
 #[must_use]
 pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
     idle_past_in(
@@ -35,8 +35,8 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
 }
 
 // GUARD_EDIT_OK: feature 470 T143 - the idle rule's count of the runners' trees over the Stop's one reading
-/// [`idle_past`] over the pool-idle Stop's reading `read` of the clone's lane and pool logs (470 T143), which its full rule and its
-/// lane and hold rules share: the runners' trees counted without parsing either log again.
+// [`idle_past`] over the pool-idle Stop's reading `read` of the clone's lane and pool logs (470 T143), which its full rule and its
+// lane and hold rules share: the runners' trees counted without parsing either log again.
 #[must_use]
 pub fn idle_past_in(
     clone: &Path,
@@ -49,25 +49,25 @@ pub fn idle_past_in(
 }
 
 // GUARD_EDIT_OK: feature 470 T160 - the pool-idle Stop walks the ranked work to the first pick the handout serves
-/// What [`idle_walk_in`] finds.
+// What [`idle_walk_in`] finds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Walk<R> {
-    /// The verdict over the first pick the walk's question clears - or, where it refuses every one, over the ranking's first.
+    // The verdict over the first pick the walk's question clears - or, where it refuses every one, over the ranking's first.
     pub verdict: Verdict,
-    /// The picks ranked above the verdict's that were refused, by name with the refusal, best first; empty where every one was.
+    // The picks ranked above the verdict's that were refused, by name with the refusal, best first; empty where every one was.
     pub passed: Vec<(String, R)>,
-    /// The ranking's first pick's refusal where every pick was refused; none where one was served or none stands.
+    // The ranking's first pick's refusal where every pick was refused; none where one was served or none stands.
     pub refused: Option<R>,
     // GUARD_EDIT_OK: feature 477 T344 - the run list's done line, which the pool-idle Stop says once
-    /// The run list's line where one stands and is done (477 T344, `policy::run::State::done`); none else.
+    // The run list's line where one stands and is done (477 T344, `policy::run::State::done`); none else.
     pub run_done: Option<String>,
 }
 
-/// [`idle_past_in`] WALKED (470 T160): each piece of the ranked work in turn - the pick and its bundle as [`policy::handout`] makes
-/// them of the work from it down - is asked of `refused` (the pool-idle Stop's `handout::refusal`), and the first it clears is the
-/// verdict's. WHY: the Stop asked the ranking's first alone (470 T157), so where the handout refused it (the memory line, the yield
-/// to an owed repair, the refused base at `develop`'s start) a lower-ranked pick it would serve - a measurement on its share, one
-/// starting at `staging`'s tip - was never named and the Stop passed with a tree free.
+// [`idle_past_in`] WALKED (470 T160): each piece of the ranked work in turn - the pick and its bundle as [`policy::handout`] makes
+// them of the work from it down - is asked of `refused` (the pool-idle Stop's `handout::refusal`), and the first it clears is the
+// verdict's. WHY: the Stop asked the ranking's first alone (470 T157), so where the handout refused it (the memory line, the yield
+// to an owed repair, the refused base at `develop`'s start) a lower-ranked pick it would serve - a measurement on its share, one
+// starting at `staging`'s tip - was never named and the Stop passed with a tree free.
 pub fn idle_walk_in<R>(
     clone: &Path,
     builders: usize,
@@ -79,9 +79,9 @@ pub fn idle_walk_in<R>(
 }
 
 // GUARD_EDIT_OK: feature 477 T419 - adding an operation: the lane's runner walks the run list's picks the session's walk passes over
-/// [`idle_walk_in`] as the lane's runner walks it to brief the run list's next task (477 T416, the lane crate's `dispatch::run`):
-/// the run list's picks it takes are kept, where every session's walk passes them over ([`policy::run::runners`], 477 T419); and
-/// at a full builder count it walks on (477 T496), each pick asked of `refused`, whose count lets an owed repair past it.
+// [`idle_walk_in`] as the lane's runner walks it to brief the run list's next task (477 T416, the lane crate's `dispatch::run`):
+// the run list's picks it takes are kept, where every session's walk passes them over ([`policy::run::runners`], 477 T419); and
+// at a full builder count it walks on (477 T496), each pick asked of `refused`, whose count lets an owed repair past it.
 // GUARD_EDIT_OK: feature 477 T496 - the doc's line on the count
 pub fn runner_walk_in<R>(
     clone: &Path,
@@ -92,8 +92,8 @@ pub fn runner_walk_in<R>(
     walk_as(clone, (builders, ""), read, true, refused)
 }
 
-/// The walk of [`idle_walk_in`] (the session's, `runner` false) or [`runner_walk_in`] (`runner` true), over the builder count and
-/// the `SCHED_OK` ground `skip` of `(builders, skip)`.
+// The walk of [`idle_walk_in`] (the session's, `runner` false) or [`runner_walk_in`] (`runner` true), over the builder count and
+// the `SCHED_OK` ground `skip` of `(builders, skip)`.
 fn walk_as<R>(
     clone: &Path,
     (builders, skip): (usize, &str),
@@ -169,7 +169,7 @@ fn walk_as<R>(
 
 // GUARD_EDIT_OK: feature 470 T160 - the quiet exits said as a walk's verdict; lane-437 fix-up r483: out of the generic walk, whose
 // closure each caller's instantiation owned, so the runner's walk left it unreached
-/// The walk's quiet verdict: nothing to hand out, nothing passed or refused.
+// The walk's quiet verdict: nothing to hand out, nothing passed or refused.
 fn quiet<R>() -> Walk<R> {
     Walk {
         verdict: Verdict::Quiet,
@@ -180,7 +180,7 @@ fn quiet<R>() -> Walk<R> {
 }
 
 // GUARD_EDIT_OK: 477 fix-up r453 - the pass-over filter out of the generic walk, whose closures the coverage run read as unreached
-/// The ranked `work` less each piece whose name the `SCHED_OK` reason `skip` names ([`named`]).
+// The ranked `work` less each piece whose name the `SCHED_OK` reason `skip` names ([`named`]).
 fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranked> {
     work.iter()
         .filter(|w| !named(skip, &w.work.name()))
@@ -188,9 +188,9 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
 }
 
 // GUARD_EDIT_OK: 477 T323 - the count of the builders' trees asked only where it can be reached
-/// The builders' trees of `trees` held - the lane's runners' own left out (468 T219, [`repairs::runner_held_in`] over the reading
-/// `read`) - where they reach `builders`; none under it. The runners' trees are counted only where every held tree reaches it
-/// (477 T323): under it no leaving-out reaches it, and their repairs, the Stop's slowest read, are never asked.
+// The builders' trees of `trees` held - the lane's runners' own left out (468 T219, [`repairs::runner_held_in`] over the reading
+// `read`) - where they reach `builders`; none under it. The runners' trees are counted only where every held tree reaches it
+// (477 T323): under it no leaving-out reaches it, and their repairs, the Stop's slowest read, are never asked.
 #[must_use]
 pub fn held_at(
     read: &crate::lane_wake::Reading,
@@ -205,9 +205,9 @@ pub fn held_at(
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk to the first pick the handout serves, shared by the pool-idle Stop and make builder-next
-/// What [`served`] finds: the pick and the unlisted work above it (as [`policy::handout`] made them of the work from index `at`
-/// down), the picks ranked above it that were refused, by name with the refusal, best first; and where every pick was refused, the
-/// ranking's first with its refusal (`passed` then empty).
+// What [`served`] finds: the pick and the unlisted work above it (as [`policy::handout`] made them of the work from index `at`
+// down), the picks ranked above it that were refused, by name with the refusal, best first; and where every pick was refused, the
+// ranking's first with its refusal (`passed` then empty).
 pub struct Served<'a, R> {
     pub at: usize,
     pub above: Vec<&'a policy::Ranked>,
@@ -216,10 +216,10 @@ pub struct Served<'a, R> {
     pub refused: Option<R>,
 }
 
-/// THE WALK TO THE FIRST PICK THE HANDOUT SERVES (470 T160; moved out of [`idle_walk_in`] by 470 T164, so `make builder-next` and
-/// the lane's wake offer walk as the pool-idle Stop does): each piece of `work` (a ranking, best first, less what a `SCHED_OK`
-/// passed over) in turn, its pick and bundle as [`policy::handout`] makes them of the work from it down, asked of `refused` as the
-/// handout reads it ([`asked`]); the first it clears is the pick. None where `work` is empty.
+// THE WALK TO THE FIRST PICK THE HANDOUT SERVES (470 T160; moved out of [`idle_walk_in`] by 470 T164, so `make builder-next` and
+// the lane's wake offer walk as the pool-idle Stop does): each piece of `work` (a ranking, best first, less what a `SCHED_OK`
+// passed over) in turn, its pick and bundle as [`policy::handout`] makes them of the work from it down, asked of `refused` as the
+// handout reads it ([`asked`]); the first it clears is the pick. None where `work` is empty.
 // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the question a dyn, so a caller's closure makes no copy of the walk of its own
 pub fn served<'a, R>(
     work: &[&'a policy::Ranked],
@@ -260,8 +260,8 @@ pub fn served<'a, R>(
 }
 
 // GUARD_EDIT_OK: feature 470 T157 - the named pick as the handout reads it (its feature, tasks, kind and source)
-/// The pick a handout path names of `pick` and the unlisted work `above` it - the pick where it is unlisted, else the first above
-/// it, else the pick - by name and as the handout reads it.
+// The pick a handout path names of `pick` and the unlisted work `above` it - the pick where it is unlisted, else the first above
+// it, else the pick - by name and as the handout reads it.
 fn asked(above: &[&policy::Ranked], pick: &policy::Ranked) -> (String, crate::handout::Pick) {
     let unlisted = Some(pick).filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
     let named = &unlisted
@@ -278,8 +278,8 @@ fn asked(above: &[&policy::Ranked], pick: &policy::Ranked) -> (String, crate::ha
 }
 
 // GUARD_EDIT_OK: feature 477 T539 - adding an operation, an unlisted pick's kind read off its command
-/// The kind an unlisted pick's `command` names: the word after its last `KIND=` (461 T237: a measurement's `MEASURES=` after it), or
-/// `tick` for a tick-only task's `make tick`, which names none (477 T539) - never the command's first word.
+// The kind an unlisted pick's `command` names: the word after its last `KIND=` (461 T237: a measurement's `MEASURES=` after it), or
+// `tick` for a tick-only task's `make tick`, which names none (477 T539) - never the command's first word.
 #[must_use]
 pub fn kind_of(command: &str) -> String {
     let Some((_, kind)) = command.rsplit_once("KIND=") else {
@@ -291,9 +291,9 @@ pub fn kind_of(command: &str) -> String {
         .to_owned()
 }
 
-/// The idle verdict over `pick` and the unlisted work `above` (as [`policy::handout`] made them of `work`, the ranking `r`'s less
-/// what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's targets), beside the free
-/// tree `free`.
+// The idle verdict over `pick` and the unlisted work `above` (as [`policy::handout`] made them of `work`, the ranking `r`'s less
+// what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's targets), beside the free
+// tree `free`.
 // GUARD_EDIT_OK: feature 470 T164 - the name of the pick the Stop names is the walk's (served)
 fn idle_at(
     r: &policy::Ranking,

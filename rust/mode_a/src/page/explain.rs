@@ -1,12 +1,12 @@
-//! The page's embedded data: one entry per present class and the glossary its words use (`page.explanations`, `rendered_text`,
-//! `glossary_for`, features 134, 156, 180, 224, 319; ported by feature 449 T150).
-//!
-//! NO LABEL, NO LEAD, NO CAVEAT (feature 319): the classification is per statement in the modal's own text (`docs/guidance/maps/modals.md` M11-M13) -
-//! don't re-add a lead sentence, because a "This is a guess" opening on a modal that is mostly record read as the whole modal being a guess
-//! (the GM, 2026-10-03: *"extremely misleading"*).
-//!
-//! Research:
-//!     the modal's data - NONE: what each present class's modal carries, read from its registry entry, its conditions and the record
+// The page's embedded data: one entry per present class and the glossary its words use (`page.explanations`, `rendered_text`,
+// `glossary_for`, features 134, 156, 180, 224, 319; ported by feature 449 T150).
+//
+// NO LABEL, NO LEAD, NO CAVEAT (feature 319): the classification is per statement in the modal's own text (`docs/guidance/maps/modals.md` M11-M13) -
+// don't re-add a lead sentence, because a "This is a guess" opening on a modal that is mostly record read as the whole modal being a guess
+// (the GM, 2026-10-03: *"extremely misleading"*).
+//
+// Research:
+//     the modal's data - NONE: what each present class's modal carries, read from its registry entry, its conditions and the record
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -23,13 +23,13 @@ use super::{on_this_map, stub};
 use crate::notes::MapNotes;
 use crate::tags::PLACE;
 
-/// The keys of an entry that are NOT reader-facing words: the cursor flag, the sibling KEYS and the questions - a DENY list, never an allow
-/// list (feature 319: an allow list of five keys missed the About form's `about` and `guesses`).
-///
-/// Research: plumbing - NONE
+// The keys of an entry that are NOT reader-facing words: the cursor flag, the sibling KEYS and the questions - a DENY list, never an allow
+// list (feature 319: an allow list of five keys missed the About form's `about` and `guesses`).
+//
+// Research: plumbing - NONE
 pub const NOT_RENDERED: [&str; 3] = ["plain", "siblings", "questions"];
 
-/// The questions behind an entry, as the page carries them: `{"text", "url"}` each.
+// The questions behind an entry, as the page carries them: `{"text", "url"}` each.
 fn questions(entry: &str, research: &Path) -> Value {
     for file in l7r_gate_research::sources::entry_fragments(entry) {
         crate::reads::note(
@@ -46,7 +46,7 @@ fn questions(entry: &str, research: &Path) -> Value {
     )
 }
 
-/// An entry line, its conditions applied where it carries any (`shown_entry(...) if entry_conditions(...) else ...`).
+// An entry line, its conditions applied where it carries any (`shown_entry(...) if entry_conditions(...) else ...`).
 fn entry_shown(entry: &str, meta: &Map<String, Value>) -> Result<String, Error> {
     if conditions::entry_conditions(entry)?.is_empty() {
         Ok(entry.to_owned())
@@ -55,8 +55,8 @@ fn entry_shown(entry: &str, meta: &Map<String, Value>) -> Result<String, Error> 
     }
 }
 
-/// One present class's entry: its About, Guesses and Depiction items its conditions keep, the questions its entry names (feature 180,
-/// read from the record), its siblings present, this map's own sentence (feature 156) and the cursor flag.
+// One present class's entry: its About, Guesses and Depiction items its conditions keep, the questions its entry names (feature 180,
+// read from the record), its siblings present, this map's own sentence (feature 156) and the cursor flag.
 fn entry_of(
     tree: &Path,
     fc: &FeatureClass,
@@ -104,14 +104,14 @@ fn entry_of(
     }))
 }
 
-/// The embedded data (`page.explanations`): one entry per present class in the registry's order, with only the siblings also present; a
-/// present key the registry does not know gets a stub that says so. The knob-conditioned items (FR-015) are kept only where `meta`
-/// records their value, and every condition is checked against the knob registry.
-///
-/// # Errors
-/// A malformed or unknown condition, or the tables unreadable.
-///
-/// Research: what a modal carries - CONVENTION: only the classes present and only the siblings present (spec US4), an item kept only where the map records its knob's value (FR-015), the questions read from the record (feature 180), no lead or label (feature 319)
+// The embedded data (`page.explanations`): one entry per present class in the registry's order, with only the siblings also present; a
+// present key the registry does not know gets a stub that says so. The knob-conditioned items (FR-015) are kept only where `meta`
+// records their value, and every condition is checked against the knob registry.
+//
+// # Errors
+// A malformed or unknown condition, or the tables unreadable.
+//
+// Research: what a modal carries - CONVENTION: only the classes present and only the siblings present (spec US4), an item kept only where the map records its knob's value (FR-015), the questions read from the record (feature 180), no lead or label (feature 319)
 pub fn explanations(
     tree: &Path,
     present: &BTreeSet<String>,
@@ -137,9 +137,9 @@ pub fn explanations(
     Ok(out)
 }
 
-/// Every word an entry shows its reader, whatever key it rides on: strings, and the strings inside lists.
-///
-/// Research: plumbing - NONE
+// Every word an entry shows its reader, whatever key it rides on: strings, and the strings inside lists.
+//
+// Research: plumbing - NONE
 #[must_use]
 pub fn rendered_text(entry: &Map<String, Value>) -> String {
     let mut parts: Vec<&str> = Vec::new();
@@ -156,20 +156,20 @@ pub fn rendered_text(entry: &Map<String, Value>) -> String {
     parts.join(" ")
 }
 
-/// Python's `\w`: a letter, a number or the underscore (`pyre::WORD`).
+// Python's `\w`: a letter, a number or the underscore (`pyre::WORD`).
 static WORD: LazyLock<fancy_regex::Regex> = LazyLock::new(|| py(r"\A\w\z"));
 
 fn is_word(c: Option<char>) -> bool {
     c.is_some_and(|c| WORD.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false))
 }
 
-/// Whether Python's `\b` holds at byte `at` of `hay`: a word character on one side and none on the other.
+// Whether Python's `\b` holds at byte `at` of `hay`: a word character on one side and none on the other.
 fn boundary(hay: &str, at: usize) -> bool {
     is_word(hay[..at].chars().next_back()) != is_word(hay[at..].chars().next())
 }
 
-/// Whether `needle` stands in `hay` as a whole word: `re.search(r"\b" + re.escape(needle) + r"\b", hay)` for the one form no automaton
-/// takes, the empty needle - which stands at any boundary.
+// Whether `needle` stands in `hay` as a whole word: `re.search(r"\b" + re.escape(needle) + r"\b", hay)` for the one form no automaton
+// takes, the empty needle - which stands at any boundary.
 fn empty_word(hay: &str) -> bool {
     hay.char_indices()
         .map(|(i, _)| i)
@@ -177,10 +177,10 @@ fn empty_word(hay: &str) -> bool {
         .any(|i| boundary(hay, i))
 }
 
-/// Which of `needles` stand in `hay` as whole words (`re.search(r"\b" + re.escape(v) + r"\b", hay)` for each): every place each stands
-/// found in ONE pass, overlapping places among them as the search tries every start, and its boundaries tested there - a pattern compiled
-/// per variant, then a substring search per variant, cost the page 6.9 and 0.35 s (feature 449 T150, observed 2026-11-18, method: the
-/// page lockstep's cases timed, part A).
+// Which of `needles` stand in `hay` as whole words (`re.search(r"\b" + re.escape(v) + r"\b", hay)` for each): every place each stands
+// found in ONE pass, overlapping places among them as the search tries every start, and its boundaries tested there - a pattern compiled
+// per variant, then a substring search per variant, cost the page 6.9 and 0.35 s (feature 449 T150, observed 2026-11-18, method: the
+// page lockstep's cases timed, part A).
 fn whole_words(hay: &str, needles: &[String]) -> Vec<bool> {
     let mut out: Vec<bool> = needles
         .iter()
@@ -209,10 +209,10 @@ fn whole_words(hay: &str, needles: &[String]) -> Vec<bool> {
     out
 }
 
-/// The glossary entries whose terms occur in the present explanations (`page.glossary_for`), variants longest first so "head race" wins
-/// over "head"; a cased term matched only as written. IT READS WHAT THE PAGE RENDERS ([`rendered_text`]) and nothing else.
-///
-/// Research: the page's glossary - CONVENTION: a term is defined only where the words the modals show use it as a whole word, a cased term only as written (feature 265)
+// The glossary entries whose terms occur in the present explanations (`page.glossary_for`), variants longest first so "head race" wins
+// over "head"; a cased term matched only as written. IT READS WHAT THE PAGE RENDERS ([`rendered_text`]) and nothing else.
+//
+// Research: the page's glossary - CONVENTION: a term is defined only where the words the modals show use it as a whole word, a cased term only as written (feature 265)
 #[must_use]
 pub fn glossary_for(data: &Map<String, Value>, terms: &[Term]) -> Vec<Value> {
     let raw = data

@@ -1,14 +1,14 @@
-//! THE LANE'S TWO WRITERS, WHERE EVERY CRATE REACHES THEM (feature 461 T131): the log's ([`append`], `l7r-lane/lane.jsonl`) and the
-//! repair entries' ([`file`], `l7r-lane/repairs.jsonl`), both in the git common directory. They were the lane crate's (`log.rs`,
-//! T11; `repairs.rs`, T15), which re-exports them under their old names. WHY HERE: the taking of main (the land crate's
-//! `take_main.rs`, plan D18) writes a `take-main` line and files an `integrate` entry, and the lane's runner is to run that taking
-//! (plan D20, D22) - so the land crate cannot build on the lane's, and a second writer of either file's form in the land crate
-//! would be a copy to keep in step by hand.
-//!
-//! A REPAIR ENTRY'S LINE, data-model.md's: `utc`, `repair` (`r<n>`, n one past the file's highest), `feature` (the spec directory's
-//! name, `461-landing-lane`), `tasks`, `kind`, `ejected` (always a list), `batch`, `why`, `units` and `attempt`. FILED ONCE: an
-//! entry of the same batch and the same `ejected` set is not written again - its id is returned - so a runner killed between the
-//! entry and its `eject` lines files no second repair when the batch is resumed (461 T15).
+// THE LANE'S TWO WRITERS, WHERE EVERY CRATE REACHES THEM (feature 461 T131): the log's ([`append`], `l7r-lane/lane.jsonl`) and the
+// repair entries' ([`file`], `l7r-lane/repairs.jsonl`), both in the git common directory. They were the lane crate's (`log.rs`,
+// T11; `repairs.rs`, T15), which re-exports them under their old names. WHY HERE: the taking of main (the land crate's
+// `take_main.rs`, plan D18) writes a `take-main` line and files an `integrate` entry, and the lane's runner is to run that taking
+// (plan D20, D22) - so the land crate cannot build on the lane's, and a second writer of either file's form in the land crate
+// would be a copy to keep in step by hand.
+//
+// A REPAIR ENTRY'S LINE, data-model.md's: `utc`, `repair` (`r<n>`, n one past the file's highest), `feature` (the spec directory's
+// name, `461-landing-lane`), `tasks`, `kind`, `ejected` (always a list), `batch`, `why`, `units` and `attempt`. FILED ONCE: an
+// entry of the same batch and the same `ejected` set is not written again - its id is returned - so a runner killed between the
+// entry and its `eject` lines files no second repair when the batch is resumed (461 T15).
 // GUARD_EDIT_OK: feature 461 T131 - the lane log's take-main event
 
 use std::io::Write as _;
@@ -18,7 +18,7 @@ use serde_json::{json, Map, Value};
 
 use crate::lane_wake::{DIR, FILE};
 
-/// The events of data-model.md's tables, the only ones [`append`] writes.
+// The events of data-model.md's tables, the only ones [`append`] writes.
 // GUARD_EDIT_OK: feature 461 T135 - the correctness tier's snapshot and moved events
 // GUARD_EDIT_OK: feature 464 T66 - the gate run beside an owed review or fix-up check
 // GUARD_EDIT_OK: feature 464 T103 - the correctness tier's probe of a red on develop alone
@@ -171,26 +171,26 @@ pub const EVENTS: [&str; 52] = [
     "gave-up",
 ];
 
-/// The repairs' file, in the lane's directory.
+// The repairs' file, in the lane's directory.
 pub const REPAIRS: &str = "repairs.jsonl";
 
-/// The log's path under the git common directory `common`.
+// The log's path under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
     common.join(DIR).join(FILE)
 }
 
-/// The repairs' lock, in the lane's directory (lane-72's review f116): held by `flock` around each read-and-write of [`REPAIRS`] -
-/// [`file_with`]'s read for the next id and its append, [`amend`]'s read and rename - since the lane is NOT the file's one writer:
-/// the land crate's `take_main.rs` files an `integrate` entry through [`file`], from a handout's own process too
-/// (`builder_tree/base.rs`, `--take-main`), and an entry appended between `amend`'s read and its rename was lost.
+// The repairs' lock, in the lane's directory (lane-72's review f116): held by `flock` around each read-and-write of [`REPAIRS`] -
+// [`file_with`]'s read for the next id and its append, [`amend`]'s read and rename - since the lane is NOT the file's one writer:
+// the land crate's `take_main.rs` files an `integrate` entry through [`file`], from a handout's own process too
+// (`builder_tree/base.rs`, `--take-main`), and an entry appended between `amend`'s read and its rename was lost.
 pub const REPAIRS_LOCK: &str = "repairs.lock";
 
-/// How long a writer waits for [`REPAIRS_LOCK`] before refusing, in seconds: a GUESS knob, far past one read and write of the file.
+// How long a writer waits for [`REPAIRS_LOCK`] before refusing, in seconds: a GUESS knob, far past one read and write of the file.
 const REPAIRS_LOCK_S: f64 = 30.0;
 
-/// `f` run under [`REPAIRS_LOCK`], waited for up to `secs`; the lock let go by `flock -u` before the close (461 T14's reason: a child
-/// another thread forks holds a copy of the descriptor).
+// `f` run under [`REPAIRS_LOCK`], waited for up to `secs`; the lock let go by `flock -u` before the close (461 T14's reason: a child
+// another thread forks holds a copy of the descriptor).
 fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
     let at = common.join(DIR).join(REPAIRS_LOCK);
     // each refusal names the repairs' file, as a write that failed did before the lock, and the lock
@@ -217,14 +217,14 @@ fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) ->
     out
 }
 
-/// The repairs' path under the git common directory `common`.
+// The repairs' path under the git common directory `common`.
 #[must_use]
 pub fn repairs_path(common: &Path) -> PathBuf {
     common.join(DIR).join(REPAIRS)
 }
 
-/// One whole line appended to `file` of the lane's directory with one `write_all`, its newline included, so two writers never
-/// interleave inside a line.
+// One whole line appended to `file` of the lane's directory with one `write_all`, its newline included, so two writers never
+// interleave inside a line.
 fn line(common: &Path, file: &Path, text: &Value) -> Result<(), String> {
     std::fs::create_dir_all(common.join(DIR))
         .and_then(|()| {
@@ -237,11 +237,11 @@ fn line(common: &Path, file: &Path, text: &Value) -> Result<(), String> {
         .map_err(|e| format!("lane: {}: {e}", file.display()))
 }
 
-/// One transition appended to the log: `utc` and `event`, then `fields`' own.
-///
-/// # Errors
-///
-/// An event data-model.md does not name, or the directory or file that cannot be written, as a line naming it.
+// One transition appended to the log: `utc` and `event`, then `fields`' own.
+//
+// # Errors
+//
+// An event data-model.md does not name, or the directory or file that cannot be written, as a line naming it.
 pub fn append(common: &Path, now: &str, event: &str, fields: &Value) -> Result<(), String> {
     if !EVENTS.contains(&event) {
         return Err(format!(
@@ -258,7 +258,7 @@ pub fn append(common: &Path, now: &str, event: &str, fields: &Value) -> Result<(
     line(common, &path(common), &Value::Object(out))
 }
 
-/// A repair entry to file (the module's doc).
+// A repair entry to file (the module's doc).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub feature: String,
@@ -271,27 +271,27 @@ pub struct Entry {
     pub attempt: String,
 }
 
-/// Every repair entry of the file, in the order filed.
+// Every repair entry of the file, in the order filed.
 #[must_use]
 pub fn repairs(common: &Path) -> Vec<Value> {
     super::lines_of(&repairs_path(common))
 }
 
-/// `e` filed at `now`: its id, a new one or the id of the same batch's entry for the same changes (the module's doc).
-///
-/// # Errors
-///
-/// The directory or the file that cannot be written, as a line naming it.
+// `e` filed at `now`: its id, a new one or the id of the same batch's entry for the same changes (the module's doc).
+//
+// # Errors
+//
+// The directory or the file that cannot be written, as a line naming it.
 pub fn file(common: &Path, now: &str, e: &Entry) -> Result<String, String> {
     file_with(common, now, e, &[])
 }
 
-/// [`file`], the line carrying `keys` after the entry's own (464 T51: an unmerged snapshot's `snapshot` and `main`, the two ends its
-/// closing reads); the filed-once rule is [`file`]'s.
-///
-/// # Errors
-///
-/// As [`file`]'s.
+// [`file`], the line carrying `keys` after the entry's own (464 T51: an unmerged snapshot's `snapshot` and `main`, the two ends its
+// closing reads); the filed-once rule is [`file`]'s.
+//
+// # Errors
+//
+// As [`file`]'s.
 pub fn file_with(
     common: &Path,
     now: &str,
@@ -303,7 +303,7 @@ pub fn file_with(
     })
 }
 
-/// [`file_with`] under [`REPAIRS_LOCK`].
+// [`file_with`] under [`REPAIRS_LOCK`].
 fn file_unlocked(
     common: &Path,
     now: &str,
@@ -344,21 +344,21 @@ fn file_unlocked(
     Ok(id)
 }
 
-/// THE ONE FIX-UP'S LATER REDS (468 T20, T30): entry `id`'s `units` amended in place with each of `units` it lacks, in order - the
-/// file written whole to a sibling and renamed over it, so a reader never meets half of it, every other line kept as it was (a torn
-/// one too). The units added; none where the entry holds them all or no entry has that id. WHY in place and not a second line of
-/// the same id: every reader takes an entry per line (`builder_queue::repairs::open`, the next id), so a second line would offer
-/// the fix-up twice. Under [`REPAIRS_LOCK`], which [`file`] takes too: the taking of main files entries beside the lane (lane-72's
-/// review f116).
-///
-/// # Errors
-///
-/// The file that cannot be read, written or renamed, as a line naming it.
+// THE ONE FIX-UP'S LATER REDS (468 T20, T30): entry `id`'s `units` amended in place with each of `units` it lacks, in order - the
+// file written whole to a sibling and renamed over it, so a reader never meets half of it, every other line kept as it was (a torn
+// one too). The units added; none where the entry holds them all or no entry has that id. WHY in place and not a second line of
+// the same id: every reader takes an entry per line (`builder_queue::repairs::open`, the next id), so a second line would offer
+// the fix-up twice. Under [`REPAIRS_LOCK`], which [`file`] takes too: the taking of main files entries beside the lane (lane-72's
+// review f116).
+//
+// # Errors
+//
+// The file that cannot be read, written or renamed, as a line naming it.
 pub fn amend(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, String> {
     locked(common, REPAIRS_LOCK_S, || amend_unlocked(common, id, units))
 }
 
-/// [`amend`] under [`REPAIRS_LOCK`].
+// [`amend`] under [`REPAIRS_LOCK`].
 fn amend_unlocked(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, String> {
     let file = repairs_path(common);
     let text = match std::fs::read_to_string(&file) {

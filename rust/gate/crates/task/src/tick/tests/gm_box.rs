@@ -1,4 +1,4 @@
-//! 477 T08: the last task's tick ticks the GM's review box where his review is owed nothing and the close check passes.
+// 477 T08: the last task's tick ticks the GM's review box where his review is owed nothing and the close check passes.
 
 use std::path::Path;
 
@@ -7,9 +7,9 @@ use l7r_gate_core::ci::fixtures::put;
 use super::super::tick;
 use crate::tests::{ask, repo, root_of};
 
-/// 477 T08: the GM's review box, the one box the last task's tick leaves open, is ticked with it where no gm-review.jsonl row waits on
-/// the GM and the close check passes, as `make gm-reviewed` ticks it (`reviews::gm_review`), so tasks.md agrees with the state rule
-/// (477 T04, T07); a row still unreviewed, or a close check owed, keeps it open, said.
+// 477 T08: the GM's review box, the one box the last task's tick leaves open, is ticked with it where no gm-review.jsonl row waits on
+// the GM and the close check passes, as `make gm-reviewed` ticks it (`reviews::gm_review`), so tasks.md agrees with the state rule
+// (477 T04, T07); a row still unreviewed, or a close check owed, keeps it open, said.
 #[test]
 fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes() {
     let dir = repo("gm-box");

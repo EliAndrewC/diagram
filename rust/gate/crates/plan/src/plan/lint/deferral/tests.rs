@@ -1,4 +1,4 @@
-//! The deferral's form, each refused form and each passing one (feature 451 T17, D15, the plan section's cases).
+// The deferral's form, each refused form and each passing one (feature 451 T17, D15, the plan section's cases).
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ fn fixture() -> (l7r_shared::tempdir::TempDir, Boxes) {
     (dir, b)
 }
 
-/// A section whose found-and-left answer is `found`.
+// A section whose found-and-left answer is `found`.
 fn sec(found: &str) -> String {
     format!("### T17 Approach (checklist part A)\n\n12. **Before any fix.** n/a.\n\n**Found and left?** {found}\n\n**Performance work?** no\n")
 }

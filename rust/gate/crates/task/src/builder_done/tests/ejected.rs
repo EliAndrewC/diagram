@@ -1,7 +1,7 @@
-//! A RED REPAIR'S OWN EJECTED CHANGE SETTLES ITS DONE REF (477 T469): r488 (483 T59, 2026-12-13) was briefed `REPAIR=r488` on the
-//! tree its task already held - taken at `staging`'s tip while it held the ejected 7237f27e26, so the tree held that change's work
-//! and no `builds-on` line was logged - and its hand-in was refused twice: `refs/heads/task/483-T59 (7237f27e26) is done and not yet
-//! carried - carry it first`. Carrying it would have applied its work twice; the repair's own hand-in supersedes that ref.
+// A RED REPAIR'S OWN EJECTED CHANGE SETTLES ITS DONE REF (477 T469): r488 (483 T59, 2026-12-13) was briefed `REPAIR=r488` on the
+// tree its task already held - taken at `staging`'s tip while it held the ejected 7237f27e26, so the tree held that change's work
+// and no `builds-on` line was logged - and its hand-in was refused twice: `refs/heads/task/483-T59 (7237f27e26) is done and not yet
+// carried - carry it first`. Carrying it would have applied its work twice; the repair's own hand-in supersedes that ref.
 
 use std::io::Write as _;
 
@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::{done, held};
 use crate::builder_tree::tests::common_of;
 
-/// The lane's files for repair `r1` of T01, `why` `red`, ejecting `sha`, and the tree's `brief` line naming it.
+// The lane's files for repair `r1` of T01, `why` `red`, ejecting `sha`, and the tree's `brief` line naming it.
 fn briefed_for(root: &std::path::Path, tree: &std::path::Path, sha: &str) {
     let common = common_of(root);
     let lane = common.join("l7r-lane");
@@ -24,7 +24,7 @@ fn briefed_for(root: &std::path::Path, tree: &std::path::Path, sha: &str) {
     log.write_all(brief.as_bytes()).unwrap();
 }
 
-/// An earlier hand-in of T01 standing on its done ref, off the clone's HEAD: its sha.
+// An earlier hand-in of T01 standing on its done ref, off the clone's HEAD: its sha.
 fn earlier(root: &std::path::Path, subject: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     let tree = format!("{head}^{{tree}}");

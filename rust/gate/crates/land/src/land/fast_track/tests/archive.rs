@@ -1,5 +1,5 @@
-//! 477 T362: a feature's archive index and note under `staging` by the archive's merge rule - check-2238 and check-2244's promotions
-//! stopped on `specs/477-lane-builder-followups/archive/INDEX.md (no rule merges it)`, two ticks on two branches each adding a part.
+// 477 T362: a feature's archive index and note under `staging` by the archive's merge rule - check-2238 and check-2244's promotions
+// stopped on `specs/477-lane-builder-followups/archive/INDEX.md (no rule merges it)`, two ticks on two branches each adding a part.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -11,7 +11,7 @@ use super::{on, tiers};
 
 const AT: &str = "specs/451-x/archive";
 
-/// A part's text as a tick writes it: its header line, then a box for each of `ids`, worded `by` its branch.
+// A part's text as a tick writes it: its header line, then a box for each of `ids`, worded `by` its branch.
 fn worded(n: usize, ids: &[&str], by: &str) -> String {
     let (first, last) = (ids[0], ids[ids.len() - 1]);
     let boxes = ids.iter().fold(String::new(), |mut out, id| {
@@ -23,12 +23,12 @@ fn worded(n: usize, ids: &[&str], by: &str) -> String {
     )
 }
 
-/// A part's text holding `id` alone.
+// A part's text holding `id` alone.
 fn part(n: usize, id: &str) -> String {
     worded(n, &[id], "")
 }
 
-/// The index of `parts` (`(name, tasks)` of tasks-done.md), as the archive writes it.
+// The index of `parts` (`(name, tasks)` of tasks-done.md), as the archive writes it.
 fn held(parts: &[(&str, &[&str])]) -> String {
     let names: Vec<&str> = parts.iter().map(|(n, _)| *n).collect();
     let mut tasks = serde_json::Map::new();
@@ -41,7 +41,7 @@ fn held(parts: &[(&str, &[&str])]) -> String {
     serde_json::to_string_pretty(&v).unwrap() + "\n"
 }
 
-/// The index of `parts` (`(name, task)` of tasks-done.md).
+// The index of `parts` (`(name, task)` of tasks-done.md).
 fn index(parts: &[(&str, &str)]) -> String {
     let parts: Vec<(&str, &[&str])> = parts
         .iter()
@@ -50,8 +50,8 @@ fn index(parts: &[(&str, &str)]) -> String {
     held(&parts)
 }
 
-/// The files of an archive holding `parts` (`(name, tasks)`), its note `note`, the boxes of its parts after the first (the base's)
-/// worded `by` a branch.
+// The files of an archive holding `parts` (`(name, tasks)`), its note `note`, the boxes of its parts after the first (the base's)
+// worded `by` a branch.
 fn holding(parts: &[(&str, &[&str])], note: &str, by: &str) -> Vec<(String, String)> {
     let mut files = vec![
         (format!("{AT}/index.json"), held(parts)),
@@ -64,7 +64,7 @@ fn holding(parts: &[(&str, &[&str])], note: &str, by: &str) -> Vec<(String, Stri
     files
 }
 
-/// The files of an archive holding `parts` (`(name, task)`), its note `note`.
+// The files of an archive holding `parts` (`(name, task)`), its note `note`.
 fn archive(parts: &[(&str, &str)], note: &str) -> Vec<(String, String)> {
     let parts: Vec<(&str, &[&str])> = parts
         .iter()
@@ -85,8 +85,8 @@ fn show(root: &Path, tree: &str, rel: &str) -> String {
     git(root, &["show", &format!("{tree}:{AT}/{rel}")])
 }
 
-/// Both sides adding part 2 (the tick's T8 on `develop`'s tip, `staging`'s T9): the commit's part keeps its name, `staging`'s is
-/// renumbered 3, the index holds both and the note is written again from it.
+// Both sides adding part 2 (the tick's T8 on `develop`'s tip, `staging`'s T9): the commit's part keeps its name, `staging`'s is
+// renumbered 3, the index holds both and the note is written again from it.
 #[test]
 fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
     let (_d, root) = tiers("fast-track-archive-index");
@@ -135,7 +135,7 @@ fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
     assert!(note.contains(&row), "{note}");
 }
 
-/// The note alone conflicting (the index changed on one side): the index kept, the note written again from it.
+// The note alone conflicting (the index changed on one side): the index kept, the note written again from it.
 #[test]
 fn a_note_alone_in_conflict_is_written_again_from_the_index() {
     let (_d, root) = tiers("fast-track-archive-note");
@@ -153,7 +153,7 @@ fn a_note_alone_in_conflict_is_written_again_from_the_index() {
     assert!(note.contains("| tasks-done.md | 2 |"), "{note}");
 }
 
-/// The two sides' archives over the base `[one]` merged: the root, the merged tree and the merged index.
+// The two sides' archives over the base `[one]` merged: the root, the merged tree and the merged index.
 fn both(
     tag: &str,
     ours: &[(&str, &[&str])],
@@ -181,7 +181,7 @@ fn both(
     (d, root, tree, index)
 }
 
-/// The names of the tree's parts of tasks-done.md.
+// The names of the tree's parts of tasks-done.md.
 fn parts_in(root: &Path, tree: &str) -> Vec<String> {
     let listed = git(
         root,
@@ -199,8 +199,8 @@ fn parts_in(root: &Path, tree: &str) -> Vec<String> {
         .collect()
 }
 
-/// RED FIRST (477 T372, 465 T05's fold): T8 ticked on both sides into parts of two names - `staging`'s part, holding T8 alone,
-/// removed, the tick's kept. The old code said `index.json (a task archived on both sides: T8)` and merged nothing.
+// RED FIRST (477 T372, 465 T05's fold): T8 ticked on both sides into parts of two names - `staging`'s part, holding T8 alone,
+// removed, the tick's kept. The old code said `index.json (a task archived on both sides: T8)` and merged nothing.
 #[test]
 fn a_task_archived_on_both_sides_keeps_the_tick_s_part_alone() {
     let (_d, root, tree, index) = both(
@@ -217,8 +217,8 @@ fn a_task_archived_on_both_sides_keeps_the_tick_s_part_alone() {
     assert!(note.contains("| tasks-done.md | 2 |"), "{note}");
 }
 
-/// RED FIRST (477 T372, 465 T05): `staging`'s part holds T8, which the tick archived too, and T9: T9 stays in it, renumbered 3,
-/// T8's box cut from it.
+// RED FIRST (477 T372, 465 T05): `staging`'s part holds T8, which the tick archived too, and T9: T9 stays in it, renumbered 3,
+// T8's box cut from it.
 #[test]
 fn a_part_holding_a_twice_archived_task_and_another_keeps_the_other_renumbered() {
     let (_d, root, tree, index) = both(
@@ -250,8 +250,8 @@ fn a_part_holding_a_twice_archived_task_and_another_keeps_the_other_renumbered()
     );
 }
 
-/// 477 T372, 465 T05: the tick archived T8 into a part the base already held (no part added, so `staging`'s keeps its name):
-/// `staging`'s part keeps T9 alone at its own name, T8's box cut from it.
+// 477 T372, 465 T05: the tick archived T8 into a part the base already held (no part added, so `staging`'s keeps its name):
+// `staging`'s part keeps T9 alone at its own name, T8's box cut from it.
 #[test]
 fn a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place() {
     let (_d, root) = tiers("fast-track-archive-fold-in-place");
@@ -292,9 +292,9 @@ fn a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place() {
     );
 }
 
-/// RED FIRST (477 T372, 465 T06's split): both sides add `002-T5-T5.md` (an add/add conflict on the part) and one more part each:
-/// the tick's copy keeps the name, `staging`'s twice-archived copy folds into it, `staging`'s T9 renumbered after the tick's T8.
-/// The old code said `002-T5-T5.md (no rule merges it)`.
+// RED FIRST (477 T372, 465 T06's split): both sides add `002-T5-T5.md` (an add/add conflict on the part) and one more part each:
+// the tick's copy keeps the name, `staging`'s twice-archived copy folds into it, `staging`'s T9 renumbered after the tick's T8.
+// The old code said `002-T5-T5.md (no rule merges it)`.
 #[test]
 fn a_part_of_one_name_both_sides_added_keeps_the_tick_s_copy() {
     let (_d, root, tree, index) = both(
@@ -324,8 +324,8 @@ fn a_part_of_one_name_both_sides_added_keeps_the_tick_s_copy() {
     );
 }
 
-/// RED FIRST (477 T372, 465 T06): a part of one name whose `staging` copy holds T6, which the tick's (T5, T7) does not: the tick's
-/// copy keeps the name, `staging`'s split out as part 3 with T6 alone.
+// RED FIRST (477 T372, 465 T06): a part of one name whose `staging` copy holds T6, which the tick's (T5, T7) does not: the tick's
+// copy keeps the name, `staging`'s split out as part 3 with T6 alone.
 #[test]
 fn a_part_of_one_name_holding_another_task_splits_it_out() {
     let (_d, root, tree, index) = both(
@@ -358,7 +358,7 @@ fn a_part_of_one_name_holding_another_task_splits_it_out() {
     );
 }
 
-/// RED FIRST (477 T372, 465 T06): the part of one name alone in conflict (both indexes and notes alike): the tick's copy kept.
+// RED FIRST (477 T372, 465 T06): the part of one name alone in conflict (both indexes and notes alike): the tick's copy kept.
 #[test]
 fn a_part_of_one_name_alone_in_conflict_keeps_the_tick_s_copy() {
     let (_d, root) = tiers("fast-track-archive-same-alone");
@@ -378,8 +378,8 @@ fn a_part_of_one_name_alone_in_conflict_keeps_the_tick_s_copy() {
     );
 }
 
-/// What the rule leaves is said with its path: a side lacking the index, an index not JSON, a part the merged index does not
-/// name, a part one side removed.
+// What the rule leaves is said with its path: a side lacking the index, an index not JSON, a part the merged index does not
+// name, a part one side removed.
 #[test]
 fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
     let (_d, root) = tiers("fast-track-archive-left");

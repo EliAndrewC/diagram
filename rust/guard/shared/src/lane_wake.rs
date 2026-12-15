@@ -1,16 +1,16 @@
-//! THE LANE'S READ MARK (feature 461 T20, plan D9, data-model.md "The log line"): the `owed` lines of the lane's log
-//! (`l7r-lane/lane.jsonl` of the git common directory) not yet shown to the coordinator, taken ONCE. `l7r-gate lane wait` (`make
-//! lane-wait`, the lane crate's `wake.rs`) and the prompt hook (`clone-sync-hooks`) both read here, so one rule says what is unread:
-//! the lines past `l7r-lane/read-mark`, a byte offset into the log.
-//!
-//! WHICHEVER READER COMES FIRST MOVES THE MARK, the hook too (a decision, the easier route of D9's "prints any unread lane lines, so a
-//! wake-up command killed early loses nothing"): a hook that printed without moving it would have each re-armed wait print at once
-//! what the prompt already showed, a wake FR-005 does not list. So the read, the lines taken and the mark moved run under the mark's
-//! own lock (`read-mark.lock`, by `flock`, let go by `flock -u` before the close - 461 T14's reason: a child another thread forks holds
-//! a copy of the descriptor until its `exec`), and the mark is written whole by a rename. Only complete lines are taken: a writer's
-//! torn last line (no newline yet) is read again once whole. A mark past the log's end (the log replaced) reads from its start.
-//!
-//! It creates nothing where the lane has no log: a clone with no lane prints nothing and is left as it was.
+// THE LANE'S READ MARK (feature 461 T20, plan D9, data-model.md "The log line"): the `owed` lines of the lane's log
+// (`l7r-lane/lane.jsonl` of the git common directory) not yet shown to the coordinator, taken ONCE. `l7r-gate lane wait` (`make
+// lane-wait`, the lane crate's `wake.rs`) and the prompt hook (`clone-sync-hooks`) both read here, so one rule says what is unread:
+// the lines past `l7r-lane/read-mark`, a byte offset into the log.
+//
+// WHICHEVER READER COMES FIRST MOVES THE MARK, the hook too (a decision, the easier route of D9's "prints any unread lane lines, so a
+// wake-up command killed early loses nothing"): a hook that printed without moving it would have each re-armed wait print at once
+// what the prompt already showed, a wake FR-005 does not list. So the read, the lines taken and the mark moved run under the mark's
+// own lock (`read-mark.lock`, by `flock`, let go by `flock -u` before the close - 461 T14's reason: a child another thread forks holds
+// a copy of the descriptor until its `exec`), and the mark is written whole by a rename. Only complete lines are taken: a writer's
+// torn last line (no newline yet) is read again once whole. A mark past the log's end (the log replaced) reads from its start.
+//
+// It creates nothing where the lane has no log: a clone with no lane prints nothing and is left as it was.
 
 use std::path::{Path, PathBuf};
 
@@ -21,41 +21,41 @@ use crate::builder_queue::LOG as POOL_LOG;
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: `waiting_unasked` no longer called here (`lane_log::waiting_over`)
 use crate::tool::{flock, flock_within};
 
-/// The lane's directory, in the git common directory.
+// The lane's directory, in the git common directory.
 pub const DIR: &str = "l7r-lane";
-/// The lane's log, in [`DIR`].
+// The lane's log, in [`DIR`].
 pub const FILE: &str = "lane.jsonl";
-/// The read mark: the byte offset into [`FILE`] up to which every `owed` line was shown.
+// The read mark: the byte offset into [`FILE`] up to which every `owed` line was shown.
 pub const MARK: &str = "read-mark";
-/// The mark's lock, held while a reader reads, takes and moves.
+// The mark's lock, held while a reader reads, takes and moves.
 pub const MARK_LOCK: &str = "read-mark.lock";
-/// GUESS: how long a reader waits for another holding the mark's lock (its read takes milliseconds) before it leaves the lines to
-/// that reader, which is showing them.
+// GUESS: how long a reader waits for another holding the mark's lock (its read takes milliseconds) before it leaves the lines to
+// that reader, which is showing them.
 pub const LOCK_S: f64 = 5.0;
 
-/// The lane's directory under the git common directory `common`.
+// The lane's directory under the git common directory `common`.
 #[must_use]
 pub fn dir(common: &Path) -> PathBuf {
     common.join(DIR)
 }
 
-/// The mark's offset as written; none where it is missing or no number.
+// The mark's offset as written; none where it is missing or no number.
 fn mark_of(dir: &Path) -> Option<u64> {
     std::fs::read_to_string(dir.join(MARK))
         .ok()
         .and_then(|t| t.trim().parse().ok())
 }
 
-/// Whether any byte of the log lies past the mark: asked without the lock, so a reader with nothing to take spawns no `flock`.
+// Whether any byte of the log lies past the mark: asked without the lock, so a reader with nothing to take spawns no `flock`.
 #[must_use]
 pub fn unread(common: &Path) -> bool {
     let d = dir(common);
     std::fs::metadata(d.join(FILE)).is_ok_and(|m| mark_of(&d) != Some(m.len()))
 }
 
-/// The `line` of every `owed` event past the mark, in the log's order, and the mark moved past the last complete line read: each
-/// such line is taken once, by whichever reader comes first. Empty where there is no log, nothing past the mark, or another reader
-/// holds the lock past [`LOCK_S`].
+// The `line` of every `owed` event past the mark, in the log's order, and the mark moved past the last complete line read: each
+// such line is taken once, by whichever reader comes first. Empty where there is no log, nothing past the mark, or another reader
+// holds the lock past [`LOCK_S`].
 #[must_use]
 pub fn take_unread(common: &Path) -> Vec<String> {
     take_unread_split(common)
@@ -65,13 +65,13 @@ pub fn take_unread(common: &Path) -> Vec<String> {
 }
 
 // GUARD_EDIT_OK: feature 468 T129 - adding an operation, the owed line that owes the session nothing and the wait's reading of it
-/// THE FIELD OF AN `owed` LINE THAT OWES THE SESSION NOTHING (468 T129; the GM 2026-12-03, of five wakes in 14 minutes on landed and
-/// fast-forward lines: "That is sooooooo much output and so many turns!"): written `true` on a batch landed, main fast-forwarded and
-/// a heartbeat while the lane's log still moves. `make lane-wait` ends on none of them ([`owes`]); each is kept past the mark and
-/// summed up in one line before the next line that owes an action ([`wake_lines`]). The prompt's reader shows it whole as ever.
+// THE FIELD OF AN `owed` LINE THAT OWES THE SESSION NOTHING (468 T129; the GM 2026-12-03, of five wakes in 14 minutes on landed and
+// fast-forward lines: "That is sooooooo much output and so many turns!"): written `true` on a batch landed, main fast-forwarded and
+// a heartbeat while the lane's log still moves. `make lane-wait` ends on none of them ([`owes`]); each is kept past the mark and
+// summed up in one line before the next line that owes an action ([`wake_lines`]). The prompt's reader shows it whole as ever.
 pub const INFO: &str = "info";
 
-/// [`take_unread`] with each line's [`INFO`] mark beside it.
+// [`take_unread`] with each line's [`INFO`] mark beside it.
 #[must_use]
 pub fn take_unread_split(common: &Path) -> Vec<(String, bool)> {
     if !unread(common) {
@@ -86,16 +86,16 @@ pub fn take_unread_split(common: &Path) -> Vec<(String, bool)> {
     taken
 }
 
-/// Whether any line past the mark owes the session an action: an `owed` line [`take_unread`] would take that is not [`INFO`]. Read
-/// without the lock and the mark not moved, as `wake.rs`'s settle window reads it.
+// Whether any line past the mark owes the session an action: an `owed` line [`take_unread`] would take that is not [`INFO`]. Read
+// without the lock and the mark not moved, as `wake.rs`'s settle window reads it.
 #[must_use]
 pub fn owes(common: &Path) -> bool {
     unread(common)
         && past_mark(&dir(common)).is_some_and(|(b, _)| owed(&b).iter().any(|(_, info)| !info))
 }
 
-/// The lines a wake prints from `taken` ([`take_unread_split`]): the [`INFO`] lines summed up in ONE line ahead (each less its
-/// `lane: `, joined by `; `), then the lines that owe an action, in the log's order.
+// The lines a wake prints from `taken` ([`take_unread_split`]): the [`INFO`] lines summed up in ONE line ahead (each less its
+// `lane: `, joined by `; `), then the lines that owe an action, in the log's order.
 #[must_use]
 pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
     let (info, owe): (Vec<_>, Vec<_>) = taken.into_iter().partition(|(_, i)| *i);
@@ -110,7 +110,7 @@ pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
         .collect()
 }
 
-/// The log's complete lines past the mark and the offset just past them; none where no complete line lies there.
+// The log's complete lines past the mark and the offset just past them; none where no complete line lies there.
 fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
     let bytes = std::fs::read(dir.join(FILE)).ok()?;
     let from = mark_of(dir)
@@ -121,7 +121,7 @@ fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
     Some((bytes[from..from + end].to_vec(), from + end + 1))
 }
 
-/// [`take_unread`] under the lock: the log read from the mark, its complete lines' owed lines, the mark moved past them.
+// [`take_unread`] under the lock: the log read from the mark, its complete lines' owed lines, the mark moved past them.
 fn take(dir: &Path) -> Vec<(String, bool)> {
     let Some((rest, to)) = past_mark(dir) else {
         return Vec::new();
@@ -133,8 +133,8 @@ fn take(dir: &Path) -> Vec<(String, bool)> {
     lines
 }
 
-/// The `line` of each `owed` event among `bytes`' lines, with its [`INFO`] mark; a line that does not parse is skipped, as the log's
-/// reader skips it, and one written `shown` (464 T168: the Stop rule's block showed it) is passed over.
+// The `line` of each `owed` event among `bytes`' lines, with its [`INFO`] mark; a line that does not parse is skipped, as the log's
+// reader skips it, and one written `shown` (464 T168: the Stop rule's block showed it) is passed over.
 fn owed(bytes: &[u8]) -> Vec<(String, bool)> {
     String::from_utf8_lossy(bytes)
         .lines()
@@ -161,26 +161,26 @@ fn owed(bytes: &[u8]) -> Vec<(String, bool)> {
 //   whether the runner lives or not: every hand-in starts the runner there, so one no runner serves is a start that failed, and the
 //   wait this rule keeps armed says that death once (`wake::unserved`, 461 T56).
 
-/// The runner's lock, in [`DIR`] (the lane crate's `runner::LOCK`): held by `flock` while a runner lives.
+// The runner's lock, in [`DIR`] (the lane crate's `runner::LOCK`): held by `flock` while a runner lives.
 pub const RUNNER_LOCK: &str = "lane.lock";
 
-/// Whether a runner holds the lane's lock: the file opened (never made) and the lock asked for at once, let go at once.
+// Whether a runner holds the lane's lock: the file opened (never made) and the lock asked for at once, let go at once.
 #[must_use]
 pub fn runner_lives(common: &Path) -> bool {
     lock_held(common, RUNNER_LOCK)
 }
 
 // GUARD_EDIT_OK: feature 477 T398 - adding an operation: the coordinator watchdog's lock, which the Stop reads as a wake source
-/// The coordinator watchdog's lock, in [`DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
-/// the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
+// The coordinator watchdog's lock, in [`DIR`] (the lane crate's `watchdog`, 477 T398): held by `flock` while a `make watchdog` of
+// the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub const WATCHDOG_LOCK: &str = "watchdog.lock";
 
-/// The correctness tier's runner's lock, in [`DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
+// The correctness tier's runner's lock, in [`DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
 pub const CHECK_LOCK: &str = "check.lock";
 
-/// Whether a runner holds the lock file `name` of [`DIR`] (the lane's [`RUNNER_LOCK`], the correctness tier's [`CHECK_LOCK`]).
+// Whether a runner holds the lock file `name` of [`DIR`] (the lane's [`RUNNER_LOCK`], the correctness tier's [`CHECK_LOCK`]).
 #[must_use]
 pub fn lock_held(common: &Path, name: &str) -> bool {
     std::fs::File::open(dir(common).join(name)).is_ok_and(|f| {
@@ -191,45 +191,45 @@ pub fn lock_held(common: &Path, name: &str) -> bool {
     })
 }
 
-/// WHETHER THE LANE SERVES HAND-INS, ASKED IN ONE PLACE (461 T56, T64; named for what it asks by T130, plan D17 - it was
-/// `origin_base`, and a reader that asks "is it `origin`" would read the third value as phase 1: no runner started, a quiet Stop
-/// rule): whether `base`, the hand-in base as `crate::tiers::hand_in_base` read it, has every hand-in start the runner (T12
-/// Decision 6). `origin` and `staged` do; `clone` (phase 1: the coordinator lands by hand) and a value the reader refuses, whose
-/// hand-in starts nothing, do not. The Stop rule ([`holds`]), `make lane-wait` (the lane crate's `wake.rs`) and the hand-in's
-/// runner start (the binary's `land_or_hand_in`) all ask it, here because the guard reaches no gate crate. The value is the
-/// clone's switch record's, never the environment's: the Stop hook and `make lane-wait` never saw a `HAND_IN_BASE=` given on
-/// `make builder-done`'s command line.
+// WHETHER THE LANE SERVES HAND-INS, ASKED IN ONE PLACE (461 T56, T64; named for what it asks by T130, plan D17 - it was
+// `origin_base`, and a reader that asks "is it `origin`" would read the third value as phase 1: no runner started, a quiet Stop
+// rule): whether `base`, the hand-in base as `crate::tiers::hand_in_base` read it, has every hand-in start the runner (T12
+// Decision 6). `origin` and `staged` do; `clone` (phase 1: the coordinator lands by hand) and a value the reader refuses, whose
+// hand-in starts nothing, do not. The Stop rule ([`holds`]), `make lane-wait` (the lane crate's `wake.rs`) and the hand-in's
+// runner start (the binary's `land_or_hand_in`) all ask it, here because the guard reaches no gate crate. The value is the
+// clone's switch record's, never the environment's: the Stop hook and `make lane-wait` never saw a `HAND_IN_BASE=` given on
+// `make builder-done`'s command line.
 #[must_use]
 pub fn serves_hand_ins(base: &Result<crate::builder_pool::Base, String>) -> bool {
     use crate::builder_pool::Base;
     matches!(base, Ok(Base::Origin | Base::Staged))
 }
 
-/// What the lane under the git common directory `common` holds for its coordinator, said in a few words: its first open batch, else
-/// its first waiting hand-in - in phase 1 only while the runner lives, where the lane serves hand-ins whether it lives or not
-/// ([`holds_at`]); none where it holds neither. The base is the clone's record's (`crate::tiers::hand_in_base`), asked by
-/// [`serves_hand_ins`].
+// What the lane under the git common directory `common` holds for its coordinator, said in a few words: its first open batch, else
+// its first waiting hand-in - in phase 1 only while the runner lives, where the lane serves hand-ins whether it lives or not
+// ([`holds_at`]); none where it holds neither. The base is the clone's record's (`crate::tiers::hand_in_base`), asked by
+// [`serves_hand_ins`].
 #[must_use]
 pub fn holds(common: &Path) -> Option<String> {
     holds_in(&Reading::new(common.to_path_buf()))
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - what the lane holds asked of the Stop's one reading
-/// [`holds`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
+// [`holds`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
 #[must_use]
 pub fn holds_in(r: &Reading) -> Option<String> {
     holds_at_in(r, serves_hand_ins(&crate::tiers::hand_in_base(r.common())))
 }
 
-/// [`holds`] on the base given, `origin` true from phase 2's base. In phase 1 a lane with no log holds nothing; from phase 2's a
-/// hand-in whose runner never started may have left none, so the hand-ins are read all the same.
+// [`holds`] on the base given, `origin` true from phase 2's base. In phase 1 a lane with no log holds nothing; from phase 2's a
+// hand-in whose runner never started may have left none, so the hand-ins are read all the same.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
     holds_at_in(&Reading::new(common.to_path_buf()), origin)
 }
 
-/// [`holds_at`] asked of the reading `r`.
+// [`holds_at`] asked of the reading `r`.
 fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
@@ -254,9 +254,9 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
 }
 
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): `waiting`, its last caller moved onto `Reading` by 470 T143, removed
-/// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`crate::lane_log::waiting_unasked`], the Stop rule's
-/// reading), over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143) and the done refs read here: one
-/// assembly for [`holds_at`] and the hold's rule (`crate::lane_hold::standing`, 461 T152), through [`Reading::waiting`].
+// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`crate::lane_log::waiting_unasked`], the Stop rule's
+// reading), over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143) and the done refs read here: one
+// assembly for [`holds_at`] and the hold's rule (`crate::lane_hold::standing`, 461 T152), through [`Reading::waiting`].
 // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins as the Stop's reading read them once (`Reading::hand_ins`), not read again
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: over the reading's rules' lines and its own batches, formed once a Stop
 fn waiting_over(r: &Reading, all: &[crate::lane_log::HandIn]) -> Vec<crate::lane_log::HandIn> {

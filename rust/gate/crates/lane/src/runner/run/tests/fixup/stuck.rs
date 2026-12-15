@@ -1,13 +1,13 @@
-//! A FIX-UP NOBODY HANDS IN (feature 464 T158; the round arbiter's ruling `ask:lane-43-end`): lane-43's fix-up r80 stopped at its
-//! builder's context cap, its changes reached `origin/main` by the direct route, and the live runner waited on the batch's ref for
-//! about 12 hours, writing nothing. A waiting batch whose every change `origin/main` holds ends itself as superseded - its ref
-//! deleted, its fix-up's pool tree kept held while its builder may be at work there (468 T38) - and a fix-up owed past the ceiling with no commit is said again each ceiling, never
-//! silent.
+// A FIX-UP NOBODY HANDS IN (feature 464 T158; the round arbiter's ruling `ask:lane-43-end`): lane-43's fix-up r80 stopped at its
+// builder's context cap, its changes reached `origin/main` by the direct route, and the live runner waited on the batch's ref for
+// about 12 hours, writing nothing. A waiting batch whose every change `origin/main` holds ends itself as superseded - its ref
+// deleted, its fix-up's pool tree kept held while its builder may be at work there (468 T38) - and a fix-up owed past the ceiling with no commit is said again each ceiling, never
+// silent.
 
 use super::*;
 
-/// The hand-ins `shas` landed on `origin/main` by another route (the coordinator's direct route): merged on the coordinator's tree's `main` and
-/// pushed.
+// The hand-ins `shas` landed on `origin/main` by another route (the coordinator's direct route): merged on the coordinator's tree's `main` and
+// pushed.
 fn land_by_hand(w: &World, shas: &[&str]) {
     for sha in shas {
         git(&w.clone, &["merge", "-q", "--no-edit", sha]);
@@ -16,7 +16,7 @@ fn land_by_hand(w: &World, shas: &[&str]) {
     git(&w.clone, &["fetch", "-q", "origin"]);
 }
 
-/// A line of the pool's log, appended.
+// A line of the pool's log, appended.
 fn pool_line(w: &World, line: &Value) {
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
@@ -24,7 +24,7 @@ fn pool_line(w: &World, line: &Value) {
     std::fs::write(&log, text).unwrap();
 }
 
-/// The fix-up's builder briefed: a pool tree at the batch's ref held for its tasks, and the pool's `brief` line naming the repair.
+// The fix-up's builder briefed: a pool tree at the batch's ref held for its tasks, and the pool's `brief` line naming the repair.
 fn briefed(w: &World, utc: &str) -> PathBuf {
     let tree = w.dir.path().join("fixup-tree");
     let at = tree.to_string_lossy().into_owned();
@@ -161,9 +161,9 @@ fn a_fix_up_owed_past_the_ceiling_with_no_commit_is_said_again_each_ceiling_and_
     );
 }
 
-/// 464 T166 (lane-45's f81): a batch that ejected one change before it asked its fix-up, its remaining change then landed on
-/// `origin/main` by another route, ends as superseded naming the ejection that stands - and, its fix-up never briefed, says so of
-/// its tree.
+// 464 T166 (lane-45's f81): a batch that ejected one change before it asked its fix-up, its remaining change then landed on
+// `origin/main` by another route, ends as superseded naming the ejection that stands - and, its fix-up never briefed, says so of
+// its tree.
 #[test]
 fn a_superseded_batch_names_its_earlier_ejection_and_a_fix_up_never_briefed() {
     let w = gapped(
@@ -192,8 +192,8 @@ fn a_superseded_batch_names_its_earlier_ejection_and_a_fix_up_never_briefed() {
     );
 }
 
-/// 463 T051, the develop branch layout: the superseded batch is read against `origin/main` and its fix-up's
-/// tree kept held, read from the coordinator's tree, a linked worktree, as the resolver names it - the same end as today's.
+// 463 T051, the develop branch layout: the superseded batch is read against `origin/main` and its fix-up's
+// tree kept held, read from the coordinator's tree, a linked worktree, as the resolver names it - the same end as today's.
 #[test]
 fn in_the_new_layout_a_superseded_batch_ends_itself_and_keeps_its_fix_up_s_tree_held_from_the_coordinator_s_tree(
 ) {
@@ -217,8 +217,8 @@ fn in_the_new_layout_a_superseded_batch_ends_itself_and_keeps_its_fix_up_s_tree_
     assert!(held.iter().any(builder_pool::Tree::coordinator), "{held:?}");
 }
 
-/// 468 T38: a fix-up whose tree the pool no longer holds for it (its builder released it, or the tree was taken again) is said so
-/// at the end, and the pool is left as it stands.
+// 468 T38: a fix-up whose tree the pool no longer holds for it (its builder released it, or the tree was taken again) is said so
+// at the end, and the pool is left as it stands.
 #[test]
 fn a_superseded_batch_whose_fix_up_s_tree_is_no_longer_held_for_it_says_so() {
     let w = gapped("lane-fixup-superseded-released", BOTH);
@@ -236,9 +236,9 @@ fn a_superseded_batch_whose_fix_up_s_tree_is_no_longer_held_for_it_says_so() {
     assert!(said.contains(&format!("its fix-up's tree: {} is no longer held for 461 T01,T02 (its builder handed in or released it) - nothing to free", tree.display())), "{said}");
 }
 
-/// A superseded batch whose fix-up r1 ended `parked`, then the next batch red: `(w, three, the folded line, lane-2's owed line)`.
-/// `review` names a tier review's finding r1's entry also owed (no later gate shows one again, 468 T84); `only`, r1's entry owes it
-/// alone, no red a gate measures.
+// A superseded batch whose fix-up r1 ended `parked`, then the next batch red: `(w, three, the folded line, lane-2's owed line)`.
+// `review` names a tier review's finding r1's entry also owed (no later gate shows one again, 468 T84); `only`, r1's entry owes it
+// alone, no red a gate measures.
 fn folded_world(
     tag: &str,
     kept: bool,
@@ -302,8 +302,8 @@ fn folded_world(
     (w, sha, folded[0].clone(), line)
 }
 
-/// 468 T58 (lane-79's r126, kept 13 s before lane-80 asked r127 for the same reds, 2026-12-02): the next fix-up the lane asks takes
-/// a superseded batch's fix-up's reds, and its kept commit is parked off the done refs - the new builder's head start, no carry.
+// 468 T58 (lane-79's r126, kept 13 s before lane-80 asked r127 for the same reds, 2026-12-02): the next fix-up the lane asks takes
+// a superseded batch's fix-up's reds, and its kept commit is parked off the done refs - the new builder's head start, no carry.
 #[test]
 fn the_next_fix_up_takes_a_superseded_one_s_reds_and_parks_its_kept_commit_as_the_head_start() {
     let (w, sha, folded, line) = folded_world("lane-fixup-folded-kept", true, false, None, false);
@@ -331,8 +331,8 @@ fn the_next_fix_up_takes_a_superseded_one_s_reds_and_parks_its_kept_commit_as_th
     assert!(line.contains("KIND=fixup REPAIR=r2;"), "{line}");
 }
 
-/// 468 T58: a superseded fix-up nobody has handed in yet is folded too, its builder told to stop; one handed in and carried already
-/// is named so.
+// 468 T58: a superseded fix-up nobody has handed in yet is folded too, its builder told to stop; one handed in and carried already
+// is named so.
 #[test]
 fn a_superseded_fix_up_still_building_is_folded_and_its_builder_told_to_stop() {
     let (_w, sha, folded, line) =
@@ -356,10 +356,10 @@ fn a_superseded_fix_up_still_building_is_folded_and_its_builder_told_to_stop() {
     assert!(git(&w.clone, &["for-each-ref", "refs/l7r/fixup-ended/"]).is_empty());
 }
 
-/// 468 T84 (lane-73's r113, 2026-12-01: its base lacked lane-72's r112, 6edb180b7a, which had covered `pages/src/runner.rs`, and
-/// 467 T46 was filed for those lines): a superseded fix-up's reds a gate measures are re-measured at develop's tip by the next
-/// batch's own gate, never carried from the superseded batch's base - `a.txt` and `b.txt`, mended on main, no longer red there, are
-/// not folded - while a tier review's finding, which no later gate shows again, is.
+// 468 T84 (lane-73's r113, 2026-12-01: its base lacked lane-72's r112, 6edb180b7a, which had covered `pages/src/runner.rs`, and
+// 467 T46 was filed for those lines): a superseded fix-up's reds a gate measures are re-measured at develop's tip by the next
+// batch's own gate, never carried from the superseded batch's base - `a.txt` and `b.txt`, mended on main, no longer red there, are
+// not folded - while a tier review's finding, which no later gate shows again, is.
 #[test]
 fn a_superseded_fix_up_s_measured_reds_are_left_to_the_next_gate_and_only_its_review_findings_folded(
 ) {
@@ -383,7 +383,7 @@ fn a_superseded_fix_up_s_measured_reds_are_left_to_the_next_gate_and_only_its_re
     assert!(line.contains("REPAIR=r2; fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its commit "), "{line}");
 }
 
-/// 468 T84: a superseded fix-up that owed only a tier review's finding leaves nothing to the next gate, and its words say none left.
+// 468 T84: a superseded fix-up that owed only a tier review's finding leaves nothing to the next gate, and its words say none left.
 #[test]
 fn a_superseded_fix_up_owing_only_a_review_finding_folds_it_and_leaves_nothing_to_the_gate() {
     let (_w, _, folded, line) = folded_world(

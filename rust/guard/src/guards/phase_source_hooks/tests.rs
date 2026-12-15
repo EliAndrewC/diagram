@@ -1,4 +1,4 @@
-//! The decider over a real checkout (`tests/hooks/test-phase-source-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a real checkout (`tests/hooks/test-phase-source-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::{json, Value};
 
@@ -9,7 +9,7 @@ use crate::shared::tool::ask;
 
 const OLD: &str = "l7r/diagram/old/stage.py";
 
-/// A checkout holding phase task T9's old module, its box open.
+// A checkout holding phase task T9's old module, its box open.
 fn world(tag: &str, allow: &Value) -> crate::shared::tempdir::Held<String> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
@@ -176,13 +176,13 @@ fn nothing_held_or_nowhere_to_look_passes() {
     let _host_answer = decide(&e, &s);
 }
 
-/// The state's `derivation` set to `path` (`make task-start` records it from the block's `derivation:` line, T204).
+// The state's `derivation` set to `path` (`make task-start` records it from the block's `derivation:` line, T204).
 fn with_derivation(at: &str, path: &str) {
     let state = json!({"feature": "444-x", "task": "T9", "phase": "water", "derivation": path, "files": [OLD], "allow": []});
     std::fs::write(format!("{at}/.git/phase-sources.json"), state.to_string()).unwrap();
 }
 
-/// The compliant form a search refusal names (the text after `Search without them:`, up to the line's end).
+// The compliant form a search refusal names (the text after `Search without them:`, up to the line's end).
 fn fix_of(got: &[Answer]) -> String {
     let [Answer::Refuse(text)] = got else {
         return String::new();
@@ -566,7 +566,7 @@ fn a_reader_fed_by_any_producer_or_a_glob_is_a_read() {
     }
 }
 
-/// A checkout holding the parked crate (`homesteads`, `track`), the phases' `lib.rs`, and a transcript where the GM resumed one.
+// A checkout holding the parked crate (`homesteads`, `track`), the phases' `lib.rs`, and a transcript where the GM resumed one.
 fn parked_world(tag: &str) -> crate::shared::tempdir::Held<(String, String)> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-parked-{tag}"));
@@ -786,7 +786,7 @@ fn the_gm_s_words_resume_a_stage_and_are_recorded() {
     assert!(refused(&track, "`track`"));
 }
 
-/// 451 T453: a reader is read by its name however it is spelled - by its path, past a `\` or a wrapper - as its bare name is.
+// 451 T453: a reader is read by its name however it is spelled - by its path, past a `\` or a wrapper - as its bare name is.
 #[test]
 fn a_reader_is_read_however_it_is_spelled() {
     let at = world("spelled", &json!([]));

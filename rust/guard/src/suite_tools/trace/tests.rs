@@ -1,4 +1,4 @@
-//! What a suite read, kept and judged by content, over fixture repositories (the recorder itself is `tests/tooling/test_file_log.py`'s).
+// What a suite read, kept and judged by content, over fixture repositories (the recorder itself is `tests/tooling/test_file_log.py`'s).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -39,8 +39,8 @@ fn at(guard: &str, key: &str) -> (String, String) {
     (guard.to_owned(), key.to_owned())
 }
 
-/// Feature 451 T304: two trees of different content, run in turn, each keep their trace - the suite is fresh in each at its own key,
-/// whichever ran last; the oldest trace past the bound goes, and the one trace a suite before T304 goes at the next stamp.
+// Feature 451 T304: two trees of different content, run in turn, each keep their trace - the suite is fresh in each at its own key,
+// whichever ran last; the oldest trace past the bound goes, and the one trace a suite before T304 goes at the next stamp.
 #[test]
 fn trees_of_different_content_keep_each_others_traces() {
     let (base, root, gitdir) = world("two-trees");

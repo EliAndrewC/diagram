@@ -1,9 +1,9 @@
-//! A TICKLESS LANDING (461 T262): a lane batch whose every hand-in completes nothing (each task on a `Leaves open:` line) lands its
-//! work with `T=` empty under `L7R_LANE_BATCH` - gated and pushed, nothing ticked. Elsewhere an empty `T=` is the usage refusal.
+// A TICKLESS LANDING (461 T262): a lane batch whose every hand-in completes nothing (each task on a `Leaves open:` line) lands its
+// work with `T=` empty under `L7R_LANE_BATCH` - gated and pushed, nothing ticked. Elsewhere an empty `T=` is the usage refusal.
 
 use super::*;
 
-/// The landing of no task: gated and pushed, no tick commit made, and it says it ticked nothing.
+// The landing of no task: gated and pushed, no tick commit made, and it says it ticked nothing.
 #[test]
 fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     let fx = fx("land-tickless");
@@ -22,8 +22,8 @@ fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     assert!(fx.log().contains("sync-with-main.sh done"));
 }
 
-/// `main` takes an empty `T=` only under `L7R_LANE_BATCH` and only in the lane's tree, never by `LAND_HERE_OK`: there it reaches
-/// the landing (whose first pass raises on the unreadable tasks.md), elsewhere a refusal (2).
+// `main` takes an empty `T=` only under `L7R_LANE_BATCH` and only in the lane's tree, never by `LAND_HERE_OK`: there it reaches
+// the landing (whose first pass raises on the unreadable tasks.md), elsewhere a refusal (2).
 #[test]
 fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     let fx = fx("land-tickless-main");

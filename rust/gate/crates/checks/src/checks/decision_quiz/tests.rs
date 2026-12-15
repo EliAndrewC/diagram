@@ -1,5 +1,5 @@
-//! The decision quiz from its writer's bundle to its recorded run on a scratch repository (483 T16; spec US7 scenario 6, FR-028,
-//! SC-017; plan D14).
+// The decision quiz from its writer's bundle to its recorded run on a scratch repository (483 T16; spec US7 scenario 6, FR-028,
+// SC-017; plan D14).
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ mod rerun;
 mod scenario;
 mod trace;
 
-/// Two questions, their key's first answer a string no reader's bundle may hold.
+// Two questions, their key's first answer a string no reader's bundle may hold.
 const QUESTIONS: &str = "# SOME_RULE: the decision quiz
 
 sources:
@@ -37,7 +37,7 @@ source: 461 T148's task line
 
 const HISTORY: &str = "- 2026-12-01: HISTORY-SAYS-SO.\n";
 
-/// An old-layout ident with its history, a run of its measure and a task line naming it.
+// An old-layout ident with its history, a run of its measure and a task line naming it.
 fn ident(root: &Path, name: &str) {
     put(
         root,
@@ -95,7 +95,7 @@ fn at<'a>(
     }
 }
 
-/// Every file under `dir`, its path and text.
+// Every file under `dir`, its path and text.
 fn texts(dir: &Path) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for entry in std::fs::read_dir(dir).unwrap().flatten() {
@@ -112,7 +112,7 @@ fn texts(dir: &Path) -> Vec<(String, String)> {
     out
 }
 
-/// A finished agent's transcript: one call of known usage.
+// A finished agent's transcript: one call of known usage.
 fn transcript(out: &Path, id: &str) {
     let line = |t: &str| {
         format!("{{\"timestamp\": \"2026-12-11T10:00:{t}Z\", \"requestId\": \"r1\", \"message\": {{\"role\": \"assistant\", \"usage\": {{\"input_tokens\": 10, \"cache_read_input_tokens\": 100, \"cache_creation_input_tokens\": 5, \"output_tokens\": 7}}}}}}\n")
@@ -124,7 +124,7 @@ fn transcript(out: &Path, id: &str) {
     );
 }
 
-/// A reader's answers to QUESTIONS' two, written in its bundle.
+// A reader's answers to QUESTIONS' two, written in its bundle.
 fn answers_for(out: &Path, reader: &str) {
     put(
         out,
@@ -238,7 +238,7 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
     assert!(!stale.exists());
 }
 
-/// Steps (3) and (4) of the flow above: the readers' answers, then the grades, taken in.
+// Steps (3) and (4) of the flow above: the readers' answers, then the grades, taken in.
 fn answers_then_grades(root: &Path, out: &Path, first: &str) {
     // (3) a reader still owed is named again, its bundle written again where it went
     std::fs::remove_file(out.join("no-history/bundle.md")).unwrap();
@@ -291,7 +291,7 @@ fn answers_then_grades(root: &Path, out: &Path, first: &str) {
     assert!(said.contains("grades.md taken in") && said.contains("AGENTS=\"writer=<agent id> reader=<agent id> no-history=<agent id> grader=<agent id>\""), "{said}");
 }
 
-/// Step (5) of the flow above: the run recorded, each agent's tokens and the scores.
+// Step (5) of the flow above: the run recorded, each agent's tokens and the scores.
 fn recorded(root: &Path, out: &Path, first: &str, run: &Path) {
     // (5) recorded: each agent's tokens and the scores
     let wrong = step(&at(root, "SOME_RULE", out, first, Some("reader"))).unwrap_err();
@@ -556,7 +556,7 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
     assert!(lost.code == 1 && lost.stderr.contains("is in no git repository"));
 }
 
-/// A file whose directory cannot be made is refused with its path (lane-411's r458: the error was reached by no test).
+// A file whose directory cannot be made is refused with its path (lane-411's r458: the error was reached by no test).
 #[test]
 fn a_file_that_cannot_be_written_is_named() {
     let root = repo("hq-write");
@@ -565,8 +565,8 @@ fn a_file_that_cannot_be_written_is_named() {
     assert!(said.contains("plain/under.md cannot be written"), "{said}");
 }
 
-/// A run whose `run.json` names no blind reader (a hand-edited readers list) is summed with no bar line: the bar is the blind
-/// reader's answers alone.
+// A run whose `run.json` names no blind reader (a hand-edited readers list) is summed with no bar line: the bar is the blind
+// reader's answers alone.
 #[test]
 fn a_run_without_the_blind_reader_states_no_bar() {
     let questions = [super::form::Question {

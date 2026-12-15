@@ -1,17 +1,17 @@
-//! PROCESS: `SPEC_LINTED_BEFORE_REVIEW`
-//!
-//! The things a review round kept finding in a spec that a script can find for nothing (feature 236; feature 449 T066, from
-//! `spec-lint.py`). Twenty `spec-fidelity` rounds over two features cost 91 minutes (observed 2026-09-12, method: the review ledger),
-//! and at least eight of their findings were mechanical.
-//!
-//! Check 1 is a measured figure with no pointer to the research; check 2 a withdrawn figure still standing anywhere in the tree (the reach is the
-//! tree, feature 236's amendment: *"You should do the tree wide scan instead of leaving this half done"*); check 3 an orphaned
-//! requirement; check 4 a stale task list; check 5 a measured figure not derived from its record (`spec_figures`); check 6 a feature
-//! numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines; check 8 an
-//! archive index entry with no file (477 T381); check 9 a task's plan section standing twice across the plan's
-//! files (477 T479).
-//!
-//! Checks 1, 3, 4 and 7 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
+// PROCESS: `SPEC_LINTED_BEFORE_REVIEW`
+//
+// The things a review round kept finding in a spec that a script can find for nothing (feature 236; feature 449 T066, from
+// `spec-lint.py`). Twenty `spec-fidelity` rounds over two features cost 91 minutes (observed 2026-09-12, method: the review ledger),
+// and at least eight of their findings were mechanical.
+//
+// Check 1 is a measured figure with no pointer to the research; check 2 a withdrawn figure still standing anywhere in the tree (the reach is the
+// tree, feature 236's amendment: *"You should do the tree wide scan instead of leaving this half done"*); check 3 an orphaned
+// requirement; check 4 a stale task list; check 5 a measured figure not derived from its record (`spec_figures`); check 6 a feature
+// numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines; check 8 an
+// archive index entry with no file (477 T381); check 9 a task's plan section standing twice across the plan's
+// files (477 T479).
+//
+// Checks 1, 3, 4 and 7 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -28,7 +28,7 @@ use serde_json::Value;
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
 use super::{git_text, py_lines, py_repr, scratch, Outcome};
 
-/// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 pub(super) const USAGE_LOG_TOOL: &str = "spec-lint";
 const CHECK6_MARK: &str = "the GM's approval line";
 const BINARY_SUFFIXES: [&str; 15] = [
@@ -64,12 +64,12 @@ static CRITERION: LazyLock<Regex> =
 static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"\b\d{3}(?:'s)?\s+$"));
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?"));
 
-/// A file's text through the shared reader (462 T564), so a lint held by its caller reads each file once with the caller's crates.
+// A file's text through the shared reader (462 T564), so a lint held by its caller reads each file once with the caller's crates.
 fn read(path: &Path) -> String {
     l7r_shared::held::text(path)
 }
 
-/// This thread's reads through the shared reader, by path, since the last call; the count is cleared.
+// This thread's reads through the shared reader, by path, since the last call; the count is cleared.
 #[cfg(test)]
 fn reads() -> BTreeMap<PathBuf, usize> {
     l7r_shared::held::reads().into_iter().collect()
@@ -87,7 +87,7 @@ fn def_id(c: &Captures<'_>) -> String {
     format!("{}-{}", &c[1], &c[2])
 }
 
-/// Each heading's name (a sub-heading carries its parent's in front, so a section reaches its subtree), its line, and its body.
+// Each heading's name (a sub-heading carries its parent's in front, so a section reaches its subtree), its line, and its body.
 fn sections(text: &str) -> Vec<(String, usize, &str)> {
     let marks: Vec<Captures<'_>> = HEADING.captures_iter(text).map_while(Result::ok).collect();
     let mut top = String::new();
@@ -117,7 +117,7 @@ fn sections(text: &str) -> Vec<(String, usize, &str)> {
     out
 }
 
-/// Check 1: a measured figure whose method the reader cannot reach; `text` is the spec's.
+// Check 1: a measured figure whose method the reader cannot reach; `text` is the spec's.
 fn check_figures(spec: &Path, text: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for (name, start, body) in sections(text) {
@@ -138,7 +138,7 @@ fn check_figures(spec: &Path, text: &str) -> Vec<String> {
     bad
 }
 
-/// The ranges of the sections that exist to narrate a reversal, each to the next heading of its level or above.
+// The ranges of the sections that exist to narrate a reversal, each to the next heading of its level or above.
 fn exempt_spans(text: &str) -> Vec<(usize, usize)> {
     let marks: Vec<Captures<'_>> = HEADING.captures_iter(text).map_while(Result::ok).collect();
     let mut spans = Vec::new();
@@ -172,7 +172,7 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Every text file a withdrawn figure could be standing in: what git tracks or would keep, or, off a git tree, a walk.
+// Every text file a withdrawn figure could be standing in: what git tracks or would keep, or, off a git tree, a walk.
 fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
     let listed = git_text(
         tree_root,
@@ -199,12 +199,12 @@ fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
     paths
 }
 
-/// What a marker's own text must be: twelve characters and a letter, so a bare number can never be banned.
+// What a marker's own text must be: twelve characters and a letter, so a bare number can never be banned.
 fn marker_text(raw: &str) -> &str {
     raw.trim().trim_matches(['`', '"', '\''])
 }
 
-/// Check 2: text this feature withdrew, still standing anywhere in the tree. One read per file, every marker asked of it.
+// Check 2: text this feature withdrew, still standing anywhere in the tree. One read per file, every marker asked of it.
 fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     let research = spec_dir.join("research.md");
     if !research.is_file() {
@@ -252,7 +252,7 @@ fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     bad
 }
 
-/// Check 3: a requirement no criterion covers, or a criterion covering nothing; `text` is the spec's.
+// Check 3: a requirement no criterion covers, or a criterion covering nothing; `text` is the spec's.
 fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
     let frs: BTreeSet<String> = DEF
         .captures_iter(text)
@@ -311,7 +311,7 @@ fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
     bad
 }
 
-/// The first offset of each id a spec declares.
+// The first offset of each id a spec declares.
 trait RevFirst {
     fn rev_first(self) -> BTreeMap<String, usize>;
 }
@@ -327,7 +327,7 @@ impl<'t, I: Iterator<Item = Captures<'t>>> RevFirst for I {
     }
 }
 
-/// The sixteen characters before `at`.
+// The sixteen characters before `at`.
 fn before(body: &str, at: usize) -> &str {
     let from = body[..at]
         .char_indices()
@@ -337,7 +337,7 @@ fn before(body: &str, at: usize) -> &str {
     &body[from..at]
 }
 
-/// The ids a spec's text defines, for [`check_stale_tasks`].
+// The ids a spec's text defines, for [`check_stale_tasks`].
 fn defined(spec_text: &str) -> BTreeSet<String> {
     DEF.captures_iter(spec_text)
         .map_while(Result::ok)
@@ -345,8 +345,8 @@ fn defined(spec_text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// Check 4: a task list citing an id the spec does not have; another feature's requirement, named by its feature, is not this spec's.
-/// `have` is what the spec defines ([`defined`]), `body` the text of the task file `tasks`.
+// Check 4: a task list citing an id the spec does not have; another feature's requirement, named by its feature, is not this spec's.
+// `have` is what the spec defines ([`defined`]), `body` the text of the task file `tasks`.
 fn check_stale_tasks(
     spec: &Path,
     have: &BTreeSet<String>,
@@ -372,15 +372,15 @@ fn check_stale_tasks(
     bad
 }
 
-/// Check 7's fix for a second task under a taken id.
+// Check 7's fix for a second task under a taken id.
 const FILE_ANOTHER: &str =
     "-file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
-/// Check 7's fix for one box laid twice, its words the same (477 T183): the source is a carry, which a new task would not mend.
+// Check 7's fix for one box laid twice, its words the same (477 T183): the source is a carry, which a new task would not mend.
 const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it again, not a second filing - remove the later copy with the lines under it, and mend the carry that laid it";
 
-/// Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
-/// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Ids of two widths are one id
-/// (474 T23: 463 held both `T076` and `T76`), the first line's id named where it is written otherwise. Each file comes with its text.
+// Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
+// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Ids of two widths are one id
+// (474 T23: 463 held both `T076` and `T76`), the first line's id named where it is written otherwise. Each file comes with its text.
 fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     let mut seen: BTreeMap<String, (String, String, String)> = BTreeMap::new();
     let mut bad = Vec::new();
@@ -426,13 +426,13 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     bad
 }
 
-/// Check 8's fix for an archive index entry with no file (477 T381).
+// Check 8's fix for an archive index entry with no file (477 T381).
 const NO_PART: &str = "- a merge kept a part one side had renamed or removed (477 T381) - remove the name from the index's `parts` and from every task's list (a task left with none goes too), and its row's count in archive/INDEX.md";
 
-/// Check 8 (477 T381): every part a feature's archive index names - among a record's parts or a task's - stands as a file under
-/// `archive/`. WHY: on 2026-12-10 merges 1c5a609aa4 and b7f5055353 kept four entries of 477's index (`plan-done/097-T343-T343.md`
-/// among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
-/// repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
+// Check 8 (477 T381): every part a feature's archive index names - among a record's parts or a task's - stands as a file under
+// `archive/`. WHY: on 2026-12-10 merges 1c5a609aa4 and b7f5055353 kept four entries of 477's index (`plan-done/097-T343-T343.md`
+// among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
+// repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
     let at = spec_dir.join(l7r_shared::speckit::archive::INDEX);
     let text = read(&at);
@@ -475,7 +475,7 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Check 6: a feature numbered 377 or above carries a well-formed approval line.
+// Check 6: a feature numbered 377 or above carries a well-formed approval line.
 fn check_approval(spec_dir: &Path) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
@@ -500,13 +500,13 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
     vec![format!("{}:1: {CHECK6_MARK} {why} - a feature is filed only with the GM's approval; ask the GM, then add, verbatim: {APPROVAL_FORM}", spec.display())]
 }
 
-/// Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans. Each file of the feature its own checks
-/// ask is read once, here, and its text handed to every check (462 T547: `make decide F=451` read spec.md 15 times a lint, once more
-/// for each task file, and each of the 10 tasks-done parts twice; `make task-add`'s quick ran the lint four times; observed
-/// 2026-11-28, an `LD_PRELOAD` read counter on a copy). The lint is HELD (`l7r_shared::held`, 462 T564): spec.md, read by the
-/// figures', the measured figures' and the approval's checks, and research.md, by the withdrawn text's and the measured figures', are
-/// read once, and a caller holding its own call (`make decide`, `make plan-delta`) shares the reads with the plan crate; the lint
-/// writes nothing it reads.
+// Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans. Each file of the feature its own checks
+// ask is read once, here, and its text handed to every check (462 T547: `make decide F=451` read spec.md 15 times a lint, once more
+// for each task file, and each of the 10 tasks-done parts twice; `make task-add`'s quick ran the lint four times; observed
+// 2026-11-28, an `LD_PRELOAD` read counter on a copy). The lint is HELD (`l7r_shared::held`, 462 T564): spec.md, read by the
+// figures', the measured figures' and the approval's checks, and research.md, by the withdrawn text's and the measured figures', are
+// read once, and a caller holding its own call (`make decide`, `make plan-delta`) shares the reads with the plan crate; the lint
+// writes nothing it reads.
 fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     l7r_shared::held::held(|| lint_held(spec_dir, tree_root))
 }
@@ -557,12 +557,12 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     bad
 }
 
-/// A finding without its locations, so a line that only moved is not a new finding.
+// A finding without its locations, so a line that only moved is not a new finding.
 fn bare(finding: &str) -> String {
     LOCATION.replace_all(finding, "").trim().to_owned()
 }
 
-/// The findings in `now` that `before` does not account for, as a multiset.
+// The findings in `now` that `before` does not account for, as a multiset.
 fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
     let mut left: BTreeMap<String, usize> = BTreeMap::new();
     for finding in before {
@@ -578,8 +578,8 @@ fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// The findings on a spec directory as it stood at `base`, or None when it did not exist there (feature 301 FR-027: a push that only
-/// changes a landed spec is judged on what it introduces, not on rules added after that spec landed).
+// The findings on a spec directory as it stood at `base`, or None when it did not exist there (feature 301 FR-027: a push that only
+// changes a landed spec is judged on what it introduces, not on rules added after that spec landed).
 fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     let top = std::fs::canonicalize(root).unwrap_or_default();
     let full = std::fs::canonicalize(spec_dir).unwrap_or_else(|_| spec_dir.to_owned());
@@ -608,8 +608,8 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     Some(found)
 }
 
-/// Every file under `specs/` the delta against the merge base touches, untracked ones too, relative to the tree's top; at a hand-in,
-/// the delta against the base it names (`l7r_gate_core::delta_base`, 461 T37).
+// Every file under `specs/` the delta against the merge base touches, untracked ones too, relative to the tree's top; at a hand-in,
+// the delta against the base it names (`l7r_gate_core::delta_base`, 461 T37).
 fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     let top = std::fs::canonicalize(root).unwrap_or_default();
     let base = l7r_gate_core::delta_base::named(&top)
@@ -629,7 +629,7 @@ fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     (top, files)
 }
 
-/// The `specs/NNN-*/` directories `files` lie in, each once.
+// The `specs/NNN-*/` directories `files` lie in, each once.
 fn dirs_of(top: &Path, files: &[String]) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     for name in files {
@@ -644,21 +644,21 @@ fn dirs_of(top: &Path, files: &[String]) -> Vec<PathBuf> {
     out
 }
 
-/// Every `specs/NNN-*/` the delta touches ([`touched_spec_files`]).
+// Every `specs/NNN-*/` the delta touches ([`touched_spec_files`]).
 fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
     let (top, files) = touched_spec_files(root);
     dirs_of(&top, &files)
 }
 
-/// `--touched ROOT` (462 T629, a builder's checks and its hand-in onto `staging`): EVERY finding in each spec file the delta touches,
-/// not only those the delta introduced. WHY: a builder's tree starts at `develop` or `staging`, which may already hold another
-/// builder's red in the same file - 358 T03's tree ran `--delta` clean while its research.md held 11 unlabeled figures that the lane's
-/// push-checks, judging against `origin/main`, then refused (observed 2026-12-01, method: the full lint and the push-check's output
-/// in that tree). A file the hand-in touches is the hand-in's to leave clean; a file it does not touch is not. What MAIN already holds
-/// in a touched file is subtracted - read at `git merge-base HEAD origin/main`, the push-checks' own base (Makefile `--delta .`), never
-/// the hand-in's named base, which is the develop or staging this check exists to see past - so a builder is refused exactly what the
-/// push-checks would refuse, and not for main's own figures (the tier review's f100, lane-64: main held 3,767 findings, 3 in
-/// 461's spec.md).
+// `--touched ROOT` (462 T629, a builder's checks and its hand-in onto `staging`): EVERY finding in each spec file the delta touches,
+// not only those the delta introduced. WHY: a builder's tree starts at `develop` or `staging`, which may already hold another
+// builder's red in the same file - 358 T03's tree ran `--delta` clean while its research.md held 11 unlabeled figures that the lane's
+// push-checks, judging against `origin/main`, then refused (observed 2026-12-01, method: the full lint and the push-check's output
+// in that tree). A file the hand-in touches is the hand-in's to leave clean; a file it does not touch is not. What MAIN already holds
+// in a touched file is subtracted - read at `git merge-base HEAD origin/main`, the push-checks' own base (Makefile `--delta .`), never
+// the hand-in's named base, which is the develop or staging this check exists to see past - so a builder is refused exactly what the
+// push-checks would refuse, and not for main's own figures (the tier review's f100, lane-64: main held 3,767 findings, 3 in
+// 461's spec.md).
 fn touched(root: &Path) -> Vec<String> {
     let (top, files) = touched_spec_files(root);
     let names_touched = |finding: &String| {
@@ -694,7 +694,7 @@ const TITLED: &str = "**FR-001 A thing.** With a title in the bold span.";
 const FR1: &str = "**FR-001** A thing.";
 const TASK: &str = "- [ ] T01 do the thing (FR-001)\n";
 
-/// (the text replaced in GOOD, what replaces it, research.md's text, tasks.md's text, what the first finding must hold, or "" for none).
+// (the text replaced in GOOD, what replaces it, research.md's text, tasks.md's text, what the first finding must hold, or "" for none).
 type Row = (
     &'static str,
     &'static str,
@@ -756,7 +756,7 @@ fn checks_one_to_four(dir: &Path) -> Vec<String> {
         .collect()
 }
 
-/// The rows whose verdict is not what they say.
+// The rows whose verdict is not what they say.
 fn wrong_rows(rows: &[Row]) -> Vec<usize> {
     let root = scratch("spec-lint");
     let dir = root.join("specs/999-a-feature");
@@ -805,7 +805,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// `l7r-gate check spec-lint --delta ROOT [DIR...] | --touched ROOT | DIR... | --selftest | --figure-pattern`.
+// `l7r-gate check spec-lint --delta ROOT [DIR...] | --touched ROOT | DIR... | --selftest | --figure-pattern`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let has = |flag: &str| args.iter().any(|a| a == flag);
     if has("--selftest") {
@@ -858,7 +858,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     said(&bad)
 }
 
-/// The findings as the lint says them: nothing and exit 0 where there are none.
+// The findings as the lint says them: nothing and exit 0 where there are none.
 fn said(bad: &[String]) -> Outcome {
     if bad.is_empty() {
         return Outcome::out(String::new());

@@ -1,5 +1,5 @@
-//! `land --merge-archive` (464 T133) on 464 T133's case stopped by git's own merge, as a pull of main stops: finished and committed;
-//! a second conflict left; no merge stopped refused.
+// `land --merge-archive` (464 T133) on 464 T133's case stopped by git's own merge, as a pull of main stops: finished and committed;
+// a second conflict left; no merge stopped refused.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -11,7 +11,7 @@ use super::cli;
 
 const FEATURE: &str = "specs/461-x";
 
-/// Each task in `ticks` folded into its own part on the branch checked out, with `files` beside them, committed.
+// Each task in `ticks` folded into its own part on the branch checked out, with `files` beside them, committed.
 fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
     let d = root.join(FEATURE);
     for t in ticks {
@@ -29,7 +29,7 @@ fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
     git(root, &["commit", "-qm", "a tick"]);
 }
 
-/// Main's ticks of T240 and T193 and the branch `ours`'s tick of T92 (with `ours_files`), `ours` checked out and main's merge stopped.
+// Main's ticks of T240 and T193 and the branch `ours`'s tick of T92 (with `ours_files`), `ours` checked out and main's merge stopped.
 fn stopped(
     tag: &str,
     ours_files: &[(&str, &str)],
@@ -106,8 +106,8 @@ fn a_merge_stopped_on_another_file_too_is_left_with_that_file_named() {
     );
 }
 
-/// The merge's own commit refused (a pre-commit hook fails): not finished, the hook's words named; and `land --merge-archive`
-/// reaches the same finish from the binary's door.
+// The merge's own commit refused (a pre-commit hook fails): not finished, the hook's words named; and `land --merge-archive`
+// reaches the same finish from the binary's door.
 #[test]
 fn a_merge_whose_commit_fails_is_refused_with_the_commit_named() {
     let (_dir, root) = stopped("merge-archive-hook", &[]);
@@ -133,8 +133,8 @@ fn a_merge_whose_commit_fails_is_refused_with_the_commit_named() {
         .contains("the merge's commit failed: no commit here"));
 }
 
-/// 465 T13's case through the door the pulls, land-tooling's merge of main and the lane run: a feature with no archive yet, the
-/// stopped side's tick of T09 and main's of T04 in both flat done files - the merge finished and committed, main's entries first.
+// 465 T13's case through the door the pulls, land-tooling's merge of main and the lane run: a feature with no archive yet, the
+// stopped side's tick of T09 and main's of T04 in both flat done files - the merge finished and committed, main's entries first.
 #[test]
 fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     let (_dir, root) = repo("merge-done-files");
@@ -193,10 +193,10 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     assert!(!root.join(d).join("archive").exists());
 }
 
-/// 477 T145's case (the pages tree's 8eaf4441ba merging main's c54c4fc6a8, 2026-12-07): main archived T139 (its marker where its
-/// section stood) and dropped T140's stub, while the stopped side kept both open and filed T141's stub after them - plan.md
-/// conflicted, and the merge was left to a hand (e7efe9c132). Finished by the carry's section rule: main's marker kept, the two
-/// sections it removed gone, the stopped side's new T141 kept.
+// 477 T145's case (the pages tree's 8eaf4441ba merging main's c54c4fc6a8, 2026-12-07): main archived T139 (its marker where its
+// section stood) and dropped T140's stub, while the stopped side kept both open and filed T141's stub after them - plan.md
+// conflicted, and the merge was left to a hand (e7efe9c132). Finished by the carry's section rule: main's marker kept, the two
+// sections it removed gone, the stopped side's new T141 kept.
 #[test]
 fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section() {
     let (_dir, root) = repo("merge-plan-archived");
@@ -239,7 +239,7 @@ fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section(
     assert_eq!(merged, format!("{mains}\n{}", stub("T141")));
 }
 
-/// A plan both sides changed in one section is no case the section rule settles: left to the merge's own resolution, its why named.
+// A plan both sides changed in one section is no case the section rule settles: left to the merge's own resolution, its why named.
 #[test]
 fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
     let (_dir, root) = repo("merge-plan-both");
@@ -275,7 +275,7 @@ fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
     );
 }
 
-/// A plan one side removed and the other changed has no three sides to merge by section: left to the merge's own resolution.
+// A plan one side removed and the other changed has no three sides to merge by section: left to the merge's own resolution.
 #[test]
 fn a_plan_one_side_removed_is_left_to_the_merge() {
     let (_dir, root) = repo("merge-plan-gone");
@@ -307,7 +307,7 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
     );
 }
 
-/// A section the stopped side archived at its tick and main edited (477 T501): archived, main's words carried into its part.
+// A section the stopped side archived at its tick and main edited (477 T501): archived, main's words carried into its part.
 #[test]
 fn a_plan_section_one_side_archived_and_main_edited_is_archived_with_mains_words() {
     let (_dir, root) = repo("merge-plan-archived-edited");

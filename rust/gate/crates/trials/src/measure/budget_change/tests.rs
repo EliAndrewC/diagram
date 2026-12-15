@@ -1,5 +1,5 @@
-//! The command line and the Python readings it keeps (`float()`, `int()`, a verdict's word, a figure's format), on a scratch table
-//! (feature 449 T134; the rules themselves are `rules/tests.rs`).
+// The command line and the Python readings it keeps (`float()`, `int()`, a verdict's word, a figure's format), on a scratch table
+// (feature 449 T134; the rules themselves are `rules/tests.rs`).
 #![expect(
     clippy::float_cmp,
     reason = "figures Python computes exactly, compared as it compares them"
@@ -30,7 +30,7 @@ pub(super) fn put(root: &Path, rel: &str, data: &[u8]) {
     std::fs::write(p, data).unwrap();
 }
 
-/// A table, a log, two derivations and their verdicts, a run.
+// A table, a log, two derivations and their verdicts, a run.
 pub(super) fn tree(root: &Path) {
     put(root, "docs/settings/work-budget.json", TABLE.as_bytes());
     put(

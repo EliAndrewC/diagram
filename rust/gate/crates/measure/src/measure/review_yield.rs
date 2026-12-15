@@ -1,5 +1,5 @@
-//! What each review check yields for its cost (feature 375 amendment 8, FR-037; feature 449 T76, from `review_yield.py`): each check's passes, what
-//! became of its findings, its hours and findings acted on per hour, read from the review ledger's measured rows.
+// What each review check yields for its cost (feature 375 amendment 8, FR-037; feature 449 T76, from `review_yield.py`): each check's passes, what
+// became of its findings, its hours and findings acted on per hour, read from the review ledger's measured rows.
 
 use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -26,7 +26,7 @@ const DISMISSED: [&str; 11] = [
     "left",
 ];
 const DEFERRED: [&str; 3] = ["put to the gm", "left for", "not applied"];
-/// FR-037 counts a finding filed as acted on, whatever the cell opens with.
+// FR-037 counts a finding filed as acted on, whatever the cell opens with.
 const FILED: [&str; 3] = ["filed", "carried", "follow-up"];
 const NOT_AN_ACT: [&str; 3] = ["", "-", "re-dispatched"];
 const COLUMNS: [&str; 11] = [
@@ -56,8 +56,8 @@ fn number_in(re: &Regex, text: &str) -> Option<f64> {
     re.captures(text).ok()??.get(1)?.as_str().parse().ok()
 }
 
-/// The measured rows from `since` on, each its ten cells; a row with another count, or no wall time, is not one; a row repeating an
-/// earlier one but for its `acted on` cell is that row's pass written twice and is not counted again (461 T166, `census::finding_key`).
+// The measured rows from `since` on, each its ten cells; a row with another count, or no wall time, is not one; a row repeating an
+// earlier one but for its `acted on` cell is that row's pass written twice and is not counted again (461 T166, `census::finding_key`).
 fn rows(text: &str, since: &str) -> Vec<Vec<String>> {
     let mut findings = HashSet::new();
     text.lines()
@@ -81,7 +81,7 @@ fn has_finding(c: &[String]) -> bool {
         && !c[4].is_empty()
 }
 
-/// What became of a finding, from its free-text "acted on" cell.
+// What became of a finding, from its free-text "acted on" cell.
 fn outcome(acted: &str) -> &'static str {
     let a = acted.trim().to_lowercase();
     if NOT_AN_ACT.contains(&a.split(';').next().unwrap_or_default().trim()) {
@@ -99,7 +99,7 @@ fn outcome(acted: &str) -> &'static str {
     }
 }
 
-/// One check's running totals.
+// One check's running totals.
 #[derive(Default)]
 struct Tally {
     counts: [i64; 7],
@@ -149,7 +149,7 @@ fn tally_row(t: &Tally) -> Value {
     Value::Object(row)
 }
 
-/// Each check's row, in the order the checks first appear.
+// Each check's row, in the order the checks first appear.
 fn table(rs: &[Vec<String>]) -> Vec<(String, Value)> {
     let mut order: Vec<(String, Tally)> = Vec::new();
     for c in rs {
@@ -208,7 +208,7 @@ fn render(t: &[(String, Value)], since: &str, n: usize) -> String {
     out
 }
 
-/// `l7r-gate measure review-yield [--since D] [--ledger F] [--record F --key K]`.
+// `l7r-gate measure review-yield [--since D] [--ledger F] [--record F --key K]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let flag = |name: &str| {
         args.windows(2)

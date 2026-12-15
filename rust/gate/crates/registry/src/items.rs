@@ -1,18 +1,18 @@
-//! A pop-up's Guesses bullets filled from the record's item tags (feature 451 T187; the GM 2026-11-23, request.md "the convergence
-//! talk": *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*).
-//!
-//! A Guesses bullet may be a REFERENCE, `- {NNNN#<id>}` (a knob condition before it as on any bullet), naming an item tagged on question
-//! NNNN's research or drawing page (`l7r_gate_research::record::items`). At build ([`resolve`], which every reader of a kind's modal
-//! goes through: `about::feature` and `choices::modal`) it becomes the tag's own bullet while the tag says GUESS, and is dropped while it
-//! says anything else. So a relabel is one edit on the page: the pop-up's file is unchanged and owes nothing, and its Guesses tab follows.
-//!
-//! A reference's NNNN is the item's HOME, not a bond (451 T200, the gap audit's item 12b): an item moved to another question's page is
-//! found there while exactly one other question tags its id, so moving a tagged item breaks no pop-up; two such questions make it
-//! ambiguous, refused naming both. Every page read for a reference is told to the Mode A generation cache ([`take_read`], drained by
-//! `l7r_mode_a::reads::take`, 451 T200 item 12d), so a relabel regenerates a cached sheet whose Guesses it fills.
-//!
-//! [`restated`] is the check that keeps the About honest beside it: a GUESS-tagged item of a page the pop-up cites, its bullet's head
-//! (the words before the first `: `) appearing in an About sentence that does not call it a guess, states a guess as a fact.
+// A pop-up's Guesses bullets filled from the record's item tags (feature 451 T187; the GM 2026-11-23, request.md "the convergence
+// talk": *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*).
+//
+// A Guesses bullet may be a REFERENCE, `- {NNNN#<id>}` (a knob condition before it as on any bullet), naming an item tagged on question
+// NNNN's research or drawing page (`l7r_gate_research::record::items`). At build ([`resolve`], which every reader of a kind's modal
+// goes through: `about::feature` and `choices::modal`) it becomes the tag's own bullet while the tag says GUESS, and is dropped while it
+// says anything else. So a relabel is one edit on the page: the pop-up's file is unchanged and owes nothing, and its Guesses tab follows.
+//
+// A reference's NNNN is the item's HOME, not a bond (451 T200, the gap audit's item 12b): an item moved to another question's page is
+// found there while exactly one other question tags its id, so moving a tagged item breaks no pop-up; two such questions make it
+// ambiguous, refused naming both. Every page read for a reference is told to the Mode A generation cache ([`take_read`], drained by
+// `l7r_mode_a::reads::take`, 451 T200 item 12d), so a relabel regenerates a cached sheet whose Guesses it fills.
+//
+// [`restated`] is the check that keeps the About honest beside it: a GUESS-tagged item of a page the pop-up cites, its bullet's head
+// (the words before the first `: `) appearing in an About sentence that does not call it a guess, states a guess as a fact.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ use l7r_gate_research::{Error, Result};
 
 use crate::about::FeatureClass;
 
-/// The record's questions, from the tree's root.
+// The record's questions, from the tree's root.
 pub const QUESTIONS: &str = "research/questions";
 
 static REFERENCE: LazyLock<Regex> =
@@ -34,10 +34,10 @@ static PAGE: LazyLock<Regex> =
     LazyLock::new(|| py(r"research/questions/(\d{4})-[a-z0-9-]+?(?:\.drawing)?\.html"));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| py(r"(?<=[.!?])\s+"));
 
-/// The question pages a reference read, since the last [`take_read`]: the Mode A page writer's reads for the generation cache.
+// The question pages a reference read, since the last [`take_read`]: the Mode A page writer's reads for the generation cache.
 static READ: LazyLock<Mutex<BTreeSet<PathBuf>>> = LazyLock::new(|| Mutex::new(BTreeSet::new()));
 
-/// Every question page a reference read since the last call, the log emptied (`l7r_mode_a::reads::take` drains it into its own).
+// Every question page a reference read since the last call, the log emptied (`l7r_mode_a::reads::take` drains it into its own).
 #[must_use]
 pub fn take_read() -> Vec<PathBuf> {
     std::mem::take(&mut *READ.lock().unwrap_or_else(PoisonError::into_inner))
@@ -45,15 +45,15 @@ pub fn take_read() -> Vec<PathBuf> {
         .collect()
 }
 
-/// A question's research and drawing pages, read once per question.
+// A question's research and drawing pages, read once per question.
 #[derive(Default)]
 pub struct Pages {
     read: HashMap<String, Vec<Item>>,
-    /// every other question's tags, by number, read once and only where a reference missed its home
+    // every other question's tags, by number, read once and only where a reference missed its home
     all: Option<BTreeMap<String, Vec<(PathBuf, Item)>>>,
 }
 
-/// A research or drawing page of the record (not its notes page), by its file name.
+// A research or drawing page of the record (not its notes page), by its file name.
 fn is_page(name: &str) -> bool {
     name.ends_with(".drawing.html")
         || (Path::new(name).extension().is_some_and(|e| e == "html")
@@ -88,7 +88,7 @@ fn note(path: &Path) {
 }
 
 impl Pages {
-    /// Every tagged item of question `number`'s two pages.
+    // Every tagged item of question `number`'s two pages.
     pub fn of(&mut self, tree: &Path, number: &str) -> &[Item] {
         self.read.entry(number.to_owned()).or_insert_with(|| {
             question_files(tree, number)
@@ -99,10 +99,10 @@ impl Pages {
         })
     }
 
-    /// The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id` (451 T200).
-    ///
-    /// # Errors
-    /// No question tags `id`, or several besides its home do: the message's tail, after the reference.
+    // The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id` (451 T200).
+    //
+    // # Errors
+    // No question tags `id`, or several besides its home do: the message's tail, after the reference.
     pub fn locate(
         &mut self,
         tree: &Path,
@@ -144,20 +144,20 @@ impl Pages {
     }
 }
 
-/// The kind's class with each reference bullet filled from its tag, or dropped while the tag is no GUESS or UNRESEARCHED.
-///
-/// # Errors
-/// A reference naming an item no page of its question tags.
+// The kind's class with each reference bullet filled from its tag, or dropped while the tag is no GUESS or UNRESEARCHED.
+//
+// # Errors
+// A reference naming an item no page of its question tags.
 pub fn resolve(tree: &Path, mut fc: FeatureClass) -> Result<FeatureClass> {
     fc.guesses = bullets(tree, &fc.key, std::mem::take(&mut fc.guesses))?;
     Ok(fc)
 }
 
-/// Guesses bullets (each without its `- `) with each reference filled from its tag, or dropped while the tag is no GUESS: what
-/// [`resolve`] does to a kind's, and what a modal check's bundle shows its agent (`l7r_gate_bundle`'s modal bundle).
-///
-/// # Errors
-/// A reference naming an item no page of its question tags.
+// Guesses bullets (each without its `- `) with each reference filled from its tag, or dropped while the tag is no GUESS: what
+// [`resolve`] does to a kind's, and what a modal check's bundle shows its agent (`l7r_gate_bundle`'s modal bundle).
+//
+// # Errors
+// A reference naming an item no page of its question tags.
 pub fn bullets(tree: &Path, key: &str, guesses: Vec<String>) -> Result<Vec<String>> {
     let mut pages = Pages::default();
     let mut out = Vec::new();
@@ -188,13 +188,13 @@ pub fn bullets(tree: &Path, key: &str, guesses: Vec<String>) -> Result<Vec<Strin
     Ok(out)
 }
 
-/// The label with its article, as a message names it: `a GUESS`, `an UNRESEARCHED`.
+// The label with its article, as a message names it: `a GUESS`, `an UNRESEARCHED`.
 fn a(label: &str) -> String {
     let an = label.starts_with(['A', 'E', 'I', 'O', 'U']);
     format!("{} {label}", if an { "an" } else { "a" })
 }
 
-/// The head of a bullet: its words before the first `: `, lowercased, a leading "that " dropped.
+// The head of a bullet: its words before the first `: `, lowercased, a leading "that " dropped.
 fn head(guess: &str) -> String {
     let h = guess
         .split(": ")
@@ -205,7 +205,7 @@ fn head(guess: &str) -> String {
     h.strip_prefix("that ").unwrap_or(&h).to_owned()
 }
 
-/// Every About sentence of the kind that states a GUESS-tagged item of a page it cites without calling it a guess.
+// Every About sentence of the kind that states a GUESS-tagged item of a page it cites without calling it a guess.
 #[must_use]
 pub fn restated(tree: &Path, fc: &FeatureClass, pages: &mut Pages) -> Vec<String> {
     let mut numbers: Vec<String> = PAGE

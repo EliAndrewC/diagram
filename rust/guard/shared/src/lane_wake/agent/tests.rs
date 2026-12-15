@@ -1,5 +1,5 @@
-//! A runner-started lane agent (468 T78): its marker, its process read from a scratch `/proc`, its moved line read dispatched, and
-//! the stranded line - an ended agent with no reply recorded - found for the runner to write again.
+// A runner-started lane agent (468 T78): its marker, its process read from a scratch `/proc`, its moved line read dispatched, and
+// the stranded line - an ended agent with no reply recorded - found for the runner to write again.
 
 use std::path::Path;
 

@@ -1,9 +1,9 @@
-//! 477 T299: A NOTICE DELIVERED AFTER A RESUME ENDS NOTHING THE RESUME STARTED. On 2026-12-09 finished-run-hooks refused the
-//! coordinator's Stop five times (13:52:23Z to 14:09:18Z, pids 1068320, 1591417, 1750789, 1777513, 1792818) over `make wait-reply` runs
-//! its spec-cycle agent `abb4c436946c34944` started, the agent running: its "finished" notice was enqueued at 13:50:53.452, the session
-//! resumed it by `SendMessage` at 13:51:18.813, and the harness wrote the notice's dequeue (`queue-operation` `remove`, 13:51:21.363) and
-//! its mid-turn delivery (an `attachment` of type `queued_command`, stamped 13:50:53.452) after the resume - read in file order, the
-//! agent's last word was that stale "finished", its runs a stopped agent's. The shapes below are those lines', cut.
+// 477 T299: A NOTICE DELIVERED AFTER A RESUME ENDS NOTHING THE RESUME STARTED. On 2026-12-09 finished-run-hooks refused the
+// coordinator's Stop five times (13:52:23Z to 14:09:18Z, pids 1068320, 1591417, 1750789, 1777513, 1792818) over `make wait-reply` runs
+// its spec-cycle agent `abb4c436946c34944` started, the agent running: its "finished" notice was enqueued at 13:50:53.452, the session
+// resumed it by `SendMessage` at 13:51:18.813, and the harness wrote the notice's dequeue (`queue-operation` `remove`, 13:51:21.363) and
+// its mid-turn delivery (an `attachment` of type `queued_command`, stamped 13:50:53.452) after the resume - read in file order, the
+// agent's last word was that stale "finished", its runs a stopped agent's. The shapes below are those lines', cut.
 
 use std::path::Path;
 
@@ -45,7 +45,7 @@ fn resumed(at: &str) -> String {
     )
 }
 
-/// Whether the agent runs by each reading: the Stop's from the end, and the idle check's whole-transcript one.
+// Whether the agent runs by each reading: the Stop's from the end, and the idle check's whole-transcript one.
 fn runs(tr: &Path) -> (bool, bool) {
     (
         still_running(tr, ID).unwrap(),
@@ -53,8 +53,8 @@ fn runs(tr: &Path) -> (bool, bool) {
     )
 }
 
-/// RED FIRST (477 T299): the measured order - a "finished" enqueued, the agent resumed, then the notice's dequeue and its stale
-/// delivery - reads the agent as running, by both readings.
+// RED FIRST (477 T299): the measured order - a "finished" enqueued, the agent resumed, then the notice's dequeue and its stale
+// delivery - reads the agent as running, by both readings.
 #[test]
 fn a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing() {
     let (_dir, _c, tr) = world("late-notice", "no");
@@ -95,9 +95,9 @@ fn a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing() {
     assert_eq!(runs(&tr), (false, false));
 }
 
-/// A late delivery ends nothing a later resume started, and each Stop's reading folds only what was appended since the last (477
-/// T288's bar of never the whole transcript a Stop, kept since 477 T373 by the transcript's growth: the first reading alone folds it
-/// whole).
+// A late delivery ends nothing a later resume started, and each Stop's reading folds only what was appended since the last (477
+// T288's bar of never the whole transcript a Stop, kept since 477 T373 by the transcript's growth: the first reading alone folds it
+// whole).
 #[test]
 fn a_delivered_notice_is_read_back_only_to_its_enqueue() {
     let (_dir, _c, tr) = world("late-notice-read", "no");
@@ -123,7 +123,7 @@ fn a_delivered_notice_is_read_back_only_to_its_enqueue() {
     assert_eq!((is, read), (true, grown));
 }
 
-/// A line with no time of its own (an older transcript's, or a test's) is read in file order, as before T299.
+// A line with no time of its own (an older transcript's, or a test's) is read in file order, as before T299.
 #[test]
 fn a_notice_with_no_time_is_read_in_file_order() {
     let (_dir, _c, tr) = world("late-notice-untimed", "no");
@@ -133,7 +133,7 @@ fn a_notice_with_no_time_is_read_in_file_order() {
     assert_eq!(runs(&tr), (false, false));
 }
 
-/// A line that names the id but says no word of it is read past, the answer the word before it gives; no id asks nothing.
+// A line that names the id but says no word of it is read past, the answer the word before it gives; no id asks nothing.
 #[test]
 fn a_line_naming_the_id_without_a_word_of_it_is_read_past() {
     let (_dir, _c, tr) = world("late-notice-named", "no");

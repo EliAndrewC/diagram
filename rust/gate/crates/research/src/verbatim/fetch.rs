@@ -1,11 +1,11 @@
-//! Fetching a page (`quote_verbatim.Pages`, feature 449 T145): each URL once, each host at most once after it refuses, a timeout on every
-//! fetch, the charset honored, a PDF not read. THE ONE SEAM TO THE NETWORK: [`Transport`], whose real form runs `curl` as an external
-//! program - as `pdftotext` stays one (`ask:449-T80-order`), and no HTTP or TLS crate enters the gate's build - asked to behave as Python's
-//! `urllib.request.urlopen` did: HTTP/1.1, the same two headers, redirects followed (ten at most), a 20 s stall a failure, a status
-//! outside 2xx `HTTPError: HTTP Error <code>: <reason>` from the last response's own status line. The proxy settings of the environment
-//! (`http_proxy`, `https_proxy`, `no_proxy`) reach curl as they reached urllib. A failure below HTTP (a refused connection, a bad
-//! certificate, a stall) is named by curl's own words inside the Python's fixed form `<kind>: <words>`, the library's text being the
-//! Rust's (`ask:449-T066-json-message`).
+// Fetching a page (`quote_verbatim.Pages`, feature 449 T145): each URL once, each host at most once after it refuses, a timeout on every
+// fetch, the charset honored, a PDF not read. THE ONE SEAM TO THE NETWORK: [`Transport`], whose real form runs `curl` as an external
+// program - as `pdftotext` stays one (`ask:449-T80-order`), and no HTTP or TLS crate enters the gate's build - asked to behave as Python's
+// `urllib.request.urlopen` did: HTTP/1.1, the same two headers, redirects followed (ten at most), a 20 s stall a failure, a status
+// outside 2xx `HTTPError: HTTP Error <code>: <reason>` from the last response's own status line. The proxy settings of the environment
+// (`http_proxy`, `https_proxy`, `no_proxy`) reach curl as they reached urllib. A failure below HTTP (a refused connection, a bad
+// certificate, a stall) is named by curl's own words inside the Python's fixed form `<kind>: <words>`, the library's text being the
+// Rust's (`ask:449-T066-json-message`).
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -17,19 +17,19 @@ use unicode_normalization::UnicodeNormalization as _;
 
 use super::{decode, visible_text};
 
-/// What a fetch came to: `FETCHED` with its text, or a state and why.
+// What a fetch came to: `FETCHED` with its text, or a state and why.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Got {
     pub state: String,
     pub text: String,
     pub why: String,
-    /// The page cache's copy: when it was fetched.
+    // The page cache's copy: when it was fetched.
     pub cached: Option<String>,
-    /// The archive's text: the capture's date.
+    // The archive's text: the capture's date.
     pub archived: Option<String>,
-    /// The link answered this run.
+    // The link answered this run.
     pub live: bool,
-    /// Refused by the blocked list, never fetched.
+    // Refused by the blocked list, never fetched.
     pub blocked: bool,
 }
 
@@ -53,10 +53,10 @@ impl Got {
     }
 }
 
-/// `urllib.parse.urlsplit`'s five parts, or its `ValueError`.
-///
-/// # Errors
-/// A netloc with one bracket, a bracketed host that is not an IPv6 address, or one NFKC turns into a delimiter.
+// `urllib.parse.urlsplit`'s five parts, or its `ValueError`.
+//
+// # Errors
+// A netloc with one bracket, a bracketed host that is not an IPv6 address, or one NFKC turns into a delimiter.
 pub fn urlsplit(url: &str) -> Result<[String; 5], String> {
     let url = url.trim_start_matches(|c: char| c <= ' ');
     let mut url: String = url
@@ -102,7 +102,7 @@ pub fn urlsplit(url: &str) -> Result<[String; 5], String> {
     Ok([scheme, netloc, url, query, fragment])
 }
 
-/// `_check_bracketed_netloc` and `_check_bracketed_host`.
+// `_check_bracketed_netloc` and `_check_bracketed_host`.
 fn bracketed(netloc: &str) -> Result<(), String> {
     let host_port = netloc.rsplit('@').next().unwrap_or("");
     let invalid = || Err("Invalid IPv6 URL".to_owned());
@@ -137,7 +137,7 @@ fn bracketed(netloc: &str) -> Result<(), String> {
         .map_err(|_| format!("'{host}' does not appear to be an IPv4 or IPv6 address"))
 }
 
-/// `_checknetloc`: a netloc whose NFKC form holds a delimiter it did not.
+// `_checknetloc`: a netloc whose NFKC form holds a delimiter it did not.
 fn check_netloc(netloc: &str) -> Result<(), String> {
     if netloc.is_ascii() {
         return Ok(());
@@ -155,7 +155,7 @@ fn check_netloc(netloc: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// `urllib.parse.quote(text, safe)`: each byte of the UTF-8 outside the always-safe set and `safe` as `%XX`.
+// `urllib.parse.quote(text, safe)`: each byte of the UTF-8 outside the always-safe set and `safe` as `%XX`.
 #[must_use]
 pub fn quote(text: &str, safe: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -169,7 +169,7 @@ pub fn quote(text: &str, safe: &str) -> String {
     out
 }
 
-/// Punycode (RFC 3492) of one label's characters.
+// Punycode (RFC 3492) of one label's characters.
 #[expect(
     clippy::many_single_char_names,
     reason = "RFC 3492's own names for the encoder's state, as `encodings.punycode` keeps them"
@@ -229,10 +229,10 @@ fn punycode(label: &str) -> String {
     out
 }
 
-/// `netloc.encode("idna")`: an ASCII netloc as it is, each label checked; another label nameprepped (folded and NFKC) and punycoded.
-///
-/// # Errors
-/// An empty label before the last, or one of 64 characters or more (Python's `UnicodeError`).
+// `netloc.encode("idna")`: an ASCII netloc as it is, each label checked; another label nameprepped (folded and NFKC) and punycoded.
+//
+// # Errors
+// An empty label before the last, or one of 64 characters or more (Python's `UnicodeError`).
 pub fn idna(netloc: &str) -> Result<String, String> {
     let labels: Vec<&str> = netloc
         .split(['.', '\u{3002}', '\u{ff0e}', '\u{ff61}'])
@@ -257,10 +257,10 @@ pub fn idna(netloc: &str) -> Result<String, String> {
     Ok(out.join("."))
 }
 
-/// `quoted_url`: `url` with a non-ASCII path or query percent-encoded and its host in IDNA, the fragment dropped.
-///
-/// # Errors
-/// What `urlsplit` or the IDNA encoding refused.
+// `quoted_url`: `url` with a non-ASCII path or query percent-encoded and its host in IDNA, the fragment dropped.
+//
+// # Errors
+// What `urlsplit` or the IDNA encoding refused.
 pub fn quoted_url(url: &str) -> Result<String, String> {
     let [scheme, netloc, path, query, _] = urlsplit(url)?;
     let netloc = if netloc.is_empty() {
@@ -322,7 +322,7 @@ pub fn quoted_url(url: &str) -> Result<String, String> {
     Ok(out)
 }
 
-/// `is_pdf`: by its type, or a path ending in `.pdf` or `/_pdf`.
+// `is_pdf`: by its type, or a path ending in `.pdf` or `/_pdf`.
 #[must_use]
 pub fn is_pdf(url: &str, content_type: &str) -> bool {
     let path = urlsplit(url)
@@ -333,14 +333,14 @@ pub fn is_pdf(url: &str, content_type: &str) -> bool {
         || path.ends_with("/_pdf")
 }
 
-/// `Pages.name_for`: an offline copy's file name, the URL's hash.
+// `Pages.name_for`: an offline copy's file name, the URL's hash.
 #[must_use]
 pub fn name_for(url: &str) -> String {
     let hex = l7r_shared::sha256::hex(url.as_bytes());
     format!("{}.html", &hex[..16])
 }
 
-/// An answer from the network: the last response's content type and charset, and its body.
+// An answer from the network: the last response's content type and charset, and its body.
 #[derive(Debug)]
 pub struct Response {
     pub content_type: String,
@@ -348,14 +348,14 @@ pub struct Response {
     pub body: Vec<u8>,
 }
 
-/// The one seam to the network: fetch `url` (already quoted), its PDF body left unread where the type says PDF.
+// The one seam to the network: fetch `url` (already quoted), its PDF body left unread where the type says PDF.
 pub trait Transport {
-    /// # Errors
-    /// What the Python's `urlopen` raised, as `<kind>: <words>`.
+    // # Errors
+    // What the Python's `urlopen` raised, as `<kind>: <words>`.
     fn open(&mut self, url: &str) -> Result<Response, String>;
 }
 
-/// `email.message`'s `get_content_charset` of a `Content-Type` value: the `charset` parameter, unquoted and lower-cased.
+// `email.message`'s `get_content_charset` of a `Content-Type` value: the `charset` parameter, unquoted and lower-cased.
 #[must_use]
 pub fn charset_of(content_type: &str) -> String {
     content_type
@@ -370,7 +370,7 @@ pub fn charset_of(content_type: &str) -> String {
 pub const TIMEOUT: u32 = 20;
 pub const UA: &str = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0";
 
-/// The real transport: `curl`, asked to behave as `urlopen` did (`program` the command run, the tests' seam).
+// The real transport: `curl`, asked to behave as `urlopen` did (`program` the command run, the tests' seam).
 pub struct Curl {
     pub program: String,
 }
@@ -383,7 +383,7 @@ impl Default for Curl {
     }
 }
 
-/// The last status line's code and reason among `headers` (each response of a redirect chain writes its own block).
+// The last status line's code and reason among `headers` (each response of a redirect chain writes its own block).
 #[must_use]
 pub fn last_status(headers: &str) -> (u32, String, String) {
     let (mut code, mut reason, mut ctype) = (0, String::new(), String::new());
@@ -457,12 +457,12 @@ impl Transport for Curl {
     }
 }
 
-/// `Pages`: each URL fetched once, each host at most once after it refuses; `offline` reads saved pages by URL hash.
+// `Pages`: each URL fetched once, each host at most once after it refuses; `offline` reads saved pages by URL hash.
 pub struct Pages {
     pub offline: Option<PathBuf>,
     pub transport: Box<dyn Transport>,
     seen: HashMap<String, Got>,
-    /// The hosts that refused this run, in the order they did.
+    // The hosts that refused this run, in the order they did.
     pub refused: Vec<(String, String)>,
 }
 
@@ -477,10 +477,10 @@ impl Pages {
         }
     }
 
-    /// `get`: the page, fetched the first time it is asked for.
-    ///
-    /// # Errors
-    /// A URL `urlsplit` refuses (Python's `ValueError`, which the Python's run did not catch).
+    // `get`: the page, fetched the first time it is asked for.
+    //
+    // # Errors
+    // A URL `urlsplit` refuses (Python's `ValueError`, which the Python's run did not catch).
     pub fn get(&mut self, url: &str) -> Result<Got, String> {
         if let Some(got) = self.seen.get(url) {
             return Ok(got.clone());

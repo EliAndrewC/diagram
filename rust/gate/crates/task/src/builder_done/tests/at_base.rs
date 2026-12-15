@@ -1,7 +1,7 @@
-//! A TASK BRANCH AT ITS HOLD'S START IS NO DONE COMMIT (477 T491): r498's builder re-based its tree, handed out on
-//! `task/477-T464` at `develop`'s tip, onto `staging` by hand, leaving the branch at the handout's base unchecked out; the hand-in
-//! then read that `develop` commit as T464's done commit not yet carried and named `make carry` of it, which would have carried a
-//! `develop` filing. The branch at the base the registry records for the tasks' held tree holds nothing of theirs.
+// A TASK BRANCH AT ITS HOLD'S START IS NO DONE COMMIT (477 T491): r498's builder re-based its tree, handed out on
+// `task/477-T464` at `develop`'s tip, onto `staging` by hand, leaving the branch at the handout's base unchecked out; the hand-in
+// then read that `develop` commit as T464's done commit not yet carried and named `make carry` of it, which would have carried a
+// `develop` filing. The branch at the base the registry records for the tasks' held tree holds nothing of theirs.
 
 use super::*;
 

@@ -1,4 +1,4 @@
-//! The crate's error (feature 449 T146).
+// The crate's error (feature 449 T146).
 
 use super::Error;
 

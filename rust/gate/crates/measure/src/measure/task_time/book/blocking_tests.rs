@@ -1,6 +1,6 @@
-//! The waits and the blocking of `make task-time`'s booking: a wait past the depth bound, a command by what it runs, a wait with
-//! nothing in flight, a page session's blocking, the defaults and clues, each task's piece, and a landing named (split out of
-//! `tests.rs` at the 1,000-line bar, 471 T17).
+// The waits and the blocking of `make task-time`'s booking: a wait past the depth bound, a command by what it runs, a wait with
+// nothing in flight, a page session's blocking, the defaults and clues, each task's piece, and a landing named (split out of
+// `tests.rs` at the 1,000-line bar, 471 T17).
 
 use std::collections::HashMap;
 
@@ -209,9 +209,9 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
     assert_eq!(named.at_once, [0.0, 6.0, 4.0, 0.0]);
 }
 
-/// The defaults where no clue is given, and a clue over each (451 T243, the GM 2026-11-25: "if we need to decide which of two
-/// implementations to perform, and ... that research must complete prior to us beginning our implementation work, then that research is
-/// blocking"; "it doesn't have to be 100% exact").
+// The defaults where no clue is given, and a clue over each (451 T243, the GM 2026-11-25: "if we need to decide which of two
+// implementations to perform, and ... that research must complete prior to us beginning our implementation work, then that research is
+// blocking"; "it doesn't have to be 100% exact").
 #[test]
 #[expect(
     clippy::float_cmp,
@@ -298,9 +298,9 @@ fn blocking_follows_each_default_and_each_clue() {
     assert_eq!(ix.resolve("999 T5", None, ""), k("999", "T5"));
 }
 
-/// Two tasks' blocking work in flight in one session at once (451 T243 round 5's L4b; the GM 2026-11-25: "that research would be blocking
-/// even if there was a different unrelated task happening in a different subagent at the same time"): each task gets its own piece, so
-/// the tasks' blocking may sum past the clock, and work blocking no task counts only where no task-blocking work is in flight.
+// Two tasks' blocking work in flight in one session at once (451 T243 round 5's L4b; the GM 2026-11-25: "that research would be blocking
+// even if there was a different unrelated task happening in a different subagent at the same time"): each task gets its own piece, so
+// the tasks' blocking may sum past the clock, and work blocking no task counts only where no task-blocking work is in flight.
 #[test]
 fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     let (runs, commands) = (Runs::default(), HashMap::new());
@@ -401,7 +401,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     }
 }
 
-/// A landing is a landing whatever its command line ran first, and the first tier's and the pool's targets are named (451 T298).
+// A landing is a landing whatever its command line ran first, and the first tier's and the pool's targets are named (451 T298).
 #[test]
 fn a_landing_the_first_tier_and_the_pool_are_named() {
     for (bucket, makes, want) in [

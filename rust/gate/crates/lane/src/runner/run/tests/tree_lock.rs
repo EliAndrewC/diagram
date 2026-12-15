@@ -1,11 +1,11 @@
-//! THE LANE'S TREE HAS ONE LOCK (461 T113): a holder of the lane's tree's lock (once `land-alone.sh`'s too, retired by 461 T30) puts
-//! the batch step off - no `batch` line, the tree not brought - until it lets go; a batch holds the lock while it carries and gates, naming itself; and a
-//! resume waits for the lock before it brings the tree.
+// THE LANE'S TREE HAS ONE LOCK (461 T113): a holder of the lane's tree's lock (once `land-alone.sh`'s too, retired by 461 T30) puts
+// the batch step off - no `batch` line, the tree not brought - until it lets go; a batch holds the lock while it carries and gates, naming itself; and a
+// resume waits for the lock before it brings the tree.
 
 use super::*;
 use crate::tree_lock;
 
-/// The lane's tree's HEAD.
+// The lane's tree's HEAD.
 fn tree_head(w: &World) -> String {
     git(&w.land(), &["rev-parse", "HEAD"])
 }
@@ -61,7 +61,7 @@ fn a_hand_landing_holding_the_tree_puts_the_batch_step_off_until_it_lets_go() {
     drop(again);
 }
 
-/// make lane says nothing of the lock where the runner holds it for a batch: the open batch is its own line.
+// make lane says nothing of the lock where the runner holds it for a batch: the open batch is its own line.
 #[test]
 fn make_lane_names_no_wait_where_the_runner_itself_holds_the_tree() {
     let w = world("lane-lock-own");

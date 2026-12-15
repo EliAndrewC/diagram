@@ -1,5 +1,5 @@
-//! The correctness tier's crates (feature 461 T188, `changed.rs`): a `--own` run tests the crates whose own files changed since the
-//! revision's merge base, not the crates built on them.
+// The correctness tier's crates (feature 461 T188, `changed.rs`): a `--own` run tests the crates whose own files changed since the
+// revision's merge base, not the crates built on them.
 
 use super::side::built;
 use super::*;
@@ -19,8 +19,8 @@ fn git(root: &Path, words: &[&str]) {
     assert!(done.status.success(), "git {words:?}");
 }
 
-/// The side tests' two crates, `b` building on `a` and declaring it reads `scripts/`, committed and marked `base`; the world runs
-/// `--own base`.
+// The side tests' two crates, `b` building on `a` and declaring it reads `scripts/`, committed and marked `base`; the world runs
+// `--own base`.
 fn based(tag: &str) -> (TempDir, Held<World>) {
     let (root, world) = built(tag);
     std::fs::write(
@@ -40,7 +40,7 @@ fn based(tag: &str) -> (TempDir, Held<World>) {
     (root, world)
 }
 
-/// The crates whose test binaries ran since `from` calls, by the binary's crate letter.
+// The crates whose test binaries ran since `from` calls, by the binary's crate letter.
 fn ran(world: &World, from: usize) -> Vec<String> {
     let mut got: Vec<String> = calls(world)[from..]
         .iter()
@@ -172,7 +172,7 @@ fn outside_a_repository_no_delta_can_be_taken() {
     );
 }
 
-/// The crates a clippy call linted since `from` calls, by the manifest's crate letter.
+// The crates a clippy call linted since `from` calls, by the manifest's crate letter.
 fn linted(world: &World, from: usize) -> Vec<String> {
     let mut got: Vec<String> = calls(world)[from..]
         .iter()
@@ -186,8 +186,8 @@ fn linted(world: &World, from: usize) -> Vec<String> {
     got
 }
 
-/// The lane's gates lint `--own origin/main` (468 T212): a change to what clippy reads for every crate - the toolchain, `clippy.toml`,
-/// the workspace manifest's `[workspace.lints]`, the lockfile - is every crate's own input, so it lints the whole workspace.
+// The lane's gates lint `--own origin/main` (468 T212): a change to what clippy reads for every crate - the toolchain, `clippy.toml`,
+// the workspace manifest's `[workspace.lints]`, the lockfile - is every crate's own input, so it lints the whole workspace.
 #[test]
 fn a_lint_setting_or_toolchain_change_lints_every_crate() {
     let (root, world) = based("lint-whole");
@@ -337,7 +337,7 @@ fn a_crate_s_guide_parts_are_notes_as_its_claude_md_is() {
     assert!(done.stdout.contains(": 0 of 2 crate(s)"), "{}", done.stdout);
 }
 
-/// Was crate `a`'s test build asked since `from` calls: did its kept key move?
+// Was crate `a`'s test build asked since `from` calls: did its kept key move?
 fn asked(world: &World, from: usize) -> bool {
     calls(world)[from..]
         .iter()

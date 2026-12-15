@@ -1463,8 +1463,8 @@
  },
  "rust/gate/crates/land/src/land/hand_in.rs::section_of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`",
-  "code": "0eb35b851b57acea",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`",
+  "code": "74f237163105be75",
   "note": "Section::Closing also puts off the feature-close check (doc lines 124-125), where why.md's build_half_later says the hand-in \"asks neither the plan gate nor the Approach block ... every other ask stands\"; fix: claim (build_half_later should name the feature-close deferral); effect: none, since the closing half answers it",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -1535,8 +1535,8 @@
  },
  "rust/gate/crates/land/src/land/hand_in/decisions.rs::tier#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "27bd70106d1834a9",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "a25d14fc3bf09bc3",
   "note": "the tier from the last brief, else the tier in force",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -1638,8 +1638,8 @@
  },
  "rust/gate/crates/land/src/land/hand_in/procedure.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "03d75023329dfd34",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "f95884213dab2b56",
   "note": "a procedure-only hand-in asks nothing, as why.md says",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -1679,8 +1679,8 @@
  },
  "rust/gate/crates/land/src/land/hand_in/procedure.rs::section_for#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "e8fe6c4224687530",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "d563c44c8a4b1d14",
   "note": "all-procedure tasks get Closing, any other the kind's section",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2407,8 +2407,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "5e88071b813978f7",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "fc79c57525179607",
   "note": "its index of the rules matches",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2489,8 +2489,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::procedure_owed#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "cca194f4dc4252e5",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "cb1ca0d49800abaa",
   "note": "holds a procedure task on its close-out row",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2530,8 +2530,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::replaces_plan_review#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "a55b7a9c6acb2bb9",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "4bd78f28931e06fe",
   "note": "says which tasks the close-out stands in for",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2571,8 +2571,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::staged_review_owed#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "ca8bfdf7121d867b",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "d0a8d8d0fd36445c",
   "note": "one row while the reviewed move's review is owed or red; an unreviewed move owes nothing",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2612,8 +2612,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::tick_gate_in#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "87e91aeed6e7561e",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "21e1596ffd39d0a0",
   "note": "refuses while an owned or cited block is owed; names the rest",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2653,8 +2653,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::tick_gate_in#PLAN_REVIEWED_BEFORE_TICK@2": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`",
-  "code": "87e91aeed6e7561e",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`",
+  "code": "21e1596ffd39d0a0",
   "note": "an escape where nothing is held is dropped unrecorded; the reason floor applies; an honored one is logged and recorded with what was held",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2694,8 +2694,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::tier_review_owed#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "a7090cd91a1a7ff7",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "cee341ac96c86e8e",
   "note": "past builder, the batch's tier review in place of the builder's",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2735,8 +2735,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::tier_review_owed_for#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "446ee292061e44e3",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "dfd76433d8aa61d0",
   "note": "only a snapshot batch at hand-in base staged; origin, no batch and other bases owe nothing",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2776,8 +2776,8 @@
  },
  "rust/gate/crates/plan/src/plan.rs::tier_review_owed_for#PLAN_REVIEWED_BEFORE_TICK@2": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
-  "code": "446ee292061e44e3",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
+  "code": "dfd76433d8aa61d0",
   "note": "one row, owed or red, holds the push",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2817,8 +2817,8 @@
  },
  "rust/gate/crates/plan/src/plan/approach.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
-  "code": "fc93372ffc73ac18",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "0887fefff269862a",
   "note": "the Approach block is named as a neighbor, its own ident cited",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2858,8 +2858,8 @@
  },
  "rust/gate/crates/plan/src/plan/history/index.rs::TEXTS_CAP#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
-  "code": "310d58bb22ec12bf",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "f397cb108851ee01",
   "note": "4 << 20 is 4 MiB, ident.json's 4",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2899,8 +2899,8 @@
  },
  "rust/gate/crates/plan/src/plan/lint.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
-  "code": "c1881e1dea7be411",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "4810f2d2ac56d5bb",
   "note": "make decide's lint is named as a neighbor, its own ident cited",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2940,8 +2940,8 @@
  },
  "rust/gate/crates/plan/src/plan/procedure.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "8ce50a9ad253ede2",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "f02648e29022ac0e",
   "note": "procedure tasks are judged on the close-out row; the stop and hand-in ask nothing",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -2981,8 +2981,8 @@
  },
  "rust/gate/crates/plan/src/plan/procedure.rs::held#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "27c6d21e5e0f9feb",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "0b4adc5cf0fb1002",
   "note": "holds until an \"as\": \"procedure\" CLEAR row exists",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3022,8 +3022,8 @@
  },
  "rust/gate/crates/plan/src/plan/procedure/close.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "56da87e123d068b3",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "218d87228ed8bf13",
   "note": "evidence is checked, the row written, no escape, RULED= waives scope alone",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3063,8 +3063,8 @@
  },
  "rust/gate/crates/plan/src/plan/procedure/close.rs::RULINGS#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "08426f38b88c4f6e",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "d5ef63e833802b7d",
   "note": "accept, continue, process-fault, as why.md lists",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3104,8 +3104,8 @@
  },
  "rust/gate/crates/plan/src/plan/procedure/close.rs::refusals#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "93bde3271d1e037f",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "6643698039f69f9e",
   "note": "format_refusal (line 65) passes any JSON whose \"ruling\" is one of RULINGS without checking it was ruled on the ident's format trigger, where why.md takes \"any round arbiter's ruling on the format trigger\"; fix: code; effect: an arbiter ruling on another trigger, such as a scope accept, is taken as FORMAT evidence and the close-out is recorded without a format verdict",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3145,8 +3145,8 @@
  },
  "rust/gate/crates/plan/src/plan/procedure/close.rs::waiver#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "cd59ba74a9ace642",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "7f1d55369f379a75",
   "note": "accept alone, names the task, waives the files named by path",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3227,8 +3227,8 @@
  },
  "rust/gate/crates/plan/src/plan/record.rs::REVIEWER#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "18f13fee1ae593ba",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "7330c0f44b2bf120",
   "note": "spec-fidelity",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3268,8 +3268,8 @@
  },
  "rust/gate/crates/plan/src/plan/record.rs::record#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "b5b1c633530aa963",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "4f83c81c39624598",
   "note": "declines without AS=spec-fidelity; refuses a plan changed mid-review; a verdict per block",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3309,8 +3309,8 @@
  },
  "rust/gate/crates/plan/src/plan/sections.rs::typo_only#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
-  "code": "82dbd5146f585e34",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "31b33cd5254618ad",
   "note": "the visible logic matches (same word count, near spellings 1 or 2, no digits), but TYPO_WORDS and GUARDED are not in the bundle; need their values to confirm 3 words and that number words, quantifiers and negations are guarded",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3350,8 +3350,8 @@
  },
  "rust/gate/crates/plan/src/plan/sections.rs::wording_only#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
-  "code": "932cda1dbdd7a0f0",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "109b14ae81bcc1f5",
   "note": "a D<n> line beside it undoes the declaration",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3391,8 +3391,8 @@
  },
  "rust/gate/crates/plan/src/plan/status.rs::block_status_of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
-  "code": "4134f92eeb244fe2",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "17c03c4ee52d34ce",
   "note": "judged per block by digest, typo edits forgiven, wording-only and stubs skipped, BLOCKED kept",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3432,8 +3432,8 @@
  },
  "rust/gate/crates/plan/src/plan/status.rs::finish#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "090728e4b2f51a06",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "50ee145a8401f7af",
   "note": "missing, procedure-close-owed, stale and blocked holds",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3473,8 +3473,8 @@
  },
  "rust/gate/crates/plan/src/plan/status.rs::removed_blocks#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
-  "code": "4dcd6349cc5e80e9",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "a10f82fa317893bd",
   "note": "the archived and moved exemptions are visible; why.md's exemption for \"the unfilled stub of a task closed withdrawn ... or built inside another's\" is not in this unit; need where (or whether) that stub's removal is excused",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3514,8 +3514,8 @@
  },
  "rust/gate/crates/plan/src/plan/status.rs::tick_held#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "d81b999113c718d5",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "6ecf0a70dcb725ad",
   "note": "holds on the scoped judgment, plan or record missing held whatever the scope",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3555,8 +3555,8 @@
  },
  "rust/gate/crates/plan/src/plan/status.rs::tick_held#PLAN_REVIEWED_BEFORE_TICK@2": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`",
-  "code": "d81b999113c718d5",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`",
+  "code": "6ecf0a70dcb725ad",
   "note": "cited_scope asked, the wider scope named and not refused on",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3596,8 +3596,8 @@
  },
  "rust/gate/crates/plan/src/plan/status.rs::unwritten#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
-  "code": "1693af6223a19222",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
+  "code": "b3e81e1db016e979",
   "note": "an unfilled stub decides nothing",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3637,8 +3637,8 @@
  },
  "rust/gate/crates/plan/src/plan/status/scope.rs::cited_scope#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`",
-  "code": "d3fe9ee0865adbc5",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`",
+  "code": "2bebd682b7861be1",
   "note": "its own section, the ticked sections it cites and blocks holding cited D<n>",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3678,8 +3678,8 @@
  },
  "rust/gate/crates/plan/src/plan/status/scope.rs::push_scope#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`",
-  "code": "231a71de9bf5a7fd",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`",
+  "code": "9d2716da3b706830",
   "note": "`outside` is extended with every changed block key, open tasks' section blocks included, where push_scope owes only blocks \"a ticked task or no task owns\"; need owed_in's reading of `outside` to tell whether an open task's changed block is excluded",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3719,8 +3719,8 @@
  },
  "rust/gate/crates/plan/src/plan/task.rs::push_held#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
-  "code": "d4cac4d9f48cd5db",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
+  "code": "1ea790b6e543862c",
   "note": "read at HEAD, touched features with a ticked task, procedures judged on the row",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -3760,8 +3760,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/alive.rs::AFTER#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
-  "code": "66e8bcea00a0c986",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
+  "code": "80e31b45a7a3b3d2",
   "note": "30 s, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3789,8 +3789,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/alive.rs::CAP#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
-  "code": "025bd8711b2aa787",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
+  "code": "4ee77fbaf3025d93",
   "note": "64 KiB, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3818,8 +3818,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/alive.rs::CEILING#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED`",
-  "code": "1bcbe9953080393e",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED`",
+  "code": "478cb280be662f23",
   "note": "the 15-minute kill-and-read-red ceiling appears in none of the five rules (CLAUDE.md) and none of ident.json's values, and its own comment calls it \"a GUESS knob\"; the citation should be `PROCESS: GUESS`, or a value added to the decision",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3847,8 +3847,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/alive.rs::KEEP#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
-  "code": "288308c3a09091c1",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`",
+  "code": "116c241fb1ea5ae4",
   "note": "50, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3877,7 +3877,7 @@
  "rust/gate/crates/rustc/src/rustc/cover.rs::build#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`",
-  "code": "1a3755dd48ae8628",
+  "code": "844a7d3bd4b91ddf",
   "note": "the heal waits stale::LOCK_S, runs once per family, and is not tried again crate by crate after the group's heal",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3905,8 +3905,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/drain.rs::AGAIN#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
-  "code": "6efd551d5fabf6f4",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
+  "code": "265889952518bd0e",
   "note": "50 ms, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3934,8 +3934,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/drain.rs::DRAIN#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
-  "code": "a2d7755b29e59414",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
+  "code": "e9b69629dfb8c46f",
   "note": "250 ms, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3963,8 +3963,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/drain.rs::ended#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
-  "code": "4af3d06658e33751",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`",
+  "code": "b5795a849228db34",
   "note": "waits DRAIN, finds holders twice AGAIN apart, writes the HELD line, reads a pipe no process holds to its end",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -3992,8 +3992,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/left.rs::GRACE#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
-  "code": "adb130ce900ab5a1",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
+  "code": "54eaaa33bdf26e1f",
   "note": "1 s, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4021,8 +4021,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/left.rs::ended#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
-  "code": "8c9fc5199b8ff929",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
+  "code": "9ca60446e4b3bab3",
   "note": "a process found, then found again after GRACE, is named and killed",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4050,8 +4050,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/run.rs::leak_checked#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
-  "code": "591e61c2f23f4499",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
+  "code": "67a8ab86a18a7f73",
   "note": "its own TMPDIR; an entry or process left fails the crate by name with the fix",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4079,8 +4079,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/stale.rs::LOCK_S#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`",
-  "code": "57b450530eea96dc",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`",
+  "code": "a4390de7fcd96894",
   "note": "120 s, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4108,8 +4108,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/under_load.rs::GRACE_S#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
-  "code": "e0b7a01d965403d0",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "53246f05d28f0c02",
   "note": "10 s, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4137,8 +4137,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/under_load.rs::MAX_MINUTES_CAP#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
-  "code": "b83885b1fdea3895",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "2fd3ddec3329705c",
   "note": "60, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4166,8 +4166,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/under_load.rs::PER_CORE#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
-  "code": "b696a56c3cb09a74",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "906f53969bdd9d44",
   "note": "3, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4195,8 +4195,8 @@
  },
  "rust/gate/crates/rustc/src/rustc/under_load/warden.rs::sentinel#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
-  "code": "ef23dd13d7dc0eb6",
+  "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`",
+  "code": "baaaf3b60799b4ad",
   "note": "first member of a new process group, runs `sleep <after>; kill -s KILL 0`, as decided",
   "pages": {
    "COMPILER_RUNS_SUPERVISED": {
@@ -4414,8 +4414,8 @@
  },
  "rust/gate/crates/task/src/tick/briefed.rs::of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "01eb6ff514b27a07",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "4ea29b2a495a32ee",
   "note": "the last brief's tier, a brief with no tier read by its time against SWITCHED, else the tier in force",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -4455,8 +4455,8 @@
  },
  "rust/gate/crates/task/src/tick/briefed.rs::tier#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "7aaf878e3b6b3450",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "82e8c505a508a94a",
   "note": "one task's brief tier",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -4496,8 +4496,8 @@
  },
  "rust/gate/crates/task/src/tick/refusal.rs::refusal#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
-  "code": "acaa8ea5cffa535d",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`",
+  "code": "520c963cc840a339",
   "note": "the tick reads the briefed tier; past builder the plan gate is put off",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -4537,8 +4537,8 @@
  },
  "rust/gate/crates/task/src/tick/refusal.rs::refusal#PLAN_REVIEWED_BEFORE_TICK@2": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
-  "code": "acaa8ea5cffa535d",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`",
+  "code": "520c963cc840a339",
   "note": "the procedure branch (lines 481-485) refuses on procedure_owed and never reads ask.escaped, where why.md says PLAN_REVIEW_OK \"opens a procedure task's procedure-close-owed at the tick and the push as any row the gate holds, recorded\"; fix: code; effect: `make tick PLAN_REVIEW_OK=...` of a procedure task with no close-out is refused at the tick while the push honors the same escape",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -5205,7 +5205,7 @@
  "rust/guard/shared/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
-  "code": "f26de7ae25f23312",
+  "code": "3adc6e5f35e9ccb7",
   "note": "the idle check's record of a waiting shell (id, pid, file) matches CLAUDE.md's \"each among the shells writing into its `tasks/<id>.output`\"",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -5817,8 +5817,8 @@
  },
  "rust/guard/shared/src/procedure.rs::LISTED#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "a67a2a41932ac0bb",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
+  "code": "b3a17f1803c3d7f7",
   "note": "the four kind names are spec US3's list, which neither CLAUDE.md nor why.md decides; the citation should be NONE, or the procedures' own decision if one holds the kinds",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -5858,8 +5858,8 @@
  },
  "rust/guard/shared/src/procedure.rs::RECORDER#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "ec6d869635f9da70",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
+  "code": "d2e127cd163ed6f1",
   "note": "make procedure-close",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -6086,7 +6086,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
-  "code": "85055161fa699a45",
+  "code": "b5d13f3e0983e941",
   "note": "90 * 60 s, which is ident.json's 90 minutes",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -6127,7 +6127,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
-  "code": "336cb02ebd90e426",
+  "code": "c0f78acb1f15d1d3",
   "note": "ORed into an until head, ANDed into a while head, first statement of a for body, exit 4, skips a command already holding the timeout text",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -6168,7 +6168,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`",
-  "code": "e2c11d2cee44e018",
+  "code": "1ac720a0d80dd615",
   "note": "last file operand, `|| exit 3`, until/while forms as decided, a loop that already has a liveness part is left alone",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -6209,7 +6209,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
-  "code": "382d5611a2920fc6",
+  "code": "c02ce8c4cfc2f6cc",
   "note": "finds process-match patterns that match the command's own text",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -6307,8 +6307,8 @@
  },
  "rust/guard/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
-  "code": "5f85146e82dbaeac",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "c4e0fa2d9b468786",
   "note": "the builder-stop hold is named as a neighbor, its own ident cited",
   "pages": {
    "PLAN_REVIEWED_BEFORE_TICK": {
@@ -9566,7 +9566,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
-  "code": "9709bc0f3a3a61ae",
+  "code": "0affff4135e6a26c",
   "note": "reports only when no live run of the tree is going, scoped to the clone, does not hold the turn",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9607,7 +9607,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`",
-  "code": "4d425fc26690d9a0",
+  "code": "2bcf55b7b8c96b2e",
   "note": "only a write counts, ancestry, waiters with their children and readers set aside, scripts read up to SCRIPT_BYTES",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9636,7 +9636,7 @@
  "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.stale_waiters#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
-  "code": "5bec0d137dc84ae8",
+  "code": "71af36931f95bf1e",
   "note": "it finds loops holding a `sleep`, skips its own process and ancestors by pid, checks each path that exists except the shell snapshot and executables with writer-alive, and reports a loop on the first path that reads gone, as why.md says",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9676,7 +9676,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`",
-  "code": "52019e7dd019836d",
+  "code": "8134922cebbfa042",
   "note": "file_wait adds the proof of life to file waits only",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9717,7 +9717,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
-  "code": "52019e7dd019836d",
+  "code": "8134922cebbfa042",
   "note": "ceiling added on the file-wait, POLL_OK and bracketed paths",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9758,7 +9758,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
-  "code": "52019e7dd019836d",
+  "code": "8134922cebbfa042",
   "note": "self-matching patterns refused on the escaped and unescaped paths",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9799,7 +9799,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
-  "code": "d1a71cc5a3c9c76c",
+  "code": "ef4a96b3ca909170",
   "note": "refuses after bracketing and scoping",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9840,7 +9840,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
-  "code": "d1a71cc5a3c9c76c",
+  "code": "ef4a96b3ca909170",
   "note": "ceiling added to the bracketed process wait",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9881,7 +9881,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`",
-  "code": "74967ef0c9971ec1",
+  "code": "54eb5e24d95791ef",
   "note": "proof of life added through writer-alive.sh",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9922,7 +9922,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
-  "code": "74967ef0c9971ec1",
+  "code": "54eb5e24d95791ef",
   "note": "ceiling added at WAIT_CEILING_S",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -9963,7 +9963,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
-  "code": "74967ef0c9971ec1",
+  "code": "54eb5e24d95791ef",
   "note": "self-match refused after the proof is added",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -10004,7 +10004,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
-  "code": "5ec60253fb6fd4b5",
+  "code": "80330b173d83d20c",
   "note": "the POLL_OK path adds the ceiling, but `waiter::backgrounded` (line 199) can return before any ceiling or proof is added; I would need rust/guard/src/guards/no_poll_hooks/waiter.rs to see whether the wait it lets through gets one",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
@@ -10045,7 +10045,7 @@
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`",
-  "code": "975ae579ed27e2a1",
+  "code": "1dbad89f319eeab0",
   "note": "refuses and names the PID, log and own-make ways to wait instead",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {

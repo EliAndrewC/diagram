@@ -22,10 +22,10 @@ S="$T"
 # a Rust engine unit (feature 449 T158: the claims tools read no `.py` unit since the Python's deletion)
 mkdir -p "$S/rust/phases/src" "$S/research/questions" "$S/buildings" "$S/docs/settings"
 cat > "$S/rust/phases/src/lib.rs" <<'RS'
-//! Research:
-//!     plumbing - NONE
+// Research:
+//     plumbing - NONE
 
-/// Research: dry share - research/questions/0033-row-villages-resson.html
+// Research: dry share - research/questions/0033-row-villages-resson.html
 pub fn far_row(x: u32) -> u32 {
     x * 2
 }
@@ -82,10 +82,10 @@ R="$(mktemp -d)"
 git -C "$R" init -q -b main; git -C "$R" -c user.name=t -c user.email=t@t commit -q --allow-empty -m root
 mkdir -p "$R/rust/phases/src" "$R/rust/parked/src" "$R/research/questions"
 cat > "$R/rust/phases/src/lib.rs" <<'RS'
-//! Research:
-//!     plumbing - NONE
+// Research:
+//     plumbing - NONE
 
-/// Research: dry share - research/questions/0033-row-villages-resson.html
+// Research: dry share - research/questions/0033-row-villages-resson.html
 pub fn far_row(x: u32) -> u32 {
     x * 2
 }

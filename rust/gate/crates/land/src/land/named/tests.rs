@@ -1,5 +1,5 @@
-//! A task lands with the files it names (451 T294): T270's landing replayed - its section's new module absent from HEAD - is refused
-//! in the first pass and lands once the file is committed; each form of line and section is read as the module's doc says.
+// A task lands with the files it names (451 T294): T270's landing replayed - its section's new module absent from HEAD - is refused
+// in the first pass and lands once the file is committed; each form of line and section is read as the module's doc says.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -129,7 +129,7 @@ fn the_refusal_names_each_file_and_is_empty_for_none() {
     assert!(said.starts_with(head), "{said}");
 }
 
-/// 477 T329: a plan rolled over into `plan/` parts (477 T238) - the file a task's section in a part names new is read there.
+// 477 T329: a plan rolled over into `plan/` parts (477 T238) - the file a task's section in a part names new is read there.
 #[test]
 fn a_section_in_a_rolled_over_part_is_read() {
     use l7r_shared::speckit::archive::plan_parts::{END, MARK};

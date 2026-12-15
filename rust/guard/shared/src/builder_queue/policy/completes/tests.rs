@@ -1,4 +1,4 @@
-//! 461 T247's reading of a hand-in's `Completes:` and `Leaves open:` lines, on 22a0b96ac6's message.
+// 461 T247's reading of a hand-in's `Completes:` and `Leaves open:` lines, on 22a0b96ac6's message.
 
 use super::{ids, ticked};
 
@@ -6,7 +6,7 @@ fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// 461 T247 on 22a0b96ac6's message: T202 on both lines, T198 left open - neither ticked; a fix's message ticks every task.
+// 461 T247 on 22a0b96ac6's message: T202 on both lines, T198 left open - neither ticked; a fix's message ticks every task.
 #[test]
 fn a_hand_in_ticks_what_its_message_completes_and_leaves_none_open() {
     let both = tasks(&["T198", "T202"]);
@@ -28,8 +28,8 @@ fn a_hand_in_ticks_what_its_message_completes_and_leaves_none_open() {
 }
 
 // GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T2a) is an id now
-/// The ids of a line: `T` and digits, a late note's one letter after them allowed (477 T161), a feature's prefix dropped; `To`,
-/// `T2ab` and a bare `T` are no id.
+// The ids of a line: `T` and digits, a late note's one letter after them allowed (477 T161), a feature's prefix dropped; `To`,
+// `T2ab` and a bare `T` are no id.
 #[test]
 fn the_ids_of_a_line_are_its_task_words() {
     assert_eq!(
@@ -39,8 +39,8 @@ fn the_ids_of_a_line_are_its_task_words() {
 }
 
 // GUARD_EDIT_OK: feature 477 T271 (review f424 of lane-363) - each side's id with its own feature
-/// 477 T261: a `Leaves open:` line's tasks before its `->` and the rest filed after it; prose with no `->`, or a side with no id,
-/// names no rest. Each id keeps its own feature (477 T271): `461:T206` is 461's, a bare id the hand-in's (`477`).
+// 477 T261: a `Leaves open:` line's tasks before its `->` and the rest filed after it; prose with no `->`, or a side with no id,
+// names no rest. Each id keeps its own feature (477 T271): `461:T206` is 461's, a bare id the hand-in's (`477`).
 #[test]
 fn a_leaves_open_line_names_its_task_and_the_rest_filed_by_its_arrow() {
     let said = "s\n\nCompletes: T250\nLeaves open: T250 -> T254\n  Leaves open: T148 (ARISEN) -> 461:T206\nLeaves open: T198's rerun - filed as 461 T242.\nLeaves open: nothing -> T9\nLeaves open: T7 -> later";
@@ -54,8 +54,8 @@ fn a_leaves_open_line_names_its_task_and_the_rest_filed_by_its_arrow() {
     );
 }
 
-/// 477 T275: a spanning hand-in (462 T5,464:T5) reads a bare id as its own feature's, a prefixed one as the prefix's: `Completes: T5`
-/// ticks 462 T5 alone, and `Leaves open: T5` keeps 462 T5 open, not 464:T5.
+// 477 T275: a spanning hand-in (462 T5,464:T5) reads a bare id as its own feature's, a prefixed one as the prefix's: `Completes: T5`
+// ticks 462 T5 alone, and `Leaves open: T5` keeps 462 T5 open, not 464:T5.
 #[test]
 fn a_spanning_hand_in_s_bare_id_is_its_own_feature_s() {
     let span = tasks(&["T5", "464:T5"]);

@@ -1,13 +1,13 @@
-//! 485 T02: the procedure tag read and placed, a procedure file's three parts and `replaces:` line checked, a name found by its
-//! file or US3's list.
+// 485 T02: the procedure tag read and placed, a procedure file's three parts and `replaces:` line checked, a name found by its
+// file or US3's list.
 
 use super::{
     check, conversion_records, find, is_conversion_record, is_name, of, parse, tagged, Replaces,
     DIR, LISTED,
 };
 
-/// 485 T10: a conversion's own records, the feature's under its directory and the claims triage's two; 485 T15: with the
-/// three the archive's tails and the roll-over's and the archive's parts' directories, all `make task-add` writes.
+// 485 T10: a conversion's own records, the feature's under its directory and the claims triage's two; 485 T15: with the
+// three the archive's tails and the roll-over's and the archive's parts' directories, all `make task-add` writes.
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
     assert_eq!(
@@ -27,8 +27,8 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
     );
 }
 
-/// 485 T15: a record is matched whole, a directory of records with every file under it, a closing `/` ignored; another feature's,
-/// a name merely beginning with a record's, and the feature's other files are no record.
+// 485 T15: a record is matched whole, a directory of records with every file under it, a closing `/` ignored; another feature's,
+// a name merely beginning with a record's, and the feature's other files are no record.
 #[test]
 fn a_file_under_a_records_directory_is_a_record() {
     for p in [
@@ -52,8 +52,8 @@ fn a_file_under_a_records_directory_is_a_record() {
     }
 }
 
-/// A file of T01's shape (`process-decision-conversion.md`): prose and a PROCESS comment before the first part, pitfall lines nested
-/// under the steps of every part, the Close-out's among them (T01's closing builder: the reader must accept those).
+// A file of T01's shape (`process-decision-conversion.md`): prose and a PROCESS comment before the first part, pitfall lines nested
+// under the steps of every part, the Close-out's among them (T01's closing builder: the reader must accept those).
 const WHOLE: &str = "# The x procedure\n\nLoad this file when: ...\n\n<!-- PROCESS: GUESS -->\n\n## Opening check\n\nreplaces: plan review\n\nRun first.\n\n- The task line names one ident.\n  - A change past it is not of this kind.\n\n## Working checklist\n\n- Read each source once.\n  - Pitfall: reading took 30%.\n\nThe builder hands in.\n\n## Close-out\n\n<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->\n\n- process-format under its stopping rule.\n  - Pitfall: 27 of 31 findings fell on old text.\n- The record: `make procedure-close F=<feature> T=<task>`.\n";
 
 #[test]

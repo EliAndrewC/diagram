@@ -1,4 +1,4 @@
-//! The checks the gate runs over text (feature 449 T065, from `scripts/gates/check-*.py`; `ask:449-T065-scope` says which of the twelve are here). `l7r-gate check <name> ...`; each is one module and records its run.
+// The checks the gate runs over text (feature 449 T065, from `scripts/gates/check-*.py`; `ask:449-T065-scope` says which of the twelve are here). `l7r-gate check <name> ...`; each is one module and records its run.
 
 use std::path::Path;
 use std::process::Command;
@@ -32,7 +32,7 @@ mod spec_lint;
 mod stale_dirs;
 mod tool_signals;
 
-/// What a check answered.
+// What a check answered.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Outcome {
     stdout: String,
@@ -41,7 +41,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    /// A self-test's verdict.
+    // A self-test's verdict.
     fn selftest(passed: bool, ok: &str, failed: String) -> Self {
         if passed {
             Self::out(ok.to_owned())
@@ -75,7 +75,7 @@ impl Outcome {
     }
 }
 
-/// `git <args>`'s NUL-separated output, or None where git cannot answer (not a repository).
+// `git <args>`'s NUL-separated output, or None where git cannot answer (not a repository).
 fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
     let done = Command::new("git")
         .arg("-C")
@@ -93,7 +93,7 @@ fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
     )
 }
 
-/// `text` with each match of `pattern` overwritten by as many spaces as it has characters.
+// `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
     pattern
         .replace_all(text, |c: &fancy_regex::Captures<'_>| {
@@ -102,7 +102,7 @@ fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
         .into_owned()
 }
 
-/// `l7r-gate check <name> [args]`.
+// `l7r-gate check <name> [args]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     let (tool, outcome) = match args.first().map(String::as_str) {

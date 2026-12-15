@@ -1,21 +1,21 @@
-//! A REPAIR'S HOLD GROWN (feature 468 T201): the correctness tier's later red ejection JOINS the open repair (468 T200, the lane's
-//! `snapshot/red.rs`), so the entry's tasks and ejected changes can grow while the tree its builder was briefed into stays held for
-//! the tasks it named; the lane's runner then restarts that builder on the entry as it now stands (the lane's
-//! `dispatch/builder/tier.rs`), and its brief (`make builder-brief T=<every task> ... REPAIR=r<n>`, taken `at=staging
-//! keep=pick:<every change>`) found the tree held by a part of its bundle - handed back untouched, then refused by
-//! `builder_brief.rs`'s `holder_of` ("a bundle is one hold, taken whole").
-//!
-//! Such a take GROWS the hold instead ([`wanted`], [`grow`]): the tree's uncommitted edits - the earlier run's work on the repair,
-//! the changes its handout applied among them - kept as a commit object no ref names, the tree brought to the start the take names
-//! (`staging`'s tip as it now stands, which holds every joined change reverted), those edits applied back uncommitted by the
-//! no-commit carry's door, then each change the tree does not yet build on applied `--stacked` as a handout's are (`keep.rs`'s
-//! pick); and the registry's hold extended to every task, a `take` line logged for it and each change it builds on logged again
-//! under it, so the hand-in's reading of the hold (`builder_done/pool_log.rs`) finds them. WHY THE MOVE TO THE START, not a pick
-//! onto the tree as it stands: a change ejected by the same snapshot's re-check stood committed in the tree's HEAD (the tree was
-//! handed out before its revert), so a pick there applied nothing and the hand-in, which carries the tree's own delta onto
-//! `staging`, would have left it reverted. A conflict is kept for the builder as a handout's is; an apply that cannot end so puts
-//! the tree back as it stood (its HEAD and edits) and refuses, the hold not grown. A tree holding an unmerged path is refused, its
-//! edits untouched: what is resolved there is its builder's to finish.
+// A REPAIR'S HOLD GROWN (feature 468 T201): the correctness tier's later red ejection JOINS the open repair (468 T200, the lane's
+// `snapshot/red.rs`), so the entry's tasks and ejected changes can grow while the tree its builder was briefed into stays held for
+// the tasks it named; the lane's runner then restarts that builder on the entry as it now stands (the lane's
+// `dispatch/builder/tier.rs`), and its brief (`make builder-brief T=<every task> ... REPAIR=r<n>`, taken `at=staging
+// keep=pick:<every change>`) found the tree held by a part of its bundle - handed back untouched, then refused by
+// `builder_brief.rs`'s `holder_of` ("a bundle is one hold, taken whole").
+//
+// Such a take GROWS the hold instead ([`wanted`], [`grow`]): the tree's uncommitted edits - the earlier run's work on the repair,
+// the changes its handout applied among them - kept as a commit object no ref names, the tree brought to the start the take names
+// (`staging`'s tip as it now stands, which holds every joined change reverted), those edits applied back uncommitted by the
+// no-commit carry's door, then each change the tree does not yet build on applied `--stacked` as a handout's are (`keep.rs`'s
+// pick); and the registry's hold extended to every task, a `take` line logged for it and each change it builds on logged again
+// under it, so the hand-in's reading of the hold (`builder_done/pool_log.rs`) finds them. WHY THE MOVE TO THE START, not a pick
+// onto the tree as it stands: a change ejected by the same snapshot's re-check stood committed in the tree's HEAD (the tree was
+// handed out before its revert), so a pick there applied nothing and the hand-in, which carries the tree's own delta onto
+// `staging`, would have left it reverted. A conflict is kept for the builder as a handout's is; an apply that cannot end so puts
+// the tree back as it stood (its HEAD and edits) and refuses, the hold not grown. A tree holding an unmerged path is refused, its
+// edits untouched: what is resolved there is its builder's to finish.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -28,8 +28,8 @@ use super::{git, holds, lock, log_line, refused, save, text, Env, Pool};
 use crate::builder_done::{apply_one, builds_on, built_on, rest};
 use crate::reply;
 
-/// The tree of `trees` a take of `tasks` of `feature` with `keep` grows: one held by some of the tasks but not all, where the take
-/// applies a repair's ejected changes (`keep=pick:...`); none otherwise, a take as before.
+// The tree of `trees` a take of `tasks` of `feature` with `keep` grows: one held by some of the tasks but not all, where the take
+// applies a repair's ejected changes (`keep=pick:...`); none otherwise, a take as before.
 pub(super) fn wanted(
     trees: &[Tree],
     tasks: &[String],
@@ -42,8 +42,8 @@ pub(super) fn wanted(
         .position(|t| holds(t, tasks, feature) && !tasks.iter().all(|x| t.tasks.contains(x)))
 }
 
-/// THE GROWTH (the module's doc) of tree `i` of `trees` for `tasks` of `feature`, its start `start` and the take's `keep`: the
-/// tree's path, or the refusal with the tree as it stood.
+// THE GROWTH (the module's doc) of tree `i` of `trees` for `tasks` of `feature`, its start `start` and the take's `keep`: the
+// tree's path, or the refusal with the tree as it stood.
 pub(super) fn grow(
     p: &Pool,
     trees: &[Tree],
@@ -103,8 +103,8 @@ pub(super) fn grow(
     reply(format!("{}\n", tree.display()), notes, 0)
 }
 
-/// `tree`'s uncommitted edits carried onto `start` and each of `new` applied after them, for `holder` (the module's doc): what was
-/// said, or the refusal with the tree put back at its HEAD with its edits.
+// `tree`'s uncommitted edits carried onto `start` and each of `new` applied after them, for `holder` (the module's doc): what was
+// said, or the refusal with the tree put back at its HEAD with its edits.
 fn carried(
     p: &Pool,
     tree: &Path,
@@ -185,8 +185,8 @@ fn carried(
     }
 }
 
-/// Why `tree`, held by `was`, cannot grow to `holder` from its unmerged paths as read ([`keep::unmerged_of`]): one held, or a
-/// read that failed; none where it holds none.
+// Why `tree`, held by `was`, cannot grow to `holder` from its unmerged paths as read ([`keep::unmerged_of`]): one held, or a
+// read that failed; none where it holds none.
 pub(super) fn unmerged_refusal(
     unmerged: Result<Vec<String>, String>,
     tree: &Path,
@@ -200,15 +200,15 @@ pub(super) fn unmerged_refusal(
     }
 }
 
-/// A commit's first ten characters.
+// A commit's first ten characters.
 fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
 }
 
-/// THE GROW'S TAKE LINE (468 T211, the tier review's f260): the `take` line of `tree`'s hold by `holder`, marked `"grown": true`.
-/// A grow keeps the hold, so the tasks handed in from it before stay handed in: `pool_log::handed` reads past such a line to the
-/// hold's first take, where a plain take would have dropped their `done` lines - T01 handed in again, and the last hand-in leaving
-/// it in the rest, the tree never released.
+// THE GROW'S TAKE LINE (468 T211, the tier review's f260): the `take` line of `tree`'s hold by `holder`, marked `"grown": true`.
+// A grow keeps the hold, so the tasks handed in from it before stay handed in: `pool_log::handed` reads past such a line to the
+// hold's first take, where a plain take would have dropped their `done` lines - T01 handed in again, and the last hand-in leaving
+// it in the rest, the tree never released.
 fn grown_take(p: &Pool, env: &Env, tree: &Path, holder: &str) {
     log_line(
         p,

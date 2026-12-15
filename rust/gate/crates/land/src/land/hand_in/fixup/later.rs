@@ -1,24 +1,24 @@
-//! A FIX-UP OWED WHILE ITS GATE RUNS IS HANDED IN WITH EVERY RED OF THAT GATE (468 T28, lane-71's tier-review finding f111; 461
-//! FR-004, the GM 2026-11-28: "let's fix all the coverage issues all at once"): since 468 T18 the batch's one fix-up is owed at
-//! the gate's first one-pass red, and since T20 each later red of the same attempt is appended to its repair entry with one `owed`
-//! wake (`appended`). A builder that handed in before such a red was appended left it to no one: the commit arrived, the fix-up
-//! counted spent, and the next attempt read that red by the rules before it - placed ejects, unplaced halves (the lane's
-//! `runner/run/fixup.rs` module doc). Lane-72 and lane-73 (2026-12-01) had their cover-step reds appended 16 and 12 minutes after
-//! the early fix-up was owed, well inside a fix-up builder's time to a hand-in.
-//!
-//! So the hand-in of a fix-up is held at its `ready` step (the lane takes the commit only once that attempt ends anyway, so the hold
-//! costs the batch nothing):
-//!
-//! 1. WHILE THE GATE STILL RUNS: the repair's last `fixup` line marked early names its attempt's file, no `run`, `beside` or
-//!    ended `fixup` line of the batch names that file after it, no line before it ended its own gate (a `run` line of the file, a
-//!    `beside` line of its `t0`; 472 T39), and a runner holds the lane's lock. A runner gone mid-gate appends
-//!    nothing more, so its absence lets the hand-in through (no line would ever end the wait).
-//! 2. WHILE A RED APPENDED SINCE THE BRIEF IS UNSHOWN: an `owed` wake of the repair whose `appended` units the builder was not
-//!    briefed with (stamped at or after the tree's last brief line; every one where that line has no time) and no refusal of this
-//!    tree has named.
-//!
-//! Each refusal names the reds and records them as shown in the tree's git directory ([`SHOWN`]), so a builder is told each red
-//! once and the hand-in after the last passes.
+// A FIX-UP OWED WHILE ITS GATE RUNS IS HANDED IN WITH EVERY RED OF THAT GATE (468 T28, lane-71's tier-review finding f111; 461
+// FR-004, the GM 2026-11-28: "let's fix all the coverage issues all at once"): since 468 T18 the batch's one fix-up is owed at
+// the gate's first one-pass red, and since T20 each later red of the same attempt is appended to its repair entry with one `owed`
+// wake (`appended`). A builder that handed in before such a red was appended left it to no one: the commit arrived, the fix-up
+// counted spent, and the next attempt read that red by the rules before it - placed ejects, unplaced halves (the lane's
+// `runner/run/fixup.rs` module doc). Lane-72 and lane-73 (2026-12-01) had their cover-step reds appended 16 and 12 minutes after
+// the early fix-up was owed, well inside a fix-up builder's time to a hand-in.
+//
+// So the hand-in of a fix-up is held at its `ready` step (the lane takes the commit only once that attempt ends anyway, so the hold
+// costs the batch nothing):
+//
+// 1. WHILE THE GATE STILL RUNS: the repair's last `fixup` line marked early names its attempt's file, no `run`, `beside` or
+//    ended `fixup` line of the batch names that file after it, no line before it ended its own gate (a `run` line of the file, a
+//    `beside` line of its `t0`; 472 T39), and a runner holds the lane's lock. A runner gone mid-gate appends
+//    nothing more, so its absence lets the hand-in through (no line would ever end the wait).
+// 2. WHILE A RED APPENDED SINCE THE BRIEF IS UNSHOWN: an `owed` wake of the repair whose `appended` units the builder was not
+//    briefed with (stamped at or after the tree's last brief line; every one where that line has no time) and no refusal of this
+//    tree has named.
+//
+// Each refusal names the reds and records them as shown in the tree's git directory ([`SHOWN`]), so a builder is told each red
+// once and the hand-in after the last passes.
 
 use std::path::Path;
 
@@ -28,10 +28,10 @@ use l7r_shared::lane_log::lines_of;
 use l7r_shared::lane_wake;
 use serde_json::Value;
 
-/// The file of the tree's git directory holding the units its refusals named.
+// The file of the tree's git directory holding the units its refusals named.
 pub(super) const SHOWN: &str = "l7r-fixup-shown";
 
-/// The strings of `v`, an array.
+// The strings of `v`, an array.
 fn strings(v: &Value) -> Vec<String> {
     v.as_array()
         .into_iter()
@@ -41,10 +41,10 @@ fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-/// Unit `unit` of batch `batch` as a refusal names it (468 T244): a tier review finding (`review <id> <class>`) with its commit and
-/// text from the review's `log`, as the restart's Mend list named it (the lane's `dispatch/builder.rs` `mend`) - since 468 T228 a
-/// builder at work learns of an appended finding only here, with no session to ask; any other unit, or a finding the log holds no
-/// line for, as it stands.
+// Unit `unit` of batch `batch` as a refusal names it (468 T244): a tier review finding (`review <id> <class>`) with its commit and
+// text from the review's `log`, as the restart's Mend list named it (the lane's `dispatch/builder.rs` `mend`) - since 468 T228 a
+// builder at work learns of an appended finding only here, with no session to ask; any other unit, or a finding the log holds no
+// line for, as it stands.
 fn told(log: &[Value], batch: &str, unit: &str) -> String {
     let finding = |(id, class): (&str, &str)| {
         let f = log
@@ -63,7 +63,7 @@ fn told(log: &[Value], batch: &str, unit: &str) -> String {
         .unwrap_or_else(|| unit.to_owned())
 }
 
-/// The attempt file of `r`'s gate where it still runs (the module's 1), among its batch's `lines`.
+// The attempt file of `r`'s gate where it still runs (the module's 1), among its batch's `lines`.
 fn running(common: &Path, r: &Repair, lines: &[&Value]) -> Option<String> {
     let early =
         |l: &&Value| l["event"] == "fixup" && l["repair"] == r.id.as_str() && l["early"] == true;
@@ -87,12 +87,12 @@ fn running(common: &Path, r: &Repair, lines: &[&Value]) -> Option<String> {
     (!ended && lane_wake::runner_lives(common)).then(|| at.to_owned())
 }
 
-/// Why fix-up `r`'s hand-in from the tree of `git_dir`, briefed at `briefed`, waits (the module's doc), its refusal's words before
-/// the re-run; none where it goes on. The units it names are recorded as shown.
-///
-/// # Errors
-///
-/// The shown units that could not be written.
+// Why fix-up `r`'s hand-in from the tree of `git_dir`, briefed at `briefed`, waits (the module's doc), its refusal's words before
+// the re-run; none where it goes on. The units it names are recorded as shown.
+//
+// # Errors
+//
+// The shown units that could not be written.
 pub(super) fn held(
     common: &Path,
     git_dir: &Path,

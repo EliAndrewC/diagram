@@ -1,4 +1,4 @@
-//! [`waits`]'s own reading of the lane's log: a snapshot batch formed since the last spent end holds nothing (468 T157, step 4).
+// [`waits`]'s own reading of the lane's log: a snapshot batch formed since the last spent end holds nothing (468 T157, step 4).
 
 use super::{waits, EVENT};
 use crate::runner::run::snapshot::MODE;
@@ -16,8 +16,8 @@ fn a_snapshot_batch_formed_since_the_spent_end_holds_the_next_snapshot_no_longer
     assert!(!waits(nowhere, nowhere, &[spent, formed], "d1"));
 }
 
-/// 477 T29: a kept carry the end filed as a repair of its own is named as that repair's, never picked a second time; one not filed
-/// is taken first, as before.
+// 477 T29: a kept carry the end filed as a repair of its own is named as that repair's, never picked a second time; one not filed
+// is taken first, as before.
 #[test]
 fn a_filed_carry_is_named_never_taken_twice() {
     let kept = "refs/l7r/fixup-ended/lane-1";

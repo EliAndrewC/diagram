@@ -1,4 +1,4 @@
-//! The earlier rounds a bundle carries: the rounds kept, the rulings, the replies beside the MANIFEST.
+// The earlier rounds a bundle carries: the rounds kept, the rulings, the replies beside the MANIFEST.
 
 use serde_json::json;
 
@@ -198,8 +198,8 @@ fn a_later_round_is_handed_every_change_since_what_the_last_round_was_bundled_a_
     assert!(calm.contains("**Round 2**") && !calm.contains("The change since round"));
 }
 
-/// 451 T196, T184's split of 0059 to 0333 in small: a later round pairs a change on a page the subject's pointer now reaches, the target
-/// diffed against the page it left, so a line moved verbatim is no change and one restated as it moved is paired with its old self.
+// 451 T196, T184's split of 0059 to 0333 in small: a later round pairs a change on a page the subject's pointer now reaches, the target
+// diffed against the page it left, so a line moved verbatim is no change and one restated as it moved is paired with its old self.
 #[test]
 fn a_later_round_pairs_a_change_on_a_split_s_target_page() {
     let root = scratch("bundle-earlier-split");
@@ -244,10 +244,10 @@ fn a_later_round_pairs_a_change_on_a_split_s_target_page() {
     assert!(has_pair && !has_moved, "{text}");
 }
 
-/// 451 T249, the guest-quarters round of 2026-11-24 in small: a later round whose last round's bundle kept no snapshot (bundled
-/// before 451 T189) gets no change section, and its MANIFEST says so in one line under its title, the check told to judge the whole
-/// unit; a first round, a unit with rulings only, and a later round whose last bundle was kept get no such line, and a rebuild
-/// before the dispatch keeps it.
+// 451 T249, the guest-quarters round of 2026-11-24 in small: a later round whose last round's bundle kept no snapshot (bundled
+// before 451 T189) gets no change section, and its MANIFEST says so in one line under its title, the check told to judge the whole
+// unit; a first round, a unit with rulings only, and a later round whose last bundle was kept get no such line, and a rebuild
+// before the dispatch keeps it.
 #[test]
 fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole_unit() {
     let root = scratch("bundle-earlier-scope");

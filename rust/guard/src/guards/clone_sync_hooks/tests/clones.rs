@@ -1,8 +1,8 @@
-//! THE SESSION CLONE'S OWN RULES (476 T12, step 11's unit R-H2): the cases of the code only the old shape reaches - a session's name
-//! routed to `.clones/<name>`, the forbidden names, the unnamed-session notice, a claim naming the clone at the prompt, a clone's
-//! own objects and its sync-in against main alone - on the template's clone with no registry. In the develop branch layout the
-//! registry names the coordinator's tree before any of them is asked (`tests.rs` holds that shape's cases), so each answers nothing
-//! there; R0, last, deletes this file with the code it covers. Do not add a case here for a rule the new shape reaches.
+// THE SESSION CLONE'S OWN RULES (476 T12, step 11's unit R-H2): the cases of the code only the old shape reaches - a session's name
+// routed to `.clones/<name>`, the forbidden names, the unnamed-session notice, a claim naming the clone at the prompt, a clone's
+// own objects and its sync-in against main alone - on the template's clone with no registry. In the develop branch layout the
+// registry names the coordinator's tree before any of them is asked (`tests.rs` holds that shape's cases), so each answers nothing
+// there; R0, last, deletes this file with the code it covers. Do not add a case here for a rule the new shape reaches.
 
 use serde_json::json;
 
@@ -52,7 +52,7 @@ fn a_forbidden_name_or_another_sessions_clone_is_refused() {
     );
 }
 
-/// The transcript reads one Edit of `a.txt` in the clone makes (`Session::reads`).
+// The transcript reads one Edit of `a.txt` in the clone makes (`Session::reads`).
 fn edit_reads(w: &World, transcript: &str) -> u32 {
     let input = json!({"session_id": "s", "transcript_path": transcript, "tool_name": "Edit", "tool_input": {"file_path": w.clone.join("a.txt").to_string_lossy()}});
     let session = w.session(&input);
@@ -71,8 +71,8 @@ fn edit_reads(w: &World, transcript: &str) -> u32 {
     session.reads.get()
 }
 
-/// 451 T384: a dirty clone's Edit is let through without the session's name, so it reads no transcript (the name was asked first:
-/// one read, the whole transcript where it holds no `/rename`); a clean clone's still asks it, to judge where the edit is routed.
+// 451 T384: a dirty clone's Edit is let through without the session's name, so it reads no transcript (the name was asked first:
+// one read, the whole transcript where it holds no `/rename`); a clean clone's still asks it, to judge where the edit is routed.
 #[test]
 fn a_dirty_clones_edit_reads_no_transcript() {
     let w = World::clones("lazy-name");
@@ -82,7 +82,7 @@ fn a_dirty_clones_edit_reads_no_transcript() {
     assert_eq!(edit_reads(&w, &me), 0);
 }
 
-/// Main's commit the clone has not fetched: its count is unknown, so the notice says `new`.
+// Main's commit the clone has not fetched: its count is unknown, so the notice says `new`.
 #[test]
 fn a_dirty_clones_run_behind_an_unfetched_main_is_told_of_new_commits() {
     let w = World::clones("unfetched");
@@ -133,7 +133,7 @@ fn a_pool_tree_of_a_clone_is_no_sessions_tree() {
     assert!(!super::super::home(&w.main.join(".clones/ghost")));
 }
 
-/// 463 T100: the clone is judged against main alone - its sync-in takes main, never `develop`.
+// 463 T100: the clone is judged against main alone - its sync-in takes main, never `develop`.
 #[test]
 fn a_clone_is_not_judged_against_develop() {
     let w = World::clones("clone-develop");

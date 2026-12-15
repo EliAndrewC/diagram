@@ -1,62 +1,62 @@
-//! `l7r-gate measure event-log refile` - `make events-refile` (feature 451 T26): the one-time re-filing of the event-log lines written
-//! before T26's writer landed, each moved to the log of the feature of the task it carries. WHY: the writer filed every line under the
-//! clone's `.specify/feature.json`, which `make task-start` rewrites to the feature started last, so with 449 and 451 worked in one clone
-//! a 451 builder's `T26` sat in 449's log as 449's T26 (observed 2026-11-20, method: `make events-refile DRY=1` on this clone's logs).
-//!
-//! Two rules, in order, the writer's own chain run backwards (`event_log_hooks/filed.rs`):
-//! - BY BRIEF: a subagent's line (`by`; a SubagentStart/Stop's `aid`; an Agent call's own dispatch by `aid` or its tool-use id) whose
-//!   dispatch's brief - its meta file's `description`, under `<projects>/*/<sid>/subagents/` - names a feature other than its log's (the writer's `brief_feature`)
-//!   moves there, unless the line carries its own `T=` of its log's feature. Its task becomes the brief's `T<n>`; else stays where it is
-//!   one of the new feature's; else that feature's task-start in force at the line's time; else none.
-//! - BY TASK ID: a line whose `task` is no task of its log's feature (`tasks.md` and `tasks-done.md`) moves to the feature whose
-//!   task-start of that id was in force at the line's time (else the latest that started it), when that feature has the id. The ids
-//!   collide across features (`T03` is a task of 16 features), so the clone's own starts say which one this line meant. The rule is the
-//!   writer's own `started`, called with the starts made by the line's time (451 T56: one reader, not a copy), so a start more than
-//!   72 h before the line names none (451 T53's `STALE_START_S`).
-//! - BOUNDED (471 T16): the task-id and fallback rules take only a line written before 451 T56's writer landed ([`WRITER_SINCE`]); a
-//!   later line was filed by the writer's own chain, is left where it is and counted apart.
-//!   The brief rule likewise (471 T24): its 161 moves of 2026-12-02 were all of lines written after it, 147 of them a 451 T420 builder's
-//!   lines sent to 452, which has no T420, by a brief naming `(T420, T425, 452)`.
-//! - BY THE FALLBACK (451 T56): where no start names the task, the writer's next link - feature.json at the line's time, which
-//!   `make task-start` rewrites to the feature it starts, so the feature of the clone's last start by then - when that feature has the
-//!   id, the line marked `"fallback": true` as the writer marks it. WHY: 451 T47's three spec-fidelity rounds, briefed `T47 plan review`,
-//!   sat in 385's log by 385's T47 start of 2026-10-18, 23 lines that the stale rule alone leaves where they are (observed 2026-11-21,
-//!   method: `make events-refile DRY=1`, its lines left joined to their meta files and `task-starts.jsonl`). A line nothing places is
-//!   left and counted.
-//!
-//! `--by-builder` (471 T01, `refile/by_builder.rs`; `make events-refile BY_BUILDER=1`): the within-log rule ALONE, no line moved between
-//! logs - an agent's line booked to its log's mark whose own description names no task re-booked in place to the task its builder's
-//! reading names, as 451 T161's writer books it now. WHY alone: on 2026-12-01 the rules above, run DRY over this clone's 49 logs, would
-//! move 7,018 lines, 5,977 of them by the fallback (467 -> 461 alone 2,577) - lines the writer since 451 T161 and T529 filed by their
-//! own words, which feature.json's guess would misfile (filed as 471 T16) - while the within-log rule re-books 3,412 lines of 449's.
-//!
-//! Idempotent: a moved line is filed where both rules leave it, and a line already in its target is not appended twice. The target is
-//! appended to (`O_APPEND`, as the hooks write - both readers sort by `t`, and `reversal` reads a log as a set); the source is rewritten
-//! through a temporary file, any line a live hook appended meanwhile carried over before the rename.
-//!
-//! - BY THE TOOLS' OWNER (470 T81, `refile/by_tools.rs`), before all: the develop tools refresh's `l7r-tools` build and its wait, filed
-//!   by no task in the mirror clone's fallback feature, go to 464 T62, whenever written.
-//! - BY THE POOL'S HOLD (471 T13, `refile/by_hold.rs`), first: a pool tree's `Phase` line goes to the feature its tree's holder was
-//!   held for at the line's start, its task the holder's (648 of diagram-backlog-b1's lines in `_unassigned.jsonl`, 2026-11-27).
-//! - BY THE LANE'S REPAIR (471 T23, `refile/by_repair.rs`), next, whenever written: a line booked to a repair id `r<n>`, or of a
-//!   dispatch whose brief names `Repair r<n>`, goes to the feature that entry of `l7r-lane/repairs.jsonl` names, its task the entry's.
-//! - BY A BARE ID (471 T23, `refile/by_bare.rs`), last, whenever written: a line whose task its log's feature lacks, of a dispatch
-//!   whose brief names that task bare, goes to the one other feature that has it.
-//! - 471 T25: a later line whose task its log's feature lacks and its brief's feature has moves by brief; an agent's own dispatch of
-//!   another whose brief names no feature goes by its own agent's brief ([`dispatcher`]); the taking of main's repairs go to 464 T03
-//!   and a fix-up's brief names its repair (`refile/by_repair.rs`); a bare id several features have goes to the one its prompt names
-//!   with its feature (`refile/by_bare.rs`). DRY on the mirror's logs, 2026-12-03: 506 lines left -> 86, 1,087 moved -> 1,712.
-//! - 471 T26: a brief's bare number counts for a feature that has the line's task its log's lacks, not only for one a task-start
-//!   worked ([`briefed`]: the staged tiers start no task); a bare id is placed by its dispatch's prompt whether or not the brief names
-//!   it - with its feature, else bare where one feature has it - the scratch files the prompt names read with it (`refile/by_bare.rs`).
-//!   DRY on the mirror's logs, 2026-12-04: 86 lines left -> 25, each of the 61 to the feature its brief, prompt or scratch file names.
-//!
-//! `--from <events dir>` (451 T76): the logs re-filed are read from that directory and their kept lines written back there, the moved
-//! lines appended to `--dir`'s logs. WHY: the mirror's `.git/l7r-events/_unassigned.jsonl`, written from /diagram before 451 T74 filed a
-//! call under its session's clone, held 13 lines these rules file to 405, 430 and 449 and 2 that T74's merge had put in 451's log
-//! (observed 2026-11-21, method: this run without `--from` on a scratch copy of that file). Only a line the rules send to a feature
-//! other than its source log's name moves; a line they leave stays in the source, so a mirror's log of the clone's own feature is not
-//! merged by it (T74 merged its 451 log with a one-off script). The source directory gains no log: every target is `--dir`'s.
+// `l7r-gate measure event-log refile` - `make events-refile` (feature 451 T26): the one-time re-filing of the event-log lines written
+// before T26's writer landed, each moved to the log of the feature of the task it carries. WHY: the writer filed every line under the
+// clone's `.specify/feature.json`, which `make task-start` rewrites to the feature started last, so with 449 and 451 worked in one clone
+// a 451 builder's `T26` sat in 449's log as 449's T26 (observed 2026-11-20, method: `make events-refile DRY=1` on this clone's logs).
+//
+// Two rules, in order, the writer's own chain run backwards (`event_log_hooks/filed.rs`):
+// - BY BRIEF: a subagent's line (`by`; a SubagentStart/Stop's `aid`; an Agent call's own dispatch by `aid` or its tool-use id) whose
+//   dispatch's brief - its meta file's `description`, under `<projects>/*/<sid>/subagents/` - names a feature other than its log's (the writer's `brief_feature`)
+//   moves there, unless the line carries its own `T=` of its log's feature. Its task becomes the brief's `T<n>`; else stays where it is
+//   one of the new feature's; else that feature's task-start in force at the line's time; else none.
+// - BY TASK ID: a line whose `task` is no task of its log's feature (`tasks.md` and `tasks-done.md`) moves to the feature whose
+//   task-start of that id was in force at the line's time (else the latest that started it), when that feature has the id. The ids
+//   collide across features (`T03` is a task of 16 features), so the clone's own starts say which one this line meant. The rule is the
+//   writer's own `started`, called with the starts made by the line's time (451 T56: one reader, not a copy), so a start more than
+//   72 h before the line names none (451 T53's `STALE_START_S`).
+// - BOUNDED (471 T16): the task-id and fallback rules take only a line written before 451 T56's writer landed ([`WRITER_SINCE`]); a
+//   later line was filed by the writer's own chain, is left where it is and counted apart.
+//   The brief rule likewise (471 T24): its 161 moves of 2026-12-02 were all of lines written after it, 147 of them a 451 T420 builder's
+//   lines sent to 452, which has no T420, by a brief naming `(T420, T425, 452)`.
+// - BY THE FALLBACK (451 T56): where no start names the task, the writer's next link - feature.json at the line's time, which
+//   `make task-start` rewrites to the feature it starts, so the feature of the clone's last start by then - when that feature has the
+//   id, the line marked `"fallback": true` as the writer marks it. WHY: 451 T47's three spec-fidelity rounds, briefed `T47 plan review`,
+//   sat in 385's log by 385's T47 start of 2026-10-18, 23 lines that the stale rule alone leaves where they are (observed 2026-11-21,
+//   method: `make events-refile DRY=1`, its lines left joined to their meta files and `task-starts.jsonl`). A line nothing places is
+//   left and counted.
+//
+// `--by-builder` (471 T01, `refile/by_builder.rs`; `make events-refile BY_BUILDER=1`): the within-log rule ALONE, no line moved between
+// logs - an agent's line booked to its log's mark whose own description names no task re-booked in place to the task its builder's
+// reading names, as 451 T161's writer books it now. WHY alone: on 2026-12-01 the rules above, run DRY over this clone's 49 logs, would
+// move 7,018 lines, 5,977 of them by the fallback (467 -> 461 alone 2,577) - lines the writer since 451 T161 and T529 filed by their
+// own words, which feature.json's guess would misfile (filed as 471 T16) - while the within-log rule re-books 3,412 lines of 449's.
+//
+// Idempotent: a moved line is filed where both rules leave it, and a line already in its target is not appended twice. The target is
+// appended to (`O_APPEND`, as the hooks write - both readers sort by `t`, and `reversal` reads a log as a set); the source is rewritten
+// through a temporary file, any line a live hook appended meanwhile carried over before the rename.
+//
+// - BY THE TOOLS' OWNER (470 T81, `refile/by_tools.rs`), before all: the develop tools refresh's `l7r-tools` build and its wait, filed
+//   by no task in the mirror clone's fallback feature, go to 464 T62, whenever written.
+// - BY THE POOL'S HOLD (471 T13, `refile/by_hold.rs`), first: a pool tree's `Phase` line goes to the feature its tree's holder was
+//   held for at the line's start, its task the holder's (648 of diagram-backlog-b1's lines in `_unassigned.jsonl`, 2026-11-27).
+// - BY THE LANE'S REPAIR (471 T23, `refile/by_repair.rs`), next, whenever written: a line booked to a repair id `r<n>`, or of a
+//   dispatch whose brief names `Repair r<n>`, goes to the feature that entry of `l7r-lane/repairs.jsonl` names, its task the entry's.
+// - BY A BARE ID (471 T23, `refile/by_bare.rs`), last, whenever written: a line whose task its log's feature lacks, of a dispatch
+//   whose brief names that task bare, goes to the one other feature that has it.
+// - 471 T25: a later line whose task its log's feature lacks and its brief's feature has moves by brief; an agent's own dispatch of
+//   another whose brief names no feature goes by its own agent's brief ([`dispatcher`]); the taking of main's repairs go to 464 T03
+//   and a fix-up's brief names its repair (`refile/by_repair.rs`); a bare id several features have goes to the one its prompt names
+//   with its feature (`refile/by_bare.rs`). DRY on the mirror's logs, 2026-12-03: 506 lines left -> 86, 1,087 moved -> 1,712.
+// - 471 T26: a brief's bare number counts for a feature that has the line's task its log's lacks, not only for one a task-start
+//   worked ([`briefed`]: the staged tiers start no task); a bare id is placed by its dispatch's prompt whether or not the brief names
+//   it - with its feature, else bare where one feature has it - the scratch files the prompt names read with it (`refile/by_bare.rs`).
+//   DRY on the mirror's logs, 2026-12-04: 86 lines left -> 25, each of the 61 to the feature its brief, prompt or scratch file names.
+//
+// `--from <events dir>` (451 T76): the logs re-filed are read from that directory and their kept lines written back there, the moved
+// lines appended to `--dir`'s logs. WHY: the mirror's `.git/l7r-events/_unassigned.jsonl`, written from /diagram before 451 T74 filed a
+// call under its session's clone, held 13 lines these rules file to 405, 430 and 449 and 2 that T74's merge had put in 451's log
+// (observed 2026-11-21, method: this run without `--from` on a scratch copy of that file). Only a line the rules send to a feature
+// other than its source log's name moves; a line they leave stays in the source, so a mirror's log of the clone's own feature is not
+// merged by it (T74 merged its 451 log with a one-off script). The source directory gains no log: every target is `--dir`'s.
 
 use l7r_shared::env::Reader;
 use std::collections::{BTreeMap, HashMap};
@@ -75,38 +75,38 @@ use crate::measure::task_time::held::{self, Hold};
 use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--by-builder] [--dry-run]\n";
-/// The commands whose `T=` a line carries as its own (`event_log_hooks::tool_fields`).
+// The commands whose `T=` a line carries as its own (`event_log_hooks::tool_fields`).
 const CARRYING: [&str; 4] = ["tick", "task-start", "decide", "land"];
-/// A task start's own lines come before its row (the `PreToolUse`) or within its call: a start this soon after the line still counts.
-/// GUESS knob: 60 s. 322 of 335 `task-start` calls took 60 s or less, p90 9.4 s, measured 2026-11-20 (the `ms` of every log's
-/// `task-start` `PostToolUse` line); a longer call's `PreToolUse` finds no start of its own and is left, counted.
+// A task start's own lines come before its row (the `PreToolUse`) or within its call: a start this soon after the line still counts.
+// GUESS knob: 60 s. 322 of 335 `task-start` calls took 60 s or less, p90 9.4 s, measured 2026-11-20 (the `ms` of every log's
+// `task-start` `PostToolUse` line); a longer call's `PreToolUse` finds no start of its own and is left, counted.
 const START_SLACK: f64 = 60.0;
-/// The writer of 451 T56 (61edde981d, landed 2026-11-21T03:32:51-05:00) runs the task-id and fallback rules itself as it files a line,
-/// and since 451 T161 and T529 files a line by its own words first, so those two rules re-file only a line written before it (471 T16),
-/// and the brief rule too (471 T24: T26's writer already filed by brief).
-/// WHY: on 2026-12-01, run DRY over the clone's 49 logs without this bound, they would have moved 7,018 lines, 5,977 by the fallback
-/// (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines feature.json's guess would misfile. CONVENTION: the commit's time, the
-/// clones' hooks rebuilt from main within minutes of it; the 451 T47 lines that motivated T56 (2026-11-20T23:56Z) fall before it.
+// The writer of 451 T56 (61edde981d, landed 2026-11-21T03:32:51-05:00) runs the task-id and fallback rules itself as it files a line,
+// and since 451 T161 and T529 files a line by its own words first, so those two rules re-file only a line written before it (471 T16),
+// and the brief rule too (471 T24: T26's writer already filed by brief).
+// WHY: on 2026-12-01, run DRY over the clone's 49 logs without this bound, they would have moved 7,018 lines, 5,977 by the fallback
+// (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines feature.json's guess would misfile. CONVENTION: the commit's time, the
+// clones' hooks rebuilt from main within minutes of it; the 451 T47 lines that motivated T56 (2026-11-20T23:56Z) fall before it.
 const WRITER_SINCE: &str = "2026-11-21T08:32:51Z";
-/// The branch whose tasks a feature's are read from beside the tree's (471 T23, [`Facts::has`]): the tools' own, where hand-ins and
-/// filings land first (`land/branches.rs`'s `STAGING`, which this crate does not build on).
+// The branch whose tasks a feature's are read from beside the tree's (471 T23, [`Facts::has`]): the tools' own, where hand-ins and
+// filings land first (`land/branches.rs`'s `STAGING`, which this crate does not build on).
 const STAGING: &str = "refs/heads/staging";
 
 fn re(p: &str) -> Regex {
     l7r_shared::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
 }
 
-/// What the run is given.
+// What the run is given.
 struct Given {
     root: PathBuf,
     dir: PathBuf,
-    /// where the logs re-filed are read and written back, `dir` unless `--from` names another (451 T76)
+    // where the logs re-filed are read and written back, `dir` unless `--from` names another (451 T76)
     from: PathBuf,
     projects: PathBuf,
     dry: bool,
-    /// page-session ids whose lines are re-booked to their brief's task (451 T168)
+    // page-session ids whose lines are re-booked to their brief's task (451 T168)
     retask: Vec<String>,
-    /// the within-log rule alone, no line moved between logs (471 T01, [`by_builder`])
+    // the within-log rule alone, no line moved between logs (471 T01, [`by_builder`])
     by_builder: bool,
 }
 
@@ -151,27 +151,27 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
     })
 }
 
-/// What the rules read, each read once.
+// What the rules read, each read once.
 struct Facts {
     root: PathBuf,
     projects: PathBuf,
     specs: Vec<String>,
     ids: HashMap<String, Vec<String>>,
-    /// the writer's reading of `task-starts.jsonl` (`event_log_hooks::starts`)
+    // the writer's reading of `task-starts.jsonl` (`event_log_hooks::starts`)
     starts: Vec<Start>,
-    /// a session's briefs and their agents: by agent id and by the dispatch's tool-use id
+    // a session's briefs and their agents: by agent id and by the dispatch's tool-use id
     briefs: HashMap<String, HashMap<String, (String, String)>>,
-    /// a session's `subagents` directory, where any (471 T01's within-log rule, [`by_builder`])
+    // a session's `subagents` directory, where any (471 T01's within-log rule, [`by_builder`])
     subagents: HashMap<String, Option<PathBuf>>,
-    /// the pool's holds of its trees (471 T13, [`by_hold`])
+    // the pool's holds of its trees (471 T13, [`by_hold`])
     holds: Vec<Hold>,
-    /// the lane's repair entries by id (471 T23, [`by_repair`])
+    // the lane's repair entries by id (471 T23, [`by_repair`])
     repairs: HashMap<String, by_repair::Entry>,
-    /// the one feature each bare task id names, as asked so far (471 T23, [`by_bare`])
+    // the one feature each bare task id names, as asked so far (471 T23, [`by_bare`])
     bare: by_bare::Known,
     repair_id: Regex,
     repair_named: Regex,
-    /// [`WRITER_SINCE`] in UTC seconds: a line at or after it is not moved by task id or the fallback (471 T16)
+    // [`WRITER_SINCE`] in UTC seconds: a line at or after it is not moved by task id or the fallback (471 T16)
     since: f64,
     task_box: Regex,
     task_named: Regex,
@@ -202,8 +202,8 @@ impl Facts {
         }
     }
 
-    /// The one feature directory a brief's number names, the single `specs/<n>-*` (the writer's `Specs::named`; a brief's word is a
-    /// number, never a whole directory name).
+    // The one feature directory a brief's number names, the single `specs/<n>-*` (the writer's `Specs::named`; a brief's word is a
+    // number, never a whole directory name).
     fn named(&self, word: &str) -> Option<String> {
         let prefix = format!("{word}-");
         let mut hits = self.specs.iter().filter(|n| n.starts_with(&prefix));
@@ -213,11 +213,11 @@ impl Facts {
         }
     }
 
-    /// Does `feature` have task `task`, open or archived, in this tree or on `staging`? A `<number>:T<n>` of its own number is its
-    /// `T<n>` (471 T22, `held::plain`, which `make task-time` reads it by). WHY `staging` too (471 T23): a tree's tasks.md lags the
-    /// branch every hand-in and filing lands on, and a task filed there since read as no task of its feature - on 2026-12-02 the
-    /// fallback rule moved 127 lines of 471's own T22 to 461, which has a T22 (observed by `make events-refile DRY=1` in a pool tree
-    /// whose 471 tasks.md predated T22's filing). A feature's ids only grow, so the union is safe; no `staging` here reads as none.
+    // Does `feature` have task `task`, open or archived, in this tree or on `staging`? A `<number>:T<n>` of its own number is its
+    // `T<n>` (471 T22, `held::plain`, which `make task-time` reads it by). WHY `staging` too (471 T23): a tree's tasks.md lags the
+    // branch every hand-in and filing lands on, and a task filed there since read as no task of its feature - on 2026-12-02 the
+    // fallback rule moved 127 lines of 471's own T22 to 461, which has a T22 (observed by `make events-refile DRY=1` in a pool tree
+    // whose 471 tasks.md predated T22's filing). A feature's ids only grow, so the union is safe; no `staging` here reads as none.
     fn has(&mut self, feature: &str, task: &str) -> bool {
         let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
@@ -237,8 +237,8 @@ impl Facts {
         self.ids[feature].iter().any(|t| t == task)
     }
 
-    /// The starts at or before `at` (with the slack), in file order: what the writer had read at the line's time. A start whose time
-    /// does not parse has no place in time, so none.
+    // The starts at or before `at` (with the slack), in file order: what the writer had read at the line's time. A start whose time
+    // does not parse has no place in time, so none.
     fn before(&self, at: f64) -> Vec<Start> {
         self.starts
             .iter()
@@ -247,30 +247,30 @@ impl Facts {
             .collect()
     }
 
-    /// The task in force for `feature` at `at` (the writer's `in_force`).
+    // The task in force for `feature` at `at` (the writer's `in_force`).
     fn in_force(&self, feature: &str, at: f64) -> Option<String> {
         writer::in_force(&self.before(at), feature)
     }
 
-    /// The feature whose start of `task` was in force at `at`, else the latest that started it by then, a start more than 72 h
-    /// before `at` naming none (the writer's `started`, 451 T56).
+    // The feature whose start of `task` was in force at `at`, else the latest that started it by then, a start more than 72 h
+    // before `at` naming none (the writer's `started`, 451 T56).
     fn started(&self, task: &str, at: f64) -> Option<String> {
         writer::started(&self.before(at), task, Some(at))
     }
 
-    /// The writer's fallback at `at`: feature.json then, which `make task-start` rewrites to the feature it starts, so the feature of
-    /// the clone's last start by then (451 T56). CONVENTION, a reading, not a record: feature.json keeps no history, and a feature
-    /// created between two starts (`make claim`) is not seen; the move it makes is held to a feature that has the line's task.
+    // The writer's fallback at `at`: feature.json then, which `make task-start` rewrites to the feature it starts, so the feature of
+    // the clone's last start by then (451 T56). CONVENTION, a reading, not a record: feature.json keeps no history, and a feature
+    // created between two starts (`make claim`) is not seen; the move it makes is held to a feature that has the line's task.
     fn fallback(&self, at: f64) -> Option<String> {
         self.before(at).pop().map(|(f, _, _)| f)
     }
 
-    /// The brief of the dispatch a line belongs to, "" where none is on disk.
+    // The brief of the dispatch a line belongs to, "" where none is on disk.
     fn brief(&mut self, e: &Map<String, Value>) -> String {
         self.dispatch(e).0
     }
 
-    /// The (brief, agent id) of the dispatch a line belongs to, both "" where none is on disk.
+    // The (brief, agent id) of the dispatch a line belongs to, both "" where none is on disk.
     fn dispatch(&mut self, e: &Map<String, Value>) -> (String, String) {
         let sid = text_m(e, "sid");
         if sid.is_empty() {
@@ -298,7 +298,7 @@ impl Facts {
     }
 }
 
-/// A session's subagent briefs with their agent ids, by agent id and by the dispatching call's tool-use id.
+// A session's subagent briefs with their agent ids, by agent id and by the dispatching call's tool-use id.
 fn session_briefs(projects: &Path, sid: &str) -> HashMap<String, (String, String)> {
     let mut out = HashMap::new();
     for p in super::super::events::names(projects) {
@@ -349,7 +349,7 @@ fn text_m(e: &Map<String, Value>, k: &str) -> String {
         .to_owned()
 }
 
-/// Why a line moves.
+// Why a line moves.
 #[derive(Clone, Copy)]
 enum Rule {
     Brief,
@@ -361,7 +361,7 @@ enum Rule {
     Bare,
 }
 
-/// Where one line of `feature`'s log belongs: None to stay, else the feature, the rule and the line as written there.
+// Where one line of `feature`'s log belongs: None to stay, else the feature, the rule and the line as written there.
 fn verdict(
     facts: &mut Facts,
     builds: &by_tools::Builds,
@@ -455,9 +455,9 @@ fn verdict(
     Some((to, rule, raw.to_owned()))
 }
 
-/// The feature the brief of line `e`'s own agent (its `by`) names, where that feature has `task` (471 T25). WHY: a builder's Agent
-/// call is read by the brief of the agent it dispatches (`Read agent files batch 1`), which names no feature, so its lines stayed
-/// where feature.json's fallback filed them: 475's log held `Build 474 T24`'s 10 and `Build 463 T100`'s 6 (DRY, 2026-12-03).
+// The feature the brief of line `e`'s own agent (its `by`) names, where that feature has `task` (471 T25). WHY: a builder's Agent
+// call is read by the brief of the agent it dispatches (`Read agent files batch 1`), which names no feature, so its lines stayed
+// where feature.json's fallback filed them: 475's log held `Build 474 T24`'s 10 and `Build 463 T100`'s 6 (DRY, 2026-12-03).
 fn dispatcher(
     facts: &mut Facts,
     e: &Map<String, Value>,
@@ -475,12 +475,12 @@ fn dispatcher(
     briefed(facts, &brief, feature, task).filter(|to| facts.has(to, task))
 }
 
-/// The feature `brief` names (the writer's `brief_feature`): a bare number counts for a feature some task-start worked, or - for a
-/// line whose `task` its log's `feature` lacks - for one that has that task (471 T26). WHY: the staged tiers start no task, so no
-/// feature from 463 on has a start, and `463 plan amendment (#105)`, `spec-cycle: 463 SC for withdrawn FR-003` and
-/// `spec-fidelity: 358 plan review` named nothing: 475's log kept 8 of 463's T79 lines, 474's 14 of 463's T026 and 2 of its T001,
-/// 465's 2 of 358's T00 (DRY on the mirror's logs, 2026-12-03, each left line's agent joined to its meta). The task held by the
-/// feature is the guard the start gave: a stray number names no feature that lacks the line's task.
+// The feature `brief` names (the writer's `brief_feature`): a bare number counts for a feature some task-start worked, or - for a
+// line whose `task` its log's `feature` lacks - for one that has that task (471 T26). WHY: the staged tiers start no task, so no
+// feature from 463 on has a start, and `463 plan amendment (#105)`, `spec-cycle: 463 SC for withdrawn FR-003` and
+// `spec-fidelity: 358 plan review` named nothing: 475's log kept 8 of 463's T79 lines, 474's 14 of 463's T026 and 2 of its T001,
+// 465's 2 of 358's T00 (DRY on the mirror's logs, 2026-12-03, each left line's agent joined to its meta). The task held by the
+// feature is the guard the start gave: a stray number names no feature that lacks the line's task.
 fn briefed(facts: &mut Facts, brief: &str, feature: &str, task: &str) -> Option<String> {
     let stray = !task.is_empty() && !facts.has(feature, task);
     let named: Vec<String> = brief
@@ -494,26 +494,26 @@ fn briefed(facts: &mut Facts, brief: &str, feature: &str, task: &str) -> Option<
     })
 }
 
-/// Counts of one run.
+// Counts of one run.
 #[derive(Default)]
 struct Tally {
     read: usize,
-    /// by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold, by the tools' owner, by the
-    /// lane's repair, by a bare id
+    // by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold, by the tools' owner, by the
+    // lane's repair, by a bare id
     moved: BTreeMap<(String, String), [usize; 7]>,
-    /// by log: the owner's own lines re-tasked in place to its task (470 T81, [`by_tools`])
+    // by log: the owner's own lines re-tasked in place to its task (470 T81, [`by_tools`])
     owned: BTreeMap<String, usize>,
-    /// by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
+    // by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
     retasked: BTreeMap<String, usize>,
-    /// by log, then task id: the lines no rule places (471 T22: named, so their source is seen, not only their sum)
+    // by log, then task id: the lines no rule places (471 T22: named, so their source is seen, not only their sum)
     left: BTreeMap<String, BTreeMap<String, usize>>,
-    /// of the left lines, those written at or after [`WRITER_SINCE`], which the task-id and fallback rules leave (471 T16)
+    // of the left lines, those written at or after [`WRITER_SINCE`], which the task-id and fallback rules leave (471 T16)
     newer: usize,
-    /// the lines written at or after [`WRITER_SINCE`] whose dispatch's brief names another feature, which the brief rule leaves (471 T24)
+    // the lines written at or after [`WRITER_SINCE`] whose dispatch's brief names another feature, which the brief rule leaves (471 T24)
     briefed_newer: usize,
 }
 
-/// One source log (in `from`) re-filed: its moves appended to their targets (in `dir`), its kept lines written back.
+// One source log (in `from`) re-filed: its moves appended to their targets (in `dir`), its kept lines written back.
 fn refile_log(
     facts: &mut Facts,
     g: &Given,
@@ -599,7 +599,7 @@ fn refile_log(
     write_back(&path, kept.into_bytes(), bytes.len())
 }
 
-/// The kept lines written over `path` through a temporary file, any bytes appended since `read` carried over first.
+// The kept lines written over `path` through a temporary file, any bytes appended since `read` carried over first.
 fn write_back(path: &Path, mut kept: Vec<u8>, mut read: usize) -> Result<(), String> {
     let tmp = path.with_extension("jsonl.refile");
     let fail = |e: std::io::Error| format!("{}: {e}", path.display());
@@ -615,13 +615,13 @@ fn write_back(path: &Path, mut kept: Vec<u8>, mut read: usize) -> Result<(), Str
     std::fs::rename(&tmp, path).map_err(fail)
 }
 
-/// The command: every log in the directory re-filed (or, `--dry-run`, only counted), the counts printed.
+// The command: every log in the directory re-filed (or, `--dry-run`, only counted), the counts printed.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &l7r_shared::env::opt)
 }
 
-/// [`cli`] reading the environment `env` (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] reading the environment `env` (feature 451 T38: a test's own, never a session's exports).
 #[must_use]
 pub fn cli_in(args: &[String], env: &Reader) -> Reply {
     let Some(g) = given(args, env) else {
@@ -701,7 +701,7 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
     reply(out, String::new(), 0)
 }
 
-/// One line a moved pair of logs onto `out` (each rule's count named only where it moved a line), and how many lines moved in all.
+// One line a moved pair of logs onto `out` (each rule's count named only where it moved a line), and how many lines moved in all.
 fn moved_lines(out: &mut String, moved: &BTreeMap<(String, String), [usize; 7]>) -> usize {
     let mut all = 0;
     for ((from, to), [brief, id, fallback, hold, tools, repair, bare]) in moved {
@@ -744,10 +744,10 @@ fn moved_lines(out: &mut String, moved: &BTreeMap<(String, String), [usize; 7]>)
     all
 }
 
-/// How many task ids a log's left line names before it sums the rest. CONVENTION: 8, a line a terminal shows whole.
+// How many task ids a log's left line names before it sums the rest. CONVENTION: 8, a line a terminal shows whole.
 const LEFT_NAMED: usize = 8;
 
-/// One log's left lines by task id (471 T22), the most first (ties by id), the ids past [`LEFT_NAMED`] summed.
+// One log's left lines by task id (471 T22), the most first (ties by id), the ids past [`LEFT_NAMED`] summed.
 fn left_line(log: &str, tasks: &BTreeMap<String, usize>) -> String {
     let mut by: Vec<(&String, &usize)> = tasks.iter().collect();
     by.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));

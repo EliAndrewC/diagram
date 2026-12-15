@@ -1,4 +1,4 @@
-//! A record missing from a tree of this project is said; one present, or missing from a scratch world, is not.
+// A record missing from a tree of this project is said; one present, or missing from a scratch world, is not.
 
 use super::{missing, PROJECT_MARK};
 use crate::tempdir::TempDir;

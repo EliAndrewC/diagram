@@ -1,6 +1,6 @@
-//! 477 T413: a builder's call that only sleeps while its plan review has no reply is refused naming `make wait-reply
-//! FORM=plan-review` and the launch's output file; a sleep with no review in flight, or one whose notification has come, a wait on a
-//! process, a call that does more than sleep and the escape pass.
+// 477 T413: a builder's call that only sleeps while its plan review has no reply is refused naming `make wait-reply
+// FORM=plan-review` and the launch's output file; a sleep with no review in flight, or one whose notification has come, a wait on a
+// process, a call that does more than sleep and the escape pass.
 
 use serde_json::json;
 
@@ -8,7 +8,7 @@ use super::{put, refusal, world};
 
 const OUT: &str = "/tmp/claude-1000/-diagram/s/tasks/abc123.output";
 
-/// The builder's transcript: its brief, then its spec-fidelity plan review launched, and its notification where `woke`.
+// The builder's transcript: its brief, then its spec-fidelity plan review launched, and its notification where `woke`.
 fn launched(w: &super::World, woke: bool) {
     let own = w.base.join("s/subagents/agent-a1.jsonl");
     let brief = std::fs::read_to_string(&own).unwrap();

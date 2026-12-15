@@ -1,7 +1,7 @@
-//! The appurtenances' seats tested on small hand-laid hamlets.
-//!
-//! Research:
-//!     the appurtenances' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The appurtenances' seats tested on small hand-laid hamlets.
+//
+// Research:
+//     the appurtenances' tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(clippy::cast_precision_loss, reason = "a dozen hand-laid houses")]
 
 use super::farm_water::{
@@ -20,7 +20,7 @@ const RUNGS: &[(f64, usize)] = &[
     (520.0, 2),
 ];
 
-/// A street of houses 100 ft apart, two rows 120 ft apart, each house 46 by 28 ft.
+// A street of houses 100 ft apart, two rows 120 ft apart, each house 46 by 28 ft.
 fn rows(n: usize) -> Vec<House> {
     (0..n)
         .map(|i| {

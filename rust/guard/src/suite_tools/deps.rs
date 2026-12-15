@@ -1,14 +1,14 @@
-//! PROCESS: `HOOK_SUITES_RUN_BY_CHANGE`
-//!
-//! `l7r-guard deps` (feature 449 T050, the port of `tests/hooks/hookdeps.py`, feature 172): what each guard suite depends on,
-//! derived transitively. The failure that matters is UNDER-running: a derivation that misses a dependency skips a suite a change has broken and reports green,
-//! while over-running is merely slow, so every doubtful edge here counts as a dependency.
-//!
-//! A reference is a file NAME standing in another file's CODE: comments and docstrings are mentions, not dependencies (every guard says "detection lives in X" in
-//! prose, which made every guard depend on every helper). A Python import never writes the extension, so a stem counts where it is imported.
-//!
-//! `sync-with-main.sh` alone is held to every file of scripts/ and the Makefile: its suite copies them into the trees its fixtures build and resolves script
-//! paths there at run time, an edge no static reader follows. A suite's read of the real tree by `$HERE/../../<path>` outside the index is held by its path (464 T79). A suite that reads the whole scripts directory derives to it by its own code (`globs_tree`), matched as the code writes it, not as prose describes it.
+// PROCESS: `HOOK_SUITES_RUN_BY_CHANGE`
+//
+// `l7r-guard deps` (feature 449 T050, the port of `tests/hooks/hookdeps.py`, feature 172): what each guard suite depends on,
+// derived transitively. The failure that matters is UNDER-running: a derivation that misses a dependency skips a suite a change has broken and reports green,
+// while over-running is merely slow, so every doubtful edge here counts as a dependency.
+//
+// A reference is a file NAME standing in another file's CODE: comments and docstrings are mentions, not dependencies (every guard says "detection lives in X" in
+// prose, which made every guard depend on every helper). A Python import never writes the extension, so a stem counts where it is imported.
+//
+// `sync-with-main.sh` alone is held to every file of scripts/ and the Makefile: its suite copies them into the trees its fixtures build and resolves script
+// paths there at run time, an edge no static reader follows. A suite's read of the real tree by `$HERE/../../<path>` outside the index is held by its path (464 T79). A suite that reads the whole scripts directory derives to it by its own code (`globs_tree`), matched as the code writes it, not as prose describes it.
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -32,7 +32,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
 }
 
 const HELD_WHOLE_TREE: &str = "sync-with-main.sh";
-/// A suite that drives `l7r-guard` tests the binary built from these (feature 449 T004), which the name index over scripts/ and tests/hooks/ never sees.
+// A suite that drives `l7r-guard` tests the binary built from these (feature 449 T004), which the name index over scripts/ and tests/hooks/ never sees.
 const RUST_GUARD: [&str; 4] = [
     "rust/guard",
     "rust/gate",
@@ -42,7 +42,7 @@ const RUST_GUARD: [&str; 4] = [
 
 static GLOB_TUPLE: LazyLock<Regex> =
     LazyLock::new(|| re(r#""scripts"\s*,\s*\(\s*"\*\.sh"\s*,\s*"\*\.py""#));
-/// A suite's read of the real tree by its own directory (`$HERE` is `tests/hooks/` in every suite): `cp "$HERE/../../.specify/affects.json"`.
+// A suite's read of the real tree by its own directory (`$HERE` is `tests/hooks/` in every suite): `cp "$HERE/../../.specify/affects.json"`.
 static REAL_TREE_READ: LazyLock<Regex> =
     LazyLock::new(|| re(r"\$\{?HERE\}?/\.\./\.\./([A-Za-z0-9_.][A-Za-z0-9_./-]*)"));
 fn walk_into(dir: &Path, deep: bool, keep: &dyn Fn(&str) -> bool, out: &mut Vec<PathBuf>) {
@@ -68,7 +68,7 @@ fn every_file(under: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// `_strip`: the file with its comments and, for Python, its docstrings removed.
+// `_strip`: the file with its comments and, for Python, its docstrings removed.
 fn strip(name: &str, raw: &str) -> String {
     let plain = |l: &str| {
         l.trim_end_matches([
@@ -108,7 +108,7 @@ fn suite_of(guard: &str) -> String {
     )
 }
 
-/// The tree a derivation reads, its name index built once.
+// The tree a derivation reads, its name index built once.
 pub struct Tree {
     root: PathBuf,
     here: PathBuf,
@@ -118,13 +118,13 @@ pub struct Tree {
     shared: Vec<String>,
     imports: Regex,
     texts: RefCell<HashMap<String, Rc<str>>>,
-    /// The Rust sources `RUST_GUARD` names, listed once a run, and their bytes' digest, hashed once (feature 449 T205).
+    // The Rust sources `RUST_GUARD` names, listed once a run, and their bytes' digest, hashed once (feature 449 T205).
     rust_files: OnceCell<Vec<PathBuf>>,
     rust_digest: OnceCell<String>,
 }
 
 impl Tree {
-    /// The index over `scripts/`, `tests/hooks/` and the root `Makefile` at `root`: every basename is unique across them, so a name identifies one file.
+    // The index over `scripts/`, `tests/hooks/` and the root `Makefile` at `root`: every basename is unique across them, so a name identifies one file.
     #[must_use]
     pub fn at(root: &Path) -> Self {
         let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
@@ -233,7 +233,7 @@ impl Tree {
         body.contains("scripts/*.sh") || body.contains("scripts/*.py") || found(&GLOB_TUPLE, &body)
     }
 
-    /// The shared helpers `body` references, itself excluded.
+    // The shared helpers `body` references, itself excluded.
     fn refs(&self, name: &str, body: &str) -> Vec<String> {
         let imported: HashSet<&str> = self
             .imports
@@ -250,7 +250,7 @@ impl Tree {
         self.shared.iter().filter(wanted).cloned().collect()
     }
 
-    /// Every shared helper reachable from `seeds`, through helpers: a dependency reached only through another helper still counts.
+    // Every shared helper reachable from `seeds`, through helpers: a dependency reached only through another helper still counts.
     fn closure(&self, seeds: Vec<String>) -> BTreeSet<String> {
         let (mut seen, mut stack) = (BTreeSet::new(), seeds);
         while let Some(name) = stack.pop() {
@@ -265,7 +265,7 @@ impl Tree {
         seen
     }
 
-    /// The names whose contents are this suite's freshness key, sorted for a stable hash.
+    // The names whose contents are this suite's freshness key, sorted for a stable hash.
     #[must_use]
     pub fn deps_for(&self, guard: &str) -> Vec<String> {
         let suite = suite_of(guard);
@@ -308,9 +308,9 @@ impl Tree {
         names.into_iter().collect()
     }
 
-    /// The files of the real tree outside the index that the suites among `names` read by `$HERE/../../<path>` (464 T79:
-    /// test-sync-with-main.sh copies .specify/affects.json into a fixture, and no key held it), each named by its repository path; a
-    /// directory, a path that climbs out, and one the index names already (its own entry holds it) are left out.
+    // The files of the real tree outside the index that the suites among `names` read by `$HERE/../../<path>` (464 T79:
+    // test-sync-with-main.sh copies .specify/affects.json into a fixture, and no key held it), each named by its repository path; a
+    // directory, a path that climbs out, and one the index names already (its own entry holds it) are left out.
     fn real_reads(&self, names: &BTreeSet<String>) -> BTreeSet<String> {
         let indexed: HashSet<&PathBuf> = self.index.iter().map(|(_, p)| p).collect();
         let mut out = BTreeSet::new();
@@ -334,7 +334,7 @@ impl Tree {
         out
     }
 
-    /// Where a key's name lives: an indexed file by its name, a real-tree read or an unindexed scripts/ file by its repository path.
+    // Where a key's name lives: an indexed file by its name, a real-tree read or an unindexed scripts/ file by its repository path.
     fn path_of(&self, name: &str) -> Option<PathBuf> {
         self.paths
             .get(name)
@@ -342,9 +342,9 @@ impl Tree {
             .or_else(|| name.contains('/').then(|| self.root.join(name)))
     }
 
-    /// The repository-relative paths of the shell sources `guard`'s key holds in `make hooks-test` (464 T74): its own derivation's and
-    /// each of its shards' (`test-<stem>.<k>.sh`, keyed beside it), the Rust sources apart - the correctness tier selects a suite
-    /// whose key's shell sources a delta changed, so a suite it leaves unrun moved its key by Rust alone.
+    // The repository-relative paths of the shell sources `guard`'s key holds in `make hooks-test` (464 T74): its own derivation's and
+    // each of its shards' (`test-<stem>.<k>.sh`, keyed beside it), the Rust sources apart - the correctness tier selects a suite
+    // whose key's shell sources a delta changed, so a suite it leaves unrun moved its key by Rust alone.
     pub(super) fn key_paths(&self, guard: &str) -> Vec<String> {
         let (stem, suite) = (own::stem(guard), suite_of(guard));
         let shards: Vec<&str> = self
@@ -396,9 +396,9 @@ impl Tree {
         }
     }
 
-    /// THE RUST SOURCES HASHED ONCE A RUN (feature 449 T205): every suite that drives a binary hashed the same 13 MB of sources into
-    /// its own key, about 50 times, 2.55 s of `make hooks-test`'s start before any suite ran (2026-11-19); their digest stands in for
-    /// their bytes, so any byte of them still moves every such key.
+    // THE RUST SOURCES HASHED ONCE A RUN (feature 449 T205): every suite that drives a binary hashed the same 13 MB of sources into
+    // its own key, about 50 times, 2.55 s of `make hooks-test`'s start before any suite ran (2026-11-19); their digest stands in for
+    // their bytes, so any byte of them still moves every such key.
     fn rust_digest(&self) -> &str {
         self.rust_digest.get_or_init(|| {
             let mut data = Vec::new();
@@ -409,8 +409,8 @@ impl Tree {
         })
     }
 
-    /// The suite's key: its dependencies' bytes in `deps_for` order, a missing one skipped, then the Rust sources' digest where it
-    /// drives a binary; sha256's first 16 hex digits.
+    // The suite's key: its dependencies' bytes in `deps_for` order, a missing one skipped, then the Rust sources' digest where it
+    // drives a binary; sha256's first 16 hex digits.
     #[must_use]
     pub fn key_for(&self, guard: &str) -> String {
         let mut data = Vec::new();
@@ -465,7 +465,7 @@ impl Tree {
     }
 }
 
-/// The tree a tool works on: the wrapper's `L7R_GUARD_TREE`, else this directory.
+// The tree a tool works on: the wrapper's `L7R_GUARD_TREE`, else this directory.
 #[must_use]
 pub fn tool_root() -> PathBuf {
     std::env::var("L7R_GUARD_TREE").map_or_else(
@@ -474,8 +474,8 @@ pub fn tool_root() -> PathBuf {
     )
 }
 
-/// `l7r-guard deps`: `--all`, `--keys <guard>...`, `--deps <guard>`, or `<guard>`'s key. A Python test's freshness key (`--pydeps`, `--pystale`,
-/// `--pystamp`) and the commit window over the Python tests of `scripts/` (`--window`, `make hooks-deps-window`) left with pytest (feature 449 T213).
+// `l7r-guard deps`: `--all`, `--keys <guard>...`, `--deps <guard>`, or `<guard>`'s key. A Python test's freshness key (`--pydeps`, `--pystale`,
+// `--pystamp`) and the commit window over the Python tests of `scripts/` (`--window`, `make hooks-deps-window`) left with pytest (feature 449 T213).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     answer(&Tree::at(&tool_root()), args)

@@ -1,13 +1,13 @@
-//! The standing ground a household's way is asked of (feature 444 T30): its line on ground the site admits, sampled every 8 ft
-//! (the free ground's raster, a sample past its window asked of the site beyond), no reserved wood seat within the lane's gap,
-//! and no other homestead within the corridor's half-width - remembered per line while nothing standing changes
-//! (`rolling/access.py` `standing_ground`, `_standing_clear`, `site_edge_samples`, `site_samples_clear`; `wood_share.py`
-//! `corridor_bars`).
-//!
-//! Research:
-//!     no path corridor within its half-width of any placed footprint - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing is built on a path, so the corridor clears every placed footprint by its half-width
-//!     path refused over a household's reserved grove seats - research/questions/0081-village-lanes.drawing.html: a path goes round a grove, never across one (0036, 0072)
-//!     corridor geometry, memo and search plumbing - NONE: the site raster, the reach index and the exact gap
+// The standing ground a household's way is asked of (feature 444 T30): its line on ground the site admits, sampled every 8 ft
+// (the free ground's raster, a sample past its window asked of the site beyond), no reserved wood seat within the lane's gap,
+// and no other homestead within the corridor's half-width - remembered per line while nothing standing changes
+// (`rolling/access.py` `standing_ground`, `_standing_clear`, `site_edge_samples`, `site_samples_clear`; `wood_share.py`
+// `corridor_bars`).
+//
+// Research:
+//     no path corridor within its half-width of any placed footprint - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing is built on a path, so the corridor clears every placed footprint by its half-width
+//     path refused over a household's reserved grove seats - research/questions/0081-village-lanes.drawing.html: a path goes round a grove, never across one (0036, 0072)
+//     corridor geometry, memo and search plumbing - NONE: the site raster, the reach index and the exact gap
 
 #![expect(
     clippy::many_single_char_names,
@@ -25,10 +25,10 @@ use super::Counts;
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// A line's site samples' pitch (ft).
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N4, 2026-10-25) - 8 (sampling step along a corridor)
+// A line's site samples' pitch (ft).
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N4, 2026-10-25) - 8 (sampling step along a corridor)
 pub const SAMPLE_FT: f64 = 8.0;
 
 #[expect(clippy::cast_possible_truncation, reason = "cells of a few hundred")]
@@ -36,7 +36,7 @@ fn cell(v: f64) -> i64 {
     (v / GRID).floor() as i64
 }
 
-/// What stands that a household's way keeps off: the site's ground, the reserved seats, the other homesteads' boxes.
+// What stands that a household's way keeps off: the site's ground, the reserved seats, the other homesteads' boxes.
 pub struct Standing<'a> {
     ground: &'a Ground,
     beyond: &'a dyn Fn(Pt) -> bool,
@@ -49,8 +49,8 @@ pub struct Standing<'a> {
 }
 
 impl<'a> Standing<'a> {
-    /// What stands: the site's ground and what lies beyond its window, the seats reserved, the homesteads' boxes (filed by cell),
-    /// the corridor's half-width and the lane's gap off a seat.
+    // What stands: the site's ground and what lies beyond its window, the seats reserved, the homesteads' boxes (filed by cell),
+    // the corridor's half-width and the lane's gap off a seat.
     #[must_use]
     pub fn new(
         ground: &'a Ground,
@@ -79,7 +79,7 @@ impl<'a> Standing<'a> {
         }
     }
 
-    /// Does the line a-b clear what stands - its own homestead's box (`own`, an index of the placed) aside? Remembered per line.
+    // Does the line a-b clear what stands - its own homestead's box (`own`, an index of the placed) aside? Remembered per line.
     pub fn clear(&mut self, a: Pt, b: Pt, own: Option<usize>, tests: &mut Counts) -> bool {
         #[expect(
             clippy::cast_possible_truncation,

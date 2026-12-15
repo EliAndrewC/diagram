@@ -1,6 +1,6 @@
-//! A measurement's waits on a scratch slot directory (feature 451 T426): a `slot-wait` line marked `scratch`, or one of the
-//! record's known unmarked ones, is booked to no category - neither waiting on a build slot nor the compile whose span holds it -
-//! its seconds its run's own, and the runs table's note counts it.
+// A measurement's waits on a scratch slot directory (feature 451 T426): a `slot-wait` line marked `scratch`, or one of the
+// record's known unmarked ones, is booked to no category - neither waiting on a build slot nor the compile whose span holds it -
+// its seconds its run's own, and the runs table's note counts it.
 
 use std::collections::HashMap;
 

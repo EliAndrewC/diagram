@@ -1,4 +1,4 @@
-//! `make audit`'s three ported sections over scratch records: each line as the one-liners printed it, and their raises.
+// `make audit`'s three ported sections over scratch records: each line as the one-liners printed it, and their raises.
 
 use std::path::Path;
 
@@ -248,8 +248,8 @@ fn the_helpers_format_as_python_formats() {
         .contains("int indices"));
 }
 
-/// Feature 451 T270: a `PLAN_REVIEW_OK` record is classed by its `held` list (451 T262's field), never by its reason - every record
-/// here carries the one standing reason that 451 T261 read as a cause.
+// Feature 451 T270: a `PLAN_REVIEW_OK` record is classed by its `held` list (451 T262's field), never by its reason - every record
+// here carries the one standing reason that 451 T261 read as a cause.
 #[test]
 fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
     let dir = scratch("audit-held");
@@ -321,7 +321,7 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
     );
 }
 
-/// 474 T12's tick lines: none where no record is a tick's, and several tasks asked listed most first, a tie by name.
+// 474 T12's tick lines: none where no record is a tick's, and several tasks asked listed most first, a tie by name.
 #[test]
 fn the_tick_escapes_are_listed_most_first_and_none_without_a_tick() {
     let dir = scratch("audit-held-ticks");
@@ -359,7 +359,7 @@ fn the_tick_escapes_are_listed_most_first_and_none_without_a_tick() {
     );
 }
 
-/// 451 T444's fixture log: each row's file name, guard, event, rule and detail (a JSON value) - each class left out and each look-alike.
+// 451 T444's fixture log: each row's file name, guard, event, rule and detail (a JSON value) - each class left out and each look-alike.
 const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
     (
         "c1",
@@ -456,8 +456,8 @@ const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
     ),
 ];
 
-/// Feature 451 T444: the test fixtures' rows already on the live guard log (451 T143 stopped new ones) are left out where content
-/// tells them apart, and the count says how many; their look-alikes - a real reason, a filed feature, a refusal - stay counted.
+// Feature 451 T444: the test fixtures' rows already on the live guard log (451 T143 stopped new ones) are left out where content
+// tells them apart, and the count says how many; their look-alikes - a real reason, a filed feature, a refusal - stay counted.
 #[test]
 fn the_test_fixtures_rows_are_left_out_and_counted() {
     let dir = scratch("audit-fixtures");
@@ -498,8 +498,8 @@ fn the_test_fixtures_rows_are_left_out_and_counted() {
     )));
 }
 
-/// T468's event logs: the repository's at `dir`, two features' logs (476 T39, T79: no session clone's logs read beside them, none
-/// standing since 463 step 13).
+// T468's event logs: the repository's at `dir`, two features' logs (476 T39, T79: no session clone's logs read beside them, none
+// standing since 463 step 13).
 fn closing_events(dir: &Path) {
     let phase = |step: &str, krate: &str, t0: &str, t1: &str| {
         format!(
@@ -575,7 +575,7 @@ fn closing_events(dir: &Path) {
     );
 }
 
-/// T468's world: a repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
+// T468's world: a repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
 fn closing_world() -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let dir = scratch("audit-closing");
     git(&dir, &["init", "-q"]);
@@ -626,9 +626,9 @@ fn closing_world() -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     (dir, log)
 }
 
-/// The cohort push tests' `closing-owes` rows, byte for byte a real refusal's, are told by the event logs' cohort test runs (451
-/// T468): a row inside one is left out, a row after 451 T143's landing is counted wherever it stands, a row before the logs' first
-/// `Phase` line cannot be told and makes the guard's escape rate unknown, and with no event log at all every such row is untold.
+// The cohort push tests' `closing-owes` rows, byte for byte a real refusal's, are told by the event logs' cohort test runs (451
+// T468): a row inside one is left out, a row after 451 T143's landing is counted wherever it stands, a row before the logs' first
+// `Phase` line cannot be told and makes the guard's escape rate unknown, and with no event log at all every such row is untold.
 #[test]
 fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
     let (dir, log) = closing_world();
@@ -655,8 +655,8 @@ fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
     assert!(!none.stdout.contains("left out"));
 }
 
-/// 451 T480: while untold rows keep the guard's rate unknown, the rows told since the event logs began give a rate of their own
-/// once there are `TOLD_ENOUGH` of them; a told row is one the audit keeps, at or after the first `Phase` line.
+// 451 T480: while untold rows keep the guard's rate unknown, the rows told since the event logs began give a rate of their own
+// once there are `TOLD_ENOUGH` of them; a told row is one the audit keeps, at or after the first `Phase` line.
 #[test]
 fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
     let (dir, log) = closing_world();
@@ -676,12 +676,12 @@ fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
         .contains("  sync-with-main blocked=16, escaped=5   escape rate unknown; since the event logs began 25% (20 told)\n"));
 }
 
-/// Feature 463 T054: in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, so its parent is no `.clones` and
-/// main's mirror is the checkout that holds the common directory, read through the layout resolver - from the tree's top and from
-/// a directory inside it, with the registry naming the coordinator's tree. The mirror's file read as the one-liner printed it (none
-/// yet, then its rows, a row missing its keys printed with `?`), a file it cannot read raising, and outside any repository
-/// `.specify` under the working directory (476 T39: the old-shape world of a session clone under `.clones/` removed, its readings
-/// kept here).
+// Feature 463 T054: in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, so its parent is no `.clones` and
+// main's mirror is the checkout that holds the common directory, read through the layout resolver - from the tree's top and from
+// a directory inside it, with the registry naming the coordinator's tree. The mirror's file read as the one-liner printed it (none
+// yet, then its rows, a row missing its keys printed with `?`), a file it cannot read raising, and outside any repository
+// `.specify` under the working directory (476 T39: the old-shape world of a session clone under `.clones/` removed, its readings
+// kept here).
 #[test]
 fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     let dir = scratch("audit-claims-layout");
@@ -757,8 +757,8 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     assert_eq!(run(&["claims"], &tree, &none).code, 1);
 }
 
-/// 476 T79: the test runs are read from the working directory's repository alone - a repository of its own under `.clones` (the
-/// old shape's session clone, none standing since 463 step 13), an earlier `Phase` line in its log, is never read.
+// 476 T79: the test runs are read from the working directory's repository alone - a repository of its own under `.clones` (the
+// old shape's session clone, none standing since 463 step 13), an earlier `Phase` line in its log, is never read.
 #[test]
 fn the_runs_are_read_from_the_working_directory_s_repository_alone() {
     let dir = scratch("audit-runs-root-alone");

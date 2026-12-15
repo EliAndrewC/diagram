@@ -1,4 +1,4 @@
-//! The boxes a re-applied change filed again, dropped (464 T134): by id and words, the lines under each with it.
+// The boxes a re-applied change filed again, dropped (464 T134): by id and words, the lines under each with it.
 
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
@@ -93,9 +93,9 @@ fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
     );
 }
 
-/// A LANE'S PICK OF ITS CHAIN FILES NO BOX AGAIN (477 T183, lane-324's 484 T27): main holds the box mid-file, the pick's clean merge
-/// would append it after the filing - dropped, the copy still made with its change's subject; a pick that stops is None, a copy git
-/// refuses to commit an error.
+// A LANE'S PICK OF ITS CHAIN FILES NO BOX AGAIN (477 T183, lane-324's 484 T27): main holds the box mid-file, the pick's clean merge
+// would append it after the filing - dropped, the copy still made with its change's subject; a pick that stops is None, a copy git
+// refuses to commit an error.
 #[test]
 fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
     let dir = repo("land-pick-copy");

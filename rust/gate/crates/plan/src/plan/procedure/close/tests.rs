@@ -1,5 +1,5 @@
-//! 485 T04 (plan D6): `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing, and on
-//! clean evidence writes the task's close-out row, which the tick then reads as its plan review.
+// 485 T04 (plan D6): `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing, and on
+// clean evidence writes the task's close-out row, which the tick then reads as its plan review.
 
 use std::fmt::Write as _;
 
@@ -9,7 +9,7 @@ use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::super::super::tick_gate;
 use super::{ident_of, recorded, refusals, Evidence, UNSAMPLED};
 
-/// A process-format reply in the agent's form on the bundle `<root>/.git/l7r-process-format/<run>/<ident>.md`, which it writes.
+// A process-format reply in the agent's form on the bundle `<root>/.git/l7r-process-format/<run>/<ident>.md`, which it writes.
 fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extra: &str) -> String {
     let bundle = root.join(".git/l7r-process-format").join(run);
     std::fs::create_dir_all(&bundle).unwrap();
@@ -21,14 +21,14 @@ fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extr
     )
 }
 
-/// A quiz summary whose bar line reads `bar` (`decision_quiz::record::summary`'s form).
+// A quiz summary whose bar line reads `bar` (`decision_quiz::record::summary`'s form).
 fn summary(bar: &str) -> String {
     format!("# X: the decision quiz\n\n| reader | right | cannot tell | confidently wrong |\n\nThe bar (spec US8 scenario 4), the reader's answers: {bar}\n")
 }
 
 const CONV: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
 
-/// RED FIRST: the command end to end - refused on each missing piece with the record untouched, then written and read by the tick.
+// RED FIRST: the command end to end - refused on each missing piece with the record untouched, then written and read by the tick.
 #[test]
 fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     let root = repo();
@@ -120,7 +120,7 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     assert!(code == 2 && out.contains("names no one ident"), "{out}");
 }
 
-/// Each piece's refusal, one a piece, and each pass, in the forms the pieces' writers give them.
+// Each piece's refusal, one a piece, and each pass, in the forms the pieces' writers give them.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -291,8 +291,8 @@ fn the_ident_and_the_row() {
     assert!(row["blocks"].is_object() && row["tasks"]["T1"]["verdict"] == "CLEAR");
 }
 
-/// A bundle at `<root>/.git/l7r-process-format/<run>/<ident>.md` holding each `(file, text)` as `bundle_text` writes it, a heading
-/// and a fenced block; its path.
+// A bundle at `<root>/.git/l7r-process-format/<run>/<ident>.md` holding each `(file, text)` as `bundle_text` writes it, a heading
+// and a fenced block; its path.
 fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]) -> String {
     let dir = root.join(".git/l7r-process-format").join(run);
     std::fs::create_dir_all(&dir).unwrap();
@@ -305,19 +305,19 @@ fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]
     path.display().to_string()
 }
 
-/// Whether `got` is one refusal, saying `what`.
+// Whether `got` is one refusal, saying `what`.
 fn sole(got: &[String], what: &str) -> bool {
     got.len() == 1 && got[0].contains(what)
 }
 
-/// A BROKEN block in `.claude/agents/process-format.md`'s reply form.
+// A BROKEN block in `.claude/agents/process-format.md`'s reply form.
 fn broken(file: &str, words: &str) -> String {
     format!("no_title: BROKEN\nAT: {file}, line 2\nWORDS: \"{words}\"\nWHY: w\nFIX: f\n")
 }
 
-/// RED FIRST (485 T13): the stopping rule's third run, its findings all new ground (text a fix wrote, or a file new to the
-/// bundle), fixed with no further run (`new_ground_fixed`), passes; one on text an earlier run saw is the round arbiter's, and a
-/// first or second run's findings are fixed and run again.
+// RED FIRST (485 T13): the stopping rule's third run, its findings all new ground (text a fix wrote, or a file new to the
+// bundle), fixed with no further run (`new_ground_fixed`), passes; one on text an earlier run saw is the round arbiter's, and a
+// first or second run's findings are fixed and run again.
 #[test]
 fn a_third_run_whose_findings_are_all_new_ground_passes() {
     let root = repo();
@@ -405,9 +405,9 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     assert!(again, "{got:?}");
 }
 
-/// 485 T29 (ask:t24-procedure-close's tooling fix (b)): the stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling
-/// on the format trigger bind whatever its value, so `continue` (ask:gpf-format-run3's: no fourth run, the fixes made) and
-/// `process-fault` stand as the format verdict as `accept` does; an hour's `change-route`, or JSON with no ruling, is no ruling on it.
+// 485 T29 (ask:t24-procedure-close's tooling fix (b)): the stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling
+// on the format trigger bind whatever its value, so `continue` (ask:gpf-format-run3's: no fourth run, the fixes made) and
+// `process-fault` stand as the format verdict as `accept` does; an hour's `change-route`, or JSON with no ruling, is no ruling on it.
 #[test]
 fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     let root = repo();
@@ -441,7 +441,7 @@ fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
     }
 }
 
-/// The converted task's commit: its ident's own file changed, `rust/d.rs` and `docs/e.md` outside its scope.
+// The converted task's commit: its ident's own file changed, `rust/d.rs` and `docs/e.md` outside its scope.
 fn commit_out_of_scope(root: &std::path::Path) {
     std::fs::create_dir_all(root.join("docs/process/XX_FIXTURE")).unwrap();
     std::fs::create_dir_all(root.join("rust")).unwrap();
@@ -455,9 +455,9 @@ fn commit_out_of_scope(root: &std::path::Path) {
     git(root, &["commit", "-qm", "375 T06: converted"]);
 }
 
-/// 485 T31: `RULED=<trigger>` -a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
-/// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format, quiz and
-/// triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
+// 485 T31: `RULED=<trigger>` -a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
+// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format, quiz and
+// triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
 #[test]
 fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let root = repo();
@@ -566,7 +566,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     assert_eq!(row["evidence"]["waived"], json!(["docs/e.md", "rust/d.rs"]));
 }
 
-/// 485 T31: a waiver names its task as a whole word - `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.
+// 485 T31: a waiver names its task as a whole word - `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.
 #[test]
 fn a_waiver_names_its_task_as_a_whole_word() {
     let root = repo();

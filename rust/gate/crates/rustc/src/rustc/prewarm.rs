@@ -1,100 +1,100 @@
-//! THE PRE-WARM (feature 451 T316; the GM 2026-11-26: "would it make sense to begin compiling immediately within a work tree
-//! builder?"): `l7r-gate rust prewarm --since <commit>`, started detached by `make builder-tree` when it hands a pool tree out
-//! (`task/src/builder_tree.rs`). A pool tree's build cache is warm for what the tree last built; the commits others landed since are
-//! compiled by the builder's first test run, and a builder reads for a median 4.6 to 5.7 minutes before its first source edit
-//! (`docs/records/measurements/2026-11-26/split-reproduction`). So the test builds of the crates whose build moved are asked while it reads.
-//!
-//! - WHAT IS BUILT: each crate whose build reads a file the commits `<since>..HEAD` changed - its own sources, a crate's it builds
-//!   from, the workspace's manifests (`Kept::reads_any` over the lint key's inputs, `Reads::Source`) - fewest dependencies first. The
-//!   build is the one a real run asks first (`stepped`, 449 T93's `binary_key`): `cargo test --no-run`, its words and environment from
-//!   the builder every cargo call of the checks uses (`cargo_call`), so the run then finds it fresh. Nothing is run and no result is
-//!   kept: a kept result is a real run's alone. The counting build (`test-counters`) is not warmed, and a coverage
-//!   build only on a fix-up's handout (`--cover`, 468 T229: its first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s), each
-//!   moved crate's after the test builds, in its family's cover directory with the coverage run's own words (`cover::warm_words`).
-//! - IT KEEPS THE SMALL LANE'S KEYS (feature 451 T367, T411). A passing build keeps the key a wide build of the checks keeps
-//!   (`kept/alone.rs`'s `keeping`), told as the checks tell it - the test build by the binary key's words (`binary_args`), so a
-//!   builder's first test build after a handout is told alone and never waits for a wide slot. Measured 2026-11-27 from the clone's
-//!   event log over the three hours after T347 landed: 28 of the 29 first test builds of a crate in a tree after a handout were
-//!   told wide. Then, after every test build, EACH PASS OF EACH CRATE'S LINT (`lint.rs`'s `passes` and `told`, `-D warnings --no-deps`
-//!   handed on): clippy's check units are not the test build's, so without them a builder's first lint compiled 2.5 to 28.9 s in a
-//!   wide slot (451 T355's record). A red pass is its crate's last, as in the lint, and keeps no key. `L7R_PREWARM_LINT=0` warms
-//!   the test builds alone.
-//! - IT YIELDS BETWEEN CRATES. It is the one compile nobody waits on, so it STARTS a crate only while a slot is SPARE: it takes one
-//!   only where one is free at that instant (`slot::free_now`) and a second is free beside it (`slot::spare`), and never waits in
-//!   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::cmds`; the pre-warm
-//!   joins none) ends it, that run having the build from there, and so does its ceiling; with no slot spare it starts nothing more
-//!   until two are free. With one slot on the machine it never builds.
-//! - A FIX-UP'S COVERAGE BUILDS GO ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254). A coverage build has its
-//!   own cover directory, which a test or lint run never builds: such a run takes the test builds and lint passes (`stop_before`),
-//!   and the coverage builds go on until a coverage run (`rust cover`, `rust uncovered`) starts in the tree. The red crates named
-//!   after `--cover` (the gate's, from the fix-up's repair entry) have their coverage builds asked before every other build, moved
-//!   or not. WHY: 468 T229's pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - each builder's first `rust-test` or `lint-fix`,
-//!   2 to 3 min after its handout, ended it with its coverage builds queued behind 34-35 test builds - while the handout-to-first-
-//!   coverage-build lead is a median 7.8 min (1.3-41.9, 32 fix-ups) and every cold first coverage run (23 of 29 on 2026-12-05,
-//!   3,206 s) was shorter than its own (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
-//!   The handout names the repair entry too (`--repair <id>`, 468 T276): its gate goes on finding reds after the handout and the
-//!   lane appends them to that entry, so the pre-warm reads it again before each build and asks a crate red since next (`late.rs`).
-//! - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle
-//!   (`task`'s `builder_tree/prewarm.rs`), so a handout can find one at work. The handout brings the tree to its start: a pre-warm
-//!   whose tree's HEAD is no longer the commit it builds for ends before its next build (`moved_on`), the one in flight finished
-//!   first; where the handout left HEAD where it was, the pre-warm goes on building what the builder needs, and the builder's first
-//!   run of the checks ends it as above. The handout's own pre-warm waits its turn on the tree's `prewarm.lock` for as long as a
-//!   pre-warm lasts (`turn`, its ceiling), where it gave up after a second and started nothing.
-//! - IT NEVER CUTS A BUILD IN FLIGHT (feature 451 T336). The first form killed its cargo, and the rustc under it, the moment a real
-//!   run started or the last slot was taken. A test build killed while its rustc is past the front end can leave the crate's last
-//!   FINISHED incremental session - the one the next build starts from - written into, and every later link of that crate then
-//!   fails (`rust-lld: error: undefined hidden symbol ... .llvm.<n>`) until the crate's incremental directories are removed.
-//!   Measured 2026-11-26 on `rust/guard`: of 54 tries with a build cut, 29 then failed to link (SIGTERM 16 of 31, SIGKILL 7 of 10,
-//!   SIGINT 6 of 13) - each of them a cut that had changed files of the finished session in place, none a cut in the build's
-//!   first 3 s - and none of 20 tries left to finish did (`docs/records/measurements/2026-11-26/prewarm-link/`). (Inferred, not read in
-//!   rustc: the working session's files are hard links of the finished one's, written in place under the dev profile's
-//!   `opt-level = 2`.) No moment safe to kill at is visible from outside, so the crate in flight is always finished, its slot held
-//!   until then: a real run's call waits on cargo's own lock of the build directory for the rest of that one crate, holding no build
-//!   slot while it does (461 T253, `target_lock.rs`), and a compile
-//!   of another tree can wait in the slots' queue as long (of 160 crates pre-warmed on 2026-11-26 the median took 2.0 s, nine in
-//!   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
-//!   `docs/process/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
-//!   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate.
-//! - A HUNG BUILD IS KILLED (470 T18), AND ITS SLOT IS KEPT TO ITS END (470 T42). One crate's build is not always bounded: on
-//!   2026-12-01 a pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two
-//!   build slots, so every other tree's checks queued for the one left, until the session killed it. T18 then let the slot go the
-//!   moment the pre-warm would yield - a real run in its tree, no slot spare, its ceiling - the build finishing without one. DO NOT
-//!   BRING THAT BACK: a slot given back is taken at once by a waiter, so the build in flight became a compile beside the slots'
-//!   count, started exactly when the machine was crowded ("no slot spare"). Measured 2026-12-01T12Z..12-02T10Z from the clone's
-//!   event log: 117 pre-warm builds of 30 s or more, 123.3 minutes, most of them `rust/guard/shared` at 90 to 150 s a handout,
-//!   with lines such as "116.2 s, 115.6 s of it finishing after a run started ... its build slot given back" - the largest
-//!   compile the slots did not bound, while the two memguard kills of 2026-12-02 came at 4 cargo and 20 to 22 rustc against 2 wide
-//!   slots and 1 small (470 T40, `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`). The hung bound is what ends a build
-//!   that holds its slot too long, and a real run in its own tree loses nothing to the kept slot: it waits on cargo's lock of the
-//!   build directory, holding no slot, until this build ends (461 T253). A build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
-//!   eleven times the longest crate measured) is taken for hung: its process group is killed, its line says so (code 137), and
-//!   the pre-warm starts nothing more. A link that kill leaves mixed is the one case `stale.rs` heals, once, at the builder's next
-//!   build - the cost the rule above prices, paid only after fifteen minutes of a build that was not building. A lint pass is one
-//!   such build: it takes, keeps and is killed by the same rules (470 T07, pinned by its own two tests). Measured 2026-12-01
-//!   from the clone's event log: of the three handouts that day that moved a deep crate (`rust/guard/shared`, `core`), the
-//!   pre-warm built 9 to 29 crates' tests in 63 to 110 s and reached no lint pass - the builder's own run, or the tree's next,
-//!   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot. The
-//!   cause of the 2026-12-01 hang was never read, so a hung build is read from `/proc` BEFORE its kill (470 T20, `hung.rs`).
-//! - A BUILD ITS PRE-WARM LEFT IS SWEPT (470 T84). That 2026-12-01 cargo outlived its pre-warm by 31 h - its own process group,
-//!   which the pre-warm's end does not reach - in a futex wait with no rustc under it and no lock held. So cargo's JSON goes to a
-//!   file read after it ends, never a pipe whose reader can go, and each build carries `BY`; each pre-warm first reads into
-//!   `alive/` and kills any marked build whose pre-warm is gone once it is past the hung bound (`stranded.rs`).
-//! - IT NEVER FAILS ANYTHING: nothing waits on it, it exits 0 whatever cargo said (a crate that does not build is the builder's own
-//!   run's to report), one pre-warm a tree at a time (`prewarm.lock` in the target directory), and it stops at its ceiling.
-//!   `L7R_PREWARM=0` is no pre-warm.
-//! - IT IS BOOKED APART: each cargo call it makes writes one `Phase` line, step `prewarm`, make target `prewarm` - never `build`, so
-//!   `make task-time` puts none of it in the task's own compile (`measure`'s `columns::category`). Its tellings' `slot-tell` lines
-//!   carry the same make target, so a count of a builder's tellings leaves them out.
-//! - IT SAYS HOW FAR IT BUILT (470 T08): where every build it was asked ended green it writes the commit it built for as the
-//!   tree's warm one (`prewarm-built`, the tree's own git directory), which the next handout counts the moved crates from; one
-//!   ended early writes nothing, so the crates it left are counted again. The handout once advanced that commit itself, and a
-//!   pre-warm a real run ended early left crates the next handout no longer counted as moved. EACH BUILD IT ENDED GREEN IS KEPT
-//!   (468 T237, `warm.rs`): the next pre-warm leaves out a build kept warm at a commit since which nothing its crate reads moved,
-//!   and writes the warm commit once nothing it was asked is left - so a pre-warm a builder's run cuts short still moves the
-//!   commit on over later handouts, where in b3 to b6 it stood at 454d97c622 from 2026-12-02. THE COVERAGE BUILDS KEEP THEIR OWN
-//!   BASE (468 T239, `prewarm-cover-built`): once that commit moved, every builder's pre-warm moved it past commits whose coverage
-//!   builds none warmed (builders run no coverage), so a fix-up's `--cover` counts its coverage builds from the commit its last
-//!   coverage builds all ended green at - else, none kept or git unable to diff from it, from `--since` - and advances it alone.
+// THE PRE-WARM (feature 451 T316; the GM 2026-11-26: "would it make sense to begin compiling immediately within a work tree
+// builder?"): `l7r-gate rust prewarm --since <commit>`, started detached by `make builder-tree` when it hands a pool tree out
+// (`task/src/builder_tree.rs`). A pool tree's build cache is warm for what the tree last built; the commits others landed since are
+// compiled by the builder's first test run, and a builder reads for a median 4.6 to 5.7 minutes before its first source edit
+// (`docs/records/measurements/2026-11-26/split-reproduction`). So the test builds of the crates whose build moved are asked while it reads.
+//
+// - WHAT IS BUILT: each crate whose build reads a file the commits `<since>..HEAD` changed - its own sources, a crate's it builds
+//   from, the workspace's manifests (`Kept::reads_any` over the lint key's inputs, `Reads::Source`) - fewest dependencies first. The
+//   build is the one a real run asks first (`stepped`, 449 T93's `binary_key`): `cargo test --no-run`, its words and environment from
+//   the builder every cargo call of the checks uses (`cargo_call`), so the run then finds it fresh. Nothing is run and no result is
+//   kept: a kept result is a real run's alone. The counting build (`test-counters`) is not warmed, and a coverage
+//   build only on a fix-up's handout (`--cover`, 468 T229: its first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s), each
+//   moved crate's after the test builds, in its family's cover directory with the coverage run's own words (`cover::warm_words`).
+// - IT KEEPS THE SMALL LANE'S KEYS (feature 451 T367, T411). A passing build keeps the key a wide build of the checks keeps
+//   (`kept/alone.rs`'s `keeping`), told as the checks tell it - the test build by the binary key's words (`binary_args`), so a
+//   builder's first test build after a handout is told alone and never waits for a wide slot. Measured 2026-11-27 from the clone's
+//   event log over the three hours after T347 landed: 28 of the 29 first test builds of a crate in a tree after a handout were
+//   told wide. Then, after every test build, EACH PASS OF EACH CRATE'S LINT (`lint.rs`'s `passes` and `told`, `-D warnings --no-deps`
+//   handed on): clippy's check units are not the test build's, so without them a builder's first lint compiled 2.5 to 28.9 s in a
+//   wide slot (451 T355's record). A red pass is its crate's last, as in the lint, and keeps no key. `L7R_PREWARM_LINT=0` warms
+//   the test builds alone.
+// - IT YIELDS BETWEEN CRATES. It is the one compile nobody waits on, so it STARTS a crate only while a slot is SPARE: it takes one
+//   only where one is free at that instant (`slot::free_now`) and a second is free beside it (`slot::spare`), and never waits in
+//   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::cmds`; the pre-warm
+//   joins none) ends it, that run having the build from there, and so does its ceiling; with no slot spare it starts nothing more
+//   until two are free. With one slot on the machine it never builds.
+// - A FIX-UP'S COVERAGE BUILDS GO ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254). A coverage build has its
+//   own cover directory, which a test or lint run never builds: such a run takes the test builds and lint passes (`stop_before`),
+//   and the coverage builds go on until a coverage run (`rust cover`, `rust uncovered`) starts in the tree. The red crates named
+//   after `--cover` (the gate's, from the fix-up's repair entry) have their coverage builds asked before every other build, moved
+//   or not. WHY: 468 T229's pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - each builder's first `rust-test` or `lint-fix`,
+//   2 to 3 min after its handout, ended it with its coverage builds queued behind 34-35 test builds - while the handout-to-first-
+//   coverage-build lead is a median 7.8 min (1.3-41.9, 32 fix-ups) and every cold first coverage run (23 of 29 on 2026-12-05,
+//   3,206 s) was shorter than its own (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
+//   The handout names the repair entry too (`--repair <id>`, 468 T276): its gate goes on finding reds after the handout and the
+//   lane appends them to that entry, so the pre-warm reads it again before each build and asks a crate red since next (`late.rs`).
+// - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle
+//   (`task`'s `builder_tree/prewarm.rs`), so a handout can find one at work. The handout brings the tree to its start: a pre-warm
+//   whose tree's HEAD is no longer the commit it builds for ends before its next build (`moved_on`), the one in flight finished
+//   first; where the handout left HEAD where it was, the pre-warm goes on building what the builder needs, and the builder's first
+//   run of the checks ends it as above. The handout's own pre-warm waits its turn on the tree's `prewarm.lock` for as long as a
+//   pre-warm lasts (`turn`, its ceiling), where it gave up after a second and started nothing.
+// - IT NEVER CUTS A BUILD IN FLIGHT (feature 451 T336). The first form killed its cargo, and the rustc under it, the moment a real
+//   run started or the last slot was taken. A test build killed while its rustc is past the front end can leave the crate's last
+//   FINISHED incremental session - the one the next build starts from - written into, and every later link of that crate then
+//   fails (`rust-lld: error: undefined hidden symbol ... .llvm.<n>`) until the crate's incremental directories are removed.
+//   Measured 2026-11-26 on `rust/guard`: of 54 tries with a build cut, 29 then failed to link (SIGTERM 16 of 31, SIGKILL 7 of 10,
+//   SIGINT 6 of 13) - each of them a cut that had changed files of the finished session in place, none a cut in the build's
+//   first 3 s - and none of 20 tries left to finish did (`docs/records/measurements/2026-11-26/prewarm-link/`). (Inferred, not read in
+//   rustc: the working session's files are hard links of the finished one's, written in place under the dev profile's
+//   `opt-level = 2`.) No moment safe to kill at is visible from outside, so the crate in flight is always finished, its slot held
+//   until then: a real run's call waits on cargo's own lock of the build directory for the rest of that one crate, holding no build
+//   slot while it does (461 T253, `target_lock.rs`), and a compile
+//   of another tree can wait in the slots' queue as long (of 160 crates pre-warmed on 2026-11-26 the median took 2.0 s, nine in
+//   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
+//   `docs/process/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
+//   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate.
+// - A HUNG BUILD IS KILLED (470 T18), AND ITS SLOT IS KEPT TO ITS END (470 T42). One crate's build is not always bounded: on
+//   2026-12-01 a pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two
+//   build slots, so every other tree's checks queued for the one left, until the session killed it. T18 then let the slot go the
+//   moment the pre-warm would yield - a real run in its tree, no slot spare, its ceiling - the build finishing without one. DO NOT
+//   BRING THAT BACK: a slot given back is taken at once by a waiter, so the build in flight became a compile beside the slots'
+//   count, started exactly when the machine was crowded ("no slot spare"). Measured 2026-12-01T12Z..12-02T10Z from the clone's
+//   event log: 117 pre-warm builds of 30 s or more, 123.3 minutes, most of them `rust/guard/shared` at 90 to 150 s a handout,
+//   with lines such as "116.2 s, 115.6 s of it finishing after a run started ... its build slot given back" - the largest
+//   compile the slots did not bound, while the two memguard kills of 2026-12-02 came at 4 cargo and 20 to 22 rustc against 2 wide
+//   slots and 1 small (470 T40, `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`). The hung bound is what ends a build
+//   that holds its slot too long, and a real run in its own tree loses nothing to the kept slot: it waits on cargo's lock of the
+//   build directory, holding no slot, until this build ends (461 T253). A build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
+//   eleven times the longest crate measured) is taken for hung: its process group is killed, its line says so (code 137), and
+//   the pre-warm starts nothing more. A link that kill leaves mixed is the one case `stale.rs` heals, once, at the builder's next
+//   build - the cost the rule above prices, paid only after fifteen minutes of a build that was not building. A lint pass is one
+//   such build: it takes, keeps and is killed by the same rules (470 T07, pinned by its own two tests). Measured 2026-12-01
+//   from the clone's event log: of the three handouts that day that moved a deep crate (`rust/guard/shared`, `core`), the
+//   pre-warm built 9 to 29 crates' tests in 63 to 110 s and reached no lint pass - the builder's own run, or the tree's next,
+//   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot. The
+//   cause of the 2026-12-01 hang was never read, so a hung build is read from `/proc` BEFORE its kill (470 T20, `hung.rs`).
+// - A BUILD ITS PRE-WARM LEFT IS SWEPT (470 T84). That 2026-12-01 cargo outlived its pre-warm by 31 h - its own process group,
+//   which the pre-warm's end does not reach - in a futex wait with no rustc under it and no lock held. So cargo's JSON goes to a
+//   file read after it ends, never a pipe whose reader can go, and each build carries `BY`; each pre-warm first reads into
+//   `alive/` and kills any marked build whose pre-warm is gone once it is past the hung bound (`stranded.rs`).
+// - IT NEVER FAILS ANYTHING: nothing waits on it, it exits 0 whatever cargo said (a crate that does not build is the builder's own
+//   run's to report), one pre-warm a tree at a time (`prewarm.lock` in the target directory), and it stops at its ceiling.
+//   `L7R_PREWARM=0` is no pre-warm.
+// - IT IS BOOKED APART: each cargo call it makes writes one `Phase` line, step `prewarm`, make target `prewarm` - never `build`, so
+//   `make task-time` puts none of it in the task's own compile (`measure`'s `columns::category`). Its tellings' `slot-tell` lines
+//   carry the same make target, so a count of a builder's tellings leaves them out.
+// - IT SAYS HOW FAR IT BUILT (470 T08): where every build it was asked ended green it writes the commit it built for as the
+//   tree's warm one (`prewarm-built`, the tree's own git directory), which the next handout counts the moved crates from; one
+//   ended early writes nothing, so the crates it left are counted again. The handout once advanced that commit itself, and a
+//   pre-warm a real run ended early left crates the next handout no longer counted as moved. EACH BUILD IT ENDED GREEN IS KEPT
+//   (468 T237, `warm.rs`): the next pre-warm leaves out a build kept warm at a commit since which nothing its crate reads moved,
+//   and writes the warm commit once nothing it was asked is left - so a pre-warm a builder's run cuts short still moves the
+//   commit on over later handouts, where in b3 to b6 it stood at 454d97c622 from 2026-12-02. THE COVERAGE BUILDS KEEP THEIR OWN
+//   BASE (468 T239, `prewarm-cover-built`): once that commit moved, every builder's pre-warm moved it past commits whose coverage
+//   builds none warmed (builders run no coverage), so a fix-up's `--cover` counts its coverage builds from the commit its last
+//   coverage builds all ended green at - else, none kept or git unable to diff from it, from `--since` - and advances it alone.
 
 use std::collections::{BTreeSet, VecDeque};
 use std::fmt::Write as _;
@@ -114,62 +114,62 @@ mod stranded;
 mod tests;
 mod warm;
 
-/// The command's name, its `Phase` step and its make target.
+// The command's name, its `Phase` step and its make target.
 pub(super) const STEP: &str = "prewarm";
-/// `0` is no pre-warm.
+// `0` is no pre-warm.
 const OFF: &str = "L7R_PREWARM";
-/// The seconds a pre-warm lasts at most.
+// The seconds a pre-warm lasts at most.
 const CEILING: &str = "L7R_PREWARM_CEILING";
-/// `0` warms the test builds alone (feature 451 T411; GUESS, a knob, on: the passes added 17.3 s to a real handout's pre-warm of
-/// three crates, after 3.0 s of test builds, measured 2026-11-27 on `diagram-backlog-t271` - seconds nobody waits on, in a slot
-/// taken only while another is spare; `docs/records/measurements/2026-11-27/prewarm-keys/`).
+// `0` warms the test builds alone (feature 451 T411; GUESS, a knob, on: the passes added 17.3 s to a real handout's pre-warm of
+// three crates, after 3.0 s of test builds, measured 2026-11-27 on `diagram-backlog-t271` - seconds nobody waits on, in a slot
+// taken only while another is spare; `docs/records/measurements/2026-11-27/prewarm-keys/`).
 const LINT: &str = "L7R_PREWARM_LINT";
-/// THE CEILING (GUESS, a knob: `L7R_PREWARM_CEILING` seconds): fifteen minutes, the build slot's own ceiling - past the 4.6 to 5.7
-/// minutes a builder reads before its first edit, so a pre-warm nobody cut short is never left running under a tree for long.
+// THE CEILING (GUESS, a knob: `L7R_PREWARM_CEILING` seconds): fifteen minutes, the build slot's own ceiling - past the 4.6 to 5.7
+// minutes a builder reads before its first edit, so a pre-warm nobody cut short is never left running under a tree for long.
 const CEILING_S: u64 = 900;
-/// The seconds one build of a crate may run before it is taken for hung and killed (470 T18).
+// The seconds one build of a crate may run before it is taken for hung and killed (470 T18).
 const HUNG: &str = "L7R_PREWARM_HUNG";
-/// THE HUNG BOUND (GUESS, a knob: `L7R_PREWARM_HUNG` seconds): fifteen minutes, eleven times the longest crate pre-warmed on
-/// 2026-11-26 (`rust/mode_a`, 82.7 s) and the slot's own ceiling. A build still running past it is no build: on 2026-12-01 a
-/// pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one crate, holding a build slot and the tree's
-/// `prewarm.lock` (the next handout's pre-warm started nothing) until the session killed it.
+// THE HUNG BOUND (GUESS, a knob: `L7R_PREWARM_HUNG` seconds): fifteen minutes, eleven times the longest crate pre-warmed on
+// 2026-11-26 (`rust/mode_a`, 82.7 s) and the slot's own ceiling. A build still running past it is no build: on 2026-12-01 a
+// pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one crate, holding a build slot and the tree's
+// `prewarm.lock` (the next handout's pre-warm started nothing) until the session killed it.
 const HUNG_S: u64 = 900;
-/// How often it looks whether its cargo is done, and for a spare slot before it starts a crate (GUESS: the slot's and the run lock's
-/// own half second).
+// How often it looks whether its cargo is done, and for a spare slot before it starts a crate (GUESS: the slot's and the run lock's
+// own half second).
 const POLL: Duration = Duration::from_millis(500);
-/// The variable every pre-warm build carries, naming its pre-warm's pid (470 T84): how a sweep knows a build whose pre-warm is gone.
+// The variable every pre-warm build carries, naming its pre-warm's pid (470 T84): how a sweep knows a build whose pre-warm is gone.
 pub(super) const BY: &str = "L7R_PREWARM_BY";
 const USAGE: &str =
     "usage: l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]\n";
-/// The word after `--since <commit>` that warms each moved crate's coverage build too: a fix-up's handout (468 T229, `jobs`).
+// The word after `--since <commit>` that warms each moved crate's coverage build too: a fix-up's handout (468 T229, `jobs`).
 const COVER: &str = "--cover";
-/// The word after `--cover` naming the fix-up's repair entry, read again as the pre-warm goes for the reds the gate finds later (468 T276).
+// The word after `--cover` naming the fix-up's repair entry, read again as the pre-warm goes for the reds the gate finds later (468 T276).
 const REPAIR: &str = "--repair";
-/// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
-/// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
-/// `BUILT`, the same name: the two crates share no module, and each one's tests pin it).
+// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
+// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
+// `BUILT`, the same name: the two crates share no module, and each one's tests pin it).
 const BUILT: &str = "prewarm-built";
-/// The commit the tree's coverage builds are warm for (468 T239), beside `BUILT`: written where a fix-up's pre-warm built every
-/// coverage build it was asked, and read by the next as what to count the coverage builds from - never by the test builds' base,
-/// which every builder's pre-warm moves on though none warms a coverage build.
+// The commit the tree's coverage builds are warm for (468 T239), beside `BUILT`: written where a fix-up's pre-warm built every
+// coverage build it was asked, and read by the next as what to count the coverage builds from - never by the test builds' base,
+// which every builder's pre-warm moves on though none warms a coverage build.
 const COVER_BUILT: &str = "prewarm-cover-built";
 
-/// What a pre-warm reads the time by.
+// What a pre-warm reads the time by.
 pub(super) struct Knobs {
     pub(super) poll: Duration,
     pub(super) ceiling: Duration,
     pub(super) proc_root: PathBuf,
-    /// The seconds it waits its turn on the tree's `prewarm.lock`: a lock just let go can read held for a moment more (a child
-    /// another thread is starting holds a copy of the open file until its exec, as `slot.rs` says of a slot).
+    // The seconds it waits its turn on the tree's `prewarm.lock`: a lock just let go can read held for a moment more (a child
+    // another thread is starting holds a copy of the open file until its exec, as `slot.rs` says of a slot).
     pub(super) lock_s: f64,
-    /// How long one build may run before it is taken for hung and killed (`L7R_PREWARM_HUNG`, 470 T18).
+    // How long one build may run before it is taken for hung and killed (`L7R_PREWARM_HUNG`, 470 T18).
     pub(super) hung: Duration,
-    /// The `/proc` the sweep for stranded builds reads (470 T84, `stranded.rs`): the machine's, a test's own.
+    // The `/proc` the sweep for stranded builds reads (470 T84, `stranded.rs`): the machine's, a test's own.
     pub(super) strays: PathBuf,
 }
 
 impl Knobs {
-    /// The knobs of a run: the ceiling from `L7R_PREWARM_CEILING` where it names whole seconds.
+    // The knobs of a run: the ceiling from `L7R_PREWARM_CEILING` where it names whole seconds.
     pub(super) fn of(world: &World) -> Self {
         let secs = |knob: &str, default: u64| {
             world
@@ -192,39 +192,39 @@ impl Knobs {
     }
 }
 
-/// How one crate's build ended: cargo's own exit, and how long it ran on after the moment the pre-warm would yield - a real run in
-/// its tree, no slot spare, the ceiling - where there was one (what never cutting a build costs, said on the crate's line).
+// How one crate's build ended: cargo's own exit, and how long it ran on after the moment the pre-warm would yield - a real run in
+// its tree, no slot spare, the ceiling - where there was one (what never cutting a build costs, said on the crate's line).
 pub(super) struct End {
     pub(super) code: i32,
     pub(super) past: Option<Duration>,
-    /// It ran past the hung bound and was killed (470 T18).
+    // It ran past the hung bound and was killed (470 T18).
     pub(super) hung: bool,
-    /// What it was doing, read from `/proc` before the kill (470 T20, `hung.rs`): the record's path, none where it was not written.
+    // What it was doing, read from `/proc` before the kill (470 T20, `hung.rs`): the record's path, none where it was not written.
     pub(super) record: Option<PathBuf>,
 }
 
-/// The code a killed build's `Phase` line carries: a shell's for SIGKILL.
+// The code a killed build's `Phase` line carries: a shell's for SIGKILL.
 const KILLED: i32 = 137;
 
-/// SIGKILL to the process group `pid` leads (cargo's own), so the rustc under it goes too, and to `pid` itself, should it lead none -
-/// by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program it started before cannot start at
-/// the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and a hung build then ran on, holding its slot,
-/// with nothing said. A pid that is not a child's - 0 (this process's own group), 1 (init; its group the whole container's) or one no
-/// `i32` holds - the shared guard sends nothing and says so once: the old program read 4294967295 as -1 and sent KILL to every process,
-/// which ended the container twice on 2026-12-05. A target gone reads ESRCH, ignored as the program's failure was.
+// SIGKILL to the process group `pid` leads (cargo's own), so the rustc under it goes too, and to `pid` itself, should it lead none -
+// by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program it started before cannot start at
+// the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and a hung build then ran on, holding its slot,
+// with nothing said. A pid that is not a child's - 0 (this process's own group), 1 (init; its group the whole container's) or one no
+// `i32` holds - the shared guard sends nothing and says so once: the old program read 4294967295 as -1 and sent KILL to every process,
+// which ended the container twice on 2026-12-05. A target gone reads ESRCH, ignored as the program's failure was.
 pub(super) fn kill_group(pid: u32) {
     l7r_shared::signal::send_all(&kill_targets(pid), l7r_shared::signal::SIGKILL);
 }
 
-/// What [`kill_group`] signals for `pid`: its group, then itself - kept apart so a test reads the shared guard's refusal of each
-/// (`l7r_shared::signal::arg`) without a signal sent (a wrong answer here, sent, is kill(0) or kill(-1) from the test run).
+// What [`kill_group`] signals for `pid`: its group, then itself - kept apart so a test reads the shared guard's refusal of each
+// (`l7r_shared::signal::arg`) without a signal sent (a wrong answer here, sent, is kill(0) or kill(-1) from the test run).
 pub(super) fn kill_targets(pid: u32) -> [l7r_shared::signal::Target; 2] {
     use l7r_shared::signal::Target;
     [Target::Group(pid), Target::Process(pid)]
 }
 
-/// One build the pre-warm asks of a crate: its test build, its coverage build (a fix-up's, 468 T229), or one pass of its lint (its
-/// words).
+// One build the pre-warm asks of a crate: its test build, its coverage build (a fix-up's, 468 T229), or one pass of its lint (its
+// words).
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Job {
     Test,
@@ -233,7 +233,7 @@ pub(super) enum Job {
 }
 
 impl Job {
-    /// What it is, as a line says it: its test build, its coverage build, or its lint pass and the pass's words.
+    // What it is, as a line says it: its test build, its coverage build, or its lint pass and the pass's words.
     fn what(self, words: &[String]) -> String {
         match self {
             Self::Test => "its test build".to_owned(),
@@ -242,7 +242,7 @@ impl Job {
         }
     }
 
-    /// Its words to cargo, and the words handed on to what cargo runs.
+    // Its words to cargo, and the words handed on to what cargo runs.
     fn words(self, world: &World, manifest: &Path) -> (Vec<String>, &'static [&'static str]) {
         match self {
             Self::Test => (test_args("test", manifest, true), &[]),
@@ -254,8 +254,8 @@ impl Job {
         }
     }
 
-    /// Its telling, as the checks tell the same build - a coverage build none, as its run tells none (`cover.rs`'s `build` takes its
-    /// slot by `around_as`). (Outside a repository, where the checks tell nothing, no commit moved any crate, so nothing is asked.)
+    // Its telling, as the checks tell the same build - a coverage build none, as its run tells none (`cover.rs`'s `build` takes its
+    // slot by `around_as`). (Outside a repository, where the checks tell nothing, no commit moved any crate, so nothing is asked.)
     fn told(self, world: &World, manifest: &Path, kept: &Kept) -> Told {
         match self {
             Self::Test => Told::of(world, "test", manifest, kept, &binary_args("test")),
@@ -265,23 +265,23 @@ impl Job {
     }
 }
 
-/// The machine has slots and none is free: the next compile to start would wait behind this one.
+// The machine has slots and none is free: the next compile to start would wait behind this one.
 fn crowded(world: &World) -> bool {
     world.slots.count > 0 && !slot::spare(&world.slots)
 }
 
-/// A run of the checks at work in the tree, by what it builds (468 T254).
+// A run of the checks at work in the tree, by what it builds (468 T254).
 #[derive(Clone, Copy, PartialEq)]
 enum Run {
-    /// None.
+    // None.
     Idle,
-    /// A test or lint run, or any other but coverage: it has the test builds and lint passes from here, never a coverage build.
+    // A test or lint run, or any other but coverage: it has the test builds and lint passes from here, never a coverage build.
     Other,
-    /// A coverage run (`rust cover`, `rust uncovered`): it has the coverage builds from here too.
+    // A coverage run (`rust cover`, `rust uncovered`): it has the coverage builds from here too.
     Cover,
 }
 
-/// The `rust <cmd>`s whose run builds the coverage builds (468 T254).
+// The `rust <cmd>`s whose run builds the coverage builds (468 T254).
 const COVERING: [&str; 2] = ["cover", "uncovered"];
 
 fn real_run(world: &World, knobs: &Knobs) -> Run {
@@ -298,7 +298,7 @@ fn real_run(world: &World, knobs: &Knobs) -> Run {
     }
 }
 
-/// Whether the run at work takes `job` from the pre-warm: any run a test build or lint pass, only a coverage run a coverage build.
+// Whether the run at work takes `job` from the pre-warm: any run a test build or lint pass, only a coverage run a coverage build.
 fn takes(run: Run, job: Job) -> bool {
     match run {
         Run::Idle => false,
@@ -307,16 +307,16 @@ fn takes(run: Run, job: Job) -> bool {
     }
 }
 
-/// The files the commits `since..head` changed (none where git cannot say).
+// The files the commits `since..head` changed (none where git cannot say).
 fn changed_since(world: &World, since: &str, head: &str) -> BTreeSet<String> {
     git_z(&world.root, &["diff", "--name-only", "-z", since, head])
         .into_iter()
         .collect()
 }
 
-/// For each set of changed files, the crates whose build reads one of them, a crate before the crates that build on it; and the
-/// content ids their builds are told by - read as a test run reads them (`test`: with what each file compiles in), so a key the
-/// pre-warm keeps is the one a run is told by.
+// For each set of changed files, the crates whose build reads one of them, a crate before the crates that build on it; and the
+// content ids their builds are told by - read as a test run reads them (`test`: with what each file compiles in), so a key the
+// pre-warm keeps is the one a run is told by.
 fn moved(world: &World, changed: &[&BTreeSet<String>]) -> (Vec<Vec<PathBuf>>, Kept) {
     let all = crates(&world.root, &[]);
     let kept = Kept::read(world, "test", Reads::Source, &all);
@@ -335,10 +335,10 @@ fn moved(world: &World, changed: &[&BTreeSet<String>]) -> (Vec<Vec<PathBuf>>, Ke
     (lists, kept)
 }
 
-/// THE COVERAGE BUILDS' OWN BASE (468 T239): the commit `COVER_BUILT` keeps and the files changed since it, said as such - else,
-/// where none is kept or git cannot diff from it, `since` (the test builds' base, 468 T229's count) and its files. The test builds'
-/// base moves on with every builder's pre-warm (468 T237) while no builder warms a coverage build (builders run no coverage), so
-/// counted from it a fix-up's coverage builds left out each crate moved before the tree's last test pre-warm.
+// THE COVERAGE BUILDS' OWN BASE (468 T239): the commit `COVER_BUILT` keeps and the files changed since it, said as such - else,
+// where none is kept or git cannot diff from it, `since` (the test builds' base, 468 T229's count) and its files. The test builds'
+// base moves on with every builder's pre-warm (468 T237) while no builder warms a coverage build (builders run no coverage), so
+// counted from it a fix-up's coverage builds left out each crate moved before the tree's last test pre-warm.
 fn cover_base(
     world: &World,
     dir: Option<&Path>,
@@ -359,10 +359,10 @@ fn cover_base(
     }
 }
 
-/// One build of a crate, under `hold` where the machine has slots, ALWAYS to its end (the module's "never cuts"): a real run
-/// starting in the tree, the last slot taken or the ceiling passing while it runs is noted, with the time, and the build goes on.
-/// Cargo is its own process group, so a signal sent to the pre-warm's group - a terminal's, a caller's timeout - does not reach
-/// a rustc mid-write either. Its key is kept where it passes (`told`); its `Phase` line carries cargo's own code.
+// One build of a crate, under `hold` where the machine has slots, ALWAYS to its end (the module's "never cuts"): a real run
+// starting in the tree, the last slot taken or the ceiling passing while it runs is noted, with the time, and the build goes on.
+// Cargo is its own process group, so a signal sent to the pre-warm's group - a terminal's, a caller's timeout - does not reach
+// a rustc mid-write either. Its key is kept where it passes (`told`); its `Phase` line carries cargo's own code.
 fn build(
     world: &World,
     manifest: &Path,
@@ -448,8 +448,8 @@ fn build(
     }
 }
 
-/// What is left of the queue, as a line's end says it: the crates whose test build is left, and the coverage builds and lint passes
-/// after them.
+// What is left of the queue, as a line's end says it: the crates whose test build is left, and the coverage builds and lint passes
+// after them.
 fn left(todo: &VecDeque<(PathBuf, Job)>, what: &str, passes: &str) -> String {
     let count = |job: Job| todo.iter().filter(|(_, j)| *j == job).count();
     let (tests, covers) = (count(Job::Test), count(Job::Cover));
@@ -480,7 +480,7 @@ fn said(stdout: String, code: i32) -> Reply {
     }
 }
 
-/// The line a build of `name`'s crate ends with: warm, with its seconds, or the exit cargo gave.
+// The line a build of `name`'s crate ends with: warm, with its seconds, or the exit cargo gave.
 pub(super) fn said_of(
     name: &str,
     job: Job,
@@ -520,12 +520,12 @@ pub(super) fn said_of(
     }
 }
 
-/// The jobs of a pre-warm over `crates`, in order: each crate's test build, then each of `covers`' coverage build (a fix-up's
-/// handout, 468 T229; counted from their own base, 468 T239), then each crate's lint passes unless `LINT` is 0. The coverage build
-/// before the lint: a fix-up's first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s (11 fix-ups, 2026-12-05), and the
-/// pre-warm warmed no coverage build, while a lint pass is serial and seconds (451 T355's record). The gate's red crates' coverage
-/// builds (`red`, 468 T254) before them all: the one coverage build a fix-up's `make crate-checks` surely asks, cold a median of
-/// 114 s, where a test build the builder's own first run, 1 to 4 min after the handout, builds itself.
+// The jobs of a pre-warm over `crates`, in order: each crate's test build, then each of `covers`' coverage build (a fix-up's
+// handout, 468 T229; counted from their own base, 468 T239), then each crate's lint passes unless `LINT` is 0. The coverage build
+// before the lint: a fix-up's first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s (11 fix-ups, 2026-12-05), and the
+// pre-warm warmed no coverage build, while a lint pass is serial and seconds (451 T355's record). The gate's red crates' coverage
+// builds (`red`, 468 T254) before them all: the one coverage build a fix-up's `make crate-checks` surely asks, cold a median of
+// 114 s, where a test build the builder's own first run, 1 to 4 min after the handout, builds itself.
 fn jobs(
     world: &World,
     crates: &[PathBuf],
@@ -551,10 +551,10 @@ fn jobs(
     todo
 }
 
-/// The work a pre-warm holds: each crate's manifest and the build or pass asked of it.
+// The work a pre-warm holds: each crate's manifest and the build or pass asked of it.
 type Queue = VecDeque<(PathBuf, Job)>;
 
-/// The gate's red crates the workspace holds, moved or not (468 T254) - none named is none (`crates` reads none as every crate).
+// The gate's red crates the workspace holds, moved or not (468 T254) - none named is none (`crates` reads none as every crate).
 fn reds(world: &World, red: &[String]) -> Vec<PathBuf> {
     red.iter()
         .flat_map(|r| super::crates(&world.root, std::slice::from_ref(r)))
@@ -562,7 +562,7 @@ fn reds(world: &World, red: &[String]) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The line naming the gate's red crates whose coverage builds are asked first, none where none is named.
+// The line naming the gate's red crates whose coverage builds are asked first, none where none is named.
 fn said_red(out: &mut String, world: &World, red: &[PathBuf]) {
     if !red.is_empty() {
         let named: Vec<String> = red.iter().map(|m| shown(world, m)).collect();
@@ -574,7 +574,7 @@ fn said_red(out: &mut String, world: &World, red: &[PathBuf]) {
     }
 }
 
-/// The line naming the builds an earlier pre-warm left warm at this commit, none where there are none.
+// The line naming the builds an earlier pre-warm left warm at this commit, none where there are none.
 fn said_fresh(out: &mut String, fresh: usize) {
     if fresh > 0 {
         let _ = writeln!(
@@ -584,7 +584,7 @@ fn said_fresh(out: &mut String, fresh: usize) {
     }
 }
 
-/// `run`'s arguments: the commit, whether `--cover` was asked, the fix-up's repair entry and the red crate dirs; none on a usage error.
+// `run`'s arguments: the commit, whether `--cover` was asked, the fix-up's repair entry and the red crate dirs; none on a usage error.
 fn args_of(args: &[String]) -> Option<(&String, bool, Option<&str>, &[String])> {
     let (since, cover, red) = match args {
         [flag, since] if flag == "--since" => (since, false, &[][..]),
@@ -600,7 +600,7 @@ fn args_of(args: &[String]) -> Option<(&String, bool, Option<&str>, &[String])> 
     Some((since, cover, repair, red))
 }
 
-/// `l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
+// `l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     let Some((since, cover, repair, red)) = args_of(args) else {
         return said(USAGE.to_owned(), 2);
@@ -712,9 +712,9 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     said(out, 0)
 }
 
-/// Each base the pre-warm earned, advanced to `head`: the test builds' where none is left in `todo` and all it ran ended green,
-/// the coverage builds' likewise (`covers_green` false where it built none asked) - the coverage builds come before the lint
-/// passes, so a pre-warm cut short among the passes still advances the coverage base; the warm builds kept as they stand.
+// Each base the pre-warm earned, advanced to `head`: the test builds' where none is left in `todo` and all it ran ended green,
+// the coverage builds' likewise (`covers_green` false where it built none asked) - the coverage builds come before the lint
+// passes, so a pre-warm cut short among the passes still advances the coverage base; the warm builds kept as they stand.
 fn advance(
     dir: Option<&Path>,
     head: &str,
@@ -734,8 +734,8 @@ fn advance(
     warm.keep(advanced, covers_advanced);
 }
 
-/// The pre-warm's opening lines: how many crates' builds moved since `since`, and with `--cover` how many coverage builds moved
-/// since their base and why that base.
+// The pre-warm's opening lines: how many crates' builds moved since `since`, and with `--cover` how many coverage builds moved
+// since their base and why that base.
 fn said_moved(
     out: &mut String,
     (crates, since): (&[PathBuf], &str),
@@ -756,19 +756,19 @@ fn said_moved(
     }
 }
 
-/// What the pre-warm does before its next build.
+// What the pre-warm does before its next build.
 enum Next {
     Go,
-    /// A test or lint run took the test builds and lint passes; the coverage builds go on (468 T254) - the line saying so.
+    // A test or lint run took the test builds and lint passes; the coverage builds go on (468 T254) - the line saying so.
     Handed(String),
-    /// It builds nothing more - the line it ends on.
+    // It builds nothing more - the line it ends on.
     Stop(String),
 }
 
-/// Asked before each build: the tree moved on from `head` (468 T240), a real run of the checks started in it, or its ceiling
-/// `until` passed - each the line it ends on, `todo` named as left. A coverage run ends it; a test or lint run takes the test builds
-/// and lint passes (into `handed`) and ends it only where no coverage build is left, whose own cover directory no such run builds
-/// (468 T254: T229's fix-up pre-warms warmed 0 coverage builds, each ended by its builder's first `rust-test` or `lint-fix`).
+// Asked before each build: the tree moved on from `head` (468 T240), a real run of the checks started in it, or its ceiling
+// `until` passed - each the line it ends on, `todo` named as left. A coverage run ends it; a test or lint run takes the test builds
+// and lint passes (into `handed`) and ends it only where no coverage build is left, whose own cover directory no such run builds
+// (468 T254: T229's fix-up pre-warms warmed 0 coverage builds, each ended by its builder's first `rust-test` or `lint-fix`).
 fn stop_before(
     world: &World,
     knobs: &Knobs,
@@ -810,9 +810,9 @@ fn stop_before(
     Next::Handed(format!("prewarm: a run of the checks started in this tree and has the test builds and lint passes from here - {said}; its {} coverage build(s) go on until a coverage run starts\n", todo.len()))
 }
 
-/// The build slot a pre-warm build of cargo `words` takes, asked as this tree's pre-warm: none where the machine has no slots, one free at once with another spare beside it
-/// (`Err` where there is no such slot - a real compile's first), its start mark written (470 T49, `slot/mark.rs`, closed by its
-/// `prewarm` line; `room` where `free_now` took a room slot, 472 T11).
+// The build slot a pre-warm build of cargo `words` takes, asked as this tree's pre-warm: none where the machine has no slots, one free at once with another spare beside it
+// (`Err` where there is no such slot - a real compile's first), its start mark written (470 T49, `slot/mark.rs`, closed by its
+// `prewarm` line; `room` where `free_now` took a room slot, 472 T11).
 fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Option<slot::Hold>, ()> {
     if world.slots.count == 0 {
         return Ok(None);
@@ -837,9 +837,9 @@ fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Option
     Ok(Some(hold))
 }
 
-/// THE TREE'S `prewarm.lock`, WAITED FOR (468 T240): asked once each poll until `knobs.lock_s` passes - a pre-warm an idle tree's
-/// release started can still be at work when a handout starts its own, and the handout's once gave up after a second and started
-/// nothing. One `flock -n` a poll, never `flock_within`'s 20 ms loop over a wait as long as a pre-warm lasts.
+// THE TREE'S `prewarm.lock`, WAITED FOR (468 T240): asked once each poll until `knobs.lock_s` passes - a pre-warm an idle tree's
+// release started can still be at work when a handout starts its own, and the handout's once gave up after a second and started
+// nothing. One `flock -n` a poll, never `flock_within`'s 20 ms loop over a wait as long as a pre-warm lasts.
 fn turn(lock: &Path, knobs: &Knobs) -> Option<std::fs::File> {
     let until = Instant::now() + Duration::from_secs_f64(knobs.lock_s.max(0.0));
     loop {
@@ -853,20 +853,20 @@ fn turn(lock: &Path, knobs: &Knobs) -> Option<std::fs::File> {
     }
 }
 
-/// THE PRE-WARM YIELDS TO A BUILDER THAT ARRIVES (468 T240): the tree's HEAD where it is no longer `head`, the commit the pre-warm
-/// builds for - a handout brought the tree on to its start (or a commit was made), so what is left is built for a commit no longer
-/// there. Asked between builds, never during one (the module's "never cuts"); none where either commit is unknown.
+// THE PRE-WARM YIELDS TO A BUILDER THAT ARRIVES (468 T240): the tree's HEAD where it is no longer `head`, the commit the pre-warm
+// builds for - a handout brought the tree on to its start (or a commit was made), so what is left is built for a commit no longer
+// there. Asked between builds, never during one (the module's "never cuts"); none where either commit is unknown.
 fn moved_on(world: &World, head: &str) -> Option<String> {
     let now = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
     (!head.is_empty() && !now.is_empty() && now != head).then_some(now)
 }
 
-/// A commit as a line says it: its first ten characters.
+// A commit as a line says it: its first ten characters.
 fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
 }
 
-/// The tree's own git directory, none where git names none.
+// The tree's own git directory, none where git names none.
 fn git_dir(world: &World) -> Option<PathBuf> {
     Some(crate::plan::git_line(
         &world.root,
@@ -876,14 +876,14 @@ fn git_dir(world: &World) -> Option<PathBuf> {
     .map(PathBuf::from)
 }
 
-/// THE BASE ADVANCES ONLY AS FAR AS IT BUILT (470 T08): every build it was asked ended green, or was kept warm at a commit since
-/// which nothing it reads moved (468 T237), so the tree's cache is warm for `head` and the next handout counts the moved crates from
-/// there. A pre-warm a real run, no spare slot or the ceiling ended early, or one a build of which did not end green, writes
-/// nothing, and the next handout counts again from the commit before: a build it ended green is kept (`warm.rs`) and not asked
-/// again, one it left is built. (A red at the handout's commit keeps that commit from
-/// advancing until a pre-warm ends green; the gated commits a tree is handed out at are green, so that is rare and costs re-asking
-/// fresh crates, never a crate left unbuilt.) The coverage builds' own base (`COVER_BUILT`, 468 T239) advances by the same rule over
-/// the coverage builds alone.
+// THE BASE ADVANCES ONLY AS FAR AS IT BUILT (470 T08): every build it was asked ended green, or was kept warm at a commit since
+// which nothing it reads moved (468 T237), so the tree's cache is warm for `head` and the next handout counts the moved crates from
+// there. A pre-warm a real run, no spare slot or the ceiling ended early, or one a build of which did not end green, writes
+// nothing, and the next handout counts again from the commit before: a build it ended green is kept (`warm.rs`) and not asked
+// again, one it left is built. (A red at the handout's commit keeps that commit from
+// advancing until a pre-warm ends green; the gated commits a tree is handed out at are green, so that is rare and costs re-asking
+// fresh crates, never a crate left unbuilt.) The coverage builds' own base (`COVER_BUILT`, 468 T239) advances by the same rule over
+// the coverage builds alone.
 fn warm_at(dir: Option<&Path>, name: &str, head: &str) {
     if let Some(dir) = dir {
         let _ = std::fs::write(dir.join(name), format!("{head}\n"));

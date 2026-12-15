@@ -1,8 +1,8 @@
-//! RED FIRST (470 T140; the GM 2026-12-05, of the Stop held over 468 T221 at 21:46Z: "it makes me nervous that we are once again
-//! falling into the trap of making a hook to address a problem that we saw, but then having that hook create a whole bunch of extra
-//! turns"): where `make builder-tree` itself would refuse every pick - the builder count reached, or the memory line passed - the
-//! Stop passes on the first try, its reason recorded; and one `SCHED_OK` that names the tool's own refusal, standing in the pool's
-//! log with no tree freed since, passes every pick, not one a Stop.
+// RED FIRST (470 T140; the GM 2026-12-05, of the Stop held over 468 T221 at 21:46Z: "it makes me nervous that we are once again
+// falling into the trap of making a hook to address a problem that we saw, but then having that hook create a whole bunch of extra
+// turns"): where `make builder-tree` itself would refuse every pick - the builder count reached, or the memory line passed - the
+// Stop passes on the first try, its reason recorded; and one `SCHED_OK` that names the tool's own refusal, standing in the pool's
+// log with no tree freed since, passes every pick, not one a Stop.
 // GUARD_EDIT_OK: feature 470 T140 - the pool-idle Stop passes where the handout would refuse every pick: its tests
 
 use serde_json::json;
@@ -11,8 +11,8 @@ use super::{put, stop, world};
 use crate::guards::pool_idle_hooks::{judge, refusal, Said};
 use crate::shared::memuse::GIB;
 
-/// The clone's sampler's newest row, fresh: the containers' shared slice at `used` GiB of 10, and the runners' `/proc` empty (both
-/// reserved whole: the line 7.00 less 1.81, 5.19 GiB).
+// The clone's sampler's newest row, fresh: the containers' shared slice at `used` GiB of 10, and the runners' `/proc` empty (both
+// reserved whole: the line 7.00 less 1.81, 5.19 GiB).
 pub(super) fn memory(clone: &std::path::Path, used: f64) {
     #[expect(
         clippy::cast_possible_truncation,
@@ -29,9 +29,9 @@ pub(super) fn memory(clone: &std::path::Path, used: f64) {
     crate::shared::env::set("POOL_IDLE_PROC", &proc);
 }
 
-/// RED FIRST, the count: the old code passed this already (`builder_queue::idle`'s count reads the handout's own, 470 T66), so the
-/// 21:46Z hold was no misread count - 468 T222 handed in at 21:45:31, between the brief's count refusal (21:45:12) and the Stop, and
-/// b3's slot was free (470 T140 itself took it at 21:48:22). What is new is the pass recorded with the handout's reason.
+// RED FIRST, the count: the old code passed this already (`builder_queue::idle`'s count reads the handout's own, 470 T66), so the
+// 21:46Z hold was no misread count - 468 T222 handed in at 21:45:31, between the brief's count refusal (21:45:12) and the Stop, and
+// b3's slot was free (470 T140 itself took it at 21:48:22). What is new is the pass recorded with the handout's reason.
 #[test]
 fn a_full_count_with_a_free_tree_passes_the_first_stop_quoting_the_count() {
     let (_dir, clone) = world("full-count", "T3 fix crates=rust/guard files=-\n");
@@ -43,8 +43,8 @@ fn a_full_count_with_a_free_tree_passes_the_first_stop_quoting_the_count() {
     );
 }
 
-/// RED FIRST, the memory line: past it the handout refuses every tree, and the old code held the Stop over the pick (`Said::Held`,
-/// 1 of 1 stops held), a forced turn for a brief certain to be refused.
+// RED FIRST, the memory line: past it the handout refuses every tree, and the old code held the Stop over the pick (`Said::Held`,
+// 1 of 1 stops held), a forced turn for a brief certain to be refused.
 #[test]
 fn past_the_memory_line_every_pick_is_refused_and_the_stop_passes() {
     let (_dir, clone) = world("full-memory", "T3 fix crates=rust/guard files=-\n");
@@ -63,8 +63,8 @@ fn past_the_memory_line_every_pick_is_refused_and_the_stop_passes() {
     ));
 }
 
-/// A measurement's handout stands on its share past the line (470 T47), so the Stop over a measurement pick is held there, and passes
-/// only past the share too.
+// A measurement's handout stands on its share past the line (470 T47), so the Stop over a measurement pick is held there, and passes
+// only past the share too.
 #[test]
 fn a_measurement_pick_is_held_on_its_share_and_passes_past_it() {
     let (_dir, clone) = world("full-share", "T3 measurement measures=1 files=-\n");
@@ -78,10 +78,10 @@ fn a_measurement_pick_is_held_on_its_share_and_passes_past_it() {
     ));
 }
 
-/// 470 T146 (lane-219's f273): past the line a measurement's handout takes only a warm tree - a free one on disk - and refuses a cold
-/// one (`builder_tree/memuse.rs`, `Share::cold`), so with only cold trees free the Stop holds nothing over the measurement pick. Never
-/// red: the pick is ranked only beside a free tree on disk (`builder_queue::idle_past`), the handout's warm one, so `full::after` needs
-/// no reading of its own; pinned here so a pick ranked without one is caught.
+// 470 T146 (lane-219's f273): past the line a measurement's handout takes only a warm tree - a free one on disk - and refuses a cold
+// one (`builder_tree/memuse.rs`, `Share::cold`), so with only cold trees free the Stop holds nothing over the measurement pick. Never
+// red: the pick is ranked only beside a free tree on disk (`builder_queue::idle_past`), the handout's warm one, so `full::after` needs
+// no reading of its own; pinned here so a pick ranked without one is caught.
 #[test]
 fn a_measurement_pick_past_the_line_with_only_cold_trees_free_holds_no_stop() {
     let (dir, clone) = world("full-cold", "T3 measurement measures=1 files=-\n");
@@ -92,9 +92,9 @@ fn a_measurement_pick_past_the_line_with_only_cold_trees_free_holds_no_stop() {
     assert!(!matches!(&said, Said::Held(_)), "{said:?}");
 }
 
-/// RED FIRST, the one `SCHED_OK`: it named the tool's refusal for one pick, and the old code named the next (1 of 1 stops held, the
-/// list walked a Stop a pick); now, while the refusal stands in the pool's log - no tree released since - the one line passes them all.
-/// A release after it is a slot freed: the next pick is held as before, as at 21:46Z.
+// RED FIRST, the one `SCHED_OK`: it named the tool's refusal for one pick, and the old code named the next (1 of 1 stops held, the
+// list walked a Stop a pick); now, while the refusal stands in the pool's log - no tree released since - the one line passes them all.
+// A release after it is a slot freed: the next pick is held as before, as at 21:46Z.
 #[test]
 fn one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands() {
     let (_dir, clone) = world(
@@ -130,7 +130,7 @@ fn one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands() {
     );
 }
 
-/// The guard run whole: past the memory line the Stop passes with nothing said, the pass recorded with the handout's reason.
+// The guard run whole: past the memory line the Stop passes with nothing said, the pass recorded with the handout's reason.
 #[test]
 fn the_guard_passes_a_stop_the_handout_would_refuse_and_holds_nothing() {
     crate::shared::log::quiet();

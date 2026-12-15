@@ -1,8 +1,8 @@
-//! "Did my change move this map's drawing, against HEAD?" (feature 429, its ground moved by 449 T230): a tree's drawing - the generation
-//! cache's entry and the artifacts in the map's folder - set beside the mirror's, which `render-sync` drew at the mirror's HEAD, wherever
-//! HEAD's inputs for the map are the mirror's. Each fixture is the develop branch layout (476 T40): the mirror is the main checkout,
-//! the registry naming the coordinator's tree, and the tree compared a builder's worktree under its `.worktrees/`; the real cache's
-//! `is_current` asked of each through a stand-in launcher that names one stand-in engine binary.
+// "Did my change move this map's drawing, against HEAD?" (feature 429, its ground moved by 449 T230): a tree's drawing - the generation
+// cache's entry and the artifacts in the map's folder - set beside the mirror's, which `render-sync` drew at the mirror's HEAD, wherever
+// HEAD's inputs for the map are the mirror's. Each fixture is the develop branch layout (476 T40): the mirror is the main checkout,
+// the registry naming the coordinator's tree, and the tree compared a builder's worktree under its `.worktrees/`; the real cache's
+// `is_current` asked of each through a stand-in launcher that names one stand-in engine binary.
 
 use std::fmt::Write as _;
 use std::os::unix::fs::MetadataExt as _;
@@ -37,9 +37,9 @@ fn commit(root: &Path, what: &str) {
     git(root, &["commit", "-qm", what]);
 }
 
-/// The main checkout and a builder's tree, `.worktrees/b1`, detached at its HEAD: (the scratch directory, the mirror, the tree). The
-/// launcher both trees run (`scripts/gates/l7r-gate.sh`)
-/// names one stand-in binary for either engine, as a fresh engine's launcher does under `L7R_GATE_PRINT_FRESH=1`.
+// The main checkout and a builder's tree, `.worktrees/b1`, detached at its HEAD: (the scratch directory, the mirror, the tree). The
+// launcher both trees run (`scripts/gates/l7r-gate.sh`)
+// names one stand-in binary for either engine, as a fresh engine's launcher does under `L7R_GATE_PRINT_FRESH=1`.
 fn trees(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     let tmp = crate::checks::scratch(tag);
     let main = tmp.join("diagram");
@@ -90,14 +90,14 @@ fn trees(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     (tmp, main.clone(), main.join(".worktrees/b1"))
 }
 
-/// The stand-in binary `root`'s launcher names.
+// The stand-in binary `root`'s launcher names.
 fn bin(root: &Path) -> PathBuf {
     let script = std::fs::read_to_string(root.join("scripts/gates/l7r-gate.sh")).unwrap();
     PathBuf::from(script.split('\'').nth(3).unwrap())
 }
 
-/// `map` (`<tier>/<name>`) drawn in `root` as the cache publishes it: its artifacts in the map's folder, its entry's meta naming them and
-/// the engine, and the read table holding `reads` (each a path the engine read, from the root), the map named in each.
+// `map` (`<tier>/<name>`) drawn in `root` as the cache publishes it: its artifacts in the map's folder, its entry's meta naming them and
+// the engine, and the read table holding `reads` (each a path the engine read, from the root), the map named in each.
 fn draw(root: &Path, map: &str, artifacts: &[(&str, &str)], reads: &[&str], skip_render: bool) {
     let name = map.rsplit('/').next().unwrap();
     let dir = root.join("pool").join(map);
@@ -174,8 +174,8 @@ fn only(tree: &Path, map: &str) -> String {
     got.stdout
 }
 
-/// RED FIRST (449 T230): the comparison read the tracked `<name>.json`, which the Rust driver never rewrites, so a hamlet whose drawing
-/// moved was reported unchanged.
+// RED FIRST (449 T230): the comparison read the tracked `<name>.json`, which the Rust driver never rewrites, so a hamlet whose drawing
+// moved was reported unchanged.
 #[test]
 fn a_hamlet_whose_drawing_changed_is_reported_moved() {
     let (_tmp, main, tree) = trees("mm-moved");
@@ -206,7 +206,7 @@ fn a_drawing_the_same_as_the_mirrors_is_unchanged() {
     }
 }
 
-/// Every way of not knowing says so: it never reads as unchanged.
+// Every way of not knowing says so: it never reads as unchanged.
 #[test]
 fn what_it_cannot_tell_is_not_compared_never_unchanged() {
     let (_tmp, main, tree) = trees("mm-cannot");
@@ -328,8 +328,8 @@ fn a_map_head_does_not_have_has_moved() {
     );
 }
 
-/// A sheet's reads are HEAD's inputs too: one HEAD holds otherwise than the mirror, or one git does not hold, and the mirror's drawing is
-/// not HEAD's; a picture skipped on one side is compared by what both drew.
+// A sheet's reads are HEAD's inputs too: one HEAD holds otherwise than the mirror, or one git does not hold, and the mirror's drawing is
+// not HEAD's; a picture skipped on one side is compared by what both drew.
 #[test]
 fn a_sheets_reads_and_a_skipped_picture() {
     let (_tmp, main, tree) = trees("mm-sheet");

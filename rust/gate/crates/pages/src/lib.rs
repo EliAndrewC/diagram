@@ -1,10 +1,10 @@
-//! The page sessions' tools (feature 449 T137, `ask:449-phase3-remainder`, ported whole with no door, FR-003), from `scripts/pages/`:
-//! `l7r-gate page-session` (the detached runner `page-session.sh` execs, [`runner`], `page_session_runner.py`), `l7r-gate brief-load`
-//! (the write cap's count, [`brief_load`], `brief_load.py`, which the runner asks in process), `l7r-gate coord lines|append` (`make
-//! lines`, `make append`, [`coord`], `coord.py`), `l7r-gate research-claims claim|query|sweep` (`make research-claim`, `make
-//! research-claims`, [`research_claims`], `research_claims.py`); an escape taken outside a hook, logged as a hook's is ([`escape_log`],
-//! `escape_log.py`), which the runner's write cap and `l7r-gate record reserve`'s key cap ask in process (its command form, `escape
-//! take`, left with `reserve-prefix.py`'s own reservation, feature 449 T145).
+// The page sessions' tools (feature 449 T137, `ask:449-phase3-remainder`, ported whole with no door, FR-003), from `scripts/pages/`:
+// `l7r-gate page-session` (the detached runner `page-session.sh` execs, [`runner`], `page_session_runner.py`), `l7r-gate brief-load`
+// (the write cap's count, [`brief_load`], `brief_load.py`, which the runner asks in process), `l7r-gate coord lines|append` (`make
+// lines`, `make append`, [`coord`], `coord.py`), `l7r-gate research-claims claim|query|sweep` (`make research-claim`, `make
+// research-claims`, [`research_claims`], `research_claims.py`); an escape taken outside a hook, logged as a hook's is ([`escape_log`],
+// `escape_log.py`), which the runner's write cap and `l7r-gate record reserve`'s key cap ask in process (its command form, `escape
+// take`, left with `reserve-prefix.py`'s own reservation, feature 449 T145).
 
 pub mod brief_load;
 pub mod coord;
@@ -16,8 +16,8 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 
-/// `l7r-gate <verb> ...` for the page sessions' tools, each reading this process's environment, working directory and binary: `page-session`,
-/// `brief-load`, `coord` and `research-claims`.
+// `l7r-gate <verb> ...` for the page sessions' tools, each reading this process's environment, working directory and binary: `page-session`,
+// `brief-load`, `coord` and `research-claims`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String]) -> Reply {
     let cwd = std::env::current_dir().unwrap_or_default();
@@ -55,8 +55,8 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// A raise: what was printed before it, then its message after a `Traceback` line, exit 1, as the Python's uncaught exception ended (the
-/// form the other ports answer one in, `ask:449-usage-text`).
+// A raise: what was printed before it, then its message after a `Traceback` line, exit 1, as the Python's uncaught exception ended (the
+// form the other ports answer one in, `ask:449-usage-text`).
 fn raised(tool: &str, stdout: String, why: &str) -> Reply {
     reply(
         stdout,
@@ -65,7 +65,7 @@ fn raised(tool: &str, stdout: String, why: &str) -> Reply {
     )
 }
 
-/// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal; the error what the Python raised.
+// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal; the error what the Python raised.
 fn read_strict(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes)
@@ -73,13 +73,13 @@ fn read_strict(path: &Path) -> Result<String, String> {
     Ok(l7r_gate_core::record::repo::universal(&text))
 }
 
-/// A file as `read_text(errors="replace")` reads it, "" where it cannot be read (the runner's `_read`).
+// A file as `read_text(errors="replace")` reads it, "" where it cannot be read (the runner's `_read`).
 fn read_lossy(path: &Path) -> String {
     l7r_shared::speckit::read_text(path).unwrap_or_default()
 }
 
-/// `(path.stem, path.suffix)` as Python 3.14 reads them: the suffix from the last dot of the name, unless the name starts with it (a
-/// name ending in a dot has the suffix `.`).
+// `(path.stem, path.suffix)` as Python 3.14 reads them: the suffix from the last dot of the name, unless the name starts with it (a
+// name ending in a dot has the suffix `.`).
 fn py_suffix_stem(path: &Path) -> (String, String) {
     let name = l7r_shared::speckit::py_name(path);
     match name.rfind('.') {
@@ -88,7 +88,7 @@ fn py_suffix_stem(path: &Path) -> (String, String) {
     }
 }
 
-/// `os.path.join(a, b)` for a `b` that is a plain relative name: one slash between, none added after one.
+// `os.path.join(a, b)` for a `b` that is a plain relative name: one slash between, none added after one.
 fn py_join(a: &str, b: &str) -> String {
     if a.is_empty() || a.ends_with('/') {
         format!("{a}{b}")
@@ -97,12 +97,12 @@ fn py_join(a: &str, b: &str) -> String {
     }
 }
 
-/// `os.path.basename`: what follows the last slash.
+// `os.path.basename`: what follows the last slash.
 fn basename(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-/// `os.path.dirname`: what precedes the last slash, its trailing slashes dropped unless it is all slashes.
+// `os.path.dirname`: what precedes the last slash, its trailing slashes dropped unless it is all slashes.
 fn dirname(path: &str) -> &str {
     let head = path.rfind('/').map_or("", |i| &path[..=i]);
     let trimmed = head.trim_end_matches('/');
@@ -113,7 +113,7 @@ fn dirname(path: &str) -> &str {
     }
 }
 
-/// The working directory, as `os.getcwd()` gives it.
+// The working directory, as `os.getcwd()` gives it.
 fn cwd() -> String {
     std::env::current_dir()
         .unwrap_or_default()
@@ -121,7 +121,7 @@ fn cwd() -> String {
         .into_owned()
 }
 
-/// `os.path.normpath(os.path.abspath(path))`: absolute, `.` and `..` resolved by the text alone.
+// `os.path.normpath(os.path.abspath(path))`: absolute, `.` and `..` resolved by the text alone.
 fn abspath(path: &str, cwd: &str) -> String {
     let full = if path.starts_with('/') {
         path.to_owned()
@@ -141,7 +141,7 @@ fn abspath(path: &str, cwd: &str) -> String {
     format!("/{}", parts.join("/"))
 }
 
-/// `os.path.relpath(path, start)`.
+// `os.path.relpath(path, start)`.
 fn relpath(path: &str, start: &str, cwd: &str) -> String {
     let from = abspath(start, cwd);
     let to = abspath(path, cwd);
@@ -158,8 +158,8 @@ fn relpath(path: &str, start: &str, cwd: &str) -> String {
     }
 }
 
-/// `os.path.realpath(path)` (Python 3.14, not strict): absolute, each existing symlink resolved as it is met, a `..` applied to what
-/// is resolved so far, a missing part kept as written, a loop left where it closed.
+// `os.path.realpath(path)` (Python 3.14, not strict): absolute, each existing symlink resolved as it is met, a `..` applied to what
+// is resolved so far, a missing part kept as written, a loop left where it closed.
 fn realpath(path: &str, cwd: &str) -> String {
     let mut rest: Vec<Option<String>> = path.split('/').rev().map(|p| Some(p.to_owned())).collect();
     let mut seen: std::collections::HashMap<String, Option<String>> =
@@ -208,12 +208,12 @@ fn realpath(path: &str, cwd: &str) -> String {
     at
 }
 
-/// A path's text, for a path Python held as `str`.
+// A path's text, for a path Python held as `str`.
 fn text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-/// `pathlib.Path(text)` of a path given as text.
+// `pathlib.Path(text)` of a path given as text.
 fn py_path(text: &str) -> PathBuf {
     l7r_shared::speckit::py_path(text)
 }

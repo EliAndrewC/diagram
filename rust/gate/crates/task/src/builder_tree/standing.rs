@@ -1,6 +1,6 @@
-//! THE POOL'S STANDING COMMANDS (the module's doc): `list` (`make builder-trees`), `drop` (`make builder-tree-drop`), `adopt`
-//! (`make builder-tree-adopt`) and `lane` (the lane's tree at a batch's start) - each reads the registry whole and none hands a
-//! tree out; `take` and `release` stay in the module.
+// THE POOL'S STANDING COMMANDS (the module's doc): `list` (`make builder-trees`), `drop` (`make builder-tree-drop`), `adopt`
+// (`make builder-tree-adopt`) and `lane` (the lane's tree at a batch's start) - each reads the registry whole and none hands a
+// tree out; `take` and `release` stay in the module.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -16,12 +16,12 @@ use super::{
 };
 use crate::{git, reply};
 
-/// The roles of the trees the tools make and own (the resolver's words, `l7r_shared::layout::Layout::role_tree`), the registry's
-/// one list since 476 T92 (`pages` and `coordinator` among them): no builder adopts one, but the lane's tree, `land`, is adopted
-/// as the lane's.
+// The roles of the trees the tools make and own (the resolver's words, `l7r_shared::layout::Layout::role_tree`), the registry's
+// one list since 476 T92 (`pages` and `coordinator` among them): no builder adopts one, but the lane's tree, `land`, is adopted
+// as the lane's.
 const TOOLS_ROLES: [&str; 6] = builder_pool::ROLES;
 
-/// The size of a tree's build cache as `du -sh` says it, `none` where there is none.
+// The size of a tree's build cache as `du -sh` says it, `none` where there is none.
 fn cache_size(cache: &Path) -> String {
     if !cache.is_dir() {
         return "none".to_owned();
@@ -30,7 +30,7 @@ fn cache_size(cache: &Path) -> String {
     size_word(&out.map(|o| text(&o.stdout)).unwrap_or_default())
 }
 
-/// The first word of `du`'s line, `?` where it printed none.
+// The first word of `du`'s line, `?` where it printed none.
 pub(super) fn size_word(line: &str) -> String {
     line.split_whitespace().next().unwrap_or("?").to_owned()
 }
@@ -69,7 +69,7 @@ pub(super) fn list(p: &Pool, env: &Env) -> Reply {
     reply(out, String::new(), 0)
 }
 
-/// The registered tree `arg` names.
+// The registered tree `arg` names.
 fn find(trees: &[Tree], arg: &str) -> Option<usize> {
     trees
         .iter()
@@ -135,11 +135,11 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
     reply(said, failed, code)
 }
 
-/// Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
-/// lane's `runner::held`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
-/// lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it (a `stop` marked open no end, 477 T248) - the runner's own `stop`
-/// names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
-/// lane crate builds on this one, so a dependency on it would be a cycle.
+// Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
+// lane's `runner::held`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
+// lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it (a `stop` marked open no end, 477 T248) - the runner's own `stop`
+// names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
+// lane crate builds on this one, so a dependency on it would be a cycle.
 fn lane_busy(common: &Path) -> Option<String> {
     let dir = common.join("l7r-lane");
     // the shared probe, which lets the lock it took go by `flock -u`: a probe that only closed its file left the lock held behind a
@@ -174,8 +174,8 @@ fn lane_busy(common: &Path) -> Option<String> {
     (!open.is_empty()).then(|| format!("its batch {} is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop", open.join(", ")))
 }
 
-/// [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
-/// `l7r_shared::spawn`), the refusal that says so - 462 T649: it read as no worktree, so a builder's tree was refused as none.
+// [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
+// `l7r_shared::spawn`), the refusal that says so - 462 T649: it read as no worktree, so a builder's tree was refused as none.
 pub(super) fn listed_of(
     read: std::io::Result<std::process::Output>,
     clone: &Path,
@@ -188,8 +188,8 @@ pub(super) fn listed_of(
     })
 }
 
-/// The worktree `arg` names in `listed` ([`listed_of`]'s read) that is none of `not_builders`: its path, or the refusal that says
-/// why not - the listing's own where git did not start (462 T649), else that `arg` is no builder's worktree of `clone`.
+// The worktree `arg` names in `listed` ([`listed_of`]'s read) that is none of `not_builders`: its path, or the refusal that says
+// why not - the listing's own where git did not start (462 T649), else that `arg` is no builder's worktree of `clone`.
 pub(super) fn builder_tree_of(
     listed: Result<String, String>,
     arg: &str,
@@ -275,8 +275,8 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     )
 }
 
-/// THE LANE'S TREE AT A BATCH'S START (feature 461 T13, D1): the registry's lane tree brought to `origin/main`, fetched first, by
-/// the rule the retired `land-alone.sh` step 4 kept (`reset --hard`, `clean -fdq`, `checkout --detach`), its path on stdout.
+// THE LANE'S TREE AT A BATCH'S START (feature 461 T13, D1): the registry's lane tree brought to `origin/main`, fetched first, by
+// the rule the retired `land-alone.sh` step 4 kept (`reset --hard`, `clean -fdq`, `checkout --detach`), its path on stdout.
 pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
     let trees = builder_pool::read_all(&p.common);
     let Some(t) = trees.iter().find(|t| t.lane()) else {

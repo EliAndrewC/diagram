@@ -1,19 +1,19 @@
-//! THE BUILDERS ACTIVE (477 T417; the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): Y of the line's
-//! head is the builders working now - each builders' tree of the pool's registry a task holds (`builder_pool::read`: the lane's, the
-//! correctness tier's, the coordinator's and the tools' role trees left out; a repair's tree the lane's runner briefed kept in) whose
-//! holder has written a line of the event log (`<git common dir>/l7r-events/<feature>.jsonl`, every tool call's `PreToolUse` and
-//! `PostToolUse` and each start and stop filed under its `task`) within [`LIVE_S`]. A tree held by a builder that died, or by a
-//! session that stopped and never freed it, reads as no builder active once its last line is that old.
-//!
-//! WHY THE EVENT LOG: it is the one file every builder writes at each step, the session's and the runner's headless ones alike, and
-//! it names the task; `make builder-status` reads the session's transcript, which the status line's refresh cannot name. A
-//! session builder's line is filed under its own feature's file; a repair's (`main`, `r<n>`) under whichever feature its brief
-//! named, so a `main` tree's task is looked for in every file.
-//!
-//! KEPT CHEAP (the refresh runs every 10 s, `kept.rs`): only the files modified within [`LIVE_S`] are opened, and of each only its
-//! last [`TAIL`] bytes are read. The feature log's lines stamped 19:56Z to 20:11Z on 2026-12-12, 15 minutes of five builders at
-//! work, are 259,301 bytes (484 lines, 84,356 bytes of them other than `Phase` lines), measured 2026-12-12 21:15Z
-//! (`docs/process/audits/status-builders-active.md`'s command over `477-lane-builder-followups.jsonl`).
+// THE BUILDERS ACTIVE (477 T417; the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): Y of the line's
+// head is the builders working now - each builders' tree of the pool's registry a task holds (`builder_pool::read`: the lane's, the
+// correctness tier's, the coordinator's and the tools' role trees left out; a repair's tree the lane's runner briefed kept in) whose
+// holder has written a line of the event log (`<git common dir>/l7r-events/<feature>.jsonl`, every tool call's `PreToolUse` and
+// `PostToolUse` and each start and stop filed under its `task`) within [`LIVE_S`]. A tree held by a builder that died, or by a
+// session that stopped and never freed it, reads as no builder active once its last line is that old.
+//
+// WHY THE EVENT LOG: it is the one file every builder writes at each step, the session's and the runner's headless ones alike, and
+// it names the task; `make builder-status` reads the session's transcript, which the status line's refresh cannot name. A
+// session builder's line is filed under its own feature's file; a repair's (`main`, `r<n>`) under whichever feature its brief
+// named, so a `main` tree's task is looked for in every file.
+//
+// KEPT CHEAP (the refresh runs every 10 s, `kept.rs`): only the files modified within [`LIVE_S`] are opened, and of each only its
+// last [`TAIL`] bytes are read. The feature log's lines stamped 19:56Z to 20:11Z on 2026-12-12, 15 minutes of five builders at
+// work, are 259,301 bytes (484 lines, 84,356 bytes of them other than `Phase` lines), measured 2026-12-12 21:15Z
+// (`docs/process/audits/status-builders-active.md`'s command over `477-lane-builder-followups.jsonl`).
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -22,20 +22,20 @@ use std::time::{Duration, SystemTime};
 use l7r_shared::builder_pool::Tree;
 use serde_json::Value;
 
-/// GUESS knob: how recent a holder's last event-log line must be for its tree to count as a builder active - 900 s, past the
-/// 600 s a builder's longest foreground call runs before it writes its next line (`common.md`'s FOREGROUND: a guard rewrites a
-/// long check to the foreground at 600,000 ms).
-/// PROCESS: GUESS
+// GUESS knob: how recent a holder's last event-log line must be for its tree to count as a builder active - 900 s, past the
+// 600 s a builder's longest foreground call runs before it writes its next line (`common.md`'s FOREGROUND: a guard rewrites a
+// long check to the foreground at 600,000 ms).
+// PROCESS: GUESS
 pub(super) const LIVE_S: u64 = 900;
 
-/// GUESS knob: how much of each recently written event file's end is read - 4 MiB, some sixteen times the 15 minutes measured above.
-/// PROCESS: GUESS
+// GUESS knob: how much of each recently written event file's end is read - 4 MiB, some sixteen times the 15 minutes measured above.
+// PROCESS: GUESS
 pub(super) const TAIL: u64 = 4 * 1024 * 1024;
 
-/// The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
+// The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
 
-/// How many of the builders' trees held under `common` are held by a builder active at `now`.
+// How many of the builders' trees held under `common` are held by a builder active at `now`.
 pub(super) fn count(common: &Path, now: SystemTime) -> usize {
     let held: Vec<Tree> = l7r_shared::builder_pool::read(common)
         .into_iter()
@@ -51,14 +51,14 @@ pub(super) fn count(common: &Path, now: SystemTime) -> usize {
     held.iter().filter(|t| live(t, &recent)).count()
 }
 
-/// The event log's directory: `L7R_EVENTS_DIR` over `<common>/l7r-events`, as its writer reads it (`event_log_hooks::log_path`).
+// The event log's directory: `L7R_EVENTS_DIR` over `<common>/l7r-events`, as its writer reads it (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> PathBuf {
     Some(l7r_shared::env::var("L7R_EVENTS_DIR"))
         .filter(|e| !e.is_empty())
         .map_or_else(|| common.join("l7r-events"), PathBuf::from)
 }
 
-/// Each event file's name (its stem) and the tasks of its lines stamped at `since` or later, of the files modified since then.
+// Each event file's name (its stem) and the tasks of its lines stamped at `since` or later, of the files modified since then.
 fn recent_lines(dir: &Path, since: SystemTime) -> Vec<(String, String)> {
     let at = since
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -93,7 +93,7 @@ fn recent_lines(dir: &Path, since: SystemTime) -> Vec<(String, String)> {
     out
 }
 
-/// The last [`TAIL`] bytes of `path`, its first line dropped where the read began inside one; none where it cannot be read.
+// The last [`TAIL`] bytes of `path`, its first line dropped where the read began inside one; none where it cannot be read.
 fn tail(path: &Path) -> Option<String> {
     let mut f = std::fs::File::open(path).ok()?;
     let from = f.metadata().ok()?.len().saturating_sub(TAIL);
@@ -107,8 +107,8 @@ fn tail(path: &Path) -> Option<String> {
     text.split_once('\n').map(|(_, rest)| rest.to_owned())
 }
 
-/// Whether `tree`'s holder wrote one of the `recent` lines: a line of one of its tasks in its feature's file (`<feature>` or
-/// `<feature>-<name>`), or in any file for a repair's tree.
+// Whether `tree`'s holder wrote one of the `recent` lines: a line of one of its tasks in its feature's file (`<feature>` or
+// `<feature>-<name>`), or in any file for a repair's tree.
 fn live(tree: &Tree, recent: &[(String, String)]) -> bool {
     let feature = tree.feature.as_str();
     recent.iter().any(|(stem, task)| {

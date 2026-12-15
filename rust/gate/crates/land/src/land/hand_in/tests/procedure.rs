@@ -1,5 +1,5 @@
-//! 485 T04 (plan D5): a hand-in whose every task runs a procedure replacing the plan review puts its section's asks off, as a build
-//! half's are - its close-out is the session's dispatch after the hand-in; a hand-in with any other task owes them as its kind does.
+// 485 T04 (plan D5): a hand-in whose every task runs a procedure replacing the plan review puts its section's asks off, as a build
+// half's are - its close-out is the session's dispatch after the hand-in; a hand-in with any other task owes them as its kind does.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_task::tick::Section;

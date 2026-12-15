@@ -1,7 +1,7 @@
-//! The port's half of each page writer case (feature 449 T150; part A's lockstep, its Python half deleted by part B): [`call`] runs the
-//! case's function on its arguments as the Python's `CALLS` did, and [`pj`] writes the result in the Python's `pj` shape - an object as its ordered pairs, a float by its `repr`.
-//!
-//! Research: the page writer's lockstep calls - NONE: the port's functions run on the cases, deciding nothing about a building
+// The port's half of each page writer case (feature 449 T150; part A's lockstep, its Python half deleted by part B): [`call`] runs the
+// case's function on its arguments as the Python's `CALLS` did, and [`pj`] writes the result in the Python's `pj` shape - an object as its ordered pairs, a float by its `repr`.
+//
+// Research: the page writer's lockstep calls - NONE: the port's functions run on the cases, deciding nothing about a building
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -19,14 +19,14 @@ use crate::raster::{self, Host, Rendered};
 use crate::sheet::page as sp;
 use crate::tags::{ClsTag, Key};
 
-/// What a case runs against: the repository, the two vocabularies and the renderer.
+// What a case runs against: the repository, the two vocabularies and the renderer.
 pub struct World {
     pub tree: std::path::PathBuf,
     pub hamlet: Vec<FeatureClass>,
     pub sheet: Vec<FeatureClass>,
 }
 
-/// A value in the Python's `pj` shape.
+// A value in the Python's `pj` shape.
 #[must_use]
 pub fn pj(v: &Value) -> Value {
     match v {
@@ -41,7 +41,7 @@ pub fn pj(v: &Value) -> Value {
     }
 }
 
-/// A tag from its JSON form (the Python's `tag_of`): a list is `Parts`, an object a planted key or a `Split`, text a key, null none.
+// A tag from its JSON form (the Python's `tag_of`): a list is `Parts`, an object a planted key or a `Split`, text a key, null none.
 #[must_use]
 pub fn tag_of(j: &Value) -> ClsTag {
     let key = |v: &Value| match v.get("planted").and_then(Value::as_str) {
@@ -108,13 +108,13 @@ fn census_json(c: &sp::Census) -> Value {
     ]})
 }
 
-/// A sheet's pieces as the Python's `tag_json` writes them: each carries a key or none.
+// A sheet's pieces as the Python's `tag_json` writes them: each carries a key or none.
 fn pieces_json(ps: &[sp::Piece]) -> Value {
     let key = |t: &ClsTag| t.as_key().map(|k| k.name.clone());
     Value::Array(ps.iter().map(|(s, t, w)| json!([s, key(t), w])).collect())
 }
 
-/// A host whose renders are kept, and the log they are kept in.
+// A host whose renders are kept, and the log they are kept in.
 fn logged(_: &World) -> (Host, Arc<Mutex<Vec<Rendered>>>) {
     let log = Arc::new(Mutex::new(Vec::new()));
     let host = Host {
@@ -124,7 +124,7 @@ fn logged(_: &World) -> (Host, Arc<Mutex<Vec<Rendered>>>) {
     (host, log)
 }
 
-/// `{"out": ..., "renders": [...]}`, the renders sorted as the Python sorts its list.
+// `{"out": ..., "renders": [...]}`, the renders sorted as the Python sorts its list.
 fn rendered(out: &Value, log: &Mutex<Vec<Rendered>>) -> Value {
     let mut rows: Vec<Value> = log
         .lock()
@@ -141,7 +141,7 @@ fn bytes(b: Option<&[u8]>) -> Value {
 }
 
 impl World {
-    /// A value `load(ref)` reads: a file of the repository, or a key of it, or the value itself.
+    // A value `load(ref)` reads: a file of the repository, or a key of it, or the value itself.
     fn load(&self, r: &Value) -> Value {
         let Some(path) = r.get("file").and_then(Value::as_str) else {
             return r.clone();
@@ -154,7 +154,7 @@ impl World {
         }
     }
 
-    /// A notes text `txt(ref)` reads.
+    // A notes text `txt(ref)` reads.
     fn txt(&self, r: &Value) -> String {
         match r.get("file").and_then(Value::as_str) {
             Some(path) => std::fs::read_to_string(self.tree.join(path)).unwrap_or_default(),
@@ -179,7 +179,7 @@ impl World {
             .ok_or_else(|| Error::new("KeyError", scale))
     }
 
-    /// A sheet's page, no picture, as the Python's `sheet_page_of` writes it.
+    // A sheet's page, no picture, as the Python's `sheet_page_of` writes it.
     fn sheet_page(&self, svg: &str) -> Result<String, Error> {
         let ps = sp::pieces(svg)?;
         let mut strings: Vec<String> = ps.iter().map(|p| p.0.clone()).collect();
@@ -220,10 +220,10 @@ impl World {
         Ok(rendered(&json!(html), &log))
     }
 
-    /// The port's result of one case, in the Python's shape.
-    ///
-    /// # Errors
-    /// The port's refusal, compared with the Python's by its last traceback line.
+    // The port's result of one case, in the Python's shape.
+    //
+    // # Errors
+    // The port's refusal, compared with the Python's by its last traceback line.
     #[expect(
         clippy::too_many_lines,
         reason = "one arm per case name, each the Python's `CALLS` entry"
@@ -420,11 +420,11 @@ impl World {
     }
 }
 
-/// The page writer's result for one pool sheet, as `page_sheet(path)` returns it: the text the page is drawn from (the Python's, where its
-/// generator places captions, handed here), the pieces, the page and its renders, the census.
-///
-/// # Errors
-/// The port's refusal.
+// The page writer's result for one pool sheet, as `page_sheet(path)` returns it: the text the page is drawn from (the Python's, where its
+// generator places captions, handed here), the pieces, the page and its renders, the census.
+//
+// # Errors
+// The port's refusal.
 pub fn page_sheet(w: &World, path: &Path, text: &str, placed: bool) -> Result<Value, Error> {
     let ps = sp::pieces(text)?;
     let mut strings: Vec<String> = ps.iter().map(|p| p.0.clone()).collect();

@@ -1,4 +1,4 @@
-//! `make guard-log` lists the firings an audit starts from.
+// `make guard-log` lists the firings an audit starts from.
 
 use std::path::Path;
 
@@ -98,7 +98,7 @@ fn a_blank_session_is_unknown_and_a_number_reads_as_text() {
     assert!(out.contains("unknown"));
 }
 
-/// Every event file overwritten with what no JSON reader takes, so a listing that still shows the rows read them from the index.
+// Every event file overwritten with what no JSON reader takes, so a listing that still shows the rows read them from the index.
 fn spoil(d: &Path) {
     for e in std::fs::read_dir(d).unwrap().flatten() {
         if e.path().extension().is_some_and(|x| x == "json") {

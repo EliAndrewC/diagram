@@ -1,7 +1,7 @@
-//! The fit rules' unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the fit rules' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The fit rules' unit tests (feature 444 T30).
+//
+// Research:
+//     the fit rules' tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(clippy::float_cmp, reason = "an exact zero gap")]
 
 use super::bundle::{bundle, Lot, Sun};

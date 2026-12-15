@@ -1,4 +1,4 @@
-//! No bundle for a check nothing owes, and the `intro-check` bundle's text (from `bundle_owed.py`, feature 311, plan D4, D9): a bundle for a check and subject the delta does not owe (`make record-owed`) is refused with the owed list, unless a reason of two words or more is given; every question or source bundle's MANIFEST carries `owed-checks:` and one `unit:` line per unit, at the content copied.
+// No bundle for a check nothing owes, and the `intro-check` bundle's text (from `bundle_owed.py`, feature 311, plan D4, D9): a bundle for a check and subject the delta does not owe (`make record-owed`) is refused with the owed list, unless a reason of two words or more is given; every question or source bundle's MANIFEST carries `owed-checks:` and one `unit:` line per unit, at the content copied.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -13,7 +13,7 @@ use crate::record::owed::{read_at, units as owed_units, FAMILIES};
 use crate::record::repo::{read_text, Fail};
 use crate::record::units::{self, fingerprint, re, Unit, QUESTIONS};
 
-/// The checks a question bundle is owed for; `record-style` is owed by a declared sweep (feature 292), never by a delta.
+// The checks a question bundle is owed for; `record-style` is owed by a declared sweep (feature 292), never by a delta.
 pub const GATED: [&str; 5] = [
     "intro-check",
     "record-format",
@@ -26,16 +26,16 @@ const NEEDS_REASON: &str =
 
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{1,4})"));
 
-/// (the units a bundle carries, its `owed-checks:` value, a refusal or "").
+// (the units a bundle carries, its `owed-checks:` value, a refusal or "").
 pub type Owed = (Vec<Unit>, String, String);
 
-/// `hm_escape.reason_is_enough`.
+// `hm_escape.reason_is_enough`.
 #[must_use]
 pub fn reason_ok(text: &str) -> bool {
     enough(text)
 }
 
-/// A question's number, four digits (`0412`), or `q` as given.
+// A question's number, four digits (`0412`), or `q` as given.
 pub fn question_of(q: &str) -> String {
     NUMBER
         .captures(q)
@@ -59,11 +59,11 @@ fn unique_checks(rows: &[Unit]) -> String {
     clippy::case_sensitive_file_extension_comparisons,
     reason = "a page's file name as given, as `str.endswith` read it"
 )]
-/// The owed units for `make check-bundle Q= FOR=`; `every` is the delta's units when the caller already has them.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// The owed units for `make check-bundle Q= FOR=`; `every` is the delta's units when the caller already has them.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn owed_for_question(
     root: &Path,
     q: &str,
@@ -147,7 +147,7 @@ pub fn owed_for_question(
     ))
 }
 
-/// The units a `NOT_OWED_OK` bundle carries: every unit of those checks on the question, at today's content.
+// The units a `NOT_OWED_OK` bundle carries: every unit of those checks on the question, at today's content.
 fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> {
     let rec = read_at(root, None, Some(&HashSet::new()))?;
     let mut slugs: Vec<String> = Vec::new();
@@ -174,11 +174,11 @@ fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> 
         .collect())
 }
 
-/// The owed units for `make check-bundle KEY= [WHOLE=1]`; `every` is the record family's units when the caller has them.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// The owed units for `make check-bundle KEY= [WHOLE=1]`; `every` is the record family's units when the caller has them.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn owed_for_key(
     root: &Path,
     key: &str,
@@ -247,7 +247,7 @@ pub fn owed_for_key(
     ))
 }
 
-/// The lines the dispatch hook and `make record-checked` read from a MANIFEST.
+// The lines the dispatch hook and `make record-checked` read from a MANIFEST.
 #[must_use]
 pub fn manifest_lines(rows: &[Unit], owed_checks: &str, escape: &str) -> String {
     let mut lines = vec![
@@ -274,7 +274,7 @@ fn note_of(u: &Unit) -> &str {
     u.subject().split_once('#').map_or("", |p| p.1)
 }
 
-/// The owed units ONE quote-check batch can answer: its own notes', and the unfootnoted reading the FIRST batch carries.
+// The owed units ONE quote-check batch can answer: its own notes', and the unfootnoted reading the FIRST batch carries.
 #[must_use]
 pub(crate) fn batch_units(rows: &[Unit], batch: &HashSet<String>, first: bool) -> Vec<Unit> {
     rows.iter()
@@ -283,7 +283,7 @@ pub(crate) fn batch_units(rows: &[Unit], batch: &HashSet<String>, first: bool) -
         .collect()
 }
 
-/// The owed units ONE modal's entry-drift bundle can answer: that modal's own (feature 319, G4).
+// The owed units ONE modal's entry-drift bundle can answer: that modal's own (feature 319, G4).
 #[must_use]
 pub fn kind_units(rows: &[Unit], key: &str) -> Vec<Unit> {
     rows.iter()
@@ -292,14 +292,14 @@ pub fn kind_units(rows: &[Unit], key: &str) -> Vec<Unit> {
         .collect()
 }
 
-/// Is a quote-check of the page's unfootnoted blocks among the owed units?
+// Is a quote-check of the page's unfootnoted blocks among the owed units?
 #[must_use]
 pub fn unfootnoted_owed(rows: &[Unit]) -> bool {
     rows.iter()
         .any(|u| u.check() == "quote-check" && note_of(u) == "unfootnoted")
 }
 
-/// The notes a `FOR=quote-check` bundle with no NOTES= is cut to.
+// The notes a `FOR=quote-check` bundle with no NOTES= is cut to.
 #[must_use]
 pub fn owed_notes(rows: &[Unit]) -> HashSet<String> {
     rows.iter()
@@ -309,7 +309,7 @@ pub fn owed_notes(rows: &[Unit]) -> HashSet<String> {
         .collect()
 }
 
-/// (class name, docstring) of every modal, read once a run.
+// (class name, docstring) of every modal, read once a run.
 fn modal_docs(root: &Path) -> Result<Vec<(String, String)>, Fail> {
     Ok(modals::modals_now(root, false)?
         .into_iter()
@@ -320,7 +320,7 @@ fn modal_docs(root: &Path) -> Result<Vec<(String, String)>, Fail> {
         .collect())
 }
 
-/// The `Name:` of every modal whose `Entry:` names this question page.
+// The `Name:` of every modal whose `Entry:` names this question page.
 fn modals_for(docs: &[(String, String)], page: &str) -> Vec<String> {
     let entry = re(&format!(r"(?m)^\s*Entry:.*\b{}", fancy_regex::escape(page)));
     let name = re(r"(?m)^\s*Name:\s*(.+)$");
@@ -342,7 +342,7 @@ fn modals_for(docs: &[(String, String)], page: &str) -> Vec<String> {
         .collect()
 }
 
-/// A page as its reader meets it, one block a line, the intro flagged.
+// A page as its reader meets it, one block a line, the intro flagged.
 fn page_text(text: &str) -> String {
     let p = read_page(text);
     let mut lines = vec![format!("# {}", p.heading)];
@@ -358,11 +358,11 @@ fn page_text(text: &str) -> String {
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the record's page names, as the Python's glob matched them"
 )]
-/// One question's part of an intro-check bundle: its research page whole, its drawing page, and the map elements written from it.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// One question's part of an intro-check bundle: its research page whole, its drawing page, and the map elements written from it.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn intro_bundle_text(
     root: &Path,
     q: &str,

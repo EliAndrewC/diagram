@@ -1,15 +1,15 @@
-//! THE GATE OF A KILLED RUNNER WAITED OUT (feature 464 T82; `bring.rs`'s `gate_left`): a live `make done` holding the lane's tree's
-//! gate lock - a runner killed while its landing's gate ran on - is waited out before the tree is brought, with one `gate-wait`
-//! line, so the next batch's landing is never refused by it nor its tree moved under it (batch lane-26, 2026-11-30, 01:27Z).
+// THE GATE OF A KILLED RUNNER WAITED OUT (feature 464 T82; `bring.rs`'s `gate_left`): a live `make done` holding the lane's tree's
+// gate lock - a runner killed while its landing's gate ran on - is waited out before the tree is brought, with one `gate-wait`
+// line, so the next batch's landing is never refused by it nor its tree moved under it (batch lane-26, 2026-11-30, 01:27Z).
 
 use super::*;
 
-/// A process whose command line a gate lock reads as a live `make done` (`l7r_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
-/// `<dir>/make -c <holder> done <lock> <log>` - killed and waited for when dropped, so a red test leaves none. The stand-in names
-/// ITSELF in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
-/// live), or 60 s. WHY (469 T08, 462 T646): it was given `sleep 3` to live and the test wrote its pid in the lock, so under load
-/// a runner that reached [`super::super::bring::gate_left`] past 3 s found it gone and waited for nothing - the test's one red of
-/// 16 whole-crate runs at 4 copies beside 8 busy loops (observed 2026-12-01, method: 462 T641's after loop).
+// A process whose command line a gate lock reads as a live `make done` (`l7r_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
+// `<dir>/make -c <holder> done <lock> <log>` - killed and waited for when dropped, so a red test leaves none. The stand-in names
+// ITSELF in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
+// live), or 60 s. WHY (469 T08, 462 T646): it was given `sleep 3` to live and the test wrote its pid in the lock, so under load
+// a runner that reached [`super::super::bring::gate_left`] past 3 s found it gone and waited for nothing - the test's one red of
+// 16 whole-crate runs at 4 copies beside 8 busy loops (observed 2026-12-01, method: 462 T641's after loop).
 struct Gate(std::process::Child);
 
 impl Drop for Gate {
@@ -75,7 +75,7 @@ fn a_killed_runner_s_gate_still_running_in_the_lane_s_tree_is_waited_out_before_
     assert_eq!(landed[0]["landed"], json!([one]));
 }
 
-/// A tree's git dir is git's answer, never its failure read as a path (462 T637): a git that could not run or answer is asked again.
+// A tree's git dir is git's answer, never its failure read as a path (462 T637): a git that could not run or answer is asked again.
 #[test]
 fn a_git_that_cannot_name_the_tree_s_git_dir_is_asked_again_never_read_as_an_empty_path() {
     use super::super::gate_lock::git_dir;

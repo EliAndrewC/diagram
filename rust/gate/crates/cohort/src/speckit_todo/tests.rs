@@ -1,5 +1,5 @@
-//! `l7r-gate speckit-todo` over scratch trees: every flag, the report's groupings, no session clone read, the check's two refusals and
-//! the work budget's view (feature 449 T118); `scratchpad/t83s2/` compares it with the Python it replaced, byte for byte.
+// `l7r-gate speckit-todo` over scratch trees: every flag, the report's groupings, no session clone read, the check's two refusals and
+// the work budget's view (feature 449 T118); `scratchpad/t83s2/` compares it with the Python it replaced, byte for byte.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -19,7 +19,7 @@ fn run(cwd: &Path, args: &[&str]) -> super::Reply {
     )
 }
 
-/// A tree of features in each state, with its vocabulary.
+// A tree of features in each state, with its vocabulary.
 fn tree(root: &Path) {
     put(root, ".specify/affects.json", VOCAB);
     put(
@@ -239,7 +239,7 @@ fn the_single_answers_come_first_in_mains_order() {
     assert_eq!(run(&dir, &["--nonsense"]).code, 2);
 }
 
-/// A copy of `from`, file for file.
+// A copy of `from`, file for file.
 fn copy_tree(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
     for e in std::fs::read_dir(from).unwrap().flatten() {
@@ -252,9 +252,9 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-/// A session clone beside the tree, its event log `hours` old. Every clone starts the same, so one is built with git, outside
-/// `.clones/`, and each clone is a copy of it (feature 449 T167: git started six times a clone, 24 of the test's processes, held it over
-/// FR-008's tenth of a second); the committer is written into its config where two `git config` calls set it.
+// A session clone beside the tree, its event log `hours` old. Every clone starts the same, so one is built with git, outside
+// `.clones/`, and each clone is a copy of it (feature 449 T167: git started six times a clone, 24 of the test's processes, held it over
+// FR-008's tenth of a second); the committer is written into its config where two `git config` calls set it.
 fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     let built = dir.join("clone-template");
     if !built.join(".git/HEAD").is_file() {
@@ -282,9 +282,9 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     c
 }
 
-/// The develop branch layout (feature 463 T045, FR-008; every world here built so by 476 T30): the main checkout `diagram` holding
-/// the common directory, the coordinator's worktree `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers (the
-/// world, the checkout, the coordinator's tree, its features written as [`tree`] writes them).
+// The develop branch layout (feature 463 T045, FR-008; every world here built so by 476 T30): the main checkout `diagram` holding
+// the common directory, the coordinator's worktree `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers (the
+// world, the checkout, the coordinator's tree, its features written as [`tree`] writes them).
 fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     let world = scratch(tag);
     let checkout = world.join("diagram");
@@ -309,8 +309,8 @@ fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     (world, checkout, coordinator)
 }
 
-/// A tree's report is its own (476 T75): a session clone under the main checkout's `.clones/` - none standing since 463 step 13 -
-/// is not read, even one whose session is active and that holds a feature differently.
+// A tree's report is its own (476 T75): a session clone under the main checkout's `.clones/` - none standing since 463 step 13 -
+// is not read, even one whose session is active and that holds a feature differently.
 #[test]
 fn a_session_clone_holding_a_feature_differently_is_not_read() {
     let (_world, checkout, root) = layout("todo-clones");
@@ -453,8 +453,8 @@ fn python_truth_of_a_placeholder() {
     }
 }
 
-/// The landing's in-process holding (feature 449 T121): the tasks it ticks handed in, the run recorded as the command recorded it, and
-/// a broken active-task mark failing as the command's traceback.
+// The landing's in-process holding (feature 449 T121): the tasks it ticks handed in, the run recorded as the command recorded it, and
+// a broken active-task mark failing as the command's traceback.
 #[test]
 fn the_landing_asks_the_holding_box_in_process() {
     let dir = repo("todo-holding-reply");
@@ -474,7 +474,7 @@ fn the_landing_asks_the_holding_box_in_process() {
     assert_eq!(super::holding_reply(&at, "", &dir).code, 1);
 }
 
-/// The implementation check's stand-in: one entry owed by a feature whose name ends `-owes`, none by any other.
+// The implementation check's stand-in: one entry owed by a feature whose name ends `-owes`, none by any other.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn owes_one(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(dirs
@@ -496,8 +496,8 @@ fn owed_here(d: &Path) -> Result<Vec<String>, String> {
     crate::close_check::owed(d, owes_one)
 }
 
-/// 477 T07: a feature whose one open box is the GM review, no row left to review, lists under IN PROGRESS while its close check owes
-/// (385 owed 3 implementation-check entries, 413 owed 23), the row saying what it owes; one that passes lists under CLOSED.
+// 477 T07: a feature whose one open box is the GM review, no row left to review, lists under IN PROGRESS while its close check owes
+// (385 owed 3 implementation-check entries, 413 owed 23), the row saying what it owes; one that passes lists under CLOSED.
 #[test]
 fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
     l7r_shared::speckit::ask_close_check(owed_here);

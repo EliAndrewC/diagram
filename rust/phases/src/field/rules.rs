@@ -1,30 +1,30 @@
-//! The basin's rules, refused where they are decided (feature 444 T16 D7): no corner sharper than 25 degrees, none smaller than a
-//! quarter of its cell, none an arrowhead.
-//!
-//! Research:
-//!     the basin's shape - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: no basin tapering to a point sharper than 25 degrees, none smaller than a quarter of its cell, none an arrowhead
+// The basin's rules, refused where they are decided (feature 444 T16 D7): no corner sharper than 25 degrees, none smaller than a
+// quarter of its cell, none an arrowhead.
+//
+// Research:
+//     the basin's shape - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: no basin tapering to a point sharper than 25 degrees, none smaller than a quarter of its cell, none an arrowhead
 
 use std::fmt;
 
 use super::fan::Pt;
 use super::geom::{corner_deg, hull, signed_area};
 
-/// The sharpest corner a basin may have (degrees).
-///
-/// Research:
-///     the basin's corner - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: no basin tapering to a point sharper than 25 degrees
+// The sharpest corner a basin may have (degrees).
+//
+// Research:
+//     the basin's corner - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: no basin tapering to a point sharper than 25 degrees
 pub const MIN_CORNER_DEG: f64 = 25.0;
 
-/// The smallest basin, as a share of its cell.
-///
-/// Research:
-///     the basin's floor - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: none smaller than a quarter of its cell
+// The smallest basin, as a share of its cell.
+//
+// Research:
+//     the basin's floor - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: none smaller than a quarter of its cell
 pub const MIN_CELL_SHARE: f64 = 0.25;
 
-/// A rule of the field broken where it was decided, named in its message.
-///
-/// Research:
-///     a refusal - NONE: the error's record
+// A rule of the field broken where it was decided, named in its message.
+//
+// Research:
+//     a refusal - NONE: the error's record
 #[derive(Debug, Clone, PartialEq)]
 pub struct FieldRefused {
     pub rule: &'static str,
@@ -32,32 +32,32 @@ pub struct FieldRefused {
 }
 
 impl fmt::Display for FieldRefused {
-    /// The refusal as its message.
-    ///
-    /// Research:
-    ///     the message - NONE: formatting
+    // The refusal as its message.
+    //
+    // Research:
+    //     the message - NONE: formatting
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "the field refused, {}: {}", self.rule, self.detail)
     }
 }
 
-/// Under this corner a point counts toward an arrowhead (degrees).
-///
-/// Research:
-///     the arrowhead - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a point sharper than 40 degrees and a notch deep enough to bring its solidity under 0.90
+// Under this corner a point counts toward an arrowhead (degrees).
+//
+// Research:
+//     the arrowhead - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a point sharper than 40 degrees and a notch deep enough to bring its solidity under 0.90
 pub const ARROW_POINT_DEG: f64 = 40.0;
 
-/// Under this solidity (area over its hull's) a notch counts toward an arrowhead.
-///
-/// Research:
-///     the arrowhead - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a notch deep enough to bring its solidity under 0.90
+// Under this solidity (area over its hull's) a notch counts toward an arrowhead.
+//
+// Research:
+//     the arrowhead - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: a notch deep enough to bring its solidity under 0.90
 pub const ARROW_SOLIDITY: f64 = 0.90;
 
-/// Whether a ring is an arrowhead: a point sharper than `ARROW_POINT_DEG` and a notch bringing its solidity under
-/// `ARROW_SOLIDITY`, both at once.
-///
-/// Research:
-///     the arrowhead - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: one that does both is an arrowhead, and the maps refuse it
+// Whether a ring is an arrowhead: a point sharper than `ARROW_POINT_DEG` and a notch bringing its solidity under
+// `ARROW_SOLIDITY`, both at once.
+//
+// Research:
+//     the arrowhead - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: one that does both is an arrowhead, and the maps refuse it
 #[must_use]
 pub fn arrowhead(ring: &[Pt]) -> bool {
     let point = (0..ring.len()).any(|i| corner_deg(ring, i) < ARROW_POINT_DEG);
@@ -65,10 +65,10 @@ pub fn arrowhead(ring: &[Pt]) -> bool {
     point && solidity < ARROW_SOLIDITY
 }
 
-/// A basin held to its rules against its `cell` (square feet), or refused by the rule it breaks.
-///
-/// # Errors
-/// `FieldRefused` naming the first rule the basin breaks.
+// A basin held to its rules against its `cell` (square feet), or refused by the rule it breaks.
+//
+// # Errors
+// `FieldRefused` naming the first rule the basin breaks.
 pub fn held(ring: &[Pt], cell: f64) -> Result<(), FieldRefused> {
     // a triangle at a flank keeps its four corners, two of them one (`lattice::row_basins`, T25): its corners read once each
     let mut once: Vec<Pt> = Vec::with_capacity(ring.len());

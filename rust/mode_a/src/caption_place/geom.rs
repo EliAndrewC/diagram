@@ -1,26 +1,26 @@
-//! The plain geometry the caption placer measures with (feature 449 T202): boxes, the caption's block as a four-cornered outline turned
-//! with it, and the tests the derivation's `exact_test` and `shape_distance` count - whether a block meets a drawn outline, and how far
-//! apart they stand. Written for the placer alone, from its derivation (`specs/449-rust-codebase/derivations/T198-placer.md`).
-//!
-//! Research: the placer's geometry - NONE: points, boxes and outlines measured, deciding nothing about where a caption stands
+// The plain geometry the caption placer measures with (feature 449 T202): boxes, the caption's block as a four-cornered outline turned
+// with it, and the tests the derivation's `exact_test` and `shape_distance` count - whether a block meets a drawn outline, and how far
+// apart they stand. Written for the placer alone, from its derivation (`specs/449-rust-codebase/derivations/T198-placer.md`).
+//
+// Research: the placer's geometry - NONE: points, boxes and outlines measured, deciding nothing about where a caption stands
 
 #![expect(
     clippy::many_single_char_names,
     reason = "geometry's points, boxes and sizes as the derivation names them: a, b, c, d, p, q, w, h"
 )]
 
-/// A point on the sheet, in px.
+// A point on the sheet, in px.
 pub type Pt = (f64, f64);
 
-/// A box `(x0, y0, x1, y1)`.
+// A box `(x0, y0, x1, y1)`.
 pub type Bx = (f64, f64, f64, f64);
 
-/// How far inside one another two outlines must reach to meet: a block touching ink edge to edge does not cover it.
-///
-/// Research: touching is not covering - NONE: a numerical tolerance, 1e-6 px, far under anything drawn
+// How far inside one another two outlines must reach to meet: a block touching ink edge to edge does not cover it.
+//
+// Research: touching is not covering - NONE: a numerical tolerance, 1e-6 px, far under anything drawn
 pub const EPS: f64 = 1e-6;
 
-/// The box around some points.
+// The box around some points.
 #[must_use]
 pub fn bbox(pts: &[Pt]) -> Bx {
     pts.iter().fold(
@@ -34,13 +34,13 @@ pub fn bbox(pts: &[Pt]) -> Bx {
     )
 }
 
-/// Do two boxes overlap by more than a touch?
+// Do two boxes overlap by more than a touch?
 #[must_use]
 pub fn boxes_meet(a: Bx, b: Bx) -> bool {
     a.0 < b.2 - EPS && b.0 < a.2 - EPS && a.1 < b.3 - EPS && b.1 < a.3 - EPS
 }
 
-/// Does `outer` hold `inner` whole?
+// Does `outer` hold `inner` whole?
 #[must_use]
 pub fn holds(outer: Bx, inner: Bx) -> bool {
     outer.0 <= inner.0 + EPS
@@ -49,20 +49,20 @@ pub fn holds(outer: Bx, inner: Bx) -> bool {
         && outer.3 >= inner.3 - EPS
 }
 
-/// `b` grown by `d` on every side.
+// `b` grown by `d` on every side.
 #[must_use]
 pub fn grow(b: Bx, d: f64) -> Bx {
     (b.0 - d, b.1 - d, b.2 + d, b.3 + d)
 }
 
-/// `p` turned by `deg` degrees about the origin.
+// `p` turned by `deg` degrees about the origin.
 #[must_use]
 pub fn turn(p: Pt, deg: f64) -> Pt {
     let (s, c) = deg.to_radians().sin_cos();
     (p.0 * c - p.1 * s, p.0 * s + p.1 * c)
 }
 
-/// The four corners of a `w` x `h` block centered on `c` (sheet coordinates), turned by `deg` about its center, in drawing order.
+// The four corners of a `w` x `h` block centered on `c` (sheet coordinates), turned by `deg` about its center, in drawing order.
 #[must_use]
 pub fn block(c: Pt, w: f64, h: f64, deg: f64) -> [Pt; 4] {
     let (hw, hh) = (w / 2.0, h / 2.0);
@@ -72,13 +72,13 @@ pub fn block(c: Pt, w: f64, h: f64, deg: f64) -> [Pt; 4] {
     })
 }
 
-/// The edges of a closed outline, its last point joined to its first.
+// The edges of a closed outline, its last point joined to its first.
 pub fn ring(poly: &[Pt]) -> impl Iterator<Item = (Pt, Pt)> + '_ {
     let n = poly.len();
     (0..n).map(move |i| (poly[i], poly[(i + 1) % n]))
 }
 
-/// The edges of an open line.
+// The edges of an open line.
 pub fn path(poly: &[Pt]) -> impl Iterator<Item = (Pt, Pt)> + '_ {
     poly.windows(2).map(|w| (w[0], w[1]))
 }
@@ -87,7 +87,7 @@ fn cross(o: Pt, a: Pt, b: Pt) -> f64 {
     (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0)
 }
 
-/// Do two segments cross, each passing strictly through the other (a touch at an end is no crossing)?
+// Do two segments cross, each passing strictly through the other (a touch at an end is no crossing)?
 #[must_use]
 pub fn segments_cross(a: Pt, b: Pt, c: Pt, d: Pt) -> bool {
     let (d1, d2) = (cross(a, b, c), cross(a, b, d));
@@ -96,7 +96,7 @@ pub fn segments_cross(a: Pt, b: Pt, c: Pt, d: Pt) -> bool {
         && ((d3 > EPS && d4 < -EPS) || (d3 < -EPS && d4 > EPS))
 }
 
-/// Is `p` strictly inside the closed outline `poly` (even-odd, as a filled outline is read)?
+// Is `p` strictly inside the closed outline `poly` (even-odd, as a filled outline is read)?
 #[must_use]
 pub fn inside(p: Pt, poly: &[Pt]) -> bool {
     let mut odd = false;
@@ -111,8 +111,8 @@ pub fn inside(p: Pt, poly: &[Pt]) -> bool {
     odd && ring(poly).all(|(a, b)| seg_dist(p, a, b) > EPS)
 }
 
-/// How much of segment `ab` lies inside a closed outline: the stretches between its crossings with the outline's edges whose middles lie
-/// inside, summed (a stretch on an edge itself is not inside).
+// How much of segment `ab` lies inside a closed outline: the stretches between its crossings with the outline's edges whose middles lie
+// inside, summed (a stretch on an edge itself is not inside).
 #[must_use]
 pub fn length_inside(a: Pt, b: Pt, poly: &[Pt]) -> f64 {
     let len = dist(a, b);
@@ -143,7 +143,7 @@ pub fn length_inside(a: Pt, b: Pt, poly: &[Pt]) -> f64 {
         .sum()
 }
 
-/// Is the closed outline convex (every turn the same way)?
+// Is the closed outline convex (every turn the same way)?
 #[must_use]
 pub fn convex(poly: &[Pt]) -> bool {
     let n = poly.len();
@@ -156,7 +156,7 @@ pub fn convex(poly: &[Pt]) -> bool {
     !(pos && neg)
 }
 
-/// Do two convex outlines overlap by more than a touch (separating axes over both outlines' edges)?
+// Do two convex outlines overlap by more than a touch (separating axes over both outlines' edges)?
 #[must_use]
 pub fn convex_meet(a: &[Pt], b: &[Pt]) -> bool {
     for (p, q) in ring(a).chain(ring(b)) {
@@ -178,7 +178,7 @@ pub fn convex_meet(a: &[Pt], b: &[Pt]) -> bool {
     true
 }
 
-/// Does the convex `quad` overlap the closed outline `poly`, convex or not, by more than a touch?
+// Does the convex `quad` overlap the closed outline `poly`, convex or not, by more than a touch?
 #[must_use]
 pub fn quad_meets(quad: &[Pt; 4], poly: &[Pt], poly_convex: bool) -> bool {
     if poly_convex {
@@ -190,7 +190,7 @@ pub fn quad_meets(quad: &[Pt; 4], poly: &[Pt], poly_convex: bool) -> bool {
         || quad.iter().any(|&p| inside(p, poly))
 }
 
-/// The mean of a block's corners: its center.
+// The mean of a block's corners: its center.
 #[must_use]
 pub fn centroid(quad: &[Pt; 4]) -> Pt {
     (
@@ -199,7 +199,7 @@ pub fn centroid(quad: &[Pt; 4]) -> Pt {
     )
 }
 
-/// The point of segment `ab` nearest `p`, and its share `t` of the way from `a`.
+// The point of segment `ab` nearest `p`, and its share `t` of the way from `a`.
 #[must_use]
 pub fn nearest_on(p: Pt, a: Pt, b: Pt) -> (Pt, f64) {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
@@ -212,14 +212,14 @@ pub fn nearest_on(p: Pt, a: Pt, b: Pt) -> (Pt, f64) {
     ((a.0 + t * dx, a.1 + t * dy), t)
 }
 
-/// How far `p` stands from segment `ab`.
+// How far `p` stands from segment `ab`.
 #[must_use]
 pub fn seg_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     let (q, _) = nearest_on(p, a, b);
     (p.0 - q.0).hypot(p.1 - q.1)
 }
 
-/// The nearest pair of points between segments `ab` and `cd` (`(on ab, on cd)`): none apart when they cross.
+// The nearest pair of points between segments `ab` and `cd` (`(on ab, on cd)`): none apart when they cross.
 #[must_use]
 pub fn seg_pair(a: Pt, b: Pt, c: Pt, d: Pt) -> (Pt, Pt) {
     if segments_cross(a, b, c, d) {
@@ -238,14 +238,14 @@ pub fn seg_pair(a: Pt, b: Pt, c: Pt, d: Pt) -> (Pt, Pt) {
         .unwrap_or((a, c))
 }
 
-/// The distance between two points.
+// The distance between two points.
 #[must_use]
 pub fn dist(p: Pt, q: Pt) -> f64 {
     (p.0 - q.0).hypot(p.1 - q.1)
 }
 
-/// The box of a closed outline's part within the box `b`: its edges clipped to `b` and the corners of `b` inside it, or `None` where the
-/// outline does not reach `b`. A concave outline's box may reach far past it; its part within a search's strip is what the search meets.
+// The box of a closed outline's part within the box `b`: its edges clipped to `b` and the corners of `b` inside it, or `None` where the
+// outline does not reach `b`. A concave outline's box may reach far past it; its part within a search's strip is what the search meets.
 #[must_use]
 pub fn clip_box(poly: &[Pt], b: Bx) -> Option<Bx> {
     let mut pts: Vec<Pt> = Vec::new();
@@ -286,7 +286,7 @@ pub fn clip_box(poly: &[Pt], b: Bx) -> Option<Bx> {
     (!pts.is_empty()).then(|| bbox(&pts))
 }
 
-/// How far a block stands from a closed outline (0 where they meet).
+// How far a block stands from a closed outline (0 where they meet).
 #[must_use]
 pub fn quad_gap(quad: &[Pt; 4], poly: &[Pt], poly_convex: bool) -> f64 {
     if quad_meets(quad, poly, poly_convex) {
@@ -306,7 +306,7 @@ pub fn quad_gap(quad: &[Pt; 4], poly: &[Pt], poly_convex: bool) -> f64 {
 mod tests {
     use super::*;
 
-    /// The length of a segment inside an outline: through it, from inside it, clear of it, along its edge, and of a point.
+    // The length of a segment inside an outline: through it, from inside it, clear of it, along its edge, and of a point.
     #[test]
     fn a_segments_length_inside_an_outline() {
         let sq = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
@@ -394,7 +394,7 @@ mod tests {
         assert!(!convex_meet(&a, &block((0.0, 3.0), 2.0, 2.0, 0.0)));
     }
 
-    /// A concave outline's part within a box is what is there, not its own box; a box wholly inside it is all of it.
+    // A concave outline's part within a box is what is there, not its own box; a box wholly inside it is all of it.
     #[test]
     fn an_outlines_part_in_a_box_is_clipped_to_it() {
         let l = [

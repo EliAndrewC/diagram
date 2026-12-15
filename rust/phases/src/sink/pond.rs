@@ -1,8 +1,8 @@
-//! The pond at the field's foot (feature 444 T26 D4): sized from the paddy it drains, seated on the drainage line below the
-//! collector's outfall where its rim clears the crop and the brook, its ditch run downhill from the outfall, its reeds at the shore.
-//!
-//! Research:
-//!     the pond's branch - NONE: the branch's machinery; each rule's claim is at the unit that keeps it
+// The pond at the field's foot (feature 444 T26 D4): sized from the paddy it drains, seated on the drainage line below the
+// collector's outfall where its rim clears the crop and the brook, its ditch run downhill from the outfall, its reeds at the shore.
+//
+// Research:
+//     the pond's branch - NONE: the branch's machinery; each rule's claim is at the unit that keeps it
 
 #![expect(
     clippy::many_single_char_names,
@@ -17,72 +17,72 @@ use super::{tally, SinkIn, Sunk};
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// The pond's area, a share of the paddy it drains.
-///
-/// Research:
-///     pond area - GUESS research/questions/0060-field-drains-akusuiro.drawing.html: "The pond at a field's foot covers about three parts in a hundred of the paddy it drains"
+// The pond's area, a share of the paddy it drains.
+//
+// Research:
+//     pond area - GUESS research/questions/0060-field-drains-akusuiro.drawing.html: "The pond at a field's foot covers about three parts in a hundred of the paddy it drains"
 pub const SHARE: f64 = 0.03;
-/// The pond's long radius over its short.
-///
-/// Research:
-///     pond's shape - GUESS research/questions/0060-field-drains-akusuiro.drawing.html: "In a hamlet of fifteen households it is about 230 by 150 ft"
+// The pond's long radius over its short.
+//
+// Research:
+//     pond's shape - GUESS research/questions/0060-field-drains-akusuiro.drawing.html: "In a hamlet of fifteen households it is about 230 by 150 ft"
 pub const ASPECT: f64 = 230.0 / 150.0;
-/// How far the pond's rim keeps off the brook (feet).
-///
-/// Research:
-///     the pond off the brook - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 12 ft off the brook
+// How far the pond's rim keeps off the brook (feet).
+//
+// Research:
+//     the pond off the brook - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 12 ft off the brook
 pub const BROOK_GAP: f64 = 12.0;
-/// How far below the outfall the pond's near rim may stand before the drain goes off the map instead (feet).
-///
-/// Research:
-///     set-back limit - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); 300 ft below the outfall - research/questions/0060-field-drains-akusuiro.drawing.html: "A map whose pond would have to sit far below the fields sends its drain off the map as well"
+// How far below the outfall the pond's near rim may stand before the drain goes off the map instead (feet).
+//
+// Research:
+//     set-back limit - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); 300 ft below the outfall - research/questions/0060-field-drains-akusuiro.drawing.html: "A map whose pond would have to sit far below the fields sends its drain off the map as well"
 pub const SETBACK_LIMIT: f64 = 300.0;
-/// The pond's rim below the outfall at the nearest seat (feet).
-///
-/// Research:
-///     the first seat's cushion - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); a 12 ft cushion below the outfall
+// The pond's rim below the outfall at the nearest seat (feet).
+//
+// Research:
+//     the first seat's cushion - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); a 12 ft cushion below the outfall
 pub const CUSHION: f64 = 12.0;
-/// The steps across the fall a blocked seat tries, in long radii, nearest first.
-///
-/// Research:
-///     sways across the fall - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 0.9 and 1.8 long radii
+// The steps across the fall a blocked seat tries, in long radii, nearest first.
+//
+// Research:
+//     sways across the fall - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); 0.9 and 1.8 long radii
 pub const SWAYS: [f64; 5] = [0.0, -0.9, 0.9, -1.8, 1.8];
-/// How far inside the canvas the pond's rim keeps (feet).
-///
-/// Research:
-///     the pond on the canvas - CONVENTION: a pond shown whole, 20 ft inside the canvas's edge
+// How far inside the canvas the pond's rim keeps (feet).
+//
+// Research:
+//     the pond on the canvas - CONVENTION: a pond shown whole, 20 ft inside the canvas's edge
 pub const CANVAS_INSET: f64 = 20.0;
-/// The reeds' ring's points.
-///
-/// Research:
-///     the ring's points - NONE: drawing resolution, sixteen points
+// The reeds' ring's points.
+//
+// Research:
+//     the ring's points - NONE: drawing resolution, sixteen points
 pub const REED_PTS: u32 = 16;
-/// The ditch's bow off its chord, a share of the run, and its most (feet).
-///
-/// Research:
-///     bowed ditch - GUESS: no source could speak to it, a value of ours; up to 10 ft off the chord, 0.08 of the run, a dug ditch's course
+// The ditch's bow off its chord, a share of the run, and its most (feet).
+//
+// Research:
+//     bowed ditch - GUESS: no source could speak to it, a value of ours; up to 10 ft off the chord, 0.08 of the run, a dug ditch's course
 pub const BOW: (f64, f64) = (0.08, 10.0);
-/// Past this off the collector's heading the ditch is led round to the pond on a curve, not run straight back (degrees).
-///
-/// Research:
-///     led round a pond behind - GUESS: no source could speak to it, a value of ours; a cubic past 100 degrees off the heading, its handles 0.45 and 0.225 of the run, sampled at twelfths
+// Past this off the collector's heading the ditch is led round to the pond on a curve, not run straight back (degrees).
+//
+// Research:
+//     led round a pond behind - GUESS: no source could speak to it, a value of ours; a cubic past 100 degrees off the heading, its handles 0.45 and 0.225 of the run, sampled at twelfths
 pub const LED_ROUND_DEG: f64 = 100.0;
 
-/// The pond's radii: its area `SHARE` of the paddy, its shape `ASPECT`, its long axis across the page.
-///
-/// Research:
-///     the pond's long axis - GUESS: no source could speak to it, a value of ours; east to west on the page
+// The pond's radii: its area `SHARE` of the paddy, its shape `ASPECT`, its long axis across the page.
+//
+// Research:
+//     the pond's long axis - GUESS: no source could speak to it, a value of ours; east to west on the page
 #[must_use]
 pub fn radii(area: f64) -> (f64, f64) {
     let ry = (SHARE * area / (std::f64::consts::PI * ASPECT)).sqrt();
     (ASPECT * ry, ry)
 }
 
-/// The ditch from the outfall `out` to the pond's center `c`: bowed off the chord where the pond lies ahead of the collector's
-/// `head`ing, led round on a cubic where it lies more than `LED_ROUND_DEG` off it.
-///
-/// Research:
-///     the ditch to the pond - research/questions/0060-field-drains-akusuiro.drawing.html: the drain "runs on as a ditch ... to the pond at the field's foot", its course `BOW`'s and `LED_ROUND_DEG`'s
+// The ditch from the outfall `out` to the pond's center `c`: bowed off the chord where the pond lies ahead of the collector's
+// `head`ing, led round on a cubic where it lies more than `LED_ROUND_DEG` off it.
+//
+// Research:
+//     the ditch to the pond - research/questions/0060-field-drains-akusuiro.drawing.html: the drain "runs on as a ditch ... to the pond at the field's foot", its course `BOW`'s and `LED_ROUND_DEG`'s
 #[must_use]
 pub fn ditch(out: Pt, head: Pt, c: Pt, fall: Pt) -> Vec<Pt> {
     let (tx, ty) = (c.0 - out.0, c.1 - out.1);
@@ -127,7 +127,7 @@ pub fn ditch(out: Pt, head: Pt, c: Pt, fall: Pt) -> Vec<Pt> {
         .collect()
 }
 
-/// Whether the pond centered at `c` stands on the canvas, clear of the crop and `BROOK_GAP` off the brook.
+// Whether the pond centered at `c` stands on the canvas, clear of the crop and `BROOK_GAP` off the brook.
 fn fits(
     inp: &SinkIn,
     crop: &Crop,
@@ -159,14 +159,14 @@ fn fits(
     true
 }
 
-/// The pond and its ditch, seated nearest first: on the drainage line below the outfall, stepped on by the pond's half-length
-/// along the fall, then a step across the fall each way (`SWAYS`), until a seat fits and its ditch runs downhill clear of the
-/// brook and the resting basins; None past `SETBACK_LIMIT` at every sway.
-///
-/// Research:
-///     a pond at the field's foot - research/questions/0060-field-drains-akusuiro.drawing.html: "about two maps in three lay a pond at the field's foot"
-///     a drain ending in a pond of its own - GUESS: research/questions/0060-field-drains-akusuiro.drawing.html: "A drain that ends in a pond of its own is our own guess"
-///     the pond's ring of reeds - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: reeds stand at the water, the record's own finding for a reservoir's shore; the ring drawn round the pond's edge, `inp.reed_ft` out (its width `REED_FT`'s GUESS)
+// The pond and its ditch, seated nearest first: on the drainage line below the outfall, stepped on by the pond's half-length
+// along the fall, then a step across the fall each way (`SWAYS`), until a seat fits and its ditch runs downhill clear of the
+// brook and the resting basins; None past `SETBACK_LIMIT` at every sway.
+//
+// Research:
+//     a pond at the field's foot - research/questions/0060-field-drains-akusuiro.drawing.html: "about two maps in three lay a pond at the field's foot"
+//     a drain ending in a pond of its own - GUESS: research/questions/0060-field-drains-akusuiro.drawing.html: "A drain that ends in a pond of its own is our own guess"
+//     the pond's ring of reeds - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: reeds stand at the water, the record's own finding for a reservoir's shore; the ring drawn round the pond's edge, `inp.reed_ft` out (its width `REED_FT`'s GUESS)
 pub fn lay(
     inp: &SinkIn,
     crop: &Crop,

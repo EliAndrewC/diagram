@@ -1,26 +1,26 @@
-//! A LANE FIX-UP BUILDER'S MINUTES, BY MAKE TARGET (468 T264): `l7r-gate measure fixup-builders --common <git common dir>
-//! [--projects <dir>] [--since ISO] [--until ISO]`, behind `make fixup-builders`.
-//!
-//! WHY: 468 T252 (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/builder-split.txt`) read r273's 81.6 minutes and r270's 18.0
-//! by hand from each builder's transcript and `Phase` lines to find that the fix-up builder, not the partial re-run, bounds a batch
-//! with a fix-up. One command reads every fix-up builder of a window by the same method:
-//!
-//! - A FIX-UP BUILDER is a `move` `dispatch` line of `l7r-lane/lane.jsonl` in the window whose repair a `fixup` line names: its pid,
-//!   tree and dispatch time from that line; its BRIEFED time the last `brief` line of `builder-pool.log` for the repair at or before
-//!   the dispatch; its FIXED time the batch's first `fixed` line with code 0 after it. A fix-up the session briefed by hand has no
-//!   such line and is not read.
-//! - ITS TRANSCRIPT and its runs (`transcript.rs`): the `*.jsonl` of the tree's project directory first stamped within 5 minutes after
-//!   the dispatch; each Bash call that runs a make target, from its call to its result or, where it went to the background (at its
-//!   timeout or by `run_in_background`), to its task notification, whose status says whether it was KILLED; a call a hook blocked ran
-//!   nothing and is counted apart.
-//! - ITS STEPS from the `Phase` lines of `l7r-events/*.jsonl` with its session id: `lint --fix` (whole and by crate), wait (slot-wait,
-//!   tool-build), build, test, cover-build, cover-run.
-//! - THE MODEL'S REST is dispatch to fixed less the union of the runs' spans.
-//! - A run REPEATS an earlier one of its builder with the same targets and `CRATE=` set (`= <its number>`); those after a kill are
-//!   counted apart.
-//! - EACH CRATE A RUN LINT-FIXED marked FIRST, CHANGED or UNCHANGED since the builder's last clean `lint --fix` of it, from the
-//!   transcript's edits (`edits.rs`, 468 T266): the UNCHANGED minutes are what 468 T262's skip of a crate whose strict lint stands
-//!   green saves, those `(dep edited)` the part a crate it builds on may cost it. Its crate graph is read from `--root`'s manifests.
+// A LANE FIX-UP BUILDER'S MINUTES, BY MAKE TARGET (468 T264): `l7r-gate measure fixup-builders --common <git common dir>
+// [--projects <dir>] [--since ISO] [--until ISO]`, behind `make fixup-builders`.
+//
+// WHY: 468 T252 (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/builder-split.txt`) read r273's 81.6 minutes and r270's 18.0
+// by hand from each builder's transcript and `Phase` lines to find that the fix-up builder, not the partial re-run, bounds a batch
+// with a fix-up. One command reads every fix-up builder of a window by the same method:
+//
+// - A FIX-UP BUILDER is a `move` `dispatch` line of `l7r-lane/lane.jsonl` in the window whose repair a `fixup` line names: its pid,
+//   tree and dispatch time from that line; its BRIEFED time the last `brief` line of `builder-pool.log` for the repair at or before
+//   the dispatch; its FIXED time the batch's first `fixed` line with code 0 after it. A fix-up the session briefed by hand has no
+//   such line and is not read.
+// - ITS TRANSCRIPT and its runs (`transcript.rs`): the `*.jsonl` of the tree's project directory first stamped within 5 minutes after
+//   the dispatch; each Bash call that runs a make target, from its call to its result or, where it went to the background (at its
+//   timeout or by `run_in_background`), to its task notification, whose status says whether it was KILLED; a call a hook blocked ran
+//   nothing and is counted apart.
+// - ITS STEPS from the `Phase` lines of `l7r-events/*.jsonl` with its session id: `lint --fix` (whole and by crate), wait (slot-wait,
+//   tool-build), build, test, cover-build, cover-run.
+// - THE MODEL'S REST is dispatch to fixed less the union of the runs' spans.
+// - A run REPEATS an earlier one of its builder with the same targets and `CRATE=` set (`= <its number>`); those after a kill are
+//   counted apart.
+// - EACH CRATE A RUN LINT-FIXED marked FIRST, CHANGED or UNCHANGED since the builder's last clean `lint --fix` of it, from the
+//   transcript's edits (`edits.rs`, 468 T266): the UNCHANGED minutes are what 468 T262's skip of a crate whose strict lint stands
+//   green saves, those `(dep edited)` the part a crate it builds on may cost it. Its crate graph is read from `--root`'s manifests.
 
 pub mod edits;
 pub mod transcript;
@@ -41,10 +41,10 @@ use transcript::{lines, union, Phase, Run, Steps};
 const USAGE: &str =
     "usage: l7r-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]\n";
 
-/// The window's length when no `--since` is given: a day before its end.
+// The window's length when no `--since` is given: a day before its end.
 const DAY_S: f64 = 86_400.0;
 
-/// One fix-up builder, as the lane's log and the pool's log tell it.
+// One fix-up builder, as the lane's log and the pool's log tell it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Builder {
     pub repair: String,
@@ -56,12 +56,12 @@ pub struct Builder {
     pub fixed: Option<f64>,
 }
 
-/// A line's `utc` as epoch seconds.
+// A line's `utc` as epoch seconds.
 fn utc(v: &Value) -> f64 {
     epoch_iso(v["utc"].as_str().unwrap_or_default())
 }
 
-/// The fix-up builders dispatched in `window`, in order, from the lane's log and the pool's.
+// The fix-up builders dispatched in `window`, in order, from the lane's log and the pool's.
 #[must_use]
 pub fn builders(lane: &[Value], pool: &[Value], window: (f64, f64)) -> Vec<Builder> {
     let fixups: Vec<&str> = lane
@@ -104,7 +104,7 @@ pub fn builders(lane: &[Value], pool: &[Value], window: (f64, f64)) -> Vec<Build
     out
 }
 
-/// An epoch second as `HH:MM:SS`.
+// An epoch second as `HH:MM:SS`.
 pub(super) fn clock(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -115,7 +115,7 @@ pub(super) fn clock(t: f64) -> String {
     format!("{h:02}:{m:02}:{s:02}")
 }
 
-/// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
+// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
 pub(super) fn stamp(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -126,12 +126,12 @@ pub(super) fn stamp(t: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{}Z", clock(t.trunc()))
 }
 
-/// Seconds as minutes to one place.
+// Seconds as minutes to one place.
 pub(super) fn min(s: f64) -> String {
     format!("{:.1}", s / 60.0)
 }
 
-/// A crate lint's mark against its last clean lint, as text.
+// A crate lint's mark against its last clean lint, as text.
 fn was_text(w: &Was) -> String {
     match w {
         Was::First => "first".to_owned(),
@@ -141,7 +141,7 @@ fn was_text(w: &Was) -> String {
     }
 }
 
-/// A run's steps as text: `lint --fix 9.5 (land 4.3 first, measure 5.2 UNCHANGED since 2), build 6.3, ...` in minutes, or `-`.
+// A run's steps as text: `lint --fix 9.5 (land 4.3 first, measure 5.2 UNCHANGED since 2), build 6.3, ...` in minutes, or `-`.
 fn steps_text(s: &Steps, marks: &[Was]) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some((whole, by)) = &s.lint {
@@ -163,14 +163,14 @@ fn steps_text(s: &Steps, marks: &[Was]) -> String {
     }
 }
 
-/// A crate's directory by its last part.
+// A crate's directory by its last part.
 fn short(dir: &str) -> &str {
     dir.rsplit('/').next().unwrap_or(dir)
 }
 
-/// What the window's builders fixed with their transcript read add up to - their count, seconds by target, the rest, the whole, kills,
-/// repeats and repeats after a kill, and the crate lints by their mark. An unfinished builder's runs are left out (468 T273): its
-/// dispatch to fixed and its rest are unknown, so a share read off the window line would mix two groups of builders.
+// What the window's builders fixed with their transcript read add up to - their count, seconds by target, the rest, the whole, kills,
+// repeats and repeats after a kill, and the crate lints by their mark. An unfinished builder's runs are left out (468 T273): its
+// dispatch to fixed and its rest are unknown, so a share read off the window line would mix two groups of builders.
 #[derive(Default)]
 struct Sums {
     read: usize,
@@ -183,7 +183,7 @@ struct Sums {
     lints: Marked,
 }
 
-/// Crate lints by their mark, each a count and its seconds: first, changed, unchanged, and unchanged with a dependency edited.
+// Crate lints by their mark, each a count and its seconds: first, changed, unchanged, and unchanged with a dependency edited.
 #[derive(Default, Clone, Copy)]
 struct Marked {
     first: (usize, f64),
@@ -234,8 +234,8 @@ impl Marked {
     }
 }
 
-/// The rows of one builder, its runs read from `rows` (its transcript's lines) and `phases` (its `Phase` lines), its crate graph
-/// from `root`.
+// The rows of one builder, its runs read from `rows` (its transcript's lines) and `phases` (its `Phase` lines), its crate graph
+// from `root`.
 fn rows(
     out: &mut String,
     b: &Builder,
@@ -334,7 +334,7 @@ fn rows(
     sums.after_kill += after_kill;
 }
 
-/// What a builder's runs add up to: minutes and runs by target, the runs killed, the runs again and those after a kill.
+// What a builder's runs add up to: minutes and runs by target, the runs killed, the runs again and those after a kill.
 #[derive(Default)]
 struct Tally {
     by: BTreeMap<String, (f64, usize)>,
@@ -343,7 +343,7 @@ struct Tally {
     after_kill: usize,
 }
 
-/// One row a run of `runs`, with its steps and marks, written to `out`; what they add up to.
+// One row a run of `runs`, with its steps and marks, written to `out`; what they add up to.
 fn run_rows(out: &mut String, runs: &[Run], steps: &[Steps], marks: &[Vec<Was>]) -> Tally {
     let mut t = Tally::default();
     for (i, r) in runs.iter().enumerate() {
@@ -383,7 +383,7 @@ fn run_rows(out: &mut String, runs: &[Run], steps: &[Steps], marks: &[Vec<Was>])
     t
 }
 
-/// The union of the runs' spans inside dispatch to fixed.
+// The union of the runs' spans inside dispatch to fixed.
 fn in_makes(runs: &[Run], b: &Builder) -> f64 {
     let stop = b.fixed.unwrap_or(f64::MAX);
     union(
@@ -394,8 +394,8 @@ fn in_makes(runs: &[Run], b: &Builder) -> f64 {
     )
 }
 
-/// The report over the git common directory `common` and the transcripts under `projects` in `window`, the crate graph read from the
-/// tree at `root`.
+// The report over the git common directory `common` and the transcripts under `projects` in `window`, the crate graph read from the
+// tree at `root`.
 #[must_use]
 pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -> String {
     let read = |p: PathBuf| lines(&std::fs::read_to_string(p).unwrap_or_default());
@@ -476,9 +476,9 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `l7r-gate measure fixup-builders --common <dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]`, `root` the tree
-/// whose manifests give the crate graph when `--root` is not given, `home` the directory whose `.claude/projects` is read when
-/// `--projects` is not given and `now` the window's end when `--until` is not.
+// `l7r-gate measure fixup-builders --common <dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]`, `root` the tree
+// whose manifests give the crate graph when `--root` is not given, `home` the directory whose `.claude/projects` is read when
+// `--projects` is not given and `now` the window's end when `--until` is not.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
     let p = match parse(

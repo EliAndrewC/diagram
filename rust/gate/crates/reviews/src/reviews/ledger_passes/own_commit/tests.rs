@@ -1,4 +1,4 @@
-//! The working tree's ledger after a commit of one cycle's rows, and the commit's refusals.
+// The working tree's ledger after a commit of one cycle's rows, and the commit's refusals.
 
 use super::{attempt, commit, commit_each, io, tree_after, tries, with_rows, written, At};
 use crate::reviews::tests::{dir, sh};
@@ -94,8 +94,8 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
     assert_eq!(tried, Ok(None));
 }
 
-/// 484 T04: each month file's rows committed alone, a month file HEAD lacks committed with its opening, and the tree's other rows
-/// left after it.
+// 484 T04: each month file's rows committed alone, a month file HEAD lacks committed with its opening, and the tree's other rows
+// left after it.
 #[test]
 fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     let d = dir("own-commit-folder");
@@ -138,8 +138,8 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     assert!(commit_each(&[(d.join("../nowhere/x.md"), "r".to_owned())], "m").is_err());
 }
 
-/// 477 T211, RED FIRST: ledger-owed committed 27c441fab1 on the merge a `make file-staged` had made in the clone itself, and the
-/// next filing left it on no ref. The commit waits on the tree's commit lock a filing holds.
+// 477 T211, RED FIRST: ledger-owed committed 27c441fab1 on the merge a `make file-staged` had made in the clone itself, and the
+// next filing left it on no ref. The commit waits on the tree's commit lock a filing holds.
 #[test]
 fn a_commit_waits_on_the_tree_s_commit_lock() {
     let d = dir("own-commit-locked");

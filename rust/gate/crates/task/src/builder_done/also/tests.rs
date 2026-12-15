@@ -1,4 +1,4 @@
-//! `ALSO=`'s message and its reading back (468 T161).
+// `ALSO=`'s message and its reading back (468 T161).
 
 use super::{into_msg, of, BUILT};
 
@@ -35,7 +35,7 @@ fn the_body_s_built_here_tasks_less_the_held_ones_each_once() {
     assert_eq!(of(body, &["T122".to_owned()]), ["T115", "T7", "T8"]);
 }
 
-/// 477 T161: a late note's box `T<n><letter>` (481 T07a) is a task ALSO may name, read back as one.
+// 477 T161: a late note's box `T<n><letter>` (481 T07a) is a task ALSO may name, read back as one.
 #[test]
 fn a_late_note_s_lettered_box_is_a_task_also_names() {
     let got = into_msg("481 T07: the fix", "T07a").unwrap();
@@ -46,8 +46,8 @@ fn a_late_note_s_lettered_box_is_a_task_also_names() {
     assert_eq!(of(&got, &[]), ["T07a"]);
 }
 
-/// Review f373 of lane-300: another feature's task, `481:T22` - a fix-up's `done` line spans features (lane-283's r342 named
-/// `481:T05` beside 477's) - is a task ALSO may name, written and read back so; a bare feature or a word after the id is none.
+// Review f373 of lane-300: another feature's task, `481:T22` - a fix-up's `done` line spans features (lane-283's r342 named
+// `481:T05` beside 477's) - is a task ALSO may name, written and read back so; a bare feature or a word after the id is none.
 #[test]
 fn another_feature_s_task_is_one_also_names_written_with_its_feature() {
     let got = into_msg("fix-up of lane-283", "481:T22 T7").unwrap();

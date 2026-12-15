@@ -1,4 +1,4 @@
-//! The pop-up triage (from `modal_triage.py`, feature 449 T87): a drawing or question page's edit owes a pop-up's checks only where it bears on that pop-up. `make modal-triage` writes one bundle of each moved page's changed blocks and the pop-ups naming it; `make modal-triaged` applies a triage reply, answering what the reply leaves alone and marking what it names.
+// The pop-up triage (from `modal_triage.py`, feature 449 T87): a drawing or question page's edit owes a pop-up's checks only where it bears on that pop-up. `make modal-triage` writes one bundle of each moved page's changed blocks and the pop-ups naming it; `make modal-triaged` applies a triage reply, answering what the reply leaves alone and marking what it names.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -23,7 +23,7 @@ mod reply;
 
 use reply::read_reply;
 
-/// A subcommand of the triage.
+// A subcommand of the triage.
 type Runner = fn(&Path, &Parsed) -> Result<Reply, Fail>;
 
 const TOUCHED: &str = "modal-triage-touched.json";
@@ -31,7 +31,7 @@ const TOUCHED: &str = "modal-triage-touched.json";
 static TOUCHES: LazyLock<Regex> =
     LazyLock::new(|| re(r"^TOUCHES\s+`?(\S+?)`?(?:\s+@\s+`?(\S+?)`?)?\s+-\s+(.*)$"));
 
-/// One clone's bundle directory, under the bundles' root (`/tmp/l7r-check`; a test's own, never the real one - feature 449 T101).
+// One clone's bundle directory, under the bundles' root (`/tmp/l7r-check`; a test's own, never the real one - feature 449 T101).
 fn default_out(root: &Path) -> PathBuf {
     let name = root
         .file_name()
@@ -39,17 +39,17 @@ fn default_out(root: &Path) -> PathBuf {
     l7r_gate_core::record::bundle::default_root().join(format!("modal-triage-{name}"))
 }
 
-/// Whether the unit is owed only because a page it names moved.
+// Whether the unit is owed only because a page it names moved.
 #[must_use]
 pub fn triage_only(why: &str) -> bool {
     why.starts_with("a page its ")
 }
 
-/// {slug: fingerprint} of the units a triage named.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// {slug: fingerprint} of the units a triage named.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn touched(store: &Path) -> Result<std::collections::HashMap<String, String>, Fail> {
     let Some(text) = read_universal(&store.join(TOUCHED))? else {
         return Ok(std::collections::HashMap::new());
@@ -61,11 +61,11 @@ pub fn touched(store: &Path) -> Result<std::collections::HashMap<String, String>
         .collect())
 }
 
-/// (slug, why, fingerprint) of every unit owed only a triage: unanswered at its fingerprint and not named by a triage.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// (slug, why, fingerprint) of every unit owed only a triage: unanswered at its fingerprint and not named by a triage.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn pending(
     root: &Path,
     base: &str,
@@ -85,7 +85,7 @@ pub fn pending(
         .collect())
 }
 
-/// The page at `path` written into the clone's object store as it stands; its blob id, or "".
+// The page at `path` written into the clone's object store as it stands; its blob id, or "".
 #[must_use]
 pub fn keep(root: &Path, path: &str) -> String {
     if !root.join(path).is_file() {
@@ -133,7 +133,7 @@ fn page_before(
     }
 }
 
-/// Which version of `path` a unit's triage diffs against: the blob its last answer kept, or "".
+// Which version of `path` a unit's triage diffs against: the blob its last answer kept, or "".
 fn baseline(store: &Path, slug: &str, path: &str) -> String {
     kept_pages(store, slug)
         .get(path)
@@ -142,8 +142,8 @@ fn baseline(store: &Path, slug: &str, path: &str) -> String {
         .to_owned()
 }
 
-/// The pages a unit's triage reads: a depiction unit's, and a form unit's (owed only by a labeled item its drawing pages gained, 451
-/// T226), its `Drawing:` pages; a research unit's its `Entry:` pages.
+// The pages a unit's triage reads: a depiction unit's, and a form unit's (owed only by a labeled item its drawing pages gained, 451
+// T226), its `Drawing:` pages; a research unit's its `Entry:` pages.
 fn pages_of(root: &Path, m: &Modal, check: &str) -> Vec<String> {
     modals::followed(
         root,
@@ -164,16 +164,16 @@ fn clear_dir(dir: &Path) -> Result<(), Fail> {
     Ok(())
 }
 
-/// The pop-ups under one page's change, keyed `(path, baseline, the change's digest)` (sorted), each pop-up's checks sorted.
+// The pop-ups under one page's change, keyed `(path, baseline, the change's digest)` (sorted), each pop-up's checks sorted.
 type ByPage = std::collections::BTreeMap<
     (String, String, String),
     std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
 >;
 
-/// What a page changed for its readers, keyed as [`ByPage`] is.
+// What a page changed for its readers, keyed as [`ByPage`] is.
 type Changed = std::collections::HashMap<(String, String, String), Change>;
 
-/// A pop-up whole, as its checks read it: every tag in its file's order (feature 451 T186: never cut at 400 characters).
+// A pop-up whole, as its checks read it: every tag in its file's order (feature 451 T186: never cut at 400 characters).
 fn whole(m: &Modal) -> String {
     m.tags
         .iter()
@@ -183,7 +183,7 @@ fn whole(m: &Modal) -> String {
         .join("\n")
 }
 
-/// One change's lines in the MANIFEST: each changed block with its old self and a word diff, then the new and the removed.
+// One change's lines in the MANIFEST: each changed block with its old self and a word diff, then the new and the removed.
 fn change_lines(c: &Change, parts: &mut Vec<String>) {
     for (old, new) in &c.pairs {
         parts.push(format!(
@@ -206,7 +206,7 @@ fn change_lines(c: &Change, parts: &mut Vec<String>) {
     }
 }
 
-/// The bundle's `MANIFEST.md`, part by part: each moved page's change and the pop-ups it reaches, then each pop-up whole, once.
+// The bundle's `MANIFEST.md`, part by part: each moved page's change and the pop-ups it reaches, then each pop-up whole, once.
 fn manifest_parts(
     by_page: &ByPage,
     blocks: &Changed,
@@ -249,16 +249,16 @@ fn manifest_parts(
     parts
 }
 
-/// Write the triage bundle (`MANIFEST.md`, `triage.json`); (its MANIFEST, how many units), or None for no unit owed one.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Write the triage bundle (`MANIFEST.md`, `triage.json`); (its MANIFEST, how many units), or None for no unit owed one.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn bundle(root: &Path, out: &Path, base: &str) -> Result<Option<(PathBuf, usize)>, Fail> {
     Ok(bundle_in(root, out, base, &owed::store(root))?.0)
 }
 
-/// A unit's reading of its pages: each page's text now and at its baseline.
+// A unit's reading of its pages: each page's text now and at its baseline.
 struct Reading {
     now: Vec<(String, String)>,
     before: Vec<(String, String)>,
@@ -274,7 +274,7 @@ impl Reading {
     }
 }
 
-/// Every question page's block words, read once a bundle and only where a removal asks (a split with no pointer).
+// Every question page's block words, read once a bundle and only where a removal asks (a split with no pointer).
 fn record_words(root: &Path) -> Vec<(String, HashSet<String>)> {
     let dir = root.join("research/questions");
     let mut names: Vec<String> = std::fs::read_dir(&dir)
@@ -301,11 +301,11 @@ fn record_words(root: &Path) -> Vec<(String, HashSet<String>)> {
         .collect()
 }
 
-/// A page still owing a unit the agent: its key in the MANIFEST and its change.
+// A page still owing a unit the agent: its key in the MANIFEST and its change.
 type PageOwed = ((String, String, String), Change);
 
-/// What one unit's triage reads beside its own pages: the store, the base and its reader, the record's pages (read once a bundle, only
-/// where a removal asks), and the splits with no pointer it has met.
+// What one unit's triage reads beside its own pages: the store, the base and its reader, the record's pages (read once a bundle, only
+// where a removal asks), and the splits with no pointer it has met.
 struct Unit<'a> {
     root: &'a Path,
     store: &'a Path,
@@ -313,14 +313,14 @@ struct Unit<'a> {
     read: &'a mut modals::RevReader,
     elsewhere: &'a mut Option<Vec<(String, HashSet<String>)>>,
     unpointed: &'a mut Vec<String>,
-    /// The pages the tool may not clear for this unit: a form unit's drawing pages that gained a labeled item it is owed for (451
-    /// T226). The tool's filter reads what a pop-up states, and the item is what the pop-up does not state, so only the agent's rule
-    /// (D) judges it.
+    // The pages the tool may not clear for this unit: a form unit's drawing pages that gained a labeled item it is owed for (451
+    // T226). The tool's filter reads what a pop-up states, and the item is what the pop-up does not state, so only the agent's rule
+    // (D) judges it.
     held: &'a HashSet<String>,
 }
 
-/// Each page of a unit's that still owes it the agent: its key in the MANIFEST and its change, after the tool's clears and a split's
-/// moves (feature 451 T185, T186).
+// Each page of a unit's that still owes it the agent: its key in the MANIFEST and its change, after the tool's clears and a split's
+// moves (feature 451 T185, T186).
 fn unit_changes(
     u: &mut Unit<'_>,
     slug: &str,
@@ -395,8 +395,8 @@ fn unit_changes(
     Ok(owed_pages)
 }
 
-/// One page's change for one pop-up reading `popup`, after the tool's clears and a split's moves, its note keys kept where `cited`,
-/// and why it still owes the pop-up its triage, or None: the one judgment the bundle and the landing's replay share (feature 451 T194).
+// One page's change for one pop-up reading `popup`, after the tool's clears and a split's moves, its note keys kept where `cited`,
+// and why it still owes the pop-up its triage, or None: the one judgment the bundle and the landing's replay share (feature 451 T194).
 fn judged(
     old: &str,
     fresh: &str,
@@ -419,7 +419,7 @@ fn judged(
     (c, why)
 }
 
-/// Answer a unit the tool cleared, keeping the pages it read so its next triage diffs against them.
+// Answer a unit the tool cleared, keeping the pages it read so its next triage diffs against them.
 fn answer_cleared(store: &Path, slug: &str, fp: &str, read: Option<&Value>) -> Result<(), Fail> {
     let mut kept = read_answer(store, slug)
         .get("pages")
@@ -438,7 +438,7 @@ fn answer_cleared(store: &Path, slug: &str, fp: &str, read: Option<&Value>) -> R
     )
 }
 
-/// What a pop-up states, as the echo rule reads it: every tag but its references and its name.
+// What a pop-up states, as the echo rule reads it: every tag but its references and its name.
 fn popup_text(m: &Modal) -> String {
     m.tags
         .iter()
@@ -453,12 +453,12 @@ fn popup_text(m: &Modal) -> String {
         .join("\n")
 }
 
-/// The whole filter replayed over a landing (feature 451 T186's replay): each pop-up at its parent that reads a question or drawing
-/// page the landing changed, and whether that page's change still owes it its triage; `<uid>\tfires|cleared\t<page>\t<why>`.
-///
-/// # Errors
-///
-/// Where the parent's pop-ups cannot be read.
+// The whole filter replayed over a landing (feature 451 T186's replay): each pop-up at its parent that reads a question or drawing
+// page the landing changed, and whether that page's change still owes it its triage; `<uid>\tfires|cleared\t<page>\t<why>`.
+//
+// # Errors
+//
+// Where the parent's pop-ups cannot be read.
 pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
     let parent = format!("{commit}^");
     let changed: Vec<String> = git(
@@ -540,13 +540,13 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
     Ok(out)
 }
 
-/// [`bundle`] reading the answer records `store` (feature 451 T38: a landing's replay names its own store here, where it set
-/// `RECORD_CHECKS_DIR` in the process's environment around the call); also how many units the tool cleared with no agent (feature
-/// 451 T186), each answered as `triage: cleared by the tool`.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// [`bundle`] reading the answer records `store` (feature 451 T38: a landing's replay names its own store here, where it set
+// `RECORD_CHECKS_DIR` in the process's environment around the call); also how many units the tool cleared with no agent (feature
+// 451 T186), each answered as `triage: cleared by the tool`.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn bundle_in(
     root: &Path,
     out: &Path,
@@ -648,11 +648,11 @@ pub fn bundle_in(
     Ok((Some((manifest, sent.len())), cleared))
 }
 
-/// Each page's lines naming the labeled items a form unit is owed for (451 T226), one a pop-up and item.
+// Each page's lines naming the labeled items a form unit is owed for (451 T226), one a pop-up and item.
 type Gained = std::collections::BTreeMap<String, Vec<String>>;
 
-/// A form unit's drawing pages that gained a labeled item its Guesses tab does not reference, each item's line added to `gained`; none
-/// for another check.
+// A form unit's drawing pages that gained a labeled item its Guesses tab does not reference, each item's line added to `gained`; none
+// for another check.
 fn held_pages(
     root: &Path,
     base: &str,
@@ -682,7 +682,7 @@ fn name_of(p: &str) -> String {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }
 
-/// Does a unit whose checks read `unit_pages` read the page a reply line named?
+// Does a unit whose checks read `unit_pages` read the page a reply line named?
 fn reads_page(page: &str, unit_pages: &[String]) -> bool {
     let name = name_of(page);
     unit_pages.iter().any(|p| {
@@ -699,11 +699,11 @@ fn as_pages(v: Option<&Value>) -> Vec<String> {
         .collect()
 }
 
-/// Apply a triage reply; the messages `make modal-triaged` prints.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Apply a triage reply; the messages `make modal-triaged` prints.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn record(
     store: &Path,
     units: &Map<String, Value>,
@@ -780,11 +780,11 @@ pub fn record(
     Ok(msgs)
 }
 
-/// Why `make modal-bundle` may not bundle `check` on `m` yet: a unit of it owed only a triage that has not named it.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Why `make modal-bundle` may not bundle `check` on `m` yet: a unit of it owed only a triage that has not named it.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn refusal(
     root: &Path,
     m: &Modal,
@@ -794,12 +794,12 @@ pub fn refusal(
     refusal_in(root, &owed::store(root), m, check, owed)
 }
 
-/// [`refusal`] reading the answer records `store` (feature 451 T38: `make modal-bundle` names the store its root's environment
-/// gives, so a dependent's test never reads a session's exported one).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// [`refusal`] reading the answer records `store` (feature 451 T38: `make modal-bundle` names the store its root's environment
+// gives, so a dependent's test never reads a session's exported one).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn refusal_in(
     root: &Path,
     store: &Path,
@@ -865,7 +865,7 @@ fn run_bundle(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     })
 }
 
-/// `replay --edits F`: the tool's half of the triage over recorded edits (feature 451 T186).
+// `replay --edits F`: the tool's half of the triage over recorded edits (feature 451 T186).
 fn run_replay(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     let landing = parsed.text("--landing", "");
     let stdout = if landing.is_empty() {
@@ -914,7 +914,7 @@ fn owed_reply(root: &Path, path: &str) -> Result<String, Fail> {
     super::owed::reply_of(root, path)
 }
 
-/// `record modal-triage [--root DIR] bundle [--out DIR] | record --bundle DIR --reply F`.
+// `record modal-triage [--root DIR] bundle [--out DIR] | record --bundle DIR --reply F`.
 pub fn cli(args: &[String]) -> Reply {
     let main = [Spec::value("--root")];
     let mut i = 0;

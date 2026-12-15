@@ -1,5 +1,5 @@
-//! A claims check's REPLY, read and recorded (`scripts/record/claims_reply.py`, ported by feature 449 T82): the verdict lines parsed, a
-//! reply's elided page names restored, and the index rows it writes.
+// A claims check's REPLY, read and recorded (`scripts/record/claims_reply.py`, ported by feature 449 T82): the verdict lines parsed, a
+// reply's elided page names restored, and the index rows it writes.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::LazyLock;
@@ -29,7 +29,7 @@ pub const VERDICTS: [&str; 6] = [
 ];
 pub const OUTSIDE: &str = "[outside the change]";
 
-/// A verdict line, read where a reply sets the verdict off with a dash or closes it with a colon (feature 417 T50).
+// A verdict line, read where a reply sets the verdict off with a dash or closes it with a colon (feature 417 T50).
 pub static VERDICT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\AVERDICT\s+(\S.*?)\s+(?:-\s+)?(IN-STEP|DRIFTED|NEEDS-RESEARCH|MISLABELED|UNCLAIMED|CANNOT-TELL)(?:\s+-\s+|:\s+)(.*)\z",
@@ -40,15 +40,15 @@ static UNCLAIMED: LazyLock<Regex> =
 static RESTS: LazyLock<Regex> = LazyLock::new(|| re(r"\[(§[^\]]*)\]\s*\z"));
 static ELIDED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(\d{4})-[\w-]*\.\.\.?[\w-]*?((?:\.drawing)?\.html)"));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&VERDICT, &UNCLAIMED, &RESTS, &ELIDED];
 
-/// A reply line as the readers take it: stripped of whitespace, then of backticks.
+// A reply line as the readers take it: stripped of whitespace, then of backticks.
 pub fn bare(raw: &str) -> &str {
     strip(raw).trim_matches('`')
 }
 
-/// (did the check tag it outside the change, the note without the tag).
+// (did the check tag it outside the change, the note without the tag).
 pub fn outside_tag(note: &str) -> (bool, String) {
     let s = strip(note);
     s.strip_prefix(OUTSIDE).map_or_else(
@@ -57,11 +57,11 @@ pub fn outside_tag(note: &str) -> (bool, String) {
     )
 }
 
-/// A reply parsed: (verdict, note) by key, and each UNCLAIMED (uid, decision).
+// A reply parsed: (verdict, note) by key, and each UNCLAIMED (uid, decision).
 pub type Parsed = (HashMap<String, (String, String)>, Vec<(String, String)>);
 
-/// The verdicts by key, and each UNCLAIMED (uid, decision), from a check's reply; the notes in the house style a JSON record takes, a
-/// straight-quoted word corrected too (the claims index is no prose file to the delta check, feature 449 T242).
+// The verdicts by key, and each UNCLAIMED (uid, decision), from a check's reply; the notes in the house style a JSON record takes, a
+// straight-quoted word corrected too (the claims index is no prose file to the delta check, feature 449 T242).
 pub fn parse_reply(text: &str) -> Parsed {
     let mut verdicts = HashMap::new();
     let mut unclaimed = Vec::new();
@@ -80,7 +80,7 @@ pub fn parse_reply(text: &str) -> Parsed {
     (verdicts, unclaimed)
 }
 
-/// The reply with each pointer a check shortened given its full file name, where one question stem matches.
+// The reply with each pointer a check shortened given its full file name, where one question stem matches.
 pub fn unelide(reply: &str, stems: &[String]) -> String {
     ELIDED
         .replace_all(reply, |m: &Captures| {
@@ -97,7 +97,7 @@ pub fn unelide(reply: &str, stems: &[String]) -> String {
         .into_owned()
 }
 
-/// A verdict note without its closing `[§3, §12]`, and the `page:digest` of each block it names: `[§]` none, no tag at all None.
+// A verdict note without its closing `[§3, §12]`, and the `page:digest` of each block it names: `[§]` none, no tag at all None.
 pub fn rests_of(note: &str, numbered: &Map<String, Value>) -> (String, Option<Vec<String>>) {
     let Some(m) = RESTS.captures(note).ok().flatten() else {
         return (note.to_owned(), None);
@@ -120,7 +120,7 @@ pub fn rests_of(note: &str, numbered: &Map<String, Value>) -> (String, Option<Ve
     )
 }
 
-/// The index with a check's reply applied, and the messages for the session (spec FR-009).
+// The index with a check's reply applied, and the messages for the session (spec FR-009).
 pub fn record(
     index: &Index,
     units: &Map<String, Value>,

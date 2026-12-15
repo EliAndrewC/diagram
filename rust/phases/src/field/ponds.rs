@@ -1,39 +1,39 @@
-//! A dike-pond's pond and bank rounded from its parcel (feature 444 T16 D8): the parcel's four-sided ring shrunk about its middle by
-//! the bank's inset, each corner rounded on a curve whose cut-back is rolled about the reach, so no two ponds are alike and every
-//! one stays four-sided. Written new from the shape's contract (measured by calling the old `_rounded_pond`, its body unread) and
-//! the record.
-//!
-//! Research:
-//!     ponds of uneven shape - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: ponds of uneven shape, each ringed by a bank of its own mud
-//!     every pond four-sided - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: the mosaic bends the lattice but keeps every pond four-sided
+// A dike-pond's pond and bank rounded from its parcel (feature 444 T16 D8): the parcel's four-sided ring shrunk about its middle by
+// the bank's inset, each corner rounded on a curve whose cut-back is rolled about the reach, so no two ponds are alike and every
+// one stays four-sided. Written new from the shape's contract (measured by calling the old `_rounded_pond`, its body unread) and
+// the record.
+//
+// Research:
+//     ponds of uneven shape - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: ponds of uneven shape, each ringed by a bank of its own mud
+//     every pond four-sided - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: the mosaic bends the lattice but keeps every pond four-sided
 
 use std::fmt::Write;
 
 use super::fan::Pt;
 use crate::pyrand::PyRandom;
 
-/// How far a corner's cut-back strays from the reach, either way (a share of it).
-///
-/// Research:
-///     the corner's stray - GUESS: the record gives ponds of uneven shape, not a figure; 15% of the reach either way
+// How far a corner's cut-back strays from the reach, either way (a share of it).
+//
+// Research:
+//     the corner's stray - GUESS: the record gives ponds of uneven shape, not a figure; 15% of the reach either way
 pub const CUT_STRAY: f64 = 0.15;
-/// The least a pond keeps of its parcel's span where the bank asks more than the parcel holds (a share about its middle).
-///
-/// Research:
-///     the least pond - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#least-pond: a parcel too small for its bank still gets a pond, the water drawn a tenth of the parcel across
+// The least a pond keeps of its parcel's span where the bank asks more than the parcel holds (a share about its middle).
+//
+// Research:
+//     the least pond - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#least-pond: a parcel too small for its bank still gets a pond, the water drawn a tenth of the parcel across
 pub const LEAST_SHARE: f64 = 0.1;
 
-/// How much nearer than its bank's width the pushed-in water may come to a parcel's side and still be that bank's water (feet).
-///
-/// Research:
-///     the slack - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: no page sizes it; a foot, under what a reader sees of a bank the page draws about 15 ft (seven parts water to three) to about 42 ft (Kuwabata's three to seven) wide, where water folded over its bank comes tens of feet nearer (seed 75 of a rolled mosaic: water within about a third of its bank's width of the parcel's edge, 449 T430)
+// How much nearer than its bank's width the pushed-in water may come to a parcel's side and still be that bank's water (feet).
+//
+// Research:
+//     the slack - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: no page sizes it; a foot, under what a reader sees of a bank the page draws about 15 ft (seven parts water to three) to about 42 ft (Kuwabata's three to seven) wide, where water folded over its bank comes tens of feet nearer (seed 75 of a rolled mosaic: water within about a third of its bank's width of the parcel's edge, 449 T430)
 pub const FOLD_SLACK_FT: f64 = 1.0;
 
-/// `ring` pushed in `by` feet on every side: each side's line moved inward along its normal, the corners where neighboring lines
-/// meet. `None` where the bank asks more than the ring holds (the result turned inside out or a corner run off).
-///
-/// Research:
-///     the offset - NONE: geometry
+// `ring` pushed in `by` feet on every side: each side's line moved inward along its normal, the corners where neighboring lines
+// meet. `None` where the bank asks more than the ring holds (the result turned inside out or a corner run off).
+//
+// Research:
+//     the offset - NONE: geometry
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -73,14 +73,14 @@ pub fn pushed_in(ring: &[Pt], by: f64) -> Option<Vec<Pt>> {
         .then_some(out)
 }
 
-/// The water a parcel `ring` holds inside a bank `inset` feet wide, or `None` where it holds none: `ring` pushed in `inset` on every
-/// side (`pushed_in`), with as many corners as the parcel, each side at least `LEAST_SHARE` of the parcel's same side, and a true
-/// inset - each corner inside the parcel and no nearer than `inset` to any of its sides. A parcel bent at its middle can push in to
-/// a ring that crosses itself, its water folded over its own bank (seed 75 of a rolled mosaic, 449 T430); that ring is no inset.
-///
-/// Research:
-///     the bank held - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-set-parcel-s: the same bank's width on every side of the pond - water any corner of which comes nearer the parcel's line than the bank's width is not that bank's water
-///     a sliver is not the pond - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#least-pond: water any side of which is shorter than a tenth of the parcel's same side is a sliver, not held
+// The water a parcel `ring` holds inside a bank `inset` feet wide, or `None` where it holds none: `ring` pushed in `inset` on every
+// side (`pushed_in`), with as many corners as the parcel, each side at least `LEAST_SHARE` of the parcel's same side, and a true
+// inset - each corner inside the parcel and no nearer than `inset` to any of its sides. A parcel bent at its middle can push in to
+// a ring that crosses itself, its water folded over its own bank (seed 75 of a rolled mosaic, 449 T430); that ring is no inset.
+//
+// Research:
+//     the bank held - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-set-parcel-s: the same bank's width on every side of the pond - water any corner of which comes nearer the parcel's line than the bank's width is not that bank's water
+//     a sliver is not the pond - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#least-pond: water any side of which is shorter than a tenth of the parcel's same side is a sliver, not held
 #[must_use]
 pub fn held(ring: &[Pt], inset: f64) -> Option<Vec<Pt>> {
     let corners = ring.len();
@@ -102,15 +102,15 @@ pub fn held(ring: &[Pt], inset: f64) -> Option<Vec<Pt>> {
     })
 }
 
-/// The pond (or bank) on `ring`'s four corners: pushed in `inset` feet on every side (`pushed_in`; where the bank asks more than the
-/// parcel holds, or leaves water a side of which is shorter than the least pond's, the parcel shrunk about its middle to `LEAST_SHARE`), each corner then rounded by a quadratic curve with its
-/// control at the corner, cut back `reach` times a factor rolled within `CUT_STRAY` from `draw`. Returns the SVG path and the 13
-/// points that sample it.
-///
-/// Research:
-///     the bank's inset - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-set-parcel-s: one inset holds for the whole village, measured on its parcel of median area - the same bank's width on every side of every pond whose parcel holds its bank, a parcel drawing the least pond excepted
-///     rounded corners - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-corners-rounded: a pond's corners are drawn rounded, no page giving the shape of a pond's corner - each corner rounded on a quadratic curve, its cut-back rolled about the reach
-///     the least pond - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#least-pond: where the bank the village's split asks for is more than a parcel holds, the water is still drawn - the parcel shrunk about its middle to `LEAST_SHARE`; and that least pond is the floor, so a parcel that holds its bank with water any side of which is shorter than a tenth of the parcel's same side draws the least pond too, never a sliver thinner than a tenth of the parcel across (feature 449 T420, its plan section's D8 holds the measurement); nor water folded over its bank (`held`, 449 T430), which the polder's easing leaves no rolled block drawing
+// The pond (or bank) on `ring`'s four corners: pushed in `inset` feet on every side (`pushed_in`; where the bank asks more than the
+// parcel holds, or leaves water a side of which is shorter than the least pond's, the parcel shrunk about its middle to `LEAST_SHARE`), each corner then rounded by a quadratic curve with its
+// control at the corner, cut back `reach` times a factor rolled within `CUT_STRAY` from `draw`. Returns the SVG path and the 13
+// points that sample it.
+//
+// Research:
+//     the bank's inset - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-set-parcel-s: one inset holds for the whole village, measured on its parcel of median area - the same bank's width on every side of every pond whose parcel holds its bank, a parcel drawing the least pond excepted
+//     rounded corners - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-corners-rounded: a pond's corners are drawn rounded, no page giving the shape of a pond's corner - each corner rounded on a quadratic curve, its cut-back rolled about the reach
+//     the least pond - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#least-pond: where the bank the village's split asks for is more than a parcel holds, the water is still drawn - the parcel shrunk about its middle to `LEAST_SHARE`; and that least pond is the floor, so a parcel that holds its bank with water any side of which is shorter than a tenth of the parcel's same side draws the least pond too, never a sliver thinner than a tenth of the parcel across (feature 449 T420, its plan section's D8 holds the measurement); nor water folded over its bank (`held`, 449 T430), which the polder's easing leaves no rolled block drawing
 #[must_use]
 pub fn rounded(ring: &[Pt], inset: f64, reach: f64, draw: u32) -> (String, Vec<Pt>) {
     let corners = ring.len();
@@ -216,8 +216,8 @@ mod tests {
         assert_eq!(super::pushed_in(&sq, 0.0).unwrap(), sq.to_vec());
     }
 
-    /// THE LEAST POND IS A FLOOR (449 T420): a parcel that holds its bank with a sliver to spare draws the least pond, a tenth of
-    /// the parcel across, never water thinner than it (a rolled mosaic drew a pond 5.6 ft wide in a parcel 127 ft across).
+    // THE LEAST POND IS A FLOOR (449 T420): a parcel that holds its bank with a sliver to spare draws the least pond, a tenth of
+    // the parcel across, never water thinner than it (a rolled mosaic drew a pond 5.6 ft wide in a parcel 127 ft across).
     #[test]
     fn a_parcel_that_barely_holds_its_bank_draws_the_least_pond_not_a_sliver() {
         let sq = [(0.0, 0.0), (200.0, 0.0), (200.0, 100.0), (0.0, 100.0)];
@@ -242,10 +242,10 @@ mod tests {
             .all(|p| (40.0 - 1e-9..=60.0 + 1e-9).contains(&p.1)));
     }
 
-    /// WATER FOLDED OVER ITS BANK IS NO POND (449 T430): a parcel bent at its middle, its corner so sharp that its bank's width
-    /// pushes the corner past the far side, folds the pushed-in ring over itself; the water drawn is the least pond, never a ring
-    /// a corner of which comes nearer the parcel's line than the bank (a rolled mosaic's pair drew its pond 12.9 ft from its line
-    /// under a 41.1 ft bank, its hedges across the water).
+    // WATER FOLDED OVER ITS BANK IS NO POND (449 T430): a parcel bent at its middle, its corner so sharp that its bank's width
+    // pushes the corner past the far side, folds the pushed-in ring over itself; the water drawn is the least pond, never a ring
+    // a corner of which comes nearer the parcel's line than the bank (a rolled mosaic's pair drew its pond 12.9 ft from its line
+    // under a 41.1 ft bank, its hedges across the water).
     #[test]
     fn water_folded_over_its_bank_is_not_drawn() {
         // seed 75's merged pair (15 households, a rolled mosaic at its full drift), moved to the origin: a sharp corner at its head

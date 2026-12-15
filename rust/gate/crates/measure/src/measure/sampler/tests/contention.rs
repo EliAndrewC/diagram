@@ -1,5 +1,5 @@
-//! The sampler's loop with the other containers read through a stand-in `host-diag` and the builder count stepped (461 T230,
-//! T231), its status naming the stepped count, and the report's lines beneath the table.
+// The sampler's loop with the other containers read through a stand-in `host-diag` and the builder count stepped (461 T230,
+// T231), its status naming the stepped count, and the report's lines beneath the table.
 
 use serde_json::json;
 
@@ -7,9 +7,9 @@ use super::{put, report, verb, words, world};
 use crate::measure::sampler::{host_diag, utc, work, DIR, PID};
 use l7r_shared::builder_auto;
 
-/// A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and
-/// one busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait
-/// alone is no busy container since 470 T144); the host's command is its first argument, which it ignores.
+// A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and
+// one busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait
+// alone is no busy container since 470 T144); the host's command is its first argument, which it ignores.
 fn stand_in(dir: &std::path::Path) -> String {
     let path = dir.join("host-diag");
     put(

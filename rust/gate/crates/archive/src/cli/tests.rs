@@ -1,4 +1,4 @@
-//! `l7r-gate record archive ...` (feature 449 T146), through [`cli_with`] on the tests' world.
+// `l7r-gate record archive ...` (feature 449 T146), through [`cli_with`] on the tests' world.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -76,8 +76,8 @@ fn url_archives_one_url_and_logs_the_attempt() {
     assert_eq!(r.code, 0);
 }
 
-/// A dead URL's attempt logged, and each way `url` fails: apart from the URL archived above on a world of its own, the two archives'
-/// pushes together past FR-008's tenth of a second (feature 449 T167).
+// A dead URL's attempt logged, and each way `url` fails: apart from the URL archived above on a world of its own, the two archives'
+// pushes together past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn url_logs_a_dead_attempt_and_each_failure() {
     let w = World::new("cli-url-dead");

@@ -1,5 +1,5 @@
-//! Steps 6 to 8 of the hand-in (`hand_in.rs`'s doc), split out of it at the 1,000-line bar (486 T05): the markers, the first pass,
-//! the hand-in's own tick (`own_tick.rs`), the commit on the base, the swap onto `staging` and the keep.
+// Steps 6 to 8 of the hand-in (`hand_in.rs`'s doc), split out of it at the 1,000-line bar (486 T05): the markers, the first pass,
+// the hand-in's own tick (`own_tick.rs`), the commit on the base, the swap onto `staging` and the keep.
 
 use std::time::SystemTime;
 
@@ -13,8 +13,8 @@ use super::{
     settled, staged, stepped, Asked, FirstPass, Hand,
 };
 
-/// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept; `began` when
-/// the apply's outcome began to be settled, the `settle` line's start (462 T610).
+// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept; `began` when
+// the apply's outcome began to be settled, the `settle` line's start (462 T610).
 pub(super) fn committed(
     hand: &mut Hand,
     first: FirstPass,
@@ -121,8 +121,8 @@ pub(super) fn committed(
     Ok(kept)
 }
 
-/// A [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (468 T46, `direct.rs`),
-/// asked only where `asked` (the commit went onto `staging` and its keep held); its line, the `direct` step stepped beside it.
+// A [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (468 T46, `direct.rs`),
+// asked only where `asked` (the commit went onto `staging` and its keep held); its line, the `direct` step stepped beside it.
 fn landed_direct(
     hand: &Hand,
     sha: &str,

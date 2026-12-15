@@ -1,6 +1,6 @@
-//! An ident's owed citations bundled by the ident (485 T28): `claims bundle --kind process --ident <IDENT>` takes every claim citing
-//! it that owes process-drift, a triage-only one left to the triage; and a Makefile citation's unit named by its rule's target
-//! alone, so no key carries a recipe's help text (its commas broke `UNITS=`).
+// An ident's owed citations bundled by the ident (485 T28): `claims bundle --kind process --ident <IDENT>` takes every claim citing
+// it that owes process-drift, a triage-only one left to the triage; and a Makefile citation's unit named by its rule's target
+// alone, so no key carries a recipe's help text (its commas broke `UNITS=`).
 
 use std::path::Path;
 

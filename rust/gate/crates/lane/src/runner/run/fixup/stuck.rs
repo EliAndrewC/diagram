@@ -1,31 +1,31 @@
-//! A FIX-UP NOBODY HANDS IN (feature 464 T158; the round arbiter's ruling `ask:lane-43-end`, its tooling fix). Lane-43's fix-up r80
-//! stopped at its builder's context cap ~13:30Z 2026-11-30; its three changes reached `origin/main` by the direct route (94976b7fd1,
-//! ~14:09Z); and the live runner waited on `refs/l7r/batch/lane-43` from 12:26Z to 00:56Z, about 12 hours, writing nothing - the
-//! session, woken only by the lane's lines, heard nothing. So, at each poll of a batch still awaiting its fix-up's commit
-//! ([`super::poll`]):
-//!
-//! 1. SUPERSEDED ([`superseded`]): where `origin/main` (as the repository last fetched it: no fetch a poll) holds every change of the batch
-//!    not ejected - by the lane's one rule of carried, `builder_done::held_by`, of which ancestry is the plain case and the direct
-//!    route's cherry-pick the other - the batch ends itself with no ruling: one `landed` line, `landed` empty (the lane landed
-//!    nothing) and an `ended` object (`by` the lane's runner, `why` [`SUPERSEDED`], `on_main` the changes), its ref deleted, the pool
-//!    tree its fix-up's brief took KEPT HELD (468 T38: its builder may still be at work there; the line names the carry and
-//!    `make builder-tree-release` for the tasks and feature of the pool's `brief` line naming the repair), and ONE `owed` line, `why` [`SUPERSEDED`]. Its repair entry closes with the batch (open only while it awaits its
-//!    fix-up), and the next step reads the changes landed - their done refs deleted (each
-//!    hand-in's commit holds its own tick since 486 T05; the step ticks nothing, 486 T06). A DECISION: the held-by rule and not bare ancestry (the ruling's words), so a change the direct route
-//!    cherry-picked ends the batch too; on lane-43 both read the same (its changes are ancestors of 94976b7fd1).
-//! 2. UNBUILT ([`reowe`]): a fix-up owed past [`FIXUP_UNBUILT_S`] with no commit on the ref, counted from the later of its `fixup`
-//!    line and the newest pool `brief` line naming its repair (a builder briefed within the ceiling is read as alive), writes an
-//!    `owed` line, `why` [`UNBUILT`] and `at` the runner's clock, naming the wait, the brief, what the ref holds and the brief to run again - and again each
-//!    further ceiling while it lasts, never said once. BUT A BUILDER AT WORK (468 T261, [`at_work`]): where the newest `dispatch`
-//!    move naming the repair has a pid that still lives with the batch's marker, the line is [`AT_WORK`] instead, owing nothing
-//!    (`INFO`, no wake): its pid, time at work and the `make` it runs - lane-224's r273 was asked "is its builder briefed and
-//!    alive? ... brief a fresh one" at 05:00Z 2026-12-06 while its builder (pid 1092886) was alive at 45:21, just done with a
-//!    14-minute `make lint-fix`; its end with nothing handed in still wakes the session (`dispatch::builder::stranded`, which
-//!    passes over such a line). AN IDLE ONE IS NOT AT WORK (477 T341, [`stop_wait_only`]): a builder whose only processes are
-//!    its Stop hook's wait (`memwatch-hook.sh wait`) - r434 of lane-371 sat so about 74 minutes on two forks and ended with
-//!    nothing handed in - gets the [`UNBUILT`] line, owing, saying it is alive but idle. A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
-//!    session's `make lane-wait` 720 times an hour, each a turn. The wait's own once-said line past `LANE_FIXUP_STALL_S` (3 h,
-//!    `wake::awaiting`) stays; this is the runner's, so it is written while the runner lives, as lane-43's did.
+// A FIX-UP NOBODY HANDS IN (feature 464 T158; the round arbiter's ruling `ask:lane-43-end`, its tooling fix). Lane-43's fix-up r80
+// stopped at its builder's context cap ~13:30Z 2026-11-30; its three changes reached `origin/main` by the direct route (94976b7fd1,
+// ~14:09Z); and the live runner waited on `refs/l7r/batch/lane-43` from 12:26Z to 00:56Z, about 12 hours, writing nothing - the
+// session, woken only by the lane's lines, heard nothing. So, at each poll of a batch still awaiting its fix-up's commit
+// ([`super::poll`]):
+//
+// 1. SUPERSEDED ([`superseded`]): where `origin/main` (as the repository last fetched it: no fetch a poll) holds every change of the batch
+//    not ejected - by the lane's one rule of carried, `builder_done::held_by`, of which ancestry is the plain case and the direct
+//    route's cherry-pick the other - the batch ends itself with no ruling: one `landed` line, `landed` empty (the lane landed
+//    nothing) and an `ended` object (`by` the lane's runner, `why` [`SUPERSEDED`], `on_main` the changes), its ref deleted, the pool
+//    tree its fix-up's brief took KEPT HELD (468 T38: its builder may still be at work there; the line names the carry and
+//    `make builder-tree-release` for the tasks and feature of the pool's `brief` line naming the repair), and ONE `owed` line, `why` [`SUPERSEDED`]. Its repair entry closes with the batch (open only while it awaits its
+//    fix-up), and the next step reads the changes landed - their done refs deleted (each
+//    hand-in's commit holds its own tick since 486 T05; the step ticks nothing, 486 T06). A DECISION: the held-by rule and not bare ancestry (the ruling's words), so a change the direct route
+//    cherry-picked ends the batch too; on lane-43 both read the same (its changes are ancestors of 94976b7fd1).
+// 2. UNBUILT ([`reowe`]): a fix-up owed past [`FIXUP_UNBUILT_S`] with no commit on the ref, counted from the later of its `fixup`
+//    line and the newest pool `brief` line naming its repair (a builder briefed within the ceiling is read as alive), writes an
+//    `owed` line, `why` [`UNBUILT`] and `at` the runner's clock, naming the wait, the brief, what the ref holds and the brief to run again - and again each
+//    further ceiling while it lasts, never said once. BUT A BUILDER AT WORK (468 T261, [`at_work`]): where the newest `dispatch`
+//    move naming the repair has a pid that still lives with the batch's marker, the line is [`AT_WORK`] instead, owing nothing
+//    (`INFO`, no wake): its pid, time at work and the `make` it runs - lane-224's r273 was asked "is its builder briefed and
+//    alive? ... brief a fresh one" at 05:00Z 2026-12-06 while its builder (pid 1092886) was alive at 45:21, just done with a
+//    14-minute `make lint-fix`; its end with nothing handed in still wakes the session (`dispatch::builder::stranded`, which
+//    passes over such a line). AN IDLE ONE IS NOT AT WORK (477 T341, [`stop_wait_only`]): a builder whose only processes are
+//    its Stop hook's wait (`memwatch-hook.sh wait`) - r434 of lane-371 sat so about 74 minutes on two forks and ended with
+//    nothing handed in - gets the [`UNBUILT`] line, owing, saying it is alive but idle. A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
+//    session's `make lane-wait` 720 times an hour, each a turn. The wait's own once-said line past `LANE_FIXUP_STALL_S` (3 h,
+//    `wake::awaiting`) stays; this is the runner's, so it is written while the runner lives, as lane-43's did.
 
 use std::path::Path;
 
@@ -35,19 +35,19 @@ use super::{asked, holds, KIND, REF};
 use crate::log::{self, Batch};
 use crate::runner::run::{landed_line, Lane};
 
-/// GUESS knob (`LANE_FIXUP_UNBUILT_S`; `docs/process/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed with no
-/// commit, from its `fixup` line or its newest brief, before the runner says so - and the period it says so again. WHY 45 minutes:
-/// eleven fix-ups that arrived took 8 to 50 minutes from their brief (median 15; lane-34's r66 the 50), read 2026-12-01 from
-/// `lane.jsonl` and `builder-pool.log`; lane-43's r80 never arrived.
+// GUESS knob (`LANE_FIXUP_UNBUILT_S`; `docs/process/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed with no
+// commit, from its `fixup` line or its newest brief, before the runner says so - and the period it says so again. WHY 45 minutes:
+// eleven fix-ups that arrived took 8 to 50 minutes from their brief (median 15; lane-34's r66 the 50), read 2026-12-01 from
+// `lane.jsonl` and `builder-pool.log`; lane-43's r80 never arrived.
 pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
-/// The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
+// The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
 pub const SUPERSEDED: &str = "superseded";
-/// The `why` of the `owed` line of a fix-up owed past the ceiling.
+// The `why` of the `owed` line of a fix-up owed past the ceiling.
 pub const UNBUILT: &str = l7r_shared::builder_queue::repairs::FIXUP_UNBUILT;
-/// The `why` of the `owed` line, owing nothing, of a fix-up past the ceiling whose dispatched builder still lives (468 T261).
+// The `why` of the `owed` line, owing nothing, of a fix-up past the ceiling whose dispatched builder still lives (468 T261).
 pub const AT_WORK: &str = "fixup-at-work";
 
-/// The newest `brief` line of the pool's log under `common` naming `repair`.
+// The newest `brief` line of the pool's log under `common` naming `repair`.
 fn brief_of(common: &Path, repair: &str) -> Option<Value> {
     let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     pool.into_iter()
@@ -55,11 +55,11 @@ fn brief_of(common: &Path, repair: &str) -> Option<Value> {
         .find(|l| l["event"] == "brief" && l["repair"] == repair)
 }
 
-/// The words of the fix-up's tree at the batch's end: the tree `brief` (a pool `brief` line) took, KEPT HELD (468 T38: lane-72's end
-/// freed `/diagram/.clones/diagram-backlog-b1` while repair r112's builder was mid-commit there, so the next brief could have taken
-/// the tree over live work). The builder may still be at work - nothing the lane reads says it stopped - so the tree is freed by
-/// that builder's own end or by name (`make builder-tree-release`); its work goes to the next fix-up the lane asks as a head start
-/// (468 T58, `fold.rs`), so the builder is told to hand in what it has now.
+// The words of the fix-up's tree at the batch's end: the tree `brief` (a pool `brief` line) took, KEPT HELD (468 T38: lane-72's end
+// freed `/diagram/.clones/diagram-backlog-b1` while repair r112's builder was mid-commit there, so the next brief could have taken
+// the tree over live work). The builder may still be at work - nothing the lane reads says it stopped - so the tree is freed by
+// that builder's own end or by name (`make builder-tree-release`); its work goes to the next fix-up the lane asks as a head start
+// (468 T58, `fold.rs`), so the builder is told to hand in what it has now.
 fn kept(l: &Lane, brief: Option<&Value>) -> String {
     let detail = brief.and_then(|b| b["detail"].as_str()).unwrap_or_default();
     let Some((feature, tasks)) = detail.split_once(' ') else {
@@ -78,21 +78,21 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
     )
 }
 
-/// THE BATCH SUPERSEDED (the module's doc, 1): true where the waiting batch `b` was ended so.
-///
-/// # Errors
-///
-/// A line that could not be written.
+// THE BATCH SUPERSEDED (the module's doc, 1): true where the waiting batch `b` was ended so.
+//
+// # Errors
+//
+// A line that could not be written.
 pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
     superseded_after(l, b, None)
 }
 
-/// [`superseded`], where `gate` is the minutes of a gate beside the batch's owed review that main overtook (468 T166, `stream`'s
-/// `overtaken`): said on the `owed` line. A batch with no fix-up asked is owed its tier review no more.
-///
-/// # Errors
-///
-/// A line that could not be written.
+// [`superseded`], where `gate` is the minutes of a gate beside the batch's owed review that main overtook (468 T166, `stream`'s
+// `overtaken`): said on the `owed` line. A batch with no fix-up asked is owed its tier review no more.
+//
+// # Errors
+//
+// A line that could not be written.
 pub(in crate::runner::run) fn superseded_after(
     l: &Lane,
     b: &Batch,
@@ -143,21 +143,21 @@ pub(in crate::runner::run) fn superseded_after(
     Ok(true)
 }
 
-/// A line's `utc` in seconds since the epoch.
+// A line's `utc` in seconds since the epoch.
 fn at(line: &Value) -> Option<f64> {
     l7r_shared::iso::parse(line["utc"].as_str()?)
 }
 
-/// The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash
-/// .../memwatch-hook.sh wait` and its `python3`): the host's `asyncRewake` waiter, armed when a turn ends with background work in
-/// flight (`dispatch::reap`'s doc). A fact of the host's hook, no knob.
-/// PROCESS: NONE
+// The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash
+// .../memwatch-hook.sh wait` and its `python3`): the host's `asyncRewake` waiter, armed when a turn ends with background work in
+// flight (`dispatch::reap`'s doc). A fact of the host's hook, no knob.
+// PROCESS: NONE
 const STOP_WAIT: &str = "memwatch-hook.sh";
 
-/// Whether the processes `below` a builder are its Stop hook's wait alone (477 T341): some, and each a waiter - its command line
-/// naming [`STOP_WAIT`] and ending `wait` - or under one. WHY: r434 (lane-371, pid 3419604) sat about 74 minutes with that wait its
-/// only child, its turn ended on two forks, and the lane read it at work; a builder between its own calls has no child at all, so
-/// an empty `below` is no idle one.
+// Whether the processes `below` a builder are its Stop hook's wait alone (477 T341): some, and each a waiter - its command line
+// naming [`STOP_WAIT`] and ending `wait` - or under one. WHY: r434 (lane-371, pid 3419604) sat about 74 minutes with that wait its
+// only child, its turn ended on two forks, and the lane read it at work; a builder between its own calls has no child at all, so
+// an empty `below` is no idle one.
 fn stop_wait_only(proc: &Path, below: &[u32]) -> bool {
     use crate::dispatch::builder::descendants;
     let waits: Vec<u32> = below
@@ -174,10 +174,10 @@ fn stop_wait_only(proc: &Path, below: &[u32]) -> bool {
     !waits.is_empty() && below.iter().all(|p| waits.contains(p) || under.contains(p))
 }
 
-/// THE DISPATCHED BUILDER AT WORK (the module's doc, 2; 468 T261): where the newest `dispatch` move of batch `b`'s repair `repair`
-/// names a process that still lives in `proc` with the batch's marker (`agent::lives`), its pid, dispatch time, time at work to
-/// `now` and the `make` it runs (the outermost under it, `builder::making`), and whether it is IDLE (477 T341: its only processes
-/// its Stop hook's wait, [`stop_wait_only`], said in the make's place); none where no dispatch line names a pid or it ended.
+// THE DISPATCHED BUILDER AT WORK (the module's doc, 2; 468 T261): where the newest `dispatch` move of batch `b`'s repair `repair`
+// names a process that still lives in `proc` with the batch's marker (`agent::lives`), its pid, dispatch time, time at work to
+// `now` and the `make` it runs (the outermost under it, `builder::making`), and whether it is IDLE (477 T341: its only processes
+// its Stop hook's wait, [`stop_wait_only`], said in the make's place); none where no dispatch line names a pid or it ended.
 fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bool)> {
     use crate::dispatch::builder::{descendants, making};
     let sent = b.lines.iter().rev().find(|x| {
@@ -215,20 +215,20 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bo
     ))
 }
 
-/// THE FIX-UP OWED PAST THE CEILING (the module's doc, 2): the waiting batch `b`'s [`UNBUILT`] line written where it is due.
-///
-/// # Errors
-///
-/// A knob that is no number, or a line that could not be written.
+// THE FIX-UP OWED PAST THE CEILING (the module's doc, 2): the waiting batch `b`'s [`UNBUILT`] line written where it is due.
+//
+// # Errors
+//
+// A knob that is no number, or a line that could not be written.
 pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
     reowe_in(l, b, Path::new("/proc"))
 }
 
-/// [`reowe`], its builder's processes read from `proc` (`/proc`; a test's scratch one).
-///
-/// # Errors
-///
-/// [`reowe`]'s.
+// [`reowe`], its builder's processes read from `proc` (`/proc`; a test's scratch one).
+//
+// # Errors
+//
+// [`reowe`]'s.
 fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
     let ceiling = crate::runner::knob(l.env, "LANE_FIXUP_UNBUILT_S", FIXUP_UNBUILT_S)?;
     let Some(line) = asked(&b.lines, &b.id) else {

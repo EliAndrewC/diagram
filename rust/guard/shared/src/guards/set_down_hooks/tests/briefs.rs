@@ -1,6 +1,6 @@
-//! 451 T156: A BUILDER'S BRIEF, READ AS THE SESSION WRITES IT. The five descriptions the Stop hook's free-slot check misread on
-//! 2026-11-22 (a landing agent with no task id, a word between the feature and the first id, a range, a range inside a list); the
-//! brief's reader stays for `builder_stop_hooks` and the event log after the free slot itself went (451 T183's MODE 4, D10).
+// 451 T156: A BUILDER'S BRIEF, READ AS THE SESSION WRITES IT. The five descriptions the Stop hook's free-slot check misread on
+// 2026-11-22 (a landing agent with no task id, a word between the feature and the first id, a range, a range inside a list); the
+// brief's reader stays for `builder_stop_hooks` and the event log after the free slot itself went (451 T183's MODE 4, D10).
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ fn ids(from: &str, to: u32) -> Vec<String> {
     (start..=to).map(|n| format!("T{n}")).collect()
 }
 
-/// The brief of an agent whose meta file holds `description` alone.
+// The brief of an agent whose meta file holds `description` alone.
 fn brief(dir: &Path, description: &str) -> Option<(String, Vec<String>)> {
     std::fs::write(
         dir.join("agent-x.meta.json"),

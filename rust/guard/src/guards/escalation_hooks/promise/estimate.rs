@@ -1,15 +1,15 @@
-//! AN HOUR RANGE FOR THE WORK LEFT, WITH NO LIST OF WHAT REMAINS (470 T123; escalation-check's PROMISE ruling EXTEND, 2026-12-05):
-//! a final message giving the GM an hour range for remaining work (`463 is about 6 to 12 hours from done`) is held unless it lists
-//! the remaining pieces, two items or more under the estimate or under a lead-in that names what remains. WHY: for a week the
-//! session answered "6 to 12 hours" for 463 while plan steps no task box covered yet - placeholder tasks such as 463 T034-T036 only
-//! write later steps' tasks, and step 11 alone held ~68 units (463 plan.md:608-622) - were left out of the count. A line of the
-//! final message that STARTS `ESTIMATE_OK: <reason>`, two words or more, recorded, is the escape.
-//!
-//! Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked, as [`super::defer`] reads it. An
-//! estimate is a range of hours (`6 to 12 hours`, `6-12h`, `between 6 and 12 hours`) on a line that speaks of work left (`left`,
-//! `remaining`, `until`, `done`, `to go`, `finish`, ...); a range said of time spent (`took`, `spent`, `lasted`, `ran for`,
-//! `waited`) is a measurement and none (GUESS: the past-tense words are the narrow list a measurement is written in; a miss costs
-//! one `ESTIMATE_OK`).
+// AN HOUR RANGE FOR THE WORK LEFT, WITH NO LIST OF WHAT REMAINS (470 T123; escalation-check's PROMISE ruling EXTEND, 2026-12-05):
+// a final message giving the GM an hour range for remaining work (`463 is about 6 to 12 hours from done`) is held unless it lists
+// the remaining pieces, two items or more under the estimate or under a lead-in that names what remains. WHY: for a week the
+// session answered "6 to 12 hours" for 463 while plan steps no task box covered yet - placeholder tasks such as 463 T034-T036 only
+// write later steps' tasks, and step 11 alone held ~68 units (463 plan.md:608-622) - were left out of the count. A line of the
+// final message that STARTS `ESTIMATE_OK: <reason>`, two words or more, recorded, is the escape.
+//
+// Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked, as [`super::defer`] reads it. An
+// estimate is a range of hours (`6 to 12 hours`, `6-12h`, `between 6 and 12 hours`) on a line that speaks of work left (`left`,
+// `remaining`, `until`, `done`, `to go`, `finish`, ...); a range said of time spent (`took`, `spent`, `lasted`, `ran for`,
+// `waited`) is a measurement and none (GUESS: the past-tense words are the narrow list a measurement is written in; a miss costs
+// one `ESTIMATE_OK`).
 // GUARD_EDIT_OK: feature 470 T123 - an hour range for the work left held until its remaining pieces are listed
 
 use std::path::Path;
@@ -23,34 +23,34 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// A range of hours: `6 to 12 hours`, `6-12h`, `1.5 - 3 hrs`, `between 6 and 12 hours`.
+// A range of hours: `6 to 12 hours`, `6-12h`, `1.5 - 3 hrs`, `between 6 and 12 hours`.
 static RANGE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(?:between\s+)?\d+(?:\.\d+)?\s*(?:to|-|\x{2013}|and)\s*\d+(?:\.\d+)?\s*(?:more\s+)?(?:hours?|hrs?|h)\b",
     )
 });
-/// Words of work left, on the range's line.
+// Words of work left, on the range's line.
 static LEFT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(?:left|remaining|remains?|until|done|to go|finish(?:ed|ing)?|complete|completion|rest of|outstanding)\b",
     )
 });
-/// Words of time already spent: the range is a measurement.
+// Words of time already spent: the range is a measurement.
 static SPENT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:took|spent|lasted|ran for|waited)\b"));
-/// A lead-in that names what remains, over a list. Bare `pieces` and `steps` are not such a lead-in (470 T125): `Steps landed
-/// today:` names work done; `remaining pieces` and `steps left` still match through `remaining` and `left`.
+// A lead-in that names what remains, over a list. Bare `pieces` and `steps` are not such a lead-in (470 T125): `Steps landed
+// today:` names work done; `remaining pieces` and `steps left` still match through `remaining` and `left`.
 static REMAINS: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:left|remaining|remains?|to go|to do|outstanding|still open|not yet)\b")
 });
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:[-*]|\d+[.)])\s+\S"));
 
-/// Is `s` an hour range for the work left?
+// Is `s` an hour range for the work left?
 pub(crate) fn estimate(s: &str) -> bool {
     matches_any(&RANGE, s) && matches_any(&LEFT, s) && !matches_any(&SPENT, s)
 }
 
-/// Does a list of two items or more stand under an estimate line or a lead-in naming what remains?
+// Does a list of two items or more stand under an estimate line or a lead-in naming what remains?
 fn listed(lines: &[String]) -> bool {
     let mut at = 0;
     while at < lines.len() {
@@ -71,7 +71,7 @@ fn listed(lines: &[String]) -> bool {
     false
 }
 
-/// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed, promise and defer rules).
+// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed, promise and defer rules).
 pub(crate) fn rule(
     _: &[Hit],
     _: &Turn,

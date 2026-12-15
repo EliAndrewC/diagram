@@ -1,4 +1,4 @@
-//! `make phase-read` and a phase task's held files (feature 449 T131, from `gates/phase_sources.py`).
+// `make phase-read` and a phase task's held files (feature 449 T131, from `gates/phase_sources.py`).
 
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;

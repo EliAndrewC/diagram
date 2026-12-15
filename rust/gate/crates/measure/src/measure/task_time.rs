@@ -1,23 +1,23 @@
-//! `make task-time [SINCE=24h|<ISO>] [UNTIL=<ISO>] [F=<feature>]` - THE TASK TIME BREAKDOWN (feature 451 T243; the GM 2026-11-25:
-//! "maybe if I just say task time breakdown then that can mean this kind of thing"): each task LANDED in the window, across features,
-//! its time by category and by make target or program, each with MINUTES and BLOCKING minutes and both percentages (of the task, of
-//! the window), on `make where-time`'s reader (its runs, their ends and phases, its agents and their spans).
-//!
-//! WHY ONE TABLE ACROSS FEATURES. A day's main session works several features, its lines filed in whichever was active; on 2026-11-25
-//! the day's account was two `make where-time` reports stitched by hand, each booking the other's hours "another feature" (361 min of
-//! 449's). Here every clone's every log is read once, each line tagged with its log's feature, a task keyed (feature, task).
-//!
-//! THE DENOMINATORS. Minutes are machine minutes - every main session's and builder's own time, every review agent's span, every Bash
-//! run, every page-session phase - and overlap; a percentage of minutes is of the summed minutes. Blocking minutes are BY TASK AND
-//! DEPENDENCY (the GM 2026-11-25: "a minute should count as blocking. When something else is waiting on it to be done before it can be
-//! started"): each main session's clock inside the window, each second once per task it blocks, booked to the task whose next step waited on
-//! it - by the `Blocks:` clue the work's dispatch, brief or command gave, else by the defaults (`book`'s doc), each task with blocking
-//! work in flight its own piece - so they sum over tasks and pass the clock where tasks ran side by side, in one session or across clones; a wait on work that blocked no task is named apart, never blocking. Waiting on the GM
-//! (his turn, or away) is reported with its share of the whole, and left out of every other percentage's denominator (amendment (i),
-//! the GM 2026-11-25): those are of the WORKING time, the whole less the GM's, and sum to 100 over it - over its own SIDE since
-//! 451 T510: the tasks' side (every cell but a batch's or a carry's, with the minutes a task waited on a landing, `cross`) and the
-//! landings' side (every batch's cell and every carry's) are each their own denominator, no percentage of one of the other's total. The line "Working at once" shows
-//! how many actors worked together.
+// `make task-time [SINCE=24h|<ISO>] [UNTIL=<ISO>] [F=<feature>]` - THE TASK TIME BREAKDOWN (feature 451 T243; the GM 2026-11-25:
+// "maybe if I just say task time breakdown then that can mean this kind of thing"): each task LANDED in the window, across features,
+// its time by category and by make target or program, each with MINUTES and BLOCKING minutes and both percentages (of the task, of
+// the window), on `make where-time`'s reader (its runs, their ends and phases, its agents and their spans).
+//
+// WHY ONE TABLE ACROSS FEATURES. A day's main session works several features, its lines filed in whichever was active; on 2026-11-25
+// the day's account was two `make where-time` reports stitched by hand, each booking the other's hours "another feature" (361 min of
+// 449's). Here every clone's every log is read once, each line tagged with its log's feature, a task keyed (feature, task).
+//
+// THE DENOMINATORS. Minutes are machine minutes - every main session's and builder's own time, every review agent's span, every Bash
+// run, every page-session phase - and overlap; a percentage of minutes is of the summed minutes. Blocking minutes are BY TASK AND
+// DEPENDENCY (the GM 2026-11-25: "a minute should count as blocking. When something else is waiting on it to be done before it can be
+// started"): each main session's clock inside the window, each second once per task it blocks, booked to the task whose next step waited on
+// it - by the `Blocks:` clue the work's dispatch, brief or command gave, else by the defaults (`book`'s doc), each task with blocking
+// work in flight its own piece - so they sum over tasks and pass the clock where tasks ran side by side, in one session or across clones; a wait on work that blocked no task is named apart, never blocking. Waiting on the GM
+// (his turn, or away) is reported with its share of the whole, and left out of every other percentage's denominator (amendment (i),
+// the GM 2026-11-25): those are of the WORKING time, the whole less the GM's, and sum to 100 over it - over its own SIDE since
+// 451 T510: the tasks' side (every cell but a batch's or a carry's, with the minutes a task waited on a landing, `cross`) and the
+// landings' side (every batch's cell and every carry's) are each their own denominator, no percentage of one of the other's total. The line "Working at once" shows
+// how many actors worked together.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -59,8 +59,8 @@ use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
 pub use gathered::waited;
 use gathered::{booked, gather, waited_in, Booked};
 
-/// Every event log of the root's common directory (476 T79: no session clone's beside it), each once: (feature, path), the feature its
-/// file's stem.
+// Every event log of the root's common directory (476 T79: no session clone's beside it), each once: (feature, path), the feature its
+// file's stem.
 #[must_use]
 pub fn all_logs(root: &Path) -> Vec<(String, PathBuf)> {
     let mut seen: Vec<PathBuf> = Vec::new();
@@ -83,16 +83,16 @@ pub fn all_logs(root: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-/// The trees whose logs are read: `root` alone, where it stands in a repository - every tree of the develop branch layout shares the
-/// checkout's common directory, so one is every tree's (476 T79: the mirror and the session clones under `/diagram/.clones/`, read
-/// beside it until then, none standing since 463 step 13; before 462 T559 each of a clone's pool trees read the clone's logs again).
+// The trees whose logs are read: `root` alone, where it stands in a repository - every tree of the develop branch layout shares the
+// checkout's common directory, so one is every tree's (476 T79: the mirror and the session clones under `/diagram/.clones/`, read
+// beside it until then, none standing since 463 step 13; before 462 T559 each of a clone's pool trees read the clone's logs again).
 fn bases(root: &Path) -> Vec<PathBuf> {
     repos(root).into_iter().map(|(tree, _)| tree).collect()
 }
 
-/// [`bases`] each with its git common directory, from the layout resolver (463 T056): a tree in no repository is none, and the
-/// develop branch layout's every `.worktrees/<role>` reads the main checkout's. The resolver reads a `.git` file's `gitdir:` (a
-/// worktree's `.git` is a FILE), so no `.git` is joined onto a tree here.
+// [`bases`] each with its git common directory, from the layout resolver (463 T056): a tree in no repository is none, and the
+// develop branch layout's every `.worktrees/<role>` reads the main checkout's. The resolver reads a `.git` file's `gitdir:` (a
+// worktree's `.git` is a FILE), so no `.git` is joined onto a tree here.
 fn repos(root: &Path) -> Vec<(PathBuf, PathBuf)> {
     layout::common_dir(root)
         .map(|c| (root.to_path_buf(), c))
@@ -100,7 +100,7 @@ fn repos(root: &Path) -> Vec<(PathBuf, PathBuf)> {
         .collect()
 }
 
-/// Each task's FIRST start in any tree's `task-starts.jsonl` (`make task-start`'s record), by (feature, task).
+// Each task's FIRST start in any tree's `task-starts.jsonl` (`make task-start`'s record), by (feature, task).
 #[must_use]
 pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
     let mut out: BTreeMap<Key, f64> = BTreeMap::new();
@@ -131,11 +131,11 @@ pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
     out
 }
 
-/// `SINCE=`: `<N>h` hours before `now`, else an ISO time as given.
-///
-/// # Errors
-///
-/// An hour count that is no number.
+// `SINCE=`: `<N>h` hours before `now`, else an ISO time as given.
+//
+// # Errors
+//
+// An hour count that is no number.
 pub fn since_of(text: &str, now: f64) -> Result<String, Raised> {
     match text.strip_suffix('h') {
         Some(n) => {
@@ -148,7 +148,7 @@ pub fn since_of(text: &str, now: f64) -> Result<String, Raised> {
     }
 }
 
-/// `t` as an ISO UTC time to the second.
+// `t` as an ISO UTC time to the second.
 #[must_use]
 pub fn iso_of(t: f64) -> String {
     #[expect(
@@ -160,21 +160,21 @@ pub fn iso_of(t: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
 }
 
-/// What the report reads, loaded.
+// What the report reads, loaded.
 pub struct Loaded {
-    /// Every log's window lines, tagged `feature`, in time order.
+    // Every log's window lines, tagged `feature`, in time order.
     pub stream: Vec<Event>,
-    /// The set-aside lines (`Phase`, `BgEnd`), tagged.
+    // The set-aside lines (`Phase`, `BgEnd`), tagged.
     pub aside: Vec<Event>,
-    /// The window in UTC seconds.
+    // The window in UTC seconds.
     pub window: (f64, f64),
 }
 
-/// Every log's lines from `since` (its text, as `load_all` cuts) to `until`, each tagged with its feature.
-///
-/// # Errors
-///
-/// A log or line the reader cannot read.
+// Every log's lines from `since` (its text, as `load_all` cuts) to `until`, each tagged with its feature.
+//
+// # Errors
+//
+// A log or line the reader cannot read.
 pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Loaded, Raised> {
     let (mut stream, mut aside) = (Vec::new(), Vec::new());
     for (feature, p) in logs {
@@ -226,15 +226,15 @@ pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Load
     })
 }
 
-/// (when, key) of each task a landing landed inside the window: a landing's `end` phase with `landed`, its `tasks` under its feature,
-/// but a task it lists `<number>:T<n>` under ITS OWN feature (461 T196: a develop-to-main batch lands every feature's tasks under
-/// the tier's log, `464-develop-to-main-tier`, and 13 of the 41 rows of 2026-11-29T08:46Z-16:46Z read +0 -0 and 0.0k there), the
-/// feature named by a line of that number's log in `aside`, else the number alone; `only` holds to the task's own feature.
-/// A task ticked on main by another route (the lane's, the direct route's, by hand) is read apart, [`ticked`] (461 T245).
-///
-/// # Errors
-///
-/// A line's time the reader cannot read.
+// (when, key) of each task a landing landed inside the window: a landing's `end` phase with `landed`, its `tasks` under its feature,
+// but a task it lists `<number>:T<n>` under ITS OWN feature (461 T196: a develop-to-main batch lands every feature's tasks under
+// the tier's log, `464-develop-to-main-tier`, and 13 of the 41 rows of 2026-11-29T08:46Z-16:46Z read +0 -0 and 0.0k there), the
+// feature named by a line of that number's log in `aside`, else the number alone; `only` holds to the task's own feature.
+// A task ticked on main by another route (the lane's, the direct route's, by hand) is read apart, [`ticked`] (461 T245).
+//
+// # Errors
+//
+// A line's time the reader cannot read.
 pub fn landed(
     aside: &[Event],
     (lo, hi): (f64, f64),
@@ -269,8 +269,8 @@ pub fn landed(
     Ok(out)
 }
 
-/// A landed task's key (461 T196, [`landed`]): a `<number>:T<n>` under the feature of that number - the landing's own where it is
-/// that number, else the first line of `aside` whose log's feature is, else the number alone; a plain id under the landing's feature.
+// A landed task's key (461 T196, [`landed`]): a `<number>:T<n>` under the feature of that number - the landing's own where it is
+// that number, else the first line of `aside` whose log's feature is, else the number alone; a plain id under the landing's feature.
 fn own_key(aside: &[Event], feature: &str, task: &str) -> Key {
     let Some((number, id)) = book::tier::split_own(task) else {
         return (feature.to_owned(), task.to_owned());
@@ -288,11 +288,11 @@ fn own_key(aside: &[Event], feature: &str, task: &str) -> Key {
     (named, id.to_owned())
 }
 
-/// The page sessions' phases (a detached runner's), each under its log's feature and its task.
-///
-/// # Errors
-///
-/// A phase's span the reader cannot read.
+// The page sessions' phases (a detached runner's), each under its log's feature and its task.
+//
+// # Errors
+//
+// A phase's span the reader cannot read.
 pub fn pages(aside: &[Event]) -> Result<Vec<Page>, Raised> {
     let mut out = Vec::new();
     for e in aside
@@ -335,12 +335,12 @@ fn m(x: f64) -> String {
     fixed(x / 60.0, 1)
 }
 
-/// The category table's rows: a category and its cell.
+// The category table's rows: a category and its cell.
 type CatRows = Vec<(String, Cell)>;
-/// The target table's rows: a target, the category it books to, its runs and its cell.
+// The target table's rows: a target, the category it books to, its runs and its cell.
 type TargetRows = Vec<(String, String, usize, Cell)>;
 
-/// The sums the report reads: by category and by target, over the keys `pick` takes.
+// The sums the report reads: by category and by target, over the keys `pick` takes.
 fn sums(l: &Ledger, pick: &dyn Fn(&Key) -> bool) -> (CatRows, TargetRows) {
     let mut cats: HashMap<&str, Cell> = HashMap::new();
     let mut targets: HashMap<&str, (String, usize, Cell)> = HashMap::new();
@@ -395,17 +395,17 @@ fn total(c: &[(String, Cell)]) -> Cell {
     })
 }
 
-/// The main session's time stopped by the weekly soft cap, from its stop to the cap's raise (471 T15, `book::capped`).
+// The main session's time stopped by the weekly soft cap, from its stop to the cap's raise (471 T15, `book::capped`).
 pub const SOFT_CAP: &str = "waiting on the soft cap";
 
-/// Waiting on the GM (his turn, or away): reported, but out of every other percentage's denominator (the GM 2026-11-25: "time spent
-/// waiting for me should probably not be counted in those percentages, even if it is recorded") - and waiting on the soft cap with
-/// it, apart the same way (471 T15: the cap waits on the GM's raise).
+// Waiting on the GM (his turn, or away): reported, but out of every other percentage's denominator (the GM 2026-11-25: "time spent
+// waiting for me should probably not be counted in those percentages, even if it is recorded") - and waiting on the soft cap with
+// it, apart the same way (471 T15: the cap waits on the GM's raise).
 fn is_gm(cat: &str) -> bool {
     cat.starts_with("the GM") || cat == SOFT_CAP
 }
 
-/// The working time of `cats`: their total less the GM's.
+// The working time of `cats`: their total less the GM's.
 fn working(cats: &[(String, Cell)]) -> Cell {
     let gm = total(
         &cats
@@ -422,24 +422,24 @@ fn working(cats: &[(String, Cell)]) -> Cell {
     }
 }
 
-/// The window's three wholes (451 T510): the whole, the GM's rows' denominator as before; the tasks' side's working time, the
-/// minutes a task waited on a landing in its blocking; the landings' side's working time.
+// The window's three wholes (451 T510): the whole, the GM's rows' denominator as before; the tasks' side's working time, the
+// minutes a task waited on a landing in its blocking; the landings' side's working time.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Sides {
-    /// Everything booked, the GM's wait in it.
+    // Everything booked, the GM's wait in it.
     pub whole: Cell,
-    /// The tasks' side, less the GM's wait, with the cross-blocking in its blocking.
+    // The tasks' side, less the GM's wait, with the cross-blocking in its blocking.
     pub tasks: Cell,
-    /// The landings' side: every batch's time and every carry.
+    // The landings' side: every batch's time and every carry.
     pub landings: Cell,
 }
 
-/// Whether a cell is the landings' side's (451 T510): a batch's, or a carry into the clone; never the GM's wait.
+// Whether a cell is the landings' side's (451 T510): a batch's, or a carry into the clone; never the GM's wait.
 fn landing_side(key: &Key, cat: &str) -> bool {
     !is_gm(cat) && (is_tier(key) || cat == CARRY)
 }
 
-/// The window's three wholes from its ledger and the cross-blocking seconds.
+// The window's three wholes from its ledger and the cross-blocking seconds.
 fn sides(l: &Ledger, cross: f64) -> Sides {
     let mut d = Sides::default();
     for ((key, cat, _), c) in &l.cells {
@@ -459,9 +459,9 @@ fn sides(l: &Ledger, cross: f64) -> Sides {
     d
 }
 
-/// One task's (or a group's) two tables: the GM's rows as percentages of the whole (itself, the window's `d.whole`), every other row
-/// of the working time (itself, and its side of the window, 451 T510: the landings' for a carry's row or a `tier` table, else the
-/// tasks').
+// One task's (or a group's) two tables: the GM's rows as percentages of the whole (itself, the window's `d.whole`), every other row
+// of the working time (itself, and its side of the window, 451 T510: the landings' for a carry's row or a `tier` table, else the
+// tasks').
 fn tables(
     out: &mut String,
     cats: &[(String, Cell)],
@@ -538,7 +538,7 @@ fn tables(
     out.push('\n');
 }
 
-/// The header's two lines beside the totals: what was waited on that blocked no task, and how many actors worked at once.
+// The header's two lines beside the totals: what was waited on that blocked no task, and how many actors worked at once.
 fn beside(out: &mut String, l: &Ledger) {
     let mut free: Vec<(&String, &f64)> = l.free.iter().collect();
     free.sort_by(|a, b| b.1.total_cmp(a.1).then(a.0.cmp(b.0)));
@@ -562,7 +562,7 @@ fn beside(out: &mut String, l: &Ledger) {
     );
 }
 
-/// The biggest blocking categories of the tasks' side, five at most, each with whether it could run in parallel.
+// The biggest blocking categories of the tasks' side, five at most, each with whether it could run in parallel.
 fn biggest(out: &mut String, l: &Ledger, d: &Sides) {
     out.push_str(
         "## The biggest blocking on the tasks' side, and whether it could run in parallel\n\n",
@@ -593,9 +593,9 @@ fn biggest(out: &mut String, l: &Ledger, d: &Sides) {
                    the landings' side is in the second tier's section)\n\n");
 }
 
-/// The report (the module's doc): the window, its table in two sides (451 T510), a line a landed task and the second tier's section
-/// (451 T298, `top`), the biggest blocking categories and whether each could run in parallel, each landed task's tables, the rest of
-/// the window's, and the footnote naming what could not be booked.
+// The report (the module's doc): the window, its table in two sides (451 T510), a line a landed task and the second tier's section
+// (451 T298, `top`), the biggest blocking categories and whether each could run in parallel, each landed task's tables, the rest of
+// the window's, and the footnote naming what could not be booked.
 #[must_use]
 pub fn render(
     (l, whole): (&Ledger, &Ledger),
@@ -704,7 +704,7 @@ pub fn render(
     out
 }
 
-/// The report's last lines: the landed tasks cut at the read-back `from`, and what could not be booked, named.
+// The report's last lines: the landed tasks cut at the read-back `from`, and what could not be booked, named.
 fn footnote(
     out: &mut String,
     landed: &[(f64, Key)],
@@ -743,7 +743,7 @@ fn footnote(
     );
 }
 
-/// A landed task's heading note where its whole time is cut at the read-back `from`: started before it, or no start recorded.
+// A landed task's heading note where its whole time is cut at the read-back `from`: started before it, or no start recorded.
 fn cut_note(start: Option<f64>, from: f64) -> String {
     match start {
         Some(s) if s >= from => String::new(),
@@ -759,12 +759,12 @@ fn cut_note(start: Option<f64>, from: f64) -> String {
     }
 }
 
-/// The figures `make measure-compare` sets side by side (461 T210), for the window from `since` to `until`, each as `make task-time
-/// SINCE=<since> UNTIL=<until> [F=<feature>]` reads it: the same gathering, booking and sides, kept as numbers, not text.
-///
-/// # Errors
-///
-/// A log, line or transcript the reader cannot read.
+// The figures `make measure-compare` sets side by side (461 T210), for the window from `since` to `until`, each as `make task-time
+// SINCE=<since> UNTIL=<until> [F=<feature>]` reads it: the same gathering, booking and sides, kept as numbers, not text.
+//
+// # Errors
+//
+// A log, line or transcript the reader cannot read.
 pub fn figures(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
@@ -794,11 +794,11 @@ pub fn figures(
     })
 }
 
-/// The report over the root's event logs, with the transcripts under `projects`, and the end of the window it used.
-///
-/// # Errors
-///
-/// A log, line or transcript the reader cannot read.
+// The report over the root's event logs, with the transcripts under `projects`, and the end of the window it used.
+//
+// # Errors
+//
+// A log, line or transcript the reader cannot read.
 pub fn run(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
@@ -847,8 +847,8 @@ pub fn run(
     Ok((text, window.1))
 }
 
-/// What the report prints beside each landed task's minutes (451 T512): its size from git since the read-back's start, its turns
-/// and tokens from the transcripts already read.
+// What the report prints beside each landed task's minutes (451 T512): its size from git since the read-back's start, its turns
+// and tokens from the transcripts already read.
 fn extra(
     root: &Path,
     (got, agents, pages): (&Loaded, &[columns::Agent], &[Page]),
@@ -891,8 +891,8 @@ fn extra(
     }
 }
 
-/// `l7r-gate measure task-time [--since S] [--until U] [--feature F] [--root R]`, `now` the time `--since <N>h` counts back from.
-/// `--since last` (451 T298, [`asked`]) runs from the end of the last report it made and moves the marker to this one's end.
+// `l7r-gate measure task-time [--since S] [--until U] [--feature F] [--root R]`, `now` the time `--since <N>h` counts back from.
+// `--since last` (451 T298, [`asked`]) runs from the end of the last report it made and moves the marker to this one's end.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [

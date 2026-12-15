@@ -1,5 +1,5 @@
-//! The carry of an ended batch's fix-up onto `staging` (464 T69 (4)) where it cannot be made: no `staging`, a commit git refuses,
-//! and a swap lost on every try.
+// The carry of an ended batch's fix-up onto `staging` (464 T69 (4)) where it cannot be made: no `staging`, a commit git refuses,
+// and a swap lost on every try.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
 use super::{onto, Ended, STAGING, TRIES};
 
-/// A repository with `staging` at its first commit and the fix-up one commit past it.
+// A repository with `staging` at its first commit and the fix-up one commit past it.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     commit(dir.path(), "rust/a.rs", "a\n");
@@ -61,8 +61,8 @@ fn no_staging_and_a_commit_git_refuses_are_said() {
     assert_eq!(why, format!("{STAGING} does not exist"));
 }
 
-/// 463 T049: the ended batch's fix-up is carried in the coordinator's tree - in the develop branch layout the registry's entry,
-/// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
+// 463 T049: the ended batch's fix-up is carried in the coordinator's tree - in the develop branch layout the registry's entry,
+// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
 #[test]
 fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("end-carry-layout");
@@ -73,8 +73,8 @@ fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
     assert_ne!(super::tree_of(&common), dir.path());
 }
 
-/// 468 T111: the fix-up's delta held on a rev but for the named files is read so, those files named; one the rev lacks elsewhere, or
-/// holds whole, is not.
+// 468 T111: the fix-up's delta held on a rev but for the named files is read so, those files named; one the rev lacks elsewhere, or
+// holds whole, is not.
 #[test]
 fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
     use std::collections::BTreeSet;
@@ -99,7 +99,7 @@ fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
     );
 }
 
-/// Ten numbered lines, line `at` replaced by `with` where given.
+// Ten numbered lines, line `at` replaced by `with` where given.
 fn ten(edits: &[(usize, &str)]) -> String {
     (1..=10)
         .map(|i| {
@@ -111,9 +111,9 @@ fn ten(edits: &[(usize, &str)]) -> String {
         .collect()
 }
 
-/// 468 T123: a carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a
-/// path `staging` deleted left absent; without `hunks` the same carry stops naming the paths. The ejected files are taken out of the
-/// delta first ([`super::outside`]): a file the fix-up added as the parent's absence, one it changed as the parent's text.
+// 468 T123: a carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a
+// path `staging` deleted left absent; without `hunks` the same carry stops naming the paths. The ejected files are taken out of the
+// delta first ([`super::outside`]): a file the fix-up added as the parent's absence, one it changed as the parent's text.
 #[test]
 fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
     let dir = repo("lane-end-carry-hunks");
@@ -176,7 +176,7 @@ fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
     assert_eq!(git(p, &["show", &format!("{to}:x.txt")]), "x");
 }
 
-/// 468 T123: an outside carry that cannot be made (here no `staged` setting) keeps the fix-up whole and says why, as any carry does.
+// 468 T123: an outside carry that cannot be made (here no `staged` setting) keeps the fix-up whole and says why, as any carry does.
 #[test]
 fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     use std::collections::BTreeSet;
@@ -197,9 +197,9 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     assert!(said.ends_with("not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged"), "{said}");
 }
 
-/// A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
-/// it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
-/// carried tree's `make rust-compiles` as `rule` gives it: the repository and the fix-up.
+// A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
+// it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
+// carried tree's `make rust-compiles` as `rule` gives it: the repository and the fix-up.
 fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_shared::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
@@ -227,9 +227,9 @@ fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_shared::tempdir::T
     (dir, fix)
 }
 
-/// 468 T126: a carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the
-/// carried tree (`make rust-compiles`, as the lane's cut carry since 468 T124): a red one leaves `staging` where it was and says why,
-/// for the fix-up to be kept; a green one is carried, each crate checked once; a carry with no stop is not checked.
+// 468 T126: a carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the
+// carried tree (`make rust-compiles`, as the lane's cut carry since 468 T124): a red one leaves `staging` where it was and says why,
+// for the fix-up to be kept; a green one is carried, each crate checked once; a carry with no stop is not checked.
 #[test]
 fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     let quiet = || ();
@@ -260,8 +260,8 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
 mod stands;
 mod tasks;
 
-/// 477 T29: a stopped carry whose repair entry cannot be written (here the lane's directory a file) is kept with the hand words and
-/// says why, its delta still kept at its ref; one never tried files nothing.
+// 477 T29: a stopped carry whose repair entry cannot be written (here the lane's directory a file) is kept with the hand words and
+// says why, its delta still kept at its ref; one never tried files nothing.
 #[test]
 fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
     let (dir, fix) = world("lane-end-carry-unfiled");

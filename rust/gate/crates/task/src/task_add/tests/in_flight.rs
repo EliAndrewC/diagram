@@ -1,5 +1,5 @@
-//! 468 T36, RED FIRST: a filing keeps its in-flight mark in the tree's git directory while it runs, for a hand-in to leave its text
-//! out; a filing kept on a quick already red says so last.
+// 468 T36, RED FIRST: a filing keeps its in-flight mark in the tree's git directory while it runs, for a hand-in to leave its text
+// out; a filing kept on a quick already red says so last.
 
 use l7r_gate_core::ci::fixtures::put;
 

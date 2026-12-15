@@ -1,4 +1,4 @@
-//! The sweep over a real repository: a spec agent's recorded edit, the main session's broad add and commit (477 T33).
+// The sweep over a real repository: a spec agent's recorded edit, the main session's broad add and commit (477 T33).
 
 use std::path::Path;
 
@@ -51,7 +51,7 @@ fn call(input: Value) -> Vec<Answer> {
     (GUARD.decide)(&e, &Session::from_input(&e.input))
 }
 
-/// A spec agent's call of `tool` on `file` (its hook first), then the edit itself.
+// A spec agent's call of `tool` on `file` (its hook first), then the edit itself.
 fn agent_edits(agent: &str, tool: &str, at: &str, rel: &str) {
     let file = format!("{at}/{rel}");
     let ti = match tool {
@@ -366,8 +366,8 @@ fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     assert_eq!(keys, ["/elsewhere/specs/477-a/tasks.md"]);
 }
 
-/// A spec agent's Bash call `id` on `rel`: its `PreToolUse`, the write itself where `writes`, then its end (`ev`, the payload's
-/// `tool_response` given).
+// A spec agent's Bash call `id` on `rel`: its `PreToolUse`, the write itself where `writes`, then its end (`ev`, the payload's
+// `tool_response` given).
 fn agent_bash(at: &str, rel: &str, id: &str, writes: bool, ev: &str, response: Value) {
     let file = format!("{at}/{rel}");
     let input = json!({"tool_name": "Bash", "tool_input": {"command": format!("echo changed > {file}")}, "cwd": at,
@@ -460,8 +460,8 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     assert_eq!(std::fs::read_to_string(&store).unwrap(), before);
 }
 
-/// 485 T56: the close-out cycle edits in the coordinator's tree as the spec agents do (a procedure's records, `plan-review.json`
-/// by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
+// 485 T56: the close-out cycle edits in the coordinator's tree as the spec agents do (a procedure's records, `plan-review.json`
+// by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
 #[test]
 fn the_close_out_cycles_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("close-out");

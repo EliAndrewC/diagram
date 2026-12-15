@@ -1,6 +1,6 @@
-//! The derived index against the full parse (feature 451 T443): a log grown, cut anywhere and grown again, rotated, truncated,
-//! rewritten in place at the same length, ending in a partial line; two hooks racing to write the index; an index unreadable, torn
-//! or of another form - each answered as the full read answers, the index rebuilt where it is not true of the log.
+// The derived index against the full parse (feature 451 T443): a log grown, cut anywhere and grown again, rotated, truncated,
+// rewritten in place at the same length, ending in a partial line; two hooks racing to write the index; an index unreadable, torn
+// or of another form - each answered as the full read answers, the index rebuilt where it is not true of the log.
 
 use std::fs::{File, OpenOptions};
 use std::io::Write as _;
@@ -12,7 +12,7 @@ use super::super::tests::{edged, odd_paths, parse_all, row};
 use super::super::CHUNK;
 use super::{decode, encode, index_path, load, matching, olds, store, Tie, STALE, WINDOW};
 
-/// A scratch events directory, its log at `<dir>/f.jsonl` holding `text`.
+// A scratch events directory, its log at `<dir>/f.jsonl` holding `text`.
 fn world(tag: &str, text: &str) -> (crate::tempdir::TempDir, PathBuf) {
     let d = crate::tempdir::TempDir::new(&format!("guard-reversal-index-{tag}"));
     let log = d.path().join("f.jsonl");
@@ -20,12 +20,12 @@ fn world(tag: &str, text: &str) -> (crate::tempdir::TempDir, PathBuf) {
     (d, log)
 }
 
-/// The tripwire's answer for `path` through the index, as the hook asks it.
+// The tripwire's answer for `path` through the index, as the hook asks it.
 fn ask(log: &Path, path: &Value) -> Vec<Value> {
     olds(&File::open(log).unwrap(), log, path, CHUNK)
 }
 
-/// The bytes the index at the log's index path covers, where it is true of the log; None where it is missing or not.
+// The bytes the index at the log's index path covers, where it is true of the log; None where it is missing or not.
 fn covered(log: &Path) -> Option<u64> {
     load(&index_path(log).unwrap(), &File::open(log).unwrap()).map(|k| k.0)
 }
@@ -39,7 +39,7 @@ fn append(log: &Path, text: &str) {
         .unwrap();
 }
 
-/// A log of many paths' Edits and other lines, `n` rounds of them.
+// A log of many paths' Edits and other lines, `n` rounds of them.
 fn busy(n: usize) -> String {
     let mut t = String::new();
     for i in 0..n {
@@ -280,8 +280,8 @@ fn an_index_unreadable_torn_or_of_another_form_is_rebuilt() {
     assert_eq!(left, ["f.idx"]);
 }
 
-/// Ten tears of a true index `good`: not an index, empty, not UTF-8, cut short, a row appended, another version, a wrong row count,
-/// a header short a number, a last row with no newline, and a byte inserted inside a row.
+// Ten tears of a true index `good`: not an index, empty, not UTF-8, cut short, a row appended, another version, a wrong row count,
+// a header short a number, a last row with no newline, and a byte inserted inside a row.
 fn torn(good: &[u8]) -> Vec<Vec<u8>> {
     let good = good.to_vec();
     let nl = good.iter().position(|&b| b == b'\n').unwrap();
@@ -311,7 +311,7 @@ fn torn(good: &[u8]) -> Vec<Vec<u8>> {
     ]
 }
 
-/// `replacen` for bytes: the first `from` in `self` replaced by `to`.
+// `replacen` for bytes: the first `from` in `self` replaced by `to`.
 trait Replacen {
     fn replacen(&self, from: &[u8], to: &[u8]) -> Vec<u8>;
 }
@@ -427,9 +427,9 @@ fn a_parsed_line_that_is_no_pre_tool_use_edit_makes_no_row() {
     assert!(rows.is_empty());
 }
 
-/// A hook killed between the temporary write and its rename leaves its temporary file, which the next write of an index in that
-/// directory sweeps once it is older than [`super::SWEEP_AGE`] (451 T459); a younger one may be a running writer's, and is kept, as is
-/// any file of another form, and nothing is swept by a hook that only reads.
+// A hook killed between the temporary write and its rename leaves its temporary file, which the next write of an index in that
+// directory sweeps once it is older than [`super::SWEEP_AGE`] (451 T459); a younger one may be a running writer's, and is kept, as is
+// any file of another form, and nothing is swept by a hook that only reads.
 #[test]
 fn a_killed_hook_s_temporary_file_is_swept_at_the_next_write_once_it_is_old() {
     let p = json!("/c/docs/guidance/maps/usage.md");

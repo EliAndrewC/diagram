@@ -1,15 +1,15 @@
-//! THE FIX-UP'S CHECKS IN THE ORDER THAT FAILS FASTEST (468 T230): lane-217's fix-up (r261, 2026-12-05) ran `make crate-checks` 11.7
-//! min - coverage green - then failed on rustfmt alone and ran it again; across the day's 11 fix-ups the reruns came from rustfmt,
-//! clippy or a new test, never from coverage. So the real Makefile's recipe runs `make lint-fix`'s step (clippy's machine fixes, the
-//! format, the strict lint) first, then the tests, then coverage, stopping at the first red. Run here with a stub gate script.
+// THE FIX-UP'S CHECKS IN THE ORDER THAT FAILS FASTEST (468 T230): lane-217's fix-up (r261, 2026-12-05) ran `make crate-checks` 11.7
+// min - coverage green - then failed on rustfmt alone and ran it again; across the day's 11 fix-ups the reruns came from rustfmt,
+// clippy or a new test, never from coverage. So the real Makefile's recipe runs `make lint-fix`'s step (clippy's machine fixes, the
+// format, the strict lint) first, then the tests, then coverage, stopping at the first red. Run here with a stub gate script.
 
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::write_executable;
 
-/// `make crate-checks CRATE="rust/a rust/b"` in a repository holding the real Makefile and a gate stub red on any call holding
-/// `red` (none where empty); the exit and the gate's calls in order.
+// `make crate-checks CRATE="rust/a rust/b"` in a repository holding the real Makefile and a gate stub red on any call holding
+// `red` (none where empty); the exit and the gate's calls in order.
 fn checks(root: &Path, red: &str) -> (Option<i32>, Vec<String>) {
     let seen = root.join(format!("seen-{}", red.replace(' ', "_")));
     write_executable(

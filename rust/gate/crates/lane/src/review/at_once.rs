@@ -1,15 +1,15 @@
-//! THE COORDINATOR'S FILING ONTO `staging` AT ONCE (477 T542). `make task-add` in the coordinator's tree left its box and plan stub
-//! uncommitted, for a later `make file-staged`, which commits a plan.md only where its sole change is the new boxes' sections
-//! (`land`'s `file_staged/sections.rs`). Beside any other plan.md change the box reached `staging` and the stub stayed behind; the
-//! box's builder, briefed off `staging`, wrote its section in a tree holding no stub, and the stub came after it, beside it - about 4
-//! hand merges on 2026-12-14 (T511, T61, T527 and an archive stub), each `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
-//!
-//! So at `hand-in-base` `staged` a filing kept in the coordinator's tree (`task_add::coordinator::at_staged`) commits what it wrote,
-//! and only that, on the tree's HEAD - its box, its stub and its archive step's moves, laid onto HEAD's text by the tier review
-//! carry's [`super::own::commit`] (477 T132, 484 T62), so another writer's uncommitted edit of the same files stays in the tree - and
-//! files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed): the box and its stub
-//! reach `staging` together, before any builder is briefed on it, and the builder's section takes the stub's place (`land`'s
-//! `hand_in/plan/stubs.rs`). A commit its lines cannot lay, or a filing the door refuses, is said with the command that does it.
+// THE COORDINATOR'S FILING ONTO `staging` AT ONCE (477 T542). `make task-add` in the coordinator's tree left its box and plan stub
+// uncommitted, for a later `make file-staged`, which commits a plan.md only where its sole change is the new boxes' sections
+// (`land`'s `file_staged/sections.rs`). Beside any other plan.md change the box reached `staging` and the stub stayed behind; the
+// box's builder, briefed off `staging`, wrote its section in a tree holding no stub, and the stub came after it, beside it - about 4
+// hand merges on 2026-12-14 (T511, T61, T527 and an archive stub), each `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
+//
+// So at `hand-in-base` `staged` a filing kept in the coordinator's tree (`task_add::coordinator::at_staged`) commits what it wrote,
+// and only that, on the tree's HEAD - its box, its stub and its archive step's moves, laid onto HEAD's text by the tier review
+// carry's [`super::own::commit`] (477 T132, 484 T62), so another writer's uncommitted edit of the same files stays in the tree - and
+// files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed): the box and its stub
+// reach `staging` together, before any builder is briefed on it, and the builder's section takes the stub's place (`land`'s
+// `hand_in/plan/stubs.rs`). A commit its lines cannot lay, or a filing the door refuses, is said with the command that does it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -20,8 +20,8 @@ use l7r_gate_task::task_add::wrote::Wrote;
 
 use super::own;
 
-/// `l7r-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then at `staged` in the
-/// coordinator's tree its commit and filing ([`filed`]).
+// `l7r-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then at `staged` in the
+// coordinator's tree its commit and filing ([`filed`]).
 #[must_use]
 pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let title = std::env::var("TASK_TITLE").unwrap_or_default();
@@ -32,8 +32,8 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     filed(&root, (said, wrote), staged, &gate)
 }
 
-/// A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
-/// where it was kept and `staged` (the coordinator's tree at `staged`); else the reply as it stands.
+// A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
+// where it was kept and `staged` (the coordinator's tree at `staged`); else the reply as it stands.
 pub(crate) fn filed(
     root: &Path,
     (mut said, wrote): (Reply, Wrote),

@@ -1,10 +1,10 @@
-//! The open tasks' roll-over (477 T330) over scratch feature directories. `GUARD_EDIT_OK`: 477 T330 the roll-over's own tests.
+// The open tasks' roll-over (477 T330) over scratch feature directories. `GUARD_EDIT_OK`: 477 T330 the roll-over's own tests.
 
 use super::*;
 use crate::speckit::archive::MD_BOUND;
 use crate::tempdir::TempDir;
 
-/// Task `n`'s block of about `bytes`: its box, a long title and its indented lines.
+// Task `n`'s block of about `bytes`: its box, a long title and its indented lines.
 fn task(n: usize, bytes: usize) -> String {
     format!(
         "- [ ] T{n:02} a finding {}\n      research: rendering\n",
@@ -12,7 +12,7 @@ fn task(n: usize, bytes: usize) -> String {
     )
 }
 
-/// A tasks.md of `count` tasks of `bytes` each under its head, a phase heading between, the GM's box last.
+// A tasks.md of `count` tasks of `bytes` each under its head, a phase heading between, the GM's box last.
 fn tasks(count: usize, bytes: usize) -> String {
     let mut t = String::from("# Tasks - feature 999\n\n## Occasions\n\n- none\n\n## Tasks\n\n");
     for n in 1..=count {
@@ -88,8 +88,8 @@ fn a_tasks_md_past_the_bar_moves_its_oldest_tasks_whole_keeps_the_gm_box_and_rea
     assert!(!is_part("specs/999-scratch/plan/01-t1.md"));
 }
 
-/// 477 T330: a task line inside a code fence is no task block's start, and `make task-add`'s room split moves tasks where the box it
-/// adds would carry tasks.md past the bar, though tasks.md stands within it now.
+// 477 T330: a task line inside a code fence is no task block's start, and `make task-add`'s room split moves tasks where the box it
+// adds would carry tasks.md past the bar, though tasks.md stands within it now.
 #[test]
 fn a_fenced_task_line_is_no_cut_and_a_box_to_come_makes_room() {
     let fence = "```\n- [ ] T77 quoted in a fence\n```\n";

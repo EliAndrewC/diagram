@@ -1,5 +1,5 @@
-//! 468 T165: a batch review's edge findings carried as tasks when the reply is recorded; a prose one stays fix-in-place, held back by
-//! the trial's guard (review f239: the filed-to-closed ratio read 0.92 before the trial, past the GM's 0.7 bar).
+// 468 T165: a batch review's edge findings carried as tasks when the reply is recorded; a prose one stays fix-in-place, held back by
+// the trial's guard (review f239: the filed-to-closed ratio read 0.92 before the trial, past the GM's 0.7 bar).
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -11,8 +11,8 @@ use serde_json::json;
 
 use super::{hand_in, run};
 
-/// The world: hand-ins `a` (468 T01) and `b` (470 T02) on the pool's log, `c` handed in with no `done` line, and batches lane-1 to
-/// lane-4 each holding all three.
+// The world: hand-ins `a` (468 T01) and `b` (470 T02) on the pool's log, `c` handed in with no `done` line, and batches lane-1 to
+// lane-4 each holding all three.
 struct World {
     dir: TempDir,
     a: String,
@@ -59,8 +59,8 @@ impl World {
         self.root().join(".git")
     }
 
-    /// The reply `text` written as `name`, recorded for batch `id` with a filer that keeps each ask (a title with `refused` in it
-    /// refused): what the record said, its code, and the filings asked.
+    // The reply `text` written as `name`, recorded for batch `id` with a filer that keeps each ask (a title with `refused` in it
+    // refused): what the record said, its code, and the filings asked.
     fn record(&self, id: &str, name: &str, text: &str) -> (String, i32, Vec<(String, String)>) {
         let asked = RefCell::new(Vec::new());
         let file = |_: &Path, f: &str, t: &str, _: &[String]| {
@@ -83,10 +83,10 @@ impl World {
     }
 }
 
-/// 468 T165 (the GM, 2026-12-05, his fifty-fourth message and follow-up; a trial): a batch review's `edge` finding is CARRIED as a
-/// task tied to its commit when the reply is recorded - filed under its change's feature (468's and 470's into 477, 477 T02) and
-/// deferred to that task - so it holds nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
-/// batch's red, fix-in-place.
+// 468 T165 (the GM, 2026-12-05, his fifty-fourth message and follow-up; a trial): a batch review's `edge` finding is CARRIED as a
+// task tied to its commit when the reply is recorded - filed under its change's feature (468's and 470's into 477, 477 T02) and
+// deferred to that task - so it holds nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
+// batch's red, fix-in-place.
 #[test]
 fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_the_batch() {
     let w = World::new("lane-review-carry");
@@ -122,8 +122,8 @@ fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_
     );
 }
 
-/// An edge finding alone: green at once, no fix-up owed; one on a change no `done` line names is filed under the lane's home
-/// feature; a filing refused leaves its finding red, said with its `make task-add`.
+// An edge finding alone: green at once, no fix-up owed; one on a change no `done` line names is filed under the lane's home
+// feature; a filing refused leaves its finding red, said with its `make task-add`.
 #[test]
 fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     let w = World::new("lane-review-carry-edge");
@@ -175,8 +175,8 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     );
 }
 
-/// 477 T344: a finding carried from a hand-in's commit is filed with that commit's tasks as its FOLLOW parents, so a `make pool-run
-/// FOLLOW=1` list takes it as the listed task's follow-up; a finding on a commit of no task names none.
+// 477 T344: a finding carried from a hand-in's commit is filed with that commit's tasks as its FOLLOW parents, so a `make pool-run
+// FOLLOW=1` list takes it as the listed task's follow-up; a finding on a commit of no task names none.
 #[test]
 fn a_carried_finding_names_its_commit_s_tasks_as_its_parents() {
     let w = World::new("lane-review-parents");

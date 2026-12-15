@@ -1,4 +1,4 @@
-//! The Python command line's own readers on words written here (lane-74's fix-up r118: the walk's tests reached none of these).
+// The Python command line's own readers on words written here (lane-74's fix-up r118: the walk's tests reached none of these).
 
 use super::{stdin_dash, tee_files};
 

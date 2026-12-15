@@ -3,8 +3,8 @@ use l7r_shared::builder_pool::{Tree, COORDINATOR};
 use l7r_shared::tempdir::TempDir;
 use std::path::{Path, PathBuf};
 
-/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one (`gitdir:` naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..`).
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one (`gitdir:` naming
+// `common/worktrees/<id>`, whose `commondir` is `../..`).
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -13,14 +13,14 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-/// `layout <words>` asked at `here`: (stdout, stderr, code).
+// `layout <words>` asked at `here`: (stdout, stderr, code).
 fn ask(words: &[&str], here: &Path) -> (String, String, i32) {
     let args: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
     let r = cli(&args, here);
     (r.stdout, r.stderr, r.code)
 }
 
-/// The answer to `layout <words>` at `here`: one path and a newline, exit 0, nothing on stderr.
+// The answer to `layout <words>` at `here`: one path and a newline, exit 0, nothing on stderr.
 fn path(words: &[&str], here: &Path) -> PathBuf {
     let (out, err, code) = ask(words, here);
     let at = here.display().to_string();
@@ -35,7 +35,7 @@ fn word(words: &[&str], here: &Path) -> String {
     path(words, here).display().to_string()
 }
 
-/// Today's shape: the clone `<mirror>/.clones/diagram-backlog` holds the common directory; a builder's tree stands beside it.
+// Today's shape: the clone `<mirror>/.clones/diagram-backlog` holds the common directory; a builder's tree stands beside it.
 #[test]
 fn every_name_in_today_s_clone_shape() {
     let dir = TempDir::new("gate-layout-clone");
@@ -65,7 +65,7 @@ fn every_name_in_today_s_clone_shape() {
     }
 }
 
-/// The new layout: `/diagram/.git` the common directory, every tree under `.worktrees/`; the registry's coordinator entry decides.
+// The new layout: `/diagram/.git` the common directory, every tree under `.worktrees/`; the registry's coordinator entry decides.
 #[test]
 fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present() {
     let dir = TempDir::new("gate-layout-new");
@@ -105,8 +105,8 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
     }
 }
 
-/// A name it does not know, a missing or extra word, or a role that is no single path part: exit 2 with the usage; a path in no
-/// tree: exit 1 with nothing on its output.
+// A name it does not know, a missing or extra word, or a role that is no single path part: exit 2 with the usage; a path in no
+// tree: exit 1 with nothing on its output.
 #[test]
 fn it_refuses_what_it_does_not_know_and_answers_nothing_outside_a_tree() {
     let dir = TempDir::new("gate-layout-refusals");
@@ -137,7 +137,7 @@ fn it_refuses_what_it_does_not_know_and_answers_nothing_outside_a_tree() {
     assert_eq!(ask(&["bogus"], &nowhere).2, 2);
 }
 
-/// The binary's door: `layout` reaches this command.
+// The binary's door: `layout` reaches this command.
 #[test]
 fn the_layout_arm_reaches_the_command() {
     let r = crate::cli(&["layout".to_owned()]);

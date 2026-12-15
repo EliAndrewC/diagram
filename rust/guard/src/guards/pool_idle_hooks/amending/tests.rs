@@ -1,5 +1,5 @@
-//! 477 T295: the session's `spec-cycle` or `spec-amend` dispatch on a feature whose spec-cycle still runs is refused at `PreToolUse`,
-//! naming it; a finished, stale, other-feature or other-type agent, a subagent's dispatch and the escape pass.
+// 477 T295: the session's `spec-cycle` or `spec-amend` dispatch on a feature whose spec-cycle still runs is refused at `PreToolUse`,
+// naming it; a finished, stale, other-feature or other-type agent, a subagent's dispatch and the escape pass.
 
 use std::fs::File;
 use std::path::Path;
@@ -36,10 +36,10 @@ fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply
     run(&mut event, &[GUARD])
 }
 
-/// RED FIRST (477 T295, 483 on 2026-12-09): a `SendMessage` resumed 483's spec-cycle (abb4c436946c34944), the harness dropping its
-/// meta's `finished` flag, and the session dispatched a second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef), which drafted
-/// beside it. The second dispatch, and a spec-amend on 483, are refused naming the running agent; the escape passes with its reason
-/// and is refused bare; another feature, another type, a subagent's own dispatch and a finished agent pass.
+// RED FIRST (477 T295, 483 on 2026-12-09): a `SendMessage` resumed 483's spec-cycle (abb4c436946c34944), the harness dropping its
+// meta's `finished` flag, and the session dispatched a second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef), which drafted
+// beside it. The second dispatch, and a spec-amend on 483, are refused naming the running agent; the escape passes with its reason
+// and is refused bare; another feature, another type, a subagent's own dispatch and a finished agent pass.
 #[test]
 fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
     crate::shared::log::quiet();
@@ -126,7 +126,7 @@ fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
     assert_eq!(dispatch(&transcript, "spec-cycle", second, &none).code, 0);
 }
 
-/// The feature is the prompt's first form of four, in order; a prompt naming none has none.
+// The feature is the prompt's first form of four, in order; a prompt naming none has none.
 #[test]
 fn the_feature_is_read_from_the_prompt_s_first_form() {
     assert_eq!(
@@ -149,7 +149,7 @@ fn the_feature_is_read_from_the_prompt_s_first_form() {
     assert_eq!(feature_of("features 483"), None);
 }
 
-/// The prompt is the first record's message, a string or a text block; an unreadable or malformed one has none.
+// The prompt is the first record's message, a string or a text block; an unreadable or malformed one has none.
 #[test]
 fn the_prompt_is_the_transcript_s_first_message() {
     let dir = TempDir::new("guard-pool-idle-amending-prompt");
@@ -169,8 +169,8 @@ fn the_prompt_is_the_transcript_s_first_message() {
     assert_eq!(prompt_of(&dir.join("absent.jsonl")), None);
 }
 
-/// Only a drafter of the feature, unfinished, its transcript moved within the window, runs: a stale transcript, a missing or
-/// malformed meta, another type, a finished one, another feature and a missing directory are none; several are named by id.
+// Only a drafter of the feature, unfinished, its transcript moved within the window, runs: a stale transcript, a missing or
+// malformed meta, another type, a finished one, another feature and a missing directory are none; several are named by id.
 #[test]
 fn a_running_drafter_is_unfinished_recent_and_of_the_feature() {
     let dir = TempDir::new("guard-pool-idle-amending-running");
@@ -235,9 +235,9 @@ fn send(transcript: &Path, to: &str, message: &str) -> Reply {
     run(&mut event, &[GUARD])
 }
 
-/// RED FIRST (477 T332): a `SendMessage` resuming 483's finished drafter passed while another drafter of 483 ran, T295 reading only
-/// Agent dispatches. It is refused naming the running one; the escape passes with its reason and is refused bare; the resumed one
-/// alone, a non-drafter, an unknown or unreadable target, a target with no feature and a call with no tool input pass.
+// RED FIRST (477 T332): a `SendMessage` resuming 483's finished drafter passed while another drafter of 483 ran, T295 reading only
+// Agent dispatches. It is refused naming the running one; the escape passes with its reason and is refused bare; the resumed one
+// alone, a non-drafter, an unknown or unreadable target, a target with no feature and a call with no tool input pass.
 #[test]
 fn a_resume_of_a_drafter_beside_another_running_on_its_feature_is_refused() {
     crate::shared::log::quiet();

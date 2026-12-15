@@ -1,24 +1,24 @@
-//! `make tree-idle` over a small session transcript and two event logs (472 T16), each figure worked by hand below.
-//!
-//! The window 10:00Z to 11:00Z on 2026-12-01, the session `sess1`.
-//! - a111 on b1 (its brief's `TREE=`), 10:10 to 10:30; a555 on b1 again starts 11:30, past the window, and is skipped.
-//! - a222 on diagram-backlog-t269 (an older dispatch naming its clone), 09:50 to 10:20, clipped to the window's start.
-//! - a444 on b2 (`TREE=`), from 10:05 with no stop logged after its start (one at 10:00, before it): it ends at its last logged
-//!   event, a tool call `by` it at 10:40.
-//! - a666 on b2, 09:00 to 09:30, ends before the window and is skipped; a333 is no builder (its prompt names no tree).
-//! - The session: a prompt at 09:00, its turn ended at 10:45, a prompt at 10:50; another session's stop at 10:35 is not its.
-//! - Two `make land` runs 10:32-10:34 and 10:35-10:36, 60 s apart, are one landing run 10:32-10:36 (4 min); one before the window
-//!   and one past it are not counted.
-//!
-//! Busy: b1 20 of 60, b2 35, t269 20. Idle, each 10 s classed (a landing running, else the session stopped, else its turn):
-//! b1 10:00-10:10 turn 10; b1 10:30-11:00 landing 4, stopped 5, turn 21; b2 10:00-10:05 turn 5; b2 10:40-11:00 stopped 5,
-//! turn 15; t269 10:20-11:00 landing 4, stopped 5, turn 31. Totals: turn 82, landing 8, stopped 15, total 105.
-//!
-//! HELD with `--warm b1,b2` (each warm tree's idle 10 s by how many of all trees were busy): b1 10:00-10:05 one busy (t269),
-//! 10:05-10:10 two (b2, t269), 10:30-10:40 one (b2), 10:40-11:00 none; b2 10:00-10:05 one (t269), 10:40-11:00 none. So 0 busy:
-//! stopped 10, turn 30; 1 busy: turn 20; 2 busy: turn 5. A tree outside the warm ones (t269) busy beside 15, none 50. With every
-//! tree warm, t269 idle 10:20-10:30 too beside two busy (b1, b2), 10:30-10:40 beside one, 10:40-11:00 beside none: 0 busy stopped
-//! 15, turn 45; 1 busy: turn 30; 2 busy: turn 15.
+// `make tree-idle` over a small session transcript and two event logs (472 T16), each figure worked by hand below.
+//
+// The window 10:00Z to 11:00Z on 2026-12-01, the session `sess1`.
+// - a111 on b1 (its brief's `TREE=`), 10:10 to 10:30; a555 on b1 again starts 11:30, past the window, and is skipped.
+// - a222 on diagram-backlog-t269 (an older dispatch naming its clone), 09:50 to 10:20, clipped to the window's start.
+// - a444 on b2 (`TREE=`), from 10:05 with no stop logged after its start (one at 10:00, before it): it ends at its last logged
+//   event, a tool call `by` it at 10:40.
+// - a666 on b2, 09:00 to 09:30, ends before the window and is skipped; a333 is no builder (its prompt names no tree).
+// - The session: a prompt at 09:00, its turn ended at 10:45, a prompt at 10:50; another session's stop at 10:35 is not its.
+// - Two `make land` runs 10:32-10:34 and 10:35-10:36, 60 s apart, are one landing run 10:32-10:36 (4 min); one before the window
+//   and one past it are not counted.
+//
+// Busy: b1 20 of 60, b2 35, t269 20. Idle, each 10 s classed (a landing running, else the session stopped, else its turn):
+// b1 10:00-10:10 turn 10; b1 10:30-11:00 landing 4, stopped 5, turn 21; b2 10:00-10:05 turn 5; b2 10:40-11:00 stopped 5,
+// turn 15; t269 10:20-11:00 landing 4, stopped 5, turn 31. Totals: turn 82, landing 8, stopped 15, total 105.
+//
+// HELD with `--warm b1,b2` (each warm tree's idle 10 s by how many of all trees were busy): b1 10:00-10:05 one busy (t269),
+// 10:05-10:10 two (b2, t269), 10:30-10:40 one (b2), 10:40-11:00 none; b2 10:00-10:05 one (t269), 10:40-11:00 none. So 0 busy:
+// stopped 10, turn 30; 1 busy: turn 20; 2 busy: turn 5. A tree outside the warm ones (t269) busy beside 15, none 50. With every
+// tree warm, t269 idle 10:20-10:30 too beside two busy (b1, b2), 10:30-10:40 beside one, 10:40-11:00 beside none: 0 busy stopped
+// 15, turn 45; 1 busy: turn 30; 2 busy: turn 15.
 
 use super::cli;
 

@@ -1,8 +1,8 @@
-//! RED FIRST (468 T163): a lane repair the session cannot work is passed over by `offer` - held by `make pool-hold` (`r<n>`) or
-//! waiting on a round-arbiter tooling fix open on `origin/main` in its feature - so the queue, the pool-idle Stop and the memory
-//! line's yield (470 T28) no longer read it as owed. WHY: from ~04:10Z on 2026-12-05 r224 (463 T151), whose hand-in would be refused
-//! at its tick until 468 T156's fix for `ask:tier-463-T149-T153-T155-stuck` landed, was the pool-idle Stop's pick at every turn, and
-//! the reserve held for it refused every other tree. A `SCHED_OK` sets none aside past its own Stop (470 T151).
+// RED FIRST (468 T163): a lane repair the session cannot work is passed over by `offer` - held by `make pool-hold` (`r<n>`) or
+// waiting on a round-arbiter tooling fix open on `origin/main` in its feature - so the queue, the pool-idle Stop and the memory
+// line's yield (470 T28) no longer read it as owed. WHY: from ~04:10Z on 2026-12-05 r224 (463 T151), whose hand-in would be refused
+// at its tick until 468 T156's fix for `ask:tier-463-T149-T153-T155-stuck` landed, was the pool-idle Stop's pick at every turn, and
+// the reserve held for it refused every other tree. A `SCHED_OK` sets none aside past its own Stop (470 T151).
 // GUARD_EDIT_OK: feature 470 T151 - the repairs passed over as held or waiting on a tooling fix, a SCHED_OK remembering none
 
 use super::{git, ids, put, world};
@@ -112,8 +112,8 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);
 }
 
-/// 470 T158: a `SCHED_OK` naming a repair passes it over, the next pick named, kept by its id and state in `sched-pass.json` - a
-/// later Stop with no line names the next again - and writes no hold.
+// 470 T158: a `SCHED_OK` naming a repair passes it over, the next pick named, kept by its id and state in `sched-pass.json` - a
+// later Stop with no line names the next again - and writes no hold.
 #[test]
 fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
     let (_dir, clone, common) = super::coordinator_with_queue("sched-repair");
@@ -129,10 +129,10 @@ fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
     assert_eq!(pick(""), "461 T14 (repair r2), a FRESH builder");
 }
 
-/// 477 T352: the repair of the task that carries a tooling fix still open on `origin/main` - its landing ticked it on `develop` and
-/// wrote the done row there (`(landed with <feature> <task>)`), its pending entry forgotten as it pushed, and the lane ejected it -
-/// is not passed over waiting on that fix: it IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443
-/// as "waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)", and it was briefed by hand.
+// 477 T352: the repair of the task that carries a tooling fix still open on `origin/main` - its landing ticked it on `develop` and
+// wrote the done row there (`(landed with <feature> <task>)`), its pending entry forgotten as it pushed, and the lane ejected it -
+// is not passed over waiting on that fix: it IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443
+// as "waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)", and it was briefed by hand.
 // GUARD_EDIT_OK: feature 477 T352 - the repair of the task a done row on develop or staging names is offered; no guard weakened
 #[test]
 fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {

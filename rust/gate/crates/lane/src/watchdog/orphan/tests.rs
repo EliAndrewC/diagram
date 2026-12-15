@@ -1,5 +1,5 @@
-//! A held tree with no live builder (477 T487): said past the ceiling, once a hold, and only where no process stands in the tree and
-//! no running agent's brief names it.
+// A held tree with no live builder (477 T487): said past the ceiling, once a hold, and only where no process stands in the tree and
+// no running agent's brief names it.
 
 use std::path::{Path, PathBuf};
 
@@ -18,8 +18,8 @@ fn held(tree: &str, since: &str) -> Tree {
     }
 }
 
-/// r497's case: b4 held since 13:57Z by 477 T440, its builder gone - said at 14:40Z (past the ten minutes), not at 14:00Z, not
-/// while its builder lives, not again once said, and never for a free tree or a hold whose time does not parse.
+// r497's case: b4 held since 13:57Z by 477 T440, its builder gone - said at 14:40Z (past the ten minutes), not at 14:00Z, not
+// while its builder lives, not again once said, and never for a free tree or a hold whose time does not parse.
 #[test]
 fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
     let at = |s: &str| l7r_shared::iso::parse(s).unwrap();

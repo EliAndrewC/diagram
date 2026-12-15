@@ -1,5 +1,5 @@
-//! 461 T38 and T40 on a phase-1 hand-in's tree: every claim recorded on `origin/main`, another task's staged batch committed above it
-//! (the hand-in's base, the clone's HEAD), and the builder's work applied on that base uncommitted.
+// 461 T38 and T40 on a phase-1 hand-in's tree: every claim recorded on `origin/main`, another task's staged batch committed above it
+// (the hand-in's base, the clone's HEAD), and the builder's work applied on that base uncommitted.
 
 use std::path::Path;
 
@@ -19,8 +19,8 @@ fn edit(root: &Path, from: &str, to: &str) {
     put(root, LIB, &text.replace(from, to));
 }
 
-/// The tree: `Thing.m`'s code changed by another task's staged batch (its claim owed), `reach`'s by the work; the tree's root and the
-/// hand-in base.
+// The tree: `Thing.m`'s code changed by another task's staged batch (its claim owed), `reach`'s by the work; the tree's root and the
+// hand-in base.
 fn staged_below(tag: &str) -> (l7r_shared::tempdir::TempDir, String) {
     let root = fixture(tag);
     record_all(&root);
@@ -32,7 +32,7 @@ fn staged_below(tag: &str) -> (l7r_shared::tempdir::TempDir, String) {
     (root, base)
 }
 
-/// What `claims gate` refuses, given `top` (`--delta-base=...`, or nothing: a call that gives none).
+// What `claims gate` refuses, given `top` (`--delta-base=...`, or nothing: a call that gives none).
 fn refused(root: &Path, top: &[&str]) -> (Vec<String>, String) {
     let mut args = top.to_vec();
     args.push("gate");
@@ -45,8 +45,8 @@ fn refused(root: &Path, top: &[&str]) -> (Vec<String>, String) {
     (lines, out)
 }
 
-/// T40's red-first: a claim owed by other staged work is quiet at hand-in and said as the landing's, one the delta touches refused there,
-/// and the first refused at a landing - which gives no base, an empty one, or one that names no commit (bound 2).
+// T40's red-first: a claim owed by other staged work is quiet at hand-in and said as the landing's, one the delta touches refused there,
+// and the first refused at a landing - which gives no base, an empty one, or one that names no commit (bound 2).
 #[test]
 fn at_a_hand_in_only_the_claims_its_work_touches_are_refused_owed() {
     let (root, base) = staged_below("claims-hand-in-owed");
@@ -62,7 +62,7 @@ fn at_a_hand_in_only_the_claims_its_work_touches_are_refused_owed() {
     }
 }
 
-/// Bound 1: a claim owed at the base that the work touches again is the builder's - and so is one the work adds.
+// Bound 1: a claim owed at the base that the work touches again is the builder's - and so is one the work adds.
 #[test]
 fn a_claim_owed_at_the_base_and_touched_by_the_work_is_the_builder_s() {
     let (root, base) = staged_below("claims-hand-in-touched");
@@ -70,15 +70,15 @@ fn a_claim_owed_at_the_base_and_touched_by_the_work_is_the_builder_s() {
     edit(
         &root,
         "pub fn helper() -> u32 {",
-        "/// Research: helped - GUESS: one\npub fn helper() -> u32 {",
+        "// Research: helped - GUESS: one\npub fn helper() -> u32 {",
     );
     let (owed, out) = refused(&root, &[&format!("--delta-base={base}")]);
     let all = [METHOD, "rust/phases/src/lib.rs::helper#helped", REACH].map(str::to_owned);
     assert_eq!(owed, all, "{out}");
 }
 
-/// T38's red-first: from the base a hand-in names, another task's staged engine code is not the work's (the carry's target), and a form
-/// problem is the work's own file's, not the staged batch's.
+// T38's red-first: from the base a hand-in names, another task's staged engine code is not the work's (the carry's target), and a form
+// problem is the work's own file's, not the staged batch's.
 #[test]
 fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
     let root = fixture("claims-hand-in-delta");
@@ -111,9 +111,9 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
     assert_eq!(file(&work), ["b.rs"]);
 }
 
-/// A section's `fix: code` drift owed because the engine moved (451 T220): the landing's where the work leaves the engine as the base
-/// held it, the builder's where the work moved it; the engine is compared once for every such claim, and a claim owed for another
-/// reason is split without it.
+// A section's `fix: code` drift owed because the engine moved (451 T220): the landing's where the work leaves the engine as the base
+// held it, the builder's where the work moved it; the engine is compared once for every such claim, and a claim owed for another
+// reason is split without it.
 #[test]
 fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_moved_it() {
     use std::rc::Rc;
@@ -198,10 +198,10 @@ fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_mo
 
 const BOUND_ONE: &str = "rust/phases/src/lib.rs::reach#reach";
 
-/// What a case of bound 1 changes of the claim's row and its unit.
+// What a case of bound 1 changes of the claim's row and its unit.
 type Edit = fn(&mut crate::claims::index::Row, &mut Unit);
 
-/// The claim of [`a_claim_the_work_moves_in_any_one_thing_an_owed_reason_reads_is_the_builder_s`] as the base held it, `edit` applied.
+// The claim of [`a_claim_the_work_moves_in_any_one_thing_an_owed_reason_reads_is_the_builder_s`] as the base held it, `edit` applied.
 fn reach_row(edit: Edit) -> crate::claims::index::Row {
     use crate::claims::grammar::parse_claim;
 
@@ -232,9 +232,9 @@ fn reach_row(edit: Edit) -> crate::claims::index::Row {
     row
 }
 
-/// Bound 1, field by field (461 T40): a claim owed at the base is the landing's only where the work leaves it as the base held it in
-/// everything an owed reason reads - its code, its claim's text, its research, its unit's constant reads, its unit's other claims and
-/// its index row; the work moving any one of them makes it the builder's.
+// Bound 1, field by field (461 T40): a claim owed at the base is the landing's only where the work leaves it as the base held it in
+// everything an owed reason reads - its code, its claim's text, its research, its unit's constant reads, its unit's other claims and
+// its index row; the work moving any one of them makes it the builder's.
 #[test]
 fn a_claim_the_work_moves_in_any_one_thing_an_owed_reason_reads_is_the_builder_s() {
     use super::{split, Base};

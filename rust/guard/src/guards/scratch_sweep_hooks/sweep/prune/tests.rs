@@ -1,5 +1,5 @@
-//! The prune inside a live build directory on a fixture (451 T515): a cargo root whose build directories hold profiles at one and
-//! three levels down, every file's mtime and atime set by hand, and a stand-in `/proc`.
+// The prune inside a live build directory on a fixture (451 T515): a cargo root whose build directories hold profiles at one and
+// three levels down, every file's mtime and atime set by hand, and a stand-in `/proc`.
 
 use std::fs::{File, FileTimes};
 use std::os::unix::fs::PermissionsExt;
@@ -16,7 +16,7 @@ fn ago(h: u64) -> SystemTime {
     SystemTime::now() - Duration::from_secs(h * HOUR)
 }
 
-/// Write `path`, built `m` hours ago and last read `a` hours ago.
+// Write `path`, built `m` hours ago and last read `a` hours ago.
 fn put(path: &Path, m: u64, a: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, "x").unwrap();
@@ -29,7 +29,7 @@ fn put(path: &Path, m: u64, a: u64) {
         .unwrap();
 }
 
-/// Every directory under `root` set 200 hours old, older than any file: a directory's mtime moves only as its files do.
+// Every directory under `root` set 200 hours old, older than any file: a directory's mtime moves only as its files do.
 fn settle(root: &Path) {
     for (p, _, m) in crate::guards::scratch_sweep_hooks::sweep::entries(root) {
         if m.is_dir() {
@@ -48,7 +48,7 @@ fn world() -> (TempDir, Config) {
     (base, c)
 }
 
-/// A profile with `foo` built twice, the old one stale; returns the stale fingerprint.
+// A profile with `foo` built twice, the old one stale; returns the stale fingerprint.
 fn profile(p: &Path) -> PathBuf {
     put(&p.join(".fingerprint/foo-aaaa/lib-foo"), 100, 100);
     put(&p.join(".fingerprint/foo-bbbb/lib-foo"), 1, 1);
@@ -60,7 +60,7 @@ fn planned(c: &Config, held: &[PathBuf]) -> Vec<PathBuf> {
     found(c, held)
 }
 
-/// The plan as it stands, the directories' ages left as they are.
+// The plan as it stands, the directories' ages left as they are.
 fn found(c: &Config, held: &[PathBuf]) -> Vec<PathBuf> {
     let found = plan(c, held);
     assert!(found.iter().all(|(_, why)| *why == WHY));

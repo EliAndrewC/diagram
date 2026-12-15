@@ -1,5 +1,5 @@
-//! What a MODE BUDGET derivation must hold, and may not (feature 443 T05, T13; feature 444 T01, T07, FR-014, FR-015; ported by
-//! feature 449 T134 from `work_budget_bundle.py`, the refusals and their words unchanged). Each refusal's why stays beside it.
+// What a MODE BUDGET derivation must hold, and may not (feature 443 T05, T13; feature 444 T01, T07, FR-014, FR-015; ported by
+// feature 449 T134 from `work_budget_bundle.py`, the refusals and their words unchanged). Each refusal's why stays beside it.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -14,8 +14,8 @@ use super::{py_re, read, R};
 mod sheets;
 pub use sheets::{pool_sheets, sheet_budget, SheetBudget};
 
-/// What a MODE BUDGET derivation may not hold, each with why (443 plan D10): each would put today's code or its numbers in front
-/// of the judge.
+// What a MODE BUDGET derivation may not hold, each with why (443 plan D10): each would put today's code or its numbers in front
+// of the judge.
 static FORBIDDEN: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
     [
         (
@@ -33,7 +33,7 @@ static FORBIDDEN: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
     ]
 });
 
-/// A `## <title>` section to the next one.
+// A `## <title>` section to the next one.
 fn section(title: &str) -> Regex {
     py_re(&format!(r"(?ms)^## {title}\b(.*?)(?=^## |\Z)"))
 }
@@ -60,9 +60,9 @@ const STANDARD: [&str; 5] = [
 pub(super) const TEMPLATE: &str = ".specify/templates/derivation.md";
 
 const TOTAL_SIZES: [i64; 3] = [20, 40, 80];
-/// The sizes a derivation's totals may be given at: the standard three, or - for a stage whose form exists only over a BOUNDED n
-/// (rubric S6), stated in its Contract's Bounds as `a bounded n: households 10-20` - those of these within it, at least two (the
-/// round arbiter's ruling on ask:444-polder-sizes: a polder exists at 10-20 households alone, 0019).
+// The sizes a derivation's totals may be given at: the standard three, or - for a stage whose form exists only over a BOUNDED n
+// (rubric S6), stated in its Contract's Bounds as `a bounded n: households 10-20` - those of these within it, at least two (the
+// round arbiter's ruling on ask:444-polder-sizes: a polder exists at 10-20 households alone, 0019).
 const ANY_SIZES: [i64; 4] = [10, 20, 40, 80];
 
 static BOUNDED: LazyLock<Regex> =
@@ -75,7 +75,7 @@ static NUM: LazyLock<Regex> =
     LazyLock::new(|| py_re(r"^\s*(?:at most\s+|about\s+)?([\d,]+(?:\.\d+)?)\b"));
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| py_re(r"[\d,]+(?:\.\d+)?"));
 
-/// The rubric's reference, a few thousand basic operations a house (request.md; a GUESS).
+// The rubric's reference, a few thousand basic operations a house (request.md; a GUESS).
 const REFERENCE_PER_THING: f64 = 4000.0;
 static REASON: LazyLock<Regex> =
     LazyLock::new(|| py_re(r"(?mi)^-\s*reason above the reference:\s*\S"));
@@ -99,7 +99,7 @@ static ANSWER: LazyLock<Regex> = LazyLock::new(|| {
 });
 static ALSO: LazyLock<Regex> = LazyLock::new(|| py_re(r"(?s)\(Also:\s*(.*?)\)\s*$"));
 
-/// The captures of `re` at its first match in `text`, each group's text ("" for none).
+// The captures of `re` at its first match in `text`, each group's text ("" for none).
 fn search(re: &Regex, text: &str) -> Option<Vec<String>> {
     let c = re.captures(text).ok().flatten()?;
     Some(
@@ -109,7 +109,7 @@ fn search(re: &Regex, text: &str) -> Option<Vec<String>> {
     )
 }
 
-/// Every match's groups.
+// Every match's groups.
 fn finditer(re: &Regex, text: &str) -> Vec<Vec<String>> {
     re.captures_iter(text)
         .map_while(Result::ok)
@@ -121,22 +121,22 @@ fn finditer(re: &Regex, text: &str) -> Vec<Vec<String>> {
         .collect()
 }
 
-/// A section's body (its group 1), "" when it is absent.
+// A section's body (its group 1), "" when it is absent.
 fn body(re: &Regex, text: &str) -> String {
     search(re, text).map(|g| g[1].clone()).unwrap_or_default()
 }
 
-/// `int(text)` of a run of digits `\d` matched: an ASCII one, else none (a non-ASCII digit Python reads, the divergence T127 met).
+// `int(text)` of a run of digits `\d` matched: an ASCII one, else none (a non-ASCII digit Python reads, the divergence T127 met).
 fn int(text: &str) -> Option<i64> {
     text.parse().ok()
 }
 
-/// `str.lower()`.
+// `str.lower()`.
 fn lower(text: &str) -> String {
     text.to_lowercase()
 }
 
-/// The household sizes this derivation's totals are owed at: its bounded n's, else the standard three.
+// The household sizes this derivation's totals are owed at: its bounded n's, else the standard three.
 #[must_use]
 pub fn sizes(text: &str) -> Vec<i64> {
     let Some(g) = search(&BOUNDED, text) else {
@@ -158,7 +158,7 @@ pub fn sizes(text: &str) -> Vec<i64> {
     }
 }
 
-/// A table line's cells, as `ln.strip().strip("|").split("|")` with each cell stripped.
+// A table line's cells, as `ln.strip().strip("|").split("|")` with each cell stripped.
 fn cells(line: &str) -> Vec<String> {
     strip(line)
         .trim_matches('|')
@@ -167,7 +167,7 @@ fn cells(line: &str) -> Vec<String> {
         .collect()
 }
 
-/// The count section's table lines.
+// The count section's table lines.
 fn table_lines(text: &str) -> Vec<String> {
     let count = body(&COUNT, text);
     splitlines(&count)
@@ -177,9 +177,9 @@ fn table_lines(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Each count row's figure at each size: `N at S` pairs where the value cell gives them, else its one leading number at every
-/// size; a row whose value is neither has no figure (and is refused by `total_problems`). Rows in first-seen order, a repeated
-/// factor's later figures in its first place, as a Python dict keeps them.
+// Each count row's figure at each size: `N at S` pairs where the value cell gives them, else its one leading number at every
+// size; a row whose value is neither has no figure (and is refused by `total_problems`). Rows in first-seen order, a repeated
+// factor's later figures in its first place, as a Python dict keeps them.
 fn row_values(text: &str) -> Vec<(String, BTreeMap<i64, String>)> {
     let mut out: Vec<(String, BTreeMap<i64, String>)> = Vec::new();
     let count = body(&COUNT, text);
@@ -221,8 +221,8 @@ fn row_values(text: &str) -> Vec<(String, BTreeMap<i64, String>)> {
     out
 }
 
-/// An arithmetic expression's value: numbers, `+ - * /` and brackets, as `ast.parse` and `_arith` read it - anything else (a
-/// `**`, a `//`, a unary plus, two numbers side by side, a number Python refuses such as `007`) is the failure they raised.
+// An arithmetic expression's value: numbers, `+ - * /` and brackets, as `ast.parse` and `_arith` read it - anything else (a
+// `**`, a `//`, a unary plus, two numbers side by side, a number Python refuses such as `007`) is the failure they raised.
 fn arith(expr: &str) -> R<f64> {
     let toks: Vec<char> = expr.chars().filter(|c| !super::is_py_space(*c)).collect();
     let spaced: Vec<char> = expr.chars().collect();
@@ -339,7 +339,7 @@ impl Arith {
         }
     }
 
-    /// An atom followed by `(` is a call, which `_arith` refuses.
+    // An atom followed by `(` is a call, which `_arith` refuses.
     fn after_atom(&self) -> R<()> {
         if self.peek() == Some('(') {
             return self.bad();
@@ -348,7 +348,7 @@ impl Arith {
     }
 }
 
-/// `round(x)`, ties to even, as its exact integer's digits; the failure Python raised for an infinity or a NaN.
+// `round(x)`, ties to even, as its exact integer's digits; the failure Python raised for an infinity or a NaN.
 fn rounded(x: f64) -> R<f64> {
     if x.is_finite() {
         Ok(x.round_ties_even())
@@ -359,7 +359,7 @@ fn rounded(x: f64) -> R<f64> {
     }
 }
 
-/// An integral float's exact digits with thousands commas (`f"{n:,}"` of the int).
+// An integral float's exact digits with thousands commas (`f"{n:,}"` of the int).
 fn int_commas(x: f64) -> String {
     let digits = format!("{:.0}", x.abs());
     let grouped = commas_of(&digits);
@@ -370,7 +370,7 @@ fn int_commas(x: f64) -> String {
     }
 }
 
-/// A string of digits grouped by thousands.
+// A string of digits grouped by thousands.
 pub(super) fn commas_of(digits: &str) -> String {
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
@@ -382,7 +382,7 @@ pub(super) fn commas_of(digits: &str) -> String {
     out
 }
 
-/// `f"{x:,.0f}"` of a finite figure.
+// `f"{x:,.0f}"` of a finite figure.
 pub(super) fn fixed0(x: f64) -> String {
     let s = format!("{x:.0}");
     match s.strip_prefix('-') {
@@ -391,9 +391,9 @@ pub(super) fn fixed0(x: f64) -> String {
     }
 }
 
-/// The `## Totals` section's lines - `- at <size>: <expression> = <value>`, one per size - each evaluated EXACTLY, to the
-/// integer (feature 444 T07: a sum written wrong refused before any dispatch), and each holding every count row's figure at that
-/// size (a total leaving out a term refused); a row with no figure at a size is refused too, so nothing escapes the expression.
+// The `## Totals` section's lines - `- at <size>: <expression> = <value>`, one per size - each evaluated EXACTLY, to the
+// integer (feature 444 T07: a sum written wrong refused before any dispatch), and each holding every count row's figure at that
+// size (a total leaving out a term refused); a row with no figure at a size is refused too, so nothing escapes the expression.
 fn total_problems(text: &str) -> R<Vec<String>> {
     let sz = sizes(text);
     let Some(sec) = search(&TOTALS, text) else {
@@ -463,12 +463,12 @@ fn total_problems(text: &str) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// THE REFERENCE ASKS A REASON (feature 444 FR-014, rubric S8; the GM 2026-10-28: "I thought the idea was to REDUCE the number of
-/// operations. Why would we be targeting something HIGHER?"): a derivation whose total at 40 over its items at 40 passes the
-/// reference's 4,000 a thing names why, `- reason above the reference: <why>`, and the bound that stops its search early or why none
-/// can, `- pruning: <why>` (rubric S9: the GM 2026-10-29, "Why do we think it should take 8,730-11,277 operations to place a single
-/// notice board?!" - "the stage is one thing" had passed as the reason); under it, nothing is asked. The agent judges the words.
-/// It refuses nothing a reason answers - the band is a GUESS worked for the homesteads.
+// THE REFERENCE ASKS A REASON (feature 444 FR-014, rubric S8; the GM 2026-10-28: "I thought the idea was to REDUCE the number of
+// operations. Why would we be targeting something HIGHER?"): a derivation whose total at 40 over its items at 40 passes the
+// reference's 4,000 a thing names why, `- reason above the reference: <why>`, and the bound that stops its search early or why none
+// can, `- pruning: <why>` (rubric S9: the GM 2026-10-29, "Why do we think it should take 8,730-11,277 operations to place a single
+// notice board?!" - "the stage is one thing" had passed as the reason); under it, nothing is asked. The agent judges the words.
+// It refuses nothing a reason answers - the band is a GUESS worked for the homesteads.
 fn reference_problems(text: &str) -> Vec<String> {
     let rows = row_values(text);
     let items = rows
@@ -514,12 +514,12 @@ fn reference_problems(text: &str) -> Vec<String> {
     out
 }
 
-/// Whether the derivation says a grid or spatial index is used.
+// Whether the derivation says a grid or spatial index is used.
 fn index_used(text: &str) -> bool {
     search(&ALTERNATIVES, text).is_some_and(|alts| USED.is_match(&alts[1]).unwrap_or(false))
 }
 
-/// The count table's factors, lowered, the header and its rule left out.
+// The count table's factors, lowered, the header and its rule left out.
 fn factors(text: &str) -> Vec<String> {
     table_lines(text)
         .iter()
@@ -528,10 +528,10 @@ fn factors(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// EVERY INDEX ITS OWN ROW (the round arbiter's tooling fix on ask:444-T02-water-round-6: T07's check held once a derivation, so
-/// one cells row passed while each index a rewrite added went unchecked - field round 5, `pond_bank` round 3): a derivation that uses a
-/// grid or spatial index lists each in `## Indexes` - its cell size in ft and its densest case from a smallest SIDE in ft, never an
-/// area - and counts each in a row of its own, the row's factor naming the index and its cells; and every px figure carries its ft.
+// EVERY INDEX ITS OWN ROW (the round arbiter's tooling fix on ask:444-T02-water-round-6: T07's check held once a derivation, so
+// one cells row passed while each index a rewrite added went unchecked - field round 5, `pond_bank` round 3): a derivation that uses a
+// grid or spatial index lists each in `## Indexes` - its cell size in ft and its densest case from a smallest SIDE in ft, never an
+// area - and counts each in a row of its own, the row's factor naming the index and its cells; and every px figure carries its ft.
 fn index_problems(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let entries: Vec<(String, String)> = search(&INDEXES, text)
@@ -577,8 +577,8 @@ fn index_problems(text: &str) -> Vec<String> {
     out
 }
 
-/// A derivation that uses a grid or spatial index counts the cells it examines (the rubric: an index cell examined is a basic
-/// operation; feature 444 T07).
+// A derivation that uses a grid or spatial index counts the cells it examines (the rubric: an index cell examined is a basic
+// operation; feature 444 T07).
 fn cells_problems(text: &str) -> Vec<String> {
     if index_used(text) && !factors(text).iter().any(|r| r.contains("cell")) {
         return vec!["`## The count, factor by factor`: a row counting the index cells examined - the derivation says a grid or spatial index is used".to_owned()];
@@ -586,12 +586,12 @@ fn cells_problems(text: &str) -> Vec<String> {
     vec![]
 }
 
-/// Each field of the derivation template a derivation lacks (`TEMPLATE`): the count's table with every column filled and a
-/// scope of its three, and a line for each standard cheaper algorithm saying whether it is used and why.
-///
-/// # Errors
-///
-/// Where a total's expression raised (`total_problems`).
+// Each field of the derivation template a derivation lacks (`TEMPLATE`): the count's table with every column filled and a
+// scope of its three, and a line for each standard cheaper algorithm saying whether it is used and why.
+//
+// # Errors
+//
+// Where a total's expression raised (`total_problems`).
 pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
     // A MODE A STAGE SIZES THE POOL SHEETS (feature 449 T201): its `Sizes:` line opts in; with none, every check below is the hamlet's
     let (pool, mut out) = match sheets::sizing(text) {
@@ -674,7 +674,7 @@ pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// Why a derivation may not go to MODE BUDGET: each forbidden thing it holds, with its first match.
+// Why a derivation may not go to MODE BUDGET: each forbidden thing it holds, with its first match.
 pub(super) fn refusals(text: &str) -> Vec<String> {
     FORBIDDEN
         .iter()
@@ -686,7 +686,7 @@ pub(super) fn refusals(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// A recorded verdict's findings: its headline, then each `;`-separated item of its `(Also: ...)` note.
+// A recorded verdict's findings: its headline, then each `;`-separated item of its `(Also: ...)` note.
 fn findings_of(text: &str) -> Vec<String> {
     let lines: Vec<&str> = splitlines(text)
         .into_iter()
@@ -707,14 +707,14 @@ fn findings_of(text: &str) -> Vec<String> {
     out
 }
 
-/// A verdict file's number: the digits after its last `-` (`<stage>.verdict-<N>.txt`), none where it holds no digit.
+// A verdict file's number: the digits after its last `-` (`<stage>.verdict-<N>.txt`), none where it holds no digit.
 fn verdict_number(name: &str) -> Option<usize> {
     let tail = name.rsplit_once('-').map_or(name, |(_, t)| t);
     let digits: String = tail.chars().filter(char::is_ascii_digit).collect();
     digits.parse().ok()
 }
 
-/// The verdict files recorded beside a derivation (`<stage>.verdict-*.txt`), in the directory's own order.
+// The verdict files recorded beside a derivation (`<stage>.verdict-*.txt`), in the directory's own order.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "glob's pattern is case-sensitive, as the Python's was"
@@ -731,13 +731,13 @@ pub(super) fn verdict_files(dir: &Path, stage: &str) -> Vec<std::path::PathBuf> 
         .collect()
 }
 
-/// EVERY EARLIER FINDING ANSWERED (the round arbiter's tooling fix on ask:444-T02-field-round-8: a finding left open under one
-/// verdict's "Also" came back as the next verdict's headline): each finding of each earlier verdict recorded beside the derivation
-/// (`<stage>.verdict-<N>.txt`) has a line in `## Earlier findings`, `- verdict-<N>, finding <K>: fixed - ...` or `disputed - ...`.
-///
-/// # Errors
-///
-/// A verdict file whose name holds no number, or one that does not read: where the Python raised.
+// EVERY EARLIER FINDING ANSWERED (the round arbiter's tooling fix on ask:444-T02-field-round-8: a finding left open under one
+// verdict's "Also" came back as the next verdict's headline): each finding of each earlier verdict recorded beside the derivation
+// (`<stage>.verdict-<N>.txt`) has a line in `## Earlier findings`, `- verdict-<N>, finding <K>: fixed - ...` or `disputed - ...`.
+//
+// # Errors
+//
+// A verdict file whose name holds no number, or one that does not read: where the Python raised.
 pub(super) fn answer_problems(src: &Path, text: &str) -> R<Vec<String>> {
     let name = src.file_name().and_then(|n| n.to_str()).unwrap_or_default();
     let stage = name.strip_suffix(".derivation.md").unwrap_or(name);

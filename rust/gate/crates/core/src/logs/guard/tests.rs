@@ -10,7 +10,7 @@ fn args(a: &[&str]) -> Vec<OsString> {
     a.iter().map(OsString::from).collect()
 }
 
-/// The one entry `dir` holds, parsed, and its raw text.
+// The one entry `dir` holds, parsed, and its raw text.
 fn only(dir: &std::path::Path) -> (Value, String) {
     let files: Vec<_> = std::fs::read_dir(dir)
         .unwrap()

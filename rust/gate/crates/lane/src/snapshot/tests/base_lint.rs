@@ -1,12 +1,12 @@
-//! 464 T150, RED FIRST: a lint red the base already carries charges no change. 464 T153 made lint-changed's own red REPORTED
-//! (`reported.rs`), but a snapshot red on a TEST still placed every red Phase line of the attempt, its lint lines among them, and
-//! bisected with lint-changed red on every prefix: r65 (464 T104, check-235, 2026-11-30 05:12Z) was ejected on rust/guard's lint
-//! debt. Here change A touches `crate_a`, whose lint is red on the base already; change B breaks `crate_b`'s test. Only B is ejected,
-//! both where the record places the reds and where the tier bisects.
+// 464 T150, RED FIRST: a lint red the base already carries charges no change. 464 T153 made lint-changed's own red REPORTED
+// (`reported.rs`), but a snapshot red on a TEST still placed every red Phase line of the attempt, its lint lines among them, and
+// bisected with lint-changed red on every prefix: r65 (464 T104, check-235, 2026-11-30 05:12Z) was ejected on rust/guard's lint
+// debt. Here change A touches `crate_a`, whose lint is red on the base already; change B breaks `crate_b`'s test. Only B is ejected,
+// both where the record places the reds and where the tier bisects.
 
 use super::*;
 
-/// The base holds `crate_a`'s lint debt and both crates.
+// The base holds `crate_a`'s lint debt and both crates.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     for f in ["crate_a/debt.rs", "crate_b/lib.rs"] {
@@ -18,7 +18,7 @@ fn world(tag: &str) -> World {
     w
 }
 
-/// A red Phase line of `step` over `crate_dir`, appended to the clone's event log.
+// A red Phase line of `step` over `crate_dir`, appended to the clone's event log.
 fn phase(w: &World, tree: &Path, step_name: &str, crate_dir: &str) {
     let at = l7r_shared::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
     let dir = w.common.join("l7r-events");
@@ -30,8 +30,8 @@ fn phase(w: &World, tree: &Path, step_name: &str, crate_dir: &str) {
     std::fs::write(file, format!("{text}{line}\n")).unwrap();
 }
 
-/// lint-changed red wherever the tree changes `crate_a` (its base debt), rust-changed red wherever it holds `crate_b/broken.rs`;
-/// with `record`, each red writes its Phase line.
+// lint-changed red wherever the tree changes `crate_a` (its base debt), rust-changed red wherever it holds `crate_b/broken.rs`;
+// with `record`, each red writes its Phase line.
 fn make(w: &World, record: bool, tree: &Path, target: &str, attempt: &Path) -> i32 {
     let text = std::fs::read_to_string(attempt).unwrap_or_default();
     std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();

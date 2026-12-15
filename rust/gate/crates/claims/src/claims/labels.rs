@@ -1,6 +1,6 @@
-//! A claim's label against its own words, flagged at `make claims-owed` (`scripts/record/claims_labels.py`, ported by feature 449 T82;
-//! feature 405 T120, plan D91): a GUESS that says the code departs from a page, a bare GUESS naming the page that speaks, a `GUESS <page>`
-//! whose page states no such figure. A flag, never a refusal.
+// A claim's label against its own words, flagged at `make claims-owed` (`scripts/record/claims_labels.py`, ported by feature 449 T82;
+// feature 405 T120, plan D91): a GUESS that says the code departs from a page, a bare GUESS naming the page that speaks, a `GUESS <page>`
+// whose page states no such figure. A flag, never a refusal.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
@@ -12,24 +12,24 @@ use super::grammar::Claim;
 use super::index::Cur;
 use crate::record::units::re;
 
-/// An account saying the code departs from a page.
+// An account saying the code departs from a page.
 static DEPARTS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(?:stricter|looser|wider|narrower|tighter|closer|farther) than (?:the page|its page|0\d{3}\b)|\bshort of (?:the page|its page|0\d{3}\b)|\bdepart(?:s|ing|ure)? from\b|\bstricter than\b",
     )
 });
-/// A question named in an account.
+// A question named in an account.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])0\d{3}\b"));
-/// An account that says the named page is silent on this, or the figure is ours.
+// An account that says the named page is silent on this, or the figure is ours.
 static SILENT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\bsilent\b|\bno page\b|\bdoes not (?:say|size|give|state|name)\b|\bis ours\b|\bour own\b|\bunsized\b",
     )
 });
-/// A figure in feet, as an account writes it.
+// A figure in feet, as an account writes it.
 static FEET: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:ft|feet|foot)\b"));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&DEPARTS, &NAMED, &SILENT, &FEET];
 
 fn states(text: &str, fig: &str) -> bool {
@@ -46,7 +46,7 @@ fn found(pat: &Regex, text: &str) -> bool {
     pat.is_match(text).unwrap_or(false)
 }
 
-/// The label faults of one claim, each with its fix.
+// The label faults of one claim, each with its fix.
 pub fn flag(
     key: &str,
     claim: &Claim,
@@ -101,7 +101,7 @@ pub fn flag(
     out
 }
 
-/// Every label fault among the claims of `keys`.
+// Every label fault among the claims of `keys`.
 pub fn flags(cur: &Cur, keys: &[String], qdir: &Path) -> Vec<String> {
     let mut pages = HashMap::new();
     let mut seen = HashSet::new();

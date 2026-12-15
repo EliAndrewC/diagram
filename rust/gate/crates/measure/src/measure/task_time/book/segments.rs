@@ -1,5 +1,5 @@
-//! An actor's SEGMENTS (the booking's doc, `book.rs`): its lines in time order cut into its turns, its runs and its waits, each
-//! keyed to the task it is booked to. Moved out of `book.rs` whole when 472 T29 took that file past the 1,000-line bar.
+// An actor's SEGMENTS (the booking's doc, `book.rs`): its lines in time order cut into its turns, its runs and its waits, each
+// keyed to the task it is booked to. Moved out of `book.rs` whole when 472 T29 took that file past the 1,000-line bar.
 
 use std::collections::HashSet;
 
@@ -7,7 +7,7 @@ use super::super::super::events::{is, or_s, t_of, Event, Raised, IDLE_CAP_S};
 use super::{fallback, gm_own, is_wait, key_of, program, tool_cat, Cand, Ix, Seg, What, STOPPED};
 
 impl Ix<'_> {
-    /// An actor's segments from its lines in time order (the module's doc).
+    // An actor's segments from its lines in time order (the module's doc).
     pub(super) fn segments(
         &self,
         who: &str,

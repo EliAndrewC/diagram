@@ -1,5 +1,5 @@
-//! 461 T110: a hand-in ends its tasks' start marks in its own tree (`l7r_shared::speckit::marks::end_in`), split from `tests.rs` for
-//! file-scale.
+// 461 T110: a hand-in ends its tasks' start marks in its own tree (`l7r_shared::speckit::marks::end_in`), split from `tests.rs` for
+// file-scale.
 
 use std::path::{Path, PathBuf};
 
@@ -9,9 +9,9 @@ use super::done;
 use crate::builder_tree;
 use crate::builder_tree::tests::{common_of, env, layout_world, words};
 
-/// 461 T110: a hand-in ends its tasks' starts IN ITS TREE - their marks there removed, so the hold (`speckit::holding_with`) no
-/// longer holds the lane on them - while another tree's mark of the same task, another task's and another feature's stay, and the
-/// start log keeps every row (no `unstart` row: the landing's "was it started" and the time breakdown read it).
+// 461 T110: a hand-in ends its tasks' starts IN ITS TREE - their marks there removed, so the hold (`speckit::holding_with`) no
+// longer holds the lane on them - while another tree's mark of the same task, another task's and another feature's stay, and the
+// start log keeps every row (no `unstart` row: the landing's "was it started" and the time breakdown read it).
 #[test]
 fn a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else() {
     use l7r_shared::speckit::{holding_with, marks};

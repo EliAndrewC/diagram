@@ -1,12 +1,12 @@
-//! Base64, the protocol's encoding of a screenshot (feature 449 T146): decoded here rather than by a crate, since nothing else in the
-//! workspace needs one.
+// Base64, the protocol's encoding of a screenshot (feature 449 T146): decoded here rather than by a crate, since nothing else in the
+// workspace needs one.
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// The bytes `text` encodes (padding and whitespace ignored).
-///
-/// # Errors
-/// A character outside the alphabet.
+// The bytes `text` encodes (padding and whitespace ignored).
+//
+// # Errors
+// A character outside the alphabet.
 pub fn decode(text: &str) -> Result<Vec<u8>, String> {
     let mut out = Vec::with_capacity(text.len() / 4 * 3);
     let mut acc: u32 = 0;

@@ -1,6 +1,6 @@
-//! The promotion's heartbeat (477 T104): a correctness tier that takes no snapshot while `staging` stands ahead of `develop`, and a
-//! repair no builder holds, each past its bound, wake `make lane-wait` with one line - run on a scratch repository and the wait's own
-//! clock, as the heartbeat's own tests run (`wake/tests/heartbeat.rs`).
+// The promotion's heartbeat (477 T104): a correctness tier that takes no snapshot while `staging` stands ahead of `develop`, and a
+// repair no builder holds, each past its bound, wake `make lane-wait` with one line - run on a scratch repository and the wait's own
+// clock, as the heartbeat's own tests run (`wake/tests/heartbeat.rs`).
 
 use std::cell::Cell;
 use std::path::Path;
@@ -17,13 +17,13 @@ use super::{
 use crate::log;
 use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
 
-/// A line of the lane's log at `utc`.
+// A line of the lane's log at `utc`.
 fn at(common: &Path, utc: &str, event: &str, fields: &Value) {
     log::append(common, utc, event, fields).unwrap();
 }
 
-/// A repository whose `develop` is its first commit and whose `staging` holds one hand-in more: the scratch dir, the common
-/// directory, `develop`'s tip, the hand-in's sha and its commit time.
+// A repository whose `develop` is its first commit and whose `staging` holds one hand-in more: the scratch dir, the common
+// directory, `develop`'s tip, the hand-in's sha and its commit time.
 fn tiers(name: &str) -> (TempDir, std::path::PathBuf, String, String, f64) {
     let t = TempDir::new(name);
     git(t.path(), &["init", "-q"]);
@@ -43,10 +43,10 @@ fn tiers(name: &str) -> (TempDir, std::path::PathBuf, String, String, f64) {
     (t, common, develop, hand_in, ct)
 }
 
-/// RED FIRST (477 T104): the freeze of 2026-12-07 - the tier's last snapshot check-1636, its runner restarted in place, a take of
-/// main's repair r326 owed, `staging` ahead of `develop` - with `origin/main` absent, so the heartbeat says nothing: the wait wakes
-/// with one line naming the oldest wait and why, written `owed`; a re-armed wait is quiet for the rest of that ceiling and says it
-/// again at the next.
+// RED FIRST (477 T104): the freeze of 2026-12-07 - the tier's last snapshot check-1636, its runner restarted in place, a take of
+// main's repair r326 owed, `staging` ahead of `develop` - with `origin/main` absent, so the heartbeat says nothing: the wait wakes
+// with one line naming the oldest wait and why, written `owed`; a re-armed wait is quiet for the rest of that ceiling and says it
+// again at the next.
 #[test]
 fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ceiling() {
     let (_t, common, develop, hand_in, ct) = tiers("lane-wake-frozen");
@@ -144,9 +144,9 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
     assert!((355..=360).contains(&polls), "{polls}");
 }
 
-/// RED FIRST (477 T104, the coordinator's addition: r329 sat unbriefable): an open repair no builder holds, filed past its bound,
-/// wakes the wait with one line naming it and why it is passed over; said once a repair, so a re-armed wait waits for what comes
-/// next, and the repairs are asked once a poll at most each `ASK_S`.
+// RED FIRST (477 T104, the coordinator's addition: r329 sat unbriefable): an open repair no builder holds, filed past its bound,
+// wakes the wait with one line naming it and why it is passed over; said once a repair, so a re-armed wait waits for what comes
+// next, and the repairs are asked once a poll at most each `ASK_S`.
 #[test]
 fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-unheld");
@@ -228,7 +228,7 @@ fn change(sha: &str, at: f64) -> Change {
     }
 }
 
-/// Each reason the tier stands, read from its own lines and its runner; and the quiet cases.
+// Each reason the tier stands, read from its own lines and its runner; and the quiet cases.
 #[test]
 fn the_freeze_names_why_the_tier_stands() {
     let dev = "d".repeat(40);
@@ -281,7 +281,7 @@ fn the_freeze_names_why_the_tier_stands() {
     assert!(frozen(&[said], &dev, &c, true, 4000.0, 1800.0).is_none());
 }
 
-/// A repair filed within its bound, one whose filing time does not read, one with no entry and one already said are not said.
+// A repair filed within its bound, one whose filing time does not read, one with no entry and one already said are not said.
 #[test]
 fn an_unheld_repair_is_said_past_its_bound_and_once() {
     let entries = [
@@ -304,7 +304,7 @@ fn an_unheld_repair_is_said_past_its_bound_and_once() {
     assert!(unheld(&entries, &open[1..4], &lane, 3600.0, 1800.0).is_none());
 }
 
-/// The production readers on a clone with no tiers' branches and no repairs: nothing ahead, nothing unheld.
+// The production readers on a clone with no tiers' branches and no repairs: nothing ahead, nothing unheld.
 #[test]
 fn the_readers_on_a_bare_clone_find_nothing() {
     let t = TempDir::new("lane-wake-promotion-bare");
@@ -338,9 +338,9 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     assert_eq!(ids, ["r9"], "{found:?}");
 }
 
-/// RED FIRST (477 T486): a ceiling said is not said again because `develop` moved under it by a filing - at 14:04Z to 14:35Z on
-/// 2026-12-13 the 30-minute ceiling of one freeze (`since` 1797168885) was written four times, once each develop's spec-only
-/// filings moved its tip (`l7r-lane/lane.jsonl`'s `frozen` lines).
+// RED FIRST (477 T486): a ceiling said is not said again because `develop` moved under it by a filing - at 14:04Z to 14:35Z on
+// 2026-12-13 the 30-minute ceiling of one freeze (`since` 1797168885) was written four times, once each develop's spec-only
+// filings moved its tip (`l7r-lane/lane.jsonl`'s `frozen` lines).
 #[test]
 fn a_ceiling_said_is_not_said_again_when_develop_moves_by_a_filing() {
     let c = [change(&"a".repeat(40), 0.0)];

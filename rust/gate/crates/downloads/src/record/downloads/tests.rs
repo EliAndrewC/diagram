@@ -1,4 +1,4 @@
-//! The list's parsing, ingest, sync, add and the push check, on scratch repositories.
+// The list's parsing, ingest, sync, add and the push check, on scratch repositories.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -10,7 +10,7 @@ use super::parse::{by_id, entries, parse, render, strip, words, Block, Entry, Ma
 use super::parts;
 use super::{add, cli_at, option, options, sorted, today, Ctx, CANON, STATE};
 
-/// The list's first part, where a test lays its list.
+// The list's first part, where a test lays its list.
 const PART: &str = "research/to-download/part-001.md";
 use crate::checks::scratch;
 
@@ -56,7 +56,7 @@ fn head(root: &Path) -> String {
         .to_owned()
 }
 
-/// The archive step of a run that never reaches it, or says nothing where it does.
+// The archive step of a run that never reaches it, or says nothing where it does.
 fn no_inbox(_: &Path, _: &[String]) -> crate::Reply {
     crate::Reply {
         stdout: String::new(),

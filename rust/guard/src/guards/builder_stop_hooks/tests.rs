@@ -1,4 +1,4 @@
-//! `builder-stop-hooks` (feature 451 T84): a builder of a started task stops only ready to land, each exit pinned.
+// `builder-stop-hooks` (feature 451 T84): a builder of a started task stops only ready to land, each exit pinned.
 
 use std::path::{Path, PathBuf};
 
@@ -10,10 +10,10 @@ use crate::protocol::{run, Answer, Event};
 use crate::shared::session::Session;
 use crate::shared::tempdir::TempDir;
 
-/// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry, the
-/// coordinator's entry first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's
-/// (`b1`). Feature 451's T84 is started (in the common directory's `task-starts.jsonl`) and open, a defined agent stands in the
-/// coordinator's tree, and a builder `a1` of T84 was dispatched by the session.
+// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry, the
+// coordinator's entry first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's
+// (`b1`). Feature 451's T84 is started (in the common directory's `task-starts.jsonl`) and open, a defined agent stands in the
+// coordinator's tree, and a builder `a1` of T84 was dispatched by the session.
 struct World {
     _dir: TempDir,
     tree: PathBuf,
@@ -28,8 +28,8 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     put(&gd.join("commondir"), "../..\n");
@@ -109,8 +109,8 @@ impl World {
 
 const NOT_DECIDED: &str = "451-x T84: its plan section carries no current CLEAR verdict - run `make decide F=451 T=T84` and dispatch the MODE 4 review it prints yourself, then fix what it finds\n";
 
-/// RED FIRST: the motivating case - a builder of a started task stopping with its section unreviewed is held, told the decide and the
-/// review to dispatch; once the gate says decided it stops.
+// RED FIRST: the motivating case - a builder of a started task stopping with its section unreviewed is held, told the decide and the
+// review to dispatch; once the gate says decided it stops.
 #[test]
 fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
     let w = World::new("held");
@@ -137,9 +137,9 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
     );
 }
 
-/// 464 T117: past review-tier `builder` a builder writes no plan section and runs no `make decide` (461 T171), so its stop is held for
-/// neither - the gate is not asked; T113's builder was held so and escaped with `STOP_OK`. With no record the tier is the default
-/// develop-to-main; a record that does not read is `builder`, the stricter reading.
+// 464 T117: past review-tier `builder` a builder writes no plan section and runs no `make decide` (461 T171), so its stop is held for
+// neither - the gate is not asked; T113's builder was held so and escaped with `STOP_OK`. With no record the tier is the default
+// develop-to-main; a record that does not read is `builder`, the stricter reading.
 #[test]
 fn past_the_builder_review_tier_no_section_is_owed() {
     let w = World::new("tier");
@@ -167,9 +167,9 @@ fn past_the_builder_review_tier_no_section_is_owed() {
     ));
 }
 
-/// RED FIRST (485 T04, plan D5): a task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the
-/// gate unasked - its close-out is the session's after the hand-in; a `replaces: nothing` procedure, a listed kind with no file and
-/// a file the reader refuses run the default, held as before.
+// RED FIRST (485 T04, plan D5): a task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the
+// gate unasked - its close-out is the session's after the hand-in; a `replaces: nothing` procedure, a listed kind with no file and
+// a file the reader refuses run the default, held as before.
 #[test]
 fn a_procedure_task_replacing_the_review_stops_unasked() {
     let w = World::new("procedure");
@@ -213,7 +213,7 @@ fn a_procedure_task_replacing_the_review_stops_unasked() {
     }
 }
 
-/// The stops that are no builder's of a started task pass before the gate is asked.
+// The stops that are no builder's of a started task pass before the gate is asked.
 #[test]
 fn every_other_stop_passes_unasked() {
     let w = World::new("others");
@@ -275,7 +275,7 @@ fn every_other_stop_passes_unasked() {
     );
 }
 
-/// The exits: `STOP_OK` with a reason, recorded, and without one held; past the context cap; a review in flight.
+// The exits: `STOP_OK` with a reason, recorded, and without one held; past the context cap; a review in flight.
 #[test]
 fn the_escape_the_cap_and_a_review_in_flight_pass() {
     let w = World::new("exits");
@@ -328,8 +328,8 @@ fn the_escape_the_cap_and_a_review_in_flight_pass() {
     ));
 }
 
-/// Through the hook: a held stop answers `decision: block` from the gate's own words (a stand-in gate script), and the main session's
-/// stop is not held.
+// Through the hook: a held stop answers `decision: block` from the gate's own words (a stand-in gate script), and the main session's
+// stop is not held.
 #[test]
 fn the_hook_blocks_the_stop_through_the_gate_script() {
     let w = World::new("hook");
@@ -379,8 +379,8 @@ fn the_hook_blocks_the_stop_through_the_gate_script() {
     assert!((super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None)).is_empty());
 }
 
-/// 449 T268 (found, fixed here): a bundle's builder is held on its first member - its description naming the members before its colon,
-/// or naming none and its prompt's first line naming them - where the old `<feature> T<n>` brief let it stop unheld.
+// 449 T268 (found, fixed here): a bundle's builder is held on its first member - its description naming the members before its colon,
+// or naming none and its prompt's first line naming them - where the old `<feature> T<n>` brief let it stop unheld.
 #[test]
 fn a_bundle_s_builder_is_held_on_its_first_member() {
     let w = World::new("bundle");
@@ -393,8 +393,8 @@ fn a_bundle_s_builder_is_held_on_its_first_member() {
     assert!(matches!(&said, Said::Held(..)), "{said:?}");
 }
 
-/// 451 T359: a builder whose task was started - twice - and then unstarted (`make task-unstart`) is no builder of a started task: its
-/// stop passes unasked, where the same stop was held while the start stood.
+// 451 T359: a builder whose task was started - twice - and then unstarted (`make task-unstart`) is no builder of a started task: its
+// stop passes unasked, where the same stop was held while the start stood.
 #[test]
 fn a_task_started_and_unstarted_holds_no_stop() {
     let w = World::new("unstarted");
@@ -412,8 +412,8 @@ fn a_task_started_and_unstarted_holds_no_stop() {
     assert_eq!(judge(&w.input("done"), &w.tree, None, &held), Said::Quiet);
 }
 
-/// 451 T504, RED FIRST: through the hook, the gate's `plan decided` rides an earlier fresh call's proof through the same launcher in
-/// this hook process, handed `L7R_GATE_FRESH`; with none it is asked as before.
+// 451 T504, RED FIRST: through the hook, the gate's `plan decided` rides an earlier fresh call's proof through the same launcher in
+// this hook process, handed `L7R_GATE_FRESH`; with none it is asked as before.
 #[test]
 fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     let w = World::new("fresh");
@@ -440,7 +440,7 @@ fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     );
 }
 
-/// A background Bash launch's result as the harness writes it into the builder's transcript, its output file named.
+// A background Bash launch's result as the harness writes it into the builder's transcript, its output file named.
 fn launched(id: &str, out: &Path, moved: bool) -> String {
     let said = if moved {
         format!("Command was moved to the background (ID: {id}) after running for 180s. Output is being written to: {}. You will be notified when it completes.", out.display())
@@ -452,8 +452,8 @@ fn launched(id: &str, out: &Path, moved: bool) -> String {
     format!("{call}\n{back}\n")
 }
 
-/// 464 T83, RED FIRST: through the hook, on the real `/proc`, a builder whose plan section is decided but whose own background shell
-/// still writes its output file is held and told the foreground wait; once that shell has ended it stops.
+// 464 T83, RED FIRST: through the hook, on the real `/proc`, a builder whose plan section is decided but whose own background shell
+// still writes its output file is held and told the foreground wait; once that shell has ended it stops.
 #[test]
 fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     let w = World::new("background");
@@ -483,7 +483,7 @@ fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     assert!(decide().is_empty());
 }
 
-/// A test's child, killed and waited however the test ends (451 T363).
+// A test's child, killed and waited however the test ends (451 T363).
 struct Reaped(std::process::Child);
 
 impl Drop for Reaped {
@@ -493,7 +493,7 @@ impl Drop for Reaped {
     }
 }
 
-/// A stand-in `/proc` under `root`: each (pid, parent, state, the file its fd 1 and 2 name).
+// A stand-in `/proc` under `root`: each (pid, parent, state, the file its fd 1 and 2 name).
 fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
     for (pid, ppid, state, out) in rows {
         let dir = root.join(pid.to_string());
@@ -511,9 +511,9 @@ fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
     }
 }
 
-/// 464 T83: on a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch
-/// nothing writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without
-/// one is held, the context cap passes, and the background token escapes nothing but the background rule.
+// 464 T83: on a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch
+// nothing writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without
+// one is held, the context cap passes, and the background token escapes nothing but the background rule.
 #[test]
 fn the_background_rule_reads_its_launches_waits_and_exits() {
     let w = World::new("bg-table");
@@ -585,8 +585,8 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
     ));
 }
 
-/// 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the
-/// escape's refusal without a reason names its own token.
+// 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the
+// escape's refusal without a reason names its own token.
 #[test]
 fn the_hook_records_the_background_rule() {
     let w = World::new("bg-hook");
@@ -614,9 +614,9 @@ fn the_hook_records_the_background_rule() {
     }
 }
 
-/// 463 T015 (FR-008): the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`, whose `.git` is a FILE
-/// naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read through the layout
-/// resolver; a builder standing in its own tree beside it is held on the coordinator's.
+// 463 T015 (FR-008): the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`, whose `.git` is a FILE
+// naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read through the layout
+// resolver; a builder standing in its own tree beside it is held on the coordinator's.
 #[test]
 fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
     let w = World::new("layout");

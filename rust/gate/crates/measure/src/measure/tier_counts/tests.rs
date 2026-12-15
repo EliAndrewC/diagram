@@ -22,8 +22,8 @@ const B: &str = "bbbb";
 const C: &str = "cccc";
 const H: &str = "hhhh";
 
-/// A day: origin until 02:00, staged after; one origin hand-in (C) landed by lane-1; two staged hand-ins (A landed through develop
-/// and main, B moved to develop, not yet on main); a held change H whose hold ended two batches and was landed later.
+// A day: origin until 02:00, staged after; one origin hand-in (C) landed by lane-1; two staged hand-ins (A landed through develop
+// and main, B moved to develop, not yet on main); a held change H whose hold ended two batches and was landed later.
 fn day() -> Logs {
     let lane = jl(&[
         json!({"utc":"2026-11-29T00:30:00Z","event":"batch","batch":"lane-1","changes":[C]}),
@@ -96,7 +96,7 @@ fn day() -> Logs {
     }
 }
 
-/// A cross-blocking figure: its free-tree and refused-handout seconds, the larger counted once a second.
+// A cross-blocking figure: its free-tree and refused-handout seconds, the larger counted once a second.
 fn cross(idle: f64, refused: f64, n_refused: usize) -> Cross {
     Cross {
         idle,
@@ -192,8 +192,8 @@ fn the_origin_counts_read_its_own_hand_ins_and_returned_conflicts() {
     );
 }
 
-/// Origin hand-ins landed outside a batch's green push (464 T13): D by a `landed` line after a push that exited 2; E superseded by
-/// E2 (a later hand-in of its task), which reached main by hand; F reached main and was ejected; G superseded by an open G2.
+// Origin hand-ins landed outside a batch's green push (464 T13): D by a `landed` line after a push that exited 2; E superseded by
+// E2 (a later hand-in of its task), which reached main by hand; F reached main and was ejected; G superseded by an open G2.
 fn off_the_lane() -> Logs {
     let lane = jl(&[
         json!({"utc":"2026-11-29T00:20:00Z","event":"batch","batch":"lane-2","changes":["dddddddd"]}),
@@ -280,7 +280,7 @@ fn each_column_is_headed_by_its_trees_held_and_its_median_load() {
     assert_eq!(one.2, Some(5.0));
 }
 
-/// Every line of `want` is in `text`: a missing one names itself and the report.
+// Every line of `want` is in `text`: a missing one names itself and the report.
 fn has(text: &str, want: &[&str]) {
     let missing: Vec<&&str> = want.iter().filter(|w| !text.contains(**w)).collect();
     assert_eq!(missing, Vec::<&&str>::new(), "{text}");
@@ -419,7 +419,7 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     assert!(r.stdout.contains(why), "{}", r.stdout);
 }
 
-/// `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
+// `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
 fn git_at(dir: &std::path::Path, when: &str, args: &[&str]) -> String {
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -564,10 +564,10 @@ fn the_handouts_main_merge_refusals_are_counted_as_episodes_from_the_first_refus
     );
 }
 
-/// 477 T297: a column reads the lane's log about once, not once a hand-in. Over 2026-12-02T12Z to 12-09T12Z its 939 staged hand-ins
-/// each read the 19,930-line log again and again - the correctness tier's `moved` line and the snapshots holding it, the batch and its
-/// push, the `landed` lines - 42 s of the report's 90 s once the tie was mended. Here 100 hand-ins each moved, batched and pushed: the
-/// same figures, read in at most four lines' reads a lane line.
+// 477 T297: a column reads the lane's log about once, not once a hand-in. Over 2026-12-02T12Z to 12-09T12Z its 939 staged hand-ins
+// each read the 19,930-line log again and again - the correctness tier's `moved` line and the snapshots holding it, the batch and its
+// push, the `landed` lines - 42 s of the report's 90 s once the tie was mended. Here 100 hand-ins each moved, batched and pushed: the
+// same figures, read in at most four lines' reads a lane line.
 #[test]
 fn a_column_reads_the_lane_about_once() {
     let when = |i: usize, s: u32| format!("2026-11-29T{:02}:{:02}:{s:02}Z", 2 + i / 60, i % 60);

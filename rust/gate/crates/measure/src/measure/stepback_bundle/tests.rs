@@ -1,4 +1,4 @@
-//! The bundle of a scratch clone's hour: its events, transcripts and guard log, and the command line.
+// The bundle of a scratch clone's hour: its events, transcripts and guard log, and the command line.
 
 use std::path::Path;
 use std::process::Command;
@@ -216,7 +216,7 @@ fn git(dir: &Path, args: &[&str]) {
         .success());
 }
 
-/// A clone with feature `9-x`'s events, a session's transcript and the guard log, under a scratch home.
+// A clone with feature `9-x`'s events, a session's transcript and the guard log, under a scratch home.
 fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
     let root = r.join("clone");
     std::fs::create_dir_all(&root).unwrap();

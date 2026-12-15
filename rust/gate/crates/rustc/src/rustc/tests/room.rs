@@ -1,5 +1,5 @@
-//! THE ROOM SLOT (feature 472 T11): a wide build slot past the count, taken only while the containers' shared memory cap, as the
-//! sampler's newest fresh row reads it, leaves a wide build's peak plus the margin; never on an unread, stale or own-only reading.
+// THE ROOM SLOT (feature 472 T11): a wide build slot past the count, taken only while the containers' shared memory cap, as the
+// sampler's newest fresh row reads it, leaves a wide build's peak plus the margin; never on an unread, stale or own-only reading.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ use crate::rustc::slot::{around, around_small, free_now, spare, take, Slots, SMA
 
 pub(super) const GIB: u64 = 1 << 30;
 
-/// A samples file under `dir` whose newest row reads `used` of a 10 GiB shared cap.
+// A samples file under `dir` whose newest row reads `used` of a 10 GiB shared cap.
 pub(super) fn samples(dir: &Path, used: u64) -> PathBuf {
     let path = dir.join("mem-samples.jsonl");
     let row = serde_json::json!({"shared": {"used": used, "max": 10 * GIB}});
@@ -23,7 +23,7 @@ pub(super) fn samples(dir: &Path, used: u64) -> PathBuf {
     path
 }
 
-/// `count` quick slots under `dir` with one room slot read from `samples`.
+// `count` quick slots under `dir` with one room slot read from `samples`.
 pub(super) fn roomy(dir: &Path, count: usize, samples: PathBuf) -> Slots {
     Slots {
         room: Some(Room { extra: 1, samples }),
@@ -31,7 +31,7 @@ pub(super) fn roomy(dir: &Path, count: usize, samples: PathBuf) -> Slots {
     }
 }
 
-/// The room slot's place past the count, a `Slots` whose ceiling ends a wait at once.
+// The room slot's place past the count, a `Slots` whose ceiling ends a wait at once.
 fn at_once(slots: Slots) -> Slots {
     Slots {
         ceiling: std::time::Duration::ZERO,
@@ -178,7 +178,7 @@ fn a_room_slot_s_hold_marks_itself_room() {
     assert_eq!(slots, ["wide", "room"]);
 }
 
-/// The marks' `slot` and `step` fields under `dir`, in order.
+// The marks' `slot` and `step` fields under `dir`, in order.
 pub(super) fn marked(dir: &Path) -> Vec<(String, String)> {
     std::fs::read_to_string(dir.join(FILE))
         .unwrap()

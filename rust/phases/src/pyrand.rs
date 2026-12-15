@@ -1,13 +1,13 @@
-//! Python's knob draw, reproduced (feature 444 T19, D7 amended 2026-10-31): `settlement/_knobs.py`'s `knob_rng(seed, knob)` -
-//! a SHA-256 of `"{seed}\0{knob}"`, its first 8 bytes big-endian seeding Python's `random.Random` (MT19937, `init_by_array`) - and
-//! `randrange(n)` on it, so a phase rolled in Rust draws the plan Python drew and every seed keeps its map (the GM's landing rule,
-//! "no regressed seed"). Public algorithms only: FIPS 180-4's SHA-256, Matsumoto and Nishimura's MT19937, `CPython`'s
-//! `_randbelow_with_getrandbits`; no crate dependency.
-//!
-//! Research:
-//!     the draws - NONE: a deterministic generator, the same draws as the Python knob rolls it stands in for (D7)
+// Python's knob draw, reproduced (feature 444 T19, D7 amended 2026-10-31): `settlement/_knobs.py`'s `knob_rng(seed, knob)` -
+// a SHA-256 of `"{seed}\0{knob}"`, its first 8 bytes big-endian seeding Python's `random.Random` (MT19937, `init_by_array`) - and
+// `randrange(n)` on it, so a phase rolled in Rust draws the plan Python drew and every seed keeps its map (the GM's landing rule,
+// "no regressed seed"). Public algorithms only: FIPS 180-4's SHA-256, Matsumoto and Nishimura's MT19937, `CPython`'s
+// `_randbelow_with_getrandbits`; no crate dependency.
+//
+// Research:
+//     the draws - NONE: a deterministic generator, the same draws as the Python knob rolls it stands in for (D7)
 
-/// SHA-256's round constants (FIPS 180-4, 4.2.2).
+// SHA-256's round constants (FIPS 180-4, 4.2.2).
 const K: [u32; 64] = [
     0x428a_2f98,
     0x7137_4491,
@@ -75,7 +75,7 @@ const K: [u32; 64] = [
     0xc671_78f2,
 ];
 
-/// The SHA-256 digest of `data` (FIPS 180-4, 6.2).
+// The SHA-256 digest of `data` (FIPS 180-4, 6.2).
 fn sha256(data: &[u8]) -> [u8; 32] {
     let mut h: [u32; 8] = [
         0x6a09_e667,
@@ -141,14 +141,14 @@ fn sha256(data: &[u8]) -> [u8; 32] {
     out
 }
 
-/// Python's `random.Random`: MT19937 seeded by `init_by_array` from an integer's 32-bit words, least significant first.
+// Python's `random.Random`: MT19937 seeded by `init_by_array` from an integer's 32-bit words, least significant first.
 pub struct PyRandom {
     mt: [u32; 624],
     index: usize,
 }
 
 impl PyRandom {
-    /// `random.Random(seed)` for a non-negative integer seed below 2^64.
+    // `random.Random(seed)` for a non-negative integer seed below 2^64.
     #[must_use]
     pub fn new(seed: u64) -> Self {
         let lo = u32::try_from(seed & 0xffff_ffff).unwrap_or(0);
@@ -156,7 +156,7 @@ impl PyRandom {
         Self::from_key(&if hi == 0 { vec![lo] } else { vec![lo, hi] })
     }
 
-    /// `init_by_array(key)` on a fresh generator.
+    // `init_by_array(key)` on a fresh generator.
     fn from_key(key: &[u32]) -> Self {
         let mut r = Self {
             mt: [0; 624],
@@ -221,7 +221,7 @@ impl PyRandom {
         y ^ (y >> 18)
     }
 
-    /// `randrange(n)` for `0 < n < 2^32`: `CPython`'s `_randbelow_with_getrandbits`, `getrandbits(k)` drawn until below `n`.
+    // `randrange(n)` for `0 < n < 2^32`: `CPython`'s `_randbelow_with_getrandbits`, `getrandbits(k)` drawn until below `n`.
     pub fn randbelow(&mut self, n: u32) -> u32 {
         let k = 32 - n.leading_zeros();
         loop {
@@ -232,7 +232,7 @@ impl PyRandom {
         }
     }
 
-    /// `random()`: `CPython`'s 53-bit float in [0, 1), two draws shifted 5 and 6.
+    // `random()`: `CPython`'s 53-bit float in [0, 1), two draws shifted 5 and 6.
     pub fn random(&mut self) -> f64 {
         let a = f64::from(self.genrand_u32() >> 5);
         let b = f64::from(self.genrand_u32() >> 6);
@@ -240,11 +240,11 @@ impl PyRandom {
     }
 }
 
-/// A knob's roll as `Knob.roll` draws it from its typing-filtered pool: `randrange(len)` when `weights` is empty, else the first
-/// form whose running weight passes `random()` times the pool's total (the last on float dust). Returns the form's index.
-///
-/// Research:
-///     knob rolls - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each knob's form rolled per hamlet, never chosen
+// A knob's roll as `Knob.roll` draws it from its typing-filtered pool: `randrange(len)` when `weights` is empty, else the first
+// form whose running weight passes `random()` times the pool's total (the last on float dust). Returns the form's index.
+//
+// Research:
+//     knob rolls - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each knob's form rolled per hamlet, never chosen
 #[must_use]
 pub fn roll(seed: i64, knob: &str, n: u32, weights: &[f64]) -> u32 {
     let mut rng = knob_rng(seed, knob);
@@ -262,7 +262,7 @@ pub fn roll(seed: i64, knob: &str, n: u32, weights: &[f64]) -> u32 {
     n - 1
 }
 
-/// `knob_rng(seed, knob)`: the stream of `knob` under the map's `seed`.
+// `knob_rng(seed, knob)`: the stream of `knob` under the map's `seed`.
 #[must_use]
 pub fn knob_rng(seed: i64, knob: &str) -> PyRandom {
     let digest = sha256(format!("{seed}\0{knob}").as_bytes());

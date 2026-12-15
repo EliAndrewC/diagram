@@ -1,13 +1,13 @@
-//! Each household's share of the homestead wood (feature 444 T30): reserved at its seat, a lattice of seats within the dooryard's
-//! reach taken behind the house first and spreading to the flanks, each seat kept where no part's keep-out, no other homestead's,
-//! no taken ground, no stream between it and its house and no other household's ground bars it, until the ground the kept seats'
-//! crowns cover - the canopy raster's cells no household holds - covers the floor; else the seat is refused. The lattice is
-//! anchored on the house, as `wood_share.py` anchors it (`WoodShares.share`, `crown_cells`).
-//!
-//! Research:
-//!     each household's floor reserved - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: crowns covering the floor on ground no other household holds, or the seat refused
-//!     seats behind the house - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html: the deep stands stood windward, northwest by default, the house's south left open (0028); the 0.7 is ours
-//!     a seat's ground its crown's cells - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: crowns covering the floor on ground no other household holds; the canopy raster's 2 ft cells, a cell held where its center lies within a crown (`wood_canopy`'s raster)
+// Each household's share of the homestead wood (feature 444 T30): reserved at its seat, a lattice of seats within the dooryard's
+// reach taken behind the house first and spreading to the flanks, each seat kept where no part's keep-out, no other homestead's,
+// no taken ground, no stream between it and its house and no other household's ground bars it, until the ground the kept seats'
+// crowns cover - the canopy raster's cells no household holds - covers the floor; else the seat is refused. The lattice is
+// anchored on the house, as `wood_share.py` anchors it (`WoodShares.share`, `crown_cells`).
+//
+// Research:
+//     each household's floor reserved - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: crowns covering the floor on ground no other household holds, or the seat refused
+//     seats behind the house - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html: the deep stands stood windward, northwest by default, the house's south left open (0028); the 0.7 is ours
+//     a seat's ground its crown's cells - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: crowns covering the floor on ground no other household holds; the canopy raster's 2 ft cells, a cell held where its center lies within a crown (`wood_canopy`'s raster)
 
 use super::Counts;
 use std::collections::{HashMap, HashSet};
@@ -17,17 +17,17 @@ use super::ground::Ground;
 use super::layout::Rect;
 use crate::field::fan::Pt;
 
-/// The homestead's wood: its floor (sq ft) and its reach from the house (ft).
-///
-/// Research:
-///     the homestead's wood - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: at least 6,000 sq ft within 90 ft of the house
+// The homestead's wood: its floor (sq ft) and its reach from the house (ft).
+//
+// Research:
+//     the homestead's wood - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: at least 6,000 sq ft within 90 ft of the house
 pub const WOOD: (f64, f64) = (6000.0, 90.0);
 
-/// The gap a corridor's line keeps off a reserved seat: the corridor's half-width, the crown's reach (or 0.45 of the clump and
-/// 4 ft) and the placer's margin.
-///
-/// Research:
-///     path refused over a household's reserved grove seats - research/questions/0081-village-lanes.drawing.html: a path goes round a grove, never across one (0036, 0072)
+// The gap a corridor's line keeps off a reserved seat: the corridor's half-width, the crown's reach (or 0.45 of the clump and
+// 4 ft) and the placer's margin.
+//
+// Research:
+//     path refused over a household's reserved grove seats - research/questions/0081-village-lanes.drawing.html: a path goes round a grove, never across one (0036, 0072)
 #[must_use]
 pub fn lane_gap(half: f64, bscale: f64) -> f64 {
     let (clump, lift) = (CLUMP_FT * bscale, 3.0 * bscale / 0.82);
@@ -35,56 +35,56 @@ pub fn lane_gap(half: f64, bscale: f64) -> f64 {
     half + (clump * 0.45 + 4.0).max(r.hypot(r + lift)) + MARGINS.0
 }
 
-/// The copse's clump, across (ft), and the lattice's pitch: the clump's radius times the square root of two, the widest square
-/// lattice whose crowns leave no point of a cell bare.
-///
-/// Research:
-///     copse clump size - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: 22 bscale units, an 11 ft radius against the 8.5 ft mean crown
+// The copse's clump, across (ft), and the lattice's pitch: the clump's radius times the square root of two, the widest square
+// lattice whose crowns leave no point of a cell bare.
+//
+// Research:
+//     copse clump size - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: 22 bscale units, an 11 ft radius against the 8.5 ft mean crown
 pub const CLUMP_FT: f64 = 22.0;
 
-/// The lattice's pitch (ft).
+// The lattice's pitch (ft).
 pub const PITCH_FT: f64 = 11.0 * std::f64::consts::SQRT_2;
 
-/// The canopy raster's cell (ft) and a reserved crown's radius (ft, the clump's half to a tenth, as the planted copse records it).
-///
-/// Research:
-///     the canopy raster - CONVENTION: `wood_canopy`'s raster, 2 bscale units a cell, the cells a crown covers counted as its ground
+// The canopy raster's cell (ft) and a reserved crown's radius (ft, the clump's half to a tenth, as the planted copse records it).
+//
+// Research:
+//     the canopy raster - CONVENTION: `wood_canopy`'s raster, 2 bscale units a cell, the cells a crown covers counted as its ground
 pub const CANOPY: (f64, f64) = (2.0, 11.0);
 
-/// Where the reservation is centered behind the house (a share of the reach), and how much dearer a foot aside is than a foot
-/// deeper.
-///
-/// Research:
-///     flanks after the back - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P1, 2026-10-25); a foot aside costs twice a foot deeper
+// Where the reservation is centered behind the house (a share of the reach), and how much dearer a foot aside is than a foot
+// deeper.
+//
+// Research:
+//     flanks after the back - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P1, 2026-10-25); a foot aside costs twice a foot deeper
 pub const FOCUS: (f64, f64) = (0.7, 2.0);
 
-/// The plots' sun the copse keeps off: south of each yard and bed, the morning lane east of it, the afternoon lane west (ft).
-///
-/// Research:
-///     plots' sun strips - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: a tree's 50 ft south of each yard and bed, 50 ft east of each down to 50 ft below it, and west and southwest at the map's afternoon lane
+// The plots' sun the copse keeps off: south of each yard and bed, the morning lane east of it, the afternoon lane west (ft).
+//
+// Research:
+//     plots' sun strips - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: a tree's 50 ft south of each yard and bed, 50 ft east of each down to 50 ft below it, and west and southwest at the map's afternoon lane
 pub const SUN_LANES_FT: (f64, f64, f64) = (50.0, 50.0, 50.0);
 
-/// How far a clump's center keeps off a well pocket's center (ft): the wellhead's drawn half-size, 1.05 clumps, a foot and the
-/// placer's margin.
-///
-/// Research:
-///     copse off the wellhead - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P1, 2026-10-25); its drawn half-size (12.376 ft, research/questions/0196-communal-wells-ido.drawing.html) plus 1.05 clumps
+// How far a clump's center keeps off a well pocket's center (ft): the wellhead's drawn half-size, 1.05 clumps, a foot and the
+// placer's margin.
+//
+// Research:
+//     copse off the wellhead - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P1, 2026-10-25); its drawn half-size (12.376 ft, research/questions/0196-communal-wells-ido.drawing.html) plus 1.05 clumps
 pub const WELL_KEEPOUT_FT: f64 = 12.376 + CLUMP_FT * 1.05 + 1.0 + MARGINS.0;
 
-/// The margin a keep-out is grown by, and the sheet's inset a seat keeps (ft).
-///
-/// Research:
-///     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 6 (seats kept 6 px off the sheet's edge); 0.5 (the placer's margin over the planting's own keep-outs)
+// The margin a keep-out is grown by, and the sheet's inset a seat keeps (ft).
+//
+// Research:
+//     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 6 (seats kept 6 px off the sheet's edge); 0.5 (the placer's margin over the planting's own keep-outs)
 pub const MARGINS: (f64, f64) = (0.5, 6.0);
 
-/// A homestead's copse keep-outs: discs a clump's center may not enter, and open rectangles (x0, y0, x1, y1) it may not stand in.
+// A homestead's copse keep-outs: discs a clump's center may not enter, and open rectangles (x0, y0, x1, y1) it may not stand in.
 pub type Keepouts = (Vec<(f64, f64, f64)>, Vec<(f64, f64, f64, f64)>);
 
-/// The copse keep-outs of one homestead's parts: a disc round each building and plot (half its diagonal, the clump's radius and
-/// 2 ft), the sunny strip south of each yard and bed, its morning lane east, and its afternoon lane west and southwest.
-///
-/// Research:
-///     clump beside, never on, a building - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: half the diagonal plus the clump's radius and 2 px
+// The copse keep-outs of one homestead's parts: a disc round each building and plot (half its diagonal, the clump's radius and
+// 2 ft), the sunny strip south of each yard and bed, its morning lane east, and its afternoon lane west and southwest.
+//
+// Research:
+//     clump beside, never on, a building - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: half the diagonal plus the clump's radius and 2 px
 #[must_use]
 pub fn keepouts(solids: &[Rect], plots: &[Rect]) -> Keepouts {
     let (cr, m) = (CLUMP_FT / 2.0, MARGINS.0);
@@ -121,7 +121,7 @@ pub fn keepouts(solids: &[Rect], plots: &[Rect]) -> Keepouts {
     (circles, rects)
 }
 
-/// Is (x, y) inside any of the keep-outs?
+// Is (x, y) inside any of the keep-outs?
 #[must_use]
 pub fn in_keepouts(p: Pt, k: &Keepouts) -> bool {
     k.0.iter()
@@ -139,8 +139,8 @@ fn cell(v: f64, size: f64) -> i64 {
     (v / size).floor() as i64
 }
 
-/// The canopy cells a crown at `p` of radius `r` covers, the raster `c` a side: each cell whose center lies within the crown,
-/// found a column at a time (`wood_share.py` `crown_cells`).
+// The canopy cells a crown at `p` of radius `r` covers, the raster `c` a side: each cell whose center lies within the crown,
+// found a column at a time (`wood_share.py` `crown_cells`).
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -173,13 +173,13 @@ pub fn crown_cells(p: Pt, r: f64, c: f64) -> Vec<(i64, i64)> {
     out
 }
 
-/// A value to a tenth (`round(v, 1)`).
+// A value to a tenth (`round(v, 1)`).
 fn tenth(v: f64) -> f64 {
     (v * 10.0).round() / 10.0
 }
 
-/// The households' wood reservations for one seating: the keep-outs of every homestead admitted, the canopy cells the reserved
-/// crowns cover, and the seats.
+// The households' wood reservations for one seating: the keep-outs of every homestead admitted, the canopy cells the reserved
+// crowns cover, and the seats.
 #[derive(Default)]
 pub struct Shares {
     bars: Vec<Keepouts>,
@@ -188,18 +188,18 @@ pub struct Shares {
     seats: HashMap<(i64, i64), Vec<Pt>>,
 }
 
-/// What a wood share reads besides the reservations: the free ground, the streams, the canvas.
+// What a wood share reads besides the reservations: the free ground, the streams, the canvas.
 pub struct WoodSite<'a> {
-    /// The free ground's raster; a seat on taken ground is barred.
+    // The free ground's raster; a seat on taken ground is barred.
     pub ground: &'a Ground,
-    /// The streams' segments.
+    // The streams' segments.
     pub streams: &'a [(Pt, Pt)],
-    /// The canvas (ft).
+    // The canvas (ft).
     pub canvas: Pt,
 }
 
 impl Shares {
-    /// Would a homestead's keep-outs stand over a seat another household reserved?
+    // Would a homestead's keep-outs stand over a seat another household reserved?
     #[must_use]
     pub fn covers_a_seat(&self, own: &Keepouts, tests: &mut Counts) -> bool {
         let boxes = own
@@ -254,9 +254,9 @@ impl Shares {
             .any(|&(a, b)| crossing((p, house), (a, b)))
     }
 
-    /// The seats a homestead at `house`, turned `rot` degrees, would reserve among its keep-outs `own`: the lattice anchored on the
-    /// house within the reach, nearest a point behind the house first, each kept where it is not barred and its crown covers cells
-    /// no household holds, until the cells kept cover the floor; None where the ground within the reach cannot hold it.
+    // The seats a homestead at `house`, turned `rot` degrees, would reserve among its keep-outs `own`: the lattice anchored on the
+    // house within the reach, nearest a point behind the house first, each kept where it is not barred and its crown covers cells
+    // no household holds, until the cells kept cover the floor; None where the ground within the reach cannot hold it.
     #[must_use]
     #[expect(
         clippy::cast_precision_loss,
@@ -316,12 +316,12 @@ impl Shares {
         None
     }
 
-    /// Every reserved seat.
+    // Every reserved seat.
     pub fn all_seats(&self) -> impl Iterator<Item = &Pt> {
         self.seats.values().flatten()
     }
 
-    /// Would a corridor a-b run within `gap` of a reserved seat? Each seat cell near enough the segment asked of its seats.
+    // Would a corridor a-b run within `gap` of a reserved seat? Each seat cell near enough the segment asked of its seats.
     #[must_use]
     pub fn corridor_bars(&self, a: Pt, b: Pt, gap: f64, tests: &mut Counts) -> bool {
         let reach = gap + GRID * 0.5f64.sqrt();
@@ -339,7 +339,7 @@ impl Shares {
         })
     }
 
-    /// Reserve a homestead's seats and file its keep-outs for every later seat.
+    // Reserve a homestead's seats and file its keep-outs for every later seat.
     pub fn commit(&mut self, seats: &[Pt], own: Keepouts, tests: &mut Counts) {
         for &p in seats {
             let crown = crown_cells(p, CANOPY.1, CANOPY.0);

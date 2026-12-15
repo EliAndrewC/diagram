@@ -1,13 +1,13 @@
-//! A SNAPSHOT'S SPEC OR ARCHIVE DEFECT THE SESSION FIXED ON `staging` (465 T11): batch lane-50 froze develop at 3b5b56ba21, and
-//! its attempt 5's first pass refused `push-checks: .../archive/tasks-done/039-T168-T168.md:3: task id T168 is taken` - a duplicate
-//! archive part the session removed from `staging` at about 05:15Z 2026-12-01, after the snapshot was cut. A row naming no change
-//! stopped the runner, and every resume ran the same frozen snapshot, so the batch could never pass. Such a row's spec files are
-//! taken from `staging`'s tip onto the candidate and the attempt runs again; a row `staging` has not fixed still stops it.
+// A SNAPSHOT'S SPEC OR ARCHIVE DEFECT THE SESSION FIXED ON `staging` (465 T11): batch lane-50 froze develop at 3b5b56ba21, and
+// its attempt 5's first pass refused `push-checks: .../archive/tasks-done/039-T168-T168.md:3: task id T168 is taken` - a duplicate
+// archive part the session removed from `staging` at about 05:15Z 2026-12-01, after the snapshot was cut. A row naming no change
+// stopped the runner, and every resume ran the same frozen snapshot, so the batch could never pass. Such a row's spec files are
+// taken from `staging`'s tip onto the candidate and the attempt runs again; a row `staging` has not fixed still stops it.
 
 use super::*;
 use crate::runner::run::spec_taken::{named, TOOK};
 
-/// The first pass's refusal of a duplicate archive part, as lane-50's attempt 5 printed it.
+// The first pass's refusal of a duplicate archive part, as lane-50's attempt 5 printed it.
 const ROW: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id
 ";
@@ -15,7 +15,7 @@ const ROW: &str = "land: refused before anything ran - nothing landed, nothing t
 const PART: &str = "specs/461-x/archive/refuse.md";
 
 impl World {
-    /// The session's fix on `staging` alone, after the snapshot: `file` removed in one commit there, `develop` left where it stood.
+    // The session's fix on `staging` alone, after the snapshot: `file` removed in one commit there, `develop` left where it stood.
     fn removed_on_staging(&self, file: &str) -> String {
         let tree = self.dir.path().join("fix-on-staging");
         let tip = git(&self.clone, &["rev-parse", "refs/heads/staging"]);
@@ -37,7 +37,7 @@ impl World {
         sha
     }
 
-    /// Whether `origin/main`, fetched, holds `file`.
+    // Whether `origin/main`, fetched, holds `file`.
     fn main_has(&self, file: &str) -> bool {
         git(&self.clone, &["fetch", "-q", "origin"]);
         l7r_gate_core::spawn::output(
@@ -158,9 +158,9 @@ fn a_taking_whose_commit_fails_an_origin_batch_or_a_tree_off_the_batch_s_ref_tak
     );
 }
 
-/// The taking asked directly of a tree at the batch's ref (r93: these roads were reached by no test): no `staging` takes nothing;
-/// a `staging` that does not hold the frozen tip takes nothing; one that holds it, with the row's `tasks.md` changed and its part
-/// removed there, takes both - the `tasks.md` checked out, the part removed - in one commit, the ref moved.
+// The taking asked directly of a tree at the batch's ref (r93: these roads were reached by no test): no `staging` takes nothing;
+// a `staging` that does not hold the frozen tip takes nothing; one that holds it, with the row's `tasks.md` changed and its part
+// removed there, takes both - the `tasks.md` checked out, the part removed - in one commit, the ref moved.
 #[test]
 fn a_taking_needs_a_staging_holding_the_frozen_tip_and_takes_a_changed_tasks_md_by_checkout() {
     use crate::runner::run::snapshot::{red::ref_of, MODE};
@@ -213,9 +213,9 @@ fn a_taking_needs_a_staging_holding_the_frozen_tip_and_takes_a_changed_tasks_md_
     assert_eq!(took_line["paths"], json!([PART, TASKS]));
 }
 
-/// lane-53's finding f89: at staging 12af4f846e, `archive/tasks-done/` added 036-T71-T71.md and 037-T130-T130.md (f2d3f96d8b) for tasks
-/// the snapshot leaves open, and the scope - the part's whole directory - took them onto the candidate. Only the parts the row names
-/// that staging dropped or rewrote are taken, never one it added, and the feature's index is made to name what the tree holds.
+// lane-53's finding f89: at staging 12af4f846e, `archive/tasks-done/` added 036-T71-T71.md and 037-T130-T130.md (f2d3f96d8b) for tasks
+// the snapshot leaves open, and the scope - the part's whole directory - took them onto the candidate. Only the parts the row names
+// that staging dropped or rewrote are taken, never one it added, and the feature's index is made to name what the tree holds.
 #[test]
 fn a_taking_takes_only_the_row_s_parts_staging_dropped_or_rewrote_never_a_part_it_added_and_mends_the_index(
 ) {
@@ -288,7 +288,7 @@ fn a_struck_part_leaves_every_list_and_a_task_it_alone_filled() {
     assert!(!again);
 }
 
-/// A dropped part its feature's index does not list leaves the index unwritten and names no path; a feature with no index is passed.
+// A dropped part its feature's index does not list leaves the index unwritten and names no path; a feature with no index is passed.
 #[test]
 fn a_dropped_part_the_index_does_not_list_leaves_it_unwritten() {
     use crate::runner::run::spec_taken::struck;

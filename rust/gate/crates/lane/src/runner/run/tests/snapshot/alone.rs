@@ -1,22 +1,22 @@
-//! A DEVELOP AHEAD OF MAIN WITH NO HAND-IN LANDS ALONE (464 T163): engine code or an integrate repair on `develop` with no hand-in
-//! beside it formed no batch before - held and re-said hourly (464 T162) for the next hand-in's batch, which may not come. It is now
-//! a batch of its own: develop's own commits bundled for the tier review (FR-012: "`main` moves only on a green batch, the review
-//! included"), the candidate gated by `make done`, and main fast-forwarded to it; a red review or gate files ONE `integrate`
-//! repair and holds that tip, said again each `HOLD_WAIT_S`, until develop moves.
+// A DEVELOP AHEAD OF MAIN WITH NO HAND-IN LANDS ALONE (464 T163): engine code or an integrate repair on `develop` with no hand-in
+// beside it formed no batch before - held and re-said hourly (464 T162) for the next hand-in's batch, which may not come. It is now
+// a batch of its own: develop's own commits bundled for the tier review (FR-012: "`main` moves only on a green batch, the review
+// included"), the candidate gated by `make done`, and main fast-forwarded to it; a red review or gate files ONE `integrate`
+// repair and holds that tip, said again each `HOLD_WAIT_S`, until develop moves.
 
 use super::*;
 use crate::review::cli as review_cli;
 use crate::runner::run::snapshot::{ALONE, HOLD_WAIT_S, MODE, REVIEW_ONLY};
 
-/// The gate's stand-in: `make done` red with a `gate-red` file in the common directory, else saying what it ran under.
+// The gate's stand-in: `make done` red with a `gate-red` file in the common directory, else saying what it ran under.
 const DONE: &str = "done:\n\t@c=$$(git rev-parse --git-common-dir); if [ -f \"$$c/gate-red\" ]; then echo 'gate: red'; exit 1; fi; echo \"done spec=$$SPECIFY_FEATURE batch=$$L7R_LANE_BATCH\"\n";
 
-/// A world whose clone's Makefile has the gate's stand-in, at the staged setting - `review-tier` `builder` where not `reviewed`.
+// A world whose clone's Makefile has the gate's stand-in, at the staged setting - `review-tier` `builder` where not `reviewed`.
 fn alone_world(tag: &str, reviewed: bool) -> World {
     alone_world_with(tag, reviewed, "")
 }
 
-/// [`alone_world`] whose gate runs the recipe lines `before` ahead of its stand-in.
+// [`alone_world`] whose gate runs the recipe lines `before` ahead of its stand-in.
 fn alone_world_with(tag: &str, reviewed: bool, before: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -35,7 +35,7 @@ fn alone_world_with(tag: &str, reviewed: bool, before: &str) -> World {
     w
 }
 
-/// The pool log's `done` line of an integrate repair's hand-in of `sha` (no `handed_in`, `base` `staged`, `repair_of`).
+// The pool log's `done` line of an integrate repair's hand-in of `sha` (no `handed_in`, `base` `staged`, `repair_of`).
 fn integrated(w: &World, sha: &str) {
     let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "base": "staged", "repair_of": "r1", "detail": "461 T01", "commit": sha});
     let log = w.common.join(l7r_shared::builder_queue::LOG);
@@ -44,7 +44,7 @@ fn integrated(w: &World, sha: &str) {
     std::fs::write(&log, text).unwrap();
 }
 
-/// The reviewer's `reply` recorded for batch `id`.
+// The reviewer's `reply` recorded for batch `id`.
 fn record(w: &World, id: &str, reply: &str) {
     let file = w.dir.path().join(format!("reply-{id}.md"));
     std::fs::write(&file, reply).unwrap();
@@ -193,8 +193,8 @@ fn a_red_gate_files_one_integrate_repair_and_holds_the_tip_said_again_each_hold_
     assert_eq!(main_at(&w), fixed);
 }
 
-/// A red alone batch whose repair entry no file holds (the rule before 465 T03) holds `develop` while it stands at the batch's
-/// snapshot, and a move of develop releases it (r93: that road was reached by no test).
+// A red alone batch whose repair entry no file holds (the rule before 465 T03) holds `develop` while it stands at the batch's
+// snapshot, and a move of develop releases it (r93: that road was reached by no test).
 #[test]
 fn a_red_alone_batch_with_no_repair_entry_holds_only_its_own_snapshot() {
     let w = alone_world("lane-alone-red-no-entry", false);
@@ -215,9 +215,9 @@ fn a_red_alone_batch_with_no_repair_entry_holds_only_its_own_snapshot() {
     assert_eq!(main_at(&w), fixed);
 }
 
-/// RED FIRST (465 T03, lane-48's f84): after a red, a move of develop that does not answer its repair - a plain filing - forms no
-/// new batch over the same unfixed code (another review, another gate, a second repair entry for one red): the new tip stands held,
-/// said once, until the repair's hand-in answers it and its commit is on develop.
+// RED FIRST (465 T03, lane-48's f84): after a red, a move of develop that does not answer its repair - a plain filing - forms no
+// new batch over the same unfixed code (another review, another gate, a second repair entry for one red): the new tip stands held,
+// said once, until the repair's hand-in answers it and its commit is on develop.
 #[test]
 fn a_filing_moving_develop_past_a_red_alone_batch_forms_no_new_batch_until_its_repair_is_answered()
 {
@@ -325,7 +325,7 @@ fn main_moved_while_the_review_was_owed_and_not_merging_clean_files_one_integrat
     assert!(!w.events().contains(&"run".to_owned()), "{:?}", w.events());
 }
 
-/// The gate's stand-in killed: a `gate-killed` file in the common directory kills `make` itself, so it ends with no exit code.
+// The gate's stand-in killed: a `gate-killed` file in the common directory kills `make` itself, so it ends with no exit code.
 const KILLED: &str = "\t@if [ -f \"$$(git rev-parse --git-common-dir)/gate-killed\" ]; then kill -9 $$PPID; sleep 1; fi\n";
 
 #[test]
@@ -479,15 +479,15 @@ fn make_lane_and_lane_wait_read_an_alone_batch_awaiting_its_review_as_waiting_no
     assert!(crate::wake::stalled(&lane, 1.0e12, 1.0).is_none());
 }
 
-/// The gate's red test of the crate `lib/two`, written to the feature's event log in the lane's tree when `gate-red` stands, as
-/// the checks write theirs - so the red is read by crate, not as the bare exit.
+// The gate's red test of the crate `lib/two`, written to the feature's event log in the lane's tree when `gate-red` stands, as
+// the checks write theirs - so the red is read by crate, not as the bare exit.
 const PHASE_RED: &str = concat!(
     "\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/gate-red" ]; then mkdir -p "$$c/l7r-events"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; echo '{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}' | sed "s|@TREE@|$$(pwd)|; s|@T@|$$now|g" >> "$$c/l7r-events/$$SPECIFY_FEATURE.jsonl"; fi"#,
     "\n"
 );
 
-/// 465 T01: a red gate whose Phase lines name a crate files its integrate repair with those units, not the bare exit.
+// 465 T01: a red gate whose Phase lines name a crate files its integrate repair with those units, not the bare exit.
 #[test]
 fn a_red_gate_read_by_its_phase_lines_files_the_repair_with_their_units() {
     let w = alone_world_with("lane-alone-red-units", false, PHASE_RED);
@@ -507,7 +507,7 @@ fn a_red_gate_read_by_its_phase_lines_files_the_repair_with_their_units() {
     assert!(run["red"].to_string().contains("lib/two"), "{run}");
 }
 
-/// 465 T01: a runner whose tree's tool moved forms no alone batch - no `batch` line - and leaves it to the tree's own build.
+// 465 T01: a runner whose tree's tool moved forms no alone batch - no `batch` line - and leaves it to the tree's own build.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_forms_no_alone_batch() {
     let w = super::super::outrun::stamped(
@@ -530,8 +530,8 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_alone_batch() {
     assert_eq!(main_at(&w), main);
 }
 
-/// 463 T052, the develop branch layout: engine code with no hand-in is read against `origin/main` in the
-/// coordinator's tree, a linked worktree, landed alone, and the mirror refreshed by the script there - not in the main checkout.
+// 463 T052, the develop branch layout: engine code with no hand-in is read against `origin/main` in the
+// coordinator's tree, a linked worktree, landed alone, and the mirror refreshed by the script there - not in the main checkout.
 #[test]
 fn engine_code_lands_alone_and_its_mirror_is_refreshed_from_the_coordinator_s_tree() {
     let w = alone_world("lane-alone-layout", false);
@@ -548,8 +548,8 @@ fn engine_code_lands_alone_and_its_mirror_is_refreshed_from_the_coordinator_s_tr
     assert_eq!(super::mirrored_in(&w), coordinator.canonicalize().unwrap());
 }
 
-/// RED FIRST (468 T212): the lane's own `make done` - an alone batch's gate, as the gate beside a review and a red's - lints only the
-/// crates the batch changed since main, as `make land`'s gate has since 462 T609 (`LINT_OWN=origin/main`).
+// RED FIRST (468 T212): the lane's own `make done` - an alone batch's gate, as the gate beside a review and a red's - lints only the
+// crates the batch changed since main, as `make land`'s gate has since 462 T609 (`LINT_OWN=origin/main`).
 #[test]
 fn the_lane_s_own_gate_lints_only_the_crates_the_batch_changed() {
     let seen =

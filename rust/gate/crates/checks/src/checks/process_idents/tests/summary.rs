@@ -1,14 +1,14 @@
-//! The summary (feature 483 T02; spec US2 scenarios 2 and 5, FR-006, SC-004; plan D5 as amended by 485 T54): ident.json's
-//! `summary` one line, not empty, at most 120 characters and holding no `-->`; a new-layout CLAUDE.md opening with it; a citation
-//! bare, `PROCESS: <IDENT>[.<rule>]`, one carrying its summary copied refused with the bare line and `make process-cite`; an ident
-//! with none passing as today.
+// The summary (feature 483 T02; spec US2 scenarios 2 and 5, FR-006, SC-004; plan D5 as amended by 485 T54): ident.json's
+// `summary` one line, not empty, at most 120 characters and holding no `-->`; a new-layout CLAUDE.md opening with it; a citation
+// bare, `PROCESS: <IDENT>[.<rule>]`, one carrying its summary copied refused with the bare line and `make process-cite`; an ident
+// with none passing as today.
 
 use super::super::DIR;
 use super::layouts::{new_ident, new_json};
 use super::{cite, ident, refused, refused_for, run, with, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// The test summary.
+// The test summary.
 const SAYS: &str = "builders wait four minutes";
 
 fn summed() -> String {
@@ -48,9 +48,9 @@ fn a_summary_is_one_short_line_of_words_without_an_html_close() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 485 T54 (the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
-/// a citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
-/// several idents and words that are not the summary (a reason) pass.
+// 485 T54 (the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
+// a citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
+// several idents and words that are not the summary (a reason) pass.
 #[test]
 fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
     let root = repo("pi-sum-cites");
@@ -60,10 +60,10 @@ fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
         &root,
         "rust/gate/src/a.rs",
         &[
-            cite("//!", &format!("`SOME_RULE` - {SAYS}")),
+            cite("//", &format!("`SOME_RULE` - {SAYS}")),
             cite("//", &format!("SOME_RULE -  {SAYS} ")),
             cite("//", "SOME_RULE"),
-            cite("///", "SOME_RULE - builders wait five minutes"),
+            cite("//", "SOME_RULE - builders wait five minutes"),
             cite("//", "OTHER_RULE, `SOME_RULE`"),
         ]
         .concat(),
@@ -137,8 +137,8 @@ fn a_new_layout_card_opens_with_the_summary() {
     assert_eq!(run(&old, &[]).code, 0);
 }
 
-/// A new-layout ident's card asked of a directory with no CLAUDE.md to read refuses nothing: its file's absence is the layout's
-/// refusal, said once there.
+// A new-layout ident's card asked of a directory with no CLAUDE.md to read refuses nothing: its file's absence is the layout's
+// refusal, said once there.
 #[test]
 fn a_card_with_no_claude_md_to_read_is_not_asked() {
     let root = repo("pi-summary-no-card");

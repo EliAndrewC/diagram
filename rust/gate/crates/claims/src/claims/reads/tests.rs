@@ -1,5 +1,5 @@
-//! A Rust unit's core holds the constants it reads (feature 449 T166): a changed constant moves every reader's core, a constant moved
-//! between files moves none, a unit reading none keeps the core it had, and the walk without reads is the fingerprint before T166.
+// A Rust unit's core holds the constants it reads (feature 449 T166): a changed constant moves every reader's core, a constant moved
+// between files moves none, a unit reading none keeps the core it had, and the walk without reads is the fingerprint before T166.
 
 use super::{core, values};
 use crate::claims::context::Tables;
@@ -7,15 +7,15 @@ use crate::claims::units::{all_rust_units, rust_core, Unit};
 use crate::record::testkit::put;
 
 const LIB: &str = "use crate::far::FAR;
-/// Research: the gap - NONE: plumbing
+// Research: the gap - NONE: plumbing
 pub const GAP: f64 = 12.0;
-/// Research: the reach - NONE: plumbing
+// Research: the reach - NONE: plumbing
 pub fn reach(x: f64) -> f64 {
     x + GAP + FAR + Thing::INNER + GAP
 }
-/// Research: the twice - NONE: plumbing
+// Research: the twice - NONE: plumbing
 pub const TWICE: f64 = GAP * 2.0;
-/// Research: no reads - NONE: plumbing
+// Research: no reads - NONE: plumbing
 pub fn plain(x: f64) -> f64 {
     x * 2.0
 }
@@ -99,8 +99,8 @@ fn a_rows_reads_are_set_dropped_or_left() {
     assert!(row.get("reads").is_none());
 }
 
-/// Every claim of `root` recorded IN-STEP as a check records it, in process: under the fingerprint before T166 (`reads` off: no
-/// constant reads, as rows were before the migration), or the current one with the body and the reads a check records.
+// Every claim of `root` recorded IN-STEP as a check records it, in process: under the fingerprint before T166 (`reads` off: no
+// constant reads, as rows were before the migration), or the current one with the body and the reads a check records.
 fn recorded(root: &std::path::Path, reads: bool) -> serde_json::Value {
     let mut pairs = all_rust_units(root, "", reads).unwrap();
     for (doc, tops) in crate::claims::units::PROCEDURES {
@@ -133,8 +133,8 @@ fn no_python(tag: &str) -> l7r_shared::tempdir::TempDir {
 
 const READER: &str = "rust/phases/src/lib.rs::reach#reach";
 
-/// The migration (feature 449 T166): a row recorded before T166 - its code the old scheme's, no reads - is carried to the new one with
-/// its reads, the run recorded, and nothing is owed.
+// The migration (feature 449 T166): a row recorded before T166 - its code the old scheme's, no reads - is carried to the new one with
+// its reads, the run recorded, and nothing is owed.
 #[test]
 fn the_migration_carries_an_unchanged_reader_owing_nothing() {
     use crate::claims::tests::claims;
@@ -159,7 +159,7 @@ fn the_migration_carries_an_unchanged_reader_owing_nothing() {
     );
 }
 
-/// A constant a checked unit reads changed: the unit is owed, though its own text - its row's body - is unchanged (feature 449 T166).
+// A constant a checked unit reads changed: the unit is owed, though its own text - its row's body - is unchanged (feature 449 T166).
 #[test]
 fn a_changed_constant_owes_each_reader() {
     use crate::claims::tests::claims;
@@ -179,9 +179,9 @@ fn a_changed_constant_owes_each_reader() {
     assert!(got.contains(&format!("code triage      {READER}")));
 }
 
-/// The walk with reads tokenizes each unit's body once and each constant it reads once, and reads each source file once (462 T560):
-/// before, a body was tokenized three times (its core, its references, its core again with the values) and each crate file read twice
-/// (the walk, then the crate's table), most of `make plan-delta`'s claims hint.
+// The walk with reads tokenizes each unit's body once and each constant it reads once, and reads each source file once (462 T560):
+// before, a body was tokenized three times (its core, its references, its core again with the values) and each crate file read twice
+// (the walk, then the crate's table), most of `make plan-delta`'s claims hint.
 #[test]
 fn the_walk_tokenizes_each_body_once_and_reads_each_file_once() {
     use crate::claims::units::{SOURCE_READS, TOKENIZED};

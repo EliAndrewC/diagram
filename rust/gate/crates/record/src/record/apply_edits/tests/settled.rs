@@ -1,6 +1,6 @@
-//! Only a factual round cascades (451 T188) and a settled choice stays settled (451 T190): a wording round's EDITs settle every unit
-//! they alone moved that was answered before them, whatever its check; a factual round's leave those owed; an EDIT putting back the
-//! words an earlier round's EDIT replaced is refused before it is applied, unless it states the factual error with its evidence.
+// Only a factual round cascades (451 T188) and a settled choice stays settled (451 T190): a wording round's EDITs settle every unit
+// they alone moved that was answered before them, whatever its check; a factual round's leave those owed; an EDIT putting back the
+// words an earlier round's EDIT replaced is refused before it is applied, unless it states the factual error with its evidence.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use l7r_gate_core::record::testkit::{put, PAGE, WELL};
 use super::{assemblable, edit, page, run};
 use crate::record::owed::{self, answers};
 
-/// A record with every kind of owed edit, an assembled registry, and every modal-accuracy unit answered where it stands.
+// A record with every kind of owed edit, an assembled registry, and every modal-accuracy unit answered where it stands.
 fn answered(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = l7r_gate_core::record::testkit::record(tag);
     l7r_gate_core::record::testkit::edit_everything(&root);
@@ -55,7 +55,7 @@ fn a_wording_round_settles_a_later_check_s_answered_unit_and_a_factual_one_does_
     assert!(!truth.stdout.contains("451 T188"), "{}", truth.stdout);
 }
 
-/// The check state of `root` holding one returned record-format round whose reply is `reply`.
+// The check state of `root` holding one returned record-format round whose reply is `reply`.
 fn state_with(root: &Path, reply: &str) {
     put(root, ".git/check-replies/r1.md", reply);
     let state = serde_json::json!({"dispatches": {"toolu_r1": {
@@ -141,7 +141,7 @@ fn an_edit_that_puts_back_nothing_and_a_tree_with_no_check_state_are_let_through
     assert!(!run(&root, &own, &[]).stdout.contains("REFUSED"));
 }
 
-/// `answered`'s record with its record-format unit answered too, where it stands.
+// `answered`'s record with its record-format unit answered too, where it stands.
 fn format_answered(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = answered(tag);
     let store = answers::store_in(&l7r_shared::env::Rooted::with(&*root, &[]));

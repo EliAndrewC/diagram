@@ -1,5 +1,5 @@
-//! The ledger's and the attempts log's commands (feature 449 T145; the T145 differential holds them to `sources.py` and `attempts.py`
-//! on the real ledgers, these tests every branch on a scratch one).
+// The ledger's and the attempts log's commands (feature 449 T145; the T145 differential holds them to `sources.py` and `attempts.py`
+// on the real ledgers, these tests every branch on a scratch one).
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -11,8 +11,8 @@ use super::{attempts_cli, cli, mark_filled, registry};
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-/// The develop branch layout's main checkout with a tree `.worktrees/c` holding a registry of two entries and the blocked list
-/// (476 T45: the mirror found through the resolver, no longer a session clone's `.clones/` path).
+// The develop branch layout's main checkout with a tree `.worktrees/c` holding a registry of two entries and the blocked list
+// (476 T45: the mirror found through the resolver, no longer a session clone's `.clones/` path).
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
     std::fs::create_dir_all(d.join("m/.specify")).unwrap();

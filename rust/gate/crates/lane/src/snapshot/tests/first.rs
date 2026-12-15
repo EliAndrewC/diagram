@@ -1,13 +1,13 @@
-//! A `[blocking]` HAND-IN FIRST IN THE SNAPSHOT ORDER (feature 468 T44, `first.rs`): where the chain `develop`..`staging` holds a
-//! blocking hand-in behind other changes, the tier runs the prefix through it before the whole snapshot, so a red that only the
-//! blocking change cures is cured on `develop`, and main by the direct route, before any prefix lacking it is bisected - the
-//! bootstrap deadlock of 2026-12-01 (469 T11 queued behind the tier whose red it fixed, 2.5 hours).
+// A `[blocking]` HAND-IN FIRST IN THE SNAPSHOT ORDER (feature 468 T44, `first.rs`): where the chain `develop`..`staging` holds a
+// blocking hand-in behind other changes, the tier runs the prefix through it before the whole snapshot, so a red that only the
+// blocking change cures is cured on `develop`, and main by the direct route, before any prefix lacking it is bisected - the
+// bootstrap deadlock of 2026-12-01 (469 T11 queued behind the tier whose red it fixed, 2.5 hours).
 
 use super::super::direct;
 use super::direct::{bare_main, handed_in, handed_in_to, stepped, world, BLOCKING};
 use super::*;
 
-/// Red where the tree lacks the blocking change's `fix.txt` (develop's own red, which only it cures) or holds `bad.txt`.
+// Red where the tree lacks the blocking change's `fix.txt` (develop's own red, which only it cures) or holds `bad.txt`.
 fn cured_only_by_the_fix(tree: &Path, _: &str) -> i32 {
     i32::from(!tree.join("fix.txt").exists() || tree.join("bad.txt").exists()) * 2
 }
@@ -87,9 +87,9 @@ fn a_blocking_prefix_already_red_is_not_run_again_and_the_whole_snapshot_runs() 
     assert_eq!(develop_at(&w), staging_at(&w));
 }
 
-/// 468 T47: the prefix through the blocking hand-in red for an earlier change's own red - the bisection's shorter prefixes run
-/// with the blocking change applied uncommitted, so the change before the red one is not charged with the red only the fix cures,
-/// and `develop` is moved to no prefix that lacks the fix.
+// 468 T47: the prefix through the blocking hand-in red for an earlier change's own red - the bisection's shorter prefixes run
+// with the blocking change applied uncommitted, so the change before the red one is not charged with the red only the fix cures,
+// and `develop` is moved to no prefix that lacks the fix.
 #[test]
 fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_prefix_lacking_it() {
     let (w, _origin) = world("first-cure");
@@ -115,7 +115,7 @@ fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_pr
     assert!(!moved_a);
 }
 
-/// 468 T47: a blocking hand-in red itself - the prefix before it red with it applied, green alone - is the change charged.
+// 468 T47: a blocking hand-in red itself - the prefix before it red with it applied, green alone - is the change charged.
 #[test]
 fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
     let (w, _origin) = world("first-cure-red");
@@ -137,9 +137,9 @@ fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
         .ends_with("check-1-p1-alone.log"));
 }
 
-/// 468 T47: a cure that does not apply onto a shorter prefix - it changes a file a change after that prefix added - is left out
-/// there: the prefix run without it, its tree put back at the prefix with the cures that did apply, and the cure named on no run
-/// it was not applied to.
+// 468 T47: a cure that does not apply onto a shorter prefix - it changes a file a change after that prefix added - is left out
+// there: the prefix run without it, its tree put back at the prefix with the cures that did apply, and the cure named on no run
+// it was not applied to.
 #[test]
 fn a_cure_that_does_not_apply_onto_a_prefix_is_left_out_of_its_run() {
     let (w, _origin) = world("first-cure-unapplied");

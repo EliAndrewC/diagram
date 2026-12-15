@@ -1,10 +1,10 @@
-//! A check passed stays passed across its fix-up (feature 468 T19, `across.rs`): a crate green at the red attempt is not run again
-//! at the fix-up's attempt where the lane says the fix keeps that check, and no green is kept for the fixed code.
+// A check passed stays passed across its fix-up (feature 468 T19, `across.rs`): a crate green at the red attempt is not run again
+// at the fix-up's attempt where the lane says the fix keeps that check, and no green is kept for the fixed code.
 
 use super::kept::{binary_world, test_runs};
 use super::*;
 
-/// `world` told `vars`, its target and calls kept.
+// `world` told `vars`, its target and calls kept.
 fn told(world: Held<World>, vars: &[(&str, &str)]) -> Held<World> {
     world.map(|w| World {
         root: l7r_shared::env::Rooted::with(w.root.path().to_path_buf(), vars),
@@ -12,7 +12,7 @@ fn told(world: Held<World>, vars: &[(&str, &str)]) -> Held<World> {
     })
 }
 
-/// Both crates' sources and their test binary moved, as a lint fix moves them: every key moves, so a plain run runs both.
+// Both crates' sources and their test binary moved, as a lint fix moves them: every key moves, so a plain run runs both.
 fn fixed(root: &Path, world: &World, tag: &str) {
     std::fs::write(root.join("rust/a/src/lib.rs"), format!("//! {tag}\n")).unwrap();
     std::fs::write(root.join("rust/b/src/lib.rs"), format!("//! {tag}\n")).unwrap();
@@ -22,7 +22,7 @@ fn fixed(root: &Path, world: &World, tag: &str) {
 const ACROSS: &str = "L7R_KEPT_ACROSS";
 const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 
-/// RED FIRST (468 T19): before it, the fix-up's attempt ran both crates' tests again, their keys moved by the fix.
+// RED FIRST (468 T19): before it, the fix-up's attempt ran both crates' tests again, their keys moved by the fix.
 #[test]
 fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_runs_it() {
     let (root, world) = binary_world();
@@ -52,7 +52,7 @@ fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_r
     assert_eq!(test_runs(&world), 4);
 }
 
-/// A check the fix-up keeps not, a red attempt the crate was not marked green at, a fresh run and a filtered one all run as before.
+// A check the fix-up keeps not, a red attempt the crate was not marked green at, a fresh run and a filtered one all run as before.
 #[test]
 fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
     let (root, world) = binary_world();
@@ -97,7 +97,7 @@ fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
         .contains("kept across"));
 }
 
-/// `git` in `root`, as the test's own committer; its output.
+// `git` in `root`, as the test's own committer; its output.
 fn git(root: &Path, words: &[&str]) -> String {
     let done = std::process::Command::new("git")
         .arg("-C")
@@ -117,8 +117,8 @@ fn git(root: &Path, words: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-/// RED FIRST (468 T23): a fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch
-/// (`untouched`): the crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
+// RED FIRST (468 T23): a fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch
+// (`untouched`): the crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
 #[test]
 fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_other() {
     let (root, world) = binary_world();
@@ -169,7 +169,7 @@ fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_ot
     assert_eq!(test_runs(&world), 7);
 }
 
-/// The fix-up's commit of `file` in `root`, `text` written there: its sha.
+// The fix-up's commit of `file` in `root`, `text` written there: its sha.
 fn fix_up(root: &Path, file: &str, text: &str) -> String {
     std::fs::write(root.join(file), text).unwrap();
     git(root, &["add", file]);
@@ -177,11 +177,11 @@ fn fix_up(root: &Path, file: &str, text: &str) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-/// RED FIRST (468 T203; the GM 2026-12-05, "Validation re-runs only what the fix-up touched"): at `land-tier-checks`
-/// `fixup-partial` the lane tells the fix-up's attempt the scope `reach` - a crate's check runs again where the fix-up's commit
-/// reaches it, its own inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red
-/// attempt's green elsewhere. rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone. Before it
-/// `reach` was a scope the run did not know, and kept nothing.
+// RED FIRST (468 T203; the GM 2026-12-05, "Validation re-runs only what the fix-up touched"): at `land-tier-checks`
+// `fixup-partial` the lane tells the fix-up's attempt the scope `reach` - a crate's check runs again where the fix-up's commit
+// reaches it, its own inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red
+// attempt's green elsewhere. rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone. Before it
+// `reach` was a scope the run did not know, and kept nothing.
 #[test]
 fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest() {
     let (root, world) = binary_world();

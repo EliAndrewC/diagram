@@ -1,28 +1,28 @@
-//! The claims sheet MOVED, the one way that keeps every live claim (463 T104): `l7r-gate research-claims move --to <dir> [--then
-//! <switch>]`, `make research-claims-move TO=<dir> [THEN="<switch>"]`. WHY: step 8 of the develop branch layout's cutover moves the
-//! sheet to `/diagram/.worktrees/` (`specs/463-develop-branch-layout/migration.md`, its `.clones/` entry list, 463 T102), and
-//! `claims_file_hooks.rs` refuses any copy or move of the sheet in a session's Bash, with no escape; so the move is this command.
-//!
-//! The order (463 T102's): (1) the old sheet's lock taken, waiting at most [`HOLD_WAIT_S`] - still held, a claim is being written, and
-//! the move refuses rather than queue behind it; a last line with no newline (an append not under the lock, cut off) refuses too; (2) the sheet copied
-//! to `<dir>/<name>.moving`, synced, renamed onto `<dir>/<name>` (one rename, so no reader sees a part-written sheet), an empty
-//! `<name>.lock` made beside it, and the copy read back and compared byte for byte; (3) the switch (`--then`, the registry write that
-//! flips every reader to the new path) run by `sh -c` inside the hold - a failed switch leaves the old sheet live and unsealed and the
-//! equal copy in place, so a rerun reuses it; (4) the old sheet sealed read-only (`a-w`) and the lock released, so a writer that waited
-//! on it fails loudly on the sealed sheet instead of landing a line no tree reads. A copy already there that differs is refused (it may
-//! hold claims made at the new place); a sealed sheet with an equal copy is already moved.
-//!
-//! THE OWNER AT THE MOVE (463 T105): a claim's owner is its tree's directory name, so after step 8 the coordinator claims as
-//! `coordinator` while the clone's live claims stay `diagram-backlog`'s and would refuse it as another session's. `--reown FROM=TO`
-//! writes, under the same hold and before the copy, one release line and one reclaim line for each (feature, status) of FROM's live
-//! claims: `FROM | <f> | Q=<qs> | released by FROM: reowned to TO at the claims sheet's move | <date>`, then `TO | <f> | Q=<qs> |
-//! <status> | <date>`. Chosen over an owner alias in [`super::claim`] (a read-time map `diagram-backlog -> coordinator`) because the
-//! sheet then records the change itself, every later reader needs no rule, and the alias would outlive the parked clone. A rerun
-//! after a successful move stops at the seal (`already moved`, nothing written); a rerun after a failed switch reowns again and replaces
-//! the equal copy it left.
-//! A switch that fails after a reown gives the claims back under the same hold - the inverse pair, released by TO and reclaimed by
-//! FROM, on the sheet and the copy alike - so the sheet left live leaves them its live tree's (f155, lane-108's tier review); so does
-//! any error after the reown's lines are written - the copy's placement or read-back, the new lock, the switch's spawn (f157).
+// The claims sheet MOVED, the one way that keeps every live claim (463 T104): `l7r-gate research-claims move --to <dir> [--then
+// <switch>]`, `make research-claims-move TO=<dir> [THEN="<switch>"]`. WHY: step 8 of the develop branch layout's cutover moves the
+// sheet to `/diagram/.worktrees/` (`specs/463-develop-branch-layout/migration.md`, its `.clones/` entry list, 463 T102), and
+// `claims_file_hooks.rs` refuses any copy or move of the sheet in a session's Bash, with no escape; so the move is this command.
+//
+// The order (463 T102's): (1) the old sheet's lock taken, waiting at most [`HOLD_WAIT_S`] - still held, a claim is being written, and
+// the move refuses rather than queue behind it; a last line with no newline (an append not under the lock, cut off) refuses too; (2) the sheet copied
+// to `<dir>/<name>.moving`, synced, renamed onto `<dir>/<name>` (one rename, so no reader sees a part-written sheet), an empty
+// `<name>.lock` made beside it, and the copy read back and compared byte for byte; (3) the switch (`--then`, the registry write that
+// flips every reader to the new path) run by `sh -c` inside the hold - a failed switch leaves the old sheet live and unsealed and the
+// equal copy in place, so a rerun reuses it; (4) the old sheet sealed read-only (`a-w`) and the lock released, so a writer that waited
+// on it fails loudly on the sealed sheet instead of landing a line no tree reads. A copy already there that differs is refused (it may
+// hold claims made at the new place); a sealed sheet with an equal copy is already moved.
+//
+// THE OWNER AT THE MOVE (463 T105): a claim's owner is its tree's directory name, so after step 8 the coordinator claims as
+// `coordinator` while the clone's live claims stay `diagram-backlog`'s and would refuse it as another session's. `--reown FROM=TO`
+// writes, under the same hold and before the copy, one release line and one reclaim line for each (feature, status) of FROM's live
+// claims: `FROM | <f> | Q=<qs> | released by FROM: reowned to TO at the claims sheet's move | <date>`, then `TO | <f> | Q=<qs> |
+// <status> | <date>`. Chosen over an owner alias in [`super::claim`] (a read-time map `diagram-backlog -> coordinator`) because the
+// sheet then records the change itself, every later reader needs no rule, and the alias would outlive the parked clone. A rerun
+// after a successful move stops at the seal (`already moved`, nothing written); a rerun after a failed switch reowns again and replaces
+// the equal copy it left.
+// A switch that fails after a reown gives the claims back under the same hold - the inverse pair, released by TO and reclaimed by
+// FROM, on the sheet and the copy alike - so the sheet left live leaves them its live tree's (f155, lane-108's tier review); so does
+// any error after the reown's lines are written - the copy's placement or read-back, the new lock, the switch's spawn (f157).
 
 use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -30,12 +30,12 @@ use std::path::{Path, PathBuf};
 
 use l7r_shared::speckit::{py_name, py_parent};
 
-/// How long the move waits for the old sheet's lock before it refuses: a claim's append holds it for milliseconds, and a test
-/// process's other threads, forking, hold an inherited copy of a lock's descriptor for as long (a lock taken with no wait at all read
-/// as held in 2 of 52 parallel test runs, 463 T104). GUESS, a knob.
+// How long the move waits for the old sheet's lock before it refuses: a claim's append holds it for milliseconds, and a test
+// process's other threads, forking, hold an inherited copy of a lock's descriptor for as long (a lock taken with no wait at all read
+// as held in 2 of 52 parallel test runs, 463 T104). GUESS, a knob.
 pub const HOLD_WAIT_S: f64 = 2.0;
 
-/// What a move ended in: (0 moved or already moved, 1 refused; what is printed).
+// What a move ended in: (0 moved or already moved, 1 refused; what is printed).
 pub type Moved = (i32, String);
 
 fn refused(why: &str) -> Moved {
@@ -46,11 +46,11 @@ fn io(path: &Path) -> impl Fn(std::io::Error) -> String + '_ {
     move |e| format!("{}: {e}", path.display())
 }
 
-/// The copy at `dest` reads back as `bytes`.
-///
-/// # Errors
-///
-/// It differs, or cannot be read.
+// The copy at `dest` reads back as `bytes`.
+//
+// # Errors
+//
+// It differs, or cannot be read.
 pub fn verify(bytes: &[u8], dest: &Path) -> Result<(), String> {
     let back = std::fs::read(dest).map_err(io(dest))?;
     if back == bytes {
@@ -65,7 +65,7 @@ pub fn verify(bytes: &[u8], dest: &Path) -> Result<(), String> {
     }
 }
 
-/// `bytes` written to `<dest>.moving`, synced, renamed onto `dest` and the directory synced.
+// `bytes` written to `<dest>.moving`, synced, renamed onto `dest` and the directory synced.
 fn place(bytes: &[u8], dest: &Path) -> Result<(), String> {
     let temp = PathBuf::from(format!("{}.moving", dest.display()));
     let mut fh = std::fs::File::create(&temp).map_err(io(&temp))?;
@@ -79,8 +79,8 @@ fn place(bytes: &[u8], dest: &Path) -> Result<(), String> {
         .map_err(io(&dir))
 }
 
-/// The owner the live claims change to at the move (463 T105), with what reading them needs: the tree's top (feature 303's old page
-/// map) and the date its lines carry.
+// The owner the live claims change to at the move (463 T105), with what reading them needs: the tree's top (feature 303's old page
+// map) and the date its lines carry.
 pub struct Reown<'a> {
     pub from: &'a str,
     pub to: &'a str,
@@ -88,11 +88,11 @@ pub struct Reown<'a> {
     pub today: &'a str,
 }
 
-/// `FROM=TO` read as two distinct owner names a sheet line can carry (no blank, no `|`, no whitespace).
-///
-/// # Errors
-///
-/// Anything else, with the form it wants.
+// `FROM=TO` read as two distinct owner names a sheet line can carry (no blank, no `|`, no whitespace).
+//
+// # Errors
+//
+// Anything else, with the form it wants.
 pub fn owners(spec: &str) -> Result<(&str, &str), String> {
     let ok = |n: &str| !n.is_empty() && !n.contains('|') && !n.contains(char::is_whitespace);
     match spec.split_once('=') {
@@ -103,7 +103,7 @@ pub fn owners(spec: &str) -> Result<(&str, &str), String> {
     }
 }
 
-/// `reown.from`'s live claims in `text`, their questions grouped by (feature, status).
+// `reown.from`'s live claims in `text`, their questions grouped by (feature, status).
 type Held = std::collections::BTreeMap<(String, String), Vec<String>>;
 
 fn held_by(text: &str, reown: &Reown) -> Held {
@@ -120,7 +120,7 @@ fn held_by(text: &str, reown: &Reown) -> Held {
     groups
 }
 
-/// One release line by `from` (`released by <from>: <why>`) and one reclaim line by `to` for each group of `groups`.
+// One release line by `from` (`released by <from>: <why>`) and one reclaim line by `to` for each group of `groups`.
 fn handed(groups: &Held, from: &str, to: &str, why: &str, today: &str) -> Vec<String> {
     let released = groups.iter().map(|((f, _), qs)| {
         format!(
@@ -134,8 +134,8 @@ fn handed(groups: &Held, from: &str, to: &str, why: &str, today: &str) -> Vec<St
     released.chain(reclaimed).collect()
 }
 
-/// The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the move fail after them
-/// (f155, f157: a failed switch or an I/O error leaves the old sheet live, so its claims must stay FROM's, the live tree's).
+// The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the move fail after them
+// (f155, f157: a failed switch or an I/O error leaves the old sheet live, so its claims must stay FROM's, the live tree's).
 fn reown_at(
     sheet: &Path,
     bytes: &mut Vec<u8>,
@@ -165,7 +165,7 @@ fn reown_at(
     Ok((lines.len() / 2, undo))
 }
 
-/// The switch `then` run inside the hold: `None` none was given, else its exit status.
+// The switch `then` run inside the hold: `None` none was given, else its exit status.
 fn switch(then: Option<&str>) -> Result<Option<std::process::ExitStatus>, String> {
     let Some(cmd) = then else {
         return Ok(None);
@@ -177,7 +177,7 @@ fn switch(then: Option<&str>) -> Result<Option<std::process::ExitStatus>, String
         .map_err(io(Path::new("sh")))
 }
 
-/// `undo` (a reown's give-back) appended to the still-live `sheet`, and a copy at `dest` placed again equal to it; what to say of it.
+// `undo` (a reown's give-back) appended to the still-live `sheet`, and a copy at `dest` placed again equal to it; what to say of it.
 fn give_back(sheet: &Path, dest: &Path, undo: &[String]) -> Result<String, String> {
     if undo.is_empty() {
         return Ok(String::new());
@@ -195,7 +195,7 @@ fn give_back(sheet: &Path, dest: &Path, undo: &[String]) -> Result<String, Strin
     Ok(said)
 }
 
-/// The error `e` raised after the reown, with what giving the claims back ([`give_back`]) said or raised.
+// The error `e` raised after the reown, with what giving the claims back ([`give_back`]) said or raised.
 fn given_back(e: &str, sheet: &Path, dest: &Path, undo: &[String]) -> String {
     match give_back(sheet, dest, undo) {
         Ok(back) => format!("{e}{back}"),
@@ -203,8 +203,8 @@ fn given_back(e: &str, sheet: &Path, dest: &Path, undo: &[String]) -> String {
     }
 }
 
-/// The steps after the reown, any of which may fail: the copy placed and read back (`equal` already there), the new lock made and
-/// the switch run.
+// The steps after the reown, any of which may fail: the copy placed and read back (`equal` already there), the new lock made and
+// the switch run.
 fn settle(
     bytes: &[u8],
     dest: &Path,
@@ -224,8 +224,8 @@ fn settle(
     switch(then)
 }
 
-/// A sheet already sealed: moved where `dest` holds its bytes (`equal`), else refused. (Split from `relocate` by lane-111's fix-up
-/// r159, clippy's 100-line bar.)
+// A sheet already sealed: moved where `dest` holds its bytes (`equal`), else refused. (Split from `relocate` by lane-111's fix-up
+// r159, clippy's 100-line bar.)
 fn already_sealed(sheet: &Path, dest: &Path, equal: bool) -> Moved {
     if equal {
         (
@@ -245,12 +245,12 @@ fn already_sealed(sheet: &Path, dest: &Path, equal: bool) -> Moved {
     }
 }
 
-/// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold, `reown` the live claims'
-/// owner changed under it first.
-///
-/// # Errors
-///
-/// What a directory, the lock, a write, the read-back or the seal raised.
+// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold, `reown` the live claims'
+// owner changed under it first.
+//
+// # Errors
+//
+// What a directory, the lock, a write, the read-back or the seal raised.
 pub fn relocate(
     sheet: &Path,
     to: &Path,

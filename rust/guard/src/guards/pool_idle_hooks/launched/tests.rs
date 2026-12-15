@@ -1,4 +1,4 @@
-//! 470 T33: a background `make lane-wait` of the clone that the transcript says still runs passes the lane rule, `/proc` empty.
+// 470 T33: a background `make lane-wait` of the clone that the transcript says still runs passes the lane rule, `/proc` empty.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// The Bash call's record, as the harness writes it: the assistant's `tool_use`, its working directory `cwd`.
+// The Bash call's record, as the harness writes it: the assistant's `tool_use`, its working directory `cwd`.
 fn call(id: &str, command: &str, background: bool, cwd: &Path) -> String {
     json!({"type": "assistant", "cwd": cwd, "message": {"role": "assistant", "content": [
         {"type": "tool_use", "id": id, "name": "Bash",
@@ -22,7 +22,7 @@ fn call(id: &str, command: &str, background: bool, cwd: &Path) -> String {
     .to_string()
 }
 
-/// Its background result, the task's id in `toolUseResult`.
+// Its background result, the task's id in `toolUseResult`.
 fn result(id: &str, task: &str) -> String {
     json!({"type": "user", "message": {"role": "user", "content": [
         {"tool_use_id": id, "type": "tool_result", "content": format!("Command running in background with ID: {task}.")}
@@ -30,7 +30,7 @@ fn result(id: &str, task: &str) -> String {
     .to_string()
 }
 
-/// The task's completion notice.
+// The task's completion notice.
 fn notice(task: &str) -> String {
     json!({"type": "queue-operation", "operation": "enqueue", "content": format!(
         "<task-notification>\n<task-id>{task}</task-id>\n<status>completed</status>\n<summary>Background command completed (exit code 0)</summary>\n</task-notification>"
@@ -42,8 +42,8 @@ fn stop_in(transcript: &Path) -> Value {
     json!({"hook_event_name": "Stop", "last_assistant_message": "done", "transcript_path": transcript})
 }
 
-/// RED FIRST (470 T33): the lane holds an open batch, `/proc` shows no wait (it has just exited), and the transcript holds the
-/// background `make -C <clone> -s lane-wait 2>&1 | tail -3` with no notice yet - the Stop passes; with its notice, it is held.
+// RED FIRST (470 T33): the lane holds an open batch, `/proc` shows no wait (it has just exited), and the transcript holds the
+// background `make -C <clone> -s lane-wait 2>&1 | tail -3` with no notice yet - the Stop passes; with its notice, it is held.
 #[test]
 fn a_background_lane_wait_with_no_notice_yet_passes_the_lane_rule() {
     let dir = TempDir::new("guard-pool-idle-launched");
@@ -74,8 +74,8 @@ fn a_background_lane_wait_with_no_notice_yet_passes_the_lane_rule() {
     ));
 }
 
-/// Which calls count: the clone's wait by `-C` or by the record's working directory (or a `cd` before it), in the background, its
-/// result's task with no notice; never another clone's, a foreground call, another target, or a call with no background result.
+// Which calls count: the clone's wait by `-C` or by the record's working directory (or a `cd` before it), in the background, its
+// result's task with no notice; never another clone's, a foreground call, another target, or a call with no background result.
 #[test]
 fn only_a_running_background_wait_of_this_clone_counts() {
     let dir = TempDir::new("guard-pool-idle-launched-which");
@@ -164,7 +164,7 @@ fn a_brief_make_is_make_with_builder_brief_its_one_target() {
     assert!(!super::brief_make(&[]));
 }
 
-/// `lines` lines of an assistant's text, about 1 KB each, naming no wait and no background task.
+// `lines` lines of an assistant's text, about 1 KB each, naming no wait and no background task.
 fn filler(lines: usize) -> String {
     let line = json!({"type": "assistant", "message": {"role": "assistant", "content": [
         {"type": "text", "text": "x".repeat(1000)}
@@ -173,10 +173,10 @@ fn filler(lines: usize) -> String {
     format!("{line}\n").repeat(lines)
 }
 
-/// RED FIRST (477 T300): the newest launch is read from the transcript's end - the coordinator's 770 MB transcript was read whole
-/// from its start every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop, 14.3G of its 16.3G instructions, 2026-12-09) - and past the
-/// newest launches asked (`NEWEST`), an older one still running is not asked. Since 477 T373 the newest calls are kept by the
-/// transcript's growth, its bytes read once (`a_second_reading_scans_only_the_bytes_appended`).
+// RED FIRST (477 T300): the newest launch is read from the transcript's end - the coordinator's 770 MB transcript was read whole
+// from its start every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop, 14.3G of its 16.3G instructions, 2026-12-09) - and past the
+// newest launches asked (`NEWEST`), an older one still running is not asked. Since 477 T373 the newest calls are kept by the
+// transcript's growth, its bytes read once (`a_second_reading_scans_only_the_bytes_appended`).
 #[test]
 fn the_newest_launch_is_read_from_the_transcript_s_end() {
     let dir = TempDir::new("guard-pool-idle-launched-end");
@@ -223,8 +223,8 @@ fn the_newest_launch_is_read_from_the_transcript_s_end() {
     assert_eq!(task.as_deref(), Some("b5"));
 }
 
-/// 477 T300: a call stamped before the session's own process began is not asked - a wait launched before it is no call of this
-/// session - and without that floor (a suite's `/proc`) it is asked as before.
+// 477 T300: a call stamped before the session's own process began is not asked - a wait launched before it is no call of this
+// session - and without that floor (a suite's `/proc`) it is asked as before.
 #[test]
 fn the_reading_stops_where_the_session_s_process_began() {
     let dir = TempDir::new("guard-pool-idle-launched-since");
@@ -272,7 +272,7 @@ fn the_reading_stops_where_the_session_s_process_began() {
     );
 }
 
-/// 477 T300: the session's process start is its nearest `claude` above the hook's process, its start ticks past the boot second.
+// 477 T300: the session's process start is its nearest `claude` above the hook's process, its start ticks past the boot second.
 #[test]
 fn the_session_began_when_its_claude_process_started() {
     let proc = TempDir::new("guard-pool-idle-launched-began");
@@ -296,7 +296,7 @@ fn the_session_began_when_its_claude_process_started() {
     assert_eq!(super::session_began(&proc, 21), None);
 }
 
-/// A Bash call's foreground result: no background task (it ended in the call).
+// A Bash call's foreground result: no background task (it ended in the call).
 fn ended_here(id: &str) -> String {
     json!({"type": "user", "message": {"role": "user", "content": [
         {"tool_use_id": id, "type": "tool_result", "content": "BUILDER-BRIEF 451 T3"}
@@ -304,10 +304,10 @@ fn ended_here(id: &str) -> String {
     .to_string()
 }
 
-/// RED FIRST (477 T346): a brief run in the foreground has ended, and counts among the newest launches asked. The coordinator runs
-/// its `make builder-brief` in the foreground, so no brief call had a background task to ask, `NEWEST` was never reached, and every
-/// pool-idle Stop over a free tree read its transcript back to the session's start (2.75G of a 4.69G-instruction Stop, callgrind
-/// 2026-12-10, the 784 MB transcript read from 2026-12-06).
+// RED FIRST (477 T346): a brief run in the foreground has ended, and counts among the newest launches asked. The coordinator runs
+// its `make builder-brief` in the foreground, so no brief call had a background task to ask, `NEWEST` was never reached, and every
+// pool-idle Stop over a free tree read its transcript back to the session's start (2.75G of a 4.69G-instruction Stop, callgrind
+// 2026-12-10, the 784 MB transcript read from 2026-12-06).
 #[test]
 fn a_brief_ended_in_the_foreground_counts_among_the_newest_asked() {
     let dir = TempDir::new("guard-pool-idle-launched-fg");
@@ -353,10 +353,10 @@ fn a_brief_ended_in_the_foreground_counts_among_the_newest_asked() {
     assert_eq!(task.as_deref(), Some("b0"));
 }
 
-/// RED FIRST (477 T346): a `;` written against a word (`... >> log.md; S=...; make builder-brief ...`) splits the command as bash
-/// splits it. The coordinator's own brief calls are written so (2026-12-10 13:43Z: `echo ... >> <file>; S=<dir>; SCHED_OK="the
-/// GM's run: 477 T353, ..." make builder-brief T=T353 F=477 KIND=fix > $S/brief-477-T353.txt 2>&1; echo rc=$?`), and the old matcher
-/// read the whole line as one command headed by `echo`: no brief call was ever met, and the Stop read the transcript to its start.
+// RED FIRST (477 T346): a `;` written against a word (`... >> log.md; S=...; make builder-brief ...`) splits the command as bash
+// splits it. The coordinator's own brief calls are written so (2026-12-10 13:43Z: `echo ... >> <file>; S=<dir>; SCHED_OK="the
+// GM's run: 477 T353, ..." make builder-brief T=T353 F=477 KIND=fix > $S/brief-477-T353.txt 2>&1; echo rc=$?`), and the old matcher
+// read the whole line as one command headed by `echo`: no brief call was ever met, and the Stop read the transcript to its start.
 #[test]
 fn a_semicolon_against_a_word_ends_its_command() {
     let clone = Path::new("/c");
@@ -396,9 +396,9 @@ fn a_semicolon_against_a_word_ends_its_command() {
     ));
 }
 
-/// RED FIRST (477 T373): a reading after the transcript grew scans only the bytes appended since the last - the coordinator's
-/// pool-idle Stop read it back to the newest launches every Stop (`launched::newest` 347M of a 1.93G-instruction Stop, callgrind
-/// 2026-12-10) - and answers as a whole reading does: the launch still running, then its notice ending it.
+// RED FIRST (477 T373): a reading after the transcript grew scans only the bytes appended since the last - the coordinator's
+// pool-idle Stop read it back to the newest launches every Stop (`launched::newest` 347M of a 1.93G-instruction Stop, callgrind
+// 2026-12-10) - and answers as a whole reading does: the launch still running, then its notice ending it.
 #[test]
 fn a_second_reading_scans_only_the_bytes_appended() {
     let dir = TempDir::new("guard-pool-idle-launched-grown");
@@ -438,8 +438,8 @@ fn a_second_reading_scans_only_the_bytes_appended() {
     );
 }
 
-/// The newest calls kept in the session's directory (477 T373) are read back by a new process - each call with its time and its
-/// background task, or none - and answer as the reading that kept them, folding no byte again.
+// The newest calls kept in the session's directory (477 T373) are read back by a new process - each call with its time and its
+// background task, or none - and answer as the reading that kept them, folding no byte again.
 #[test]
 fn the_kept_calls_are_read_back_by_a_new_process() {
     let dir = TempDir::new("guard-pool-idle-launched-kept");
@@ -476,7 +476,7 @@ fn the_kept_calls_are_read_back_by_a_new_process() {
     assert_eq!((again.0.as_deref(), again.1), (Some("b0"), 0));
 }
 
-/// Its background result naming the file the task's output is written to, as the harness gives it (`backgroundOutputPath`).
+// Its background result naming the file the task's output is written to, as the harness gives it (`backgroundOutputPath`).
 fn result_at(id: &str, task: &str, output: &Path) -> String {
     json!({"type": "user", "message": {"role": "user", "content": [
         {"tool_use_id": id, "type": "tool_result", "content": format!("Command running in background with ID: {task}.")}
@@ -484,11 +484,11 @@ fn result_at(id: &str, task: &str, output: &Path) -> String {
     .to_string()
 }
 
-/// RED FIRST (477 T543): on 2026-12-15 the pool-idle hook named background task bgd1vetek as the session's running lane-wait,
-/// its process long gone (its output last written 2026-12-14T10:25Z), so no wait was started and the session's wake-up was down
-/// unnoticed. With no wait in `/proc`, a launch the transcript reads as running counts only while its output file was written
-/// within `launched::GONE_S` - the moment 470 T33 kept (the make just exited, its notice on its way); an output file stale or
-/// gone is a dead wait, and the Stop is held. A result naming no output file reads as before.
+// RED FIRST (477 T543): on 2026-12-15 the pool-idle hook named background task bgd1vetek as the session's running lane-wait,
+// its process long gone (its output last written 2026-12-14T10:25Z), so no wait was started and the session's wake-up was down
+// unnoticed. With no wait in `/proc`, a launch the transcript reads as running counts only while its output file was written
+// within `launched::GONE_S` - the moment 470 T33 kept (the make just exited, its notice on its way); an output file stale or
+// gone is a dead wait, and the Stop is held. A result naming no output file reads as before.
 #[test]
 fn a_launch_whose_output_is_stale_or_gone_with_no_wait_in_proc_is_no_wait() {
     let dir = TempDir::new("guard-pool-idle-launched-dead");

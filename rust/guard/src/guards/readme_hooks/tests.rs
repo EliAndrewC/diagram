@@ -1,4 +1,4 @@
-//! The decider on the suite's shapes (`tests/hooks/test-readme-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes (`tests/hooks/test-readme-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::{json, Value};
 
@@ -6,7 +6,7 @@ use super::{decide, hit};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-/// The tree the cases are judged against, and a clone of it.
+// The tree the cases are judged against, and a clone of it.
 const MAIN: &str = "/repo";
 const CLONE: &str = "/repo/.clones/c";
 
@@ -18,7 +18,7 @@ fn event(tool: &str, input: &Value) -> Event {
     }
 }
 
-/// A Bash call standing in `standing` ("" for an event with no `cwd`).
+// A Bash call standing in `standing` ("" for an event with no `cwd`).
 fn at(cmd: &str, standing: &str) -> Option<String> {
     let mut e = event("Bash", &json!({"command": cmd}));
     if !standing.is_empty() {
@@ -208,8 +208,8 @@ fn a_git_redirect_a_shell_program_and_a_python_program_are_judged_by_where_they_
     );
 }
 
-/// 467 T36 (467 T11's flaw in the shared reader): a README's write a program only quotes - in a comment on a line that writes, or
-/// inside another string - is no write of it; the README it writes is.
+// 467 T36 (467 T11's flaw in the shared reader): a README's write a program only quotes - in a comment on a line that writes, or
+// inside another string - is no write of it; the README it writes is.
 #[test]
 fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
     let py = |body: &str| {
@@ -234,11 +234,11 @@ fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
     assert_eq!(got.as_deref(), Some("/repo/.clones/c/README.md"));
 }
 
-/// The `.git` files and configs, by path under the fixture's root, as git writes them: a mirror whose origin is a neutral URL (the
-/// rule reads the mirror's own), a clone in it, and outside both a builder's worktree of the clone, a clone of the clone and a
-/// `file://` clone of that, a repository whose origin is the mirror's by another scheme, a `.git` file naming another's git dir
-/// relatively - and, not copies, a repository whose origin only shares the mirror's prefix, a clone of a bare repository of its
-/// own, a scratch repository, a malformed `.git` file, two clones of each other and a directory in no repository.
+// The `.git` files and configs, by path under the fixture's root, as git writes them: a mirror whose origin is a neutral URL (the
+// rule reads the mirror's own), a clone in it, and outside both a builder's worktree of the clone, a clone of the clone and a
+// `file://` clone of that, a repository whose origin is the mirror's by another scheme, a `.git` file naming another's git dir
+// relatively - and, not copies, a repository whose origin only shares the mirror's prefix, a clone of a bare repository of its
+// own, a scratch repository, a malformed `.git` file, two clones of each other and a directory in no repository.
 fn copies(root: &std::path::Path) {
     let p = |rel: &str| format!("{}/{rel}", root.display());
     let origin = |url: &str| {
@@ -285,7 +285,7 @@ fn copies(root: &std::path::Path) {
     }
 }
 
-/// A copy of this project anywhere is the tree, known by what its directory is (`copies`, the fixture), never by its path.
+// A copy of this project anywhere is the tree, known by what its directory is (`copies`, the fixture), never by its path.
 #[test]
 fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t67-{}", std::process::id()));
@@ -347,7 +347,7 @@ fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
     std::fs::remove_dir_all(&root).unwrap_or_default();
 }
 
-/// A work tree the command itself makes is not on disk when the guard reads: judged by what it is a work tree of.
+// A work tree the command itself makes is not on disk when the guard reads: judged by what it is a work tree of.
 #[test]
 fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t67-made-{}", std::process::id()));
@@ -430,10 +430,10 @@ fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
     std::fs::remove_dir_all(&root).unwrap_or_default();
 }
 
-/// A work tree the command makes holds the READMEs written under its place and no other (the plan review's (b)3c, round 2): T67's
-/// own cp beside a `git worktree add` passes. The place is the walk's where the call runs - `worktree add`'s path past its valued
-/// options, relative to its `-C`; a clone's directory, else the one git names from its source; a variable's as the walk expands it -
-/// and one the walk cannot resolve fails closed, every README the command writes counted.
+// A work tree the command makes holds the READMEs written under its place and no other (the plan review's (b)3c, round 2): T67's
+// own cp beside a `git worktree add` passes. The place is the walk's where the call runs - `worktree add`'s path past its valued
+// options, relative to its `-C`; a clone's directory, else the one git names from its source; a variable's as the walk expands it -
+// and one the walk cannot resolve fails closed, every README the command writes counted.
 #[test]
 fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
     let long = format!(
@@ -532,10 +532,10 @@ fn the_refusal_and_the_escape() {
     assert!(decide(&none, &Session::from_input(&none.input)).is_empty());
 }
 
-/// 451 T113: a Python program's triple-quoted text nothing closes, forty escapes after its opening - `TRIPLE`, which
-/// `program_writes` dropped the text with, took a backslash with the character after it or alone, so its backtracking search tried
-/// 2^40 readings, and the guard gave no answer in 10 s (measured 2026-11-21, `/tmp/t113/probe-before.txt`); a lone quote closes the
-/// single-quoted reading. Judged in a child under a deadline.
+// 451 T113: a Python program's triple-quoted text nothing closes, forty escapes after its opening - `TRIPLE`, which
+// `program_writes` dropped the text with, took a backslash with the character after it or alone, so its backtracking search tried
+// 2^40 readings, and the guard gave no answer in 10 s (measured 2026-11-21, `/tmp/t113/probe-before.txt`); a lone quote closes the
+// single-quoted reading. Judged in a child under a deadline.
 #[test]
 fn a_triple_quote_nothing_closes_is_judged_in_time() {
     const CHILD: &str = "L7R_README_TRIPLE_IN_TIME";
@@ -557,9 +557,9 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
     assert!(hit, "{said}");
 }
 
-/// 451 T113: the program's text without its triple-quoted strings is what the pattern it replaced (`TRIPLE`, built here) left with
-/// `replace_all`, on every text of up to 5 pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline
-/// and a character of two bytes (37,449 texts); the spans themselves are held to the pattern in `shared::shape`'s tests.
+// 451 T113: the program's text without its triple-quoted strings is what the pattern it replaced (`TRIPLE`, built here) left with
+// `replace_all`, on every text of up to 5 pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline
+// and a character of two bytes (37,449 texts); the spans themselves are held to the pattern in `shared::shape`'s tests.
 #[test]
 fn the_text_without_its_triples_is_the_patterns() {
     let pattern =
@@ -572,10 +572,10 @@ fn the_text_without_its_triples_is_the_patterns() {
     }
 }
 
-/// 463 T022 (FR-008): in the develop branch layout the mirror holds the common directory and every tree is a `.worktrees/<role>`
-/// whose `.git` is a FILE: a README in the coordinator's tree or a builder's is the tree's, a worktree of the mirror made anywhere is
-/// a copy (its pointer followed by the resolver to the mirror's common directory), and so is a clone of the mirror's origin; a
-/// scratch repository beside it is not.
+// 463 T022 (FR-008): in the develop branch layout the mirror holds the common directory and every tree is a `.worktrees/<role>`
+// whose `.git` is a FILE: a README in the coordinator's tree or a builder's is the tree's, a worktree of the mirror made anywhere is
+// a copy (its pointer followed by the resolver to the mirror's common directory), and so is a clone of the mirror's origin; a
+// scratch repository beside it is not.
 #[test]
 fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t022-{}", std::process::id()));

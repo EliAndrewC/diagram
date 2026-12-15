@@ -1,18 +1,18 @@
-//! A file's stat as the read table holds it, and the filesystem's own clock (feature 449 T221, from
-//! `specs/449-rust-codebase/derivations/T219-pipeline.md`, Keep 2: a stored digest is reused only while the file's size, mtime (ns), ctime
-//! and inode all match its row AND its mtime is older than the row's own hashing - the racy-file rule).
-//!
-//! THE CLOCK IS THE FILESYSTEM'S: a file's timestamps come from the kernel's coarse clock, which can stand up to a tick behind the precise
-//! one `SystemTime::now` reads, so a file written just after a precise "now" could carry an earlier time than it. Every reference time the
-//! cache compares a file's times with is therefore itself a file's time - [`fs_clock`] writes a byte and reads its mtime back - as git
-//! compares a racily clean entry with its index file's mtime.
-//!
-//! Research: plumbing - NONE: reads a file's metadata, deciding nothing about a map
+// A file's stat as the read table holds it, and the filesystem's own clock (feature 449 T221, from
+// `specs/449-rust-codebase/derivations/T219-pipeline.md`, Keep 2: a stored digest is reused only while the file's size, mtime (ns), ctime
+// and inode all match its row AND its mtime is older than the row's own hashing - the racy-file rule).
+//
+// THE CLOCK IS THE FILESYSTEM'S: a file's timestamps come from the kernel's coarse clock, which can stand up to a tick behind the precise
+// one `SystemTime::now` reads, so a file written just after a precise "now" could carry an earlier time than it. Every reference time the
+// cache compares a file's times with is therefore itself a file's time - [`fs_clock`] writes a byte and reads its mtime back - as git
+// compares a racily clean entry with its index file's mtime.
+//
+// Research: plumbing - NONE: reads a file's metadata, deciding nothing about a map
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::Path;
 
-/// What the table holds of a path: absent (a miss is a read, T221), or present with its size, mtime and ctime (ns) and inode.
+// What the table holds of a path: absent (a miss is a read, T221), or present with its size, mtime and ctime (ns) and inode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stat {
     Absent,
@@ -24,12 +24,12 @@ pub enum Stat {
     },
 }
 
-/// `seconds` and `nanos` as nanoseconds.
+// `seconds` and `nanos` as nanoseconds.
 fn ns(seconds: i64, nanos: i64) -> i128 {
     i128::from(seconds) * 1_000_000_000 + i128::from(nanos)
 }
 
-/// The stat of `path`, its symlinks followed (a font directory's links are what the raster loads through); anything unreadable is absent.
+// The stat of `path`, its symlinks followed (a font directory's links are what the raster loads through); anything unreadable is absent.
 #[must_use]
 pub fn stat(path: &Path) -> Stat {
     std::fs::metadata(path).map_or(Stat::Absent, |m| Stat::Present {
@@ -41,7 +41,7 @@ pub fn stat(path: &Path) -> Stat {
 }
 
 impl Stat {
-    /// The later of its mtime and ctime: what the racy-file rule holds against a reference time. None for an absent file.
+    // The later of its mtime and ctime: what the racy-file rule holds against a reference time. None for an absent file.
     #[must_use]
     pub fn newest(&self) -> Option<i128> {
         match self {
@@ -50,14 +50,14 @@ impl Stat {
         }
     }
 
-    /// Whether the stat may stand for content hashed at `hashed` (the filesystem's clock then): an absent file always may; a present one
-    /// only where neither of its times reaches `hashed`, so no write after the hashing can carry the same times.
+    // Whether the stat may stand for content hashed at `hashed` (the filesystem's clock then): an absent file always may; a present one
+    // only where neither of its times reaches `hashed`, so no write after the hashing can carry the same times.
     #[must_use]
     pub fn settled_before(&self, hashed: i128) -> bool {
         self.newest().is_none_or(|t| t < hashed)
     }
 
-    /// The four cells the table writes: size, mtime, ctime, inode, each `-` for an absent file.
+    // The four cells the table writes: size, mtime, ctime, inode, each `-` for an absent file.
     #[must_use]
     pub fn cells(&self) -> [String; 4] {
         match self {
@@ -76,7 +76,7 @@ impl Stat {
         }
     }
 
-    /// The stat the four cells [`Stat::cells`] wrote, or None where they are not such cells.
+    // The stat the four cells [`Stat::cells`] wrote, or None where they are not such cells.
     #[must_use]
     pub fn from_cells(cells: &[&str]) -> Option<Self> {
         match cells {
@@ -92,10 +92,10 @@ impl Stat {
     }
 }
 
-/// The filesystem's clock now: the file at `file` written (its content this process's id) and its mtime read back.
-///
-/// # Errors
-/// The file cannot be written, or then read.
+// The filesystem's clock now: the file at `file` written (its content this process's id) and its mtime read back.
+//
+// # Errors
+// The file cannot be written, or then read.
 pub fn fs_clock(file: &Path) -> std::io::Result<i128> {
     std::fs::write(file, std::process::id().to_string())?;
     let m = std::fs::metadata(file)?;
@@ -106,8 +106,8 @@ pub fn fs_clock(file: &Path) -> std::io::Result<i128> {
 mod tests {
     use super::{fs_clock, stat, Stat};
 
-    /// A present file's four cells read back as its stat, an absent one's as absent; anything else is no stat. The racy-file rule: a file
-    /// settles only before the time it is held against.
+    // A present file's four cells read back as its stat, an absent one's as absent; anything else is no stat. The racy-file rule: a file
+    // settles only before the time it is held against.
     #[test]
     fn a_stat_round_trips_its_cells_and_settles_only_before_its_hashing() {
         let dir = l7r_shared::tempdir::TempDir::new("cache-stat");

@@ -1,7 +1,7 @@
-//! The citations a block writes in no FR, SC or D id (461 T69: 461 T65's bundle carried none of them): a task's numbered decision,
-//! `T16's Decision 3`, and an entry of another of the feature's files, `data-model.md, "A repair entry"` or `data-model.md's repair
-//! entry`. Measured 2026-11-27 over every `specs/*/plan.md` and `plan-done.md`: 10 task decisions so named (all 461's), 6 quoted entries
-//! of `data-model.md` and 5 of its `<word> entry`; `request.md`'s 29 quotes are the GM's words, which the bundle's `request.md` carries.
+// The citations a block writes in no FR, SC or D id (461 T69: 461 T65's bundle carried none of them): a task's numbered decision,
+// `T16's Decision 3`, and an entry of another of the feature's files, `data-model.md, "A repair entry"` or `data-model.md's repair
+// entry`. Measured 2026-11-27 over every `specs/*/plan.md` and `plan-done.md`: 10 task decisions so named (all 461's), 6 quoted entries
+// of `data-model.md` and 5 of its `<word> entry`; `request.md`'s 29 quotes are the GM's words, which the bundle's `request.md` carries.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -12,23 +12,23 @@ use super::super::super::sections::{re, task_sections};
 use super::super::{paragraphs, plans_of, read, HEADING};
 use super::{dir_of, not_found};
 
-/// `[<feature> ]T<n>'s Decision <k>` or `Decisions <k> and <m>`: the feature group 1, the task 2, the numbers 3.
+// `[<feature> ]T<n>'s Decision <k>` or `Decisions <k> and <m>`: the feature group 1, the task 2, the numbers 3.
 static TASK_DECISION: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?<![-\w])(?:(\d{3})\s+)?(T\d+[a-z]?)'s\s+Decisions?\s+(\d+(?:(?:,\s*|,?\s+(?:and|or)\s+)\d+\b)*)",
     )
 });
-/// A numbered decision of a task's `**Decisions**` list, `3. **...**`.
+// A numbered decision of a task's `**Decisions**` list, `3. **...**`.
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^[ \t]*(\d+)\. \*\*"));
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"\d+"));
-/// A file of the feature named with a quoted heading or phrase, `data-model.md, "A repair entry"` (group 1 the file, 2 the words), or
-/// with its `<word> entry`, `data-model.md's repair entry` (group 1 the file, 3 the word).
+// A file of the feature named with a quoted heading or phrase, `data-model.md, "A repair entry"` (group 1 the file, 2 the words), or
+// with its `<word> entry`, `data-model.md's repair entry` (group 1 the file, 3 the word).
 static FILE_ENTRY: LazyLock<Regex> = LazyLock::new(|| {
     re(r#"(?<![\w/.-])([a-z][\w-]*\.md)(?:,\s+"([^"]+)"|'s\s+([a-z][\w-]*)\s+entry\b)"#)
 });
 static HEADING_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{1,6}) (.*)$"));
 
-/// The text each of `bodies`' citations in these forms names, under a line naming it, or its NOT FOUND line; each once.
+// The text each of `bodies`' citations in these forms names, under a line naming it, or its NOT FOUND line; each once.
 pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     // one text once, whichever form named it (`data-model.md, "A repair entry"` and `data-model.md's repair entry`)
@@ -57,8 +57,8 @@ pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<Str
     out
 }
 
-/// Decision `k` of `task`'s `**Decisions**` list in feature `no`'s plans (to the list's next heading, so its Approach checklist's same
-/// number is never read).
+// Decision `k` of `task`'s `**Decisions**` list in feature `no`'s plans (to the list's next heading, so its Approach checklist's same
+// number is never read).
 fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
     let rid = format!("{task}'s Decision {k}");
     let dir = match dir_of(spec_dir, no) {
@@ -100,8 +100,8 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
         )
 }
 
-/// The section of `file` under the heading holding `words` or `<entry> entry` (to its next heading of its level or higher), else for
-/// quoted words the paragraph holding them.
+// The section of `file` under the heading holding `words` or `<entry> entry` (to its next heading of its level or higher), else for
+// quoted words the paragraph holding them.
 fn file_entry(spec_dir: &Path, file: &str, words: Option<&str>, entry: Option<&str>) -> String {
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let (rid, sought) = match (words, entry) {
@@ -141,8 +141,8 @@ fn file_entry(spec_dir: &Path, file: &str, words: Option<&str>, entry: Option<&s
     )
 }
 
-/// The first heading of `text` (below its title) whose words hold `sought`, ignoring case, with its body to the next heading of its
-/// level or higher.
+// The first heading of `text` (below its title) whose words hold `sought`, ignoring case, with its body to the next heading of its
+// level or higher.
 fn heading_section(text: &str, sought: &str) -> Option<String> {
     let heads: Vec<(usize, usize, bool)> = HEADING_LINE
         .captures_iter(text)

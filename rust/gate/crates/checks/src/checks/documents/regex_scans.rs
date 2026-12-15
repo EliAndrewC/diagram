@@ -1,16 +1,16 @@
-//! Every `fancy_regex` pattern of the Rust tools is built with no step limit, and every scan ends on its first error (feature 449 T185).
-//!
-//! WHY: `fancy_regex` 0.14 gives up a backtracking search past its step limit - a million by default - with an `Err` its iterators
-//! repeat without advancing, so a `.flatten()` over a `find_iter` retried forever at 100% CPU (`make quick` on a 157 KB one-line file,
-//! T151; `make decide` and `make task-add` on 449's 1 MB of plan, T194), and a single search past the limit quietly read as no match.
-//! T185 built every pattern through `l7r_shared::regex` (the limit lifted, its comment has the measurements) and ended every
-//! scan with `.map_while(Result::ok)`; this check refuses a new site of either kind, its message the compliant call.
+// Every `fancy_regex` pattern of the Rust tools is built with no step limit, and every scan ends on its first error (feature 449 T185).
+//
+// WHY: `fancy_regex` 0.14 gives up a backtracking search past its step limit - a million by default - with an `Err` its iterators
+// repeat without advancing, so a `.flatten()` over a `find_iter` retried forever at 100% CPU (`make quick` on a 157 KB one-line file,
+// T151; `make decide` and `make task-add` on 449's 1 MB of plan, T194), and a single search past the limit quietly read as no match.
+// T185 built every pattern through `l7r_shared::regex` (the limit lifted, its comment has the measurements) and ended every
+// scan with `.map_while(Result::ok)`; this check refuses a new site of either kind, its message the compliant call.
 
 use std::path::Path;
 
 use super::{files_under, read, rel, root};
 
-/// The files the rules do not read, each with its reason.
+// The files the rules do not read, each with its reason.
 const EXEMPT: [(&str, &str); 2] = [
     (
         "rust/guard/shared/src/regex.rs",
@@ -22,15 +22,15 @@ const EXEMPT: [(&str, &str); 2] = [
     ),
 ];
 
-/// What a scan's iterator may be followed by: the adapter that ends on the first error (spelled in full where a crate's own `Result`
-/// shadows the standard one), or one item taken.
+// What a scan's iterator may be followed by: the adapter that ends on the first error (spelled in full where a crate's own `Result`
+// shadows the standard one), or one item taken.
 const SCAN_ENDS: [&str; 3] = [
     ".map_while(Result::ok)",
     ".map_while(std::result::Result::ok)",
     ".next()",
 ];
 
-/// What a regex split's iterator may not be followed by: the adapters that skip an error and ask again.
+// What a regex split's iterator may not be followed by: the adapters that skip an error and ask again.
 const SKIPS: [&str; 4] = [
     ".flatten()",
     ".filter_map(Result::ok)",
@@ -41,7 +41,7 @@ const SKIPS: [&str; 4] = [
 const BUILD_FIX: &str = "keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_shared::regex::build(pattern)` (in the guard crate `crate::shared::regex::build`), or `regex::builder(pattern)` to set another option first";
 const SCAN_FIX: &str = "an error at the regex engine's limit repeats without advancing, so the scan can spin forever - end it on its first error with `.map_while(Result::ok)` (`.map_while(std::result::Result::ok)` where the crate's own `Result` shadows the standard one)";
 
-/// The index of the `)` that closes the `(` at `open`, string and character literals skipped; None where it never closes.
+// The index of the `)` that closes the `(` at `open`, string and character literals skipped; None where it never closes.
 fn closing(src: &[u8], open: usize) -> Option<usize> {
     let (mut depth, mut i) = (0usize, open);
     while i < src.len() {
@@ -71,7 +71,7 @@ fn line_of(src: &str, at: usize) -> usize {
     src[..at].matches('\n').count() + 1
 }
 
-/// Each refused construction or scan in one source file, named by `name` and its line, with its fix.
+// Each refused construction or scan in one source file, named by `name` and its line, with its fix.
 fn of_source(name: &str, src: &str) -> Vec<String> {
     let mut out: Vec<(usize, String)> = Vec::new();
     for (at, _) in src.match_indices("::new(") {
@@ -114,7 +114,7 @@ fn of_source(name: &str, src: &str) -> Vec<String> {
     out.into_iter().map(|(_, problem)| problem).collect()
 }
 
-/// Every refused site under `rust/` of the tree at `top`.
+// Every refused site under `rust/` of the tree at `top`.
 fn problems(top: &Path) -> Vec<String> {
     files_under(&top.join("rust"), ".rs")
         .iter()

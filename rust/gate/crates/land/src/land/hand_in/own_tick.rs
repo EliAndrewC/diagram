@@ -1,21 +1,21 @@
-//! THE HAND-IN CARRIES ITS TICK (486 T05; plan D2, spec US1 scenarios 1 and 2, FR-001, FR-002): after the apply verifies and the
-//! first pass is clear, and before the one commit, the tree (base plus work) is ticked by the tick `make tick` ticks with
-//! (`l7r_gate_task::tick::tick`, in process) for each task the hand-in completes - its own tasks its message completes
-//! (`Completes:`/`Leaves open:`, the measurement's account, `completes::ticked`) and each it builds inside it (`Built here:`, which
-//! `make builder-done ALSO=` writes, `on_main::inside`) - every check that tick runs at the promotion today run here, the landed
-//! check alone left out (`--landing`'s form, as the promotion's tick leaves it: main does not hold the work yet). Its writes - the
-//! box, the verify note, the archive move - are staged by the commit's `git add -A` into the hand-in's one commit, so the task's state
-//! is written once, by its hand-in, with its work.
-//!
-//! - A box already ticked in the tree is passed over, never refused (a lost swap's carry and a resume apply a commit already holding
-//!   its tick; a filing may have ticked it).
-//! - A BUILD HALF ticks nothing: its commit stays off `staging` and its closing half's hand-in carries the tick (461 T133, D17).
-//! - A REFUSED TICK REFUSES THE HAND-IN (FR-002, SC-005): the tree put back as a refused apply leaves it - the work uncommitted on its
-//!   old base, the scratch refs gone, nothing committed, `staging` unmoved - and the tick's words printed.
-//!
-//! - THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where a feature's ticks here close it (its last open boxes, no
-//!   `report.md`), the report is written first by `make feature-report WRITE=1`'s writer (`closing_report::write`) and goes into the
-//!   same commit; a writer's refusal refuses the hand-in as a refused tick does, its words said.
+// THE HAND-IN CARRIES ITS TICK (486 T05; plan D2, spec US1 scenarios 1 and 2, FR-001, FR-002): after the apply verifies and the
+// first pass is clear, and before the one commit, the tree (base plus work) is ticked by the tick `make tick` ticks with
+// (`l7r_gate_task::tick::tick`, in process) for each task the hand-in completes - its own tasks its message completes
+// (`Completes:`/`Leaves open:`, the measurement's account, `completes::ticked`) and each it builds inside it (`Built here:`, which
+// `make builder-done ALSO=` writes, `on_main::inside`) - every check that tick runs at the promotion today run here, the landed
+// check alone left out (`--landing`'s form, as the promotion's tick leaves it: main does not hold the work yet). Its writes - the
+// box, the verify note, the archive move - are staged by the commit's `git add -A` into the hand-in's one commit, so the task's state
+// is written once, by its hand-in, with its work.
+//
+// - A box already ticked in the tree is passed over, never refused (a lost swap's carry and a resume apply a commit already holding
+//   its tick; a filing may have ticked it).
+// - A BUILD HALF ticks nothing: its commit stays off `staging` and its closing half's hand-in carries the tick (461 T133, D17).
+// - A REFUSED TICK REFUSES THE HAND-IN (FR-002, SC-005): the tree put back as a refused apply leaves it - the work uncommitted on its
+//   old base, the scratch refs gone, nothing committed, `staging` unmoved - and the tick's words printed.
+//
+// - THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where a feature's ticks here close it (its last open boxes, no
+//   `report.md`), the report is written first by `make feature-report WRITE=1`'s writer (`closing_report::write`) and goes into the
+//   same commit; a writer's refusal refuses the hand-in as a refused tick does, its words said.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
 use std::fmt::Write as _;
@@ -31,15 +31,15 @@ use super::super::closing_report;
 use super::super::unfinished::lines;
 use super::{must, rerun, said, staged, stepped, Hand};
 
-/// The note each tick writes beside its box.
+// The note each tick writes beside its box.
 pub(super) const NOTE: &str =
     "ticked by its hand-in, in the commit holding its work (486 T05, plan D2)";
 
-/// The hand-in's own tick in its tree, everything already staged (`staged` those paths, `began` its `tick` line's start): `Ok` what
-/// the tick said and the paths it alone wrote - never the work's own, so never what makes a hand-in more than tooling
-/// (`direct.rs`) - everything staged again; `Err` the refusal to reply, the tick's writes put back (tracked files to the index, the
-/// files it added removed), so the tree stands as a first pass's refusal leaves it: the work applied, uncommitted, a resume's hand
-/// resolutions kept - which the scratch commit does not hold, so step 4's put-back would lose them. A build half ticks nothing.
+// The hand-in's own tick in its tree, everything already staged (`staged` those paths, `began` its `tick` line's start): `Ok` what
+// the tick said and the paths it alone wrote - never the work's own, so never what makes a hand-in more than tooling
+// (`direct.rs`) - everything staged again; `Err` the refusal to reply, the tick's writes put back (tracked files to the index, the
+// files it added removed), so the tree stands as a first pass's refusal leaves it: the work applied, uncommitted, a resume's hand
+// resolutions kept - which the scratch commit does not hold, so step 4's put-back would lose them. A build half ticks nothing.
 pub(super) fn in_commit(
     hand: &Hand,
     message: &str,
@@ -74,8 +74,8 @@ pub(super) fn in_commit(
     Ok(Ok((said_ticks, tick_only)))
 }
 
-/// The tasks a hand-in of `tasks` under `feature` with commit message `message` ticks, as `(feature, task)` in the hand-in's order
-/// then the message's: those its message completes, then each it builds inside it; task ids alone (a lane repair's `r<n>` is none).
+// The tasks a hand-in of `tasks` under `feature` with commit message `message` ticks, as `(feature, task)` in the hand-in's order
+// then the message's: those its message completes, then each it builds inside it; task ids alone (a lane repair's `r<n>` is none).
 pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let mut add = |f: &str, t: &str| {
@@ -94,10 +94,10 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
     out
 }
 
-/// Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
-/// said as the hand-in says it; `changed` the tree's changed paths against its base; `write` the feature report's writer, run first
-/// where a feature's ticks close it ([`closing_report::written`]). The tree is left as the ticks wrote it either way: the caller
-/// commits it or puts it back.
+// Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
+// said as the hand-in says it; `changed` the tree's changed paths against its base; `write` the feature report's writer, run first
+// where a feature's ticks close it ([`closing_report::written`]). The tree is left as the ticks wrote it either way: the caller
+// commits it or puts it back.
 pub(super) fn ticked(
     tree: &Path,
     pairs: &[(String, String)],

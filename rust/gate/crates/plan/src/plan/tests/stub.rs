@@ -1,8 +1,8 @@
-//! RED FIRST (feature 451 T462, the round arbiter's process-fault on `round:spec-fidelity|plan:451-time-retro-and-efficiency#T448@3`,
-//! 2026-11-27): a task section still the `make task-add` template byte for byte is UNWRITTEN. T448's stub rode in other tasks'
-//! `make plan-delta F=451` bundles, four reviewers ruled it decides nothing, and those rounds tripped the cap and held every plan-delta
-//! dispatch of the feature. An unwritten section is left out of every bundle `make plan-delta` writes, and the arbiter's accept or
-//! process-fault on its round records no verdict for it: it owes its first review once written, whatever was recorded before.
+// RED FIRST (feature 451 T462, the round arbiter's process-fault on `round:spec-fidelity|plan:451-time-retro-and-efficiency#T448@3`,
+// 2026-11-27): a task section still the `make task-add` template byte for byte is UNWRITTEN. T448's stub rode in other tasks'
+// `make plan-delta F=451` bundles, four reviewers ruled it decides nothing, and those rounds tripped the cap and held every plan-delta
+// dispatch of the feature. An unwritten section is left out of every bundle `make plan-delta` writes, and the arbiter's accept or
+// process-fault on its round records no verdict for it: it owes its first review once written, whatever was recorded before.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ use super::{repo, run, write_json};
 
 const BOXES: &str = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T07 the gate\n";
 
-/// `tests::feature_at` with T05's and T07's boxes, the tasks the plan's sections are.
+// `tests::feature_at` with T05's and T07's boxes, the tasks the plan's sections are.
 fn feature_at(
     root: &Path,
     plan: Option<&str>,
@@ -35,13 +35,13 @@ const REAL: &str = concat!(
 );
 const FILLED: &str = "<the place as it should be>";
 
-/// A plan of T05's real section and T07's unfilled stub (its plain form, or the performance form with `perf`).
+// A plan of T05's real section and T07's unfilled stub (its plain form, or the performance form with `perf`).
 fn with_stub(perf: bool) -> String {
     let [with_perf, plain, ..] = stubs("T07");
     format!("{REAL}{}", if perf { with_perf } else { plain })
 }
 
-/// The `blocks.md` of the one bundle `make plan-delta` wrote under `root`.
+// The `blocks.md` of the one bundle `make plan-delta` wrote under `root`.
 fn bundled(root: &Path) -> String {
     let dirs: Vec<_> = std::fs::read_dir(root.join("bundles"))
         .unwrap()
@@ -167,10 +167,10 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
     assert!(bundled(&root).contains("the tub by the door"));
 }
 
-/// RED FIRST (477 T316, 2026-12-09): the tick's archive writes its `<!-- plan-archive: ... -->` marker on the TAIL of the section before
-/// the ones it moved - at the plan's end, the last-filed task's stub. That stub's last block then differed from the template by the
-/// marker, was read written, and rode in every `make plan-delta` bundle in place of the asking builder's section: T313's for 477 T292's
-/// and T315's builders, T316's own for T316's (`blocks-T316-97da873c`, 2 blocks, both the stub's).
+// RED FIRST (477 T316, 2026-12-09): the tick's archive writes its `<!-- plan-archive: ... -->` marker on the TAIL of the section before
+// the ones it moved - at the plan's end, the last-filed task's stub. That stub's last block then differed from the template by the
+// marker, was read written, and rode in every `make plan-delta` bundle in place of the asking builder's section: T313's for 477 T292's
+// and T315's builders, T316's own for T316's (`blocks-T316-97da873c`, 2 blocks, both the stub's).
 #[test]
 fn a_stub_carrying_the_archive_s_marker_on_its_tail_rides_in_no_bundle() {
     for perf in [false, true] {

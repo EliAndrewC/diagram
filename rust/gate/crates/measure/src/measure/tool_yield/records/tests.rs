@@ -1,4 +1,4 @@
-//! The records' readers on scratch files.
+// The records' readers on scratch files.
 
 use std::path::Path;
 
@@ -35,8 +35,8 @@ fn the_arbiter_counts_from_its_first_dispatch() {
     );
 }
 
-/// A line no hook wrote is passed over before its time is read (feature 451 T05): a gate tool's `Phase` line names the run's make
-/// target, and is no run of it. A pin: `tally_events` branched on `ev` before it used the time, so no such line was ever counted.
+// A line no hook wrote is passed over before its time is read (feature 451 T05): a gate tool's `Phase` line names the run's make
+// target, and is no run of it. A pin: `tally_events` branched on `ev` before it used the time, so no such line was ever counted.
 #[test]
 fn a_phase_or_a_bgend_line_is_no_run_of_its_target() {
     let mut t = Tools::new();
@@ -52,10 +52,10 @@ fn jsonl_of(text: &str) -> Vec<Row> {
     objects(text)
 }
 
-/// THE DEVELOP BRANCH LAYOUT (463 T056): every tree is a worktree under `<checkout>/.worktrees/`, its `.git` a FILE, so the old
-/// derivation (a tree's parent named `.clones`, else the tree itself, its `.git` a directory) found no git directory at all. The
-/// resolver's main checkout is read instead, its git directory once from any tree, a worktree never listed (476 T41: the session
-/// clones' case, and the clones read beside the checkout, removed with that shape).
+// THE DEVELOP BRANCH LAYOUT (463 T056): every tree is a worktree under `<checkout>/.worktrees/`, its `.git` a FILE, so the old
+// derivation (a tree's parent named `.clones`, else the tree itself, its `.git` a directory) found no git directory at all. The
+// resolver's main checkout is read instead, its git directory once from any tree, a worktree never listed (476 T41: the session
+// clones' case, and the clones read beside the checkout, removed with that shape).
 #[test]
 fn a_layout_tree_reads_the_main_checkout_s_git_dir() {
     let d = crate::checks::scratch("ty-layout");

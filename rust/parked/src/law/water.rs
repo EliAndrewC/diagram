@@ -1,20 +1,20 @@
-//! The lane law's water (feature 444 T30): a run crosses each brook at most once, only at a crossing place, square to the brook
-//! and to a drawn channel, and only where a deck seats - grown along the way until its corners clear the whole course, skewed
-//! toward square where growth alone cannot, landing dry, and admitted by what stands (`law_water.py` `off_ford_at`,
-//! `oblique_at`, `off_square`; `city/bridges.py` `crossing_deck`, `seat_deck`, `_deck_corners_clear`, `_lands_dry`,
-//! `undeckable_at`, `deck_admitted`; `settle/shapes.py` `_crossing_fault`).
-//!
-//! Research:
-//!     crossings - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: `_crossing_fault`
-//!     crossed at a ford - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
-//!     how far off a crossing place - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: within `FORD_HALF`, half the crossing place's 60 ft
-//!     square brook crossing - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
-//!     square ditch crossing - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: a carried deck crosses at its way's angle, solved for it; the code squares a channel crossing within `FORD_SQUARE_TOL_DEG`, 10 degrees
-//!     each brook crossed at most once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
-//!     deck grown until its corners clear - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: up to 14 steps of 12% of the span
-//!     skewed toward square - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: at most 7 deg, inside the 8 deg a deck may lie off its way
-//!     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 6 (a skew step, bounded by the record "8 degrees"); 0.12 (growth step of the deck search (the record has no 12%))
-//!     carried deck corners on dry ground - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: each corner at least 6 ft back from the water
+// The lane law's water (feature 444 T30): a run crosses each brook at most once, only at a crossing place, square to the brook
+// and to a drawn channel, and only where a deck seats - grown along the way until its corners clear the whole course, skewed
+// toward square where growth alone cannot, landing dry, and admitted by what stands (`law_water.py` `off_ford_at`,
+// `oblique_at`, `off_square`; `city/bridges.py` `crossing_deck`, `seat_deck`, `_deck_corners_clear`, `_lands_dry`,
+// `undeckable_at`, `deck_admitted`; `settle/shapes.py` `_crossing_fault`).
+//
+// Research:
+//     crossings - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: `_crossing_fault`
+//     crossed at a ford - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
+//     how far off a crossing place - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: within `FORD_HALF`, half the crossing place's 60 ft
+//     square brook crossing - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
+//     square ditch crossing - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: a carried deck crosses at its way's angle, solved for it; the code squares a channel crossing within `FORD_SQUARE_TOL_DEG`, 10 degrees
+//     each brook crossed at most once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
+//     deck grown until its corners clear - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: up to 14 steps of 12% of the span
+//     skewed toward square - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: at most 7 deg, inside the 8 deg a deck may lie off its way
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 6 (a skew step, bounded by the record "8 degrees"); 0.12 (growth step of the deck search (the record has no 12%))
+//     carried deck corners on dry ground - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: each corner at least 6 ft back from the water
 #![expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -27,39 +27,39 @@ use crate::field::geom::{dist, seg_dist};
 use crate::ways::squaring::SQUARE_TOL_DEG;
 use crate::ways::track::{in_poly, poly_box, seg_intersect, segments_cross, Box4};
 
-/// Half a crossing place's length: a crossing farther than this from every ford is off it (ft).
-///
-/// Research:
-///     crossing place's length - CONVENTION: a 60 ft gap (30 ft either side of a crossing place), so a deck crossing near square lands on both banks; 0035 sets the places and their spacing, not their length
+// Half a crossing place's length: a crossing farther than this from every ford is off it (ft).
+//
+// Research:
+//     crossing place's length - CONVENTION: a 60 ft gap (30 ft either side of a crossing place), so a deck crossing near square lands on both banks; 0035 sets the places and their spacing, not their length
 pub const FORD_HALF_FT: f64 = 30.0;
 
-/// A carried deck's landing past each bank, and the floor a seated deck's corners keep off the water past its half-width (ft).
-///
-/// Research:
-///     a carried deck lands dry - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: about 10 ft onto dry ground past each bank
-///     carried deck corners on dry ground - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: each corner at least 6 ft back from the water
+// A carried deck's landing past each bank, and the floor a seated deck's corners keep off the water past its half-width (ft).
+//
+// Research:
+//     a carried deck lands dry - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: about 10 ft onto dry ground past each bank
+//     carried deck corners on dry ground - research/questions/0087-road-bridges-over-rivers-and-canals-hashi.drawing.html: each corner at least 6 ft back from the water
 pub const LANDING: (f64, f64) = (10.0, 6.0);
 
-/// The water a run is judged against.
+// The water a run is judged against.
 #[derive(Default)]
 pub struct Waters {
-    /// The brooks' courses.
+    // The brooks' courses.
     pub brooks: Vec<Vec<Pt>>,
-    /// The drawn channels' courses.
+    // The drawn channels' courses.
     pub channels: Vec<Vec<Pt>>,
-    /// Every course a way may be carried over, with its width.
+    // Every course a way may be carried over, with its width.
     pub crossed: Vec<(Vec<Pt>, f64)>,
-    /// The brook's crossing places.
+    // The brook's crossing places.
     pub fords: Vec<Pt>,
-    /// The flooded paddy plots a deck may not land on.
+    // The flooded paddy plots a deck may not land on.
     pub wet: Vec<Vec<Pt>>,
-    /// What stands that a deck may not stand on, each with its box.
+    // What stands that a deck may not stand on, each with its box.
     pub deck_forbidding: Vec<(Vec<Pt>, Box4)>,
-    /// The boxes of the brooks, the channels and the crossed courses, read once at the first rule that asks (`courses`).
+    // The boxes of the brooks, the channels and the crossed courses, read once at the first rule that asks (`courses`).
     pub boxes: std::cell::OnceCell<[Vec<Box4>; 3]>,
 }
 
-/// How many degrees the run a-b crosses the course u-v off square.
+// How many degrees the run a-b crosses the course u-v off square.
 #[must_use]
 pub fn off_square(a: Pt, b: Pt, u: Pt, v: Pt) -> f64 {
     let t = ((b.1 - a.1).atan2(b.0 - a.0) - (v.1 - u.1).atan2(v.0 - u.0))
@@ -68,7 +68,7 @@ pub fn off_square(a: Pt, b: Pt, u: Pt, v: Pt) -> f64 {
     (90.0 - t).abs()
 }
 
-/// A deck's four corners: centered at `p`, `w` along `deg`, `h` across.
+// A deck's four corners: centered at `p`, `w` along `deg`, `h` across.
 #[must_use]
 pub fn deck_quad(p: Pt, w: f64, h: f64, deg: f64) -> [Pt; 4] {
     let (s, c) = deg.to_radians().sin_cos();
@@ -81,7 +81,7 @@ pub fn deck_quad(p: Pt, w: f64, h: f64, deg: f64) -> [Pt; 4] {
     .map(|(dx, dy)| (p.0 + dx * c - dy * s, p.1 + dx * s + dy * c))
 }
 
-/// Does every corner of the deck stand `need` clear of the whole crossed course?
+// Does every corner of the deck stand `need` clear of the whole crossed course?
 #[must_use]
 pub fn corners_clear(
     p: Pt,
@@ -102,8 +102,8 @@ pub fn corners_clear(
     })
 }
 
-/// A deck that clears the water at this crossing: grown along the way, and failing that skewed toward square and grown again;
-/// (rotation, span, seated), the original span unseated where nothing seats. The deck is its center, rotation, span and width.
+// A deck that clears the water at this crossing: grown along the way, and failing that skewed toward square and grown again;
+// (rotation, span, seated), the original span unseated where nothing seats. The deck is its center, rotation, span and width.
 #[must_use]
 pub fn seat_deck(
     deck: (Pt, f64, f64, f64),
@@ -135,7 +135,7 @@ pub fn seat_deck(
         .unwrap_or((rot, span, false))
 }
 
-/// Does no corner of the deck stand inside a flooded plot?
+// Does no corner of the deck stand inside a flooded plot?
 #[must_use]
 pub fn lands_dry(p: Pt, rot: f64, span: f64, rw: f64, wet: &[Vec<Pt>]) -> bool {
     let corners = deck_quad(p, span, rw, rot);
@@ -147,9 +147,9 @@ pub fn lands_dry(p: Pt, rot: f64, span: f64, rw: f64, wet: &[Vec<Pt>]) -> bool {
     })
 }
 
-/// The deck laid where the way segment ra-rb (width `rw`) crosses the water segment wa-wb of the course (width `ww`): the
-/// crossing point, its rotation, its span and whether it seats - the span solving the oblique crossing, the deck grown until its
-/// corners clear, and landing dry.
+// The deck laid where the way segment ra-rb (width `rw`) crosses the water segment wa-wb of the course (width `ww`): the
+// crossing point, its rotation, its span and whether it seats - the span solving the oblique crossing, the deck grown until its
+// corners clear, and landing dry.
 #[must_use]
 pub fn crossing_deck(
     way: (Pt, Pt, f64),
@@ -172,8 +172,8 @@ pub fn crossing_deck(
 }
 
 impl Waters {
-    /// The boxes of the brooks, the channels and the crossed courses, each course's points read once: every rule asked of a run read
-    /// them afresh (12 million points at 40, the work-budget run of 2026-11-05).
+    // The boxes of the brooks, the channels and the crossed courses, each course's points read once: every rule asked of a run read
+    // them afresh (12 million points at 40, the work-budget run of 2026-11-05).
     fn courses(&self, tests: &mut Counts) -> &[Vec<Box4>; 3] {
         self.boxes.get_or_init(|| {
             let mut boxed = |cs: &mut dyn Iterator<Item = &Vec<Pt>>| {
@@ -191,7 +191,7 @@ impl Waters {
         })
     }
 
-    /// Does a deck at `p` stand clear of what stands that a deck may not stand on?
+    // Does a deck at `p` stand clear of what stands that a deck may not stand on?
     fn deck_admitted(&self, p: Pt, rot: f64, span: f64, width: f64, tests: &mut Counts) -> bool {
         let r = |v: f64| (v * 10.0).round() / 10.0;
         let q = deck_quad((r(p.0), r(p.1)), r(span), r(width), r(rot));
@@ -205,7 +205,7 @@ impl Waters {
         })
     }
 
-    /// Is there a crossing of the run where no deck seats or what stands refuses one?
+    // Is there a crossing of the run where no deck seats or what stands refuses one?
     #[must_use]
     pub fn undeckable(&self, run: &[Pt], width: f64, tests: &mut Counts) -> bool {
         // ...each course asked only where its box meets the run's (every run segment against every crossed course's every segment was
@@ -236,7 +236,7 @@ impl Waters {
         })
     }
 
-    /// Does the run cross a brook farther than half a crossing place from every ford?
+    // Does the run cross a brook farther than half a crossing place from every ford?
     #[must_use]
     pub fn off_a_ford(&self, run: &[Pt], tests: &mut Counts) -> bool {
         let boxes = self.courses(tests)[0].clone();
@@ -251,7 +251,7 @@ impl Waters {
         })
     }
 
-    /// Does the run cross a brook or a drawn channel more than the tolerance off square?
+    // Does the run cross a brook or a drawn channel more than the tolerance off square?
     #[must_use]
     pub fn oblique(&self, run: &[Pt], tests: &mut Counts) -> bool {
         let rb = poly_box(run);
@@ -283,7 +283,7 @@ impl Waters {
             })
     }
 
-    /// The run's crossing fault: a brook crossed twice, a crossing off a ford, off square, or where no deck seats.
+    // The run's crossing fault: a brook crossed twice, a crossing off a ford, off square, or where no deck seats.
     #[must_use]
     pub fn crossing_fault(&self, run: &[Pt], width: f64, tests: &mut Counts) -> bool {
         let boxes = self.courses(tests)[0].clone();

@@ -1,7 +1,7 @@
-//! The sink's own tests (feature 444 T26): each rule the stage keeps, on a field small enough to read.
-//!
-//! Research:
-//!     the sink's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
+// The sink's own tests (feature 444 T26): each rule the stage keeps, on a field small enough to read.
+//
+// Research:
+//     the sink's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
 
 #![expect(
     clippy::many_single_char_names,
@@ -17,7 +17,7 @@ fn square(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<Pt> {
     vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 }
 
-/// A field 1,600 by 1,200 ft, its collector along its foot to an outfall on the outline, the land falling south.
+// A field 1,600 by 1,200 ft, its collector along its foot to an outfall on the outline, the land falling south.
 fn inp(pond: bool) -> SinkIn {
     SinkIn {
         pond,
@@ -34,7 +34,7 @@ fn inp(pond: bool) -> SinkIn {
     }
 }
 
-/// A brook down the canvas at `x`, wandering a few feet, off the canvas at both ends.
+// A brook down the canvas at `x`, wandering a few feet, off the canvas at both ends.
 fn brook_at(x: f64) -> Vec<Pt> {
     (0..=210)
         .map(|k| (x + 3.0 * f64::from(k % 7), -10.0 + 20.0 * f64::from(k)))
@@ -265,7 +265,7 @@ fn a_refusal_names_itself() {
     assert!(counts.is_empty());
 }
 
-/// A collector whose outfall heads up the page: every searched run turns past 55 degrees or climbs, so no run keeps every rule.
+// A collector whose outfall heads up the page: every searched run turns past 55 degrees or climbs, so no run keeps every rule.
 fn uphill() -> SinkIn {
     let mut i = inp(false);
     i.drain = vec![(2000.0, 1990.0), (2000.0, 1900.0)];

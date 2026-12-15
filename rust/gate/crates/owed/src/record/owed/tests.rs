@@ -1,4 +1,4 @@
-//! The owed listing, its answers and the seams, on a scratch record.
+// The owed listing, its answers and the seams, on a scratch record.
 
 use std::path::Path;
 
@@ -36,16 +36,16 @@ fn none() -> Named<'static> {
     }
 }
 
-/// The scratch record with every kind of edit the listing reads, a hamlet well's text changed and the entry-drift seam's lines: what
-/// each of the listing's tests reads, built anew by each, as the one test they were split from built it once (feature 449 T164: a test
-/// a tenth of a second, FR-008, where one record answered five listings in 160 ms).
+// The scratch record with every kind of edit the listing reads, a hamlet well's text changed and the entry-drift seam's lines: what
+// each of the listing's tests reads, built anew by each, as the one test they were split from built it once (feature 449 T164: a test
+// a tenth of a second, FR-008, where one record answered five listings in 160 ms).
 fn listed(tag: &str) -> crate::checks::TempDir {
     let root = record(tag);
     listed_edits(&root);
     root
 }
 
-/// [`listed`]'s edits, in the working tree of `root`.
+// [`listed`]'s edits, in the working tree of `root`.
 fn listed_edits(root: &Path) {
     edit_everything(root);
     put(root, WELL, "Name: Well\nAbout: Changed too.\nEntry: research/questions/0094-trade.html\nDrawing: research/questions/0094-trade.drawing.html\n");
@@ -196,11 +196,11 @@ fn the_store_keeps_every_answer_and_settles() {
     assert!(written.contains("the \\\"behavior\\\" - off"), "{written}");
 }
 
-/// Feature 451 T219: an outside-the-change note is filed only where it names a wrong outcome a reader of the map, the sheet or the
-/// page would meet. The two rows are feature 449's own, as its `found.jsonl` holds them: row 178 (2026-11-23, impl-drift), which says
-/// `effect: none on the map` in its own text and was filed, then settled by the wording audit as needing no change; and row 170
-/// (2026-11-22, impl-drift), the place card that contradicted itself on a declared northwest wind, fixed as 449 T317 - its last
-/// sentence, `The place card a reader sees contradicts itself`, said as the effect the form asks for.
+// Feature 451 T219: an outside-the-change note is filed only where it names a wrong outcome a reader of the map, the sheet or the
+// page would meet. The two rows are feature 449's own, as its `found.jsonl` holds them: row 178 (2026-11-23, impl-drift), which says
+// `effect: none on the map` in its own text and was filed, then settled by the wording audit as needing no change; and row 170
+// (2026-11-22, impl-drift), the place card that contradicted itself on a declared northwest wind, fixed as 449 T317 - its last
+// sentence, `The place card a reader sees contradicts itself`, said as the effect the form asks for.
 #[test]
 fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets() {
     let root = crate::checks::scratch("owed-outside-effect");
@@ -256,8 +256,8 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     );
 }
 
-/// No session clone stands since 463 step 13 (the develop branch layout's trees share the checkout's one store), so an answer in a
-/// store under the checkout's `.clones` answers nothing here: the old shape's sibling walk and its adoption are gone (476 T81).
+// No session clone stands since 463 step 13 (the develop branch layout's trees share the checkout's one store), so an answer in a
+// store under the checkout's `.clones` answers nothing here: the old shape's sibling walk and its adoption are gone (476 T81).
 #[test]
 fn an_answer_in_a_store_under_clones_answers_nothing() {
     let base = crate::checks::scratch("owed-adopt");
@@ -275,9 +275,9 @@ fn an_answer_in_a_store_under_clones_answers_nothing() {
     assert!(read_answer(&store(&root), "record-format:0094").is_empty());
 }
 
-/// A depiction answered under the formula before amendment 1, or under amendment 1's, still answers; a record of another unit, or of
-/// no time or an old one, answers neither. Split from the test above, in the same layout and edits (feature 449 T164: the one
-/// test took 128 ms, over FR-008's tenth of a second).
+// A depiction answered under the formula before amendment 1, or under amendment 1's, still answers; a record of another unit, or of
+// no time or an old one, answers neither. Split from the test above, in the same layout and edits (feature 449 T164: the one
+// test took 128 ms, over FR-008's tenth of a second).
 #[test]
 fn a_depiction_answered_under_an_older_formula_still_answers() {
     let (base, now) = well_redrawn("owed-adopt-formula");
@@ -316,8 +316,8 @@ fn a_depiction_answered_under_an_older_formula_still_answers() {
     }
 }
 
-/// The layout and edits of [`an_answer_in_a_store_under_clones_answers_nothing`], the hamlet well's depiction redrawn and
-/// committed, its store made as the answers before the split made it; the pop-ups now.
+// The layout and edits of [`an_answer_in_a_store_under_clones_answers_nothing`], the hamlet well's depiction redrawn and
+// committed, its store made as the answers before the split made it; the pop-ups now.
 fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     let base = crate::checks::scratch(tag);
     let root = checkout_at(&base);
@@ -329,8 +329,8 @@ fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     (base, now)
 }
 
-/// A depiction answered under amendment 1's formula is not listed unanswered. Split from the test above, on the same redrawn well
-/// (feature 449 T164: with it the test took 102 ms, over FR-008's tenth of a second).
+// A depiction answered under amendment 1's formula is not listed unanswered. Split from the test above, on the same redrawn well
+// (feature 449 T164: with it the test took 102 ms, over FR-008's tenth of a second).
 #[test]
 fn a_depiction_answered_under_amendment_1_is_not_unanswered() {
     let (base, now) = well_redrawn("owed-adopt-unanswered");
@@ -379,8 +379,8 @@ fn a_reader_who_quoted_their_own_passages_is_not_owed_again() {
     let _ = s;
 }
 
-/// An answer that names no owed unit of its check answers none: an intro-check named by nothing, a source-reader on notes the page
-/// does not hold. Split from the test above, on the same edited notes (feature 449 T164, FR-008's tenth of a second).
+// An answer that names no owed unit of its check answers none: an intro-check named by nothing, a source-reader on notes the page
+// does not hold. Split from the test above, on the same edited notes (feature 449 T164, FR-008's tenth of a second).
 #[test]
 fn an_answer_naming_no_owed_unit_answers_none() {
     let root = record("owed-readers-none");
@@ -661,8 +661,8 @@ fn a_transcript_gives_its_last_assistant_reply() {
     assert_eq!(reply_text(&rec.join(".jsonl")).unwrap(), "<<<");
 }
 
-/// The source-reader answers [`what_a_source_reader_read_is_kept_and_netted`] starts from: what each kept of what it read, and the
-/// `n` note's reader netted by a quote-check answered at the note's fingerprint now. Returns the store and the `n` reader's slug.
+// The source-reader answers [`what_a_source_reader_read_is_kept_and_netted`] starts from: what each kept of what it read, and the
+// `n` note's reader netted by a quote-check answered at the note's fingerprint now. Returns the store and the `n` reader's slug.
 fn readers_kept(root: &Path) -> (std::path::PathBuf, String) {
     let s = store(root);
     keep_parts(&s, "source-reader:0094#n", root, "").unwrap();
@@ -694,7 +694,7 @@ fn readers_kept(root: &Path) -> (std::path::PathBuf, String) {
     (s, n.slug)
 }
 
-/// The `n` note's quotation changed past what its reader quoted, and its quote-check answered again at the new fingerprint.
+// The `n` note's quotation changed past what its reader quoted, and its quote-check answered again at the new fingerprint.
 fn quotation_changed(root: &Path, s: &Path) {
     let mut text =
         std::fs::read_to_string(root.join("research/questions/0094-trade.notes.html")).unwrap();
@@ -714,9 +714,9 @@ fn quotation_changed(root: &Path, s: &Path) {
     write_answer(s, &qn.slug, &qn.fingerprint, "V", None).unwrap();
 }
 
-/// What a source-reader read is kept, and a reader whose note changed by nothing but the passages it quoted is netted: not owed.
-/// The one record this and the next two tests shared took 141 ms; each now builds the state its own assertions read (feature 449
-/// T164, FR-008's tenth of a second).
+// What a source-reader read is kept, and a reader whose note changed by nothing but the passages it quoted is netted: not owed.
+// The one record this and the next two tests shared took 141 ms; each now builds the state its own assertions read (feature 449
+// T164, FR-008's tenth of a second).
 #[test]
 fn what_a_source_reader_read_is_kept_and_netted() {
     let root = record("owed-parts");
@@ -725,7 +725,7 @@ fn what_a_source_reader_read_is_kept_and_netted() {
     assert!(!unanswered(&root).unwrap().iter().any(|u| u.slug == n));
 }
 
-/// A passage the reader never quoted, added to the note: the reader is owed again.
+// A passage the reader never quoted, added to the note: the reader is owed again.
 #[test]
 fn a_reader_whose_note_gained_a_passage_it_never_quoted_is_owed_again() {
     let root = record("owed-parts-gained");
@@ -737,7 +737,7 @@ fn a_reader_whose_note_gained_a_passage_it_never_quoted_is_owed_again() {
     assert!(s.join("source-reader%3A0094%23n.json").is_file());
 }
 
-/// A reader's answer kept nothing it read (an older answer, no passages): it is owed when its note changed.
+// A reader's answer kept nothing it read (an older answer, no passages): it is owed when its note changed.
 #[test]
 fn a_reader_that_kept_nothing_it_read_is_owed_again() {
     let root = record("owed-parts-none");
@@ -773,7 +773,7 @@ fn an_answered_listing_and_a_docstring_modal_then() {
     );
 }
 
-/// A notes file outside the record's questions owes nothing.
+// A notes file outside the record's questions owes nothing.
 #[test]
 fn notes_outside_the_questions_owe_nothing() {
     let root = record("owed-listed-outside");
@@ -786,8 +786,8 @@ fn notes_outside_the_questions_owe_nothing() {
     assert!(!run(&root, &["--slugs"]).stdout.contains("research/other"));
 }
 
-/// Split, with the test above, from [`an_answered_listing_and_a_docstring_modal_then`], on the same edits (feature 449 T164: the one
-/// test took 119 ms, over FR-008's tenth of a second).
+// Split, with the test above, from [`an_answered_listing_and_a_docstring_modal_then`], on the same edits (feature 449 T164: the one
+// test took 119 ms, over FR-008's tenth of a second).
 #[test]
 fn an_old_answer_is_never_taken_for_a_docstring_modal() {
     let root = record("owed-listed-docstring");
@@ -859,9 +859,9 @@ fn a_translated_pair_and_a_gloss_are_owed_units() {
     assert!(slugs.contains(&"translation-check:0094#gloss"));
 }
 
-/// Each answer records the build that judged it, a settled one keeps its judge's, and a landing alone re-owes an answer whose build
-/// held an uncommitted file other than the landing's own, naming it (a file deleted then and absent from the landing is as landed);
-/// outside a landing, or with the build's files as landed, it stands (feature 451 T197, gap audit item 9).
+// Each answer records the build that judged it, a settled one keeps its judge's, and a landing alone re-owes an answer whose build
+// held an uncommitted file other than the landing's own, naming it (a file deleted then and absent from the landing is as landed);
+// outside a landing, or with the build's files as landed, it stands (feature 451 T197, gap audit item 9).
 #[test]
 fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
     use l7r_gate_core::build::with;
@@ -915,9 +915,9 @@ fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
     assert!(read_answer(&s, &rf.slug)["builds"].get("fp3").is_none());
 }
 
-/// The round arbiter's red fixture (feature 451 T225, `ask:stamp-reads-committed-code-as-mixed`): an answer whose build's stamped blob
-/// is the file's at an earlier commit of the landing's delta, and not HEAD's, was made by the landing's own committed code and
-/// stands; one whose blob no commit of the landing holds is re-owed, as is the first once no base names the delta.
+// The round arbiter's red fixture (feature 451 T225, `ask:stamp-reads-committed-code-as-mixed`): an answer whose build's stamped blob
+// is the file's at an earlier commit of the landing's delta, and not HEAD's, was made by the landing's own committed code and
+// stands; one whose blob no commit of the landing holds is re-owed, as is the first once no base names the delta.
 #[test]
 fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     use l7r_gate_core::build::with;
@@ -960,8 +960,8 @@ fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     assert!(owes(then.trim()).is_some());
 }
 
-/// A landing alone re-owes a record answer only for uncommitted code its own verbs can run (feature 451 T224, the round arbiter's
-/// `ask:mixed-build-53-record-answers`): the claims crate's files and a Markdown doc mix nothing, the check bundle's builder does.
+// A landing alone re-owes a record answer only for uncommitted code its own verbs can run (feature 451 T224, the round arbiter's
+// `ask:mixed-build-53-record-answers`): the claims crate's files and a Markdown doc mix nothing, the check bundle's builder does.
 #[test]
 fn a_record_answer_is_mixed_only_by_code_that_builds_or_records_it() {
     use l7r_gate_core::build::with;

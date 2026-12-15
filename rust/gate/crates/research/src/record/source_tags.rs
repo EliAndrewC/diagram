@@ -1,7 +1,7 @@
-//! The registry's source tags and the sections they group the works into (`record/source_tags.py`, feature 305; ported by feature 449
-//! T144). Every keyed work states `<!-- tags: period=...; region=...; kind=... -->` on its entry's last line, the first value of a facet
-//! primary; `research/source-tags.json` holds every value with its label and its standard explanation, `research/source-sections.json`
-//! the sections in order, each with a rule over a work's primary tags. The GM's own campaign notes are canon: no tags, one fixed label.
+// The registry's source tags and the sections they group the works into (`record/source_tags.py`, feature 305; ported by feature 449
+// T144). Every keyed work states `<!-- tags: period=...; region=...; kind=... -->` on its entry's last line, the first value of a facet
+// primary; `research/source-tags.json` holds every value with its label and its standard explanation, `research/source-sections.json`
+// the sections in order, each with a rule over a work's primary tags. The GM's own campaign notes are canon: no tags, one fixed label.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
@@ -19,12 +19,12 @@ use crate::{caps, re, Error, Result};
 pub const VOCABULARY: &str = "source-tags.json";
 pub const SECTIONS: &str = "source-sections.json";
 pub const FACETS: [&str; 3] = ["period", "region", "kind"];
-/// The marker an entry states its tags in, on its last line.
+// The marker an entry states its tags in, on its last line.
 pub static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"\n?<!-- tags: (.*?) -->[ \t]*"));
-/// A section id's prefix, so no section heading can collide with a registry key in the one-page record.
+// A section id's prefix, so no section heading can collide with a registry key in the one-page record.
 pub const SECTION_PREFIX: &str = "works-";
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
-/// The markers of the vocabulary block derived into the `source-applicability` contract (spec FR-012).
+// The markers of the vocabulary block derived into the `source-applicability` contract (spec FR-012).
 pub const CONTRACT_OPEN: &str = "<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->";
 pub const CONTRACT_CLOSE: &str = "<!-- /source-tags -->";
 
@@ -36,7 +36,7 @@ fn is_id(text: &str) -> bool {
     ID.is_match(text).unwrap_or(false)
 }
 
-/// One value of a facet: its id, its label, its standard explanation.
+// One value of a facet: its id, its label, its standard explanation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Label {
     pub id: String,
@@ -44,7 +44,7 @@ pub struct Label {
     pub description: String,
 }
 
-/// A work's tags, each facet's values in order, the first primary.
+// A work's tags, each facet's values in order, the first primary.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceTags {
     pub period: Vec<String>,
@@ -77,7 +77,7 @@ impl SourceTags {
     }
 }
 
-/// Each facet's values in the order their labels show, and the canon label.
+// Each facet's values in the order their labels show, and the canon label.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Vocabulary {
     pub facets: Vec<(String, Vec<Label>)>,
@@ -85,7 +85,7 @@ pub struct Vocabulary {
 }
 
 impl Vocabulary {
-    /// A facet's labels in order.
+    // A facet's labels in order.
     #[must_use]
     pub fn labels(&self, facet: &str) -> &[Label] {
         self.facets
@@ -94,7 +94,7 @@ impl Vocabulary {
             .map_or(&[], |(_, l)| l.as_slice())
     }
 
-    /// A facet's values by id (`known`).
+    // A facet's values by id (`known`).
     #[must_use]
     pub fn known(&self, facet: &str) -> Vec<(String, Label)> {
         // the loader refused a value declared twice, so each id is here once
@@ -113,10 +113,10 @@ impl Vocabulary {
     }
 }
 
-/// One clause of a section's rule: each facet it tests and the values any of which matches.
+// One clause of a section's rule: each facet it tests and the values any of which matches.
 pub type Clause = Vec<(String, Vec<String>)>;
 
-/// A works section: its heading, its description, and the clauses it takes works by (none for the canon one).
+// A works section: its heading, its description, and the clauses it takes works by (none for the canon one).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Section {
     pub id: String,
@@ -165,10 +165,10 @@ fn label(place: &str, raw: &Value) -> Result<Label> {
     }
 }
 
-/// `source-tags.json`: each facet a non-empty list of values in label order, and the canon label.
-///
-/// # Errors
-/// A missing or broken file, the wrong keys, an empty facet, a malformed or repeated value.
+// `source-tags.json`: each facet a non-empty list of values in label order, and the canon label.
+//
+// # Errors
+// A missing or broken file, the wrong keys, an empty facet, a malformed or repeated value.
 pub fn load_vocabulary(record_dir: &Path) -> Result<Vocabulary> {
     let data = read_json(record_dir, VOCABULARY)?;
     let ok = data.as_object().is_some_and(|m| {
@@ -203,7 +203,7 @@ pub fn load_vocabulary(record_dir: &Path) -> Result<Vocabulary> {
     Ok(Vocabulary { facets, canon })
 }
 
-/// What Python iterates of a value: a list's items, a dict's keys, a string's characters.
+// What Python iterates of a value: a list's items, a dict's keys, a string's characters.
 fn listed(v: &Value) -> Result<Vec<Value>> {
     match v {
         Value::Array(rows) => Ok(rows.clone()),
@@ -251,10 +251,10 @@ fn clause(place: &str, raw: &Value, vocab: &Vocabulary) -> Result<Clause> {
     Ok(out)
 }
 
-/// `source-sections.json`: the sections in order, each rule checked against the vocabulary; exactly one canon.
-///
-/// # Errors
-/// A missing or broken file, a malformed or repeated section, a section both canon and taking or neither, not exactly one canon.
+// `source-sections.json`: the sections in order, each rule checked against the vocabulary; exactly one canon.
+//
+// # Errors
+// A missing or broken file, a malformed or repeated section, a section both canon and taking or neither, not exactly one canon.
 pub fn load_sections(record_dir: &Path, vocab: &Vocabulary) -> Result<Vec<Section>> {
     let data = read_json(record_dir, SECTIONS)?;
     let Some(rows) = data
@@ -318,10 +318,10 @@ pub fn load_sections(record_dir: &Path, vocab: &Vocabulary) -> Result<Vec<Sectio
     Ok(out)
 }
 
-/// The tags an entry states, checked against the vocabulary; None if it states none.
-///
-/// # Errors
-/// Two markers, a facet missing, repeated or unknown, a value stated twice, or a value not in the vocabulary (naming the allowed ones).
+// The tags an entry states, checked against the vocabulary; None if it states none.
+//
+// # Errors
+// Two markers, a facet missing, repeated or unknown, a value stated twice, or a value not in the vocabulary (naming the allowed ones).
 pub fn parse(text: &str, place: &str, vocab: &Vocabulary) -> Result<Option<SourceTags>> {
     let found = caps(&MARKER, text);
     let Some(first) = found.first() else {
@@ -381,7 +381,7 @@ pub fn parse(text: &str, place: &str, vocab: &Vocabulary) -> Result<Option<Sourc
     }))
 }
 
-/// Does any clause of the section take these tags: every facet a clause names matches the primary value.
+// Does any clause of the section take these tags: every facet a clause names matches the primary value.
 #[must_use]
 pub fn takes(section: &Section, tags: &SourceTags) -> bool {
     section.takes.iter().any(|c| {
@@ -390,7 +390,7 @@ pub fn takes(section: &Section, tags: &SourceTags) -> bool {
     })
 }
 
-/// The section a work lives in: the canon section for a canon work (`tags` None), else the first that takes it.
+// The section a work lives in: the canon section for a canon work (`tags` None), else the first that takes it.
 #[must_use]
 pub fn home<'a>(sections: &'a [Section], tags: Option<&SourceTags>) -> Option<&'a Section> {
     match tags {
@@ -399,7 +399,7 @@ pub fn home<'a>(sections: &'a [Section], tags: Option<&SourceTags>) -> Option<&'
     }
 }
 
-/// An entry as the reader sees it: without its tags marker.
+// An entry as the reader sees it: without its tags marker.
 #[must_use]
 pub fn strip_marker(entry_html: &str) -> String {
     MARKER.replace_all(entry_html, "").into_owned()
@@ -413,7 +413,7 @@ fn chip(facet: &str, label: &Label) -> String {
     )
 }
 
-/// A work's labels, one per value in facet order (the canon label alone for a canon work), each carrying its standard explanation.
+// A work's labels, one per value in facet order (the canon label alone for a canon work), each carrying its standard explanation.
 #[must_use]
 pub fn labels_html(tags: Option<&SourceTags>, vocab: &Vocabulary) -> String {
     let chips: Vec<String> = match tags {
@@ -430,7 +430,7 @@ pub fn labels_html(tags: Option<&SourceTags>, vocab: &Vocabulary) -> String {
     format!(r#"<p class="srctags">{}</p>"#, chips.join(" "))
 }
 
-/// A section's heading in a list of works, with its description beneath.
+// A section's heading in a list of works, with its description beneath.
 #[must_use]
 pub fn section_heading(section: &Section, level: usize, anchor: &str) -> String {
     let desc = if section.description.is_empty() {
@@ -447,7 +447,7 @@ pub fn section_heading(section: &Section, level: usize, anchor: &str) -> String 
     )
 }
 
-/// Every value and its explanation, as the contract lists them, between the markers.
+// Every value and its explanation, as the contract lists them, between the markers.
 #[must_use]
 pub fn contract_block(vocab: &Vocabulary) -> String {
     let mut rows: Vec<String> = FACETS
@@ -466,10 +466,10 @@ pub fn contract_block(vocab: &Vocabulary) -> String {
     format!("{CONTRACT_OPEN}\n{}\n{CONTRACT_CLOSE}", rows.join("\n"))
 }
 
-/// `text` with its derived block rewritten from the vocabulary.
-///
-/// # Errors
-/// The markers missing, or the closing one before the opening.
+// `text` with its derived block rewritten from the vocabulary.
+//
+// # Errors
+// The markers missing, or the closing one before the opening.
 pub fn synced_contract(text: &str, vocab: &Vocabulary) -> Result<String> {
     match (text.find(CONTRACT_OPEN), text.find(CONTRACT_CLOSE)) {
         (Some(start), Some(end)) if end >= start => Ok(format!(
@@ -485,13 +485,13 @@ pub fn synced_contract(text: &str, vocab: &Vocabulary) -> Result<String> {
     }
 }
 
-/// The id of one kind's run inside a section (feature 307).
+// The id of one kind's run inside a section (feature 307).
 #[must_use]
 pub fn kind_anchor(section: &Section, kind: &Label) -> String {
     format!("{}-{}", section.id, kind.id)
 }
 
-/// A kind's heading inside a section's run of works, its explanation the heading's tooltip; `prefix` scopes its id (feature 312).
+// A kind's heading inside a section's run of works, its explanation the heading's tooltip; `prefix` scopes its id (feature 312).
 #[must_use]
 pub fn kind_heading(section: &Section, kind: &Label, level: usize, prefix: &str) -> String {
     format!(
@@ -502,27 +502,27 @@ pub fn kind_heading(section: &Section, kind: &Label, level: usize, prefix: &str)
     )
 }
 
-/// Every registry entry's tags and section, read once a build; `errors` holds every refusal, each naming its entry, and a refused entry has
-/// no section and is left out of every list.
+// Every registry entry's tags and section, read once a build; `errors` holds every refusal, each naming its entry, and a refused entry has
+// no section and is left out of every list.
 #[derive(Debug, Clone)]
 pub struct Catalog {
     pub vocab: Vocabulary,
     pub sections: Vec<Section>,
-    /// key to its tags (None for a canon work), in the order the entries came.
+    // key to its tags (None for a canon work), in the order the entries came.
     pub tags: Vec<(String, Option<SourceTags>)>,
-    /// key to its section's id.
+    // key to its section's id.
     pub section: Vec<(String, String)>,
     pub errors: Vec<String>,
-    /// Where each key's tags and section stand in the two lists: the site asks them once a work a page, and a scan of 2,900 entries a
-    /// question made the build's registry pages quadratic (feature 449 T148, the site's port measured against the Python's dicts).
+    // Where each key's tags and section stand in the two lists: the site asks them once a work a page, and a scan of 2,900 entries a
+    // question made the build's registry pages quadratic (feature 449 T148, the site's port measured against the Python's dicts).
     at: HashMap<String, usize>,
 }
 
 impl Catalog {
-    /// Every entry of `entries` (key, text) read against the vocabulary and the sections; `canon` the GM's own notes' keys.
-    ///
-    /// # Errors
-    /// The vocabulary's or the sections' refusal; an entry's own is kept in `errors`.
+    // Every entry of `entries` (key, text) read against the vocabulary and the sections; `canon` the GM's own notes' keys.
+    //
+    // # Errors
+    // The vocabulary's or the sections' refusal; an entry's own is kept in `errors`.
     pub fn new(
         record_dir: &Path,
         entries: &[(String, String)],
@@ -584,19 +584,19 @@ impl Catalog {
         Ok(cat)
     }
 
-    /// A key's tags; none for a canon work or a key the catalog does not hold.
+    // A key's tags; none for a canon work or a key the catalog does not hold.
     #[must_use]
     pub fn tags_of(&self, key: &str) -> Option<&SourceTags> {
         self.at.get(key).and_then(|i| self.tags[*i].1.as_ref())
     }
 
-    /// The id of a key's section; none for a key the catalog refused or does not hold.
+    // The id of a key's section; none for a key the catalog refused or does not hold.
     #[must_use]
     pub fn section_of(&self, key: &str) -> Option<&str> {
         self.at.get(key).map(|i| self.section[*i].1.as_str())
     }
 
-    /// A work's labels; "" for a key with no section.
+    // A work's labels; "" for a key with no section.
     #[must_use]
     pub fn labels(&self, key: &str) -> String {
         if self.section_of(key).is_some() {
@@ -606,7 +606,7 @@ impl Catalog {
         }
     }
 
-    /// `keys` under their primary KIND in the vocabulary's order, each keeping the order given; untagged keys - the canon - under none.
+    // `keys` under their primary KIND in the vocabulary's order, each keeping the order given; untagged keys - the canon - under none.
     #[must_use]
     pub fn by_kind(&self, keys: &[String]) -> Vec<(Option<Label>, Vec<String>)> {
         let untagged: Vec<String> = keys
@@ -631,7 +631,7 @@ impl Catalog {
         out
     }
 
-    /// Every id the nested sources may use: each section's, and each section-and-kind's.
+    // Every id the nested sources may use: each section's, and each section-and-kind's.
     #[must_use]
     pub fn anchors(&self) -> Vec<String> {
         let mut out = Vec::new();
@@ -642,7 +642,7 @@ impl Catalog {
         out
     }
 
-    /// `keys` under their sections in the sections' order, each keeping the order given; an empty section and a refused key left out.
+    // `keys` under their sections in the sections' order, each keeping the order given; an empty section and a refused key left out.
     #[must_use]
     pub fn grouped(&self, keys: &[String]) -> Vec<(Section, Vec<String>)> {
         self.sections

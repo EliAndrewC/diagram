@@ -1,10 +1,10 @@
-//! Spec-kit's two JSON reads (feature 449 T143, `ask:449-phase4-slices` Q12): the inline Python of `.specify/scripts/bash/common.sh`,
-//! ported as it read, each its own command the shell runs in its place - `l7r-gate speckit feature-dir <feature.json>` (the
-//! `read_feature_json_feature_directory` fallback when there is no `jq`) and `l7r-gate speckit presets <.registry>` (`resolve_template`'s
-//! presets in their order). `resolve_template_content` held the other two sites, and nothing called it, so it is deleted, not ported.
-//!
-//! Both keep the Python's exit: a file that does not read or parse, or is not the shape the Python's `.get` and `.items` needed, exits 1,
-//! and `common.sh` takes that branch as it took the Python's failure (an empty directory, the unordered scan of the presets).
+// Spec-kit's two JSON reads (feature 449 T143, `ask:449-phase4-slices` Q12): the inline Python of `.specify/scripts/bash/common.sh`,
+// ported as it read, each its own command the shell runs in its place - `l7r-gate speckit feature-dir <feature.json>` (the
+// `read_feature_json_feature_directory` fallback when there is no `jq`) and `l7r-gate speckit presets <.registry>` (`resolve_template`'s
+// presets in their order). `resolve_template_content` held the other two sites, and nothing called it, so it is deleted, not ported.
+//
+// Both keep the Python's exit: a file that does not read or parse, or is not the shape the Python's `.get` and `.items` needed, exits 1,
+// and `common.sh` takes that branch as it took the Python's failure (an empty directory, the unordered scan of the presets).
 
 use std::cmp::Ordering;
 use std::path::Path;
@@ -17,7 +17,7 @@ use crate::reply;
 
 const USAGE: &str = "usage: l7r-gate speckit feature-dir <feature.json> | presets <registry>\n";
 
-/// `l7r-gate speckit <verb> <file>`.
+// `l7r-gate speckit <verb> <file>`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let (verb, file) = match args {
@@ -41,17 +41,17 @@ pub fn cli(args: &[String]) -> Reply {
     )
 }
 
-/// `v = d.get('feature_directory'); print(v if v else '')`: the value's `str()` when it is true, else an empty line; None where the
-/// document is no dict.
+// `v = d.get('feature_directory'); print(v if v else '')`: the value's `str()` when it is true, else an empty line; None where the
+// document is no dict.
 fn feature_dir(doc: &Value) -> Option<String> {
     let d = doc.as_object()?;
     let v = d.get("feature_directory").filter(|v| truthy(v));
     Some(v.map(py_str).unwrap_or_default() + "\n")
 }
 
-/// The enabled presets' ids, one a line, in the order `sorted(presets.items(), key=priority)` gave them: a stable sort on each preset's
-/// `priority` (10 where it has none or is no dict), compared as Python's `<` compares them, and a dict whose `enabled` is not `False`
-/// printed. None where the Python raised: the document or its `presets` no dict, or two priorities `<` cannot order.
+// The enabled presets' ids, one a line, in the order `sorted(presets.items(), key=priority)` gave them: a stable sort on each preset's
+// `priority` (10 where it has none or is no dict), compared as Python's `<` compares them, and a dict whose `enabled` is not `False`
+// printed. None where the Python raised: the document or its `presets` no dict, or two priorities `<` cannot order.
 fn presets(doc: &Value) -> Option<String> {
     let empty = serde_json::Map::new();
     let presets = match doc.as_object()?.get("presets") {
@@ -92,7 +92,7 @@ fn presets(doc: &Value) -> Option<String> {
     )
 }
 
-/// Python's `<` both ways as an order: None where it raises (`TypeError`).
+// Python's `<` both ways as an order: None where it raises (`TypeError`).
 fn order(a: &Value, b: &Value) -> Option<Ordering> {
     Some(if less(a, b)? {
         Ordering::Less
@@ -103,7 +103,7 @@ fn order(a: &Value, b: &Value) -> Option<Ordering> {
     })
 }
 
-/// A number as Python compares one: `True` is 1, `False` 0.
+// A number as Python compares one: `True` is 1, `False` 0.
 fn number(v: &Value) -> Option<f64> {
     match v {
         Value::Bool(b) => Some(f64::from(u8::from(*b))),
@@ -112,8 +112,8 @@ fn number(v: &Value) -> Option<f64> {
     }
 }
 
-/// `a < b` as Python answers it for what `json.load` made: numbers by value, strings by code point, lists element by element (the
-/// first unequal pair decides, else the shorter is less); None for anything else, which raises.
+// `a < b` as Python answers it for what `json.load` made: numbers by value, strings by code point, lists element by element (the
+// first unequal pair decides, else the shorter is less); None for anything else, which raises.
 fn less(left: &Value, right: &Value) -> Option<bool> {
     if let (Some(l), Some(r)) = (number(left), number(right)) {
         return Some(l < r);
@@ -128,7 +128,7 @@ fn less(left: &Value, right: &Value) -> Option<bool> {
     }
 }
 
-/// `a == b` as Python answers it, which never raises: numbers by value, the rest by their contents.
+// `a == b` as Python answers it, which never raises: numbers by value, the rest by their contents.
 fn equal(a: &Value, b: &Value) -> bool {
     match (number(a), number(b)) {
         // exact, as Python's `==` on numbers is

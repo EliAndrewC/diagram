@@ -1,23 +1,23 @@
-//! A LANE FIX-UP'S PRE-WARM, AGAINST ITS BUILDER'S COVERAGE RUNS (468 T277): `l7r-gate measure fixup-prewarm --common <git common
-//! dir> [--since ISO] [--until ISO]`, behind `make fixup-prewarm`.
-//!
-//! WHY: 468 T235 and T257 read it by hand twice, with `docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh` and
-//! `first_run.sh` and a `cat` of each pre-warm log (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). One command
-//! reads it by the same method:
-//!
-//! - A FIX-UP is a `brief` line of `builder-pool.log` with kind `fixup` in the window, a repair counted once, by its first brief. Its
-//!   WINDOW runs from that brief to its tree's next `release` line (open where none).
-//! - ITS PRE-WARM is the pool log's `prewarm` line for its tree within 60 s of the brief: `--cover` (468 T255) or not, and its log's
-//!   name (`prewarm-<repair>.log` where the line names none), read at `<common>/worktrees/<tree's name>/`. From that log
-//!   (`rustc/prewarm.rs`'s lines): the coverage builds MOVED, those WARMED (`its coverage build is warm`) and FAILED (one killed as hung too, 468 T279), the gate's RED
-//!   crates asked first, and how it ENDED - its stop line (its ceiling, the tree moved, a coverage run or a run of the checks took the
-//!   rest) and the coverage builds that line leaves, else all done or no end line, the builds not reported counted left.
-//! - ITS BUILDS are the `Phase` lines of `<common>/l7r-events/*.jsonl` on its tree in its window, a line repeated across the logs
-//!   counted once: the pre-warm's own (`make` and step `prewarm`), and the builder's `make crate-checks` `cover-build` and `cover-run`.
-//!   A pre-warm line carries no pid, so an earlier pre-warm's last builds on the tree after the brief are counted with it (r277's 3,
-//!   2026-12-06). ITS FIRST COVERAGE RUN is T235's: the cover-build lines from the first that follow each other within 2 s, summed.
-//!   Its cover-build and cover-run minutes are wall time, the lines' spans joined, as `make fixup-builders` reads them. Each crate of
-//!   its cover-build lines is WARM where the log says its coverage build is, at the end of its last pre-warm build line.
+// A LANE FIX-UP'S PRE-WARM, AGAINST ITS BUILDER'S COVERAGE RUNS (468 T277): `l7r-gate measure fixup-prewarm --common <git common
+// dir> [--since ISO] [--until ISO]`, behind `make fixup-prewarm`.
+//
+// WHY: 468 T235 and T257 read it by hand twice, with `docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh` and
+// `first_run.sh` and a `cat` of each pre-warm log (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). One command
+// reads it by the same method:
+//
+// - A FIX-UP is a `brief` line of `builder-pool.log` with kind `fixup` in the window, a repair counted once, by its first brief. Its
+//   WINDOW runs from that brief to its tree's next `release` line (open where none).
+// - ITS PRE-WARM is the pool log's `prewarm` line for its tree within 60 s of the brief: `--cover` (468 T255) or not, and its log's
+//   name (`prewarm-<repair>.log` where the line names none), read at `<common>/worktrees/<tree's name>/`. From that log
+//   (`rustc/prewarm.rs`'s lines): the coverage builds MOVED, those WARMED (`its coverage build is warm`) and FAILED (one killed as hung too, 468 T279), the gate's RED
+//   crates asked first, and how it ENDED - its stop line (its ceiling, the tree moved, a coverage run or a run of the checks took the
+//   rest) and the coverage builds that line leaves, else all done or no end line, the builds not reported counted left.
+// - ITS BUILDS are the `Phase` lines of `<common>/l7r-events/*.jsonl` on its tree in its window, a line repeated across the logs
+//   counted once: the pre-warm's own (`make` and step `prewarm`), and the builder's `make crate-checks` `cover-build` and `cover-run`.
+//   A pre-warm line carries no pid, so an earlier pre-warm's last builds on the tree after the brief are counted with it (r277's 3,
+//   2026-12-06). ITS FIRST COVERAGE RUN is T235's: the cover-build lines from the first that follow each other within 2 s, summed.
+//   Its cover-build and cover-run minutes are wall time, the lines' spans joined, as `make fixup-builders` reads them. Each crate of
+//   its cover-build lines is WARM where the log says its coverage build is, at the end of its last pre-warm build line.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -35,37 +35,37 @@ use crate::Reply;
 const USAGE: &str =
     "usage: l7r-gate measure fixup-prewarm --common <git common dir> [--since ISO] [--until ISO]\n";
 
-/// The window's length when no `--since` is given: a day before its end.
+// The window's length when no `--since` is given: a day before its end.
 const DAY_S: f64 = 86_400.0;
-/// How far the pool log's `prewarm` line may stand from its brief (both are written by one handout, in the same second).
+// How far the pool log's `prewarm` line may stand from its brief (both are written by one handout, in the same second).
 const PREWARM_LINE_S: f64 = 60.0;
-/// T235's first coverage run: cover-build lines whose start follows the last's end within this many seconds.
+// T235's first coverage run: cover-build lines whose start follows the last's end within this many seconds.
 const ONE_RUN_S: f64 = 2.0;
 
-/// What a pre-warm's log says of its coverage builds.
+// What a pre-warm's log says of its coverage builds.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Log {
-    /// The coverage builds it counted moved, None where it asked none.
+    // The coverage builds it counted moved, None where it asked none.
     pub moved: Option<usize>,
-    /// The crates whose coverage build it warmed, in order.
+    // The crates whose coverage build it warmed, in order.
     pub warmed: Vec<String>,
-    /// The coverage builds that exited nonzero or were killed past `L7R_PREWARM_HUNG` (468 T279).
+    // The coverage builds that exited nonzero or were killed past `L7R_PREWARM_HUNG` (468 T279).
     pub failed: usize,
-    /// The coverage builds left unbuilt.
+    // The coverage builds left unbuilt.
     pub left: usize,
-    /// How it ended.
+    // How it ended.
     pub ended: String,
-    /// The gate's red crates whose coverage builds it asked first.
+    // The gate's red crates whose coverage builds it asked first.
     pub red: Vec<String>,
 }
 
-/// The number a line's text holds just before `before`.
+// The number a line's text holds just before `before`.
 fn count_before(line: &str, before: &str) -> Option<usize> {
     let head = &line[..line.find(before)?];
     head.rsplit(' ').next()?.parse().ok()
 }
 
-/// A pre-warm log's coverage builds read.
+// A pre-warm log's coverage builds read.
 #[must_use]
 pub fn read_log(text: &str) -> Log {
     let mut log = Log::default();
@@ -122,7 +122,7 @@ pub fn read_log(text: &str) -> Log {
     log
 }
 
-/// One `Phase` line read.
+// One `Phase` line read.
 struct Phase {
     clone: String,
     make: String,
@@ -140,7 +140,7 @@ impl Phase {
     }
 }
 
-/// The pre-warm and coverage `Phase` lines of the `*.jsonl` logs in `events` changed at or after `since`, once each.
+// The pre-warm and coverage `Phase` lines of the `*.jsonl` logs in `events` changed at or after `since`, once each.
 fn phases(events: &Path, since: f64) -> Vec<Phase> {
     let (mut out, mut seen) = (Vec::new(), HashSet::new());
     let mut paths: Vec<PathBuf> = std::fs::read_dir(events)
@@ -198,17 +198,17 @@ fn phases(events: &Path, since: f64) -> Vec<Phase> {
     out
 }
 
-/// `n` and its noun, plural but at one.
+// `n` and its noun, plural but at one.
 fn many(n: usize, noun: &str) -> String {
     format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
 }
 
-/// A line's `utc` as epoch seconds.
+// A line's `utc` as epoch seconds.
 fn utc(v: &Value) -> f64 {
     epoch_iso(v["utc"].as_str().unwrap_or_default())
 }
 
-/// The window's sums.
+// The window's sums.
 #[derive(Default)]
 struct Sums {
     cover: usize,
@@ -217,7 +217,7 @@ struct Sums {
     first: Vec<f64>,
 }
 
-/// The first coverage run's line of `cover` (the fix-up's cover-build lines), its start, or None where it has none.
+// The first coverage run's line of `cover` (the fix-up's cover-build lines), its start, or None where it has none.
 fn first_run(out: &mut String, cover: &[&Phase], briefed: f64, sums: &mut Sums) -> Option<f64> {
     let Some(first) = cover.first() else {
         out.push_str("  first coverage run: none\n");
@@ -250,7 +250,7 @@ fn first_run(out: &mut String, cover: &[&Phase], briefed: f64, sums: &mut Sums) 
     Some(first.t0)
 }
 
-/// The pre-warm's lines of fix-up `repair` on `tree` from its pool line `pw`, and its log read (empty where none was read).
+// The pre-warm's lines of fix-up `repair` on `tree` from its pool line `pw`, and its log read (empty where none was read).
 fn prewarm(
     out: &mut String,
     common: &Path,
@@ -300,7 +300,7 @@ fn prewarm(
     }
 }
 
-/// One fix-up's lines: its brief `b` on `tree`, its pre-warm line `pw`, its tree's release `end` and its `Phase` lines `own`.
+// One fix-up's lines: its brief `b` on `tree`, its pre-warm line `pw`, its tree's release `end` and its `Phase` lines `own`.
 fn fixup(
     out: &mut String,
     common: &Path,
@@ -391,7 +391,7 @@ fn fixup(
     );
 }
 
-/// The report over the git common directory `common` in `window`.
+// The report over the git common directory `common` in `window`.
 #[must_use]
 pub fn report(common: &Path, window: (f64, f64)) -> String {
     let pool = lines(&std::fs::read_to_string(common.join("builder-pool.log")).unwrap_or_default());
@@ -455,7 +455,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `l7r-gate measure fixup-prewarm --common <dir> [--since ISO] [--until ISO]`, `now` the window's end when `--until` is not given.
+// `l7r-gate measure fixup-prewarm --common <dir> [--since ISO] [--until ISO]`, `now` the window's end when `--until` is not given.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let p = match parse(

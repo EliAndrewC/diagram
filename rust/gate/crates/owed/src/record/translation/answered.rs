@@ -1,13 +1,13 @@
-//! A PAIR CHANGED SINCE ITS CHECK ANSWERED IT (feature 454 T15, found by translation-check on 0358, C7 round 4): feature 292 owes a
-//! translation-check when a translation or its original changes, but the listing read the change against the merge base alone. A
-//! feature's work lands on main between its check rounds, so a translation fixed after its round (Liu #1's "by rough reckoning",
-//! 74e9fdf2b2) stood in the base by the next round and was owed nothing. So a pair the base holds is owed too where its unit's
-//! answers are all at other words than the note's now, and the latest commit of the note whose words one of them answered holds no
-//! such pair in that notes file: only the changed pairs of a note, not every pair beside them.
-//!
-//! The commit is found by the answered fingerprints, never by an answer's `builds`: those name the commit the gate binary was built
-//! from, not the record it read (0018's `wuhurec-wanchun-5`, answered 2026-11-24 under a build of 686a56c2b4, whose notes file did not
-//! hold that note yet). A note no commit holds at answered words (answered uncommitted, then changed) owes nothing more than the base.
+// A PAIR CHANGED SINCE ITS CHECK ANSWERED IT (feature 454 T15, found by translation-check on 0358, C7 round 4): feature 292 owes a
+// translation-check when a translation or its original changes, but the listing read the change against the merge base alone. A
+// feature's work lands on main between its check rounds, so a translation fixed after its round (Liu #1's "by rough reckoning",
+// 74e9fdf2b2) stood in the base by the next round and was owed nothing. So a pair the base holds is owed too where its unit's
+// answers are all at other words than the note's now, and the latest commit of the note whose words one of them answered holds no
+// such pair in that notes file: only the changed pairs of a note, not every pair beside them.
+//
+// The commit is found by the answered fingerprints, never by an answer's `builds`: those name the commit the gate binary was built
+// from, not the record it read (0018's `wuhurec-wanchun-5`, answered 2026-11-24 under a build of 686a56c2b4, whose notes file did not
+// hold that note yet). A note no commit holds at answered words (answered uncommitted, then changed) owes nothing more than the base.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
@@ -20,14 +20,14 @@ use crate::record::owed::answers::{answered, read_answer};
 use crate::record::repo::{cat_blobs, git};
 use crate::record::units::{Keyed, Record};
 
-/// A pair a unit was asked about, with where it stands.
+// A pair a unit was asked about, with where it stands.
 type Asked<'a> = (&'a (String, String), &'a Where);
 
-/// The commits of a note's history read at most: a note answered further back than this owes nothing more than the base.
-/// PROCESS: GUESS (a bound on the walk, no process decision behind its size).
+// The commits of a note's history read at most: a note answered further back than this owes nothing more than the base.
+// PROCESS: GUESS (a bound on the walk, no process decision behind its size).
 const DEPTH: usize = 200;
 
-/// A notes file and its two neighbors' names: (notes, originals, page).
+// A notes file and its two neighbors' names: (notes, originals, page).
 fn names_of(notes: &str) -> [String; 3] {
     let base = notes.strip_suffix(".notes.html").unwrap_or(notes);
     [
@@ -37,15 +37,15 @@ fn names_of(notes: &str) -> [String; 3] {
     ]
 }
 
-/// The names a unit's words are read from: its notes file's with the originals put back, and a gloss unit's page too.
+// The names a unit's words are read from: its notes file's with the originals put back, and a gloss unit's page too.
 fn read_of(slug: &str, notes: &str) -> Vec<String> {
     let names = names_of(notes);
     let read = if slug.ends_with("#gloss") { 3 } else { 2 };
     names[..read].to_vec()
 }
 
-/// The notes files as `Record::of` reads them: each question file by its own name, its folder dropped, the pages parsed side by side
-/// (one parse of the record, where one a unit cost more).
+// The notes files as `Record::of` reads them: each question file by its own name, its folder dropped, the pages parsed side by side
+// (one parse of the record, where one a unit cost more).
 fn record_of(files: &[File]) -> Record {
     let mut texts: Keyed<String> = Keyed::default();
     for file in files {
@@ -57,7 +57,7 @@ fn record_of(files: &[File]) -> Record {
     Record::of(&texts, &Keyed::default())
 }
 
-/// The fingerprint of `slug`'s note in `now`, a record holding its notes file.
+// The fingerprint of `slug`'s note in `now`, a record holding its notes file.
 fn fingerprint_in(now: &Record, file: &File, slug: &str) -> String {
     let (stem, _) = unit_of(&file.0, "").unwrap_or_default();
     let key = slug.rsplit_once('#').map_or("", |p| p.1);
@@ -65,8 +65,8 @@ fn fingerprint_in(now: &Record, file: &File, slug: &str) -> String {
     fingerprint(now, &stem, key)
 }
 
-/// Each commit of HEAD's history touching `names`, newest first, with the names it touched: one walk for every stale unit, where
-/// one a unit took 0.46 s each on the real record (measured 2026-12-07, a `rev-list` limited to one notes file).
+// Each commit of HEAD's history touching `names`, newest first, with the names it touched: one walk for every stale unit, where
+// one a unit took 0.46 s each on the real record (measured 2026-12-07, a `rev-list` limited to one notes file).
 fn history(root: &Path, names: &[String]) -> Vec<(String, HashSet<String>)> {
     let mut args = vec![
         "log",
@@ -86,7 +86,7 @@ fn history(root: &Path, names: &[String]) -> Vec<(String, HashSet<String>)> {
         .collect()
 }
 
-/// The latest commit of `history` whose words for `slug`'s note an answer read; None where no commit within [`DEPTH`] holds them.
+// The latest commit of `history` whose words for `slug`'s note an answer read; None where no commit within [`DEPTH`] holds them.
 fn last_read(
     root: &Path,
     store: &Path,
@@ -121,7 +121,7 @@ fn last_read(
         .cloned()
 }
 
-/// Each pair `then` holds that its unit's last answer did not read: (notes file, key, language, translation, original), one row a pair.
+// Each pair `then` holds that its unit's last answer did not read: (notes file, key, language, translation, original), one row a pair.
 pub(super) fn changed(
     delta: &mut Delta,
     files: &[File],

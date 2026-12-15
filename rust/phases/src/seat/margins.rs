@@ -1,8 +1,8 @@
-//! The margins (feature 444 T27 D2): every margin of the field that can turn the settlement's back to the wind, refused where it
-//! breaks a rule of the seat - the cheapest first - and the rest scored and ranked, the chosen seat and its ladder.
-//!
-//! Research:
-//!     the margins - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
+// The margins (feature 444 T27 D2): every margin of the field that can turn the settlement's back to the wind, refused where it
+// breaks a rule of the seat - the cheapest first - and the rest scored and ranked, the chosen seat and its ladder.
+//
+// Research:
+//     the margins - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
 
 #![expect(
     clippy::cast_possible_truncation,
@@ -16,82 +16,82 @@ use super::{tally, Frame, SeatIn};
 use crate::field::fan::Pt;
 use crate::field::geom::{hull, seg_dist, unit};
 
-/// How far past the 45-degree bar a margin's back is turned off a flank (radians): a hair, so the turned back passes the bar
-/// without resting on it.
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - half a degree past the bar
+// How far past the 45-degree bar a margin's back is turned off a flank (radians): a hair, so the turned back passes the bar
+// without resting on it.
+//
+// Research:
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - half a degree past the bar
 pub const TURN_SLACK: f64 = 0.5 * std::f64::consts::PI / 180.0;
 
-/// The share of the belt's band that may fall off the canvas before a margin is refused.
-///
-/// Research:
-///     belt room off the canvas - CONVENTION: at most 0.2 of the band; the seat's belt room is geometry, not a researched figure
+// The share of the belt's band that may fall off the canvas before a margin is refused.
+//
+// Research:
+//     belt room off the canvas - CONVENTION: at most 0.2 of the band; the seat's belt room is geometry, not a researched figure
 pub const BELT_ROOM_MAX_OFF: f64 = 0.2;
 
-/// The share of the back's ground under the dry crop past which a margin is refused.
-///
-/// Research:
-///     clear ground behind - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); refused past 0.30 of the back under dry crop, the back's area now measured where it was sampled
+// The share of the back's ground under the dry crop past which a margin is refused.
+//
+// Research:
+//     clear ground behind - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); refused past 0.30 of the back under dry crop, the back's area now measured where it was sampled
 pub const BACK_FOUL_MAX: f64 = 0.30;
 
-/// The band's standoff out from the field's margin (feet).
-///
-/// Research:
-///     seat standoff from the field - GUESS research/questions/0029-farmhouses-minka.drawing.html: our maps draw farmhouses 10 to 13 ft from the paddy, a figure the page builds from guesses; 12 ft, the band's near edge hugging the field
+// The band's standoff out from the field's margin (feet).
+//
+// Research:
+//     seat standoff from the field - GUESS research/questions/0029-farmhouses-minka.drawing.html: our maps draw farmhouses 10 to 13 ft from the paddy, a figure the page builds from guesses; 12 ft, the band's near edge hugging the field
 pub const STANDOFF: f64 = 12.0;
 
-/// The back's depth behind the margin, in band depths.
-///
-/// Research:
-///     depth behind the margin - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass E, 2026-10-25); 2.6 band depths, the cluster and its belt
+// The back's depth behind the margin, in band depths.
+//
+// Research:
+//     depth behind the margin - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass E, 2026-10-25); 2.6 band depths, the cluster and its belt
 pub const BACK_DEPTHS: f64 = 2.6;
 
-/// The band's sample depths out from the margin, in band depths and feet: its near edge, past its middle, its far edge.
-///
-/// Research:
-///     the band's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); half a band depth, a depth and 34 ft, two depths
+// The band's sample depths out from the margin, in band depths and feet: its near edge, past its middle, its far edge.
+//
+// Research:
+//     the band's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); half a band depth, a depth and 34 ft, two depths
 pub const SAMPLE_DEPTHS: [(f64, f64); 3] = [(0.5, 0.0), (1.0, 34.0), (2.0, 0.0)];
 
-/// Where along the band its open-ground and reed points stand, in half-lengths either side of its middle.
-///
-/// Research:
-///     the band's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); the middle and 0.6 of the half-length either side
+// Where along the band its open-ground and reed points stand, in half-lengths either side of its middle.
+//
+// Research:
+//     the band's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); the middle and 0.6 of the half-length either side
 pub const SAMPLE_ALONG: [f64; 3] = [-0.6, 0.0, 0.6];
 
-/// Where along the band its brook points stand, in half-lengths: closer than the reeds' because the brook is a line a third-point
-/// grid can miss.
-///
-/// Research:
-///     the brook's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); 0, 0.45 and 0.9 of the half-length either side
+// Where along the band its brook points stand, in half-lengths: closer than the reeds' because the brook is a line a third-point
+// grid can miss.
+//
+// Research:
+//     the brook's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); 0, 0.45 and 0.9 of the half-length either side
 pub const BROOK_ALONG: [f64; 5] = [-0.9, -0.45, 0.0, 0.45, 0.9];
 
-/// The reach within which a band point counts as on the brook (feet).
-///
-/// Research:
-///     brook reach on the band - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25) on the 30 ft - homesteads faced their channel (Takamine 1977, pass B); a band point within 30 ft of the brook counts as on the water
+// The reach within which a band point counts as on the brook (feet).
+//
+// Research:
+//     brook reach on the band - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25) on the 30 ft - homesteads faced their channel (Takamine 1977, pass B); a band point within 30 ft of the brook counts as on the water
 pub const BROOK_REACH: f64 = 30.0;
 
-/// The belt's band upwind of the cluster's windward fringe (feet): its near face and its far edge.
-///
-/// Research:
-///     belt's depth - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: a back wood drawn 80 to 120 ft deep, a convention; the band's 36 to 146 ft
-///     belt's distance upwind - GUESS: the near face 36 ft behind the fringe, whatever the wind; this only asks for room on the canvas - where the clumps stand is the belt's own placer's
+// The belt's band upwind of the cluster's windward fringe (feet): its near face and its far edge.
+//
+// Research:
+//     belt's depth - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: a back wood drawn 80 to 120 ft deep, a convention; the band's 36 to 146 ft
+//     belt's distance upwind - GUESS: the near face 36 ft behind the fringe, whatever the wind; this only asks for room on the canvas - where the clumps stand is the belt's own placer's
 pub const BELT_BAND: (f64, f64) = (36.0, 146.0);
 
-/// The belt's band across the wind, in the cluster's half-widths.
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25) - 0.9 of the cluster's half-width either side
+// The belt's band across the wind, in the cluster's half-widths.
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N5, 2026-10-25) - 0.9 of the cluster's half-width either side
 pub const BELT_ACROSS: f64 = 0.9;
 
-/// The score's weights.
-///
-/// Research:
-///     wind and upslope weights - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 1.0 for facing the wind, 0.8 for upslope
-///     reed-fringe share weight - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 2.5 times the band's share in the reeds
-///     dry hem penalty - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 1.6 within two band depths, plus 2.5 times the back's foul
-///     belt room scored - CONVENTION: 2.5 times the belt's share off the canvas
+// The score's weights.
+//
+// Research:
+//     wind and upslope weights - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 1.0 for facing the wind, 0.8 for upslope
+//     reed-fringe share weight - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 2.5 times the band's share in the reeds
+//     dry hem penalty - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 1.6 within two band depths, plus 2.5 times the back's foul
+//     belt room scored - CONVENTION: 2.5 times the belt's share off the canvas
 pub const WEIGHTS: Weights = Weights {
     wind: 1.0,
     upslope: 0.8,
@@ -101,41 +101,41 @@ pub const WEIGHTS: Weights = Weights {
     belt: 2.5,
 };
 
-/// The score's weights, by term.
+// The score's weights, by term.
 pub struct Weights {
-    /// Facing the wind.
+    // Facing the wind.
     pub wind: f64,
-    /// The upslope end.
+    // The upslope end.
     pub upslope: f64,
-    /// The band's share in the reeds.
+    // The band's share in the reeds.
     pub reeds: f64,
-    /// The dry hem within two band depths.
+    // The dry hem within two band depths.
     pub hem: f64,
-    /// The back's share under crop.
+    // The back's share under crop.
     pub back: f64,
-    /// The belt's share off the canvas.
+    // The belt's share off the canvas.
     pub belt: f64,
 }
 
-/// How far past square to the wind a margin's dot may fall and still count as square: a margin 90 degrees off the wind is in tier
-/// 1 (its floating point's own slack).
-///
-/// Research:
-///     the square end in - GUESS research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a fall "across" the wind is admitted and such a hamlet sits by the windward side of its
-///     fields, so tier 1 takes "a margin 45 to 90 degrees off the wind" with both ends in, as the falls are admitted (square to the
-///     wind or away, `water_frame.rs` `admitted`): a fall square to the wind leaves the head square to it, and with the end out a
-///     roll so falling whose windward flank is refused has its head refused too (the Rust gate's seed 901280, when its windward
-///     flank lay on the wet toe, before 449 T432 cut the toe at the fields' lower corners; it seats with its back to the wind
-///     either way since 449 T426, measured 2026-11-25)
+// How far past square to the wind a margin's dot may fall and still count as square: a margin 90 degrees off the wind is in tier
+// 1 (its floating point's own slack).
+//
+// Research:
+//     the square end in - GUESS research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a fall "across" the wind is admitted and such a hamlet sits by the windward side of its
+//     fields, so tier 1 takes "a margin 45 to 90 degrees off the wind" with both ends in, as the falls are admitted (square to the
+//     wind or away, `water_frame.rs` `admitted`): a fall square to the wind leaves the head square to it, and with the end out a
+//     roll so falling whose windward flank is refused has its head refused too (the Rust gate's seed 901280, when its windward
+//     flank lay on the wet toe, before 449 T432 cut the toe at the fields' lower corners; it seats with its back to the wind
+//     either way since 449 T426, measured 2026-11-25)
 pub(super) const SQUARE_EPS: f64 = 1e-9;
 
-/// The candidate seats a field's outline offers, `(margin midpoint, the back's direction, tier)`, in the outline's order.
-///
-/// Research:
-///     one seat a margin - GUESS: no page divides a field's edge into seats; each outline edge offers one, at its midpoint
-///     back faces the wind - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: a clustered village shelters behind one belt at its windward edge - tier 0, the margin's own outward normal within 45 degrees of the wind
-///     45 degree bar - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25) on the bar; 0072 gives no tolerance
-///     back turned off a flank - GUESS: no page gives a cap; tier 1, a margin 45 to 90 degrees off the wind (both ends in, `SQUARE_EPS`) offers its back turned toward the wind just past the 45-degree bar, at most 45.5 degrees off its own normal (the bar and its half-degree slack), so the band still stands off the field; research/questions/0029-farmhouses-minka.drawing.html's quarter turn is a house's off the fall line, on a slope our maps do not draw
+// The candidate seats a field's outline offers, `(margin midpoint, the back's direction, tier)`, in the outline's order.
+//
+// Research:
+//     one seat a margin - GUESS: no page divides a field's edge into seats; each outline edge offers one, at its midpoint
+//     back faces the wind - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: a clustered village shelters behind one belt at its windward edge - tier 0, the margin's own outward normal within 45 degrees of the wind
+//     45 degree bar - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25) on the bar; 0072 gives no tolerance
+//     back turned off a flank - GUESS: no page gives a cap; tier 1, a margin 45 to 90 degrees off the wind (both ends in, `SQUARE_EPS`) offers its back turned toward the wind just past the 45-degree bar, at most 45.5 degrees off its own normal (the bar and its half-degree slack), so the band still stands off the field; research/questions/0029-farmhouses-minka.drawing.html's quarter turn is a house's off the fall line, on a slope our maps do not draw
 #[must_use]
 pub fn candidates(
     outline: &[Pt],
@@ -170,16 +170,16 @@ pub fn candidates(
     out
 }
 
-/// The belt's ground behind a band reaching `far` ft upwind of its windward fringe: the band (`center`, `along`, `out`, its
-/// half-depth and half-length `band`) and its copy carried `far` along the wind, their convex hull, cut to `BELT_ACROSS` of the
-/// band's width across the wind about its middle, and never past `margin` (a point on the field's margin, `out` its dry side) - the
-/// band swept upwind, so the ground follows the windward faces the belt is planted along, its near face and, on an oblique wind,
-/// its windward end, on the dry side alone.
-///
-/// Research:
-///     the belt along the windward fringe - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: each cluster carries its own band along its windward edge, the band hugging the cluster - so the belt's ground is the band's windward faces carried upwind (the deleted belt placer's fringe profile, 449 T293), never a rectangle off the band's windward-most corner, which on a wind 20 to 45 degrees off square lay up to 0.61 to 0.95 of the band's half-length nearer the margin than the fringe's belt (measured 2026-11-22, a probe of the seat's frames on the pool and Sawada's declared fall swept 180 to 270 degrees: the rectangle 34 and 73 percent on the paddy at 230 and 240, the fringe's belt 12.6 and 17 ft off the margin)
-///     its across-wind share - GUESS: no source could speak to it, a value of ours (`BELT_ACROSS`)
-///     on the dry side of the margin - GUESS research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: a polder's village keeps its belt on the windward side its polder leaves dry, none between the houses and the dike - the record silent on a belt between houses and a dike or a field to windward (the research pass of 2026-11-22, 449 T292), so the belt's ground is kept on the band's side of the line through the margin's midpoint square to the band's back - the margin's own dry side on a tier-0 seat, turned with the band on a tier-1 seat, where it acts only through `belt_off`'s share under a separate belt wind (the algorithmically easier route); on a comb whose band stands off a windward field (`ranked`'s lead) the fringe's belt stands past the standoff, so the cut takes nothing there
+// The belt's ground behind a band reaching `far` ft upwind of its windward fringe: the band (`center`, `along`, `out`, its
+// half-depth and half-length `band`) and its copy carried `far` along the wind, their convex hull, cut to `BELT_ACROSS` of the
+// band's width across the wind about its middle, and never past `margin` (a point on the field's margin, `out` its dry side) - the
+// band swept upwind, so the ground follows the windward faces the belt is planted along, its near face and, on an oblique wind,
+// its windward end, on the dry side alone.
+//
+// Research:
+//     the belt along the windward fringe - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: each cluster carries its own band along its windward edge, the band hugging the cluster - so the belt's ground is the band's windward faces carried upwind (the deleted belt placer's fringe profile, 449 T293), never a rectangle off the band's windward-most corner, which on a wind 20 to 45 degrees off square lay up to 0.61 to 0.95 of the band's half-length nearer the margin than the fringe's belt (measured 2026-11-22, a probe of the seat's frames on the pool and Sawada's declared fall swept 180 to 270 degrees: the rectangle 34 and 73 percent on the paddy at 230 and 240, the fringe's belt 12.6 and 17 ft off the margin)
+//     its across-wind share - GUESS: no source could speak to it, a value of ours (`BELT_ACROSS`)
+//     on the dry side of the margin - GUESS research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: a polder's village keeps its belt on the windward side its polder leaves dry, none between the houses and the dike - the record silent on a belt between houses and a dike or a field to windward (the research pass of 2026-11-22, 449 T292), so the belt's ground is kept on the band's side of the line through the margin's midpoint square to the band's back - the margin's own dry side on a tier-0 seat, turned with the band on a tier-1 seat, where it acts only through `belt_off`'s share under a separate belt wind (the algorithmically easier route); on a comb whose band stands off a windward field (`ranked`'s lead) the fringe's belt stands past the standoff, so the cut takes nothing there
 #[must_use]
 pub fn belt_swept(
     center: Pt,
@@ -229,11 +229,11 @@ pub fn belt_swept(
     clipped(&clipped(&hull(&pts), &slab), &dry)
 }
 
-/// The share of the belt's ground behind a seat at `center` that falls off the canvas: the band swept from `BELT_BAND.0` to
-/// `BELT_BAND.1` upwind of its windward fringe on the dry side of `margin` (`belt_swept`); none where the band sweeps no ground.
-///
-/// Research:
-///     belt room on the canvas - CONVENTION: scored, refused past `BELT_ROOM_MAX_OFF`; the belt's ground between the band's fringe carried 36 and 146 ft upwind, clipped to the canvas
+// The share of the belt's ground behind a seat at `center` that falls off the canvas: the band swept from `BELT_BAND.0` to
+// `BELT_BAND.1` upwind of its windward fringe on the dry side of `margin` (`belt_swept`); none where the band sweeps no ground.
+//
+// Research:
+//     belt room on the canvas - CONVENTION: scored, refused past `BELT_ROOM_MAX_OFF`; the belt's ground between the band's fringe carried 36 and 146 ft upwind, clipped to the canvas
 #[must_use]
 pub fn belt_off(center: Pt, along: Pt, out: Pt, band: Pt, wind: Pt, canvas: Pt, margin: Pt) -> f64 {
     let frame = [
@@ -252,8 +252,8 @@ pub fn belt_off(center: Pt, along: Pt, out: Pt, band: Pt, wind: Pt, canvas: Pt, 
     ((off(&whole) - off(&near)) / room).clamp(0.0, 1.0)
 }
 
-/// The brook's course in its order along the fall, asked for its nearest segment by bisection where the course falls the whole
-/// way, by a scan of every segment where it does not.
+// The brook's course in its order along the fall, asked for its nearest segment by bisection where the course falls the whole
+// way, by a scan of every segment where it does not.
 pub struct Brook<'a> {
     course: &'a [Pt],
     along: Vec<f64>,
@@ -261,7 +261,7 @@ pub struct Brook<'a> {
 }
 
 impl<'a> Brook<'a> {
-    /// The course read once, each station's place along the fall.
+    // The course read once, each station's place along the fall.
     #[must_use]
     pub fn new(course: &'a [Pt], fall: Pt, reads: &mut u64) -> Self {
         let along: Vec<f64> = course.iter().map(|p| p.0 * fall.0 + p.1 * fall.1).collect();
@@ -274,8 +274,8 @@ impl<'a> Brook<'a> {
         }
     }
 
-    /// The distance from `q` to the brook where it is under `reach`, else `reach`: from the segments whose stations lie within
-    /// `reach` of `q`'s place along the fall, and one either side.
+    // The distance from `q` to the brook where it is under `reach`, else `reach`: from the segments whose stations lie within
+    // `reach` of `q`'s place along the fall, and one either side.
     #[must_use]
     pub fn near(&self, q: Pt, fall: Pt, reach: f64, tests: &mut u64) -> f64 {
         let n = self.course.len();
@@ -303,7 +303,7 @@ impl<'a> Brook<'a> {
     }
 }
 
-/// The ground the margins are asked against, indexed once (the derivation's Indexes).
+// The ground the margins are asked against, indexed once (the derivation's Indexes).
 struct Ground<'a> {
     outline: Strips,
     toe: Option<Strips>,
@@ -351,7 +351,7 @@ impl<'a> Ground<'a> {
         }
     }
 
-    /// The share of the back's rectangle under the dry plots.
+    // The share of the back's rectangle under the dry plots.
     fn back_share(&self, rect: &[Pt; 4], tests: &mut u64) -> f64 {
         *tests += 1;
         if self.plots.is_empty() {
@@ -374,8 +374,8 @@ impl<'a> Ground<'a> {
         crop / area(rect).max(1e-9)
     }
 
-    /// The nearest dry-plot edge to `p` within `reach`, else `reach`: the cells round `p` ring by ring, stopped at the first ring
-    /// that cannot hold an edge nearer than the nearest found.
+    // The nearest dry-plot edge to `p` within `reach`, else `reach`: the cells round `p` ring by ring, stopped at the first ring
+    // that cannot hold an edge nearer than the nearest found.
     fn hem(&self, p: Pt, reach: f64, tests: &mut u64) -> f64 {
         let mut best = reach;
         let rings = (reach / CELL).ceil() as i64;
@@ -411,29 +411,29 @@ impl<'a> Ground<'a> {
     }
 }
 
-/// How deep into the band a corner of the field may stand, as a share of the band's depth, before the margin is refused.
-///
-/// Research:
-///     the band along a bending margin - GUESS: research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html puts the cluster beside its paddy and is silent on how closely a straight band follows a bending field edge; a tenth of the band's depth - with none allowed 70 of 3,200 rolls found no seat, with a tenth 2, the most of any band on the paddy 3.5 percent of it (measured 2026-11-24, seeds 1 to 400 at eight sizes and falls)
+// How deep into the band a corner of the field may stand, as a share of the band's depth, before the margin is refused.
+//
+// Research:
+//     the band along a bending margin - GUESS: research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html puts the cluster beside its paddy and is silent on how closely a straight band follows a bending field edge; a tenth of the band's depth - with none allowed 70 of 3,200 rolls found no seat, with a tenth 2, the most of any band on the paddy 3.5 percent of it (measured 2026-11-24, seeds 1 to 400 at eight sizes and falls)
 pub const FIELD_IN_BAND_MAX: f64 = 0.1;
 
-/// The margins in the order the seat prefers them, and how many each refusal stopped (off the frame, the belt off the canvas, on
-/// the toe, on the field, in the reeds, crop behind) - wind-facing ones first, each tier by score, the brook's share on the band
-/// the tie-break between margins otherwise level, the first met winning a tie - every one that breaks a rule refused.
-///
-/// Research:
-///     seat on the field's margin - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: higher, drier ground beside the paddy, scored upslope
-///     band on the canvas - CONVENTION: the seat center at least the band's half-length inside the frame
-///     not on the wet toe - research/questions/0058-ground-too-wet-to-build-on.drawing.html, research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: nothing is built on the marsh below the fields - the seat, its margin's midpoint and every sample of its band off it, and where the toe stops at the fields' lower corners (a comb's) the band's corners and its ends' middles too (449 T432: the two points alone passed a band at the fields' lower corner swung under their foot); a polder's toe, spanning its ring and 90 ft up beside it, is asked at the samples alone, its rim refusing 654 of 6,000 polders (measured 2026-11-25)
-///     the band on open ground - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: beside its paddy, the band's points off the field, and no corner of the field's outline deeper in the band than `FIELD_IN_BAND_MAX` of its depth - a margin whose band holds one is refused with those on the field (449 T423: the nine points alone passed a band with the paddy's corner between them), and none of the band's four corners past that dip on the field, nor any edge of the field across a side of the band past the dip (449 T435: a margin shorter than the band, the field's next edge rising across the band's end, 574 of 41,000 sweep rolls)
-///     not in the reed fringe - research/questions/0058-ground-too-wet-to-build-on.drawing.html: houses keep to dry ground, and reading a pond's reed fringe as wet ground no cluster is seated in is this project's reading, extended from what the GM said of farmhouses on marshland ("I see multiple farmhouses on that map that appear to overlap with marshland ... looks like a mistake to me", 2026-08-28, quoted in specs/150-kuwabata-dike-pond-hamlet/tasks.md T50; he names no fringe); refused centered in a pond's reed fringe, scored down at an end; the page leaves the fringe out of the marsh for sacred and funerary ground alone
-///     no drain rule at the seat - research/questions/0058-ground-too-wet-to-build-on.drawing.html: the ground below a drain kept only from dispersed farmsteads, not a nucleated cluster
-///     brook across the band - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: "A hamlet site the brook does not cross is preferred when two sites are otherwise equally good", the brook's share the tie-break, never refused
-///     the back's width - GUESS: no page sizes the ground behind a seat; one half-depth across the margin's midpoint, the strip behind the band's middle, which the belt cannot bend away from
-///     the dry hem's reach - GUESS: no source could speak to it, a value of ours; a dry plot within two band half-depths of where the band's room starts - the margin, or the belt's room past it where the band is stood out for the belt - the band's own depth, scores the seat down
-///     the ladder - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a hamlet never splits, so the margins it falls back to are whole seats, ranked
-///     no belt's room for a row or a scattered settlement - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: where farms carry their own groves no village shelter belt is drawn - a scattered or a row settlement draws a grove at each farm, a clustered village one belt at its edge - so where `SeatIn::belt` is off no margin is refused or scored down for a belt's room off the canvas and no band is stood off a windward field for one (449 T417)
-///     the belt between the houses and a windward field - GUESS research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: where a declared fall into the wind backs the cluster to the hill (`belt_wind`, the map's own wind), the belt still stands on the windward side (research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: the wind decides the side), so a margin whose field lies within 45 degrees of the wind stands its band the belt's far edge (`BELT_BAND`) further off it, the belt's ground between the houses and the paddy, and every sample of the band moves with it; a wind along the band leaves the belt at a band end, no room added; the belt's room on the canvas is asked of the map's own wind
+// The margins in the order the seat prefers them, and how many each refusal stopped (off the frame, the belt off the canvas, on
+// the toe, on the field, in the reeds, crop behind) - wind-facing ones first, each tier by score, the brook's share on the band
+// the tie-break between margins otherwise level, the first met winning a tie - every one that breaks a rule refused.
+//
+// Research:
+//     seat on the field's margin - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: higher, drier ground beside the paddy, scored upslope
+//     band on the canvas - CONVENTION: the seat center at least the band's half-length inside the frame
+//     not on the wet toe - research/questions/0058-ground-too-wet-to-build-on.drawing.html, research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: nothing is built on the marsh below the fields - the seat, its margin's midpoint and every sample of its band off it, and where the toe stops at the fields' lower corners (a comb's) the band's corners and its ends' middles too (449 T432: the two points alone passed a band at the fields' lower corner swung under their foot); a polder's toe, spanning its ring and 90 ft up beside it, is asked at the samples alone, its rim refusing 654 of 6,000 polders (measured 2026-11-25)
+//     the band on open ground - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: beside its paddy, the band's points off the field, and no corner of the field's outline deeper in the band than `FIELD_IN_BAND_MAX` of its depth - a margin whose band holds one is refused with those on the field (449 T423: the nine points alone passed a band with the paddy's corner between them), and none of the band's four corners past that dip on the field, nor any edge of the field across a side of the band past the dip (449 T435: a margin shorter than the band, the field's next edge rising across the band's end, 574 of 41,000 sweep rolls)
+//     not in the reed fringe - research/questions/0058-ground-too-wet-to-build-on.drawing.html: houses keep to dry ground, and reading a pond's reed fringe as wet ground no cluster is seated in is this project's reading, extended from what the GM said of farmhouses on marshland ("I see multiple farmhouses on that map that appear to overlap with marshland ... looks like a mistake to me", 2026-08-28, quoted in specs/150-kuwabata-dike-pond-hamlet/tasks.md T50; he names no fringe); refused centered in a pond's reed fringe, scored down at an end; the page leaves the fringe out of the marsh for sacred and funerary ground alone
+//     no drain rule at the seat - research/questions/0058-ground-too-wet-to-build-on.drawing.html: the ground below a drain kept only from dispersed farmsteads, not a nucleated cluster
+//     brook across the band - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: "A hamlet site the brook does not cross is preferred when two sites are otherwise equally good", the brook's share the tie-break, never refused
+//     the back's width - GUESS: no page sizes the ground behind a seat; one half-depth across the margin's midpoint, the strip behind the band's middle, which the belt cannot bend away from
+//     the dry hem's reach - GUESS: no source could speak to it, a value of ours; a dry plot within two band half-depths of where the band's room starts - the margin, or the belt's room past it where the band is stood out for the belt - the band's own depth, scores the seat down
+//     the ladder - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a hamlet never splits, so the margins it falls back to are whole seats, ranked
+//     no belt's room for a row or a scattered settlement - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: where farms carry their own groves no village shelter belt is drawn - a scattered or a row settlement draws a grove at each farm, a clustered village one belt at its edge - so where `SeatIn::belt` is off no margin is refused or scored down for a belt's room off the canvas and no band is stood off a windward field for one (449 T417)
+//     the belt between the houses and a windward field - GUESS research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: where a declared fall into the wind backs the cluster to the hill (`belt_wind`, the map's own wind), the belt still stands on the windward side (research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: the wind decides the side), so a margin whose field lies within 45 degrees of the wind stands its band the belt's far edge (`BELT_BAND`) further off it, the belt's ground between the houses and the paddy, and every sample of the band moves with it; a wind along the band leaves the belt at a band end, no room added; the belt's room on the canvas is asked of the map's own wind
 #[expect(
     clippy::too_many_lines,
     reason = "the refusals in order, cheapest first, then the score: one pass a candidate"

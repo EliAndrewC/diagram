@@ -1,6 +1,6 @@
-//! `memo_check.py`'s port (feature 449 T148): the arguments as its `parse` read them, the inputs as `record_cache.content_ids` read them,
-//! a pass kept and replayed while its key holds and a refusal never kept, the command run as `memo_check.run` ran it, and a run recorded
-//! in the usage log; the Python's answers on the same calls are the differential's (`make diff-run`, T148's cases).
+// `memo_check.py`'s port (feature 449 T148): the arguments as its `parse` read them, the inputs as `record_cache.content_ids` read them,
+// a pass kept and replayed while its key holds and a refusal never kept, the command run as `memo_check.run` ran it, and a run recorded
+// in the usage log; the Python's answers on the same calls are the differential's (`make diff-run`, T148's cases).
 
 use std::collections::BTreeSet;
 use std::path::Path;

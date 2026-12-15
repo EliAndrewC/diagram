@@ -1,12 +1,12 @@
-//! The tests' TMPDIR on a tmpfs in namespaces of their own (feature 462 T565, `tmpfs.rs`): the knob, the fallback said once, and a run
-//! through the real `unshare` - its TMPDIR a tmpfs, the tests their own uid, a read-only file refusing a write, and the leak pin seeing
-//! inside the mount.
+// The tests' TMPDIR on a tmpfs in namespaces of their own (feature 462 T565, `tmpfs.rs`): the knob, the fallback said once, and a run
+// through the real `unshare` - its TMPDIR a tmpfs, the tests their own uid, a read-only file refusing a write, and the leak pin seeing
+// inside the mount.
 
 use super::super::run::{leak_checked, run_in, tests_tmp};
 use super::super::tmpfs::{self, Tmpfs};
 use super::*;
 
-/// The tmpfs on, through the real `unshare`: this container has unprivileged user namespaces, as T563's probe found.
+// The tmpfs on, through the real `unshare`: this container has unprivileged user namespaces, as T563's probe found.
 fn real() -> Tmpfs {
     let t = Tmpfs::probed_by("unshare");
     assert!(t.on(), "{:?}", t.probed.get());
@@ -38,8 +38,8 @@ fn the_knob_turns_it_off_and_a_failed_probe_keeps_the_disk_s_tmpdir_saying_why_o
     assert!(why.contains(failed), "{why}");
 }
 
-/// A stand-in test: notes its uid, its TMPDIR's filesystem and whether a read-only file there took a write, then leaves two entries,
-/// one in the `TempDir`s' subdirectory, and an empty subdirectory that is no leak.
+// A stand-in test: notes its uid, its TMPDIR's filesystem and whether a read-only file there took a write, then leaves two entries,
+// one in the `TempDir`s' subdirectory, and an empty subdirectory that is no leak.
 const LEAVES: &str = r#"#!/bin/sh
 out=$1
 id -u > "$out/uid"
@@ -117,7 +117,7 @@ fn a_clean_run_on_the_tmpfs_is_green_and_its_exit_is_the_program_s() {
     assert!(used.contains("/l7r-rust-tests-y-"), "{used}");
 }
 
-/// A crate's `cargo test` through the checks, the tmpfs on: the fake cargo itself runs in the namespace, on the tmpfs.
+// A crate's `cargo test` through the checks, the tmpfs on: the fake cargo itself runs in the namespace, on the tmpfs.
 #[test]
 fn a_crate_s_test_run_goes_on_the_tmpfs_and_a_leak_there_fails_it() {
     let (root, a, _) = two_crates();
@@ -137,7 +137,7 @@ fn a_crate_s_test_run_goes_on_the_tmpfs_and_a_leak_there_fails_it() {
     assert!(said.contains(line), "{said}");
 }
 
-/// A process the tests left on the tmpfs is found from outside the namespace by its TMPDIR, named and ended.
+// A process the tests left on the tmpfs is found from outside the namespace by its TMPDIR, named and ended.
 #[test]
 fn a_process_left_inside_the_namespace_is_named_and_ended() {
     let t = real();

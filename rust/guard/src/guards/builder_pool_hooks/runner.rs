@@ -1,14 +1,14 @@
-//! PROCESS: `LANE_STOPPED_BY_COMMAND`
-//!
-//! THE LANE'S RUNNER IS STOPPED BY ITS OWN COMMAND (464 T89): at 01:27Z on 2026-11-30 the session ran `kill 1387051`, the lane's
-//! runner, and its `make land` gate ran on in the lane's tree, which the next runner reset under. A TERM to the runner now ends its
-//! group (the lane crate's `runner/term.rs`), but a `kill -9` is caught by nothing, a `pkill` names no pid to check, and no hand
-//! kill writes the runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process -
-//! the lane's runner or the correctness tier's (`--work --tier check`) - is refused naming `make lane-stop NOW=1`, which ends each
-//! runner's whole process group, the lane's then the correctness tier's (`lane.rs`'s `stop --now` arm), and writes their `stop`
-//! lines. A `kill` operand is a pid (or `-<pgid>`) read against `/proc`; a `pkill`'s or `killall`'s pattern is matched as each
-//! would match it - `-f` against the whole command line, else the process's name - over the live processes. A pid the walk cannot
-//! read (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape, checked first.
+// PROCESS: `LANE_STOPPED_BY_COMMAND`
+//
+// THE LANE'S RUNNER IS STOPPED BY ITS OWN COMMAND (464 T89): at 01:27Z on 2026-11-30 the session ran `kill 1387051`, the lane's
+// runner, and its `make land` gate ran on in the lane's tree, which the next runner reset under. A TERM to the runner now ends its
+// group (the lane crate's `runner/term.rs`), but a `kill -9` is caught by nothing, a `pkill` names no pid to check, and no hand
+// kill writes the runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process -
+// the lane's runner or the correctness tier's (`--work --tier check`) - is refused naming `make lane-stop NOW=1`, which ends each
+// runner's whole process group, the lane's then the correctness tier's (`lane.rs`'s `stop --now` arm), and writes their `stop`
+// lines. A `kill` operand is a pid (or `-<pgid>`) read against `/proc`; a `pkill`'s or `killall`'s pattern is matched as each
+// would match it - `-f` against the whole command line, else the process's name - over the live processes. A pid the walk cannot
+// read (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape, checked first.
 
 use std::path::Path;
 
@@ -25,15 +25,15 @@ pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's run
 Run: make lane-stop NOW=1 (ends the lane's and correctness tier's runners; without NOW=1 it stops after the batch in flight).
 Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
 
-/// A live runner: its pid, its command line (spaces for NULs) and its name (`comm`).
+// A live runner: its pid, its command line (spaces for NULs) and its name (`comm`).
 type Live = (String, String, String);
 
-/// Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
+// Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
 pub(crate) fn is_runner(argv: &[&str]) -> bool {
     matches!(argv, [exe, "lane", "--work", ..] if exe.rsplit('/').next() == Some("l7r-gate"))
 }
 
-/// Process `pid` under `proc`, where it is a lane runner.
+// Process `pid` under `proc`, where it is a lane runner.
 fn runner(proc: &Path, pid: String) -> Option<Live> {
     let line = std::fs::read(proc.join(&pid).join("cmdline")).ok()?;
     let line = String::from_utf8_lossy(&line);
@@ -45,7 +45,7 @@ fn runner(proc: &Path, pid: String) -> Option<Live> {
     Some((pid, argv.join(" "), comm.trim_end().to_owned()))
 }
 
-/// The live lane runners under `proc`.
+// The live lane runners under `proc`.
 fn runners(proc: &Path) -> Vec<Live> {
     std::fs::read_dir(proc)
         .into_iter()
@@ -57,8 +57,8 @@ fn runners(proc: &Path) -> Vec<Live> {
         .collect()
 }
 
-/// A `kill`'s pid operands: each word past its options (a signal, `-s <sig>`, `-n <num>`), a group's `-<pgid>` past `--` as its
-/// pgid.
+// A `kill`'s pid operands: each word past its options (a signal, `-s <sig>`, `-n <num>`), a group's `-<pgid>` past `--` as its
+// pgid.
 fn pids(words: &[String]) -> Vec<String> {
     let (mut out, mut past, mut skip) = (Vec::new(), false, false);
     for w in words {
@@ -76,7 +76,7 @@ fn pids(words: &[String]) -> Vec<String> {
     out
 }
 
-/// Does a `pkill` (`full`: its `-f`) or `killall` (`exact`) pattern `pat` reach the runner `r`?
+// Does a `pkill` (`full`: its `-f`) or `killall` (`exact`) pattern `pat` reach the runner `r`?
 fn reaches(pat: &str, full: bool, exact: bool, r: &Live) -> bool {
     let (_, line, comm) = r;
     if exact {
@@ -89,7 +89,7 @@ fn reaches(pat: &str, full: bool, exact: bool, r: &Live) -> bool {
     )
 }
 
-/// Does the command `name` with words `rest` reach a runner of `live`?
+// Does the command `name` with words `rest` reach a runner of `live`?
 fn hits(name: &str, rest: &[String], live: &[Live]) -> bool {
     if name == "kill" {
         // `kill -0 <pid>` only asks whether it lives (the no-poll guard's own wait names it): no signal is sent
@@ -109,7 +109,7 @@ fn hits(name: &str, rest: &[String], live: &[Live]) -> bool {
         .is_some_and(|p| live.iter().any(|r| reaches(p, full, name == "killall", r)))
 }
 
-/// The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`.
+// The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`.
 pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<&'static str> {
     let mut live: Option<Vec<Live>> = None;
     for piece in commands(cmd) {
@@ -130,8 +130,8 @@ pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<&'static str> {
     None
 }
 
-/// The guard's answer to `cmd` where it names a kill: escaped, refused for an escape with no reason, or refused for a kill of a
-/// live runner (`BUILDER_POOL_PROC`, a test's `/proc`); None where it kills no runner.
+// The guard's answer to `cmd` where it names a kill: escaped, refused for an escape with no reason, or refused for a kill of a
+// live runner (`BUILDER_POOL_PROC`, a test's `/proc`); None where it kills no runner.
 pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<Answer>> {
     if !cmd.contains("kill") {
         return None;

@@ -1,8 +1,8 @@
-//! A side's outputs made comparable, and two sides compared (feature 449 T161).
-//!
-//! WHY A SIDE IS KEPT NORMALIZED: a kept old side is compared against a new side run in another directory on a later day, so what is
-//! kept is the comparable form - the world's path replaced by `<WORLD>` at capture, each named normalization applied, the ones that
-//! changed something recorded as taken. The normalizations are in both keys, so a changed normalization reruns both sides.
+// A side's outputs made comparable, and two sides compared (feature 449 T161).
+//
+// WHY A SIDE IS KEPT NORMALIZED: a kept old side is compared against a new side run in another directory on a later day, so what is
+// kept is the comparable form - the world's path replaced by `<WORLD>` at capture, each named normalization applied, the ones that
+// changed something recorded as taken. The normalizations are in both keys, so a changed normalization reruns both sides.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -14,12 +14,12 @@ use serde_json::{json, Value};
 use crate::cases::{Kind, Norm, Target};
 use crate::run::Raw;
 
-/// One side's comparable outputs.
+// One side's comparable outputs.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Kept {
-    /// Each compared step: exit, stdout, stderr.
+    // Each compared step: exit, stdout, stderr.
     pub steps: Vec<(i32, String, String)>,
-    /// Each changed file or extra by its normalized name: its normalized text, `<deleted>`, or `<bytes N sha>` / `<text N sha>`.
+    // Each changed file or extra by its normalized name: its normalized text, `<deleted>`, or `<bytes N sha>` / `<text N sha>`.
     pub files: BTreeMap<String, String>,
     pub taken: BTreeSet<String>,
     pub took_s: f64,
@@ -31,7 +31,7 @@ impl Kept {
         json!({"steps": self.steps, "files": self.files, "taken": self.taken, "took_s": self.took_s})
     }
 
-    /// A kept result read back; `None` when it is not one (an older or a hand-edited file: run it again).
+    // A kept result read back; `None` when it is not one (an older or a hand-edited file: run it again).
     #[must_use]
     pub fn from_json(v: &Value) -> Option<Self> {
         Some(Self {
@@ -47,8 +47,8 @@ fn short(bytes: &[u8]) -> String {
     hex(bytes)[..16].to_owned()
 }
 
-/// `text` with the world's path replaced and each normalization that applies to `target` (and to `file`, where one is scoped to files)
-/// applied in order; those that changed something are added to `taken`.
+// `text` with the world's path replaced and each normalization that applies to `target` (and to `file`, where one is scoped to files)
+// applied in order; those that changed something are added to `taken`.
 fn apply(
     text: &str,
     target: Target,
@@ -84,7 +84,7 @@ fn apply(
     t
 }
 
-/// The pieces of `text` between `sep`'s matches, sorted, joined by the first separator found.
+// The pieces of `text` between `sep`'s matches, sorted, joined by the first separator found.
 pub(crate) fn sorted(text: &str, sep: &Regex) -> String {
     let mut pieces = Vec::new();
     let (mut at, mut joint) = (0, None);
@@ -101,7 +101,7 @@ pub(crate) fn sorted(text: &str, sep: &Regex) -> String {
     pieces.join(joint.unwrap_or(""))
 }
 
-/// A raw side made comparable.
+// A raw side made comparable.
 #[must_use]
 pub fn kept(raw: &Raw, norms: &[&Norm], max_text: usize) -> Kept {
     let world = raw.world.display().to_string();
@@ -194,7 +194,7 @@ fn udiff(a: &str, b: &str, la: &str, lb: &str) -> String {
         .join("\n")
 }
 
-/// What differs between two sides' kept outputs, one entry a difference; empty when they are the same.
+// What differs between two sides' kept outputs, one entry a difference; empty when they are the same.
 #[must_use]
 pub fn compare(a: &Kept, b: &Kept, la: &str, lb: &str) -> Vec<String> {
     let mut diffs = Vec::new();

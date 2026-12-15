@@ -1,10 +1,10 @@
-//! A done commit not yet carried (moved out of `tests.rs` with `build_on.rs`, 463 T101): a handout waiting on its carry with no apply
-//! program, building on it with one (461 T09), refused where that apply does not end verified; and what a landing carries.
+// A done commit not yet carried (moved out of `tests.rs` with `build_on.rs`, 463 T101): a handout waiting on its carry with no apply
+// program, building on it with one (461 T09), refused where that apply does not end verified; and what a landing carries.
 
 use super::*;
 
-/// With no apply program known (`env.apply` empty, the gate binary not found) a handout cannot build on the task's own done commit,
-/// so it waits for the carry, as before 461 T09 (451 T398).
+// With no apply program known (`env.apply` empty, the gate binary not found) a handout cannot build on the task's own done commit,
+// so it waits for the carry, as before 461 T09 (451 T398).
 #[test]
 fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_waits_on_its_carry() {
     let (_dir, root, e, b1) = held("done-handout", "T01");
@@ -50,8 +50,8 @@ fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_wait
     assert!(b1.join("scripts/n.py").exists());
 }
 
-/// 461 T09 (plan D14): a task's next builder is handed its tree while its earlier done commit waits on its carry - the commit
-/// applied onto the clone's HEAD uncommitted - and its done supersedes the earlier ref: one ref, one commit of both halves.
+// 461 T09 (plan D14): a task's next builder is handed its tree while its earlier done commit waits on its carry - the commit
+// applied onto the clone's HEAD uncommitted - and its done supersedes the earlier ref: one ref, one commit of both halves.
 #[test]
 fn a_closing_half_handed_out_before_its_build_half_s_carry_builds_on_it_and_its_done_leaves_one_ref(
 ) {
@@ -102,8 +102,8 @@ fn a_closing_half_handed_out_before_its_build_half_s_carry_builds_on_it_and_its_
     assert!(super::super::holds(&root, &second));
 }
 
-/// 461 T09: an apply that does not end verified (its conflict, its failed end, a program that does not start) hands no tree out -
-/// the tree put back clean at the clone's HEAD and free, the carry named - and logs nothing it built on.
+// 461 T09: an apply that does not end verified (its conflict, its failed end, a program that does not start) hands no tree out -
+// the tree put back clean at the clone's HEAD and free, the carry named - and logs nothing it built on.
 #[test]
 fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back_free() {
     let (dir, root, mut e, b1) = held("done-apply-fails", "T01");
@@ -158,9 +158,9 @@ fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back
     assert_eq!(refs(&root), "refs/l7r/done/9001-T01");
 }
 
-/// What `make land` carries (451 T397 part (c)): the landed tasks' done commits HEAD lacks, each once - two tasks of one bundle
-/// share a commit - oldest first by its author's time, whatever order they were made in; a commit HEAD holds and a task not landed
-/// are left.
+// What `make land` carries (451 T397 part (c)): the landed tasks' done commits HEAD lacks, each once - two tasks of one bundle
+// share a commit - oldest first by its author's time, whatever order they were made in; a commit HEAD holds and a task not landed
+// are left.
 #[test]
 fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_first() {
     let (_dir, root) = layout_world("done-to-carry");
@@ -209,11 +209,11 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
         .is_empty());
 }
 
-/// 470 T85: a task's own done commit that no longer applies clean - its build half handed in a day before, the clone moved under it
-/// (470 T73 and T59, 2026-12-03 ~13:25Z and 13:44Z) - is handed out by its BRIEF with the conflict left in the tree for its builder,
-/// as an integrate repair's is (461 T95): before, the brief's handout put the tree back and refused, so no builder could be given the
-/// tree to resolve it. A measurement's words carry the keep beside its share; a bare `make builder-tree` is still refused, the carry
-/// named.
+// 470 T85: a task's own done commit that no longer applies clean - its build half handed in a day before, the clone moved under it
+// (470 T73 and T59, 2026-12-03 ~13:25Z and 13:44Z) - is handed out by its BRIEF with the conflict left in the tree for its builder,
+// as an integrate repair's is (461 T95): before, the brief's handout put the tree back and refused, so no builder could be given the
+// tree to resolve it. A measurement's words carry the keep beside its share; a bare `make builder-tree` is still refused, the carry
+// named.
 #[test]
 fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_the_conflict_in_it()
 {

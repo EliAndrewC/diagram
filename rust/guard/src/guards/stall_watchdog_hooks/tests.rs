@@ -1,4 +1,4 @@
-//! The guard and its loop (`tests/hooks/test-stall-watchdog-hooks.sh`, replayed through the shim, is the verdict).
+// The guard and its loop (`tests/hooks/test-stall-watchdog-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ use crate::protocol::Event;
 use crate::shared::session::Session;
 use crate::shared::tool::flock;
 
-/// A state directory and a fake library that records each pass and writes to stderr.
+// A state directory and a fake library that records each pass and writes to stderr.
 fn world(tag: &str) -> (crate::shared::tempdir::TempDir, Config) {
     crate::shared::log::quiet();
     let root = crate::shared::tempdir::TempDir::new(&format!("guard-stall-dog-{tag}"));

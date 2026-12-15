@@ -1,4 +1,4 @@
-//! The cross-blocking's pieces (451 T510): the builder places, a tree's free spans, the refusals' rules and the pool's `done` rows.
+// The cross-blocking's pieces (451 T510): the builder places, a tree's free spans, the refusals' rules and the pool's `done` rows.
 
 use std::collections::HashMap;
 
@@ -34,7 +34,7 @@ fn landing(t0: f64, t1: f64) -> Batch {
     }
 }
 
-/// The places default to the pool's own settled count, never a copy of it (461 T167: a copy of 3 read 0.0 min at 3.95 trees held).
+// The places default to the pool's own settled count, never a copy of it (461 T167: a copy of 3 read 0.0 min at 3.95 trees held).
 #[test]
 fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
     assert_eq!(
@@ -64,8 +64,8 @@ fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
     );
 }
 
-/// At four places with three trees held, the fourth tree left free during a landing counts (461 T167: at a default of 3 it was 0.0
-/// by construction).
+// At four places with three trees held, the fourth tree left free during a landing counts (461 T167: at a default of 3 it was 0.0
+// by construction).
 #[test]
 fn a_fourth_tree_free_during_a_landing_counts_at_four_places() {
     let holds = [
@@ -85,7 +85,7 @@ fn a_fourth_tree_free_during_a_landing_counts_at_four_places() {
     assert_eq!(c.cap, 4);
 }
 
-/// Free trees count only up to the places left open, and a tree handed on in the same second was never free.
+// Free trees count only up to the places left open, and a tree handed on in the same second was never free.
 #[test]
 fn a_free_tree_counts_only_while_a_place_is_open() {
     let holds = [
@@ -117,8 +117,8 @@ fn a_free_tree_counts_only_while_a_place_is_open() {
     assert!((both.both - 50.0).abs() < 1e-9, "{both:?}");
 }
 
-/// A tree freed in the window and handed out only after it counts the same before that handout is logged as after (461 T33: the
-/// night's figure grew from 32.3 to 53.7 min as later handouts reached the pool's log): its free span ends at the window's end.
+// A tree freed in the window and handed out only after it counts the same before that handout is logged as after (461 T33: the
+// night's figure grew from 32.3 to 53.7 min as later handouts reached the pool's log): its free span ends at the window's end.
 #[test]
 fn a_free_span_open_at_the_windows_end_counts_to_it_whatever_follows() {
     let before = [hold("a", 0.0, 30.0), hold("b", 0.0, f64::INFINITY)];
@@ -133,8 +133,8 @@ fn a_free_span_open_at_the_windows_end_counts_to_it_whatever_follows() {
     assert!(both, "{read_then} {read_later}");
 }
 
-/// The places a second are the count its window ran at, read from the pool's handout lines, not the knob at report time (461
-/// T189: the stretch at three builders of 2026-11-27 read 81.6 min at the new default 4 against 16.9 at 3).
+// The places a second are the count its window ran at, read from the pool's handout lines, not the knob at report time (461
+// T189: the stretch at three builders of 2026-11-27 read 81.6 min at the new default 4 against 16.9 at 3).
 #[test]
 fn the_places_each_second_are_the_count_the_latest_handout_line_names() {
     let log = [
@@ -227,7 +227,7 @@ fn run(id: &str, by: &str, make: &str) -> Run {
     }
 }
 
-/// A refusal is a main session's failed handout of a task with an uncarried done commit, to its next handout or carry.
+// A refusal is a main session's failed handout of a task with an uncarried done commit, to its next handout or carry.
 #[test]
 fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
     let runs = Runs {
@@ -294,7 +294,7 @@ fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
     assert_eq!(refusals(&late, 500.0)[0], (100.0, 500.0));
 }
 
-/// The pool's `done` rows, each log read once, other rows and an unreadable time left out.
+// The pool's `done` rows, each log read once, other rows and an unreadable time left out.
 #[test]
 fn the_done_rows_are_read_once_a_log() {
     let d = crate::checks::scratch("task-time-cross-dones");

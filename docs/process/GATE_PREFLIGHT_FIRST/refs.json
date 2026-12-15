@@ -31,47 +31,47 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "//! PROCESS: `GATE_PREFLIGHT_FIRST`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST`"
     },
     {
       "file": "rust/guard/src/guards/gate_write_hooks.rs",
-      "citation": "/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     }
   ],
   "named_by": [

@@ -1,11 +1,11 @@
-//! The events a feature's report reads, as `feature_report.py` and `task_phases.py` read them (feature 449 T119, the measure chain under
-//! `ask:449-T83-scope`): the feature's one event log in the root's git common directory, which every tree writes to (`event_logs`,
-//! since 476 T79), and any transcript, deduplicated and in time order, through the guard's one event-log reader
-//! (`event_log_hooks::read`, the T89 precedent of reusing `at_rev`); and the Python's arithmetic and text the report's figures are
-//! printed in, so each table is the Python's byte for byte.
-//!
-//! An event is the `dict` `json.loads` made; where the Python indexed one (`e["t"]`, `e["ev"]`) and raised on a missing key or a time
-//! `fromisoformat` refuses, the reading here returns the error at the same point, so the command fails where the Python failed.
+// The events a feature's report reads, as `feature_report.py` and `task_phases.py` read them (feature 449 T119, the measure chain under
+// `ask:449-T83-scope`): the feature's one event log in the root's git common directory, which every tree writes to (`event_logs`,
+// since 476 T79), and any transcript, deduplicated and in time order, through the guard's one event-log reader
+// (`event_log_hooks::read`, the T89 precedent of reusing `at_rev`); and the Python's arithmetic and text the report's figures are
+// printed in, so each table is the Python's byte for byte.
+//
+// An event is the `dict` `json.loads` made; where the Python indexed one (`e["t"]`, `e["ev"]`) and raised on a missing key or a time
+// `fromisoformat` refuses, the reading here returns the error at the same point, so the command fails where the Python failed.
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -21,40 +21,40 @@ use serde_json::{Map, Value};
 pub use l7r_gate_core::cohort::truthy;
 pub use l7r_gate_core::record::bundle::{head, py_str};
 
-/// One event: the object a log line or a transcript row became.
+// One event: the object a log line or a transcript row became.
 pub type Event = Map<String, Value>;
-/// What a run raised, as the Python's traceback named it.
+// What a run raised, as the Python's traceback named it.
 pub type Raised = String;
 
-/// A gap past this is the session left alone, counted apart (`IDLE_CAP_S`).
+// A gap past this is the session left alone, counted apart (`IDLE_CAP_S`).
 pub const IDLE_CAP_S: f64 = 3600.0;
 static NULL: Value = Value::Null;
 
-/// A pattern of this port's own, compiled once.
+// A pattern of this port's own, compiled once.
 #[must_use]
 pub fn re(pattern: &str) -> fancy_regex::Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// `e.get(key)`: the value, `None` where it is missing.
+// `e.get(key)`: the value, `None` where it is missing.
 #[must_use]
 pub fn get<'a>(e: &'a Event, key: &str) -> &'a Value {
     e.get(key).unwrap_or(&NULL)
 }
 
-/// `str(e.get(key))`.
+// `str(e.get(key))`.
 #[must_use]
 pub fn s(e: &Event, key: &str) -> String {
     py_str(get(e, key))
 }
 
-/// `str(e.get(key) or "")`.
+// `str(e.get(key) or "")`.
 #[must_use]
 pub fn or_s(e: &Event, key: &str) -> String {
     or_text(get(e, key), "")
 }
 
-/// `str(v or default)`.
+// `str(v or default)`.
 #[must_use]
 pub fn or_text(v: &Value, default: &str) -> String {
     if truthy(v) {
@@ -64,33 +64,33 @@ pub fn or_text(v: &Value, default: &str) -> String {
     }
 }
 
-/// Whether `e.get(key)` is truthy.
+// Whether `e.get(key)` is truthy.
 #[must_use]
 pub fn on(e: &Event, key: &str) -> bool {
     truthy(get(e, key))
 }
 
-/// `e.get(key) == text`.
+// `e.get(key) == text`.
 #[must_use]
 pub fn is(e: &Event, key: &str, text: &str) -> bool {
     get(e, key).as_str() == Some(text)
 }
 
-/// `e[key]`: the Python's `KeyError` where it is missing.
-///
-/// # Errors
-///
-/// The key is missing.
+// `e[key]`: the Python's `KeyError` where it is missing.
+//
+// # Errors
+//
+// The key is missing.
 pub fn need<'a>(e: &'a Event, key: &str) -> Result<&'a Value, Raised> {
     e.get(key).ok_or_else(|| format!("KeyError: {}", repr(key)))
 }
 
-/// `datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()` (`_t`, `parse_t`): an aware time is its microseconds over a million,
-/// as `total_seconds` divides them, a naive one the machine's local time.
-///
-/// # Errors
-///
-/// `fromisoformat`'s `ValueError`.
+// `datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()` (`_t`, `parse_t`): an aware time is its microseconds over a million,
+// as `total_seconds` divides them, a naive one the machine's local time.
+//
+// # Errors
+//
+// `fromisoformat`'s `ValueError`.
 pub fn ts(text: &str) -> Result<f64, Raised> {
     let text = text.replace('Z', "+00:00");
     let bad = || format!("ValueError: Invalid isoformat string: {}", repr(&text));
@@ -105,11 +105,11 @@ pub fn ts(text: &str) -> Result<f64, Raised> {
     }
 }
 
-/// `_t(e["t"])`: the event's time, the Python's raise where it has none, or one that is no text or no time.
-///
-/// # Errors
-///
-/// The `KeyError`, `AttributeError` or `ValueError` the Python raised.
+// `_t(e["t"])`: the event's time, the Python's raise where it has none, or one that is no text or no time.
+//
+// # Errors
+//
+// The `KeyError`, `AttributeError` or `ValueError` the Python raised.
 pub fn t_of(e: &Event) -> Result<f64, Raised> {
     match need(e, "t")? {
         Value::String(t) => ts(t),
@@ -117,7 +117,7 @@ pub fn t_of(e: &Event) -> Result<f64, Raised> {
     }
 }
 
-/// `Path(text).parts` past its root: `.` and empty components dropped, as pathlib drops them.
+// `Path(text).parts` past its root: `.` and empty components dropped, as pathlib drops them.
 #[must_use]
 pub fn py_path_parts(text: &str) -> Vec<String> {
     text.split('/')
@@ -126,11 +126,11 @@ pub fn py_path_parts(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// `fromisoformat(iso.replace("Z", "+00:00")).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")` (`utc`).
-///
-/// # Errors
-///
-/// `fromisoformat`'s `ValueError`.
+// `fromisoformat(iso.replace("Z", "+00:00")).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")` (`utc`).
+//
+// # Errors
+//
+// `fromisoformat`'s `ValueError`.
 pub fn iso_utc(iso: &str) -> Result<String, Raised> {
     #[expect(
         clippy::cast_possible_truncation,
@@ -142,19 +142,19 @@ pub fn iso_utc(iso: &str) -> Result<String, Raised> {
     Ok(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z"))
 }
 
-/// `e["t"]` as text: every event read has one, `load_events` keeping no other.
+// `e["t"]` as text: every event read has one, `load_events` keeping no other.
 #[must_use]
 pub fn t_text(e: &Event) -> &str {
     get(e, "t").as_str().unwrap_or_default()
 }
 
-/// `f"{x:.{n}f}"`: Rust's fixed formatting rounds the exact binary value half to even, as Python's does.
+// `f"{x:.{n}f}"`: Rust's fixed formatting rounds the exact binary value half to even, as Python's does.
 #[must_use]
 pub fn fixed(x: f64, n: usize) -> String {
     format!("{x:.n$}")
 }
 
-/// `_hm`: minutes, rounded half to even, as `N min` or `H h MM min`.
+// `_hm`: minutes, rounded half to even, as `N min` or `H h MM min`.
 #[must_use]
 pub fn hm(seconds: f64) -> String {
     #[expect(
@@ -169,7 +169,7 @@ pub fn hm(seconds: f64) -> String {
     }
 }
 
-/// `datetime.fromtimestamp(t, UTC).strftime("%H:%M")`: the microseconds rounded half to even first, as `CPython` rounds them.
+// `datetime.fromtimestamp(t, UTC).strftime("%H:%M")`: the microseconds rounded half to even first, as `CPython` rounds them.
 #[must_use]
 pub fn hhmm(t: f64) -> String {
     let mut whole = t.trunc();
@@ -189,15 +189,15 @@ pub fn hhmm(t: f64) -> String {
     format!("{h:02}:{m:02}")
 }
 
-/// Python's `float()` of a value and of a text: the guard's `py_text` since feature 449 T136, where the review census reads them too
-/// (one implementation, FR-003).
+// Python's `float()` of a value and of a text: the guard's `py_text` since feature 449 T136, where the review census reads them too
+// (one implementation, FR-003).
 pub use l7r_shared::py_text::{py_float_of, py_float_text};
 
-/// `int(text)`: Python's whitespace stripped, a sign, ASCII digits with an underscore only between two.
-///
-/// # Errors
-///
-/// `int()`'s `ValueError`.
+// `int(text)`: Python's whitespace stripped, a sign, ASCII digits with an underscore only between two.
+//
+// # Errors
+//
+// `int()`'s `ValueError`.
 pub fn py_int(text: &str) -> Result<i128, Raised> {
     let bad = || {
         format!(
@@ -229,20 +229,20 @@ pub fn py_int(text: &str) -> Result<i128, Raised> {
         .map_err(|_| bad())
 }
 
-/// Floats compared as Python compares them (no NaN reaches here).
+// Floats compared as Python compares them (no NaN reaches here).
 #[must_use]
 pub fn cmp_f(a: f64, b: f64) -> Ordering {
     a.partial_cmp(&b).unwrap_or(Ordering::Equal)
 }
 
-/// A `Counter` kept in its insertion order, as the Python's dicts are, so a stable sort over it ties as the Python's did.
+// A `Counter` kept in its insertion order, as the Python's dicts are, so a stable sort over it ties as the Python's did.
 #[derive(Clone, Debug, Default)]
 pub struct Tally<K> {
     items: Vec<(K, f64)>,
 }
 
 impl<K: PartialEq + Clone> Tally<K> {
-    /// `counter[key] += by`.
+    // `counter[key] += by`.
     pub fn add(&mut self, key: &K, by: f64) {
         match self.items.iter_mut().find(|(k, _)| k == key) {
             Some((_, v)) => *v += by,
@@ -250,7 +250,7 @@ impl<K: PartialEq + Clone> Tally<K> {
         }
     }
 
-    /// `counter[key]`, 0 where it is missing.
+    // `counter[key]`, 0 where it is missing.
     #[must_use]
     pub fn get(&self, key: &K) -> f64 {
         self.items
@@ -259,13 +259,13 @@ impl<K: PartialEq + Clone> Tally<K> {
             .map_or(0.0, |(_, v)| *v)
     }
 
-    /// The items in insertion order.
+    // The items in insertion order.
     #[must_use]
     pub fn items(&self) -> &[(K, f64)] {
         &self.items
     }
 
-    /// `most_common()`: by count, descending, ties in insertion order.
+    // `most_common()`: by count, descending, ties in insertion order.
     #[must_use]
     pub fn most_common(&self) -> Vec<(K, f64)> {
         let mut out = self.items.clone();
@@ -273,24 +273,24 @@ impl<K: PartialEq + Clone> Tally<K> {
         out
     }
 
-    /// Whether it holds nothing.
+    // Whether it holds nothing.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
 }
 
-/// `subprocess.run(["git", "-C", root, *args], capture_output=True, text=True)`: its output where git exits 0, else "", read as the
-/// Python's text mode reads it (UTF-8, universal newlines).
-///
-/// # Errors
-///
-/// No git to run, or output that is not UTF-8: the Python's `FileNotFoundError` and `UnicodeDecodeError`.
+// `subprocess.run(["git", "-C", root, *args], capture_output=True, text=True)`: its output where git exits 0, else "", read as the
+// Python's text mode reads it (UTF-8, universal newlines).
+//
+// # Errors
+//
+// No git to run, or output that is not UTF-8: the Python's `FileNotFoundError` and `UnicodeDecodeError`.
 pub fn git(root: &Path, args: &[&str]) -> Result<String, Raised> {
     git_with("git", root, args)
 }
 
-/// [`git`] run as `program`, so a test can ask for one that is not there.
+// [`git`] run as `program`, so a test can ask for one that is not there.
 fn git_with(program: &str, root: &Path, args: &[&str]) -> Result<String, Raised> {
     let done = Command::new(program)
         .arg("-C")
@@ -301,8 +301,8 @@ fn git_with(program: &str, root: &Path, args: &[&str]) -> Result<String, Raised>
     text_of(done)
 }
 
-/// A finished run's output as `text=True` reads it: both streams decoded (either undecodable is the raise), the output kept only where
-/// it exited 0.
+// A finished run's output as `text=True` reads it: both streams decoded (either undecodable is the raise), the output kept only where
+// it exited 0.
 fn text_of(done: Output) -> Result<String, Raised> {
     let text = |b: Vec<u8>| {
         String::from_utf8(b).map_err(|e| format!("UnicodeDecodeError: git's output: {e}"))
@@ -316,11 +316,11 @@ fn text_of(done: Output) -> Result<String, Raised> {
     })
 }
 
-/// A file as `Path.read_text(encoding="utf-8")` reads it.
-///
-/// # Errors
-///
-/// The file cannot be read or is not UTF-8.
+// A file as `Path.read_text(encoding="utf-8")` reads it.
+//
+// # Errors
+//
+// The file cannot be read or is not UTF-8.
 pub fn read_text(path: &Path) -> Result<String, Raised> {
     let bytes = std::fs::read(path).map_err(|e| format!("OSError: {}: {e}", path.display()))?;
     String::from_utf8(bytes)
@@ -328,11 +328,11 @@ pub fn read_text(path: &Path) -> Result<String, Raised> {
         .map_err(|e| format!("UnicodeDecodeError: {}: {e}", path.display()))
 }
 
-/// `read_text()` where `is_file()`, else "".
-///
-/// # Errors
-///
-/// As [`read_text`].
+// `read_text()` where `is_file()`, else "".
+//
+// # Errors
+//
+// As [`read_text`].
 pub fn text_if_file(path: &Path) -> Result<String, Raised> {
     if path.is_file() {
         read_text(path)
@@ -341,7 +341,7 @@ pub fn text_if_file(path: &Path) -> Result<String, Raised> {
     }
 }
 
-/// The names in a directory, sorted, none where it cannot be read (`sorted(dir.glob(...))`'s walk; a glob's `*` takes a dot file too).
+// The names in a directory, sorted, none where it cannot be read (`sorted(dir.glob(...))`'s walk; a glob's `*` takes a dot file too).
 #[must_use]
 pub fn names(dir: &Path) -> Vec<String> {
     let mut out: Vec<String> = std::fs::read_dir(dir)
@@ -355,11 +355,11 @@ pub fn names(dir: &Path) -> Vec<String> {
     out
 }
 
-/// `spec_dir`: the first `specs/NNN-*` entry, `NNN` the feature as `f"{int(feature):03d}"`.
-///
-/// # Errors
-///
-/// A feature `int()` cannot read.
+// `spec_dir`: the first `specs/NNN-*` entry, `NNN` the feature as `f"{int(feature):03d}"`.
+//
+// # Errors
+//
+// A feature `int()` cannot read.
 pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
     let prefix = format!("{:03}-", py_int(feature)?);
     Ok(names(&root.join("specs"))
@@ -368,9 +368,9 @@ pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
         .map(|n| root.join("specs").join(n)))
 }
 
-/// The event log for the feature directory `name` in the root's git common directory, where it stands (`event_logs`). In the develop
-/// branch layout (feature 463) every tree shares the checkout's common directory, so one log is every tree's; the session clones under
-/// `/diagram/.clones/`, read beside it until 476 T79, stand no more (none since 463 step 13).
+// The event log for the feature directory `name` in the root's git common directory, where it stands (`event_logs`). In the develop
+// branch layout (feature 463) every tree shares the checkout's common directory, so one log is every tree's; the session clones under
+// `/diagram/.clones/`, read beside it until 476 T79, stand no more (none since 463 step 13).
 #[must_use]
 pub fn event_logs(root: &Path, name: &str) -> Vec<PathBuf> {
     common_of(root)
@@ -380,10 +380,10 @@ pub fn event_logs(root: &Path, name: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The git common directory of the tree whose top is `base`, through the layout resolver (feature 463 T054): `<clone>/.git` today,
-/// the checkout's `.git` for a tree of the develop branch layout, whose `.git` is a FILE naming its git directory. None where `base`
-/// is no tree's top - no `.git` there (an existence test alone, a file or a directory: a directory inside a tree that is no tree's top
-/// is never resolved upward to the checkout's) - or its `.git` names no git directory.
+// The git common directory of the tree whose top is `base`, through the layout resolver (feature 463 T054): `<clone>/.git` today,
+// the checkout's `.git` for a tree of the develop branch layout, whose `.git` is a FILE naming its git directory. None where `base`
+// is no tree's top - no `.git` there (an existence test alone, a file or a directory: a directory inside a tree that is no tree's top
+// is never resolved upward to the checkout's) - or its `.git` names no git directory.
 fn common_of(base: &Path) -> Option<PathBuf> {
     if !base.join(".git").exists() {
         return None;
@@ -391,15 +391,15 @@ fn common_of(base: &Path) -> Option<PathBuf> {
     l7r_shared::layout::common_dir(base)
 }
 
-/// The two turn lines: a turn opens at its prompt and closes at its `Stop`.
+// The two turn lines: a turn opens at its prompt and closes at its `Stop`.
 pub const TURN: [&str; 2] = ["Stop", "UserPromptSubmit"];
 
-/// The turn lines ([`TURN`]) of the sessions `sids` in EVERY feature's log of the root's common directory, inside [since, until]
-/// (feature 451 T09, plan D3; T10's reader too). WHY: a session's turn lines are filed in the log of whichever feature was active when
-/// they were written, its tool lines by the `F=` or task they name - so 451's walk missed the `Stop` lines its main session wrote into
-/// 449's log, booking the time between those turns as model and never opening the wait a background run held (T08's finding: 276 of
-/// the session's 800 turn lines since 2026-11-20T04:33Z were in 449's log, measured 2026-11-21 (a grep of each feature's log)). A line
-/// that is no JSON object is skipped: a log being written can end on half a line.
+// The turn lines ([`TURN`]) of the sessions `sids` in EVERY feature's log of the root's common directory, inside [since, until]
+// (feature 451 T09, plan D3; T10's reader too). WHY: a session's turn lines are filed in the log of whichever feature was active when
+// they were written, its tool lines by the `F=` or task they name - so 451's walk missed the `Stop` lines its main session wrote into
+// 449's log, booking the time between those turns as model and never opening the wait a background run held (T08's finding: 276 of
+// the session's 800 turn lines since 2026-11-20T04:33Z were in 449's log, measured 2026-11-21 (a grep of each feature's log)). A line
+// that is no JSON object is skipped: a log being written can end on half a line.
 #[must_use]
 pub fn turn_lines(root: &Path, sids: &[String], (since, until): (&str, &str)) -> Vec<Event> {
     let mut out = lines_of(root, sids, &TURN);
@@ -410,8 +410,8 @@ pub fn turn_lines(root: &Path, sids: &[String], (since, until): (&str, &str)) ->
     out
 }
 
-/// The lines of the kinds `kinds` of the sessions `sids` in every feature's log of the root's common directory ([`turn_lines`]'
-/// reader; T09 reads the agents' `SubagentStart` and `SubagentStop` lines with it, filed by the active feature as the turn lines are).
+// The lines of the kinds `kinds` of the sessions `sids` in every feature's log of the root's common directory ([`turn_lines`]'
+// reader; T09 reads the agents' `SubagentStart` and `SubagentStop` lines with it, filed by the active feature as the turn lines are).
 #[must_use]
 pub fn lines_of(root: &Path, sids: &[String], kinds: &[&str]) -> Vec<Event> {
     let quoted: Vec<String> = kinds.iter().map(|k| format!("\"{k}\"")).collect();
@@ -437,11 +437,11 @@ pub fn lines_of(root: &Path, sids: &[String], kinds: &[&str]) -> Vec<Event> {
     out
 }
 
-/// `stream` with the turn lines of `turns` it lacks (feature 451 T09), in time order: a line already in it (its session, kind and
-/// second) kept once, and a turn of ANOTHER feature's marked [`FOREIGN`] - a `Stop` is taken only when a line of the session's own (no turn line,
-/// no subagent's) lies between it and the prompt before it, a prompt only when one lies between it and the `Stop` after it, since a turn
-/// whose prompt and stop both sit in another feature's log, none of this feature's lines between, was the session working on that
-/// feature: taken unmarked, its span would be booked this feature's model.
+// `stream` with the turn lines of `turns` it lacks (feature 451 T09), in time order: a line already in it (its session, kind and
+// second) kept once, and a turn of ANOTHER feature's marked [`FOREIGN`] - a `Stop` is taken only when a line of the session's own (no turn line,
+// no subagent's) lies between it and the prompt before it, a prompt only when one lies between it and the `Stop` after it, since a turn
+// whose prompt and stop both sit in another feature's log, none of this feature's lines between, was the session working on that
+// feature: taken unmarked, its span would be booked this feature's model.
 #[must_use]
 pub fn with_turns(stream: &[Event], turns: Vec<Event>) -> Vec<Event> {
     let key = |e: &Event| {
@@ -500,16 +500,16 @@ pub fn with_turns(stream: &[Event], turns: Vec<Event>) -> Vec<Event> {
         .collect()
 }
 
-/// The field [`with_turns`] marks a line of another feature's turn with: the walk books that turn's span `another feature` (T09's plan
-/// review, 2026-11-21 - left out, the session's two hours on 449's turns between 451's were booked 451's waits).
+// The field [`with_turns`] marks a line of another feature's turn with: the walk books that turn's span `another feature` (T09's plan
+// review, 2026-11-21 - left out, the session's two hours on 449's turns between 451's were booked 451's waits).
 pub const FOREIGN: &str = "another feature";
 
-/// An event's identity across its sources: by the call's id where it has one; an agent's own start or stop (its agent's id, no call's)
-/// by the agent, kind and second; else its session, kind and second. WHY the second (feature 451 T324): a resumed agent starts and
-/// stops again under its id, and keyed by the agent alone every start and stop after its first was dropped - a builder resumed after
-/// its plan review kept its first span only (21 of the 94 agents the 451 log started from 2026-11-26T08:00Z were resumed; T303's
-/// builder read 7.6 of its 7.9 min, T309's 13.9 of 15.2, T289's 8.8 of 13.7, measured 2026-11-26 from the log's start and stop
-/// lines against `make task-time`). The second, as a turn line's, still keeps a line two logs hold once.
+// An event's identity across its sources: by the call's id where it has one; an agent's own start or stop (its agent's id, no call's)
+// by the agent, kind and second; else its session, kind and second. WHY the second (feature 451 T324): a resumed agent starts and
+// stops again under its id, and keyed by the agent alone every start and stop after its first was dropped - a builder resumed after
+// its plan review kept its first span only (21 of the 94 agents the 451 log started from 2026-11-26T08:00Z were resumed; T303's
+// builder read 7.6 of its 7.9 min, T309's 13.9 of 15.2, T289's 8.8 of 13.7, measured 2026-11-26 from the log's start and stop
+// lines against `make task-time`). The second, as a turn line's, still keeps a line two logs hold once.
 #[derive(Hash, PartialEq, Eq)]
 enum Key {
     Two(String, String),
@@ -521,26 +521,26 @@ fn key_text(v: &Value) -> String {
     v.to_string()
 }
 
-/// The line kinds no hook event wrote (feature 451 T04, plan D3, D4): a background run's `BgEnd` and a gate tool's `Phase`. They are SET
-/// ASIDE from the time-gap stream every table reads, because a table books the gap between two events of a session: read as events, a
-/// `Phase` line inside a `make static` call would book the rest of the call to whatever follows a `Phase`, a `BgEnd` would split a wait
-/// between turns in two, and a `Phase` line of no session would form a session of its own (the T207 failure). T08 and T09 read them.
+// The line kinds no hook event wrote (feature 451 T04, plan D3, D4): a background run's `BgEnd` and a gate tool's `Phase`. They are SET
+// ASIDE from the time-gap stream every table reads, because a table books the gap between two events of a session: read as events, a
+// `Phase` line inside a `make static` call would book the rest of the call to whatever follows a `Phase`, a `BgEnd` would split a wait
+// between turns in two, and a `Phase` line of no session would form a session of its own (the T207 failure). T08 and T09 read them.
 pub const ASIDE: [&str; 2] = ["BgEnd", "Phase"];
 
-/// The events, and the lines set aside from them.
+// The events, and the lines set aside from them.
 #[derive(Debug, Default)]
 pub struct Loaded {
-    /// The time-gap stream: deduplicated, in time order (`load_events`).
+    // The time-gap stream: deduplicated, in time order (`load_events`).
     pub stream: Vec<Event>,
-    /// The [`ASIDE`] kinds inside the window, in time order, a line repeated whole (one log read twice) kept once.
+    // The [`ASIDE`] kinds inside the window, in time order, a line repeated whole (one log read twice) kept once.
     pub aside: Vec<Event>,
 }
 
-/// `load_events`: the events of every source, deduplicated, in time order, inside [since, until] - [`ASIDE`]'s kinds not among them.
-///
-/// # Errors
-///
-/// As [`load_all`].
+// `load_events`: the events of every source, deduplicated, in time order, inside [since, until] - [`ASIDE`]'s kinds not among them.
+//
+// # Errors
+//
+// As [`load_all`].
 pub fn load_events(
     logs: &[PathBuf],
     transcripts: &[PathBuf],
@@ -550,11 +550,11 @@ pub fn load_events(
     Ok(load_all(logs, transcripts, since, until)?.stream)
 }
 
-/// The events of every source and the lines set aside from them ([`Loaded`]).
-///
-/// # Errors
-///
-/// A source that cannot be read, a line or row that is no object, or an event whose time is no text: the Python's raise.
+// The events of every source and the lines set aside from them ([`Loaded`]).
+//
+// # Errors
+//
+// A source that cannot be read, a line or row that is no object, or an event whose time is no text: the Python's raise.
 pub fn load_all(
     logs: &[PathBuf],
     transcripts: &[PathBuf],
@@ -564,13 +564,13 @@ pub fn load_all(
     load_cut(logs, transcripts, (since, until), until)
 }
 
-/// [`load_all`] with the stream cut at `stream_until` and the set-aside lines at `until` (462 T608): `make task-time` reads the
-/// [`ASIDE`] lines to the logs' end but the stream only to its window's end, so a stream line past it is never built. A line of the
-/// stream past `stream_until` takes no part in the deduplication either: it is dropped before it, as the caller dropped it after.
-///
-/// # Errors
-///
-/// As [`load_all`].
+// [`load_all`] with the stream cut at `stream_until` and the set-aside lines at `until` (462 T608): `make task-time` reads the
+// [`ASIDE`] lines to the logs' end but the stream only to its window's end, so a stream line past it is never built. A line of the
+// stream past `stream_until` takes no part in the deduplication either: it is dropped before it, as the caller dropped it after.
+//
+// # Errors
+//
+// As [`load_all`].
 pub fn load_cut(
     logs: &[PathBuf],
     transcripts: &[PathBuf],

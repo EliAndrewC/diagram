@@ -36,9 +36,9 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-/// The develop branch layout (463 T009, `testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
-/// checkout's repository initialized and the coordinator's own git directory given its `HEAD` and `gitdir`, as `git worktree add`
-/// writes them; a feature pointer at `specs/999-x` in the coordinator's tree. Answers the coordinator's tree.
+// The develop branch layout (463 T009, `testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
+// checkout's repository initialized and the coordinator's own git directory given its `HEAD` and `gitdir`, as `git worktree add`
+// writes them; a feature pointer at `specs/999-x` in the coordinator's tree. Answers the coordinator's tree.
 pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
     new_layout(name, true).map(|checkout| {
         let said = ask(&checkout, "git", &["init", "-q"], "");
@@ -273,8 +273,8 @@ fn decide_first_and_the_dispatch_counter_run_first() {
     assert!(v.is_null());
 }
 
-/// 449 T258: DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by
-/// its task, and its form with none (the mark's) names T2, as the real gate's did for each of T197 G1's checks.
+// 449 T258: DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by
+// its task, and its form with none (the mark's) names T2, as the real gate's did for each of T197 G1's checks.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     crate::shared::log::quiet();
@@ -311,8 +311,8 @@ echo "$4 $5: no current CLEAR verdict"; exit 1"#,
     assert!(mark, "{none:?}");
 }
 
-/// A repository path is read whole in the develop branch layout (463 T016, plan D2): a tree's `/diagram/.worktrees/<role>/` and the main
-/// checkout's own.
+// A repository path is read whole in the develop branch layout (463 T016, plan D2): a tree's `/diagram/.worktrees/<role>/` and the main
+// checkout's own.
 #[test]
 fn a_repository_path_is_read_whole_in_the_layout() {
     let found = |text: &str| -> Vec<String> {

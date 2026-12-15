@@ -1,29 +1,29 @@
-//! `make feature-report F=NNN` - where a feature's time and dispatches went, as a table (feature 375, FR-009; ported from
-//! `scripts/measure/feature_report.py` by feature 449 T119, `ask:449-T83-scope`, no door).
-//!
-//! WHY (the GM, 2026-10-10): *"if at the end of every feature we literally had a table of how was spent running tests and how much time
-//! was spent thinking and how much time was spent implementing and how much time was spent waiting for subagent reviews and how much time
-//! was spent actually making the spec kit feature"* - and the post-mortem should take *"a second with a make command"*, not a hand reading
-//! of a transcript. Every feature gets one, however small (FR-009), and no route closes a feature without it.
-//!
-//! THE SOURCES (plan D8). The event log every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`, read from this tree's
-//! common directory, found by the layout resolver - in the develop branch layout, feature 463, the checkout's `.git` every tree shares
-//! (476 T79: the session clones under `/diagram/.clones/`, read beside it until then, stand no more) - through the guard's one reader); a session transcript converted to the same events where the hooks did
-//! not run (`--transcript`); the run records' `run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
-//! review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`, in process since T119, where the Python ran
-//! `l7r-gate reviews ledger-passes`).
-//!
-//! THE TIME (plan D8, D9). Per session, its events in order: a `PreToolUse` to its `PostToolUse` is that tool's category; from a `PostToolUse`
-//! to the next `PreToolUse` or Stop is THINKING, or WRITING THE SPEC when the call it leads to edits the feature's spec; from a Stop to what
-//! wakes the session is WAITING. A gap past an hour is the session left idle, counted apart.
-//!
-//! THE CRITICAL PATH AND WHAT WAS SPENT BESIDE IT (feature 451 T11, D7; FR-005) are `make where-time`'s columns for the feature, read
-//! through `where_time::columns_text` - one reader, no copy: the wall clock by task and column, the agents' summed minutes and tokens
-//! beside it, the rework (refused landings, plan re-rounds) and the runs table; each agent's own row stays `make where-time`'s.
-//!
-//! ```text
-//! l7r-gate measure feature-report <NNN> [--transcript FILE ...] [--since ISO] [--until ISO] [--write] [--root DIR]
-//! ```
+// `make feature-report F=NNN` - where a feature's time and dispatches went, as a table (feature 375, FR-009; ported from
+// `scripts/measure/feature_report.py` by feature 449 T119, `ask:449-T83-scope`, no door).
+//
+// WHY (the GM, 2026-10-10): *"if at the end of every feature we literally had a table of how was spent running tests and how much time
+// was spent thinking and how much time was spent implementing and how much time was spent waiting for subagent reviews and how much time
+// was spent actually making the spec kit feature"* - and the post-mortem should take *"a second with a make command"*, not a hand reading
+// of a transcript. Every feature gets one, however small (FR-009), and no route closes a feature without it.
+//
+// THE SOURCES (plan D8). The event log every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`, read from this tree's
+// common directory, found by the layout resolver - in the develop branch layout, feature 463, the checkout's `.git` every tree shares
+// (476 T79: the session clones under `/diagram/.clones/`, read beside it until then, stand no more) - through the guard's one reader); a session transcript converted to the same events where the hooks did
+// not run (`--transcript`); the run records' `run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
+// review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`, in process since T119, where the Python ran
+// `l7r-gate reviews ledger-passes`).
+//
+// THE TIME (plan D8, D9). Per session, its events in order: a `PreToolUse` to its `PostToolUse` is that tool's category; from a `PostToolUse`
+// to the next `PreToolUse` or Stop is THINKING, or WRITING THE SPEC when the call it leads to edits the feature's spec; from a Stop to what
+// wakes the session is WAITING. A gap past an hour is the session left idle, counted apart.
+//
+// THE CRITICAL PATH AND WHAT WAS SPENT BESIDE IT (feature 451 T11, D7; FR-005) are `make where-time`'s columns for the feature, read
+// through `where_time::columns_text` - one reader, no copy: the wall clock by task and column, the agents' summed minutes and tokens
+// beside it, the rework (refused landings, plan re-rounds) and the runs table; each agent's own row stays `make where-time`'s.
+//
+// ```text
+// l7r-gate measure feature-report <NNN> [--transcript FILE ...] [--since ISO] [--until ISO] [--write] [--root DIR]
+// ```
 
 pub mod sources;
 pub mod tables;
@@ -55,27 +55,27 @@ use tables::{
     tripwires, under, verdicts, CHECK_CATS, DECISION_AGENTS,
 };
 
-/// A report's inputs.
+// A report's inputs.
 pub struct Ask<'a> {
-    /// The tree read (`--root`, resolved).
+    // The tree read (`--root`, resolved).
     pub root: &'a Path,
-    /// The feature as given.
+    // The feature as given.
     pub feature: &'a str,
-    /// Transcripts to convert.
+    // Transcripts to convert.
     pub transcripts: &'a [PathBuf],
-    /// The ISO bounds on the events read.
+    // The ISO bounds on the events read.
     pub since: &'a str,
-    /// The ISO bounds on the events read.
+    // The ISO bounds on the events read.
     pub until: &'a str,
-    /// What the review passes are costed from: the working directory, `$HOME` and the cache switch.
+    // What the review passes are costed from: the working directory, `$HOME` and the cache switch.
     pub env: &'a Env,
 }
 
-/// A `SystemExit` the report raised, or a raise it did not catch.
+// A `SystemExit` the report raised, or a raise it did not catch.
 pub enum Stop {
-    /// `raise SystemExit(msg)`: the message, exit 1.
+    // `raise SystemExit(msg)`: the message, exit 1.
     Exit(String),
-    /// An uncaught raise: a traceback, exit 1.
+    // An uncaught raise: a traceback, exit 1.
     Raised(Raised),
 }
 
@@ -95,11 +95,11 @@ fn joined(t: &Tally<String>) -> String {
         .join(", ")
 }
 
-/// The report's text and the spec directory it was built from (`report`).
-///
-/// # Errors
-///
-/// No spec directory (`Stop::Exit`), or what the Python raised reading its sources (`Stop::Raised`).
+// The report's text and the spec directory it was built from (`report`).
+//
+// # Errors
+//
+// No spec directory (`Stop::Exit`), or what the Python raised reading its sources (`Stop::Raised`).
 #[expect(
     clippy::too_many_lines,
     reason = "the Python's one `report`, its sections in its order, kept together to read beside it"
@@ -376,12 +376,12 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
     Ok((out.join("\n"), d))
 }
 
-/// `text[a:b]` by characters.
+// `text[a:b]` by characters.
 fn slice(text: &str, a: usize, b: usize) -> String {
     text.chars().skip(a).take(b.saturating_sub(a)).collect()
 }
 
-/// Each task split at its decision points, its phases and its decision-log skeleton (feature 385 T02, plan D10, D32, D33).
+// Each task split at its decision points, its phases and its decision-log skeleton (feature 385 T02, plan D10, D32, D33).
 fn tasks(
     out: &mut Vec<String>,
     root: &Path,
@@ -463,7 +463,7 @@ fn tasks(
     Ok(())
 }
 
-/// `feature_report.py`'s command line: the report on stdout, and with `--write` in `specs/NNN-*/report.md` too.
+// `feature_report.py`'s command line: the report on stdout, and with `--write` in `specs/NNN-*/report.md` too.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     let specs = [
@@ -512,9 +512,9 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-/// What a write says (462 T630): every file it wrote - `rel` the feature directory from the root, `parts` its report/ parts
-/// (feature-relative) - and where there are parts, that they are filed with report.md: 461's two parts sat untracked from
-/// 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main, while only report.md was said.
+// What a write says (462 T630): every file it wrote - `rel` the feature directory from the root, `parts` its report/ parts
+// (feature-relative) - and where there are parts, that they are filed with report.md: 461's two parts sat untracked from
+// 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main, while only report.md was said.
 fn wrote(rel: &str, parts: &[String]) -> String {
     let mut out = format!("feature-report: written to {rel}/report.md\n");
     for part in parts {
@@ -540,7 +540,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// What the Python's uncaught raise gave: exit 1, what it had printed, and its message after a `Traceback` line.
+// What the Python's uncaught raise gave: exit 1, what it had printed, and its message after a `Traceback` line.
 fn raised(printed: String, why: &str) -> Reply {
     reply(
         printed,

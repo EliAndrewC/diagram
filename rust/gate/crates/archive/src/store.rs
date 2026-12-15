@@ -1,10 +1,10 @@
-//! The host's one working copy of the archive repository (`archive.py`'s `Archive`; ported by feature 449 T146), written and pushed under
-//! the host-wide lock. ONE WORKING COPY on the host (the GM: *"you can just push directly to it without each of our diagram .clones/
-//! having its own copy"*): `<mirror>/.specify/source-archive/`, written under `<mirror>/.specify/source-archive.lock`, pushed straight to
-//! GitHub. The PAT reaches git as `GIT_CONFIG_*` environment entries, never on a command line, in a file or in a log (FR-011).
-//!
-//! This is the working copy's one writer (FR-003): Python's `archive.Archive` keeps only the lock, `git` and the reads until S4, and
-//! its one write left, the push, forwards here (`l7r-gate record archive push`; T147 retired `ensure` and `place-gm` with S3b).
+// The host's one working copy of the archive repository (`archive.py`'s `Archive`; ported by feature 449 T146), written and pushed under
+// the host-wide lock. ONE WORKING COPY on the host (the GM: *"you can just push directly to it without each of our diagram .clones/
+// having its own copy"*): `<mirror>/.specify/source-archive/`, written under `<mirror>/.specify/source-archive.lock`, pushed straight to
+// GitHub. The PAT reaches git as `GIT_CONFIG_*` environment entries, never on a command line, in a file or in a log (FR-011).
+//
+// This is the working copy's one writer (FR-003): Python's `archive.Archive` keeps only the lock, `git` and the reads until S4, and
+// its one write left, the push, forwards here (`l7r-gate record archive push`; T147 retired `ensure` and `place-gm` with S3b).
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -14,13 +14,13 @@ use crate::{Error, Result};
 pub const WORKDIR: &str = "source-archive";
 pub const LOCK: &str = "source-archive.lock";
 pub const UNPUSHED: &str = "source-archive.unpushed";
-/// The push's HTTP post buffer, in bytes: 512 MiB, past a backfill batch ([`crate::backfill::PUSH_EVERY`], 200 MiB) with its last
-/// capture and past one large capture's pack (the Ng 1980 scan's two parts, 175 MB), so the pack goes in one request (454 T17).
-/// PROCESS: GUESS - a size chosen above both; no process decision sets it.
+// The push's HTTP post buffer, in bytes: 512 MiB, past a backfill batch ([`crate::backfill::PUSH_EVERY`], 200 MiB) with its last
+// capture and past one large capture's pack (the Ng 1980 scan's two parts, 175 MB), so the pack goes in one request (454 T17).
+// PROCESS: GUESS - a size chosen above both; no process decision sets it.
 pub const POST_BUFFER: u64 = 512 << 20;
 
-/// The environment that authenticates git to GitHub with the PAT as an extra header (FR-011): the process's own, every `GIT_CONFIG_*`
-/// replaced.
+// The environment that authenticates git to GitHub with the PAT as an extra header (FR-011): the process's own, every `GIT_CONFIG_*`
+// replaced.
 #[must_use]
 pub fn git_env(token: &str) -> Vec<(String, String)> {
     let basic = b64(format!("x-access-token:{token}").as_bytes());
@@ -38,8 +38,8 @@ pub fn git_env(token: &str) -> Vec<(String, String)> {
     ]
 }
 
-/// The push's credential: the gate's `github-token`, run where the Python ran it (in the mirror), its stdout stripped; empty where the
-/// tree has none (the push then reports its own failure).
+// The push's credential: the gate's `github-token`, run where the Python ran it (in the mirror), its stdout stripped; empty where the
+// tree has none (the push then reports its own failure).
 #[cfg(not(test))]
 #[must_use]
 pub fn token(root: &Path) -> String {
@@ -49,7 +49,7 @@ pub fn token(root: &Path) -> String {
     )
 }
 
-/// [`token`] from the launcher `gate`, run in `mirror`.
+// [`token`] from the launcher `gate`, run in `mirror`.
 #[must_use]
 pub fn token_from(gate: &Path, mirror: &Path) -> String {
     Command::new(gate)
@@ -62,21 +62,21 @@ pub fn token_from(gate: &Path, mirror: &Path) -> String {
         )
 }
 
-/// The working copy and how git reaches its remote.
+// The working copy and how git reaches its remote.
 #[derive(Debug, Clone)]
 pub struct Archive {
     pub home: PathBuf,
     pub dir: PathBuf,
     pub remote: String,
-    /// `None`: the process's own environment, as the Python's `env=None`; otherwise the PAT's entries over it.
+    // `None`: the process's own environment, as the Python's `env=None`; otherwise the PAT's entries over it.
     pub env: Option<Vec<(String, String)>>,
-    /// The GM's downloads, where [`crate::manifest::place_gm`] copies from (`L7R_GM_SOURCES`, read once here).
+    // The GM's downloads, where [`crate::manifest::place_gm`] copies from (`L7R_GM_SOURCES`, read once here).
     pub gm: PathBuf,
-    /// The git run (`git`; a test names one that fails as git can).
+    // The git run (`git`; a test names one that fails as git can).
     pub git_program: String,
 }
 
-/// The repository's remote (`rec.REPO + ".git"`).
+// The repository's remote (`rec.REPO + ".git"`).
 #[must_use]
 pub fn remote() -> String {
     format!("{}.git", l7r_gate_research::record::archive::REPO)
@@ -99,10 +99,10 @@ impl Archive {
         }
     }
 
-    /// The lock, held while the returned file is open (`flock`, polled every 20 ms): a `TimeoutError` past `timeout` seconds.
-    ///
-    /// # Errors
-    /// The lock file cannot be made, or the lock is not had in time.
+    // The lock, held while the returned file is open (`flock`, polled every 20 ms): a `TimeoutError` past `timeout` seconds.
+    //
+    // # Errors
+    // The lock file cannot be made, or the lock is not had in time.
     pub fn locked(&self, timeout: f64) -> Result<std::fs::File> {
         let at = self.home.join(LOCK);
         match l7r_shared::tool::flock_within(&at, timeout) {
@@ -127,10 +127,10 @@ impl Archive {
         cmd
     }
 
-    /// `git -C <dir> <args>`, its output; with `check`, a failure is `CalledProcessError`.
-    ///
-    /// # Errors
-    /// git cannot start, or (with `check`) exits non-zero.
+    // `git -C <dir> <args>`, its output; with `check`, a failure is `CalledProcessError`.
+    //
+    // # Errors
+    // git cannot start, or (with `check`) exits non-zero.
     pub fn git(&self, args: &[&str], check: bool) -> Result<Output> {
         let dir = self.dir.to_string_lossy().into_owned();
         let mut all = vec!["-C", dir.as_str()];
@@ -157,10 +157,10 @@ impl Archive {
         Ok(out)
     }
 
-    /// Clone the repository once; an empty one is initialized on `main` with its remote.
-    ///
-    /// # Errors
-    /// The clone fails (`RuntimeError`), or a git step after it.
+    // Clone the repository once; an empty one is initialized on `main` with its remote.
+    //
+    // # Errors
+    // The clone fails (`RuntimeError`), or a git step after it.
     pub fn ensure(&self) -> Result<()> {
         if self.dir.join(".git").is_dir() {
             return Ok(());
@@ -194,7 +194,7 @@ impl Archive {
         Ok(())
     }
 
-    /// The bytes committed and not yet pushed, as the counter file says (0 where it is missing or not a number).
+    // The bytes committed and not yet pushed, as the counter file says (0 where it is missing or not a number).
     #[must_use]
     pub fn unpushed(&self) -> u64 {
         std::fs::read_to_string(self.home.join(UNPUSHED))
@@ -208,11 +208,11 @@ impl Archive {
         std::fs::write(&at, n.to_string()).map_err(|e| os_error(&e, &at))
     }
 
-    /// Write `files` under `rel` and commit them (call under the lock); returns the directory used - `rel`, or `rel-2`, `rel-3` ...
-    /// where a capture in the same second already holds it (FR-009: never over an earlier one).
-    ///
-    /// # Errors
-    /// A write or a git step.
+    // Write `files` under `rel` and commit them (call under the lock); returns the directory used - `rel`, or `rel-2`, `rel-3` ...
+    // where a capture in the same second already holds it (FR-009: never over an earlier one).
+    //
+    // # Errors
+    // A write or a git step.
     pub fn put(&self, rel: &str, files: &[(String, Vec<u8>)], message: &str) -> Result<String> {
         let mut used = rel.to_owned();
         let mut n = 1;
@@ -232,10 +232,10 @@ impl Archive {
         Ok(used)
     }
 
-    /// Copy the GM's file or folder to `rel` once (call under the lock); false where it is already there.
-    ///
-    /// # Errors
-    /// A copy or a git step.
+    // Copy the GM's file or folder to `rel` once (call under the lock); false where it is already there.
+    //
+    // # Errors
+    // A copy or a git step.
     pub fn copy_in(&self, rel: &str, source: &Path) -> Result<bool> {
         let dest = self.dir.join(rel);
         if dest.exists() {
@@ -258,10 +258,10 @@ impl Archive {
         Ok(true)
     }
 
-    /// Write and commit one file at `rel` (call under the lock), where nothing is yet.
-    ///
-    /// # Errors
-    /// A write or a git step.
+    // Write and commit one file at `rel` (call under the lock), where nothing is yet.
+    //
+    // # Errors
+    // A write or a git step.
     pub fn put_file(&self, rel: &str, body: &[u8], message: &str) -> Result<()> {
         let at = self.dir.join(rel);
         if at.exists() {
@@ -275,10 +275,10 @@ impl Archive {
         self.count(self.unpushed() + u64::try_from(body.len()).unwrap_or(u64::MAX))
     }
 
-    /// Push `main` (call under the lock); empty on success or with nothing committed yet, else git's complaint.
-    ///
-    /// # Errors
-    /// git cannot start, or the counter cannot be written.
+    // Push `main` (call under the lock); empty on success or with nothing committed yet, else git's complaint.
+    //
+    // # Errors
+    // git cannot start, or the counter cannot be written.
     pub fn push(&self) -> Result<String> {
         if !self
             .git(&["rev-parse", "--verify", "-q", "HEAD"], false)?
@@ -304,7 +304,7 @@ impl Archive {
     }
 }
 
-/// `shutil.copytree` or `shutil.copy2` of `source` to `dest`: the bytes of every file copied.
+// `shutil.copytree` or `shutil.copy2` of `source` to `dest`: the bytes of every file copied.
 fn copy_tree(source: &Path, dest: &Path) -> Result<u64> {
     if source.is_dir() {
         std::fs::create_dir_all(dest).map_err(|e| os_error(&e, dest))?;
@@ -325,7 +325,7 @@ fn copy_tree(source: &Path, dest: &Path) -> Result<u64> {
     std::fs::copy(source, dest).map_err(|e| os_error(&e, source))
 }
 
-/// `base64.b64encode`.
+// `base64.b64encode`.
 #[must_use]
 pub fn b64(data: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -348,20 +348,20 @@ pub fn b64(data: &[u8]) -> String {
     out
 }
 
-/// The first `n` characters (Python's `[:n]`).
+// The first `n` characters (Python's `[:n]`).
 #[must_use]
 pub fn first_chars(text: &str, n: usize) -> String {
     text.chars().take(n).collect()
 }
 
-/// `f"{x:g}"` for a timeout.
+// `f"{x:g}"` for a timeout.
 fn py_g(x: f64) -> String {
     l7r_shared::pyjson::py_float(x)
         .trim_end_matches(".0")
         .to_owned()
 }
 
-/// A list of strings as Python's `repr` writes it.
+// A list of strings as Python's `repr` writes it.
 fn py_list(items: &[&str]) -> String {
     let inner: Vec<String> = items
         .iter()

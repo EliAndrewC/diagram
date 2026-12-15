@@ -1,8 +1,8 @@
-//! 470 T162: validation's queued count is `make lane`'s `N waiting`, in every state. At ~03:45Z 2026-12-06 the segment read `4
-//! validating since 10:01 (rechecking run #2)` with no queued count while `make lane` said `30 hand-in(s) on the lane, 12 waiting`, and
-//! at 03:54Z, no batch open, `validation queue empty (rebuilding tools since 10:53)` while it said `14 waiting`: the segment counted
-//! the hand-in REFS develop held, and a promotion that moved develop leaves the hand-ins it carried with no ref - `make lane` reads
-//! them from the pool's log and the lane's log.
+// 470 T162: validation's queued count is `make lane`'s `N waiting`, in every state. At ~03:45Z 2026-12-06 the segment read `4
+// validating since 10:01 (rechecking run #2)` with no queued count while `make lane` said `30 hand-in(s) on the lane, 12 waiting`, and
+// at 03:54Z, no batch open, `validation queue empty (rebuilding tools since 10:53)` while it said `14 waiting`: the segment counted
+// the hand-in REFS develop held, and a promotion that moved develop leaves the hand-ins it carried with no ref - `make lane` reads
+// them from the pool's log and the lane's log.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use serde_json::json;
 use super::{lines, local, pool_log, segment, BATCH_AT};
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 
-/// `make lane`'s `N waiting`, read from its first line about the hand-ins.
+// `make lane`'s `N waiting`, read from its first line about the hand-ins.
 fn waiting(root: &Path) -> usize {
     let said = crate::lane::tests::ask(&["status"], root);
     let line = said
@@ -24,8 +24,8 @@ fn waiting(root: &Path) -> usize {
     tail.trim_end_matches(" waiting").parse().unwrap()
 }
 
-/// `n` hand-ins handed in (the pool's log) and promoted onto develop, their refs gone, a correctness snapshot naming them that
-/// moved develop; and one more, `batched`, which the open batch takes. The commits: the waiting ones, then the batched one.
+// `n` hand-ins handed in (the pool's log) and promoted onto develop, their refs gone, a correctness snapshot naming them that
+// moved develop; and one more, `batched`, which the open batch takes. The commits: the waiting ones, then the batched one.
 fn promoted(root: &Path, n: usize) -> (Vec<String>, String) {
     let mut done = Vec::new();
     let mut commits = Vec::new();
@@ -46,7 +46,7 @@ fn promoted(root: &Path, n: usize) -> (Vec<String>, String) {
     (commits, batched)
 }
 
-/// The correctness tier's snapshot of `changes` and its move of develop: promotion's queue empty, each change named on the lane's log.
+// The correctness tier's snapshot of `changes` and its move of develop: promotion's queue empty, each change named on the lane's log.
 fn snapshot(changes: &[String]) -> Vec<serde_json::Value> {
     vec![
         json!({"utc": "2026-12-06T03:10:00Z", "event": "snapshot", "tier": "check", "id": "check-9", "snapshot": "s", "changes": changes}),

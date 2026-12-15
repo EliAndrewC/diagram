@@ -1,7 +1,7 @@
-//! The track stage's unit tests (feature 444 T32).
-//!
-//! Research:
-//!     the track's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The track stage's unit tests (feature 444 T32).
+//
+// Research:
+//     the track's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::{
     brook_bounds, ford_crossing, row_reach, row_road, run_to_edge, street_runs_out, street_span,

@@ -1,22 +1,22 @@
-//! `--rule "<IDENT>[.<rule>] ..."` (485 T53, `make process-rule RULES=`; the GM 2026-12-15: "a command line tool which takes a list
-//! of process rules like `NO_POLLING.busy_waits` ... and then prints: the title of the process decision; the rule summary bullet point
-//! from the process decision's CLAUDE.md; the explanation bullet point from the process decision's why.md"): a citation expanded
-//! without loading the decision's files whole.
-//!
-//! Per `<IDENT>.<rule>`, in the order given: the decision's title (a new-layout card's first line, its summary; an old layout's
-//! decision.md heading, the ident's own name before it dropped), the card's list item `` - `<rule>`: `` and the why.md item whose
-//! bold head names `` `<rule>` `` (a head may name several), each with its lines run on and its sub-items - every line indented
-//! past the item's own, to the first blank line. A rule no why.md item names prints its card item and says so: the command prints,
-//! and a decision's form is `check process-idents`' to judge. A bare `<IDENT>` prints its title alone. The rules are `rules.rs`'s
-//! reading of the card, so a name it refuses is no rule here either. An unknown ident, or a rule its card does not name (an
-//! old-layout decision names none), is refused naming its rules; the others still print.
+// `--rule "<IDENT>[.<rule>] ..."` (485 T53, `make process-rule RULES=`; the GM 2026-12-15: "a command line tool which takes a list
+// of process rules like `NO_POLLING.busy_waits` ... and then prints: the title of the process decision; the rule summary bullet point
+// from the process decision's CLAUDE.md; the explanation bullet point from the process decision's why.md"): a citation expanded
+// without loading the decision's files whole.
+//
+// Per `<IDENT>.<rule>`, in the order given: the decision's title (a new-layout card's first line, its summary; an old layout's
+// decision.md heading, the ident's own name before it dropped), the card's list item `` - `<rule>`: `` and the why.md item whose
+// bold head names `` `<rule>` `` (a head may name several), each with its lines run on and its sub-items - every line indented
+// past the item's own, to the first blank line. A rule no why.md item names prints its card item and says so: the command prints,
+// and a decision's form is `check process-idents`' to judge. A bare `<IDENT>` prints its title alone. The rules are `rules.rs`'s
+// reading of the card, so a name it refuses is no rule here either. An unknown ident, or a rule its card does not name (an
+// old-layout decision names none), is refused naming its rules; the others still print.
 
 use std::path::Path;
 
 use super::{place, rules};
 use crate::checks::Outcome;
 
-/// The item opening at `lines[at]`, with every following line indented past it, to the first blank line.
+// The item opening at `lines[at]`, with every following line indented past it, to the first blank line.
 fn item(lines: &[&str], at: usize) -> String {
     let indent = |l: &str| l.len() - l.trim_start().len();
     let own = indent(lines[at]);
@@ -29,7 +29,7 @@ fn item(lines: &[&str], at: usize) -> String {
     out.join("\n")
 }
 
-/// why.md's item whose bold head names `` `rule` ``, and its line (1-based).
+// why.md's item whose bold head names `` `rule` ``, and its line (1-based).
 fn why(text: &str, rule: &str) -> Option<(usize, String)> {
     let lines: Vec<&str> = text.lines().collect();
     let named = format!("`{rule}`");
@@ -42,7 +42,7 @@ fn why(text: &str, rule: &str) -> Option<(usize, String)> {
     Some((at + 1, item(&lines, at)))
 }
 
-/// One spec's block, or its refusal.
+// One spec's block, or its refusal.
 fn expand(root: &Path, spec: &str) -> Result<String, String> {
     let (name, rule) = spec
         .split_once('.')
@@ -101,7 +101,7 @@ fn expand(root: &Path, spec: &str) -> Result<String, String> {
     Ok(out)
 }
 
-/// `check process-idents --rule "<specs>" [ROOT]`: the specs split on white space and commas.
+// `check process-idents --rule "<specs>" [ROOT]`: the specs split on white space and commas.
 pub(super) fn run(root: &Path, specs: &str) -> Outcome {
     let specs: Vec<&str> = specs
         .split(|c: char| c.is_whitespace() || c == ',')

@@ -1,5 +1,5 @@
-//! A change to an engine's drawing code owes the glyph-check of each element it redraws (449 T237), on scratch repositories whose
-//! `rust/phases/src/driver/` and `rust/mode_a/src/compound*` hold small engines of the real ones' shape.
+// A change to an engine's drawing code owes the glyph-check of each element it redraws (449 T237), on scratch repositories whose
+// `rust/phases/src/driver/` and `rust/mode_a/src/compound*` hold small engines of the real ones' shape.
 
 use std::path::Path;
 
@@ -9,8 +9,8 @@ use super::super::super::tests::{
 use super::super::{all_owed, check_declared, Unit};
 use super::*;
 
-/// The writer: `kind` names what the marks after it depict, `polygon` and `line` ink, `finish` writes the document with its tile.
-const SVG: &str = r###"//! the writer
+// The writer: `kind` names what the marks after it depict, `polygon` and `line` ink, `finish` writes the document with its tile.
+const SVG: &str = r###"// the writer
 pub mod ink {
     pub const LAND: &str = "#EFE3C2";
     pub const DRAIN: &str = "#4F7186";
@@ -60,9 +60,9 @@ mod tests {
 }
 "###;
 
-/// A polder: its stage, a helper and a constant only the sluice's drawing reads, two draw functions (one choosing its kind at run
-/// time), and the roll that draws them.
-const POLDER: &str = r#"//! a polder
+// A polder: its stage, a helper and a constant only the sluice's drawing reads, two draw functions (one choosing its kind at run
+// time), and the roll that draws them.
+const POLDER: &str = r#"// a polder
 use super::svg::{ink, Svg};
 
 const SLUICE_SPAN_FT: f64 = 20.0;
@@ -159,12 +159,12 @@ mod tests {
 }
 "#;
 
-/// The Mode A compound's writer and two of its marks, one tagging a kind of its own and one the kind its caller names; and the sheet.
+// The Mode A compound's writer and two of its marks, one tagging a kind of its own and one the kind its caller names; and the sheet.
 #[expect(
     clippy::needless_raw_string_hashes,
     reason = "the text holds `\"##`, which two hashes would end on"
 )]
-const EMIT: &str = r###"//! the compound's marks
+const EMIT: &str = r###"// the compound's marks
 pub struct Svg {
     out: String,
 }
@@ -197,7 +197,7 @@ fn yard(s: &mut Svg) {
 }
 "###;
 
-const COMPOUND: &str = r"//! the compound engine
+const COMPOUND: &str = r"// the compound engine
 pub mod emit;
 
 pub fn sheet(k: &str) -> String {
@@ -210,10 +210,10 @@ pub fn sheet(k: &str) -> String {
 
 const DRIVER: &str = "rust/phases/src/driver";
 
-/// Compound `c`'s drawing at the base, as `world` draws it (`compound`'s sheet of its three kinds).
+// Compound `c`'s drawing at the base, as `world` draws it (`compound`'s sheet of its three kinds).
 const C: &str = r#"<svg><g data-kind="hall"/><g data-kind="well"/><g data-kind="-"/></svg>"#;
 
-/// Two hamlets - the polder Kuwabata and the comb Inashiro - and a generated compound, the engines that draw them, all at the base.
+// Two hamlets - the polder Kuwabata and the comb Inashiro - and a generated compound, the engines that draw them, all at the base.
 fn world(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     let r = repo(name);
     hamlet(&r, "inashiro", &["paddy", "weir", "marsh"]);
@@ -238,7 +238,7 @@ fn world(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     r
 }
 
-/// `path`'s text with `from` replaced by `to` (present exactly once).
+// `path`'s text with `from` replaced by `to` (present exactly once).
 fn edit(root: &Path, path: &str, from: &str, to: &str) {
     let text = std::fs::read_to_string(root.join(path)).unwrap();
     assert_eq!(text.matches(from).count(), 1, "{from:?} in {path}");
@@ -253,13 +253,13 @@ fn owed(root: &Path) -> Vec<String> {
     all_owed(root).1.iter().map(Unit::slug).collect()
 }
 
-/// The undo of every edit: the engines as at the base.
+// The undo of every edit: the engines as at the base.
 fn reset(root: &Path) {
     sh(root, "git checkout -q -- rust && git clean -qfd rust");
 }
 
-/// RED FIRST (449 T237): T234's change - the sluice's span, read only by the helper that frames it, which only the sluice's drawing
-/// calls - owed no glyph-check until an Occasions line declared it; it owes the sluice gate's, on the map that draws one.
+// RED FIRST (449 T237): T234's change - the sluice's span, read only by the helper that frames it, which only the sluice's drawing
+// calls - owed no glyph-check until an Occasions line declared it; it owes the sluice gate's, on the map that draws one.
 #[test]
 fn a_change_to_the_sluices_drawing_owes_its_glyph_check_undeclared() {
     let r = world("sluice");
@@ -297,8 +297,8 @@ fn a_change_to_the_sluices_drawing_owes_its_glyph_check_undeclared() {
     assert_eq!(owed(&r), ["glyph-check--sluice-gate--kuwabata"]);
 }
 
-/// T234 WHOLE: the old square deleted from the polder's drawing (its kind named in the lines deleted) with the constant only it read,
-/// the frame drawn by a new function the roll calls: the sluice gate alone is owed, not the legend of every map the driver draws.
+// T234 WHOLE: the old square deleted from the polder's drawing (its kind named in the lines deleted) with the constant only it read,
+// the frame drawn by a new function the roll calls: the sluice gate alone is owed, not the legend of every map the driver draws.
 #[test]
 fn t234s_whole_change_owes_the_sluice_gate_alone() {
     let r = world("t234");
@@ -332,7 +332,7 @@ fn t234s_whole_change_owes_the_sluice_gate_alone() {
     assert_eq!(owed(&r).len(), 5);
 }
 
-/// A stage's logic, a comment, a type's shape, a test, and a writer method nothing calls redraw no element: nothing owed.
+// A stage's logic, a comment, a type's shape, a test, and a writer method nothing calls redraw no element: nothing owed.
 #[test]
 fn a_change_to_stage_logic_or_a_comment_owes_nothing() {
     let r = world("logic");
@@ -380,8 +380,8 @@ fn a_change_to_stage_logic_or_a_comment_owes_nothing() {
     assert!(owed(&r).is_empty());
 }
 
-/// Where the change's elements cannot be told - a kind chosen at run time, or the writer's document - the whole legend of each map the
-/// engine draws is owed, each element once, on the first map that draws it; never `-`.
+// Where the change's elements cannot be told - a kind chosen at run time, or the writer's document - the whole legend of each map the
+// engine draws is owed, each element once, on the first map that draws it; never `-`.
 #[test]
 fn where_the_elements_cannot_be_told_the_whole_legend_is_owed() {
     let r = world("whole");
@@ -451,8 +451,8 @@ fn where_the_elements_cannot_be_told_the_whole_legend_is_owed() {
     assert!(owed(&r).is_empty());
 }
 
-/// The roll's own lines: a mark drawn there owes the kind it is drawn under, a draw function's call that function's kinds, and a
-/// line that does not touch the writer nothing.
+// The roll's own lines: a mark drawn there owes the kind it is drawn under, a draw function's call that function's kinds, and a
+// line that does not touch the writer nothing.
 #[test]
 fn a_rolls_lines_owe_the_kind_they_are_drawn_under() {
     let r = world("roll");
@@ -474,7 +474,7 @@ fn a_rolls_lines_owe_the_kind_they_are_drawn_under() {
     assert!(owed(&r).is_empty());
 }
 
-/// A drawing function deleted owes what it drew at the base, and one added what it draws; a file added draws too.
+// A drawing function deleted owes what it drew at the base, and one added what it draws; a file added draws too.
 #[test]
 fn a_drawing_deleted_or_added_owes_its_kinds() {
     let r = world("added");
@@ -500,8 +500,8 @@ fn a_drawing_deleted_or_added_owes_its_kinds() {
     assert_eq!(owed(&r), ["glyph-check--weir--inashiro"]);
 }
 
-/// The Mode A compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the
-/// whole legend, and the sheet's call of a mark that mark's kinds.
+// The Mode A compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the
+// whole legend, and the sheet's call of a mark that mark's kinds.
 #[test]
 fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     let r = world("compound");
@@ -553,10 +553,10 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     assert_eq!(owed(&r), ["glyph-check--well--c"]);
 }
 
-/// RED FIRST (449 T289, the round arbiter's `ask:glyph-wave-449-T289`): T291's genkan porch - a branch added to `buildings`, whose
-/// call to `building` draws a kind chosen at run time - owed the compound's whole legend (57 units on county-magistracy-example); an
-/// edit adding a literal `data-kind` to a drawing function owes that kind alone, and the whole legend only where its changed lines name
-/// no kind.
+// RED FIRST (449 T289, the round arbiter's `ask:glyph-wave-449-T289`): T291's genkan porch - a branch added to `buildings`, whose
+// call to `building` draws a kind chosen at run time - owed the compound's whole legend (57 units on county-magistracy-example); an
+// edit adding a literal `data-kind` to a drawing function owes that kind alone, and the whole legend only where its changed lines name
+// no kind.
 #[test]
 fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
     let r = world("literal");
@@ -616,8 +616,8 @@ fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
     assert!(owed(&r).is_empty());
 }
 
-/// The legend an element is judged on is the map's drawing now, else (not current: the change itself made it stale) its drawing at
-/// the base - so the unit stands whether or not the hamlet was redrawn before the ask.
+// The legend an element is judged on is the map's drawing now, else (not current: the change itself made it stale) its drawing at
+// the base - so the unit stands whether or not the hamlet was redrawn before the ask.
 #[test]
 fn a_hamlet_not_current_is_judged_on_its_base_legend() {
     let r = world("stale");
@@ -642,7 +642,7 @@ fn a_hamlet_not_current_is_judged_on_its_base_legend() {
     assert!(owed(&r).is_empty());
 }
 
-/// The declared route keeps working, and a declared line and the detection of the same change are one unit.
+// The declared route keeps working, and a declared line and the detection of the same change are one unit.
 #[test]
 fn a_declared_redraw_and_the_detected_one_are_one_unit() {
     let r = world("declared");
@@ -664,7 +664,7 @@ fn a_declared_redraw_and_the_detected_one_are_one_unit() {
     assert!(said.ends_with(want), "{said}");
 }
 
-/// The item reader: an item left open runs to the file's end, a raw string to its end, and a module's items are read inside it.
+// The item reader: an item left open runs to the file's end, a raw string to its end, and a module's items are read inside it.
 #[test]
 fn the_item_reader_reads_to_the_end_of_what_is_left_open() {
     let mut out = Vec::new();
@@ -681,7 +681,7 @@ fn the_item_reader_reads_to_the_end_of_what_is_left_open() {
     assert_eq!(names, [("A", Role::Constant, 1), ("open", Role::Helper, 2)]);
 }
 
-/// With no commit there is no base to compare with: nothing is owed from the code.
+// With no commit there is no base to compare with: nothing is owed from the code.
 #[test]
 fn with_no_base_nothing_is_owed_from_the_code() {
     let empty = super::super::super::tests::dir("redrawn-unborn");
@@ -690,10 +690,10 @@ fn with_no_base_nothing_is_owed_from_the_code() {
     assert!(owed(&empty).is_empty());
 }
 
-/// RED FIRST (449 T238): a change to the driver's placement - a stage function, or a line of the roll that hands the stages their
-/// ground and does not touch the writer - redraws nothing, so it owes no glyph-check; it was refused nothing either, where the deleted
-/// Python's placement code was refused until the feature declared its occasions (T239's seat ring, in `roll_polder`). It is refused
-/// undeclared, naming the file; a drawing change beside it still owes its glyph-check; a comment or a test is no change.
+// RED FIRST (449 T238): a change to the driver's placement - a stage function, or a line of the roll that hands the stages their
+// ground and does not touch the writer - redraws nothing, so it owes no glyph-check; it was refused nothing either, where the deleted
+// Python's placement code was refused until the feature declared its occasions (T239's seat ring, in `roll_polder`). It is refused
+// undeclared, naming the file; a drawing change beside it still owes its glyph-check; a comment or a test is no change.
 #[test]
 fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() {
     let r = world("placed");
@@ -740,10 +740,10 @@ fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() 
     assert!(check_declared(&r).is_none());
 }
 
-/// RED FIRST (449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`): where the code cannot tell which kinds a change
-/// redraws (`building`'s kind chosen at run time), each compound's whole legend was owed - 53 units on 449 T351's bundle, 48 of them on
-/// marks unchanged or only displaced; it owes each kind whose drawn marks differ between the base's drawing and now's, on the first map
-/// where they differ, and the whole legend only where the marks cannot be compared.
+// RED FIRST (449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`): where the code cannot tell which kinds a change
+// redraws (`building`'s kind chosen at run time), each compound's whole legend was owed - 53 units on 449 T351's bundle, 48 of them on
+// marks unchanged or only displaced; it owes each kind whose drawn marks differ between the base's drawing and now's, on the first map
+// where they differ, and the whole legend only where the marks cannot be compared.
 #[test]
 fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
     let r = world("marks");
@@ -796,7 +796,7 @@ fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
             .ends_with("its drawing is not current, so only its legend at the base is known")));
 }
 
-/// A compound whose drawing the base does not hold (no blob, no mirror copy) has nothing to compare: its whole legend is owed.
+// A compound whose drawing the base does not hold (no blob, no mirror copy) has nothing to compare: its whole legend is owed.
 #[test]
 fn a_drawing_the_base_does_not_hold_owes_its_whole_legend() {
     let r = world("unheld");

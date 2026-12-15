@@ -1,4 +1,4 @@
-//! Moving a question, on a scratch repository.
+// Moving a question, on a scratch repository.
 
 use std::path::Path;
 

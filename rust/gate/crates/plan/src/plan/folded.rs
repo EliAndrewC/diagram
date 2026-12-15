@@ -1,28 +1,28 @@
-//! A FINDING FOLDED UNDER AN OPEN TASK'S BOX (477 T26): `make task-add FOLD_INTO=T<n>` writes a small finding as one line under open
-//! T<n>'s box - [`FOLDED`] and the finding - in place of a box of its own (the GM 2026-12-06: fold small fixes that share a crate or
-//! file group into one task). Read here by `make plan-section`, which prints a task's notes beside its section, so the task's builder
-//! meets them; by `make task-add`, which places one ([`at`]); by the carry, which never drops one with a box the other side
-//! removed (`land`'s `carry/settled.rs`); and by the tick, which keeps a LATE note ([`late`], 477 T37) open as a box of its own.
-//!
-//! WHERE: after the box's own lines (its `research:` line, a physical task's boxes, earlier notes), before a `verify:` line - `make
-//! tick` keeps only box lines after its `verify:` line, so a note below one would be cut at the tick.
+// A FINDING FOLDED UNDER AN OPEN TASK'S BOX (477 T26): `make task-add FOLD_INTO=T<n>` writes a small finding as one line under open
+// T<n>'s box - [`FOLDED`] and the finding - in place of a box of its own (the GM 2026-12-06: fold small fixes that share a crate or
+// file group into one task). Read here by `make plan-section`, which prints a task's notes beside its section, so the task's builder
+// meets them; by `make task-add`, which places one ([`at`]); by the carry, which never drops one with a box the other side
+// removed (`land`'s `carry/settled.rs`); and by the tick, which keeps a LATE note ([`late`], 477 T37) open as a box of its own.
+//
+// WHERE: after the box's own lines (its `research:` line, a physical task's boxes, earlier notes), before a `verify:` line - `make
+// tick` keeps only box lines after its `verify:` line, so a note below one would be cut at the tick.
 
 use l7r_shared::speckit::tasks::{id_key, line_id};
 
-/// What opens a folded finding's line under a box.
+// What opens a folded finding's line under a box.
 pub const FOLDED: &str = "      folded in: ";
 
-/// Does `line` continue the list line over it?
+// Does `line` continue the list line over it?
 fn under(line: &str) -> bool {
     line.starts_with([' ', '\t']) && !line.trim().is_empty()
 }
 
-/// Is `line` the open box of `task`?
+// Is `line` the open box of `task`?
 fn opens(line: &str, task: &str) -> bool {
     line.starts_with("- [ ] ") && line_id(line).is_some_and(|id| id_key(id) == id_key(task))
 }
 
-/// Each line of open `task`'s block in `text`: its byte offset and the line, its box first; empty where `task` has no open box.
+// Each line of open `task`'s block in `text`: its byte offset and the line, its box first; empty where `task` has no open box.
 fn block<'a>(text: &'a str, task: &str) -> Vec<(usize, &'a str)> {
     let mut out = Vec::new();
     let mut offset = 0;
@@ -37,7 +37,7 @@ fn block<'a>(text: &'a str, task: &str) -> Vec<(usize, &'a str)> {
     out
 }
 
-/// The byte of `text` where a note under open `task`'s box goes (the module's WHERE), none where `task` has no open box.
+// The byte of `text` where a note under open `task`'s box goes (the module's WHERE), none where `task` has no open box.
 #[must_use]
 pub fn at(text: &str, task: &str) -> Option<usize> {
     let lines = block(text, task);
@@ -49,7 +49,7 @@ pub fn at(text: &str, task: &str) -> Option<usize> {
         .map(|(at, l)| if verify.is_some() { *at } else { at + l.len() })
 }
 
-/// The findings folded under open `task`'s box in `text`, in order.
+// The findings folded under open `task`'s box in `text`, in order.
 #[must_use]
 pub fn notes<'a>(text: &'a str, task: &str) -> Vec<&'a str> {
     block(text, task)
@@ -58,13 +58,13 @@ pub fn notes<'a>(text: &'a str, task: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// What opens a LATE note's mark (477 T37), after its finding: `make task-add FOLD_INTO=T<n>` writes a note so - `<finding> [late:
-/// <who held T<n>>]` - where T<n> had a builder in flight when it was filed (a pool tree held it, or its hand-in waited on its
-/// landing). That builder took its tree, and read its plan section, before the note was there, so its hand-in may not hold it: the
-/// tick of T<n> keeps each such note open as a box of its own ([`late`]) rather than archive it with T<n>, unbuilt.
+// What opens a LATE note's mark (477 T37), after its finding: `make task-add FOLD_INTO=T<n>` writes a note so - `<finding> [late:
+// <who held T<n>>]` - where T<n> had a builder in flight when it was filed (a pool tree held it, or its hand-in waited on its
+// landing). That builder took its tree, and read its plan section, before the note was there, so its hand-in may not hold it: the
+// tick of T<n> keeps each such note open as a box of its own ([`late`]) rather than archive it with T<n>, unbuilt.
 pub const LATE: &str = " [late: ";
 
-/// One late note under a box: where its line starts, the line, its finding and who held the task when it was filed (the mark's words).
+// One late note under a box: where its line starts, the line, its finding and who held the task when it was filed (the mark's words).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Late<'a> {
     pub at: usize,
@@ -73,7 +73,7 @@ pub struct Late<'a> {
     pub who: &'a str,
 }
 
-/// Each late note under open `task`'s box in `text`: its mark [`LATE`], closed by `]` at the line's end.
+// Each late note under open `task`'s box in `text`: its mark [`LATE`], closed by `]` at the line's end.
 #[must_use]
 pub fn late<'a>(text: &'a str, task: &str) -> Vec<Late<'a>> {
     block(text, task)
@@ -90,15 +90,15 @@ pub fn late<'a>(text: &'a str, task: &str) -> Vec<Late<'a>> {
         .collect()
 }
 
-/// A note's finding and its late mark's words, none where it carries no mark.
+// A note's finding and its late mark's words, none where it carries no mark.
 fn marked_as(note: &str) -> Option<(&str, &str)> {
     let note = note.strip_suffix(']')?;
     let cut = note.rfind(LATE)?;
     Some((note[..cut].trim_end(), &note[cut + LATE.len()..]))
 }
 
-/// The findings folded under open `task`'s box in `text`, in order, a late note's mark cut - what a note is known by, marked or
-/// not (477 T42: a hand-in's commit and a tick's text matched note by note).
+// The findings folded under open `task`'s box in `text`, in order, a late note's mark cut - what a note is known by, marked or
+// not (477 T42: a hand-in's commit and a tick's text matched note by note).
 #[must_use]
 pub fn findings<'a>(text: &'a str, task: &str) -> Vec<&'a str> {
     notes(text, task)
@@ -107,8 +107,8 @@ pub fn findings<'a>(text: &'a str, task: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// `text` with each note under open `task`'s box that `with` rewrites - given its finding and its mark's words, none where plain -
-/// put as `with` gives it, its line's end kept.
+// `text` with each note under open `task`'s box that `with` rewrites - given its finding and its mark's words, none where plain -
+// put as `with` gives it, its line's end kept.
 fn rewritten(
     text: &str,
     task: &str,
@@ -129,9 +129,9 @@ fn rewritten(
     out
 }
 
-/// `text` with the late mark cut from each late note under open `task`'s box whose finding `held` names (477 T42): a builder whose
-/// own tree held the note had it in front of it in `make plan-section`, so its hand-in holds it built - the tick archives it with
-/// the task, as a plain note.
+// `text` with the late mark cut from each late note under open `task`'s box whose finding `held` names (477 T42): a builder whose
+// own tree held the note had it in front of it in `make plan-section`, so its hand-in holds it built - the tick archives it with
+// the task, as a plain note.
 #[must_use]
 pub fn unmarked(text: &str, task: &str, held: &[&str]) -> String {
     rewritten(text, task, |finding, who| {
@@ -139,8 +139,8 @@ pub fn unmarked(text: &str, task: &str, held: &[&str]) -> String {
     })
 }
 
-/// `text` with each plain note under open `task`'s box whose finding `held` does not name marked late, `who` its mark's words (477
-/// T42): a note the task's hand-in's commit did not hold was filed after it, so its builder never saw it.
+// `text` with each plain note under open `task`'s box whose finding `held` does not name marked late, `who` its mark's words (477
+// T42): a note the task's hand-in's commit did not hold was filed after it, so its builder never saw it.
 #[must_use]
 pub fn marked(text: &str, task: &str, held: &[&str], who: &str) -> String {
     rewritten(text, task, |finding, mark| {

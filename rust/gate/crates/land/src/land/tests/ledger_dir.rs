@@ -1,10 +1,10 @@
-//! The fake ledger write's rows (486 T09, `rows_filed.rs`): a write appends to the `--ledger` directory it was given, as a real
-//! write would, so the landing's filing finds them in its scratch tree.
+// The fake ledger write's rows (486 T09, `rows_filed.rs`): a write appends to the `--ledger` directory it was given, as a real
+// write would, so the landing's filing finds them in its scratch tree.
 
 use std::path::Path;
 
-/// The next of `queued` (one entry a write, in order) appended to the month file of the `--ledger` directory `args` name; nothing
-/// where none is queued or no directory is named.
+// The next of `queued` (one entry a write, in order) appended to the month file of the `--ledger` directory `args` name; nothing
+// where none is queued or no directory is named.
 pub(super) fn append(args: &[String], queued: &mut Vec<String>) {
     let at = args
         .iter()

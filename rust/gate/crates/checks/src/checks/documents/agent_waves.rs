@@ -1,17 +1,17 @@
-//! The Workflow authorization and the saved `check-wave` workflow (the rest of `tests/test_agent_models.py`, ported by feature 449 T133,
-//! `ask:449-phase3-remainder` Q3).
-//!
-//! Feature 383 amendment 7 (FR-044, SC-032; plan D49): the appended system prompt authorizes Workflow for the named wave jobs only.
-//! Claude Code's default prompt says to call Workflow only on the user's explicit request, and outranks CLAUDE.md - without this text a
-//! session keeps hand-launching waves, each agent waking the main session once (research R20).
+// The Workflow authorization and the saved `check-wave` workflow (the rest of `tests/test_agent_models.py`, ported by feature 449 T133,
+// `ask:449-phase3-remainder` Q3).
+//
+// Feature 383 amendment 7 (FR-044, SC-032; plan D49): the appended system prompt authorizes Workflow for the named wave jobs only.
+// Claude Code's default prompt says to call Workflow only on the user's explicit request, and outranks CLAUDE.md - without this text a
+// session keeps hand-launching waves, each agent waking the main session once (research R20).
 
 use std::collections::BTreeSet;
 
 use super::agent_models::pinned;
 use super::{re, read, root};
 
-/// The GM's draft list (diagram-fanout-workflows.md, recommendation 2); the authorization may add only agents that replaced
-/// general-purpose waves (the two triage agents, amendment 6), and what the GM adds himself.
+// The GM's draft list (diagram-fanout-workflows.md, recommendation 2); the authorization may add only agents that replaced
+// general-purpose waves (the two triage agents, amendment 6), and what the GM adds himself.
 const DRAFT_JOBS: [&str; 15] = [
     "source-applicability",
     "quote-check",
@@ -33,7 +33,7 @@ const REPLACED_GP: [&str; 2] = ["claims-triage", "modal-triage"];
 const MISSING: &str =
     "the Workflow authorization is missing from scripts/container/append-system-prompt.md";
 
-/// The jobs the authorization names (its WAVE JOBS list), or None when the authorization is missing.
+// The jobs the authorization names (its WAVE JOBS list), or None when the authorization is missing.
 fn wave_jobs(text: &str) -> Option<Vec<String>> {
     if !text.contains("Workflow is pre-authorized for recurring waves of typed agents")
         || !text.contains("check-wave")
@@ -75,7 +75,7 @@ fn wave_problems(text: &str, defined: &BTreeSet<String>, decider: &[String]) -> 
     out
 }
 
-/// Every job of the GM's draft that the authorization does not name.
+// Every job of the GM's draft that the authorization does not name.
 fn unauthorized(text: &str) -> Vec<String> {
     let jobs = wave_jobs(text).unwrap_or_default();
     DRAFT_JOBS
@@ -85,7 +85,7 @@ fn unauthorized(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// `WAVE_JOBS` as `workflow_hooks.rs` declares it, or None where it is gone.
+// `WAVE_JOBS` as `workflow_hooks.rs` declares it, or None where it is gone.
 fn wave_decider(text: &str) -> Option<Vec<String>> {
     let caps = re(r"(?s)const WAVE_JOBS: \[&str; \d+\] = \[(.*?)\];")
         .captures(text)
@@ -99,8 +99,8 @@ fn wave_decider(text: &str) -> Option<Vec<String>> {
     )
 }
 
-/// Plan D47 (FR-043): the saved workflow types every `agent()` call from its args, returns a schema object, re-launches a unit that came
-/// back null once, and runs each declared verify step after its unit with the reply appended.
+// Plan D47 (FR-043): the saved workflow types every `agent()` call from its args, returns a schema object, re-launches a unit that came
+// back null once, and runs each declared verify step after its unit with the reply appended.
 fn check_wave(js: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for (needle, what) in [

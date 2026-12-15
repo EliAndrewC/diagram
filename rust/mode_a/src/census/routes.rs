@@ -1,22 +1,22 @@
-//! An entrance board's ways out (feature 449 T171): every household's way out walked over the manifest's `lanes` from its `houses`,
-//! and how many of those ways pass the board - the count the notes census's entrance-board line states.
-//!
-//! WHY IT IS HERE (T171, the round arbiter's route (a), `ask:set-down-449-pilot`): feature 444 cut the census's entrance branch with
-//! the Python hamlet engine, and the line fell back to a 250-ft farmhouse count, which feature 261 does not judge an entrance board by -
-//! it stands where the approach meets the settlement, so the houses near it say nothing about whether every departure passes it (261
-//! FR-015). The count is `rust/parked/src/law/routes.rs`'s `departure_routes` (the deleted `structures/fixtures/_helpers.py`'s), ported
-//! here rather than depended on: `parked` compiles nothing until the GM resumes its stages.
-//!
-//! The walk starts from the connector's end farthest from the houses, as the parked port does: the Python started there too, and only
-//! gated the walk on a handover (`kosatsuba_handover`), which stands wherever another way meets the track - every household's way
-//! does, by construction, on an engine-drawn hamlet. A connector the router extends past the frame (`run_on`) is the road going on, not
-//! the way out, and gives no end, as the Python's `departure_routes` read it.
-//!
-//! Research:
-//!     an entrance board passed by every way out - research/questions/0190-notice-boards-kosatsuba.drawing.html: a board at a rolled settlement's entrance is set near where the households' ways have joined the way out, so every household passes it
-//!     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
-//!     a dwelling's reach - NONE: one number with the entrance's, 150 ft from a way a dwelling may stand and still be walked out by it
-//!     entrance board beside the handover - GUESS: searched, the record silent (feature 417 T36 pass P1, 2026-10-25); within 20 ft of where every departure passes
+// An entrance board's ways out (feature 449 T171): every household's way out walked over the manifest's `lanes` from its `houses`,
+// and how many of those ways pass the board - the count the notes census's entrance-board line states.
+//
+// WHY IT IS HERE (T171, the round arbiter's route (a), `ask:set-down-449-pilot`): feature 444 cut the census's entrance branch with
+// the Python hamlet engine, and the line fell back to a 250-ft farmhouse count, which feature 261 does not judge an entrance board by -
+// it stands where the approach meets the settlement, so the houses near it say nothing about whether every departure passes it (261
+// FR-015). The count is `rust/parked/src/law/routes.rs`'s `departure_routes` (the deleted `structures/fixtures/_helpers.py`'s), ported
+// here rather than depended on: `parked` compiles nothing until the GM resumes its stages.
+//
+// The walk starts from the connector's end farthest from the houses, as the parked port does: the Python started there too, and only
+// gated the walk on a handover (`kosatsuba_handover`), which stands wherever another way meets the track - every household's way
+// does, by construction, on an engine-drawn hamlet. A connector the router extends past the frame (`run_on`) is the road going on, not
+// the way out, and gives no end, as the Python's `departure_routes` read it.
+//
+// Research:
+//     an entrance board passed by every way out - research/questions/0190-notice-boards-kosatsuba.drawing.html: a board at a rolled settlement's entrance is set near where the households' ways have joined the way out, so every household passes it
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
+//     a dwelling's reach - NONE: one number with the entrance's, 150 ft from a way a dwelling may stand and still be walked out by it
+//     entrance board beside the handover - GUESS: searched, the record silent (feature 417 T36 pass P1, 2026-10-25); within 20 ft of where every departure passes
 
 #![expect(
     clippy::many_single_char_names,
@@ -33,29 +33,29 @@ use serde_json::Value;
 use super::{get, items, number};
 use crate::py::iterate;
 
-/// A point of the plane, in the manifest's units.
+// A point of the plane, in the manifest's units.
 pub type Pt = (f64, f64);
 
-/// The graph's sample step and its join (ft).
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
+// The graph's sample step and its join (ft).
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
 pub const WALK: (f64, f64) = (10.0, 7.0);
 
-/// How far from a way a dwelling may stand and still be walked out by it (ft).
-///
-/// Research:
-///     a dwelling's reach - NONE: one number with the entrance's - 150
+// How far from a way a dwelling may stand and still be walked out by it (ft).
+//
+// Research:
+//     a dwelling's reach - NONE: one number with the entrance's - 150
 pub const REACH_FT: f64 = 150.0;
 
-/// How far from a way out's points the board may stand and still be passed by it (ft): the board's own verge off the tread plus a
-/// board's length either way along it (feature 261, `KOSATSUBA_HANDOVER_BAND_FT`).
-///
-/// Research:
-///     entrance board beside the handover - GUESS: searched, the record silent (feature 417 T36 pass P1, 2026-10-25); within 20 ft of where every departure passes - 20
+// How far from a way out's points the board may stand and still be passed by it (ft): the board's own verge off the tread plus a
+// board's length either way along it (feature 261, `KOSATSUBA_HANDOVER_BAND_FT`).
+//
+// Research:
+//     entrance board beside the handover - GUESS: searched, the record silent (feature 417 T36 pass P1, 2026-10-25); within 20 ft of where every departure passes - 20
 pub const BAND_FT: f64 = 20.0;
 
-/// One drawn lane: its points, whether it is the track out, and whether it runs on past the frame.
+// One drawn lane: its points, whether it is the track out, and whether it runs on past the frame.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Lane {
     pub pts: Vec<Pt>,
@@ -63,10 +63,10 @@ pub struct Lane {
     pub run_on: bool,
 }
 
-/// The manifest's `lanes`: each lane's `pts` as (x, y) pairs, `connector` and `run_on` read as Python's truth.
-///
-/// # Errors
-/// A lane that is no dict, a point that is no pair, or a coordinate `float()` refuses.
+// The manifest's `lanes`: each lane's `pts` as (x, y) pairs, `connector` and `run_on` read as Python's truth.
+//
+// # Errors
+// A lane that is no dict, a point that is no pair, or a coordinate `float()` refuses.
 pub fn lanes(m: &Value) -> Result<Vec<Lane>, Error> {
     let mut out = Vec::new();
     for ln in items(m, "lanes")? {
@@ -95,7 +95,7 @@ fn dist(a: Pt, b: Pt) -> f64 {
     (a.0 - b.0).hypot(a.1 - b.1)
 }
 
-/// A heap entry, least distance first, then least node.
+// A heap entry, least distance first, then least node.
 #[derive(PartialEq)]
 struct Q(f64, usize);
 
@@ -121,7 +121,7 @@ fn cell(v: f64) -> i64 {
     (v / WALK.1).floor() as i64
 }
 
-/// The drawn lanes sampled every step into a graph, its samples within the join of each other one junction.
+// The drawn lanes sampled every step into a graph, its samples within the join of each other one junction.
 fn lane_graph(lanes: &[Lane]) -> (Vec<Pt>, Vec<Vec<(usize, f64)>>) {
     let (step, join) = WALK;
     let mut nodes: Vec<Pt> = Vec::new();
@@ -170,8 +170,8 @@ fn lane_graph(lanes: &[Lane]) -> (Vec<Pt>, Vec<Vec<(usize, f64)>>) {
     (nodes, edges)
 }
 
-/// Every household's way out, as the points it walks from its nearest reached sample to the track's outer end; none without a
-/// track (a connector that does not run on) or a house, and none for a house farther than [`REACH_FT`] from every reached sample.
+// Every household's way out, as the points it walks from its nearest reached sample to the track's outer end; none without a
+// track (a connector that does not run on) or a house, and none for a house farther than [`REACH_FT`] from every reached sample.
 #[must_use]
 pub fn departure_routes(lanes: &[Lane], houses: &[Pt]) -> Vec<Vec<Pt>> {
     let near = |q: Pt| {
@@ -229,7 +229,7 @@ pub fn departure_routes(lanes: &[Lane], houses: &[Pt]) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-/// How many of `routes` never come within `near` of `at` - the ways out that do not pass a board there.
+// How many of `routes` never come within `near` of `at` - the ways out that do not pass a board there.
 #[must_use]
 pub fn routes_missed(routes: &[Vec<Pt>], at: Pt, near: f64) -> usize {
     routes
@@ -252,7 +252,7 @@ mod tests {
         }
     }
 
-    /// A track in from the west to a junction at (100, 0), and two lanes off it: one north to a house, one east to another.
+    // A track in from the west to a junction at (100, 0), and two lanes off it: one north to a house, one east to another.
     fn hamlet() -> Vec<Lane> {
         vec![
             lane(&[(-200.0, 0.0), (100.0, 0.0)], true),

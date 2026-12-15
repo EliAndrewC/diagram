@@ -1,44 +1,44 @@
-//! What the seat is handed that the deleted Python derived (feature 444 T42; `t42-brief.md` section 3, stage 4a): the wet toe
-//! below the fields (`toe_band`), and a ring grown outward by the lane's width (`wet_grown_by_the_lane`).
-//!
-//! Research:
-//!     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: 90 ft above the local lowest field between the fields' lower corners, smoothed over three stations
-//!     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: the paddy fan's foot, corner to corner, plus 90 ft each side
-//!     stops at the lower corners - research/questions/0057-marshes-and-wetlands-shitchi.html: a fan's springs come out at its toe and its sides are among the land cleared early, so the wet ground stops at the fields' lower corners and does not climb a side that narrows downhill
-//!     flaring flanks - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: part of the straight-band deviation, the band's ends bow outward downhill as seepage spreads
+// What the seat is handed that the deleted Python derived (feature 444 T42; `t42-brief.md` section 3, stage 4a): the wet toe
+// below the fields (`toe_band`), and a ring grown outward by the lane's width (`wet_grown_by_the_lane`).
+//
+// Research:
+//     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: 90 ft above the local lowest field between the fields' lower corners, smoothed over three stations
+//     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: the paddy fan's foot, corner to corner, plus 90 ft each side
+//     stops at the lower corners - research/questions/0057-marshes-and-wetlands-shitchi.html: a fan's springs come out at its toe and its sides are among the land cleared early, so the wet ground stops at the fields' lower corners and does not climb a side that narrows downhill
+//     flaring flanks - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: part of the straight-band deviation, the band's ends bow outward downhill as seepage spreads
 
 use std::collections::HashMap;
 
 use crate::field::fan::Pt;
 use crate::seat::tally;
 
-/// The toe band's pad: its edge above the lowest field, and its margin past the fields each side (ft).
-///
-/// Research:
-///     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: 90 ft above the local lowest field
-///     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: as wide as the fields' foot plus 90 ft each side
+// The toe band's pad: its edge above the lowest field, and its margin past the fields each side (ft).
+//
+// Research:
+//     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: 90 ft above the local lowest field
+//     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: as wide as the fields' foot plus 90 ft each side
 pub const PAD: f64 = 90.0;
-/// The bleed past the canvas edge (ft).
-///
-/// Research:
-///     its bleed - CONVENTION: 120 ft past the canvas edge, sizes on the sheet, not in the world
+// The bleed past the canvas edge (ft).
+//
+// Research:
+//     its bleed - CONVENTION: 120 ft past the canvas edge, sizes on the sheet, not in the world
 const BLEED: f64 = 120.0;
 
-/// The reed-marsh toe: the wet band below the fields, laid across the fall, its inner edge `PAD` above the local lowest field
-/// point at each cross-slope station (smoothed over three), across the fields' foot from one lower corner to the other plus `PAD`
-/// each side, its edge past a corner at that corner's own level, its ends flaring downhill and off the canvas - the deleted
-/// `toe_band`, read from the fields' rings. `foot`, the fields' two lower corners (a comb's fan), stops it there: before 449 T432
-/// each station past a corner of a fan narrowing downhill found its lowest field up the side, and the band climbed the whole
-/// side. With none (a polder's ring) the band spans the rings and reads each station's lowest point, as before.
-///
-/// Research:
-///     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: the inner edge `PAD` above the local lowest field within a pad each way, smoothed over three stations, between the fields' lower corners - where the foot runs slantwise across the fall the edge follows it
-///     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.html: the springs at a fan's foot come out along its toe, so the band spans the fields' foot from one lower corner to the other; research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: as wide as the fields' foot, from one lower corner to the other, with the `PAD` of 90 ft more on each side, clipped to the bled canvas - the paddy fan's foot alone, so the dry hem laid beside the fan stays off the band (0 of 35,000 rolls with a dry plot on it, measured 2026-11-25)
-///     stops at the lower corners - research/questions/0057-marshes-and-wetlands-shitchi.html: the springs at a fan's foot come out along its toe and its sides are among the ground cleared early; research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: where the fields narrow inward downhill the wet ground does not climb their side but runs between the fields' two lower corners, ATTESTED (a wet side found only on a valley floor against a hill foot, farmed as cold paddy) - so the band stops at the fields' lower corners (449 T432)
-///     the shoulder past a corner at the corner's level - UNRESEARCHED: research/questions/0057-marshes-and-wetlands-shitchi.drawing.html sets the edge 90 ft above the foot where that ground is paddy, and beside the fan it is not, so past a lower corner the edge stays at the corner's own level; with it 90 ft higher the dry hem's lowest plots stood on the band (up to 27 percent of a comb's dry plots, measured 2026-11-25)
-///     flaring flanks - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: part of the straight-band deviation, the band's ends bow outward downhill to the canvas's far edge
-///     flare size - GUESS: each side out to 1.5 pad past the shoulder on a t**1.6 profile
-///     its search steps - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N11, 2026-10-25) - a cross-slope station every 24 ft at least, the flank sampled at fifths
+// The reed-marsh toe: the wet band below the fields, laid across the fall, its inner edge `PAD` above the local lowest field
+// point at each cross-slope station (smoothed over three), across the fields' foot from one lower corner to the other plus `PAD`
+// each side, its edge past a corner at that corner's own level, its ends flaring downhill and off the canvas - the deleted
+// `toe_band`, read from the fields' rings. `foot`, the fields' two lower corners (a comb's fan), stops it there: before 449 T432
+// each station past a corner of a fan narrowing downhill found its lowest field up the side, and the band climbed the whole
+// side. With none (a polder's ring) the band spans the rings and reads each station's lowest point, as before.
+//
+// Research:
+//     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: the inner edge `PAD` above the local lowest field within a pad each way, smoothed over three stations, between the fields' lower corners - where the foot runs slantwise across the fall the edge follows it
+//     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.html: the springs at a fan's foot come out along its toe, so the band spans the fields' foot from one lower corner to the other; research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: as wide as the fields' foot, from one lower corner to the other, with the `PAD` of 90 ft more on each side, clipped to the bled canvas - the paddy fan's foot alone, so the dry hem laid beside the fan stays off the band (0 of 35,000 rolls with a dry plot on it, measured 2026-11-25)
+//     stops at the lower corners - research/questions/0057-marshes-and-wetlands-shitchi.html: the springs at a fan's foot come out along its toe and its sides are among the ground cleared early; research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: where the fields narrow inward downhill the wet ground does not climb their side but runs between the fields' two lower corners, ATTESTED (a wet side found only on a valley floor against a hill foot, farmed as cold paddy) - so the band stops at the fields' lower corners (449 T432)
+//     the shoulder past a corner at the corner's level - UNRESEARCHED: research/questions/0057-marshes-and-wetlands-shitchi.drawing.html sets the edge 90 ft above the foot where that ground is paddy, and beside the fan it is not, so past a lower corner the edge stays at the corner's own level; with it 90 ft higher the dry hem's lowest plots stood on the band (up to 27 percent of a comb's dry plots, measured 2026-11-25)
+//     flaring flanks - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: part of the straight-band deviation, the band's ends bow outward downhill to the canvas's far edge
+//     flare size - GUESS: each side out to 1.5 pad past the shoulder on a t**1.6 profile
+//     its search steps - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N11, 2026-10-25) - a cross-slope station every 24 ft at least, the flank sampled at fifths
 #[must_use]
 pub(crate) fn toe_band(
     rings: &[&[Pt]],
@@ -149,17 +149,17 @@ pub(crate) fn toe_band(
     out
 }
 
-/// The fields' two lower corners, each across and down the slope.
-///
-/// Research:
-///     the corners - NONE: a pair of points across and down the slope
+// The fields' two lower corners, each across and down the slope.
+//
+// Research:
+//     the corners - NONE: a pair of points across and down the slope
 type Corners = Option<[(f64, f64); 2]>;
 
-/// The fields' lower corners across and down the slope (the left one first), and the band's cross-slope span: from one corner to
-/// the other and `PAD` past each, or with none the rings' whole span and `PAD` past it.
-///
-/// Research:
-///     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.html: the springs at a fan's foot come out along its toe, so the band spans the foot from corner to corner; research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: as wide as the fields' foot, from one lower corner to the other, with the `PAD` of 90 ft more on each side; with no foot (a polder) the rings' whole span and `PAD` past it
+// The fields' lower corners across and down the slope (the left one first), and the band's cross-slope span: from one corner to
+// the other and `PAD` past each, or with none the rings' whole span and `PAD` past it.
+//
+// Research:
+//     toe band width - research/questions/0057-marshes-and-wetlands-shitchi.html: the springs at a fan's foot come out along its toe, so the band spans the foot from corner to corner; research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: as wide as the fields' foot, from one lower corner to the other, with the `PAD` of 90 ft more on each side; with no foot (a polder) the rings' whole span and `PAD` past it
 fn span(pts: &[Pt], foot: Option<[Pt; 2]>, (dx, dy): Pt) -> (Corners, f64, f64) {
     let (ux, uy) = (-dy, dx);
     let corners_uv = foot.map(|f| {
@@ -177,11 +177,11 @@ fn span(pts: &[Pt], foot: Option<[Pt; 2]>, (dx, dy): Pt) -> (Corners, f64, f64) 
     (corners_uv, u_lo - PAD, u_hi + PAD)
 }
 
-/// `ring` grown outward by `d` (ft): each vertex moved along the mean of its two edges' outward normals - the deleted
-/// `ring_offset`'s round-joined offset, kept to a vertex a corner.
-///
-/// Research:
-///     the ring's offset - NONE: geometry, the ring grown by the width its caller hands it (the lane's 8 ft is `driver::LANE_FT`'s claim)
+// `ring` grown outward by `d` (ft): each vertex moved along the mean of its two edges' outward normals - the deleted
+// `ring_offset`'s round-joined offset, kept to a vertex a corner.
+//
+// Research:
+//     the ring's offset - NONE: geometry, the ring grown by the width its caller hands it (the lane's 8 ft is `driver::LANE_FT`'s claim)
 #[must_use]
 pub(crate) fn grow(ring: &[Pt], by: f64, counts: &mut HashMap<String, u64>) -> Vec<Pt> {
     let len = ring.len();
@@ -232,9 +232,9 @@ mod tests {
         assert!(toe_band(&[], None, 90.0, (10.0, 10.0), &mut HashMap::new()).is_empty());
     }
 
-    /// THE WET GROUND STOPS AT THE FIELDS' LOWER CORNERS (449 T432): a fan whose head is wider than its foot, falling south;
-    /// before T432 each station past a lower corner found its lowest field up the narrowing side, so the band's inner edge
-    /// climbed both sides to the head (0057.drawing's DEVIATION `toe-on-tapering-flank`).
+    // THE WET GROUND STOPS AT THE FIELDS' LOWER CORNERS (449 T432): a fan whose head is wider than its foot, falling south;
+    // before T432 each station past a lower corner found its lowest field up the narrowing side, so the band's inner edge
+    // climbed both sides to the head (0057.drawing's DEVIATION `toe-on-tapering-flank`).
     #[test]
     fn the_toe_stops_at_a_narrowing_fans_lower_corners() {
         let fan: Vec<(f64, f64)> = vec![(300.0, 0.0), (700.0, 0.0), (560.0, 800.0), (440.0, 800.0)];
@@ -258,7 +258,7 @@ mod tests {
         assert!(open.iter().any(|p| p.1 < 400.0));
     }
 
-    /// ...BUT ALONG A SLANTED FOOT THE EDGE STILL FOLLOWS THE FIELDS POINT BY POINT (0057.drawing, the GM on Inashiro 2026-08-26).
+    // ...BUT ALONG A SLANTED FOOT THE EDGE STILL FOLLOWS THE FIELDS POINT BY POINT (0057.drawing, the GM on Inashiro 2026-08-26).
     #[test]
     fn between_the_corners_the_edge_follows_a_slanted_foot() {
         let fan: Vec<(f64, f64)> =

@@ -1,8 +1,8 @@
-//! CASE 1, THE HAND-IN WITH ITS TICK (486 T01; spec US3 scenario 1, SC-001): a builder's hand-in puts ONE commit on `staging`
-//! holding its work, its box ticked and the tick's archive move. Red on e935ac6d06's code: the hand-in commits the work alone, and
-//! the box waits for the promotion's tick on `develop` (477 T198) - the tick written apart from the work it records. Green since
-//! 486 T05 (`land`'s `hand_in/own_tick.rs`), with the refusal its tick may give (SC-005) and the ticks after it that meet the box
-//! already ticked (plan D11).
+// CASE 1, THE HAND-IN WITH ITS TICK (486 T01; spec US3 scenario 1, SC-001): a builder's hand-in puts ONE commit on `staging`
+// holding its work, its box ticked and the tick's archive move. Red on e935ac6d06's code: the hand-in commits the work alone, and
+// the box waits for the promotion's tick on `develop` (477 T198) - the tick written apart from the work it records. Green since
+// 486 T05 (`land`'s `hand_in/own_tick.rs`), with the refusal its tick may give (SC-005) and the ticks after it that meet the box
+// already ticked (plan D11).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -25,8 +25,8 @@ fn a_hand_in_puts_its_work_its_ticked_box_and_its_archive_move_on_staging_in_one
     assert!(!w.ticked_at(&tip, "T02"));
 }
 
-/// SC-005 (FR-002): a hand-in whose task has no CLEAR plan review - review-tier `builder`, its section filled and never reviewed -
-/// is refused by its tick: nothing committed, `staging` where it stood, the work back in the tree uncommitted and its box open.
+// SC-005 (FR-002): a hand-in whose task has no CLEAR plan review - review-tier `builder`, its section filled and never reviewed -
+// is refused by its tick: nothing committed, `staging` where it stood, the work back in the tree uncommitted and its box open.
 #[test]
 fn a_hand_in_whose_task_has_no_clear_plan_review_is_refused_and_staging_is_unchanged() {
     let w = World::new("flow-hand-in-refused");
@@ -56,8 +56,8 @@ fn a_hand_in_whose_task_has_no_clear_plan_review_is_refused_and_staging_is_uncha
     assert!(open.contains("- [ ] T01 "), "{open}");
 }
 
-/// Plan D11: from the hand-in carrying its tick until 486 T06 and T07 land, the promotion's tick and the landing's meet the box
-/// already ticked - each passes it over, never refused, no `owed` tick line written, and main lands it ticked once.
+// Plan D11: from the hand-in carrying its tick until 486 T06 and T07 land, the promotion's tick and the landing's meet the box
+// already ticked - each passes it over, never refused, no `owed` tick line written, and main lands it ticked once.
 #[test]
 fn the_promotion_and_the_landing_pass_over_a_box_the_hand_in_ticked() {
     let w = World::new("flow-hand-in-ticked");

@@ -1,19 +1,19 @@
-//! `make lane-eject BATCH= C= REASON=` (477 T146): ONE CHANGE OF AN OPEN BATCH ASKED EJECTED on the round arbiter's ruling. Why it
-//! exists: lane-292 (2026-12-07) stopped open on a first-pass row naming no change of it, and the ruling `ask:lane-292-record-gate`
-//! said to eject 454 T17 and run the rest - but no command ejects one change by hand, so the batch was held, ended and formed again
-//! in its place (3 refused attempts, then 13 minutes of hand steps: `make lane-hold`, `make lane-end`, `make lane-release`).
-//!
-//! What it writes is ONE `eject-asked` line (`batch`, `change` whole, `reason`, `ruling`, `units` the ruling's as its repair
-//! carries them, `tripwire::units`); the runner does the ejection at its next run of the batch, before the gate
-//! (`runner::run::snapshot::asked`), as it ejects a placed red - reverted on `staging` and on the candidate, filed as a `fix` repair
-//! `why` `arbiter` whose `attempt` is the trigger - so the revert, the repair and the carrying back of later hand-ins stay the
-//! runner's own, in its tree and under its locks. A snapshot batch's only: the lane forms no other kind since lane-12.
-//!
-//! REFUSED, nothing written, as `make lane-end` refuses (`super`'s doc): no batch, change or reason of two words (exit 2), a reason
-//! naming no `ask:<trigger>` (exit 2), a trigger no ruling holds or one whose row does not name the batch (exit 1), a live runner
-//! (exit 1; its lock taken until the line is written); and (exit 1) a ruling whose `what` asks none of the change's `<feature> <task>`
-//! ejected ([`ejects`], 477 T156) - the guard against ejecting the wrong change - a batch the log has none of, one not open or not
-//! a snapshot's, a change it does not hold, one already ejected, or one already asked.
+// `make lane-eject BATCH= C= REASON=` (477 T146): ONE CHANGE OF AN OPEN BATCH ASKED EJECTED on the round arbiter's ruling. Why it
+// exists: lane-292 (2026-12-07) stopped open on a first-pass row naming no change of it, and the ruling `ask:lane-292-record-gate`
+// said to eject 454 T17 and run the rest - but no command ejects one change by hand, so the batch was held, ended and formed again
+// in its place (3 refused attempts, then 13 minutes of hand steps: `make lane-hold`, `make lane-end`, `make lane-release`).
+//
+// What it writes is ONE `eject-asked` line (`batch`, `change` whole, `reason`, `ruling`, `units` the ruling's as its repair
+// carries them, `tripwire::units`); the runner does the ejection at its next run of the batch, before the gate
+// (`runner::run::snapshot::asked`), as it ejects a placed red - reverted on `staging` and on the candidate, filed as a `fix` repair
+// `why` `arbiter` whose `attempt` is the trigger - so the revert, the repair and the carrying back of later hand-ins stay the
+// runner's own, in its tree and under its locks. A snapshot batch's only: the lane forms no other kind since lane-12.
+//
+// REFUSED, nothing written, as `make lane-end` refuses (`super`'s doc): no batch, change or reason of two words (exit 2), a reason
+// naming no `ask:<trigger>` (exit 2), a trigger no ruling holds or one whose row does not name the batch (exit 1), a live runner
+// (exit 1; its lock taken until the line is written); and (exit 1) a ruling whose `what` asks none of the change's `<feature> <task>`
+// ejected ([`ejects`], 477 T156) - the guard against ejecting the wrong change - a batch the log has none of, one not open or not
+// a snapshot's, a change it does not hold, one already ejected, or one already asked.
 
 use std::path::Path;
 
@@ -25,13 +25,13 @@ use super::{names_batch, refuse, roots, ruling, trigger_of};
 use crate::log;
 use crate::runner;
 
-/// The lane log's event of a change asked ejected by hand.
+// The lane log's event of a change asked ejected by hand.
 pub const EVENT: &str = "eject-asked";
 
 const USAGE: &str = "lane: make lane-eject BATCH=<id> C=<change> REASON=\"<why, two words or more, naming the round arbiter's ruling it carries out: ask:<trigger>>\"\n";
 
-/// `make lane-eject`: the change `change` of batch `batch` of the lane under `common` asked ejected on `reason`, run from `cwd`
-/// (the module's doc).
+// `make lane-eject`: the change `change` of batch `batch` of the lane under `common` asked ejected on `reason`, run from `cwd`
+// (the module's doc).
 #[must_use]
 pub fn eject(
     common: &Path,
@@ -77,8 +77,8 @@ pub fn eject(
     said
 }
 
-/// The ask written, the runner's lock held by the caller: the batch found open and a snapshot's, the change one of its own, not
-/// ejected or asked, and one of its tasks one the ruling's `what` ejects ([`ejects`]).
+// The ask written, the runner's lock held by the caller: the batch found open and a snapshot's, the change one of its own, not
+// ejected or asked, and one of its tasks one the ruling's `what` ejects ([`ejects`]).
 fn asked(
     common: &Path,
     (id, change): (&str, &str),
@@ -156,15 +156,15 @@ fn asked(
     })
 }
 
-/// Whether the ruling's `what` asks task `task` of feature `feature` ejected (477 T156, T158): some clause of it (split at `.`, `,`,
-/// `;` or `:` before a space, and at `and`, `but` or `then`) names `<feature> <task>` whole, after an eject word (`eject`, `ejects`,
-/// ...), with no negating word ([`NEGATING`]) anywhere in the clause before the task but the eject word itself, case aside. WHY:
-/// lane-292's real ruling names all three of its changes in `asked` and says "Re-run batch lane-292 with 477 T141 and 454 T15 only"
-/// and "Do not eject T15" in `what`, so a bare task id matched anywhere in the row let every change of the batch through, and a T17
-/// of any feature with them; and a negation read only from the word just before the eject word let "Re-run without ejecting 454
-/// T15", "Rather than ejecting 454 T15", "no need to eject 454 T15" and "Eject neither 454 T15 nor 477 T141" eject what they keep
-/// (477 T158). A command - the eject word opening its clause, after an item marker like "(1)" or nothing - has no word before it to
-/// negate, so it ejects unless a negating word stands between it and the task ("Eject neither 454 T15 nor ...").
+// Whether the ruling's `what` asks task `task` of feature `feature` ejected (477 T156, T158): some clause of it (split at `.`, `,`,
+// `;` or `:` before a space, and at `and`, `but` or `then`) names `<feature> <task>` whole, after an eject word (`eject`, `ejects`,
+// ...), with no negating word ([`NEGATING`]) anywhere in the clause before the task but the eject word itself, case aside. WHY:
+// lane-292's real ruling names all three of its changes in `asked` and says "Re-run batch lane-292 with 477 T141 and 454 T15 only"
+// and "Do not eject T15" in `what`, so a bare task id matched anywhere in the row let every change of the batch through, and a T17
+// of any feature with them; and a negation read only from the word just before the eject word let "Re-run without ejecting 454
+// T15", "Rather than ejecting 454 T15", "no need to eject 454 T15" and "Eject neither 454 T15 nor 477 T141" eject what they keep
+// (477 T158). A command - the eject word opening its clause, after an item marker like "(1)" or nothing - has no word before it to
+// negate, so it ejects unless a negating word stands between it and the task ("Eject neither 454 T15 nor ...").
 fn ejects(what: &str, feature: &str, task: &str) -> bool {
     let id = format!("{feature} {task}").to_lowercase();
     let what = what.to_lowercase();
@@ -199,8 +199,8 @@ fn ejects(what: &str, feature: &str, task: &str) -> bool {
     })
 }
 
-/// The words that negate an eject word anywhere before its task in one clause (477 T158), and those that leave the task out of the
-/// ejection or keep it ("Eject everything except 454 T15", "Eject 477 T141 to keep 454 T15", 477 T160).
+// The words that negate an eject word anywhere before its task in one clause (477 T158), and those that leave the task out of the
+// ejection or keep it ("Eject everything except 454 T15", "Eject 477 T141 to keep 454 T15", 477 T160).
 const NEGATING: [&str; 20] = [
     "not",
     "never",
@@ -224,7 +224,7 @@ const NEGATING: [&str; 20] = [
     "leaving",
 ];
 
-/// `word` without the punctuation around it, its apostrophe kept.
+// `word` without the punctuation around it, its apostrophe kept.
 fn bare(word: &str) -> &str {
     word.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'')
 }

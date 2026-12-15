@@ -1,4 +1,4 @@
-//! The numbers that are ours: the list, its counts, the inline audit over the Rust (a `.py` file read no more, feature 449 T158).
+// The numbers that are ours: the list, its counts, the inline audit over the Rust (a `.py` file read no more, feature 449 T158).
 
 use std::collections::HashMap;
 
@@ -35,7 +35,7 @@ fn the_list_and_the_inline_audit() {
     put(
         &root,
         "rust/mode_a/src/lib.rs",
-        "/// Research: help - CONVENTION: 3 households\npub fn sheet() -> f64 {\n    77.5\n}\n\n/// Research: plain - UNRESEARCHED\npub fn plain() {}\n",
+        "// Research: help - CONVENTION: 3 households\npub fn sheet() -> f64 {\n    77.5\n}\n\n// Research: plain - UNRESEARCHED\npub fn plain() {}\n",
     );
     put(
         &root,

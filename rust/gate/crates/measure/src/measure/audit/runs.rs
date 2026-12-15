@@ -1,43 +1,43 @@
-//! The cohort crate's test runs, by time, from the repository's event logs (feature 451 T468): the signal from outside a guard row that
-//! tells the cohort push tests' `sync-with-main` `closing-owes` rows from a real refusal's, which no field or content does (451 T444).
-//!
-//! WHY: until 451 T143 landed (2026-11-27T06:41Z) two tests of `rust/gate/crates/cohort` (`push/tests.rs`) wrote a `closing-owes` row
-//! into the live guard log each run, byte for byte a real refusal's. Each test or coverage run of that crate writes a `Phase` line
-//! (451 T05) with its span, so a row written inside one is the run's. Measured 2026-11-27 over a copy of `~/.claude/guard-log` (1,017
-//! `closing-owes` rows) and every clone's `.git/l7r-events/`: of the 361 rows from the logs' first `Phase` line (2026-11-20T11:57Z) on,
-//! 359 stand inside a cohort `test` or `cover-run` span, whole seconds; those spans cover 0.25% of that wall time, and 348 of the 354
-//! before T143 hold a row; one of the other two stands inside a landing's refused push. The 656 rows before the first `Phase` line have
-//! no span to stand in, so they cannot be told. Label: CONVENTION - a signal over a closed set of rows, bounded by `FIXTURES_END`.
+// The cohort crate's test runs, by time, from the repository's event logs (feature 451 T468): the signal from outside a guard row that
+// tells the cohort push tests' `sync-with-main` `closing-owes` rows from a real refusal's, which no field or content does (451 T444).
+//
+// WHY: until 451 T143 landed (2026-11-27T06:41Z) two tests of `rust/gate/crates/cohort` (`push/tests.rs`) wrote a `closing-owes` row
+// into the live guard log each run, byte for byte a real refusal's. Each test or coverage run of that crate writes a `Phase` line
+// (451 T05) with its span, so a row written inside one is the run's. Measured 2026-11-27 over a copy of `~/.claude/guard-log` (1,017
+// `closing-owes` rows) and every clone's `.git/l7r-events/`: of the 361 rows from the logs' first `Phase` line (2026-11-20T11:57Z) on,
+// 359 stand inside a cohort `test` or `cover-run` span, whole seconds; those spans cover 0.25% of that wall time, and 348 of the 354
+// before T143 hold a row; one of the other two stands inside a landing's refused push. The 656 rows before the first `Phase` line have
+// no span to stand in, so they cannot be told. Label: CONVENTION - a signal over a closed set of rows, bounded by `FIXTURES_END`.
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::codeid::common_git_dir;
 use serde_json::Value;
 
-/// After 451 T143's landing no test writes the live guard log (`31c827d6ff`, landed 2026-11-27T06:41Z; the copy's last `closing-owes`
-/// row 06:32:57Z), so a row after it is a real refusal's wherever it stands: the rule is closed at its end, never left to drop one.
+// After 451 T143's landing no test writes the live guard log (`31c827d6ff`, landed 2026-11-27T06:41Z; the copy's last `closing-owes`
+// row 06:32:57Z), so a row after it is a real refusal's wherever it stands: the rule is closed at its end, never left to drop one.
 pub(super) const FIXTURES_END: &str = "2026-11-27T06:41:00";
 
-/// The event logs' first `Phase` line and the cohort crate's test runs, each `(start, end)` to the whole second.
+// The event logs' first `Phase` line and the cohort crate's test runs, each `(start, end)` to the whole second.
 #[derive(Default)]
 pub(super) struct Runs {
     pub(super) first: Option<String>,
     spans: Vec<(String, String)>,
 }
 
-/// The event-log directory of `base`'s repository, where it has one.
+// The event-log directory of `base`'s repository, where it has one.
 fn events_dir(base: &Path) -> Option<PathBuf> {
     Some(common_git_dir(base)?.join("l7r-events")).filter(|d| d.is_dir())
 }
 
-/// A time to the whole second, as a guard row's `utc` is written (`2026-11-22T10:00:00Z`): its first 19 characters.
+// A time to the whole second, as a guard row's `utc` is written (`2026-11-22T10:00:00Z`): its first 19 characters.
 fn second(t: &str) -> &str {
     t.get(..19).unwrap_or(t)
 }
 
 impl Runs {
-    /// Read from the event logs of `cwd`'s repository (476 T79: the session clones under `/diagram/.clones/`, read beside it until
-    /// then, stand no more - every tree of the develop branch layout shares the checkout's common directory).
+    // Read from the event logs of `cwd`'s repository (476 T79: the session clones under `/diagram/.clones/`, read beside it until
+    // then, stand no more - every tree of the develop branch layout shares the checkout's common directory).
     pub(super) fn read(cwd: &Path) -> Self {
         let mut runs = Self::default();
         if let Some(dir) = events_dir(cwd) {
@@ -50,7 +50,7 @@ impl Runs {
         runs
     }
 
-    /// The `Phase` lines of one log's text: every one moves `first`; a cohort crate's test or coverage run is a span.
+    // The `Phase` lines of one log's text: every one moves `first`; a cohort crate's test or coverage run is a span.
     fn add(&mut self, text: &str) {
         for line in text.lines().filter(|l| l.contains("\"Phase\"")) {
             let Ok(e) = serde_json::from_str::<Value>(line) else {
@@ -74,7 +74,7 @@ impl Runs {
         }
     }
 
-    /// Whether a row written at `utc` stands inside a cohort crate's test run.
+    // Whether a row written at `utc` stands inside a cohort crate's test run.
     pub(super) fn holds(&self, utc: &str) -> bool {
         let at = second(utc);
         self.spans

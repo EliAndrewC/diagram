@@ -1,6 +1,6 @@
-//! A REPAIR THE LANE'S RUNNER OWNS (468 T141; main r198 and fix-ups r187, r188, 2026-12-03): at `lane-dispatch` `runner` an entry
-//! whose last `owed` line naming it is moved - its builder started, or due at its gate's end - is the runner's, passed over; once
-//! the runner gives it up (a line naming it written unmoved: its builder ended with nothing handed in) it is the session's again.
+// A REPAIR THE LANE'S RUNNER OWNS (468 T141; main r198 and fix-ups r187, r188, 2026-12-03): at `lane-dispatch` `runner` an entry
+// whose last `owed` line naming it is moved - its builder started, or due at its gate's end - is the runner's, passed over; once
+// the runner gives it up (a line naming it written unmoved: its builder ended with nothing handed in) it is the session's again.
 
 use super::super::*;
 use super::{put, world};
@@ -58,9 +58,9 @@ fn at_the_session_s_dispatch_or_with_no_moved_line_the_repair_is_offered() {
     assert_eq!(ready(&common), ["r1", "r2", "r3"]);
 }
 
-/// 468 T153 (r213, 2026-12-04): a taking of main's conflict, filed outside the correctness tier's runner, is that runner's from the
-/// filing while it lives - its next step owes and starts it - and the session's where no such runner lives; its owed line, once
-/// written, rules as any other.
+// 468 T153 (r213, 2026-12-04): a taking of main's conflict, filed outside the correctness tier's runner, is that runner's from the
+// filing while it lives - its next step owes and starts it - and the session's where no such runner lives; its owed line, once
+// written, rules as any other.
 #[test]
 fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_it_lives() {
     let (_dir, common) = world("runner-take-main");
@@ -141,7 +141,7 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
     assert!(named(&trees).is_empty());
 }
 
-/// The parses of the file named `name` on this thread since the last clear (`lane_log::PARSED`, 470 T141).
+// The parses of the file named `name` on this thread since the last clear (`lane_log::PARSED`, 470 T141).
 fn parsed(name: &str) -> usize {
     crate::lane_log::PARSED.with_borrow(|p| {
         p.iter()
@@ -296,9 +296,9 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     drop(lock);
 }
 
-/// 468 T248 (tier finding f285, batch lane-221): a fix-up's `fixup` line is the lane's runner's only while that runner lives (its
-/// lock, `lane_wake::RUNNER_LOCK`) and until an UNBUILT `owed` line of its batch (`stuck::reowe`, which names no repair) - a runner
-/// dead or stopped with `NOW=1` mid head start writes no `linted` or `owed` line naming it, and nothing else gives the repair back.
+// 468 T248 (tier finding f285, batch lane-221): a fix-up's `fixup` line is the lane's runner's only while that runner lives (its
+// lock, `lane_wake::RUNNER_LOCK`) and until an UNBUILT `owed` line of its batch (`stuck::reowe`, which names no repair) - a runner
+// dead or stopped with `NOW=1` mid head start writes no `linted` or `owed` line naming it, and nothing else gives the repair back.
 #[test]
 fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch_is_owed_unbuilt() {
     let (_dir, common) = world("runner-fixup-dead");
@@ -326,8 +326,8 @@ fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch
     drop(lock);
 }
 
-/// 468 T155, as 470 T157 moved it to `handout::owed`: a repair the runner owns is owed a tree while no held tree carries its tasks,
-/// and owed none once one does (its brief took that tree).
+// 468 T155, as 470 T157 moved it to `handout::owed`: a repair the runner owns is owed a tree while no held tree carries its tasks,
+// and owed none once one does (its brief took that tree).
 #[test]
 fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
     let (_dir, common) = world("runner-owed-tree");
@@ -357,7 +357,7 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
     assert_eq!(owed(&[tree(&r1.key)]), ["r2", "r3"]);
 }
 
-/// A tree of `feature` at `path` held by `tasks`.
+// A tree of `feature` at `path` held by `tasks`.
 fn held(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     Tree {
         tree: std::path::PathBuf::from(path),
@@ -367,9 +367,9 @@ fn held(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     }
 }
 
-/// 477 T323: the runners' count asks only the entries a held tree could hold - the runner's own, of a held tree's feature (or
-/// `main`, every open repair's key being one of the two) - not every entry of the ledger with its git reads (0.3-2.9 s of a
-/// pool-idle Stop at load 45-62, 2026-12-09); a later count over a feature not yet asked reads them again.
+// 477 T323: the runners' count asks only the entries a held tree could hold - the runner's own, of a held tree's feature (or
+// `main`, every open repair's key being one of the two) - not every entry of the ledger with its git reads (0.3-2.9 s of a
+// pool-idle Stop at load 45-62, 2026-12-09); a later count over a feature not yet asked reads them again.
 #[test]
 fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
     let (_dir, common) = world("runner-narrow");
@@ -405,8 +405,8 @@ fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
     assert_eq!(super::super::OPENED.get(), 3);
 }
 
-/// 477 T323: where no tree is free the idle rule is quiet before it counts the runners' trees, so no repair is read (the count
-/// read the runners' open repairs, the Stop's slowest part, for a verdict that never asked it).
+// 477 T323: where no tree is free the idle rule is quiet before it counts the runners' trees, so no repair is read (the count
+// read the runners' open repairs, the Stop's slowest part, for a verdict that never asked it).
 #[test]
 fn with_no_tree_free_the_idle_rule_reads_no_repair() {
     let (_dir, clone, common) = super::coordinator_with_queue("runner-none-free");

@@ -1,31 +1,31 @@
-//! A HOLD THAT HOLDS ITS CHANGES OUT (feature 468 T164, T176; the GM 2026-12-05: a lane batch lands every change its stop does not
-//! touch): a first-pass hold (`attribute::Refusal::Held`: a task's, a filing's or an ordering wait, alike since T176) does not cut the
-//! batch at its first held change - which held back every change after it in develop's chain - but forms it again WITHOUT the held
-//! changes and those built on them, and the rest run in the same batch.
-//!
-//! The candidate is made again on `origin/main`: each first-parent commit of the batch's ref past main picked onto it in chain order
-//! (`land`'s `pick_copy`, which keeps the author's time and subject the carried rule reads, so `builder_done::held_by` reads each
-//! landed change as main holding it, and the landing's own carry finds it held), but the held changes. A change whose pick stops
-//! without them is BUILT ON THEM: its pick aborted, it is held out with them - the algorithmically easier reading of "built on" (a
-//! later change resting on a held one's lines), measured by git rather than guessed. The batch's own commits are never built on
-//! (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry`;
-//! one that cannot be is dropped, its review voided), and a revert of an earlier ejection is made again by `git revert`. A merge of
-//! the chain (a taking of main, or the candidate's own merge of main) is not picked: what it brings `origin/main` holds. Nothing is
-//! reverted, on the candidate or on `staging`: the held changes stay on `staging` and `develop` with their done refs, and the taking
-//! of main after the push merges the landed copies onto them, so the next snapshot's batch forms with the held changes alone.
-//!
-//! The `held-out` line of the batch names the held changes, those built on them and the candidate's new tip; the batch's end says the
-//! changes it landed past, in place of the cut's line ([`said`]).
-//!
-//! THE PICKED COPIES ARE READ AS THEIR CHANGES (468 T170): the `held-out` line pairs each commit picked with its copy (`picked`), and
-//! [`origin_of`] follows a copy back through every hold-out of the batch to the commit it was picked from, so a red after a hold-out is
-//! bisected over the copies as over the changes they carry - each prefix landed by its hand-ins, the failing copy ejected as its change
-//! - where the copies' shas, which no hand-in names, ended the batch on a commit the tier read as one it cannot eject.
-//!
-//! AN EJECTION WHOSE REVERT ON STAGING CANNOT BE MADE (468 T175, `red::eject_twice`; lane-170's r224 ended the batch with nothing
-//! landed): its integrate repair filed, the change is held out the same way - a placed red's or a land refusal's alike - and the rest
-//! runs again; so is one reverted on `staging` whose revert on the candidate cannot be made (468 T176), with the changes reverted
-//! with it. A copy an earlier hold-out picked is held, and named built on, as the change it was picked from ([`origin_of`]).
+// A HOLD THAT HOLDS ITS CHANGES OUT (feature 468 T164, T176; the GM 2026-12-05: a lane batch lands every change its stop does not
+// touch): a first-pass hold (`attribute::Refusal::Held`: a task's, a filing's or an ordering wait, alike since T176) does not cut the
+// batch at its first held change - which held back every change after it in develop's chain - but forms it again WITHOUT the held
+// changes and those built on them, and the rest run in the same batch.
+//
+// The candidate is made again on `origin/main`: each first-parent commit of the batch's ref past main picked onto it in chain order
+// (`land`'s `pick_copy`, which keeps the author's time and subject the carried rule reads, so `builder_done::held_by` reads each
+// landed change as main holding it, and the landing's own carry finds it held), but the held changes. A change whose pick stops
+// without them is BUILT ON THEM: its pick aborted, it is held out with them - the algorithmically easier reading of "built on" (a
+// later change resting on a held one's lines), measured by git rather than guessed. The batch's own commits are never built on
+// (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry`;
+// one that cannot be is dropped, its review voided), and a revert of an earlier ejection is made again by `git revert`. A merge of
+// the chain (a taking of main, or the candidate's own merge of main) is not picked: what it brings `origin/main` holds. Nothing is
+// reverted, on the candidate or on `staging`: the held changes stay on `staging` and `develop` with their done refs, and the taking
+// of main after the push merges the landed copies onto them, so the next snapshot's batch forms with the held changes alone.
+//
+// The `held-out` line of the batch names the held changes, those built on them and the candidate's new tip; the batch's end says the
+// changes it landed past, in place of the cut's line ([`said`]).
+//
+// THE PICKED COPIES ARE READ AS THEIR CHANGES (468 T170): the `held-out` line pairs each commit picked with its copy (`picked`), and
+// [`origin_of`] follows a copy back through every hold-out of the batch to the commit it was picked from, so a red after a hold-out is
+// bisected over the copies as over the changes they carry - each prefix landed by its hand-ins, the failing copy ejected as its change
+// - where the copies' shas, which no hand-in names, ended the batch on a commit the tier read as one it cannot eject.
+//
+// AN EJECTION WHOSE REVERT ON STAGING CANNOT BE MADE (468 T175, `red::eject_twice`; lane-170's r224 ended the batch with nothing
+// landed): its integrate repair filed, the change is held out the same way - a placed red's or a land refusal's alike - and the rest
+// runs again; so is one reverted on `staging` whose revert on the candidate cannot be made (468 T176), with the changes reverted
+// with it. A copy an earlier hold-out picked is held, and named built on, as the change it was picked from ([`origin_of`]).
 
 use std::path::Path;
 
@@ -36,25 +36,25 @@ use l7r_gate_land::land::branches::short;
 use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
 
-/// The lane log's event of a hold-out.
+// The lane log's event of a hold-out.
 pub const HELD_OUT: &str = "held-out";
 
-/// What a hold-out came to: the commits built on the held ones (each whose pick stopped), in chain order, and whether the batch's
-/// fix-up could not be taken again even hunk by hunk (dropped: the run records it and voids its review, as a cut's was, 464 T21).
+// What a hold-out came to: the commits built on the held ones (each whose pick stopped), in chain order, and whether the batch's
+// fix-up could not be taken again even hunk by hunk (dropped: the run records it and voids its review, as a cut's was, 464 T21).
 #[derive(Debug, Default)]
 pub(in crate::runner::run) struct HeldOut {
     pub built_on: Vec<String>,
     pub dropped: bool,
 }
 
-/// The candidate of batch `id` in `tree` made again on `origin/main` without the `held` commits and those built on them, its ref moved
-/// there and the `held-out` line written ([`HeldOut`]). The batch's own commits are never read as built on (468 T176): its fix-up `fix`
-/// (or a copy of it) whose pick stops is taken hunk by hunk (`red::hunks::carry`), and a revert of an earlier ejection whose pick stops
-/// is made again by `git revert` of its change ([`reverted_by`]).
-///
-/// # Errors
-///
-/// A revert of the batch's that cannot be made again (the ejected code would return), or a line that could not be written.
+// The candidate of batch `id` in `tree` made again on `origin/main` without the `held` commits and those built on them, its ref moved
+// there and the `held-out` line written ([`HeldOut`]). The batch's own commits are never read as built on (468 T176): its fix-up `fix`
+// (or a copy of it) whose pick stops is taken hunk by hunk (`red::hunks::carry`), and a revert of an earlier ejection whose pick stops
+// is made again by `git revert` of its change ([`reverted_by`]).
+//
+// # Errors
+//
+// A revert of the batch's that cannot be made again (the ejected code would return), or a line that could not be written.
 pub(in crate::runner::run) fn hold_out(
     l: &Lane,
     id: &str,
@@ -125,15 +125,15 @@ pub(in crate::runner::run) fn hold_out(
     Ok(out)
 }
 
-/// Whether commits `a` and `b` are one commit or a pick of it: the same author, author time and subject (`git cherry-pick` and the
-/// hunk carry's `commit -C` keep them).
+// Whether commits `a` and `b` are one commit or a pick of it: the same author, author time and subject (`git cherry-pick` and the
+// hunk carry's `commit -C` keep them).
 fn same(tree: &Path, a: &str, b: &str) -> bool {
     let of = |c: &str| git(tree, &["show", "-s", "--format=%an%x00%ae%x00%at%x00%s", c]).1;
     a == b || of(a) == of(b)
 }
 
-/// The change batch `id`'s commit `c` (or a pick of it) reverted on the candidate: the `reverted` of the batch's `revert` line among
-/// `lines` whose `commits` (else `to`) name it.
+// The change batch `id`'s commit `c` (or a pick of it) reverted on the candidate: the `reverted` of the batch's `revert` line among
+// `lines` whose `commits` (else `to`) name it.
 fn reverted_by(lines: &[Value], id: &str, tree: &Path, c: &str) -> Option<String> {
     let name = ref_of(id);
     lines
@@ -149,8 +149,8 @@ fn reverted_by(lines: &[Value], id: &str, tree: &Path, c: &str) -> Option<String
         .map(str::to_owned)
 }
 
-/// The commit batch `id`'s copy `sha` was picked from by its hold-outs (`lines`, the lane's log), followed back through each, newest
-/// first; `sha` itself where no hold-out picked it.
+// The commit batch `id`'s copy `sha` was picked from by its hold-outs (`lines`, the lane's log), followed back through each, newest
+// first; `sha` itself where no hold-out picked it.
 pub(in crate::runner::run) fn origin_of(lines: &[Value], id: &str, sha: &str) -> String {
     lines
         .iter()
@@ -165,8 +165,8 @@ pub(in crate::runner::run) fn origin_of(lines: &[Value], id: &str, sha: &str) ->
         })
 }
 
-/// Every change batch `id`'s hold-outs took off its candidate (each `held-out` line's `held` and `built_on` among `lines`, read
-/// through [`origin_of`]), in the log's order.
+// Every change batch `id`'s hold-outs took off its candidate (each `held-out` line's `held` and `built_on` among `lines`, read
+// through [`origin_of`]), in the log's order.
 pub(crate) fn held_all(lines: &[Value], id: &str) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
     for x in lines
@@ -187,14 +187,14 @@ pub(crate) fn held_all(lines: &[Value], id: &str) -> Vec<String> {
     all
 }
 
-/// THE HOLD KEPT ON A CANDIDATE FORMED AGAIN AT THE SNAPSHOT (review f245): a rebuild from `d` - an ejection's
-/// (`red::candidate::onto_candidate`) or a fix-up's own red's (`red::reform`) - brings back every change the batch held out, so each
-/// is held out again ([`hold_out`] over [`held_all`]); else they and those built on them landed past their hold. Whether the fix-up
-/// `fix` could not be taken again; nothing done where the batch held nothing out.
-///
-/// # Errors
-///
-/// As [`hold_out`].
+// THE HOLD KEPT ON A CANDIDATE FORMED AGAIN AT THE SNAPSHOT (review f245): a rebuild from `d` - an ejection's
+// (`red::candidate::onto_candidate`) or a fix-up's own red's (`red::reform`) - brings back every change the batch held out, so each
+// is held out again ([`hold_out`] over [`held_all`]); else they and those built on them landed past their hold. Whether the fix-up
+// `fix` could not be taken again; nothing done where the batch held nothing out.
+//
+// # Errors
+//
+// As [`hold_out`].
 pub(in crate::runner::run) fn hold_again(
     l: &Lane,
     id: &str,
@@ -208,7 +208,7 @@ pub(in crate::runner::run) fn hold_again(
     hold_out(l, id, tree, &held, fix).map(|made| made.dropped)
 }
 
-/// The batch's line where a hold-out let it land past `held` (its rows and commands, and the attempt file that refused them).
+// The batch's line where a hold-out let it land past `held` (its rows and commands, and the attempt file that refused them).
 pub(in crate::runner::run) fn said(
     id: &str,
     held: &[HandIn],

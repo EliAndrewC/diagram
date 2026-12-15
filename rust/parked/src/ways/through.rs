@@ -1,28 +1,28 @@
-//! The connector as drawn (feature 444 T30): the swept track bent round the field and threaded through the steadings; where
-//! either cannot make it clean, the flood fill's dry exit from the same gateway - never the track still across the field or a
-//! farmstead (`ways/track.py` `connector_through`, `ways/clearance.py` `route_around`, `ways/thread.py` `_thread_the_fabric`
-//! and its fallbacks, `ways/geom.py` `push_clear_of_fabric`).
-//!
-//! Research:
-//!     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square, squared where it is laid (`square_run`, feature 417 T49)
-//!     connector round the field and the steadings - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: bent and threaded, else the dry exit
-//!     never stopping in open country - research/questions/0081-village-lanes.drawing.html: the track out never stops in open country, so a threaded run that no longer reaches its far end, past the frame, takes the dry exit (405 T124)
-//!     gives up a wood seat as last resort - GUESS: searched, the record silent (feature 417 T29 pass D, 2026-10-25); the seats the way out crosses are released; the accounts read have a farm's own way in through a gap in its grove, and none covers a through-way taking a household's wood seat
-//!     connector's berth off the field - research/questions/0081-village-lanes.drawing.html, research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a lane may touch a plot's boundary and the field path runs onto the outer bund - the track is held 17 ft off the field, a departure the code keeps until feature 417 T32; bent round the field at `SPUR_SETBACK`, 17 ft off its envelope
-//!     track round the steadings - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: routed round, else clipped, else none
-//!     gap off a grove band - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the grove fallback's route and clip keep `CONNECTOR_BAND_GAP_FT` (0036's working room past the connector's half-width, 12.5 ft) off the trees
-//!     detour swing - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass D, 2026-10-25); the midpoint swung 40, 80, 140 then 220 px out from the cluster
-//!     never across a grove - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: routed round the bands, else only the part clear of them kept
-//!     the track's route walled - research/questions/0081-village-lanes.drawing.html: never across row crops or the flooded paddy, and off wet ground (the field, crop, toe band and wet ground walled - a defense belt's reeds too, since no map draws a causeway: 405 T09)
-//!     the track kept off drawn water - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses water only at a crossing
-//!     an end walked clear along its own leg - GUESS: an end standing within the gap of the fabric is pushed out along the run's own first or last leg, so the track still leaves from where it was aimed
-//!     the grove fallback's two routes in order - GUESS: each with the toe band and the wet ground walled, round the grown bands and the crop, then the bands alone; the first that crosses no band, nothing held, no steading at a footpath's gap and no more water than the run it replaces is taken
-//!     no more crossings than the run it replaces - GUESS: a grove fallback route is taken only where it crosses no more water than the run it replaces; 0035 does not say how many crossings a way may make
-//!     the ends drawn in - GUESS: 3 ft at each end, so a fallback whose end stands on the bund or at the field's edge is not read as crossing it; a crossing nearer an end than that goes untested
-//!     a track's end out of the grove bands - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: a lane keeps a footpath's clearance and working room off the trees - the track's end is set only 8 ft clear of a band, a departure the code keeps until feature 417 T32; set 8 ft (`FOOTPATH_FABRIC_GAP` + 1) clear of a grove band
-//!     which side it leaves by - GUESS: no source could speak to it, an algorithm's order, breadth or tolerance of ours (feature 417 T29 pass E, 2026-10-25); walked toward the run's other end, or pushed out the nearest edge, whichever lands nearer it
-//!     track gateway off the fabric - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing built on a lane, walked out until clear
-//!     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N4, 2026-10-25) - 24 (step count walking out until clear); 6 (step length of that walk)
+// The connector as drawn (feature 444 T30): the swept track bent round the field and threaded through the steadings; where
+// either cannot make it clean, the flood fill's dry exit from the same gateway - never the track still across the field or a
+// farmstead (`ways/track.py` `connector_through`, `ways/clearance.py` `route_around`, `ways/thread.py` `_thread_the_fabric`
+// and its fallbacks, `ways/geom.py` `push_clear_of_fabric`).
+//
+// Research:
+//     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square, squared where it is laid (`square_run`, feature 417 T49)
+//     connector round the field and the steadings - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: bent and threaded, else the dry exit
+//     never stopping in open country - research/questions/0081-village-lanes.drawing.html: the track out never stops in open country, so a threaded run that no longer reaches its far end, past the frame, takes the dry exit (405 T124)
+//     gives up a wood seat as last resort - GUESS: searched, the record silent (feature 417 T29 pass D, 2026-10-25); the seats the way out crosses are released; the accounts read have a farm's own way in through a gap in its grove, and none covers a through-way taking a household's wood seat
+//     connector's berth off the field - research/questions/0081-village-lanes.drawing.html, research/questions/0014-bunds-between-the-paddies-aze.drawing.html: a lane may touch a plot's boundary and the field path runs onto the outer bund - the track is held 17 ft off the field, a departure the code keeps until feature 417 T32; bent round the field at `SPUR_SETBACK`, 17 ft off its envelope
+//     track round the steadings - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: routed round, else clipped, else none
+//     gap off a grove band - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the grove fallback's route and clip keep `CONNECTOR_BAND_GAP_FT` (0036's working room past the connector's half-width, 12.5 ft) off the trees
+//     detour swing - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass D, 2026-10-25); the midpoint swung 40, 80, 140 then 220 px out from the cluster
+//     never across a grove - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: routed round the bands, else only the part clear of them kept
+//     the track's route walled - research/questions/0081-village-lanes.drawing.html: never across row crops or the flooded paddy, and off wet ground (the field, crop, toe band and wet ground walled - a defense belt's reeds too, since no map draws a causeway: 405 T09)
+//     the track kept off drawn water - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: a way crosses water only at a crossing
+//     an end walked clear along its own leg - GUESS: an end standing within the gap of the fabric is pushed out along the run's own first or last leg, so the track still leaves from where it was aimed
+//     the grove fallback's two routes in order - GUESS: each with the toe band and the wet ground walled, round the grown bands and the crop, then the bands alone; the first that crosses no band, nothing held, no steading at a footpath's gap and no more water than the run it replaces is taken
+//     no more crossings than the run it replaces - GUESS: a grove fallback route is taken only where it crosses no more water than the run it replaces; 0035 does not say how many crossings a way may make
+//     the ends drawn in - GUESS: 3 ft at each end, so a fallback whose end stands on the bund or at the field's edge is not read as crossing it; a crossing nearer an end than that goes untested
+//     a track's end out of the grove bands - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: a lane keeps a footpath's clearance and working room off the trees - the track's end is set only 8 ft clear of a band, a departure the code keeps until feature 417 T32; set 8 ft (`FOOTPATH_FABRIC_GAP` + 1) clear of a grove band
+//     which side it leaves by - GUESS: no source could speak to it, an algorithm's order, breadth or tolerance of ours (feature 417 T29 pass E, 2026-10-25); walked toward the run's other end, or pushed out the nearest edge, whichever lands nearer it
+//     track gateway off the fabric - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing built on a lane, walked out until clear
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N4, 2026-10-25) - 24 (step count walking out until clear); 6 (step length of that walk)
 #![expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -40,30 +40,30 @@ use crate::field::fan::Pt;
 use crate::field::geom::dist;
 use crate::law::rules::connector_keeps_the_law;
 
-/// How far outside the field's outline the track is bent round it (ft).
-///
-/// Research:
-///     connector's berth off the field - research/questions/0081-village-lanes.drawing.html, research/questions/0014-bunds-between-the-paddies-aze.drawing.html: 17 ft off its envelope, a departure the code keeps until feature 417 T32
+// How far outside the field's outline the track is bent round it (ft).
+//
+// Research:
+//     connector's berth off the field - research/questions/0081-village-lanes.drawing.html, research/questions/0014-bunds-between-the-paddies-aze.drawing.html: 17 ft off its envelope, a departure the code keeps until feature 417 T32
 pub const SPUR_SETBACK_FT: f64 = 17.0;
 
-/// A footpath's gap off the fabric (ft).
-///
-/// Research:
-///     a footpath's clearance - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 7 ft, 0246's fence to a lane's middle (feature 385 T96)
+// A footpath's gap off the fabric (ft).
+//
+// Research:
+//     a footpath's clearance - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 7 ft, 0246's fence to a lane's middle (feature 385 T96)
 pub const FOOTPATH_GAP_FT: f64 = 7.0;
 
-/// The detour's swings of the midpoint out from the cluster (ft).
-///
-/// Research:
-///     detour swing - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass D, 2026-10-25); 40, 80, 140 then 220
+// The detour's swings of the midpoint out from the cluster (ft).
+//
+// Research:
+//     detour swing - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass D, 2026-10-25); 40, 80, 140 then 220
 pub const SWINGS: [f64; 4] = [40.0, 80.0, 140.0, 220.0];
 
-/// A drawn way bent out of the ring by walking its outline round the obstruction: where a leg enters at one edge and leaves at
-/// another, the outline's vertices between them (the shorter way round) spliced in, each stepped `margin` clear; until no leg
-/// crosses, the rounds bounded by the ring's vertex count; None where a leg still crosses after them.
-///
-/// Research:
-///     a track goes round the field - research/questions/0081-village-lanes.drawing.html: never across the crop, the shorter way round its outline
+// A drawn way bent out of the ring by walking its outline round the obstruction: where a leg enters at one edge and leaves at
+// another, the outline's vertices between them (the shorter way round) spliced in, each stepped `margin` clear; until no leg
+// crosses, the rounds bounded by the ring's vertex count; None where a leg still crosses after them.
+//
+// Research:
+//     a track goes round the field - research/questions/0081-village-lanes.drawing.html: never across the crop, the shorter way round its outline
 #[must_use]
 pub fn route_around(ring: &[Pt], path: &[Pt], margin: f64, tests: &mut Counts) -> Option<Vec<Pt>> {
     let n = ring.len();
@@ -117,8 +117,8 @@ pub fn route_around(ring: &[Pt], path: &[Pt], margin: f64, tests: &mut Counts) -
     (!crosses).then_some(out)
 }
 
-/// Walk out from `base` along `unit`, starting `edge` out, until the point clears every steading by `gap`; 24 steps of 6 ft,
-/// then the point one step past the last tried.
+// Walk out from `base` along `unit`, starting `edge` out, until the point clears every steading by `gap`; 24 steps of 6 ft,
+// then the point one step past the last tried.
 #[must_use]
 pub fn push_clear_of_fabric(
     base: Pt,
@@ -145,8 +145,8 @@ pub fn push_clear_of_fabric(
     (base.0 + unit.0 * edge, base.1 + unit.1 * edge)
 }
 
-/// `p` set outside the grove bands it stands in: walked toward `toward` until clear by a footpath's gap and a foot, or pushed out
-/// past the nearest edge, whichever lands nearer `toward`; a point already outside comes back untouched.
+// `p` set outside the grove bands it stands in: walked toward `toward` until clear by a footpath's gap and a foot, or pushed out
+// past the nearest edge, whichever lands nearer `toward`; a point already outside comes back untouched.
 #[must_use]
 pub fn out_of_bands(p: Pt, bands: &[Vec<Pt>], toward: Pt) -> Pt {
     if !bands.iter().any(|b| in_poly(p, b)) {
@@ -182,7 +182,7 @@ pub fn out_of_bands(p: Pt, bands: &[Vec<Pt>], toward: Pt) -> Pt {
     }
 }
 
-/// How many times the polyline crosses the water segments.
+// How many times the polyline crosses the water segments.
 #[must_use]
 pub fn water_crossings(pts: &[Pt], lines: &[(Pt, Pt)]) -> usize {
     pts.windows(2)
@@ -195,7 +195,7 @@ pub fn water_crossings(pts: &[Pt], lines: &[(Pt, Pt)]) -> usize {
         .sum()
 }
 
-/// `run` with each end drawn in 3 ft along its own leg; a leg shorter than twice that kept whole.
+// `run` with each end drawn in 3 ft along its own leg; a leg shorter than twice that kept whole.
 #[must_use]
 pub fn inner(run: &[Pt]) -> Vec<Pt> {
     let d = 3.0;
@@ -227,28 +227,28 @@ fn boxed(polys: &[Vec<Pt>]) -> Vec<(Vec<Pt>, Box4)> {
         .collect()
 }
 
-/// What the thread reads: the steadings (each marked where it is a grove band), the field and its crop, paddy and wet ground,
-/// the water lines and the houses.
+// What the thread reads: the steadings (each marked where it is a grove band), the field and its crop, paddy and wet ground,
+// the water lines and the houses.
 pub struct Fabric<'a> {
-    /// The homestead polygons, each marked where it is a grove band.
+    // The homestead polygons, each marked where it is a grove band.
     pub steadings: &'a [(Vec<Pt>, bool)],
-    /// The field's envelope.
+    // The field's envelope.
     pub envelope: &'a [Pt],
-    /// The crop polygons.
+    // The crop polygons.
     pub crops: &'a [Vec<Pt>],
-    /// The toe band and the marsh ground.
+    // The toe band and the marsh ground.
     pub wet: &'a [Vec<Pt>],
-    /// Each field's outline.
+    // Each field's outline.
     pub paddy: &'a [Vec<Pt>],
-    /// The planned watercourses and the drawn channels.
+    // The planned watercourses and the drawn channels.
     pub lines: &'a [(Pt, Pt)],
-    /// The houses' centers.
+    // The houses' centers.
     pub houses: &'a [Pt],
-    /// The brook's toll, if one is recorded.
+    // The brook's toll, if one is recorded.
     pub crossing: Option<&'a Crossing>,
 }
 
-/// The unrouted piece may be drawn: it crosses nothing held and none of the water, each tested with its ends drawn in.
+// The unrouted piece may be drawn: it crosses nothing held and none of the water, each tested with its ends drawn in.
 fn unrouted_clear(
     run: &[Pt],
     held: &[(Vec<Pt>, Box4)],
@@ -259,8 +259,8 @@ fn unrouted_clear(
     !crosses_any(&i, held, 0.0, tests) && water_crossings(&i, lines) == 0
 }
 
-/// The track routed round the steadings standing, and clipped where it may not run: routed, else swung out from the cluster,
-/// else - across a grove band - routed round the bands, else the part clear of them; nothing where none is clean.
+// The track routed round the steadings standing, and clipped where it may not run: routed, else swung out from the cluster,
+// else - across a grove band - routed round the bands, else the part clear of them; nothing where none is clean.
 #[must_use]
 pub fn thread_the_fabric(f: &Fabric, run: &[Pt], tests: &mut Counts) -> Vec<Pt> {
     let gap = FABRIC_GAP_FT;
@@ -341,16 +341,16 @@ pub fn thread_the_fabric(f: &Fabric, run: &[Pt], tests: &mut Counts) -> Vec<Pt> 
     band_fallback(f, &run, &kept, &clean, tests)
 }
 
-/// What a fallback is held to: the steadings at the track's gap, the ground held, and whether the far clip is tested without
-/// the water (the kept run was routed, and crossed only at the crossing places).
+// What a fallback is held to: the steadings at the track's gap, the ground held, and whether the far clip is tested without
+// the water (the kept run was routed, and crossed only at the crossing places).
 struct Clean<'a> {
     fabric: &'a [(Vec<Pt>, Box4)],
     held: &'a [(Vec<Pt>, Box4)],
     plain_far: bool,
 }
 
-/// Across a grove band: the ends walked out of the bands, routed round the grown bands and the crop, then the bands alone, the
-/// first that is clean taken; else the part of the kept run clear of them; else nothing.
+// Across a grove band: the ends walked out of the bands, routed round the grown bands and the crop, then the bands alone, the
+// first that is clean taken; else the part of the kept run clear of them; else nothing.
 fn band_fallback(
     f: &Fabric,
     run: &[Pt],
@@ -416,8 +416,8 @@ fn band_fallback(
     Vec::new()
 }
 
-/// The swing: the run's midpoint pushed out from the cluster's center, 40, 80, 140 then 220 ft, the first detour clear of the
-/// fabric, over nothing held and no water.
+// The swing: the run's midpoint pushed out from the cluster's center, 40, 80, 140 then 220 ft, the first detour clear of the
+// fabric, over nothing held and no water.
 fn swing(
     f: &Fabric,
     run: &[Pt],
@@ -447,24 +447,24 @@ fn swing(
     })
 }
 
-/// What the connector's law and its dry exit read beside the fabric: the buildings' boxes, the extents the matrix forbids a way
-/// on, the reserved wood seats' walls, the brooks and the waters it is squared against.
+// What the connector's law and its dry exit read beside the fabric: the buildings' boxes, the extents the matrix forbids a way
+// on, the reserved wood seats' walls, the brooks and the waters it is squared against.
 pub struct Law<'a> {
-    /// The buildings' boxes.
+    // The buildings' boxes.
     pub solid: &'a [Box4],
-    /// The extents the matrix forbids a way on, the wood seats aside, each with its box.
+    // The extents the matrix forbids a way on, the wood seats aside, each with its box.
     pub forbidding: &'a [(Vec<Pt>, Box4)],
-    /// The reserved wood seats' walls.
+    // The reserved wood seats' walls.
     pub seats: &'a [Vec<Pt>],
-    /// The brooks' courses.
+    // The brooks' courses.
     pub brooks: &'a [Vec<Pt>],
-    /// The waters a run is squared against: each course and its half-width with the leg's margin.
+    // The waters a run is squared against: each course and its half-width with the leg's margin.
     pub waters: &'a [(Vec<Pt>, f64)],
 }
 
-/// The connector as drawn: the swept track bent round the field and threaded through the steadings, squared and judged; where
-/// it is not lawful, the dry exit walled by what the matrix forbids and the wood seats, and only then over a seat, which it takes.
-/// The run rounded to the record's 0.1 ft and whether it gave up a seat; None where no dry exit leaves the frame.
+// The connector as drawn: the swept track bent round the field and threaded through the steadings, squared and judged; where
+// it is not lawful, the dry exit walled by what the matrix forbids and the wood seats, and only then over a seat, which it takes.
+// The run rounded to the record's 0.1 ft and whether it gave up a seat; None where no dry exit leaves the frame.
 #[must_use]
 pub fn connector_through(
     track: &[Pt],
@@ -477,7 +477,7 @@ pub fn connector_through(
     clean.or(fallback)
 }
 
-/// The fabric's grove bands, each with its box.
+// The fabric's grove bands, each with its box.
 fn band_boxes(fabric: &Fabric) -> Vec<(Vec<Pt>, Box4)> {
     boxed(
         &fabric
@@ -498,11 +498,11 @@ fn keeps_off(bands: &[(Vec<Pt>, Box4)], run: &[Pt], tests: &mut Counts) -> bool 
     )
 }
 
-/// A connector's ways from one gateway: the first held to the grove bands once squared, and the first that cuts one - so the caller
-/// asks the next gateway before it settles for the second, and asks no gateway twice.
+// A connector's ways from one gateway: the first held to the grove bands once squared, and the first that cuts one - so the caller
+// asks the next gateway before it settles for the second, and asks no gateway twice.
 pub type Ways = (Option<(Vec<Pt>, bool)>, Option<(Vec<Pt>, bool)>);
 
-/// `connector_through` as its two ways (`Ways`): (the way held to the grove bands, else None; the first way that cuts one, else None).
+// `connector_through` as its two ways (`Ways`): (the way held to the grove bands, else None; the first way that cuts one, else None).
 #[must_use]
 pub fn connector_ways(
     track: &[Pt],

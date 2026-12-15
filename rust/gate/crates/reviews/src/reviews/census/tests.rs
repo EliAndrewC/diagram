@@ -1,5 +1,5 @@
-//! The census over scratch clones: the table the Python printed for the same files (feature 449 T136's differential fixture), each
-//! raise the Python met, and the command line.
+// The census over scratch clones: the table the Python printed for the same files (feature 449 T136's differential fixture), each
+// raise the Python met, and the command line.
 
 use std::fmt::Write as _;
 
@@ -16,7 +16,7 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// What `review_census.py --root` printed for these two files (observed 2026-11-12, HEAD 51b46a226).
+// What `review_census.py --root` printed for these two files (observed 2026-11-12, HEAD 51b46a226).
 #[test]
 fn the_table_is_the_pythons_for_the_same_files() {
     let d = dir("census-table");
@@ -116,8 +116,8 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
     }
 }
 
-/// Python's `isdigit` and `\d` take any script's decimal digits, and `float()` reads them (the Python's output for these rows, observed
-/// 2026-11-12); a fraction is no digit.
+// Python's `isdigit` and `\d` take any script's decimal digits, and `float()` reads them (the Python's output for these rows, observed
+// 2026-11-12); a fraction is no digit.
 #[test]
 fn any_scripts_decimal_digits_are_read_as_python_reads_them() {
     let d = dir("census-digits");
@@ -167,7 +167,7 @@ fn a_bad_command_line_is_argparses_exit_two() {
     assert_eq!(super::super::cli(&args(&["census", "--bogus"])).code, 2);
 }
 
-/// 461 T166: a row repeated under another `acted on` cell (a pass written by two writers) counts its class and author-missed once.
+// 461 T166: a row repeated under another `acted on` cell (a pass written by two writers) counts its class and author-missed once.
 #[test]
 fn a_pass_written_twice_counts_its_finding_once() {
     let row = |acted: &str| {

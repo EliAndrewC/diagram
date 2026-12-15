@@ -1,8 +1,8 @@
-//! 468 T186, red first: on 2026-12-05 12:40Z `make builder-next` offered 468 T184 and 463 T163, filed onto `staging` by `make
-//! file-staged` and not yet on `develop`, and their trees were handed out at `develop`'s tip lacking their lines; at 13:2xZ it
-//! offered 463 T164, written by 463 T033's hand-in 0adcdaa3ff on `staging`, the same way. At `start-base` `develop` a task whose line
-//! `develop` lacks is passed over, its wait named (on `staging`, filed or by a hand-in), unless its tree starts at `staging`'s tip
-//! (468 T49: `[blocking]`, or naming what only `staging` holds), which holds its line.
+// 468 T186, red first: on 2026-12-05 12:40Z `make builder-next` offered 468 T184 and 463 T163, filed onto `staging` by `make
+// file-staged` and not yet on `develop`, and their trees were handed out at `develop`'s tip lacking their lines; at 13:2xZ it
+// offered 463 T164, written by 463 T033's hand-in 0adcdaa3ff on `staging`, the same way. At `start-base` `develop` a task whose line
+// `develop` lacks is passed over, its wait named (on `staging`, filed or by a hand-in), unless its tree starts at `staging`'s tip
+// (468 T49: `[blocking]`, or naming what only `staging` holds), which holds its line.
 
 use super::*;
 
@@ -21,8 +21,8 @@ fn git(clone: &Path, args: &[&str]) -> String {
 
 const TASKS: &str = "specs/461-landing-lane/tasks.md";
 
-/// The clone's specs committed and `develop` there, then `lines` appended to 461's tasks.md in a commit of `subject`, `staging`
-/// moved onto it; the tiers at `hand-in-base` `staged` and `start-base` `start`.
+// The clone's specs committed and `develop` there, then `lines` appended to 461's tasks.md in a commit of `subject`, `staging`
+// moved onto it; the tiers at `hand-in-base` `staged` and `start-base` `start`.
 fn tiers(clone: &Path, start: &str, filings: &[(&str, &str)]) {
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-q", "-m", "the record"]);
@@ -118,8 +118,8 @@ fn at_start_base_origin_or_with_no_develop_nothing_is_passed_over_for_its_line()
     assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
 }
 
-/// A lane repair is never held for its line: at `start-base` `develop` with a task line `develop` lacks beside it, the world's repair
-/// r1 is still offered, its entry the lane's own.
+// A lane repair is never held for its line: at `start-base` `develop` with a task line `develop` lacks beside it, the world's repair
+// r1 is still offered, its entry the lane's own.
 #[test]
 fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
     let (_dir, clone) = world("unpromoted-repair", &format!("461 all{WORDS}\n"));
@@ -139,7 +139,7 @@ fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
     assert!(why_of(&r, "461 T90").is_some());
 }
 
-/// A task on neither branch waits first for its filing or hand-in to reach `staging`.
+// A task on neither branch waits first for its filing or hand-in to reach `staging`.
 #[test]
 fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
     let (_dir, clone) = world("unpromoted-neither", "");
@@ -151,10 +151,10 @@ fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
     );
 }
 
-/// 477 T155, red first: on 2026-12-07 `make builder-next` offered 477 T154, naming `make file-pages` (477 T147's hand-in, then on
-/// `develop`), as `KIND=build-half` - a new mechanism, for the clone's Makefile lacking it - and the brief refused T152, naming `make
-/// lane-eject` on `staging` alone, the same way. At `start-base` `develop` a task whose line names a target `staging` holds and
-/// `develop` lacks is passed over with its wait, the hand-in's promotion; once `develop` holds it, it is offered as a fix.
+// 477 T155, red first: on 2026-12-07 `make builder-next` offered 477 T154, naming `make file-pages` (477 T147's hand-in, then on
+// `develop`), as `KIND=build-half` - a new mechanism, for the clone's Makefile lacking it - and the brief refused T152, naming `make
+// lane-eject` on `staging` alone, the same way. At `start-base` `develop` a task whose line names a target `staging` holds and
+// `develop` lacks is passed over with its wait, the hand-in's promotion; once `develop` holds it, it is offered as a fix.
 #[test]
 fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_fix() {
     let (_dir, clone) = world("unpromoted-target", &format!("461 all{WORDS}\n"));

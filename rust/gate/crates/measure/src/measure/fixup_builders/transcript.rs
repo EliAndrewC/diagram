@@ -1,5 +1,5 @@
-//! A fix-up builder's make runs from its transcript, and each run's steps from its `Phase` lines (468 T264): the readers behind
-//! [`super::report`], the method in the parent's header.
+// A fix-up builder's make runs from its transcript, and each run's steps from its `Phase` lines (468 T264): the readers behind
+// [`super::report`], the method in the parent's header.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -7,20 +7,20 @@ use std::path::{Path, PathBuf};
 use l7r_shared::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
-/// The latest a headless launch's first transcript line comes after its dispatch line and is still read as its own, in seconds: the
-/// four of 2026-12-06 came 2.1 to 5.4 s after theirs.
+// The latest a headless launch's first transcript line comes after its dispatch line and is still read as its own, in seconds: the
+// four of 2026-12-06 came 2.1 to 5.4 s after theirs.
 const LAUNCH_S: f64 = 300.0;
 
-/// The step of a crate's verdict line, `lint --fix`'s (468 T269, `rustc/lint/fix.rs`'s `STEP`).
+// The step of a crate's verdict line, `lint --fix`'s (468 T269, `rustc/lint/fix.rs`'s `STEP`).
 const VERDICT: &str = "lint-fix";
 
-/// The steps that end a crate-checks run's `lint --fix`: its first build, test or cover line.
+// The steps that end a crate-checks run's `lint --fix`: its first build, test or cover line.
 const HEAVY: [&str; 4] = ["build", "test", "cover-build", "cover-run"];
 
-/// One make run: its span (no end where its background task's notification never came), its targets, its `CRATE=` set, how it ended,
-/// and whether it ended GREEN - a result no error, a notification `completed`, and nothing in its result saying it failed
-/// ([`says_failed`]; a `timeout 170 make ...; echo exit=$?` is no error to the harness: r274's run 1, cut at exit 124) - and the crates its result's
-/// text names clean (`lint --fix on <dir>: ... lints clean`, `rustc/lint/fix.rs`'s line, where the builder showed it).
+// One make run: its span (no end where its background task's notification never came), its targets, its `CRATE=` set, how it ended,
+// and whether it ended GREEN - a result no error, a notification `completed`, and nothing in its result saying it failed
+// ([`says_failed`]; a `timeout 170 make ...; echo exit=$?` is no error to the harness: r274's run 1, cut at exit 124) - and the crates its result's
+// text names clean (`lint --fix on <dir>: ... lints clean`, `rustc/lint/fix.rs`'s line, where the builder showed it).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
     pub start: f64,
@@ -33,11 +33,11 @@ pub struct Run {
     pub named_clean: Vec<String>,
 }
 
-/// What make prints on stderr when a target fails or is cut, and what a check prints of a crate it failed.
+// What make prints on stderr when a target fails or is cut, and what a check prints of a crate it failed.
 const MAKE_FAILED: [&str; 2] = ["make: *** ", " FAILED on "];
 
-/// Whether a result's `text` says its make failed: make's own line, a check's red line, or the exit a builder echoed (`echo exit
-/// $?`, `echo exit=$?`) not 0 - r273's run 2 sent make's output to a file and echoed `exit 1`, no error to the harness.
+// Whether a result's `text` says its make failed: make's own line, a check's red line, or the exit a builder echoed (`echo exit
+// $?`, `echo exit=$?`) not 0 - r273's run 2 sent make's output to a file and echoed `exit 1`, no error to the harness.
 fn says_failed(text: &str) -> bool {
     MAKE_FAILED.iter().any(|m| text.contains(m))
         || text.lines().any(|l| {
@@ -49,7 +49,7 @@ fn says_failed(text: &str) -> bool {
         })
 }
 
-/// The crates `text` names lint-fixed clean, each line `... lint --fix on <dir>: ... lints clean`.
+// The crates `text` names lint-fixed clean, each line `... lint --fix on <dir>: ... lints clean`.
 #[must_use]
 pub fn named_clean(text: &str) -> Vec<String> {
     text.lines()
@@ -59,7 +59,7 @@ pub fn named_clean(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The JSON lines of `text`, others skipped.
+// The JSON lines of `text`, others skipped.
 #[must_use]
 pub fn lines(text: &str) -> Vec<Value> {
     text.lines()
@@ -67,19 +67,19 @@ pub fn lines(text: &str) -> Vec<Value> {
         .collect()
 }
 
-/// A record's `timestamp` as epoch seconds, None where it has none.
+// A record's `timestamp` as epoch seconds, None where it has none.
 pub(super) fn at(v: &Value) -> Option<f64> {
     v["timestamp"].as_str().map(epoch_iso).filter(|t| *t > 0.0)
 }
 
-/// The project directory Claude Code keeps a tree's transcripts in: each `/` and `.` of the tree's path a `-`.
+// The project directory Claude Code keeps a tree's transcripts in: each `/` and `.` of the tree's path a `-`.
 #[must_use]
 pub fn project_dir(projects: &Path, tree: &str) -> PathBuf {
     projects.join(tree.replace(['/', '.'], "-"))
 }
 
-/// The transcript of the builder dispatched into `tree` at `dispatched`: the `*.jsonl` of its project directory whose first stamp is
-/// the earliest within [dispatched, dispatched + `LAUNCH_S`].
+// The transcript of the builder dispatched into `tree` at `dispatched`: the `*.jsonl` of its project directory whose first stamp is
+// the earliest within [dispatched, dispatched + `LAUNCH_S`].
 #[must_use]
 pub fn find(projects: &Path, tree: &str, dispatched: f64) -> Option<PathBuf> {
     let dir = project_dir(projects, tree);
@@ -107,7 +107,7 @@ pub fn find(projects: &Path, tree: &str, dispatched: f64) -> Option<PathBuf> {
     best.map(|(_, p)| p)
 }
 
-/// A tool result's text: its content when a string, else its first text part's.
+// A tool result's text: its content when a string, else its first text part's.
 fn result_text(c: &Value) -> &str {
     c["content"].as_str().unwrap_or_else(|| {
         c["content"]
@@ -117,7 +117,7 @@ fn result_text(c: &Value) -> &str {
     })
 }
 
-/// The text between `<tag>` and `</tag>` in `text`.
+// The text between `<tag>` and `</tag>` in `text`.
 fn tag<'a>(text: &'a str, tag: &str) -> Option<&'a str> {
     let open = format!("<{tag}>");
     let from = text.find(&open)? + open.len();
@@ -125,7 +125,7 @@ fn tag<'a>(text: &'a str, tag: &str) -> Option<&'a str> {
     Some(&text[from..from + to])
 }
 
-/// The `CRATE=` set of a command, sorted (`CRATE="a b"`, `CRATE='a'` or `CRATE=a`).
+// The `CRATE=` set of a command, sorted (`CRATE="a b"`, `CRATE='a'` or `CRATE=a`).
 #[must_use]
 pub fn crates(cmd: &str) -> Vec<String> {
     let Some(i) = cmd.find("CRATE=") else {
@@ -140,8 +140,8 @@ pub fn crates(cmd: &str) -> Vec<String> {
     set.into_iter().collect()
 }
 
-/// What a tool call's result said: its stamp, whether an error, whether a hook blocked it, and whether it ran in the background -
-/// `Some(moved)`, `moved` where the harness moved it there at its timeout - or `None`, in the foreground.
+// What a tool call's result said: its stamp, whether an error, whether a hook blocked it, and whether it ran in the background -
+// `Some(moved)`, `moved` where the harness moved it there at its timeout - or `None`, in the foreground.
 pub(super) struct Said {
     at: f64,
     pub(super) error: bool,
@@ -151,7 +151,7 @@ pub(super) struct Said {
     clean: Vec<String>,
 }
 
-/// The results of a transcript's tool calls by tool-use id.
+// The results of a transcript's tool calls by tool-use id.
 pub(super) fn results(rows: &[Value]) -> BTreeMap<String, Said> {
     let mut out = BTreeMap::new();
     for r in rows.iter().filter(|r| r["type"] == "user") {
@@ -180,7 +180,7 @@ pub(super) fn results(rows: &[Value]) -> BTreeMap<String, Said> {
     out
 }
 
-/// Each background task's first notification by its tool-use id: its stamp and `<status>`.
+// Each background task's first notification by its tool-use id: its stamp and `<status>`.
 fn notices(rows: &[Value]) -> BTreeMap<String, (f64, String)> {
     let mut out = BTreeMap::new();
     for r in rows
@@ -196,7 +196,7 @@ fn notices(rows: &[Value]) -> BTreeMap<String, (f64, String)> {
     out
 }
 
-/// The make runs of a transcript in order, and the count of make calls a hook blocked (which ran nothing).
+// The make runs of a transcript in order, and the count of make calls a hook blocked (which ran nothing).
 #[must_use]
 pub fn runs(rows: &[Value]) -> (Vec<Run>, usize) {
     let said = results(rows);
@@ -254,7 +254,7 @@ pub fn runs(rows: &[Value]) -> (Vec<Run>, usize) {
     (out, blocked)
 }
 
-/// One `Phase` line: its step, span, first crate and make target.
+// One `Phase` line: its step, span, first crate and make target.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Phase {
     pub step: String,
@@ -262,11 +262,11 @@ pub struct Phase {
     pub t1: f64,
     pub krate: String,
     pub make: String,
-    /// A `lint-fix` line's crate verdict - `clean`, `red` or `kept` (468 T269, `rustc/lint/fix.rs`) - None on any other line.
+    // A `lint-fix` line's crate verdict - `clean`, `red` or `kept` (468 T269, `rustc/lint/fix.rs`) - None on any other line.
     pub verdict: Option<String>,
 }
 
-/// The `Phase` lines of each of `sids` in the `*.jsonl` files of `events` changed at or after `since`, each sorted by its start.
+// The `Phase` lines of each of `sids` in the `*.jsonl` files of `events` changed at or after `since`, each sorted by its start.
 #[must_use]
 pub fn phases(events: &Path, sids: &[String], since: f64) -> BTreeMap<String, Vec<Phase>> {
     let mut out: BTreeMap<String, Vec<Phase>> = BTreeMap::new();
@@ -312,7 +312,7 @@ pub fn phases(events: &Path, sids: &[String], since: f64) -> BTreeMap<String, Ve
     out
 }
 
-/// The length of the union of `spans`, in seconds.
+// The length of the union of `spans`, in seconds.
 #[must_use]
 pub fn union(mut spans: Vec<(f64, f64)>) -> f64 {
     spans.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -332,21 +332,21 @@ pub fn union(mut spans: Vec<(f64, f64)>) -> f64 {
     total + open.map_or(0.0, |(s, e)| e - s)
 }
 
-/// A run's steps in seconds: `lint --fix` whole and by crate, then wait, build, test, cover-build and cover-run (each the union of
-/// its lines' spans), those with no line left out.
+// A run's steps in seconds: `lint --fix` whole and by crate, then wait, build, test, cover-build and cover-run (each the union of
+// its lines' spans), those with no line left out.
 #[derive(Debug, Default, PartialEq)]
 pub struct Steps {
     pub lint: Option<(f64, Vec<Lint>)>,
     pub parts: Vec<(&'static str, f64)>,
 }
 
-/// One crate's `lint --fix` in a run (468 T266): its seconds, the span from its first `slot-small` line to the end of its last turn,
-/// and whether it ended CLEAN - its strict lint green: the run's first build began (`make crate-checks` stops at its first red step,
-/// so its whole lint step was green), the run itself ended green, or its result names the crate clean. A red lint-only run tells no
-/// other crate clean, as its output mostly does not reach the transcript (a builder sends it to a file); a `slot-small` line's code
-/// is no help, 2 there meaning a wait for a wide slot (451 T425), not a red. SINCE 468 T269 a crate's verdict line (`lint-fix`,
-/// `rustc/lint/fix.rs`) is read first: its span is the crate's, and its verdict says clean, red or KEPT - 468 T262's skip, a crate
-/// that ran no pass and so has no `slot-small` line - in place of the rules above.
+// One crate's `lint --fix` in a run (468 T266): its seconds, the span from its first `slot-small` line to the end of its last turn,
+// and whether it ended CLEAN - its strict lint green: the run's first build began (`make crate-checks` stops at its first red step,
+// so its whole lint step was green), the run itself ended green, or its result names the crate clean. A red lint-only run tells no
+// other crate clean, as its output mostly does not reach the transcript (a builder sends it to a file); a `slot-small` line's code
+// is no help, 2 there meaning a wait for a wide slot (451 T425), not a red. SINCE 468 T269 a crate's verdict line (`lint-fix`,
+// `rustc/lint/fix.rs`) is read first: its span is the crate's, and its verdict says clean, red or KEPT - 468 T262's skip, a crate
+// that ran no pass and so has no `slot-small` line - in place of the rules above.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lint {
     pub krate: String,
@@ -354,12 +354,12 @@ pub struct Lint {
     pub start: f64,
     pub end: f64,
     pub clean: bool,
-    /// Kept by 468 T262's skip: its strict lint stood green and no pass ran (its verdict line says `kept`, 468 T269).
+    // Kept by 468 T262's skip: its strict lint stood green and no pass ran (its verdict line says `kept`, 468 T269).
     pub kept: bool,
 }
 
-/// The steps of `run` from its builder's `Phase` lines: those of its own make targets starting inside its span (no end: the last such
-/// line's end), so a run beside it in the background lends it none.
+// The steps of `run` from its builder's `Phase` lines: those of its own make targets starting inside its span (no end: the last such
+// line's end), so a run beside it in the background lends it none.
 #[must_use]
 pub fn steps(run: &Run, all: &[Phase]) -> Steps {
     let (start, end) = (run.start, run.end);

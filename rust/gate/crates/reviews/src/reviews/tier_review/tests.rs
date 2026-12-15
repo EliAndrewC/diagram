@@ -1,5 +1,5 @@
-//! The tier review's findings log (feature 464 T06): the red-first case - a batch of three hand-ins, one finding of each of two
-//! classes - recorded, red until the fix-up answers it, and counted a class at a time; and the replies refused.
+// The tier review's findings log (feature 464 T06): the red-first case - a batch of three hand-ins, one finding of each of two
+// classes - recorded, red until the fix-up answers it, and counted a class at a time; and the replies refused.
 
 use l7r_gate_core::ci::fixtures::scratch;
 
@@ -175,9 +175,9 @@ fn a_log_that_cannot_be_written_is_said() {
         .starts_with("tier review: "));
 }
 
-/// THE FIX-UP CHECK (464 T28, the tier review's 5bd10f8d1c): a finding the check leaves OPEN stays red, a finding it files on the
-/// fix-up's own commit is red with it, a commit's check recorded is `checked`; and a VOIDED fix-up's `fixed` line answers nothing, so
-/// the findings it answered are red again (the review's 8fce3dbb2f).
+// THE FIX-UP CHECK (464 T28, the tier review's 5bd10f8d1c): a finding the check leaves OPEN stays red, a finding it files on the
+// fix-up's own commit is red with it, a commit's check recorded is `checked`; and a VOIDED fix-up's `fixed` line answers nothing, so
+// the findings it answered are red again (the review's 8fce3dbb2f).
 #[test]
 fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a_voided_fix_up_answers_nothing(
 ) {
@@ -247,8 +247,8 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
     assert_eq!(state(&read(common), "464-1"), State::Green);
 }
 
-/// A VOIDED FIX-UP CHECKED UNDER ITS SHORT NAME (464 T72; 464 T57's `DO=fixed COMMIT=<ten>`): the cut's `voided` line names the forty,
-/// and still its `fixed` line answers nothing (f1 red again) and the finding filed on it is moot - its code is out of the batch.
+// A VOIDED FIX-UP CHECKED UNDER ITS SHORT NAME (464 T72; 464 T57's `DO=fixed COMMIT=<ten>`): the cut's `voided` line names the forty,
+// and still its `fixed` line answers nothing (f1 red again) and the finding filed on it is moot - its code is out of the batch.
 #[test]
 fn a_fix_up_checked_under_its_short_name_and_voided_under_its_full_one_answers_nothing_and_its_own_findings_are_moot(
 ) {
@@ -278,9 +278,9 @@ fn a_fix_up_checked_under_its_short_name_and_voided_under_its_full_one_answers_n
     ));
 }
 
-/// A FIX-UP'S OWN FINDING THAT STOPS NOTHING (464 T64, the round arbiter's ask:lane-24-fixup): a `stops: no` finding on the fix-up's
-/// commit is carried - the `fixed` line names it, the batch is green and lands - while a `stops: yes` one beside it keeps it red;
-/// the check's text asks the field and says when it is yes; the batch's own review has no such field.
+// A FIX-UP'S OWN FINDING THAT STOPS NOTHING (464 T64, the round arbiter's ask:lane-24-fixup): a `stops: no` finding on the fix-up's
+// commit is carried - the `fixed` line names it, the batch is green and lands - while a `stops: yes` one beside it keeps it red;
+// the check's text asks the field and says when it is yes; the batch's own review has no such field.
 #[test]
 fn a_fix_up_check_whose_own_findings_all_stop_nothing_carries_them_and_the_batch_is_green() {
     let dir = scratch("tier-review-carried");
@@ -469,10 +469,10 @@ fn a_fix_ups_checked_fixed_line_is_its_commits_earlier_review() {
     assert_eq!(earlier(&log, "b1", "fx"), None);
 }
 
-/// A FIX-UP CHECK ALWAYS SAYS WHETHER IT STOPS THE BATCH (464 T124; lane-34's f56, a scope finding left `OPEN` with no `stops:`
-/// line, so the batch could only end): every `OPEN` line says `stops: yes|no` before its text, the reply carries ONE
-/// `STOPS: yes|no` line borne out by its lines, and either missing is a form error the recorder names. An open finding that
-/// stops nothing (a stale task line, a scope point) is CARRIED as a fix-up's own `stops: no` finding is: the batch is green.
+// A FIX-UP CHECK ALWAYS SAYS WHETHER IT STOPS THE BATCH (464 T124; lane-34's f56, a scope finding left `OPEN` with no `stops:`
+// line, so the batch could only end): every `OPEN` line says `stops: yes|no` before its text, the reply carries ONE
+// `STOPS: yes|no` line borne out by its lines, and either missing is a form error the recorder names. An open finding that
+// stops nothing (a stale task line, a scope point) is CARRIED as a fix-up's own `stops: no` finding is: the batch is green.
 #[test]
 fn a_fix_up_check_always_says_stops_and_an_open_finding_that_stops_nothing_is_carried() {
     let open = [
@@ -540,8 +540,8 @@ fn a_fix_up_check_always_says_stops_and_an_open_finding_that_stops_nothing_is_ca
     assert_eq!(state(&log, "464-1"), State::Green);
 }
 
-/// 464 T138 (batch lane-41, 2026-11-30): a finding on a change the batch ejected is answered by the ejection - the review stands
-/// green once every finding is so answered; another batch's ejection, or an unreviewed batch, changes nothing.
+// 464 T138 (batch lane-41, 2026-11-30): a finding on a change the batch ejected is answered by the ejection - the review stands
+// green once every finding is so answered; another batch's ejection, or an unreviewed batch, changes nothing.
 #[test]
 fn a_finding_on_a_change_the_batch_ejected_is_answered_by_the_ejection() {
     let dir = scratch("tier-review-ejected");
@@ -575,10 +575,10 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_by_the_ejection() {
     assert_eq!(state_less(&log, "464-1", &gone), State::Green);
 }
 
-/// 468 T85 (batch lane-110, 2026-12-02, the round arbiter's ask:lane-110-tier-state-2): a finding on a change the batch's LATEST
-/// snapshot line holds out of the candidate is answered as an ejected one's is - the runner's `spent()` already reads it holding
-/// nothing - so the plan gate's `tier-review-red` row, naming no change, is gone; an earlier snapshot's hold, or another batch's,
-/// answers nothing.
+// 468 T85 (batch lane-110, 2026-12-02, the round arbiter's ask:lane-110-tier-state-2): a finding on a change the batch's LATEST
+// snapshot line holds out of the candidate is answered as an ejected one's is - the runner's `spent()` already reads it holding
+// nothing - so the plan gate's `tier-review-red` row, naming no change, is gone; an earlier snapshot's hold, or another batch's,
+// answers nothing.
 #[test]
 fn a_finding_on_a_change_the_latest_snapshot_holds_out_is_answered_by_the_hold() {
     let dir = scratch("tier-review-held");
@@ -608,8 +608,8 @@ fn a_finding_on_a_change_the_latest_snapshot_holds_out_is_answered_by_the_hold()
     assert!(super::held_from(&lane, "464-1").is_empty());
 }
 
-/// 468 T85: `DO=fixed` on a fix-up a cut voided is refused - its `fixed` line would answer nothing (the module's doc), yet before
-/// this it printed 'answered: f159' (lane-110, 2026-12-02); no line is written.
+// 468 T85: `DO=fixed` on a fix-up a cut voided is refused - its `fixed` line would answer nothing (the module's doc), yet before
+// this it printed 'answered: f159' (lane-110, 2026-12-02); no line is written.
 #[test]
 fn a_fix_up_check_on_a_voided_commit_is_refused_and_writes_nothing() {
     let dir = scratch("tier-review-fixed-voided");
@@ -632,9 +632,9 @@ fn a_fix_up_check_on_a_voided_commit_is_refused_and_writes_nothing() {
     assert!(fixed(common, "u", "464-1", "ggg8880abc", reply).is_ok());
 }
 
-/// 468 T91 (the GM 2026-12-03: "Changing behavior in small ways seems okay if it's small for these kinds of things to me"): the
-/// fix-up check is told a small behavior fix a finding names is the fix-up's to make and the check's to judge, and that a finding
-/// the fix-up says one pass cannot fix is left open with that reason, which its filed task carries.
+// 468 T91 (the GM 2026-12-03: "Changing behavior in small ways seems okay if it's small for these kinds of things to me"): the
+// fix-up check is told a small behavior fix a finding names is the fix-up's to make and the check's to judge, and that a finding
+// the fix-up says one pass cannot fix is left open with that reason, which its filed task carries.
 #[test]
 fn the_fix_up_check_judges_a_small_behavior_fix_and_keeps_the_reason_one_pass_could_not() {
     let text = check_text("468-1", "fff999", &[], &[], "");
@@ -647,9 +647,9 @@ fn the_fix_up_check_judges_a_small_behavior_fix_and_keeps_the_reason_one_pass_co
     }
 }
 
-/// 468 T106 (lane-125's f180): a `deferred` line - a carried finding filed as a follow-up task, the task its answer - answers the
-/// finding though the fix-up that carried it is voided; the voided fix-up's code answers nothing, and a deferral of another batch
-/// none of this one's.
+// 468 T106 (lane-125's f180): a `deferred` line - a carried finding filed as a follow-up task, the task its answer - answers the
+// finding though the fix-up that carried it is voided; the voided fix-up's code answers nothing, and a deferral of another batch
+// none of this one's.
 #[test]
 fn a_deferred_finding_is_answered_by_its_task_through_a_void_of_its_fix_up() {
     let dir = scratch("tier-review-deferred");
@@ -666,9 +666,9 @@ fn a_deferred_finding_is_answered_by_its_task_through_a_void_of_its_fix_up() {
     assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
 }
 
-/// 468 T180 (lane-178's f245): the carrying record marks an `edge` finding on its own line, answered at once, so no poll reads it red
-/// while the lane files it; an `interface` one beside it stays red; an `uncarried` line, written once, makes the edge red again; and
-/// the plain record marks nothing.
+// 468 T180 (lane-178's f245): the carrying record marks an `edge` finding on its own line, answered at once, so no poll reads it red
+// while the lane files it; an `interface` one beside it stays red; an `uncarried` line, written once, makes the edge red again; and
+// the plain record marks nothing.
 #[test]
 fn a_carrying_record_answers_its_edge_finding_at_once_until_it_is_uncarried() {
     use super::{carrying, record_carrying};
@@ -695,9 +695,9 @@ fn a_carrying_record_answers_its_edge_finding_at_once_until_it_is_uncarried() {
     assert_eq!(state(&read(common), "464-2").units().len(), 2);
 }
 
-/// 468 T182 (T180's crash window): a carrying record KILLED between its finding and its filing - its lock dropped, no `deferred` line
-/// - leaves the edge finding red on the next read, never answered with no task; the next carrying record, of another batch, writes
-///   its `uncarried` line once; another record of the same batch waits for the lock, and is refused past the wait.
+// 468 T182 (T180's crash window): a carrying record KILLED between its finding and its filing - its lock dropped, no `deferred` line
+// - leaves the edge finding red on the next read, never answered with no task; the next carrying record, of another batch, writes
+//   its `uncarried` line once; another record of the same batch waits for the lock, and is refused past the wait.
 #[test]
 fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     use super::{carrying, record_carrying};
@@ -757,9 +757,9 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     drop((locked, hold));
 }
 
-/// 468 T183 (lane-184's f247): a record that re-records a batch whose earlier carrying record was killed holds that batch's lock, so
-/// the killed carry's open mark would read live; the new record writes its `uncarried` line in its own append, so the stranded
-/// finding reads red while the new record runs and after it, and the new record's own marks hold.
+// 468 T183 (lane-184's f247): a record that re-records a batch whose earlier carrying record was killed holds that batch's lock, so
+// the killed carry's open mark would read live; the new record writes its `uncarried` line in its own append, so the stranded
+// finding reads red while the new record runs and after it, and the new record's own marks hold.
 #[test]
 fn a_carrying_record_of_a_batch_whose_earlier_record_was_killed_leaves_that_finding_red() {
     use super::record_carrying;
@@ -782,8 +782,8 @@ fn a_carrying_record_of_a_batch_whose_earlier_record_was_killed_leaves_that_find
     assert_eq!(lines, 1);
 }
 
-/// 468 T182: a batch's lock that cannot be taken (its directory a file) refuses the carrying record, naming the path, and reads as
-/// no live record - the mark of an earlier line left off, its finding red.
+// 468 T182: a batch's lock that cannot be taken (its directory a file) refuses the carrying record, naming the path, and reads as
+// no live record - the mark of an earlier line left off, its finding red.
 #[test]
 fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_record() {
     use super::{carrying, record_carrying};
@@ -803,8 +803,8 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
     assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
 }
 
-/// Batch `batch`'s carrying lock waited for until free: a lock dropped reads held a moment longer, while a child another test's
-/// thread forked holds its file (as `land`'s `backup.rs` says of its own).
+// Batch `batch`'s carrying lock waited for until free: a lock dropped reads held a moment longer, while a child another test's
+// thread forked holds its file (as `land`'s `backup.rs` says of its own).
 fn freed(common: &std::path::Path, batch: &str) {
     let at = common
         .join(l7r_shared::lane_wake::DIR)
@@ -813,7 +813,7 @@ fn freed(common: &std::path::Path, batch: &str) {
     assert!(l7r_shared::tool::flock_within(&at, 10.0).unwrap().is_some());
 }
 
-/// 477 T140: lane-286's f363 ended `did not cite in:`, its four rows on the lines below, which the parse dropped.
+// 477 T140: lane-286's f363 ended `did not cite in:`, its four rows on the lines below, which the parse dropped.
 const LISTED: &str =
     "FINDING bbb222 | edge | dependent: no | occurred: yes | Same gap, on two rows, in:\n\
 - 06:5 cited in `gated.rs`;\n  - 06:7 cited in `file_scale.rs`.\n\

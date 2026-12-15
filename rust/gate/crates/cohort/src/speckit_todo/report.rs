@@ -1,12 +1,12 @@
-//! The report: the features by state, grouped by stage or by tag, and feature 444's row followed by the work budget's standing record
-//! (feature 443 FR-007, plan D8). Ported from `speckit-todo.py`'s `report` and `budget_under_444` (feature 449 T118); its rows of an
-//! open feature as a session clone held it (feature 375 amendment 1) removed by 476 T75, no session clone standing since 463 step 13.
+// The report: the features by state, grouped by stage or by tag, and feature 444's row followed by the work budget's standing record
+// (feature 443 FR-007, plan D8). Ported from `speckit-todo.py`'s `report` and `budget_under_444` (feature 449 T118); its rows of an
+// open feature as a session clone held it (feature 375 amendment 1) removed by 476 T75, no session clone standing since 463 step 13.
 
 use std::path::Path;
 
 use l7r_shared::speckit::{features, vocabulary, Feature, STAGES, STATES};
 
-/// One feature's line: name, title, its ticks while open, its tags and `extra`.
+// One feature's line: name, title, its ticks while open, its tags and `extra`.
 fn line(f: &Feature, extra: &str) -> String {
     let mut parts = vec![f.name.clone(), f.title.clone()];
     if f.total > 0 && f.state != "closed" {
@@ -24,8 +24,8 @@ fn line(f: &Feature, extra: &str) -> String {
     format!("  {}", parts.join("  "))
 }
 
-/// An open row's why: an in-progress feature's alone - what its close check owes, where its only open box is the GM review (477 T07);
-/// the other open states' rows say none, as before.
+// An open row's why: an in-progress feature's alone - what its close check owes, where its only open box is the GM review (477 T07);
+// the other open states' rows say none, as before.
 fn open_why(f: &Feature) -> &str {
     if f.state == "in progress" {
         &f.why
@@ -75,10 +75,10 @@ fn by_affects(group: &[&Feature], tags: &[String], out: &mut Vec<String>) {
     }
 }
 
-/// The features by state, grouped by stage or by tag; `only` keeps the features carrying any of those tags.
-///
-/// # Errors
-/// A file the Python raised on.
+// The features by state, grouped by stage or by tag; `only` keeps the features carrying any of those tags.
+//
+// # Errors
+// A file the Python raised on.
 pub fn report(
     root: &Path,
     show_closed: bool,
@@ -132,7 +132,7 @@ pub fn report(
     Ok(out.join("\n") + "\n")
 }
 
-/// Feature 444's row followed, in place, by the work budget's standing record (feature 443 FR-007, plan D8).
+// Feature 444's row followed, in place, by the work budget's standing record (feature 443 FR-007, plan D8).
 fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     let Some(at) = out.iter().position(|l| {
         l.trim_start_matches(l7r_shared::py_text::is_space)

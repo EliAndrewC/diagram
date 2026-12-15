@@ -1,7 +1,7 @@
-//! A plan both trees rolled over from one base into parts of different names (477 T465): the sections both moved stood in two
-//! parts once the opening's lists were merged as sets (477 T427), so a task read twice - 477 T453's stub at the end of
-//! `plan/50-t450-to-t453.md` (the clone's roll, 1a034f1684) and the start of `plan/51-t453-to-t442.md` (staging's, ce5dbdd847),
-//! both listed by the filing's merge f1580214d7 on 2026-12-13. The resolution keeps one copy, the first in the plan's reading order.
+// A plan both trees rolled over from one base into parts of different names (477 T465): the sections both moved stood in two
+// parts once the opening's lists were merged as sets (477 T427), so a task read twice - 477 T453's stub at the end of
+// `plan/50-t450-to-t453.md` (the clone's roll, 1a034f1684) and the start of `plan/51-t453-to-t442.md` (staging's, ce5dbdd847),
+// both listed by the filing's merge f1580214d7 on 2026-12-13. The resolution keeps one copy, the first in the plan's reading order.
 
 use l7r_shared::speckit::archive::plan_parts::{self, END, MARK};
 
@@ -11,7 +11,7 @@ use super::{at_builder, carried, commit, git, layout};
 
 const PLAN: &str = "specs/451-x/plan.md";
 
-/// A plan.md split into the parts `parts` names, with `tail`'s sections after the list's end.
+// A plan.md split into the parts `parts` names, with `tail`'s sections after the list's end.
 fn plan(parts: &[&str], tail: &str) -> String {
     let list: String = parts
         .iter()
@@ -19,12 +19,12 @@ fn plan(parts: &[&str], tail: &str) -> String {
     format!("# Plan\n\n## Task sections\n\n{MARK}\n{list}{END}\n\n{tail}")
 }
 
-/// Task `n`'s stub section.
+// Task `n`'s stub section.
 fn stub(n: u32) -> String {
     format!("### T{n} (a finding)\n\nits stub\n\n### T{n} Approach (checklist part A)\n\n1. **The goal.** a place\n\n")
 }
 
-/// A part numbered `n` holding `body`, as a roll-over writes it.
+// A part numbered `n` holding `body`, as a roll-over writes it.
 fn part(n: u32, body: &str) -> String {
     format!("<!-- Part {n} of specs/451-x/plan.md, its open task sections, whole and in order (477 T238); plan.md lists every part -->\n\n{body}")
 }

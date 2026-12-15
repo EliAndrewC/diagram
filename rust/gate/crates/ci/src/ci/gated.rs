@@ -1,9 +1,9 @@
-//! PROCESS: `PAID_CI_RUN_CONDITIONS`
-//!
-//! The route and a gated push's conditions (FR-001a; what `ci/decision.py` and `ci/dispatch.py` did with the remote off). Engine code in
-//! the delta is the GATED route, and it lands only on a green local `make done` of exactly the engine content the merge with main would
-//! land, in a complete feature; every condition is evaluated and printed even after one fails, so a session sees the whole picture in
-//! one turn.
+// PROCESS: `PAID_CI_RUN_CONDITIONS`
+//
+// The route and a gated push's conditions (FR-001a; what `ci/decision.py` and `ci/dispatch.py` did with the remote off). Engine code in
+// the delta is the GATED route, and it lands only on a green local `make done` of exactly the engine content the merge with main would
+// land, in a complete feature; every condition is evaluated and printed even after one fails, so a session sees the whole picture in
+// one turn.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -34,7 +34,7 @@ fn green_since_edit(st: Option<&State>, now: &str) -> Condition {
     }
 }
 
-/// A green local `make done` vouches for the engine content it tested, when main adds none (the GM, 2026-08-25).
+// A green local `make done` vouches for the engine content it tested, when main adds none (the GM, 2026-08-25).
 fn merged_engine_green(st: Option<&State>, key: &str) -> Condition {
     let vouched = st.is_some_and(|s| {
         s.event == "green-local"
@@ -53,10 +53,10 @@ fn merged_engine_green(st: Option<&State>, key: &str) -> Condition {
     }
 }
 
-/// The GM's expedite (`docs/gm-rulings.md`, 2026-11-28: "Yes, go ahead and add the true bypass as you suggest."): a failed
-/// condition passes on `EXPEDITE_OK="<reason>"` of two words or more, its line saying so and keeping what it would have refused
-/// for - the change's own crates' tests are the caller's to have run, and the full `make done` is owed on main afterwards. A knob
-/// of the process reviewer's (his thirtieth message): how often it is used and whether each use was right is its to watch.
+// The GM's expedite (`docs/gm-rulings.md`, 2026-11-28: "Yes, go ahead and add the true bypass as you suggest."): a failed
+// condition passes on `EXPEDITE_OK="<reason>"` of two words or more, its line saying so and keeping what it would have refused
+// for - the change's own crates' tests are the caller's to have run, and the full `make done` is owed on main afterwards. A knob
+// of the process reviewer's (his thirtieth message): how often it is used and whether each use was right is its to watch.
 fn excused(c: Condition, expedite: Option<&str>) -> Condition {
     match expedite {
         Some(reason) if !c.passed && reason.split_whitespace().count() >= 2 => Condition {
@@ -79,7 +79,7 @@ fn feature_complete(f: &FeatureStatus) -> Condition {
     }
 }
 
-/// What the merge with main would write, or git's reason it conflicts.
+// What the merge with main would write, or git's reason it conflicts.
 fn would_be_tree(root: &Path) -> Result<String, String> {
     let done = Command::new("git")
         .arg("-C")
@@ -99,7 +99,7 @@ fn would_be_tree(root: &Path) -> Result<String, String> {
     }
 }
 
-/// `PUSH`, or `REFUSE(<the first failing condition>)`.
+// `PUSH`, or `REFUSE(<the first failing condition>)`.
 fn verdict_of(conditions: &[Condition]) -> String {
     match conditions.iter().find(|c| !c.passed) {
         Some(c) => format!("REFUSE({})", c.name),
@@ -107,7 +107,7 @@ fn verdict_of(conditions: &[Condition]) -> String {
     }
 }
 
-/// The whole picture: the text, and the verdict (`PUSH`, or `REFUSE(<the first failing condition>)`).
+// The whole picture: the text, and the verdict (`PUSH`, or `REFUSE(<the first failing condition>)`).
 fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), String> {
     let delta_now = delta::compute_delta(root, "origin/main")?;
     let st = state::read(root)?;
@@ -166,7 +166,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
     }
 }
 
-/// `l7r-gate ci status [--route] | gated-check`.
+// `l7r-gate ci status [--route] | gated-check`.
 fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let answer = match words.as_slice() {
@@ -202,7 +202,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     answer.unwrap_or_else(|why| reply(String::new(), format!("ci: {why}\n"), 2))
 }
 
-/// `l7r-gate ci ...`, refused outside this project's make.
+// `l7r-gate ci ...`, refused outside this project's make.
 fn guarded(
     args: &[String],
     root: &Path,

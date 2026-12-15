@@ -1,7 +1,7 @@
-//! The correctness tier's step (feature 461 T135, plan D20) on a scratch repository in the develop branch layout (476 T53: its
-//! checkout, the coordinator's tree under its `.worktrees/` named in the registry): its tree made once by the pool, main taken into
-//! `staging`, `staging`'s tip frozen and run, `develop` moved on green with no owed line, a red owed once and never run again, the
-//! wait honored, and every line the tier's.
+// The correctness tier's step (feature 461 T135, plan D20) on a scratch repository in the develop branch layout (476 T53: its
+// checkout, the coordinator's tree under its `.worktrees/` named in the registry): its tree made once by the pool, main taken into
+// `staging`, `staging`'s tip frozen and run, `develop` moved on green with no owed line, a red owed once and never run again, the
+// wait honored, and every line the tier's.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -43,12 +43,12 @@ impl World {
         }
     }
 
-    /// The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
+    // The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
     fn check_tree(&self) -> PathBuf {
         l7r_shared::layout::Layout::from_common(&self.common).role_tree("check")
     }
 
-    /// A hand-in's stand-in: a commit on `staging`'s tip, `staging` moved to it.
+    // A hand-in's stand-in: a commit on `staging`'s tip, `staging` moved to it.
     fn hand_in(&self, file: &str) -> String {
         let side = self.root.with_file_name("hand");
         if !side.is_dir() {
@@ -69,7 +69,7 @@ impl World {
     }
 }
 
-/// A make stand-in: each target's exit from `codes` (0 where unnamed), its call recorded and a line written to the attempt file.
+// A make stand-in: each target's exit from `codes` (0 where unnamed), its call recorded and a line written to the attempt file.
 struct Make {
     codes: Vec<(&'static str, i32)>,
     calls: RefCell<Vec<(PathBuf, String)>>,
@@ -92,14 +92,14 @@ impl Make {
     }
 }
 
-/// The tools' refresh stand-in (464 T71): a line a call, under the clone's common directory.
+// The tools' refresh stand-in (464 T71): a line a call, under the clone's common directory.
 fn refreshed(common: &Path) {
     let file = common.join("t71-refreshed");
     let text = std::fs::read_to_string(&file).unwrap_or_default();
     std::fs::write(file, format!("{text}refreshed\n")).unwrap();
 }
 
-/// How many times the tier started the tools' refresh.
+// How many times the tier started the tools' refresh.
 fn refreshes(w: &World) -> usize {
     std::fs::read_to_string(w.common.join("t71-refreshed"))
         .unwrap_or_default()
@@ -107,12 +107,12 @@ fn refreshes(w: &World) -> usize {
         .count()
 }
 
-/// The commit `develop` was moved to: its tip, the promotion making no tick commit on it (486 T06; 477 T198's tick removed).
+// The commit `develop` was moved to: its tip, the promotion making no tick commit on it (486 T06; 477 T198's tick removed).
 fn develop_at(w: &World) -> String {
     w.tip(DEVELOP)
 }
 
-/// `staging`'s tip: no merge of a promotion's tick commit lands on it (486 T06).
+// `staging`'s tip: no merge of a promotion's tick commit lands on it (486 T06).
 fn staging_at(w: &World) -> String {
     w.tip(STAGING)
 }
@@ -128,12 +128,12 @@ fn events(w: &World) -> Vec<String> {
         .collect()
 }
 
-/// The direct route's push, refused in these tests.
+// The direct route's push, refused in these tests.
 fn no_push(_: &Path, _: &str) -> Result<(), String> {
     Err("no push in this test".to_owned())
 }
 
-/// The mirror's refresh, a no-op in these tests.
+// The mirror's refresh, a no-op in these tests.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the Tier's mirror returns a Result"
@@ -142,7 +142,7 @@ fn no_mirror(_: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// A runner environment that names nothing.
+// A runner environment that names nothing.
 fn no_env(_: &str) -> Option<String> {
     None
 }
@@ -172,15 +172,15 @@ fn the_stand_ins_refuse_the_push_and_pass_the_mirror_and_the_lane_s_io_error_nam
     );
 }
 
-/// The tools' refresh with no script in the clone: no stop.
+// The tools' refresh with no script in the clone: no stop.
 #[test]
 fn the_tools_refresh_with_no_script_is_no_stop() {
     let w = World::new("check-tools");
     super::tools(&w.common);
 }
 
-/// The refresh is the coordinator's tree's script, given that tree - the switch home whose record `tools_check` reads - never the
-/// main checkout's (463 T068).
+// The refresh is the coordinator's tree's script, given that tree - the switch home whose record `tools_check` reads - never the
+// main checkout's (463 T068).
 #[test]
 fn the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
     let w = World::new("check-tools-layout");
@@ -199,7 +199,7 @@ fn the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
     assert_eq!(ran, format!("check {}\n", coordinator.display()));
 }
 
-/// The tier's tree is the pool's `check` tree under the checkout's `.worktrees/`, asked from the coordinator's tree (463 T068).
+// The tier's tree is the pool's `check` tree under the checkout's `.worktrees/`, asked from the coordinator's tree (463 T068).
 #[test]
 fn the_production_tree_is_the_pool_s_check_tree() {
     let w = World::new("check-tree-layout");
@@ -332,9 +332,9 @@ fn main_is_taken_into_staging_before_the_snapshot() {
     assert!(all.iter().any(|l| l["event"] == "take-main"));
 }
 
-/// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150; 2026-12-04 06:36Z r204, which neither runner started): its repair is owed on ONE
-/// line of the tier's - through the tier's repair builder (468 T98), so at `lane-dispatch=runner` its builder starts headless - and
-/// not again while the conflict stands.
+// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150; 2026-12-04 06:36Z r204, which neither runner started): its repair is owed on ONE
+// line of the tier's - through the tier's repair builder (468 T98), so at `lane-dispatch=runner` its builder starts headless - and
+// not again while the conflict stands.
 #[test]
 fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
     let w = World::new("check-take-main-conflict");
@@ -436,8 +436,8 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
     assert_eq!(super::make(&w.root, "ok", &w.root.join("no/such/file")), -1);
 }
 
-/// A make stand-in for 461 T137: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it
-/// held recorded; a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
+// A make stand-in for 461 T137: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it
+// held recorded; a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
 struct ByFile {
     bad: Vec<&'static str>,
     phase: Option<(&'static str, PathBuf)>,
@@ -513,7 +513,7 @@ fn of(w: &World, event: &str) -> Vec<Value> {
         .collect()
 }
 
-/// The prefix runs of snapshot `id`.
+// The prefix runs of snapshot `id`.
 fn prefix_runs(w: &World, id: &str) -> Vec<Value> {
     lines(&w.common)
         .into_iter()
@@ -521,7 +521,7 @@ fn prefix_runs(w: &World, id: &str) -> Vec<Value> {
         .collect()
 }
 
-/// Whether `rev` holds `file`.
+// Whether `rev` holds `file`.
 fn holds(w: &World, rev: &str, file: &str) -> bool {
     l7r_gate_core::spawn::output(
         std::process::Command::new("git")
@@ -534,7 +534,7 @@ fn holds(w: &World, rev: &str, file: &str) -> bool {
     .success()
 }
 
-/// Every tip `develop` was moved to by the tier.
+// Every tip `develop` was moved to by the tier.
 fn develop_tips(w: &World) -> Vec<String> {
     lines(&w.common)
         .iter()
@@ -553,8 +553,8 @@ fn ceil_log2(n: usize) -> usize {
     (usize::BITS - (n - 1).leading_zeros()) as usize
 }
 
-/// One bad change among `n` at index `bad` (461 T137's red-first test): found in at most ceil(log2 n) prefix runs, the changes
-/// ahead of it on develop before it is ejected, its code at no tip of develop, and the snapshot run again without it green.
+// One bad change among `n` at index `bad` (461 T137's red-first test): found in at most ceil(log2 n) prefix runs, the changes
+// ahead of it on develop before it is ejected, its code at no tip of develop, and the snapshot run again without it green.
 fn one_bad_among(n: usize, bad: usize) {
     let w = World::new(&format!("check-bisect-{n}-{bad}"));
     let m = ByFile::new(&["bad.txt"]);

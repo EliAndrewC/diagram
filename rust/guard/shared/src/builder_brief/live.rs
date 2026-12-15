@@ -1,10 +1,10 @@
-//! THE SESSION'S LIVE BUILDERS (477 T489): each agent of a session whose prompt holds a brief's marker and whose own transcript
-//! moved within a bound - read from the session's `subagents` directory itself, never from what the session's transcript reads as
-//! running or which tasks read as in progress. WHY: at ~14:25Z on 2026-12-13 `make builder-status` said "No builder of an open task
-//! reads as running" while the session's r497 builder (477 T440, b4, `a10d640d6a839a86a`) wrote its transcript until 14:48Z - the
-//! probe named only builders of a task it read as in progress, and T440 was ticked onto develop - so the session briefed a second
-//! builder into b4 at 14:26:53Z (`aff2dc5c473173f2f`). `make builder-status` names these, and `make builder-brief` refuses a hand
-//! brief into a tree one of them holds.
+// THE SESSION'S LIVE BUILDERS (477 T489): each agent of a session whose prompt holds a brief's marker and whose own transcript
+// moved within a bound - read from the session's `subagents` directory itself, never from what the session's transcript reads as
+// running or which tasks read as in progress. WHY: at ~14:25Z on 2026-12-13 `make builder-status` said "No builder of an open task
+// reads as running" while the session's r497 builder (477 T440, b4, `a10d640d6a839a86a`) wrote its transcript until 14:48Z - the
+// probe named only builders of a task it read as in progress, and T440 was ticked onto develop - so the session briefed a second
+// builder into b4 at 14:26:53Z (`aff2dc5c473173f2f`). `make builder-status` names these, and `make builder-brief` refuses a hand
+// brief into a tree one of them holds.
 // GUARD_EDIT_OK: 477 T489 - a new operation, the session's live builders, read by builder-status and builder-brief
 
 use std::fs::File;
@@ -16,24 +16,24 @@ use serde_json::Value;
 
 use super::{parse, Marker};
 
-/// How long a builder's transcript may be silent and its builder still read as alive, in seconds: the idle check's stall bound
-/// (`set_down_hooks::stalls::STALL_SECS`, a GUESS of 600, about twice the longest silence of an agent at work measured 2026-11-23).
-/// PROCESS: GUESS
+// How long a builder's transcript may be silent and its builder still read as alive, in seconds: the idle check's stall bound
+// (`set_down_hooks::stalls::STALL_SECS`, a GUESS of 600, about twice the longest silence of an agent at work measured 2026-11-23).
+// PROCESS: GUESS
 pub const LIVE_SECS: u64 = 600;
 
-/// A builder read as alive.
+// A builder read as alive.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Live {
-    /// Its agent id (`agent-<id>.jsonl`).
+    // Its agent id (`agent-<id>.jsonl`).
     pub id: String,
-    /// Its brief's marker: its feature, task and tree.
+    // Its brief's marker: its feature, task and tree.
     pub marker: Marker,
-    /// How long ago its transcript last moved.
+    // How long ago its transcript last moved.
     pub silent: Duration,
 }
 
 impl Live {
-    /// Its line in a report: id, feature and task, tree and its transcript's last move.
+    // Its line in a report: id, feature and task, tree and its transcript's last move.
     #[must_use]
     pub fn line(&self) -> String {
         format!(
@@ -47,7 +47,7 @@ impl Live {
     }
 }
 
-/// An agent's prompt: its own transcript's first record's text (a string, or its first text block), "" where it has none.
+// An agent's prompt: its own transcript's first record's text (a string, or its first text block), "" where it has none.
 #[must_use]
 pub fn prompt(transcript: &Path) -> String {
     let Ok(file) = File::open(transcript) else {
@@ -69,8 +69,8 @@ pub fn prompt(transcript: &Path) -> String {
         .to_owned()
 }
 
-/// Every agent in the session's `subagents` directory `dir` whose prompt holds a brief's marker and whose own transcript moved
-/// within `bound` before `now`, in id order; none where the directory cannot be read. Only a recent transcript's first line is read.
+// Every agent in the session's `subagents` directory `dir` whose prompt holds a brief's marker and whose own transcript moved
+// within `bound` before `now`, in id order; none where the directory cannot be read. Only a recent transcript's first line is read.
 #[must_use]
 pub fn live(dir: &Path, bound: Duration, now: SystemTime) -> Vec<Live> {
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -97,8 +97,8 @@ pub fn live(dir: &Path, bound: Duration, now: SystemTime) -> Vec<Live> {
     found
 }
 
-/// The `subagents` directory of session `sid` under the config directory `config` (`$CLAUDE_CONFIG_DIR`, else `~/.claude`):
-/// `projects/<project>/<sid>/subagents`, the first project holding it by name; none where no project does or `sid` is empty.
+// The `subagents` directory of session `sid` under the config directory `config` (`$CLAUDE_CONFIG_DIR`, else `~/.claude`):
+// `projects/<project>/<sid>/subagents`, the first project holding it by name; none where no project does or `sid` is empty.
 #[must_use]
 pub fn session_dir(config: &Path, sid: &str) -> Option<PathBuf> {
     if sid.is_empty() {

@@ -1,4 +1,4 @@
-//! The decider over a scratch tree and a pool tree of the develop branch layout, the attempts written in process to the pool tree's log (feature 449 T145; `tests/hooks/test-blocked-fetch-hooks.sh`, replayed through the shim, runs the binary).
+// The decider over a scratch tree and a pool tree of the develop branch layout, the attempts written in process to the pool tree's log (feature 449 T145; `tests/hooks/test-blocked-fetch-hooks.sh`, replayed through the shim, runs the binary).
 
 use std::path::{Path, PathBuf};
 
@@ -12,12 +12,12 @@ use crate::shared::sha256;
 
 const LIST: &str = r#"{"domains": [{"domain": "Bad.Example.", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-/// The pool tree a session works in, whose attempts log the guard writes.
+// The pool tree a session works in, whose attempts log the guard writes.
 const B1: &str = "main/.worktrees/b1";
 
-/// The guard's tree `tree/` holding the list, and the develop branch layout from the files alone (463 T014): a main checkout
-/// `main/` whose `.git` is the one registry, the coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and
-/// `b1` ([`B1`]), whose attempts log starts with `log`. Returns `b1`'s path as a `cwd`.
+// The guard's tree `tree/` holding the list, and the develop branch layout from the files alone (463 T014): a main checkout
+// `main/` whose `.git` is the one registry, the coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and
+// `b1` ([`B1`]), whose attempts log starts with `log`. Returns `b1`'s path as a `cwd`.
 fn world(tag: &str, log: &str) -> (crate::shared::tempdir::Held<PathBuf>, String) {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-fetch-{tag}"));
@@ -43,8 +43,8 @@ fn world(tag: &str, log: &str) -> (crate::shared::tempdir::Held<PathBuf>, String
     (keep.hold(d), tree)
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -87,7 +87,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-/// The attempts the tree's log holds, one JSON line each.
+// The attempts the tree's log holds, one JSON line each.
 fn logged(d: &Path) -> Vec<Value> {
     std::fs::read_to_string(d.join(B1).join("research/source-attempts.jsonl"))
         .unwrap_or_default()
@@ -293,7 +293,7 @@ fn a_url_tried_many_times_says_its_first_attempt_and_the_command_for_the_rest() 
     assert_eq!(super::attempts_said("https://a.org/1", &[]), "");
 }
 
-/// 451 T170: a command fetching several URLs tried before says the first one's attempts and keeps every one's in a file.
+// 451 T170: a command fetching several URLs tried before says the first one's attempts and keeps every one's in a file.
 #[test]
 fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
     let row = |n: u32| {
@@ -319,7 +319,7 @@ fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
     assert!(said, "{got:?}");
 }
 
-/// 451 T170: a URL tried before and archived says both, the archive's pointer on a line of its own after the attempts.
+// 451 T170: a URL tried before and archived says both, the archive's pointer on a line of its own after the attempts.
 #[test]
 fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
     let row = r#"{"url": "held.org/q", "raw": "https://held.org/q", "key": "", "question": "0012", "sought": "the dike", "outcome": "not-found", "date": "2026-10-01", "feature": "312", "route": "webfetch"}"#;
@@ -363,9 +363,9 @@ fn a_tree_of_the_layout_is_the_one_a_fetch_is_recorded_in() {
     assert!(log(&main).is_empty() && log(&b1).is_empty());
 }
 
-/// THE OLD SHAPE'S ONE CASE, kept until `clone_of`'s clones-directory arm goes (476 T101; step 11's R0 removes the
-/// resolver's old arm first): in no develop branch layout a clone is a repository under `.clones/`, and the mirror is none - only
-/// the old shape reaches it, and it is that arm's only test.
+// THE OLD SHAPE'S ONE CASE, kept until `clone_of`'s clones-directory arm goes (476 T101; step 11's R0 removes the
+// resolver's old arm first): in no develop branch layout a clone is a repository under `.clones/`, and the mirror is none - only
+// the old shape reaches it, and it is that arm's only test.
 #[test]
 fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
     let d = crate::shared::tempdir::TempDir::new("guard-fetch-old");

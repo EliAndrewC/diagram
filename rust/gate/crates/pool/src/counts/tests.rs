@@ -1,6 +1,6 @@
 use super::Counts;
 
-/// A count is charged to its tree and kind in a counting build; any other build counts nothing and holds nothing.
+// A count is charged to its tree and kind in a counting build; any other build counts nothing and holds nothing.
 #[test]
 fn a_count_lands_on_its_tree_and_kind_only_in_a_counting_build() {
     let mut c = Counts::default();

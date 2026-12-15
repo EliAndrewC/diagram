@@ -341,8 +341,8 @@ fn a_write_to_held_text_is_refused() {
     );
 }
 
-/// An Edit is refused when its text overlaps the held section, the section's end exclusive (451 T77, found by T73's builder on
-/// 2026-11-21: an edit of the next section's heading counted as inside the held one, the log's 3 Edit refusals of that shape).
+// An Edit is refused when its text overlaps the held section, the section's end exclusive (451 T77, found by T73's builder on
+// 2026-11-21: an edit of the next section's heading counted as inside the held one, the log's 3 Edit refusals of that shape).
 #[test]
 fn an_edit_is_held_only_where_it_overlaps_the_section() {
     let root = clone_at("boundary");
@@ -378,9 +378,9 @@ fn an_edit_is_held_only_where_it_overlaps_the_section() {
     assert_eq!(misjudged, Vec::<&(&str, bool)>::new());
 }
 
-/// A shell write is refused on text standing only in the held section where the write-back would catch the rest - a live hold and a
-/// foreground call - and on any held text otherwise (451 T78, found by T77 on 2026-11-21: 7 of 18 replayed refusals matched only
-/// text every section shares, each a live hold and a foreground call, so a write to another section was refused).
+// A shell write is refused on text standing only in the held section where the write-back would catch the rest - a live hold and a
+// foreground call - and on any held text otherwise (451 T78, found by T77 on 2026-11-21: 7 of 18 replayed refusals matched only
+// text every section shares, each a live hold and a foreground call, so a write to another section was refused).
 #[test]
 fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     let root = clone_at("shared");
@@ -443,8 +443,8 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     assert_eq!(refusal(&state, Some(&root), "Bash", &ti, 1000.0), "");
 }
 
-/// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-/// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
+// fail the test rather than hang it).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -452,8 +452,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-/// A write past a million steps of command (feature 449 T185): `WRITE` erred at `fancy_regex`'s old limit and read as no write, so a
-/// held plan's `tee` went unseen.
+// A write past a million steps of command (feature 449 T185): `WRITE` erred at `fancy_regex`'s old limit and read as no write, so a
+// held plan's `tee` went unseen.
 #[test]
 fn a_write_past_a_million_steps_is_seen() {
     let command = format!(
@@ -466,10 +466,10 @@ fn a_write_past_a_million_steps_is_seen() {
     );
 }
 
-/// T01's section stands in two places: its own heading and Approach together, its part B past T02 (451 T80).
+// T01's section stands in two places: its own heading and Approach together, its part B past T02 (451 T80).
 const SPLIT: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n### T01 Approach\n\nthe approach held too\n\n## T02 other\n\nother text\n\n## T01 part B\n\nthe far part of the held section\n";
 
-/// The plan after `edit` of SPLIT under a live T01 hold, and the write-back's answer.
+// The plan after `edit` of SPLIT under a live T01 hold, and the write-back's answer.
 fn split_after(
     name: &str,
     edit: impl Fn(&str) -> String,
@@ -489,8 +489,8 @@ fn split_after(
     (std::fs::read_to_string(&plan).unwrap(), msg)
 }
 
-/// A task whose own headings stand apart is written back in each place it stands, and the answer says what it restored (451 T80:
-/// HEAD replaced the joined section, which stands nowhere, so it restored nothing and still said "the held text is written back").
+// A task whose own headings stand apart is written back in each place it stands, and the answer says what it restored (451 T80:
+// HEAD replaced the joined section, which stands nowhere, so it restored nothing and still said "the held text is written back").
 #[test]
 fn a_split_section_is_written_back_in_each_place() {
     let far = |p: &str| p.replace("the far part", "CHANGED far part");
@@ -522,9 +522,9 @@ fn a_split_section_is_written_back_in_each_place() {
     assert!(named, "{msg}");
 }
 
-/// A write is judged against each place a split section stands, not their joined text, which stands nowhere in the plan (451 T120,
-/// found by T80 on 2026-11-21: a Write of 444's plan unchanged was refused under a live T22 hold, an Edit running into the far place
-/// went unseen, and a live foreground shell write on text every section shares was refused for such a section alone).
+// A write is judged against each place a split section stands, not their joined text, which stands nowhere in the plan (451 T120,
+// found by T80 on 2026-11-21: a Write of 444's plan unchanged was refused under a live T22 hold, an Edit running into the far place
+// went unseen, and a live foreground shell write on text every section shares was refused for such a section alone).
 #[test]
 fn a_split_section_is_judged_in_each_place() {
     let root = clone_at("split-refusal");
@@ -586,8 +586,8 @@ fn a_split_section_is_judged_in_each_place() {
     assert_eq!(misjudged, Vec::<usize>::new());
 }
 
-/// The first held heading gone leaves the text under it outside the section, and the next heading heads the place: writing the old
-/// text over that place would stand the held body twice, so nothing is written back and the answer says so (451 T80).
+// The first held heading gone leaves the text under it outside the section, and the next heading heads the place: writing the old
+// text over that place would stand the held body twice, so nothing is written back and the answer says so (451 T80).
 #[test]
 fn a_first_heading_gone_is_not_written_twice() {
     let cut = |p: &str| p.replace("## T01 the bath\n\n", "");
@@ -599,8 +599,8 @@ fn a_first_heading_gone_is_not_written_twice() {
     assert!(nothing, "{msg}");
 }
 
-/// A held heading gone from the plan restores the places still standing and names the one it could not, and a write that restores
-/// nothing says so: no text is dropped or duplicated (451 T80).
+// A held heading gone from the plan restores the places still standing and names the one it could not, and a write that restores
+// nothing says so: no text is dropped or duplicated (451 T80).
 #[test]
 fn a_place_no_write_back_can_find_is_named() {
     let cut = |p: &str| {
@@ -626,9 +626,9 @@ fn a_place_no_write_back_can_find_is_named() {
     assert!(nothing, "{msg}");
 }
 
-/// A hold is the tree's it was taken in (451 T123): a clone's worktrees share its check state, so a hold taken in the clone was
-/// snapshotted, written back and refused on a worktree's own plan, and a snapshot under no id taken in one tree was written over the
-/// other's plan (measured 2026-11-21, `/tmp/t123/measure.sh`). A hold that recorded no root, taken before T123, reaches every tree.
+// A hold is the tree's it was taken in (451 T123): a clone's worktrees share its check state, so a hold taken in the clone was
+// snapshotted, written back and refused on a worktree's own plan, and a snapshot under no id taken in one tree was written over the
+// other's plan (measured 2026-11-21, `/tmp/t123/measure.sh`). A hold that recorded no root, taken before T123, reaches every tree.
 #[test]
 fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let clone = clone_at("tree-clone");
@@ -719,10 +719,10 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     assert!(in_other, "{there_heading} | {there_shared}");
 }
 
-/// A hold is the tree's its bundle was built from (451 T295): a builder's dispatch runs with the session's clone as its cwd while
-/// its bundle is built from its worktree's plan, so the hold took the clone as its tree - a `make task-add` in the clone was blamed
-/// for changing the worktree's reviewed section and the clone's own text of it written back over the clone's plan (seen
-/// 2026-11-26, T292's review; the MANIFEST's `Built from the tree` line is 451 T257's). A bundle naming no tree keeps the call's.
+// A hold is the tree's its bundle was built from (451 T295): a builder's dispatch runs with the session's clone as its cwd while
+// its bundle is built from its worktree's plan, so the hold took the clone as its tree - a `make task-add` in the clone was blamed
+// for changing the worktree's reviewed section and the clone's own text of it written back over the clone's plan (seen
+// 2026-11-26, T292's review; the MANIFEST's `Built from the tree` line is 451 T257's). A bundle naming no tree keeps the call's.
 #[test]
 fn a_hold_is_the_tree_its_bundle_was_built_from() {
     let clone = clone_at("built-clone");
@@ -785,8 +785,8 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
     assert!(restored, "{said}");
 }
 
-/// 477 T329: a held section rolled over into a `plan/` part (477 T238) is held there - an Edit of the part through it refused, a
-/// change written back into the part, named by the part's path.
+// 477 T329: a held section rolled over into a `plan/` part (477 T238) is held there - an Edit of the part through it refused, a
+// change written back into the part, named by the part's path.
 #[test]
 fn a_held_section_in_a_rolled_over_part_is_held_there() {
     use crate::speckit::archive::plan_parts::{END, MARK};

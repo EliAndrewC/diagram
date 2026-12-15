@@ -1,24 +1,24 @@
-//! THE ADVERSARIAL COVERAGE CHECK (479 T04; spec FR-005, SC-003; plan D3, D7): an agent, `coverage-check`, reads each `COVERED`
-//! item of the process reviewer's ledger (`docs/process/coverage.jsonl`) - the item's ORIGINAL WORDS (D3: a passage's block and the
-//! session's text with it, not the block alone) beside every file of each ident directory its `by` names (`docs/process/<IDENT>/`, its `measurements/` units named, not
-//! bundled: [`MEASUREMENTS`], 484 T18) -
-//! and rules it `CAPTURED`, `PARTIAL` or `MISSED`; a `PARTIAL` says whether the passage holds DISTINCT concerns, quoting each (the
-//! ground D3's split records), or is ONE concern partly spoken to.
-//!
-//! - `l7r-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`): the items in bundles of
-//!   [`BUNDLE_ITEMS`] under `<git common dir>/l7r-coverage/<stamp>/`, each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json`
-//!   the record reads back (the items, their idents and words, the ledger's commit), and one dispatch line a bundle - a wave,
-//!   dispatched at once. A split passage (`split_into`) is counted by its children (D3), so it is bundled through them.
-//! - `l7r-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`): each ruling of the reply one line of
-//!   `docs/process/coverage-rulings.jsonl` - `id` (`CR-001` on, one past the file's highest, never reused), `item`, `idents`, `ruling`,
-//!   `why`, `concerns` (the quoted concerns of a DISTINCT `PARTIAL`, else empty), `date`, `ledger_commit`. A reply missing an item of
-//!   its bundle, naming one not in it, a ruling outside the three, a `PARTIAL` saying neither DISTINCT nor ONE, or a concern not
-//!   quoted from the item's words is refused whole, nothing written (`record.rs`).
-//!
-//! INFORMAL (FR-005): run when asked, read by no gate. WHY files of their own and not the tier review's or impl-drift's records:
-//! its verdicts and its reading differ from both (FR-020's test for a new agent, D7). The record is the coordinating session's to
-//! file: a kept file of `l7r_shared::coordinator` since 479 T18, so `make file-staged` commits it with no `FILES=` and its filing
-//! is spec-only.
+// THE ADVERSARIAL COVERAGE CHECK (479 T04; spec FR-005, SC-003; plan D3, D7): an agent, `coverage-check`, reads each `COVERED`
+// item of the process reviewer's ledger (`docs/process/coverage.jsonl`) - the item's ORIGINAL WORDS (D3: a passage's block and the
+// session's text with it, not the block alone) beside every file of each ident directory its `by` names (`docs/process/<IDENT>/`, its `measurements/` units named, not
+// bundled: [`MEASUREMENTS`], 484 T18) -
+// and rules it `CAPTURED`, `PARTIAL` or `MISSED`; a `PARTIAL` says whether the passage holds DISTINCT concerns, quoting each (the
+// ground D3's split records), or is ONE concern partly spoken to.
+//
+// - `l7r-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`): the items in bundles of
+//   [`BUNDLE_ITEMS`] under `<git common dir>/l7r-coverage/<stamp>/`, each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json`
+//   the record reads back (the items, their idents and words, the ledger's commit), and one dispatch line a bundle - a wave,
+//   dispatched at once. A split passage (`split_into`) is counted by its children (D3), so it is bundled through them.
+// - `l7r-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`): each ruling of the reply one line of
+//   `docs/process/coverage-rulings.jsonl` - `id` (`CR-001` on, one past the file's highest, never reused), `item`, `idents`, `ruling`,
+//   `why`, `concerns` (the quoted concerns of a DISTINCT `PARTIAL`, else empty), `date`, `ledger_commit`. A reply missing an item of
+//   its bundle, naming one not in it, a ruling outside the three, a `PARTIAL` saying neither DISTINCT nor ONE, or a concern not
+//   quoted from the item's words is refused whole, nothing written (`record.rs`).
+//
+// INFORMAL (FR-005): run when asked, read by no gate. WHY files of their own and not the tier review's or impl-drift's records:
+// its verdicts and its reading differ from both (FR-020's test for a new agent, D7). The record is the coordinating session's to
+// file: a kept file of `l7r_shared::coordinator` since 479 T18, so `make file-staged` commits it with no `FILES=` and its filing
+// is spec-only.
 
 mod record;
 mod words;
@@ -36,22 +36,22 @@ pub use words::Words;
 
 use crate::Reply;
 
-/// Items a bundle (GUESS knob, D7: eight passages and their idents' files read well inside one agent's context; no other size tried).
+// Items a bundle (GUESS knob, D7: eight passages and their idents' files read well inside one agent's context; no other size tried).
 pub const BUNDLE_ITEMS: usize = 8;
-/// The ledger (D4).
+// The ledger (D4).
 pub const LEDGER: &str = "docs/process/coverage.jsonl";
-/// The notes, whose items carry written id lines (D3).
+// The notes, whose items carry written id lines (D3).
 pub const NOTES: &str = "docs/process/reviewer-notes.md";
-/// The notes' parts (484 T34): `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent.
+// The notes' parts (484 T34): `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent.
 pub const PARTS: &str = "docs/process/reviewer-notes";
-/// The rulings' record (D7).
+// The rulings' record (D7).
 pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
-/// Where each ident's directory stands (D10): `docs/process/<IDENT>/`.
+// Where each ident's directory stands (D10): `docs/process/<IDENT>/`.
 pub const IDENTS: &str = "docs/process";
-/// The agent a bundle is dispatched to.
+// The agent a bundle is dispatched to.
 pub const AGENT: &str = "coverage-check";
 
-/// One ledger row, the fields the bundle reads.
+// One ledger row, the fields the bundle reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     pub id: String,
@@ -63,15 +63,15 @@ pub struct Row {
     pub child: bool,
 }
 
-/// A JSON value's text, or none.
+// A JSON value's text, or none.
 fn text(v: &Value, key: &str) -> String {
     v.get(key).and_then(Value::as_str).unwrap_or("").to_owned()
 }
 
-/// The ledger's rows, or the first line that is no JSON object.
-///
-/// # Errors
-/// The first line of the ledger that is no JSON object, named by its number.
+// The ledger's rows, or the first line that is no JSON object.
+//
+// # Errors
+// The first line of the ledger that is no JSON object, named by its number.
 pub fn rows(ledger: &str) -> Result<Vec<Row>, String> {
     let mut out = Vec::new();
     for (n, line) in ledger.lines().enumerate() {
@@ -106,10 +106,10 @@ pub fn rows(ledger: &str) -> Result<Vec<Row>, String> {
     Ok(out)
 }
 
-/// The rows to bundle: every `COVERED` row not counted by its children, or those `ids` names - each of which must be such a row.
-///
-/// # Errors
-/// An id that is no row of the ledger, a split row or a row not `COVERED`.
+// The rows to bundle: every `COVERED` row not counted by its children, or those `ids` names - each of which must be such a row.
+//
+// # Errors
+// An id that is no row of the ledger, a split row or a row not `COVERED`.
 pub fn chosen(rows: &[Row], ids: Option<&[String]>) -> Result<Vec<Row>, String> {
     let judged = |r: &Row| r.status == "COVERED" && !r.split;
     let Some(ids) = ids else {
@@ -138,8 +138,8 @@ pub fn chosen(rows: &[Row], ids: Option<&[String]>) -> Result<Vec<Row>, String> 
     Ok(out)
 }
 
-/// The notes' text in `root`: the head, then each of its [`PARTS`] in order, as one text - an item's words end at the next id line
-/// or heading, and each part opens with its title, so no item runs from one file into the next.
+// The notes' text in `root`: the head, then each of its [`PARTS`] in order, as one text - an item's words end at the next id line
+// or heading, and each part opens with its title, so no item runs from one file into the next.
 fn notes_text(root: &Path) -> String {
     let read = |p: String| std::fs::read_to_string(root.join(p)).ok();
     let parts = (1..).map_while(|n| read(format!("{PARTS}/part-{n}.md")));
@@ -150,7 +150,7 @@ fn notes_text(root: &Path) -> String {
         .join("\n")
 }
 
-/// An item's words, by its kind (D3).
+// An item's words, by its kind (D3).
 #[must_use]
 pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     if row.child {
@@ -166,12 +166,12 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     words::of_source(root, row)
 }
 
-/// An ident directory's measurement units (484 T10 moved them in): `<ident>/measurements/<date>/<unit>/`, named in a bundle but
-/// not bundled whole (484 T18: `BUILDER_CONTEXT_CAP`'s two units were 274,776 bytes of one bundle). WHY: the decision and its
-/// `measurements.jsonl` already say what each unit shows, which is what an item is ruled against.
+// An ident directory's measurement units (484 T10 moved them in): `<ident>/measurements/<date>/<unit>/`, named in a bundle but
+// not bundled whole (484 T18: `BUILDER_CONTEXT_CAP`'s two units were 274,776 bytes of one bundle). WHY: the decision and its
+// `measurements.jsonl` already say what each unit shows, which is what an item is ruled against.
 pub const MEASUREMENTS: &str = "measurements";
 
-/// Every file under `dir`, sorted; none where it cannot be read.
+// Every file under `dir`, sorted; none where it cannot be read.
 fn paths(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -189,8 +189,8 @@ fn paths(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// An ident directory's files, sorted, as `(path from the root, text)`, but those of its `measurements/` units, and the line
-/// naming those units when it holds any.
+// An ident directory's files, sorted, as `(path from the root, text)`, but those of its `measurements/` units, and the line
+// naming those units when it holds any.
 fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, Option<String>) {
     let mut all = Vec::new();
     paths(dir, &mut all);
@@ -231,20 +231,20 @@ fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, Option<String
     (found, line)
 }
 
-/// A fence longer than any run of backticks in `text`, so the text is shown whole.
+// A fence longer than any run of backticks in `text`, so the text is shown whole.
 fn fenced(text: &str) -> String {
     let longest = text.split(|c| c != '`').map(str::len).max().unwrap_or(0);
     let fence = "`".repeat(longest.max(3) + 1);
     format!("{fence}text\n{text}\n{fence}\n")
 }
 
-/// The rubric's reminder every bundle opens with; the agent file holds the rules.
+// The rubric's reminder every bundle opens with; the agent file holds the rules.
 const FORM: &str = "Rule EVERY item below by the rules of your agent file, and reply in this form and nothing after it:\n\n\
 BUNDLE: <this bundle's path, copied from the line above>\n\nITEM <id>\nRULING: CAPTURED | PARTIAL | MISSED\nWHY: <the item's words and \
 the decision's, each quoted>\nSPLIT: DISTINCT | ONE   (a PARTIAL only)\nCONCERN: \"<the words of one concern, quoted whole from the \
 item's words>\"   (a DISTINCT PARTIAL only, one line a concern, two or more)\n";
 
-/// One bundle's Markdown (for the agent) and JSON (for the record), its items `rows`.
+// One bundle's Markdown (for the agent) and JSON (for the record), its items `rows`.
 pub fn bundle_text(
     root: &Path,
     notes: &str,
@@ -299,10 +299,10 @@ pub fn bundle_text(
     (md, json!({"ledger_commit": commit, "items": items}))
 }
 
-/// The bundles' run: the files written under `out` and the dispatch lines, or why none.
-///
-/// # Errors
-/// The ledger unreadable or out of form, an id `chosen` refuses, or a bundle that cannot be written.
+// The bundles' run: the files written under `out` and the dispatch lines, or why none.
+//
+// # Errors
+// The ledger unreadable or out of form, an id `chosen` refuses, or a bundle that cannot be written.
 pub fn bundle(
     root: &Path,
     ids: Option<&[String]>,
@@ -341,7 +341,7 @@ pub fn bundle(
     Ok(said)
 }
 
-/// `coverage-bundle [--ids <a,b>]`, in the gate's tree.
+// `coverage-bundle [--ids <a,b>]`, in the gate's tree.
 #[must_use]
 pub fn bundle_cli(args: &[String], root: &Path) -> Reply {
     let ids: Option<Vec<String>> = args
@@ -379,7 +379,7 @@ pub fn bundle_cli(args: &[String], root: &Path) -> Reply {
     }
 }
 
-/// `coverage-checked <reply>`, in the gate's tree.
+// `coverage-checked <reply>`, in the gate's tree.
 #[must_use]
 pub fn checked_cli(args: &[String], root: &Path) -> Reply {
     let Some(file) = args.first().filter(|f| !f.is_empty()) else {

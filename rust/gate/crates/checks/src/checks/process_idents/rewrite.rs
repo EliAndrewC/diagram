@@ -1,12 +1,12 @@
-//! `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round by
-//! 485 T54, the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
-//! every citation of one ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]` (`summary.rs`).
-//!
-//! The citations are the check's own: `cite.rs`'s reader and the checklists' outside `CITED` (`checklist.rs`), so it reaches every
-//! line the check refuses. A citation whose words after its names are its ident's summary word for word has them cut at its names'
-//! end, the list kept as written (backticks, a rule's `<IDENT>.<rule>`, several idents), in HTML ` -->` and what followed the
-//! comment kept. Other words (a reason, not the summary) are left, and so is a bare line, so a second run changes nothing. Each line
-//! keeps its ending. An ident with no summary, a malformed one or no readable `ident.json` exits 2 and writes nothing.
+// `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round by
+// 485 T54, the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
+// every citation of one ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]` (`summary.rs`).
+//
+// The citations are the check's own: `cite.rs`'s reader and the checklists' outside `CITED` (`checklist.rs`), so it reaches every
+// line the check refuses. A citation whose words after its names are its ident's summary word for word has them cut at its names'
+// end, the list kept as written (backticks, a rule's `<IDENT>.<rule>`, several idents), in HTML ` -->` and what followed the
+// comment kept. Other words (a reason, not the summary) are left, and so is a bare line, so a second run changes nothing. Each line
+// keeps its ending. An ident with no summary, a malformed one or no readable `ident.json` exits 2 and writes nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -15,7 +15,7 @@ use super::cite::{self, Citation};
 use super::{checklist, summary, DIR};
 use crate::checks::Outcome;
 
-/// What a rewrite came to.
+// What a rewrite came to.
 #[derive(Default)]
 struct Count {
     stripped: usize,
@@ -23,7 +23,7 @@ struct Count {
     files: BTreeSet<String>,
 }
 
-/// One citation's line with the summary `said` cut from it, or None where it does not carry it.
+// One citation's line with the summary `said` cut from it, or None where it does not carry it.
 fn edit(line: &str, c: &Citation, said: &str) -> Option<String> {
     if c.summary.as_deref() != Some(said) {
         return None;
@@ -42,7 +42,7 @@ fn edit(line: &str, c: &Citation, said: &str) -> Option<String> {
     ))
 }
 
-/// One file's citations each stripped of its summary, its text written back where it changed.
+// One file's citations each stripped of its summary, its text written back where it changed.
 fn file(root: &Path, path: &str, cited: &[(&Citation, &str)], count: &mut Count) {
     let full = root.join(path);
     let text = std::fs::read_to_string(&full).unwrap_or_default();
@@ -78,8 +78,8 @@ fn file(root: &Path, path: &str, cited: &[(&Citation, &str)], count: &mut Count)
     }
 }
 
-/// `name`'s summary from its `ident.json`, or why none can be read: no file (`Err(None)`, the ident skipped by a sweep) or the
-/// refusal to print.
+// `name`'s summary from its `ident.json`, or why none can be read: no file (`Err(None)`, the ident skipped by a sweep) or the
+// refusal to print.
 fn said(root: &Path, name: &str) -> Result<String, Option<String>> {
     let at = format!("{DIR}/{name}/ident.json");
     let parsed = std::fs::read_to_string(root.join(&at))
@@ -97,15 +97,15 @@ fn said(root: &Path, name: &str) -> Result<String, Option<String>> {
     summary::field(name, &v, &mut problems).ok_or_else(|| Some(problems.join("; ")))
 }
 
-/// Every citation the check reads: `cite.rs`'s and the checklists'.
+// Every citation the check reads: `cite.rs`'s and the checklists'.
 fn every(root: &Path) -> Vec<Citation> {
     let mut cited = cite::read(root);
     cited.extend(checklist::judge(root, &mut Vec::new()).cited);
     cited
 }
 
-/// Each citation in `cited` of an ident in `sums` stripped of that ident's summary, each file read and written once, so the edits of
-/// several idents on one line still stand.
+// Each citation in `cited` of an ident in `sums` stripped of that ident's summary, each file read and written once, so the edits of
+// several idents on one line still stand.
 fn strip(root: &Path, cited: &[Citation], sums: &[(String, String)]) -> Count {
     let mut files: BTreeMap<&str, Vec<(&Citation, &str)>> = BTreeMap::new();
     for (name, said) in sums {
@@ -129,7 +129,7 @@ fn told(head: &str, count: &Count) -> Outcome {
     ))
 }
 
-/// `--cite <name>` over the tree at `root`.
+// `--cite <name>` over the tree at `root`.
 pub(super) fn run(root: &Path, name: &str) -> Outcome {
     let head = format!("check-process-idents: --cite {name}:");
     let summary = match said(root, name) {
@@ -147,8 +147,8 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     )
 }
 
-/// `--cite-all` over the tree at `root` (485 T54's one sweep): every ident with a summary, each directory under `DIR` holding an
-/// `ident.json`; a malformed summary exits 2 and writes nothing.
+// `--cite-all` over the tree at `root` (485 T54's one sweep): every ident with a summary, each directory under `DIR` holding an
+// `ident.json`; a malformed summary exits 2 and writes nothing.
 pub(super) fn run_all(root: &Path) -> Outcome {
     let head = "check-process-idents: --cite-all:";
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))

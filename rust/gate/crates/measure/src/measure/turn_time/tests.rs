@@ -1,4 +1,4 @@
-//! The turns of a scratch transcript, the fit and the command line.
+// The turns of a scratch transcript, the fit and the command line.
 
 use serde_json::{json, Value};
 

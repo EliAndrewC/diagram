@@ -1,8 +1,8 @@
-//! The lint's passes (feature 451 T325): a crate that names itself in its `[dev-dependencies]` is linted a third time with none read.
-//! And their lanes (feature 451 T355): a pass told to compile its crate alone - its own key standing in the target directory and no
-//! input newer than it - takes the small lane and never waits for a wide build slot; since 461 T258 a pass told wide takes the lane
-//! too, its telling deciding only whether its key is kept.
-//! And the lints a red pass named (feature 462 T580): its `lint` line carries each clippy lint that fired with its count.
+// The lint's passes (feature 451 T325): a crate that names itself in its `[dev-dependencies]` is linted a third time with none read.
+// And their lanes (feature 451 T355): a pass told to compile its crate alone - its own key standing in the target directory and no
+// input newer than it - takes the small lane and never waits for a wide build slot; since 461 T258 a pass told wide takes the lane
+// too, its telling deciding only whether its key is kept.
+// And the lints a red pass named (feature 462 T580): its `lint` line carries each clippy lint that fired with its count.
 
 use std::path::Path;
 
@@ -16,21 +16,21 @@ use crate::rustc::kept::alone::DIR;
 use crate::rustc::slot::{take, Taken};
 use crate::rustc::World;
 
-/// A fake cargo whose clippy calls fail while a file `fail` lies beside it.
+// A fake cargo whose clippy calls fail while a file `fail` lies beside it.
 const FAILS: &str = "[ \"$1\" = clippy ] && [ -f \"$(dirname \"$0\")/fail\" ] && exit 101\nexit 0";
 pub(super) const SMALL: [&str; 2] = ["slot-tell 0", "slot-small 0"];
-/// A pass told wide, in the lane all the same (461 T258).
+// A pass told wide, in the lane all the same (461 T258).
 pub(super) const TOLD_WIDE: [&str; 2] = ["slot-tell 1", "slot-small 0"];
 
-/// Both wide slots under `dir`, held: a wide call of a lane world then runs without one at its ceiling, a `slot-wait 1` line.
+// Both wide slots under `dir`, held: a wide call of a lane world then runs without one at its ceiling, a `slot-wait 1` line.
 pub(super) fn both_held(dir: &Path) -> [Taken; 2] {
     let held = [(); 2].map(|()| take(&quick(dir, 2), "held\n", &mut quiet));
     assert!(held.iter().all(|t| t.hold.is_some()));
     held
 }
 
-/// One lint of crate `a` after an edit of its own source (`text` makes its code new, so no kept result stands): how it ended and
-/// the slot lines it wrote, a moment's wait in the lane left out (a slot just let go may read held, `slot.rs`).
+// One lint of crate `a` after an edit of its own source (`text` makes its code new, so no kept result stands): how it ended and
+// the slot lines it wrote, a moment's wait in the lane left out (a slot just let go may read held, `slot.rs`).
 pub(super) fn lint(world: &World, root: &Path, text: &str) -> (i32, Vec<String>) {
     let before = phases(root).len();
     let code = format!("pub const N: &str = \"{text}\";\n");
@@ -41,19 +41,19 @@ pub(super) fn lint(world: &World, root: &Path, text: &str) -> (i32, Vec<String>)
     (code, slots)
 }
 
-/// The clippy calls a world's fake cargo noted, whole.
+// The clippy calls a world's fake cargo noted, whole.
 fn clippy(world: &World) -> Vec<String> {
     let mut said = calls(world);
     said.retain(|c| c.starts_with("clippy "));
     said
 }
 
-/// `n` passes, each with the slot lines `each`.
+// `n` passes, each with the slot lines `each`.
 pub(super) fn passes_of(n: usize, each: [&str; 2]) -> Vec<String> {
     each.repeat(n).iter().map(|l| (*l).to_owned()).collect()
 }
 
-/// The clippy calls a world's fake cargo noted, each up to its manifest.
+// The clippy calls a world's fake cargo noted, each up to its manifest.
 fn passes(world: &World) -> Vec<String> {
     let cut = |c: &String| c.split(" --manifest-path").next().map(str::to_owned);
     calls(world).iter().filter_map(cut).collect()
@@ -226,14 +226,14 @@ fn a_lint_outside_a_repository_is_told_nothing_and_takes_the_lane() {
     assert!(!world.target.join(DIR).exists());
 }
 
-/// A fake cargo whose clippy calls print the file `said` beside it on stderr and fail.
+// A fake cargo whose clippy calls print the file `said` beside it on stderr and fail.
 const SAYS: &str =
     "[ \"$1\" = clippy ] && { cat \"$(dirname \"$0\")/said\" >&2; exit 101; }\nexit 0";
 
-/// A red pass's stderr as clippy 0.1.87 rendered it under `--quiet --message-format=json-render-diagnostics` (observed 2026-11-28 on a
-/// scratch crate, cut to the lines that matter): five clippy diagnostics of three lints, each with its link; a lint of the compiler's
-/// own, which has none. Put in by hand: one link under a release's path where clippy wrote `master`, and three lines that are no
-/// clippy link - a source line quoting one, a help line with no anchor, an anchor with no name.
+// A red pass's stderr as clippy 0.1.87 rendered it under `--quiet --message-format=json-render-diagnostics` (observed 2026-11-28 on a
+// scratch crate, cut to the lines that matter): five clippy diagnostics of three lints, each with its link; a lint of the compiler's
+// own, which has none. Put in by hand: one link under a release's path where clippy wrote `master`, and three lines that are no
+// clippy link - a source line quoting one, a help line with no anchor, an anchor with no name.
 const RED: &str = r"error: binding's name is too similar to existing binding
  --> src/lib.rs:6:23
   |
@@ -296,9 +296,9 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
     );
 }
 
-/// A fake clippy over crate `a` built on a red `b` (468 T109): asked for the dependencies' lints too (no `--no-deps` after `--`), it
-/// stops at `b`'s own denials as clippy 0.1.87 did (observed 2026-12-03 on a scratch workspace: `b` under `[lints.clippy] pedantic =
-/// deny` with a `doc_markdown`, `a` with a seeded `needless_return`), and `a`'s lint is never reached; with the crate alone, `a`'s own.
+// A fake clippy over crate `a` built on a red `b` (468 T109): asked for the dependencies' lints too (no `--no-deps` after `--`), it
+// stops at `b`'s own denials as clippy 0.1.87 did (observed 2026-12-03 on a scratch workspace: `b` under `[lints.clippy] pedantic =
+// deny` with a `doc_markdown`, `a` with a seeded `needless_return`), and `a`'s lint is never reached; with the crate alone, `a`'s own.
 const BEHIND_A_RED_ROOT: &str = r#"[ "$1" = clippy ] || exit 0
 case " $* " in
   *" -- "*" --no-deps "*) printf '%s\n' 'error: unneeded `return` statement' '  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_return' 'error: could not compile `a` (lib) due to 1 previous error' >&2 ;;

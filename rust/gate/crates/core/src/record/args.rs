@@ -1,9 +1,9 @@
-//! The command lines the record's owed tools take, read as `argparse` reads them (feature 449 T87): a long flag exact or by a unique prefix, `--flag=value`, a value that looks like a flag refused with the exit 2 argparse gives.
+// The command lines the record's owed tools take, read as `argparse` reads them (feature 449 T87): a long flag exact or by a unique prefix, `--flag=value`, a value that looks like a flag refused with the exit 2 argparse gives.
 
 use fancy_regex::Regex;
 use std::sync::LazyLock;
 
-/// One flag of a parser.
+// One flag of a parser.
 #[derive(Clone, Copy)]
 pub struct Spec {
     name: &'static str,
@@ -43,7 +43,7 @@ impl Spec {
         }
     }
 
-    /// `nargs="*"`: every argument after it up to the next flag.
+    // `nargs="*"`: every argument after it up to the next flag.
     #[must_use]
     pub fn list(name: &'static str) -> Self {
         Self {
@@ -53,19 +53,19 @@ impl Spec {
     }
 }
 
-/// What a parser read.
+// What a parser read.
 #[derive(Default)]
 pub struct Parsed {
     values: Vec<(String, String)>,
     flags: Vec<String>,
     pairs: Vec<(String, (String, String))>,
     lists: Vec<(String, Vec<String>)>,
-    /// The positional arguments, in order.
+    // The positional arguments, in order.
     pub positional: Vec<String>,
 }
 
 impl Parsed {
-    /// The last value given for `name`, or `default`.
+    // The last value given for `name`, or `default`.
     #[must_use]
     pub fn text<'a>(&'a self, name: &str, default: &'a str) -> &'a str {
         self.values
@@ -75,7 +75,7 @@ impl Parsed {
             .map_or(default, |(_, v)| v.as_str())
     }
 
-    /// Every value given for `name`, in order (argparse's `action="append"`).
+    // Every value given for `name`, in order (argparse's `action="append"`).
     #[must_use]
     pub fn all(&self, name: &str) -> Vec<&str> {
         self.values
@@ -85,7 +85,7 @@ impl Parsed {
             .collect()
     }
 
-    /// The last value given for any of `names` (argparse's flags sharing one `dest`), or `default`.
+    // The last value given for any of `names` (argparse's flags sharing one `dest`), or `default`.
     #[must_use]
     pub fn last_of<'a>(&'a self, names: &[&str], default: &'a str) -> &'a str {
         self.values
@@ -95,7 +95,7 @@ impl Parsed {
             .map_or(default, |(_, v)| v.as_str())
     }
 
-    /// Whether a value was given for `name`.
+    // Whether a value was given for `name`.
     #[must_use]
     pub fn has(&self, name: &str) -> bool {
         self.values.iter().any(|(k, _)| k == name)
@@ -115,7 +115,7 @@ impl Parsed {
             .map(|(_, (a, b))| (a.as_str(), b.as_str()))
     }
 
-    /// The last list given for `name`, or none.
+    // The last list given for `name`, or none.
     #[must_use]
     pub fn list(&self, name: &str) -> &[String] {
         self.lists
@@ -141,7 +141,7 @@ fn resolve<'a>(specs: &'a [Spec], word: &str) -> Result<Option<&'a Spec>, String
     Ok(hits.first().copied())
 }
 
-/// Whether `arg` is taken as an option by argparse, given these specs.
+// Whether `arg` is taken as an option by argparse, given these specs.
 fn looks_like_flag(arg: &str, specs: &[Spec]) -> bool {
     if !arg.starts_with('-') || arg.len() == 1 {
         return false;
@@ -153,20 +153,20 @@ fn looks_like_flag(arg: &str, specs: &[Spec]) -> bool {
     !(NEGATIVE.is_match(arg).unwrap_or(false) || arg.contains(' '))
 }
 
-/// Reads `args` against `specs`: an argument no spec names, a missing value or an ambiguous prefix is argparse's exit 2.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Reads `args` against `specs`: an argument no spec names, a missing value or an ambiguous prefix is argparse's exit 2.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn parse(args: &[String], specs: &[Spec]) -> Result<Parsed, String> {
     parse_with(args, specs, 0)
 }
 
-/// [`parse`], taking up to `positionals` arguments that are no flag as positional ones (`nargs="?"` each).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// [`parse`], taking up to `positionals` arguments that are no flag as positional ones (`nargs="?"` each).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn parse_with(args: &[String], specs: &[Spec], positionals: usize) -> Result<Parsed, String> {
     let mut out = Parsed::default();
     let mut i = 0;

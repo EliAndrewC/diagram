@@ -1,5 +1,5 @@
-//! The write cap's count over the real briefs `brief_load.py`'s tests held (`tests/tooling/fixtures/brief_load/`), each line what the
-//! Python printed for it (observed 2026-11-14, `brief_load.py record <brief>` at HEAD), and over scratch briefs for every other branch.
+// The write cap's count over the real briefs `brief_load.py`'s tests held (`tests/tooling/fixtures/brief_load/`), each line what the
+// Python printed for it (observed 2026-11-14, `brief_load.py record <brief>` at HEAD), and over scratch briefs for every other branch.
 
 use std::path::{Path, PathBuf};
 

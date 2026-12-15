@@ -1,48 +1,48 @@
-//! A conflicted process reviewer's notes part, `docs/process/reviewer-notes/part-<n>.md` (484 T34), merged BY ITEM (477 T443):
-//! from its three whole sides, each cut into its opening and its items, an item the `<!-- item: RN-<n> -->` line with everything
-//! down to the next item's, KEYED BY ITS ID. An item's CAPTION - the one-line paragraph just before its marker, a heading's aside,
-//! ending `:` or `)` ("A spec-cycle round's time (the GM, 2026-12-12):") - is its own; any other line before a marker is the item
-//! before it's (a `## ` heading opens a run of items and stays where it stands).
-//!
-//! WHY: on 2026-12-12 `make file-staged` stopped on part-15.md where `staging` had held RN-190 back (removed it with its caption)
-//! and the clone had appended RN-191 after it; the words merge ([`super::words`]) read the removal and the append as one change of
-//! the same words. The session merged it by hand (ebad2a52ac), and 477 T427's replay through `take_main::merge_as` still stopped.
-//!
-//! THE RULE, each text judged against the base with the blank space around it ignored, as a plan's sections are
-//! ([`super::sections`]): the opening is the side's that changed it; the clone's order is kept; an item only one side changed is
-//! that side's; one a side removed stays out where the other left it alone; an item only the builder has is placed after the item
-//! before it on the builder's side (first, where none stands before it). It STOPS, saying which, where both sides changed the
-//! opening or one item differently, where one side removed an item the other changed, where both added one id differently, or
-//! where a side holds one id twice. An item after the one it followed on either side is joined as it stood, one in a new place a
-//! blank line after the text before it, and the file ends at one line end: each current part merged with itself is itself.
+// A conflicted process reviewer's notes part, `docs/process/reviewer-notes/part-<n>.md` (484 T34), merged BY ITEM (477 T443):
+// from its three whole sides, each cut into its opening and its items, an item the `<!-- item: RN-<n> -->` line with everything
+// down to the next item's, KEYED BY ITS ID. An item's CAPTION - the one-line paragraph just before its marker, a heading's aside,
+// ending `:` or `)` ("A spec-cycle round's time (the GM, 2026-12-12):") - is its own; any other line before a marker is the item
+// before it's (a `## ` heading opens a run of items and stays where it stands).
+//
+// WHY: on 2026-12-12 `make file-staged` stopped on part-15.md where `staging` had held RN-190 back (removed it with its caption)
+// and the clone had appended RN-191 after it; the words merge ([`super::words`]) read the removal and the append as one change of
+// the same words. The session merged it by hand (ebad2a52ac), and 477 T427's replay through `take_main::merge_as` still stopped.
+//
+// THE RULE, each text judged against the base with the blank space around it ignored, as a plan's sections are
+// ([`super::sections`]): the opening is the side's that changed it; the clone's order is kept; an item only one side changed is
+// that side's; one a side removed stays out where the other left it alone; an item only the builder has is placed after the item
+// before it on the builder's side (first, where none stands before it). It STOPS, saying which, where both sides changed the
+// opening or one item differently, where one side removed an item the other changed, where both added one id differently, or
+// where a side holds one id twice. An item after the one it followed on either side is joined as it stood, one in a new place a
+// blank line after the text before it, and the file ends at one line end: each current part merged with itself is itself.
 
-/// The rule's name, as the carry says it.
+// The rule's name, as the carry says it.
 pub(super) const BY_ITEM: &str = "by item";
 
-/// Is `path` a part of the process reviewer's notes, `docs/process/reviewer-notes/part-<n>.md`?
+// Is `path` a part of the process reviewer's notes, `docs/process/reviewer-notes/part-<n>.md`?
 pub(super) fn is_part(path: &str) -> bool {
     path.strip_prefix("docs/process/reviewer-notes/part-")
         .and_then(|rest| rest.strip_suffix(".md"))
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// The id an item's marker line names, `RN-<n>`.
+// The id an item's marker line names, `RN-<n>`.
 fn item_id(line: &str) -> Option<&str> {
     line.trim()
         .strip_prefix("<!-- item: ")?
         .strip_suffix(" -->")
 }
 
-/// Is `line` an item's caption, a line of its own ending `:` or `)` that is no heading?
+// Is `line` an item's caption, a line of its own ending `:` or `)` that is no heading?
 fn caption(line: &str) -> bool {
     let line = line.trim();
     !line.starts_with('#') && (line.ends_with(':') || line.ends_with(')'))
 }
 
-/// An item: its id and its text.
+// An item: its id and its text.
 type Item = (String, String);
 
-/// Where `lines`' trailing caption starts - the caption line and the blank lines after it - where it holds one.
+// Where `lines`' trailing caption starts - the caption line and the blank lines after it - where it holds one.
 fn caption_at(lines: &[&str]) -> Option<usize> {
     let blanks = lines
         .iter()
@@ -54,7 +54,7 @@ fn caption_at(lines: &[&str]) -> Option<usize> {
     (alone && caption(lines[at])).then_some(at)
 }
 
-/// A part as its opening and its items in order - or the id it holds twice.
+// A part as its opening and its items in order - or the id it holds twice.
 fn split(text: &str) -> Result<(String, Vec<Item>), String> {
     let mut items: Vec<Item> = Vec::new();
     let mut opening = String::new();
@@ -80,12 +80,12 @@ fn split(text: &str) -> Result<(String, Vec<Item>), String> {
     Ok((opening, items))
 }
 
-/// Do two texts say the same, the blank space around them aside?
+// Do two texts say the same, the blank space around them aside?
 fn same(a: &str, b: &str) -> bool {
     a.trim() == b.trim()
 }
 
-/// Of a text both sides hold, beside the base's: the side's that changed it, or none where both did, differently.
+// Of a text both sides hold, beside the base's: the side's that changed it, or none where both did, differently.
 fn chosen<'a>(was: &str, ours: &'a str, theirs: &'a str) -> Option<&'a str> {
     if same(theirs, was) || same(theirs, ours) {
         Some(ours)
@@ -96,7 +96,7 @@ fn chosen<'a>(was: &str, ours: &'a str, theirs: &'a str) -> Option<&'a str> {
     }
 }
 
-/// The part of the three sides merged by item, or why it is left to a hand.
+// The part of the three sides merged by item, or why it is left to a hand.
 pub(super) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let side = |text: &str, whose: &str| {
         split(text).map_err(|id| format!("{whose} holds the item {id} twice"))

@@ -1,4 +1,4 @@
-//! The claim: every source of a taken number, each refusal, the renumber form and what the Python raised.
+// The claim: every source of a taken number, each refusal, the renumber form and what the Python raised.
 
 use std::path::{Path, PathBuf};
 
@@ -15,8 +15,8 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
     )
 }
 
-/// A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
-/// the develop branch layout (476 T26): the coordinator's tree `a` under its `.worktrees/` (its `.git` a FILE), named in the registry.
+// A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
+// the develop branch layout (476 T26): the coordinator's tree `a` under its `.worktrees/` (its `.git` a FILE), named in the registry.
 fn mirror(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
@@ -255,9 +255,9 @@ fn values_read_as_python_reads_them() {
     );
 }
 
-/// RED FIRST (463 T041): the develop branch layout - the coordinator's tree (its `.git` a FILE, named in the registry) claims under
-/// the main checkout's lock and ledger, and a builder's tree under `<m>/.worktrees/`, made by `git worktree add`, is a source of
-/// the next number and claims under the same main checkout.
+// RED FIRST (463 T041): the develop branch layout - the coordinator's tree (its `.git` a FILE, named in the registry) claims under
+// the main checkout's lock and ledger, and a builder's tree under `<m>/.worktrees/`, made by `git worktree add`, is a source of
+// the next number and claims under the same main checkout.
 #[test]
 fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     let (_dir, m, coord) = mirror("claim-layout");

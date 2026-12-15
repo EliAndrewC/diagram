@@ -1,17 +1,17 @@
-//! `make archive-split F=<feature>` (`l7r-gate plan split`): a feature's records cut into parts a session can read (451 T537, 462 T545,
-//! T555), rerunnable, in this order - the finished plan.md sections (every task ticked) moved to plan-done.md, plan-done.md and tasks-done.md
-//! folded into parts (`archive::fold`), the plan review's closed entries cut against the plan.md that results ([`review`]), and the
-//! report cut at its tables' rows (`archive::report`).
-//!
-//! THE REVIEW'S CUT (462 T545): the flat `plan-review.json` keeps the file's own format and its LIVE entries - every key but the three
-//! maps, `blocks` of a block plan.md holds, `tasks` of a task with a section in plan.md or an open box, `block_reviews` rounds naming a
-//! live block or a live task - so its writers (`plan-verdict`), its merge driver (`merge.rs`: an entry the split removed, unchanged on
-//! the other side, stays removed, the base holding it), the plan gate, the push's hold at HEAD and the review-round guard read it as
-//! before. Each closed task's entries - its tasks entry, the blocks its headings led, the rounds whose first task (or first block's) it
-//! is - go together into JSON parts of at most `archive::BOUND` bytes, in id order, under `archive/plan-review/`, `index.json` naming
-//! every task a part holds. A reader of a closed task's verdict reads `archive::review(read, task)`: `built_inside` for an archived
-//! host, the ledger's late row (`in_the_record`). WHY: 451's record stood at 5,074,158 bytes, its live part a few hundred KB (observed
-//! 2026-11-27, method: its blocks and rounds read against plan.md's headings); the tools read it whole every call.
+// `make archive-split F=<feature>` (`l7r-gate plan split`): a feature's records cut into parts a session can read (451 T537, 462 T545,
+// T555), rerunnable, in this order - the finished plan.md sections (every task ticked) moved to plan-done.md, plan-done.md and tasks-done.md
+// folded into parts (`archive::fold`), the plan review's closed entries cut against the plan.md that results ([`review`]), and the
+// report cut at its tables' rows (`archive::report`).
+//
+// THE REVIEW'S CUT (462 T545): the flat `plan-review.json` keeps the file's own format and its LIVE entries - every key but the three
+// maps, `blocks` of a block plan.md holds, `tasks` of a task with a section in plan.md or an open box, `block_reviews` rounds naming a
+// live block or a live task - so its writers (`plan-verdict`), its merge driver (`merge.rs`: an entry the split removed, unchanged on
+// the other side, stays removed, the base holding it), the plan gate, the push's hold at HEAD and the review-round guard read it as
+// before. Each closed task's entries - its tasks entry, the blocks its headings led, the rounds whose first task (or first block's) it
+// is - go together into JSON parts of at most `archive::BOUND` bytes, in id order, under `archive/plan-review/`, `index.json` naming
+// every task a part holds. A reader of a closed task's verdict reads `archive::review(read, task)`: `built_inside` for an archived
+// host, the ledger's late row (`in_the_record`). WHY: 451's record stood at 5,074,158 bytes, its live part a few hundred KB (observed
+// 2026-11-27, method: its blocks and rounds read against plan.md's headings); the tools read it whole every call.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -24,7 +24,7 @@ use super::sections::{blocks, leading_tasks, re, task_sections};
 use super::status::RECORD;
 use super::{fail, pretty, said, task};
 
-/// A task's sort key: its number, then its letter; a key that is no task last.
+// A task's sort key: its number, then its letter; a key that is no task last.
 fn order(id: &str) -> (u128, String) {
     let digits: String = id
         .chars()
@@ -37,7 +37,7 @@ fn order(id: &str) -> (u128, String) {
     )
 }
 
-/// The task a block key leads with (`### T18 Approach ...` -> T18), `-` for a block that is no task's.
+// The task a block key leads with (`### T18 Approach ...` -> T18), `-` for a block that is no task's.
 fn lead(key: &str) -> String {
     leading_tasks(key.trim_start_matches('#').trim())
         .first()
@@ -56,7 +56,7 @@ fn names(v: &Value, field: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The live record and the closed entries grouped by task: (the live record, task -> its closed entries in the flat file's shape).
+// The live record and the closed entries grouped by task: (the live record, task -> its closed entries in the flat file's shape).
 pub(super) fn cut_review(
     record: Map<String, Value>,
     plan: &str,
@@ -129,8 +129,8 @@ pub(super) fn cut_review(
     (live, groups)
 }
 
-/// The closed groups packed, in id order, into parts of at most [`BOUND`] bytes (a group larger than it alone in its part): each part
-/// (its lowest task, its highest, every task it holds - its groups' and its rounds' - and its JSON text).
+// The closed groups packed, in id order, into parts of at most [`BOUND`] bytes (a group larger than it alone in its part): each part
+// (its lowest task, its highest, every task it holds - its groups' and its rounds' - and its JSON text).
 pub(super) fn pack(feature: &str, groups: BTreeMap<String, Value>) -> Vec<Part> {
     let mut ordered: Vec<(String, Value)> = groups.into_iter().collect();
     ordered.sort_by_key(|(id, _)| order(id));
@@ -175,7 +175,7 @@ pub(super) fn pack(feature: &str, groups: BTreeMap<String, Value>) -> Vec<Part> 
         .collect()
 }
 
-/// The open boxes of `dir`'s tasks.md.
+// The open boxes of `dir`'s tasks.md.
 fn open_tasks(dir: &Path) -> BTreeSet<String> {
     // read whole, a rolled-over tasks.md's parts too (477 T330)
     let text = super::once::tasks(dir);
@@ -186,10 +186,10 @@ fn open_tasks(dir: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-/// Cut `dir`'s plan review: the closed entries into parts, then the flat record rewritten with the live ones; the parts written.
-///
-/// # Errors
-/// A record that is not a JSON object, or a file that cannot be written.
+// Cut `dir`'s plan review: the closed entries into parts, then the flat record rewritten with the live ones; the parts written.
+//
+// # Errors
+// A record that is not a JSON object, or a file that cannot be written.
 pub(super) fn review(dir: &Path) -> Result<Vec<String>, String> {
     let path = dir.join(RECORD);
     let Ok(text) = std::fs::read_to_string(&path) else {
@@ -210,7 +210,7 @@ pub(super) fn review(dir: &Path) -> Result<Vec<String>, String> {
     Ok(written)
 }
 
-/// The verb: each step in order, its counts said; the first failure is the verb's.
+// The verb: each step in order, its counts said; the first failure is the verb's.
 pub(super) fn split(dir: &Path) -> crate::Reply {
     let moved = task::archive(dir, None);
     let step = archive::fold(dir, true).and_then(|mut parts| {
@@ -246,8 +246,8 @@ pub(super) fn split(dir: &Path) -> crate::Reply {
     }
 }
 
-/// `make request-split F=` (`l7r-gate plan request-split`, 477 T294): the feature's request.md past the md-size bar cut into
-/// `request/` parts, whole dated sections each, the index left in request.md (`archive::request`).
+// `make request-split F=` (`l7r-gate plan request-split`, 477 T294): the feature's request.md past the md-size bar cut into
+// `request/` parts, whole dated sections each, the index left in request.md (`archive::request`).
 pub(super) fn request(dir: &Path) -> crate::Reply {
     let at = dir.join(archive::request::REQUEST);
     match archive::request::write(dir) {
@@ -279,9 +279,9 @@ pub(super) fn request(dir: &Path) -> crate::Reply {
     }
 }
 
-/// `make plan-split F=` (`l7r-gate plan plan-split`, 477 T238): the feature's plan.md past the md-size bar rolled over, its oldest
-/// open task sections moved whole into `plan/` parts and listed where they stood (`archive::plan_parts`), every reader of the plan
-/// reading them there.
+// `make plan-split F=` (`l7r-gate plan plan-split`, 477 T238): the feature's plan.md past the md-size bar rolled over, its oldest
+// open task sections moved whole into `plan/` parts and listed where they stood (`archive::plan_parts`), every reader of the plan
+// reading them there.
 pub(super) fn open_plan(dir: &Path) -> crate::Reply {
     use archive::plan_parts;
     let at = dir.join(plan_parts::PLAN);

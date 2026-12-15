@@ -1,6 +1,6 @@
-//! `make pool-run` (477 T344), red first: a run list set in the GM's order with each task's depth, listed, ended by `CLEAR=1` or
-//! `make pool-resume` (the tasks filed under it named, still held); setting it lifts a pause and the listed tasks' holds; refused
-//! for a bad `FOLLOW=`, words naming no task, a knob that does not read, and outside a repository; unwritable, said.
+// `make pool-run` (477 T344), red first: a run list set in the GM's order with each task's depth, listed, ended by `CLEAR=1` or
+// `make pool-resume` (the tasks filed under it named, still held); setting it lifts a pause and the listed tasks' holds; refused
+// for a bad `FOLLOW=`, words naming no task, a knob that does not read, and outside a repository; unwritable, said.
 
 use l7r_shared::pool_hold;
 
@@ -107,8 +107,8 @@ fn a_run_is_set_in_order_listed_and_ended() {
     );
 }
 
-/// A plan review of 477 T344: a listed name with no open box (a typo, a wrong feature, a box ticked already) is refused, nothing
-/// set - it would count done at once and the done line name it finished.
+// A plan review of 477 T344: a listed name with no open box (a typo, a wrong feature, a box ticked already) is refused, nothing
+// set - it would count done at once and the done line name it finished.
 #[test]
 fn a_name_with_no_open_box_is_refused() {
     let (_dir, root) = layout_world("pool-run-typo");
@@ -261,14 +261,14 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
     assert_eq!(crate::cli("pool-run", &[], &root).code, 0);
 }
 
-/// The fixture's tasks file with each task's kind tag (477 T360): T01 structural, T02 a local fix, T03 none.
+// The fixture's tasks file with each task's kind tag (477 T360): T01 structural, T02 a local fix, T03 none.
 fn kinded(root: &std::path::Path) {
     let tasks = "# Tasks\n\n- [ ] T01 [kind: structural/tooling] the first\n- [ ] T02 [kind: local/tooling] the second\n- [ ] T03 physical\n";
     std::fs::write(root.join("specs/9001-x/tasks.md"), tasks).unwrap();
 }
 
-/// 477 T360, red first: a listed task's depth is its kind's (477 T348's `change_kind::follow`), the system-wide knob's only for a
-/// task with no kind, a task's own `:<n>` over either; the listing names each task's kind, depth and cap.
+// 477 T360, red first: a listed task's depth is its kind's (477 T348's `change_kind::follow`), the system-wide knob's only for a
+// task with no kind, a task's own `:<n>` over either; the listing names each task's kind, depth and cap.
 #[test]
 fn a_listed_task_s_depth_is_its_kind_s_and_the_listing_names_it() {
     let (_dir, root) = layout_world("pool-run-kind-depth");
@@ -288,8 +288,8 @@ fn a_listed_task_s_depth_is_its_kind_s_and_the_listing_names_it() {
     assert!(listed.ends_with(want), "{listed}");
 }
 
-/// 477 T360, red first: the follow-ups joined are counted under the kind of the task that shook them out, against that kind's cap
-/// - a local fix's third held while a structural change's still join - and a parent with no kind against the system-wide cap.
+// 477 T360, red first: the follow-ups joined are counted under the kind of the task that shook them out, against that kind's cap
+// - a local fix's third held while a structural change's still join - and a parent with no kind against the system-wide cap.
 #[test]
 fn follow_ups_are_capped_by_their_parent_s_kind() {
     let (_dir, root) = layout_world("pool-run-kind-cap");
@@ -327,8 +327,8 @@ fn follow_ups_are_capped_by_their_parent_s_kind() {
     assert_eq!(r.joined.len(), 15);
 }
 
-/// CLEAR=1 whose run lifted a pause that cannot be written back: the run ended, the pause's loss said with the command that puts it
-/// back.
+// CLEAR=1 whose run lifted a pause that cannot be written back: the run ended, the pause's loss said with the command that puts it
+// back.
 #[test]
 fn a_pause_that_cannot_be_put_back_is_said_with_its_command() {
     let (_dir, root) = layout_world("pool-run-unpaused");

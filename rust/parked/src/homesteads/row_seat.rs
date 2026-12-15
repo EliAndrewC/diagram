@@ -1,25 +1,25 @@
-//! A row village's farms seated along its streets (feature 444 T30, `rows.py` `seat_rows`): the first street on the stretch of the
-//! hard ground's edge that holds the most clear frames, the further streets set out parallel past its far row and their holdings,
-//! each seat offered once to the placer at the frame's own house offset, exact, while every planned street's tread is reserved.
-//!
-//! Research:
-//!     row farm faces its street - DEVIATION research/questions/0033-row-villages-resson.drawing.html: the page draws only the first of the two attested forms; never turned to its street - every frame keeps the settlement's one windward orientation (grove to windward, open front to lee) on either side of the street, so only the grove-to-windward form is drawn
-//!     far-row dry-field share - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: each far-row farm's holding one lot wide and `HOLDING_DEPTH_FRAMES` lots deep, all dry field; the near row and a one-sided row hold none
-//!     far-row farm only with its holding - research/questions/0033-row-villages-resson.drawing.html: a far-row seat whose holding does not fit clear is passed over
-//!     farms to a street - research/questions/0033-row-villages-resson.drawing.html: a full street gets a further street set out parallel beside it, never a second row behind
-//!     farms one frame apart, the holding never more than 240 ft - research/questions/0033-row-villages-resson.drawing.html: the row steps one frame along its street (`row_step`, the frame's reach), its holding one lot wide, never past Santome's 240 ft lots
-//!     the next street past the last one's holdings - research/questions/0033-row-villages-resson.drawing.html: each further street is set out past the last street's frames and their holdings
-//!     holding set behind its frame - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); the strip starts half the 15 ft gap (7.5 ft) behind its farm's frame
-//!     at most `MAX_STREETS` (6) parallel streets - research/questions/0033-row-villages-resson.drawing.html: six parallel streets at most
-//!     front door's ground: a frame refused without `DOOR_ROOM_FT` (16 ft) and half `LANE_ROOM_FT` clear before its front - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); the 16 ft door room
-//!     frame off the street - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); half the street plus half `FIELD_KEEP_FT`, 15 ft off its centerline
-//!     first street on the hard ground's edge - research/questions/0033-row-villages-resson.drawing.html: the first street runs along the stretch of the hard ground's edge that holds the most clear frames (`best_row_line`)
-//!     streets rounded at a corner - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); a street is rounded on the inside of a corner at `street_bend_radius_ft`
-//!     the leeward row marked sheltered - research/questions/0033-row-villages-resson.drawing.html: on a street with farms on both sides, where the settlement rolled the sheltered form, a farm with its street and the grove row beyond it to windward is seated as a full farm and marked `sheltered`
-//!     a street across the wind - GUESS: within 67.5 degrees of the farm's windward bearing; no page gives an angle
-//!     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 30 (holdings clipped 30 px inside the sheet)
-//!     its street run - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - the street laid one lot longer than its row, with a row's length of slack (where no street of that length has room for every farm, one laid twice as long, its room asked before any farm stands), kept half a frame inside the sheet (two lots of slack, the Python's, left a row against the sheet one farm short: the Rust stage gate's seed 729966, 18 of 19); where that row falls short of the households, the row is seated too on the street Python chose - two lots of slack, ranked by its own clear frames - and the one seating more kept (seed 290494: 14 of 19 on the first, 19 on Python's)
-//!     street tread reserved - research/questions/0081-village-lanes.drawing.html: a way's corridor kept clear of built and worked ground while its farms are seated; released when the row is seated
+// A row village's farms seated along its streets (feature 444 T30, `rows.py` `seat_rows`): the first street on the stretch of the
+// hard ground's edge that holds the most clear frames, the further streets set out parallel past its far row and their holdings,
+// each seat offered once to the placer at the frame's own house offset, exact, while every planned street's tread is reserved.
+//
+// Research:
+//     row farm faces its street - DEVIATION research/questions/0033-row-villages-resson.drawing.html: the page draws only the first of the two attested forms; never turned to its street - every frame keeps the settlement's one windward orientation (grove to windward, open front to lee) on either side of the street, so only the grove-to-windward form is drawn
+//     far-row dry-field share - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: each far-row farm's holding one lot wide and `HOLDING_DEPTH_FRAMES` lots deep, all dry field; the near row and a one-sided row hold none
+//     far-row farm only with its holding - research/questions/0033-row-villages-resson.drawing.html: a far-row seat whose holding does not fit clear is passed over
+//     farms to a street - research/questions/0033-row-villages-resson.drawing.html: a full street gets a further street set out parallel beside it, never a second row behind
+//     farms one frame apart, the holding never more than 240 ft - research/questions/0033-row-villages-resson.drawing.html: the row steps one frame along its street (`row_step`, the frame's reach), its holding one lot wide, never past Santome's 240 ft lots
+//     the next street past the last one's holdings - research/questions/0033-row-villages-resson.drawing.html: each further street is set out past the last street's frames and their holdings
+//     holding set behind its frame - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); the strip starts half the 15 ft gap (7.5 ft) behind its farm's frame
+//     at most `MAX_STREETS` (6) parallel streets - research/questions/0033-row-villages-resson.drawing.html: six parallel streets at most
+//     front door's ground: a frame refused without `DOOR_ROOM_FT` (16 ft) and half `LANE_ROOM_FT` clear before its front - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); the 16 ft door room
+//     frame off the street - GUESS: searched, the record silent (feature 417 T29 pass B, 2026-10-25); half the street plus half `FIELD_KEEP_FT`, 15 ft off its centerline
+//     first street on the hard ground's edge - research/questions/0033-row-villages-resson.drawing.html: the first street runs along the stretch of the hard ground's edge that holds the most clear frames (`best_row_line`)
+//     streets rounded at a corner - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); a street is rounded on the inside of a corner at `street_bend_radius_ft`
+//     the leeward row marked sheltered - research/questions/0033-row-villages-resson.drawing.html: on a street with farms on both sides, where the settlement rolled the sheltered form, a farm with its street and the grove row beyond it to windward is seated as a full farm and marked `sheltered`
+//     a street across the wind - GUESS: within 67.5 degrees of the farm's windward bearing; no page gives an angle
+//     its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 30 (holdings clipped 30 px inside the sheet)
+//     its street run - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - the street laid one lot longer than its row, with a row's length of slack (where no street of that length has room for every farm, one laid twice as long, its room asked before any farm stands), kept half a frame inside the sheet (two lots of slack, the Python's, left a row against the sheet one farm short: the Rust stage gate's seed 729966, 18 of 19); where that row falls short of the households, the row is seated too on the street Python chose - two lots of slack, ranked by its own clear frames - and the one seating more kept (seed 290494: 14 of 19 on the first, 19 on Python's)
+//     street tread reserved - research/questions/0081-village-lanes.drawing.html: a way's corridor kept clear of built and worked ground while its farms are seated; released when the row is seated
 
 #![expect(
     clippy::cast_precision_loss,
@@ -38,58 +38,58 @@ use super::rows::{
 use super::Counts;
 use crate::field::fan::Pt;
 
-/// Half a lane's room before a farm's front door (`LANE_ROOM_FT` / 2).
-///
-/// Research:
-///     lane room - research/questions/0081-village-lanes.drawing.html: 32 ft of lane room, half of it before the door
+// Half a lane's room before a farm's front door (`LANE_ROOM_FT` / 2).
+//
+// Research:
+//     lane room - research/questions/0081-village-lanes.drawing.html: 32 ft of lane room, half of it before the door
 const LANE_PAD_FT: f64 = 32.0 / 2.0;
 
-/// A street within 67.5 degrees of the farm's windward bearing shelters it.
+// A street within 67.5 degrees of the farm's windward bearing shelters it.
 fn sheltered_by_the_row_across(side: i32, normal: Pt, wind: Pt) -> bool {
     -f64::from(side) * (normal.0 * wind.0 + normal.1 * wind.1) > 67.5_f64.to_radians().cos()
 }
 
-/// What a row village is seated on beyond its grove farms' site: the hard ground, the planned seat, the line's form and sides, the
-/// sheltered form's roll and the wind, the farms' front face, and the sheet.
+// What a row village is seated on beyond its grove farms' site: the hard ground, the planned seat, the line's form and sides, the
+// sheltered form's roll and the wind, the farms' front face, and the sheet.
 #[derive(Clone, Copy)]
 pub struct RowSite<'a> {
-    /// The grove farms' site (its `streets` filled here).
+    // The grove farms' site (its `streets` filled here).
     pub gs: GroveSite<'a>,
-    /// The ground a row may not stand on.
+    // The ground a row may not stand on.
     pub hard: &'a Hard,
-    /// The planned seat's point.
+    // The planned seat's point.
     pub anchor: Pt,
-    /// Both sides of the street, or the far side only?
+    // Both sides of the street, or the far side only?
     pub both: bool,
-    /// A street laid first, or the dry edge.
+    // A street laid first, or the dry edge.
     pub form: Form,
-    /// Did the settlement roll the sheltered leeward row, and the wind's vector.
+    // Did the settlement roll the sheltered leeward row, and the wind's vector.
     pub shelter: (bool, Pt),
-    /// The face a farm's grove leaves open, where its way in is (a page direction).
+    // The face a farm's grove leaves open, where its way in is (a page direction).
     pub front: Pt,
-    /// The sheet (its width and height).
+    // The sheet (its width and height).
     pub sheet: (f64, f64),
 }
 
-/// A row village seated: the seating, each street that seated a farm (its points on the sheet) with its farms' houses, each holding
-/// reserved (its ring, the street's tangent and normal at its farm, its depth, its farm's lot), and each seated farm's sheltered mark.
+// A row village seated: the seating, each street that seated a farm (its points on the sheet) with its farms' houses, each holding
+// reserved (its ring, the street's tangent and normal at its farm, its depth, its farm's lot), and each seated farm's sheltered mark.
 #[derive(Default)]
 pub struct Rows {
-    /// The seating.
+    // The seating.
     pub seating: Seating,
-    /// The streets that seated a farm, and the houses of each one's farms.
+    // The streets that seated a farm, and the houses of each one's farms.
     pub streets: Vec<(Vec<Pt>, Vec<Pt>)>,
-    /// The holdings: (ring, tangent, normal, depth, lot).
+    // The holdings: (ring, tangent, normal, depth, lot).
     pub holdings: Vec<(Vec<Pt>, Pt, Pt, f64, usize)>,
-    /// Each seated farm's sheltered mark.
+    // Each seated farm's sheltered mark.
     pub sheltered: Vec<bool>,
-    /// Asked only (`seat_along`'s `ask_only`): the farms the row's frames admit, every rule asked and none stood.
+    // Asked only (`seat_along`'s `ask_only`): the farms the row's frames admit, every rule asked and none stood.
     pub room: usize,
 }
 
-/// A row's streets: `first` and the streets set out parallel beside it, each past the last street's far row (its holdings with it,
-/// on both sides) and a lane's room, by the frame's depth along the line's normal (cohort seed 901: on a diagonal street a frame
-/// reaches deeper), each rounded on the inside of a corner.
+// A row's streets: `first` and the streets set out parallel beside it, each past the last street's far row (its holdings with it,
+// on both sides) and a lane's room, by the frame's depth along the line's normal (cohort seed 901: on a diagonal street a frame
+// reaches deeper), each rounded on the inside of a corner.
 fn planned_streets(
     first: &[(Pt, Pt)],
     frame: super::layout::Rect,
@@ -103,7 +103,7 @@ fn planned_streets(
         .collect()
 }
 
-/// How far each of a row's streets stands out from `first` (`planned_streets`), the first's own offset first.
+// How far each of a row's streets stands out from `first` (`planned_streets`), the first's own offset first.
 fn street_offsets(
     first: &[(Pt, Pt)],
     frame: super::layout::Rect,
@@ -124,20 +124,20 @@ fn street_offsets(
     )
 }
 
-/// Seat a row village's farms (`rows.seat_rows`).
+// Seat a row village's farms (`rows.seat_rows`).
 #[must_use]
 pub fn seat_rows(rs: &RowSite) -> Rows {
     seat_rows_as(rs, false)
 }
 
-/// The farms a row village's frames admit on its seat, every rule asked and none stood: the larger room of its first streets
-/// (`seat_rows`' choice), for the seating to choose its margin before any house stands (feature 444 T31, S4).
+// The farms a row village's frames admit on its seat, every rule asked and none stood: the larger room of its first streets
+// (`seat_rows`' choice), for the seating to choose its margin before any house stands (feature 444 T31, S4).
 #[must_use]
 pub fn row_room(rs: &RowSite) -> Rows {
     seat_rows_as(rs, true)
 }
 
-/// `seat_rows`, or - `ask_only` - its room alone (`Rows::room`, the street chosen's), nothing seated.
+// `seat_rows`, or - `ask_only` - its room alone (`Rows::room`, the street chosen's), nothing seated.
 #[expect(
     clippy::too_many_lines,
     reason = "the row's setup and its first streets' rooms asked in the one order the seating reads them"
@@ -270,8 +270,8 @@ fn seat_rows_as(rs: &RowSite, ask_only: bool) -> Rows {
     got
 }
 
-/// What a row's seating along a first street reads beyond the site: the frame, its judgment, the holding's depth, the frame's gap off
-/// the street and the sheet's inner bounds.
+// What a row's seating along a first street reads beyond the site: the frame, its judgment, the holding's depth, the frame's gap off
+// the street and the sheet's inner bounds.
 struct Plan {
     frame: super::layout::Rect,
     fr: Frames,
@@ -284,9 +284,9 @@ struct Plan {
     clippy::too_many_lines,
     reason = "the row's one loop, as `seat_rows` runs it, its room asked by the same steps"
 )]
-/// The row's farms seated along `first` and the streets set out beside it; `ask_only`, its room counted instead - each frame
-/// asked every rule a farm is seated by, the farms admitted counted (`Rows::room`), nothing stood (S4: every rule asked of a
-/// candidate before it is placed; nothing placed is dropped).
+// The row's farms seated along `first` and the streets set out beside it; `ask_only`, its room counted instead - each frame
+// asked every rule a farm is seated by, the farms admitted counted (`Rows::room`), nothing stood (S4: every rule asked of a
+// candidate before it is placed; nothing placed is dropped).
 fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> Rows {
     let mut out = Rows::default();
     let gs0 = &rs.gs;
@@ -415,15 +415,15 @@ fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> 
     out
 }
 
-/// The seats of one stretch of `line` between its crossings of the streams and the hard ground its tread meets - the stretch
-/// holding the most, the first of a tie - so a street's farms stand on one bank and on one stretch of open ground, and the street
-/// laid along its farms (`street.drawn_span`) crosses neither.
-///
-/// Research:
-///     a row's farms on one stretch of its street - GUESS: no source could speak to it, a value of ours (feature 444 T32: cohort seed
-///     3, a street laid twice its row's length ran on across its brook, a farm was seated on the far bank, and the street crossed the
-///     brook between two crossing places; pinned row 901, a street's farms seated either side of the dry hem's plots, and the street
-///     between them refused on the plots); the street's further stretch is laid as another street would be, never between its farms
+// The seats of one stretch of `line` between its crossings of the streams and the hard ground its tread meets - the stretch
+// holding the most, the first of a tie - so a street's farms stand on one bank and on one stretch of open ground, and the street
+// laid along its farms (`street.drawn_span`) crosses neither.
+//
+// Research:
+//     a row's farms on one stretch of its street - GUESS: no source could speak to it, a value of ours (feature 444 T32: cohort seed
+//     3, a street laid twice its row's length ran on across its brook, a farm was seated on the far bank, and the street crossed the
+//     brook between two crossing places; pinned row 901, a street's farms seated either side of the dry hem's plots, and the street
+//     between them refused on the plots); the street's further stretch is laid as another street would be, never between its farms
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"

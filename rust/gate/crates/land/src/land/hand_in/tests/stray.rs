@@ -1,7 +1,7 @@
-//! 468 T36, RED FIRST: a `make task-add` still running in the builder's tree when `make builder-done` ran had its box and section
-//! swept into the task's hand-in (463 T90's 4f5877ceb4 carried a duplicate T103, 2026-12-01). The filing's own mark in the tree's git
-//! directory (`l7r_gate_task::task_add::in_flight`) names its text: the hand-in commits the task's work without it, says so, and puts
-//! it back in the tree uncommitted; a mark whose writer is gone is stale, its text carried as a filing that ended.
+// 468 T36, RED FIRST: a `make task-add` still running in the builder's tree when `make builder-done` ran had its box and section
+// swept into the task's hand-in (463 T90's 4f5877ceb4 carried a duplicate T103, 2026-12-01). The filing's own mark in the tree's git
+// directory (`l7r_gate_task::task_add::in_flight`) names its text: the hand-in commits the task's work without it, says so, and puts
+// it back in the tree uncommitted; a mark whose writer is gone is stale, its text carried as a filing that ended.
 
 use super::{done, handed, landed, pool};
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 const BOX: &str = "- [ ] T50 a find filed while the hand-in ran\n      research: rendering\n";
 const SECTION: &str = "### T50 (<why: a stub>)\n\n";
 
-/// The tree's tasks.md and plan.md with the filing's text in, and its mark written for `pid`.
+// The tree's tasks.md and plan.md with the filing's text in, and its mark written for `pid`.
 fn filing(tree: &std::path::Path, pid: u32) {
     let tasks = std::fs::read_to_string(tree.join("specs/451-x/tasks.md")).unwrap();
     put(tree, "specs/451-x/tasks.md", &format!("{tasks}{BOX}"));
@@ -75,7 +75,7 @@ fn a_hand_in_whose_only_change_is_a_running_filing_has_nothing_to_commit() {
         .ends_with(BOX));
 }
 
-/// The filings' lock that cannot be taken (a directory stands at its path): the hand-in refuses and does nothing.
+// The filings' lock that cannot be taken (a directory stands at its path): the hand-in refuses and does nothing.
 #[test]
 fn a_filing_lock_that_cannot_be_taken_refuses_the_hand_in() {
     let (_dir, root, tree) = pool("hand-in-stray-lock");

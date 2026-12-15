@@ -2,44 +2,23 @@
 // project"): plain `//` everywhere, no `///` or `//!`. What a comment says is the same in any of the three - a reader takes the
 // comment lines directly above an item as its doc and a file's top-of-file comment block as its module header - so the readers
 // share `text`, `module_header` and `item_doc` here, and `doc_marks` finds a real `///` or `//!` (never one inside a string
-// literal) for `check comment-form`, which refuses a new one and rewrites it with `plain`. The old forms still read the same
-// until the workspace's are swept: a `//!` line is a module-header line wherever it stands, and ends an item's comment run.
+// literal) for `check comment-form`, which refuses a new one and rewrites it with `plain`. The workspace's old forms were swept
+// (477 T580), so the readers read `//` alone: a `///` or `//!` the check let through reads as a plain comment opening `/` or `!`.
 
 use crate::codeid::{find, raw_open};
 
-// What a comment line says, its marker dropped (`//`, `///` or `//!`, then one space), or None for a line that is not a comment.
-// `////` is a plain comment whose text opens with `//`, as rustdoc reads it.
+// What a comment line says, its `//` and one space after it dropped, or None for a line that is not a comment.
 #[must_use]
 pub fn text(line: &str) -> Option<&str> {
     let rest = line.trim_start().strip_prefix("//")?;
-    let rest = match rest.as_bytes() {
-        [b'!', ..] => &rest[1..],
-        [b'/', next, ..] if *next != b'/' => &rest[1..],
-        [b'/'] => "",
-        _ => rest,
-    };
     Some(rest.strip_prefix(' ').unwrap_or(rest))
 }
 
-// Whether `line` is an old-form module doc line (`//!`).
-fn module_mark(line: &str) -> bool {
-    line.trim_start().starts_with("//!")
-}
-
 // A file's module header: its top-of-file comment block, read only where a blank line, an inner attribute (`#![`) or the file's end
-// follows it - a block that runs straight into an item is that item's doc. A file still holding the old `//!` form is read as
-// rustdoc read it: every `//!` line, wherever it stands.
+// follows it - a block that runs straight into an item is that item's doc.
 #[must_use]
 pub fn module_header(source: &str) -> String {
     let lines: Vec<&str> = source.lines().collect();
-    if lines.iter().any(|l| module_mark(l)) {
-        return lines
-            .iter()
-            .filter(|l| module_mark(l))
-            .filter_map(|l| text(l))
-            .collect::<Vec<_>>()
-            .join("\n");
-    }
     let run = lines.iter().take_while(|l| text(l).is_some()).count();
     let after = lines.get(run).map(|l| l.trim_start());
     if run == 0 || after.is_some_and(|l| !l.is_empty() && !l.starts_with("#![")) {
@@ -53,7 +32,7 @@ pub fn module_header(source: &str) -> String {
 }
 
 // The doc of the item whose first line is `lines[at]`: the comment lines directly above it, through its attributes (`#[`), to the
-// first blank line, line of code or old-form module line (`//!`), in their order.
+// first blank line or line of code, in their order.
 #[must_use]
 pub fn item_doc<'a>(lines: &[&'a str], at: usize) -> Vec<&'a str> {
     let mut doc: Vec<&str> = lines[..at.min(lines.len())]
@@ -61,7 +40,7 @@ pub fn item_doc<'a>(lines: &[&'a str], at: usize) -> Vec<&'a str> {
         .rev()
         .take_while(|l| {
             let t = l.trim_start();
-            t.starts_with("#[") || (text(t).is_some() && !module_mark(t))
+            t.starts_with("#[") || text(t).is_some()
         })
         .filter_map(|l| text(l))
         .collect();

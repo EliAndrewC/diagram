@@ -1,7 +1,7 @@
-//! PROCESS: `RESEARCH_POINTER_NAMES_FRAGMENT`
-//!
-//! Pointers to the research resolve, and none is of a retired form (features 301, 303; feature 449 T065, from `check-research-pointers.py`). A pointer names a question's file or a section of `research/contents.json`, never a built
-//! page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// PROCESS: `RESEARCH_POINTER_NAMES_FRAGMENT`
+//
+// Pointers to the research resolve, and none is of a retired form (features 301, 303; feature 449 T065, from `check-research-pointers.py`). A pointer names a question's file or a section of `research/contents.json`, never a built
+// page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -73,7 +73,7 @@ fn pattern(text: &str) -> Regex {
     l7r_shared::regex::build(text).unwrap()
 }
 
-/// The forms every line is asked about.
+// The forms every line is asked about.
 struct Forms {
     question: Regex,
     section: Regex,
@@ -108,17 +108,17 @@ impl Forms {
     }
 }
 
-/// `[\w.-]`, the character none of the pointer forms may follow.
+// `[\w.-]`, the character none of the pointer forms may follow.
 fn wordish(c: char) -> bool {
     c.is_alphanumeric() || c == '_' || c == '.' || c == '-'
 }
 
-/// Whether a `research/` that follows `before` is the record's: the path it opens names it from the repository's root (467 T28).
-/// A bare `research/` is; one below another directory only where what precedes it is a root - `.` and `..` alone, a shell variable,
-/// or a path ending in the repository (`.../diagram/`, a worktree's `.../diagram/.worktrees/<name>/` in the develop
-/// branch layout (463 T044), its GitHub `.../diagram/blob/<ref>/`).
-/// So a crate's `rust/gate/crates/research/src/`, or a site's `/papers/research/`, is no pointer: the substring match read the
-/// first as the retired page directory `research/src/`, red at the correctness tier's check-491 and check-498 (2026-12-01).
+// Whether a `research/` that follows `before` is the record's: the path it opens names it from the repository's root (467 T28).
+// A bare `research/` is; one below another directory only where what precedes it is a root - `.` and `..` alone, a shell variable,
+// or a path ending in the repository (`.../diagram/`, a worktree's `.../diagram/.worktrees/<name>/` in the develop
+// branch layout (463 T044), its GitHub `.../diagram/blob/<ref>/`).
+// So a crate's `rust/gate/crates/research/src/`, or a site's `/papers/research/`, is no pointer: the substring match read the
+// first as the retired page directory `research/src/`, red at the correctness tier's check-491 and check-498 (2026-12-01).
 fn from_root(before: &str) -> bool {
     let Some(path) = before.strip_suffix('/') else {
         return true;
@@ -137,7 +137,7 @@ fn from_root(before: &str) -> bool {
             && matches!(at(2), Some(WORKTREES | "blob" | "tree")))
 }
 
-/// `finditer` for a form anchored at `research/`: each occurrence not glued to what precedes it, tried once, so that a long line costs its occurrences rather than a scan per character (the look-behind, by hand).
+// `finditer` for a form anchored at `research/`: each occurrence not glued to what precedes it, tried once, so that a long line costs its occurrences rather than a scan per character (the look-behind, by hand).
 fn at_research<'t>(re: &Regex, line: &'t str) -> Vec<Captures<'t>> {
     let (mut out, mut from) = (Vec::new(), 0);
     while let Some(found) = line[from..].find("research/") {
@@ -158,7 +158,7 @@ fn group<'t>(c: &Captures<'t>, n: usize) -> &'t str {
     c.get(n).map_or("", |m| m.as_str())
 }
 
-/// The migration's mapping and the record as it stands.
+// The migration's mapping and the record as it stands.
 struct Mapping {
     files: BTreeMap<String, String>,
     pages: BTreeMap<String, String>,
@@ -166,7 +166,7 @@ struct Mapping {
     questions: BTreeSet<String>,
     sections: BTreeSet<String>,
     heads: BTreeSet<String>,
-    /// The lengths of `heads`, longest first: the longest name wins, as the alternation did.
+    // The lengths of `heads`, longest first: the longest name wins, as the alternation did.
     lengths: Vec<usize>,
     old_md: Regex,
     old_dir: Regex,
@@ -189,9 +189,9 @@ fn walk_sections(list: &Value, into: &mut BTreeSet<String>) {
     }
 }
 
-/// The alternation, longest first: a shorter name must not win over the longer one it opens.
-/// One instantiation, a `Vec` (feature 449 T116): generic over its iterator, the caller's instantiation reached its sort's key only with two
-/// names or more, which the real tree alone gave.
+// The alternation, longest first: a shorter name must not win over the longer one it opens.
+// One instantiation, a `Vec` (feature 449 T116): generic over its iterator, the caller's instantiation reached its sort's key only with two
+// names or more, which the real tree alone gave.
 fn alternation(mut sorted: Vec<&str>) -> String {
     sorted.sort_by_key(|n| std::cmp::Reverse(n.len()));
     if sorted.is_empty() {
@@ -204,7 +204,7 @@ fn alternation(mut sorted: Vec<&str>) -> String {
         .join("|")
 }
 
-/// Each `<page>[ /]<NNN>` of a line: `(whole, page, number)`. Found from the digits outward, since the alternation of every old page name, tried at each character of a long line, was quadratic (77 s, feature 383).
+// Each `<page>[ /]<NNN>` of a line: `(whole, page, number)`. Found from the digits outward, since the alternation of every old page name, tried at each character of a long line, was quadratic (77 s, feature 383).
 fn old_numbers<'t>(line: &'t str, mapping: &Mapping) -> Vec<(&'t str, &'t str, &'t str)> {
     let bytes = line.as_bytes();
     let mut out = Vec::new();
@@ -321,7 +321,7 @@ impl Mapping {
     }
 }
 
-/// The question files and sections one line names; whether each exists is asked of the record as it stands.
+// The question files and sections one line names; whether each exists is asked of the record as it stands.
 fn refs(forms: &Forms, text: &str) -> (Vec<String>, Vec<String>) {
     let of = |re: &Regex| {
         at_research(re, text)
@@ -387,7 +387,7 @@ fn head(path: &str) -> &str {
     path.split('/').next().unwrap_or_default()
 }
 
-/// The retired forms in one line, read from the migration's mapping alone.
+// The retired forms in one line, read from the migration's mapping alone.
 fn retired(
     forms: &Forms,
     text: &str,
@@ -470,7 +470,7 @@ fn exempt(path: &str) -> bool {
         || EXEMPT_EXT.iter().any(|e| path.ends_with(e))
 }
 
-/// A span of text replaced by as many newlines as it held, so that line numbers stand.
+// A span of text replaced by as many newlines as it held, so that line numbers stand.
 fn blanked(re: &Regex, text: &str) -> String {
     re.replace_all(text, |c: &Captures<'_>| {
         "\n".repeat(group(c, 0).matches('\n').count())
@@ -478,7 +478,7 @@ fn blanked(re: &Regex, text: &str) -> String {
     .into_owned()
 }
 
-/// What one tracked file says wrongly.
+// What one tracked file says wrongly.
 fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> Vec<String> {
     let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
     // the two blanking patterns only where they can match: most files hold neither
@@ -505,8 +505,8 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
     bad
 }
 
-/// Every wrong pointer, in the order `git ls-files` names the files. On several threads: this reads every tracked file on
-/// every push and preflight, and the Python it replaced did so in 0.41 s on its content cache (`m:t065-pointers-warm`).
+// Every wrong pointer, in the order `git ls-files` names the files. On several threads: this reads every tracked file on
+// every push and preflight, and the Python it replaced did so in 0.41 s on its content cache (`m:t065-pointers-warm`).
 fn check(root: &Path) -> Vec<String> {
     let record = root.join(RECORD);
     if !record.is_dir() {
@@ -552,7 +552,7 @@ fn line_problems(
         .collect()
 }
 
-/// A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).
+// A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).
 type Row = (&'static str, bool, bool, bool, &'static str);
 
 const SELFTEST: [Row; 33] = [
@@ -613,7 +613,7 @@ fn own_record() -> (Forms, Mapping) {
     built
 }
 
-/// The rows whose verdict is not what they say.
+// The rows whose verdict is not what they say.
 fn wrong_rows<'a>(rows: &'a [Row], forms: &Forms, mapping: &Mapping) -> Vec<&'a str> {
     rows.iter()
         .filter(|(line, fixture, data, landed, want)| {
@@ -628,7 +628,7 @@ fn wrong_rows<'a>(rows: &'a [Row], forms: &Forms, mapping: &Mapping) -> Vec<&'a 
         .collect()
 }
 
-/// Prove the check still bites, over a record of its own.
+// Prove the check still bites, over a record of its own.
 fn selftest() -> Outcome {
     let (forms, mapping) = own_record();
     let wrong = wrong_rows(&SELFTEST, &forms, &mapping);
@@ -647,7 +647,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// `l7r-gate check research-pointers [ROOT]`.
+// `l7r-gate check research-pointers [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.first().is_some_and(|a| a == "--selftest") {
         return selftest();

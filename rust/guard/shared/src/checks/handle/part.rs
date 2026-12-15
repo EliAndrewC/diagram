@@ -1,9 +1,9 @@
-//! The check state as one hook call reads it (451 T490): every top-level key but the rows no hot call asks for. A Bash call under a
-//! plan hold, its end, and an Agent call no check names parsed the whole 3.0 MB `checks-open.json` - `dispatches` 2.29 MB of it,
-//! `versions` 0.51 MB - and read none of those rows, measured 2026-11-27. The rows are scanned and checked as JSON but not made
-//! values; [`Part::whole`] parses them from the same text the moment a call reads them or saves, so every save writes the whole
-//! state and every reader's answer is the whole parse's. A text the partial read cannot take (not JSON, not an object at the top, a
-//! row that is not an object) is parsed whole at once, as `load` reads it.
+// The check state as one hook call reads it (451 T490): every top-level key but the rows no hot call asks for. A Bash call under a
+// plan hold, its end, and an Agent call no check names parsed the whole 3.0 MB `checks-open.json` - `dispatches` 2.29 MB of it,
+// `versions` 0.51 MB - and read none of those rows, measured 2026-11-27. The rows are scanned and checked as JSON but not made
+// values; [`Part::whole`] parses them from the same text the moment a call reads them or saves, so every save writes the whole
+// state and every reader's answer is the whole parse's. A text the partial read cannot take (not JSON, not an object at the top, a
+// row that is not an object) is parsed whole at once, as `load` reads it.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -14,11 +14,11 @@ use serde_json::{Map, Value};
 
 use crate::checks::{falsy, parsed, text};
 
-/// The top-level keys left unparsed until a call reads them: no `edit`, `after`, plain launch or return reads them.
+// The top-level keys left unparsed until a call reads them: no `edit`, `after`, plain launch or return reads them.
 const ROWS: [&str; 3] = ["dispatches", "versions", "seen"];
 
-/// What `concerns` reads of one dispatch or hold: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and
-/// its dispatch time `t` (a number, else 0), which bounds a wave row's wait (451 T505).
+// What `concerns` reads of one dispatch or hold: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and
+// its dispatch time `t` (a number, else 0), which bounds a wave row's wait (451 T505).
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct Row {
     pub(super) aid: String,
@@ -29,7 +29,7 @@ pub(super) struct Row {
 }
 
 impl Row {
-    /// A row read from its value, as `concerns` read it before 451 T490.
+    // A row read from its value, as `concerns` read it before 451 T490.
     pub(super) fn of(d: &Value) -> Self {
         Self {
             aid: text(d, "aid").to_owned(),
@@ -41,33 +41,33 @@ impl Row {
     }
 }
 
-/// A row's `t` as `rounds::t_of` reads it: a number, else 0.
+// A row's `t` as `rounds::t_of` reads it: a number, else 0.
 fn time_of(v: Option<&Value>) -> f64 {
     v.and_then(Value::as_f64).unwrap_or(0.0)
 }
 
-/// The state read in part.
+// The state read in part.
 pub(super) struct Part {
     text: String,
     value: Value,
     whole: bool,
-    /// `dispatches`' rows as `concerns` reads them, where the read asked for them.
+    // `dispatches`' rows as `concerns` reads them, where the read asked for them.
     pub(super) rows: HashMap<String, Row>,
 }
 
 #[cfg(test)]
 thread_local! {
-    /// Set by a test to read every state whole, the differential's other arm.
+    // Set by a test to read every state whole, the differential's other arm.
     pub(super) static WHOLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 impl Part {
-    /// The state file at `path`, with `dispatches`' rows as `concerns` reads them where `rows` asks.
+    // The state file at `path`, with `dispatches`' rows as `concerns` reads them where `rows` asks.
     pub(super) fn read(path: &Path, rows: bool) -> Self {
         Self::parse(std::fs::read_to_string(path).unwrap_or_default(), rows)
     }
 
-    /// `text` read in part, or whole where the partial read cannot take it.
+    // `text` read in part, or whole where the partial read cannot take it.
     pub(super) fn parse(text: String, rows: bool) -> Self {
         #[cfg(test)]
         let forced = WHOLE.with(std::cell::Cell::get);
@@ -97,18 +97,18 @@ impl Part {
         }
     }
 
-    /// The state as read: whole, or without [`ROWS`].
+    // The state as read: whole, or without [`ROWS`].
     pub(super) fn value(&self) -> &Value {
         &self.value
     }
 
-    /// The state to change where the change reads no row.
+    // The state to change where the change reads no row.
     pub(super) fn value_mut(&mut self) -> &mut Value {
         &mut self.value
     }
 
-    /// The whole state: [`ROWS`] parsed from the text now, where they were left. A call changes only the other keys before this, so
-    /// the rows are the text's as they stand.
+    // The whole state: [`ROWS`] parsed from the text now, where they were left. A call changes only the other keys before this, so
+    // the rows are the text's as they stand.
     pub(super) fn whole(&mut self) -> &mut Value {
         if !self.whole {
             self.whole = true;
@@ -128,13 +128,13 @@ impl Part {
     }
 }
 
-/// `dispatches`' rows of a whole state, as [`Row::of`] reads each; None where it holds no object of them.
+// `dispatches`' rows of a whole state, as [`Row::of`] reads each; None where it holds no object of them.
 fn rows_of(value: &Value) -> Option<HashMap<String, Row>> {
     let rows = value.get("dispatches")?.as_object()?;
     Some(rows.iter().map(|(k, d)| (k.clone(), Row::of(d))).collect())
 }
 
-/// The top level: every key but [`ROWS`] as a value, and `dispatches`' rows where asked.
+// The top level: every key but [`ROWS`] as a value, and `dispatches`' rows where asked.
 struct Top {
     rows: bool,
 }
@@ -166,7 +166,7 @@ impl<'de> Visitor<'de> for Top {
     }
 }
 
-/// `dispatches`, each row read as [`Row`]; a later row of the same key replaces an earlier, as the whole parse keeps the last.
+// `dispatches`, each row read as [`Row`]; a later row of the same key replaces an earlier, as the whole parse keeps the last.
 struct Rows;
 
 impl<'de> DeserializeSeed<'de> for Rows {
@@ -190,7 +190,7 @@ impl<'de> Visitor<'de> for Rows {
     }
 }
 
-/// One dispatch: `aid`, `state` and `t` as values, `wave` and `reply` as their truth, every other field scanned.
+// One dispatch: `aid`, `state` and `t` as values, `wave` and `reply` as their truth, every other field scanned.
 struct OneRow;
 
 impl<'de> DeserializeSeed<'de> for OneRow {
@@ -223,7 +223,7 @@ impl<'de> Visitor<'de> for OneRow {
     }
 }
 
-/// A field as `text` reads it: its string, or "".
+// A field as `text` reads it: its string, or "".
 fn text_of(v: Value) -> String {
     match v {
         Value::String(s) => s,
@@ -231,10 +231,10 @@ fn text_of(v: Value) -> String {
     }
 }
 
-/// Any value scanned through `deserialize_any`, never made one, answering whether it is set (not `falsy`). Not `IgnoredAny`'s own
-/// scan, which takes a number past f64 the whole parse refuses (451 T493's `1e400`): this one parses every token as `Value` does,
-/// so a text it takes is one the whole parse takes. `IgnoredAny` in its place was measured and left (451 T506): -2.1 to 1.2 ms a
-/// hook, inside the noise, on a copy of the clone's 2.6 MB state, 2026-11-27.
+// Any value scanned through `deserialize_any`, never made one, answering whether it is set (not `falsy`). Not `IgnoredAny`'s own
+// scan, which takes a number past f64 the whole parse refuses (451 T493's `1e400`): this one parses every token as `Value` does,
+// so a text it takes is one the whole parse takes. `IgnoredAny` in its place was measured and left (451 T506): -2.1 to 1.2 ms a
+// hook, inside the noise, on a copy of the clone's 2.6 MB state, 2026-11-27.
 struct Skip;
 
 impl<'de> DeserializeSeed<'de> for Skip {

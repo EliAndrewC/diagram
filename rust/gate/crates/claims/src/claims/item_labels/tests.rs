@@ -1,4 +1,4 @@
-//! A claim on a tagged item held to its tag, and its class flip moving no fingerprint (feature 451 T187).
+// A claim on a tagged item held to its tag, and its class flip moving no fingerprint (feature 451 T187).
 
 use l7r_gate_core::record::testkit::put;
 
@@ -69,8 +69,8 @@ fn a_convention_takes_only_items() {
     assert!(parse_claim("a - CONVENTION").is_ok());
 }
 
-/// 451 T200: an item moved to another question's page is named with the pointer to write there, its class held to the moved tag; an id
-/// two other pages tag is no move the tool can name.
+// 451 T200: an item moved to another question's page is named with the pointer to write there, its class held to the moved tag; an id
+// two other pages tag is no move the tool can name.
 #[test]
 fn a_moved_item_is_named_with_its_new_pointer() {
     let root = crate::claims::tests::fixture("claims-item-moved");
@@ -93,8 +93,8 @@ fn a_moved_item_is_named_with_its_new_pointer() {
     assert!(disagreements(&root, &[unit(&claim)])[0].contains("which no tag on that page carries"));
 }
 
-/// A split is a move (the GM 2026-11-23): where the cited page's split pointer directs the reader to the page that now tags the item,
-/// the claim is followed there and owes no edit; held to that tag's class; two reached pages tagging it are refused, naming the case.
+// A split is a move (the GM 2026-11-23): where the cited page's split pointer directs the reader to the page that now tags the item,
+// the claim is followed there and owes no edit; held to that tag's class; two reached pages tagging it are refused, naming the case.
 #[test]
 fn a_moved_item_the_cited_page_points_to_is_followed_and_owes_no_edit() {
     let root = crate::claims::tests::fixture("claims-item-followed");

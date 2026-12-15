@@ -1,5 +1,5 @@
-//! The booking's categories (451 T243): the names a wait, an agent's span, a model's turn and a run are booked under, and the make
-//! targets each run ran. Split from `book.rs` at the file-size bar (451 T298).
+// The booking's categories (451 T243): the names a wait, an agent's span, a model's turn and a run are booked under, and the make
+// targets each run ran. Split from `book.rs` at the file-size bar (451 T298).
 
 use std::collections::HashMap;
 
@@ -8,38 +8,38 @@ use l7r_shared::make::{invoked, DEFAULT_GOAL};
 
 use super::super::super::where_time::columns::{Run, PRECEDENCE};
 
-/// A main session's time with nothing in flight: the prefix of its classes, each named by what came just before and after the gap
-/// (the GM 2026-11-25: "as long as that automatically gets broken down in the future"), the rest named unexplained.
+// A main session's time with nothing in flight: the prefix of its classes, each named by what came just before and after the gap
+// (the GM 2026-11-25: "as long as that automatically gets broken down in the future"), the rest named unexplained.
 pub const NOTHING: &str = "waiting: nothing in flight";
-/// A gap while a detached page session ran with no monitor on it: the session was waiting on a queue it did not track.
+// A gap while a detached page session ran with no monitor on it: the session was waiting on a queue it did not track.
 pub const NOTHING_PAGES: &str =
     "waiting: nothing in flight - a page session running, no monitor on it";
-/// A gap after the work its `Stop` named had ended: the wake came after the thing waited on was done.
+// A gap after the work its `Stop` named had ended: the wake came after the thing waited on was done.
 pub const NOTHING_ENDED: &str =
     "waiting: nothing in flight - after the work its Stop named had ended";
-/// A `Stop` naming nothing, then a notification or reminder (a prompt not the GM's) woke the session.
+// A `Stop` naming nothing, then a notification or reminder (a prompt not the GM's) woke the session.
 pub const NOTHING_WOKEN: &str =
     "waiting: nothing in flight - until a notification or reminder woke it";
-/// A `Stop` naming nothing, then the session started again (a resume, a compaction or a clear).
+// A `Stop` naming nothing, then the session started again (a resume, a compaction or a clear).
 pub const NOTHING_RESTART: &str = "waiting: nothing in flight - until the session started again";
-/// A builder between a stop and its resumption with nothing of its own in flight (451 T345): waiting on whoever resumes it - the
-/// session's message, or the notification of work that had already ended.
+// A builder between a stop and its resumption with nothing of its own in flight (451 T345): waiting on whoever resumes it - the
+// session's message, or the notification of work that had already ended.
 pub const STOPPED: &str = "builders: stopped, waiting to be resumed";
-/// A main session's wait with only a monitor in flight and no page session running.
+// A main session's wait with only a monitor in flight and no page session running.
 pub const MONITOR: &str = "waiting: a monitor alone";
-/// A detached page session's phases and the research-pass agents.
+// A detached page session's phases and the research-pass agents.
 pub const PAGES: &str = "research and page sessions";
-/// A pool tree's pre-warm builds (451 T316, `rustc/prewarm.rs`), under the task that held the tree (471 T05): no call's compile, so
-/// booked minutes beside it as a page session's phases are, never blocking - nobody waits on a pre-warm.
+// A pool tree's pre-warm builds (451 T316, `rustc/prewarm.rs`), under the task that held the tree (471 T05): no call's compile, so
+// booked minutes beside it as a page session's phases are, never blocking - nobody waits on a pre-warm.
 pub const PREWARM: &str = "builder pool: pre-warm builds";
-/// The record and pop-up checks' agents.
+// The record and pop-up checks' agents.
 pub const RECORD: &str = "record and pop-up checks: agents";
-/// A builder's time inside its span that no line of its accounts for.
-/// Generating maps: a map, sheet or cohort run's remainder, its phases' column, and a builder's scratch sweep (the GM's "generating maps").
+// A builder's time inside its span that no line of its accounts for.
+// Generating maps: a map, sheet or cohort run's remainder, its phases' column, and a builder's scratch sweep (the GM's "generating maps").
 pub const MAPS: &str = "map generation";
 
-/// The targets that draw maps or sheets: the guard's table books them tests (`map`, `hamlet`, `compound`, `sheet-render`, the dev
-/// loop's own run) or gate (`cohort`, `cohort-landing`, the sweep a landing reads); the breakdown books them all to [`MAPS`].
+// The targets that draw maps or sheets: the guard's table books them tests (`map`, `hamlet`, `compound`, `sheet-render`, the dev
+// loop's own run) or gate (`cohort`, `cohort-landing`, the sweep a landing reads); the breakdown books them all to [`MAPS`].
 pub const MAP_TARGETS: [&str; 7] = [
     "map",
     "hamlet",
@@ -50,22 +50,22 @@ pub const MAP_TARGETS: [&str; 7] = [
     "cohort-landing",
 ];
 pub const UNLINED: &str = "builders: inside its span, no line of its";
-/// A command no transcript holds.
+// A command no transcript holds.
 pub const UNREAD: &str = "commands no transcript holds";
 pub const BOOKED_ELSEWHERE: &str = "Makefile targets the guard's table does not book";
-/// The builder pool's own commands: a tree handed out (`make builder-tree`), freed (`make builder-tree-release`) or the trees
-/// listed (`make builder-trees`), 451 T298.
+// The builder pool's own commands: a tree handed out (`make builder-tree`), freed (`make builder-tree-release`) or the trees
+// listed (`make builder-trees`), 451 T298.
 pub const POOL: &str = "builder pool (a tree handed out, freed or listed)";
-/// A builder's commit carried into the clone (`make carry`): where its task's own table ends (451 T298).
+// A builder's commit carried into the clone (`make carry`): where its task's own table ends (451 T298).
 pub const CARRY: &str = "carry into the clone";
-/// The targets a main session runs before a push, not for a task: under the mark alone they are the batch's whose span holds them,
-/// else the session's own (451 T298: "the session's own make quick before a push is booked to a task").
+// The targets a main session runs before a push, not for a task: under the mark alone they are the batch's whose span holds them,
+// else the session's own (451 T298: "the session's own make quick before a push is booked to a task").
 pub const SESSION_CHECKS: [&str; 2] = ["quick", "done"];
-/// The first tier's targets, which the guard's table leaves unbooked: a run's remainder (its lint and format; its builds and tests
-/// are its own Phase lines, split out before it) is booked tests, alone or beside a target ranked after tests (471 T19).
+// The first tier's targets, which the guard's table leaves unbooked: a run's remainder (its lint and format; its builds and tests
+// are its own Phase lines, split out before it) is booked tests, alone or beside a target ranked after tests (471 T19).
 pub const FIRST_TIER: [&str; 2] = ["crate-checks", "builder-checks"];
 
-/// The review kind an agent's whole span is booked to, `None` for a builder (451 T243 (f)).
+// The review kind an agent's whole span is booked to, `None` for a builder (451 T243 (f)).
 #[must_use]
 pub fn review_cat(kind: &str) -> Option<&'static str> {
     Some(match kind {
@@ -87,7 +87,7 @@ pub fn review_cat(kind: &str) -> Option<&'static str> {
     })
 }
 
-/// A model turn's or a tool's category for actor `who` (`main session` or `builders`), by the tool (`""` the reply).
+// A model turn's or a tool's category for actor `who` (`main session` or `builders`), by the tool (`""` the reply).
 #[must_use]
 pub fn tool_cat(who: &str, tool: &str) -> String {
     let what = match tool {
@@ -101,7 +101,7 @@ pub fn tool_cat(who: &str, tool: &str) -> String {
     format!("{who}: {what}")
 }
 
-/// The review bucket's kind by target (451 T243 (e)).
+// The review bucket's kind by target (451 T243 (e)).
 #[must_use]
 pub fn review_kind(target: &str) -> &'static str {
     match target {
@@ -115,8 +115,8 @@ pub fn review_kind(target: &str) -> &'static str {
     }
 }
 
-/// The targets a run ran: its line's, else (a line that logged none: a past log, a detector since fixed) the targets its command
-/// RUNS, never one it mentions.
+// The targets a run ran: its line's, else (a line that logged none: a past log, a detector since fixed) the targets its command
+// RUNS, never one it mentions.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
 pub fn ran(r: &Run, commands: &HashMap<String, String>) -> Vec<String> {
@@ -131,7 +131,7 @@ pub fn ran(r: &Run, commands: &HashMap<String, String>) -> Vec<String> {
     })
 }
 
-/// A run's category (its phases apart) and its label in the per-target table.
+// A run's category (its phases apart) and its label in the per-target table.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
 pub fn run_cat(r: &Run, commands: &HashMap<String, String>) -> (String, String) {

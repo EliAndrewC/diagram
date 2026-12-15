@@ -1,6 +1,6 @@
-//! The decider against a fixture clone whose tools are a few lines of Python answering from files the test writes - each test a
-//! handful of tool starts, under a tenth of a second (FR-008). The verdicts against today's are the suite's
-//! (`tests/hooks/test-pair-hooks.sh`, replayed through the shim).
+// The decider against a fixture clone whose tools are a few lines of Python answering from files the test writes - each test a
+// handful of tool starts, under a tenth of a second (FR-008). The verdicts against today's are the suite's
+// (`tests/hooks/test-pair-hooks.sh`, replayed through the shim).
 
 use std::path::{Path, PathBuf};
 
@@ -10,9 +10,9 @@ use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-/// The fake tools: the gate binary's `plan decided` and `reviews` (the checkpoint, the prerequisites and the owed lookup, feature
-/// 449 T89) as one `bash` script, each answering from the clone's `.git/<file>` - the arguments after `reviews <tool>` are the
-/// Python's were, so each answer reads them where it did.
+// The fake tools: the gate binary's `plan decided` and `reviews` (the checkpoint, the prerequisites and the owed lookup, feature
+// 449 T89) as one `bash` script, each answering from the clone's `.git/<file>` - the arguments after `reviews <tool>` are the
+// Python's were, so each answer reads them where it did.
 const TOOLS: [(&str, &str); 2] = [
     (
         "scripts/gates/l7r-gate.sh",
@@ -61,7 +61,7 @@ impl Fixture {
         self
     }
 
-    /// A ruling on the fixture's own feature (`specs/900-x`, the clone's `.specify/feature.json`).
+    // A ruling on the fixture's own feature (`specs/900-x`, the clone's `.specify/feature.json`).
     fn ruling(&self, trigger: &str, ruling: &str) {
         std::fs::create_dir_all(self.clone.join(".specify")).unwrap();
         std::fs::write(
@@ -209,7 +209,7 @@ fn one_unit_an_agent() {
     assert!(why.ends_with("There is no escape for this shape (feature 248 D1).\n"));
 }
 
-/// A glyph-check dispatch naming `g1`, its gate green.
+// A glyph-check dispatch naming `g1`, its gate green.
 fn glyph(tag: &str, prompt: &str) -> Fixture {
     let f = Fixture::new(
         tag,
@@ -230,8 +230,8 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
     assert!(due.judge().is_empty() && due.has("glyph-g1"));
 }
 
-/// The escape and the unnamed unit, split from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under
-/// FR-008's tenth of a second, each judgment starting the fake tools (feature 449 T167).
+// The escape and the unnamed unit, split from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under
+// FR-008's tenth of a second, each judgment starting the fake tools (feature 449 T167).
 #[test]
 fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
     let escaped = glyph("glyph-ok", r#"GLYPH_DUE_OK="the GM asked now""#);
@@ -272,7 +272,7 @@ fn a_review_is_not_spent_on_unverified_work() {
     assert!(refusal(&bare.judge()).contains("REVIEW_PREREQ_OK needs a REASON"));
 }
 
-/// A fixture at its third round of `m1`, in its feature `specs/900-x`: a tripwire is filed under a feature or not at all (451 T179).
+// A fixture at its third round of `m1`, in its feature `specs/900-x`: a tripwire is filed under a feature or not at all (451 T179).
 fn third_round(tag: &str) -> Fixture {
     let f = Fixture::new(tag, "Agent", &review("m1"));
     f.set("named", "m1\n").set("green", "");
@@ -344,8 +344,8 @@ fn a_review_needs_a_green_gate_unless_pair_ok() {
     );
 }
 
-/// The escape and a gate with no key, split from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under FR-008's tenth of a
-/// second, each judgment starting the fake tools (feature 449 T167).
+// The escape and a gate with no key, split from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under FR-008's tenth of a
+// second, each judgment starting the fake tools (feature 449 T167).
 #[test]
 fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
@@ -359,12 +359,12 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     );
 }
 
-/// The 449 arbiter fix (round:building-review|building-review--county-magistracy-example@3): `PAIR_OK` and `REVIEW_PREREQ_OK` let two
-/// building-reviews run on a RED paired gate on 2026-11-22, and the verdict tool recorded each NOT-REVIEWABLE (687 s and 558 s thrown
-/// away); a red gate refuses the dispatch whatever those say, a running one does not, and only `GATE_RED_OK="<why>"` escapes it.
-/// RED FIRST (451 T164): a unit the review tree snapshotted is keyed and gated by its snapshot - with the clone's stamp red (another
-/// builder's edit) it was refused "no green gate" and its rounds keyed to the clone's tree; now its snapshot's green gate lets it go at
-/// the snapshot's key, and its snapshot's red refuses it whatever the clone reads.
+// The 449 arbiter fix (round:building-review|building-review--county-magistracy-example@3): `PAIR_OK` and `REVIEW_PREREQ_OK` let two
+// building-reviews run on a RED paired gate on 2026-11-22, and the verdict tool recorded each NOT-REVIEWABLE (687 s and 558 s thrown
+// away); a red gate refuses the dispatch whatever those say, a running one does not, and only `GATE_RED_OK="<why>"` escapes it.
+// RED FIRST (451 T164): a unit the review tree snapshotted is keyed and gated by its snapshot - with the clone's stamp red (another
+// builder's edit) it was refused "no green gate" and its rounds keyed to the clone's tree; now its snapshot's green gate lets it go at
+// the snapshot's key, and its snapshot's red refuses it whatever the clone reads.
 #[test]
 fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
     let f = Fixture::new("snap", "Agent", &review("m1"));
@@ -505,8 +505,8 @@ fn the_clone_is_the_sessions_else_the_cwds_tree() {
     assert_eq!(super::tree(None, Path::new("/c")), PathBuf::from("/c"));
 }
 
-/// 463 T020 (FR-008): in the develop branch layout - the registry names the coordinator's tree under `/diagram/.worktrees/` - the
-/// main checkout is main's tree whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
+// 463 T020 (FR-008): in the develop branch layout - the registry names the coordinator's tree under `/diagram/.worktrees/` - the
+// main checkout is main's tree whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
 #[test]
 fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
     let d = crate::shared::tempdir::TempDir::new("guard-pair-layout");
@@ -544,7 +544,7 @@ fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_
     assert_eq!(find_root(&none, &tree), Some((tree, false)));
 }
 
-/// 451 T170: a prerequisite refusal's items reached a session at 1,870 characters; past the first few it names the file holding them all.
+// 451 T170: a prerequisite refusal's items reached a session at 1,870 characters; past the first few it names the file holding them all.
 #[test]
 fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
     let f = Fixture::new("prereq-many", "Agent", &review("m1"));

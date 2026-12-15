@@ -1,5 +1,5 @@
-//! The started-task marks (feature 451 T254): one a task, a tree's own newest, the legacy mark as the main worktree's oldest, the
-//! set-down's clear of one tree's and the landing's removal.
+// The started-task marks (feature 451 T254): one a task, a tree's own newest, the legacy mark as the main worktree's oldest, the
+// set-down's clear of one tree's and the landing's removal.
 
 use std::path::{Path, PathBuf};
 
@@ -14,9 +14,9 @@ fn git(at: &Path, args: &[&str]) {
     assert!(said.ok(), "git {args:?}: {}", said.err);
 }
 
-/// The develop branch layout as a real repository under `at` (476 T10): the checkout `diagram`, the coordinator's tree and a
-/// builder's (`.worktrees/coordinator`, `.worktrees/b1`) linked worktrees of it, and the registry naming the coordinator's. Answers
-/// the checkout and the two trees.
+// The develop branch layout as a real repository under `at` (476 T10): the checkout `diagram`, the coordinator's tree and a
+// builder's (`.worktrees/coordinator`, `.worktrees/b1`) linked worktrees of it, and the registry naming the coordinator's. Answers
+// the checkout and the two trees.
 fn layout(at: &Path) -> (PathBuf, PathBuf, PathBuf) {
     let checkout = at.join("diagram");
     std::fs::create_dir_all(&checkout).unwrap();
@@ -40,9 +40,9 @@ fn layout(at: &Path) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 // GUARD_EDIT_OK: feature 476 T10 - step 11 unit R-G8: the marks' worlds built in the develop branch layout alone
-/// RED FIRST: two worktrees each start a task; each tree reads its own, neither start moves the other's, and the coordinator's
-/// tree, the one the registry names (463 T010), reads the one-mark file of before until its next start replaces it - never the
-/// checkout, the mirror, though it holds the common directory.
+// RED FIRST: two worktrees each start a task; each tree reads its own, neither start moves the other's, and the coordinator's
+// tree, the one the registry names (463 T010), reads the one-mark file of before until its next start replaces it - never the
+// checkout, the mirror, though it holds the common directory.
 #[test]
 fn each_tree_keeps_its_own_mark() {
     let d = TempDir::new("guard-marks");
@@ -111,9 +111,9 @@ fn each_tree_keeps_its_own_mark() {
     assert!(write(&common, &at, blocked, "x").is_err());
 }
 
-/// 451 T369 (its red is the task crate's `a_task_started_in_two_trees_keeps_each_tree_s_mark`): a task started in two trees keeps a mark in each - the second start moves no other tree's, a tree's own
-/// next start replaces its own (in the layout of before T369 too), the landing's sweep removes every tree's, and a mark that cannot
-/// be replaced is the start's error.
+// 451 T369 (its red is the task crate's `a_task_started_in_two_trees_keeps_each_tree_s_mark`): a task started in two trees keeps a mark in each - the second start moves no other tree's, a tree's own
+// next start replaces its own (in the layout of before T369 too), the landing's sweep removes every tree's, and a mark that cannot
+// be replaced is the start's error.
 #[test]
 fn a_task_started_in_two_trees_keeps_a_mark_in_each() {
     // the develop branch layout, the registry naming the coordinator's tree: it and a builder's start the task
@@ -182,9 +182,9 @@ fn a_task_started_in_two_trees_keeps_a_mark_in_each() {
     assert!(task.join("_no_such_tree.json").is_file());
 }
 
-/// RED FIRST (451 T359): a start and the `unstart` row after it read as no start - EVERY earlier start of that feature and task in
-/// that tree (the mark is the truth: one mark a task, gone at the unstart, however many times the task was started), another tree's
-/// and a later one kept - and every other line stays as written.
+// RED FIRST (451 T359): a start and the `unstart` row after it read as no start - EVERY earlier start of that feature and task in
+// that tree (the mark is the truth: one mark a task, gone at the unstart, however many times the task was started), another tree's
+// and a later one kept - and every other line stays as written.
 #[test]
 fn a_start_and_its_unstart_read_as_no_start() {
     use super::{live_starts, starts_text, STARTS};
@@ -242,8 +242,8 @@ fn a_start_and_its_unstart_read_as_no_start() {
     assert_eq!(starts_text(&d), start("9-x", "T1", "/a"));
 }
 
-/// 461 T110: a hand-in ends its tasks' marks in ITS tree - both layouts, a bundle's one mark with its first task, its feature named
-/// by number - and leaves another tree's, another task's and another feature's.
+// 461 T110: a hand-in ends its tasks' marks in ITS tree - both layouts, a bundle's one mark with its first task, its feature named
+// by number - and leaves another tree's, another task's and another feature's.
 #[test]
 fn a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone() {
     // the develop branch layout, the registry naming the coordinator's tree: a builder's tree hands in beside it

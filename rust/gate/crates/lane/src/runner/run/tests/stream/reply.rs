@@ -1,17 +1,17 @@
-//! THE REVIEW'S REPLY AND THE FIX-UP OWED BESIDE IT (468 T30): a red reply's findings join the one fix-up the gate beside the owed
-//! review already owed (moved out of `stream.rs` by 468 T180 at the 1,000-line bar).
-//!
-//! A CARRIED FINDING NEVER JOINS THE FIX-UP (feature 468 T180; lane-178, 2026-12-05): the batch's fix-up r236 was owed beside its
-//! gate (lint, then cover-run), and its tier review's reply came in with one `edge` finding, f245 - a class 468 T165 carries as a
-//! task, never fixed in place. The record wrote the finding (08:45:20Z), then filed it as 468 T179 (`make task-add`, the commit at
-//! 08:45:26Z) and only then its `deferred` line; the runner's poll between the two read f245 red and appended `review f245 edge` to
-//! r236 (its `owed` line 08:45:29Z, after it stopped and restarted the builder), so the fix-up mended it and T179 was briefed and
-//! withdrawn as already built (0f1e7ca2b8).
+// THE REVIEW'S REPLY AND THE FIX-UP OWED BESIDE IT (468 T30): a red reply's findings join the one fix-up the gate beside the owed
+// review already owed (moved out of `stream.rs` by 468 T180 at the 1,000-line bar).
+//
+// A CARRIED FINDING NEVER JOINS THE FIX-UP (feature 468 T180; lane-178, 2026-12-05): the batch's fix-up r236 was owed beside its
+// gate (lint, then cover-run), and its tier review's reply came in with one `edge` finding, f245 - a class 468 T165 carries as a
+// task, never fixed in place. The record wrote the finding (08:45:20Z), then filed it as 468 T179 (`make task-add`, the commit at
+// 08:45:26Z) and only then its `deferred` line; the runner's poll between the two read f245 red and appended `review f245 edge` to
+// r236 (its `owed` line 08:45:29Z, after it stopped and restarted the builder), so the fix-up mended it and T179 was briefed and
+// withdrawn as already built (0f1e7ca2b8).
 
 use super::*;
 
-/// The lane-178 sequence: the fix-up owed beside the gate, then the review's reply recorded with an `edge` finding while the
-/// runner polls in the middle of its carry (the filing) - the finding joins neither the repair's units nor any `owed` line.
+// The lane-178 sequence: the fix-up owed beside the gate, then the review's reply recorded with an `edge` finding while the
+// runner polls in the middle of its carry (the filing) - the finding joins neither the repair's units nor any `owed` line.
 #[test]
 fn a_carried_edge_finding_joins_no_fix_up_though_the_runner_polls_while_it_is_filed() {
     let w = streaming_later("lane-stream-carried", "done");
@@ -125,8 +125,8 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
     );
 }
 
-/// 468 T182 (T180's crash window): a record KILLED between writing its carried finding and filing it - the filing panics here, its
-/// unwinding the process's death - leaves the finding red on the next poll, joining the fix-up, never read answered with no task.
+// 468 T182 (T180's crash window): a record KILLED between writing its carried finding and filing it - the filing panics here, its
+// unwinding the process's death - leaves the finding red on the next poll, joining the fix-up, never read answered with no task.
 #[test]
 fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding_red() {
     let w = streaming_later("lane-stream-killed", "done");
@@ -179,9 +179,9 @@ fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding
     );
 }
 
-/// 468 T224 (found by 468 T205; lane-214, 215 and 216 on 2026-12-05): the gate beside the owed review red - the fix-up owed while
-/// it ran, so the batch's attempt is still 1 - and the gate beside the fix-up's check, attempt 1 again, keep two logs: the red
-/// one's, which its `fixup` line names, is never written over by the re-run on the fix-up's commit.
+// 468 T224 (found by 468 T205; lane-214, 215 and 216 on 2026-12-05): the gate beside the owed review red - the fix-up owed while
+// it ran, so the batch's attempt is still 1 - and the gate beside the fix-up's check, attempt 1 again, keep two logs: the red
+// one's, which its `fixup` line names, is never written over by the re-run on the fix-up's commit.
 #[test]
 fn the_gate_beside_the_fix_up_check_keeps_the_red_gate_beside_the_review_its_own_log() {
     let of = |w: &World, e: &str| -> Vec<serde_json::Value> {

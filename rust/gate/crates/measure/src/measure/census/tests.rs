@@ -1,12 +1,12 @@
-//! The census over a fake `/proc` (461 T210): each compiler's origin, tree, profile and slot; the `l7r-*` processes kept; the looks
-//! taken for the window and no longer; the command line; and the tables.
+// The census over a fake `/proc` (461 T210): each compiler's origin, tree, profile and slot; the `l7r-*` processes kept; the looks
+// taken for the window and no longer; the command line; and the tables.
 
 use std::path::Path;
 
 use super::super::events::ts;
 use super::{look, origin, report, run, sample, tree_profile, Env};
 
-/// A process in the fake `/proc`: its pid, `comm`, parent, arguments, RSS in KiB and whether it holds a build slot.
+// A process in the fake `/proc`: its pid, `comm`, parent, arguments, RSS in KiB and whether it holds a build slot.
 fn proc(root: &Path, (pid, comm, parent): (u32, &str, u32), args: &[&str], rss: u64, slot: bool) {
     let d = root.join(pid.to_string());
     std::fs::create_dir_all(&d).unwrap();
@@ -29,7 +29,7 @@ fn proc(root: &Path, (pid, comm, parent): (u32, &str, u32), args: &[&str], rss: 
 
 const OUT: &str = "/home/u/.cache/l7r-cargo-target/diagram-b3/tool/deps";
 
-/// A machine with a compiler of every origin, the `l7r-*` processes the census keeps and those it does not.
+// A machine with a compiler of every origin, the `l7r-*` processes the census keeps and those it does not.
 #[expect(
     clippy::too_many_lines,
     reason = "one fake machine, a block a process tree the census must name"

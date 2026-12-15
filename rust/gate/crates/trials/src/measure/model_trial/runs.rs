@@ -1,4 +1,4 @@
-//! The runs of a prepared case: each a headless session in the case's own clone, and what they cost.
+// The runs of a prepared case: each a headless session in the case's own clone, and what they cost.
 
 use std::fmt::Write as _;
 use std::fs::File;
@@ -12,8 +12,8 @@ use super::{children, fold_usage, named, read, records_of, Trial};
 use crate::cohort::int;
 use crate::measure::{commas, text_err};
 
-/// A run as a SUBAGENT (plan D34): `omitClaudeMd` is ignored for a session's main agent, so a cheap headless session dispatches the check once with
-/// the recorded prompt.
+// A run as a SUBAGENT (plan D34): `omitClaudeMd` is ignored for a session's main agent, so a cheap headless session dispatches the check once with
+// the recorded prompt.
 const DISPATCH: &str = "Read the file {prompt}. Then use the Agent tool EXACTLY ONCE: subagent_type \"{agent}\", description \"seeded run\", and as its prompt the COMPLETE contents of that file, character for character - add nothing, remove nothing, summarize nothing. Do not run it in the background. When it returns, reply with the single word DONE. Do nothing else.";
 
 #[cfg(not(test))]
@@ -30,7 +30,7 @@ fn meta_of(out: &Path) -> Result<Value, String> {
         .ok_or_else(|| format!("{}: no readable meta.json", out.display()))
 }
 
-/// The local time, as the Python's `strftime` read it; the standard library has no zone database, so `date` reads it.
+// The local time, as the Python's `strftime` read it; the standard library has no zone database, so `date` reads it.
 fn clock() -> String {
     let done = Command::new("date").arg("+%H:%M:%S").output();
     done.ok()
@@ -39,7 +39,7 @@ fn clock() -> String {
 }
 
 impl Trial {
-    /// The headless session a run is: the check itself, or (`as_subagent`) a Sonnet session that dispatches it once.
+    // The headless session a run is: the check itself, or (`as_subagent`) a Sonnet session that dispatches it once.
     pub fn run_command(&self, out: &Path, meta: &Value) -> Vec<String> {
         let agent = meta["agent"].as_str().unwrap_or("");
         let off = [
@@ -84,11 +84,11 @@ impl Trial {
         command.spawn().map_err(|e| format!("{}: {e}", cmd[0]))
     }
 
-    /// Start each run in the background; each writes `run-<i>.json`.
-    ///
-    /// # Errors
-    ///
-    /// Where what it reads, writes or runs fails: the error says which and why.
+    // Start each run in the background; each writes `run-<i>.json`.
+    //
+    // # Errors
+    //
+    // Where what it reads, writes or runs fails: the error says which and why.
     pub fn run_case(&self, out: &Path, runs: usize) -> Result<String, String> {
         let meta = meta_of(out)?;
         let mut shown = String::new();
@@ -113,12 +113,12 @@ impl Trial {
         Ok(shown)
     }
 
-    /// Every prepared case under `root`, `runs` runs each, at most `parallel` sessions at once (each holds a few hundred MB); a run already finished
-    /// (its `run-<i>.json` parses) is not started again. Prints as it goes: a queue runs for hours.
-    ///
-    /// # Errors
-    ///
-    /// Where what it reads, writes or runs fails: the error says which and why.
+    // Every prepared case under `root`, `runs` runs each, at most `parallel` sessions at once (each holds a few hundred MB); a run already finished
+    // (its `run-<i>.json` parses) is not started again. Prints as it goes: a queue runs for hours.
+    //
+    // # Errors
+    //
+    // Where what it reads, writes or runs fails: the error says which and why.
     pub fn run_all(&self, root: &Path, runs: usize, parallel: usize) -> Result<String, String> {
         let mut queue: Vec<(PathBuf, usize)> = Vec::new();
         for out in children(root)
@@ -156,7 +156,7 @@ impl Trial {
         Ok(format!("{} all {total} run(s) finished\n", clock()))
     }
 
-    /// (the reply) of the one subagent an `as_subagent` run dispatched, from its own transcript.
+    // (the reply) of the one subagent an `as_subagent` run dispatched, from its own transcript.
     fn subagent_reply(&self, run_json: &Path) -> Option<String> {
         let parsed = parsed(run_json)?;
         let sid = parsed["session_id"].as_str().filter(|s| !s.is_empty())?;
@@ -169,7 +169,7 @@ impl Trial {
         Some(read(&first).reply).filter(|r| !r.is_empty())
     }
 
-    /// Each `as_subagent` run's reply, from the subagent's own transcript, to `reply-<i>.md` - what the scorer reads.
+    // Each `as_subagent` run's reply, from the subagent's own transcript, to `reply-<i>.md` - what the scorer reads.
     #[must_use]
     pub fn collect(&self, out: &Path) -> (String, i32) {
         let mut n = 0;
@@ -195,7 +195,7 @@ impl Trial {
     }
 }
 
-/// Turns, tokens and seconds of the recorded run and of each new one; each finished run's result is saved beside it.
+// Turns, tokens and seconds of the recorded run and of each new one; each finished run's result is saved beside it.
 pub fn usage(out: &Path) -> Result<String, String> {
     let meta = meta_of(out)?;
     let u = fold_usage(&records_of(Path::new(

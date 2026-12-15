@@ -1,8 +1,8 @@
-//! What `make decide` refuses before a plan section reaches its review (feature 385 T84 and T86; feature 449 T066, from `plan_lint.py`).
-//! The evening of 2026-10-18 sent 42 plan reviews, and four came back unreviewable for what a script can see first.
-//!
-//! PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
-//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
+// What `make decide` refuses before a plan section reaches its review (feature 385 T84 and T86; feature 449 T066, from `plan_lint.py`).
+// The evening of 2026-10-18 sent 42 plan reviews, and four came back unreviewable for what a script can see first.
+//
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -35,15 +35,15 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(?:round|rounds|seed|seeds|hour|amendment|item|items|change|wave|batch|step|task|feature|proposal|part|tier|version|line|group)\s+\d+(?:\s*(?:-|and|to)\s*\d+)?\b",
     )
 });
-/// A sentence's label: a measurement's word, date and method anywhere in it, or an `m:` key - three plain searches, not one pattern. WHY:
-/// the one pattern held three greedy lookaheads anchored at the start, which ran out of `fancy_regex`'s fixed backtracking stack on a
-/// sentence near a megabyte and so answered "no label" in error (T185's plan review, 2026-11-18: 449's own 1.1 MB of plan as one
-/// sentence, `t185/after-concat449.jsonl`); each search here is linear and keeps no stack.
+// A sentence's label: a measurement's word, date and method anywhere in it, or an `m:` key - three plain searches, not one pattern. WHY:
+// the one pattern held three greedy lookaheads anchored at the start, which ran out of `fancy_regex`'s fixed backtracking stack on a
+// sentence near a megabyte and so answered "no label" in error (T185's plan review, 2026-11-18: 449's own 1.1 MB of plan as one
+// sentence, `t185/after-concat449.jsonl`); each search here is linear and keeps no stack.
 static MEASURED_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bmeasured\b"));
 static ISO_DATE: LazyLock<Regex> = LazyLock::new(|| re(r"\b20\d\d-\d\d-\d\d\b"));
 static M_KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:[\w.-]+"));
 
-/// Whether a sentence carries a measurement's label (see [`MEASURED_WORD`]); a search that errs counts as no label.
+// Whether a sentence carries a measurement's label (see [`MEASURED_WORD`]); a search that errs counts as no label.
 fn has_label(sentence: &str) -> bool {
     let hit = |p: &Regex| p.is_match(sentence).unwrap_or(false);
     (hit(&MEASURED_WORD) && hit(&ISO_DATE) && sentence.contains('(')) || hit(&M_KEY)
@@ -51,27 +51,27 @@ fn has_label(sentence: &str) -> bool {
 static COMMAND_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"/|::|=|\bmake "));
 static SPLIT4: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=\.)\s+|\n(?=\S)"));
 static LEAD4: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*4\."));
-/// A count spelled as a word is a figure too (feature 449 T203: T209's "moved five captions a few pixels" passed the lint unlabeled
-/// and drew a NOT-REVIEWABLE plan review); it is read where a counted noun follows it (`COUNT`), as a numeral is. "one" is left out:
-/// it names far more often than it counts ("one label", "one landing"). Item 4's any-number rule does not take the words: over every
-/// plan section they added 45 item-4 findings, nearly all naming ("the three checks", "the two places"), measured 2026-11-22 (T203's
-/// replay of the lint over specs/*/plan.md and plan-done.md).
+// A count spelled as a word is a figure too (feature 449 T203: T209's "moved five captions a few pixels" passed the lint unlabeled
+// and drew a NOT-REVIEWABLE plan review); it is read where a counted noun follows it (`COUNT`), as a numeral is. "one" is left out:
+// it names far more often than it counts ("one label", "one landing"). Item 4's any-number rule does not take the words: over every
+// plan section they added 45 item-4 findings, nearly all naming ("the three checks", "the two places"), measured 2026-11-22 (T203's
+// replay of the lint over specs/*/plan.md and plan-done.md).
 const NUMBER_WORDS: &str = r"(?i:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|dozen|dozens)";
 static BARE_FIGURE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w-])\d[\d,.]*[x×]?(?![\w-])"));
-/// A multiple is a figure with a unit, `x` (feature 449 T203): T202's heading said today's placer did "704x its SOUND derived budget"
-/// with no label and passed, since no rule read `704x` as a figure; "100x-4,400x" is two. Written close (`704x`): a spaced `2 x 3`
-/// is arithmetic or a size. A rule's multiple ("past 2x", "more than 2x", "the 2x rule") states a limit, not a measurement, and is
-/// no figure here (see [`MULTIPLE_RULE`]).
+// A multiple is a figure with a unit, `x` (feature 449 T203): T202's heading said today's placer did "704x its SOUND derived budget"
+// with no label and passed, since no rule read `704x` as a figure; "100x-4,400x" is two. Written close (`704x`): a spaced `2 x 3`
+// is arithmetic or a size. A rule's multiple ("past 2x", "more than 2x", "the 2x rule") states a limit, not a measurement, and is
+// no figure here (see [`MULTIPLE_RULE`]).
 static MULTIPLE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w.])\d[\d,]*(?:\.\d+)?[x×](?!\w)"));
 static MULTIPLE_RULE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to|within|than|to)\s+\d[\d,]*(?:\.\d+)?[x×](?!\w)|\d[\d,]*(?:\.\d+)?[x×]\s+(?:rule|leeway|cap|ceiling|limit|raise)\b",
     )
 });
-/// A rounded figure with a unit, "20-odd minutes", is a figure too (feature 451 T308): T259's "before the gate's 20-odd minutes" passed
-/// the lint unlabeled and drew a NOT-REVIEWABLE plan review, 2026-11-26, since the shared figure pattern asks a numeral right before
-/// its unit; replayed over the 124 reviewed sections of 451 from 2026-11-24 to 26 it flags that sentence and no other (observed
-/// 2026-11-26, method: `docs/records/measurements/2026-11-26/plan-review-rounds/t308-figures.py`).
+// A rounded figure with a unit, "20-odd minutes", is a figure too (feature 451 T308): T259's "before the gate's 20-odd minutes" passed
+// the lint unlabeled and drew a NOT-REVIEWABLE plan review, 2026-11-26, since the shared figure pattern asks a numeral right before
+// its unit; replayed over the 124 reviewed sections of 451 from 2026-11-24 to 26 it flags that sentence and no other (observed
+// 2026-11-26, method: `docs/records/measurements/2026-11-26/plan-review-rounds/t308-figures.py`).
 static ODD: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?<![\w.-])\d[\d,]*-odd\s+(?:seconds?|minutes?|hours?|days?|s|ms|min|KB|MB|GB|KiB|MiB|GiB)\b",
@@ -80,13 +80,13 @@ static ODD: LazyLock<Regex> = LazyLock::new(|| {
 static FENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^```.*?^```"));
 static SPLIT_UNIT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<=[.;])\s+|\n\s*\n|\n(?=\s*(?:[-*] |\d+\. |#|\|))"));
-/// A decided figure's labels (root CLAUDE.md, "every rendering decision is labeled"), and a source's verdict in a research-record plan.
+// A decided figure's labels (root CLAUDE.md, "every rendering decision is labeled"), and a source's verdict in a research-record plan.
 static DECISION_LABEL: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\b(?:GUESS|CONVENTION|DEVIATION|UNRESEARCHED|ACCURATE|HISTORICALLY ACCURATE|ATTESTED|SILENT)\b|this project's arithmetic|research/questions/|\bknob\b|\bR\d+\b",
     )
 });
-/// A rule stated as a figure, which measures nothing: the coverage floor.
+// A rule stated as a figure, which measures nothing: the coverage floor.
 static RULE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b100\s*%\s+(?:code\s+|line\s+)?coverage\b"));
 static APPROACH_HEAD: LazyLock<Regex> =
@@ -119,18 +119,18 @@ fn split_on<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
     out
 }
 
-/// Where `part`, a slice of `whole`, starts in it, and where it ends with its surrounding whitespace trimmed.
+// Where `part`, a slice of `whole`, starts in it, and where it ends with its surrounding whitespace trimmed.
 fn trimmed_span(whole: &str, part: &str) -> (usize, usize) {
     let at = part.as_ptr() as usize - whole.as_ptr() as usize;
     let lead = part.len() - part.trim_start().len();
     (at + lead, at + part.trim_end().len().max(lead))
 }
 
-/// A text a pattern rewrote, with the way back to the original's offsets: each check reads the rewritten text exactly as it always
-/// did, and a finding's place is mapped back on the side (feature 451 T25: every finding named by its line).
+// A text a pattern rewrote, with the way back to the original's offsets: each check reads the rewritten text exactly as it always
+// did, and a finding's place is mapped back on the side (feature 451 T25: every finding named by its line).
 struct Rewritten {
     text: String,
-    /// (the end of a replacement in the new text, the end of what it replaced in the original), in order.
+    // (the end of a replacement in the new text, the end of what it replaced in the original), in order.
     marks: Vec<(usize, usize)>,
 }
 
@@ -148,7 +148,7 @@ impl Rewritten {
         Self { text: out, marks }
     }
 
-    /// The original offset of `at`, an offset of the rewritten text outside a replacement.
+    // The original offset of `at`, an offset of the rewritten text outside a replacement.
     fn original(&self, at: usize) -> usize {
         self.marks
             .iter()
@@ -157,14 +157,14 @@ impl Rewritten {
             .map_or(at, |(new, old)| at - new + old)
     }
 
-    /// `part`'s span (see [`trimmed_span`]) in the original.
+    // `part`'s span (see [`trimmed_span`]) in the original.
     fn span(&self, part: &str) -> (usize, usize) {
         let (a, b) = trimmed_span(&self.text, part);
         (self.original(a), self.original(b))
     }
 }
 
-/// What a lint rule found: its kind, its span in the section, and the words shown.
+// What a lint rule found: its kind, its span in the section, and the words shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Finding {
     kind: Kind,
@@ -173,33 +173,33 @@ pub(super) struct Finding {
     text: String,
 }
 
-/// The lint's rules, in the order they are reported.
+// The lint's rules, in the order they are reported.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
     GmQuote,
-    /// The GM's words on the task's own line of tasks.md that request.md does not hold (feature 451 T308).
+    // The GM's words on the task's own line of tasks.md that request.md does not hold (feature 451 T308).
     TaskLine,
     Item4,
     UnitFigure,
     Differential,
     Count,
     RedExit,
-    /// A found-and-left deferral without its form (feature 451 T17, D15).
+    // A found-and-left deferral without its form (feature 451 T17, D15).
     Deferral,
-    /// A deferral to a task not open when `make decide` judges it (D15: the decision's half alone).
+    // A deferral to a task not open when `make decide` judges it (D15: the decision's half alone).
     DeferralClosed,
-    /// A fix of a class of defect with no labeled line on how every instance was found (D15).
+    // A fix of a class of defect with no labeled line on how every instance was found (D15).
     ClassFix,
-    /// A "Performance work?" line that answers no and names a measurement (feature 451 T410: FR-013's measurement clause).
+    // A "Performance work?" line that answers no and names a measurement (feature 451 T410: FR-013's measurement clause).
     PerfLine,
-    /// A `Built here:` line naming no open task with an unfilled stub (feature 451 T307 part 2).
+    // A `Built here:` line naming no open task with an unfilled stub (feature 451 T307 part 2).
     BuiltHere,
-    /// A `Built here: T<n> - ` mid-line or indented, which no tick reads (477 T466).
+    // A `Built here: T<n> - ` mid-line or indented, which no tick reads (477 T466).
     BuiltHereMidLine,
 }
 
 impl Finding {
-    /// Whether `DEFER_FORM_OK` reaches this finding: the deferral's form and the class fix's line (D15).
+    // Whether `DEFER_FORM_OK` reaches this finding: the deferral's form and the class fix's line (D15).
     pub(super) fn deferral(&self) -> bool {
         matches!(
             self.kind,
@@ -208,7 +208,7 @@ impl Finding {
     }
 }
 
-/// One sentence's words as a finding shows them: its whitespace collapsed, at most 160 characters.
+// One sentence's words as a finding shows them: its whitespace collapsed, at most 160 characters.
 fn shown(sentence: &str) -> String {
     sentence
         .split_whitespace()
@@ -219,9 +219,9 @@ fn shown(sentence: &str) -> String {
         .collect()
 }
 
-/// Each double-quoted span that follows "the GM" within the same sentence, with its offset; a code span names words, it quotes no one.
-/// The sentence ends at `.`, `!` or `?` before a space or a line's end, or at a blank line - so a bullet list with no blank line and
-/// no full stop is one sentence, and a quote in a later bullet is read as the GM's (the unit the refusal states, feature 451 T25).
+// Each double-quoted span that follows "the GM" within the same sentence, with its offset; a code span names words, it quotes no one.
+// The sentence ends at `.`, `!` or `?` before a space or a line's end, or at a blank line - so a bullet list with no blank line and
+// no full stop is one sentence, and a quote in a later bullet is read as the GM's (the unit the refusal states, feature 451 T25).
 fn gm_quotes(section: &str) -> Vec<(usize, String)> {
     let masked = CODE_SPAN
         .replace_all(section, |c: &Captures<'_>| " ".repeat(c[0].len()))
@@ -256,7 +256,7 @@ fn gm_quotes(section: &str) -> Vec<(usize, String)> {
     out
 }
 
-/// The GM quotes whose words, folded, are not a run in the request folded the same way (D105) - every length, no escape.
+// The GM quotes whose words, folded, are not a run in the request folded the same way (D105) - every length, no escape.
 fn gm_quotes_missing(section: &str, request: &str) -> Vec<(usize, String)> {
     let req = folded(request);
     gm_quotes(section)
@@ -265,7 +265,7 @@ fn gm_quotes_missing(section: &str, request: &str) -> Vec<(usize, String)> {
         .collect()
 }
 
-/// Whether a quote's words are missing from the request, `req` folded: each piece between its ellipses is looked for as a run.
+// Whether a quote's words are missing from the request, `req` folded: each piece between its ellipses is looked for as a run.
 fn absent(quote: &str, req: &str) -> bool {
     let pieces = quote.split("...").flat_map(|p| p.split('\u{2026}'));
     !folded(quote).trim().is_empty()
@@ -274,11 +274,11 @@ fn absent(quote: &str, req: &str) -> bool {
             .all(|p| req.contains(&folded(p)))
 }
 
-/// Every figure an Approach item 4 states whose own sentence carries no label (feature 385 T86): (its span, its sentence). Every item 4
-/// of the section is read: a section holding a re-answered Approach block has two, and reading only the first let the second's
-/// unlabeled figure reach its plan review unrefused (feature 451 T25).
-/// An item 4 is an Approach block's (part A or B) or stands under no heading; a performance checklist's item 4, whose block says it
-/// prompts and never gates, is not read (feature 451 T25: 444's T26 and T27 would have been refused on theirs).
+// Every figure an Approach item 4 states whose own sentence carries no label (feature 385 T86): (its span, its sentence). Every item 4
+// of the section is read: a section holding a re-answered Approach block has two, and reading only the first let the second's
+// unlabeled figure reach its plan review unrefused (feature 451 T25).
+// An item 4 is an Approach block's (part A or B) or stands under no heading; a performance checklist's item 4, whose block says it
+// prompts and never gates, is not read (feature 451 T25: 444's T26 and T27 would have been refused on theirs).
 fn unlabeled_figure(section: &str) -> Vec<((usize, usize), String)> {
     ITEM4
         .find_iter(section)
@@ -294,7 +294,7 @@ fn unlabeled_figure(section: &str) -> Vec<((usize, usize), String)> {
         .collect()
 }
 
-/// One item 4's figures with no label in their sentence, placed in the section by the item's offset `at`.
+// One item 4's figures with no label in their sentence, placed in the section by the item's offset `at`.
 fn unlabeled_in_item(at: usize, item: &str) -> Vec<((usize, usize), String)> {
     let spaced = Rewritten::new(&SPAN, item, |c: &Captures<'_>| {
         if COMMAND_SPAN.is_match(&c[1]).unwrap_or(false) {
@@ -319,7 +319,7 @@ fn unlabeled_in_item(at: usize, item: &str) -> Vec<((usize, usize), String)> {
     out
 }
 
-/// Every sentence anywhere in the section stating a figure with a unit and carrying no label (feature 430 T05, D5).
+// Every sentence anywhere in the section stating a figure with a unit and carrying no label (feature 430 T05, D5).
 fn unlabeled_unit_figure(section: &str) -> Vec<((usize, usize), String)> {
     let text = Rewritten::new(&FENCE, section, |_| " ".to_owned());
     let mut out = Vec::new();
@@ -365,7 +365,7 @@ static THRESHOLD: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-/// Every sentence stating a count with no label (feature 449 T159).
+// Every sentence stating a count with no label (feature 449 T159).
 fn unlabeled_count(section: &str) -> Vec<((usize, usize), String)> {
     let text = Rewritten::new(&FENCE, section, |_| " ".to_owned());
     let mut out = Vec::new();
@@ -397,9 +397,9 @@ static DIFFERENTIAL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bdifferentials?\b|\bsame\s+outputs\b"));
 static VERIFY_REPORT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)diff-run-verify[^\s`)]*\.json"));
 
-/// `text`'s sentences, split where `pattern` matches outside a code span: the cited command `make diff-run ... VERIFY=1` holds a period
-/// and a space inside its span, which the plain split took for a sentence's end, leaving the count without its citation (feature 449
-/// T161, found on the refusal's own example).
+// `text`'s sentences, split where `pattern` matches outside a code span: the cited command `make diff-run ... VERIFY=1` holds a period
+// and a space inside its span, which the plain split took for a sentence's end, leaving the count without its citation (feature 449
+// T161, found on the refusal's own example).
 fn sentences_outside_spans<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
     let masked = CODE_SPAN
         .replace_all(text, |c: &Captures<'_>| "x".repeat(c[0].len()))
@@ -414,7 +414,7 @@ fn sentences_outside_spans<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
     out
 }
 
-/// Every sentence stating a differential's case count that cites no runner verify report (feature 449 T161).
+// Every sentence stating a differential's case count that cites no runner verify report (feature 449 T161).
 fn uncited_differential(section: &str) -> Vec<((usize, usize), String)> {
     let text = Rewritten::new(&FENCE, section, |_| " ".to_owned());
     let mut out = Vec::new();
@@ -431,7 +431,7 @@ fn uncited_differential(section: &str) -> Vec<((usize, usize), String)> {
     out
 }
 
-/// The first task whose approach block's item 6 routes no red result through `make arbiter-ask` (D35's wording), or "".
+// The first task whose approach block's item 6 routes no red result through `make arbiter-ask` (D35's wording), or "".
 #[cfg(test)]
 fn missing_red_exit(section: &str) -> String {
     missing_red_exits(section)
@@ -440,7 +440,7 @@ fn missing_red_exit(section: &str) -> String {
         .map_or_else(String::new, |(_, t)| t)
 }
 
-/// Every task whose approach block's item 6 routes no red result through `make arbiter-ask`, with its block heading's offset.
+// Every task whose approach block's item 6 routes no red result through `make arbiter-ask`, with its block heading's offset.
 fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
     let mut out = Vec::new();
     for c in APPROACH_HEAD.captures_iter(section).map_while(Result::ok) {
@@ -460,11 +460,11 @@ fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
     out
 }
 
-/// In a plan whose tasks owe approach blocks, each open task with no `### Txx Approach` block in the plan or plan-done.md (D5); a bundle's
-/// block, `### T01, T02 Approach`, covers every task its heading lists (451 T141). Only a task with a section of its own (a heading
-/// opening with its id, or a bundle's listing it) owes one here: past review-tier `builder` `make task-add` files no section (484 T56),
-/// and such a task owes its block when its section is written, at its own `make decide` (`approach.rs`). WHY (477 T310): every
-/// builder's `make plan-delta` after the trial's switch (477 T290) was refused for 20 sectionless tasks filed before it (2026-12-09).
+// In a plan whose tasks owe approach blocks, each open task with no `### Txx Approach` block in the plan or plan-done.md (D5); a bundle's
+// block, `### T01, T02 Approach`, covers every task its heading lists (451 T141). Only a task with a section of its own (a heading
+// opening with its id, or a bundle's listing it) owes one here: past review-tier `builder` `make task-add` files no section (484 T56),
+// and such a task owes its block when its section is written, at its own `make decide` (`approach.rs`). WHY (477 T310): every
+// builder's `make plan-delta` after the trial's switch (477 T290) was refused for 20 sectionless tasks filed before it (2026-12-09).
 fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
     let done = super::once::plan_done(spec_dir);
     let joined = format!("{plan}\n{done}");
@@ -501,9 +501,9 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every finding of the section, in the order the rules are reported (feature 451 T25: each rule runs to the section's end, where it
-/// stopped at its first finding, and a section of four findings took four runs). A label rule's finding is dropped only where an
-/// earlier label rule found the very same span, since the one label clears both; a span inside a longer one stays, its own label owed.
+// Every finding of the section, in the order the rules are reported (feature 451 T25: each rule runs to the section's end, where it
+// stopped at its first finding, and a section of four findings took four runs). A label rule's finding is dropped only where an
+// earlier label rule found the very same span, since the one label clears both; a span inside a longer one stays, its own label owed.
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
     // the whole request, its parts too where it is split (477 T294)
     let req = l7r_shared::speckit::archive::request::full_with(spec_dir, super::once::text);
@@ -564,8 +564,8 @@ pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
     out
 }
 
-/// What a rule's refusal says once, above its findings: what is wrong, the fix, and the unit the rule reads with where its label
-/// must sit (feature 451 T25: a rule whose unit surprises its author says so in its refusal, not in a doc).
+// What a rule's refusal says once, above its findings: what is wrong, the fix, and the unit the rule reads with where its label
+// must sit (feature 451 T25: a rule whose unit surprises its author says so in its refusal, not in a doc).
 fn told(kind: Kind) -> String {
     match kind {
         Kind::GmQuote => "the section quotes the GM with words request.md does not hold - add the GM's words to request.md verbatim, or correct the quote (feature 385 T84). The unit: a double-quoted span is read as the GM's when it follows \"the GM\" before that sentence ends - `.`, `!` or `?` then a space or a line break - or the paragraph does, at a blank line; a bullet list with no blank line between its items is one paragraph, so a bullet naming the GM with no full stop runs on into the next bullets' quotes: end that bullet with a full stop where the quote is not his".to_owned(),
@@ -584,8 +584,8 @@ fn told(kind: Kind) -> String {
     }
 }
 
-/// The findings and the section-level refusals as one report: how many, then each rule's words once and its findings beneath, each
-/// with the place `place` names for its offset - as `make done` reports every failure together. "" when there is nothing.
+// The findings and the section-level refusals as one report: how many, then each rule's words once and its findings beneath, each
+// with the place `place` names for its offset - as `make done` reports every failure together. "" when there is nothing.
 pub(super) fn render(
     found: &[Finding],
     place: &dyn Fn(usize) -> String,
@@ -633,7 +633,7 @@ pub(super) fn render(
     text
 }
 
-/// The task id a block's heading opens with, or "".
+// The task id a block's heading opens with, or "".
 fn block_task(body: &str) -> String {
     let title = body
         .lines()
@@ -646,13 +646,13 @@ fn block_task(body: &str) -> String {
         .to_owned()
 }
 
-/// The 1-based line of offset `at` in `text`.
+// The 1-based line of offset `at` in `text`.
 pub(super) fn line_at(text: &str, at: usize) -> usize {
     text[..at.min(text.len())].matches('\n').count() + 1
 }
 
-/// The plan.md line of each line of `section` (0-based, in order): a section is the plan's slice from its heading, or, for a task
-/// with several headings of its own, those slices joined in the plan's order, so each line is found at or after the one before it.
+// The plan.md line of each line of `section` (0-based, in order): a section is the plan's slice from its heading, or, for a task
+// with several headings of its own, those slices joined in the plan's order, so each line is found at or after the one before it.
 pub(super) fn plan_lines(plan: &str, section: &str) -> Vec<usize> {
     if let Some(base) = plan.find(section) {
         let first = line_at(plan, base);
@@ -673,8 +673,8 @@ pub(super) fn plan_lines(plan: &str, section: &str) -> Vec<usize> {
         .collect()
 }
 
-/// Every finding `make decide` makes of `section`, the plan of `tasks`: the lint's, the GM's words on each task's own line that
-/// request.md lacks (feature 451 T308), a "Performance work?" line answering no of a measurement (451 T410), and the deferrals to a task not open now (D15: judged at the decision).
+// Every finding `make decide` makes of `section`, the plan of `tasks`: the lint's, the GM's words on each task's own line that
+// request.md lacks (feature 451 T308), a "Performance work?" line answering no of a measurement (451 T410), and the deferrals to a task not open now (D15: judged at the decision).
 pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) -> Vec<Finding> {
     let mut out = findings(spec_dir, section);
     out.extend(
@@ -734,9 +734,9 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
     out
 }
 
-/// Where offset `at` of `plan`, `spec_dir`'s whole plan as read (`once::read`), stands, as a finding names it (477 T331):
-/// `plan.md:<line>`, or a rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the
-/// parts' list - never the line it has in the whole plan read with its parts inlined.
+// Where offset `at` of `plan`, `spec_dir`'s whole plan as read (`once::read`), stands, as a finding names it (477 T331):
+// `plan.md:<line>`, or a rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the
+// parts' list - never the line it has in the whole plan read with its parts inlined.
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     let read = |rel: &str| l7r_shared::held::read(&spec_dir.join(rel));
     match l7r_shared::speckit::archive::plan_parts::place_with(&read, at) {
@@ -745,7 +745,7 @@ fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     }
 }
 
-/// The offset in `text` of its 1-based line `line` (its end where it has fewer).
+// The offset in `text` of its 1-based line `line` (its end where it has fewer).
 fn line_start(text: &str, line: usize) -> usize {
     text.split_inclusive('\n')
         .take(line.saturating_sub(1))
@@ -753,8 +753,8 @@ fn line_start(text: &str, line: usize) -> usize {
         .sum()
 }
 
-/// Why `make decide` refuses `task`'s section of `plan` (`spec_dir`'s whole plan), or "": every finding of `found` (see
-/// [`decide_findings`]), each placed by its plan line ([`place`]), and the approach gate's refusal, `more`, in the same report.
+// Why `make decide` refuses `task`'s section of `plan` (`spec_dir`'s whole plan), or "": every finding of `found` (see
+// [`decide_findings`]), each placed by its plan line ([`place`]), and the approach gate's refusal, `more`, in the same report.
 pub(super) fn decide_refusal(
     spec_dir: &Path,
     plan: &str,
@@ -774,7 +774,7 @@ pub(super) fn decide_refusal(
     )
 }
 
-/// Why `make decide` refuses this section, or "": every finding, each placed by its line in the section (the tests' form).
+// Why `make decide` refuses this section, or "": every finding, each placed by its line in the section (the tests' form).
 #[cfg(test)]
 pub(super) fn refusal(spec_dir: &Path, section: &str) -> String {
     render(
@@ -784,10 +784,10 @@ pub(super) fn refusal(spec_dir: &Path, section: &str) -> String {
     )
 }
 
-/// Why `make plan-delta` writes no bundle, or "" (feature 430 T05, D5: a plan review is never dispatched on what a script can see):
-/// every finding of every changed block, each placed by its plan.md line, and the open tasks with no approach block, in one report.
-/// `bodies` are the blocks with their offsets in `plan`. A block's deferral findings are dropped where `excused` answers true for its
-/// task (the id its heading opens with, or ""): asked only of a block that has one, since its answer reads the guard log (D15).
+// Why `make plan-delta` writes no bundle, or "" (feature 430 T05, D5: a plan review is never dispatched on what a script can see):
+// every finding of every changed block, each placed by its plan.md line, and the open tasks with no approach block, in one report.
+// `bodies` are the blocks with their offsets in `plan`. A block's deferral findings are dropped where `excused` answers true for its
+// task (the id its heading opens with, or ""): asked only of a block that has one, since its answer reads the guard log (D15).
 pub(super) fn plan_refusal(
     spec_dir: &Path,
     plan: &str,

@@ -1,7 +1,7 @@
-//! THE EJECTED CHANGE TAKEN OUT OF THE CANDIDATE (464 T02, T10; 468 T110), split from `red.rs` at the 1,000-line bar (468 T176): the
-//! ejection's commits picked onto the candidate, else the change reverted alone, else the candidate rebuilt from the snapshot
-//! ([`onto_candidate`]); the batch's earlier reverts and its fix-up taken again ([`retake`], [`repick`]); and the candidate formed
-//! again at a tip ([`reform`]). A hold-out takes the batch's own reverts again by [`revert_alone`] (468 T176, `out::hold_out`).
+// THE EJECTED CHANGE TAKEN OUT OF THE CANDIDATE (464 T02, T10; 468 T110), split from `red.rs` at the 1,000-line bar (468 T176): the
+// ejection's commits picked onto the candidate, else the change reverted alone, else the candidate rebuilt from the snapshot
+// ([`onto_candidate`]); the batch's earlier reverts and its fix-up taken again ([`retake`], [`repick`]); and the candidate formed
+// again at a tip ([`reform`]). A hold-out takes the batch's own reverts again by [`revert_alone`] (468 T176, `out::hold_out`).
 
 use std::path::Path;
 
@@ -14,18 +14,18 @@ use super::super::super::{git, HandIn, Lane};
 use super::{clean, head, holds, hunks, ref_of, rev_list, Snap};
 use crate::log;
 
-/// The commits `made` on `staging` by the ejection (its revert, then each change it carried back) picked onto the candidate's ref,
-/// else `h` reverted there alone with its record put back: the candidate's revert commit (the first new one) and every commit it
-/// gained (a cut takes them again, [`reform`]), the ref moved forward.
-///
-/// REBUILT FROM THE SNAPSHOT where neither applies on the candidate (468 T110): the candidate formed again at the snapshot `s.d` -
-/// the batch's own earlier reverts taken again ([`retake`]), `h` taken out as above, then the fix-up's commit picked again
-/// ([`repick`]; one that cannot be committed even hunk by hunk dropped, the third value true, for the run to record, 464 T21) -
-/// and the ref moved there. WHY: lane-124's fix-up r175 (ee42b338c8) rewrote 475 T05's own lines for the review's
-/// finding f174, so on the candidate neither T05's revert on `staging` nor `git revert` of T05 applied, and the batch ended with
-/// landed [] - 14 green changes and 47 minutes of fix-up dropped. Only the commits taking `h` out are `gained` (the fix-up's pick is
-/// no ejection's: a cut picks it again itself). `spent` (review f193): an earlier ejection of the same reading dropped the fix-up, its
-/// code-1 line not yet written, so it is not picked again - else the candidate held the fix-up the log records dropped.
+// The commits `made` on `staging` by the ejection (its revert, then each change it carried back) picked onto the candidate's ref,
+// else `h` reverted there alone with its record put back: the candidate's revert commit (the first new one) and every commit it
+// gained (a cut takes them again, [`reform`]), the ref moved forward.
+//
+// REBUILT FROM THE SNAPSHOT where neither applies on the candidate (468 T110): the candidate formed again at the snapshot `s.d` -
+// the batch's own earlier reverts taken again ([`retake`]), `h` taken out as above, then the fix-up's commit picked again
+// ([`repick`]; one that cannot be committed even hunk by hunk dropped, the third value true, for the run to record, 464 T21) -
+// and the ref moved there. WHY: lane-124's fix-up r175 (ee42b338c8) rewrote 475 T05's own lines for the review's
+// finding f174, so on the candidate neither T05's revert on `staging` nor `git revert` of T05 applied, and the batch ended with
+// landed [] - 14 green changes and 47 minutes of fix-up dropped. Only the commits taking `h` out are `gained` (the fix-up's pick is
+// no ejection's: a cut picks it again itself). `spent` (review f193): an earlier ejection of the same reading dropped the fix-up, its
+// code-1 line not yet written, so it is not picked again - else the candidate held the fix-up the log records dropped.
 pub(super) fn onto_candidate(
     l: &Lane,
     s: &Snap,
@@ -101,14 +101,14 @@ pub(super) fn onto_candidate(
     Ok((first, gained, dropped))
 }
 
-/// `c` picked onto `tree`'s HEAD by `land`'s `pick_copy` (477 T186): a box HEAD already holds is not laid again where git's merge
-/// would append it, as a hold-out's pick (477 T183). False where it stops, its stop left for the caller's `clean`.
+// `c` picked onto `tree`'s HEAD by `land`'s `pick_copy` (477 T186): a box HEAD already holds is not laid again where git's merge
+// would append it, as a hold-out's pick (477 T183). False where it stops, its stop left for the caller's `clean`.
 fn copied(tree: &Path, c: &str) -> bool {
     matches!(pick_copy(tree, c), Ok(Some(_)))
 }
 
-/// `h` taken out of `s.tree`'s HEAD: the commits `made` picked, else `h` reverted alone with its record put back and committed. False,
-/// the tree back at HEAD, where neither applies.
+// `h` taken out of `s.tree`'s HEAD: the commits `made` picked, else `h` reverted alone with its record put back and committed. False,
+// the tree back at HEAD, where neither applies.
 fn take_out(s: &Snap, h: &HandIn, made: &[String], revert: &str) -> Result<bool, String> {
     let tree = s.tree;
     let at = head(tree);
@@ -142,9 +142,9 @@ fn take_out(s: &Snap, h: &HandIn, made: &[String], revert: &str) -> Result<bool,
     Ok(true)
 }
 
-/// Each `revert` line of batch `id`'s ref among `lines`, in their order, taken again at `tree`'s HEAD where `d` holds its change -
-/// its `commits` picked (else its `to`), else the change reverted alone with its record put back: the changes taken out. An error
-/// where one cannot be (the ejected code would return).
+// Each `revert` line of batch `id`'s ref among `lines`, in their order, taken again at `tree`'s HEAD where `d` holds its change -
+// its `commits` picked (else its `to`), else the change reverted alone with its record put back: the changes taken out. An error
+// where one cannot be (the ejected code would return).
 fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>, String> {
     let name = ref_of(id);
     let mut out = Vec::new();
@@ -178,16 +178,16 @@ fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>
     Ok(out)
 }
 
-/// THE FIX-UP PICKED AGAIN onto `tree`'s HEAD (468 T110), each hunk that applies (468 T119, [`hunks`]): its edits of code that has
-/// left the candidate - lane-124's r175 rewrote 475 T05's lines for the review's finding f174, lane-125's r177 the lines of the
-/// changes a hold cut off - taken as HEAD has them, and the rest of its work (r175's lint over 37 crates, r177's in six) still
-/// rides. False, the tree back at HEAD, where it cannot be committed or, taken hunk by hunk, does not compile (468 T124, lane-127's
-/// r181: the fix-up dropped, code 1, never a red the bisection places on a change or main).
+// THE FIX-UP PICKED AGAIN onto `tree`'s HEAD (468 T110), each hunk that applies (468 T119, [`hunks`]): its edits of code that has
+// left the candidate - lane-124's r175 rewrote 475 T05's lines for the review's finding f174, lane-125's r177 the lines of the
+// changes a hold cut off - taken as HEAD has them, and the rest of its work (r175's lint over 37 crates, r177's in six) still
+// rides. False, the tree back at HEAD, where it cannot be committed or, taken hunk by hunk, does not compile (468 T124, lane-127's
+// r181: the fix-up dropped, code 1, never a red the bisection places on a change or main).
 pub(super) fn repick(tree: &Path, fix: &str) -> bool {
     hunks::carry(tree, fix)
 }
 
-/// `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
+// `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
 pub(in crate::runner::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
     if git(tree, &["revert", "--no-commit", h]).0 != Some(0) {
         return false;
@@ -203,17 +203,17 @@ pub(in crate::runner::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: 
     git(tree, &["commit", "-q", "--allow-empty", "-m", &msg]).0 == Some(0)
 }
 
-/// THE CANDIDATE FORMED AGAIN (464 T10; a hold's cut until 468 T176, now a fix-up's own red, the fix-up dropped): batch `id`'s ref
-/// formed again at `d` with what the batch already put on it - in the lane log's order, each `revert` line of the ref whose reverted
-/// change `d` holds (its `commits` picked, else that change reverted alone, its record put back), so a change ejected earlier in the
-/// batch stays out - and every change its hold-outs took off held out again (review f245, `out::hold_again`), so none lands past its
-/// hold. Nothing to take again or hold out: the ref deleted, the candidate formed at `d` as before. A pick that stops is undone; a
-/// revert that cannot be made at all is an error (the ejected code would return). The fix-up is not picked: its own red dropped it
-/// (461 T156), and since 468 T176 no other caller forms the candidate again here.
-///
-/// # Errors
-///
-/// `d` cannot be checked out, an ejected change's revert cannot be made at `d` or past the held changes, or the ref cannot be moved.
+// THE CANDIDATE FORMED AGAIN (464 T10; a hold's cut until 468 T176, now a fix-up's own red, the fix-up dropped): batch `id`'s ref
+// formed again at `d` with what the batch already put on it - in the lane log's order, each `revert` line of the ref whose reverted
+// change `d` holds (its `commits` picked, else that change reverted alone, its record put back), so a change ejected earlier in the
+// batch stays out - and every change its hold-outs took off held out again (review f245, `out::hold_again`), so none lands past its
+// hold. Nothing to take again or hold out: the ref deleted, the candidate formed at `d` as before. A pick that stops is undone; a
+// revert that cannot be made at all is an error (the ejected code would return). The fix-up is not picked: its own red dropped it
+// (461 T156), and since 468 T176 no other caller forms the candidate again here.
+//
+// # Errors
+//
+// `d` cannot be checked out, an ejected change's revert cannot be made at `d` or past the held changes, or the ref cannot be moved.
 pub(in crate::runner::run) fn reform(
     l: &Lane,
     id: &str,

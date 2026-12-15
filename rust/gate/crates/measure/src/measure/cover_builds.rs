@@ -1,21 +1,21 @@
-//! THE WORKSPACE COVERAGE BUILDS OF A WINDOW, WITH ITS PEAK MEMORY AND ITS KILLS (470 T73, promoting 470 T51's
-//! `docs/records/measurements/2026-12-02/470-t51-cover-jobs/cover_builds.py`): `make cover-builds [SINCE=] [UNTIL=]`.
-//!
-//! WHY: 470 T48's owed step-up of the builders from 4 to 5 waits on 10 workspace coverage builds under T48, and on 2026-12-02 two
-//! read-only agents counted the same window from the lane's event log and got 6 and 0. One command counts it, so the step is
-//! decided from one counted answer.
-//!
-//! - A WORKSPACE BUILD is T51's definition: an event log `Phase` line with step `cover-build`, 10 or more crates and 20 or more
-//!   compiled; a line repeated across the logs (`<git common dir>/l7r-events/*.jsonl`) is counted once by (t0, clone, crates). It is
-//!   in the window when its `t0` is. Its wall time is `t1 - t0` (the build slot is taken before `t0`, so a slot wait is not in it).
-//! - PEAK MEMORY is the samples' `shared.used` (the shared slice's anon plus kernel: memguard's and the handout line's reading,
-//!   470 T40) from every `mem-samples*.jsonl` under the events directory's `samples/`: the window's highest and each build's
-//!   highest within its own span (`-` where no sample fell in it). A sample with no `shared` reading is no memory sample.
-//! - OOM KILLS are the rises of the samples' `oom_kill` counter (the cgroup's own, since it began) between one sample in the window
-//!   and the next; a fall is the cgroup made again and counts none.
-//! - MEMGUARD KILLS are memwatch's notices (`~/.claude/memwatch/events/<n>.txt`) that say `memguard killed`, each at its file's
-//!   modification time (the notice's own clock is the laptop's local time, no zone); `<n>.mine.txt` is the killed session's copy of
-//!   the same kill and is not counted again.
+// THE WORKSPACE COVERAGE BUILDS OF A WINDOW, WITH ITS PEAK MEMORY AND ITS KILLS (470 T73, promoting 470 T51's
+// `docs/records/measurements/2026-12-02/470-t51-cover-jobs/cover_builds.py`): `make cover-builds [SINCE=] [UNTIL=]`.
+//
+// WHY: 470 T48's owed step-up of the builders from 4 to 5 waits on 10 workspace coverage builds under T48, and on 2026-12-02 two
+// read-only agents counted the same window from the lane's event log and got 6 and 0. One command counts it, so the step is
+// decided from one counted answer.
+//
+// - A WORKSPACE BUILD is T51's definition: an event log `Phase` line with step `cover-build`, 10 or more crates and 20 or more
+//   compiled; a line repeated across the logs (`<git common dir>/l7r-events/*.jsonl`) is counted once by (t0, clone, crates). It is
+//   in the window when its `t0` is. Its wall time is `t1 - t0` (the build slot is taken before `t0`, so a slot wait is not in it).
+// - PEAK MEMORY is the samples' `shared.used` (the shared slice's anon plus kernel: memguard's and the handout line's reading,
+//   470 T40) from every `mem-samples*.jsonl` under the events directory's `samples/`: the window's highest and each build's
+//   highest within its own span (`-` where no sample fell in it). A sample with no `shared` reading is no memory sample.
+// - OOM KILLS are the rises of the samples' `oom_kill` counter (the cgroup's own, since it began) between one sample in the window
+//   and the next; a fall is the cgroup made again and counts none.
+// - MEMGUARD KILLS are memwatch's notices (`~/.claude/memwatch/events/<n>.txt`) that say `memguard killed`, each at its file's
+//   modification time (the notice's own clock is the laptop's local time, no zone); `<n>.mine.txt` is the killed session's copy of
+//   the same kill and is not counted again.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -28,25 +28,25 @@ use serde_json::Value;
 use super::{median, reply};
 use crate::Reply;
 
-/// The window's start when no `--since` is given: 470 T48's commit (fcd20f60b9) reached the lane's tree at this time by its
-/// reflog (470 T51's results), so the default window holds every build the owed step-up counts and none before T48's -j 10.
+// The window's start when no `--since` is given: 470 T48's commit (fcd20f60b9) reached the lane's tree at this time by its
+// reflog (470 T51's results), so the default window holds every build the owed step-up counts and none before T48's -j 10.
 const T48_AT: &str = "2026-12-02T11:00:52Z";
-/// T51's definition of a workspace build: at least this many crates...
+// T51's definition of a workspace build: at least this many crates...
 const MIN_CRATES: usize = 10;
-/// ...and at least this many compiled.
+// ...and at least this many compiled.
 const MIN_COMPILED: u64 = 20;
 
 const GIB: f64 = 1_073_741_824.0;
 
 const USAGE: &str = "usage: l7r-gate measure cover-builds --events <l7r-events dir> [--memwatch <dir>] [--since ISO] [--until ISO]\n";
 
-/// Where the report reads: the event logs (their `samples/` beneath) and memwatch's directory.
+// Where the report reads: the event logs (their `samples/` beneath) and memwatch's directory.
 pub struct Dirs {
     pub events: PathBuf,
     pub memwatch: PathBuf,
 }
 
-/// One workspace build: its `t0` as written, its start and end in epoch seconds, and its tree's last path component.
+// One workspace build: its `t0` as written, its start and end in epoch seconds, and its tree's last path component.
 struct Build {
     t0: String,
     start: f64,
@@ -54,7 +54,7 @@ struct Build {
     tree: String,
 }
 
-/// The `*.jsonl` files directly in `dir` whose name passes `keep`, sorted by name.
+// The `*.jsonl` files directly in `dir` whose name passes `keep`, sorted by name.
 fn files(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -74,7 +74,7 @@ fn files(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
     out
 }
 
-/// The window's workspace builds, oldest first.
+// The window's workspace builds, oldest first.
 fn builds(events: &Path, window: (f64, f64)) -> Vec<Build> {
     let (mut out, mut seen) = (Vec::new(), HashSet::new());
     for path in files(events, |_| true) {
@@ -116,7 +116,7 @@ fn builds(events: &Path, window: (f64, f64)) -> Vec<Build> {
     out
 }
 
-/// The window's samples, oldest first: each one's time, its `shared.used` in GiB (None where it has none) and its `oom_kill`.
+// The window's samples, oldest first: each one's time, its `shared.used` in GiB (None where it has none) and its `oom_kill`.
 fn samples(events: &Path, window: (f64, f64)) -> Vec<(f64, String, Option<f64>, Option<u64>)> {
     let mut out = Vec::new();
     for path in files(&events.join("samples"), |n| n.starts_with("mem-samples")) {
@@ -142,7 +142,7 @@ fn samples(events: &Path, window: (f64, f64)) -> Vec<(f64, String, Option<f64>, 
     out
 }
 
-/// memguard's kills in the window: each notice's time and what it killed (`l7r-gate in the diagram container (1.6 GB)`).
+// memguard's kills in the window: each notice's time and what it killed (`l7r-gate in the diagram container (1.6 GB)`).
 fn kills(memwatch: &Path, window: (f64, f64)) -> Vec<(f64, String)> {
     let mut out: Vec<(f64, String)> = std::fs::read_dir(memwatch.join("events"))
         .into_iter()
@@ -172,7 +172,7 @@ fn kills(memwatch: &Path, window: (f64, f64)) -> Vec<(f64, String)> {
     out
 }
 
-/// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
+// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
 fn stamp(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -183,7 +183,7 @@ fn stamp(t: f64) -> String {
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
-/// The report over the window.
+// The report over the window.
 fn report(dirs: &Dirs, window: (f64, f64)) -> String {
     let found = builds(&dirs.events, window);
     let sampled = samples(&dirs.events, window);
@@ -259,8 +259,8 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `l7r-gate measure cover-builds --events <dir> [--memwatch <dir>] [--since ISO] [--until ISO]`, `now` the window's end when
-/// `--until` is not given; `--memwatch` defaults to `$HOME/.claude/memwatch`.
+// `l7r-gate measure cover-builds --events <dir> [--memwatch <dir>] [--since ISO] [--until ISO]`, `now` the window's end when
+// `--until` is not given; `--memwatch` defaults to `$HOME/.claude/memwatch`.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let p = match parse(

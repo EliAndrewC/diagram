@@ -1,10 +1,10 @@
-//! A substitution's `case ... esac` as bash reads it (467 T37): a pattern's `)` - `$(case $x in a) echo;; esac)` - and its optional
-//! opening `(` are no parenthesis of the substitution, so the scans that find where a `$(...)` closes (`Nest::sub`,
-//! `substitution_end`) ask this reader of each unquoted character first. Found by 467 T12: the `)` after `a` closed the
-//! substitution, the rest of the command then read across it.
+// A substitution's `case ... esac` as bash reads it (467 T37): a pattern's `)` - `$(case $x in a) echo;; esac)` - and its optional
+// opening `(` are no parenthesis of the substitution, so the scans that find where a `$(...)` closes (`Nest::sub`,
+// `substitution_end`) ask this reader of each unquoted character first. Found by 467 T12: the `)` after `a` closed the
+// substitution, the rest of the command then read across it.
 // GUARD_EDIT_OK: the shell walk reads a case pattern's paren inside a substitution as bash does, a guard misreading correct work fixed (467 T37)
 
-/// Where a `case` the reader is inside stands: its subject word, the `in`, a pattern list, or a pattern's commands.
+// Where a `case` the reader is inside stands: its subject word, the `in`, a pattern list, or a pattern's commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Part {
     Subject,
@@ -13,14 +13,14 @@ enum Part {
     Body,
 }
 
-/// Words after which the next word is still a command's first: a `case` there opens one (bash's reserved words).
+// Words after which the next word is still a command's first: a `case` there opens one (bash's reserved words).
 const LEADS: [&str; 10] = [
     "then", "do", "else", "elif", "if", "while", "until", "!", "{", "time",
 ];
 
-/// The reader: the cases open, the word being read (empty between words), whether it is a command's first, whether the last
-/// character was a `;`, whether a pattern list's first word is yet to come (an `esac` there closes the case), and the extglob
-/// parentheses open in a pattern.
+// The reader: the cases open, the word being read (empty between words), whether it is a command's first, whether the last
+// character was a `;`, whether a pattern list's first word is yet to come (an `esac` there closes the case), and the extglob
+// parentheses open in a pattern.
 pub(super) struct Cases {
     open: Vec<Part>,
     word: String,
@@ -31,7 +31,7 @@ pub(super) struct Cases {
 }
 
 impl Cases {
-    /// A reader at a substitution's start, where the first word is a command's.
+    // A reader at a substitution's start, where the first word is a command's.
     pub(super) fn new() -> Self {
         Self {
             open: Vec::new(),
@@ -43,13 +43,13 @@ impl Cases {
         }
     }
 
-    /// A quoted string, an escape or a nested substitution read by the scan as part of the current word: no reserved word.
+    // A quoted string, an escape or a nested substitution read by the scan as part of the current word: no reserved word.
     pub(super) fn quoted(&mut self) {
         self.semi = false;
         self.word.push('"');
     }
 
-    /// Whether the unquoted character `c` is a case pattern's parenthesis - the scan neither counts nor closes at it.
+    // Whether the unquoted character `c` is a case pattern's parenthesis - the scan neither counts nor closes at it.
     pub(super) fn paren(&mut self, c: char) -> bool {
         let was_semi = std::mem::replace(&mut self.semi, c == ';');
         if self.top() == Some(Part::Pattern) {
@@ -110,7 +110,7 @@ impl Cases {
         self.glob = 0;
     }
 
-    /// The current word read whole, at a blank or an operator: a `case` opens, an `in` starts its patterns, an `esac` closes it.
+    // The current word read whole, at a blank or an operator: a `case` opens, an `in` starts its patterns, an `esac` closes it.
     fn end_word(&mut self) {
         let word = std::mem::take(&mut self.word);
         if word.is_empty() {

@@ -1,7 +1,7 @@
-//! The homesteads' unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the homesteads' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The homesteads' unit tests (feature 444 T30).
+//
+// Research:
+//     the homesteads' tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(clippy::too_many_lines, reason = "one test a rule, its cases together")]
 
 use super::bearing::{house_rot, soft_limit, turned_box, wrap_square, Margin, SPREAD_DEG};

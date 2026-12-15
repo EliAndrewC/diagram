@@ -1,4 +1,4 @@
-//! The work-budget check's round cap (from `hm_budget_rounds.py`; the round arbiter's tooling fix on ask:444-T02-field-round-15): a stage's rounds are its recorded `MODE BUDGET` verdicts.
+// The work-budget check's round cap (from `hm_budget_rounds.py`; the round arbiter's tooling fix on ask:444-T02-field-round-15): a stage's rounds are its recorded `MODE BUDGET` verdicts.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -45,7 +45,7 @@ fn mtime(path: &Path) -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-/// "" when a `work-budget` dispatch may go, else why not.
+// "" when a `work-budget` dispatch may go, else why not.
 #[must_use]
 pub fn refusal(feature_dir: Option<&Path>, rulings: &Map<String, Value>, prompt: &str) -> String {
     let Ok(Some(caps)) = STAGE.captures(prompt) else {

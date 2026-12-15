@@ -1,11 +1,11 @@
-//! EVERY TOKEN FIGURE BY MODEL (feature 451 T532; the GM's fifteenth process-reviewer message, 2026-11-27, kept in
-//! `specs/449-rust-codebase/port-talk-gm-goal.md`: a day on Fable "really don't want that to make it look like everything was twice as
-//! expensive that day"). The counts stay the raw `usage` fields the report already reads - never dollars, never weighted by a
-//! model's rate against the weekly quota, and no rate stored here - split by each call's `message.model`: a landed task's by actor
-//! and model, each actor's window totals by model, and the window's model mix with its concurrency (the pool trees held,
-//! time-weighted, 461 FR-010), so a window is compared with one alike in both. One session's transcript held both models
-//! (observed 2026-11-27, method: counting `message.model` in c6fd72d1's transcript - 16,248 calls on `claude-opus-5-5`, 2,583 on
-//! `claude-fable-5-2`). A row naming no model (none was seen but `<synthetic>`, which names its own) is [`NO_MODEL`]'s.
+// EVERY TOKEN FIGURE BY MODEL (feature 451 T532; the GM's fifteenth process-reviewer message, 2026-11-27, kept in
+// `specs/449-rust-codebase/port-talk-gm-goal.md`: a day on Fable "really don't want that to make it look like everything was twice as
+// expensive that day"). The counts stay the raw `usage` fields the report already reads - never dollars, never weighted by a
+// model's rate against the weekly quota, and no rate stored here - split by each call's `message.model`: a landed task's by actor
+// and model, each actor's window totals by model, and the window's model mix with its concurrency (the pool trees held,
+// time-weighted, 461 FR-010), so a window is compared with one alike in both. One session's transcript held both models
+// (observed 2026-11-27, method: counting `message.model` in c6fd72d1's transcript - 16,248 calls on `claude-opus-5-5`, 2,583 on
+// `claude-fable-5-2`). A row naming no model (none was seen but `<synthetic>`, which names its own) is [`NO_MODEL`]'s.
 
 use std::fmt::Write as _;
 
@@ -17,7 +17,7 @@ use super::cross::Cross;
 use super::pct;
 use super::turns::ByModel;
 
-/// The pool trees held over `window`, time-weighted: the tree-seconds `cross` counted over the window's seconds.
+// The pool trees held over `window`, time-weighted: the tree-seconds `cross` counted over the window's seconds.
 #[must_use]
 pub fn trees(cross: &Cross, (lo, hi): (f64, f64)) -> f64 {
     if hi > lo {
@@ -27,17 +27,17 @@ pub fn trees(cross: &Cross, (lo, hi): (f64, f64)) -> f64 {
     }
 }
 
-/// Every token a call's usage names.
+// Every token a call's usage names.
 fn all(t: &Tok) -> f64 {
     t.out + t.fresh + t.cached + t.created
 }
 
-/// Tokens in thousands.
+// Tokens in thousands.
 fn kilo(x: f64) -> String {
     format!("{}k", fixed(x / 1000.0, 1))
 }
 
-/// Every token of every actor of `b`.
+// Every token of every actor of `b`.
 fn whole(b: &ByModel) -> f64 {
     [&b.builders, &b.agents, &b.session]
         .iter()
@@ -46,7 +46,7 @@ fn whole(b: &ByModel) -> f64 {
         .sum()
 }
 
-/// One table row a model of each actor of `b`, `who` its first cell, each total its share of `b`'s.
+// One table row a model of each actor of `b`, `who` its first cell, each total its share of `b`'s.
 fn rows(out: &mut String, who: &str, b: &ByModel) {
     let of = whole(b);
     for (actor, m) in [
@@ -69,7 +69,7 @@ fn rows(out: &mut String, who: &str, b: &ByModel) {
     }
 }
 
-/// The window's model mix: each model's calls and tokens over every actor, the most tokens first, with its concurrency.
+// The window's model mix: each model's calls and tokens over every actor, the most tokens first, with its concurrency.
 #[must_use]
 pub fn mix(b: &ByModel, held: f64) -> String {
     let mut by = Models::new();
@@ -101,7 +101,7 @@ pub fn mix(b: &ByModel, held: f64) -> String {
     )
 }
 
-/// The tokens-by-model table: each landed task's actors by model, then the window's, then its model mix.
+// The tokens-by-model table: each landed task's actors by model, then the window's, then its model mix.
 pub fn table(out: &mut String, landed: &[(f64, Key)], x: &Extra) {
     let _ = write!(
         out,

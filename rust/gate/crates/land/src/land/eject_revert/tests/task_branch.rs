@@ -1,12 +1,12 @@
-//! A hand-in kept on its handout's task branch reads as one kept under a done ref (463 T154, step 9's unit B2g): carried back, its
-//! branch moves where its done ref would; ejected with, its branch's tasks name the repair.
+// A hand-in kept on its handout's task branch reads as one kept under a done ref (463 T154, step 9's unit B2g): carried back, its
+// branch moves where its done ref would; ejected with, its branch's tasks name the repair.
 
 use l7r_gate_core::ci::fixtures::git;
 
 use super::super::{eject, Back};
 use super::{parent, reverted, units, World, NOW};
 
-/// The two-task branch the later hand-in is kept on (`builder_queue::task_refs`' form).
+// The two-task branch the later hand-in is kept on (`builder_queue::task_refs`' form).
 const BRANCH: &str = "refs/heads/task/451-T3+T5";
 
 #[test]

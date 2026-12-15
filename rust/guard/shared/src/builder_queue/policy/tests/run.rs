@@ -1,13 +1,13 @@
-//! 477 T344, red first: the GM (2026-12-10) asked for the pool to be handed a set of tasks to schedule "without just turning back on
-//! and scheduling every open task"; until this only deny-lists existed (`make pool-pause`, `make pool-hold`). Under `make pool-run
-//! TASKS=` the ranking offers only the listed tasks, in the order given, put forward whatever their feature's form; every other piece
-//! of work is passed over said as off the list; a listed task's own repair stays; and once every listed task is ticked or handed in
-//! the run is done, said by its line.
+// 477 T344, red first: the GM (2026-12-10) asked for the pool to be handed a set of tasks to schedule "without just turning back on
+// and scheduling every open task"; until this only deny-lists existed (`make pool-pause`, `make pool-hold`). Under `make pool-run
+// TASKS=` the ranking offers only the listed tasks, in the order given, put forward whatever their feature's form; every other piece
+// of work is passed over said as off the list; a listed task's own repair stays; and once every listed task is ticked or handed in
+// the run is done, said by its line.
 
 use super::*;
 use crate::pool_hold::run as pool_run;
 
-/// The run list `tasks` set in the clone's common directory, follow-ups off.
+// The run list `tasks` set in the clone's common directory, follow-ups off.
 fn run(clone: &Path, tasks: &str) {
     let names = pool_run::parse(tasks).unwrap();
     pool_run::set(
@@ -63,10 +63,10 @@ fn a_listed_task_s_own_repair_stays_offered_first() {
     assert_eq!(names(&ranked(&clone, "").work), ["462 T301", "461 T81"]);
 }
 
-/// 477 T493, red first: on 2026-12-13 the lane's fix-up r499 (batch lane-447, its tasks on no run list) was passed over as off the
-/// list from 14:56Z, so the runner's walk never named it and the count's pass (470 T66) did not read it as owed - refused at
-/// 15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still for 4 h. A lane repair owed is the lane's own work,
-/// never the run list's to confine: offered first, as an owed repair is with no run.
+// 477 T493, red first: on 2026-12-13 the lane's fix-up r499 (batch lane-447, its tasks on no run list) was passed over as off the
+// list from 14:56Z, so the runner's walk never named it and the count's pass (470 T66) did not read it as owed - refused at
+// 15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still for 4 h. A lane repair owed is the lane's own work,
+// never the run list's to confine: offered first, as an owed repair is with no run.
 #[test]
 fn an_owed_lane_repair_off_the_list_is_offered_first() {
     let (_dir, clone) = world("run-lane-repair", "");
@@ -141,8 +141,8 @@ fn a_follow_up_past_the_cap_is_held_and_the_run_goes_on() {
 
 use super::super::run as run_mod;
 
-/// A plan review of 477 T344: `make pool-run` refuses a name with no open box, read as the ranking reads the boxes; a repair's id is
-/// the lane's, always taken.
+// A plan review of 477 T344: `make pool-run` refuses a name with no open box, read as the ranking reads the boxes; a repair's id is
+// the lane's, always taken.
 #[test]
 fn a_listed_name_is_open_where_its_box_is() {
     let (_dir, clone) = world("run-open", "");
@@ -156,8 +156,8 @@ fn pool_run_open(clone: &Path, name: &str) -> bool {
     super::super::run::open(clone, name)
 }
 
-/// 477 T424: `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose
-/// directory the clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
+// 477 T424: `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose
+// directory the clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
 #[test]
 fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_holds_too() {
     use run_mod::{mark, Mark};
@@ -203,8 +203,8 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert!(run_mod::open(&clone, "9002 T01"));
 }
 
-/// 477 T424: a listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left,
-/// so the run never reads done while it waits; a ticked one is not.
+// 477 T424: a listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left,
+// so the run never reads done while it waits; a ticked one is not.
 #[test]
 fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
     let (_dir, clone) = world("run-left", "");
@@ -214,10 +214,10 @@ fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
     assert!(s.done().is_none());
 }
 
-/// 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
-/// picks the runner briefs itself within its poll - its lane repairs too since 477 T482, said `<name> (repair <id>)` - never a
-/// piece that runner gave back (`run-refused` under this list); with the knob at `session`, or no runner living, every piece is
-/// kept as before.
+// 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
+// picks the runner briefs itself within its poll - its lane repairs too since 477 T482, said `<name> (repair <id>)` - never a
+// piece that runner gave back (`run-refused` under this list); with the knob at `session`, or no runner living, every piece is
+// kept as before.
 #[test]
 fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let (_dir, clone) = world("run-runners", "");
@@ -277,9 +277,9 @@ fn names_of(r: &[&Ranked]) -> Vec<String> {
     r.iter().map(|r| r.work.name()).collect()
 }
 
-/// 477 T419: the session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over -
-/// quiet with a tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make
-/// builder-next` says each one passed over.
+// 477 T419: the session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over -
+// quiet with a tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make
+// builder-next` says each one passed over.
 #[test]
 fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names_them() {
     use crate::builder_queue::{idle_walk_in, runner_walk_in, Verdict};
@@ -328,8 +328,8 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
 }
 
 // GUARD_EDIT_OK: feature 477 T436 - merge with T419's tests, both kept
-/// 477 T436: with no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's
-/// order behind it, nothing passed over; cleared, the policy's order again.
+// 477 T436: with no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's
+// order behind it, nothing passed over; cleared, the policy's order again.
 #[test]
 fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     let (_dir, clone) = world("run-priority", "");
@@ -358,11 +358,11 @@ fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     assert!(pool_run::standing_priority(&common).is_empty());
 }
 
-/// 477 T496, red first: a lane repair the session's offers pass over as the runner's (`make builder-next`'s `passed over: ... - the
-/// lane's runner takes it`) is named by the runner's own walk at a full builder count too - the handout's own rule lets an owed
-/// repair past the count (`handout::own`), and the runner's walk asks it of each pick as `make builder-next` does, never going
-/// quiet at the count before asking. WHY: on 2026-12-13 16:21Z-16:51Z lane-447's repairs r500-r503 were said the runner's while
-/// its walk stood quiet - the count 2, run builders in b2 and b3, b1 and b4 free - until the session briefed them by hand.
+// 477 T496, red first: a lane repair the session's offers pass over as the runner's (`make builder-next`'s `passed over: ... - the
+// lane's runner takes it`) is named by the runner's own walk at a full builder count too - the handout's own rule lets an owed
+// repair past the count (`handout::own`), and the runner's walk asks it of each pick as `make builder-next` does, never going
+// quiet at the count before asking. WHY: on 2026-12-13 16:21Z-16:51Z lane-447's repairs r500-r503 were said the runner's while
+// its walk stood quiet - the count 2, run builders in b2 and b3, b1 and b4 free - until the session briefed them by hand.
 #[test]
 fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_full_count() {
     use crate::builder_queue::{runner_walk_in, Verdict};

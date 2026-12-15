@@ -1,12 +1,12 @@
-//! The deferral's form (feature 451 T17, D15; FR-009): a `**Found and left?**` item that defers a defect states why it is not fixed in
-//! this task, the task it is filed as and the open task it lands before, and a fix of a class of defect says how every instance was
-//! found. Two of the window's first-round plan-review blocks were deferrals with no order (the spec's User Story 5).
-//!
-//! An item passes untouched when it says it is fixed in the task (`fixed here`, `fixed in this task`, `before its tick`, `before T<own>
-//! lands`) or that it is no defect (`not a defect`, `no wrong outcome`: constitution XIV), and the whole answer when it opens with
-//! `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts.
-//!
-//! PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
+// The deferral's form (feature 451 T17, D15; FR-009): a `**Found and left?**` item that defers a defect states why it is not fixed in
+// this task, the task it is filed as and the open task it lands before, and a fix of a class of defect says how every instance was
+// found. Two of the window's first-round plan-review blocks were deferrals with no order (the spec's User Story 5).
+//
+// An item passes untouched when it says it is fixed in the task (`fixed here`, `fixed in this task`, `before its tick`, `before T<own>
+// lands`) or that it is no defect (`not a defect`, `no wrong outcome`: constitution XIV), and the whole answer when it opens with
+// `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts.
+//
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -17,17 +17,17 @@ use fancy_regex::Regex;
 use super::super::sections::re;
 use super::{has_label, shown};
 
-/// The answer: from the bold question to the next bold line, heading, comment or rule.
+// The answer: from the bold question to the next bold line, heading, comment or rule.
 static ANSWER: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?ms)^\*\*Found and left\?\*\*[ \t]*(.*?)(?=^\*\*[^*\n]+\*\*|^#|^<!--|^---|\z)")
 });
 static NONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^\s*<?none\b"));
 static BULLET: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^[-*] "));
-/// Item 12 of an Approach block, the fix (`Before any fix`), to the next numbered item, bold line or heading.
+// Item 12 of an Approach block, the fix (`Before any fix`), to the next numbered item, bold line or heading.
 static ITEM12: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|\z)"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] (T\d+[a-z]?)\b"));
-/// An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
+// An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)(?<!not )(?<!n't )\bfixed (?:here|in this task)\b|\bbefore (?:its|this task's) (?:tick|landing)\b",
@@ -35,7 +35,7 @@ static FIXED: LazyLock<Regex> = LazyLock::new(|| {
 });
 static NO_DEFECT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bnot a defect\b|\bno wrong outcome\b"));
-/// Why it is not fixed here: the words, then a colon, a dash, a parenthesis or a "because", and two words more.
+// Why it is not fixed here: the words, then a colon, a dash, a parenthesis or a "because", and two words more.
 static REASON: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\bnot fixed (?:here|in this task)\b\s*(?:[:(;,-]|because\b|since\b|as\b)\s*[^\s.]+\s+[^\s.]+",
@@ -43,16 +43,16 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
 });
 static FILED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:filed as|added to|folded into)\s+`?(T\d+[a-z]?)\b"));
-/// The order and its ids: "lands before T22", "lands before T07, T08 and T14".
+// The order and its ids: "lands before T22", "lands before T07, T08 and T14".
 static ORDER: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\blands\s+before\s+`?(T\d+[a-z]?`?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)`?T\d+[a-z]?`?)*)",
     )
 });
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"T\d+[a-z]?"));
-/// A class of defect (D15: "every writer", "every form", "every file of a kind", "each of the ...", "all ..."): the nouns a defect's
-/// class is named by. "every crate", "every test" and "every suite" name what a tool or a run covers, not a defect's reach - the
-/// throwaway replay read T14's "`make format` formats every crate" as a class fix (measured 2026-11-20), so they are left out.
+// A class of defect (D15: "every writer", "every form", "every file of a kind", "each of the ...", "all ..."): the nouns a defect's
+// class is named by. "every crate", "every test" and "every suite" name what a tool or a run covers, not a defect's reach - the
+// throwaway replay read T14's "`make format` formats every crate" as a class fix (measured 2026-11-20), so they are left out.
 static CLASS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\bevery\s+(?:\w+\s+)?(?:writers?|readers?|forms?|files?|callers?|instances?|cop(?:y|ies)|sites?|guards?)\b|\beach of the\b|\ball (?:of )?the\s+(?:\w+\s+)?(?:writers|readers|forms|files|callers|instances|copies|sites|guards)\b",
@@ -62,13 +62,13 @@ static OBSERVED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d\s*,\s*method:"));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s+(T\d+[a-z]?)\b"));
 
-/// The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds.
+// The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds.
 pub(super) struct Boxes {
     pub(super) filed: BTreeSet<String>,
     pub(super) open: BTreeSet<String>,
 }
 
-/// The boxes of `spec_dir`'s `tasks.md` and `tasks-done.md`.
+// The boxes of `spec_dir`'s `tasks.md` and `tasks-done.md`.
 pub(super) fn boxes(spec_dir: &Path) -> Boxes {
     let mut out = Boxes {
         filed: BTreeSet::new(),
@@ -90,8 +90,8 @@ pub(super) fn boxes(spec_dir: &Path) -> Boxes {
     out
 }
 
-/// Each item of each found-and-left answer that is not `none`: (its start, its end, its text) in `section`. An answer's `- ` items
-/// each, and its words before the first; an answer with no list, one item.
+// Each item of each found-and-left answer that is not `none`: (its start, its end, its text) in `section`. An answer's `- ` items
+// each, and its words before the first; an answer with no list, one item.
 fn items(section: &str) -> Vec<(usize, usize, &str)> {
     let mut out = Vec::new();
     for c in ANSWER.captures_iter(section).map_while(Result::ok) {
@@ -119,7 +119,7 @@ fn items(section: &str) -> Vec<(usize, usize, &str)> {
     out
 }
 
-/// The task id `section`'s first heading opens with, or "".
+// The task id `section`'s first heading opens with, or "".
 fn own_id(section: &str) -> String {
     HEADING
         .captures(section)
@@ -128,7 +128,7 @@ fn own_id(section: &str) -> String {
         .map_or_else(String::new, |c| c[1].to_owned())
 }
 
-/// Whether an item says it is fixed in the task, or no defect.
+// Whether an item says it is fixed in the task, or no defect.
 fn not_deferred(item: &str, own: &str) -> bool {
     let hit = |p: &Regex| p.is_match(item).unwrap_or(false);
     let own_landing = !own.is_empty()
@@ -138,7 +138,7 @@ fn not_deferred(item: &str, own: &str) -> bool {
     hit(&FIXED) || hit(&NO_DEFECT) || own_landing
 }
 
-/// A deferral's ids: the ones it is filed as, and the ones it lands before.
+// A deferral's ids: the ones it is filed as, and the ones it lands before.
 fn ids(item: &str) -> (Vec<String>, Vec<String>) {
     let filed = FILED
         .captures_iter(item)
@@ -158,7 +158,7 @@ fn ids(item: &str) -> (Vec<String>, Vec<String>) {
     (filed, order)
 }
 
-/// The deferrals of `section`: (span, text, filed ids, order ids).
+// The deferrals of `section`: (span, text, filed ids, order ids).
 type Deferral<'s> = ((usize, usize), &'s str, Vec<String>, Vec<String>);
 
 fn deferrals(section: &str) -> Vec<Deferral<'_>> {
@@ -177,8 +177,8 @@ fn deferrals(section: &str) -> Vec<Deferral<'_>> {
         .collect()
 }
 
-/// Every found-and-left item that defers without its reason, its task id or its order, whose order names its own id, or whose ids
-/// name no filed task: (its span, what it lacks and its words) - the timeless half, which `make plan-delta` runs too.
+// Every found-and-left item that defers without its reason, its task id or its order, whose order names its own id, or whose ids
+// name no filed task: (its span, what it lacks and its words) - the timeless half, which `make plan-delta` runs too.
 pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();
     for (span, text, filed, order) in deferrals(section) {
@@ -210,8 +210,8 @@ pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Str
     out
 }
 
-/// Every deferral whose task id or "lands before" id names a task filed but not OPEN - `make decide`'s half, judged once, at the
-/// decision (D15).
+// Every deferral whose task id or "lands before" id names a task filed but not OPEN - `make decide`'s half, judged once, at the
+// decision (D15).
 pub(super) fn closed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();
     for (span, text, filed, order) in deferrals(section) {
@@ -231,8 +231,8 @@ pub(super) fn closed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Strin
     out
 }
 
-/// Every found-and-left item and item 12 ("Before any fix") naming a class of defect with no `observed <date>, method: ...` line
-/// (or a `measured <date> (<method>)` label).
+// Every found-and-left item and item 12 ("Before any fix") naming a class of defect with no `observed <date>, method: ...` line
+// (or a `measured <date> (<method>)` label).
 pub(super) fn class_unlabeled(section: &str) -> Vec<((usize, usize), String)> {
     let mut units: Vec<(usize, usize, &str)> = items(section);
     units.extend(ITEM12.find_iter(section).map_while(Result::ok).map(|m| {

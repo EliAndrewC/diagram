@@ -1,18 +1,18 @@
-//! 470 T163: `scripts/statusline-segment` never needs a build newer than the one present - a good build from before 470 T162
-//! refuses `--cached` (exit 2, its usage), and the script then runs the plain `lane segment`; a build that answers `--cached` is
-//! shown alone, the plain verb never run.
+// 470 T163: `scripts/statusline-segment` never needs a build newer than the one present - a good build from before 470 T162
+// refuses `--cached` (exit 2, its usage), and the script then runs the plain `lane segment`; a build that answers `--cached` is
+// shown alone, the plain verb never run.
 
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::scratch;
 
-/// The script as checked in, two levels above this crate's `rust/gate`.
+// The script as checked in, two levels above this crate's `rust/gate`.
 fn script() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/statusline-segment")
 }
 
-/// A stand-in good build under `tools/good/l7r-gate`: `--cached` answered by `cached` (its stdout line and exit), the plain verb
-/// printing `plain line` and leaving a mark it ran.
+// A stand-in good build under `tools/good/l7r-gate`: `--cached` answered by `cached` (its stdout line and exit), the plain verb
+// printing `plain line` and leaving a mark it ran.
 fn good_build(tools: &Path, cached: &str) {
     let good = tools.join("good");
     std::fs::create_dir_all(&good).unwrap();
@@ -26,7 +26,7 @@ fn good_build(tools: &Path, cached: &str) {
     );
 }
 
-/// The script run against `tools`: its exit and stdout.
+// The script run against `tools`: its exit and stdout.
 fn run(tools: &Path) -> (i32, String) {
     let done = std::process::Command::new(script())
         .env("L7R_TOOLS_DIR", tools)
@@ -53,7 +53,7 @@ fn a_build_with_cached_shows_its_line_alone() {
     assert!(!tools.join("plain-ran").exists());
 }
 
-/// A kept line past its age prints nothing (`kept.rs`'s `STALE`), and the script shows nothing either: no blank line, no plain run.
+// A kept line past its age prints nothing (`kept.rs`'s `STALE`), and the script shows nothing either: no blank line, no plain run.
 #[test]
 fn an_empty_cached_answer_prints_nothing() {
     let tools = scratch("statusline-stale");

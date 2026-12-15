@@ -1,30 +1,30 @@
-//! A RED STAGING'S TIP NO LONGER HAS (feature 465 T20): before a snapshot batch's red owes a repair - a fix-up builder, an ejection's
-//! fix entry or an integrate entry where its revert cannot be made - or an eject, its failing check alone runs again over its crates
-//! on `staging`'s current tip, ONE run (`make rust-recheck STEP= CRATE=`). WHY: lane-55 (2026-12-01) froze `develop`'s snapshot
-//! 554ad8403c, red in three crates' lint on 465 T16; `staging`'s tip by then held T18's re-hand 3739c26c53, which carried the fix-up
-//! r94 that mended that lint, yet the lane filed integrate repair r96 and its builder found nothing to do.
-//!
-//! - WHEN: every unit of the red is of ONE step a crate-scoped re-run answers alone ([`STEP_OF`]): a crate's red Phase line of
-//!   `lint`, `format` or `test`; a crate family's `cover-build` or a crate's `cover-run` (465 T22: both the `cover` step,
-//!   `l7r-gate.sh rust cover --crate`); a file the cover step names (`<file> cover-run`, its crate's `cover`) or a failing test's
-//!   file (`<file> test`, its crate's `test`), the crate the nearest directory above the file on `staging`'s tip whose
-//!   `Cargo.toml` is a `[package]` ([`crates_of`]). Each crate a directory of `staging`'s tip and each file a file of it, no
-//!   several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the snapshot (else it holds nothing newer); and the
-//!   batch has not re-checked at that tip already. That is one run for each `staging` tip the batch meets, not one a batch: every
-//!   ejection's revert lands on `staging` too and moves its tip, so a batch runs at most one more re-check than it has ejections.
-//!   Units of `test` beside `cover` ones are one `cover` run over all their paths (465 T22's f97: a test failing under coverage
-//!   turns its crate's cover red, so the snapshot tier records it as `<crate> cover-run` beside `<file> test`, and `cover` answers
-//!   both) - but only where each `test` unit's crate on `staging`'s tip is its unit tests alone ([`cover_answers`], 465 T23: the
-//!   coverage build is `--lib` and skips the rest; elsewhere the red goes on as before). Any other red (a build, a hook suite, a
-//!   guard message, a first-pass row, a review finding, `lint` or `format` beside another step) goes on as before: the label is the algorithmically easier route, the units naming a crate being the ones a
-//!   crate-scoped run answers. WHY 465 T22: lane-57's tier review (f94) found a cover or
-//!   test red `staging`'s tip had mended still filed the no-op repair T20 exists to stop (r98's candidate).
-//! - COST: one `make rust-recheck` over the failing units' crates alone; a `cover` re-check is that crate family's coverage build
-//!   and run (the heaviest step, the cost a repair's builder would pay anyway in its own gate).
-//! - GREEN on `staging`'s tip: a `recheck` line (`code` 0), the repair DROPPED in the batch's one end line, nothing ejected or filed;
-//!   the batch ends with what landed and its changes wait for `develop`'s next snapshot, which holds the fix. No batch forms again on
-//!   the same snapshot ([`waits`]): the correctness tier moves `develop` on to the fix.
-//! - RED there (or a run that could not start): a `recheck` line with its code, and the red goes on as before.
+// A RED STAGING'S TIP NO LONGER HAS (feature 465 T20): before a snapshot batch's red owes a repair - a fix-up builder, an ejection's
+// fix entry or an integrate entry where its revert cannot be made - or an eject, its failing check alone runs again over its crates
+// on `staging`'s current tip, ONE run (`make rust-recheck STEP= CRATE=`). WHY: lane-55 (2026-12-01) froze `develop`'s snapshot
+// 554ad8403c, red in three crates' lint on 465 T16; `staging`'s tip by then held T18's re-hand 3739c26c53, which carried the fix-up
+// r94 that mended that lint, yet the lane filed integrate repair r96 and its builder found nothing to do.
+//
+// - WHEN: every unit of the red is of ONE step a crate-scoped re-run answers alone ([`STEP_OF`]): a crate's red Phase line of
+//   `lint`, `format` or `test`; a crate family's `cover-build` or a crate's `cover-run` (465 T22: both the `cover` step,
+//   `l7r-gate.sh rust cover --crate`); a file the cover step names (`<file> cover-run`, its crate's `cover`) or a failing test's
+//   file (`<file> test`, its crate's `test`), the crate the nearest directory above the file on `staging`'s tip whose
+//   `Cargo.toml` is a `[package]` ([`crates_of`]). Each crate a directory of `staging`'s tip and each file a file of it, no
+//   several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the snapshot (else it holds nothing newer); and the
+//   batch has not re-checked at that tip already. That is one run for each `staging` tip the batch meets, not one a batch: every
+//   ejection's revert lands on `staging` too and moves its tip, so a batch runs at most one more re-check than it has ejections.
+//   Units of `test` beside `cover` ones are one `cover` run over all their paths (465 T22's f97: a test failing under coverage
+//   turns its crate's cover red, so the snapshot tier records it as `<crate> cover-run` beside `<file> test`, and `cover` answers
+//   both) - but only where each `test` unit's crate on `staging`'s tip is its unit tests alone ([`cover_answers`], 465 T23: the
+//   coverage build is `--lib` and skips the rest; elsewhere the red goes on as before). Any other red (a build, a hook suite, a
+//   guard message, a first-pass row, a review finding, `lint` or `format` beside another step) goes on as before: the label is the algorithmically easier route, the units naming a crate being the ones a
+//   crate-scoped run answers. WHY 465 T22: lane-57's tier review (f94) found a cover or
+//   test red `staging`'s tip had mended still filed the no-op repair T20 exists to stop (r98's candidate).
+// - COST: one `make rust-recheck` over the failing units' crates alone; a `cover` re-check is that crate family's coverage build
+//   and run (the heaviest step, the cost a repair's builder would pay anyway in its own gate).
+// - GREEN on `staging`'s tip: a `recheck` line (`code` 0), the repair DROPPED in the batch's one end line, nothing ejected or filed;
+//   the batch ends with what landed and its changes wait for `develop`'s next snapshot, which holds the fix. No batch forms again on
+//   the same snapshot ([`waits`]): the correctness tier moves `develop` on to the fix.
+// - RED there (or a run that could not start): a `recheck` line with its code, and the red goes on as before.
 
 use std::path::Path;
 use std::process::Stdio;
@@ -36,11 +36,11 @@ use serde_json::{json, Value};
 use super::super::{features, git, in_tree, spec_of, HandIn, Lane, Redden};
 use crate::log;
 
-/// The lane log's event of a re-check.
+// The lane log's event of a re-check.
 pub const EVENT: &str = "recheck";
-/// The Makefile's target that runs one step over its crates.
+// The Makefile's target that runs one step over its crates.
 const TARGET: &str = "rust-recheck";
-/// Each red unit's step and the step a crate-scoped run of it is (465 T22: a cover red is `l7r-gate.sh rust cover --crate`).
+// Each red unit's step and the step a crate-scoped run of it is (465 T22: a cover red is `l7r-gate.sh rust cover --crate`).
 const STEP_OF: [(&str, &str); 5] = [
     ("lint", "lint"),
     ("format", "format"),
@@ -49,11 +49,11 @@ const STEP_OF: [(&str, &str); 5] = [
     ("cover-run", "cover"),
 ];
 
-/// The one run's step and the paths of `units` - crates' directories, and the files a `<file> test` or `<file> cover-run` unit
-/// names - where every unit is `<path> ... <step>` of a run's step of [`STEP_OF`], no unit is cut short, and one run answers them
-/// all: every unit of one step, or `test` units beside `cover` ones, which `cover` answers too (465 T22's f97: a test that fails under
-/// coverage turns its crate's cover red, `rustc/cover.rs`'s `missed`, so the snapshot tier records a failing test as its crate's
-/// `cover-run` beside `<file> test`).
+// The one run's step and the paths of `units` - crates' directories, and the files a `<file> test` or `<file> cover-run` unit
+// names - where every unit is `<path> ... <step>` of a run's step of [`STEP_OF`], no unit is cut short, and one run answers them
+// all: every unit of one step, or `test` units beside `cover` ones, which `cover` answers too (465 T22's f97: a test that fails under
+// coverage turns its crate's cover red, `rustc/cover.rs`'s `missed`, so the snapshot tier records a failing test as its crate's
+// `cover-run` beside `<file> test`).
 fn checkable(units: &[String]) -> Option<(String, Vec<String>)> {
     let mut step: Option<&str> = None;
     let mut paths: Vec<String> = Vec::new();
@@ -79,9 +79,9 @@ fn checkable(units: &[String]) -> Option<(String, Vec<String>)> {
     Some((step?.to_owned(), paths))
 }
 
-/// The crates of `paths` in `tree` (465 T22), each once: a directory is a crate; a file is the nearest directory above it, below
-/// `tree`, whose `Cargo.toml` is a `[package]` (the workspace's manifest at `rust/` is none). None where a path is neither, or a
-/// file is under no crate: the red goes on as before.
+// The crates of `paths` in `tree` (465 T22), each once: a directory is a crate; a file is the nearest directory above it, below
+// `tree`, whose `Cargo.toml` is a `[package]` (the workspace's manifest at `rust/` is none). None where a path is neither, or a
+// file is under no crate: the red goes on as before.
 fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
     let mut crates: Vec<String> = Vec::new();
     for p in paths {
@@ -109,11 +109,11 @@ fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
     Some(crates)
 }
 
-/// Whether a `cover` run answers every `test` unit of `units` in `tree` (465 T23, lane-59's f98): each one's crate there is its unit
-/// tests alone (`rustc`'s `unit_tests_only`), as the gate lets a green cover stand for a crate's tests only there. The coverage build
-/// is `cargo test --no-run --lib`: a doctest, a `tests/` target, a binary's own tests or a test under `#[cfg(not(coverage))]` it never
-/// runs (`rust/gate/crates/checks/src/checks/research_pointers/tests.rs`'s pointer test one, observed 2026-12-01), so a green cover
-/// there could drop a repair `staging`'s tip still owes. True where `units` hold no `test` one.
+// Whether a `cover` run answers every `test` unit of `units` in `tree` (465 T23, lane-59's f98): each one's crate there is its unit
+// tests alone (`rustc`'s `unit_tests_only`), as the gate lets a green cover stand for a crate's tests only there. The coverage build
+// is `cargo test --no-run --lib`: a doctest, a `tests/` target, a binary's own tests or a test under `#[cfg(not(coverage))]` it never
+// runs (`rust/gate/crates/checks/src/checks/research_pointers/tests.rs`'s pointer test one, observed 2026-12-01), so a green cover
+// there could drop a repair `staging`'s tip still owes. True where `units` hold no `test` one.
 fn cover_answers(tree: &Path, units: &[String]) -> bool {
     let tests: Vec<String> = units
         .iter()
@@ -127,18 +127,18 @@ fn cover_answers(tree: &Path, units: &[String]) -> bool {
     })
 }
 
-/// Whether a green re-check ended a batch frozen at `d` (the module's doc): no batch forms again there.
+// Whether a green re-check ended a batch frozen at `d` (the module's doc): no batch forms again there.
 pub(super) fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter()
         .any(|x| x["event"] == EVENT && x["code"] == 0 && x["frozen"] == d)
 }
 
-/// The red `r` of batch `id`'s `set`, frozen at `d`, its candidate checked out in `tree` (the module's doc): the batch's end line
-/// where its check is green on `staging`'s tip, else none - the tree's HEAD put back where it was either way.
-///
-/// # Errors
-///
-/// `staging` unreadable, or a line that could not be written.
+// The red `r` of batch `id`'s `set`, frozen at `d`, its candidate checked out in `tree` (the module's doc): the batch's end line
+// where its check is green on `staging`'s tip, else none - the tree's HEAD put back where it was either way.
+//
+// # Errors
+//
+// `staging` unreadable, or a line that could not be written.
 pub(super) fn dropped(
     l: &Lane,
     id: &str,
@@ -202,7 +202,7 @@ pub(super) fn dropped(
     )))
 }
 
-/// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output kept beside `attempt`: its exit (-1 where it could not start or be kept).
+// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output kept beside `attempt`: its exit (-1 where it could not start or be kept).
 fn run(
     tree: &Path,
     id: &str,

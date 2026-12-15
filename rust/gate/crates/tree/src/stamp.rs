@@ -1,7 +1,7 @@
-//! PROCESS: `PUSH_NEEDS_GREEN_GATE`
-//! The green-gate stamps (feature 449 T063 slice 2, from `scripts/gates/gate-stamp.py`): each area's key is a hash of what its gate ran over, kept under the git directory when the gate goes green, and the
-//! push refuses an area whose code changed with no matching stamp. The keys equaled the Python's byte for byte at the port; the diagram area
-//! has since grown to every engine path (feature 449 T224), so a stamp kept before that verifies nothing.
+// PROCESS: `PUSH_NEEDS_GREEN_GATE`
+// The green-gate stamps (feature 449 T063 slice 2, from `scripts/gates/gate-stamp.py`): each area's key is a hash of what its gate ran over, kept under the git directory when the gate goes green, and the
+// push refuses an area whose code changed with no matching stamp. The keys equaled the Python's byte for byte at the port; the diagram area
+// has since grown to every engine path (feature 449 T224), so a stamp kept before that verifies nothing.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -11,20 +11,20 @@ use l7r_shared::{layout, sha256};
 
 use crate::codeid::{self, stated, Cache};
 
-/// A record taken under an older gate standard cannot satisfy a newer one: bump this when what the gate DEMANDS changes, never for a change in the code it runs over.
+// A record taken under an older gate standard cannot satisfy a newer one: bump this when what the gate DEMANDS changes, never for a change in the code it runs over.
 const GATE_RECIPE: &str = "2026-08-31/174-whole-tree-100-no-ratchet";
 
 struct Area {
     name: &'static str,
     root: &'static str,
     patterns: &'static [&'static str],
-    /// hashed by bytes: the one place a docstring counts as a change
+    // hashed by bytes: the one place a docstring counts as a change
     raw: bool,
-    /// a skip key for a gate, never a push obligation
+    // a skip key for a gate, never a push obligation
     skip_only: bool,
-    /// each file named in the key by its path in the tree, so every tree at that content shares the key (464 T65 part 2: the
-    /// correctness tier stamps hooks in its own tree, the lane's batch gate reads it in another; three trees at one commit gave three
-    /// keys, 2026-11-29); the other areas keep the absolute path, as they always did
+    // each file named in the key by its path in the tree, so every tree at that content shares the key (464 T65 part 2: the
+    // correctness tier stamps hooks in its own tree, the lane's batch gate reads it in another; three trees at one commit gave three
+    // keys, 2026-11-29); the other areas keep the absolute path, as they always did
     relative: bool,
 }
 
@@ -115,7 +115,7 @@ const AREAS: [Area; 4] = [
     },
 ];
 
-/// What `diagram` excludes as declared: a subtree the coverage floor measures is hashed all the same (feature 178).
+// What `diagram` excludes as declared: a subtree the coverage floor measures is hashed all the same (feature 178).
 const DIAGRAM_EXCLUDED: [&str; 8] = [
     "tests/",
     "l7r/diagram/ci/",
@@ -135,15 +135,15 @@ fn prefix(area_root: &str) -> String {
     }
 }
 
-/// The repository's top level, the root every key is taken from; its absolute text is in the key, as it always was, but for an
-/// area named [`Area::relative`] (hooks, 464 T65).
+// The repository's top level, the root every key is taken from; its absolute text is in the key, as it always was, but for an
+// area named [`Area::relative`] (hooks, 464 T65).
 #[must_use]
 pub fn toplevel() -> Option<PathBuf> {
     let out = git(Path::new("."), &["rev-parse", "--show-toplevel"]).ok()?;
     Some(PathBuf::from(String::from_utf8_lossy(&out).trim()))
 }
 
-/// `fnmatch` for these patterns, whose only wildcard is `*`, which crosses `/` as `git ls-files` does.
+// `fnmatch` for these patterns, whose only wildcard is `*`, which crosses `/` as `git ls-files` does.
 fn matches(text: &str, pattern: &str) -> bool {
     let Some((head, rest)) = pattern.split_once('*') else {
         return text == pattern;
@@ -162,7 +162,7 @@ fn matches(text: &str, pattern: &str) -> bool {
     left.ends_with(last)
 }
 
-/// `[tool.coverage.run] source` as path prefixes; an unreadable config is `l7r/`, never nothing, which would restore the exclusion feature 178 closed.
+// `[tool.coverage.run] source` as path prefixes; an unreadable config is `l7r/`, never nothing, which would restore the exclusion feature 178 closed.
 fn coverage_sources(root: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(root.join("pyproject.toml")).unwrap_or_default();
     let section = text.split("[tool.coverage.run]").nth(1).unwrap_or("");
@@ -213,7 +213,7 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     }
 }
 
-/// Tracked and untracked-but-not-ignored files of the area, its exclusions out, sorted as paths.
+// Tracked and untracked-but-not-ignored files of the area, its exclusions out, sorted as paths.
 fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     let head = prefix(area.root);
     let specs: Vec<String> = area.patterns.iter().map(|p| format!("{head}{p}")).collect();
@@ -235,9 +235,9 @@ fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-/// An area's non-file inputs: for `browser`, the Chromium the browser crate drives, since a browser upgrade is an input to a browser test -
-/// the version `scripts/container/chromium.pin` pins (feature 449 T146: the crate's one source for which Chromium it launches, where
-/// this read the installed Playwright and its `ms-playwright` builds), `absent` where the tree has no pin.
+// An area's non-file inputs: for `browser`, the Chromium the browser crate drives, since a browser upgrade is an input to a browser test -
+// the version `scripts/container/chromium.pin` pins (feature 449 T146: the crate's one source for which Chromium it launches, where
+// this read the installed Playwright and its `ms-playwright` builds), `absent` where the tree has no pin.
 fn salt(area: &Area, root: &Path) -> String {
     if area.name != "browser" {
         return String::new();
@@ -252,13 +252,13 @@ fn salt(area: &Area, root: &Path) -> String {
         .unwrap_or_else(|| "absent".to_owned())
 }
 
-/// The content hash of `files`: each path with its semantic id, or the sha of its bytes in a raw area; a file gone is `<missing>`.
+// The content hash of `files`: each path with its semantic id, or the sha of its bytes in a raw area; a file gone is `<missing>`.
 #[must_use]
 pub fn hash_files(files: &[PathBuf], root: &Path, raw: bool, salt_text: &str) -> String {
     hash_named(files, root, raw, salt_text, false)
 }
 
-/// [`hash_files`], each file named by its path under `root` where `relative` (an area's [`Area::relative`]).
+// [`hash_files`], each file named by its path under `root` where `relative` (an area's [`Area::relative`]).
 fn hash_named(
     files: &[PathBuf],
     root: &Path,
@@ -313,31 +313,31 @@ fn area_key(root: &Path, area: &Area) -> Result<String, String> {
     ))
 }
 
-/// An area's key by name, for the verification state.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// An area's key by name, for the verification state.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn area_key_named(root: &Path, name: &str) -> Result<String, String> {
     area_key(root, area_named(name).ok_or("no such area")?)
 }
 
-/// An area's stamp, in the git COMMON directory every tree of the repository shares (451 T304 keeps one key a tree): `/diagram/.git`
-/// from any `/diagram/.worktrees/<role>`. Read through the layout resolver
-/// (463 T066, FR-008), from the files alone - a `.git` directory, or a worktree's `.git` file and its `commondir` - where this asked
-/// `git rev-parse --git-common-dir` (`codeid::common_git_dir`), the same answer with no process spawned per stamp read.
+// An area's stamp, in the git COMMON directory every tree of the repository shares (451 T304 keeps one key a tree): `/diagram/.git`
+// from any `/diagram/.worktrees/<role>`. Read through the layout resolver
+// (463 T066, FR-008), from the files alone - a `.git` directory, or a worktree's `.git` file and its `commondir` - where this asked
+// `git rev-parse --git-common-dir` (`codeid::common_git_dir`), the same answer with no process spawned per stamp read.
 fn stamp_path(root: &Path, area: &Area) -> Option<PathBuf> {
     layout::common_dir(root).map(|d| d.join(format!("gate-green-{}", area.name)))
 }
 
-/// How many green keys an area's stamp keeps (feature 451 T304), a GUESS knob: one for each tree that gates at once - the clone, its
-/// landing and review trees, three pool trees. The stamp held ONE key in the COMMON git directory, so a tree's green gate replaced the
-/// key another tree's content had gone green at: of the gate runs from 2026-11-20 to 11-27, hooks-test reran in 32 of 37 that followed
-/// another tree's gate, against 72 of 134 that followed the same tree's (the event log's gate Phase lines). A key past it gates again.
-/// PROCESS: `PUSH_NEEDS_GREEN_GATE`
+// How many green keys an area's stamp keeps (feature 451 T304), a GUESS knob: one for each tree that gates at once - the clone, its
+// landing and review trees, three pool trees. The stamp held ONE key in the COMMON git directory, so a tree's green gate replaced the
+// key another tree's content had gone green at: of the gate runs from 2026-11-20 to 11-27, hooks-test reran in 32 of 37 that followed
+// another tree's gate, against 72 of 134 that followed the same tree's (the event log's gate Phase lines). A key past it gates again.
+// PROCESS: `PUSH_NEEDS_GREEN_GATE`
 const STAMP_KEEP: usize = 6;
 
-/// The keys an area's stamp keeps, newest first: one a line (a stamp written before T304 is its one key).
+// The keys an area's stamp keeps, newest first: one a line (a stamp written before T304 is its one key).
 fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
     let text = std::fs::read_to_string(stamp_path(root, area)?).ok()?;
     Some(
@@ -368,7 +368,7 @@ fn write_stamp(root: &Path, area: &Area) -> Result<(), String> {
     })
 }
 
-/// Refuse an area whose gated code changed since `base` with no matching stamp; the lines to print.
+// Refuse an area whose gated code changed since `base` with no matching stamp; the lines to print.
 fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
     let diff = git(root, &["diff", "--name-only", &format!("{base}...HEAD")])?;
     let text = String::from_utf8_lossy(&diff).into_owned();
@@ -404,11 +404,11 @@ fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
     Ok(bad)
 }
 
-/// The name its runs are recorded under, as `usage_log.exited` recorded the Python's.
+// The name its runs are recorded under, as `usage_log.exited` recorded the Python's.
 const USAGE_LOG_TOOL: &str = "gate-stamp";
 
-/// One line in `<git common dir>/tool-usage.jsonl`, the record every refusing check leaves (feature 406): the guard's one writer
-/// (`shared::usage`, feature 449 T129), which never fails the tool.
+// One line in `<git common dir>/tool-usage.jsonl`, the record every refusing check leaves (feature 406): the guard's one writer
+// (`shared::usage`, feature 449 T129), which never fails the tool.
 pub fn record_for(root: &Path, tool: &str, outcome: &str) {
     l7r_shared::usage::record(root, tool, "check", outcome);
 }
@@ -417,16 +417,16 @@ fn record(root: &Path, outcome: &str) {
     record_for(root, USAGE_LOG_TOOL, outcome);
 }
 
-/// Prove the hash still bites, since a checker never seen failing is not a checker; the failure, if it does not.
+// Prove the hash still bites, since a checker never seen failing is not a checker; the failure, if it does not.
 fn selftest(root: &Path) -> Result<(), String> {
     let dir = l7r_shared::tempdir::TempDir::new("gate-selftest");
     selftest_in(&dir, root, &SELFTEST)
 }
 
-/// One self-test row: (file, its new text or gone, what the hash must do against the last baseline, what it means if it does not).
+// One self-test row: (file, its new text or gone, what the hash must do against the last baseline, what it means if it does not).
 type Row = (&'static str, Option<&'static str>, Rule, &'static str);
 
-/// The rows the self-test runs. The semantic file is a `.rs` one since feature 449 T247 deleted `codeid.py`, whose `.py` rows (a docstring the edit kept) these were.
+// The rows the self-test runs. The semantic file is a `.rs` one since feature 449 T247 deleted `codeid.py`, whose `.py` rows (a docstring the edit kept) these were.
 const SELFTEST: [Row; 9] = [
     ("a.rs", Some("const X: u8 = 1;\n"), Rule::Baseline, ""),
     ("b.rs", Some("const Y: u8 = 2;\n"), Rule::Baseline, ""),
@@ -466,7 +466,7 @@ fn selftest_in(dir: &Path, root: &Path, rows: &[Row]) -> Result<(), String> {
     Ok(())
 }
 
-/// Repository-relative paths, one a line: what a caller asks for once a process rather than once a file.
+// Repository-relative paths, one a line: what a caller asks for once a process rather than once a file.
 fn listing(files: &[PathBuf], root: &Path) -> String {
     files
         .iter()
@@ -479,8 +479,8 @@ fn listing(files: &[PathBuf], root: &Path) -> String {
         .collect()
 }
 
-/// Is `path` in a byte-hashed area, by pattern (so a file not yet on disk answers too)? Ported unchanged from `gate-stamp._matches`, including that an area on the repository root takes `diagram`'s exclusions
-/// (`_area_exclusions` named the first area with that root): `ask:T063-browser-raw` holds what that leaves.
+// Is `path` in a byte-hashed area, by pattern (so a file not yet on disk answers too)? Ported unchanged from `gate-stamp._matches`, including that an area on the repository root takes `diagram`'s exclusions
+// (`_area_exclusions` named the first area with that root): `ask:T063-browser-raw` holds what that leaves.
 #[must_use]
 pub fn in_raw_area(root: &Path, path: &str) -> bool {
     AREAS.iter().filter(|a| a.raw).any(|area| {
@@ -500,11 +500,11 @@ pub fn in_raw_area(root: &Path, path: &str) -> bool {
     })
 }
 
-/// Those of the newline-separated `paths` that are in a byte-hashed area, a whole batch in one process.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Those of the newline-separated `paths` that are in a byte-hashed area, a whole batch in one process.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> {
     let mut text = String::new();
     stated(paths.read_to_string(&mut text), "reading the paths")?;
@@ -515,8 +515,8 @@ pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> 
         .collect())
 }
 
-/// `l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the paths on stdin): the first four answer and record as `gate-stamp.py` did, the other three are what a
-/// Python caller asks once a process until it is ported.
+// `l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the paths on stdin): the first four answer and record as `gate-stamp.py` did, the other three are what a
+// Python caller asks once a process until it is ported.
 pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
     let reply = answer(args, top, stdin);
     if let (Some(root), Some("--write" | "--fresh" | "--check" | "--selftest")) =
@@ -577,7 +577,7 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
     }
 }
 
-/// The self-test's verdict as the command's reply.
+// The self-test's verdict as the command's reply.
 fn selftest_reply(done: Result<(), String>) -> crate::Reply {
     let (stderr, code) = done.map_or_else(
         |why| (format!("gate-stamp selftest: {why}\n"), 1),

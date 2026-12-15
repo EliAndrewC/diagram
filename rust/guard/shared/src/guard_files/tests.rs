@@ -1,4 +1,4 @@
-//! 467 T23: the guard-file list by name, the one copy the guard and `make builder-done` read.
+// 467 T23: the guard-file list by name, the one copy the guard and `make builder-done` read.
 
 use super::{named, source};
 

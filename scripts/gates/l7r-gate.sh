@@ -290,6 +290,16 @@ elif stale; then
       "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null | cut -c4- | sed 's/.* -> //')
     printf '}}'
   } > "$BIN.build.json"
+  # AN ID TOO LONG FOR THE ENVIRONMENT (477 T580): Linux holds one variable to 128 KiB, and `L7R_GATE_BUILD` past it fails every
+  # run's exec ("Argument list too long"; the comment-form sweep's 2,905 uncommitted files wrote 252,149 bytes). Past 100,000 bytes
+  # the files are named as one entry, their count and the full id's digest - a path no commit holds, so an answer this build
+  # records is always read as mixed and owed again at a landing, never trusted (`L7R_GATE_BUILD_CAP`, the bytes, a suite's alone)
+  # PROCESS: GUESS
+  if [ "$(wc -c < "$BIN.build.json")" -gt "${L7R_GATE_BUILD_CAP:-100000}" ]; then
+    n=$(( $(grep -o '": "' "$BIN.build.json" | wc -l) - 1 )); d=$(git hash-object -- "$BIN.build.json")
+    printf '{"commit": "%s", "dirty": {"(%s uncommitted files, too many to name)": "%s"}}' \
+      "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)" "$n" "$d" > "$BIN.build.json"
+  fi
 fi
 L7R_GATE_BUILD=
 [ -r "$RUN.build.json" ] && L7R_GATE_BUILD=$(cat "$RUN.build.json")

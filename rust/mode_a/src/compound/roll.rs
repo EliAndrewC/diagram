@@ -1,15 +1,15 @@
-//! The sheet's rolls (feature 449 T152): each attested choice a knob rolled from the map's seed, never chosen - the docs' own formula,
-//! `random.Random(zlib.crc32(b"<map>:<knob>"))` (docs/guidance/maps/buildings.md, the residence veranda and the second kami; the county example's
-//! notes record four knobs rolled so). Python's generator reproduced: zlib's CRC-32 and MT19937 seeded by `init_by_array` from the
-//! integer's one 32-bit word, `choice` by `_randbelow_with_getrandbits` and `random()` by two draws - the same public algorithms
-//! `rust/phases/src/pyrand.rs` reproduces for the hamlet knobs, written again here because that module is private to its crate and its
-//! crate is the hamlet engine, which this one does not build on.
-//!
-//! Research: the rolls - NONE: a deterministic generator, the draws the docs' formula names
+// The sheet's rolls (feature 449 T152): each attested choice a knob rolled from the map's seed, never chosen - the docs' own formula,
+// `random.Random(zlib.crc32(b"<map>:<knob>"))` (docs/guidance/maps/buildings.md, the residence veranda and the second kami; the county example's
+// notes record four knobs rolled so). Python's generator reproduced: zlib's CRC-32 and MT19937 seeded by `init_by_array` from the
+// integer's one 32-bit word, `choice` by `_randbelow_with_getrandbits` and `random()` by two draws - the same public algorithms
+// `rust/phases/src/pyrand.rs` reproduces for the hamlet knobs, written again here because that module is private to its crate and its
+// crate is the hamlet engine, which this one does not build on.
+//
+// Research: the rolls - NONE: a deterministic generator, the draws the docs' formula names
 
 use super::count;
 
-/// zlib's CRC-32 of `bytes` (the reflected polynomial 0xEDB88320, all ones in and out).
+// zlib's CRC-32 of `bytes` (the reflected polynomial 0xEDB88320, all ones in and out).
 #[must_use]
 pub fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = 0xffff_ffff_u32;
@@ -23,20 +23,20 @@ pub fn crc32(bytes: &[u8]) -> u32 {
     !crc
 }
 
-/// Python's `random.Random(n)` for `n` below 2^32.
+// Python's `random.Random(n)` for `n` below 2^32.
 pub struct Rng {
     mt: Vec<u32>,
     index: usize,
 }
 
 impl Rng {
-    /// `random.Random(zlib.crc32(key))`.
+    // `random.Random(zlib.crc32(key))`.
     #[must_use]
     pub fn keyed(key: &str) -> Self {
         Self::new(crc32(key.as_bytes()))
     }
 
-    /// `random.Random(seed)`: `init_by_array([seed])`.
+    // `random.Random(seed)`: `init_by_array([seed])`.
     #[must_use]
     pub fn new(seed: u32) -> Self {
         let mut mt = vec![0_u32; 624];
@@ -88,7 +88,7 @@ impl Rng {
         y ^ (y >> 18)
     }
 
-    /// `choice(range(n))`'s index for `0 < n`: `getrandbits(k)` drawn until below `n`.
+    // `choice(range(n))`'s index for `0 < n`: `getrandbits(k)` drawn until below `n`.
     pub fn below(&mut self, n: u32) -> u32 {
         let k = 32 - n.leading_zeros();
         loop {
@@ -99,7 +99,7 @@ impl Rng {
         }
     }
 
-    /// `random()`: a 53-bit float in [0, 1).
+    // `random()`: a 53-bit float in [0, 1).
     pub fn random(&mut self) -> f64 {
         let a = f64::from(self.next_u32() >> 5);
         let b = f64::from(self.next_u32() >> 6);
@@ -107,7 +107,7 @@ impl Rng {
     }
 }
 
-/// `random.Random(zlib.crc32(b"<sheet>:<key>")).choice(options)` - one roll counted.
+// `random.Random(zlib.crc32(b"<sheet>:<key>")).choice(options)` - one roll counted.
 #[must_use]
 pub fn choice<'o>(sheet: &str, key: &str, options: &'o [String]) -> Option<&'o String> {
     count("roll@compound_choice", 1);
@@ -116,7 +116,7 @@ pub fn choice<'o>(sheet: &str, key: &str, options: &'o [String]) -> Option<&'o S
     options.get(usize::try_from(i).ok()?)
 }
 
-/// `random.Random(zlib.crc32(b"<sheet>:<key>")).random() < p` - one roll counted.
+// `random.Random(zlib.crc32(b"<sheet>:<key>")).random() < p` - one roll counted.
 #[must_use]
 pub fn chance(sheet: &str, key: &str, p: f64) -> bool {
     count("roll@compound_chance", 1);

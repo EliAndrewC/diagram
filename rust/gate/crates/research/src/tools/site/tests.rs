@@ -1,5 +1,5 @@
-//! `record site`, `site-stale` and `check` (feature 449 T148): each answer `record_asset.py`'s, `record_build.py`'s and `memo_check.py`'s
-//! on the same tree; the pages themselves are pinned in `record/site/tests.rs`.
+// `record site`, `site-stale` and `check` (feature 449 T148): each answer `record_asset.py`'s, `record_build.py`'s and `memo_check.py`'s
+// on the same tree; the pages themselves are pinned in `record/site/tests.rs`.
 
 use super::{check, run, stale};
 use crate::fixture::{put, tree};
@@ -68,7 +68,7 @@ fn render_syncs_build_runs_when_its_stamp_moved() {
     );
 }
 
-/// A question file's path in the fixture tree, built from its parts.
+// A question file's path in the fixture tree, built from its parts.
 fn q(name: &str) -> String {
     format!("research/{}/{name}", crate::record::questions::QUESTIONS)
 }

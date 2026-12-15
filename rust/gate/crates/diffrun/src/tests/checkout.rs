@@ -1,4 +1,4 @@
-//! The world's checkout (feature 449 T169): a sparse clone at a revision, or at the working tree, made by the runner.
+// The world's checkout (feature 449 T169): a sparse clone at a revision, or at the working tree, made by the runner.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -36,7 +36,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A repository of a root file and four directories, committed, with its working tree changed in and out of the cone `a`, `c/sub`.
+// A repository of a root file and four directories, committed, with its working tree changed in and out of the cone `a`, `c/sub`.
 pub(super) fn repo(fx: &Fx) -> (std::path::PathBuf, String) {
     for (name, text) in [
         ("repo/top.txt", "top\n"),
@@ -282,8 +282,8 @@ fn a_checkout_needs_no_setup_and_moves_both_keys() {
     }
 }
 
-/// The plan review's case (feature 449 T169): a path list too narrow for what a case reads fails both sides alike, which an incremental
-/// run reads as SAME; a verify builds whole worlds, so the real difference shows, and it never reuses a side kept from a sparse world.
+// The plan review's case (feature 449 T169): a path list too narrow for what a case reads fails both sides alike, which an incremental
+// run reads as SAME; a verify builds whole worlds, so the real difference shows, and it never reuses a side kept from a sparse world.
 #[test]
 fn a_too_narrow_cone_passes_sparse_but_a_verify_on_whole_worlds_tells_the_truth() {
     let fx = Fx::new();

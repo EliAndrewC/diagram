@@ -1,4 +1,4 @@
-//! The footnote census (feature 449 T148): the report is HEAD's `footnote_census.render(census(...))` on the crate's fixture tree.
+// The footnote census (feature 449 T148): the report is HEAD's `footnote_census.render(census(...))` on the crate's fixture tree.
 
 use super::run;
 use crate::fixture::{put, tree};
@@ -30,7 +30,7 @@ fn the_census_is_the_pythons() {
     assert_eq!(run(&[], &t).unwrap_err().kind, "RecordError");
 }
 
-/// A question file's path in the fixture tree, built from its parts.
+// A question file's path in the fixture tree, built from its parts.
 fn q(name: &str) -> String {
     format!("research/{}/{name}", crate::record::questions::QUESTIONS)
 }

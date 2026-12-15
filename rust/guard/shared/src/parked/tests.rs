@@ -1,4 +1,4 @@
-//! The parked stages' predicates over a fixture checkout (feature 449 T244).
+// The parked stages' predicates over a fixture checkout (feature 449 T244).
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use super::{
 };
 use crate::tool::ask;
 
-/// A checkout with `rust/parked/src/` holding homesteads (a file and its directory), track and the crate's own lib.rs.
+// A checkout with `rust/parked/src/` holding homesteads (a file and its directory), track and the crate's own lib.rs.
 fn world(tag: &str) -> (crate::tempdir::TempDir, PathBuf) {
     let d = crate::tempdir::TempDir::new(&format!("parked-{tag}"));
     let c = d.canonicalize().unwrap().join("c");
@@ -164,7 +164,7 @@ fn a_shell_move_into_the_phases_is_a_hit_and_a_mention_is_not() {
     assert!(unknown.is_empty());
 }
 
-/// 451 T453: a `git mv` is read to its destination however git is spelled; a program whose name only ends in git is not git.
+// 451 T453: a `git mv` is read to its destination however git is spelled; a program whose name only ends in git is not git.
 #[test]
 fn a_git_move_is_read_however_git_is_spelled() {
     let (_d, c) = world("spelled");
@@ -208,8 +208,8 @@ fn the_words_and_the_refusal() {
     assert!(text.contains("make set-down F=444"));
 }
 
-/// 463 T008: a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, its `.git` a file naming the checkout's common
-/// directory) reads that common directory from the files alone, the coordinator's tree as a builder's, from its top or below it.
+// 463 T008: a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, its `.git` a file naming the checkout's common
+// directory) reads that common directory from the files alone, the coordinator's tree as a builder's, from its top or below it.
 #[test]
 fn a_tree_of_the_new_layout_reads_the_checkout_s_common_directory() {
     let d = crate::tempdir::TempDir::new("parked-layout");

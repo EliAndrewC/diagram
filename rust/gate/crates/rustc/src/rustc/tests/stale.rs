@@ -1,6 +1,6 @@
-//! A test build whose link fails on a mixed incremental session (feature 451 T336): the named crates' incremental directories
-//! and the named builds' fingerprints are dropped under cargo's lock and the build asked once more, a `link-heal` phase line
-//! written; any other failure, and a link that names nothing of the tree, come back as they are; never a third build.
+// A test build whose link fails on a mixed incremental session (feature 451 T336): the named crates' incremental directories
+// and the named builds' fingerprints are dropped under cargo's lock and the build asked once more, a `link-heal` phase line
+// written; any other failure, and a link that names nothing of the tree, come back as they are; never a third build.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ fn ran(code: i32, stderr: &str) -> Ran {
     }
 }
 
-/// A build directory with one crate's two incremental directories, a dependency's, another crate's, and each build's fingerprint.
+// A build directory with one crate's two incremental directories, a dependency's, another crate's, and each build's fingerprint.
 pub(super) fn cache(profile: &Path) {
     for dir in [
         "incremental/k-aaa/s-1-working",
@@ -33,7 +33,7 @@ pub(super) fn cache(profile: &Path) {
     }
 }
 
-/// The linker's words: a unit of the crate by its path, and a unit of a dependency as a member of its rlib.
+// The linker's words: a unit of the crate by its path, and a unit of a dependency as a member of its rlib.
 pub(super) fn link_error(profile: &Path) -> String {
     let deps = profile.join("deps");
     format!(
@@ -42,7 +42,7 @@ pub(super) fn link_error(profile: &Path) -> String {
     )
 }
 
-/// A fake cargo whose first `n` test builds fail as the linker does, in the words of `link-error` beside it.
+// A fake cargo whose first `n` test builds fail as the linker does, in the words of `link-error` beside it.
 fn failing(n: usize) -> String {
     format!("d=$(dirname \"$0\")\nif [ \"$1\" = test ] && [ \"$(grep -c '^test' \"$d/calls\")\" -le {n} ]; then cat \"$d/link-error\" >&2; exit 101; fi\nexit 0")
 }

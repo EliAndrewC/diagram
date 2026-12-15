@@ -1,12 +1,12 @@
-//! THE PARKED HAMLET STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and
-//! talk first"): once everything else is ported, the session stops and talks with the GM before a parked stage's work starts. The stages
-//! are what `rust/parked/src/` holds (a directory or a `.rs` file each: `homesteads`, `track`, `appurtenances`, `law`, `ways` on
-//! 2026-11-22), read from the tree, so a stage moved back is no longer held. Three doors refuse to resume one without the GM's words in
-//! `GM_RESUMED`: a write moving one into `rust/phases/src/` or declaring it in `rust/phases/src/lib.rs` (the guard's
-//! `phase_source_hooks`), and a `make task-start` of a task whose line opens `phase: <a parked stage>` (the gate's `task_start`). The
-//! escape taken at the task's start is written to `<git common dir>/parked-resumed.jsonl`, and a stage named there is held no longer;
-//! the set-down guard's pickers skip a held task, and `make set-down` takes the stop where only held tasks are left (the gate's
-//! `set_down`). The one reader of all three.
+// THE PARKED HAMLET STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and
+// talk first"): once everything else is ported, the session stops and talks with the GM before a parked stage's work starts. The stages
+// are what `rust/parked/src/` holds (a directory or a `.rs` file each: `homesteads`, `track`, `appurtenances`, `law`, `ways` on
+// 2026-11-22), read from the tree, so a stage moved back is no longer held. Three doors refuse to resume one without the GM's words in
+// `GM_RESUMED`: a write moving one into `rust/phases/src/` or declaring it in `rust/phases/src/lib.rs` (the guard's
+// `phase_source_hooks`), and a `make task-start` of a task whose line opens `phase: <a parked stage>` (the gate's `task_start`). The
+// escape taken at the task's start is written to `<git common dir>/parked-resumed.jsonl`, and a stage named there is held no longer;
+// the set-down guard's pickers skip a held task, and `make set-down` takes the stop where only held tasks are left (the gate's
+// `set_down`). The one reader of all three.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,13 +14,13 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-/// The escape: the GM's words resuming a parked stage.
+// The escape: the GM's words resuming a parked stage.
 pub const ESCAPE: &str = "GM_RESUMED";
 
-/// The record of a stage resumed, in the git common directory.
+// The record of a stage resumed, in the git common directory.
 pub const RESUMED: &str = "parked-resumed.jsonl";
 
-/// The ruling, its date and where it is recorded, as every refusal prints it.
+// The ruling, its date and where it is recorded, as every refusal prints it.
 pub const RULING: &str = "The GM, 2026-11-21 (docs/gm-rulings.md, \"Stop before homesteads, and talk first\"): \"When you get to the point where you have ported everything else and then we're ready to go back to homesteads, then don't actually proceed. Why don't you go ahead and stop, and then we can talk more after everything else is done before you get started on that.\"";
 
 fn re(pattern: &str) -> Regex {
@@ -43,7 +43,7 @@ static GIT_MV: LazyLock<Regex> = LazyLock::new(|| {
 static WORDS: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?<![\w-])GM_RESUMED=(?:"([^"]*)"|'([^']*)'|(\S+))"#));
 
-/// The parked stages under `root`: each directory and `.rs` file of `rust/parked/src/` but the crate's own `lib.rs`, sorted.
+// The parked stages under `root`: each directory and `.rs` file of `rust/parked/src/` but the crate's own `lib.rs`, sorted.
 #[must_use]
 pub fn stages(root: &Path) -> Vec<String> {
     let Ok(dir) = std::fs::read_dir(root.join("rust/parked/src")) else {
@@ -66,7 +66,7 @@ pub fn stages(root: &Path) -> Vec<String> {
     found
 }
 
-/// The stage a task's line or block names (`phase: <stage>`), or None.
+// The stage a task's line or block names (`phase: <stage>`), or None.
 #[must_use]
 pub fn stage_of(text: &str) -> Option<String> {
     PHASE
@@ -76,7 +76,7 @@ pub fn stage_of(text: &str) -> Option<String> {
         .and_then(|c| c.get(1).map(|m| m.as_str().to_owned()))
 }
 
-/// Whether `stage` was resumed with the GM's words, by a row of `<common>/parked-resumed.jsonl`.
+// Whether `stage` was resumed with the GM's words, by a row of `<common>/parked-resumed.jsonl`.
 #[must_use]
 pub fn resumed(common: &Path, stage: &str) -> bool {
     std::fs::read_to_string(common.join(RESUMED)).is_ok_and(|text| {
@@ -86,10 +86,10 @@ pub fn resumed(common: &Path, stage: &str) -> bool {
     })
 }
 
-/// One row of a stage resumed, appended to `<common>/parked-resumed.jsonl`.
-///
-/// # Errors
-/// The record that cannot be opened or written.
+// One row of a stage resumed, appended to `<common>/parked-resumed.jsonl`.
+//
+// # Errors
+// The record that cannot be opened or written.
 pub fn record(common: &Path, row: &Value) -> std::io::Result<()> {
     use std::io::Write as _;
     let mut file = std::fs::OpenOptions::new()
@@ -99,17 +99,17 @@ pub fn record(common: &Path, row: &Value) -> std::io::Result<()> {
     file.write_all(format!("{}\n", crate::pyjson::dumps(row, None, true)).as_bytes())
 }
 
-/// The parked stage a task's text names and that no row has resumed, or None.
+// The parked stage a task's text names and that no row has resumed, or None.
 #[must_use]
 pub fn held_task(root: &Path, common: &Path, text: &str) -> Option<String> {
     let stage = stage_of(text)?;
     (stages(root).contains(&stage) && !resumed(common, &stage)).then_some(stage)
 }
 
-/// The git common directory of the checkout at `root`, or `root/.git` where `root` is no directory or no `.git` stands above it: the
-/// layout resolver's [`common_dir`](crate::layout::common_dir) (463 T008), read from the files alone - a worktree's `.git` file in
-/// either layout, `<clone>-<role>` today or `/diagram/.worktrees/<role>` - so the hook spawns no git (it asked `git rev-parse
-/// --git-common-dir` until then, which a directory that is no checkout also failed).
+// The git common directory of the checkout at `root`, or `root/.git` where `root` is no directory or no `.git` stands above it: the
+// layout resolver's [`common_dir`](crate::layout::common_dir) (463 T008), read from the files alone - a worktree's `.git` file in
+// either layout, `<clone>-<role>` today or `/diagram/.worktrees/<role>` - so the hook spawns no git (it asked `git rev-parse
+// --git-common-dir` until then, which a directory that is no checkout also failed).
 #[must_use]
 pub fn common_of(root: &Path) -> std::path::PathBuf {
     root.is_dir()
@@ -118,14 +118,14 @@ pub fn common_of(root: &Path) -> std::path::PathBuf {
         .unwrap_or_else(|| root.join(".git"))
 }
 
-/// A write that resumes a parked stage: the checkout it is in, the stage, and whether it declares it in `lib.rs` (else moves it in).
+// A write that resumes a parked stage: the checkout it is in, the stage, and whether it declares it in `lib.rs` (else moves it in).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Hit {
-    /// The checkout's top level.
+    // The checkout's top level.
     pub root: String,
-    /// The parked stage.
+    // The parked stage.
     pub stage: String,
-    /// A declaration in `rust/phases/src/lib.rs`, not a file moved in.
+    // A declaration in `rust/phases/src/lib.rs`, not a file moved in.
     pub declares: bool,
 }
 
@@ -135,15 +135,15 @@ fn declares(text: &str, stage: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// The checkout and the path within `rust/phases/src` an absolute path names ("" for the directory itself), or None.
+// The checkout and the path within `rust/phases/src` an absolute path names ("" for the directory itself), or None.
 fn in_phases(path: &str) -> Option<(&str, &str)> {
     let at = path.find("/rust/phases/src")?;
     let rest = &path[at + "/rust/phases/src".len()..];
     (rest.is_empty() || rest.starts_with('/')).then(|| (&path[..at], rest.trim_start_matches('/')))
 }
 
-/// What a write of the absolute `path` resumes: a parked stage's file under `rust/phases/src/`, or, in its `lib.rs`, a parked stage's
-/// `mod` that `new` holds and `old` (the text it replaces) does not.
+// What a write of the absolute `path` resumes: a parked stage's file under `rust/phases/src/`, or, in its `lib.rs`, a parked stage's
+// `mod` that `new` holds and `old` (the text it replaces) does not.
 #[must_use]
 pub fn write_hits(path: &str, new: &str, old: &str) -> Vec<Hit> {
     let Some((root, rest)) = in_phases(path) else {
@@ -171,10 +171,10 @@ pub fn write_hits(path: &str, new: &str, old: &str) -> Vec<Hit> {
         .collect()
 }
 
-/// What a shell command resumes: each write the tree walk finds ([`crate::tree::walk_judged`] from `start`) of a parked stage's file under
-/// `rust/phases/src/`, of `lib.rs` in a segment naming a parked stage's `mod`, or of the directory itself in a segment naming a parked
-/// stage's path (`rust/parked/src/<stage>`, or the bare stage where the segment stands in `rust/parked/src/`). A command naming none of
-/// `parked`, `phases` and `lib.rs`, from outside `rust/phases`, is not walked.
+// What a shell command resumes: each write the tree walk finds ([`crate::tree::walk_judged`] from `start`) of a parked stage's file under
+// `rust/phases/src/`, of `lib.rs` in a segment naming a parked stage's `mod`, or of the directory itself in a segment naming a parked
+// stage's path (`rust/parked/src/<stage>`, or the bare stage where the segment stands in `rust/parked/src/`). A command naming none of
+// `parked`, `phases` and `lib.rs`, from outside `rust/phases`, is not walked.
 #[must_use]
 pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
     if !["parked", "phases", "lib.rs"]
@@ -243,8 +243,8 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
     hits
 }
 
-/// The GM's words a command gives in `GM_RESUMED=`, or None where it gives none: a heredoc's body is text written, never an escape
-/// taken (T93's corpus holds one, this task's own line appended to `docs/gm-rulings.md`).
+// The GM's words a command gives in `GM_RESUMED=`, or None where it gives none: a heredoc's body is text written, never an escape
+// taken (T93's corpus holds one, this task's own line appended to `docs/gm-rulings.md`).
 #[must_use]
 pub fn words(cmd: &str) -> Option<String> {
     let cmd = crate::shape::strip_heredocs(cmd);
@@ -261,7 +261,7 @@ pub fn words(cmd: &str) -> Option<String> {
         .map(|m| m.as_str().to_owned())
 }
 
-/// The refusal: what was refused, the ruling with its date, the stop and the escape.
+// The refusal: what was refused, the ruling with its date, the stop and the escape.
 #[must_use]
 pub fn refusal(what: &str) -> String {
     format!(

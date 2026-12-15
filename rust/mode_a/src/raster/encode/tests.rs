@@ -1,10 +1,10 @@
-//! The picture's paste and encode at their edges (feature 449 T150); the page lockstep holds every picture's pixels to the Python's.
-//!
-//! Research: the picture encode's tests - NONE: fixtures and assertions, deciding nothing about a building
+// The picture's paste and encode at their edges (feature 449 T150); the page lockstep holds every picture's pixels to the Python's.
+//
+// Research: the picture encode's tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{base64, decode_rgb, encode_picture, jpeg, paste, png_size, Rgb};
 
-/// A PNG of `width` x `height` of the given form, every sample `sample`.
+// A PNG of `width` x `height` of the given form, every sample `sample`.
 fn png_of(
     width: u32,
     height: u32,

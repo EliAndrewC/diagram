@@ -1,31 +1,31 @@
-//! The reviewer's snapshot: a changed map's files from the clone and from main, copied where the gate's cache never evicts them, and
-//! each owed unit's dispatch prompt - `l7r-gate reviews snapshot`, ported from `scripts/reviews/review_snapshot.py` by feature 449 T132
-//! (`ask:449-phase3-remainder` Q2 task B): whole, no door, `scripts/checks_door.py` deleted with it, its last caller. The owed units are
-//! [`super::owed::owed`]'s, in process, where the Python asked the checks door's `review_owed`.
-//!
-//! WHY THIS EXISTS (feature 231, GM 2026-09-12: *"if we are supposed to snapshot the pool before I make verify, then it should not be on
-//! you to remember to do that. That should just happen automatically"*). The gate's roll cache evicts a pool map's standing `.png` and
-//! `.html` when it regenerates the map, so a settlement-review dispatched beside a gate loses its artifacts mid-review - on feature 228
-//! the reviewer spent minutes waiting for renders that never came back. Taken wherever a review is found owed at gate time: by
-//! `make verify`.
-//!
-//! AND WRITES THE DISPATCH PROMPT, ONE PER UNIT (feature 248, GM 2026-09-14; per unit since feature 294). Feature 247's review was one
-//! agent handed four maps, serialized - 11 of the feature's 36 minutes. So each unit's snapshot carries `dispatch.md`, the whole prompt
-//! for THAT unit's agent, and the pair guard refuses a dispatch naming more than one.
-//!
-//! ```text
-//! reviews snapshot --root CLONE [--mirror MAIN] [--key ENGINE_KEY] UNIT...
-//!   copies each owed unit's map or sheet (.json .svg .png .html .notes.md) from the clone's pool into
-//!   <CLONE>/.git/review-snapshot/UNIT/clone/ and main's from the mirror into .../UNIT/main/, clearing the unit's previous snapshot
-//!   first; writes .../UNIT/dispatch.md; prints one line per unit naming both directories, every file the clone did not have, and the
-//!   prompt file
-//! reviews snapshot --root TREE --state CLONE --commit SHA --key ENGINE_KEY UNIT...
-//!   the review tree's snapshot (451 T164, `scripts/gates/review-tree.sh`): read from the review tree TREE, a worktree at commit SHA,
-//!   written into CLONE's `.git/review-snapshot/UNIT/`, each with `tree.json` (the commit, the key, the tree, the unit's map), which
-//!   `prereq/tree.rs` judges the unit's gate, verdict key and content key by
-//! reviews snapshot --root CLONE --stale-renders UNIT...
-//!   the folder of each unit's live map the generation cache does not serve as it stands (385 T26; 449 T221), one a line, and stops
-//! ```
+// The reviewer's snapshot: a changed map's files from the clone and from main, copied where the gate's cache never evicts them, and
+// each owed unit's dispatch prompt - `l7r-gate reviews snapshot`, ported from `scripts/reviews/review_snapshot.py` by feature 449 T132
+// (`ask:449-phase3-remainder` Q2 task B): whole, no door, `scripts/checks_door.py` deleted with it, its last caller. The owed units are
+// [`super::owed::owed`]'s, in process, where the Python asked the checks door's `review_owed`.
+//
+// WHY THIS EXISTS (feature 231, GM 2026-09-12: *"if we are supposed to snapshot the pool before I make verify, then it should not be on
+// you to remember to do that. That should just happen automatically"*). The gate's roll cache evicts a pool map's standing `.png` and
+// `.html` when it regenerates the map, so a settlement-review dispatched beside a gate loses its artifacts mid-review - on feature 228
+// the reviewer spent minutes waiting for renders that never came back. Taken wherever a review is found owed at gate time: by
+// `make verify`.
+//
+// AND WRITES THE DISPATCH PROMPT, ONE PER UNIT (feature 248, GM 2026-09-14; per unit since feature 294). Feature 247's review was one
+// agent handed four maps, serialized - 11 of the feature's 36 minutes. So each unit's snapshot carries `dispatch.md`, the whole prompt
+// for THAT unit's agent, and the pair guard refuses a dispatch naming more than one.
+//
+// ```text
+// reviews snapshot --root CLONE [--mirror MAIN] [--key ENGINE_KEY] UNIT...
+//   copies each owed unit's map or sheet (.json .svg .png .html .notes.md) from the clone's pool into
+//   <CLONE>/.git/review-snapshot/UNIT/clone/ and main's from the mirror into .../UNIT/main/, clearing the unit's previous snapshot
+//   first; writes .../UNIT/dispatch.md; prints one line per unit naming both directories, every file the clone did not have, and the
+//   prompt file
+// reviews snapshot --root TREE --state CLONE --commit SHA --key ENGINE_KEY UNIT...
+//   the review tree's snapshot (451 T164, `scripts/gates/review-tree.sh`): read from the review tree TREE, a worktree at commit SHA,
+//   written into CLONE's `.git/review-snapshot/UNIT/`, each with `tree.json` (the commit, the key, the tree, the unit's map), which
+//   `prereq/tree.rs` judges the unit's gate, verdict key and content key by
+// reviews snapshot --root CLONE --stale-renders UNIT...
+//   the folder of each unit's live map the generation cache does not serve as it stands (385 T26; 449 T221), one a line, and stops
+// ```
 
 use std::path::{Path, PathBuf};
 
@@ -37,19 +37,19 @@ use super::owed::{owed, Unit};
 use super::reply;
 use crate::Reply;
 
-/// What a reviewer reads of a map or sheet, in the order it is listed.
+// What a reviewer reads of a map or sheet, in the order it is listed.
 const SUFFIXES: [&str; 5] = [".json", ".svg", ".png", ".html", ".notes.md"];
 const NO_CLONE: &str = "not in the clone's pool";
 const NO_MAIN: &str = "unavailable (no mirror, or main has no such map)";
 
-/// The folder of map or sheet `name` in a tree's pool walk (feature 449 T220): the first folder of that name, the live pool first, a
-/// dot folder too.
+// The folder of map or sheet `name` in a tree's pool walk (feature 449 T220): the first folder of that name, the live pool first, a
+// dot folder too.
 fn map_dir(pool: &Walk, name: &str) -> Option<PathBuf> {
     pool.folder(name).map(|m| m.dir.clone())
 }
 
-/// What each check is asked, per its contract (`.claude/agents/<check>.md`); `None` for a check with no prompt, where the Python's
-/// `ASK[check]` raised `KeyError`.
+// What each check is asked, per its contract (`.claude/agents/<check>.md`); `None` for a check with no prompt, where the Python's
+// `ASK[check]` raised `KeyError`.
 fn ask_of(unit: &Unit) -> Option<String> {
     let on = if unit.on.is_empty() {
         "no map draws it"
@@ -72,7 +72,7 @@ fn ask_of(unit: &Unit) -> Option<String> {
     })
 }
 
-/// One unit's snapshot: the two sides' directories (`None` with no mirror, or no such map), the suffixes each lacked, the prompt file.
+// One unit's snapshot: the two sides' directories (`None` with no mirror, or no such map), the suffixes each lacked, the prompt file.
 struct Rec {
     slug: String,
     on: String,
@@ -98,15 +98,15 @@ fn shown(p: Option<&PathBuf>, none: &str) -> String {
     p.map_or_else(|| none.to_owned(), |d| d.display().to_string())
 }
 
-/// Where a snapshot is read from and written to: the tree the maps are read from, the clone whose `.git` keeps it, and the review
-/// tree's commit (empty for a snapshot taken in the clone).
+// Where a snapshot is read from and written to: the tree the maps are read from, the clone whose `.git` keeps it, and the review
+// tree's commit (empty for a snapshot taken in the clone).
 struct Sides<'a> {
     root: &'a Path,
     state: &'a Path,
     commit: &'a str,
 }
 
-/// Who runs what, in the prompt: the clone alone, or the review tree beside it (451 T164).
+// Who runs what, in the prompt: the clone alone, or the review tree beside it (451 T164).
 fn where_text(at: &Sides, slug: &str) -> String {
     let clone = at.state.display();
     if at.commit.is_empty() {
@@ -122,7 +122,7 @@ fn where_text(at: &Sides, slug: &str) -> String {
     )
 }
 
-/// The one-unit prompt a session hands the Agent tool (feature 248 FR-002, per unit since feature 294).
+// The one-unit prompt a session hands the Agent tool (feature 248 FR-002, per unit since feature 294).
 fn dispatch_text(rec: &Rec, ask: &str, check: &str, at: &Sides, key: &str) -> String {
     let note = missing_note(rec);
     let missing = if note.is_empty() {
@@ -145,7 +145,7 @@ fn dispatch_text(rec: &Rec, ask: &str, check: &str, at: &Sides, key: &str) -> St
     )
 }
 
-/// One line per unit: where each side is, what the clone did not have, and the prompt file.
+// One line per unit: where each side is, what the clone did not have, and the prompt file.
 fn describe(rec: &Rec) -> String {
     let note = missing_note(rec);
     let missing = if note.is_empty() {
@@ -173,11 +173,11 @@ fn rel(p: &Path, root: &Path) -> String {
         .into_owned()
 }
 
-/// The folder (from `root`) of each owed unit's live map the generation cache would not serve as it stands - drawn by `make verify` with
-/// `make map MAP=` before the snapshot (feature 385 T26, plan D48; the round arbiter's fix on hour:385-approach-checklist@12; asked of the
-/// cache in process since feature 449 T221, where a render older than its `.gen.py` or `.json` was the test). A map no engine draws (a
-/// frozen exhibit's sheet) whose `.png` is missing is listed as `sheet:<its .svg>`, which `make verify` refuses, naming `make
-/// sheet-render` (spec-fidelity, T26 round 1: "every unit").
+// The folder (from `root`) of each owed unit's live map the generation cache would not serve as it stands - drawn by `make verify` with
+// `make map MAP=` before the snapshot (feature 385 T26, plan D48; the round arbiter's fix on hour:385-approach-checklist@12; asked of the
+// cache in process since feature 449 T221, where a render older than its `.gen.py` or `.json` was the test). A map no engine draws (a
+// frozen exhibit's sheet) whose `.png` is missing is listed as `sheet:<its .svg>`, which `make verify` refuses, naming `make
+// sheet-render` (spec-fidelity, T26 round 1: "every unit").
 fn stale_renders(root: &Path, units: &[&Unit]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let pool = walk(root);
@@ -204,7 +204,7 @@ fn stale_renders(root: &Path, units: &[&Unit]) -> Vec<String> {
     out
 }
 
-/// `shutil.copy2`: the bytes, the mode, and the access and modification times.
+// `shutil.copy2`: the bytes, the mode, and the access and modification times.
 fn copy2(from: &Path, to: &Path) -> Result<(), String> {
     let oops = |e: std::io::Error| format!("OSError: {e}: {}", from.display());
     std::fs::copy(from, to).map_err(oops)?;
@@ -217,14 +217,14 @@ fn copy2(from: &Path, to: &Path) -> Result<(), String> {
         .map_err(oops)
 }
 
-/// An I/O error as Python's `OSError` names it, with its path.
+// An I/O error as Python's `OSError` names it, with its path.
 fn os_error(p: &Path) -> impl Fn(std::io::Error) -> String + '_ {
     move |e| format!("OSError: {e}: {}", p.display())
 }
 
-/// Copy each unit's map or sheet from `root` (the clone) and `mirror` (main) into the clone's `.git/review-snapshot/<slug>/{clone,main}/`
-/// and write its `dispatch.md`; one line a unit, as [`describe`] writes it. A unit whose check has no prompt raises after its copies, as
-/// the Python's `KeyError` did.
+// Copy each unit's map or sheet from `root` (the clone) and `mirror` (main) into the clone's `.git/review-snapshot/<slug>/{clone,main}/`
+// and write its `dispatch.md`; one line a unit, as [`describe`] writes it. A unit whose check has no prompt raises after its copies, as
+// the Python's `KeyError` did.
 fn snapshot(
     at: &Sides,
     mirror: Option<&Path>,
@@ -302,7 +302,7 @@ fn snapshot(
     Ok(out)
 }
 
-/// What the command line asked (`argparse` over `--root`, `--mirror`, `--key`, `--stale-renders` and the units).
+// What the command line asked (`argparse` over `--root`, `--mirror`, `--key`, `--stale-renders` and the units).
 #[derive(Default)]
 struct Asked {
     root: Option<String>,
@@ -324,7 +324,7 @@ const OPTIONS: [&str; 7] = [
     "--commit",
 ];
 
-/// `argparse`'s negative number (`^-\d+$|^-\d*\.\d+$`), its dash dropped, which it reads as a value, never a flag, when no option looks like one.
+// `argparse`'s negative number (`^-\d+$|^-\d*\.\d+$`), its dash dropped, which it reads as a value, never a flag, when no option looks like one.
 fn negative_number(body: &str) -> bool {
     let digits = |t: &str| t.chars().all(|c| c.is_ascii_digit());
     match body.split_once('.') {
@@ -333,7 +333,7 @@ fn negative_number(body: &str) -> bool {
     }
 }
 
-/// A word `argparse` reads as an option: a dash and more, no negative number, and no space unless it names an option.
+// A word `argparse` reads as an option: a dash and more, no negative number, and no space unless it names an option.
 fn flag_like(word: &str) -> bool {
     word.len() > 1
         && word.starts_with('-')
@@ -341,7 +341,7 @@ fn flag_like(word: &str) -> bool {
         && (!word.contains(' ') || !matching(word).is_empty())
 }
 
-/// The options a word names: its whole name, or (a `--` word) a prefix of it, the part before an `=` read as the name.
+// The options a word names: its whole name, or (a `--` word) a prefix of it, the part before an `=` read as the name.
 fn matching(word: &str) -> Vec<&'static str> {
     let name = word.split_once('=').map_or(word, |(n, _)| n);
     OPTIONS
@@ -350,8 +350,8 @@ fn matching(word: &str) -> Vec<&'static str> {
         .collect()
 }
 
-/// The command line as `argparse` reads it: options by their whole name or a unique prefix, `=` or the next word for a value, the
-/// units one run of positional words; a usage error is one line naming the complaint (`ask:449-usage-text`).
+// The command line as `argparse` reads it: options by their whole name or a unique prefix, `=` or the next word for a value, the
+// units one run of positional words; a usage error is one line naming the complaint (`ask:449-usage-text`).
 fn parse(args: &[String]) -> Result<Asked, String> {
     let mut a = Asked::default();
     let (mut i, mut ended, mut run) = (0, false, 0u8); // run: 0 none yet, 1 in the units, 2 past them
@@ -428,10 +428,10 @@ fn parse(args: &[String]) -> Result<Asked, String> {
     Ok(a)
 }
 
-/// The usage `--help` prints (the Python printed argparse's help; `--help` is not a malformed invocation, and no caller reads it).
+// The usage `--help` prints (the Python printed argparse's help; `--help` is not a malformed invocation, and no caller reads it).
 const HELP: &str = "usage: l7r-gate reviews snapshot --root CLONE [--mirror MAIN] [--key ENGINE_KEY] [--state CLONE --commit SHA] [--stale-renders] UNIT...\n";
 
-/// `l7r-gate reviews snapshot ...`.
+// `l7r-gate reviews snapshot ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let a = match parse(args) {

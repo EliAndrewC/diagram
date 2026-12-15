@@ -1,6 +1,6 @@
-//! The lane's repair entries at the builders' end (461 T16, T67, T95, T96; moved out of `tests.rs` at the 1,000-line bar): a repair
-//! briefed and answered by its done, an arbiter's repair's reading, an integrate repair's conflict left in the tree, a repair of
-//! several changes stacked and handed in as one, and a cold handout building on its done commits.
+// The lane's repair entries at the builders' end (461 T16, T67, T95, T96; moved out of `tests.rs` at the 1,000-line bar): a repair
+// briefed and answered by its done, an arbiter's repair's reading, an integrate repair's conflict left in the tree, a repair of
+// several changes stacked and handed in as one, and a cold handout building on its done commits.
 
 use std::path::{Path, PathBuf};
 
@@ -10,16 +10,16 @@ use super::{applier, done, held};
 use crate::builder_tree::tests::{common_of, pool_of, words};
 use crate::builder_tree::{self, Env};
 
-/// The lane's files for one ejected change of T01: its repair entry and its `eject` line.
+// The lane's files for one ejected change of T01: its repair entry and its `eject` line.
 fn ejected(root: &Path, sha: &str) {
     let lane = common_of(root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/9001-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }
 
-/// 461 T16 (D7, US4): an ejected change's repair entry is the next dispatch, ahead of a READY queue entry; its brief names the
-/// gate's output and the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and
-/// supersedes the ejected ref - after which no command offers it again.
+// 461 T16 (D7, US4): an ejected change's repair entry is the next dispatch, ahead of a READY queue entry; its brief names the
+// gate's output and the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and
+// supersedes the ejected ref - after which no command offers it again.
 #[test]
 fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answered_by_its_done() {
     let (dir, root, mut e, b1) = held("done-repair", "T01");
@@ -96,9 +96,9 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
 }
 
-/// 461 T67 (T18's `file_ruled`): a repair entry of why `arbiter` carries the trigger as its `attempt`, which is no file - its
-/// brief and its offer name the ruling's row in the clone's `specs/<spec>/arbiter.jsonl` and the batch `stop` line's two attempt
-/// files instead.
+// 461 T67 (T18's `file_ruled`): a repair entry of why `arbiter` carries the trigger as its `attempt`, which is no file - its
+// brief and its offer name the ruling's row in the clone's `specs/<spec>/arbiter.jsonl` and the batch `stop` line's two attempt
+// files instead.
 #[test]
 fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts() {
     let (dir, root, mut e, b1) = held("done-arbiter", "T01");
@@ -143,8 +143,8 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
     assert!(n < 2000, "{n}\n{}", r.stdout);
 }
 
-/// The no-commit carry's door as its contract stands (461 T96): refused where the tree holds staged paths and `--stacked` is not
-/// given, as `land --carry --no-commit` refuses them; then `git cherry-pick -n` of its last word.
+// The no-commit carry's door as its contract stands (461 T96): refused where the tree holds staged paths and `--stacked` is not
+// given, as `land --carry --no-commit` refuses them; then `git cherry-pick -n` of its last word.
 pub(super) fn stacking(dir: &Path) -> Vec<String> {
     applier(
         dir,
@@ -152,7 +152,7 @@ pub(super) fn stacking(dir: &Path) -> Vec<String> {
     )
 }
 
-/// T01 and T02 each with a done commit of its own (`scripts/n.py`, `scripts/m.py`), each built in `b1` and handed in apart.
+// T01 and T02 each with a done commit of its own (`scripts/n.py`, `scripts/m.py`), each built in `b1` and handed in apart.
 pub(super) fn two_dones(root: &Path, e: &Env, b1: &Path) -> (String, String) {
     put(b1, "scripts/n.py", "n = 1\n");
     assert_eq!(done(root, e, "T01", "9001 T01: one", "").code, 0);
@@ -163,9 +163,9 @@ pub(super) fn two_dones(root: &Path, e: &Env, b1: &Path) -> (String, String) {
     (rev("refs/l7r/done/9001-T01"), rev("refs/l7r/done/9001-T02"))
 }
 
-/// 461 T96: a repair ejecting several changes is handed out with each applied in order, one over the other, uncommitted - the second
-/// `--stacked` - and its builder hands all of them in as ONE commit, which supersedes every ejected ref and answers the entry. The
-/// same stacking hands out a plain bundle whose tasks each have a done commit (`make builder-brief T="T550 T301"`, 2026-11-28).
+// 461 T96: a repair ejecting several changes is handed out with each applied in order, one over the other, uncommitted - the second
+// `--stacked` - and its builder hands all of them in as ONE commit, which supersedes every ejected ref and answers the entry. The
+// same stacking hands out a plain bundle whose tasks each have a done commit (`make builder-brief T="T550 T301"`, 2026-11-28).
 #[test]
 fn a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit() {
     let (dir, root, mut e, b1) = held("done-repair-two", "T01");
@@ -213,8 +213,8 @@ fn a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit() {
     assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
-/// Found by 461 T96: a COLD handout - no pool tree free, a new one made - builds on its tasks' done commits as a warm one does;
-/// it applied none, so its builder started without the work its brief said stood applied.
+// Found by 461 T96: a COLD handout - no pool tree free, a new one made - builds on its tasks' done commits as a warm one does;
+// it applied none, so its builder started without the work its brief said stood applied.
 #[test]
 fn a_cold_handout_builds_on_its_task_s_done_commit_as_a_warm_one_does() {
     let (dir, root, mut e, b1) = held("done-cold-builds-on", "T01");
@@ -233,7 +233,7 @@ fn a_cold_handout_builds_on_its_task_s_done_commit_as_a_warm_one_does() {
     assert_eq!(git(&b2, &["status", "--porcelain"]), "A  scripts/n.py");
 }
 
-/// ...and a cold handout whose apply does not end verified hands its new tree out to no one.
+// ...and a cold handout whose apply does not end verified hands its new tree out to no one.
 #[test]
 fn a_cold_handout_whose_apply_does_not_end_verified_is_refused_and_released() {
     let (dir, root, mut e, b1) = held("done-cold-refused", "T01");
@@ -256,9 +256,9 @@ fn a_cold_handout_whose_apply_does_not_end_verified_is_refused_and_released() {
         .any(|t| t.tasks.iter().any(|x| x == "T01")));
 }
 
-/// 461 T95: an `integrate` repair (T25's carry stopped in conflict) is offered and briefed as a fix with its carry's log and its
-/// conflicting files; its handout leaves the conflict in the tree, unmerged, for its builder; resolved and added, its done answers
-/// the entry. A plain handout over the same conflict is refused, the tree put back.
+// 461 T95: an `integrate` repair (T25's carry stopped in conflict) is offered and briefed as a fix with its carry's log and its
+// conflicting files; its handout leaves the conflict in the tree, unmerged, for its builder; resolved and added, its done answers
+// the entry. A plain handout over the same conflict is refused, the tree put back.
 #[test]
 fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     let (dir, root, mut e, b1) = held("done-integrate", "T01");
@@ -338,8 +338,8 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
-/// 461 T193: a hand-in before the rest is applied is refused, nothing done - its done would supersede the rest's ref and drop its
-/// change; the refusal names the change, its file untouched and the line to run.
+// 461 T193: a hand-in before the rest is applied is refused, nothing done - its done would supersede the rest's ref and drop its
+// change; the refusal names the change, its file untouched and the line to run.
 fn early_hand_in_refused(root: &Path, e: &Env, (rest, sha, later): (&Path, &str, &str), two: &str) {
     let early = done(root, e, "T01,T02", "9001 T01 T02: integrated", "");
     assert_eq!(early.code, 2, "{}", early.stderr);
@@ -354,10 +354,10 @@ fn early_hand_in_refused(root: &Path, e: &Env, (rest, sha, later): (&Path, &str,
     assert_eq!(git(root, &["rev-parse", "refs/l7r/done/9001-T02"]), two);
 }
 
-/// 461 T102: an integrate repair of two changes whose FIRST apply conflicts (main moved under both) is handed out, not refused -
-/// the apply stops at that change, its paths left unmerged, and the rest named for the builder to apply stacked once it is
-/// resolved (a file of one command a change, which the block names); every change is logged `builds-on`, so the one done
-/// supersedes both refs. Before, only the LAST change's conflict was kept and an earlier one refused the handout.
+// 461 T102: an integrate repair of two changes whose FIRST apply conflicts (main moved under both) is handed out, not refused -
+// the apply stops at that change, its paths left unmerged, and the rest named for the builder to apply stacked once it is
+// resolved (a file of one command a change, which the block names); every change is logged `builds-on`, so the one done
+// supersedes both refs. Before, only the LAST change's conflict was kept and an earlier one refused the handout.
 #[test]
 fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_rest_to_apply() {
     let (dir, root, mut e, b1) = held("done-integrate-two", "T01");
@@ -462,9 +462,9 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     assert!(!rest.exists());
 }
 
-/// 464 T129: a repair spanning features handed in as `T=T01,9002:T02 F=9001` (464 T111's brief) keeps each task's done ref under
-/// its own feature - `9002-T02`, never `9001-9002:T02`, a name git refuses, so the second task had no ref at all - the done line's
-/// detail as written, read by its own feature downstream.
+// 464 T129: a repair spanning features handed in as `T=T01,9002:T02 F=9001` (464 T111's brief) keeps each task's done ref under
+// its own feature - `9002-T02`, never `9001-9002:T02`, a name git refuses, so the second task had no ref at all - the done line's
+// detail as written, read by its own feature downstream.
 #[test]
 fn a_task_of_another_feature_is_kept_under_its_own_feature_s_done_ref() {
     let (_dir, root, e, b1) = held("done-spanning", "T01,9002:T02");

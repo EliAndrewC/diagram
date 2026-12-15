@@ -1,6 +1,6 @@
-//! A carried file whose change HEAD already holds (461 T73): the review ledger's rows, appended by the builder, already in the clone
-//! among others - by another route, its union driver merging the pick to HEAD's own text, so the carry moves nothing there and HEAD's
-//! blob is not the commit's. Met carrying 461 T21 (230b5c0c9d, 2026-11-27) and at the lane's batch 462-1 (1136054db4, 2026-11-28).
+// A carried file whose change HEAD already holds (461 T73): the review ledger's rows, appended by the builder, already in the clone
+// among others - by another route, its union driver merging the pick to HEAD's own text, so the carry moves nothing there and HEAD's
+// blob is not the commit's. Met carrying 461 T21 (230b5c0c9d, 2026-11-27) and at the lane's batch 462-1 (1136054db4, 2026-11-28).
 
 use std::path::PathBuf;
 
@@ -14,8 +14,8 @@ use super::{carried, commit, git};
 
 const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 
-/// A clone whose ledger holds rows a and b under the union driver; a builder's commit adding x and y and `rust/held.rs`; then the
-/// clone given x and y with w after them, as the lane's base held 462 T549's rows: the clone, the builder and the builder's sha.
+// A clone whose ledger holds rows a and b under the union driver; a builder's commit adding x and y and `rust/held.rs`; then the
+// clone given x and y with w after them, as the lane's base held 462 T549's rows: the clone, the builder and the builder's sha.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     let (dir, root) = repo(tag);
     commit(
@@ -98,8 +98,8 @@ fn a_change_is_held_by_its_lines_counted_never_by_a_reorder_or_a_common_line_alo
     assert!(!holds_change(parent, "b\n}\na\n", parent));
 }
 
-/// 467 T47's predecessor walk asks nothing of a root commit (`sha^` unknown): a file the root commit left otherwise than HEAD holds
-/// it is not held.
+// 467 T47's predecessor walk asks nothing of a root commit (`sha^` unknown): a file the root commit left otherwise than HEAD holds
+// it is not held.
 #[test]
 fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
     let (_dir, root) = repo("carry-held-root");
@@ -111,10 +111,10 @@ fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
     );
 }
 
-/// A MODIFY/DELETE RESOLVED AS THE BASE'S DELETION (477 T65): the builder edits `rust/lib.rs`, the base deletes it, the no-commit
-/// apply stops on it unmerged, and the builder resolves it by keeping the deletion (`git rm`) - met by 479 T18 (scratch 0bb1beb9ab,
-/// 2026-12-07), its resume refused "does not hold the applied commit's" the file. The deletion the resolution kept is held; a file
-/// the commit edits that the base still holds, dropped from the working tree, is not.
+// A MODIFY/DELETE RESOLVED AS THE BASE'S DELETION (477 T65): the builder edits `rust/lib.rs`, the base deletes it, the no-commit
+// apply stops on it unmerged, and the builder resolves it by keeping the deletion (`git rm`) - met by 479 T18 (scratch 0bb1beb9ab,
+// 2026-12-07), its resume refused "does not hold the applied commit's" the file. The deletion the resolution kept is held; a file
+// the commit edits that the base still holds, dropped from the working tree, is not.
 #[test]
 fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
     let (_dir, root, builder) = super::trees("held-base-deleted");
@@ -151,10 +151,10 @@ fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
     );
 }
 
-/// A DELETION THE BASE NEVER MADE (477 T70, the tier review's f336 on 477 T65): the builder starts from a tree holding
-/// `rust/staged.rs` that the landing tree has not received, and edits it; the apply stops on a modify/delete, and the hand
-/// `git rm` drops the edit. The base never held the file - the merge base of `before` and the commit lacks it - so the absence is
-/// no kept deletion: the file is not held.
+// A DELETION THE BASE NEVER MADE (477 T70, the tier review's f336 on 477 T65): the builder starts from a tree holding
+// `rust/staged.rs` that the landing tree has not received, and edits it; the apply stops on a modify/delete, and the hand
+// `git rm` drops the edit. The base never held the file - the merge base of `before` and the commit lacks it - so the absence is
+// no kept deletion: the file is not held.
 #[test]
 fn a_deletion_the_base_never_made_is_not_held() {
     let (_dir, root, builder) = super::trees("held-never-based");

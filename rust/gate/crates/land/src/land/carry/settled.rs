@@ -1,24 +1,24 @@
-//! A conflicted `specs/*/tasks.md` hunk BOTH SIDES CHANGED, settled where the tick's rule decides it (feature 464 T118): a task's
-//! block (its box's line and the lines under it) that one side REMOVED - the tick moves a ticked task to `tasks-done.md`, a withdrawal
-//! drops it - or TICKED in place wins over the other side's edit of the open box. Each task block of the base is read on each side as
-//! kept, removed, ticked or edited, and:
-//!
-//! - kept on one side: the other side's fate, whatever it is (git leaves such a block in a hunk only beside another's conflict);
-//! - removed or ticked on one side, edited on the other: the removal, or the ticked block (a removal over a tick: the archive holds it);
-//! - edited on both, or ticked on both, to different words: STOPS - a choice between the sides, not the tick's rule.
-//!
-//! A block either side added (a task it filed, an Occasions line) is kept where it stands, the clone's - ours - first, a block of
-//! theirs ours added whole not doubled. Anything else STOPS as before: a line that is no list line, a base block with no task id a
-//! side changed or dropped, a task a side moved or holds twice.
-//!
-//! WHY: on 2026-11-30 (~06:45Z) the coordinator's `make file-staged` of its tick of 464 T113 (the open line removed) met 461 T228's
-//! `[blocking]` tag written on the same line on `staging`; the carry's rules (only both-added hunks) stopped it, and a hand merge
-//! under `CARRY_HERE_OK` took the tick's side - the call this makes. `make carry` and `make builder-done` resolve through the same
-//! rules ([`super::keep_both`]), so a hand-in meeting a tick is settled the same way.
+// A conflicted `specs/*/tasks.md` hunk BOTH SIDES CHANGED, settled where the tick's rule decides it (feature 464 T118): a task's
+// block (its box's line and the lines under it) that one side REMOVED - the tick moves a ticked task to `tasks-done.md`, a withdrawal
+// drops it - or TICKED in place wins over the other side's edit of the open box. Each task block of the base is read on each side as
+// kept, removed, ticked or edited, and:
+//
+// - kept on one side: the other side's fate, whatever it is (git leaves such a block in a hunk only beside another's conflict);
+// - removed or ticked on one side, edited on the other: the removal, or the ticked block (a removal over a tick: the archive holds it);
+// - edited on both, or ticked on both, to different words: STOPS - a choice between the sides, not the tick's rule.
+//
+// A block either side added (a task it filed, an Occasions line) is kept where it stands, the clone's - ours - first, a block of
+// theirs ours added whole not doubled. Anything else STOPS as before: a line that is no list line, a base block with no task id a
+// side changed or dropped, a task a side moved or holds twice.
+//
+// WHY: on 2026-11-30 (~06:45Z) the coordinator's `make file-staged` of its tick of 464 T113 (the open line removed) met 461 T228's
+// `[blocking]` tag written on the same line on `staging`; the carry's rules (only both-added hunks) stopped it, and a hand merge
+// under `CARRY_HERE_OK` took the tick's side - the call this makes. `make carry` and `make builder-done` resolve through the same
+// rules ([`super::keep_both`]), so a hand-in meeting a tick is settled the same way.
 
 use super::{blocks, listed, Kind, CHANGED};
 
-/// The task id of a block whose first line is a box, `- [ ] T<n> ...` or `- [x] T<n> ...`.
+// The task id of a block whose first line is a box, `- [ ] T<n> ...` or `- [x] T<n> ...`.
 fn id(block: &str) -> Option<&str> {
     let line = block.split_inclusive('\n').next()?;
     let rest = line
@@ -29,8 +29,8 @@ fn id(block: &str) -> Option<&str> {
     (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(word)
 }
 
-/// One side read against the base: for each base block the side's block that stands for it (none: removed), and the side's added
-/// blocks, each with the number of base blocks before it.
+// One side read against the base: for each base block the side's block that stands for it (none: removed), and the side's added
+// blocks, each with the number of base blocks before it.
 struct Read<'a> {
     holds: Vec<Option<&'a str>>,
     added: Vec<(usize, &'a str)>,
@@ -62,7 +62,7 @@ fn read<'a>(base: &[String], side: &'a [String]) -> Result<Read<'a>, String> {
     Ok(Read { holds, added })
 }
 
-/// What one side did to the base block `base`: kept it, removed it, ticked it or edited the open box.
+// What one side did to the base block `base`: kept it, removed it, ticked it or edited the open box.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Fate<'a> {
     Kept,
@@ -80,9 +80,9 @@ fn fate<'a>(base: &str, held: Option<&'a str>) -> Fate<'a> {
     }
 }
 
-/// A FOLDED FINDING IS NEVER DROPPED (477 T26): a note `make task-add FOLD_INTO=T<n>` wrote under an open box is work of its own, so
-/// an edit that added one, met by the other side's removal or tick of the box, stops naming it - the tick's rule would drop it whole,
-/// and a finding filed nowhere else would be lost.
+// A FOLDED FINDING IS NEVER DROPPED (477 T26): a note `make task-add FOLD_INTO=T<n>` wrote under an open box is work of its own, so
+// an edit that added one, met by the other side's removal or tick of the box, stops naming it - the tick's rule would drop it whole,
+// and a finding filed nowhere else would be lost.
 fn lost<'a>(base: &str, ours: Fate<'a>, theirs: Fate<'a>) -> Option<&'a str> {
     use Fate::{Edited, Removed, Ticked};
     let ((Edited(edit), Removed | Ticked(_)) | (Removed | Ticked(_), Edited(edit))) =
@@ -95,7 +95,7 @@ fn lost<'a>(base: &str, ours: Fate<'a>, theirs: Fate<'a>) -> Option<&'a str> {
         .find(|l| l.starts_with(folded) && !base.lines().any(|b| b == *l))
 }
 
-/// The base block `base` as the two sides' fates settle it, or why they do not.
+// The base block `base` as the two sides' fates settle it, or why they do not.
 fn settle<'a>(base: &'a str, ours: Fate<'a>, theirs: Fate<'a>) -> Result<&'a str, String> {
     use Fate::{Edited, Kept, Removed, Ticked};
     if let Some(note) = lost(base, ours, theirs) {
@@ -122,7 +122,7 @@ fn settle<'a>(base: &'a str, ours: Fate<'a>, theirs: Fate<'a>) -> Result<&'a str
     })
 }
 
-/// A side's added blocks that stand before the base block `at` (after the last, at the base's length).
+// A side's added blocks that stand before the base block `at` (after the last, at the base's length).
 fn here<'a>(read: &Read<'a>, at: usize) -> Vec<&'a str> {
     read.added
         .iter()
@@ -131,7 +131,7 @@ fn here<'a>(read: &Read<'a>, at: usize) -> Vec<&'a str> {
         .collect()
 }
 
-/// One conflicting hunk with base lines, settled by the tick's rule (the module's doc): its merged text, or why it is left to a hand.
+// One conflicting hunk with base lines, settled by the tick's rule (the module's doc): its merged text, or why it is left to a hand.
 pub(super) fn merged(ours: &[&str], base: &[&str], theirs: &[&str]) -> Result<String, String> {
     if [ours, base, theirs]
         .iter()

@@ -1,16 +1,16 @@
-//! Every household's way out (feature 444 T30): the drawn lanes sampled every 10 ft into a graph whose samples within 7 ft are
-//! one junction, each dwelling's nearest sample within its reach walked the shortest way to the track out's outer end; and the
-//! ways out that cross one brook more than once, which a tree lane may not add (`structures/fixtures/_helpers.py`
-//! `departure_routes`; `law/ends.py` `way_outs_crossing`, `adds_a_way_out_crossing`).
-//!
-//! The route starts from the track's end farthest from the houses, where Python reads it from the notice board's handover: a
-//! handover stands wherever another way meets the track, which every admitted household's way does by construction, so a tree
-//! with a household's way always has one.
-//!
-//! Research:
-//!     way out crosses each brook once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
-//!     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
-//!     a dwelling's reach - NONE: one number with the entrance's, 150 ft from a way a dwelling may stand and still be walked out by it
+// Every household's way out (feature 444 T30): the drawn lanes sampled every 10 ft into a graph whose samples within 7 ft are
+// one junction, each dwelling's nearest sample within its reach walked the shortest way to the track out's outer end; and the
+// ways out that cross one brook more than once, which a tree lane may not add (`structures/fixtures/_helpers.py`
+// `departure_routes`; `law/ends.py` `way_outs_crossing`, `adds_a_way_out_crossing`).
+//
+// The route starts from the track's end farthest from the houses, where Python reads it from the notice board's handover: a
+// handover stands wherever another way meets the track, which every admitted household's way does by construction, so a tree
+// with a household's way always has one.
+//
+// Research:
+//     way out crosses each brook once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
+//     a dwelling's reach - NONE: one number with the entrance's, 150 ft from a way a dwelling may stand and still be walked out by it
 
 #![expect(
     clippy::many_single_char_names,
@@ -26,11 +26,11 @@ use super::Counts;
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// The graph's sample step, its join, and a dwelling's reach (ft).
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
-///     a dwelling's reach - NONE: one number with the entrance's - 150
+// The graph's sample step, its join, and a dwelling's reach (ft).
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N12, 2026-10-25) - 10 (sample step); 7 (graph join tolerance)
+//     a dwelling's reach - NONE: one number with the entrance's - 150
 pub const WALK: (f64, f64, f64) = (10.0, 7.0, 150.0);
 
 #[derive(PartialEq)]
@@ -55,7 +55,7 @@ fn cell(v: f64) -> i64 {
     (v / WALK.1).floor() as i64
 }
 
-/// The drawn lanes sampled every step into a graph, its samples within the join of each other one junction.
+// The drawn lanes sampled every step into a graph, its samples within the join of each other one junction.
 fn lane_graph(lanes: &[Lane], tests: &mut Counts) -> (Vec<Pt>, Vec<Vec<(usize, f64)>>) {
     let (step, join, _) = WALK;
     let mut nodes: Vec<Pt> = Vec::new();
@@ -108,8 +108,8 @@ fn lane_graph(lanes: &[Lane], tests: &mut Counts) -> (Vec<Pt>, Vec<Vec<(usize, f
     (nodes, edges)
 }
 
-/// Every household's way out, as the points it walks from its nearest sample to the track's outer end; none without a track or a
-/// house.
+// Every household's way out, as the points it walks from its nearest sample to the track's outer end; none without a track or a
+// house.
 #[must_use]
 pub fn departure_routes(lanes: &[Lane], houses: &[Pt], tests: &mut Counts) -> Vec<Vec<Pt>> {
     let reach = WALK.2;
@@ -176,7 +176,7 @@ pub fn departure_routes(lanes: &[Lane], houses: &[Pt], tests: &mut Counts) -> Ve
         .collect()
 }
 
-/// How many households' ways out cross one brook more than once.
+// How many households' ways out cross one brook more than once.
 #[must_use]
 pub fn way_outs_crossing(brooks: &[Vec<Pt>], routes: &[Vec<Pt>], tests: &mut Counts) -> usize {
     brooks
@@ -190,7 +190,7 @@ pub fn way_outs_crossing(brooks: &[Vec<Pt>], routes: &[Vec<Pt>], tests: &mut Cou
         .sum()
 }
 
-/// Would drawing `run` as a lane beside `lanes` leave more households' ways out crossing a brook more than once than without it?
+// Would drawing `run` as a lane beside `lanes` leave more households' ways out crossing a brook more than once than without it?
 #[must_use]
 pub fn adds_a_way_out_crossing(
     lanes: &[Lane],

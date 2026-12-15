@@ -1,7 +1,7 @@
-//! `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round
-//! by 485 T54): every citation of the ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]`,
-//! the summary copied after it stripped - backticks, a rule, an HTML close and what follows the comment kept, other words (a
-//! reason) left - and a second run changing nothing; an ident with no summary, or none at all, refused.
+// `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round
+// by 485 T54): every citation of the ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]`,
+// the summary copied after it stripped - backticks, a rule, an HTML close and what follows the comment kept, other words (a
+// reason) left - and a second run changing nothing; an ident with no summary, or none at all, refused.
 
 use super::super::DIR;
 use super::{cite, ident, run, with, GOOD};
@@ -24,9 +24,9 @@ fn every_copied_summary_is_stripped_and_a_second_run_changes_nothing() {
         "rust/gate/src/a.rs",
         &format!(
             "fn a() {{}}\r\n{}    {}{}{}{}",
-            cite("//!", &format!("`SOME_RULE` - {SAYS}")).replace('\n', "\r\n"),
+            cite("//", &format!("`SOME_RULE` - {SAYS}")).replace('\n', "\r\n"),
             cite("//", &format!("SOME_RULE.a_rule - {SAYS}")),
-            cite("///", "SOME_RULE - why it is so"),
+            cite("//", "SOME_RULE - why it is so"),
             cite("//", "OTHER_RULE, SOME_RULE"),
             cite("//", "OTHER_RULE - other words"),
         ),
@@ -49,7 +49,7 @@ fn every_copied_summary_is_stripped_and_a_second_run_changes_nothing() {
     );
     assert_eq!(
         read(&root, "rust/gate/src/a.rs"),
-        format!("fn a() {{}}\r\n//! {P}: `SOME_RULE`\r\n    // {P}: SOME_RULE.a_rule\n/// {P}: SOME_RULE - why it is so\n// {P}: OTHER_RULE, SOME_RULE\n// {P}: OTHER_RULE - other words\n")
+        format!("fn a() {{}}\r\n// {P}: `SOME_RULE`\r\n    // {P}: SOME_RULE.a_rule\n// {P}: SOME_RULE - why it is so\n// {P}: OTHER_RULE, SOME_RULE\n// {P}: OTHER_RULE - other words\n")
     );
     assert_eq!(read(&root, "scripts/a.sh"), format!("# {P}: SOME_RULE"));
     assert_eq!(

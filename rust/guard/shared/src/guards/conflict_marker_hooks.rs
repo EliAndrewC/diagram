@@ -1,18 +1,18 @@
-//! PROCESS: `CONFLICT_MARKERS_NEVER_STAGED`
-//!
-//! `conflict-marker-hooks` (feature 241; ported from the shell of the same name, feature 449 T023): A `git add` OR `git commit` THAT WOULD
-//! STAGE AN UNRESOLVED MERGE CONFLICT IS REFUSED. Twice in one day a conflicted merge was committed with its markers in it (the GM,
-//! 2026-09-13), and history here is never rewritten, so a marker that lands stays. What counts is the TRIPLE `git merge` leaves, in order,
-//! at column 0; there is deliberately no fenced-block exemption, because git writes its markers wherever the conflict falls. What a command
-//! would stage is asked of git (`add --dry-run`), never enumerated. `CONFLICT_MARKERS_OK` with a reason is the escape, in the command or, for
-//! a file that must show a triple, at the start of a line in its first 40.
-//!
-//! 477 T578: what a hand resolution leaves - two of the three markers in their order, the closer deleted - counts too, and a commit
-//! is judged by its staged copies (`index_conflicted`) as well as its work-tree files: 1ca33c1dc9, a merge's commit, carried a plan.md
-//! with two openers and a middle and no closer, which neither read saw.
-//!
-//! Plan T023's decisions: (a) the guard's half of `lib/hm_conflict.py` in-process; (b) that file stays for the push's `--tracked`, `--list`
-//! and `--selftest` until T051.
+// PROCESS: `CONFLICT_MARKERS_NEVER_STAGED`
+//
+// `conflict-marker-hooks` (feature 241; ported from the shell of the same name, feature 449 T023): A `git add` OR `git commit` THAT WOULD
+// STAGE AN UNRESOLVED MERGE CONFLICT IS REFUSED. Twice in one day a conflicted merge was committed with its markers in it (the GM,
+// 2026-09-13), and history here is never rewritten, so a marker that lands stays. What counts is the TRIPLE `git merge` leaves, in order,
+// at column 0; there is deliberately no fenced-block exemption, because git writes its markers wherever the conflict falls. What a command
+// would stage is asked of git (`add --dry-run`), never enumerated. `CONFLICT_MARKERS_OK` with a reason is the escape, in the command or, for
+// a file that must show a triple, at the start of a line in its first 40.
+//
+// 477 T578: what a hand resolution leaves - two of the three markers in their order, the closer deleted - counts too, and a commit
+// is judged by its staged copies (`index_conflicted`) as well as its work-tree files: 1ca33c1dc9, a merge's commit, carried a plan.md
+// with two openers and a middle and no closer, which neither read saw.
+//
+// Plan T023's decisions: (a) the guard's half of `lib/hm_conflict.py` in-process; (b) that file stays for the push's `--tracked`, `--list`
+// and `--selftest` until T051.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -28,7 +28,7 @@ use crate::shape::shlex;
 use crate::state::field;
 use crate::tool::ask_git_private;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "conflict-marker-hooks",
     events: &["PreToolUse"],
@@ -36,9 +36,9 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The file-level exemption's marker.
+// The file-level exemption's marker.
 pub const EXEMPT: &str = "CONFLICT_MARKERS_OK:";
-/// How far down a file the exemption may stand.
+// How far down a file the exemption may stand.
 pub const HEAD_LINES: usize = 40;
 
 static ASSIGNMENT: LazyLock<Regex> = LazyLock::new(|| {
@@ -46,12 +46,12 @@ static ASSIGNMENT: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// A real file-level exemption stands at the START of its line, with two words of reason, not a `<placeholder>`: a mention is no declaration.
+// A real file-level exemption stands at the START of its line, with two words of reason, not a `<placeholder>`: a mention is no declaration.
 pub(crate) fn declares_exemption(line: &str) -> bool {
     exemption_reason(line).is_some()
 }
 
-/// The reason a real file-level exemption states, or None.
+// The reason a real file-level exemption states, or None.
 #[must_use]
 pub fn exemption_reason(line: &str) -> Option<String> {
     let start = line.trim_start_matches(|c: char| c.is_whitespace() || "#*:/;-".contains(c));
@@ -59,9 +59,9 @@ pub fn exemption_reason(line: &str) -> Option<String> {
     (!reason.starts_with('<') && reason.split_whitespace().count() >= 2).then(|| reason.to_owned())
 }
 
-/// Two of the triple's three markers, in their order, at column 0, unless the file claims its exemption: the whole triple, or
-/// what a hand resolution left of it - an opener and the middle with the closer deleted (1ca33c1dc9's plan.md, 477 T578), an
-/// opener and a closer, or the middle and a closer. A lone marker is prose, and a lone middle a Markdown underline.
+// Two of the triple's three markers, in their order, at column 0, unless the file claims its exemption: the whole triple, or
+// what a hand resolution left of it - an opener and the middle with the closer deleted (1ca33c1dc9's plan.md, 477 T578), an
+// opener and a closer, or the middle and a closer. A lone marker is prose, and a lone middle a Markdown underline.
 #[must_use]
 pub fn has_conflict(text: &str) -> bool {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
@@ -84,7 +84,7 @@ pub fn has_conflict(text: &str) -> bool {
     false
 }
 
-/// Which of these carry a conflict; unreadable as text - binary, a directory, gone - is skipped.
+// Which of these carry a conflict; unreadable as text - binary, a directory, gone - is skipped.
 #[must_use]
 pub fn conflicted(paths: &BTreeSet<String>) -> Vec<String> {
     paths
@@ -113,8 +113,8 @@ fn assignments(cmd: &str) -> Vec<(String, String)> {
     out
 }
 
-/// `git -C <repo> <args>`'s lines, read on a private index: a work-tree diff, and every `add --dry-run`, takes the tree's index lock,
-/// and the dry run died where another held it, so a conflict went unseen (451 T446).
+// `git -C <repo> <args>`'s lines, read on a private index: a work-tree diff, and every `add --dry-run`, takes the tree's index lock,
+// and the dry run died where another held it, so a conflict went unseen (451 T446).
 fn git_lines(repo: &str, args: &[&str]) -> Vec<String> {
     let dir = if Path::new(repo).is_dir() { repo } else { "." };
     ask_git_private(Path::new(dir), repo, args)
@@ -129,7 +129,7 @@ fn joined(base: &str, tail: &str) -> String {
     Path::new(base).join(tail).to_string_lossy().into_owned()
 }
 
-/// What `git add`, by asking its dry run, would stage: `.` stays scoped, a directory expands, and -A and -u mean what git means by them.
+// What `git add`, by asking its dry run, would stage: `.` stays scoped, a directory expands, and -A and -u mean what git means by them.
 fn added(repo: &str, args: &[String]) -> Vec<String> {
     let mut all = vec!["add", "--dry-run", "--ignore-missing"];
     all.extend(args.iter().map(String::as_str));
@@ -145,15 +145,15 @@ fn added(repo: &str, args: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// `-a` or `--all`: the commit stages every tracked change of the work tree first.
+// `-a` or `--all`: the commit stages every tracked change of the work tree first.
 fn commits_all(args: &[String]) -> bool {
     args.iter().any(|f| {
         f == "--all" || (f.starts_with('-') && !f.starts_with("--") && f[1..].contains('a'))
     })
 }
 
-/// The paths a commit names; a message is not a pathspec, so the argument of -m and its kin is dropped, a short cluster ending in
-/// one (`-am x`) as well.
+// The paths a commit names; a message is not a pathspec, so the argument of -m and its kin is dropped, a short cluster ending in
+// one (`-am x`) as well.
 fn pathspecs(args: &[String]) -> Vec<&str> {
     let takes = ["--message", "--file", "--author", "--date"];
     let takes_next = |a: &str| {
@@ -174,7 +174,7 @@ fn pathspecs(args: &[String]) -> Vec<&str> {
         .collect()
 }
 
-/// A commit carries what is already staged; `-a` adds tracked changes; named paths add those.
+// A commit carries what is already staged; `-a` adds tracked changes; named paths add those.
 fn committed(repo: &str, args: &[String]) -> Vec<String> {
     let mut out: Vec<String> = git_lines(repo, &["diff", "--cached", "--name-only"])
         .iter()
@@ -200,7 +200,7 @@ fn committed(repo: &str, args: &[String]) -> Vec<String> {
     out
 }
 
-/// The files a `git add` or `git commit` in this command would stage, asked of git.
+// The files a `git add` or `git commit` in this command would stage, asked of git.
 #[must_use]
 pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
@@ -212,8 +212,8 @@ pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
     paths
 }
 
-/// The files a `git commit` in this command would commit whose STAGED copy carries a conflict (477 T578): the index is what a commit
-/// takes, so a file mended in the work tree alone, or a merge's commit over a file staged half-resolved, is read as it is staged.
+// The files a `git commit` in this command would commit whose STAGED copy carries a conflict (477 T578): the index is what a commit
+// takes, so a file mended in the work tree alone, or a merge's commit over a file staged half-resolved, is read as it is staged.
 #[must_use]
 pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
@@ -242,7 +242,7 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
     paths
 }
 
-/// Each `git <sub> <args>` of a command with the repository it runs in: `cd`, `-C` and the command's own assignments followed.
+// Each `git <sub> <args>` of a command with the repository it runs in: `cd`, `-C` and the command's own assignments followed.
 fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String])) {
     let vars = assignments(cmd);
     let mut here = base.to_owned();

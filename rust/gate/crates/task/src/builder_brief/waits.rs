@@ -1,6 +1,6 @@
-//! THE BRIEF'S REFUSALS FOR A TASK'S LINE (moved out of `builder_brief.rs` by 477 T155 under the file-scale bar): a ticked task
-//! ([`ticked`]), one with no line ([`unlined`]), where the builder reads a line its tree lacks ([`unpromoted`]) and the wait of one
-//! whose tree would start at `develop` lacking it ([`unpromoted_wait`]).
+// THE BRIEF'S REFUSALS FOR A TASK'S LINE (moved out of `builder_brief.rs` by 477 T155 under the file-scale bar): a ticked task
+// ([`ticked`]), one with no line ([`unlined`]), where the builder reads a line its tree lacks ([`unpromoted`]) and the wait of one
+// whose tree would start at `develop` lacking it ([`unpromoted_wait`]).
 
 use std::path::Path;
 
@@ -8,10 +8,10 @@ use l7r_shared::speckit::tasks;
 
 use super::{feature_dir, task_line, DEVELOP, STAGING};
 
-/// THE REFUSAL OF A TICKED TASK (470 T26): the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the
-/// lane repair's route and the filing of new work; none where every box is open. Why (as found; since 468 T172 such a tree is left held
-/// and named): `builder_tree`'s `landed` counted a tree held only by ticked tasks free at the next handout - the session briefed integrate repair r122's fix as 468 T49, ticked, and the pool
-/// handed its tree t269 to 473 T09 minutes later, which would have reset the builder's edits.
+// THE REFUSAL OF A TICKED TASK (470 T26): the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the
+// lane repair's route and the filing of new work; none where every box is open. Why (as found; since 468 T172 such a tree is left held
+// and named): `builder_tree`'s `landed` counted a tree held only by ticked tasks free at the next handout - the session briefed integrate repair r122's fix as 468 T49, ticked, and the pool
+// handed its tree t269 to 473 T09 minutes later, which would have reset the builder's edits.
 pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
     let done: Vec<&str> = lines
         .iter()
@@ -24,8 +24,8 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
     (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
 }
 
-/// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
-/// T144), else it is not filed at all.
+// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
+// T144), else it is not filed at all.
 pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
     let here = feature_dir(clone, key)
         .and_then(|d| tasks::all_text(&d).ok())
@@ -36,8 +36,8 @@ pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: b
     format!("builder-brief: refused - specs/{name}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
 }
 
-/// The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
-/// lacks yet (464 T144): where the builder, its tree at `develop`, reads it; none where `develop` holds them all.
+// The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
+// lacks yet (464 T144): where the builder, its tree at `develop`, reads it; none where `develop` holds them all.
 pub(super) fn unpromoted(
     clone: &Path,
     key: &str,
@@ -59,9 +59,9 @@ pub(super) fn unpromoted(
     )
 }
 
-/// The refusal of a brief whose tree would start at `develop` lacking a task's line (468 T186): the first task of `lines` (feature
-/// `key`; another feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where
-/// `develop` holds them all, or does not stand (the handout refuses that on its own).
+// The refusal of a brief whose tree would start at `develop` lacking a task's line (468 T186): the first task of `lines` (feature
+// `key`; another feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where
+// `develop` holds them all, or does not stand (the handout refuses that on its own).
 pub(super) fn unpromoted_wait(
     clone: &Path,
     key: &str,

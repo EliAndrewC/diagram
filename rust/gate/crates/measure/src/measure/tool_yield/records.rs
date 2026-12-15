@@ -1,8 +1,8 @@
-//! The records `make tool-yield` counts (feature 406 T04; feature 449 T120, from `tool_yield.py`): the guard log, every clone's usage
-//! and event logs, the review ledger, the round arbiter's rulings and the bypass log, each read as the Python read it - a line that is
-//! not JSON skipped, a file that cannot be read skipped where the Python skipped it, and a bypass record that is no object the
-//! Python's raise. The guard log and the clones are walked in the directory's own order, as `pathlib`'s and `glob`'s walks are: a time
-//! `utc` cannot read is 0, which restarts a tool's first use (`Tally::use_at`), so the order is the Python's.
+// The records `make tool-yield` counts (feature 406 T04; feature 449 T120, from `tool_yield.py`): the guard log, every clone's usage
+// and event logs, the review ledger, the round arbiter's rulings and the bypass log, each read as the Python read it - a line that is
+// not JSON skipped, a file that cannot be read skipped where the Python skipped it, and a bypass record that is no object the
+// Python's raise. The guard log and the clones are walked in the directory's own order, as `pathlib`'s and `glob`'s walks are: a time
+// `utc` cannot read is 0, which restarts a tool's first use (`Tally::use_at`), so the order is the Python's.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use super::{entry, guard_kind, Tools, DAY};
 
 type Row = Map<String, Value>;
 
-/// The guards' interventions and likely misfires by the event a firing logged.
+// The guards' interventions and likely misfires by the event a firing logged.
 const GUARD_HIT: [&str; 6] = [
     "blocked",
     "refused",
@@ -30,8 +30,8 @@ const GUARD_HIT: [&str; 6] = [
 ];
 const GUARD_MISS: [&str; 1] = ["escaped"];
 
-/// A pass with a finding: a verdict word, a bare "findings" (not "0 findings"), or a count above 0 of a finding kind (measured
-/// 2026-10-19 on the ledger: "findings" is the commonest verdict; "TRUTH 1", "1 FIX, 1 NOTE", "1 VOCABULARY" its counted forms).
+// A pass with a finding: a verdict word, a bare "findings" (not "0 findings"), or a count above 0 of a finding kind (measured
+// 2026-10-19 on the ledger: "findings" is the commonest verdict; "TRUTH 1", "1 FIX, 1 NOTE", "1 VOCABULARY" its counted forms).
 static FINDING: LazyLock<Regex> = LazyLock::new(|| {
     re(concat!(
         r"(?i)BLOCK|CHANGES|DRIFT|MISLABEL|NEEDS|TOUCHES|change-route|process-fault|FAIL|CONTRADICT|NOT-FOUND|DIFFERS",
@@ -41,7 +41,7 @@ static FINDING: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DATE: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}-\d\d-\d\d"));
 
-/// Seconds since the epoch of an ISO time (`...Z` or with an offset); 0 where it is unreadable (`utc`).
+// Seconds since the epoch of an ISO time (`...Z` or with an offset); 0 where it is unreadable (`utc`).
 #[must_use]
 pub fn utc(text: &str) -> f64 {
     ts(text).unwrap_or(0.0)
@@ -57,13 +57,13 @@ fn objects(text: &str) -> Vec<Row> {
         .collect()
 }
 
-/// A JSONL file's objects, none where it cannot be read (`jsonl`).
+// A JSONL file's objects, none where it cannot be read (`jsonl`).
 #[must_use]
 pub fn jsonl(path: &Path) -> Vec<Row> {
     std::fs::read(path).map_or_else(|_| Vec::new(), |b| objects(&String::from_utf8_lossy(&b)))
 }
 
-/// Every guard-log firing, in the directory's order (`guard_rows`).
+// Every guard-log firing, in the directory's order (`guard_rows`).
 #[must_use]
 pub fn guard_rows(guard_log: &Path) -> Vec<Row> {
     let mut out = Vec::new();
@@ -78,10 +78,10 @@ pub fn guard_rows(guard_log: &Path) -> Vec<Row> {
     out
 }
 
-/// The main checkout's git directory, where the event and usage logs live (`git_dirs`): the layout resolver's main checkout (463
-/// T056), whose `.git` every `.worktrees/<role>` names through its `.git` FILE. A directory is listed only where it owns its git
-/// directory, as the Python's `.git` directory test kept it: a worktree, whose git directory is the checkout's, never. The session
-/// clones under `<checkout>/.clones/`, read beside it until 476 T41, stand no more in the new shape (476 T79's reading).
+// The main checkout's git directory, where the event and usage logs live (`git_dirs`): the layout resolver's main checkout (463
+// T056), whose `.git` every `.worktrees/<role>` names through its `.git` FILE. A directory is listed only where it owns its git
+// directory, as the Python's `.git` directory test kept it: a worktree, whose git directory is the checkout's, never. The session
+// clones under `<checkout>/.clones/`, read beside it until 476 T41, stand no more in the new shape (476 T79's reading).
 #[must_use]
 pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
     let base = l7r_shared::layout::Layout::of(root)
@@ -89,18 +89,18 @@ pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
     own_git_dir(&base).into_iter().collect()
 }
 
-/// The git directory `dir` owns - the resolver's common directory where `dir` is its owner - else None: a worktree (its `.git` a
-/// file naming another's) and a directory in no repository of its own (one above it resolved) have none.
+// The git directory `dir` owns - the resolver's common directory where `dir` is its owner - else None: a worktree (its `.git` a
+// file naming another's) and a directory in no repository of its own (one above it resolved) have none.
 fn own_git_dir(dir: &Path) -> Option<PathBuf> {
     let owner = std::fs::canonicalize(dir).ok()?;
     l7r_shared::layout::common_dir(dir).filter(|c| c.parent() == Some(owner.as_path()))
 }
 
-/// (date, check, verdict, class and missed cells, acted on) of the ledger's measured table.
-///
-/// # Errors
-///
-/// The ledger is not UTF-8 or cannot be read.
+// (date, check, verdict, class and missed cells, acted on) of the ledger's measured table.
+//
+// # Errors
+//
+// The ledger is not UTF-8 or cannot be read.
 pub fn ledger_rows(root: &Path) -> Result<Vec<[String; 5]>, Raised> {
     // the folder's month files joined, each read as the one file was (484 T04)
     let mut text = String::new();
@@ -143,7 +143,7 @@ pub fn tally_guards(t: &mut Tools, rows: &[Row]) {
     }
 }
 
-/// `str(value or default)`.
+// `str(value or default)`.
 fn py_or(value: Option<&Value>, default: &str) -> String {
     value
         .filter(|v| truthy(v))
@@ -154,7 +154,7 @@ fn is(row: &Row, key: &str, text: &str) -> bool {
     row.get(key).and_then(Value::as_str) == Some(text)
 }
 
-/// The usage log's runs; returns when it began (the target counts before it come from the event logs).
+// The usage log's runs; returns when it began (the target counts before it come from the event logs).
 pub fn tally_usage(t: &mut Tools, rows: &[Row]) -> f64 {
     let mut began = 0.0f64;
     for row in rows {
@@ -174,7 +174,7 @@ pub fn tally_usage(t: &mut Tools, rows: &[Row]) -> f64 {
     began
 }
 
-/// Targets: runs before the usage log began, and every session run's outcome; reviews: dispatches.
+// Targets: runs before the usage log began, and every session run's outcome; reviews: dispatches.
 pub fn tally_events(t: &mut Tools, rows: &[Row], usage_began: f64) {
     // `pre` is a dict: a repeated id keeps its first place and takes the later value
     let mut pre: Vec<(String, (String, f64))> = Vec::new();
@@ -232,7 +232,7 @@ pub fn tally_events(t: &mut Tools, rows: &[Row], usage_began: f64) {
     }
 }
 
-/// Reviews' findings and misfires; returns the checks the ledger holds rows for.
+// Reviews' findings and misfires; returns the checks the ledger holds rows for.
 pub fn tally_ledger(t: &mut Tools, rows: &[[String; 5]]) -> BTreeSet<String> {
     let mut held = BTreeSet::new();
     for [date, check, verdict, missed, acted] in rows {
@@ -258,8 +258,8 @@ pub fn tally_ledger(t: &mut Tools, rows: &[[String; 5]]) -> BTreeSet<String> {
     held
 }
 
-/// The round arbiter's outcomes, from every feature's `arbiter.jsonl` (it keeps no ledger rows): a ruling that changed the route,
-/// found a process fault or named a tooling fix is its intervention. Returns whether any ruling was read.
+// The round arbiter's outcomes, from every feature's `arbiter.jsonl` (it keeps no ledger rows): a ruling that changed the route,
+// found a process fault or named a tooling fix is its intervention. Returns whether any ruling was read.
 pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
     let tool = entry(t, "review", "round-arbiter");
     let mut read = false;
@@ -284,11 +284,11 @@ pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
     read
 }
 
-/// A target's rule escaped through its bypass route (the bypass log), counted only from when its use record begins.
-///
-/// # Errors
-///
-/// A bypass record that is no object: the Python's `AttributeError`.
+// A target's rule escaped through its bypass route (the bypass log), counted only from when its use record begins.
+//
+// # Errors
+//
+// A bypass record that is no object: the Python's `AttributeError`.
 pub fn tally_bypass(t: &mut Tools, root: &Path) -> Result<(), Raised> {
     for e in std::fs::read_dir(l7r_shared::records::log_dir(
         root,

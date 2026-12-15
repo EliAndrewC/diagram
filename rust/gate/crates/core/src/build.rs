@@ -1,11 +1,11 @@
-//! THE BUILD AN ANSWER WAS JUDGED BY (feature 451 T197, gap audit item 9). WHY: `scripts/gates/l7r-gate.sh` builds the gate from the
-//! clone's working tree, other builders' uncommitted code with it, and a triage, `record-checked` or `apply-edits` answer landed in the
-//! common git directory saying nothing of the code that judged it (T184's first two triage runs ran T185 and T186's code before it
-//! landed); a landing alone isolates its own code but trusted those answers. So the launcher writes, beside each binary it builds, the
-//! build's id - `{"commit": <HEAD>, "dirty": {<path>: <blob id, or "deleted">}}`, the uncommitted files the binary is built from - and
-//! hands it to the binary in `L7R_GATE_BUILD`; each answer records it, and a landing alone (`L7R_LAND_ALONE`) re-owes an answer whose
-//! build held an uncommitted file that differs from the landing's own (`mixed`): from the file as any commit of the landing holds
-//! it ([`Own`], T225).
+// THE BUILD AN ANSWER WAS JUDGED BY (feature 451 T197, gap audit item 9). WHY: `scripts/gates/l7r-gate.sh` builds the gate from the
+// clone's working tree, other builders' uncommitted code with it, and a triage, `record-checked` or `apply-edits` answer landed in the
+// common git directory saying nothing of the code that judged it (T184's first two triage runs ran T185 and T186's code before it
+// landed); a landing alone isolates its own code but trusted those answers. So the launcher writes, beside each binary it builds, the
+// build's id - `{"commit": <HEAD>, "dirty": {<path>: <blob id, or "deleted">}}`, the uncommitted files the binary is built from - and
+// hands it to the binary in `L7R_GATE_BUILD`; each answer records it, and a landing alone (`L7R_LAND_ALONE`) re-owes an answer whose
+// build held an uncommitted file that differs from the landing's own (`mixed`): from the file as any commit of the landing holds
+// it ([`Own`], T225).
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
@@ -14,17 +14,17 @@ use serde_json::{Map, Value};
 
 use crate::record::repo::git;
 
-/// The variable the launcher hands the build's id in.
+// The variable the launcher hands the build's id in.
 pub const ENV: &str = "L7R_GATE_BUILD";
-/// Set in the lane's tree's own `make land` (the lane's runner, `lane/src/runner/run.rs`; named for `land-alone.sh`'s inner landing,
-/// which set it until 461 T30 retired that script).
+// Set in the lane's tree's own `make land` (the lane's runner, `lane/src/runner/run.rs`; named for `land-alone.sh`'s inner landing,
+// which set it until 461 T30 retired that script).
 pub const LANDING: &str = "L7R_LAND_ALONE";
-/// A dirty path's recorded blob where the file was deleted.
+// A dirty path's recorded blob where the file was deleted.
 pub const DELETED: &str = "deleted";
-/// The variable the launcher hands the tree it built the binary from in (`scripts/gates/l7r-gate.sh`).
+// The variable the launcher hands the tree it built the binary from in (`scripts/gates/l7r-gate.sh`).
 pub const TREE: &str = "L7R_GATE_TREE";
 
-/// A test's environment: the build's id, a landing alone's flag, the launcher's tree.
+// A test's environment: the build's id, a landing alone's flag, the launcher's tree.
 #[cfg(any(test, feature = "testkit"))]
 type Given = (Option<String>, bool, Option<String>);
 
@@ -33,8 +33,8 @@ thread_local! {
     static GIVEN: std::cell::RefCell<Option<Given>> = const { std::cell::RefCell::new(None) };
 }
 
-/// The id of the build running now, `None` where the launcher handed none (a binary built before T197, or a test's); its
-/// uncommitted files as the launcher's tree holds them now ([`refreshed`]) where the launcher named its tree.
+// The id of the build running now, `None` where the launcher handed none (a binary built before T197, or a test's); its
+// uncommitted files as the launcher's tree holds them now ([`refreshed`]) where the launcher named its tree.
 #[must_use]
 pub fn current() -> Option<Value> {
     let build = parse(env(ENV).as_deref())?;
@@ -44,12 +44,12 @@ pub fn current() -> Option<Value> {
     })
 }
 
-/// A STAMP IS TAKEN AT THE BUILD AND READ AT EVERY RUN (feature 451 T225, the round arbiter's
-/// `ask:stamp-reads-committed-code-as-mixed`). WHY: the launcher writes the stamp only when it builds, so a binary built while
-/// files were uncommitted kept calling them dirty after they were committed unchanged - no source moved, nothing rebuilt - and
-/// every answer it recorded carried 30 "dirty" files that were HEAD's own (measured 2026-11-24, 49 record answers of 17:22-17:26).
-/// So `build` is handed on without each dirty file whose stamped blob is the one `root`'s HEAD holds ([`DELETED`]: HEAD holds
-/// none): that file is committed code now. One `git ls-tree` a call, none for a clean stamp.
+// A STAMP IS TAKEN AT THE BUILD AND READ AT EVERY RUN (feature 451 T225, the round arbiter's
+// `ask:stamp-reads-committed-code-as-mixed`). WHY: the launcher writes the stamp only when it builds, so a binary built while
+// files were uncommitted kept calling them dirty after they were committed unchanged - no source moved, nothing rebuilt - and
+// every answer it recorded carried 30 "dirty" files that were HEAD's own (measured 2026-11-24, 49 record answers of 17:22-17:26).
+// So `build` is handed on without each dirty file whose stamped blob is the one `root`'s HEAD holds ([`DELETED`]: HEAD holds
+// none): that file is committed code now. One `git ls-tree` a call, none for a clean stamp.
 #[must_use]
 pub fn refreshed(mut build: Value, root: &Path) -> Value {
     let stamped = dirty(&build);
@@ -74,7 +74,7 @@ pub fn refreshed(mut build: Value, root: &Path) -> Value {
     build
 }
 
-/// Is this a landing alone's own run?
+// Is this a landing alone's own run?
 #[must_use]
 pub fn landing() -> bool {
     env(LANDING).is_some_and(|v| !v.is_empty())
@@ -95,13 +95,13 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }
 
-/// `f` run with the build's id `build` handed in and a landing alone's flag `landing`, on this thread only (a test's environment).
+// `f` run with the build's id `build` handed in and a landing alone's flag `landing`, on this thread only (a test's environment).
 #[cfg(any(test, feature = "testkit"))]
 pub fn with<R>(build: Option<&str>, landing: bool, f: impl FnOnce() -> R) -> R {
     given(build, landing, None, f)
 }
 
-/// [`with`], the launcher's tree `tree` handed in too.
+// [`with`], the launcher's tree `tree` handed in too.
 #[cfg(any(test, feature = "testkit"))]
 pub fn within<R>(build: &str, tree: &Path, f: impl FnOnce() -> R) -> R {
     given(
@@ -120,7 +120,7 @@ fn given<R>(build: Option<&str>, landing: bool, tree: Option<String>, f: impl Fn
     out
 }
 
-/// A build's id read from the launcher's text: an object holding a `commit`, else `None`.
+// A build's id read from the launcher's text: an object holding a `commit`, else `None`.
 #[must_use]
 pub fn parse(text: Option<&str>) -> Option<Value> {
     let v: Value = serde_json::from_str(text?).ok()?;
@@ -128,7 +128,7 @@ pub fn parse(text: Option<&str>) -> Option<Value> {
     Some(v)
 }
 
-/// The uncommitted files `build` was built from.
+// The uncommitted files `build` was built from.
 #[must_use]
 pub fn dirty(build: &Value) -> Map<String, Value> {
     build
@@ -138,16 +138,16 @@ pub fn dirty(build: &Value) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-/// THE CODE THAT CAN RUN IN AN ANSWER (feature 451 T224, the round arbiter's `ask:mixed-build-53-record-answers`). WHY: `l7r-gate` is
-/// one executable holding every crate, and [`mixed`] counted any uncommitted file it was built from - a landing was refused and 49
-/// record answers owed again when the dirty files were the claims crate's and a Markdown doc, code no `record` verb reaches. An
-/// answer is mixed only by a dirty file its own verbs can run: the crates a closure names, read with [`runs_in`].
-///
-/// A RECORD answer (`record-checked`, `apply-edits`, the modal triage; its bundle `check-bundle`'s or `modal-bundle`'s): the `owed`
-/// crate records and triages, the `bundle` crate builds the bundle, and their path dependencies (`cargo tree`, 2026-11-24:
-/// core, pool, registry, research, `rust/guard/shared`) are what they call; `rust/gate/src` dispatches `record` and the `record`
-/// crate each verb, and holds `apply_edits` and the entity table `rust/guard/shared` includes. The `record` crate's other
-/// dependencies (archive, downloads, pages, semantic, trials, uncited) serve other verbs and are left out.
+// THE CODE THAT CAN RUN IN AN ANSWER (feature 451 T224, the round arbiter's `ask:mixed-build-53-record-answers`). WHY: `l7r-gate` is
+// one executable holding every crate, and [`mixed`] counted any uncommitted file it was built from - a landing was refused and 49
+// record answers owed again when the dirty files were the claims crate's and a Markdown doc, code no `record` verb reaches. An
+// answer is mixed only by a dirty file its own verbs can run: the crates a closure names, read with [`runs_in`].
+//
+// A RECORD answer (`record-checked`, `apply-edits`, the modal triage; its bundle `check-bundle`'s or `modal-bundle`'s): the `owed`
+// crate records and triages, the `bundle` crate builds the bundle, and their path dependencies (`cargo tree`, 2026-11-24:
+// core, pool, registry, research, `rust/guard/shared`) are what they call; `rust/gate/src` dispatches `record` and the `record`
+// crate each verb, and holds `apply_edits` and the entity table `rust/guard/shared` includes. The `record` crate's other
+// dependencies (archive, downloads, pages, semantic, trials, uncited) serve other verbs and are left out.
 pub const RECORD: &[&str] = &[
     "rust/gate/crates/bundle",
     "rust/gate/crates/core",
@@ -159,13 +159,13 @@ pub const RECORD: &[&str] = &[
     "rust/gate/src",
     "rust/guard/shared",
 ];
-/// The crates [`RECORD`] is the path-dependency closure of; what it holds beside that closure is [`RECORD_BESIDE`].
+// The crates [`RECORD`] is the path-dependency closure of; what it holds beside that closure is [`RECORD_BESIDE`].
 pub const RECORD_ROOTS: &[&str] = &["rust/gate/crates/bundle", "rust/gate/crates/owed"];
-/// [`RECORD`]'s entries no `Cargo.toml` of its roots names: the two dispatchers.
+// [`RECORD`]'s entries no `Cargo.toml` of its roots names: the two dispatchers.
 pub const RECORD_BESIDE: &[&str] = &["rust/gate/crates/record", "rust/gate/src"];
 
-/// A CLAIMS answer (a triage clear; its bundle is the claims crate's own): the `claims` crate and its path dependencies, the
-/// dispatch in `rust/gate/src`, and the one file of the `record` crate that `rust/guard/shared` includes.
+// A CLAIMS answer (a triage clear; its bundle is the claims crate's own): the `claims` crate and its path dependencies, the
+// dispatch in `rust/gate/src`, and the one file of the `record` crate that `rust/guard/shared` includes.
 pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/claims",
     "rust/gate/crates/core",
@@ -180,26 +180,26 @@ pub const CLAIMS: &[&str] = &[
     "rust/gate/src",
     "rust/guard/shared",
 ];
-/// The crate [`CLAIMS`] is the path-dependency closure of.
+// The crate [`CLAIMS`] is the path-dependency closure of.
 pub const CLAIMS_ROOTS: &[&str] = &["rust/gate/crates/claims"];
-/// [`CLAIMS`]'s entries no `Cargo.toml` of its root names: the dispatcher, and the file included from outside the closure.
+// [`CLAIMS`]'s entries no `Cargo.toml` of its root names: the dispatcher, and the file included from outside the closure.
 pub const CLAIMS_BESIDE: &[&str] = &[
     "rust/gate/crates/record/src/record/html5_entities.tsv",
     "rust/gate/src",
 ];
 
-/// Can the uncommitted file `path` of a build change what the verbs of `closure` do? In order:
-/// - a directory's `CLAUDE.md`: no, a session's notes on the code, never compiled in (477 T110 split `rust/gate/CLAUDE.md` into one
-///   per crate; a builder editing its crate's beside the claims crate's code would otherwise mix every claims answer, the 49 of 53
-///   of `ask:mixed-build-53-record-answers` again);
-/// - a file of the closure: yes - a Markdown file too (the `plan` crate includes some by `include_str!`), and a `tests.rs` too,
-///   since whether a file is test-only is its `mod` line's `cfg`, not its name;
-/// - a Markdown file anywhere else (`docs/guards.md`): no, it cannot run, and [`closure::gaps`] fails on a file a crate of
-///   the closure includes from outside it;
-/// - a file of another crate of `rust/gate/crates` or of `rust/guard`: no, but for its `Cargo.toml` (a feature it turns on in a
-///   shared crate changes that crate for every verb);
-/// - anything else the launcher stamps (`rust/Cargo.toml`, `rust/Cargo.lock`, `.cargo/config.toml`, a file of `rust/gate` itself, a
-///   path this rule does not know): yes, the build is theirs too.
+// Can the uncommitted file `path` of a build change what the verbs of `closure` do? In order:
+// - a directory's `CLAUDE.md`: no, a session's notes on the code, never compiled in (477 T110 split `rust/gate/CLAUDE.md` into one
+//   per crate; a builder editing its crate's beside the claims crate's code would otherwise mix every claims answer, the 49 of 53
+//   of `ask:mixed-build-53-record-answers` again);
+// - a file of the closure: yes - a Markdown file too (the `plan` crate includes some by `include_str!`), and a `tests.rs` too,
+//   since whether a file is test-only is its `mod` line's `cfg`, not its name;
+// - a Markdown file anywhere else (`docs/guards.md`): no, it cannot run, and [`closure::gaps`] fails on a file a crate of
+//   the closure includes from outside it;
+// - a file of another crate of `rust/gate/crates` or of `rust/guard`: no, but for its `Cargo.toml` (a feature it turns on in a
+//   shared crate changes that crate for every verb);
+// - anything else the launcher stamps (`rust/Cargo.toml`, `rust/Cargo.lock`, `.cargo/config.toml`, a file of `rust/gate` itself, a
+//   path this rule does not know): yes, the build is theirs too.
 #[must_use]
 pub fn runs_in(path: &str, closure: &[&str]) -> bool {
     let under = |dir: &str| {
@@ -219,50 +219,50 @@ pub fn runs_in(path: &str, closure: &[&str]) -> bool {
     !anothers || path.ends_with("/Cargo.toml")
 }
 
-/// Has the file `path` the extension `ext`?
+// Has the file `path` the extension `ext`?
 fn is_a(path: &str, ext: &str) -> bool {
     std::path::Path::new(path)
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
-/// THE LANDING'S OWN COMMITTED CODE (feature 451 T225, the round arbiter's `ask:stamp-reads-committed-code-as-mixed`). WHY: the
-/// mixed rule compared a stamped blob with `HEAD:path` alone, so when a later commit of the same landing edited a file, every
-/// earlier answer of the day read as made by "other builders' uncommitted code" although the code that ran was a commit of this
-/// landing - each of 2026-11-24's three gate fixes re-owed the answers before it (241 claims; 53 record answers; 191 claims and 49
-/// record answers: 41 minutes of re-triage and re-checks, five landing refusals; for 49 of 49 record answers every stamped blob
-/// was the path's blob at a commit of the delta or its base). A stamped blob is the landing's own where it is the path's blob at
-/// HEAD, at a commit of the landing's delta, or at the delta's base; [`DELETED`] where one of those holds no such file. A blob none
-/// of them holds is still another builder's uncommitted work: it was changed before it was committed, or never was.
-///
-/// THE DELTA is `base..HEAD`, the base `git merge-base HEAD origin/main` - the base `make land` diffs from (`origin/main...HEAD`,
-/// `land.rs`), which the landing worktree, a worktree of the clone, resolves as the clone does; a merge of main moves the base and
-/// leaves the clone's own commits in the delta. With no base to be found (no `origin/main`, no shared history) the delta is empty.
-///
-/// SINCE THE BUILD (the same task, its own decision): the stamp names the commit its binary was built at, and a file committed
-/// unchanged after the build is a commit of `<that commit>..HEAD` wherever the landing's base stands. Without it the rule held
-/// for one landing only: measured 2026-11-24, 189 rows of `docs/generated/claims-index.json` carry a stamp of 1b064aa0de with seven dirty
-/// files, five of which T225's own commit edits - once that landing is pushed its commits are behind the next landing's base,
-/// and all 189 read mixed again at the next landing of any clone. A stamp whose commit git does not know adds nothing.
-///
-/// COST: a blob HEAD holds asks one `rev-parse` a path, as before; the first that HEAD does not hold asks `merge-base` and ONE
-/// `git log --raw` over the whole delta (36 commits on 2026-11-24), kept for every later path and answer, then one `rev-parse` of
-/// the base a path; one that all three miss asks one `git log --raw` a stamp commit (three distinct in the index that day).
+// THE LANDING'S OWN COMMITTED CODE (feature 451 T225, the round arbiter's `ask:stamp-reads-committed-code-as-mixed`). WHY: the
+// mixed rule compared a stamped blob with `HEAD:path` alone, so when a later commit of the same landing edited a file, every
+// earlier answer of the day read as made by "other builders' uncommitted code" although the code that ran was a commit of this
+// landing - each of 2026-11-24's three gate fixes re-owed the answers before it (241 claims; 53 record answers; 191 claims and 49
+// record answers: 41 minutes of re-triage and re-checks, five landing refusals; for 49 of 49 record answers every stamped blob
+// was the path's blob at a commit of the delta or its base). A stamped blob is the landing's own where it is the path's blob at
+// HEAD, at a commit of the landing's delta, or at the delta's base; [`DELETED`] where one of those holds no such file. A blob none
+// of them holds is still another builder's uncommitted work: it was changed before it was committed, or never was.
+//
+// THE DELTA is `base..HEAD`, the base `git merge-base HEAD origin/main` - the base `make land` diffs from (`origin/main...HEAD`,
+// `land.rs`), which the landing worktree, a worktree of the clone, resolves as the clone does; a merge of main moves the base and
+// leaves the clone's own commits in the delta. With no base to be found (no `origin/main`, no shared history) the delta is empty.
+//
+// SINCE THE BUILD (the same task, its own decision): the stamp names the commit its binary was built at, and a file committed
+// unchanged after the build is a commit of `<that commit>..HEAD` wherever the landing's base stands. Without it the rule held
+// for one landing only: measured 2026-11-24, 189 rows of `docs/generated/claims-index.json` carry a stamp of 1b064aa0de with seven dirty
+// files, five of which T225's own commit edits - once that landing is pushed its commits are behind the next landing's base,
+// and all 189 read mixed again at the next landing of any clone. A stamp whose commit git does not know adds nothing.
+//
+// COST: a blob HEAD holds asks one `rev-parse` a path, as before; the first that HEAD does not hold asks `merge-base` and ONE
+// `git log --raw` over the whole delta (36 commits on 2026-11-24), kept for every later path and answer, then one `rev-parse` of
+// the base a path; one that all three miss asks one `git log --raw` a stamp commit (three distinct in the index that day).
 pub struct Own<'a> {
     root: &'a Path,
     head: HashMap<String, String>,
     at_base: HashMap<String, String>,
-    /// The base, and each path's blobs at the commits of the delta that changed it; `None` until first asked.
+    // The base, and each path's blobs at the commits of the delta that changed it; `None` until first asked.
     delta: Option<(String, Blobs)>,
-    /// By a stamp's commit, each path's blobs at the commits made since it.
+    // By a stamp's commit, each path's blobs at the commits made since it.
     since: HashMap<String, Blobs>,
 }
 
-/// Each path's blobs at the commits of a range that changed it.
+// Each path's blobs at the commits of a range that changed it.
 type Blobs = HashMap<String, BTreeSet<String>>;
 
 impl<'a> Own<'a> {
-    /// The landing whose tree is `root`.
+    // The landing whose tree is `root`.
     #[must_use]
     pub fn at(root: &'a Path) -> Self {
         Self {
@@ -274,7 +274,7 @@ impl<'a> Own<'a> {
         }
     }
 
-    /// `path`'s blob at `rev`, [`DELETED`] where it holds none.
+    // `path`'s blob at `rev`, [`DELETED`] where it holds none.
     fn blob(root: &Path, rev: &str, path: &str) -> String {
         let b = git(
             root,
@@ -286,8 +286,8 @@ impl<'a> Own<'a> {
         }
     }
 
-    /// What each commit of `from..HEAD` left of each path it changed (a merge against each parent, `-m`, and no commit simplified
-    /// away, `--full-history`); nothing where git does not know `from`.
+    // What each commit of `from..HEAD` left of each path it changed (a merge against each parent, `-m`, and no commit simplified
+    // away, `--full-history`); nothing where git does not know `from`.
     fn changed(root: &Path, from: &str) -> Blobs {
         let log = git(
             root,
@@ -321,7 +321,7 @@ impl<'a> Own<'a> {
         blobs
     }
 
-    /// The base and the delta's blobs; an empty base, and nothing, where there is none.
+    // The base and the delta's blobs; an empty base, and nothing, where there is none.
     fn delta(root: &Path) -> (String, Blobs) {
         let base = git(root, &["merge-base", "HEAD", "origin/main"])
             .trim()
@@ -334,8 +334,8 @@ impl<'a> Own<'a> {
         (base, blobs)
     }
 
-    /// Is `blob` what a commit holds at `path`: HEAD, a commit of the landing's delta, the delta's base, or a commit made since
-    /// `built`, the commit of the build that stamped it?
+    // Is `blob` what a commit holds at `path`: HEAD, a commit of the landing's delta, the delta's base, or a commit made since
+    // `built`, the commit of the build that stamped it?
     pub fn holds(&mut self, built: &str, path: &str, blob: &str) -> bool {
         let root = self.root;
         let head = self
@@ -366,9 +366,9 @@ impl<'a> Own<'a> {
     }
 }
 
-/// The paths of `build`'s uncommitted files that [`runs_in`] `closure` and whose recorded blob `own` - asked with the build's
-/// commit, the path and the blob - says is not committed code of the landing ([`Own::holds`]): the other builders' code it judged
-/// with. Empty for a clean build, and for an answer recorded before T197 (no build), which stands as it always did.
+// The paths of `build`'s uncommitted files that [`runs_in`] `closure` and whose recorded blob `own` - asked with the build's
+// commit, the path and the blob - says is not committed code of the landing ([`Own::holds`]): the other builders' code it judged
+// with. Empty for a clean build, and for an answer recorded before T197 (no build), which stands as it always did.
 pub fn mixed(
     build: Option<&Value>,
     closure: &[&str],
@@ -390,13 +390,13 @@ pub fn mixed(
     out
 }
 
-/// A closure table held to the tree (feature 451 T224): what the `Cargo.toml` files and the `include_str!` lines say it must name.
+// A closure table held to the tree (feature 451 T224): what the `Cargo.toml` files and the `include_str!` lines say it must name.
 #[cfg(any(test, feature = "testkit"))]
 pub mod closure {
     use std::collections::BTreeSet;
     use std::path::Path;
 
-    /// `dir`/`rel` with its `..` steps taken, as a repository path.
+    // `dir`/`rel` with its `..` steps taken, as a repository path.
     fn join(dir: &str, rel: &str) -> String {
         let mut parts: Vec<&str> = dir.split('/').collect();
         for step in rel.split('/') {
@@ -409,8 +409,8 @@ pub mod closure {
         parts.join("/")
     }
 
-    /// The crates the manifest `text` of the crate at `dir` names by `path` in a dependency table the built binary links: every
-    /// table but `dev-dependencies`.
+    // The crates the manifest `text` of the crate at `dir` names by `path` in a dependency table the built binary links: every
+    // table but `dev-dependencies`.
     #[must_use]
     pub fn deps(dir: &str, text: &str) -> Vec<String> {
         let mut out = Vec::new();
@@ -431,7 +431,7 @@ pub mod closure {
         out
     }
 
-    /// The `.rs` files under `dir`, as repository paths.
+    // The `.rs` files under `dir`, as repository paths.
     fn sources(root: &Path, dir: &str, out: &mut Vec<String>) {
         let mut names: Vec<String> = std::fs::read_dir(root.join(dir))
             .into_iter()
@@ -450,7 +450,7 @@ pub mod closure {
         }
     }
 
-    /// The files the sources of the crate at `dir` include by `include_str!` or `include_bytes!`.
+    // The files the sources of the crate at `dir` include by `include_str!` or `include_bytes!`.
     fn included(root: &Path, dir: &str) -> Vec<String> {
         let mut files = Vec::new();
         sources(root, &format!("{dir}/src"), &mut files);
@@ -473,9 +473,9 @@ pub mod closure {
         out
     }
 
-    /// What is wrong with the closure `table` in the tree at `root`, one line each: a crate its `roots` reach by `path` that it
-    /// does not name, an entry that is neither reached nor listed `beside`, and a file its crates include that does not
-    /// [`super::runs_in`] it. Empty where the table follows the tree.
+    // What is wrong with the closure `table` in the tree at `root`, one line each: a crate its `roots` reach by `path` that it
+    // does not name, an entry that is neither reached nor listed `beside`, and a file its crates include that does not
+    // [`super::runs_in`] it. Empty where the table follows the tree.
     #[must_use]
     pub fn gaps(root: &Path, table: &[&str], roots: &[&str], beside: &[&str]) -> Vec<String> {
         let mut reached: BTreeSet<String> = BTreeSet::new();
@@ -515,7 +515,7 @@ pub mod closure {
     }
 }
 
-/// Is `build` the build running now, `now`: one commit, and the same uncommitted files at the same blobs.
+// Is `build` the build running now, `now`: one commit, and the same uncommitted files at the same blobs.
 #[must_use]
 pub fn same(build: Option<&Value>, now: Option<&Value>) -> bool {
     match (build, now) {
@@ -559,8 +559,8 @@ mod tests {
         assert!(!same(None, Some(&b)) && !same(Some(&b), None));
     }
 
-    /// The round arbiter's case (`ask:mixed-build-53-record-answers`): a record answer is not mixed by the claims crate's code or a
-    /// Markdown doc, and is by the bundle crate's.
+    // The round arbiter's case (`ask:mixed-build-53-record-answers`): a record answer is not mixed by the claims crate's code or a
+    // Markdown doc, and is by the bundle crate's.
     #[test]
     fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
         let claims = "rust/gate/crates/claims/src/claims/index.rs";
@@ -617,9 +617,9 @@ mod tests {
         );
     }
 
-    /// The round arbiter's case (`ask:stamp-reads-committed-code-as-mixed`): a stamped blob an earlier commit of the landing's
-    /// delta holds, and HEAD no longer, is the landing's own code; so is the base's, and a file deleted where a commit of the
-    /// landing held none. A blob no commit holds is another builder's, and with no base to find the delta from only HEAD's counts.
+    // The round arbiter's case (`ask:stamp-reads-committed-code-as-mixed`): a stamped blob an earlier commit of the landing's
+    // delta holds, and HEAD no longer, is the landing's own code; so is the base's, and a file deleted where a commit of the
+    // landing held none. A blob no commit holds is another builder's, and with no base to find the delta from only HEAD's counts.
     #[test]
     fn a_blob_an_earlier_commit_of_the_landing_holds_is_the_landing_s_own() {
         let dir = record("build-own");
@@ -695,8 +695,8 @@ mod tests {
         );
     }
 
-    /// A build's stamp is handed on without the files committed unchanged since it was built: the binary did not move, its stamp
-    /// did (the ruling's second clause).
+    // A build's stamp is handed on without the files committed unchanged since it was built: the binary did not move, its stamp
+    // did (the ruling's second clause).
     #[test]
     fn a_stamp_drops_the_dirty_files_head_now_holds() {
         let dir = record("build-refreshed");
@@ -717,7 +717,7 @@ mod tests {
         assert_eq!(refreshed(clean.clone(), root), clean);
     }
 
-    /// The tables follow the tree: every crate `owed`, `bundle` and `claims` reach by `path`, and every file those include.
+    // The tables follow the tree: every crate `owed`, `bundle` and `claims` reach by `path`, and every file those include.
     #[test]
     fn the_closure_tables_name_what_the_manifests_reach() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -731,7 +731,7 @@ mod tests {
         );
     }
 
-    /// A dependency added without the table following fails, as does an entry nothing reaches and an include from outside.
+    // A dependency added without the table following fails, as does an entry nothing reaches and an include from outside.
     #[test]
     fn a_dependency_added_without_the_table_following_is_a_gap() {
         let dir = crate::checks::scratch("build-closure");

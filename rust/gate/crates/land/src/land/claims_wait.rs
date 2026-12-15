@@ -1,7 +1,7 @@
-//! PROCESS: `CLAIMS_REFUSAL_ROUTED_EARLY`
-//!
-//! The claims round the landing waits for after its gate (405 T50, D23), what waiting cannot cure (feature 426 D1, feature 440 T01), and
-//! the gate's own lint, committed while it waited (the GM 2026-10-24), left with ruff (feature 449 T158; its step deleted by T247).
+// PROCESS: `CLAIMS_REFUSAL_ROUTED_EARLY`
+//
+// The claims round the landing waits for after its gate (405 T50, D23), what waiting cannot cure (feature 426 D1, feature 440 T01), and
+// the gate's own lint, committed while it waited (the GM 2026-10-24), left with ruff (feature 449 T158; its step deleted by T247).
 
 use std::path::Path;
 
@@ -10,15 +10,15 @@ use l7r_shared::speckit::splitlines;
 
 use super::{head, Land};
 
-/// How `claims_cure` opens each refusal that waiting cannot end - so the stop names it as such, not as the wait run out.
+// How `claims_cure` opens each refusal that waiting cannot end - so the stop names it as such, not as the wait run out.
 const CURE_OPENINGS: [&str; 3] = [
     "claims-gate.sh refuses on a finding no check in flight can cure",
     "claims-gate.sh: a claim is owed a check and none is in flight",
     "claims-gate.sh refuses on a claim whose unit was deleted unported",
 ];
 
-/// Where a claims refusal met in the preflight goes: `(false, its cure)` - a stop - when no wait can cure it ([`claims_cure`]), else
-/// `(true, what it said)`, deferred: the round beside the gate may still answer it (feature 440 T01).
+// Where a claims refusal met in the preflight goes: `(false, its cure)` - a stop - when no wait can cure it ([`claims_cure`]), else
+// `(true, what it said)`, deferred: the round beside the gate may still answer it (feature 440 T01).
 pub(super) fn claims_route(out: &str, said: &str, in_flight: &[String]) -> (bool, String) {
     let cure = claims_cure(out, in_flight);
     if cure.is_empty() {
@@ -28,10 +28,10 @@ pub(super) fn claims_route(out: &str, said: &str, in_flight: &[String]) -> (bool
     }
 }
 
-/// Why a claims refusal cannot end by waiting, with the cure - or "" when a check in flight may still answer it (feature 426 D1). An
-/// INTRODUCED finding is never cured by waiting: it needs an edit, or a round arbiter's accept, which the next `make land` reads. An OWED
-/// claim waits only while a claims check is in flight (`claims_flight.live`): with none, nothing is coming. Inferring "in flight" from
-/// "owed" waited the whole claims wait twice on feature 417 T50's landing.
+// Why a claims refusal cannot end by waiting, with the cure - or "" when a check in flight may still answer it (feature 426 D1). An
+// INTRODUCED finding is never cured by waiting: it needs an edit, or a round arbiter's accept, which the next `make land` reads. An OWED
+// claim waits only while a claims check is in flight (`claims_flight.live`): with none, nothing is coming. Inferring "in flight" from
+// "owed" waited the whole claims wait twice on feature 417 T50's landing.
 pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
     let lines: Vec<&str> = splitlines(out)
         .into_iter()
@@ -81,8 +81,8 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
     String::new()
 }
 
-/// The landing's stop on the claims round: "refused at once" for a refusal no wait can end ([`claims_cure`]), "did not finish" only for
-/// the wait run out - feature 427 T12's landing printed the second for the first, and read as a 20-minute wait.
+// The landing's stop on the claims round: "refused at once" for a refusal no wait can end ([`claims_cure`]), "did not finish" only for
+// the wait run out - feature 427 T12's landing printed the second for the first, and read as a 20-minute wait.
 pub(super) fn claims_stop_line(why: &str) -> String {
     if CURE_OPENINGS.iter().any(|o| why.starts_with(o)) {
         return format!(
@@ -98,13 +98,13 @@ pub(super) fn claims_stop_line(why: &str) -> String {
 }
 
 impl Land {
-    /// The claims checks in flight (`claims_flight.live`), in process (`ask:449-T83-scope`).
+    // The claims checks in flight (`claims_flight.live`), in process (`ask:449-T83-scope`).
     pub(super) fn in_flight(&self) -> Result<Vec<String>, String> {
         self.inproc.in_flight(&self.root)
     }
 
-    /// The claims gate passing and the tree clean - the claims round recorded and committed beside the gate - or the refusal that still
-    /// stands: at once when nothing waiting could cure it ([`claims_cure`], feature 426 D1), else past the wait's bound (405 T50, D23).
+    // The claims gate passing and the tree clean - the claims round recorded and committed beside the gate - or the refusal that still
+    // stands: at once when nothing waiting could cure it ([`claims_cure`], feature 426 D1), else past the wait's bound (405 T50, D23).
     pub(super) fn wait_for_claims(
         &self,
         tasks: &[String],

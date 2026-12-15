@@ -1,30 +1,30 @@
-//! PROCESS: `AGENT_MODEL_BY_WORK_KIND`
-//!
-//! `agent-model-hooks` (feature 252; ported from the shell of the same name, feature 449 T041): AN AD-HOC AGENT DISPATCH STATES ITS MODEL, OR IS
-//! REFUSED. A dispatch of a type with no file under `.claude/agents/` and no `model` runs on the session's model; feature 251's census found 72 such
-//! runs, 62 of them on Fable. Which model fits is a decision only the caller can make, so this is a refusal and not a default (the GM, 2026-09-19:
-//! *"have the hook reject it with a message saying that the caller has to specify a model and then reiterating the rules"*). A fork is recorded: the
-//! harness ignores a model on it. There is no escape: a compliant dispatch is always available.
-//!
-//! THE TWO COMPLIANT DISPATCHES (feature 451 T216, the GM 2026-11-24: *"that ruling from before is something that I still want with regards to
-//! enforcing that Sonnet should be used to read, fetch, translate, or extract. But then instead of Opus for anything that judges, I'd like it to be
-//! inheriting the parent session model for anything that judges."*): reading work NAMES `sonnet` (or `haiku`); judging or building work names NO
-//! model and carries a line of its prompt, `SESSION_MODEL: <what it judges or builds>`, so it inherits the session's model and follows the GM when
-//! they switch it. WHY a line of the prompt and not its first line or the description: both of those are read for the task a dispatch serves
-//! (`set_down_hooks/builders.rs`, `check_bundle_hooks/own.rs`). WHY the line is owed at all: an unmarked dispatch with no model is the omission
-//! the 2026-09-19 ruling refuses - reading work drifting onto the expensive model. WHY any other named model is refused (`opus`, `fable`, the
-//! session's own included): a name does not follow the next switch, which is what the GM asked for; the allowed names are a list, so a model alias
-//! the harness adds later is refused until someone decides its tier. WHY haiku is second to sonnet (measured, feature 251 R7): sonnet extracted a
-//! table exactly as an opus reader had, haiku misread its columns - the message keeps only the rule that follows from it, and names
-//! neither this file nor the rulings' dates (message-check, 451 T216: a reader of the refusal acts on none of them). A DEFINED type passes whatever it names where its file pins its tier, judged
-//! before the model is read; one whose file pins none (`builder`, [`session_type`]) runs on the session's model, and a model named on it is refused.
-//!
-//! THE LINE PASSES ONLY ON A TYPE MEASURED TO INHERIT (feature 451 T217): a built-in type's own definition can set a model, and the harness then
-//! runs that one whatever the prompt says - so a marked `Explore` was recorded `session-model` while it ran Opus under a Fable session. The types
-//! are a list of what was measured (`INHERITS`), not a deny list of what was found pinned: a built-in nobody probed (`web-fetch`,
-//! `claude-code-guide`, `statusline-setup`) and one the harness adds later are refused until someone measures them. Any refusal of an unlisted
-//! type prints its own message with the two routes that work for it - name `sonnet` to read, dispatch `general-purpose` to judge or build - and
-//! never the rule's "re-send the SAME dispatch" with the line, which would be refused a second time.
+// PROCESS: `AGENT_MODEL_BY_WORK_KIND`
+//
+// `agent-model-hooks` (feature 252; ported from the shell of the same name, feature 449 T041): AN AD-HOC AGENT DISPATCH STATES ITS MODEL, OR IS
+// REFUSED. A dispatch of a type with no file under `.claude/agents/` and no `model` runs on the session's model; feature 251's census found 72 such
+// runs, 62 of them on Fable. Which model fits is a decision only the caller can make, so this is a refusal and not a default (the GM, 2026-09-19:
+// *"have the hook reject it with a message saying that the caller has to specify a model and then reiterating the rules"*). A fork is recorded: the
+// harness ignores a model on it. There is no escape: a compliant dispatch is always available.
+//
+// THE TWO COMPLIANT DISPATCHES (feature 451 T216, the GM 2026-11-24: *"that ruling from before is something that I still want with regards to
+// enforcing that Sonnet should be used to read, fetch, translate, or extract. But then instead of Opus for anything that judges, I'd like it to be
+// inheriting the parent session model for anything that judges."*): reading work NAMES `sonnet` (or `haiku`); judging or building work names NO
+// model and carries a line of its prompt, `SESSION_MODEL: <what it judges or builds>`, so it inherits the session's model and follows the GM when
+// they switch it. WHY a line of the prompt and not its first line or the description: both of those are read for the task a dispatch serves
+// (`set_down_hooks/builders.rs`, `check_bundle_hooks/own.rs`). WHY the line is owed at all: an unmarked dispatch with no model is the omission
+// the 2026-09-19 ruling refuses - reading work drifting onto the expensive model. WHY any other named model is refused (`opus`, `fable`, the
+// session's own included): a name does not follow the next switch, which is what the GM asked for; the allowed names are a list, so a model alias
+// the harness adds later is refused until someone decides its tier. WHY haiku is second to sonnet (measured, feature 251 R7): sonnet extracted a
+// table exactly as an opus reader had, haiku misread its columns - the message keeps only the rule that follows from it, and names
+// neither this file nor the rulings' dates (message-check, 451 T216: a reader of the refusal acts on none of them). A DEFINED type passes whatever it names where its file pins its tier, judged
+// before the model is read; one whose file pins none (`builder`, [`session_type`]) runs on the session's model, and a model named on it is refused.
+//
+// THE LINE PASSES ONLY ON A TYPE MEASURED TO INHERIT (feature 451 T217): a built-in type's own definition can set a model, and the harness then
+// runs that one whatever the prompt says - so a marked `Explore` was recorded `session-model` while it ran Opus under a Fable session. The types
+// are a list of what was measured (`INHERITS`), not a deny list of what was found pinned: a built-in nobody probed (`web-fetch`,
+// `claude-code-guide`, `statusline-setup`) and one the harness adds later are refused until someone measures them. Any refusal of an unlisted
+// type prints its own message with the two routes that work for it - name `sonnet` to read, dispatch `general-purpose` to judge or build - and
+// never the rule's "re-send the SAME dispatch" with the line, which would be refused a second time.
 
 use std::path::{Path, PathBuf};
 
@@ -39,7 +39,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "agent-model-hooks",
     events: &["PreToolUse"],
@@ -47,26 +47,26 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The rule the refusal states, in one place (tests/hooks/test-agent-model-hooks.sh holds the root `CLAUDE.md` to its two clauses and its line).
+// The rule the refusal states, in one place (tests/hooks/test-agent-model-hooks.sh holds the root `CLAUDE.md` to its two clauses and its line).
 const RULE: &str = include_str!("agent_model_rule.txt");
 
-/// The models an ad-hoc dispatch may NAME: the reading tiers. Anything else named is refused (see the module's WHY).
+// The models an ad-hoc dispatch may NAME: the reading tiers. Anything else named is refused (see the module's WHY).
 pub(crate) const READING: [&str; 2] = ["sonnet", "haiku"];
 
-/// The ad-hoc types whose model-less dispatch runs on the SESSION's model - the only ones the `SESSION_MODEL:` line passes on. MEASURED 2026-11-24
-/// on a Fable 5.2 session (feature 451 T217's task line), each probe agent asked to state its own model: `general-purpose`, `Plan` and `claude`
-/// with no `model` ran Fable 5.2; `Explore` with no `model` ran Opus 5.5 (its built-in definition's) and with `model: sonnet` ran Sonnet 5.5, so
-/// it is not here. Matched exactly, as the harness names them. A type joins this list by the same probe, its date beside it.
+// The ad-hoc types whose model-less dispatch runs on the SESSION's model - the only ones the `SESSION_MODEL:` line passes on. MEASURED 2026-11-24
+// on a Fable 5.2 session (feature 451 T217's task line), each probe agent asked to state its own model: `general-purpose`, `Plan` and `claude`
+// with no `model` ran Fable 5.2; `Explore` with no `model` ran Opus 5.5 (its built-in definition's) and with `model: sonnet` ran Sonnet 5.5, so
+// it is not here. Matched exactly, as the harness names them. A type joins this list by the same probe, its date beside it.
 pub(crate) const INHERITS: [&str; 3] = ["general-purpose", "Plan", "claude"];
 
-/// Whether the agent file `file` pins no `model:` (or pins `model: inherit`), so its DEFINED type runs on the session's model: `builder`
-/// (470 T103, the checks crate's `SESSION_TIER`). PROBED 2026-12-04 on an Opus 5.5 session (repair r214, review f214): a model-less
-/// `builder` Agent dispatch ran `claude-opus-5-5`, and so did the lane's headless `claude -p --agent builder` (no `--model`, the user's
-/// default `opus[1m]`). That session's model was also the default, so it showed no switch; PROBED AGAIN 2026-12-04 on a SONNET session
-/// (470 T111, review f214's open half: `claude -p --model sonnet`, the user's default still opus): a model-less `builder` Agent dispatch
-/// ran `claude-sonnet-5-5` (its `resolvedModel`), and `claude -p --model sonnet --agent builder` ran it too (its only `modelUsage` row) -
-/// the file follows the session's switch, as `INHERITS`' types do. A model named on its dispatch would override the file and not follow
-/// the GM's switch, so [`judge`] refuses it.
+// Whether the agent file `file` pins no `model:` (or pins `model: inherit`), so its DEFINED type runs on the session's model: `builder`
+// (470 T103, the checks crate's `SESSION_TIER`). PROBED 2026-12-04 on an Opus 5.5 session (repair r214, review f214): a model-less
+// `builder` Agent dispatch ran `claude-opus-5-5`, and so did the lane's headless `claude -p --agent builder` (no `--model`, the user's
+// default `opus[1m]`). That session's model was also the default, so it showed no switch; PROBED AGAIN 2026-12-04 on a SONNET session
+// (470 T111, review f214's open half: `claude -p --model sonnet`, the user's default still opus): a model-less `builder` Agent dispatch
+// ran `claude-sonnet-5-5` (its `resolvedModel`), and `claude -p --model sonnet --agent builder` ran it too (its only `modelUsage` row) -
+// the file follows the session's switch, as `INHERITS`' types do. A model named on its dispatch would override the file and not follow
+// the GM's switch, so [`judge`] refuses it.
 pub(crate) fn session_type(file: &Path) -> bool {
     let text = std::fs::read_to_string(file).unwrap_or_default();
     let mut lines = text.lines();
@@ -79,28 +79,28 @@ pub(crate) fn session_type(file: &Path) -> bool {
         .any(|(k, v)| k.trim() == "model" && v.trim() != "inherit")
 }
 
-/// `INHERITS` as a refusal says it: `` `general-purpose`, `Plan` and `claude` ``.
+// `INHERITS` as a refusal says it: `` `general-purpose`, `Plan` and `claude` ``.
 pub(crate) fn inheriting() -> String {
     let [head @ .., last] = INHERITS;
     format!("`{}` and `{last}`", head.join("`, `"))
 }
 
-/// The marker's token (`workflow_hooks` reads the same token in a script's `agent()` call).
+// The marker's token (`workflow_hooks` reads the same token in a script's `agent()` call).
 const MARKER: &str = "SESSION_MODEL";
 
-/// The prompt's `SESSION_MODEL: <reason>` line: a line of its own, so a sentence that mentions the token is not the decision.
+// The prompt's `SESSION_MODEL: <reason>` line: a line of its own, so a sentence that mentions the token is not the decision.
 static MARKED: LazyLock<Regex> = LazyLock::new(|| {
     crate::shared::regex::build(r"(?m)^[ \t]*SESSION_MODEL:[ \t]*(.*)$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// Is `why` a reason - the escapes' floor cleared, and not the refusal's own `<what it judges or builds ...>` placeholder pasted back, which
-/// decides nothing and would put the template in the audit log?
+// Is `why` a reason - the escapes' floor cleared, and not the refusal's own `<what it judges or builds ...>` placeholder pasted back, which
+// decides nothing and would put the template in the audit log?
 pub(crate) fn decided(why: &str) -> bool {
     enough(why) && !why.starts_with('<')
 }
 
-/// The reason on the prompt's `SESSION_MODEL:` line where it clears the escapes' floor (two words, eight characters), else None.
+// The reason on the prompt's `SESSION_MODEL:` line where it clears the escapes' floor (two words, eight characters), else None.
 fn session_model(prompt: &str) -> Option<String> {
     MARKED
         .captures_iter(prompt)
@@ -109,9 +109,9 @@ fn session_model(prompt: &str) -> Option<String> {
         .find(|why| decided(why))
 }
 
-/// The tree whose `.claude/agents/` says what is pinned: the session's clone (the layout resolver's coordinator tree first, 463 T003),
-/// else the work tree `cwd` stands in, else `tree`'s scripts directory. The work tree is read from the files - the nearest `.git`, a
-/// directory or a worktree's `.git` file, as the resolver reads it - with no git started (463 T014: `git rev-parse` asked before).
+// The tree whose `.claude/agents/` says what is pinned: the session's clone (the layout resolver's coordinator tree first, 463 T003),
+// else the work tree `cwd` stands in, else `tree`'s scripts directory. The work tree is read from the files - the nearest `.git`, a
+// directory or a worktree's `.git` file, as the resolver reads it - with no git started (463 T014: `git rev-parse` asked before).
 fn root_of(event: &Event, session: &Session, tree: &Path) -> PathBuf {
     if let Some(clone) = session.clone_dir().filter(|c| c.is_dir()) {
         return clone.to_path_buf();
@@ -221,8 +221,8 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
     ))]
 }
 
-/// A dispatch of a defined type whose file pins no model ([`session_type`]): with none named it runs on the session's and passes, no
-/// `SESSION_MODEL:` line owed (its file decided); a model named is refused.
+// A dispatch of a defined type whose file pins no model ([`session_type`]): with none named it runs on the session's and passes, no
+// `SESSION_MODEL:` line owed (its file decided); a model named is refused.
 fn session_typed(event: &Event, session: &Session, kind: &str, model: &str) -> Vec<Answer> {
     let (verdict, detail, rule) = if model.is_empty() {
         (

@@ -1,12 +1,12 @@
-//! Python's `random.seed(312)` and `random.sample` (`make uncited DO=verify` with `--sample`, feature 312's calibration of the import
-//! check): the Mersenne Twister `CPython` seeds an `int` with (`init_by_array` of its 32-bit words), its `getrandbits`, `_randbelow` and
-//! `sample` as Python 3.14 writes them, so a sample draws the same pages the Python drew (feature 449 T147; its tests hold the draws
-//! Python 3.14.4 gave, observed 2026-11-16, method: `random.seed(312)` then each call, in the interpreter).
+// Python's `random.seed(312)` and `random.sample` (`make uncited DO=verify` with `--sample`, feature 312's calibration of the import
+// check): the Mersenne Twister `CPython` seeds an `int` with (`init_by_array` of its 32-bit words), its `getrandbits`, `_randbelow` and
+// `sample` as Python 3.14 writes them, so a sample draws the same pages the Python drew (feature 449 T147; its tests hold the draws
+// Python 3.14.4 gave, observed 2026-11-16, method: `random.seed(312)` then each call, in the interpreter).
 
 const N: usize = 624;
 const M: usize = 397;
 
-/// The generator.
+// The generator.
 pub struct Twister {
     mt: [u32; N],
     i: usize,
@@ -25,7 +25,7 @@ impl Twister {
         Self { mt, i: N }
     }
 
-    /// `random.seed(n)` for a non-negative `n` below 2^32: `init_by_array([n])`.
+    // `random.seed(n)` for a non-negative `n` below 2^32: `init_by_array([n])`.
     #[must_use]
     pub fn seeded(n: u32) -> Self {
         let key = [n];
@@ -69,7 +69,7 @@ impl Twister {
         self.i = 0;
     }
 
-    /// `genrand_uint32`.
+    // `genrand_uint32`.
     pub fn next_u32(&mut self) -> u32 {
         if self.i >= N {
             self.twist();
@@ -82,12 +82,12 @@ impl Twister {
         y ^ (y >> 18)
     }
 
-    /// `getrandbits(k)` for `k` from 1 to 32.
+    // `getrandbits(k)` for `k` from 1 to 32.
     pub fn bits(&mut self, k: u32) -> u32 {
         self.next_u32() >> (32 - k)
     }
 
-    /// `_randbelow(n)` for `n` from 1 to 2^32 - 1.
+    // `_randbelow(n)` for `n` from 1 to 2^32 - 1.
     pub fn below(&mut self, n: u32) -> u32 {
         let k = 32 - n.leading_zeros();
         loop {
@@ -99,10 +99,10 @@ impl Twister {
     }
 }
 
-/// `random.sample(population, k)`, or its `ValueError` where `k` is negative or past the population.
-///
-/// # Errors
-/// `k` out of range.
+// `random.sample(population, k)`, or its `ValueError` where `k` is negative or past the population.
+//
+// # Errors
+// `k` out of range.
 pub fn sample<T: Clone>(t: &mut Twister, population: &[T], k: i64) -> crate::Result<Vec<T>> {
     let n = population.len();
     let k = usize::try_from(k).ok().filter(|k| *k <= n).ok_or_else(|| {
@@ -210,6 +210,6 @@ mod tests {
         assert_eq!(last, LAST_OF_1300);
     }
 
-    /// `random.seed(312); [random.getrandbits(32) for _ in range(1300)][-1]` in Python 3.14.4.
+    // `random.seed(312); [random.getrandbits(32) for _ in range(1300)][-1]` in Python 3.14.4.
     const LAST_OF_1300: u32 = 1_173_113_530;
 }

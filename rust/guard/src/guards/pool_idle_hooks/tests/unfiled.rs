@@ -1,6 +1,6 @@
-//! 477 T133: while `make builder-tree` stands refused for the clone's own commits (`shared::clone_refused`) - every take refused
-//! before a tree is touched, against `staging` and `origin/main` as they are - a free tree and a READY pick hold no Stop, and the
-//! cause with its route is named once; a moved tip holds it again.
+// 477 T133: while `make builder-tree` stands refused for the clone's own commits (`shared::clone_refused`) - every take refused
+// before a tree is touched, against `staging` and `origin/main` as they are - a free tree and a READY pick hold no Stop, and the
+// cause with its route is named once; a moved tip holds it again.
 
 use std::path::Path;
 
@@ -14,7 +14,7 @@ use crate::shared::clone_refused::{record, STAGING};
 
 const SAID: &str = "builder-tree: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again\n";
 
-/// The clone's `staging` and `origin/main` at fixed tips, every take refused over them.
+// The clone's `staging` and `origin/main` at fixed tips, every take refused over them.
 fn refused(clone: &Path) {
     let common = clone.join(".git");
     put(
@@ -28,8 +28,8 @@ fn refused(clone: &Path) {
     record(&common, SAID).unwrap();
 }
 
-/// RED FIRST (477 T133): the old Stop read no take refusal but the base's, and held a stop over the pick (1 of 1), as it held the
-/// coordinator's over r336, 477 T131 and T132 in turn from 17:36Z on 2026-12-07.
+// RED FIRST (477 T133): the old Stop read no take refusal but the base's, and held a stop over the pick (1 of 1), as it held the
+// coordinator's over r336, 477 T131 and T132 in turn from 17:36Z on 2026-12-07.
 #[test]
 fn a_take_refused_for_the_clones_commits_holds_no_stop_and_a_moved_tip_holds_it_again() {
     let (_dir, clone) = world("clone-refused", "T3 fix crates=rust/guard files=-\n");

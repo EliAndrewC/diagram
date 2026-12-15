@@ -1,5 +1,5 @@
-//! The tier review's f226 of lane-169: a moved pair is merged with no side effect before the wait wakes over it - the files that
-//! stopped the handout still conflicting is a refusal that stands; a pair that merges, or conflicts only elsewhere, is served.
+// The tier review's f226 of lane-169: a moved pair is merged with no side effect before the wait wakes over it - the files that
+// stopped the handout still conflicting is a refusal that stands; a pair that merges, or conflicts only elsewhere, is served.
 
 use std::path::Path;
 use std::process::Command;
@@ -9,7 +9,7 @@ use l7r_shared::tempdir::TempDir;
 
 use super::{still_refused, stopped, NO_RULE};
 
-/// `git` in `repo`, its trimmed stdout; a failure panics.
+// `git` in `repo`, its trimmed stdout; a failure panics.
 pub(in crate::wake) fn git(repo: &Path, args: &[&str]) -> String {
     let out = Command::new("git")
         .arg("-C")
@@ -30,7 +30,7 @@ pub(in crate::wake) fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A commit on `parent` (none: a root) writing `files` (path, text), its sha.
+// A commit on `parent` (none: a root) writing `files` (path, text), its sha.
 pub(in crate::wake) fn commit(repo: &Path, parent: Option<&str>, files: &[(&str, &str)]) -> String {
     git(
         repo,
@@ -44,7 +44,7 @@ pub(in crate::wake) fn commit(repo: &Path, parent: Option<&str>, files: &[(&str,
     git(repo, &["rev-parse", "HEAD"])
 }
 
-/// A repository whose base holds `Makefile` and `notes`, its git directory the common directory the wait reads.
+// A repository whose base holds `Makefile` and `notes`, its git directory the common directory the wait reads.
 pub(in crate::wake) fn repo(t: &TempDir) -> (std::path::PathBuf, String) {
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
@@ -57,7 +57,7 @@ pub(in crate::wake) fn repo(t: &TempDir) -> (std::path::PathBuf, String) {
     (repo, base)
 }
 
-/// `repo`'s committer, for the trial merge's commit in its scratch tree (the clone has its own).
+// `repo`'s committer, for the trial merge's commit in its scratch tree (the clone has its own).
 fn identity(repo: &Path) {
     for (key, value) in [
         ("user.name", "t"),
@@ -89,8 +89,8 @@ fn the_files_a_refusal_stopped_in_are_read_from_what_it_said() {
     assert_eq!(stopped("the merge stops in x").len(), 1);
 }
 
-/// RED FIRST (f229): a refusal that names no file - the merge that did not start, its commit failing, the archive rule's bare
-/// reason - reads as no file, so the wait holds it against any conflict; a why holding ", " or " - " splits no entry of its own.
+// RED FIRST (f229): a refusal that names no file - the merge that did not start, its commit failing, the archive rule's bare
+// reason - reads as no file, so the wait holds it against any conflict; a why holding ", " or " - " splits no entry of its own.
 #[test]
 fn a_refusal_naming_no_file_reads_as_none_and_a_why_splits_nothing() {
     let line = |list: &str| {
@@ -113,8 +113,8 @@ fn a_refusal_naming_no_file_reads_as_none_and_a_why_splits_nothing() {
     assert_eq!(got, ["Makefile", "dev/a.md"]);
 }
 
-/// RED FIRST (f226): main moved by a landing while develop still lacks the merge - the Makefile still conflicts, so the refusal
-/// stands over the new pair; develop holding a merge of main, or a conflict only in a file that did not stop the door, is served.
+// RED FIRST (f226): main moved by a landing while develop still lacks the merge - the Makefile still conflicts, so the refusal
+// stands over the new pair; develop holding a merge of main, or a conflict only in a file that did not stop the door, is served.
 #[test]
 fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
     let t = TempDir::new("lane-wake-pair");
@@ -169,10 +169,10 @@ fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
     );
 }
 
-/// RED FIRST (the tier review's f228 of lane-169): a stop the door's rules govern (the prose rule's "a line that is not prose")
-/// can pass on the moved pair while git's plain merge still lists its file, so it wakes once the pair moves; only a stop no rule
-/// can flip (no rule for the file, added or deleted by one side) holds the pair, and the record over it keeps that reason, so the
-/// hold reads back on the next pair.
+// RED FIRST (the tier review's f228 of lane-169): a stop the door's rules govern (the prose rule's "a line that is not prose")
+// can pass on the moved pair while git's plain merge still lists its file, so it wakes once the pair moves; only a stop no rule
+// can flip (no rule for the file, added or deleted by one side) holds the pair, and the record over it keeps that reason, so the
+// hold reads back on the next pair.
 #[test]
 fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
     let t = TempDir::new("lane-wake-pair-rule");
@@ -205,11 +205,11 @@ fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
     assert!(still_refused(&common, &one_side, &develop, &main).is_some());
 }
 
-/// RED FIRST (468 T258): at ~04:05Z 2026-12-06 the wait said the refusal over develop b7bfcc7144 stood no more once develop moved to
-/// 753d4b587f, the door having stopped in `rust/gate/crates/task/src/builder_queue/tests.rs` by the prose rule (`assert!(`) - a stop a
-/// rule governs, so the moved pair woke at once - and the next handout was refused on the same file. The moved pair is merged by the
-/// door's own rules first (a trial merge in a scratch tree, as the handout's): a stop the rules still meet holds it, recorded with
-/// its reason; a conflict the rules resolve, or main held by develop, is served.
+// RED FIRST (468 T258): at ~04:05Z 2026-12-06 the wait said the refusal over develop b7bfcc7144 stood no more once develop moved to
+// 753d4b587f, the door having stopped in `rust/gate/crates/task/src/builder_queue/tests.rs` by the prose rule (`assert!(`) - a stop a
+// rule governs, so the moved pair woke at once - and the next handout was refused on the same file. The moved pair is merged by the
+// door's own rules first (a trial merge in a scratch tree, as the handout's): a stop the rules still meet holds it, recorded with
+// its reason; a conflict the rules resolve, or main held by develop, is served.
 #[test]
 fn a_moved_pair_wakes_only_once_the_doors_own_rules_merge_it() {
     let t = TempDir::new("lane-wake-pair-trial");
@@ -243,9 +243,9 @@ fn a_moved_pair_wakes_only_once_the_doors_own_rules_merge_it() {
     assert!(!git(&repo, &["worktree", "list"]).contains("l7r-lane-wait-trial"));
 }
 
-/// RED FIRST (468 T260): a `make lane-wait` killed during its ~6 s trial merge left `<common>/l7r-lane-wait-trial-<pid>` (about
-/// 300 MB) and its worktree registration behind (2902fcb373's builder). The next wait's start removes the tree of a pid no longer
-/// running and prunes its registration, saying so on stderr; a live pid's tree (its own, or another wait's trial) is kept.
+// RED FIRST (468 T260): a `make lane-wait` killed during its ~6 s trial merge left `<common>/l7r-lane-wait-trial-<pid>` (about
+// 300 MB) and its worktree registration behind (2902fcb373's builder). The next wait's start removes the tree of a pid no longer
+// running and prunes its registration, saying so on stderr; a live pid's tree (its own, or another wait's trial) is kept.
 #[test]
 fn a_dead_waits_trial_tree_is_removed_at_the_next_waits_start() {
     let t = TempDir::new("lane-wake-pair-sweep");
@@ -301,7 +301,7 @@ fn a_dead_waits_trial_tree_is_removed_at_the_next_waits_start() {
     );
 }
 
-/// A dead wait's trial tree the sweep cannot remove (a directory in it it may not write) is said with the hand step, and kept.
+// A dead wait's trial tree the sweep cannot remove (a directory in it it may not write) is said with the hand step, and kept.
 #[test]
 fn a_trial_tree_that_cannot_be_removed_is_said() {
     use std::os::unix::fs::PermissionsExt as _;

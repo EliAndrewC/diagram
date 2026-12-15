@@ -1,25 +1,25 @@
-//! THE CORRECTNESS TIER'S RUNNER (feature 461 T135, plan D20): a SECOND instance of the lane's runner, `l7r-gate lane --work --tier
-//! check <common>`, one a clone, held by `flock` on its own lock `l7r-lane/check.lock` (the lock the truth of whether it lives, the
-//! pid written there named only while that process holds it: [`super::holder_at`], T62's rule), started and stopped beside the
-//! lane's by `make lane-start` and `make lane-stop` (`lane.rs`), and from the `staged` base by every hand-in ([`super::on_hand_in`]).
-//! Its spawn is the lane's (`setsid`, `/dev/null` streams, none of the caller's descriptors or make variables) through the same
-//! program ([`super::runner_exe`]), built where stale under the lane's tree's lock by this start itself - or, where another holds that
-//! tree, spawned told to build nothing, as the lane's start does (461 T115, T192; [`start`]).
-//!
-//! A START WITH NO TIERS' BRANCHES (`staging`, `develop`: `make tiers-init`) starts nothing and says so, exit 0 - the lane's start
-//! beside it stands. THE HOLD (`make lane-hold`) does not hold it: a hold is for a landing by hand, which writes main and the lane's
-//! tree, and this tier writes neither - it takes main into `staging` in its own tree and moves `develop`.
-//!
-//! ITS LOOP ([`work`]), each [`super::POLL_S`]: a stop request naming this runner ends it (`check-stop-request`, read between
-//! snapshots, so a snapshot in flight finishes first); one step ([`crate::snapshot::step`]); and [`super::LANE_IDLE_S`] with no
-//! snapshot run and no repair builder of its own running ends it (`idle`; 468 T99: [`crate::dispatch::builder::tier::running`]).
-//! Every line it writes carries `"tier": "check"` - its `start` and `stop` lines too, which the lane's wake therefore never reads
-//! as the lane runner's ([`crate::wake`]).
-//!
-//! `NOW=1` ends its process group at once (TERM, then KILL past the wait), and the STOPPER writes its `stop` line.
-//!
-//! A KILLED RUNNER (no lock, no `stop` line - memguard's, 2026-12-02) is restarted by the lane's runner before each of its steps,
-//! once memory is under the handout's line, with a `restart` line saying so ([`revive`], 470 T39).
+// THE CORRECTNESS TIER'S RUNNER (feature 461 T135, plan D20): a SECOND instance of the lane's runner, `l7r-gate lane --work --tier
+// check <common>`, one a clone, held by `flock` on its own lock `l7r-lane/check.lock` (the lock the truth of whether it lives, the
+// pid written there named only while that process holds it: [`super::holder_at`], T62's rule), started and stopped beside the
+// lane's by `make lane-start` and `make lane-stop` (`lane.rs`), and from the `staged` base by every hand-in ([`super::on_hand_in`]).
+// Its spawn is the lane's (`setsid`, `/dev/null` streams, none of the caller's descriptors or make variables) through the same
+// program ([`super::runner_exe`]), built where stale under the lane's tree's lock by this start itself - or, where another holds that
+// tree, spawned told to build nothing, as the lane's start does (461 T115, T192; [`start`]).
+//
+// A START WITH NO TIERS' BRANCHES (`staging`, `develop`: `make tiers-init`) starts nothing and says so, exit 0 - the lane's start
+// beside it stands. THE HOLD (`make lane-hold`) does not hold it: a hold is for a landing by hand, which writes main and the lane's
+// tree, and this tier writes neither - it takes main into `staging` in its own tree and moves `develop`.
+//
+// ITS LOOP ([`work`]), each [`super::POLL_S`]: a stop request naming this runner ends it (`check-stop-request`, read between
+// snapshots, so a snapshot in flight finishes first); one step ([`crate::snapshot::step`]); and [`super::LANE_IDLE_S`] with no
+// snapshot run and no repair builder of its own running ends it (`idle`; 468 T99: [`crate::dispatch::builder::tier::running`]).
+// Every line it writes carries `"tier": "check"` - its `start` and `stop` lines too, which the lane's wake therefore never reads
+// as the lane runner's ([`crate::wake`]).
+//
+// `NOW=1` ends its process group at once (TERM, then KILL past the wait), and the STOPPER writes its `stop` line.
+//
+// A KILLED RUNNER (no lock, no `stop` line - memguard's, 2026-12-02) is restarted by the lane's runner before each of its steps,
+// once memory is under the handout's line, with a `restart` line saying so ([`revive`], 470 T39).
 
 use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
@@ -33,30 +33,30 @@ use serde_json::{json, Value};
 use crate::log;
 use crate::snapshot::{self, Seen, TIER};
 
-/// The tier's runner's lock, in the lane's directory.
+// The tier's runner's lock, in the lane's directory.
 pub const LOCK: &str = "check.lock";
-/// The stop request `make lane-stop` leaves for the tier's runner, in the lane's directory.
+// The stop request `make lane-stop` leaves for the tier's runner, in the lane's directory.
 pub const STOP: &str = "check-stop-request";
 
-/// The tier's lock under the git common directory `common`.
+// The tier's lock under the git common directory `common`.
 #[must_use]
 pub fn lock_path(common: &Path) -> PathBuf {
     common.join(log::DIR).join(LOCK)
 }
 
-/// The tier's stop request under `common`.
+// The tier's stop request under `common`.
 #[must_use]
 pub fn stop_path(common: &Path) -> PathBuf {
     common.join(log::DIR).join(STOP)
 }
 
-/// The tier's live runner's pid.
+// The tier's live runner's pid.
 #[must_use]
 pub fn holder(common: &Path) -> Option<u32> {
     super::holder_at(&lock_path(common))
 }
 
-/// The tier's runner's command line: the lane's with `--tier check` after `--work`.
+// The tier's runner's command line: the lane's with `--tier check` after `--work`.
 #[must_use]
 pub fn argv(exe: &Path, common: &Path) -> Vec<String> {
     vec![
@@ -69,21 +69,21 @@ pub fn argv(exe: &Path, common: &Path) -> Vec<String> {
     ]
 }
 
-/// Both tiers' branches stand in the clone of `common` (a git that could not answer read as not).
+// Both tiers' branches stand in the clone of `common` (a git that could not answer read as not).
 #[must_use]
 pub fn ready(common: &Path) -> bool {
     matches!(stand(common, 0.0, &|r| verify(common, r)), Ok(true))
 }
 
-/// Whether both tiers' branches stand, each asked by `ask` until it answers, for up to `wait_s`; the last failure where one never
-/// did. Why (462 T635): a git that could not run or answer was read as a branch missing, so a start under load said "no staging
-/// and develop branches", exit 0, and started nothing - the start test's one red (`holder()` None, 2026-12-01), reproduced 50 of
-/// 50 by a git failing its first `rev-parse` (exit 128); a spawn failing under load is measured in this crate (EFAULT, 1 crate
-/// run of 16, 2026-12-01). Only git's own "not a commit" (exit 1) is the branch missing.
-///
-/// # Errors
-///
-/// A branch git never answered for within `wait_s`: what it last said.
+// Whether both tiers' branches stand, each asked by `ask` until it answers, for up to `wait_s`; the last failure where one never
+// did. Why (462 T635): a git that could not run or answer was read as a branch missing, so a start under load said "no staging
+// and develop branches", exit 0, and started nothing - the start test's one red (`holder()` None, 2026-12-01), reproduced 50 of
+// 50 by a git failing its first `rev-parse` (exit 128); a spawn failing under load is measured in this crate (EFAULT, 1 crate
+// run of 16, 2026-12-01). Only git's own "not a commit" (exit 1) is the branch missing.
+//
+// # Errors
+//
+// A branch git never answered for within `wait_s`: what it last said.
 fn stand(
     common: &Path,
     wait_s: f64,
@@ -114,7 +114,7 @@ fn stand(
     Ok(true)
 }
 
-/// `git rev-parse -q --verify <r>` in `common`'s clone, read by [`verified`].
+// `git rev-parse -q --verify <r>` in `common`'s clone, read by [`verified`].
 fn verify(common: &Path, r: &str) -> Result<bool, String> {
     verified(l7r_gate_core::spawn::output(
         std::process::Command::new("git")
@@ -124,8 +124,8 @@ fn verify(common: &Path, r: &str) -> Result<bool, String> {
     ))
 }
 
-/// A `rev-parse -q --verify`'s answer: exit 0 the commit stands, exit 1 it does not; anything else - no git run, a signal, git's
-/// own error (128) - no answer.
+// A `rev-parse -q --verify`'s answer: exit 0 the commit stands, exit 1 it does not; anything else - no git run, a signal, git's
+// own error (128) - no answer.
 fn verified(out: std::io::Result<std::process::Output>) -> Result<bool, String> {
     let out = out.map_err(|e| e.to_string())?;
     match out.status.code() {
@@ -151,7 +151,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// A line of the tier's own on the lane's log: `tier` first.
+// A line of the tier's own on the lane's log: `tier` first.
 fn append(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     let mut v = json!({ "tier": TIER });
     for (k, x) in fields.as_object().into_iter().flatten() {
@@ -160,8 +160,8 @@ fn append(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v)
 }
 
-/// The tier's start (the module's doc): exit 0 started, running already, or with no branches to run on; 1 where the spawn failed or
-/// the runner took no lock within `wait_s`.
+// The tier's start (the module's doc): exit 0 started, running already, or with no branches to run on; 1 where the spawn failed or
+// the runner took no lock within `wait_s`.
 #[must_use]
 pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     if let Some(pid) = holder(common) {
@@ -236,8 +236,8 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     )
 }
 
-/// The tier's stop: asked to end after its snapshot in flight, waited for `wait_s`; `now`: its process group ended at once and its
-/// `stop` line written here. Exit 0; with no runner, says so.
+// The tier's stop: asked to end after its snapshot in flight, waited for `wait_s`; `now`: its process group ended at once and its
+// `stop` line written here. Exit 0; with no runner, says so.
 #[must_use]
 pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
     let lock = lock_path(common);
@@ -282,7 +282,7 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
     reply(out, String::new(), 0)
 }
 
-/// What the tier's loop reads and calls, handed in so a test drives it on a clock of its own.
+// What the tier's loop reads and calls, handed in so a test drives it on a clock of its own.
 pub struct Run<'a> {
     pub common: &'a Path,
     pub pid: u32,
@@ -290,10 +290,10 @@ pub struct Run<'a> {
     pub poll_s: f64,
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
-    /// One step: true when it ran a snapshot, or a repair builder the runner started still runs (468 T99).
+    // One step: true when it ran a snapshot, or a repair builder the runner started still runs (468 T99).
     pub step: &'a mut dyn FnMut() -> Result<bool, String>,
-    /// Asked before each step (461 T184, [`moved`]): the `stop` line's why where the lane tree's tool is no longer this runner's
-    /// build - the loop ends there, its step not run.
+    // Asked before each step (461 T184, [`moved`]): the `stop` line's why where the lane tree's tool is no longer this runner's
+    // build - the loop ends there, its step not run.
     pub moved: &'a mut dyn FnMut() -> Option<String>,
 }
 
@@ -303,11 +303,11 @@ fn requested(common: &Path) -> Option<String> {
         .map(|t| t.trim().to_owned())
 }
 
-/// The tier's loop, from its `start` line to its `stop` line: the why it stopped (`idle`, `make lane-stop`).
-///
-/// # Errors
-///
-/// A step that failed, or a line that could not be written; the `stop` line names it where it can be written.
+// The tier's loop, from its `start` line to its `stop` line: the why it stopped (`idle`, `make lane-stop`).
+//
+// # Errors
+//
+// A step that failed, or a line that could not be written; the `stop` line names it where it can be written.
 pub fn work(run: &mut Run) -> Result<String, String> {
     let (common, pid) = (run.common, run.pid);
     let end = |why: &str| append(common, "stop", &json!({"pid": pid, "why": why}));
@@ -346,12 +346,12 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     }
 }
 
-/// The tier's knobs read from the clone's switch record (`l7r_shared::tiers`, plan D19) before each step, so a `make tiers SET=`
-/// reaches a running tier: `check-tier-wait-s` and `check-tier-checks`.
-///
-/// # Errors
-///
-/// A record or value the knob refuses, as its reader says it.
+// The tier's knobs read from the clone's switch record (`l7r_shared::tiers`, plan D19) before each step, so a `make tiers SET=`
+// reaches a running tier: `check-tier-wait-s` and `check-tier-checks`.
+//
+// # Errors
+//
+// A record or value the knob refuses, as its reader says it.
 pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
     use l7r_shared::tiers::{seconds, targets, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S};
     #[expect(
@@ -362,8 +362,8 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
     Ok((wait, targets(common, CHECK_TIER_CHECKS)?))
 }
 
-/// `l7r-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock or leaves at once (another won the
-/// race), writes its pid there and runs [`work`] with the production step.
+// `l7r-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock or leaves at once (another won the
+// race), writes its pid there and runs [`work`] with the production step.
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // the tools' mark (464 T62, `super::TOOLS`) reaches no check this runner runs: they judge staging by its tree's own build
@@ -376,9 +376,9 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     work_cli_with(common, env, moved::exec_live)
 }
 
-/// The repair builders this runner started, after a step (468 T98, T99): one that ended with nothing handed in has its owed line
-/// written again, a wake; one lingering past its grace after its hand-in ended (477 T09); whether one still runs, which is work -
-/// the runner stays to wake for it, or to end it, never idling out under it.
+// The repair builders this runner started, after a step (468 T98, T99): one that ended with nothing handed in has its owed line
+// written again, a wake; one lingering past its grace after its hand-in ended (477 T09); whether one still runs, which is work -
+// the runner stays to wake for it, or to end it, never idling out under it.
 fn repair_builders(common: &Path) -> bool {
     let proc = Path::new("/proc");
     let now = l7r_gate_core::record::repo::utc_now();
@@ -388,7 +388,7 @@ fn repair_builders(common: &Path) -> bool {
     crate::dispatch::builder::tier::running(common, proc)
 }
 
-/// [`work_cli`] with its `exec` (`runner::Exec`, 461 T184).
+// [`work_cli`] with its `exec` (`runner::Exec`, 461 T184).
 fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: super::Exec) -> Reply {
     let knobs_s = super::knob(env, "LANE_IDLE_S", super::LANE_IDLE_S)
         .and_then(|idle| Ok((idle, super::knob(env, "LANE_POLL_S", super::POLL_S)?)));
@@ -492,12 +492,12 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
     }
 }
 
-/// `make lane`'s lines of the correctness tier: its runner, `develop` against `staging`, and its last snapshot's state. Empty where
-/// the tier has never written a line and its branches do not stand.
-///
-/// Each branch's tip is read by `tip` (`develop`, `staging`: its commit, where it stands): `make lane` reads every ref it shows in
-/// one `for-each-ref` (470 T97), where this asked `rev-parse` once a branch. Its tip is an owned `String`, not a generic `AsRef<str>`:
-/// a second instantiation's closures were lines no test reached (repair r214).
+// `make lane`'s lines of the correctness tier: its runner, `develop` against `staging`, and its last snapshot's state. Empty where
+// the tier has never written a line and its branches do not stand.
+//
+// Each branch's tip is read by `tip` (`develop`, `staging`: its commit, where it stands): `make lane` reads every ref it shows in
+// one `for-each-ref` (470 T97), where this asked `rev-parse` once a branch. Its tip is an owned `String`, not a generic `AsRef<str>`:
+// a second instantiation's closures were lines no test reached (repair r214).
 #[must_use]
 pub fn status(common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
     let own = snapshot::lines(common);

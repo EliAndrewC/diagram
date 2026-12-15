@@ -1,44 +1,44 @@
-//! THE LANE'S LINT HEAD START (feature 468 T73; proposed in 464 T145, the escalation-check of 2026-12-02 against the GM's 462
-//! request.md lines 93 and 108: builders do not lint). Every develop-to-main batch from lane-84 to lane-93 went red on lint at attempt
-//! 1, and each cost a fix-up builder 30 to 75 minutes, most of it clippy's own mechanical suggestions. So once the attempt has ended
-//! and the batch's one fix-up is asked ([`super::owed`]), the lane runs `make lint-fix CRATE=<dir>` (the rustc crate's
-//! `lint/fix.rs`: every lint pass with clippy's `--fix`, then the format) over each crate of the attempt's red `lint` and `format`
-//! lines, ONE CRATE A CALL, in the batch's own tree - the lane's, never a pool tree - at the base the fix-up's ref holds. What they
-//! changed is kept as ONE commit on that base at `l7r_shared::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line
-//! names it, the tree is put back at the base, and the `owed` line and the brief (`make builder-brief KIND=fixup`, 468 T60's head
-//! start line) name `git cherry-pick -n <sha>` as the builder's first step: the builder is asked only for what is still red.
-//!
-//! TAKEN WHOLE (468 T93): `make lint-fix` lints each crate strictly after its fixes (the rustc crate's `lint/fix.rs`), so a call's
-//! exit 0 says that crate now lints clean and is formatted. Where every call so exited, no crate was left past [`CAP`], every crate
-//! lies in the tooling ([`WHOLE`]), every unit of the repair's entry is one of this attempt's red `lint` and `format` lines, and no
-//! builder can be at work yet (the attempt's end asks the fix-up, or the runner holds its brief, `dispatch::builder::deferred`), the
-//! commit IS the fix-up's: it is put at the batch's ref by compare-and-swap from the `fixup` line's base ([`super::REF`], exactly
-//! what [`super::arrived`] reads), the [`EVENT`] line names the ref (`fixup`), and no `owed` line is written and no builder started -
-//! the runner's next step takes it as the batch's next attempt. WHY: lane-84 to lane-93 each went red on lint at attempt 1, and a
-//! batch clippy fixed whole still waited for a builder who picked the commit, saw the crates green and handed in. THE COST: the
-//! batch's ONE fix-up is spent on it (`Fix::spent`), so a red its next gate still shows - a crate built on a fixed one, a test the
-//! fix broke - is read by today's rules (placed, ejected) where a builder would have mended it; the strict lint narrows that to
-//! what the fixed crates' own lint cannot see. Else the commit stays a head start, as before.
-//!
-//! A FORMAT RED ALONE, IN ANY CRATE (468 T207; benefit GUESS: lint or format named in 8 of 10 fix-ups of 2026-12-05, a fix-up's
-//! wait a median 11.1 minutes): where every unit of the repair's entry is one of this attempt's red `format` lines and the fixes
-//! changed whitespace alone (`git diff -w --ignore-blank-lines` empty), the commit is taken whole as above in an engine crate too.
-//! WHY that is safe where [`WHOLE`]'s engine worry is not met: what the first pass asks of an engine edit - an owed claim, a
-//! placement change undeclared - reads a unit's code by its tokens, whitespace collapsed (`codeid::rust_tokens`), so a change of
-//! whitespace alone moves none of them; a fix that moved a token (a trailing comma, an import reordered) stays a head start.
-//!
-//! AN ENGINE CRATE'S RED, THE FIRST PASS ASKED (468 T209): where neither of those holds - a crate outside [`WHOLE`] whose fixes
-//! moved tokens - the landing's first pass is asked of the fixes, still uncommitted in the tree over the base, as a fix-up builder's
-//! hand-in asks it (`l7r_gate_land::land::hand_in_lane_pass`: the delta-wide part, the claims, review, plan and entry gates and the
-//! push's table, the tree's own tools, the commit's message told as its pending one); clear, the commit is taken whole as above. WHY:
-//! what [`WHOLE`] kept out was an engine edit's owed claim or undeclared placement change, which that pass is what asks; a builder
-//! who picked the commit would hand in the same fixes past the same pass. A pass that refuses (an owed claim, a declaration the
-//! lane's message cannot give) or cannot be asked leaves it a head start. THE COST: the pass's gates in the lane's step, seconds,
-//! asked only where every other condition of taking it whole already holds.
-//!
-//! Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
-//! mixed into the head start), or where the fixes changed nothing; each call's output is kept beside the attempt's file
-//! (`<attempt>.lint-fix`). A failing call is named on the [`EVENT`] line and the rest still run.
+// THE LANE'S LINT HEAD START (feature 468 T73; proposed in 464 T145, the escalation-check of 2026-12-02 against the GM's 462
+// request.md lines 93 and 108: builders do not lint). Every develop-to-main batch from lane-84 to lane-93 went red on lint at attempt
+// 1, and each cost a fix-up builder 30 to 75 minutes, most of it clippy's own mechanical suggestions. So once the attempt has ended
+// and the batch's one fix-up is asked ([`super::owed`]), the lane runs `make lint-fix CRATE=<dir>` (the rustc crate's
+// `lint/fix.rs`: every lint pass with clippy's `--fix`, then the format) over each crate of the attempt's red `lint` and `format`
+// lines, ONE CRATE A CALL, in the batch's own tree - the lane's, never a pool tree - at the base the fix-up's ref holds. What they
+// changed is kept as ONE commit on that base at `l7r_shared::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line
+// names it, the tree is put back at the base, and the `owed` line and the brief (`make builder-brief KIND=fixup`, 468 T60's head
+// start line) name `git cherry-pick -n <sha>` as the builder's first step: the builder is asked only for what is still red.
+//
+// TAKEN WHOLE (468 T93): `make lint-fix` lints each crate strictly after its fixes (the rustc crate's `lint/fix.rs`), so a call's
+// exit 0 says that crate now lints clean and is formatted. Where every call so exited, no crate was left past [`CAP`], every crate
+// lies in the tooling ([`WHOLE`]), every unit of the repair's entry is one of this attempt's red `lint` and `format` lines, and no
+// builder can be at work yet (the attempt's end asks the fix-up, or the runner holds its brief, `dispatch::builder::deferred`), the
+// commit IS the fix-up's: it is put at the batch's ref by compare-and-swap from the `fixup` line's base ([`super::REF`], exactly
+// what [`super::arrived`] reads), the [`EVENT`] line names the ref (`fixup`), and no `owed` line is written and no builder started -
+// the runner's next step takes it as the batch's next attempt. WHY: lane-84 to lane-93 each went red on lint at attempt 1, and a
+// batch clippy fixed whole still waited for a builder who picked the commit, saw the crates green and handed in. THE COST: the
+// batch's ONE fix-up is spent on it (`Fix::spent`), so a red its next gate still shows - a crate built on a fixed one, a test the
+// fix broke - is read by today's rules (placed, ejected) where a builder would have mended it; the strict lint narrows that to
+// what the fixed crates' own lint cannot see. Else the commit stays a head start, as before.
+//
+// A FORMAT RED ALONE, IN ANY CRATE (468 T207; benefit GUESS: lint or format named in 8 of 10 fix-ups of 2026-12-05, a fix-up's
+// wait a median 11.1 minutes): where every unit of the repair's entry is one of this attempt's red `format` lines and the fixes
+// changed whitespace alone (`git diff -w --ignore-blank-lines` empty), the commit is taken whole as above in an engine crate too.
+// WHY that is safe where [`WHOLE`]'s engine worry is not met: what the first pass asks of an engine edit - an owed claim, a
+// placement change undeclared - reads a unit's code by its tokens, whitespace collapsed (`codeid::rust_tokens`), so a change of
+// whitespace alone moves none of them; a fix that moved a token (a trailing comma, an import reordered) stays a head start.
+//
+// AN ENGINE CRATE'S RED, THE FIRST PASS ASKED (468 T209): where neither of those holds - a crate outside [`WHOLE`] whose fixes
+// moved tokens - the landing's first pass is asked of the fixes, still uncommitted in the tree over the base, as a fix-up builder's
+// hand-in asks it (`l7r_gate_land::land::hand_in_lane_pass`: the delta-wide part, the claims, review, plan and entry gates and the
+// push's table, the tree's own tools, the commit's message told as its pending one); clear, the commit is taken whole as above. WHY:
+// what [`WHOLE`] kept out was an engine edit's owed claim or undeclared placement change, which that pass is what asks; a builder
+// who picked the commit would hand in the same fixes past the same pass. A pass that refuses (an owed claim, a declaration the
+// lane's message cannot give) or cannot be asked leaves it a head start. THE COST: the pass's gates in the lane's step, seconds,
+// asked only where every other condition of taking it whole already holds.
+//
+// Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
+// mixed into the head start), or where the fixes changed nothing; each call's output is kept beside the attempt's file
+// (`<attempt>.lint-fix`). A failing call is named on the [`EVENT`] line and the rest still run.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -52,32 +52,32 @@ use crate::attribute::Red;
 use crate::log;
 use crate::runner::run::{git, in_tree, short, Lane};
 
-/// THE CAP ON CRATES A RUN (a GUESS knob, 468 T73): the red crates past it are left to the builder whole. Each crate is two or three
-/// clippy passes and a format in the small lane (0.08-0.66 GiB a pass alone, `docs/records/measurements/2026-11-27/lint-memory/`), run one
-/// after another, so the cap bounds the lane's minutes, not its memory; lane-84 to lane-93 were red in 1 to 6 crates. What would
-/// move it: a batch red in more crates than this, or a run whose minutes hold the lane up.
+// THE CAP ON CRATES A RUN (a GUESS knob, 468 T73): the red crates past it are left to the builder whole. Each crate is two or three
+// clippy passes and a format in the small lane (0.08-0.66 GiB a pass alone, `docs/records/measurements/2026-11-27/lint-memory/`), run one
+// after another, so the cap bounds the lane's minutes, not its memory; lane-84 to lane-93 were red in 1 to 6 crates. What would
+// move it: a batch red in more crates than this, or a run whose minutes hold the lane up.
 pub(in crate::runner::run) const CAP: usize = 8;
-/// The environment's word for [`CAP`], a count; unset or unread, [`CAP`].
+// The environment's word for [`CAP`], a count; unset or unread, [`CAP`].
 pub(in crate::runner::run) const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
 
-/// THE CRATES WHOSE HEAD START MAY BE TAKEN WHOLE (a GUESS knob, 468 T93): the tooling's, each a directory and every crate under it.
-/// WHY not the engine's: an engine edit owes what the fix-up builder's hand-in asks its first pass for (an owed research claim, a
-/// review-gate declaration; `land/hand_in/fixup.rs`, step 3), which a commit the lane makes never asks - such a row at the landing
-/// drops the commit and the red comes back with the one fix-up spent. Of the lane log's red `lint` lines to 2026-12-02, all but
-/// `rust/mode_a`'s 4 were the tooling's. Since 468 T209 a crate outside it is taken whole too where the first pass is clear of the
-/// fixes (the module's doc); the tooling's are taken without asking it.
+// THE CRATES WHOSE HEAD START MAY BE TAKEN WHOLE (a GUESS knob, 468 T93): the tooling's, each a directory and every crate under it.
+// WHY not the engine's: an engine edit owes what the fix-up builder's hand-in asks its first pass for (an owed research claim, a
+// review-gate declaration; `land/hand_in/fixup.rs`, step 3), which a commit the lane makes never asks - such a row at the landing
+// drops the commit and the red comes back with the one fix-up spent. Of the lane log's red `lint` lines to 2026-12-02, all but
+// `rust/mode_a`'s 4 were the tooling's. Since 468 T209 a crate outside it is taken whole too where the first pass is clear of the
+// fixes (the module's doc); the tooling's are taken without asking it.
 pub(in crate::runner::run) const WHOLE: [&str; 2] = ["rust/gate", "rust/guard"];
 
-/// The red `lint` and `format` lines of an attempt (468 T73, T93): their crates, each once, in order, and their units.
+// The red `lint` and `format` lines of an attempt (468 T73, T93): their crates, each once, in order, and their units.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(in crate::runner::run) struct Lint {
     pub crates: Vec<String>,
     pub units: Vec<String>,
-    /// The units of `format` lines alone (468 T207).
+    // The units of `format` lines alone (468 T207).
     pub formats: Vec<String>,
 }
 
-/// `reds`' red `lint` and `format` lines ([`Lint`]).
+// `reds`' red `lint` and `format` lines ([`Lint`]).
 pub(in crate::runner::run) fn of(reds: &[Red]) -> Lint {
     let mut out = Lint::default();
     for r in reds.iter().filter(|r| !r.lint_crates().is_empty()) {
@@ -94,19 +94,19 @@ pub(in crate::runner::run) fn of(reds: &[Red]) -> Lint {
     out
 }
 
-/// What the head start came to: the words its `owed` line adds ("" where none was made), or the commit taken whole as the fix-up's.
+// What the head start came to: the words its `owed` line adds ("" where none was made), or the commit taken whole as the fix-up's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::runner::run) enum Head {
     Words(String),
     Taken,
-    /// Made beside the review and whole, its take held for the gate's end and the review's reply ([`beside`], [`held`]).
+    // Made beside the review and whole, its take held for the gate's end and the review's reply ([`beside`], [`held`]).
     Held,
 }
 
-/// The [`EVENT`] line's field of a head start [`Head::Held`], beside its `units`, the reds it answers whole.
+// The [`EVENT`] line's field of a head start [`Head::Held`], beside its `units`, the reds it answers whole.
 pub(in crate::runner::run) const HELD: &str = "held";
 
-/// Whether crate `dir` lies in the tooling ([`WHOLE`]).
+// Whether crate `dir` lies in the tooling ([`WHOLE`]).
 fn tooling(dir: &str) -> bool {
     WHOLE.iter().any(|w| {
         dir.strip_prefix(w)
@@ -114,8 +114,8 @@ fn tooling(dir: &str) -> bool {
     })
 }
 
-/// Why a head start is taken whole (the module's doc): every crate the tooling's (468 T93), or a format red alone fixed by
-/// whitespace alone in any crate (468 T207).
+// Why a head start is taken whole (the module's doc): every crate the tooling's (468 T93), or a format red alone fixed by
+// whitespace alone in any crate (468 T207).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Whole {
     Tooling,
@@ -123,10 +123,10 @@ enum Whole {
     Passed,
 }
 
-/// Whether fix-up `r` of batch `id` may take its head start over `now` whole (the module's doc, TAKEN WHOLE), `free` saying no
-/// builder can be at work, `base` the head start's base and `spaces` that its fixes changed whitespace alone: its entry's every unit
-/// among `lint`'s, every crate the tooling's - or every unit a `format` line's and `spaces`, or the landing's first pass of the fixes
-/// uncommitted in `tree` clear, `message` the commit's (468 T209) - and the batch's `fixup` line at that base and its ref.
+// Whether fix-up `r` of batch `id` may take its head start over `now` whole (the module's doc, TAKEN WHOLE), `free` saying no
+// builder can be at work, `base` the head start's base and `spaces` that its fixes changed whitespace alone: its entry's every unit
+// among `lint`'s, every crate the tooling's - or every unit a `format` line's and `spaces`, or the landing's first pass of the fixes
+// uncommitted in `tree` clear, `message` the commit's (468 T209) - and the batch's `fixup` line at that base and its ref.
 fn whole_ok(
     l: &Lane,
     (id, r): (&str, &str),
@@ -162,7 +162,7 @@ fn whole_ok(
     }
 }
 
-/// Whether `tree`'s tracked changes against HEAD are whitespace alone, blank lines too (468 T207): none of them moves a token.
+// Whether `tree`'s tracked changes against HEAD are whitespace alone, blank lines too (468 T207): none of them moves a token.
 fn spaces_only(tree: &Path) -> bool {
     git(
         tree,
@@ -171,7 +171,7 @@ fn spaces_only(tree: &Path) -> bool {
     .0 == Some(0)
 }
 
-/// `git` in `tree` with its index at `index`: true where it exited 0, with its stdout.
+// `git` in `tree` with its index at `index`: true where it exited 0, with its stdout.
 fn indexed(tree: &Path, index: &Path, args: &[&str]) -> (bool, String) {
     let mut c = Command::new("git");
     c.arg("-C")
@@ -186,8 +186,8 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> (bool, String) {
     })
 }
 
-/// What `tree`'s tracked files hold beyond `base`, as one commit on it (a scratch index, so the tree's own is untouched); none where
-/// nothing changed or a step failed.
+// What `tree`'s tracked files hold beyond `base`, as one commit on it (a scratch index, so the tree's own is untouched); none where
+// nothing changed or a step failed.
 fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
     if git(tree, &["diff", "--quiet", "HEAD"]).0 == Some(0) {
         return None;
@@ -216,13 +216,13 @@ fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
     (code == Some(0)).then(|| sha.trim().to_owned())
 }
 
-/// THE HEAD START (the module's doc) for fix-up `r` of batch `id`, over `lint`'s crates of its attempt `attempt` in the lane's `tree`,
-/// `free` where no builder of it can be at work: the words its `owed` line adds, "" where none was made, or [`Head::Taken`] where
-/// the commit was taken whole as the fix-up's (TAKEN WHOLE).
-///
-/// # Errors
-///
-/// The [`EVENT`] line that could not be written.
+// THE HEAD START (the module's doc) for fix-up `r` of batch `id`, over `lint`'s crates of its attempt `attempt` in the lane's `tree`,
+// `free` where no builder of it can be at work: the words its `owed` line adds, "" where none was made, or [`Head::Taken`] where
+// the commit was taken whole as the fix-up's (TAKEN WHOLE).
+//
+// # Errors
+//
+// The [`EVENT`] line that could not be written.
 pub(in crate::runner::run) fn start(
     l: &Lane,
     (id, r): (&str, &str),
@@ -233,7 +233,7 @@ pub(in crate::runner::run) fn start(
     make(l, (id, r), (tree, lint), attempt, (free, true))
 }
 
-/// [`start`]'s work, `take` false holding a commit it would take whole ([`Head::Held`], [`beside`]) in place of moving the ref.
+// [`start`]'s work, `take` false holding a commit it would take whole ([`Head::Held`], [`beside`]) in place of moving the ref.
 fn make(
     l: &Lane,
     (id, r): (&str, &str),
@@ -333,25 +333,25 @@ fn make(
     )))
 }
 
-/// The side tree's name, beside the lane's tree (468 T207, f262): its own build directory is keyed by it (`l7r-gate.sh`'s
-/// `TARGET`), so a later head start beside a review builds warm though the tree is made anew each time - once the scratch sweep keeps
-/// that directory (its `BUILT_INTO`, 468 T243: until then it read it dead with its tree gone and removed it, and the next head start
-/// built `l7r-gate` from nothing, 405 of lane-220's r264's 476 s).
+// The side tree's name, beside the lane's tree (468 T207, f262): its own build directory is keyed by it (`l7r-gate.sh`'s
+// `TARGET`), so a later head start beside a review builds warm though the tree is made anew each time - once the scratch sweep keeps
+// that directory (its `BUILT_INTO`, 468 T243: until then it read it dead with its tree gone and removed it, and the next head start
+// built `l7r-gate` from nothing, 405 of lane-220's r264's 476 s).
 pub(in crate::runner::run) const SIDE: &str = "land-head";
 
-/// THE HEAD START BESIDE THE REVIEW (468 T207, review finding f262 of lane-215): a gate beside the owed tier review holds the lane's
-/// tree to its end, and that end makes no head start (468 T206), so until here a lint or format red there always started a builder:
-/// of 66 fix-ups from 2026-12-02T14:00Z, 48 were for lint or format reds alone, all from a beside gate, and the lane's log held 0
-/// `linted` lines. So at the early owed line the head start is made in a tree of its own - [`SIDE`], a detached worktree at the
-/// batch's ref beside `tree`, removed after - by [`start`]'s rules, `free` since no builder is owed yet. One it would take whole is
-/// [`Head::Held`] instead: the gate's later reds and the review's reply are still to come, so it is taken at the poll once both are
-/// in and the repair still holds no other red ([`held`]), and else is the builder's head start. A DECISION: the head start runs in
-/// the stream's reading (the gate goes on meanwhile; its later reds are read once it returns). Where the worktree cannot be made,
-/// no head start ("").
-///
-/// # Errors
-///
-/// [`start`]'s.
+// THE HEAD START BESIDE THE REVIEW (468 T207, review finding f262 of lane-215): a gate beside the owed tier review holds the lane's
+// tree to its end, and that end makes no head start (468 T206), so until here a lint or format red there always started a builder:
+// of 66 fix-ups from 2026-12-02T14:00Z, 48 were for lint or format reds alone, all from a beside gate, and the lane's log held 0
+// `linted` lines. So at the early owed line the head start is made in a tree of its own - [`SIDE`], a detached worktree at the
+// batch's ref beside `tree`, removed after - by [`start`]'s rules, `free` since no builder is owed yet. One it would take whole is
+// [`Head::Held`] instead: the gate's later reds and the review's reply are still to come, so it is taken at the poll once both are
+// in and the repair still holds no other red ([`held`]), and else is the builder's head start. A DECISION: the head start runs in
+// the stream's reading (the gate goes on meanwhile; its later reds are read once it returns). Where the worktree cannot be made,
+// no head start ("").
+//
+// # Errors
+//
+// [`start`]'s.
 pub(in crate::runner::run) fn beside(
     l: &Lane,
     (id, r): (&str, &str),
@@ -376,15 +376,15 @@ pub(in crate::runner::run) fn beside(
     head.unwrap_or(Ok(Head::Words(String::new())))
 }
 
-/// THE HELD HEAD START TAKEN (468 T207, f262; [`beside`]): open batch `b`'s early fix-up whose head start is [`Head::Held`] - true
-/// while it stands: its repair's every unit among the reds it answers whole, the gate that owed it not yet ended or the review's reply
-/// not yet recorded; then put at the batch's ref by compare-and-swap from its base and named on an [`EVENT`] line (`fixup`), as
-/// [`start`] takes one whole. False where there is none, a later red or a red reply joined the repair, or the ref moved: the
-/// runner briefs its builder, the head start its first pick.
-///
-/// # Errors
-///
-/// The [`EVENT`] line that could not be written.
+// THE HELD HEAD START TAKEN (468 T207, f262; [`beside`]): open batch `b`'s early fix-up whose head start is [`Head::Held`] - true
+// while it stands: its repair's every unit among the reds it answers whole, the gate that owed it not yet ended or the review's reply
+// not yet recorded; then put at the batch's ref by compare-and-swap from its base and named on an [`EVENT`] line (`fixup`), as
+// [`start`] takes one whole. False where there is none, a later red or a red reply joined the repair, or the ref moved: the
+// runner briefs its builder, the head start its first pick.
+//
+// # Errors
+//
+// The [`EVENT`] line that could not be written.
 pub(in crate::runner::run) fn held(l: &Lane, b: &log::Batch) -> Result<bool, String> {
     let lines = log::read(l.common);
     let Some(early) = super::asked(&lines, &b.id).filter(|x| x[super::EARLY] == true) else {

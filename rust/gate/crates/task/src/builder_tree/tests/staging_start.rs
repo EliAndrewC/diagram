@@ -1,7 +1,7 @@
-//! A HANDOUT AT `staging`'S TIP (468 T49): at start-base `develop`, a `[blocking]` task - one that repairs what `staging` holds - and
-//! any task whose line names a commit `staging` holds and `develop` lacks are handed a tree at `staging`'s tip (main taken in first),
-//! not at `develop`'s, which lacks the commits they repair (467 T52, T34, T35, T37 detached their trees there by hand); any other
-//! task still starts at `develop`.
+// A HANDOUT AT `staging`'S TIP (468 T49): at start-base `develop`, a `[blocking]` task - one that repairs what `staging` holds - and
+// any task whose line names a commit `staging` holds and `develop` lacks are handed a tree at `staging`'s tip (main taken in first),
+// not at `develop`'s, which lacks the commits they repair (467 T52, T34, T35, T37 detached their trees there by hand); any other
+// task still starts at `develop`.
 
 use std::path::{Path, PathBuf};
 
@@ -17,8 +17,8 @@ const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 const BASE: &str = "refs/l7r/base/9001-T01";
 
-/// `staging` one commit past `origin/main` holding `tasks` as the feature's tasks.md and a file `develop` lacks, `develop` one commit
-/// past the start the other way: `(develop, staging)`, the clone's HEAD left at the start.
+// `staging` one commit past `origin/main` holding `tasks` as the feature's tasks.md and a file `develop` lacks, `develop` one commit
+// past the start the other way: `(develop, staging)`, the clone's HEAD left at the start.
 fn three(root: &Path, tasks: &str) -> (String, String) {
     commit(root, "scripts/ran.py", "ran = 1\n");
     let develop = git(root, &["rev-parse", "HEAD"]);
@@ -30,8 +30,8 @@ fn three(root: &Path, tasks: &str) -> (String, String) {
     (develop, staging)
 }
 
-/// A commit on `parent` holding `tasks` as the feature's tasks.md and `scripts/staged.py`, `staging` moved onto it, the clone's
-/// HEAD put back: its sha.
+// A commit on `parent` holding `tasks` as the feature's tasks.md and `scripts/staged.py`, `staging` moved onto it, the clone's
+// HEAD put back: its sha.
 fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);

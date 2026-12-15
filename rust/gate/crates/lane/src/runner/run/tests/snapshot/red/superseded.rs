@@ -1,13 +1,13 @@
-//! A BATCH WHOSE CHANGES MAIN TOOK BY ANOTHER ROUTE, ITS FIX-UP NOT (feature 464 T175): lane-45's shape. Its fix-up r84
-//! (e0c5c5af22) arrived on `refs/l7r/batch/lane-45`; the session's direct route carried `develop` - which never held it - to main;
-//! the batch then ended with every change on main, its ref deleted, and the fix-up reached neither `staging` nor main, so its two
-//! lint errors charged 464 T169/T170 at lane-47. Now a batch's end carries a fix-up whose delta `origin/main` lacks onto `staging`
-//! (as `make lane-end` does, 464 T69 (4)), and says so; a fix-up the batch's own push took to main is carried nowhere.
+// A BATCH WHOSE CHANGES MAIN TOOK BY ANOTHER ROUTE, ITS FIX-UP NOT (feature 464 T175): lane-45's shape. Its fix-up r84
+// (e0c5c5af22) arrived on `refs/l7r/batch/lane-45`; the session's direct route carried `develop` - which never held it - to main;
+// the batch then ended with every change on main, its ref deleted, and the fix-up reached neither `staging` nor main, so its two
+// lint errors charged 464 T169/T170 at lane-47. Now a batch's end carries a fix-up whose delta `origin/main` lacks onto `staging`
+// (as `make lane-end` does, 464 T69 (4)), and says so; a fix-up the batch's own push took to main is carried nowhere.
 
 use super::*;
 
-/// lane-45's shape: a batch red only in what one pass fixes, its fix-up arrived on the ref, and its changes then pushed to main by
-/// another route, the fix-up left behind. The world, the batch's two changes and the step that ends it.
+// lane-45's shape: a batch red only in what one pass fixes, its fix-up arrived on the ref, and its changes then pushed to main by
+// another route, the fix-up left behind. The world, the batch's two changes and the step that ends it.
 fn lane45(tag: &str) -> (World, String, String) {
     let w = bad_world(tag);
     std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
@@ -59,7 +59,7 @@ fn lane_45_a_batch_ended_with_its_changes_on_main_carries_its_fix_up_onto_stagin
     assert_eq!(w.refs(), "");
 }
 
-/// A fix-up the batch's own push took to main is held there: nothing carried, nothing kept, nothing said of it.
+// A fix-up the batch's own push took to main is held there: nothing carried, nothing kept, nothing said of it.
 #[test]
 fn a_fix_up_the_batch_s_own_push_landed_is_carried_nowhere() {
     let w = bad_world("lane-snapshot-fixup-pushed");
@@ -87,10 +87,10 @@ fn a_fix_up_the_batch_s_own_push_landed_is_carried_nowhere() {
     assert_eq!(w.refs(), "");
 }
 
-/// LANE-54'S SHAPE (465 T19): a batch red only in what one pass fixes, its fix-up arrived on the ref; its next attempt refused on its
-/// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed (since 468 T176 that
-/// change and the one built on it held out, nothing left to run) - r94 (0b31645d3b) was kept nowhere and lane-55 met its reds. Its fix-up, which touches none of the ejected change's files, is carried onto `staging`
-/// and the `owed` line says so (468 T123; 465 T19 kept it whole, `ejected.rs` has a fix-up that mends the ejected files too).
+// LANE-54'S SHAPE (465 T19): a batch red only in what one pass fixes, its fix-up arrived on the ref; its next attempt refused on its
+// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed (since 468 T176 that
+// change and the one built on it held out, nothing left to run) - r94 (0b31645d3b) was kept nowhere and lane-55 met its reds. Its fix-up, which touches none of the ejected change's files, is carried onto `staging`
+// and the `owed` line says so (468 T123; 465 T19 kept it whole, `ejected.rs` has a fix-up that mends the ejected files too).
 #[test]
 fn lane_54_a_batch_ended_by_an_unrevertible_ejection_carries_its_fix_up_and_says_so() {
     let w = bad_world("lane-snapshot-fixup-unrevertible");

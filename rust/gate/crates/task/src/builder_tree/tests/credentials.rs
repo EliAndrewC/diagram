@@ -1,7 +1,7 @@
-//! THE CLONE'S GITHUB CREDENTIAL FILE IN EACH TREE THE POOL MAKES (feature 464 T60): the container's credential helper reads
-//! `<git rev-parse --absolute-git-dir>/github-credentials`, which in a linked worktree is `<common>/worktrees/<name>`, so a tree the pool
-//! makes - a builder's cold tree, the correctness tier's, the lane's made again - gets the clone's file copied into its own git
-//! directory, mode 600, and a clone with none gets none. Every value here is a dummy.
+// THE CLONE'S GITHUB CREDENTIAL FILE IN EACH TREE THE POOL MAKES (feature 464 T60): the container's credential helper reads
+// `<git rev-parse --absolute-git-dir>/github-credentials`, which in a linked worktree is `<common>/worktrees/<name>`, so a tree the pool
+// makes - a builder's cold tree, the correctness tier's, the lane's made again - gets the clone's file copied into its own git
+// directory, mode 600, and a clone with none gets none. Every value here is a dummy.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
@@ -20,7 +20,7 @@ fn credentials(root: &Path) {
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
 }
 
-/// The tree's own copy: its text and its mode, or None where it has none.
+// The tree's own copy: its text and its mode, or None where it has none.
 fn copy_of(tree: &Path) -> Option<(String, u32)> {
     let path = tree_git_dir(tree).ok()?.join(FILE);
     let mode = std::fs::metadata(&path).ok()?.permissions().mode() & 0o777;

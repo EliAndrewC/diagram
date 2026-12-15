@@ -1,8 +1,8 @@
-//! Each form the Python's parser takes, and each it refuses.
+// Each form the Python's parser takes, and each it refuses.
 
 use super::parse;
 
-/// 2026-10-11T00:00:00Z.
+// 2026-10-11T00:00:00Z.
 const MIDNIGHT: f64 = 1_791_676_800.0;
 
 fn same(a: &str, want: f64) {

@@ -1,5 +1,5 @@
-//! `l7r-gate set-down` (feature 449 T135, from `set-down.py`): the reason, the one directory, the part B the arbiter has not ruled on,
-//! the usage cap, the escape, the row written and what the Python raised.
+// `l7r-gate set-down` (feature 449 T135, from `set-down.py`): the reason, the one directory, the part B the arbiter has not ruled on,
+// the usage cap, the escape, the row written and what the Python raised.
 
 use std::path::Path;
 
@@ -145,8 +145,8 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
     assert_eq!(down(&root, &[]).code, 0);
 }
 
-/// A repository and a usage-cap directory, the session's words naming it: what the cap's tests share (feature 449 T167: one test of
-/// them took over FR-008's tenth of a second, each `set-down` asking git three times, so it is three tests, each its own repository).
+// A repository and a usage-cap directory, the session's words naming it: what the cap's tests share (feature 449 T167: one test of
+// them took over FR-008's tenth of a second, each `set-down` asking git three times, so it is three tests, each its own repository).
 fn capped(tag: &str) -> (TempDir, std::path::PathBuf, TempDir) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -198,7 +198,7 @@ fn under_the_usage_cap_the_set_down_waits_on_a_set_down_ruling() {
     assert_eq!(down(&root, &session).code, 1);
 }
 
-/// The cap's second part (feature 449 T167): at the cap; past the week; the account's soft cap where no goal is armed, 90 where none.
+// The cap's second part (feature 449 T167): at the cap; past the week; the account's soft cap where no goal is armed, 90 where none.
 #[test]
 fn at_the_cap_or_past_its_week_nothing_holds_and_the_account_s_cap_stands_in() {
     let (_dir, root, cap) = capped("set-down-cap-at");
@@ -230,7 +230,7 @@ fn at_the_cap_or_past_its_week_nothing_holds_and_the_account_s_cap_stands_in() {
     assert_eq!(down(&root, &session).code, 1);
 }
 
-/// The cap's last part (feature 449 T167): a cap file that is no table, a figure that is no number, and no session at all.
+// The cap's last part (feature 449 T167): a cap file that is no table, a figure that is no number, and no session at all.
 #[test]
 fn a_cap_or_a_figure_of_the_wrong_kind_and_no_session_read_as_python_read_them() {
     let (_dir, root, cap) = capped("set-down-cap-kinds");
@@ -306,8 +306,8 @@ fn python_s_truth_and_get() {
     assert!(get(Some(&json!(null)), "k").is_ok());
 }
 
-/// Feature 451 T29 (found landing T06, 2026-11-20): 449 was set down with T241 parked while `.git/active-task` still named 449 T241, so
-/// every push touching 449's specs was held as that task's. A set-down clears the clone's mark when it names the set-down feature.
+// Feature 451 T29 (found landing T06, 2026-11-20): 449 was set down with T241 parked while `.git/active-task` still named 449 T241, so
+// every push touching 449's specs was held as that task's. A set-down clears the clone's mark when it names the set-down feature.
 #[test]
 fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_again() {
     let dir = repo("set-down-mark");
@@ -371,8 +371,8 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
     assert!(!own.exists());
 }
 
-/// The stop before the parked stages (feature 449 T244): under the cap, with no ruling, a feature whose open tasks are all a parked
-/// stage's is set down, naming the GM's ruling; one other open task, or the stage resumed, and the cap holds it again.
+// The stop before the parked stages (feature 449 T244): under the cap, with no ruling, a feature whose open tasks are all a parked
+// stage's is set down, naming the GM's ruling; one other open task, or the stage resumed, and the cap holds it again.
 #[test]
 fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     let (_dir, root, cap) = capped("set-down-parked");
@@ -422,9 +422,9 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     assert_eq!(none.code, 2, "{}", none.stdout);
 }
 
-/// 463 T063, 451 T442: the common directory is the layout resolver's, read from the files: in the develop branch layout the
-/// coordinator's tree (`<checkout>/.worktrees/coordinator`, its `.git` a FILE) reads the checkout's owed part B and writes its row
-/// in the checkout's `.git`; where no `.git` stands above a path there is none, never `<path>/.git` joined on.
+// 463 T063, 451 T442: the common directory is the layout resolver's, read from the files: in the develop branch layout the
+// coordinator's tree (`<checkout>/.worktrees/coordinator`, its `.git` a FILE) reads the checkout's owed part B and writes its row
+// in the checkout's `.git`; where no `.git` stands above a path there is none, never `<path>/.git` joined on.
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_directory() {
     let dir = repo("set-down-layout");

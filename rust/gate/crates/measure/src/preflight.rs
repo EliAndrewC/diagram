@@ -1,14 +1,14 @@
-//! PROCESS: `GATE_PREFLIGHT_FIRST`
-//!
-//! The gate's first phase and its tree check (feature 375, FR-004, plan D14; feature 449 T071, from `preflight.py`, `ask:449-T071-scope`).
-//!
-//! Measured from 372's wave 106 (2026-10-10): its gate went red about six times, every cause one a cheap check finds - a file edited mid-gate,
-//! `building-programs.md` stale twice, stub pointers in found rows, two untested lines. So `make done` begins here and stops here on a failure: the
-//! derived files regenerated, the record built and its pointers resolved, the quick tier run. And THE TREE HELD STILL: the gate hashes every tracked file
-//! that differs from HEAD when it starts and again before it reports green, and a difference fails it, naming the file.
-//!
-//! Whether two versions of a `.py` file differed only where the gate does not look was `codeid.py`'s, asked in one batch, until feature 449
-//! T247 deleted it with the last `.py` file: a change is unseen now on its path and bytes alone.
+// PROCESS: `GATE_PREFLIGHT_FIRST`
+//
+// The gate's first phase and its tree check (feature 375, FR-004, plan D14; feature 449 T071, from `preflight.py`, `ask:449-T071-scope`).
+//
+// Measured from 372's wave 106 (2026-10-10): its gate went red about six times, every cause one a cheap check finds - a file edited mid-gate,
+// `building-programs.md` stale twice, stub pointers in found rows, two untested lines. So `make done` begins here and stops here on a failure: the
+// derived files regenerated, the record built and its pointers resolved, the quick tier run. And THE TREE HELD STILL: the gate hashes every tracked file
+// that differs from HEAD when it starts and again before it reports green, and a difference fails it, naming the file.
+//
+// Whether two versions of a `.py` file differed only where the gate does not look was `codeid.py`'s, asked in one batch, until feature 449
+// T247 deleted it with the last `.py` file: a change is unseen now on its path and bytes alone.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -23,12 +23,12 @@ use l7r_shared::tool::ask_git_private;
 use crate::cohort::git as git_said;
 use crate::Reply;
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
+// PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
-/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
-/// Tracked files the gate itself writes, measured on a gate run (feature 375 T23): the known-failing seeds `make seeds` rewrites at rust-only.
+// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
+// Tracked files the gate itself writes, measured on a gate run (feature 375 T23): the known-failing seeds `make seeds` rewrites at rust-only.
 const GATE_WRITES: [&str; 1] = ["docs/settings/known-seeds.txt"];
-/// The records the claims round writes, which no phase of the gate reads (405 T41, D15), beside the active feature's own.
+// The records the claims round writes, which no phase of the gate reads (405 T41, D15), beside the active feature's own.
 const RECORDS: [&str; 3] = [
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
@@ -46,10 +46,10 @@ const FEATURE_RECORDS: [&str; 5] = [
 // The landing cohort's records were seen here as unseen when new (405 T48, D21); they are written to the run records' store,
 // outside the tree, since 462 T595, so no change of the tree is one.
 
-/// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "preflight";
 
-/// What the phase starts.
+// What the phase starts.
 pub struct Tools {
     pub make: String,
 }
@@ -87,8 +87,8 @@ fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
     })
 }
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`
-/// HEAD and every tracked file that differs from it, by content hash; each blob is kept, so a later check can read what the file held (405 T41, D15).
+// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`
+// HEAD and every tracked file that differs from it, by content hash; each blob is kept, so a later check can read what the file held (405 T41, D15).
 pub fn tree(root: &Path) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     out.insert(
@@ -133,7 +133,7 @@ fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
     done.status.success().then_some(done.stdout)
 }
 
-/// The claims round's record files of the active feature (`.specify/feature.json`).
+// The claims round's record files of the active feature (`.specify/feature.json`).
 fn active_records(root: &Path) -> BTreeSet<String> {
     let parsed: Option<Value> = std::fs::read_to_string(root.join(".specify/feature.json"))
         .ok()
@@ -153,11 +153,11 @@ fn active_records(root: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-/// One changed file: its path and the bytes before and after (none: absent).
+// One changed file: its path and the bytes before and after (none: absent).
 type Change = (String, Option<Vec<u8>>, Option<Vec<u8>>);
 
-/// Is a change one the gate does not see, on its path and bytes alone? (A `.py` file outside the byte-hashed areas whose semantic id and
-/// statement lines were unchanged was one too, asked of `codeid.py`, until feature 449 T247 deleted it with the last `.py` file.)
+// Is a change one the gate does not see, on its path and bytes alone? (A `.py` file outside the byte-hashed areas whose semantic id and
+// statement lines were unchanged was one too, asked of `codeid.py`, until feature 449 T247 deleted it with the last `.py` file.)
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
     old == new
@@ -173,8 +173,8 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
                 .is_some_and(|d| active.contains(&format!("{d}/tasks.md"))))
 }
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
-/// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.
+// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
+// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.
 #[must_use]
 pub fn unseen(root: &Path, changes: &[Change]) -> BTreeSet<String> {
     let active = active_records(root);
@@ -185,7 +185,7 @@ pub fn unseen(root: &Path, changes: &[Change]) -> BTreeSet<String> {
         .collect()
 }
 
-/// `tree_moved`, less every change the gate does not see, across a HEAD move too. "HEAD" stays when its move cannot be read.
+// `tree_moved`, less every change the gate does not see, across a HEAD move too. "HEAD" stays when its move cannot be read.
 pub fn seen_moves(
     root: &Path,
     before: &BTreeMap<String, String>,
@@ -220,8 +220,8 @@ pub fn seen_moves(
         .collect()
 }
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`
-/// Probe test files a diagnosis left in the tree (`tests/**/test_zz_probe*.py`): each runs in the full suite and can turn it red on its own.
+// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`
+// Probe test files a diagnosis left in the tree (`tests/**/test_zz_probe*.py`): each runs in the full suite and can turn it red on its own.
 #[must_use]
 pub fn stray_probes(root: &Path) -> Vec<String> {
     let mut out = Vec::new();
@@ -253,7 +253,7 @@ pub fn stray_probes(root: &Path) -> Vec<String> {
     out
 }
 
-/// The flags of a run.
+// The flags of a run.
 #[derive(Default)]
 pub struct Asked {
     pub root: String,
@@ -292,7 +292,7 @@ fn snapshot(path: &str) -> Option<BTreeMap<String, String>> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 
-/// The gate-write guard's question for an Edit or a Write (405 T41, D15): 0 when writing the path to those bytes is unseen by the gate.
+// The gate-write guard's question for an Edit or a Write (405 T41, D15): 0 when writing the path to those bytes is unseen by the gate.
 fn would_write(root: &Path, a: &Asked) -> i32 {
     let Some(snap) = snapshot(&a.tree_check) else {
         return 1;
@@ -306,8 +306,8 @@ fn would_write(root: &Path, a: &Asked) -> i32 {
     i32::from(!unseen(root, &[(rel.clone(), old, new)]).contains(&rel))
 }
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`
-/// `--tree-check`: did the tree move while the gate ran?
+// PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`
+// `--tree-check`: did the tree move while the gate ran?
 fn tree_check(root: &Path, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
     let Some(before) = snapshot(&a.tree_check) else {
         return 0;
@@ -335,7 +335,7 @@ fn tree_check(root: &Path, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
     1
 }
 
-/// Run a step, its output shown only on a failure (the last 3,000 characters of each stream).
+// Run a step, its output shown only on a failure (the last 3,000 characters of each stream).
 fn step(cmd: &mut Command, say: &mut dyn std::io::Write) -> bool {
     let Ok(done) = cmd.output() else { return false };
     if !done.status.success() {
@@ -361,7 +361,7 @@ fn status_lines(root: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-/// The regenerated derived files, the record and its pointers. False when one failed.
+// The regenerated derived files, the record and its pointers. False when one failed.
 fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (bool, Option<f64>) {
     let start = Instant::now();
     let before = status_lines(root);
@@ -408,8 +408,8 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
     (true, Some(derived))
 }
 
-/// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`
-/// The phase itself.
+// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`
+// The phase itself.
 fn phase(root: &Path, tools: &Tools, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
     let probes = stray_probes(root);
     if !probes.is_empty() {
@@ -447,7 +447,7 @@ fn phase(root: &Path, tools: &Tools, a: &Asked, say: &mut dyn std::io::Write) ->
     0
 }
 
-/// One run; its exit.
+// One run; its exit.
 pub fn run(a: &Asked, tools: &Tools, say: &mut dyn std::io::Write) -> i32 {
     let root = std::fs::canonicalize(&a.root).unwrap_or_else(|_| PathBuf::from(&a.root));
     let code = if !a.would_write.is_empty() && !a.tree_check.is_empty() {
@@ -468,7 +468,7 @@ pub fn run(a: &Asked, tools: &Tools, say: &mut dyn std::io::Write) -> i32 {
     code
 }
 
-/// `l7r-gate preflight ...`; the output is live, a phase taking minutes.
+// `l7r-gate preflight ...`; the output is live, a phase taking minutes.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let tools = Tools {

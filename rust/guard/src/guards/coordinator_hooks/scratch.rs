@@ -1,18 +1,18 @@
-//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
-//! `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): THE COORDINATING SESSION READS A SCRATCHPAD FILE THROUGH BASH. A file the Read tool read is re-attached
-//! whole after every compaction, however old: on 2026-12-04 four stale scratchpad files, 20,886 bytes - two morning-report drafts, the
-//! 12-03 handover, an old brief - came back into the coordinator's context though read a day earlier. A `cat`, `sed -n` or `grep`
-//! through Bash is a tool result, not a read file, and is not re-attached. So the main session's Read of a file under a Claude
-//! scratchpad (`/tmp/claude-<uid>/<project>/<session>/scratchpad/...`, any session's: a handover is often an earlier session's) is
-//! refused, naming that read - `sed -n '<a>,<b>p'` where the Read asked an offset or a limit.
-//!
-//! WHO: the coordinator as the guard's other rules tell it (no `agent_id`, not the lane's runner, a clone with a builder pool). A
-//! SUBAGENT IS NOT HELD, the easier route where the task left it open: a builder reads its brief file with Read by design, the
-//! brief's first line tells it to, and a builder ends at its report rather than living through compactions as the session does.
-//!
-//! THE ESCAPE: `SCRATCH_READ_OK="<reason>" true` in any Bash command opens a permit of the guard's `PERMIT_SECONDS` for the Read tool
-//! (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`l7r-scratch-read-permit.json`); bare it is refused;
-//! both are recorded as `coordinator` in the guard log.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
+// `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): THE COORDINATING SESSION READS A SCRATCHPAD FILE THROUGH BASH. A file the Read tool read is re-attached
+// whole after every compaction, however old: on 2026-12-04 four stale scratchpad files, 20,886 bytes - two morning-report drafts, the
+// 12-03 handover, an old brief - came back into the coordinator's context though read a day earlier. A `cat`, `sed -n` or `grep`
+// through Bash is a tool result, not a read file, and is not re-attached. So the main session's Read of a file under a Claude
+// scratchpad (`/tmp/claude-<uid>/<project>/<session>/scratchpad/...`, any session's: a handover is often an earlier session's) is
+// refused, naming that read - `sed -n '<a>,<b>p'` where the Read asked an offset or a limit.
+//
+// WHO: the coordinator as the guard's other rules tell it (no `agent_id`, not the lane's runner, a clone with a builder pool). A
+// SUBAGENT IS NOT HELD, the easier route where the task left it open: a builder reads its brief file with Read by design, the
+// brief's first line tells it to, and a builder ends at its report rather than living through compactions as the session does.
+//
+// THE ESCAPE: `SCRATCH_READ_OK="<reason>" true` in any Bash command opens a permit of the guard's `PERMIT_SECONDS` for the Read tool
+// (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`l7r-scratch-read-permit.json`); bare it is refused;
+// both are recorded as `coordinator` in the guard log.
 
 use std::path::Path;
 
@@ -26,13 +26,13 @@ use crate::shared::state::field;
 pub(super) const TOKEN: &str = "SCRATCH_READ_OK";
 pub(super) const PERMIT_FILE: &str = "l7r-scratch-read-permit.json";
 
-/// Whether `path` is a file under a Claude scratchpad: `/tmp/claude-<uid>/<project>/<session>/scratchpad/<file>`, by whole components.
+// Whether `path` is a file under a Claude scratchpad: `/tmp/claude-<uid>/<project>/<session>/scratchpad/<file>`, by whole components.
 pub(super) fn scratch(path: &str) -> bool {
     let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
     matches!(parts[..], ["tmp", root, _, _, "scratchpad", _, ..] if root.starts_with("claude-"))
 }
 
-/// The Bash read that does what the Read tool's `input` asked of `path`: `cat`, or `sed -n` over its offset and limit.
+// The Bash read that does what the Read tool's `input` asked of `path`: `cat`, or `sed -n` over its offset and limit.
 pub(super) fn compliant(path: &str, input: &Value) -> String {
     let quoted = if path
         .chars()
@@ -64,8 +64,8 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
         .then(|| field(&row, "reason").to_owned())
 }
 
-/// The verdict on the main session's Read of `file` (the caller has found it a scratchpad file and the clone a pool).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
+// The verdict on the main session's Read of `file` (the caller has found it a scratchpad file and the clone a pool).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
 pub(super) fn read(
     file: &str,
     input: &Value,
@@ -87,9 +87,9 @@ pub(super) fn read(
     ))]
 }
 
-/// The escape in a main-session Bash command: Some(answers) where it decides the call - refused bare; a reason opens the permit and
-/// the command goes on to the other rules (None).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
+// The escape in a main-session Bash command: Some(answers) where it decides the call - refused bare; a reason opens the permit and
+// the command goes on to the other rules (None).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`
 pub(super) fn escape(
     cmd: &str,
     clone: &Path,

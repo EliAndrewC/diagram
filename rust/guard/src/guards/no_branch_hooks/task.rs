@@ -1,22 +1,22 @@
-//! A handout's own branch (feature 463 T157, plan step 9 unit B3): `task/<feature>-<tasks>` is made and checked out by
-//! `make builder-tree` alone, inside `l7r-gate`, whose `git` no Bash hook sees - so a hand command that MAKES a `task/` branch
-//! (`git checkout -b`, `git switch -c`, `git branch <name>`, `git worktree add -b`) is refused, naming that maker. Read per simple
-//! command (`shared::tree::commands`), so a `task/` name in a quoted argument - a `make builder-done` MSG, a `make task-add` TITLE -
-//! is a mention. A hand delete or push of a `task/` branch is left as before (the easier route: the plan names none).
+// A handout's own branch (feature 463 T157, plan step 9 unit B3): `task/<feature>-<tasks>` is made and checked out by
+// `make builder-tree` alone, inside `l7r-gate`, whose `git` no Bash hook sees - so a hand command that MAKES a `task/` branch
+// (`git checkout -b`, `git switch -c`, `git branch <name>`, `git worktree add -b`) is refused, naming that maker. Read per simple
+// command (`shared::tree::commands`), so a `task/` name in a quoted argument - a `make builder-done` MSG, a `make task-add` TITLE -
+// is a mention. A hand delete or push of a `task/` branch is left as before (the easier route: the plan names none).
 // GUARD_EDIT_OK: feature 463 T157 - a new operation: a hand-made task/ branch refused, naming make builder-tree as its one maker
 
 use crate::shared::tree;
 
-/// The prefix of a handout's branch.
+// The prefix of a handout's branch.
 const PREFIX: &str = "task/";
 
-/// The refusal: what was refused, its one maker, the escape (message-check 2026-12-05: the command and the branch are the reader's
-/// own, and the hand-in's keeping of its commit changes nothing the reader does).
+// The refusal: what was refused, its one maker, the escape (message-check 2026-12-05: the command and the branch are the reader's
+// own, and the hand-in's keeping of its commit changes nothing the reader does).
 pub const REFUSAL: &str = "BLOCKED (no-branch): a task/ branch is made by `make builder-tree T=<task>` (when hand-in-ref=branch), not \
 by hand; for a tree of your own, ask the session for a handout.
 Escape: put NO_BRANCH_OK=\"<why, two words or more>\" in the command.";
 
-/// Does a simple command of `cmd` make a `task/` branch?
+// Does a simple command of `cmd` make a `task/` branch?
 #[must_use]
 pub fn made(cmd: &str) -> bool {
     tree::commands(cmd).into_iter().any(|seg| {
@@ -25,7 +25,7 @@ pub fn made(cmd: &str) -> bool {
     })
 }
 
-/// The `task/` branch one simple command's words make, if any.
+// The `task/` branch one simple command's words make, if any.
 fn named<'a>(words: &[&'a str]) -> Option<&'a str> {
     let (at, _) = super::tiers::git_sub(words)?;
     let sub = *words.get(at)?;
@@ -45,15 +45,15 @@ fn named<'a>(words: &[&'a str]) -> Option<&'a str> {
     bare.starts_with(PREFIX).then_some(bare)
 }
 
-/// The word after the first of `opts` in `args`.
+// The word after the first of `opts` in `args`.
 fn value<'a>(args: &[&'a str], opts: &[&str]) -> Option<&'a str> {
     let i = args.iter().position(|a| opts.contains(a))?;
     args.get(i + 1).copied()
 }
 
-/// The branch a `git branch` makes: its first name with no option, or only options that leave what is made unchanged
-/// (`git branch [-f] [--track] [-q] <new> [<start>]`), its last with a move or a copy (`git branch -m [<old>] <new>`); none with any
-/// other option (a delete, a listing, an upstream).
+// The branch a `git branch` makes: its first name with no option, or only options that leave what is made unchanged
+// (`git branch [-f] [--track] [-q] <new> [<start>]`), its last with a move or a copy (`git branch -m [<old>] <new>`); none with any
+// other option (a delete, a listing, an upstream).
 fn branch_new<'a>(args: &[&'a str]) -> Option<&'a str> {
     const MOVES: [&str; 6] = ["-m", "-M", "-c", "-C", "--move", "--copy"];
     let (opts, names): (Vec<&str>, Vec<&str>) = args.iter().partition(|a| a.starts_with('-'));
@@ -66,8 +66,8 @@ fn branch_new<'a>(args: &[&'a str]) -> Option<&'a str> {
     }
 }
 
-/// Is `opt` a `git branch` option that leaves what is made unchanged - a force, a tracking choice, quiet, a reflog or submodules
-/// (463 T160: `git branch --track task/x origin/main` made a `task/` branch past the refusal)?
+// Is `opt` a `git branch` option that leaves what is made unchanged - a force, a tracking choice, quiet, a reflog or submodules
+// (463 T160: `git branch --track task/x origin/main` made a `task/` branch past the refusal)?
 fn unchanging(opt: &str) -> bool {
     const SAME: [&str; 9] = [
         "-f",

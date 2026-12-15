@@ -1,12 +1,12 @@
-//! PROCESS: `STALE_TERMS_SEARCHED`
-//!
-//! After a value changed in a feature directory, where does the OLD value still stand? (feature 253; feature 449 T79, from `stale_terms.py`.)
-//!
-//! Later `spec-fidelity` rounds were about 61% of what spec review cost, and in features 251 and 252 most of what they found was text the session had left stale.
-//! For every line a change REPLACED, the SUBJECTS are the backticked terms the old and new line share, the OLD VALUES the words the old line carried and the new one
-//! does not, of those the change touched: not a word the rewritten passage kept in place with both its neighbors, as a word re-wrapped onto the next line is
-//! (`touched`, 451 T73); a CANDIDATE is any other line of the directory that names a subject, in the sense the changed line did (`names`, 451 T54), and still carries an old
-//! value. A candidate is a line to look at, never a verdict.
+// PROCESS: `STALE_TERMS_SEARCHED`
+//
+// After a value changed in a feature directory, where does the OLD value still stand? (feature 253; feature 449 T79, from `stale_terms.py`.)
+//
+// Later `spec-fidelity` rounds were about 61% of what spec review cost, and in features 251 and 252 most of what they found was text the session had left stale.
+// For every line a change REPLACED, the SUBJECTS are the backticked terms the old and new line share, the OLD VALUES the words the old line carried and the new one
+// does not, of those the change touched: not a word the rewritten passage kept in place with both its neighbors, as a word re-wrapped onto the next line is
+// (`touched`, 451 T73); a CANDIDATE is any other line of the directory that names a subject, in the sense the changed line did (`names`, 451 T54), and still carries an old
+// value. A candidate is a line to look at, never a verdict.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use super::{first_chars, py_lines, reply};
 use crate::difflib::{opcodes, Tag};
 use crate::Reply;
 
-/// `research.md` keeps the value that was TESTED: with it included, 16 of 18 candidates were false (feature 251, specs/253 research R1, measured then).
+// `research.md` keeps the value that was TESTED: with it included, 16 of 18 candidates were false (feature 251, specs/253 research R1, measured then).
 const SKIP_NAMES: [&str; 5] = [
     "request.md",
     "gm-request.md",
@@ -42,10 +42,10 @@ static CRIT: LazyLock<Regex> =
 static FR: LazyLock<Regex> = LazyLock::new(|| compiled(r"FR-\d{3}[a-z]?"));
 static COMMON_SET: LazyLock<HashSet<&'static str>> = LazyLock::new(|| COMMON.split(' ').collect());
 
-/// The files of a feature directory, by path relative to it.
+// The files of a feature directory, by path relative to it.
 pub type Files = BTreeMap<String, String>;
 
-/// One thing to look at.
+// One thing to look at.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Candidate {
     file: String,
@@ -67,8 +67,8 @@ fn tokens(line: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The code spans of `line`, its backticks paired in order. A regex scan for 2 to 60 characters between backticks paired the closing
-/// backtick of a span it could not keep (`t`) with the next span's opening one, making the prose between two spans a subject (451 T54).
+// The code spans of `line`, its backticks paired in order. A regex scan for 2 to 60 characters between backticks paired the closing
+// backtick of a span it could not keep (`t`) with the next span's opening one, making the prose between two spans a subject (451 T54).
 fn spans(line: &str) -> Vec<&str> {
     let pieces: Vec<&str> = line.split('`').collect();
     let closed = pieces.len().saturating_sub(1);
@@ -85,21 +85,21 @@ fn subjects(line: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// A subject that is one ordinary word - letters alone, capitalized at most at its start (`end`, `well`, `street`, `Done`) - which
-/// prose also writes in its ordinary sense. Any other term is a name: a phrase (`780 sq ft`, `make land`), a path, a number, an
-/// identifier (`back_lane`, `FreeGround`) or a capitalized label (`GUESS`).
+// A subject that is one ordinary word - letters alone, capitalized at most at its start (`end`, `well`, `street`, `Done`) - which
+// prose also writes in its ordinary sense. Any other term is a name: a phrase (`780 sq ft`, `make land`), a path, a number, an
+// identifier (`back_lane`, `FreeGround`) or a capitalized label (`GUESS`).
 fn plain_word(subject: &str) -> bool {
     let mut chars = subject.chars();
     chars.next().is_some_and(char::is_alphabetic) && chars.all(char::is_lowercase)
 }
 
-/// Does `text` name `subject` in the sense the changed line did (451 T54)? A plain word only as that code span, since the word in
-/// prose is the ordinary word (the log's refusals on `end`, `well`, `street`, `edge`, `drawn`: 451's 66 candidates, 56 of them
-/// `end` read as "end" or inside Independent and `append_row`, measured 2026-11-21 from the commits at the snapshot and the refusal);
-/// any other term written out, bare or in a span, but never inside a longer word: neither of its ends, where that end is a word's
-/// character, runs on into one (`GUESS` not in GUESSES, `make land` not in `make landing`). The plain word's span is the literal
-/// `` `word` ``, not a span paired in order, since a line that opens inside a span wrapped from the line before pairs every backtick
-/// after it the wrong way (451's plan.md:107, which opens with the close of a span begun on line 106 and names "a last `end` line").
+// Does `text` name `subject` in the sense the changed line did (451 T54)? A plain word only as that code span, since the word in
+// prose is the ordinary word (the log's refusals on `end`, `well`, `street`, `edge`, `drawn`: 451's 66 candidates, 56 of them
+// `end` read as "end" or inside Independent and `append_row`, measured 2026-11-21 from the commits at the snapshot and the refusal);
+// any other term written out, bare or in a span, but never inside a longer word: neither of its ends, where that end is a word's
+// character, runs on into one (`GUESS` not in GUESSES, `make land` not in `make landing`). The plain word's span is the literal
+// `` `word` ``, not a span paired in order, since a line that opens inside a span wrapped from the line before pairs every backtick
+// after it the wrong way (451's plan.md:107, which opens with the close of a span begun on line 106 and names "a last `end` line").
 fn names(text: &str, subject: &str) -> bool {
     if plain_word(subject) {
         return text.contains(&format!("`{subject}`"));
@@ -113,8 +113,8 @@ fn names(text: &str, subject: &str) -> bool {
     })
 }
 
-/// `(old line, new line, the old line's words the change touched)` for each line the change REPLACED; pure insertions and deletions
-/// pair with nothing.
+// `(old line, new line, the old line's words the change touched)` for each line the change REPLACED; pure insertions and deletions
+// pair with nothing.
 fn changed_pairs(old: &str, new: &str) -> Vec<(String, String, String)> {
     let (a, b) = (py_lines(old), py_lines(new));
     let mut out = Vec::new();
@@ -132,21 +132,21 @@ fn changed_pairs(old: &str, new: &str) -> Vec<(String, String, String)> {
     out
 }
 
-/// For each line of a replaced passage, the words of it the change TOUCHED (451 T73): the passage read word by word, old against new,
-/// every word but one kept in place with both its neighbors. A word re-wrapped onto the next line keeps them, so it is no old value
-/// (451's `tasks`, `names` and `plan`: 12 of the 28 candidates T54 left, measured 2026-11-21 over the reconstructions at its
-/// snapshot and refusal); a word the rewrite kept in a rewritten clause does not, so the contract's "D5's `end` line of code 0" and
-/// plan.md:329's "`end` with code 1 ... count as rework", both since restated, are still caught by `code`, which the new passage writes
-/// too ("code 0, or 3 ...", "whatever its code"), where the values read from the whole passage lost them. Which neighbors count is
-/// a CONVENTION: a word is a run of non-space characters, its neighbors the next word either side, and the passage's two ends count as
-/// kept, since the lines beyond them are unchanged.
-///
-/// ACCEPTED, with its cost: over the guard log's 82 reconstructed refusals this drops 54 of 299 candidates and 4 of 57 refusals, and
-/// with them two lines a session revised that the line-by-line reading had caught by coincidence: 261's copse row (spec.md:273) and
-/// 316's label list (plan.md:65, edited 15 s after its refusal, so maybe already in hand). Each was stale by an omission, the new
-/// passage's words inserted before a sentence it kept whole, and carried no word the change touched. Priced: the values read from the
-/// whole passage (451 at 6, losing the contract's catch) and a line carrying two or more re-wrapped words kept (16 of the 54 back, 15
-/// of them wrong fires, 261's the one right one), measured 2026-11-21. Chosen by 451 T73's builder, for the launcher's ruling.
+// For each line of a replaced passage, the words of it the change TOUCHED (451 T73): the passage read word by word, old against new,
+// every word but one kept in place with both its neighbors. A word re-wrapped onto the next line keeps them, so it is no old value
+// (451's `tasks`, `names` and `plan`: 12 of the 28 candidates T54 left, measured 2026-11-21 over the reconstructions at its
+// snapshot and refusal); a word the rewrite kept in a rewritten clause does not, so the contract's "D5's `end` line of code 0" and
+// plan.md:329's "`end` with code 1 ... count as rework", both since restated, are still caught by `code`, which the new passage writes
+// too ("code 0, or 3 ...", "whatever its code"), where the values read from the whole passage lost them. Which neighbors count is
+// a CONVENTION: a word is a run of non-space characters, its neighbors the next word either side, and the passage's two ends count as
+// kept, since the lines beyond them are unchanged.
+//
+// ACCEPTED, with its cost: over the guard log's 82 reconstructed refusals this drops 54 of 299 candidates and 4 of 57 refusals, and
+// with them two lines a session revised that the line-by-line reading had caught by coincidence: 261's copse row (spec.md:273) and
+// 316's label list (plan.md:65, edited 15 s after its refusal, so maybe already in hand). Each was stale by an omission, the new
+// passage's words inserted before a sentence it kept whole, and carried no word the change touched. Priced: the values read from the
+// whole passage (451 at 6, losing the contract's catch) and a line carrying two or more re-wrapped words kept (16 of the 54 back, 15
+// of them wrong fires, 261's the one right one), measured 2026-11-21. Chosen by 451 T73's builder, for the launcher's ruling.
 fn touched(old: &[&str], new: &[&str]) -> Vec<String> {
     let (a, b) = (passage_words(old), passage_words(new));
     let (at, bt): (Vec<&str>, Vec<&str>) = (
@@ -167,7 +167,7 @@ fn touched(old: &[&str], new: &[&str]) -> Vec<String> {
     out
 }
 
-/// `(line index, word)` of a passage between two empty ends, which stand for the unchanged lines around it (`usize::MAX` their index).
+// `(line index, word)` of a passage between two empty ends, which stand for the unchanged lines around it (`usize::MAX` their index).
 fn passage_words<'a>(block: &[&'a str]) -> Vec<(usize, &'a str)> {
     let mut out = vec![(usize::MAX, "")];
     for (i, line) in block.iter().enumerate() {
@@ -177,7 +177,7 @@ fn passage_words<'a>(block: &[&'a str]) -> Vec<(usize, &'a str)> {
     out
 }
 
-/// For each line of `new` the change REPLACED (1-based), the whole old block it replaced (feature 442: a 3-line passage rewritten as 5).
+// For each line of `new` the change REPLACED (1-based), the whole old block it replaced (feature 442: a 3-line passage rewritten as 5).
 fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
     let Some(old) = old else {
         return HashMap::new();
@@ -193,7 +193,7 @@ fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
     out
 }
 
-/// A file no candidate may come from: a skipped name or a skipped directory.
+// A file no candidate may come from: a skipped name or a skipped directory.
 fn skipped(name: &str) -> bool {
     let path = Path::new(name);
     let last = path.file_name().unwrap_or_default().to_string_lossy();
@@ -207,7 +207,7 @@ fn skipped(name: &str) -> bool {
             .is_some_and(|p| p.iter().any(|c| c == SKIP_DIR))
 }
 
-/// `(line number, line)` of `text` that may be a candidate: none of a skipped file, none of the Review history, no task's dated `verify:` note.
+// `(line number, line)` of `text` that may be a candidate: none of a skipped file, none of the Review history, no task's dated `verify:` note.
 fn watched_lines<'a>(name: &str, text: &'a str) -> Vec<(usize, &'a str)> {
     if skipped(name) {
         return Vec::new();
@@ -224,7 +224,7 @@ fn watched_lines<'a>(name: &str, text: &'a str) -> Vec<(usize, &'a str)> {
     out
 }
 
-/// Every line of `new` that names a changed line's subject and still carries its old value.
+// Every line of `new` that names a changed line's subject and still carries its old value.
 pub fn stale_candidates(old: &Files, new: &Files) -> Vec<Candidate> {
     let wrote: HashMap<&String, HashMap<usize, String>> = new
         .iter()
@@ -287,7 +287,7 @@ pub fn stale_candidates(old: &Files, new: &Files) -> Vec<Candidate> {
     found
 }
 
-/// A subject's own words, COMMON ones included: they are never an old value.
+// A subject's own words, COMMON ones included: they are never an old value.
 fn tokens_all(line: &str) -> BTreeSet<String> {
     TOKEN
         .find_iter(line)
@@ -296,7 +296,7 @@ fn tokens_all(line: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// `{id: (line number, the item's whole text, its cited list)}`.
+// `{id: (line number, the item's whole text, its cited list)}`.
 fn items(text: &str, pattern: &Regex) -> BTreeMap<String, (usize, String, String)> {
     let lines = py_lines(text);
     let mut out = BTreeMap::new();
@@ -319,7 +319,7 @@ fn items(text: &str, pattern: &Regex) -> BTreeMap<String, (usize, String, String
     out
 }
 
-/// Each success criterion that cites a requirement the change REWROTE and was not itself touched (feature 442).
+// Each success criterion that cites a requirement the change REWROTE and was not itself touched (feature 442).
 pub fn criteria_left_behind(old: &Files, new: &Files) -> Vec<Candidate> {
     let mut found = Vec::new();
     for (name, text) in new {
@@ -368,9 +368,9 @@ pub fn criteria_left_behind(old: &Files, new: &Files) -> Vec<Candidate> {
     found
 }
 
-/// The candidates as a report: every one, or - given the command that prints them all (`rest`, the review-round guard's refusal) -
-/// the first few and "and N more:" with `rest` (451 T170: the guard's refusal showed 25 and reached a session at 10,345 characters,
-/// 2026-11-23; `make stale-terms`, the command it names, now prints every one, where it stopped at 25 with no way to the rest).
+// The candidates as a report: every one, or - given the command that prints them all (`rest`, the review-round guard's refusal) -
+// the first few and "and N more:" with `rest` (451 T170: the guard's refusal showed 25 and reached a session at 10,345 characters,
+// 2026-11-23; `make stale-terms`, the command it names, now prints every one, where it stopped at 25 with no way to the rest).
 #[must_use]
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn render(found: &[Candidate], rest: &str) -> String {
@@ -405,7 +405,7 @@ pub fn render(found: &[Candidate], rest: &str) -> String {
     format!("stale-terms: {} candidate(s) - each names a subject whose value CHANGED and still carries the old value:\n{listed}", found.len())
 }
 
-/// Every text file under `root`, under a million bytes, `__pycache__` aside.
+// Every text file under `root`, under a million bytes, `__pycache__` aside.
 fn read_dir(root: &Path) -> Files {
     let (mut out, mut todo) = (Files::new(), vec![root.to_path_buf()]);
     while let Some(dir) = todo.pop() {
@@ -438,7 +438,7 @@ fn read_dir(root: &Path) -> Files {
     out
 }
 
-/// The feature directory's text files as they stood at a git ref.
+// The feature directory's text files as they stood at a git ref.
 fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
     let base = format!("specs/{feature}/");
     let names = crate::cohort::git(
@@ -489,7 +489,7 @@ fn refused(words: &str) -> Reply {
     reply(String::new(), format!("stale-terms: {words}\n"), 2)
 }
 
-/// `record stale-terms <feature> [--clone DIR] [--against REF]`: exit 1 with candidates, as a search that found something.
+// `record stale-terms <feature> [--clone DIR] [--against REF]`: exit 1 with candidates, as a search that found something.
 pub fn cli(args: &[String]) -> Reply {
     let flag = |name: &str| {
         args.windows(2)
@@ -532,8 +532,8 @@ pub fn cli(args: &[String]) -> Reply {
     )
 }
 
-/// `record stale-dirs <old dir> <new dir> [<rest>]`: the review-round guard's question: the count and the rendered candidates - the
-/// first few and `<rest>` for the others where it is given ([`render`]) - or nothing.
+// `record stale-dirs <old dir> <new dir> [<rest>]`: the review-round guard's question: the count and the rendered candidates - the
+// first few and `<rest>` for the others where it is given ([`render`]) - or nothing.
 pub fn dirs_cli(args: &[String]) -> Reply {
     let (old, new, rest) = match args {
         [old, new] => (old, new, ""),

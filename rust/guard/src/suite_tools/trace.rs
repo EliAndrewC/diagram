@@ -1,7 +1,7 @@
-//! `l7r-guard trace` (feature 449 T050, the port of `tests/hooks/hooktrace.py`, feature 383 amendment 3): a guard suite's inputs by what it READ the last time it went
-//! green. Each suite runs under the preloaded C-library recorder (`tests/tooling/_deps_site/l7r_file_log.c`); every file it opens, stats or lists under the repository is
-//! kept by content when the suite goes green, and the suite is skipped while every read is unchanged. A suite that read the repository's own git directory (a clone of it:
-//! its content comes through git, which the recorder does not follow), or a file git ignores, is not traced: it keeps the `deps` key.
+// `l7r-guard trace` (feature 449 T050, the port of `tests/hooks/hooktrace.py`, feature 383 amendment 3): a guard suite's inputs by what it READ the last time it went
+// green. Each suite runs under the preloaded C-library recorder (`tests/tooling/_deps_site/l7r_file_log.c`); every file it opens, stats or lists under the repository is
+// kept by content when the suite goes green, and the suite is skipped while every read is unchanged. A suite that read the repository's own git directory (a clone of it:
+// its content comes through git, which the recorder does not follow), or a file git ignores, is not traced: it keeps the `deps` key.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Component, Path, PathBuf};
@@ -24,7 +24,7 @@ fn recorder_version(repo: &Path) -> String {
     std::fs::read(source(repo)).map_or_else(|_| String::new(), |b| sha256::hex(&b)[..12].to_owned())
 }
 
-/// The recorder, built once per version of its source: its path, or nothing.
+// The recorder, built once per version of its source: its path, or nothing.
 #[must_use]
 pub fn shim(repo: &Path, gitdir: &Path, compiler: &str) -> String {
     let version = recorder_version(repo);
@@ -50,7 +50,7 @@ pub fn shim(repo: &Path, gitdir: &Path, compiler: &str) -> String {
     String::new()
 }
 
-/// `os.path.relpath`, for absolute paths.
+// `os.path.relpath`, for absolute paths.
 fn relpath(path: &str, root: &Path) -> String {
     let normal = |p: &Path| -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
@@ -84,7 +84,7 @@ fn rel(path: &str, root: &Path) -> String {
     }
 }
 
-/// What a suite's log says it read, or None where it cannot be traced (git read the repository).
+// What a suite's log says it read, or None where it cannot be traced (git read the repository).
 #[must_use]
 pub fn reads(log: &Path, root: &Path) -> Option<(BTreeSet<String>, BTreeSet<String>)> {
     let (mut files, mut dirs) = (BTreeSet::new(), BTreeSet::new());
@@ -135,7 +135,7 @@ fn hash_file(path: &Path) -> String {
     )
 }
 
-/// What the tree holds now: each file's content id (`record_cache.content_ids`, untracked included) and each directory's entries.
+// What the tree holds now: each file's content id (`record_cache.content_ids`, untracked included) and each directory's entries.
 struct Now {
     root: PathBuf,
     ids: HashMap<String, String>,
@@ -179,7 +179,7 @@ impl Now {
         }
     }
 
-    /// A directory's entries as `json.dumps` wrote them, so a stamp kept before the port stands.
+    // A directory's entries as `json.dumps` wrote them, so a stamp kept before the port stands.
     fn dir_state(&self, rel: &str) -> String {
         let items: Vec<String> = self
             .entries
@@ -207,14 +207,14 @@ impl Now {
     }
 }
 
-/// A suite's trace at one of its kept keys (feature 451 T304): one trace a suite, `<guard>.trace.json` in the COMMON git directory, was
-/// replaced by each tree's green run, so trees of different content, run in turn, reran each other's suites; a trace is now kept a key
-/// each, the oldest past the bound (`HOOKS_STAMP_KEEP`, `hookrun.sh`'s knob, handed in) removed.
+// A suite's trace at one of its kept keys (feature 451 T304): one trace a suite, `<guard>.trace.json` in the COMMON git directory, was
+// replaced by each tree's green run, so trees of different content, run in turn, reran each other's suites; a trace is now kept a key
+// each, the oldest past the bound (`HOOKS_STAMP_KEEP`, `hookrun.sh`'s knob, handed in) removed.
 fn trace_file(gitdir: &Path, guard: &str, key: &str) -> PathBuf {
     gitdir.join(format!("hooks-test/traces/{guard}@{key}.json"))
 }
 
-/// A guard's kept traces, newest first.
+// A guard's kept traces, newest first.
 fn traces(gitdir: &Path, guard: &str) -> Vec<PathBuf> {
     let head = format!("{guard}@");
     let mine = |e: &std::fs::DirEntry| {
@@ -241,7 +241,7 @@ fn traces(gitdir: &Path, guard: &str) -> Vec<PathBuf> {
     found.into_iter().map(|(_, p)| p).collect()
 }
 
-/// Keep a green suite's reads at its key, and at most `keep` of its traces; nothing is kept where it cannot be traced, and the suite keeps the `deps` key.
+// Keep a green suite's reads at its key, and at most `keep` of its traces; nothing is kept where it cannot be traced, and the suite keeps the `deps` key.
 pub fn stamp(
     repo: &Path,
     gitdir: &Path,
@@ -285,7 +285,7 @@ fn unchanged(kept: &Value, key: &str, state: &dyn Fn(&str) -> String) -> bool {
     })
 }
 
-/// The guards with a kept trace whose reads are all unchanged, each with the key of its newest such trace.
+// The guards with a kept trace whose reads are all unchanged, each with the key of its newest such trace.
 #[must_use]
 pub fn fresh(repo: &Path, gitdir: &Path, root: &Path, guards: &[String]) -> Vec<(String, String)> {
     let kept: Vec<(&String, Vec<PathBuf>)> = guards
@@ -315,8 +315,8 @@ pub fn fresh(repo: &Path, gitdir: &Path, root: &Path, guards: &[String]) -> Vec<
         .collect()
 }
 
-/// `l7r-guard trace`: `shim <gitdir>`, `stamp <gitdir> <guard> <key> <keep> <log> <root>`, `fresh <gitdir> <root> <guard>...` (a line
-/// a fresh guard, `<guard> <key>`).
+// `l7r-guard trace`: `shim <gitdir>`, `stamp <gitdir> <guard> <key> <keep> <log> <root>`, `fresh <gitdir> <root> <guard>...` (a line
+// a fresh guard, `<guard> <key>`).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     answer(&tool_root(), args, "gcc")

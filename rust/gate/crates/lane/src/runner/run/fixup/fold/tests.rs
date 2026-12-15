@@ -1,4 +1,4 @@
-//! The superseded fix-ups the next one asked takes (468 T58): those ended since the last fix-up asked, a folded one left out.
+// The superseded fix-ups the next one asked takes (468 T58): those ended since the last fix-up asked, a folded one left out.
 
 use serde_json::{json, Value};
 
@@ -53,8 +53,8 @@ fn the_fix_ups_ended_superseded_since_the_last_one_asked_are_pending_until_folde
     assert_eq!(pending(&folded), own(&[("r2", "lane-2")]));
 }
 
-/// 468 T84: the reds a gate measures again - a crate's or a file's lint, format, test or cover-run, a guard message - are left to the
-/// next batch's gate; a tier review's finding, a first-pass row (though its text ends in a step's word) and an unknown form are not.
+// 468 T84: the reds a gate measures again - a crate's or a file's lint, format, test or cover-run, a guard message - are left to the
+// next batch's gate; a tier review's finding, a first-pass row (though its text ends in a step's word) and an unknown form are not.
 #[test]
 fn a_red_a_gate_measures_is_left_and_a_finding_or_a_row_is_folded() {
     for unit in [

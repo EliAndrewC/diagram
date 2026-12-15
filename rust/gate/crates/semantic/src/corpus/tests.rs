@@ -1,6 +1,6 @@
-//! The corpus in the Python's order (feature 449 T138): `sorted(rglob("*.txt"))` compares paths part by part (`a/b.txt` before
-//! `a-b/z.txt`), takes hidden files, links to files and folders named `*.txt`, and enters no linked folder (observed 2026-11-16 on a tree
-//! of each case through `CPython` 3.14.4's `pathlib`).
+// The corpus in the Python's order (feature 449 T138): `sorted(rglob("*.txt"))` compares paths part by part (`a/b.txt` before
+// `a-b/z.txt`), takes hidden files, links to files and folders named `*.txt`, and enters no linked folder (observed 2026-11-16 on a tree
+// of each case through `CPython` 3.14.4's `pathlib`).
 
 use l7r_shared::tempdir::TempDir;
 

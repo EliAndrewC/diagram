@@ -1,8 +1,8 @@
-//! The seat's dry way out of the frame (feature 444 T27 D3): straight runs off the canvas first, and where none is clear, a
-//! walk of the way-out grid's cells aimed at the nearest edge, each cell asked of the walls and the water as it is reached.
-//!
-//! Research:
-//!     the way out - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
+// The seat's dry way out of the frame (feature 444 T27 D3): straight runs off the canvas first, and where none is clear, a
+// walk of the way-out grid's cells aimed at the nearest edge, each cell asked of the walls and the water as it is reached.
+//
+// Research:
+//     the way out - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
 
 #![expect(
     clippy::many_single_char_names,
@@ -19,33 +19,33 @@ use super::{tally, Wall};
 use crate::field::fan::Pt;
 use crate::field::geom::seg_dist;
 
-/// The way-out grid (feet): finer than any neck a track would use, a neck under it no dry exit anyone would take.
-///
-/// Research:
-///     narrowest dry neck - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass D, 2026-10-25); a neck under 20 ft is not taken
+// The way-out grid (feet): finer than any neck a track would use, a neck under it no dry exit anyone would take.
+//
+// Research:
+//     narrowest dry neck - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass D, 2026-10-25); a neck under 20 ft is not taken
 pub const EXIT_CELL: f64 = 20.0;
 
-/// The straight runs tried off the canvas, one every 22.5 degrees.
-///
-/// Research:
-///     the straight runs - NONE: a search's breadth, deciding nothing about the place - the walk answers where no run is clear; 16 bearings
+// The straight runs tried off the canvas, one every 22.5 degrees.
+//
+// Research:
+//     the straight runs - NONE: a search's breadth, deciding nothing about the place - the walk answers where no run is clear; 16 bearings
 pub const BEARINGS: u32 = 16;
 
-/// The index of the walls' edges and the water lines (feet): wider than the farthest a wall's margin reaches, so the 3 x 3 cells
-/// round a point hold every edge and line that can block it.
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: an index's grain, which decides nothing about the place - 128 ft
+// The index of the walls' edges and the water lines (feet): wider than the farthest a wall's margin reaches, so the 3 x 3 cells
+// round a point hold every edge and line that can block it.
+//
+// Research:
+//     its salts, guards and sentinels - NONE: an index's grain, which decides nothing about the place - 128 ft
 pub const REACH_CELL: f64 = 128.0;
 
-/// How far a straight run keeps off each wall and each water line, in way-out cells: enough that every cell it passes through
-/// is one the walk could stand in, so a clear run is a way out the walk would find.
-///
-/// Research:
-///     its margins - NONE: they decide nothing about the place - 1.5 cells off a wall's margin, 1.75 off a water line, so the straight test is sufficient for the walk
+// How far a straight run keeps off each wall and each water line, in way-out cells: enough that every cell it passes through
+// is one the walk could stand in, so a clear run is a way out the walk would find.
+//
+// Research:
+//     its margins - NONE: they decide nothing about the place - 1.5 cells off a wall's margin, 1.75 off a water line, so the straight test is sufficient for the walk
 pub const RUN_KEEP: (f64, f64) = (1.5, 1.75);
 
-/// The distance between two segments.
+// The distance between two segments.
 #[must_use]
 pub fn seg_seg(a0: Pt, a1: Pt, b0: Pt, b1: Pt) -> f64 {
     let cross = |o: Pt, p: Pt, q: Pt| (p.0 - o.0) * (q.1 - o.1) - (p.1 - o.1) * (q.0 - o.0);
@@ -64,21 +64,21 @@ pub fn seg_seg(a0: Pt, a1: Pt, b0: Pt, b1: Pt) -> f64 {
         .min(seg_dist(b1, a0, a1))
 }
 
-/// The walls and the water, indexed for the way out.
+// The walls and the water, indexed for the way out.
 pub struct Exit<'a> {
     walls: &'a [Wall],
     strips: Vec<Strips>,
     edges: Vec<(Pt, Pt, f64, Option<usize>)>,
     cells: Cells,
     canvas: Pt,
-    /// Each way-out cell tested, and whether a track may stand in it.
+    // Each way-out cell tested, and whether a track may stand in it.
     tested: HashMap<(i64, i64), bool>,
-    /// Each cell a walk reached, and whether it is joined to an edge (true) or walled in (false).
+    // Each cell a walk reached, and whether it is joined to an edge (true) or walled in (false).
     known: HashMap<(i64, i64), bool>,
 }
 
 impl<'a> Exit<'a> {
-    /// Every wall edge (with its margin and wall) and every water line filed in the reach cells.
+    // Every wall edge (with its margin and wall) and every water line filed in the reach cells.
     #[must_use]
     pub fn new(
         walls: &'a [Wall],
@@ -117,7 +117,7 @@ impl<'a> Exit<'a> {
         }
     }
 
-    /// The edges filed in the cells within one reach cell of a box.
+    // The edges filed in the cells within one reach cell of a box.
     fn near(&self, lo: Pt, hi: Pt, tests: &mut u64) -> Vec<usize> {
         let (items, read) = self.cells.in_box(
             (lo.0 - REACH_CELL, lo.1 - REACH_CELL),
@@ -127,8 +127,8 @@ impl<'a> Exit<'a> {
         items
     }
 
-    /// Whether a straight run off the canvas from `start` along `dir` keeps clear of every wall by its margin and of every water
-    /// line - a sufficient test: a run that keeps them is a way out the walk would find.
+    // Whether a straight run off the canvas from `start` along `dir` keeps clear of every wall by its margin and of every water
+    // line - a sufficient test: a run that keeps them is a way out the walk would find.
     fn straight(&self, start: Pt, dir: Pt, tests: &mut u64) -> bool {
         let span = |v: f64, d: f64, edge: f64| {
             if d.abs() > 1e-9 {
@@ -183,11 +183,11 @@ impl<'a> Exit<'a> {
         true
     }
 
-    /// Whether a way-out cell centered at `c` is one a track may stand in: off every wall by its margin and half the cell's
-    /// diagonal, inside none, and a cell off every water line.
-    ///
-    /// Research:
-    ///     a track's clearance off wet ground - GUESS: research/questions/0081-village-lanes.drawing.html keeps a track off wet ground and gives no distance; a cell (20 ft) off a water line, a wall's margin and half a cell's diagonal (about 14 ft) off its edge, so every point of a walkable cell keeps the margin
+    // Whether a way-out cell centered at `c` is one a track may stand in: off every wall by its margin and half the cell's
+    // diagonal, inside none, and a cell off every water line.
+    //
+    // Research:
+    //     a track's clearance off wet ground - GUESS: research/questions/0081-village-lanes.drawing.html keeps a track off wet ground and gives no distance; a cell (20 ft) off a water line, a wall's margin and half a cell's diagonal (about 14 ft) off its edge, so every point of a walkable cell keeps the margin
     fn walkable(&self, c: Pt, tests: &mut u64) -> bool {
         let pad = EXIT_CELL * std::f64::consts::FRAC_1_SQRT_2;
         for i in self.near(c, c, tests) {
@@ -206,13 +206,13 @@ impl<'a> Exit<'a> {
         true
     }
 
-    /// Whether the seat at `start` has a dry way out of the frame: a clear straight run, else a walk of the way-out cells - from
-    /// the start's own cell, whatever stands there - that reaches a cell off the canvas, the cells nearest an edge taken first.
-    ///
-    /// Research:
-    ///     dry way out of the seat - research/questions/0081-village-lanes.drawing.html: lanes keep to dry ground; a walled-in head is refused
-    ///     a track keeps off wet ground - research/questions/0081-village-lanes.drawing.html: clear of every wall's margin and every water line
-    ///     the walk remembered - NONE: a memo across the margins the head falls back to; a cell tested is never tested again
+    // Whether the seat at `start` has a dry way out of the frame: a clear straight run, else a walk of the way-out cells - from
+    // the start's own cell, whatever stands there - that reaches a cell off the canvas, the cells nearest an edge taken first.
+    //
+    // Research:
+    //     dry way out of the seat - research/questions/0081-village-lanes.drawing.html: lanes keep to dry ground; a walled-in head is refused
+    //     a track keeps off wet ground - research/questions/0081-village-lanes.drawing.html: clear of every wall's margin and every water line
+    //     the walk remembered - NONE: a memo across the margins the head falls back to; a cell tested is never tested again
     pub fn has_exit(&mut self, start: Pt, counts: &mut HashMap<String, u64>) -> bool {
         let org = -2.0 * EXIT_CELL;
         let s = (
@@ -310,7 +310,7 @@ impl<'a> Exit<'a> {
     }
 }
 
-/// Whether `p` lies in any of `rings`, the rings walked whole - the test the walls' strips stand in for, kept for the tests.
+// Whether `p` lies in any of `rings`, the rings walked whole - the test the walls' strips stand in for, kept for the tests.
 #[cfg(test)]
 #[must_use]
 pub fn in_any(p: Pt, rings: &[Wall]) -> bool {

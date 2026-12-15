@@ -1,4 +1,4 @@
-//! `task_refs`' own tests (463 T148): a branch's name and its inverse, and the one read over both prefixes.
+// `task_refs`' own tests (463 T148): a branch's name and its inverse, and the one read over both prefixes.
 // GUARD_EDIT_OK: feature 463 T148 - the hand-in refs read in one place (step 9, unit B2a)
 
 use std::path::Path;
@@ -20,12 +20,12 @@ fn git(root: &Path, args: &[&str]) -> String {
     String::from_utf8(ran.stdout).unwrap().trim().to_owned()
 }
 
-/// The names a branch reads back as, from the name `branch_of` gives it.
+// The names a branch reads back as, from the name `branch_of` gives it.
 fn back(feature: &str, tasks: &[&str]) -> Vec<String> {
     names(&format!("refs/heads/{}", branch_of(feature, tasks)))
 }
 
-/// 463 T148: `branch_of` and its inverse round-trip one task, several, another feature's, and a set led by another feature's.
+// 463 T148: `branch_of` and its inverse round-trip one task, several, another feature's, and a set led by another feature's.
 #[test]
 fn branch_of_and_names_round_trip() {
     assert_eq!(branch_of("463", &["T148"]), "task/463-T148");
@@ -52,7 +52,7 @@ fn branch_of_and_names_round_trip() {
     assert!(back("463", &[]).is_empty());
 }
 
-/// A done ref stands for its one name; a ref under neither prefix, and a malformed branch, for none.
+// A done ref stands for its one name; a ref under neither prefix, and a malformed branch, for none.
 #[test]
 fn names_of_a_done_ref_and_of_no_hand_in_ref() {
     assert_eq!(names(&format!("{DONE_REFS}451-T5")), ["451-T5"]);
@@ -67,8 +67,8 @@ fn names_of_a_done_ref_and_of_no_hand_in_ref() {
     );
 }
 
-/// 463 T148: `read` on a scratch repository with a done ref and a two-task branch lists three names, each with its ref's full name
-/// and commit, in one read; `commits` gives the two commits alone; a ref under neither prefix is not read.
+// 463 T148: `read` on a scratch repository with a done ref and a two-task branch lists three names, each with its ref's full name
+// and commit, in one read; `commits` gives the two commits alone; a ref under neither prefix is not read.
 #[test]
 fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
     let tmp = TempDir::new("task-refs-read");
@@ -109,7 +109,7 @@ fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
     );
 }
 
-/// 462 T650's rule: a git that did not start is said, never read as none; a git that ran and failed (no repository) is said too.
+// 462 T650's rule: a git that did not start is said, never read as none; a git that ran and failed (no repository) is said too.
 #[test]
 fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
     let err = read_of(Err(std::io::Error::other("no git")), Path::new("/x")).unwrap_err();
@@ -121,8 +121,8 @@ fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
     assert!(commits(&tmp).is_err());
 }
 
-/// 463 T161: a task branch a worktree's HEAD names - a held tree's handout branch at its base, before any hand-in - is passed over,
-/// whichever tree asks; detached (the hand-in, T158), it is read again. A done ref is never checked out, so is always read.
+// 463 T161: a task branch a worktree's HEAD names - a held tree's handout branch at its base, before any hand-in - is passed over,
+// whichever tree asks; detached (the hand-in, T158), it is read again. A done ref is never checked out, so is always read.
 #[test]
 fn read_passes_over_a_task_branch_a_worktree_stands_on() {
     let tmp = TempDir::new("task-refs-checked-out");

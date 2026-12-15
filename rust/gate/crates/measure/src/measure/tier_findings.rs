@@ -1,6 +1,6 @@
-//! `l7r-gate measure tier-findings` (`make tier-findings`; feature 464 T06, FR-012 as amended 2026-11-28): the tier review's
-//! findings a class at a time, each with how many a dependent had to change for and how many had occurred before the fix - the
-//! process reviewer's figures, never a bare count. The log and its reading are the reviews crate's `tier_review`.
+// `l7r-gate measure tier-findings` (`make tier-findings`; feature 464 T06, FR-012 as amended 2026-11-28): the tier review's
+// findings a class at a time, each with how many a dependent had to change for and how many had occurred before the fix - the
+// process reviewer's figures, never a bare count. The log and its reading are the reviews crate's `tier_review`.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,7 @@ use l7r_gate_reviews::reviews::tier_review;
 
 use crate::Reply;
 
-/// The table for the clone `root` belongs to (its git common directory's lane log).
+// The table for the clone `root` belongs to (its git common directory's lane log).
 #[must_use]
 pub fn cli(_rest: &[String], root: &Path) -> Reply {
     let common = std::process::Command::new("git")

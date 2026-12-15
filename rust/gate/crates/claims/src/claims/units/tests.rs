@@ -1,5 +1,5 @@
-//! The units: a procedure document's sections, a Rust file's items, the JSON the runner hands over, the walk of `rust/` (each value
-//! the Python reader's own on the same text, read 2026-11-11).
+// The units: a procedure document's sections, a Rust file's items, the JSON the runner hands over, the walk of `rust/` (each value
+// the Python reader's own on the same text, read 2026-11-11).
 
 use std::path::Path;
 
@@ -103,7 +103,7 @@ fn a_rust_file_is_read_by_its_items() {
         ("after", 18, 18),
     ];
     assert_eq!(names, want.map(|(q, f, l)| (q.to_owned(), f, l)).to_vec());
-    let (errors, units) = rust_units("//! Research:\n//!     bad\n/// Research: x - NONE\nfn a() {}\n/// Research: broken\nfn b() {}\n", "x.rs");
+    let (errors, units) = rust_units("// Research:\n//     bad\n\n// Research: x - NONE\nfn a() {}\n// Research: broken\nfn b() {}\n", "x.rs");
     assert_eq!(errors.len(), 1);
     assert!(units[1].claims.is_empty() && !units[1].inherited && units[1].errors.len() == 1);
 }
@@ -118,7 +118,7 @@ fn lines_split_as_python_splits_them() {
     assert_eq!(splitlines("no end"), vec!["no end"]);
 }
 
-/// The tests' way to write a deleted `.py` unit (the runner it crossed left with feature 449 T158).
+// The tests' way to write a deleted `.py` unit (the runner it crossed left with feature 449 T158).
 #[test]
 fn a_unit_is_read_from_json() {
     let v = json!({"path": "l7r/a.py", "qualname": "T", "kind": "constant", "lineno": 3, "end_lineno": 5, "claims": ["t - NONE", "broken"],
@@ -158,12 +158,12 @@ fn the_rust_walk_skips_the_tooling_crates_and_targets_and_keeps_python_order() {
     assert!(rglob(Path::new("/no/such/dir"), ".rs").is_empty());
 }
 
-/// The engine's slices (S7-S12) port into new crates: one NEW under `rust/` is walked with nothing declared - its claims read, its
-/// target and a parked copy pruned - so the claims track it from its first commit (feature 449 T165).
+// The engine's slices (S7-S12) port into new crates: one NEW under `rust/` is walked with nothing declared - its claims read, its
+// target and a parked copy pruned - so the claims track it from its first commit (feature 449 T165).
 #[test]
 fn a_new_crate_under_rust_is_walked_with_nothing_declared() {
     let root = crate::checks::scratch("claims-units-new-crate");
-    let claimed = "/// Research: the reach - NONE: plumbing\npub fn sheet() {}\n";
+    let claimed = "// Research: the reach - NONE: plumbing\npub fn sheet() {}\n";
     put(&root, "rust/mode_a/src/lib.rs", claimed);
     put(&root, "rust/mode_a/src/sheet/walls.rs", claimed);
     put(&root, "rust/mode_a/target/debug/build/x.rs", claimed);
@@ -193,7 +193,7 @@ fn a_new_crate_under_rust_is_walked_with_nothing_declared() {
 
 #[test]
 fn a_statement_between_a_doc_and_its_item_ends_the_doc() {
-    let got = items("/// a doc\nuse x;\nfn a() {}\n", 0, "", false);
+    let got = items("// a doc\nuse x;\nfn a() {}\n", 0, "", false);
     assert_eq!(got[0].4, "");
 }
 
@@ -218,8 +218,8 @@ fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
     assert!(!units[0].inherited && units[1].claims.is_empty());
 }
 
-/// A raw literal's inner quotes and backslashes do not end it, so the statics after one keep their own units (feature 449 T172:
-/// read as a plain string, `r#"\sid="..."#`'s first inner quote closed it and the next statics ran into its unit).
+// A raw literal's inner quotes and backslashes do not end it, so the statics after one keep their own units (feature 449 T172:
+// read as a plain string, `r#"\sid="..."#`'s first inner quote closed it and the next statics ran into its unit).
 #[test]
 fn a_raw_string_ends_at_its_own_close() {
     let text = "static A: &str = r#\"\\sid=\"([^\"]+)\"\"#;\nstatic B: &[u8] = br##\"a\"# \"##;\nstatic C: &str = r\"\\\";\nstatic D: u8 = 1;\nfn r#type() {}\nstatic E: &str = r#\"open";
@@ -252,7 +252,7 @@ fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
     assert_eq!(super::ITEM_ASKED.with(std::cell::Cell::get), 5);
 }
 
-/// 484 T36: a document no procedure names is read as it stands, its parts never joined to it.
+// 484 T36: a document no procedure names is read as it stands, its parts never joined to it.
 #[test]
 fn a_document_no_procedure_names_is_read_as_it_stands() {
     let root = l7r_shared::tempdir::TempDir::new("claims-units-plain-doc");

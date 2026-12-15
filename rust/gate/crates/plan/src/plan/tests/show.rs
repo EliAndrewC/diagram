@@ -1,6 +1,6 @@
-//! 451 T501: `l7r-gate plan section <feature> <task[,task]> [--cited]` prints exactly a task's plan sections and no other task's, so a
-//! builder reads its own sections instead of grepping the whole plan into context (451 T499: 3.68 MB of plan text in builders' tool
-//! results over two days, 14.7% of them, by grep 49.7% and sed ranges 32.7%).
+// 451 T501: `l7r-gate plan section <feature> <task[,task]> [--cited]` prints exactly a task's plan sections and no other task's, so a
+// builder reads its own sections instead of grepping the whole plan into context (451 T499: 3.68 MB of plan text in builders' tool
+// results over two days, 14.7% of them, by grep 49.7% and sed ranges 32.7%).
 
 use super::super::sections::parses;
 use super::super::show::cited;
@@ -128,8 +128,8 @@ fn another_feature_s_number_carries_across_a_list_of_its_ids() {
     assert_eq!(cited(text, "451", &skip), ["T96", "T97", "T98", "T99"]);
 }
 
-/// 451 T537: after `plan split`, an archived task's sections print as they did from the flat plan-done.md, read from its part alone;
-/// a second split folds a tail in; a split that cannot write names the file.
+// 451 T537: after `plan split`, an archived task's sections print as they did from the flat plan-done.md, read from its part alone;
+// a second split folds a tail in; a split that cannot write names the file.
 #[test]
 fn a_split_archive_prints_an_archived_task_as_the_flat_file_did() {
     let root = repo();
@@ -172,9 +172,9 @@ fn a_split_archive_prints_an_archived_task_as_the_flat_file_did() {
     );
 }
 
-/// 461 T181: a plan decision's id (`D21`) prints that decision's section - its heading to the next heading of its level or above,
-/// from plan.md, else plan-done.md - where it had been read as the task `TD21` and refused, leaving a brief that names a decision
-/// with no way to print it but the grep and sed the builder rule forbids.
+// 461 T181: a plan decision's id (`D21`) prints that decision's section - its heading to the next heading of its level or above,
+// from plan.md, else plan-done.md - where it had been read as the task `TD21` and refused, leaving a brief that names a decision
+// with no way to print it but the grep and sed the builder rule forbids.
 #[test]
 fn a_decision_id_prints_its_section_from_the_plan_or_its_archive() {
     let plan = "# plan\n\n**D1 - a bold decision.** one\nstill one\n\n**D2 - another.** two\n\n## Design decisions\n\n### D3 - a heading decision\n\n**Decision.** three\n\n#### D3's detail\n\n- deep\n\n### D3a - not D3\n\n- three a\n\n## Tasks\n\n### T05 (D3's task)\n\n- five\n";
@@ -215,9 +215,9 @@ fn a_decision_id_prints_its_section_from_the_plan_or_its_archive() {
     assert!(show("D21").starts_with("==> D21 (plan-done.md)\n### D21 - an archived decision\n"));
 }
 
-/// 477 T59: a decision written as a bullet (`- **D5 <title>.** ...`, 27 decisions of 479's plan and the form of 49 plans) prints from
-/// its line to the next bullet decision or heading - `T=D5` had answered "no decision of that id" (479 T01's builder, 2026-12-07) - and
-/// `--cited` adds the decisions a task's section names, as it adds the tasks; another feature's `449 D2` is not this plan's.
+// 477 T59: a decision written as a bullet (`- **D5 <title>.** ...`, 27 decisions of 479's plan and the form of 49 plans) prints from
+// its line to the next bullet decision or heading - `T=D5` had answered "no decision of that id" (479 T01's builder, 2026-12-07) - and
+// `--cited` adds the decisions a task's section names, as it adds the tasks; another feature's `449 D2` is not this plan's.
 #[test]
 fn a_bullet_decision_prints_its_section_and_is_cited() {
     let plan = "# plan\n\n## Decisions\n\n- **D1 Where the notes live.** one\n  still one\n- a plain bullet, still D1's\n  - **D2**: a nested list, not a decision\n- **D10 - not D1.** ten\n- **D4, the grounds.** four\n\n**D6 - a bold decision.** six\n- **D7** seven\n\n## Tasks\n\n### T05 (the bath)\n\n- by D1 and D6, after T06; 449 D10, D7 and 451 D9\n\n### T06 (the wells)\n\n- six\n";
@@ -266,9 +266,9 @@ fn a_bullet_decision_prints_its_section_and_is_cited() {
     );
 }
 
-/// 474 T22 (472 T32): a heading's text prints that heading's section - to the next heading of its level or above, from plan.md, else
-/// plan-done.md - so a builder of a plan's `### Step <n>` unit, which no task heading opens, reads it here: `T="Step 2"` had printed
-/// "`TStep`: no section of its own" (463 T016, T024, 2026-12-01). Its first words match, case aside, and never a longer number.
+// 474 T22 (472 T32): a heading's text prints that heading's section - to the next heading of its level or above, from plan.md, else
+// plan-done.md - so a builder of a plan's `### Step <n>` unit, which no task heading opens, reads it here: `T="Step 2"` had printed
+// "`TStep`: no section of its own" (463 T016, T024, 2026-12-01). Its first words match, case aside, and never a longer number.
 #[test]
 fn a_heading_s_text_prints_its_section() {
     let plan = "# plan\n\n## The steps\n\nin order\n\n### Step 1 - the baseline\n\n- one, by T05\n\n### Step 2 - the resolver (D3)\n\n- two\n\n#### Step 2's detail\n\n- deep\n\n### Step 20 - not two\n\n- twenty\n\n## Tasks\n\n### T05 (five)\n\n- five\n";
@@ -308,9 +308,9 @@ fn a_heading_s_text_prints_its_section() {
     );
 }
 
-/// 470 T83: a task whose plan holds only the unfilled stub `make task-add` wrote has no plan section - said in one plain line, not the
-/// stub's placeholders printed as if they were its section (474 T21's and 472 T19's builders, 2026-12-03); a filled-in block beside a
-/// stub's is a section, printed whole.
+// 470 T83: a task whose plan holds only the unfilled stub `make task-add` wrote has no plan section - said in one plain line, not the
+// stub's placeholders printed as if they were its section (474 T21's and 472 T19's builders, 2026-12-03); a filled-in block beside a
+// stub's is a section, printed whole.
 #[test]
 fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     let mut plan = format!(
@@ -339,8 +339,8 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     assert!(out.starts_with("==> T12 (plan.md)\n### T12 ("), "{out}");
 }
 
-/// 477 T26: a task's findings `make task-add FOLD_INTO=` wrote under its open box are printed with its section, so its builder
-/// builds them; another task's are not.
+// 477 T26: a task's findings `make task-add FOLD_INTO=` wrote under its open box are printed with its section, so its builder
+// builds them; another task's are not.
 #[test]
 fn a_task_s_folded_findings_print_with_its_section() {
     let root = repo();

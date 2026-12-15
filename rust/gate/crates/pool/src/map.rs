@@ -1,14 +1,14 @@
-//! `make map MAP=<folder|spec>` (feature 449 T221): one pool map - a hamlet, a generated compound or a hand sheet - drawn by its engine
-//! through the generation cache ([`crate::cache`]), or served from it, and said: `CACHED`, `REGENERATED` (with why) or, a frozen legacy
-//! exhibit, `FROZEN`. `MAP=--all` does every live map of the pool in one run (render-sync's, and the counting run's).
-//!
-//! THE ONE DRIVER: before T221 a map was its `.gen.py` (six of them, each calling `interactive/sheet.py`), run by `pipeline/regen.py`
-//! under `gencache.py`'s key, and a hamlet was not a `make map` at all. Now the walk's kind names the engine and the spec - a hamlet's
-//! `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg` - and nothing per map is code.
-//!
-//! The map is named by its folder (`pool/<tier>/<map>`), any file in it, or its bare name.
-//!
-//! Research: plumbing - NONE: finds a map and says what the cache did with it, deciding nothing about a place
+// `make map MAP=<folder|spec>` (feature 449 T221): one pool map - a hamlet, a generated compound or a hand sheet - drawn by its engine
+// through the generation cache ([`crate::cache`]), or served from it, and said: `CACHED`, `REGENERATED` (with why) or, a frozen legacy
+// exhibit, `FROZEN`. `MAP=--all` does every live map of the pool in one run (render-sync's, and the counting run's).
+//
+// THE ONE DRIVER: before T221 a map was its `.gen.py` (six of them, each calling `interactive/sheet.py`), run by `pipeline/regen.py`
+// under `gencache.py`'s key, and a hamlet was not a `make map` at all. Now the walk's kind names the engine and the spec - a hamlet's
+// `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg` - and nothing per map is code.
+//
+// The map is named by its folder (`pool/<tier>/<map>`), any file in it, or its bare name.
+//
+// Research: plumbing - NONE: finds a map and says what the cache did with it, deciding nothing about a place
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,10 +17,10 @@ use crate::cache::{self, engine::Binaries, Options, Outcome, Verdict};
 use crate::counts::Counts;
 use crate::walk::{walk, Kind, Map, Walk};
 
-/// The map a target names: a folder or a file in one (from the root, or a path under it), or a bare name.
-///
-/// # Errors
-/// No map folder of the walk is named.
+// The map a target names: a folder or a file in one (from the root, or a path under it), or a bare name.
+//
+// # Errors
+// No map folder of the walk is named.
 pub fn resolve<'a>(root: &Path, w: &'a Walk, target: &str) -> Result<&'a Map, String> {
     let trimmed = target.trim_end_matches('/');
     let at = Path::new(trimmed);
@@ -43,7 +43,7 @@ pub fn resolve<'a>(root: &Path, w: &'a Walk, target: &str) -> Result<&'a Map, St
     })
 }
 
-/// An outcome's line on stdout, or (failed) on stderr.
+// An outcome's line on stdout, or (failed) on stderr.
 fn said(o: &Outcome, out: &mut String, err: &mut String) {
     err.push_str(&o.said);
     let _ = match &o.verdict {
@@ -60,7 +60,7 @@ fn said(o: &Outcome, out: &mut String, err: &mut String) {
     };
 }
 
-/// `map <target>...` or `map --all`, with the engines' binaries from `binaries`: each map's line, exit 1 where one failed.
+// `map <target>...` or `map --all`, with the engines' binaries from `binaries`: each map's line, exit 1 where one failed.
 #[must_use]
 pub fn cli(root: &Path, args: &[&str], binaries: &mut dyn Binaries, opts: Options) -> crate::Said {
     let w = walk(root);
@@ -108,7 +108,7 @@ pub fn cli(root: &Path, args: &[&str], binaries: &mut dyn Binaries, opts: Option
     (out, err, i32::from(failed))
 }
 
-/// The command's usage.
+// The command's usage.
 pub const USAGE: &str =
     "usage: pool map <pool/<tier>/<map> | a file in it | its name>... | pool map --all\n";
 

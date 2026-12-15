@@ -1,29 +1,29 @@
-//! A LINK ON A MIXED INCREMENTAL SESSION, healed once (feature 451 T336). A rustc killed past its front end - a build cut short by
-//! the first pre-warm (`prewarm.rs`), a command's timeout, an interrupt - can leave the crate's last FINISHED incremental session
-//! written into, and every later build of that crate then fails its link - `rust-lld: error: undefined hidden symbol: ...
-//! .llvm.<n>`, referenced from `<crate>-<hash>.<unit>.rcgu.o` - until the crate's incremental directories are removed: a builder
-//! met it as a test build red twice on code that was right, and found a directory by hand (2026-11-26). Measured the same day in
-//! a pool tree on `rust/guard`: 29 of 54 tries with a build cut failed so (by SIGTERM, SIGINT and SIGKILL), 0 of 20 left to finish,
-//! and each of the 29 built once the crate's incremental directories were gone (`docs/records/measurements/2026-11-26/prewarm-link/`). Shown:
-//! a cut build changes files of the finished session in place (same inode). INFERRED, not read in rustc: that the working
-//! session's files are hard links of the finished one's, written in place under the dev profile's `opt-level = 2`.
-//!
-//! So the test build that fails this way (`built`, asked by `stepped`) drops EVERY incremental directory of each crate the linker
-//! names (`<profile>/incremental/<crate>-*`: what healed 29 of 29, and once live on 2026-12-01, the real `make rust-test
-//! CRATE=rust/guard` on a cache broken by cut builds - 7 directories dropped, `link-heal` 73 s at load about 35, 798 tests green,
-//! 472 T02, `docs/records/measurements/2026-12-01/t02-link-heal/`; the one directory holding the named unit healed once on 2026-11-26 and
-//! once in that run, 1 of 7 dropped, 58.5 s at load about 30 - two tries against thirty, so the narrower drop is not taken) and
-//! each named build's fingerprint (so an rlib built from the mix
-//! is rebuilt too, as the launcher's retry does), under cargo's own lock of the build directory, and asks the build ONCE more,
-//! never again: the crate compiles from nothing (`rust/guard` 22 to 44 s against an 11 s incremental build). It writes a `Phase`
-//! line, step `link-heal` (`phase.rs`), spanning the drop and the second build, inside the `build` line's span.
-//!
-//! ONE HEAL, REACHED FROM EACH BUILD THIS TOOL RUNS (feature 462 T146, T206): the test build (`built`, from `stepped`, which a red
-//! binary key's build falls through to) and the coverage build (`cover.rs`, its family's build directory named, `healed_under`,
-//! tried once a family: the crate-by-crate builds after a failed heal heal nothing again). The two launchers heal their own builds
-//! in shell, the tools' (`scripts/gates/l7r-gate.sh`, feature 451 T142) and the guard's (`scripts/hooks/l7r-guard.sh`, 451 T449),
-//! and cannot reach this code: each builds the binary that would hold it, in the tool profile whose `l7r_shared` is what fails to
-//! link, and the guard's hooks never wait on the gate's tool.
+// A LINK ON A MIXED INCREMENTAL SESSION, healed once (feature 451 T336). A rustc killed past its front end - a build cut short by
+// the first pre-warm (`prewarm.rs`), a command's timeout, an interrupt - can leave the crate's last FINISHED incremental session
+// written into, and every later build of that crate then fails its link - `rust-lld: error: undefined hidden symbol: ...
+// .llvm.<n>`, referenced from `<crate>-<hash>.<unit>.rcgu.o` - until the crate's incremental directories are removed: a builder
+// met it as a test build red twice on code that was right, and found a directory by hand (2026-11-26). Measured the same day in
+// a pool tree on `rust/guard`: 29 of 54 tries with a build cut failed so (by SIGTERM, SIGINT and SIGKILL), 0 of 20 left to finish,
+// and each of the 29 built once the crate's incremental directories were gone (`docs/records/measurements/2026-11-26/prewarm-link/`). Shown:
+// a cut build changes files of the finished session in place (same inode). INFERRED, not read in rustc: that the working
+// session's files are hard links of the finished one's, written in place under the dev profile's `opt-level = 2`.
+//
+// So the test build that fails this way (`built`, asked by `stepped`) drops EVERY incremental directory of each crate the linker
+// names (`<profile>/incremental/<crate>-*`: what healed 29 of 29, and once live on 2026-12-01, the real `make rust-test
+// CRATE=rust/guard` on a cache broken by cut builds - 7 directories dropped, `link-heal` 73 s at load about 35, 798 tests green,
+// 472 T02, `docs/records/measurements/2026-12-01/t02-link-heal/`; the one directory holding the named unit healed once on 2026-11-26 and
+// once in that run, 1 of 7 dropped, 58.5 s at load about 30 - two tries against thirty, so the narrower drop is not taken) and
+// each named build's fingerprint (so an rlib built from the mix
+// is rebuilt too, as the launcher's retry does), under cargo's own lock of the build directory, and asks the build ONCE more,
+// never again: the crate compiles from nothing (`rust/guard` 22 to 44 s against an 11 s incremental build). It writes a `Phase`
+// line, step `link-heal` (`phase.rs`), spanning the drop and the second build, inside the `build` line's span.
+//
+// ONE HEAL, REACHED FROM EACH BUILD THIS TOOL RUNS (feature 462 T146, T206): the test build (`built`, from `stepped`, which a red
+// binary key's build falls through to) and the coverage build (`cover.rs`, its family's build directory named, `healed_under`,
+// tried once a family: the crate-by-crate builds after a failed heal heal nothing again). The two launchers heal their own builds
+// in shell, the tools' (`scripts/gates/l7r-gate.sh`, feature 451 T142) and the guard's (`scripts/hooks/l7r-guard.sh`, 451 T449),
+// and cannot reach this code: each builds the binary that would hold it, in the tool profile whose `l7r_shared` is what fails to
+// link, and the guard's hooks never wait on the gate's tool.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -32,28 +32,28 @@ use std::time::SystemTime;
 
 use super::{cargo, phase, Ran, Told, World};
 
-/// The linker's words for it.
+// The linker's words for it.
 pub(super) const SIGN: &str = "undefined hidden symbol";
-/// The `Phase` step of a heal: the drop and the one build after it.
+// The `Phase` step of a heal: the drop and the one build after it.
 pub(super) const STEP: &str = "link-heal";
-/// The seconds it waits for cargo's lock of a build directory (GUESS, a knob): past the longest single crate's build measured,
-/// 82.7 s (451 T316), which a pre-warm finishing its crate in the tree can hold it for.
-/// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`
+// The seconds it waits for cargo's lock of a build directory (GUESS, a knob): past the longest single crate's build measured,
+// 82.7 s (451 T316), which a pre-warm finishing its crate in the tree can hold it for.
+// PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`
 pub(super) const LOCK_S: f64 = 120.0;
 
-/// What the linker's words name, under this tree's target directory.
+// What the linker's words name, under this tree's target directory.
 #[derive(Default)]
 struct Named {
-    /// The build directories (`<target>/<profile>`), whose `.cargo-lock` is held for the drop.
+    // The build directories (`<target>/<profile>`), whose `.cargo-lock` is held for the drop.
     profiles: BTreeSet<PathBuf>,
-    /// Every incremental directory of each named crate.
+    // Every incremental directory of each named crate.
     sessions: BTreeSet<PathBuf>,
-    /// Each named build's fingerprint.
+    // Each named build's fingerprint.
     prints: BTreeSet<PathBuf>,
 }
 
-/// A unit is `<crate>-<hash>.<unit>.rcgu.o`, met as a path under `<profile>/deps/` or as a member of an rlib whose path came just
-/// before it; only a profile under `target` is read.
+// A unit is `<crate>-<hash>.<unit>.rcgu.o`, met as a path under `<profile>/deps/` or as a member of an rlib whose path came just
+// before it; only a profile under `target` is read.
 fn named(target: &Path, stderr: &str) -> Named {
     let mut found = Named::default();
     let mut profile: Option<PathBuf> = None;
@@ -100,9 +100,9 @@ fn name(path: &Path) -> String {
         .into_owned()
 }
 
-/// A crate's test build (`cargo test --no-run`, `args`), its link on a mixed session healed once. A heal that linked is said here,
-/// on the gate's own stderr: `stepped` goes on to the run and keeps nothing a green build said. The first build runs in the lane it
-/// was told (`told`, feature 451 T347); the one after a heal has had fingerprints dropped, is no crate alone, and takes a wide slot.
+// A crate's test build (`cargo test --no-run`, `args`), its link on a mixed session healed once. A heal that linked is said here,
+// on the gate's own stderr: `stepped` goes on to the run and keeps nothing a green build said. The first build runs in the lane it
+// was told (`told`, feature 451 T347); the one after a heal has had fingerprints dropped, is no crate alone, and takes a wide slot.
 pub(super) fn built(world: &World, args: &[&str], manifest: &Path, told: &Told) -> Ran {
     let first = told.cargo(world, args, manifest);
     let red = first.code != 0;
@@ -115,10 +115,10 @@ pub(super) fn built(world: &World, args: &[&str], manifest: &Path, told: &Told) 
     done
 }
 
-/// `built`, a crate's test build: where its link failed on a mixed session, the named crates' incremental directories are dropped
-/// and `again` asked, once; its answer is the build's, under a line that says what was done. Any other result comes back as it
-/// is, and so does this one where no incremental directory is named (a fingerprint alone dropped would rebuild from the same
-/// session) or cargo's lock is not had.
+// `built`, a crate's test build: where its link failed on a mixed session, the named crates' incremental directories are dropped
+// and `again` asked, once; its answer is the build's, under a line that says what was done. Any other result comes back as it
+// is, and so does this one where no incremental directory is named (a fingerprint alone dropped would rebuild from the same
+// session) or cargo's lock is not had.
 pub(super) fn healed(
     world: &World,
     manifest: &Path,
@@ -133,8 +133,8 @@ pub(super) fn healed(
     healed_under(world, &target, &[manifest], built, lock_s, again)
 }
 
-/// `healed` for a build with a target directory of its own (`target`: the coverage build's family directory, feature 462 T206), its
-/// `link-heal` line over every crate the build was asked for (`manifests`).
+// `healed` for a build with a target directory of its own (`target`: the coverage build's family directory, feature 462 T206), its
+// `link-heal` line over every crate the build was asked for (`manifests`).
 pub(super) fn healed_under(
     world: &World,
     target: &Path,

@@ -1,18 +1,18 @@
-//! A READY TASK LANDS BESIDE THE MARK'S (feature 451 T101). WHY: with builders rolling (T88) the clone's one active-task mark names
-//! whichever task started last, and the hold (`shared::speckit::holding`, 405 D4) refused any landing that did not tick it - T81, T88
-//! and T93, each CLEAR and closing-checked, were refused "held by T97" at 18:32:27Z on 2026-11-21 (the 451 event log's `end` line, code
-//! 2), T97 started 61 s before; the session moved the mark to T88 by hand (a task-start at 18:32:49Z), landed them at 18:40:27Z and
-//! started T97 again at 18:41:08Z (the clone's `task-starts.jsonl`).
-//!
-//! WHAT THE MARK STILL HOLDS: the hold stopped a landing from pushing the worked task's half-done commits. So a landing is held by the
-//! mark's task unless EACH task it lands is ready beside it: started in this clone (`task-starts.jsonl`, the record the event log files
-//! by, never the mark), its plan section carrying a current CLEAR verdict (`l7r-gate plan decided <root> <feature> <task>`, the
-//! builder-stop guard's question), and its files its own - no file of the delta (`origin/main...HEAD`) holds an edit another open task's
-//! line names, made after the file last landed and before the delta's last commit of it. The feature's plan.md, tasks.md and
-//! plan-review.json are judged by section instead (`scoped.rs` commits only the landing's own), and the review ledger by nobody: every
-//! task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the push, where `sync-with-main.sh` and the CI merge
-//! ask the same hold again; the ruling reads the delta and the tasks, never which task the mark names, so a task started while the gate
-//! runs moves nothing.
+// A READY TASK LANDS BESIDE THE MARK'S (feature 451 T101). WHY: with builders rolling (T88) the clone's one active-task mark names
+// whichever task started last, and the hold (`shared::speckit::holding`, 405 D4) refused any landing that did not tick it - T81, T88
+// and T93, each CLEAR and closing-checked, were refused "held by T97" at 18:32:27Z on 2026-11-21 (the 451 event log's `end` line, code
+// 2), T97 started 61 s before; the session moved the mark to T88 by hand (a task-start at 18:32:49Z), landed them at 18:40:27Z and
+// started T97 again at 18:41:08Z (the clone's `task-starts.jsonl`).
+//
+// WHAT THE MARK STILL HOLDS: the hold stopped a landing from pushing the worked task's half-done commits. So a landing is held by the
+// mark's task unless EACH task it lands is ready beside it: started in this clone (`task-starts.jsonl`, the record the event log files
+// by, never the mark), its plan section carrying a current CLEAR verdict (`l7r-gate plan decided <root> <feature> <task>`, the
+// builder-stop guard's question), and its files its own - no file of the delta (`origin/main...HEAD`) holds an edit another open task's
+// line names, made after the file last landed and before the delta's last commit of it. The feature's plan.md, tasks.md and
+// plan-review.json are judged by section instead (`scoped.rs` commits only the landing's own), and the review ledger by nobody: every
+// task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the push, where `sync-with-main.sh` and the CI merge
+// ask the same hold again; the ruling reads the delta and the tasks, never which task the mark names, so a task started while the gate
+// runs moves nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -25,9 +25,9 @@ use super::{head, name_of, rel_of, Group, Land};
 use l7r_shared::speckit::touch::{self, last_changes, LANDED_SINCE};
 
 impl Land {
-    /// What holds the landing of `tasks`: the mark's open task (`holding`), unless each of them is ready beside it.
-    /// In a landing of several features (461 T101) each group is asked and ruled by itself, and every group ruled ready lands in
-    /// the one push ([`Land::export_ready`]).
+    // What holds the landing of `tasks`: the mark's open task (`holding`), unless each of them is ready beside it.
+    // In a landing of several features (461 T101) each group is asked and ruled by itself, and every group ruled ready lands in
+    // the one push ([`Land::export_ready`]).
     pub(super) fn hold(&self, g: &Group) -> Result<String, String> {
         let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
         let held = self
@@ -53,11 +53,11 @@ impl Land {
         ))
     }
 
-    /// The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where the mark holds them now (a task started while the
-    /// gate ran) and they are ready beside it - asked again here only where the first pass did not rule. EVERY GROUP'S RULING IS
-    /// TOLD (461 T101): the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, as a landing of one
-    /// feature always was, and each other group by `<its spec directory's name>:<task>`, which `shared::speckit::holding_for`
-    /// reads for that feature - so every group ruled ready lands in the one push, none left for a later landing.
+    // The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where the mark holds them now (a task started while the
+    // gate ran) and they are ready beside it - asked again here only where the first pass did not rule. EVERY GROUP'S RULING IS
+    // TOLD (461 T101): the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, as a landing of one
+    // feature always was, and each other group by `<its spec directory's name>:<task>`, which `shared::speckit::holding_for`
+    // reads for that feature - so every group ruled ready lands in the one push, none left for a later landing.
     pub(super) fn export_ready(&self, groups: &[Group], primary: usize) -> Result<(), String> {
         let mut named: Vec<String> = Vec::new();
         for (i, g) in groups.iter().enumerate() {
@@ -84,7 +84,7 @@ impl Land {
         Ok(())
     }
 
-    /// Why `tasks` cannot land beside another started task: each reason, none where they can.
+    // Why `tasks` cannot land beside another started task: each reason, none where they can.
     pub(super) fn not_ready(&self, d: &Path, tasks: &[String]) -> Result<Vec<String>, String> {
         let name = name_of(d);
         let number = name
@@ -121,7 +121,7 @@ impl Land {
         Ok(why)
     }
 
-    /// The clone's git common directory: the landing worktree shares the clone's (`<clone>/.git`).
+    // The clone's git common directory: the landing worktree shares the clone's (`<clone>/.git`).
     fn common_dir(&self) -> Result<PathBuf, String> {
         let (_, out) = self.run(
             &[
@@ -135,7 +135,7 @@ impl Land {
         Ok(PathBuf::from(strip(&out)))
     }
 
-    /// Each delta file, but the sectioned ones and the ledger, that holds another open task's edit: `{file: (task, its time)}`.
+    // Each delta file, but the sectioned ones and the ledger, that holds another open task's edit: `{file: (task, its time)}`.
     fn others_in_delta(
         &self,
         d: &Path,
@@ -211,7 +211,7 @@ impl Land {
     }
 }
 
-/// The tasks `task-starts.jsonl` records started for `feature`.
+// The tasks `task-starts.jsonl` records started for `feature`.
 fn started_tasks(path: &Path, feature: &str) -> BTreeSet<String> {
     // a start and its `make task-unstart` read as no start (451 T359)
     l7r_shared::speckit::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default())
@@ -222,7 +222,7 @@ fn started_tasks(path: &Path, feature: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The tasks open in a tasks.md: each `- [ ] T<n>` line's id.
+// The tasks open in a tasks.md: each `- [ ] T<n>` line's id.
 fn open_tasks(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))

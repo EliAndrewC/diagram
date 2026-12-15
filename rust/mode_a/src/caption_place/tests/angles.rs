@@ -1,7 +1,7 @@
-//! The placer's rules of a caption's angle (feature 449 T202), split from the rule tests at the file-size bar: research/questions/0242's
-//! drawing page, "A caption turns with the thing it names", one test a rule.
-//!
-//! Research: the angle tests - NONE: tests of the angle rules claimed where the placer decides them, deciding nothing themselves
+// The placer's rules of a caption's angle (feature 449 T202), split from the rule tests at the file-size bar: research/questions/0242's
+// drawing page, "A caption turns with the thing it names", one test a rule.
+//
+// Research: the angle tests - NONE: tests of the angle rules claimed where the placer decides them, deciding nothing themselves
 
 use super::super::captions::readable;
 use super::super::geom::{turn, Pt};
@@ -9,7 +9,7 @@ use super::super::placed;
 use super::super::search::How;
 use super::{block_at, of, seats, sheet};
 
-/// 0242: a caption takes its feature's angle, is never drawn upside down, and a quarter turn keeps it level.
+// 0242: a caption takes its feature's angle, is never drawn upside down, and a quarter turn keeps it level.
 #[test]
 fn a_caption_turns_with_its_feature_never_upside_down() {
     let turned = |deg: i32| {
@@ -30,7 +30,7 @@ fn a_caption_turns_with_its_feature_never_upside_down() {
     assert!((readable(-150.0) - 30.0).abs() < 1e-9);
 }
 
-/// 0242: a road's name follows the road, at its bearing.
+// 0242: a road's name follows the road, at its bearing.
 #[test]
 fn a_roads_name_follows_its_bearing() {
     let src = sheet(
@@ -46,8 +46,8 @@ fn a_roads_name_follows_its_bearing() {
     assert!(back(s.center).1 < back((200.0, 163.5)).1);
 }
 
-/// 0242: a road's name follows the road - a road running north-south is named along it, turned a quarter, not level across it (the
-/// quarter-turn rule is a turned outline's, which has a level edge of its own; a road has none).
+// 0242: a road's name follows the road - a road running north-south is named along it, turned a quarter, not level across it (the
+// quarter-turn rule is a turned outline's, which has a level edge of its own; a road has none).
 #[test]
 fn a_north_south_roads_name_runs_along_it() {
     for d in ["M 200 20 L 200 280", "M 200 280 L 200 20"] {
@@ -63,8 +63,8 @@ fn a_north_south_roads_name_runs_along_it() {
     }
 }
 
-/// A turned feature's caption is searched in its own frame: inside off a blocked middle, and swept when every place at the gap is
-/// taken.
+// A turned feature's caption is searched in its own frame: inside off a blocked middle, and swept when every place at the gap is
+// taken.
 #[test]
 fn a_turned_features_places_are_read_in_its_frame() {
     let src = sheet(
@@ -97,8 +97,8 @@ fn a_turned_features_places_are_read_in_its_frame() {
     ));
 }
 
-/// A caption beside a turned feature, written outside the turned group, carries its own turn; a leader with no ink of its own is drawn
-/// in the sheet's caption ink.
+// A caption beside a turned feature, written outside the turned group, carries its own turn; a leader with no ink of its own is drawn
+// in the sheet's caption ink.
 #[test]
 fn a_caption_outside_its_turned_group_carries_its_turn() {
     let src = sheet(

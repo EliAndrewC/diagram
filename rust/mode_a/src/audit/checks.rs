@@ -1,15 +1,15 @@
-//! The audit's geometric checks (feature 449 T175, `pack_audit/checks.py` whole): one function per question asked of a parsed plan,
-//! each with its own result record - the fire-water tubs ([`fire_water_adrift`], [`tubs_off_their_doors`], [`tubs_in_buildings`],
-//! [`tubs_on_wells`]), a buried foreground ([`occluded_foreground`]), the notice board ([`notice_board_adrift`]) and the doors
-//! ([`floating_doors`]); the wall's openings, its passages, a structure on its ink and the aligned gaps are [`walls`]'.
-//!
-//! The tub's and the board's rules are the engine's (`crate::compound`): the draft seats by the same predicates, so a generated sheet
-//! cannot seat what this audit would flag (feature 287, homes H29b).
-//!
-//! THE PYTHON IS DELETED: `checks.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it.
-//!
-//! Research:
-//!     the audit's checks - NONE: result records, lookups, geometry and checks applying thresholds whose claims stand on each; a check that decides a rule of its own carries its own claim
+// The audit's geometric checks (feature 449 T175, `pack_audit/checks.py` whole): one function per question asked of a parsed plan,
+// each with its own result record - the fire-water tubs ([`fire_water_adrift`], [`tubs_off_their_doors`], [`tubs_in_buildings`],
+// [`tubs_on_wells`]), a buried foreground ([`occluded_foreground`]), the notice board ([`notice_board_adrift`]) and the doors
+// ([`floating_doors`]); the wall's openings, its passages, a structure on its ink and the aligned gaps are [`walls`]'.
+//
+// The tub's and the board's rules are the engine's (`crate::compound`): the draft seats by the same predicates, so a generated sheet
+// cannot seat what this audit would flag (feature 287, homes H29b).
+//
+// THE PYTHON IS DELETED: `checks.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it.
+//
+// Research:
+//     the audit's checks - NONE: result records, lookups, geometry and checks applying thresholds whose claims stand on each; a check that decides a rule of its own carries its own claim
 
 use crate::compound::{board_by_a_gate, tub_by_its_door, tub_by_its_eaves, FtBox};
 use crate::grids::FTPX;
@@ -24,43 +24,43 @@ pub use walls::{
     PASSAGE_DEPTH_PX, WALL_FACE_CLEAR_FT, WALL_OVERLAP_MIN_PX,
 };
 
-/// A fire-water tub overlapping a well glyph by more than this sits ON it.
-///
-/// Research:
-///     tub-on-well overlap - NONE: a fire-water tub overlapping a well glyph by more than 1 px sits on it, an audit pixel tolerance.
+// A fire-water tub overlapping a well glyph by more than this sits ON it.
+//
+// Research:
+//     tub-on-well overlap - NONE: a fire-water tub overlapping a well glyph by more than 1 px sits on it, an audit pixel tolerance.
 pub const TUB_WELL_MIN_PX: f64 = 1.0;
-/// ...and reaching this far past a building's edge, it is drawn INTO the building.
-///
-/// Research:
-///     tub-in-building overlap - NONE: a tub reaching 0.5 px past a building's edge is drawn into it, an audit pixel tolerance.
+// ...and reaching this far past a building's edge, it is drawn INTO the building.
+//
+// Research:
+//     tub-in-building overlap - NONE: a tub reaching 0.5 px past a building's edge is drawn into it, an audit pixel tolerance.
 pub const TUB_BLDG_MIN_PX: f64 = 0.5;
-/// A later feature must cover at least this much of a foreground item to count.
-///
-/// Research:
-///     occlusion size - NONE: a later feature must cover 3 px of a foreground item to count as occluding it, an audit pixel tolerance.
+// A later feature must cover at least this much of a foreground item to count.
+//
+// Research:
+//     occlusion size - NONE: a later feature must cover 3 px of a foreground item to count as occluding it, an audit pixel tolerance.
 pub const OCCLUSION_MIN_PX: f64 = 3.0;
-/// A door within this of a building edge reads as ON the wall.
-///
-/// Research:
-///     door flush tolerance - NONE: a door within 1.5 px of a building edge reads as on the wall, an audit pixel tolerance.
+// A door within this of a building edge reads as ON the wall.
+//
+// Research:
+//     door flush tolerance - NONE: a door within 1.5 px of a building edge reads as on the wall, an audit pixel tolerance.
 pub const DOOR_FLUSH_TOL_PX: f64 = 1.5;
-/// A door candidate this close to an edge is TRYING to be in the wall (vs a deep interior marker).
-///
-/// Research:
-///     door near-edge reach - NONE: a door candidate within 12 px of an edge is trying to be in the wall, an audit pixel tolerance.
+// A door candidate this close to an edge is TRYING to be in the wall (vs a deep interior marker).
+//
+// Research:
+//     door near-edge reach - NONE: a door candidate within 12 px of an edge is trying to be in the wall, an audit pixel tolerance.
 pub const DOOR_NEAR_PX: f64 = 12.0;
-/// A door glyph is drawn inside its wall's line or just outside it - a step or a porch board (Hayakawa's kitchen door stands 6 px out,
-/// its guest house's entrance 8 px: plan review of wave 106).
+// A door glyph is drawn inside its wall's line or just outside it - a step or a porch board (Hayakawa's kitchen door stands 6 px out,
+// its guest house's entrance 8 px: plan review of wave 106).
 pub const DOOR_ON_WALL_PX: f64 = 4.0 * FTPX;
-/// The reception's way in: a stone the sheet DECLARES (`id="shoe-stone"`) is that building's entrance (R07, research 0104, wave 106).
+// The reception's way in: a stone the sheet DECLARES (`id="shoe-stone"`) is that building's entrance (R07, research 0104, wave 106).
 pub const SHOE_STONE_ID: &str = "shoe-stone";
-/// A bath is entered from the house it abuts (no outside door): its tub stands on its yard side, judged by no door.
-///
-/// Research:
-///     a bath's tub judged by no door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html, research/questions/0105-baths-furo.drawing.html: the bath our plans attach to the kitchen is entered from the house, so its fire-water tub stands on its yard side and is not held to stand beside a door.
+// A bath is entered from the house it abuts (no outside door): its tub stands on its yard side, judged by no door.
+//
+// Research:
+//     a bath's tub judged by no door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html, research/questions/0105-baths-furo.drawing.html: the bath our plans attach to the kitchen is entered from the house, so its fire-water tub stands on its yard side and is not held to stand beside a door.
 pub const DOORLESS_KINDS: [&str; 1] = ["bath"];
 
-/// A fire-water tub sitting too far from any building to be gutter-fed: its center (px) and its distance to the nearest building (ft).
+// A fire-water tub sitting too far from any building to be gutter-fed: its center (px) and its distance to the nearest building (ft).
 #[derive(Debug, Clone, PartialEq)]
 pub struct TubAdrift {
     pub x: f64,
@@ -68,7 +68,7 @@ pub struct TubAdrift {
     pub gap_ft: f64,
 }
 
-/// A fire-water tub at its building's eaves but away from every door of it; `door_ft` infinite where none draws a door.
+// A fire-water tub at its building's eaves but away from every door of it; `door_ft` infinite where none draws a door.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TubOffItsDoor {
     pub x: f64,
@@ -76,7 +76,7 @@ pub struct TubOffItsDoor {
     pub door_ft: f64,
 }
 
-/// A fire-water tub whose glyph reaches `into_ft` into a building instead of standing clear of it.
+// A fire-water tub whose glyph reaches `into_ft` into a building instead of standing clear of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TubInBuilding {
     pub x: f64,
@@ -84,14 +84,14 @@ pub struct TubInBuilding {
     pub into_ft: f64,
 }
 
-/// A fire-water tub glyph overlapping a well glyph.
+// A fire-water tub glyph overlapping a well glyph.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TubOnWell {
     pub x: f64,
     pub y: f64,
 }
 
-/// A foreground item painted over by anything drawn later: `kind` is "tub", "well" or "feature".
+// A foreground item painted over by anything drawn later: `kind` is "tub", "well" or "feature".
 #[derive(Debug, Clone, PartialEq)]
 pub struct Occluded {
     pub kind: &'static str,
@@ -99,7 +99,7 @@ pub struct Occluded {
     pub y: f64,
 }
 
-/// A notice board too far from any gate opening to be seen by passers-through.
+// A notice board too far from any gate opening to be seen by passers-through.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MisplacedBoard {
     pub x: f64,
@@ -107,7 +107,7 @@ pub struct MisplacedBoard {
     pub gap_ft: f64,
 }
 
-/// A door glyph floating INSIDE a building, `gap_ft` from the wall it should sit on.
+// A door glyph floating INSIDE a building, `gap_ft` from the wall it should sit on.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FloatingDoor {
     pub x: f64,
@@ -115,13 +115,13 @@ pub struct FloatingDoor {
     pub gap_ft: f64,
 }
 
-/// Python's `max(a, b, c)`: the first strictly greater kept.
+// Python's `max(a, b, c)`: the first strictly greater kept.
 fn max3(a: f64, b: f64, c: f64) -> f64 {
     max(max(a, b), c)
 }
 
-/// The first value `pick` keeps against each later one, `default` where there is none: the one loop under Python's `min()` and `max()`
-/// (non-generic, so every caller's shape of list runs the same lines, feature 449 T175).
+// The first value `pick` keeps against each later one, `default` where there is none: the one loop under Python's `min()` and `max()`
+// (non-generic, so every caller's shape of list runs the same lines, feature 449 T175).
 fn fold(values: &[f64], default: f64, pick: fn(f64, f64) -> f64) -> f64 {
     let Some((&first, rest)) = values.split_first() else {
         return default;
@@ -129,17 +129,17 @@ fn fold(values: &[f64], default: f64, pick: fn(f64, f64) -> f64) -> f64 {
     rest.iter().fold(first, |m, &x| pick(m, x))
 }
 
-/// Python's `min()` of what is given, `default` where nothing is.
+// Python's `min()` of what is given, `default` where nothing is.
 pub(crate) fn min_of(values: impl IntoIterator<Item = f64>, default: f64) -> f64 {
     fold(&values.into_iter().collect::<Vec<_>>(), default, min)
 }
 
-/// Python's `max()` of what is given, `default` where nothing is.
+// Python's `max()` of what is given, `default` where nothing is.
 pub(crate) fn max_of(values: impl IntoIterator<Item = f64>, default: f64) -> f64 {
     fold(&values.into_iter().collect::<Vec<_>>(), default, max)
 }
 
-/// A stable sort, largest first, as Python's `sort(key=..., reverse=True)` keeps equal keys in their order.
+// A stable sort, largest first, as Python's `sort(key=..., reverse=True)` keeps equal keys in their order.
 pub(crate) fn sort_desc<T>(items: &mut [T], key: impl Fn(&T) -> f64) {
     items.sort_by(|a, b| {
         key(b)
@@ -148,7 +148,7 @@ pub(crate) fn sort_desc<T>(items: &mut [T], key: impl Fn(&T) -> f64) {
     });
 }
 
-/// The index of the first key no later key beats, as Python's `min(..., key=)` and `max(..., key=)` keep the first.
+// The index of the first key no later key beats, as Python's `min(..., key=)` and `max(..., key=)` keep the first.
 fn first_index(keys: &[f64], beats: fn(f64, f64) -> bool) -> Option<usize> {
     let mut best: Option<usize> = None;
     for (i, &k) in keys.iter().enumerate() {
@@ -167,7 +167,7 @@ fn greater(k: f64, best: f64) -> bool {
     k > best
 }
 
-/// The item at the first key no later one beats.
+// The item at the first key no later one beats.
 fn first_by<T>(
     items: impl IntoIterator<Item = T>,
     key: impl Fn(&T) -> f64,
@@ -179,7 +179,7 @@ fn first_by<T>(
     items.into_iter().nth(at)
 }
 
-/// The first item with the least key, as Python's `min(..., key=)`.
+// The first item with the least key, as Python's `min(..., key=)`.
 pub(crate) fn first_min<T>(
     items: impl IntoIterator<Item = T>,
     key: impl Fn(&T) -> f64,
@@ -187,7 +187,7 @@ pub(crate) fn first_min<T>(
     first_by(items, key, less)
 }
 
-/// The first item with the greatest key, as Python's `max(..., key=)` (Rust's `max_by` keeps the last).
+// The first item with the greatest key, as Python's `max(..., key=)` (Rust's `max_by` keeps the last).
 pub(crate) fn first_max<T>(
     items: impl IntoIterator<Item = T>,
     key: impl Fn(&T) -> f64,
@@ -195,7 +195,7 @@ pub(crate) fn first_max<T>(
     first_by(items, key, greater)
 }
 
-/// Euclidean distance from a point to a rectangle (0 if the point is inside).
+// Euclidean distance from a point to a rectangle (0 if the point is inside).
 #[must_use]
 pub fn point_rect_dist(px: f64, py: f64, r: &Rect) -> f64 {
     let dx = max3(r.x - px, 0.0, px - r.x2());
@@ -203,15 +203,15 @@ pub fn point_rect_dist(px: f64, py: f64, r: &Rect) -> f64 {
     hypot(dx, dy)
 }
 
-/// A sheet rect as the engine's feet box - what the H29b predicates measure.
+// A sheet rect as the engine's feet box - what the H29b predicates measure.
 #[must_use]
 pub fn ft_box(r: &Rect) -> FtBox {
     (r.x / FTPX, r.y / FTPX, r.x2() / FTPX, r.y2() / FTPX)
 }
 
-/// Fire-water tubs sitting farther than the engine's reach from any building - a tub no building's eaves hold by
-/// [`tub_by_its_eaves`], the one predicate the compound draft seats its tubs by. A tensuioke is fed by roof runoff, so every tub must
-/// sit against a building. Worst (farthest) first.
+// Fire-water tubs sitting farther than the engine's reach from any building - a tub no building's eaves hold by
+// [`tub_by_its_eaves`], the one predicate the compound draft seats its tubs by. A tensuioke is fed by roof runoff, so every tub must
+// sit against a building. Worst (farthest) first.
 #[must_use]
 pub fn fire_water_adrift(plan: &ParsedPlan) -> Vec<TubAdrift> {
     let mut out = Vec::new();
@@ -238,11 +238,11 @@ pub fn fire_water_adrift(plan: &ParsedPlan) -> Vec<TubAdrift> {
     out
 }
 
-/// The centers (px) of the doors on building `b`: each rect the sheet tags `door` or the shoe stone it declares, within
-/// [`DOOR_ON_WALL_PX`] of the footprint and of one of its edges (an inner room's door, deep inside, is no entrance).
-///
-/// Research:
-///     a stepping stone counts as a door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: a reception our plans enter by a stepping stone at its veranda has its tub beside that stone, so the shoe stone a sheet declares is that building's door for its tubs.
+// The centers (px) of the doors on building `b`: each rect the sheet tags `door` or the shoe stone it declares, within
+// [`DOOR_ON_WALL_PX`] of the footprint and of one of its edges (an inner room's door, deep inside, is no entrance).
+//
+// Research:
+//     a stepping stone counts as a door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: a reception our plans enter by a stepping stone at its veranda has its tub beside that stone, so the shoe stone a sheet declares is that building's door for its tubs.
 #[must_use]
 pub fn doors_of(plan: &ParsedPlan, b: &Rect) -> Vec<(f64, f64)> {
     let m = DOOR_ON_WALL_PX;
@@ -267,14 +267,14 @@ pub fn doors_of(plan: &ParsedPlan, b: &Rect) -> Vec<(f64, f64)> {
         .collect()
 }
 
-/// Fire-water tubs that stand at a building's wall but not at its entrance (feature 372 wave 106): a tub's center stands within the
-/// engine's reach of a door of a building whose eaves hold it ([`tub_by_its_door`]). A tub whose buildings tag no door fails too; a
-/// tub at a bath (its NEAREST host, or one of the hosts tied for nearest, [`DOORLESS_KINDS`]) is not judged by a door; one adrift of
-/// every building is [`fire_water_adrift`]'s. Worst first.
-///
-/// Research:
-///     a bath's tub on its yard side - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: the bath our plans attach to the kitchen, entered from the house, has its tub on its yard side, so a tub whose nearest host is a bath - or a bath tied for nearest - is not judged by a door
-///     each tub beside a door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: each tub stands beside a door of its building, within the convention's reach, so every other tub stands by a door of a building whose eaves hold it
+// Fire-water tubs that stand at a building's wall but not at its entrance (feature 372 wave 106): a tub's center stands within the
+// engine's reach of a door of a building whose eaves hold it ([`tub_by_its_door`]). A tub whose buildings tag no door fails too; a
+// tub at a bath (its NEAREST host, or one of the hosts tied for nearest, [`DOORLESS_KINDS`]) is not judged by a door; one adrift of
+// every building is [`fire_water_adrift`]'s. Worst first.
+//
+// Research:
+//     a bath's tub on its yard side - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: the bath our plans attach to the kitchen, entered from the house, has its tub on its yard side, so a tub whose nearest host is a bath - or a bath tied for nearest - is not judged by a door
+//     each tub beside a door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: each tub stands beside a door of its building, within the convention's reach, so every other tub stands by a door of a building whose eaves hold it
 #[must_use]
 pub fn tubs_off_their_doors(plan: &ParsedPlan) -> Vec<TubOffItsDoor> {
     let mut out = Vec::new();
@@ -325,13 +325,13 @@ pub fn tubs_off_their_doors(plan: &ParsedPlan) -> Vec<TubOffItsDoor> {
     out
 }
 
-/// Fire-water tubs whose glyph overlaps a building footprint (or a ROOFED court, feature 267 pass 3) instead of standing clear of it.
-/// The measure is the DRAWN DISC's penetration past the nearest footprint edge, not its center's position (GM catch 2026-07-26): it
-/// rises smoothly from the first pixel of contact. Worst (deepest in) first.
-///
-/// Research:
-///     no tub inside a building - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: no tub stands inside a building's outline on our plans, so a tub's disc reaching into a footprint is refused.
-///     no tub under a roofed court - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: no tub stands inside a building's outline, and a roofed court is under a roof as a building is, so a tub's disc reaching into one is refused (feature 267 pass 3).
+// Fire-water tubs whose glyph overlaps a building footprint (or a ROOFED court, feature 267 pass 3) instead of standing clear of it.
+// The measure is the DRAWN DISC's penetration past the nearest footprint edge, not its center's position (GM catch 2026-07-26): it
+// rises smoothly from the first pixel of contact. Worst (deepest in) first.
+//
+// Research:
+//     no tub inside a building - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: no tub stands inside a building's outline on our plans, so a tub's disc reaching into a footprint is refused.
+//     no tub under a roofed court - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: no tub stands inside a building's outline, and a roofed court is under a roof as a building is, so a tub's disc reaching into one is refused (feature 267 pass 3).
 #[must_use]
 pub fn tubs_in_buildings(plan: &ParsedPlan, min_px: f64) -> Vec<TubInBuilding> {
     let mut out = Vec::new();
@@ -360,7 +360,7 @@ pub fn tubs_in_buildings(plan: &ParsedPlan, min_px: f64) -> Vec<TubInBuilding> {
     out
 }
 
-/// Smaller of the x/y overlaps between a box and rect `b` (>0 only on a real 2-D overlap).
+// Smaller of the x/y overlaps between a box and rect `b` (>0 only on a real 2-D overlap).
 #[must_use]
 pub fn overlap_px(left: f64, top: f64, right: f64, bottom: f64, b: &Rect) -> f64 {
     min(
@@ -369,10 +369,10 @@ pub fn overlap_px(left: f64, top: f64, right: f64, bottom: f64, b: &Rect) -> f64
     )
 }
 
-/// Fire-water tubs sitting ON a well: overlapping point glyphs read as one object (a rain-fed fire tub is not the drawing well).
-///
-/// Research:
-///     a tub off a well - CONVENTION: a fire-water tub's glyph never overlaps a well's, two point glyphs that would read as one object; no page gives it.
+// Fire-water tubs sitting ON a well: overlapping point glyphs read as one object (a rain-fed fire tub is not the drawing well).
+//
+// Research:
+//     a tub off a well - CONVENTION: a fire-water tub's glyph never overlaps a well's, two point glyphs that would read as one object; no page gives it.
 #[must_use]
 pub fn tubs_on_wells(plan: &ParsedPlan, min_px: f64) -> Vec<TubOnWell> {
     plan.tubs
@@ -389,11 +389,11 @@ pub fn tubs_on_wells(plan: &ParsedPlan, min_px: f64) -> Vec<TubOnWell> {
         .collect()
 }
 
-/// Foreground items (tubs, wells, every sub-building rect) painted OVER by any rect or glyph drawn LATER in the SVG; a later shape
-/// wholly inside the item is its own detailing. Captions are not checked (feature 286: the placer seats them).
-///
-/// Research:
-///     the foreground drawn last - CONVENTION: tubs, wells and every sub-building rect are drawn above the fills, so a later shape covering one is a defect, the draw order research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html records for labels and small glyphs; the covered area carries a claim of its own.
+// Foreground items (tubs, wells, every sub-building rect) painted OVER by any rect or glyph drawn LATER in the SVG; a later shape
+// wholly inside the item is its own detailing. Captions are not checked (feature 286: the placer seats them).
+//
+// Research:
+//     the foreground drawn last - CONVENTION: tubs, wells and every sub-building rect are drawn above the fills, so a later shape covering one is a defect, the draw order research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html records for labels and small glyphs; the covered area carries a claim of its own.
 #[must_use]
 pub fn occluded_foreground(plan: &ParsedPlan, min_px: f64) -> Vec<Occluded> {
     let occluders: Vec<&Rect> = plan.fills.iter().chain(&plan.glyphs).collect();
@@ -421,14 +421,14 @@ pub fn occluded_foreground(plan: &ParsedPlan, min_px: f64) -> Vec<Occluded> {
     out
 }
 
-/// Midpoints of gaps in the compound wall - the gate and postern openings.
+// Midpoints of gaps in the compound wall - the gate and postern openings.
 #[must_use]
 pub fn gate_openings(plan: &ParsedPlan) -> Vec<(f64, f64)> {
     wall_openings(plan).iter().map(|o| (o.x, o.y)).collect()
 }
 
-/// The middle of the passage between the `main gate`'s posts (feature 267: a nagaya-mon's passage runs THROUGH its gate range, which
-/// stands in a wall break wider than any gap the wall-opening scan counts as a gate).
+// The middle of the passage between the `main gate`'s posts (feature 267: a nagaya-mon's passage runs THROUGH its gate range, which
+// stands in a wall break wider than any gap the wall-opening scan counts as a gate).
 #[must_use]
 pub fn main_gate_passage(plan: &ParsedPlan) -> Vec<(f64, f64)> {
     let posts = &plan.gate_posts;
@@ -446,8 +446,8 @@ pub fn main_gate_passage(plan: &ParsedPlan) -> Vec<(f64, f64)> {
     )]
 }
 
-/// The clear width between the `main gate`'s two posts, in feet - the group's two SMALLEST rects (a gate drawn through a range tags
-/// its passage floor too, Hayakawa); None without two.
+// The clear width between the `main gate`'s two posts, in feet - the group's two SMALLEST rects (a gate drawn through a range tags
+// its passage floor too, Hayakawa); None without two.
 #[must_use]
 pub fn main_gate_passage_ft(plan: &ParsedPlan) -> Option<f64> {
     if plan.gate_posts.len() < 2 {
@@ -474,8 +474,8 @@ pub fn main_gate_passage_ft(plan: &ParsedPlan) -> Option<f64> {
     Some(across / FTPX)
 }
 
-/// A notice board (kosatsu) is read where people pass: every board the sheet TAGS (feature 266: the board, not its caption) farther
-/// than the engine's reach from every wall gate opening and the main gate's passage ([`board_by_a_gate`]).
+// A notice board (kosatsu) is read where people pass: every board the sheet TAGS (feature 266: the board, not its caption) farther
+// than the engine's reach from every wall gate opening and the main gate's passage ([`board_by_a_gate`]).
 #[must_use]
 pub fn notice_board_adrift(plan: &ParsedPlan) -> Vec<MisplacedBoard> {
     let mut ops = gate_openings(plan);
@@ -505,11 +505,11 @@ pub fn notice_board_adrift(plan: &ParsedPlan) -> Vec<MisplacedBoard> {
     out
 }
 
-/// A small dark door-rect fully inside a building whose nearest edge is close (it is meant to be that wall's door) but not flush; the
-/// first building that holds it is the one judged.
-///
-/// Research:
-///     a door flush to its wall - CONVENTION: a door glyph sits flush to the wall it opens through and never floats just inside the building, the map drawing convention research/questions/0117-doorways-and-doors-to.drawing.html records and research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html checks; the two pixel reaches carry claims of their own.
+// A small dark door-rect fully inside a building whose nearest edge is close (it is meant to be that wall's door) but not flush; the
+// first building that holds it is the one judged.
+//
+// Research:
+//     a door flush to its wall - CONVENTION: a door glyph sits flush to the wall it opens through and never floats just inside the building, the map drawing convention research/questions/0117-doorways-and-doors-to.drawing.html records and research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html checks; the two pixel reaches carry claims of their own.
 #[must_use]
 pub fn floating_doors(plan: &ParsedPlan) -> Vec<FloatingDoor> {
     let mut out = Vec::new();

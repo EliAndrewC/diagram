@@ -1,11 +1,11 @@
-//! 483 T55, RED FIRST: at `review-tier` `staged-to-develop` the correctness tier asks each snapshot's tier review (the snapshot
-//! batch's `runner/run/snapshot/review.rs` asks it at `develop-to-main` alone) - its bundle and ONE `owed` line at the snapshot, its
-//! checks run beside it, `develop` held until the reply is recorded green; a red reply ejects the change a finding names, and a
-//! finding on a commit no ejection takes out files one repair.
+// 483 T55, RED FIRST: at `review-tier` `staged-to-develop` the correctness tier asks each snapshot's tier review (the snapshot
+// batch's `runner/run/snapshot/review.rs` asks it at `develop-to-main` alone) - its bundle and ONE `owed` line at the snapshot, its
+// checks run beside it, `develop` held until the reply is recorded green; a red reply ejects the change a finding names, and a
+// finding on a commit no ejection takes out files one repair.
 
 use super::*;
 
-/// The clone's record at `review-tier` `staged-to-develop` (483 T55: the value taken again).
+// The clone's record at `review-tier` `staged-to-develop` (483 T55: the value taken again).
 fn staged_to_develop(w: &World) {
     let home = l7r_shared::tiers::clone_of(&w.common);
     let file = home.join("docs/settings/switches.json");
@@ -39,8 +39,8 @@ fn at_staged_to_develop_a_green_snapshot_holds_develop_until_its_review_is_recor
     assert!(std::path::Path::new(review[0]["review"].as_str().unwrap()).is_file());
 }
 
-/// The reply `text` recorded for snapshot `id` as the `tier-cycle` agent records it: `make tier-review DO=record BATCH=<id>
-/// REPLY=<file>`, which reads the snapshot's changes from its `owed` line.
+// The reply `text` recorded for snapshot `id` as the `tier-cycle` agent records it: `make tier-review DO=record BATCH=<id>
+// REPLY=<file>`, which reads the snapshot's changes from its `owed` line.
 fn record(w: &World, id: &str, text: &str) -> String {
     let reply = w.common.join(format!("{id}.reply"));
     std::fs::write(&reply, text).unwrap();
@@ -204,8 +204,8 @@ fn at_another_tier_the_correctness_tier_asks_no_review() {
     assert!(of(&w, "moved")[0]["review"].is_null());
 }
 
-/// 483 T55 (its plan review, round 2): a snapshot frozen before the switch to `staged-to-develop` and green after it owes its review
-/// before it moves `develop` - the knob read again at the move.
+// 483 T55 (its plan review, round 2): a snapshot frozen before the switch to `staged-to-develop` and green after it owes its review
+// before it moves `develop` - the knob read again at the move.
 #[test]
 fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop() {
     let w = World::new("check-review-switch");
@@ -237,8 +237,8 @@ fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop()
     assert_eq!(of(&w, "owed")[0]["changes"], serde_json::json!([s]));
 }
 
-/// A blocking hand-in's prefix (468 T44) run green at `staged-to-develop` is held for its review: the step ends there, the whole tip
-/// not run and `develop` unmoved until the reply is read.
+// A blocking hand-in's prefix (468 T44) run green at `staged-to-develop` is held for its review: the step ends there, the whole tip
+// not run and `develop` unmoved until the reply is read.
 #[test]
 fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
     use super::direct::{handed_in, stepped, world, BLOCKING};
@@ -256,8 +256,8 @@ fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
     assert_eq!(w.tip(DEVELOP), before);
 }
 
-/// Two findings on one change eject it once, the repair holding both; a snapshot left with only that change and its revert asks no
-/// review and moves `develop`.
+// Two findings on one change eject it once, the repair holding both; a snapshot left with only that change and its revert asks no
+// review and moves `develop`.
 #[test]
 fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_owes_none() {
     let w = World::new("check-review-twice");

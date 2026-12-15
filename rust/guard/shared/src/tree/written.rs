@@ -1,31 +1,31 @@
-//! The FILES a command writes (461 T129; the body was the event log's `bash_writes`, 451 T93 and T96, moved here so the log's
-//! `writes` and the coordinator guard's Bash rule are one reading): what the tree guards' walk ([`super::walk_judged`]) says the
-//! command wrote - a redirect, `sed -i` or `perl -pi`'s files, a file tool's (`cp`, `mv`, `tee`, `touch`, `rm` and the rest),
-//! `dd of=` - each an absolute path, once, in the walk's order, and after a Python program's target the files its literals name
-//! (`super::program`), each a regular file on disk. Left out: a program that only reads (`how` "read"), a target the walk cannot
-//! place, and a path that is a directory (a `make`, a `git` subcommand or a Python program writes where the shell stands).
-//! A GIT WRITE BY THE FILES IT NAMES (461 T148: the coordinating session's clone took 4 held files through git the guard never
-//! saw, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`): `checkout <rev> -- <paths>` (or `checkout <rev> <paths>`,
-//! `--ours`/`--theirs` on paths, a sole `checkout <path>` that is on disk), `restore <paths>` (not `--staged` alone, the index),
-//! `apply <patch>`'s `---`/`+++` files (not `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git
-//! runs and kept even where it names a directory, since git writes the files under it; and `stash pop|apply`, and an `apply`
-//! whose patch the hook cannot read or the same command writes first, whose files only git could read, as a write of where git
-//! runs - but a patch the same command writes by a lone `git diff|show -- <files> > p` names those files from the repository's
-//! top (461 T203, [`diffed`]: the round arbiter's ask:lane-24-fixup, a free file's diff-then-apply held as a write of the clone),
-//! a word the shell would expand naming none; an applied patch's names are placed from the apply's own repository top, as git
-//! places them, and an `apply --directory` is a write of where git runs (lane-39's f66, f67).
-//! A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]). NOT READ (461 T203, measured
-//! 2026-11-30 over the main session's 506 Bash calls since T148 landed: none wrote a held file - 4 `pull`s, all already up to
-//! date, a `reset --keep` of 1 free file, a `git show | git apply` of a free file): `pull`, `reset`, `revert`, `clean`, a
-//! whole-tree `checkout` and a patch on stdin; built when one does (the replay: `docs/records/measurements/2026-11-30/461-t203/`).
+// The FILES a command writes (461 T129; the body was the event log's `bash_writes`, 451 T93 and T96, moved here so the log's
+// `writes` and the coordinator guard's Bash rule are one reading): what the tree guards' walk ([`super::walk_judged`]) says the
+// command wrote - a redirect, `sed -i` or `perl -pi`'s files, a file tool's (`cp`, `mv`, `tee`, `touch`, `rm` and the rest),
+// `dd of=` - each an absolute path, once, in the walk's order, and after a Python program's target the files its literals name
+// (`super::program`), each a regular file on disk. Left out: a program that only reads (`how` "read"), a target the walk cannot
+// place, and a path that is a directory (a `make`, a `git` subcommand or a Python program writes where the shell stands).
+// A GIT WRITE BY THE FILES IT NAMES (461 T148: the coordinating session's clone took 4 held files through git the guard never
+// saw, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`): `checkout <rev> -- <paths>` (or `checkout <rev> <paths>`,
+// `--ours`/`--theirs` on paths, a sole `checkout <path>` that is on disk), `restore <paths>` (not `--staged` alone, the index),
+// `apply <patch>`'s `---`/`+++` files (not `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git
+// runs and kept even where it names a directory, since git writes the files under it; and `stash pop|apply`, and an `apply`
+// whose patch the hook cannot read or the same command writes first, whose files only git could read, as a write of where git
+// runs - but a patch the same command writes by a lone `git diff|show -- <files> > p` names those files from the repository's
+// top (461 T203, [`diffed`]: the round arbiter's ask:lane-24-fixup, a free file's diff-then-apply held as a write of the clone),
+// a word the shell would expand naming none; an applied patch's names are placed from the apply's own repository top, as git
+// places them, and an `apply --directory` is a write of where git runs (lane-39's f66, f67).
+// A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]). NOT READ (461 T203, measured
+// 2026-11-30 over the main session's 506 Bash calls since T148 landed: none wrote a held file - 4 `pull`s, all already up to
+// date, a `reset --keep` of 1 free file, a `git show | git apply` of a free file): `pull`, `reset`, `revert`, `clean`, a
+// whole-tree `checkout` and a patch on stdin; built when one does (the replay: `docs/records/measurements/2026-11-30/461-t203/`).
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 // GUARD_EDIT_OK: feature 461 T148 - the coordinator guard sees a git write of a held file
 // GUARD_EDIT_OK: feature 461 T203 - fixing a guard that fires on correct work: a free file's diff-then-apply
 
 use std::path::Path;
 
-/// A git command's subcommand and its words past it, from a walk target's `head` (461 T148): its global options (`-C <dir>`, `-c
-/// <x>`, any flag) read past, its redirects left out; None where the head runs no git.
+// A git command's subcommand and its words past it, from a walk target's `head` (461 T148): its global options (`-C <dir>`, `-c
+// <x>`, any flag) read past, its redirects left out; None where the head runs no git.
 #[must_use]
 pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
     let words = crate::shape::shlex(head)
@@ -57,7 +57,7 @@ pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
     Some((sub, args))
 }
 
-/// `args`' operands (all past a `--`) and its flags, `valued`'s taking the next word unless written `--name=value`.
+// `args`' operands (all past a `--`) and its flags, `valued`'s taking the next word unless written `--name=value`.
 #[must_use]
 pub fn git_operands<'a>(args: &'a [String], valued: &[&str]) -> (Vec<&'a str>, Vec<&'a str>) {
     let (mut ops, mut flags, mut dashed, mut it) = (Vec::new(), Vec::new(), false, args.iter());
@@ -76,10 +76,10 @@ pub fn git_operands<'a>(args: &'a [String], valued: &[&str]) -> (Vec<&'a str>, V
     (ops, flags)
 }
 
-/// The files a lone `git diff|show ... -- <files> > p` puts in its patch `p` (461 T203), each from its repository's top as the
-/// patch's `a/` and `b/` names it: None where the redirect appends, the prefix or the paths' base is moved (`--relative`,
-/// `--no-prefix`, `--src-prefix`, `--dst-prefix`, `--output`), no `--` names the files, or a file is a directory, a glob, a
-/// pathspec magic, a variable or outside the repository whose top (its `.git`) the diff's place lies under.
+// The files a lone `git diff|show ... -- <files> > p` puts in its patch `p` (461 T203), each from its repository's top as the
+// patch's `a/` and `b/` names it: None where the redirect appends, the prefix or the paths' base is moved (`--relative`,
+// `--no-prefix`, `--src-prefix`, `--dst-prefix`, `--output`), no `--` names the files, or a file is a directory, a glob, a
+// pathspec magic, a variable or outside the repository whose top (its `.git`) the diff's place lies under.
 fn diffed(t: &super::Target) -> Option<Vec<String>> {
     let (sub, args) = git_args(&t.head).filter(|_| t.redirect && !t.head.contains(">>"))?;
     let moved = [
@@ -139,9 +139,9 @@ fn diffed(t: &super::Target) -> Option<Vec<String>> {
     (!names.is_empty()).then_some(names)
 }
 
-/// The files a git write names, relative to `at` where git runs (the module's head) - an applied patch's from the repository's
-/// top - `earlier` each file the command's earlier targets write, with the files a lone diff into it names ([`diffed`]); empty
-/// for every other git command.
+// The files a git write names, relative to `at` where git runs (the module's head) - an applied patch's from the repository's
+// top - `earlier` each file the command's earlier targets write, with the files a lone diff into it names ([`diffed`]); empty
+// for every other git command.
 fn git_named(
     sub: &str,
     args: &[String],
@@ -247,7 +247,7 @@ fn git_named(
     }
 }
 
-/// The files a patch's `---` and `+++` lines name, `strip` leading components dropped (git apply's `-p`), `/dev/null` left out.
+// The files a patch's `---` and `+++` lines name, `strip` leading components dropped (git apply's `-p`), `/dev/null` left out.
 fn patched(text: &str, strip: usize) -> Vec<String> {
     text.lines()
         .filter_map(|l| l.strip_prefix("+++ ").or_else(|| l.strip_prefix("--- ")))
@@ -258,8 +258,8 @@ fn patched(text: &str, strip: usize) -> Vec<String> {
         .collect()
 }
 
-/// Whether a git write PUTS BACK the committed text (461 T260): `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, `restore`
-/// from no source or HEAD - not a revision's text, a conflict's side (`--ours`, `--theirs`, `-m`) or a patch.
+// Whether a git write PUTS BACK the committed text (461 T260): `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, `restore`
+// from no source or HEAD - not a revision's text, a conflict's side (`--ours`, `--theirs`, `-m`) or a patch.
 fn discard(sub: &str, args: &[String]) -> bool {
     let named = |f: &[&str]| args.iter().any(|a| f.contains(&a.as_str()));
     match sub {
@@ -296,8 +296,8 @@ fn discard(sub: &str, args: &[String]) -> bool {
     }
 }
 
-/// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each marked whether every write of it is a git
-/// DISCARD ([`discard`], 461 T260).
+// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each marked whether every write of it is a git
+// DISCARD ([`discard`], 461 T260).
 fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
     let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
     let mut paths: Vec<(String, bool)> = Vec::new();
@@ -343,8 +343,8 @@ fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
     paths
 }
 
-/// The files `command`, run where `cwd` stands ("" for nowhere known), writes.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
+// The files `command`, run where `cwd` stands ("" for nowhere known), writes.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 #[must_use]
 pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)
@@ -353,9 +353,9 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
         .collect()
 }
 
-/// The files `command` only DISCARDS (461 T260): every write of each a git discard, the committed text put back - the coordinator's
-/// allow-list leaves them free (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`), since they bring no text the session wrote.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
+// The files `command` only DISCARDS (461 T260): every write of each a git discard, the committed text put back - the coordinator's
+// allow-list leaves them free (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`), since they bring no text the session wrote.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
 #[must_use]
 pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)
@@ -383,8 +383,8 @@ mod tests {
         assert!(written("echo a > f.md", "", "").is_empty());
     }
 
-    /// 467 T36 (467 T11's flaw in the shared reader): a path a program only quotes - a single-quoted path inside another string, a
-    /// comment's - is no file it writes; the path it writes, and a plain literal beside such a string, still are.
+    // 467 T36 (467 T11's flaw in the shared reader): a path a program only quotes - a single-quoted path inside another string, a
+    // comment's - is no file it writes; the path it writes, and a plain literal beside such a string, still are.
     #[test]
     fn a_path_quoted_inside_a_programs_string_or_comment_is_not_written() {
         let dir = TempDir::new("written-quoted");
@@ -411,8 +411,8 @@ mod tests {
         assert_eq!(py(body), [format!("{d}/a.md")], "{body}");
     }
 
-    /// 467 T06 (451 T110's measurement, 2026-11-21, `toolu_01Lx6bv5ndC6P344KgUiTqyw`): a program's root bound once at its top from its
-    /// shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
+    // 467 T06 (451 T110's measurement, 2026-11-21, `toolu_01Lx6bv5ndC6P344KgUiTqyw`): a program's root bound once at its top from its
+    // shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
     #[test]
     fn a_root_the_program_takes_from_its_argument_places_the_files_written_onto_it() {
         let dir = TempDir::new("written-argv-root");
@@ -489,8 +489,8 @@ mod tests {
         );
     }
 
-    /// 467 T34: a stdin `-` behind a flag taking its own word (`-W x -`), and a one-line `-c` program binding its root after `;`,
-    /// read the root from the program's argument as 467 T06's forms do.
+    // 467 T34: a stdin `-` behind a flag taking its own word (`-W x -`), and a one-line `-c` program binding its root after `;`,
+    // read the root from the program's argument as 467 T06's forms do.
     #[test]
     fn a_root_from_the_argument_is_read_past_a_flag_word_and_after_a_semicolon() {
         let dir = TempDir::new("written-argv-root-t34");
@@ -542,7 +542,7 @@ mod tests {
         }
     }
 
-    /// 461 T148: a git write's files, where git runs; a directory it names kept; a merge, a switch and a read name none.
+    // 461 T148: a git write's files, where git runs; a directory it names kept; a merge, a switch and a read name none.
     #[test]
     fn a_git_write_names_the_files_it_takes_where_git_runs() {
         let dir = TempDir::new("written-git");
@@ -614,8 +614,8 @@ mod tests {
         );
     }
 
-    /// 461 T203: a patch the same command writes by a lone `git diff|show -- <files> > p` is read by those files, from the
-    /// repository's top; any patch whose files the diff cannot vouch for stays a write of where git applies it.
+    // 461 T203: a patch the same command writes by a lone `git diff|show -- <files> > p` is read by those files, from the
+    // repository's top; any patch whose files the diff cannot vouch for stays a write of where git applies it.
     #[test]
     fn a_patch_a_lone_diff_writes_names_the_diffs_files() {
         let dir = TempDir::new("written-diffed");
@@ -674,8 +674,8 @@ mod tests {
         assert_eq!(written("git apply d.patch", &b, ""), [format!("{b}/z.md")]);
     }
 
-    /// 463 T005 (FR-008): a patch's repository top is the nearest `.git`, a directory or a worktree's file, so in the develop
-    /// branch layout a tree under the checkout's `.worktrees/` is its own top, never the checkout holding the common directory.
+    // 463 T005 (FR-008): a patch's repository top is the nearest `.git`, a directory or a worktree's file, so in the develop
+    // branch layout a tree under the checkout's `.worktrees/` is its own top, never the checkout holding the common directory.
     #[test]
     fn a_patchs_top_is_the_layout_tree_its_diff_runs_in() {
         let dir = TempDir::new("written-layout");
@@ -693,8 +693,8 @@ mod tests {
         assert_eq!(got, [format!("{t}/p.patch"), format!("{t}/sub/y.md")]);
     }
 
-    /// 461 T260, the replay of the main session's Bash calls: `tee -a a >> b` wrote a file named `>>` where the shell stood, the
-    /// redirect's operator read as one of tee's files (4 calls of 2026-11-28 to 30, request.md appends among them).
+    // 461 T260, the replay of the main session's Bash calls: `tee -a a >> b` wrote a file named `>>` where the shell stood, the
+    // redirect's operator read as one of tee's files (4 calls of 2026-11-28 to 30, request.md appends among them).
     #[test]
     fn a_redirect_beside_a_file_tools_operands_is_no_file_of_the_tool() {
         let dir = TempDir::new("written-tee");
@@ -707,9 +707,9 @@ mod tests {
         assert_eq!(written("tee a.md < in.md > b.md", &d, ""), both);
     }
 
-    /// 461 T260: a git DISCARD - the committed text put back (`checkout [HEAD] -- <paths>`, a sole path on disk, `restore` from no
-    /// source or HEAD) - is told from a write that brings other text (a revision, a side of a conflict, a patch); a path another
-    /// write of the command also names is no discard.
+    // 461 T260: a git DISCARD - the committed text put back (`checkout [HEAD] -- <paths>`, a sole path on disk, `restore` from no
+    // source or HEAD) - is told from a write that brings other text (a revision, a side of a conflict, a patch); a path another
+    // write of the command also names is no discard.
     #[test]
     fn a_git_discard_is_told_from_a_git_write_of_other_text() {
         let dir = TempDir::new("written-discard");

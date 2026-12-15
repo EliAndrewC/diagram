@@ -1,6 +1,6 @@
-//! `make layout-restore STEP=cutover` on T118's world (463 T119, the plan's M2): a restore after a hand-in landed post-cutover carries
-//! that hand-in's refs and rows back, the state by its rules, the registry and the marker restored, the runners restarted, and the
-//! cutover can run again; every ground mirrored from D7 refused, nothing written; a restore stopped part way finished by a second run.
+// `make layout-restore STEP=cutover` on T118's world (463 T119, the plan's M2): a restore after a hand-in landed post-cutover carries
+// that hand-in's refs and rows back, the state by its rules, the registry and the marker restored, the runners restarted, and the
+// cutover can run again; every ground mirrored from D7 refused, nothing written; a restore stopped part way finished by a second run.
 
 use std::path::{Path, PathBuf};
 
@@ -18,7 +18,7 @@ use crate::builder_tree::run;
 use crate::builder_tree::tests::{env, words, world};
 use crate::builder_tree::Env;
 
-/// A stand-in gate binary that writes its words and where it ran to `<dir>/lane-start.txt`, exiting `code`.
+// A stand-in gate binary that writes its words and where it ran to `<dir>/lane-start.txt`, exiting `code`.
 fn gate(dir: &Path, code: i32) -> Env {
     let bin = dir.join("fake-gate");
     write_executable(
@@ -37,7 +37,7 @@ fn restore(at: &Path, e: &Env) -> l7r_gate_core::Reply {
     run(&words(&["layout", "restore", "cutover"]), at, e)
 }
 
-/// T118's world after its cutover, with a pages clone: the clone.
+// T118's world after its cutover, with a pages clone: the clone.
 fn cut(root: &Path, dir: &Path) -> PathBuf {
     let clone = today(root, dir);
     state(root, &clone);
@@ -147,8 +147,8 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
     assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
 }
 
-/// 463 T128: a commit the coordinator's tree made after the cutover that no carried ref reaches is fetched into the clone under a
-/// named ref and said, so freeing the tree loses nothing; one a carried ref reaches is not (the round trip above).
+// 463 T128: a commit the coordinator's tree made after the cutover that no carried ref reaches is fetched into the clone under a
+// named ref and said, so freeing the tree loses nothing; one a carried ref reaches is not (the round trip above).
 #[test]
 fn a_coordinator_commit_no_carried_ref_reaches_is_kept_in_the_clone() {
     let (dir, root) = world("restore-kept");
@@ -174,7 +174,7 @@ fn a_coordinator_commit_no_carried_ref_reaches_is_kept_in_the_clone() {
     assert_eq!(git(&clone, &["rev-parse", &kept]).trim(), tip);
 }
 
-/// The state carried back by its rules: the clone's `c` and the checkout's `m` common dirs.
+// The state carried back by its rules: the clone's `c` and the checkout's `m` common dirs.
 fn state_back(c: &Path, m: &Path) {
     assert_eq!(read(&m.join("l7r-events/e.jsonl")), "{\"m\":1}\n");
     assert_eq!(

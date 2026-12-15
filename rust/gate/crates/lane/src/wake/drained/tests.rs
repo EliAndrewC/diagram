@@ -1,5 +1,5 @@
-//! The lane drained (468 T275): idle over `origin/main` only with nothing held, open, waiting, ahead or offered; the wake said once
-//! a main the lane was not idle over as the wait started.
+// The lane drained (468 T275): idle over `origin/main` only with nothing held, open, waiting, ahead or offered; the wake said once
+// a main the lane was not idle over as the wait started.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -22,7 +22,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A repository whose `origin/main`, `staging` and `develop` stand at one commit: its git common directory and that commit.
+// A repository whose `origin/main`, `staging` and `develop` stand at one commit: its git common directory and that commit.
 fn landed(t: &TempDir) -> (PathBuf, String) {
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);

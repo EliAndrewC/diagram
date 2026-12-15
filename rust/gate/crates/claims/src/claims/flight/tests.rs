@@ -1,4 +1,4 @@
-//! A mark made, read live, gone stale, cleared; a path resolved as Python resolves it.
+// A mark made, read live, gone stale, cleared; a path resolved as Python resolves it.
 
 use std::path::{Path, PathBuf};
 
@@ -8,10 +8,10 @@ use l7r_shared::tempdir::TempDir;
 
 use super::{clear, live, mark, now, resolved, MAX_AGE_S};
 
-/// The develop branch layout under a fresh directory (feature 463 T045, FR-008; built so by 476 T30): the main checkout `diagram`,
-/// its `.git` the common directory, and the worktrees `.worktrees/coordinator` and `.worktrees/land`, each `.git` a FILE naming
-/// `<checkout>/.git/worktrees/<role>`, whose `commondir` names the common one; the registry names the coordinator's tree, so the
-/// resolver answers [`Shape::Layout`]. Answers (the world, kept while the test runs; the checkout; the coordinator's and the land tree).
+// The develop branch layout under a fresh directory (feature 463 T045, FR-008; built so by 476 T30): the main checkout `diagram`,
+// its `.git` the common directory, and the worktrees `.worktrees/coordinator` and `.worktrees/land`, each `.git` a FILE naming
+// `<checkout>/.git/worktrees/<role>`, whose `commondir` names the common one; the registry names the coordinator's tree, so the
+// resolver answers [`Shape::Layout`]. Answers (the world, kept while the test runs; the checkout; the coordinator's and the land tree).
 fn layout(tag: &str) -> (TempDir, PathBuf, [PathBuf; 2]) {
     let world = crate::checks::scratch(tag);
     let checkout = world.canonicalize().unwrap().join("diagram");
@@ -92,9 +92,9 @@ fn a_mark_is_live_until_cleared_or_stale() {
     assert_eq!(resolved(Path::new("/")), Path::new("/"));
 }
 
-/// The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree, whose `.git` is a FILE naming
-/// `<checkout>/.git/worktrees/coordinator`. A mark made there lands in the common directory - where the landing's tree, another
-/// worktree of it, and the main checkout read it - and never under the file.
+// The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree, whose `.git` is a FILE naming
+// `<checkout>/.git/worktrees/coordinator`. A mark made there lands in the common directory - where the landing's tree, another
+// worktree of it, and the main checkout read it - and never under the file.
 #[test]
 fn a_coordinator_worktree_s_marks_are_kept_in_the_common_directory() {
     let (_world, checkout, trees) = layout("claims-flight-layout");

@@ -1,5 +1,5 @@
-//! The wording-only check (feature 449 T131, from `gates/wording.py`): a declared wording-only task refused when a commit since its start
-//! changed what runs (a `.py` file's comment among it since feature 449 T247 deleted `codeid.py`).
+// The wording-only check (feature 449 T131, from `gates/wording.py`): a declared wording-only task refused when a commit since its start
+// changed what runs (a `.py` file's comment among it since feature 449 T247 deleted `codeid.py`).
 
 use std::path::Path;
 
@@ -62,8 +62,8 @@ fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
     assert_eq!(ask(Some(SECTION)), "");
 }
 
-/// A repository whose wording-only task T01 started before the commits the test makes, and its reading of the refusal (feature 449 T167:
-/// the one test that held every case took over FR-008's tenth of a second, so the commits since a start are tests of their own).
+// A repository whose wording-only task T01 started before the commits the test makes, and its reading of the refusal (feature 449 T167:
+// the one test that held every case took over FR-008's tenth of a second, so the commits since a start are tests of their own).
 fn started_before(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -86,8 +86,8 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
     assert_eq!(ask(Some(SECTION)), "");
 }
 
-/// A `.py` file's comment is a change in what runs since feature 449 T247: the semantic id that left it out was `codeid.py`'s, deleted
-/// with the last `.py` file (`ask:449-T158-codeid`).
+// A `.py` file's comment is a change in what runs since feature 449 T247: the semantic id that left it out was `codeid.py`'s, deleted
+// with the last `.py` file (`ask:449-T158-codeid`).
 #[test]
 fn a_python_comment_changes_what_runs() {
     let (_dir, root) = started_before("wording-comment");
@@ -128,8 +128,8 @@ fn what_python_raised_raises() {
     assert_eq!(started(&dir, "9001-x", "T01").unwrap(), json!(""));
 }
 
-/// 483 T49: at the hand-in the tree's changed paths stand in for the commits since the start - a path beyond wording refuses with
-/// no start asked, the records and a glossary entry pass once started, and no start refuses as the tick refuses it.
+// 483 T49: at the hand-in the tree's changed paths stand in for the commits since the start - a path beyond wording refuses with
+// no start asked, the records and a glossary entry pass once started, and no start refuses as the tick refuses it.
 #[test]
 fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     let dir = repo("wording-hand-in");
@@ -158,7 +158,7 @@ fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     assert_eq!(ask(Some(SECTION), &words), "");
 }
 
-/// The pool's log at `root` holding a hand-in `done` line naming `detail` with `commit`, beside a brief line and a fix-up's line.
+// The pool's log at `root` holding a hand-in `done` line naming `detail` with `commit`, beside a brief line and a fix-up's line.
 fn handed(root: &Path, lines: &[(&str, &str)]) {
     let mut text = String::from(
         "{\"event\": \"brief\", \"tree\": \"/b\", \"detail\": \"9001 T01\"}\nnot json\n",
@@ -174,8 +174,8 @@ fn handed(root: &Path, lines: &[(&str, &str)]) {
     std::fs::write(root.join(".git/builder-pool.log"), text).unwrap();
 }
 
-/// 483 T54: a handed-in task's own done commits are read, never the window since its start - another task's hand-in committed after
-/// it changes nothing of its own, its own commit beyond wording refuses, and a repair's done line for it is read beside the first.
+// 483 T54: a handed-in task's own done commits are read, never the window since its start - another task's hand-in committed after
+// it changes nothing of its own, its own commit beyond wording refuses, and a repair's done line for it is read beside the first.
 #[test]
 fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
     let (_dir, root) = started_before("wording-own");
@@ -200,8 +200,8 @@ fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
     assert!(ask().contains("but scripts/b.rs changed in what runs"));
 }
 
-/// 486 T05: a tick asked with the tree's changed paths (`Ask::changed`, the hand-in's own tick) reads them in place of the commits
-/// since the start - which at a hand-in hold every hand-in on `staging` since - so a wording-only task is judged by its own work.
+// 486 T05: a tick asked with the tree's changed paths (`Ask::changed`, the hand-in's own tick) reads them in place of the commits
+// since the start - which at a hand-in hold every hand-in on `staging` since - so a wording-only task is judged by its own work.
 #[test]
 fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     let (_dir, root) = started_before("wording-tick-changed");

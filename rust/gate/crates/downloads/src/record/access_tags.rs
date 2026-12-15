@@ -1,19 +1,19 @@
-//! The access tag: what can be got of each source, and when that was last known (feature 313, spec FR-011; feature 449 T80, from `access_tags.py`).
-//!
-//! WHY (the GM, 2026-10-02, `specs/312-uncited-source-catalog/request.md`): *"it is useful for us to record what things in the past you were able to get versus things
-//! that timed out versus things that I was able to get ... versus things that I was able to get only a like partial summary of ... versus things that I found require a
-//! paid login"*.
-//!
-//! The states are declared once, in order from the most open, in `research/source-access.json`. DERIVED, NOT STORED (spec Decisions): a stored copy would go stale at the
-//! next archive capture and conflict across clones, so the tag is computed each time from what the repository records (plan D9):
-//!   1. a GM mark on a download-list entry naming the key: downloaded -> gm-full whatever else is ticked; partial -> gm-partial; paywalled alone -> paywalled; not found
-//!      alone gives no state. Several entries: the newest mark that gives a state, on the same date the most open; a not-found only adds to the basis;
-//!   2. else the most open of the key's archive manifest rows (feature 309), dated by its capture - a row whose page would not render whole but whose served text is kept
-//!      counts as open, since we read it;
-//!   3. else, no row: open with a READ comment, dated by the latest READ; never-read without one;
-//!   4. a state recorded by hand in `source-access.json` wins over 2-3 on the same date or later, never over a GM mark that gives a state.
-//!
-//! A download-list entry with no registry key is `download:<id>`: rule 1, then a state recorded by hand, else never-read.
+// The access tag: what can be got of each source, and when that was last known (feature 313, spec FR-011; feature 449 T80, from `access_tags.py`).
+//
+// WHY (the GM, 2026-10-02, `specs/312-uncited-source-catalog/request.md`): *"it is useful for us to record what things in the past you were able to get versus things
+// that timed out versus things that I was able to get ... versus things that I was able to get only a like partial summary of ... versus things that I found require a
+// paid login"*.
+//
+// The states are declared once, in order from the most open, in `research/source-access.json`. DERIVED, NOT STORED (spec Decisions): a stored copy would go stale at the
+// next archive capture and conflict across clones, so the tag is computed each time from what the repository records (plan D9):
+//   1. a GM mark on a download-list entry naming the key: downloaded -> gm-full whatever else is ticked; partial -> gm-partial; paywalled alone -> paywalled; not found
+//      alone gives no state. Several entries: the newest mark that gives a state, on the same date the most open; a not-found only adds to the basis;
+//   2. else the most open of the key's archive manifest rows (feature 309), dated by its capture - a row whose page would not render whole but whose served text is kept
+//      counts as open, since we read it;
+//   3. else, no row: open with a READ comment, dated by the latest READ; never-read without one;
+//   4. a state recorded by hand in `source-access.json` wins over 2-3 on the same date or later, never over a GM mark that gives a state.
+//
+// A download-list entry with no registry key is `download:<id>`: rule 1, then a state recorded by hand, else never-read.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -58,7 +58,7 @@ fn found_groups(pattern: &Regex, text: &str) -> Vec<String> {
         .collect()
 }
 
-/// One source's tag.
+// One source's tag.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Tag {
     pub state: String,
@@ -75,7 +75,7 @@ impl Tag {
         }
     }
 
-    /// `<state> (<date>) - <basis>`, the line the report and ingest print.
+    // `<state> (<date>) - <basis>`, the line the report and ingest print.
     #[must_use]
     pub fn line(&self) -> String {
         format!(
@@ -91,7 +91,7 @@ impl Tag {
     }
 }
 
-/// What the repository records, read once.
+// What the repository records, read once.
 pub struct World {
     order: Vec<String>,
     recorded: Map<String, Value>,
@@ -148,7 +148,7 @@ fn mark_state(m: &Marks) -> Option<&'static str> {
     }
 }
 
-/// The registry keys an entry names (plan D8): backticked keys, `- Key:` lines, and its links' manifest keys.
+// The registry keys an entry names (plan D8): backticked keys, `- Key:` lines, and its links' manifest keys.
 fn named_keys(
     e: &Entry,
     keys: &HashSet<&str>,
@@ -173,7 +173,7 @@ fn named_keys(
     found
 }
 
-/// `sorted(glob.glob(pattern))`: the non-hidden files of `dir` with this extension, as full-path strings.
+// `sorted(glob.glob(pattern))`: the non-hidden files of `dir` with this extension, as full-path strings.
 fn listed(dir: &Path, ext: &str) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -248,11 +248,11 @@ fn read_rows(root: &Path) -> Result<Rows, String> {
     Ok((rows, urls))
 }
 
-/// Everything the tags are derived from.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// Everything the tags are derived from.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn load(root: &Path) -> Result<World, String> {
     let doc: Value = serde_json::from_str(&read_text(&root.join(ACCESS)).map_err(text_err)?)
         .map_err(text_err)?;
@@ -313,7 +313,7 @@ pub fn load(root: &Path) -> Result<World, String> {
     })
 }
 
-/// Rule 1. A Tag with state "" carries only a not-found basis; None where no mark is recorded.
+// Rule 1. A Tag with state "" carries only a not-found basis; None where no mark is recorded.
 fn from_marks(w: &World, key: &str) -> Option<Tag> {
     let marked = w.marks.get(key)?;
     let giving = marked
@@ -355,7 +355,7 @@ fn captured_rank(row: &Value) -> &'static str {
     }
 }
 
-/// Rules 2 to 4.
+// Rules 2 to 4.
 fn derived(w: &World, key: &str) -> Tag {
     if key.starts_with("download:") {
         return Tag::new(
@@ -403,7 +403,7 @@ fn derived(w: &World, key: &str) -> Tag {
     }
 }
 
-/// The tag of one registry key or `download:<id>` (plan D9).
+// The tag of one registry key or `download:<id>` (plan D9).
 pub fn tag(w: &World, key: &str) -> Tag {
     let gm = from_marks(w, key);
     if let Some(found) = gm.as_ref().filter(|t| !t.state.is_empty()) {
@@ -442,7 +442,7 @@ pub fn tag(w: &World, key: &str) -> Tag {
     }
 }
 
-/// Every key, sorted, then the keyless entries; a repeated keyless entry once.
+// Every key, sorted, then the keyless entries; a repeated keyless entry once.
 #[must_use]
 pub fn every(w: &World) -> Vec<(String, Tag)> {
     let mut seen = HashSet::new();
@@ -454,7 +454,7 @@ pub fn every(w: &World) -> Vec<(String, Tag)> {
         .collect()
 }
 
-/// Record a state by hand (rule 4); refuses an unknown state, a bad date or a reason under two words.
+// Record a state by hand (rule 4); refuses an unknown state, a bad date or a reason under two words.
 fn set_state(root: &Path, key: &str, state: &str, date: &str, reason: &str) -> Result<(), String> {
     let path = root.join(ACCESS);
     let mut doc: Value =
@@ -546,11 +546,11 @@ fn report(args: &[String], root: &Path) -> Result<String, String> {
     })
 }
 
-/// The registry keys download-list entry `id` names, which `record archive inbox` resolves `MATCH='<file>=#<id>'` by, in process (feature
-/// 449 T147, where `archive_ops.py` ran this as the `entry-keys` door, retired with it). Its refusal is the line the door printed.
-///
-/// # Errors
-/// The record will not load (`access-tags: REFUSED - ...`), or no entry has that id (`archive: no download-list entry ...`).
+// The registry keys download-list entry `id` names, which `record archive inbox` resolves `MATCH='<file>=#<id>'` by, in process (feature
+// 449 T147, where `archive_ops.py` ran this as the `entry-keys` door, retired with it). Its refusal is the line the door printed.
+//
+// # Errors
+// The record will not load (`access-tags: REFUSED - ...`), or no entry has that id (`archive: no download-list entry ...`).
 pub fn entry_keys_of(id: &str, root: &Path) -> Result<Vec<String>, String> {
     match load(root).map(|w| w.entry_keys.get(&format!("download:{id}")).cloned()) {
         Err(why) => Err(format!("access-tags: REFUSED - {why}")),
@@ -572,7 +572,7 @@ fn valid_flags(args: &[String]) -> bool {
     true
 }
 
-/// `l7r-gate record access-tags ...`.
+// `l7r-gate record access-tags ...`.
 pub fn cli(args: &[String], root: &Path) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     let done = match (args.first().map(String::as_str), rest) {

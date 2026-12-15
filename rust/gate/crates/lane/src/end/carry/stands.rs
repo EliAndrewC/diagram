@@ -1,38 +1,38 @@
-//! A HUNK `staging` ALREADY HOLDS AT ITS PLACE IS LEFT OUT OF THE CARRY (468 T265): before the fix-up's delta is merged onto
-//! `staging`'s tip, each hunk of each file it changes (the delta's parent to the delta, `git diff -U0`) whose added lines `staging`
-//! already holds at that place - in its text over the hunk's base lines and [`NEAR`] lines either side, though the base there lacks
-//! them - and which removes nothing `staging` still holds there, is turned back in a delta of its own (one commit on the delta's
-//! parent), so the merge lays it no second time. WHY: lane-224's r273 (e9df6482fe) appended a test after `runner.rs`'s last `}`;
-//! `staging` had taken the same test from main laid before that `}`, beside a `drop(lock);` and another test, so git's merge read two
-//! insertions one line apart and laid both - 7ed9cb4470 held the test twice (E0428), ejecting check-1352 and costing repair r275.
-//! A DECISION: "at that place" is the hunk's base lines and [`NEAR`] lines either side as `staging` holds them, its own insertions
-//! there included: git's merge lays a second copy only where the two sides' edits stand apart, and a copy anywhere further off may be
-//! another use of the same lines.
-//! ONE EXCEPTION, A WHOLE ITEM ANYWHERE (468 T270): in a `.rs` file a hunk that only inserts whole items ([`whole`]: its lines bar
-//! the blank ones at either end opening at column 0 and closing on a `}` there, its braces balanced) is turned back too where
-//! `staging` holds that block byte for byte anywhere in the file and the base nowhere - a second copy of a whole `fn`, `impl` or
-//! `mod` is never another use of the same lines but a name defined twice (E0428). WHY: T265 left a test `staging` laid 4 or more
-//! base lines from the fix-up's place to be laid twice.
-//! ITEM BY ITEM (468 T272): a hunk inserting several items ([`items`]: cut after each `}` at column 0 that closes all it opened)
-//! has each whole item `staging` so holds turned back alone and the rest carried, since git's `-U0` makes one hunk of a contiguous
-//! insertion and a held item carried with its neighbors is the same E0428. WHY: T270 judged the hunk whole, so one held item of two
-//! was laid again (lane-226's tier review, f296).
+// A HUNK `staging` ALREADY HOLDS AT ITS PLACE IS LEFT OUT OF THE CARRY (468 T265): before the fix-up's delta is merged onto
+// `staging`'s tip, each hunk of each file it changes (the delta's parent to the delta, `git diff -U0`) whose added lines `staging`
+// already holds at that place - in its text over the hunk's base lines and [`NEAR`] lines either side, though the base there lacks
+// them - and which removes nothing `staging` still holds there, is turned back in a delta of its own (one commit on the delta's
+// parent), so the merge lays it no second time. WHY: lane-224's r273 (e9df6482fe) appended a test after `runner.rs`'s last `}`;
+// `staging` had taken the same test from main laid before that `}`, beside a `drop(lock);` and another test, so git's merge read two
+// insertions one line apart and laid both - 7ed9cb4470 held the test twice (E0428), ejecting check-1352 and costing repair r275.
+// A DECISION: "at that place" is the hunk's base lines and [`NEAR`] lines either side as `staging` holds them, its own insertions
+// there included: git's merge lays a second copy only where the two sides' edits stand apart, and a copy anywhere further off may be
+// another use of the same lines.
+// ONE EXCEPTION, A WHOLE ITEM ANYWHERE (468 T270): in a `.rs` file a hunk that only inserts whole items ([`whole`]: its lines bar
+// the blank ones at either end opening at column 0 and closing on a `}` there, its braces balanced) is turned back too where
+// `staging` holds that block byte for byte anywhere in the file and the base nowhere - a second copy of a whole `fn`, `impl` or
+// `mod` is never another use of the same lines but a name defined twice (E0428). WHY: T265 left a test `staging` laid 4 or more
+// base lines from the fix-up's place to be laid twice.
+// ITEM BY ITEM (468 T272): a hunk inserting several items ([`items`]: cut after each `}` at column 0 that closes all it opened)
+// has each whole item `staging` so holds turned back alone and the rest carried, since git's `-U0` makes one hunk of a contiguous
+// insertion and a held item carried with its neighbors is the same E0428. WHY: T270 judged the hunk whole, so one held item of two
+// was laid again (lane-226's tier review, f296).
 
 use std::path::Path;
 
 use super::{git, indexed};
 
-/// The base lines either side of a hunk read as its place (a GUESS knob: git's default context, 3 lines).
+// The base lines either side of a hunk read as its place (a GUESS knob: git's default context, 3 lines).
 const NEAR: usize = 3;
 
-/// One `@@ -a,b +c,d @@` hunk as gaps between lines: its base lines are `old.0..old.1`, its new lines `new.0..new.1` (0-based).
+// One `@@ -a,b +c,d @@` hunk as gaps between lines: its base lines are `old.0..old.1`, its new lines `new.0..new.1` (0-based).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Hunk {
     old: (usize, usize),
     new: (usize, usize),
 }
 
-/// `-a,b` (or `-a`, `b` 1) as its span: lines `a-1..a-1+b`, an empty one standing after line `a`.
+// `-a,b` (or `-a`, `b` 1) as its span: lines `a-1..a-1+b`, an empty one standing after line `a`.
 fn span(side: &str) -> Option<(usize, usize)> {
     let (at, len) = side.split_once(',').unwrap_or((side, "1"));
     let (at, len): (usize, usize) = (at.parse().ok()?, len.parse().ok()?);
@@ -40,7 +40,7 @@ fn span(side: &str) -> Option<(usize, usize)> {
     Some((start, start + len))
 }
 
-/// The hunks of a `git diff -U0`'s output.
+// The hunks of a `git diff -U0`'s output.
 pub(super) fn hunks(diff: &str) -> Vec<Hunk> {
     diff.lines()
         .filter_map(|l| {
@@ -52,8 +52,8 @@ pub(super) fn hunks(diff: &str) -> Vec<Hunk> {
         .collect()
 }
 
-/// Base gap `g` as a gap of the other side, `before` or after the lines the other side inserted there; a gap inside a hunk's base
-/// lines is that hunk's new start (`before`) or end.
+// Base gap `g` as a gap of the other side, `before` or after the lines the other side inserted there; a gap inside a hunk's base
+// lines is that hunk's new start (`before`) or end.
 fn at(g: usize, by: &[Hunk], before: bool) -> usize {
     let (mut added, mut removed) = (0usize, 0usize);
     for h in by {
@@ -73,8 +73,8 @@ fn holds(text: &[&str], run: &[&str]) -> bool {
     !run.is_empty() && text.windows(run.len()).any(|w| w == run)
 }
 
-/// The lines `added` bar the blank ones at either end where they are whole Rust items (the module's doc), else None: the first
-/// opening at column 0 and not on a `}`, the last a `}` at column 0, and the braces never closing more than they opened, all closed.
+// The lines `added` bar the blank ones at either end where they are whole Rust items (the module's doc), else None: the first
+// opening at column 0 and not on a `}`, the last a `}` at column 0, and the braces never closing more than they opened, all closed.
 fn whole<'a>(added: &'a [&'a str]) -> Option<&'a [&'a str]> {
     let blank = |l: &&str| l.trim().is_empty();
     let from = added.iter().position(|l| !blank(l))?;
@@ -94,9 +94,9 @@ fn whole<'a>(added: &'a [&'a str]) -> Option<&'a [&'a str]> {
     (opens && last.trim_end() == "}" && balanced).then_some(core)
 }
 
-/// The lines `added` cut after each `}` at column 0 that closes every brace opened since the last cut (468 T272), each piece with
-/// the blank lines before it, the rest after the last cut a piece of its own; None where the braces ever close more than they
-/// opened (a hunk git slid to open on a `}`).
+// The lines `added` cut after each `}` at column 0 that closes every brace opened since the last cut (468 T272), each piece with
+// the blank lines before it, the rest after the last cut a piece of its own; None where the braces ever close more than they
+// opened (a hunk git slid to open on a `}`).
 fn items<'a>(added: &'a [&'a str]) -> Option<Vec<&'a [&'a str]>> {
     let (mut pieces, mut from, mut depth) = (Vec::new(), 0, 0isize);
     for (i, l) in added.iter().enumerate() {
@@ -117,9 +117,9 @@ fn items<'a>(added: &'a [&'a str]) -> Option<Vec<&'a [&'a str]>> {
     Some(pieces)
 }
 
-/// The lines of a pure insertion `added` in a Rust file the carry keeps once each whole item ([`items`], [`whole`]) the tip holds
-/// anywhere and the base nowhere is left out, the blank lines before it with it; None where none is left out. Blank lines alone
-/// left are left out too, the hunk turned back whole.
+// The lines of a pure insertion `added` in a Rust file the carry keeps once each whole item ([`items`], [`whole`]) the tip holds
+// anywhere and the base nowhere is left out, the blank lines before it with it; None where none is left out. Blank lines alone
+// left are left out too, the hunk turned back whole.
 fn far<'a>(added: &'a [&'a str], tip: &[&str], base: &[&str]) -> Option<Vec<&'a str>> {
     let mut out = false;
     let mut kept = Vec::new();
@@ -136,9 +136,9 @@ fn far<'a>(added: &'a [&'a str], tip: &[&str], base: &[&str]) -> Option<Vec<&'a 
     out.then_some(kept)
 }
 
-/// The fix-up's text `fix` with each of its hunks `mine` (base to fix) that the tip's text `tip` already holds at its place turned
-/// back to the base's lines (the module's doc), and in a Rust file (`rust`) each inserting whole items the tip holds anywhere;
-/// `theirs` the tip's hunks (base to tip). None where no hunk is so held.
+// The fix-up's text `fix` with each of its hunks `mine` (base to fix) that the tip's text `tip` already holds at its place turned
+// back to the base's lines (the module's doc), and in a Rust file (`rust`) each inserting whole items the tip holds anywhere;
+// `theirs` the tip's hunks (base to tip). None where no hunk is so held.
 pub(super) fn unheld(
     base: &str,
     tip: &str,
@@ -186,13 +186,13 @@ pub(super) fn unheld(
     })
 }
 
-/// The delta `delta` with each hunk `tip` already holds at its place left out ([`unheld`]): a commit on `delta`'s parent and the
-/// paths so narrowed, or `delta` itself and none where no hunk is held or git fails.
+// The delta `delta` with each hunk `tip` already holds at its place left out ([`unheld`]): a commit on `delta`'s parent and the
+// paths so narrowed, or `delta` itself and none where no hunk is held or git fails.
 pub(super) fn narrowed(clone: &Path, tip: &str, delta: &str) -> (String, Vec<String>) {
     narrow(clone, tip, delta).unwrap_or_else(|| (delta.to_owned(), Vec::new()))
 }
 
-/// [`narrowed`]: None where no hunk is held or git fails.
+// [`narrowed`]: None where no hunk is held or git fails.
 fn narrow(clone: &Path, tip: &str, delta: &str) -> Option<(String, Vec<String>)> {
     let parent = format!("{delta}^");
     let raw = git(

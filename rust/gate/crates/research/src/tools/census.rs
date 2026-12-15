@@ -1,7 +1,7 @@
-//! `l7r-gate record footnote-census` (`make footnote-census`; `tools/footnote_census.py`, feature 235; ported by feature 449 T148): the
-//! record's footnotes counted BY KIND - the number that says what is owed (the GM, 2026-09-12: *"if we're counting things that are not
-//! actually problems in a category that is meant to denote problems, then we're just gonna keep getting confused"*). Of the four columns
-//! only ABSENT is a backlog; the classifier is the record's own ([`crate::citations::footnote_form`]).
+// `l7r-gate record footnote-census` (`make footnote-census`; `tools/footnote_census.py`, feature 235; ported by feature 449 T148): the
+// record's footnotes counted BY KIND - the number that says what is owed (the GM, 2026-09-12: *"if we're counting things that are not
+// actually problems in a category that is meant to denote problems, then we're just gonna keep getting confused"*). Of the four columns
+// only ABSENT is a backlog; the classifier is the record's own ([`crate::citations::footnote_form`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -13,12 +13,12 @@ use crate::citations::{footnote_form, is_settled};
 use crate::record::{contents, store};
 use crate::sources::Reader;
 
-/// The four kinds; anything else is `malformed`.
+// The four kinds; anything else is `malformed`.
 pub const KINDS: [&str; 4] = ["citation", "grounds", "absence", "settled"];
 
 type Counts = BTreeMap<String, usize>;
 
-/// The kind of every footnote among `bodies`.
+// The kind of every footnote among `bodies`.
 #[must_use]
 pub fn kinds_of(bodies: &[&str], canon: &BTreeSet<String>) -> Counts {
     let mut counted = Counts::new();
@@ -37,10 +37,10 @@ pub fn kinds_of(bodies: &[&str], canon: &BTreeSet<String>) -> Counts {
     counted
 }
 
-/// Per section of each half, in the rows' order, then the total.
-///
-/// # Errors
-/// The record's refusal, or a page's notes'.
+// Per section of each half, in the rows' order, then the total.
+//
+// # Errors
+// The record's refusal, or a page's notes'.
 pub fn census(
     research: &Path,
     canon: &BTreeSet<String>,
@@ -75,7 +75,7 @@ fn width_pad(text: &str, width: usize) -> String {
     format!("{text}{}", " ".repeat(width.saturating_sub(n)))
 }
 
-/// The report, widest column first, with the backlog called what it is.
+// The report, widest column first, with the backlog called what it is.
 #[must_use]
 pub fn render(rows: &[(String, Counts)], total: &Counts) -> String {
     let get = |c: &Counts, k: &str| c.get(k).copied().unwrap_or(0);
@@ -121,10 +121,10 @@ pub fn render(rows: &[(String, Counts)], total: &Counts) -> String {
     lines.join("\n")
 }
 
-/// The command, over the repository `tree`'s record.
-///
-/// # Errors
-/// The record's or the registry's refusal, which the Python let through.
+// The command, over the repository `tree`'s record.
+//
+// # Errors
+// The record's or the registry's refusal, which the Python let through.
 pub fn run(args: &[String], tree: &Path) -> Run {
     if let Err(complaint) = parse(args, &[]) {
         return Ok(usage("footnote-census", &complaint));

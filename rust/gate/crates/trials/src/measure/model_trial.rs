@@ -1,9 +1,9 @@
-//! A review check re-run on another model against a RECORDED run with known findings (feature 383 amendment 3, plan D24; feature 449 T77, from
-//! `model_trial.py`). Feature 251's seeded-run method, kept as a tool so the next trial is a command, not an archaeology.
-//!
-//! `prepare` builds a clone at the last commit of this clone's history before the recorded run, copies the CURRENT agent files in with the tested
-//! model written into the tested agent's copy, and rewrites the prompt's clone paths. A prompt naming a path outside the repository that no longer
-//! exists is reported MISSING: such a case is not a fair re-run. A run is `claude -p --agent <name>` in that clone with every hook off.
+// A review check re-run on another model against a RECORDED run with known findings (feature 383 amendment 3, plan D24; feature 449 T77, from
+// `model_trial.py`). Feature 251's seeded-run method, kept as a tool so the next trial is a command, not an archaeology.
+//
+// `prepare` builds a clone at the last commit of this clone's history before the recorded run, copies the CURRENT agent files in with the tested
+// model written into the tested agent's copy, and rewrites the prompt's clone paths. A prompt naming a path outside the repository that no longer
+// exists is reported MISSING: such a case is not a fair re-run. A run is `claude -p --agent <name>` in that clone with every hook off.
 
 mod case;
 mod runs;
@@ -49,8 +49,8 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         .map(|s| (*s, compiled(&format!(r"\b{}\b", fancy_regex::escape(s)))))
         .collect()
 });
-/// A path outside every checkout: a bundle under `/tmp/`, or a git directory - the main checkout's common one in the
-/// develop branch layout (463 T067), or a session clone's in a run recorded before 463 step 13 (the clones directory's name the resolver's).
+// A path outside every checkout: a bundle under `/tmp/`, or a git directory - the main checkout's common one in the
+// develop branch layout (463 T067), or a session clone's in a run recorded before 463 step 13 (the clones directory's name the resolver's).
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
         r#"(?:/tmp/|/diagram/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
@@ -59,17 +59,17 @@ static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
 });
 static REFLOG: LazyLock<Regex> = LazyLock::new(|| compiled(r"@\{(\d+)\}"));
 
-/// Where a trial looks and what it starts.
+// Where a trial looks and what it starts.
 pub struct Trial {
-    /// This clone.
+    // This clone.
     pub clone: PathBuf,
-    /// `~/.claude/projects`.
+    // `~/.claude/projects`.
     pub projects: PathBuf,
-    /// The program a run is.
+    // The program a run is.
     pub claude: String,
 }
 
-/// The recorded run: its agent, prompt, final reply, start and records.
+// The recorded run: its agent, prompt, final reply, start and records.
 pub struct Run {
     pub agent: String,
     pub prompt: String,
@@ -142,9 +142,9 @@ pub fn signature(reply: &str) -> String {
         .join(" ")
 }
 
-/// Paths a prompt names that no checkout holds, each once: a bundle under `/tmp/`, and a git directory (the review snapshots under
-/// `<clone>/.git/review-snapshot/`, or the main checkout's `.git/review-snapshot/` in the develop branch layout, which hold the renders
-/// a glyph or building review judges).
+// Paths a prompt names that no checkout holds, each once: a bundle under `/tmp/`, and a git directory (the review snapshots under
+// `<clone>/.git/review-snapshot/`, or the main checkout's `.git/review-snapshot/` in the develop branch layout, which hold the renders
+// a glyph or building review judges).
 pub fn outside_paths(prompt: &str) -> Vec<String> {
     let mut found: Vec<String> = OUTSIDE
         .find_iter(prompt)
@@ -160,7 +160,7 @@ pub fn outside_paths(prompt: &str) -> Vec<String> {
     found
 }
 
-/// The newest file's time under `root`, or `root`'s own when it holds none.
+// The newest file's time under `root`, or `root`'s own when it holds none.
 #[must_use]
 pub fn newest(root: &Path) -> f64 {
     let stamp = |p: &Path| {
@@ -187,7 +187,7 @@ pub fn newest(root: &Path) -> f64 {
     best.unwrap_or_else(|| stamp(root))
 }
 
-/// The folder a path's freshness is judged by: the path if a directory, else its parent.
+// The folder a path's freshness is judged by: the path if a directory, else its parent.
 #[must_use]
 pub fn bundle_root(src: &Path) -> &Path {
     if src.is_dir() {
@@ -197,7 +197,7 @@ pub fn bundle_root(src: &Path) -> &Path {
     }
 }
 
-/// Every path outside the repository the prompt names exists and was not written after the run started.
+// Every path outside the repository the prompt names exists and was not written after the run started.
 #[must_use]
 pub fn replayable(run: &Run) -> bool {
     let started = at(&run.started);
@@ -227,7 +227,7 @@ pub fn named(path: &Path, starts: &str, ends: &str) -> bool {
 }
 
 impl Trial {
-    /// The recorded runs of a check, newest first, with their verdict words.
+    // The recorded runs of a check, newest first, with their verdict words.
     fn catalog(&self, agent: &str, since: &str, only_replayable: bool) -> String {
         let mut rows = Vec::new();
         let sessions = children(&self.projects)
@@ -285,8 +285,8 @@ impl Trial {
     }
 }
 
-/// One run's totals: usage folded per message id as the per-field maximum (R2 of feature 383), then summed; `started` is the run's first timestamp, of any
-/// record. The one fold: `record agent-census` calls this (`ask:449-T77-replays`).
+// One run's totals: usage folded per message id as the per-field maximum (R2 of feature 383), then summed; `started` is the run's first timestamp, of any
+// record. The one fold: `record agent-census` calls this (`ask:449-T77-replays`).
 pub fn fold_usage(records: &[Value]) -> Value {
     let mut per: BTreeMap<String, [i64; 4]> = BTreeMap::new();
     let mut models: Vec<(String, i64)> = Vec::new();
@@ -334,7 +334,7 @@ pub fn fold_usage(records: &[Value]) -> Value {
     json!({"fresh": sum(0), "cached": sum(1), "output": sum(2), "thinking": sum(3), "turns": per.len(), "model": top.map_or("none", |m| m.0.as_str()), "started": started})
 }
 
-/// `model_trial`'s words after its subcommand: the flags with a value, the bare flags and the positional words.
+// `model_trial`'s words after its subcommand: the flags with a value, the bare flags and the positional words.
 pub struct Words<'a> {
     pub plain: Vec<&'a str>,
     pub valued: BTreeMap<&'a str, &'a str>,
@@ -414,7 +414,7 @@ impl Trial {
     }
 }
 
-/// `l7r-gate measure model-trial ...`.
+// `l7r-gate measure model-trial ...`.
 #[must_use]
 pub fn cli(args: &[String], trial: &Trial) -> crate::Reply {
     let Some(verb) = args.first() else {
@@ -430,7 +430,7 @@ pub fn cli(args: &[String], trial: &Trial) -> crate::Reply {
     }
 }
 
-/// `model-trial` as the live command finds things.
+// `model-trial` as the live command finds things.
 #[must_use]
 pub fn live(home: &Path, clone: &Path) -> Trial {
     Trial {

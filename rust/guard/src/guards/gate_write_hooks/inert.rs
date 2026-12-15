@@ -1,53 +1,53 @@
-//! THE TEXT THE COMMIT PATTERN READS (451 T531): the command with each heredoc body blanked whose reader is KNOWN not to run it, every
-//! other body kept, so a `git commit` only in a body that runs is still held as a commit, failing closed (451 T530's
-//! `a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held`). WHY: T530 held a commit that was only a heredoc's TEXT - a note `cat`
-//! writes to a file, a commit's `-F -` message - while a gate ran and the tree had moved, a false refusal; round 2 of its plan review
-//! ruled a strip of every body but a shell's unbounded, since a body is run by a shell reading it, a pipe, a substitution, a wrapper,
-//! an interpreter or a script a later segment runs.
-//!
-//! THE METHOD, a closed allowlist, anything outside it kept as at HEAD (the whole command unstripped):
-//! - every heredoc parses as bash reads one: `<<`, `<<-`, a word delimiter bare, quoted or `\`-escaped, the body to the first line
-//!   that is the delimiter exactly (tabs stripped for `<<-`); a `<<` the parse cannot read, or a second opener on one line, strips
-//!   nothing;
-//! - each opener stands outside quotes: the text before it, bodies removed, holds an even count of each quote and no backslash;
-//! - the command less its bodies and terminators holds no substitution (`$(`, a backtick, `<(`, `>(`) and no variable (`$` then a
-//!   name or `{`), and every segment of it (cut at `;`, `&`, `|`, a newline, a parenthesis or a brace) opens with a command of
-//!   [`QUIET`] - none of which runs a file or its input - git only with a read or commit subcommand ([`GIT_SUBS`]) and no `-c` or
-//!   `--config`: so no later segment runs what a `cat` wrote, by its name, a glob, a variable or an implicit file; `make`, which runs
-//!   the repository's recipes, is quiet only beside a `cat` whose file is DATA ([`DATA`], never a program a recipe runs, as a `.rs`
-//!   under `make rust-test` or a script is) and named nowhere else in the command; a `>&` redirect is no separator;
-//! - a body is blanked only where its reader is `cat` alone, its output one plain file (no `$`, glob, `&`, `/dev/`, `/proc/`, `.git`
-//!   or `hooks`), or a `git commit` reading its message from `-F -` or `--file=-`; neither fed from nor into a pipe; and an unquoted
-//!   delimiter's body holds no `$(` or backtick, which the shell runs as it expands the body.
-//! - (467 T25) before all of it, a variable the command surely holds as a literal ([`literals`]: `S=/tmp/x; cat > $S/f`) is read
-//!   as that literal outside the bodies, so the rules above judge the path it names; a segment that only assigns such variables is
-//!   quiet. Any other variable stays one, and the command is held.
-//!
-//! Re-measured 2026-12-02 (467 T25) over the `-diagram*` transcripts of the last twelve days, 5,136 unique commands holding `<<`
-//! and a commit match: 18 held whose only commit was in a body and whose `cat` wrote to a variable's path. Each is now read through
-//! its variable; 2 are freed (with `cut` and `rm` added to [`QUIET`], neither running a file it is handed) and 16 stay held for
-//! what else they run - `python3` on the file written or another, `chmod`, `sed`, `export`, a `for` loop, `df`, `git clone` - 14
-//! freed before, 16 after, none whose body runs.
-//!
-//! Measured 2026-11-27 over the `-diagram*` transcripts of the last four days (`t531-scan.py`, each unique Bash command holding
-//! `<<`, and `t531-rule.py`, this method in Python over them): 23,311 commands, 153 whose only commit match was in a body; the
-//! method frees 4 (a `cat` note or plan append, then `make` or nothing) and holds 149 - every `python3 -` body (about 80), and each
-//! `cat` whose command also runs an interpreter (`python3 -c` reading the file it wrote, about 30), names a variable (`cat > $S/f`,
-//! 18) or a program `make` runs (`cat >> tests.rs` then `make rust-test`). Those are held as at HEAD: telling a Python program that
-//! only reads the file from one that runs it is the unbounded class round 2 ruled out.
+// THE TEXT THE COMMIT PATTERN READS (451 T531): the command with each heredoc body blanked whose reader is KNOWN not to run it, every
+// other body kept, so a `git commit` only in a body that runs is still held as a commit, failing closed (451 T530's
+// `a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held`). WHY: T530 held a commit that was only a heredoc's TEXT - a note `cat`
+// writes to a file, a commit's `-F -` message - while a gate ran and the tree had moved, a false refusal; round 2 of its plan review
+// ruled a strip of every body but a shell's unbounded, since a body is run by a shell reading it, a pipe, a substitution, a wrapper,
+// an interpreter or a script a later segment runs.
+//
+// THE METHOD, a closed allowlist, anything outside it kept as at HEAD (the whole command unstripped):
+// - every heredoc parses as bash reads one: `<<`, `<<-`, a word delimiter bare, quoted or `\`-escaped, the body to the first line
+//   that is the delimiter exactly (tabs stripped for `<<-`); a `<<` the parse cannot read, or a second opener on one line, strips
+//   nothing;
+// - each opener stands outside quotes: the text before it, bodies removed, holds an even count of each quote and no backslash;
+// - the command less its bodies and terminators holds no substitution (`$(`, a backtick, `<(`, `>(`) and no variable (`$` then a
+//   name or `{`), and every segment of it (cut at `;`, `&`, `|`, a newline, a parenthesis or a brace) opens with a command of
+//   [`QUIET`] - none of which runs a file or its input - git only with a read or commit subcommand ([`GIT_SUBS`]) and no `-c` or
+//   `--config`: so no later segment runs what a `cat` wrote, by its name, a glob, a variable or an implicit file; `make`, which runs
+//   the repository's recipes, is quiet only beside a `cat` whose file is DATA ([`DATA`], never a program a recipe runs, as a `.rs`
+//   under `make rust-test` or a script is) and named nowhere else in the command; a `>&` redirect is no separator;
+// - a body is blanked only where its reader is `cat` alone, its output one plain file (no `$`, glob, `&`, `/dev/`, `/proc/`, `.git`
+//   or `hooks`), or a `git commit` reading its message from `-F -` or `--file=-`; neither fed from nor into a pipe; and an unquoted
+//   delimiter's body holds no `$(` or backtick, which the shell runs as it expands the body.
+// - (467 T25) before all of it, a variable the command surely holds as a literal ([`literals`]: `S=/tmp/x; cat > $S/f`) is read
+//   as that literal outside the bodies, so the rules above judge the path it names; a segment that only assigns such variables is
+//   quiet. Any other variable stays one, and the command is held.
+//
+// Re-measured 2026-12-02 (467 T25) over the `-diagram*` transcripts of the last twelve days, 5,136 unique commands holding `<<`
+// and a commit match: 18 held whose only commit was in a body and whose `cat` wrote to a variable's path. Each is now read through
+// its variable; 2 are freed (with `cut` and `rm` added to [`QUIET`], neither running a file it is handed) and 16 stay held for
+// what else they run - `python3` on the file written or another, `chmod`, `sed`, `export`, a `for` loop, `df`, `git clone` - 14
+// freed before, 16 after, none whose body runs.
+//
+// Measured 2026-11-27 over the `-diagram*` transcripts of the last four days (`t531-scan.py`, each unique Bash command holding
+// `<<`, and `t531-rule.py`, this method in Python over them): 23,311 commands, 153 whose only commit match was in a body; the
+// method frees 4 (a `cat` note or plan append, then `make` or nothing) and holds 149 - every `python3 -` body (about 80), and each
+// `cat` whose command also runs an interpreter (`python3 -c` reading the file it wrote, about 30), names a variable (`cat > $S/f`,
+// 18) or a program `make` runs (`cat >> tests.rs` then `make rust-test`). Those are held as at HEAD: telling a Python program that
+// only reads the file from one that runs it is the unbounded class round 2 ruled out.
 
-/// The commands a segment may open with: none runs a file it is handed, its input, or a program its options name.
+// The commands a segment may open with: none runs a file it is handed, its input, or a program its options name.
 const QUIET: [&str; 14] = [
     "cat", "cd", "mkdir", "echo", "printf", "wc", "ls", "head", "tail", "grep", "true", "git",
     "cut", "rm",
 ];
 
-/// The extensions of a file no recipe runs: records, notes and data (a GUESS knob, from the measured shapes' targets).
+// The extensions of a file no recipe runs: records, notes and data (a GUESS knob, from the measured shapes' targets).
 const DATA: [&str; 8] = [
     ".md", ".json", ".jsonl", ".txt", ".tsv", ".csv", ".html", ".log",
 ];
 
-/// The git subcommands a segment may run: reads, and the commit and add the pattern judges as commits wherever they stand.
+// The git subcommands a segment may run: reads, and the commit and add the pattern judges as commits wherever they stand.
 const GIT_SUBS: [&str; 7] = [
     "status",
     "diff",
@@ -58,8 +58,8 @@ const GIT_SUBS: [&str; 7] = [
     "rev-parse",
 ];
 
-/// One heredoc as the shell reads it: where its opener's `<<` and its delimiter end, its opener line's end, its body and its
-/// terminator line's end.
+// One heredoc as the shell reads it: where its opener's `<<` and its delimiter end, its opener line's end, its body and its
+// terminator line's end.
 struct Doc {
     at: usize,
     delim_end: usize,
@@ -69,8 +69,8 @@ struct Doc {
     quoted: bool,
 }
 
-/// `cmd` with each inert heredoc body blanked, each variable [`literals`] knows read as its value; `cmd` itself where any part of
-/// the method does not hold.
+// `cmd` with each inert heredoc body blanked, each variable [`literals`] knows read as its value; `cmd` itself where any part of
+// the method does not hold.
 pub(super) fn text_read(cmd: &str) -> String {
     let Some(docs) = parse(cmd) else {
         return cmd.to_owned();
@@ -89,7 +89,7 @@ pub(super) fn text_read(cmd: &str) -> String {
     }
 }
 
-/// `cmd`, parsed into `docs`, with each inert body blanked; `cmd` itself where the method does not hold.
+// `cmd`, parsed into `docs`, with each inert body blanked; `cmd` itself where the method does not hold.
 fn blank(cmd: &str, docs: &[Doc]) -> String {
     let rest = outside(cmd, docs);
     let Some(make) = quiet(&rest).filter(|_| !docs.is_empty()) else {
@@ -108,7 +108,7 @@ fn blank(cmd: &str, docs: &[Doc]) -> String {
     out
 }
 
-/// Every heredoc of `cmd` in order, None where one cannot be read as the shell reads it or stands inside quotes.
+// Every heredoc of `cmd` in order, None where one cannot be read as the shell reads it or stands inside quotes.
 fn parse(cmd: &str) -> Option<Vec<Doc>> {
     let b = cmd.as_bytes();
     let mut docs: Vec<Doc> = Vec::new();
@@ -182,12 +182,12 @@ fn parse(cmd: &str) -> Option<Vec<Doc>> {
     Some(docs)
 }
 
-/// `cmd` up to `at`, the bodies and terminators of `docs` before it removed.
+// `cmd` up to `at`, the bodies and terminators of `docs` before it removed.
 fn prefix(cmd: &str, docs: &[Doc], at: usize) -> String {
     outside(&cmd[..at], docs)
 }
 
-/// `text` with every body and terminator line of `docs` removed (each lies wholly before `text`'s end or past it).
+// `text` with every body and terminator line of `docs` removed (each lies wholly before `text`'s end or past it).
 fn outside(text: &str, docs: &[Doc]) -> String {
     let mut out = String::new();
     let mut pos = 0;
@@ -199,15 +199,15 @@ fn outside(text: &str, docs: &[Doc]) -> String {
     out
 }
 
-/// Whether the text before an opener leaves it outside quotes: an even count of each quote, and no backslash to escape one.
+// Whether the text before an opener leaves it outside quotes: an even count of each quote, and no backslash to escape one.
 fn balanced(before: &str) -> bool {
     !before.contains('\\')
         && before.matches('\'').count() % 2 == 0
         && before.matches('"').count() % 2 == 0
 }
 
-/// Whether the command less its bodies runs nothing a body could be - no substitution, no variable, each segment a [`QUIET`] one
-/// or `make` - and, where it is, whether a segment is `make`; None where it is not.
+// Whether the command less its bodies runs nothing a body could be - no substitution, no variable, each segment a [`QUIET`] one
+// or `make` - and, where it is, whether a segment is `make`; None where it is not.
 fn quiet(text: &str) -> Option<bool> {
     let b = text.as_bytes();
     let variable = b.windows(2).any(|w| {
@@ -233,7 +233,7 @@ fn quiet(text: &str) -> Option<bool> {
         .then_some(make)
 }
 
-/// Whether a git segment's words, past `git`, name a [`GIT_SUBS`] subcommand, past `-C <dir>`, and no config of its own.
+// Whether a git segment's words, past `git`, name a [`GIT_SUBS`] subcommand, past `-C <dir>`, and no config of its own.
 fn git_quiet<'a>(mut words: impl Iterator<Item = &'a str>) -> bool {
     while let Some(w) = words.next() {
         match w {
@@ -253,8 +253,8 @@ fn git_quiet<'a>(mut words: impl Iterator<Item = &'a str>) -> bool {
     false
 }
 
-/// Whether a heredoc's reader is known not to run its body: `cat` to one plain file, or a commit's `-F -` message. `made` is the
-/// command less its bodies where it runs `make`, whose `cat` must write a [`DATA`] file named nowhere else in it.
+// Whether a heredoc's reader is known not to run its body: `cat` to one plain file, or a commit's `-F -` message. `made` is the
+// command less its bodies where it runs `make`, whose `cat` must write a [`DATA`] file named nowhere else in it.
 fn inert(cmd: &str, d: &Doc, made: Option<&str>) -> bool {
     let body = &cmd[d.body.0..d.body.1];
     if !d.quoted && (body.contains("$(") || body.contains('`')) {
@@ -292,7 +292,7 @@ fn inert(cmd: &str, d: &Doc, made: Option<&str>) -> bool {
     }
 }
 
-/// The plain file `cat`'s words, past its name, redirect its output to, None where they are anything else.
+// The plain file `cat`'s words, past its name, redirect its output to, None where they are anything else.
 fn cat_to_file<'a>(words: &[&'a str]) -> Option<&'a str> {
     let target = match words {
         [">" | ">>", file] => *file,
@@ -309,14 +309,14 @@ fn cat_to_file<'a>(words: &[&'a str]) -> Option<&'a str> {
     .then_some(target)
 }
 
-/// Whether a word assigns a shell variable a value that runs nothing, its name one [`plain`] admits (467 T25).
+// Whether a word assigns a shell variable a value that runs nothing, its name one [`plain`] admits (467 T25).
 fn assigns(word: &str) -> bool {
     word.split_once('=')
         .is_some_and(|(name, value)| plain(name) && !value.contains(['$', '`', '~', '(', ')']))
 }
 
-/// Whether a variable's name is one no program the method lets through reads: an identifier of one character or holding a
-/// lowercase letter, never an environment name such as `PATH` (which finds `cat` itself) or `GIT_PAGER` (a program git runs).
+// Whether a variable's name is one no program the method lets through reads: an identifier of one character or holding a
+// lowercase letter, never an environment name such as `PATH` (which finds `cat` itself) or `GIT_PAGER` (a program git runs).
 fn plain(name: &str) -> bool {
     let b = name.as_bytes();
     b.first()
@@ -325,8 +325,8 @@ fn plain(name: &str) -> bool {
         && (b.len() == 1 || b.iter().any(u8::is_ascii_lowercase))
 }
 
-/// `text` less every segment that only assigns variables, so the file a `cat` wrote is not counted as named again in the
-/// assignment that gave its path.
+// `text` less every segment that only assigns variables, so the file a `cat` wrote is not counted as named again in the
+// assignment that gave its path.
 fn unassigned(text: &str) -> String {
     text.split(['\n', ';', '&', '|', '(', ')', '{', '}'])
         .filter(|seg| {
@@ -337,7 +337,7 @@ fn unassigned(text: &str) -> String {
         .join("\n")
 }
 
-/// `cmd` with each variable [`literals`] knows replaced by its value outside the heredoc bodies, which are copied whole.
+// `cmd` with each variable [`literals`] knows replaced by its value outside the heredoc bodies, which are copied whole.
 fn expand(cmd: &str, docs: &[Doc]) -> String {
     let known = literals(&outside(cmd, docs));
     if known.is_empty() {
@@ -354,7 +354,7 @@ fn expand(cmd: &str, docs: &[Doc]) -> String {
     out
 }
 
-/// One segment of a command less its bodies: its span, the separators either side of it and its depth in parentheses and braces.
+// One segment of a command less its bodies: its span, the separators either side of it and its depth in parentheses and braces.
 struct Seg {
     start: usize,
     end: usize,
@@ -363,8 +363,8 @@ struct Seg {
     depth: i32,
 }
 
-/// The segments of `text`, cut at each separator outside quotes (`;`, a newline, `&&`, `||`, `|`, `&` but in `>&`, a parenthesis
-/// or a brace); a `${...}`, a quoted or escaped character and a newline that only continues an `&&`, `||` or `|` cut nothing.
+// The segments of `text`, cut at each separator outside quotes (`;`, a newline, `&&`, `||`, `|`, `&` but in `>&`, a parenthesis
+// or a brace); a `${...}`, a quoted or escaped character and a newline that only continues an `&&`, `||` or `|` cut nothing.
 fn segments(text: &str) -> Vec<Seg> {
     let b = text.as_bytes();
     let mut segs = Vec::new();
@@ -443,11 +443,11 @@ fn segments(text: &str) -> Vec<Seg> {
     segs
 }
 
-/// The variables `text` (a command less its bodies) surely holds as a literal from where it assigns them on: each assigned once,
-/// in a segment of assignments alone outside any parenthesis or brace that runs whenever what follows it does (opening the command
-/// or after `;` or a newline, and not into a pipe or the background), to a value of plain characters (a variable known before it
-/// read as its value), its name [`plain`], read nowhere before and named as a word nowhere else (`for S`, `read S`, a second
-/// `S=`). Anything else stays a variable, which the method holds (fail closed, 451 T530).
+// The variables `text` (a command less its bodies) surely holds as a literal from where it assigns them on: each assigned once,
+// in a segment of assignments alone outside any parenthesis or brace that runs whenever what follows it does (opening the command
+// or after `;` or a newline, and not into a pipe or the background), to a value of plain characters (a variable known before it
+// read as its value), its name [`plain`], read nowhere before and named as a word nowhere else (`for S`, `read S`, a second
+// `S=`). Anything else stays a variable, which the method holds (fail closed, 451 T530).
 fn literals(text: &str) -> Vec<(String, String)> {
     let mut known: Vec<(String, String)> = Vec::new();
     if text.contains("$(") || text.contains('`') {
@@ -497,7 +497,7 @@ fn literals(text: &str) -> Vec<(String, String)> {
     known
 }
 
-/// Whether `text` reads the variable `name` (`$name`, or `${name` in any form).
+// Whether `text` reads the variable `name` (`$name`, or `${name` in any form).
 fn reads(text: &str, name: &str) -> bool {
     text.match_indices('$').any(|(i, _)| {
         let rest = &text[i + 1..];
@@ -510,8 +510,8 @@ fn reads(text: &str, name: &str) -> bool {
     })
 }
 
-/// `text` with each `$name` and `${name}` of a `known` variable replaced by its value; an escaped `\$` and every other form
-/// (`${name:-x}`) kept.
+// `text` with each `$name` and `${name}` of a `known` variable replaced by its value; an escaped `\$` and every other form
+// (`${name:-x}`) kept.
 fn substitute(text: &str, known: &[(String, String)]) -> String {
     let mut out = String::new();
     let mut pos = 0;

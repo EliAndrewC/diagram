@@ -1,12 +1,12 @@
-//! A session loads the project's root instructions once (feature 383 amendment 6, FR-037, plan D40) - the port of
-//! `tests/test_one_root_claude_md.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
-//!
-//! The GM, 2026-10-17: a session started in the checkout that works in its clone loaded CLAUDE.md twice - the checkout's at launch and
-//! the clone's own copy, ~9k tokens, when it first touched a file there. `claudeMdExcludes` skips the clone's copy and leaves its nested
-//! files to load where they are needed (specs/383 research R15).
-//!
-//! The paths come from the layout resolver (463 T042, `l7r_shared::layout`): every tree stands under the checkout's `.worktrees/`,
-//! and the check asks the copies of the layout the tree stands in.
+// A session loads the project's root instructions once (feature 383 amendment 6, FR-037, plan D40) - the port of
+// `tests/test_one_root_claude_md.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
+//
+// The GM, 2026-10-17: a session started in the checkout that works in its clone loaded CLAUDE.md twice - the checkout's at launch and
+// the clone's own copy, ~9k tokens, when it first touched a file there. `claudeMdExcludes` skips the clone's copy and leaves its nested
+// files to load where they are needed (specs/383 research R15).
+//
+// The paths come from the layout resolver (463 T042, `l7r_shared::layout`): every tree stands under the checkout's `.worktrees/`,
+// and the check asks the copies of the layout the tree stands in.
 
 use std::path::{Path, PathBuf};
 
@@ -15,11 +15,11 @@ use l7r_shared::layout::{Layout, WORKTREES};
 use super::super::rust_tooling::fnmatches;
 use super::{read, root};
 
-/// The checkout a tree with no `.git` above it is checked as (a scratch copy of the tree, T133's proof of sameness).
+// The checkout a tree with no `.git` above it is checked as (a scratch copy of the tree, T133's proof of sameness).
 const CHECKOUT: &str = "/diagram";
 
-/// The layout of the tree at `at`, else the checkout's, its coordinator's tree at `.worktrees/coordinator` (463 step 8's), the
-/// registry not read.
+// The layout of the tree at `at`, else the checkout's, its coordinator's tree at `.worktrees/coordinator` (463 step 8's), the
+// registry not read.
 fn layout_at(at: &Path) -> Layout {
     Layout::of(at).unwrap_or_else(|| {
         let checkout = Path::new(CHECKOUT);
@@ -30,8 +30,8 @@ fn layout_at(at: &Path) -> Layout {
     })
 }
 
-/// The copies of the ROOT file a session must not load twice - the coordinator's tree's and a builder's tree's - and the files it
-/// must still load once: the checkout's root and the coordinator's nested ones.
+// The copies of the ROOT file a session must not load twice - the coordinator's tree's and a builder's tree's - and the files it
+// must still load once: the checkout's root and the coordinator's nested ones.
 fn places(layout: &Layout) -> (Vec<PathBuf>, Vec<PathBuf>) {
     let coordinator = layout.coordinator();
     let copies = vec![
@@ -47,7 +47,7 @@ fn places(layout: &Layout) -> (Vec<PathBuf>, Vec<PathBuf>) {
     (copies, kept)
 }
 
-/// `claudeMdExcludes` of the settings, [] where it is absent.
+// `claudeMdExcludes` of the settings, [] where it is absent.
 fn excludes(settings: &str) -> Vec<String> {
     serde_json::from_str::<serde_json::Value>(settings)
         .ok()
@@ -56,8 +56,8 @@ fn excludes(settings: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// A glob over absolute paths where `*` stays within one directory, as the settings' globs do: the same number of parts, each matched
-/// by `fnmatch`.
+// A glob over absolute paths where `*` stays within one directory, as the settings' globs do: the same number of parts, each matched
+// by `fnmatch`.
 fn matches(path: &str, pattern: &str) -> bool {
     let (parts, globs): (Vec<&str>, Vec<&str>) =
         (path.split('/').collect(), pattern.split('/').collect());
@@ -82,7 +82,7 @@ fn problems(excludes: &[String], layout: &Layout) -> Vec<String> {
     out
 }
 
-/// A scratch checkout whose registry names its coordinator's tree at `.worktrees/coordinator`: the scratch directory held, the checkout and its layout.
+// A scratch checkout whose registry names its coordinator's tree at `.worktrees/coordinator`: the scratch directory held, the checkout and its layout.
 fn registered(name: &str) -> (impl Drop, PathBuf, Layout) {
     let dir = crate::checks::scratch(name);
     let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
@@ -133,7 +133,7 @@ fn the_trees_copy_of_the_root_claude_md_is_excluded_and_nothing_needed_once_is()
     );
 }
 
-/// The real settings' excludes, their `/diagram/` moved to `checkout`: the same globs as they would read in a scratch world.
+// The real settings' excludes, their `/diagram/` moved to `checkout`: the same globs as they would read in a scratch world.
 fn rebased(excludes: &[String], checkout: &Path) -> Vec<String> {
     excludes
         .iter()

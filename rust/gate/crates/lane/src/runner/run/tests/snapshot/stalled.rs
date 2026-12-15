@@ -1,13 +1,13 @@
-//! A TAKING OF MAIN STALLED (477 T476): `staging` holds `origin/main` and `develop` does not, the snapshot does not merge clean with
-//! main, and no open repair names that taking - the lane's own integrate entry (r489) was closed once `staging` held both its ends.
-//! The decline stood 75+ minutes on 2026-12-13 with 15 hand-ins waiting and nothing to brief: past [`declines::OWED_S`] the step
-//! files ONE integrate entry, closed only once `develop` holds that main, and one `owed` line naming it.
+// A TAKING OF MAIN STALLED (477 T476): `staging` holds `origin/main` and `develop` does not, the snapshot does not merge clean with
+// main, and no open repair names that taking - the lane's own integrate entry (r489) was closed once `staging` held both its ends.
+// The decline stood 75+ minutes on 2026-12-13 with 15 hand-ins waiting and nothing to brief: past [`declines::OWED_S`] the step
+// files ONE integrate entry, closed only once `develop` holds that main, and one `owed` line naming it.
 
 use super::*;
 use crate::runner::run::declines;
 
-/// The world of `a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet`: develop's snapshot and main both write
-/// `a.txt`, and `staging` holds a take-main merge `develop` does not. Answers the merge and main's tip.
+// The world of `a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet`: develop's snapshot and main both write
+// `a.txt`, and `staging` holds a take-main merge `develop` does not. Answers the merge and main's tip.
 fn taken(w: &World) -> (String, String) {
     w.staged();
     let one = w.on_develop("T01", "a.txt", "a\n");
@@ -35,8 +35,8 @@ fn taken(w: &World) -> (String, String) {
     (taken, main.trim().to_owned())
 }
 
-/// RED FIRST (477 T476): the taking stands past the bound with no repair naming it - ONE entry filed and said, filed once, closed
-/// once `develop` holds main, where the batch forms and lands.
+// RED FIRST (477 T476): the taking stands past the bound with no repair naming it - ONE entry filed and said, filed once, closed
+// once `develop` holds main, where the batch forms and lands.
 #[test]
 fn a_taking_of_main_stalled_past_the_bound_with_no_repair_naming_it_files_one_and_says_it() {
     let w = world("lane-snapshot-take-main-stalled");
@@ -106,7 +106,7 @@ fn a_taking_of_main_stalled_past_the_bound_with_no_repair_naming_it_files_one_an
     assert_eq!(repairs::read(&w.common).len(), 1);
 }
 
-/// An open taking of main (the correctness tier's, here of an earlier tip staging lacks: 477 T136), filed as `r1`: answers its id.
+// An open taking of main (the correctness tier's, here of an earlier tip staging lacks: 477 T136), filed as `r1`: answers its id.
 fn open_taking(w: &World, taken: &str) -> String {
     let earlier = git(
         &w.clone,
@@ -135,7 +135,7 @@ fn open_taking(w: &World, taken: &str) -> String {
     r
 }
 
-/// The `owed` lines a stalled taking wrote.
+// The `owed` lines a stalled taking wrote.
 fn stalled_lines(w: &World) -> Vec<Value> {
     w.lane()
         .into_iter()
@@ -143,8 +143,8 @@ fn stalled_lines(w: &World) -> Vec<Value> {
         .collect()
 }
 
-/// An open taking NO BUILDER HOLDS (r489's state: open from 11:33Z, no builder dispatched since 11:22Z): past the bound nothing
-/// is filed beside it, but ONE `owed` line names it, said once.
+// An open taking NO BUILDER HOLDS (r489's state: open from 11:33Z, no builder dispatched since 11:22Z): past the bound nothing
+// is filed beside it, but ONE `owed` line names it, said once.
 #[test]
 fn a_taking_of_main_an_unheld_open_repair_names_is_said_once_past_the_bound() {
     let w = world("lane-snapshot-take-main-unheld");
@@ -166,7 +166,7 @@ fn a_taking_of_main_an_unheld_open_repair_names_is_said_once_past_the_bound() {
     assert_eq!(stalled_lines(&w).len(), 1);
 }
 
-/// An open taking A BUILDER HOLDS (a pool tree holds its id under `main`) keeps the step silent past the bound: nothing filed or said.
+// An open taking A BUILDER HOLDS (a pool tree holds its id under `main`) keeps the step silent past the bound: nothing filed or said.
 #[test]
 fn a_taking_of_main_a_held_open_repair_names_files_and_says_nothing_past_the_bound() {
     let w = world("lane-snapshot-take-main-held");
@@ -180,7 +180,7 @@ fn a_taking_of_main_a_held_open_repair_names_files_and_says_nothing_past_the_bou
     assert!(stalled_lines(&w).is_empty(), "{:?}", stalled_lines(&w));
 }
 
-/// A pool tree holding repair `id` under `main`, as `make builder-brief REPAIR=` holds one, beside the world's trees.
+// A pool tree holding repair `id` under `main`, as `make builder-brief REPAIR=` holds one, beside the world's trees.
 fn hold(w: &World, id: &str) {
     let tree = l7r_shared::builder_pool::Tree {
         tree: w.common.join("b9"),

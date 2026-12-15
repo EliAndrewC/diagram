@@ -1,21 +1,21 @@
-//! A CUT CARRIED PAST A STUCK EJECT REVERT (477 T500): where a hand-in waits (`waits.rs`) and the snapshot is cut short of it, the cut
-//! is carried further in two cases, else it stands:
-//!
-//! 1. The prefix holds a commit an earlier bisection was stuck on (`red/stuck.rs`'s `owed` line): it is never bisected or ejected
-//!    from while that commit stands, so a dependent run without its dependency is charged nothing. Each eject revert of the prefix
-//!    (a `revert` line on `staging`) whose repair the chain holds after the cut - a hand-in answering the eject's repair entry
-//!    (`repair_of`) or sharing the reverted hand-in's tasks, not ejected itself - carries the cut through that repair, again over the
-//!    longer prefix until none does.
-//! 2. `make tier-carry C= REASON=` carried the tier past a commit of the chain on the round arbiter's ruling (one [`EVENT`] line,
-//!    `end/tier_carry.rs`): a cut at or before it is the whole snapshot.
-//!
-//! WHY: on 2026-12-13 check-2527 to check-2536 (~10 min each) snapshotted `staging` cut at dcd61d460b, the lane's eject revert of 485
-//! T18, which `develop` held - the prefix reverting it, red by construction (`reverts.rs`) - because 477 T493 waited on 477 T450,
-//! whose revert came next; r500's 3c6e616e31, putting T18 back, stood after the cut and was never run. The round arbiter's ruling
-//! ask:tier-dcd61d460b-stuck said to carry the tier on that head, and no command did (ask:tier-dcd61d460b-no-carry).
-//!
-//! A DECISION of T500 (the record silent): case 1 carries the cut only through the repairs, never to the whole tip, so a later red
-//! hand-in, which no stuck chain bisects, does not hold a prefix that could move `develop`.
+// A CUT CARRIED PAST A STUCK EJECT REVERT (477 T500): where a hand-in waits (`waits.rs`) and the snapshot is cut short of it, the cut
+// is carried further in two cases, else it stands:
+//
+// 1. The prefix holds a commit an earlier bisection was stuck on (`red/stuck.rs`'s `owed` line): it is never bisected or ejected
+//    from while that commit stands, so a dependent run without its dependency is charged nothing. Each eject revert of the prefix
+//    (a `revert` line on `staging`) whose repair the chain holds after the cut - a hand-in answering the eject's repair entry
+//    (`repair_of`) or sharing the reverted hand-in's tasks, not ejected itself - carries the cut through that repair, again over the
+//    longer prefix until none does.
+// 2. `make tier-carry C= REASON=` carried the tier past a commit of the chain on the round arbiter's ruling (one [`EVENT`] line,
+//    `end/tier_carry.rs`): a cut at or before it is the whole snapshot.
+//
+// WHY: on 2026-12-13 check-2527 to check-2536 (~10 min each) snapshotted `staging` cut at dcd61d460b, the lane's eject revert of 485
+// T18, which `develop` held - the prefix reverting it, red by construction (`reverts.rs`) - because 477 T493 waited on 477 T450,
+// whose revert came next; r500's 3c6e616e31, putting T18 back, stood after the cut and was never run. The round arbiter's ruling
+// ask:tier-dcd61d460b-stuck said to carry the tier on that head, and no command did (ask:tier-dcd61d460b-no-carry).
+//
+// A DECISION of T500 (the record silent): case 1 carries the cut only through the repairs, never to the whole tip, so a later red
+// hand-in, which no stuck chain bisects, does not hold a prefix that could move `develop`.
 
 use std::path::Path;
 
@@ -27,10 +27,10 @@ use super::red::stuck;
 use super::{chain, waits};
 use crate::log;
 
-/// The tier's line of a commit `make tier-carry` carried the tier past.
+// The tier's line of a commit `make tier-carry` carried the tier past.
 pub const EVENT: &str = "carried-past";
 
-/// The commit the snapshot `develop` `d`..`whole`, cut at `to` by a wait, runs to (the module's doc): `to` where neither case holds.
+// The commit the snapshot `develop` `d`..`whole`, cut at `to` by a wait, runs to (the module's doc): `to` where neither case holds.
 pub(super) fn past(
     common: &Path,
     tree: &Path,
@@ -70,8 +70,8 @@ pub(super) fn past(
     chain[p].clone()
 }
 
-/// The chain index of the repair of the eject revert `c` (none where `c` is no revert on `staging` or the chain holds no repair of it
-/// after it): the first hand-in, not ejected, that answers the eject's repair entry or shares the reverted hand-in's tasks.
+// The chain index of the repair of the eject revert `c` (none where `c` is no revert on `staging` or the chain holds no repair of it
+// after it): the first hand-in, not ejected, that answers the eject's repair entry or shares the reverted hand-in's tasks.
 fn repair_after(chain: &[String], all: &[HandIn], lane: &[Value], c: &str) -> Option<usize> {
     let x = lane
         .iter()

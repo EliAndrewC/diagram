@@ -1,5 +1,5 @@
-//! The implementation check on a scratch repository: its fixture's claims cite question 0001's findings page through a Rust unit and a
-//! procedure section (feature 449 T132; every form the Python had, each raise it raised).
+// The implementation check on a scratch repository: its fixture's claims cite question 0001's findings page through a Rust unit and a
+// procedure section (feature 449 T132; every form the Python had, each raise it raised).
 
 use std::path::Path;
 
@@ -18,7 +18,7 @@ fn ask(root: &Path, args: &[&str]) -> crate::Reply {
     )
 }
 
-/// A feature `NNN-x` tagged `research record`, its commit changing question 0001's findings page under `subject`.
+// A feature `NNN-x` tagged `research record`, its commit changing question 0001's findings page under `subject`.
 fn feature(root: &Path, n: &str, subject: &str) -> std::path::PathBuf {
     put(root, &format!("specs/{n}-x/spec.md"), SPEC);
     commit(root, "the spec");

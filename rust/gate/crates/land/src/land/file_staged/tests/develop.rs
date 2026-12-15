@@ -1,7 +1,7 @@
-//! 468 T192, RED FIRST (lane-195's tier review, f251): at `start-base` `develop` a task filed by `make file-staged` waited for the
-//! correctness tier to promote `staging` (468 T186's pass-over), and a red `staging` made that wait unbounded - the wait the GM ruled
-//! out (`specs/464-develop-to-main-tier/request.md` line 113). A spec-only filing goes onto `develop` at once, `staging` holding it, so
-//! its task is offered while `staging` stands ahead of `develop` and red; a filing carrying code still waits for the promotion.
+// 468 T192, RED FIRST (lane-195's tier review, f251): at `start-base` `develop` a task filed by `make file-staged` waited for the
+// correctness tier to promote `staging` (468 T186's pass-over), and a red `staging` made that wait unbounded - the wait the GM ruled
+// out (`specs/464-develop-to-main-tier/request.md` line 113). A spec-only filing goes onto `develop` at once, `staging` holding it, so
+// its task is offered while `staging` stands ahead of `develop` and red; a filing carrying code still waits for the promotion.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::builder_queue::staging_start::{task_line, DEVELOP};
@@ -14,8 +14,8 @@ use super::{with_task, World, TASKS_MD};
 const AT_DEVELOP: &str =
     "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n";
 
-/// A clone at `start-base` `develop`, `develop` at `staging`'s tip, then a hand-in of code on `staging` the tier has not promoted -
-/// `staging` ahead of `develop`, as it stands while its snapshot is red.
+// A clone at `start-base` `develop`, `develop` at `staging`'s tip, then a hand-in of code on `staging` the tier has not promoted -
+// `staging` ahead of `develop`, as it stands while its snapshot is red.
 fn ahead(tag: &str) -> (World, String) {
     let w = World::new(tag, AT_DEVELOP);
     git(&w.root, &["update-ref", DEVELOP, STAGING]);

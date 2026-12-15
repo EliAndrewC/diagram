@@ -1,27 +1,27 @@
-//! The counter-only clear (feature 446, FR-003, plan D3; `scripts/record/claims_counters.py`): at `claims-owed` and `claims-triage`, a
-//! claim owed a code triage only because its unit GAINED counter blocks since the version its check read is recorded cleared, with its
-//! new fingerprints, and bundled nowhere. A `.rs` unit is read here (feature 449 T165, the GM 2026-11-17: the claims tools track the Rust
-//! engine before S7 ports it); the `.py` unit's arm, asked of the Python (`ast`'s `if __debug__: OPS[...] +=`), left with the engine's
-//! Python (feature 449 T158).
-//!
-//! THE RUST RULE. Cleared only when the recorded `code` is the merge base's version of the unit (its core rebuilt from the base text) and
-//! the working unit is that version's tokens with counter statements only added - every counter statement of the base standing
-//! unchanged, in its place. A COUNTER STATEMENT, at a statement's start (the body's first token, or after `{`, `;` or `}`):
-//! - `#[cfg(feature = "counters")]` and the statement or block it gates: no map build enables the feature (the Makefile's `HAMLET_RUN`
-//!   builds `rust/phases` without it; the GM 2026-11-07: "We should probably run with counters compiled out by default"), and
-//!   `make counters-inert` holds every test equal in both builds - the Rust form of `if __debug__:` under `python -O`;
-//! - `tally(<counts>, "<kind>@<function>", <value>);` - `tally`, `merge` or a `use ... tally as <alias>` (`hem.rs`'s `add`), by any path
-//!   (`crate::counts::tally`) - and `merge(<counts>, <counts>);`, each `<counts>` a place whose last name is `counts`;
-//! - `<...>.counts.add("<kind>@<function>", <value>);` (`Counts::add`).
-//!
-//! These calls run in every build (only their bodies compile out), so their arguments are held to what can only be read, as
-//! `codeid._counter_value` held Python's (until feature 449 T247 deleted `codeid.py`): a key in the counters' `<kind>@<function>` form (feature 444 D9), and a value that is
-//! numbers and places read, `.len()`, `as <integer type>`, `*`, `+` and parentheses - no other call, no indexing (it can panic), no `-`
-//! (an underflow panics in a debug build). A counter that needs a new local (`tests += 1`) or a new parameter is code, and owed as before.
-//! A Rust unit's core holds the value of each crate constant it reads (feature 449 T166, [`super::reads`]), so the base version's core is
-//! rebuilt from the base item's tokens and the constants THOSE tokens read, at their values now: it equals the recorded code only where
-//! no constant the unit read changed since its check, so a counter added beside a changed constant is never cleared, and a counter
-//! reading a constant the base did not (`BINS as u64`) still clears - the Python's rule.
+// The counter-only clear (feature 446, FR-003, plan D3; `scripts/record/claims_counters.py`): at `claims-owed` and `claims-triage`, a
+// claim owed a code triage only because its unit GAINED counter blocks since the version its check read is recorded cleared, with its
+// new fingerprints, and bundled nowhere. A `.rs` unit is read here (feature 449 T165, the GM 2026-11-17: the claims tools track the Rust
+// engine before S7 ports it); the `.py` unit's arm, asked of the Python (`ast`'s `if __debug__: OPS[...] +=`), left with the engine's
+// Python (feature 449 T158).
+//
+// THE RUST RULE. Cleared only when the recorded `code` is the merge base's version of the unit (its core rebuilt from the base text) and
+// the working unit is that version's tokens with counter statements only added - every counter statement of the base standing
+// unchanged, in its place. A COUNTER STATEMENT, at a statement's start (the body's first token, or after `{`, `;` or `}`):
+// - `#[cfg(feature = "counters")]` and the statement or block it gates: no map build enables the feature (the Makefile's `HAMLET_RUN`
+//   builds `rust/phases` without it; the GM 2026-11-07: "We should probably run with counters compiled out by default"), and
+//   `make counters-inert` holds every test equal in both builds - the Rust form of `if __debug__:` under `python -O`;
+// - `tally(<counts>, "<kind>@<function>", <value>);` - `tally`, `merge` or a `use ... tally as <alias>` (`hem.rs`'s `add`), by any path
+//   (`crate::counts::tally`) - and `merge(<counts>, <counts>);`, each `<counts>` a place whose last name is `counts`;
+// - `<...>.counts.add("<kind>@<function>", <value>);` (`Counts::add`).
+//
+// These calls run in every build (only their bodies compile out), so their arguments are held to what can only be read, as
+// `codeid._counter_value` held Python's (until feature 449 T247 deleted `codeid.py`): a key in the counters' `<kind>@<function>` form (feature 444 D9), and a value that is
+// numbers and places read, `.len()`, `as <integer type>`, `*`, `+` and parentheses - no other call, no indexing (it can panic), no `-`
+// (an underflow panics in a debug build). A counter that needs a new local (`tests += 1`) or a new parameter is code, and owed as before.
+// A Rust unit's core holds the value of each crate constant it reads (feature 449 T166, [`super::reads`]), so the base version's core is
+// rebuilt from the base item's tokens and the constants THOSE tokens read, at their values now: it equals the recorded code only where
+// no constant the unit read changed since its check, so a counter added beside a changed constant is never cleared, and a counter
+// reading a constant the base did not (`BINS as u64`) still clears - the Python's rule.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -39,9 +39,9 @@ use super::units::{items, Unit};
 use crate::record::repo::{git_show, read_text, Fail};
 use crate::record::units::re;
 
-/// What a claim cleared by the counter-only rule records (feature 446, FR-003).
+// What a claim cleared by the counter-only rule records (feature 446, FR-003).
 const COUNTER_CLEARED: &str = "counter-only (feature 446)";
-/// `#[cfg(feature = "counters")]`, as the lexer gives it.
+// `#[cfg(feature = "counters")]`, as the lexer gives it.
 const GATE: [&str; 9] = [
     "#",
     "[",
@@ -56,17 +56,17 @@ const GATE: [&str; 9] = [
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r#"\A"[a-z_]+@[A-Za-z_][A-Za-z0-9_.]*"\z"#));
 static ALIAS: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(tally|merge)\s+as\s+([A-Za-z_][A-Za-z0-9_]*)"));
-/// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 2] = [&KEY, &ALIAS];
 const INT_TYPES: [&str; 12] = [
     "u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64", "i128", "isize",
 ];
 
-/// At `owed` and `triage`: every claim owed a code triage only because counter blocks were added recorded cleared (feature 446, FR-003).
-///
-/// # Errors
-///
-/// Where the runner, a read or the index's write fails: the error says which and why.
+// At `owed` and `triage`: every claim owed a code triage only because counter blocks were added recorded cleared (feature 446, FR-003).
+//
+// # Errors
+//
+// Where the runner, a read or the index's write fails: the error says which and why.
 pub fn counters_clear(
     root: &Path,
     cur: &Cur,
@@ -140,8 +140,8 @@ pub fn counters_clear(
     Ok(out)
 }
 
-/// Is `unit`, read from the working text `now`, the base text `old`'s version - the one `was` (its recorded code) fingerprints - with
-/// counter statements only added? `reads` gives an item's constant values as its core holds them ([`super::reads::values`]).
+// Is `unit`, read from the working text `now`, the base text `old`'s version - the one `was` (its recorded code) fingerprints - with
+// counter statements only added? `reads` gives an item's constant values as its core holds them ([`super::reads::values`]).
 #[must_use]
 pub fn counter_only(
     old: &str,
@@ -188,7 +188,7 @@ pub fn counter_only(
     rest == bt
 }
 
-/// An item's tokens, comments dropped (the lexer the core is hashed from).
+// An item's tokens, comments dropped (the lexer the core is hashed from).
 fn lex(body: &str) -> Vec<String> {
     let raw = crate::codeid::rust_tokens(body.as_bytes());
     String::from_utf8_lossy(&raw)
@@ -198,7 +198,7 @@ fn lex(body: &str) -> Vec<String> {
         .collect()
 }
 
-/// The counter functions' names in a source: `tally`, `merge`, and what a `use` renames either to; each with the one it is.
+// The counter functions' names in a source: `tally`, `merge`, and what a `use` renames either to; each with the one it is.
 fn callees(source: &str) -> HashMap<String, &'static str> {
     let mut out = HashMap::from([("tally".to_owned(), "tally"), ("merge".to_owned(), "merge")]);
     for c in ALIAS.captures_iter(source).map_while(Result::ok) {
@@ -210,7 +210,7 @@ fn callees(source: &str) -> HashMap<String, &'static str> {
     out
 }
 
-/// Each counter statement of `t` as its token span, in order.
+// Each counter statement of `t` as its token span, in order.
 fn spans(t: &[String], names: &HashMap<String, &'static str>) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut i = 0;
@@ -226,7 +226,7 @@ fn spans(t: &[String], names: &HashMap<String, &'static str>) -> Vec<(usize, usi
     out
 }
 
-/// Past the bracket that `t[open]` opens, or None where it never closes.
+// Past the bracket that `t[open]` opens, or None where it never closes.
 fn close(t: &[String], open: usize) -> Option<usize> {
     let mut depth = 0i64;
     for (k, tok) in t.iter().enumerate().skip(open) {
@@ -244,9 +244,9 @@ fn close(t: &[String], open: usize) -> Option<usize> {
     None
 }
 
-/// Past the `;` ending the gated statement at `i`, its parentheses and brackets skipped; None where a brace opens first. A gated `if`,
-/// `for` or `match` ends at its block with no `;`, so a scan to the next `;` would take the statement after it as gated too - in
-/// `counts.rs`'s own idiom, the `#[cfg(not(feature = "counters"))]` twin, which the map build compiles in.
+// Past the `;` ending the gated statement at `i`, its parentheses and brackets skipped; None where a brace opens first. A gated `if`,
+// `for` or `match` ends at its block with no `;`, so a scan to the next `;` would take the statement after it as gated too - in
+// `counts.rs`'s own idiom, the `#[cfg(not(feature = "counters"))]` twin, which the map build compiles in.
 fn statement_end(t: &[String], i: usize) -> Option<usize> {
     let mut k = i;
     while k < t.len() {
@@ -264,7 +264,7 @@ fn ident(tok: &str) -> bool {
     tok.starts_with(|c: char| c.is_alphabetic() || c == '_')
 }
 
-/// The counter statement at `i`, its end, or None.
+// The counter statement at `i`, its end, or None.
 fn counter_at(t: &[String], i: usize, names: &HashMap<String, &'static str>) -> Option<usize> {
     if t.len() >= i + GATE.len() && t[i..i + GATE.len()].iter().zip(GATE).all(|(a, b)| a == b) {
         let j = i + GATE.len();
@@ -311,7 +311,7 @@ fn counter_at(t: &[String], i: usize, names: &HashMap<String, &'static str>) -> 
     ok.then_some(end + 1)
 }
 
-/// A call's arguments, split at their top-level commas (a trailing comma, rustfmt's, ends none).
+// A call's arguments, split at their top-level commas (a trailing comma, rustfmt's, ends none).
 fn split_args(t: &[String]) -> Vec<&[String]> {
     let mut out = Vec::new();
     let (mut from, mut depth) = (0, 0i64);
@@ -336,7 +336,7 @@ fn key(t: &[String]) -> bool {
     t.len() == 1 && KEY.is_match(&t[0]).unwrap_or(false)
 }
 
-/// `[&] [mut] <name>(.<name or field>)*`, its last name `counts`.
+// `[&] [mut] <name>(.<name or field>)*`, its last name `counts`.
 fn place(t: &[String]) -> bool {
     let mut k = usize::from(t.first().map(String::as_str) == Some("&"));
     k += usize::from(t.get(k).map(String::as_str) == Some("mut"));
@@ -344,7 +344,7 @@ fn place(t: &[String]) -> bool {
     n == t.len() && last == Some("counts")
 }
 
-/// A place read from `t[k]`: past it, and its last part.
+// A place read from `t[k]`: past it, and its last part.
 fn path_read(t: &[String], k: usize) -> (usize, Option<&str>) {
     if !t.get(k).is_some_and(|s| ident(s) && s != "mut") {
         return (k, None);
@@ -360,7 +360,7 @@ fn path_read(t: &[String], k: usize) -> (usize, Option<&str>) {
     (k, Some(t[k - 1].as_str()))
 }
 
-/// A value that can only be read: terms joined by `*` or `+`.
+// A value that can only be read: terms joined by `*` or `+`.
 fn value(t: &[String]) -> bool {
     let mut k = 0;
     loop {
@@ -374,7 +374,7 @@ fn value(t: &[String]) -> bool {
     }
 }
 
-/// A number, a place read (optionally `.len()`), or a parenthesized value; optionally cast `as` an integer type. Past it.
+// A number, a place read (optionally `.len()`), or a parenthesized value; optionally cast `as` an integer type. Past it.
 fn term(t: &[String], k: usize) -> Option<usize> {
     let tok = t.get(k)?;
     let mut k = if tok == "(" {

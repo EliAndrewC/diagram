@@ -1,6 +1,6 @@
-//! The runner's tests (feature 449 T161), on tiny shell sides in a temporary directory: no network, nothing left in `TMPDIR`. The plan's
-//! exits are `an_input_moved_reruns_its_case_and_keeps_the_rest`, `a_declared_source_reruns_only_the_new_sides_that_declare_it`,
-//! `verify_reruns_every_new_side`, `all_is_refused_without_a_reason`; the lint's are in the plan crate.
+// The runner's tests (feature 449 T161), on tiny shell sides in a temporary directory: no network, nothing left in `TMPDIR`. The plan's
+// exits are `an_input_moved_reruns_its_case_and_keeps_the_rest`, `a_declared_source_reruns_only_the_new_sides_that_declare_it`,
+// `verify_reruns_every_new_side`, `all_is_refused_without_a_reason`; the lint's are in the plan crate.
 
 use std::path::{Path, PathBuf};
 
@@ -13,10 +13,10 @@ mod checkout;
 mod jobs;
 mod reuse;
 
-/// A side of the runner's tests. Every program it starts costs a side about 2 ms, and a test runs up to fourteen sides (feature 449 T167,
-/// FR-008's tenth of a second): `hello`'s stamp is one each side writes in the stamp's form, the two sides' different, where `date` gave
-/// the clock's (the `stamp` normalization still has two different stamps to make equal, and no second's turn can split them), and
-/// `out/` is made only where the setup did not make it.
+// A side of the runner's tests. Every program it starts costs a side about 2 ms, and a test runs up to fourteen sides (feature 449 T167,
+// FR-008's tenth of a second): `hello`'s stamp is one each side writes in the stamp's form, the two sides' different, where `date` gave
+// the clock's (the `stamp` normalization still has two different stamps to make equal, and no second's turn can split them), and
+// `out/` is made only where the setup did not make it.
 const SIDE: &str = r#"#!/bin/sh
 # a side of the runner's tests: one mode a step, its outputs on stdout, stderr and under out/
 mode=$1; shift
@@ -146,7 +146,7 @@ fn hello(name: &str, sources: Option<&[&str]>) -> Value {
     c
 }
 
-/// Each case's (old rerun, new rerun), by name.
+// Each case's (old rerun, new rerun), by name.
 fn reruns(report: &Value) -> Vec<(String, bool, bool)> {
     report["cases"]
         .as_array()
@@ -359,7 +359,7 @@ fn twice_reports_run_to_run_noise_and_only_reruns_one_case() {
     );
 }
 
-/// The case of every kind of output, and its cases file: an extra read by a command among them.
+// The case of every kind of output, and its cases file: an extra read by a command among them.
 fn outputs(more: &[Value]) -> Value {
     let mut cases = vec![json!(
         {"name": "outputs", "steps": [["{CMD}", "fail"], {"argv": ["{CMD}", "rm"], "compare": false}, ["{CMD}", "bin"], ["{CMD}", "big"],
@@ -437,9 +437,9 @@ fn every_output_is_compared_and_each_normalization_taken_is_listed() {
         .any(|k| k.contains(".git")));
 }
 
-/// Split from the test above (feature 449 T167, FR-008's tenth of a second: the two together took 140 ms): the outputs case alone, its
-/// new side differing from the start, where the test above ran it the same first and then verified - the old side's result is the one
-/// the first run kept either way.
+// Split from the test above (feature 449 T167, FR-008's tenth of a second: the two together took 140 ms): the outputs case alone, its
+// new side differing from the start, where the test above ran it the same first and then verified - the old side's result is the one
+// the first run kept either way.
 #[test]
 fn the_new_side_differing_in_exit_and_stderr_is_said_step_by_step() {
     let fx = Fx::new();
@@ -481,19 +481,19 @@ fn a_side_that_fails_to_run_is_reported_and_kept_nowhere() {
     assert_eq!(reruns(&rep)[2], ("killed".to_owned(), false, false));
 }
 
-/// Split from the test above (feature 449 T160): the timeout alone, the one case that waits, in the test build's seconds (`run::SECOND`);
-/// the case it shared a run with took 4.3 s for its four waits of a second. One side waits, at a timeout of one of those seconds (feature
-/// 449 T167, FR-008's tenth of a second: both sides waiting out three took 321 ms): the old side's `sleep` is a stand-in that returns at
-/// once, and the only other commands under the timeout are `true` and the step's own start - at two seconds a two-command `sh` setup
-/// outran it once under a load of other tests (2026-11-17), so the setup is `true` and there is no build.
-///
-/// THE WINDOW CALIBRATED (feature 449 T391): the one-second timeout's `true` setup itself timed out under the cover build at a load of
-/// about nineteen on twenty-two cores (449 T351's second paired run, 2026-11-23), and again, 37 runs in 40, with the test pinned to one
-/// core beside 48 busy loops (2026-11-23, `taskset -c 3`), where it passed 40 in 40 after. So the timeout is no hard-coded figure: a
-/// calibration loop runs `true` five times through the runner's own `run::command` just before the case, and the timeout is ten of the
-/// slowest of those starts, in the test build's seconds, at least one - a quiet machine keeps the one second (50 ms); a loaded one
-/// widens it as its starts slow (l7r/diagram/CLAUDE.md: a CPU-time bound in a test is scaled by a calibration loop). The real `sleep`
-/// the new side runs outlasts the window by a second.
+// Split from the test above (feature 449 T160): the timeout alone, the one case that waits, in the test build's seconds (`run::SECOND`);
+// the case it shared a run with took 4.3 s for its four waits of a second. One side waits, at a timeout of one of those seconds (feature
+// 449 T167, FR-008's tenth of a second: both sides waiting out three took 321 ms): the old side's `sleep` is a stand-in that returns at
+// once, and the only other commands under the timeout are `true` and the step's own start - at two seconds a two-command `sh` setup
+// outran it once under a load of other tests (2026-11-17), so the setup is `true` and there is no build.
+//
+// THE WINDOW CALIBRATED (feature 449 T391): the one-second timeout's `true` setup itself timed out under the cover build at a load of
+// about nineteen on twenty-two cores (449 T351's second paired run, 2026-11-23), and again, 37 runs in 40, with the test pinned to one
+// core beside 48 busy loops (2026-11-23, `taskset -c 3`), where it passed 40 in 40 after. So the timeout is no hard-coded figure: a
+// calibration loop runs `true` five times through the runner's own `run::command` just before the case, and the timeout is ten of the
+// slowest of those starts, in the test build's seconds, at least one - a quiet machine keeps the one second (50 ms); a loaded one
+// widens it as its starts slow (l7r/diagram/CLAUDE.md: a CPU-time bound in a test is scaled by a calibration loop). The real `sleep`
+// the new side runs outlasts the window by a second.
 #[test]
 fn a_side_that_outruns_its_timeout_is_stopped_and_named() {
     let fx = Fx::new();
@@ -620,7 +620,7 @@ fn a_git_revision_fingerprints_a_side() {
         .contains("fingerprint: no-such-rev names no revision in"));
 }
 
-/// A refusal the cases file earns: the words it names, the field (a JSON pointer into the base file) and the value put there.
+// A refusal the cases file earns: the words it names, the field (a JSON pointer into the base file) and the value put there.
 type Broken = (&'static str, &'static str, Value);
 
 fn broken_world() -> Vec<Broken> {

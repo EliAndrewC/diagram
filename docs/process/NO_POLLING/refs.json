@@ -11,59 +11,91 @@
     },
     {
       "file": "rust/gate/crates/pages/src/runner.rs",
-      "citation": "/// PROCESS: `NO_POLLING.busy_waits`"
+      "citation": "// PROCESS: `NO_POLLING.busy_waits`"
     },
     {
       "file": "rust/gate/crates/pages/src/runner.rs",
-      "citation": "/// PROCESS: `NO_POLLING.slow_waits`"
+      "citation": "// PROCESS: `NO_POLLING.slow_waits`"
     },
     {
       "file": "rust/gate/crates/tree/src/lock.rs",
-      "citation": "/// PROCESS: `NO_POLLING.make_waits_scoped`"
+      "citation": "// PROCESS: `NO_POLLING.make_waits_scoped`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.busy_waits`"
+      "citation": "// PROCESS: `NO_POLLING.busy_waits`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.file_waits`"
+      "citation": "// PROCESS: `NO_POLLING.file_waits`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.file_waits`"
+      "citation": "// PROCESS: `NO_POLLING.file_waits`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.make_waits_scoped`"
+      "citation": "// PROCESS: `NO_POLLING.make_waits_scoped`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.patterns_bracketed`"
+      "citation": "// PROCESS: `NO_POLLING.patterns_bracketed`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.periodic_reports`"
+      "citation": "// PROCESS: `NO_POLLING.periodic_reports`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.periodic_reports`"
+      "citation": "// PROCESS: `NO_POLLING.periodic_reports`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere`"
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere`"
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
       "file": "rust/guard/shared/src/wait.rs",
-      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere`"
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
       "file": "rust/guard/shared/src/wait_for.rs",
-      "citation": "/// PROCESS: `NO_POLLING`"
+      "citation": "// PROCESS: `NO_POLLING`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.busy_waits`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.disguised_sleeps`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.escape_still_corrects`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.every_session`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.file_waits`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.make_waits_scoped`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.patterns_bracketed`"
+    },
+    {
+      "file": "rust/guard/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.periodic_reports`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
@@ -75,71 +107,39 @@
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "//! PROCESS: `NO_POLLING`"
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.busy_waits`"
+      "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.disguised_sleeps`"
+      "citation": "// PROCESS: `NO_POLLING.untracked_runs`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.escape_still_corrects`"
+      "citation": "// PROCESS: `NO_POLLING.untracked_runs`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.every_session`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.file_waits`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.make_waits_scoped`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.patterns_bracketed`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.periodic_reports`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.producer_elsewhere`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.untracked_runs`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "/// PROCESS: `NO_POLLING.untracked_runs`"
+      "citation": "// PROCESS: `NO_POLLING`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
-      "citation": "/// PROCESS: `NO_POLLING.slow_waits`"
+      "citation": "// PROCESS: `NO_POLLING.slow_waits`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
-      "citation": "/// PROCESS: `NO_POLLING.slow_waits`"
+      "citation": "// PROCESS: `NO_POLLING.slow_waits`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks/pace.rs",
-      "citation": "/// PROCESS: `NO_POLLING`"
+      "citation": "// PROCESS: `NO_POLLING`"
     },
     {
       "file": "rust/guard/src/guards/no_poll_hooks/waiter.rs",
-      "citation": "/// PROCESS: `NO_POLLING.waiter_backgrounded`"
+      "citation": "// PROCESS: `NO_POLLING.waiter_backgrounded`"
     }
   ],
   "named_by": [

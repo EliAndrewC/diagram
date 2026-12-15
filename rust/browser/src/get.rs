@@ -1,13 +1,13 @@
-//! A plain request in the browser's context: what Playwright's `context.request.get` did for `archive.py` (feature 449 T146). Playwright
-//! sent it from its own HTTP client, not from the page, with the context's user agent and cookies, and stored the cookies the response
-//! set back into the context, so a page rendered after it carried them (observed 2026-11-16: `Storage.getCookies` before the request,
-//! `Storage.setCookies` after, in Playwright's protocol log). Here `curl` is that client, run as an external program as the gate's
-//! `research::verbatim::fetch` runs it (`ask:449-T80-order`: pdftotext and curl stay external programs), its cookie jar filled from the
-//! context before and read back into it after.
-//!
-//! A failure reads as Playwright's did (`APIRequestContext.get: <why>`), Node's words for the common ones - `connect ECONNREFUSED`,
-//! `getaddrinfo ENOTFOUND`, the timeout, the redirect cap - and curl's own words for the rest (`ask:449-T066-json-message`: a library's
-//! own error text inside the fixed words).
+// A plain request in the browser's context: what Playwright's `context.request.get` did for `archive.py` (feature 449 T146). Playwright
+// sent it from its own HTTP client, not from the page, with the context's user agent and cookies, and stored the cookies the response
+// set back into the context, so a page rendered after it carried them (observed 2026-11-16: `Storage.getCookies` before the request,
+// `Storage.setCookies` after, in Playwright's protocol log). Here `curl` is that client, run as an external program as the gate's
+// `research::verbatim::fetch` runs it (`ask:449-T80-order`: pdftotext and curl stay external programs), its cookie jar filled from the
+// context before and read back into it after.
+//
+// A failure reads as Playwright's did (`APIRequestContext.get: <why>`), Node's words for the common ones - `connect ECONNREFUSED`,
+// `getaddrinfo ENOTFOUND`, the timeout, the redirect cap - and curl's own words for the rest (`ask:449-T066-json-message`: a library's
+// own error text inside the fixed words).
 
 use std::net::ToSocketAddrs;
 use std::path::Path;
@@ -19,7 +19,7 @@ use serde_json::{json, Value};
 use crate::page::Browser;
 use crate::url;
 
-/// What came back.
+// What came back.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Got {
     pub status: u16,
@@ -27,22 +27,22 @@ pub struct Got {
     pub content_type: String,
 }
 
-/// A request's settings.
+// A request's settings.
 pub struct Ask<'a> {
     pub url: &'a str,
     pub headers: &'a [(String, String)],
-    /// The longest wait for a connection or for the next byte: a stalled server fails here.
+    // The longest wait for a connection or for the next byte: a stalled server fails here.
     pub timeout: Duration,
-    /// The whole request's cap, however steadily its body still arrives (454 T17: a 175 MB thesis scan took 291 s at a steady rate, and a
-    /// total cap of `timeout` cut it off at 60 s).
+    // The whole request's cap, however steadily its body still arrives (454 T17: a 175 MB thesis scan took 291 s at a steady rate, and a
+    // total cap of `timeout` cut it off at 60 s).
     pub whole: Duration,
     pub max_redirects: u32,
     pub user_agent: &'a str,
-    /// The client run (`curl`; a test names one that is not there).
+    // The client run (`curl`; a test names one that is not there).
     pub program: &'a str,
 }
 
-/// One cookie as a Netscape jar line (curl's `-b` file).
+// One cookie as a Netscape jar line (curl's `-b` file).
 fn jar_line(c: &Value) -> String {
     let text = |k: &str| c.get(k).and_then(Value::as_str).unwrap_or_default();
     let flag = |b: bool| if b { "TRUE" } else { "FALSE" };
@@ -68,8 +68,8 @@ fn jar_line(c: &Value) -> String {
     )
 }
 
-/// The cookies of a Netscape jar, as `Storage.setCookies` takes them - `sameSite` Lax, as Playwright stored a response's cookie that
-/// named none.
+// The cookies of a Netscape jar, as `Storage.setCookies` takes them - `sameSite` Lax, as Playwright stored a response's cookie that
+// named none.
 fn jar_cookies(jar: &str) -> Vec<Value> {
     let mut out = Vec::new();
     for line in jar.lines() {
@@ -92,7 +92,7 @@ fn jar_cookies(jar: &str) -> Vec<Value> {
     out
 }
 
-/// The cookie identity a jar keeps: domain, path and name.
+// The cookie identity a jar keeps: domain, path and name.
 fn identity(c: &Value) -> (String, String, String) {
     let text = |k: &str| {
         c.get(k)
@@ -103,10 +103,10 @@ fn identity(c: &Value) -> (String, String, String) {
     (text("domain"), text("path"), text("name"))
 }
 
-/// How a host resolves: its first address, or the resolver's own words for why not (`getaddrinfo` through the standard library).
+// How a host resolves: its first address, or the resolver's own words for why not (`getaddrinfo` through the standard library).
 pub type Resolve = dyn Fn(&str, u16) -> Result<String, String>;
 
-/// The system resolver.
+// The system resolver.
 fn system_resolve(host: &str, port: u16) -> Result<String, String> {
     let mut found = (host, port).to_socket_addrs().map_err(|e| e.to_string())?;
     Ok(found
@@ -114,7 +114,7 @@ fn system_resolve(host: &str, port: u16) -> Result<String, String> {
         .map_or_else(String::new, |a| a.ip().to_string()))
 }
 
-/// Node's words for a curl failure, after `APIRequestContext.get: `.
+// Node's words for a curl failure, after `APIRequestContext.get: `.
 fn why(
     code: Option<i32>,
     stderr: &str,
@@ -158,10 +158,10 @@ fn why(
     }
 }
 
-/// The request: its body written to `out`, the context's cookies sent and the response's stored.
-///
-/// # Errors
-/// `APIRequestContext.get: <why>` where no response came; a protocol failure of the cookie store.
+// The request: its body written to `out`, the context's cookies sent and the response's stored.
+//
+// # Errors
+// `APIRequestContext.get: <why>` where no response came; a protocol failure of the cookie store.
 pub fn get(browser: &mut Browser, ask: &Ask<'_>, out: &Path) -> Result<Got, String> {
     let failed = |w: String| format!("APIRequestContext.get: {w}");
     let parsed = url::parse(ask.url).map_err(failed)?;

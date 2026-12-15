@@ -1,5 +1,5 @@
-//! The audit register's check (451 T259): red first on a delta that adds a guard without an entry, then each kind, the entry's form,
-//! the list and the replay.
+// The audit register's check (451 T259): red first on a delta that adds a guard without an entry, then each kind, the entry's form,
+// the list and the replay.
 
 use std::path::Path;
 use std::process::Command;
@@ -15,7 +15,7 @@ const MAKE: &str = "# the chain\n.PHONY: done\nX := 1\ninclude other.mk\n\ndone:
 
 const ENTRY: &str = "---\nkind: adopted\ntitle: the x guard\nfor: x\nmeasured: 2026-11-25\nmeasurement: m\ncommand: make x\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: 2026-11-25\ncadence-days: 30\ncovers: rust/guard/src/guards/new_hooks.rs\n---\nwhy\n";
 
-/// A repository at its base: a Makefile, a guard, a constant, an agent.
+// A repository at its base: a Makefile, a guard, a constant, an agent.
 fn base(tag: &str) -> l7r_shared::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "Makefile", MAKE);
@@ -36,7 +36,7 @@ fn judged(dir: &Path) -> Outcome {
 #[test]
 fn a_guard_added_without_its_entry_is_refused_and_with_it_passes() {
     let dir = base("guard");
-    put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     let said = judged(&dir);
     assert_eq!(said.code, 1, "{said:?}");
     assert!(
@@ -74,11 +74,7 @@ fn a_renamed_guard_and_a_guards_own_part_add_nothing() {
         "rust/guard/src/guards/old_hooks.rs",
         "rust/guard/src/guards/renamed_hooks.rs",
     ]);
-    put(
-        &dir,
-        "rust/guard/src/guards/old_hooks/part.rs",
-        "//! part\n",
-    );
+    put(&dir, "rust/guard/src/guards/old_hooks/part.rs", "// part\n");
     assert_eq!(judged(&dir).code, 0, "{:?}", judged(&dir));
 }
 
@@ -237,7 +233,7 @@ fn the_command_line_and_the_replay() {
     assert_eq!(cli(&owned(&["--range", "HEAD"]), &dir).code, 2);
     assert_eq!(cli(&owned(&[]), &dir).code, 2);
     put(&dir, "docs/process/audits/x.md", ENTRY);
-    put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     commit(&dir);
     let listed = cli(
         &owned(&["--list", "--root", &root, "--today", "2026-11-26"]),
@@ -331,7 +327,7 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
         .unwrap()
         .success());
     assert_eq!(super::base(&dir), head);
-    put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     let said = judged(&dir);
     assert!(said
         .stderr
@@ -339,24 +335,20 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
     assert!(said.stderr.contains("new_hooks.rs"));
 }
 
-/// 461 T37: at a hand-in the delta is read from the base it names - a staged batch's guard below that base is not the work's, and
-/// the work's own, uncommitted on the base, is.
+// 461 T37: at a hand-in the delta is read from the base it names - a staged batch's guard below that base is not the work's, and
+// the work's own, uncommitted on the base, is.
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let dir = base("hand-in");
     let git = |args: &[&str]| l7r_gate_core::record::repo::git(&dir, args);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    put(
-        &dir,
-        "rust/guard/src/guards/staged_hooks.rs",
-        "//! staged\n",
-    );
+    put(&dir, "rust/guard/src/guards/staged_hooks.rs", "// staged\n");
     commit(&dir);
     let at_base = git(&["rev-parse", "HEAD"]);
     let at = || l7r_gate_core::delta_base::with(at_base.trim(), || judged(&dir));
     assert_eq!(judged(&dir).code, 1);
     assert_eq!(at().code, 0);
-    put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     let said = at();
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("new_hooks.rs") && !said.stderr.contains("staged_hooks.rs"));
@@ -448,7 +440,7 @@ fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {
     assert!(!said.stderr.contains("land/cheap.rs"), "{}", said.stderr);
 }
 
-/// T258's case (451 T269): `make land`'s rule as it stood, to which T258 added one recipe line calling a script no entry names.
+// T258's case (451 T269): `make land`'s rule as it stood, to which T258 added one recipe line calling a script no entry names.
 const LAND: &str = "LAND_RUN = \"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\" land\nland: export LAND_NOTE = $(NOTE)\nland:           ## [project] land one task\n\t@$(LAND_RUN) \"$(F)\" \"$(T)\"; rc=$$?; \\\n";
 const LAND_END: &str = "\t  $(SCRATCH_TREES); exit $$rc\n";
 const T258: &str = "\t  if [ $$rc = 0 ] || [ $$rc = 3 ]; then \"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh\" push --detach || :; fi; \\\n";
@@ -576,16 +568,16 @@ fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
     assert!(odd[0].contains("`kind:` is `adopted`"));
 }
 
-/// A CONSTANT'S REFUSAL NAMES ITS FILE, LAST (464 T146): batch lane-42's first pass showed this refusal's last 600 characters - the
-/// entry's skeleton, `covers: TRIES` and no path - so the lane placed it on no change and stopped its runner (attempts 1 and 2,
-/// 2026-11-30). Its tail now says what is refused and where: the constant's line, with the file adding it.
+// A CONSTANT'S REFUSAL NAMES ITS FILE, LAST (464 T146): batch lane-42's first pass showed this refusal's last 600 characters - the
+// entry's skeleton, `covers: TRIES` and no path - so the lane placed it on no change and stopped its runner (attempts 1 and 2,
+// 2026-11-30). Its tail now says what is refused and where: the constant's line, with the file adding it.
 #[test]
 fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     let dir = base("tries");
     put(
         &dir,
         "rust/gate/crates/lane/src/end/carry.rs",
-        "/// a knob\nconst TRIES: usize = 3;\n",
+        "// a knob\nconst TRIES: usize = 3;\n",
     );
     let said = judged(&dir);
     assert_eq!(said.code, 1);
@@ -606,7 +598,7 @@ fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     assert!(tail.ends_with("names in a `covers:` line"), "{tail}");
 }
 
-/// `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree (464 T146).
+// `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree (464 T146).
 #[test]
 fn a_constants_file_is_read_from_git_greps_lines() {
     let at = super::detect::const_files(
@@ -620,7 +612,7 @@ fn a_constants_file_is_read_from_git_greps_lines() {
     assert_eq!(tree["MAX_WAIT_SECS"], "rust/gate/d.rs");
 }
 
-/// The landing scripts a refusal asks an entry for, in its order.
+// The landing scripts a refusal asks an entry for, in its order.
 fn scripts_asked(said: &Outcome) -> String {
     said.stderr
         .lines()
@@ -729,8 +721,8 @@ fn a_script_a_called_script_calls_is_a_landing_script() {
     assert!(read, "{out:?}");
 }
 
-/// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `docs/records/measurements/`
-/// is refused until an entry of `docs/process/process-decisions.md` or `docs/process/audits/` names it - its directory, a file in it, or a loose file.
+// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `docs/records/measurements/`
+// is refused until an entry of `docs/process/process-decisions.md` or `docs/process/audits/` names it - its directory, a file in it, or a loose file.
 #[test]
 fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it() {
     let dir = base("measured");
@@ -792,8 +784,8 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     assert!(said.stdout.contains("2 measurement(s)"), "{}", said.stdout);
 }
 
-/// 474 T15's tier review (f128): a results file saved into a measurement directory the base already holds is judged too - refused
-/// while no entry names that directory (as 451 T435 did to `2026-11-27/test-selection/`), passed once one does.
+// 474 T15's tier review (f128): a results file saved into a measurement directory the base already holds is judged too - refused
+// while no entry names that directory (as 451 T435 did to `2026-11-27/test-selection/`), passed once one does.
 #[test]
 fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
     let dir = base("measured-later");
@@ -824,8 +816,8 @@ fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
     assert_eq!(judged(&dir).code, 0);
 }
 
-/// The replay over a past delta reads the decisions record and the register at its head, and with no register refuses every
-/// measurement it saves (451 T320).
+// The replay over a past delta reads the decisions record and the register at its head, and with no register refuses every
+// measurement it saves (451 T320).
 #[test]
 fn the_replay_reads_a_measurements_entry_at_its_head() {
     let dir = base("measured-replay");
@@ -868,7 +860,7 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
         &ENTRY.replace("why\n", "docs/records/measurements/2026-12-01/b.md\n"),
     );
     put(&dir, "docs/process/audits/x.md", ENTRY);
-    put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     commit(&dir);
     assert_eq!(
         cli(
@@ -880,8 +872,8 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
     );
 }
 
-/// 484 T32: the decisions record is split into a head and its parts (`docs/process/process-decisions/part-N.md`), so an entry
-/// written in a part names its measurement - in the tree and in the replay at a rev - as one in the head does.
+// 484 T32: the decisions record is split into a head and its parts (`docs/process/process-decisions/part-N.md`), so an entry
+// written in a part names its measurement - in the tree and in the replay at a rev - as one in the head does.
 #[test]
 fn an_entry_in_a_part_of_the_decisions_record_names_its_measurement() {
     let dir = base("measured-part");
@@ -911,8 +903,8 @@ fn an_entry_in_a_part_of_the_decisions_record_names_its_measurement() {
     assert_eq!(replay.code, 0, "{replay:?}");
 }
 
-/// 484 T45 (lane-331's tier review f401): a register entry split into parts (`docs/process/audits/<stem>/part-N.md`, 484 T05)
-/// names its measurement in the tree as it does at a rev - the tree read the register's directory flat and missed the parts.
+// 484 T45 (lane-331's tier review f401): a register entry split into parts (`docs/process/audits/<stem>/part-N.md`, 484 T05)
+// names its measurement in the tree as it does at a rev - the tree read the register's directory flat and missed the parts.
 #[test]
 fn an_entry_in_a_part_of_a_register_entry_names_its_measurement() {
     let dir = base("measured-audit-part");

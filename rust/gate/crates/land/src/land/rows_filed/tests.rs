@@ -1,5 +1,5 @@
-//! 486 T09: the rows owed at landing for a landing's hand-ins made before T09 filed onto `staging` by the filing's own route, never main;
-//! a later hand-in's refused.
+// 486 T09: the rows owed at landing for a landing's hand-ins made before T09 filed onto `staging` by the filing's own route, never main;
+// a later hand-in's refused.
 
 use std::path::{Path, PathBuf};
 
@@ -7,21 +7,21 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, Fx};
 
-/// A row the ledger's check owes, so it would refuse.
+// A row the ledger's check owes, so it would refuse.
 const OWED: &str = "  | 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T1 (one) | ? | ? | ? | ? | ? | 5 s | 1k |\n";
-/// What the plan reviews' write appends: T1's own, a block review of the session's and another feature's task of the same id.
+// What the plan reviews' write appends: T1's own, a block review of the session's and another feature's task of the same id.
 const T1_ROW: &str = "| 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T1 (one) | CLEAR |";
 const BLOCK_ROW: &str =
     "| 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW of block 2 - feature 449-x | CLEAR |";
 const OTHER_ROW: &str =
     "| 2026-12-14 | spec-fidelity | MODE 4: PLAN REVIEW - feature 450-y, task T1 | CLEAR |";
-/// What the traced write appends: a pass naming T1, and one traced to the feature alone, which a later hand-in's may be.
+// What the traced write appends: a pass naming T1, and one traced to the feature alone, which a later hand-in's may be.
 const TRACED_ROW: &str =
     "| 2026-12-14 | impl-drift | Check the claims of feature 449-x, task T1 | IN-STEP |";
 const FEATURE_ROW: &str = "| 2026-12-14 | impl-drift | Check the claims of 449-x | IN-STEP |";
 const LEDGER: &str = "docs/records/review-ledger/2026-12.md";
 
-/// T1 handed in before T09, T2 after it.
+// T1 handed in before T09, T2 after it.
 fn tasks() -> Vec<String> {
     vec!["T1".to_owned(), "T2".to_owned()]
 }
@@ -34,7 +34,7 @@ fn writes(plan: &str, traced: &str) -> Vec<String> {
     vec![plan.to_owned(), traced.to_owned()]
 }
 
-/// The pool's log: a `done` line of each `(tasks, commit)`.
+// The pool's log: a `done` line of each `(tasks, commit)`.
 fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
     let text: String = lines
         .iter()
@@ -50,7 +50,7 @@ fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
     );
 }
 
-/// A commit beside HEAD whose message carries the hand-in's mark: a hand-in whose writes ran.
+// A commit beside HEAD whose message carries the hand-in's mark: a hand-in whose writes ran.
 fn marked(fx: &Fx) -> String {
     let message = format!(
         "449 T2: a hand-in after T09\n\nCo-Authored-By: A <a@b>\n{}\n",
@@ -62,8 +62,8 @@ fn marked(fx: &Fx) -> String {
     made
 }
 
-/// A fixture with `staging` at its HEAD, T1 handed in at HEAD (no mark) and T2 after T09, the ledger's check owing a row and
-/// the two writes appending their rows.
+// A fixture with `staging` at its HEAD, T1 handed in at HEAD (no mark) and T2 after T09, the ledger's check owing a row and
+// the two writes appending their rows.
 fn owing(tag: &str) -> Fx {
     let fx = fx(tag);
     let later = marked(&fx);
@@ -260,8 +260,8 @@ fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
     has(&err, "land: the owed ledger rows could not be committed");
 }
 
-/// The ledger folder's files read: none where it is absent, a folder inside it passed over, an unreadable file an error naming it;
-/// a file the writes made that keeps nothing and cannot be removed is an error naming it.
+// The ledger folder's files read: none where it is absent, a folder inside it passed over, an unreadable file an error naming it;
+// a file the writes made that keeps nothing and cannot be removed is an error naming it.
 #[test]
 fn the_ledger_folder_s_files_are_read_and_put_back_or_their_failure_named() {
     use std::os::unix::fs::PermissionsExt as _;

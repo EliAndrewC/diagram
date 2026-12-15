@@ -1,4 +1,4 @@
-//! The second pass: the gates the stamp names, the cohort beside them, the work-budget run.
+// The second pass: the gates the stamp names, the cohort beside them, the work-budget run.
 
 use l7r_gate_core::ci::fixtures::git;
 
@@ -20,7 +20,7 @@ fn a_covered_delta_runs_nothing_long() {
     assert!(!fx.log().contains("make"));
 }
 
-/// An engine delta on a Rust-only port.
+// An engine delta on a Rust-only port.
 fn rust_engine(tag: &str) -> super::super::tests::Fx {
     let fx = fx(tag);
     fx.in_delta("rust/phases/src/a.rs", "fn a() {}\n");
@@ -28,8 +28,8 @@ fn rust_engine(tag: &str) -> super::super::tests::Fx {
     fx
 }
 
-/// The work-budget review (feature 449 T167: the four second passes in one
-/// test ran over FR-008's tenth of a second); it counts for itself (T224), so its refusal stops the landing and nothing is run for it.
+// The work-budget review (feature 449 T167: the four second passes in one
+// test ran over FR-008's tenth of a second); it counts for itself (T224), so its refusal stops the landing and nothing is run for it.
 #[test]
 fn the_work_budget_review_s_refusal_stops_the_landing() {
     let fx = rust_engine("long-budget");
@@ -71,7 +71,7 @@ fn a_machinery_delta_whose_stamp_passes_runs_the_guard_suites() {
         .contains("(scripts/gates/x.sh) - the gate's reuse stands"));
 }
 
-/// An engine delta whose stamp names `make done` and `make hooks-test`, with no landing cohort and 8 GB free.
+// An engine delta whose stamp names `make done` and `make hooks-test`, with no landing cohort and 8 GB free.
 fn named(tag: &str) -> super::super::tests::Fx {
     let fx = fx(tag);
     fx.in_delta("l7r/diagram/a.py", "x = 1\n");
@@ -108,8 +108,8 @@ fn the_gates_the_stamp_names_run_and_the_cohort_beside_make_done() {
     assert!(err.contains("the green-gate stamp still refuses"));
 }
 
-/// The cohort beside the gate refusing, and a red gate stopping it, apart from the passing run above (feature 449 T167: the three
-/// second passes in one test ran over FR-008's tenth of a second).
+// The cohort beside the gate refusing, and a red gate stopping it, apart from the passing run above (feature 449 T167: the three
+// second passes in one test ran over FR-008's tenth of a second).
 #[test]
 fn a_refusing_cohort_or_a_red_gate_beside_it_stops_the_landing() {
     let fx = named("long-named-red");
@@ -206,9 +206,9 @@ fn a_gate_or_cohort_that_cannot_start_is_a_raise() {
     stop_cohort(Some(&mut done));
 }
 
-/// A member of the cohort's group the first TERM missed is ended once the cohort is waited on (477 T239): dash blocks every signal
-/// across its fork, so a TERM that lands there is pending on the shell alone and the forked `sleep` runs on in the group (check-2037's
-/// `sleep 20`; 1 in 120,000 group TERMs measured). The stand-in starts its member after the TERM, from its trap, as the race leaves one.
+// A member of the cohort's group the first TERM missed is ended once the cohort is waited on (477 T239): dash blocks every signal
+// across its fork, so a TERM that lands there is pending on the shell alone and the forked `sleep` runs on in the group (check-2037's
+// `sleep 20`; 1 in 120,000 group TERMs measured). The stand-in starts its member after the TERM, from its trap, as the race leaves one.
 #[test]
 fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     use std::os::unix::process::CommandExt;
@@ -256,7 +256,7 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     assert!(ended);
 }
 
-/// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out (477 T241, repair r413).
+// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out (477 T241, repair r413).
 #[test]
 fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     use std::os::unix::process::CommandExt;

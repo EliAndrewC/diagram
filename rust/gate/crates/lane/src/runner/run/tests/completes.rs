@@ -1,11 +1,11 @@
-//! A BATCH LANDING TICKS WHAT ITS HAND-INS COMPLETE (461 T250): `make land`'s `T=` names each hand-in's tasks narrowed by its commit's
-//! `Completes:` and `Leaves open:` lines (`l7r_gate_land::land::hand_in_completed`, 461 T247's reader), so a measurement's left-open
-//! task is never ticked by its batch, and a feature left with no task is not on `F=`.
+// A BATCH LANDING TICKS WHAT ITS HAND-INS COMPLETE (461 T250): `make land`'s `T=` names each hand-in's tasks narrowed by its commit's
+// `Completes:` and `Leaves open:` lines (`l7r_gate_land::land::hand_in_completed`, 461 T247's reader), so a measurement's left-open
+// task is never ticked by its batch, and a feature left with no task is not on `F=`.
 
 use super::*;
 
-/// A measurement completing T03 of its done line `T01,T02,T03` (T01 left open, T02 on both lines): the landing is given `T=T03`, only
-/// T03 is ticked, and the lane is done with the hand-in (its refs deleted, a later step quiet).
+// A measurement completing T03 of its done line `T01,T02,T03` (T01 left open, T02 on both lines): the landing is given `T=T03`, only
+// T03 is ticked, and the lane is done with the hand-in (its refs deleted, a later step quiet).
 #[test]
 fn a_batch_of_a_measurement_ticks_only_what_its_message_completes() {
     let w = world("lane-run-batch-completes");
@@ -25,8 +25,8 @@ fn a_batch_of_a_measurement_ticks_only_what_its_message_completes() {
     assert_eq!(step(&l), Ok(false));
 }
 
-/// Beside a fix (no `Completes:` line: every task, as before), a measurement of another feature completing T02 alone: the landing
-/// names `462:T02`, never `462:T01`.
+// Beside a fix (no `Completes:` line: every task, as before), a measurement of another feature completing T02 alone: the landing
+// names `462:T02`, never `462:T01`.
 #[test]
 fn a_mixed_batch_narrows_each_hand_in_by_its_own_message() {
     let w = world("lane-run-batch-completes-mixed");
@@ -51,9 +51,9 @@ fn a_mixed_batch_narrows_each_hand_in_by_its_own_message() {
     );
 }
 
-/// A measurement completing nothing (its one task left open) beside a fix of another feature: its feature leaves `F=`, so the
-/// landing is one feature's (`F=461 T=T01`) - `make land` refuses an `F=` feature `T=` names no task of - and its work lands all the
-/// same, its task open.
+// A measurement completing nothing (its one task left open) beside a fix of another feature: its feature leaves `F=`, so the
+// landing is one feature's (`F=461 T=T01`) - `make land` refuses an `F=` feature `T=` names no task of - and its work lands all the
+// same, its task open.
 #[test]
 fn a_hand_in_completing_nothing_leaves_its_feature_off_the_landing() {
     let w = world("lane-run-batch-completes-none");
@@ -72,9 +72,9 @@ fn a_hand_in_completing_nothing_leaves_its_feature_off_the_landing() {
     assert!(w.refs().is_empty());
 }
 
-/// A batch whose every hand-in completes nothing (461 T262): the landing names its filing feature and no task (`F=461 T= NOTE=`), a
-/// tickless landing `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked, the lane is done with the hand-in -
-/// never the done lines' tasks, which ticked a task its message left open.
+// A batch whose every hand-in completes nothing (461 T262): the landing names its filing feature and no task (`F=461 T= NOTE=`), a
+// tickless landing `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked, the lane is done with the hand-in -
+// never the done lines' tasks, which ticked a task its message left open.
 #[test]
 fn a_batch_completing_nothing_lands_its_work_and_ticks_nothing() {
     let w = world("lane-run-batch-completes-nothing");

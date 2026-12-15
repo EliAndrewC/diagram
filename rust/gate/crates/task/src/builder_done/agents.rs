@@ -1,15 +1,15 @@
-//! A NEW AGENT TYPE NEEDS A SESSION RESTART (483 T21): Claude Code reads `.claude/agents/` once, at a session's start, so a type a
-//! hand-in adds cannot be dispatched by type in the coordinating session that is running. WHY: 483 T14's `process-format`
-//! (a2da7004e0) went out on its first run as general-purpose reading its definition (2026-12-12), and 483 T18's three history-quiz
-//! types meet the same case. A notice only, never a mechanism (the session's brief, 2026-12-12): said by the hand-in, where the
-//! builder carries it to the session in its report's FOR THE SESSION line.
+// A NEW AGENT TYPE NEEDS A SESSION RESTART (483 T21): Claude Code reads `.claude/agents/` once, at a session's start, so a type a
+// hand-in adds cannot be dispatched by type in the coordinating session that is running. WHY: 483 T14's `process-format`
+// (a2da7004e0) went out on its first run as general-purpose reading its definition (2026-12-12), and 483 T18's three history-quiz
+// types meet the same case. A notice only, never a mechanism (the session's brief, 2026-12-12): said by the hand-in, where the
+// builder carries it to the session in its report's FOR THE SESSION line.
 
 use std::path::Path;
 
-/// Where the project's agent definitions stand.
+// Where the project's agent definitions stand.
 const DIR: &str = ".claude/agents/";
 
-/// The agent types the commit `sha` in `clone` adds - each `.claude/agents/<name>.md` new to it - sorted.
+// The agent types the commit `sha` in `clone` adds - each `.claude/agents/<name>.md` new to it - sorted.
 fn added(clone: &Path, sha: &str) -> Vec<String> {
     let args = [
         "diff-tree",
@@ -32,7 +32,7 @@ fn added(clone: &Path, sha: &str) -> Vec<String> {
     names
 }
 
-/// The notice for the agent types `sha` adds, "" where it adds none.
+// The notice for the agent types `sha` adds, "" where it adds none.
 pub(super) fn notice(clone: &Path, sha: &str) -> String {
     let names = added(clone, sha);
     if names.is_empty() {

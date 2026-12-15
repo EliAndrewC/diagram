@@ -1,5 +1,5 @@
-//! A split plan's opening both sides changed (477 T427): the parts list and the archive markers merged as sets, the other words
-//! judged whole - the shapes of `make file-staged`'s four stops on 477's plan.md on 2026-12-12 (0540f15f4d, e95bfb4d15, e50c3a6a99).
+// A split plan's opening both sides changed (477 T427): the parts list and the archive markers merged as sets, the other words
+// judged whole - the shapes of `make file-staged`'s four stops on 477's plan.md on 2026-12-12 (0540f15f4d, e95bfb4d15, e50c3a6a99).
 
 use std::fmt::Write as _;
 
@@ -8,12 +8,12 @@ use super::super::sections;
 const MARK: &str = "<!-- plan split into plan/ (477 T238): the parts listed below -->\n";
 const END: &str = "<!-- the open plan's parts end here -->\n";
 
-/// An archive marker for task `t`.
+// An archive marker for task `t`.
 fn marker(t: &str) -> String {
     format!("<!-- plan-archive: {t} to {t} moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->\n")
 }
 
-/// A split plan: its head, the parts listed by number, the markers after the list's end and the sections' ids.
+// A split plan: its head, the parts listed by number, the markers after the list's end and the sections' ids.
 fn plan(head: &str, parts: &[u32], markers: &[&str], sections: &[&str]) -> String {
     let mut out = format!("# Plan\n\n{head}\n\n{MARK}");
     for n in parts {

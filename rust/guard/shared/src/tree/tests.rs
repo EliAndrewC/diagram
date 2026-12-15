@@ -6,7 +6,7 @@ use super::{
     classify, context_line, explain, join, judge, normpath, realpath, relpath, walk, walk_judged,
 };
 
-/// A mirror with a tree under its `.worktrees/`, the tree's `.git` a worktree's file naming the mirror's common directory.
+// A mirror with a tree under its `.worktrees/`, the tree's `.git` a worktree's file naming the mirror's common directory.
 fn mirror(tag: &str) -> (crate::tempdir::TempDir, String, String) {
     let d = crate::tempdir::TempDir::new(&format!("guard-tree-{tag}"));
     let clone = d.join("diagram/.worktrees/mine");
@@ -596,8 +596,8 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
     drop(dir);
 }
 
-/// 451 T33: git's writing OPTIONS - found as T44 found its screen, each read-only subcommand's `--git-completion-helper` searched for an
-/// option naming an output file or directory - land where they name, relative to `-C` or the shell; a read without one writes nothing.
+// 451 T33: git's writing OPTIONS - found as T44 found its screen, each read-only subcommand's `--git-completion-helper` searched for an
+// option naming an output file or directory - land where they name, relative to `-C` or the shell; a read without one writes nothing.
 #[test]
 fn a_git_option_that_writes_a_file_is_a_write_where_it_names() {
     let (_d, m, _c) = mirror("git-output");
@@ -657,7 +657,7 @@ fn a_git_option_that_writes_a_file_is_a_write_where_it_names() {
     }
 }
 
-/// A walk's writes as (path, how), standing in `m`, the home `/home/u`.
+// A walk's writes as (path, how), standing in `m`, the home `/home/u`.
 fn git_writes(cmd: &str, m: &str) -> Vec<(Option<String>, &'static str)> {
     walk(cmd, Some(m), m, "/home/u")
         .targets
@@ -666,12 +666,12 @@ fn git_writes(cmd: &str, m: &str) -> Vec<(Option<String>, &'static str)> {
         .collect()
 }
 
-/// 451 T50: the twelve subcommands outside `GIT_WRITES`, each form's real write, measured 2026-11-21 (git 2.53.0, each form run in
-/// a scratch repository and its work tree, `.git`, the directory beside it and the home compared before and after,
-/// `/tmp/t50/scripts/writes.sh`): a form that changes a work tree writes where it lands - the new, removed or moved tree a
-/// `worktree`, `clone` or `init <dir>` names, `config --file`'s file - or where git runs (`switch`, `bisect`, `sparse-checkout`,
-/// `submodule`, a bare `init` of no directory); `config --global` writes the home's config; a form that writes only `.git` or
-/// nothing is no write.
+// 451 T50: the twelve subcommands outside `GIT_WRITES`, each form's real write, measured 2026-11-21 (git 2.53.0, each form run in
+// a scratch repository and its work tree, `.git`, the directory beside it and the home compared before and after,
+// `/tmp/t50/scripts/writes.sh`): a form that changes a work tree writes where it lands - the new, removed or moved tree a
+// `worktree`, `clone` or `init <dir>` names, `config --file`'s file - or where git runs (`switch`, `bisect`, `sparse-checkout`,
+// `submodule`, a bare `init` of no directory); `config --global` writes the home's config; a form that writes only `.git` or
+// nothing is no write.
 #[test]
 fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
     let (_d, m, _c) = mirror("git-tree");
@@ -737,7 +737,7 @@ fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
     );
 }
 
-/// 451 T50: the twelve's forms that write only `.git` or nothing (the same measurement as above) are no write.
+// 451 T50: the twelve's forms that write only `.git` or nothing (the same measurement as above) are no write.
 #[test]
 fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
     let (_d, m, _c) = mirror("git-none");
@@ -805,11 +805,11 @@ fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
     }
 }
 
-/// 451 T50: the four misreadings a review found in T33's dropped addition (2026-11-20), pinned: `fetch -n` is `--no-tags`, not a
-/// dry run - and no fetch writes the tree, `--dry-run` included (it writes `.git`, measured 2026-11-21); one value-option list
-/// for all twelve - each subcommand's own, from its `-h` (`-f` is `config`'s `--file` and `worktree`'s `--force`, `-n` `clone`'s
-/// `--no-checkout`, `-c` `clone`'s `--config` and `switch`'s `--create`); `config --global` writes the home's config, not where
-/// git runs; and a running gate's `git stash list` read as a write where git runs (fixed by T33).
+// 451 T50: the four misreadings a review found in T33's dropped addition (2026-11-20), pinned: `fetch -n` is `--no-tags`, not a
+// dry run - and no fetch writes the tree, `--dry-run` included (it writes `.git`, measured 2026-11-21); one value-option list
+// for all twelve - each subcommand's own, from its `-h` (`-f` is `config`'s `--file` and `worktree`'s `--force`, `-n` `clone`'s
+// `--no-checkout`, `-c` `clone`'s `--config` and `switch`'s `--create`); `config --global` writes the home's config, not where
+// git runs; and a running gate's `git stash list` read as a write where git runs (fixed by T33).
 #[test]
 fn the_reviews_four_misreadings_stay_read() {
     let (_d, m, _c) = mirror("git-review");
@@ -830,8 +830,8 @@ fn the_reviews_four_misreadings_stay_read() {
     assert!(at("git stash list").is_empty() && at("git stash show -p").is_empty());
 }
 
-/// 451 T33, its round-3 gate replay (measured 2026-11-20): `chmod`'s mode and `chown`'s owner are not files - `chmod +x
-/// $C/scripts/a.sh` was refused as a write of `+x` where the shell stood (refusals#124, #125, #132, window#256).
+// 451 T33, its round-3 gate replay (measured 2026-11-20): `chmod`'s mode and `chown`'s owner are not files - `chmod +x
+// $C/scripts/a.sh` was refused as a write of `+x` where the shell stood (refusals#124, #125, #132, window#256).
 #[test]
 fn a_mode_or_an_owner_is_not_a_file_written() {
     let (_d, m, _c) = mirror("chmod-mode");
@@ -857,8 +857,8 @@ fn a_mode_or_an_owner_is_not_a_file_written() {
     );
 }
 
-/// 451 T33: a Python write carries the program it comes from, so a guard can read which files its body names; any other write
-/// carries none.
+// 451 T33: a Python write carries the program it comes from, so a guard can read which files its body names; any other write
+// carries none.
 #[test]
 fn a_python_write_carries_its_program() {
     let (_d, m, _c) = mirror("program");
@@ -891,7 +891,7 @@ fn a_python_write_carries_its_program() {
     );
 }
 
-/// `os.path.realpath` of a path that need not exist, moved here from `finished_run_hooks` (451 T58).
+// `os.path.realpath` of a path that need not exist, moved here from `finished_run_hooks` (451 T58).
 #[test]
 fn a_path_is_resolved_whether_or_not_it_exists() {
     use std::path::Path;
@@ -915,9 +915,9 @@ mod builds;
 
 mod looks;
 
-/// A hang pin's deadline (451 T103's form, T112): the test `name` (its path in this crate) run again as a child with `var` set, which
-/// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
-/// the deadline and fails its test, rather than holding the run.
+// A hang pin's deadline (451 T103's form, T112): the test `name` (its path in this crate) run again as a child with `var` set, which
+// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
+// the deadline and fails its test, rather than holding the run.
 pub(super) fn answers_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
     use std::time::{Duration, Instant};
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())

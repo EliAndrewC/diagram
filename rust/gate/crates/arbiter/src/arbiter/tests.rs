@@ -1,6 +1,6 @@
 use std::path::Path;
 
-/// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
+// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
 fn own(root: &std::path::Path) -> l7r_shared::env::Rooted {
     l7r_shared::env::Rooted::with(root.to_path_buf(), &[])
 }
@@ -353,8 +353,8 @@ fn open_fixes_are_listed_until_settled() {
     );
 }
 
-/// Feature 449 T242: a ruling's text is written into `arbiter.jsonl`, a JSON record whose straight quotes the delta check does not hold,
-/// so a straight-quoted word is corrected too; a curly quotation and a code span keep their words, and keys are as written.
+// Feature 449 T242: a ruling's text is written into `arbiter.jsonl`, a JSON record whose straight quotes the delta check does not hold,
+// so a straight-quoted word is corrected too; a curly quotation and a code span keep their words, and keys are as written.
 #[test]
 fn a_ruling_is_read_in_the_house_style_straight_quotes_too() {
     let brit = format!("behavio{}", "ur");
@@ -378,13 +378,13 @@ fn a_python_string_repr_chooses_its_quote() {
     assert_eq!(py_repr("a\\\n\t\r"), "'a\\\\\\n\\t\\r'");
 }
 
-/// The test doubles a ruling's side effects meet: `.fake-answer` for `record_owed.answer`. A `for_gm` question is the GM-review queue's
-/// own writer in process (feature 449 T91), so it writes the scratch feature's `gm-review.jsonl` itself.
+// The test doubles a ruling's side effects meet: `.fake-answer` for `record_owed.answer`. A `for_gm` question is the GM-review queue's
+// own writer in process (feature 449 T91), so it writes the scratch feature's `gm-review.jsonl` itself.
 fn python_tools(root: &Path) {
     std::fs::write(root.join(".fake-answer"), "ok").unwrap();
 }
 
-/// The feature's GM-review rows as written.
+// The feature's GM-review rows as written.
 pub fn gm_rows(d: &Path) -> Vec<Value> {
     std::fs::read_to_string(d.join("gm-review.jsonl"))
         .unwrap()
@@ -762,8 +762,8 @@ mod reviewer;
 mod unowed;
 mod verbs;
 
-/// 468 T13: the review gate's check 1 of one spec, which `make file-staged` asks too - each exemption the gate made in its shell,
-/// and the verdict; its command form exits 1 where the spec owes.
+// 468 T13: the review gate's check 1 of one spec, which `make file-staged` asks too - each exemption the gate made in its shell,
+// and the verdict; its command form exits 1 where the spec owes.
 #[test]
 fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     let d = l7r_shared::tempdir::TempDir::new("gate-arbiter-spec-owes");

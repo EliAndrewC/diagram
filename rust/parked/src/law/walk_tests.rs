@@ -1,7 +1,7 @@
-//! The web as walked's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the walk's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The web as walked's unit tests (feature 444 T30).
+//
+// Research:
+//     the walk's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::ground::{rot_rect, House, LawGround};
 use super::meet::Lane;

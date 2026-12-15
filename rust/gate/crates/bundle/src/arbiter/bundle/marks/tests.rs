@@ -1,4 +1,4 @@
-//! A round's findings and their marks.
+// A round's findings and their marks.
 
 use serde_json::json;
 
@@ -165,8 +165,8 @@ fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
     );
 }
 
-/// 451 T196: a subject's files reach the pages its pages' split pointers name, a question's with its notes and originals, a pop-up's
-/// the page as its Entry: names pages (`modals::followed`).
+// 451 T196: a subject's files reach the pages its pages' split pointers name, a question's with its notes and originals, a pop-up's
+// the page as its Entry: names pages (`modals::followed`).
 #[test]
 fn a_subject_s_files_follow_its_pages_pointers() {
     let root = crate::checks::scratch("marks-follow");

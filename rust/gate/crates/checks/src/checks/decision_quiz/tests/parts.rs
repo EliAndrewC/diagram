@@ -1,5 +1,5 @@
-//! A quiz file past the md-size bar is stored in parts, each within it, read back whole (483 T25: the pilot's first run stored a
-//! 22,678-byte questions.md and a 20,629-byte answers file, and every lane batch went red on md-size).
+// A quiz file past the md-size bar is stored in parts, each within it, read back whole (483 T25: the pilot's first run stored a
+// 22,678-byte questions.md and a 20,629-byte answers file, and every lane batch went red on md-size).
 
 use std::path::Path;
 
@@ -10,13 +10,13 @@ use crate::checks::tests::{put, repo};
 
 const CAP: usize = 20_000;
 
-/// A field `bytes` long, its continuation lines indented.
+// A field `bytes` long, its continuation lines indented.
 fn long(word: &str, bytes: usize) -> String {
     let line = format!("  {word} {}\n", "x".repeat(60));
     line.repeat(bytes / line.len())
 }
 
-/// Every .md under `dir` within the bar.
+// Every .md under `dir` within the bar.
 fn within(dir: &Path) {
     for e in std::fs::read_dir(dir).unwrap().flatten() {
         let p = e.path();

@@ -1,13 +1,13 @@
-//! A trigger's feature, resolved once for its ask, its bundle and its ruling, and the owed files its ruling clears (feature 451 T179).
-//!
-//! WHY: `make arbiter-bundle` and `make arbiter-ruled` took `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3` - the feature's
-//! path where its directory name is the form - whose feature then read as none named, so the ruling was filed in the active feature's
-//! log (451's) and its plan accept cleared 18 of 451's owed blocks (observed 2026-11-23, 449 T377's builder); and a ruled trigger's
-//! entry, filed with feature "" in the mirror's `arbiter-owed.json`, stayed there after its ruling cleared only the clone's file,
-//! refusing every check dispatch that read it for days (observed 2026-11-23, T177's builder). So a trigger that names a feature
-//! resolves to that feature's directory or is refused, naming the form; one naming none is filed where its owed row says it was owed,
-//! else in the active feature, else refused; and its ruling takes it out of the repository's one owed file, which the old shape
-//! kept twice, the clone's and the mirror's (one since step 11, 476 T26).
+// A trigger's feature, resolved once for its ask, its bundle and its ruling, and the owed files its ruling clears (feature 451 T179).
+//
+// WHY: `make arbiter-bundle` and `make arbiter-ruled` took `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3` - the feature's
+// path where its directory name is the form - whose feature then read as none named, so the ruling was filed in the active feature's
+// log (451's) and its plan accept cleared 18 of 451's owed blocks (observed 2026-11-23, 449 T377's builder); and a ruled trigger's
+// entry, filed with feature "" in the mirror's `arbiter-owed.json`, stayed there after its ruling cleared only the clone's file,
+// refusing every check dispatch that read it for days (observed 2026-11-23, T177's builder). So a trigger that names a feature
+// resolves to that feature's directory or is refused, naming the form; one naming none is filed where its owed row says it was owed,
+// else in the active feature, else refused; and its ruling takes it out of the repository's one owed file, which the old shape
+// kept twice, the clone's and the mirror's (one since step 11, 476 T26).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -33,28 +33,28 @@ fn is(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// The coordinator's tree, where every ruling but a plan review's is recorded ([`home_of`], 468 T59) (468 T50): as the layout resolver names it (the registry's `coordinator`
-/// tree under the main checkout), whatever tree the ask or the ruling ran in. WHY: the lane asks in its own tree (`make arbiter-ask` in the
-/// lane's check tree) and the bundle sent the arbiter there, so `ask:lane-463-T069`'s ruling went into that tree's untracked
-/// `specs/463-*/arbiter.jsonl`, wiped at its next reset, while the lane's repair step reads the coordinator's alone
-/// (`lane::runner::run::eject::file_ruled`). `root` itself where it has no `.git` of its own (the resolver would walk up to
-/// whatever repository stands above it) or is the coordinator's tree.
-/// The rule is `core::home_root`, which the rulings' readers ask too (tier review lane-84 f133).
+// The coordinator's tree, where every ruling but a plan review's is recorded ([`home_of`], 468 T59) (468 T50): as the layout resolver names it (the registry's `coordinator`
+// tree under the main checkout), whatever tree the ask or the ruling ran in. WHY: the lane asks in its own tree (`make arbiter-ask` in the
+// lane's check tree) and the bundle sent the arbiter there, so `ask:lane-463-T069`'s ruling went into that tree's untracked
+// `specs/463-*/arbiter.jsonl`, wiped at its next reset, while the lane's repair step reads the coordinator's alone
+// (`lane::runner::run::eject::file_ruled`). `root` itself where it has no `.git` of its own (the resolver would walk up to
+// whatever repository stands above it) or is the coordinator's tree.
+// The rule is `core::home_root`, which the rulings' readers ask too (tier review lane-84 f133).
 pub(super) fn home_root(root: &Path) -> PathBuf {
     core::home_root(root)
 }
 
-/// Whether a ruling on `trigger` is a plan review's verdict - a plan round's cap, or an ask with `REVIEW=plan` (`review`, the ask's
-/// own or its owed row's) - whose accept writes the plan's verdict (`plan-review.json`).
+// Whether a ruling on `trigger` is a plan review's verdict - a plan round's cap, or an ask with `REVIEW=plan` (`review`, the ask's
+// own or its owed row's) - whose accept writes the plan's verdict (`plan-review.json`).
 fn plan_review(trigger: &str, review: &str) -> bool {
     trigger.starts_with(PLAN_ROUND) || (trigger.starts_with("ask:") && review == "plan")
 }
 
-/// The tree a ruling on `trigger` is recorded in (468 T59): a plan review's in the tree that asked it, every other in the
-/// coordinator's ([`home_root`]). WHY: a plan review judges the plan section of the tree it was asked in, and its accept is the
-/// verdict that tree's commit carries to the tick - at review-tier `builder` a builder asks its own (`make arbiter-ask REVIEW=plan`,
-/// a plan round's cap), and T50's coordinator-wide home wrote that accept into the coordinator's plan instead. The lane asks no
-/// plan review, so its rulings stay the coordinator's.
+// The tree a ruling on `trigger` is recorded in (468 T59): a plan review's in the tree that asked it, every other in the
+// coordinator's ([`home_root`]). WHY: a plan review judges the plan section of the tree it was asked in, and its accept is the
+// verdict that tree's commit carries to the tick - at review-tier `builder` a builder asks its own (`make arbiter-ask REVIEW=plan`,
+// a plan round's cap), and T50's coordinator-wide home wrote that accept into the coordinator's plan instead. The lane asks no
+// plan review, so its rulings stay the coordinator's.
 pub(super) fn home_of(root: &Path, trigger: &str, review: &str) -> PathBuf {
     if plan_review(trigger, review) {
         root.to_path_buf()
@@ -63,7 +63,7 @@ pub(super) fn home_of(root: &Path, trigger: &str, review: &str) -> PathBuf {
     }
 }
 
-/// `d`, a feature directory under `root`, moved to the same directory of `home` (a [`home_of`]) where that tree has it.
+// `d`, a feature directory under `root`, moved to the same directory of `home` (a [`home_of`]) where that tree has it.
 pub(super) fn at_home(root: &Path, home: &Path, d: PathBuf) -> PathBuf {
     d.strip_prefix(root)
         .ok()
@@ -72,7 +72,7 @@ pub(super) fn at_home(root: &Path, home: &Path, d: PathBuf) -> PathBuf {
         .unwrap_or(d)
 }
 
-/// The feature directory `name` under `specs` of `home`, else of `root`, where `name` is one's directory name and it is there.
+// The feature directory `name` under `specs` of `home`, else of `root`, where `name` is one's directory name and it is there.
 fn feature(root: &Path, home: &Path, name: &str) -> Option<PathBuf> {
     if !is(&FEATURE_NAME, name) {
         return None;
@@ -88,23 +88,23 @@ pub(super) fn name_of(d: &Path) -> String {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }
 
-/// The feature directory a trigger's own words name, checked: `Ok(None)` where they name none, `Err` naming the form where they name
-/// one that is not there, or a task that is not that feature's. An ask with REVIEW=plan names only tasks of its feature: its accept
-/// clears their blocks.
-///
-/// # Errors
-///
-/// The trigger names a feature or a task that does not resolve.
+// The feature directory a trigger's own words name, checked: `Ok(None)` where they name none, `Err` naming the form where they name
+// one that is not there, or a task that is not that feature's. An ask with REVIEW=plan names only tasks of its feature: its accept
+// clears their blocks.
+//
+// # Errors
+//
+// The trigger names a feature or a task that does not resolve.
 pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option<PathBuf>, String> {
     named_given(root, trigger, review, owed_in(root, trigger).as_deref())
 }
 
-/// [`named`] with the feature an ask was given (`given`: `make arbiter-ask F=`, 477 T379) - its owed row's once filed - standing
-/// before the active one as the feature whose tasks a REVIEW=plan ask names.
-///
-/// # Errors
-///
-/// As [`named`].
+// [`named`] with the feature an ask was given (`given`: `make arbiter-ask F=`, 477 T379) - its owed row's once filed - standing
+// before the active one as the feature whose tasks a REVIEW=plan ask names.
+//
+// # Errors
+//
+// As [`named`].
 pub(super) fn named_given(
     root: &Rooted,
     trigger: &str,
@@ -173,12 +173,12 @@ pub(super) fn named_given(
     Ok(d)
 }
 
-/// The feature a ruling on `trigger` is filed in, resolved once: the one its words name ([`named`]), else the one its owed row names
-/// (its `feature`, else a red gate's `home`, the landing that tripped it, 461 T84), else the active one; `Err` where none resolves or its words name one that does not.
-///
-/// # Errors
-///
-/// No feature resolves, or the trigger names one that is not there.
+// The feature a ruling on `trigger` is filed in, resolved once: the one its words name ([`named`]), else the one its owed row names
+// (its `feature`, else a red gate's `home`, the landing that tripped it, 461 T84), else the active one; `Err` where none resolves or its words name one that does not.
+//
+// # Errors
+//
+// No feature resolves, or the trigger names one that is not there.
 pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
     let review = owed_review(root, trigger);
     let home = home_of(root, trigger, &review);
@@ -195,7 +195,7 @@ pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
     })
 }
 
-/// The `review` of `trigger`'s owed row, "" where it has none.
+// The `review` of `trigger`'s owed row, "" where it has none.
 fn owed_review(root: &Path, trigger: &str) -> String {
     core::owed(root)
         .get(trigger)
@@ -205,8 +205,8 @@ fn owed_review(root: &Path, trigger: &str) -> String {
         .to_owned()
 }
 
-/// The feature `trigger`'s owed row says it was owed in, else the landing a red gate's row names (`home`, 461 T84: `feature` there
-/// would scope which feature's gates it holds), in the home tree where that tree has it.
+// The feature `trigger`'s owed row says it was owed in, else the landing a red gate's row names (`home`, 461 T84: `feature` there
+// would scope which feature's gates it holds), in the home tree where that tree has it.
 fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
     let row = core::owed(root)
         .get(trigger)
@@ -225,12 +225,12 @@ fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
         })
 }
 
-/// The feature directory `make arbiter-ask F=` names (477 T379): its directory name or its number, under `specs/` of `home`, else
-/// of `root`.
-///
-/// # Errors
-///
-/// No one directory has it.
+// The feature directory `make arbiter-ask F=` names (477 T379): its directory name or its number, under `specs/` of `home`, else
+// of `root`.
+//
+// # Errors
+//
+// No one directory has it.
 pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String> {
     if let Some(d) = feature(root, home, f) {
         return Ok(d);
@@ -246,7 +246,7 @@ pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String
     }
 }
 
-/// `{trigger: its ruling}` of feature `d`'s `arbiter.jsonl`, read as `core::rulings_in` reads the active feature's.
+// `{trigger: its ruling}` of feature `d`'s `arbiter.jsonl`, read as `core::rulings_in` reads the active feature's.
 pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     let text = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
     let mut out = Map::new();
@@ -260,13 +260,13 @@ pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     out
 }
 
-/// The trigger, ruled in feature directory `d`, taken out of the owed file of `root`'s git common directory (476 T26): in the develop
-/// branch layout the main checkout and every tree under it share that one directory (463 T041), so one pop clears it everywhere; and
-/// noted first in that directory's record of rulings (477 T321), so no tree that lacks `d`'s ruling writes it owed again.
-///
-/// # Errors
-///
-/// A lock or a file that cannot be had.
+// The trigger, ruled in feature directory `d`, taken out of the owed file of `root`'s git common directory (476 T26): in the develop
+// branch layout the main checkout and every tree under it share that one directory (463 T041), so one pop clears it everywhere; and
+// noted first in that directory's record of rulings (477 T321), so no tree that lacks `d`'s ruling writes it owed again.
+//
+// # Errors
+//
+// A lock or a file that cannot be had.
 pub(super) fn pop_ruled(root: &Path, d: &Path, trigger: &str) -> Result<(), String> {
     core::pop_ruled(&checks::common_dir(root), &name_of(d), trigger)
 }

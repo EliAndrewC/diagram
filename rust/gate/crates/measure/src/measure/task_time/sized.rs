@@ -1,23 +1,23 @@
-//! A landed task's SIZE, COUNTS, TURNS and TOKENS beside its minutes (feature 451 T512; the GM 2026-11-27, request.md: "it is the
-//! kind of thing that would make it much easier for me to eyeball how reasonable the times that I'm seeing look", with his caution
-//! about Goodhart's Law). The figures are printed raw - no ratio of lines to minutes, no ranking - for the holistic process review
-//! to read beside the minutes, never as a target.
-//!
-//! SIZE is read from git at report time, one `git log --numstat` over the clone's HEAD from the read-back's start (0.2 s over the
-//! 2026-11-25T04:30Z to 2026-11-27T15:30Z read-back, measured 2026-11-27, so nothing is cached): every commit whose subject names
-//! its tasks the way a builder's done commit is named (`451 T510: ...`, `451 T470 T363: ...`, `451 T363's coverage repair ...`)
-//! and the session's coverage repair (`451: T492's and T495's coverage repair ...`). A cherry-picked carry keeps its subject, and
-//! a carry finished by hand is that same commit, so it is read once. A BUNDLE's commit is not split: its whole diff is under each
-//! task it names, marked shared, since no rule in the record says which of its lines are whose. A landing's tick commit
-//! (`<feature>: T507 T508 ticked (make land)`) is the task and plan text moved to the done files, not the task's work, and is left
-//! out. A file's lines are TEST under a `tests/` directory, in a `tests.rs` or a `*_tests.rs` sibling module; PROSE under
-//! `specs/` or in any `.md`; else NON-TEST. A `#[cfg(test)] mod x { ... }` block inside a source file is not split out (93 of
-//! the 1,552 `.rs` files held one on 2026-11-27): its lines are non-test, and the files of a task's diff holding one are counted.
-//!
-//! A HAND-IN'S DONE COMMIT whose subject names no task this way (`T36: ...`, no feature number; `464 close-out: record that T18, ...`)
-//! is read under the feature and tasks of the pool log's `done` row naming that commit (461 T238): five of 464's rows read +0 -0
-//! over 2026-11-29T08:46Z-16:46Z without it (T36, and T34, T39, T47, T49 of the close-out bundle). A fix-up's `done` row (its
-//! `repair_of`) is left out: it repairs a whole batch, and no record says which of its lines are whose task's.
+// A landed task's SIZE, COUNTS, TURNS and TOKENS beside its minutes (feature 451 T512; the GM 2026-11-27, request.md: "it is the
+// kind of thing that would make it much easier for me to eyeball how reasonable the times that I'm seeing look", with his caution
+// about Goodhart's Law). The figures are printed raw - no ratio of lines to minutes, no ranking - for the holistic process review
+// to read beside the minutes, never as a target.
+//
+// SIZE is read from git at report time, one `git log --numstat` over the clone's HEAD from the read-back's start (0.2 s over the
+// 2026-11-25T04:30Z to 2026-11-27T15:30Z read-back, measured 2026-11-27, so nothing is cached): every commit whose subject names
+// its tasks the way a builder's done commit is named (`451 T510: ...`, `451 T470 T363: ...`, `451 T363's coverage repair ...`)
+// and the session's coverage repair (`451: T492's and T495's coverage repair ...`). A cherry-picked carry keeps its subject, and
+// a carry finished by hand is that same commit, so it is read once. A BUNDLE's commit is not split: its whole diff is under each
+// task it names, marked shared, since no rule in the record says which of its lines are whose. A landing's tick commit
+// (`<feature>: T507 T508 ticked (make land)`) is the task and plan text moved to the done files, not the task's work, and is left
+// out. A file's lines are TEST under a `tests/` directory, in a `tests.rs` or a `*_tests.rs` sibling module; PROSE under
+// `specs/` or in any `.md`; else NON-TEST. A `#[cfg(test)] mod x { ... }` block inside a source file is not split out (93 of
+// the 1,552 `.rs` files held one on 2026-11-27): its lines are non-test, and the files of a task's diff holding one are counted.
+//
+// A HAND-IN'S DONE COMMIT whose subject names no task this way (`T36: ...`, no feature number; `464 close-out: record that T18, ...`)
+// is read under the feature and tasks of the pool log's `done` row naming that commit (461 T238): five of 464's rows read +0 -0
+// over 2026-11-29T08:46Z-16:46Z without it (T36, and T34, T39, T47, T49 of the close-out bundle). A fix-up's `done` row (its
+// `repair_of`) is left out: it repairs a whole batch, and no record says which of its lines are whose task's.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -25,55 +25,55 @@ use std::path::Path;
 use super::super::events::git;
 use super::book::Key;
 
-/// Lines added and deleted.
+// Lines added and deleted.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Lines {
-    /// Added.
+    // Added.
     pub add: u64,
-    /// Deleted.
+    // Deleted.
     pub del: u64,
 }
 
-/// Which of the three a file's lines are.
+// Which of the three a file's lines are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Class {
-    /// Tests.
+    // Tests.
     Test,
-    /// Everything that is neither tests nor prose.
+    // Everything that is neither tests nor prose.
     Code,
-    /// Specs, plans and other Markdown.
+    // Specs, plans and other Markdown.
     Prose,
 }
 
-/// A task's size from its commits.
+// A task's size from its commits.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Size {
-    /// Test lines.
+    // Test lines.
     pub test: Lines,
-    /// Non-test lines.
+    // Non-test lines.
     pub code: Lines,
-    /// Spec, plan and other Markdown lines.
+    // Spec, plan and other Markdown lines.
     pub prose: Lines,
-    /// Its commits.
+    // Its commits.
     pub commits: usize,
-    /// The other tasks its commits name (a bundle's), each once.
+    // The other tasks its commits name (a bundle's), each once.
     pub shared: Vec<String>,
-    /// Its non-test `.rs` files that hold an inline `#[cfg(test)]` block, their lines counted non-test.
+    // Its non-test `.rs` files that hold an inline `#[cfg(test)]` block, their lines counted non-test.
     pub inline: usize,
 }
 
-/// One commit: its subject, its hash and each file's (path, added, deleted).
+// One commit: its subject, its hash and each file's (path, added, deleted).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Commit {
-    /// Its subject.
+    // Its subject.
     pub subject: String,
-    /// Its full hash, empty where the log gave none.
+    // Its full hash, empty where the log gave none.
     pub sha: String,
-    /// (path, added, deleted) - a binary file's 0 and 0.
+    // (path, added, deleted) - a binary file's 0 and 0.
     pub files: Vec<(String, u64, u64)>,
 }
 
-/// A numstat path's new side: `a/{x => y}/b` is `a/y/b`, `x => y` is `y`.
+// A numstat path's new side: `a/{x => y}/b` is `a/y/b`, `x => y` is `y`.
 #[must_use]
 pub fn renamed_to(path: &str) -> String {
     if let (Some(open), Some(close)) = (path.find('{'), path.find('}')) {
@@ -84,7 +84,7 @@ pub fn renamed_to(path: &str) -> String {
     path.split(" => ").last().unwrap_or(path).to_owned()
 }
 
-/// A path's extension, lower-cased, "" for none.
+// A path's extension, lower-cased, "" for none.
 fn ext(path: &str) -> String {
     Path::new(path)
         .extension()
@@ -92,7 +92,7 @@ fn ext(path: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The class of a file's lines (the module's doc).
+// The class of a file's lines (the module's doc).
 #[must_use]
 pub fn class_of(path: &str) -> Class {
     let p = renamed_to(path);
@@ -110,18 +110,18 @@ pub fn class_of(path: &str) -> Class {
     }
 }
 
-/// A task id, `T` and digits.
+// A task id, `T` and digits.
 fn tid(w: &str) -> Option<String> {
     let digits = w.strip_prefix('T')?;
     (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then(|| w.to_owned())
 }
 
-/// A feature number, digits.
+// A feature number, digits.
 fn number(w: &str) -> Option<String> {
     (!w.is_empty() && w.bytes().all(|b| b.is_ascii_digit())).then(|| w.to_owned())
 }
 
-/// The feature number and tasks a commit's subject names (the module's doc), none for any other subject.
+// The feature number and tasks a commit's subject names (the module's doc), none for any other subject.
 #[must_use]
 pub fn named(subject: &str) -> Option<(String, Vec<String>)> {
     let words: Vec<&str> = subject.split(' ').collect();
@@ -159,8 +159,8 @@ pub fn named(subject: &str) -> Option<(String, Vec<String>)> {
     (!tasks.is_empty()).then_some((num, tasks))
 }
 
-/// Each hand-in's done commit (its full hash) -> the (feature number, task) pairs its `done` row in the pool logs `texts` names
-/// (the module's doc): `464 T18,T23` is 464's T18 and T23, `464 461:T189` is 461's T189; a fix-up's row (`repair_of`) is left out.
+// Each hand-in's done commit (its full hash) -> the (feature number, task) pairs its `done` row in the pool logs `texts` names
+// (the module's doc): `464 T18,T23` is 464's T18 and T23, `464 461:T189` is 461's T189; a fix-up's row (`repair_of`) is left out.
 #[must_use]
 pub fn handed_in(texts: &[String]) -> HashMap<String, Vec<(String, String)>> {
     let mut out = HashMap::new();
@@ -188,7 +188,7 @@ pub fn handed_in(texts: &[String]) -> HashMap<String, Vec<(String, String)>> {
     out
 }
 
-/// `git log --numstat --format=%x1e%s%n%H`'s output read: each commit's subject, hash and files.
+// `git log --numstat --format=%x1e%s%n%H`'s output read: each commit's subject, hash and files.
 #[must_use]
 pub fn parse(text: &str) -> Vec<Commit> {
     text.split('\u{1e}')
@@ -216,7 +216,7 @@ pub fn parse(text: &str) -> Vec<Commit> {
         .collect()
 }
 
-/// Whether a source file's text holds an inline test block: a `#[cfg(test)]` line before a `mod <name> {` line.
+// Whether a source file's text holds an inline test block: a `#[cfg(test)]` line before a `mod <name> {` line.
 #[must_use]
 pub fn inline_tests(text: &str) -> bool {
     let lines: Vec<&str> = text
@@ -233,7 +233,7 @@ pub fn inline_tests(text: &str) -> bool {
     })
 }
 
-/// The (feature number, task) pairs a commit is read under: its subject's ([`named`]), else its hand-in's ([`handed_in`]).
+// The (feature number, task) pairs a commit is read under: its subject's ([`named`]), else its hand-in's ([`handed_in`]).
 fn tasks_of(c: &Commit, done: &HashMap<String, Vec<(String, String)>>) -> Vec<(String, String)> {
     named(&c.subject).map_or_else(
         || done.get(&c.sha).cloned().unwrap_or_default(),
@@ -241,8 +241,8 @@ fn tasks_of(c: &Commit, done: &HashMap<String, Vec<(String, String)>>) -> Vec<(S
     )
 }
 
-/// Each landed task's size from `commits` (newest first, as git lists them), `root` the tree whose files are read for inline tests,
-/// `done` the hand-ins' done commits ([`handed_in`]) that read a subject naming no task.
+// Each landed task's size from `commits` (newest first, as git lists them), `root` the tree whose files are read for inline tests,
+// `done` the hand-ins' done commits ([`handed_in`]) that read a subject naming no task.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
 pub fn of_commits(
@@ -292,8 +292,8 @@ pub fn of_commits(
     out
 }
 
-/// Each landed task's size from the commits of `root`'s HEAD since `since` (an ISO time), `pools` the pool logs' text read for the
-/// hand-ins' done commits: none where git cannot be read.
+// Each landed task's size from the commits of `root`'s HEAD since `since` (an ISO time), `pools` the pool logs' text read for the
+// hand-ins' done commits: none where git cannot be read.
 #[must_use]
 pub fn sizes(root: &Path, since: &str, landed: &[Key], pools: &[String]) -> HashMap<Key, Size> {
     let text = git(

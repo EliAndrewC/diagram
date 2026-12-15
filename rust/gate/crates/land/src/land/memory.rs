@@ -1,4 +1,4 @@
-//! How many workers the landing cohort gets beside a running gate: the processors and the memory the gate leaves (405 T48, T72).
+// How many workers the landing cohort gets beside a running gate: the processors and the memory the gate leaves (405 T48, T72).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -9,19 +9,19 @@ use l7r_shared::py_text::{split, strip};
 
 use super::Land;
 
-/// What the gate holds at its peak, kept free for it when the cohort's workers are sized (3.1 GB on six workers, measured 2026-10-04,
-/// rounded up), and the Makefile's own per-roll allowance for a cohort worker (`make cohort` JOBS=).
+// What the gate holds at its peak, kept free for it when the cohort's workers are sized (3.1 GB on six workers, measured 2026-10-04,
+// rounded up), and the Makefile's own per-roll allowance for a cohort worker (`make cohort` JOBS=).
 const GATE_RESERVE_MB: i64 = 3500;
 const ROLL_MB: i64 = 500;
 const GATE_WORKERS: i64 = 6;
-/// A memory-watch notice this recent still describes the machine (the watch writes one only when the containers near their cap).
+// A memory-watch notice this recent still describes the machine (the watch writes one only when the containers near their cap).
 const MEMWATCH_FRESH_S: f64 = 900.0;
 static SHARED: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"working set is ([\d.]+) of their shared ([\d.]+) GB")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// `os.cpu_count()`: the processors online, from the kernel's list (`0-11`, `0,2-5`), or None where it cannot be read.
+// `os.cpu_count()`: the processors online, from the kernel's list (`0-11`, `0,2-5`), or None where it cannot be read.
 pub(super) fn cpus_online(path: &Path) -> Option<i64> {
     let text = std::fs::read_to_string(path).ok()?;
     let mut n = 0;
@@ -33,7 +33,7 @@ pub(super) fn cpus_online(path: &Path) -> Option<i64> {
     Some(n)
 }
 
-/// Python's `int(text)`: surrounding whitespace allowed, and underscores between digits.
+// Python's `int(text)`: surrounding whitespace allowed, and underscores between digits.
 fn py_int(text: &str) -> Result<i64, String> {
     let t = strip(text);
     let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
@@ -52,7 +52,7 @@ fn py_int(text: &str) -> Result<i64, String> {
         .map_err(|e| format!("ValueError: {e}"))
 }
 
-/// The second field of a line (`ln.split()[1]`), Python's `IndexError` where it has none.
+// The second field of a line (`ln.split()[1]`), Python's `IndexError` where it has none.
 fn second(line: &str) -> Result<&str, String> {
     split(line)
         .get(1)
@@ -60,11 +60,11 @@ fn second(line: &str) -> Result<&str, String> {
         .ok_or_else(|| "IndexError: list index out of range".to_owned())
 }
 
-/// The containers' shared cap less their working set, MB, from the memory watch's newest notice when it is `MEMWATCH_FRESH_S` old or
-/// less; None when there is none (no watch, no recent notice, no figure in it). On 2026-10-26 at 12:59 a landing's cohort, sized at 6
-/// workers from the 6.5 GB its own container showed free, took the shared 10 GB cap to its limit, and memguard killed another session's
-/// 1.4 GB process. ...THE NEWEST RECENT NOTICE THAT CARRIES THE FIGURE: a memguard kill notice carries none, and the first form read only
-/// the newest notice - after the kills of 2026-10-26 13:49-13:51 it found no figure and sized the next landing's cohort at 4 workers.
+// The containers' shared cap less their working set, MB, from the memory watch's newest notice when it is `MEMWATCH_FRESH_S` old or
+// less; None when there is none (no watch, no recent notice, no figure in it). On 2026-10-26 at 12:59 a landing's cohort, sized at 6
+// workers from the 6.5 GB its own container showed free, took the shared 10 GB cap to its limit, and memguard killed another session's
+// 1.4 GB process. ...THE NEWEST RECENT NOTICE THAT CARRIES THE FIGURE: a memguard kill notice carries none, and the first form read only
+// the newest notice - after the kills of 2026-10-26 13:49-13:51 it found no figure and sized the next landing's cohort at 4 workers.
 pub(super) fn shared_free_mb(mw: &Path, now: f64) -> Result<Option<i64>, String> {
     // an unreadable or undecodable file is `except OSError, ValueError: return None` (a decode error is a `ValueError`); an empty one
     // is the `IndexError` the Python let through
@@ -129,10 +129,10 @@ pub(super) fn shared_free_mb(mw: &Path, now: f64) -> Result<Option<i64>, String>
 }
 
 impl Land {
-    /// The memory free to this container, MB: the host's `MemAvailable`, and - where the container has a cgroup v2 limit - no more than
-    /// that limit less what the cgroup holds, its reclaimable file cache given back (405 T72: sized from the host's 9.5 GB alone, the
-    /// batch-3 landing's 12 workers took the containers' shared 10 GB cap to 9.0 GB); and no more than the containers' SHARED cap
-    /// leaves, when the watch has just said so.
+    // The memory free to this container, MB: the host's `MemAvailable`, and - where the container has a cgroup v2 limit - no more than
+    // that limit less what the cgroup holds, its reclaimable file cache given back (405 T72: sized from the host's 9.5 GB alone, the
+    // batch-3 landing's 12 workers took the containers' shared 10 GB cap to 9.0 GB); and no more than the containers' SHARED cap
+    // leaves, when the watch has just said so.
     pub(super) fn memory_free_mb(&self) -> Result<i64, String> {
         // `except OSError, StopIteration, ValueError`: no file, no line, no number (or bytes that are no text) is the fallback; a line
         // with no second field is the `IndexError` the Python let through
@@ -159,7 +159,7 @@ impl Land {
         })
     }
 
-    /// The cgroup's limit less what it holds, its inactive file cache given back, MB; None with no limit or one that cannot be read.
+    // The cgroup's limit less what it holds, its inactive file cache given back, MB; None with no limit or one that cannot be read.
     fn cgroup_free(&self) -> Result<Option<i64>, String> {
         // `except OSError, ValueError: pass`: an unreadable file, undecodable bytes or no number leave the figure as it was
         let read = |name: &str| {
@@ -196,8 +196,8 @@ impl Land {
         Ok(Some((cap - held + cache).div_euclid(1024 * 1024)))
     }
 
-    /// The cohort's workers beside a running gate - the processors the gate leaves and the memory it leaves, at least 2 - and the memory
-    /// (MB) they were sized from.
+    // The cohort's workers beside a running gate - the processors the gate leaves and the memory it leaves, at least 2 - and the memory
+    // (MB) they were sized from.
     pub(super) fn cohort_jobs(&self) -> Result<(i64, i64), String> {
         let avail = self.memory_free_mb()?;
         let cpus = self.cpus.unwrap_or(4) - 2 - GATE_WORKERS;

@@ -1,13 +1,13 @@
-//! THE FIX-UP RIDES A HOLD-OUT (a cut until 468 T176) OR A PREFIX HUNK BY HUNK (468 T119): lane-125's shape. Its fix-up r177 (48c4a2da2d) arrived fixing lint
-//! in six crates and coverage, and a first-pass hold then cut the batch; the cut's candidate could not take the fix-up whole (it also
-//! edited files only the held changes made), so the run dropped it, every later set ran without it, the same lint reds came back and
-//! the bisection blamed them on 468 T93 (1160ebd1a2) - 1 of 28 landed after 13 runs and 41.6 minutes, and r177 was left at
-//! refs/l7r/fixup-ended/lane-125 for a hand carry. Now each hunk of the fix-up that applies rides the hold-out and every prefix, a
-//! prefix red only in what the fix-up fixed is no change's red, and the batch's end carries the fix-up onto `staging` itself.
+// THE FIX-UP RIDES A HOLD-OUT (a cut until 468 T176) OR A PREFIX HUNK BY HUNK (468 T119): lane-125's shape. Its fix-up r177 (48c4a2da2d) arrived fixing lint
+// in six crates and coverage, and a first-pass hold then cut the batch; the cut's candidate could not take the fix-up whole (it also
+// edited files only the held changes made), so the run dropped it, every later set ran without it, the same lint reds came back and
+// the bisection blamed them on 468 T93 (1160ebd1a2) - 1 of 28 landed after 13 runs and 41.6 minutes, and r177 was left at
+// refs/l7r/fixup-ended/lane-125 for a hand carry. Now each hunk of the fix-up that applies rides the hold-out and every prefix, a
+// prefix red only in what the fix-up fixed is no change's red, and the batch's end carries the fix-up onto `staging` itself.
 
 use super::*;
 
-/// The fix-up of batch lane-1 committed on its ref: `files` written in a tree at the ref.
+// The fix-up of batch lane-1 committed on its ref: `files` written in a tree at the ref.
 fn fix_up(w: &World, files: &[(&str, &str)]) -> String {
     let name = "refs/l7r/batch/lane-1";
     let tree = w.dir.path().join("fix-lane-1");
@@ -23,7 +23,7 @@ fn fix_up(w: &World, files: &[(&str, &str)]) -> String {
     fix
 }
 
-/// Ten numbered lines, line `at` replaced by `with` where given.
+// Ten numbered lines, line `at` replaced by `with` where given.
 fn lines(edits: &[(usize, &str)]) -> String {
     (1..=10)
         .map(|i| {
@@ -79,8 +79,8 @@ fn lane_125_a_hold_out_carries_each_hunk_of_the_fix_up_that_applies_and_the_end_
     );
 }
 
-/// The landing and the gate red in `a.txt`'s coverage while the tree's `fixed.txt` does not read `fixed` - a file the batch's LAST
-/// change makes, so a prefix short of it cannot take the fix-up's edit of it - and red while the tree holds a path `bad` names.
+// The landing and the gate red in `a.txt`'s coverage while the tree's `fixed.txt` does not read `fixed` - a file the batch's LAST
+// change makes, so a prefix short of it cannot take the fix-up's edit of it - and red while the tree holds a path `bad` names.
 const MEND: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; exit 1; fi; done; fi; if [ -f a.txt ] && ! grep -qx fixed fixed.txt 2>/dev/null; then echo 'a.txt - lines no test reaches: 3'; exit 1; fi\n";
 
 #[test]
@@ -104,7 +104,7 @@ fn lane_125_a_prefix_red_only_in_what_the_fix_up_fixed_is_no_change_s_red() {
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
 }
 
-/// [`MEND`]'s world: the stand-in landing and gate, staged.
+// [`MEND`]'s world: the stand-in landing and gate, staged.
 fn mend_world(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();

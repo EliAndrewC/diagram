@@ -1,7 +1,7 @@
-//! What `scripts/gm_review.py` took from Python itself, read as Python reads it (feature 449 T91, `ask:449-T82-claims`): a row's
-//! `in` and `.get`, a value's truth and `str()`, `int()` on a row number, a slice by code points, `textwrap.wrap` with its hyphen
-//! rule, `shutil.get_terminal_size`'s columns, and the message a broken file's bytes raise. Each answers as the Python did, so the
-//! port's output and its refusals are the same bytes (FR-002).
+// What `scripts/gm_review.py` took from Python itself, read as Python reads it (feature 449 T91, `ask:449-T82-claims`): a row's
+// `in` and `.get`, a value's truth and `str()`, `int()` on a row number, a slice by code points, `textwrap.wrap` with its hyphen
+// rule, `shutil.get_terminal_size`'s columns, and the message a broken file's bytes raise. Each answers as the Python did, so the
+// port's output and its refusals are the same bytes (FR-002).
 
 use std::fmt;
 use std::io::IsTerminal;
@@ -13,7 +13,7 @@ use fancy_regex::Regex;
 use l7r_shared::py_text::{is_space, repr, strip};
 use serde_json::Value;
 
-/// How the Python left `main`: a `ValueError` it caught (`gm-review: refused - ...`), a `SystemExit` with its text, or an uncaught raise.
+// How the Python left `main`: a `ValueError` it caught (`gm-review: refused - ...`), a `SystemExit` with its text, or an uncaught raise.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Raised {
     Refused(String),
@@ -31,7 +31,7 @@ impl fmt::Display for Raised {
 
 pub type R<T> = Result<T, Raised>;
 
-/// `key in r`: a dict's key, a list's element, a string's substring; any other value raised `TypeError`.
+// `key in r`: a dict's key, a list's element, a string's substring; any other value raised `TypeError`.
 pub(super) fn has(r: &Value, key: &str) -> R<bool> {
     match r {
         Value::Object(m) => Ok(m.contains_key(key)),
@@ -44,7 +44,7 @@ pub(super) fn has(r: &Value, key: &str) -> R<bool> {
     }
 }
 
-/// `r.get(key)`: only a dict has one; any other row raised `AttributeError`.
+// `r.get(key)`: only a dict has one; any other row raised `AttributeError`.
 pub(super) fn get<'a>(r: &'a Value, key: &str) -> R<Option<&'a Value>> {
     match r {
         Value::Object(m) => Ok(m.get(key)),
@@ -55,18 +55,18 @@ pub(super) fn get<'a>(r: &'a Value, key: &str) -> R<Option<&'a Value>> {
     }
 }
 
-/// `str(r.get(key, ""))`.
+// `str(r.get(key, ""))`.
 pub(super) fn text(r: &Value, key: &str) -> R<String> {
     Ok(get(r, key)?.map_or_else(String::new, py_str))
 }
 
-/// `str(value)`.
+// `str(value)`.
 #[must_use]
 pub(super) fn py_str(v: &Value) -> String {
     l7r_shared::pyjson::py_str(v)
 }
 
-/// The type name Python's message gives.
+// The type name Python's message gives.
 pub(super) fn type_name(v: &Value) -> &'static str {
     match v {
         Value::Null => "NoneType",
@@ -79,7 +79,7 @@ pub(super) fn type_name(v: &Value) -> &'static str {
     }
 }
 
-/// A value's truth: `None`, `False`, zero and an empty string, list or dict are false; a missing key reads as false.
+// A value's truth: `None`, `False`, zero and an empty string, list or dict are false; a missing key reads as false.
 #[must_use]
 pub(super) fn truthy(v: Option<&Value>) -> bool {
     match v {
@@ -92,7 +92,7 @@ pub(super) fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-/// `int(s)` in base 10: Python's whitespace around it, a sign, single underscores between digits; its `ValueError` otherwise.
+// `int(s)` in base 10: Python's whitespace around it, a sign, single underscores between digits; its `ValueError` otherwise.
 pub(super) fn py_int(s: &str) -> R<i128> {
     let bad = || {
         Raised::Refused(format!(
@@ -118,7 +118,7 @@ pub(super) fn py_int(s: &str) -> R<i128> {
     Ok(if neg { -n } else { n })
 }
 
-/// `s[:n]` by code points, a negative `n` counting from the end.
+// `s[:n]` by code points, a negative `n` counting from the end.
 #[must_use]
 pub(super) fn head(s: &str, n: i128) -> String {
     let len = i128::try_from(s.chars().count()).unwrap_or(i128::MAX);
@@ -126,20 +126,20 @@ pub(super) fn head(s: &str, n: i128) -> String {
     s.chars().take(usize::try_from(take).unwrap_or(0)).collect()
 }
 
-/// `s.rstrip()`.
+// `s.rstrip()`.
 #[must_use]
 pub(super) fn rstrip(s: &str) -> &str {
     s.trim_end_matches(is_space)
 }
 
-/// The length Python's `len` gives a string: code points.
+// The length Python's `len` gives a string: code points.
 #[must_use]
 pub(super) fn len(s: &str) -> usize {
     s.chars().count()
 }
 
-/// A file read as `Path.read_text(encoding="utf-8")` reads it: its bytes decoded (bad bytes raise `UnicodeDecodeError`, a
-/// `ValueError` the command caught), `\r\n` and `\r` read as `\n`.
+// A file read as `Path.read_text(encoding="utf-8")` reads it: its bytes decoded (bad bytes raise `UnicodeDecodeError`, a
+// `ValueError` the command caught), `\r\n` and `\r` read as `\n`.
 pub(super) fn read_text(path: &Path) -> R<String> {
     let bytes = std::fs::read(path)
         .map_err(|e| Raised::Trace(format!("OSError: {e}: {}", path.display())))?;
@@ -148,7 +148,7 @@ pub(super) fn read_text(path: &Path) -> R<String> {
     Ok(crate::record::repo::universal(&t))
 }
 
-/// `UnicodeDecodeError`'s text for the first bad bytes of `bytes`.
+// `UnicodeDecodeError`'s text for the first bad bytes of `bytes`.
 #[must_use]
 pub(super) fn decode_error(bytes: &[u8], e: &std::str::Utf8Error) -> String {
     let at = e.valid_up_to();
@@ -168,13 +168,13 @@ pub(super) fn decode_error(bytes: &[u8], e: &std::str::Utf8Error) -> String {
     }
 }
 
-/// A write that raised: the command's uncaught `OSError`.
+// A write that raised: the command's uncaught `OSError`.
 pub(super) fn wrote(path: &Path, done: std::io::Result<()>) -> R<()> {
     done.map_err(|e| Raised::Trace(format!("OSError: {e}: {}", path.display())))
 }
 
-/// `shutil.get_terminal_size((fallback, 24)).columns`: `COLUMNS` when it is a positive number, else the width of the terminal stdout
-/// is, else `fallback`. `probe` is asked only when stdout is a terminal.
+// `shutil.get_terminal_size((fallback, 24)).columns`: `COLUMNS` when it is a positive number, else the width of the terminal stdout
+// is, else `fallback`. `probe` is asked only when stdout is a terminal.
 pub(super) fn columns_of(
     env: Option<&str>,
     tty: bool,
@@ -191,13 +191,13 @@ pub(super) fn columns_of(
         .unwrap_or(fallback)
 }
 
-/// The columns of this process's stdout: `stty size` asked of the terminal stdout is (`os.get_terminal_size(stdout)`).
+// The columns of this process's stdout: `stty size` asked of the terminal stdout is (`os.get_terminal_size(stdout)`).
 #[must_use]
 pub(super) fn stdout_columns() -> Option<usize> {
     stty_columns(std::fs::File::open("/proc/self/fd/1").ok()?)
 }
 
-/// `stty size`'s second number, its input the terminal asked of; None where it is no terminal.
+// `stty size`'s second number, its input the terminal asked of; None where it is no terminal.
 #[must_use]
 pub(super) fn stty_columns(input: std::fs::File) -> Option<usize> {
     let o = Command::new("stty")
@@ -209,12 +209,12 @@ pub(super) fn stty_columns(input: std::fs::File) -> Option<usize> {
     second_number(&String::from_utf8_lossy(&o.stdout))
 }
 
-/// The columns in what `stty size` printed (`<rows> <columns>`).
+// The columns in what `stty size` printed (`<rows> <columns>`).
 pub(super) fn second_number(said: &str) -> Option<usize> {
     said.split_whitespace().nth(1)?.parse().ok()
 }
 
-/// This process's own columns, `fallback` when stdout is no terminal and `COLUMNS` is unset.
+// This process's own columns, `fallback` when stdout is no terminal and `COLUMNS` is unset.
 #[must_use]
 pub(super) fn columns(fallback: usize) -> usize {
     columns_of(
@@ -225,8 +225,8 @@ pub(super) fn columns(fallback: usize) -> usize {
     )
 }
 
-/// `textwrap.TextWrapper.wordsep_re` (Python 3.14), `break_on_hyphens`: whitespace, an em-dash between words, or a word whose
-/// hyphen between letters ends a chunk. The text it splits holds no whitespace but spaces (`_munge_whitespace`).
+// `textwrap.TextWrapper.wordsep_re` (Python 3.14), `break_on_hyphens`: whitespace, an em-dash between words, or a word whose
+// hyphen between letters ends a chunk. The text it splits holds no whitespace but spaces (`_munge_whitespace`).
 static WORDSEP: LazyLock<Regex> = LazyLock::new(|| {
     let (ws, nws, wp, lt) = (
         r"[\t\n\x0b\x0c\r ]",
@@ -240,7 +240,7 @@ static WORDSEP: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|_| unreachable!("a fixed pattern"))
 });
 
-/// `text.expandtabs(8)`, then every one of `textwrap`'s six whitespace characters a space.
+// `text.expandtabs(8)`, then every one of `textwrap`'s six whitespace characters a space.
 fn munge(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut col = 0usize;
@@ -268,8 +268,8 @@ fn munge(text: &str) -> String {
     out
 }
 
-/// `textwrap.wrap(text, width, initial_indent=, subsequent_indent=)` with every other option at its default. Its `ValueError` on a width
-/// under one is not kept: every width here is one or more (`columns_of` answers a positive number, the listing at least 80).
+// `textwrap.wrap(text, width, initial_indent=, subsequent_indent=)` with every other option at its default. Its `ValueError` on a width
+// under one is not kept: every width here is one or more (`columns_of` answers a positive number, the listing at least 80).
 pub(super) fn wrap(text: &str, width: i128, initial: &str, subsequent: &str) -> Vec<String> {
     let text = munge(text);
     let mut chunks: Vec<String> = Vec::new();
@@ -289,7 +289,7 @@ fn wide(n: usize) -> i128 {
     i128::try_from(n).unwrap_or(i128::MAX)
 }
 
-/// `_wrap_chunks`, with `max_lines` unset.
+// `_wrap_chunks`, with `max_lines` unset.
 fn wrap_chunks(
     mut chunks: Vec<String>,
     width: i128,
@@ -330,8 +330,8 @@ fn wrap_chunks(
     lines
 }
 
-/// `_handle_long_word`: a chunk longer than a line broken where it fits, after a hyphen where one falls inside. Its last branch (an
-/// empty line taking the whole chunk) needs no space left with nothing on the line, which `room < 1` turning into one space rules out.
+// `_handle_long_word`: a chunk longer than a line broken where it fits, after a hyphen where one falls inside. Its last branch (an
+// empty line taking the whole chunk) needs no space left with nothing on the line, which `room < 1` turning into one space rules out.
 fn long_word(chunks: &mut Vec<String>, cur: &mut Vec<String>, cur_len: i128, room: i128) {
     let space_left = if room < 1 { 1 } else { room - cur_len };
     if space_left > 0 {

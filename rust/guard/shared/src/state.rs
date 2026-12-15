@@ -1,17 +1,17 @@
-//! What a guard keeps between calls: a file a session under its state directory (`<DIR>/<session id>.<ext>`, the id made
-//! file-safe as the shells' `${SID//[^A-Za-z0-9_-]/_}` made it), and a field of the hook input read as text.
+// What a guard keeps between calls: a file a session under its state directory (`<DIR>/<session id>.<ext>`, the id made
+// file-safe as the shells' `${SID//[^A-Za-z0-9_-]/_}` made it), and a field of the hook input read as text.
 
 use std::path::PathBuf;
 
 use serde_json::Value;
 
-/// `input[k]` as text, or "".
+// `input[k]` as text, or "".
 #[must_use]
 pub fn field<'a>(input: &'a Value, k: &str) -> &'a str {
     input.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
-/// This session's file `<dir>/<id>.<ext>` - `dir` the guard's `*_STATE_DIR` where set, else `default` - its directory made.
+// This session's file `<dir>/<id>.<ext>` - `dir` the guard's `*_STATE_DIR` where set, else `default` - its directory made.
 #[must_use]
 pub fn session_file(input: &Value, dir: Option<String>, default: &str, ext: &str) -> PathBuf {
     let sid = Some(field(input, "session_id"))

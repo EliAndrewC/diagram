@@ -1,46 +1,46 @@
-//! The plots drawn apart (feature 444 T16): the wet low row, the flooded and the early-gold basins, and the plots left to rest.
-//! Each is rolled positionally - the map's seed and the plot's own row and place - so a change elsewhere re-rolls only what moved.
-//!
-//! Research:
-//!     wet plots - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: each plot of its lowest row, the ones whose foot lies on the drain, a 45% chance of the tint
-//!     flooded and gold - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: about one rice plot in sixteen drawn still flooded and one in twenty gold
-//!     resting plots - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: an unsettled settlement rests two to four whole plots, no two sharing a bund
+// The plots drawn apart (feature 444 T16): the wet low row, the flooded and the early-gold basins, and the plots left to rest.
+// Each is rolled positionally - the map's seed and the plot's own row and place - so a change elsewhere re-rolls only what moved.
+//
+// Research:
+//     wet plots - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: each plot of its lowest row, the ones whose foot lies on the drain, a 45% chance of the tint
+//     flooded and gold - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: about one rice plot in sixteen drawn still flooded and one in twenty gold
+//     resting plots - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: an unsettled settlement rests two to four whole plots, no two sharing a bund
 
 use super::geom::corner_deg;
 use super::lattice::Basin;
 use super::rules::ARROW_POINT_DEG;
 use crate::pyrand::knob_rng;
 
-/// The share of the lowest row tinted wet, in hundredths.
-///
-/// Research:
-///     wet plots - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: a 45% chance of the tint
+// The share of the lowest row tinted wet, in hundredths.
+//
+// Research:
+//     wet plots - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: a 45% chance of the tint
 pub const WET_PCT: u32 = 45;
-/// One rice plot in this many drawn still flooded.
-///
-/// Research:
-///     flooded - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: about one rice plot in sixteen drawn still flooded
+// One rice plot in this many drawn still flooded.
+//
+// Research:
+//     flooded - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: about one rice plot in sixteen drawn still flooded
 pub const FLOODED_IN: u32 = 16;
-/// One rice plot in this many drawn gold, ripening early.
-///
-/// Research:
-///     gold - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: one in twenty gold, ripening early
+// One rice plot in this many drawn gold, ripening early.
+//
+// Research:
+//     gold - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: one in twenty gold, ripening early
 pub const GOLD_IN: u32 = 20;
-/// How many plots an unsettled settlement rests in a field.
-///
-/// Research:
-///     resting plots - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: two to four whole plots in each field, a GUESS
+// How many plots an unsettled settlement rests in a field.
+//
+// Research:
+//     resting plots - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: two to four whole plots in each field, a GUESS
 pub const REST_PLOTS: (u32, u32) = (2, 4);
-/// Of this many maps, one draws the seasonal plots (the flooded and the gold) at all.
-///
-/// Research:
-///     on some maps - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: on some maps about one rice plot in sixteen is drawn still flooded and one in twenty gold - the maps that do rolled at even odds, a GUESS of "some"
+// Of this many maps, one draws the seasonal plots (the flooded and the gold) at all.
+//
+// Research:
+//     on some maps - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: on some maps about one rice plot in sixteen is drawn still flooded and one in twenty gold - the maps that do rolled at even odds, a GUESS of "some"
 pub const SEASONAL_IN: u32 = 2;
 
-/// What a basin is drawn as.
-///
-/// Research:
-///     a basin's state - NONE: the record's type, holding what `states` decides
+// What a basin is drawn as.
+//
+// Research:
+//     a basin's state - NONE: the record's type, holding what `states` decides
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum State {
     Green,
@@ -50,29 +50,29 @@ pub enum State {
     Rest,
 }
 
-/// A draw in [0, n) for one plot, keyed by the map's seed, the field's tag, the draw's name and the plot's place.
-///
-/// Research:
-///     the draw - NONE: a seeded draw, positional; what it decides is `states`'s
+// A draw in [0, n) for one plot, keyed by the map's seed, the field's tag, the draw's name and the plot's place.
+//
+// Research:
+//     the draw - NONE: a seeded draw, positional; what it decides is `states`'s
 fn plot_draw(seed: i64, tag: &str, what: &str, (row, col): (usize, usize), n: u32) -> u32 {
     knob_rng(seed, &format!("{tag}:{what}:{row}:{col}")).randbelow(n)
 }
 
-/// Whether this map draws the seasonal plots at all (one map in `SEASONAL_IN`), rolled for the field `tag`.
-///
-/// Research:
-///     on some maps - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: the flooded and the gold drawn on some maps (`SEASONAL_IN`), not every map - the maps that do rolled at even odds, a GUESS of "some"
+// Whether this map draws the seasonal plots at all (one map in `SEASONAL_IN`), rolled for the field `tag`.
+//
+// Research:
+//     on some maps - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: the flooded and the gold drawn on some maps (`SEASONAL_IN`), not every map - the maps that do rolled at even odds, a GUESS of "some"
 fn seasonal_map(seed: i64, tag: &str) -> bool {
     knob_rng(seed, &format!("{tag}:seasonal")).randbelow(SEASONAL_IN) == 0
 }
 
-/// A polder's plots drawn apart, each `(row, col, low)`: a low plot wet (0007: a polder tints every low plot), a plot in
-/// `resting` rested, and of the rest, on a map that draws them, one in `FLOODED_IN` flooded and one in `GOLD_IN` gold, rolled
-/// positionally as the comb's are; each draw counted in `work`.
-///
-/// Research:
-///     the polder's plots drawn apart - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: on some maps about one rice plot in sixteen drawn still flooded and one in twenty gold, no exception for a polder - the comb's rolls (`SEASONAL_IN`, `FLOODED_IN`, `GOLD_IN`) over the polder's plots that are neither low nor resting
-///     every low plot tinted - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: a polder or terraced field tints every low plot - wet before resting, though `polder::rest` never names a low plot
+// A polder's plots drawn apart, each `(row, col, low)`: a low plot wet (0007: a polder tints every low plot), a plot in
+// `resting` rested, and of the rest, on a map that draws them, one in `FLOODED_IN` flooded and one in `GOLD_IN` gold, rolled
+// positionally as the comb's are; each draw counted in `work`.
+//
+// Research:
+//     the polder's plots drawn apart - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: on some maps about one rice plot in sixteen drawn still flooded and one in twenty gold, no exception for a polder - the comb's rolls (`SEASONAL_IN`, `FLOODED_IN`, `GOLD_IN`) over the polder's plots that are neither low nor resting
+//     every low plot tinted - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: a polder or terraced field tints every low plot - wet before resting, though `polder::rest` never names a low plot
 #[must_use]
 pub fn polder_states(
     plots: &[(usize, usize, bool)],
@@ -109,11 +109,11 @@ pub fn polder_states(
         .collect()
 }
 
-/// Whether two basins share a bund: neighbors in a row, or in neighboring rows the upper's foot and the lower's top overlapping
-/// along the row's line (each ring top-left, top-right, foot-right, foot-left).
-///
-/// Research:
-///     a shared bund - NONE: geometry; the rule it serves is `states`'
+// Whether two basins share a bund: neighbors in a row, or in neighboring rows the upper's foot and the lower's top overlapping
+// along the row's line (each ring top-left, top-right, foot-right, foot-left).
+//
+// Research:
+//     a shared bund - NONE: geometry; the rule it serves is `states`'
 fn shares_bund(a: &Basin, b: &Basin) -> bool {
     if a.row == b.row {
         return a.col.abs_diff(b.col) == 1;
@@ -132,19 +132,19 @@ fn shares_bund(a: &Basin, b: &Basin) -> bool {
     u0.max(l0) + 1e-6 < u1.min(l1)
 }
 
-/// Each basin's state. The lowest row is wet at `WET_PCT` unless it tapers to a point; of the rest, one in `FLOODED_IN` floods and
-/// one in `GOLD_IN` is gold; on an `unsettled` field 2 to 4 plots rest, chosen down the slope (a plot's weight its row, so the far
-/// end of the water's run is likeliest), never two sharing a bund (adjacent in a row or across one).
-///
-/// Research:
-///     a pointed plot stays green - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: leaves green any plot of that row that tapers to a point
-///     resting down the slope - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: a plot's chance of resting grows the farther down the field's slope it lies, a GUESS
-///     no two share a bund - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: no two share a bund, a drawing convention
-///     a resting plot from the green - GUESS: research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html silent on whether a wet plot rests; a plot already drawn wet, flooded or gold is not taken, so each plot wears one state
-///     one state a plot - CONVENTION: each plot drawn as one - wet first, then flooded, then gold, so the wet tint on the drain's row is never covered by a seasonal one
-///     a field short of its rest - GUESS: research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html silent on a field too small or crowded for its two to four whole plots; tried a bounded number of times, a small or crowded field may rest fewer
-///     the comb's wet row - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: a comb field gives each plot of its lowest row a 45% chance of the tint; a polder tints every low plot, at its own stage (`polder_states`)
-///     on some maps - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: the flooded and the gold drawn on some maps (`SEASONAL_IN`), not every map
+// Each basin's state. The lowest row is wet at `WET_PCT` unless it tapers to a point; of the rest, one in `FLOODED_IN` floods and
+// one in `GOLD_IN` is gold; on an `unsettled` field 2 to 4 plots rest, chosen down the slope (a plot's weight its row, so the far
+// end of the water's run is likeliest), never two sharing a bund (adjacent in a row or across one).
+//
+// Research:
+//     a pointed plot stays green - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: leaves green any plot of that row that tapers to a point
+//     resting down the slope - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: a plot's chance of resting grows the farther down the field's slope it lies, a GUESS
+//     no two share a bund - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: no two share a bund, a drawing convention
+//     a resting plot from the green - GUESS: research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html silent on whether a wet plot rests; a plot already drawn wet, flooded or gold is not taken, so each plot wears one state
+//     one state a plot - CONVENTION: each plot drawn as one - wet first, then flooded, then gold, so the wet tint on the drain's row is never covered by a seasonal one
+//     a field short of its rest - GUESS: research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html silent on a field too small or crowded for its two to four whole plots; tried a bounded number of times, a small or crowded field may rest fewer
+//     the comb's wet row - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: a comb field gives each plot of its lowest row a 45% chance of the tint; a polder tints every low plot, at its own stage (`polder_states`)
+//     on some maps - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: the flooded and the gold drawn on some maps (`SEASONAL_IN`), not every map
 #[must_use]
 pub fn states(
     basins: &[Basin],
@@ -231,7 +231,7 @@ mod tests {
     use crate::field::fan::fan;
     use crate::field::lattice::{basins, Basin, ROW_FT};
 
-    /// Each row's first and last basin, as the lattice records them while it lays the comb.
+    // Each row's first and last basin, as the lattice records them while it lays the comb.
     fn ends_of(b: &[Basin]) -> Vec<(usize, usize)> {
         let mut out: Vec<(usize, usize)> = Vec::new();
         for (i, x) in b.iter().enumerate() {
@@ -264,8 +264,8 @@ mod tests {
         assert!(low_wet && rested && flooded && gold && plain, "{maps:?}");
     }
 
-    /// The fan's basins and their ends, read once a test: `ends_of` is pure, so the 30 calls of `states` below read the one value where
-    /// each computed its own (feature 449 T167, FR-008's tenth of a second: the test took 100 ms).
+    // The fan's basins and their ends, read once a test: `ends_of` is pure, so the 30 calls of `states` below read the one value where
+    // each computed its own (feature 449 T167, FR-008's tenth of a second: the test took 100 ms).
     fn drawn() -> (Vec<Basin>, Vec<(usize, usize)>) {
         let f = fan(26.0 * 43_560.0, 1.0, 90.0, (3200.0, 3200.0), 4);
         let b = basins(&f, 4, ROW_FT);
@@ -296,7 +296,7 @@ mod tests {
         assert_eq!(s, again, "positional");
     }
 
-    /// Split from the test above (feature 449 T167): an unsettled field's resting plots, none two sharing a bund.
+    // Split from the test above (feature 449 T167): an unsettled field's resting plots, none two sharing a bund.
     #[test]
     fn an_unsettled_field_rests_plots_apart() {
         let (b, ends) = drawn();

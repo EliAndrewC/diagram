@@ -1,4 +1,4 @@
-//! The bundle: the lines a delta changed, marked; a context reference a Rust item; the failures it reports.
+// The bundle: the lines a delta changed, marked; a context reference a Rust item; the failures it reports.
 
 use std::collections::HashSet;
 
@@ -102,13 +102,13 @@ fn a_context_reference_is_a_rust_item_and_a_gone_unit_fails() {
     git(&root, &["status"]);
 }
 
-/// A unit for the cited-pages test: its claim's account names a page its backing does not, and its guess names one in its account.
-const DIKE: &str = "/// Research:
-///     ring - research/questions/0001-gap.html: off the dike; research/questions/0002-other.drawing.html: the face pushed out
-///     widest - GUESS: research/questions/0002-other.drawing.html: the breadth, held at its widest
+// A unit for the cited-pages test: its claim's account names a page its backing does not, and its guess names one in its account.
+const DIKE: &str = "// Research:
+//     ring - research/questions/0001-gap.html: off the dike; research/questions/0002-other.drawing.html: the face pushed out
+//     widest - GUESS: research/questions/0002-other.drawing.html: the breadth, held at its widest
 pub fn ring() {}
 
-/// Research: gone - GUESS: research/questions/0003-gone.drawing.html: a page the record never had
+// Research: gone - GUESS: research/questions/0003-gone.drawing.html: a page the record never had
 pub fn gone() {}
 ";
 
@@ -188,8 +188,8 @@ fn a_cannot_tell_verdict_s_backticked_names_are_chased() {
     assert_eq!(got.code, 0, "{}", got.stderr);
 }
 
-/// A split procedure document's changed lines are the whole document's, the one file its units show (484 T44): a part's line moved
-/// past the head's opening and the parts before it, the head's parts list and a part's header dropped.
+// A split procedure document's changed lines are the whole document's, the one file its units show (484 T44): a part's line moved
+// past the head's opening and the parts before it, the head's parts list and a part's header dropped.
 #[test]
 fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
     const DOC: &str = "docs/guidance/maps/buildings.md";

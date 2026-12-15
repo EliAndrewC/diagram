@@ -1,7 +1,7 @@
-//! 477 T554: A TREE ITS BUILDER STILL WORKS IN IS NOT FREED BY HAND, AND ONE FREED SO IS HELD AGAIN BY ITS TASKS PAST THE GATES. At
-//! 05:31Z on 2026-12-15 `make builder-tree-release` freed 486 T17's b4 while its runner resume worked there; its CLEAR hand-in was
-//! refused (no pool tree held) and re-holding was refused by the memory and builder-count gates. Red on the old code: 3 of 3
-//! (2026-12-15) - the release passed a process in the tree and a running brief naming it, and the re-hold was refused.
+// 477 T554: A TREE ITS BUILDER STILL WORKS IN IS NOT FREED BY HAND, AND ONE FREED SO IS HELD AGAIN BY ITS TASKS PAST THE GATES. At
+// 05:31Z on 2026-12-15 `make builder-tree-release` freed 486 T17's b4 while its runner resume worked there; its CLEAR hand-in was
+// refused (no pool tree held) and re-holding was refused by the memory and builder-count gates. Red on the old code: 3 of 3
+// (2026-12-15) - the release passed a process in the tree and a running brief naming it, and the re-hold was refused.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
-/// Process `pid` named `name` under `proc`, standing in `cwd`, its parent `parent`.
+// Process `pid` named `name` under `proc`, standing in `cwd`, its parent `parent`.
 fn process(proc: &Path, pid: u32, name: &str, cwd: &Path, parent: u32) {
     let dir = proc.join(pid.to_string());
     std::fs::create_dir_all(&dir).unwrap();
@@ -238,8 +238,8 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
     );
 }
 
-/// A brief names a tree by its path alone: `b1` followed by an end, a space or a slash is named, `b10`, `b1-x` or `b1_x` is a longer
-/// tree's name, not it.
+// A brief names a tree by its path alone: `b1` followed by an end, a space or a slash is named, `b10`, `b1-x` or `b1_x` is a longer
+// tree's name, not it.
 #[test]
 fn a_brief_names_a_tree_by_its_whole_path() {
     use crate::builder_tree::occupied::named;

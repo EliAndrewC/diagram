@@ -1,5 +1,5 @@
-//! The decider on the suite's shapes (`tests/hooks/test-idle-tests-hooks.sh`, replayed through the shim, is the verdict): the timer
-//! runs in-process on a tick of a millisecond, its clock a counter file.
+// The decider on the suite's shapes (`tests/hooks/test-idle-tests-hooks.sh`, replayed through the shim, is the verdict): the timer
+// runs in-process on a tick of a millisecond, its clock a counter file.
 
 use std::path::{Path, PathBuf};
 
@@ -21,7 +21,7 @@ fn script(p: &Path, body: &str) {
     crate::guards::write_executable(p, &format!("#!/bin/sh\n{body}\n"));
 }
 
-/// A clone in a mirror's `.clones/`, and a fixture's configuration: no waiting, a fixed clock.
+// A clone in a mirror's `.clones/`, and a fixture's configuration: no waiting, a fixed clock.
 fn world(tag: &str) -> (crate::shared::tempdir::Held<PathBuf>, Config) {
     let root = dir(tag);
     let clone = root.join("main/.clones/sess");
@@ -59,7 +59,7 @@ fn armed(clone: &Path) {
     std::fs::write(clone.join(".git/idle-tests.json"), state.to_string()).unwrap();
 }
 
-/// The idle runs' records: the run records' store under the clone's git common directory (484 T12), never the tree.
+// The idle runs' records: the run records' store under the clone's git common directory (484 T12), never the tree.
 fn log(clone: &Path) -> PathBuf {
     clone.join(".git/l7r-records/idle-log")
 }
@@ -468,9 +468,9 @@ fn the_command_line_and_the_entry() {
     assert_eq!(state_of(&d.join("x"), "k"), "");
 }
 
-/// THE STATE FILE IS NEVER SEEN HALF-WRITTEN (451 T104): the arming rewrites it, to add the timer's pid, while the timer it just
-/// started reads it, and a timer that reads it empty takes the arming for gone and exits with no record. A reader spinning beside
-/// 2,000 rewrites (a GUESS: the count that made the truncating write red in every run measured) reads the whole document each time.
+// THE STATE FILE IS NEVER SEEN HALF-WRITTEN (451 T104): the arming rewrites it, to add the timer's pid, while the timer it just
+// started reads it, and a timer that reads it empty takes the arming for gone and exits with no record. A reader spinning beside
+// 2,000 rewrites (a GUESS: the count that made the truncating write red in every run measured) reads the whole document each time.
 #[test]
 fn a_state_file_being_rewritten_is_read_whole() {
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -501,9 +501,9 @@ fn a_state_file_being_rewritten_is_read_whole() {
     assert!(!Path::new("/no/such/dir").exists());
 }
 
-/// 451 T441, RED FIRST: a session standing in a linked worktree of its clone (a pool tree, its `.git` a file) could write no arming;
-/// it is located at its CLONE, the common git dir's tree, so the arming, the timer's run and a prompt's disarming are the clone's
-/// from either tree, under the clone's session name.
+// 451 T441, RED FIRST: a session standing in a linked worktree of its clone (a pool tree, its `.git` a file) could write no arming;
+// it is located at its CLONE, the common git dir's tree, so the arming, the timer's run and a prompt's disarming are the clone's
+// from either tree, under the clone's session name.
 #[test]
 fn a_linked_worktree_is_located_at_its_clone() {
     let (sess, mut c) = world("linked");
@@ -523,8 +523,8 @@ fn a_linked_worktree_is_located_at_its_clone() {
     assert_eq!(locate(other.to_str().unwrap()), None);
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..`.
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+// `common/worktrees/<id>`, whose `commondir` is `../..`.
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -533,11 +533,11 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-/// 463 T019, RED FIRST (FR-008): in the develop branch layout `/diagram/.git` is the common directory and every tree is
-/// `/diagram/.worktrees/<role>`, the coordinator's a worktree whose `.git` is a file. A session in the coordinator's tree or a
-/// builder's is located at the COORDINATOR'S tree (the registry's word, `layout.rs`), its arming kept in the common directory; the
-/// main checkout itself locates nothing, as the mirror does today; and before the registry names the coordinator nothing under
-/// `.worktrees/` is located, today's answer.
+// 463 T019, RED FIRST (FR-008): in the develop branch layout `/diagram/.git` is the common directory and every tree is
+// `/diagram/.worktrees/<role>`, the coordinator's a worktree whose `.git` is a file. A session in the coordinator's tree or a
+// builder's is located at the COORDINATOR'S tree (the registry's word, `layout.rs`), its arming kept in the common directory; the
+// main checkout itself locates nothing, as the mirror does today; and before the registry names the coordinator nothing under
+// `.worktrees/` is located, today's answer.
 #[test]
 fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree() {
     let (sess, mut c) = world("layout");
@@ -586,8 +586,8 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
     assert!(!sf.exists() && common.join("idle-tests.run.log").is_file());
 }
 
-/// 468 T190: a state file's pid of 1, 0, nothing, junk or 4294967295 (procps read it as -1) never becomes a kill target - the
-/// targets read through the signal guard's `arg`, nothing sent (the old abort handed `kill -- -1` the program for a 1).
+// 468 T190: a state file's pid of 1, 0, nothing, junk or 4294967295 (procps read it as -1) never becomes a kill target - the
+// targets read through the signal guard's `arg`, nothing sent (the old abort handed `kill -- -1` the program for a 1).
 #[test]
 fn an_abort_never_targets_init_or_every_process() {
     use crate::shared::signal::arg;

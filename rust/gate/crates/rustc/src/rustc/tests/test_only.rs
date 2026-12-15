@@ -1,10 +1,10 @@
-//! THE FILES ONLY A CRATE'S OWN TESTS COMPILE (feature 464 T65): a dependency's `#[cfg(test)]` module files, and the modules they
-//! declare, move no key of a crate built on it - lane-20's fix-up edited two of `rust/guard/shared`'s test files and its second gate
-//! attempt built every dependent's instrumented and counting test binaries again (2026-11-29).
+// THE FILES ONLY A CRATE'S OWN TESTS COMPILE (feature 464 T65): a dependency's `#[cfg(test)]` module files, and the modules they
+// declare, move no key of a crate built on it - lane-20's fix-up edited two of `rust/guard/shared`'s test files and its second gate
+// attempt built every dependent's instrumented and counting test binaries again (2026-11-29).
 
 use super::*;
 
-/// The nested crates, mid holding a test module with a module of its own, a `#[path]` test module and a plain module.
+// The nested crates, mid holding a test module with a module of its own, a `#[path]` test module and a plain module.
 fn with_tests() -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let (root, g, mid, low) = nested_crates();
     let src = root.join("rust/g/crates/mid/src");
@@ -23,7 +23,7 @@ fn with_tests() -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 const MID: &str = "rust/g/crates/mid/src";
 
-/// Each file of the fixture's ids at its first version.
+// Each file of the fixture's ids at its first version.
 fn base() -> BTreeMap<String, String> {
     [
         "lib.rs",
@@ -41,7 +41,7 @@ fn base() -> BTreeMap<String, String> {
     .collect()
 }
 
-/// The key of `cmd` over `manifest` once `file` (from mid's `src/`) is given `text`, its id moved.
+// The key of `cmd` over `manifest` once `file` (from mid's `src/`) is given `text`, its id moved.
 fn key_after(
     (root, all): (&Path, &[PathBuf]),
     (manifest, cmd, reads): (&Path, &str, Reads),
@@ -147,8 +147,8 @@ fn a_declared_read_of_a_dependency_s_test_file_still_moves_the_key() {
     );
 }
 
-/// The closure's rules (feature 464 T65): a test module's own modules are test files, a file another declares plainly is not, a
-/// `#[path]` file's modules are not followed, and a file the tree does not hold is none.
+// The closure's rules (feature 464 T65): a test module's own modules are test files, a file another declares plainly is not, a
+// `#[path]` file's modules are not followed, and a file the tree does not hold is none.
 #[test]
 fn a_test_file_s_modules_are_test_files_but_a_plainly_declared_one_is_not() {
     let m = |pairs: &[(&str, &[&str])]| -> BTreeMap<String, Vec<String>> {

@@ -1,17 +1,17 @@
-//! `record record-owed --ruled-since <epoch>` (477 T534): the units a page-session queue's own round-arbiter ACCEPT closed, answered
-//! at its end - a round's ruling closing its `<check>|q:<NNNN>` unit, an ask's closing each round trigger it names in full - and only
-//! a unit a dispatch of that check and question named in the queue before the ruling, its text unedited since.
+// `record record-owed --ruled-since <epoch>` (477 T534): the units a page-session queue's own round-arbiter ACCEPT closed, answered
+// at its end - a round's ruling closing its `<check>|q:<NNNN>` unit, an ask's closing each round trigger it names in full - and only
+// a unit a dispatch of that check and question named in the queue before the ruling, its text unedited since.
 
 use super::super::answers::{read_answer, store};
 use super::run;
 use crate::record::testkit::{commit, edit_everything, put, record};
 
 const FEATURE: &str = "487-money";
-/// A ruling's time past every fixture commit: the last commit at or before it is HEAD.
+// A ruling's time past every fixture commit: the last commit at or before it is HEAD.
 const FUTURE: &str = "2099-01-01T00:00:00Z";
 
-/// The fixture's ruling rows - `specs/<feature>/arbiter.jsonl` - and the common directory's noted ones (`arbiter-ruled.jsonl`), each
-/// `(trigger, kind, ruling, asked, t)`, ruled at [`FUTURE`].
+// The fixture's ruling rows - `specs/<feature>/arbiter.jsonl` - and the common directory's noted ones (`arbiter-ruled.jsonl`), each
+// `(trigger, kind, ruling, asked, t)`, ruled at [`FUTURE`].
 fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     let (mut own, mut noted) = (String::new(), String::new());
     for (trigger, kind, ruling, asked, t) in rows {
@@ -28,7 +28,7 @@ fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     put(root, ".git/arbiter-ruled.jsonl", &noted);
 }
 
-/// The dispatch log's rounds, each `(check, question, its owed slugs, t)`.
+// The dispatch log's rounds, each `(check, question, its owed slugs, t)`.
 fn dispatched(root: &std::path::Path, rows: &[(&str, &str, &[&str], f64)]) {
     let mut d = serde_json::Map::new();
     for (i, (check, q, owed, t)) in rows.iter().enumerate() {
@@ -48,7 +48,7 @@ fn dispatched(root: &std::path::Path, rows: &[(&str, &str, &[&str], f64)]) {
     );
 }
 
-/// Every owed unit's slug, as the listing gives them.
+// Every owed unit's slug, as the listing gives them.
 fn owed(root: &std::path::Path) -> Vec<String> {
     run(root, &["--unanswered", "--slugs"])
         .stdout
@@ -190,8 +190,8 @@ fn no_ruling_of_the_queue_answers_nothing() {
     assert_eq!(run(&root, &["--ruled-since", "soon"]).code, 2);
 }
 
-/// A HEAD sharing no commit with `origin/main` has no merge base: each unit stood at the rev is fingerprinted against an empty record,
-/// so every one the rev holds is there.
+// A HEAD sharing no commit with `origin/main` has no merge base: each unit stood at the rev is fingerprinted against an empty record,
+// so every one the rev holds is there.
 #[test]
 fn a_rev_with_no_merge_base_fingerprints_its_units_against_an_empty_record() {
     let root = record("owed-ruled-no-base");

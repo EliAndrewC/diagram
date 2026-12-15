@@ -1,13 +1,13 @@
-//! Python's `difflib.unified_diff`, exactly (feature 449 T045 decision (c)): `SequenceMatcher` with its default `autojunk`, which is not a minimal diff, so which lines carry a `+` is its own.
-//! `difflib_cases.json`, generated from `CPython`'s `difflib`, pins it byte for byte.
+// Python's `difflib.unified_diff`, exactly (feature 449 T045 decision (c)): `SequenceMatcher` with its default `autojunk`, which is not a minimal diff, so which lines carry a `+` is its own.
+// `difflib_cases.json`, generated from `CPython`'s `difflib`, pins it byte for byte.
 
 use std::collections::HashMap;
 use std::fmt::Write;
 
-/// (the tag, `i1`, `i2`, `j1`, `j2`).
+// (the tag, `i1`, `i2`, `j1`, `j2`).
 type Op = (&'static str, usize, usize, usize, usize);
 
-/// Each line's positions in `b`; with 200 lines or more, a line on more than 1% of them plus one is popular and left out (`autojunk`).
+// Each line's positions in `b`; with 200 lines or more, a line on more than 1% of them plus one is popular and left out (`autojunk`).
 fn index_of<'a>(b: &[&'a str]) -> HashMap<&'a str, Vec<usize>> {
     let mut b2j: HashMap<&str, Vec<usize>> = HashMap::new();
     for (i, line) in b.iter().enumerate() {
@@ -20,7 +20,7 @@ fn index_of<'a>(b: &[&'a str]) -> HashMap<&'a str, Vec<usize>> {
     b2j
 }
 
-/// The longest matching block of `a[alo..ahi]` and `b[blo..bhi]`, earliest in `a`, then earliest in `b`.
+// The longest matching block of `a[alo..ahi]` and `b[blo..bhi]`, earliest in `a`, then earliest in `b`.
 fn longest(
     a: &[&str],
     b: &[&str],
@@ -169,7 +169,7 @@ fn push_lines(out: &mut String, mark: char, lines: &[&str]) {
     }
 }
 
-/// `difflib.unified_diff(a, b, fromfile, tofile, n=3)`, joined; `a` and `b` are lines with their endings.
+// `difflib.unified_diff(a, b, fromfile, tofile, n=3)`, joined; `a` and `b` are lines with their endings.
 #[must_use]
 pub fn unified(a: &[&str], b: &[&str], from: &str, to: &str) -> String {
     let groups = grouped(a, b, 3);

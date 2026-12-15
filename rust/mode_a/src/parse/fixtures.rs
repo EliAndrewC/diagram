@@ -1,11 +1,11 @@
-//! Sheets of forms the pool's six sheets do not draw (feature 449 T170) - a rotated or wrapped caption, a rectilinear path, a translated
-//! glyph, a non-ASCII text before the ink (the offsets), and every refusal - which the page writer's held cases read (`page/held.rs`);
-//! the parse's lockstep that ran them through the Python too went with it (T212).
-//!
-//! Research:
-//!     the lockstep's fixture sheets - NONE: test sheets, deciding nothing about a building
+// Sheets of forms the pool's six sheets do not draw (feature 449 T170) - a rotated or wrapped caption, a rectilinear path, a translated
+// glyph, a non-ASCII text before the ink (the offsets), and every refusal - which the page writer's held cases read (`page/held.rs`);
+// the parse's lockstep that ran them through the Python too went with it (T212).
+//
+// Research:
+//     the lockstep's fixture sheets - NONE: test sheets, deciding nothing about a building
 
-/// A sheet with every reader's form on it, wrapped in `<svg>` with a precinct.
+// A sheet with every reader's form on it, wrapped in `<svg>` with a precinct.
 const FULL: &str = r##"<?xml version="1.0"?>
 <!-- the author's note -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
@@ -75,7 +75,7 @@ const FULL: &str = r##"<?xml version="1.0"?>
 </svg>
 "##;
 
-/// The fixtures: a name and a sheet each.
+// The fixtures: a name and a sheet each.
 pub const SHEETS: [(&str, &str); 25] = [
     ("full", FULL),
     (
@@ -112,7 +112,7 @@ pub const SHEETS: [(&str, &str); 25] = [
     ("a precinct drawn backwards", "<svg><rect id=\"precinct\" x=\"20\" y=\"20\" width=\"-5\" height=\"9\" fill=\"url(#court-earth)\"/><rect x=\"0\" y=\"0\" width=\"30\" height=\"30\" fill=\"#DDB87A\"/></svg>"),
 ];
 
-/// The grid measures' sheet (feature 449 T174): a precinct on fractional pixels, two buildings, an open feature, a tree glyph, a divider.
+// The grid measures' sheet (feature 449 T174): a precinct on fractional pixels, two buildings, an open feature, a tree glyph, a divider.
 const GRIDS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg">
 <rect id="precinct" x="10.5" y="7.25" width="301.3" height="200.9" fill="url(#court-earth)"/>
 <rect x="12" y="9" width="60" height="40" fill="#DDB87A" data-kind="hall"/>
@@ -123,8 +123,8 @@ const GRIDS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg">
 <g stroke="#3F3A30" stroke-width="3"><line x1="10.5" y1="120" x2="311" y2="120"/><line x1="160.2" y1="120" x2="160.2" y2="207"/></g>
 </svg>"##;
 
-/// The sized marks' sheet (feature 449 T174): each mark tag, a stroke width inherited with a unit, curves and diagonals (`math.hypot`),
-/// a part's lineage, a not-highlighted mark, an untagged one, a caption's kind and a rect with no area.
+// The sized marks' sheet (feature 449 T174): each mark tag, a stroke width inherited with a unit, curves and diagonals (`math.hypot`),
+// a part's lineage, a not-highlighted mark, an untagged one, a caption's kind and a rect with no area.
 const MARKS: &str = r#"<svg>
 <rect id="precinct" x="0" y="0" width="300" height="300" fill="url(#court-earth)"/>
 <g data-kind="road" stroke-width="4.5px"><path d="M 10 10 L 40 50 C 1 2 3 4 70 90 Q 5 5 100 33.3"/><polyline points="0,0 3,4 6,8.5"/></g>

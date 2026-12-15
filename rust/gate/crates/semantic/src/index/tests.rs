@@ -1,5 +1,5 @@
-//! The index built, searched and committed (feature 449 T138), on a world laid out as the real one: the record's fixture pages, the
-//! archive's working copy cloned from a local bare remote.
+// The index built, searched and committed (feature 449 T138), on a world laid out as the real one: the record's fixture pages, the
+// archive's working copy cloned from a local bare remote.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use crate::npz::read;
 use crate::testkit::{corpus, put, q, Fake};
 use crate::{index_dir, DIM};
 
-/// A build's lines, unheard.
+// A build's lines, unheard.
 fn quiet(_: &str) {}
 
 fn run_build(w: &World, fake: &mut Fake, only: &[&str], limit: i64) -> (Vec<String>, Vec<String>) {

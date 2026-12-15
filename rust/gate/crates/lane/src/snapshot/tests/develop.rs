@@ -1,12 +1,12 @@
-//! A RED THAT IS DEVELOP'S OWN (feature 464 T103, `red.rs`'s step 4; 468 T156): a crate's test red on `develop` alone too ejects no
-//! change and bisects none - it files ONE `develop` repair, a later snapshot's same red attaching to it, and the next snapshot is cut
-//! with every staging change; a crate's red that `develop` alone does not show is the change's own, as before.
+// A RED THAT IS DEVELOP'S OWN (feature 464 T103, `red.rs`'s step 4; 468 T156): a crate's test red on `develop` alone too ejects no
+// change and bisects none - it files ONE `develop` repair, a later snapshot's same red attaching to it, and the next snapshot is cut
+// with every staging change; a crate's red that `develop` alone does not show is the change's own, as before.
 
 use super::*;
 
 const PROBE: &str = "rust-test CRATE=crate_b";
 
-/// A world whose base holds `files` (`crate_b`'s own among them), every branch there.
+// A world whose base holds `files` (`crate_b`'s own among them), every branch there.
 fn world(tag: &str, files: &[&str]) -> World {
     let w = World::new(tag);
     for f in files {
@@ -18,8 +18,8 @@ fn world(tag: &str, files: &[&str]) -> World {
     w
 }
 
-/// A make whose `rust-test` and the probe of `crate_b` are red wherever the tree holds `crate_b/broken.rs`, the snapshot's run writing
-/// `crate_b`'s red `test` Phase line as the record places it.
+// A make whose `rust-test` and the probe of `crate_b` are red wherever the tree holds `crate_b/broken.rs`, the snapshot's run writing
+// `crate_b`'s red `test` Phase line as the record places it.
 fn make(
     w: &World,
     (step, crates): (&str, &[&str]),
@@ -45,12 +45,12 @@ fn stepped(w: &World) -> bool {
     stepped_as(w, "test")
 }
 
-/// One step, the snapshot's red Phase line of `step`.
+// One step, the snapshot's red Phase line of `step`.
 fn stepped_as(w: &World, step_name: &str) -> bool {
     stepped_over(w, step_name, &["crate_b"])
 }
 
-/// One step, the snapshot's red Phase line of `step` over `crates`.
+// One step, the snapshot's red Phase line of `step` over `crates`.
 fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
@@ -73,8 +73,8 @@ fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
     step(&tier, &mut None).unwrap()
 }
 
-/// 468 T156 (the ruling ask:tier-463-T149-T153-T155-stuck): develop red alone in the snapshot's red unit - nothing ejected, nothing
-/// bisected, ONE `develop` repair filed, and the next snapshot holds every staging change.
+// 468 T156 (the ruling ask:tier-463-T149-T153-T155-stuck): develop red alone in the snapshot's red unit - nothing ejected, nothing
+// bisected, ONE `develop` repair filed, and the next snapshot holds every staging change.
 #[test]
 fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     let w = world(
@@ -141,7 +141,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     assert_eq!(owed[1]["info"], true);
 }
 
-/// 468 T156: a red no change's files place (the bisection's road) is probed on develop first - red there, nothing is bisected.
+// 468 T156: a red no change's files place (the bisection's road) is probed on develop first - red there, nothing is bisected.
 #[test]
 fn a_red_develop_shows_alone_is_not_bisected() {
     let w = world(
@@ -179,8 +179,8 @@ fn a_crate_develop_does_not_hold_is_probed_green_without_a_run() {
     assert_eq!(of(&w, "probe")[0]["code"], 0);
 }
 
-/// A red `build` (464 T166, lane-45's f81: a `lint` red stood here, which 464 T150 drops before attribution as a reported step, so
-/// the probe's refusal of a red that is no test went untested).
+// A red `build` (464 T166, lane-45's f81: a `lint` red stood here, which 464 T150 drops before attribution as a reported step, so
+// the probe's refusal of a red that is no test went untested).
 #[test]
 fn a_red_that_is_no_crate_s_test_is_not_probed() {
     let w = world(
@@ -194,7 +194,7 @@ fn a_red_that_is_no_crate_s_test_is_not_probed() {
     assert!(of(&w, "probe").is_empty());
 }
 
-/// A red `test` line over two crates: each probed on develop alone, in one tree brought once.
+// A red `test` line over two crates: each probed on develop alone, in one tree brought once.
 #[test]
 fn a_red_over_two_crates_probes_each_in_one_tree() {
     let w = world(

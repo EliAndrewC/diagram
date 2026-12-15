@@ -1,4 +1,4 @@
-//! The decider over a fixture file (`tests/hooks/test-source-block-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture file (`tests/hooks/test-source-block-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::{json, Value};
 
@@ -69,8 +69,8 @@ fn the_refusal_and_the_escape() {
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
 
-/// Shaped as the reviewer notes' lines 893 to 919 (479 T16, plan D27): two openings each met by the next before any closing,
-/// then a closed block.
+// Shaped as the reviewer notes' lines 893 to 919 (479 T16, plan D27): two openings each met by the next before any closing,
+// then a closed block.
 const OPEN: &str = "<!-- SOURCE: GM NOTES -->";
 const FIRST: &str = "> Okay, carry on then.";
 const OURS: &str = "The case (measured 2026-12-02): 106 open, 71 filed.";

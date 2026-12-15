@@ -1,6 +1,6 @@
-//! THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, made once by `builder-tree check` under the reserved
-//! holder `check` - no handout takes it, the cap does not count it, no task names the word - brought to the commit asked (default
-//! `staging`, else HEAD) over whatever it held, made again where gone from disk, and dropped only while its runner does not live.
+// THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, made once by `builder-tree check` under the reserved
+// holder `check` - no handout takes it, the cap does not count it, no task names the word - brought to the commit asked (default
+// `staging`, else HEAD) over whatever it held, made again where gone from disk, and dropped only while its runner does not live.
 
 use std::path::Path;
 
@@ -178,8 +178,8 @@ fn the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_nami
     );
 }
 
-/// 463 T40: the coordinator's holder (463 T002) is reserved as `lane` and `check` are - no take, release, landing or adoption
-/// names it, and the registry is left as it was.
+// 463 T40: the coordinator's holder (463 T002) is reserved as `lane` and `check` are - no take, release, landing or adoption
+// names it, and the registry is left as it was.
 #[test]
 fn the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are() {
     let (dir, root) = layout_world("pool-coordinator");

@@ -15,7 +15,7 @@ const GENKAN: &str = "0104-the-formal-entrance-genkan.html";
 const HOUSES: &str = "0091-samurai-residences.html";
 const GRAVES: &str = "0235-burial-grounds.drawing.html";
 
-/// A record of four pages, one of them (0107) saying what 449's found row 210 said no page says; a notes file, which is no page.
+// A record of four pages, one of them (0107) saying what 449's found row 210 said no page says; a notes file, which is no page.
 fn record(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     let q = "research/questions";
@@ -53,8 +53,8 @@ fn units() -> Map<String, Value> {
     .clone()
 }
 
-/// Feature 449's found row 210 (452 T22), as the check writes it under the effect form: the cited pages do not say the kitchen
-/// door is often at the rear, and 0107, which the section did not cite, says it.
+// Feature 449's found row 210 (452 T22), as the check writes it under the effect form: the cited pages do not say the kitchen
+// door is often at the rear, and 0107, which the section did not cite, says it.
 const ROW_210: &str = "- docs/guidance/maps/building-programs.md | required-items table, `kitchen` row | the row says the kitchen door \"is recorded, often at the rear of the house\", but none of the pages this section cites says so: 0104 gives only that the katteguchi leads from outside into the kitchen | effect: map - the kitchen pop-up states as recorded a frequency these pages do not attest";
 
 #[test]
@@ -150,9 +150,9 @@ fn only_a_finding_that_says_the_pages_are_silent_is_held() {
     assert!(kept.is_empty() && held[0].contains(KITCHENS), "{held:?}");
 }
 
-/// The develop branch layout (feature 463 T045, FR-008): the coordinator's worktree keeps its searches in its OWN git directory
-/// (`<checkout>/.git/worktrees/coordinator`, named by its `.git` file, absolute or relative as git writes it), the main checkout in
-/// `<checkout>/.git` - never one shared file in the common directory, the layout resolver's answer, which every tree would meet in.
+// The develop branch layout (feature 463 T045, FR-008): the coordinator's worktree keeps its searches in its OWN git directory
+// (`<checkout>/.git/worktrees/coordinator`, named by its `.git` file, absolute or relative as git writes it), the main checkout in
+// `<checkout>/.git` - never one shared file in the common directory, the layout resolver's answer, which every tree would meet in.
 #[test]
 fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     let world = crate::checks::scratch("claims-silent-layout");
@@ -186,9 +186,9 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     assert_ne!(dir, layout.common());
 }
 
-/// Feature 463 T82: at step 8 migration.md moves the clone's `claims-searched.json` to where the coordinator's tree reads it - its OWN
-/// git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The
-/// move's destination is read off migration.md's line naming the file, so a doc that sends it into the common dir again is red.
+// Feature 463 T82: at step 8 migration.md moves the clone's `claims-searched.json` to where the coordinator's tree reads it - its OWN
+// git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The
+// move's destination is read off migration.md's line naming the file, so a doc that sends it into the common dir again is red.
 #[test]
 fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     let world = crate::checks::scratch("claims-silent-step8");

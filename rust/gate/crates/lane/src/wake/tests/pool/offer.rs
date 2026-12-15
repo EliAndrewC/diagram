@@ -1,7 +1,7 @@
-//! RED FIRST (468 T184): 2026-12-05 10:03Z to 12:33Z the coordinator's one `make lane-wait` woke on nothing. No handout refusal
-//! stood - the tasks waited on landings - so 470 T114's idle wake never asked; lane-183 landed 463 T161 and T162 (463 T159's last
-//! waits), lane-184 and lane-185 landed after (lines that owe nothing), and `make builder-next` came to offer work with the pool
-//! idle. These tests run that sequence on a scratch common directory and the wait's own clock.
+// RED FIRST (468 T184): 2026-12-05 10:03Z to 12:33Z the coordinator's one `make lane-wait` woke on nothing. No handout refusal
+// stood - the tasks waited on landings - so 470 T114's idle wake never asked; lane-183 landed 463 T161 and T162 (463 T159's last
+// waits), lane-184 and lane-185 landed after (lines that owe nothing), and `make builder-next` came to offer work with the pool
+// idle. These tests run that sequence on a scratch common directory and the wait's own clock.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -15,8 +15,8 @@ use super::super::super::offer::{Offer, GRACE_S};
 use super::super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::super::{line, tick, HOLD_S};
 
-/// A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead, no refusal recorded, the pick offered as
-/// `pick` says, `at_sleep` run at each sleep; the lines it returned and the sleeps it took.
+// A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead, no refusal recorded, the pick offered as
+// `pick` says, `at_sleep` run at each sleep; the lines it returned and the sleeps it took.
 fn run(
     common: &Path,
     pick: &dyn Fn() -> Vec<String>,
@@ -57,7 +57,7 @@ fn run(
     (wait(&w).unwrap(), sleeps.get())
 }
 
-/// A landed batch's line, owing nothing.
+// A landed batch's line, owing nothing.
 fn landed(common: &Path, b: &str) {
     let said = format!("lane: batch {b} landed - 463 T161 (1 change(s), 1 run(s), 3.0 minutes)");
     line(
@@ -67,8 +67,8 @@ fn landed(common: &Path, b: &str) {
     );
 }
 
-/// The incident: builders in flight as the wait starts (no pick), lane-183 to lane-185 landing, then the pool idle with 463 T159
-/// offered - the wait returns once the pick has stood the grace, the landed lines summed up before its line.
+// The incident: builders in flight as the wait starts (no pick), lane-183 to lane-185 landing, then the pool idle with 463 T159
+// offered - the wait returns once the pick has stood the grace, the landed lines summed up before its line.
 #[test]
 fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     let t = TempDir::new("lane-wake-offer");
@@ -96,9 +96,9 @@ fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     );
 }
 
-/// A pick offered as the wait started is the session's already (the pool-idle Stop names it): it wakes nothing, nor does a builder
-/// handed it and then handing in; a pick that goes before its grace (a builder handed it) starts the clock again. Ended by an owed
-/// item, so the test does not spin.
+// A pick offered as the wait started is the session's already (the pool-idle Stop names it): it wakes nothing, nor does a builder
+// handed it and then handing in; a pick that goes before its grace (a builder handed it) starts the clock again. Ended by an owed
+// item, so the test does not spin.
 #[test]
 fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_nothing() {
     let t = TempDir::new("lane-wake-offer-same");
@@ -125,9 +125,9 @@ fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_
     assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
 }
 
-/// RED FIRST (468 T185, the tier review of lane-190's f248): a pick X offered from the start stands, and a task Y the policy ranks
-/// below it becomes offerable (its waits met, or newly filed) - `make builder-next` would hand Y to a second free tree, so the wait
-/// wakes once Y has stood its grace, though the top pick never changed.
+// RED FIRST (468 T185, the tier review of lane-190's f248): a pick X offered from the start stands, and a task Y the policy ranks
+// below it becomes offerable (its waits met, or newly filed) - `make builder-next` would hand Y to a second free tree, so the wait
+// wakes once Y has stood its grace, though the top pick never changed.
 #[test]
 fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
     let t = TempDir::new("lane-wake-offer-below");
@@ -147,8 +147,8 @@ fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
     );
 }
 
-/// The work offered as the wait started, pick and next alike, is the session's already: their order changing wakes nothing, nor
-/// does a next pick that goes and comes back. Ended by an owed item, so the test does not spin.
+// The work offered as the wait started, pick and next alike, is the session's already: their order changing wakes nothing, nor
+// does a next pick that goes and comes back. Ended by an owed item, so the test does not spin.
 #[test]
 fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
     let t = TempDir::new("lane-wake-offer-order");
@@ -174,10 +174,10 @@ fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
     assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
 }
 
-/// RED FIRST (468 T187, the tier review of lane-193's f249): a lane repair offered as a next pick as the wait started, which then
-/// moves up to the pick, is the same work - the pick names a repair decorated (`461 T13 (repair r3), a FRESH builder`) while the
-/// next picks carry its bare name - so the move wakes nothing. The offer is read through the verdicts `make builder-next` gives.
-/// Ended by an owed item, so the test does not spin.
+// RED FIRST (468 T187, the tier review of lane-193's f249): a lane repair offered as a next pick as the wait started, which then
+// moves up to the pick, is the same work - the pick names a repair decorated (`461 T13 (repair r3), a FRESH builder`) while the
+// next picks carry its bare name - so the move wakes nothing. The offer is read through the verdicts `make builder-next` gives.
+// Ended by an owed item, so the test does not spin.
 #[test]
 fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
     use l7r_shared::builder_queue::{Idle, Verdict};

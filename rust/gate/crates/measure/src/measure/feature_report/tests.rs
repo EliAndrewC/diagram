@@ -1,5 +1,5 @@
-//! The report over a scratch feature (its git history, run log, event log, task starts and review passes), and its command line; the
-//! differential holds it to the Python over the real ones (`diff.py`).
+// The report over a scratch feature (its git history, run log, event log, task starts and review passes), and its command line; the
+// differential holds it to the Python over the real ones (`diff.py`).
 
 use std::path::Path;
 use std::process::Command;
@@ -10,11 +10,11 @@ use serde_json::{json, Value};
 
 use super::{cli, report, Ask, Stop};
 
-/// `git -C dir <args>` with a fixed author and date.
-///
-/// # Panics
-///
-/// Where git fails.
+// `git -C dir <args>` with a fixed author and date.
+//
+// # Panics
+//
+// Where git fails.
 #[expect(
     clippy::must_use_candidate,
     reason = "most calls run git for its effect, not its output"
@@ -33,11 +33,11 @@ pub fn git(dir: &Path, when: &str, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
 
-/// A file written, its directory made.
-///
-/// # Panics
-///
-/// Where it cannot be written.
+// A file written, its directory made.
+//
+// # Panics
+//
+// Where it cannot be written.
 pub fn put(dir: &Path, rel: &str, text: &str) {
     let p = dir.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
@@ -54,11 +54,11 @@ fn at(hms: &str) -> String {
     format!("2026-11-01T{hms}Z")
 }
 
-/// The scratch feature `901-s`: two tasks, one ticked, a plan review BLOCKED then passed, three gate runs, a day of events.
-///
-/// # Panics
-///
-/// Where git or a write fails.
+// The scratch feature `901-s`: two tasks, one ticked, a plan review BLOCKED then passed, three gate runs, a day of events.
+//
+// # Panics
+//
+// Where git or a write fails.
 #[expect(
     clippy::too_many_lines,
     reason = "one fixture, its files and events in order"
@@ -174,7 +174,7 @@ pub fn tree(tag: &str) -> TempDir {
     d
 }
 
-/// The review passes read from `dir`, with no transcripts to cost and the kept costs off.
+// The review passes read from `dir`, with no transcripts to cost and the kept costs off.
 #[must_use]
 pub fn env(dir: &Path) -> Env {
     Env {
@@ -330,7 +330,7 @@ fn the_command_line_prints_writes_and_refuses() {
     assert!(failed.stdout.starts_with("# Feature report - 904-file.md"));
 }
 
-/// [`tree`] with T01's plan reviewed twice on one MANIFEST, at 08:20:05 and 08:27:00, a build's `Phase` line and a refused landing.
+// [`tree`] with T01's plan reviewed twice on one MANIFEST, at 08:20:05 and 08:27:00, a build's `Phase` line and a refused landing.
 fn rounds_tree(tag: &str) -> TempDir {
     let d = tree(tag);
     let log = d.join(".git/l7r-events/901-s.jsonl");
@@ -357,10 +357,10 @@ fn rounds_tree(tag: &str) -> TempDir {
     d
 }
 
-/// Feature 451 T11 (FR-005, plan D7): the report reads `make where-time`'s columns through `where_time`, one reader and no copy - over
-/// one feature's log, its critical path by task beside the agents' summed minutes, its rework and its runs table are where-time's own
-/// lines, every one but the row per agent, which `make where-time` keeps; the plan re-rounds are the rounds table's rounds past the
-/// first, SINCE cutting none.
+// Feature 451 T11 (FR-005, plan D7): the report reads `make where-time`'s columns through `where_time`, one reader and no copy - over
+// one feature's log, its critical path by task beside the agents' summed minutes, its rework and its runs table are where-time's own
+// lines, every one but the row per agent, which `make where-time` keeps; the plan re-rounds are the rounds table's rounds past the
+// first, SINCE cutting none.
 #[test]
 fn the_report_shows_where_times_columns_for_the_feature() {
     let d = rounds_tree("measure-report-columns");
@@ -391,9 +391,9 @@ fn the_report_shows_where_times_columns_for_the_feature() {
     }
 }
 
-/// T11's plan review (2026-11-21): where SINCE falls between a subject's rounds, the plan re-rounds count the round inside the window, its
-/// first before SINCE, and the rounds table, counted inside the window, holds no row for it - and says so, so the two never silently
-/// disagree.
+// T11's plan review (2026-11-21): where SINCE falls between a subject's rounds, the plan re-rounds count the round inside the window, its
+// first before SINCE, and the rounds table, counted inside the window, holds no row for it - and says so, so the two never silently
+// disagree.
 #[test]
 fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
     let d = rounds_tree("measure-report-rounds-since");
@@ -415,9 +415,9 @@ fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
     );
 }
 
-/// 462 T630, RED FIRST: a split report's parts (`report/*.md`, which report.md links) were written but only report.md was said, so
-/// 461's two parts sat untracked from 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main. WRITE=1 says every file it
-/// wrote: report.md, then each part, and where there are parts, that `make file-staged` files them with it.
+// 462 T630, RED FIRST: a split report's parts (`report/*.md`, which report.md links) were written but only report.md was said, so
+// 461's two parts sat untracked from 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main. WRITE=1 says every file it
+// wrote: report.md, then each part, and where there are parts, that `make file-staged` files them with it.
 #[test]
 fn a_write_says_every_file_it_wrote_and_a_split_one_s_parts() {
     assert_eq!(
@@ -440,9 +440,9 @@ feature-report: report.md links its 2 parts - commit them with it (make file-sta
     );
 }
 
-/// Feature 463 T054: the report asked from a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, a linked worktree
-/// whose `.git` is a file, named the coordinator's by the registry) reads the feature's events from the checkout's common directory,
-/// every tree's one log.
+// Feature 463 T054: the report asked from a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, a linked worktree
+// whose `.git` is a file, named the coordinator's by the registry) reads the feature's events from the checkout's common directory,
+// every tree's one log.
 #[test]
 fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     let d = tree("measure-report-layout");

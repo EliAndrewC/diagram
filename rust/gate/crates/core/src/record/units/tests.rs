@@ -1,4 +1,4 @@
-//! The decision over plain text: what changed, what it owes, each unit's fingerprint.
+// The decision over plain text: what changed, what it owes, each unit's fingerprint.
 
 use super::{
     claims_of, digest, fingerprint, owed, question, quotation_key, read_notes, reading, reading_of,

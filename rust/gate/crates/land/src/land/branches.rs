@@ -1,14 +1,14 @@
-//! THE TWO BRANCHES OF THE TOOLS (feature 461 T131, plan D16): `refs/heads/staging` and `refs/heads/develop`, in the clone's
-//! repository, which the clone, every pool tree and both tiers' trees share. Neither is ever checked out - every tree stands
-//! detached at a commit. Each moves only FORWARD (its new value has its old value as an ancestor) and only by `git update-ref <ref>
-//! <new> <old>`, git's compare-and-swap, so two writers never lose one another's move: the one that loses is told the tip that
-//! stands and does its step again ([`advance`], [`Swap::Lost`]). No lock is held.
-//!
-//! `make tiers-init` (`l7r-gate land --tiers-init`, [`init`]) makes both at `origin/main` after a fetch, and is a no-op where they
-//! stand. The local refs are the truth: nothing here reads origin's copies of them.
-//!
-//! [`advance`] is THE ONE FUNCTION that moves either ref: the taking of main ([`super::take_main`]) calls it, and the hand-in
-//! onto staging (T133), the correctness tier (T135), the ejection (T136) are to; after each swap it asks the backup push's check ([`super::backup`], T145).
+// THE TWO BRANCHES OF THE TOOLS (feature 461 T131, plan D16): `refs/heads/staging` and `refs/heads/develop`, in the clone's
+// repository, which the clone, every pool tree and both tiers' trees share. Neither is ever checked out - every tree stands
+// detached at a commit. Each moves only FORWARD (its new value has its old value as an ancestor) and only by `git update-ref <ref>
+// <new> <old>`, git's compare-and-swap, so two writers never lose one another's move: the one that loses is told the tip that
+// stands and does its step again ([`advance`], [`Swap::Lost`]). No lock is held.
+//
+// `make tiers-init` (`l7r-gate land --tiers-init`, [`init`]) makes both at `origin/main` after a fetch, and is a no-op where they
+// stand. The local refs are the truth: nothing here reads origin's copies of them.
+//
+// [`advance`] is THE ONE FUNCTION that moves either ref: the taking of main ([`super::take_main`]) calls it, and the hand-in
+// onto staging (T133), the correctness tier (T135), the ejection (T136) are to; after each swap it asks the backup push's check ([`super::backup`], T145).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,29 +17,29 @@ use l7r_gate_core::Reply;
 
 use super::unfinished::git;
 
-/// Where builders hand in (plan D17) and main is taken (D18).
+// Where builders hand in (plan D17) and main is taken (D18).
 pub const STAGING: &str = "refs/heads/staging";
-/// What the correctness tier ran green (plan D20).
+// What the correctness tier ran green (plan D20).
 pub const DEVELOP: &str = "refs/heads/develop";
-/// Main as last fetched.
+// Main as last fetched.
 pub const MAIN: &str = "origin/main";
-/// The old value that makes `git update-ref` a creation: it fails where the ref exists.
+// The old value that makes `git update-ref` a creation: it fails where the ref exists.
 const NONE: &str = "0000000000000000000000000000000000000000";
 
-/// What a swap came to.
+// What a swap came to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Swap {
-    /// The ref now names the new commit.
+    // The ref now names the new commit.
     Moved,
-    /// Another writer moved it first: the tip that stands, for the caller to do its step again on.
+    // Another writer moved it first: the tip that stands, for the caller to do its step again on.
     Lost(String),
 }
 
-/// The commit `name` (a ref or a revision) names in `root`'s repository, none where it names nothing.
-///
-/// # Errors
-///
-/// git that could not be run.
+// The commit `name` (a ref or a revision) names in `root`'s repository, none where it names nothing.
+//
+// # Errors
+//
+// git that could not be run.
 pub fn tip(root: &Path, name: &str) -> Result<Option<String>, String> {
     let (rc, out) = git(
         root,
@@ -48,12 +48,12 @@ pub fn tip(root: &Path, name: &str) -> Result<Option<String>, String> {
     Ok((rc == 0).then(|| out.trim().to_owned()))
 }
 
-/// `name` (one of the two refs) moved from `old` to `new` by the swap, forward only.
-///
-/// # Errors
-///
-/// A move that is not forward (`old` no ancestor of `new`) - refused, nothing written; a swap git refused while the ref still
-/// stands at `old`; git that could not be run.
+// `name` (one of the two refs) moved from `old` to `new` by the swap, forward only.
+//
+// # Errors
+//
+// A move that is not forward (`old` no ancestor of `new`) - refused, nothing written; a swap git refused while the ref still
+// stands at `old`; git that could not be run.
 pub fn advance(root: &Path, name: &str, new: &str, old: &str) -> Result<Swap, String> {
     if git(root, &["merge-base", "--is-ancestor", old, new])?.0 != 0 {
         return Err(format!(
@@ -74,12 +74,12 @@ pub fn advance(root: &Path, name: &str, new: &str, old: &str) -> Result<Swap, St
     }
 }
 
-/// Both refs made at `origin/main` after a fetch, one line a ref: made, or where it stands (a no-op).
-///
-/// # Errors
-///
-/// The fetch failed, `origin/main` names nothing, or a ref could not be made - as a line saying which; a ref made before the
-/// failure stands.
+// Both refs made at `origin/main` after a fetch, one line a ref: made, or where it stands (a no-op).
+//
+// # Errors
+//
+// The fetch failed, `origin/main` names nothing, or a ref could not be made - as a line saying which; a ref made before the
+// failure stands.
 pub fn init(root: &Path) -> Result<String, String> {
     let (rc, out) = git(root, &["fetch", "-q", "origin"])?;
     if rc != 0 {
@@ -111,13 +111,13 @@ pub fn init(root: &Path) -> Result<String, String> {
     Ok(said)
 }
 
-/// A sha's first ten characters, as a line names it.
+// A sha's first ten characters, as a line names it.
 #[must_use]
 pub fn short(sha: &str) -> String {
     sha.chars().take(10).collect()
 }
 
-/// `l7r-gate land --tiers-init` (`make tiers-init`), from any tree of the clone.
+// `l7r-gate land --tiers-init` (`make tiers-init`), from any tree of the clone.
 pub(super) fn init_cli(cwd: &Path) -> Reply {
     match init(cwd) {
         Ok(stdout) => Reply {

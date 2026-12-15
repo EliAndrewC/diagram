@@ -1,14 +1,14 @@
-//! The new layout held to the GM's review of 2026-12-09 (feature 483 T06; spec US5 scenarios 3, 7, 10 and 11, FR-016, FR-018,
-//! SC-011; plan D2 and D5 as amended): a new-layout ident is refused where `measurements/results/` holds no run, where its
-//! `self_assessment` is `{"none": ...}`, or where CLAUDE.md's first line is not its summary alone; an old-layout ident's none and
-//! its `measurements/<date>/<unit>/` pass as before (FR-001).
+// The new layout held to the GM's review of 2026-12-09 (feature 483 T06; spec US5 scenarios 3, 7, 10 and 11, FR-016, FR-018,
+// SC-011; plan D2 and D5 as amended): a new-layout ident is refused where `measurements/results/` holds no run, where its
+// `self_assessment` is `{"none": ...}`, or where CLAUDE.md's first line is not its summary alone; an old-layout ident's none and
+// its `measurements/<date>/<unit>/` pass as before (FR-001).
 
 use super::super::DIR;
 use super::layouts::{new_ident, new_json, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// The refusal of a new-layout ident with no run.
+// The refusal of a new-layout ident with no run.
 const NO_RUN: &str = "NEW_RULE/measurements/results/ holds no run - a new-layout ident keeps each run of its measure in a directory of its own there, named for its UTC time (measurements/results/YYYY-MM-DDTHH-MM-SSZ/), holding the run's data and its commands as run (483 plan D2)";
 
 #[test]

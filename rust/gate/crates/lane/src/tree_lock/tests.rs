@@ -1,4 +1,4 @@
-//! The lane's tree's one lock (461 T113): tried, waited for, named for its waiter, let go when dropped (`land-alone.sh`, which took the same file, retired by 461 T30).
+// The lane's tree's one lock (461 T113): tried, waited for, named for its waiter, let go when dropped (`land-alone.sh`, which took the same file, retired by 461 T30).
 
 use std::time::Duration;
 

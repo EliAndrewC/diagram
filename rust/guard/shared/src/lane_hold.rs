@@ -1,25 +1,25 @@
-//! THE LANE'S HOLD (feature 461 T152): a recorded hold on the landing lane for a hand landing, which a builder's hand-in does not
-//! undo. WHY: every hand-in from phase 2's base starts the runner (the lane crate's `runner::on_hand_in`), so on 2026-11-28 `make
-//! lane-stop` held the lane and a hand-in restarted it three times - T108's at ~19:08Z, whose batch 461-17 landed under the hand
-//! landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; and
-//! once more before the re-landing - and 461 T113's tree lock does not cover it: a hand landing's gate runs in the session's clone,
-//! not in the lane's tree.
-//!
-//! THE HOLD IS A FILE, `l7r-lane/hold.json` of the git common directory: one JSON object, `utc`, `reason`, `who`. `make lane-hold
-//! REASON=` writes it and `make lane-release` removes it (the lane crate's `hold.rs`, which also writes the `hold` and `release`
-//! lines of the lane's log); while it stands no runner starts, `make lane-start` is refused, a running runner ends after its batch
-//! in flight, `make lane` shows it first and `make lane-wait` calls nothing of it a fault - and wakes once where work has waited under it [`STALE_S`]. A file and not a line of the log read
-//! back: every reader asks it at each tick or Stop, and one `stat` answers "no hold". The reader lives here because the pool-idle
-//! Stop guard reads it too, and the guard reaches no gate crate.
-//!
-//! A FILE THAT DOES NOT PARSE IS A HOLD ALL THE SAME ([`read`]): the hold is the wider, safer state, and a lane read as free over a
-//! damaged hold file would start a runner under the hand landing it was placed for. `make lane-release` removes it either way.
-//!
-//! NAMED AT EVERY PROMPT, HELD AT A STOP ONCE STALE ([`standing`]): a standing hold is named in one line ([`Standing::line`]) at
-//! every prompt of the coordinator (`clone-sync-hooks`, beside the lane's unread lines), so it is not forgotten - at the prompt
-//! because a hook's plain output at a passing Stop is not read by the model (461 T143's finding from the hook documentation) -
-//! and the Stop is held, refused with the release command, where hand-ins wait under a hold older than [`STALE_S`]
-//! (`pool-idle-hooks`, whose every block under a hold ends with the same line).
+// THE LANE'S HOLD (feature 461 T152): a recorded hold on the landing lane for a hand landing, which a builder's hand-in does not
+// undo. WHY: every hand-in from phase 2's base starts the runner (the lane crate's `runner::on_hand_in`), so on 2026-11-28 `make
+// lane-stop` held the lane and a hand-in restarted it three times - T108's at ~19:08Z, whose batch 461-17 landed under the hand
+// landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; and
+// once more before the re-landing - and 461 T113's tree lock does not cover it: a hand landing's gate runs in the session's clone,
+// not in the lane's tree.
+//
+// THE HOLD IS A FILE, `l7r-lane/hold.json` of the git common directory: one JSON object, `utc`, `reason`, `who`. `make lane-hold
+// REASON=` writes it and `make lane-release` removes it (the lane crate's `hold.rs`, which also writes the `hold` and `release`
+// lines of the lane's log); while it stands no runner starts, `make lane-start` is refused, a running runner ends after its batch
+// in flight, `make lane` shows it first and `make lane-wait` calls nothing of it a fault - and wakes once where work has waited under it [`STALE_S`]. A file and not a line of the log read
+// back: every reader asks it at each tick or Stop, and one `stat` answers "no hold". The reader lives here because the pool-idle
+// Stop guard reads it too, and the guard reaches no gate crate.
+//
+// A FILE THAT DOES NOT PARSE IS A HOLD ALL THE SAME ([`read`]): the hold is the wider, safer state, and a lane read as free over a
+// damaged hold file would start a runner under the hand landing it was placed for. `make lane-release` removes it either way.
+//
+// NAMED AT EVERY PROMPT, HELD AT A STOP ONCE STALE ([`standing`]): a standing hold is named in one line ([`Standing::line`]) at
+// every prompt of the coordinator (`clone-sync-hooks`, beside the lane's unread lines), so it is not forgotten - at the prompt
+// because a hook's plain output at a passing Stop is not read by the model (461 T143's finding from the hook documentation) -
+// and the Stop is held, refused with the release command, where hand-ins wait under a hold older than [`STALE_S`]
+// (`pool-idle-hooks`, whose every block under a hold ends with the same line).
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold (make lane-hold, make lane-release, the Stop rule)
 
 use std::path::{Path, PathBuf};
@@ -28,40 +28,40 @@ use serde_json::{json, Value};
 
 use crate::lane_wake::{dir, Reading};
 
-/// The hold's file, in the lane's directory.
+// The hold's file, in the lane's directory.
 pub const FILE: &str = "hold.json";
-/// GUESS knob (`LANE_HOLD_STALE_S`, 461 T152): how old a hold with hand-ins waiting under it may grow before the Stop rule holds the
-/// coordinator's turn with the release command. WHY 30 minutes: the lane's own gate attempts of 2026-11-28 ran 0.3 to 28.5 minutes
-/// (its `run` lines, as `wake.rs`'s `STALL_S` records them), and a hand landing runs that gate once, so a hold past 30 with work
-/// queued behind it is more likely forgotten than in use; no record states the figure, so it is a knob to move, never a target to
-/// defend.
+// GUESS knob (`LANE_HOLD_STALE_S`, 461 T152): how old a hold with hand-ins waiting under it may grow before the Stop rule holds the
+// coordinator's turn with the release command. WHY 30 minutes: the lane's own gate attempts of 2026-11-28 ran 0.3 to 28.5 minutes
+// (its `run` lines, as `wake.rs`'s `STALL_S` records them), and a hand landing runs that gate once, so a hold past 30 with work
+// queued behind it is more likely forgotten than in use; no record states the figure, so it is a knob to move, never a target to
+// defend.
 pub const STALE_S: f64 = 30.0 * 60.0;
 
-/// A hold as recorded.
+// A hold as recorded.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Hold {
-    /// When it was placed, as the lane's log writes a time.
+    // When it was placed, as the lane's log writes a time.
     pub utc: String,
-    /// Why, in the holder's words.
+    // Why, in the holder's words.
     pub reason: String,
-    /// Who placed it.
+    // Who placed it.
     pub who: String,
 }
 
-/// The hold's path under the git common directory `common`.
+// The hold's path under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
     dir(common).join(FILE)
 }
 
 impl Hold {
-    /// Its age in seconds at `now` (seconds since the epoch); none where its time does not parse.
+    // Its age in seconds at `now` (seconds since the epoch); none where its time does not parse.
     #[must_use]
     pub fn age_s(&self, now: f64) -> Option<f64> {
         crate::iso::parse(&self.utc).map(|at| (now - at).max(0.0))
     }
 
-    /// The hold said in a few words, for every line that names it: its age, who and why.
+    // The hold said in a few words, for every line that names it: its age, who and why.
     #[must_use]
     pub fn said(&self, now: f64) -> String {
         let age = self.age_s(now).map_or_else(
@@ -72,8 +72,8 @@ impl Hold {
     }
 }
 
-/// The hold standing under `common`; none where its file is missing. A file that does not parse is a hold whose reason says so (the
-/// module's doc).
+// The hold standing under `common`; none where its file is missing. A file that does not parse is a hold whose reason says so (the
+// module's doc).
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the hold's reader (the red-first run's stub taken out)
 #[must_use]
 pub fn read(common: &Path) -> Option<Hold> {
@@ -87,11 +87,11 @@ pub fn read(common: &Path) -> Option<Hold> {
     })
 }
 
-/// `hold` recorded under `common`, written whole: beside the file, then renamed over it, so a reader sees no hold or all of it.
-///
-/// # Errors
-///
-/// The directory or file that cannot be written, as a line naming it.
+// `hold` recorded under `common`, written whole: beside the file, then renamed over it, so a reader sees no hold or all of it.
+//
+// # Errors
+//
+// The directory or file that cannot be written, as a line naming it.
 pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
     let file = path(common);
     let tmp = dir(common).join(format!("{FILE}.{}", std::process::id()));
@@ -102,11 +102,11 @@ pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
         .map_err(|e| format!("lane: {}: {e}", file.display()))
 }
 
-/// The hold removed: true where one stood.
-///
-/// # Errors
-///
-/// A file that stands and cannot be removed, as a line naming it.
+// The hold removed: true where one stood.
+//
+// # Errors
+//
+// A file that stands and cannot be removed, as a line naming it.
 pub fn remove(common: &Path) -> Result<bool, String> {
     match std::fs::remove_file(path(common)) {
         Ok(()) => Ok(true),
@@ -115,23 +115,23 @@ pub fn remove(common: &Path) -> Result<bool, String> {
     }
 }
 
-/// A hold as the Stop rule reads it: the hold, its age and the hand-ins waiting under it.
+// A hold as the Stop rule reads it: the hold, its age and the hand-ins waiting under it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Standing {
     pub hold: Hold,
-    /// Seconds; none where the hold's time does not parse.
+    // Seconds; none where the hold's time does not parse.
     pub age_s: Option<f64>,
     // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: the doc names `Reading::waiting`, `lane_wake::waiting` removed as dead
-    /// The hand-ins waiting on the lane (`lane_wake::Reading::waiting`: `origin/main` not asked, the Stop rule's reading).
+    // The hand-ins waiting on the lane (`lane_wake::Reading::waiting`: `origin/main` not asked, the Stop rule's reading).
     pub waiting: usize,
-    /// [`Hold::said`] at the reading's time.
+    // [`Hold::said`] at the reading's time.
     pub said: String,
 }
 
 impl Standing {
-    /// The hold in ONE line, the one wording of every hook that names it (the prompt's line, `clone-sync-hooks`; the last line of
-    /// a Stop's block, `pool-idle-hooks`): its age, holder and reason, the hand-ins waiting under it, and the release command of
-    /// `clone`. Each caller puts its own name before it.
+    // The hold in ONE line, the one wording of every hook that names it (the prompt's line, `clone-sync-hooks`; the last line of
+    // a Stop's block, `pool-idle-hooks`): its age, holder and reason, the hand-ins waiting under it, and the release command of
+    // `clone`. Each caller puts its own name before it.
     #[must_use]
     pub fn line(&self, clone: &Path) -> String {
         format!(
@@ -142,22 +142,22 @@ impl Standing {
         )
     }
 
-    /// Whether the Stop is held: hand-ins wait, and the hold is `bound` seconds old or of no readable age.
+    // Whether the Stop is held: hand-ins wait, and the hold is `bound` seconds old or of no readable age.
     #[must_use]
     pub fn stale(&self, bound: f64) -> bool {
         self.waiting > 0 && self.age_s.is_none_or(|s| s >= bound)
     }
 }
 
-/// The hold standing under `common` at `now`, with the hand-ins waiting under it; none - at the cost of one read of a missing
-/// file - where no hold stands.
+// The hold standing under `common` at `now`, with the hand-ins waiting under it; none - at the cost of one read of a missing
+// file - where no hold stands.
 #[must_use]
 pub fn standing(common: &Path, now: f64) -> Option<Standing> {
     standing_in(&Reading::new(common.to_path_buf()), now)
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the standing hold's waiting hand-ins asked of the Stop's one reading of the lane
-/// [`standing`] asked of the reading `r` (470 T141: the Stop's one reading of the lane); the lane is read only where a hold stands.
+// [`standing`] asked of the reading `r` (470 T141: the Stop's one reading of the lane); the lane is read only where a hold stands.
 #[must_use]
 pub fn standing_in(r: &Reading, now: f64) -> Option<Standing> {
     let hold = read(r.common())?;

@@ -1,19 +1,19 @@
-//! THE COST OF AN OVERLAP, LOGGED (feature 468 T42, T03's last part): each carry-over - `make carry`'s pick, and the no-commit
-//! apply a hand-in, an integrate repair and an ejection's carry-back make ([`super::apply`]) - writes one `Phase` line, `src`
-//! [`SRC`], `step` [`CARRY`], naming the commit carried (`commit`), its parent (`parent`, where the builder's tree started), the HEAD
-//! it was carried onto (`base`), how it went (`outcome`: `clean`, `resolved` - every conflict settled by a rule - or `stopped`) and
-//! its conflicted files by class ([`class`]: `spec`, `generated`, `registry`, `record-log`, `code`, `other`), with the form
-//! (`commit` or `no-commit`) and the task a done or hand-in ref at the commit names. A landing held by another open task's edit
-//! writes one line, `step` [`HELD`], its `held` files each with the task and the time of the edit that holds it
-//! ([`super::super::Land::not_ready`]).
-//!
-//! WHY: 451 T300's measurement (`docs/records/measurements/2026-11-26/file-overlap/m15-results.md`) read the overlap of side-by-side tasks
-//! by hand from git history - which carry-overs conflicted, in what files, was never written down, so nothing said whether the one
-//! entry a line of the registries (T03) cut it. A clean carry-over writes its line too: the share that conflicted needs them all.
-//!
-//! WHY A `Phase` LINE OF ITS OWN `src`: a new `ev` would join the time-gap stream every table books (`measure::events::ASIDE` sets
-//! only `BgEnd` and `Phase` aside), and no category of `where_time` takes `src` [`SRC`], so the line books no seconds anywhere.
-//! The classes are m15's own (its `BOOK`, `REG` and `GEN` sets, the task line's five names), [`class`] the one reading of them.
+// THE COST OF AN OVERLAP, LOGGED (feature 468 T42, T03's last part): each carry-over - `make carry`'s pick, and the no-commit
+// apply a hand-in, an integrate repair and an ejection's carry-back make ([`super::apply`]) - writes one `Phase` line, `src`
+// [`SRC`], `step` [`CARRY`], naming the commit carried (`commit`), its parent (`parent`, where the builder's tree started), the HEAD
+// it was carried onto (`base`), how it went (`outcome`: `clean`, `resolved` - every conflict settled by a rule - or `stopped`) and
+// its conflicted files by class ([`class`]: `spec`, `generated`, `registry`, `record-log`, `code`, `other`), with the form
+// (`commit` or `no-commit`) and the task a done or hand-in ref at the commit names. A landing held by another open task's edit
+// writes one line, `step` [`HELD`], its `held` files each with the task and the time of the edit that holds it
+// ([`super::super::Land::not_ready`]).
+//
+// WHY: 451 T300's measurement (`docs/records/measurements/2026-11-26/file-overlap/m15-results.md`) read the overlap of side-by-side tasks
+// by hand from git history - which carry-overs conflicted, in what files, was never written down, so nothing said whether the one
+// entry a line of the registries (T03) cut it. A clean carry-over writes its line too: the share that conflicted needs them all.
+//
+// WHY A `Phase` LINE OF ITS OWN `src`: a new `ev` would join the time-gap stream every table books (`measure::events::ASIDE` sets
+// only `BgEnd` and `Phase` aside), and no category of `where_time` takes `src` [`SRC`], so the line books no seconds anywhere.
+// The classes are m15's own (its `BOOK`, `REG` and `GEN` sets, the task line's five names), [`class`] the one reading of them.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -27,22 +27,22 @@ use super::super::phase::run_target;
 use super::super::unfinished::{git, lines};
 use super::Form;
 
-/// The lines' `src`.
+// The lines' `src`.
 const SRC: &str = "overlap";
-/// A carry-over's `step`.
+// A carry-over's `step`.
 const CARRY: &str = "carry";
-/// A landing's held files' `step`.
+// A landing's held files' `step`.
 const HELD: &str = "held";
 
-/// The files generated from others, never merged by hand: m15's `GEN`.
+// The files generated from others, never merged by hand: m15's `GEN`.
 const GENERATED: [&str; 3] = [
     "docs/generated/make-targets.html",
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
 ];
 
-/// The registries every task adds an entry to, outside `CLAUDE.md` files and `docs/process/audits/`: m15's `REG`, its generated files apart.
-/// The ident directories under `docs/process/`, where the guards' record went (481 T06 to T18), are read by their folder in [`class`].
+// The registries every task adds an entry to, outside `CLAUDE.md` files and `docs/process/audits/`: m15's `REG`, its generated files apart.
+// The ident directories under `docs/process/`, where the guards' record went (481 T06 to T18), are read by their folder in [`class`].
 const REGISTRY: [&str; 8] = [
     "Makefile",
     "docs/records/guard-messages.tsv",
@@ -54,8 +54,8 @@ const REGISTRY: [&str; 8] = [
     "scripts/container/builder-brief.md",
 ];
 
-/// A path's class: `spec` (a feature's `specs/` files), `generated`, `record-log` (an appended log: a `.jsonl`, the review
-/// ledger), `registry`, `code` (a source, a script, a test) or `other` (prose, research, data), the first that applies.
+// A path's class: `spec` (a feature's `specs/` files), `generated`, `record-log` (an appended log: a `.jsonl`, the review
+// ledger), `registry`, `code` (a source, a script, a test) or `other` (prose, research, data), the first that applies.
 #[must_use]
 pub(in super::super) fn class(path: &str) -> &'static str {
     let name = path.rsplit('/').next().unwrap_or(path);
@@ -89,7 +89,7 @@ pub(in super::super) fn class(path: &str) -> &'static str {
     }
 }
 
-/// `paths` by class, each list in order.
+// `paths` by class, each list in order.
 #[must_use]
 pub(in super::super) fn by_class(paths: &[String]) -> Map<String, Value> {
     let mut classes: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -102,8 +102,8 @@ pub(in super::super) fn by_class(paths: &[String]) -> Map<String, Value> {
         .collect()
 }
 
-/// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`; a task branch's first), where one does - read before the pick, since
-/// a carry's verified end deletes the done ref ([`super::spent`]).
+// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`; a task branch's first), where one does - read before the pick, since
+// a carry's verified end deletes the done ref ([`super::spent`]).
 pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, String> {
     let refs = git(
         root,
@@ -123,15 +123,15 @@ pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, 
     }))
 }
 
-/// A sha `root` resolves `rev` to, "" where it resolves none (a root commit's parent).
+// A sha `root` resolves `rev` to, "" where it resolves none (a root commit's parent).
 fn sha_of(root: &Path, rev: &str) -> Result<String, String> {
     let (rc, out) = git(root, &["rev-parse", "-q", "--verify", rev])?;
     let sha = if rc == 0 { out.trim() } else { "" };
     Ok(sha.to_owned())
 }
 
-/// One carry-over's line: `sha` carried onto `base` in `root` from `began` to now, `conflicted` its conflicted paths, `code` its exit,
-/// `owner` its [`owner`].
+// One carry-over's line: `sha` carried onto `base` in `root` from `began` to now, `conflicted` its conflicted paths, `code` its exit,
+// `owner` its [`owner`].
 pub(super) fn carried(
     root: &Path,
     (form, owner): (Form, Option<&(String, String)>),
@@ -172,8 +172,8 @@ pub(super) fn carried(
     Ok(())
 }
 
-/// A landing of `tasks` of `feature` held by other open tasks' edits: its line, `held` each file with the task and the time of the edit
-/// that holds it (`ready.rs`'s `others_in_delta`), code 2 as the hold refuses. Nothing where nothing holds.
+// A landing of `tasks` of `feature` held by other open tasks' edits: its line, `held` each file with the task and the time of the edit
+// that holds it (`ready.rs`'s `others_in_delta`), code 2 as the hold refuses. Nothing where nothing holds.
 pub(in super::super) fn held(
     root: &Rooted,
     (feature, tasks): (&str, &[String]),

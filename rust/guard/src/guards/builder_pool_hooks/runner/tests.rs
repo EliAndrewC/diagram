@@ -1,5 +1,5 @@
-//! A kill of a live lane runner refused, on a `/proc` of three processes: the lane's runner (pid 100), the correctness tier's (200)
-//! and a `make land` gate (300).
+// A kill of a live lane runner refused, on a `/proc` of three processes: the lane's runner (pid 100), the correctness tier's (200)
+// and a `make land` gate (300).
 
 use std::path::Path;
 
@@ -91,8 +91,8 @@ fn a_kill_s_operands_are_its_pids() {
     assert!(pids(&w(&["-l"])).is_empty());
 }
 
-/// The guard's whole answer (`builder_pool_hooks::decide`): a kill of a runner refused and logged, its escape taken with a reason and
-/// refused without one, a kill of nothing a runner passed on to the tree rules.
+// The guard's whole answer (`builder_pool_hooks::decide`): a kill of a runner refused and logged, its escape taken with a reason and
+// refused without one, a kill of nothing a runner passed on to the tree rules.
 #[test]
 fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     use serde_json::json;

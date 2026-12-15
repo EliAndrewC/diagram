@@ -1,23 +1,23 @@
-//! `l7r-gate prioritize` - A PRIORITY THE TOOLS CARRY (477 T436; the GM 2026-12-12: "when I ask for something to be prioritized
-//! that's not something our tooling supports, i.e. you need to remember to do something about it?"). Measured that day: after the GM
-//! named 477 T416 top priority, its prerequisites T419 and T420 sat at places 27 and 28 of the run list for about two hours, and the
-//! list was re-set by hand six times, each dropping ids by hand.
-//!
-//! `make prioritize T=<task> F=<feature>` puts the task first with what it waits on pulled ahead of it ([`Reader::block`]): its
-//! line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands` - each naming a task of its own feature or, written `<feature>
-//! T<n>`, of another - its queue entry's `waits=` (same-feature ids, the queue's grammar), and an open line that says it `lands before`
-//! it (in its own feature, or naming it `<feature> T<n>` in a feature the run list, the priority or the block holds); each of those with its own waits ahead of it in turn. Its open follow-ups (a line naming itself `<task>'s
-//! follow-up`, in its own feature or one the run list or the priority holds) go beside it, behind. A wait named that has no open box
-//! is said, not pulled, so none is left to memory.
-//!
-//! WITH A RUN LIST STANDING (`make pool-run`) the block goes to the list's head, the rest kept in order and every record of the run
-//! kept (depths, follow-ups joined, kinds); the block's names are recorded as prioritized (`l7r_shared::pool_hold::run::Run::priority`):
-//! a follow-up filed later by a prioritized task's builder joins beside it under `FOLLOW=1`, not at the end, and `make pool-run TASKS=`
-//! keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]). WITH NONE STANDING the block is written as
-//! the pool's priority (`l7r_shared::pool_hold::run::PRIORITY_FILE`), ahead of any earlier priority still open: the scheduling policy
-//! ranks it first after an owed repair and everything else behind in its own order, passing nothing over (`policy::run::prioritized`);
-//! a run list set later takes the names it lists as its own prioritized head. `CLEAR=1` ends the priority with no run standing.
-//! EITHER WAY the priority is the go on its block (477 T519, [`lift`]): each name `make pool-hold` holds is lifted, said.
+// `l7r-gate prioritize` - A PRIORITY THE TOOLS CARRY (477 T436; the GM 2026-12-12: "when I ask for something to be prioritized
+// that's not something our tooling supports, i.e. you need to remember to do something about it?"). Measured that day: after the GM
+// named 477 T416 top priority, its prerequisites T419 and T420 sat at places 27 and 28 of the run list for about two hours, and the
+// list was re-set by hand six times, each dropping ids by hand.
+//
+// `make prioritize T=<task> F=<feature>` puts the task first with what it waits on pulled ahead of it ([`Reader::block`]): its
+// line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands` - each naming a task of its own feature or, written `<feature>
+// T<n>`, of another - its queue entry's `waits=` (same-feature ids, the queue's grammar), and an open line that says it `lands before`
+// it (in its own feature, or naming it `<feature> T<n>` in a feature the run list, the priority or the block holds); each of those with its own waits ahead of it in turn. Its open follow-ups (a line naming itself `<task>'s
+// follow-up`, in its own feature or one the run list or the priority holds) go beside it, behind. A wait named that has no open box
+// is said, not pulled, so none is left to memory.
+//
+// WITH A RUN LIST STANDING (`make pool-run`) the block goes to the list's head, the rest kept in order and every record of the run
+// kept (depths, follow-ups joined, kinds); the block's names are recorded as prioritized (`l7r_shared::pool_hold::run::Run::priority`):
+// a follow-up filed later by a prioritized task's builder joins beside it under `FOLLOW=1`, not at the end, and `make pool-run TASKS=`
+// keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]). WITH NONE STANDING the block is written as
+// the pool's priority (`l7r_shared::pool_hold::run::PRIORITY_FILE`), ahead of any earlier priority still open: the scheduling policy
+// ranks it first after an owed repair and everything else behind in its own order, passing nothing over (`policy::run::prioritized`);
+// a run list set later takes the names it lists as its own prioritized head. `CLEAR=1` ends the priority with no run standing.
+// EITHER WAY the priority is the go on its block (477 T519, [`lift`]): each name `make pool-hold` holds is lifted, said.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -38,23 +38,23 @@ fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A line's wait clause, right after its id's bracketed tags (the set-down hook's `WAITS`).
+// A line's wait clause, right after its id's bracketed tags (the set-down hook's `WAITS`).
 static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(waits: ([^)\n]+)\))"));
-/// A task or a range of them inside a wait clause (`T07`, `T02-T21`, `470 T59`), its feature's number or none.
+// A task or a range of them inside a wait clause (`T07`, `T02-T21`, `470 T59`), its feature's number or none.
 static NAMED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(?:(\d{3,4}) )?T(\d+)([a-z]?)(?:-T(\d+))?\b"));
-/// A task the line comes after (the set-down hook's `AFTER`, a feature's number allowed before it).
+// A task the line comes after (the set-down hook's `AFTER`, a feature's number allowed before it).
 static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (?:(\d{3,4}) )?(T\d+[a-z]?)\b"));
-/// A task whose landing the line waits for (`once T05 lands`, `once 470 T59 lands`).
+// A task whose landing the line waits for (`once T05 lands`, `once 470 T59 lands`).
 static ONCE: LazyLock<Regex> = LazyLock::new(|| re(r"\bonce (?:(\d{3,4}) )?(T\d+[a-z]?) lands?\b"));
-/// An open line saying it lands before another (the set-down hook's `BEFORE`).
+// An open line saying it lands before another (the set-down hook's `BEFORE`).
 static BEFORE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\blands before (?:(\d{3,4}) )?(T\d+[a-z]?)\b"));
-/// A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
+// A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
 static FOLLOW_UP: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d+) )?(T\d+[a-z]?)'s follow-up"));
 
-/// `l7r-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
-/// `F=` and `CLEAR=`).
+// `l7r-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
+// `F=` and `CLEAR=`).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     let var = |k: &str| std::env::var(format!("PRIORITIZE_{k}")).unwrap_or_default();
@@ -65,8 +65,8 @@ pub fn cli(cwd: &Path) -> Reply {
     )
 }
 
-/// The verb over the clone of `cwd`: `task` of `feature` put first at `utc`, or with `clear` the priority with no run ended (the
-/// module's doc).
+// The verb over the clone of `cwd`: `task` of `feature` put first at `utc`, or with `clear` the priority with no run ended (the
+// module's doc).
 #[must_use]
 pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &str) -> Reply {
     let (task, feature_word) = (task.trim(), feature_word.trim());
@@ -156,9 +156,9 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
 }
 
 // GUARD_EDIT_OK: feature 477 T519 - the priority lifts its block's make pool-hold holds, as make pool-run does its list's
-/// THE PRIORITY IS THE GO (477 T519): each of `ids` that `make pool-hold`'s hold under `common` holds - a filing held as it was filed
-/// under a run list or a pause, or one held by hand - lifted, each said on `out` with the reason it was held for. WHY: a task put
-/// first but still held was passed over as held for the GM's go - 480 T10 sat 77 minutes first on the run list, unbuilt, 2026-12-14.
+// THE PRIORITY IS THE GO (477 T519): each of `ids` that `make pool-hold`'s hold under `common` holds - a filing held as it was filed
+// under a run list or a pause, or one held by hand - lifted, each said on `out` with the reason it was held for. WHY: a task put
+// first but still held was passed over as held for the GM's go - 480 T10 sat 77 minutes first on the run list, unbuilt, 2026-12-14.
 fn lift(common: &Path, ids: &[String], out: &mut String) {
     let held = pool_hold::read(common);
     for name in pool_hold::clear(common, ids) {
@@ -170,25 +170,25 @@ fn lift(common: &Path, ids: &[String], out: &mut String) {
     }
 }
 
-/// A feature's open boxes (id, the rest of the line) and its queue's entries (their tasks, the tasks their `waits=` names).
+// A feature's open boxes (id, the rest of the line) and its queue's entries (their tasks, the tasks their `waits=` names).
 #[derive(Default)]
 struct Feature {
     open: Vec<(String, String)>,
     queue: Vec<(Vec<String>, Vec<String>)>,
 }
 
-/// A feature's open boxes and its queue's text, as [`Reader`]'s `load` gives them; `None` where no such feature is.
+// A feature's open boxes and its queue's text, as [`Reader`]'s `load` gives them; `None` where no such feature is.
 type Load<'a> = &'a dyn Fn(&str) -> Option<(Vec<(String, String)>, String)>;
 
-/// The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes and queue text,
-/// none where no such feature is).
+// The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes and queue text,
+// none where no such feature is).
 struct Reader<'a> {
     load: Load<'a>,
     read: BTreeMap<String, Feature>,
-    /// The id keys visited, `<feature> <id key>`.
+    // The id keys visited, `<feature> <id key>`.
     seen: BTreeSet<String>,
     ids: Vec<String>,
-    /// The features in play, whose lines are read for one that lands before a task or is its follow-up.
+    // The features in play, whose lines are read for one that lands before a task or is its follow-up.
     keys: BTreeSet<String>,
 }
 
@@ -203,7 +203,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// The feature `key` as read, read once.
+    // The feature `key` as read, read once.
     fn feature(&mut self, key: &str) -> &Feature {
         let load = self.load;
         self.read.entry(key.to_owned()).or_insert_with(|| {
@@ -227,7 +227,7 @@ impl<'a> Reader<'a> {
         })
     }
 
-    /// The open box of `key` whose id is `id`'s, as its line writes the id, with the line's rest.
+    // The open box of `key` whose id is `id`'s, as its line writes the id, with the line's rest.
     fn boxed(&mut self, key: &str, id: &str) -> Option<(String, String)> {
         self.feature(key)
             .open
@@ -236,9 +236,9 @@ impl<'a> Reader<'a> {
             .cloned()
     }
 
-    /// THE BLOCK put first: what `key`'s `id` waits on, each with its own waits ahead of it ([`Self::visit`]), then itself, then its
-    /// open follow-ups in the features `keys` ([`Self::follow_ups`]) with their waits ahead of each; as `<feature> <id>` names. Each
-    /// name pulled, and each wait named with no open box, is said on `out`. Never loops: a name is visited once.
+    // THE BLOCK put first: what `key`'s `id` waits on, each with its own waits ahead of it ([`Self::visit`]), then itself, then its
+    // open follow-ups in the features `keys` ([`Self::follow_ups`]) with their waits ahead of each; as `<feature> <id>` names. Each
+    // name pulled, and each wait named with no open box, is said on `out`. Never loops: a name is visited once.
     fn block(
         &mut self,
         key: &str,
@@ -268,7 +268,7 @@ impl<'a> Reader<'a> {
         std::mem::take(&mut self.ids)
     }
 
-    /// `key`'s `id` pushed after what it waits on, each visited once.
+    // `key`'s `id` pushed after what it waits on, each visited once.
     fn visit(&mut self, key: &str, id: &str, out: &mut String) {
         if !self.seen.insert(format!("{key} {}", id_key(id))) {
             return;
@@ -293,9 +293,9 @@ impl<'a> Reader<'a> {
         self.ids.push(format!("{key} {id}"));
     }
 
-    /// What `key`'s `id` waits on directly, in the order read, each as its feature, id and why: its line's wait clause, `after`,
-    /// `once ... lands` (each a task of `key` or of the feature it names), its queue entry's `waits=`, and an open line that `lands before`
-    /// it - of `key` naming it bare or by number, of a feature in play by number. Not itself.
+    // What `key`'s `id` waits on directly, in the order read, each as its feature, id and why: its line's wait clause, `after`,
+    // `once ... lands` (each a task of `key` or of the feature it names), its queue entry's `waits=`, and an open line that `lands before`
+    // it - of `key` naming it bare or by number, of a feature in play by number. Not itself.
     fn ahead(&mut self, key: &str, id: &str) -> Vec<(String, String, String)> {
         let title = self.boxed(key, id).map(|(_, t)| t).unwrap_or_default();
         let mut out: Vec<(String, String, String)> = Vec::new();
@@ -366,8 +366,8 @@ impl<'a> Reader<'a> {
         out
     }
 
-    /// The open tasks of the features `keys` whose line names itself `key`'s `id`'s follow-up: in `key` with or without its number,
-    /// elsewhere only with it.
+    // The open tasks of the features `keys` whose line names itself `key`'s `id`'s follow-up: in `key` with or without its number,
+    // elsewhere only with it.
     fn follow_ups(
         &mut self,
         key: &str,
@@ -389,9 +389,9 @@ impl<'a> Reader<'a> {
     }
 }
 
-/// A RE-SET KEEPS THE PRIORITY (477 T436): of `names`, those prioritized - by the standing run `was`, or with none by the priority
-/// `standing` set with no run - moved to the head in that order, the rest kept in theirs; said on `out` where any is, and each name
-/// the run held prioritized that `names` leaves out said as dropped.
+// A RE-SET KEEPS THE PRIORITY (477 T436): of `names`, those prioritized - by the standing run `was`, or with none by the priority
+// `standing` set with no run - moved to the head in that order, the rest kept in theirs; said on `out` where any is, and each name
+// the run held prioritized that `names` leaves out said as dropped.
 pub(super) fn kept_first(
     names: Vec<(String, Option<u64>)>,
     was: Option<&Run>,

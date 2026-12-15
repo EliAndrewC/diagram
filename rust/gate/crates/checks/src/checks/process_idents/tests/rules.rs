@@ -1,7 +1,7 @@
-//! A decision's named rules (feature 483 T11; spec US6 scenarios 5 to 7, FR-022, SC-014; plan D11): a new-layout card's list lines
-//! `` - `<name>`: ``, each name lowercase and unique within its decision, no item lettered; a rule cited `DECISION.rule` outside the
-//! decision's own files, a `PROCESS:` line's among them, and bare inside them; refs.json listing each reference outside; an
-//! old-layout ident's lettered items passing until the rollout (FR-001).
+// A decision's named rules (feature 483 T11; spec US6 scenarios 5 to 7, FR-022, SC-014; plan D11): a new-layout card's list lines
+// `` - `<name>`: ``, each name lowercase and unique within its decision, no item lettered; a rule cited `DECISION.rule` outside the
+// decision's own files, a `PROCESS:` line's among them, and bare inside them; refs.json listing each reference outside; an
+// old-layout ident's lettered items passing until the rollout (FR-001).
 
 use std::path::Path;
 
@@ -10,10 +10,10 @@ use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, ident, refused, run, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// A card naming two rules, `held_writes` and `carries`.
+// A card naming two rules, `held_writes` and `carries`.
 const CARD: &str = "the rule's summary\n\n**The rule.** The session hands work off.\n\n- `held_writes`: a write of a held file;\n- `carries`: `make carry` in its tree.\n\nThe others.\n";
 
-/// `NEW_RULE` with `card` as its CLAUDE.md, its refs.json written after.
+// `NEW_RULE` with `card` as its CLAUDE.md, its refs.json written after.
 fn card(root: &Path, card: &str) {
     new_ident(root, "NEW_RULE");
     put(root, &format!("{DIR}/NEW_RULE/CLAUDE.md"), card);
@@ -152,8 +152,8 @@ fn an_old_layout_ident_s_lettered_items_and_references_pass_until_the_rollout() 
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
 
-/// A reference is the ident whole, a word boundary before it, and never a file name: `NEW_RULE.json`, `NEW_RULE.md` or a path's
-/// `ident.json` names no rule (483 T11's plan review).
+// A reference is the ident whole, a word boundary before it, and never a file name: `NEW_RULE.json`, `NEW_RULE.md` or a path's
+// `ident.json` names no rule (483 T11's plan review).
 #[test]
 fn a_file_name_and_a_longer_ident_are_no_rule_reference() {
     let root = repo("pi-rules-files");

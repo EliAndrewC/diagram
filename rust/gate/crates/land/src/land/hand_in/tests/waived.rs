@@ -1,7 +1,7 @@
-//! RED FIRST (477 T537): a hand-in's file the base already holds in its own form, resolved by taking the base's side whole, reads
-//! at the verified end as the change dropped, and no road took it - 477 T515 was committed onto `staging` by hand under the round
-//! arbiter's `ask:t515-hand-in` (90f1884a89), past the audit register's delta check, and lane-474 to lane-478 refused on its knobs.
-//! `RULED="<trigger>"` on the resume holds each file the ruling's `what` names, every other check standing.
+// RED FIRST (477 T537): a hand-in's file the base already holds in its own form, resolved by taking the base's side whole, reads
+// at the verified end as the change dropped, and no road took it - 477 T515 was committed onto `staging` by hand under the round
+// arbiter's `ask:t515-hand-in` (90f1884a89), past the audit register's delta check, and lane-474 to lane-478 refused on its knobs.
+// `RULED="<trigger>"` on the resume holds each file the ruling's `what` names, every other check standing.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use super::super::waived::{into_msg, names_file};
 use super::super::{none as clear, run_named, Named};
 use super::{commit, done, handed_out, landed, nothing_done, pool, CLONE};
 
-/// 9001 T01's hand-in at the clone's HEAD, `RULED` given as `ruled`.
+// 9001 T01's hand-in at the clone's HEAD, `RULED` given as `ruled`.
 fn handed(tree: &Path, ruled: &str) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let named = Named { moved: "", ruled };
@@ -27,15 +27,15 @@ fn handed(tree: &Path, ruled: &str) -> Reply {
     )
 }
 
-/// One ruling row of `trigger`, `ruling`, its `what` saying `what`.
+// One ruling row of `trigger`, `ruling`, its `what` saying `what`.
 fn row(trigger: &str, ruling: &str, what: &str) -> String {
     let r = serde_json::json!({"trigger": trigger, "kind": "ask", "ruling": ruling, "what": what});
     format!("{r}\n")
 }
 
-/// The world: the builder changes `rust/check/plan_twice.rs` and adds `rust/own.rs` while the base takes the same rule in its own
-/// form, and the feature's `arbiter.jsonl` in the coordinator's tree holds `rows`; the hand-in stops on the file, and the builder resolves it by taking the
-/// base's side whole. The temp directory, the clone's root and the tree.
+// The world: the builder changes `rust/check/plan_twice.rs` and adds `rust/own.rs` while the base takes the same rule in its own
+// form, and the feature's `arbiter.jsonl` in the coordinator's tree holds `rows`; the hand-in stops on the file, and the builder resolves it by taking the
+// base's side whole. The temp directory, the clone's root and the tree.
 fn dropped_world(
     tag: &str,
     rows: &str,

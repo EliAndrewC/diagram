@@ -1,11 +1,11 @@
-//! THE BRIEF'S FIRST-TIER CHECKS LINE (moved out of `builder_brief.rs` by 477 T407 under the 1,000-line bar): the line every kind
-//! that changes source runs - the crates, a lint repair's `BUILDER_LINT=1`, a fix's coverage-repair note - and the wait a long run
-//! or a plan review is given, which a fix-up's own CHECKS line takes too.
+// THE BRIEF'S FIRST-TIER CHECKS LINE (moved out of `builder_brief.rs` by 477 T407 under the 1,000-line bar): the line every kind
+// that changes source runs - the crates, a lint repair's `BUILDER_LINT=1`, a fix's coverage-repair note - and the wait a long run
+// or a plan review is given, which a fix-up's own CHECKS line takes too.
 
 use l7r_shared::builder_queue::repairs::Repair;
 
-/// The first tier's CHECKS line for a block of `kind` over `crates`, its review tier the builder's where `at_builder`, the repair it
-/// mends `fixing`; and the long run's wait every other CHECKS line that runs a check ends with.
+// The first tier's CHECKS line for a block of `kind` over `crates`, its review tier the builder's where `at_builder`, the repair it
+// mends `fixing`; and the long run's wait every other CHECKS line that runs a check ends with.
 pub(super) fn first_tier(
     kind: &str,
     at_builder: bool,

@@ -1,13 +1,13 @@
-//! 470 T135: the pool-idle Stop's ranking reads the lane's log through its index, not once a hand-in.
+// 470 T135: the pool-idle Stop's ranking reads the lane's log through its index, not once a hand-in.
 
 use std::fmt::Write as _;
 
 use super::*;
 
-/// 470 T135: a board's ejection reading asks the lane's log of each hand-in through one index by commit
-/// ([`crate::lane_log::Mentions`]), so the lines read grow with the lines that name a hand-in, not with hand-ins times the log. Found
-/// 2026-12-05 ~20:40Z: the pool-idle Stop's pick took 3.8-14.5 s on the coordinator's tree, two thirds of it here - every hand-in
-/// of a feature asked `ejected` and `ejected_task` over the whole lane log, some 1,000 hand-ins by 7,000 lines a board.
+// 470 T135: a board's ejection reading asks the lane's log of each hand-in through one index by commit
+// ([`crate::lane_log::Mentions`]), so the lines read grow with the lines that name a hand-in, not with hand-ins times the log. Found
+// 2026-12-05 ~20:40Z: the pool-idle Stop's pick took 3.8-14.5 s on the coordinator's tree, two thirds of it here - every hand-in
+// of a feature asked `ejected` and `ejected_task` over the whole lane log, some 1,000 hand-ins by 7,000 lines a board.
 #[test]
 fn a_board_reads_the_lane_log_once_through_its_index_not_once_a_hand_in() {
     let (_dir, clone) = world("scale", "T3 fix files=a\n", POOL);

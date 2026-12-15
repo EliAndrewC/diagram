@@ -1,4 +1,4 @@
-//! The window figures of a scratch transcript, the forms and the command line.
+// The window figures of a scratch transcript, the forms and the command line.
 
 use serde_json::json;
 

@@ -1,4 +1,4 @@
-//! The pre-warm's own words: a job as a line names it, and what is left of its queue.
+// The pre-warm's own words: a job as a line names it, and what is left of its queue.
 
 use std::collections::VecDeque;
 use std::path::PathBuf;

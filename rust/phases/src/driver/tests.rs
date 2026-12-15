@@ -1,7 +1,7 @@
-//! The driver's rolls end to end: a comb and the polders through their stages, the record, the ink census (feature 444 T42, 449 T230).
-//!
-//! Research:
-//!     the driver's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
+// The driver's rolls end to end: a comb and the polders through their stages, the record, the ink census (feature 444 T42, 449 T230).
+//
+// Research:
+//     the driver's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
 
 use super::{manifest, roll, spec::parse};
 use crate::field::geom::dist;
@@ -185,8 +185,8 @@ fn a_name_is_escaped_in_the_record() {
     assert_eq!(super::record::js("a\"b\\c\nd"), "\"a\\\"b\\\\c\\nd\"");
 }
 
-/// THE INK CENSUS (449 T230): every mark a roll draws is named by a kind of the registry - none unnamed - and the record holds
-/// the census as the deleted Python's manifest did, `ink_classes`, which the review owed lookup reads as the hamlet's legend.
+// THE INK CENSUS (449 T230): every mark a roll draws is named by a kind of the registry - none unnamed - and the record holds
+// the census as the deleted Python's manifest did, `ink_classes`, which the review owed lookup reads as the hamlet's legend.
 #[test]
 fn every_mark_drawn_is_a_registry_kind_in_the_census() {
     // the registry's kinds the driver's stages draw (`rust/gate/crates/registry/src/kinds.rs`), and `-` for the placeholder
@@ -256,12 +256,12 @@ fn every_mark_drawn_is_a_registry_kind_in_the_census() {
     assert!(never.is_empty(), "{never:?}");
 }
 
-/// A BARE WINTER THE DRY GROUND CANNOT FEED IS ROLLED AGAIN AS BARLEY (449 T418): seed 31 of 16 households falling at 200
-/// degrees rolled its winter crop bare, and its dry fields climbed to 43 plots, 6.45 of the 13.60 acres its grain needs, before
-/// every column ended - 0011 draws a bare winter paddy only where the fan's dry ground can grow the whole need. Seed 636 since
-/// 449 T432: with the wet toe off the fan's narrowing sides, seed 31's hem held 13.65 of its 13.60 acres and stands bare; 8
-/// is a roll of the same size and fall whose field rolls a bare winter its hem cannot feed (636 until 449 T434, whose strips
-/// stretched round a bend, cut into plots, now hold its need).
+// A BARE WINTER THE DRY GROUND CANNOT FEED IS ROLLED AGAIN AS BARLEY (449 T418): seed 31 of 16 households falling at 200
+// degrees rolled its winter crop bare, and its dry fields climbed to 43 plots, 6.45 of the 13.60 acres its grain needs, before
+// every column ended - 0011 draws a bare winter paddy only where the fan's dry ground can grow the whole need. Seed 636 since
+// 449 T432: with the wet toe off the fan's narrowing sides, seed 31's hem held 13.65 of its 13.60 acres and stands bare; 8
+// is a roll of the same size and fall whose field rolls a bare winter its hem cannot feed (636 until 449 T434, whose strips
+// stretched round a bend, cut into plots, now hold its need).
 #[test]
 fn a_bare_winter_the_dry_ground_cannot_feed_is_rolled_again_as_barley() {
     let short = r#"{"name": "S", "seed": 8, "households": 16, "down_deg": 200}"#;
@@ -295,8 +295,8 @@ fn a_bare_winter_the_dry_ground_cannot_feed_is_rolled_again_as_barley() {
     assert!(f.grain.unwrap().0 >= 15.0 * 0.85);
 }
 
-/// A DIKE-POND'S WATER IS ITS POND CANALS (449 T420): the feeder, the ring's supply reaches and the creeks, each creek one stroke
-/// at the block's 6 to 8 ft (0018's drawing page), are `pond canal` in the census; a rice polder's stay irrigation ditches.
+// A DIKE-POND'S WATER IS ITS POND CANALS (449 T420): the feeder, the ring's supply reaches and the creeks, each creek one stroke
+// at the block's 6 to 8 ft (0018's drawing page), are `pond canal` in the census; a rice polder's stay irrigation ditches.
 #[test]
 fn a_dike_ponds_channels_are_pond_canals_drawn_at_the_creeks_width() {
     let kuwabata = roll(&parse(r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#).unwrap()).unwrap();
@@ -373,9 +373,9 @@ fn a_rice_polder_s_pocket_pond_is_never_off_its_low_row() {
     }
 }
 
-/// A DIKE-POND BLOCK'S PONDS HOLD THEIR BANKS (449 T430): on the rolled mosaics whose drift left a parcel too small for its
-/// bank or folded a bent pair's water over it, every pond keeps its bank's width all round (a foot and a half of slack for a
-/// corner's rounding), none falls to the least pond for the bend alone, and no bush or hedge stands in a pond's water.
+// A DIKE-POND BLOCK'S PONDS HOLD THEIR BANKS (449 T430): on the rolled mosaics whose drift left a parcel too small for its
+// bank or folded a bent pair's water over it, every pond keeps its bank's width all round (a foot and a half of slack for a
+// corner's rounding), none falls to the least pond for the bend alone, and no bush or hedge stands in a pond's water.
 #[test]
 fn a_dike_pond_block_s_ponds_hold_their_banks_and_no_bush_stands_in_one() {
     use crate::field::geom::{inside, seg_dist, signed_area};

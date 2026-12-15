@@ -1,12 +1,12 @@
-//! `l7r-mode-a sheet-page`: a sheet's page written and its census printed (feature 449 T150, the engine port's step 2), the command
-//! `interactive/sheet.py`'s `write_sheet_page` runs for the six pool generators - so the generators stay as they were, their one call the
-//! same, and the page's Python (`page.py`, `place.py`, `raster.py` and the rest) is gone.
-//!
-//! The reply is one JSON line on stdout: the census (`counts` as ordered pairs, `unclassed`, `unregistered`) and `reads`, every data file
-//! the writer read ([`crate::reads`], for the generation cache); a refusal is `{"error": {"kind", "message"}}` with exit 1 and the
-//! traceback's last line on stderr, which the wrapper raises as the exception the Python writer raised.
-//!
-//! Research: the page command - NONE: arguments in, the census and the reads out, deciding nothing about a building
+// `l7r-mode-a sheet-page`: a sheet's page written and its census printed (feature 449 T150, the engine port's step 2), the command
+// `interactive/sheet.py`'s `write_sheet_page` runs for the six pool generators - so the generators stay as they were, their one call the
+// same, and the page's Python (`page.py`, `place.py`, `raster.py` and the rest) is gone.
+//
+// The reply is one JSON line on stdout: the census (`counts` as ordered pairs, `unclassed`, `unregistered`) and `reads`, every data file
+// the writer read ([`crate::reads`], for the generation cache); a refusal is `{"error": {"kind", "message"}}` with exit 1 and the
+// traceback's last line on stderr, which the wrapper raises as the exception the Python writer raised.
+//
+// Research: the page command - NONE: arguments in, the census and the reads out, deciding nothing about a building
 
 use std::io::Read;
 use std::path::Path;
@@ -18,11 +18,11 @@ use serde_json::json;
 
 use crate::raster::Host;
 
-/// The command's usage line.
+// The command's usage line.
 pub const USAGE: &str =
     "usage: l7r-mode-a sheet-page <map.svg> [--with-raster | --no-raster] [--stdin]\n";
 
-/// What the command was asked: the sheet's path, the raster switch (none: the render condition decides), whether the text is on stdin.
+// What the command was asked: the sheet's path, the raster switch (none: the render condition decides), whether the text is on stdin.
 fn parse(args: &[String]) -> Option<(&str, Option<bool>, bool)> {
     let (mut path, mut raster, mut stdin) = (None, None, false);
     for a in args {
@@ -38,8 +38,8 @@ fn parse(args: &[String]) -> Option<(&str, Option<bool>, bool)> {
     Some((path?, raster, stdin))
 }
 
-/// The page of the sheet the arguments name, with the text read from `input` when `--stdin` is given; the registry the sheets' own
-/// (`compound_classes`, the modal files `interactive/compound_kinds` reads).
+// The page of the sheet the arguments name, with the text read from `input` when `--stdin` is given; the registry the sheets' own
+// (`compound_classes`, the modal files `interactive/compound_kinds` reads).
 #[must_use]
 pub fn main(args: &[String], tree: &Path, host: &Host, input: &mut dyn Read) -> Reply {
     run(
@@ -51,7 +51,7 @@ pub fn main(args: &[String], tree: &Path, host: &Host, input: &mut dyn Read) -> 
     )
 }
 
-/// The registry's reader, handed in: a test's tree holds no modal files.
+// The registry's reader, handed in: a test's tree holds no modal files.
 type Registry = dyn Fn(&Path) -> Result<Vec<FeatureClass>, Error>;
 
 fn run(
@@ -138,7 +138,7 @@ mod tests {
         }
     }
 
-    /// A standard input that fails to read.
+    // A standard input that fails to read.
     struct Broken;
 
     impl std::io::Read for Broken {

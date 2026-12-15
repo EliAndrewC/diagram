@@ -1,8 +1,8 @@
-//! THE ROUNDS BEFORE (467 T15): a plan review's bundle names every round its tasks' blocks have had. WHY: T87's section went five MODE 4
-//! rounds on 2026-11-21 and each round's `earlier.md` said "every block here is new" - the section a round judged was never committed,
-//! so its text was found nowhere, and the record's rounds were not shown at all - though rounds 1 to 4 had judged it (found by T87's
-//! third builder, `.git/l7r-handoffs/T87-b2.md`). The reviewer now reads each round's verdict and the narrowings it ruled on, oldest
-//! first, from `plan-review.json`'s block reviews, whether or not any earlier text is kept.
+// THE ROUNDS BEFORE (467 T15): a plan review's bundle names every round its tasks' blocks have had. WHY: T87's section went five MODE 4
+// rounds on 2026-11-21 and each round's `earlier.md` said "every block here is new" - the section a round judged was never committed,
+// so its text was found nowhere, and the record's rounds were not shown at all - though rounds 1 to 4 had judged it (found by T87's
+// third builder, `.git/l7r-handoffs/T87-b2.md`). The reviewer now reads each round's verdict and the narrowings it ruled on, oldest
+// first, from `plan-review.json`'s block reviews, whether or not any earlier text is kept.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -13,16 +13,16 @@ use serde_json::Value;
 use super::super::sections::re;
 use super::super::status::text_of;
 
-/// A block key's task list: a heading's (`### T05, T06 Approach`), or a removed block's under its marker (`(removed) ### T24 (...)`),
-/// as the review-round guard reads a round's tasks (`review_round_hooks::count`).
+// A block key's task list: a heading's (`### T05, T06 Approach`), or a removed block's under its marker (`(removed) ### T24 (...)`),
+// as the review-round guard reads a round's tasks (`review_round_hooks::count`).
 static LISTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:T\d+[a-z]?,\s*)*T\d+[a-z]?)\b"));
-/// What `earlier.md` says when no block's earlier text is kept (`build`).
+// What `earlier.md` says when no block's earlier text is kept (`build`).
 const NONE_KEPT: &str = "(none - every block here is new)\n";
-/// The stub's title `make task-add` writes (`l7r_shared::plan_text::STUB_TITLE`): a round of it is no round of a section.
+// The stub's title `make task-add` writes (`l7r_shared::plan_text::STUB_TITLE`): a round of it is no round of a section.
 const STUB: &str = l7r_shared::plan_text::STUB_TITLE;
 
-/// Whether review row `r` judged a block of `task`: a block key listing it, or its `tasks`.
+// Whether review row `r` judged a block of `task`: a block key listing it, or its `tasks`.
 fn names(r: &Value, task: &str) -> bool {
     let keys = r.get("blocks").and_then(Value::as_array);
     let listed = keys
@@ -44,7 +44,7 @@ fn names(r: &Value, task: &str) -> bool {
             .any(|t| t.as_str() == Some(task))
 }
 
-/// Whether row `r` judged `task`'s unfilled stub.
+// Whether row `r` judged `task`'s unfilled stub.
 fn stub_round(r: &Value, task: &str) -> bool {
     let stub = format!("### {task} {STUB}");
     r.get("blocks")
@@ -52,7 +52,7 @@ fn stub_round(r: &Value, task: &str) -> bool {
         .is_some_and(|b| b.iter().any(|k| k.as_str() == Some(stub.as_str())))
 }
 
-/// One round's line: its date, verdict and who gave it, and each narrowing with its ruling and summary.
+// One round's line: its date, verdict and who gave it, and each narrowing with its ruling and summary.
 fn line(n: usize, r: &Value) -> String {
     let decisions: Vec<&Value> = r
         .get("decisions")
@@ -90,7 +90,7 @@ fn line(n: usize, r: &Value) -> String {
     )
 }
 
-/// The rounds `task`'s blocks have had in `review`, oldest first, back to its stub: "" where none.
+// The rounds `task`'s blocks have had in `review`, oldest first, back to its stub: "" where none.
 fn of_task(review: &Value, task: &str) -> String {
     let rows: Vec<&Value> = review
         .get("block_reviews")
@@ -108,7 +108,7 @@ fn of_task(review: &Value, task: &str) -> String {
         .collect()
 }
 
-/// `earlier.md` beside `manifest` with the rounds `tasks` have had in `review` set before it; untouched where they have had none.
+// `earlier.md` beside `manifest` with the rounds `tasks` have had in `review` set before it; untouched where they have had none.
 pub(super) fn name_rounds(manifest: &Path, review: &Value, tasks: &[String]) {
     let shown: String = tasks
         .iter()

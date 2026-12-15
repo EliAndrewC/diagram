@@ -1,7 +1,7 @@
-//! The correctness tier's repair builder (468 T98): nothing briefed at the knob's default; at `runner` the very command
-//! `make builder-next` prints for the open entry run, and the builder started in its tree with the snapshot's and repair's marker on
-//! the pinned prompt; a builder that ended with nothing handed in written again unmoved, once, and none once its hand-in answers the
-//! entry. No real `claude` is ever started.
+// The correctness tier's repair builder (468 T98): nothing briefed at the knob's default; at `runner` the very command
+// `make builder-next` prints for the open entry run, and the builder started in its tree with the snapshot's and repair's marker on
+// the pinned prompt; a builder that ended with nothing handed in written again unmoved, once, and none once its hand-in answers the
+// entry. No real `claude` is ever started.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -24,8 +24,8 @@ const BY: By = By {
     utc: "2026-12-03T12:00:00Z",
 };
 
-/// A git repository at a scratch directory, one commit made, with repair `r1` filed for 468 T5 and ejected: the directory and its
-/// common directory.
+// A git repository at a scratch directory, one commit made, with repair `r1` filed for 468 T5 and ejected: the directory and its
+// common directory.
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(tag);
     let git = |args: &[&str]| {
@@ -56,7 +56,7 @@ fn repo(tag: &str) -> (TempDir, PathBuf) {
     (t, common)
 }
 
-/// The runner's environment naming `program` and `sh`, nothing else.
+// The runner's environment naming `program` and `sh`, nothing else.
 fn env_of(program: String, sh: String) -> impl Fn(&str) -> Option<String> {
     move |k: &str| match k {
         PROGRAM => Some(program.clone()),
@@ -71,7 +71,7 @@ fn the_environment_names_nothing_but_the_program_and_the_shell() {
     assert_eq!(env("HOME"), None);
 }
 
-/// Whether `done` holds within five seconds, asked every 20 ms.
+// Whether `done` holds within five seconds, asked every 20 ms.
 fn within(done: impl Fn() -> bool) -> bool {
     (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
@@ -79,7 +79,7 @@ fn within(done: impl Fn() -> bool) -> bool {
     })
 }
 
-/// A shell stand-in for `make builder-brief`: it records the command it was given in `asked` and prints a block naming `tree`.
+// A shell stand-in for `make builder-brief`: it records the command it was given in `asked` and prints a block naming `tree`.
 fn shell(dir: &Path, asked: &Path, tree: &Path) -> String {
     let stub = dir.join("shell");
     let body = format!(
@@ -272,7 +272,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert!(within(|| !super::running(&common, proc)));
 }
 
-/// A builder whose hand-in runs under it is never cut (468 T201, as 468 T100's restart): the joined line rides its own, no wake.
+// A builder whose hand-in runs under it is never cut (468 T201, as 468 T100's restart): the joined line rides its own, no wake.
 #[test]
 fn a_joined_ejection_rides_a_builder_handing_in() {
     let (t, common) = repo("t201-rides");
@@ -320,8 +320,8 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
     assert!(within(|| !super::running(&common, proc)));
 }
 
-/// 468 T201: a restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long
-/// before its bound.
+// 468 T201: a restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long
+// before its bound.
 #[test]
 fn a_restart_waits_for_the_stopped_builder_to_end() {
     let t = TempDir::new("t201-ended");
@@ -342,8 +342,8 @@ fn a_restart_waits_for_the_stopped_builder_to_end() {
     assert!(t0.elapsed() < Duration::from_millis(super::ENDED_MS));
 }
 
-/// Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter does
-/// (477 T05's lane-224): `sh` with a `sleep` under it, never exiting by itself.
+// Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter does
+// (477 T05's lane-224): `sh` with a `sleep` under it, never exiting by itself.
 fn lingering(t: &TempDir, common: &Path) -> super::super::Built {
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
@@ -363,7 +363,7 @@ fn lingering(t: &TempDir, common: &Path) -> super::super::Built {
     built
 }
 
-/// The pool's log `lines`, one JSON line each.
+// The pool's log `lines`, one JSON line each.
 fn pool(common: &Path, lines: &[serde_json::Value]) {
     let text = lines
         .iter()
@@ -371,13 +371,13 @@ fn pool(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(common.join(l7r_shared::builder_queue::LOG), text).unwrap();
 }
 
-/// Its hand-in of 468 T5, answering repair r1.
+// Its hand-in of 468 T5, answering repair r1.
 fn handed_in() -> serde_json::Value {
     json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "repair_of": "r1", "commit": "fix1", "detail": "468 T5"})
 }
 
-/// RED FIRST (477 T09): the tier's repair builder handed in and lingers on, as lane-224's review did (477 T05) - the lane's sweep
-/// ends it past its grace and logs the reap, as it does the lane's own agents.
+// RED FIRST (477 T09): the tier's repair builder handed in and lingers on, as lane-224's review did (477 T05) - the lane's sweep
+// ends it past its grace and logs the reap, as it does the lane's own agents.
 #[test]
 fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let (t, common) = repo("t09-reap-red");
@@ -398,9 +398,9 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     assert_eq!(reap["signal"], "TERM");
 }
 
-/// RED FIRST (477 T09): a later ejection joins repair r1 (468 T200) after its builder handed in its own task and lingers on: it
-/// rides no builder that has stopped working - at the knob's default the line is the session's, waking it, not left to wait on
-/// that builder.
+// RED FIRST (477 T09): a later ejection joins repair r1 (468 T200) after its builder handed in its own task and lingers on: it
+// rides no builder that has stopped working - at the knob's default the line is the session's, waking it, not left to wait on
+// that builder.
 #[test]
 fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
     let (t, common) = repo("t09-rides-red");
@@ -439,8 +439,8 @@ fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
     assert_eq!(woke, ["lane: check-8 red, joined repair r1"]);
 }
 
-/// 477 T09: the reap leaves a builder still at its tasks, and one whose output was written within its grace; past it, the one that
-/// handed in is sent TERM, keyed by its repair, the `sleep` under it counted - and once gone, nothing more.
+// 477 T09: the reap leaves a builder still at its tasks, and one whose output was written within its grace; past it, the one that
+// handed in is sent TERM, keyed by its repair, the `sleep` under it counted - and once gone, nothing more.
 #[test]
 fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let (t, common) = repo("t09-reap");
@@ -470,7 +470,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     assert!(super::reap(&common, late, proc, 600.0).is_empty());
 }
 
-/// 477 T09: what reads a builder's tasks handed in - its brief's `T=` tasks none left open on its entry - and the moment it did.
+// 477 T09: what reads a builder's tasks handed in - its brief's `T=` tasks none left open on its entry - and the moment it did.
 #[test]
 fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     let (_t, common) = repo("t09-handed-in");
@@ -502,8 +502,8 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     assert_eq!(super::handed_in(&common, &briefed, &[joined]), at);
 }
 
-/// 477 T12: a repair builder whose run ended with nothing handed in, held open by a hook's waiter - its output holding its final
-/// message - is reaped past its grace from that write, its entry still open.
+// 477 T12: a repair builder whose run ended with nothing handed in, held open by a hook's waiter - its output holding its final
+// message - is reaped past its grace from that write, its entry still open.
 #[test]
 fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     let (t, common) = repo("477-t12-tier-ran-out");

@@ -1,15 +1,15 @@
-//! Whose time, each task's phases and its decision-log skeleton, for `make feature-report` (feature 385 amendment 4, plan D30-D33; ported
-//! from `scripts/measure/task_phases.py` by feature 449 T119, `ask:449-T83-scope`, no door).
-//!
-//! WHY (the GM, 2026-10-18, asking T03's 2 h 25 min broken down before T04): the report put 64% of T03 under "thinking", but 202 of the 549
-//! tool calls in T03's window were its SUBAGENTS' - a subagent's tool calls reach the session's hooks under the session's id with no
-//! marker - so it could not say what the session did and what its reviewers did. And T03's decision log was written from memory.
-//!
-//! WHOSE CALL (D30). A tool event is a subagent's when its `tool_use` id is in a subagent transcript of its session
-//! (`<projects>/<project>/<sid>/subagents/agent-<aid>.jsonl`), or when the hook recorded `by`. Where neither can say, a call inside a
-//! subagent's start-to-stop window is that subagent's, an ESTIMATE. THE PHASES (D31, D32): a task's segments between decision points, the
-//! session's calls, its working, waiting and idle time, and the subagent runs started in each. THE SKELETON (D33): a task's start, every
-//! agent returned, every cohort and gate run, every plan heading stamped `part B (<UTC>)` or `Approach (re-answered <UTC>)`, and its tick.
+// Whose time, each task's phases and its decision-log skeleton, for `make feature-report` (feature 385 amendment 4, plan D30-D33; ported
+// from `scripts/measure/task_phases.py` by feature 449 T119, `ask:449-T83-scope`, no door).
+//
+// WHY (the GM, 2026-10-18, asking T03's 2 h 25 min broken down before T04): the report put 64% of T03 under "thinking", but 202 of the 549
+// tool calls in T03's window were its SUBAGENTS' - a subagent's tool calls reach the session's hooks under the session's id with no
+// marker - so it could not say what the session did and what its reviewers did. And T03's decision log was written from memory.
+//
+// WHOSE CALL (D30). A tool event is a subagent's when its `tool_use` id is in a subagent transcript of its session
+// (`<projects>/<project>/<sid>/subagents/agent-<aid>.jsonl`), or when the hook recorded `by`. Where neither can say, a call inside a
+// subagent's start-to-stop window is that subagent's, an ESTIMATE. THE PHASES (D31, D32): a task's segments between decision points, the
+// session's calls, its working, waiting and idle time, and the subagent runs started in each. THE SKELETON (D33): a task's start, every
+// agent returned, every cohort and gate run, every plan heading stamped `part B (<UTC>)` or `Approach (re-answered <UTC>)`, and its tick.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -32,10 +32,10 @@ static STAMP: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// (start, stop, a label) of a run or a span.
+// (start, stop, a label) of a run or a span.
 pub type Span = (f64, f64, String);
 
-/// A cohort or gate run, the skeleton's (D33): a make target starting `cohort`, one the event log files as a `gate`, or `verify`.
+// A cohort or gate run, the skeleton's (D33): a make target starting `cohort`, one the event log files as a `gate`, or `verify`.
 #[must_use]
 pub fn measured_run(e: &Event) -> bool {
     let target = or_s(e, "make");
@@ -43,9 +43,9 @@ pub fn measured_run(e: &Event) -> bool {
         && (target.starts_with("cohort") || is(e, "cat", "gate") || target == "verify")
 }
 
-/// (`tool_use` id -> the subagent that made it, the subagent runs whose transcripts were found), from each session's subagent transcripts.
-/// The sessions and their files are read in sorted order: the Python's set and `glob` gave theirs unordered, which only a tool id in two
-/// transcripts could tell apart.
+// (`tool_use` id -> the subagent that made it, the subagent runs whose transcripts were found), from each session's subagent transcripts.
+// The sessions and their files are read in sorted order: the Python's set and `glob` gave theirs unordered, which only a tool id in two
+// transcripts could tell apart.
 #[must_use]
 pub fn subagent_calls(
     sids: &[String],
@@ -83,9 +83,9 @@ pub fn subagent_calls(
     (out, found)
 }
 
-/// sid -> (start, stop, aid) of every subagent run logged with both ends, sorted (`_windows`). A stop ENDS its run (feature 451
-/// T324): a resumed agent stops again under its id, and with its first start kept for every later stop, each later window ran from
-/// that first start - across the time between its runs, where a call is the session's own.
+// sid -> (start, stop, aid) of every subagent run logged with both ends, sorted (`_windows`). A stop ENDS its run (feature 451
+// T324): a resumed agent stops again under its id, and with its first start kept for every later stop, each later window ran from
+// that first start - across the time between its runs, where a call is the session's own.
 fn windows(events: &[Event]) -> Result<HashMap<String, Vec<Span>>, Raised> {
     let mut started: HashMap<String, f64> = HashMap::new();
     let mut out: HashMap<String, Vec<Span>> = HashMap::new();
@@ -109,12 +109,12 @@ fn windows(events: &[Event]) -> Result<HashMap<String, Vec<Span>>, Raised> {
     Ok(out)
 }
 
-/// The events, each subagent's tool event marked `by` its subagent and `how` it was told (D30): `transcript`, `hook`, or - inside the
-/// window of a run whose own transcript was not `found` - `window`, the estimate.
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// The events, each subagent's tool event marked `by` its subagent and `how` it was told (D30): `transcript`, `hook`, or - inside the
+// window of a run whose own transcript was not `found` - `window`, the estimate.
+//
+// # Errors
+//
+// An event time the Python could not read.
 #[expect(clippy::implicit_hasher, reason = "the maps `subagent_calls` makes")]
 pub fn attribute(
     events: Vec<Event>,
@@ -147,7 +147,7 @@ pub fn attribute(
     Ok(out)
 }
 
-/// How each subagent tool call was told from the session's (`attribution`).
+// How each subagent tool call was told from the session's (`attribution`).
 #[must_use]
 pub fn attribution(events: &[Event]) -> Tally<String> {
     let mut out = Tally::default();
@@ -160,7 +160,7 @@ pub fn attribution(events: &[Event]) -> Tally<String> {
     out
 }
 
-/// The session's own events: every event but a subagent's tool call.
+// The session's own events: every event but a subagent's tool call.
 #[must_use]
 pub fn session_events(events: &[Event]) -> Vec<Event> {
     events
@@ -170,7 +170,7 @@ pub fn session_events(events: &[Event]) -> Vec<Event> {
         .collect()
 }
 
-/// (the session's tool calls, its subagents' tool calls).
+// (the session's tool calls, its subagents' tool calls).
 #[must_use]
 pub fn call_counts(events: &[Event]) -> (usize, usize) {
     let pre = events.iter().filter(|e| is(e, "ev", "PreToolUse"));
@@ -178,14 +178,14 @@ pub fn call_counts(events: &[Event]) -> (usize, usize) {
     (pre.count() - sub, sub)
 }
 
-/// (start, stop, type, verdict) of every subagent run with both ends logged.
+// (start, stop, type, verdict) of every subagent run with both ends logged.
 pub type Run = (f64, f64, String, String);
 
-/// Every subagent run with both ends logged (`subagent_runs`).
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// Every subagent run with both ends logged (`subagent_runs`).
+//
+// # Errors
+//
+// An event time the Python could not read.
 pub fn subagent_runs(events: &[Event]) -> Result<Vec<Run>, Raised> {
     let mut started: HashMap<String, (f64, String)> = HashMap::new();
     let mut out = Vec::new();
@@ -206,12 +206,12 @@ pub fn subagent_runs(events: &[Event]) -> Result<Vec<Run>, Raised> {
     Ok(out)
 }
 
-/// (launch, return, type) of every session `Agent` call that ran in the foreground - its run's `SubagentStop` before the call returned
-/// (D31): the session waits through it, no `Stop` marking the wait.
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// (launch, return, type) of every session `Agent` call that ran in the foreground - its run's `SubagentStop` before the call returned
+// (D31): the session waits through it, no `Stop` marking the wait.
+//
+// # Errors
+//
+// An event time the Python could not read.
 pub fn foreground_spans(events: &[Event]) -> Result<Vec<Span>, Raised> {
     let pre: HashMap<String, &Event> = events
         .iter()
@@ -242,7 +242,7 @@ pub fn foreground_spans(events: &[Event]) -> Result<Vec<Span>, Raised> {
     Ok(out)
 }
 
-/// The type of the foreground run whose span holds `t`, or "".
+// The type of the foreground run whose span holds `t`, or "".
 #[must_use]
 pub fn in_span(t: f64, spans: &[Span]) -> &str {
     spans
@@ -251,7 +251,7 @@ pub fn in_span(t: f64, spans: &[Span]) -> &str {
         .map_or("", |(_, _, k)| k.as_str())
 }
 
-/// The events of each session, in the order the sessions first appear.
+// The events of each session, in the order the sessions first appear.
 #[must_use]
 pub fn by_sid(events: &[Event]) -> Vec<Vec<&Event>> {
     let mut order: Vec<String> = Vec::new();
@@ -269,11 +269,11 @@ pub fn by_sid(events: &[Event]) -> Vec<Vec<&Event>> {
         .collect()
 }
 
-/// (start, end, `work` | `wait` | `idle`) of every gap between two of the session's events, per session (D31, `_gaps`).
-///
-/// # Errors
-///
-/// An event time the Python could not read.
+// (start, end, `work` | `wait` | `idle`) of every gap between two of the session's events, per session (D31, `_gaps`).
+//
+// # Errors
+//
+// An event time the Python could not read.
 pub fn gaps(events: &[Event]) -> Result<Vec<Span>, Raised> {
     let fg = foreground_spans(events)?;
     let own = session_events(events);
@@ -305,7 +305,7 @@ fn clip(spans: &[Span], lo: f64, hi: f64) -> Tally<String> {
     out
 }
 
-/// The task's decision points as (time, what): the plan and arbiter rulings returned between `start` and `end` (`_cuts`).
+// The task's decision points as (time, what): the plan and arbiter rulings returned between `start` and `end` (`_cuts`).
 fn cuts(
     events: &[Event],
     start: f64,
@@ -332,24 +332,24 @@ fn cuts(
     Ok(out)
 }
 
-/// What the phases read once a report: the gaps and the runs (`phase_rows` computed both again for each task, the same each time).
+// What the phases read once a report: the gaps and the runs (`phase_rows` computed both again for each task, the same each time).
 pub struct Phases<'a> {
-    /// The events.
+    // The events.
     pub events: &'a [Event],
-    /// [`gaps`].
+    // [`gaps`].
     pub gaps: Vec<Span>,
-    /// [`subagent_runs`].
+    // [`subagent_runs`].
     pub runs: Vec<Run>,
-    /// The session's own `PreToolUse` events.
+    // The session's own `PreToolUse` events.
     pub own: Vec<&'a Event>,
 }
 
 impl<'a> Phases<'a> {
-    /// Read once.
-    ///
-    /// # Errors
-    ///
-    /// An event time the Python could not read.
+    // Read once.
+    //
+    // # Errors
+    //
+    // An event time the Python could not read.
     pub fn new(events: &'a [Event]) -> Result<Self, Raised> {
         Ok(Self {
             events,
@@ -362,12 +362,12 @@ impl<'a> Phases<'a> {
         })
     }
 
-    /// One row per phase of `task` (D32): span, what ended it, the session's calls, working, waiting and idle minutes, the subagents
-    /// that started in it (`phase_rows`).
-    ///
-    /// # Errors
-    ///
-    /// An event time the Python could not read.
+    // One row per phase of `task` (D32): span, what ended it, the session's calls, working, waiting and idle minutes, the subagents
+    // that started in it (`phase_rows`).
+    //
+    // # Errors
+    //
+    // An event time the Python could not read.
     pub fn rows(
         &self,
         task: &str,
@@ -420,11 +420,11 @@ impl<'a> Phases<'a> {
         Ok(rows)
     }
 
-    /// `task`'s decision-log skeleton (D33), in time order, each with an empty cell for what decided it (`skeleton_rows`).
-    ///
-    /// # Errors
-    ///
-    /// An event time, a plan stamp or a duration the Python could not read.
+    // `task`'s decision-log skeleton (D33), in time order, each with an empty cell for what decided it (`skeleton_rows`).
+    //
+    // # Errors
+    //
+    // An event time, a plan stamp or a duration the Python could not read.
     pub fn skeleton(
         &self,
         task: &str,

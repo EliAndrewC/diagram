@@ -1,9 +1,9 @@
-//! A filing under a `make pool-run` list with `FOLLOW=1` (477 T344): it joins the run's end from a listed task's own builder tree.
+// A filing under a `make pool-run` list with `FOLLOW=1` (477 T344): it joins the run's end from a listed task's own builder tree.
 
 use super::*;
 
-/// 477 T344: under a run list with `FOLLOW=1`, a task filed in the pool tree held for a listed task joins the run's end; filed
-/// from no held tree it is held as it is filed.
+// 477 T344: under a run list with `FOLLOW=1`, a task filed in the pool tree held for a listed task joins the run's end; filed
+// from no held tree it is held as it is filed.
 #[test]
 fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     use l7r_shared::{builder_pool, pool_hold};
@@ -66,8 +66,8 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     assert!(by.stdout.contains(line), "{}{}", by.stdout, by.stderr);
 }
 
-/// 477 T360: a follow-up filed with a kind tag joins a `FOLLOW=1` run with its kind recorded, so its own follow-ups count under it;
-/// one with no tag records none.
+// 477 T360: a follow-up filed with a kind tag joins a `FOLLOW=1` run with its kind recorded, so its own follow-ups count under it;
+// one with no tag records none.
 #[test]
 fn a_filing_s_kind_is_recorded_on_the_run() {
     use l7r_shared::pool_hold;
@@ -93,9 +93,9 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
     assert_eq!(kinds, [(r.joined[0].as_str(), "local")]);
 }
 
-/// 477 T464: under a run list a tooling or bug filing by the session (from no held pool tree, no parents named) joins the run's end
-/// in place of being held for the GM's go, FOLLOW on or off; a map filing that is no bug, or a filing with no kind, is held, its own
-/// output saying why and how it joins; under the pause every filing stays held.
+// 477 T464: under a run list a tooling or bug filing by the session (from no held pool tree, no parents named) joins the run's end
+// in place of being held for the GM's go, FOLLOW on or off; a map filing that is no bug, or a filing with no kind, is held, its own
+// output saying why and how it joins; under the pause every filing stays held.
 #[test]
 fn a_session_s_tooling_or_bug_filing_joins_a_run() {
     use l7r_shared::pool_hold;

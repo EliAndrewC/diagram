@@ -1,5 +1,5 @@
-//! The sweep on a fixture tree: a root, its projects' transcripts, a state directory, and the clock set four days ahead so whatever
-//! the test does not freshen is idle.
+// The sweep on a fixture tree: a root, its projects' transcripts, a state directory, and the clock set four days ahead so whatever
+// the test does not freshen is idle.
 
 use std::fs::File;
 use std::os::unix::fs::PermissionsExt;
@@ -88,13 +88,13 @@ fn hold(cwd: &Path, out: Option<&Path>) -> Child {
         .unwrap()
 }
 
-/// The child's `/proc/<pid>/<link>` names `path` already: `spawn` returns once the child has exec'd, its cwd and open files set.
+// The child's `/proc/<pid>/<link>` names `path` already: `spawn` returns once the child has exec'd, its cwd and open files set.
 fn shows(child: &Child, link: &str, path: &Path) {
     let at = std::fs::read_link(format!("/proc/{}/{link}", child.id())).ok();
     assert_eq!(at, Some(std::fs::canonicalize(path).unwrap()));
 }
 
-/// Wait, up to 5 s, until no process but `holders` has its cwd or an open file under `base`.
+// Wait, up to 5 s, until no process but `holders` has its cwd or an open file under `base`.
 fn only_held_by(base: &Path, holders: &[u32]) {
     let base = std::fs::canonicalize(base).unwrap();
     let others = || {
@@ -119,7 +119,7 @@ fn only_held_by(base: &Path, holders: &[u32]) {
     }));
 }
 
-/// The fixture every judgment is read from: one entry per rule.
+// The fixture every judgment is read from: one entry per rule.
 fn plant(base: &Path, c: &Config) {
     let (r, p) = (&c.root, &c.projects);
     put(&r.join("-proj/idle/scratchpad/a"), false);

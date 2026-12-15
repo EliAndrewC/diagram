@@ -1,5 +1,5 @@
-//! Feature 451 T512: a landed task's size, counts, turns and tokens beside its minutes, each with its share - the subject forms, the
-//! line classes, and the command over a fixture task with a test-and-source diff, a bundle, a tick and two test runs.
+// Feature 451 T512: a landed task's size, counts, turns and tokens beside its minutes, each with its share - the subject forms, the
+// line classes, and the command over a fixture task with a test-and-source diff, a bundle, a tick and two test runs.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -114,8 +114,8 @@ fn every_category_has_its_group() {
     assert_eq!(GROUPS.len(), 7);
 }
 
-/// The turns' edges: an agent with no task is the feature's `-`, a page session's transcript is no main session's, and the session's
-/// calls booked to no task carry their tokens; a transcript that is no `.jsonl` is read as nothing.
+// The turns' edges: an agent with no task is the feature's `-`, a page session's transcript is no main session's, and the session's
+// calls booked to no task carry their tokens; a transcript that is no `.jsonl` is read as nothing.
 #[test]
 fn an_untasked_agent_a_page_session_and_the_unbooked_calls_tokens() {
     use super::super::where_time::columns::{spent, Agent};
@@ -170,7 +170,7 @@ fn an_untasked_agent_a_page_session_and_the_unbooked_calls_tokens() {
     assert!(t.calls().is_empty() && t.session().is_empty());
 }
 
-/// One commit in `root`, its files written and added, at a time inside the read-back.
+// One commit in `root`, its files written and added, at a time inside the read-back.
 fn commit(root: &Path, subject: &str, files: &[(&str, &str)]) {
     for (p, text) in files {
         put(root, p, text);
@@ -183,7 +183,7 @@ fn commit(root: &Path, subject: &str, files: &[(&str, &str)]) {
     );
 }
 
-/// A usage row of a transcript.
+// A usage row of a transcript.
 fn usage(id: &str, t: &str, (out, fresh, cached, created): (u64, u64, u64, u64)) -> String {
     format!(
         "{}\n",
@@ -192,7 +192,7 @@ fn usage(id: &str, t: &str, (out, fresh, cached, created): (u64, u64, u64, u64))
     )
 }
 
-/// A usage row whose message makes one Bash call, `id` running `command`.
+// A usage row whose message makes one Bash call, `id` running `command`.
 fn usage_with(id: &str, t: &str, n: (u64, u64, u64, u64), tool: &str, command: &str) -> String {
     let mut row: Value = serde_json::from_str(usage(id, t, n).trim()).unwrap();
     row["message"]["content"] =
@@ -206,9 +206,9 @@ fn append(p: &Path, text: &str) {
     std::fs::write(p, t).unwrap();
 }
 
-/// The red-first fixture: 451-x T1 lands with a test-and-source diff, a bundle's commit naming it and T9, a tick commit and another
-/// feature's repair of its own T1; its `make static` run holds a build and two test runs; its builder made two calls (one written
-/// twice), its plan review one, and the session three - one running its `make static T=T1` (451 T513), and two replies.
+// The red-first fixture: 451-x T1 lands with a test-and-source diff, a bundle's commit naming it and T9, a tick commit and another
+// feature's repair of its own T1; its `make static` run holds a build and two test runs; its builder made two calls (one written
+// twice), its plan review one, and the session three - one running its `make static T=T1` (451 T513), and two replies.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -328,8 +328,8 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
     }
 }
 
-/// A landed task whose builders stopped (451 T512's own table): its own path beside its stopped stretches, each category's minutes
-/// largest first, summed - another task's stopped seconds never in its line.
+// A landed task whose builders stopped (451 T512's own table): its own path beside its stopped stretches, each category's minutes
+// largest first, summed - another task's stopped seconds never in its line.
 #[test]
 fn a_tasks_own_table_lists_its_stopped_stretches_by_what_was_in_flight() {
     let key: Key = ("451-x".to_owned(), "T1".to_owned());

@@ -1,16 +1,16 @@
-//! THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md` (and
-//! the `request/<nn>-<heading>.md` parts `make request-split` cuts it into, 477 T294), the
-//! reviewer notes (`docs/process/reviewer-notes.md` and its parts `docs/process/reviewer-notes/part-<n>.md`, 484 T34; out of 449's
-//! directory since 479 T01), their coverage ledger
-//! (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
-//! the review ledger's month files (`docs/records/review-ledger/<YYYY-MM>[-N].md`, 484 T04). The guard refuses the session's Edit of any other file of
-//! the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
-//! FILES names (`l7r_gate_land`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
-//! because both read it and the guard reaches no gate crate.
+// THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md` (and
+// the `request/<nn>-<heading>.md` parts `make request-split` cuts it into, 477 T294), the
+// reviewer notes (`docs/process/reviewer-notes.md` and its parts `docs/process/reviewer-notes/part-<n>.md`, 484 T34; out of 449's
+// directory since 479 T01), their coverage ledger
+// (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
+// the review ledger's month files (`docs/records/review-ledger/<YYYY-MM>[-N].md`, 484 T04). The guard refuses the session's Edit of any other file of
+// the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
+// FILES names (`l7r_gate_land`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
+// because both read it and the guard reaches no gate crate.
 // GUARD_EDIT_OK: feature 462 T626 - a new operation, the coordinator's kept files the guard and file-staged share
 
-/// Whether the clone's file, by its path's components from the clone's root, is one the coordinating session keeps.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
+// Whether the clone's file, by its path's components from the clone's root, is one the coordinating session keeps.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 #[must_use]
 pub fn kept(parts: &[&str]) -> bool {
     match parts {
@@ -38,16 +38,16 @@ pub fn kept(parts: &[&str]) -> bool {
     }
 }
 
-/// Whether a file name is one of the reviewer notes' parts, `part-<n>.md` (484 T34: the notes split within the 20,000-byte bar, a
-/// new note written at the end of the last part).
+// Whether a file name is one of the reviewer notes' parts, `part-<n>.md` (484 T34: the notes split within the 20,000-byte bar, a
+// new note written at the end of the last part).
 fn notes_part(name: &str) -> bool {
     name.strip_prefix("part-")
         .and_then(|r| r.strip_suffix(".md"))
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// [`kept`] for a path as git names it, relative to the clone's root with `/` between its components.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
+// [`kept`] for a path as git names it, relative to the clone's root with `/` between its components.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 #[must_use]
 pub fn kept_path(rel: &str) -> bool {
     kept(&rel.split('/').collect::<Vec<_>>())
@@ -57,7 +57,7 @@ pub fn kept_path(rel: &str) -> bool {
 mod tests {
     use super::kept_path;
 
-    /// 477 T330: a tasks.md rolled over into `tasks/` parts is kept in its parts too, its boxes the session's to file there.
+    // 477 T330: a tasks.md rolled over into `tasks/` parts is kept in its parts too, its boxes the session's to file there.
     #[test]
     fn a_rolled_over_tasks_md_s_part_is_kept() {
         assert!(kept_path("specs/477-x/tasks/01-t01-to-t31.md"));

@@ -1,12 +1,12 @@
-//! The canonical download list, the GM's marked copy, ingest and sync (feature 313; feature 449 T80, from `downloads.py`).
-//!
-//! WHY (the GM, 2026-10-02, `specs/313-download-list/request.md`): the list of sources only the GM can fetch *"deserves to be in source control somewhere"*, and the
-//! GM's working file *"should be an actual copy and not the canonical source"*. Per entry, *"a space that is already set aside, where I can either check a box
-//! (i.e. turning `[ ]` into `[x]`)"*; the GM marks the copy, says "ingest", and the marks are recorded here; the GM says "sync", and the copy is replaced from here.
-//!
-//! The canonical list is the folder `research/to-download/` (`parts.rs`); what was last imported, synced and ingested is `research/to-download.state.json`; the GM's copy is
-//! `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md`, written by `sync` alone (`download-copy-hooks` refuses a session's own write to it). Ingest ends by running the
-//! archive's inbox, in process since feature 449 T147 (where it ran `archive_ops.py inbox` by path); nothing here runs Python.
+// The canonical download list, the GM's marked copy, ingest and sync (feature 313; feature 449 T80, from `downloads.py`).
+//
+// WHY (the GM, 2026-10-02, `specs/313-download-list/request.md`): the list of sources only the GM can fetch *"deserves to be in source control somewhere"*, and the
+// GM's working file *"should be an actual copy and not the canonical source"*. Per entry, *"a space that is already set aside, where I can either check a box
+// (i.e. turning `[ ]` into `[x]`)"*; the GM marks the copy, says "ingest", and the marks are recorded here; the GM says "sync", and the copy is replaced from here.
+//
+// The canonical list is the folder `research/to-download/` (`parts.rs`); what was last imported, synced and ingested is `research/to-download.state.json`; the GM's copy is
+// `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md`, written by `sync` alone (`download-copy-hooks` refuses a session's own write to it). Ingest ends by running the
+// archive's inbox, in process since feature 449 T147 (where it ran `archive_ops.py inbox` by path); nothing here runs Python.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ mod ingest;
 pub mod parse;
 pub mod parts;
 
-/// The canonical list: a folder of parts since 477 T202 ([`parts`]).
+// The canonical list: a folder of parts since 477 T202 ([`parts`]).
 pub const CANON: &str = "research/to-download";
 const STATE: &str = "research/to-download.state.json";
 const HIGH_RISK: &str = "specs/312-uncited-source-catalog/high-risk-sources.md";
@@ -35,11 +35,11 @@ fn compiled(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// `ingest`'s archive step: `record archive inbox <args>` from the clone, which `record`'s dispatch hands in (feature 449 T147: the
-/// `archive` crate builds on this one, so it is reached through this, never named).
+// `ingest`'s archive step: `record archive inbox <args>` from the clone, which `record`'s dispatch hands in (feature 449 T147: the
+// `archive` crate builds on this one, so it is reached through this, never named).
 pub type Inbox<'a> = dyn Fn(&Path, &[String]) -> Reply + 'a;
 
-/// Where this run works: the clone, the GM's copy, `ingest`'s archive step and how long `add` waits for the lock.
+// Where this run works: the clone, the GM's copy, `ingest`'s archive step and how long `add` waits for the lock.
 pub(super) struct Ctx<'a> {
     pub(super) root: PathBuf,
     pub(super) copy: PathBuf,
@@ -55,7 +55,7 @@ fn sha(text: &str) -> String {
     l7r_shared::sha256::hex(text.as_bytes())
 }
 
-/// `datetime.date.today()`: the local date, as `date(1)` reads the same zone.
+// `datetime.date.today()`: the local date, as `date(1)` reads the same zone.
 fn today() -> String {
     let done = Command::new("date").arg("+%F").output();
     done.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
@@ -70,7 +70,7 @@ fn load_state(root: &Path) -> Result<Value, String> {
     serde_json::from_str(&read(&path)?).map_err(text_err)
 }
 
-/// Every object's keys in sorted order, as `json.dumps(sort_keys=True)`.
+// Every object's keys in sorted order, as `json.dumps(sort_keys=True)`.
 fn sorted(value: &Value) -> Value {
     let Value::Object(map) = value else {
         return value.clone();
@@ -91,7 +91,7 @@ fn save_state(root: &Path, state: &Value) -> Result<(), String> {
 
 type Options = (Vec<(String, String)>, Vec<String>);
 
-/// A value from `--name value` or `--name=value`, and the words that were neither; None where a flag is not one of `names` or lacks its value.
+// A value from `--name value` or `--name=value`, and the words that were neither; None where a flag is not one of `names` or lacks its value.
 fn options(args: &[String], names: &[&str]) -> Option<Options> {
     let (mut found, mut plain) = (Vec::new(), Vec::new());
     let mut rest = args.iter();
@@ -253,8 +253,8 @@ fn cli_at(args: &[String], ctx: &Ctx) -> Reply {
         .unwrap_or_else(|why| reply(String::new(), format!("downloads: REFUSED - {why}\n"), 1))
 }
 
-/// `l7r-gate record downloads ...`, `ingest`'s archive step `inbox` (the archive's inbox, in process since feature 449 T147 where it ran
-/// `archive_ops.py inbox` by path).
+// `l7r-gate record downloads ...`, `ingest`'s archive step `inbox` (the archive's inbox, in process since feature 449 T147 where it ran
+// `archive_ops.py inbox` by path).
 #[must_use]
 pub fn cli(args: &[String], root: &Path, inbox: &Inbox<'_>) -> Reply {
     let gm = std::env::var("L7R_GM_SOURCES")

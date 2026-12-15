@@ -1,4 +1,4 @@
-//! What each push gate judges, and the push's runner.
+// What each push gate judges, and the push's runner.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -22,8 +22,8 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-/// The guard log of these tests, never the live one (451 T143): one directory for the process, set once before any fixture, as the
-/// arbiter, land, plan and task crates' tests set theirs - a value the closing row's `log_write` and any script a test spawns both read.
+// The guard log of these tests, never the live one (451 T143): one directory for the process, set once before any fixture, as the
+// arbiter, land, plan and task crates' tests set theirs - a value the closing row's `log_write` and any script a test spawns both read.
 fn quiet_log() {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -33,10 +33,10 @@ fn quiet_log() {
     });
 }
 
-/// A clone at its first commit with `origin/main` there, written by `crate::fixture::built`. The ref is set where it was pushed to a bare
-/// origin and fetched back (the push reads only `origin/main`), and the history written in one `git fast-import` where `git init`, an
-/// add, a commit, a push and a fetch started git a dozen times, most of a test's time against FR-008's tenth of a second (feature 449
-/// T167).
+// A clone at its first commit with `origin/main` there, written by `crate::fixture::built`. The ref is set where it was pushed to a bare
+// origin and fetched back (the push reads only `origin/main`), and the history written in one `git fast-import` where `git init`, an
+// add, a commit, a push and a fetch started git a dozen times, most of a test's time against FR-008's tenth of a second (feature 449
+// T167).
 fn repo() -> l7r_shared::tempdir::Held<PathBuf> {
     quiet_log();
     let (dir, _) = crate::fixture::built(
@@ -114,8 +114,8 @@ fn a_records_only_delta_skips_every_gate() {
     }
 }
 
-/// 461 T34: at a hand-in the delta is read from the base it names - a staged batch's code below it is not the work's, and the work
-/// applied on it uncommitted is.
+// 461 T34: at a hand-in the delta is read from the base it names - a staged batch's code below it is not the work's, and the work
+// applied on it uncommitted is.
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let work = repo();
@@ -148,8 +148,8 @@ fn a_pass_is_served_only_for_the_same_committed_content() {
     assert!(ask(&work, "claims").contains("passed already"));
 }
 
-/// Split from the test above (feature 449 T167, FR-008's tenth of a second: its eleven asks and passes took 144 ms): from the same
-/// committed pass, the code moving.
+// Split from the test above (feature 449 T167, FR-008's tenth of a second: its eleven asks and passes took 144 ms): from the same
+// committed pass, the code moving.
 #[test]
 fn a_pass_is_not_served_once_the_code_moves() {
     let work = repo();
@@ -163,7 +163,7 @@ fn a_pass_is_not_served_once_the_code_moves() {
     assert_eq!(ask(&work, "claims"), "");
 }
 
-/// Split from the test above (feature 449 T167): past the same commits, the gate's own scripts moved and a pass stored again is served.
+// Split from the test above (feature 449 T167): past the same commits, the gate's own scripts moved and a pass stored again is served.
 #[test]
 fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
     let work = repo();
@@ -266,7 +266,7 @@ fn lines(path: &Path) -> usize {
         .count()
 }
 
-/// The landing's first pass (451 T307 part 2): every refusing row said, in the table's order, and a self-test past a refusal kept.
+// The landing's first pass (451 T307 part 2): every refusing row said, in the table's order, and a self-test past a refusal kept.
 #[test]
 fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     let root = tree();
@@ -294,10 +294,10 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     assert_eq!(cli(&words).code, 0);
 }
 
-/// 464 T152, red first: a refusing row's own last lines ride its `sync-with-main:` line under `--every`, so a later row's output
-/// cannot cut them from the landing's one 600-character tail (`land/cheap.rs`, `every_row_said`) - lane-43 read audit-register's
-/// item line, which names its file, cut so, as a row naming no change, and stopped. A row that says nothing keeps its bare line,
-/// and the push's own run (no `--every`) its shell's line.
+// 464 T152, red first: a refusing row's own last lines ride its `sync-with-main:` line under `--every`, so a later row's output
+// cannot cut them from the landing's one 600-character tail (`land/cheap.rs`, `every_row_said`) - lane-43 read audit-register's
+// item line, which names its file, cut so, as a row naming no change, and stopped. A row that says nothing keeps its bare line,
+// and the push's own run (no `--every`) its shell's line.
 #[test]
 fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
     let root = tree();
@@ -329,9 +329,9 @@ fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
     assert_eq!(first.stderr, "sync-with-main: says refused\n");
 }
 
-/// 462 T631, red first on lane-63's spec-lint row (2026-12-01, attempts/lane-63-1.log): its finding line names its file FIRST and runs
-/// past 300 characters, its summary line follows, so the row's last 300 characters began mid-explanation ("ot observation, ...") and
-/// named no path of 358 T05's research.md. A row's own lines are its first lines, each cut to its head, and its last (summary) line.
+// 462 T631, red first on lane-63's spec-lint row (2026-12-01, attempts/lane-63-1.log): its finding line names its file FIRST and runs
+// past 300 characters, its summary line follows, so the row's last 300 characters began mid-explanation ("ot observation, ...") and
+// named no path of 358 T05's research.md. A row's own lines are its first lines, each cut to its head, and its last (summary) line.
 #[test]
 fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
     let root = tree();
@@ -449,8 +449,8 @@ fn a_passed_self_test_is_kept_until_its_code_changes_and_a_failure_never_is() {
 
 const GATE_KEPT: Row = Row("gate-kept", Tool::Gate, &["good"], "unused", true, "");
 
-/// A Rust self-test is kept per binary and per version of `scripts/` (T109): run again when the binary is rebuilt, when the scripts
-/// move, with the cache off, and every time where the binary's file cannot be read.
+// A Rust self-test is kept per binary and per version of `scripts/` (T109): run again when the binary is rebuilt, when the scripts
+// move, with the cache off, and every time where the binary's file cannot be read.
 #[test]
 fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
     let root = tree();
@@ -484,8 +484,8 @@ fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
     assert!(binary_id(&root.join("no-binary")).is_none());
 }
 
-/// The closing row's refusal ends the run, and its guard-log row lands in the crate's scratch log, never under `$HOME` (451 T143: this
-/// test and the every-row run wrote two `closing-owes` rows into `~/.claude/guard-log` a run, measured 2026-11-27 under an empty HOME).
+// The closing row's refusal ends the run, and its guard-log row lands in the crate's scratch log, never under `$HOME` (451 T143: this
+// test and the every-row run wrote two `closing-owes` rows into `~/.claude/guard-log` a run, measured 2026-11-27 under an empty HOME).
 #[test]
 fn a_closing_refusal_ends_the_run() {
     let root = tree();
@@ -566,7 +566,7 @@ fn a_key_is_the_sha_of_the_gate_the_base_the_scripts_tree_and_the_listing_with_i
     );
 }
 
-/// The checks of the real table whose `delta:` need the tree holds.
+// The checks of the real table whose `delta:` need the tree holds.
 fn delta_rows_that_run(root: &Path) -> Vec<&'static str> {
     let mut ran: Vec<&str> = CHECKS
         .iter()
@@ -633,8 +633,8 @@ fn the_timing_rows_start_with_the_one_process_run() {
     assert!(rows[0].1.is_some() && rows.len() == CHECKS.len() + 1);
 }
 
-/// The make-targets page asked in process (feature 449 T135, where the row ran `scripts/make-docs.py`): a current page passes, a stale one
-/// refuses with the row's line; its timing form is the gate command.
+// The make-targets page asked in process (feature 449 T135, where the row ran `scripts/make-docs.py`): a current page passes, a stale one
+// refuses with the row's line; its timing form is the gate command.
 #[test]
 fn the_make_page_row_runs_in_process() {
     let root = tree();
@@ -659,8 +659,8 @@ fn the_make_page_row_runs_in_process() {
         .ends_with("l7r-gate.sh"));
 }
 
-/// The record's and the glossary's rows ask the research crate's checks in process (feature 449 T148, `memo_check.py`'s two presets
-/// retired): a tree with no record refuses each as the Python's check refused it, its timing form the gate's command.
+// The record's and the glossary's rows ask the research crate's checks in process (feature 449 T148, `memo_check.py`'s two presets
+// retired): a tree with no record refuses each as the Python's check refused it, its timing form the gate's command.
 #[test]
 fn the_record_and_glossary_rows_run_in_process() {
     let row = |name: &str| CHECKS.iter().find(|r| r.0 == name).unwrap();

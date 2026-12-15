@@ -1,5 +1,5 @@
-//! Feature 462 T585: the window's red `lint` lines read as one row a clippy lint - reds, diagnostics, and the seconds from each red to
-//! its crate's next lint line in the same tree, shared by its diagnostics.
+// Feature 462 T585: the window's red `lint` lines read as one row a clippy lint - reds, diagnostics, and the seconds from each red to
+// its crate's next lint line in the same tree, shared by its diagnostics.
 
 use serde_json::{json, Value};
 
@@ -40,9 +40,9 @@ fn row(lint: &str, (reds, diagnostics): (usize, usize), (share, whole): (f64, f6
     }
 }
 
-/// A streak of two reds then a green in one tree, a red of another crate in another tree green after the window, a red naming no
-/// clippy lint, a red written before the field, a red never followed by a lint line, one followed past the cap, and a red before the window: each red's
-/// seconds run to its crate's next lint line in its tree, shared by its diagnostics, the window's reds alone counted.
+// A streak of two reds then a green in one tree, a red of another crate in another tree green after the window, a red naming no
+// clippy lint, a red written before the field, a red never followed by a lint line, one followed past the cap, and a red before the window: each red's
+// seconds run to its crate's next lint line in its tree, shared by its diagnostics, the window's reds alone counted.
 #[test]
 fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
     let mut before = red("a", "x", "00:59:00", &json!({"similar_names": 1}));
@@ -109,7 +109,7 @@ fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
     }
 }
 
-/// A window with no red lint line says so.
+// A window with no red lint line says so.
 #[test]
 fn a_window_with_no_red_lint_says_so() {
     // a line with no crates is read as one of no crate

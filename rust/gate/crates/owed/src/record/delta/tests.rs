@@ -1,10 +1,10 @@
-//! One computation's reads against the narrow git calls each family made before (feature 449 T107).
+// One computation's reads against the narrow git calls each family made before (feature 449 T107).
 
 use super::Delta;
 use crate::record::repo::git;
 use crate::record::testkit::{commit, edit_everything, put, record, PAGE};
 
-/// What the narrow `git diff --name-only` printed before the shared listing.
+// What the narrow `git diff --name-only` printed before the shared listing.
 fn narrow(root: &std::path::Path, base: &str, head: Option<&str>, specs: &[&str]) -> String {
     let mut args = vec!["diff", "--name-only", base];
     args.extend(head);
@@ -258,8 +258,8 @@ fn a_tree_with_no_repository_has_nothing_changed() {
     );
 }
 
-/// 461 T34: at a hand-in every base reader takes the base it names, so `record-owed` judges the work applied on it, not another task's
-/// staged batch below it.
+// 461 T34: at a hand-in every base reader takes the base it names, so `record-owed` judges the work applied on it, not another task's
+// staged batch below it.
 #[test]
 fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     let root = record("delta-hand-in");

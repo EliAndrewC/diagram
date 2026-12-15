@@ -1,7 +1,7 @@
-//! THE DEVELOP BRANCH LAYOUT (feature 463 T064, Step 3 unit T24; FR-008): `/diagram/.git` the common directory, every tree a linked
-//! worktree under `/diagram/.worktrees/` (`.git` a FILE in each), the coordinator's tree the registry's entry. A builder's hand-in from
-//! its `.worktrees/b1` is committed, kept and released as in the clone; the pool's log, the lane's log and the done refs it reads are
-//! the common directory's, found by the layout resolver from any of the trees.
+// THE DEVELOP BRANCH LAYOUT (feature 463 T064, Step 3 unit T24; FR-008): `/diagram/.git` the common directory, every tree a linked
+// worktree under `/diagram/.worktrees/` (`.git` a FILE in each), the coordinator's tree the registry's entry. A builder's hand-in from
+// its `.worktrees/b1` is committed, kept and released as in the clone; the pool's log, the lane's log and the done refs it reads are
+// the common directory's, found by the layout resolver from any of the trees.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +13,7 @@ use super::done;
 use crate::builder_tree::tests::{common_of, coordinator_entry, env, layout_world};
 use crate::builder_tree::{self, Env};
 
-/// A registry entry: `tree` held by `feature`'s `tasks`.
+// A registry entry: `tree` held by `feature`'s `tasks`.
 fn entry(tree: &Path, feature: &str, tasks: &[&str]) -> builder_pool::Tree {
     builder_pool::Tree {
         tree: tree.to_path_buf(),
@@ -23,8 +23,8 @@ fn entry(tree: &Path, feature: &str, tasks: &[&str]) -> builder_pool::Tree {
     }
 }
 
-/// The new layout ([`layout_world`]: the main checkout, the coordinator's tree the registry names) and a builder's tree `b1` held by
-/// 9001 T01 beside it under `.worktrees/`; and the environment.
+// The new layout ([`layout_world`]: the main checkout, the coordinator's tree the registry names) and a builder's tree `b1` held by
+// 9001 T01 beside it under `.worktrees/`; and the environment.
 fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, PathBuf, Env) {
     let (dir, coord) = layout_world(tag);
     commit(&coord, ".gitignore", "*.profraw\n");

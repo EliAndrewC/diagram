@@ -1,6 +1,6 @@
-//! The answer modes of `record record-owed` on a scratch record, refused and recorded as the Python did: one test of fifteen answers in
-//! order until feature 449 T164 split it at the answers that read nothing the earlier ones wrote (FR-008's tenth of a second), and moved
-//! the parts here from `tests.rs`, which they took past the 1,000-line bar.
+// The answer modes of `record record-owed` on a scratch record, refused and recorded as the Python did: one test of fifteen answers in
+// order until feature 449 T164 split it at the answers that read nothing the earlier ones wrote (FR-008's tenth of a second), and moved
+// the parts here from `tests.rs`, which they took past the 1,000-line bar.
 
 use super::super::answers::{
     bundle_less_refusal, fixed_answer, keep_reading, read_answer, store, write_answer,
@@ -8,10 +8,10 @@ use super::super::answers::{
 use super::run;
 use crate::record::testkit::{edit_everything, put, record};
 
-/// The answer modes, refused and recorded as the Python did. One scratch record answered fifteen times in order took 306 ms; it is
-/// split at the answers that read nothing the earlier ones wrote, each part on a record of its own (feature 449 T164, FR-008's
-/// tenth of a second): a record-format answer is refused without its result, a bundle or a reason, recorded with them, and an
-/// answer matching no owed unit records nothing.
+// The answer modes, refused and recorded as the Python did. One scratch record answered fifteen times in order took 306 ms; it is
+// split at the answers that read nothing the earlier ones wrote, each part on a record of its own (feature 449 T164, FR-008's
+// tenth of a second): a record-format answer is refused without its result, a bundle or a reason, recorded with them, and an
+// answer matching no owed unit records nothing.
 #[test]
 fn answers_are_recorded_and_refused_as_the_python_did() {
     let root = record("owed-answers");
@@ -83,7 +83,7 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
     );
 }
 
-/// A source-reader answer needs its reply, keeps what it read and quoted, and files what the reply found outside the change.
+// A source-reader answer needs its reply, keeps what it read and quoted, and files what the reply found outside the change.
 #[test]
 fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change() {
     let root = record("owed-answers-reader");
@@ -133,8 +133,8 @@ fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change()
     );
 }
 
-/// An answer with a bundle answers the units its manifest names, given its directory or the manifest itself (477 T123: 0359's
-/// record-format and translation-check answers, given `.../MANIFEST.md`, matched nothing), and a bundle that is not there is refused.
+// An answer with a bundle answers the units its manifest names, given its directory or the manifest itself (477 T123: 0359's
+// record-format and translation-check answers, given `.../MANIFEST.md`, matched nothing), and a bundle that is not there is refused.
 #[test]
 fn a_bundle_answers_the_units_its_manifest_names() {
     let root = record("owed-answers-bundle");
@@ -191,7 +191,7 @@ fn a_bundle_answers_the_units_its_manifest_names() {
     );
 }
 
-/// A modal check's answer names its kinds, a write-up check's its key.
+// A modal check's answer names its kinds, a write-up check's its key.
 #[test]
 fn a_kind_or_a_key_answers_its_own_units() {
     let root = record("owed-answers-kind");
@@ -226,7 +226,7 @@ fn a_kind_or_a_key_answers_its_own_units() {
     assert!(key.stdout.contains("source-applicability:key-a"));
 }
 
-/// A fix by another check's finding is a quote-check's alone, and on notes owed one.
+// A fix by another check's finding is a quote-check's alone, and on notes owed one.
 #[test]
 fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
     let root = record("owed-answers-fixed");
@@ -265,7 +265,7 @@ fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
     );
 }
 
-/// A fix by another check's finding is refused while the quotation's keys were never kept.
+// A fix by another check's finding is refused while the quotation's keys were never kept.
 #[test]
 fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
     let root = record("owed-answers-fixed-refused");
@@ -286,7 +286,7 @@ fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
     assert_eq!(fixed.code, 2);
 }
 
-/// A fix by another check's finding answers its quote-check once the quotation's keys were kept.
+// A fix by another check's finding answers its quote-check once the quotation's keys were kept.
 #[test]
 fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
     let root = record("owed-answers-fixed-kept");
@@ -317,7 +317,7 @@ fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
     assert!(fixed.code == 0 && fixed.stdout.contains("as another check's fix"));
 }
 
-/// A note owed no quote-check answers none and refuses none, and a source-reader's answer on notes needs no bundle.
+// A note owed no quote-check answers none and refuses none, and a source-reader's answer on notes needs no bundle.
 #[test]
 fn a_fix_on_a_note_owed_nothing_answers_none() {
     let root = record("owed-answers-fixed-none");

@@ -1,32 +1,32 @@
-//! THE LANE'S ROUTINE MOVES, MADE BY ITS RUNNER (feature 468 T77). WHY: on 2026-12-02 the coordinating session took 198
-//! task-notification wakes at 8.6 to 10.1 model calls each, re-reading 430k to 590k tokens a call - cache reads 87-93% of its cost
-//! (the reviewer notes' fiftieth entry, `specs/449-rust-codebase/port-talk-gm-goal.md`). A move the runner can make from what it reads
-//! wakes no one; the session is woken only for a decision (an arbiter's ruling, a conflicting carry, a GM question).
-//!
-//! MADE HERE, after every step of the runner's loop (`runner::work_cli`), each logged as one `move` line of the lane's log
-//! (`move`, then the move's own fields), which `make task-time` counts (the measure crate's `task_time/book/lane.rs`, `moves_of`):
-//! - `moot`: a fix-up whose batch has ended and whose commit is carried, closed as `make repair-moot` closes it
-//!   (`crate::moot::routine`; 468 T62's case, lane-78's r124) - its done refs parked, so no hand-in's listing names it again.
-//!
-//! - `dispatch` and `woke` (468 T78, `crate::dispatch`): at the `lane-dispatch` knob's `runner`, a batch's owed tier review or
-//!   fix-up check dispatched by the runner itself - a headless `claude -p --agent tier-cycle` its hooks know by the environment
-//!   marker `L7R_LANE_AGENT` (`l7r_shared::lane_wake::agent`) - its `owed` line written moved, no wake (`dispatch`, logged where the
-//!   line is written, the snapshot run's `review.rs`); and, swept here, such an agent ended with no reply recorded, its line written
-//!   again unmoved (`woke`), the session's to dispatch as before.
-//!
-//! - `reap` (477 T05, `crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its
-//!   work is done (its reply recorded, its commit arrived or its batch ended) - lane-224's tier review, held open 10 h 46 min by a
-//!   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged; and (477 T09, `dispatch/builder/tier.rs`'s
-//!   `reap`) the correctness tier's repair builder past its grace after its hand-in answered every task its brief named.
-//!
-//! - `run-dispatch`, `run-ended`, `run-refused` and `run-landed` (477 T416, `crate::dispatch::run`): at the `run-dispatch` knob's
-//!   `runner`, the run list's next task briefed into a freed pool tree and its builder started headless; its end read from its
-//!   report, waking the session only where the report owes it something; the run list ticked whole on `develop`, then on
-//!   `origin/main`, said once each. Made by the runner's own thread every poll since 477 T453 (`crate::dispatch::run::beside`),
-//!   not after each step here: a step's gate held the run list for 17 minutes on 2026-12-13.
-//!
-//! NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
-//! builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
+// THE LANE'S ROUTINE MOVES, MADE BY ITS RUNNER (feature 468 T77). WHY: on 2026-12-02 the coordinating session took 198
+// task-notification wakes at 8.6 to 10.1 model calls each, re-reading 430k to 590k tokens a call - cache reads 87-93% of its cost
+// (the reviewer notes' fiftieth entry, `specs/449-rust-codebase/port-talk-gm-goal.md`). A move the runner can make from what it reads
+// wakes no one; the session is woken only for a decision (an arbiter's ruling, a conflicting carry, a GM question).
+//
+// MADE HERE, after every step of the runner's loop (`runner::work_cli`), each logged as one `move` line of the lane's log
+// (`move`, then the move's own fields), which `make task-time` counts (the measure crate's `task_time/book/lane.rs`, `moves_of`):
+// - `moot`: a fix-up whose batch has ended and whose commit is carried, closed as `make repair-moot` closes it
+//   (`crate::moot::routine`; 468 T62's case, lane-78's r124) - its done refs parked, so no hand-in's listing names it again.
+//
+// - `dispatch` and `woke` (468 T78, `crate::dispatch`): at the `lane-dispatch` knob's `runner`, a batch's owed tier review or
+//   fix-up check dispatched by the runner itself - a headless `claude -p --agent tier-cycle` its hooks know by the environment
+//   marker `L7R_LANE_AGENT` (`l7r_shared::lane_wake::agent`) - its `owed` line written moved, no wake (`dispatch`, logged where the
+//   line is written, the snapshot run's `review.rs`); and, swept here, such an agent ended with no reply recorded, its line written
+//   again unmoved (`woke`), the session's to dispatch as before.
+//
+// - `reap` (477 T05, `crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its
+//   work is done (its reply recorded, its commit arrived or its batch ended) - lane-224's tier review, held open 10 h 46 min by a
+//   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged; and (477 T09, `dispatch/builder/tier.rs`'s
+//   `reap`) the correctness tier's repair builder past its grace after its hand-in answered every task its brief named.
+//
+// - `run-dispatch`, `run-ended`, `run-refused` and `run-landed` (477 T416, `crate::dispatch::run`): at the `run-dispatch` knob's
+//   `runner`, the run list's next task briefed into a freed pool tree and its builder started headless; its end read from its
+//   report, waking the session only where the report owes it something; the run list ticked whole on `develop`, then on
+//   `origin/main`, said once each. Made by the runner's own thread every poll since 477 T453 (`crate::dispatch::run::beside`),
+//   not after each step here: a step's gate held the run list for 17 minutes on 2026-12-13.
+//
+// NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
+// builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
 
 use std::path::{Path, PathBuf};
 
@@ -34,16 +34,16 @@ use serde_json::{json, Value};
 
 use crate::log;
 
-/// The lane log's event a move writes.
+// The lane log's event a move writes.
 pub const MOVE: &str = "move";
-/// The move that closes an ended batch's carried fix-up.
+// The move that closes an ended batch's carried fix-up.
 pub const MOOT: &str = "moot";
-/// The reason the runner's moot line gives.
+// The reason the runner's moot line gives.
 pub const REASON: &str =
     "its batch has ended and its commit is carried - closed by the lane's runner (468 T77)";
 
-/// Every routine move the lane under `common` owes at `now`, made and logged: the `move` lines written. A line that cannot be
-/// written leaves its move made and unlogged - the moot line of the pool's log stands as its record.
+// Every routine move the lane under `common` owes at `now`, made and logged: the `move` lines written. A line that cannot be
+// written leaves its move made and unlogged - the moot line of the pool's log stands as its record.
 #[must_use]
 pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     let mut made = moots(common, crate::moot::routine(common, REASON, now), now);
@@ -102,22 +102,22 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     made
 }
 
-/// The runner's step `ran` with the routine moves made after it, now (`runner::work_cli`'s step): the step's own result, a move's
-/// failure never the step's.
-///
-/// # Errors
-///
-/// The step's own.
+// The runner's step `ran` with the routine moves made after it, now (`runner::work_cli`'s step): the step's own result, a move's
+// failure never the step's.
+//
+// # Errors
+//
+// The step's own.
 pub fn after(common: &Path, ran: Result<bool, String>) -> Result<bool, String> {
     let _ = sweep(common, &l7r_gate_core::record::repo::utc_now());
     ran
 }
 
-/// The reason the lane's moot line gives an owed repair whose change `origin/main` already holds (477 T115).
+// The reason the lane's moot line gives an owed repair whose change `origin/main` already holds (477 T115).
 pub const ON_MAIN_REASON: &str =
     "its change already stands on origin/main - closed by the lane (477 T115)";
 
-/// Each moot `closed` logged as one `move` line at `now`: the lines written.
+// Each moot `closed` logged as one `move` line at `now`: the lines written.
 fn moots(common: &Path, closed: Vec<crate::moot::Closed>, now: &str) -> Vec<Value> {
     let mut made = Vec::new();
     for c in closed {
@@ -129,15 +129,15 @@ fn moots(common: &Path, closed: Vec<crate::moot::Closed>, now: &str) -> Vec<Valu
     made
 }
 
-/// The owed repairs of the lane under `common` whose changes `origin/main` already holds, closed moot and logged at `now` (477
-/// T115, `crate::moot::on_main`).
+// The owed repairs of the lane under `common` whose changes `origin/main` already holds, closed moot and logged at `now` (477
+// T115, `crate::moot::on_main`).
 fn on_main(common: &Path, now: &str) -> Vec<Value> {
     let closed = crate::moot::on_main::held_by_main(common, ON_MAIN_REASON, now);
     moots(common, closed, now)
 }
 
-/// Before `make builder-next` reads the queue (477 T115): the clone of `cwd`'s owed repairs that `origin/main` already holds closed,
-/// so it never names one - r329's builder found nothing to do. Nothing outside a repository.
+// Before `make builder-next` reads the queue (477 T115): the clone of `cwd`'s owed repairs that `origin/main` already holds closed,
+// so it never names one - r329's builder found nothing to do. Nothing outside a repository.
 pub fn before_next(cwd: &Path) {
     if let Ok(Some(common)) = crate::lane::common_dir(cwd) {
         let _ = on_main(&common, &l7r_gate_core::record::repo::utc_now());

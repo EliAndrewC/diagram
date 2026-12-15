@@ -1,6 +1,6 @@
-//! The correctness tier's runner as the build of the lane's tree (feature 461 T184): its loop compares its build with the lane
-//! tree's tool before each step and goes on as the tree's launcher where they differ - the same pid, its lock handed down - and
-//! asks no build while the tree is held, the lane is held or the tree's HEAD has not moved since it last asked.
+// The correctness tier's runner as the build of the lane's tree (feature 461 T184): its loop compares its build with the lane
+// tree's tool before each step and goes on as the tree's launcher where they differ - the same pid, its lock handed down - and
+// asks no build while the tree is held, the lane is held or the tree's HEAD has not moved since it last asked.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -12,11 +12,11 @@ use super::outrun;
 use crate::runner::check::{holder, lock_path, stop};
 use crate::snapshot::lines;
 
-/// The lane tree's launcher stand-in: it "builds" - failing where `<common>/build-fails` exists - and prints its binary,
-/// `<common>/tool`, whose id the test writes beside it (`tool.build.json`); run as a runner handed its lock (`L7R_LANE_LOCK_FD`) it
-/// writes the descriptor and its words to `<common>/handed-down` and sleeps, the descriptor kept. It finds the common directory
-/// from its tree's `.git` file with shell builtins alone, forking nothing (468 T138): a `$(git ...)` whose fork failed at a full
-/// process table left it empty, so the stand-in printed `/tool` - no id, the ask `None` - and the tests asking `Some` went red.
+// The lane tree's launcher stand-in: it "builds" - failing where `<common>/build-fails` exists - and prints its binary,
+// `<common>/tool`, whose id the test writes beside it (`tool.build.json`); run as a runner handed its lock (`L7R_LANE_LOCK_FD`) it
+// writes the descriptor and its words to `<common>/handed-down` and sleeps, the descriptor kept. It finds the common directory
+// from its tree's `.git` file with shell builtins alone, forking nothing (468 T138): a `$(git ...)` whose fork failed at a full
+// process table left it empty, so the stand-in printed `/tool` - no id, the ask `None` - and the tests asking `Some` went red.
 const STAMPED: &str = "#!/bin/sh\n\
     read -r _ g < \"${0%/scripts/gates/*}/.git\"; c=${g%/worktrees/*}\n\
     [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
@@ -32,8 +32,8 @@ pub(super) struct World {
     pub(super) land: PathBuf,
 }
 
-/// A clone with the tiers' branches, the lane's tree in the pool's registry at its HEAD with [`STAMPED`] its launcher, and the
-/// tree's tool built from that HEAD: not [`OWN`].
+// A clone with the tiers' branches, the lane's tree in the pool's registry at its HEAD with [`STAMPED`] its launcher, and the
+// tree's tool built from that HEAD: not [`OWN`].
 pub(super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let clone = dir.path().join("repo");
@@ -85,14 +85,14 @@ pub(super) fn world(tag: &str) -> World {
     }
 }
 
-/// Where the runner of the test below leaves what it said, should it ever return.
+// Where the runner of the test below leaves what it said, should it ever return.
 fn returned(common: &Path) -> PathBuf {
     common.with_extension("returned")
 }
 
-/// The child of the test below: this test binary run again as the correctness tier's runner, in the common directory
-/// `T184_RUNNER_COMMON` names - where the lane tree's tool moved it never returns. Run by the harness on its own it is given a
-/// directory that is none, which the runner refuses before its lock, so the mark the test below finds absent is one a return writes.
+// The child of the test below: this test binary run again as the correctness tier's runner, in the common directory
+// `T184_RUNNER_COMMON` names - where the lane tree's tool moved it never returns. Run by the harness on its own it is given a
+// directory that is none, which the runner refuses before its lock, so the mark the test below finds absent is one a return writes.
 #[test]
 fn the_tier_s_runner_of_the_test_below() {
     let none = std::env::temp_dir().join(format!("t184-no-common-{}", std::process::id()));
@@ -107,9 +107,9 @@ fn the_tier_s_runner_of_the_test_below() {
     );
 }
 
-/// THE CORRECTNESS TIER'S RUNNER STARTS AGAIN ON THE LANE TREE'S NEW BUILD (461 T184): where that tool is no longer its build, it
-/// writes its `stop` line saying so and goes on as the tree's launcher under the SAME pid, the tier's lock held by the descriptor
-/// handed down - so `make lane-stop NOW=1` ends it, and nothing comes up after.
+// THE CORRECTNESS TIER'S RUNNER STARTS AGAIN ON THE LANE TREE'S NEW BUILD (461 T184): where that tool is no longer its build, it
+// writes its `stop` line saying so and goes on as the tree's launcher under the SAME pid, the tier's lock held by the descriptor
+// handed down - so `make lane-stop NOW=1` ends it, and nothing comes up after.
 #[test]
 fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_lock_kept() {
     let w = world("check-work-moved");
@@ -164,7 +164,7 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
     assert!(!crate::runner::held_at(&lock_path(&w.common)));
 }
 
-/// The loop asks before each step: where the tool moved it ends with that `stop` line and runs no step.
+// The loop asks before each step: where the tool moved it ends with that `stop` line and runs no step.
 #[test]
 fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
     let w = world("check-loop-moved");
@@ -192,8 +192,8 @@ fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
     assert_eq!(lines(&w.common).pop().unwrap()["why"], "moved under it");
 }
 
-/// It asks once a HEAD of the lane's tree, never with no lane's tree, under a hold or while the tree is held, and a build that
-/// fails leaves the runner on its own build.
+// It asks once a HEAD of the lane's tree, never with no lane's tree, under a hold or while the tree is held, and a build that
+// fails leaves the runner on its own build.
 #[test]
 fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
     let w = world("check-outrun");
@@ -233,8 +233,8 @@ fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
     assert_eq!(seen, Some(git(&w.land, &["rev-parse", "HEAD"])));
 }
 
-/// A tree whose HEAD origin/main does not hold - an open batch's carry, its lock let go while the batch waits for its review or its
-/// fix-up - is unlanded code: the ask put off, the HEAD not marked seen, and asked once origin/main holds it (lane-22's review, f31).
+// A tree whose HEAD origin/main does not hold - an open batch's carry, its lock let go while the batch waits for its review or its
+// fix-up - is unlanded code: the ask put off, the HEAD not marked seen, and asked once origin/main holds it (lane-22's review, f31).
 #[test]
 fn a_tree_at_an_open_batch_s_carry_is_not_asked_until_origin_main_holds_its_head() {
     let w = world("check-outrun-carry");
@@ -249,8 +249,8 @@ fn a_tree_at_an_open_batch_s_carry_is_not_asked_until_origin_main_holds_its_head
     assert_eq!(seen.as_deref(), Some(head.as_str()));
 }
 
-/// THE TOOLS FROM DEVELOP (464 T62): under the staged tiers the runner is develop's tools build, so the ask is keyed on develop's
-/// tip, made though the lane's tree stands at an open batch's carry origin/main lacks, and made again only once develop moves.
+// THE TOOLS FROM DEVELOP (464 T62): under the staged tiers the runner is develop's tools build, so the ask is keyed on develop's
+// tip, made though the lane's tree stands at an open batch's carry origin/main lacks, and made again only once develop moves.
 #[test]
 fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
     let w = world("check-outrun-develop");
@@ -274,7 +274,7 @@ fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
 }
 
-/// An `exec` that fails, as one whose launcher is gone.
+// An `exec` that fails, as one whose launcher is gone.
 fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
     std::io::Error::other("no such launcher")
 }
@@ -295,8 +295,8 @@ fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_le
     assert!(!crate::runner::held_at(&lock_path(&w.common)));
 }
 
-/// The tier's real exec of a launcher that is gone returns its error, run in a child of the test binary (486 T18,
-/// `runner::exec_tests`).
+// The tier's real exec of a launcher that is gone returns its error, run in a child of the test binary (486 T18,
+// `runner::exec_tests`).
 #[test]
 fn the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error() {
     let test = "runner::check::moved::tests::the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error";
@@ -310,9 +310,9 @@ fn the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error() {
     assert!(kind.as_deref().is_none_or(|k| k == "NotFound"), "{kind:?}");
 }
 
-/// 470 T134: the ask that builds says so on the lane's log - a `rebuild` line of the tier's as the build starts and a `rebuilt` line
-/// as it ends, its seconds, whether the tool moved and whether it built - so the status line reads `rebuilding tools since H:MM`
-/// for the minutes the build takes (check-1249's 4.5, 2026-12-05). An ask that builds nothing writes neither.
+// 470 T134: the ask that builds says so on the lane's log - a `rebuild` line of the tier's as the build starts and a `rebuilt` line
+// as it ends, its seconds, whether the tool moved and whether it built - so the status line reads `rebuilding tools since H:MM`
+// for the minutes the build takes (check-1249's 4.5, 2026-12-05). An ask that builds nothing writes neither.
 #[test]
 fn the_ask_that_builds_writes_its_rebuild_and_rebuilt_lines_and_one_that_builds_nothing_none() {
     let w = world("check-outrun-lines");

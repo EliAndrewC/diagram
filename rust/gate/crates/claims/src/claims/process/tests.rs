@@ -1,23 +1,23 @@
-//! The process claims end to end on a scratch repository (feature 479 T15): each verb through `l7r-gate claims ... --kind process`,
-//! the plan's fixtures - a new citation owed; a changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the
-//! rest cleared; a judging bundle holding the ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index
-//! unchanged by a process round.
+// The process claims end to end on a scratch repository (feature 479 T15): each verb through `l7r-gate claims ... --kind process`,
+// the plan's fixtures - a new citation owed; a changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the
+// rest cleared; a judging bundle holding the ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index
+// unchanged by a process round.
 
 use std::path::Path;
 
 use crate::claims::tests::{claims, fixture_with};
 use crate::record::testkit::put;
 
-/// The marker, written in two parts so this file holds no citation of its own.
+// The marker, written in two parts so this file holds no citation of its own.
 const P: &str = concat!("PROC", "ESS:");
 const RESEARCH_INDEX: &str = "{\"x\": {\"verdict\": \"IN-STEP\"}}\n";
 const DECISION: &str = "# Slow rule\n\nBuilders wait four minutes.\n\nThe wait is measured.\n";
 
 fn rule_rs() -> String {
-    format!("//! The rule.\n\n/// The wait.\n// {P} SLOW_RULE\npub const WAIT: u32 = 4;\n\n// {P} SLOW_RULE\npub fn waits() -> u32 {{\n    WAIT\n}}\n\npub fn other() {{}}\n")
+    format!("// The rule.\n\n// The wait.\n// {P} SLOW_RULE\npub const WAIT: u32 = 4;\n\n// {P} SLOW_RULE\npub fn waits() -> u32 {{\n    WAIT\n}}\n\npub fn other() {{}}\n")
 }
 
-/// `part` in `text`, the text shown where it is not.
+// `part` in `text`, the text shown where it is not.
 fn has(text: &str, part: &str) {
     assert!(text.contains(part), "{part}: {text}");
 }
@@ -45,7 +45,7 @@ fn run(root: &Path, args: &[&str]) -> (i32, String) {
 const WAIT: &str = "rust/gate/src/rule.rs::WAIT#SLOW_RULE";
 const WAITS: &str = "rust/gate/src/rule.rs::waits#SLOW_RULE";
 
-/// Every owed claim judged through a bundle and `reply`: (code, said).
+// Every owed claim judged through a bundle and `reply`: (code, said).
 fn judge(root: &Path, reply: &str) -> (i32, String) {
     let out = root.join("b-judge");
     let (code, said) = run(root, &["bundle", "--owed", "--out", &out.to_string_lossy()]);
@@ -295,7 +295,7 @@ fn each_kind_of_file_cites_from_its_own_unit() {
     let md = format!("# Doc\n\nAbove.\n\n## Waits\n\n<!-- {P} SLOW_RULE, GUESS -->\nWait.\n\n### Deeper\n\nStill waits.\n\n## Next\n\nOther.\n");
     let sh = format!("#!/bin/sh\n\n# {P} NONE\nN=3\necho $N\n\necho done\n");
     let rs = format!(
-        "//! {P} GUESS\n\n// {P} NONE\n// {P} NONE\npub fn f() {{}}\n\n// {P}\npub fn g() {{}}\n"
+        "// {P} GUESS\n\n// {P} NONE\n// {P} NONE\npub fn f() {{}}\n\n// {P}\npub fn g() {{}}\n"
     );
     let md_head = format!("<!-- {P} NONE -->\n# Top\n");
     let claims = |path: &str, text: &str| super::found::of_file(&root, path, text);
@@ -364,8 +364,8 @@ fn a_claim_citing_two_decisions_is_triaged_under_the_one_that_moved_alone() {
     assert!(!manifest.contains("## FAST_RULE"), "{manifest}");
 }
 
-/// 479 T37: clippy's `doc_markdown` machine fix (`make lint-fix`) wraps a doc line's ident in backticks, as it did to
-/// calibration.rs's four `REVIEWER_CALIBRATION` doc lines in lane-263's fix-up r319; the citation still names its idents.
+// 479 T37: clippy's `doc_markdown` machine fix (`make lint-fix`) wraps a doc line's ident in backticks, as it did to
+// calibration.rs's four `REVIEWER_CALIBRATION` doc lines in lane-263's fix-up r319; the citation still names its idents.
 #[test]
 fn a_backticked_ident_is_still_cited() {
     let names = |text: &str| {
@@ -374,14 +374,14 @@ fn a_backticked_ident_is_still_cited() {
             .map(|c| c.names)
             .collect::<Vec<_>>()
     };
-    assert_eq!(names(&format!("/// {P} `SLOW_RULE`\n")), [["SLOW_RULE"]]);
+    assert_eq!(names(&format!("// {P} `SLOW_RULE`\n")), [["SLOW_RULE"]]);
     assert_eq!(
-        names(&format!("/// {P} `SLOW_RULE`, `FAST_RULE`, GUESS\n")),
+        names(&format!("// {P} `SLOW_RULE`, `FAST_RULE`, GUESS\n")),
         [["SLOW_RULE", "FAST_RULE", "GUESS"]]
     );
     // a lone or a doubled backtick is no ident's quoting: the citation reads as citing nothing, as before
-    assert!(names(&format!("/// {P} `SLOW_RULE\n"))[0].is_empty());
-    assert!(names(&format!("/// {P} ``SLOW_RULE``\n"))[0].is_empty());
+    assert!(names(&format!("// {P} `SLOW_RULE\n"))[0].is_empty());
+    assert!(names(&format!("// {P} ``SLOW_RULE``\n"))[0].is_empty());
 }
 
 #[test]

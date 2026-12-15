@@ -1,4 +1,4 @@
-//! Which translated quotations owe a `translation-check` (from `translation_owed.py`, feature 449 T87): every (translation, original) pair now against every pair at the merge base. The pairs and the glosses are read by the `research` crate's ports of `quote_verbatim` and `style_prepass`, in process since feature 449 T145 (by command before, the T065 clause), only for a notes file whose parse is not already kept; a parse is kept by the content it read in `translation-pairs.json`, as the Python kept it, measured to spare that reader on an unchanged record.
+// Which translated quotations owe a `translation-check` (from `translation_owed.py`, feature 449 T87): every (translation, original) pair now against every pair at the merge base. The pairs and the glosses are read by the `research` crate's ports of `quote_verbatim` and `style_prepass`, in process since feature 449 T145 (by command before, the T065 clause), only for a notes file whose parse is not already kept; a parse is kept by the content it read in `translation-pairs.json`, as the Python kept it, measured to spare that reader on an unchanged record.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -19,25 +19,25 @@ mod answered;
 
 const RECORD: &str = "research";
 const GLOSS_KEY: &str = "a term's gloss";
-/// Bumped where the parse changes in a way its sources below do not show (a dependency's own update), so every kept parse is redone.
+// Bumped where the parse changes in a way its sources below do not show (a dependency's own update), so every kept parse is redone.
 const CACHE_VERSION: &str = "rust-translation-pairs-2";
-/// THE PARSER'S OWN TEXT (feature 449 T145): the passages and the glosses are read in process by the `research` crate's `verbatim` and
-/// `style`, so a kept parse is keyed by those modules' source as built into this binary, where it was keyed by the two `.py` files' bytes
-/// read off the tree - an edit of the parser invalidates every kept parse with no constant to remember, and the tree is not read for it.
+// THE PARSER'S OWN TEXT (feature 449 T145): the passages and the glosses are read in process by the `research` crate's `verbatim` and
+// `style`, so a kept parse is keyed by those modules' source as built into this binary, where it was keyed by the two `.py` files' bytes
+// read off the tree - an edit of the parser invalidates every kept parse with no constant to remember, and the tree is not read for it.
 const PARSER_SOURCES: [&str; 3] = [
     include_str!("../../../research/src/verbatim.rs"),
     include_str!("../../../research/src/style.rs"),
     include_str!("../../../research/src/pyre.rs"),
 ];
 
-/// (notes file, key, language, translation, original).
+// (notes file, key, language, translation, original).
 pub type Row = (String, String, String, String, String);
 type Where = (String, String, String, String);
-/// A notes file of the record: (its name, its text, its originals, its page).
+// A notes file of the record: (its name, its text, its originals, its page).
 type File = (String, String, String, String);
-/// A (translation, original) pair and where it stands.
+// A (translation, original) pair and where it stands.
 type Pairs = ((String, String), Vec<Where>);
-/// A file of the record, read now or at a revision.
+// A file of the record, read now or at a revision.
 type Reader = dyn FnMut(&str) -> Result<String, Fail>;
 
 fn usage(line: &str) -> Reply {
@@ -90,7 +90,7 @@ fn walk_notes(dir: &Path, rel: &str, out: &mut Vec<String>) {
     }
 }
 
-/// Every file of the record's notes, with its originals and its page, at `rev` (None: the tree).
+// Every file of the record's notes, with its originals and its page, at `rev` (None: the tree).
 fn record_files(delta: &mut Delta, rev: Option<&str>) -> Result<Vec<File>, Fail> {
     let root = delta.root().to_path_buf();
     let mut read: Box<Reader>;
@@ -127,13 +127,13 @@ fn record_files(delta: &mut Delta, rev: Option<&str>) -> Result<Vec<File>, Fail>
     Ok(out)
 }
 
-/// The content key of one notes file's parse.
+// The content key of one notes file's parse.
 fn parse_key(parser: &str, notes: &str, originals: &str, page: &str) -> String {
     sha1::hex([parser, notes, originals, page].join("\x00").as_bytes())
 }
 
-/// Each notes file's translated passages and its page's and notes' glosses, `[[key, language, translation, original], ...]` then
-/// `[[characters, reading, meaning], ...]` (what `translation_owed.py`'s reader printed by command until feature 449 T145).
+// Each notes file's translated passages and its page's and notes' glosses, `[[key, language, translation, original], ...]` then
+// `[[characters, reading, meaning], ...]` (what `translation_owed.py`'s reader printed by command until feature 449 T145).
 fn parse_uncached(items: &[Value]) -> Vec<Value> {
     use l7r_gate_research::{
         style::glosses,
@@ -186,7 +186,7 @@ fn text_field(v: &Value, i: usize) -> String {
     v.get(i).and_then(Value::as_str).unwrap_or("").to_owned()
 }
 
-/// {(translation, original): [(notes file, key, language, translation)]} across the record at `rev` (None: the tree), in insertion order.
+// {(translation, original): [(notes file, key, language, translation)]} across the record at `rev` (None: the tree), in insertion order.
 fn record_pairs(
     delta: &mut Delta,
     rev: Option<&str>,
@@ -197,7 +197,7 @@ fn record_pairs(
     Ok(pairs_in(&files, parser, cache))
 }
 
-/// [`record_pairs`] over the files read: (notes file, its text, its originals, its page).
+// [`record_pairs`] over the files read: (notes file, its text, its originals, its page).
 fn pairs_in(files: &[File], parser: &str, cache: &mut Map<String, Value>) -> Vec<Pairs> {
     let (mut keys, mut missing, mut items) =
         (Vec::with_capacity(files.len()), HashSet::new(), Vec::new());
@@ -256,7 +256,7 @@ fn pairs_in(files: &[File], parser: &str, cache: &mut Map<String, Value>) -> Vec
         .collect()
 }
 
-/// A pair's translation-check unit: (its question's stem, its slug), from its notes file and key (a gloss's unit is the file's `#gloss`).
+// A pair's translation-check unit: (its question's stem, its slug), from its notes file and key (a gloss's unit is the file's `#gloss`).
 pub(crate) fn unit_of(file: &str, key: &str) -> Option<(String, String)> {
     let page = file
         .rsplit_once('/')
@@ -268,7 +268,7 @@ pub(crate) fn unit_of(file: &str, key: &str) -> Option<(String, String)> {
     Some((stem, slug))
 }
 
-/// A translation-check unit's fingerprint: its note's words, and for the glosses the page's blocks beside them.
+// A translation-check unit's fingerprint: its note's words, and for the glosses the page's blocks beside them.
 pub(crate) fn fingerprint(now: &Record, stem: &str, key: &str) -> String {
     let text = now
         .notes
@@ -286,21 +286,21 @@ pub(crate) fn fingerprint(now: &Record, stem: &str, key: &str) -> String {
     }
 }
 
-/// (notes file, key, language, translation, original) for each pair now that the merge base does not hold, and each pair the base
-/// holds whose translation-check answered other words ([`answered::changed`], feature 454 T15).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// (notes file, key, language, translation, original) for each pair now that the merge base does not hold, and each pair the base
+// holds whose translation-check answered other words ([`answered::changed`], feature 454 T15).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn owed(root: &Path) -> Result<Vec<Row>, Fail> {
     owed_in(&mut Delta::new(root))
 }
 
-/// [`owed`], on one computation's reads.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// [`owed`], on one computation's reads.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
     let base = delta.translation_base();
     let parser = parser_key();
@@ -330,8 +330,8 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
     Ok(rows)
 }
 
-/// Where a quotation stands, for telling a new one from one the base holds: (its question, else its notes file; its note's key; its
-/// translation; its original). A question's file renamed keeps its place.
+// Where a quotation stands, for telling a new one from one the base holds: (its question, else its notes file; its note's key; its
+// translation; its original). A question's file renamed keeps its place.
 type Place = (String, String, String, String);
 
 fn place_of((q, o): &(String, String), w: &Where) -> Place {
@@ -343,9 +343,9 @@ fn places((pair, wheres): &Pairs) -> Vec<Place> {
     wheres.iter().map(|w| place_of(pair, w)).collect()
 }
 
-/// A pair's rows the delta adds (477 T533). A gloss is one across the record, owed once where the base holds it nowhere, at its first
-/// place. A quotation is owed at each place the base did not hold it - copied into another note or question, or standing twice - where
-/// the pair's words alone, its first place listed, missed 487 C2's suzuki passages copied from 0361 into 0362 and 0363.
+// A pair's rows the delta adds (477 T533). A gloss is one across the record, owed once where the base holds it nowhere, at its first
+// place. A quotation is owed at each place the base did not hold it - copied into another note or question, or standing twice - where
+// the pair's words alone, its first place listed, missed 487 C2's suzuki passages copied from 0361 into 0362 and 0363.
 fn new_in(pair: &Pairs, then: &HashSet<(String, String)>, held: &HashSet<Place>) -> Vec<Row> {
     let ((q, o), wheres) = pair;
     let row = |w: &Where| (w.0.clone(), w.1.clone(), w.2.clone(), q.clone(), o.clone());
@@ -363,10 +363,10 @@ fn new_in(pair: &Pairs, then: &HashSet<(String, String)>, held: &HashSet<Place>)
         .collect()
 }
 
-/// FAILURE PARITY ON A ROOT THAT IS NO DIRECTORY (feature 449 T145, the coordinator's ruling on the T145 report): the Python's first
-/// `git` ran with `cwd=root`, so `subprocess` raised before anything was read - `FileNotFoundError` where nothing is there,
-/// `NotADirectoryError` on a file - exit 1, nothing on stdout. Its last line is kept; the traceback's text is not bound
-/// (`ask:449-usage-text`).
+// FAILURE PARITY ON A ROOT THAT IS NO DIRECTORY (feature 449 T145, the coordinator's ruling on the T145 report): the Python's first
+// `git` ran with `cwd=root`, so `subprocess` raised before anything was read - `FileNotFoundError` where nothing is there,
+// `NotADirectoryError` on a file - exit 1, nothing on stdout. Its last line is kept; the traceback's text is not bound
+// (`ask:449-usage-text`).
 fn no_directory(root: &Path) -> Option<String> {
     let shown = l7r_shared::py_text::repr(&root.to_string_lossy());
     match std::fs::metadata(root) {
@@ -380,8 +380,8 @@ fn no_directory(root: &Path) -> Option<String> {
     }
 }
 
-/// The source language a pair's header names: the note's own (`translated from X by Y`), else what its original's script shows - the
-/// record's usual `(translated; original: ...)` names none, and a header of `()` told translation-check nothing (feature 449 T345).
+// The source language a pair's header names: the note's own (`translated from X by Y`), else what its original's script shows - the
+// record's usual `(translated; original: ...)` names none, and a header of `()` told translation-check nothing (feature 449 T345).
 fn language_of(named: &str, original: &str) -> String {
     let any = |lo: u32, hi: u32| original.chars().any(|c| (lo..=hi).contains(&u32::from(c)));
     if !named.is_empty() {
@@ -410,7 +410,7 @@ fn report(rows: &[Row]) -> String {
     lines.join("\n") + "\n"
 }
 
-/// `record translation-owed [--root DIR] [--q QUESTIONS]`.
+// `record translation-owed [--root DIR] [--q QUESTIONS]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let flags = [Spec::value("--root"), Spec::value("--q")];

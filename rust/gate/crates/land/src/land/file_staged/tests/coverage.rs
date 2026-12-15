@@ -1,5 +1,5 @@
-//! 479 T03: a filing of the process reviewer notes or their ledger asks `check process-coverage` of what it would put on `staging` -
-//! a note with no id, a source that is not filed, or coverage lost with no return stops it, `staging` unmoved; a whole one files.
+// 479 T03: a filing of the process reviewer notes or their ledger asks `check process-coverage` of what it would put on `staging` -
+// a note with no id, a source that is not filed, or coverage lost with no return stops it, `staging` unmoved; a whole one files.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -101,8 +101,8 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
     );
 }
 
-/// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: a filing that changes a part alone is the session's own
-/// file and is checked - a note appended there with no id stops it.
+// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: a filing that changes a part alone is the session's own
+// file and is checked - a note appended there with no id stops it.
 #[test]
 fn a_filing_of_a_part_of_the_notes_is_checked() {
     let w = World::new("file-staged-coverage-part", STAGED);
@@ -131,10 +131,10 @@ fn a_filing_of_a_part_of_the_notes_is_checked() {
     assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
 }
 
-/// 477 T415, RED FIRST on check-2409's and check-2411's shape: a note whose pointer reaches a feature directory the filing holds
-/// back (485's request.md, its spec unreviewed) was judged on the merged commit, which holds the directory, and filed onto a
-/// `staging` that did not - the batch gate red on the dangling pointer, ejected twice (repair r471). The notes and the ledger are
-/// held back with the directory, the rest filed, and the next filing, its spec FAITHFUL, files both.
+// 477 T415, RED FIRST on check-2409's and check-2411's shape: a note whose pointer reaches a feature directory the filing holds
+// back (485's request.md, its spec unreviewed) was judged on the merged commit, which holds the directory, and filed onto a
+// `staging` that did not - the batch gate red on the dangling pointer, ejected twice (repair r471). The notes and the ledger are
+// held back with the directory, the rest filed, and the next filing, its spec FAITHFUL, files both.
 #[test]
 fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     let w = World::new("file-staged-coverage-held", STAGED);
@@ -196,9 +196,9 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     assert!(on(LEDGER).contains("RN-002"));
 }
 
-/// 477 T415's plan review: the commit `staging` takes with the notes held back is judged again - there the tip's own notes stand,
-/// and one of them may point at a file the filing removes, which stops the filing, `staging` unmoved. And where the notes, ledger
-/// and directory are all the filing holds, nothing new is filed.
+// 477 T415's plan review: the commit `staging` takes with the notes held back is judged again - there the tip's own notes stand,
+// and one of them may point at a file the filing removes, which stops the filing, `staging` unmoved. And where the notes, ledger
+// and directory are all the filing holds, nothing new is filed.
 #[test]
 fn the_commit_with_the_notes_held_back_is_judged_again() {
     let w = World::new("file-staged-coverage-held-again", STAGED);

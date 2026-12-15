@@ -1,6 +1,6 @@
-//! The re-file's BY A BARE ID rule (feature 471 T23): an agent's line whose task is no task of its log's feature, and whose
-//! dispatch's brief names that task bare, moved to the one other feature that has it - the shape of 2026-12-02, 462's plan reviews
-//! (`Plan review T580 section`) and an arbiter (`Arbiter: T621 red twice`) filed by feature.json's fallback under 461 and 464.
+// The re-file's BY A BARE ID rule (feature 471 T23): an agent's line whose task is no task of its log's feature, and whose
+// dispatch's brief names that task bare, moved to the one other feature that has it - the shape of 2026-12-02, 462's plan reviews
+// (`Plan review T580 section`) and an arbiter (`Arbiter: T621 red twice`) filed by feature.json's fallback under 461 and 464.
 
 use std::path::Path;
 

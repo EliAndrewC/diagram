@@ -1,5 +1,5 @@
-//! A failure reproduced under load, bounded (feature 462 T321): the loops counted red, cut or green beside their burners, every
-//! process of the run's group ended at the bound, at the caller's going, or by the sentinel alone, and one `Phase` line written.
+// A failure reproduced under load, bounded (feature 462 T321): the loops counted red, cut or green beside their burners, every
+// process of the run's group ended at the bound, at the caller's going, or by the sentinel alone, and one `Phase` line written.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ use super::{kept_crates, world_with};
 use crate::rustc::under_load::warden::{load, sentinel};
 use crate::rustc::under_load::{entry, parse, Knobs, STEP};
 
-/// A ceiling no green run comes near, for a loaded machine (461 T58: a 0.3 s bound read red at load).
+// A ceiling no green run comes near, for a loaded machine (461 T58: a 0.3 s bound read red at load).
 const CEILING: Duration = Duration::from_secs(30);
 
 fn knobs(root: &Path) -> Knobs {
@@ -51,13 +51,13 @@ fn words(cmd: &str, copies: &str, loops: &str, minutes: &str, burners: &str) -> 
     .collect()
 }
 
-/// A caller's pipe that never ends, and its writer, whose drop is the caller's going.
+// A caller's pipe that never ends, and its writer, whose drop is the caller's going.
 fn pipe() -> (Box<dyn Read + Send>, std::io::PipeWriter) {
     let (r, w) = std::io::pipe().unwrap();
     (Box::new(r), w)
 }
 
-/// Whether any process of `group` is left.
+// Whether any process of `group` is left.
 fn alive(group: u64) -> bool {
     Command::new("sh")
         .args(["-c", "kill -0 -- \"-$0\" 2>/dev/null", &group.to_string()])
@@ -293,7 +293,7 @@ fn a_copy_deaf_to_term_is_killed_after_the_grace() {
     assert!(!alive(group_of(&reply.stdout)));
 }
 
-/// How many processes run with exactly these `cmdline` bytes.
+// How many processes run with exactly these `cmdline` bytes.
 fn running(cmdline: &[u8]) -> usize {
     std::fs::read_dir("/proc")
         .into_iter()

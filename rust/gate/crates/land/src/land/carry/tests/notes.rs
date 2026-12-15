@@ -1,6 +1,6 @@
-//! A process reviewer's notes part both sides changed (477 T443): merged by item, each `<!-- item: RN-<n> -->` block with the
-//! caption line before it, as a set - the shape of `make file-staged`'s stop on `docs/process/reviewer-notes/part-15.md` on
-//! 2026-12-12 (staging held RN-190 back, the clone appended RN-191 after it; the session's hand merge ebad2a52ac).
+// A process reviewer's notes part both sides changed (477 T443): merged by item, each `<!-- item: RN-<n> -->` block with the
+// caption line before it, as a set - the shape of `make file-staged`'s stop on `docs/process/reviewer-notes/part-15.md` on
+// 2026-12-12 (staging held RN-190 back, the clone appended RN-191 after it; the session's hand merge ebad2a52ac).
 
 use super::super::super::tests::has;
 use super::{carried, commit, git, trees};
@@ -9,12 +9,12 @@ const PART: &str = "docs/process/reviewer-notes/part-15.md";
 const HEAD: &str =
     "# The GM's goal - part 15 of 15\n\nPart 15 of the notes.\n\n## His message (continued)\n\n";
 
-/// Item `n`: its caption line, its marker, the GM's words and its context.
+// Item `n`: its caption line, its marker, the GM's words and its context.
 fn item(n: u32) -> String {
     format!("Note {n}'s caption (the GM, 2026-12-12):\n\n<!-- item: RN-{n} -->\nThe GM's words: `request.md`, from \"{n}\".\n\nContext: item {n}'s context.\n")
 }
 
-/// A part holding `items`, a blank line between each.
+// A part holding `items`, a blank line between each.
 fn part(items: &[u32]) -> String {
     let blocks: Vec<String> = items.iter().map(|n| item(*n)).collect();
     format!("{HEAD}{}", blocks.join("\n"))
@@ -56,12 +56,12 @@ fn a_notes_part_is_named_by_its_path_alone() {
     assert!(others.iter().all(|p| !is_part(p)));
 }
 
-/// Item `n` with its context edited, `how`.
+// Item `n` with its context edited, `how`.
 fn edited(n: u32, how: &str) -> String {
     item(n).replace("context.", &format!("context, {how}."))
 }
 
-/// A part under `head` holding `items` whole.
+// A part under `head` holding `items` whole.
 fn whole(head: &str, items: &[String]) -> String {
     format!(
         "{}{}",

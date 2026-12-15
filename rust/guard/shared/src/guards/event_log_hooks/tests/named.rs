@@ -1,5 +1,5 @@
-//! Feature 451 T513: the main session's own line names the tasks its command or dispatch names (`names`), so `make task-time` books
-//! the session's calls to them; a builder's line names none, and `task` stays the filing's.
+// Feature 451 T513: the main session's own line names the tasks its command or dispatch names (`names`), so `make task-time` books
+// the session's calls to them; a builder's line names none, and `task` stays the filing's.
 
 use serde_json::{json, Value};
 
@@ -17,8 +17,8 @@ fn bash(command: &str) -> Value {
     json!({ "command": command })
 }
 
-/// Every `T=` a command gives, in order and once each, a heredoc's left out; else the done refs it names; an Agent call's
-/// description, else its marker line, else its `Blocks:` line; nothing else, and nothing on a builder's line.
+// Every `T=` a command gives, in order and once each, a heredoc's left out; else the done refs it names; an Agent call's
+// description, else its marker line, else its `Blocks:` line; nothing else, and nothing on a builder's line.
 #[test]
 fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
     for (cmd, want) in [
@@ -87,9 +87,9 @@ fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
     assert_eq!(line(&p, "T").get("task"), None);
 }
 
-/// 463 T150 (step 9, unit B2c): a handout's task branch, `task/<feature>-<T1>[+<T2>...]` or its full `refs/heads/task/...` name,
-/// names its tasks as a done ref does, read by `task_refs::names` - a bare segment its first's feature, another feature's whole;
-/// a `task/` path in a source tree names none.
+// 463 T150 (step 9, unit B2c): a handout's task branch, `task/<feature>-<T1>[+<T2>...]` or its full `refs/heads/task/...` name,
+// names its tasks as a done ref does, read by `task_refs::names` - a bare segment its first's feature, another feature's whole;
+// a `task/` path in a source tree names none.
 #[test]
 fn a_task_branch_names_its_tasks_as_a_done_ref_does() {
     for (cmd, want) in [

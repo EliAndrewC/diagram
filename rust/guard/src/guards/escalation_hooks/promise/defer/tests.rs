@@ -1,4 +1,4 @@
-//! The deferred-defect Stop rule (461 T229), on the words of 2026-11-30 and on fixture trees.
+// The deferred-defect Stop rule (461 T229), on the words of 2026-11-30 and on fixture trees.
 
 use std::path::{Path, PathBuf};
 
@@ -35,7 +35,7 @@ fn stop(d: &Path, last: &str) -> Option<String> {
     rule(&[], &super::super::read(&[]), &event, &session, d)
 }
 
-/// The day's words, and the shapes beside them, are read when they name an open task of the lane's features.
+// The day's words, and the shapes beside them, are read when they name an open task of the lane's features.
 #[test]
 fn a_deferred_open_defect_is_held() {
     let d = world("held");
@@ -61,8 +61,8 @@ fn a_deferred_open_defect_is_held() {
     assert!(both, "{got}");
 }
 
-/// A task ranked blocking, briefed (held in a pool tree), ticked, absent or of another feature is no deferral the rule holds; nor
-/// words with no task, quoted words, a fenced block or a line the escape answers.
+// A task ranked blocking, briefed (held in a pool tree), ticked, absent or of another feature is no deferral the rule holds; nor
+// words with no task, quoted words, a fenced block or a line the escape answers.
 #[test]
 fn what_passes() {
     let d = world("passes");
@@ -85,7 +85,7 @@ fn what_passes() {
     assert!(got.contains("DEFER_OK WITH NO REASON"), "{got}");
 }
 
-/// The phrases alone: what a final message says to put a defect off.
+// The phrases alone: what a final message says to put a defect off.
 #[test]
 fn the_deferring_phrases() {
     for yes in [
@@ -110,7 +110,7 @@ fn the_deferring_phrases() {
     }
 }
 
-/// A git call in `d` that must succeed; its stdout, trimmed.
+// A git call in `d` that must succeed; its stdout, trimmed.
 fn git(d: &Path, args: &[&str]) -> String {
     let o = std::process::Command::new("git")
         .arg("-C")
@@ -123,7 +123,7 @@ fn git(d: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&o.stdout).trim().to_owned()
 }
 
-/// An empty commit with `message`; its sha.
+// An empty commit with `message`; its sha.
 fn commit(d: &Path, message: &str) -> String {
     git(d, &["commit", "-q", "--allow-empty", "-m", message]);
     git(d, &["rev-parse", "HEAD"])
@@ -133,10 +133,10 @@ fn done(detail: &str, sha: &str) -> String {
     format!("{{\"utc\": \"2026-11-30T09:00:00Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true, \"base\": \"staged\"}}\n")
 }
 
-/// 461 T241, the case of 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
-/// their ticks, and each was read as a deferred open defect. A task whose hand-in commit (the pool log's `done` line) or done ref is
-/// on origin/main or staging is built and waits only on its tick or its landing: no deferral. One whose hand-in is on neither, or
-/// that has none, is still held.
+// 461 T241, the case of 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
+// their ticks, and each was read as a deferred open defect. A task whose hand-in commit (the pool log's `done` line) or done ref is
+// on origin/main or staging is built and waits only on its tick or its landing: no deferral. One whose hand-in is on neither, or
+// that has none, is still held.
 #[test]
 fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     crate::shared::log::quiet();
@@ -185,10 +185,10 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     assert!(!got.contains("461 T237"), "{got}");
 }
 
-/// 463 T017, the develop branch layout (D2): the coordinator works in a linked worktree (its `.git` a FILE) whose tasks.md holds
-/// the boxes, while the pool's registry and log stand in the git common directory the resolver reads - the checkout's, where the
-/// registry names the coordinator's tree. A task a builder's tree holds, or whose hand-in is on origin/main, passes; one neither
-/// is held.
+// 463 T017, the develop branch layout (D2): the coordinator works in a linked worktree (its `.git` a FILE) whose tasks.md holds
+// the boxes, while the pool's registry and log stand in the git common directory the resolver reads - the checkout's, where the
+// registry names the coordinator's tree. A task a builder's tree holds, or whose hand-in is on origin/main, passes; one neither
+// is held.
 #[test]
 fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     crate::shared::log::quiet();
@@ -228,8 +228,8 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     assert!(got.contains("461 T58"), "{got}");
 }
 
-/// 463 T150 (step 9, unit B2c): a task kept on its handout's task branch (`refs/heads/task/<feature>-<T1>[+<T2>...]`), the branch
-/// on staging, is built as one under a done ref is - each of the branch's tasks, another feature's too; a branch off both is held.
+// 463 T150 (step 9, unit B2c): a task kept on its handout's task branch (`refs/heads/task/<feature>-<T1>[+<T2>...]`), the branch
+// on staging, is built as one under a done ref is - each of the branch's tasks, another feature's too; a branch off both is held.
 #[test]
 fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     crate::shared::log::quiet();

@@ -1,6 +1,6 @@
-//! The process slots (463 T108): each sample's `pids` (the cgroup's `pids.current` and `pids.max`) and `pid_top`, the command
-//! names holding the most tasks - at 2026-12-01 17:24Z the container reached its 2,048 and five hook suites failed to fork, and no
-//! sample said what filled it.
+// The process slots (463 T108): each sample's `pids` (the cgroup's `pids.current` and `pids.max`) and `pid_top`, the command
+// names holding the most tasks - at 2026-12-01 17:24Z the container reached its 2,048 and five hook suites failed to fork, and no
+// sample said what filled it.
 
 use serde_json::json;
 

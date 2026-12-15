@@ -1,13 +1,13 @@
-//! A STAND SAYS WHEN ITS GREEN WAS KEPT (477 T91): `<check> unchanged on <crate> - its last green result stands` names the time the
-//! standing key was kept, read from that key's own kept line. WHY: 477 T86's builder read a stand on its own builder-checks run 1
-//! green (12:48:29-34Z, its test lines cut off by `tail -8`, the log then overwritten by run 2) as stale and filed T87, which found
-//! no stale key; the line gave no way to tell. The kept file's mtime would not do: a later key kept after it, or a stand on a passed
-//! binary keeping its key again, moves the mtime past the standing key's own green.
+// A STAND SAYS WHEN ITS GREEN WAS KEPT (477 T91): `<check> unchanged on <crate> - its last green result stands` names the time the
+// standing key was kept, read from that key's own kept line. WHY: 477 T86's builder read a stand on its own builder-checks run 1
+// green (12:48:29-34Z, its test lines cut off by `tail -8`, the log then overwritten by run 2) as stale and filed T87, which found
+// no stale key; the line gave no way to tell. The kept file's mtime would not do: a later key kept after it, or a stand on a passed
+// binary keeping its key again, moves the mtime past the standing key's own green.
 
 use super::kept::binary_world;
 use super::*;
 
-/// The kept file of `cmd` for crate `a` of a `kept_crates` tree.
+// The kept file of `cmd` for crate `a` of a `kept_crates` tree.
 fn kept_file(root: &Path, cmd: &str) -> PathBuf {
     root.join(".git/rust-checks").join(format!("{cmd}-a"))
 }
@@ -48,7 +48,7 @@ fn a_stand_names_when_its_green_was_kept_from_the_key_s_own_line() {
     assert!(bare.stdout.contains(want), "{}", bare.stdout);
 }
 
-/// A stand on a passed binary (the key moved, the binary did not) names the binary's green, and keeps the key with that time.
+// A stand on a passed binary (the key moved, the binary did not) names the binary's green, and keeps the key with that time.
 #[test]
 fn a_stand_on_a_passed_binary_names_the_binary_s_green() {
     let (root, world) = binary_world();

@@ -1,4 +1,4 @@
-//! Which reds a re-check on `staging`'s tip answers (465 T20), and over which crates (465 T22).
+// Which reds a re-check on `staging`'s tip answers (465 T20), and over which crates (465 T22).
 
 use super::*;
 use l7r_gate_core::ci::fixtures::{put, scratch};
@@ -26,7 +26,7 @@ fn one_step_over_crate_units_is_checkable_each_crate_once() {
     );
 }
 
-/// 465 T22: a cover-build or cover-run unit is the crate-scoped `cover` step over its crates, a file the cover step names one of them.
+// 465 T22: a cover-build or cover-run unit is the crate-scoped `cover` step over its crates, a file the cover step names one of them.
 #[test]
 fn cover_units_are_one_cover_step_over_their_crates_and_files() {
     let got = checkable(&units(&[
@@ -38,7 +38,7 @@ fn cover_units_are_one_cover_step_over_their_crates_and_files() {
     assert_eq!(got, Some(("cover".to_owned(), want)));
 }
 
-/// 465 T22: a failing test's file is the `test` step beside a crate's red test line.
+// 465 T22: a failing test's file is the `test` step beside a crate's red test line.
 #[test]
 fn a_failing_test_s_file_is_the_test_step() {
     let got = checkable(&units(&["rust/a/src/x.rs test", "rust/b test"]));
@@ -46,8 +46,8 @@ fn a_failing_test_s_file_is_the_test_step() {
     assert_eq!(got, Some(("test".to_owned(), want)));
 }
 
-/// 465 T22's f97: the recorded shape of a failing test under coverage - its crate's `cover-run` beside its file's `test` - is one
-/// `cover` run over both, whichever comes first.
+// 465 T22's f97: the recorded shape of a failing test under coverage - its crate's `cover-run` beside its file's `test` - is one
+// `cover` run over both, whichever comes first.
 #[test]
 fn a_test_beside_a_cover_run_is_one_cover_step() {
     let got = checkable(&units(&[
@@ -80,7 +80,7 @@ fn other_reds_are_not_checkable() {
     }
 }
 
-/// A tree with a workspace manifest at `rust/`, the crate `rust/x` and its file, and a file under no crate.
+// A tree with a workspace manifest at `rust/`, the crate `rust/x` and its file, and a file under no crate.
 fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
     let d = scratch(tag);
     put(
@@ -94,7 +94,7 @@ fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
     d
 }
 
-/// 465 T22: a crate is itself, a file is the nearest crate holding it (`[package]`, not the workspace's manifest), each once.
+// 465 T22: a crate is itself, a file is the nearest crate holding it (`[package]`, not the workspace's manifest), each once.
 #[test]
 fn a_file_s_crate_is_the_nearest_package_above_it() {
     let d = tree("recheck-crates");
@@ -102,7 +102,7 @@ fn a_file_s_crate_is_the_nearest_package_above_it() {
     assert_eq!(got, Some(owned(&["rust/x"])));
 }
 
-/// 465 T22: a path the tip lacks, or a file under no crate, leaves the red as it was (no re-check).
+// 465 T22: a path the tip lacks, or a file under no crate, leaves the red as it was (no re-check).
 #[test]
 fn a_missing_path_or_a_file_under_no_crate_is_not_checkable() {
     let d = tree("recheck-none");
@@ -124,7 +124,7 @@ fn only_a_green_re_check_of_the_frozen_snapshot_waits() {
     assert!(!waits(&lane, "d3"));
 }
 
-/// A clone at `base` holding the crate `rust/c`, with `staging` (where `staged`) one commit on, `f.txt` changed there.
+// A clone at `base` holding the crate `rust/c`, with `staging` (where `staged`) one commit on, `f.txt` changed there.
 struct World {
     _dir: l7r_shared::tempdir::TempDir,
     root: std::path::PathBuf,
@@ -239,7 +239,7 @@ fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
     assert_eq!(lines[0]["step"], "lint");
 }
 
-/// A staged world whose crate `rust/c` holds the test file `src/t.rs` and one feature directory (a re-check's `SPECIFY_FEATURE`), and beside it `extra` (a path and its text) where given.
+// A staged world whose crate `rust/c` holds the test file `src/t.rs` and one feature directory (a re-check's `SPECIFY_FEATURE`), and beside it `extra` (a path and its text) where given.
 fn world_with(tag: &str, extra: Option<(&str, &str)>) -> World {
     use l7r_gate_core::ci::fixtures::{commit, git as fx};
     let w = world(tag, false);
@@ -255,9 +255,9 @@ fn world_with(tag: &str, extra: Option<(&str, &str)>) -> World {
     World { base, ..w }
 }
 
-/// 465 T23 (lane-59's f98): a `test` unit is folded into `cover` only where its crate's `cargo test` is its unit tests alone
-/// (`rustc`'s `unit_tests_only`), as the gate lets a green cover answer only there. A crate with an integration test (`tests/`), whose
-/// `test` unit a coverage build (`--lib`) never runs, beside a `cover-run`: no re-check, the red goes on as before.
+// 465 T23 (lane-59's f98): a `test` unit is folded into `cover` only where its crate's `cargo test` is its unit tests alone
+// (`rustc`'s `unit_tests_only`), as the gate lets a green cover answer only there. A crate with an integration test (`tests/`), whose
+// `test` unit a coverage build (`--lib`) never runs, beside a `cover-run`: no re-check, the red goes on as before.
 #[test]
 fn a_test_of_a_crate_with_more_than_unit_tests_beside_a_cover_run_is_not_re_checked() {
     let w = world_with(
@@ -275,7 +275,7 @@ fn a_test_of_a_crate_with_more_than_unit_tests_beside_a_cover_run_is_not_re_chec
     assert!(rechecks(&w).is_empty());
 }
 
-/// 465 T23: the same red over a crate of unit tests alone is one `cover` re-check (red here: the fixture has no Makefile).
+// 465 T23: the same red over a crate of unit tests alone is one `cover` re-check (red here: the fixture has no Makefile).
 #[test]
 fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() {
     let w = world_with("lane-recheck-unit", None);

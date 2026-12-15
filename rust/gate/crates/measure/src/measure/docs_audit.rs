@@ -1,26 +1,26 @@
-//! The per-file docs audit (484 T30, 484 T29's `t29-audit.sh` promoted; 461 T211: a repeat analysis is a `measure` subcommand):
-//! `l7r-gate measure docs-audit`, `make docs-audit` - one keep / delete verdict for every `docs/` path, or every unit of a folder of
-//! many similar files, as a TSV on stdout (`path`, `files`, `verdict`, `evidence`), read from the tree's top.
-//!
-//! LIVE. A path is live where a tracked file names it - code, the Makefile, an agent, a reviewed doc - or an OPEN task's line of a
-//! `specs/<feature>/tasks.md` (its `- [ ]` line and the lines under it, to the next box or heading). A citation from a closed task's
-//! files (`archive/`, `plan-done.md`, `tasks-done.md`, `plan-review.json`, `arbiter.jsonl`, `noted.jsonl`, `found.jsonl`,
-//! `report/`), a feature's `moved.md`, `docs/records/` or the generated make-target page is history and keeps nothing ([`HISTORY`]).
-//! The citers are named, `(open)` after an open task's file, at most four in byte order.
-//!
-//! THE SECTIONS, in the script's order: 1. each session record, by its basename (the open tasks cite some by it alone); 2. each
-//! `docs/generated` file, always kept; 3. each audit-register entry, by its `kind:`; 4. each measurement unit (a `<date>/<name>/`
-//! directory or a loose file), by its path under `docs/records/`; 5. `docs/records/work-budget/` as one unit; 6. each process
-//! ident's folder, by its `ident.json`; 7. every other `docs/` file, by its basename (an audit entry's part, which the register
-//! never reads, by its `<stem>/part-N.md` as its head links it, 484 T47), or a sibling page's relative link to it.
-//!
-//! WHY ONE PASS. The script ran `git grep -F` once a key, about 1,900 of them: 4 min 17 s at 2026-12-08's tree (observed, `time bash
-//! t29-audit.sh`). Here every tracked file is read once and every key found by one Aho-Corasick automaton, overlapping, as each
-//! `git grep -F` found its own.
-//!
-//! A DEFECT FIXED: `git grep -n` on a binary file prints `Binary file <path> matches`, which the script took for a citer's name -
-//! three rows of its run named `Binary file docs/records/measurements/2026-11-25/talk-measures/m2.pkl matches`. A binary file is
-//! searched by its path here, so that `.pkl`, under `docs/records/`, is history like any other record.
+// The per-file docs audit (484 T30, 484 T29's `t29-audit.sh` promoted; 461 T211: a repeat analysis is a `measure` subcommand):
+// `l7r-gate measure docs-audit`, `make docs-audit` - one keep / delete verdict for every `docs/` path, or every unit of a folder of
+// many similar files, as a TSV on stdout (`path`, `files`, `verdict`, `evidence`), read from the tree's top.
+//
+// LIVE. A path is live where a tracked file names it - code, the Makefile, an agent, a reviewed doc - or an OPEN task's line of a
+// `specs/<feature>/tasks.md` (its `- [ ]` line and the lines under it, to the next box or heading). A citation from a closed task's
+// files (`archive/`, `plan-done.md`, `tasks-done.md`, `plan-review.json`, `arbiter.jsonl`, `noted.jsonl`, `found.jsonl`,
+// `report/`), a feature's `moved.md`, `docs/records/` or the generated make-target page is history and keeps nothing ([`HISTORY`]).
+// The citers are named, `(open)` after an open task's file, at most four in byte order.
+//
+// THE SECTIONS, in the script's order: 1. each session record, by its basename (the open tasks cite some by it alone); 2. each
+// `docs/generated` file, always kept; 3. each audit-register entry, by its `kind:`; 4. each measurement unit (a `<date>/<name>/`
+// directory or a loose file), by its path under `docs/records/`; 5. `docs/records/work-budget/` as one unit; 6. each process
+// ident's folder, by its `ident.json`; 7. every other `docs/` file, by its basename (an audit entry's part, which the register
+// never reads, by its `<stem>/part-N.md` as its head links it, 484 T47), or a sibling page's relative link to it.
+//
+// WHY ONE PASS. The script ran `git grep -F` once a key, about 1,900 of them: 4 min 17 s at 2026-12-08's tree (observed, `time bash
+// t29-audit.sh`). Here every tracked file is read once and every key found by one Aho-Corasick automaton, overlapping, as each
+// `git grep -F` found its own.
+//
+// A DEFECT FIXED: `git grep -n` on a binary file prints `Binary file <path> matches`, which the script took for a citer's name -
+// three rows of its run named `Binary file docs/records/measurements/2026-11-25/talk-measures/m2.pkl matches`. A binary file is
+// searched by its path here, so that `.pkl`, under `docs/records/`, is history like any other record.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -31,7 +31,7 @@ use aho_corasick::AhoCorasick;
 use super::reply;
 use crate::Reply;
 
-/// The citers that are history: shell `case` patterns, `*` any run of characters, `/` included (the script's `live`).
+// The citers that are history: shell `case` patterns, `*` any run of characters, `/` included (the script's `live`).
 const HISTORY: [&str; 11] = [
     "specs/*/archive/*",
     "specs/*/plan-done.md",
@@ -46,7 +46,7 @@ const HISTORY: [&str; 11] = [
     "docs/generated/make-targets.html",
 ];
 
-/// Section 7's folders, each audited by a section of its own; [`AUDITS`]' top level is section 3's too.
+// Section 7's folders, each audited by a section of its own; [`AUDITS`]' top level is section 3's too.
 const OWN_SECTION: [&str; 4] = [
     "docs/records/session-records/",
     "docs/records/measurements/",
@@ -54,22 +54,22 @@ const OWN_SECTION: [&str; 4] = [
     "docs/generated/",
 ];
 
-/// The audit register's folder: section 3 takes the files directly in it, the register's entries (`l7r-gate check audit-register`
-/// reads its top level alone, 484 T47); a file in a subfolder - an entry's `<stem>/part-N.md` - is section 7's.
+// The audit register's folder: section 3 takes the files directly in it, the register's entries (`l7r-gate check audit-register`
+// reads its top level alone, 484 T47); a file in a subfolder - an entry's `<stem>/part-N.md` - is section 7's.
 const AUDITS: &str = "docs/process/audits/";
 
-/// A register entry: a file directly under [`AUDITS`].
+// A register entry: a file directly under [`AUDITS`].
 fn entry(path: &str) -> bool {
     path.strip_prefix(AUDITS).is_some_and(|r| !r.contains('/'))
 }
 
-/// The key section 7 names a file by: its basename, or for an entry's part its path under [`AUDITS`] (`<stem>/part-N.md`), as its
-/// head links it - a bare `part-N.md` is any entry's part.
+// The key section 7 names a file by: its basename, or for an entry's part its path under [`AUDITS`] (`<stem>/part-N.md`), as its
+// head links it - a bare `part-N.md` is any entry's part.
 fn name(path: &str) -> &str {
     path.strip_prefix(AUDITS).unwrap_or_else(|| base(path))
 }
 
-/// `l7r-gate measure docs-audit`: the audit of the tree at `root`.
+// `l7r-gate measure docs-audit`: the audit of the tree at `root`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> Reply {
     if !args.is_empty() {
@@ -92,7 +92,7 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
     reply(audit(root, &tracked), String::new(), 0)
 }
 
-/// The tracked files, in git's order, or `None` outside a work tree.
+// The tracked files, in git's order, or `None` outside a work tree.
 fn tracked(root: &Path) -> Option<Vec<String>> {
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -110,7 +110,7 @@ fn tracked(root: &Path) -> Option<Vec<String>> {
     )
 }
 
-/// A shell `case` pattern's match, `*` alone special.
+// A shell `case` pattern's match, `*` alone special.
 fn glob(pattern: &str, text: &str) -> bool {
     match pattern.split_once('*') {
         None => pattern == text,
@@ -122,19 +122,19 @@ fn glob(pattern: &str, text: &str) -> bool {
     }
 }
 
-/// A path's last name.
+// A path's last name.
 fn base(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-/// Whether `file` holds a feature's open boxes: its `specs/<feature>/tasks.md`, or a part it rolled over into (477 T330).
+// Whether `file` holds a feature's open boxes: its `specs/<feature>/tasks.md`, or a part it rolled over into (477 T330).
 fn open_tasks_file(file: &str) -> bool {
     (file.split('/').count() == 3 && glob("specs/*/tasks.md", file))
         || (file.split('/').count() == 4
             && l7r_shared::speckit::archive::tasks_parts::is_part(file))
 }
 
-/// A pathspec `:!<exclude>`'s reach: the path itself or anything under it.
+// A pathspec `:!<exclude>`'s reach: the path itself or anything under it.
 fn excluded(file: &str, exclude: &str) -> bool {
     file == exclude
         || file
@@ -142,14 +142,14 @@ fn excluded(file: &str, exclude: &str) -> bool {
             .is_some_and(|r| r.starts_with('/'))
 }
 
-/// Where each key is found: every tracked file's (path, 1-based line) a key occurs on, and the open task lines.
+// Where each key is found: every tracked file's (path, 1-based line) a key occurs on, and the open task lines.
 struct Citations {
     hits: HashMap<String, BTreeSet<(String, usize)>>,
     open: HashSet<(String, usize)>,
 }
 
 impl Citations {
-    /// Every key searched for in every tracked file under `root`.
+    // Every key searched for in every tracked file under `root`.
     fn find(root: &Path, tracked: &[String], keys: &BTreeSet<String>) -> Self {
         let keys: Vec<&String> = keys.iter().collect();
         let automaton = AhoCorasick::new(&keys).expect("fixed strings build an automaton");
@@ -183,7 +183,7 @@ impl Citations {
         Self { hits, open }
     }
 
-    /// The live files citing `key` outside `exclude`, an open task's file marked `(open)`: at most four, space-separated.
+    // The live files citing `key` outside `exclude`, an open task's file marked `(open)`: at most four, space-separated.
     fn live(&self, key: &str, exclude: &str) -> String {
         let citers: BTreeSet<String> = self
             .hits
@@ -204,7 +204,7 @@ impl Citations {
         citers.into_iter().take(4).collect::<Vec<_>>().join(" ")
     }
 
-    /// The files under `dir` but `file` holding `](<file's name>)`, a sibling page's relative link: at most four.
+    // The files under `dir` but `file` holding `](<file's name>)`, a sibling page's relative link: at most four.
     fn linked(&self, file: &str) -> String {
         let dir = file.rsplit_once('/').map_or("", |(d, _)| d);
         let files: BTreeSet<&String> = self
@@ -224,12 +224,12 @@ impl Citations {
     }
 }
 
-/// A relative link's key: `](<name>)`.
+// A relative link's key: `](<name>)`.
 fn link(file: &str) -> String {
     format!("]({})", base(file))
 }
 
-/// A tracked file's bytes as git grep reads them: a symbolic link's target text, a regular file's content.
+// A tracked file's bytes as git grep reads them: a symbolic link's target text, a regular file's content.
 fn content(path: &Path) -> Option<Vec<u8>> {
     let meta = std::fs::symlink_metadata(path).ok()?;
     if meta.file_type().is_symlink() {
@@ -243,7 +243,7 @@ fn content(path: &Path) -> Option<Vec<u8>> {
     std::fs::read(path).ok()
 }
 
-/// The 1-based lines of a tasks file that belong to an open task: its `- [ ]` line and the lines under it, to the next box or heading.
+// The 1-based lines of a tasks file that belong to an open task: its `- [ ]` line and the lines under it, to the next box or heading.
 fn open_lines(text: &str) -> Vec<usize> {
     let mut open = false;
     let mut lines = Vec::new();
@@ -261,7 +261,7 @@ fn open_lines(text: &str) -> Vec<usize> {
     lines
 }
 
-/// A measurement's unit: `docs/records/measurements/<date>/<name>/`, or the file itself where it is loose (the script's awk).
+// A measurement's unit: `docs/records/measurements/<date>/<name>/`, or the file itself where it is loose (the script's awk).
 fn unit(path: &str) -> String {
     let parts: Vec<&str> = path.split('/').collect();
     let mut u = (0..5)
@@ -274,7 +274,7 @@ fn unit(path: &str) -> String {
     u
 }
 
-/// A process ident's folder name, for a path `docs/process/<IDENT>/...` (the ident upper case and `_`).
+// A process ident's folder name, for a path `docs/process/<IDENT>/...` (the ident upper case and `_`).
 fn ident(path: &str) -> Option<&str> {
     let mut parts = path.split('/');
     let (Some("docs"), Some("process"), Some(name), Some(_)) =
@@ -285,7 +285,7 @@ fn ident(path: &str) -> Option<&str> {
     (!name.is_empty() && name.bytes().all(|b| b.is_ascii_uppercase() || b == b'_')).then_some(name)
 }
 
-/// Section 7's files: every `docs/` file no other section audits.
+// Section 7's files: every `docs/` file no other section audits.
 fn rest(path: &str) -> bool {
     path.starts_with("docs/")
         && !OWN_SECTION.iter().any(|d| path.starts_with(d))
@@ -293,7 +293,7 @@ fn rest(path: &str) -> bool {
         && ident(path).is_none()
 }
 
-/// The audit's TSV.
+// The audit's TSV.
 fn audit(root: &Path, tracked: &[String]) -> String {
     let docs: Vec<&String> = tracked.iter().filter(|p| p.starts_with("docs/")).collect();
     let under = |dir: &str| -> Vec<&String> {
@@ -401,7 +401,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     out
 }
 
-/// The audit's sections 6 (the process idents' folders) and 7 (the rest), written to `out`.
+// The audit's sections 6 (the process idents' folders) and 7 (the rest), written to `out`.
 fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut String) {
     let row = |out: &mut String, path: &str, n: usize, verdict: &str, evidence: &str| {
         let _ = writeln!(out, "{path}\t{n}\t{verdict}\t{evidence}");

@@ -1,4 +1,4 @@
-//! What the push refuses in the canonical list against main's (feature 313 plan D11), each naming its entry and the fix, and the self-test the push runs on it.
+// What the push refuses in the canonical list against main's (feature 313 plan D11), each naming its entry and the fix, and the self-test the push runs on it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -12,7 +12,7 @@ fn number(id: &str) -> u64 {
     id.parse().unwrap_or(0)
 }
 
-/// What the push refuses (plan D11).
+// What the push refuses (plan D11).
 pub(super) fn problems(old_text: Option<&str>, new_text: &str) -> Vec<String> {
     let new_blocks = parse(new_text);
     let new: Vec<&Entry> = entries(&new_blocks).collect();
@@ -81,7 +81,7 @@ pub(super) fn check(root: &Path, base: &str) -> Vec<String> {
     problems(old.as_deref(), &parts::read(root).unwrap_or_default())
 }
 
-/// Each named self-test that failed; empty when all pass.
+// Each named self-test that failed; empty when all pass.
 pub(super) fn selftest_failures() -> Vec<&'static str> {
     let blank = Marks::default().lines().join("\n");
     let one = format!("# T\n\n### 1. A\n\n{blank}\n\n- body\n");
@@ -135,7 +135,7 @@ pub(super) fn selftest_failures() -> Vec<&'static str> {
     ])
 }
 
-/// The names of the rows that did not hold.
+// The names of the rows that did not hold.
 pub(super) fn failing(rows: &[(bool, &'static str)]) -> Vec<&'static str> {
     rows.iter()
         .filter(|(ok, _)| !ok)
@@ -143,7 +143,7 @@ pub(super) fn failing(rows: &[(bool, &'static str)]) -> Vec<&'static str> {
         .collect()
 }
 
-/// The self-test's reply: silent on a pass, naming each failure otherwise.
+// The self-test's reply: silent on a pass, naming each failure otherwise.
 pub(super) fn selftest(failed: &[&str]) -> Reply {
     let lines: Vec<String> = failed
         .iter()

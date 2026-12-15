@@ -1,10 +1,10 @@
-//! A quiz file stored in parts within the md-size bar (483 T25): `questions.md`, a reader's `answers-<reader>.md` and `grades.md`
-//! past the bar are written as `<name>.md`, `<name>-2.md` and on, each within it, and read back joined, byte for byte, so a run's
-//! `run.json`, which records the questions by the blob of their whole text, reads the same whichever way they are stored.
-//!
-//! WHY: the pilot's first run (159503c5b7) stored a 22,678-byte questions.md and a 20,629-byte answers file, and `make quick`'s
-//! md-size check went red on every lane batch; the quiz writes and rereads these files itself, so the tool splits them, by the bar
-//! md-size holds them to, rather than a hand split the next run would not read.
+// A quiz file stored in parts within the md-size bar (483 T25): `questions.md`, a reader's `answers-<reader>.md` and `grades.md`
+// past the bar are written as `<name>.md`, `<name>-2.md` and on, each within it, and read back joined, byte for byte, so a run's
+// `run.json`, which records the questions by the blob of their whole text, reads the same whichever way they are stored.
+//
+// WHY: the pilot's first run (159503c5b7) stored a 22,678-byte questions.md and a 20,629-byte answers file, and `make quick`'s
+// md-size check went red on every lane batch; the quiz writes and rereads these files itself, so the tool splits them, by the bar
+// md-size holds them to, rather than a hand split the next run would not read.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -12,8 +12,8 @@ use std::process::{Command, Stdio};
 
 use crate::checks::md_size::CAP;
 
-/// `text` cut into parts each at most `cap` bytes, joined back to `text`: each cut before the last `## ` heading within reach,
-/// else after the last whole line, else at the last character boundary.
+// `text` cut into parts each at most `cap` bytes, joined back to `text`: each cut before the last `## ` heading within reach,
+// else after the last whole line, else at the last character boundary.
 pub(super) fn split(text: &str, cap: usize) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut rest = text;
@@ -36,7 +36,7 @@ pub(super) fn split(text: &str, cap: usize) -> Vec<&str> {
     parts
 }
 
-/// The `n`th part of `path`: the file itself, then `<stem>-<n>.md` beside it.
+// The `n`th part of `path`: the file itself, then `<stem>-<n>.md` beside it.
 fn part(path: &Path, n: usize) -> PathBuf {
     if n == 1 {
         return path.to_path_buf();
@@ -45,7 +45,7 @@ fn part(path: &Path, n: usize) -> PathBuf {
     path.with_file_name(format!("{stem}-{n}.md"))
 }
 
-/// `text` written to `path` in parts within the bar, a part a longer text left before removed.
+// `text` written to `path` in parts within the bar, a part a longer text left before removed.
 pub(super) fn write(path: &Path, text: &str) -> Result<(), String> {
     let parts = split(text, CAP);
     for (at, text) in parts.iter().enumerate() {
@@ -58,7 +58,7 @@ pub(super) fn write(path: &Path, text: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// `path` and its parts joined, none where `path` cannot be read.
+// `path` and its parts joined, none where `path` cannot be read.
 pub(super) fn read(path: &Path) -> Option<String> {
     let mut text = std::fs::read_to_string(path).ok()?;
     let mut n = 2;
@@ -69,7 +69,7 @@ pub(super) fn read(path: &Path) -> Option<String> {
     Some(text)
 }
 
-/// `text`'s blob id as git would store it whole, the record of what a run read.
+// `text`'s blob id as git would store it whole, the record of what a run read.
 pub(super) fn blob(root: &Path, text: &str) -> String {
     Command::new("git")
         .arg("-C")

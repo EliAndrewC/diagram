@@ -1,24 +1,24 @@
-//! A FILLED SECTION TAKES ITS STUB'S PLACE AT THE HAND-IN (477 T542). The coordinator's `make task-add` writes a task's box and its
-//! unfilled plan stub (`plan::template::stubs`); where the box reached `staging` before the stub (its plan.md left uncommitted beside
-//! another change, 462 T626), or the stub after the tree was handed out, the builder wrote its own section in a tree holding no stub,
-//! and the hand-in's apply onto the base kept both - `carry/sections.rs` keys a section by its whole heading line, and the stub's
-//! `### T<n> (<why: ...>)` is no heading of the builder's. The tick then archived both. On 2026-12-14 about four hand merges took such
-//! stubs out (T511, T61, T527 and an archive stub), each under `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
-//!
-//! So, after the apply, each of the hand-in's tasks whose unfilled stub stands in its feature's plan (plan.md or a rolled-over part)
-//! BESIDE another section headed by the task has the stub dropped, staged, and said. A stub that is its task's only section (a build
-//! half hands in with its section still to come) is kept, and a section filled in is never touched: the one stub test is
-//! `plan::template::stubs`, byte for byte.
+// A FILLED SECTION TAKES ITS STUB'S PLACE AT THE HAND-IN (477 T542). The coordinator's `make task-add` writes a task's box and its
+// unfilled plan stub (`plan::template::stubs`); where the box reached `staging` before the stub (its plan.md left uncommitted beside
+// another change, 462 T626), or the stub after the tree was handed out, the builder wrote its own section in a tree holding no stub,
+// and the hand-in's apply onto the base kept both - `carry/sections.rs` keys a section by its whole heading line, and the stub's
+// `### T<n> (<why: ...>)` is no heading of the builder's. The tick then archived both. On 2026-12-14 about four hand merges took such
+// stubs out (T511, T61, T527 and an archive stub), each under `CARRY_HERE_OK` or `COORDINATOR_EDIT_OK`.
+//
+// So, after the apply, each of the hand-in's tasks whose unfilled stub stands in its feature's plan (plan.md or a rolled-over part)
+// BESIDE another section headed by the task has the stub dropped, staged, and said. A stub that is its task's only section (a build
+// half hands in with its section still to come) is kept, and a section filled in is never touched: the one stub test is
+// `plan::template::stubs`, byte for byte.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::speckit::archive::plan_parts;
 
-/// `plan` without each block of `task`'s unfilled stub (a heading headed by the task and its text to the next heading, the template's
-/// block byte for byte, `template::stub_block`) where a block of the task that is no stub's stands in `plan` or in `rest` (the plan's
-/// other files); `None` where `plan` holds no stub block of it, or the stub's blocks are the task's only ones. By block, not the stub
-/// whole: the apply's section merge puts a task's sections together, so the builder's section lands between the stub's blocks.
+// `plan` without each block of `task`'s unfilled stub (a heading headed by the task and its text to the next heading, the template's
+// block byte for byte, `template::stub_block`) where a block of the task that is no stub's stands in `plan` or in `rest` (the plan's
+// other files); `None` where `plan` holds no stub block of it, or the stub's blocks are the task's only ones. By block, not the stub
+// whole: the apply's section merge puts a task's sections together, so the builder's section lands between the stub's blocks.
 fn beside(plan: &str, rest: &str, task: &str) -> Option<String> {
     let heading = l7r_shared::regex::build(&format!(
         r"^#{{2,6}} (?:T[0-9]+[a-z]?, )*{}\b",
@@ -43,7 +43,7 @@ fn beside(plan: &str, rest: &str, task: &str) -> Option<String> {
     )
 }
 
-/// `text` cut at each heading of level 2 to 6: a preamble, then each heading line with its text to the next heading.
+// `text` cut at each heading of level 2 to 6: a preamble, then each heading line with its text to the next heading.
 fn blocks(text: &str) -> Vec<&str> {
     let mut starts = vec![0];
     let mut at = 0;
@@ -58,7 +58,7 @@ fn blocks(text: &str) -> Vec<&str> {
     starts.windows(2).map(|w| &text[w[0]..w[1]]).collect()
 }
 
-/// Each of `tasks`' stubs standing beside its filled section in feature directory `dir` of `tree`, dropped and staged; a line each.
+// Each of `tasks`' stubs standing beside its filled section in feature directory `dir` of `tree`, dropped and staged; a line each.
 pub(super) fn dropped(tree: &Path, dir: &Path, tasks: &[String]) -> Result<String, String> {
     let files = plan_parts::files(dir);
     let mut texts: Vec<String> = files
@@ -125,8 +125,8 @@ mod tests {
         );
     }
 
-    /// A plan rolled over into a part: the stub in plan.md beside its task's section in the part, dropped from plan.md and
-    /// staged; a plan.md that cannot be written refuses, naming it.
+    // A plan rolled over into a part: the stub in plan.md beside its task's section in the part, dropped from plan.md and
+    // staged; a plan.md that cannot be written refuses, naming it.
     #[test]
     fn a_stub_beside_its_section_in_a_part_is_dropped_and_an_unwritable_plan_said() {
         use l7r_gate_core::ci::fixtures::{git, put, repo};

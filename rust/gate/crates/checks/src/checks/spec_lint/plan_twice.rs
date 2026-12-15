@@ -1,9 +1,9 @@
-//! Check 9 (477 T479): a task's plan section stands once across the plan's files - `plan.md` and the parts it lists (477 T238).
-//! A section is a task's run of `## ` or `### ` headings led by its id (its section, then its Approach), as the roll-over cuts it
-//! (`plan_parts`'s `cuts`); a bundle's heading leads each of its tasks; a heading inside a code fence leads nothing. WHY: on
-//! 2026-12-12/13 the session's hand merges and re-files left 477's T462 twice - a `make task-add` stub in
-//! `plan/54-t460-to-t462.md` beside the landed section in `plan/55-t462.md` - and `make arbiter-ruled` recorded the stub's blocks
-//! CLEAR; nothing said so.
+// Check 9 (477 T479): a task's plan section stands once across the plan's files - `plan.md` and the parts it lists (477 T238).
+// A section is a task's run of `## ` or `### ` headings led by its id (its section, then its Approach), as the roll-over cuts it
+// (`plan_parts`'s `cuts`); a bundle's heading leads each of its tasks; a heading inside a code fence leads nothing. WHY: on
+// 2026-12-12/13 the session's hand merges and re-files left 477's T462 twice - a `make task-add` stub in
+// `plan/54-t460-to-t462.md` beside the landed section in `plan/55-t462.md` - and `make arbiter-ruled` recorded the stub's blocks
+// CLEAR; nothing said so.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -13,14 +13,14 @@ use l7r_shared::speckit::archive::plan_parts;
 
 use super::read;
 
-/// Check 9's fix.
+// Check 9's fix.
 pub(super) const TWICE: &str = "- a hand merge or re-file laid it again (477 T479): keep the written copy, remove the other (an unfilled `make task-add` stub most often), and drop a part it empties from plan.md's list";
 
-/// Check 9: each task's plan section after its first, at its heading's line, naming where the first stands (feature-relative) -
-/// where the two stand in different files, or either is an unfilled `make task-add` stub (its heading's title `STUB_TITLE`). Two
-/// written sections of one task in one file are left alone: an unsplit plan of the old layout wrote a task's sub-sections apart
-/// (417's ticked T31, its conversions C2 and C1 at lines 131 and 491; observed 2026-12-13, method: this check run over every
-/// feature's plan).
+// Check 9: each task's plan section after its first, at its heading's line, naming where the first stands (feature-relative) -
+// where the two stand in different files, or either is an unfilled `make task-add` stub (its heading's title `STUB_TITLE`). Two
+// written sections of one task in one file are left alone: an unsplit plan of the old layout wrote a task's sub-sections apart
+// (417's ticked T31, its conversions C2 and C1 at lines 131 and 491; observed 2026-12-13, method: this check run over every
+// feature's plan).
 pub(super) fn check_plan_twice(spec_dir: &Path) -> Vec<String> {
     let mut first: BTreeMap<String, (String, String, bool)> = BTreeMap::new();
     let mut bad = Vec::new();
@@ -67,10 +67,10 @@ pub(super) fn check_plan_twice(spec_dir: &Path) -> Vec<String> {
     bad
 }
 
-/// Whether a task's heading titled `title` adds to its section rather than opening one: its Approach (checklist part A, or a
-/// range's "shared approach"), a lettered part (`part B`, `part C`) or its performance checklist, which a builder may write after
-/// other tasks' sections (417's T44 part B and T31 part C, 444's T37 Approach; observed 2026-12-13, method: this check run over
-/// every feature's plan).
+// Whether a task's heading titled `title` adds to its section rather than opening one: its Approach (checklist part A, or a
+// range's "shared approach"), a lettered part (`part B`, `part C`) or its performance checklist, which a builder may write after
+// other tasks' sections (417's T44 part B and T31 part C, 444's T37 Approach; observed 2026-12-13, method: this check run over
+// every feature's plan).
 fn addendum(title: &str) -> bool {
     let lower = title.to_ascii_lowercase();
     let words: Vec<&str> = lower.split_whitespace().collect();
@@ -83,10 +83,10 @@ fn addendum(title: &str) -> bool {
         || lower.contains("performance checklist")
 }
 
-/// Whether a heading's words name a repair's own section, `### T<n> repair r<m> (<why>)` (477 T342's form for an archived task's
-/// repair), which opens no second copy of T<n>'s: 477's `plan/80-t488-repair-r514.md` was named T488's twice, refusing every
-/// `make decide` of the feature (477 T520, observed 2026-12-14). A part's roll-over (477 T521, `series/parts.rs`) moves such a
-/// section into a part of its own the same way, pinned by `check_9_a_repair_section_in_another_part_is_no_second_section`.
+// Whether a heading's words name a repair's own section, `### T<n> repair r<m> (<why>)` (477 T342's form for an archived task's
+// repair), which opens no second copy of T<n>'s: 477's `plan/80-t488-repair-r514.md` was named T488's twice, refusing every
+// `make decide` of the feature (477 T520, observed 2026-12-14). A part's roll-over (477 T521, `series/parts.rs`) moves such a
+// section into a part of its own the same way, pinned by `check_9_a_repair_section_in_another_part_is_no_second_section`.
 fn repair(words: &[&str]) -> bool {
     words.windows(2).any(|w| {
         w[0] == "repair"

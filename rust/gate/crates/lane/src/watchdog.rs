@@ -1,29 +1,29 @@
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 // PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`
-//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-//!
-//! THE COORDINATOR WATCHDOG (477 T398, RN-188; the GM's ask of 2026-12-12 in 477's request: a mechanical background check of
-//! the Stop hooks' conditions that wakes the session when nothing is happening): `make watchdog`, run by the coordinator with
-//! `run_in_background: true`, checks every [`EVERY_S`] the conditions its Stop hooks hold a stop over ([`find`]) and exits with
-//! the ones that hold - its exit's notice wakes the session - but only where the session has also been inactive [`IDLE_S`] (its
-//! transcript's last write), so it never wakes the session for something it has already begun; a check with nothing found, or a
-//! session at work, wakes nothing. Each start, wake and stop is one line of `l7r-lane/watchdog.jsonl` (its time, the conditions and
-//! the idle seconds), and `make watchdog-report` ([`judge`]) prints the share of wakes the session acted on within [`ACT_S`], so the
-//! knobs are tuned from figures. A session rightly idle says why with `make watchdog-stop REASON=`, recorded; the running watchdog
-//! ends at its next check. A held tree whose run-list builder ended with its report written and nothing left in it is freed by
-//! the watch itself, a `release` line, and the watch goes on; one whose end owed the session is left to that end's own line
-//! ([`heal`], 477 T547). One a clone: its lock ([`l7r_shared::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
-//! Stop's unwoken rule (477 T385) reads the lock as a wake source.
-//!
-//! ONE WAKE-UP A SESSION (477 T548): the watch also steps `make lane-wait`'s own wait each [`crate::wake::WAIT_POLL_S`]
-//! (`crate::wake::step`) - the lines it writes (a dead runner, a stall, the heartbeat) written and the lines it wakes on (the
-//! lane's owed lines, an owed item come due, a handout served again, a pick offered, the lane drained) a wake of kind
-//! [`find::LANE`] at once, the session idle or not, as the wait woke it - so no lane-wait runs beside it, and the `Watchdog` entry
-//! of the session's `Stop` (`l7r-guard --watchdog-start`, 477 T515) starts it again after each wake or death. WHY: two wake-ups
-//! fired for the same lane line and were restarted apart, and a dead lane-wait's record held the pool-idle Stop quiet (477 T543).
-//! A DECISION: the lane's lines wake at once, as the wait woke on them, not after [`IDLE_S`] as 477 T494's finding did - a wake the
-//! wait gave and the watch held could be lost to a busy session's next prompt, which takes the same lines. WHY (the watch): on 2026-12-11 the coordinator sat idle about 16 hours with
-//! work owed and nothing to wake it, and on 2026-12-12 it owed an act whose condition already held (477 request.md).
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
+//
+// THE COORDINATOR WATCHDOG (477 T398, RN-188; the GM's ask of 2026-12-12 in 477's request: a mechanical background check of
+// the Stop hooks' conditions that wakes the session when nothing is happening): `make watchdog`, run by the coordinator with
+// `run_in_background: true`, checks every [`EVERY_S`] the conditions its Stop hooks hold a stop over ([`find`]) and exits with
+// the ones that hold - its exit's notice wakes the session - but only where the session has also been inactive [`IDLE_S`] (its
+// transcript's last write), so it never wakes the session for something it has already begun; a check with nothing found, or a
+// session at work, wakes nothing. Each start, wake and stop is one line of `l7r-lane/watchdog.jsonl` (its time, the conditions and
+// the idle seconds), and `make watchdog-report` ([`judge`]) prints the share of wakes the session acted on within [`ACT_S`], so the
+// knobs are tuned from figures. A session rightly idle says why with `make watchdog-stop REASON=`, recorded; the running watchdog
+// ends at its next check. A held tree whose run-list builder ended with its report written and nothing left in it is freed by
+// the watch itself, a `release` line, and the watch goes on; one whose end owed the session is left to that end's own line
+// ([`heal`], 477 T547). One a clone: its lock ([`l7r_shared::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
+// Stop's unwoken rule (477 T385) reads the lock as a wake source.
+//
+// ONE WAKE-UP A SESSION (477 T548): the watch also steps `make lane-wait`'s own wait each [`crate::wake::WAIT_POLL_S`]
+// (`crate::wake::step`) - the lines it writes (a dead runner, a stall, the heartbeat) written and the lines it wakes on (the
+// lane's owed lines, an owed item come due, a handout served again, a pick offered, the lane drained) a wake of kind
+// [`find::LANE`] at once, the session idle or not, as the wait woke it - so no lane-wait runs beside it, and the `Watchdog` entry
+// of the session's `Stop` (`l7r-guard --watchdog-start`, 477 T515) starts it again after each wake or death. WHY: two wake-ups
+// fired for the same lane line and were restarted apart, and a dead lane-wait's record held the pool-idle Stop quiet (477 T543).
+// A DECISION: the lane's lines wake at once, as the wait woke on them, not after [`IDLE_S`] as 477 T494's finding did - a wake the
+// wait gave and the watch held could be lost to a busy session's next prompt, which takes the same lines. WHY (the watch): on 2026-12-11 the coordinator sat idle about 16 hours with
+// work owed and nothing to wake it, and on 2026-12-12 it owed an act whose condition already held (477 request.md).
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -41,60 +41,60 @@ pub mod orphan;
 
 pub use find::Finding;
 
-/// GUESS knob (`LANE_WATCHDOG_S`, 477 T398): the seconds between two checks. About a minute, as the GM asked on 2026-12-12
-/// (477's request); each check reads the owed list, the pool, the lane's log and a walk of the ranking - well under a second, a
-/// GUESS (unmeasured).
-/// PROCESS: GUESS
+// GUESS knob (`LANE_WATCHDOG_S`, 477 T398): the seconds between two checks. About a minute, as the GM asked on 2026-12-12
+// (477's request); each check reads the owed list, the pool, the lane's log and a walk of the ranking - well under a second, a
+// GUESS (unmeasured).
+// PROCESS: GUESS
 pub const EVERY_S: f64 = 60.0;
-/// The knob's variable.
+// The knob's variable.
 pub const EVERY_KNOB: &str = "LANE_WATCHDOG_S";
-/// GUESS knob (`LANE_WATCHDOG_IDLE_S`, 477 T398): how long the session must have written nothing to its transcript before a
-/// finding wakes it. A minute, within the range of 30 s to two minutes the GM gave on 2026-12-12 (477's request): a turn at work
-/// writes a line at each tool call, so a minute's silence is a session stopped, or one waiting on a long call.
-/// PROCESS: GUESS
+// GUESS knob (`LANE_WATCHDOG_IDLE_S`, 477 T398): how long the session must have written nothing to its transcript before a
+// finding wakes it. A minute, within the range of 30 s to two minutes the GM gave on 2026-12-12 (477's request): a turn at work
+// writes a line at each tool call, so a minute's silence is a session stopped, or one waiting on a long call.
+// PROCESS: GUESS
 pub const IDLE_S: f64 = 60.0;
-/// The knob's variable.
+// The knob's variable.
 pub const IDLE_KNOB: &str = "LANE_WATCHDOG_IDLE_S";
-/// GUESS knob (`LANE_WATCHDOG_ACT_S`, 477 T398): the window after a wake in which an act of the session's makes the wake correct
-/// (`judge`). Ten minutes: a brief, a dispatch or a closed owed item follows a wake within a few turns.
-/// PROCESS: GUESS
+// GUESS knob (`LANE_WATCHDOG_ACT_S`, 477 T398): the window after a wake in which an act of the session's makes the wake correct
+// (`judge`). Ten minutes: a brief, a dispatch or a closed owed item follows a wake within a few turns.
+// PROCESS: GUESS
 pub const ACT_S: f64 = 600.0;
-/// The knob's variable.
+// The knob's variable.
 pub const ACT_KNOB: &str = "LANE_WATCHDOG_ACT_S";
-/// The watchdog's log, in the lane's directory.
+// The watchdog's log, in the lane's directory.
 pub const LOG: &str = "watchdog.jsonl";
 
-/// One watch, its seams handed in so a test drives it.
+// One watch, its seams handed in so a test drives it.
 pub struct Watch<'a> {
     pub common: &'a Path,
-    /// The seconds between two steps of the wait ([`Self::lane`]), at most [`Self::every_s`].
+    // The seconds between two steps of the wait ([`Self::lane`]), at most [`Self::every_s`].
     pub poll_s: f64,
     pub every_s: f64,
     pub idle_s: f64,
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
-    /// The conditions that hold now.
+    // The conditions that hold now.
     pub find: &'a dyn Fn() -> Vec<Finding>,
-    /// The session's last activity, epoch seconds; none where it cannot be read (then any finding wakes).
+    // The session's last activity, epoch seconds; none where it cannot be read (then any finding wakes).
     pub active: &'a dyn Fn() -> Option<f64>,
-    /// One step of the wait (477 T548, `crate::wake::step::Waiter::step`): the lines it wakes on, where it wakes.
+    // One step of the wait (477 T548, `crate::wake::step::Waiter::step`): the lines it wakes on, where it wakes.
     pub lane: &'a dyn Fn() -> Result<Option<Vec<String>>, String>,
-    /// The trees freed this check, one line each ([`heal`], 477 T547): each check's, whether the session is idle or not.
+    // The trees freed this check, one line each ([`heal`], 477 T547): each check's, whether the session is idle or not.
     pub heal: &'a dyn Fn() -> Vec<Value>,
 }
 
-/// The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
+// The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
     let log = l7r_shared::guards::event_log_hooks::log_path(&crate::wake::pool_tree(common), "");
     log.parent().unwrap_or(common).to_path_buf()
 }
 
-/// The log's path under `common`.
+// The log's path under `common`.
 fn log_path(common: &Path) -> std::path::PathBuf {
     l7r_shared::lane_wake::dir(common).join(LOG)
 }
 
-/// One line appended to the log.
+// One line appended to the log.
 fn record(common: &Path, line: &Value) -> Result<(), String> {
     let path = log_path(common);
     let mut f = std::fs::OpenOptions::new()
@@ -105,7 +105,7 @@ fn record(common: &Path, line: &Value) -> Result<(), String> {
     writeln!(f, "{line}").map_err(|e| format!("watchdog: {}: {e}", path.display()))
 }
 
-/// The log's lines, a torn one skipped.
+// The log's lines, a torn one skipped.
 #[must_use]
 pub fn lines(common: &Path) -> Vec<Value> {
     let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
@@ -114,7 +114,7 @@ pub fn lines(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// `t`'s stamp, `YYYY-MM-DDTHH:MM:SSZ`.
+// `t`'s stamp, `YYYY-MM-DDTHH:MM:SSZ`.
 #[must_use]
 pub fn stamp(t: f64) -> String {
     #[expect(
@@ -125,7 +125,7 @@ pub fn stamp(t: f64) -> String {
     l7r_shared::owed_due::stamp(t as u64)
 }
 
-/// The reason of a stop recorded at or after `since`, where one is.
+// The reason of a stop recorded at or after `since`, where one is.
 fn stopped_since(common: &Path, since: f64) -> Option<String> {
     lines(common)
         .into_iter()
@@ -133,13 +133,13 @@ fn stopped_since(common: &Path, since: f64) -> Option<String> {
         .find_map(|l| l["reason"].as_str().map(str::to_owned))
 }
 
-/// The watch: a start line, then a step of the wait every `poll_s` and a check every `every_s` until a stop recorded since the start
-/// ends it (its line), the wait's step wakes - its lines said at once ([`find::LANE`], 477 T548) - or a finding holds with the
-/// session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said. Each check first frees the trees
-/// that mend themselves (`heal`, a `release` line each), waking no one.
-///
-/// # Errors
-/// A line of the log, or of the lane's log by the wait's step, cannot be written.
+// The watch: a start line, then a step of the wait every `poll_s` and a check every `every_s` until a stop recorded since the start
+// ends it (its line), the wait's step wakes - its lines said at once ([`find::LANE`], 477 T548) - or a finding holds with the
+// session inactive `idle_s` - its wake line recorded, the findings' lines and the restart said. Each check first frees the trees
+// that mend themselves (`heal`, a `release` line each), waking no one.
+//
+// # Errors
+// A line of the log, or of the lane's log by the wait's step, cannot be written.
 pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
     let started = (w.now)();
     record(
@@ -207,10 +207,10 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
     }
 }
 
-/// `got`, the wait's step's lines, less each runner stop restating a line a wake of this log already said ([`find::LANE`]): the
-/// runner stopped on its own `owed` line stops with that line as its error (`crate::wake::step::restated`), and a watchdog started
-/// again after waking on the line would say it twice (477 T570: lane-508's plan-gate refusal at 13:27:37Z, its stop at 13:28:18Z
-/// 2026-12-15). A stop whose line the prompt took first is still said (464 T67): no wake holds it.
+// `got`, the wait's step's lines, less each runner stop restating a line a wake of this log already said ([`find::LANE`]): the
+// runner stopped on its own `owed` line stops with that line as its error (`crate::wake::step::restated`), and a watchdog started
+// again after waking on the line would say it twice (477 T570: lane-508's plan-gate refusal at 13:27:37Z, its stop at 13:28:18Z
+// 2026-12-15). A stop whose line the prompt took first is still said (464 T67): no wake holds it.
 fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
     let log = lines(common);
     let said = |owed: &str| {
@@ -231,7 +231,7 @@ fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-/// The wake's last line: what the session does next.
+// The wake's last line: what the session does next.
 pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\"";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
@@ -242,7 +242,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// The knobs from `env`: every, idle, act.
+// The knobs from `env`: every, idle, act.
 fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String> {
     Ok((
         runner::knob(env, EVERY_KNOB, EVERY_S)?,
@@ -251,8 +251,8 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
     ))
 }
 
-/// `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
-/// (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
+// `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
+// (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 #[must_use]
 pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let (every_s, idle_s, orphan_s) = match knobs(env).and_then(|(e, i, _)| {
@@ -329,15 +329,15 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
 }
 
-/// The tree `t` holds freed as `make builder-tree-release T=<its tasks> F=<its feature>` frees it, from `common`'s coordinator tree
-/// (477 T547, [`heal`]).
+// The tree `t` holds freed as `make builder-tree-release T=<its tasks> F=<its feature>` frees it, from `common`'s coordinator tree
+// (477 T547, [`heal`]).
 pub(crate) fn release(common: &Path, t: &l7r_shared::builder_pool::Tree) -> Reply {
     let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
     let coordinator = l7r_shared::layout::Layout::from_common(common).coordinator();
     l7r_gate_task::builder_tree::cli(&args, &coordinator)
 }
 
-/// A watch's or a report's lines printed, exit 0; its error, exit 1.
+// A watch's or a report's lines printed, exit 0; its error, exit 1.
 fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
     match got {
         Ok(lines) => {
@@ -351,10 +351,10 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
     }
 }
 
-/// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON=`): the session's reason for being idle recorded at `now`; a running
-/// watchdog ends at its next check. A reason of fewer than two words refused (exit 2).
+// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON=`): the session's reason for being idle recorded at `now`; a running
+// watchdog ends at its next check. A reason of fewer than two words refused (exit 2).
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn stop(common: &Path, reason: Option<&str>, now: f64) -> Reply {
     let why = reason.unwrap_or_default().trim();
     if !l7r_shared::escape::enough(why) {
@@ -369,7 +369,7 @@ pub fn stop(common: &Path, reason: Option<&str>, now: f64) -> Reply {
     }))
 }
 
-/// `l7r-gate lane watchdog report` (`make watchdog-report`): [`judge::report`] over the log at `now`, the window its knob's.
+// `l7r-gate lane watchdog report` (`make watchdog-report`): [`judge::report`] over the log at `now`, the window its knob's.
 #[must_use]
 pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
     match knobs(env) {

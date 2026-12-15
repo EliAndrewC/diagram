@@ -1,15 +1,15 @@
-//! `make holder-peaks` over a small event log and sampler file (470 T50), each figure worked by hand below.
-//!
-//! The window 09:59Z to 11:00Z on 2026-12-01; `shared.used` 2.00 GiB but where said, a sample every 10 s from 09:59:00 to 10:42:00.
-//! - A: the lane gate's workspace coverage build (12 crates, `make done`) 10:00:00-10:05:00 in the clone, its own `slot-wait` to
-//!   10:00:30, so it holds from 10:00:30; 4.00 inside, 9.50 at 10:02:00 with 3 rustc. Its base is 2.00: added 7.50.
-//! - B: a builder's test build 10:10:00-10:11:00 in `-b2`, its `slot-small` code 0 to 10:10:10 - the small lane; 3.00 inside: 1.00.
-//!   Its line is copied into a second log, read once.
-//! - C: a tool build of `l7r-gate` 10:03:00-10:04:00 in `/c/x`, inside A: in neither ALONE nor NO-WIDE, A being wide; 0.00 added
-//!   (A's 4.00 the base too).
-//! - D: a test run of 10 s and a coverage run of 5 s, left out of the readings; E: a tier's lint 10:30:00-10:31:00, no wait so wide, 8.20 at 10:30:30: 6.20,
-//!   the highest sample with no coverage build live; a hooks suite 10:40:00-10:41:00, none, 0.00.
-//! - Skipped: a scratch run, a step ending past the window, a line not JSON, a wait no step holds, a sample with no `shared`; a pre-warm between two samples, its group's coefficient 0.
+// `make holder-peaks` over a small event log and sampler file (470 T50), each figure worked by hand below.
+//
+// The window 09:59Z to 11:00Z on 2026-12-01; `shared.used` 2.00 GiB but where said, a sample every 10 s from 09:59:00 to 10:42:00.
+// - A: the lane gate's workspace coverage build (12 crates, `make done`) 10:00:00-10:05:00 in the clone, its own `slot-wait` to
+//   10:00:30, so it holds from 10:00:30; 4.00 inside, 9.50 at 10:02:00 with 3 rustc. Its base is 2.00: added 7.50.
+// - B: a builder's test build 10:10:00-10:11:00 in `-b2`, its `slot-small` code 0 to 10:10:10 - the small lane; 3.00 inside: 1.00.
+//   Its line is copied into a second log, read once.
+// - C: a tool build of `l7r-gate` 10:03:00-10:04:00 in `/c/x`, inside A: in neither ALONE nor NO-WIDE, A being wide; 0.00 added
+//   (A's 4.00 the base too).
+// - D: a test run of 10 s and a coverage run of 5 s, left out of the readings; E: a tier's lint 10:30:00-10:31:00, no wait so wide, 8.20 at 10:30:30: 6.20,
+//   the highest sample with no coverage build live; a hooks suite 10:40:00-10:41:00, none, 0.00.
+// - Skipped: a scratch run, a step ending past the window, a line not JSON, a wait no step holds, a sample with no `shared`; a pre-warm between two samples, its group's coefficient 0.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -34,7 +34,7 @@ const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:0
 {"ev":"Phase" not json
 "#;
 
-/// The GiB at a sample, by the account above.
+// The GiB at a sample, by the account above.
 fn used(t: f64) -> f64 {
     let at = |u: &str| epoch_iso(&format!("2026-12-01T{u}Z"));
     if (t - at("10:02:00")).abs() < 1.0 {
@@ -76,7 +76,7 @@ fn samples() -> String {
     out + "{\"utc\":\"2026-12-01T10:50:00Z\"}\nnot json\n{\"utc\":\"2026-12-01T12:00:00Z\",\"shared\":{\"used\":1}}\n"
 }
 
-/// A common directory holding the log twice (B's line in the second copy too) and the samples.
+// A common directory holding the log twice (B's line in the second copy too) and the samples.
 fn common() -> crate::checks::TempDir {
     let dir = crate::checks::scratch("holders");
     std::fs::create_dir_all(dir.join("l7r-events/samples")).unwrap();
@@ -249,13 +249,13 @@ fn a_window_the_wrong_way_round_no_logs_or_an_unreadable_file_is_a_usage_error()
     );
 }
 
-/// The slot directory's marks (470 T75), beside the log above, the window from 09:59Z.
-/// - M1 a builder's test build in `-b3` at 10:01:20, no Phase line: killed at the first sample at or past 9.3 GiB in its reach (the
-///   longest closed build, B's 50 s), 10:02:00's 9.50 - a span of 40 s, beside A: in ANY only, its base A's 4.00, added 5.50.
-/// - M2 B's own mark, closed by B's line; M3 (in `holds.1.jsonl`) C's, its mark's make `guard-edit` where C's line has none: closed.
-/// - M4 a `guard-cases` mark (a step with a Phase line since 470 T78) none closes here, no closed `guard-cases` span to give it a
-///   reach; M5 a lint at 10:35:00 and M7 a build at 10:00:30 in `/c/y`, the 9.50 90 s past it, out of its 50 s reach: all three
-///   open, no span. M8 a `format` mark, a step no Phase line closes. M6 at 09:00, before the window; a line not JSON; a line not a mark.
+// The slot directory's marks (470 T75), beside the log above, the window from 09:59Z.
+// - M1 a builder's test build in `-b3` at 10:01:20, no Phase line: killed at the first sample at or past 9.3 GiB in its reach (the
+//   longest closed build, B's 50 s), 10:02:00's 9.50 - a span of 40 s, beside A: in ANY only, its base A's 4.00, added 5.50.
+// - M2 B's own mark, closed by B's line; M3 (in `holds.1.jsonl`) C's, its mark's make `guard-edit` where C's line has none: closed.
+// - M4 a `guard-cases` mark (a step with a Phase line since 470 T78) none closes here, no closed `guard-cases` span to give it a
+//   reach; M5 a lint at 10:35:00 and M7 a build at 10:00:30 in `/c/y`, the 9.50 90 s past it, out of its 50 s reach: all three
+//   open, no span. M8 a `format` mark, a step no Phase line closes. M6 at 09:00, before the window; a line not JSON; a line not a mark.
 fn slots(dir: &Path) -> String {
     let slots = dir.join("slots");
     std::fs::create_dir_all(&slots).unwrap();
@@ -330,9 +330,9 @@ fn a_mark_no_phase_line_closes_is_a_span_from_its_take_to_the_kill() {
     has(&none, "; 5 spans of 20 s or more\nholds: 0 marks;");
 }
 
-/// THE GUARD CASES' LINE CLOSES THEIR MARK AND IS A SPAN (470 T78): `tests/hooks/guard-cases.sh` writes a `guard-cases` Phase line
-/// (name `l7r_guard`) at its end, so M4 above is closed by one of 10:20:00-10:20:40 in the tier's tree, and that line is a wide
-/// holder's span of 40 s, its kind `guard cases (tier)`; its `slot-wait` to 10:20:05 is its own, so it holds from 10:20:05: 35 s.
+// THE GUARD CASES' LINE CLOSES THEIR MARK AND IS A SPAN (470 T78): `tests/hooks/guard-cases.sh` writes a `guard-cases` Phase line
+// (name `l7r_guard`) at its end, so M4 above is closed by one of 10:20:00-10:20:40 in the tier's tree, and that line is a wide
+// holder's span of 40 s, its kind `guard cases (tier)`; its `slot-wait` to 10:20:05 is its own, so it holds from 10:20:05: 35 s.
 #[test]
 fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
     let dir = common();
@@ -355,9 +355,9 @@ fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
     has(&out, " 35s wide [l7r_guard]\n");
 }
 
-/// A second builder test build in `-b2` (its `slot-wait`, wide), before B and adding less, (two waits and two steps on one tree and make, each matched
-/// to its own), a builder's coverage build of 3 crates and a lane gate's of 20: a kind read in two slots, a kind's two readings
-/// told apart, and the by-size line's `workspace` (lane-115's fix-up, its coverage).
+// A second builder test build in `-b2` (its `slot-wait`, wide), before B and adding less, (two waits and two steps on one tree and make, each matched
+// to its own), a builder's coverage build of 3 crates and a lane gate's of 20: a kind read in two slots, a kind's two readings
+// told apart, and the by-size line's `workspace` (lane-115's fix-up, its coverage).
 #[test]
 fn two_spans_of_a_kind_on_one_tree_and_each_coverage_build_size_are_read() {
     let dir = common();
@@ -384,8 +384,8 @@ fn two_spans_of_a_kind_on_one_tree_and_each_coverage_build_size_are_read() {
     );
 }
 
-/// A mark with neither crates nor a name joins any line of its step (`build`: B's, closed), and a killed holder in the small slot
-/// is drawn `small` (lane-116's fix-up r166, its coverage).
+// A mark with neither crates nor a name joins any line of its step (`build`: B's, closed), and a killed holder in the small slot
+// is drawn `small` (lane-116's fix-up r166, its coverage).
 #[test]
 fn a_nameless_mark_joins_its_step_and_a_killed_small_holder_is_small() {
     let dir = common();

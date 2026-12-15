@@ -1,17 +1,17 @@
-//! The bundle the round arbiter steps back over at the feature's hourly checkpoint (feature 383, plan D11; feature 449 T120, from
-//! `stepback_bundle.py`, under `ask:449-T83-scope`).
-//!
-//! WHY (the GM 2026-10-12: *"convert the hourly check that we are doing here into something that like happens automatically"*). The
-//! hourly check one session ran by hand over another's log found loops, guards misfiring and slow steps the working session could not
-//! see from inside. Its reading is mechanical, so this does it; the judging is the round arbiter's, from outside, on what this writes.
-//!
-//! It writes, under `/tmp/l7r-check/step-back-<feature>-<n>/`: `time.md` (where the hour went), `dispatches.md`, `refusals.md`,
-//! `task.md`, `words.md` (`stepback_bundle/words.rs`), `fix-yield.md` (`fix_yield.rs`, in process) and `MANIFEST.md`, each in the order
-//! the Python wrote them, so a raise part-way leaves the same files. The checkpoint's window and the repository's git directory come
-//! from the reviews crate in process (`reviews::gitdir`, `git`, `checkpoint::state`), where the Python reached them through
-//! `scripts/reviews_door.py`'s three verbs, which leave with this port (`ask:449-T89-reviews`).
-//!
-//! `l7r-gate measure step-back <trigger> [--root <clone>] [--transcript <jsonl>] [--since <ISO>] [--until <ISO>] [--out <dir>]`.
+// The bundle the round arbiter steps back over at the feature's hourly checkpoint (feature 383, plan D11; feature 449 T120, from
+// `stepback_bundle.py`, under `ask:449-T83-scope`).
+//
+// WHY (the GM 2026-10-12: *"convert the hourly check that we are doing here into something that like happens automatically"*). The
+// hourly check one session ran by hand over another's log found loops, guards misfiring and slow steps the working session could not
+// see from inside. Its reading is mechanical, so this does it; the judging is the round arbiter's, from outside, on what this writes.
+//
+// It writes, under `/tmp/l7r-check/step-back-<feature>-<n>/`: `time.md` (where the hour went), `dispatches.md`, `refusals.md`,
+// `task.md`, `words.md` (`stepback_bundle/words.rs`), `fix-yield.md` (`fix_yield.rs`, in process) and `MANIFEST.md`, each in the order
+// the Python wrote them, so a raise part-way leaves the same files. The checkpoint's window and the repository's git directory come
+// from the reviews crate in process (`reviews::gitdir`, `git`, `checkpoint::state`), where the Python reached them through
+// `scripts/reviews_door.py`'s three verbs, which leave with this port (`ask:449-T89-reviews`).
+//
+// `l7r-gate measure step-back <trigger> [--root <clone>] [--transcript <jsonl>] [--since <ISO>] [--until <ISO>] [--out <dir>]`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -32,19 +32,19 @@ pub mod words;
 
 type Row = Map<String, Value>;
 
-/// Where a run reads the home directory's records (the transcripts, the guard log) and what time it is.
+// Where a run reads the home directory's records (the transcripts, the guard log) and what time it is.
 pub struct Env {
     pub home: PathBuf,
     pub now: f64,
-    /// The environment the tree is read with (feature 451 T38: a test's own, never a session's exports); its path unused.
+    // The environment the tree is read with (feature 451 T38: a test's own, never a session's exports); its path unused.
     pub base: l7r_shared::env::Rooted,
 }
 
-/// `_lines`: a JSONL file's objects read with `errors="replace"`, none where it is no file.
-///
-/// # Errors
-///
-/// A file that cannot be read: the Python's `OSError`.
+// `_lines`: a JSONL file's objects read with `errors="replace"`, none where it is no file.
+//
+// # Errors
+//
+// A file that cannot be read: the Python's `OSError`.
 pub fn lines(path: &Path) -> Result<Vec<Row>, Raised> {
     if !path.is_file() {
         return Ok(Vec::new());
@@ -59,7 +59,7 @@ pub fn lines(path: &Path) -> Result<Vec<Row>, Raised> {
         .collect())
 }
 
-/// `_iso`: `datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%d %H:%M UTC")`, the microseconds rounded half to even first.
+// `_iso`: `datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%d %H:%M UTC")`, the microseconds rounded half to even first.
 fn iso(t: f64) -> String {
     let mut whole = t.trunc();
     let us = ((t - whole) * 1e6).round_ties_even();
@@ -77,7 +77,7 @@ fn iso(t: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02} UTC")
 }
 
-/// `time.strftime("%Y%m%dT%H%M%S", time.gmtime(t))`: `gmtime` floors the seconds.
+// `time.strftime("%Y%m%dT%H%M%S", time.gmtime(t))`: `gmtime` floors the seconds.
 fn compact(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
@@ -88,16 +88,16 @@ fn compact(t: f64) -> String {
     format!("{year:04}{month:02}{day:02}T{hour:02}{minute:02}{second:02}")
 }
 
-/// `_ts(str(e["t"]))`.
+// `_ts(str(e["t"]))`.
 fn t_of(e: &Row) -> Result<f64, Raised> {
     ts(&py_str(&e["t"]))
 }
 
-/// One line per subagent dispatched in the window: its kind, category, time and verdict (the event log).
-///
-/// # Errors
-///
-/// An event time `fromisoformat` cannot read.
+// One line per subagent dispatched in the window: its kind, category, time and verdict (the event log).
+//
+// # Errors
+//
+// An event time `fromisoformat` cannot read.
 pub fn dispatches(events: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
     // a dict: a restarted id keeps its first place
     let mut started: Vec<(String, (f64, String, String))> = Vec::new();
@@ -138,8 +138,8 @@ pub fn dispatches(events: &[Row], since: f64, until: f64) -> Result<Vec<String>,
     Ok(out)
 }
 
-/// One line per guard refusal of these sessions in the window (the guard log: a file per firing, named by its UTC time); no session
-/// named, every refusal.
+// One line per guard refusal of these sessions in the window (the guard log: a file per firing, named by its UTC time); no session
+// named, every refusal.
 #[must_use]
 pub fn refusals(sids: &[String], since: f64, until: f64, log: &Path) -> Vec<String> {
     let (lo, hi) = (compact(since), compact(until + 1.0));
@@ -189,12 +189,12 @@ pub fn refusals(sids: &[String], since: f64, until: f64, log: &Path) -> Vec<Stri
     out
 }
 
-/// Every session that worked the feature in the window, busiest first: the `sid`s of its events there - EVERY ONE, NOT THE BUSIEST
-/// (the round arbiter's tooling fix on hour:385-approach-checklist@16).
-///
-/// # Errors
-///
-/// An event time `fromisoformat` cannot read.
+// Every session that worked the feature in the window, busiest first: the `sid`s of its events there - EVERY ONE, NOT THE BUSIEST
+// (the round arbiter's tooling fix on hour:385-approach-checklist@16).
+//
+// # Errors
+//
+// An event time `fromisoformat` cannot read.
 pub fn sessions_of(events: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
     let mut sids: Tally<String> = Tally::default();
     for e in events {
@@ -213,7 +213,7 @@ pub fn sessions_of(events: &[Row], since: f64, until: f64) -> Result<Vec<String>
     Ok(sids.most_common().into_iter().map(|(s, _)| s).collect())
 }
 
-/// The newest `<projects>/*/<sid>.jsonl` by its modified time.
+// The newest `<projects>/*/<sid>.jsonl` by its modified time.
 fn transcript_of(sid: &str, projects: &Path) -> Result<Option<PathBuf>, Raised> {
     if sid.is_empty() {
         return Ok(None);
@@ -232,9 +232,9 @@ fn transcript_of(sid: &str, projects: &Path) -> Result<Option<PathBuf>, Raised> 
     Ok(hits.pop().map(|h| h.1))
 }
 
-/// (the records, merged by time, the sessions read, the sessions whose transcript was not found). A replay's `transcript` is read
-/// alone (SC-008); else every session's, each record tagged `_sid` when there is more than one.
-/// The records, the sessions read and the sessions not found.
+// (the records, merged by time, the sessions read, the sessions whose transcript was not found). A replay's `transcript` is read
+// alone (SC-008); else every session's, each record tagged `_sid` when there is more than one.
+// The records, the sessions read and the sessions not found.
 type Records = (Vec<Row>, Vec<String>, Vec<String>);
 
 fn records_of(
@@ -272,7 +272,7 @@ fn records_of(
     Ok((keyed.into_iter().map(|(_, d)| d).collect(), read, missing))
 }
 
-/// The times of the records in the window, in order.
+// The times of the records in the window, in order.
 fn window_times(records: &[Row], since: f64, until: f64) -> Result<Vec<f64>, Raised> {
     let mut out = Vec::new();
     for d in records {
@@ -286,8 +286,8 @@ fn window_times(records: &[Row], since: f64, until: f64) -> Result<Vec<f64>, Rai
     Ok(out)
 }
 
-/// The stretches of the window, five minutes or longer, in which no record read has a timestamp (the round arbiter's tooling fix on
-/// hour:395@2).
+// The stretches of the window, five minutes or longer, in which no record read has a timestamp (the round arbiter's tooling fix on
+// hour:395@2).
 fn silent_minutes(records: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
     let mut marks = window_times(records, since, until)?;
     marks.sort_by(|a, b| cmp_f(*a, *b));
@@ -300,7 +300,7 @@ fn silent_minutes(records: &[Row], since: f64, until: f64) -> Result<Vec<String>
         .collect())
 }
 
-/// The model's seconds in the window: each reply's gap after the tool result it answers (`turn_time`'s turns).
+// The model's seconds in the window: each reply's gap after the tool result it answers (`turn_time`'s turns).
 fn model_time(records: &[Row], since: f64, until: f64) -> Result<f64, Raised> {
     let mut kept = Vec::new();
     for d in records {
@@ -314,8 +314,8 @@ fn model_time(records: &[Row], since: f64, until: f64) -> Result<f64, Raised> {
     Ok(turns(&kept)?.iter().fold(0.0, |s, p| s + p.1))
 }
 
-/// The bundle's `MANIFEST.md`: the four questions, the two rulings and how to record one; `{trigger}`, `{feature}`, `{since}` and
-/// `{until}` filled in one pass, as `str.format` fills them.
+// The bundle's `MANIFEST.md`: the four questions, the two rulings and how to record one; `{trigger}`, `{feature}`, `{since}` and
+// `{until}` filled in one pass, as `str.format` fills them.
 const MANIFEST: &str = r#"# Step-back bundle - {trigger}
 
 The feature's hourly checkpoint (feature 383): you are the round arbiter, stepping back over one hour of a session's work on
@@ -353,7 +353,7 @@ fn write(path: &Path, text: &str) -> Result<(), Raised> {
     std::fs::write(path, text).map_err(|e| format!("OSError: {}: {e}", path.display()))
 }
 
-/// `time.md`: the window, the model's time, the tools' by command and the rest.
+// `time.md`: the window, the model's time, the tools' by command and the rest.
 fn time_md(records: &[Row], read: usize, since: f64, until: f64) -> Result<String, Raised> {
     let tools = words::tool_time(records, since, until)?;
     let model = model_time(records, since, until)?;
@@ -398,7 +398,7 @@ fn or_none(lines: &[String]) -> String {
     }
 }
 
-/// Every event of every feature's log in the clone, or this feature's where there is no log directory.
+// Every event of every feature's log in the clone, or this feature's where there is no log directory.
 fn clone_events(g: Option<&Path>, events: &[Row]) -> Result<Vec<Row>, Raised> {
     // EVERY SESSION OF THE CLONE IN THE WINDOW (the round arbiter's tooling fix on hour:395-shrine-building-costs@2): sessions come
     // from every feature's log in the clone
@@ -417,7 +417,7 @@ fn clone_events(g: Option<&Path>, events: &[Row]) -> Result<Vec<Row>, Raised> {
     }
 }
 
-/// The feature's first 30 open tasks.
+// The feature's first 30 open tasks.
 fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
     let tasks = dir.join("tasks.md");
     if !tasks.is_file() {
@@ -434,7 +434,7 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
         .collect())
 }
 
-/// `words.md`'s head line and its words: the sessions read and left out, the cut, the silent stretches.
+// `words.md`'s head line and its words: the sessions read and left out, the cut, the silent stretches.
 fn words_md(
     records: &[Row],
     read: &[String],
@@ -481,11 +481,11 @@ fn words_md(
     ))
 }
 
-/// Writes the bundle; returns its `MANIFEST.md`.
-///
-/// # Errors
-///
-/// Any raise of the readers, or a file that cannot be written: the files written before it stay, as the Python's did.
+// Writes the bundle; returns its `MANIFEST.md`.
+//
+// # Errors
+//
+// Any raise of the readers, or a file that cannot be written: the files written before it stay, as the Python's did.
 pub fn build(
     trigger: &str,
     root: &Path,
@@ -559,7 +559,7 @@ pub fn build(
     Ok(out.join("MANIFEST.md"))
 }
 
-/// A replay's time: `Z` appended where it names no zone (`--since`, `--until`).
+// A replay's time: `Z` appended where it names no zone (`--since`, `--until`).
 fn replay_time(text: &str) -> Result<f64, Raised> {
     if text.ends_with('Z') || text.contains('+') {
         ts(text)
@@ -568,7 +568,7 @@ fn replay_time(text: &str) -> Result<f64, Raised> {
     }
 }
 
-/// `l7r-gate measure step-back <trigger> [--root R] [--transcript T] [--since S] [--until U] [--out O]`.
+// `l7r-gate measure step-back <trigger> [--root R] [--transcript T] [--since S] [--until U] [--out O]`.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     let specs = ["--root", "--transcript", "--since", "--until", "--out"].map(Spec::value);
@@ -602,7 +602,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-/// `float(checkpoint_state(root).get("since") or time.time() - 3600)`: the open checkpoint's start, else the last hour.
+// `float(checkpoint_state(root).get("since") or time.time() - 3600)`: the open checkpoint's start, else the last hour.
 fn checkpoint_since(state: &Map<String, Value>, now: f64) -> f64 {
     match state.get("since") {
         Some(v) if super::events::truthy(v) => v.as_f64().unwrap_or(0.0),

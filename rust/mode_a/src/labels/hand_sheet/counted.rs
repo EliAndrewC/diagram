@@ -1,11 +1,11 @@
-//! `l7r-mode-a caption-counts <sheet.svg>`: the caption placer's counted work on one hand sheet, per caption (feature 449 T198; wired to
-//! the placer rebuilt from its derivation by T202, [`crate::caption_place`]) - a command of the counting build alone (the crate's
-//! `counters` feature), so no drawing build carries it. The sheet is read and seated as [`crate::caption_place::placed`] seats it; the
-//! counts are the run's ([`crate::work_counts::ops`]), the build's (the scope `build`: the grid filed, the captions read) and each
-//! caption's (the scope `place <head>`), with each caption's text, how it was seated and where. `by_kind` sums the run's counts by the
-//! derivation's kinds, the figure `make budget-sheets` compares with each sheet's budget. One JSON object.
-//!
-//! Research: the placer's counted work - NONE: it counts, and decides nothing about the place
+// `l7r-mode-a caption-counts <sheet.svg>`: the caption placer's counted work on one hand sheet, per caption (feature 449 T198; wired to
+// the placer rebuilt from its derivation by T202, [`crate::caption_place`]) - a command of the counting build alone (the crate's
+// `counters` feature), so no drawing build carries it. The sheet is read and seated as [`crate::caption_place::placed`] seats it; the
+// counts are the run's ([`crate::work_counts::ops`]), the build's (the scope `build`: the grid filed, the captions read) and each
+// caption's (the scope `place <head>`), with each caption's text, how it was seated and where. `by_kind` sums the run's counts by the
+// derivation's kinds, the figure `make budget-sheets` compares with each sheet's budget. One JSON object.
+//
+// Research: the placer's counted work - NONE: it counts, and decides nothing about the place
 
 use std::collections::BTreeMap;
 use std::time::Instant;
@@ -18,11 +18,11 @@ use crate::caption_place::search::How;
 use crate::caption_place::seat;
 use crate::work_counts::{by_kind, by_scope, ops, reset};
 
-/// The counts of one sheet's seating, as JSON: the seat's wall time (the counting build's, so above a drawing build's), the run's counts
-/// by key and by kind with their total, the build's, and each caption's.
-///
-/// # Errors
-/// The sheet unreadable, or the placer's refusals, as [`crate::caption_place::placed`] meets them.
+// The counts of one sheet's seating, as JSON: the seat's wall time (the counting build's, so above a drawing build's), the run's counts
+// by key and by kind with their total, the build's, and each caption's.
+//
+// # Errors
+// The sheet unreadable, or the placer's refusals, as [`crate::caption_place::placed`] meets them.
 pub fn report(src: &str) -> Result<String, Error> {
     let (shapes, view) = read_sheet(src)?;
     reset();
@@ -84,8 +84,8 @@ pub fn report(src: &str) -> Result<String, Error> {
 mod tests {
     use super::report;
 
-    /// A sheet of one caption naming one tub: its search counted under its own scope, the run's counts holding it and summed by kind
-    /// (T198, T202).
+    // A sheet of one caption naming one tub: its search counted under its own scope, the run's counts holding it and summed by kind
+    // (T198, T202).
     #[test]
     fn a_caption_is_counted_under_its_own_scope() {
         let src = concat!(
@@ -103,7 +103,7 @@ mod tests {
         assert!(got["seat_s"].as_f64().unwrap() >= 0.0);
     }
 
-    /// An unreadable sheet is refused as the placer refuses it.
+    // An unreadable sheet is refused as the placer refuses it.
     #[test]
     fn a_sheet_that_is_no_xml_is_refused() {
         assert!(report("<svg").is_err());

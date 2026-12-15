@@ -1,9 +1,9 @@
-//! HOLDING THE TABLE (feature 449 T221, the derivation's `hold the table:` step): each row the run needs is held against its file - the
-//! stat equal and the file settled before the row's hashing, nothing more; else the file hashed, and a digest that moved removes every
-//! entry the row names, durably, before the row takes the new digest (Keep 3). A font row has no digest: any move of its stat removes the
-//! sheets' entries and the font set is walked again.
-//!
-//! Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
+// HOLDING THE TABLE (feature 449 T221, the derivation's `hold the table:` step): each row the run needs is held against its file - the
+// stat equal and the file settled before the row's hashing, nothing more; else the file hashed, and a digest that moved removes every
+// entry the row names, durably, before the row takes the new digest (Keep 3). A font row has no digest: any move of its stat removes the
+// sheets' entries and the font set is walked again.
+//
+// Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 
 use std::collections::BTreeSet;
 
@@ -11,8 +11,8 @@ use super::{abs, digest, map_id, stat, Run};
 use crate::walk::Map;
 
 impl Run<'_> {
-    /// The rows `maps` need held: every row when they are every live map, else the rows naming one of them (each row's list read to ask)
-    /// and the font rows where one is a sheet.
+    // The rows `maps` need held: every row when they are every live map, else the rows naming one of them (each row's list read to ask)
+    // and the font rows where one is a sheet.
     pub(super) fn hold(&mut self, maps: &[&Map], every: bool) -> Result<(), String> {
         let ids: BTreeSet<String> = maps.iter().map(|m| map_id(m)).collect();
         let sheets = maps.iter().any(|m| m.kind.is_sheet());
@@ -73,7 +73,7 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// Every entry the row at `path` names removed (its list read), durably, with why.
+    // Every entry the row at `path` names removed (its list read), durably, with why.
     fn remove_named(&mut self, path: &str, why: &str) -> Result<(), String> {
         self.count("list_read", 1);
         let maps: Vec<String> = self.table.rows[path]

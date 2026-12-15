@@ -1,12 +1,12 @@
-//! THE UNITS A MAP NOT CURRENT HIDES (feature 451 T164). A live hamlet's or compound's legend is known only from a current drawing, so a
-//! map the generation cache does not serve owes none of the reviews its new elements owe - and on 2026-11-22 the 449 T289 bundle's
-//! reviews waited hours on a Mode A binary another bundle's edit had left older than its sources, the new genkan's glyph-check and
-//! size-audit dropped with no word but a generic "not current" line. So the problem line names the stale engine (the launcher's own
-//! words, asked once an engine, building none) and the units the map's last drawing already shows it hides: the elements that drawing
-//! holds and its base legend lacks. A drawing older than the change can hide more than it shows, which the line says too, so a reader
-//! never takes the list for the whole.
-//!
-//! Research: plumbing - NONE: says which owed units a stale drawing hides, deciding nothing about a map
+// THE UNITS A MAP NOT CURRENT HIDES (feature 451 T164). A live hamlet's or compound's legend is known only from a current drawing, so a
+// map the generation cache does not serve owes none of the reviews its new elements owe - and on 2026-11-22 the 449 T289 bundle's
+// reviews waited hours on a Mode A binary another bundle's edit had left older than its sources, the new genkan's glyph-check and
+// size-audit dropped with no word but a generic "not current" line. So the problem line names the stale engine (the launcher's own
+// words, asked once an engine, building none) and the units the map's last drawing already shows it hides: the elements that drawing
+// holds and its base legend lacks. A drawing older than the change can hide more than it shows, which the line says too, so a reader
+// never takes the list for the whole.
+//
+// Research: plumbing - NONE: says which owed units a stale drawing hides, deciding nothing about a map
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -18,14 +18,14 @@ use super::{
     has_census, ink_classes, sheet_kinds, Folder, Legends, Tree, Unit, DRIVER, NOT_ELEMENTS,
 };
 
-/// Each engine's staleness, asked of the launcher once a run and building none.
+// Each engine's staleness, asked of the launcher once a run and building none.
 pub(super) struct Engines {
     probe: Box<dyn Binaries>,
     known: BTreeMap<Engine, Option<String>>,
 }
 
 impl Engines {
-    /// The launcher of the tree at `root`, told to build nothing.
+    // The launcher of the tree at `root`, told to build nothing.
     pub(super) fn new(root: &Path) -> Self {
         Self::with(Box::new(Launcher {
             root: root.to_path_buf(),
@@ -33,7 +33,7 @@ impl Engines {
         }))
     }
 
-    /// Over `probe`'s binaries (a stand-in in a test).
+    // Over `probe`'s binaries (a stand-in in a test).
     pub(super) fn with(probe: Box<dyn Binaries>) -> Self {
         Self {
             probe,
@@ -41,7 +41,7 @@ impl Engines {
         }
     }
 
-    /// Why the engine drawing a map of `kind` names no fresh binary, or None (fresh, or no engine draws it).
+    // Why the engine drawing a map of `kind` names no fresh binary, or None (fresh, or no engine draws it).
     pub(super) fn stale(&mut self, kind: Kind) -> Option<String> {
         let engine = Engine::of(kind)?;
         let probe = &mut self.probe;
@@ -52,7 +52,7 @@ impl Engines {
     }
 }
 
-/// A folder's legend as last drawn, whatever its spec or engine says now: a hamlet's driver census, a sheet's kinds.
+// A folder's legend as last drawn, whatever its spec or engine says now: a hamlet's driver census, a sheet's kinds.
 fn last_drawing(d: &Folder) -> BTreeSet<String> {
     let read = |p: PathBuf| {
         std::fs::read(p)
@@ -70,7 +70,7 @@ fn last_drawing(d: &Folder) -> BTreeSet<String> {
     sheet_kinds(read(d.file(".svg")).as_deref())
 }
 
-/// The tree's problem lines, each folder whose legend is not known told the units its last drawing shows it hides.
+// The tree's problem lines, each folder whose legend is not known told the units its last drawing shows it hides.
 pub(super) fn named(tree: &Tree, before: &Legends) -> Vec<String> {
     let mut problems = tree.problems.clone();
     let pool: BTreeSet<String> = before.0.iter().flat_map(|(_, s)| s.clone()).collect();

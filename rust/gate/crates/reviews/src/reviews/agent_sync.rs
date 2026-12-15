@@ -1,17 +1,17 @@
-//! `l7r-gate reviews agent-sync [--check]` (feature 449 T136, the round arbiter's `ask:449-phase3-remainder`): `scripts/reviews/agent_sync.py`'s
-//! port behind `make agent-sync`, and the one writer of the generated part of the three modal checks' agent files.
-//!
-//! WHY the text lives there (feature 383 amendment 6, FR-032, plan D35): an agent file is the agent's system prompt, the first thing in
-//! every dispatch, so it is read from the prompt cache by every dispatch of its type after the first; a bundle is read after the
-//! prompt, which differs per unit, so every copy of a text in a bundle is written to the cache fresh. The three modal checks' bundles
-//! each carried the modal guidelines, 15-17k characters, 339 times between 2026-10-10 and 10-17 (research R13). The GM, 2026-10-17:
-//! *"any context that subagents share in common is put either into their system prompt, ideally, or ... at the very beginning of the
-//! prompt"*.
-//!
-//! A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`; everything else in the
-//! agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md`), never the copy. Files are read as Python's
-//! text mode read them (`\r\n` and `\r` as `\n`); an unreadable, missing or undecodable file, or an unwritable agent file, is the
-//! Python's raise: exit 1, a `Traceback` line, and the agent files written before it left written.
+// `l7r-gate reviews agent-sync [--check]` (feature 449 T136, the round arbiter's `ask:449-phase3-remainder`): `scripts/reviews/agent_sync.py`'s
+// port behind `make agent-sync`, and the one writer of the generated part of the three modal checks' agent files.
+//
+// WHY the text lives there (feature 383 amendment 6, FR-032, plan D35): an agent file is the agent's system prompt, the first thing in
+// every dispatch, so it is read from the prompt cache by every dispatch of its type after the first; a bundle is read after the
+// prompt, which differs per unit, so every copy of a text in a bundle is written to the cache fresh. The three modal checks' bundles
+// each carried the modal guidelines, 15-17k characters, 339 times between 2026-10-10 and 10-17 (research R13). The GM, 2026-10-17:
+// *"any context that subagents share in common is put either into their system prompt, ideally, or ... at the very beginning of the
+// prompt"*.
+//
+// A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`; everything else in the
+// agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md`), never the copy. Files are read as Python's
+// text mode read them (`\r\n` and `\r` as `\n`); an unreadable, missing or undecodable file, or an unwritable agent file, is the
+// Python's raise: exit 1, a `Traceback` line, and the agent files written before it left written.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -30,24 +30,24 @@ const MODALS: &[&str] = &[
     "docs/guidance/maps/modals.md",
     "docs/guidance/maps/modals-particular.md",
 ];
-/// Each agent file and the sources it carries, in order.
+// Each agent file and the sources it carries, in order.
 pub type SyncTable<'a> = &'a [(&'a str, &'a [&'a str])];
-/// The agent files this tool writes.
+// The agent files this tool writes.
 pub const SYNC: SyncTable<'static> = &[
     (".claude/agents/modal-form.md", MODALS),
     (".claude/agents/modal-depiction.md", MODALS),
     (".claude/agents/modal-research.md", MODALS),
 ];
-/// The heading the generated part opens under.
+// The heading the generated part opens under.
 pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)";
 
-/// A generated section left inside the agent's own part (`re.S`, the shortest section first).
+// A generated section left inside the agent's own part (`re.S`, the shortest section first).
 static SECTION: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"(?s)\n<!-- generated: [^>]*-->.*?<!-- /generated: [^>]*-->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// The agent file with its generated part (HEAD and the sections after it) written from `sources`, in their order.
+// The agent file with its generated part (HEAD and the sections after it) written from `sources`, in their order.
 #[must_use]
 pub fn render(agent_text: &str, sources: &[(&str, String)]) -> String {
     let own = agent_text
@@ -66,14 +66,14 @@ pub fn render(agent_text: &str, sources: &[(&str, String)]) -> String {
     format!("{}\n\n{HEAD}\n\n{}", rstrip(&own), sections.join("\n"))
 }
 
-/// `path.read_text(encoding="utf-8")`: strict UTF-8, newlines as text mode reads them.
+// `path.read_text(encoding="utf-8")`: strict UTF-8, newlines as text mode reads them.
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path)
         .map(|t| universal(&t))
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The agent file as it should be, and as it is.
+// The agent file as it should be, and as it is.
 fn wanted(root: &Path, agent: &str, sources: &[&str]) -> Result<(String, String), String> {
     let path = root.join(agent);
     let text = read(&path)?;
@@ -84,11 +84,11 @@ fn wanted(root: &Path, agent: &str, sources: &[&str]) -> Result<(String, String)
     Ok((render(&text, &read_sources), read(&path)?))
 }
 
-/// The agent files whose generated part differs from their sources.
-///
-/// # Errors
-///
-/// An agent file or a source unreadable.
+// The agent files whose generated part differs from their sources.
+//
+// # Errors
+//
+// An agent file or a source unreadable.
 pub fn stale<'a>(
     root: &Path,
     sync: SyncTable<'a>,
@@ -103,11 +103,11 @@ pub fn stale<'a>(
     Ok(out)
 }
 
-/// Each stale agent file written from its sources; the ones written.
-///
-/// # Errors
-///
-/// A file unreadable or an agent file unwritable: the ones before it stay written, as the Python left them.
+// Each stale agent file written from its sources; the ones written.
+//
+// # Errors
+//
+// A file unreadable or an agent file unwritable: the ones before it stay written, as the Python left them.
 pub fn write<'a>(root: &Path, sync: SyncTable<'a>) -> Result<Vec<&'a str>, String> {
     let changed = stale(root, sync)?;
     for (agent, sources) in &changed {
@@ -118,7 +118,7 @@ pub fn write<'a>(root: &Path, sync: SyncTable<'a>) -> Result<Vec<&'a str>, Strin
     Ok(changed.into_iter().map(|(agent, _)| agent).collect())
 }
 
-/// `agent_sync.py [--check]` over the clone at `root`: write the stale agent files and say which, or with `--check` name each and exit 1.
+// `agent_sync.py [--check]` over the clone at `root`: write the stale agent files and say which, or with `--check` name each and exit 1.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
     let p = match parse(args, &[Spec::flag("--check")]) {

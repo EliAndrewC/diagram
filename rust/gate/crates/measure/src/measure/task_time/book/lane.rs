@@ -1,17 +1,17 @@
-//! THE LANE'S BATCH RUNS, BOOKED (feature 461 T100): the landing lane's runner is detached (`make lane-start`), so the gate it runs
-//! in the lane's tree (`<clone>-land`) - a snapshot batch's first attempt `make done`, its re-runs `make land` - meets no session's
-//! tool call, and its `Phase` lines were tied to no run: over 2026-11-29T08:46Z to 16:36Z (the lane's batches lane-13 to lane-21,
-//! 16 runs, 118.6 minutes by the lane log) the landings' side booked none of them, each batch's row 0.0 minutes but one (a session's
-//! own run), and the lines sat in the Unbooked line's "phases tied to no run".
-//!
-//! Booked here as the correctness tier's are ([`super::tier::check_tier`]'s shape): each `run` line of the lane log
-//! (`l7r-lane/lane.jsonl` in the clone's git directory) gives a span - its `utc` the end, its `minutes` back from it - and the lane
-//! tree's `Phase` lines starting inside it are that run's ([`tag`], before the runs are tied, so no session's run takes them too).
-//! Their spans' UNION (lines nest and run side by side) is booked as MINUTES of one category, [`LANE_GATE`], never blocking: no
-//! session runs the lane, and what a task waited on a landing is the tasks' side's cross-blocking row (451 T510). The key is the
-//! batch the run attempted ([`key_of`]): the landing's own batch where its end line's attempt starts inside the run, else that of
-//! another run of the same lane batch (a snapshot's `make done` first attempt writes no landing line; its re-runs do), else the lane
-//! batch's own key (`second tier: lane-21`), a row the second tier's table names apart.
+// THE LANE'S BATCH RUNS, BOOKED (feature 461 T100): the landing lane's runner is detached (`make lane-start`), so the gate it runs
+// in the lane's tree (`<clone>-land`) - a snapshot batch's first attempt `make done`, its re-runs `make land` - meets no session's
+// tool call, and its `Phase` lines were tied to no run: over 2026-11-29T08:46Z to 16:36Z (the lane's batches lane-13 to lane-21,
+// 16 runs, 118.6 minutes by the lane log) the landings' side booked none of them, each batch's row 0.0 minutes but one (a session's
+// own run), and the lines sat in the Unbooked line's "phases tied to no run".
+//
+// Booked here as the correctness tier's are ([`super::tier::check_tier`]'s shape): each `run` line of the lane log
+// (`l7r-lane/lane.jsonl` in the clone's git directory) gives a span - its `utc` the end, its `minutes` back from it - and the lane
+// tree's `Phase` lines starting inside it are that run's ([`tag`], before the runs are tied, so no session's run takes them too).
+// Their spans' UNION (lines nest and run side by side) is booked as MINUTES of one category, [`LANE_GATE`], never blocking: no
+// session runs the lane, and what a task waited on a landing is the tasks' side's cross-blocking row (451 T510). The key is the
+// batch the run attempted ([`key_of`]): the landing's own batch where its end line's attempt starts inside the run, else that of
+// another run of the same lane batch (a snapshot's `make done` first attempt writes no landing line; its re-runs do), else the lane
+// batch's own key (`second tier: lane-21`), a row the second tier's table names apart.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -24,44 +24,44 @@ use super::super::tiers::dir_name;
 use super::tier::{Batch, TIER};
 use super::{Cell, Key, Ledger};
 
-/// The category the lane's lines are booked to.
+// The category the lane's lines are booked to.
 pub const LANE_GATE: &str = "the lane's batch runs (its tree's make=done and make=land lines)";
 
-/// The field [`tag`] writes on a lane run's `Phase` line (`<batch> <n>`); the runs' tie (`where_time/columns/ran.rs`) skips a line
-/// that carries it.
+// The field [`tag`] writes on a lane run's `Phase` line (`<batch> <n>`); the runs' tie (`where_time/columns/ran.rs`) skips a line
+// that carries it.
 pub const TAG: &str = "lane_run";
 
-/// Seconds a line may start before its run's span: the lane log's `minutes` are rounded to a tenth (3 s either way).
+// Seconds a line may start before its run's span: the lane log's `minutes` are rounded to a tenth (3 s either way).
 const SLACK: f64 = 6.0;
 
-/// One `run` line of a lane log.
+// One `run` line of a lane log.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LaneRun {
-    /// The lane's tree, its directory's name (`<clone>-land`).
+    // The lane's tree, its directory's name (`<clone>-land`).
     pub tree: String,
-    /// The lane's batch (`lane-13`).
+    // The lane's batch (`lane-13`).
     pub batch: String,
-    /// The attempt's number within it.
+    // The attempt's number within it.
     pub n: u64,
-    /// Its start: its end less its minutes.
+    // Its start: its end less its minutes.
     pub t0: f64,
-    /// Its end (the line's `utc`).
+    // Its end (the line's `utc`).
     pub t1: f64,
 }
 
 impl LaneRun {
-    /// The tag its lines carry.
+    // The tag its lines carry.
     fn id(&self) -> String {
         format!("{} {}", self.batch, self.n)
     }
 
-    /// Whether `t` falls in its span.
+    // Whether `t` falls in its span.
     fn holds(&self, t: f64) -> bool {
         self.t0 - SLACK <= t && t <= self.t1 + 1.0
     }
 }
 
-/// The `run` lines of one lane log's `text`, its tree `tree`.
+// The `run` lines of one lane log's `text`, its tree `tree`.
 #[must_use]
 pub fn read(text: &str, tree: &str) -> Vec<LaneRun> {
     text.lines()
@@ -82,7 +82,7 @@ pub fn read(text: &str, tree: &str) -> Vec<LaneRun> {
         .collect()
 }
 
-/// Every lane log's runs under the git directories of `bases`, each directory once (the bases are one a git directory).
+// Every lane log's runs under the git directories of `bases`, each directory once (the bases are one a git directory).
 #[must_use]
 pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
     let mut out = Vec::new();
@@ -100,7 +100,7 @@ pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
     out
 }
 
-/// Each `Phase` line of `aside` that a lane run wrote - its tree the run's, its start inside the run's span - tagged [`TAG`].
+// Each `Phase` line of `aside` that a lane run wrote - its tree the run's, its start inside the run's span - tagged [`TAG`].
 pub fn tag(aside: &mut [Event], runs: &[LaneRun]) {
     for e in aside.iter_mut().filter(|e| is(e, "ev", "Phase")) {
         let (tree, t0) = (dir_name(&or_s(e, "clone")), ts(&or_s(e, "t0")));
@@ -113,8 +113,8 @@ pub fn tag(aside: &mut [Event], runs: &[LaneRun]) {
     }
 }
 
-/// The batch a run attempted (the module's doc): the landing's whose attempt starts inside it, else another run's of its lane batch,
-/// else the lane batch's own.
+// The batch a run attempted (the module's doc): the landing's whose attempt starts inside it, else another run's of its lane batch,
+// else the lane batch's own.
 #[must_use]
 pub fn key_of(r: &LaneRun, runs: &[LaneRun], batches: &[Batch]) -> Key {
     let landing = |r: &LaneRun| {
@@ -132,8 +132,8 @@ pub fn key_of(r: &LaneRun, runs: &[LaneRun], batches: &[Batch]) -> Key {
         .unwrap_or_else(|| ("-".to_owned(), format!("{TIER}{}", r.batch)))
 }
 
-/// The lane's tagged lines of `aside` booked into `l` over `(lo, hi)`: per run, the union of their spans, as minutes of
-/// [`LANE_GATE`] under the run's batch ([`key_of`]), no blocking.
+// The lane's tagged lines of `aside` booked into `l` over `(lo, hi)`: per run, the union of their spans, as minutes of
+// [`LANE_GATE`] under the run's batch ([`key_of`]), no blocking.
 pub fn book(
     l: &mut Ledger,
     aside: &[Event],
@@ -162,11 +162,11 @@ pub fn book(
     }
 }
 
-/// `lines` booked into `l` under `key` over `(lo, hi)` as minutes, no blocking: the UNION of their `slot-wait` lines' spans as
-/// [`SLOT_WAIT`], the rest of their spans' union as `cat` (472 T35). A wait on a build slot is the slot's, whichever runner waited:
-/// a session's own run takes it out of its step the same way ([`super::super::super::where_time::columns::PHASE_COLUMNS`]), and
-/// over 2026-12-02T06:00Z-12-03T06:00Z the correctness tier's 528.0 min of waits were booked inside its own category, `make
-/// task-time`'s `waiting on a build slot` 805.0 of the window's 1,923.2 min of `slot-wait` lines.
+// `lines` booked into `l` under `key` over `(lo, hi)` as minutes, no blocking: the UNION of their `slot-wait` lines' spans as
+// [`SLOT_WAIT`], the rest of their spans' union as `cat` (472 T35). A wait on a build slot is the slot's, whichever runner waited:
+// a session's own run takes it out of its step the same way ([`super::super::super::where_time::columns::PHASE_COLUMNS`]), and
+// over 2026-12-02T06:00Z-12-03T06:00Z the correctness tier's 528.0 min of waits were booked inside its own category, `make
+// task-time`'s `waiting on a build slot` 805.0 of the window's 1,923.2 min of `slot-wait` lines.
 pub fn book_split(l: &mut Ledger, key: &Key, cat: &str, lines: &[&Event], (lo, hi): (f64, f64)) {
     let mut all = Vec::new();
     let mut waits = Vec::new();
@@ -193,7 +193,7 @@ pub fn book_split(l: &mut Ledger, key: &Key, cat: &str, lines: &[&Event], (lo, h
     }
 }
 
-/// The seconds the union of `spans` covers, an empty or reversed span none.
+// The seconds the union of `spans` covers, an empty or reversed span none.
 #[must_use]
 pub fn union(mut spans: Vec<(f64, f64)>) -> f64 {
     spans.retain(|(a, b)| b > a);
@@ -210,7 +210,7 @@ pub fn union(mut spans: Vec<(f64, f64)>) -> f64 {
     secs
 }
 
-/// The lane batches booked under their own key - no landing line found for any of their runs - with their cells' total.
+// The lane batches booked under their own key - no landing line found for any of their runs - with their cells' total.
 #[must_use]
 pub fn own_rows(l: &Ledger) -> Vec<(String, Cell)> {
     let mut out: Vec<(String, Cell)> = Vec::new();
@@ -232,8 +232,8 @@ pub fn own_rows(l: &Ledger) -> Vec<(String, Cell)> {
     out
 }
 
-/// THE LANE'S OWN MOVES (468 T77, the lane crate's `moves.rs`): each `move` line of one lane log's `text`, its time and its move
-/// (`moot`) - a routine move the runner made in place of waking the session, counted beside the second tier's table.
+// THE LANE'S OWN MOVES (468 T77, the lane crate's `moves.rs`): each `move` line of one lane log's `text`, its time and its move
+// (`moot`) - a routine move the runner made in place of waking the session, counted beside the second tier's table.
 #[must_use]
 pub fn moves_in(text: &str) -> Vec<(f64, String)> {
     text.lines()
@@ -246,7 +246,7 @@ pub fn moves_in(text: &str) -> Vec<(f64, String)> {
         .collect()
 }
 
-/// Every lane log's moves under the git directories of `bases`, each directory once.
+// Every lane log's moves under the git directories of `bases`, each directory once.
 #[must_use]
 pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
     let mut seen = Vec::new();
@@ -264,7 +264,7 @@ pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
     out
 }
 
-/// The line counting the moves of `moves` inside `(lo, hi)`, by move; nothing where none falls inside.
+// The line counting the moves of `moves` inside `(lo, hi)`, by move; nothing where none falls inside.
 pub fn moves_line(out: &mut String, moves: &[(f64, String)], (lo, hi): (f64, f64)) {
     let mut by: Vec<(String, usize)> = Vec::new();
     for (_, m) in moves.iter().filter(|(t, _)| lo <= *t && *t <= hi) {

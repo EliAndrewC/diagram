@@ -1,6 +1,6 @@
-//! What a take answers before any tree is touched (`make builder-tree`, split out of `builder_tree.rs` for its size by 461 T22): the
-//! tree the tasks already hold, or why none is handed out yet - the clone's own commits unpushed from phase 2's base (plan D13), or
-//! the task's own done commit not yet carried.
+// What a take answers before any tree is touched (`make builder-tree`, split out of `builder_tree.rs` for its size by 461 T22): the
+// tree the tasks already hold, or why none is handed out yet - the clone's own commits unpushed from phase 2's base (plan D13), or
+// the task's own done commit not yet carried.
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::Tree;
@@ -9,16 +9,16 @@ use l7r_shared::coordinator;
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
 
-/// THE COORDINATOR'S OWN COMMITS GO OUT FIRST (461 plan D13, T22): from phase 2's base a hand-in applies onto `origin/main`, so a
-/// tree handed out on a clone HEAD ahead of it would build on work - a plan stub `make task-add` wrote, say - that its hand-in's
-/// base lacks. Why a handout is refused: the count of the clone's commits `origin/main` lacks, with the DIRECT push that sends
-/// them; or `origin/main` unreadable. Read from the clone's own `origin/main` with no fetch (the prompt hook's `sync-in` fetches
-/// each turn; a fetch a handout would cost a network round): the easier route, the record silent.
-///
-/// AT `staged` (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?") the coordinator never pushes to main: its
-/// commits go onto `staging` by `make file-staged`, which leaves the clone's HEAD under `staging`, and the tree starts at `develop`;
-/// so the count is of the clone's commits `staging` lacks - its filings not yet filed - and the fix `make file-staged`. A clone ahead
-/// of `origin/main` by filings is no refusal there.
+// THE COORDINATOR'S OWN COMMITS GO OUT FIRST (461 plan D13, T22): from phase 2's base a hand-in applies onto `origin/main`, so a
+// tree handed out on a clone HEAD ahead of it would build on work - a plan stub `make task-add` wrote, say - that its hand-in's
+// base lacks. Why a handout is refused: the count of the clone's commits `origin/main` lacks, with the DIRECT push that sends
+// them; or `origin/main` unreadable. Read from the clone's own `origin/main` with no fetch (the prompt hook's `sync-in` fetches
+// each turn; a fetch a handout would cost a network round): the easier route, the record silent.
+//
+// AT `staged` (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?") the coordinator never pushes to main: its
+// commits go onto `staging` by `make file-staged`, which leaves the clone's HEAD under `staging`, and the tree starts at `develop`;
+// so the count is of the clone's commits `staging` lacks - its filings not yet filed - and the fix `make file-staged`. A clone ahead
+// of `origin/main` by filings is no refusal there.
 pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
     if !env.origin {
         return None;
@@ -34,7 +34,7 @@ pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
     (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) origin/main lacks, and from phase 2's base (hand-in-base origin or staged, 461 D13) a builder's hand-in applies onto origin/main, which would lack them - push them first: {}/scripts/sync-with-main.sh done, then make builder-tree again\n", p.clone.display()))
 }
 
-/// What a take answers before any tree is touched: the tree the tasks already hold, or why none is handed out yet.
+// What a take answers before any tree is touched: the tree the tasks already hold, or why none is handed out yet.
 pub(super) fn settled(
     p: &Pool,
     trees: &[Tree],
@@ -72,10 +72,10 @@ pub(super) fn settled(
     None
 }
 
-/// EVERY TAKE'S REFUSAL RECORDED (477 T133): [`unpushed`]'s answer `why` is the clone's, not the pick's - every take meets it until
-/// `staging` or `origin/main` moves - so it is recorded against those tips (`l7r_shared::clone_refused`), where the pool-idle Stop
-/// reads it and names it once in place of a pick no handout serves; a take that passes the check clears it. Off phase 2's base
-/// (`env.origin` unset) nothing is checked and nothing recorded. A record that cannot be written costs only the Stop's one block.
+// EVERY TAKE'S REFUSAL RECORDED (477 T133): [`unpushed`]'s answer `why` is the clone's, not the pick's - every take meets it until
+// `staging` or `origin/main` moves - so it is recorded against those tips (`l7r_shared::clone_refused`), where the pool-idle Stop
+// reads it and names it once in place of a pick no handout serves; a take that passes the check clears it. Off phase 2's base
+// (`env.origin` unset) nothing is checked and nothing recorded. A record that cannot be written costs only the Stop's one block.
 fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     if env.origin {
         let _ = match &why {
@@ -86,20 +86,20 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     why
 }
 
-/// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.
-///
-/// THE SYNC'S OWN MERGES ARE NO REFUSAL (464 T130): the prompt hook's `sync-in` merges `origin/main` into the clone each turn main
-/// moved, a commit `staging` lacks, and every `make builder-brief` refused on it until the session ran `make file-staged` by hand
-/// (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
-/// neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
-/// tree, the handout filing its HEAD onto `staging` from the held tree right after it takes main (`base.rs`, `land
-/// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts but a held spec draft ([`drafts`], 468 T43).
-///
-/// NOR ARE THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
-/// 1269da7fd6 and 4f73097c8c, 2026-12-01) sat in the clone unfiled and refused every brief, a brief round each. An own commit
-/// whose every path is a spec or coordinator file ([`fileable`]) is filed by that same filing, the clone's HEAD carrying it; only
-/// one changing anything else counts, named with its paths beside the one command. Committed work alone: the filing runs in the
-/// held tree, so the clone's uncommitted files - another agent's draft - are never read or touched.
+// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.
+//
+// THE SYNC'S OWN MERGES ARE NO REFUSAL (464 T130): the prompt hook's `sync-in` merges `origin/main` into the clone each turn main
+// moved, a commit `staging` lacks, and every `make builder-brief` refused on it until the session ran `make file-staged` by hand
+// (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
+// neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
+// tree, the handout filing its HEAD onto `staging` from the held tree right after it takes main (`base.rs`, `land
+// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts but a held spec draft ([`drafts`], 468 T43).
+//
+// NOR ARE THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
+// 1269da7fd6 and 4f73097c8c, 2026-12-01) sat in the clone unfiled and refused every brief, a brief round each. An own commit
+// whose every path is a spec or coordinator file ([`fileable`]) is filed by that same filing, the clone's HEAD carrying it; only
+// one changing anything else counts, named with its paths beside the one command. Committed work alone: the filing runs in the
+// held tree, so the clone's uncommitted files - another agent's draft - are never read or touched.
 fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     let (rc, out) = git(
         &p.clone,
@@ -129,21 +129,21 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks{named}, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
 }
 
-/// OFF A `develop` START, the count with HELD SPEC DRAFTS LEFT OUT (468 T43): at `hand-in-base` `staged` with `start-base` `origin` -
-/// reachable: `make tiers` refuses only `develop` with `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make
-/// tiers-origin` passes through it - nothing files the clone's HEAD at a handout, so every commit `staging` lacks counted, and a spec
-/// draft 468 T13 holds back (which `make file-staged` cannot file until its spec-cycle records FAITHFUL) refused every handout. A
-/// non-merge commit whose every path lies in a spec directory (`specs/<feature>/...`) is left out: no build reads it, the brief reads
-/// the task's line from `staging`, and the builder's hand-in carries its own delta, never the draft. A merge (the sync's of main)
-/// and any other commit still count, as before. None where the commits cannot be read: every commit counts.
-///
-/// BY CONTENT, NOT `staging..HEAD` (477 T219): a held filing gives `staging` a copy of the filing and moves the clone to its own
-/// commit merged with that copy (the land crate's `held::kept`, 477 T41), so every filing while a draft is held added its commit
-/// and its merge to `staging..HEAD` though `staging` held both changes - the clone on 2026-12-08 listed 14, 7 kept merges and 7
-/// spec-only commits, and would have refused with 7 where by content one commit, 482's held drafts, was lacked. So the commits
-/// counted are those whose change `staging` lacks by content ([`crate::lacked::lacking`], as `make file-staged` counts), the spec
-/// drafts among them still left out by their lacked paths: a merge whatever it lacks, any other commit lacking a path outside a
-/// spec directory.
+// OFF A `develop` START, the count with HELD SPEC DRAFTS LEFT OUT (468 T43): at `hand-in-base` `staged` with `start-base` `origin` -
+// reachable: `make tiers` refuses only `develop` with `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make
+// tiers-origin` passes through it - nothing files the clone's HEAD at a handout, so every commit `staging` lacks counted, and a spec
+// draft 468 T13 holds back (which `make file-staged` cannot file until its spec-cycle records FAITHFUL) refused every handout. A
+// non-merge commit whose every path lies in a spec directory (`specs/<feature>/...`) is left out: no build reads it, the brief reads
+// the task's line from `staging`, and the builder's hand-in carries its own delta, never the draft. A merge (the sync's of main)
+// and any other commit still count, as before. None where the commits cannot be read: every commit counts.
+//
+// BY CONTENT, NOT `staging..HEAD` (477 T219): a held filing gives `staging` a copy of the filing and moves the clone to its own
+// commit merged with that copy (the land crate's `held::kept`, 477 T41), so every filing while a draft is held added its commit
+// and its merge to `staging..HEAD` though `staging` held both changes - the clone on 2026-12-08 listed 14, 7 kept merges and 7
+// spec-only commits, and would have refused with 7 where by content one commit, 482's held drafts, was lacked. So the commits
+// counted are those whose change `staging` lacks by content ([`crate::lacked::lacking`], as `make file-staged` counts), the spec
+// drafts among them still left out by their lacked paths: a merge whatever it lacks, any other commit lacking a path outside a
+// spec directory.
 fn drafts(p: &Pool) -> Option<usize> {
     let lacked = crate::lacked::lacking(&p.clone, "refs/heads/staging", "HEAD").ok()?;
     Some(
@@ -154,41 +154,41 @@ fn drafts(p: &Pool) -> Option<usize> {
     )
 }
 
-/// Whether `rel` lies in a spec directory: `specs/<feature>/...`.
+// Whether `rel` lies in a spec directory: `specs/<feature>/...`.
 fn spec_dir(rel: &str) -> bool {
     rel.strip_prefix("specs/").is_some_and(|r| r.contains('/'))
 }
 
-/// A commit of the clone's own that `staging` lacks: its short sha and the paths it changes that are not [`fileable`].
+// A commit of the clone's own that `staging` lacks: its short sha and the paths it changes that are not [`fileable`].
 pub(super) struct Own {
     short: String,
     code: Vec<String>,
 }
 
 impl Own {
-    /// Whether the handout files it with the clone's HEAD (468 T10): every path it changes is a spec or coordinator file.
+    // Whether the handout files it with the clone's HEAD (468 T10): every path it changes is a spec or coordinator file.
     pub(super) fn fileable(&self) -> bool {
         self.code.is_empty()
     }
 }
 
-/// Whether a path an own commit changes is one the handout files for the coordinator (468 T10, file-staged's path set, 462
-/// T626/T628/T630): the coordinator's kept files ([`l7r_shared::coordinator::kept_path`]) and anything under `specs/` - a
-/// spec-cycle's spec.md, plan.md and checklists, a feature's report. Engine code, tooling and every other path stay the session's
-/// to file by hand.
+// Whether a path an own commit changes is one the handout files for the coordinator (468 T10, file-staged's path set, 462
+// T626/T628/T630): the coordinator's kept files ([`l7r_shared::coordinator::kept_path`]) and anything under `specs/` - a
+// spec-cycle's spec.md, plan.md and checklists, a feature's report. Engine code, tooling and every other path stay the session's
+// to file by hand.
 fn fileable(rel: &str) -> bool {
     coordinator::kept_path(rel) || spec_dir(rel)
 }
 
-/// The clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left out
-/// (`--no-merges`: a commit the session made under a merge is still counted, being no merge itself). None where `origin/main` or
-/// a commit cannot be read: every commit counts.
-///
-/// A CHANGE `staging` ALREADY HOLDS IS NO COUNT (468 T16): while 468 T13 holds a spec draft back, a filing gives `staging` a
-/// commit of its own - the filing's tree less the held directory - and leaves the clone's HEAD where it stood, so every commit of
-/// the clone's own under the draft stays unreachable from `staging` though its change is there; on reachability alone each one
-/// changing a file outside the spec set refused every brief until the draft turned FAITHFUL. So a commit's paths outside the spec
-/// set count only where `staging`'s content differs from that commit's ([`lacks`]).
+// The clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left out
+// (`--no-merges`: a commit the session made under a merge is still counted, being no merge itself). None where `origin/main` or
+// a commit cannot be read: every commit counts.
+//
+// A CHANGE `staging` ALREADY HOLDS IS NO COUNT (468 T16): while 468 T13 holds a spec draft back, a filing gives `staging` a
+// commit of its own - the filing's tree less the held directory - and leaves the clone's HEAD where it stood, so every commit of
+// the clone's own under the draft stays unreachable from `staging` though its change is there; on reachability alone each one
+// changing a file outside the spec set refused every brief until the draft turned FAITHFUL. So a commit's paths outside the spec
+// set count only where `staging`'s content differs from that commit's ([`lacks`]).
 pub(super) fn own(p: &Pool) -> Option<Vec<Own>> {
     let (rc, out) = git(
         &p.clone,
@@ -235,8 +235,8 @@ pub(super) fn own(p: &Pool) -> Option<Vec<Own>> {
     })
 }
 
-/// Of `code`, the paths commit `sha` changes, those whose content at `sha` `refs/heads/staging` lacks (468 T16): none where
-/// `code` is empty; None where the two cannot be compared.
+// Of `code`, the paths commit `sha` changes, those whose content at `sha` `refs/heads/staging` lacks (468 T16): none where
+// `code` is empty; None where the two cannot be compared.
 fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
     if code.is_empty() {
         return Some(code);
@@ -261,25 +261,25 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
     })
 }
 
-/// `staging` HOLDS THE COMMIT'S CHANGE, not its whole copy (477 T124; the round arbiter's ruling `ask:handouts-blocked-append-only`,
-/// 2026-12-07): a file `staging` has grown since the commit - the append-only `research/source-attempts.jsonl` every `make
-/// check-bundle` writes - differs from the commit's snapshot forever, and refused every handout from ~17:05Z. So a path whose
-/// change from the commit's parent only ADDS lines, each of them a line of `staging`'s copy, is held; a removed or replaced line,
-/// a commit with no parent, or a path `staging` lacks still counts.
-/// PROCESS: GUESS - lines compared as a set, not in order.
-///
-/// Or `staging` HELD THE COMMIT'S VERY BLOB and moved past it (the round arbiter's ruling `ask:handouts-blocked-superseded-line`,
-/// 2026-12-07): a commit filed by content, one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc
-/// line of the coordinator's df0547b4c4 - lacked an added line for good, and refused every handout from ~17:36Z.
+// `staging` HOLDS THE COMMIT'S CHANGE, not its whole copy (477 T124; the round arbiter's ruling `ask:handouts-blocked-append-only`,
+// 2026-12-07): a file `staging` has grown since the commit - the append-only `research/source-attempts.jsonl` every `make
+// check-bundle` writes - differs from the commit's snapshot forever, and refused every handout from ~17:05Z. So a path whose
+// change from the commit's parent only ADDS lines, each of them a line of `staging`'s copy, is held; a removed or replaced line,
+// a commit with no parent, or a path `staging` lacks still counts.
+// PROCESS: GUESS - lines compared as a set, not in order.
+//
+// Or `staging` HELD THE COMMIT'S VERY BLOB and moved past it (the round arbiter's ruling `ask:handouts-blocked-superseded-line`,
+// 2026-12-07): a commit filed by content, one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc
+// line of the coordinator's df0547b4c4 - lacked an added line for good, and refused every handout from ~17:36Z.
 fn holds_change(p: &Pool, sha: &str, path: &str) -> bool {
     held_blob(p, sha, path) || holds_lines(p, sha, path) || same_at_tips(p, path)
 }
 
-/// Whether the clone's tip and `staging`'s tip hold `path` as the same blob, or neither holds it (the round arbiter,
-/// ask:handouts-blocked-stray-test-commits: three clone commits edited t.md in turn and staging took the tip's copy by content,
-/// so each commit's own replaced lines stood nowhere on staging and every handout was refused). The trees are compared, not the
-/// diffs replayed: whatever a commit did to `path`, the clone leaves nothing there staging lacks.
-/// PROCESS: GUESS - the tip of the clone's HEAD, not of the commit's own line.
+// Whether the clone's tip and `staging`'s tip hold `path` as the same blob, or neither holds it (the round arbiter,
+// ask:handouts-blocked-stray-test-commits: three clone commits edited t.md in turn and staging took the tip's copy by content,
+// so each commit's own replaced lines stood nowhere on staging and every handout was refused). The trees are compared, not the
+// diffs replayed: whatever a commit did to `path`, the clone leaves nothing there staging lacks.
+// PROCESS: GUESS - the tip of the clone's HEAD, not of the commit's own line.
 fn same_at_tips(p: &Pool, path: &str) -> bool {
     let blob = |rev: &str| {
         let (code, out) = git(
@@ -291,7 +291,7 @@ fn same_at_tips(p: &Pool, path: &str) -> bool {
     blob("HEAD") == blob("refs/heads/staging")
 }
 
-/// Whether `refs/heads/staging`'s history of `path` ever held the blob commit `sha` has there.
+// Whether `refs/heads/staging`'s history of `path` ever held the blob commit `sha` has there.
 fn held_blob(p: &Pool, sha: &str, path: &str) -> bool {
     let (named, blob) = git(&p.clone, &["rev-parse", &format!("{sha}:{path}")]);
     let blob = String::from_utf8_lossy(&blob).trim().to_owned();
@@ -315,7 +315,7 @@ fn held_blob(p: &Pool, sha: &str, path: &str) -> bool {
             .any(|l| l.split_whitespace().nth(3) == Some(blob.as_str()))
 }
 
-/// Whether every line commit `sha` adds to `path`, and none it removes, is a line of `staging`'s copy (477 T124).
+// Whether every line commit `sha` adds to `path`, and none it removes, is a line of `staging`'s copy (477 T124).
 fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
     let from = format!("{sha}^");
     let (diffed, change) = git(
@@ -345,11 +345,11 @@ fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
     diffed == Some(0) && removed.is_empty() && !added.is_empty() && added.iter().all(held)
 }
 
-/// Whether `line` is a whole line of some file of `refs/heads/staging`'s tip (the round arbiter, ask:handouts-blocked-split-ledger:
-/// 484 T04 deleted docs/records/review-ledger.md and split its rows into month files, so a path whose rename chain ends where
-/// staging holds nothing is asked whether its lines reached staging at all, not where they sit). `git grep` has no `-x`: its
-/// `-F` hits, printed bare by `-h`, are compared whole.
-/// PROCESS: GUESS - any file of the tip counts, not only the path's successors.
+// Whether `line` is a whole line of some file of `refs/heads/staging`'s tip (the round arbiter, ask:handouts-blocked-split-ledger:
+// 484 T04 deleted docs/records/review-ledger.md and split its rows into month files, so a path whose rename chain ends where
+// staging holds nothing is asked whether its lines reached staging at all, not where they sit). `git grep` has no `-x`: its
+// `-F` hits, printed bare by `-h`, are compared whole.
+// PROCESS: GUESS - any file of the tip counts, not only the path's successors.
 fn anywhere(p: &Pool, line: &str) -> bool {
     let (found, hits) = git(
         &p.clone,
@@ -361,9 +361,9 @@ fn anywhere(p: &Pool, line: &str) -> bool {
             .any(|hit| hit == line)
 }
 
-/// The name `path` has on `refs/heads/staging` now: itself where staging holds it, else the newest name staging's rename records
-/// give it, followed forward from the oldest (the round arbiter, ask:handouts-blocked-moved-ledger: 484 T11 moved
-/// dev/review-ledger.md to docs/records/ and every handout was refused for rows staging held under the new name).
+// The name `path` has on `refs/heads/staging` now: itself where staging holds it, else the newest name staging's rename records
+// give it, followed forward from the oldest (the round arbiter, ask:handouts-blocked-moved-ledger: 484 T11 moved
+// dev/review-ledger.md to docs/records/ and every handout was refused for rows staging held under the new name).
 fn staged_name(p: &Pool, path: &str) -> String {
     let (held, _) = git(
         &p.clone,

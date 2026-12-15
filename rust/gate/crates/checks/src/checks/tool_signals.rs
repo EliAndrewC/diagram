@@ -1,8 +1,8 @@
-//! No tool without its record (feature 406 T05, FR-004, D164; feature 449 T068, from `check-tool-signals.py`).
-//!
-//! WHY (the GM 2026-10-19): "there should at least be a way that it is notionally possible for us to see how often a tool is used, right?
-//! Or how often it makes a difference". `make tool-yield` reads what each tool leaves behind; a tool added later that leaves nothing would
-//! sit in its table as a blank row forever. This refuses that tool before it lands.
+// No tool without its record (feature 406 T05, FR-004, D164; feature 449 T068, from `check-tool-signals.py`).
+//
+// WHY (the GM 2026-10-19): "there should at least be a way that it is notionally possible for us to see how often a tool is used, right?
+// Or how often it makes a difference". `make tool-yield` reads what each tool leaves behind; a tool added later that leaves nothing would
+// sit in its table as a blank row forever. This refuses that tool before it lands.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -13,10 +13,10 @@ use l7r_gate_core::measure::tool_inventory::{check_paths, hook_guards, registry}
 
 use super::Outcome;
 
-/// The name its runs are recorded under in the `usage_log`.
+// The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-tool-signals";
-/// What a file that records its runs names: the guard log, the usage log by name (a Rust caller's `USAGE_LOG_TOOL`) or by its command
-/// (`l7r-gate log usage`, the one writer's door since `usage_log.py` left, feature 449 T129), or a stated record.
+// What a file that records its runs names: the guard log, the usage log by name (a Rust caller's `USAGE_LOG_TOOL`) or by its command
+// (`l7r-gate log usage`, the one writer's door since `usage_log.py` left, feature 449 T129), or a stated record.
 const RECORDS: [&str; 4] = ["guard_log", "usage_log", "log usage", "# TOOL_RECORD:"];
 fn compiled(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -48,9 +48,9 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// The hooks and checks that leave no record, each with its fix: the hooks and checks `tool_yield`'s inventory lists, read through
-/// the one inventory (`core`'s `measure::tool_inventory`, feature 449 T120), so a settings file, Makefile or gate script it cannot read
-/// fails the check as `check-tool-signals.py`'s import of `tool_yield` failed it.
+// The hooks and checks that leave no record, each with its fix: the hooks and checks `tool_yield`'s inventory lists, read through
+// the one inventory (`core`'s `measure::tool_inventory`, feature 449 T120), so a settings file, Makefile or gate script it cannot read
+// fails the check as `check-tool-signals.py`'s import of `tool_yield` failed it.
 fn unrecorded(root: &Path) -> Result<Vec<String>, String> {
     let mut paths = check_paths(root)?;
     paths.extend(
@@ -69,7 +69,7 @@ fn unrecorded(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-/// Every tool name a usage-log call names, with the first file that names it.
+// Every tool name a usage-log call names, with the first file that names it.
 fn called(root: &Path) -> BTreeMap<String, String> {
     let mut files = Vec::new();
     walk(&root.join("scripts"), &mut files);
@@ -131,7 +131,7 @@ fn mismatched(root: &Path) -> Result<Vec<String>, String> {
     Ok(lacks.chain(extra).collect())
 }
 
-/// `l7r-gate check tool-signals [--root <repo>]`.
+// `l7r-gate check tool-signals [--root <repo>]`.
 pub(super) fn cli(args: &[String], here: &Path) -> Outcome {
     let root = args
         .windows(2)

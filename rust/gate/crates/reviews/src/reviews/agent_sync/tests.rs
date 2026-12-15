@@ -1,5 +1,5 @@
-//! The text every dispatch of a check shares lives in its agent file, in step with its source (feature 383 amendment 6, D35):
-//! `tests/test_agent_sync.py`'s three tests, ported by feature 449 T136 (`ask:449-phase3-remainder`), and the raises the Python met.
+// The text every dispatch of a check shares lives in its agent file, in step with its source (feature 383 amendment 6, D35):
+// `tests/test_agent_sync.py`'s three tests, ported by feature 449 T136 (`ask:449-phase3-remainder`), and the raises the Python met.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ fn sources(pairs: &[(&'static str, &str)]) -> Vec<(&'static str, String)> {
 
 const STALE: &str = "an agent file's generated guidelines differ from their source - run `make agent-sync` and commit the agent file";
 
-/// `test_every_agent_file_carries_its_sources_as_they_are`: the real tree's three agent files.
+// `test_every_agent_file_carries_its_sources_as_they_are`: the real tree's three agent files.
 #[test]
 fn every_agent_file_carries_its_sources_as_they_are() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -24,7 +24,7 @@ fn every_agent_file_carries_its_sources_as_they_are() {
     assert!(bad.is_empty(), "{STALE}: {bad:?}");
 }
 
-/// `test_render_replaces_the_generated_part_and_keeps_the_agents_own_text`.
+// `test_render_replaces_the_generated_part_and_keeps_the_agents_own_text`.
 #[test]
 fn render_replaces_the_generated_part_and_keeps_the_agents_own_text() {
     let own = "---\nname: x\n---\nThe agent's own contract.";
@@ -59,7 +59,7 @@ fn render_replaces_the_generated_part_and_keeps_the_agents_own_text() {
     );
 }
 
-/// A scratch clone holding one agent file `c.md` that carries `dev/g.md`.
+// A scratch clone holding one agent file `c.md` that carries `dev/g.md`.
 fn scratch(name: &str) -> l7r_shared::tempdir::Held<PathBuf> {
     let d = dir(name);
     put(&d, "dev/g.md", "the rule\n");
@@ -69,7 +69,7 @@ fn scratch(name: &str) -> l7r_shared::tempdir::Held<PathBuf> {
 
 const ONE: SyncTable<'static> = &[(".claude/agents/c.md", &["dev/g.md"])];
 
-/// `test_check_and_write_name_what_moved`.
+// `test_check_and_write_name_what_moved`.
 #[test]
 fn check_and_write_name_what_moved() {
     let d = scratch("agent-sync-cycle");
@@ -96,7 +96,7 @@ fn check_and_write_name_what_moved() {
     assert!(got.stdout.contains("all in step"));
 }
 
-/// Python's text mode: a `\r\n` file is read with `\n`, so one in step is left as it is; one out of step is written with `\n`.
+// Python's text mode: a `\r\n` file is read with `\n`, so one in step is left as it is; one out of step is written with `\n`.
 #[test]
 fn a_crlf_file_is_read_as_python_text_mode_reads_it() {
     let d = scratch("agent-sync-crlf");
@@ -110,7 +110,7 @@ fn a_crlf_file_is_read_as_python_text_mode_reads_it() {
     assert!(!now.contains('\r') && now.contains("the rule\nrevised\n<!-- /generated"));
 }
 
-/// A missing or undecodable file, or an agent file that cannot be written, is the Python's raise: exit 1, nothing on stdout.
+// A missing or undecodable file, or an agent file that cannot be written, is the Python's raise: exit 1, nothing on stdout.
 #[test]
 fn a_file_unread_or_unwritten_is_the_pythons_raise() {
     let raised = |root: &Path, words: &[&str], sync: SyncTable<'_>| {

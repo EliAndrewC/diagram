@@ -1,5 +1,5 @@
-//! A comment-only change compiles nothing in a builder's tree (485 T58, `comments.rs`): the lexer, each file's change and the
-//! verdict over a scratch repository.
+// A comment-only change compiles nothing in a builder's tree (485 T58, `comments.rs`): the lexer, each file's change and the
+// verdict over a scratch repository.
 
 use std::path::Path;
 use std::process::Command;

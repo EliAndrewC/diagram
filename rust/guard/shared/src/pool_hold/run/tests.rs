@@ -1,6 +1,6 @@
-//! 477 T344, red first: the run list's record - its words read with each task's depth, set and ended beside the pause and the hold
-//! (neither losing the other), a filing held under it, and under `FOLLOW=1` a listed task's follow-up joining the end of the list,
-//! its depth counting down, until the cap stops the run.
+// 477 T344, red first: the run list's record - its words read with each task's depth, set and ended beside the pause and the hold
+// (neither losing the other), a filing held under it, and under `FOLLOW=1` a listed task's follow-up joining the end of the list,
+// its depth counting down, until the cap stops the run.
 
 use super::super::{hold_filed_as, hold_filed_by, holding, path, pause, paused, resume};
 use super::*;
@@ -181,8 +181,8 @@ fn past_the_cap_the_next_follow_up_stops_the_run_and_is_held() {
     assert_eq!(read(&common).unwrap(), r);
 }
 
-/// A plan review of 477 T344: the pause a run lifted is kept with it, through a new list set over it, for `make pool-run CLEAR=1`
-/// to put back; with no run standing there is nothing to keep it with.
+// A plan review of 477 T344: the pause a run lifted is kept with it, through a new list set over it, for `make pool-run CLEAR=1`
+// to put back; with no run standing there is nothing to keep it with.
 #[test]
 fn the_pause_a_run_lifted_is_kept_with_it() {
     let (_dir, common) = common("lifted");
@@ -212,9 +212,9 @@ fn the_pause_a_run_lifted_is_kept_with_it() {
     );
 }
 
-/// 477 T360: a follow-up's own kind, given as it is filed, is recorded, and its own follow-ups are counted under it against its
-/// kind's cap, apart from those counted under its parent's; a kind recorded with no run standing writes nothing, and a word no kind
-/// is takes the run's cap.
+// 477 T360: a follow-up's own kind, given as it is filed, is recorded, and its own follow-ups are counted under it against its
+// kind's cap, apart from those counted under its parent's; a kind recorded with no run standing writes nothing, and a word no kind
+// is takes the run's cap.
 #[test]
 fn a_follow_up_s_own_kind_counts_its_follow_ups() {
     let (_d, common) = common("kind");
@@ -267,7 +267,7 @@ fn a_follow_up_s_own_kind_counts_its_follow_ups() {
     assert_eq!(odd.cap_of("477 T402"), (None, 10));
 }
 
-/// 477 T424: a re-set naming a follow-up that joined keeps it joined and counted under its kind; one it leaves out is gone.
+// 477 T424: a re-set naming a follow-up that joined keeps it joined and counted under its kind; one it leaves out is gone.
 #[test]
 fn a_re_set_keeps_the_follow_ups_it_names_joined() {
     let (_d, common) = common("reset");
@@ -299,8 +299,8 @@ fn a_re_set_keeps_the_follow_ups_it_names_joined() {
 
 mod first;
 
-/// 477 T464: under a run list a tooling or bug filing by the session (no parents) joins the list's end as a listed task, its kind
-/// and that kind's depth recorded, never as a follow-up; a map filing that is no bug, one with no tag, or a builder's is held.
+// 477 T464: under a run list a tooling or bug filing by the session (no parents) joins the list's end as a listed task, its kind
+// and that kind's depth recorded, never as a follow-up; a map filing that is no bug, one with no tag, or a builder's is held.
 #[test]
 fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
     let (_d, common) = common("session");

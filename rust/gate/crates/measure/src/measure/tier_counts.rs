@@ -1,39 +1,39 @@
-//! `l7r-gate measure tier-counts` (`make tier-counts`; feature 464 T04, FR-012's counts, 461 plan D23): the counts 461 US7 names,
-//! under BOTH settings of the `hand-in-base` knob, from lines that exist under both - for the GM and the process reviewer.
-//!
-//! THE WINDOW (`--since`, default the last 24 hours; `--until`, default now) is cut at every `knob` line of the lane's log whose `knob`
-//! is `hand-in-base` (461 D19): each piece is the setting its last knob line set (`to`), the window's first piece the setting the first
-//! knob inside it moved FROM, else `origin`, the knob's default. The pieces of one setting are one COLUMN, and every column is headed
-//! by its concurrency (FR-010: "two windows of unlike concurrency are never compared bare"): the hours it holds, the pool trees held
-//! over them, time-weighted from the pool's log (`builder-pool.log`, `task_time::held`'s holds), and the machine's median load
-//! (`load1` of the sampler's samples, `l7r-events/samples/`, D12's sources).
-//!
-//! THE COUNTS (D23's table), a line each is read in the column its START falls in:
-//! - hand-in to `develop` (staged only, else "-"): a `done` line of the pool's log (`handed_in`, `base` `staged`) to the first
-//!   `moved` line of the correctness tier (`tier` `check`) whose snapshot's `changes` hold its commit;
-//! - `develop` to `main` (staged only): that `moved` line to the successful `push` line (`code` 0, no `failed`) of the batch whose
-//!   `changes` hold the commit;
-//! - hand-in to `main`, the figure the two are read against: the `done` line to that `push` line - in the `origin` column every
-//!   hand-in not made at `staged` or `start` (a build half's, which never lands); or, where earlier, to a `landed` line listing it,
-//!   to `origin/main`'s first holding it (a hand landing, [`reached`]), or to the landing of the later hand-in superseding it (464
-//!   T13, `counts`' `landed`);
-//! - tasks that waited on a landing: the cross-blocking figure of `make task-time` (D12), COMPUTED for each piece in process
-//!   ([`task_time::waited`], 464 T14): the root's event logs and the transcripts read once over the window, `--back` hours before it
-//!   as task-time's `BACK=`, each piece's figure what `make task-time SINCE=<its start> UNTIL=<its end>` prints, and a column's the
-//!   sum of its pieces' (each second counted once, so the pieces sum to the window's), with its two sources;
-//! - conflicts met at hand-in: the pool's `hand-in-conflict` lines (written under every setting, D17 step 2), with their tasks;
-//! - conflicts returned later: the lane's `eject` lines whose `why` is `conflict` or `carry` (and, staged, `with`), and, staged, the
-//!   repairs log's `integrate` entries whose `why` is `main`;
-//! - what broke on work a later tier refused: the `built-on-refused` lines (lane or pool log), by what became of each (`became`),
-//!   staged only - none by construction at `origin`, where no tree starts on unlanded work;
-//! - the minutes main waited behind a hold (D22): from the `owed` line of the first batch a hold ended (its `landed` line's `hold`,
-//!   464 T01) to the successful push of a batch holding the held change, or to the repairs log's `integrate` entry (`why` `hold`)
-//!   naming it - one reading under both settings (the `origin` lane writes no such hold, so its column counts none);
-//! - handouts refused on main not merging onto develop (468 T221): the pool's `base-refused` lines, grouped as episodes from the first
-//!   to the `base-cleared` line the first handout past them writes, the minutes blocked and the refusals (`counts::main_episodes`);
-//! - the tier review's findings by class: `make tier-findings` (464 T06), named, not repeated.
-//!
-//! A duration is `n, median, total` in minutes, with the starts that have no end yet named apart ("open").
+// `l7r-gate measure tier-counts` (`make tier-counts`; feature 464 T04, FR-012's counts, 461 plan D23): the counts 461 US7 names,
+// under BOTH settings of the `hand-in-base` knob, from lines that exist under both - for the GM and the process reviewer.
+//
+// THE WINDOW (`--since`, default the last 24 hours; `--until`, default now) is cut at every `knob` line of the lane's log whose `knob`
+// is `hand-in-base` (461 D19): each piece is the setting its last knob line set (`to`), the window's first piece the setting the first
+// knob inside it moved FROM, else `origin`, the knob's default. The pieces of one setting are one COLUMN, and every column is headed
+// by its concurrency (FR-010: "two windows of unlike concurrency are never compared bare"): the hours it holds, the pool trees held
+// over them, time-weighted from the pool's log (`builder-pool.log`, `task_time::held`'s holds), and the machine's median load
+// (`load1` of the sampler's samples, `l7r-events/samples/`, D12's sources).
+//
+// THE COUNTS (D23's table), a line each is read in the column its START falls in:
+// - hand-in to `develop` (staged only, else "-"): a `done` line of the pool's log (`handed_in`, `base` `staged`) to the first
+//   `moved` line of the correctness tier (`tier` `check`) whose snapshot's `changes` hold its commit;
+// - `develop` to `main` (staged only): that `moved` line to the successful `push` line (`code` 0, no `failed`) of the batch whose
+//   `changes` hold the commit;
+// - hand-in to `main`, the figure the two are read against: the `done` line to that `push` line - in the `origin` column every
+//   hand-in not made at `staged` or `start` (a build half's, which never lands); or, where earlier, to a `landed` line listing it,
+//   to `origin/main`'s first holding it (a hand landing, [`reached`]), or to the landing of the later hand-in superseding it (464
+//   T13, `counts`' `landed`);
+// - tasks that waited on a landing: the cross-blocking figure of `make task-time` (D12), COMPUTED for each piece in process
+//   ([`task_time::waited`], 464 T14): the root's event logs and the transcripts read once over the window, `--back` hours before it
+//   as task-time's `BACK=`, each piece's figure what `make task-time SINCE=<its start> UNTIL=<its end>` prints, and a column's the
+//   sum of its pieces' (each second counted once, so the pieces sum to the window's), with its two sources;
+// - conflicts met at hand-in: the pool's `hand-in-conflict` lines (written under every setting, D17 step 2), with their tasks;
+// - conflicts returned later: the lane's `eject` lines whose `why` is `conflict` or `carry` (and, staged, `with`), and, staged, the
+//   repairs log's `integrate` entries whose `why` is `main`;
+// - what broke on work a later tier refused: the `built-on-refused` lines (lane or pool log), by what became of each (`became`),
+//   staged only - none by construction at `origin`, where no tree starts on unlanded work;
+// - the minutes main waited behind a hold (D22): from the `owed` line of the first batch a hold ended (its `landed` line's `hold`,
+//   464 T01) to the successful push of a batch holding the held change, or to the repairs log's `integrate` entry (`why` `hold`)
+//   naming it - one reading under both settings (the `origin` lane writes no such hold, so its column counts none);
+// - handouts refused on main not merging onto develop (468 T221): the pool's `base-refused` lines, grouped as episodes from the first
+//   to the `base-cleared` line the first handout past them writes, the minutes blocked and the refusals (`counts::main_episodes`);
+// - the tier review's findings by class: `make tier-findings` (464 T06), named, not repeated.
+//
+// A duration is `n, median, total` in minutes, with the starts that have no end yet named apart ("open").
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -54,38 +54,38 @@ use crate::Reply;
 mod counts;
 pub use counts::{counts, Counts, Span};
 
-/// The two settings, in the column order.
+// The two settings, in the column order.
 pub const SETTINGS: [&str; 2] = ["staged", "origin"];
 
-/// The knob whose lines cut the window.
+// The knob whose lines cut the window.
 pub const KNOB: &str = "hand-in-base";
 
-/// Every log the counts read, each line with its time.
+// Every log the counts read, each line with its time.
 #[derive(Debug, Default, Clone)]
 pub struct Logs {
-    /// The lane's log (`l7r-lane/lane.jsonl`).
+    // The lane's log (`l7r-lane/lane.jsonl`).
     pub lane: Vec<(f64, Value)>,
-    /// The builder pool's log (`builder-pool.log`), as text and read.
+    // The builder pool's log (`builder-pool.log`), as text and read.
     pub pool: Vec<(f64, Value)>,
-    /// The pool's log's text, for the holds.
+    // The pool's log's text, for the holds.
     pub pool_text: String,
-    /// The lane's repairs (`l7r-lane/repairs.jsonl`).
+    // The lane's repairs (`l7r-lane/repairs.jsonl`).
     pub repairs: Vec<(f64, Value)>,
-    /// The sampler's samples: (when, `load1`).
+    // The sampler's samples: (when, `load1`).
     pub load: Vec<(f64, f64)>,
-    /// Each hand-in commit `origin/main` came to hold, with when (464 T13, [`reached`]): a hand landing's or the session's carry.
+    // Each hand-in commit `origin/main` came to hold, with when (464 T13, [`reached`]): a hand landing's or the session's carry.
     pub main: BTreeMap<String, f64>,
-    /// The cross-blocking figure of each piece of the window, `(from, to, figure)` (464 T14, [`task_time::waited`]).
+    // The cross-blocking figure of each piece of the window, `(from, to, figure)` (464 T14, [`task_time::waited`]).
     pub waited: Vec<(f64, f64, Cross)>,
-    /// Why the figures were not read, empty where they were.
+    // Why the figures were not read, empty where they were.
     pub waited_why: String,
 }
 
-/// WHEN `origin/main` FIRST HELD each hand-in of `pool` made at or after `lo` (464 T13): the time of the first entry of its reflog in
-/// the git common directory `common` whose history brought in the commit's author time and subject (the carried rule,
-/// `builder_done::held_by`'s, which a cherry-pick or the session's carry keeps). The reflog's time is when this clone saw main move
-/// (its push, or a fetch of another clone's), the nearest the logs hold to the landing; a commit's own times are the builder's.
-/// One `git log` a reflog entry from the one before `lo`, stopped once every hand-in `origin/main` holds is placed.
+// WHEN `origin/main` FIRST HELD each hand-in of `pool` made at or after `lo` (464 T13): the time of the first entry of its reflog in
+// the git common directory `common` whose history brought in the commit's author time and subject (the carried rule,
+// `builder_done::held_by`'s, which a cherry-pick or the session's carry keeps). The reflog's time is when this clone saw main move
+// (its push, or a fetch of another clone's), the nearest the logs hold to the landing; a commit's own times are the builder's.
+// One `git log` a reflog entry from the one before `lo`, stopped once every hand-in `origin/main` holds is placed.
 #[must_use]
 pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String, f64> {
     let commits: Vec<&str> = pool
@@ -154,10 +154,10 @@ pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String
     out
 }
 
-/// The ref whose reflog [`reached`] reads.
+// The ref whose reflog [`reached`] reads.
 const MAIN: &str = "refs/remotes/origin/main";
 
-/// Each JSON line of `text` with its `utc`, in time order.
+// Each JSON line of `text` with its `utc`, in time order.
 fn lines(text: &str) -> Vec<(f64, Value)> {
     let mut out: Vec<(f64, Value)> = text
         .lines()
@@ -168,7 +168,7 @@ fn lines(text: &str) -> Vec<(f64, Value)> {
     out
 }
 
-/// The logs of the git common directory `common`.
+// The logs of the git common directory `common`.
 #[must_use]
 pub fn read(common: &Path) -> Logs {
     let text = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
@@ -194,7 +194,7 @@ pub fn read(common: &Path) -> Logs {
     }
 }
 
-/// The window `(lo, hi)` cut at every `hand-in-base` knob line: (setting, from, to), in time order.
+// The window `(lo, hi)` cut at every `hand-in-base` knob line: (setting, from, to), in time order.
 #[must_use]
 pub fn pieces(lane: &[(f64, Value)], (lo, hi): (f64, f64)) -> Vec<(String, f64, f64)> {
     let knobs: Vec<(f64, &Value)> = lane
@@ -229,7 +229,7 @@ pub fn pieces(lane: &[(f64, Value)], (lo, hi): (f64, f64)) -> Vec<(String, f64, 
     out
 }
 
-/// A setting's concurrency over its pieces: (hours, pool trees held time-weighted, median load, samples).
+// A setting's concurrency over its pieces: (hours, pool trees held time-weighted, median load, samples).
 #[must_use]
 pub fn concurrency(logs: &Logs, pieces: &[(f64, f64)]) -> (f64, f64, Option<f64>, usize) {
     let secs = pieces.iter().fold(0.0, |s, (a, b)| s + (b - a));
@@ -261,12 +261,12 @@ pub fn concurrency(logs: &Logs, pieces: &[(f64, f64)]) -> (f64, f64, Option<f64>
     (secs / 3600.0, trees, median, n)
 }
 
-/// A column of the report: its setting, the spans of the window it held, and its counts.
+// A column of the report: its setting, the spans of the window it held, and its counts.
 type Column<'a> = (&'a str, Vec<(f64, f64)>, Counts);
-/// A row's cell, from a column's setting, spans and counts.
+// A row's cell, from a column's setting, spans and counts.
 type CellOf<'a> = dyn Fn(&str, &[(f64, f64)], &Counts) -> String + 'a;
 
-/// The report over the window `(lo, hi)`.
+// The report over the window `(lo, hi)`.
 #[must_use]
 pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
     let cut = pieces(&logs.lane, (lo, hi));
@@ -356,7 +356,7 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
     out
 }
 
-/// A column's cross-blocking cell (464 T14): its pieces' figures summed, each source named, `-` for a setting with no piece.
+// A column's cross-blocking cell (464 T14): its pieces' figures summed, each source named, `-` for a setting with no piece.
 fn waited(logs: &Logs, mine: &[(f64, f64)]) -> String {
     if mine.is_empty() {
         return "-".to_owned();
@@ -386,7 +386,7 @@ fn waited(logs: &Logs, mine: &[(f64, f64)]) -> String {
     )
 }
 
-/// `n` with its parts named, `0` alone where there are none.
+// `n` with its parts named, `0` alone where there are none.
 fn tally(n: usize, parts: &[String]) -> String {
     if n == 0 {
         "0".to_owned()
@@ -395,7 +395,7 @@ fn tally(n: usize, parts: &[String]) -> String {
     }
 }
 
-/// Each distinct word of `words` with how many times it came, in first-seen order.
+// Each distinct word of `words` with how many times it came, in first-seen order.
 fn by_word(words: &[String]) -> Vec<String> {
     let mut seen: Vec<(String, usize)> = Vec::new();
     for w in words {
@@ -407,9 +407,9 @@ fn by_word(words: &[String]) -> Vec<String> {
     seen.into_iter().map(|(w, n)| format!("{w} {n}")).collect()
 }
 
-/// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]`: the report for the clone `root`
-/// belongs to, the cross-blocking figures read from the root's event logs and pool logs and the transcripts
-/// under `projects`, `--back` hours before the window, as `make task-time` reads them (464 T14).
+// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]`: the report for the clone `root`
+// belongs to, the cross-blocking figures read from the root's event logs and pool logs and the transcripts
+// under `projects`, `--back` hours before the window, as `make task-time` reads them (464 T14).
 #[must_use]
 pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     let specs = [

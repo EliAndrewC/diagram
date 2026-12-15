@@ -1,13 +1,13 @@
-//! The question-writer's source beyond the ident's name (483 T16's plan review, 2026-12-11): a decision's early tasks were
-//! decided before its ident existed (481 moved the idents into their directories), so the files naming it whole-word miss them.
-//! The tasks are traced from what the decision's enforcement and its own files say: the commit subjects of every file holding a
-//! `PROCESS:` citation of it, those files' text, and the ident's own files but history.md, `refs.json` (whose `names` carry
-//! history.md's ids) and `measurements/` - each `<three digits> T<digits>` id resolved to the files holding its task box.
-//!
-//! Measured 2026-12-11 on `COORDINATOR_ONLY_ORCHESTRATES` (`make history-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES OUT=<scratch>`, the target since renamed `make decision-quiz` by 483 T30,
-//! each of the 12 task ids its history.md names looked up in the writer's bundle): 9 are traced here with their boxes and 2 (483
-//! T06, T10) are reached by name alone; the 12th, 461 T92, is a case a measurement counted, not a decision of the rule. 38 tasks
-//! are traced in all, a reading list.
+// The question-writer's source beyond the ident's name (483 T16's plan review, 2026-12-11): a decision's early tasks were
+// decided before its ident existed (481 moved the idents into their directories), so the files naming it whole-word miss them.
+// The tasks are traced from what the decision's enforcement and its own files say: the commit subjects of every file holding a
+// `PROCESS:` citation of it, those files' text, and the ident's own files but history.md, `refs.json` (whose `names` carry
+// history.md's ids) and `measurements/` - each `<three digits> T<digits>` id resolved to the files holding its task box.
+//
+// Measured 2026-12-11 on `COORDINATOR_ONLY_ORCHESTRATES` (`make history-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES OUT=<scratch>`, the target since renamed `make decision-quiz` by 483 T30,
+// each of the 12 task ids its history.md names looked up in the writer's bundle): 9 are traced here with their boxes and 2 (483
+// T06, T10) are reached by name alone; the 12th, 461 T92, is a case a measurement counted, not a decision of the rule. 38 tasks
+// are traced in all, a reading list.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -15,7 +15,7 @@ use std::path::Path;
 use super::git;
 use crate::checks::process_idents::DIR;
 
-/// Each `<three digits> T<digits>` id of `text`, its task number read without its leading zeros.
+// Each `<three digits> T<digits>` id of `text`, its task number read without its leading zeros.
 fn ids(text: &str, into: &mut BTreeSet<(String, u32)>) {
     let b = text.as_bytes();
     let word = |i: usize| b.get(i).is_some_and(u8::is_ascii_alphanumeric);
@@ -36,7 +36,7 @@ fn ids(text: &str, into: &mut BTreeSet<(String, u32)>) {
     }
 }
 
-/// The ident's own files a writer may trace from: never history.md, `refs.json` or `measurements/`.
+// The ident's own files a writer may trace from: never history.md, `refs.json` or `measurements/`.
 fn own(dir: &Path, base: &Path, into: &mut BTreeSet<(String, u32)>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
@@ -55,7 +55,7 @@ fn own(dir: &Path, base: &Path, into: &mut BTreeSet<(String, u32)>) {
     }
 }
 
-/// The task ids traced for `ident`, each with the files holding its box, or `no task box found`.
+// The task ids traced for `ident`, each with the files holding its box, or `no task box found`.
 pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     let mut found = BTreeSet::new();
     let citing = git(

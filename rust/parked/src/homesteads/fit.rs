@@ -1,12 +1,12 @@
-//! The rules a homestead's layout is asked once the ground admitted its envelope (feature 444 T30): the south sun of every yard and
-//! bed - its own and the neighbors' - two roofs shedding apart, the farmstead on one bank of the brook, every part off the taken
-//! ground, and the yard opening onto ground a way can reach. Each asks the standing homesteads near it through a grid, never all.
-//!
-//! Research:
-//!     yard and bed sun to the south - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html, research/questions/0037-threshing-and-drying-yards-at-farmhouses-niwa.drawing.html: no house within 39 ft south of a yard or a bed, both directions
-//!     roofs shed apart - research/questions/0247-a-houses-setback-from-the-road-and-its-eaves-drip-strip.html: a house's drip ground ran 2 to 3 chi and its eaves 2.2 chi (north China, Qing); the footpath between is ours; 8 ft, two drip lines and a footpath
-//!     a farmstead on one bank - GUESS: no part across a stream from its house, nor on the stream
-//!     no path searched while houses are seated - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no way is sought for a household while it is seated; the yard opens onto lane ground connected to the way out
+// The rules a homestead's layout is asked once the ground admitted its envelope (feature 444 T30): the south sun of every yard and
+// bed - its own and the neighbors' - two roofs shedding apart, the farmstead on one bank of the brook, every part off the taken
+// ground, and the yard opening onto ground a way can reach. Each asks the standing homesteads near it through a grid, never all.
+//
+// Research:
+//     yard and bed sun to the south - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html, research/questions/0037-threshing-and-drying-yards-at-farmhouses-niwa.drawing.html: no house within 39 ft south of a yard or a bed, both directions
+//     roofs shed apart - research/questions/0247-a-houses-setback-from-the-road-and-its-eaves-drip-strip.html: a house's drip ground ran 2 to 3 chi and its eaves 2.2 chi (north China, Qing); the footpath between is ours; 8 ft, two drip lines and a footpath
+//     a farmstead on one bank - GUESS: no part across a stream from its house, nor on the stream
+//     no path searched while houses are seated - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: no way is sought for a household while it is seated; the yard opens onto lane ground connected to the way out
 
 #![expect(
     clippy::manual_midpoint,
@@ -21,46 +21,46 @@ use super::ground::{Ground, Reach, CELL};
 use super::layout::Rect;
 use crate::field::fan::Pt;
 
-/// The sun corridor south of a yard or a bed, and the placer's margin past it on both axes (feet).
-///
-/// Research:
-///     a yard's south sun - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: 39 ft clear south of every yard and bed
-///     the placer stricter by a hair - NONE: 2 ft so the finished map's check, which reads the drawn records, never disagrees
+// The sun corridor south of a yard or a bed, and the placer's margin past it on both axes (feet).
+//
+// Research:
+//     a yard's south sun - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: 39 ft clear south of every yard and bed
+//     the placer stricter by a hair - NONE: 2 ft so the finished map's check, which reads the drawn records, never disagrees
 pub const SUN_FT: (f64, f64) = (39.0, 2.0);
 
-/// The gap two farmhouses keep wall to wall, and the placer's margin past it (feet).
+// The gap two farmhouses keep wall to wall, and the placer's margin past it (feet).
 pub const EAVE_FT: (f64, f64) = (8.0, 2.0);
 
-/// The standing homesteads' grid cell (feet).
-///
-/// Research:
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 64 (spatial-index cell)
+// The standing homesteads' grid cell (feet).
+//
+// Research:
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 64 (spatial-index cell)
 pub const GRID: f64 = 64.0;
 
-/// A homestead standing: its house (drawn rectangle and rake), its yard and beds as drawn, the box round it, its persimmon and a
-/// grove farm's bands.
+// A homestead standing: its house (drawn rectangle and rake), its yard and beds as drawn, the box round it, its persimmon and a
+// grove farm's bands.
 #[derive(Debug, Clone, Default)]
 pub struct Placed {
-    /// The house's rectangle and its rake (degrees).
+    // The house's rectangle and its rake (degrees).
     pub house: (Rect, f64),
-    /// The house's box as drawn.
+    // The house's box as drawn.
     pub house_box: Rect,
-    /// The yard's box as drawn.
+    // The yard's box as drawn.
     pub yard: Rect,
-    /// The beds' boxes as drawn.
+    // The beds' boxes as drawn.
     pub beds: Vec<Rect>,
-    /// The box round the whole homestead.
+    // The box round the whole homestead.
     pub bbox: Rect,
-    /// Its persimmon's center, where it keeps one.
+    // Its persimmon's center, where it keeps one.
     pub persimmon: Option<Pt>,
-    /// A grove farm's bands.
+    // A grove farm's bands.
     pub groves: Vec<Rect>,
 }
 
-/// The standing homesteads, filed in a grid by their boxes.
+// The standing homesteads, filed in a grid by their boxes.
 #[derive(Default)]
 pub struct Standing {
-    /// The homesteads, in the order they were seated.
+    // The homesteads, in the order they were seated.
     pub all: Vec<Placed>,
     cells: HashMap<(i64, i64), Vec<usize>>,
 }
@@ -74,7 +74,7 @@ fn cell(v: f64) -> i64 {
 }
 
 impl Standing {
-    /// File a homestead standing.
+    // File a homestead standing.
     pub fn add(&mut self, p: Placed, tests: &mut Counts) {
         let k = self.all.len();
         let b = p.bbox;
@@ -87,7 +87,7 @@ impl Standing {
         self.all.push(p);
     }
 
-    /// The homesteads whose boxes meet the box from `lo` to `hi`, each once.
+    // The homesteads whose boxes meet the box from `lo` to `hi`, each once.
     #[must_use]
     pub fn meeting(&self, lo: Pt, hi: Pt, tests: &mut Counts) -> Vec<usize> {
         let mut out: Vec<usize> = Vec::new();
@@ -111,8 +111,8 @@ impl Standing {
     }
 }
 
-/// Does a house box (center, width, height, as drawn) shade a plot box - its north wall within `reach` south of the plot's south
-/// edge, overlapping it across the corridor by more than `side`?
+// Does a house box (center, width, height, as drawn) shade a plot box - its north wall within `reach` south of the plot's south
+// edge, overlapping it across the corridor by more than `side`?
 #[must_use]
 pub fn shades(house: Rect, plot: Rect, reach: f64, side: f64) -> bool {
     (plot.0 - house.0).abs() < (plot.2 + house.2) / 2.0 + side && {
@@ -121,7 +121,7 @@ pub fn shades(house: Rect, plot: Rect, reach: f64, side: f64) -> bool {
     }
 }
 
-/// Does `b` leave every yard and bed its sun - this house shading no standing plot, no standing house shading its plots?
+// Does `b` leave every yard and bed its sun - this house shading no standing plot, no standing house shading its plots?
 #[must_use]
 pub fn sun_ok(b: &Bundle, standing: &Standing, tests: &mut Counts) -> bool {
     let (reach, side) = (SUN_FT.0 + SUN_FT.1, SUN_FT.1);
@@ -155,7 +155,7 @@ pub fn sun_ok(b: &Bundle, standing: &Standing, tests: &mut Counts) -> bool {
     })
 }
 
-/// A rectangle's four corners, turned by `rot` degrees about its center.
+// A rectangle's four corners, turned by `rot` degrees about its center.
 #[must_use]
 pub fn corners(r: Rect, rot: f64) -> [Pt; 4] {
     let th = rot.to_radians();
@@ -165,8 +165,8 @@ pub fn corners(r: Rect, rot: f64) -> [Pt; 4] {
         .map(|(x, y)| (r.0 + x * c - y * s, r.1 + x * s + y * c))
 }
 
-/// The gap between two convex quads wall to wall: 0 where they overlap (separating axes), else the least distance between
-/// their edges.
+// The gap between two convex quads wall to wall: 0 where they overlap (separating axes), else the least distance between
+// their edges.
 #[must_use]
 pub fn quad_gap(a: &[Pt; 4], b: &[Pt; 4]) -> f64 {
     let separated = |p: &[Pt; 4], q: &[Pt; 4]| {
@@ -196,7 +196,7 @@ pub fn quad_gap(a: &[Pt; 4], b: &[Pt; 4]) -> f64 {
     best
 }
 
-/// Would this house (its rectangle and rake) stand nearer a standing house than the two roofs' drip lines and the path between?
+// Would this house (its rectangle and rake) stand nearer a standing house than the two roofs' drip lines and the path between?
 #[must_use]
 pub fn too_near(house: Rect, rot: f64, standing: &Standing, tests: &mut Counts) -> bool {
     let lim = EAVE_FT.0 + EAVE_FT.1;
@@ -216,8 +216,8 @@ pub fn too_near(house: Rect, rot: f64, standing: &Standing, tests: &mut Counts) 
         })
 }
 
-/// Does the straight line from the house's center to any part's cross a stream, or a stream run through a part - a farmstead
-/// keeps to one bank?
+// Does the straight line from the house's center to any part's cross a stream, or a stream run through a part - a farmstead
+// keeps to one bank?
 #[must_use]
 pub fn across_a_stream(b: &Bundle, streams: &[(Pt, Pt)], tests: &mut Counts) -> bool {
     let h = (b.house.0, b.house.1);
@@ -229,7 +229,7 @@ pub fn across_a_stream(b: &Bundle, streams: &[(Pt, Pt)], tests: &mut Counts) -> 
     })
 }
 
-/// Do two segments cross?
+// Do two segments cross?
 #[must_use]
 pub fn crossing(a: (Pt, Pt), b: (Pt, Pt)) -> bool {
     let cross = |o: Pt, p: Pt, q: Pt| (p.0 - o.0) * (q.1 - o.1) - (p.1 - o.1) * (q.0 - o.0);
@@ -238,7 +238,7 @@ pub fn crossing(a: (Pt, Pt), b: (Pt, Pt)) -> bool {
     (d1 > 0.0) != (d2 > 0.0) && (d3 > 0.0) != (d4 > 0.0)
 }
 
-/// Does the segment from `a` to `b` meet the box `r` (its center, width, height)?
+// Does the segment from `a` to `b` meet the box `r` (its center, width, height)?
 #[must_use]
 pub fn seg_in_box(a: Pt, b: Pt, r: Rect) -> bool {
     let (x0, x1, y0, y1) = (
@@ -255,8 +255,8 @@ pub fn seg_in_box(a: Pt, b: Pt, r: Rect) -> bool {
     (0..4).any(|i| crossing((a, b), (c[i], c[(i + 1) % 4])))
 }
 
-/// Does every part of `b` stand on free ground - none of its nine points on a taken cell (the field, the water, the no-build
-/// ground)? A point outside the window is asked of `beyond`.
+// Does every part of `b` stand on free ground - none of its nine points on a taken cell (the field, the water, the no-build
+// ground)? A point outside the window is asked of `beyond`.
 #[must_use]
 pub fn on_free_ground(
     b: &Bundle,
@@ -274,7 +274,7 @@ pub fn on_free_ground(
     })
 }
 
-/// Does the yard open onto ground a way can reach - its box, grown by the corridor's half-width and a cell, touching the reach?
+// Does the yard open onto ground a way can reach - its box, grown by the corridor's half-width and a cell, touching the reach?
 #[must_use]
 pub fn opens(b: &Bundle, reach: &Reach, tests: &mut Counts) -> bool {
     let y = b.boxes[1];

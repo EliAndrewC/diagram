@@ -1,4 +1,4 @@
-//! A pull's stale stubs (468 T74): a merge commit's plan.md read against its two parents.
+// A pull's stale stubs (468 T74): a merge commit's plan.md read against its two parents.
 
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ use super::cli;
 
 const PLAN: &str = "specs/468-x/plan.md";
 const TASKS: &str = "specs/468-x/tasks.md";
-/// a withdrawal ticked, then archived by a tick: tasks.md as it was, so the two sides' tasks merge as text
+// a withdrawal ticked, then archived by a tick: tasks.md as it was, so the two sides' tasks merge as text
 const DONE: &str = "specs/468-x/tasks-done.md";
 const BASE_PLAN: &str = "# Plan\n\n### T66 the sixth\n\nFilled: done.\n\n";
 const BASE_TASKS: &str = "# T\n- [ ] T66 six\n";
@@ -26,7 +26,7 @@ fn head(root: &Path) -> String {
     git(root, &["rev-parse", "HEAD"]).trim().to_owned()
 }
 
-/// A commit of `files` on `root`'s HEAD; its sha.
+// A commit of `files` on `root`'s HEAD; its sha.
 fn commit(root: &Path, subject: &str, files: &[(&str, &str)]) -> String {
     for (rel, text) in files {
         put(root, rel, text);
@@ -36,8 +36,8 @@ fn commit(root: &Path, subject: &str, files: &[(&str, &str)]) -> String {
     head(root)
 }
 
-/// The feature at a base commit, `main`'s side committed on it and reset away, the clone's side committed in its place, and `main`'s
-/// merged in as a pull merges it: the repository and the clone's HEAD before the pull.
+// The feature at a base commit, `main`'s side committed on it and reset away, the clone's side committed in its place, and `main`'s
+// merged in as a pull merges it: the repository and the clone's HEAD before the pull.
 fn pulled(tag: &str, clone: &[(&str, &str)], main: &[(&str, &str)]) -> (TempDir, PathBuf, String) {
     let (dir, root) = repo(tag);
     let base = commit(

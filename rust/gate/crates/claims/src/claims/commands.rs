@@ -1,6 +1,6 @@
-//! `l7r-gate claims <command>`: each command's body (`scripts/record/claims.py`'s `main` and `claims_cli.py`'s handlers, with
-//! `claims_accept.py` and `claims_counters.clear`, ported by feature 449 T82); the counter-only clear and the stale-figure check are
-//! [`super::counters`] and [`super::stale`], which read a Rust unit natively (feature 449 T165).
+// `l7r-gate claims <command>`: each command's body (`scripts/record/claims.py`'s `main` and `claims_cli.py`'s handlers, with
+// `claims_accept.py` and `claims_counters.clear`, ported by feature 449 T82); the counter-only clear and the stale-figure check are
+// [`super::counters`] and [`super::stale`], which read a Rust unit natively (feature 449 T165).
 
 #![expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -32,12 +32,12 @@ use super::units::{sha, Pair};
 use crate::record::args::Parsed;
 use crate::record::repo::{fail, Fail};
 
-/// A triage bundle of this many claims or fewer goes straight to impl-drift (feature 430 T06, D6).
+// A triage bundle of this many claims or fewer goes straight to impl-drift (feature 430 T06, D6).
 const TRIAGE_SKIP_MAX: usize = 3;
-/// Where each skipped triage is recorded (feature 430 D6).
+// Where each skipped triage is recorded (feature 430 D6).
 const SKIPS: &str = "docs/records/claims-triage-skips.jsonl";
 
-/// What a command printed: its stdout and its stderr, in order.
+// What a command printed: its stdout and its stderr, in order.
 #[derive(Default)]
 pub struct Out {
     pub out: String,
@@ -54,7 +54,7 @@ impl Out {
     }
 }
 
-/// `pathlib.Path(text)` as `str()` gives it back: repeated and trailing slashes and `.` parts dropped.
+// `pathlib.Path(text)` as `str()` gives it back: repeated and trailing slashes and `.` parts dropped.
 pub fn path_text(text: &str) -> String {
     if text.is_empty() {
         return ".".to_owned();
@@ -82,9 +82,9 @@ pub fn path_text(text: &str) -> String {
     format!("{lead}{joined}")
 }
 
-/// Each row whose stored code is its claim's code under the old fingerprint carried to the new one - an UNCLAIMED row, keyed by its
-/// decision and holding its unit's core, by its unit's, and a row whose code holds the claim as it was recorded (a relabel its
-/// MISLABELED verdict prescribed, answered since), by that text (feature 449 T166) - and the keys carried.
+// Each row whose stored code is its claim's code under the old fingerprint carried to the new one - an UNCLAIMED row, keyed by its
+// decision and holding its unit's core, by its unit's, and a row whose code holds the claim as it was recorded (a relabel its
+// MISLABELED verdict prescribed, answered since), by that text (feature 449 T166) - and the keys carried.
 fn refingerprint(
     index: &mut Index,
     old: &HashMap<String, (String, String)>,
@@ -126,7 +126,7 @@ fn refingerprint(
     n
 }
 
-/// key -> (code, core) for each claim of `pairs`, and uid -> ("", core) for each unit (an UNCLAIMED row's).
+// key -> (code, core) for each claim of `pairs`, and uid -> ("", core) for each unit (an UNCLAIMED row's).
 fn codes(pairs: &[Pair]) -> HashMap<String, (String, String)> {
     let mut out: HashMap<String, (String, String)> = pairs
         .iter()
@@ -140,12 +140,12 @@ fn codes(pairs: &[Pair]) -> HashMap<String, (String, String)> {
     out
 }
 
-/// The claims a landing alone read at an earlier answer, each with the uncommitted files the withdrawn answer's build held
-/// ([`super::landing::Read::mixed`]).
+// The claims a landing alone read at an earlier answer, each with the uncommitted files the withdrawn answer's build held
+// ([`super::landing::Read::mixed`]).
 type Mixed = BTreeMap<String, Vec<String>>;
 
-/// What a landing says of the owed claims whose last answer a mixed build gave (feature 451 T223): how many, the files, and that
-/// each is owed only what this build finds since the answer before.
+// What a landing says of the owed claims whose last answer a mixed build gave (feature 451 T223): how many, the files, and that
+// each is owed only what this build finds since the answer before.
 fn mixed_lines(cmd: &str, mixed: &Mixed, due: &[&str]) -> Vec<String> {
     let of: Vec<&Vec<String>> = due.iter().filter_map(|k| mixed.get(*k)).collect();
     if of.is_empty() {
@@ -211,15 +211,15 @@ fn owed_cmd(
     Ok(0)
 }
 
-/// `str.split()`'s word count.
+// `str.split()`'s word count.
 fn words(text: &str) -> usize {
     l7r_shared::py_text::split(text).len()
 }
 
-/// The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read (477 T43): F='s
-/// feature, else none - never the tree's active feature, which `make claim` may have moved to another feature than the round's (477
-/// T43, lane-256 f321: the claims carry no feature, so none is named and a reply listing notes is refused at the record); `Err`
-/// where F= names no feature.
+// The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read (477 T43): F='s
+// feature, else none - never the tree's active feature, which `make claim` may have moved to another feature than the round's (477
+// T43, lane-256 f321: the claims carry no feature, so none is named and a reply listing notes is refused at the record); `Err`
+// where F= names no feature.
 fn bundle_feature_line(root: &Path, named: &str) -> Result<Option<String>, ()> {
     if named.is_empty() {
         return Ok(None);
@@ -228,7 +228,7 @@ fn bundle_feature_line(root: &Path, named: &str) -> Result<Option<String>, ()> {
     Ok(Some(format!("{FEATURE_TAG}{} (named F=)\n", dir_name(&d))))
 }
 
-/// A bundle directory's name from what it bundles: lowercased, each run of other characters one `-`, its last 60 kept.
+// A bundle directory's name from what it bundles: lowercased, each run of other characters one `-`, its last 60 kept.
 fn bundle_slug(named: &str) -> String {
     let slug = crate::record::units::re("[^a-z0-9]+")
         .replace_all(&named.to_lowercase(), "-")
@@ -346,8 +346,8 @@ fn bundle_cmd(
     Ok(0)
 }
 
-/// The one write of a recorded check (feature 451 T215): the index's live rows, the snapshots with the bundle's `data`'s, and the
-/// sections' kept words ([`keep_sections`], pruned to the snapshots those rows name), so no record of a snapshot skips its words.
+// The one write of a recorded check (feature 451 T215): the index's live rows, the snapshots with the bundle's `data`'s, and the
+// sections' kept words ([`keep_sections`], pruned to the snapshots those rows name), so no record of a snapshot skips its words.
 fn save_recorded(
     root: &Path,
     cur: &Cur,
@@ -491,9 +491,9 @@ fn triage_cmd(
     Ok(0)
 }
 
-/// `claims triage-replay --out DIR` (feature 451 T191's replay): what `claims triage` would do at this tree, read only - each claim owed
-/// a triage, `<key>\t<why owed>\t<sent|forced|cleared by the tool|cleared, feature 432>`, then the counts; the bundle written to
-/// `DIR`, nothing else written (no index, store, kept blob or flight mark).
+// `claims triage-replay --out DIR` (feature 451 T191's replay): what `claims triage` would do at this tree, read only - each claim owed
+// a triage, `<key>\t<why owed>\t<sent|forced|cleared by the tool|cleared, feature 432>`, then the counts; the bundle written to
+// `DIR`, nothing else written (no index, store, kept blob or flight mark).
 fn replay_cmd(
     root: &Path,
     cur: &Cur,
@@ -726,7 +726,7 @@ fn carry_cmd(root: &Path, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
     }
 }
 
-/// The rows now and the index, as the gate reads them.
+// The rows now and the index, as the gate reads them.
 fn reading(root: &Path) -> Result<Reading, Fail> {
     let pairs = all_units(root, true)?;
     Ok(Reading {
@@ -763,10 +763,10 @@ fn gate_cmd(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     Ok(i32::from(!refuse.is_empty()))
 }
 
-/// `claims coverage --rust`, `make static`'s form check (feature 449 T169): every unit of the crates the claims walk reads
-/// ([`super::units::walked`]) carries a well-formed claim. WHY: T168's new crate lacked a `Research:` line on every unit, and only
-/// `make claims-owed` at the landing named it - no gate before did; read from the Rust alone (no Python started), about a tenth of a
-/// second over the whole of `rust/`, so `make static` runs it over every walked crate rather than the changed ones.
+// `claims coverage --rust`, `make static`'s form check (feature 449 T169): every unit of the crates the claims walk reads
+// ([`super::units::walked`]) carries a well-formed claim. WHY: T168's new crate lacked a `Research:` line on every unit, and only
+// `make claims-owed` at the landing named it - no gate before did; read from the Rust alone (no Python started), about a tenth of a
+// second over the whole of `rust/`, so `make static` runs it over every walked crate rather than the changed ones.
 fn rust_form(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     let pairs = super::units::all_rust_units(root, "", false)?;
     let probs = coverage(&pairs, &question_names(root));
@@ -815,7 +815,7 @@ fn coverage_cmd(root: &Path, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
     Ok(1)
 }
 
-/// One command at `root`; its exit status, what it printed in `o`.
+// One command at `root`; its exit status, what it printed in `o`.
 pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail> {
     match cmd {
         "gate" => return gate_cmd(root, o),

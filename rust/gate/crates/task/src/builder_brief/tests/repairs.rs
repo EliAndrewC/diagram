@@ -1,5 +1,5 @@
-//! A REPAIR'S BRIEF (461 T155, 468 T60, 464 T03): a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged
-//! integrate repairs lined and taken as filed. Split out of `tests.rs` at the 1,000-line bar (474 T31).
+// A REPAIR'S BRIEF (461 T155, 468 T60, 464 T03): a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged
+// integrate repairs lined and taken as filed. Split out of `tests.rs` at the 1,000-line bar (474 T31).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
@@ -10,10 +10,10 @@ use l7r_shared::builder_queue::repairs::Repair;
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_tree::Env;
 
-/// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
-/// task of the batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block
-/// naming where it stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with
-/// the entry it answers and no done ref: the tasks' refs are the batch's own changes.
+// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
+// task of the batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block
+// naming where it stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with
+// the entry it answers and no done ref: the tasks' refs are the batch's own changes.
 #[test]
 fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     let (dir, root) = world("brief-fixup");
@@ -117,8 +117,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
 
-/// 461 T155, 468 T60: a fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names
-/// its pick on a line of its own.
+// 461 T155, 468 T60: a fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names
+// its pick on a line of its own.
 #[test]
 fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     // few reds: every one named, none counted
@@ -162,10 +162,10 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     assert!(said.ends_with(&format!("{lint}{picks}")), "{said}");
 }
 
-/// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id
-/// its task, no feature directory read, no task line, no departure asked - its tree handed out at `staging` with the land crate's
-/// `--keep merge <main>` door run there, its block exporting no feature and naming no plan section; a revert that cannot be made
-/// and a red merge each say where the tree stands; a `with` entry's line names its carry back.
+// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id
+// its task, no feature directory read, no task line, no departure asked - its tree handed out at `staging` with the land crate's
+// `--keep merge <main>` door run there, its block exporting no feature and naming no plan section; a revert that cannot be made
+// and a red merge each say where the tree stands; a `with` entry's line names its carry back.
 #[test]
 fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     let (dir, root) = world("brief-main");
@@ -265,8 +265,8 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
 
-/// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
-/// carry back.
+// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
+// carry back.
 #[test]
 fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     let revert = Repair {
@@ -365,9 +365,9 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     );
 }
 
-/// 468 T226: a fix-up whose every red is a crate's lint or format runs `make lint-fix` (clippy's fixes, the format, the strict lint),
-/// not `make crate-checks` - the lane keeps its tests and coverage across such a fix-up (468 T19) - while any other red among them, a
-/// coverage gap, a review finding or a first-pass refusal, keeps the crate checks.
+// 468 T226: a fix-up whose every red is a crate's lint or format runs `make lint-fix` (clippy's fixes, the format, the strict lint),
+// not `make crate-checks` - the lane keeps its tests and coverage across such a fix-up (468 T19) - while any other red among them, a
+// coverage gap, a review finding or a first-pass refusal, keeps the crate checks.
 #[test]
 fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     let (dir, root) = world("brief-fixup-lint");

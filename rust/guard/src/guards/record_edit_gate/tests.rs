@@ -1,4 +1,4 @@
-//! The gate over a fixture clone, the shell guard stubbed (`tests/hooks/test-record-edit-hooks.sh` drives the real one).
+// The gate over a fixture clone, the shell guard stubbed (`tests/hooks/test-record-edit-hooks.sh` drives the real one).
 
 use std::path::{Path, PathBuf};
 

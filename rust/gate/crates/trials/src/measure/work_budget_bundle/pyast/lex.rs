@@ -1,9 +1,9 @@
-//! Python's tokenizer, as far as the parser beside it needs (feature 449 T134): names, numbers, strings with each f- or t-string's
-//! replacement fields lexed as tokens of their own, operators by longest match, and the logical lines' NEWLINE, INDENT and DEDENT.
-//! A text `ast.parse` refuses at the token level (an unterminated string, an unbalanced bracket, a dedent to no level, a stray
-//! character) is refused here too.
+// Python's tokenizer, as far as the parser beside it needs (feature 449 T134): names, numbers, strings with each f- or t-string's
+// replacement fields lexed as tokens of their own, operators by longest match, and the logical lines' NEWLINE, INDENT and DEDENT.
+// A text `ast.parse` refuses at the token level (an unterminated string, an unbalanced bracket, a dedent to no level, a stray
+// character) is refused here too.
 
-/// A replacement field of an f- or t-string: its expression's tokens (ending in `End`), and the fields of its format spec.
+// A replacement field of an f- or t-string: its expression's tokens (ending in `End`), and the fields of its format spec.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Hole {
     pub toks: Vec<Tok>,
@@ -14,7 +14,7 @@ pub struct Hole {
 pub enum Tok {
     Name(String),
     Num,
-    /// One string literal: whether it is an f- or t-string, and its replacement fields.
+    // One string literal: whether it is an f- or t-string, and its replacement fields.
     Str(bool, Vec<Hole>),
     Op(&'static str),
     Newline,
@@ -59,16 +59,16 @@ impl Lexer<'_> {
         self.text[start..self.at].iter().collect()
     }
 
-    /// A number literal, checked as Python's tokenizer checks it.
-    /// Digits `ok` takes, and `_` between them.
+    // A number literal, checked as Python's tokenizer checks it.
+    // Digits `ok` takes, and `_` between them.
     fn digits(&mut self, ok: fn(&char) -> bool) {
         while self.peek(0).is_some_and(|c| ok(&c) || c == '_') {
             self.at += 1;
         }
     }
 
-    /// A number literal, read and checked as Python's tokenizer reads it: its digits for its radix, a fraction, an exponent, a `j`;
-    /// a name character after it only where it opens one of the keywords Python lets touch a number (`1if x else 2`).
+    // A number literal, read and checked as Python's tokenizer reads it: its digits for its radix, a fraction, an exponent, a `j`;
+    // a name character after it only where it opens one of the keywords Python lets touch a number (`1if x else 2`).
     fn number(&mut self) -> R<Tok> {
         let start = self.at;
         match (self.peek(0), self.peek(1).map(|c| c.to_ascii_lowercase())) {
@@ -157,7 +157,7 @@ impl Lexer<'_> {
         }
     }
 
-    /// A replacement field from its `{` to its `}`.
+    // A replacement field from its `{` to its `}`.
     fn hole(&mut self) -> R<Hole> {
         self.at += 1;
         let mut toks = self.tokens(true)?;
@@ -196,9 +196,9 @@ impl Lexer<'_> {
         Ok(Hole { toks, spec })
     }
 
-    /// The width of the indentation at `self.at`, the position moved past it, twice over as Python's tokenizer counts it: a tab to
-    /// the next multiple of eight, and a tab as one column (the two disagreeing is its "inconsistent use of tabs"); a form feed
-    /// back to nothing.
+    // The width of the indentation at `self.at`, the position moved past it, twice over as Python's tokenizer counts it: a tab to
+    // the next multiple of eight, and a tab as one column (the two disagreeing is its "inconsistent use of tabs"); a form feed
+    // back to nothing.
     fn indent(&mut self) -> (usize, usize) {
         let (mut col, mut alt) = (0, 0);
         while let Some(c) = self.peek(0) {
@@ -213,7 +213,7 @@ impl Lexer<'_> {
         (col, alt)
     }
 
-    /// An operator by longest match, a bracket opened or closed against the open ones.
+    // An operator by longest match, a bracket opened or closed against the open ones.
     fn operator(&mut self, c: char, brackets: &mut Vec<char>) -> R<Tok> {
         let rest: String = self.text[self.at..(self.at + 3).min(self.text.len())]
             .iter()
@@ -239,7 +239,7 @@ impl Lexer<'_> {
         Ok(Tok::Op(op))
     }
 
-    /// A logical line's INDENT or DEDENTs against the open levels.
+    // A logical line's INDENT or DEDENTs against the open levels.
     fn levels(at: (usize, usize), levels: &mut Vec<(usize, usize)>, out: &mut Vec<Tok>) -> R<()> {
         let (col, alt) = at;
         let top = levels.last().copied().unwrap_or((0, 0));
@@ -265,7 +265,7 @@ impl Lexer<'_> {
         Ok(())
     }
 
-    /// The tokens to the end of the text, or (in a replacement field) to the `}`, `!`, `:` or `=` that closes its expression.
+    // The tokens to the end of the text, or (in a replacement field) to the `}`, `!`, `:` or `=` that closes its expression.
     fn tokens(&mut self, in_hole: bool) -> R<Vec<Tok>> {
         let (mut out, mut brackets, mut levels) =
             (Vec::new(), Vec::<char>::new(), vec![(0usize, 0usize)]);
@@ -356,11 +356,11 @@ impl Lexer<'_> {
     }
 }
 
-/// The tokens of a module's source.
-///
-/// # Errors
-///
-/// A text Python's tokenizer refuses, with why.
+// The tokens of a module's source.
+//
+// # Errors
+//
+// A text Python's tokenizer refuses, with why.
 pub fn tokens(src: &str) -> R<Vec<Tok>> {
     let text: Vec<char> = src.chars().collect();
     Lexer { text: &text, at: 0 }.tokens(false)

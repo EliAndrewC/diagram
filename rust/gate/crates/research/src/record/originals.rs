@@ -1,8 +1,8 @@
-//! A quotation's ORIGINAL-language text, stored apart from its translation (`record/originals.py`, feature 292; ported by feature 449
-//! T144). The notes a session edits keep a placeholder `<span class="orig" data-orig="<key>#<n>"></span>` where an original stood; the
-//! original lives in the question's `.originals.html`, and the assembly puts it back, wrapped, so every reader meets the note's text as
-//! before. A UNIT is `original: 「...」` with any originals joined to it in one run; brackets nest, so a unit closes at depth zero. The
-//! placeholder pattern and the stored table are `core::record::units`' (FR-003).
+// A quotation's ORIGINAL-language text, stored apart from its translation (`record/originals.py`, feature 292; ported by feature 449
+// T144). The notes a session edits keep a placeholder `<span class="orig" data-orig="<key>#<n>"></span>` where an original stood; the
+// original lives in the question's `.originals.html`, and the assembly puts it back, wrapped, so every reader meets the note's text as
+// before. A UNIT is `original: 「...」` with any originals joined to it in one run; brackets nest, so a unit closes at depth zero. The
+// placeholder pattern and the stored table are `core::record::units`' (FR-003).
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -14,7 +14,7 @@ use crate::{caps, re, Error, Result, SPACE_CLASS};
 
 pub const ORIGINALS_SUFFIX: &str = ".originals.html";
 static START: LazyLock<Regex> = LazyLock::new(|| re(&format!("original:[{SPACE_CLASS}]*\u{300c}")));
-/// What may stand between two originals of one run: a joiner, and perhaps a repeated `original:`.
+// What may stand between two originals of one run: a joiner, and perhaps a repeated `original:`.
 static JOIN: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         "^[{SPACE_CLASS}]*(?:and|/|,|;)?[{SPACE_CLASS}]*(?:original:[{SPACE_CLASS}]*)?(?=\u{300c})"
@@ -23,7 +23,7 @@ static JOIN: LazyLock<Regex> = LazyLock::new(|| {
 static NOTE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)(<li data-note="([^"]+)">)(.*?)(</li>)"#));
 
-/// Just past the bracket that closes the one opening at `at`, depth counted (the half-width forms too: a source's own nested `｢...｣`).
+// Just past the bracket that closes the one opening at `at`, depth counted (the half-width forms too: a source's own nested `｢...｣`).
 fn close(text: &str, at: usize) -> Option<usize> {
     let mut depth = 0_i32;
     for (i, c) in text[at..].char_indices() {
@@ -41,7 +41,7 @@ fn close(text: &str, at: usize) -> Option<usize> {
     None
 }
 
-/// The [start, end) of every original run in one note's text, as byte offsets.
+// The [start, end) of every original run in one note's text, as byte offsets.
 #[must_use]
 pub fn units(text: &str) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
@@ -62,7 +62,7 @@ pub fn units(text: &str) -> Vec<(usize, usize)> {
     out
 }
 
-/// `int()` of a stored reference's number.
+// `int()` of a stored reference's number.
 fn number(text: &str) -> Result<i64> {
     let t = l7r_shared::py_text::strip(text);
     let digits: Option<String> = t
@@ -85,7 +85,7 @@ fn number(text: &str) -> Result<i64> {
     })
 }
 
-/// `ref.rsplit("#", 1)`: the key and the number's text.
+// `ref.rsplit("#", 1)`: the key and the number's text.
 fn halves(reference: &str) -> Result<(&str, &str)> {
     reference.rsplit_once('#').ok_or_else(|| {
         Error::new(
@@ -95,12 +95,12 @@ fn halves(reference: &str) -> Result<(&str, &str)> {
     })
 }
 
-/// (the notes with a placeholder for each original still written inline, the originals file with those runs appended). A run already
-/// moved stays; a new one in the same note is numbered after the note's highest, so a session writes a note the natural way and
-/// `make record` moves it.
-///
-/// # Errors
-/// A stored reference or placeholder whose number is not a number, as Python's `int()` refused it.
+// (the notes with a placeholder for each original still written inline, the originals file with those runs appended). A run already
+// moved stays; a new one in the same note is numbered after the note's highest, so a session writes a note the natural way and
+// `make record` moves it.
+//
+// # Errors
+// A stored reference or placeholder whose number is not a number, as Python's `int()` refused it.
 pub fn split(notes_html: &str, originals_html: &str) -> Result<(String, String)> {
     let mut stored: Vec<(String, i64)> = Vec::new();
     for c in caps(&ORIG_STORED, originals_html) {
@@ -146,17 +146,17 @@ pub fn split(notes_html: &str, originals_html: &str) -> Result<(String, String)>
     }
 }
 
-/// Does this notes text hold a placeholder, which needs its originals file?
+// Does this notes text hold a placeholder, which needs its originals file?
 #[must_use]
 pub fn has_placeholder(notes_html: &str) -> bool {
     ORIG_TOKEN.is_match(notes_html).unwrap_or(false)
 }
 
-/// The notes with each placeholder replaced by its original - wrapped in `<span class="orig">` for the pages a reader opens, or bare to
-/// reproduce the text as it was before the split.
-///
-/// # Errors
-/// A placeholder with no stored original (Python's `KeyError`): the original would silently vanish from the page.
+// The notes with each placeholder replaced by its original - wrapped in `<span class="orig">` for the pages a reader opens, or bare to
+// reproduce the text as it was before the split.
+//
+// # Errors
+// A placeholder with no stored original (Python's `KeyError`): the original would silently vanish from the page.
 pub fn restore(notes_html: &str, originals_html: &str, wrapped: bool) -> Result<String> {
     let table = stored_table(originals_html);
     let mut missing = None;

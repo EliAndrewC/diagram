@@ -1,5 +1,5 @@
-//! 486 T03 (plan D5): `make tick` (`land --tick`) in the coordinator's tree at `staged` commits its tick and archive move and files
-//! that commit onto `staging` by ref; refused in a pool tree naming the hand-in; the tick alone off `staged` and for its other forms.
+// 486 T03 (plan D5): `make tick` (`land --tick`) in the coordinator's tree at `staged` commits its tick and archive move and files
+// that commit onto `staging` by ref; refused in a pool tree naming the hand-in; the tick alone off `staged` and for its other forms.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::super::super::branches::STAGING;
 use super::super::tick::{cli, tick_with};
 use super::{World, STAGED, TASKS_MD};
 
-/// A clone at `knob` whose feature 451 holds T9, T10 and T11 open, committed and filed, so a tick of T9 or T10 closes nothing.
+// A clone at `knob` whose feature 451 holds T9, T10 and T11 open, committed and filed, so a tick of T9 or T10 closes nothing.
 fn world(tag: &str, knob: &str) -> World {
     let w = World::new(tag, knob);
     put(
@@ -27,7 +27,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// `make tick F=451 T=<task>` in `tree`, its note from the environment.
+// `make tick F=451 T=<task>` in `tree`, its note from the environment.
 fn tick(tree: &Path, task: &str) -> Reply {
     let env = |k: &str| (k == "TICK_NOTE").then(|| "verified by the test".to_owned());
     tick_with(&words(&["451", task, "--note-from-env"]), tree, &env)
@@ -188,8 +188,8 @@ fn the_archive_step_alone_is_filed_as_a_tick_is() {
     assert!(changed.contains("specs/451-x/tasks-done.md"), "{changed}");
 }
 
-/// A feature with no directory, `--landing` through the plain door (the process's environment read) and an archive step with
-/// nothing to archive: each the tick's own answer, nothing committed or filed.
+// A feature with no directory, `--landing` through the plain door (the process's environment read) and an archive step with
+// nothing to archive: each the tick's own answer, nothing committed or filed.
 #[test]
 fn a_tick_that_writes_nothing_commits_and_files_nothing() {
     let w = world("tick-nothing", STAGED);

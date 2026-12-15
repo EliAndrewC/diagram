@@ -1,6 +1,6 @@
-//! The judged standards' review bundles (feature 483 T14; spec US7 scenario 5, FR-027; plan D13): `--format-owed` lists each
-//! new-layout ident the delta touches, `--format-bundle` writes one bundle an ident holding the standards and its files but its
-//! runs, one dispatch line each, a check-wave at four or more; an old-layout ident is refused a bundle.
+// The judged standards' review bundles (feature 483 T14; spec US7 scenario 5, FR-027; plan D13): `--format-owed` lists each
+// new-layout ident the delta touches, `--format-bundle` writes one bundle an ident holding the standards and its files but its
+// runs, one dispatch line each, a check-wave at four or more; an old-layout ident is refused a bundle.
 
 use super::super::format::STANDARDS;
 use super::super::DIR;
@@ -160,8 +160,8 @@ fn a_bundle_outside_a_repository_is_refused() {
     );
 }
 
-/// `--idents` with no list and no root after it, and a bundle directory or a bundle that cannot be written (lane-411's r458: the
-/// three were reached by no test).
+// `--idents` with no list and no root after it, and a bundle directory or a bundle that cannot be written (lane-411's r458: the
+// three were reached by no test).
 #[test]
 fn a_bare_idents_flag_and_an_unwritable_bundle_are_refused() {
     let bare = super::super::cli(&["--format-bundle".to_owned(), "--idents".to_owned()]);

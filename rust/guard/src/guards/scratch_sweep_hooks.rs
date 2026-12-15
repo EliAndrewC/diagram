@@ -1,14 +1,14 @@
-//! `scratch-sweep-hooks` (feature 449 T103, FR-013; the GM: "Fix those leaks as well"): A FINISHED SESSION'S SCRATCH IS SWEPT.
-//! Claude Code keeps each session's scratch and task output under `/tmp/claude-<uid>/<project slug>/<session id>/`, and agents left
-//! loose files and trees beside them; nothing removed any of it, and it reached 38 GB (one session's scratch 20 GB). Once a day per
-//! machine a prompt starts one sweep, detached, which removes a session's directory once its transcript has been idle three days and a
-//! loose top-level entry once nothing inside it has changed in three days - never the prompting session's, never one a live process
-//! has as its cwd, its binary or an open file ([`sweep`]), never through a symlink. Each removal and the total are on the guard log.
-//!
-//! Decisions: (a) the hook only reads the stamp's age - one `stat` - and the sweep is a detached process (`setsid -f`), so a 20 GB
-//! walk costs no prompt anything; (b) the stamp is written under the lock BEFORE the walk, so a sweep that dies is not retried on every
-//! prompt, and a second session finds the lock held or the stamp fresh; (c) the self-check starts no sweep; (d) `dry` neither takes the
-//! lock nor touches the stamp.
+// `scratch-sweep-hooks` (feature 449 T103, FR-013; the GM: "Fix those leaks as well"): A FINISHED SESSION'S SCRATCH IS SWEPT.
+// Claude Code keeps each session's scratch and task output under `/tmp/claude-<uid>/<project slug>/<session id>/`, and agents left
+// loose files and trees beside them; nothing removed any of it, and it reached 38 GB (one session's scratch 20 GB). Once a day per
+// machine a prompt starts one sweep, detached, which removes a session's directory once its transcript has been idle three days and a
+// loose top-level entry once nothing inside it has changed in three days - never the prompting session's, never one a live process
+// has as its cwd, its binary or an open file ([`sweep`]), never through a symlink. Each removal and the total are on the guard log.
+//
+// Decisions: (a) the hook only reads the stamp's age - one `stat` - and the sweep is a detached process (`setsid -f`), so a 20 GB
+// walk costs no prompt anything; (b) the stamp is written under the lock BEFORE the walk, so a sweep that dies is not retried on every
+// prompt, and a second session finds the lock held or the stamp fresh; (c) the self-check starts no sweep; (d) `dry` neither takes the
+// lock nor touches the stamp.
 
 use std::fs::File;
 use std::os::unix::fs::MetadataExt;
@@ -26,7 +26,7 @@ use crate::shared::tool::flock;
 pub(crate) mod disk;
 pub(crate) mod sweep;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "scratch-sweep-hooks",
     events: &["UserPromptSubmit"],
@@ -36,63 +36,63 @@ pub const GUARD: Guard = Guard {
 
 const DAY: f64 = 86_400.0;
 
-/// What the guard and its sweep read; every path and the clock's thresholds a seam, so the tests sweep a fixture tree.
+// What the guard and its sweep read; every path and the clock's thresholds a seam, so the tests sweep a fixture tree.
 pub(crate) struct Config {
-    /// `/tmp/claude-<uid>`, the uid this process's own.
+    // `/tmp/claude-<uid>`, the uid this process's own.
     pub root: PathBuf,
-    /// `~/.claude/projects`, where each session's transcript says when it was last used.
+    // `~/.claude/projects`, where each session's transcript says when it was last used.
     pub projects: PathBuf,
-    /// The cargo target cache (`~/.cache/l7r-cargo-target`, T102): one build directory a tree that builds, named for the tree.
+    // The cargo target cache (`~/.cache/l7r-cargo-target`, T102): one build directory a tree that builds, named for the tree.
     pub cargo: PathBuf,
-    /// Where the session clones are (`/diagram/.clones`): a clone's build directory is never removed whole.
+    // Where the session clones are (`/diagram/.clones`): a clone's build directory is never removed whole.
     pub clones: PathBuf,
-    /// The mirror (`/diagram`), whose build directory holds the guard hook's kept binary, never removed whole.
+    // The mirror (`/diagram`), whose build directory holds the guard hook's kept binary, never removed whole.
     pub mirror: PathBuf,
-    /// Claude Code's registry of running sessions (`~/.claude/sessions`), read so a live session's scratch is never swept.
+    // Claude Code's registry of running sessions (`~/.claude/sessions`), read so a live session's scratch is never swept.
     pub sessions: PathBuf,
-    /// The stamp and the lock (`~/.claude/scratch-sweep`), outside the root so they are never a loose entry.
+    // The stamp and the lock (`~/.claude/scratch-sweep`), outside the root so they are never a loose entry.
     pub state: PathBuf,
-    /// Idle longer than this and a session's scratch is finished (3 days, `SCRATCH_SWEEP_DAYS`).
+    // Idle longer than this and a session's scratch is finished (3 days, `SCRATCH_SWEEP_DAYS`).
     pub age: Duration,
-    /// At most one sweep this often (1 day).
+    // At most one sweep this often (1 day).
     pub period: Duration,
-    /// The session never swept: the prompting one, else `CLAUDE_CODE_SESSION_ID`.
+    // The session never swept: the prompting one, else `CLAUDE_CODE_SESSION_ID`.
     pub keep: String,
-    /// Where the live processes are read (`/proc`).
+    // Where the live processes are read (`/proc`).
     pub proc: PathBuf,
     pub exe: PathBuf,
     pub off: bool,
-    /// The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`, 451 T158).
+    // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`, 451 T158).
     pub floor: u64,
-    /// Idle longer than this and `make cache-clean` takes a build directory or a variant (`L7R_CACHE_IDLE_HOURS`, 451 T158).
+    // Idle longer than this and `make cache-clean` takes a build directory or a variant (`L7R_CACHE_IDLE_HOURS`, 451 T158).
     pub cache_age: Duration,
-    /// Unread this long before its profile's last use and a crate's build inside a live profile is stale (`L7R_CACHE_STALE_HOURS`,
-    /// 451 T515, `sweep/prune.rs`).
+    // Unread this long before its profile's last use and a crate's build inside a live profile is stale (`L7R_CACHE_STALE_HOURS`,
+    // 451 T515, `sweep/prune.rs`).
     pub stale: Duration,
-    /// Past this many bytes in all, the cache's share takes what is not in use whatever its age (`L7R_CACHE_BUDGET_GB`, 451 T158).
+    // Past this many bytes in all, the cache's share takes what is not in use whatever its age (`L7R_CACHE_BUDGET_GB`, 451 T158).
     pub budget: u64,
-    /// Where a builder's scratch and a `mktemp -d` land (`/tmp`, `SCRATCH_SWEEP_TMP`), and how long one sits idle before it goes
-    /// (`SCRATCH_SWEEP_TMP_HOURS`), and a task output (`SCRATCH_SWEEP_OUTPUT_HOURS`) (451 T158).
+    // Where a builder's scratch and a `mktemp -d` land (`/tmp`, `SCRATCH_SWEEP_TMP`), and how long one sits idle before it goes
+    // (`SCRATCH_SWEEP_TMP_HOURS`), and a task output (`SCRATCH_SWEEP_OUTPUT_HOURS`) (451 T158).
     pub tmp: PathBuf,
     pub tmp_age: Duration,
     pub outputs_age: Duration,
-    /// How long a review snapshot without the review tree's record sits idle before the sweep takes it (`SCRATCH_SWEEP_SNAPSHOT_DAYS`,
-    /// 451 T246).
+    // How long a review snapshot without the review tree's record sits idle before the sweep takes it (`SCRATCH_SWEEP_SNAPSHOT_DAYS`,
+    // 451 T246).
     pub snapshot_age: Duration,
-    /// The gate asked which review units every tree owes (`SCRATCH_SWEEP_GATE`, 473 T10); None: the newest any tree has built.
+    // The gate asked which review units every tree owes (`SCRATCH_SWEEP_GATE`, 473 T10); None: the newest any tree has built.
     pub gate: Option<PathBuf>,
-    /// This process's uid: only its own `/tmp` entries are judged.
+    // This process's uid: only its own `/tmp` entries are judged.
     pub uid: u32,
-    /// Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`, 451 T245), as a fraction.
+    // Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`, 451 T245), as a fraction.
     pub free_at: f64,
-    /// The disk's size and free bytes where a test or a suite sets them (`SCRATCH_SWEEP_DF="<size> <free>"`); else `df` is asked.
+    // The disk's size and free bytes where a test or a suite sets them (`SCRATCH_SWEEP_DF="<size> <free>"`); else `df` is asked.
     pub space: Option<(u64, u64)>,
-    /// `~/.cache` and the guard log's directory, which `make disk-audit` sizes (451 T245).
+    // `~/.cache` and the guard log's directory, which `make disk-audit` sizes (451 T245).
     pub cache_home: PathBuf,
     pub guard_log: PathBuf,
-    /// The trees of each pool a handout can take where `L7R_BUILDERS`, the pool-idle guard's knob, names them (451 T526): a free pool
-    /// tree past them is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`, 461 T161), else
-    /// the settled one.
+    // The trees of each pool a handout can take where `L7R_BUILDERS`, the pool-idle guard's knob, names them (451 T526): a free pool
+    // tree past them is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`, 461 T161), else
+    // the settled one.
     pub builders: Option<usize>,
 }
 
@@ -193,12 +193,12 @@ impl Config {
         }
     }
 
-    /// The cache's disk: its size and free bytes (`space`, else `df`); None where neither says.
+    // The cache's disk: its size and free bytes (`space`, else `df`); None where neither says.
     pub(crate) fn disk(&self) -> Option<(u64, u64)> {
         self.space.or_else(|| disk::df(&self.cargo))
     }
 
-    /// The configuration from the environment, through `shared::env` (a test's own, feature 451 T32).
+    // The configuration from the environment, through `shared::env` (a test's own, feature 451 T32).
     fn read() -> Self {
         Self::from_env(&crate::shared::env::opt, uid())
     }
@@ -207,7 +207,7 @@ impl Config {
         self.state.join("stamp")
     }
 
-    /// No sweep within the period: the stamp is missing, or older than a day (or from the future, a clock set back).
+    // No sweep within the period: the stamp is missing, or older than a day (or from the future, a clock set back).
     fn due(&self, now: SystemTime) -> bool {
         match std::fs::metadata(self.stamp()).and_then(|m| m.modified()) {
             Ok(t) => !matches!(now.duration_since(t), Ok(d) if d < self.period),
@@ -216,7 +216,7 @@ impl Config {
     }
 }
 
-/// The home `/etc/passwd` holds for `uid`; None where it holds no row for it (473 T07).
+// The home `/etc/passwd` holds for `uid`; None where it holds no row for it (473 T07).
 fn account_home(uid: u32) -> Option<PathBuf> {
     let uid = uid.to_string();
     std::fs::read_to_string("/etc/passwd")
@@ -227,13 +227,13 @@ fn account_home(uid: u32) -> Option<PathBuf> {
         .and_then(|f| f.get(5).map(PathBuf::from))
 }
 
-/// One directory: equal as written (a trailing slash aside), or as resolved.
+// One directory: equal as written (a trailing slash aside), or as resolved.
 fn same_dir(a: &std::path::Path, b: &std::path::Path) -> bool {
     a.components().eq(b.components())
         || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
 }
 
-/// This process's uid, from its own `/proc` entry - never a hard-coded 1000.
+// This process's uid, from its own `/proc` entry - never a hard-coded 1000.
 fn uid() -> u32 {
     std::fs::metadata("/proc/self").map_or(u32::MAX, |m| m.uid())
 }
@@ -242,8 +242,8 @@ fn decide(event: &Event, _: &Session) -> Vec<Answer> {
     judge(event, &Config::read(), SystemTime::now())
 }
 
-/// Start a sweep, detached, when none ran within the period; below the disk's free-space share, start the eviction (451 T245); say
-/// the line the last eviction wrote, once.
+// Start a sweep, detached, when none ran within the period; below the disk's free-space share, start the eviction (451 T245); say
+// the line the last eviction wrote, once.
 pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
     start(event, c, now);
     if c.off {
@@ -258,9 +258,9 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
     disk::note(c).map(Answer::Notice).into_iter().collect()
 }
 
-/// `judge`'s work, saying whether it started the sweep: the test of a prompt within the day asks this where it slept 0.3 s to see no
-/// detached sweeper appear, a wait past FR-008's tenth of a second that proved nothing a slower start would not also pass (feature 449
-/// T167).
+// `judge`'s work, saying whether it started the sweep: the test of a prompt within the day asks this where it slept 0.3 s to see no
+// detached sweeper appear, a wait past FR-008's tenth of a second that proved nothing a slower start would not also pass (feature 449
+// T167).
 fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
     let keep = event
         .input
@@ -296,8 +296,8 @@ fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
     true
 }
 
-/// `--scratch-sweep run` (the hook's: once a period), `now` (on demand: the lock, not the period) or `dry` (what either would remove),
-/// each with `--keep <session id>`.
+// `--scratch-sweep run` (the hook's: once a period), `now` (on demand: the lock, not the period) or `dry` (what either would remove),
+// each with `--keep <session id>`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     with(args, &mut Config::read(), SystemTime::now())
@@ -348,16 +348,16 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
     }
 }
 
-/// `work` under the sweep's lock, waited for a second at most; None where another sweep holds it or the state directory cannot be
-/// made. A second, not none: a process another thread forks inherits the lock's description until its exec, and a test's cleanup
-/// that met that instant was refused (observed 2026-11-22, one run in about five of the disk tests).
+// `work` under the sweep's lock, waited for a second at most; None where another sweep holds it or the state directory cannot be
+// made. A second, not none: a process another thread forks inherits the lock's description until its exec, and a test's cleanup
+// that met that instant was refused (observed 2026-11-22, one run in about five of the disk tests).
 fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
     let _lock = crate::shared::tool::flock_within(&c.state.join("lock"), 1.0).ok()??;
     Some(work())
 }
 
-/// Under the lock: the stamp written first (decision (b)), then the sweep, each removal and the total logged. None where another
-/// holds the lock, or `periodic` and a sweep ran within the period.
+// Under the lock: the stamp written first (decision (b)), then the sweep, each removal and the total logged. None where another
+// holds the lock, or `periodic` and a sweep ran within the period.
 fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
     std::fs::create_dir_all(&c.state).ok()?;
     let lock = File::create(c.state.join("lock")).ok()?;
@@ -407,7 +407,7 @@ fn record(input: &Value, event: &str, detail: &str, context: Value) {
     });
 }
 
-/// One line an entry, then the count and the total.
+// One line an entry, then the count and the total.
 fn report(items: &[sweep::Item], verb: &str) -> String {
     let mut lines: Vec<String> = items
         .iter()
@@ -422,7 +422,7 @@ fn report(items: &[sweep::Item], verb: &str) -> String {
     lines.join("\n") + "\n"
 }
 
-/// Bytes as megabytes, to one place.
+// Bytes as megabytes, to one place.
 fn size(bytes: u64) -> String {
     let tenths = bytes / 100_000;
     format!("{}.{} MB", tenths / 10, tenths % 10)

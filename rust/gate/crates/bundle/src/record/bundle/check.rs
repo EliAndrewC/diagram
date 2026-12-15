@@ -1,6 +1,6 @@
-//! A check's BUNDLE (from `check_bundle.py`, feature 250): the files one check agent needs, copied OUT of the repository with the prepass output it is handed anyway and a MANIFEST naming each copy's origin. A defined agent that reads a file under `research/` is handed every `CLAUDE.md` above it (feature 250's slice: peak context 47,700 -> 14,500 tokens on copies).
-//!
-//! `l7r-gate record check-bundle Q | --key KEY | --keys "K K" | --for intro-check --qs "Q Q" [...]`, the Python's command line.
+// A check's BUNDLE (from `check_bundle.py`, feature 250): the files one check agent needs, copied OUT of the repository with the prepass output it is handed anyway and a MANIFEST naming each copy's origin. A defined agent that reads a file under `research/` is handed every `CLAUDE.md` above it (feature 250's slice: peak context 47,700 -> 14,500 tokens on copies).
+//
+// `l7r-gate record check-bundle Q | --key KEY | --keys "K K" | --for intro-check --qs "Q Q" [...]`, the Python's command line.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -28,19 +28,19 @@ use crate::record::units::{read_notes, Unit};
 use crate::Reply;
 
 const REGISTRY: &str = "research/sources/010-works-cited";
-/// The uncited sources' write-ups (feature 312 FR-012), bundled for `source-applicability` as a cited work's are.
+// The uncited sources' write-ups (feature 312 FR-012), bundled for `source-applicability` as a cited work's are.
 const UNCITED: &str = "research/sources/040-uncited-works";
 pub const VARIANTS: &str = "research/assets/glossary-variants.txt";
 const KINDS: &str = "rust/gate/crates/registry/src/kinds.rs";
-/// The style guide `record-style` judges against (feature 292), handed in the bundle.
+// The style guide `record-style` judges against (feature 292), handed in the bundle.
 pub const STYLE: &str = "research/STYLE.md";
-/// A quote-check reads notes in BATCHES of at most this many bytes (feature 292: on 2026-09-29 the median notes file was 4,838 bytes, the 90th percentile 8,599).
+// A quote-check reads notes in BATCHES of at most this many bytes (feature 292: on 2026-09-29 the median notes file was 4,838 bytes, the 90th percentile 8,599).
 pub const NOTES_BUDGET: usize = 12_000;
 
 static CITED: LazyLock<Regex> =
     LazyLock::new(|| pyre(r#"<a href="[^"]*">\s*<code>([a-z0-9][a-z0-9-]*)</code>\s*</a>"#));
 static URL: LazyLock<Regex> = LazyLock::new(|| pyre(r#"https?://[^\s<"]+"#));
-/// A block ends at its close tag, or - HTML's implicit close - at the next block or the end of the fragment (water 170, feature 250 T75).
+// A block ends at its close tag, or - HTML's implicit close - at the next block or the end of the fragment (water 170, feature 250 T75).
 static BLOCK: LazyLock<Regex> = LazyLock::new(|| {
     pyre(r"(?s)<(p|li|blockquote|td|dd)\b[^>]*>.*?(?:</\1>|(?=<(?:p|li|blockquote|td|dd)\b)|\Z)")
 });
@@ -53,7 +53,7 @@ static HEADING: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?s)<h[23][^>]*>.*?</h
 static TAG: LazyLock<Regex> = LazyLock::new(|| pyre(r"<[^>]+>"));
 static FN_LINE: LazyLock<Regex> = LazyLock::new(|| pyre(r"^\s+fn-\d+ "));
 
-/// WHAT EACH CHECK READS (feature 250 D14, research R5): `FOR=<agent>` keeps only that agent's parts.
+// WHAT EACH CHECK READS (feature 250 D14, research R5): `FOR=<agent>` keeps only that agent's parts.
 #[must_use]
 pub fn parts(for_: &str) -> &'static [&'static str] {
     match for_ {
@@ -77,7 +77,7 @@ const FORS: [&str; 7] = [
     "translation-check",
 ];
 
-/// The registry keys a question's notes cite, in first-cited order.
+// The registry keys a question's notes cite, in first-cited order.
 fn cited_keys(notes_html: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for k in findall(&CITED, notes_html, 1) {
@@ -88,7 +88,7 @@ fn cited_keys(notes_html: &str) -> Vec<String> {
     out
 }
 
-/// The pointer a registry entry names: a closing parenthesis ends it unless the URL opened one; an entity is unescaped (feature 269).
+// The pointer a registry entry names: a closing parenthesis ends it unless the URL opened one; an entity is unescaped (feature 269).
 pub fn url_of(entry_html: &str) -> String {
     let Some(found) = URL.find(entry_html).ok().flatten() else {
         return String::new();
@@ -97,7 +97,7 @@ pub fn url_of(entry_html: &str) -> String {
     l7r_shared::cited_url::trimmed(&unescape(found.as_str())).to_owned()
 }
 
-/// The one registry file of a key: its four-digit prefix and the key, nothing between.
+// The one registry file of a key: its four-digit prefix and the key, nothing between.
 #[must_use]
 pub fn registry_entry(root: &Path, key: &str) -> Option<PathBuf> {
     let exact = pyre(&format!(r"^\d+-{}\.html\z", fancy_regex::escape(key)));
@@ -123,19 +123,19 @@ fn modal_named<'a>(found: &'a [modals::Modal], name: &str) -> Option<&'a modals:
     })
 }
 
-/// (origin, docstring) of one modal class - what `entry-drift` compares with its section.
+// (origin, docstring) of one modal class - what `entry-drift` compares with its section.
 fn kind_docstring(root: &Path, name: &str) -> Result<Option<(String, String)>, Fail> {
     let found = modals::modals_now(root, false)?;
     Ok(modal_named(&found, name).map(|m| (m.origin.clone(), m.doc.clone())))
 }
 
-/// The page key of one modal class, or "".
+// The page key of one modal class, or "".
 fn kind_key(root: &Path, name: &str) -> Result<String, Fail> {
     let found = modals::modals_now(root, false)?;
     Ok(modal_named(&found, name).map_or_else(String::new, |m| m.key.clone()))
 }
 
-/// (start, end, whole, own) of each block; a list item holding a nested list is one block judged by its OWN words (feature 352).
+// (start, end, whole, own) of each block; a list item holding a nested list is one block judged by its OWN words (feature 352).
 fn blocks(html: &str) -> Vec<(usize, usize, String, String)> {
     let mut out = Vec::new();
     for c in BLOCK.captures_iter(html).map_while(Result::ok) {
@@ -173,7 +173,7 @@ fn blocks(html: &str) -> Vec<(usize, usize, String, String)> {
     out
 }
 
-/// Only the named notes of a question's notes file, in their order.
+// Only the named notes of a question's notes file, in their order.
 pub(crate) fn notes_subset(notes_html: &str, keys: &HashSet<String>) -> String {
     NOTE_LI
         .captures_iter(notes_html)
@@ -183,7 +183,7 @@ pub(crate) fn notes_subset(notes_html: &str, keys: &HashSet<String>) -> String {
         .collect()
 }
 
-/// The question's heading and only the blocks carrying a mark for one of the keys; with `bare`, every unmarked block too (feature 314).
+// The question's heading and only the blocks carrying a mark for one of the keys; with `bare`, every unmarked block too (feature 314).
 pub(crate) fn excerpt(fragment_html: &str, keys: &HashSet<String>, bare: bool) -> String {
     let heading = HEADING.find(fragment_html).ok().flatten();
     let marks: Vec<String> = keys.iter().map(|k| format!("data-note=\"{k}\"")).collect();
@@ -214,7 +214,7 @@ pub(crate) fn excerpt(fragment_html: &str, keys: &HashSet<String>, bare: bool) -
     )
 }
 
-/// Every copy written into the MANIFEST under its origin, so a check reads ONE file in ONE turn (feature 250, recommendation 1).
+// Every copy written into the MANIFEST under its origin, so a check reads ONE file in ONE turn (feature 250, recommendation 1).
 fn inline(out: &Path, rows: &[(String, String, String)]) -> Result<String, Fail> {
     let mut parts = Vec::new();
     for (name, origin, _) in rows {
@@ -236,11 +236,11 @@ fn inline(out: &Path, rows: &[(String, String, String)]) -> Result<String, Fail>
     Ok(parts.join("\n"))
 }
 
-/// An empty bundle directory; an existing one is cleared only if it is a bundle (its refusal the `SystemExit` the Python raised).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// An empty bundle directory; an existing one is cleared only if it is a bundle (its refusal the `SystemExit` the Python raised).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn fresh(out: &Path) -> Result<(), Fail> {
     if out.exists() && std::fs::read_dir(out).map_err(fail)?.next().is_some() {
         if !out.join(MANIFEST).is_file() {
@@ -254,12 +254,12 @@ pub fn fresh(out: &Path) -> Result<(), Fail> {
     std::fs::create_dir_all(out).map_err(fail)
 }
 
-/// The MANIFEST's head and every copy inlined; refused, the bundle removed, where the tree lacks `develop`'s tip for a file it
-/// copies (`behind.rs`, 477 T550).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why; the refusal of a tree behind `develop`.
+// The MANIFEST's head and every copy inlined; refused, the bundle removed, where the tree lacks `develop`'s tip for a file it
+// copies (`behind.rs`, 477 T550).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why; the refusal of a tree behind `develop`.
 pub fn manifest(
     root: &Path,
     out: &Path,
@@ -289,7 +289,7 @@ pub fn manifest(
     Ok(lines.join("\n"))
 }
 
-/// The MANIFEST's account of THE CHANGE (feature 375, FR-006): each page's blocks and notes whose words differ from the merge base.
+// The MANIFEST's account of THE CHANGE (feature 375, FR-006): each page's blocks and notes whose words differ from the merge base.
 fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
     let base = merge_base(root);
     // every page as it stood at the base read by one `git cat-file --batch`, where a `git show` each took a process a page - three a
@@ -346,22 +346,22 @@ fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
     Ok(format!("\n## The change (feature 375, FR-006)\n\nThe blocks and notes this delta wrote or rewrote. A finding on anything NOT listed here is not fixed in this change; it is filed as a row only where it names a wrong outcome its reader meets, or a tool's user - under a closing `OUTSIDE THE CHANGE` heading, one line each, `- <origin file> | <the block, a few words> | <the finding> | effect: <map|sheet|page|tool> - <that outcome>` - and otherwise listed under `NOTED, NOT FILED` and dropped (451 T219).\n\n{body}\n"))
 }
 
-/// A MANIFEST with the earlier rounds of the checks it owes (feature 393), its scope said under its title where a later round kept no
-/// snapshot (451 T249).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// A MANIFEST with the earlier rounds of the checks it owes (feature 393), its scope said under its title where a later round kept no
+// snapshot (451 T249).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn with_earlier(root: &Path, out: &Path, text: &str) -> Result<String, Fail> {
     earlier::headed_in(&l7r_shared::env::Rooted::process(root), out, text)
 }
 
-/// A helper's output and exit, each run in this process (feature 383 D6): `translation-owed`, and since feature 449 T145 the four
-/// `record::helpers`, which `scripts/bundle_door.py`'s `run` verb ran before.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// A helper's output and exit, each run in this process (feature 383 D6): `translation-owed`, and since feature 449 T145 the four
+// `record::helpers`, which `scripts/bundle_door.py`'s `run` verb ran before.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn run_script(name: &str, args: &[String], root: &Path) -> Result<(i32, String), Fail> {
     if name == "translation_owed" {
         let got = crate::record::translation::cli(args);
@@ -377,12 +377,12 @@ pub fn run_script(name: &str, args: &[String], root: &Path) -> Result<(i32, Stri
 
 #[cfg(test)]
 thread_local! {
-    /// The bundle tests' stand-in for the four helpers - the runner stub they were written against, which tests the assembly of a
-    /// bundle apart from what each helper says; a test turns it off to run the helpers themselves (feature 449 T145).
+    // The bundle tests' stand-in for the four helpers - the runner stub they were written against, which tests the assembly of a
+    // bundle apart from what each helper says; a test turns it off to run the helpers themselves (feature 449 T145).
     pub(crate) static STUBBED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
-/// What one question bundle carries.
+// What one question bundle carries.
 pub struct Entry<'a> {
     pub q: &'a str,
     pub out: PathBuf,
@@ -398,11 +398,11 @@ pub struct Entry<'a> {
 
 pub type Rows = Vec<(String, String, String)>;
 
-/// A helper's text written to `file`, its row added; Some(exit) where it failed, its output on stderr.
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// A helper's text written to `file`, its row added; Some(exit) where it failed, its output on stderr.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn helper_part(
     run: &mut Run,
     root: &Path,
@@ -477,11 +477,11 @@ fn copies(
     Ok(())
 }
 
-/// One question's bundle (`entry_bundle`).
-///
-/// # Errors
-///
-/// Where what it reads, writes or runs fails: the error says which and why.
+// One question's bundle (`entry_bundle`).
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
 pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fail> {
     let q = e.q;
     let fragments = fragments_for(q, root);
@@ -541,7 +541,7 @@ pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fa
     Ok(0)
 }
 
-/// `make notes`: the named notes of one question and the blocks carrying them, and nothing else (feature 250, recommendation 4).
+// `make notes`: the named notes of one question and the blocks carrying them, and nothing else (feature 250, recommendation 4).
 fn print_notes(run: &mut Run, root: &Path, q: &str, keys: &HashSet<String>) -> Result<i32, Fail> {
     let found = fragments_for(q, root);
     if found.is_empty() || keys.is_empty() {
@@ -567,18 +567,18 @@ fn print_notes(run: &mut Run, root: &Path, q: &str, keys: &HashSet<String>) -> R
     Ok(0)
 }
 
-/// The quote-verbatim report cut to the notes being re-checked (whitespace-collapsed both sides, feature 250 2d).
+// The quote-verbatim report cut to the notes being re-checked (whitespace-collapsed both sides, feature 250 2d).
 #[must_use]
 pub fn flat(text: &str) -> String {
     collapse(text)
 }
 
-/// The tag-stripped text (`re.sub(r"<[^>]+>", "", text)`).
+// The tag-stripped text (`re.sub(r"<[^>]+>", "", text)`).
 pub fn untagged(text: &str) -> String {
     TAG.replace_all(text, "").into_owned()
 }
 
-/// The report's lines with its per-footnote lines dropped.
+// The report's lines with its per-footnote lines dropped.
 pub fn report_lines(full_text: &str) -> Vec<String> {
     crate::record::py_lines(full_text)
         .into_iter()
@@ -587,7 +587,7 @@ pub fn report_lines(full_text: &str) -> Vec<String> {
         .collect()
 }
 
-/// A split bundle's closing word: each batch's MANIFEST, and NO top-level one (feature 374, round arbiter hour 4).
+// A split bundle's closing word: each batch's MANIFEST, and NO top-level one (feature 374, round arbiter hour 4).
 fn batched_manifests(out: &Path, nums: &[usize]) -> String {
     let _ = std::fs::remove_file(out.join(MANIFEST));
     let mut lines = vec![format!("check-bundle: {} batches - dispatch each MANIFEST below, one agent each (there is no top-level one):", nums.len())];
@@ -600,7 +600,7 @@ fn batched_manifests(out: &Path, nums: &[usize]) -> String {
     lines.join("\n")
 }
 
-/// The question's note keys in runs of at most `NOTES_BUDGET` bytes each, in note order.
+// The question's note keys in runs of at most `NOTES_BUDGET` bytes each, in note order.
 fn note_batches(root: &Path, q: &str) -> Result<Vec<Vec<String>>, Fail> {
     let (mut batches, mut size): (Vec<Vec<String>>, usize) = (vec![Vec::new()], 0);
     for rel in fragments_for(q, root) {
@@ -652,7 +652,7 @@ fn out_or(given: &str, default: String) -> PathBuf {
     }
 }
 
-/// `record check-bundle ...`.
+// `record check-bundle ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let p = match parse_with(args, &specs(), 1) {
@@ -674,7 +674,7 @@ pub fn cli(args: &[String]) -> Reply {
     run.reply(done)
 }
 
-/// A source's, several sources' or the intro-check bundle; None for a question's.
+// A source's, several sources' or the intro-check bundle; None for a question's.
 fn source_main(run: &mut Run, root: &Path, p: &Parsed) -> Result<Option<i32>, Fail> {
     let (q, for_, not_owed_ok, new) = (
         p.positional.first().map_or("", String::as_str),
@@ -738,10 +738,10 @@ fn source_main(run: &mut Run, root: &Path, p: &Parsed) -> Result<Option<i32>, Fa
     Ok(None)
 }
 
-/// One batch of a split quote-check bundle: its number, its notes, the units it can answer.
+// One batch of a split quote-check bundle: its number, its notes, the units it can answer.
 type Batch = (usize, HashSet<String>, Vec<Unit>);
 
-/// A large question's quote-check bundles, each batch only where it owes something (feature 385 T02, plan D12).
+// A large question's quote-check bundles, each batch only where it owes something (feature 385 T02, plan D12).
 fn batched<'a>(
     run: &mut Run,
     root: &Path,
@@ -786,7 +786,7 @@ fn batched<'a>(
     Ok(codes.into_iter().max().unwrap_or(0))
 }
 
-/// ONE modal's entry-drift units (feature 319, G4), and the refusal where none is owed and no reason is given.
+// ONE modal's entry-drift units (feature 319, G4), and the refusal where none is owed and no reason is given.
 fn kind_rows(
     root: &Path,
     kind: &str,
@@ -889,7 +889,7 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
     entry_bundle(run, root, &entry(out, wanted, owed, bare))
 }
 
-/// A quotation report as JSON: `json.dumps(data, ensure_ascii=False, indent=1) + "\n"`.
+// A quotation report as JSON: `json.dumps(data, ensure_ascii=False, indent=1) + "\n"`.
 #[must_use]
 pub fn dumps(data: &Value) -> String {
     pyjson::dumps(data, Some(1), false) + "\n"

@@ -1,4 +1,4 @@
-//! The per-task tables over the scratch feature, by start and by tick, and the command line.
+// The per-task tables over the scratch feature, by start and by tick, and the command line.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -277,9 +277,9 @@ fn the_command_line_books_by_start_or_by_tick() {
     );
 }
 
-/// T207: a row naming no event - `{"t", "sid": "", "ev": ""}`, which a test's empty payload (and on 11-08 the self-check) wrote into the
-/// clone's real log until T207 - is no session. Read as one, its rows' gaps on 2026-11-19 (03:53-06:16 and 06:41-10:36) were the 143 and
-/// 236 "idle" minutes booked to T187 and T201 while the one real session worked without a break; this is that day's shape.
+// T207: a row naming no event - `{"t", "sid": "", "ev": ""}`, which a test's empty payload (and on 11-08 the self-check) wrote into the
+// clone's real log until T207 - is no session. Read as one, its rows' gaps on 2026-11-19 (03:53-06:16 and 06:41-10:36) were the 143 and
+// 236 "idle" minutes booked to T187 and T201 while the one real session worked without a break; this is that day's shape.
 #[test]
 fn a_row_naming_no_event_is_no_session() {
     let d = crate::checks::scratch("measure-where-blank");
@@ -316,8 +316,8 @@ fn a_row_naming_no_event_is_no_session() {
     assert!(events.iter().all(|e| s(e, "sid") == "s"));
 }
 
-/// T207: SINCE cut the task starts before it, so the stretch from SINCE to the first start after it went to `-` (88 minutes on
-/// 2026-11-19, while T194, started 11-18 22:40, was the task at hand); the mark at an instant is the same with SINCE as without.
+// T207: SINCE cut the task starts before it, so the stretch from SINCE to the first start after it went to `-` (88 minutes on
+// 2026-11-19, while T194, started 11-18 22:40, was the task at hand); the mark at an instant is the same with SINCE as without.
 #[test]
 fn since_keeps_the_task_active_when_it_opens() {
     let d = tree("measure-where-since-mark");
@@ -354,9 +354,9 @@ fn since_keeps_the_task_active_when_it_opens() {
     }
 }
 
-/// T207: a date-only SINCE cuts the task starts by the text comparison that cuts the events. Read as a time instead it is the machine's
-/// local midnight - 05:00 UTC in this `America/New_York` container - and the 2026-11-19 report lost T194's and three more tasks' starts
-/// and booked 37 minutes to `-`; this case goes red that way only on a machine west of UTC.
+// T207: a date-only SINCE cuts the task starts by the text comparison that cuts the events. Read as a time instead it is the machine's
+// local midnight - 05:00 UTC in this `America/New_York` container - and the 2026-11-19 report lost T194's and three more tasks' starts
+// and booked 37 minutes to `-`; this case goes red that way only on a machine west of UTC.
 #[test]
 fn a_date_only_since_cuts_the_starts_as_it_cuts_the_events() {
     let d = tree("measure-where-since-date");
@@ -387,10 +387,10 @@ fn a_date_only_since_cuts_the_starts_as_it_cuts_the_events() {
     assert_eq!(rows[2..5], ["| T04", "| T05", "| all"], "{got}");
 }
 
-/// T207's pin, not a red test: 2026-11-17's 5.5 hours were the GM away, not a stall. The turn ended at 18:48:10 with its final report
-/// (no background agent pending: the transcript's `turn_duration` has no `pendingBackgroundAgentCount`); the `SubagentStop` at 18:51:12 is
-/// untyped with no `SubagentStart` - the harness's own away-summary agent (23 ms from the transcript's `away_summary`) - and the next
-/// prompt is the GM's at 00:24:14.
+// T207's pin, not a red test: 2026-11-17's 5.5 hours were the GM away, not a stall. The turn ended at 18:48:10 with its final report
+// (no background agent pending: the transcript's `turn_duration` has no `pendingBackgroundAgentCount`); the `SubagentStop` at 18:51:12 is
+// untyped with no `SubagentStart` - the harness's own away-summary agent (23 ms from the transcript's `away_summary`) - and the next
+// prompt is the GM's at 00:24:14.
 #[test]
 fn the_seventeenth_was_the_gm_away() {
     let e = evs(&[
@@ -410,11 +410,11 @@ fn the_seventeenth_was_the_gm_away() {
     assert!(t.spent.is_empty());
 }
 
-/// Feature 451 T04 (FR-002, plan D3, D4): the two line kinds the readers did not read - a background run's `BgEnd` and a make run's
-/// `Phase` - move `make where-time`'s runs table alone, which it reads since T08, and `make feature-report` reads them through it since T11
-/// (one reader: the report's lines move as where-time's do, and no other report line moves). Read as events, a `Phase` line
-/// inside a Bash call splits the call's gap and books its rest to whatever the gap after a `Phase` is, a `BgEnd` splits a wait between
-/// turns, and a `Phase` line with no session forms a session of its own (the T207 failure).
+// Feature 451 T04 (FR-002, plan D3, D4): the two line kinds the readers did not read - a background run's `BgEnd` and a make run's
+// `Phase` - move `make where-time`'s runs table alone, which it reads since T08, and `make feature-report` reads them through it since T11
+// (one reader: the report's lines move as where-time's do, and no other report line moves). Read as events, a `Phase` line
+// inside a Bash call splits the call's gap and books its rest to whatever the gap after a `Phase` is, a `BgEnd` splits a wait between
+// turns, and a `Phase` line with no session forms a session of its own (the T207 failure).
 #[test]
 fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
     let d = tree("measure-where-aside");
@@ -487,13 +487,13 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
     );
 }
 
-/// Feature 451 T08 (FR-005, plan D2, D4, D7; the spec's User Story 1 scenarios 1 and 3): one window's log through the command line. The
-/// main session's `make static` (its frozen `cat` "other tool", a past log's) is re-booked tests by its `make`, its 240 s of compile
-/// phases split out of its 360 s; a builder's call inside it no longer cuts it, and the builder's calls after the `Stop` keep the wait
-/// on work open to the last of them. THE RUNS TABLE books every Bash call of the session and
-/// its builder by its line's task: a background `rust-test` ends at its enqueue row (08:09:00), not its `BgEnd` (08:15:00); a background
-/// `land` with no enqueue row at its `BgEnd`; a builder's `hamlet` at the `TaskStop` that stopped it; one with none open to `UNTIL=`; a goal-less make is the Makefile's default goal (`done`,
-/// gate); a past log's `quick test` is tests; a call running at `UNTIL=` is clipped there; a refused call and a phase of no run counted.
+// Feature 451 T08 (FR-005, plan D2, D4, D7; the spec's User Story 1 scenarios 1 and 3): one window's log through the command line. The
+// main session's `make static` (its frozen `cat` "other tool", a past log's) is re-booked tests by its `make`, its 240 s of compile
+// phases split out of its 360 s; a builder's call inside it no longer cuts it, and the builder's calls after the `Stop` keep the wait
+// on work open to the last of them. THE RUNS TABLE books every Bash call of the session and
+// its builder by its line's task: a background `rust-test` ends at its enqueue row (08:09:00), not its `BgEnd` (08:15:00); a background
+// `land` with no enqueue row at its `BgEnd`; a builder's `hamlet` at the `TaskStop` that stopped it; one with none open to `UNTIL=`; a goal-less make is the Makefile's default goal (`done`,
+// gate); a past log's `quick test` is tests; a call running at `UNTIL=` is clipped there; a refused call and a phase of no run counted.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -629,8 +629,8 @@ fn the_columns_book_make_runs_compile_and_until() {
     }
 }
 
-/// T08's final check, on the critical path: a foreground landing launched behind `make claims-owed` is booked land by its `makes`, and the
-/// gap it holds splits into compile, the landing's gate (less that compile) and land, summing to the gap.
+// T08's final check, on the critical path: a foreground landing launched behind `make claims-owed` is booked land by its `makes`, and the
+// gap it holds splits into compile, the landing's gate (less that compile) and land, summing to the gap.
 #[test]
 fn a_landing_call_books_land_and_splits_its_gate() {
     let tool = json!({"tool": "Bash", "id": "toolu_l", "cat": "review", "makes": ["claims-owed", "land"], "make": "claims-owed"});
@@ -674,8 +674,8 @@ fn a_landing_call_books_land_and_splits_its_gate() {
     assert_eq!(got, [300.0, 240.0, 60.0, 0.0]);
 }
 
-/// T08's model check: a background builder's `SubagentStop` while the main session's own `make static` runs left the rest of the call
-/// booked model (1.7 min of the window's, 13:38:59Z, measured 2026-11-21); the session was still in its call.
+// T08's model check: a background builder's `SubagentStop` while the main session's own `make static` runs left the rest of the call
+// booked model (1.7 min of the window's, 13:38:59Z, measured 2026-11-21); the session was still in its call.
 #[test]
 fn a_builders_stop_inside_a_call_keeps_the_call() {
     let e = evs(&[
@@ -711,7 +711,7 @@ fn a_builders_stop_inside_a_call_keeps_the_call() {
     assert_eq!(got, [600.0, 1.0]);
 }
 
-/// 451 T359: a start undone by `make task-unstart` is no start of the feature - no window opens on it.
+// 451 T359: a start undone by `make task-unstart` is no start of the feature - no window opens on it.
 #[test]
 fn a_start_undone_opens_no_window() {
     let d = tree("measure-where-unstart");
@@ -732,9 +732,9 @@ fn a_start_undone_opens_no_window() {
     );
 }
 
-/// Feature 451 T391: `make where-time` (and `make feature-report` through it) reads a pool tree's `Phase` line by the task the pool's
-/// log says held the tree. Two builders are each inside a `make builder-checks`; the build line of T05's tree carries T07, a stale
-/// start's task, and tied to the run begun last, T06's, until it was re-tasked.
+// Feature 451 T391: `make where-time` (and `make feature-report` through it) reads a pool tree's `Phase` line by the task the pool's
+// log says held the tree. Two builders are each inside a `make builder-checks`; the build line of T05's tree carries T07, a stale
+// start's task, and tied to the run begun last, T06's, until it was re-tasked.
 #[test]
 fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     let d = crate::checks::scratch("measure-where-pool");
@@ -779,9 +779,9 @@ fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     }
 }
 
-/// 471 T21: a background run that died with no notice ends at its session's first `Stop` or `SubagentStop` after its launch whose
-/// `inflight` list leaves it out (471 T07's bound on the listing, given to the booking), never at the window's end; one every such line
-/// names, or one no such line follows, stays open to the window's end; a line before the launch's `PostToolUse` bounds nothing.
+// 471 T21: a background run that died with no notice ends at its session's first `Stop` or `SubagentStop` after its launch whose
+// `inflight` list leaves it out (471 T07's bound on the listing, given to the booking), never at the window's end; one every such line
+// names, or one no such line follows, stays open to the window's end; a line before the launch's `PostToolUse` bounds nothing.
 #[test]
 fn a_dead_background_run_ends_at_the_first_stop_that_leaves_it_out() {
     let bash = |t: &str, ev: &str, id: &str, bg: &str| json!({"t": at(t), "sid": "s", "ev": ev, "tool": "Bash", "id": id, "bg": bg, "make": "map"});

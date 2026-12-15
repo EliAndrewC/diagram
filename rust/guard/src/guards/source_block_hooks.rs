@@ -1,7 +1,7 @@
-//! PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
-//! `source-block-hooks` (constitution V, NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
-//! between the SOURCE markers is the GM's original prose. An Edit whose anchor lies inside such a block, or a Write that does not keep every block the file
-//! already had, is refused, judged against the file on disk. `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
+// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
+// `source-block-hooks` (constitution V, NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
+// between the SOURCE markers is the GM's original prose. An Edit whose anchor lies inside such a block, or a Write that does not keep every block the file
+// already had, is refused, judged against the file on disk. `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,7 +14,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "source-block-hooks",
     events: &["PreToolUse"],
@@ -34,7 +34,7 @@ static CLOSING: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// The first match of `re` in `disk` at or after `from`, as its start and end.
+// The first match of `re` in `disk` at or after `from`, as its start and end.
 fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
     re.find_from_pos(disk, from)
         .ok()
@@ -42,10 +42,10 @@ fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
         .map(|m| (m.start(), m.end()))
 }
 
-/// The file's SOURCE blocks, in order. A block is an opening to its next closing; an opening met by another opening before
-/// any closing (left open, 479 T16, plan D27) is its opening line and the run of quoted (`>`) lines after it, blank lines
-/// between them included - read to the next closing, it took in the session's own text and the next block. An opening with
-/// no closing and no opening after it is read the same way (479 T19): as no block, the GM's words in it could be edited.
+// The file's SOURCE blocks, in order. A block is an opening to its next closing; an opening met by another opening before
+// any closing (left open, 479 T16, plan D27) is its opening line and the run of quoted (`>`) lines after it, blank lines
+// between them included - read to the next closing, it took in the session's own text and the next block. An opening with
+// no closing and no opening after it is read the same way (479 T19): as no block, the GM's words in it could be edited.
 pub(crate) fn blocks(disk: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -69,7 +69,7 @@ pub(crate) fn blocks(disk: &str) -> Vec<&str> {
     out
 }
 
-/// Where an unclosed block opening at `start` ends: the end of its last quoted line, or of its opening line if none follows.
+// Where an unclosed block opening at `start` ends: the end of its last quoted line, or of its opening line if none follows.
 fn quoted(disk: &str, start: usize) -> usize {
     let line_end = |from: usize| disk[from..].find('\n').map_or(disk.len(), |i| from + i);
     let mut end = line_end(start);
@@ -87,7 +87,7 @@ fn quoted(disk: &str, start: usize) -> usize {
     end
 }
 
-/// What the call would do to a block, or None.
+// What the call would do to a block, or None.
 pub(crate) fn report(path: &str, old: &str, new: &str) -> Option<String> {
     let disk = std::fs::read_to_string(path).ok()?;
     let name = Path::new(path)

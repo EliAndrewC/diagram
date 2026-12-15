@@ -1,15 +1,15 @@
-//! `make tier-carry C= REASON=` (477 T500): THE CORRECTNESS TIER CARRIED PAST A COMMIT on the round arbiter's ruling, as `make
-//! lane-end` ends a batch on one. It writes ONE line of the tier's (`snapshot::CARRIED`: `change` whole, `reason`, `ruling`); the
-//! tier's next step reads it (`snapshot/carry.rs`), and a snapshot a wait would cut at or before that commit is run whole, to
-//! `staging`'s tip.
-//!
-//! WHY: on 2026-12-13 the ruling ask:tier-dcd61d460b-stuck said to carry the tier on dcd61d460b's head, and no make target did; the
-//! tier kept snapshotting `staging` cut at dcd61d460b (check-2527 to check-2536), a restart walked the cut one revert on
-//! (ask:tier-dcd61d460b-no-carry), and the third ask (ask:tier-cut-1e9f056751) was ruled a process fault.
-//!
-//! REFUSED, nothing written: no commit or reason of two words (exit 2), a reason naming no `ask:<trigger>` (exit 2), a trigger no
-//! ruling holds or one whose row does not name the commit (its short sha; exit 1), a commit that names none, one not on `staging`
-//! over `develop` (exit 1), or one already carried past (exit 1).
+// `make tier-carry C= REASON=` (477 T500): THE CORRECTNESS TIER CARRIED PAST A COMMIT on the round arbiter's ruling, as `make
+// lane-end` ends a batch on one. It writes ONE line of the tier's (`snapshot::CARRIED`: `change` whole, `reason`, `ruling`); the
+// tier's next step reads it (`snapshot/carry.rs`), and a snapshot a wait would cut at or before that commit is run whole, to
+// `staging`'s tip.
+//
+// WHY: on 2026-12-13 the ruling ask:tier-dcd61d460b-stuck said to carry the tier on dcd61d460b's head, and no make target did; the
+// tier kept snapshotting `staging` cut at dcd61d460b (check-2527 to check-2536), a restart walked the cut one revert on
+// (ask:tier-dcd61d460b-no-carry), and the third ask (ask:tier-cut-1e9f056751) was ruled a process fault.
+//
+// REFUSED, nothing written: no commit or reason of two words (exit 2), a reason naming no `ask:<trigger>` (exit 2), a trigger no
+// ruling holds or one whose row does not name the commit (its short sha; exit 1), a commit that names none, one not on `staging`
+// over `develop` (exit 1), or one already carried past (exit 1).
 
 use std::path::Path;
 
@@ -22,8 +22,8 @@ use crate::snapshot::{lines, CARRIED};
 
 const USAGE: &str = "lane: make tier-carry C=<commit> REASON=\"<why, two words or more, naming the round arbiter's ruling it carries out: ask:<trigger>>\"\n";
 
-/// `make tier-carry`: the correctness tier of the lane under `common` carried past `change` on `reason`, run from `cwd` (the module's
-/// doc).
+// `make tier-carry`: the correctness tier of the lane under `common` carried past `change` on `reason`, run from `cwd` (the module's
+// doc).
 #[must_use]
 pub fn carry(common: &Path, cwd: &Path, change: Option<&str>, reason: Option<&str>) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();

@@ -1,15 +1,15 @@
-//! The carry's conflict rules over a stopped pick's paths: [`resolve_all`] (all of them resolved, or none), [`resolve_parts`] (what the
-//! archive rule resolved before a stop, for the keep's next pass) and [`clean_boxes`] (a cleanly merged tasks.md's bare boxes). Out of
-//! `carry.rs` for its length (468 T65: lane-85's r131 and staging's own growth took it past the 1,000-line bar).
+// The carry's conflict rules over a stopped pick's paths: [`resolve_all`] (all of them resolved, or none), [`resolve_parts`] (what the
+// archive rule resolved before a stop, for the keep's next pass) and [`clean_boxes`] (a cleanly merged tasks.md's bare boxes). Out of
+// `carry.rs` for its length (468 T65: lane-85's r131 and staging's own growth took it past the 1,000-line bar).
 
 use std::path::Path;
 
 use super::super::unfinished::{git, git_dir, lines};
 use super::{boxes, merged_plan, refs_ident, resolved, spec_file, Form, PAGE, RECORD};
 
-/// The stopped pick's conflicts resolved where each has a rule that resolves it - all of them, or none: each path resolved with its
-/// rule's name, or each path with why it stops. `sha` is the commit picked: the side a cleanly merged tasks.md's boxes are restored
-/// from, named by its sha because a no-commit pick writes no `CHERRY_PICK_HEAD` (461 T05).
+// The stopped pick's conflicts resolved where each has a rule that resolves it - all of them, or none: each path resolved with its
+// rule's name, or each path with why it stops. `sha` is the commit picked: the side a cleanly merged tasks.md's boxes are restored
+// from, named by its sha because a no-commit pick writes no `CHERRY_PICK_HEAD` (461 T05).
 pub(in crate::land) fn resolve_all(
     root: &Path,
     unmerged: &[String],
@@ -19,7 +19,7 @@ pub(in crate::land) fn resolve_all(
     resolve_among(root, unmerged, unmerged, sha, form)
 }
 
-/// [`resolve_all`] over `these` of the pick's `unmerged` paths: a tasks.md among `unmerged` is never taken as cleanly merged.
+// [`resolve_all`] over `these` of the pick's `unmerged` paths: a tasks.md among `unmerged` is never taken as cleanly merged.
 fn resolve_among(
     root: &Path,
     these: &[String],
@@ -30,12 +30,12 @@ fn resolve_among(
     Ok(resolve_parts(root, these, every, sha, form)?.1)
 }
 
-/// Each path resolved with its rule, or each path with why it stops ([`resolve_among`]'s answer).
+// Each path resolved with its rule, or each path with why it stops ([`resolve_among`]'s answer).
 type Resolution = Result<Vec<String>, Vec<String>>;
 
-/// [`resolve_among`], and on a stop what its archive rule had resolved, written and staged before it (lane-85's tier review, f134):
-/// a pass that stops on another path has still resolved those, which the keep's next pass (`apply::resolve_kept`) reports and never
-/// asks again. On no stop the first is empty, the resolved list holding them.
+// [`resolve_among`], and on a stop what its archive rule had resolved, written and staged before it (lane-85's tier review, f134):
+// a pass that stops on another path has still resolved those, which the keep's next pass (`apply::resolve_kept`) reports and never
+// asks again. On no stop the first is empty, the resolved list holding them.
 pub(super) fn resolve_parts(
     root: &Path,
     these: &[String],
@@ -122,11 +122,11 @@ pub(super) fn resolve_parts(
     Ok((Vec::new(), Ok(done)))
 }
 
-/// THE PLAN READ ONCE (477 T465): each feature whose plan.md or plan part a rule resolved, its sections both sides rolled over from
-/// one base into parts of different names - both parts listed once its opening was merged as sets (477 T427) - kept once, the first
-/// in its reading order (`l7r_shared`'s `archive::plan_parts::once`), staged; each file so changed. WHY: the filing's merge
-/// f1580214d7 (2026-12-13) listed the clone's `plan/50-t450-to-t453.md` beside staging's `plan/50-t450-to-t451.md` and
-/// `plan/51-t453-to-t442.md`, and 477 T453's stub was read twice.
+// THE PLAN READ ONCE (477 T465): each feature whose plan.md or plan part a rule resolved, its sections both sides rolled over from
+// one base into parts of different names - both parts listed once its opening was merged as sets (477 T427) - kept once, the first
+// in its reading order (`l7r_shared`'s `archive::plan_parts::once`), staged; each file so changed. WHY: the filing's merge
+// f1580214d7 (2026-12-13) listed the clone's `plan/50-t450-to-t453.md` beside staging's `plan/50-t450-to-t451.md` and
+// `plan/51-t453-to-t442.md`, and 477 T453's stub was read twice.
 fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     let mut dirs: Vec<String> = merged
         .iter()
@@ -146,11 +146,11 @@ fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     Ok(done)
 }
 
-/// Each `specs/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given
-/// the lines HEAD or `sha` holds under them ([`super::boxes`]) and staged; each file so changed. Asked beside a conflict ([`resolve_all`])
-/// and after a pick with none (468 T05: [`super::taken::picked`] and the no-commit form's clean apply) - WHY: a pick git merged wholly
-/// cleanly was committed before any rule ran, so a box the clone lost the line of stayed bare though the builder's tree held it.
-/// The commit's own paths (`diff-tree`), never the index's (`diff --cached`): no stat of every tracked file (462 T594's pin).
+// Each `specs/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given
+// the lines HEAD or `sha` holds under them ([`super::boxes`]) and staged; each file so changed. Asked beside a conflict ([`resolve_all`])
+// and after a pick with none (468 T05: [`super::taken::picked`] and the no-commit form's clean apply) - WHY: a pick git merged wholly
+// cleanly was committed before any rule ran, so a box the clone lost the line of stayed bare though the builder's tree held it.
+// The commit's own paths (`diff-tree`), never the index's (`diff --cached`): no stat of every tracked file (462 T594's pin).
 pub(in crate::land) fn clean_boxes(
     root: &Path,
     sha: &str,
@@ -178,7 +178,7 @@ pub(in crate::land) fn clean_boxes(
     Ok(done)
 }
 
-/// Whether `docs/process/<name>/` holds a new-layout ident's decision files (483 plan D2), which a `refs.json` is regenerated from.
+// Whether `docs/process/<name>/` holds a new-layout ident's decision files (483 plan D2), which a `refs.json` is regenerated from.
 fn new_layout(root: &Path, name: &str) -> bool {
     use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     let dir = root
@@ -188,12 +188,12 @@ fn new_layout(root: &Path, name: &str) -> bool {
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
 }
 
-/// A stop's review records written in the working tree as their rule merges them, each LEFT UNMERGED (468 T06, 462 T542): the pick
-/// fails the record's driver, and git keeps ours' text for a failed driver with no markers, so a record left with the rest held the
-/// base's verdicts alone and a hand that `git add`ed it dropped the commit's own without a sign (451 T531/T532's hand-in, 2026-11-27,
-/// merged by hand with `plan merge-record` on stages 1-3). Still unmerged, the resume (or the carry's `--continue` after a hand)
-/// merges it again from its stages beside the plan as then resolved. A record whose plan.md is itself a stop is left as git left it:
-/// its merge reads the merged plan, which there is none of yet.
+// A stop's review records written in the working tree as their rule merges them, each LEFT UNMERGED (468 T06, 462 T542): the pick
+// fails the record's driver, and git keeps ours' text for a failed driver with no markers, so a record left with the rest held the
+// base's verdicts alone and a hand that `git add`ed it dropped the commit's own without a sign (451 T531/T532's hand-in, 2026-11-27,
+// merged by hand with `plan merge-record` on stages 1-3). Still unmerged, the resume (or the carry's `--continue` after a hand)
+// merges it again from its stages beside the plan as then resolved. A record whose plan.md is itself a stop is left as git left it:
+// its merge reads the merged plan, which there is none of yet.
 fn shown(
     root: &Path,
     merged: &[&String],

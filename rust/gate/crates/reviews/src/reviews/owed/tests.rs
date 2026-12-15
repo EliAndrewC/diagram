@@ -1,5 +1,5 @@
-//! What a delta owes, on scratch repositories: detected occasions, declared ones, the dedupe, the refusal for undeclared code, the
-//! command line.
+// What a delta owes, on scratch repositories: detected occasions, declared ones, the dedupe, the refusal for undeclared code, the
+// command line.
 
 use std::path::Path;
 
@@ -168,9 +168,9 @@ fn an_element_new_to_a_standing_map_is_owed_and_a_moved_folder_is_not_new() {
     assert!(owed_slugs(&r).is_empty(), "{:?}", owed_slugs(&r));
 }
 
-/// RED FIRST (449 T233): a folder not at the base read as MOVED when any one of its files was a blob the base held, so a new hamlet whose
-/// spec or notes matched another's text owed no settlement-review, even at integrated (measured 2026-11-19 in a scratch fixture). A map
-/// is new to the pool unless git's rename detection over the delta says its spec moved with it from a folder the delta removed.
+// RED FIRST (449 T233): a folder not at the base read as MOVED when any one of its files was a blob the base held, so a new hamlet whose
+// spec or notes matched another's text owed no settlement-review, even at integrated (measured 2026-11-19 in a scratch fixture). A map
+// is new to the pool unless git's rename detection over the delta says its spec moved with it from a folder the delta removed.
 #[test]
 fn a_map_not_at_the_base_is_new_to_the_pool_whatever_its_files_hold() {
     let r = repo("newmatch");
@@ -192,7 +192,7 @@ fn a_map_not_at_the_base_is_new_to_the_pool_whatever_its_files_hold() {
     );
 }
 
-/// Each kind's spec, the file whose rename is its folder's (449 T233).
+// Each kind's spec, the file whose rename is its folder's (449 T233).
 #[test]
 fn each_kind_names_its_spec() {
     let all = [
@@ -215,8 +215,8 @@ fn each_kind_names_its_spec() {
     );
 }
 
-/// RED FIRST (449 T230): a live hamlet's legend was its tracked `<name>.json`, the deleted Python's ink census, never rewritten - so an
-/// element the Rust driver draws that the Python never did was new to no map, and owed no glyph-check.
+// RED FIRST (449 T230): a live hamlet's legend was its tracked `<name>.json`, the deleted Python's ink census, never rewritten - so an
+// element the Rust driver draws that the Python never did was new to no map, and owed no glyph-check.
 #[test]
 fn an_element_the_driver_draws_new_to_a_hamlet_is_owed() {
     let r = repo("driver");
@@ -230,7 +230,7 @@ fn an_element_the_driver_draws_new_to_a_hamlet_is_owed() {
     assert_eq!(units[0].occasion, "'weir' is new to m");
 }
 
-/// A hamlet whose drawing the cache does not serve as current, or whose record keeps no census, owes nothing from it and says why.
+// A hamlet whose drawing the cache does not serve as current, or whose record keeps no census, owes nothing from it and says why.
 #[test]
 fn a_hamlet_drawing_not_current_or_with_no_census_is_a_problem() {
     let r = repo("driver-stale");
@@ -257,9 +257,9 @@ fn a_hamlet_drawing_not_current_or_with_no_census_is_a_problem() {
     assert!(ruling("x", &[], &problems).contains(" | PROBLEMS: pool/hamlets/m: "));
 }
 
-/// RED FIRST (449 T231): a generated compound's legend is its drawn `.svg`, which was read as last drawn whatever its program said - so an
-/// edit to the program not redrawn owed none of the reviews its new elements owe, and every caller (`make verify`, the pair guard, the
-/// checkpoint) read the stale legend with no problem line. Its legend is read only where the cache serves the drawing as current now.
+// RED FIRST (449 T231): a generated compound's legend is its drawn `.svg`, which was read as last drawn whatever its program said - so an
+// edit to the program not redrawn owed none of the reviews its new elements owe, and every caller (`make verify`, the pair guard, the
+// checkpoint) read the stale legend with no problem line. Its legend is read only where the cache serves the drawing as current now.
 #[test]
 fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
     let r = repo("compound-stale");
@@ -293,9 +293,9 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
     );
 }
 
-/// The base's census of a hamlet: main's mirror copy of its `.driver.json`, else (none there keeps a census) its tracked `<name>.json`
-/// at the base, else the mirror's copy of that. THE DEVELOP BRANCH LAYOUT (476 T47): the tree is the coordinator's worktree under
-/// `<checkout>/.worktrees/`, main's mirror the resolver's main checkout (the session clone's `<mirror>/.clones/<name>` world removed).
+// The base's census of a hamlet: main's mirror copy of its `.driver.json`, else (none there keeps a census) its tracked `<name>.json`
+// at the base, else the mirror's copy of that. THE DEVELOP BRANCH LAYOUT (476 T47): the tree is the coordinator's worktree under
+// `<checkout>/.worktrees/`, main's mirror the resolver's main checkout (the session clone's `<mirror>/.clones/<name>` world removed).
 #[test]
 fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     let top = super::super::tests::dir("driver-mirror");
@@ -342,10 +342,10 @@ fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     assert_eq!(owed_slugs(&r), ["glyph-check--weir--m"]);
 }
 
-/// RED FIRST (463 T062): in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, under no `.clones/`, so main's
-/// mirror is the resolver's main checkout; the checkout itself reads no mirror of its own (its render is the delta, not the base).
-/// (476 T47: the session clone's `<mirror>/.clones/<name>` case folded in - its one own assertion, a base the mirror lacks too owes
-/// the whole sheet, moved here.)
+// RED FIRST (463 T062): in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, under no `.clones/`, so main's
+// mirror is the resolver's main checkout; the checkout itself reads no mirror of its own (its render is the delta, not the base).
+// (476 T47: the session clone's `<mirror>/.clones/<name>` case folded in - its one own assertion, a base the mirror lacks too owes
+// the whole sheet, moved here.)
 #[test]
 fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checkout() {
     let top = super::super::tests::dir("mirror-layout");
@@ -537,8 +537,8 @@ fn undeclared_drawing_code_is_refused() {
     assert!(refusal.starts_with("drawing or placement code moved (l7r/diagram/t0.py, l7r/diagram/t1.py, l7r/diagram/t2.py, l7r/diagram/t3.py, l7r/diagram/t4.py and 3 more)"));
 }
 
-/// Committed drawing code is refused until the feature declares its occasion (split from the test above, feature 449 T167: its three
-/// repositories took 131 ms against FR-008's tenth of a second).
+// Committed drawing code is refused until the feature declares its occasion (split from the test above, feature 449 T167: its three
+// repositories took 131 ms against FR-008's tenth of a second).
 #[test]
 fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
     let r2 = repo("code2");
@@ -556,8 +556,8 @@ fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
     assert_eq!(check_declared(&r2), None);
 }
 
-/// 461 T194: at a hand-in the work stands uncommitted on its base, so the delta's commit messages are none; the `Occasion:` line of
-/// the message its commit will carry (a batch's fix-up's `MSG`, which has no task section to declare in) answers drawing code moved.
+// 461 T194: at a hand-in the work stands uncommitted on its base, so the delta's commit messages are none; the `Occasion:` line of
+// the message its commit will carry (a batch's fix-up's `MSG`, which has no task section to declare in) answers drawing code moved.
 #[test]
 fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved() {
     let r = repo("pending");
@@ -576,7 +576,7 @@ fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved()
     assert_eq!(asked(msg), None);
 }
 
-/// Code the delta only moved is no change (split as above).
+// Code the delta only moved is no change (split as above).
 #[test]
 fn drawing_code_only_moved_is_no_change() {
     let r3 = repo("code3");
@@ -611,8 +611,8 @@ fn the_command_line_reads_as_argparse_did() {
     assert!(!out(&["--why", "--landing"]).stdout.contains("not yet due"));
 }
 
-/// `--check-declared` through the command line (split from the test above, feature 449 T167: its seventeen answers, each reading what
-/// is owed through eight git calls, took 144 ms against FR-008's tenth of a second).
+// `--check-declared` through the command line (split from the test above, feature 449 T167: its seventeen answers, each reading what
+// is owed through eight git calls, took 144 ms against FR-008's tenth of a second).
 #[test]
 fn the_command_line_refuses_undeclared_code_until_an_occasion_is_declared() {
     let r = repo("cli-declared");
@@ -637,9 +637,9 @@ fn the_command_line_refuses_undeclared_code_until_an_occasion_is_declared() {
     assert_eq!(out(&["--check-declared"]).code, 0);
 }
 
-/// RED FIRST (449 T231): `--undrawn` names each live map whose drawing the generation cache does not serve as current - a hamlet, whose
-/// elements are then unknown, and a generated compound, whose `.svg` would be read as last drawn - so the review gate can redraw it
-/// before it asks what is owed; a hand sheet (its `.svg` is its spec) and a legacy folder never.
+// RED FIRST (449 T231): `--undrawn` names each live map whose drawing the generation cache does not serve as current - a hamlet, whose
+// elements are then unknown, and a generated compound, whose `.svg` would be read as last drawn - so the review gate can redraw it
+// before it asks what is owed; a hand sheet (its `.svg` is its spec) and a legacy folder never.
 #[test]
 fn the_command_line_names_the_maps_whose_drawing_is_not_current() {
     let r = repo("cli-undrawn");
@@ -663,7 +663,7 @@ fn the_command_line_names_the_maps_whose_drawing_is_not_current() {
     assert_eq!(listed, [("hamlet", "pool/hamlets/m".to_owned())]);
 }
 
-/// The command line's refusals, its help, the landing mark and the glyph gate (split as above).
+// The command line's refusals, its help, the landing mark and the glyph gate (split as above).
 #[test]
 fn the_command_line_refuses_what_argparse_refused_and_sets_the_marks() {
     let r = repo("cli-marks");
@@ -730,7 +730,7 @@ fn a_map_in_a_repository_with_no_commits_is_new_to_the_pool() {
     assert_eq!(slugs(&units), ["settlement-review--m"]);
 }
 
-/// A live folder the pool walk could not classify (a manifest with no spec) is no map: its elements are in no legend (feature 449 T220).
+// A live folder the pool walk could not classify (a manifest with no spec) is no map: its elements are in no legend (feature 449 T220).
 #[test]
 fn an_unclassified_folder_draws_nothing() {
     let r = repo("unclassified");
@@ -746,12 +746,12 @@ fn an_unclassified_folder_draws_nothing() {
     assert_eq!(tree.legends.first_drawing("well"), "m");
 }
 
-/// The declarations' own refusals (449 T238): a Rust stage's change, a declaration naming nothing or no pool map, and the one line
-/// that answers a delta - split from this file at the file-scale bar.
+// The declarations' own refusals (449 T238): a Rust stage's change, a declaration naming nothing or no pool map, and the one line
+// that answers a delta - split from this file at the file-scale bar.
 mod declared;
 
-/// 461 T42: at a hand-in the units owed are read against the base it names, the work uncommitted on it - not another task's staged
-/// batch below the base, whose new map the merge base with origin/main owed too.
+// 461 T42: at a hand-in the units owed are read against the base it names, the work uncommitted on it - not another task's staged
+// batch below the base, whose new map the merge base with origin/main owed too.
 #[test]
 fn at_a_hand_in_the_units_owed_are_the_work_s() {
     let r = repo("hand-in");
@@ -773,8 +773,8 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
     assert_eq!(desc, format!("the hand-in base ({})", &base[..8]));
 }
 
-/// lane-72's fix-up r112: a root that does not stand (gone since its delta was read) inside a repository is compared as written,
-/// and reads no mirror copy the checkout lacks.
+// lane-72's fix-up r112: a root that does not stand (gone since its delta was read) inside a repository is compared as written,
+// and reads no mirror copy the checkout lacks.
 #[test]
 fn a_root_that_does_not_stand_reads_no_mirror_copy_the_checkout_lacks() {
     let d = l7r_shared::tempdir::TempDir::new("owed-mirror-gone");

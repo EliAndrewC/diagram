@@ -1,35 +1,35 @@
-//! `l7r-gate reviews calibration [--root CLONE] [--json]` behind `make reviewer-calibration` (479 T13; spec FR-028, SC-021; plan D22):
-//! each reviewer's calibration, measured the same way for every reviewer, the one ident `REVIEWER_CALIBRATION` records
-//! (`docs/process/REVIEWER_CALIBRATION/`). The GM, 2026-12-07 (RN-100): "we should be tuning the degree of 'adversarialness'".
-//!
-//! THE TWO MEASURES (the session's, FR-028), read for each reviewer - the `check` of the review ledger's measured table
-//! (`docs/records/review-ledger/`, feature 294 on; month files since 484 T04) and the reviewer a round arbiter's ruling names:
-//! - TOO HARSH: its findings often overturned by the round arbiter, or fixed with no visible change. A capped round's `accept`
-//!   (`specs/*/arbiter.jsonl`, `kind` `round`) closes the unit whether its reviewer was upheld (its last round clean, its findings
-//!   applied or filed) or a standing finding waived - of 8 modal accepts read in full on 2026-12-07, 7 upheld their reviewer
-//!   (`calibration/upheld.jsonl` holds two) and one, garden-pond's modal-form, undid an edit it had asked for, said only in its
-//!   prose - so since 479 T29 a round's accept names `reviewer` `upheld` or `overturned` (`make arbiter-ruled` refuses one without),
-//!   and the overturn share is read from that field alone over the rulings that carry it; an accept before it is counted silent,
-//!   never as either. Each reviewer's capped rounds are also counted by ruling (the reviewer the `unit`'s word before `|`, else the
-//!   `trigger`'s after `round:`).
-//! - TOO LENIENT: a high pass rate while problems surface later in what it passed - a task line's `[regresses: <ref>]` mark (471 T18,
-//!   `l7r_gate_core::regresses`) naming a change that a run it passed names.
-//!
-//! THE READERS (the builder's choices, each pinned by `calibration/tests.rs`):
-//! - A RUN is the census's (`census::tally`): its rows of one (date, check, subject, wall), each finding read once
-//!   (`census::finding_key`). A run PASSES when every row of it is class `nothing`: the verdict cell's words differ by check
-//!   (PASS, CLEAR, FAITHFUL, clean, `0/0/0` ...), the class column is the one every row carries.
-//! - A FIX WITH NO VISIBLE CHANGE is a `paperwork` finding (the ledger's class for a wording or record finding, against `geometric`
-//!   and `judgment`) whose `acted on` says it was fixed (`FIXED`'s words). The `task` crate's wording check judges a task's commits,
-//!   not a finding's fix, so it is not this reader. The ledger's written line `applied or filed as ...` cannot say fixed or filed:
-//!   such a finding is counted apart, "cannot tell", never as either.
-//! - A REGRESSION PASSED: a mark naming a task `<feature> T<n>` is tied to a passing run whose subject holds those words; one naming
-//!   a commit, to a passing run whose subject holds a word of 7 or more hex digits that is a prefix of the sha or has it as one. A
-//!   mark tied to no run is listed as untied, and one whose tag cannot be read as unread: the records cannot give their reviewer,
-//!   and nothing is guessed.
-//!
-//! WHAT IT DOES NOT READ, said in its output: the rows above the measured table (no class a row, no run's cost), the arbiter's `ask`
-//! rulings (they name no reviewer in a field), and the seeded-flaw test's record (T14; plan D25 keeps it out).
+// `l7r-gate reviews calibration [--root CLONE] [--json]` behind `make reviewer-calibration` (479 T13; spec FR-028, SC-021; plan D22):
+// each reviewer's calibration, measured the same way for every reviewer, the one ident `REVIEWER_CALIBRATION` records
+// (`docs/process/REVIEWER_CALIBRATION/`). The GM, 2026-12-07 (RN-100): "we should be tuning the degree of 'adversarialness'".
+//
+// THE TWO MEASURES (the session's, FR-028), read for each reviewer - the `check` of the review ledger's measured table
+// (`docs/records/review-ledger/`, feature 294 on; month files since 484 T04) and the reviewer a round arbiter's ruling names:
+// - TOO HARSH: its findings often overturned by the round arbiter, or fixed with no visible change. A capped round's `accept`
+//   (`specs/*/arbiter.jsonl`, `kind` `round`) closes the unit whether its reviewer was upheld (its last round clean, its findings
+//   applied or filed) or a standing finding waived - of 8 modal accepts read in full on 2026-12-07, 7 upheld their reviewer
+//   (`calibration/upheld.jsonl` holds two) and one, garden-pond's modal-form, undid an edit it had asked for, said only in its
+//   prose - so since 479 T29 a round's accept names `reviewer` `upheld` or `overturned` (`make arbiter-ruled` refuses one without),
+//   and the overturn share is read from that field alone over the rulings that carry it; an accept before it is counted silent,
+//   never as either. Each reviewer's capped rounds are also counted by ruling (the reviewer the `unit`'s word before `|`, else the
+//   `trigger`'s after `round:`).
+// - TOO LENIENT: a high pass rate while problems surface later in what it passed - a task line's `[regresses: <ref>]` mark (471 T18,
+//   `l7r_gate_core::regresses`) naming a change that a run it passed names.
+//
+// THE READERS (the builder's choices, each pinned by `calibration/tests.rs`):
+// - A RUN is the census's (`census::tally`): its rows of one (date, check, subject, wall), each finding read once
+//   (`census::finding_key`). A run PASSES when every row of it is class `nothing`: the verdict cell's words differ by check
+//   (PASS, CLEAR, FAITHFUL, clean, `0/0/0` ...), the class column is the one every row carries.
+// - A FIX WITH NO VISIBLE CHANGE is a `paperwork` finding (the ledger's class for a wording or record finding, against `geometric`
+//   and `judgment`) whose `acted on` says it was fixed (`FIXED`'s words). The `task` crate's wording check judges a task's commits,
+//   not a finding's fix, so it is not this reader. The ledger's written line `applied or filed as ...` cannot say fixed or filed:
+//   such a finding is counted apart, "cannot tell", never as either.
+// - A REGRESSION PASSED: a mark naming a task `<feature> T<n>` is tied to a passing run whose subject holds those words; one naming
+//   a commit, to a passing run whose subject holds a word of 7 or more hex digits that is a prefix of the sha or has it as one. A
+//   mark tied to no run is listed as untied, and one whose tag cannot be read as unread: the records cannot give their reviewer,
+//   and nothing is guessed.
+//
+// WHAT IT DOES NOT READ, said in its output: the rows above the measured table (no class a row, no run's cost), the arbiter's `ask`
+// rulings (they name no reviewer in a field), and the seeded-flaw test's record (T14; plan D25 keeps it out).
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
@@ -48,50 +48,50 @@ use crate::record::args::{parse, Spec};
 use crate::record::repo::universal;
 use crate::Reply;
 
-/// The fewest runs a reviewer is read on; under it the reading is "too few runs".
+// The fewest runs a reviewer is read on; under it the reading is "too few runs".
 pub const MIN_RUNS: usize = 20; // PROCESS: REVIEWER_CALIBRATION
-/// Too harsh above this share of the capped-round rulings that record it whose reviewer was `overturned` (479 T29).
+                                // Too harsh above this share of the capped-round rulings that record it whose reviewer was `overturned` (479 T29).
 pub const HARSH_OVERTURNED: f64 = 0.25; // PROCESS: REVIEWER_CALIBRATION
-/// Too harsh above this share of its findings fixed with no visible change.
+                                        // Too harsh above this share of its findings fixed with no visible change.
 pub const HARSH_WORDING: f64 = 0.25; // PROCESS: REVIEWER_CALIBRATION
-/// Too lenient above this pass rate, with at least `LENIENT_REGRESSIONS` regressions passed.
+                                     // Too lenient above this pass rate, with at least `LENIENT_REGRESSIONS` regressions passed.
 pub const LENIENT_PASS: f64 = 0.9; // PROCESS: REVIEWER_CALIBRATION
-/// The regressions passed that make a high pass rate read as too lenient.
+                                   // The regressions passed that make a high pass rate read as too lenient.
 pub const LENIENT_REGRESSIONS: usize = 1; // PROCESS: REVIEWER_CALIBRATION
 
-/// The words of an `acted on` that say a finding was fixed.
+// The words of an `acted on` that say a finding was fixed.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(
         r"(?i)\b(fix|fixed|rewritten|reworded|amended|applied|relabeled|corrected|redrawn)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
-/// The ledger's written `acted on` line, which cannot say fixed or filed.
+// The ledger's written `acted on` line, which cannot say fixed or filed.
 const EITHER: &str = "applied or filed as";
 
-/// One reviewer's figures.
+// One reviewer's figures.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Figures {
     pub runs: usize,
     pub passes: usize,
-    /// Its rows of a class other than `nothing`.
+    // Its rows of a class other than `nothing`.
     pub findings: usize,
     pub wording: usize,
     pub wording_unsure: usize,
-    /// Its units' capped rounds the arbiter ruled, and of them those it ruled `accept`, `continue` and `process-fault`.
+    // Its units' capped rounds the arbiter ruled, and of them those it ruled `accept`, `continue` and `process-fault`.
     pub rounds: usize,
     pub accepts: usize,
     pub continues: usize,
     pub faults: usize,
-    /// Of its capped rounds' rulings, those whose `reviewer` field (479 T29) says `upheld` or `overturned`; an `accept` with neither
-    /// (every one before 479 T29) is counted in no overturn share.
+    // Of its capped rounds' rulings, those whose `reviewer` field (479 T29) says `upheld` or `overturned`; an `accept` with neither
+    // (every one before 479 T29) is counted in no overturn share.
     pub upheld: usize,
     pub overturned: usize,
-    /// The marks of a change it passed, each `<feature> <id> (<the change>)`.
+    // The marks of a change it passed, each `<feature> <id> (<the change>)`.
     pub regressions: Vec<String>,
 }
 
-/// What the figures read as against the lines.
+// What the figures read as against the lines.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reading {
     TooFew,
@@ -119,7 +119,7 @@ fn share(n: usize, of: usize) -> Option<f64> {
 }
 
 impl Figures {
-    /// The reading against the lines (each a GUESS).
+    // The reading against the lines (each a GUESS).
     #[must_use]
     pub fn reading(&self) -> Reading {
         if self.runs < MIN_RUNS {
@@ -142,22 +142,22 @@ impl Figures {
     }
 }
 
-/// Every reviewer's figures and what the records could not tie.
+// Every reviewer's figures and what the records could not tie.
 #[derive(Debug, Default)]
 pub struct Calibration {
     pub by: BTreeMap<String, Figures>,
-    /// The task lines carrying a regression mark.
+    // The task lines carrying a regression mark.
     pub marks: usize,
-    /// The arbiter's `ask` rulings, not read.
+    // The arbiter's `ask` rulings, not read.
     pub asks: usize,
-    /// The capped rounds' `accept` rulings whose `reviewer` says neither `upheld` nor `overturned` (before 479 T29).
+    // The capped rounds' `accept` rulings whose `reviewer` says neither `upheld` nor `overturned` (before 479 T29).
     pub silent: usize,
     pub untied: Vec<String>,
     pub unread: Vec<String>,
 }
 
-/// A row's wording-fix reading: `None` for a class other than `paperwork`, else whether its `acted on` says fixed, `Some(None)` for
-/// the line that cannot say.
+// A row's wording-fix reading: `None` for a class other than `paperwork`, else whether its `acted on` says fixed, `Some(None)` for
+// the line that cannot say.
 #[must_use]
 pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
     if class != "paperwork" {
@@ -169,10 +169,10 @@ pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
     Some(Some(FIXED.is_match(acted).unwrap_or(false)))
 }
 
-/// A run: its reviewer, its subject, and whether it passed.
+// A run: its reviewer, its subject, and whether it passed.
 type Run = (String, String, bool);
 
-/// The measured table read into `by`, returning its runs.
+// The measured table read into `by`, returning its runs.
 fn ledger(text: &str, by: &mut BTreeMap<String, Figures>) -> Vec<Run> {
     let mut runs: Vec<Run> = Vec::new();
     let mut at: BTreeMap<[String; 4], usize> = BTreeMap::new();
@@ -214,7 +214,7 @@ fn ledger(text: &str, by: &mut BTreeMap<String, Figures>) -> Vec<Run> {
     runs
 }
 
-/// A round ruling's reviewer: the unit's word before `|`, else the trigger's after `round:`.
+// A round ruling's reviewer: the unit's word before `|`, else the trigger's after `round:`.
 fn reviewer(v: &Value) -> Option<String> {
     let unit = v["unit"].as_str().unwrap_or_default();
     let from = if unit.is_empty() {
@@ -226,7 +226,7 @@ fn reviewer(v: &Value) -> Option<String> {
     (!name.is_empty()).then(|| name.to_owned())
 }
 
-/// One `arbiter.jsonl`'s rulings read into `c`.
+// One `arbiter.jsonl`'s rulings read into `c`.
 fn arbiter(text: &str, c: &mut Calibration) {
     for v in text
         .lines()
@@ -257,7 +257,7 @@ fn arbiter(text: &str, c: &mut Calibration) {
     }
 }
 
-/// Does `subject` hold `words` with no letter or digit either side?
+// Does `subject` hold `words` with no letter or digit either side?
 fn names(subject: &str, words: &str) -> bool {
     subject.match_indices(words).any(|(i, _)| {
         let before = subject[..i].chars().next_back();
@@ -266,7 +266,7 @@ fn names(subject: &str, words: &str) -> bool {
     })
 }
 
-/// Does `subject` name the commit `sha`?
+// Does `subject` name the commit `sha`?
 fn names_commit(subject: &str, sha: &str) -> bool {
     subject
         .split(|c: char| !c.is_ascii_alphanumeric())
@@ -278,12 +278,12 @@ fn names_commit(subject: &str, sha: &str) -> bool {
         })
 }
 
-/// A feature directory's number, `471` of `471-y`.
+// A feature directory's number, `471` of `471-y`.
 fn number(feature: &str) -> &str {
     feature.split('-').next().unwrap_or_default()
 }
 
-/// One task line's mark tied to the passing runs that name its change, or listed as untied or unread.
+// One task line's mark tied to the passing runs that name its change, or listed as untied or unread.
 fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
     let Some(tag) = regresses::of(line) else {
         return;
@@ -323,7 +323,7 @@ fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
     }
 }
 
-/// The feature directories under `specs/`, in name order.
+// The feature directories under `specs/`, in name order.
 fn features(root: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
         .into_iter()
@@ -335,11 +335,11 @@ fn features(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// The clone at `root` read: its ledger, every feature's arbiter rulings, then every task line's regression mark.
-///
-/// # Errors
-///
-/// An unreadable ledger, named.
+// The clone at `root` read: its ledger, every feature's arbiter rulings, then every task line's regression mark.
+//
+// # Errors
+//
+// An unreadable ledger, named.
 pub fn read(root: &Path) -> Result<Calibration, String> {
     // the month files joined (484 T04)
     let path = root.join(l7r_shared::ledger::folder::DIR);
@@ -368,14 +368,14 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
     Ok(c)
 }
 
-/// The reviewers by most runs first, ties by name.
+// The reviewers by most runs first, ties by name.
 fn ranked(c: &Calibration) -> Vec<(&String, &Figures)> {
     let mut rows: Vec<(&String, &Figures)> = c.by.iter().collect();
     rows.sort_by(|a, b| b.1.runs.cmp(&a.1.runs).then(a.0.cmp(b.0)));
     rows
 }
 
-/// A list's lines under its head, or the head's `none`.
+// A list's lines under its head, or the head's `none`.
 fn listed(out: &mut String, head: &str, lines: &[String]) {
     if lines.is_empty() {
         let _ = writeln!(out, "{head}: none");
@@ -387,7 +387,7 @@ fn listed(out: &mut String, head: &str, lines: &[String]) {
     }
 }
 
-/// The table, the lines, and what the records cannot give.
+// The table, the lines, and what the records cannot give.
 #[must_use]
 pub fn report(c: &Calibration) -> String {
     let mut out = String::from("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n");
@@ -443,7 +443,7 @@ pub fn report(c: &Calibration) -> String {
     out
 }
 
-/// The figures as one JSON object, the line `measurements.jsonl` records.
+// The figures as one JSON object, the line `measurements.jsonl` records.
 #[must_use]
 pub fn figures(c: &Calibration) -> Value {
     let reviewers: serde_json::Map<String, Value> = c
@@ -459,7 +459,7 @@ pub fn figures(c: &Calibration) -> Value {
     json!({"reviewers": reviewers, "marks": c.marks, "asks": c.asks, "silent_accepts": c.silent, "untied": c.untied.len(), "unread": c.unread.len()})
 }
 
-/// `l7r-gate reviews calibration [--root ROOT] [--json]`: the clone defaults to the gate's own tree.
+// `l7r-gate reviews calibration [--root ROOT] [--json]`: the clone defaults to the gate's own tree.
 #[must_use]
 pub fn cli(args: &[String], tree: &Path) -> Reply {
     let p = match parse(args, &[Spec::value("--root"), Spec::flag("--json")]) {

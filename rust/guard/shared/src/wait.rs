@@ -1,8 +1,8 @@
-//! The shapes of a wait (`scripts/hooks/lib/hm_shape.py`'s wait half - feature 449 T009 decision (a)): a `sleep` inside a loop, the
-//! one permitted wait (backgrounded, watching a file) and its proof of life, a process pattern that matches its own command and its
-//! bracketing, the 90-minute ceiling, and a periodic report with the cron that keeps its schedule. Each pattern is the Python's
-//! verbatim (research R8) but its `QUOTED`, a quoted string read by `shape::quoted_spans` (451 T108: the pattern backtracked
-//! exponentially on a quote nothing closes); the reasons behind each stand in `hm_shape.py`'s comments, kept in git history.
+// The shapes of a wait (`scripts/hooks/lib/hm_shape.py`'s wait half - feature 449 T009 decision (a)): a `sleep` inside a loop, the
+// one permitted wait (backgrounded, watching a file) and its proof of life, a process pattern that matches its own command and its
+// bracketing, the 90-minute ceiling, and a periodic report with the cron that keeps its schedule. Each pattern is the Python's
+// verbatim (research R8) but its `QUOTED`, a quoted string read by `shape::quoted_spans` (451 T108: the pattern backtracked
+// exponentially on a quote nothing closes); the reasons behind each stand in `hm_shape.py`'s comments, kept in git history.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -115,11 +115,11 @@ pattern!(BARE_NUMBER, r"(?<![\w./=-])(\d+)(?![\w./])");
 
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 //
-/// The deadline a wait's ceiling sets (s).
+// The deadline a wait's ceiling sets (s).
 pub const WAIT_CEILING_S: u64 = 90 * 60;
 const TIMED_OUT: &str = "WAIT TIMED OUT";
-/// The seconds since a ceiled wait's first loop test, in POSIX shell: bash's `$SECONDS` is empty under `sh -c` (dash), where the
-/// ceiling printed `[: Illegal number:` on every loop and never fired (464 T121). `L7R_WAIT_T0` is set on the first test.
+// The seconds since a ceiled wait's first loop test, in POSIX shell: bash's `$SECONDS` is empty under `sh -c` (dash), where the
+// ceiling printed `[: Illegal number:` on every loop and never fired (464 T121). `L7R_WAIT_T0` is set on the first test.
 const ELAPSED_S: &str = "$(( $(date +%s) - ${L7R_WAIT_T0:=$(date +%s)} ))";
 
 fn found(p: &Regex, text: &str) -> bool {
@@ -145,8 +145,8 @@ fn split<'t>(p: &Regex, text: &'t str) -> Vec<&'t str> {
     out
 }
 
-/// The condition as the grammar tests read it - quoted text neutralized, discarded stderr dropped - or None where it carries a
-/// command substitution (`_cond_grammar`).
+// The condition as the grammar tests read it - quoted text neutralized, discarded stderr dropped - or None where it carries a
+// command substitution (`_cond_grammar`).
 fn cond_grammar(cond: &str) -> Option<String> {
     // the guard's own clauses dropped before the substitution test: the ceiling's carries `$(` (464 T121)
     let cond = CEILING_CLAUSE.replace_all(cond, " ");
@@ -166,7 +166,7 @@ fn cond_grammar(cond: &str) -> Option<String> {
     Some(STDERR_NULL.replace_all(&neutral, " ").into_owned())
 }
 
-/// What one `&&`/`||` part of a condition is: a file read, a liveness test, or neither (`_part_kind`).
+// What one `&&`/`||` part of a condition is: a file read, a liveness test, or neither (`_part_kind`).
 fn part_kind(part: &str) -> &'static str {
     let alive = found(&PROOF_OF_LIFE, part);
     let part = if alive {
@@ -191,14 +191,14 @@ fn part_kind(part: &str) -> &'static str {
     }
 }
 
-/// The neutralized condition where it is the permitted file-watching shape, else None (`_watches_a_file`).
+// The neutralized condition where it is the permitted file-watching shape, else None (`_watches_a_file`).
 fn watches_a_file(cond: &str) -> Option<String> {
     let c = cond_grammar(cond)?;
     let kinds: Vec<&str> = split(&JOIN, &c).into_iter().map(part_kind).collect();
     (!kinds.is_empty() && !kinds.contains(&"") && kinds.contains(&"file")).then_some(c)
 }
 
-/// The quote open at byte `pos` of `cmd`: `'`, `"` or "" for none (`_quote_state`).
+// The quote open at byte `pos` of `cmd`: `'`, `"` or "" for none (`_quote_state`).
 fn quote_state(cmd: &str, pos: usize) -> &'static str {
     let b = cmd.as_bytes();
     let (mut state, mut i) = ("", 0);
@@ -225,8 +225,8 @@ fn quote_state(cmd: &str, pos: usize) -> &'static str {
     state
 }
 
-/// Is byte `pos` of `cmd` inside a quote an assignment opened (`POLL_OK="... ; until ..."`), a value's words and never a command
-/// (467 T60)?
+// Is byte `pos` of `cmd` inside a quote an assignment opened (`POLL_OK="... ; until ..."`), a value's words and never a command
+// (467 T60)?
 fn in_assigned_quote(cmd: &str, pos: usize) -> bool {
     let b = cmd.as_bytes();
     let (mut open, mut i) = (None, 0);
@@ -247,7 +247,7 @@ fn in_assigned_quote(cmd: &str, pos: usize) -> bool {
     open.is_some_and(|o| o > 0 && b[o - 1] == b'=')
 }
 
-/// A clause escaped to stand inside an open double quote (`_fit`).
+// A clause escaped to stand inside an open double quote (`_fit`).
 fn fit(clause: &str, state: &str) -> String {
     if state == "\"" {
         clause.replace('"', "\\\"").replace('$', "\\$")
@@ -256,8 +256,8 @@ fn fit(clause: &str, state: &str) -> String {
     }
 }
 
-/// `cmd` with each loop head given a clause built from its keyword and condition, at the condition's end - or None where `make`
-/// adds none.
+// `cmd` with each loop head given a clause built from its keyword and condition, at the condition's end - or None where `make`
+// adds none.
 fn insert_at_heads(cmd: &str, make: impl Fn(&str, &str) -> Option<String>) -> Option<String> {
     let at = heads(cmd)
         .iter()
@@ -269,7 +269,7 @@ fn insert_at_heads(cmd: &str, make: impl Fn(&str, &str) -> Option<String>) -> Op
     insert_all(cmd, at)
 }
 
-/// `cmd` with each clause inserted at its byte, fitted to the quote open there - or None where there is none.
+// `cmd` with each clause inserted at its byte, fitted to the quote open there - or None where there is none.
 fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
     at.sort_by_key(|(pos, _)| *pos);
     let (mut out, mut shift) = (cmd.to_owned(), 0);
@@ -281,9 +281,9 @@ fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
     (!at.is_empty()).then_some(out)
 }
 
-/// `cmd` with a proof-of-life clause added to each file-watching loop that lacks one, or None (`proof_of_life`).
+// `cmd` with a proof-of-life clause added to each file-watching loop that lacks one, or None (`proof_of_life`).
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
-/// PROCESS: `NO_POLLING.producer_elsewhere`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
     insert_at_heads(cmd, |kw, cond| {
@@ -305,8 +305,8 @@ pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
     })
 }
 
-/// Would `cmd` be the permitted file-watching wait were it backgrounded (`file_watching_loop`)?
-/// PROCESS: `NO_POLLING.file_waits`
+// Would `cmd` be the permitted file-watching wait were it backgrounded (`file_watching_loop`)?
+// PROCESS: `NO_POLLING.file_waits`
 #[must_use]
 pub fn file_watching_loop(cmd: &str) -> bool {
     let heads = heads(cmd);
@@ -316,8 +316,8 @@ pub fn file_watching_loop(cmd: &str) -> bool {
             .all(|c| watches_a_file(group(c, "cond")).is_some())
 }
 
-/// Is this the one permitted wait - backgrounded, and watching a file (`file_watching_wait`)?
-/// PROCESS: `NO_POLLING.file_waits`
+// Is this the one permitted wait - backgrounded, and watching a file (`file_watching_wait`)?
+// PROCESS: `NO_POLLING.file_waits`
 #[must_use]
 pub fn file_watching_wait(tool_input: &Value) -> bool {
     background(tool_input)
@@ -329,7 +329,7 @@ pub fn file_watching_wait(tool_input: &Value) -> bool {
         )
 }
 
-/// Whether the call runs in the background (Python's truthiness of `run_in_background`).
+// Whether the call runs in the background (Python's truthiness of `run_in_background`).
 #[must_use]
 pub fn background(tool_input: &Value) -> bool {
     match tool_input.get("run_in_background") {
@@ -342,8 +342,8 @@ pub fn background(tool_input: &Value) -> bool {
     }
 }
 
-/// `cmd` with every literal process-match pattern bracketed, or None (`bracket_pattern`).
-/// PROCESS: `NO_POLLING.patterns_bracketed`
+// `cmd` with every literal process-match pattern bracketed, or None (`bracket_pattern`).
+// PROCESS: `NO_POLLING.patterns_bracketed`
 #[must_use]
 pub fn bracket_pattern(cmd: &str) -> Option<String> {
     let mut out = cmd.to_owned();
@@ -373,8 +373,8 @@ pub fn bracket_pattern(cmd: &str) -> Option<String> {
     (out != cmd).then_some(out)
 }
 
-/// `cmd` with every `pgrep -f "make <target>"` replaced by `<helper> <target>`, or None (`scope_make_waits`).
-/// PROCESS: `NO_POLLING.make_waits_scoped`
+// `cmd` with every `pgrep -f "make <target>"` replaced by `<helper> <target>`, or None (`scope_make_waits`).
+// PROCESS: `NO_POLLING.make_waits_scoped`
 #[must_use]
 pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
     let mut out = cmd.to_owned();
@@ -389,9 +389,9 @@ pub fn scope_make_waits(cmd: &str, helper: &str) -> Option<String> {
     (out != cmd).then_some(out)
 }
 
-/// Every process-match pattern in `cmd` that matches `cmd`'s own text (`self_matching`); one no dialect compiles is skipped.
+// Every process-match pattern in `cmd` that matches `cmd`'s own text (`self_matching`); one no dialect compiles is skipped.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
-/// PROCESS: `NO_POLLING.producer_elsewhere`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn self_matching(cmd: &str) -> Vec<String> {
     caps(&PROCMATCH, cmd)
@@ -403,9 +403,9 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
         .collect()
 }
 
-/// `cmd` with a deadline clause in every loop head, or None where there is no loop or the ceiling is there (`add_ceiling`).
+// `cmd` with a deadline clause in every loop head, or None where there is no loop or the ceiling is there (`add_ceiling`).
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
-/// PROCESS: `NO_POLLING.producer_elsewhere`
+// PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
     if cmd.contains(TIMED_OUT) {
@@ -442,7 +442,7 @@ pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
     insert_all(cmd, at)
 }
 
-/// The `while` and `until` heads of `text`, past any inside a quote an assignment opened (467 T60).
+// The `while` and `until` heads of `text`, past any inside a quote an assignment opened (467 T60).
 fn heads(text: &str) -> Vec<Captures<'_>> {
     caps(&LOOP_HEAD, text)
         .into_iter()
@@ -450,7 +450,7 @@ fn heads(text: &str) -> Vec<Captures<'_>> {
         .collect()
 }
 
-/// The loop's matching `done` from `at` (nested loops counted), or the text's end.
+// The loop's matching `done` from `at` (nested loops counted), or the text's end.
 fn done_of(text: &str, at: usize) -> Option<(usize, usize)> {
     let mut depth = 1;
     let mut pos = at;
@@ -474,8 +474,8 @@ fn done_of(text: &str, at: usize) -> Option<(usize, usize)> {
     None
 }
 
-/// Does a `sleep` run inside a `while`/`until`/`for` loop of `scan`, a sanitized command (`sleep_in_loop`)?
-/// PROCESS: `NO_POLLING.busy_waits`
+// Does a `sleep` run inside a `while`/`until`/`for` loop of `scan`, a sanitized command (`sleep_in_loop`)?
+// PROCESS: `NO_POLLING.busy_waits`
 #[must_use]
 pub fn sleep_in_loop(scan: &str) -> bool {
     LOOP_KW.find_iter(scan).map_while(Result::ok).any(|m| {
@@ -486,7 +486,7 @@ pub fn sleep_in_loop(scan: &str) -> bool {
     })
 }
 
-/// The end of the `done` that closes the loop opened before `at`, counting from depth 0 (`sleep_in_loop`'s walk).
+// The end of the `done` that closes the loop opened before `at`, counting from depth 0 (`sleep_in_loop`'s walk).
 fn done_from(text: &str, at: usize) -> Option<usize> {
     let mut depth = 0;
     let mut pos = at;
@@ -505,7 +505,7 @@ fn done_from(text: &str, at: usize) -> Option<usize> {
     None
 }
 
-/// The body of the loop whose `do` ends at `at`: up to its matching `done` (`_body_of`).
+// The body of the loop whose `do` ends at `at`: up to its matching `done` (`_body_of`).
 fn body_of(text: &str, at: usize) -> &str {
     done_of(text, at).map_or(&text[at..], |(start, _)| &text[at..start])
 }
@@ -518,7 +518,7 @@ fn numbers(p: &Regex, text: &str) -> Vec<u64> {
         .collect()
 }
 
-/// Seconds between reports where `text` holds a time-only or endless loop, else None (`_loop_period`).
+// Seconds between reports where `text` holds a time-only or endless loop, else None (`_loop_period`).
 fn loop_period(text: &str) -> Option<u64> {
     for c in heads(text) {
         let cond = CEILING_CLAUSE
@@ -564,7 +564,7 @@ fn loop_period(text: &str) -> Option<u64> {
     None
 }
 
-/// The reason a `POLL_OK` gives in `cmd`, or "".
+// The reason a `POLL_OK` gives in `cmd`, or "".
 #[must_use]
 pub fn poll_reason(cmd: &str) -> String {
     POLL_REASON
@@ -581,9 +581,9 @@ pub fn poll_reason(cmd: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The report period (s) where a backgrounded command is a periodic report, else None (`periodic`); a script the command runs is
-/// read from `cwd` as the Python read it.
-/// PROCESS: `NO_POLLING.periodic_reports`
+// The report period (s) where a backgrounded command is a periodic report, else None (`periodic`); a script the command runs is
+// read from `cwd` as the Python read it.
+// PROCESS: `NO_POLLING.periodic_reports`
 #[must_use]
 pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
     if !background(tool_input) {
@@ -648,13 +648,13 @@ pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
     })
 }
 
-/// A script's text with each single-quoted string emptied, unless an interpreter's `-c` runs it: bash expands nothing in single
-/// quotes, so a loop there is data - an argument, a fixture, a `printf` - and never the script's own. WHY (467 T24, observed
-/// 2026-11-27, 451 T139's builder): a backgrounded loop running `bash tests/hooks/test-no-poll-hooks.sh` 30 times was refused as a
-/// periodic report, the suite's single-quoted fixtures (`'until [ $SECONDS -ge 1800 ]; do sleep 60; done'`) read as its own
-/// loops. Double quotes are kept: a watcher's own `until [ "$SECONDS" -ge "$N" ]` sits in them. Its comments go too, read in the same
-/// one pass as bash reads them: an apostrophe in a comment (`# the suite's`) opens no quote, where `quoted_spans`, blind to comments,
-/// paired it with the next quote of the code and emptied the wrong spans (measured on the suite, 2026-12-01).
+// A script's text with each single-quoted string emptied, unless an interpreter's `-c` runs it: bash expands nothing in single
+// quotes, so a loop there is data - an argument, a fixture, a `printf` - and never the script's own. WHY (467 T24, observed
+// 2026-11-27, 451 T139's builder): a backgrounded loop running `bash tests/hooks/test-no-poll-hooks.sh` 30 times was refused as a
+// periodic report, the suite's single-quoted fixtures (`'until [ $SECONDS -ge 1800 ]; do sleep 60; done'`) read as its own
+// loops. Double quotes are kept: a watcher's own `until [ "$SECONDS" -ge "$N" ]` sits in them. Its comments go too, read in the same
+// one pass as bash reads them: an apostrophe in a comment (`# the suite's`) opens no quote, where `quoted_spans`, blind to comments,
+// paired it with the next quote of the code and emptied the wrong spans (measured on the suite, 2026-12-01).
 fn script_code(text: &str) -> String {
     let b = text.as_bytes();
     let (mut out, mut from, mut at) = (String::new(), 0, 0);
@@ -688,7 +688,7 @@ fn script_code(text: &str) -> String {
     out + &text[from.min(b.len())..]
 }
 
-/// Python's `round`: halves to even.
+// Python's `round`: halves to even.
 fn round_even(x: f64) -> u64 {
     #[expect(
         clippy::cast_possible_truncation,
@@ -707,8 +707,8 @@ fn round_even(x: f64) -> u64 {
     }
 }
 
-/// The recurring cron for a period: `*/m` under an hour, else the given minute every h hours (`cron_for`).
-/// PROCESS: `NO_POLLING.periodic_reports`
+// The recurring cron for a period: `*/m` under an hour, else the given minute every h hours (`cron_for`).
+// PROCESS: `NO_POLLING.periodic_reports`
 #[must_use]
 pub fn cron_for(period: u64, minute: u64) -> String {
     #[expect(

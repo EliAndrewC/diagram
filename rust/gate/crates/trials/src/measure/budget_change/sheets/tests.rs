@@ -1,10 +1,10 @@
-//! A Mode A stage's first budget, per pool sheet, and its counts compared per sheet (feature 449 T201).
+// A Mode A stage's first budget, per pool sheet, and its counts compared per sheet (feature 449 T201).
 
 use l7r_gate_core::checks::scratch;
 
 use super::super::tests::{put, run, table, tree};
 
-/// A pool-sheet derivation, as the bundle passes it (its form is `work_budget_bundle`'s tests').
+// A pool-sheet derivation, as the bundle passes it (its form is `work_budget_bundle`'s tests').
 const POOL: &str = "# d
 
 ## Contract
@@ -154,7 +154,7 @@ fn counts_are_compared_per_sheet() {
     assert_eq!(run(&d, &["sheets", "placer", "beta-sheet=1"]).code, 1);
 }
 
-/// A pool-sheet re-derivation of `placer`: the same sheets, beta-sheet raised, the work the first one missed named.
+// A pool-sheet re-derivation of `placer`: the same sheets, beta-sheet raised, the work the first one missed named.
 const RAISED: &str = "# d
 
 ## Contract
@@ -177,7 +177,7 @@ const RAISED: &str = "# d
 const D2: &str = "specs/y/derivations/placer-r.md";
 const V2: &str = "specs/y/derivations/placer-r.verdict-1.txt";
 
-/// The red case of 449 T243: a pool-sheet raise on a SOUND re-derivation, refused at HEAD as not built.
+// The red case of 449 T243: a pool-sheet raise on a SOUND re-derivation, refused at HEAD as not built.
 #[test]
 fn a_pool_sheet_stage_is_raised_on_a_sound_re_derivation() {
     let d = pool_tree("bc-sheets-raise");
@@ -385,7 +385,7 @@ fn a_pool_sheet_stage_s_paths_refuse_what_they_cannot_take() {
     accepts_only_what_it_can_take(&d);
 }
 
-/// A hamlet stage's accept takes no COUNTS, SECOND= is a raise's, and a re-point whose Totals do not read is refused.
+// A hamlet stage's accept takes no COUNTS, SECOND= is a raise's, and a re-point whose Totals do not read is refused.
 fn refuses_a_hamlet_argument_and_an_unread_re_point(d: &std::path::Path) {
     let hamlet = run(d, &["accept", "seat", "a.txt", "--counts", "x=1"]);
     let has = hamlet.stderr.contains("COUNTS= is a pool-sheet stage's");
@@ -411,7 +411,7 @@ fn refuses_a_hamlet_argument_and_an_unread_re_point(d: &std::path::Path) {
     assert!(has, "{unread:?}");
 }
 
-/// A raise names the work its first derivation missed and reads its Totals per sheet; it may add a sheet, its own figure its first.
+// A raise names the work its first derivation missed and reads its Totals per sheet; it may add a sheet, its own figure its first.
 fn raises_only_on_what_it_reads(d: &std::path::Path) {
     let raise = ["set", "placer", "", "", D2, V2, "--raise"];
     let sized = "# d\n## Contract\n- Sizes: pool sheets: alpha-sheet, beta-sheet\n";
@@ -441,7 +441,7 @@ fn raises_only_on_what_it_reads(d: &std::path::Path) {
     assert_eq!(gamma, 50.0);
 }
 
-/// An accept: a bad count, a stage not budgeted, the arbiter's accept in the audit's place.
+// An accept: a bad count, a stage not budgeted, the arbiter's accept in the audit's place.
 fn accepts_only_what_it_can_take(d: &std::path::Path) {
     let audit = "specs/y/derivations/placer.audit-1.txt";
     put(d, audit, b"UNCOUNTED\n");

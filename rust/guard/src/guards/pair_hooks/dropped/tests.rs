@@ -1,4 +1,4 @@
-//! The dropped-dispatch rule over a fixture transcript and clone; `tests/hooks/test-pair-hooks.sh` drives it through the Stop event.
+// The dropped-dispatch rule over a fixture transcript and clone; `tests/hooks/test-pair-hooks.sh` drives it through the Stop event.
 
 use std::path::Path;
 use std::process::Command;
@@ -114,8 +114,8 @@ fn a_recorded_drop_answers_it_and_needs_a_reason() {
     );
 }
 
-/// RED FIRST (477 T288): the window is read from the transcript's end back to its last turn end, never the turns before it - the
-/// coordinator's 765 MB transcript read whole took this Stop 1.6 to 6.6 s (2026-12-09); a refusal inside the window still blocks.
+// RED FIRST (477 T288): the window is read from the transcript's end back to its last turn end, never the turns before it - the
+// coordinator's 765 MB transcript read whole took this Stop 1.6 to 6.6 s (2026-12-09); a refusal inside the window still blocks.
 #[test]
 fn only_the_last_turn_is_read() {
     let dir = clone("tail");
@@ -186,7 +186,7 @@ fn a_directory_that_is_no_repository_still_answers() {
     assert_eq!(super::gitdir(&dir), dir.join(".git"));
 }
 
-/// 451 T170: the refusal grows a pair of lines a dispatch left; past the first few of each it names the file holding them all.
+// 451 T170: the refusal grows a pair of lines a dispatch left; past the first few of each it names the file holding them all.
 #[test]
 fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
     let dir = clone("many");
@@ -214,9 +214,9 @@ fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
     assert!(kept[0].contains("b9/MANIFEST.md - refused: not decided"));
 }
 
-/// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a FILE; the
-/// drops are recorded in, and read from, the common directory the layout resolver names (`/diagram/.git`), never `<tree>/.git`,
-/// and with no git started - the world here is files alone, which a `git rev-parse` cannot read.
+// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a FILE; the
+// drops are recorded in, and read from, the common directory the layout resolver names (`/diagram/.git`), never `<tree>/.git`,
+// and with no git started - the world here is files alone, which a `git rev-parse` cannot read.
 #[test]
 fn in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory() {
     let d = crate::shared::tempdir::TempDir::new("guard-dropped-layout");

@@ -1,11 +1,11 @@
-//! A REPAIR'S LANDING TICKS NOTHING (486 T06, plan D3; was feature 468 T127's tick): 468 T93's hand-in 1160ebd1a2 was ejected by
-//! lane-125 (repair r179), answered FORWARD on `staging` by an integrate hand-in, and lane-129 landed both on main - T93 stayed
-//! unticked, and the step then ticked it on main by its repair's id. Since 486 T05 a repair's hand-in carries its task's tick in its
-//! own commit, so the step makes no tick of it whatever route the repair took, and writes nothing.
+// A REPAIR'S LANDING TICKS NOTHING (486 T06, plan D3; was feature 468 T127's tick): 468 T93's hand-in 1160ebd1a2 was ejected by
+// lane-125 (repair r179), answered FORWARD on `staging` by an integrate hand-in, and lane-129 landed both on main - T93 stayed
+// unticked, and the step then ticked it on main by its repair's id. Since 486 T05 a repair's hand-in carries its task's tick in its
+// own commit, so the step makes no tick of it whatever route the repair took, and writes nothing.
 
 use super::*;
 
-/// 461 T01's hand-in, ejected by batch lane-1 as repair r1 (its `eject` line and its batch's `landed` line), its done ref gone.
+// 461 T01's hand-in, ejected by batch lane-1 as repair r1 (its `eject` line and its batch's `landed` line), its done ref gone.
 fn ejected(w: &World) -> String {
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
     git(&w.clone, &["update-ref", "-d", "refs/l7r/done/461-T01"]);
@@ -25,7 +25,7 @@ fn ejected(w: &World) -> String {
     one
 }
 
-/// Repair r1's integrate answer: a commit on `base` and its `done` line (`repair_of`, `base` `staged`, no `handed_in`, no done ref).
+// Repair r1's integrate answer: a commit on `base` and its `done` line (`repair_of`, `base` `staged`, no `handed_in`, no done ref).
 fn answered(w: &World, base: &str) -> String {
     let tree = w.dir.path().join(format!("r1-{}", &base[..7]));
     git(
@@ -51,8 +51,8 @@ fn answered(w: &World, base: &str) -> String {
     sha
 }
 
-/// 468 T93's shape, the repair made FORWARD over the ejected change, both on main: the step ticks nothing - the task's box stands as
-/// the repair's own commit holds it - and writes no line.
+// 468 T93's shape, the repair made FORWARD over the ejected change, both on main: the step ticks nothing - the task's box stands as
+// the repair's own commit holds it - and writes no line.
 #[test]
 fn a_forward_repair_on_main_is_ticked_by_no_step() {
     let w = world("lane-repaired-forward");

@@ -1,10 +1,10 @@
-//! The command lines (feature 449 T138): `l7r-gate record semantic build|find` (`semantic_index.py`'s two, `make semantic-index` and `make
-//! semantic-find`) and `l7r-gate record search` (`research_search.py`, `make research-search`), their arguments read as argparse read
-//! them (`ask:449-usage-text`: argparse's own words on exit 2 are one line naming the verb and the complaint).
-//!
-//! - `record semantic build [--shard S ...] [--limit N]`
-//! - `record semantic find "<question>" [--k K]`
-//! - `record search --q "<question>" [--q "<in another language>" ...] [--terms "a|b" ...] [--key K] [--limit N] [--record-limit N]`
+// The command lines (feature 449 T138): `l7r-gate record semantic build|find` (`semantic_index.py`'s two, `make semantic-index` and `make
+// semantic-find`) and `l7r-gate record search` (`research_search.py`, `make research-search`), their arguments read as argparse read
+// them (`ask:449-usage-text`: argparse's own words on exit 2 are one line naming the verb and the complaint).
+//
+// - `record semantic build [--shard S ...] [--limit N]`
+// - `record semantic find "<question>" [--k K]`
+// - `record search --q "<question>" [--q "<in another language>" ...] [--terms "a|b" ...] [--key K] [--limit N] [--record-limit N]`
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -33,7 +33,7 @@ fn usage(verb: &str, said: &str) -> Reply {
     )
 }
 
-/// argparse's `type=int`: Python's whitespace around, a sign, an underscore only between digits.
+// argparse's `type=int`: Python's whitespace around, a sign, an underscore only between digits.
 fn py_int(flag: &str, raw: &str) -> Result<i64, String> {
     let t = l7r_shared::py_text::strip(raw);
     let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
@@ -51,8 +51,8 @@ fn py_int(flag: &str, raw: &str) -> Result<i64, String> {
         .ok_or_else(|| format!("argument {flag}: invalid int value: '{raw}'"))
 }
 
-/// What the commands reach beyond the repository: the archive's working copy (with the push's credential for a build), the embedder,
-/// where a build's lines go, and the shards' write time (the real ones in [`cli`], a test's stand-ins otherwise).
+// What the commands reach beyond the repository: the archive's working copy (with the push's credential for a build), the embedder,
+// where a build's lines go, and the shards' write time (the real ones in [`cli`], a test's stand-ins otherwise).
 pub struct Reach<'a> {
     pub store: &'a dyn Fn(&Path, bool) -> Archive,
     pub embed: &'a dyn Fn(&Path, &Path) -> Box<dyn Embed>,
@@ -60,19 +60,19 @@ pub struct Reach<'a> {
     pub when: &'a dyn Fn() -> (u16, u16),
 }
 
-/// The sources home: the archive's working copy and the model cache beside the page cache (`archive.home_of`).
+// The sources home: the archive's working copy and the model cache beside the page cache (`archive.home_of`).
 fn home_of(root: &Path) -> PathBuf {
     l7r_shared::consulted::home(root)
 }
 
-/// `l7r-gate record semantic <build|find> ...` from `cwd`'s repository, with the real working copy and embedder.
+// `l7r-gate record semantic <build|find> ...` from `cwd`'s repository, with the real working copy and embedder.
 #[cfg(not(test))]
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &production())
 }
 
-/// `l7r-gate record search ...` from `cwd`'s repository, with the real working copy and embedder.
+// `l7r-gate record search ...` from `cwd`'s repository, with the real working copy and embedder.
 #[cfg(not(test))]
 #[must_use]
 pub fn search_cli(args: &[String], cwd: &Path) -> Reply {
@@ -103,7 +103,7 @@ fn production() -> Reach<'static> {
     }
 }
 
-/// [`cli`] with what it reaches handed in.
+// [`cli`] with what it reaches handed in.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     let root = l7r_shared::consulted::repo_root(Some(cwd));
@@ -196,7 +196,7 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     }
 }
 
-/// The search's first line: what was asked, what was found, what a key held back and what is left.
+// The search's first line: what was asked, what was found, what a key held back and what is left.
 fn header(
     questions: &[String],
     term_sets: &[Vec<String>],
@@ -229,8 +229,8 @@ fn header(
     out
 }
 
-/// The terms a measure is scored by: every term of every set, then each question's words of four ASCII letters or more
-/// (`re.findall(r"[A-Za-z]{4,}", q)`).
+// The terms a measure is scored by: every term of every set, then each question's words of four ASCII letters or more
+// (`re.findall(r"[A-Za-z]{4,}", q)`).
 fn terms_of(term_sets: &[Vec<String>], questions: &[String]) -> Vec<String> {
     let mut terms: Vec<String> = term_sets.iter().flatten().cloned().collect();
     for q in questions {
@@ -249,7 +249,7 @@ fn terms_of(term_sets: &[Vec<String>], questions: &[String]) -> Vec<String> {
     terms
 }
 
-/// [`search_cli`] with what it reaches handed in.
+// [`search_cli`] with what it reaches handed in.
 #[must_use]
 pub fn search_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     let specs = [

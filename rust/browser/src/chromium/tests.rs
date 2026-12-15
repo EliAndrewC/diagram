@@ -1,4 +1,4 @@
-//! Which Chromium and how it starts (feature 449 T146).
+// Which Chromium and how it starts (feature 449 T146).
 
 use std::path::PathBuf;
 

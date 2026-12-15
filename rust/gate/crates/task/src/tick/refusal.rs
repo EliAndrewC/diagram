@@ -1,7 +1,7 @@
-//! Every reason `make tick` refuses a task, asked before anything is written (`tick-task.py`'s `refusal` and what it called, feature 449
-//! T131): the plan's review (feature 243), an open research box, a spec that waits on an open feature (feature 375 D18), an open arbiter
-//! tooling fix (379), the hourly checkpoint (383), the approach blocks (385 D8, D9), a wording-only task's commits (385 D138) and a
-//! "landed" note over work that is not on main (385 T79, T113, T139). Each asked in process where the Python ran its command or door.
+// Every reason `make tick` refuses a task, asked before anything is written (`tick-task.py`'s `refusal` and what it called, feature 449
+// T131): the plan's review (feature 243), an open research box, a spec that waits on an open feature (feature 375 D18), an open arbiter
+// tooling fix (379), the hourly checkpoint (383), the approach blocks (385 D8, D9), a wording-only task's commits (385 D138) and a
+// "landed" note over work that is not on main (385 T79, T113, T139). Each asked in process where the Python ran its command or door.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -20,15 +20,15 @@ use crate::{git, read_strict, wording};
 static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Waits on\*\*:\s*(\d+)"));
 static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\blanded\b"));
 
-/// What lands beside every run and moves on its own (append-only rows), so it is never compared with main: the review ledger's
-/// month files (484 T04, `l7r_shared::ledger::folder`).
+// What lands beside every run and moves on its own (append-only rows), so it is never compared with main: the review ledger's
+// month files (484 T04, `l7r_shared::ledger::folder`).
 fn rider(f: &str) -> bool {
     l7r_shared::ledger::folder::is_ledger(f)
 }
 
-/// One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once
-/// where the command starts so the tests hand their own: `PLAN_REVIEW_OK`, and the tree whose tools the closing check runs (the
-/// wrapper's `L7R_GATE_TREE`, else the working directory, as `close-check` took it).
+// One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once
+// where the command starts so the tests hand their own: `PLAN_REVIEW_OK`, and the tree whose tools the closing check runs (the
+// wrapper's `L7R_GATE_TREE`, else the working directory, as `close-check` took it).
 pub struct Ask<'a> {
     pub root: &'a Path,
     pub dir: &'a Path,
@@ -36,49 +36,49 @@ pub struct Ask<'a> {
     pub note: &'a str,
     pub escaped: Option<String>,
     pub tree: PathBuf,
-    /// The tasks the land's first pass asks about (451 T182): a round-arbiter tooling fix pending on one of them (`make arbiter-fix-done
-    /// ... LANDING=`) holds none of them, its pending row read done where their tick is (486 T16); empty for a plain `make tick`,
-    /// which it holds.
+    // The tasks the land's first pass asks about (451 T182): a round-arbiter tooling fix pending on one of them (`make arbiter-fix-done
+    // ... LANDING=`) holds none of them, its pending row read done where their tick is (486 T16); empty for a plain `make tick`,
+    // which it holds.
     pub landing: Vec<String>,
-    /// The landing's tasks of every feature, qualified (468 T167; empty outside a landing of several, `landing` then all of it): a
-    /// fix pending on another feature's task for THIS feature's ruling, carried by the landing, holds none of `landing` either.
+    // The landing's tasks of every feature, qualified (468 T167; empty outside a landing of several, `landing` then all of it): a
+    // fix pending on another feature's task for THIS feature's ruling, carried by the landing, holds none of `landing` either.
     pub batch: Vec<l7r_gate_reviews::reviews::closing::landing::Ticked>,
-    /// What the process's environment says, kept for the event log's line of a task built inside another (451 T307 part 2).
+    // What the process's environment says, kept for the event log's line of a task built inside another (451 T307 part 2).
     pub env: Env<'a>,
-    /// The plan's task-free judgment, kept across the tasks of one first pass ([`super::checks`], 451 T464); None for a tick, which
-    /// writes what the judgment reads.
+    // The plan's task-free judgment, kept across the tasks of one first pass ([`super::checks`], 451 T464); None for a tick, which
+    // writes what the judgment reads.
     pub shared: Option<&'a l7r_gate_plan::plan::Shared>,
-    /// Whether the task's plan section is owed at this ask ([`Section`], 461 T44): always at a tick and a landing.
+    // Whether the task's plan section is owed at this ask ([`Section`], 461 T44): always at a tick and a landing.
     pub section: Section,
-    /// The tasks.md text the task's line is read from in place of `dir`'s (477 T200): the lane batch's snapshot's, for a task the first
-    /// pass lets through on its box there (the land's `snapshot_box.rs`); None reads `dir`'s own.
+    // The tasks.md text the task's line is read from in place of `dir`'s (477 T200): the lane batch's snapshot's, for a task the first
+    // pass lets through on its box there (the land's `snapshot_box.rs`); None reads `dir`'s own.
     pub tasks_text: Option<String>,
-    /// The tree's changed paths against its base, at a hand-in's own tick (486 T05): the wording-only check reads them in place of
-    /// the commits since the task's `make task-start`, a window that at the hand-in holds every hand-in on `staging` since (the
-    /// task's own commit not yet made, its `done` line not yet written); None reads the commits, as a tick and a landing do.
+    // The tree's changed paths against its base, at a hand-in's own tick (486 T05): the wording-only check reads them in place of
+    // the commits since the task's `make task-start`, a window that at the hand-in holds every hand-in on `staging` since (the
+    // task's own commit not yet made, its `done` line not yet written); None reads the commits, as a tick and a landing do.
     pub changed: Option<Vec<String>>,
 }
 
-/// WHETHER A TASK'S PLAN SECTION IS OWED WHERE IT IS ASKED (461 T44). A build half's section is its closing half's to write, so at
-/// its hand-in the plan gate's ask of the task (`tick_gate_in`: its stub's blocks have no CLEAR review) and its Approach block's ask
-/// (`approach_refusal`: part A unanswered) are put off - both refused T44's own stub, observed 2026-11-27, method: `l7r-gate tick
-/// --land-check 461 <note> T44`. Every other ask stands, and a tick or a landing always owes the section: only the hand-in sets
-/// [`Section::Closing`], from the kind its tree's brief logged. The feature-close check `tick::checks` asks where the tasks are the
-/// last open boxes is put off with them (461 T60): its `report.md` and the close's ledger rows are its closing half's work - 451
-/// T537's build half was refused so at 22:06:03Z on 2026-11-27, its closing half handing in on the same tree 38 minutes later. A
-/// measurement's hand-in owes its section as a fix's does since 461 T75 (its `Later`, the asks put off while the landing's tick still
-/// asked them, stopped 462 T278's batch at that tick on 2026-11-28), so no kind but the build half puts anything off.
+// WHETHER A TASK'S PLAN SECTION IS OWED WHERE IT IS ASKED (461 T44). A build half's section is its closing half's to write, so at
+// its hand-in the plan gate's ask of the task (`tick_gate_in`: its stub's blocks have no CLEAR review) and its Approach block's ask
+// (`approach_refusal`: part A unanswered) are put off - both refused T44's own stub, observed 2026-11-27, method: `l7r-gate tick
+// --land-check 461 <note> T44`. Every other ask stands, and a tick or a landing always owes the section: only the hand-in sets
+// [`Section::Closing`], from the kind its tree's brief logged. The feature-close check `tick::checks` asks where the tasks are the
+// last open boxes is put off with them (461 T60): its `report.md` and the close's ledger rows are its closing half's work - 451
+// T537's build half was refused so at 22:06:03Z on 2026-11-27, its closing half handing in on the same tree 38 minutes later. A
+// measurement's hand-in owes its section as a fix's does since 461 T75 (its `Later`, the asks put off while the landing's tick still
+// asked them, stopped 462 T278's batch at that tick on 2026-11-28), so no kind but the build half puts anything off.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Section {
-    /// The section is owed: a tick, a landing, a fix's, a closing half's or a measurement's hand-in.
+    // The section is owed: a tick, a landing, a fix's, a closing half's or a measurement's hand-in.
     #[default]
     Owed,
-    /// Owed later by the closing half, with the feature's close: a build half's hand-in.
+    // Owed later by the closing half, with the feature's close: a build half's hand-in.
     Closing,
 }
 
 impl<'a> Ask<'a> {
-    /// The ask with what `env` says of the process.
+    // The ask with what `env` says of the process.
     pub fn with_env(
         root: &'a Path,
         dir: &'a Path,
@@ -108,16 +108,16 @@ impl<'a> Ask<'a> {
     }
 }
 
-/// What the process's environment says of a name.
+// What the process's environment says of a name.
 pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 
-/// The feature directory's state, by `make speckit-todo`'s one rule, in process (the Python ran `speckit-todo --each-state`, which
-/// raised on a nonzero exit).
+// The feature directory's state, by `make speckit-todo`'s one rule, in process (the Python ran `speckit-todo --each-state`, which
+// raised on a nonzero exit).
 pub(crate) fn state(d: &Path) -> Result<String, String> {
     l7r_shared::speckit::state(d).map_err(|why| format!("speckit-todo: {}: {why}", d.display()))
 }
 
-/// Why `make tick` may not tick in `d`, or "": its spec waits on a feature still open (`**Waits on**: NNN`, feature 375 D18).
+// Why `make tick` may not tick in `d`, or "": its spec waits on a feature still open (`**Waits on**: NNN`, feature 375 D18).
 fn waits(root: &Path, d: &Path) -> Raise<String> {
     let spec = d.join("spec.md");
     if !spec.is_file() {
@@ -152,12 +152,12 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
     ))
 }
 
-/// THE EJECTED TASK IS NOT TICKED (461 T136, plan D21 step 3's rule (i)): why `task` of the feature at `d` may not be ticked, or "" -
-/// its newest hand-in (the pool's log, `builder-pool.log` of `root`'s git common directory) the lane's log reads ejected
-/// (`l7r_shared::lane_log::ejected_task`). Under the staged setting the revert keeps the change's record, so its plan section and box
-/// reach `develop` and main while its code does not; a later hand-in of the task (its repair's) answers it. A tick with no lane or
-/// pool log refuses nothing; a git that could not name the clone's common directory refuses, saying so (463 T96): its logs unread,
-/// the ejection cannot be ruled out.
+// THE EJECTED TASK IS NOT TICKED (461 T136, plan D21 step 3's rule (i)): why `task` of the feature at `d` may not be ticked, or "" -
+// its newest hand-in (the pool's log, `builder-pool.log` of `root`'s git common directory) the lane's log reads ejected
+// (`l7r_shared::lane_log::ejected_task`). Under the staged setting the revert keeps the change's record, so its plan section and box
+// reach `develop` and main while its code does not; a later hand-in of the task (its repair's) answers it. A tick with no lane or
+// pool log refuses nothing; a git that could not name the clone's common directory refuses, saying so (463 T96): its logs unread,
+// the ejection cannot be ruled out.
 fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
     let common = match crate::common_text(root) {
         Ok(c) => PathBuf::from(c),
@@ -200,7 +200,7 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
     format!("{task} was ejected by the lane (its hand-in {short} reverted; its record kept, its code not) - it is ticked only by {to}'s hand-in landing: make builder-next names the repair to hand out")
 }
 
-/// A JSON value's truth, as Python's `bool()` reads it.
+// A JSON value's truth, as Python's `bool()` reads it.
 fn truthy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) => false,
@@ -212,7 +212,7 @@ fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-/// `r.get(key)` of a row, which must be an object as the Python's `.get` required (`AttributeError` otherwise).
+// `r.get(key)` of a row, which must be an object as the Python's `.get` required (`AttributeError` otherwise).
 fn field<'v>(row: &'v Value, key: &str) -> Raise<Option<&'v Value>> {
     match row {
         Value::Object(map) => Ok(map.get(key)),
@@ -229,7 +229,7 @@ fn field<'v>(row: &'v Value, key: &str) -> Raise<Option<&'v Value>> {
     }
 }
 
-/// `r.get("files") or []` as the names Python iterated: a list's items, a string's characters.
+// `r.get("files") or []` as the names Python iterated: a list's items, a string's characters.
 fn files_of(row: &Value) -> Raise<Vec<String>> {
     let Some(v) = field(row, "files")?.filter(|v| truthy(Some(v))) else {
         return Ok(Vec::new());
@@ -247,13 +247,13 @@ fn files_of(row: &Value) -> Raise<Vec<String>> {
     })
 }
 
-/// WHILE THE TIERS ARE LIVE A HAND TICK IS NEVER MADE ON MAIN (464 T69 (2); the GM 2026-11-29: "Are your process mistakes still
-/// things you need to remember not to do ... If not that should be a task"): at `hand-in-base` `staged`, a tree with the branch
-/// `main` checked out is refused a `make tick` - on 2026-11-29 the coordinator ticked and committed on main under the tiers
-/// (c5e9c576da, "23 landed tasks ticked"), so main's tasks.md and `staging`'s diverged. A tick reaches main by a landing (the lane's
-/// `make land` and its direct route tick with `landing`, never asked this) or reaches `staging` by `make file-staged`, which leaves the
-/// clone detached at `staging`'s tip. A decision: the branch checked out is what is read, not where a detached HEAD stands - a clone
-/// with its own commits beside a `staging` a hand-in moved is neither behind nor ahead of it, and is the coordinator's normal state.
+// WHILE THE TIERS ARE LIVE A HAND TICK IS NEVER MADE ON MAIN (464 T69 (2); the GM 2026-11-29: "Are your process mistakes still
+// things you need to remember not to do ... If not that should be a task"): at `hand-in-base` `staged`, a tree with the branch
+// `main` checked out is refused a `make tick` - on 2026-11-29 the coordinator ticked and committed on main under the tiers
+// (c5e9c576da, "23 landed tasks ticked"), so main's tasks.md and `staging`'s diverged. A tick reaches main by a landing (the lane's
+// `make land` and its direct route tick with `landing`, never asked this) or reaches `staging` by `make file-staged`, which leaves the
+// clone detached at `staging`'s tip. A decision: the branch checked out is what is read, not where a detached HEAD stands - a clone
+// with its own commits beside a `staging` a hand-in moved is neither behind nor ahead of it, and is the coordinator's normal state.
 pub(crate) fn on_main(root: &Path) -> Option<String> {
     // a git that could not name the clone's common directory cannot say the tiers' setting: refused, saying so (463 T96)
     let common = match crate::common_text(root) {
@@ -280,16 +280,16 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
     ))
 }
 
-/// Does `f` differ from origin/main (`git diff --quiet origin/main -- f` exits nonzero)?
+// Does `f` differ from origin/main (`git diff --quiet origin/main -- f` exits nonzero)?
 fn off_main(root: &Path, f: &str) -> bool {
     git(root, &["diff", "--quiet", "origin/main", "--", f]).0 != Some(0)
 }
 
-/// The files of THIS task's own commits that HEAD holds and origin/main does not, one a line (464 T109): a commit ahead of
-/// origin/main, no commit of the same patch on main (`--cherry-pick`), and either kept under the task's done ref
-/// (`refs/l7r/done/<key>-<task>`) or a task branch naming it (463 T152), or naming the feature's key and the task in its subject (`461 T194, T199: ...`). WHY: under the
-/// staged tiers the coordinator's clone stands at staging's tip, ahead of main with every other task's hand-in, and the whole of
-/// `origin/main..HEAD` refused 13 ticks on 2026-11-30 ~05:20Z over other tasks' files (`Makefile`).
+// The files of THIS task's own commits that HEAD holds and origin/main does not, one a line (464 T109): a commit ahead of
+// origin/main, no commit of the same patch on main (`--cherry-pick`), and either kept under the task's done ref
+// (`refs/l7r/done/<key>-<task>`) or a task branch naming it (463 T152), or naming the feature's key and the task in its subject (`461 T194, T199: ...`). WHY: under the
+// staged tiers the coordinator's clone stands at staging's tip, ahead of main with every other task's hand-in, and the whole of
+// `origin/main..HEAD` refused 13 ticks on 2026-11-30 ~05:20Z over other tasks' files (`Makefile`).
 fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     let key = crate::builder_tree::feature_key(feature);
     // its done ref's commit and each task branch's naming it (463 T152, by T148's reader); an unreadable read keeps none, as a
@@ -329,9 +329,9 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     files
 }
 
-/// A NOTE saying "landed" (any case) while the task's last `make land-tooling` failed, or a file it named differs from origin/main
-/// (feature 385 T79, plan D98: T72 was ticked "landed" over a failed landing). A task with no run is not refused, unless something of
-/// it outside the feature's records stands off main (T113, D130); files that reached main another way pass (T139, D150).
+// A NOTE saying "landed" (any case) while the task's last `make land-tooling` failed, or a file it named differs from origin/main
+// (feature 385 T79, plan D98: T72 was ticked "landed" over a failed landing). A task with no run is not refused, unless something of
+// it outside the feature's records stands off main (T113, D130); files that reached main another way pass (T139, D150).
 fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<String> {
     if !LANDED.is_match(note).unwrap_or(false) {
         return Ok(String::new());
@@ -405,8 +405,8 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     }))
 }
 
-/// Why `ask`'s task may not close BUILT INSIDE `host`'s section (451 T307 part 2), or "": its own section filled in (a decision of
-/// its own, never removed), the host's section without a current CLEAR verdict, or the host neither in this landing nor ticked.
+// Why `ask`'s task may not close BUILT INSIDE `host`'s section (451 T307 part 2), or "": its own section filled in (a decision of
+// its own, never removed), the host's section without a current CLEAR verdict, or the host neither in this landing nor ticked.
 fn inside_refusal(
     ask: &Ask,
     host: &l7r_gate_plan::plan::Host,
@@ -448,15 +448,15 @@ fn inside_refusal(
     ))
 }
 
-/// `(refusal, message)`: every reason `make tick` refuses the task, together (feature 444 T20, D2: an `or`-chain showed a landing only
-/// the first, and T19 took four landing rounds), and what the plan gate says to print. `landed` false leaves out the landed check, which
-/// `make land` asks of each task before it lands them (feature 385 T117, D135; feature 405 T33). A PLAN'S DECISIONS ARE REVIEWED BEFORE
-/// ITS TASKS ARE TICKED (feature 243), asked before the task is even looked up, so a refused tick writes nothing.
-///
-/// # Errors
-/// What the Python raised: a file that cannot be read, a feature state that cannot be read, a wording check that cannot say.
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
-/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+// `(refusal, message)`: every reason `make tick` refuses the task, together (feature 444 T20, D2: an `or`-chain showed a landing only
+// the first, and T19 took four landing rounds), and what the plan gate says to print. `landed` false leaves out the landed check, which
+// `make land` asks of each task before it lands them (feature 385 T117, D135; feature 405 T33). A PLAN'S DECISIONS ARE REVIEWED BEFORE
+// ITS TASKS ARE TICKED (feature 243), asked before the task is even looked up, so a refused tick writes nothing.
+//
+// # Errors
+// What the Python raised: a file that cannot be read, a feature state that cannot be read, a wording check that cannot say.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> {
     let Ask {
         root,

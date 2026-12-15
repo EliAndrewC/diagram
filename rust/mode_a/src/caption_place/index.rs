@@ -1,47 +1,47 @@
-//! The sheet's ink as the placer asks it (feature 449 T202, the derivation's "Indexes"): one grid of uniform cells over the sheet's
-//! extent, built once a sheet, each blocking or crossable drawn thing filed by its box in every cell the box overlaps, and each placed
-//! caption filed the same way as it is seated. A query reads the cells its box overlaps, every entry in them once (a visit stamp), and
-//! compares each entry's box with its own; only an entry whose box met a block is tested against its true outline.
-//!
-//! Research: the grid - NONE: an index over the drawn shapes, deciding nothing about where a caption stands; what is filed, and at what weight, is claimed at [`Index::build`]
+// The sheet's ink as the placer asks it (feature 449 T202, the derivation's "Indexes"): one grid of uniform cells over the sheet's
+// extent, built once a sheet, each blocking or crossable drawn thing filed by its box in every cell the box overlaps, and each placed
+// caption filed the same way as it is seated. A query reads the cells its box overlaps, every entry in them once (a visit stamp), and
+// compares each entry's box with its own; only an entry whose box met a block is tested against its true outline.
+//
+// Research: the grid - NONE: an index over the drawn shapes, deciding nothing about where a caption stands; what is filed, and at what weight, is claimed at [`Index::build`]
 
 use super::captions::{is_declared, WAY_KINDS};
 use super::geom::{bbox, boxes_meet, convex, holds, quad_meets, ring, Bx, Pt};
 use super::Shape;
 use crate::work_counts::count;
 
-/// The grid's cell, in px.
-///
-/// Research: the cell - NONE: 48 px (16 ft), the measured cheapest of 32, 48 and 64 px over the six pool sheets and about one mean caption block (the derivation's "Indexes"), an index's grain deciding no seat
+// The grid's cell, in px.
+//
+// Research: the cell - NONE: 48 px (16 ft), the measured cheapest of 32, 48 and 64 px over the six pool sheets and about one mean caption block (the derivation's "Indexes"), an index's grain deciding no seat
 pub const CELL_PX: f64 = 48.0;
 
-/// The least half-width a stroke is filed at, so a hairline still has a band to meet.
-///
-/// Research: the thinnest stroke - CONVENTION: half a pixel a side, as a leader's end reads a stroke (feature 449 T192); a drawn size on the sheet, not in the world
+// The least half-width a stroke is filed at, so a hairline still has a band to meet.
+//
+// Research: the thinnest stroke - CONVENTION: half a pixel a side, as a leader's end reads a stroke (feature 449 T192); a drawn size on the sheet, not in the world
 pub const MIN_HALF_PX: f64 = 0.5;
 
-/// What covering an entry costs a caption, in buildings: a building or fixture 1, a way half a building, another caption two.
+// What covering an entry costs a caption, in buildings: a building or fixture 1, a way half a building, another caption two.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Weight {
     Block,
     Way,
     Text,
-    /// Another caption's feature, an area drawn by no ink of its own (a room marked out): a caption set on it reads as naming it.
+    // Another caption's feature, an area drawn by no ink of its own (a room marked out): a caption set on it reads as naming it.
     Named,
-    /// Another caption's open ground (a court, a garden): another ground's name set on it reads as naming it.
+    // Another caption's open ground (a court, a garden): another ground's name set on it reads as naming it.
     NamedGround,
-    /// Open ground no caption names, filed only so a caption it is painted over knows it is hidden.
+    // Open ground no caption names, filed only so a caption it is painted over knows it is hidden.
     Ground,
 }
 
 impl Weight {
-    /// The weight in buildings.
-    ///
-    /// Research:
-    ///     a way crossed - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a road or stream crossed counts as half a building (the page's calibration)
-    ///     another named area covered - CONVENTION: one set on another caption's area weighs as that caption - 0242's "plainly the name of this feature and no other" read as feature 286's rule; the page gives no weight
-    ///     a caption covered - GUESS: covering another caption weighs two buildings - 0242 orders a caption, the feature, a building and a fixture as never covered while any other choice exists, and does not give a figure; covering a caption makes two names unreadable
-    ///     hidden under open ground - GUESS: a block that a filled court or garden no caption names is painted over (`Ground`) weighs two buildings, as a caption covered, since the fill hides its words as another caption's would; no page weighs a hidden caption
+    // The weight in buildings.
+    //
+    // Research:
+    //     a way crossed - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a road or stream crossed counts as half a building (the page's calibration)
+    //     another named area covered - CONVENTION: one set on another caption's area weighs as that caption - 0242's "plainly the name of this feature and no other" read as feature 286's rule; the page gives no weight
+    //     a caption covered - GUESS: covering another caption weighs two buildings - 0242 orders a caption, the feature, a building and a fixture as never covered while any other choice exists, and does not give a figure; covering a caption makes two names unreadable
+    //     hidden under open ground - GUESS: a block that a filled court or garden no caption names is painted over (`Ground`) weighs two buildings, as a caption covered, since the fill hides its words as another caption's would; no page weighs a hidden caption
     #[must_use]
     pub fn of(self) -> f64 {
         match self {
@@ -52,34 +52,34 @@ impl Weight {
     }
 }
 
-/// One filed outline: a filled body, one stroked segment as its band, or a caption's block.
+// One filed outline: a filled body, one stroked segment as its band, or a caption's block.
 #[derive(Clone, Debug)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "four independent facts of a filed outline, each read alone"
 )]
 pub struct Entry {
-    /// The drawn shape it came from; `None` for a caption or leader the placer seated.
+    // The drawn shape it came from; `None` for a caption or leader the placer seated.
     pub shape: Option<usize>,
     pub poly: Vec<Pt>,
     pub convex: bool,
     pub bx: Bx,
     pub weight: Weight,
-    /// A filled body's stroke half-width: its outline is ink even where its floor is a caption's ground.
+    // A filled body's stroke half-width: its outline is ink even where its floor is a caption's ground.
     pub edge: f64,
-    /// Segments an exact test of it counts (`exact_test`): a rectangle, disc, band or block one, a path one a point pair.
+    // Segments an exact test of it counts (`exact_test`): a rectangle, disc, band or block one, a path one a point pair.
     pub segs: u64,
-    /// A drawn shape's filled body, filed whole (not a stroke's band nor a caption's block).
+    // A drawn shape's filled body, filed whole (not a stroke's band nor a caption's block).
     pub body: bool,
-    /// A band of a named body's stroked outline.
+    // A band of a named body's stroked outline.
     pub outline: bool,
-    /// A band of a wall: a caption is not seated across it from its feature.
+    // A band of a wall: a caption is not seated across it from its feature.
     pub wall: bool,
-    /// A seated caption's letters, its filed outline being them with their air: empty for anything else.
+    // A seated caption's letters, its filed outline being them with their air: empty for anything else.
     pub core: Vec<Pt>,
 }
 
-/// The grid and what it holds.
+// The grid and what it holds.
 pub struct Index {
     pub view: Bx,
     cols: usize,
@@ -88,25 +88,25 @@ pub struct Index {
     pub entries: Vec<Entry>,
     stamp: Vec<u32>,
     now: u32,
-    /// Each indexed shape's box, for the holding test (a shape wholly holding a caption's feature is its ground).
+    // Each indexed shape's box, for the holding test (a shape wholly holding a caption's feature is its ground).
     pub shape_box: Vec<Option<Bx>>,
-    /// Each shape's place in the paint order (its element's in the document): what is painted after a caption lies over it.
+    // Each shape's place in the paint order (its element's in the document): what is painted after a caption lies over it.
     pub paint: Vec<usize>,
-    /// How many captions name each shape.
+    // How many captions name each shape.
     pub named_by: Vec<u16>,
-    /// Is each shape open ground?
+    // Is each shape open ground?
     pub ground: Vec<bool>,
-    /// Does each shape draw ink (a fill, a stroke)? An outline drawn with neither only marks out an area, and hides nothing.
+    // Does each shape draw ink (a fill, a stroke)? An outline drawn with neither only marks out an area, and hides nothing.
     pub visible: Vec<bool>,
-    /// The widest stroke half-width a filed body carries: how far past an entry's box its drawn edge can reach.
+    // The widest stroke half-width a filed body carries: how far past an entry's box its drawn edge can reach.
     pub widest_edge: f64,
-    /// Is each shape of a kind some caption names (a well's gear, though no caption names the gear itself)?
+    // Is each shape of a kind some caption names (a well's gear, though no caption names the gear itself)?
     pub kind_named: Vec<bool>,
 }
 
-/// The ground kinds: open ground a caption lies on as on empty paper.
-///
-/// Research: open ground - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: fields, scrub, groves and open ground are not in the way at all - courts, gardens, yards, practice grounds, clearings and groves (the derivation's assumption 1)
+// The ground kinds: open ground a caption lies on as on empty paper.
+//
+// Research: open ground - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: fields, scrub, groves and open ground are not in the way at all - courts, gardens, yards, practice grounds, clearings and groves (the derivation's assumption 1)
 pub const GROUND_KINDS: [&str; 13] = [
     "inner court",
     "outer court",
@@ -123,13 +123,13 @@ pub const GROUND_KINDS: [&str; 13] = [
     "kitchen yard",
 ];
 
-/// How far past the reader's measure a seated text (a title, a scale bar's figure) is filed at each end, in ems of its own size.
-///
-/// Research: a title's ends - GUESS: 0.6 em, no page sizing the reader's error on the sheet's own lettering; the sheet reader's glyph widths put a pool sheet's 30 px bold title 17-20 px short at each end of the rendered line (observed 2026-11-19, hayakawa-magistracy's PNG against the reader's box), and a caption seated against the measured end was drawn over the title's last letter - covering another caption, which 0242 forbids while any other choice exists
+// How far past the reader's measure a seated text (a title, a scale bar's figure) is filed at each end, in ems of its own size.
+//
+// Research: a title's ends - GUESS: 0.6 em, no page sizing the reader's error on the sheet's own lettering; the sheet reader's glyph widths put a pool sheet's 30 px bold title 17-20 px short at each end of the rendered line (observed 2026-11-19, hayakawa-magistracy's PNG against the reader's box), and a caption seated against the measured end was drawn over the title's last letter - covering another caption, which 0242 forbids while any other choice exists
 pub const FURNITURE_PAD_EM: f64 = 0.6;
 
-/// A four-cornered text block lengthened by `pad` at each end along its longer side (its reading direction), whatever order its corners
-/// come in.
+// A four-cornered text block lengthened by `pad` at each end along its longer side (its reading direction), whatever order its corners
+// come in.
 #[must_use]
 pub fn padded(poly: &[Pt], pad: f64) -> Vec<Pt> {
     if poly.len() != 4 {
@@ -160,19 +160,19 @@ pub fn padded(poly: &[Pt], pad: f64) -> Vec<Pt> {
         .collect()
 }
 
-/// The kinds that are a wall: a caption is not seated across one from its feature.
-///
-/// Research: walls - CONVENTION: the compound wall and a court divider; 0242 and 0330 say nothing of walls, and a caption beyond one names the wrong court (observed 2026-11-19: a pool sheet's kitchen name led across the court divider into the outer court)
+// The kinds that are a wall: a caption is not seated across one from its feature.
+//
+// Research: walls - CONVENTION: the compound wall and a court divider; 0242 and 0330 say nothing of walls, and a caption beyond one names the wrong court (observed 2026-11-19: a pool sheet's kitchen name led across the court divider into the outer court)
 pub const WALL_KINDS: [&str; 2] = ["compound wall", "court divider"];
 
-/// What a caption's search has met while it ran: its feature's own lines, and named parts its feature holds.
+// What a caption's search has met while it ran: its feature's own lines, and named parts its feature holds.
 #[derive(Default)]
 pub struct Met {
     pub own_lines: std::cell::Cell<bool>,
     pub held_named: std::cell::Cell<bool>,
 }
 
-/// A band around one stroked segment.
+// A band around one stroked segment.
 #[must_use]
 pub fn band(a: Pt, b: Pt, half: f64) -> Vec<Pt> {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
@@ -203,7 +203,7 @@ fn grain(v: f64, lo: f64, n: usize) -> usize {
 }
 
 impl Index {
-    /// An empty grid over the sheet's view.
+    // An empty grid over the sheet's view.
     #[must_use]
     pub fn new(view: Bx) -> Index {
         #[expect(
@@ -240,7 +240,7 @@ impl Index {
         )
     }
 
-    /// File an outline in every cell its box overlaps (`index_insert`, one a cell written).
+    // File an outline in every cell its box overlaps (`index_insert`, one a cell written).
     pub fn file(
         &mut self,
         shape: Option<usize>,
@@ -279,19 +279,19 @@ impl Index {
         self.stamp.push(0);
     }
 
-    /// The sheet's ink filed once (the derivation's build): every drawn thing a caption may not cover, at its weight.
-    ///
-    /// Research:
-    ///     what blocks - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a caption never lies on another caption, a building, a well or a small fixture while any other choice exists; every drawn kind but open ground blocks, walls and doors included (the derivation's assumption 1)
-    ///     ways crossable - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a lane or a ditch may be crossed, at half a building's weight
-    ///     open ground unfiled - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: open ground is not in the way at all, so unnamed ground painted before every caption is never read (its drawn border aside, the next claims)
-    ///     the sheet's furniture - CONVENTION: the background (the one untagged rect over the whole view) is paper; a title or a scale bar's figure is a caption already seated, and its bar is ink (the derivation counted the untagged kind as ground; a caption over the scale bar reads as naming it)
-    ///     texture and leaders - CONVENTION: a texture's strokes lie on a body already filed, and a leader drawn on the sheet is the caption's own, so neither is filed (feature 267's texture, feature 283's leader marks)
-    ///     a named body's outline - CONVENTION: a body some caption names is filed with its stroked outline as bands too, ink to the caption inside it (feature 267 round 4: a name inside its building is not on its drawn outline); a body no caption names that holds a caption's feature is that caption's ground, outline and all
-    ///     strokes by their bands - CONVENTION: a stroke, and an unfilled outline's edges, are ink only where drawn, so each segment is filed as its band - a compound wall's path holds the whole compound in its box, and filed whole it would cover every seat inside
-    ///     named areas - CONVENTION: reading 0242's "plainly the name of this feature and no other", every area some caption names that no ink of its own marks - a room drawn only by its walls, a court, a garden - is filed: a room's for every caption it does not hold, a ground's for another ground's caption (CONVENTION of this placer, feature 286's rules: a name set on a named thing reads as naming it, and a ground's name set on another named ground reads as naming that ground; a building's name on open ground reads as the building's - blocking far seats on another court too was tried 2026-11-19 and sent a pool sheet's shrine name onto a wall and a house)
-    ///     a ground's border - CONVENTION: a ground's drawn border is ink even where its floor is free space (feature 267), filed as its bands and crossed, where nothing clear is near, at a way's half weight (a dashed yard edge is crossed as a lane is); a tree's or a grove's round canopy is ground to its edge
-    ///     painted over - CONVENTION: a filled ground painted after the sheet's first caption is filed too, as anything painted after a caption in the sheet's order hides it, open ground included (observed 2026-11-19 on hayakawa-magistracy while this placer was written: its RESIDENCE caption lay under the inner garden drawn after it); a ground painted before every caption hides none, and its geometry is never read
+    // The sheet's ink filed once (the derivation's build): every drawn thing a caption may not cover, at its weight.
+    //
+    // Research:
+    //     what blocks - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a caption never lies on another caption, a building, a well or a small fixture while any other choice exists; every drawn kind but open ground blocks, walls and doors included (the derivation's assumption 1)
+    //     ways crossable - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a lane or a ditch may be crossed, at half a building's weight
+    //     open ground unfiled - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: open ground is not in the way at all, so unnamed ground painted before every caption is never read (its drawn border aside, the next claims)
+    //     the sheet's furniture - CONVENTION: the background (the one untagged rect over the whole view) is paper; a title or a scale bar's figure is a caption already seated, and its bar is ink (the derivation counted the untagged kind as ground; a caption over the scale bar reads as naming it)
+    //     texture and leaders - CONVENTION: a texture's strokes lie on a body already filed, and a leader drawn on the sheet is the caption's own, so neither is filed (feature 267's texture, feature 283's leader marks)
+    //     a named body's outline - CONVENTION: a body some caption names is filed with its stroked outline as bands too, ink to the caption inside it (feature 267 round 4: a name inside its building is not on its drawn outline); a body no caption names that holds a caption's feature is that caption's ground, outline and all
+    //     strokes by their bands - CONVENTION: a stroke, and an unfilled outline's edges, are ink only where drawn, so each segment is filed as its band - a compound wall's path holds the whole compound in its box, and filed whole it would cover every seat inside
+    //     named areas - CONVENTION: reading 0242's "plainly the name of this feature and no other", every area some caption names that no ink of its own marks - a room drawn only by its walls, a court, a garden - is filed: a room's for every caption it does not hold, a ground's for another ground's caption (CONVENTION of this placer, feature 286's rules: a name set on a named thing reads as naming it, and a ground's name set on another named ground reads as naming that ground; a building's name on open ground reads as the building's - blocking far seats on another court too was tried 2026-11-19 and sent a pool sheet's shrine name onto a wall and a house)
+    //     a ground's border - CONVENTION: a ground's drawn border is ink even where its floor is free space (feature 267), filed as its bands and crossed, where nothing clear is near, at a way's half weight (a dashed yard edge is crossed as a lane is); a tree's or a grove's round canopy is ground to its edge
+    //     painted over - CONVENTION: a filled ground painted after the sheet's first caption is filed too, as anything painted after a caption in the sheet's order hides it, open ground included (observed 2026-11-19 on hayakawa-magistracy while this placer was written: its RESIDENCE caption lay under the inner garden drawn after it); a ground painted before every caption hides none, and its geometry is never read
     #[must_use]
     pub fn build(shapes: &[Shape], view: Bx, named_by: Vec<u16>, first_caption: usize) -> Index {
         let mut ix = Index::new(view);
@@ -378,7 +378,7 @@ impl Index {
         ix
     }
 
-    /// A seated text (a title, a scale bar's figure) filed as a caption, lengthened at its ends; a declaration is filed when seated.
+    // A seated text (a title, a scale bar's figure) filed as a caption, lengthened at its ends; a declaration is filed when seated.
     fn file_text(&mut self, i: usize, s: &Shape) {
         if !is_declared(s) && !s.poly.is_empty() {
             self.file(
@@ -390,8 +390,8 @@ impl Index {
         }
     }
 
-    /// Open ground or an unmarked outline: its drawn border as crossable bands, and - named, or filled and painted after the first
-    /// caption - its area.
+    // Open ground or an unmarked outline: its drawn border as crossable bands, and - named, or filled and painted after the first
+    // caption - its area.
     fn file_unseen(
         &mut self,
         i: usize,
@@ -424,7 +424,7 @@ impl Index {
         }
     }
 
-    /// The entries whose cells a box overlaps, each once (`index_query`, `index_cell`, `index_entry`).
+    // The entries whose cells a box overlaps, each once (`index_query`, `index_cell`, `index_entry`).
     pub fn query(&mut self, b: Bx, at: &str) -> Vec<u32> {
         self.now += 1;
         count(&format!("index_query@{at}"), 1);
@@ -451,13 +451,13 @@ impl Index {
     }
 }
 
-/// Is this the sheet's background: an untagged rect over the whole view?
+// Is this the sheet's background: an untagged rect over the whole view?
 fn background(s: &Shape, view: Bx) -> bool {
     s.kind == "-" && s.tag == "rect" && holds(bbox(&s.poly), view)
 }
 
-/// What a caption's seat is tested against, beside the grid: its own parts, its feature's box, whether it names open ground, and where
-/// its first line stands in the paint order.
+// What a caption's seat is tested against, beside the grid: its own parts, its feature's box, whether it names open ground, and where
+// its first line stands in the paint order.
 #[derive(Clone, Copy)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -466,39 +466,39 @@ fn background(s: &Shape, view: Bx) -> bool {
 pub struct Own<'a> {
     pub parts: &'a [usize],
     pub fbox_sheet: Option<Bx>,
-    /// Does the caption name open ground?
+    // Does the caption name open ground?
     pub ground: bool,
-    /// The paint order of its first line element: ink painted after it lies over it.
+    // The paint order of its first line element: ink painted after it lies over it.
     pub at: usize,
-    /// Are the feature's own strokes (its partitions, its details) ink to it? The first pass on the feature asks so.
+    // Are the feature's own strokes (its partitions, its details) ink to it? The first pass on the feature asks so.
     pub clear_own_lines: bool,
-    /// On the feature, the paint order of its filled outline: what is painted before it, beneath it, is hidden there.
+    // On the feature, the paint order of its filled outline: what is painted before it, beneath it, is hidden there.
     pub under: Option<usize>,
-    /// A region's last pass: the named parts its feature holds (its rooms) are its own ground.
+    // A region's last pass: the named parts its feature holds (its rooms) are its own ground.
     pub region: bool,
-    /// What the search has met.
+    // What the search has met.
     pub met: &'a Met,
-    /// The paint order of its tagged group and of the group's last element.
+    // The paint order of its tagged group and of the group's last element.
     pub subtree: Option<(usize, usize)>,
-    /// A region's last pass: how far above and below another caption's letters it keeps, so the two do not read as one block.
+    // A region's last pass: how far above and below another caption's letters it keeps, so the two do not read as one block.
     pub stack: f64,
-    /// The feature's very last pass: its own outline's stroke is no obstacle (a name as wide as its feature).
+    // The feature's very last pass: its own outline's stroke is no obstacle (a name as wide as its feature).
     pub on_outline: bool,
 }
 
 impl Own<'_> {
-    /// How an entry stands to this caption: `Skip` (its own feature, or a shape it is no obstacle to) or `Ink`.
-    ///
-    /// Research:
-    ///     the feature's own parts - CONVENTION: the derivation's clean test, reading 0242's "a feature large enough to hold its name is named on itself": its own parts - its partitions and details included - are no obstacle to its caption (the derivation's clean test), but its drawn outline is, and a part another caption names is that caption's, a name set on it reading as naming it
-    ///     the ground it stands on - CONVENTION: a body wholly holding the caption's feature (a room's building) is its ground, but a named body's drawn outline is ink (feature 267 round 4)
-    ///     painted over - CONVENTION: anything painted after the caption lies over it and hides it, its own parts included (feature 267's rule, as the sheet reader's classification states it)
-    ///     its own details - CONVENTION: ink drawn within the caption's own tagged group that no caption names, of a kind no caption names (a weighing floor's steelyard and bales, tagged with kinds of their own; not a well's gear drawn in a kitchen, its kind the well's) is the feature's own detail, which a caption named on its feature may lie across where nothing clear of it is left, as of its own lines - never another feature's ink (the coordinator's ruling 2026-11-19: a pool sheet's weighing floor was led 211 px onto the hearing court, read as part of it)
-    ///     its own outline, last - CONVENTION: a name wider than its feature's inside but not its outline lies across the outline's own stroke, tried only once no place at the usual gap is clean and before any sweep - read as naming it, where every place beside covers another building (tried before the usual gap, it set a notice board's name across the board's planks) (the coordinator's ruling 2026-11-19: a pool sheet's weighing floor, 0.6 px a side too wide, was led 211 px onto the hearing court)
-    ///     a region's name not stacked - CONVENTION: across its rooms, a region's name keeps a line's height above and below another caption's letters, so the two do not read as one block (the coordinator's ruling 2026-11-19: a pool sheet's RESIDENCE sat directly above "guest room" and read as its title)
-    ///     beneath its outline - CONVENTION: on its feature, ink painted before the feature's filled outline lies beneath it and is hidden there (a kitchen drawn over the end of the house it belongs to)
-    ///     a region over its rooms - CONVENTION: a region's name (a house, a court) is set on the region; where no place on it is clear of the named rooms it holds, it is set across them and the air about their names, never across the names (0242 names an area on itself, and says nothing of rooms; the coordinator's ruling 2026-11-19 that a region's name belongs inside its region)
-    ///     its own lines first - CONVENTION: on its feature, a caption first keeps off the feature's own strokes (a partition through a building's middle strikes its name through), and lies across them only where no place on the feature is clear of them (a pool sheet's kitchen named across its pantry line rather than led out across a wall); the derivation's rule, own parts no obstacle, is the second pass
+    // How an entry stands to this caption: `Skip` (its own feature, or a shape it is no obstacle to) or `Ink`.
+    //
+    // Research:
+    //     the feature's own parts - CONVENTION: the derivation's clean test, reading 0242's "a feature large enough to hold its name is named on itself": its own parts - its partitions and details included - are no obstacle to its caption (the derivation's clean test), but its drawn outline is, and a part another caption names is that caption's, a name set on it reading as naming it
+    //     the ground it stands on - CONVENTION: a body wholly holding the caption's feature (a room's building) is its ground, but a named body's drawn outline is ink (feature 267 round 4)
+    //     painted over - CONVENTION: anything painted after the caption lies over it and hides it, its own parts included (feature 267's rule, as the sheet reader's classification states it)
+    //     its own details - CONVENTION: ink drawn within the caption's own tagged group that no caption names, of a kind no caption names (a weighing floor's steelyard and bales, tagged with kinds of their own; not a well's gear drawn in a kitchen, its kind the well's) is the feature's own detail, which a caption named on its feature may lie across where nothing clear of it is left, as of its own lines - never another feature's ink (the coordinator's ruling 2026-11-19: a pool sheet's weighing floor was led 211 px onto the hearing court, read as part of it)
+    //     its own outline, last - CONVENTION: a name wider than its feature's inside but not its outline lies across the outline's own stroke, tried only once no place at the usual gap is clean and before any sweep - read as naming it, where every place beside covers another building (tried before the usual gap, it set a notice board's name across the board's planks) (the coordinator's ruling 2026-11-19: a pool sheet's weighing floor, 0.6 px a side too wide, was led 211 px onto the hearing court)
+    //     a region's name not stacked - CONVENTION: across its rooms, a region's name keeps a line's height above and below another caption's letters, so the two do not read as one block (the coordinator's ruling 2026-11-19: a pool sheet's RESIDENCE sat directly above "guest room" and read as its title)
+    //     beneath its outline - CONVENTION: on its feature, ink painted before the feature's filled outline lies beneath it and is hidden there (a kitchen drawn over the end of the house it belongs to)
+    //     a region over its rooms - CONVENTION: a region's name (a house, a court) is set on the region; where no place on it is clear of the named rooms it holds, it is set across them and the air about their names, never across the names (0242 names an area on itself, and says nothing of rooms; the coordinator's ruling 2026-11-19 that a region's name belongs inside its region)
+    //     its own lines first - CONVENTION: on its feature, a caption first keeps off the feature's own strokes (a partition through a building's middle strikes its name through), and lies across them only where no place on the feature is clear of them (a pool sheet's kitchen named across its pantry line rather than led out across a wall); the derivation's rule, own parts no obstacle, is the second pass
     #[must_use]
     pub fn stance(&self, ix: &Index, e: &Entry) -> Stance {
         let Some(s) = e.shape else {
@@ -558,14 +558,14 @@ impl Own<'_> {
     }
 }
 
-/// How an entry stands to one caption ([`Own::stance`]).
+// How an entry stands to one caption ([`Own::stance`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Stance {
     Skip,
     Ink,
 }
 
-/// Does a block cover this entry, as the caption stands to it? `exact_test` counts its segments.
+// Does a block cover this entry, as the caption stands to it? `exact_test` counts its segments.
 #[must_use]
 pub fn covers(quad: &[Pt; 4], e: &Entry, stance: Stance, region: (bool, f64)) -> bool {
     match stance {
@@ -578,8 +578,8 @@ pub fn covers(quad: &[Pt; 4], e: &Entry, stance: Stance, region: (bool, f64)) ->
 }
 
 impl Entry {
-    /// What a caption must keep off: the entry's outline, or - a region's last pass - a seated caption's letters without their air, but
-    /// with a line's height (`stack`) above and below them.
+    // What a caption must keep off: the entry's outline, or - a region's last pass - a seated caption's letters without their air, but
+    // with a line's height (`stack`) above and below them.
     #[must_use]
     pub fn reach(&self, (region, stack): (bool, f64)) -> std::borrow::Cow<'_, [Pt]> {
         if region && !self.core.is_empty() {
@@ -592,7 +592,7 @@ impl Entry {
     }
 }
 
-/// Does a box meet an entry's box?
+// Does a box meet an entry's box?
 #[must_use]
 pub fn near(b: Bx, e: &Entry) -> bool {
     boxes_meet(b, e.bx)
@@ -609,7 +609,7 @@ mod tests {
         assert!((Weight::Text.of() - 2.0).abs() < 1e-12);
     }
 
-    /// A seated text is lengthened along its reading direction, whatever order its corners come in.
+    // A seated text is lengthened along its reading direction, whatever order its corners come in.
     #[test]
     fn a_text_is_padded_along_its_line() {
         let wide = [(0.0, 0.0), (10.0, 0.0), (10.0, 2.0), (0.0, 2.0)];
@@ -628,7 +628,7 @@ mod tests {
         assert_eq!(b[0], (0.0, 1.0));
     }
 
-    /// A query reads each entry once though it lies in several cells, and a box off the grid reads its edge cells.
+    // A query reads each entry once though it lies in several cells, and a box off the grid reads its edge cells.
     #[test]
     fn a_query_reads_each_entry_once() {
         let mut ix = Index::new((0.0, 0.0, 200.0, 200.0));

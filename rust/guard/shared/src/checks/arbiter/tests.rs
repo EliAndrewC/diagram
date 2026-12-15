@@ -542,7 +542,7 @@ fn a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_b
     );
 }
 
-/// 451 T170: a refusal's list of triggers reached a session at 1,358 characters; past the first few it names the file holding them all.
+// 451 T170: a refusal's list of triggers reached a session at 1,358 characters; past the first few it names the file holding them all.
 #[test]
 fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
     let d = clone_at("many-triggers");
@@ -566,9 +566,9 @@ fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
     assert!(super::refusal(&many, None).contains("f12.rs"));
 }
 
-/// Tier review lane-84 f133: since 468 T50 every ruling is recorded in the coordinator's tree, so a worktree of it - a builder's
-/// `b<N>`, the lane's check tree - reads its rulings there beside its own file (the ones recorded before), the home tree's row winning
-/// a trigger both hold; the coordinator's tree reads its own once.
+// Tier review lane-84 f133: since 468 T50 every ruling is recorded in the coordinator's tree, so a worktree of it - a builder's
+// `b<N>`, the lane's check tree - reads its rulings there beside its own file (the ones recorded before), the home tree's row winning
+// a trigger both hold; the coordinator's tree reads its own once.
 #[test]
 fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     let git = |at: &Path, args: &[&str]| {
@@ -632,8 +632,8 @@ fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
 }
 
-/// The open tooling fixes (468 T163, moved here from the reviews crate): a line not JSON skipped, a trigger missing or null read
-/// empty and a number read as its text, a later open row of the same trigger its fix, and a `done` or `declined` row closing it.
+// The open tooling fixes (468 T163, moved here from the reviews crate): a line not JSON skipped, a trigger missing or null read
+// empty and a number read as its text, a later open row of the same trigger its fix, and a `done` or `declined` row closing it.
 #[test]
 fn open_fixes_read_each_trigger_s_last_open_fix_until_it_is_done() {
     let rows = [
@@ -659,8 +659,8 @@ fn open_fixes_read_each_trigger_s_last_open_fix_until_it_is_done() {
     );
 }
 
-/// 477 T278: a builder's sweep takes its own reversal rows alone - not another builder's, not the session's own (no `by`), not an
-/// authorless row, not another kind; a call with no builder sweeps nothing.
+// 477 T278: a builder's sweep takes its own reversal rows alone - not another builder's, not the session's own (no `by`), not an
+// authorless row, not another kind; a call with no builder sweeps nothing.
 #[test]
 fn a_builder_s_sweep_takes_its_own_reversals_alone() {
     let d = clone_at("reversal-sweep");
@@ -696,8 +696,8 @@ fn a_builder_s_sweep_takes_its_own_reversals_alone() {
     assert!(super::sweep_own(Path::new("/proc/nonexistent/x"), who("s", "b")).is_err());
 }
 
-/// RED FIRST (477 T321): a trigger ruled in any tree is noted in the common directory, and no tree writes it owed again - in its own
-/// feature alone, so another feature's trigger of the same name is still owed.
+// RED FIRST (477 T321): a trigger ruled in any tree is noted in the common directory, and no tree writes it owed again - in its own
+// feature alone, so another feature's trigger of the same name is still owed.
 #[test]
 fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
     let d = clone_at("t321-ruled");

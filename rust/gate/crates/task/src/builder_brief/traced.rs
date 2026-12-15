@@ -1,20 +1,20 @@
-//! A `MAIN` REPAIR'S PLAN STEPS, NAMED IN THE FEATURE ITS REDS TRACE TO (477 T396; r461, 2026-12-12). A lane repair held under
-//! `main` - a red alone batch of develop's own commits (465 T03), a taskless ejection (468 T54) - has no feature of its own, and its
-//! brief's STOP POINT named `make plan-delta F=main`, which the plan steps refuse ("no single specs/main* directory with a plan.md";
-//! `make decide` likewise): r461's builder found T389's commit, wrote fix.md's ticked-task repair section (`### T389 repair r461
-//! (...)`, 477 T342) and its Approach block into 477's open plan by hand, and asked `make decide F=477 T=T389` and `make plan-delta
-//! F=477`. The brief now names that form: the commits the repair reads - its ejected changes, else the alone batch's `review_only`
-//! (the lane's `snapshot/alone.rs`, step 1: develop's own commits the review read) - traced by their subjects' `<feature> T<n>:`
-//! (the hand-in's own form), one touching a red unit's crate first and the latest of those; where none traces, how to find it. The
-//! hand-in stays the entry's (`T=r<n> F=main`): only the plan steps move.
+// A `MAIN` REPAIR'S PLAN STEPS, NAMED IN THE FEATURE ITS REDS TRACE TO (477 T396; r461, 2026-12-12). A lane repair held under
+// `main` - a red alone batch of develop's own commits (465 T03), a taskless ejection (468 T54) - has no feature of its own, and its
+// brief's STOP POINT named `make plan-delta F=main`, which the plan steps refuse ("no single specs/main* directory with a plan.md";
+// `make decide` likewise): r461's builder found T389's commit, wrote fix.md's ticked-task repair section (`### T389 repair r461
+// (...)`, 477 T342) and its Approach block into 477's open plan by hand, and asked `make decide F=477 T=T389` and `make plan-delta
+// F=477`. The brief now names that form: the commits the repair reads - its ejected changes, else the alone batch's `review_only`
+// (the lane's `snapshot/alone.rs`, step 1: develop's own commits the review read) - traced by their subjects' `<feature> T<n>:`
+// (the hand-in's own form), one touching a red unit's crate first and the latest of those; where none traces, how to find it. The
+// hand-in stays the entry's (`T=r<n> F=main`): only the plan steps move.
 
 use std::path::Path;
 
 use l7r_shared::builder_queue::repairs::Repair;
 use serde_json::Value;
 
-/// The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in
-/// the feature the commit its reds trace to is a task of (the module's doc), or how to find that feature where none traces.
+// The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in
+// the feature the commit its reds trace to is a task of (the module's doc), or how to find that feature where none traces.
 pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     let id = &r.id;
     let Some((key, task)) = traced(r, clone, common) else {
@@ -32,7 +32,7 @@ pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in specs/{dir}'s open plan, `make decide F={key} T={task}`, the plan review (`make plan-delta F={key}`)")
 }
 
-/// The feature key and task the repair `r`'s commits trace to (the module's doc); none where no subject names one.
+// The feature key and task the repair `r`'s commits trace to (the module's doc); none where no subject names one.
 fn traced(r: &Repair, clone: &Path, common: &Path) -> Option<(String, String)> {
     let commits = if r.changes.is_empty() {
         reviewed(common, &r.batch)
@@ -60,7 +60,7 @@ fn traced(r: &Repair, clone: &Path, common: &Path) -> Option<(String, String)> {
     named.into_iter().nth(at).map(|(_, kt)| kt)
 }
 
-/// The `review_only` commits of the batch `batch`'s line in the lane's log; none where it has none.
+// The `review_only` commits of the batch `batch`'s line in the lane's log; none where it has none.
 fn reviewed(common: &Path, batch: &str) -> Vec<String> {
     let dir = common.join(l7r_shared::lane_wake::DIR);
     l7r_shared::lane_log::lines_of(&dir.join(l7r_shared::lane_wake::FILE))
@@ -71,7 +71,7 @@ fn reviewed(common: &Path, batch: &str) -> Vec<String> {
         .collect()
 }
 
-/// The feature key and first task a hand-in's subject names, `477 T389: ...` or `477 T389,T390: ...`; none for any other form.
+// The feature key and first task a hand-in's subject names, `477 T389: ...` or `477 T389,T390: ...`; none for any other form.
 fn of_subject(subject: &str) -> Option<(String, String)> {
     let (key, rest) = subject.trim().split_once(' ')?;
     let task: String = rest

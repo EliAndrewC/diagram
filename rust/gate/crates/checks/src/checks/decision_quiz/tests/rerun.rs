@@ -1,5 +1,5 @@
-//! A run names its readers and a rerun takes the reader and the grader alone, owed by any file of the decision (483 T30, T28 folded
-//! in; spec US8 scenario 3, FR-030, SC-018; plan D15).
+// A run names its readers and a rerun takes the reader and the grader alone, owed by any file of the decision (483 T30, T28 folded
+// in; spec US8 scenario 3, FR-030, SC-018; plan D15).
 
 use std::path::Path;
 
@@ -15,7 +15,7 @@ fn with<'a>(s: Step<'a>, readers: &'a str) -> Step<'a> {
     }
 }
 
-/// A first run of `SOME_RULE` carried to its record, both readers answering and the grader grading.
+// A first run of `SOME_RULE` carried to its record, both readers answering and the grader grading.
 fn first_run(root: &Path, out: &Path, stamp: &str) {
     put(out, "writer/questions.md", QUESTIONS);
     step(&at(root, "SOME_RULE", out, stamp, None)).unwrap();

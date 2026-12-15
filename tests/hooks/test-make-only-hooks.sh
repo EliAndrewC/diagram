@@ -490,7 +490,7 @@ dead=$(dead_make_names "$HERE/../..")
 # module and an agent line (only the message and the agent line count), beside a live one and a retired one
 S="$GUARD_LOG_ROOT/dead-names"; mkdir -p "$S/rust/guard/src" "$S/rust/gate/crates/x/src" "$S/.claude/agents"
 printf 'live: ## a rule\n\t@true\n' > "$S/Makefile"
-printf '%s\n' 'const A: &str = "run `make dead-one` now";' '/// a doc comment naming `make dead-two`' 'const B: &str = "use `make live`";' \
+printf '%s\n' 'const A: &str = "run `make dead-one` now";' '// a doc comment naming `make dead-two`' 'const B: &str = "use `make live`";' \
   '#[cfg(test)]' 'const T: &str = "`make dead-three`";' > "$S/rust/guard/src/a.rs"
 printf '%s\n' 'const C: &str = "make sure and `make claims-*`";' > "$S/rust/gate/crates/x/src/b.rs"
 printf '%s\n' 'Run `make dead-four` first.' '`make dead-five` left with the Python engine.' > "$S/.claude/agents/a.md"

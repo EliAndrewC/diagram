@@ -1,5 +1,5 @@
-//! `make repair-moot BY=` (477 T166) on r359's shape: a change handed in, ejected and reverted, the round arbiter's continue asking
-//! its route of the change, and a later hand-in carrying that route out, on `staging` (or main). Every refusal writes nothing.
+// `make repair-moot BY=` (477 T166) on r359's shape: a change handed in, ejected and reverted, the round arbiter's continue asking
+// its route of the change, and a later hand-in carrying that route out, on `staging` (or main). Every refusal writes nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -32,8 +32,8 @@ fn line(l: &Value) -> String {
     l.to_string() + "\n"
 }
 
-/// The change handed in as 484 T09 and reverted; the arbiter's repair r359 of it; 477 T165 re-applying it, handed in at `handed`,
-/// standing on `staging` alone. `done_of_change`: whether the pool's log holds the change's own done line.
+// The change handed in as 484 T09 and reverted; the arbiter's repair r359 of it; 477 T165 re-applying it, handed in at `handed`,
+// standing on `staging` alone. `done_of_change`: whether the pool's log holds the change's own done line.
 fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -84,7 +84,7 @@ impl World {
         std::fs::write(&file, std::fs::read_to_string(&file).unwrap() + &line(l)).unwrap();
     }
 
-    /// Refused with `code`, its words holding `says`, nothing written.
+    // Refused with `code`, its words holding `says`, nothing written.
     fn refused(&self, id: &str, reason: &str, by: &str, code: i32, says: &str) {
         let before = self.pool();
         let r = moot_by(&self.common, Some(id), Some(reason), by, NOW);

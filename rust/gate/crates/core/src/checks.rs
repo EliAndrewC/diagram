@@ -1,5 +1,5 @@
-//! What the text checks share with the rest of the gate (feature 449 T92, from `checks.rs` and `checks/spec_figures.rs`): git's text,
-//! a scratch directory, Python's line split and `repr`, an extension test, and THE ONE DEFINITION OF A FIGURE (spec D4).
+// What the text checks share with the rest of the gate (feature 449 T92, from `checks.rs` and `checks/spec_figures.rs`): git's text,
+// a scratch directory, Python's line split and `repr`, an extension test, and THE ONE DEFINITION OF A FIGURE (spec D4).
 
 use std::path::Path;
 use std::process::Command;
@@ -19,7 +19,7 @@ fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// A figure with a unit: the longest unit first, so `minutes` is not read as `m`.
+// A figure with a unit: the longest unit first, so `minutes` is not read as `m`.
 #[must_use]
 pub fn figure_source() -> String {
     let mut units: Vec<String> = UNITS.iter().map(|u| u.replace(' ', "\\ ")).collect();
@@ -30,13 +30,13 @@ pub fn figure_source() -> String {
     )
 }
 
-/// Python's `\\w` holds every numeric character: a figure followed by a superscript (`2,179 px\u{b2}`) is no figure there.
+// Python's `\\w` holds every numeric character: a figure followed by a superscript (`2,179 px\u{b2}`) is no figure there.
 pub static FIGURE: LazyLock<Regex> =
     LazyLock::new(|| re(&figure_source().replace(r"\w", r"\w\p{N}")));
-/// A one-shot observation's label.
+// A one-shot observation's label.
 pub static ONE_SHOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b"));
 
-/// `git <args>`'s text; empty where it fails, as the Python's unchecked calls read it.
+// `git <args>`'s text; empty where it fails, as the Python's unchecked calls read it.
 #[must_use]
 pub fn git_text(root: &Path, args: &[&str]) -> String {
     let done = Command::new("git").arg("-C").arg(root).args(args).output();
@@ -47,13 +47,13 @@ pub fn git_text(root: &Path, args: &[&str]) -> String {
         })
 }
 
-/// A scratch directory of this process, `l7r-gate-check-{tag}-{pid}-{seq}`, removed when the value is dropped (feature 449 T101): hold
-/// it for as long as the directory is used.
+// A scratch directory of this process, `l7r-gate-check-{tag}-{pid}-{seq}`, removed when the value is dropped (feature 449 T101): hold
+// it for as long as the directory is used.
 pub fn scratch(tag: &str) -> TempDir {
     TempDir::new(&format!("gate-check-{tag}"))
 }
 
-/// Python's `str.splitlines`: a form feed and the Unicode line separators end a line too, so a reported line number agrees.
+// Python's `str.splitlines`: a form feed and the Unicode line separators end a line too, so a reported line number agrees.
 pub fn py_lines(text: &str) -> impl Iterator<Item = &str> {
     text.split_inclusive([
         '\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\u{85}', '\u{2028}', '\u{2029}',
@@ -71,7 +71,7 @@ pub fn py_lines(text: &str) -> impl Iterator<Item = &str> {
     })
 }
 
-/// A JSON value as Python's `repr` prints it, for a message.
+// A JSON value as Python's `repr` prints it, for a message.
 #[must_use]
 pub fn py_repr(value: &serde_json::Value) -> String {
     use serde_json::Value;
@@ -107,13 +107,13 @@ pub fn py_repr(value: &serde_json::Value) -> String {
     }
 }
 
-/// Does this path carry the extension?
+// Does this path carry the extension?
 #[must_use]
 pub fn has_ext(path: &str, ext: &str) -> bool {
     Path::new(path).extension().is_some_and(|e| e == ext)
 }
 
-/// The one definition of a figure with a unit, and of a one-shot label (`spec_figures`), for the plan lint.
+// The one definition of a figure with a unit, and of a one-shot label (`spec_figures`), for the plan lint.
 #[must_use]
 pub fn figure_pattern() -> &'static Regex {
     &FIGURE

@@ -1,5 +1,5 @@
-//! The runner's own dispatch (468 T78): nothing started at the knob's default; at `runner` the agent started detached with the
-//! batch's marker, its end read as ended; and a moved line whose agent ended with no reply written again unmoved, once, which wakes.
+// The runner's own dispatch (468 T78): nothing started at the knob's default; at `runner` the agent started detached with the
+// batch's marker, its end read as ended; and a moved line whose agent ended with no reply written again unmoved, once, which wakes.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -19,7 +19,7 @@ const BY: By = By {
     utc: "2026-12-02T12:00:00Z",
 };
 
-/// A clone at `dir`, its common directory made.
+// A clone at `dir`, its common directory made.
 fn clone(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(tag);
     let common = t.path().join(".git");
@@ -27,7 +27,7 @@ fn clone(tag: &str) -> (TempDir, PathBuf) {
     (t, common)
 }
 
-/// Whether `done` holds within `limit`, asked every 20 ms.
+// Whether `done` holds within `limit`, asked every 20 ms.
 fn within(limit: Duration, done: impl Fn() -> bool) -> bool {
     let start = Instant::now();
     let mut held = done();
@@ -143,7 +143,7 @@ fn an_agent_that_ended_with_no_reply_is_written_again_unmoved_once() {
     assert!(wake(&common, "2026-12-02T10:31:00Z", &proc).is_empty());
 }
 
-/// The argv a stand-in `claude` was started with, one argument a line, once its output holds `last`.
+// The argv a stand-in `claude` was started with, one argument a line, once its output holds `last`.
 fn argv_of(log: &Path, last: &str) -> Vec<String> {
     assert!(within(FIVE_S, || std::fs::read_to_string(log)
         .is_ok_and(|t| t.lines().any(|l| l == last))));
@@ -259,8 +259,8 @@ fn the_program_is_the_named_one_else_claude_but_never_claude_under_a_test() {
     assert_eq!(program(&marked, false), None);
 }
 
-/// 477 T02: the spawn returns before the kernel sets where the new program's environment lies, so an agent read at once read as
-/// ended - 203 of 400 on the old code; [`super::start_in`] waits for its marker.
+// 477 T02: the spawn returns before the kernel sets where the new program's environment lies, so an agent read at once read as
+// ended - 203 of 400 on the old code; [`super::start_in`] waits for its marker.
 #[test]
 fn a_started_agent_reads_alive_at_once() {
     let (t, common) = clone("lane-dispatch-settle");
@@ -276,7 +276,7 @@ fn a_started_agent_reads_alive_at_once() {
     assert_eq!(missed, 0);
 }
 
-/// An agent that ends at once is not waited on to [`super::SETTLE`]: its end reads as ended.
+// An agent that ends at once is not waited on to [`super::SETTLE`]: its end reads as ended.
 #[test]
 fn an_agent_that_ends_at_once_is_not_waited_on() {
     let (t, common) = clone("lane-dispatch-settle-ended");
@@ -291,8 +291,8 @@ fn an_agent_that_ends_at_once_is_not_waited_on() {
     )));
 }
 
-/// 477 T12 (f310): an agent's stderr goes to `<output>.err`, its output file holding its stdout alone, so the reap's `ran_out`
-/// never reads `claude -p`'s startup stderr line as its run's end.
+// 477 T12 (f310): an agent's stderr goes to `<output>.err`, its output file holding its stdout alone, so the reap's `ran_out`
+// never reads `claude -p`'s startup stderr line as its run's end.
 #[test]
 fn an_agents_stderr_is_kept_beside_its_output() {
     let (t, common) = clone("lane-dispatch-stderr");
@@ -309,8 +309,8 @@ fn an_agents_stderr_is_kept_beside_its_output() {
             .is_ok_and(|e| e == "started\n")));
 }
 
-/// 477 T513: a start that fails says why - an output file it cannot make (a name past the file system's 255 bytes, r512's), a
-/// program that does not start - where it read as none, the lane's line saying only that the builder did not start.
+// 477 T513: a start that fails says why - an output file it cannot make (a name past the file system's 255 bytes, r512's), a
+// program that does not start - where it read as none, the lane's line saying only that the builder did not start.
 #[test]
 fn a_failed_start_says_why() {
     let (t, common) = clone("lane-dispatch-start-said");

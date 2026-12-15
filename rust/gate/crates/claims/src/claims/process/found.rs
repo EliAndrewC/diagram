@@ -1,12 +1,12 @@
-//! The process claims as the tree holds them now (feature 479 T15; plan D14): each `PROCESS:` citation that `cite` reads, a claim of
-//! the unit it sits in, fingerprinted on that unit's text (`code`) and on each cited ident's decision blocks (`decision.md`'s, or `CLAUDE.md`'s then `why.md`'s, 483 plan D3) and `ident.json`
-//! (`pages`, `research`), as a research claim is on its unit and its cited pages.
-//!
-//! ITS UNIT, by the file's kind: in Rust the item of the claims crate's own reader (`units::items`, D14's reused reader) whose
-//! lines, with the comments and attributes directly above it, hold the citation - T06's marker rule - else the whole file (a `//!`
-//! module citation); in Markdown the section under the nearest heading above it, to the next heading of its level or higher, else the
-//! whole file; in a script, a Makefile or TOML the run of non-blank lines around it. A unit renamed or moved is a new claim, owed a
-//! fresh check (D14: the one-time migrations not reused).
+// The process claims as the tree holds them now (feature 479 T15; plan D14): each `PROCESS:` citation that `cite` reads, a claim of
+// the unit it sits in, fingerprinted on that unit's text (`code`) and on each cited ident's decision blocks (`decision.md`'s, or `CLAUDE.md`'s then `why.md`'s, 483 plan D3) and `ident.json`
+// (`pages`, `research`), as a research claim is on its unit and its cited pages.
+//
+// ITS UNIT, by the file's kind: in Rust the item of the claims crate's own reader (`units::items`, D14's reused reader) whose
+// lines, with the comments and attributes directly above it, hold the citation - T06's marker rule - else the whole file (a
+// module header's citation); in Markdown the section under the nearest heading above it, to the next heading of its level or higher, else the
+// whole file; in a script, a Makefile or TOML the run of non-blank lines around it. A unit renamed or moved is a new claim, owed a
+// fresh check (D14: the one-time migrations not reused).
 
 use std::path::Path;
 
@@ -15,39 +15,39 @@ use serde_json::{json, Map, Value};
 use super::cite;
 use crate::claims::units::{items, section_blocks, sha};
 
-/// The two words that stand in an ident's place (plan D9).
+// The two words that stand in an ident's place (plan D9).
 pub const WORDS: [&str; 2] = ["GUESS", "NONE"];
 
-/// One process claim where it stands.
+// One process claim where it stands.
 #[derive(Clone, Debug)]
 pub struct Claim {
-    /// `<path>::<unit>#<IDENT>[+<IDENT>...]`, `@<n>` after it for the n-th (2 on) of one unit citing the same.
+    // `<path>::<unit>#<IDENT>[+<IDENT>...]`, `@<n>` after it for the n-th (2 on) of one unit citing the same.
     pub key: String,
     pub path: String,
-    /// The citation's line, 1 on.
+    // The citation's line, 1 on.
     pub line: usize,
-    /// The citation's line as written, trimmed.
+    // The citation's line as written, trimmed.
     pub said: String,
     pub names: Vec<String>,
     pub unit: String,
-    /// The unit's first line, 1 on, and its text.
+    // The unit's first line, 1 on, and its text.
     pub first: usize,
     pub text: String,
     pub code: String,
-    /// IDENT -> {"blocks": [its decision blocks' digests], "ident": its `ident.json`'s digest}.
+    // IDENT -> {"blocks": [its decision blocks' digests], "ident": its `ident.json`'s digest}.
     pub pages: Map<String, Value>,
     pub research: String,
 }
 
 impl Claim {
-    /// The idents it cites, `GUESS` and `NONE` left out.
+    // The idents it cites, `GUESS` and `NONE` left out.
     pub fn idents(&self) -> impl Iterator<Item = &String> {
         self.names.iter().filter(|n| !WORDS.contains(&n.as_str()))
     }
 }
 
-/// An ident's decision files at `root` in their order, each with its text ("" where it has none): `decision.md` in the old layout,
-/// `CLAUDE.md` then `why.md` in the new (feature 483 plan D3, `super::decision_files`).
+// An ident's decision files at `root` in their order, each with its text ("" where it has none): `decision.md` in the old layout,
+// `CLAUDE.md` then `why.md` in the new (feature 483 plan D3, `super::decision_files`).
 pub fn decision(root: &Path, ident: &str) -> Vec<(&'static str, String)> {
     let dir = root.join(super::DIR).join(ident);
     super::decision_files(&dir)
@@ -56,8 +56,8 @@ pub fn decision(root: &Path, ident: &str) -> Vec<(&'static str, String)> {
         .collect()
 }
 
-/// An ident's decision blocks at `root`: each of its decision files' blocks (`blocks`), chained in the files' order (483 plan D3) -
-/// an old-layout ident's are its `decision.md`'s alone, as before.
+// An ident's decision blocks at `root`: each of its decision files' blocks (`blocks`), chained in the files' order (483 plan D3) -
+// an old-layout ident's are its `decision.md`'s alone, as before.
 pub fn decision_blocks(root: &Path, ident: &str) -> Vec<(String, String)> {
     decision(root, ident)
         .iter()
@@ -65,13 +65,13 @@ pub fn decision_blocks(root: &Path, ident: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// An ident's `ident.json` at `root`, "" where it has none.
+// An ident's `ident.json` at `root`, "" where it has none.
 pub fn ident_json(root: &Path, ident: &str) -> String {
     std::fs::read_to_string(root.join(super::DIR).join(ident).join("ident.json"))
         .unwrap_or_default()
 }
 
-/// A decision file's blocks, folded as a procedure section's are (`units::section_blocks`), each with its digest.
+// A decision file's blocks, folded as a procedure section's are (`units::section_blocks`), each with its digest.
 pub fn blocks(text: &str) -> Vec<(String, String)> {
     section_blocks(text)
         .into_iter()
@@ -79,7 +79,7 @@ pub fn blocks(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The unit holding line `at` (1 on) of `text`, the file at `path`: (its name, its first line, its text).
+// The unit holding line `at` (1 on) of `text`, the file at `path`: (its name, its first line, its text).
 fn unit_of(path: &str, text: &str, at: usize) -> (String, usize, String) {
     let lines: Vec<&str> = text.lines().collect();
     let whole = || ("(file)".to_owned(), 1, text.to_owned());
@@ -95,9 +95,7 @@ fn unit_of(path: &str, text: &str, at: usize) -> (String, usize, String) {
                 let mut top = first;
                 while top > 1 {
                     let above = lines[top - 2].trim_start();
-                    if (above.starts_with("//") && !above.starts_with("//!"))
-                        || above.starts_with("#[")
-                    {
+                    if above.starts_with("//") || above.starts_with("#[") {
                         top -= 1;
                     } else {
                         break;
@@ -145,8 +143,8 @@ fn unit_of(path: &str, text: &str, at: usize) -> (String, usize, String) {
     (name, lo, span(lo, hi))
 }
 
-/// A Makefile rule line's first target (485 T28: a citation's key is its target alone, never the recipe's help text, whose commas
-/// broke `claims-bundle UNITS=`), none for a comment, a recipe line, an assignment (`:=`, `::=`, `=`) or another line.
+// A Makefile rule line's first target (485 T28: a citation's key is its target alone, never the recipe's help text, whose commas
+// broke `claims-bundle UNITS=`), none for a comment, a recipe line, an assignment (`:=`, `::=`, `=`) or another line.
 fn rule_target(line: &str) -> Option<&str> {
     if line.starts_with(['#', '\t', ' ']) {
         return None;
@@ -157,7 +155,7 @@ fn rule_target(line: &str) -> Option<&str> {
     (!assigns).then(|| head.split_whitespace().next()).flatten()
 }
 
-/// The pages of a claim citing `names` at `root`, and their digest.
+// The pages of a claim citing `names` at `root`, and their digest.
 fn pages(root: &Path, names: &[String]) -> (Map<String, Value>, String) {
     let mut out = Map::new();
     for n in names.iter().filter(|n| !WORDS.contains(&n.as_str())) {
@@ -174,7 +172,7 @@ fn pages(root: &Path, names: &[String]) -> (Map<String, Value>, String) {
     (out, research)
 }
 
-/// The claims of one file's text at `path`, read at `root`.
+// The claims of one file's text at `path`, read at `root`.
 pub fn of_file(root: &Path, path: &str, text: &str) -> Vec<Claim> {
     let mut out: Vec<Claim> = Vec::new();
     let lines: Vec<&str> = text.lines().collect();
@@ -212,7 +210,7 @@ pub fn of_file(root: &Path, path: &str, text: &str) -> Vec<Claim> {
     out
 }
 
-/// Every process claim at `root`, by key.
+// Every process claim at `root`, by key.
 pub fn all(root: &Path) -> Vec<Claim> {
     let mut out: Vec<Claim> = cite::files(root)
         .iter()

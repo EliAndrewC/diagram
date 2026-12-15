@@ -1,6 +1,6 @@
-//! The hand-in's Phase lines (feature 462 T586): `make builder-done` held a builder 39 to 157 foreground seconds a task with nothing
-//! in the record saying on what (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step writes one line, `src`
-//! `hand-in` - never `land`, which the readers count as a landing - and each check of the first pass one `pass:<name>` line.
+// The hand-in's Phase lines (feature 462 T586): `make builder-done` held a builder 39 to 157 foreground seconds a task with nothing
+// in the record saying on what (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step writes one line, `src`
+// `hand-in` - never `land`, which the readers count as a landing - and each check of the first pass one `pass:<name>` line.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -14,7 +14,7 @@ use super::{
 };
 use super::{clear, tool};
 
-/// Every Phase line in the clone's event logs, in the order written.
+// Every Phase line in the clone's event logs, in the order written.
 fn lines(root: &Path) -> Vec<Value> {
     let mut logs: Vec<_> = std::fs::read_dir(root.join(".git/l7r-events"))
         .into_iter()
@@ -35,13 +35,13 @@ fn lines(root: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// The hand-in's steps written, each with its code.
+// The hand-in's steps written, each with its code.
 pub(super) fn steps(root: &Path) -> Vec<(String, i64)> {
     steps_of(root, None)
 }
 
-/// [`steps`] of `task`'s hand-ins alone, where one is named: the steps and the first pass's checks, a step's parts (462 T604,
-/// [`parts`]) left out.
+// [`steps`] of `task`'s hand-ins alone, where one is named: the steps and the first pass's checks, a step's parts (462 T604,
+// [`parts`]) left out.
 pub(super) fn steps_of(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
     every(root, task)
         .into_iter()
@@ -49,7 +49,7 @@ pub(super) fn steps_of(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
         .collect()
 }
 
-/// The parts `step` wrote of itself (`<step>:<part>`, 462 T604), each by its part's name, in the order written.
+// The parts `step` wrote of itself (`<step>:<part>`, 462 T604), each by its part's name, in the order written.
 fn parts(root: &Path, step: &str) -> Vec<String> {
     let head = format!("{step}:");
     every(root, None)

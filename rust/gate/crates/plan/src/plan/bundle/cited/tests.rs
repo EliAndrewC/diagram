@@ -1,4 +1,4 @@
-//! What a block cites, read from where its name points (461 T68).
+// What a block cites, read from where its name points (461 T68).
 
 use std::path::Path;
 
@@ -17,8 +17,8 @@ fn read(dir: &Path, name: &str) -> String {
     std::fs::read_to_string(dir.join(name)).unwrap()
 }
 
-/// A cited task's section archived in a split feature is read from the part the archive's index names for it (464 T141: the tick now
-/// moves every ticked task's section), and a plan.md heading that only mentions the task is not its section.
+// A cited task's section archived in a split feature is read from the part the archive's index names for it (464 T141: the tick now
+// moves every ticked task's section), and a plan.md heading that only mentions the task is not its section.
 #[test]
 fn an_archived_task_s_section_is_read_through_the_index() {
     let root = repo();
@@ -62,10 +62,10 @@ fn an_archived_task_s_section_is_read_through_the_index() {
     assert!(!cited.contains("<!-- feature 451 T274 -->\n- **D3. WRONG"));
 }
 
-/// A decision named with another feature's task, `451 T274's D3 (its gloss), D13 (...), D5`, is that task's section's, from that feature's
-/// plan.md or plan-done.md, every id of the glossed run; a plan's `### D7 - title` decision is read; a section's own indented `- **D1.`
-/// decisions are its own; a bare id found nowhere is named NOT FOUND (461 T68: 461 T61's bundle carried 451's plan-level D3 for T274's
-/// and dropped D13 and D5; 461 T65's carried nothing, 461's decisions all being headings).
+// A decision named with another feature's task, `451 T274's D3 (its gloss), D13 (...), D5`, is that task's section's, from that feature's
+// plan.md or plan-done.md, every id of the glossed run; a plan's `### D7 - title` decision is read; a section's own indented `- **D1.`
+// decisions are its own; a bare id found nowhere is named NOT FOUND (461 T68: 461 T61's bundle carried 451's plan-level D3 for T274's
+// and dropped D13 and D5; 461 T65's carried nothing, 461's decisions all being headings).
 #[test]
 fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
     let root = repo();
@@ -127,10 +127,10 @@ fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
     assert!(cited.contains("<!-- feature 451 -->\n- **FR-001**: NOT FOUND"));
 }
 
-/// A task's numbered decision, `T16's Decision 3` (`Decisions 2 and 5`, `451 T16's Decision 1`), is read from that task's `**Decisions**`
-/// list, never its Approach checklist's same number; a spec file's entry, `data-model.md, "A repair entry"` or `data-model.md's repair
-/// entry`, is its heading's section, a quoted phrase no heading holds its paragraph; each not found is a NOT FOUND line; request.md's
-/// quotes are the request's own words, carried beside (461 T69: 461 T65's bundle carried none of them).
+// A task's numbered decision, `T16's Decision 3` (`Decisions 2 and 5`, `451 T16's Decision 1`), is read from that task's `**Decisions**`
+// list, never its Approach checklist's same number; a spec file's entry, `data-model.md, "A repair entry"` or `data-model.md's repair
+// entry`, is its heading's section, a quoted phrase no heading holds its paragraph; each not found is a NOT FOUND line; request.md's
+// quotes are the request's own words, carried beside (461 T69: 461 T65's bundle carried none of them).
 #[test]
 fn a_task_s_numbered_decision_and_a_spec_file_s_entry_are_carried() {
     let root = repo();
@@ -181,8 +181,8 @@ fn a_task_s_numbered_decision_and_a_spec_file_s_entry_are_carried() {
     }
 }
 
-/// A clause after a task's run naming the run's own feature cuts nothing from it; a task named with no number is this feature's, read
-/// from its section; and a block's bare decision its task's other block defines is that section's own (461 T68, T68's plan review).
+// A clause after a task's run naming the run's own feature cuts nothing from it; a task named with no number is this feature's, read
+// from its section; and a block's bare decision its task's other block defines is that section's own (461 T68, T68's plan review).
 #[test]
 fn a_task_s_run_keeps_its_clause_and_an_unnumbered_task_is_this_feature_s() {
     let root = repo();
@@ -219,8 +219,8 @@ fn a_task_s_run_keeps_its_clause_and_an_unnumbered_task_is_this_feature_s() {
     assert!(!read(m.parent().unwrap(), "spec-cited.md").contains("PLAN ONE"));
 }
 
-/// A template's placeholder quote, `data-model.md, "<words>"`, names no entry and writes no NOT FOUND line; a real quote beside it is
-/// still read (461 T71: 461 T69's bundle wrote a NOT FOUND line for `"<words>"`).
+// A template's placeholder quote, `data-model.md, "<words>"`, names no entry and writes no NOT FOUND line; a real quote beside it is
+// still read (461 T71: 461 T69's bundle wrote a NOT FOUND line for `"<words>"`).
 #[test]
 fn a_placeholder_quote_is_no_citation() {
     let root = repo();
@@ -242,9 +242,9 @@ fn a_placeholder_quote_is_no_citation() {
     assert!(!cited.contains("<words>"));
 }
 
-/// Another task's labeled decision, `T259-D1` (or `451 T274-D2`), is that task's section's, read as `T259's D1` is; the block's own
-/// task's label, `T269-D1`, is the block's and carries nothing (474 T14: 451 T269's blocks cited T259-D1 and T259-D3, and its
-/// bundle's spec-cited.md came out empty - the label was dropped whole before the ids were read, 451 T257's fix for the own label).
+// Another task's labeled decision, `T259-D1` (or `451 T274-D2`), is that task's section's, read as `T259's D1` is; the block's own
+// task's label, `T269-D1`, is the block's and carries nothing (474 T14: 451 T269's blocks cited T259-D1 and T259-D3, and its
+// bundle's spec-cited.md came out empty - the label was dropped whole before the ids were read, 451 T257's fix for the own label).
 #[test]
 fn another_task_s_labeled_decision_is_that_task_s() {
     let root = repo();

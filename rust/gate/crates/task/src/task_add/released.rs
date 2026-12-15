@@ -1,16 +1,16 @@
-//! A FILING FROM A RELEASED POOL TREE (feature 464 T147). A builder files what it finds from its own tree (451 T289), and its hand-in
-//! commits the tree whole - but a filing made AFTER `make builder-done` was left uncommitted in the released tree: 461 T247's builder
-//! filed T250 in t269 (2026-11-30 ~12:30Z), 464 T58's builder T112 in b2 the night before. The task was unbriefable ("no task T250")
-//! and the tree refused its next handout until the coordinator carried the work by hand.
-//!
-//! So `make task-add` in a pool tree no task holds (its hand-in done, or never handed out) commits the filing there - its tasks.md
-//! and plan.md, and the records its first step archived into (484 T59), nothing else - and files that commit onto `staging` as `make file-staged` does, through the land crate's door
-//! `land --file-onto-staging <sha>` (464 T130's, run as the gate binary's program: the land crate builds on this one). At a
-//! `hand-in-base` other than `staged` no branch would carry it, so the filing is refused before anything is written, naming the
-//! two routes that do. A held tree's filing is untouched: its hand-in commits it.
-//!
-//! Chosen over "builder-done refuses before a pending filing": builder-done cannot see a filing made after it, which is the case
-//! that went wrong; the brief's own order (HAND IN last, the report after it) puts a late find exactly there.
+// A FILING FROM A RELEASED POOL TREE (feature 464 T147). A builder files what it finds from its own tree (451 T289), and its hand-in
+// commits the tree whole - but a filing made AFTER `make builder-done` was left uncommitted in the released tree: 461 T247's builder
+// filed T250 in t269 (2026-11-30 ~12:30Z), 464 T58's builder T112 in b2 the night before. The task was unbriefable ("no task T250")
+// and the tree refused its next handout until the coordinator carried the work by hand.
+//
+// So `make task-add` in a pool tree no task holds (its hand-in done, or never handed out) commits the filing there - its tasks.md
+// and plan.md, and the records its first step archived into (484 T59), nothing else - and files that commit onto `staging` as `make file-staged` does, through the land crate's door
+// `land --file-onto-staging <sha>` (464 T130's, run as the gate binary's program: the land crate builds on this one). At a
+// `hand-in-base` other than `staged` no branch would carry it, so the filing is refused before anything is written, naming the
+// two routes that do. A held tree's filing is untouched: its hand-in commits it.
+//
+// Chosen over "builder-done refuses before a pending filing": builder-done cannot see a filing made after it, which is the case
+// that went wrong; the brief's own order (HAND IN last, the report after it) puts a late find exactly there.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -22,12 +22,12 @@ use l7r_shared::layout::Layout;
 use crate::tick::Env;
 use crate::{git, reply, Reply};
 
-/// A pool tree no task holds: its repository's git common directory.
+// A pool tree no task holds: its repository's git common directory.
 pub(super) struct Released {
     common: PathBuf,
 }
 
-/// `root` is a builder's pool tree that no task holds (the coordinator's tree and a held tree are not).
+// `root` is a builder's pool tree that no task holds (the coordinator's tree and a held tree are not).
 pub(super) fn of(root: &Path) -> Option<Released> {
     // the resolver, from the files (463 T065): a git ask that failed answered "", which read no registry
     let common = l7r_shared::layout::common_dir(root)?;
@@ -40,7 +40,7 @@ pub(super) fn of(root: &Path) -> Option<Released> {
         .map(|_| Released { common })
 }
 
-/// The refusal, before anything is written, where no branch would carry a released tree's filing.
+// The refusal, before anything is written, where no branch would carry a released tree's filing.
 pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> {
     let base = l7r_shared::tiers::hand_in_base(&r.common);
     (base != Ok(Base::Staged)).then(|| {
@@ -56,7 +56,7 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
     })
 }
 
-/// The filing `tid` of `d` committed in the released tree `root` and filed onto `staging`; `said` is the filing's own reply.
+// The filing `tid` of `d` committed in the released tree `root` and filed onto `staging`; `said` is the filing's own reply.
 pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();

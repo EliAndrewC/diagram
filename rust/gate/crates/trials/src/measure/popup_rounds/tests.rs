@@ -1,4 +1,4 @@
-//! Each number the count gives, and every way of asking for it.
+// Each number the count gives, and every way of asking for it.
 
 use serde_json::{json, Value};
 
@@ -57,9 +57,9 @@ fn a_tie_rounds_as_python_rounds() {
     assert!((two_places(1.5) - 1.5).abs() < f64::EPSILON);
 }
 
-/// The develop branch layout (463 T067): a main checkout holding the common directory and its open checks' state, with one commit,
-/// and the coordinator's tree at `<checkout>/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the
-/// registry naming it. The count is asked of that tree.
+// The develop branch layout (463 T067): a main checkout holding the common directory and its open checks' state, with one commit,
+// and the coordinator's tree at `<checkout>/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the
+// registry naming it. The count is asked of that tree.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let root = crate::checks::scratch(tag);
     let tree = root.join(".worktrees/coordinator");
@@ -105,7 +105,7 @@ fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     (root, tree)
 }
 
-/// The state is read from the common directory the tree's checkout holds, never from the tree's own `.git` file.
+// The state is read from the common directory the tree's checkout holds, never from the tree's own `.git` file.
 #[test]
 fn a_tree_is_reported_in_words_or_as_json() {
     let (_root, tree) = world("popup-tree");

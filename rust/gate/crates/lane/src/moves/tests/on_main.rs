@@ -1,6 +1,6 @@
-//! 477 T115: AN OWED REPAIR WHOSE CHANGE `origin/main` ALREADY HOLDS, closed by the lane on its own. r329's shape (2026-12-07): lane-267
-//! ejected 5b145f35a1 (`with` r328) by a revert, 477 T91's carry put its line back, and both reached `origin/main` - the entry stayed
-//! owed from 14:05Z to past 16:00Z, the batch behind it waiting, until its builder found nothing to do.
+// 477 T115: AN OWED REPAIR WHOSE CHANGE `origin/main` ALREADY HOLDS, closed by the lane on its own. r329's shape (2026-12-07): lane-267
+// ejected 5b145f35a1 (`with` r328) by a revert, 477 T91's carry put its line back, and both reached `origin/main` - the entry stayed
+// owed from 14:05Z to past 16:00Z, the batch behind it waiting, until its builder found nothing to do.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ use super::super::{before_next, sweep, ON_MAIN_REASON};
 const NOW: &str = "2026-12-07T14:06:00Z";
 const STOOD: &str = "rust/gate/crates/rustc/src/rustc/kept/stood.rs";
 const BARE: &str = "const KEEP: usize = 8;\n";
-const GUESS: &str = "/// PROCESS: GUESS\nconst KEEP: usize = 8;\n";
+const GUESS: &str = "// PROCESS: GUESS\nconst KEEP: usize = 8;\n";
 
 struct World {
     dir: TempDir,
@@ -33,8 +33,8 @@ fn head(root: &Path) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-/// r329's entry, its eject line and its change's hand-in (r326): the change, its ejecting revert and (`restored`) 477 T91's carry
-/// putting its line back, `origin/main` at the last.
+// r329's entry, its eject line and its change's hand-in (r326): the change, its ejecting revert and (`restored`) 477 T91's carry
+// putting its line back, `origin/main` at the last.
 fn world(tag: &str, restored: bool) -> World {
     let dir = repo(tag);
     let root = dir.path();
@@ -76,7 +76,7 @@ impl World {
         lines_of(&self.common.join("l7r-lane/lane.jsonl"))
     }
 
-    /// No move made, both logs as they were, the entry still open.
+    // No move made, both logs as they were, the entry still open.
     fn left(&self) {
         let (pool, lane) = (self.pool(), self.lane());
         assert!(sweep(&self.common, NOW).is_empty());
@@ -85,8 +85,8 @@ impl World {
     }
 }
 
-/// RED FIRST (r329): the runner's sweep closes the entry moot - its moot line on origin/main's evidence, its own `move` line - so
-/// the queue's reader no longer offers it, and the next poll finds nothing.
+// RED FIRST (r329): the runner's sweep closes the entry moot - its moot line on origin/main's evidence, its own `move` line - so
+// the queue's reader no longer offers it, and the next poll finds nothing.
 #[test]
 fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
     let w = world("on-main-r329", true);
@@ -126,7 +126,7 @@ fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
     assert_eq!(w.lane(), before);
 }
 
-/// The same close is made before `make builder-next` reads the queue, from any tree of the clone; outside a repository, nothing.
+// The same close is made before `make builder-next` reads the queue, from any tree of the clone; outside a repository, nothing.
 #[test]
 fn builder_next_closes_it_first() {
     let w = world("on-main-next", true);
@@ -137,13 +137,13 @@ fn builder_next_closes_it_first() {
     before_next(nowhere.path());
 }
 
-/// A change only reverted on main - its line gone - is not moot: the entry is left owed.
+// A change only reverted on main - its line gone - is not moot: the entry is left owed.
 #[test]
 fn a_change_main_holds_only_reverted_is_left() {
     world("on-main-reverted", false).left();
 }
 
-/// A change on `staging` alone is not origin/main's: left (the queue passes it over naming make repair-moot, 468 T53).
+// A change on `staging` alone is not origin/main's: left (the queue passes it over naming make repair-moot, 468 T53).
 #[test]
 fn a_change_on_staging_alone_is_left() {
     let w = world("on-main-staging", true);
@@ -160,7 +160,7 @@ fn a_change_on_staging_alone_is_left() {
     w.left();
 }
 
-/// A builder already holding the repair's tree is left its work: closing the entry under it would refuse its hand-in.
+// A builder already holding the repair's tree is left its work: closing the entry under it would refuse its hand-in.
 #[test]
 fn an_entry_in_flight_is_left() {
     let w = world("on-main-flight", true);
@@ -170,7 +170,7 @@ fn an_entry_in_flight_is_left() {
     w.left();
 }
 
-/// An arbiter's repair whose ruling asks work of the change, and an entry no eject line names, are not the lane's to close.
+// An arbiter's repair whose ruling asks work of the change, and an entry no eject line names, are not the lane's to close.
 #[test]
 fn an_arbiter_s_work_and_an_unejected_entry_are_left() {
     let w = world("on-main-arbiter", true);

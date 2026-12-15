@@ -1,8 +1,8 @@
-//! RED FIRST (477 T522): a run-list builder that ended with its work uncommitted in the tree it still holds (486 T09 at a BLOCKED
-//! plan review, 486 T16 at its context cap, 2026-12-14) is briefed again by the runner in that tree, on a RESUME line naming its
-//! report (moved aside, so its successor's report is its own) and its handoffs - its end then writing no wake. Not where its report
-//! says the hand-in was refused (the session's), its tree is no longer its task's, the list moved on, or it was resumed
-//! [`super::super::RESUMES`] times already: there its end wakes as ever.
+// RED FIRST (477 T522): a run-list builder that ended with its work uncommitted in the tree it still holds (486 T09 at a BLOCKED
+// plan review, 486 T16 at its context cap, 2026-12-14) is briefed again by the runner in that tree, on a RESUME line naming its
+// report (moved aside, so its successor's report is its own) and its handoffs - its end then writing no wake. Not where its report
+// says the hand-in was refused (the session's), its tree is no longer its task's, the list moved on, or it was resumed
+// [`super::super::RESUMES`] times already: there its end wakes as ever.
 
 use std::path::{Path, PathBuf};
 
@@ -17,8 +17,8 @@ use crate::{log, moves};
 
 const RUN: &str = "2026-12-14T08:00:00Z";
 
-/// The clone of a run whose 477 T16 was dispatched into b3, which it still holds: its scratch dir, common dir, tree, report and
-/// the brief command its dispatch line keeps.
+// The clone of a run whose 477 T16 was dispatched into b3, which it still holds: its scratch dir, common dir, tree, report and
+// the brief command its dispatch line keeps.
 struct Held {
     t: l7r_shared::tempdir::TempDir,
     common: PathBuf,
@@ -57,7 +57,7 @@ fn held(tag: &str, state: &str) -> Held {
     h
 }
 
-/// The pool's one tree `tree`, held by 477's `tasks` (free where none).
+// The pool's one tree `tree`, held by 477's `tasks` (free where none).
 fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
     let pool = json!({"trees": [{"tree": tree, "feature": if tasks.is_empty() { "" } else { "477" }, "tasks": tasks, "since": RUN}]});
     std::fs::write(
@@ -67,13 +67,13 @@ fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
     .unwrap();
 }
 
-/// A dispatch line of 477 T16 under the run, its builder long gone (a pid no fake `/proc` holds).
+// A dispatch line of 477 T16 under the run, its builder long gone (a pid no fake `/proc` holds).
 fn dispatch(h: &Held, out: &str, at: &str) {
     let mv = json!({"move": DISPATCHED, "task": "477 T16", "run": RUN, "pid": 4242, "agent_log": out, FIELD: h.tree.to_string_lossy(), "marker": "run-477-T16", "report": h.report.to_string_lossy(), "cmd": h.cmd});
     log::append(&h.common, at, moves::MOVE, &mv).unwrap();
 }
 
-/// The sweep at a late hour, a stand-in program writing its prompt to its output, a fake `/proc`.
+// The sweep at a late hour, a stand-in program writing its prompt to its output, a fake `/proc`.
 fn swept(h: &Held) -> Vec<Value> {
     let stub = h.t.path().join("stub");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\nprintf '%s\\n' \"$2\"\n");

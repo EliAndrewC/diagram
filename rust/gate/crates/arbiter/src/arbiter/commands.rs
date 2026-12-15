@@ -1,6 +1,6 @@
-//! The verbs' command lines of `l7r-gate arbiter` - `ruled`, `ruled-batch`, `ask`, `fix` and `nit` - each a ruling or an ask read,
-//! recorded through the parent's rules and said (moved from `arbiter.rs` past the 1,000-line bar by 461 T84, unchanged but
-//! `ruled`'s part B, which a red gate's landing now owes in its own feature).
+// The verbs' command lines of `l7r-gate arbiter` - `ruled`, `ruled-batch`, `ask`, `fix` and `nit` - each a ruling or an ask read,
+// recorded through the parent's rules and said (moved from `arbiter.rs` past the 1,000-line bar by 461 T84, unchanged but
+// `ruled`'s part B, which a red gate's landing now owes in its own feature).
 
 use super::*;
 
@@ -35,10 +35,10 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
     ok(out)
 }
 
-/// A plan review's accept or process-fault applied as its verdict (feature 385 T16, feature 409), a line, or nothing: the blocks and the
-/// tasks its question names (feature 451 T92), each block's heading listed - a bare count hid 28 blocks recorded CLEAR for one task's
-/// question (`ask:451-T79-third-plan-round`, measured 2026-11-21) - applied in `d`, the feature the ruling was filed in, never one
-/// resolved again (feature 451 T179).
+// A plan review's accept or process-fault applied as its verdict (feature 385 T16, feature 409), a line, or nothing: the blocks and the
+// tasks its question names (feature 451 T92), each block's heading listed - a bare count hid 28 blocks recorded CLEAR for one task's
+// question (`ask:451-T79-third-plan-round`, measured 2026-11-21) - applied in `d`, the feature the ruling was filed in, never one
+// resolved again (feature 451 T179).
 fn plan_accept(d: &Path, row: &Value) -> String {
     let t = text(row, "trigger");
     let plan_review = t.starts_with("round:spec-fidelity|plan:") || text(row, "review") == "plan";
@@ -48,7 +48,7 @@ fn plan_accept(d: &Path, row: &Value) -> String {
     accepted_line(&crate::plan::arbiter_accept_listed(d, t))
 }
 
-/// What [`plan_accept`] says the accept recorded: its scope, each heading, the task verdict.
+// What [`plan_accept`] says the accept recorded: its scope, each heading, the task verdict.
 fn accepted_line(got: &crate::plan::Accepted) -> String {
     let heads: Vec<String> = got
         .blocks
@@ -77,8 +77,8 @@ fn accepted_line(got: &crate::plan::Accepted) -> String {
     format!("arbiter-ruled: {n} plan block(s) of {tasks}'s section recorded CLEAR{listed}; and {tasks}'s task verdict CLEAR, declared round-arbiter - the accept is {tasks}'s plan-review verdict, the one the tick, the push and `plan decided` read\n")
 }
 
-/// What a ruling owes the active task's part B, a line, or nothing (`if owed: print(owed)`).
-/// The tasks a red gate's ruling names as its landing's (461 T84), or none.
+// What a ruling owes the active task's part B, a line, or nothing (`if owed: print(owed)`).
+// The tasks a red gate's ruling names as its landing's (461 T84), or none.
 fn landing_tasks(row: &Value) -> Vec<String> {
     row.get("tasks")
         .and_then(Value::as_array)
@@ -96,7 +96,7 @@ pub(super) fn owed_line(owed: Option<String>) -> String {
         .map_or_else(String::new, |o| o + "\n")
 }
 
-/// `make claims-accept`'s command, in process (`l7r-gate claims accept`, feature 449 T82): its stdout then its stderr.
+// `make claims-accept`'s command, in process (`l7r-gate claims accept`, feature 449 T82): its stdout then its stderr.
 fn claims_accept(root: &Path, keys: &str, trigger: &str) -> String {
     let args = [
         "--root",
@@ -237,8 +237,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     ok(out)
 }
 
-/// `fix done|declined <ids> <note> [<test>] [--landing <task>|<feature>:<task> --files "<paths>" [--feature <f>]]`: the test and the landing's flags
-/// (451 T182) after the note, or None for an argument it does not take.
+// `fix done|declined <ids> <note> [<test>] [--landing <task>|<feature>:<task> --files "<paths>" [--feature <f>]]`: the test and the landing's flags
+// (451 T182) after the note, or None for an argument it does not take.
 fn fix_args(rest: &[String]) -> Option<(&str, Option<Landing>)> {
     let mut test = "";
     let (mut task, mut feature, mut files) = (None, String::new(), Vec::new());

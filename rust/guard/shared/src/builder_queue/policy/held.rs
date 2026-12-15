@@ -1,31 +1,31 @@
-//! THE HELD TREES' PATHS (470 T27, found 2026-12-02): the overlap rule (T297) held back a READY entry only from the ENTRIES in
-//! flight, so a held tree whose task no queue line names held nothing back, and an unlisted task was checked against nothing. Features
-//! 467 to 474 had no queues, so on 2026-12-01/02 six 467 shell-walk tasks (T12, T13, T14, T18, T19, T20) and T37/T38 edited
-//! `rust/guard/shared/src/tree*` in parallel, and 5 of the night's 8 regressions came from that crate (467 T40, T45, T50, T52, T53:
-//! file size, rustfmt, lint, a regex limit, an argument-count compile break). Here every piece of work but a lane repair is checked
-//! against EVERY held builder's tree, by the module's overlap rule ([`super::super::overlap`]), and passed over where it overlaps one.
-//!
-//! WHOSE PATHS: a queue entry's are its `crates=` and `files=`, its author's; a task no queue line names has the paths its box line
-//! names ([`named`]) - a path under a Rust crate's `src/` or `tests/` widened to the crate's directory, since the night's regressions
-//! were crate-wide (a format, a lint, a compile break), any other repository path as written up to a glob. A held tree's paths are its
-//! in-flight entry's, else its tasks' lines', else the crates its brief named (470 T35: `make builder-brief CRATE=`, kept on its
-//! registry entry, `builder_pool::crates_of` - T27's "or, naming none, its crate's paths from its brief", the tier review's f137).
-//! Work whose paths are none (a measurement entry, a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing, as
-//! T297's measurement does; a task not yet briefed has no brief, so its line is all there is.
-//!
-//! A LINE'S RUST NAMES (r132, the tier review's f137 and f138): five of the eight 467 lines that broke the shared crate named no
-//! repository path - `shared::tree's`, `tree/quoted.rs`, `bind.rs` - so they overlapped nothing. [`Crates`] reads the clone's Rust
-//! crates once, and [`named_in`] widens a module path (`shared::tree`: a crate by its directory's or package's name, else its
-//! segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs` path (`tree/quoted.rs`, `bind.rs`: every crate
-//! holding a file so ending) to the crates they name, at most [`MOST`] of them. A trailing `'s` or `:<line>` is no part of a path.
-//!
-//! A LINE'S RUST NAMES (r132, the tier review's f137 and f138): five of the eight 467 lines that broke the shared crate named no
-//! repository path - `shared::tree's`, `tree/quoted.rs`, `bind.rs` - so they overlapped nothing. [`Crates`] reads the clone's Rust
-//! crates once, and [`named_in`] widens a module path (`shared::tree`: a crate by its directory's or package's name, else its
-//! segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs` path (`tree/quoted.rs`, `bind.rs`: every crate
-//! holding a file so ending) to the crates they name, at most [`MOST`] of them. A trailing `'s` or `:<line>` is no part of a path.
-//!
-//! A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
+// THE HELD TREES' PATHS (470 T27, found 2026-12-02): the overlap rule (T297) held back a READY entry only from the ENTRIES in
+// flight, so a held tree whose task no queue line names held nothing back, and an unlisted task was checked against nothing. Features
+// 467 to 474 had no queues, so on 2026-12-01/02 six 467 shell-walk tasks (T12, T13, T14, T18, T19, T20) and T37/T38 edited
+// `rust/guard/shared/src/tree*` in parallel, and 5 of the night's 8 regressions came from that crate (467 T40, T45, T50, T52, T53:
+// file size, rustfmt, lint, a regex limit, an argument-count compile break). Here every piece of work but a lane repair is checked
+// against EVERY held builder's tree, by the module's overlap rule ([`super::super::overlap`]), and passed over where it overlaps one.
+//
+// WHOSE PATHS: a queue entry's are its `crates=` and `files=`, its author's; a task no queue line names has the paths its box line
+// names ([`named`]) - a path under a Rust crate's `src/` or `tests/` widened to the crate's directory, since the night's regressions
+// were crate-wide (a format, a lint, a compile break), any other repository path as written up to a glob. A held tree's paths are its
+// in-flight entry's, else its tasks' lines', else the crates its brief named (470 T35: `make builder-brief CRATE=`, kept on its
+// registry entry, `builder_pool::crates_of` - T27's "or, naming none, its crate's paths from its brief", the tier review's f137).
+// Work whose paths are none (a measurement entry, a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing, as
+// T297's measurement does; a task not yet briefed has no brief, so its line is all there is.
+//
+// A LINE'S RUST NAMES (r132, the tier review's f137 and f138): five of the eight 467 lines that broke the shared crate named no
+// repository path - `shared::tree's`, `tree/quoted.rs`, `bind.rs` - so they overlapped nothing. [`Crates`] reads the clone's Rust
+// crates once, and [`named_in`] widens a module path (`shared::tree`: a crate by its directory's or package's name, else its
+// segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs` path (`tree/quoted.rs`, `bind.rs`: every crate
+// holding a file so ending) to the crates they name, at most [`MOST`] of them. A trailing `'s` or `:<line>` is no part of a path.
+//
+// A LINE'S RUST NAMES (r132, the tier review's f137 and f138): five of the eight 467 lines that broke the shared crate named no
+// repository path - `shared::tree's`, `tree/quoted.rs`, `bind.rs` - so they overlapped nothing. [`Crates`] reads the clone's Rust
+// crates once, and [`named_in`] widens a module path (`shared::tree`: a crate by its directory's or package's name, else its
+// segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs` path (`tree/quoted.rs`, `bind.rs`: every crate
+// holding a file so ending) to the crates they name, at most [`MOST`] of them. A trailing `'s` or `:<line>` is no part of a path.
+//
+// A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
 
 use std::collections::BTreeMap;
@@ -35,7 +35,7 @@ use super::super::{overlap, Entry, State};
 use super::{boxes, dir_of, Board, Source, Tree, Work};
 use crate::builder_pool::crates_of;
 
-/// The repository's top directories a path in a line starts with ([`super::bundle`]'s list).
+// The repository's top directories a path in a line starts with ([`super::bundle`]'s list).
 const TOPS: [&str; 11] = [
     "rust/",
     "scripts/",
@@ -50,21 +50,21 @@ const TOPS: [&str; 11] = [
     ".specify/",
 ];
 
-/// The most crates a Rust name may widen to (a GUESS, r132, a knob): `tree.rs` names three crates' files, `lib.rs` 35 and
-/// `tests.rs` hundreds - a name that common says nothing of where the work is, so it names none.
+// The most crates a Rust name may widen to (a GUESS, r132, a knob): `tree.rs` names three crates' files, `lib.rs` 35 and
+// `tests.rs` hundreds - a name that common says nothing of where the work is, so it names none.
 pub const MOST: usize = 3;
 
-/// THE CLONE'S RUST CRATES (the module's doc): each crate's directory with the names a line may call it by, and every `.rs` file.
+// THE CLONE'S RUST CRATES (the module's doc): each crate's directory with the names a line may call it by, and every `.rs` file.
 #[derive(Debug, Default)]
 pub struct Crates {
-    /// Each crate's directory (`rust/guard/shared`) and its names (`shared`, `l7r_shared`).
+    // Each crate's directory (`rust/guard/shared`) and its names (`shared`, `l7r_shared`).
     names: Vec<(String, Vec<String>)>,
-    /// Every `.rs` file under `rust/`, by its repository path.
+    // Every `.rs` file under `rust/`, by its repository path.
     files: Vec<String>,
 }
 
 impl Crates {
-    /// The crates under `clone`'s `rust/`, read once (a `target/` or hidden directory skipped).
+    // The crates under `clone`'s `rust/`, read once (a `target/` or hidden directory skipped).
     #[must_use]
     pub fn read(clone: &Path) -> Self {
         let mut out = Self::default();
@@ -105,7 +105,7 @@ impl Crates {
         out
     }
 
-    /// The crates whose files end with `/<tail>`, or none past [`MOST`].
+    // The crates whose files end with `/<tail>`, or none past [`MOST`].
     fn holding(&self, tail: &str) -> Vec<String> {
         let end = format!("/{tail}");
         let mut out: Vec<String> = Vec::new();
@@ -121,7 +121,7 @@ impl Crates {
         out
     }
 
-    /// The crates a module path names: a crate by its first segment, else its segments as a file or a module's directory file.
+    // The crates a module path names: a crate by its first segment, else its segments as a file or a module's directory file.
     fn of_module(&self, word: &str) -> Vec<String> {
         let segs: Vec<&str> = word
             .split("::")
@@ -146,8 +146,8 @@ impl Crates {
     }
 }
 
-/// The names a line may call the crate at `at` by: its directory's last part and its package's name, with and without the
-/// `l7r_` and `l7r_gate_` prefixes.
+// The names a line may call the crate at `at` by: its directory's last part and its package's name, with and without the
+// `l7r_` and `l7r_gate_` prefixes.
 fn crate_names(at: &str, toml: &Path) -> Vec<String> {
     let mut out = vec![at.rsplit('/').next().unwrap_or(at).to_owned()];
     let text = std::fs::read_to_string(toml).unwrap_or_default();
@@ -173,8 +173,8 @@ fn crate_names(at: &str, toml: &Path) -> Vec<String> {
     out
 }
 
-/// A word with its edge punctuation, a possessive `'s` and a `:<line>` suffix taken off (f138: `docs/process/container.md's` and
-/// `tests/gate/test_map_vocabulary.py:44` name their files).
+// A word with its edge punctuation, a possessive `'s` and a `:<line>` suffix taken off (f138: `docs/process/container.md's` and
+// `tests/gate/test_map_vocabulary.py:44` name their files).
 fn bare(word: &str) -> &str {
     let edge = |c: char| {
         matches!(
@@ -201,13 +201,13 @@ fn bare(word: &str) -> &str {
     }
 }
 
-/// THE PATHS A BOX LINE NAMES (the module's doc), in the line's order, each once - its repository paths alone.
+// THE PATHS A BOX LINE NAMES (the module's doc), in the line's order, each once - its repository paths alone.
 #[must_use]
 pub fn named(line: &str) -> Vec<String> {
     named_in(line, &Crates::default())
 }
 
-/// THE PATHS A BOX LINE NAMES with `crates` read (the module's doc): its repository paths, and the crates its Rust names name.
+// THE PATHS A BOX LINE NAMES with `crates` read (the module's doc): its repository paths, and the crates its Rust names name.
 #[must_use]
 pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -240,7 +240,7 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     out
 }
 
-/// A path under a Rust crate's `src/` or `tests/` widened to the crate's directory, any other as written.
+// A path under a Rust crate's `src/` or `tests/` widened to the crate's directory, any other as written.
 fn widened(word: &str) -> String {
     let parts: Vec<&str> = word.split('/').collect();
     match parts.iter().position(|p| *p == "src" || *p == "tests") {
@@ -249,17 +249,17 @@ fn widened(word: &str) -> String {
     }
 }
 
-/// The open box lines of each feature asked, by key, read once.
+// The open box lines of each feature asked, by key, read once.
 struct Lines<'a> {
     clone: &'a Path,
     reads: &'a super::super::Reads,
     by_key: BTreeMap<String, Vec<(String, String)>>,
-    /// The clone's crates, read at the first line asked.
+    // The clone's crates, read at the first line asked.
     crates: Option<Crates>,
 }
 
 impl Lines<'_> {
-    /// The paths the box lines of `tasks` in the feature keyed `key` name.
+    // The paths the box lines of `tasks` in the feature keyed `key` name.
     fn of(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
         let (clone, reads) = (self.clone, self.reads);
         let open = self.by_key.entry(key.to_owned()).or_insert_with(|| {
@@ -281,7 +281,7 @@ impl Lines<'_> {
     }
 }
 
-/// A held tree's paths with no entry in flight: its tasks' lines', else the crates its brief named ([`crates_of`], 470 T35).
+// A held tree's paths with no entry in flight: its tasks' lines', else the crates its brief named ([`crates_of`], 470 T35).
 fn of_tree(lines: &mut Lines<'_>, common: &Path, t: &Tree) -> Vec<String> {
     let named = lines.of(&t.feature, &t.tasks);
     if named.is_empty() {
@@ -291,7 +291,7 @@ fn of_tree(lines: &mut Lines<'_>, common: &Path, t: &Tree) -> Vec<String> {
     }
 }
 
-/// `paths` as an entry, so [`overlap`] reads them.
+// `paths` as an entry, so [`overlap`] reads them.
 fn as_entry(paths: Vec<String>) -> Entry {
     Entry {
         files: paths,
@@ -299,8 +299,8 @@ fn as_entry(paths: Vec<String>) -> Entry {
     }
 }
 
-/// THE WORK NO HELD TREE OVERLAPS: `work` less each piece but a lane repair that overlaps a held builder's tree of `held` (the
-/// module's doc), `boards` the queues read and `clone` the clone whose features' lines are read, through the ranking's `reads`.
+// THE WORK NO HELD TREE OVERLAPS: `work` less each piece but a lane repair that overlaps a held builder's tree of `held` (the
+// module's doc), `boards` the queues read and `clone` the clone whose features' lines are read, through the ranking's `reads`.
 pub fn unclash(
     work: &mut Vec<Work>,
     clone: &Path,

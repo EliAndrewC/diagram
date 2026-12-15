@@ -1,10 +1,10 @@
-//! `l7r-gate record glossary [--check] [--split] [--path P]` (`make glossary`; `tools/glossary_asset.py`, features 209, 259 and 301;
-//! ported by feature 449 T148): assemble `interactive/assets/glossary.json` from its per-term files and write the variant index beside the
-//! record's assets; `--check` writes nothing and exits 1 while either is stale. The site's script `glossary.js` is derived into the site
-//! by `make record`; `--path` writes it somewhere on request.
-//!
-//! THE SOURCE IS ASSEMBLED FIRST, AND THE ASSET IS DERIVED FROM IT (feature 259): the terms are read again after an assembly that changed
-//! the JSON, as the Python reloaded `glossary.py`, so a derivation is never of the file as it stood one edit ago.
+// `l7r-gate record glossary [--check] [--split] [--path P]` (`make glossary`; `tools/glossary_asset.py`, features 209, 259 and 301;
+// ported by feature 449 T148): assemble `interactive/assets/glossary.json` from its per-term files and write the variant index beside the
+// record's assets; `--check` writes nothing and exits 1 while either is stale. The site's script `glossary.js` is derived into the site
+// by `make record`; `--path` writes it somewhere on request.
+//
+// THE SOURCE IS ASSEMBLED FIRST, AND THE ASSET IS DERIVED FROM IT (feature 259): the terms are read again after an assembly that changed
+// the JSON, as the Python reloaded `glossary.py`, so a derivation is never of the file as it stood one edit ago.
 
 use std::path::Path;
 
@@ -13,11 +13,11 @@ use l7r_gate_core::record::args::{parse, Spec};
 use super::{said, usage, Run};
 use crate::glossary::{self as g, source};
 
-/// The command, in the repository `tree`, a `--path` resolved from `cwd`.
-///
-/// # Errors
-/// What the Python let through: the glossary unreadable or not JSON (at its import, before the arguments are read), a term file refused
-/// (`GlossaryError`), a file it cannot write.
+// The command, in the repository `tree`, a `--path` resolved from `cwd`.
+//
+// # Errors
+// What the Python let through: the glossary unreadable or not JSON (at its import, before the arguments are read), a term file refused
+// (`GlossaryError`), a file it cannot write.
 pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
     // the Python's `GLOSSARY` was built at import, before `main` read a word of its arguments
     let mut terms = g::load(tree)?;
@@ -88,10 +88,10 @@ pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
     ))
 }
 
-/// The push's and `make glossary CHECK=1`'s check, in process: `--check` in the repository `root`.
-///
-/// # Errors
-/// [`run`]'s.
+// The push's and `make glossary CHECK=1`'s check, in process: `--check` in the repository `root`.
+//
+// # Errors
+// [`run`]'s.
 pub fn check(root: &Path) -> Run {
     run(&["--check".to_owned()], root, root)
 }

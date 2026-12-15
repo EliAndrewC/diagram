@@ -1,8 +1,8 @@
-//! 461 T200: THE PICK IS NEVER A COMMAND THE BRIEF'S SIZING REFUSES. On 2026-11-29 461 T162 stood first 14:16Z-16:23Z while its
-//! brief was refused by the sizing rule, and 22 briefs passed it over on `SCHED_OK`. A READY entry whose own command the brief's
-//! sizing turns away - a measurement past `MEASURES_MAX` or with no count, JOBS past three - is set aside with the refusal's reason,
-//! never ranked; an entry the brief takes ranks as before, and a `fix` whose line names a new mechanism stays READY, flagged by
-//! 451 T412 (its test misreads lines, so it has an escape).
+// 461 T200: THE PICK IS NEVER A COMMAND THE BRIEF'S SIZING REFUSES. On 2026-11-29 461 T162 stood first 14:16Z-16:23Z while its
+// brief was refused by the sizing rule, and 22 briefs passed it over on `SCHED_OK`. A READY entry whose own command the brief's
+// sizing turns away - a measurement past `MEASURES_MAX` or with no count, JOBS past three - is set aside with the refusal's reason,
+// never ranked; an entry the brief takes ranks as before, and a `fix` whose line names a new mechanism stays READY, flagged by
+// 451 T412 (its test misreads lines, so it has an escape).
 
 use super::*;
 

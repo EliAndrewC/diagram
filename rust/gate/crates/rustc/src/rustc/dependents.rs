@@ -1,17 +1,17 @@
-//! THE CRATES BUILT ON A CHANGED CRATE, COMPILED (477 T281; ruling `ask:staging-tip-does-not-compile`, process-fault): `l7r-gate
-//! rust check --dependents --crate <dirs>`, `make builder-checks`' step after the tests. 477 T265 changed a function of
-//! `rust/guard/shared` that `rust/gate/crates/task` calls; its builder's checks tested the changed crate alone, so the E0308 reached
-//! staging and `l7r-gate` stopped building in every tree synced there.
-//!
-//! The crates are every crate under `rust/` that builds on a named one by path, directly or through another (`kept.rs`'s `depended`,
-//! across the families: the guard's and the gate's alike), less those named, which their own tests build. Each is compiled, never
-//! tested - `cargo check --all-targets`, so a caller in its tests is reached too - its result kept by the run's key of its sources and
-//! the crates it builds from (`kept_reads`), so only a crate whose own code or a dependency's moved is checked again. None is no
-//! work: a `--crate` list left empty would name every crate.
-//!
-//! THEIR TESTS (477 T326): `test --dependents`, the step after, runs the tests of those crates that reach what the named crates'
-//! delta changed ([`tested`], `kept/reach.rs`): 477 T311's change to the plan crate's tick scope compiled in all ten crates built on
-//! it while two of `land`'s tests asserted the old scope.
+// THE CRATES BUILT ON A CHANGED CRATE, COMPILED (477 T281; ruling `ask:staging-tip-does-not-compile`, process-fault): `l7r-gate
+// rust check --dependents --crate <dirs>`, `make builder-checks`' step after the tests. 477 T265 changed a function of
+// `rust/guard/shared` that `rust/gate/crates/task` calls; its builder's checks tested the changed crate alone, so the E0308 reached
+// staging and `l7r-gate` stopped building in every tree synced there.
+//
+// The crates are every crate under `rust/` that builds on a named one by path, directly or through another (`kept.rs`'s `depended`,
+// across the families: the guard's and the gate's alike), less those named, which their own tests build. Each is compiled, never
+// tested - `cargo check --all-targets`, so a caller in its tests is reached too - its result kept by the run's key of its sources and
+// the crates it builds from (`kept_reads`), so only a crate whose own code or a dependency's moved is checked again. None is no
+// work: a `--crate` list left empty would name every crate.
+//
+// THEIR TESTS (477 T326): `test --dependents`, the step after, runs the tests of those crates that reach what the named crates'
+// delta changed ([`tested`], `kept/reach.rs`): 477 T311's change to the plan crate's tick scope compiled in all ten crates built on
+// it while two of `land`'s tests asserted the old scope.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -19,14 +19,14 @@ use std::path::Path;
 use super::{crates, kept, World};
 use crate::Reply;
 
-/// The flag naming the crates built on the named ones in their place: a `check` run's, and a `test` run's of their reaching tests
-/// (477 T326, [`tested`]; `parse`).
+// The flag naming the crates built on the named ones in their place: a `check` run's, and a `test` run's of their reaching tests
+// (477 T326, [`tested`]; `parse`).
 pub(super) const FLAG: &str = "--dependents";
 
-/// The words of a crate's check (`check`).
+// The words of a crate's check (`check`).
 pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 
-/// The directories, from the tree's root, of every crate building on one of `named` and not itself named.
+// The directories, from the tree's root, of every crate building on one of `named` and not itself named.
 pub(super) fn of(root: &Path, named: &[String]) -> Vec<String> {
     let all = crates(root, &[]);
     let changed = crates(root, named);
@@ -41,7 +41,7 @@ pub(super) fn of(root: &Path, named: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// The crate directories the arguments name, each `--crate` value split on white space.
+// The crate directories the arguments name, each `--crate` value split on white space.
 fn named_of(args: &[String]) -> Vec<String> {
     let mut named = Vec::new();
     let mut words = args.iter();
@@ -59,8 +59,8 @@ fn named_of(args: &[String]) -> Vec<String> {
     named
 }
 
-/// A `check --dependents` run: `then` asked with the named crates' dependents in their place, its reply opened by the line naming them;
-/// none where the flag is not given.
+// A `check --dependents` run: `then` asked with the named crates' dependents in their place, its reply opened by the line naming them;
+// none where the flag is not given.
 pub(super) fn routed(
     world: &World,
     args: &[String],
@@ -103,7 +103,7 @@ pub(super) fn routed(
     Some(reply)
 }
 
-/// Names on a run's line: the first three, and how many more.
+// Names on a run's line: the first three, and how many more.
 pub(super) fn first_three(names: &[String]) -> String {
     let more = names.len().saturating_sub(3);
     let first = names.iter().take(3).cloned().collect::<Vec<_>>().join(" ");
@@ -114,10 +114,10 @@ pub(super) fn first_three(names: &[String]) -> String {
     }
 }
 
-/// THE DEPENDENTS' TESTS THE CHANGE REACHES (477 T326, `kept/reach.rs`): a `test --dependents` run - each crate built on a named one
-/// runs, by libtest's name filters, the tests whose functions reach a function or item the delta since develop's merge base changed
-/// in a named crate (`part` gives the run's world with those filters), none where no test reaches it; every dependent whole where a
-/// changed line names no function or item. `then` runs each.
+// THE DEPENDENTS' TESTS THE CHANGE REACHES (477 T326, `kept/reach.rs`): a `test --dependents` run - each crate built on a named one
+// runs, by libtest's name filters, the tests whose functions reach a function or item the delta since develop's merge base changed
+// in a named crate (`part` gives the run's world with those filters), none where no test reaches it; every dependent whole where a
+// changed line names no function or item. `then` runs each.
 pub(super) fn tested(
     world: &World,
     args: &[String],

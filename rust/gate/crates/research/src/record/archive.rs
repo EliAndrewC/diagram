@@ -1,7 +1,7 @@
-//! The source archive, as the record build sees it (`record/archive.py`, feature 309; ported by feature 449 T144). The GM, 2026-10-02:
-//! download a copy of every source the record cites into the PRIVATE `EliAndrewC/diagram-research`. WHAT IS CITED is derived, never listed:
-//! every URL in a registry entry, its comments included, and every URL a footnote links, its comments excluded. THE MANIFEST is one JSON
-//! file per URL, `research/archive/<id[:2]>/<id>.json`. A cited URL's id is the guard's `shared::cited_url` (FR-003).
+// The source archive, as the record build sees it (`record/archive.py`, feature 309; ported by feature 449 T144). The GM, 2026-10-02:
+// download a copy of every source the record cites into the PRIVATE `EliAndrewC/diagram-research`. WHAT IS CITED is derived, never listed:
+// every URL in a registry entry, its comments included, and every URL a footnote links, its comments excluded. THE MANIFEST is one JSON
+// file per URL, `research/archive/<id[:2]>/<id>.json`. A cited URL's id is the guard's `shared::cited_url` (FR-003).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -17,17 +17,17 @@ use crate::record::questions::QUESTIONS;
 use crate::record::store;
 use crate::{drop_all, re, Error, Result, SPACE_CLASS};
 
-/// Where the manifest lives, under the record.
+// Where the manifest lives, under the record.
 pub const ARCHIVE_DIR: &str = "archive";
-/// The FR-012 match of the GM's downloaded files to the keys they copy, beside the manifest.
+// The FR-012 match of the GM's downloaded files to the keys they copy, beside the manifest.
 pub const GM_COPIES: &str = "gm-copies.json";
-/// A row's file, sharded by the id's first two hex digits so no directory lists more than a few hundred (the GM, 2026-10-02).
+// A row's file, sharded by the id's first two hex digits so no directory lists more than a few hundred (the GM, 2026-10-02).
 pub const ROW_GLOB: &str = "[0-9a-f][0-9a-f]/[0-9a-f]*.json";
-/// The archive repository: PRIVATE, so its links open for the GM and no one else.
+// The archive repository: PRIVATE, so its links open for the GM and no one else.
 pub const REPO: &str = "https://github.com/EliAndrewC/diagram-research";
-/// A capture that could not be pushed counts as covered for this long (plan D5: the page cache's week).
+// A capture that could not be pushed counts as covered for this long (plan D5: the page cache's week).
 pub const PENDING_DAYS: i64 = 7;
-/// The outcomes that hold a copy, and every outcome a row can carry (spec FR-001).
+// The outcomes that hold a copy, and every outcome a row can carry (spec FR-001).
 pub const ARCHIVED: [&str; 3] = ["archived", "archived-earlier-snapshot", "archived-gm-copy"];
 pub const OUTCOMES: [&str; 6] = [
     "archived",
@@ -43,7 +43,7 @@ static URL: LazyLock<Regex> = LazyLock::new(|| re(&format!(r#"https?://[^{SPACE_
 static ENTRY_HEAD: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)<h3 id="([a-z0-9][a-z0-9-]*)">.*?</h3>"#));
 
-/// Every URL in `markup`, in order and once each - those inside HTML comments only where `comments` is set.
+// Every URL in `markup`, in order and once each - those inside HTML comments only where `comments` is set.
 #[must_use]
 pub fn urls_in(markup: &str, comments: bool) -> Vec<String> {
     let text = if comments {
@@ -61,16 +61,16 @@ pub fn urls_in(markup: &str, comments: bool) -> Vec<String> {
     out
 }
 
-/// Who cites one URL: the registry keys and the notes files.
+// Who cites one URL: the registry keys and the notes files.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Cited {
     pub keys: Vec<String>,
     pub notes: Vec<String>,
 }
 
-/// Each registry entry's key and body, as `_ENTRY.findall` reads the assembled registry: the body runs past the heading's whitespace to
-/// the next `<h3 id=`, `<h2 id=`, `</main>` or, with `to_end`, the end (`sources._ENTRY_BLOCK` stops short of an entry no terminator
-/// follows).
+// Each registry entry's key and body, as `_ENTRY.findall` reads the assembled registry: the body runs past the heading's whitespace to
+// the next `<h3 id=`, `<h2 id=`, `</main>` or, with `to_end`, the end (`sources._ENTRY_BLOCK` stops short of an entry no terminator
+// follows).
 pub(crate) fn entry_bodies(registry: &str, to_end: bool) -> Vec<(String, &str)> {
     let mut out = Vec::new();
     let mut pos = 0;
@@ -101,7 +101,7 @@ pub(crate) fn entry_bodies(registry: &str, to_end: bool) -> Vec<(String, &str)> 
     out
 }
 
-/// The files `glob(<dir>/<pattern>)` finds for a pattern of one `*` in the name, sorted as `sorted(glob(...))`.
+// The files `glob(<dir>/<pattern>)` finds for a pattern of one `*` in the name, sorted as `sorted(glob(...))`.
 fn glob_names(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<String> {
     let mut out: Vec<String> = std::fs::read_dir(dir)
         .map(|d| {
@@ -115,10 +115,10 @@ fn glob_names(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<String> {
     out
 }
 
-/// Every URL the record cites (spec FR-001), registry entries first, then the footnotes' own links.
-///
-/// # Errors
-/// The registry's refusal ([`store::registry_html`]).
+// Every URL the record cites (spec FR-001), registry entries first, then the footnotes' own links.
+//
+// # Errors
+// The registry's refusal ([`store::registry_html`]).
 pub fn cited(research_dir: &Path) -> Result<Vec<(String, Cited)>> {
     let mut out: Vec<(String, Cited)> = Vec::new();
     let mut add = |url: String, key: Option<&str>, note: Option<&str>| {
@@ -151,16 +151,16 @@ pub fn cited(research_dir: &Path) -> Result<Vec<(String, Cited)>> {
     Ok(out)
 }
 
-/// A row's file name, as `[0-9a-f]*.json` matches one.
+// A row's file name, as `[0-9a-f]*.json` matches one.
 fn row_name(name: &str) -> bool {
     Path::new(name).extension().is_some_and(|e| e == "json")
         && name.starts_with(|c: char| matches!(c, '0'..='9' | 'a'..='f'))
 }
 
-/// The manifest: id to row, in file order; empty where the record has no `archive/`.
-///
-/// # Errors
-/// A row that is not JSON (`JSONDecodeError`, the library's words).
+// The manifest: id to row, in file order; empty where the record has no `archive/`.
+//
+// # Errors
+// A row that is not JSON (`JSONDecodeError`, the library's words).
 pub fn load(research_dir: &Path) -> Result<Map<String, Value>> {
     let root = research_dir.join(ARCHIVE_DIR);
     let mut rows = Map::new();
@@ -180,7 +180,7 @@ pub fn load(research_dir: &Path) -> Result<Map<String, Value>> {
     Ok(rows)
 }
 
-/// Days since 1970-01-01 of a civil date.
+// Days since 1970-01-01 of a civil date.
 fn days(y: i64, m: i64, d: i64) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
@@ -189,7 +189,7 @@ fn days(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
 }
 
-/// `date.fromisoformat` of `YYYY-MM-DD`, as days.
+// `date.fromisoformat` of `YYYY-MM-DD`, as days.
 fn iso_day(text: &str) -> Result<i64> {
     let bad = || {
         Error::new(
@@ -241,7 +241,7 @@ fn iso_day(text: &str) -> Result<i64> {
     Ok(days(n[0], n[1], n[2]))
 }
 
-/// Today's date in UTC, `YYYY-MM-DD`.
+// Today's date in UTC, `YYYY-MM-DD`.
 #[must_use]
 pub fn today_utc() -> String {
     let secs = std::time::SystemTime::now()
@@ -263,10 +263,10 @@ fn first10(v: &Value) -> String {
     py_str(v).chars().take(10).collect()
 }
 
-/// A row answers for its URL: any outcome but a pending upload older than `PENDING_DAYS`; `today` is `YYYY-MM-DD`.
-///
-/// # Errors
-/// A pending row with no capture date, or a date that does not parse.
+// A row answers for its URL: any outcome but a pending upload older than `PENDING_DAYS`; `today` is `YYYY-MM-DD`.
+//
+// # Errors
+// A pending row with no capture date, or a date that does not parse.
 pub fn covered(row: &Value, today: &str) -> Result<bool> {
     let outcome = row.get("outcome");
     if outcome != Some(&Value::from("pending-upload")) {
@@ -280,11 +280,11 @@ pub fn covered(row: &Value, today: &str) -> Result<bool> {
     Ok(iso_day(today)? - iso_day(&first10(captured))? <= PENDING_DAYS)
 }
 
-/// One refusal per cited URL with no covering row (spec FR-007), each naming the command that archives it; a record with no `archive/`
-/// has nothing to hold it to.
-///
-/// # Errors
-/// The registry's, the manifest's or a row's refusal.
+// One refusal per cited URL with no covering row (spec FR-007), each naming the command that archives it; a record with no `archive/`
+// has nothing to hold it to.
+//
+// # Errors
+// The registry's, the manifest's or a row's refusal.
 pub fn refusals(research_dir: &Path, today: Option<&str>) -> Result<Vec<String>> {
     if !research_dir.join(ARCHIVE_DIR).is_dir() {
         return Ok(Vec::new());
@@ -322,7 +322,7 @@ pub fn refusals(research_dir: &Path, today: Option<&str>) -> Result<Vec<String>>
     Ok(out)
 }
 
-/// Where a row's copy opens in the archive repository.
+// Where a row's copy opens in the archive repository.
 #[must_use]
 pub fn copy_link(row: &Value) -> String {
     format!(
@@ -331,8 +331,8 @@ pub fn copy_link(row: &Value) -> String {
     )
 }
 
-/// The archived-copy line under a registry entry's citation line, for every URL the entry cites (spec FR-010): a link to each copy with
-/// its capture date, the GM's downloaded copy where there is one, or a note that no copy could be archived; "" where none applies.
+// The archived-copy line under a registry entry's citation line, for every URL the entry cites (spec FR-010): a link to each copy with
+// its capture date, the GM's downloaded copy where there is one, or a note that no copy could be archived; "" where none applies.
 #[must_use]
 pub fn entry_line(entry: &str, rows: &Map<String, Value>) -> String {
     let mut parts: Vec<String> = Vec::new();

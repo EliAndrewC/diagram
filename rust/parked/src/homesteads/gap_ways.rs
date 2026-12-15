@@ -1,22 +1,22 @@
-//! The ways laid in the gaps (feature 444 T30): once the last house stands, lane ground as one raster over the cluster, one flood
-//! from the way out, and each household - nearest the way out first - searched out of its own homestead from its dooryard's
-//! doors, traced back along the flood to the way out or to a way already laid, its foot gathered onto a junction, pulled taut and
-//! admitted; a household none of whose exits is admitted is reached across its nearest reached neighbor's yard
-//! (`rolling/gap_ways.py`).
-//!
-//! Research:
-//!     the ways laid in the gaps - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the lanes as the gaps left between the house plots, the record's own reading, no page stating it
-//!     raster, flood and search plumbing - NONE: the cells, steps and marks the passes above are built from
-//!     each household's way laid once every house stands - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the homesteads built first and the lanes after; the corridor's own tests and the tree's lane law admit each
-//!     households' ways laid in order, nearest the way out first - GUESS: a search order, so a nearer household's way is there for a farther one to join
-//!     a household no way reaches is pinched across its nearest reached neighbor's yard - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: reached across a neighbor's land, whose own way is always drawn
-//!     reached across a neighbor's yard in a pinch - CANON: the GM's ruling of 2026-10-03 (specs/318-grow-outward-no-restart/request.md), "it's okay for people to cut through neighbors' yards in a pinch"
-//!     lane ground - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html, research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html: a way keeps the corridor's half-width off every homestead and to ground the site admits, and off the woodlots' seats
-//!     a way keeps to the middle of its gap - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: along the middle of the gaps
-//!     the shortest or easiest way - research/questions/0081-village-lanes.drawing.html: a worn path takes the shortest or easiest way
-//!     a way leaves its own homestead from its dooryard - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: from the doors it is given, round its own house, beds and fixtures
-//!     ways join at a T - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: a lane meets another at a T, never beside it
-//!     lane ends gathered - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined at a single point
+// The ways laid in the gaps (feature 444 T30): once the last house stands, lane ground as one raster over the cluster, one flood
+// from the way out, and each household - nearest the way out first - searched out of its own homestead from its dooryard's
+// doors, traced back along the flood to the way out or to a way already laid, its foot gathered onto a junction, pulled taut and
+// admitted; a household none of whose exits is admitted is reached across its nearest reached neighbor's yard
+// (`rolling/gap_ways.py`).
+//
+// Research:
+//     the ways laid in the gaps - GUESS research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the lanes as the gaps left between the house plots, the record's own reading, no page stating it
+//     raster, flood and search plumbing - NONE: the cells, steps and marks the passes above are built from
+//     each household's way laid once every house stands - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: the homesteads built first and the lanes after; the corridor's own tests and the tree's lane law admit each
+//     households' ways laid in order, nearest the way out first - GUESS: a search order, so a nearer household's way is there for a farther one to join
+//     a household no way reaches is pinched across its nearest reached neighbor's yard - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: reached across a neighbor's land, whose own way is always drawn
+//     reached across a neighbor's yard in a pinch - CANON: the GM's ruling of 2026-10-03 (specs/318-grow-outward-no-restart/request.md), "it's okay for people to cut through neighbors' yards in a pinch"
+//     lane ground - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html, research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html: a way keeps the corridor's half-width off every homestead and to ground the site admits, and off the woodlots' seats
+//     a way keeps to the middle of its gap - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: along the middle of the gaps
+//     the shortest or easiest way - research/questions/0081-village-lanes.drawing.html: a worn path takes the shortest or easiest way
+//     a way leaves its own homestead from its dooryard - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: from the doors it is given, round its own house, beds and fixtures
+//     ways join at a T - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: a lane meets another at a T, never beside it
+//     lane ends gathered - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined at a single point
 #![expect(
     clippy::many_single_char_names,
     clippy::cast_possible_truncation,
@@ -38,41 +38,41 @@ use super::Counts;
 use crate::field::fan::Pt;
 use crate::field::geom::dist;
 
-/// The lane raster's cell (ft): the 6 ft band a way's line has between two homesteads parted by the threading gap always holds a
-/// cell's center.
-///
-/// Research:
-///     lane raster cell - NONE: a raster's resolution, measured (specs/318-grow-outward-no-restart/research.md R4)
+// The lane raster's cell (ft): the 6 ft band a way's line has between two homesteads parted by the threading gap always holds a
+// cell's center.
+//
+// Research:
+//     lane raster cell - NONE: a raster's resolution, measured (specs/318-grow-outward-no-restart/research.md R4)
 pub const GAP_CELL: f64 = 5.0;
 
-/// How far past the homesteads the raster runs, and the flood past the last household's ring (ft).
-///
-/// Research:
-///     lane raster margin - NONE: the raster's extent - 160
-///     flood extent - NONE: a search breadth - 400
+// How far past the homesteads the raster runs, and the flood past the last household's ring (ft).
+//
+// Research:
+//     lane raster margin - NONE: the raster's extent - 160
+//     flood extent - NONE: a search breadth - 400
 pub const REACH: (f64, f64) = (160.0, 400.0);
 
-/// How much dearer a step beside blocked ground is, over how many cells.
-///
-/// Research:
-///     how hard it keeps the middle - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `CENTER_WEIGHT` (3) over `CENTER_CELLS` (3) (405 T127)
+// How much dearer a step beside blocked ground is, over how many cells.
+//
+// Research:
+//     how hard it keeps the middle - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `CENTER_WEIGHT` (3) over `CENTER_CELLS` (3) (405 T127)
 pub const CENTER: (f64, usize) = (3.0, 3);
 
-/// A homestead's ring, the exits tried, the breadth before a knotted foot is kept, and the taut pull's legs.
-///
-/// Research:
-///     a homestead's ring - NONE: the search's extent about the homestead, in cells - 4
-///     ways out tried - NONE: a search breadth, measured (research R4) - 6
-///     ways out tried before a knotted foot is kept - research/questions/0081-village-lanes.drawing.html: ends within 25 ft are joined at a single point, so a knotted foot is the last resort; the breadth (three times `GAP_TRIES`) NONE: a search breadth, measured on Kuwabata - 3
-///     at most twelve legs - NONE: a search breadth, the taut pull's cap - 12
+// A homestead's ring, the exits tried, the breadth before a knotted foot is kept, and the taut pull's legs.
+//
+// Research:
+//     a homestead's ring - NONE: the search's extent about the homestead, in cells - 4
+//     ways out tried - NONE: a search breadth, measured (research R4) - 6
+//     ways out tried before a knotted foot is kept - research/questions/0081-village-lanes.drawing.html: ends within 25 ft are joined at a single point, so a knotted foot is the last resort; the breadth (three times `GAP_TRIES`) NONE: a search breadth, measured on Kuwabata - 3
+//     at most twelve legs - NONE: a search breadth, the taut pull's cap - 12
 pub const SEARCH: (usize, usize, usize, usize) = (4, 6, 3, 12);
 
-/// The join reaches: near, then far, and the reach a foot is gathered onto a junction (ft).
-///
-/// Research:
-///     ways join at a T - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); a 25 ft join radius, under the 30 ft shadow; the T itself is the drawing page's
-///     a farther join - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); tried 45 ft off where the nearer join breaks the lane law
-///     lane ends gathered - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined at a single point
+// The join reaches: near, then far, and the reach a foot is gathered onto a junction (ft).
+//
+// Research:
+//     ways join at a T - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); a 25 ft join radius, under the 30 ft shadow; the T itself is the drawing page's
+//     a farther join - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); tried 45 ft off where the nearer join breaks the lane law
+//     lane ends gathered - research/questions/0081-village-lanes.drawing.html: ends within 25 ft of one another are joined at a single point
 pub const JOINS: (f64, f64, f64) = (25.0, 45.0, 25.0);
 
 const STEPS: [(i64, i64, f64); 8] = [
@@ -86,7 +86,7 @@ const STEPS: [(i64, i64, f64); 8] = [
     (1, -1, std::f64::consts::SQRT_2),
 ];
 
-/// Lane ground over the cluster: how many homesteads hold each cell off, and the site's ground and the wood seats.
+// Lane ground over the cluster: how many homesteads hold each cell off, and the site's ground and the wood seats.
 pub struct Layers {
     x0: f64,
     y0: f64,
@@ -117,7 +117,7 @@ impl Layers {
             .then_some((i as usize, j as usize))
     }
 
-    /// The cells whose centers lie in the box, as (i0, i1, j0, j1), the ends exclusive.
+    // The cells whose centers lie in the box, as (i0, i1, j0, j1), the ends exclusive.
     fn span(&self, x0: f64, y0: f64, x1: f64, y1: f64) -> (usize, usize, usize, usize) {
         let first = |v: f64, org: f64, n: usize| {
             (((v - org) / GAP_CELL - 0.5).ceil().max(0.0) as usize).min(n)
@@ -135,45 +135,45 @@ impl Layers {
     }
 }
 
-/// What the gaps' ways read beside the households: the site's ground, the wood seats, the canvas, the corridor's half-width and the
-/// lane's gap off a seat.
+// What the gaps' ways read beside the households: the site's ground, the wood seats, the canvas, the corridor's half-width and the
+// lane's gap off a seat.
 pub struct GapSite<'a> {
-    /// The free ground's raster.
+    // The free ground's raster.
     pub ground: &'a Ground,
-    /// The site beyond the raster's window (true: taken).
+    // The site beyond the raster's window (true: taken).
     pub beyond: &'a dyn Fn(Pt) -> bool,
-    /// The wood seats reserved.
+    // The wood seats reserved.
     pub wood: &'a Shares,
-    /// The canvas (ft).
+    // The canvas (ft).
     pub canvas: Pt,
-    /// The lane's gap off a reserved seat.
+    // The lane's gap off a reserved seat.
     pub lane_gap: f64,
-    /// What else the seating placed that holds lane ground off: the persimmons, bamboo strips, retirement houses and pockets.
+    // What else the seating placed that holds lane ground off: the persimmons, bamboo strips, retirement houses and pockets.
     pub extra: &'a [Rect],
 }
 
-/// A household as its way reads it: its parts, its homestead's box, and its house's center.
+// A household as its way reads it: its parts, its homestead's box, and its house's center.
 pub struct Household {
-    /// Its homestead's parts.
+    // Its homestead's parts.
     pub parts: Parts,
-    /// The box round its homestead.
+    // The box round its homestead.
     pub bbox: Rect,
-    /// Its house's center.
+    // Its house's center.
     pub at: Pt,
 }
 
-/// The lane law's verdicts a household's way is asked: each leg on lawful ground, and the whole tree lawful with the way drawn;
-/// and the drawn way reserved.
+// The lane law's verdicts a household's way is asked: each leg on lawful ground, and the whole tree lawful with the way drawn;
+// and the drawn way reserved.
 pub trait Judge {
-    /// Would the web's way along the leg stand on lawful ground?
+    // Would the web's way along the leg stand on lawful ground?
     fn lawful_leg(&mut self, a: Pt, b: Pt, tests: &mut Counts) -> bool;
-    /// Would the tree, the drawn way of household `k` added, keep the lane law?
+    // Would the tree, the drawn way of household `k` added, keep the lane law?
     fn tree_admits(&mut self, drawn: &[Pt], k: usize, tests: &mut Counts) -> bool;
-    /// The drawn way of household `k` reserved.
+    // The drawn way of household `k` reserved.
     fn reserve(&mut self, drawn: &[Pt], k: usize);
 }
 
-/// Lane ground over the homesteads' boxes and the way out, the raster's margin round them, clipped to the canvas.
+// Lane ground over the homesteads' boxes and the way out, the raster's margin round them, clipped to the canvas.
 #[must_use]
 pub fn lane_layers(
     site: &GapSite,
@@ -270,16 +270,16 @@ impl Ord for Q {
     }
 }
 
-/// The flood: the cheapest walk from the way out to every cell of lane ground and each cell's step back, 8-way with no diagonal
-/// cutting a blocked corner, each step dearer beside blocked ground; stopped past the first time every ring is reached.
+// The flood: the cheapest walk from the way out to every cell of lane ground and each cell's step back, 8-way with no diagonal
+// cutting a blocked corner, each step dearer beside blocked ground; stopped past the first time every ring is reached.
 pub struct Flood {
-    /// Each cell's cost from the way out (infinite where it never reached).
+    // Each cell's cost from the way out (infinite where it never reached).
     pub dist: Vec<f64>,
-    /// Each cell's step back toward the way out.
+    // Each cell's step back toward the way out.
     pub pred: Vec<Option<(usize, usize)>>,
 }
 
-/// The flood from `segs` over the layers, `rings` each homestead's cell span.
+// The flood from `segs` over the layers, `rings` each homestead's cell span.
 #[must_use]
 pub fn flood(
     l: &Layers,
@@ -385,7 +385,7 @@ pub fn flood(
     Flood { dist: dist_v, pred }
 }
 
-/// The nearest point to `p` on the segments, the first of equals kept; None where there are none.
+// The nearest point to `p` on the segments, the first of equals kept; None where there are none.
 #[must_use]
 pub fn nearest_foot(p: Pt, segs: &[(Pt, Pt)]) -> Option<Pt> {
     segs.iter()
@@ -405,8 +405,8 @@ pub fn nearest_foot(p: Pt, segs: &[(Pt, Pt)]) -> Option<Pt> {
         })
 }
 
-/// The tree's junctions and free ends: every segment end but a bend, where one way's leg runs on into its next and nothing else
-/// stands.
+// The tree's junctions and free ends: every segment end but a bend, where one way's leg runs on into its next and nothing else
+// stands.
 #[must_use]
 pub fn junction_points(segs: &[(Pt, Pt)]) -> Vec<Pt> {
     let key = |q: Pt| ((q.0 * 10.0).round() as i64, (q.1 * 10.0).round() as i64);
@@ -430,7 +430,7 @@ pub fn junction_points(segs: &[(Pt, Pt)]) -> Vec<Pt> {
         .collect()
 }
 
-/// The junction a way's foot is moved onto: the nearest within `reach` of it and not on it, or None.
+// The junction a way's foot is moved onto: the nearest within `reach` of it and not on it, or None.
 #[must_use]
 pub fn gathered_foot(foot: Pt, junctions: &[Pt], reach: f64) -> Option<Pt> {
     junctions
@@ -469,16 +469,16 @@ fn mark_laid(l: &Layers, laid: &mut [bool], run: &[Pt], r: usize) {
     }
 }
 
-/// Where each household's way lands: drawn, or reached across its nearest reached neighbor's yard, or neither.
+// Where each household's way lands: drawn, or reached across its nearest reached neighbor's yard, or neither.
 #[derive(Debug, Default, PartialEq)]
 pub struct Ways {
-    /// Each household's drawn way, where admitted.
+    // Each household's drawn way, where admitted.
     pub drawn: Vec<Option<Vec<Pt>>>,
-    /// Each household pinched across a neighbor's yard: the neighbor.
+    // Each household pinched across a neighbor's yard: the neighbor.
     pub pinched: Vec<Option<usize>>,
 }
 
-/// What one household's search reads.
+// What one household's search reads.
 struct Search<'s, 'a> {
     l: &'s Layers,
     fl: &'s Flood,
@@ -487,8 +487,8 @@ struct Search<'s, 'a> {
     lays: &'s [Vec<bool>; 3],
 }
 
-/// Lay every household's way in the gaps, nearest the way out first; the tree's segments are the way out to begin with, and each
-/// admitted way is reserved in it.
+// Lay every household's way in the gaps, nearest the way out first; the tree's segments are the way out to begin with, and each
+// admitted way is reserved in it.
 pub fn lay_the_ways(
     site: &GapSite,
     households: &[Household],
@@ -581,8 +581,8 @@ pub fn lay_the_ways(
     out
 }
 
-/// A household's search out of its homestead: from its doors over the cells of its ring its own test admits to the flood's
-/// cells; its exits (walk and flood, cell), cheapest first, and each cell's step back (a door's cell to the door itself).
+// A household's search out of its homestead: from its doors over the cells of its ring its own test admits to the flood's
+// cells; its exits (walk and flood, cell), cheapest first, and each cell's step back (a door's cell to the door itself).
 type Back = HashMap<(usize, usize), Result<(usize, usize), Pt>>;
 
 fn way_out(
@@ -651,8 +651,8 @@ fn way_out(
     (exits, back)
 }
 
-/// The way on from the exit cell: back along the flood to the way out, or to where it first comes within the join's mark of a
-/// way already laid and the leg onto it is clear; the cells' points after the exit and the point on the tree it joins.
+// The way on from the exit cell: back along the flood to the way out, or to where it first comes within the join's mark of a
+// way already laid and the leg onto it is clear; the cells' points after the exit and the point on the tree it joins.
 fn trace(
     s: &mut Search,
     laid: &[bool],
@@ -679,8 +679,8 @@ fn trace(
     }
 }
 
-/// The household's admitted way: up to the tries' distinct exits from its homestead, each traced joined near, joined far and run
-/// on to the way out, pulled taut and admitted; its foot as traced only where no gathered join is admitted.
+// The household's admitted way: up to the tries' distinct exits from its homestead, each traced joined near, joined far and run
+// on to the way out, pulled taut and admitted; its foot as traced only where no gathered join is admitted.
 fn way_for(
     s: &mut Search,
     households: &[Household],
@@ -756,8 +756,8 @@ fn way_for(
     first_admitted(s, &knotted, k, h, judge, tests)
 }
 
-/// The first of the runs, pulled taut, every leg of which clears the household's own parts and lawful ground, drawn from past its
-/// yard and admitted by the tree; or None.
+// The first of the runs, pulled taut, every leg of which clears the household's own parts and lawful ground, drawn from past its
+// yard and admitted by the tree; or None.
 fn first_admitted(
     s: &mut Search,
     runs: &[Vec<Pt>],

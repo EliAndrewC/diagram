@@ -1,7 +1,7 @@
-//! Its unit tests (feature 449 T174).
-//!
-//! Research:
-//!     its tests - NONE: tests, deciding nothing about a building
+// Its unit tests (feature 449 T174).
+//
+// Research:
+//     its tests - NONE: tests, deciding nothing about a building
 
 use super::{main, parse, pathlib, Ask};
 

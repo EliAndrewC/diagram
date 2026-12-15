@@ -1,5 +1,5 @@
-//! A glyph unit the round arbiter's accept discharged (449 T377): recorded bound to its kind's marks, and read so by the owed lookup
-//! until they move.
+// A glyph unit the round arbiter's accept discharged (449 T377): recorded bound to its kind's marks, and read so by the owed lookup
+// until they move.
 
 use std::path::{Path, PathBuf};
 
@@ -9,13 +9,13 @@ use super::super::super::tests::{commit, compound, drawn, hamlet, put, redraw, r
 use super::super::{all_owed, cli as owed_cli};
 use super::*;
 
-/// Compound `c` at the base: a hall. Now: a kiln new to it, a glyph check owed.
+// Compound `c` at the base: a hall. Now: a kiln new to it, a glyph check owed.
 const NOW: &str = r#"<svg><g data-kind="hall"/><g data-kind="kiln"/></svg>"#;
 const KILN: &str = "glyph-check--kiln--c";
 const WEIR: &str = "glyph-check--weir--h";
 
-/// The compound `c` and the hamlet `h`, each drawn now with an element new to it, and a feature's log holding an accept and a
-/// continue.
+// The compound `c` and the hamlet `h`, each drawn now with an element new to it, and a feature's log holding an accept and a
+// continue.
 fn world(name: &str) -> Held<PathBuf> {
     let r = repo(name);
     compound(&r, "c", &["hall"]);
@@ -47,8 +47,8 @@ fn glyphs(root: &Path) -> Vec<String> {
         .collect()
 }
 
-/// RED FIRST (449 T377): an accept named only a unit's discharge in its words, so the unit stayed owed and the push refused it with
-/// no verdict record; recorded, it is owed by nothing - the push, `make verify`, the glyph hour - until its kind's marks move.
+// RED FIRST (449 T377): an accept named only a unit's discharge in its words, so the unit stayed owed and the push refused it with
+// no verdict record; recorded, it is owed by nothing - the push, `make verify`, the glyph hour - until its kind's marks move.
 #[test]
 fn an_accept_discharges_a_glyph_unit_until_its_marks_move() {
     let r = world("discharge");
@@ -82,7 +82,7 @@ fn an_accept_discharges_a_glyph_unit_until_its_marks_move() {
     assert_eq!(glyphs(&r), [KILN, WEIR]);
 }
 
-/// Nothing is recorded unless the ruling is an accept and each unit is a glyph check owed now whose kind's marks bind it.
+// Nothing is recorded unless the ruling is an accept and each unit is a glyph check owed now whose kind's marks bind it.
 #[test]
 fn a_discharge_is_refused_unless_an_accept_binds_an_owed_glyph_units_marks() {
     let r = world("refused");
@@ -128,7 +128,7 @@ fn a_discharge_is_refused_unless_an_accept_binds_an_owed_glyph_units_marks() {
     assert_eq!(glyphs(&r), [KILN, WEIR]);
 }
 
-/// A record whose ruling is no accept, whose feature holds no such ruling, or that cannot be read discharges nothing.
+// A record whose ruling is no accept, whose feature holds no such ruling, or that cannot be read discharges nothing.
 #[test]
 fn a_record_that_does_not_stand_discharges_nothing() {
     let r = world("unstanding");
@@ -147,9 +147,9 @@ fn a_record_that_does_not_stand_discharges_nothing() {
     assert_eq!(glyphs(&r), [WEIR]);
 }
 
-/// 463 T062: in the develop branch layout a tree at `<checkout>/.worktrees/<role>` records its discharge in the checkout's common
-/// directory, found from the files (a worktree's `.git` is a file); where no repository stands above the root there is no record.
-/// (476 T47: 451 T442's case of a linked worktree of the session clone folded in, the registry named by the crate's world.)
+// 463 T062: in the develop branch layout a tree at `<checkout>/.worktrees/<role>` records its discharge in the checkout's common
+// directory, found from the files (a worktree's `.git` is a file); where no repository stands above the root there is no record.
+// (476 T47: 451 T442's case of a linked worktree of the session clone folded in, the registry named by the crate's world.)
 #[test]
 fn a_develop_branch_layout_tree_records_its_discharge_in_the_common_dir() {
     let r = repo("discharge-layout");

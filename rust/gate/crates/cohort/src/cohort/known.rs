@@ -1,8 +1,8 @@
-//! The cohort's failing seeds an open found row already names, and each seed's standing against main's engine (feature 374, the round
-//! arbiter's tooling fix on `ask:w155-cohort-seed10`; feature 449 T068, from `cohort_known.py`).
-//!
-//! A seed that newly fails is often one a found row has already measured failing for the same reason; and a count like 59/60 hid two
-//! failing seeds and a changed denominator (feature 385 T03), so a failing seed is read against its baseline, not by a total.
+// The cohort's failing seeds an open found row already names, and each seed's standing against main's engine (feature 374, the round
+// arbiter's tooling fix on `ask:w155-cohort-seed10`; feature 449 T068, from `cohort_known.py`).
+//
+// A seed that newly fails is often one a found row has already measured failing for the same reason; and a count like 59/60 hid two
+// failing seeds and a changed denominator (feature 385 T03), so a failing seed is read against its baseline, not by a total.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -23,7 +23,7 @@ static SEEDS: LazyLock<Regex> = LazyLock::new(|| {
 static NUMBER: LazyLock<Regex> =
     LazyLock::new(|| l7r_shared::regex::build(r"\d+").unwrap_or_else(|e| unreachable!("{e}")));
 
-/// Every seed number a row's words list after "seed" or "seeds".
+// Every seed number a row's words list after "seed" or "seeds".
 pub(super) fn seeds_named(words: &str) -> BTreeSet<i64> {
     SEEDS
         .captures_iter(words)
@@ -108,7 +108,7 @@ fn known(root: &Path, record: &Value) -> Vec<String> {
     out
 }
 
-/// Each seed's baseline: its entry in the newest earlier record, rolled at the same household count on main's engine.
+// Each seed's baseline: its entry in the newest earlier record, rolled at the same household count on main's engine.
 pub fn baselines<'r>(
     record: &Value,
     earlier: &'r [Value],
@@ -139,7 +139,7 @@ fn failures_of(x: &Value) -> Vec<String> {
     })
 }
 
-/// `rule count, ...` sorted by rule, else the failures' names.
+// `rule count, ...` sorted by rule, else the failures' names.
 fn rules_of(x: &Value) -> String {
     let counts: BTreeMap<&String, &Value> = x["counts"]
         .as_object()
@@ -155,7 +155,7 @@ fn rules_of(x: &Value) -> String {
     }
 }
 
-/// Did a rule's count go up, or a rule appear, against the baseline?
+// Did a rule's count go up, or a rule appear, against the baseline?
 fn worsened(x: &Value, b: &Value) -> bool {
     let up = b["counts"].is_object()
         && x["counts"].as_object().is_some_and(|o| {
@@ -166,7 +166,7 @@ fn worsened(x: &Value, b: &Value) -> bool {
     up || failures_of(x).iter().any(|f| !before.contains(f))
 }
 
-/// One line per seed that fails now or failed at its baseline.
+// One line per seed that fails now or failed at its baseline.
 #[must_use]
 pub fn standing(record: &Value, base: &BTreeMap<i64, &Value>) -> Vec<String> {
     let mut out = Vec::new();
@@ -200,7 +200,7 @@ pub fn standing(record: &Value, base: &BTreeMap<i64, &Value>) -> Vec<String> {
     out
 }
 
-/// The seeds `record` fails that passed in the newest earlier record on main rolling the same seed and households.
+// The seeds `record` fails that passed in the newest earlier record on main rolling the same seed and households.
 pub(super) fn newly_failing(
     record: &Value,
     earlier: &[Value],
@@ -228,7 +228,7 @@ pub(super) fn newly_failing(
     out
 }
 
-/// A seed newly failing owes the active task's part B, a fit failure printing the room table beside it (405 T113).
+// A seed newly failing owes the active task's part B, a fit failure printing the room table beside it (405 T113).
 fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
     let Some((last, earlier)) = recs.split_last() else {
         return String::new();
@@ -259,7 +259,7 @@ fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
     owed
 }
 
-/// Mark the newest record rolled over an uncommitted engine diff with that tree's engine key, so it is never read as its commit's baseline.
+// Mark the newest record rolled over an uncommitted engine diff with that tree's engine key, so it is never read as its commit's baseline.
 fn stamp(repo: &Repo<'_>) -> String {
     let log = l7r_shared::records::log_dir(repo.root, l7r_shared::records::COHORT);
     let mut names: Vec<_> = std::fs::read_dir(&log)
@@ -302,7 +302,7 @@ fn say(stdout: String) -> crate::Reply {
     }
 }
 
-/// `l7r-gate cohort known [--root R] [--stamp]`.
+// `l7r-gate cohort known [--root R] [--stamp]`.
 pub fn cli(words: &[&str], repo: &Repo<'_>) -> crate::Reply {
     let root = words
         .windows(2)

@@ -1,20 +1,20 @@
-//! PROCESS: `GM_REVIEW_AFTER_LANDING`
-//!
-//! `l7r-gate gm-review`: the GM's review after landing - `make gm-review`, `gm-question`, `gm-escalated`, `accept`, `gm-reviewed` and
-//! the push's `gm-questions` row (feature 375 FR-012, plan D12; ONE DOOR, feature 432), ported from `scripts/gm_review.py` by feature
-//! 449 T91 under `ask:449-T82-claims` (its Q2: the file is its own phase-3 task, and `bundle_door.py`'s write verb leaves with it).
-//!
-//! WHY (the GM, 2026-10-10): *"I tend to want things to land on main without needing my review"*. A feature lands with its GM's
-//! review still open; this lists what waits on him - the questions escalation-check KEPT (his decisions, the one source), the ones
-//! still OWED escalation-check (the session's), and the rows he may read and overturn (`listing.rs`, `explain`).
-//!
-//! THE ONE WRITER (`ask:449-T82-claims`, Q2): `specs/<f>/gm-review.jsonl` and the GM's box in `tasks.md` (`ensure_box`) are written
-//! here alone. The round arbiter's `for_gm` (`question`), `make claims-known` (`add_row`) and these commands call it in process, where
-//! the arbiter ran the Python by `python3 -c` and claims-known through `bundle_door.py`'s `gm_review_add_row` verb.
-//!
-//! The Python's refusals keep their text: a `ValueError` is `gm-review: refused - <why>` (exit 1), a feature with no directory
-//! `gm-review: no specs/<f>* directory` (exit 1), and what it raised uncaught (a row that is no dict, a write that failed) exit 1 after
-//! a `Traceback` line, as the other ports answer one. The usage text is the Python's, byte for byte.
+// PROCESS: `GM_REVIEW_AFTER_LANDING`
+//
+// `l7r-gate gm-review`: the GM's review after landing - `make gm-review`, `gm-question`, `gm-escalated`, `accept`, `gm-reviewed` and
+// the push's `gm-questions` row (feature 375 FR-012, plan D12; ONE DOOR, feature 432), ported from `scripts/gm_review.py` by feature
+// 449 T91 under `ask:449-T82-claims` (its Q2: the file is its own phase-3 task, and `bundle_door.py`'s write verb leaves with it).
+//
+// WHY (the GM, 2026-10-10): *"I tend to want things to land on main without needing my review"*. A feature lands with its GM's
+// review still open; this lists what waits on him - the questions escalation-check KEPT (his decisions, the one source), the ones
+// still OWED escalation-check (the session's), and the rows he may read and overturn (`listing.rs`, `explain`).
+//
+// THE ONE WRITER (`ask:449-T82-claims`, Q2): `specs/<f>/gm-review.jsonl` and the GM's box in `tasks.md` (`ensure_box`) are written
+// here alone. The round arbiter's `for_gm` (`question`), `make claims-known` (`add_row`) and these commands call it in process, where
+// the arbiter ran the Python by `python3 -c` and claims-known through `bundle_door.py`'s `gm_review_add_row` verb.
+//
+// The Python's refusals keep their text: a `ValueError` is `gm-review: refused - <why>` (exit 1), a feature with no directory
+// `gm-review: no specs/<f>* directory` (exit 1), and what it raised uncaught (a row that is no dict, a write that failed) exit 1 after
+// a `Traceback` line, as the other ports answer one. The usage text is the Python's, byte for byte.
 
 mod listing;
 mod py;
@@ -49,9 +49,9 @@ const USAGE: &str = "    gm_review.py list                                   the
 
 ";
 
-/// Where a run reads and writes: the repository (`root`, the working directory), the tree whose closing list the closing check reads
-/// (the gate's own, `L7R_GATE_TREE`) and the implementation check it asks (handed in, feature 449 T132), the GM's words (`GM_WORDS`),
-/// and the width a listing is fitted to.
+// Where a run reads and writes: the repository (`root`, the working directory), the tree whose closing list the closing check reads
+// (the gate's own, `L7R_GATE_TREE`) and the implementation check it asks (handed in, feature 449 T132), the GM's words (`GM_WORDS`),
+// and the width a listing is fitted to.
 struct Ctx<'a> {
     root: &'a Path,
     tree: &'a Path,
@@ -60,18 +60,18 @@ struct Ctx<'a> {
     columns: &'a dyn Fn(usize) -> usize,
 }
 
-/// A pattern the code itself writes (a feature's number is all it takes in), never one that fails to compile.
+// A pattern the code itself writes (a feature's number is all it takes in), never one that fails to compile.
 #[must_use]
 fn re(p: &str) -> Regex {
     l7r_shared::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
-/// A feature's number: `int(d.name.split("-", 1)[0])`.
+// A feature's number: `int(d.name.split("-", 1)[0])`.
 fn num(d: &Path) -> R<i128> {
     py_int(name(d).split('-').next().unwrap_or_default())
 }
 
-/// `d.name` as Python's `Path` names it (a `..` is a name; a `.` is dropped when the path is made; `/` has none).
+// `d.name` as Python's `Path` names it (a `..` is a name; a `.` is dropped when the path is made; `/` has none).
 #[must_use]
 pub fn name(d: &Path) -> String {
     match d.components().next_back() {
@@ -81,7 +81,7 @@ pub fn name(d: &Path) -> String {
     }
 }
 
-/// The one GM-review box a feature carries, in the one form `l7r-gate speckit-todo --holding` honors.
+// The one GM-review box a feature carries, in the one form `l7r-gate speckit-todo --holding` honors.
 fn gm_box(d: &Path) -> R<String> {
     Ok(format!(
         "- [ ] GM review (make gm-reviewed F={}) [lands-open]",
@@ -89,7 +89,7 @@ fn gm_box(d: &Path) -> R<String> {
     ))
 }
 
-/// The feature's rows, each line that parses; a line that does not is passed over, as the Python's `except ValueError: continue`.
+// The feature's rows, each line that parses; a line that does not is passed over, as the Python's `except ValueError: continue`.
 fn rows(d: &Path) -> R<Vec<Value>> {
     let f = d.join(ROWS);
     if !f.is_file() {
@@ -102,7 +102,7 @@ fn rows(d: &Path) -> R<Vec<Value>> {
         .collect())
 }
 
-/// A row as `json.dumps(row, ensure_ascii=False)` writes it, with its newline.
+// A row as `json.dumps(row, ensure_ascii=False)` writes it, with its newline.
 fn line(row: &Value) -> String {
     dumps(row, None, false) + "\n"
 }
@@ -123,7 +123,7 @@ fn write_rows(d: &Path, rs: &[Value]) -> R<()> {
     wrote(&f, done)
 }
 
-/// Whether any row still waits on the GM (`"reviewed" not in r`).
+// Whether any row still waits on the GM (`"reviewed" not in r`).
 fn any_open(rs: &[Value]) -> R<bool> {
     for r in rs {
         if !has(r, "reviewed")? {
@@ -133,19 +133,19 @@ fn any_open(rs: &[Value]) -> R<bool> {
     Ok(false)
 }
 
-/// Append `row` to the feature's `gm-review.jsonl` and add the GM's review box with it: `make claims-known`'s write, called in process
-/// by the claims tools (feature 449 T91; until then `bundle_door.py`'s `gm_review_add_row` verb, `ask:449-T82-claims`).
-///
-/// # Errors
-///
-/// Where the Python raised: the file cannot be written, its bytes or the feature's tasks are no UTF-8, a row is no dict, the feature's
-/// name holds no number.
+// Append `row` to the feature's `gm-review.jsonl` and add the GM's review box with it: `make claims-known`'s write, called in process
+// by the claims tools (feature 449 T91; until then `bundle_door.py`'s `gm_review_add_row` verb, `ask:449-T82-claims`).
+//
+// # Errors
+//
+// Where the Python raised: the file cannot be written, its bytes or the feature's tasks are no UTF-8, a row is no dict, the feature's
+// name holds no number.
 pub fn add_row(d: &Path, row: &Value) -> R<bool> {
     append(d, row)?;
     ensure_box(d)
 }
 
-/// Add the GM-review box to `tasks.md` when the feature has an open row and no box yet; true when added.
+// Add the GM-review box to `tasks.md` when the feature has an open row and no box yet; true when added.
 fn ensure_box(d: &Path) -> R<bool> {
     let tasks = d.join("tasks.md");
     if !tasks.is_file() || !any_open(&rows(d)?)? {
@@ -171,7 +171,7 @@ fn ensure_box(d: &Path) -> R<bool> {
     Ok(true)
 }
 
-/// `time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())`.
+// `time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())`.
 fn utc_now() -> String {
     crate::record::repo::utc_now()
 }
@@ -180,12 +180,12 @@ fn today() -> String {
     utc_now()[..10].to_owned()
 }
 
-/// A question for the GM, written OWED escalation-check (feature 432, FR-002); its row number. The round arbiter's `for_gm` asks it
-/// in process with the ruling's own time (`now`).
-///
-/// # Errors
-///
-/// A question under four words is refused; otherwise where the Python raised, as [`add_row`].
+// A question for the GM, written OWED escalation-check (feature 432, FR-002); its row number. The round arbiter's `for_gm` asks it
+// in process with the ruling's own time (`now`).
+//
+// # Errors
+//
+// A question under four words is refused; otherwise where the Python raised, as [`add_row`].
 pub fn question(d: &Path, question: &str, source: &str, now: Option<&str>) -> R<usize> {
     if split(question).len() < 4 {
         return Err(Raised::Refused(
@@ -201,7 +201,7 @@ pub fn question(d: &Path, question: &str, source: &str, now: Option<&str>) -> R<
     Ok(n)
 }
 
-/// `{**r, **extra}`: a row with keys set, a key it had keeping its place.
+// `{**r, **extra}`: a row with keys set, a key it had keeping its place.
 fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
     let Value::Object(m) = r else {
         return Err(Raised::Trace(format!(
@@ -216,9 +216,9 @@ fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
     Ok(Value::Object(m))
 }
 
-/// `make gm-escalated`: escalation-check's verdict on an owed question. KEEP holds it for the GM; CUT closes it, the reason kept on the
-/// row (feature 432, FR-002). A KEPT question the GM has not reviewed is CUT only as superseded by a later question row of the same
-/// feature (`superseded_by`, the round arbiter's `ask:444-gm-review-supersede`, 2026-11-05).
+// `make gm-escalated`: escalation-check's verdict on an owed question. KEEP holds it for the GM; CUT closes it, the reason kept on the
+// row (feature 432, FR-002). A KEPT question the GM has not reviewed is CUT only as superseded by a later question row of the same
+// feature (`superseded_by`, the round arbiter's `ask:444-gm-review-supersede`, 2026-11-05).
 fn escalated(
     d: &Path,
     row: i128,
@@ -303,12 +303,12 @@ fn escalated(
     })
 }
 
-/// `{rs[row].get('status')}` in a message: `None` where the row has none.
+// `{rs[row].get('status')}` in a message: `None` where the row has none.
 fn status_str(r: &Value) -> R<String> {
     Ok(get(r, "status")?.map_or_else(|| "None".to_owned(), py_str))
 }
 
-/// A finding accepted with a reason - the work goes on, and the GM may overturn it after landing (FR-012).
+// A finding accepted with a reason - the work goes on, and the GM may overturn it after landing (FR-012).
 fn accept(d: &Path, finding: &str, reason: &str) -> R<Value> {
     if split(reason).len() < 2 {
         return Err(Raised::Refused(
@@ -321,7 +321,7 @@ fn accept(d: &Path, finding: &str, reason: &str) -> R<Value> {
     Ok(row)
 }
 
-/// The words check every review shares: the GM's own, two words or more.
+// The words check every review shares: the GM's own, two words or more.
 fn check_words(words: &str) -> R<()> {
     if !words.is_empty() && split(words).len() < 2 {
         return Err(Raised::Refused(
@@ -331,7 +331,7 @@ fn check_words(words: &str) -> R<()> {
     Ok(())
 }
 
-/// The first truthy of a row's values, `""` where none is (`a or b or ""`).
+// The first truthy of a row's values, `""` where none is (`a or b or ""`).
 fn first_truthy(r: &Value, keys: &[&str]) -> R<Value> {
     for k in keys {
         let v = get(r, k)?;
@@ -342,7 +342,7 @@ fn first_truthy(r: &Value, keys: &[&str]) -> R<Value> {
     Ok(json!(""))
 }
 
-/// `" - ".join(x for x in parts if x)`, each part a string (a truthy part of another type raised `TypeError`).
+// `" - ".join(x for x in parts if x)`, each part a string (a truthy part of another type raised `TypeError`).
 fn joined(parts: &[Value]) -> R<String> {
     let mut out = Vec::new();
     for p in parts.iter().filter(|p| py::truthy(Some(p))) {
@@ -357,9 +357,9 @@ fn joined(parts: &[Value]) -> R<String> {
     Ok(out.join(" - "))
 }
 
-/// The GM has reviewed `d`'s rows: each marked reviewed; an overturned one becomes an open row of the feature `to`; the GM-review box
-/// is ticked - through the closing check, since it may close the feature (FR-009). `words`, when a session marks the review on the
-/// GM's behalf after discussing it with him, are his words, kept on each row it marks.
+// The GM has reviewed `d`'s rows: each marked reviewed; an overturned one becomes an open row of the feature `to`; the GM-review box
+// is ticked - through the closing check, since it may close the feature (FR-009). `words`, when a session marks the review on the
+// GM's behalf after discussing it with him, are his words, kept on each row it marks.
 fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<String>> {
     check_words(ctx.words)?;
     let mut rs = rows(d)?;
@@ -463,8 +463,8 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     Ok(msgs)
 }
 
-/// `close_check.reasons(d, root / "specs")`, in process since feature 449 T127 ported the closing check here (`super::closing`), where
-/// T91 ran `close_check.py --reasons-json` by path; what the Python raised is a trace, as its raise was.
+// `close_check.reasons(d, root / "specs")`, in process since feature 449 T127 ported the closing check here (`super::closing`), where
+// T91 ran `close_check.py --reasons-json` by path; what the Python raised is a trace, as its raise was.
 fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
     let tools = super::closing::Tools {
         tree: ctx.tree,
@@ -475,7 +475,7 @@ fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
         .map_err(|e| Raised::Trace(format!("close_check.reasons raised:\n{e}")))
 }
 
-/// Row `row` of `d` alone is reviewed; the feature's other rows still wait on the GM, and its box stays open while they do.
+// Row `row` of `d` alone is reviewed; the feature's other rows still wait on the GM, and its box stays open while they do.
 fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
     check_words(ctx.words)?;
     let mut rs = rows(d)?;
@@ -504,7 +504,7 @@ fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
     ))
 }
 
-/// `root / "specs" / f` as `pathlib` makes it: a `.` part and a trailing slash dropped, an absolute `f` replacing the base.
+// `root / "specs" / f` as `pathlib` makes it: a `.` part and a trailing slash dropped, an absolute `f` replacing the base.
 fn py_join(base: &Path, f: &str) -> PathBuf {
     let mut out = base.to_path_buf();
     for c in Path::new(f).components() {
@@ -517,7 +517,7 @@ fn py_join(base: &Path, f: &str) -> PathBuf {
     out
 }
 
-/// A feature directory by number (`NNN-*`, the first in order) or by name; `SystemExit` where there is none.
+// A feature directory by number (`NNN-*`, the first in order) or by name; `SystemExit` where there is none.
 fn feature(root: &Path, f: &str) -> R<PathBuf> {
     let specs = root.join("specs");
     // `f.isdigit()`: a non-ASCII digit such as `²` takes the number's road too, where `int()` refuses it
@@ -542,13 +542,13 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
         .ok_or_else(|| Raised::Exit(format!("gm-review: no specs/{f}* directory")))
 }
 
-/// Where a verdict recorded after a batch was frozen stands (468 T105): `make gm-escalated` files onto staging, the correctness tier
-/// moves it to develop, and neither ever reaches a batch frozen before it - so a lane batch carrying the question owed was refused on
-/// every restart (lane-123, 2026-12-03 04:36Z-04:56Z) until the round arbiter ended the lane. Asking these two refs was chosen over the
-/// lane re-batching from develop: one read here, no new lane state, and the verdict reaches main with develop's next snapshot.
+// Where a verdict recorded after a batch was frozen stands (468 T105): `make gm-escalated` files onto staging, the correctness tier
+// moves it to develop, and neither ever reaches a batch frozen before it - so a lane batch carrying the question owed was refused on
+// every restart (lane-123, 2026-12-03 04:36Z-04:56Z) until the round arbiter ended the lane. Asking these two refs was chosen over the
+// lane re-batching from develop: one read here, no new lane state, and the verdict reaches main with develop's next snapshot.
 const SETTLED_ON: [&str; 2] = ["refs/heads/develop", "refs/heads/staging"];
 
-/// Whether `later`, the same row of the same feature on a ref of [`SETTLED_ON`], settles `owed`: the same question, judged there.
+// Whether `later`, the same row of the same feature on a ref of [`SETTLED_ON`], settles `owed`: the same question, judged there.
 fn settled(later: Option<&Value>, owed: &Value) -> bool {
     let field = |r: &Value, k: &str| r.get(k).cloned();
     later.is_some_and(|l| {
@@ -559,9 +559,9 @@ fn settled(later: Option<&Value>, owed: &Value) -> bool {
     })
 }
 
-/// The questions still owed escalation-check in the features this push changes (`specs/<f>/gm-review.jsonl` in the delta against
-/// `origin/main`, committed or not; at a hand-in, against the base it names, `l7r_gate_core::delta_base`, 461 T37): a feature does not
-/// land with one unjudged (feature 432, FR-002). A question judged on develop or staging since is not owed ([`SETTLED_ON`], 468 T105).
+// The questions still owed escalation-check in the features this push changes (`specs/<f>/gm-review.jsonl` in the delta against
+// `origin/main`, committed or not; at a hand-in, against the base it names, `l7r_gate_core::delta_base`, 461 T37): a feature does not
+// land with one unjudged (feature 432, FR-002). A question judged on develop or staging since is not owed ([`SETTLED_ON`], 468 T105).
 fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     let git = |args: &[&str]| {
         Command::new("git")
@@ -620,7 +620,7 @@ fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// Each of `items` on its own line after `prefix`.
+// Each of `items` on its own line after `prefix`.
 fn lines(prefix: &str, items: &[String]) -> String {
     let mut out = String::new();
     for item in items {
@@ -631,7 +631,7 @@ fn lines(prefix: &str, items: &[String]) -> String {
     out
 }
 
-/// The command line, as `gm_review.py`'s `main` read it.
+// The command line, as `gm_review.py`'s `main` read it.
 fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     let said = |s: String| Ok(reply(s, String::new(), 0));
@@ -698,7 +698,7 @@ fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
     }
 }
 
-/// `l7r-gate gm-review <verb> ...` in `ctx`.
+// `l7r-gate gm-review <verb> ...` in `ctx`.
 #[must_use]
 fn cli_in(args: &[String], ctx: &Ctx) -> Reply {
     match run(args, ctx) {
@@ -713,8 +713,8 @@ fn cli_in(args: &[String], ctx: &Ctx) -> Reply {
     }
 }
 
-/// `l7r-gate gm-review <verb> ...` in the working directory, with this process's environment; `impl_check` the closing check's
-/// implementation check, which the binary hands in (`claims` builds on this crate, feature 449 T132).
+// `l7r-gate gm-review <verb> ...` in the working directory, with this process's environment; `impl_check` the closing check's
+// implementation check, which the binary hands in (`claims` builds on this crate, feature 449 T132).
 #[must_use]
 pub fn cli(args: &[String], impl_check: super::closing::ImplCheck) -> Reply {
     let root = std::env::current_dir().unwrap_or_default();

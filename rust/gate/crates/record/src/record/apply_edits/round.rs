@@ -1,8 +1,8 @@
-//! The round settles (`apply_edits.Round` and `settle_round`, feature 335's round arbiter, features 375 FR-019, 385 and 399): what the
-//! settling needs from before the blocks are applied - the owed fingerprints of the reply's own checks and of the checks before them in the
-//! pop-up order, a record-format round's prepass words, the quote-check notes another check's blocks may move - and, after, each unit the
-//! blocks alone moved, settled or said to stay owed. The owed tools are the `owed` crate's, asked in process where the Python asked them
-//! through `scripts/owed_door.py`; a failure to read or to settle is reported and never stops the edits, as the Python's was.
+// The round settles (`apply_edits.Round` and `settle_round`, feature 335's round arbiter, features 375 FR-019, 385 and 399): what the
+// settling needs from before the blocks are applied - the owed fingerprints of the reply's own checks and of the checks before them in the
+// pop-up order, a record-format round's prepass words, the quote-check notes another check's blocks may move - and, after, each unit the
+// blocks alone moved, settled or said to stay owed. The owed tools are the `owed` crate's, asked in process where the Python asked them
+// through `scripts/owed_door.py`; a failure to read or to settle is reported and never stops the edits, as the Python's was.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -17,7 +17,7 @@ use crate::record::owed::answers;
 use crate::record::{modals, owed, units};
 use crate::Reply;
 
-/// `Round`: the fingerprints, words and quote-check notes read before the blocks.
+// `Round`: the fingerprints, words and quote-check notes read before the blocks.
 struct Round {
     checks: Vec<String>,
     earlier: Vec<String>,
@@ -25,20 +25,20 @@ struct Round {
     words: BTreeMap<String, HashSet<String>>,
     quotes: BTreeMap<String, (String, String)>,
     quote_owed: HashSet<String>,
-    /// The round has a wording EDIT (451 T188): the units of every check are read, and one that only its wording EDITs moved and that
-    /// was answered before them settles, so a wording finding re-owes nothing and cascades to nothing, whatever else the reply holds.
+    // The round has a wording EDIT (451 T188): the units of every check are read, and one that only its wording EDITs moved and that
+    // was answered before them settles, so a wording finding re-owes nothing and cascades to nothing, whatever else the reply holds.
     wide: bool,
-    /// Its factual EDITs, applied after the wording ones where it has both, so `mid` (every fingerprint between the two passes) tells a
-    /// unit only wording moved (`mid` = after) from one a factual EDIT moved.
+    // Its factual EDITs, applied after the wording ones where it has both, so `mid` (every fingerprint between the two passes) tells a
+    // unit only wording moved (`mid` = after) from one a factual EDIT moved.
     factual: HashSet<usize>,
     mid: Option<BTreeMap<String, String>>,
-    /// Every EDIT it applies is a punctuation variant (477 T123): a quotation it moved moved by those marks alone, so a quote-check
-    /// unit answered before it settles too.
+    // Every EDIT it applies is a punctuation variant (477 T123): a quotation it moved moved by those marks alone, so a quote-check
+    // unit answered before it settles too.
     variants: bool,
 }
 
-/// A punctuation mark as its plain form: an ideographic or a small comma a comma, an ideographic or a halfwidth stop a stop, a
-/// full-width ASCII form its ASCII, the ideographic space a space.
+// A punctuation mark as its plain form: an ideographic or a small comma a comma, an ideographic or a halfwidth stop a stop, a
+// full-width ASCII form its ASCII, the ideographic space a space.
 fn plain_mark(c: char) -> char {
     match c {
         '\u{3001}' | '\u{ff64}' | '\u{fe50}' | '\u{fe51}' => ',',
@@ -49,9 +49,9 @@ fn plain_mark(c: char) -> char {
     }
 }
 
-/// Whether `new` differs from `old` only in punctuation marks swapped for a variant of the same mark (、 for ，, 。 for ．): it moves
-/// no word a check reads, so it is no fact (477 T123: source-reader's three commas on 0359 re-owed four checks). A mark added, cut or
-/// turned into another mark (a comma into a stop) is no variant, and stays a fact.
+// Whether `new` differs from `old` only in punctuation marks swapped for a variant of the same mark (、 for ，, 。 for ．): it moves
+// no word a check reads, so it is no fact (477 T123: source-reader's three commas on 0359 re-owed four checks). A mark added, cut or
+// turned into another mark (a comma into a stop) is no variant, and stays a fact.
 pub(super) fn punctuation_variant(old: &str, new: &str) -> bool {
     old != new
         && old.chars().count() == new.chars().count()
@@ -61,8 +61,8 @@ pub(super) fn punctuation_variant(old: &str, new: &str) -> bool {
         })
 }
 
-/// The numbers of `found`'s EDITs not held back that fix a fact by the reply's checks (451 T188): with no check named, every one, as
-/// an untold category is; a punctuation variant's never (477 T123).
+// The numbers of `found`'s EDITs not held back that fix a fact by the reply's checks (451 T188): with no check named, every one, as
+// an untold category is; a punctuation variant's never (477 T123).
 fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> HashSet<usize> {
     found
         .iter()
@@ -80,7 +80,7 @@ fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> 
         .collect()
 }
 
-/// Every owed unit's fingerprint, whatever its check (a wide round, 451 T188).
+// Every owed unit's fingerprint, whatever its check (a wide round, 451 T188).
 fn every_fingerprint(root: &Path) -> Result<BTreeMap<String, String>, String> {
     Ok(owed::units(root, None, None, &owed::FAMILIES, "")?
         .into_iter()
@@ -92,7 +92,7 @@ fn fingerprints(root: &Path, checks: &[String]) -> Result<BTreeMap<String, Strin
     Ok(owed::fingerprints(root, checks)?.into_iter().collect())
 }
 
-/// `quote_notes`: every note of `questions` as its quote-check slug, with its fingerprint and quotation key, in the tree now.
+// `quote_notes`: every note of `questions` as its quote-check slug, with its fingerprint and quotation key, in the tree now.
 fn quote_notes(
     root: &Path,
     questions: &HashSet<String>,
@@ -194,7 +194,7 @@ impl Round {
         self.checks.join("/")
     }
 
-    /// `settle_quotes`: each quote-check note this run's blocks moved, settled where its quotation and claim stand as before.
+    // `settle_quotes`: each quote-check note this run's blocks moved, settled where its quotation and claim stand as before.
     fn settle_quotes(&self, root: &Path, store: &Path) -> Result<Vec<String>, String> {
         let questions: HashSet<String> = self
             .quotes
@@ -239,7 +239,7 @@ impl Round {
         Ok(out)
     }
 
-    /// `settle`: each owed unit the blocks alone moved, answered or pending; a record-format unit raising a new word stays owed.
+    // `settle`: each owed unit the blocks alone moved, answered or pending; a record-format unit raising a new word stays owed.
     fn settle(&self, root: &Rooted) -> Result<Vec<String>, String> {
         let all: Vec<String> = self.checks.iter().chain(&self.earlier).cloned().collect();
         // run only for a round that names its checks (`run`), so the Python's `if self.checks else {}` has no other side here
@@ -308,7 +308,7 @@ impl Round {
     }
 }
 
-/// The kind and words of a failure, as `{type(e).__name__}: {e}` named it (the words the Rust's, `ask:449-T066-json-message`).
+// The kind and words of a failure, as `{type(e).__name__}: {e}` named it (the words the Rust's, `ask:449-T066-json-message`).
 pub(super) fn named(e: &str) -> String {
     if e.split_once(": ")
         .is_some_and(|(k, _)| !k.is_empty() && k.chars().all(char::is_alphanumeric))
@@ -319,8 +319,8 @@ pub(super) fn named(e: &str) -> String {
     }
 }
 
-/// The blocks applied for a round: in one pass, or for a mixed round its wording EDITs (and GLOSSARY blocks) first, every fingerprint
-/// read into `mid`, then its factual ones (451 T188).
+// The blocks applied for a round: in one pass, or for a mixed round its wording EDITs (and GLOSSARY blocks) first, every fingerprint
+// read into `mid`, then its factual ones (451 T188).
 fn apply_round(
     root: &Rooted,
     found: &[Block],
@@ -350,7 +350,7 @@ fn apply_round(
     Ok(a.plus(&b))
 }
 
-/// `main` from the blocks on: the hand-applied pass, the blocks applied inside the settling, the tally.
+// `main` from the blocks on: the hand-applied pass, the blocks applied inside the settling, the tally.
 pub(super) fn run(
     root: &Rooted,
     report: &str,

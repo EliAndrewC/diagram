@@ -1,13 +1,13 @@
-//! A BUNDLE OF SMALL TASKS STARTED AS ONE (feature 451 T141; the GM 2026-11-22, request.md "on bundling small tasks": "what set of tasks
-//! is currently open? All of which are very tiny, such that they could all be worked basically at the same time?"). `make task-start
-//! T=a,b,c` (commas or spaces, as `make land` takes them, 451 T18) marks the bundle: every member's refusal is asked before anything is
-//! written, then the mark names the bundle's first task as `task` - the one task every reader of the mark already reads, so the event
-//! log files the bundle's lines under it, the static-runs guard counts its runs once and the plan-round tripwire its rounds once - and
-//! every member as `tasks`. Each member's start is logged, the first task's last, so it is the task in force (`filed::in_force`) and every
-//! member counts as started for a landing beside the mark (451 T101).
-//!
-//! A phase task is never a bundle's member: its stage's old code is held for it alone ([`crate::phase_sources`]), and nothing in the
-//! record says how one hold would serve several stages - so it is refused, named, and started by itself (the easier route, said here).
+// A BUNDLE OF SMALL TASKS STARTED AS ONE (feature 451 T141; the GM 2026-11-22, request.md "on bundling small tasks": "what set of tasks
+// is currently open? All of which are very tiny, such that they could all be worked basically at the same time?"). `make task-start
+// T=a,b,c` (commas or spaces, as `make land` takes them, 451 T18) marks the bundle: every member's refusal is asked before anything is
+// written, then the mark names the bundle's first task as `task` - the one task every reader of the mark already reads, so the event
+// log files the bundle's lines under it, the static-runs guard counts its runs once and the plan-round tripwire its rounds once - and
+// every member as `tasks`. Each member's start is logged, the first task's last, so it is the task in force (`filed::in_force`) and every
+// member counts as started for a landing beside the mark (451 T101).
+//
+// A phase task is never a bundle's member: its stage's old code is held for it alone ([`crate::phase_sources`]), and nothing in the
+// record says how one hold would serve several stages - so it is refused, named, and started by itself (the easier route, said here).
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -23,7 +23,7 @@ use crate::tick::text::re;
 use crate::tick::Raise;
 use crate::{common_text, now_secs, read_strict, utc_text};
 
-/// The tasks `T=` names: split at commas and spaces, each once, in their order.
+// The tasks `T=` names: split at commas and spaces, each once, in their order.
 pub(super) fn members(words: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for t in words.split([',', ' ', '\t']).filter(|t| !t.is_empty()) {
@@ -34,8 +34,8 @@ pub(super) fn members(words: &str) -> Vec<String> {
     out
 }
 
-/// The mark, the feature named and each start logged, for one task or a bundle (`tasks[0]` its first); the tree's top, where the
-/// phase hold is written. A single task's mark is written as it always was, with no `tasks`.
+// The mark, the feature named and each start logged, for one task or a bundle (`tasks[0]` its first); the tree's top, where the
+// phase hold is written. A single task's mark is written as it always was, with no `tasks`.
 pub(super) fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBuf> {
     let lead = tasks.first().copied().unwrap_or_default();
     let value = if tasks.len() > 1 {
@@ -86,7 +86,7 @@ pub(super) fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise
     Ok(top)
 }
 
-/// The bundle started, or why it was not: every member's refusal together, nothing written while any stands.
+// The bundle started, or why it was not: every member's refusal together, nothing written while any stands.
 pub(super) fn start(
     cwd: &Path,
     tree: &Path,

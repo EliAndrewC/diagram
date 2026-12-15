@@ -1,8 +1,8 @@
-//! RED FIRST (477 T321): a ruling recorded in one tree clears its trigger in every tree. Observed 2026-12-09: 483 T07's builder ruled
-//! `round:spec-fidelity|plan:483-process-ident-format#T06@4` `accept` in its own pool tree at 17:11:10Z (a plan review's ruling stays
-//! in the tree that asked it, 468 T59); at 17:21:44Z the session's round-4 dispatch from a tree behind staging read that tree's
-//! rulings, which lacked it, and wrote the trigger owed again; and `make arbiter-ruled`, finding the ruling, refused a second one
-//! without popping the row, so nothing could clear it (the session dropped it from arbiter-owed.json by hand).
+// RED FIRST (477 T321): a ruling recorded in one tree clears its trigger in every tree. Observed 2026-12-09: 483 T07's builder ruled
+// `round:spec-fidelity|plan:483-process-ident-format#T06@4` `accept` in its own pool tree at 17:11:10Z (a plan review's ruling stays
+// in the tree that asked it, 468 T59); at 17:21:44Z the session's round-4 dispatch from a tree behind staging read that tree's
+// rulings, which lacked it, and wrote the trigger owed again; and `make arbiter-ruled`, finding the ruling, refused a second one
+// without popping the row, so nothing could clear it (the session dropped it from arbiter-owed.json by hand).
 
 use serde_json::{json, Value};
 

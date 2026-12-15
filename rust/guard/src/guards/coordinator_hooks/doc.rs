@@ -1,26 +1,26 @@
-//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`
-//!
-//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
-//! `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` - THE SMALL DOC EDIT (477 T273; the GM 2026-12-09, after a three-line root CLAUDE.md note was filed as its own builder
-//! task, 477 T272: "Okay, so does a 1-line edit to CLAUDE.md need its own task?  That's a LOT of overhead, right?", "we have a LOT of
-//! markdown files and other doc files, so being able to tweak wording in them without a full task seems important" and "How do we
-//! enforce the correct behavior for this kind of small write to save time and tokens in the future?"). The main session's Edit of a
-//! `.md` doc that rules `COORDINATOR_ONLY_ORCHESTRATES.code_writes` and `COORDINATOR_ONLY_ORCHESTRATES.other_writes` hold passes where it is small - at most [`SMALL_LINES`] lines and [`SMALL_BYTES`] bytes a side,
-//! not `replace_all`, no quotation of the file changed or added - told its filing, `make file-staged MSG= FILES=<the doc>`, which commits
-//! it onto `staging` with no builder, no brief and no hand-in. Not a small doc edit, and refused as before, the refusal naming this
-//! route first:
-//!
-//! - a Write (the whole file) or a shell write of the doc: the Edit tool states its old and new text, so the guard can judge them;
-//! - a generated file: `docs/generated/`, a feature's `archive/`, `plan-done.md` and `tasks-done.md` (the tick writes them), and a
-//!   file whose head says `DO NOT EDIT`;
-//! - a doc that is no doc but input: a pool map's `.notes.md`, which the engine reads (the delta's `ENGINE_DIRS` counts it engine,
-//!   449 T223), and a file under a `fixtures` directory, which a test reads;
-//! - a quotation changed or added: a `>` line, or a span in straight, curly or corner quotes (wrapped over a paragraph's lines
-//!   or not), of the file before the edit missing after it, or new after it (477 T306; a straight-quoted value after `=`, a
-//!   code span's quotes and a fenced code block's lines are not quotations, 477 T334). The GM's SOURCE blocks stay
-//!   `source_block_hooks`'.
-//!
-//! A spec's `spec.md` and `plan.md` stay rule `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`'s (`spec-cycle`): they are the feature's contract, judged by `spec-fidelity`.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`
+//
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
+// `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` - THE SMALL DOC EDIT (477 T273; the GM 2026-12-09, after a three-line root CLAUDE.md note was filed as its own builder
+// task, 477 T272: "Okay, so does a 1-line edit to CLAUDE.md need its own task?  That's a LOT of overhead, right?", "we have a LOT of
+// markdown files and other doc files, so being able to tweak wording in them without a full task seems important" and "How do we
+// enforce the correct behavior for this kind of small write to save time and tokens in the future?"). The main session's Edit of a
+// `.md` doc that rules `COORDINATOR_ONLY_ORCHESTRATES.code_writes` and `COORDINATOR_ONLY_ORCHESTRATES.other_writes` hold passes where it is small - at most [`SMALL_LINES`] lines and [`SMALL_BYTES`] bytes a side,
+// not `replace_all`, no quotation of the file changed or added - told its filing, `make file-staged MSG= FILES=<the doc>`, which commits
+// it onto `staging` with no builder, no brief and no hand-in. Not a small doc edit, and refused as before, the refusal naming this
+// route first:
+//
+// - a Write (the whole file) or a shell write of the doc: the Edit tool states its old and new text, so the guard can judge them;
+// - a generated file: `docs/generated/`, a feature's `archive/`, `plan-done.md` and `tasks-done.md` (the tick writes them), and a
+//   file whose head says `DO NOT EDIT`;
+// - a doc that is no doc but input: a pool map's `.notes.md`, which the engine reads (the delta's `ENGINE_DIRS` counts it engine,
+//   449 T223), and a file under a `fixtures` directory, which a test reads;
+// - a quotation changed or added: a `>` line, or a span in straight, curly or corner quotes (wrapped over a paragraph's lines
+//   or not), of the file before the edit missing after it, or new after it (477 T306; a straight-quoted value after `=`, a
+//   code span's quotes and a fenced code block's lines are not quotations, 477 T334). The GM's SOURCE blocks stay
+//   `source_block_hooks`'.
+//
+// A spec's `spec.md` and `plan.md` stay rule `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`'s (`spec-cycle`): they are the feature's contract, judged by `spec-fidelity`.
 
 use std::path::Path;
 
@@ -28,18 +28,18 @@ use serde_json::Value;
 
 use crate::shared::state::field;
 
-/// The most lines either side of a small doc edit may hold: the live case was a three-line note on its anchor line (four), with
-/// room for a sentence rewrapped. A GUESS knob, moved by the falsifier in the decision's `why.md`.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
+// The most lines either side of a small doc edit may hold: the live case was a three-line note on its anchor line (four), with
+// room for a sentence rewrapped. A GUESS knob, moved by the falsifier in the decision's `why.md`.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
 pub(crate) const SMALL_LINES: usize = 6;
-/// The most bytes either side of a small doc edit may hold: six lines of the docs' ~130-character wrap with room to spare, so a
-/// whole paragraph on one long line is not small. A GUESS knob, as [`SMALL_LINES`].
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
+// The most bytes either side of a small doc edit may hold: six lines of the docs' ~130-character wrap with room to spare, so a
+// whole paragraph on one long line is not small. A GUESS knob, as [`SMALL_LINES`].
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
 pub(crate) const SMALL_BYTES: usize = 1200;
-/// The head lines read for a generator's mark (`make_docs.rs`'s `DO NOT EDIT` is on its first); five a GUESS.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
+// The head lines read for a generator's mark (`make_docs.rs`'s `DO NOT EDIT` is on its first); five a GUESS.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
 const HEAD_LINES: usize = 5;
-/// The quotation marks read in pairs: straight, curly, and the corner brackets of a Japanese quotation.
+// The quotation marks read in pairs: straight, curly, and the corner brackets of a Japanese quotation.
 const PAIRS: [(char, char); 4] = [
     ('"', '"'),
     ('\u{201c}', '\u{201d}'),
@@ -47,7 +47,7 @@ const PAIRS: [(char, char); 4] = [
     ('\u{300e}', '\u{300f}'),
 ];
 
-/// Why the clone's `.md` file `rel` is no doc a small edit may change, by its path and head; None where it may be.
+// Why the clone's `.md` file `rel` is no doc a small edit may change, by its path and head; None where it may be.
 fn held(rel: &str, clone: &Path) -> Option<&'static str> {
     let parts: Vec<&str> = rel.split('/').collect();
     let name = parts.last().copied().unwrap_or_default();
@@ -68,8 +68,8 @@ fn held(rel: &str, clone: &Path) -> Option<&'static str> {
     parts.contains(&"fixtures").then_some("a test fixture")
 }
 
-/// The fence a line opens or closes (its run of three or more backticks or tildes, as Markdown's fenced code block), or None. A
-/// backtick run with a backtick after it on the line (```` ```x``` ````) is inline code, no fence, as Markdown reads it.
+// The fence a line opens or closes (its run of three or more backticks or tildes, as Markdown's fenced code block), or None. A
+// backtick run with a backtick after it on the line (```` ```x``` ````) is inline code, no fence, as Markdown reads it.
 fn fence(line: &str) -> Option<&str> {
     let t = line.trim_start();
     let mark = t.chars().next().filter(|c| matches!(c, '`' | '~'))?;
@@ -78,11 +78,11 @@ fn fence(line: &str) -> Option<&str> {
     (run.len() >= 3 && !(mark == '`' && rest.contains('`'))).then_some(run)
 }
 
-/// The quotations of `text`, each with its whitespace runs made one space: each `>` line, and each quoted span of a paragraph
-/// (its lines up to a blank or `>` line, so a span wrapped over lines is one, 477 T306) with its code spans cut, but a
-/// straight-quoted value after `=`. A fenced code block's lines are code, none of them a quotation (477 T334): a quoted shell
-/// command or JSON string there, or a line of it opening `>`, is no one's words. A fence left open runs to the file's end, as
-/// Markdown reads it.
+// The quotations of `text`, each with its whitespace runs made one space: each `>` line, and each quoted span of a paragraph
+// (its lines up to a blank or `>` line, so a span wrapped over lines is one, 477 T306) with its code spans cut, but a
+// straight-quoted value after `=`. A fenced code block's lines are code, none of them a quotation (477 T334): a quoted shell
+// command or JSON string there, or a line of it opening `>`, is no one's words. A fence left open runs to the file's end, as
+// Markdown reads it.
 // GUARD_EDIT_OK: 477 T334 - fixing a guard that refused a wording edit of a doc holding quoted commands: a fenced block is code,
 // the `>` lines and quoted spans outside code still refused
 fn quotations(text: &str) -> Vec<String> {
@@ -119,7 +119,7 @@ fn quotations(text: &str) -> Vec<String> {
     out
 }
 
-/// The quoted spans of the paragraph `text` onto `out`, as [`quotations`] says.
+// The quoted spans of the paragraph `text` onto `out`, as [`quotations`] says.
 fn spans(text: &str, out: &mut Vec<String>) {
     let prose: String = text.split('`').step_by(2).collect::<Vec<_>>().join("`");
     for (open, close) in PAIRS {
@@ -139,13 +139,13 @@ fn spans(text: &str, out: &mut Vec<String>) {
     }
 }
 
-/// `text` with each whitespace run made one space, so a quotation rewrapped is the same quotation.
+// `text` with each whitespace run made one space, so a quotation rewrapped is the same quotation.
 fn one_spaced(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// How the text `before` an edit and `after` it differ in their quotations: one of `before`'s gone or changed, or one new in
-/// `after`; None where they hold the same.
+// How the text `before` an edit and `after` it differ in their quotations: one of `before`'s gone or changed, or one new in
+// `after`; None where they hold the same.
 fn requoted(before: &str, after: &str) -> Option<&'static str> {
     let mut left = quotations(after);
     for q in quotations(before) {
@@ -157,10 +157,10 @@ fn requoted(before: &str, after: &str) -> Option<&'static str> {
     (!left.is_empty()).then_some("it adds a quotation")
 }
 
-/// Why the Edit or Write `input` of `tool` is no small doc edit, by what it writes into `text`, the file's text before it; None
-/// where it is. The quotations are read over the whole file, before the edit and after: the usual Edit of a quotation names a
-/// fragment of it, its marks or `>` left out (477 T306). Where `old_string` is not in `text` (no file, or an Edit that will fail)
-/// they are read over the two strings alone.
+// Why the Edit or Write `input` of `tool` is no small doc edit, by what it writes into `text`, the file's text before it; None
+// where it is. The quotations are read over the whole file, before the edit and after: the usual Edit of a quotation names a
+// fragment of it, its marks or `>` left out (477 T306). Where `old_string` is not in `text` (no file, or an Edit that will fail)
+// they are read over the two strings alone.
 fn large(tool: &str, input: &Value, text: &str) -> Option<String> {
     if tool == "Write" {
         return Some("a whole-file Write".to_owned());
@@ -185,18 +185,18 @@ fn large(tool: &str, input: &Value, text: &str) -> Option<String> {
     requoted(&before, &after).map(str::to_owned)
 }
 
-/// Why a write of a `.md` doc is no small doc edit.
+// Why a write of a `.md` doc is no small doc edit.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Bar {
-    /// The file itself, which no small edit may change ([`held`]): its refusal names no small edit's route.
+    // The file itself, which no small edit may change ([`held`]): its refusal names no small edit's route.
     File(&'static str),
-    /// How it was written ([`large`], a shell write): the same doc takes a small Edit.
+    // How it was written ([`large`], a shell write): the same doc takes a small Edit.
     Write(String),
 }
 
-/// The small doc edit's verdict on the main session's `tool` call writing the clone's `rel`: None where `rel` is no `.md` file, Ok
-/// where the edit is small, else why not.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
+// The small doc edit's verdict on the main session's `tool` call writing the clone's `rel`: None where `rel` is no `.md` file, Ok
+// where the edit is small, else why not.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
 pub(super) fn judge(tool: &str, input: &Value, rel: &str, clone: &Path) -> Option<Result<(), Bar>> {
     md(rel).then(|| {
         held(rel, clone)
@@ -209,26 +209,26 @@ pub(super) fn judge(tool: &str, input: &Value, rel: &str, clone: &Path) -> Optio
     })
 }
 
-/// Why a shell write of the clone's `rel` is no small doc edit, None where `rel` is no `.md` file.
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
+// Why a shell write of the clone's `rel` is no small doc edit, None where `rel` is no `.md` file.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
 pub(super) fn shell(rel: &str, clone: &Path) -> Option<Bar> {
     md(rel)
         .then(|| held(rel, clone).map_or_else(|| Bar::Write("a shell write".to_owned()), Bar::File))
 }
 
-/// Whether `rel` names a `.md` file.
+// Whether `rel` names a `.md` file.
 fn md(rel: &str) -> bool {
     Path::new(rel).extension().is_some_and(|e| e == "md")
 }
 
-/// What a passed doc edit is told: its filing.
+// What a passed doc edit is told: its filing.
 pub(super) fn filed(rel: &str) -> String {
     format!("A small doc edit, the session's own: file it onto staging with  make file-staged MSG=\"<subject>\" FILES=\"{rel}\"\n")
 }
 
-/// The refusal of a doc edit of `rel` barred by `bar`: one barred by how it was written names the small edit's route first, one
-/// barred by the file itself (message-check's FAIL of 477 T273: a generated file offered the route it cannot take) names what
-/// changes it; then a builder's route, then `escape`.
+// The refusal of a doc edit of `rel` barred by `bar`: one barred by how it was written names the small edit's route first, one
+// barred by the file itself (message-check's FAIL of 477 T273: a generated file offered the route it cannot take) names what
+// changes it; then a builder's route, then `escape`.
 pub(super) fn refusal(rel: &str, bar: &Bar, escape: &str) -> String {
     let (why, route) = match bar {
         Bar::File(why) => (

@@ -1,8 +1,8 @@
-//! Items of a modal that depend on the settlement's knobs (`interactive/conditions.py`, feature 319 FR-015, plan D14; ported by feature
-//! 449 T149 under `ask:449-phase4-slices` Q1): a guess bullet, a paragraph of About or Depiction, or an `Entry:` path may carry
-//! `[knob=value|value]...`, and a page shows the item only on a map whose manifest records, for every condition, a value among them. The
-//! GM, 2026-10-05: *"Could we make that kind of item still automatic but dependent on the "knobs" for a settlement in cases where that is
-//! relevant?"* The condition never reaches the reader; a bracket that looks meant as one and is not is refused, so a typo is not shown.
+// Items of a modal that depend on the settlement's knobs (`interactive/conditions.py`, feature 319 FR-015, plan D14; ported by feature
+// 449 T149 under `ask:449-phase4-slices` Q1): a guess bullet, a paragraph of About or Depiction, or an `Entry:` path may carry
+// `[knob=value|value]...`, and a page shows the item only on a map whose manifest records, for every condition, a value among them. The
+// GM, 2026-10-05: *"Could we make that kind of item still automatic but dependent on the "knobs" for a settlement in cases where that is
+// relevant?"* The condition never reaches the reader; a bracket that looks meant as one and is not is refused, so a typo is not shown.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,30 +14,30 @@ use l7r_shared::py_text::{repr, strip};
 use l7r_shared::pyjson::{py_str, value_repr};
 use serde_json::{Map, Value};
 
-/// `[knob=value]` or `[knob=value|value]`, at the start of an item.
+// `[knob=value]` or `[knob=value|value]`, at the start of an item.
 static LEAD: LazyLock<Regex> =
     LazyLock::new(|| py(r"^\[([a-z_]+)=([a-z_0-9-]+(?:\|[a-z_0-9-]+)*)\]\s*"));
 
-/// The same condition after an `Entry:` path, up to the next comma.
+// The same condition after an `Entry:` path, up to the next comma.
 static AFTER_PATH: LazyLock<Regex> =
     LazyLock::new(|| py(r"(\S+\.html)((?:\s*\[[a-z_]+=[a-z_0-9-]+(?:\|[a-z_0-9-]+)*\])+)"));
 
-/// Anything bracketed that looks meant as a condition but is not one.
+// Anything bracketed that looks meant as a condition but is not one.
 static LOOSE: LazyLock<Regex> = LazyLock::new(|| py(r"^\[[^\]]*=[^\]]*\]"));
 
-/// A path separator of an `Entry:` line.
+// A path separator of an `Entry:` line.
 static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| py(r"[,;]\s*"));
 
-/// Where the knob registry is, from the tree's root (feature 444 T39's export).
+// Where the knob registry is, from the tree's root (feature 444 T39's export).
 pub const KNOBS_FILE: &str = "l7r/diagram/knobs.json";
 
-/// An item's conditions: (knob, its values), all of which must hold.
+// An item's conditions: (knob, its values), all of which must hold.
 pub type Cond = Vec<(String, Vec<String>)>;
 
-/// The item's conditions and its text; None for an item with none.
-///
-/// # Errors
-/// A bracket at the start that is not a well-formed condition (the Python's `ValueError`).
+// The item's conditions and its text; None for an item with none.
+//
+// # Errors
+// A bracket at the start that is not a well-formed condition (the Python's `ValueError`).
 pub fn split(item: &str) -> Result<(Option<Cond>, String)> {
     let mut conds: Cond = Vec::new();
     let mut rest = item;
@@ -61,10 +61,10 @@ pub fn split(item: &str) -> Result<(Option<Cond>, String)> {
     Ok(((!conds.is_empty()).then_some(conds), rest.to_owned()))
 }
 
-/// The `Entry:` paths that carry conditions, each with them, in the order first met.
-///
-/// # Errors
-/// A malformed condition (never, the pattern holding only well-formed ones; kept as the Python's call is).
+// The `Entry:` paths that carry conditions, each with them, in the order first met.
+//
+// # Errors
+// A malformed condition (never, the pattern holding only well-formed ones; kept as the Python's call is).
 pub fn entry_conditions(entry: &str) -> Result<Vec<(String, Cond)>> {
     let mut out: Vec<(String, Cond)> = Vec::new();
     for m in AFTER_PATH
@@ -81,13 +81,13 @@ pub fn entry_conditions(entry: &str) -> Result<Vec<(String, Cond)>> {
     Ok(out)
 }
 
-/// The `Entry:` line with its conditions removed.
+// The `Entry:` line with its conditions removed.
 #[must_use]
 pub fn strip_entry(entry: &str) -> String {
     AFTER_PATH.replace_all(entry, "$1").into_owned()
 }
 
-/// Does the map meet every condition? An item with none always does; a map recording no value for a knob never does.
+// Does the map meet every condition? An item with none always does; a map recording no value for a knob never does.
 #[must_use]
 pub fn holds(conds: Option<&Cond>, meta: &Map<String, Value>) -> bool {
     conds.is_none_or(|conds| {
@@ -98,10 +98,10 @@ pub fn holds(conds: Option<&Cond>, meta: &Map<String, Value>) -> bool {
     })
 }
 
-/// The items this map shows, conditions removed.
-///
-/// # Errors
-/// A malformed condition.
+// The items this map shows, conditions removed.
+//
+// # Errors
+// A malformed condition.
 pub fn shown(items: &[String], meta: &Map<String, Value>) -> Result<Vec<String>> {
     let mut out = Vec::new();
     for item in items {
@@ -113,11 +113,11 @@ pub fn shown(items: &[String], meta: &Map<String, Value>) -> Result<Vec<String>>
     Ok(out)
 }
 
-/// The `Entry:` line this map lists: a path whose condition fails is dropped (FR-015, the GM: "simply not link to things which are not
-/// covered").
-///
-/// # Errors
-/// A malformed condition.
+// The `Entry:` line this map lists: a path whose condition fails is dropped (FR-015, the GM: "simply not link to things which are not
+// covered").
+//
+// # Errors
+// A malformed condition.
 pub fn shown_entry(entry: &str, meta: &Map<String, Value>) -> Result<String> {
     let conds = entry_conditions(entry)?;
     let stripped = strip_entry(entry);
@@ -136,10 +136,10 @@ pub fn shown_entry(entry: &str, meta: &Map<String, Value>) -> Result<String> {
     Ok(kept.join(", "))
 }
 
-/// Every hamlet knob as `knobs.json` records it (`knob_table`).
-///
-/// # Errors
-/// The file unreadable, not JSON, or without its `knobs`.
+// Every hamlet knob as `knobs.json` records it (`knob_table`).
+//
+// # Errors
+// The file unreadable, not JSON, or without its `knobs`.
 pub fn knob_table(tree: &Path) -> Result<Map<String, Value>> {
     let path = tree.join(KNOBS_FILE);
     let text = l7r_gate_core::record::read_text(&path)
@@ -153,11 +153,11 @@ pub fn knob_table(tree: &Path) -> Result<Map<String, Value>> {
         .ok_or_else(|| Error::new("KeyError", "knobs"))
 }
 
-/// Every knob and its forms: `knobs.json`'s, then the title card's declared choices and the values a manifest records beyond a knob's
-/// registry (`knobs`).
-///
-/// # Errors
-/// The knob table or the choices table unreadable.
+// Every knob and its forms: `knobs.json`'s, then the title card's declared choices and the values a manifest records beyond a knob's
+// registry (`knobs`).
+//
+// # Errors
+// The knob table or the choices table unreadable.
 pub fn knobs(tree: &Path) -> Result<Vec<(String, Vec<Value>)>> {
     let mut out: Vec<(String, Vec<Value>)> = knob_table(tree)?
         .iter()
@@ -191,10 +191,10 @@ pub fn knobs(tree: &Path) -> Result<Vec<(String, Vec<Value>)>> {
     Ok(out)
 }
 
-/// Refuse a condition naming a knob or a value the registry and the choices table do not know, with the knob's forms in the message.
-///
-/// # Errors
-/// The first such condition (the Python's `ValueError`), or the tables unreadable.
+// Refuse a condition naming a knob or a value the registry and the choices table do not know, with the knob's forms in the message.
+//
+// # Errors
+// The first such condition (the Python's `ValueError`), or the tables unreadable.
 pub fn check(tree: &Path, name: &str, conds: &[Option<Cond>]) -> Result<()> {
     let known = knobs(tree)?;
     for (knob, values) in conds.iter().flatten().flatten() {
@@ -229,7 +229,7 @@ pub fn check(tree: &Path, name: &str, conds: &[Option<Cond>]) -> Result<()> {
     Ok(())
 }
 
-/// A list of strings as Python prints one.
+// A list of strings as Python prints one.
 fn str_list(items: &[&str]) -> String {
     format!(
         "[{}]",
@@ -237,7 +237,7 @@ fn str_list(items: &[&str]) -> String {
     )
 }
 
-/// How a check's bundle shows conditions: "(only where `settlement_form` is nucleated or linear)".
+// How a check's bundle shows conditions: "(only where `settlement_form` is nucleated or linear)".
 #[must_use]
 pub fn label(conds: &Cond) -> String {
     let parts: Vec<String> = conds

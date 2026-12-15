@@ -1,62 +1,62 @@
-//! THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH (feature 464 T01; FR-012; 461 plan D22 steps 1 to 3 and its hold rule, D5 as amended):
-//! under the staged setting (`hand-in-base` `staged`) the lane's batch step, once no hand-in made at `origin` still waits, freezes
-//! `develop`'s tip D as a batch and lands it.
-//!
-//! 1. FORM. The `batch` line carries `"mode": "snapshot"`, `snapshot` D and `changes` - the hand-ins of the pool's log whose commits
-//!    lie between `origin/main` and D, in chain order (`git rev-list --topo-order --reverse origin/main..D`), less those `origin/main`
-//!    already holds, those the lane's log reads ejected (a revert on `staging` took their code out, 461 T136) and those a later hand-in
-//!    of their task superseded (its commit is in the snapshot too, and its tasks are the one tick). Read ONCE: a hand-in reaching
-//!    `develop` while the batch is open is in the next snapshot, never this one (FR-004: "not [pulling] in more things mid-landing").
-//!    A RESUME runs the snapshot the batch froze ([`again`]), however far `develop` moved (464 T78: lane-25 waited 78 minutes on its
-//!    review while develop moved about 20 times): re-formed there, it would void the review and fix-up it waited on; the stale
-//!    snapshot's harms are T77's - a change main already holds lands ungated, and an eject reverts only its change's own files.
-//!    The batch line's `review_only` (464 T28, the tier review's 0118756191) lists the INTEGRATE REPAIRS' commits in the same span
-//!    ([`review_only`]: a `done` line with `repair_of`, `base` `staged` and no `handed_in` - a why-main merge, a revert made by hand),
-//!    which the batch lands with its changes but no hand-in names: the tier review reads them, they are never ticked.
-//!    The CANDIDATE is the lane's tree brought to `origin/main` with D merged in - a fast-forward where D holds main (the usual case:
-//!    `staging` took main before D was frozen), else a merge commit - kept at `refs/l7r/batch/<id>` ([`super::BATCH_REF`]) while the
-//!    batch is open, deleted when it ends.
-//! 2. GATE AND PUSH: `make land` over the batch's features and every change's tasks, in the candidate (the run's own `land`, T101's
-//!    several-feature landing) - the first pass, `make done`, the ticks, the push: the route and its lock unchanged. No change is
-//!    carried: the candidate holds them all, and the landing's own carry (`carry_done`) finds each done commit already held.
-//! 3. AFTER THE PUSH main is taken into `staging` in the lane's tree (`take_main`, plan D18), so the ticks and the batch's own commits
-//!    flow back; the landed changes' done refs are deleted and the `landed` line and its ONE `owed` line written (`ended_batch`).
-//!
-//! THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
-//! of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_shared::speckit::holding_for`), so
-//! a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
-//! (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T164 for an ordering wait, T176 for
-//! a task's or a filing's, [`out`]): the candidate is formed again on `origin/main` without them - each later change whose pick stops
-//! without them is built on them, the batch's own reverts and fix-up taken again - and the rest run in the same batch (a `held-out`
-//! line); the held changes stay on `staging` for the next snapshot, and the batch's end says them once. Until T176 a task's or a
-//! filing's hold CUT the batch at the first-parent commit ahead of its first held change (a `snapshot` line), so one hold kept every
-//! change after it in develop's chain off main: over 2026-11-28 to 12-05, 74 of 146 batches landed nothing. (c) where every change is
-//! held or built on a held one, THE BATCH ENDS with nothing landed - its `landed` line carrying the `hold` (`rows`, `held`,
-//! `snapshot`, `since`, `at`) - and ONE `owed` line a hold: the first batch a hold ends writes it, every later one the same hold ends
-//! writes none. The next snapshot forms as soon as `develop` moves, or, while it stands, after [`HOLD_RECHECK_S`] - the first pass is
-//! the one reader of whether the row still refuses. A hold that has ended batches for longer than [`HOLD_WAIT_S`] files ONE
-//! `integrate` repair entry, `why` `hold`, naming the held change, the rows and the commands they name (its `batch` `hold-<the first
-//! batch it ended>`, so the writer files it once), and the coordinator's one line - no `eject` line: the held change failed nothing
-//! and stays in the chain.
-//!
-//! A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159, [`filings`]): a snapshot holding no change - only `make file-staged` commits,
-//! take-main merges and session entries - is a FILINGS batch, main fast-forwarded to it with no gate and no tier review, so the runner
-//! never idles with such a develop ahead of main; one holding engine code or an integrate repair with no change is a batch of its own,
-//! reviewed and gated ([`alone`], 464 T163).
-//!
-//! ORIGIN BATCHES FIRST: a hand-in whose `done` line names a base other than `staged` (or none, a hand-in from before 461 T133) is
-//! landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
-//! neither's - its closing half's hand-in supersedes it.
-//!
-//! A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (468 T157, [`spent`]): the batch ends, nothing landed or ejected, its fix-up
-//! carried onto `staging`, the findings filed as ONE integrate repair `why` `spent`, and no snapshot batch forms until that repair's
-//! commit is on `develop` - the round arbiter's `ask:468-lane-169-stopped`, done by the runner.
-//!
-//! A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
-//! placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
-//! candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
-//! `integrate` entry each and the batch's end - the unmerged one quiet, no batch formed, until `develop` or `origin/main` moves (T11),
-//! (a hold's cut whose prefix did not merge waited for the hold's recheck, T29, until 468 T176 held a hold's changes out instead).
+// THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH (feature 464 T01; FR-012; 461 plan D22 steps 1 to 3 and its hold rule, D5 as amended):
+// under the staged setting (`hand-in-base` `staged`) the lane's batch step, once no hand-in made at `origin` still waits, freezes
+// `develop`'s tip D as a batch and lands it.
+//
+// 1. FORM. The `batch` line carries `"mode": "snapshot"`, `snapshot` D and `changes` - the hand-ins of the pool's log whose commits
+//    lie between `origin/main` and D, in chain order (`git rev-list --topo-order --reverse origin/main..D`), less those `origin/main`
+//    already holds, those the lane's log reads ejected (a revert on `staging` took their code out, 461 T136) and those a later hand-in
+//    of their task superseded (its commit is in the snapshot too, and its tasks are the one tick). Read ONCE: a hand-in reaching
+//    `develop` while the batch is open is in the next snapshot, never this one (FR-004: "not [pulling] in more things mid-landing").
+//    A RESUME runs the snapshot the batch froze ([`again`]), however far `develop` moved (464 T78: lane-25 waited 78 minutes on its
+//    review while develop moved about 20 times): re-formed there, it would void the review and fix-up it waited on; the stale
+//    snapshot's harms are T77's - a change main already holds lands ungated, and an eject reverts only its change's own files.
+//    The batch line's `review_only` (464 T28, the tier review's 0118756191) lists the INTEGRATE REPAIRS' commits in the same span
+//    ([`review_only`]: a `done` line with `repair_of`, `base` `staged` and no `handed_in` - a why-main merge, a revert made by hand),
+//    which the batch lands with its changes but no hand-in names: the tier review reads them, they are never ticked.
+//    The CANDIDATE is the lane's tree brought to `origin/main` with D merged in - a fast-forward where D holds main (the usual case:
+//    `staging` took main before D was frozen), else a merge commit - kept at `refs/l7r/batch/<id>` ([`super::BATCH_REF`]) while the
+//    batch is open, deleted when it ends.
+// 2. GATE AND PUSH: `make land` over the batch's features and every change's tasks, in the candidate (the run's own `land`, T101's
+//    several-feature landing) - the first pass, `make done`, the ticks, the push: the route and its lock unchanged. No change is
+//    carried: the candidate holds them all, and the landing's own carry (`carry_done`) finds each done commit already held.
+// 3. AFTER THE PUSH main is taken into `staging` in the lane's tree (`take_main`, plan D18), so the ticks and the batch's own commits
+//    flow back; the landed changes' done refs are deleted and the `landed` line and its ONE `owed` line written (`ended_batch`).
+//
+// THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
+// of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_shared::speckit::holding_for`), so
+// a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
+// (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T164 for an ordering wait, T176 for
+// a task's or a filing's, [`out`]): the candidate is formed again on `origin/main` without them - each later change whose pick stops
+// without them is built on them, the batch's own reverts and fix-up taken again - and the rest run in the same batch (a `held-out`
+// line); the held changes stay on `staging` for the next snapshot, and the batch's end says them once. Until T176 a task's or a
+// filing's hold CUT the batch at the first-parent commit ahead of its first held change (a `snapshot` line), so one hold kept every
+// change after it in develop's chain off main: over 2026-11-28 to 12-05, 74 of 146 batches landed nothing. (c) where every change is
+// held or built on a held one, THE BATCH ENDS with nothing landed - its `landed` line carrying the `hold` (`rows`, `held`,
+// `snapshot`, `since`, `at`) - and ONE `owed` line a hold: the first batch a hold ends writes it, every later one the same hold ends
+// writes none. The next snapshot forms as soon as `develop` moves, or, while it stands, after [`HOLD_RECHECK_S`] - the first pass is
+// the one reader of whether the row still refuses. A hold that has ended batches for longer than [`HOLD_WAIT_S`] files ONE
+// `integrate` repair entry, `why` `hold`, naming the held change, the rows and the commands they name (its `batch` `hold-<the first
+// batch it ended>`, so the writer files it once), and the coordinator's one line - no `eject` line: the held change failed nothing
+// and stays in the chain.
+//
+// A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159, [`filings`]): a snapshot holding no change - only `make file-staged` commits,
+// take-main merges and session entries - is a FILINGS batch, main fast-forwarded to it with no gate and no tier review, so the runner
+// never idles with such a develop ahead of main; one holding engine code or an integrate repair with no change is a batch of its own,
+// reviewed and gated ([`alone`], 464 T163).
+//
+// ORIGIN BATCHES FIRST: a hand-in whose `done` line names a base other than `staged` (or none, a hand-in from before 461 T133) is
+// landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
+// neither's - its closing half's hand-in supersedes it.
+//
+// A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (468 T157, [`spent`]): the batch ends, nothing landed or ejected, its fix-up
+// carried onto `staging`, the findings filed as ONE integrate repair `why` `spent`, and no snapshot batch forms until that repair's
+// commit is on `develop` - the round arbiter's `ask:468-lane-169-stopped`, done by the runner.
+//
+// A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
+// placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
+// candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
+// `integrate` entry each and the batch's end - the unmerged one quiet, no batch formed, until `develop` or `origin/main` moves (T11),
+// (a hold's cut whose prefix did not merge waited for the hold's recheck, T29, until 468 T176 held a hold's changes out instead).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -82,30 +82,30 @@ mod stalled;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};
 
-/// A snapshot batch's `batch` line's `mode`.
+// A snapshot batch's `batch` line's `mode`.
 pub const MODE: &str = "snapshot";
-/// The seconds a hold may end batches before it is ONE `integrate` entry, `why` `hold` (D22: 3600 s, a GUESS knob - FR-005's kind of
-/// bound, so a held chain is never silent).
+// The seconds a hold may end batches before it is ONE `integrate` entry, `why` `hold` (D22: 3600 s, a GUESS knob - FR-005's kind of
+// bound, so a held chain is never silent).
 pub const HOLD_WAIT_S: f64 = 3600.0;
-/// The seconds a snapshot a hold ended waits, `develop` unmoved, before the next is formed to ask the row again (a GUESS knob, this
-/// task's: the first pass alone reads whether a row still refuses, and it runs before the gate, so each recheck costs a pass, not a
-/// gate - 12 an hour to [`HOLD_WAIT_S`]).
+// The seconds a snapshot a hold ended waits, `develop` unmoved, before the next is formed to ask the row again (a GUESS knob, this
+// task's: the first pass alone reads whether a row still refuses, and it runs before the gate, so each recheck costs a pass, not a
+// gate - 12 an hour to [`HOLD_WAIT_S`]).
 pub const HOLD_RECHECK_S: f64 = 300.0;
-/// The `batch` line's field of a filings batch: the commits it fast-forwards onto main (464 T159).
+// The `batch` line's field of a filings batch: the commits it fast-forwards onto main (464 T159).
 pub const FILINGS: &str = "filings";
-/// The `batch` line's field of a batch formed from develop's own commits, with no hand-in (464 T163, [`alone`]).
+// The `batch` line's field of a batch formed from develop's own commits, with no hand-in (464 T163, [`alone`]).
 pub const ALONE: &str = "alone";
-/// The `why` of a hold's `integrate` entry.
+// The `why` of a hold's `integrate` entry.
 pub const WHY_HOLD: &str = "hold";
 
-/// Whether the switch record, read in the coordinator's tree (`Layout::switch_home`), sets the staged hand-in base: the lane is then
-/// the develop-to-main tier. A record that cannot be read is the step's refusal, never `origin` (477 T176: one the layout moved
-/// past the runner's build batched staged hand-ins one at a time as `origin` ones).
+// Whether the switch record, read in the coordinator's tree (`Layout::switch_home`), sets the staged hand-in base: the lane is then
+// the develop-to-main tier. A record that cannot be read is the step's refusal, never `origin` (477 T176: one the layout moved
+// past the runner's build batched staged hand-ins one at a time as `origin` ones).
 pub(super) fn staged(common: &Path) -> Result<bool, String> {
     l7r_shared::tiers::hand_in_base(common).map(|b| b == Base::Staged)
 }
 
-/// Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).
+// Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).
 fn bases(common: &Path) -> BTreeMap<String, String> {
     log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
         .iter()
@@ -117,7 +117,7 @@ fn bases(common: &Path) -> BTreeMap<String, String> {
         .collect()
 }
 
-/// Those of `hand_ins` made at `origin` (or `clone`, or before the base was written): the `origin` setting's batch lands them.
+// Those of `hand_ins` made at `origin` (or `clone`, or before the base was written): the `origin` setting's batch lands them.
 pub(super) fn at_origin(common: &Path, hand_ins: &[HandIn]) -> Vec<HandIn> {
     let bases = bases(common);
     hand_ins
@@ -132,12 +132,12 @@ pub(super) fn at_origin(common: &Path, hand_ins: &[HandIn]) -> Vec<HandIn> {
         .collect()
 }
 
-/// Whether `b` is a snapshot batch: its `batch` line's `mode`.
+// Whether `b` is a snapshot batch: its `batch` line's `mode`.
 pub(super) fn is_snapshot(b: &Batch) -> bool {
     b.lines.first().is_some_and(|x| x["mode"] == MODE)
 }
 
-/// `git rev-list <args>` in `dir`, one commit a line.
+// `git rev-list <args>` in `dir`, one commit a line.
 fn rev_list(dir: &Path, args: &[&str]) -> Vec<String> {
     let mut all = vec!["rev-list"];
     all.extend(args);
@@ -148,8 +148,8 @@ fn holds(dir: &Path, tip: &str, sha: &str) -> bool {
     git(dir, &["merge-base", "--is-ancestor", sha, tip]).0 == Some(0)
 }
 
-/// The snapshot's changes (the module's doc, step 1): `hand_ins` between `origin/main` and `d` in chain order, less those `on_main`,
-/// ejected by `lane` or superseded among `all`.
+// The snapshot's changes (the module's doc, step 1): `hand_ins` between `origin/main` and `d` in chain order, less those `on_main`,
+// ejected by `lane` or superseded among `all`.
 fn of_snapshot(
     dir: &Path,
     d: &str,
@@ -174,13 +174,13 @@ fn of_snapshot(
     out.into_iter().map(|(_, h)| h).collect()
 }
 
-/// The batch line's field of the review-only changes (the module's doc, step 1).
+// The batch line's field of the review-only changes (the module's doc, step 1).
 pub const REVIEW_ONLY: &str = "review_only";
 
-/// THE REVIEW-ONLY CHANGES (the module's doc, step 1): the commits between `origin/main` and `d`, in chain order, that an integrate
-/// repair's hand-in kept (`Found::integrated`'s `done` line: `repair_of`, `base` `staged`, no `handed_in`) - read in the review's
-/// bundle, never ticked. WHY: such a hand-in asks no first pass (`hand_in::integrate` step 4) on the ground that this review reads its
-/// Decisions list, and with no `handed_in` it is no change of the batch.
+// THE REVIEW-ONLY CHANGES (the module's doc, step 1): the commits between `origin/main` and `d`, in chain order, that an integrate
+// repair's hand-in kept (`Found::integrated`'s `done` line: `repair_of`, `base` `staged`, no `handed_in`) - read in the review's
+// bundle, never ticked. WHY: such a hand-in asks no first pass (`hand_in::integrate` step 4) on the ground that this review reads its
+// Decisions list, and with no `handed_in` it is no change of the batch.
 fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
     let integrated: Vec<String> = log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
         .iter()
@@ -201,7 +201,7 @@ fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
         .collect()
 }
 
-/// The `hold` of the last snapshot batch's `landed` line, where a hold ended it.
+// The `hold` of the last snapshot batch's `landed` line, where a hold ended it.
 fn last_hold(lane: &[Value]) -> Option<&Value> {
     let last = lane
         .iter()
@@ -210,13 +210,13 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
     last.get("hold").filter(|h| h.is_object())
 }
 
-/// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago; or
-/// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
-/// which waits with no recheck until either tip moves (464 T11); or a red `origin/main` brought alone (477 T30, `red::base_red`) whose
-/// repair `main-<main>` is open - a red's, not a taking's of that main (477 T318) - which waits until it is answered or main moves: the merge reads only the two tips, so a second asks nothing new (a
-/// hold's cut, whose prefix's merge 464 T29 rechecked here, is gone: 468 T176 holds a hold's changes out instead); or a red
-/// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix. The rule
-/// that holds, said as the step's decline (477 T314); none where none does.
+// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago; or
+// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
+// which waits with no recheck until either tip moves (464 T11); or a red `origin/main` brought alone (477 T30, `red::base_red`) whose
+// repair `main-<main>` is open - a red's, not a taking's of that main (477 T318) - which waits until it is answered or main moves: the merge reads only the two tips, so a second asks nothing new (a
+// hold's cut, whose prefix's merge 464 T29 rechecked here, is gone: 468 T176 holds a hold's changes out instead); or a red
+// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix. The rule
+// that holds, said as the step's decline (477 T314); none where none does.
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     let at = short(d);
     let held = last_hold(lane).is_some_and(|h| {
@@ -261,19 +261,19 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
         .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
 }
 
-/// A TAKE-MAIN IN FLIGHT (468 T136): `staging` holds `origin/main` (step 3's take-main merged it), `develop`'s tip `d` does not yet -
-/// the correctness tier has not moved it there - and `d` does not merge clean with main, so no batch forms: its candidate would meet
-/// the conflict the take-main already settled and file a repair the tier then settles by itself (lane-138 r189, lane-140 r192,
-/// lane-141 r193 on 2026-12-03, each a dead batch and a wake). The step forms the batch once `develop` moves past the taken main. A `d`
-/// that merges clean still forms at once, as before (the batch after a landing is not held for the tier). Read from the tips alone, not
-/// the log's `take-main` lines, the easier route: a take-main that could not be made leaves `staging` without main, and the merge's
-/// own repair stands.
-///
-/// 468 T150: the same while the correctness tier's TAKING of that main stopped in conflict and its repair is open (`staging` without
-/// main, the repair's `main` this tip): `d`'s merge meets the conflict the repair is settling, and the batch filed an integrate repair
-/// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean. 477 T136:
-/// a taking of an earlier tip of main open holds it too - main moved before the tier took it again (r337 open, r339 filed 24 s
-/// before the tier's r340 for the new tip).
+// A TAKE-MAIN IN FLIGHT (468 T136): `staging` holds `origin/main` (step 3's take-main merged it), `develop`'s tip `d` does not yet -
+// the correctness tier has not moved it there - and `d` does not merge clean with main, so no batch forms: its candidate would meet
+// the conflict the take-main already settled and file a repair the tier then settles by itself (lane-138 r189, lane-140 r192,
+// lane-141 r193 on 2026-12-03, each a dead batch and a wake). The step forms the batch once `develop` moves past the taken main. A `d`
+// that merges clean still forms at once, as before (the batch after a landing is not held for the tier). Read from the tips alone, not
+// the log's `take-main` lines, the easier route: a take-main that could not be made leaves `staging` without main, and the merge's
+// own repair stands.
+//
+// 468 T150: the same while the correctness tier's TAKING of that main stopped in conflict and its repair is open (`staging` without
+// main, the repair's `main` this tip): `d`'s merge meets the conflict the repair is settling, and the batch filed an integrate repair
+// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean. 477 T136:
+// a taking of an earlier tip of main open holds it too - main moved before the tier took it again (r337 open, r339 filed 24 s
+// before the tier's r340 for the new tip).
 fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> {
     let main = git(
         coordinator,
@@ -299,12 +299,12 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> 
     flight.then(|| format!("a taking of origin/main {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d)))
 }
 
-/// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
-/// a change for main (the module's doc); true where a batch ran.
-///
-/// # Errors
-///
-/// `develop` unreadable, the run's own, or a line that could not be written.
+// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
+// a change for main (the module's doc); true where a batch ran.
+//
+// # Errors
+//
+// `develop` unreadable, the run's own, or a line that could not be written.
 pub(super) fn step(
     l: &Lane,
     (hand_ins, all, on_main): (&[HandIn], &[HandIn], &std::collections::BTreeSet<String>),
@@ -350,12 +350,12 @@ pub(super) fn step(
     Ok(true)
 }
 
-/// RECOVERY's run of an open snapshot batch `b` (`super::again`): its `remaining` changes the tip it last froze holds (the `batch`
-/// line's, or its last cut's), run again as a new attempt.
-///
-/// # Errors
-///
-/// A remaining change no hand-in of the pool's log names, or the run's own.
+// RECOVERY's run of an open snapshot batch `b` (`super::again`): its `remaining` changes the tip it last froze holds (the `batch`
+// line's, or its last cut's), run again as a new attempt.
+//
+// # Errors
+//
+// A remaining change no hand-in of the pool's log names, or the run's own.
 pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     // a batch formed from develop's own commits (464 T163): its changes none, it runs its own steps over the tip it froze
     if b.lines.first().is_some_and(|x| x[ALONE] == true) {
@@ -383,7 +383,7 @@ pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), Str
     run(l, &b.id, &d, &changes)
 }
 
-/// The hold that held changes out of a batch or ended it: its rows, the commands they name, the changes it held and its attempt file.
+// The hold that held changes out of a batch or ended it: its rows, the commands they name, the changes it held and its attempt file.
 struct Held {
     rows: Vec<String>,
     commands: Vec<String>,
@@ -391,8 +391,8 @@ struct Held {
     attempt: String,
 }
 
-/// A fix-up the rebuilt candidate could not take again (`dropped`): dropped on the log and its review voided (lane-127's review
-/// f187, as a cut's), whether a red or an asked ejection (477 T146) rebuilt it.
+// A fix-up the rebuilt candidate could not take again (`dropped`): dropped on the log and its review voided (lane-127's review
+// f187, as a cut's), whether a red or an asked ejection (477 T146) rebuilt it.
 fn drop_fixup(l: &Lane, id: &str, fix: &mut fixup::Fix, dropped: bool) -> Result<(), String> {
     if dropped {
         review::dropped(l, id, fix.commit.as_deref())?;
@@ -401,8 +401,8 @@ fn drop_fixup(l: &Lane, id: &str, fix: &mut fixup::Fix, dropped: bool) -> Result
     Ok(())
 }
 
-/// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
-/// it has none); a hold holds its changes out (b) or ends it (c); a red is read by [`red`] (464 T02).
+// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
+// it has none); a hold holds its changes out (b) or ends it (c); a red is read by [`red`] (464 T02).
 #[expect(
     clippy::too_many_lines,
     reason = "the batch's one loop: each attempt's outcome read in place, its state carried round (464 T02, T10, T12)"
@@ -630,9 +630,9 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     }
 }
 
-/// The changes of `todo` at `waiting` held out of batch `id`'s candidate in `tree` with those built on them (468 T164, T176,
-/// [`out`]), `new` the hold's rows, commands and attempt, folded into `hold`: the held changes first, then those built on them, so a
-/// hold that ends the batch names its first held change.
+// The changes of `todo` at `waiting` held out of batch `id`'s candidate in `tree` with those built on them (468 T164, T176,
+// [`out`]), `new` the hold's rows, commands and attempt, folded into `hold`: the held changes first, then those built on them, so a
+// hold that ends the batch names its first held change.
 fn held_out(
     l: &Lane,
     id: &str,
@@ -660,8 +660,8 @@ fn held_out(
     Ok(())
 }
 
-/// The hold [`pending::held`]'s `waits` make before batch `id`'s gate: their rows, no command (the fix lands with its task's batch),
-/// and an attempt file of its own holding the rows, `<id>.pending-<k>.log`, the k-th such of the batch.
+// The hold [`pending::held`]'s `waits` make before batch `id`'s gate: their rows, no command (the fix lands with its task's batch),
+// and an attempt file of its own holding the rows, `<id>.pending-<k>.log`, the k-th such of the batch.
 fn pending_hold(l: &Lane, id: &str, waits: &[(usize, String)]) -> Result<Held, String> {
     let rows: Vec<String> = waits.iter().map(|(_, r)| r.clone()).collect();
     let dir = l.common.join(log::DIR).join(super::ATTEMPTS);
@@ -680,7 +680,7 @@ fn pending_hold(l: &Lane, id: &str, waits: &[(usize, String)]) -> Result<Held, S
     })
 }
 
-/// A hold's commands as an owed line carries them: ` (<each>; ...)`, nothing where it has none.
+// A hold's commands as an owed line carries them: ` (<each>; ...)`, nothing where it has none.
 fn land_said(commands: &[String]) -> String {
     if commands.is_empty() {
         String::new()
@@ -689,7 +689,7 @@ fn land_said(commands: &[String]) -> String {
     }
 }
 
-/// The commit `sha` stands at now: followed through each carrying back of `moved`, in order.
+// The commit `sha` stands at now: followed through each carrying back of `moved`, in order.
 fn now_of(moved: &[(String, String)], sha: &str) -> String {
     moved.iter().fold(
         sha.to_owned(),
@@ -703,10 +703,10 @@ fn now_of(moved: &[(String, String)], sha: &str) -> String {
     )
 }
 
-/// THE MOVED DONE REFS OF THE LANDED (464 T12): a landed change carried back onto `staging` after an ejection had its done refs moved
-/// to its new commit (`eject_revert`'s), which the batch's end, deleting the refs at the landed commits, would leave - each deleted
-/// at the commit it stands at now. The `landed` line keeps naming the hand-in's own commit, which `origin/main` holds by ancestry and
-/// the pool's `done` line names.
+// THE MOVED DONE REFS OF THE LANDED (464 T12): a landed change carried back onto `staging` after an ejection had its done refs moved
+// to its new commit (`eject_revert`'s), which the batch's end, deleting the refs at the landed commits, would leave - each deleted
+// at the commit it stands at now. The `landed` line keeps naming the hand-in's own commit, which `origin/main` holds by ancestry and
+// the pool's `done` line names.
 fn drop_carried(l: &Lane, landed: &[String], moved: &[(String, String)]) {
     let now: Vec<String> = landed
         .iter()
@@ -720,10 +720,10 @@ fn drop_carried(l: &Lane, landed: &[String], moved: &[(String, String)]) {
     }
 }
 
-/// THE CANDIDATE (step 1): the lane's `tree`, at `origin/main`, brought to the batch's ref where it stands, else to `d` - a checkout
-/// where that tip holds main, else main merged into it, its first parent the tip, so the batch's chain stays its first-parent line
-/// (464 T02: a bisection reads it) - and the ref moved there. A merge that does not end clean is ONE `integrate` entry `why` `main`:
-/// the batch's end line, returned.
+// THE CANDIDATE (step 1): the lane's `tree`, at `origin/main`, brought to the batch's ref where it stands, else to `d` - a checkout
+// where that tip holds main, else main merged into it, its first parent the tip, so the batch's chain stays its first-parent line
+// (464 T02: a bisection reads it) - and the ref moved there. A merge that does not end clean is ONE `integrate` entry `why` `main`:
+// the batch's end line, returned.
 fn candidate(
     l: &Lane,
     id: &str,
@@ -743,8 +743,8 @@ fn candidate(
     Ok(None)
 }
 
-/// Step 3's taking of main into `staging`, in the lane's `tree` after its push: a taking that cannot be made is said on an `owed`
-/// line of its own - the batch has landed, and the correctness tier's next step takes main again (a conflict files its own repair).
+// Step 3's taking of main into `staging`, in the lane's `tree` after its push: a taking that cannot be made is said on an `owed`
+// line of its own - the batch has landed, and the correctness tier's next step takes main again (a conflict files its own repair).
 fn after_push(l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
     match take_main(tree, &l7r_gate_core::record::repo::utc_now()) {
@@ -756,8 +756,8 @@ fn after_push(l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
     }
 }
 
-/// THE BATCH A HOLD ENDED (c): its `landed` line, nothing landed, carrying the hold; the hold's ONE `owed` line where no earlier batch
-/// it ended wrote one; past [`HOLD_WAIT_S`] its ONE `integrate` entry and the coordinator's line.
+// THE BATCH A HOLD ENDED (c): its `landed` line, nothing landed, carrying the hold; the hold's ONE `owed` line where no earlier batch
+// it ended wrote one; past [`HOLD_WAIT_S`] its ONE `integrate` entry and the coordinator's line.
 fn ended_by_hold(
     l: &Lane,
     id: &str,

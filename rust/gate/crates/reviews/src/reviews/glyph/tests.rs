@@ -1,4 +1,4 @@
-//! The glyph hour on scratch repositories: the active feature, its start and reopening, the landing mark, the batch.
+// The glyph hour on scratch repositories: the active feature, its start and reopening, the landing mark, the batch.
 
 use serde_json::{json, Value};
 
@@ -36,7 +36,7 @@ fn glyph_unit() -> Unit {
     }
 }
 
-/// Everything committed at a committer date, git started directly rather than through `sh` (feature 449 T167, FR-008).
+// Everything committed at a committer date, git started directly rather than through `sh` (feature 449 T167, FR-008).
 fn commit_at(root: &Path, msg: &str, date: &str) {
     let run = |args: &[&str]| {
         let done = std::process::Command::new("git")
@@ -94,8 +94,8 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
     assert_eq!(first_event(&r, "900-y"), None);
 }
 
-/// A line no hook wrote is never the feature's start (feature 451 T05): a gate tool's `Phase` line, or a background run's `BgEnd`,
-/// written first in the log, is passed over for the first event; a log of those alone has no start.
+// A line no hook wrote is never the feature's start (feature 451 T05): a gate tool's `Phase` line, or a background run's `BgEnd`,
+// written first in the log, is passed over for the first event; a log of those alone has no start.
 #[test]
 fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     let r = repo("start-aside");
@@ -114,8 +114,8 @@ fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     assert_eq!(first_event(&r, "900-y"), None);
 }
 
-/// The start is read from the log's first lines alone (451 T491): a 50 MB log was read whole for its first event on every Agent call.
-/// Past the first event the log is never read - bytes no reader of the whole file could take (not UTF-8) do not move the answer.
+// The start is read from the log's first lines alone (451 T491): a 50 MB log was read whole for its first event on every Agent call.
+// Past the first event the log is never read - bytes no reader of the whole file could take (not UTF-8) do not move the answer.
 #[test]
 fn the_start_reads_the_log_only_to_its_first_event() {
     let r = repo("start-first-line");
@@ -135,8 +135,8 @@ fn the_start_reads_the_log_only_to_its_first_event() {
     assert_eq!(first_event(&r, "900-x"), None);
 }
 
-/// The reopening read from the feature's history (split from the test above, feature 449 T167: the two on one repository took 107 ms
-/// against FR-008's tenth of a second).
+// The reopening read from the feature's history (split from the test above, feature 449 T167: the two on one repository took 107 ms
+// against FR-008's tenth of a second).
 #[test]
 fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
     let r = repo("reopen");
@@ -243,9 +243,9 @@ fn a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing() {
     assert!(glyph_due(&r, std::slice::from_ref(&u), None).0.is_empty());
 }
 
-/// The gate's answers, a unit not owed, not a glyph check, escaped or not yet due (split from the test below, feature 449 T167: each
-/// answer reads what is owed through about a dozen git calls, and the two halves on one repository took 181 ms against FR-008's tenth
-/// of a second).
+// The gate's answers, a unit not owed, not a glyph check, escaped or not yet due (split from the test below, feature 449 T167: each
+// answer reads what is owed through about a dozen git calls, and the two halves on one repository took 181 ms against FR-008's tenth
+// of a second).
 #[test]
 fn the_gate_passes_a_unit_not_owed_another_check_or_an_escape_and_holds_one_not_due() {
     let r = repo("gate");
@@ -281,7 +281,7 @@ fn a_dispatch_on_the_hour_or_escaped_opens_a_batch() {
     assert_eq!(clock(&r)["900-x"]["batch"], json!([slug]));
 }
 
-/// On the hour the gate passes and a plain dispatch opens the batch (split from the test above, feature 449 T167).
+// On the hour the gate passes and a plain dispatch opens the batch (split from the test above, feature 449 T167).
 #[test]
 fn on_the_hour_a_plain_dispatch_opens_the_batch() {
     let r = repo("batch-hour");

@@ -1,81 +1,81 @@
-//! The dry plots (feature 444 T16): the hem of small grain plots just upslope of the supply canal, in tracts of strips square to it,
-//! as many as the hamlet's coarse grain needs, climbing outward from the canal when one band will not hold it.
-//!
-//! Research:
-//!     the dry hem - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a hem of small rectangular plots just upslope of the supply canal that runs along the paddy's high edge
-//!     the need - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: about 0.85 acre a household, a GUESS resting on attested rates
+// The dry plots (feature 444 T16): the hem of small grain plots just upslope of the supply canal, in tracts of strips square to it,
+// as many as the hamlet's coarse grain needs, climbing outward from the canal when one band will not hold it.
+//
+// Research:
+//     the dry hem - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a hem of small rectangular plots just upslope of the supply canal that runs along the paddy's high edge
+//     the need - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: about 0.85 acre a household, a GUESS resting on attested rates
 
 use super::fan::Pt;
 use super::geom::{dist, inside, seg_dist, unit};
 use super::index::{bbox, Bands, Boxes, Index};
 use crate::pyrand::knob_rng;
 
-/// The coarse grain a household needs (acres).
-///
-/// Research:
-///     the need - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: about 0.85 acre a household, beside its 1.3 acres of paddy
+// The coarse grain a household needs (acres).
+//
+// Research:
+//     the need - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: about 0.85 acre a household, beside its 1.3 acres of paddy
 pub const GRAIN_ACRES_PER_HOUSEHOLD: f64 = 0.85;
-/// A dry plot along the canal and out from it (feet): 0.15 acre on a hamlet map, in the village figure's proportion of 92 by 72.
-///
-/// Research:
-///     the plot - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: roughly 92 ft across and 72 ft down a row on the village map; about 0.15 acre on the hamlet's
+// A dry plot along the canal and out from it (feet): 0.15 acre on a hamlet map, in the village figure's proportion of 92 by 72.
+//
+// Research:
+//     the plot - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: roughly 92 ft across and 72 ft down a row on the village map; about 0.15 acre on the hamlet's
 pub const PLOT_FT: (f64, f64) = (91.4, 71.5);
-/// The bare bank between the canal and the first strip (feet).
-///
-/// Research:
-///     the bank - GUESS: the record silent on its width, 0006 keeps the plots to the dry side behind a bare bank, not how wide; 6 ft
+// The bare bank between the canal and the first strip (feet).
+//
+// Research:
+//     the bank - GUESS: the record silent on its width, 0006 keeps the plots to the dry side behind a bare bank, not how wide; 6 ft
 pub const BANK_FT: f64 = 6.0;
-/// A tract's strips out from the canal.
-///
-/// Research:
-///     a tract - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a tract is two to four strips of plots running upslope from the canal
+// A tract's strips out from the canal.
+//
+// Research:
+//     a tract - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a tract is two to four strips of plots running upslope from the canal
 pub const TRACT_STRIPS: (u32, u32) = (2, 4);
-/// A tract's plots along the canal.
-///
-/// Research:
-///     a tract's length - GUESS: the record silent on it, 0006 gives a tract's strips, not its length; 3 to 5 plots
+// A tract's plots along the canal.
+//
+// Research:
+//     a tract's length - GUESS: the record silent on it, 0006 gives a tract's strips, not its length; 3 to 5 plots
 pub const TRACT_PLOTS: (u32, u32) = (3, 5);
-/// The most a tract's rows turn off the canal's line or its square, and a plot's own turn within its tract (degrees).
-///
-/// Research:
-///     the turns - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: turned up to about 17 degrees; within a tract each plot turns about 3 degrees either way
+// The most a tract's rows turn off the canal's line or its square, and a plot's own turn within its tract (degrees).
+//
+// Research:
+//     the turns - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: turned up to about 17 degrees; within a tract each plot turns about 3 degrees either way
 pub const TURN_DEG: (u32, u32) = (17, 3);
-/// The least angle between two tracts' rows (degrees).
-///
-/// Research:
-///     tracts apart - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: tracts are set apart by at least 20 degrees, by a drawing convention - their rows' directions, the right angle between contour and down counted, against the tract beside each along its band and those directly downslope; where the turns allowed leave no such direction, the one farthest from them all (the page: two rows within about 6 degrees read as one)
+// The least angle between two tracts' rows (degrees).
+//
+// Research:
+//     tracts apart - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: tracts are set apart by at least 20 degrees, by a drawing convention - their rows' directions, the right angle between contour and down counted, against the tract beside each along its band and those directly downslope; where the turns allowed leave no such direction, the one farthest from them all (the page: two rows within about 6 degrees read as one)
 pub const TRACT_APART_DEG: f64 = 20.0;
-/// A bound on the bands the hem climbs: the climb itself ends where the grain is held or a whole band finds no ground.
-///
-/// Research:
-///     the bound - NONE: a guard far past any canvas (64 bands, over a mile and a half); research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html has the plots climb out as far from the canal as the ground runs, until they hold the grain
+// A bound on the bands the hem climbs: the climb itself ends where the grain is held or a whole band finds no ground.
+//
+// Research:
+//     the bound - NONE: a guard far past any canvas (64 bands, over a mile and a half); research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html has the plots climb out as far from the canal as the ground runs, until they hold the grain
 pub const MAX_BANDS: u32 = 64;
-/// How far a candidate's corners are pulled toward its middle before the lap test (feet): plots laid side by side share their
-/// corners and edges exactly, which is no lap.
-///
-/// Research:
-///     the pull - NONE: a tolerance of the geometry, under any plot's side
+// How far a candidate's corners are pulled toward its middle before the lap test (feet): plots laid side by side share their
+// corners and edges exactly, which is no lap.
+//
+// Research:
+//     the pull - NONE: a tolerance of the geometry, under any plot's side
 pub const LAP_PULL_FT: f64 = 1.0;
-/// The least a strip's edge may run along its canal, as a share of a plot's length, before its column's climb ends.
-///
-/// Research:
-///     the pinch - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws small rectangular plots of about a sixth of an acre and is silent on how far one may taper where the canal bends; half a plot's length, past which a strip reads as a sliver, not a plot
+// The least a strip's edge may run along its canal, as a share of a plot's length, before its column's climb ends.
+//
+// Research:
+//     the pinch - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws small rectangular plots of about a sixth of an acre and is silent on how far one may taper where the canal bends; half a plot's length, past which a strip reads as a sliver, not a plot
 pub const PINCH_SHARE: f64 = 0.5;
-/// The most a strip's edge may run, as a share of a plot's length, before the strip is cut into plots.
-///
-/// Research:
-///     the stretch - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across, never dwarfing the rice basins, and is silent on a strip beside a canal bending away from the dry side; past one and a half plots' length a strip is cut into plots, the mirror of `PINCH_SHARE`
+// The most a strip's edge may run, as a share of a plot's length, before the strip is cut into plots.
+//
+// Research:
+//     the stretch - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across, never dwarfing the rice basins, and is silent on a strip beside a canal bending away from the dry side; past one and a half plots' length a strip is cut into plots, the mirror of `PINCH_SHARE`
 pub const STRETCH_SHARE: f64 = 1.5;
-/// The dry crops (0006's four), each map drawing its own mix.
-///
-/// Research:
-///     the crops - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: barley, millet, buckwheat and soybean; each map picks its mix of the four crops at random, a GUESS
+// The dry crops (0006's four), each map drawing its own mix.
+//
+// Research:
+//     the crops - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: barley, millet, buckwheat and soybean; each map picks its mix of the four crops at random, a GUESS
 pub const CROPS: [&str; 4] = ["barley", "millet", "buckwheat", "soy"];
 
-/// One dry plot: its four corners, its crop, its furrows' bearing (radians on the maps' axes) and its tract.
-///
-/// Research:
-///     a dry plot's record - NONE: the record's type, holding what `hem` decides
+// One dry plot: its four corners, its crop, its furrows' bearing (radians on the maps' axes) and its tract.
+//
+// Research:
+//     a dry plot's record - NONE: the record's type, holding what `hem` decides
 #[derive(Debug, Clone, PartialEq)]
 pub struct DryPlot {
     pub poly: Vec<Pt>,
@@ -84,25 +84,25 @@ pub struct DryPlot {
     pub tract: usize,
 }
 
-/// The hem along `line` (the canal's course, the plots' side `out` of it: the unit normal pointing upslope; `down` the fall), as many plots as
-/// `need` square feet asks within at most `most_bands` bands, none inside `field`'s ring or within `clear` feet of the water filed in `ix`. Returns the plots, the
-/// room the bands held (square feet) and the outline's edges tested against a point of a plot.
-///
-/// Research:
-///     square to the canal - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: plots square to the canal and laid end to end along its curving line
-///     rows on the contour or down - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: rows run either along the contour or down to its outfall, the two a right angle apart; even odds a tract between them, a GUESS (the page: the tract's size and the turns are GUESSES) - the contour square to the fall, not the canal's heading
-///     not steep ground - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: on steep ground every tract runs the contour - the comb's hem stands on an alluvial fan's gentle fall, the steep ground's terraced form another archetype this stage does not draw, so its tracts take either
-///     the hem's figures - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a tract two to four strips of plots running upslope from the canal (`TRACT_STRIPS`), its length along the canal a GUESS (`TRACT_PLOTS`); the plots begin behind the canal's bare bank (`BANK_FT`); each map's mix of the four crops at random (its one hem, on the first field), each plot one of the mix at even odds, a GUESS
-///     the plot - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: roughly 92 ft across and 72 ft down a row (`PLOT_FT`), tiled along and up from the canal
-///     the tracts apart - CONVENTION: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html sets tracts at least 20 degrees apart by a drawing convention (`apart`)
-///     a band's strips - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on whether a band's tracts run alike upslope; the strip count rolled once a band, every tract in it as deep
-///     the climb - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: the dry plots climb out as far from the canal as the ground runs, until they hold the grain the hamlet needs
-///     the last band from the canal's start - GUESS: research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html silent on where along the canal the last of the plots stands; from its start, along it, until the need is met
-///     the climb's bound - NONE: `MAX_BANDS`, a guard far past any canvas; the caller's `most_bands` the climb's own bound
-///     a plot onto rice dropped - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a plot that would lap onto another canal's rice is dropped
-///     the settlement's ground kept - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the houses between the canal and the dry fields, so a strip still on their ground past the push behind is dropped, not pushed further
-///     a column's climb ends - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: the dry plots climb from the toe into the middle, plot by plot - so a column's climb ends where its strip pinches under `PINCH_SHARE` of a plot's length, the columns square to a canal bending toward its dry side converging as they climb, and where its strip laps a plot another column laid, never coming out behind that plot; the settlement's ground is stepped over (0006's houses between), and a strip refused for the water or for the rice is passed by without ending the climb, the ground past an intake race still the hem's (a cleared middle's plots on the race's upslope side, 17 of 141 such rolls, measured 2026-11-24 over seeds 1 to 150 at three sizes; ending the climb at the rice as well changed no roll of 3,200, measured 2026-11-24 over seeds 1 to 400 at eight sizes and falls) - before 449 T423 it climbed on, and drew slivers and detached strips turned against the block they had crossed (seed 52 of 15 households falling at 225 degrees; a plot under half the plot's area on 77 of 98 bare-winter wild rolls, measured 2026-11-24 over seeds 1 to 150 at three sizes); where the pinch falls a GUESS (`PINCH_SHARE`)
-///     a strip stretched round a bend cut into plots - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across, never dwarfing the rice basins, and is silent on a strip beside a canal bending away from the dry side - a strip whose edge runs past `STRETCH_SHARE` of a plot's length is cut across into plots (`cut`), each asked as a plot; before 449 T434 it was drawn whole, up to 15 plots' length, in 15,644 of 35,000 hem rolls (measured 2026-11-25)
+// The hem along `line` (the canal's course, the plots' side `out` of it: the unit normal pointing upslope; `down` the fall), as many plots as
+// `need` square feet asks within at most `most_bands` bands, none inside `field`'s ring or within `clear` feet of the water filed in `ix`. Returns the plots, the
+// room the bands held (square feet) and the outline's edges tested against a point of a plot.
+//
+// Research:
+//     square to the canal - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: plots square to the canal and laid end to end along its curving line
+//     rows on the contour or down - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: rows run either along the contour or down to its outfall, the two a right angle apart; even odds a tract between them, a GUESS (the page: the tract's size and the turns are GUESSES) - the contour square to the fall, not the canal's heading
+//     not steep ground - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: on steep ground every tract runs the contour - the comb's hem stands on an alluvial fan's gentle fall, the steep ground's terraced form another archetype this stage does not draw, so its tracts take either
+//     the hem's figures - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a tract two to four strips of plots running upslope from the canal (`TRACT_STRIPS`), its length along the canal a GUESS (`TRACT_PLOTS`); the plots begin behind the canal's bare bank (`BANK_FT`); each map's mix of the four crops at random (its one hem, on the first field), each plot one of the mix at even odds, a GUESS
+//     the plot - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: roughly 92 ft across and 72 ft down a row (`PLOT_FT`), tiled along and up from the canal
+//     the tracts apart - CONVENTION: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html sets tracts at least 20 degrees apart by a drawing convention (`apart`)
+//     a band's strips - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on whether a band's tracts run alike upslope; the strip count rolled once a band, every tract in it as deep
+//     the climb - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: the dry plots climb out as far from the canal as the ground runs, until they hold the grain the hamlet needs
+//     the last band from the canal's start - GUESS: research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html silent on where along the canal the last of the plots stands; from its start, along it, until the need is met
+//     the climb's bound - NONE: `MAX_BANDS`, a guard far past any canvas; the caller's `most_bands` the climb's own bound
+//     a plot onto rice dropped - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a plot that would lap onto another canal's rice is dropped
+//     the settlement's ground kept - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the houses between the canal and the dry fields, so a strip still on their ground past the push behind is dropped, not pushed further
+//     a column's climb ends - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: the dry plots climb from the toe into the middle, plot by plot - so a column's climb ends where its strip pinches under `PINCH_SHARE` of a plot's length, the columns square to a canal bending toward its dry side converging as they climb, and where its strip laps a plot another column laid, never coming out behind that plot; the settlement's ground is stepped over (0006's houses between), and a strip refused for the water or for the rice is passed by without ending the climb, the ground past an intake race still the hem's (a cleared middle's plots on the race's upslope side, 17 of 141 such rolls, measured 2026-11-24 over seeds 1 to 150 at three sizes; ending the climb at the rice as well changed no roll of 3,200, measured 2026-11-24 over seeds 1 to 400 at eight sizes and falls) - before 449 T423 it climbed on, and drew slivers and detached strips turned against the block they had crossed (seed 52 of 15 households falling at 225 degrees; a plot under half the plot's area on 77 of 98 bare-winter wild rolls, measured 2026-11-24 over seeds 1 to 150 at three sizes); where the pinch falls a GUESS (`PINCH_SHARE`)
+//     a strip stretched round a bend cut into plots - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across, never dwarfing the rice basins, and is silent on a strip beside a canal bending away from the dry side - a strip whose edge runs past `STRETCH_SHARE` of a plot's length is cut across into plots (`cut`), each asked as a plot; before 449 T434 it was drawn whole, up to 15 plots' length, in 15,644 of 35,000 hem rolls (measured 2026-11-25)
 #[expect(
     clippy::too_many_arguments,
     reason = "the hem's line, side, need, field, water, clearance, seed and tag"
@@ -276,19 +276,19 @@ pub fn hem(
     (plots, room, bands.tested)
 }
 
-/// Each column's climb, by its place along the canal: the strip it has climbed to, and whether its climb has ended.
-///
-/// Research:
-///     a column's climb - NONE: the record `hem` keeps of each column; what ends a climb is `hem`'s claim
+// Each column's climb, by its place along the canal: the strip it has climbed to, and whether its climb has ended.
+//
+// Research:
+//     a column's climb - NONE: the record `hem` keeps of each column; what ends a climb is `hem`'s claim
 #[derive(Default)]
 struct Climbs(Vec<(u32, bool)>);
 
 impl Climbs {
-    /// Whether column `col` climbs to strip `slot` now - its climb not ended and the strip not one it already climbed - the
-    /// strip then counted as climbed.
-    ///
-    /// Research:
-    ///     a strip asked once - NONE: bookkeeping; a strip a column was already asked for stands or was refused, and neither changes
+    // Whether column `col` climbs to strip `slot` now - its climb not ended and the strip not one it already climbed - the
+    // strip then counted as climbed.
+    //
+    // Research:
+    //     a strip asked once - NONE: bookkeeping; a strip a column was already asked for stands or was refused, and neither changes
     fn takes(&mut self, col: usize, slot: u32) -> bool {
         if self.0.len() <= col {
             self.0.resize(col + 1, (0, false));
@@ -301,19 +301,19 @@ impl Climbs {
         true
     }
 
-    /// Column `col`'s climb ended (it was asked for a strip first, so it is on the record).
-    ///
-    /// Research:
-    ///     the end kept - NONE: bookkeeping of `hem`'s rule
+    // Column `col`'s climb ended (it was asked for a strip first, so it is on the record).
+    //
+    // Research:
+    //     the end kept - NONE: bookkeeping of `hem`'s rule
     fn end(&mut self, col: usize) {
         self.0[col].1 = true;
     }
 }
 
-/// The whole strips in `ft` feet of depth.
-///
-/// Research:
-///     the strips - NONE: arithmetic over the plot's depth, `PLOT_FT`'s
+// The whole strips in `ft` feet of depth.
+//
+// Research:
+//     the strips - NONE: arithmetic over the plot's depth, `PLOT_FT`'s
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -323,21 +323,21 @@ fn strips_in(ft: f64) -> u32 {
     (ft / PLOT_FT.1).round() as u32
 }
 
-/// Whether a strip's seat `poly` has pinched: its inner or its outer edge runs under `PINCH_SHARE` of a plot's length along its
-/// column's own stretch of the canal (`along`, the column's two points on it) - an edge whose ends have crossed runs backward.
-///
-/// Research:
-///     the pinch - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on how far a plot may taper; `PINCH_SHARE` of the plot's length, each edge measured along the canal where the column stands
+// Whether a strip's seat `poly` has pinched: its inner or its outer edge runs under `PINCH_SHARE` of a plot's length along its
+// column's own stretch of the canal (`along`, the column's two points on it) - an edge whose ends have crossed runs backward.
+//
+// Research:
+//     the pinch - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on how far a plot may taper; `PINCH_SHARE` of the plot's length, each edge measured along the canal where the column stands
 fn pinched(along: (Pt, Pt), poly: &[Pt]) -> bool {
     let u = unit(along.0, along.1);
     let run = |p: Pt, q: Pt| (q.0 - p.0) * u.0 + (q.1 - p.1) * u.1;
     run(poly[0], poly[1]).min(run(poly[3], poly[2])) < PINCH_SHARE * PLOT_FT.0
 }
 
-/// Why a dry plot is refused: onto the rice, onto a plot laid before it, or in the water.
-///
-/// Research:
-///     the refusal's name - NONE: the record's type; what each refusal ends is `hem`'s
+// Why a dry plot is refused: onto the rice, onto a plot laid before it, or in the water.
+//
+// Research:
+//     the refusal's name - NONE: the record's type; what each refusal ends is `hem`'s
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Refusal {
     Rice,
@@ -345,13 +345,13 @@ enum Refusal {
     Water,
 }
 
-/// The strip `poly` (inner edge `poly[0]`-`poly[1]`, outer `poly[3]`-`poly[2]`) as plots: whole where neither edge runs past
-/// `STRETCH_SHARE` of a plot's length, else cut across into the whole number of pieces nearest its longer edge's plots, each
-/// edge divided evenly - fewer where the shorter edge's pieces would run under `PINCH_SHARE`, that bound kept first. The pieces
-/// built counted in `tests`.
-///
-/// Research:
-///     a stretched strip cut - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across and is silent on a strip beside a canal bending away from the dry side; cutting it keeps the ground the hem climbs (room before packing), where ending the column's climb would drop the hem along such bends (9 percent of the strips asked beside the canal itself on 4,000 cohort combs, measured 2026-11-25), and the taper's half-plot bound holds before the stretch's
+// The strip `poly` (inner edge `poly[0]`-`poly[1]`, outer `poly[3]`-`poly[2]`) as plots: whole where neither edge runs past
+// `STRETCH_SHARE` of a plot's length, else cut across into the whole number of pieces nearest its longer edge's plots, each
+// edge divided evenly - fewer where the shorter edge's pieces would run under `PINCH_SHARE`, that bound kept first. The pieces
+// built counted in `tests`.
+//
+// Research:
+//     a stretched strip cut - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across and is silent on a strip beside a canal bending away from the dry side; cutting it keeps the ground the hem climbs (room before packing), where ending the column's climb would drop the hem along such bends (9 percent of the strips asked beside the canal itself on 4,000 cohort combs, measured 2026-11-25), and the taper's half-plot bound holds before the stretch's
 fn cut(poly: &[Pt], tests: &mut u64) -> Vec<Vec<Pt>> {
     let (inner, outer) = (dist(poly[0], poly[1]), dist(poly[3], poly[2]));
     let (longer, shorter) = (inner.max(outer), inner.min(outer));
@@ -383,12 +383,12 @@ fn cut(poly: &[Pt], tests: &mut u64) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-/// How far past `depth` a column's strips stand so their first is clear of the settlement's ground `keep` (feet): 0 where it
-/// already is, else whole strips' depths until it is, at most as far as the ground's box reaches.
-///
-/// Research:
-///     the dry fields behind the houses - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the hem drawn behind the settlement where it stands on the paddy's high edge, the houses between the canal and the dry fields; just upslope of the canal along the rest
-///     the push behind - GUESS: no page gives the gap between the houses and their dry fields; a strip's depth (71.5 ft) at a time until the strip's corners and middle clear the ground and no corner of the ground stands in the strip, at most the ground's own diagonal and a strip past it
+// How far past `depth` a column's strips stand so their first is clear of the settlement's ground `keep` (feet): 0 where it
+// already is, else whole strips' depths until it is, at most as far as the ground's box reaches.
+//
+// Research:
+//     the dry fields behind the houses - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the hem drawn behind the settlement where it stands on the paddy's high edge, the houses between the canal and the dry fields; just upslope of the canal along the rest
+//     the push behind - GUESS: no page gives the gap between the houses and their dry fields; a strip's depth (71.5 ft) at a time until the strip's corners and middle clear the ground and no corner of the ground stands in the strip, at most the ground's own diagonal and a strip past it
 fn past_keep(a: (Pt, Pt), b: (Pt, Pt), depth: f64, keep: &[Vec<Pt>], tests: &mut u64) -> f64 {
     if keep.is_empty() {
         return 0.0;
@@ -416,11 +416,11 @@ fn past_keep(a: (Pt, Pt), b: (Pt, Pt), depth: f64, keep: &[Vec<Pt>], tests: &mut
     }
 }
 
-/// Whether a strip `poly` stands on the settlement's ground `keep`: its middle or a corner inside a ground's ring, or a ground's
-/// corner inside the strip (a box set askew pokes its corner into a strip whose own corners clear it); each test counted.
-///
-/// Research:
-///     the overlap - NONE: a test of whether two grounds overlap; its callers decide what stays off the settlement's ground
+// Whether a strip `poly` stands on the settlement's ground `keep`: its middle or a corner inside a ground's ring, or a ground's
+// corner inside the strip (a box set askew pokes its corner into a strip whose own corners clear it); each test counted.
+//
+// Research:
+//     the overlap - NONE: a test of whether two grounds overlap; its callers decide what stays off the settlement's ground
 fn on_keep(poly: &[Pt], middle: Pt, keep: &[Vec<Pt>], tests: &mut u64) -> bool {
     *tests += keep.iter().map(|k| 5 + k.len() as u64).sum::<u64>();
     keep.iter().any(|k| {
@@ -430,11 +430,11 @@ fn on_keep(poly: &[Pt], middle: Pt, keep: &[Vec<Pt>], tests: &mut u64) -> bool {
     })
 }
 
-/// The rows' directions a tract's neighbors run: the tract before it along its band, and those of the band below whose stretch
-/// overlaps `span`; each of the band below's read counted in `tests` (the work-budget audit at T16's landing).
-///
-/// Research:
-///     the neighbors - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a tract set apart from the tract beside it along its band and those directly downslope
+// The rows' directions a tract's neighbors run: the tract before it along its band, and those of the band below whose stretch
+// overlaps `span`; each of the band below's read counted in `tests` (the work-budget audit at T16's landing).
+//
+// Research:
+//     the neighbors - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a tract set apart from the tract beside it along its band and those directly downslope
 fn neighbors(
     band: &[(f64, f64, f64)],
     below: &[(f64, f64, f64)],
@@ -454,23 +454,23 @@ fn neighbors(
         .collect()
 }
 
-/// The room a band's rest holds once the grain is held (square feet): its whole columns over the course still ahead, `ahead`
-/// feet, each `strips` plots deep - counted at once, not walked (the work-budget audit at T16's landing: every column and strip
-/// was visited only to add to the room).
-///
-/// Research:
-///     the room - NONE: arithmetic over the plot's size, `PLOT_FT`'s
+// The room a band's rest holds once the grain is held (square feet): its whole columns over the course still ahead, `ahead`
+// feet, each `strips` plots deep - counted at once, not walked (the work-budget audit at T16's landing: every column and strip
+// was visited only to add to the room).
+//
+// Research:
+//     the room - NONE: arithmetic over the plot's size, `PLOT_FT`'s
 fn room_left(ahead: f64, strips: u32) -> f64 {
     (ahead / PLOT_FT.0).floor() * f64::from(strips) * PLOT_FT.0 * PLOT_FT.1
 }
 
-/// The rows' direction for a tract rolled `rolled` (down to the outfall, and its turn in degrees) whose neighbors' rows run `near`
-/// (degrees, the right angle counted): the rolled one if it stands `TRACT_APART_DEG` from each, else the nearest to it that does
-/// (keeping the rolled side first), else the one farthest from them all.
-///
-/// Research:
-///     tracts apart - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: tracts are set apart by at least 20 degrees, turned up to about 17 degrees, the two directions a right angle apart
-///     where none stands apart - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on a tract whose neighbors leave no turn 20 degrees from them on either side; the turn farthest from them all, of the range's ends and the turns midway between them, though under 20 degrees
+// The rows' direction for a tract rolled `rolled` (down to the outfall, and its turn in degrees) whose neighbors' rows run `near`
+// (degrees, the right angle counted): the rolled one if it stands `TRACT_APART_DEG` from each, else the nearest to it that does
+// (keeping the rolled side first), else the one farthest from them all.
+//
+// Research:
+//     tracts apart - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: tracts are set apart by at least 20 degrees, turned up to about 17 degrees, the two directions a right angle apart
+//     where none stands apart - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on a tract whose neighbors leave no turn 20 degrees from them on either side; the turn farthest from them all, of the range's ends and the turns midway between them, though under 20 degrees
 fn apart(rolled: (bool, f64), near: &[f64], tests: &mut u64) -> (bool, f64) {
     let mut gap = |a: f64| {
         *tests += near.len() as u64;
@@ -539,26 +539,26 @@ fn apart(rolled: (bool, f64), near: &[f64], tests: &mut u64) -> (bool, f64) {
     best.0
 }
 
-/// The canal's course as the hem lays along it: its segments, the distance along it at each segment's start, and the one side
-/// the plots stand (`side`: +1 to the left of the course's direction, -1 to the right), fixed once for the whole course from its
-/// first segment against `out`, so the plots stand on the same side of every leg - along the head, where the course runs square
-/// to `out`, the side read a segment at a time flipped at random and folded plots back onto the rice (the audit, T16).
-///
-/// Research:
-///     the canal's course - NONE: geometry, the line the hem follows and the side it stands
+// The canal's course as the hem lays along it: its segments, the distance along it at each segment's start, and the one side
+// the plots stand (`side`: +1 to the left of the course's direction, -1 to the right), fixed once for the whole course from its
+// first segment against `out`, so the plots stand on the same side of every leg - along the head, where the course runs square
+// to `out`, the side read a segment at a time flipped at random and folded plots back onto the rice (the audit, T16).
+//
+// Research:
+//     the canal's course - NONE: geometry, the line the hem follows and the side it stands
 struct Canal {
     segs: Vec<(Pt, Pt)>,
     starts: Vec<f64>,
     side: f64,
-    /// The segment the last lookup found: the hem asks the course in order along it, so each lookup steps from here
+    // The segment the last lookup found: the hem asks the course in order along it, so each lookup steps from here
     cursor: std::cell::Cell<usize>,
 }
 
 impl Canal {
-    /// The canal's segments with their running starts, its side fixed once from the first segment against `out`.
-    ///
-    /// Research:
-    ///     the canal's measure - NONE: geometry, the line the hem follows
+    // The canal's segments with their running starts, its side fixed once from the first segment against `out`.
+    //
+    // Research:
+    //     the canal's measure - NONE: geometry, the line the hem follows
     fn new(segs: Vec<(Pt, Pt)>, out: Pt) -> Self {
         let mut starts = Vec::with_capacity(segs.len() + 1);
         let mut d = 0.0;
@@ -581,24 +581,24 @@ impl Canal {
         }
     }
 
-    /// The canal's whole length.
-    ///
-    /// Research:
-    ///     the canal's measure - NONE: geometry, the line the hem follows
+    // The canal's whole length.
+    //
+    // Research:
+    //     the canal's measure - NONE: geometry, the line the hem follows
     fn len(&self) -> f64 {
         self.starts[self.segs.len()]
     }
 
-    /// The point `d` feet along the course, and its heading there (past the end, the last segment's end): the segment found by
-    /// a binary search of the distances, not a walk from the start.
+    // The point `d` feet along the course, and its heading there (past the end, the last segment's end): the segment found by
+    // a binary search of the distances, not a walk from the start.
     #[expect(
         clippy::many_single_char_names,
         reason = "the plane geometry's own names"
     )]
-    /// The point at `d` along the canal and its heading there.
-    ///
-    /// Research:
-    ///     the canal's measure - NONE: geometry, the line the hem follows
+    // The point at `d` along the canal and its heading there.
+    //
+    // Research:
+    //     the canal's measure - NONE: geometry, the line the hem follows
     fn along(&self, d: f64) -> (Pt, Pt) {
         // the last segment starting at or before `d` (the first, before the start): stepped to from the last lookup's, the hem's
         // lookups moving forward along the course (the work-budget audit, T16: a binary search a lookup)
@@ -617,23 +617,23 @@ impl Canal {
         ((a.0 + u.0 * t, a.1 + u.1 * t), u)
     }
 
-    /// A plot's seat between the frames `a` and `b` (`frame` at its two ends along the course), `o.0` to `o.1` feet out: the
-    /// canal's own course pushed out along its smoothed normal, so neighbors share their sides and the bands nest and the hem
-    /// follows the canal as a hem does - four offsets, counted in `work` with the hem's tests.
-    ///
-    /// Research:
-    ///     the seat - NONE: geometry of the canal's course; the plot's size and where the hem stands are `PLOT_FT`'s and `hem`'s
+    // A plot's seat between the frames `a` and `b` (`frame` at its two ends along the course), `o.0` to `o.1` feet out: the
+    // canal's own course pushed out along its smoothed normal, so neighbors share their sides and the bands nest and the hem
+    // follows the canal as a hem does - four offsets, counted in `work` with the hem's tests.
+    //
+    // Research:
+    //     the seat - NONE: geometry of the canal's course; the plot's size and where the hem stands are `PLOT_FT`'s and `hem`'s
     fn seat(a: (Pt, Pt), b: (Pt, Pt), (o0, o1): (f64, f64), work: &mut u64) -> Vec<Pt> {
         *work += 4;
         let at = |f: (Pt, Pt), o: f64| (f.0 .0 + f.1 .0 * o, f.0 .1 + f.1 .1 * o);
         vec![at(a, o0), at(b, o0), at(b, o1), at(a, o1)]
     }
 
-    /// A column's two frames at `d` and a plot's length past it, the first the last column's second where there is one (`frames`
-    /// keeps it).
-    ///
-    /// Research:
-    ///     the column's frames - NONE: plumbing of the canal's course; the need is `hem`'s caller's
+    // A column's two frames at `d` and a plot's length past it, the first the last column's second where there is one (`frames`
+    // keeps it).
+    //
+    // Research:
+    //     the column's frames - NONE: plumbing of the canal's course; the need is `hem`'s caller's
     fn column(
         &self,
         d: f64,
@@ -646,11 +646,11 @@ impl Canal {
         (a, b)
     }
 
-    /// The point `d` feet along the course and its normal to the hem's side, smoothed over a plot's length either way: three
-    /// lookups, counted in `work`; a column of seats shares its two frames, the next column the second.
-    ///
-    /// Research:
-    ///     square to the canal - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: each plot a rectangle square to the canal where it stands, the project's choice - the normal to the course's local line, taken over a plot's length either way, not to the paddy's slope
+    // The point `d` feet along the course and its normal to the hem's side, smoothed over a plot's length either way: three
+    // lookups, counted in `work`; a column of seats shares its two frames, the next column the second.
+    //
+    // Research:
+    //     square to the canal - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: each plot a rectangle square to the canal where it stands, the project's choice - the normal to the course's local line, taken over a plot's length either way, not to the paddy's slope
     fn frame(&self, d: f64, work: &mut u64) -> (Pt, Pt) {
         *work += 3;
         let (p, _) = self.along(d);
@@ -662,13 +662,13 @@ impl Canal {
     }
 }
 
-/// Whether a dry plot is refused, and why: onto the rice (its middle or its outer corners in the field - its inner edge may lie on the
-/// canal's bank), onto a plot an earlier tract laid (either's middle in the other, or its corners in the laid one), or in the water along its inner edge, where a bend of the canal may meet it,
-/// or at its outer corners.
-///
-/// Research:
-///     a plot onto rice dropped - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a plot that would lap onto another canal's rice is dropped
-///     off the water - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on how near the water a dry plot may come; a plot any of whose edges comes within `clear` past a filed water's half-width, or that holds a water's end, dropped - a bend of the canal meeting it
+// Whether a dry plot is refused, and why: onto the rice (its middle or its outer corners in the field - its inner edge may lie on the
+// canal's bank), onto a plot an earlier tract laid (either's middle in the other, or its corners in the laid one), or in the water along its inner edge, where a bend of the canal may meet it,
+// or at its outer corners.
+//
+// Research:
+//     a plot onto rice dropped - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a plot that would lap onto another canal's rice is dropped
+//     off the water - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html silent on how near the water a dry plot may come; a plot any of whose edges comes within `clear` past a filed water's half-width, or that holds a water's end, dropped - a bend of the canal meeting it
 fn refused(
     poly: &[Pt],
     field: &mut Bands,
@@ -729,11 +729,11 @@ fn refused(
     wet(poly, ix, clear).then_some(Refusal::Water)
 }
 
-/// Whether the plot `poly` meets the water filed in `ix`: a segment near it crossing its sides, ending inside it, or within `clear`
-/// feet past its own half-width of a side.
-///
-/// Research:
-///     the water test - NONE: geometry against the filed water; what it keeps a plot off is `hem`'s and `refused`'s
+// Whether the plot `poly` meets the water filed in `ix`: a segment near it crossing its sides, ending inside it, or within `clear`
+// feet past its own half-width of a side.
+//
+// Research:
+//     the water test - NONE: geometry against the filed water; what it keeps a plot off is `hem`'s and `refused`'s
 fn wet(poly: &[Pt], ix: &mut Index, clear: f64) -> bool {
     let reach = clear + ix.widest / 2.0;
     let (lo, hi) = bbox(poly);
@@ -754,10 +754,10 @@ fn wet(poly: &[Pt], ix: &mut Index, clear: f64) -> bool {
         })
 }
 
-/// The least distance between two segments: zero where they cross.
-///
-/// Research:
-///     the distance - NONE: geometry
+// The least distance between two segments: zero where they cross.
+//
+// Research:
+//     the distance - NONE: geometry
 pub(crate) fn seg_seg_dist(a: Pt, b: Pt, c: Pt, d: Pt) -> f64 {
     let side = |p: Pt, q: Pt, r: Pt| (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0);
     let (d1, d2, d3, d4) = (side(c, d, a), side(c, d, b), side(a, b, c), side(a, b, d));

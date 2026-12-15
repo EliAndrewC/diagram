@@ -1,28 +1,28 @@
-//! THE SWITCH (feature 464 T05, moved from 461 T142; 461 plan D24, FR-012): the two bases set together, one command each way.
-//!
-//! `make tiers-staged REASON=` (`l7r-gate lane tiers staged --why <reason>`, [`staged`]) sets `hand-in-base` to `staged` and
-//! `start-base` to `develop`, in that order (the set refuses `start-base` develop beside `hand-in-base` origin,
-//! `l7r_shared::tiers`'s `clash`), and `make tiers-staged` commits the record once: one commit of the switch record. It is
-//! REFUSED, nothing written, unless every ground of D24 stands, and every ground that does not is named at once, each with its
-//! fix ([`blockers`]): both branches exist and hold `origin/main` as the clone last fetched it (`make tiers-init` makes them; the
-//! correctness tier takes main into `staging` and moves `develop` on green), the tier's tree is in the pool, and both runners
-//! can start - the lane's tree in the pool with its launcher, and no hold standing (`make lane-hold` refuses the lane's start).
-//! Whether the runner's PROGRAM builds is not asked: that is a build of the lane's tree, minutes where it is cold, and the start
-//! the switch names says it where it fails.
-//!
-//! `make tiers-origin REASON=` ([`origin`]) sets `start-base` to `origin`, then `hand-in-base` to `origin`; it refuses nothing of
-//! the branches or the runners (D24: "refuses nothing"). What `staging` and `develop` hold still reaches main, but not through the
-//! develop-to-main snapshot: at `origin` the lane batches every hand-in still waiting by its done ref, a staged one the correctness
-//! tier has not yet run among them, and the correctness tier then takes main into `staging` and moves `develop` until all three
-//! hold the same hand-ins (`runner/run/tests/switch.rs`, the way back end to end).
-//!
-//! A RECORD ALREADY PART-WAY is met as it stands: a knob that already has its value is left alone and said to be, and only the
-//! other is set (the live clone's record read `hand-in-base` staged, set by hand 2026-11-28, while `start-base` was still `origin`).
-//! A record with both already set is refused: nothing to write, and nothing for `make` to commit.
-//!
-//! Exit 0, every knob that needed it set and logged; 1 where something was written and something else was not (a later set, or a
-//! `knob` line of the lane's log) - the record as it then stands is said, and committed; 2 where nothing was written (a first set
-//! that failed among them, so `make` has nothing to commit).
+// THE SWITCH (feature 464 T05, moved from 461 T142; 461 plan D24, FR-012): the two bases set together, one command each way.
+//
+// `make tiers-staged REASON=` (`l7r-gate lane tiers staged --why <reason>`, [`staged`]) sets `hand-in-base` to `staged` and
+// `start-base` to `develop`, in that order (the set refuses `start-base` develop beside `hand-in-base` origin,
+// `l7r_shared::tiers`'s `clash`), and `make tiers-staged` commits the record once: one commit of the switch record. It is
+// REFUSED, nothing written, unless every ground of D24 stands, and every ground that does not is named at once, each with its
+// fix ([`blockers`]): both branches exist and hold `origin/main` as the clone last fetched it (`make tiers-init` makes them; the
+// correctness tier takes main into `staging` and moves `develop` on green), the tier's tree is in the pool, and both runners
+// can start - the lane's tree in the pool with its launcher, and no hold standing (`make lane-hold` refuses the lane's start).
+// Whether the runner's PROGRAM builds is not asked: that is a build of the lane's tree, minutes where it is cold, and the start
+// the switch names says it where it fails.
+//
+// `make tiers-origin REASON=` ([`origin`]) sets `start-base` to `origin`, then `hand-in-base` to `origin`; it refuses nothing of
+// the branches or the runners (D24: "refuses nothing"). What `staging` and `develop` hold still reaches main, but not through the
+// develop-to-main snapshot: at `origin` the lane batches every hand-in still waiting by its done ref, a staged one the correctness
+// tier has not yet run among them, and the correctness tier then takes main into `staging` and moves `develop` until all three
+// hold the same hand-ins (`runner/run/tests/switch.rs`, the way back end to end).
+//
+// A RECORD ALREADY PART-WAY is met as it stands: a knob that already has its value is left alone and said to be, and only the
+// other is set (the live clone's record read `hand-in-base` staged, set by hand 2026-11-28, while `start-base` was still `origin`).
+// A record with both already set is refused: nothing to write, and nothing for `make` to commit.
+//
+// Exit 0, every knob that needed it set and logged; 1 where something was written and something else was not (a later set, or a
+// `knob` line of the lane's log) - the record as it then stands is said, and committed; 2 where nothing was written (a first set
+// that failed among them, so `make` has nothing to commit).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -36,14 +36,14 @@ use super::{changed, in_clone, logged, reply, user};
 use crate::lane::git;
 use crate::runner;
 
-/// `staging`, as a line names it.
+// `staging`, as a line names it.
 const STAGING: &str = "staging";
-/// `develop`, as a line names it.
+// `develop`, as a line names it.
 const DEVELOP: &str = "develop";
-/// Main as the clone last fetched it.
+// Main as the clone last fetched it.
 const MAIN: &str = "origin/main";
 
-/// The commit `name` names in the repository of `common`, none where it names nothing.
+// The commit `name` names in the repository of `common`, none where it names nothing.
 fn tip(common: &Path, name: &str) -> Option<String> {
     git(
         common,
@@ -52,12 +52,12 @@ fn tip(common: &Path, name: &str) -> Option<String> {
     .map(|s| s.trim().to_owned())
 }
 
-/// A sha's first ten characters.
+// A sha's first ten characters.
 fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
 }
 
-/// EVERY GROUND OF D24 THAT DOES NOT STAND under `common`, one line each with its fix; empty where the staged switch may run.
+// EVERY GROUND OF D24 THAT DOES NOT STAND under `common`, one line each with its fix; empty where the staged switch may run.
 #[must_use]
 pub fn blockers(common: &Path) -> Vec<String> {
     let mut out = Vec::new();
@@ -109,7 +109,7 @@ pub fn blockers(common: &Path) -> Vec<String> {
     out
 }
 
-/// `make tiers-staged REASON=` from `cwd` at `now` (the module's doc).
+// `make tiers-staged REASON=` from `cwd` at `now` (the module's doc).
 #[must_use]
 pub fn staged(common: &Path, cwd: &Path, why: &str, now: &str) -> Reply {
     switch(
@@ -121,7 +121,7 @@ pub fn staged(common: &Path, cwd: &Path, why: &str, now: &str) -> Reply {
     )
 }
 
-/// `make tiers-origin REASON=` from `cwd` at `now` (the module's doc).
+// `make tiers-origin REASON=` from `cwd` at `now` (the module's doc).
 #[must_use]
 pub fn origin(common: &Path, cwd: &Path, why: &str, now: &str) -> Reply {
     switch(
@@ -141,7 +141,7 @@ fn refused(why: &str) -> Reply {
     )
 }
 
-/// The two knobs set to `to`, in its order; the staged direction asks [`blockers`] first.
+// The two knobs set to `to`, in its order; the staged direction asks [`blockers`] first.
 fn switch(common: &Path, cwd: &Path, why: &str, now: &str, to: &[(&str, &str)]) -> Reply {
     let clone = match in_clone(common, cwd) {
         Ok(clone) => clone,
@@ -221,7 +221,7 @@ fn switch(common: &Path, cwd: &Path, why: &str, now: &str, to: &[(&str, &str)]) 
     reply(out, err, code)
 }
 
-/// What the switch leaves to run, said after it: the runners to start, and on the way back what drains.
+// What the switch leaves to run, said after it: the runners to start, and on the way back what drains.
 fn after(common: &Path, toward: &str) -> String {
     let mut out = String::new();
     if toward == "origin" {

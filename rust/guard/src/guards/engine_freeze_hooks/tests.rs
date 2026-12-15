@@ -1,5 +1,5 @@
-//! The guard on the suite's shapes (`tests/hooks/test-engine-freeze-hooks.sh`, replayed through the shim, is the verdict); the Python
-//! answer is an `sh` stand-in that says yes while `yes` exists.
+// The guard on the suite's shapes (`tests/hooks/test-engine-freeze-hooks.sh`, replayed through the shim, is the verdict); the Python
+// answer is an `sh` stand-in that says yes while `yes` exists.
 
 use std::path::{Path, PathBuf};
 
@@ -47,7 +47,7 @@ impl World {
         self.agent_first(id, kind, r#"{"type":"user"}"#, last, extra);
     }
 
-    /// An agent whose transcript opens on `first`, its dispatch prompt's record.
+    // An agent whose transcript opens on `first`, its dispatch prompt's record.
     fn agent_first(&self, id: &str, kind: &str, first: &str, last: &str, extra: &str) {
         std::fs::write(
             self.sub.join(format!("agent-{id}.meta.json")),
@@ -61,7 +61,7 @@ impl World {
         .unwrap();
     }
 
-    /// A review dispatched to read `tree` (451 T164's prompt: `Review tree: <tree>, a worktree at <commit>`).
+    // A review dispatched to read `tree` (451 T164's prompt: `Review tree: <tree>, a worktree at <commit>`).
     fn reviewing(&self, id: &str, kind: &str, tree: &Path) {
         let prompt = format!(
             "UNIT: u\nClone: {} ... Review tree: {}, a worktree at abc123def4, the bundle's own work on HEAD",
@@ -77,7 +77,7 @@ impl World {
         );
     }
 
-    /// The clone's review tree, a worktree beside it.
+    // The clone's review tree, a worktree beside it.
     fn review_tree(&self) -> PathBuf {
         let t = self.root.join("clone-review");
         std::fs::create_dir_all(&t).unwrap();
@@ -232,7 +232,7 @@ fn what_is_not_the_guards_business_passes() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-/// 451 T175: a review that reads its own review tree holds only an edit inside that tree; one with no tree on record holds every tree.
+// 451 T175: a review that reads its own review tree holds only an edit inside that tree; one with no tree on record holds every tree.
 #[test]
 fn a_review_reading_its_own_tree_holds_that_tree_alone() {
     let w = world("tree");
@@ -328,8 +328,8 @@ fn a_prompt_naming_no_usable_tree_holds_every_tree() {
     );
 }
 
-/// 451 T504, RED FIRST: the engine-edit question rides an earlier fresh gate call's proof in the same hook process (an Edit's
-/// `preflight` and `edit-route` ask the same launcher): handed `L7R_GATE_FRESH` after an earlier call through it exited 0.
+// 451 T504, RED FIRST: the engine-edit question rides an earlier fresh gate call's proof in the same hook process (an Edit's
+// `preflight` and `edit-route` ask the same launcher): handed `L7R_GATE_FRESH` after an earlier call through it exited 0.
 #[test]
 fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     let w = world("fresh");
@@ -347,10 +347,10 @@ fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     assert!(refused(&w.edit(&f), "a map review is still running"));
 }
 
-/// 463 T017, the develop branch layout (D2): the main checkout holds the common directory and every tree is
-/// `<checkout>/.worktrees/<role>`, the coordinator's named in its registry; a review reading `.worktrees/review` holds that tree
-/// alone, and the coordinator's tree stays free. RED FIRST: a `.git` file that names no `gitdir:` resolves to no common directory,
-/// so it is no worktree and its review holds every tree; the old `join(".git").exists()` took it for one.
+// 463 T017, the develop branch layout (D2): the main checkout holds the common directory and every tree is
+// `<checkout>/.worktrees/<role>`, the coordinator's named in its registry; a review reading `.worktrees/review` holds that tree
+// alone, and the coordinator's tree stays free. RED FIRST: a `.git` file that names no `gitdir:` resolves to no common directory,
+// so it is no worktree and its review holds every tree; the old `join(".git").exists()` took it for one.
 #[test]
 fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     let w = world("layout");
@@ -392,9 +392,9 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     assert!(held, "{got:?}");
 }
 
-/// RED FIRST (477 T303): an agent whose `meta.json` gives a type no map review has - a type a meta never changes - is read once and
-/// kept in the session's `engine-freeze-settled`, never read again: the coordinator's 6,203 metas were read and parsed at every Edit
-/// (2026-12-09). A review's meta is read every time, finished or not: a finished review may be resumed.
+// RED FIRST (477 T303): an agent whose `meta.json` gives a type no map review has - a type a meta never changes - is read once and
+// kept in the session's `engine-freeze-settled`, never read again: the coordinator's 6,203 metas were read and parsed at every Edit
+// (2026-12-09). A review's meta is read every time, finished or not: a finished review may be resumed.
 #[test]
 fn a_settled_agent_s_meta_is_read_once() {
     let w = world("settled");

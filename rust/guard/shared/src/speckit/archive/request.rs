@@ -1,17 +1,17 @@
-//! A feature's `request.md` cut into parts (477 T294): where the GM's words run past [`MD_BOUND`], the md-size bar, its dated
-//! `## ` sections move, whole and in order, to `request/<nn>-<heading>.md` beside it, each part within the bar, and `request.md`
-//! becomes the index - its title, a note opening "Load this file when:", each part with its sections' headings, and the index's
-//! end mark, after which the session appends as before. A later run moves what was appended since into the next parts. WHY: 483's
-//! request.md reached 20,831 bytes on 2026-12-09 from the GM's pilot review, and `make quick` and every lane gate's push-checks
-//! failed md-size on it, with no tool to split it (`make archive-split` cut only plan-done.md and tasks-done.md).
-//!
-//! THE GM'S WORDS ARE NEVER CUT: a part holds whole `## ` sections only (a `### ` stays with its section, a `## ` inside a code
-//! fence is no section), each byte as it stood; a part opens with one comment line naming it. A single section past the bar stands
-//! in a part of its own, over it.
-//!
-//! WHO READS IT: [`full`] (and [`full_with`]) gives the whole request as it stood before the split - the index's head, every part's
-//! sections in order, then what follows the index's end - for the plan lint's GM-quote rules, the plan review bundle and the round
-//! arbiter's bundle; `spec-amend`, `spec-fidelity`, `spec-cycle` and `escalation-check` read the part the index names.
+// A feature's `request.md` cut into parts (477 T294): where the GM's words run past [`MD_BOUND`], the md-size bar, its dated
+// `## ` sections move, whole and in order, to `request/<nn>-<heading>.md` beside it, each part within the bar, and `request.md`
+// becomes the index - its title, a note opening "Load this file when:", each part with its sections' headings, and the index's
+// end mark, after which the session appends as before. A later run moves what was appended since into the next parts. WHY: 483's
+// request.md reached 20,831 bytes on 2026-12-09 from the GM's pilot review, and `make quick` and every lane gate's push-checks
+// failed md-size on it, with no tool to split it (`make archive-split` cut only plan-done.md and tasks-done.md).
+//
+// THE GM'S WORDS ARE NEVER CUT: a part holds whole `## ` sections only (a `### ` stays with its section, a `## ` inside a code
+// fence is no section), each byte as it stood; a part opens with one comment line naming it. A single section past the bar stands
+// in a part of its own, over it.
+//
+// WHO READS IT: [`full`] (and [`full_with`]) gives the whole request as it stood before the split - the index's head, every part's
+// sections in order, then what follows the index's end - for the plan lint's GM-quote rules, the plan review bundle and the round
+// arbiter's bundle; `spec-amend`, `spec-fidelity`, `spec-cycle` and `escalation-check` read the part the index names.
 // GUARD_EDIT_OK: 477 T294 a new operation - the request's split, beside the report's, adding no refusal
 
 use std::fmt::Write as _;
@@ -19,21 +19,21 @@ use std::path::{Path, PathBuf};
 
 use super::{io, report::slug, MD_BOUND};
 
-/// The request, feature-relative.
+// The request, feature-relative.
 pub const REQUEST: &str = "request.md";
-/// Its parts' directory, feature-relative.
+// Its parts' directory, feature-relative.
 pub const DIR: &str = "request";
-/// The line a split request's index opens its own text with.
+// The line a split request's index opens its own text with.
 pub const MARK: &str =
     "<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->";
-/// The line the index ends at: what follows it was appended since the last split, after every part.
+// The line the index ends at: what follows it was appended since the last split, after every part.
 pub const END: &str =
     "<!-- the index ends here: a section below it was added since the last split and follows every part -->";
-/// A part's first line opens with this.
+// A part's first line opens with this.
 const PART: &str = "<!-- Part ";
 
-/// `text`'s head (before its first `## ` section) and its `## ` sections, each to the next; a `## ` line inside a code fence opens
-/// no section.
+// `text`'s head (before its first `## ` section) and its `## ` sections, each to the next; a `## ` line inside a code fence opens
+// no section.
 fn sections(text: &str) -> (&str, Vec<&str>) {
     let mut starts = Vec::new();
     let (mut at, mut fenced) = (0, false);
@@ -50,14 +50,14 @@ fn sections(text: &str) -> (&str, Vec<&str>) {
     (head, starts.windows(2).map(|w| &text[w[0]..w[1]]).collect())
 }
 
-/// A part's file name's number, none for a name that is no part's.
+// A part's file name's number, none for a name that is no part's.
 fn number(name: &str) -> Option<usize> {
     let stem = name.strip_suffix(".md")?;
     let digits: String = stem.chars().take_while(char::is_ascii_digit).collect();
     digits.parse().ok()
 }
 
-/// Feature directory `d`'s request parts, in their numbers' order.
+// Feature directory `d`'s request parts, in their numbers' order.
 #[must_use]
 pub fn parts(d: &Path) -> Vec<PathBuf> {
     let mut found: Vec<(usize, PathBuf)> = std::fs::read_dir(d.join(DIR))
@@ -70,7 +70,7 @@ pub fn parts(d: &Path) -> Vec<PathBuf> {
     found.into_iter().map(|(_, p)| p).collect()
 }
 
-/// A part's sections, its opening comment line and the blank line after it left out.
+// A part's sections, its opening comment line and the blank line after it left out.
 fn body(part: &str) -> &str {
     if !part.starts_with(PART) {
         return part;
@@ -79,13 +79,13 @@ fn body(part: &str) -> &str {
     rest.strip_prefix('\n').unwrap_or(rest)
 }
 
-/// Where the line holding `at` ends, past its newline.
+// Where the line holding `at` ends, past its newline.
 fn line_end(text: &str, at: usize) -> usize {
     text[at..].find('\n').map_or(text.len(), |n| at + n + 1)
 }
 
-/// The whole request of feature directory `d` as it stood unsplit, each file read by `read`: `request.md` itself where it is not
-/// split, else its head, every part's sections in order and what follows the index's end.
+// The whole request of feature directory `d` as it stood unsplit, each file read by `read`: `request.md` itself where it is not
+// split, else its head, every part's sections in order and what follows the index's end.
 pub fn full_with(d: &Path, read: impl Fn(&Path) -> String) -> String {
     let text = read(&d.join(REQUEST));
     let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
@@ -98,13 +98,13 @@ pub fn full_with(d: &Path, read: impl Fn(&Path) -> String) -> String {
     out + &text[line_end(&text, end)..]
 }
 
-/// [`full_with`] reading the working tree, a file that cannot be read as empty.
+// [`full_with`] reading the working tree, a file that cannot be read as empty.
 #[must_use]
 pub fn full(d: &Path) -> String {
     full_with(d, |p| std::fs::read_to_string(p).unwrap_or_default())
 }
 
-/// The note a request's first split opens its index with, after its title.
+// The note a request's first split opens its index with, after its title.
 fn note(feature: &str) -> String {
     let number = feature.split('-').next().unwrap_or(feature);
     format!(
@@ -116,9 +116,9 @@ writing: never edit one.\n\n"
     )
 }
 
-/// The split of a request's `text` whose parts so far run to number `last`: the index's text and each new part's (its path,
-/// feature-relative, and its text); none where `text` stands within [`MD_BOUND`] or holds no `## ` section to move. Sections are
-/// packed in order, whole, each part within [`MD_BOUND`] with its opening line; one larger than that stands in a part alone.
+// The split of a request's `text` whose parts so far run to number `last`: the index's text and each new part's (its path,
+// feature-relative, and its text); none where `text` stands within [`MD_BOUND`] or holds no `## ` section to move. Sections are
+// packed in order, whole, each part within [`MD_BOUND`] with its opening line; one larger than that stands in a part alone.
 #[must_use]
 pub fn split(feature: &str, text: &str, last: usize) -> Option<(String, Vec<(String, String)>)> {
     if text.len() <= MD_BOUND {
@@ -174,11 +174,11 @@ pub fn split(feature: &str, text: &str, last: usize) -> Option<(String, Vec<(Str
     Some((index, parts))
 }
 
-/// Split feature directory `d`'s request ([`split`]) where it runs past [`MD_BOUND`], its new parts numbered after any an earlier
-/// split wrote: the parts written, feature-relative, none where it stands as it was.
-///
-/// # Errors
-/// A request that cannot be read, or a file that cannot be written.
+// Split feature directory `d`'s request ([`split`]) where it runs past [`MD_BOUND`], its new parts numbered after any an earlier
+// split wrote: the parts written, feature-relative, none where it stands as it was.
+//
+// # Errors
+// A request that cannot be read, or a file that cannot be written.
 pub fn write(d: &Path) -> Result<Vec<String>, String> {
     let at = d.join(REQUEST);
     let text = io(&at, std::fs::read_to_string(&at))?;

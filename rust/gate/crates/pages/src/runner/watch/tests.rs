@@ -1,6 +1,6 @@
-//! The transcript readings and the watch: a stall ended, a session whose agents returned ended sooner, a session still at work, or one
-//! whose transcript the Python's thread raised on, left alone - each path on counted checks, none on the host's timing (451 T47). The
-//! processes a watch ends are this test's own `sleep`s, found through a scratch `/proc` that names them.
+// The transcript readings and the watch: a stall ended, a session whose agents returned ended sooner, a session still at work, or one
+// whose transcript the Python's thread raised on, left alone - each path on counted checks, none on the host's timing (451 T47). The
+// processes a watch ends are this test's own `sleep`s, found through a scratch `/proc` that names them.
 
 use std::path::Path;
 use std::time::Duration;
@@ -91,7 +91,7 @@ fn the_returned_reports_and_the_transcripts_directory() {
     );
 }
 
-/// A `sleep` this test owns, named in `proc` as a `claude` process of session `sid`.
+// A `sleep` this test owns, named in `proc` as a `claude` process of session `sid`.
 fn claude_in(proc: &Path, sid: &str) -> std::process::Child {
     let child = std::process::Command::new("sleep")
         .arg("30")
@@ -130,8 +130,8 @@ fn quick(after: f64, returned: f64) -> Times {
     }
 }
 
-/// A wait that watches on for `checks` checks and then halts, counting each time it is asked - the watch's checks counted, never timed
-/// (451 T47: a path only a scheduler reached in time went unreached once in `make static`'s coverage, as T35's injected clock).
+// A wait that watches on for `checks` checks and then halts, counting each time it is asked - the watch's checks counted, never timed
+// (451 T47: a path only a scheduler reached in time went unreached once in `make static`'s coverage, as T35's injected clock).
 fn counted(checks: u32, asked: &mut u32) -> impl FnMut(Duration) -> bool + '_ {
     move |_| {
         *asked += 1;
@@ -139,9 +139,9 @@ fn counted(checks: u32, asked: &mut u32) -> impl FnMut(Duration) -> bool + '_ {
     }
 }
 
-/// Each path the watch takes, its checks counted on this thread: a stall ended, a session whose agents returned ended though its quiet
-/// is short of `after`, a session still at work or whose turn ended with nothing waiting watched on, and one whose transcript the
-/// Python's thread raised on left on the first check. The bounds are infinities, so no branch turns on how long the host took.
+// Each path the watch takes, its checks counted on this thread: a stall ended, a session whose agents returned ended though its quiet
+// is short of `after`, a session still at work or whose turn ended with nothing waiting watched on, and one whose transcript the
+// Python's thread raised on left on the first check. The bounds are infinities, so no branch turns on how long the host took.
 #[test]
 fn each_check_takes_its_path_however_slow_the_host() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-paths");
@@ -193,8 +193,8 @@ fn each_check_takes_its_path_however_slow_the_host() {
     assert!(!child.unwrap().wait().unwrap().success());
 }
 
-/// A started watch ends a stalled session on its own thread, and one stopped while its session works says it stalled nothing; each
-/// waits on an event (the process ended, the thread joined), never on a sleep.
+// A started watch ends a stalled session on its own thread, and one stopped while its session works says it stalled nothing; each
+// waits on an event (the process ended, the thread joined), never on a sleep.
 #[test]
 fn a_started_watch_ends_a_stall_and_stops_when_halted() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-stall");

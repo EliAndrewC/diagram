@@ -1,4 +1,4 @@
-//! `l7r-gate record uncited ...` (feature 449 T147): each subcommand's lines and refusals through [`cli_with`], on the tests' world.
+// `l7r-gate record uncited ...` (feature 449 T147): each subcommand's lines and refusals through [`cli_with`], on the tests' world.
 
 use l7r_gate_archive::testkit::Fake;
 use serde_json::json;

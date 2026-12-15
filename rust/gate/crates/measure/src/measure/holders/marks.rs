@@ -1,18 +1,18 @@
-//! THE HOLDS' START MARKS, JOINED (470 T75, the reader of 470 T49's `holds.jsonl`): `--slots <dir>` reads the slot directory's
-//! `holds.1.jsonl` and `holds.jsonl`, one line a slot taken (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`), and joins each mark
-//! in the window to the `Phase` line that closes it: the first of its `step` and `crates` (a tool build's `name`, a mark with none
-//! taking any) whose `t1` is at or after the mark's `t0`, its `clone` and `make` the mark's where both name one. WHY the loose
-//! `clone` and `make`: on 2026-12-02 (19:13Z to 23:06Z, 1,218 marks) a tool build's mark named the outer make (`builder-brief`,
-//! `guard-edit`) where its `Phase` line named none, and 10 of 274 tool builds stayed unclosed on the strict join; the loose one
-//! closes all but the still running.
-//!
-//! A mark no line closes is a holder KILLED, or one still running or stopped another way. It is read as killed - a span from its
-//! mark to the kill - where a sample at or past `KILL_GIB` falls in its REACH: the kill is that run of samples' last (memory falls
-//! after it), the reach the longest closed span of its step in the window (a killed holder ran no longer than its step's longest
-//! that ended; GUESS, a knob - a stopped holder's mark would otherwise take a burst hours later). Its kind is its step's, marked
-//! ` (killed)`, so the regression counts it in its group. Any other is OPEN and counted, no span: its end is unknown. A step no
-//! `Phase` line ever closes (none of `WORK`; `guard-cases` was one until 470 T78 gave `tests/hooks/guard-cases.sh` its line) is
-//! counted apart.
+// THE HOLDS' START MARKS, JOINED (470 T75, the reader of 470 T49's `holds.jsonl`): `--slots <dir>` reads the slot directory's
+// `holds.1.jsonl` and `holds.jsonl`, one line a slot taken (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`), and joins each mark
+// in the window to the `Phase` line that closes it: the first of its `step` and `crates` (a tool build's `name`, a mark with none
+// taking any) whose `t1` is at or after the mark's `t0`, its `clone` and `make` the mark's where both name one. WHY the loose
+// `clone` and `make`: on 2026-12-02 (19:13Z to 23:06Z, 1,218 marks) a tool build's mark named the outer make (`builder-brief`,
+// `guard-edit`) where its `Phase` line named none, and 10 of 274 tool builds stayed unclosed on the strict join; the loose one
+// closes all but the still running.
+//
+// A mark no line closes is a holder KILLED, or one still running or stopped another way. It is read as killed - a span from its
+// mark to the kill - where a sample at or past `KILL_GIB` falls in its REACH: the kill is that run of samples' last (memory falls
+// after it), the reach the longest closed span of its step in the window (a killed holder ran no longer than its step's longest
+// that ended; GUESS, a knob - a stopped holder's mark would otherwise take a burst hours later). Its kind is its step's, marked
+// ` (killed)`, so the regression counts it in its group. Any other is OPEN and counted, no span: its end is unknown. A step no
+// `Phase` line ever closes (none of `WORK`; `guard-cases` was one until 470 T78 gave `tests/hooks/guard-cases.sh` its line) is
+// counted apart.
 
 use std::collections::HashMap;
 
@@ -21,13 +21,13 @@ use serde_json::Value;
 
 use super::{kind, text, Row, Span, WORK};
 
-/// memguard's kill point on the sampler's `shared.used`, in GiB (about 9.3, 470 T40; `report.rs`'s last edge).
+// memguard's kill point on the sampler's `shared.used`, in GiB (about 9.3, 470 T40; `report.rs`'s last edge).
 const KILL_GIB: f64 = 9.3;
 
-/// A `Phase` line's closing: its `t1`, `clone` and `make`.
+// A `Phase` line's closing: its `t1`, `clone` and `make`.
 type Close = (f64, String, String);
 
-/// A mark's or a line's join key: its step and its crates, or its name where it has none.
+// A mark's or a line's join key: its step and its crates, or its name where it has none.
 fn key(r: &Value) -> (String, Vec<String>) {
     let crates: Vec<String> = r["crates"]
         .as_array()
@@ -46,13 +46,13 @@ fn key(r: &Value) -> (String, Vec<String>) {
     (text(r, "step").to_owned(), crates)
 }
 
-/// The marks' tally and the killed holders' spans.
+// The marks' tally and the killed holders' spans.
 pub(super) struct Joined {
     pub(super) spans: Vec<Span>,
     pub(super) line: String,
 }
 
-/// The marks in `(lo, hi)` joined to `logs`' `Phase` lines (every one, the window's or not), `spans` the window's closed spans.
+// The marks in `(lo, hi)` joined to `logs`' `Phase` lines (every one, the window's or not), `spans` the window's closed spans.
 pub(super) fn join(
     holds: &[String],
     logs: &[String],

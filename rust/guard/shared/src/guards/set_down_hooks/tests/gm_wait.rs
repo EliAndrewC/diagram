@@ -1,13 +1,13 @@
-//! THE GM'S QUESTIONS HOLD THE TASKS THEY NAME (449 T268), and an answered one holds nothing (477 T507); moved out of `tests.rs` past
-//! the file-scale bar.
+// THE GM'S QUESTIONS HOLD THE TASKS THEY NAME (449 T268), and an answered one holds nothing (477 T507); moved out of `tests.rs` past
+// the file-scale bar.
 
 use serde_json::json;
 
 use super::{said, world};
 
-/// 449 T268 (the session's note, 2026-11-22): A TASK THE GM IS ASKED ABOUT WAITS. An open question of the GM-review queue naming the task
-/// in its text holds it from being named next, until his answer moves the row on; a cut question, or one whose source alone names a
-/// task, holds nothing.
+// 449 T268 (the session's note, 2026-11-22): A TASK THE GM IS ASKED ABOUT WAITS. An open question of the GM-review queue naming the task
+// in its text holds it from being named next, until his answer moves the row on; a cut question, or one whose source alone names a
+// task, holds nothing.
 #[test]
 fn a_task_an_open_gm_question_names_is_never_the_next() {
     let (_dir, c, tr) = world("gm-wait", "no");

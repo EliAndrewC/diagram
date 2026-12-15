@@ -1,10 +1,10 @@
-//! Python's own reading of whitespace (feature 449 T87): `str.split`, `str.strip` and `re`'s `\s` take the separator characters (`\x1c`-`\x1f`) that Rust's `char::is_whitespace` and the regex crate's `\s` leave out.
+// Python's own reading of whitespace (feature 449 T87): `str.split`, `str.strip` and `re`'s `\s` take the separator characters (`\x1c`-`\x1f`) that Rust's `char::is_whitespace` and the regex crate's `\s` leave out.
 
-/// The characters of `str.isspace`, as the body of a regex character class.
+// The characters of `str.isspace`, as the body of a regex character class.
 pub const SPACE_CLASS: &str =
     r"\t-\r\x1c-\x1f \x85\xa0\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}";
 
-/// Whether `c` is whitespace to Python's `str`.
+// Whether `c` is whitespace to Python's `str`.
 #[must_use]
 pub fn is_space(c: char) -> bool {
     matches!(
@@ -24,19 +24,19 @@ pub fn is_space(c: char) -> bool {
     )
 }
 
-/// `text.strip()`.
+// `text.strip()`.
 #[must_use]
 pub fn strip(text: &str) -> &str {
     text.trim_matches(is_space)
 }
 
-/// `text.split()`.
+// `text.split()`.
 #[must_use]
 pub fn split(text: &str) -> Vec<&str> {
     text.split(is_space).filter(|p| !p.is_empty()).collect()
 }
 
-/// `" ".join(text.split())`.
+// `" ".join(text.split())`.
 #[must_use]
 pub fn collapse(text: &str) -> String {
     // GUARD_EDIT_OK: 462 T620 - the same words joined, found by a byte scan: a byte past `' '` and below 0x80 is never a space, so only
@@ -78,9 +78,9 @@ fn push_word(out: &mut String, word: &str) {
     out.push_str(word);
 }
 
-/// `float(text)`: Python's whitespace stripped, an underscore only between two digits, `inf` and `nan` read (moved here from the gate's
-/// `measure::events` and `trials::budget_change`, which each held a copy, by feature 449 T136 under `ask:449-phase3-remainder`: the review
-/// census reads its old rows' figures as `float()` read them, and the crates below `measure` could reach neither copy; one implementation, FR-003).
+// `float(text)`: Python's whitespace stripped, an underscore only between two digits, `inf` and `nan` read (moved here from the gate's
+// `measure::events` and `trials::budget_change`, which each held a copy, by feature 449 T136 under `ask:449-phase3-remainder`: the review
+// census reads its old rows' figures as `float()` read them, and the crates below `measure` could reach neither copy; one implementation, FR-003).
 #[must_use]
 pub fn py_float_text(text: &str) -> Option<f64> {
     let t = strip(text);
@@ -95,12 +95,12 @@ pub fn py_float_text(text: &str) -> Option<f64> {
     t.replace('_', "").parse().ok()
 }
 
-/// Python's `float()` of a value `json.loads` made: a number as it is, `True` one, a string as `float(str)` reads it (moved with
-/// `py_float_text`, feature 449 T136).
-///
-/// # Errors
-///
-/// `float()`'s `ValueError` or `TypeError`, as the traceback's last line names it.
+// Python's `float()` of a value `json.loads` made: a number as it is, `True` one, a string as `float(str)` reads it (moved with
+// `py_float_text`, feature 449 T136).
+//
+// # Errors
+//
+// `float()`'s `ValueError` or `TypeError`, as the traceback's last line names it.
 pub fn py_float_of(v: &serde_json::Value) -> Result<f64, String> {
     use serde_json::Value;
     match v {
@@ -116,8 +116,8 @@ pub fn py_float_of(v: &serde_json::Value) -> Result<f64, String> {
     }
 }
 
-/// A string as Python's `repr` prints it (moved from the gate's `record::bundle` by feature 449 T83: the review ledger's lint names a cell
-/// by its repr, and the gate's crates re-export this one).
+// A string as Python's `repr` prints it (moved from the gate's `record::bundle` by feature 449 T83: the review ledger's lint names a cell
+// by its repr, and the gate's crates re-export this one).
 #[must_use]
 pub fn repr(s: &str) -> String {
     use std::fmt::Write as _;
@@ -155,7 +155,7 @@ pub fn repr(s: &str) -> String {
     out
 }
 
-/// `str.isprintable` for one character: not a control, format, separator (but the space), surrogate or private-use one.
+// `str.isprintable` for one character: not a control, format, separator (but the space), surrogate or private-use one.
 fn printable(c: char) -> bool {
     !matches!(u32::from(c),
         0..=0x1f | 0x7f..=0xa0 | 0xad | 0x600..=0x605 | 0x61c | 0x6dd | 0x70f | 0x890..=0x891 | 0x8e2 | 0x1680 | 0x180e
@@ -164,8 +164,8 @@ fn printable(c: char) -> bool {
         | 0xe_0020..=0xe_007f | 0xf_0000..=0x0010_ffff)
 }
 
-/// `f"{v:g}"`: six significant digits, trailing zeros dropped, an exponent outside 1e-4..1e6 (moved from the gate's `claims::tunables` by
-/// feature 449 T135: `make set-down` and `make claim` write their figures by it too).
+// `f"{v:g}"`: six significant digits, trailing zeros dropped, an exponent outside 1e-4..1e6 (moved from the gate's `claims::tunables` by
+// feature 449 T135: `make set-down` and `make claim` write their figures by it too).
 #[must_use]
 pub fn fmt_g(v: f64) -> String {
     if v == 0.0 {

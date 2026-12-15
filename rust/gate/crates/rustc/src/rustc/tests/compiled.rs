@@ -1,6 +1,6 @@
-//! Whether a compile compiled (feature 451 T528): each `build`, `cover-build`, `lint` and `prewarm` line carries `compiled`, the
-//! crates cargo's JSON names built afresh, so `make task-time` tells a no-op check from real work by cargo's word and not by its span
-//! (`NOOP_BELOW_S`, 451 T522's GUESS knob). A cargo that names no artifact, or exits non-zero, leaves the field out.
+// Whether a compile compiled (feature 451 T528): each `build`, `cover-build`, `lint` and `prewarm` line carries `compiled`, the
+// crates cargo's JSON names built afresh, so `make task-time` tells a no-op check from real work by cargo's word and not by its span
+// (`NOOP_BELOW_S`, 451 T522's GUESS knob). A cargo that names no artifact, or exits non-zero, leaves the field out.
 
 use serde_json::Value;
 
@@ -9,8 +9,8 @@ use super::super::run::Ran;
 use super::phases::phases;
 use super::{answer, kept_crates, world_with, World};
 
-/// A fake cargo printing, on a call that asks for JSON, one artifact built afresh and one found fresh, each of another crate - and
-/// on a clippy call one more built afresh, so two passes sum to four.
+// A fake cargo printing, on a call that asks for JSON, one artifact built afresh and one found fresh, each of another crate - and
+// on a clippy call one more built afresh, so two passes sum to four.
 pub(super) const JSON_CARGO: &str = r#"case "$*" in
   *message-format=json*)
     echo '{"reason":"compiler-artifact","package_id":"dep 1.0","fresh":true}'
@@ -54,7 +54,7 @@ fn a_builds_json_says_how_many_crates_it_compiled_and_none_where_it_names_no_art
     assert_eq!(counted(ran(101)).1, None);
 }
 
-/// The `compiled` field of each new line of `step`.
+// The `compiled` field of each new line of `step`.
 fn counts(root: &std::path::Path, step: &str) -> Vec<Value> {
     phases(root)
         .into_iter()

@@ -1,7 +1,7 @@
-//! 470 T27: a task no queue line names is checked against EVERY held tree by the paths its box line names, and a READY entry
-//! against a held tree whose task no queue line names. On 2026-12-01/02 features 467 to 474 had no queues, so the overlap rule
-//! (T297) held nothing back: six 467 shell-walk tasks and T37/T38 edited `rust/guard/shared/src/tree*` in parallel, and 5 of the
-//! night's 8 regressions came from that crate (467 T40, T45, T50, T52, T53).
+// 470 T27: a task no queue line names is checked against EVERY held tree by the paths its box line names, and a READY entry
+// against a held tree whose task no queue line names. On 2026-12-01/02 features 467 to 474 had no queues, so the overlap rule
+// (T297) held nothing back: six 467 shell-walk tasks and T37/T38 edited `rust/guard/shared/src/tree*` in parallel, and 5 of the
+// night's 8 regressions came from that crate (467 T40, T45, T50, T52, T53).
 
 use super::*;
 use crate::builder_queue::policy::held::{named, named_in, Crates};
@@ -118,8 +118,8 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     assert!(named("- [ ] T5 shared::tree's walk, tree/quoted.rs").is_empty());
 }
 
-/// A clone whose `rust/` holds the shared crate, the task crate, a workspace, four crates each called `c`, a build's `target/`
-/// and a hidden directory.
+// A clone whose `rust/` holds the shared crate, the task crate, a workspace, four crates each called `c`, a build's `target/`
+// and a hidden directory.
 fn crates_world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("held-{tag}"));
     let clone = dir.join("c");
@@ -216,8 +216,8 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     assert!(all.contains(&"9101 T15".to_owned()), "{all:?}");
 }
 
-/// 470 T35 (tier review f137 on 470 T27): a held tree whose task lines name no path and no Rust name the crates resolve is read by
-/// the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
+// 470 T35 (tier review f137 on 470 T27): a held tree whose task lines name no path and no Rust name the crates resolve is read by
+// the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
 #[test]
 fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
     let (_dir, clone) = world("held-brief", "");

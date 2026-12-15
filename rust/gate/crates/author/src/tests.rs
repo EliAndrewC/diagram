@@ -1,4 +1,4 @@
-//! The crate's shared helpers.
+// The crate's shared helpers.
 
 use super::{raised, read_strict};
 

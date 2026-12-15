@@ -1,34 +1,34 @@
-//! `l7r-gate measure sampler report` (`make sampler-report`, feature 451 T274): the samples of a window as one table, a row for
-//! every count of pool trees held, so the builder count is read straight from it - anonymous memory median, 95th percentile and
-//! peak against `memory.max`, the samples over the margin, the memory and CPU stall, the load against the cores, the most
-//! `rustc` processes and the OOM kills.
-//!
-//! - THE SOURCE is the clone's samples (`mem-samples.1.jsonl` then `mem-samples.jsonl`), or each `--log <file>`: a file of the
-//!   sampler's JSON lines, or one of the hand loop's of 2026-11-26 (`<utc> anon=.. cur=.. mem_some_us=.. load=.. [peak=..]
-//!   [oom_kill=..] [rustc=..] [builders=..]`, `docs/records/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
-//! - THE WINDOW is `--since`/`--until`, ISO UTC, compared as text with each sample's `utc`.
-//! - THE FIGURES: the median is the middle sample (the mean of the middle two), the 95th percentile the nearest rank (the
-//!   sample at `ceil(0.95 n)`), which reproduce the figures recorded for the kept logs. A stall and the OOM kills are counters
-//!   since the cgroup began, so a row's are the sum of the rises between one sample and the next, booked to the later sample's
-//!   row; a pair more than [`GAP_S`] apart (the sampler was not running) or whose counter fell (the cgroup was made again) is
-//!   booked to no row and counted as a gap.
-//! - HELD IS NOT AT WORK: a row's count is the pool trees a task holds by the registry at the sample (`builders=` in a hand log,
-//!   `?` where the log has none); a held tree's builder may be reading or idle, so a row is "at most N builders at work". So the
-//!   same samples are rowed again by the trees AT WORK (471 T09): a pool tree with a build, test, lint or cover `Phase` span over
-//!   the sample ([`beside::WORK`]), a builder count certified from work done and not from holds; no such rows where the event logs
-//!   hold no work span (a hand loop's log).
-//! - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
-//!   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
-//!   window, which is what the samples can have missed between two of them.
-//! - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed, `docs/records/measurements/2026-11-28/
-//!   t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the code builders among them (`code`: a held tree whose
-//!   brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's tree compiles nothing of its own - and
-//!   beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row rests on (each counted pair's
-//!   seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no row), the hand-ins (the pool's `done` lines) a
-//!   clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and the largest process outside the builds
-//!   the samples name (`top`, `top_rss`, its pid `top_pid`: [`super::largest`]; the rust-analyzer went unseen for six hours on 2026-11-28). A hand-in
-//!   or a wait is booked, as a span's seconds are, to the row of the sample before it, where that span is counted: a hand-in's
-//!   `done` line is written the second before its tree's release, so booking it after would put most at a tree fewer.
+// `l7r-gate measure sampler report` (`make sampler-report`, feature 451 T274): the samples of a window as one table, a row for
+// every count of pool trees held, so the builder count is read straight from it - anonymous memory median, 95th percentile and
+// peak against `memory.max`, the samples over the margin, the memory and CPU stall, the load against the cores, the most
+// `rustc` processes and the OOM kills.
+//
+// - THE SOURCE is the clone's samples (`mem-samples.1.jsonl` then `mem-samples.jsonl`), or each `--log <file>`: a file of the
+//   sampler's JSON lines, or one of the hand loop's of 2026-11-26 (`<utc> anon=.. cur=.. mem_some_us=.. load=.. [peak=..]
+//   [oom_kill=..] [rustc=..] [builders=..]`, `docs/records/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
+// - THE WINDOW is `--since`/`--until`, ISO UTC, compared as text with each sample's `utc`.
+// - THE FIGURES: the median is the middle sample (the mean of the middle two), the 95th percentile the nearest rank (the
+//   sample at `ceil(0.95 n)`), which reproduce the figures recorded for the kept logs. A stall and the OOM kills are counters
+//   since the cgroup began, so a row's are the sum of the rises between one sample and the next, booked to the later sample's
+//   row; a pair more than [`GAP_S`] apart (the sampler was not running) or whose counter fell (the cgroup was made again) is
+//   booked to no row and counted as a gap.
+// - HELD IS NOT AT WORK: a row's count is the pool trees a task holds by the registry at the sample (`builders=` in a hand log,
+//   `?` where the log has none); a held tree's builder may be reading or idle, so a row is "at most N builders at work". So the
+//   same samples are rowed again by the trees AT WORK (471 T09): a pool tree with a build, test, lint or cover `Phase` span over
+//   the sample ([`beside::WORK`]), a builder count certified from work done and not from holds; no such rows where the event logs
+//   hold no work span (a hand loop's log).
+// - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
+//   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
+//   window, which is what the samples can have missed between two of them.
+// - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed, `docs/records/measurements/2026-11-28/
+//   t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the code builders among them (`code`: a held tree whose
+//   brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's tree compiles nothing of its own - and
+//   beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row rests on (each counted pair's
+//   seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no row), the hand-ins (the pool's `done` lines) a
+//   clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and the largest process outside the builds
+//   the samples name (`top`, `top_rss`, its pid `top_pid`: [`super::largest`]; the rust-analyzer went unseen for six hours on 2026-11-28). A hand-in
+//   or a wait is booked, as a span's seconds are, to the row of the sample before it, where that span is counted: a hand-in's
+//   `done` line is written the second before its tree's release, so booking it after would put most at a tree fewer.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -43,13 +43,13 @@ pub mod beside;
 pub mod contention;
 use beside::Beside;
 
-/// The seconds between two samples past which the pair is a gap. GUESS: twelve of the default interval, so a late sample under
-/// load is no gap and a stopped sampler is.
+// The seconds between two samples past which the pair is a gap. GUESS: twelve of the default interval, so a late sample under
+// load is no gap and a stopped sampler is.
 pub const GAP_S: f64 = 120.0;
 
 pub(super) const GIB: f64 = 1_073_741_824.0;
 
-/// One line of either form as the sampler's fields: the hand loop's `load` is `load1` and its `builders` the count held.
+// One line of either form as the sampler's fields: the hand loop's `load` is `load1` and its `builders` the count held.
 fn fields(line: &str) -> Option<Map<String, Value>> {
     if line.starts_with('{') {
         let mut row = serde_json::from_str::<Value>(line)
@@ -82,7 +82,7 @@ fn fields(line: &str) -> Option<Map<String, Value>> {
     Some(row)
 }
 
-/// A sample as the report reads it: its time, its bucket and its numbers.
+// A sample as the report reads it: its time, its bucket and its numbers.
 pub(super) struct Sample {
     utc: String,
     at: f64,
@@ -90,7 +90,7 @@ pub(super) struct Sample {
     row: Map<String, Value>,
 }
 
-/// A row's key: the trees held, and the code builders among them (none where the sample names no holders).
+// A row's key: the trees held, and the code builders among them (none where the sample names no holders).
 type Key = (Option<u64>, Option<u64>);
 
 impl Sample {
@@ -99,7 +99,7 @@ impl Sample {
     }
 }
 
-/// The samples of `text` inside the window, and the lines that are none (no time, or no `anon`).
+// The samples of `text` inside the window, and the lines that are none (no time, or no `anon`).
 fn samples(text: &str, since: &str, until: &str) -> (Vec<Sample>, usize) {
     let mut skipped = 0;
     let mut out = Vec::new();
@@ -127,7 +127,7 @@ fn samples(text: &str, since: &str, until: &str) -> (Vec<Sample>, usize) {
     (out, skipped)
 }
 
-/// One row of the table: the samples of one count of held trees.
+// One row of the table: the samples of one count of held trees.
 #[derive(Default)]
 struct Bucket {
     anon: Vec<f64>,
@@ -179,12 +179,12 @@ pub(super) fn median(sorted: &[f64]) -> f64 {
     }
 }
 
-/// The nearest-rank percentile `p`: the sample at `ceil(p n / 100)`.
+// The nearest-rank percentile `p`: the sample at `ceil(p n / 100)`.
 fn rank(sorted: &[f64], p: usize) -> f64 {
     sorted[(sorted.len() * p).div_ceil(100) - 1]
 }
 
-/// `median / <each rank> / max` of `values` over `unit`, `-` for none.
+// `median / <each rank> / max` of `values` over `unit`, `-` for none.
 fn spread(values: &[f64], ranks: &[usize], unit: f64, places: usize) -> String {
     let mut sorted = values.to_vec();
     sorted.sort_by(f64::total_cmp);
@@ -198,7 +198,7 @@ fn spread(values: &[f64], ranks: &[usize], unit: f64, places: usize) -> String {
     parts.join(" / ")
 }
 
-/// The code builders among a sample's holders: those whose brief's kind is not `measurement`; none where it names no holders.
+// The code builders among a sample's holders: those whose brief's kind is not `measurement`; none where it names no holders.
 fn code(s: &Sample, beside: &Beside) -> Option<u64> {
     let held = s.row.get("held")?.as_array()?;
     let n = held
@@ -213,8 +213,8 @@ fn opt(value: Option<f64>, unit: f64, places: usize) -> String {
     value.map_or_else(|| "-".to_owned(), |v| format!("{:.places$}", v / unit))
 }
 
-/// Each hand-in and slot wait of `beside` booked by `booked` (each sample's counted span's row) into `all` and `rows`; the
-/// tree-hours of the rows.
+// Each hand-in and slot wait of `beside` booked by `booked` (each sample's counted span's row) into `all` and `rows`; the
+// tree-hours of the rows.
 fn book(
     window: &[Sample],
     booked: &[Option<Key>],
@@ -249,7 +249,7 @@ fn book(
     tree_hours
 }
 
-/// One row of the table into `out`: `tree_h` the tree-hours its slot waits are read over, `limits` memory.max and the cores.
+// One row of the table into `out`: `tree_h` the tree-hours its slot waits are read over, `limits` memory.max and the cores.
 fn row_line(
     out: &mut String,
     label: &str,
@@ -292,7 +292,7 @@ fn row_line(
     );
 }
 
-/// THE TABLE over `list`, named `source`: the head line, a row for all and for each count held, then the lines beneath.
+// THE TABLE over `list`, named `source`: the head line, a row for all and for each count held, then the lines beneath.
 fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     let mut out = String::new();
     let (Some(first), Some(last)) = (window.first(), window.last()) else {
@@ -361,12 +361,12 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     out + &contention::lines(window, &env.common)
 }
 
-/// The columns after a row's key.
+// The columns after a row's key.
 const COLUMNS: &str = "samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds";
 
-/// THE ROWS BY TREES AT WORK (471 T09): the same samples keyed by the pool trees with a build, test, lint or cover span over each
-/// ([`Beside::at_work`]), so a builder count is certified from work done and not from holds - on 2026-11-26, 65 samples at 4 held
-/// showed `rustc` max 4 and an anonymous peak of 2.13 GiB, a batch mostly reading. None where no work span was read.
+// THE ROWS BY TREES AT WORK (471 T09): the same samples keyed by the pool trees with a build, test, lint or cover span over each
+// ([`Beside::at_work`]), so a builder count is certified from work done and not from holds - on 2026-11-26, 65 samples at 4 held
+// showed `rustc` max 4 and an anonymous peak of 2.13 GiB, a batch mostly reading. None where no work span was read.
 fn at_work(
     out: &mut String,
     window: &[Sample],
@@ -390,8 +390,8 @@ fn at_work(
     }
 }
 
-/// The samples of `window` booked by `key`: the all row, a row a key, the gaps, and the rows' tree-hours (the key's first count
-/// the trees).
+// The samples of `window` booked by `key`: the all row, a row a key, the gaps, and the rows' tree-hours (the key's first count
+// the trees).
 fn bucketed(
     window: &[Sample],
     beside: &Beside,
@@ -442,7 +442,7 @@ fn bucketed(
     (all, rows, gaps, tree_hours)
 }
 
-/// `report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...`: the clone's samples, or each log, as its table.
+// `report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...`: the clone's samples, or each log, as its table.
 pub(super) fn cli(args: &[String], env: &Env) -> Reply {
     let flag = |name: &str| {
         args.iter()

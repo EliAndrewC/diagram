@@ -1,11 +1,11 @@
-//! The process slots step the builder count down (463 T108): past `l7r_shared::pids::DOWN_FRAC` of `pids.max` at once, and an up
-//! held until they have stayed under it for `PIDS_UP_S`.
+// The process slots step the builder count down (463 T108): past `l7r_shared::pids::DOWN_FRAC` of `pids.max` at once, and an up
+// held until they have stayed under it for `PIDS_UP_S`.
 
 use serde_json::{json, Value};
 
 use super::super::{decide, seen, Seen};
 
-/// A calm row with the process slots at `current` of 2048.
+// A calm row with the process slots at `current` of 2048.
 fn row(current: u64) -> Value {
     json!({"host": {"io_full": [0.0, 0.0, 1.0]}, "others": [], "held": ["a", "b"],
         "slot_wait": {"per_tree_hour": 0.5}, "shared": {"used": 2_000_000_000_u64, "max": 10_737_418_240_u64},

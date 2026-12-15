@@ -1,39 +1,39 @@
-//! THE RUN RECORDS' STORE (feature 462 T595; the GM 2026-11-29: "changing the paths in the code without symlinks is probably
-//! actually best ... we can use the existing diagram tooling state repo"). The four append-only record logs - the bypasses, the gate
-//! runs, the performance records and the cohort records - were tracked directories under `dev/` (about 10,000 of the repository's
-//! 31,652 files); they live in `<git common dir>/l7r-records/<log>/<YYYY-MM>/`, one file a record, the month folders kept as the
-//! GM's ruling of 2026-08-24 keeps them. The common directory is the clone's for a pool worktree too, so every tree of a clone and
-//! the lane's tree write ONE store and nothing is merged at a landing; `scripts/state-sync.sh` carries it to the private
-//! tooling-state repository beside `l7r-events` and `record-checks`. Every reader and writer of the four logs asks this module for
-//! the path - never `dev/<log>` - and nothing commits a record any more. The store's documentation is `docs/records/`. Feature 484
-//! T12 moved two more logs in the same way: the Rust stage gate's records and the idle runs' verdicts.
+// THE RUN RECORDS' STORE (feature 462 T595; the GM 2026-11-29: "changing the paths in the code without symlinks is probably
+// actually best ... we can use the existing diagram tooling state repo"). The four append-only record logs - the bypasses, the gate
+// runs, the performance records and the cohort records - were tracked directories under `dev/` (about 10,000 of the repository's
+// 31,652 files); they live in `<git common dir>/l7r-records/<log>/<YYYY-MM>/`, one file a record, the month folders kept as the
+// GM's ruling of 2026-08-24 keeps them. The common directory is the clone's for a pool worktree too, so every tree of a clone and
+// the lane's tree write ONE store and nothing is merged at a landing; `scripts/state-sync.sh` carries it to the private
+// tooling-state repository beside `l7r-events` and `record-checks`. Every reader and writer of the four logs asks this module for
+// the path - never `dev/<log>` - and nothing commits a record any more. The store's documentation is `docs/records/`. Feature 484
+// T12 moved two more logs in the same way: the Rust stage gate's records and the idle runs' verdicts.
 
 use std::path::{Path, PathBuf};
 
-/// The store's directory under the clone's git common directory.
+// The store's directory under the clone's git common directory.
 pub const STORE: &str = "l7r-records";
 
-/// The bypass records: every escape a gate or a `make` recipe honored, refused or saw cancelled (`make audit` lists them).
+// The bypass records: every escape a gate or a `make` recipe honored, refused or saw cancelled (`make audit` lists them).
 pub const BYPASS: &str = "bypass-log";
-/// The gate runs' records (`make done`, `make quick`, the Rust gate's run-log entries).
+// The gate runs' records (`make done`, `make quick`, the Rust gate's run-log entries).
 pub const RUN: &str = "run-log";
-/// The performance records (the call-chain reports a work-budget bundle reads).
+// The performance records (the call-chain reports a work-budget bundle reads).
 pub const PERF: &str = "perf-log";
-/// The cohort records `l7r-gate cohort check` reads.
+// The cohort records `l7r-gate cohort check` reads.
 pub const COHORT: &str = "cohort-log";
-/// The Rust stage gate's records (2026-10-31 to 11-06; nothing writes one since 444 T39), read by the cohort's `rust_refusal`; moved
-/// out of the tree's `dev/` by 484 T12.
+// The Rust stage gate's records (2026-10-31 to 11-06; nothing writes one since 444 T39), read by the cohort's `rust_refusal`; moved
+// out of the tree's `dev/` by 484 T12.
 pub const RUST_GATE: &str = "rust-gate";
-/// The idle runs' verdicts (`idle_tests_hooks.rs`), moved out of the tree's `dev/` by 484 T12.
+// The idle runs' verdicts (`idle_tests_hooks.rs`), moved out of the tree's `dev/` by 484 T12.
 pub const IDLE: &str = "idle-log";
 
-/// The logs the store holds, in the order the move and the documentation name them.
+// The logs the store holds, in the order the move and the documentation name them.
 pub const LOGS: [&str; 6] = [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE];
 
-/// The store of the tree at `root`: `<its git common dir>/l7r-records` (a pool worktree's common dir is its clone's today, the main
-/// checkout's in the develop branch layout). A `.git` file is read by the layout resolver ([`common_dir`](crate::layout::common_dir),
-/// 463 T008); a `.git` directory, or none, is `root/.git` as written - a root with no `.git` of its own is never resolved upward, so
-/// a scratch world inside a checkout never writes that checkout's store.
+// The store of the tree at `root`: `<its git common dir>/l7r-records` (a pool worktree's common dir is its clone's today, the main
+// checkout's in the develop branch layout). A `.git` file is read by the layout resolver ([`common_dir`](crate::layout::common_dir),
+// 463 T008); a `.git` directory, or none, is `root/.git` as written - a root with no `.git` of its own is never resolved upward, so
+// a scratch world inside a checkout never writes that checkout's store.
 #[must_use]
 pub fn store(root: &Path) -> PathBuf {
     let own = root.join(".git");
@@ -45,7 +45,7 @@ pub fn store(root: &Path) -> PathBuf {
     common.join(STORE)
 }
 
-/// One log's directory in the store of the tree at `root` (`log` is one of [`LOGS`]).
+// One log's directory in the store of the tree at `root` (`log` is one of [`LOGS`]).
 #[must_use]
 pub fn log_dir(root: &Path, log: &str) -> PathBuf {
     store(root).join(log)
@@ -56,7 +56,7 @@ mod tests {
     use super::{log_dir, store, BYPASS, COHORT, IDLE, LOGS, PERF, RUN, RUST_GATE, STORE};
 
     // GUARD_EDIT_OK: feature 476 T08 - step 11 unit R-G6: the beside-the-clone worktree case removed, the checkout's case named so
-    /// The checkout, its `.git` a directory, keeps the store there (the develop branch layout's `/diagram`).
+    // The checkout, its `.git` a directory, keeps the store there (the develop branch layout's `/diagram`).
     #[test]
     fn the_checkout_keeps_its_store_in_its_git_directory() {
         let d = crate::tempdir::TempDir::new("records-checkout");
@@ -69,9 +69,9 @@ mod tests {
         assert_eq!(LOGS, [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE]);
     }
 
-    /// 463 T008: in the develop branch layout every tree - the coordinator's, the lane's, a builder's, each
-    /// `<checkout>/.worktrees/<role>` with a `.git` file - writes the main checkout's one store; a directory with no `.git` of its
-    /// own is never resolved upward.
+    // 463 T008: in the develop branch layout every tree - the coordinator's, the lane's, a builder's, each
+    // `<checkout>/.worktrees/<role>` with a `.git` file - writes the main checkout's one store; a directory with no `.git` of its
+    // own is never resolved upward.
     #[test]
     fn every_tree_of_the_new_layout_writes_the_checkout_s_store() {
         let d = crate::tempdir::TempDir::new("records-layout");

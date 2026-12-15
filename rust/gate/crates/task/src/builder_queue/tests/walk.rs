@@ -1,7 +1,7 @@
-//! RED FIRST (470 T164): `make builder-next` named the ranking's first pick without asking the handout's refusal, so where `make
-//! builder-tree` refused it - here the refused base at `develop`'s start - a lower pick it would serve, one starting at `staging`'s
-//! tip (`staging_start`, 468 T49), went unnamed. It now walks the ranking as the pool-idle Stop does (470 T160) and names the first
-//! pick the handout serves, briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
+// RED FIRST (470 T164): `make builder-next` named the ranking's first pick without asking the handout's refusal, so where `make
+// builder-tree` refused it - here the refused base at `develop`'s start - a lower pick it would serve, one starting at `staging`'s
+// tip (`staging_start`, 468 T49), went unnamed. It now walks the ranking as the pool-idle Stop does (470 T160) and names the first
+// pick the handout serves, briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::base_refused::{record, DEVELOP, MAIN};
@@ -79,10 +79,10 @@ fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_belo
     assert!(!said.contains("SCHED_OK"), "{said}");
 }
 
-/// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
-/// T133) every take is refused, a repair's too, until `staging` or `origin/main` moves; `make builder-next` and `make
-/// builder-done`'s next dispatch still named the ranking's first as the pick. They now name no pick and say the refusal and its
-/// route in its place; once `staging` moves the pick is named again.
+// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
+// T133) every take is refused, a repair's too, until `staging` or `origin/main` moves; `make builder-next` and `make
+// builder-done`'s next dispatch still named the ranking's first as the pick. They now name no pick and say the refusal and its
+// route in its place; once `staging` moves the pick is named again.
 #[test]
 fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     let (_dir, root) = layout_world("queue-clone-refused");

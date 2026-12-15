@@ -1,5 +1,5 @@
-//! The plan round count (`review-round-hooks`' tripwire, CLAUDE.md's "a check's third round on one subject"): how many MODE 4 rounds a
-//! task's plan blocks have had, read from `plan-review.json`'s block reviews; split from `review_round_hooks.rs` for file scale (467 T15).
+// The plan round count (`review-round-hooks`' tripwire, CLAUDE.md's "a check's third round on one subject"): how many MODE 4 rounds a
+// task's plan blocks have had, read from `plan-review.json`'s block reviews; split from `review_round_hooks.rs` for file scale (467 T15).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -10,16 +10,16 @@ use serde_json::{json, Value};
 use super::{hit, re};
 use crate::shared::state::field;
 
-/// A block key's task list: a heading's (`### T05, T06 Approach`), or a removed block's under its marker (`(removed) ### T24 (...)`).
+// A block key's task list: a heading's (`### T05, T06 Approach`), or a removed block's under its marker (`(removed) ### T24 (...)`).
 static LISTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:T\d+[a-z]?,\s*)*T\d+[a-z]?)\b"));
-/// The arbiter's accept (`plan::record::arbiter_accept`), the row it writes declared so.
+// The arbiter's accept (`plan::record::arbiter_accept`), the row it writes declared so.
 const ARBITER: &str = "round-arbiter";
 
-/// `plan-review.json` as the round count reads it, `{"block_reviews": [{blocks, verdict}, ...]}`: every other key and field skipped, never
-/// made a value (451 T493: the 4.7 MB file parsed whole was 40 ms of a plan review's dispatch, `block_reviews`' decisions and `tasks` most
-/// of it). The whole file is still read and checked as JSON; a file of another shape than the writer's is parsed whole, so every count
-/// stays the whole parse's.
+// `plan-review.json` as the round count reads it, `{"block_reviews": [{blocks, verdict}, ...]}`: every other key and field skipped, never
+// made a value (451 T493: the 4.7 MB file parsed whole was 40 ms of a plan review's dispatch, `block_reviews`' decisions and `tasks` most
+// of it). The whole file is still read and checked as JSON; a file of another shape than the writer's is parsed whole, so every count
+// stays the whole parse's.
 pub(super) fn block_reviews(path: &Path) -> Option<Value> {
     #[cfg(test)]
     READS.with(|n| n.set(n.get() + 1));
@@ -32,17 +32,17 @@ pub(super) fn block_reviews(path: &Path) -> Option<Value> {
 
 #[cfg(test)]
 thread_local! {
-    /// The reads of `plan-review.json` on this thread, which a test counts (451 T497).
+    // The reads of `plan-review.json` on this thread, which a test counts (451 T497).
     pub(crate) static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// The block reviews of [`block_reviews`], each `{blocks, verdict, declared}` as the file has them.
+// The block reviews of [`block_reviews`], each `{blocks, verdict, declared}` as the file has them.
 struct SlimDoc(Vec<Value>);
 
-/// One block review's `blocks`, `verdict` and `declared`, its other fields skipped.
+// One block review's `blocks`, `verdict` and `declared`, its other fields skipped.
 struct SlimReview(Value);
 
-/// Which of the two a map is read as.
+// Which of the two a map is read as.
 struct Slim<T>(std::marker::PhantomData<T>);
 
 impl<'de> serde::de::Visitor<'de> for Slim<SlimDoc> {
@@ -93,7 +93,7 @@ impl<'de> serde::Deserialize<'de> for SlimReview {
         d.deserialize_map(Slim::<Self>(std::marker::PhantomData))
     }
 }
-/// The rounds `task`'s plan blocks have had: see [`rounds_in`].
+// The rounds `task`'s plan blocks have had: see [`rounds_in`].
 #[cfg(test)]
 pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
     rounds_in(
@@ -103,9 +103,9 @@ pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
     )
 }
 
-/// The heading of `task`'s newest repair section in feature directory `d`'s open plan, its parts read too - `T295 repair r437`, the
-/// highest repair id under that task - or none (477 T342). A repair of a ticked task writes its own section there, headed
-/// `### T<n> repair r<m> (<why>)` (`scripts/container/builder/fix.md`), and is reviewed as its own subject.
+// The heading of `task`'s newest repair section in feature directory `d`'s open plan, its parts read too - `T295 repair r437`, the
+// highest repair id under that task - or none (477 T342). A repair of a ticked task writes its own section there, headed
+// `### T<n> repair r<m> (<why>)` (`scripts/container/builder/fix.md`), and is reviewed as its own subject.
 pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
     let heads = re(&format!(
         r"(?m)^#{{2,4}}\s+{} repair r(\d+)\b",
@@ -120,7 +120,7 @@ pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
         .map(|n| format!("{task} repair r{n}"))
 }
 
-/// A block review's block keys (its `blocks`' strings).
+// A block review's block keys (its `blocks`' strings).
 fn keys(r: &Value) -> Vec<&str> {
     r.get("blocks")
         .and_then(Value::as_array)
@@ -128,20 +128,20 @@ fn keys(r: &Value) -> Vec<&str> {
         .unwrap_or_default()
 }
 
-/// The rounds of `task`'s plan blocks in `doc`, the file [`block_reviews`] read (once a dispatch naming several tasks, 451 T497): the
-/// larger of two counts, newest first, each stopping at a round of the task's unfilled stub.
-///
-/// - Every review naming one of its blocks, back to their last CLEAR: a block review naming several tasks' sections (a `make
-///   plan-delta` round, a plan-wide review) is a round of each, and its CLEAR ends the count of each.
-/// - Its own section's reviews - every task-named block in them is the task's (or its bundle's) - back to the round arbiter's
-///   accept, THROUGH a CLEAR (467 T15): T87's section went five rounds on 2026-11-21, CLEAR, BLOCKED, CLEAR, CLEAR, CLEAR, rewritten
-///   between them, and none was held because each CLEAR restarted the count; 25 of 451's 509 task sections went a third such round
-///   unflagged (its plan-review.json before 462 took its open tasks, replayed row by row). A CLEAR is a round like any other: the
-///   tripwire is the third round on one subject, whatever its blocks' digests.
-///
-/// A REPAIR (477 T342; `repair` its heading, [`repair_of`]) counts from its own start: only the reviews from the first naming its
-/// heading, none before that. WHY: repair r437's first round of `### T295 repair r437` was held as round 3 for T295's two settled
-/// rounds of its archived section (2026-12-10), and the round arbiter's accept stood in for a review no reviewer gave.
+// The rounds of `task`'s plan blocks in `doc`, the file [`block_reviews`] read (once a dispatch naming several tasks, 451 T497): the
+// larger of two counts, newest first, each stopping at a round of the task's unfilled stub.
+//
+// - Every review naming one of its blocks, back to their last CLEAR: a block review naming several tasks' sections (a `make
+//   plan-delta` round, a plan-wide review) is a round of each, and its CLEAR ends the count of each.
+// - Its own section's reviews - every task-named block in them is the task's (or its bundle's) - back to the round arbiter's
+//   accept, THROUGH a CLEAR (467 T15): T87's section went five rounds on 2026-11-21, CLEAR, BLOCKED, CLEAR, CLEAR, CLEAR, rewritten
+//   between them, and none was held because each CLEAR restarted the count; 25 of 451's 509 task sections went a third such round
+//   unflagged (its plan-review.json before 462 took its open tasks, replayed row by row). A CLEAR is a round like any other: the
+//   tripwire is the third round on one subject, whatever its blocks' digests.
+//
+// A REPAIR (477 T342; `repair` its heading, [`repair_of`]) counts from its own start: only the reviews from the first naming its
+// heading, none before that. WHY: repair r437's first round of `### T295 repair r437` was held as round 3 for T295's two settled
+// rounds of its archived section (2026-12-10), and the round arbiter's accept stood in for a review no reviewer gave.
 pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -> u64 {
     let Some(doc) = doc else {
         return 0;

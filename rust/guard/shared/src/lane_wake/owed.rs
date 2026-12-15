@@ -1,17 +1,17 @@
-//! THE DISPATCH THE LANE OWES ITS COORDINATOR (feature 464 T66; FR-012 as amended 2026-11-29, "A review or fix-up check owed
-//! reaches the session at once"): the lane's last open batch awaiting its tier review or its fix-up's check - its last `owed` line
-//! carrying the review's bundle (`lane_log::REVIEW_FIELD`) - whose reply is not yet recorded in the findings log. Read by
-//! `pool-idle-hooks`' lane rule, which holds the coordinator's Stop until the session has dispatched it. WHY: the batch's gate now
-//! runs beside the review (the lane crate's `runner::run::snapshot::review`), so the review is the batch's critical path - 5 to 18
-//! minutes a batch on lane-17 to lane-24 (observed 2026-11-29, T66) - and a turn that ends over it without the dispatch holds main.
-//!
-//! The reply is read the easier way (labeled): a `reviewed` line of the batch answers the review, a `fixed` or `voided` line under
-//! the fix-up's commit its check - the lane crate's `tier_review::state` and `checked` as far as "is a reply recorded" goes, the
-//! guard reaching no gate crate. The dispatch is read from the session's transcript - an `Agent` (or `Task`) call whose prompt names
-//! the bundle's path, as the `owed` line's dispatch says it - or from the clone's event logs ([`logged`], 464 T85): an Agent call's
-//! launch line whose `bundle` names it, at or after the `owed` line. WHY the second: a transcript holds only its own session's calls,
-//! so a review dispatched before a resume, by another session, or by an agent the session dispatched (464 T84's tier-cycle agent)
-//! read as not made and held the Stop until the reply was recorded; every session's and every agent's Agent call writes its line.
+// THE DISPATCH THE LANE OWES ITS COORDINATOR (feature 464 T66; FR-012 as amended 2026-11-29, "A review or fix-up check owed
+// reaches the session at once"): the lane's last open batch awaiting its tier review or its fix-up's check - its last `owed` line
+// carrying the review's bundle (`lane_log::REVIEW_FIELD`) - whose reply is not yet recorded in the findings log. Read by
+// `pool-idle-hooks`' lane rule, which holds the coordinator's Stop until the session has dispatched it. WHY: the batch's gate now
+// runs beside the review (the lane crate's `runner::run::snapshot::review`), so the review is the batch's critical path - 5 to 18
+// minutes a batch on lane-17 to lane-24 (observed 2026-11-29, T66) - and a turn that ends over it without the dispatch holds main.
+//
+// The reply is read the easier way (labeled): a `reviewed` line of the batch answers the review, a `fixed` or `voided` line under
+// the fix-up's commit its check - the lane crate's `tier_review::state` and `checked` as far as "is a reply recorded" goes, the
+// guard reaching no gate crate. The dispatch is read from the session's transcript - an `Agent` (or `Task`) call whose prompt names
+// the bundle's path, as the `owed` line's dispatch says it - or from the clone's event logs ([`logged`], 464 T85): an Agent call's
+// launch line whose `bundle` names it, at or after the `owed` line. WHY the second: a transcript holds only its own session's calls,
+// so a review dispatched before a resume, by another session, or by an agent the session dispatched (464 T84's tier-cycle agent)
+// read as not made and held the Stop until the reply was recorded; every session's and every agent's Agent call writes its line.
 
 use std::fs::File;
 use std::io::{Read as _, Seek as _, SeekFrom};
@@ -23,30 +23,30 @@ use serde_json::Value;
 use super::dir;
 use crate::lane_log::{lines_of, BatchState, REVIEW_FIELD}; // GUARD_EDIT_OK: feature 477 T257 - batches formed by the Stop's reading
 
-/// The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
+// The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
 pub const FINDINGS: &str = "findings.jsonl";
 
-/// A dispatch owed: its batch, the bundle its prompt reads, and the lane's `owed` line that names it.
+// A dispatch owed: its batch, the bundle its prompt reads, and the lane's `owed` line that names it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owed {
     pub batch: String,
     pub bundle: String,
     pub line: String,
-    /// The `owed` line's `utc` ("" where it has none): a dispatch before it is an earlier ask's (a second fix-up's bundle repeats).
+    // The `owed` line's `utc` ("" where it has none): a dispatch before it is an earlier ask's (a second fix-up's bundle repeats).
     pub since: String,
 }
 
-/// The dispatch the lane under the git common directory `common` owes (the module's doc); none where its last open batch awaits no
-/// review or check, or the reply is recorded.
+// The dispatch the lane under the git common directory `common` owes (the module's doc); none where its last open batch awaits no
+// review or check, or the reply is recorded.
 #[must_use]
 pub fn dispatch_owed(common: &Path) -> Option<Owed> {
     dispatch_owed_in(&super::Reading::new(common.to_path_buf()))
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the owed dispatch asked of the Stop's one reading of the lane
-/// [`dispatch_owed`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
+// [`dispatch_owed`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
     let common = r.common();
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
@@ -72,8 +72,8 @@ pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
     })
 }
 
-/// Whether batch `batch`'s reply is recorded in the findings log of the lane under `common`: a `reviewed` line answers its review
-/// (`fixup` none), a `fixed` or `voided` line under the fix-up's commit `fixup` its check (the module's doc: the easier reading).
+// Whether batch `batch`'s reply is recorded in the findings log of the lane under `common`: a `reviewed` line answers its review
+// (`fixup` none), a `fixed` or `voided` line under the fix-up's commit `fixup` its check (the module's doc: the easier reading).
 #[must_use]
 pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
     let findings = lines_of(&dir(common).join(FINDINGS));
@@ -86,19 +86,19 @@ pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
     }
 }
 
-/// Whether the transcript at `transcript` holds an `Agent` or `Task` call whose prompt names `bundle`, said at or after the owed
-/// line's `since` (any time where it is ""); false where it cannot be read.
+// Whether the transcript at `transcript` holds an `Agent` or `Task` call whose prompt names `bundle`, said at or after the owed
+// line's `since` (any time where it is ""); false where it cannot be read.
 // GUARD_EDIT_OK: 477 T323 - fixing a slow guard read: the transcript read from its end to the owed line's time
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 pub fn dispatched(transcript: &Path, bundle: &str, since: &str) -> bool {
     dispatched_read(transcript, bundle, since).0
 }
 
-/// [`dispatched`] and the bytes of the transcript read for it (477 T323): read from its END
-/// (`transcript::backward::lines`), only a line naming `bundle` parsed, and stopped at the first assistant record said before
-/// `since` - a dispatch before the owed line is an earlier ask's, as [`logged`] reads the event logs. WHY: the coordinator's 770 MB
-/// transcript was read into memory whole at every Stop an owed line stood (`read_to_string`, 477 T300's probe, 2026-12-09).
+// [`dispatched`] and the bytes of the transcript read for it (477 T323): read from its END
+// (`transcript::backward::lines`), only a line naming `bundle` parsed, and stopped at the first assistant record said before
+// `since` - a dispatch before the owed line is an earlier ask's, as [`logged`] reads the event logs. WHY: the coordinator's 770 MB
+// transcript was read into memory whole at every Stop an owed line stood (`read_to_string`, 477 T300's probe, 2026-12-09).
 pub(crate) fn dispatched_read(transcript: &Path, bundle: &str, since: &str) -> (bool, u64) {
     let mut found = false;
     let read = crate::transcript::backward::lines(transcript, &mut |raw| {
@@ -113,7 +113,7 @@ pub(crate) fn dispatched_read(transcript: &Path, bundle: &str, since: &str) -> (
     (found, read.unwrap_or(0))
 }
 
-/// Whether the record `r` is an assistant's with an `Agent` or `Task` call whose prompt names `bundle`.
+// Whether the record `r` is an assistant's with an `Agent` or `Task` call whose prompt names `bundle`.
 fn calls(r: &Value, bundle: &str) -> bool {
     r["type"] == "assistant"
         && r.pointer("/message/content")
@@ -129,17 +129,17 @@ fn calls(r: &Value, bundle: &str) -> bool {
             })
 }
 
-/// How much of an event log is read at a time, from its end back: 256 KiB, an hour or more of the busiest log's lines (461's, 17 MB
-/// over some four days, measured 2026-11-29 by its size and first and last stamps); a CONVENTION, the read stopping at the first
-/// chunk older than the owed line.
+// How much of an event log is read at a time, from its end back: 256 KiB, an hour or more of the busiest log's lines (461's, 17 MB
+// over some four days, measured 2026-11-29 by its size and first and last stamps); a CONVENTION, the read stopping at the first
+// chunk older than the owed line.
 pub(crate) const CHUNK: u64 = 256 * 1024;
 
-/// Whether any event log (`*.jsonl`) in `events` holds an Agent call's launch line (`PostToolUse`: a call refused before launch
-/// writes its `PreToolUse` alone) whose `bundle` names `bundle` - equal to it, or the end of its path - stamped at or after `since`
-/// (any time where `since` is ""). A log last written before `since` is not opened; each other is read from its end back, a chunk at
-/// a time, until its lines are older than `since`. False where nothing can be read.
+// Whether any event log (`*.jsonl`) in `events` holds an Agent call's launch line (`PostToolUse`: a call refused before launch
+// writes its `PreToolUse` alone) whose `bundle` names `bundle` - equal to it, or the end of its path - stamped at or after `since`
+// (any time where `since` is ""). A log last written before `since` is not opened; each other is read from its end back, a chunk at
+// a time, until its lines are older than `since`. False where nothing can be read.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
 pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
     let Some(name) = Path::new(bundle)
         .file_name()
@@ -159,7 +159,7 @@ pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
         .any(|p| in_log(&p, &name, bundle, since) == Some(true))
 }
 
-/// A file's modification time in epoch seconds, 0 where it cannot be read.
+// A file's modification time in epoch seconds, 0 where it cannot be read.
 fn modified(path: &Path) -> f64 {
     std::fs::metadata(path)
         .and_then(|m| m.modified())
@@ -168,12 +168,12 @@ fn modified(path: &Path) -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-/// The stamp's second (`YYYY-MM-DDTHH:MM:SS`), which an event line's `t` and a lane line's `utc` share.
+// The stamp's second (`YYYY-MM-DDTHH:MM:SS`), which an event line's `t` and a lane line's `utc` share.
 fn second(stamp: &str) -> &str {
     stamp.get(..19).unwrap_or(stamp)
 }
 
-/// [`logged`] over one log: its lines naming the bundle's file `name`, from its end back; None where it cannot be read.
+// [`logged`] over one log: its lines naming the bundle's file `name`, from its end back; None where it cannot be read.
 fn in_log(path: &Path, name: &str, bundle: &str, since: &str) -> Option<bool> {
     let mut file = File::open(path).ok()?;
     let mut end = file.metadata().ok()?.len();

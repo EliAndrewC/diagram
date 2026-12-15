@@ -31,75 +31,75 @@
     },
     {
       "file": "rust/gate/crates/lane/src/wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/gate/crates/lane/src/wake/step.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/gate/crates/lane/src/wake/step.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog/find.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/gate/crates/lane/src/watchdog/judge.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/heartbeat.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/shared/src/lane_wake/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/shared/src/owed_due.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/shared/src/wait_for.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/shared/src/wait_for.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
@@ -107,7 +107,7 @@
     },
     {
       "file": "rust/guard/src/guards/escalation_hooks/owed.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
@@ -131,79 +131,79 @@
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/again.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/autostart.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/lane.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/launched.rs",
-      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/starting.rs",
-      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE`"
     }
   ],
   "named_by": [

@@ -1,4 +1,4 @@
-//! What runs and who waits, on the stand-in `/proc` of the guard's tests.
+// What runs and who waits, on the stand-in `/proc` of the guard's tests.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -39,9 +39,9 @@ fn a_command_line_names_only_files_through_its_variables() {
     assert!(relative.contains(&realpath(&w.root.join("v/r.log"))));
 }
 
-/// What a text WRITES (451 T61): each redirection's and each `tee`'s target, through the text's own variables and the harness's
-/// quoting, a relative one against the base; a descriptor's copy, a process substitution, a target left holding a `$` and a file only
-/// read name nothing.
+// What a text WRITES (451 T61): each redirection's and each `tee`'s target, through the text's own variables and the harness's
+// quoting, a relative one against the base; a descriptor's copy, a process substitution, a target left holding a `$` and a file only
+// read name nothing.
 #[test]
 fn a_text_writes_only_what_it_redirects_or_tees_into() {
     let base = Path::new("/w");
@@ -114,9 +114,9 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
     assert_eq!(session.line(), "1 t session o");
 }
 
-/// RED FIRST (470 T29): a run's target is its first bare word past its flags and a valued flag's value - `make -C <clone> -s
-/// lane-wait` (2026-12-02, the coordinator's wait, pid 2370469) was named `make <clone>` on its finished-run line, the flag `-C`
-/// skipped and its value taken for the target.
+// RED FIRST (470 T29): a run's target is its first bare word past its flags and a valued flag's value - `make -C <clone> -s
+// lane-wait` (2026-12-02, the coordinator's wait, pid 2370469) was named `make <clone>` on its finished-run line, the flag `-C`
+// skipped and its value taken for the target.
 #[test]
 fn a_run_s_target_skips_a_valued_flag_s_value_in_any_order() {
     let w = world("target");
@@ -252,10 +252,10 @@ fn only_a_live_file_of_this_clone_makes_a_waiter_stale() {
     assert!(w.procs().stale_waiters(&tree, None).is_empty());
 }
 
-/// A QUIET FILE OVER A LIVE RUN (451 T61): T55's run as recorded on 2026-11-21 - a loop of makes appending a line to its summary
-/// between them - is the run of that summary, since its text WRITES it; the waiters, the waiter's `grep`, the readers - the Monitor
-/// tool's `tail -f | grep` and a file-test wait, each inside the harness's wrapper that names the file - and the asker's own ancestry
-/// name it too and are none of its run, and a stand-in table whose parents loop ends its walk.
+// A QUIET FILE OVER A LIVE RUN (451 T61): T55's run as recorded on 2026-11-21 - a loop of makes appending a line to its summary
+// between them - is the run of that summary, since its text WRITES it; the waiters, the waiter's `grep`, the readers - the Monitor
+// tool's `tail -f | grep` and a file-test wait, each inside the harness's wrapper that names the file - and the asker's own ancestry
+// name it too and are none of its run, and a stand-in table whose parents loop ends its walk.
 #[test]
 fn a_quiet_file_is_run_by_the_live_process_that_writes_it() {
     let w = world("runner");
@@ -346,10 +346,10 @@ fn a_quiet_file_is_run_by_the_live_process_that_writes_it() {
     assert_eq!(p.runner_of(&sum).as_deref(), Some("40 writes it"));
 }
 
-/// A run started from a script writes its file in the script's text (451 T61: T38's `lintcover.sh` and T45's `series.sh`, each run
-/// by path, named the summary they appended to only inside): a relative script is read against the run's cwd; a waiter's script, a
-/// script that only reads the file, a file past `SCRIPT_BYTES`, a binary, and a run's log that a reader follows (its echoed recipe
-/// writes the file, but a `tail` runs no script) are read as no run of it.
+// A run started from a script writes its file in the script's text (451 T61: T38's `lintcover.sh` and T45's `series.sh`, each run
+// by path, named the summary they appended to only inside): a relative script is read against the run's cwd; a waiter's script, a
+// script that only reads the file, a file past `SCRIPT_BYTES`, a binary, and a run's log that a reader follows (its echoed recipe
+// writes the file, but a `tail` runs no script) are read as no run of it.
 #[test]
 fn a_quiet_file_is_run_by_the_script_that_writes_it() {
     let w = world("script");
@@ -407,11 +407,11 @@ fn a_quiet_file_is_run_by_the_script_that_writes_it() {
     );
 }
 
-/// A COMMAND THAT OPENS WITH ITS ASSIGNMENT (451 T71): the harness runs a command as `eval '<command>'`, so an assignment that opens
-/// it follows a quote, not a blank. T151 part B's foreground call as recorded on 2026-11-18 (`B=<dir>; ... | tee -a $B/phases.log`),
-/// which the harness moved to the background at 180 s, was a live run of `phases.log` while its agent's wait on that file read it
-/// gone (`bcmk2v816`, exit 3, 207 s quiet): `$B` was never read, so the target held a `$` and named nothing. Its write, and a file
-/// it names, are read through that assignment; a waiter and the Monitor tool's reader opening the same way still write nothing.
+// A COMMAND THAT OPENS WITH ITS ASSIGNMENT (451 T71): the harness runs a command as `eval '<command>'`, so an assignment that opens
+// it follows a quote, not a blank. T151 part B's foreground call as recorded on 2026-11-18 (`B=<dir>; ... | tee -a $B/phases.log`),
+// which the harness moved to the background at 180 s, was a live run of `phases.log` while its agent's wait on that file read it
+// gone (`bcmk2v816`, exit 3, 207 s quiet): `$B` was never read, so the target held a `$` and named nothing. Its write, and a file
+// it names, are read through that assignment; a waiter and the Monitor tool's reader opening the same way still write nothing.
 #[test]
 fn a_command_that_opens_with_its_assignment_writes_through_it() {
     let w = world("opens");
@@ -460,8 +460,8 @@ fn a_command_that_opens_with_its_assignment_writes_through_it() {
     assert_eq!(w.procs().runner_of(&log).as_deref(), Some("62 writes it"));
 }
 
-/// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-/// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
+// fail the test rather than hang it).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -469,8 +469,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-/// A polling loop after a line of many `until` words (feature 449 T185): unlimited, `LOOP` tried every one to its line's end (17 s on
-/// 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as no loop; it now starts at the line's first.
+// A polling loop after a line of many `until` words (feature 449 T185): unlimited, `LOOP` tried every one to its line's end (17 s on
+// 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as no loop; it now starts at the line's first.
 #[test]
 fn a_loop_after_many_untils_is_seen_in_linear_time() {
     let command = format!(

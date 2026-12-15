@@ -1,4 +1,4 @@
-//! A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
+// A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
 
 use serde_json::json;
 
@@ -113,8 +113,8 @@ fn a_built_inside_box_is_ticked_and_ends_with_the_tick_s_words() {
     assert_eq!(built_inside_box("- [x] T11 built inside another"), None);
 }
 
-/// RED FIRST: `make decide` holds each `Built here:` line to an open box with an unfilled stub, or one already ticked built inside
-/// the section's own task (a section decided again).
+// RED FIRST: `make decide` holds each `Built here:` line to an open box with an unfilled stub, or one already ticked built inside
+// the section's own task (a section decided again).
 #[test]
 fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     let dir = scratch("built-here-decide");
@@ -169,9 +169,9 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     );
 }
 
-/// RED FIRST (483 T27): the section template's bold field form, `- **Built here**: T<n> - <what>`, as 483 T15's archived sections
-/// wrote it (archive/plan-done/007-T15-T15.md line 9), names the task as the bare line does - its host found, `make decide`'s
-/// finding spanning the line as written.
+// RED FIRST (483 T27): the section template's bold field form, `- **Built here**: T<n> - <what>`, as 483 T15's archived sections
+// wrote it (archive/plan-done/007-T15-T15.md line 9), names the task as the bare line does - its host found, `make decide`'s
+// finding spanning the line as written.
 #[test]
 fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     let host = "### T15 (the host)\n\n- **Approach**: one change.\n- **Built here**: T17 - refs.json's derived lists out of `stale`'s comparison.\n**Built here**: T18 - unlisted\n";
@@ -208,11 +208,11 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     );
 }
 
-/// RED FIRST (477 T455, check-2464 of 2026-12-13): a task `make builder-done ALSO=` named built by another task's hand-in - the pool
-/// log's `done` line holding it in its `also` list, as 477 T436's held T441 and T442 - is built inside that task, though the
-/// carrier's section names it only mid-line (`... Built here: T441 - the priority ...`), which no `Built here:` line reads; before,
-/// none was found and its tick was refused for its unfilled stub. Another feature's `also` entry, a feature's other task and a
-/// done line of another feature are none.
+// RED FIRST (477 T455, check-2464 of 2026-12-13): a task `make builder-done ALSO=` named built by another task's hand-in - the pool
+// log's `done` line holding it in its `also` list, as 477 T436's held T441 and T442 - is built inside that task, though the
+// carrier's section names it only mid-line (`... Built here: T441 - the priority ...`), which no `Built here:` line reads; before,
+// none was found and its tick was refused for its unfilled stub. Another feature's `also` entry, a feature's other task and a
+// done line of another feature are none.
 #[test]
 fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
     let root = scratch("built-inside-also");
@@ -256,9 +256,9 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
     }
 }
 
-/// RED FIRST (477 T466): a `Built here:` naming a task mid-line, as 477 T424's section named T437 ("... asked only of a name with no
-/// open box and no hand-in. Built here: T437 - the left count, filed by ..."), is read by no tick, so `make decide` flags it and names
-/// the own-line form; the own-line forms and a mention in a code span are not flagged.
+// RED FIRST (477 T466): a `Built here:` naming a task mid-line, as 477 T424's section named T437 ("... asked only of a name with no
+// open box and no hand-in. Built here: T437 - the left count, filed by ..."), is read by no tick, so `make decide` flags it and names
+// the own-line form; the own-line forms and a mention in a code span are not flagged.
 #[test]
 fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     let dir = scratch("built-here-mid-line");

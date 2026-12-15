@@ -1,7 +1,7 @@
-//! The dispersed farmstead's layout: its unit tests, against values the Python layout gives the same input (feature 444 T30).
-//!
-//! Research:
-//!     the dispersed layout's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The dispersed farmstead's layout: its unit tests, against values the Python layout gives the same input (feature 444 T30).
+//
+// Research:
+//     the dispersed layout's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::dispersed::{
     bundle_turn, clear_east_of_beds, dispersed_layout, door_room, turn_face, turns_axes,

@@ -1,4 +1,4 @@
-//! The lean readers read each field as `Value::pointer` read it (462 T571).
+// The lean readers read each field as `Value::pointer` read it (462 T571).
 
 use serde_json::{json, Value};
 
@@ -110,7 +110,7 @@ fn a_tool_row_takes_its_attachment_and_its_blocks() {
     assert!(tool_row("{").is_none());
 }
 
-/// Every visitor handed each JSON kind, and asked what it expects: every passed-over visit of each one's expansion reached.
+// Every visitor handed each JSON kind, and asked what it expects: every passed-over visit of each one's expansion reached.
 macro_rules! every_kind {
     ($v:expr) => {{
         for json in [

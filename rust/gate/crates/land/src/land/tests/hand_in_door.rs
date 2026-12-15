@@ -1,10 +1,10 @@
-//! 486 T01: the hand-in's door for the lane's flow test (`super::super::hand_in_with`) reads its variables from its caller.
+// 486 T01: the hand-in's door for the lane's flow test (`super::super::hand_in_with`) reads its variables from its caller.
 
 use std::cell::RefCell;
 
 use l7r_shared::tempdir::TempDir;
 
-/// No `MSG` given, in a directory that is no builder's tree: refused as `make builder-done` there is refused, nothing done.
+// No `MSG` given, in a directory that is no builder's tree: refused as `make builder-done` there is refused, nothing done.
 #[test]
 fn the_hand_in_door_reads_its_variables_from_its_caller() {
     let dir = TempDir::new("hand-in-door");
@@ -20,8 +20,8 @@ fn the_hand_in_door_reads_its_variables_from_its_caller() {
     assert!(asked.iter().any(|n| n == "MSG"), "{asked:?}");
 }
 
-/// 486 T02: the landing's door runs the landing's own argument checks - no feature directory here, so nothing lands, given the lane's
-/// variables or none (the flow test's case 3 runs it whole).
+// 486 T02: the landing's door runs the landing's own argument checks - no feature directory here, so nothing lands, given the lane's
+// variables or none (the flow test's case 3 runs it whole).
 #[test]
 fn the_landing_door_runs_the_landing_s_own_checks() {
     let dir = TempDir::new("land-door");

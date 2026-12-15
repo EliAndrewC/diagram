@@ -1,7 +1,7 @@
-//! `shell_check_hooks`'s cases. The cases moved here from `tests/hooks/test_hooks_cases.py` (feature 449 T050), each one's history kept above it.
-//!
-//! TWO DIRECTIONS FOR EVERY GUARD: each table carries the cases it must FIRE on and the cases it must stay QUIET on, and the quiet half is deliberately the longer one. Every false
-//! positive this project has paid for is in these tables as a regression case. **A mention is not an invocation.**
+// `shell_check_hooks`'s cases. The cases moved here from `tests/hooks/test_hooks_cases.py` (feature 449 T050), each one's history kept above it.
+//
+// TWO DIRECTIONS FOR EVERY GUARD: each table carries the cases it must FIRE on and the cases it must stay QUIET on, and the quiet half is deliberately the longer one. Every false
+// positive this project has paid for is in these tables as a regression case. **A mention is not an invocation.**
 
 use super::{cmd, Case};
 

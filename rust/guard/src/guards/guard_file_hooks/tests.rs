@@ -1,4 +1,4 @@
-//! The decider over a fixture checkout (`tests/hooks/test-guard-file-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture checkout (`tests/hooks/test-guard-file-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -306,9 +306,9 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
     }
 }
 
-/// 451 T87 (found by T79): a guard file's name in scratch - under `/tmp` or `$TMPDIR`, where `$(mktemp -d)` places a directory - is no
-/// guard file, so its edit passes; the same name in a project tree, through a scratch link into one, or in a place nothing marks as
-/// scratch (`/Makefile`, the walk's `$UNSET/Makefile`; `~/.claude/settings.json`, which holds the GM's own hooks) is held, as at HEAD.
+// 451 T87 (found by T79): a guard file's name in scratch - under `/tmp` or `$TMPDIR`, where `$(mktemp -d)` places a directory - is no
+// guard file, so its edit passes; the same name in a project tree, through a scratch link into one, or in a place nothing marks as
+// scratch (`/Makefile`, the walk's `$UNSET/Makefile`; `~/.claude/settings.json`, which holds the GM's own hooks) is held, as at HEAD.
 #[test]
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     let d = world("scratch");
@@ -341,8 +341,8 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     assert!(refused_here);
 }
 
-/// 451 T87: `$TMPDIR` is scratch where it names a place of its own - not `/`, the home directory or a place holding it - and a
-/// project tree under it stays one.
+// 451 T87: `$TMPDIR` is scratch where it names a place of its own - not `/`, the home directory or a place holding it - and a
+// project tree under it stays one.
 #[test]
 fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
     let d = world("tmpdir");
@@ -362,10 +362,10 @@ fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
     assert!(relative);
 }
 
-/// 451 T87 (review round 2): a git worktree in scratch whose common git dir is a project repository's is a project tree - its commits
-/// reach that repository - so a guard file's name in it is held: the pointer git writes, a relative one read from its own directory,
-/// and one whose `commondir` cannot be read, held where it points. A worktree of scratch's own repository, and that repository, stay
-/// scratch.
+// 451 T87 (review round 2): a git worktree in scratch whose common git dir is a project repository's is a project tree - its commits
+// reach that repository - so a guard file's name in it is held: the pointer git writes, a relative one read from its own directory,
+// and one whose `commondir` cannot be read, held where it points. A worktree of scratch's own repository, and that repository, stay
+// scratch.
 #[test]
 fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     let d = world("worktree");
@@ -402,9 +402,9 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     assert_eq!(got, [true, true, true, true, false, false], "{files:?}");
 }
 
-/// 467 T04 (found 2026-11-21, T51's builder): a guard file's name in no repository - a scratch copy, or a place no repository
-/// holds - is refused its permit with the reason, and nothing is written: the grant joined git's empty `--absolute-git-dir` onto the
-/// store's name, so the permit landed as a stray `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
+// 467 T04 (found 2026-11-21, T51's builder): a guard file's name in no repository - a scratch copy, or a place no repository
+// holds - is refused its permit with the reason, and nothing is written: the grant joined git's empty `--absolute-git-dir` onto the
+// store's name, so the permit landed as a stray `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
 #[test]
 fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
     let place = crate::shared::tempdir::TempDir::new("guard-gf-norepo");
@@ -437,10 +437,10 @@ fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() 
     assert!(!s.join("l7r-guard-permits.jsonl").exists());
 }
 
-/// 467 T07 (451 T126, found by T87 2026-11-21): a Read of a guard file's name that the scratch rule frees - a copy under `/tmp` or
-/// `$TMPDIR` - is told nothing, since its edit passes; the same name in a project tree, through a scratch link into one, or in a
-/// scratch worktree of a project repository is still told it is a GUARD file. Measured 2026-11-21: 1,763 of the guard log's 6,553
-/// read reminders named a `/tmp` path.
+// 467 T07 (451 T126, found by T87 2026-11-21): a Read of a guard file's name that the scratch rule frees - a copy under `/tmp` or
+// `$TMPDIR` - is told nothing, since its edit passes; the same name in a project tree, through a scratch link into one, or in a
+// scratch worktree of a project repository is still told it is a GUARD file. Measured 2026-11-21: 1,763 of the guard log's 6,553
+// read reminders named a `/tmp` path.
 #[test]
 fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     let d = world("read-scratch");
@@ -475,9 +475,9 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     assert_eq!(got, [true; 5], "{kept:?}");
 }
 
-/// 477 T307 (found by 477 T290, 2026-12-09): the edit hook held `docs/settings/switches.json` and named `make guard-edit`, which
-/// refused it as no guard file - `grantable` and the Read reminder kept a list of their own, still at `dev/switches.json` after 484
-/// T13 moved it. All three now read the one list (`named`); the work budgets stay ungranted (their writers are the budget targets).
+// 477 T307 (found by 477 T290, 2026-12-09): the edit hook held `docs/settings/switches.json` and named `make guard-edit`, which
+// refused it as no guard file - `grantable` and the Read reminder kept a list of their own, still at `dev/switches.json` after 484
+// T13 moved it. All three now read the one list (`named`); the work budgets stay ungranted (their writers are the budget targets).
 #[test]
 fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
     for held in [

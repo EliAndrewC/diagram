@@ -1,24 +1,24 @@
-//! The tests' Chromium in Rust (feature 449 T273, where a Python program stood since T146): this test binary started again with
-//! [`MARKER`] set and run as [`ENTRY`] alone, reading the protocol on fd 3 and answering on fd 4 as Chromium does, each command from
-//! the table below, so every path of the crate runs without a browser, a network or a Python interpreter. Its stdout and stderr are
-//! the launch's `/dev/null`, so the test harness's own lines go nowhere. What a page does is read from its URL: `neterr` fails the
-//! navigation, `samedoc` has no loader, `noload` never loads, `busy` never goes idle, `nobody` has no body, `noglyph` has no glyph to
-//! measure, `throw` throws in the page, `big` measures large at once, `small` never grows; and (feature 449 T150, the lit page)
-//! `notready` never readies its raster, `readythrow` throws asking, `zoomy` reaches vector mode at the second press of the zoom key,
-//! `stuck` never does, `novb` has no viewBox; and (451 T70) `lateready` readies its raster 50 ms after it is asked, past the 40 ms the
-//! test build once gave a real Chromium that missed it under load.
+// The tests' Chromium in Rust (feature 449 T273, where a Python program stood since T146): this test binary started again with
+// [`MARKER`] set and run as [`ENTRY`] alone, reading the protocol on fd 3 and answering on fd 4 as Chromium does, each command from
+// the table below, so every path of the crate runs without a browser, a network or a Python interpreter. Its stdout and stderr are
+// the launch's `/dev/null`, so the test harness's own lines go nowhere. What a page does is read from its URL: `neterr` fails the
+// navigation, `samedoc` has no loader, `noload` never loads, `busy` never goes idle, `nobody` has no body, `noglyph` has no glyph to
+// measure, `throw` throws in the page, `big` measures large at once, `small` never grows; and (feature 449 T150, the lit page)
+// `notready` never readies its raster, `readythrow` throws asking, `zoomy` reaches vector mode at the second press of the zoom key,
+// `stuck` never does, `novb` has no viewBox; and (451 T70) `lateready` readies its raster 50 ms after it is asked, past the 40 ms the
+// test build once gave a real Chromium that missed it under load.
 
 use std::io::{Read, Write};
 
 use serde_json::{json, Value};
 
-/// Set in the started copy's environment: the copy is the fake.
+// Set in the started copy's environment: the copy is the fake.
 pub const MARKER: &str = "L7R_TEST_FAKE_CHROMIUM";
 
-/// The test the started copy runs, by its path in this crate's test binary.
+// The test the started copy runs, by its path in this crate's test binary.
 pub const ENTRY: &str = "testkit::fake::the_fake_chromium";
 
-/// The fake's whole run: nothing in a plain test run, the browser in the copy [`super::fake_chrome`] starts.
+// The fake's whole run: nothing in a plain test run, the browser in the copy [`super::fake_chrome`] starts.
 #[test]
 fn the_fake_chromium() {
     if std::env::var_os(MARKER).is_none() {
@@ -49,7 +49,7 @@ fn the_fake_chromium() {
     }
 }
 
-/// What the fake remembers across commands: the page's URL, the cookie jar, how often a glyph was measured and the zoom key pressed.
+// What the fake remembers across commands: the page's URL, the cookie jar, how often a glyph was measured and the zoom key pressed.
 #[derive(Default)]
 struct Fake {
     url: String,
@@ -59,7 +59,7 @@ struct Fake {
 }
 
 impl Fake {
-    /// Answers one command through `send`; true once the browser is to exit.
+    // Answers one command through `send`; true once the browser is to exit.
     fn answer(&mut self, command: &Value, send: &mut dyn FnMut(Value)) -> bool {
         let id = command["id"].clone();
         let meth = command["method"].as_str().unwrap_or_default();
@@ -116,7 +116,7 @@ impl Fake {
         false
     }
 
-    /// A navigation: its reply, then the frame's event, a message with no method, and the loads and idle the URL allows.
+    // A navigation: its reply, then the frame's event, a message with no method, and the loads and idle the URL allows.
     fn navigate(
         &mut self,
         id: &Value,
@@ -157,7 +157,7 @@ impl Fake {
         }
     }
 
-    /// A page script's result by what it asks and the page's URL; none where the page never answers.
+    // A page script's result by what it asks and the page's URL; none where the page never answers.
     fn evaluate(&mut self, e: &str) -> Option<Value> {
         let url = self.url.as_str();
         let raster = e.contains("rasterReady");
@@ -204,7 +204,7 @@ impl Fake {
         })
     }
 
-    /// The glyph's box: none on `noglyph`, wide at once on `big`, never growing on `small`, else wider at each measure.
+    // The glyph's box: none on `noglyph`, wide at once on `big`, never growing on `small`, else wider at each measure.
     fn glyph(&self) -> Value {
         let url = self.url.as_str();
         if url.contains("noglyph") {
@@ -220,7 +220,7 @@ impl Fake {
         json!({"result": {"value": [10.5, 20, w, 40]}})
     }
 
-    /// Each cookie set replaces the jar's of its domain, path and name, and stays only while it has not expired.
+    // Each cookie set replaces the jar's of its domain, path and name, and stays only while it has not expired.
     fn set_cookies(&mut self, p: &Value) {
         let key = |c: &Value| (c["domain"].clone(), c["path"].clone(), c["name"].clone());
         for c in p["cookies"].as_array().into_iter().flatten() {
@@ -233,7 +233,7 @@ impl Fake {
     }
 }
 
-/// A script's reply that threw: `result` beside the exception's text and, where it has one, its description.
+// A script's reply that threw: `result` beside the exception's text and, where it has one, its description.
 fn thrown(text: &str, description: Option<&str>, result: &Value) -> Value {
     let mut details = json!({ "text": text });
     if let Some(d) = description {

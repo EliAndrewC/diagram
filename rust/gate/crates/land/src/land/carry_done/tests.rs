@@ -1,6 +1,6 @@
-//! `make land` carrying its tasks' done commits before anything else (451 T397 part (c)): a commit `make builder-done` kept is in HEAD
-//! before the first pass asks, two are carried oldest first, a carry that stops lands nothing, and a dirty clone carries before it
-//! lands alone.
+// `make land` carrying its tasks' done commits before anything else (451 T397 part (c)): a commit `make builder-done` kept is in HEAD
+// before the first pass asks, two are carried oldest first, a carry that stops lands nothing, and a dirty clone carries before it
+// lands alone.
 
 use std::path::{Path, PathBuf};
 
@@ -9,10 +9,10 @@ use l7r_shared::builder_pool;
 
 use super::super::tests::{fx, has, Fx, NOTE};
 
-/// The fixture's feature, as `make builder-done` keys its refs.
+// The fixture's feature, as `make builder-done` keys its refs.
 const F: &str = "449";
 
-/// A builder's linked worktree beside the clone, detached at its HEAD.
+// A builder's linked worktree beside the clone, detached at its HEAD.
 fn side(fx: &Fx) -> PathBuf {
     let tree = fx.dir.join("side");
     git(
@@ -22,7 +22,7 @@ fn side(fx: &Fx) -> PathBuf {
     tree
 }
 
-/// A commit of `rel` in `tree` from the clone's HEAD, its author's time `at`, kept under `refs/l7r/done/449-<task>`: its sha.
+// A commit of `rel` in `tree` from the clone's HEAD, its author's time `at`, kept under `refs/l7r/done/449-<task>`: its sha.
 fn kept(fx: &Fx, tree: &Path, task: &str, rel: &str, at: u64) -> String {
     git(tree, &["checkout", "-q", "--detach", "main"]);
     put(tree, rel, &format!("{rel}\n"));
@@ -36,7 +36,7 @@ fn kept(fx: &Fx, tree: &Path, task: &str, rel: &str, at: u64) -> String {
     sha
 }
 
-/// The done refs the clone still keeps.
+// The done refs the clone still keeps.
 fn waiting(root: &Path) -> String {
     git(
         root,
@@ -49,8 +49,8 @@ fn landed(fx: &Fx, tasks: &[&str]) -> Result<i32, String> {
     fx.land.land(&fx.root.join("specs/449-x"), &tasks, NOTE)
 }
 
-/// RED FIRST: the session's hand step, gone - `make builder-done` keeps T1's work, and the landing's first step carries it, so the
-/// first pass (refusing here on the holding box) reads a HEAD that holds it, and the ref no longer says it waits.
+// RED FIRST: the session's hand step, gone - `make builder-done` keeps T1's work, and the landing's first step carries it, so the
+// first pass (refusing here on the holding box) reads a HEAD that holds it, and the ref no longer says it waits.
 #[test]
 fn a_landing_carries_its_tasks_done_commit_before_its_first_pass() {
     let fx = fx("carry-done-first");
@@ -86,8 +86,8 @@ fn a_landing_carries_its_tasks_done_commit_before_its_first_pass() {
     assert_eq!(waiting(&fx.root), "");
 }
 
-/// Two tasks' commits carried OLDEST FIRST by their author's time, whatever order they were made in; a task with no done ref and a
-/// commit HEAD already holds carry nothing.
+// Two tasks' commits carried OLDEST FIRST by their author's time, whatever order they were made in; a task with no done ref and a
+// commit HEAD already holds carry nothing.
 #[test]
 fn done_commits_are_carried_oldest_first_and_a_held_one_is_left() {
     let fx = fx("carry-done-order");
@@ -106,8 +106,8 @@ fn done_commits_are_carried_oldest_first_and_a_held_one_is_left() {
     assert_eq!(waiting(&again.root), "refs/l7r/done/449-T1");
 }
 
-/// A carry that stops - a code conflict no rule resolves - lands nothing: the first pass and the gate never run, and the refusal names
-/// the commit, its hand command and the carry before it that stands.
+// A carry that stops - a code conflict no rule resolves - lands nothing: the first pass and the gate never run, and the refusal names
+// the commit, its hand command and the carry before it that stands.
 #[test]
 fn a_carry_that_stops_lands_nothing_and_names_its_hand_command() {
     let fx = fx("carry-done-stops");
@@ -129,8 +129,8 @@ fn a_carry_that_stops_lands_nothing_and_names_its_hand_command() {
     assert_eq!(waiting(&fx.root), "refs/l7r/done/449-T2");
 }
 
-/// A dirty clone carries first, then its first pass refuses the uncommitted work, naming it (the dirty-clone route that landed it
-/// alone retired, 461 T30): the carried commit is in HEAD either way.
+// A dirty clone carries first, then its first pass refuses the uncommitted work, naming it (the dirty-clone route that landed it
+// alone retired, 461 T30): the carried commit is in HEAD either way.
 #[test]
 fn a_dirty_clone_carries_then_its_uncommitted_work_is_refused() {
     let fx = fx("carry-done-dirty");
@@ -146,8 +146,8 @@ fn a_dirty_clone_carries_then_its_uncommitted_work_is_refused() {
     assert!(fx.root.join("notes/built.txt").is_file());
 }
 
-/// The lane's batch line `449-1` naming `changes`, in the clone's `l7r-lane/lane.jsonl`, after a line of another batch and a torn
-/// line, and followed by a `stop` of it, which ends no batch (the lane resumes it).
+// The lane's batch line `449-1` naming `changes`, in the clone's `l7r-lane/lane.jsonl`, after a line of another batch and a torn
+// line, and followed by a `stop` of it, which ends no batch (the lane resumes it).
 fn batch_line(fx: &Fx, changes: &[&str]) {
     let dir = fx.root.join(".git/l7r-lane");
     std::fs::create_dir_all(&dir).unwrap();
@@ -161,8 +161,8 @@ fn batch_line(fx: &Fx, changes: &[&str]) {
     std::fs::write(dir.join("lane.jsonl"), lines.join("\n") + "\n").unwrap();
 }
 
-/// RED FIRST (461 T52, D14): a lane batch's landing carries only the shas its batch line named - T1's, named short, is carried; T2's
-/// ref, moved by a hand-in after the batch formed, is left waiting for the next batch, its commit never in this one.
+// RED FIRST (461 T52, D14): a lane batch's landing carries only the shas its batch line named - T1's, named short, is carried; T2's
+// ref, moved by a hand-in after the batch formed, is left waiting for the next batch, its commit never in this one.
 #[test]
 fn a_lane_batch_carries_only_the_commits_its_batch_line_names() {
     let mut fx = fx("carry-done-lane");
@@ -190,8 +190,8 @@ fn a_lane_batch_carries_only_the_commits_its_batch_line_names() {
     assert_eq!(all.subjects(), "notes/one.txt");
 }
 
-/// A batch no line of `lane.jsonl` names (the variable exported by hand, or no log), or one a `landed` line ended, is no lane batch:
-/// the landing carries as before.
+// A batch no line of `lane.jsonl` names (the variable exported by hand, or no log), or one a `landed` line ended, is no lane batch:
+// the landing carries as before.
 #[test]
 fn a_batch_no_line_names_carries_as_before() {
     let mut fx = fx("carry-done-lane-none");
@@ -225,9 +225,9 @@ fn a_batch_no_line_names_carries_as_before() {
     assert!(!done.said().0.contains("lane batch"));
 }
 
-/// 462 T650: done refs git could not read stop the landing with the reason, never read as no done commit to carry (a git given a
-/// path with a NUL byte fails to start, as no fixture's git can be made to); the reason names both prefixes a hand-in ref is kept
-/// under since 463 T151 (the task branches beside the done refs).
+// 462 T650: done refs git could not read stop the landing with the reason, never read as no done commit to carry (a git given a
+// path with a NUL byte fails to start, as no fixture's git can be made to); the reason names both prefixes a hand-in ref is kept
+// under since 463 T151 (the task branches beside the done refs).
 #[test]
 fn done_refs_git_could_not_read_stop_the_landing() {
     let root = PathBuf::from("/r155\0root");

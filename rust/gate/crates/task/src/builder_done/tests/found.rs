@@ -1,10 +1,10 @@
-//! The hand-in's door in (moved out of `tests.rs` with `found.rs`, 463 T101): the tree found, its commit made elsewhere kept as a
-//! hand-in (461 T07), and the kind its builder was briefed as (461 T44).
+// The hand-in's door in (moved out of `tests.rs` with `found.rs`, 463 T101): the tree found, its commit made elsewhere kept as a
+// hand-in (461 T07), and the kind its builder was briefed as (461 T44).
 
 use super::*;
 
-/// 461 T07: the hand-in's door in - the tree found as `make builder-done` finds it, its refusals asked, and a commit made elsewhere
-/// than the tree's HEAD kept under the done ref with `"handed_in": true` on its `done` line, the tree released.
+// 461 T07: the hand-in's door in - the tree found as `make builder-done` finds it, its refusals asked, and a commit made elsewhere
+// than the tree's HEAD kept under the done ref with `"handed_in": true` on its `done` line, the tree released.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -124,8 +124,8 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     assert!(pool_of(&root)[0].free());
 }
 
-/// 461 T44: the kind a tree's builder was briefed as is its last `brief` line's since the take, for its own holder only; none where
-/// no brief names one - the hand-in's section mode is read from it, never from the builder.
+// 461 T44: the kind a tree's builder was briefed as is its last `brief` line's since the take, for its own holder only; none where
+// no brief names one - the hand-in's section mode is read from it, never from the builder.
 #[test]
 fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     let (_dir, root, _e, tree) = held("done-kind", "T01");
@@ -165,9 +165,9 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     assert_eq!(kind(), None);
 }
 
-/// 470 T36: a hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`, merges left out,
-/// oldest first), so the correctness tier can hold it while one of them is ejected and unrepaired; a tree whose registry records no
-/// start names none.
+// 470 T36: a hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`, merges left out,
+// oldest first), so the correctness tier can hold it while one of them is ejected and unrepaired; a tree whose registry records no
+// start names none.
 #[test]
 fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
     let (_dir, root, _e, b1) = held("done-built-on", "T01");

@@ -1,5 +1,5 @@
-//! The task index's own tests (477 T356): a feature's spec read only where its generation moved, the answers those of a reading
-//! of every spec.
+// The task index's own tests (477 T356): a feature's spec read only where its generation moved, the answers those of a reading
+// of every spec.
 
 use std::path::Path;
 
@@ -26,7 +26,7 @@ fn git(root: &Path, args: &[&str]) {
     assert!(ran.status.success(), "{args:?}");
 }
 
-/// A clone at `hand-in-base` `staged` whose `staging` holds an open feature, a done one and a draft, each with a tasks.md.
+// A clone at `hand-in-base` `staged` whose `staging` holds an open feature, a done one and a draft, each with a tasks.md.
 fn clone(tmp: &TempDir) -> std::path::PathBuf {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
@@ -52,15 +52,15 @@ fn clone(tmp: &TempDir) -> std::path::PathBuf {
     clone
 }
 
-/// How many specs `features` read for `clone`, and its answer.
+// How many specs `features` read for `clone`, and its answer.
 fn read(clone: &Path) -> (usize, Vec<String>) {
     let before = reads();
     let out = features(clone);
     (reads() - before, out)
 }
 
-/// 477 T356 (the GM's index, 477#1): the second reading reads no spec of a feature whose generation held - closed features
-/// skipped - and answers as the first did. Red on the old code: every spec read again (3 of 3).
+// 477 T356 (the GM's index, 477#1): the second reading reads no spec of a feature whose generation held - closed features
+// skipped - and answers as the first did. Red on the old code: every spec read again (3 of 3).
 #[test]
 fn a_second_reading_reads_no_spec_whose_feature_held_its_generation() {
     let tmp = TempDir::new("task-index-held");
@@ -69,8 +69,8 @@ fn a_second_reading_reads_no_spec_whose_feature_held_its_generation() {
     assert_eq!(read(&clone), (0, vec!["1-open".to_owned()]));
 }
 
-/// A feature whose directory moved on `staging`, or new there, is read again and answers afresh; one the clone holds and `staging`
-/// lacks reads as an empty spec (not ready), read nowhere; the rest still from the index.
+// A feature whose directory moved on `staging`, or new there, is read again and answers afresh; one the clone holds and `staging`
+// lacks reads as an empty spec (not ready), read nowhere; the rest still from the index.
 #[test]
 fn a_moved_or_new_feature_is_read_again_and_the_rest_kept() {
     let tmp = TempDir::new("task-index-moved");
@@ -89,8 +89,8 @@ fn a_moved_or_new_feature_is_read_again_and_the_rest_kept() {
     assert_eq!(read(&clone), (0, all));
 }
 
-/// Not `staged`: every spec read from the clone's own files, as before, and no index kept; a torn index reads as none and is
-/// written again whole.
+// Not `staged`: every spec read from the clone's own files, as before, and no index kept; a torn index reads as none and is
+// written again whole.
 #[test]
 fn unstaged_reads_every_spec_and_a_torn_index_is_read_afresh() {
     let tmp = TempDir::new("task-index-unstaged");

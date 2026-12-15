@@ -1,4 +1,4 @@
-//! What a modal-depiction bundle reads: drawing pages and candidates, the knobs, the claims, the pool page and its crop.
+// What a modal-depiction bundle reads: drawing pages and candidates, the knobs, the claims, the pool page and its crop.
 
 use std::path::Path;
 
@@ -96,7 +96,7 @@ fn no_crop_a_stale_page_and_the_failures() {
         .starts_with("no crop: the kind `well` is drawn on no pool page"));
 }
 
-/// A pool page the browser could not crop is said so, and the bundle still built.
+// A pool page the browser could not crop is said so, and the bundle still built.
 #[test]
 fn a_page_the_browser_cannot_crop_is_said_so() {
     let root = scratch("modal-depiction-nocrop");
@@ -109,7 +109,7 @@ fn a_page_the_browser_cannot_crop_is_said_so() {
         .contains("the browser could not crop it from `pool/hamlets/nocrop/nocrop.html`"));
 }
 
-/// A pool page older than its drawing is refused: the bundle would crop the drawing before the edit.
+// A pool page older than its drawing is refused: the bundle would crop the drawing before the edit.
 #[test]
 fn a_stale_pool_page_is_refused() {
     let root = scratch("modal-depiction-stale");
@@ -129,8 +129,8 @@ fn a_stale_pool_page_is_refused() {
     assert!(run.err.contains("nocrop.html is older than nocrop.svg - its crop would show the drawing before the edit; regenerate it first: make map MAP=pool/hamlets/nocrop"));
 }
 
-/// A crop that outlasts its timeout. What was one test of the bundle with no crop and of every failure is three - the stale page here
-/// and the failures below each on a scratch record of its own, eight bundles together past FR-008's tenth of a second (feature 449 T167).
+// A crop that outlasts its timeout. What was one test of the bundle with no crop and of every failure is three - the stale page here
+// and the failures below each on a scratch record of its own, eight bundles together past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn a_crop_that_outlasts_its_timeout_fails_the_bundle() {
     let root = scratch("modal-depiction-slow");
@@ -141,7 +141,7 @@ fn a_crop_that_outlasts_its_timeout_fails_the_bundle() {
     assert!(run.err.contains("TimeoutExpired"));
 }
 
-/// A claims index, a source, the knob registry or a drawing page that will not read fails the bundle.
+// A claims index, a source, the knob registry or a drawing page that will not read fails the bundle.
 #[test]
 fn a_file_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails");
@@ -150,7 +150,7 @@ fn a_file_the_bundle_cannot_read_fails_it() {
     assert_eq!(depiction(&root, &format!("{o}2")).0, -1);
 }
 
-/// A source that will not read fails the bundle, and so do the knob registry and a drawing page.
+// A source that will not read fails the bundle, and so do the knob registry and a drawing page.
 #[test]
 fn a_source_or_registry_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails-more");
@@ -161,8 +161,8 @@ fn a_source_or_registry_the_bundle_cannot_read_fails_it() {
     assert_eq!(depiction(&root, &format!("{o}3")).0, -1);
 }
 
-/// The knob registry read in process (feature 449 T149): unreadable, the bundle fails as the door's traceback failed it; and so does a
-/// drawing page that will not read.
+// The knob registry read in process (feature 449 T149): unreadable, the bundle fails as the door's traceback failed it; and so does a
+// drawing page that will not read.
 #[test]
 fn a_registry_or_drawing_page_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails-knobs");

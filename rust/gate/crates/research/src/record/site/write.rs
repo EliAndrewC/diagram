@@ -1,13 +1,13 @@
-//! The site written whole, and built on the main checkout only when something it is built from changed (`record/site.py`'s `write` and
-//! `pipeline/record_build.py`, feature 301; ported by feature 449 T148, `ask:449-phase4-slices`).
-//!
-//! The GM, 2026-10-01: *"I do want these files to end up on main ... when something lands on the main, then we regenerate ... if they
-//! would change, but we do not regenerate them otherwise."* So render-sync asks for the build after the map renders, on their model: a
-//! STAMP of every input, written beside the site, and a build only when the stamp differs (spec FR-010). The inputs are what the build
-//! reads: every file under `research/` that is not itself built and is not prose about the record, the glossary's JSON, and the build's
-//! own code. The code was the engine modules the Python build imported; it is now the program that builds, hashed whole (the
-//! binary-plus-inputs key `ask:449-phase4-slices` Q8 rules for the generation cache), so a stamp the Python wrote is never taken for one
-//! of this build's and the first run after the port rebuilds once.
+// The site written whole, and built on the main checkout only when something it is built from changed (`record/site.py`'s `write` and
+// `pipeline/record_build.py`, feature 301; ported by feature 449 T148, `ask:449-phase4-slices`).
+//
+// The GM, 2026-10-01: *"I do want these files to end up on main ... when something lands on the main, then we regenerate ... if they
+// would change, but we do not regenerate them otherwise."* So render-sync asks for the build after the map renders, on their model: a
+// STAMP of every input, written beside the site, and a build only when the stamp differs (spec FR-010). The inputs are what the build
+// reads: every file under `research/` that is not itself built and is not prose about the record, the glossary's JSON, and the build's
+// own code. The code was the engine modules the Python build imported; it is now the program that builds, hashed whole (the
+// binary-plus-inputs key `ask:449-phase4-slices` Q8 rules for the generation cache), so a stamp the Python wrote is never taken for one
+// of this build's and the first run after the port rebuilds once.
 
 use std::path::{Path, PathBuf};
 
@@ -16,17 +16,17 @@ use l7r_shared::sha256;
 use super::{SiteFiles, SITE};
 use crate::{Error, Result};
 
-/// Where the stamp lives: inside the site, so a site deleted by hand takes its stamp with it and is rebuilt.
+// Where the stamp lives: inside the site, so a site deleted by hand takes its stamp with it and is rebuilt.
 pub const STAMP: &str = ".stamp";
 const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 
-/// A file operation's result, its failure the Python's `OSError` naming the path (words no caller binds, `ask:449-usage-text`).
+// A file operation's result, its failure the Python's `OSError` naming the path (words no caller binds, `ask:449-usage-text`).
 fn io(done: std::io::Result<()>, path: &Path) -> Result<()> {
     done.map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
 
-/// A fresh, empty directory beside the site, named `<prefix><unique>`, as `tempfile.mkdtemp` makes one: the process, the time and a
-/// count within the process make the name its own.
+// A fresh, empty directory beside the site, named `<prefix><unique>`, as `tempfile.mkdtemp` makes one: the process, the time and a
+// count within the process make the name its own.
 fn fresh_dir(parent: &Path, prefix: &str) -> Result<PathBuf> {
     static MADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let stamp = std::time::SystemTime::now()
@@ -38,11 +38,11 @@ fn fresh_dir(parent: &Path, prefix: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
-/// Write the site to `out_dir` whole: built beside it and swapped in, so a reader never meets a half-written site and a page the record
-/// no longer has does not linger.
-///
-/// # Errors
-/// A directory or file it cannot make, or a swap that fails.
+// Write the site to `out_dir` whole: built beside it and swapped in, so a reader never meets a half-written site and a page the record
+// no longer has does not linger.
+//
+// # Errors
+// A directory or file it cannot make, or a swap that fails.
 pub fn write(files: &SiteFiles, out_dir: &Path) -> Result<()> {
     use std::os::unix::fs::PermissionsExt as _;
     // `os.path.abspath`: a relative path read from the working directory (`join` keeps an absolute one as it is)
@@ -75,8 +75,8 @@ pub fn write(files: &SiteFiles, out_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Is this file under `research/` something the build reads? Not the site, not a page, citations page or glossary script an older
-/// assembly wrote (perhaps still on disk in an old checkout), not prose; since feature 303 a root `.html` is never an input.
+// Is this file under `research/` something the build reads? Not the site, not a page, citations page or glossary script an older
+// assembly wrote (perhaps still on disk in an old checkout), not prose; since feature 303 a root `.html` is never an input.
 #[must_use]
 pub fn is_input(rel: &str) -> bool {
     let top = rel.split('/').next().unwrap_or("");
@@ -116,7 +116,7 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
     }
 }
 
-/// Every file under `research/` the build reads, relative to it, sorted.
+// Every file under `research/` the build reads, relative to it, sorted.
 #[must_use]
 pub fn record_files(research_dir: &Path) -> Vec<String> {
     let mut out = Vec::new();
@@ -125,8 +125,8 @@ pub fn record_files(research_dir: &Path) -> Vec<String> {
     out
 }
 
-/// One hash over every input of the build: each file's path under the tree and its content's hash (`-` for one it cannot read), then
-/// the program that builds.
+// One hash over every input of the build: each file's path under the tree and its content's hash (`-` for one it cannot read), then
+// the program that builds.
 #[must_use]
 pub fn fingerprint(tree: &Path, code: &[u8]) -> String {
     let research = tree.join("research");
@@ -149,7 +149,7 @@ pub fn fingerprint(tree: &Path, code: &[u8]) -> String {
     sha256::hex(&all)
 }
 
-/// The stamp the site was last built under; "" when there is none.
+// The stamp the site was last built under; "" when there is none.
 #[must_use]
 pub fn read_stamp(site_dir: &Path) -> String {
     crate::read(&site_dir.join(STAMP))
@@ -157,10 +157,10 @@ pub fn read_stamp(site_dir: &Path) -> String {
         .unwrap_or_default()
 }
 
-/// Build the site when its stamp differs from its inputs; true when it built. `code` is the building program's bytes.
-///
-/// # Errors
-/// The build's refusal, or the write's.
+// Build the site when its stamp differs from its inputs; true when it built. `code` is the building program's bytes.
+//
+// # Errors
+// The build's refusal, or the write's.
 pub fn rebuild_if_stale(tree: &Path, code: &[u8]) -> Result<bool> {
     let research = tree.join("research");
     let out = research.join(SITE);

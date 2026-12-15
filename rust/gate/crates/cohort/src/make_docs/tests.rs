@@ -1,4 +1,4 @@
-//! The make-target page: each part of a target's `##` line, the page's sections, and the check's verdicts and raises.
+// The make-target page: each part of a target's `##` line, the page's sections, and the check's verdicts and raises.
 
 use std::path::Path;
 

@@ -1,7 +1,7 @@
-//! The round's settling: a reply that names no check, a round whose units cannot be read, an edit found applied by hand, and each unit
-//! the blocks alone moved, settled or still owed (feature 449 T145). Feature 449 T167 cut its two tests into parts, each on a record of
-//! its own: every round with EDITs reads what is owed before and after its blocks, nine git processes a reading, and each of the two
-//! took over FR-008's tenth of a second; a part starts from the files as the parts before it left them, written where it needs them.
+// The round's settling: a reply that names no check, a round whose units cannot be read, an edit found applied by hand, and each unit
+// the blocks alone moved, settled or still owed (feature 449 T145). Feature 449 T167 cut its two tests into parts, each on a record of
+// its own: every round with EDITs reads what is owed before and after its blocks, nine git processes a reading, and each of the two
+// took over FR-008's tenth of a second; a part starts from the files as the parts before it left them, written where it needs them.
 
 use std::path::Path;
 
@@ -15,7 +15,7 @@ use crate::record::units;
 const KYAKHTA: &str =
     "<p>A short distance apart.<sup class=\"fn\" data-note=\"k\"></sup> More here, now.</p>";
 
-/// A record with every kind of owed edit in its working tree, and the page's line the round tests edit.
+// A record with every kind of owed edit in its working tree, and the page's line the round tests edit.
 fn edited(tag: &str) -> (l7r_shared::tempdir::TempDir, String, String) {
     let root = record(tag);
     edit_everything(&root);
@@ -140,7 +140,7 @@ fn a_skipped_block_the_refused_command_lines_and_a_tree_that_is_no_repository() 
     assert!(!plain.stdout.contains("round's own EDITs"));
 }
 
-/// A record with every kind of owed edit and an assembled registry, and its answer store.
+// A record with every kind of owed edit and an assembled registry, and its answer store.
 fn settling(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let root = record(tag);
     edit_everything(&root);
@@ -149,8 +149,8 @@ fn settling(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     (root, store)
 }
 
-/// Every note line of the notes with " Grounds: more." added, as the record-format round of
-/// `a_round_settles_another_check_s_quote_but_not_a_word_its_prepass_now_raises` leaves them.
+// Every note line of the notes with " Grounds: more." added, as the record-format round of
+// `a_round_settles_another_check_s_quote_but_not_a_word_its_prepass_now_raises` leaves them.
 fn grounds(root: &Path) -> String {
     std::fs::read_to_string(root.join(NOTES))
         .unwrap()
@@ -160,7 +160,7 @@ fn grounds(root: &Path) -> String {
         .collect()
 }
 
-/// The notes as that round leaves them, written by hand.
+// The notes as that round leaves them, written by hand.
 fn with_grounds(root: &Path) {
     let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
     let grounded: String = notes

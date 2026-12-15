@@ -1,4 +1,4 @@
-//! A plan's sections and blocks, and a typo told from a change.
+// A plan's sections and blocks, and a typo told from a change.
 
 use super::{
     blocks, decides_nothing, distance, lands_open_appended, stem, task_sections, typo_only,

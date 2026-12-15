@@ -1,5 +1,5 @@
-//! A unit a rolled plan holds twice, kept once (477 T465), over scratch feature directories. `GUARD_EDIT_OK`: 477 T465 its own
-//! tests.
+// A unit a rolled plan holds twice, kept once (477 T465), over scratch feature directories. `GUARD_EDIT_OK`: 477 T465 its own
+// tests.
 
 use std::path::{Path, PathBuf};
 
@@ -10,14 +10,14 @@ use crate::tempdir::TempDir;
 const MARKER: &str =
     "<!-- plan-archive: T9 to T9 moved to plan-done.md, 2026-12-13 (feature 375 FR-044) -->\n";
 
-/// Task `n`'s section saying `words`.
+// Task `n`'s section saying `words`.
 fn unit(n: u32, words: &str) -> String {
     format!(
         "### T{n} (a finding)\n\n{words}\n\n### T{n} Approach (checklist part A)\n\n1. a place\n\n"
     )
 }
 
-/// A feature directory whose plan.md lists `parts` (each its name and body) and holds `tail` after the list's end.
+// A feature directory whose plan.md lists `parts` (each its name and body) and holds `tail` after the list's end.
 fn world(tag: &str, parts: &[(&str, String)], tail: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(&format!("plan-once-{tag}"));
     let d = t.join("999-scratch");

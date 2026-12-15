@@ -1,16 +1,16 @@
-//! 461 T225 (the GM 2026-11-30: "if we find lint errors and then also a runner bug, then I'd expect those to all be fixed in the
-//! same task regardless"): the handout names a BUNDLE of up to three small related tasks of one feature, the policy's lead first.
+// 461 T225 (the GM 2026-11-30: "if we find lint errors and then also a runner bug, then I'd expect those to all be fixed in the
+// same task regardless"): the handout names a BUNDLE of up to three small related tasks of one feature, the policy's lead first.
 
 use super::*;
 
-/// 461 T230 and T231's open boxes as filed on 2026-11-30, word for word: two small performance tasks of the sampler and the builder
-/// count, filed from the same words of the GM's.
+// 461 T230 and T231's open boxes as filed on 2026-11-30, word for word: two small performance tasks of the sampler and the builder
+// count, filed from the same words of the GM's.
 const T230: &str = "- [ ] T230 [perf] [benefit: 10 min/day, GUESS: the builder count's contention calls made by hand] the sampler records host-wide pressure (/proc/pressure/io, cpu, memory: every container on the host) beside this container's own (/sys/fs/cgroup/io.pressure, cpu.pressure, memory.pressure), and make sampler-report shows both and their gap - host well above own is another container's load (the GM 2026-11-30: 'do we have monitoring in place to be aware when other Claude Code sessions are busy on the box doing things which contend for resources ... Is that something that you're able to see or observe even indirectly from within your container? Or is that something that we probably need to have some tooling for, where that tooling needs to happen outside of this container'; measured 2026-11-30 ~05:30Z: io full avg300 host 9.6 vs own 8.5, cpu some avg60 host 11.3 vs own 10.4; processes of other containers are not visible from here)\n";
 const T231: &str = "- [ ] T231 [perf] [benefit: 15 min/day, GUESS: throughput kept when another container's work ends] the builder count adjusts itself within a band (461 T159's search settled four): the pool steps down one when host io full avg300 stays over 5% (T159's stop) for 10 min, and back up one when it stays under 3% for 20 min, never past the tiers' builders setting nor under two, each step recorded with its figures like make builders-set (the GM 2026-11-30: 'do we have monitoring in place to be aware when other Claude Code sessions are busy on the box doing things which contend for resources ... Is that something that you're able to see or observe even indirectly from within your container? Or is that something that we probably need to have some tooling for, where that tooling needs to happen outside of this container'; on 2026-11-30 the session stepped from four to three by hand when the GM's other container ran)\n";
 
 const MAKEFILE: &str = "sampler-report: ## the samples\n\t@true\nbuilders-set: ## the count\n\t@true\nbuilder-brief: ## a brief\n\t@true\nbuilder-next: ## the next\n\t@true\n";
 
-/// The world of the policy's tests with `boxes` as 461's tasks.md and the Makefile above.
+// The world of the policy's tests with `boxes` as 461's tasks.md and the Makefile above.
 fn with(tag: &str, boxes: &str) -> (crate::tempdir::TempDir, std::path::PathBuf) {
     let (dir, clone) = world(tag, "");
     answered(&clone);
@@ -20,7 +20,7 @@ fn with(tag: &str, boxes: &str) -> (crate::tempdir::TempDir, std::path::PathBuf)
     (dir, clone)
 }
 
-/// The handout's pick, by its name and its command.
+// The handout's pick, by its name and its command.
 fn picked(clone: &std::path::Path, skip: &str) -> (String, String) {
     let r = ranked(clone, "");
     let all: Vec<&Ranked> = r.work.iter().filter(|w| w.work.name() != skip).collect();

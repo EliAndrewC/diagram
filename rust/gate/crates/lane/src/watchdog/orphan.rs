@@ -1,28 +1,28 @@
-//! A HELD TREE WITH NO LIVE BUILDER (477 T487): a pool tree a task or repair holds past [`ORPHAN_S`] whose builder is gone - no
-//! process stands in it ([`cwd_in`]: a headless builder the runner starts runs IN its tree, and every command a builder runs `cd`s
-//! there) and no agent the session's transcript reads as running names it in its brief ([`named`]: a builder the session briefs
-//! carries `TREE=<its tree>`) - is a finding of the watchdog's, said ONCE for that hold (its tree and `since`, read back from the
-//! watchdog's own wake lines, [`said`]). WHY: on 2026-12-13 repair r497's builder (477 T440, tree b4) ended by about 14:15Z with
-//! nothing handed in and no report; its tree stayed held, the watchdog's busy rule read the hold as work under way, and the
-//! correctness tier's snapshot, cut short behind that repair, froze promotion with 19 commits queued for 45 minutes and more, nothing
-//! working it. The re-dispatch of the runner's own repairs is 477 T482's; this wakes the session, naming the tree.
+// A HELD TREE WITH NO LIVE BUILDER (477 T487): a pool tree a task or repair holds past [`ORPHAN_S`] whose builder is gone - no
+// process stands in it ([`cwd_in`]: a headless builder the runner starts runs IN its tree, and every command a builder runs `cd`s
+// there) and no agent the session's transcript reads as running names it in its brief ([`named`]: a builder the session briefs
+// carries `TREE=<its tree>`) - is a finding of the watchdog's, said ONCE for that hold (its tree and `since`, read back from the
+// watchdog's own wake lines, [`said`]). WHY: on 2026-12-13 repair r497's builder (477 T440, tree b4) ended by about 14:15Z with
+// nothing handed in and no report; its tree stayed held, the watchdog's busy rule read the hold as work under way, and the
+// correctness tier's snapshot, cut short behind that repair, froze promotion with 19 commits queued for 45 minutes and more, nothing
+// working it. The re-dispatch of the runner's own repairs is 477 T482's; this wakes the session, naming the tree.
 
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
 
-/// GUESS knob (`LANE_WATCHDOG_ORPHAN_S`, 477 T487): how long a tree must have been held before a hold with no live builder is
-/// said. Ten minutes: past the seconds between `make builder-brief` taking a tree and its builder's launch, short against r497's
-/// 45 minutes and more of frozen promotion. A GUESS, unmeasured.
-/// PROCESS: GUESS
+// GUESS knob (`LANE_WATCHDOG_ORPHAN_S`, 477 T487): how long a tree must have been held before a hold with no live builder is
+// said. Ten minutes: past the seconds between `make builder-brief` taking a tree and its builder's launch, short against r497's
+// 45 minutes and more of frozen promotion. A GUESS, unmeasured.
+// PROCESS: GUESS
 pub const ORPHAN_S: f64 = 600.0;
-/// The knob's variable.
+// The knob's variable.
 pub const ORPHAN_KNOB: &str = "LANE_WATCHDOG_ORPHAN_S";
-/// The finding's kind, in the watchdog's log.
+// The finding's kind, in the watchdog's log.
 pub const KIND: &str = "orphan";
 
-/// The held builder trees of `trees` held `ceiling` seconds or more at `now` whose builder `lives` says is gone and whose hold
-/// (tree, `since`) is not in `said` already; a `since` that does not parse is passed over.
+// The held builder trees of `trees` held `ceiling` seconds or more at `now` whose builder `lives` says is gone and whose hold
+// (tree, `since`) is not in `said` already; a `since` that does not parse is passed over.
 #[must_use]
 pub fn orphaned(
     trees: &[Tree],
@@ -44,11 +44,11 @@ pub fn orphaned(
         .collect()
 }
 
-/// The watchdog's test of a live builder, its two halves: a process standing in the tree, a running agent's brief naming it -
-/// the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
+// The watchdog's test of a live builder, its two halves: a process standing in the tree, a running agent's brief naming it -
+// the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
 pub use l7r_gate_task::builder_tree::occupied::{cwd_in, named};
 
-/// The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines`.
+// The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines`.
 #[must_use]
 pub fn said(lines: &[serde_json::Value]) -> Vec<(String, String)> {
     lines

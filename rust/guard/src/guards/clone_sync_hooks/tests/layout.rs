@@ -1,8 +1,8 @@
 // GUARD_EDIT_OK: feature 463 T012 - fixing a guard for the new layout: RED FIRST, clone-sync's derivations in the develop branch layout
-//! THE DEVELOP BRANCH LAYOUT (feature 463 T012, unit H2; plan D2, D3; FR-008): once the registry names the coordinator's tree
-//! (`/diagram/.worktrees/coordinator`, whose `.git` is a FILE naming `/diagram/.git`), the prompt finds that tree without a claim,
-//! reads the lane's lines and its hold from the common directory, says the mid-task notice once from a record there, and a dirty
-//! tree's test run behind main is told so - each of which joined `.git` onto the tree, or asked `.git` to be a directory, before.
+// THE DEVELOP BRANCH LAYOUT (feature 463 T012, unit H2; plan D2, D3; FR-008): once the registry names the coordinator's tree
+// (`/diagram/.worktrees/coordinator`, whose `.git` is a FILE naming `/diagram/.git`), the prompt finds that tree without a claim,
+// reads the lane's lines and its hold from the common directory, says the mid-task notice once from a record there, and a dirty
+// tree's test run behind main is told so - each of which joined `.git` onto the tree, or asked `.git` to be a directory, before.
 
 use std::path::Path;
 
@@ -100,7 +100,7 @@ fn a_tree_with_no_git_above_it_keeps_its_own_git_dir() {
     assert!(!super::super::home(&at));
 }
 
-/// Main moves on one commit the coordinator's tree does not have, `origin/main` following.
+// Main moves on one commit the coordinator's tree does not have, `origin/main` following.
 fn advance(w: &World) {
     std::fs::write(w.main.join("c.txt"), "x").unwrap();
     git(&w.main, &["add", "c.txt"]);
@@ -112,8 +112,8 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(w)] if w.contains(words))
 }
 
-/// 463 T78: an edit in the registry's coordinator tree is routed as today's clone is - claimed, and a clean tree behind main
-/// fast-forwarded first - where before it was passed with no opinion, its path under no `.clones/`.
+// 463 T78: an edit in the registry's coordinator tree is routed as today's clone is - claimed, and a clean tree behind main
+// fast-forwarded first - where before it was passed with no opinion, its path under no `.clones/`.
 #[test]
 fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
     let w = World::new("layout-edit");
@@ -139,7 +139,7 @@ fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded
         .is_empty());
 }
 
-/// 463 T78: a clean coordinator tree behind main that its sync cannot fast-forward is refused, as a stale clone is.
+// 463 T78: a clean coordinator tree behind main that its sync cannot fast-forward is refused, as a stale clone is.
 #[test]
 fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
     let w = World::new("layout-stale");
@@ -151,8 +151,8 @@ fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
     ));
 }
 
-/// 463 T78: the registry names the coordinator's tree, never the session's name (D3) - so a session named for another clone, or
-/// for a repository, is not refused there by name; another live session's claim on it still is.
+// 463 T78: the registry names the coordinator's tree, never the session's name (D3) - so a session named for another clone, or
+// for a repository, is not refused there by name; another live session's claim on it still is.
 #[test]
 fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
     let w = World::new("layout-names");
@@ -176,9 +176,9 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
     );
 }
 
-/// 463 T146 (the GM, 2026-12-03, naming his coordinating session `Diagram`): in the layout a session may carry any name, the
-/// repository's own included - its first prompt says neither of the unnamed-session notices (the old clones layout keeps both,
-/// `an_unnamed_session_is_told_once`).
+// 463 T146 (the GM, 2026-12-03, naming his coordinating session `Diagram`): in the layout a session may carry any name, the
+// repository's own included - its first prompt says neither of the unnamed-session notices (the old clones layout keeps both,
+// `an_unnamed_session_is_told_once`).
 #[test]
 fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
     let w = World::new("layout-unnamed");
@@ -189,8 +189,8 @@ fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
     }
 }
 
-/// `develop` one commit past the coordinator's tree and main (the correctness tier promoted work the tree lacks), the tree left clean
-/// at main's tip.
+// `develop` one commit past the coordinator's tree and main (the correctness tier promoted work the tree lacks), the tree left clean
+// at main's tip.
 pub(super) fn developed(w: &World, tree: &Path) -> String {
     std::fs::write(tree.join("d.txt"), "x").unwrap();
     git(tree, &["add", "d.txt"]);
@@ -200,9 +200,9 @@ pub(super) fn developed(w: &World, tree: &Path) -> String {
     git(&w.main, &["rev-parse", "refs/heads/develop"]).out
 }
 
-/// 463 T100: the coordinator's tree tracks `develop` in the new layout (the tools build from it and its builders start there, 464
-/// T62; its filings go onto `staging`, which `develop` is promoted from) - so a clean tree holding main but not `develop`'s tip is
-/// stale, and its sync-in, which takes `develop` there, is run first.
+// 463 T100: the coordinator's tree tracks `develop` in the new layout (the tools build from it and its builders start there, 464
+// T62; its filings go onto `staging`, which `develop` is promoted from) - so a clean tree holding main but not `develop`'s tip is
+// stale, and its sync-in, which takes `develop` there, is run first.
 #[test]
 fn a_coordinators_tree_behind_develop_is_brought_to_it() {
     let w = World::new("layout-develop");
@@ -220,7 +220,7 @@ fn a_coordinators_tree_behind_develop_is_brought_to_it() {
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]).out, develop);
 }
 
-/// 463 T100: a clean coordinator tree behind `develop` that its sync cannot move is refused, naming `develop`.
+// 463 T100: a clean coordinator tree behind `develop` that its sync cannot move is refused, naming `develop`.
 #[test]
 fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     let w = World::new("layout-develop-stale");
@@ -230,7 +230,7 @@ fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
 }
 
-/// The coordinator's tree's switch record set to `hand-in-base` `staged`, committed there so the tree stays clean.
+// The coordinator's tree's switch record set to `hand-in-base` `staged`, committed there so the tree stays clean.
 fn staged(tree: &Path) {
     std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
     std::fs::write(
@@ -242,9 +242,9 @@ fn staged(tree: &Path) {
     git(tree, &["commit", "-q", "-m", "staged"]);
 }
 
-/// 477 T452: under the staged tiers the coordinator's tree takes `develop` (its filings go onto `staging`), never GitHub main, whose
-/// commits promotion's integrate brings - so a clean tree holding `develop` but not main's newest commit is no stale base: its edit
-/// is let through, nothing merged; and a dirty tree's test run is told nothing of main. `develop` still binds it.
+// 477 T452: under the staged tiers the coordinator's tree takes `develop` (its filings go onto `staging`), never GitHub main, whose
+// commits promotion's integrate brings - so a clean tree holding `develop` but not main's newest commit is no stale base: its edit
+// is let through, nothing merged; and a dirty tree's test run is told nothing of main. `develop` still binds it.
 #[test]
 fn a_staged_coordinators_tree_is_never_judged_against_main() {
     let w = World::new("layout-staged");

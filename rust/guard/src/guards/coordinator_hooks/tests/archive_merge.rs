@@ -1,6 +1,6 @@
-//! `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` THE HAND MERGE OF AN ARCHIVE (477 T451): while a merge is in progress in the
-//! coordinator's tree (its `MERGE_HEAD`), a write under `specs/<feature>/archive/` is refused even with the escape or its permit,
-//! the refusal naming `git merge --abort` then `make archive-split F=<feature>`; with no merge, the archive's rules are as before.
+// `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` THE HAND MERGE OF AN ARCHIVE (477 T451): while a merge is in progress in the
+// coordinator's tree (its `MERGE_HEAD`), a write under `specs/<feature>/archive/` is refused even with the escape or its permit,
+// the refusal naming `git merge --abort` then `make archive-split F=<feature>`; with no merge, the archive's rules are as before.
 
 use serde_json::json;
 
@@ -11,7 +11,7 @@ const PART: &str = "specs/477-lane-builder-followups/archive/plan-03.md";
 const ROUTE: &str =
     "git merge --abort, then make archive-split F=477 (it writes the parts and index.json whole)";
 
-/// `world`'s layout with a merge begun in the coordinator's tree: `MERGE_HEAD` in the tree's own git directory.
+// `world`'s layout with a merge begun in the coordinator's tree: `MERGE_HEAD` in the tree's own git directory.
 fn merging(tag: &str) -> (crate::shared::tempdir::TempDir, std::path::PathBuf) {
     let (dir, clone) = super::world(tag);
     put(&clone.join(PART), "x\n");
@@ -65,9 +65,9 @@ fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     assert!(!refused(&bare, ROUTE));
 }
 
-/// 477 T562 (485 T47's process-drift DRIFTED): a git write naming the archive directory `specs/<f>/archive` itself - a checkout
-/// of one side, an escaped one or a bare discard - hand-merges every part under it, so a merge in progress refuses it as it does
-/// a file under it, naming the route.
+// 477 T562 (485 T47's process-drift DRIFTED): a git write naming the archive directory `specs/<f>/archive` itself - a checkout
+// of one side, an escaped one or a bare discard - hand-merges every part under it, so a merge in progress refuses it as it does
+// a file under it, naming the route.
 #[test]
 fn a_git_write_of_the_archive_directory_itself_while_a_merge_is_in_progress_is_refused() {
     let (_dir, clone) = merging("archive-merge-dir");

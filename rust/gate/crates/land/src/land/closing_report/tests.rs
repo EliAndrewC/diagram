@@ -1,5 +1,5 @@
-//! 468 T148: the feature report a closing tick asks, written only where the tasks are the feature's
-//! last open boxes and no report.md stands; a writer's refusal said.
+// 468 T148: the feature report a closing tick asks, written only where the tasks are the feature's
+// last open boxes and no report.md stands; a writer's refusal said.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -9,7 +9,7 @@ use l7r_shared::tempdir::TempDir;
 
 use super::written;
 
-/// A repository holding feature 9001's tasks.md with `tasks`, committed.
+// A repository holding feature 9001's tasks.md with `tasks`, committed.
 fn tree(tag: &str, tasks: &str) -> TempDir {
     let dir = repo(tag);
     put(&dir, "specs/9001-x/tasks.md", tasks);
@@ -22,7 +22,7 @@ fn ids(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A writer that writes a stub report and counts its calls.
+// A writer that writes a stub report and counts its calls.
 fn stub(calls: &Cell<u32>) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
     move |tree: &Path, feature: &str| {
         calls.set(calls.get() + 1);

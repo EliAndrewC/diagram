@@ -1,12 +1,12 @@
-//! PROCESS: `TOOL_CALLS_BATCHED`
-//! `batching-hooks` (ported from the shell of the same name, feature 449 T020): A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a
-//! round trip of the whole context, so lookups a session already knows it needs go together, as parallel tool calls. History is one
-//! entry a TURN, `1` for a bare quick read and `0` for anything else (GM 2026-09-26, option A); a notice speaks one turn before the bar
-//! on any single call and costs no round trip (feature 249); a refusal clears the window and doubles the bar, which decays as turns
-//! batch. An image Read is acting on a result, never recon (GM 2026-08-26).
-//!
-//! Plan T020's decisions: (a) the state line's format and path unchanged; (b) the notice's log line in-line; (c) a suite's `--only`
-//! matches by event alone.
+// PROCESS: `TOOL_CALLS_BATCHED`
+// `batching-hooks` (ported from the shell of the same name, feature 449 T020): A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a
+// round trip of the whole context, so lookups a session already knows it needs go together, as parallel tool calls. History is one
+// entry a TURN, `1` for a bare quick read and `0` for anything else (GM 2026-09-26, option A); a notice speaks one turn before the bar
+// on any single call and costs no round trip (feature 249); a refusal clears the window and doubles the bar, which decays as turns
+// batch. An image Read is acting on a result, never recon (GM 2026-08-26).
+//
+// Plan T020's decisions: (a) the state line's format and path unchanged; (b) the notice's log line in-line; (c) a suite's `--only`
+// matches by event alone.
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -16,7 +16,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The guard.
+// The guard.
 pub const GUARD: Guard = Guard {
     name: "batching-hooks",
     events: &["PreToolUse", "PostToolUse", "status"],
@@ -41,7 +41,7 @@ const NOT_RECON: [&str; 13] = [
 ];
 const IMAGES: [&str; 6] = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"];
 
-/// The thresholds, and the clock.
+// The thresholds, and the clock.
 pub(crate) struct Config {
     pub threshold: u64,
     pub window: usize,
@@ -67,16 +67,16 @@ impl Config {
     }
 }
 
-/// THE SUITE'S CLOCK (feature 449 T98): `BATCH_CLOCK` names a file holding the time in milliseconds, honored only beside a fixture's own
-/// `BATCH_STATE_DIR`, so a session's hook never reads it. The suite slept 0.75 s before each simulated turn and 2.1 s in a slow one to
-/// move the wall clock - 29.3 s of a suite run alone (2026-11-11) - and now advances this file instead.
+// THE SUITE'S CLOCK (feature 449 T98): `BATCH_CLOCK` names a file holding the time in milliseconds, honored only beside a fixture's own
+// `BATCH_STATE_DIR`, so a session's hook never reads it. The suite slept 0.75 s before each simulated turn and 2.1 s in a slow one to
+// move the wall clock - 29.3 s of a suite run alone (2026-11-11) - and now advances this file instead.
 fn fixture_clock(env: &dyn Fn(&str) -> Option<String>) -> Option<u64> {
     env("BATCH_STATE_DIR").filter(|d| !d.is_empty())?;
     let file = env("BATCH_CLOCK")?;
     std::fs::read_to_string(file).ok()?.trim().parse().ok()
 }
 
-/// The state line: `<last pre> <calls> <rearm> <history>`.
+// The state line: `<last pre> <calls> <rearm> <history>`.
 struct State {
     path: PathBuf,
     last_pre: u64,
@@ -255,7 +255,7 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
     out
 }
 
-/// EXACTLY ONE history entry per TURN: a second call in the same turn rewrites the entry to `0`, the turn having been batched.
+// EXACTLY ONE history entry per TURN: a second call in the same turn rewrites the entry to `0`, the turn having been batched.
 fn posttool(event: &Event, c: &Config, st: &mut State, text: &str) {
     let dur = c.now_ms.saturating_sub(st.last_pre);
     st.hist.pop();

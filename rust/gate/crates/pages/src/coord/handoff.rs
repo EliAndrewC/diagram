@@ -1,21 +1,21 @@
-//! A FEATURE'S HANDOFF ROLLED OVER BY SESSION (477 T527): each write and check session of a research feature's queue appends its
-//! `## Session <name>` section to `specs/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session and
-//! the md-size bar refused the queue's filing at its end: 487's reached 28,633 bytes after queue 2 (2026-12-14), split by hand into
-//! `handoff-1-queue-1.md`. Now an append that would take the handoff past [`BAR`] first moves its whole earlier sections - every one
-//! before the last `## ` heading, or every one where the line itself opens the next - into the next numbered part,
-//! `handoff-<n>.md`, a pointer line naming them left where they stood, as the hand split left one; the session's own section stays
-//! whole in the head, which its readers name. One session alone past the bar has nothing earlier to move and is appended, for
-//! md-size to name. The head and the part are staged, so a session's commit takes both.
+// A FEATURE'S HANDOFF ROLLED OVER BY SESSION (477 T527): each write and check session of a research feature's queue appends its
+// `## Session <name>` section to `specs/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session and
+// the md-size bar refused the queue's filing at its end: 487's reached 28,633 bytes after queue 2 (2026-12-14), split by hand into
+// `handoff-1-queue-1.md`. Now an append that would take the handoff past [`BAR`] first moves its whole earlier sections - every one
+// before the last `## ` heading, or every one where the line itself opens the next - into the next numbered part,
+// `handoff-<n>.md`, a pointer line naming them left where they stood, as the hand split left one; the session's own section stays
+// whole in the head, which its readers name. One session alone past the bar has nothing earlier to move and is appended, for
+// md-size to name. The head and the part are staged, so a session's commit takes both.
 
 use std::path::{Path, PathBuf};
 
 use l7r_shared::speckit::{py_name, py_parent};
 
-/// PROCESS: GUESS
-/// The md-size bar (`checks`' `md_size::CAP`), which the handoff is held within.
+// PROCESS: GUESS
+// The md-size bar (`checks`' `md_size::CAP`), which the handoff is held within.
 pub const BAR: usize = 20_000;
 
-/// Whether `path` is a feature's handoff, `specs/<feature>/briefs/handoff.md`.
+// Whether `path` is a feature's handoff, `specs/<feature>/briefs/handoff.md`.
 #[must_use]
 fn is_handoff(path: &Path) -> bool {
     let briefs = py_parent(path);
@@ -24,7 +24,7 @@ fn is_handoff(path: &Path) -> bool {
         && py_name(&py_parent(&py_parent(&briefs))) == "specs"
 }
 
-/// The next part's number: one past the highest `handoff-<n>...md` beside the head.
+// The next part's number: one past the highest `handoff-<n>...md` beside the head.
 fn next_number(dir: &Path) -> u32 {
     std::fs::read_dir(dir)
         .into_iter()
@@ -40,7 +40,7 @@ fn next_number(dir: &Path) -> u32 {
         + 1
 }
 
-/// The byte offset of each line of `text` opening `## `.
+// The byte offset of each line of `text` opening `## `.
 fn headings(text: &str) -> Vec<usize> {
     let mut at = 0;
     let mut out = Vec::new();
@@ -53,12 +53,12 @@ fn headings(text: &str) -> Vec<usize> {
     out
 }
 
-/// Roll the handoff at `path` over before `line` is appended, where the append would take it past [`BAR`]: the part written, or
-/// none where nothing moved.
-///
-/// # Errors
-///
-/// What the part's or the head's write raised.
+// Roll the handoff at `path` over before `line` is appended, where the append would take it past [`BAR`]: the part written, or
+// none where nothing moved.
+//
+// # Errors
+//
+// What the part's or the head's write raised.
 pub fn roll(path: &Path, line: &str) -> Result<Option<PathBuf>, String> {
     if !is_handoff(path) {
         return Ok(None);

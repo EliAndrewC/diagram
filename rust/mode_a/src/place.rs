@@ -1,13 +1,13 @@
-//! The place card: what a reader gets for clicking the settlement's own title placard (`interactive/place.py`, feature 156; ported by
-//! feature 449 T150, the engine port's step 2, the Python deleted by its part B, held by `page/held.rs`).
-//!
-//! The GM, 2026-08-29: *"if someone clicks on the title card, I want to have a brief 'what is this place' overview."* Everything the card
-//! states is MEASURED (the map's own manifest and ink), CANON (`l7r.md`, what a tier is and how many live in a household) or AUTHORED (the
-//! map's notes) - never a per-map special case here (spec FR-014). It does NOT rank kinds of hamlet (nothing answers it), does NOT claim
-//! wet-rice dominance (the research pass came back NOT-FOUND), and says so where it rests on canon the record contradicts (FR-008a).
-//!
-//! Research:
-//!     card plumbing - NONE: wording, joining and assembly; what the card states is read from the map, the notes and the record, each rule claimed beside its unit
+// The place card: what a reader gets for clicking the settlement's own title placard (`interactive/place.py`, feature 156; ported by
+// feature 449 T150, the engine port's step 2, the Python deleted by its part B, held by `page/held.rs`).
+//
+// The GM, 2026-08-29: *"if someone clicks on the title card, I want to have a brief 'what is this place' overview."* Everything the card
+// states is MEASURED (the map's own manifest and ink), CANON (`l7r.md`, what a tier is and how many live in a household) or AUTHORED (the
+// map's notes) - never a per-map special case here (spec FR-014). It does NOT rank kinds of hamlet (nothing answers it), does NOT claim
+// wet-rice dominance (the research pass came back NOT-FOUND), and says so where it rests on canon the record contradicts (FR-008a).
+//
+// Research:
+//     card plumbing - NONE: wording, joining and assembly; what the card states is read from the map, the notes and the record, each rule claimed beside its unit
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -20,44 +20,44 @@ use crate::dwellings::{is_dwelling, HOUSEHOLD};
 use crate::notes::{get, Dict, MapNotes};
 use crate::page::value::items;
 
-/// `l7r.md`'s ~5 inhabitants per household, taken from the leaf so the card keeps no copy of its own (settlement-review round 5).
-///
-/// Research: inhabitants per household - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.html: five
+// `l7r.md`'s ~5 inhabitants per household, taken from the leaf so the card keeps no copy of its own (settlement-review round 5).
+//
+// Research: inhabitants per household - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.html: five
 pub const PER_HOUSEHOLD: i64 = HOUSEHOLD;
-/// [`PER_HOUSEHOLD`] as a float, for a households value Python multiplied as one - the one figure, written once.
+// [`PER_HOUSEHOLD`] as a float, for a households value Python multiplied as one - the one figure, written once.
 #[allow(clippy::cast_precision_loss, reason = "five, exact in an f64")]
 const PER_HOUSEHOLD_F64: f64 = PER_HOUSEHOLD as f64;
 
-/// `l7r.md`'s median-domain table, for the one ranking the card is allowed to make - of TIERS - interpolated into the hamlet's text
-/// rather than typed into it (settlement-review round 7).
-///
-/// Research: the tiers' counts - CANON: l7r.md's median domain, 1,296 hamlets to its 216 villages
+// `l7r.md`'s median-domain table, for the one ranking the card is allowed to make - of TIERS - interpolated into the hamlet's text
+// rather than typed into it (settlement-review round 7).
+//
+// Research: the tiers' counts - CANON: l7r.md's median domain, 1,296 hamlets to its 216 villages
 pub const HAMLETS_PER_DOMAIN: i64 = 1296;
-/// The villages of the median domain.
-///
-/// Research: the tiers' counts - CANON: l7r.md's median domain, 216 villages
+// The villages of the median domain.
+//
+// Research: the tiers' counts - CANON: l7r.md's median domain, 216 villages
 pub const VILLAGES_PER_DOMAIN: i64 = 216;
-/// The hamlets' share of the median domain's people.
-///
-/// Research: the tiers' counts - CANON: l7r.md's median domain, 40% of its inhabitants living in a hamlet
+// The hamlets' share of the median domain's people.
+//
+// Research: the tiers' counts - CANON: l7r.md's median domain, 40% of its inhabitants living in a hamlet
 pub const HAMLET_SHARE: &str = "40%";
 
-/// The class whose destination the GM singled out, the one class that gets a default annotation.
+// The class whose destination the GM singled out, the one class that gets a default annotation.
 pub const LANE: &str = "village lane";
-/// The windbreak class (feature 261).
+// The windbreak class (feature 261).
 pub const WINDBREAK: &str = "windbreak";
-/// The farmstead grove class (feature 291).
+// The farmstead grove class (feature 291).
 pub const HOMESTEAD_GROVE: &str = "homestead grove";
 
-/// The quarters a regional wind's belt may name: the northwest, or one of its two sides.
-///
-/// Research:
-///     the regional quarters - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: every belt on the north and west of its houses, or on one of those two sides, unless the map declares a wind of its own
+// The quarters a regional wind's belt may name: the northwest, or one of its two sides.
+//
+// Research:
+//     the regional quarters - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: every belt on the north and west of its houses, or on one of those two sides, unless the map declares a wind of its own
 pub const REGIONAL_QUARTERS: [&str; 3] = ["NW", "N", "W"];
 
-/// The quarter a belt stands toward, named by where the wind blows from - ONE direction, never the two sides of a hook (feature 261).
-///
-/// Research: the wind's quarter named - NONE: a compass abbreviation spelled out
+// The quarter a belt stands toward, named by where the wind blows from - ONE direction, never the two sides of a hook (feature 261).
+//
+// Research: the wind's quarter named - NONE: a compass abbreviation spelled out
 pub const WIND_NAMES: [(&str, &str); 8] = [
     ("N", "north"),
     ("NE", "northeast"),
@@ -69,9 +69,9 @@ pub const WIND_NAMES: [(&str, &str); 8] = [
     ("NW", "northwest"),
 ];
 
-/// The farmstead grove's sides, said.
-///
-/// Research: card plumbing - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: two sides the windward pair, three open at the front, four broken once at the front
+// The farmstead grove's sides, said.
+//
+// Research: card plumbing - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: two sides the windward pair, three open at the front, four broken once at the front
 pub const SIDES_WORDS: [(i32, &str); 3] = [
     (
         2,
@@ -87,9 +87,9 @@ pub const SIDES_WORDS: [(i32, &str); 3] = [
     ),
 ];
 
-/// The `### Place` keys the card understands; anything else is ignored rather than guessed at.
-///
-/// Research: the place keys - NONE: the notes' keys the card reads
+// The `### Place` keys the card understands; anything else is ignored rather than guessed at.
+//
+// Research: the place keys - NONE: the notes' keys the card reads
 pub const PLACE_KEYS: [&str; 7] = [
     "district",
     "district direction",
@@ -100,7 +100,7 @@ pub const PLACE_KEYS: [&str; 7] = [
     "also",
 ];
 
-/// What one tier IS, in terms a player can use at the table (`place.Kind`), from `assets/place.json`.
+// What one tier IS, in terms a player can use at the table (`place.Kind`), from `assets/place.json`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kind {
     pub noun: String,
@@ -111,7 +111,7 @@ pub struct Kind {
     pub default_population: Value,
 }
 
-/// `str.format` of a tier's text with the domain's counts: `{NAME}` and `{NAME:,}`, `{{` and `}}`.
+// `str.format` of a tier's text with the domain's counts: `{NAME}` and `{NAME:,}`, `{{` and `}}`.
 fn format_what(text: &str) -> Result<String, Error> {
     let mut out = String::new();
     let mut rest = text;
@@ -148,7 +148,7 @@ fn format_what(text: &str) -> Result<String, Error> {
     Ok(out + rest)
 }
 
-/// A count as `{n}` or `{n:,}` writes it.
+// A count as `{n}` or `{n:,}` writes it.
 fn count(n: i64, spec: &str) -> Option<String> {
     match spec {
         "" => Some(n.to_string()),
@@ -157,7 +157,7 @@ fn count(n: i64, spec: &str) -> Option<String> {
     }
 }
 
-/// `f"{n:,}"` of an integer.
+// `f"{n:,}"` of an integer.
 fn grouped(n: i64) -> String {
     let digits = n.unsigned_abs().to_string();
     let mut out = String::new();
@@ -178,15 +178,15 @@ fn text(v: Option<&Value>) -> String {
     v.map_or_else(String::new, py_str)
 }
 
-/// The tiers the card describes, keyed by `meta.scale`.
-///
-/// Research:
-///     what each tier is - research/questions/0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html
-///     a city's figure takes in its samurai country estates - CANON: the GM's request of feature 156, a provincial city's ~3,000 includes the samurai country estates, not the farmers
-///     a hamlet's dead at the village's grounds - research/questions/0236-where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing.html: no cremation ground of its own; its dead burned and buried at the main village's, which holds the district's grounds
-///
-/// # Errors
-/// `place.json` unreadable, or a tier's text naming a count the card does not know.
+// The tiers the card describes, keyed by `meta.scale`.
+//
+// Research:
+//     what each tier is - research/questions/0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html
+//     a city's figure takes in its samurai country estates - CANON: the GM's request of feature 156, a provincial city's ~3,000 includes the samurai country estates, not the farmers
+//     a hamlet's dead at the village's grounds - research/questions/0236-where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing.html: no cremation ground of its own; its dead burned and buried at the main village's, which holds the district's grounds
+//
+// # Errors
+// `place.json` unreadable, or a tier's text naming a count the card does not know.
 pub fn kinds(tree: &Path) -> Result<Vec<(String, Kind)>, Error> {
     crate::reads::asset(tree, "place.json");
     let content = l7r_gate_research::content::content(tree, "place.json")?;
@@ -212,9 +212,9 @@ pub fn kinds(tree: &Path) -> Result<Vec<(String, Kind)>, Error> {
     Ok(out)
 }
 
-/// `a`, `a and b`, `a, b and c` - the serial comma is not the house style here.
-///
-/// Research: the card's lists - CONVENTION: `a, b and c`, no serial comma, the house style here
+// `a`, `a and b`, `a, b and c` - the serial comma is not the house style here.
+//
+// Research: the card's lists - CONVENTION: `a, b and c`, no serial comma, the house style here
 #[must_use]
 pub fn join(items: &[String]) -> String {
     match items {
@@ -224,7 +224,7 @@ pub fn join(items: &[String]) -> String {
     }
 }
 
-/// An object of `place.json` as ordered pairs of text.
+// An object of `place.json` as ordered pairs of text.
 fn pairs(content: &Value, name: &str) -> Vec<(String, Value)> {
     content
         .get(name)
@@ -233,13 +233,13 @@ fn pairs(content: &Value, name: &str) -> Vec<(String, Value)> {
         .unwrap_or_default()
 }
 
-/// What this map grows, from the crop classes actually on it (spec FR-010, FR-014): a group with nothing present skipped, and empty when
-/// it grows nothing the vocabulary knows.
-///
-/// Research: what the map grows - NONE: the crop classes drawn, grouped and said in `place.json`'s words
-///
-/// # Errors
-/// `place.json` unreadable.
+// What this map grows, from the crop classes actually on it (spec FR-010, FR-014): a group with nothing present skipped, and empty when
+// it grows nothing the vocabulary knows.
+//
+// Research: what the map grows - NONE: the crop classes drawn, grouped and said in `place.json`'s words
+//
+// # Errors
+// `place.json` unreadable.
 pub fn crop_sentence(tree: &Path, present: &BTreeSet<String>) -> Result<String, Error> {
     crate::reads::asset(tree, "place.json");
     let content = l7r_gate_research::content::content(tree, "place.json")?;
@@ -273,7 +273,7 @@ pub fn crop_sentence(tree: &Path, present: &BTreeSet<String>) -> Result<String, 
     Ok(parts.join(" "))
 }
 
-/// A JSON number's value, for the card's arithmetic.
+// A JSON number's value, for the card's arithmetic.
 fn number(v: &Value) -> Option<f64> {
     match v {
         Value::Number(n) => n.as_f64(),
@@ -282,7 +282,7 @@ fn number(v: &Value) -> Option<f64> {
     }
 }
 
-/// `int(population)` of a figure `meta` or the tier gave.
+// `int(population)` of a figure `meta` or the tier gave.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "Python's int() truncates toward zero; a population is far inside i64"
@@ -311,19 +311,19 @@ fn population_int(v: &Value) -> Result<i64, Error> {
     }
 }
 
-/// The dwelling count, EXACT, and the population, tilde-marked (`place.size_sentence`; the GM, 2026-08-29: *"You should not use a ~ for
-/// the number of farmhouses, because that actually IS an exact map feature"*). The tier's own figure first, else `meta.population`, else
-/// five to a declared household; the households named only where the arithmetic would not work.
-///
-/// Research:
-///     population from households - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.html: five to a
-///         DECLARED household (the meta households, not the drawn houses) where neither the tier records a figure of its own nor
-///         the map's meta states its own `population`, the two overrides taken in that order
-///     households named beside farmhouses - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.drawing.html:
-///         stated only where the drawn count differs from the declared households
-///
-/// # Errors
-/// A population, or a households value given as text, no integer can be read from (the Python's `int()`).
+// The dwelling count, EXACT, and the population, tilde-marked (`place.size_sentence`; the GM, 2026-08-29: *"You should not use a ~ for
+// the number of farmhouses, because that actually IS an exact map feature"*). The tier's own figure first, else `meta.population`, else
+// five to a declared household; the households named only where the arithmetic would not work.
+//
+// Research:
+//     population from households - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.html: five to a
+//         DECLARED household (the meta households, not the drawn houses) where neither the tier records a figure of its own nor
+//         the map's meta states its own `population`, the two overrides taken in that order
+//     households named beside farmhouses - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.drawing.html:
+//         stated only where the drawn count differs from the declared households
+//
+// # Errors
+// A population, or a households value given as text, no integer can be read from (the Python's `int()`).
 pub fn size_sentence(kind: &Kind, meta: &Map<String, Value>, houses: i64) -> Result<String, Error> {
     let mut parts = Vec::new();
     if houses != 0 {
@@ -372,11 +372,11 @@ pub fn size_sentence(kind: &Kind, meta: &Map<String, Value>, houses: i64) -> Res
     Ok(parts.join(", "))
 }
 
-/// Where this place sits, from what its notes record - nothing when they record nothing (`place.where_sentences`). A hamlet BELONGS to its
-/// district; a village IS its district and is never said to belong to one (the GM, 2026-08-29: "there is no reason to ever say what
-/// village district a village belongs to"); the Imperial road's sentence says where the road LIES, not how it runs.
-///
-/// Research: where a place sits - CANON: the GM 2026-08-29 (specs/156-place-card-and-notes/request.md: "the name of the village is always the name of the village district"), a village is its district; l7r.md's "Demographics", the county town being its county's seat; the rest is the map's notes in their own words
+// Where this place sits, from what its notes record - nothing when they record nothing (`place.where_sentences`). A hamlet BELONGS to its
+// district; a village IS its district and is never said to belong to one (the GM, 2026-08-29: "there is no reason to ever say what
+// village district a village belongs to"); the Imperial road's sentence says where the road LIES, not how it runs.
+//
+// Research: where a place sits - CANON: the GM 2026-08-29 (specs/156-place-card-and-notes/request.md: "the name of the village is always the name of the village district"), a village is its district; l7r.md's "Demographics", the county town being its county's seat; the rest is the map's notes in their own words
 #[must_use]
 pub fn where_sentences(scale: &str, place: &Dict) -> Vec<String> {
     let mut out = Vec::new();
@@ -418,13 +418,13 @@ pub fn where_sentences(scale: &str, place: &Dict) -> Vec<String> {
     out
 }
 
-/// Where this map's lanes lead, when its notes do not say (spec FR-021): the connector track toward the district's main village, whose
-/// name the district takes (`l7r.md`, Place Names). It names no direction - a route off the sheet is not something the map knows
-/// (settlement-review, 2026-08-29).
-///
-/// Research:
-///     connector leads to the district's village - research/questions/0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html:
-///         the district a hamlet belongs to is named for the village its lanes lead to
+// Where this map's lanes lead, when its notes do not say (spec FR-021): the connector track toward the district's main village, whose
+// name the district takes (`l7r.md`, Place Names). It names no direction - a route off the sheet is not something the map knows
+// (settlement-review, 2026-08-29).
+//
+// Research:
+//     connector leads to the district's village - research/questions/0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html:
+//         the district a hamlet belongs to is named for the village its lanes lead to
 #[must_use]
 pub fn lane_default(scale: &str, place: &Dict) -> String {
     match get(place, "district").filter(|d| !d.is_empty() && scale == "hamlet") {
@@ -433,22 +433,22 @@ pub fn lane_default(scale: &str, place: &Dict) -> String {
     }
 }
 
-/// `str(meta.get("name") or "This settlement")`.
+// `str(meta.get("name") or "This settlement")`.
 fn name_of(meta: &Map<String, Value>) -> String {
     meta.get("name")
         .filter(|v| truthy(v))
         .map_or_else(|| "This settlement".to_owned(), py_str)
 }
 
-/// Which side THIS map's windbreak stands on, and why (feature 261): the regional northwest, or a local wind the map declares (the GM,
-/// 2026-09-26: "only when declared"); nothing where the map records no wind, or pairs the regional wind with a quarter other than
-/// the northwest or one of its two sides (449 T301: no writer pairs them, measured 2026-11-22 - the five pool hamlets' records all
-/// NW, no live writer of `wind_source` - so the pair is refused rather than printed as a region's wind from the southeast).
-///
-/// Research:
-///     windbreak toward the winter wind - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.html, research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html:
-///         the regional northwest unless a local wind is declared, the belt on the north and west or one of the two - so a regional quarter is NW, N or W
-///     a declared northwest wind - NONE: a declared wind from the quarter the region's own wind blows from names that wind, so its card reads as the regional one rather than as departing from itself (449 T317)
+// Which side THIS map's windbreak stands on, and why (feature 261): the regional northwest, or a local wind the map declares (the GM,
+// 2026-09-26: "only when declared"); nothing where the map records no wind, or pairs the regional wind with a quarter other than
+// the northwest or one of its two sides (449 T301: no writer pairs them, measured 2026-11-22 - the five pool hamlets' records all
+// NW, no live writer of `wind_source` - so the pair is refused rather than printed as a region's wind from the southeast).
+//
+// Research:
+//     windbreak toward the winter wind - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.html, research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html:
+//         the regional northwest unless a local wind is declared, the belt on the north and west or one of the two - so a regional quarter is NW, N or W
+//     a declared northwest wind - NONE: a declared wind from the quarter the region's own wind blows from names that wind, so its card reads as the regional one rather than as departing from itself (449 T317)
 #[must_use]
 pub fn windbreak_default(meta: &Map<String, Value>) -> String {
     let quarter = meta
@@ -477,17 +477,17 @@ pub fn windbreak_default(meta: &Map<String, Value>) -> String {
     }
 }
 
-/// Whether a value is a Python `int` (a bool among them).
+// Whether a value is a Python `int` (a bool among them).
 fn is_int(v: &Value) -> bool {
     v.is_boolean() || v.is_i64() || v.is_u64()
 }
 
-/// How many of THIS settlement's homesteads keep a retirement house (feature 319, plan D10), read from the map; empty where the
-/// settlement keeps the old couple under one roof.
-///
-/// Research:
-///     card plumbing - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.html: the count
-///         the map records, said as a count of this settlement
+// How many of THIS settlement's homesteads keep a retirement house (feature 319, plan D10), read from the map; empty where the
+// settlement keeps the old couple under one roof.
+//
+// Research:
+//     card plumbing - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.html: the count
+//         the map records, said as a count of this settlement
 #[must_use]
 pub fn retirement_fact(meta: &Map<String, Value>) -> String {
     let (n, households) = (meta.get("retirement_houses"), meta.get("households"));
@@ -507,16 +507,16 @@ pub fn retirement_fact(meta: &Map<String, Value>) -> String {
     }
 }
 
-/// How many sides THIS settlement's farmstead groves take, and why that roll (feature 291, FR-009); nothing on a nucleated map or one that
-/// records no side count.
-///
-/// Research:
-///     grove side count - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html, research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html:
-///         two, three or four sides, one roll a settlement
-///     full ring on flood ground - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: four sides rolled more
-///         often on flood-prone ground
-///     no side sentence on a nucleated map - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: a
-///         farmstead's own grove is drawn only where a farmhouse stands apart, so a nucleated map states no side count
+// How many sides THIS settlement's farmstead groves take, and why that roll (feature 291, FR-009); nothing on a nucleated map or one that
+// records no side count.
+//
+// Research:
+//     grove side count - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.html, research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html:
+//         two, three or four sides, one roll a settlement
+//     full ring on flood ground - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: four sides rolled more
+//         often on flood-prone ground
+//     no side sentence on a nucleated map - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: a
+//         farmstead's own grove is drawn only where a farmhouse stands apart, so a nucleated map states no side count
 #[must_use]
 pub fn homestead_grove_default(meta: &Map<String, Value>) -> String {
     let words = meta
@@ -542,7 +542,7 @@ pub fn homestead_grove_default(meta: &Map<String, Value>) -> String {
     format!("Here every farm's grove takes {words}: the shape was a regional custom, so one roll decides it for the whole settlement.{ground}")
 }
 
-/// `len(v)` of a value Python can measure.
+// `len(v)` of a value Python can measure.
 fn length(v: &Value) -> Result<i64, Error> {
     let n = match v {
         Value::Array(a) => a.len(),
@@ -561,19 +561,19 @@ fn length(v: &Value) -> Result<i64, Error> {
     Ok(i64::try_from(n).unwrap_or(i64::MAX))
 }
 
-/// How many dwellings this map DRAWS that the tier is willing to count: its drawn farmhouses (`houses`) unless the tier excludes farms,
-/// and every dwelling in `buildings`. A hamlet and a village draw only farmhouses; a town counts its farmhouses beside its other
-/// dwellings; a city counts only its non-farm dwellings (the GM, 2026-08-29: its farm fields "are deliberately not all rendered on the
-/// map"; FIXED, feature 449 T271: a town was counted as a city is, its farmhouses left out).
-///
-/// Research:
-///     card plumbing - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.drawing.html: which
-///         building kinds count as homes (DWELLING_KINDS)
-///     a town counts its farmhouses, a city none - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.drawing.html:
-///         a town counts its drawn farmhouses among its dwellings, a city counts no farmhouse at all
-///
-/// # Errors
-/// A record that is no object, or a `houses` that has no length (the Python's `AttributeError` and `TypeError`).
+// How many dwellings this map DRAWS that the tier is willing to count: its drawn farmhouses (`houses`) unless the tier excludes farms,
+// and every dwelling in `buildings`. A hamlet and a village draw only farmhouses; a town counts its farmhouses beside its other
+// dwellings; a city counts only its non-farm dwellings (the GM, 2026-08-29: its farm fields "are deliberately not all rendered on the
+// map"; FIXED, feature 449 T271: a town was counted as a city is, its farmhouses left out).
+//
+// Research:
+//     card plumbing - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.drawing.html: which
+//         building kinds count as homes (DWELLING_KINDS)
+//     a town counts its farmhouses, a city none - research/questions/0004-households-how-many-live-in-a-house-and-under-how-many-roofs-ie.drawing.html:
+//         a town counts its drawn farmhouses among its dwellings, a city counts no farmhouse at all
+//
+// # Errors
+// A record that is no object, or a `houses` that has no length (the Python's `AttributeError` and `TypeError`).
 #[expect(
     clippy::doc_markdown,
     reason = "the claim names the `DWELLING_KINDS` constant unquoted, as the claims registry records it"
@@ -607,13 +607,13 @@ pub fn dwellings_shown(manifest: &Value, kind: &Kind) -> Result<i64, Error> {
     Ok(n)
 }
 
-/// The card behind the title placard, or none for a tier the vocabulary does not describe (`place.place_card`); shaped like a class entry
-/// so the page opens it through the same modal. Where it is comes before what it grows (settlement-review round 6).
-///
-/// # Errors
-/// `place.json` unreadable, or a count or population the Python could not read.
-///
-/// Research: the title card - CONVENTION: what the tier is and its counts, then where it is before what it grows (settlement-review round 6), its basis on a hamlet's card only (spec FR-008a)
+// The card behind the title placard, or none for a tier the vocabulary does not describe (`place.place_card`); shaped like a class entry
+// so the page opens it through the same modal. Where it is comes before what it grows (settlement-review round 6).
+//
+// # Errors
+// `place.json` unreadable, or a count or population the Python could not read.
+//
+// Research: the title card - CONVENTION: what the tier is and its counts, then where it is before what it grows (settlement-review round 6), its basis on a hamlet's card only (spec FR-008a)
 pub fn place_card(
     tree: &Path,
     meta: &Map<String, Value>,

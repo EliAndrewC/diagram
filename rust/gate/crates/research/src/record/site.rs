@@ -1,15 +1,15 @@
-//! The record as a manual: a site with a navigation tree, and the whole record on one page (`record/site.py`, features 301, 303; ported
-//! by feature 449 T148, phase 4's S5, `ask:449-phase4-slices` - the first production caller of this crate's record library). The GM,
-//! 2026-10-01 (feature 301): *"a single page version which gets automatically assembled and that single page version has all of the
-//! research and all of the sources and all of the citations with a linkable table of contents at the very top"*, and the sections
-//! *"linked on the left"*; and (feature 303) the sections are `research/contents.json`, the questions homed and ordered by their tags.
-//!
-//! What `make record` writes under `research/site/` is listed in [`super::site_pages`]. Nothing is read back from what this writes: the
-//! fragments are the record. A link that lands nowhere, an id used twice, a note nothing cites, a cited work with no write-up or a work
-//! whose tags are missing or no section takes refuses the build, naming the fragment; every refusal is gathered, so one run names them all.
-//!
-//! No per-file memo (the Python's `store.MEMO`, which only `memo_check.py` filled): `ask:449-T81-slices` leaves a cache to the caller's
-//! own measurement, and the push's check runs this build whole (feature 449 T148's plan entry records the measurement).
+// The record as a manual: a site with a navigation tree, and the whole record on one page (`record/site.py`, features 301, 303; ported
+// by feature 449 T148, phase 4's S5, `ask:449-phase4-slices` - the first production caller of this crate's record library). The GM,
+// 2026-10-01 (feature 301): *"a single page version which gets automatically assembled and that single page version has all of the
+// research and all of the sources and all of the citations with a linkable table of contents at the very top"*, and the sections
+// *"linked on the left"*; and (feature 303) the sections are `research/contents.json`, the questions homed and ordered by their tags.
+//
+// What `make record` writes under `research/site/` is listed in [`super::site_pages`]. Nothing is read back from what this writes: the
+// fragments are the record. A link that lands nowhere, an id used twice, a note nothing cites, a cited work with no write-up or a work
+// whose tags are missing or no section takes refuses the build, naming the fragment; every refusal is gathered, so one run names them all.
+//
+// No per-file memo (the Python's `store.MEMO`, which only `memo_check.py` filled): `ask:449-T81-slices` leaves a cache to the caller's
+// own measurement, and the push's check runs this build whole (feature 449 T148's plan entry records the measurement).
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -38,9 +38,9 @@ mod pages;
 pub mod write;
 
 pub const SITE: &str = "site";
-/// The assets the site carries, copied from `research/assets/` - the hand-written ones. The glossary is derived.
+// The assets the site carries, copied from `research/assets/` - the hand-written ones. The glossary is derived.
 pub const ASSETS: [&str; 5] = ["record.css", "record.js", "site.css", "site.js", "theme.js"];
-/// Ids the site's own pages use, which no fragment may.
+// Ids the site's own pages use, which no fragment may.
 pub const RESERVED: [&str; 8] = [
     "contents",
     "citations",
@@ -51,19 +51,19 @@ pub const RESERVED: [&str; 8] = [
     "research",
     "drawing",
 ];
-/// The registry group of the pages read, judged worth keeping and never cited (feature 312 FR-013); its anchors carry the prefix.
+// The registry group of the pages read, judged worth keeping and never cited (feature 312 FR-013); its anchors carry the prefix.
 pub const UNCITED_GROUP: &str = "uncited-works";
 pub const UNCITED_PREFIX: &str = "uncited-";
 pub const UNCITED_TITLE: &str = "Uncited sources";
 
 static H1: LazyLock<Regex> = LazyLock::new(|| py(r#"(?s)<h1 id="([^"]+)">(.*?)</h1>"#));
-/// `<h([23]) id="([^"]+)">(.*?)</h\1>`, its back-reference written out as two branches (one heading level or the other, each closed by
-/// its own tag), so the pattern runs on the regex engine rather than the backtracking one: the same matches, a third of the build's time
-/// otherwise (feature 449 T148, measured on the real record). The level is group 1 or 4, the id 2 or 5, the text 3 or 6.
+// `<h([23]) id="([^"]+)">(.*?)</h\1>`, its back-reference written out as two branches (one heading level or the other, each closed by
+// its own tag), so the pattern runs on the regex engine rather than the backtracking one: the same matches, a third of the build's time
+// otherwise (feature 449 T148, measured on the real record). The level is group 1 or 4, the id 2 or 5, the text 3 or 6.
 static HEAD: LazyLock<Regex> =
     LazyLock::new(|| py(r#"(?s)<h(2) id="([^"]+)">(.*?)</h2>|<h(3) id="([^"]+)">(.*?)</h3>"#));
 
-/// A heading match's id and text, whichever branch matched.
+// A heading match's id and text, whichever branch matched.
 fn head_parts<'t>(m: &fancy_regex::Captures<'t>) -> (&'t str, &'t str) {
     let pick = |a: usize, b: usize| m.get(a).or_else(|| m.get(b)).map_or("", |g| g.as_str());
     (pick(2, 5), pick(3, 6))
@@ -74,10 +74,10 @@ static TRAILING_RULE: LazyLock<Regex> = LazyLock::new(|| py(r"\s*<hr>\s*$"));
 static P: LazyLock<Regex> = LazyLock::new(|| py(r"(?s)<p>(.*?)</p>"));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| py(r"(?s)<!--.*?-->"));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| py(r"(?s)^(.+?[.!?])(?:\s|$)"));
-/// What the assembly writes under a heading before the question's own opening: the "Not to be confused with:" list.
+// What the assembly writes under a heading before the question's own opening: the "Not to be confused with:" list.
 static CONFUSABLES: LazyLock<Regex> =
     LazyLock::new(|| py(r#"(?s)<div class="confusables">.*?</div>"#));
-/// A citation line of the GM's campaign notes, its parenthesized URLs, and the joining words between two sections (`canon_list`).
+// A citation line of the GM's campaign notes, its parenthesized URLs, and the joining words between two sections (`canon_list`).
 static CANON_LINE: LazyLock<Regex> = LazyLock::new(|| {
     py(r"(?s)^<p>(The GM's campaign notes, <code>[^<]+</code>), (.*?)(<!--.*?-->)?</p>(?!.)")
 });
@@ -96,12 +96,12 @@ fn esc(text: &str) -> String {
     escape(text, true)
 }
 
-/// A fragment's visible text, its session notes dropped.
+// A fragment's visible text, its session notes dropped.
 fn text_of(fragment: &str) -> String {
     page_text(&drop(&COMMENT, fragment))
 }
 
-/// The first sentence of a section's first paragraph - the line a listing shows under each question.
+// The first sentence of a section's first paragraph - the line a listing shows under each question.
 #[must_use]
 pub fn lead_of(section: &str) -> String {
     let bare = drop(&CONFUSABLES, &drop(&COMMENT, section));
@@ -116,9 +116,9 @@ pub fn lead_of(section: &str) -> String {
         .map_or_else(|| text.clone(), |s| s[1].to_owned())
 }
 
-/// A citation line naming two or more sections of the GM's campaign notes, as a bulleted list (the GM, 2026-10-02: *"when my campaign
-/// notes include a list of different sections ... then it should be listed as a bulleted list, for legibility"*); any other line, or one
-/// naming a single section, as it is.
+// A citation line naming two or more sections of the GM's campaign notes, as a bulleted list (the GM, 2026-10-02: *"when my campaign
+// notes include a list of different sections ... then it should be listed as a bulleted list, for legibility"*); any other line, or one
+// naming a single section, as it is.
 #[must_use]
 pub fn canon_list(line: &str) -> String {
     let stripped = l7r_shared::py_text::strip(line);
@@ -172,7 +172,7 @@ fn item(text: &str, heading_id: &str) -> Item {
     }
 }
 
-/// The anchor prefix of a registry group's sections and kinds: none for the works cited.
+// The anchor prefix of a registry group's sections and kinds: none for the works cited.
 #[must_use]
 pub fn group_prefix(gid: &str) -> &'static str {
     if gid == UNCITED_GROUP {
@@ -182,18 +182,18 @@ pub fn group_prefix(gid: &str) -> &'static str {
     }
 }
 
-/// The registry, taken apart into its groups and their entries.
+// The registry, taken apart into its groups and their entries.
 pub struct Registry {
     pub title: String,
     pub title_id: String,
     pub intro: String,
-    /// (group id, its own text, its entries)
+    // (group id, its own text, its entries)
     pub groups: Vec<(String, String, Vec<Item>)>,
 }
 
 impl Registry {
-    /// # Errors
-    /// The registry's fragments refused, or a front matter with no title.
+    // # Errors
+    // The registry's fragments refused, or a front matter with no title.
     pub fn new(record_dir: &Path) -> Result<Self> {
         let page = split(
             &store::registry_html(record_dir)?,
@@ -231,11 +231,11 @@ impl Registry {
     }
 }
 
-/// Every id in the record, and the ids the build refuses: one used twice anywhere, because the single page holds them all (feature 301
-/// FR-007), or one the site's own pages use.
-///
-/// # Errors
-/// The collisions, every one named.
+// Every id in the record, and the ids the build refuses: one used twice anywhere, because the single page holds them all (feature 301
+// FR-007), or one the site's own pages use.
+//
+// # Errors
+// The collisions, every one named.
 pub fn build_index(
     items: &[(String, Item)],
     registry: &Registry,
@@ -295,7 +295,7 @@ pub fn build_index(
     Ok(index)
 }
 
-/// A question's own heading made the page's title: its first `<h2>`/`<h3>` becomes the `<h1>`.
+// A question's own heading made the page's title: its first `<h2>`/`<h3>` becomes the `<h1>`.
 #[must_use]
 pub fn as_title(item_html: &str) -> String {
     let Some(m) = HEAD.captures(item_html).ok().flatten() else {
@@ -310,7 +310,7 @@ pub fn as_title(item_html: &str) -> String {
     )
 }
 
-/// The built site: each path under `site/` and its bytes, in the order the build set them (a page set twice keeps its first place).
+// The built site: each path under `site/` and its bytes, in the order the build set them (a page set twice keeps its first place).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct SiteFiles {
     pub files: Vec<(String, Vec<u8>)>,
@@ -333,7 +333,7 @@ impl SiteFiles {
         self.at.get(path).map(|i| self.files[*i].1.as_slice())
     }
 
-    /// The pages: every `.html` the site holds.
+    // The pages: every `.html` the site holds.
     #[must_use]
     pub fn pages(&self) -> usize {
         self.files
@@ -343,7 +343,7 @@ impl SiteFiles {
     }
 }
 
-/// One build of the site: the files it writes, and every refusal it found.
+// One build of the site: the files it writes, and every refusal it found.
 pub struct Build {
     record_dir: PathBuf,
     record: Record,
@@ -363,11 +363,11 @@ pub struct Build {
 }
 
 impl Build {
-    /// The record read and indexed, and the refusals found while reading it.
-    ///
-    /// # Errors
-    /// What the Python raised before its first page: the record's, the registry's or the catalog's refusal (`RecordError`), the ids
-    /// colliding, a broken table or list (the library's own kind).
+    // The record read and indexed, and the refusals found while reading it.
+    //
+    // # Errors
+    // What the Python raised before its first page: the record's, the registry's or the catalog's refusal (`RecordError`), the ids
+    // colliding, a broken table or list (the library's own kind).
     pub fn new(record_dir: &Path) -> Result<Self> {
         let record = store::load(record_dir)?;
         let tables = store::shared(&record, record_dir)?;
@@ -505,10 +505,10 @@ impl Build {
         Ok(notes)
     }
 
-    /// Every file of the site but the glossary and the assets, which [`build`] adds.
-    ///
-    /// # Errors
-    /// Every refusal, as one `RecordError`; what the Python let through, as its kind.
+    // Every file of the site but the glossary and the assets, which [`build`] adds.
+    //
+    // # Errors
+    // Every refusal, as one `RecordError`; what the Python let through, as its kind.
     pub fn run(mut self) -> Result<SiteFiles> {
         let sections: Vec<Section> = self.record.sections.clone();
         for (half, _) in HALVES {
@@ -544,7 +544,7 @@ impl Build {
         Ok(self.files)
     }
 
-    /// A section's pages in one half, each with its item.
+    // A section's pages in one half, each with its item.
     fn section_items(&self, section: &Section, half: &str) -> Vec<(Page, Item)> {
         self.record
             .in_section(&section.id, half)
@@ -570,8 +570,8 @@ impl Build {
         self.rewrite(&block, None, here, place, false)
     }
 
-    /// A COMPARATIVE source cited by a question that is not a comparative money question (feature 391, the GM 2026-10-18: such a source
-    /// is "not because we will use it to establish the actual value of a koku").
+    // A COMPARATIVE source cited by a question that is not a comparative money question (feature 391, the GM 2026-10-18: such a source
+    // is "not because we will use it to establish the actual value of a koku").
     fn comparative_misuse(
         &self,
         placed: &[Placed],
@@ -596,8 +596,8 @@ impl Build {
             .collect()
     }
 
-    /// A question's small page: links resolved while every `href` is still the record's, then the references numbered, then the notes'
-    /// keys turned to the works at the foot.
+    // A question's small page: links resolved while every `href` is still the record's, then the references numbered, then the notes'
+    // keys turned to the works at the foot.
     fn question(
         &mut self,
         page: &Page,
@@ -677,7 +677,7 @@ impl Build {
         Ok(())
     }
 
-    /// A section's page in one half - its description, its subsections, its questions - and its questions' pages.
+    // A section's page in one half - its description, its subsections, its questions - and its questions' pages.
     fn section(&mut self, half: &str, section: &Section) -> Result<()> {
         let here = sp::section_file(half, section);
         let run = self.section_items(section, half);
@@ -728,7 +728,7 @@ impl Build {
         Ok(())
     }
 
-    /// Every tag's page: exactly the questions carrying it, in the order a section lists them (spec 303 FR-014).
+    // Every tag's page: exactly the questions carrying it, in the order a section lists them (spec 303 FR-014).
     fn tags(&mut self) {
         for facet in ct::FACETS {
             for tag in sp::facet_tags(&self.record.vocab, facet) {
@@ -783,8 +783,8 @@ impl Build {
         }
     }
 
-    /// A registry group's entries under their works sections, in the sections' order and the registry's within each; an entry the
-    /// catalog refused (already a build error) follows, under no section.
+    // A registry group's entries under their works sections, in the sections' order and the registry's within each; an entry the
+    // catalog refused (already a build error) follows, under no section.
     fn grouped(&self, items: &[Item]) -> Vec<(Option<st::Section>, Vec<Item>)> {
         let by_key = by_key(items);
         let find = |k: &str| by_key.iter().find(|i| i.id == k).cloned();
@@ -806,7 +806,7 @@ impl Build {
         out
     }
 
-    /// A registry group's entries by works section, then by primary kind (feature 307); the canon, untagged, under no kind.
+    // A registry group's entries by works section, then by primary kind (feature 307); the canon, untagged, under no kind.
     fn shelves(&self, items: &[Item]) -> Vec<Shelf> {
         self.grouped(items)
             .into_iter()
@@ -835,8 +835,8 @@ impl Build {
     }
 }
 
-/// Entries by their key as the Python's `{i.id: i for i in items}` holds them: a key's first place, its last entry (a group may hold one
-/// key twice: two files of it naming one heading id, which the id check reads as one place).
+// Entries by their key as the Python's `{i.id: i for i in items}` holds them: a key's first place, its last entry (a group may hold one
+// key twice: two files of it naming one heading id, which the id check reads as one place).
 fn by_key(items: &[Item]) -> Vec<Item> {
     let mut out: Vec<Item> = Vec::new();
     for it in items {
@@ -848,11 +848,11 @@ fn by_key(items: &[Item]) -> Vec<Item> {
     out
 }
 
-/// A works section of a registry group, its kinds and their entries.
+// A works section of a registry group, its kinds and their entries.
 type Shelf = (Option<st::Section>, Vec<(Option<Label>, Vec<Item>)>);
 
-/// `markup` with each marked amount's conversion written in (feature 413); its refusals kept once each, as the Python kept them (a
-/// refusal already kept is dropped, two equal ones of one call both kept).
+// `markup` with each marked amount's conversion written in (feature 413); its refusals kept once each, as the Python kept them (a
+// refusal already kept is dropped, two equal ones of one call both kept).
 fn annotated(kept: &mut Vec<String>, table: &Table, markup: &str, place: &str) -> Result<String> {
     let (out, errs) = money::annotate(markup, place, table)?;
     let fresh: Vec<String> = errs.into_iter().filter(|e| !kept.contains(e)).collect();
@@ -860,11 +860,11 @@ fn annotated(kept: &mut Vec<String>, table: &Table, markup: &str, place: &str) -
     Ok(out)
 }
 
-/// Every file of the site, by its path under `site/`: the pages, the navigation, the glossary's script from the tree's glossary, and the
-/// assets as the record holds them.
-///
-/// # Errors
-/// [`Build::new`]'s and [`Build::run`]'s, the glossary's, or an asset that cannot be read.
+// Every file of the site, by its path under `site/`: the pages, the navigation, the glossary's script from the tree's glossary, and the
+// assets as the record holds them.
+//
+// # Errors
+// [`Build::new`]'s and [`Build::run`]'s, the glossary's, or an asset that cannot be read.
 pub fn build(record_dir: &Path, tree: &Path) -> Result<SiteFiles> {
     let mut files = Build::new(record_dir)?.run()?;
     files.set(

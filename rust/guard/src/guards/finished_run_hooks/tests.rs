@@ -1,4 +1,4 @@
-//! The guard on a stand-in `/proc` (`tests/hooks/test-finished-run-hooks.sh`, replayed through the shim, is the verdict).
+// The guard on a stand-in `/proc` (`tests/hooks/test-finished-run-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ use super::{cli, decide, hold, human, judge, report, with, Ctx};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-/// A clone with a `.git`, and an empty stand-in process table.
+// A clone with a `.git`, and an empty stand-in process table.
 pub(super) struct World {
     pub root: crate::shared::tempdir::TempDir,
     pub clone: PathBuf,
@@ -37,7 +37,7 @@ pub(super) fn world(tag: &str) -> World {
 }
 
 impl World {
-    /// A process: its name, parent, cwd, argv and stdout.
+    // A process: its name, parent, cwd, argv and stdout.
     pub(super) fn add(
         &self,
         pid: u32,
@@ -105,7 +105,7 @@ impl World {
 }
 
 impl World {
-    /// A Stop over runs that will wake the session: it says nothing (468 T131) - and the line each run's pass is recorded with.
+    // A Stop over runs that will wake the session: it says nothing (468 T131) - and the line each run's pass is recorded with.
     fn quiet_stop(&self, transcript: Option<&Path>) -> String {
         let tr = transcript.unwrap_or_else(|| Path::new(""));
         let got = transcript.map_or_else(|| self.run("Stop"), |t| self.stop_in(t));
@@ -277,7 +277,7 @@ fn a_run_the_harness_tracks_or_a_waiter_watches_lets_the_turn_close() {
     );
 }
 
-/// The notices of the session's transcript as Claude Code writes them (`set_down_hooks`' own tests' shapes, 451 T65).
+// The notices of the session's transcript as Claude Code writes them (`set_down_hooks`' own tests' shapes, 451 T65).
 fn notice(id: &str, summary: &str) -> String {
     format!(
         r#"{{"type":"user","message":{{"role":"user","content":"<task-notification>\n<task-id>{id}</task-id>\n<status>completed</status>\n<summary>{summary}</summary>\n</task-notification>"}}}}"#
@@ -285,8 +285,8 @@ fn notice(id: &str, summary: &str) -> String {
 }
 
 impl World {
-    /// The harness as a background session's process is (451 T85, measured 2026-11-21 on this session's own): its `comm` its
-    /// executable's name, `.../claude/versions/2.1.325`, and its first argument `claude bg-spare`.
+    // The harness as a background session's process is (451 T85, measured 2026-11-21 on this session's own): its `comm` its
+    // executable's name, `.../claude/versions/2.1.325`, and its first argument `claude bg-spare`.
     fn versioned_harness(&self, pid: u32) {
         self.add(
             pid,
@@ -298,8 +298,8 @@ impl World {
         );
     }
 
-    /// A run the harness `harness` holds: the shell it ran (pid 60) writing `tasks/<task>.output`, and `make <target>` (pid 100)
-    /// under it in the clone; the output file.
+    // A run the harness `harness` holds: the shell it ran (pid 60) writing `tasks/<task>.output`, and `make <target>` (pid 100)
+    // under it in the clone; the output file.
     fn held_run(&self, harness: u32, task: &str, target: &str) -> PathBuf {
         let tasks = self.root.join("tmp/-diagram/s/tasks");
         std::fs::create_dir_all(&tasks).unwrap();
@@ -317,12 +317,12 @@ impl World {
         out
     }
 
-    /// The event log's line for a background launch, as `event_log_hooks` writes it: `bg` the task, `by` the calling agent.
+    // The event log's line for a background launch, as `event_log_hooks` writes it: `bg` the task, `by` the calling agent.
     fn launched(&self, task: &str, by: Option<&str>) {
         self.launched_in("t", task, by);
     }
 
-    /// [`Self::launched`] by session `sid`.
+    // [`Self::launched`] by session `sid`.
     fn launched_in(&self, sid: &str, task: &str, by: Option<&str>) {
         let dir = self.clone.join(".git/l7r-events");
         std::fs::create_dir_all(&dir).unwrap();
@@ -335,7 +335,7 @@ impl World {
         std::fs::write(&log, had + &line + "\n").unwrap();
     }
 
-    /// A Stop whose payload names the session's transcript.
+    // A Stop whose payload names the session's transcript.
     fn stop_in(&self, transcript: &Path) -> Vec<Answer> {
         let input = json!({"session_id": "t", "cwd": self.clone.to_string_lossy(), "transcript_path": transcript.to_string_lossy()});
         let s = Session::from_input(&input);
@@ -346,7 +346,7 @@ impl World {
         judge(&e, &s, &self.ctx())
     }
 
-    /// A `SessionStart` of `source` (451 T171): `compact` after a compaction.
+    // A `SessionStart` of `source` (451 T171): `compact` after a compaction.
     fn start_in(&self, source: &str) -> Vec<Answer> {
         let input =
             json!({"session_id": "t", "cwd": self.clone.to_string_lossy(), "source": source});
@@ -365,9 +365,9 @@ impl World {
     }
 }
 
-/// 451 T85: a background session's harness is named by its version (`comm` `2.1.325`), so `comm == "claude"` found no harness and
-/// every run the session's own background call started read as detached: 10 of the 24 run-still-going refusals of 2026-11-21
-/// 00:00-08:00 were the session's own `make claims-owed ledger-owed land`, run in the background.
+// 451 T85: a background session's harness is named by its version (`comm` `2.1.325`), so `comm == "claude"` found no harness and
+// every run the session's own background call started read as detached: 10 of the 24 run-still-going refusals of 2026-11-21
+// 00:00-08:00 were the session's own `make claims-owed ledger-owed land`, run in the background.
 #[test]
 fn a_harness_named_by_its_version_tracks_the_session_s_own_run() {
     let w = world("versioned");
@@ -383,9 +383,9 @@ fn a_harness_named_by_its_version_tracks_the_session_s_own_run() {
     assert!(with(&args, &w.ctx()).stdout.contains(" land tracked "));
 }
 
-/// 451 T85: a run a builder started is the builder's to wait on while it runs - its own notice wakes the session - by
-/// `set_down_hooks`' reading (T65: launched or resumed, or interim with its own work going); once its final notice is in, nothing
-/// will, so the run is refused like a detached one, and a waiter on its output lets the turn close.
+// 451 T85: a run a builder started is the builder's to wait on while it runs - its own notice wakes the session - by
+// `set_down_hooks`' reading (T65: launched or resumed, or interim with its own work going); once its final notice is in, nothing
+// will, so the run is refused like a detached one, and a waiter on its output lets the turn close.
 #[test]
 fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder_stops() {
     let w = world("builder");
@@ -439,10 +439,10 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
         .contains("a waiter (pid 200) is watching"));
 }
 
-/// 451 T85: under a harness named `claude` too, a stopped builder's run is refused; a launch whose agent the session's transcript
-/// never names (an agent's own sub-agent), or a transcript that cannot be read, is not a running builder either; a run whose launch
-/// no log names (a foreground call, or a background one whose `PostToolUse` line has not come - 4 s after the run started, 2026-11-20
-/// 23:22:49) is held by an agent mid-call, and stays the harness's (feature 246).
+// 451 T85: under a harness named `claude` too, a stopped builder's run is refused; a launch whose agent the session's transcript
+// never names (an agent's own sub-agent), or a transcript that cannot be read, is not a running builder either; a run whose launch
+// no log names (a foreground call, or a background one whose `PostToolUse` line has not come - 4 s after the run started, 2026-11-20
+// 23:22:49) is held by an agent mid-call, and stays the harness's (feature 246).
 #[test]
 fn a_stopped_or_unknown_builder_s_run_refuses_and_an_unlogged_one_stays_tracked() {
     let w = world("stopped");
@@ -473,9 +473,9 @@ fn a_stopped_or_unknown_builder_s_run_refuses_and_an_unlogged_one_stays_tracked(
     );
 }
 
-/// 451 T171: A RUN THAT ENDED WHILE IT WAS READ IS NO RUN. At 05:45:17 on 2026-11-23 the coordinator's turn was refused over `make
-/// quick` and its `make _quick`, both `output in (no file)`, 3 s after quick's Phase line ended: a run gone before its ancestors are
-/// read has none, so it read as a root with no output. A zombie's run has ended too.
+// 451 T171: A RUN THAT ENDED WHILE IT WAS READ IS NO RUN. At 05:45:17 on 2026-11-23 the coordinator's turn was refused over `make
+// quick` and its `make _quick`, both `output in (no file)`, 3 s after quick's Phase line ended: a run gone before its ancestors are
+// read has none, so it read as a root with no output. A zombie's run has ended too.
 #[test]
 fn a_run_that_ends_while_it_is_read_is_no_run() {
     let w = world("gone");
@@ -490,10 +490,10 @@ fn a_run_that_ends_while_it_is_read_is_no_run() {
     ));
 }
 
-/// 451 T171: A RUN IS ITS STARTER'S TO WAIT ON. A launch line whose `sid` is another session's - a page session's in the same clone - is
-/// that session's run, its own Stop's to name; one a builder's own sub-agent made (`by` an agent the session's transcript never names,
-/// its meta's `parentAgentId` a running builder whose own transcript launched it) waits on the sub-agent while it runs, and is refused
-/// once it has stopped - in full, then, unchanged, in one line, and in full again after a Stop that passed without it.
+// 451 T171: A RUN IS ITS STARTER'S TO WAIT ON. A launch line whose `sid` is another session's - a page session's in the same clone - is
+// that session's run, its own Stop's to name; one a builder's own sub-agent made (`by` an agent the session's transcript never names,
+// its meta's `parentAgentId` a running builder whose own transcript launched it) waits on the sub-agent while it runs, and is refused
+// once it has stopped - in full, then, unchanged, in one line, and in full again after a Stop that passed without it.
 #[test]
 fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     let w = world("starter");
@@ -541,8 +541,8 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
         .contains("pid 100 `make rust-test`: wait on it in the background"));
 }
 
-/// 451 T171: A COMPACTION FORGETS WHAT WAS SAID (the GM's "no loss of fidelity"): a run refused in full, then in one line, is refused
-/// in full again after a `SessionStart` whose source is `compact`, its command with it; the `SessionStart` itself says nothing.
+// 451 T171: A COMPACTION FORGETS WHAT WAS SAID (the GM's "no loss of fidelity"): a run refused in full, then in one line, is refused
+// in full again after a `SessionStart` whose source is `compact`, its command with it; the `SessionStart` itself says nothing.
 #[test]
 fn after_a_compaction_the_run_refusal_is_said_in_full_again() {
     let w = world("forget");
@@ -620,9 +620,9 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&[])).code, 2);
 }
 
-/// THE IDLE CHECK'S PROCESS TABLE (451 T193): a session's background shell is the one whose stdout or stderr is its
-/// `<session>/tasks/<id>.output`, another session's or a file elsewhere is none; a waiter on a dead producer is its pid and file; a
-/// table with no process cannot be read.
+// THE IDLE CHECK'S PROCESS TABLE (451 T193): a session's background shell is the one whose stdout or stderr is its
+// `<session>/tasks/<id>.output`, another session's or a file elsewhere is none; a waiter on a dead producer is its pid and file; a
+// table with no process cannot be read.
 #[test]
 fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
     use crate::guards::set_down_hooks::Procs as _;
@@ -684,7 +684,7 @@ fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
     assert_eq!(w.ctx().stale(), vec![(300, dead.display().to_string())]);
 }
 
-/// A Monitor told by its command line (451 T193): a live process holding the fragment, never this one, an ancestor or a zombie.
+// A Monitor told by its command line (451 T193): a live process holding the fragment, never this one, an ancestor or a zombie.
 #[test]
 fn a_running_command_is_found_by_its_command_line() {
     use crate::guards::set_down_hooks::Procs as _;
@@ -719,9 +719,9 @@ fn a_running_command_is_found_by_its_command_line() {
     assert!(w.ctx().running("nothing runs this").is_empty());
 }
 
-/// 451 T441, RED FIRST: in a linked worktree (a pool tree, its `.git` a file) the finished-run and live-run marks could not be
-/// written, so a finished run was told on every turn and an unwatched run refused on every Stop. Each mark is the TREE's - the run
-/// log it names and the runs it lists are that tree's - so it lives in the tree's own git dir, and the clone's marks are apart.
+// 451 T441, RED FIRST: in a linked worktree (a pool tree, its `.git` a file) the finished-run and live-run marks could not be
+// written, so a finished run was told on every turn and an unwatched run refused on every Stop. Each mark is the TREE's - the run
+// log it names and the runs it lists are that tree's - so it lives in the tree's own git dir, and the clone's marks are apart.
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
@@ -776,8 +776,8 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     assert!(!clone.join(".git/live-run.told").exists());
 }
 
-/// 462 T598, RED FIRST: the store holds every tree's runs (462 T595), so a tree that names no last run of its own - a fresh pool
-/// tree, or the coordinating clone before its first gate - was told of the store's newest, another tree's `make done`, as its own.
+// 462 T598, RED FIRST: the store holds every tree's runs (462 T595), so a tree that names no last run of its own - a fresh pool
+// tree, or the coordinating clone before its first gate - was told of the store's newest, another tree's `make done`, as its own.
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
@@ -793,9 +793,9 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     assert_eq!(report(&clone, true, 1_000_000_060), None);
 }
 
-/// THE DEVELOP BRANCH LAYOUT (463 T018), made by git: the main checkout `<base>` holds the common directory, and its trees stand under
-/// `<base>/.worktrees/` - the coordinator's (the registry's reserved entry, which makes the shape `Layout`) and the lane's - each a
-/// `.git` FILE. The main checkout, the coordinator's tree and the lane's.
+// THE DEVELOP BRANCH LAYOUT (463 T018), made by git: the main checkout `<base>` holds the common directory, and its trees stand under
+// `<base>/.worktrees/` - the coordinator's (the registry's reserved entry, which makes the shape `Layout`) and the lane's - each a
+// `.git` FILE. The main checkout, the coordinator's tree and the lane's.
 pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     use crate::shared::builder_pool::{write, Tree, COORDINATOR};
     use crate::shared::tool::ask;
@@ -841,9 +841,9 @@ pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     (main, coordinator, land)
 }
 
-/// 463 T018 (FR-008): in the develop branch layout every tree is nested in the main checkout and its `.git` is a file. A run is the
-/// NEAREST tree's, the main checkout's common directory is the one the refusal and the said-once mark are kept under, and the tree's
-/// own marks stay in its own git dir - as today's clone and its `-land` tree have them.
+// 463 T018 (FR-008): in the develop branch layout every tree is nested in the main checkout and its `.git` is a file. A run is the
+// NEAREST tree's, the main checkout's common directory is the one the refusal and the said-once mark are kept under, and the tree's
+// own marks stay in its own git dir - as today's clone and its `-land` tree have them.
 #[test]
 fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
     use crate::shared::layout::{Layout, Shape};
@@ -893,9 +893,9 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
     assert_eq!(super::common_of(&odd), odd.join(".git"));
 }
 
-/// THE REAL TABLE'S TREE IS THE TEST'S OWN (463 T145's repair r163, batch check-783): `Ctx::real` read `L7R_GUARD_TREE` from the
-/// process, so `lib.rs`'s idle-check test asked the mirror's `writer-alive.sh` of every real stale waiter on the host, and where the
-/// mirror's guard was stale its wrapper detached a build that outlived the run - the leak pin's red on rust/guard.
+// THE REAL TABLE'S TREE IS THE TEST'S OWN (463 T145's repair r163, batch check-783): `Ctx::real` read `L7R_GUARD_TREE` from the
+// process, so `lib.rs`'s idle-check test asked the mirror's `writer-alive.sh` of every real stale waiter on the host, and where the
+// mirror's guard was stale its wrapper detached a build that outlived the run - the leak pin's red on rust/guard.
 #[test]
 fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
     crate::shared::env::set("L7R_GUARD_TREE", "/t145-tree");
@@ -905,10 +905,10 @@ fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
     assert_eq!(Ctx::real().tree, Path::new("/diagram"));
 }
 
-/// 468 T131: A RUN THAT WILL WAKE THE SESSION ASKS NOTHING, so a Stop says nothing of it. On 2026-12-03 12:00-12:45Z each pool-idle
-/// block carried one `... is still going; the harness will wake this session ... Nothing more to arm.` line per running lane-wait or
-/// tier review, about 250 bytes each, appended to another hook's block (the GM: "I'm still seeing a LOT of hook and tool chatter").
-/// The pass is still recorded under its own rule; only an unwatched run, which nothing will wake the session for, is said.
+// 468 T131: A RUN THAT WILL WAKE THE SESSION ASKS NOTHING, so a Stop says nothing of it. On 2026-12-03 12:00-12:45Z each pool-idle
+// block carried one `... is still going; the harness will wake this session ... Nothing more to arm.` line per running lane-wait or
+// tier review, about 250 bytes each, appended to another hook's block (the GM: "I'm still seeing a LOT of hook and tool chatter").
+// The pass is still recorded under its own rule; only an unwatched run, which nothing will wake the session for, is said.
 #[test]
 fn a_run_that_will_wake_the_session_is_silent_at_stop() {
     let w = world("silent-tracked");
@@ -934,9 +934,9 @@ fn a_run_that_will_wake_the_session_is_silent_at_stop() {
     assert_eq!(watched.run("Stop"), Vec::new());
 }
 
-/// RED FIRST (477 T288): a run's launch line is looked for only in the event logs written since its output was made - a log last
-/// written before cannot hold it, and a launch no log names read all of the clone's 75 logs, 317 MB, at 0.26 to 1.2 s a Stop
-/// (2026-12-09). With no such time every log is read, as before.
+// RED FIRST (477 T288): a run's launch line is looked for only in the event logs written since its output was made - a log last
+// written before cannot hold it, and a launch no log names read all of the clone's 75 logs, 317 MB, at 0.26 to 1.2 s a Stop
+// (2026-12-09). With no such time every log is read, as before.
 #[test]
 fn a_log_last_written_before_the_run_began_is_not_read() {
     let w = world("launch-since");

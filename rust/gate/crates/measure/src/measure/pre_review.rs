@@ -1,30 +1,30 @@
-//! `l7r-gate measure pre-review` (`make pre-review-figures`, 477 T296): the builder pre-review trial's five figures (ident
-//! `BUILDER_PRE_REVIEW`, `docs/process/BUILDER_PRE_REVIEW/decision.md`) - (1) follow-up tasks filed a landed change, (2) tier-review
-//! findings a landed change, (3) changes reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task - over
-//! the `--hours` before `--until` and the last `--last` changes landed before it.
-//!
-//! WHY. 477 T289 read them by `docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh`, 7 min 04 s a
-//! run, most of it a jq and an `l7r-gate measure spent` start for each of the week's 1,074 builder transcripts; the trial's two
-//! check-ins (477 T304, T305) rerun it, and a repeat analysis is a command (461 T211). THE METHOD AND THE UNITS are that record's
-//! (`record.md` beside the script), the output its `results.txt`'s lines:
-//! - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/l7r-lane/lane.jsonl`) before `--until`; its feature and
-//!   tasks are its subject's opening `<feature> T<n>[,T<m>]`, else the last `(<feature> T<n>...` in it.
-//! - (1) its builder-filed boxes (the `+- [ ] T<n>` lines its `specs/*/tasks.md` diff adds) and its carried findings (a `finding` of
-//!   `l7r-lane/findings.jsonl` naming the change with a `deferred` line); (2) its `finding` lines; (3) changes over the window's
-//!   hours, and over the last changes' span from the first landing to the last (N-1 over it), each cut to 2 places as `bc` cut it.
-//! - (1) BY KIND (477 T343, `kinds.rs`): each change under the kind tag its tasks carry, its follow-ups rolled up to it, beside the
-//!   kind's expected rate.
-//! - (4), (5): a BUILDER is a transcript under a `-diagram*` project of `--projects` whose first user prompt carries a
-//!   `BUILDER-BRIEF <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it: its wall
-//!   minutes its last timestamp less its first, to the second, cut to a tenth; its tokens `measure spent`'s fold. A TASK's figure
-//!   sums its builders by the brief's `<feature> <tasks>`; a `fixup` builder is a batch's and left out of the task rows.
-//!
-//! `--start` (the round arbiter's `ask:pre-review-switch-blocks-old-ticks`: the trial's sample begins at the first builder-tier brief,
-//! 477 T308's): the window opens at it where it is later than `--until` less `--hours`, and a change, a builder and a task row count
-//! only where every task they name was first briefed at or after it (the earliest start of any builder transcript naming the task,
-//! however long ago last written; a task with no builder, or a change naming none, is outside the sample). The review lines count
-//! only the sample's changes (a reviewed change that did not land read from git for its tasks), their findings and those findings'
-//! carries; the batch line counts a batch that landed none of the sample's changes with those that landed nothing.
+// `l7r-gate measure pre-review` (`make pre-review-figures`, 477 T296): the builder pre-review trial's five figures (ident
+// `BUILDER_PRE_REVIEW`, `docs/process/BUILDER_PRE_REVIEW/decision.md`) - (1) follow-up tasks filed a landed change, (2) tier-review
+// findings a landed change, (3) changes reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task - over
+// the `--hours` before `--until` and the last `--last` changes landed before it.
+//
+// WHY. 477 T289 read them by `docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh`, 7 min 04 s a
+// run, most of it a jq and an `l7r-gate measure spent` start for each of the week's 1,074 builder transcripts; the trial's two
+// check-ins (477 T304, T305) rerun it, and a repeat analysis is a command (461 T211). THE METHOD AND THE UNITS are that record's
+// (`record.md` beside the script), the output its `results.txt`'s lines:
+// - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/l7r-lane/lane.jsonl`) before `--until`; its feature and
+//   tasks are its subject's opening `<feature> T<n>[,T<m>]`, else the last `(<feature> T<n>...` in it.
+// - (1) its builder-filed boxes (the `+- [ ] T<n>` lines its `specs/*/tasks.md` diff adds) and its carried findings (a `finding` of
+//   `l7r-lane/findings.jsonl` naming the change with a `deferred` line); (2) its `finding` lines; (3) changes over the window's
+//   hours, and over the last changes' span from the first landing to the last (N-1 over it), each cut to 2 places as `bc` cut it.
+// - (1) BY KIND (477 T343, `kinds.rs`): each change under the kind tag its tasks carry, its follow-ups rolled up to it, beside the
+//   kind's expected rate.
+// - (4), (5): a BUILDER is a transcript under a `-diagram*` project of `--projects` whose first user prompt carries a
+//   `BUILDER-BRIEF <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it: its wall
+//   minutes its last timestamp less its first, to the second, cut to a tenth; its tokens `measure spent`'s fold. A TASK's figure
+//   sums its builders by the brief's `<feature> <tasks>`; a `fixup` builder is a batch's and left out of the task rows.
+//
+// `--start` (the round arbiter's `ask:pre-review-switch-blocks-old-ticks`: the trial's sample begins at the first builder-tier brief,
+// 477 T308's): the window opens at it where it is later than `--until` less `--hours`, and a change, a builder and a task row count
+// only where every task they name was first briefed at or after it (the earliest start of any builder transcript naming the task,
+// however long ago last written; a task with no builder, or a change naming none, is outside the sample). The review lines count
+// only the sample's changes (a reviewed change that did not land read from git for its tasks), their findings and those findings'
+// carries; the batch line counts a batch that landed none of the sample's changes with those that landed nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -45,15 +45,15 @@ mod builders;
 mod kinds;
 pub use builders::Builder;
 
-/// The window's hours where `--hours` is not given: the baseline's W7 (477 T289).
-/// PROCESS: `BUILDER_PRE_REVIEW`
+// The window's hours where `--hours` is not given: the baseline's W7 (477 T289).
+// PROCESS: `BUILDER_PRE_REVIEW`
 pub const HOURS: f64 = 168.0;
 
-/// The last changes read where `--last` is not given: the baseline's N60 (477 T289).
-/// PROCESS: `BUILDER_PRE_REVIEW`
+// The last changes read where `--last` is not given: the baseline's N60 (477 T289).
+// PROCESS: `BUILDER_PRE_REVIEW`
 pub const LAST: usize = 60;
 
-/// The builder kinds, in the baseline's order.
+// The builder kinds, in the baseline's order.
 const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", "fixup"];
 
 static OPENS: LazyLock<Regex> = LazyLock::new(|| re(r"^[0-9]{3} T[0-9]+(?:[,-]T?[0-9]+)*"));
@@ -62,32 +62,32 @@ static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[ \] T[0-9]+"));
 
 const USAGE: &str = "usage: l7r-gate measure pre-review --common <git common dir> [--until <ISO UTC>|now] [--hours 168] [--last 60] [--start <ISO UTC>] [--out <dir>]\n";
 
-/// A landed change, read.
+// A landed change, read.
 #[derive(Clone)]
 struct Change {
     utc: String,
     at: f64,
     batch: String,
     sha: String,
-    /// `<feature> <tasks>` of its subject, where it names one.
+    // `<feature> <tasks>` of its subject, where it names one.
     named: Option<String>,
     filed: usize,
     findings: usize,
     carried: usize,
-    /// The kind tag its tasks carry, written `<kind>/<domain>`, or `untagged` (477 T343).
+    // The kind tag its tasks carry, written `<kind>/<domain>`, or `untagged` (477 T343).
     kind: String,
 }
 
-/// What is asked, its times read.
+// What is asked, its times read.
 struct Ask {
     until: f64,
-    /// The window's start: `--until` less `--hours`, or `--start` where later.
+    // The window's start: `--until` less `--hours`, or `--start` where later.
     from: f64,
     last: usize,
     start: Option<f64>,
 }
 
-/// `l7r-gate measure pre-review ...`: `root` the tree git reads each change in, `projects` the transcripts' directory.
+// `l7r-gate measure pre-review ...`: `root` the tree git reads each change in, `projects` the transcripts' directory.
 #[must_use]
 pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     let specs = [
@@ -161,7 +161,7 @@ pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     reply(text, String::new(), 0)
 }
 
-/// Each line of a JSON-lines log that parses.
+// Each line of a JSON-lines log that parses.
 fn jsonl(text: &str) -> Vec<Value> {
     text.lines()
         .filter_map(|l| serde_json::from_str(l).ok())
@@ -176,7 +176,7 @@ fn is(v: &Value, event: &str) -> bool {
     v["event"] == event
 }
 
-/// `<feature> T<n>` of each task `named` (`477 T1,T2` or `477 T1,2`) names.
+// `<feature> T<n>` of each task `named` (`477 T1,T2` or `477 T1,2`) names.
 fn task_keys(named: &str) -> Vec<String> {
     let (feature, tasks) = named.split_once(' ').unwrap_or((named, ""));
     tasks
@@ -185,7 +185,7 @@ fn task_keys(named: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether every task `named` names was first briefed at or after the sample's start (always, with no start).
+// Whether every task `named` names was first briefed at or after the sample's start (always, with no start).
 fn in_sample(named: Option<&str>, first: &BTreeMap<String, f64>, start: Option<f64>) -> bool {
     let Some(start) = start else {
         return true;
@@ -197,7 +197,7 @@ fn in_sample(named: Option<&str>, first: &BTreeMap<String, f64>, start: Option<f
     })
 }
 
-/// The change `sha`'s subject's feature and tasks, and the boxes its `tasks.md` diff adds.
+// The change `sha`'s subject's feature and tasks, and the boxes its `tasks.md` diff adds.
 fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
     let shown = l7r_shared::spawn::output(
         std::process::Command::new("git")
@@ -235,7 +235,7 @@ fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
     (named, boxes)
 }
 
-/// The landed changes before `--until`, in landing order, each read.
+// The landed changes before `--until`, in landing order, each read.
 fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<Change> {
     let deferred: BTreeSet<&str> = findings
         .iter()
@@ -276,7 +276,7 @@ fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<C
     out
 }
 
-/// `n=.. sum=.. mean=.. median=.. p90=..` of `values`, as the baseline's `stats` printed them.
+// `n=.. sum=.. mean=.. median=.. p90=..` of `values`, as the baseline's `stats` printed them.
 fn stats(values: &[f64]) -> String {
     if values.is_empty() {
         return "n=0".to_owned();
@@ -303,7 +303,7 @@ fn stats(values: &[f64]) -> String {
     format!("n={n} sum={sum:.0} mean={mean:.2} median={median:.1} p90={p90:.1}")
 }
 
-/// `x` cut (not rounded) to `places`, as `bc`'s `scale` cuts.
+// `x` cut (not rounded) to `places`, as `bc`'s `scale` cuts.
 fn cut(x: f64, places: i32) -> String {
     let scale = 10f64.powi(places);
     #[expect(clippy::cast_sign_loss, reason = "places is 1 to 3")]
@@ -316,7 +316,7 @@ fn col(rows: &[Change], f: impl Fn(&Change) -> usize) -> Vec<f64> {
     rows.iter().map(|c| f(c) as f64).collect()
 }
 
-/// The figures (1) and (2) of one set of changes.
+// The figures (1) and (2) of one set of changes.
 fn follow_ups(out: &mut String, label: &str, rows: &[Change]) {
     let small: Vec<&Change> = rows.iter().filter(|c| c.filed <= 10).collect();
     let over = rows
@@ -364,7 +364,7 @@ fn follow_ups(out: &mut String, label: &str, rows: &[Change]) {
     );
 }
 
-/// The window's reviews, findings by class and the falsifier's two counts.
+// The window's reviews, findings by class and the falsifier's two counts.
 fn reviews(out: &mut String, ask: &Ask, findings: &[Value], keep: &dyn Fn(&str) -> bool) {
     let within = |v: &&Value| (ask.from..ask.until).contains(&at(v));
     let reviewed: Vec<&Value> = findings
@@ -427,7 +427,7 @@ fn reviews(out: &mut String, ask: &Ask, findings: &[Value], keep: &dyn Fn(&str) 
     );
 }
 
-/// A task row: `<feature> <tasks>`, its builders' minutes and tokens summed, and how many.
+// A task row: `<feature> <tasks>`, its builders' minutes and tokens summed, and how many.
 type TaskRow = (String, f64, i64, usize);
 
 fn task_rows<'a>(builders: impl Iterator<Item = &'a Builder>) -> Vec<TaskRow> {
@@ -459,7 +459,7 @@ fn task_stats(out: &mut String, rows: &[TaskRow]) {
     );
 }
 
-/// The whole report, and its tables written under `out` where asked.
+// The whole report, and its tables written under `out` where asked.
 #[expect(
     clippy::too_many_lines,
     reason = "the five figures written in their report's order"
@@ -648,7 +648,7 @@ impl Change {
     }
 }
 
-/// The baseline's tables: a row a change, a builder and a task.
+// The baseline's tables: a row a change, a builder and a task.
 fn tables(
     dir: &Path,
     window: &[Change],

@@ -1,11 +1,11 @@
-//! ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for
-//! promotion's ejected commits"): a snapshot ejecting two unrelated changes files ONE repair entry - the second ejection joins the
-//! first's open entry, its units appended - whose brief names both tasks; each task's hand-in answers its own task, the entry open
-//! until both are in; and once it is closed a later ejection opens a new one.
+// ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for
+// promotion's ejected commits"): a snapshot ejecting two unrelated changes files ONE repair entry - the second ejection joins the
+// first's open entry, its units appended - whose brief names both tasks; each task's hand-in answers its own task, the entry open
+// until both are in; and once it is closed a later ejection opens a new one.
 
 use super::*;
 
-/// A world whose base holds the feature's spec directory.
+// A world whose base holds the feature's spec directory.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     commit(&w.root, "specs/461-x/spec.md", "spec\n");
@@ -15,7 +15,7 @@ fn world(tag: &str) -> World {
     w
 }
 
-/// A line appended to the pool's log.
+// A line appended to the pool's log.
 fn pool_line(w: &World, line: &Value) {
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
@@ -24,7 +24,7 @@ fn pool_line(w: &World, line: &Value) {
     std::fs::write(&log, text).unwrap();
 }
 
-/// `file` handed in as 461 `task`: the commit on `staging` and its pool log's `done` line.
+// `file` handed in as 461 `task`: the commit on `staging` and its pool log's `done` line.
 fn hand_in_as(w: &World, task: &str, file: &str) -> String {
     let sha = w.hand_in(file);
     pool_line(
@@ -35,7 +35,7 @@ fn hand_in_as(w: &World, task: &str, file: &str) -> String {
     sha
 }
 
-/// The repair's builder handing in `task` for repair `r`: its done line, answering that task of the entry.
+// The repair's builder handing in `task` for repair `r`: its done line, answering that task of the entry.
 fn repaired(w: &World, r: &str, task: &str) {
     pool_line(
         w,

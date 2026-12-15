@@ -1,4 +1,4 @@
-//! The audit on a fixture: every place a temp directory of its own, the disk's size set, and a build cache past its budget.
+// The audit on a fixture: every place a temp directory of its own, the disk's size set, and a build cache past its budget.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -204,9 +204,9 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     assert_eq!(tasks, [true, false, false]);
 }
 
-/// 463 T024 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree - the main checkout's own trees
-/// under `.worktrees/` are a place of their own, not "the mirror", and a build directory named for one is that tree's; in today's
-/// shape (no coordinator's entry) `.worktrees/` is the mirror's like any other directory, as before.
+// 463 T024 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree - the main checkout's own trees
+// under `.worktrees/` are a place of their own, not "the mirror", and a build directory named for one is that tree's; in today's
+// shape (no coordinator's entry) `.worktrees/` is the mirror's like any other directory, as before.
 #[test]
 fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_apart_from_the_mirror(
 ) {
@@ -265,7 +265,7 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     assert!(!own_place, "{today}");
 }
 
-/// 468 T243: the lane's head start's build directory, kept between head starts, is named for what builds into it.
+// 468 T243: the lane's head start's build directory, kept between head starts, is named for what builds into it.
 #[test]
 fn the_lane_head_start_s_build_directory_is_named_its_own() {
     let base = TempDir::new("guard-disk-audit-land-head");

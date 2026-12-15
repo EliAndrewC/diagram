@@ -1,15 +1,15 @@
-//! THE ROUND ARBITER'S TOOLING FIX A TASK BUILDS (468 T160): a task line citing `ask:<trigger>` whose fix is open - in any feature's
-//! `arbiter.jsonl`, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand it
-//! in with `make builder-done ... ARBITER_FIX=` (461 T144). WHY: 468 T156 and T157 cited their rulings, their briefs named no
-//! `ARBITER_FIX=`, neither hand-in recorded its fix, and at 04:05Z 2026-12-05 batch lane-170 refused 463's ticks on the open fix and
-//! ejected 463's chain (9.2 min) until the coordinator recorded both by hand. Any feature's record, not the brief's own: 468 T156's
-//! ruling stands in 463's. Read where the task lines are read - `staging` at `staged` ([`super::spec_of`]), else the clone's files.
+// THE ROUND ARBITER'S TOOLING FIX A TASK BUILDS (468 T160): a task line citing `ask:<trigger>` whose fix is open - in any feature's
+// `arbiter.jsonl`, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand it
+// in with `make builder-done ... ARBITER_FIX=` (461 T144). WHY: 468 T156 and T157 cited their rulings, their briefs named no
+// `ARBITER_FIX=`, neither hand-in recorded its fix, and at 04:05Z 2026-12-05 batch lane-170 refused 463's ticks on the open fix and
+// ejected 463's chain (9.2 min) until the coordinator recorded both by hand. Any feature's record, not the brief's own: 468 T156's
+// ruling stands in 463's. Read where the task lines are read - `staging` at `staged` ([`super::spec_of`]), else the clone's files.
 
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
 
-/// The `ask:` triggers `line` cites: `ask:` and its run of letters, digits, `.`, `_`, `-`, a closing `.` or `-` not its own.
+// The `ask:` triggers `line` cites: `ask:` and its run of letters, digits, `.`, `_`, `-`, a closing `.` or `-` not its own.
 fn cited(line: &str) -> Vec<String> {
     line.match_indices("ask:")
         .map(|(i, _)| {
@@ -23,8 +23,8 @@ fn cited(line: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every feature's `arbiter.jsonl` text: at `staging` when `staged` (one `git grep` for the files citing `trigger`, then each read),
-/// else the clone's own files.
+// Every feature's `arbiter.jsonl` text: at `staging` when `staged` (one `git grep` for the files citing `trigger`, then each read),
+// else the clone's own files.
 fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
     let Some(rev) = staged else {
         return std::fs::read_dir(clone.join("specs"))
@@ -52,10 +52,10 @@ fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
         .collect()
 }
 
-/// Is `trigger`'s fix already made and pending on a task `ours` does not name - a `pending` row of it in `records`, read where the
-/// task lines are, its task `<feature number> <task>` (486 T16, plan D8; 477 T190)? WHY: T190's line named
-/// `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its hand-in line, and that hand-in would have
-/// moved the fix 477 T187 built and handed in onto T190. A row on the brief's own task (a repair's brief of it) is named again.
+// Is `trigger`'s fix already made and pending on a task `ours` does not name - a `pending` row of it in `records`, read where the
+// task lines are, its task `<feature number> <task>` (486 T16, plan D8; 477 T190)? WHY: T190's line named
+// `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its hand-in line, and that hand-in would have
+// moved the fix 477 T187 built and handed in onto T190. A row on the brief's own task (a repair's brief of it) is named again.
 fn pending_elsewhere(records: &[String], trigger: &str, ours: &dyn Fn(&str, &str) -> bool) -> bool {
     records
         .iter()
@@ -67,8 +67,8 @@ fn pending_elsewhere(records: &[String], trigger: &str, ours: &dyn Fn(&str, &str
         })
 }
 
-/// The triggers the task `lines` cite whose tooling fix is open, each once in the order cited - but one another task's hand-in
-/// already keeps pending ([`pending_elsewhere`]; `ours` names the brief's own tasks by feature and id).
+// The triggers the task `lines` cite whose tooling fix is open, each once in the order cited - but one another task's hand-in
+// already keeps pending ([`pending_elsewhere`]; `ours` names the brief's own tasks by feature and id).
 pub(super) fn open_asks<'a>(
     clone: &Path,
     staged: Option<&str>,

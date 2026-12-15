@@ -1,25 +1,25 @@
-//! `l7r-gate check measurement-doc [ROOT]` (feature 479 T33; spec FR-034, SC-026; plan D29): `docs/process/measurement.md` names every
-//! measurement make target and every measurement module, and every other Makefile target is recorded as ruled out with its reason.
-//!
-//! WHY: the GM approved the measurement document's shape on 2026-12-07 with its drift "enforced as tooling with a test, never by
-//! remembering", so a measurement target or module added without a word in the document fails here, and any other target added fails
-//! until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
-//!
-//! The sets (D29): a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement
-//! targets are rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets
-//! [`NAMED`]'s entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry
-//! stale, and refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason,
-//! naming a measurement target or naming no target. The modules are the `.rs` files directly under [`MODULES`], their submodules not
-//! asked. "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` (484 T33) - holding
-//! `make <target>`, or the module's repository path, as a whole word.
-//!
-//! A tree with no measure crate ([`CRATE`]) is not this project's measured tree and the whole check stands down there, nothing to
-//! check: the push runs in the hook suites' fixture repositories (`tests/hooks/test-sync-with-main.sh`), which hold no crate, no
-//! document and sometimes a Makefile of two targets (check-1612; the round arbiter's ruling ask:lane-479-T33). It keys on the crate,
-//! never the document: where the crate stands, a missing `docs/process/measurement.md` fails (SC-023, SC-026).
-//!
-//! Known limit (FR-034, the document's section 8): a target wrongly ruled out is caught by no check. In `make quick` and the push; a
-//! run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// `l7r-gate check measurement-doc [ROOT]` (feature 479 T33; spec FR-034, SC-026; plan D29): `docs/process/measurement.md` names every
+// measurement make target and every measurement module, and every other Makefile target is recorded as ruled out with its reason.
+//
+// WHY: the GM approved the measurement document's shape on 2026-12-07 with its drift "enforced as tooling with a test, never by
+// remembering", so a measurement target or module added without a word in the document fails here, and any other target added fails
+// until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
+//
+// The sets (D29): a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement
+// targets are rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets
+// [`NAMED`]'s entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry
+// stale, and refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason,
+// naming a measurement target or naming no target. The modules are the `.rs` files directly under [`MODULES`], their submodules not
+// asked. "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` (484 T33) - holding
+// `make <target>`, or the module's repository path, as a whole word.
+//
+// A tree with no measure crate ([`CRATE`]) is not this project's measured tree and the whole check stands down there, nothing to
+// check: the push runs in the hook suites' fixture repositories (`tests/hooks/test-sync-with-main.sh`), which hold no crate, no
+// document and sometimes a Makefile of two targets (check-1612; the round arbiter's ruling ask:lane-479-T33). It keys on the crate,
+// never the document: where the crate stands, a missing `docs/process/measurement.md` fails (SC-023, SC-026).
+//
+// Known limit (FR-034, the document's section 8): a target wrongly ruled out is caught by no check. In `make quick` and the push; a
+// run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -32,23 +32,23 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-measurement-doc";
 const MAKEFILE: &str = "Makefile";
 const DOC: &str = "docs/process/measurement.md";
-/// The document's parts: split by its level-2 headings within the 20,000-byte bar (484 T33), the head lists them and a target or
-/// module is named in any of them.
+// The document's parts: split by its level-2 headings within the 20,000-byte bar (484 T33), the head lists them and a target or
+// module is named in any of them.
 const PARTS: &str = "docs/process/measurement";
-/// Where a name is looked for, as the problems say it.
+// Where a name is looked for, as the problems say it.
 const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/process/measurement/";
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
-/// The measure crate: a tree without it is not the measured tree, and the check stands down.
+// The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
-/// The measure crate's modules, each `.rs` file directly here.
+// The measure crate's modules, each `.rs` file directly here.
 const MODULES: &str = "rust/gate/crates/measure/src/measure";
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
-/// Rule 1's two recipe patterns.
+// Rule 1's two recipe patterns.
 const RULE_ONE: [&str; 2] = ["l7r-gate.sh\" measure ", "scripts/measure/"];
 const RULE_ONE_WHY: &str =
     "rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/";
 
-/// An entry of rule 2's constant, each finding its targets and going stale its own way (D29).
+// An entry of rule 2's constant, each finding its targets and going stale its own way (D29).
 #[cfg_attr(
     not(test),
     expect(
@@ -57,15 +57,15 @@ const RULE_ONE_WHY: &str =
     )
 )]
 pub(super) enum Entry {
-    /// A gate subcommand: every target with a recipe line running `l7r-gate.sh" <it>`.
+    // A gate subcommand: every target with a recipe line running `l7r-gate.sh" <it>`.
     Subcommand(&'static str),
-    /// A script outside `scripts/measure/`: every target with a recipe line holding its path.
+    // A script outside `scripts/measure/`: every target with a recipe line holding its path.
     Script(&'static str),
-    /// A target judged a measurement target whose recipe runs nothing to key on: the target of that name.
+    // A target judged a measurement target whose recipe runs nothing to key on: the target of that name.
     Name(&'static str),
 }
 
-/// Rule 2's entries: the named reports rule 1 misses, found by D29's stated search at d0f9d01afa.
+// Rule 2's entries: the named reports rule 1 misses, found by D29's stated search at d0f9d01afa.
 pub(super) const NAMED: [Entry; 7] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
@@ -77,13 +77,13 @@ pub(super) const NAMED: [Entry; 7] = [
     Entry::Subcommand("lane watchdog report"),
 ];
 
-/// What the check found: each problem a line with its fix, and the counts' line.
+// What the check found: each problem a line with its fix, and the counts' line.
 pub(super) struct Verdict {
     pub problems: Vec<String>,
     pub summary: String,
 }
 
-/// The Makefile as the check reads it: its targets and each recipe line under the target last named.
+// The Makefile as the check reads it: its targets and each recipe line under the target last named.
 #[derive(Default)]
 struct Make {
     targets: BTreeSet<String>,
@@ -120,7 +120,7 @@ fn word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '-' || c == '_'
 }
 
-/// Whether `text` holds `needle` with no word character either side of it.
+// Whether `text` holds `needle` with no word character either side of it.
 fn whole(text: &str, needle: &str) -> bool {
     text.match_indices(needle).any(|(i, _)| {
         !text[..i].chars().next_back().is_some_and(word)
@@ -168,7 +168,7 @@ impl Entry {
     }
 }
 
-/// The ruled-out list's targets, and each malformed or contradicting line refused.
+// The ruled-out list's targets, and each malformed or contradicting line refused.
 fn ruled_out(
     text: &str,
     make: &Make,
@@ -202,7 +202,7 @@ fn ruled_out(
     listed
 }
 
-/// The head's text and, after it, each `.md` part under [`PARTS`] in name order, a newline between so no word joins across a file.
+// The head's text and, after it, each `.md` part under [`PARTS`] in name order, a newline between so no word joins across a file.
 fn with_parts(root: &Path, mut doc: String) -> String {
     let mut parts: Vec<PathBuf> = std::fs::read_dir(root.join(PARTS))
         .into_iter()
@@ -219,7 +219,7 @@ fn with_parts(root: &Path, mut doc: String) -> String {
     doc
 }
 
-/// The check over the tree at `root`, rule 2 by `named`.
+// The check over the tree at `root`, rule 2 by `named`.
 pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
     if !root.join(CRATE).is_dir() {
@@ -307,7 +307,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     Verdict { problems, summary }
 }
 
-/// `l7r-gate check measurement-doc [ROOT]`, rule 2 by `named`.
+// `l7r-gate check measurement-doc [ROOT]`, rule 2 by `named`.
 pub(super) fn cli(args: &[String], named: &[Entry]) -> Outcome {
     if args.len() > 1 || args.first().is_some_and(|a| a.starts_with("--")) {
         return Outcome::usage("usage: l7r-gate check measurement-doc [ROOT]\n");

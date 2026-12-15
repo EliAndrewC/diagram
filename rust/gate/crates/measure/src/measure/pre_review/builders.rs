@@ -1,6 +1,6 @@
-//! The builders of `measure pre-review` (477 T296): each transcript whose first user prompt carries a `BUILDER-BRIEF <feature> T<n>
-//! KIND=<kind>` line, read once - its first and last timestamps and its usage folded as `measure spent` folds it. A transcript that
-//! is no builder's is left at its first user record.
+// The builders of `measure pre-review` (477 T296): each transcript whose first user prompt carries a `BUILDER-BRIEF <feature> T<n>
+// KIND=<kind>` line, read once - its first and last timestamps and its usage folded as `measure spent` folds it. A transcript that
+// is no builder's is left at its first user record.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
@@ -19,16 +19,16 @@ use super::super::reads::every_transcript;
 static BRIEF: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF (\S+) (T[0-9][^ ]*) KIND=(\S+)"));
 
-/// One builder transcript, read.
+// One builder transcript, read.
 pub struct Builder {
-    /// Its first timestamp, as written, and in epoch seconds.
+    // Its first timestamp, as written, and in epoch seconds.
     pub start: String,
     pub at: f64,
     pub feature: String,
-    /// The brief's task list, `T1,T2`.
+    // The brief's task list, `T1,T2`.
     pub tasks: String,
     pub kind: String,
-    /// Its last timestamp less its first, to the second, cut to a tenth of a minute.
+    // Its last timestamp less its first, to the second, cut to a tenth of a minute.
     pub minutes: f64,
     pub total: i64,
     pub fresh: i64,
@@ -38,7 +38,7 @@ pub struct Builder {
 }
 
 impl Builder {
-    /// The baseline's `builders-w7.tsv` row.
+    // The baseline's `builders-w7.tsv` row.
     #[must_use]
     pub fn row(&self) -> String {
         format!(
@@ -57,7 +57,7 @@ impl Builder {
     }
 }
 
-/// Every builder under the `-diagram*` projects of `projects` last written at or after `from` and starting before `until`.
+// Every builder under the `-diagram*` projects of `projects` last written at or after `from` and starting before `until`.
 pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
     let since = UNIX_EPOCH + Duration::from_secs_f64(from.max(0.0));
     let fresh = |p: &Path| {
@@ -72,9 +72,9 @@ pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
         .collect()
 }
 
-/// Each task's first brief, `<feature> T<n>` to the earliest start of a builder naming it, over EVERY builder transcript under the
-/// `-diagram*` projects of `projects`, however long ago last written (477 T296's plan review: a task whose first builder ended
-/// before the window is still briefed before it). Each transcript is read only to its first user record.
+// Each task's first brief, `<feature> T<n>` to the earliest start of a builder naming it, over EVERY builder transcript under the
+// `-diagram*` projects of `projects`, however long ago last written (477 T296's plan review: a task whose first builder ended
+// before the window is still briefed before it). Each transcript is read only to its first user record.
 pub fn first_briefs(projects: &Path) -> BTreeMap<String, f64> {
     let mut first: BTreeMap<String, f64> = BTreeMap::new();
     for p in every_transcript(projects, |_| true) {
@@ -89,7 +89,7 @@ pub fn first_briefs(projects: &Path) -> BTreeMap<String, f64> {
     first
 }
 
-/// A transcript's brief's feature and tasks and its earliest timestamp up to its first user record, where that record is a brief.
+// A transcript's brief's feature and tasks and its earliest timestamp up to its first user record, where that record is a brief.
 fn opening(path: &Path) -> Option<(String, String, f64)> {
     let file = std::fs::File::open(path).ok()?;
     let mut earliest: Option<String> = None;
@@ -111,7 +111,7 @@ fn opening(path: &Path) -> Option<(String, String, f64)> {
     None
 }
 
-/// The builder `path` is, where it is one.
+// The builder `path` is, where it is one.
 fn one(path: &Path) -> Option<Builder> {
     let file = std::fs::File::open(path).ok()?;
     let mut brief: Option<(String, String, String)> = None;

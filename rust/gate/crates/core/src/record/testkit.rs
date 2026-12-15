@@ -1,11 +1,11 @@
-//! A record on a scratch git repository, for the owed tools' tests: the questions, a write-up and the pop-ups.
+// A record on a scratch git repository, for the owed tools' tests: the questions, a write-up and the pop-ups.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// # Panics
-///
-/// Where the fixture cannot be made, which fails the test that asked for it.
+// # Panics
+//
+// Where the fixture cannot be made, which fails the test that asked for it.
 #[expect(
     clippy::must_use_candidate,
     reason = "a fixture runs git for what it does; most callers drop what it printed"
@@ -21,9 +21,9 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// # Panics
-///
-/// Where the fixture cannot be made, which fails the test that asked for it.
+// # Panics
+//
+// Where the fixture cannot be made, which fails the test that asked for it.
 pub fn put(root: &Path, rel: &str, text: &str) {
     let p = root.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
@@ -45,19 +45,19 @@ pub const NOTES: &str = "research/questions/0094-trade.notes.html";
 pub const DRAWING: &str = "research/questions/0094-trade.drawing.html";
 pub const WELL: &str = "l7r/diagram/interactive/assets/modals/hamlet/well.md";
 
-/// A repository holding a small record, committed once and set as origin/main.
+// A repository holding a small record, committed once and set as origin/main.
 pub fn record(tag: &str) -> crate::checks::TempDir {
     let dir = crate::checks::scratch(tag);
     let _ = record_at(&dir);
     dir
 }
 
-/// [`record`], at `root`.
+// [`record`], at `root`.
 #[must_use]
-///
-/// # Panics
-///
-/// Where the fixture cannot be made, which fails the test that asked for it.
+//
+// # Panics
+//
+// Where the fixture cannot be made, which fails the test that asked for it.
 pub fn record_at(root: &Path) -> PathBuf {
     let root = root.to_path_buf();
     std::fs::create_dir_all(&root).unwrap();
@@ -131,7 +131,7 @@ pub fn record_at(root: &Path) -> PathBuf {
     root
 }
 
-/// Every kind of edit the owed rules read, in the working tree.
+// Every kind of edit the owed rules read, in the working tree.
 pub fn edit_everything(root: &Path) {
     put(root, PAGE, "<h2 id=\"t\">Trade routes</h2>\n<p class=\"intro\">Why it is asked now.</p>\n<p>A short distance apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim, reworded.</p>\n<p><!-- c --></p>\n");
     put(root, NOTES, "<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"https://e.org/b\"><code>key-a</code></a></li>\n<li data-note=\"t\">\"the hedges\" \u{300c}\u{57a3}\u{6839}\u{300d} (translated)<span class=\"orig\" data-orig=\"o1\"></span></li>\n<li data-note=\"z\">no publicly readable source, still</li>\n<li data-note=\"n\">\"new\" \u{300c}more\u{300d} <a href=\"https://e.org/n\"><code>key-b</code></a> \u{6728}(ki, \"tree\")</li>\n</ol>\n");

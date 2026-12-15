@@ -1,44 +1,44 @@
-//! The wall's checks (feature 449 T175, the second half of `pack_audit/checks.py`): its openings measured from the INK
-//! ([`wall_openings`]), what stands in a gate's passage ([`passage_blockers`]), a structure drawn across a wall's ink
-//! ([`structures_on_walls`]) and the aligned gaps between buildings stacked on a shared edge ([`aligned_gaps`], [`gap_tag`]).
-//!
-//! Research:
-//!     the wall's checks - NONE: a parsed sheet's walls and buildings measured against the thresholds whose claims stand on each, deciding nothing more
+// The wall's checks (feature 449 T175, the second half of `pack_audit/checks.py`): its openings measured from the INK
+// ([`wall_openings`]), what stands in a gate's passage ([`passage_blockers`]), a structure drawn across a wall's ink
+// ([`structures_on_walls`]) and the aligned gaps between buildings stacked on a shared edge ([`aligned_gaps`], [`gap_tag`]).
+//
+// Research:
+//     the wall's checks - NONE: a parsed sheet's walls and buildings measured against the thresholds whose claims stand on each, deciding nothing more
 
 use super::{overlap_px, sort_desc};
 use crate::grids::FTPX;
 use crate::parse::{ParsedPlan, Rect, WALL_STROKE};
 use crate::py::{half_sum, max, min, round_to};
 
-/// The gateway zone reaches 3 ft in front of and behind the wall ink: a stone set just inside or just outside the masonry is still in
-/// the track a cart drives through.
-///
-/// Research:
-///     gateway zone depth - GUESS: the gateway zone reaches 9 px (3 ft) in front of and behind the wall ink, the strip where a stone would block a cart track; no page gives it.
+// The gateway zone reaches 3 ft in front of and behind the wall ink: a stone set just inside or just outside the masonry is still in
+// the track a cart drives through.
+//
+// Research:
+//     gateway zone depth - GUESS: the gateway zone reaches 9 px (3 ft) in front of and behind the wall ink, the strip where a stone would block a cart track; no page gives it.
 pub const PASSAGE_DEPTH_PX: f64 = 9.0;
-/// Sub-pixel contact is a flush jamb (a gate post abutting the opening edge) plus integer-emit rounding, not an object in the passage.
-///
-/// Research:
-///     passage contact floor - NONE: contact under 0.5 px in a passage is a flush jamb plus emit rounding, an audit pixel tolerance.
+// Sub-pixel contact is a flush jamb (a gate post abutting the opening edge) plus integer-emit rounding, not an object in the passage.
+//
+// Research:
+//     passage contact floor - NONE: contact under 0.5 px in a passage is a flush jamb plus emit rounding, an audit pixel tolerance.
 pub const PASSAGE_CLEAR_MIN_PX: f64 = 0.5;
-/// A wider gap in the wall is a structural break (a wall drawn around a building that IS part of it), not a gate.
-///
-/// Research:
-///     wall opening ceiling - GUESS: no page sets it; a gap wider than 80 px (about 27 ft at 3 px to the foot) in a wall is a structural break, not a gate - a gate-width ceiling above the record's 18-24 ft yamen gatehouse.
+// A wider gap in the wall is a structural break (a wall drawn around a building that IS part of it), not a gate.
+//
+// Research:
+//     wall opening ceiling - GUESS: no page sets it; a gap wider than 80 px (about 27 ft at 3 px to the foot) in a wall is a structural break, not a gate - a gate-width ceiling above the record's 18-24 ft yamen gatehouse.
 pub const OPENING_MAX_PX: f64 = 80.0;
-/// Sub-pixel contact is a flush abutment plus integer-emit rounding.
-///
-/// Research:
-///     wall overlap floor - NONE: contact under 0.5 px with a wall is a flush abutment plus emit rounding, an audit pixel tolerance.
+// Sub-pixel contact is a flush abutment plus integer-emit rounding.
+//
+// Research:
+//     wall overlap floor - NONE: contact under 0.5 px with a wall is a flush abutment plus emit rounding, an audit pixel tolerance.
 pub const WALL_OVERLAP_MIN_PX: f64 = 0.5;
-/// A STRUCTURE STANDS A FOOT OR TWO CLEAR OF THE WALL'S FACE (feature 374 wave 134): 0092's "a foot or two", the least of it held
-/// across the wall's thickness, never past a segment's ends.
-///
-/// Research:
-///     least clearance from wall face - GUESS research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the audit holds a structure at least 1 ft off the wall's face, the least of the page's 'a foot or two', which the page records as a guess.
+// A STRUCTURE STANDS A FOOT OR TWO CLEAR OF THE WALL'S FACE (feature 374 wave 134): 0092's "a foot or two", the least of it held
+// across the wall's thickness, never past a segment's ends.
+//
+// Research:
+//     least clearance from wall face - GUESS research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: the audit holds a structure at least 1 ft off the wall's face, the least of the page's 'a foot or two', which the page records as a guess.
 pub const WALL_FACE_CLEAR_FT: f64 = 1.0;
 
-/// An empty gap (ft) between two buildings stacked on a shared edge: "V" or "H", its middle, and whether a kura is one of the pair.
+// An empty gap (ft) between two buildings stacked on a shared edge: "V" or "H", its middle, and whether a kura is one of the pair.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Gap {
     pub ft: f64,
@@ -48,8 +48,8 @@ pub struct Gap {
     pub kura: bool,
 }
 
-/// A gap in the compound wall's INK - the passage a cart drives through: its middle, its width (ft), its axis, and the gateway rect
-/// (`span1..span2` along the wall, `across1..across2` the ink's thickness) that [`passage_blockers`] keeps clear.
+// A gap in the compound wall's INK - the passage a cart drives through: its middle, its width (ft), its axis, and the gateway rect
+// (`span1..span2` along the wall, `across1..across2` the ink's thickness) that [`passage_blockers`] keeps clear.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WallOpening {
     pub x: f64,
@@ -62,7 +62,7 @@ pub struct WallOpening {
     pub across2: f64,
 }
 
-/// A furniture-scale object standing in a gateway, where the traffic goes.
+// A furniture-scale object standing in a gateway, where the traffic goes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PassageBlocker {
     pub x: f64,
@@ -72,8 +72,8 @@ pub struct PassageBlocker {
     pub opening_ft: f64,
 }
 
-/// A built footprint drawn across the ink of a wall: its center, its size (ft), how far it reaches into the ink and the foot clear of
-/// its face (ft), and which wall.
+// A built footprint drawn across the ink of a wall: its center, its size (ft), how far it reaches into the ink and the foot clear of
+// its face (ft), and which wall.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StructureOnWall {
     pub x: f64,
@@ -84,9 +84,9 @@ pub struct StructureOnWall {
     pub wall: &'static str,
 }
 
-/// Openings in the compound wall, measured from the INK (`wall_bands`, which model a square cap), widest first: consecutive collinear
-/// bands of the compound wall's stroke, grouped by their axis's line (Python's `round(..., 1)`), a gap between `0` and
-/// [`OPENING_MAX_PX`]. WHY (2026-07-25): every stated 13.3 ft main gate had rendered as 10.3 ft of passage once its caps were inked.
+// Openings in the compound wall, measured from the INK (`wall_bands`, which model a square cap), widest first: consecutive collinear
+// bands of the compound wall's stroke, grouped by their axis's line (Python's `round(..., 1)`), a gap between `0` and
+// [`OPENING_MAX_PX`]. WHY (2026-07-25): every stated 13.3 ft main gate had rendered as 10.3 ft of passage once its caps were inked.
 #[must_use]
 pub fn wall_openings(plan: &ParsedPlan) -> Vec<WallOpening> {
     let mut out = Vec::new();
@@ -144,9 +144,9 @@ pub fn wall_openings(plan: &ParsedPlan) -> Vec<WallOpening> {
     out
 }
 
-/// Furniture-scale objects (furniture, wells, glyphs, tubs) standing in a gate's PASSAGE (GM 2026-07-25: a threshold stone FLANKS the
-/// road): the gateway rect grown [`PASSAGE_DEPTH_PX`] across the wall, more than [`PASSAGE_CLEAR_MIN_PX`] into it both ways. Buildings
-/// and ground cover do not count. Largest first.
+// Furniture-scale objects (furniture, wells, glyphs, tubs) standing in a gate's PASSAGE (GM 2026-07-25: a threshold stone FLANKS the
+// road): the gateway rect grown [`PASSAGE_DEPTH_PX`] across the wall, more than [`PASSAGE_CLEAR_MIN_PX`] into it both ways. Buildings
+// and ground cover do not count. Largest first.
 #[must_use]
 pub fn passage_blockers(plan: &ParsedPlan) -> Vec<PassageBlocker> {
     let mut out = Vec::new();
@@ -190,7 +190,7 @@ pub fn passage_blockers(plan: &ParsedPlan) -> Vec<PassageBlocker> {
     out
 }
 
-/// `band` grown by `clear` px on both of its long faces (across the wall's thickness), not at its ends.
+// `band` grown by `clear` px on both of its long faces (across the wall's thickness), not at its ends.
 fn with_clearance(band: &Rect, clear: f64) -> Rect {
     if band.w >= band.h {
         Rect::new(
@@ -213,9 +213,9 @@ fn with_clearance(band: &Rect, clear: f64) -> Rect {
     }
 }
 
-/// Structures overlapping the ink of a compound wall or a court divider - grown by [`WALL_FACE_CLEAR_FT`] on its faces - by more than
-/// `min_px`, worst first. A wall is a built object with real thickness: a structure ABUTS it or the wall is drawn as segments BROKEN
-/// around a structure that IS part of it.
+// Structures overlapping the ink of a compound wall or a court divider - grown by [`WALL_FACE_CLEAR_FT`] on its faces - by more than
+// `min_px`, worst first. A wall is a built object with real thickness: a structure ABUTS it or the wall is drawn as segments BROKEN
+// around a structure that IS part of it.
 #[must_use]
 pub fn structures_on_walls(plan: &ParsedPlan, min_px: f64) -> Vec<StructureOnWall> {
     let mut out = Vec::new();
@@ -249,8 +249,8 @@ pub fn structures_on_walls(plan: &ParsedPlan, min_px: f64) -> Vec<StructureOnWal
     out
 }
 
-/// Does a third building, or a drawn practice ground, stand in the corridor between buildings `i` and `j`, its x-interval `(lo, hi)` and
-/// y-interval `(near, far)`?
+// Does a third building, or a drawn practice ground, stand in the corridor between buildings `i` and `j`, its x-interval `(lo, hi)` and
+// y-interval `(near, far)`?
 fn blocked(
     (buildings, grounds): (&[Rect], &[&Rect]),
     i: usize,
@@ -266,18 +266,18 @@ fn blocked(
         || grounds.iter().any(|r| within(r))
 }
 
-/// The kind a drawn practice ground is tagged with.
-///
-/// Research: the practice ground's tag - NONE: the name a sheet tags its practice ground with, deciding nothing about the place
+// The kind a drawn practice ground is tagged with.
+//
+// Research: the practice ground's tag - NONE: the name a sheet tags its practice ground with, deciding nothing about the place
 pub const PRACTICE_GROUND: &str = "practice ground";
 
-/// Empty gaps (5-30 ft) between buildings stacked on a shared edge, largest first, one within 15 px of a larger kept.
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N13, 2026-10-25) - 30 (reporting window: 10 ft shared edge, gaps from 5 ft)
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 15 (dedupe radius)
-///     its reported gap - GUESS: no source could speak to it, a value of ours, the top of the reporting window above - 90 (upper bound on the reported gap, 30 ft: buildings farther apart are not judged for spacing)
-///     a practice ground in the gap - CONVENTION: a drawn practice ground (its rects tagged `practice ground`, 0165's drawing page's swept patch of open ground kept for daily keiko) standing in the corridor is ground laid out for a use, read as a third building there is, not the unbuilt slack the report lists (449 T383: Ochiba's practice ground between its tax archive and the senior retainers' quarters was listed as a loose 29.3 ft kura gap)
+// Empty gaps (5-30 ft) between buildings stacked on a shared edge, largest first, one within 15 px of a larger kept.
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N13, 2026-10-25) - 30 (reporting window: 10 ft shared edge, gaps from 5 ft)
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 15 (dedupe radius)
+//     its reported gap - GUESS: no source could speak to it, a value of ours, the top of the reporting window above - 90 (upper bound on the reported gap, 30 ft: buildings farther apart are not judged for spacing)
+//     a practice ground in the gap - CONVENTION: a drawn practice ground (its rects tagged `practice ground`, 0165's drawing page's swept patch of open ground kept for daily keiko) standing in the corridor is ground laid out for a use, read as a third building there is, not the unbuilt slack the report lists (449 T383: Ochiba's practice ground between its tax archive and the senior retainers' quarters was listed as a loose 29.3 ft kura gap)
 #[must_use]
 pub fn aligned_gaps(plan: &ParsedPlan) -> Vec<Gap> {
     let b = &plan.buildings;
@@ -334,12 +334,12 @@ pub fn aligned_gaps(plan: &ParsedPlan) -> Vec<Gap> {
     out
 }
 
-/// Heuristic label for an aligned gap (a kura keeps a fire-gap; wooden slack tightens).
-///
-/// Research:
-///     its figures guessed on 0116 - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 8 (wooden gap over 8 ft is loose)
-///     its loose gap - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 10 (a kura fire-gap over 10 ft is loose)
-///     its fire-gap floor - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 6 (a kura fire-gap under 6 ft is too tight, the bottom of the page's 6-10 ft)
+// Heuristic label for an aligned gap (a kura keeps a fire-gap; wooden slack tightens).
+//
+// Research:
+//     its figures guessed on 0116 - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 8 (wooden gap over 8 ft is loose)
+//     its loose gap - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 10 (a kura fire-gap over 10 ft is loose)
+//     its fire-gap floor - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 6 (a kura fire-gap under 6 ft is too tight, the bottom of the page's 6-10 ft)
 #[must_use]
 pub fn gap_tag(gap: &Gap) -> &'static str {
     if gap.kura {

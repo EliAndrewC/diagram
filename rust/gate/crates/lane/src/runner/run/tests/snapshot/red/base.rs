@@ -1,12 +1,12 @@
-//! A RED THE BASE BRINGS (feature 477 T30): `origin/main` turned red by the direct route, the snapshot holding none of it, so every
-//! prefix the bisection brings onto main is red and its search ends on the chain's first change. Lane-253 (2026-12-07 00:05:26Z)
-//! ended so on d543530b01, "which it cannot eject (... a flaky red?)", landing nothing after 24.4 minutes, while the red was 477 T22's
-//! (dd2ebaec16, on main by check-1504). Here the bisection asks the base alone before blaming its first change: red there, it ejects
-//! nothing and files one integrate repair `why` `main` against the base, its end line saying the red is the base's.
+// A RED THE BASE BRINGS (feature 477 T30): `origin/main` turned red by the direct route, the snapshot holding none of it, so every
+// prefix the bisection brings onto main is red and its search ends on the chain's first change. Lane-253 (2026-12-07 00:05:26Z)
+// ended so on d543530b01, "which it cannot eject (... a flaky red?)", landing nothing after 24.4 minutes, while the red was 477 T22's
+// (dd2ebaec16, on main by check-1504). Here the bisection asks the base alone before blaming its first change: red there, it ejects
+// nothing and files one integrate repair `why` `main` against the base, its end line saying the red is the base's.
 
 use super::*;
 
-/// `path` committed on `origin/main` alone, as the direct route lands a change: `develop` and `staging` never hold it.
+// `path` committed on `origin/main` alone, as the direct route lands a change: `develop` and `staging` never hold it.
 fn on_main_alone(w: &World, path: &str) -> String {
     let side = w.dir.path().join("direct");
     git(
@@ -97,9 +97,9 @@ fn a_first_change_red_on_a_green_base_is_still_ejected_after_the_base_s_run() {
     assert_eq!(of(&w, "landed")[0]["landed"], json!([two]), "{said}");
 }
 
-/// RED FIRST (477 T318): the correctness tier's taking of `origin/main` stopped in conflict and its repair is open, keyed
-/// `main-<main>` as a base red's is (`land`'s `take_main`), but `develop`'s snapshot merges clean with that main - so the batch forms
-/// at once (468 T136), the base-red rule keyed to a red's repair alone. On 2026-12-09 r430 (14:35:33Z-14:48:55Z) held the step so.
+// RED FIRST (477 T318): the correctness tier's taking of `origin/main` stopped in conflict and its repair is open, keyed
+// `main-<main>` as a base red's is (`land`'s `take_main`), but `develop`'s snapshot merges clean with that main - so the batch forms
+// at once (468 T136), the base-red rule keyed to a red's repair alone. On 2026-12-09 r430 (14:35:33Z-14:48:55Z) held the step so.
 #[test]
 fn a_taking_of_main_open_holds_no_batch_whose_develop_merges_clean_with_it() {
     let w = world("lane-snapshot-base-taking-clean");

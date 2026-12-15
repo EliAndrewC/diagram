@@ -1,11 +1,11 @@
-//! 477 T538: a build half run with no queue line (the run list's `Unlisted` work) hands in with a done line naming no entry, and
-//! that line ended the closing half's queue entry - the task's first line - so the closing half read `built` and was never READY.
+// 477 T538: a build half run with no queue line (the run list's `Unlisted` work) hands in with a done line naming no entry, and
+// that line ended the closing half's queue entry - the task's first line - so the closing half read `built` and was never READY.
 // GUARD_EDIT_OK: feature 477 T538 - a test of a build half's unentried done line ending no closing-half entry
 
 use super::*;
 
-/// RED FIRST (477 T538; 486 T06 and T12, 2026-12-14): 486 T12's build half, briefed from the run list, wrote a done line with no
-/// `"entry"`; its closing half, queued after, read `built` (the carry of T12's done commit owed), and the runner never briefed it.
+// RED FIRST (477 T538; 486 T06 and T12, 2026-12-14): 486 T12's build half, briefed from the run list, wrote a done line with no
+// `"entry"`; its closing half, queued after, read `built` (the carry of T12's done commit owed), and the runner never briefed it.
 #[test]
 fn a_build_halfs_unentried_done_line_ends_no_closing_half_entry() {
     let (_dir, clone) = world("halves", "T3 closing-half files=a\n", POOL);

@@ -1,4 +1,4 @@
-//! A pass's rows: by hand, filled from the reply, and a plan review's from its record.
+// A pass's rows: by hand, filled from the reply, and a plan review's from its record.
 
 use std::path::Path;
 
@@ -134,8 +134,8 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     assert!(!in_the_record(&p(blocks, None), &repo).unwrap());
 }
 
-/// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-/// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
+// fail the test rather than hang it).
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -143,9 +143,9 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-/// A plan review's record named after a line of many `recorded` words (feature 449 T185): unlimited, `PLAN_RECORDED` tried every one to
-/// its line's end (14 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as unrecorded; it now starts
-/// at the line's first.
+// A plan review's record named after a line of many `recorded` words (feature 449 T185): unlimited, `PLAN_RECORDED` tried every one to
+// its line's end (14 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as unrecorded; it now starts
+// at the line's first.
 #[test]
 fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
     let reply = format!(
@@ -158,8 +158,8 @@ fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
     );
 }
 
-/// A check-wave unit whose run returned text, not structured output: the journal's result is its reply, the subject its place, and its
-/// session the directory above `subagents/workflows/<run>/` (451 T151); a journal with no result for the agent leaves the reply empty.
+// A check-wave unit whose run returned text, not structured output: the journal's result is its reply, the subject its place, and its
+// session the directory above `subagents/workflows/<run>/` (451 T151); a journal with no result for the agent leaves the reply empty.
 #[test]
 fn a_wave_unit_s_text_result_is_its_reply() {
     let (_d, env) = world("rows-wave", &[]);

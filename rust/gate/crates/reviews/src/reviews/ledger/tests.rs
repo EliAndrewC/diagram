@@ -1,4 +1,4 @@
-//! The three command lines over scratch ledgers and transcripts: each output, each refusal and each raise.
+// The three command lines over scratch ledgers and transcripts: each output, each refusal and each raise.
 
 use std::path::Path;
 
@@ -15,7 +15,7 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// One return's transcript lines: a prompt, then a call with `output` tokens `secs` seconds later.
+// One return's transcript lines: a prompt, then a call with `output` tokens `secs` seconds later.
 fn turn(prompt: &str, secs: u32, output: u32) -> String {
     format!(
         "{}\n{}\n",
@@ -139,7 +139,7 @@ fn the_ledger_commands_are_dispatched() {
     assert_eq!(cli(&args(&["ledger-passes", "extra"])).code, 2);
 }
 
-/// 484 T04: the tree's ledger is the folder; its short rows are named by month file and line.
+// 484 T04: the tree's ledger is the folder; its short rows are named by month file and line.
 #[test]
 fn the_lint_reads_the_folder_by_month_file() {
     let d = dir("ledger-lint-folder");

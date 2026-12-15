@@ -1,12 +1,12 @@
-//! A CARRY THAT STOPS (feature 461 T25, D7's table) end to end: a hand-in conflicting with a newer `origin/main` is ejected as one
-//! repair entry (kind `integrate`, `why` `conflict`) with the lane's tree put back, and the other change lands; a batch whose every
-//! carry conflicts runs no landing; a change conflicting with an earlier one of its own batch is ejected and the earlier lands; a
-//! conflict in a halving's set ends the halving and the rest runs as one; a carry of one change that fails with no conflicting path
-//! ejects it (`why` `carry`); a carry refused on the lane's own tree still stops the runner with the batch open.
+// A CARRY THAT STOPS (feature 461 T25, D7's table) end to end: a hand-in conflicting with a newer `origin/main` is ejected as one
+// repair entry (kind `integrate`, `why` `conflict`) with the lane's tree put back, and the other change lands; a batch whose every
+// carry conflicts runs no landing; a change conflicting with an earlier one of its own batch is ejected and the earlier lands; a
+// conflict in a halving's set ends the halving and the rest runs as one; a carry of one change that fails with no conflicting path
+// ejects it (`why` `carry`); a carry refused on the lane's own tree still stops the runner with the batch open.
 
 use super::*;
 
-/// The lane's tree as the pool's registry holds it.
+// The lane's tree as the pool's registry holds it.
 fn lane_tree(w: &World) -> PathBuf {
     w.land()
 }
@@ -118,7 +118,7 @@ fn a_change_conflicting_with_an_earlier_one_of_its_batch_is_ejected_and_the_earl
     assert!(crate::tripwire::pins(&lines, &entries, &hand_ins, "461", "T02").is_empty());
 }
 
-/// A red no change's delta touches (the crate `lib/none`): the record cannot place it, so the batch is halved.
+// A red no change's delta touches (the crate `lib/none`): the record cannot place it, so the batch is halved.
 const UNPLACED: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/none"]}"#,
     "\n"

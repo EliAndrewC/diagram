@@ -1,6 +1,6 @@
-//! 470 T15, RED FIRST: a brief sent by `SendMessage` to a builder that has reported is held to the knob `builder-reuse` - refused at
-//! `fresh`, held to its marker as a dispatch at `warm`; a message with no marker, and the escape on a message line, pass. Before it
-//! the guard read `Agent` calls only, so every refusal below passed.
+// 470 T15, RED FIRST: a brief sent by `SendMessage` to a builder that has reported is held to the knob `builder-reuse` - refused at
+// `fresh`, held to its marker as a dispatch at `warm`; a message with no marker, and the escape on a message line, pass. Before it
+// the guard read `Agent` calls only, so every refusal below passed.
 
 use serde_json::{json, Value};
 

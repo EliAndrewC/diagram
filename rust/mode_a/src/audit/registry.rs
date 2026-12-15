@@ -1,13 +1,13 @@
-//! The check REGISTRY (feature 449 T175, `pack_audit/registry.py` whole; feature 254, D5): every pass/fail question the audit asks of a
-//! Mode A sheet, with the building types it applies to, the red fixture that proves it fires, and the compliant fix its failure names.
-//!
-//! WHY A REGISTRY. The GM (2026-09-19): "some of those automated checks will likely just be the same for all types of buildings ... and
-//! some of them may be specific to individual building types." A check is shared, or the type's own when its declaration
-//! (`buildings/types.json`) lists it: no tier is named here. The measured figures that are not pass/fail (the vacant rectangles, the
-//! density, the aligned gaps) stay the report's.
-//!
-//! Research:
-//!     the check registry - NONE: the checks listed in order with their fixtures and fixes, deciding nothing about a building
+// The check REGISTRY (feature 449 T175, `pack_audit/registry.py` whole; feature 254, D5): every pass/fail question the audit asks of a
+// Mode A sheet, with the building types it applies to, the red fixture that proves it fires, and the compliant fix its failure names.
+//
+// WHY A REGISTRY. The GM (2026-09-19): "some of those automated checks will likely just be the same for all types of buildings ... and
+// some of them may be specific to individual building types." A check is shared, or the type's own when its declaration
+// (`buildings/types.json`) lists it: no tier is named here. The measured figures that are not pass/fail (the vacant rectangles, the
+// density, the aligned gaps) stay the report's.
+//
+// Research:
+//     the check registry - NONE: the checks listed in order with their fixtures and fixes, deciding nothing about a building
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
@@ -23,9 +23,9 @@ use crate::parse::ParsedPlan;
 use crate::py::fixed;
 use crate::types::{load_types, BuildingType, Kinds};
 
-/// What a check is handed: the parsed sheet, its source, its declared type, its notes' form and map declaration, the tree its
-/// declaration, its kinds' registry and a declared manifest are read from (the Python's package root), and the sheet's name, the seed a
-/// rolled site is keyed by (`armory_site`, 449 T303).
+// What a check is handed: the parsed sheet, its source, its declared type, its notes' form and map declaration, the tree its
+// declaration, its kinds' registry and a declared manifest are read from (the Python's package root), and the sheet's name, the seed a
+// rolled site is keyed by (`armory_site`, 449 T303).
 pub struct Context<'a> {
     pub plan: &'a ParsedPlan,
     pub svg: Sheet<'a>,
@@ -61,8 +61,8 @@ impl<'a> Context<'a> {
 
 type Run = fn(&Context) -> Result<Vec<String>, Error>;
 
-/// One registered check: its name, what it runs, whether it is the shared layer's (else a declaration lists it), the red fixture under
-/// `tests/fixtures/` it FIRES on, the fix a failure prints, and why it did not run on a sheet (the report prints it).
+// One registered check: its name, what it runs, whether it is the shared layer's (else a declaration lists it), the red fixture under
+// `tests/fixtures/` it FIRES on, the fix a failure prints, and why it did not run on a sheet (the report prints it).
 pub struct Check {
     pub name: &'static str,
     pub run: Run,
@@ -73,10 +73,10 @@ pub struct Check {
 }
 
 impl Check {
-    /// The tiers this check applies to: None for the shared layer, else derived from the declaration.
-    ///
-    /// # Errors
-    /// The declaration cannot be read.
+    // The tiers this check applies to: None for the shared layer, else derived from the declaration.
+    //
+    // # Errors
+    // The declaration cannot be read.
     pub fn types(&self, tree: &Path) -> Result<Option<Vec<String>>, Error> {
         if self.shared {
             return Ok(None);
@@ -90,10 +90,10 @@ impl Check {
         ))
     }
 
-    /// Whether it applies to a sheet of `tier`.
-    ///
-    /// # Errors
-    /// The declaration cannot be read.
+    // Whether it applies to a sheet of `tier`.
+    //
+    // # Errors
+    // The declaration cannot be read.
     pub fn applies_to(&self, tier: Option<&str>, tree: &Path) -> Result<bool, Error> {
         if self.shared {
             return Ok(true);
@@ -306,8 +306,8 @@ fn size_bands(ctx: &Context) -> Result<Vec<String>, Error> {
     })
 }
 
-/// The Mode A kinds' registry of `tree`, read once for the process as the Python's import of `compound_kinds` read it (feature 449 T175:
-/// read once a sheet, it cost the lockstep 3.7 s over the red fixtures, observed 2026-11-17, method: each check timed in the test).
+// The Mode A kinds' registry of `tree`, read once for the process as the Python's import of `compound_kinds` read it (feature 449 T175:
+// read once a sheet, it cost the lockstep 3.7 s over the red fixtures, observed 2026-11-17, method: each check timed in the test).
 fn with_kinds<T>(tree: &Path, f: impl FnOnce(&mut Kinds<'static>) -> T) -> T {
     static CACHE: Mutex<Vec<Kinds<'static>>> = Mutex::new(Vec::new());
     let mut cache = CACHE.lock().unwrap_or_else(PoisonError::into_inner);
@@ -322,9 +322,9 @@ fn with_kinds<T>(tree: &Path, f: impl FnOnce(&mut Kinds<'static>) -> T) -> T {
     f(&mut cache[i])
 }
 
-/// A check's further red fixtures, beside the one its registry row names: each a failure mode that row's fixture does not draw, found
-/// unnamed by T211 and wired by T212 (feature 449) to the check each was cut for - its git history and the Python test that read it.
-/// The pool sweep (`crate::pool_sweep`) holds each check to firing on each, under the tier of the sheet it was cut from.
+// A check's further red fixtures, beside the one its registry row names: each a failure mode that row's fixture does not draw, found
+// unnamed by T211 and wired by T212 (feature 449) to the check each was cut for - its git history and the Python test that read it.
+// The pool sweep (`crate::pool_sweep`) holds each check to firing on each, under the tier of the sheet it was cut from.
 #[cfg(test)]
 pub(crate) const MORE_FIXTURES: &[(&str, &str)] = &[
     // the second Ubame tub fix (the GM, 2026-07-26): one tub of 19 hanging 0.8 px into the house across a 9 px alley, its center
@@ -339,7 +339,7 @@ pub(crate) const MORE_FIXTURES: &[(&str, &str)] = &[
     ("no_precinct_enclosure", "hoshigaoka-walled-red.svg"),
 ];
 
-/// Every registered check, in the order the report prints them.
+// Every registered check, in the order the report prints them.
 pub const CHECKS: [Check; 44] = [
     // --- the shared layer: pure geometry, every sheet ---
     Check {
@@ -705,10 +705,10 @@ pub const CHECKS: [Check; 44] = [
     },
 ];
 
-/// The registered checks that apply to a sheet of `tier` (None: the shared layer only).
-///
-/// # Errors
-/// The declaration cannot be read.
+// The registered checks that apply to a sheet of `tier` (None: the shared layer only).
+//
+// # Errors
+// The declaration cannot be read.
 pub fn checks_for(tier: Option<&str>, tree: &Path) -> Result<Vec<&'static Check>, Error> {
     let mut out = Vec::new();
     for ch in &CHECKS {
@@ -719,11 +719,11 @@ pub fn checks_for(tier: Option<&str>, tree: &Path) -> Result<Vec<&'static Check>
     Ok(out)
 }
 
-/// Every applicable check with its findings, in registry order (an empty list = it passed); the first check that raises ends the run,
-/// as the Python's did.
-///
-/// # Errors
-/// The declaration cannot be read, or a check raised.
+// Every applicable check with its findings, in registry order (an empty list = it passed); the first check that raises ends the run,
+// as the Python's did.
+//
+// # Errors
+// The declaration cannot be read, or a check raised.
 pub fn run_checks(
     ctx: &Context,
     tier: Option<&str>,

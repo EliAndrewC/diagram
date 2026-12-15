@@ -1,11 +1,11 @@
-//! `make test-times CRATE=<dir>` (feature 449 T169): every test of a crate timed alone by T99's method, and those over FR-008's tenth
-//! of a second listed - the crate's declared end-to-end tests marked as such.
-//!
-//! WHY: FR-008 holds each test under a tenth of a second, its one end-to-end test against the real command aside, and the method that
-//! measures it is T99's - each test alone (`--exact`), best of three, a fresh `TMPDIR` each run, timed around the process. T160, T164,
-//! T167 and T168 each timed their tests by hand to that method (T168's frictions, `specs/449-rust-codebase/plan-done.md`); this is the
-//! one tool. It REPORTS and never refuses on a time (the GM's performance rule: time is never a gate): it exits 0 whatever it measured,
-//! 1 only where it could time nothing (a build that failed), 2 on a malformed command line.
+// `make test-times CRATE=<dir>` (feature 449 T169): every test of a crate timed alone by T99's method, and those over FR-008's tenth
+// of a second listed - the crate's declared end-to-end tests marked as such.
+//
+// WHY: FR-008 holds each test under a tenth of a second, its one end-to-end test against the real command aside, and the method that
+// measures it is T99's - each test alone (`--exact`), best of three, a fresh `TMPDIR` each run, timed around the process. T160, T164,
+// T167 and T168 each timed their tests by hand to that method (T168's frictions, `specs/449-rust-codebase/plan-done.md`); this is the
+// one tool. It REPORTS and never refuses on a time (the GM's performance rule: time is never a gate): it exits 0 whatever it measured,
+// 1 only where it could time nothing (a build that failed), 2 on a malformed command line.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -21,22 +21,22 @@ use super::tmpfs::Tmpfs;
 use super::{cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
 use crate::Reply;
 
-/// FR-008's bar, in seconds.
+// FR-008's bar, in seconds.
 pub(super) const BAR: f64 = 0.1;
-/// T99's method: best of three.
+// T99's method: best of three.
 pub(super) const RUNS: usize = 3;
 // The words of the comment that declares a test FR-008's one end-to-end test (the round arbiter's `ask:449-T167-realtree`), in any
 // comment form (477 T576).
 pub(super) const END_TO_END: &str = "FR-008's one end-to-end test (ask:449-T167-realtree):";
 
-/// One test's time: its name, the best of its runs, whether its last run passed.
+// One test's time: its name, the best of its runs, whether its last run passed.
 struct Timed {
     name: String,
     best: f64,
     passed: bool,
 }
 
-/// The names of the functions the crate's sources declare end-to-end: the first `fn` after each marker line.
+// The names of the functions the crate's sources declare end-to-end: the first `fn` after each marker line.
 fn end_to_end(dir: &Path) -> BTreeSet<String> {
     let mut files = Vec::new();
     rust_sources(&dir.join("src"), &mut files);
@@ -57,8 +57,8 @@ fn end_to_end(dir: &Path) -> BTreeSet<String> {
     out
 }
 
-/// What a test binary runs with: cargo's variables, as `cargo test` and `run_built` (T160) give them, and `PATH` with cargo's own bin
-/// directory first; the run's `TMPDIR` is added per run.
+// What a test binary runs with: cargo's variables, as `cargo test` and `run_built` (T160) give them, and `PATH` with cargo's own bin
+// directory first; the run's `TMPDIR` is added per run.
 fn test_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let target = world
@@ -84,8 +84,8 @@ fn test_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
     ])
 }
 
-/// One timed run of `exe` with `args`: a fresh TMPDIR (T99's method), on a tmpfs where the runs wrap as every test runner's (`tmpfs.rs`,
-/// 462 T565), removed after it however the run ended; its seconds and whether it passed.
+// One timed run of `exe` with `args`: a fresh TMPDIR (T99's method), on a tmpfs where the runs wrap as every test runner's (`tmpfs.rs`,
+// 462 T565), removed after it however the run ended; its seconds and whether it passed.
 fn timed_run(
     tmpfs: &Tmpfs,
     dir: Option<&Path>,
@@ -104,16 +104,16 @@ fn timed_run(
     (took, ran.code == 0)
 }
 
-/// How many wrapped `true`s time the wrap's cost, the best kept: a GUESS knob, more than `RUNS` because under load a best of three sits
-/// high and taking that off would hide a test over the bar, and a `true` costs a run about 16 ms.
+// How many wrapped `true`s time the wrap's cost, the best kept: a GUESS knob, more than `RUNS` because under load a best of three sits
+// high and taking that off would hide a test over the bar, and a `true` costs a run about 16 ms.
 pub(super) const CALIBRATE: usize = 15;
 
-/// What the tmpfs wrap alone costs a run, best of `CALIBRATE` (a wrapped `true`), 0 where the runs do not wrap: taken off each test's
-/// best.
-/// WHY (462 T565): a test timed alone starts its own namespaces, where a crate's run starts them once a binary for all its tests; at
-/// about 16 ms a run (20 wrapped `true`s, load 19-35, 2026-11-28) against FR-008's 0.1 s bar, left in it would flag tests the checks
-/// run well under the bar. Subtracted rather than timed on the disk, so the time is still the one the checks' runs see (fsync on a
-/// tmpfs, not the journal).
+// What the tmpfs wrap alone costs a run, best of `CALIBRATE` (a wrapped `true`), 0 where the runs do not wrap: taken off each test's
+// best.
+// WHY (462 T565): a test timed alone starts its own namespaces, where a crate's run starts them once a binary for all its tests; at
+// about 16 ms a run (20 wrapped `true`s, load 19-35, 2026-11-28) against FR-008's 0.1 s bar, left in it would flag tests the checks
+// run well under the bar. Subtracted rather than timed on the disk, so the time is still the one the checks' runs see (fsync on a
+// tmpfs, not the journal).
 fn wrap_cost(tmpfs: &Tmpfs, env: &BTreeMap<String, String>) -> f64 {
     if !tmpfs.on() {
         return 0.0;
@@ -123,7 +123,7 @@ fn wrap_cost(tmpfs: &Tmpfs, env: &BTreeMap<String, String>) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// Each test of one binary, timed alone `runs` times, the best kept less the wrap's `cost`.
+// Each test of one binary, timed alone `runs` times, the best kept less the wrap's `cost`.
 fn time_binary(
     tmpfs: &Tmpfs,
     dir: &Path,
@@ -153,7 +153,7 @@ fn time_binary(
         .collect()
 }
 
-/// One crate: its tests built, listed and timed, with the wrap's cost taken off each; the build's failure as a `Ran`.
+// One crate: its tests built, listed and timed, with the wrap's cost taken off each; the build's failure as a `Ran`.
 fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<(Vec<Timed>, f64), Ran> {
     let args = ["test", "--no-run", "--message-format=json", "--quiet"];
     let built = cargo_in(world, &args, manifest, &[], None);
@@ -175,7 +175,7 @@ fn shown(root: &Path, manifest: &Path) -> String {
     dir.strip_prefix(root).unwrap_or(dir).display().to_string()
 }
 
-/// One crate's report: every test over `bar` (the declared end-to-end ones marked), the slowest under it, and the counts.
+// One crate's report: every test over `bar` (the declared end-to-end ones marked), the slowest under it, and the counts.
 fn report(
     out: &mut String,
     crate_dir: &str,
@@ -223,8 +223,8 @@ fn report(
     );
 }
 
-/// `l7r-gate rust test-times --crate DIR...`, timed against `bar` with `runs` runs a test: the report on stdout; exit 0 whatever the
-/// times, 1 when a crate's tests did not build, 2 with no crate named.
+// `l7r-gate rust test-times --crate DIR...`, timed against `bar` with `runs` runs a test: the report on stdout; exit 0 whatever the
+// times, 1 when a crate's tests did not build, 2 with no crate named.
 pub(super) fn test_times(world: &World, named: &[String], bar: f64, runs: usize) -> Reply {
     if named.is_empty() {
         return Reply {

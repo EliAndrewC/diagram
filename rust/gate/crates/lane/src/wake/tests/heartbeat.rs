@@ -1,4 +1,4 @@
-//! The heartbeat's wake (464 T160): `origin/main` unmoved past its ceiling while the lane has work wakes the wait once a ceiling.
+// The heartbeat's wake (464 T160): `origin/main` unmoved past its ceiling while the lane has work wakes the wait once a ceiling.
 
 use std::cell::Cell;
 
@@ -9,10 +9,10 @@ use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, owed, tick, HOLD_S};
 use crate::log;
 
-/// RED FIRST (464 T160, T158's part 3): `origin/main` unmoved past the heartbeat's ceiling while `develop` is ahead of it - no
-/// batch, no hand-in, no runner, so no line above would ever come (464 T159's develop of filings only; lane-43's 12 h) - wakes the
-/// wait with one line naming what the lane waits on, written as an `owed` line; a re-armed wait is quiet for the rest of that
-/// ceiling and says it again at the next.
+// RED FIRST (464 T160, T158's part 3): `origin/main` unmoved past the heartbeat's ceiling while `develop` is ahead of it - no
+// batch, no hand-in, no runner, so no line above would ever come (464 T159's develop of filings only; lane-43's 12 h) - wakes the
+// wait with one line naming what the lane waits on, written as an `owed` line; a re-armed wait is quiet for the rest of that
+// ceiling and says it again at the next.
 #[test]
 fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceiling() {
     let t = TempDir::new("lane-wake-heartbeat");
@@ -85,9 +85,9 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceilin
     assert!((700..=720).contains(&polls), "{polls}");
 }
 
-/// RED FIRST (464 T169, lane-45's f79): a dead runner over an open batch while `origin/main` stands past its ceiling is said as the
-/// death first, after its grace - the heartbeat asked only when nothing is stranded, so the line naming the cause leads and the
-/// heartbeat fills the silence after it (the next wait), never a wake ahead of it.
+// RED FIRST (464 T169, lane-45's f79): a dead runner over an open batch while `origin/main` stands past its ceiling is said as the
+// death first, after its grace - the heartbeat asked only when nothing is stranded, so the line naming the cause leads and the
+// heartbeat fills the silence after it (the next wait), never a wake ahead of it.
 #[test]
 fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     let t = TempDir::new("lane-wake-heartbeat-dead");
@@ -166,8 +166,8 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
     assert_eq!(heartbeats(), 1);
 }
 
-/// Main unmoved past the ceiling with no work on the lane - `develop` level with it, no batch, no hand-in - is an idle lane's quiet:
-/// nothing is said, and the wait goes on to the next line that comes.
+// Main unmoved past the ceiling with no work on the lane - `develop` level with it, no batch, no hand-in - is an idle lane's quiet:
+// nothing is said, and the wait goes on to the next line that comes.
 #[test]
 fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     let t = TempDir::new("lane-wake-heartbeat-idle");

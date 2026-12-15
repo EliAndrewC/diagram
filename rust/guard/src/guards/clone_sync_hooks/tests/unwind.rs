@@ -1,15 +1,15 @@
 // GUARD_EDIT_OK: feature 468 T245 - RED FIRST, the automatic sync-in's merge that stops on a conflict is aborted by the hook
-//! A SYNC-IN'S MERGE THAT DOES NOT FINISH IS ABORTED (468 T245): twice on 2026-12-05 the prompt's automatic sync-in merged main into
-//! the coordinator's tree, stopped on the main-vs-develop conflict promotion's integrate repair was already resolving, and left
-//! `MERGE_HEAD` and conflicted files for the coordinator to abort by hand. The hook aborts the merge it began, the tree left as it was,
-//! and says in one line which files stopped it and who resolves them.
+// A SYNC-IN'S MERGE THAT DOES NOT FINISH IS ABORTED (468 T245): twice on 2026-12-05 the prompt's automatic sync-in merged main into
+// the coordinator's tree, stopped on the main-vs-develop conflict promotion's integrate repair was already resolving, and left
+// `MERGE_HEAD` and conflicted files for the coordinator to abort by hand. The hook aborts the merge it began, the tree left as it was,
+// and says in one line which files stopped it and who resolves them.
 
 use std::path::Path;
 
 use super::{git, refused, script, World};
 
-/// `tree` commits `f` as `ours` and the mirror commits it as `theirs`, `origin/main` following, so a merge of main into `tree` stops
-/// on `f`; the tree's sync script is that merge.
+// `tree` commits `f` as `ours` and the mirror commits it as `theirs`, `origin/main` following, so a merge of main into `tree` stops
+// on `f`; the tree's sync script is that merge.
 pub(super) fn conflicting(w: &World, tree: &Path, merge: &str) {
     std::fs::write(tree.join("f"), "ours\n").unwrap();
     git(tree, &["add", "f"]);
@@ -27,7 +27,7 @@ pub(super) fn conflicting(w: &World, tree: &Path, merge: &str) {
     );
 }
 
-/// The tree as the hook found it: no merge in progress and nothing uncommitted.
+// The tree as the hook found it: no merge in progress and nothing uncommitted.
 pub(super) fn as_it_was(tree: &Path) -> bool {
     !git(tree, &["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok()
         && git(tree, &["status", "--porcelain"]).out.trim().is_empty()

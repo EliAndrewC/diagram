@@ -1,27 +1,27 @@
-//! THE CONTAINER'S PROCESS SLOTS (feature 463 T108): the cgroup's `pids.current` against its `pids.max`, and the command names
-//! holding the most tasks. At 2026-12-01 17:24Z the container reached its `pids.max` of 2,048 (`pids.events` max=317): five hook
-//! suites failed to fork (EAGAIN) and an unbounded backup push then deadlocked the correctness tier for 77 minutes; nothing
-//! recorded the count, so what filled it was unknown. The clone's sampler records both each sample (`pids`, `pid_top`), steps the
-//! builder count down past [`DOWN_FRAC`] (the measure crate's `sampler/adjust.rs`), and `make builder-tree` refuses a new tree past
-//! [`REFUSE_FRAC`] (the task crate's `builder_tree/pids.rs`). `docs/process/audits/builder-count-auto.md` holds both knobs.
-//!
-//! A TASK IS A THREAD: `pids.current` counts every thread of the cgroup, so the names are ranked by their threads (`Threads:` of
-//! each process's `status`, one where it gives none), their processes beside them.
+// THE CONTAINER'S PROCESS SLOTS (feature 463 T108): the cgroup's `pids.current` against its `pids.max`, and the command names
+// holding the most tasks. At 2026-12-01 17:24Z the container reached its `pids.max` of 2,048 (`pids.events` max=317): five hook
+// suites failed to fork (EAGAIN) and an unbounded backup push then deadlocked the correctness tier for 77 minutes; nothing
+// recorded the count, so what filled it was unknown. The clone's sampler records both each sample (`pids`, `pid_top`), steps the
+// builder count down past [`DOWN_FRAC`] (the measure crate's `sampler/adjust.rs`), and `make builder-tree` refuses a new tree past
+// [`REFUSE_FRAC`] (the task crate's `builder_tree/pids.rs`). `docs/process/audits/builder-count-auto.md` holds both knobs.
+//
+// A TASK IS A THREAD: `pids.current` counts every thread of the cgroup, so the names are ranked by their threads (`Threads:` of
+// each process's `status`, one where it gives none), their processes beside them.
 // GUARD_EDIT_OK: feature 463 T108 - adding an operation, the process slots the sampler records and the handout reads
 
 use std::path::Path;
 
-/// The share of `pids.max` past which the builder count steps down one, at once. GUESS (463 T108): at the 2,048 limit, 1,024 -
-/// room for two builders' check runs over it, a hook suite fan-out peaking at about 450 to 497 tasks (463 T069, 2026-12-01), with
-/// the container at rest at 346 (19:10Z that day).
+// The share of `pids.max` past which the builder count steps down one, at once. GUESS (463 T108): at the 2,048 limit, 1,024 -
+// room for two builders' check runs over it, a hook suite fan-out peaking at about 450 to 497 tasks (463 T069, 2026-12-01), with
+// the container at rest at 346 (19:10Z that day).
 pub const DOWN_FRAC: f64 = 0.5;
-/// The share of `pids.max` past which a new tree is not handed out. GUESS (463 T108): at the 2,048 limit, 1,536 - one more
-/// builder's suite fan-out (about 500 tasks) still fits under the limit before a fork fails.
+// The share of `pids.max` past which a new tree is not handed out. GUESS (463 T108): at the 2,048 limit, 1,536 - one more
+// builder's suite fan-out (about 500 tasks) still fits under the limit before a fork fails.
 pub const REFUSE_FRAC: f64 = 0.75;
-/// The names a sample keeps. GUESS: enough to name what filled the slots, short enough to keep a sample a line.
+// The names a sample keeps. GUESS: enough to name what filled the slots, short enough to keep a sample a line.
 pub const TOP: usize = 5;
 
-/// The process slots: `pids.current`, and `pids.max` where it is a number (none where `max`, no limit).
+// The process slots: `pids.current`, and `pids.max` where it is a number (none where `max`, no limit).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slots {
     pub current: u64,
@@ -29,7 +29,7 @@ pub struct Slots {
 }
 
 impl Slots {
-    /// The line at `frac` of the limit, tasks; none where there is no limit.
+    // The line at `frac` of the limit, tasks; none where there is no limit.
     #[must_use]
     pub fn line(&self, frac: f64) -> Option<u64> {
         #[expect(
@@ -41,14 +41,14 @@ impl Slots {
         self.max.map(|m| (m as f64 * frac) as u64)
     }
 
-    /// Whether the count is past `frac` of the limit (no limit: never).
+    // Whether the count is past `frac` of the limit (no limit: never).
     #[must_use]
     pub fn over(&self, frac: f64) -> bool {
         self.line(frac).is_some_and(|l| self.current > l)
     }
 }
 
-/// The slots read from the cgroup directory `cgroup`; none where it has no `pids.current` (no pids controller).
+// The slots read from the cgroup directory `cgroup`; none where it has no `pids.current` (no pids controller).
 #[must_use]
 pub fn read(cgroup: &Path) -> Option<Slots> {
     let num = |name: &str| {
@@ -64,7 +64,7 @@ pub fn read(cgroup: &Path) -> Option<Slots> {
     })
 }
 
-/// One command name's share of the slots.
+// One command name's share of the slots.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Name {
     pub comm: String,
@@ -72,7 +72,7 @@ pub struct Name {
     pub threads: u64,
 }
 
-/// The `n` command names under `proc` holding the most threads, most first (ties: more processes, then by name).
+// The `n` command names under `proc` holding the most threads, most first (ties: more processes, then by name).
 #[must_use]
 pub fn top(proc: &Path, n: usize) -> Vec<Name> {
     let mut names: std::collections::BTreeMap<String, (u64, u64)> =
@@ -114,7 +114,7 @@ pub fn top(proc: &Path, n: usize) -> Vec<Name> {
     all
 }
 
-/// The names as one phrase: `node 40 threads in 1, rustc 4 threads in 2`.
+// The names as one phrase: `node 40 threads in 1, rustc 4 threads in 2`.
 #[must_use]
 pub fn said(names: &[Name]) -> String {
     names

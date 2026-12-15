@@ -1,32 +1,32 @@
-//! THE REVIEW LEDGER IS A FOLDER OF MONTH FILES (484 T04; spec US4 scenario 2, plan D7): `docs/records/review-ledger/<YYYY-MM>.md`,
-//! then `<YYYY-MM>-2.md` and on when the next row would cross the bar, as the plan archive's chunks do; `CLAUDE.md` beside them says
-//! what the columns mean and who writes them. A writer appends a row to the last file of the row's own month ([`append`]); a reader
-//! reads the folder ([`read`]), the month files joined in order, so the measured table's rows run on across them
-//! ([`super::measured_rows`] reads past a later file's own copy of the heading).
-//!
-//! WHY: the one file had reached 4,150,179 bytes (2026-12-08), past what a session can read; the GM's defaults: "review-ledger.md
-//! split by month" (484 request.md, "Go-ahead for the spec"), each file within the 20,000-byte bar (spec FR-009).
-//!
-//! A row goes to its own date's month, not today's (484 T04's choice, the plan silent): the split put each existing row by its date
-//! cell, and a row written later for an earlier pass (46 such steps in the measured table, 2026-12-08) keeps every file to one month.
+// THE REVIEW LEDGER IS A FOLDER OF MONTH FILES (484 T04; spec US4 scenario 2, plan D7): `docs/records/review-ledger/<YYYY-MM>.md`,
+// then `<YYYY-MM>-2.md` and on when the next row would cross the bar, as the plan archive's chunks do; `CLAUDE.md` beside them says
+// what the columns mean and who writes them. A writer appends a row to the last file of the row's own month ([`append`]); a reader
+// reads the folder ([`read`]), the month files joined in order, so the measured table's rows run on across them
+// ([`super::measured_rows`] reads past a later file's own copy of the heading).
+//
+// WHY: the one file had reached 4,150,179 bytes (2026-12-08), past what a session can read; the GM's defaults: "review-ledger.md
+// split by month" (484 request.md, "Go-ahead for the spec"), each file within the 20,000-byte bar (spec FR-009).
+//
+// A row goes to its own date's month, not today's (484 T04's choice, the plan silent): the split put each existing row by its date
+// cell, and a row written later for an earlier pass (46 such steps in the measured table, 2026-12-08) keeps every file to one month.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use super::MEASURED_HEADING;
 
-/// The folder, from the clone's root.
+// The folder, from the clone's root.
 pub const DIR: &str = "docs/records/review-ledger";
-/// PROCESS: GUESS
-/// The bar a file stays within: the GM's "Something like 20 KB?" (484 request.md, "The size bar"), read as 20,000 bytes as
-/// `check md-size` reads it.
+// PROCESS: GUESS
+// The bar a file stays within: the GM's "Something like 20 KB?" (484 request.md, "The size bar"), read as 20,000 bytes as
+// `check md-size` reads it.
 pub const CAP: usize = 20_000;
-/// The table before feature 294, its head and rule: the rows of 2026-08-26 to 2026-10-01 alone.
+// The table before feature 294, its head and rule: the rows of 2026-08-26 to 2026-10-01 alone.
 pub const LEGACY_HEAD: &str = "| date | agent | subject (wall) | verdict | found | author had missed? | acted on |\n|---|---|---|---|---|---|---|\n";
-/// The measured table's head and rule.
+// The measured table's head and rule.
 pub const MEASURED_HEAD: &str = "| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 
-/// The month and part a file's name gives: `2026-11.md` is part 1, `2026-11-3.md` part 3; any other name none.
+// The month and part a file's name gives: `2026-11.md` is part 1, `2026-11-3.md` part 3; any other name none.
 #[must_use]
 pub fn part(name: &str) -> Option<(String, u32)> {
     let stem = name.strip_suffix(".md")?;
@@ -41,7 +41,7 @@ pub fn part(name: &str) -> Option<(String, u32)> {
         .then(|| (month.to_owned(), n))
 }
 
-/// A file's name for `month`'s part `n`.
+// A file's name for `month`'s part `n`.
 #[must_use]
 pub fn name(month: &str, n: u32) -> String {
     if n == 1 {
@@ -51,7 +51,7 @@ pub fn name(month: &str, n: u32) -> String {
     }
 }
 
-/// Whether `rel`, a path from the clone's root as git names it, is one of the ledger's month files.
+// Whether `rel`, a path from the clone's root as git names it, is one of the ledger's month files.
 #[must_use]
 pub fn is_ledger(rel: &str) -> bool {
     rel.strip_prefix(DIR)
@@ -59,7 +59,7 @@ pub fn is_ledger(rel: &str) -> bool {
         .is_some_and(|n| part(n).is_some())
 }
 
-/// The month files of the folder `dir`, by month and then part; none where it is no folder.
+// The month files of the folder `dir`, by month and then part; none where it is no folder.
 #[must_use]
 pub fn files(dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<((String, u32), PathBuf)> = std::fs::read_dir(dir)
@@ -72,12 +72,12 @@ pub fn files(dir: &Path) -> Vec<PathBuf> {
     out.into_iter().map(|(_, p)| p).collect()
 }
 
-/// The ledger's text: a folder's month files joined in order, each ending in a newline; a file (a test's, or a copy a commit held) as
-/// it is.
-///
-/// # Errors
-///
-/// A file that cannot be read, or is not UTF-8.
+// The ledger's text: a folder's month files joined in order, each ending in a newline; a file (a test's, or a copy a commit held) as
+// it is.
+//
+// # Errors
+//
+// A file that cannot be read, or is not UTF-8.
 pub fn read(path: &Path) -> std::io::Result<String> {
     if !path.is_dir() {
         return std::fs::read_to_string(path);
@@ -92,12 +92,12 @@ pub fn read(path: &Path) -> std::io::Result<String> {
     Ok(text)
 }
 
-/// Each measured row of the folder `dir` short of a cell ([`super::problems`]), named by its month file and line: a line number of
-/// the joined folder would point at no file.
-///
-/// # Errors
-///
-/// A month file that cannot be read, or is not UTF-8.
+// Each measured row of the folder `dir` short of a cell ([`super::problems`]), named by its month file and line: a line number of
+// the joined folder would point at no file.
+//
+// # Errors
+//
+// A month file that cannot be read, or is not UTF-8.
 pub fn problems(dir: &Path) -> std::io::Result<Vec<String>> {
     let mut out = Vec::new();
     for f in files(dir) {
@@ -116,7 +116,7 @@ pub fn problems(dir: &Path) -> std::io::Result<Vec<String>> {
     Ok(out)
 }
 
-/// A new file's opening: its title, where the rules are, and the measured table's heading, head and rule.
+// A new file's opening: its title, where the rules are, and the measured table's heading, head and rule.
 #[must_use]
 pub fn head(month: &str, n: u32) -> String {
     let which = if n == 1 {
@@ -127,7 +127,7 @@ pub fn head(month: &str, n: u32) -> String {
     format!("# Review ledger, {month}{which}\n\nThe review ledger's rows of {month}, a new file where the next row would cross 20,000 bytes (484 T04, plan D7); what the columns mean and who writes them: `CLAUDE.md` beside this file.\n\n{MEASURED_HEADING}\n\n{MEASURED_HEAD}")
 }
 
-/// The month a row belongs to: its date cell's, else `today`'s (a date, `YYYY-MM-DD`).
+// The month a row belongs to: its date cell's, else `today`'s (a date, `YYYY-MM-DD`).
 #[must_use]
 pub fn month_of(row: &str, today: &str) -> String {
     let date = row
@@ -147,8 +147,8 @@ pub fn month_of(row: &str, today: &str) -> String {
     String::from_utf8_lossy(month).into_owned()
 }
 
-/// The file `add` more bytes of `month` go to: its last part while they keep it within the bar, else the next part (part 1 where the
-/// month has none).
+// The file `add` more bytes of `month` go to: its last part while they keep it within the bar, else the next part (part 1 where the
+// month has none).
 #[must_use]
 pub fn target(dir: &Path, month: &str, add: usize) -> PathBuf {
     let last = files(dir)
@@ -171,12 +171,12 @@ pub fn target(dir: &Path, month: &str, add: usize) -> PathBuf {
     }
 }
 
-/// `row` appended to the folder `dir`: to the last file of its month ([`month_of`], `today` where its date cell is none), a new part
-/// started with its [`head`] where the row would cross the bar. Returns the file written.
-///
-/// # Errors
-///
-/// What the folder's making, the open or the write raised.
+// `row` appended to the folder `dir`: to the last file of its month ([`month_of`], `today` where its date cell is none), a new part
+// started with its [`head`] where the row would cross the bar. Returns the file written.
+//
+// # Errors
+//
+// What the folder's making, the open or the write raised.
 pub fn append(dir: &Path, row: &str, today: &str) -> std::io::Result<PathBuf> {
     let line = format!("{}\n", row.trim_end_matches('\n'));
     let month = month_of(&line, today);

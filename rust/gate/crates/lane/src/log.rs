@@ -1,15 +1,15 @@
-//! THE LANE'S LOG AND ITS COMPUTED STATES (feature 461 T11, plan D8, `data-model.md`): one JSON line a transition in
-//! `l7r-lane/lane.jsonl` of the git common directory, shared by the clone, the pool trees and the lane's tree; and the states of a
-//! hand-in and of a batch, COMPUTED from the pool log's `done` lines, the done refs, `origin/main` and this log - never typed into
-//! a file (the queue's rule, `l7r_shared::builder_queue`), so a runner that dies is restarted with nothing to repair. Why a log and
-//! not a state file the runner rewrites: the night of 2026-11-27's causes were "partly inferred: several attempts overwrote one
-//! log" (spec), and a rewritten file is lost or stale on a crash where a log replayed is not (D8, convention: the pool's log).
-//!
-//! THE STATES ARE READ IN `l7r_shared::lane_log` (461 T63), re-exported here under their old names (`log::state`, `log::batches`,
-//! `log::HandIn`, ...): the Stop rule (`l7r_shared::lane_wake::holds`) reads the same functions, where the guard reaches no gate
-//! crate, so a change to a batch's or a hand-in's state moves it too. Its module doc holds the states' rules and their labels; this
-//! module keeps the repairs open, and re-exports the log's path and its writer, `l7r_shared::lane_log::write`'s since 461 T131 (the
-//! land crate's taking of main writes the log too, and cannot build on this crate).
+// THE LANE'S LOG AND ITS COMPUTED STATES (feature 461 T11, plan D8, `data-model.md`): one JSON line a transition in
+// `l7r-lane/lane.jsonl` of the git common directory, shared by the clone, the pool trees and the lane's tree; and the states of a
+// hand-in and of a batch, COMPUTED from the pool log's `done` lines, the done refs, `origin/main` and this log - never typed into
+// a file (the queue's rule, `l7r_shared::builder_queue`), so a runner that dies is restarted with nothing to repair. Why a log and
+// not a state file the runner rewrites: the night of 2026-11-27's causes were "partly inferred: several attempts overwrote one
+// log" (spec), and a rewritten file is lost or stale on a crash where a log replayed is not (D8, convention: the pool's log).
+//
+// THE STATES ARE READ IN `l7r_shared::lane_log` (461 T63), re-exported here under their old names (`log::state`, `log::batches`,
+// `log::HandIn`, ...): the Stop rule (`l7r_shared::lane_wake::holds`) reads the same functions, where the guard reaches no gate
+// crate, so a change to a batch's or a hand-in's state moves it too. Its module doc holds the states' rules and their labels; this
+// module keeps the repairs open, and re-exports the log's path and its writer, `l7r_shared::lane_log::write`'s since 461 T131 (the
+// land crate's taking of main writes the log too, and cannot build on this crate).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -21,25 +21,25 @@ pub use l7r_shared::lane_log::{
 };
 use serde_json::Value;
 
-/// The lane's directory, in the git common directory: the read mark's (`l7r_shared::lane_wake`, 461 T20), so the prompt hook and
-/// `make lane-wait` read the log this writes.
+// The lane's directory, in the git common directory: the read mark's (`l7r_shared::lane_wake`, 461 T20), so the prompt hook and
+// `make lane-wait` read the log this writes.
 pub const DIR: &str = l7r_shared::lane_wake::DIR;
-/// The log's file, in [`DIR`].
+// The log's file, in [`DIR`].
 pub const FILE: &str = l7r_shared::lane_wake::FILE;
 pub use l7r_shared::lane_log::write::{append, path, EVENTS};
 
-/// The lane's log under `common`, read.
+// The lane's log under `common`, read.
 #[must_use]
 pub fn read(common: &Path) -> Vec<Value> {
     lines_of(&path(common))
 }
 
-/// THE COMMITS OF `hand_ins` READ AS LANDED ON `rev` (461 T79), the `on_main` every caller hands [`state`] through [`World`]: those
-/// `rev` holds (`builder_done::held_by`, the carried rule), and those whose every task `rev` ticks, its commit carried or not - a
-/// task landed from another commit (462 T278 from its closing half's, 2026-11-28) refuses its first pass `already ticked`, which the
-/// lane read as a red of the change and ejected as a repair with nothing to repair. One read of the tasks a feature. EJECTED BEFORE
-/// LANDED (461 T136, plan D21's table): those `log` (the lane's) reads ejected are left out (`l7r_shared::lane_log::less_ejected`),
-/// so neither a state, nor the step's deletion of a landed change's done ref, reads a change reverted on a shared branch as landed.
+// THE COMMITS OF `hand_ins` READ AS LANDED ON `rev` (461 T79), the `on_main` every caller hands [`state`] through [`World`]: those
+// `rev` holds (`builder_done::held_by`, the carried rule), and those whose every task `rev` ticks, its commit carried or not - a
+// task landed from another commit (462 T278 from its closing half's, 2026-11-28) refuses its first pass `already ticked`, which the
+// lane read as a red of the change and ejected as a repair with nothing to repair. One read of the tasks a feature. EJECTED BEFORE
+// LANDED (461 T136, plan D21's table): those `log` (the lane's) reads ejected are left out (`l7r_shared::lane_log::less_ejected`),
+// so neither a state, nor the step's deletion of a landed change's done ref, reads a change reverted on a shared branch as landed.
 #[must_use]
 pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
@@ -48,9 +48,9 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> B
     landed_given(&held, &mut texts, hand_ins, log)
 }
 
-/// [`landed_on`] over `held` (those of a superset of `hand_ins`' commits `rev` holds, `builder_done::held_by`'s) and `texts` (`rev`'s
-/// tasks, read once a feature and shared with the caller's other readers) - `make lane`'s, which asks git once for every commit it
-/// reads (470 T97). The features of every hand-in not held are read together, one `ls-tree` and two `cat-file`s for all.
+// [`landed_on`] over `held` (those of a superset of `hand_ins`' commits `rev` holds, `builder_done::held_by`'s) and `texts` (`rev`'s
+// tasks, read once a feature and shared with the caller's other readers) - `make lane`'s, which asks git once for every commit it
+// reads (470 T97). The features of every hand-in not held are read together, one `ls-tree` and two `cat-file`s for all.
 pub fn landed_given(
     held: &BTreeSet<String>,
     texts: &mut l7r_shared::speckit::tasks::TextsAt,
@@ -82,20 +82,20 @@ pub fn landed_given(
     l7r_shared::lane_log::less_ejected(out, log)
 }
 
-/// THE EJECTED HAND-INS OF A HAND-IN LIST THEIR REPAIR LANDED (468 T127), each with that repair's id: ejected by the lane's log,
-/// whose last `eject` line names a repair a `done` line of the pool's log answers (`repair_of`) with a commit the rev holds
-/// (`builder_done::held_by`) - whatever route the repair took: forward over the change or in place of it. `make lane` reads such a
-/// hand-in landed, not `ejected -> repair <r>` for good (468 T128); the step's tick of its task (468 T127's `repaired_on`) went
-/// with 486 T06. Read in two steps (470 T97): the ejected hand-ins and their repairs' answering commits first, from the logs
-/// alone; then, given the commits a rev holds ([`Repaired::on`]), those answered there - so `make lane` asks git once for these and
-/// its hand-ins together.
+// THE EJECTED HAND-INS OF A HAND-IN LIST THEIR REPAIR LANDED (468 T127), each with that repair's id: ejected by the lane's log,
+// whose last `eject` line names a repair a `done` line of the pool's log answers (`repair_of`) with a commit the rev holds
+// (`builder_done::held_by`) - whatever route the repair took: forward over the change or in place of it. `make lane` reads such a
+// hand-in landed, not `ejected -> repair <r>` for good (468 T128); the step's tick of its task (468 T127's `repaired_on`) went
+// with 486 T06. Read in two steps (470 T97): the ejected hand-ins and their repairs' answering commits first, from the logs
+// alone; then, given the commits a rev holds ([`Repaired::on`]), those answered there - so `make lane` asks git once for these and
+// its hand-ins together.
 pub struct Repaired<'a> {
     ejected: Vec<(&'a HandIn, &'a str)>,
     answers: Vec<(&'a str, String)>,
 }
 
 impl<'a> Repaired<'a> {
-    /// The ejected of `hand_ins` by `log` (the lane's) and the `done` lines of `pool` answering their repairs.
+    // The ejected of `hand_ins` by `log` (the lane's) and the `done` lines of `pool` answering their repairs.
     #[must_use]
     pub fn of(hand_ins: &'a [HandIn], log: &'a [Value], pool: &'a [Value]) -> Self {
         // one index of the log, not a scan of it a hand-in (470 T95: 0.56 s of `make lane` at 1,044 hand-ins)
@@ -120,13 +120,13 @@ impl<'a> Repaired<'a> {
         Self { ejected, answers }
     }
 
-    /// The answering commits, the ones to ask a rev for.
+    // The answering commits, the ones to ask a rev for.
     #[must_use]
     pub fn commits(&self) -> Vec<String> {
         self.answers.iter().map(|(_, c)| c.clone()).collect()
     }
 
-    /// Each ejected hand-in whose repair an answer of `held` (the commits the rev holds) answered, with that repair's id.
+    // Each ejected hand-in whose repair an answer of `held` (the commits the rev holds) answered, with that repair's id.
     #[must_use]
     pub fn on(self, held: &BTreeSet<String>) -> BTreeMap<String, String> {
         let answers = self.answers;
@@ -138,9 +138,9 @@ impl<'a> Repaired<'a> {
     }
 }
 
-/// THE `flaky` LINES READ (461 T127; their writer `runner::run::flaky`): before it nothing read them, so a suite filed flaky stayed
-/// unfixed until someone read the log. A batch's lines (`lines`, from its `batch` line on), one indented row each for `make lane`:
-/// its attempt, the suites green alone, whether the set ran again, the kept logs.
+// THE `flaky` LINES READ (461 T127; their writer `runner::run::flaky`): before it nothing read them, so a suite filed flaky stayed
+// unfixed until someone read the log. A batch's lines (`lines`, from its `batch` line on), one indented row each for `make lane`:
+// its attempt, the suites green alone, whether the set ran again, the kept logs.
 pub(crate) fn flaky_rows(lines: &[Value]) -> String {
     let strs = |l: &Value, k: &str| -> Vec<String> {
         l[k].as_array()
@@ -173,8 +173,8 @@ pub(crate) fn flaky_rows(lines: &[Value]) -> String {
     out
 }
 
-/// The clause a batch's ending `owed` line ends with (461 T127): the suites its `flaky` lines filed, each once, counted and named -
-/// empty where it filed none.
+// The clause a batch's ending `owed` line ends with (461 T127): the suites its `flaky` lines filed, each once, counted and named -
+// empty where it filed none.
 pub(crate) fn flaky_said(lines: &[Value]) -> String {
     let mut suites: Vec<&str> = Vec::new();
     for s in lines
@@ -197,9 +197,9 @@ pub(crate) fn flaky_said(lines: &[Value]) -> String {
     )
 }
 
-/// The repair entries open under the git common directory `common`, by id, in the order filed: the queue's reader's
-/// (`l7r_shared::builder_queue::repairs::open`, 461 T16) - filed, ejected, unanswered by a `repair_of` and not superseded by a later
-/// hand-in of its task - so `make lane` says the repairs `make builder-next` offers (461 T65), one rule in one place.
+// The repair entries open under the git common directory `common`, by id, in the order filed: the queue's reader's
+// (`l7r_shared::builder_queue::repairs::open`, 461 T16) - filed, ejected, unanswered by a `repair_of` and not superseded by a later
+// hand-in of its task - so `make lane` says the repairs `make builder-next` offers (461 T65), one rule in one place.
 #[must_use]
 pub fn repairs_open(common: &Path) -> Vec<String> {
     l7r_shared::builder_queue::repairs::open(common)

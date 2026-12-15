@@ -1,5 +1,5 @@
-//! The builder split (451 T237) against a temporary clone and a builder's own transcript, its first row the brief; the suite
-//! (`tests/hooks/test-context-cap-hooks.sh`, cases 8 and 9) drives the binary.
+// The builder split (451 T237) against a temporary clone and a builder's own transcript, its first row the brief; the suite
+// (`tests/hooks/test-context-cap-hooks.sh`, cases 8 and 9) drives the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,7 @@ fn no_clone() -> Option<PathBuf> {
     None
 }
 
-/// A clone with a defined agent `review-x`, and the builder's own transcript: `first` its first row, then a call of `tokens`.
+// A clone with a defined agent `review-x`, and the builder's own transcript: `first` its first row, then a call of `tokens`.
 struct Fixture {
     dir: TempDir,
 }
@@ -68,8 +68,8 @@ fn verdict(input: &Value) -> Option<Said> {
     verdict_of(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_clone)
 }
 
-/// WHAT A CALL DISPATCHES, named before anything is read: an Agent (or Task) call of a claims agent, a Workflow naming one as an
-/// `agentType` in its args or its script; nothing else.
+// WHAT A CALL DISPATCHES, named before anything is read: an Agent (or Task) call of a claims agent, a Workflow naming one as an
+// `agentType` in its args or its script; nothing else.
 #[test]
 fn a_claims_dispatch_is_named_from_the_call_alone() {
     let call = |tool: &str, ti: Value| json!({"tool_name": tool, "tool_input": ti});
@@ -106,7 +106,7 @@ fn a_claims_dispatch_is_named_from_the_call_alone() {
     assert_eq!(dispatch(&call("Workflow", other)), None);
 }
 
-/// A CODE BUILDER is one whose brief holds a line opening STOP POINT and is no claims round's; any read that fails is none.
+// A CODE BUILDER is one whose brief holds a line opening STOP POINT and is no claims round's; any read that fails is none.
 #[test]
 fn a_code_builder_is_told_by_its_brief() {
     let f = Fixture::new("brief");
@@ -139,7 +139,7 @@ fn a_code_builder_is_told_by_its_brief() {
     assert!(!code_builder(&f.dir.join("absent.jsonl")));
 }
 
-/// THE VERDICT: refused, naming the agent; `SPLIT_OK` with a reason escapes; a bare one is refused as the escape refuses.
+// THE VERDICT: refused, naming the agent; `SPLIT_OK` with a reason escapes; a bare one is refused as the escape refuses.
 #[test]
 fn the_verdict_and_its_escape() {
     assert_eq!(
@@ -169,8 +169,8 @@ fn the_verdict_and_its_escape() {
     }
 }
 
-/// THE GUARD: a code builder's claims dispatch refused under the cap; its other dispatches, an unmarked builder's, a defined
-/// agent's and the main session's pass; past the cap, the cap's own refusal comes first and names the split.
+// THE GUARD: a code builder's claims dispatch refused under the cap; its other dispatches, an unmarked builder's, a defined
+// agent's and the main session's pass; past the cap, the cap's own refusal comes first and names the split.
 #[test]
 fn the_guard_holds_a_code_builder_alone() {
     crate::shared::log::quiet();
@@ -245,11 +245,11 @@ fn the_guard_holds_a_code_builder_alone() {
     assert!(!cap_refusal(310_000, h, false).contains("claims round"));
 }
 
-/// 477 T341: A CODE BUILDER FORKS OR SPAWNS NO SUB-AGENT. The runner-dispatched fix-up r434 (lane-371, pid 3419604) split its crates
-/// to two forks, sat about 74 minutes in its Stop's wait and ended with nothing handed in. Its Agent call of any type that is no
-/// defined check of its tree - `fork`, `general-purpose` (or none named), `builder`, a built-in such as `Explore`, a name no path
-/// takes - is refused; a defined check (the plan review, a message-check) passes, as do an unmarked builder and the main session;
-/// `SPLIT_OK` with a reason escapes. Red before: every such call passed.
+// 477 T341: A CODE BUILDER FORKS OR SPAWNS NO SUB-AGENT. The runner-dispatched fix-up r434 (lane-371, pid 3419604) split its crates
+// to two forks, sat about 74 minutes in its Stop's wait and ended with nothing handed in. Its Agent call of any type that is no
+// defined check of its tree - `fork`, `general-purpose` (or none named), `builder`, a built-in such as `Explore`, a name no path
+// takes - is refused; a defined check (the plan review, a message-check) passes, as do an unmarked builder and the main session;
+// `SPLIT_OK` with a reason escapes. Red before: every such call passed.
 #[test]
 fn a_code_builder_forks_or_spawns_no_sub_agent() {
     crate::shared::log::quiet();

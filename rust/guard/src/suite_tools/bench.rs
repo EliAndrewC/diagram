@@ -1,6 +1,6 @@
-//! `l7r-guard bench` (feature 449 T050, the port of `tests/hooks/hookbench.py`, feature 239 B): a frozen window of real commands replayed through a guard's decision, in
-//! process, and the verdicts diffed against the guard as it stood at a ref. Two drafts of an exemption once passed their own cases while changing eleven real verdicts
-//! for the worse: the verdict diff over the window is the check such a change owes. Every guard is in this binary now, so none is refused as having no decision.
+// `l7r-guard bench` (feature 449 T050, the port of `tests/hooks/hookbench.py`, feature 239 B): a frozen window of real commands replayed through a guard's decision, in
+// process, and the verdicts diffed against the guard as it stood at a ref. Two drafts of an exemption once passed their own cases while changing eleven real verdicts
+// for the worse: the verdict diff over the window is the check such a change owes. Every guard is in this binary now, so none is refused as having no decision.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -17,7 +17,7 @@ use crate::shared::tool::ask;
 use crate::shared::tree::walk;
 use crate::suite_tools::deps::tool_root;
 
-/// silent | corrected | reported | blocked, from what a decision answered.
+// silent | corrected | reported | blocked, from what a decision answered.
 #[must_use]
 pub fn classify(answers: &[Answer]) -> &'static str {
     if answers.iter().any(|a| matches!(a, Answer::Refuse(_))) {
@@ -31,7 +31,7 @@ pub fn classify(answers: &[Answer]) -> &'static str {
     }
 }
 
-/// The same four verdicts from what a spawned guard printed.
+// The same four verdicts from what a spawned guard printed.
 #[must_use]
 pub fn classify_printed(report: &str, blocked: bool) -> &'static str {
     if blocked {
@@ -51,14 +51,14 @@ fn payload(command: &str) -> Value {
     json!({"tool_name": "Bash", "tool_input": {"command": command}})
 }
 
-/// The guard named, with or without its `-hooks`.
+// The guard named, with or without its `-hooks`.
 #[must_use]
 pub fn guard_named<'a>(name: &str, all: &'a [Guard]) -> Option<&'a Guard> {
     let full = format!("{name}-hooks");
     all.iter().find(|g| g.name == name || g.name == full)
 }
 
-/// Each command's verdict from the guard's own decision.
+// Each command's verdict from the guard's own decision.
 #[must_use]
 pub fn verdicts(guard: &Guard, commands: &[String]) -> Vec<&'static str> {
     let verdict = |c: &String| {
@@ -95,7 +95,7 @@ fn commands_in(line: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every unique Bash command in the last `days` of transcripts carrying a spelling or a dash.
+// Every unique Bash command in the last `days` of transcripts carrying a spelling or a dash.
 #[must_use]
 pub fn window_commands(days: f64, projects: &Path, now: SystemTime) -> Vec<String> {
     let mut files = Vec::new();
@@ -135,7 +135,7 @@ fn pretty(value: &Value) -> String {
     String::from_utf8_lossy(&buffer).into_owned()
 }
 
-/// Freeze the window into a dated fixture; its path.
+// Freeze the window into a dated fixture; its path.
 #[must_use]
 pub fn refresh(days: f64, out_dir: &Path, projects: &Path) -> PathBuf {
     let today = ask(out_dir, "date", &["+%F"], "").out.trim().to_owned();
@@ -146,7 +146,7 @@ pub fn refresh(days: f64, out_dir: &Path, projects: &Path) -> PathBuf {
     out
 }
 
-/// The newest frozen window.
+// The newest frozen window.
 fn latest_corpus(fixtures: &Path) -> Option<PathBuf> {
     let named = |p: &PathBuf| {
         p.file_name()
@@ -164,7 +164,7 @@ fn latest_corpus(fixtures: &Path) -> Option<PathBuf> {
     found.pop()
 }
 
-/// Each verdict that moved: (before, after, command).
+// Each verdict that moved: (before, after, command).
 #[must_use]
 pub fn diff<'a>(
     commands: &'a [String],
@@ -177,7 +177,7 @@ pub fn diff<'a>(
         .collect()
 }
 
-/// Where to run the guard as it stood at a ref: the arguments after the program, the program.
+// Where to run the guard as it stood at a ref: the arguments after the program, the program.
 fn baseline(
     tree: &Path,
     guard: &Guard,
@@ -240,7 +240,7 @@ fn baseline(
         )
 }
 
-/// The verdicts from the guard as it stood at `reference`, and how they were obtained.
+// The verdicts from the guard as it stood at `reference`, and how they were obtained.
 fn verdicts_at(
     root: &Path,
     reference: &str,
@@ -346,7 +346,7 @@ fn diff_report(
     out
 }
 
-/// `l7r-guard bench`: `--refresh [DAYS]` freezes the window; `<guard> [--against <ref>]` replays it.
+// `l7r-guard bench`: `--refresh [DAYS]` freezes the window; `<guard> [--against <ref>]` replays it.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let projects =

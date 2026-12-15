@@ -1,14 +1,14 @@
-//! Refuse unless this process runs under this project's make (feature 127; the check for `l7r-gate`'s own binaries, the round arbiter's `ask:449-T064-slices`). The Python's own check, `l7r/diagram/_invocation.py`,
-//! was deleted by feature 449 T222 with the last Python it guarded; this is the one left.
+// Refuse unless this process runs under this project's make (feature 127; the check for `l7r-gate`'s own binaries, the round arbiter's `ask:449-T064-slices`). The Python's own check, `l7r/diagram/_invocation.py`,
+// was deleted by feature 449 T222 with the last Python it guarded; this is the one left.
 
 use std::path::{Path, PathBuf};
 
 const MAKE_COMMS: [&str; 3] = ["make", "gmake", "remake"];
 const FLAGS: [&str; 3] = ["-f", "--file", "--makefile"];
 
-/// What this check reads of the process table, so that a test can give it any tree.
+// What this check reads of the process table, so that a test can give it any tree.
 pub trait Procs {
-    /// Every pid from this process up to the top, nearest first.
+    // Every pid from this process up to the top, nearest first.
     fn ancestry(&self) -> Vec<u32>;
     fn comm(&self, pid: u32) -> String;
     fn cwd(&self, pid: u32) -> String;
@@ -17,7 +17,7 @@ pub trait Procs {
 
 pub struct Live;
 
-/// The parent named by a `/proc/<pid>/stat`: after the last `)`, since a process's name may itself hold spaces or parentheses.
+// The parent named by a `/proc/<pid>/stat`: after the last `)`, since a process's name may itself hold spaces or parentheses.
 fn parent_of(stat: &str) -> Option<u32> {
     stat.rsplit_once(") ")?
         .1
@@ -68,7 +68,7 @@ fn inside(path: &str, repo: &Path) -> bool {
     !path.is_empty() && lexical(Path::new(path)).starts_with(repo)
 }
 
-/// A path with `.` and `..` resolved, without touching the disk, as `os.path.abspath`.
+// A path with `.` and `..` resolved, without touching the disk, as `os.path.abspath`.
 fn lexical(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for part in path.components() {
@@ -83,7 +83,7 @@ fn lexical(path: &Path) -> PathBuf {
     out
 }
 
-/// Is this make driven by a makefile outside the repository? A bare ancestry check accepts `make -f /tmp/evil.mk`, and that make really is the parent; it is just not this project's.
+// Is this make driven by a makefile outside the repository? A bare ancestry check accepts `make -f /tmp/evil.mk`, and that make really is the parent; it is just not this project's.
 fn foreign_makefile(argv: &[String], make_cwd: &str, repo: &Path) -> bool {
     let outside = |value: &str| {
         !value.is_empty() && !inside(&Path::new(make_cwd).join(value).to_string_lossy(), repo)
@@ -105,7 +105,7 @@ fn foreign_makefile(argv: &[String], make_cwd: &str, repo: &Path) -> bool {
     false
 }
 
-/// (is this process under this project's make, why not).
+// (is this process under this project's make, why not).
 pub fn compute(procs: &dyn Procs, repo: &Path) -> (bool, &'static str) {
     let mut saw_make = false;
     for pid in procs.ancestry() {
@@ -128,7 +128,7 @@ pub fn compute(procs: &dyn Procs, repo: &Path) -> (bool, &'static str) {
     }
 }
 
-/// The refusal for `operation`, or None under this project's make; a refusal that does not say what to run instead is a bug.
+// The refusal for `operation`, or None under this project's make; a refusal that does not say what to run instead is a bug.
 pub fn refusal(procs: &dyn Procs, repo: &Path, operation: &str, target: &str) -> Option<String> {
     let (ok, why) = compute(procs, repo);
     (!ok).then(|| format!("\n\x1b[1mREFUSED: {operation} was not run through make.\x1b[0m\n\n  {why}.\n\n  Run this instead:  \x1b[1mmake {target}\x1b[0m\n\n    Every operation in this project goes through a make target, so the expensive ones can ask\n    whether the cheap one would do first:\n\n        make quick        lint, types, and every test that does not roll a map\n        make help         every operation, with what it does\n        make done         the full gate, NOT the quick check\n\n    "))

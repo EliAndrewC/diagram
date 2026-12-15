@@ -1,5 +1,5 @@
-//! `--delta` (477 T292, `make builder-checks`): the check's problems the tree's delta names, and no other - a new setting uncited, a
-//! stale baseline row a removal leaves and an ident's own file changed refused at the builder; another task's red left to the landing.
+// `--delta` (477 T292, `make builder-checks`): the check's problems the tree's delta names, and no other - a new setting uncited, a
+// stale baseline row a removal leaves and an ident's own file changed refused at the builder; another task's red left to the landing.
 
 use super::{cite, ident, run, GOOD};
 use crate::checks::process_idents::settings::BASELINE;
@@ -45,7 +45,7 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
     put(
         &root,
         "rust/gate/new.rs",
-        &format!("{}pub const NEW: u32 = 6;\n", cite("///", "NONE")),
+        &format!("{}pub const NEW: u32 = 6;\n", cite("//", "NONE")),
     );
     assert_eq!(run(&root, &["--delta"]).code, 0);
     // the stale baseline row a removal leaves (T269's DEFAULT_HANDOVER_AT)

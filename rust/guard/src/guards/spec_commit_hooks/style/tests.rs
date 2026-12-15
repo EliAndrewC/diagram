@@ -1,10 +1,10 @@
-//! The house-style reading of a spec agent's commit (477 T512); the guard over a real repository is `super::super::tests`.
+// The house-style reading of a spec agent's commit (477 T512); the guard over a real repository is `super::super::tests`.
 // GUARD_EDIT_OK: 477 T512 - the spec-commit guard's house-style check, its tests
 
 use super::{added, hits, prose, refusal, verbatim, Hit};
 use crate::guards::spec_commit_hooks::Commit;
 
-/// A British word of the table, built so this file carries none bare (the push's delta check reads it).
+// A British word of the table, built so this file carries none bare (the push's delta check reads it).
 fn word(stem: &str) -> String {
     format!("{stem}{}r", "ou")
 }

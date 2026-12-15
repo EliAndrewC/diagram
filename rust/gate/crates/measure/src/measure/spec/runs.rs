@@ -1,5 +1,5 @@
-//! Three past measurements read from git and the run log (feature 449 T139, `ask:449-phase3-remainder` Q4): feature 239's
-//! `change_size.py`, feature 430's `full_reasons.py` and feature 432's `triage_price.py`.
+// Three past measurements read from git and the run log (feature 449 T139, `ask:449-phase3-remainder` Q4): feature 239's
+// `change_size.py`, feature 430's `full_reasons.py` and feature 432's `triage_price.py`.
 
 use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
@@ -28,7 +28,7 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// The first group of `pattern` in `text` as a number, 0 where it is absent (`int((re.search(...) or [0, 0])[1] or 0)`).
+// The first group of `pattern` in `text` as a number, 0 where it is absent (`int((re.search(...) or [0, 0])[1] or 0)`).
 fn count(pattern: &Regex, text: &str) -> u64 {
     pattern
         .captures(text)
@@ -38,7 +38,7 @@ fn count(pattern: &Regex, text: &str) -> u64 {
         .unwrap_or(0)
 }
 
-/// `git diff --shortstat a b -- paths`: insertions and deletions, both 0 where git printed nothing (a bad revision included).
+// `git diff --shortstat a b -- paths`: insertions and deletions, both 0 where git printed nothing (a bad revision included).
 fn diffstat(root: &Path, a: &str, b: &str, paths: &[&str]) -> (u64, u64) {
     let mut args = vec!["diff", "--shortstat", a, b, "--"];
     args.extend(paths);
@@ -46,8 +46,8 @@ fn diffstat(root: &Path, a: &str, b: &str, paths: &[&str]) -> (u64, u64) {
     (count(&INSERTIONS, &out), count(&DELETIONS, &out))
 }
 
-/// `l7r-gate measure spec 239 change-size <from-ref> <to-ref> [--record]`: how large a change actually was, from git rather than
-/// from memory (feature 239: "about 40 lines" understated feature 236's second amendment about sevenfold).
+// `l7r-gate measure spec 239 change-size <from-ref> <to-ref> [--record]`: how large a change actually was, from git rather than
+// from memory (feature 239: "about 40 lines" understated feature 236's second amendment about sevenfold).
 pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran {
     let (Some(a), Some(b)) = (args.first(), args.get(1)) else {
         return Err("IndexError: list index out of range".to_owned());
@@ -85,8 +85,8 @@ pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran
     Ok(0)
 }
 
-/// `l7r-gate measure spec 430 full-reasons` (`m:full-plan-reasons`): each 2026-10-26 `make done` run planned full, by its reason's file,
-/// read from the working directory's run records (`l7r_shared::records`, its `run-log/`).
+// `l7r-gate measure spec 430 full-reasons` (`m:full-plan-reasons`): each 2026-10-26 `make done` run planned full, by its reason's file,
+// read from the working directory's run records (`l7r_shared::records`, its `run-log/`).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's `glob(\"20261026*.json\")` is case-sensitive"
@@ -128,7 +128,7 @@ pub(super) fn full_reasons(cwd: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-/// Python's `==` over what `json.loads` made: `1 == 1.0 == True`, a dict equal whatever its keys' order.
+// Python's `==` over what `json.loads` made: `1 == 1.0 == True`, a dict equal whatever its keys' order.
 fn py_eq(a: &Value, b: &Value) -> bool {
     let number = |v: &Value| match v {
         Value::Bool(x) => Some(f64::from(u8::from(*x))),
@@ -149,7 +149,7 @@ fn py_eq(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// `value in {"DRIFTED", "MISLABELED"}`: a list or a dict is unhashable, the Python's `TypeError`.
+// `value in {"DRIFTED", "MISLABELED"}`: a list or a dict is unhashable, the Python's `TypeError`.
 fn finding(v: &Value) -> Result<bool, Raised> {
     match v {
         Value::Array(_) | Value::Object(_) => Err("TypeError: unhashable type".to_owned()),
@@ -158,7 +158,7 @@ fn finding(v: &Value) -> Result<bool, Raised> {
     }
 }
 
-/// `x.get(key)`, `None` where absent; anything but a dict the Python's `AttributeError`.
+// `x.get(key)`, `None` where absent; anything but a dict the Python's `AttributeError`.
 fn get<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     static NULL: Value = Value::Null;
     match v {
@@ -167,11 +167,11 @@ fn get<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     }
 }
 
-/// The claims index at each revision: the blob names through one `git cat-file --batch-check`, each blob through one `git cat-file
-/// --batch` kept open, the last three parsed kept (a pair is looked up parent first, and the next commit's own blob is usually this
-/// one's parent's). The Python's two `git show` processes a commit (1,116 over the window) and its parse of every blob twice cost 48.8 s
-/// (observed 2026-11-13, method: `time python3 specs/432-gm-review-signal/measure/triage_price.py`). A missing file, or text that is no
-/// JSON, is `{}`, as the Python's `at()` read it.
+// The claims index at each revision: the blob names through one `git cat-file --batch-check`, each blob through one `git cat-file
+// --batch` kept open, the last three parsed kept (a pair is looked up parent first, and the next commit's own blob is usually this
+// one's parent's). The Python's two `git show` processes a commit (1,116 over the window) and its parse of every blob twice cost 48.8 s
+// (observed 2026-11-13, method: `time python3 specs/432-gm-review-signal/measure/triage_price.py`). A missing file, or text that is no
+// JSON, is `{}`, as the Python's `at()` read it.
 struct Index {
     cat: Option<(ChildStdin, BufReader<ChildStdout>, Child)>,
     kept: Vec<(String, Rc<Value>)>,
@@ -198,7 +198,7 @@ impl Index {
         }
     }
 
-    /// One blob's text through the open `--batch`: its header line, then its size in bytes and a newline.
+    // One blob's text through the open `--batch`: its header line, then its size in bytes and a newline.
     fn text(&mut self, blob: &str) -> std::io::Result<String> {
         let Some((stdin, stdout, _)) = self.cat.as_mut() else {
             return Ok(String::new());
@@ -248,7 +248,7 @@ impl Drop for Index {
     }
 }
 
-/// `git cat-file --batch-check` fed `input`, written beside the read so neither pipe fills.
+// `git cat-file --batch-check` fed `input`, written beside the read so neither pipe fills.
 fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
     let mut child = Command::new("git")
         .arg("-C")
@@ -265,7 +265,7 @@ fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
     Ok(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-/// Each `<rev>:docs/generated/claims-index.json`'s blob name, "" where the revision holds no such file.
+// Each `<rev>:docs/generated/claims-index.json`'s blob name, "" where the revision holds no such file.
 fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
     let input = revs.iter().fold(String::new(), |mut acc, r| {
         let _ = writeln!(acc, "{r}:docs/generated/claims-index.json");
@@ -284,9 +284,9 @@ fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// `l7r-gate measure spec 432 triage-price` (`m:triage-price`, feature 432 T05, D7): what clearing a page-edit's triage-owed claims
-/// mechanically would have let through, replayed over every commit that changed `docs/generated/claims-index.json` from 2026-10-04 to 2026-10-26
-/// against its first parent.
+// `l7r-gate measure spec 432 triage-price` (`m:triage-price`, feature 432 T05, D7): what clearing a page-edit's triage-owed claims
+// mechanically would have let through, replayed over every commit that changed `docs/generated/claims-index.json` from 2026-10-04 to 2026-10-26
+// against its first parent.
 pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
     let log = git_out(
         root,

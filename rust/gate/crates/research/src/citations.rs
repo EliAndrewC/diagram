@@ -1,10 +1,10 @@
-//! The works a question's notes cite, and what kind of note each is (`interactive/citations.py`, features 211, 235, 303; ported by feature
-//! 449 T148, phase 4's S5, `ask:449-phase4-slices`). A work's write-up is written once, in its registry entry (the GM, feature 211: *"we
-//! do not want to have multiple different write ups of a single paper"*); what is DERIVED is the works block at the foot of a question's
-//! page of the site ([`works_html`]), each work under the section its tags put it in (feature 305), in order of first citation.
-//!
-//! The note classifier ([`footnote_form`]) is the one the build's census reads, so the census and any later reader cannot disagree about
-//! what a note is (feature 195; the third form, a GROUNDS note, feature 235).
+// The works a question's notes cite, and what kind of note each is (`interactive/citations.py`, features 211, 235, 303; ported by feature
+// 449 T148, phase 4's S5, `ask:449-phase4-slices`). A work's write-up is written once, in its registry entry (the GM, feature 211: *"we
+// do not want to have multiple different write ups of a single paper"*); what is DERIVED is the works block at the foot of a question's
+// page of the site ([`works_html`]), each work under the section its tags put it in (feature 305), in order of first citation.
+//
+// The note classifier ([`footnote_form`]) is the one the build's census reads, so the census and any later reader cannot disagree about
+// what a note is (feature 195; the third form, a GROUNDS note, feature 235).
 
 use std::sync::LazyLock;
 
@@ -23,20 +23,20 @@ static BACK: LazyLock<Regex> =
     LazyLock::new(|| py(r#"\s*<a class="fnback" href="[^"]*">back</a>"#));
 static HREF_OF_KEY: LazyLock<Regex> =
     LazyLock::new(|| re(r#"<a href="([^"]*)"><code>[a-z0-9][a-z0-9-]*</code></a>"#));
-/// The markers the works block is derived between.
+// The markers the works block is derived between.
 pub const WORKS_OPEN: &str = "<!-- works-cited: DERIVED by `make citations` from SOURCES.html - change a work's write-up in its registry entry, never here -->";
 pub const WORKS_CLOSE: &str = "<!-- /works-cited -->";
 
-/// An ABSENCE note: no key, no link, what was searched and when - THE BACKLOG, the only kind that owes work. The search may be an HTML
-/// comment after the marker (feature 292).
+// An ABSENCE note: no key, no link, what was searched and when - THE BACKLOG, the only kind that owes work. The search may be an HTML
+// comment after the marker (feature 292).
 static ABSENCE: LazyLock<Regex> = LazyLock::new(|| {
     py(
         r"^no publicly readable source\s*(?:\(searched \d{4}-\d{2}-\d{2}:|<!--\s*searched \d{4}-\d{2}-\d{2}:)",
     )
 });
-/// An absence searched to exhaustion by two dated passes carries the marker beside its search (feature 235 FR-004).
+// An absence searched to exhaustion by two dated passes carries the marker beside its search (feature 235 FR-004).
 static SETTLED: LazyLock<Regex> = LazyLock::new(|| re(r"settled \d{4}-\d{2}-\d{2}"));
-/// THE SIX REASONS A GROUNDS NOTE MAY NAME (feature 235, the GM 2026-09-12), closed on purpose: a seventh is a change to the spec.
+// THE SIX REASONS A GROUNDS NOTE MAY NAME (feature 235, the GM 2026-09-12), closed on purpose: a seventh is a change to the spec.
 pub const GROUNDS_REASONS: [&str; 6] = [
     "measured on our own maps",
     "the record's own silence",
@@ -45,8 +45,8 @@ pub const GROUNDS_REASONS: [&str; 6] = [
     "a drawing convention",
     "this project's decision",
 ];
-/// The reason captured with `*`, so a grounds note with NO reason is one the classifier can name. `$` as Python's: the end, or before a
-/// final newline.
+// The reason captured with `*`, so a grounds note with NO reason is one the classifier can name. `$` as Python's: the end, or before a
+// final newline.
 static GROUNDS: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?s)^no source is owed:\s*(.*?)\s*(?:<!--|$)"));
 static REASON_SPLIT: LazyLock<Regex> = LazyLock::new(|| {
@@ -57,7 +57,7 @@ static REASON_SPLIT: LazyLock<Regex> = LazyLock::new(|| {
     py(&format!(r";|,(?=\s*(?:{}))", alternatives.join("|")))
 });
 
-/// The registry keys the notes cite, in order of first citation, once each - the order the works block lists them.
+// The registry keys the notes cite, in order of first citation, once each - the order the works block lists them.
 #[must_use]
 pub fn cited_keys<'a>(bodies: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     let mut keys: Vec<String> = Vec::new();
@@ -71,8 +71,8 @@ pub fn cited_keys<'a>(bodies: impl IntoIterator<Item = &'a str>) -> Vec<String> 
     keys
 }
 
-/// The works block for `keys`, and the keys whose entry lacks a write-up (a refusal: a new source cannot be cited without one). Each work:
-/// its key linked as feature 190 links it, its labels, its citation line, and the two write-ups; a work the catalog refused is left out.
+// The works block for `keys`, and the keys whose entry lacks a write-up (a refusal: a new source cannot be cited without one). Each work:
+// its key linked as feature 190 links it, its labels, its citation line, and the two write-ups; a work the catalog refused is left out.
 #[must_use]
 pub fn works_html(
     keys: &[String],
@@ -114,7 +114,7 @@ pub fn works_html(
     (parts.join("\n"), missing)
 }
 
-/// The reasons a grounds note names, in order.
+// The reasons a grounds note names, in order.
 #[must_use]
 pub fn grounds_reasons(body: &str) -> Vec<String> {
     let unbacked = drop_all(&BACK, body);
@@ -129,7 +129,7 @@ pub fn grounds_reasons(body: &str) -> Vec<String> {
         .collect()
 }
 
-/// `re.split(pattern, text)` of a pattern with no groups.
+// `re.split(pattern, text)` of a pattern with no groups.
 fn py_split<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -141,7 +141,7 @@ fn py_split<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
     out
 }
 
-/// An absence note that two dated passes have searched to exhaustion.
+// An absence note that two dated passes have searched to exhaustion.
 #[must_use]
 pub fn is_settled(body: &str) -> bool {
     SETTLED.is_match(body).unwrap_or(false)
@@ -151,8 +151,8 @@ fn matches(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// `citation`, `absence`, `grounds`, or the defect (feature 195 FR-002; feature 235 the third form); None for a note of no form. A
-/// citation links its key to an http(s) page unless the key is canon; an absence or grounds note carries no key and no link.
+// `citation`, `absence`, `grounds`, or the defect (feature 195 FR-002; feature 235 the third form); None for a note of no form. A
+// citation links its key to an http(s) page unless the key is canon; an absence or grounds note carries no key and no link.
 #[must_use]
 pub fn footnote_form(body: &str, canon: &std::collections::BTreeSet<String>) -> Option<String> {
     let body = drop_all(&BACK, body);

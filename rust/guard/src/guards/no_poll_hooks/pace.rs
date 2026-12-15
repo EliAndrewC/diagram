@@ -1,7 +1,7 @@
-//! The pace of a main-session wait (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and the
-//! file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, or whose length cannot be read, from a payload with no
-//! `agent_id`, is refused naming the same loop at the knob; `SLOW_POLL_OK` escapes. Split from `no_poll_hooks.rs` at the 1,000-line
-//! bar (constitution X clause 13).
+// The pace of a main-session wait (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and the
+// file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, or whose length cannot be read, from a payload with no
+// `agent_id`, is refused naming the same loop at the knob; `SLOW_POLL_OK` escapes. Split from `no_poll_hooks.rs` at the 1,000-line
+// bar (constitution X clause 13).
 
 use std::sync::LazyLock;
 
@@ -38,16 +38,16 @@ static SHELL_AT: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DO_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;\n&])\s*(do|done)(?=[\s;&|)]|$)"));
 
-/// How slowly the main session's wait may check, at most (s): GUESS (feature 451 D13, FR-008) - research R5's waits slept 300 to
-/// 1,500 s between checks of an agent's output, so an agent gone idle sat unnoticed for minutes; a minute is the spec's knob, retuned
-/// from the waits FR-004's data records.
-/// PROCESS: `NO_POLLING`
-/// PROCESS: `NO_POLLING.slow_waits`
+// How slowly the main session's wait may check, at most (s): GUESS (feature 451 D13, FR-008) - research R5's waits slept 300 to
+// 1,500 s between checks of an agent's output, so an agent gone idle sat unnoticed for minutes; a minute is the spec's knob, retuned
+// from the waits FR-004's data records.
+// PROCESS: `NO_POLLING`
+// PROCESS: `NO_POLLING.slow_waits`
 pub(super) const POLL_CHECK_S: u64 = 60;
 
-/// A main-session wait loop slower than its check refused, or stood aside by `SLOW_POLL_OK` and its reason (D13); None where the
-/// wait may go on - a subagent's, one at the knob or quicker, or one whose loop has no sleep a number gives.
-/// PROCESS: `NO_POLLING.slow_waits`
+// A main-session wait loop slower than its check refused, or stood aside by `SLOW_POLL_OK` and its reason (D13); None where the
+// wait may go on - a subagent's, one at the knob or quicker, or one whose loop has no sleep a number gives.
+// PROCESS: `NO_POLLING.slow_waits`
 pub(super) fn slow_poll(cx: &Ctx) -> Option<Vec<Answer>> {
     if !field(&cx.event.input, "agent_id").is_empty() {
         return None;
@@ -79,15 +79,15 @@ pub(super) fn slow_poll(cx: &Ctx) -> Option<Vec<Answer>> {
     }
 }
 
-/// The knob in the seconds a sleep is read in.
+// The knob in the seconds a sleep is read in.
 fn knob() -> f64 {
     f64::from(u32::try_from(POLL_CHECK_S).unwrap_or(u32::MAX))
 }
 
-/// The numbers the command sets its variables to, each name's largest (a sleep given `$N` is read as the longest it can be).
+// The numbers the command sets its variables to, each name's largest (a sleep given `$N` is read as the longest it can be).
 pub(super) type Set = std::collections::HashMap<String, f64>;
 
-/// One of a `sleep`'s numbers in seconds (`8m` 480, `60.5`), or None where it is no number.
+// One of a `sleep`'s numbers in seconds (`8m` 480, `60.5`), or None where it is no number.
 fn amount(a: &str) -> Option<f64> {
     let (n, unit) = match a.as_bytes().last() {
         Some(b's') => (&a[..a.len() - 1], 1.0),
@@ -99,7 +99,7 @@ fn amount(a: &str) -> Option<f64> {
     n.parse::<f64>().ok().map(|v| v * unit)
 }
 
-/// The seconds a `sleep`'s numbers add up to (`1m 30s` 90), a variable read from `set`, or None where one cannot be read.
+// The seconds a `sleep`'s numbers add up to (`1m 30s` 90), a variable read from `set`, or None where one cannot be read.
 pub(super) fn sleep_seconds(args: &str, set: &Set) -> Option<f64> {
     args.split_whitespace()
         .map(|a| {
@@ -112,7 +112,7 @@ pub(super) fn sleep_seconds(args: &str, set: &Set) -> Option<f64> {
         .sum()
 }
 
-/// What `text` sets its variables to, where it sets one to a sleep's number.
+// What `text` sets its variables to, where it sets one to a sleep's number.
 fn numbers_set(text: &str) -> Set {
     let mut set = Set::new();
     for c in NUMBER_SET.captures_iter(text).map_while(Result::ok) {
@@ -125,8 +125,8 @@ fn numbers_set(text: &str) -> Set {
     set
 }
 
-/// The longest `sleep` inside a loop of the command, or of a string a shell runs from its `-c` - which the sanitized form blanks, and
-/// the ceiling still reaches - a variable worked out where the command sets it, or None.
+// The longest `sleep` inside a loop of the command, or of a string a shell runs from its `-c` - which the sanitized form blanks, and
+// the ceiling still reaches - a variable worked out where the command sets it, or None.
 pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
     let body = strip_heredocs(&cx.cmd);
     let set = numbers_set(&body);
@@ -141,13 +141,13 @@ pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
         .reduce(f64::max)
 }
 
-/// Each string a shell runs from its `-c` in `body`, its opening and its closing quote's byte, in order - as the pattern it replaced,
-/// `SHELL_STRING` (`SHELL_AT` then `((?:\\.|(?!\1).)*)\1`, the quote's own kind), found them: the string is shape's `quoted_spans`
-/// first span of the line from its opening quote, where that span opens there (the pattern's `.` never crossed a newline), and where
-/// none does the search goes on from the character after the match's start. Read by the scan (451 T113): the pattern took a
-/// backslash with the character after it or alone, so its backtracking search tried 2^n readings of the n backslashes after a quote
-/// nothing on its line closes, and the guard gave no answer in 10 s on forty (measured 2026-11-21, the T113 plan section). A test
-/// holds the two equal on every text of up to 5 pieces (`tests.rs`).
+// Each string a shell runs from its `-c` in `body`, its opening and its closing quote's byte, in order - as the pattern it replaced,
+// `SHELL_STRING` (`SHELL_AT` then `((?:\\.|(?!\1).)*)\1`, the quote's own kind), found them: the string is shape's `quoted_spans`
+// first span of the line from its opening quote, where that span opens there (the pattern's `.` never crossed a newline), and where
+// none does the search goes on from the character after the match's start. Read by the scan (451 T113): the pattern took a
+// backslash with the character after it or alone, so its backtracking search tried 2^n readings of the n backslashes after a quote
+// nothing on its line closes, and the guard gave no answer in 10 s on forty (measured 2026-11-21, the T113 plan section). A test
+// holds the two equal on every text of up to 5 pieces (`tests.rs`).
 pub(super) fn shell_strings(body: &str) -> Vec<(usize, usize)> {
     let (mut found, mut from) = (Vec::new(), 0);
     while let Ok(Some(m)) = SHELL_AT.find_from_pos(body, from) {
@@ -163,7 +163,7 @@ pub(super) fn shell_strings(body: &str) -> Vec<(usize, usize)> {
     found
 }
 
-/// The longest `sleep` inside a loop of `scan`, a sanitized command - in its head or its body, a nested loop's counted - or None.
+// The longest `sleep` inside a loop of `scan`, a sanitized command - in its head or its body, a nested loop's counted - or None.
 pub(super) fn longest_loop_sleep(scan: &str, set: &Set) -> Option<f64> {
     let loops: Vec<(usize, usize)> = LOOP_KW
         .find_iter(scan)
@@ -181,7 +181,7 @@ pub(super) fn longest_loop_sleep(scan: &str, set: &Set) -> Option<f64> {
         .reduce(f64::max)
 }
 
-/// The end of the `done` that closes the loop whose keyword ends at `at`, or the text's end.
+// The end of the `done` that closes the loop whose keyword ends at `at`, or the text's end.
 fn loop_end(text: &str, at: usize) -> usize {
     let mut depth = 0;
     let words = DO_DONE
@@ -201,7 +201,7 @@ fn loop_end(text: &str, at: usize) -> usize {
     text.len()
 }
 
-/// `cmd` with every `sleep` over the knob at the knob: the form the slow-poll refusal names.
+// `cmd` with every `sleep` over the knob at the knob: the form the slow-poll refusal names.
 pub(super) fn at_the_check(cmd: &str) -> String {
     let set = numbers_set(&strip_heredocs(cmd));
     let found: Vec<(std::ops::Range<usize>, Option<f64>)> = SLEEP_ARGS

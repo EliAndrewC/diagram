@@ -1,4 +1,4 @@
-//! `hm_house.py`'s selftest shapes and the decider's branches (`tests/hooks/test-house-style-hooks.sh`, replayed through the shim, is the verdict). The forbidden words are assembled here, because this hook would correct them typed whole.
+// `hm_house.py`'s selftest shapes and the decider's branches (`tests/hooks/test-house-style-hooks.sh`, replayed through the shim, is the verdict). The forbidden words are assembled here, because this hook would correct them typed whole.
 
 use serde_json::{json, Value};
 
@@ -171,9 +171,9 @@ fn a_command_written_outside_is_silent_and_one_with_both_is_a_warning() {
     assert_eq!(report(&bash(&format!("cat 'a {WORD}/b'"))), Report::Silent);
 }
 
-/// 451 T45: a named path is a file, never a directory on the way to one. T42's replay ran its project under `mktemp -d /tmp/t42/run.XXXX`,
-/// and the one run whose letters were `run.py8Q` read `/tmp/t42/run.py` as a named file under /tmp, judged 11 project writes outside the
-/// project and left them silent: the verdict turned on the temporary directory's random letters, not on the command.
+// 451 T45: a named path is a file, never a directory on the way to one. T42's replay ran its project under `mktemp -d /tmp/t42/run.XXXX`,
+// and the one run whose letters were `run.py8Q` read `/tmp/t42/run.py` as a named file under /tmp, judged 11 project writes outside the
+// project and left them silent: the verdict turned on the temporary directory's random letters, not on the command.
 #[test]
 fn a_directory_whose_name_runs_past_an_extension_names_no_file() {
     let write = |dir: &str| {
@@ -187,8 +187,8 @@ fn a_directory_whose_name_runs_past_an_extension_names_no_file() {
     }
 }
 
-/// ...and a file's extension keeps its letters: a scratch `.jsonl`, a transcript, a `.pyc` written from a program stay outside (a word
-/// boundary in place of them turned each into a correction of text under /tmp).
+// ...and a file's extension keeps its letters: a scratch `.jsonl`, a transcript, a `.pyc` written from a program stay outside (a word
+// boundary in place of them turned each into a correction of text under /tmp).
 #[test]
 fn a_file_named_past_its_extension_is_still_named() {
     for path in [
@@ -260,8 +260,8 @@ fn a_tool_s_text_is_americanized_its_quotations_held_out() {
     );
 }
 
-/// 477 T69: only the range is styled, and the quotations are read over the whole text - one before the range, one it starts inside
-/// (its words kept though the range holds no quote mark), one after it - so a word outside the range stays as written.
+// 477 T69: only the range is styled, and the quotations are read over the whole text - one before the range, one it starts inside
+// (its words kept though the range holds no quote mark), one after it - so a word outside the range stays as written.
 #[test]
 fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
     let (brit, us) = (format!("gr{}", "ey"), "gray");
@@ -273,8 +273,8 @@ fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
     );
 }
 
-/// Feature 449 T242: a JSON record's straight quotes are no quotation to the delta check, so they are corrected; the spans it holds
-/// everywhere are kept.
+// Feature 449 T242: a JSON record's straight quotes are no quotation to the delta check, so they are corrected; the spans it holds
+// everywhere are kept.
 #[test]
 fn a_record_s_text_is_americanized_straight_quotes_too() {
     let brit = format!("behavio{}", "ur");
@@ -298,16 +298,16 @@ fn a_json_value_is_americanized_its_keys_as_written() {
     );
 }
 
-/// The CPU time past which a search fails its test, in nanoseconds of its own thread's: 30 s, a CONVENTION and a knob (451 T81), about
-/// 10x the spelling scan's 3.2 s on the host's slowest core and 4x its 7.4 s worst with 88 copies at once (measured 2026-11-21, `taskset`
-/// and 88 copies of the test binary, each timed around its process - the T81 plan section's item 4).
+// The CPU time past which a search fails its test, in nanoseconds of its own thread's: 30 s, a CONVENTION and a knob (451 T81), about
+// 10x the spelling scan's 3.2 s on the host's slowest core and 4x its 7.4 s worst with 88 copies at once (measured 2026-11-21, `taskset`
+// and 88 copies of the test binary, each timed around its process - the T81 plan section's item 4).
 const CPU_BOUND_NS: u64 = 30_000_000_000;
 
-/// `f`'s answer, or a failure once the thread running it has spent [`CPU_BOUND_NS`] on the CPU (feature 449 T185: a quadratic search,
-/// or a scan over an error it repeats, must fail the test rather than hang it). The bound is the work done - that thread's own CPU time,
-/// the first field of its `/proc/<pid>/task/<tid>/schedstat` - never the wall time (451 T81): a busy host stretches the wall time, not
-/// the work. 20 s of wall time failed this test's good work at a load of 82, and on one CPU shared 16 ways cut the scan off after 1.2 s
-/// of its CPU, where it needs 1.6 s.
+// `f`'s answer, or a failure once the thread running it has spent [`CPU_BOUND_NS`] on the CPU (feature 449 T185: a quadratic search,
+// or a scan over an error it repeats, must fail the test rather than hang it). The bound is the work done - that thread's own CPU time,
+// the first field of its `/proc/<pid>/task/<tid>/schedstat` - never the wall time (451 T81): a busy host stretches the wall time, not
+// the work. 20 s of wall time failed this test's good work at a load of 82, and on one CPU shared 16 ways cut the scan off after 1.2 s
+// of its CPU, where it needs 1.6 s.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     use std::sync::mpsc::{channel, RecvTimeoutError::Timeout};
     let (at, its_stat) = channel();
@@ -336,9 +336,9 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     }
 }
 
-/// A text past a million steps (feature 449 T185, the edit guard T151's search named): the spelling scan's `.flatten()` repeated the
-/// error `fancy_regex` gave at its old limit without advancing, so the correction spun; it reads to the end. The text is past that
-/// limit by the limit firing on it (451 T81), so a shorter text cannot leave this passing over a scan the limit would cut short.
+// A text past a million steps (feature 449 T185, the edit guard T151's search named): the spelling scan's `.flatten()` repeated the
+// error `fancy_regex` gave at its old limit without advancing, so the correction spun; it reads to the end. The text is past that
+// limit by the limit firing on it (451 T81), so a shorter text cannot leave this passing over a scan the limit would cut short.
 #[test]
 fn a_spelling_past_a_million_steps_is_corrected() {
     let text = format!(
@@ -353,14 +353,14 @@ fn a_spelling_past_a_million_steps_is_corrected() {
     assert!(within(move || super::americanize(&text)).ends_with(&format!("the {WORD_FIXED}")));
 }
 
-/// How many times [`a_spelling_past_a_million_steps_is_corrected`] repeats its 27 characters: 40,000, a CONVENTION and a knob (451
-/// T339). The old limit fires from 38,000 repeats and not at 37,000 (a step a character: 1,000,000 / 27 = 37,037), and the scan's
-/// time is the text's length - 2.4 s at 38,000, 3.5 s at the 50,000 this was, measured 2026-11-26 in the test binary at load 5 - so
-/// the text is the shortest round figure past the limit, and the test's own assertion fails it should the limit's count ever move.
+// How many times [`a_spelling_past_a_million_steps_is_corrected`] repeats its 27 characters: 40,000, a CONVENTION and a knob (451
+// T339). The old limit fires from 38,000 repeats and not at 37,000 (a step a character: 1,000,000 / 27 = 37,037), and the scan's
+// time is the text's length - 2.4 s at 38,000, 3.5 s at the 50,000 this was, measured 2026-11-26 in the test binary at load 5 - so
+// the text is the shortest round figure past the limit, and the test's own assertion fails it should the limit's count ever move.
 const LONG_TEXT: usize = 40_000;
 
-/// A heredoc body this guard leaves unblanked (`<<\EOF`, which `HEREDOC_BODY` does not read and the walk carries out) holding `text`
-/// and then a quote no later quote closes before forty escapes: 2^40 tries for the backtracking search of a quoted string (451 T108).
+// A heredoc body this guard leaves unblanked (`<<\EOF`, which `HEREDOC_BODY` does not read and the walk carries out) holding `text`
+// and then a quote no later quote closes before forty escapes: 2^40 tries for the backtracking search of a quoted string (451 T108).
 fn unclosed_in_body(text: &str) -> String {
     format!(
         "cat <<\\EOF > f.md\n{WORD} {text}'{}\nEOF",
@@ -368,8 +368,8 @@ fn unclosed_in_body(text: &str) -> String {
     )
 }
 
-/// 451 T108: the separators' mask read the command's quoted strings with that search (`QUOTED_SPAN`); before the fix the guard gave
-/// no answer on the command in 10 s (measured 2026-11-21, the T108 plan section), and the plan, under [`within`]'s bound, none.
+// 451 T108: the separators' mask read the command's quoted strings with that search (`QUOTED_SPAN`); before the fix the guard gave
+// no answer on the command in 10 s (measured 2026-11-21, the T108 plan section), and the plan, under [`within`]'s bound, none.
 #[test]
 fn a_quote_nothing_closes_is_masked_in_time() {
     let (out, notes, _) = within(|| run(&unclosed_in_body("it")));
@@ -377,7 +377,7 @@ fn a_quote_nothing_closes_is_masked_in_time() {
     assert!(!notes.is_empty());
 }
 
-/// 451 T108: a Python `re` call's pattern was held by the same search after its `(` (`HELD_SHAPES`); an unclosed one is read in time.
+// 451 T108: a Python `re` call's pattern was held by the same search after its `(` (`HELD_SHAPES`); an unclosed one is read in time.
 #[test]
 fn a_pattern_argument_nothing_closes_is_held_in_time() {
     let (out, notes, _) = within(|| run(&unclosed_in_body("re.compile(")));
@@ -385,7 +385,7 @@ fn a_pattern_argument_nothing_closes_is_held_in_time() {
     assert!(!notes.is_empty());
 }
 
-/// Every text of up to `n` of `pieces`, the empty one among them.
+// Every text of up to `n` of `pieces`, the empty one among them.
 fn texts_of(pieces: &[&str], n: usize) -> Vec<String> {
     let (mut texts, mut longest) = (vec![String::new()], vec![String::new()]);
     for _ in 0..n {
@@ -398,8 +398,8 @@ fn texts_of(pieces: &[&str], n: usize) -> Vec<String> {
     texts
 }
 
-/// 451 T108: the mask blanks the quoted strings the pattern it replaced (`QUOTED_SPAN`, built here) found, on every text to 6
-/// characters over a double and a single quote, a backslash, a letter, a newline and a character of two bytes.
+// 451 T108: the mask blanks the quoted strings the pattern it replaced (`QUOTED_SPAN`, built here) found, on every text to 6
+// characters over a double and a single quote, a backslash, a letter, a newline and a character of two bytes.
 #[test]
 fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
     let pattern = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
@@ -413,8 +413,8 @@ fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
     }
 }
 
-/// 451 T108: the `re` calls' arguments are held where the shape they replaced (built here) held them, on every text of up to 5 of
-/// these pieces - two calls, one with a blank before its argument, a prefix, the quotes, a backslash, a letter, a newline and `é`.
+// 451 T108: the `re` calls' arguments are held where the shape they replaced (built here) held them, on every text of up to 5 of
+// these pieces - two calls, one with a blank before its argument, a prefix, the quotes, a backslash, a letter, a newline and `é`.
 #[test]
 fn a_pattern_argument_is_held_where_the_shape_held_it() {
     let shape = crate::regex::build(r#"(?s)re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1"#).unwrap();
@@ -443,7 +443,7 @@ fn a_pattern_argument_is_held_where_the_shape_held_it() {
     }
 }
 
-/// 451 T453: a git search is held as a mention however git is spelled, as the bare `git grep` is.
+// 451 T453: a git search is held as a mention however git is spelled, as the bare `git grep` is.
 #[test]
 fn a_git_search_is_held_however_git_is_spelled() {
     for s in ["git", "\\git", "/usr/bin/git", "\"git\"", "command git"] {

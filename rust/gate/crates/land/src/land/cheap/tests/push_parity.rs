@@ -1,13 +1,13 @@
-//! 451 T413: the push's questions the first pass did not ask - its unrelated-history refusal and its in-progress rule over every spec
-//! directory the delta touches and the feature pointer - and the two cases of 2026-11-26/27 pinned: a ledger row owed for a pass made
-//! after the first pass, and a block of a batch's second task changed since its review.
+// 451 T413: the push's questions the first pass did not ask - its unrelated-history refusal and its in-progress rule over every spec
+// directory the delta touches and the feature pointer - and the two cases of 2026-11-26/27 pinned: a ledger row owed for a pass made
+// after the first pass, and a block of a batch's second task changed since its review.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::tests::{fx, has, Fx, NOTE};
 use super::tasks;
 
-/// The first pass of `T` over the fixture's feature.
+// The first pass of `T` over the fixture's feature.
 fn first_pass(fx: &Fx, t: &[&str]) -> Vec<String> {
     let d = fx.root.join("specs/449-x");
     fx.land
@@ -15,9 +15,9 @@ fn first_pass(fx: &Fx, t: &[&str]) -> Vec<String> {
         .unwrap()
 }
 
-/// THE PUSH'S `refuse_unrelated_history`: a clone on a history main no longer shares (feature 301's scrub) is refused in the first
-/// pass, before the pass commits anything of its own - the cure is a fresh worktree from origin/main (476 T98: no longer the old
-/// shape's re-clone), and the push would refuse it before its ledger write.
+// THE PUSH'S `refuse_unrelated_history`: a clone on a history main no longer shares (feature 301's scrub) is refused in the first
+// pass, before the pass commits anything of its own - the cure is a fresh worktree from origin/main (476 T98: no longer the old
+// shape's re-clone), and the push would refuse it before its ledger write.
 #[test]
 fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_is_written() {
     let fx = fx("parity-unrelated");
@@ -54,10 +54,10 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
     assert_eq!(fx.land.unrelated_history(), Ok(String::new()));
 }
 
-/// THE PUSH'S IN-PROGRESS RULE OVER EVERY TOUCHED SPEC DIRECTORY: another feature the delta touches with a task holding it refuses the
-/// push, asked with none of the landing's ticks (here T1), which the push's environment names the landed feature's alone (451 T479:
-/// feature 449's landing of T5 leaves 450's started T5 holding); a status line that closes it holds nothing, and a holding answer that
-/// fails holds, as the push fails closed.
+// THE PUSH'S IN-PROGRESS RULE OVER EVERY TOUCHED SPEC DIRECTORY: another feature the delta touches with a task holding it refuses the
+// push, asked with none of the landing's ticks (here T1), which the push's environment names the landed feature's alone (451 T479:
+// feature 449's landing of T5 leaves 450's started T5 holding); a status line that closes it holds nothing, and a holding answer that
+// fails holds, as the push fails closed.
 #[test]
 fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_status_closes_it() {
     let fx = fx("parity-other");
@@ -93,8 +93,8 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
     has(&stops[0], "specs/450-y has a task IN PROGRESS");
 }
 
-/// ...AND THE FEATURE POINTER: `.specify/feature.json` naming a feature in progress the delta does not touch refuses the push too; the
-/// pointer naming the landed feature asks nothing more.
+// ...AND THE FEATURE POINTER: `.specify/feature.json` naming a feature in progress the delta does not touch refuses the push too; the
+// pointer naming the landed feature asks nothing more.
 #[test]
 fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     let fx = fx("parity-pointer");
@@ -118,8 +118,8 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     assert_eq!(first_pass(&fx, &["T1"]), Vec::<String>::new());
 }
 
-/// A landing ruled ready beside the mark's task (451 T101) is told so to the push in `L7R_LAND_READY`, which exempts the landed
-/// feature's hold alone (451 T432): the first pass still asks every other feature, and refuses one that holds, as the push does.
+// A landing ruled ready beside the mark's task (451 T101) is told so to the push in `L7R_LAND_READY`, which exempts the landed
+// feature's hold alone (451 T432): the first pass still asks every other feature, and refuses one that holds, as the push does.
 #[test]
 fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
     let fx = fx("parity-ready");
@@ -136,8 +136,8 @@ fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
     assert!(asked.contains("450-y"), "{asked}");
 }
 
-/// THE CASE OF 2026-11-26/27 (a): a pass made while the gate ran that the landing's last write does not take (traced to no task it
-/// lands) was met by the push's ledger row after the gate. Asked again after that write, it refuses before the ticks, naming the cure.
+// THE CASE OF 2026-11-26/27 (a): a pass made while the gate ran that the landing's last write does not take (traced to no task it
+// lands) was met by the push's ledger row after the gate. Asked again after that write, it refuses before the ticks, naming the cure.
 #[test]
 fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_ticks() {
     let fx = fx("parity-ledger");
@@ -157,8 +157,8 @@ fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_ticks() {
     assert_eq!(asked.matches("ledger --write").count(), 0);
 }
 
-/// What the landing's write does with each pass, through the real ledger: its own task's pass is written whatever its reply (no
-/// transcript: `see reply`), and a pass traced to nothing it lands is left owed - the one row its refusal then names.
+// What the landing's write does with each pass, through the real ledger: its own task's pass is written whatever its reply (no
+// transcript: `see reply`), and a pass traced to nothing it lands is left owed - the one row its refusal then names.
 #[test]
 fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
     use super::super::super::inproc::{Inproc as _, Real};
@@ -220,7 +220,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
     assert!(!left.stderr.contains("| quote-check |"), "{}", left.stderr);
 }
 
-/// The plan of two decided task sections, its review recorded whole and CLEAR (`record`'s own digest of every block).
+// The plan of two decided task sections, its review recorded whole and CLEAR (`record`'s own digest of every block).
 fn reviewed_plan(fx: &Fx) {
     let d = fx.root.join("specs/449-x");
     let plan = "# Plan\n\nThe fixture's plan.\n\n## T1 one\n\n- one decided\n\n## T2 two\n\n- two decided\n";
@@ -249,9 +249,9 @@ fn reviewed_plan(fx: &Fx) {
     fx.in_delta("specs/449-x/plan.md", plan);
 }
 
-/// THE CASE OF 2026-11-26/27 (b): a batch landing of two tasks, the second's section changed since its review, is refused in the first
-/// pass - each task's tick check asks its own section (`held_for`), so the batch's second is asked as the push will ask it once ticked
-/// - naming `make plan-delta`; the first task, its section unchanged, is not refused. It held on the code before 451 T413: pinned.
+// THE CASE OF 2026-11-26/27 (b): a batch landing of two tasks, the second's section changed since its review, is refused in the first
+// pass - each task's tick check asks its own section (`held_for`), so the batch's second is asked as the push will ask it once ticked
+// - naming `make plan-delta`; the first task, its section unchanged, is not refused. It held on the code before 451 T413: pinned.
 #[test]
 fn a_batch_landing_whose_second_task_s_block_changed_since_its_review_is_refused_in_the_first_pass()
 {

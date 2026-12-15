@@ -1,21 +1,21 @@
-//! `l7r-gate measure tree-idle` - each builder tree's busy and idle minutes over a window, the idle classed by what the coordinating
-//! session was doing, and the HELD pass (472 T16, promoting `docs/records/measurements/2026-11-27/tree-idle/tree-idle.py` as 472 T04 changed
-//! it in a scratch copy; the method: `docs/records/measurements/2026-11-27/tree-idle/results-2026-12-01.md`): `make tree-idle`.
-//!
-//! WHY: 472 T04 ran the script twice as a changed scratch copy; a repeat analysis is a `measure` subcommand, never another copy.
-//!
-//! THE METHOD. A builder is an `Agent` dispatch of the session's transcript (`--transcript`, its file stem the session id) whose
-//! prompt names a tree - its brief's `TREE=<path>`, else a `.clones/diagram-backlog-<t|b><n>` or `.worktrees/<t|b><n>` path - mapped
-//! to the `agentId` its tool result names. Every feature's event log (`*.jsonl` of `--events`, or `l7r-events/` of `--common`) is
-//! read: on 2026-12-01 the builders' `SubagentStart` and `SubagentStop` lines sat in 15 logs. A builder is busy from its first start
-//! to its last stop; one with no `SubagentStop` ends at its last logged event (`aid` or `by`), never at the window's end (464 T148's
-//! unstopped builder held t270 busy a whole window); each is clipped to the window, and one wholly outside it is dropped (a builder
-//! starting past the window's end counted negative busy). A tree is busy while any builder of its is, idle otherwise; each idle 10 s
-//! is classed: `a landing running` (a `make land` `Phase` span, spans under 90 s apart joined), else `session stopped, its turn ended`
-//! (the session's last `Stop` or `UserPromptSubmit` before it a `Stop`), else `session in its own turn`.
-//!
-//! THE HELD PASS: each warm tree's (`--warm`, a comma list; every tree when not given) idle 10 s by how many of all the trees were
-//! busy then, and with `--warm` whether a tree outside the warm ones was busy beside it.
+// `l7r-gate measure tree-idle` - each builder tree's busy and idle minutes over a window, the idle classed by what the coordinating
+// session was doing, and the HELD pass (472 T16, promoting `docs/records/measurements/2026-11-27/tree-idle/tree-idle.py` as 472 T04 changed
+// it in a scratch copy; the method: `docs/records/measurements/2026-11-27/tree-idle/results-2026-12-01.md`): `make tree-idle`.
+//
+// WHY: 472 T04 ran the script twice as a changed scratch copy; a repeat analysis is a `measure` subcommand, never another copy.
+//
+// THE METHOD. A builder is an `Agent` dispatch of the session's transcript (`--transcript`, its file stem the session id) whose
+// prompt names a tree - its brief's `TREE=<path>`, else a `.clones/diagram-backlog-<t|b><n>` or `.worktrees/<t|b><n>` path - mapped
+// to the `agentId` its tool result names. Every feature's event log (`*.jsonl` of `--events`, or `l7r-events/` of `--common`) is
+// read: on 2026-12-01 the builders' `SubagentStart` and `SubagentStop` lines sat in 15 logs. A builder is busy from its first start
+// to its last stop; one with no `SubagentStop` ends at its last logged event (`aid` or `by`), never at the window's end (464 T148's
+// unstopped builder held t270 busy a whole window); each is clipped to the window, and one wholly outside it is dropped (a builder
+// starting past the window's end counted negative busy). A tree is busy while any builder of its is, idle otherwise; each idle 10 s
+// is classed: `a landing running` (a `make land` `Phase` span, spans under 90 s apart joined), else `session stopped, its turn ended`
+// (the session's last `Stop` or `UserPromptSubmit` before it a `Stop`), else `session in its own turn`.
+//
+// THE HELD PASS: each warm tree's (`--warm`, a comma list; every tree when not given) idle 10 s by how many of all the trees were
+// busy then, and with `--warm` whether a tree outside the warm ones was busy beside it.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -34,11 +34,11 @@ use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure tree-idle --transcript <session.jsonl> (--common <git common dir> | --events <dir>) --from ISO --to ISO [--min-gap MIN] [--warm TREE,...]\n";
 
-/// The step each idle stretch is classed by, as the script sampled it.
+// The step each idle stretch is classed by, as the script sampled it.
 const STEP: f64 = 10.0;
-/// Two landing spans this close (seconds) are one run.
+// Two landing spans this close (seconds) are one run.
 const JOIN: f64 = 90.0;
-/// The classes, in the order printed.
+// The classes, in the order printed.
 const CLASSES: [&str; 3] = [
     "session in its own turn",
     "a landing running",
@@ -58,7 +58,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// The tree a builder's prompt names: its brief's `TREE=` path's last part, else a pool tree's path.
+// The tree a builder's prompt names: its brief's `TREE=` path's last part, else a pool tree's path.
 fn tree_of(prompt: &str) -> Option<String> {
     if let Ok(Some(c)) = TREE_MARK.captures(prompt) {
         let path = c.get(1).map_or("", |m| m.as_str()).trim_end_matches('/');
@@ -71,7 +71,7 @@ fn tree_of(prompt: &str) -> Option<String> {
         .and_then(|c| c.get(1).map(|m| m.as_str().to_owned()))
 }
 
-/// Each builder's agent id to its tree, from the session's transcript.
+// Each builder's agent id to its tree, from the session's transcript.
 fn builders(transcript: impl BufRead) -> HashMap<String, String> {
     let mut asked: HashMap<String, String> = HashMap::new();
     let mut out = HashMap::new();
@@ -108,14 +108,14 @@ fn builders(transcript: impl BufRead) -> HashMap<String, String> {
     out
 }
 
-/// What the event logs say: each builder's starts, stops and last event; the landing spans; the session's prompts and stops.
+// What the event logs say: each builder's starts, stops and last event; the landing spans; the session's prompts and stops.
 #[derive(Default)]
 struct Logged {
     starts: HashMap<String, Vec<f64>>,
     stops: HashMap<String, Vec<f64>>,
     last: HashMap<String, f64>,
     lands: Vec<(f64, f64)>,
-    /// The session's `UserPromptSubmit` (false) and `Stop` (true) lines, by time.
+    // The session's `UserPromptSubmit` (false) and `Stop` (true) lines, by time.
     marks: Vec<(f64, bool)>,
 }
 
@@ -123,8 +123,8 @@ fn at(v: &Value) -> Option<f64> {
     v.as_str().map(epoch_iso).filter(|t| *t > 0.0)
 }
 
-/// Whether a log line can matter: a landing's `Phase` line, or one naming an agent or a session's prompt or stop (the logs held
-/// 206 MB on 2026-12-03; a line none of these names is never parsed).
+// Whether a log line can matter: a landing's `Phase` line, or one naming an agent or a session's prompt or stop (the logs held
+// 206 MB on 2026-12-03; a line none of these names is never parsed).
 fn wanted(line: &[u8]) -> bool {
     let has = |n: &[u8]| memchr::memmem::find(line, n).is_some();
     if has(b"\"Phase\"") {
@@ -133,7 +133,7 @@ fn wanted(line: &[u8]) -> bool {
     has(b"\"aid\"") || has(b"\"by\"") || has(b"UserPromptSubmit") || has(b"\"Stop\"")
 }
 
-/// Every event log's lines that matter, read a line at a time (the logs whole held 885 MB at once on the first real run).
+// Every event log's lines that matter, read a line at a time (the logs whole held 885 MB at once on the first real run).
 fn read_logs(logs: &[PathBuf], agents: &HashMap<String, String>, session: &str) -> Logged {
     let mut l = Logged::default();
     let lines = logs
@@ -178,7 +178,7 @@ fn read_logs(logs: &[PathBuf], agents: &HashMap<String, String>, session: &str) 
     l
 }
 
-/// Spans merged where they overlap or touch (`gap` seconds apart for the landing runs).
+// Spans merged where they overlap or touch (`gap` seconds apart for the landing runs).
 fn merged(mut spans: Vec<(f64, f64)>, gap: f64) -> Vec<(f64, f64)> {
     spans.sort_by(|x, y| x.0.total_cmp(&y.0));
     let mut out: Vec<(f64, f64)> = Vec::new();
@@ -195,7 +195,7 @@ fn inside(spans: &[(f64, f64)], t: f64) -> bool {
     spans.iter().any(|(a, b)| *a <= t && t < *b)
 }
 
-/// An epoch second's `HH:MM` and its ISO stamp.
+// An epoch second's `HH:MM` and its ISO stamp.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -327,7 +327,7 @@ fn report(agents: &HashMap<String, String>, l: &Logged, ask: &Ask) -> String {
     out
 }
 
-/// The HELD pass: each warm tree's idle 10 s by how many of all the trees were busy, its class the session's turn or its stop.
+// The HELD pass: each warm tree's idle 10 s by how many of all the trees were busy, its class the session's turn or its stop.
 fn held(busy: &BTreeMap<&str, Vec<(f64, f64)>>, ask: &Ask, class: &dyn Fn(f64) -> usize) -> String {
     let (w0, w1) = ask.window;
     let warm: Vec<&str> = ask.warm.as_ref().map_or_else(
@@ -367,7 +367,7 @@ fn held(busy: &BTreeMap<&str, Vec<(f64, f64)>>, ask: &Ask, class: &dyn Fn(f64) -
     out
 }
 
-/// The files of a directory ending `.jsonl`, sorted.
+// The files of a directory ending `.jsonl`, sorted.
 fn logs(dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -380,7 +380,7 @@ fn logs(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// `l7r-gate measure tree-idle ...`.
+// `l7r-gate measure tree-idle ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let p = match parse(

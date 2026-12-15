@@ -1,22 +1,22 @@
-//! A Mode A stage's derivation (feature 449 T201): sized by the pool sheets rather than by households. The hamlet's form was the
-//! only one (feature 443 T13, 444 T07), so T198's caption-placer derivation, judged SOUND, was refused for its form alone - Totals per
-//! pool sheet, px on sheets drawn at 3 px to 1 ft, scopes per query. A derivation opts in with its `- Sizes: pool sheets: <sheet>, ...`
-//! line; with none, or `- Sizes: households`, every check of `derivation.rs` holds exactly as before, and nothing here is asked.
-//!
-//! What changes under pool sheets, each with why:
-//! - THE TOTALS: one line per named sheet, `- at <sheet>: <expression> = <value>`, each evaluated to the integer as a hamlet's is,
-//!   and one for them all, `- all sheets: ... = <value>`, holding each sheet's value as a term and equal to their sum. A sheet is a
-//!   fixed input, not a size of a growing n, so a count row's figure is per sheet in the derivation's own tables and is not matched
-//!   term for term against each line (the agent judges that arithmetic; the all-sheets line is held mechanically).
-//! - THE ITEMS: the `items` row gives each sheet's count in the `Sizes:` order, so the reference (rubric S8) is asked of the sum.
-//! - THE SCOPES: also `per <step>`, where another row's factor names that step and resolves, row by row, to `per item`, `over the
-//!   run` or `once` - a per-query factor is a per-item one once its queries are counted per item (T198: cells per query, entries
-//!   per cell); and a standard scope with a qualifier (`per item, on the search kinds`).
-//! - THE INDEXES: only a bullet naming a grid is read as one (T198's `Cells a query reads` and `Entries a cell holds` describe its
-//!   grid's reads, not grids of their own). A grid states its cell size in ft, or in px at the stated scale; its density is the
-//!   count's entries-per-cell row, measured per sheet, not bounded from a smallest side - a hamlet's grid saw every n of a range, a
-//!   pool sheet is one drawn input whose density is read off it.
-//! - THE PX: a sheet's own unit; a derivation that states its scale once (`- Scale: <N> px = <M> ft`) owes no ft beside each.
+// A Mode A stage's derivation (feature 449 T201): sized by the pool sheets rather than by households. The hamlet's form was the
+// only one (feature 443 T13, 444 T07), so T198's caption-placer derivation, judged SOUND, was refused for its form alone - Totals per
+// pool sheet, px on sheets drawn at 3 px to 1 ft, scopes per query. A derivation opts in with its `- Sizes: pool sheets: <sheet>, ...`
+// line; with none, or `- Sizes: households`, every check of `derivation.rs` holds exactly as before, and nothing here is asked.
+//
+// What changes under pool sheets, each with why:
+// - THE TOTALS: one line per named sheet, `- at <sheet>: <expression> = <value>`, each evaluated to the integer as a hamlet's is,
+//   and one for them all, `- all sheets: ... = <value>`, holding each sheet's value as a term and equal to their sum. A sheet is a
+//   fixed input, not a size of a growing n, so a count row's figure is per sheet in the derivation's own tables and is not matched
+//   term for term against each line (the agent judges that arithmetic; the all-sheets line is held mechanically).
+// - THE ITEMS: the `items` row gives each sheet's count in the `Sizes:` order, so the reference (rubric S8) is asked of the sum.
+// - THE SCOPES: also `per <step>`, where another row's factor names that step and resolves, row by row, to `per item`, `over the
+//   run` or `once` - a per-query factor is a per-item one once its queries are counted per item (T198: cells per query, entries
+//   per cell); and a standard scope with a qualifier (`per item, on the search kinds`).
+// - THE INDEXES: only a bullet naming a grid is read as one (T198's `Cells a query reads` and `Entries a cell holds` describe its
+//   grid's reads, not grids of their own). A grid states its cell size in ft, or in px at the stated scale; its density is the
+//   count's entries-per-cell row, measured per sheet, not bounded from a smallest side - a hamlet's grid saw every n of a range, a
+//   pool sheet is one drawn input whose density is read off it.
+// - THE PX: a sheet's own unit; a derivation that states its scale once (`- Scale: <N> px = <M> ft`) owes no ft beside each.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -45,8 +45,8 @@ static CELL_SIZE: LazyLock<Regex> =
 static COUNT_FIG: LazyLock<Regex> = LazyLock::new(|| py_re(r"\d[\d,]*\d|\d"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| py_re(r"[a-z]+"));
 
-/// The pool sheets a derivation's `Sizes:` line names: none for a hamlet derivation (no line, or `households`); the refusal for a
-/// line that names neither, or pool sheets with no sheet.
+// The pool sheets a derivation's `Sizes:` line names: none for a hamlet derivation (no line, or `households`); the refusal for a
+// line that names neither, or pool sheets with no sheet.
 pub(super) fn sizing(text: &str) -> Result<Option<Vec<String>>, String> {
     let Some(g) = search(&SIZES_LINE, text) else {
         return Ok(None);
@@ -75,13 +75,13 @@ pub(super) fn sizing(text: &str) -> Result<Option<Vec<String>>, String> {
     Ok(Some(names))
 }
 
-/// The pool sheets a derivation names, none for a hamlet derivation or a `Sizes:` line that does not read.
+// The pool sheets a derivation names, none for a hamlet derivation or a `Sizes:` line that does not read.
 #[must_use]
 pub fn pool_sheets(text: &str) -> Option<Vec<String>> {
     sizing(text).ok().flatten()
 }
 
-/// A word's stem, plurals folded (`queries` - `query`, `cells` - `cell`).
+// A word's stem, plurals folded (`queries` - `query`, `cells` - `cell`).
 fn stem(word: &str) -> String {
     if let Some(head) = word.strip_suffix("ies") {
         format!("{head}y")
@@ -99,8 +99,8 @@ fn stems(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether a count row's scope is one a pool-sheet derivation may write: a standard scope, one with a qualifier after a comma, or
-/// `per <step>` where another row's factor names the step (its last word) and that row's own scope resolves the same way.
+// Whether a count row's scope is one a pool-sheet derivation may write: a standard scope, one with a qualifier after a comma, or
+// `per <step>` where another row's factor names the step (its last word) and that row's own scope resolves the same way.
 pub(super) fn scope_ok(rows: &[Vec<String>], me: usize) -> bool {
     fn resolves(rows: &[Vec<String>], me: usize, seen: &mut Vec<usize>) -> bool {
         let scope = lower(&rows[me][1]);
@@ -127,7 +127,7 @@ pub(super) fn scope_ok(rows: &[Vec<String>], me: usize) -> bool {
     resolves(rows, me, &mut Vec::new())
 }
 
-/// The scope refusal under pool sheets.
+// The scope refusal under pool sheets.
 pub(super) fn scope_problem(name: &str, scope: &str) -> String {
     format!(
         "`{name}`: its scope is one of {}, or per <a step another row's factor names and counts per item> - not `{scope}`",
@@ -135,7 +135,7 @@ pub(super) fn scope_problem(name: &str, scope: &str) -> String {
     )
 }
 
-/// The grids a pool-sheet derivation lists, their cell sizes, the density row, and its px against its stated scale.
+// The grids a pool-sheet derivation lists, their cell sizes, the density row, and its px against its stated scale.
 pub(super) fn index_problems(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let grids: Vec<(String, String)> = search(&INDEXES, text)
@@ -192,7 +192,7 @@ pub(super) fn index_problems(text: &str) -> Vec<String> {
     out
 }
 
-/// The `items` row's count on each sheet, in the `Sizes:` order: none where it gives fewer than one a sheet.
+// The `items` row's count on each sheet, in the `Sizes:` order: none where it gives fewer than one a sheet.
 fn items(text: &str, sheets: usize) -> Option<Vec<f64>> {
     let rows: Vec<Vec<String>> = table_lines(text).iter().map(|ln| cells(ln)).collect();
     let row = rows
@@ -207,7 +207,7 @@ fn items(text: &str, sheets: usize) -> Option<Vec<f64>> {
     (figs.len() >= sheets).then(|| figs[..sheets].to_vec())
 }
 
-/// One Totals line evaluated, as a hamlet's: its problem pushed, its value (rounded) where it is arithmetic.
+// One Totals line evaluated, as a hamlet's: its problem pushed, its value (rounded) where it is arithmetic.
 fn line(label: &str, expr: &str, value: &str, out: &mut Vec<String>) -> R<Option<f64>> {
     if !EXPR.is_match(expr).unwrap_or(false) {
         out.push(format!("`## Totals` {label}: `{expr}` is not arithmetic on the table's figures (digits, + - x / and brackets)"));
@@ -230,7 +230,7 @@ fn line(label: &str, expr: &str, value: &str, out: &mut Vec<String>) -> R<Option
     Ok(Some(want))
 }
 
-/// Each sheet's Totals line and the all-sheets line, as written: (sheet, expression, value) and (expression, value).
+// Each sheet's Totals line and the all-sheets line, as written: (sheet, expression, value) and (expression, value).
 type Lines = (Vec<(String, String, String)>, Option<(String, String)>);
 
 fn lines_of(text: &str) -> Option<Lines> {
@@ -243,8 +243,8 @@ fn lines_of(text: &str) -> Option<Lines> {
     Some((each, all))
 }
 
-/// The `## Totals` of a pool-sheet derivation: a line per named sheet, each exact; the all-sheets line, exact, holding each sheet's
-/// value once and equal to their sum; and the items row's count per sheet.
+// The `## Totals` of a pool-sheet derivation: a line per named sheet, each exact; the all-sheets line, exact, holding each sheet's
+// value once and equal to their sum; and the items row's count per sheet.
 pub(super) fn total_problems(text: &str, names: &[String]) -> R<Vec<String>> {
     let mut out = Vec::new();
     if items(text, names.len()).is_none() {
@@ -302,7 +302,7 @@ pub(super) fn total_problems(text: &str, names: &[String]) -> R<Vec<String>> {
     Ok(out)
 }
 
-/// The reference's reasons (rubric S8, S9) over the sheets together: the all-sheets total over the items summed.
+// The reference's reasons (rubric S8, S9) over the sheets together: the all-sheets total over the items summed.
 pub(super) fn reference_problems(text: &str, names: &[String]) -> Vec<String> {
     let (Some(n), Some((_, Some((_, total))))) = (items(text, names.len()), lines_of(text)) else {
         return vec![];
@@ -324,8 +324,8 @@ pub(super) fn reference_problems(text: &str, names: &[String]) -> Vec<String> {
     out
 }
 
-/// A pool-sheet derivation's budget as its Totals give it: each named sheet's value and the all-sheets value, with each sheet's items
-/// - none for a hamlet derivation or one whose lines do not read (the bundle's checks refuse those first).
+// A pool-sheet derivation's budget as its Totals give it: each named sheet's value and the all-sheets value, with each sheet's items
+// - none for a hamlet derivation or one whose lines do not read (the bundle's checks refuse those first).
 #[must_use]
 pub fn sheet_budget(text: &str) -> Option<SheetBudget> {
     let names = pool_sheets(text)?;
@@ -346,7 +346,7 @@ pub fn sheet_budget(text: &str) -> Option<SheetBudget> {
     })
 }
 
-/// A pool-sheet stage's budget: (sheet, operations, items) per sheet, and the sheets together.
+// A pool-sheet stage's budget: (sheet, operations, items) per sheet, and the sheets together.
 #[derive(Debug, PartialEq)]
 pub struct SheetBudget {
     pub sheets: Vec<(String, f64, f64)>,

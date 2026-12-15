@@ -1,18 +1,18 @@
-//! THE REGRESSION of `measure holders` (470 T50, `holders.py`'s): `shared.used` at each sample = a floor + the sum over the kinds'
-//! groups (a kind less its parenthesis) of the group's live spans times its mean cost, by ordinary least squares solved by
-//! Gauss-Jordan on the normal equations. A group's coefficient is the MEAN memory one live span of it adds, not its peak: the
-//! cross-check of the readings' peaks over the whole window, where few spans ran alone.
+// THE REGRESSION of `measure holders` (470 T50, `holders.py`'s): `shared.used` at each sample = a floor + the sum over the kinds'
+// groups (a kind less its parenthesis) of the group's live spans times its mean cost, by ordinary least squares solved by
+// Gauss-Jordan on the normal equations. A group's coefficient is the MEAN memory one live span of it adds, not its peak: the
+// cross-check of the readings' peaks over the whole window, where few spans ran alone.
 
 use std::fmt::Write as _;
 
 use super::{Row, Span};
 
-/// A count as a float: a sample's live spans and the rows, far below 2^32.
+// A count as a float: a sample's live spans and the rows, far below 2^32.
 fn float(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-/// The least-squares coefficients of `y` on the columns of `x` (a column all zero, or one the others span, gets 0).
+// The least-squares coefficients of `y` on the columns of `x` (a column all zero, or one the others span, gets 0).
 fn solve(x: &[Vec<f64>], y: &[f64]) -> Vec<f64> {
     let width = x.first().map_or(0, Vec::len);
     let mut aug: Vec<Vec<f64>> = (0..width)
@@ -56,7 +56,7 @@ fn solve(x: &[Vec<f64>], y: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-/// The regression's lines, `live` each sample's live spans.
+// The regression's lines, `live` each sample's live spans.
 pub(super) fn write<'a>(
     out: &mut String,
     spans: &[Span],

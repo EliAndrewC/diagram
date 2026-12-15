@@ -77,7 +77,7 @@ fn a_firing_is_one_file_with_todays_fields() {
     );
 }
 
-/// The entry `guard_log`'s Python wrote, byte for byte: Python's `json.dumps(indent=2)` of these fields in this order.
+// The entry `guard_log`'s Python wrote, byte for byte: Python's `json.dumps(indent=2)` of these fields in this order.
 #[test]
 fn the_shells_entry_is_pythons_text() {
     let d = crate::tempdir::TempDir::new("guard-log-text");
@@ -149,8 +149,8 @@ fn a_byte_utf8_cannot_take_is_written_as_pythons_surrogate() {
     );
 }
 
-/// 451 T207: a hang pin runs this test binary again as its child (`passes_in_time`), and the child's `quiet()` emptied the log its
-/// parent's tests were still reading - `an_escape_is_recorded_with_its_reason` red under load, its record written and then deleted.
+// 451 T207: a hang pin runs this test binary again as its child (`passes_in_time`), and the child's `quiet()` emptied the log its
+// parent's tests were still reading - `an_escape_is_recorded_with_its_reason` red under load, its record written and then deleted.
 #[test]
 fn a_child_run_of_the_tests_keeps_its_parents_log() {
     const CHILD: &str = "L7R_LOG_QUIET_CHILD";
@@ -173,7 +173,7 @@ fn a_child_run_of_the_tests_keeps_its_parents_log() {
     std::fs::remove_file(&kept).unwrap();
 }
 
-/// 451 T207: a test owns its log - the directory it names in its own thread's environment, read before the process's.
+// 451 T207: a test owns its log - the directory it names in its own thread's environment, read before the process's.
 #[test]
 fn a_test_names_its_own_log() {
     super::quiet();
@@ -184,8 +184,8 @@ fn a_test_names_its_own_log() {
     assert_ne!(super::dir(), own.to_path_buf());
 }
 
-/// 464 T48: the log a child keeps is a test process's own under this run's temp directory - its parent's, another pid's - and
-/// nothing else: a session's real log, a name of another form, a path gone or a file are replaced.
+// 464 T48: the log a child keeps is a test process's own under this run's temp directory - its parent's, another pid's - and
+// nothing else: a session's real log, a name of another form, a path gone or a file are replaced.
 #[test]
 fn a_child_keeps_only_a_test_processs_log() {
     // this process's own number in the accepted form: another copy of this binary under one TMPDIR never meets these fixtures
@@ -215,9 +215,9 @@ fn a_child_keeps_only_a_test_processs_log() {
     assert!(!a_test_log(std::path::Path::new("/")));
 }
 
-/// 468 T153 (r217, the correctness tier's snapshot check-1023): two entries placed in one microsecond by one process shared a name and
-/// a temporary, so the second rename lost one - `task_start`'s escape pin red once (its census 0 of 1) beside a crate of tests logging
-/// at once. Each entry is kept, the later one at the next free microsecond, the name's form unchanged.
+// 468 T153 (r217, the correctness tier's snapshot check-1023): two entries placed in one microsecond by one process shared a name and
+// a temporary, so the second rename lost one - `task_start`'s escape pin red once (its census 0 of 1) beside a crate of tests logging
+// at once. Each entry is kept, the later one at the next free microsecond, the name's form unchanged.
 #[test]
 fn two_entries_placed_in_one_microsecond_are_both_kept() {
     let d = crate::tempdir::TempDir::new("guard-log-same-instant");

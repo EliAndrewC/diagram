@@ -1,26 +1,26 @@
-//! "Did my change move this map's drawing, against HEAD?" - the comparison a wave records (feature 429 FR-004, D170; feature 449 T77, from
-//! `maps_moved.py`; its ground moved by T230).
-//!
-//! Answered against HEAD, never against a scratch copy: feature 328 wave 68 (2026-10-09) copied the manifests after a gate test had already
-//! regenerated them and recorded four hamlets unchanged while Sawada's board had moved 76 degrees.
-//!
-//! WHAT A DRAWING IS NOW (449 T230): a live map's drawing is what the generation cache published for it - its entry's artifacts, hard-linked
-//! into the map's folder (a hamlet's gitignored `.driver.json` and `.driver.svg`, a sheet's `.svg`, `.html` and `.png`). The comparison
-//! this replaced diffed tracked `.json` manifests against HEAD, but a hamlet's tracked `<name>.json` is the deleted Python's, never
-//! rewritten, and no sheet's drawing is tracked at all, so it said unchanged for every map whatever moved (a check passing the bad,
-//! constitution XIV).
-//!
-//! HEAD'S DRAWING IS THE MIRROR'S: no tree keeps a drawing per commit, and drawing HEAD again means building HEAD's engines in a detached
-//! worktree (a cold render-sync - the engines built in a new target directory, every live map drawn, the index and the site - took
-//! 171 s, measured by T222). But `render-sync` draws every live map in the mirror
-//! (the main checkout the layout resolver names, `record::repo::mirror_of`: the checkout holding `.worktrees/`, 463 T055;
-//! the old shape's clone under `.clones/` gone by 476 T40) at the mirror's HEAD after each landing, so its drawing of a map IS HEAD's wherever HEAD's inputs for that
-//! map are the mirror's: the engines' sources (the whole of `rust/`, compared as git trees - a key broader than the engine only makes a
-//! miss), the map's spec, and each file its engine reported reading (the mirror's read table), compared as git objects; the mirror's tracked
-//! files its HEAD's; and the mirror's entry current (`is_current`, read-only, no engine built). Anything else is NOT COMPARED with its
-//! reason - never "unchanged".
-//!
-//! Research: plumbing - NONE: reports which drawings moved, deciding nothing about a map
+// "Did my change move this map's drawing, against HEAD?" - the comparison a wave records (feature 429 FR-004, D170; feature 449 T77, from
+// `maps_moved.py`; its ground moved by T230).
+//
+// Answered against HEAD, never against a scratch copy: feature 328 wave 68 (2026-10-09) copied the manifests after a gate test had already
+// regenerated them and recorded four hamlets unchanged while Sawada's board had moved 76 degrees.
+//
+// WHAT A DRAWING IS NOW (449 T230): a live map's drawing is what the generation cache published for it - its entry's artifacts, hard-linked
+// into the map's folder (a hamlet's gitignored `.driver.json` and `.driver.svg`, a sheet's `.svg`, `.html` and `.png`). The comparison
+// this replaced diffed tracked `.json` manifests against HEAD, but a hamlet's tracked `<name>.json` is the deleted Python's, never
+// rewritten, and no sheet's drawing is tracked at all, so it said unchanged for every map whatever moved (a check passing the bad,
+// constitution XIV).
+//
+// HEAD'S DRAWING IS THE MIRROR'S: no tree keeps a drawing per commit, and drawing HEAD again means building HEAD's engines in a detached
+// worktree (a cold render-sync - the engines built in a new target directory, every live map drawn, the index and the site - took
+// 171 s, measured by T222). But `render-sync` draws every live map in the mirror
+// (the main checkout the layout resolver names, `record::repo::mirror_of`: the checkout holding `.worktrees/`, 463 T055;
+// the old shape's clone under `.clones/` gone by 476 T40) at the mirror's HEAD after each landing, so its drawing of a map IS HEAD's wherever HEAD's inputs for that
+// map are the mirror's: the engines' sources (the whole of `rust/`, compared as git trees - a key broader than the engine only makes a
+// miss), the map's spec, and each file its engine reported reading (the mirror's read table), compared as git objects; the mirror's tracked
+// files its HEAD's; and the mirror's entry current (`is_current`, read-only, no engine built). Anything else is NOT COMPARED with its
+// reason - never "unchanged".
+//
+// Research: plumbing - NONE: reports which drawings moved, deciding nothing about a map
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -35,17 +35,17 @@ use l7r_gate_pool::{Map, Walk, LIVE};
 use super::reply;
 use crate::cohort::git;
 
-/// What became of one map's drawing against HEAD.
+// What became of one map's drawing against HEAD.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Answer {
-    /// It moved: the artifacts that differ (or why it counts as moved).
+    // It moved: the artifacts that differ (or why it counts as moved).
     Moved(Vec<String>),
     Unchanged,
-    /// Not compared, and why.
+    // Not compared, and why.
     NotCompared(String),
 }
 
-/// An engine's binary asked once a tree, however many maps ask it: the launcher is a process a call.
+// An engine's binary asked once a tree, however many maps ask it: the launcher is a process a call.
 struct Once {
     launcher: Launcher,
     got: BTreeMap<Engine, Result<PathBuf, String>>,
@@ -72,7 +72,7 @@ impl Binaries for Once {
     }
 }
 
-/// One tree's side: its walk and its engines.
+// One tree's side: its walk and its engines.
 struct Side {
     root: PathBuf,
     walk: Walk,
@@ -92,7 +92,7 @@ impl Side {
         self.walk.maps.iter().find(|m| m.rel() == rel)
     }
 
-    /// The map's entry, when the tree has drawn it, and whether that drawing is of the tree as it stands.
+    // The map's entry, when the tree has drawn it, and whether that drawing is of the tree as it stands.
     fn drawing(&mut self, rel: &str) -> Option<(entry::Meta, bool)> {
         let m = self.walk.maps.iter().find(|m| m.rel() == rel)?;
         let meta = entry::read(
@@ -107,8 +107,8 @@ impl Side {
     }
 }
 
-/// The object each `HEAD:<path>` names in `root`, asked of git in one `cat-file --batch-check`: its id, or `missing`. The paths are fed
-/// from another thread, so a full pipe cannot deadlock the two.
+// The object each `HEAD:<path>` names in `root`, asked of git in one `cat-file --batch-check`: its id, or `missing`. The paths are fed
+// from another thread, so a full pipe cannot deadlock the two.
 fn objects(root: &Path, paths: &[String]) -> Vec<String> {
     let input = paths.iter().fold(String::new(), |mut s, p| {
         let _ = writeln!(s, "HEAD:{p}");
@@ -150,7 +150,7 @@ fn line(root: &Path, args: &[&str]) -> Option<String> {
     ok.then(|| out.trim().to_owned())
 }
 
-/// Why no map of this tree can be compared against the mirror, or None.
+// Why no map of this tree can be compared against the mirror, or None.
 fn whole_tree(clone: &Path, main: &Path) -> Option<String> {
     let same = std::fs::canonicalize(clone).ok() == std::fs::canonicalize(main).ok();
     if same {
@@ -186,7 +186,7 @@ fn whole_tree(clone: &Path, main: &Path) -> Option<String> {
     })
 }
 
-/// One map's answer, the mirror's walk and engines shared across maps.
+// One map's answer, the mirror's walk and engines shared across maps.
 fn one(clone: &mut Side, main: &mut Side, rel: &str) -> Answer {
     use self::Answer::NotCompared;
     let Some(spec) = clone.map(rel).and_then(cache::spec_of) else {
@@ -280,10 +280,10 @@ fn one(clone: &mut Side, main: &mut Side, rel: &str) -> Answer {
     }
 }
 
-/// Each live map's answer against HEAD (or the one `only` names, as `make map MAP=` names it), in the walk's order.
-///
-/// # Errors
-/// `only` names no pool map: the message says how to name one.
+// Each live map's answer against HEAD (or the one `only` names, as `make map MAP=` names it), in the walk's order.
+//
+// # Errors
+// `only` names no pool map: the message says how to name one.
 pub fn moved(
     clone: &Path,
     main: &Path,
@@ -322,7 +322,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
-/// `l7r-gate measure maps-moved [--root DIR] [--only <map: its folder, a file in it, or its name>]`.
+// `l7r-gate measure maps-moved [--root DIR] [--only <map: its folder, a file in it, or its name>]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let only = flag(args, "--only");
     let root = flag(args, "--root").map_or(root, Path::new);

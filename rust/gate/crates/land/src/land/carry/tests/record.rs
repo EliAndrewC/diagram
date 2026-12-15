@@ -1,5 +1,5 @@
-//! A carry's plan review record merged beside the merged plan (451 T495): the verdict on the text the plan holds is kept, though the
-//! clone's git config defines the record's driver - which, given no plan, gives a same-day tie to the incoming side.
+// A carry's plan review record merged beside the merged plan (451 T495): the verdict on the text the plan holds is kept, though the
+// clone's git config defines the record's driver - which, given no plan, gives a same-day tie to the incoming side.
 
 use serde_json::{json, Value};
 
@@ -14,7 +14,7 @@ fn plan(block: &str) -> String {
     format!("# Plan\n\n{block}")
 }
 
-/// A record whose one block entry is a verdict on `block`'s text.
+// A record whose one block entry is a verdict on `block`'s text.
 fn record(block: &str, verdict: &str) -> String {
     let sha = l7r_shared::sha256::hex(block.as_bytes());
     let v = json!({"blocks": {KEY: {"sha256": sha, "verdict": verdict, "reviewed": "2026-11-27"}}});
@@ -97,7 +97,7 @@ fn a_plan_both_sides_changed_is_merged_first_and_its_text_decides_the_record() {
     assert_eq!(got["blocks"][KEY]["verdict"], "CLEAR", "{out}");
 }
 
-/// A task's unfilled template sections, and a section as its task's builder fills it.
+// A task's unfilled template sections, and a section as its task's builder fills it.
 fn stub(task: &str) -> String {
     format!("### {task} (<why: the finding or measurement that files it>)\n\n- **Approach**: <what changes>.\n\n### {task} Approach (checklist part A)\n\n1. **The goal, in the world.** <the place as it should be>\n\n")
 }

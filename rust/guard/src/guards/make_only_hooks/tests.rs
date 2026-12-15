@@ -1,4 +1,4 @@
-//! The decider's parts (`tests/hooks/test-make-only-hooks.sh`, replayed through the shim, and `tests/tooling/test_guard_corpus.py`'s rows are the verdict).
+// The decider's parts (`tests/hooks/test-make-only-hooks.sh`, replayed through the shim, and `tests/tooling/test_guard_corpus.py`'s rows are the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -52,8 +52,8 @@ fn each_verdict_has_its_shape() {
     }
 }
 
-/// PYTEST IS NO LONGER THE GUARD'S (feature 449 T213): its targets left with it, so a run has nothing to be routed to and the branch that
-/// refused or rewrote one is gone - and with it T214's defect, a read-only `python3 -I -c` whose string held the word refused as a run.
+// PYTEST IS NO LONGER THE GUARD'S (feature 449 T213): its targets left with it, so a run has nothing to be routed to and the branch that
+// refused or rewrote one is gone - and with it T214's defect, a read-only `python3 -I -c` whose string held the word refused as a run.
 #[test]
 fn a_pytest_command_or_mention_is_left_alone() {
     for cmd in [
@@ -116,8 +116,8 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
     assert_eq!(v("make hamlet SPEC=x"), "ok");
 }
 
-/// 467 T26 (462 T576): a binary's path only NAMED - bound to a variable, tested, read by `stat` - runs nothing; the loop 462 T573's
-/// builder ran over the targets' file times was `bare-binary`. A bound name run at a command position is the binary run.
+// 467 T26 (462 T576): a binary's path only NAMED - bound to a variable, tested, read by `stat` - runs nothing; the loop 462 T573's
+// builder ran over the targets' file times was `bare-binary`. A bound name run at a command position is the binary run.
 #[test]
 fn a_binary_s_path_named_and_not_run_is_let_through() {
     for cmd in [
@@ -140,9 +140,9 @@ fn a_binary_s_path_named_and_not_run_is_let_through() {
     }
 }
 
-/// Batch lane-23's review: each line an integrate repair's rest file holds (the task crate's `builder_done/rest.rs` writes
-/// `repairs::rest_line`) runs as its brief says - "run each line ... in the tree" - so it is make-only's `ok`, where the gate
-/// binary's own line, the file's first form, was `bare-binary`.
+// Batch lane-23's review: each line an integrate repair's rest file holds (the task crate's `builder_done/rest.rs` writes
+// `repairs::rest_line`) runs as its brief says - "run each line ... in the tree" - so it is make-only's `ok`, where the gate
+// binary's own line, the file's first form, was `bare-binary`.
 #[test]
 fn each_line_of_a_repair_s_rest_file_is_let_through() {
     let line = crate::shared::builder_queue::repairs::rest_line(
@@ -285,8 +285,8 @@ fn each_refusal_names_what_to_run() {
     assert!(run("ls", &d).is_empty());
 }
 
-/// 451 T177 (message-check): the guard-file refusal says its route and its escape once - no history, and no trailer repeating the
-/// trailing comment its route already gives.
+// 451 T177 (message-check): the guard-file refusal says its route and its escape once - no history, and no trailer repeating the
+// trailing comment its route already gives.
 #[test]
 fn the_guard_file_refusal_says_its_route_once() {
     let d = world("guard-write-words");
@@ -311,7 +311,7 @@ fn the_guard_file_refusal_says_its_route_once() {
     }
 }
 
-/// A write is resolved from where the command starts: the event's `cwd`, else the guard's own directory (T227).
+// A write is resolved from where the command starts: the event's `cwd`, else the guard's own directory (T227).
 #[test]
 fn a_relative_write_is_resolved_from_where_the_command_starts() {
     let d = world("here");
@@ -493,8 +493,8 @@ fn the_storing_target_is_a_plain_word_and_the_terminator_is_as_bash_reads_it() {
     );
 }
 
-/// A guard file READ, named in stored text, or a file that is not a guard written, is left alone - review-gate.sh and its suite
-/// among them: neither is on the guard list (`guard_file_hooks::held`), so T220's heredoc writing them was correctly let through.
+// A guard file READ, named in stored text, or a file that is not a guard written, is left alone - review-gate.sh and its suite
+// among them: neither is on the guard list (`guard_file_hooks::held`), so T220's heredoc writing them was correctly let through.
 #[test]
 fn a_guard_file_read_or_mentioned_and_a_non_guard_written_are_left_alone() {
     for cmd in [
@@ -555,9 +555,9 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
     }
 }
 
-/// 467 T02 (found by 451 T33, 2026-11-20; T51's second plan review, 2026-11-21): a Python program run from a script file is read as
-/// one run from stdin is - the command's own heredoc that writes its path, else the file at the call - so a script that writes a
-/// guard file is a guard write, and one that only reads a guard file, or whose path is computed or absent, is left alone.
+// 467 T02 (found by 451 T33, 2026-11-20; T51's second plan review, 2026-11-21): a Python program run from a script file is read as
+// one run from stdin is - the command's own heredoc that writes its path, else the file at the call - so a script that writes a
+// guard file is a guard write, and one that only reads a guard file, or whose path is computed or absent, is left alone.
 #[test]
 fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
     let d = crate::shared::tempdir::TempDir::new("make-only-t02");
@@ -592,9 +592,9 @@ fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
     }
 }
 
-/// 451 T33: what T33's readers must leave alone - a tee or a copy outside the guard files, a Python program that reads a guard
-/// file (where the shell stands in a guard directory too: a `-c` read there was refused before T33), one that reads a guard file
-/// and writes elsewhere, a shell or Perl body that only reads, a loop writing scratch.
+// 451 T33: what T33's readers must leave alone - a tee or a copy outside the guard files, a Python program that reads a guard
+// file (where the shell stands in a guard directory too: a `-c` read there was refused before T33), one that reads a guard file
+// and writes elsewhere, a shell or Perl body that only reads, a loop writing scratch.
 #[test]
 fn reads_and_writes_elsewhere_through_an_interpreter_are_left_alone() {
     for cmd in [
@@ -619,8 +619,8 @@ fn reads_and_writes_elsewhere_through_an_interpreter_are_left_alone() {
     }
 }
 
-/// 451 T33 (T34's found-and-left): a bare `rustfmt` formats outside make, and both refusals name `make format FILE=` / `CRATE=`,
-/// never a bare `make format`, which rewrites every crate.
+// 451 T33 (T34's found-and-left): a bare `rustfmt` formats outside make, and both refusals name `make format FILE=` / `CRATE=`,
+// never a bare `make format`, which rewrites every crate.
 #[test]
 fn a_bare_rustfmt_is_refused_naming_the_scoped_format() {
     for cmd in [
@@ -657,9 +657,9 @@ fn a_bare_rustfmt_is_refused_naming_the_scoped_format() {
     }
 }
 
-/// 451 T113: a quote nothing closes before forty escapes, after an engine entry point - `MASK_QUOTE`, the pattern `masked` blanked
-/// quoted strings with, took a backslash with the character after it or alone, so its backtracking search tried 2^40 readings, and
-/// the guard gave no answer in 10 s (measured 2026-11-21, `/tmp/t113/probe-before.txt`). Judged in a child under a deadline.
+// 451 T113: a quote nothing closes before forty escapes, after an engine entry point - `MASK_QUOTE`, the pattern `masked` blanked
+// quoted strings with, took a backslash with the character after it or alone, so its backtracking search tried 2^40 readings, and
+// the guard gave no answer in 10 s (measured 2026-11-21, `/tmp/t113/probe-before.txt`). Judged in a child under a deadline.
 #[test]
 fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
     const CHILD: &str = "L7R_MAKE_ONLY_QUOTE_IN_TIME";
@@ -682,9 +682,9 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
     assert!(refused, "{said}");
 }
 
-/// 451 T113: the scan finds the strings the pattern it replaced (`MASK_QUOTE`, built here) found, on every text of up to 5 pieces of a
-/// double and a single quote, a backslash, a letter, `-c `, `-c` and a tab, a dash, a `c`, a space, a newline and a character of two
-/// bytes (177,156 texts).
+// 451 T113: the scan finds the strings the pattern it replaced (`MASK_QUOTE`, built here) found, on every text of up to 5 pieces of a
+// double and a single quote, a backslash, a letter, `-c `, `-c` and a tab, a dash, a `c`, a space, a newline and a character of two
+// bytes (177,156 texts).
 #[test]
 fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     let pattern =
@@ -702,11 +702,11 @@ fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     }
 }
 
-/// 451 T87 (found by T79): a guard file's name written in scratch is no guard write - a literal `/tmp` place, a `$(mktemp -d)` one
-/// (tx#953, ux#2204's shape), a copy of `docs/settings/work-budget.json` into a `$(mktemp -d ...)` preview (ux#1106's), a scratch copy of a guard
-/// source, quoted or not, and a Python program's write standing in scratch (the guard log's 2026-11-20 t232 row); the same write in a
-/// project tree, one whose prefix nothing places (`$CLAUDE_PROJECT_DIR`, read as unassigned), and a scratch write beside a write the
-/// walk cannot place or cannot see (an `xargs`'s) keep HEAD's reading.
+// 451 T87 (found by T79): a guard file's name written in scratch is no guard write - a literal `/tmp` place, a `$(mktemp -d)` one
+// (tx#953, ux#2204's shape), a copy of `docs/settings/work-budget.json` into a `$(mktemp -d ...)` preview (ux#1106's), a scratch copy of a guard
+// source, quoted or not, and a Python program's write standing in scratch (the guard log's 2026-11-20 t232 row); the same write in a
+// project tree, one whose prefix nothing places (`$CLAUDE_PROJECT_DIR`, read as unassigned), and a scratch write beside a write the
+// walk cannot place or cannot see (an `xargs`'s) keep HEAD's reading.
 #[test]
 fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
     for cmd in [
@@ -748,9 +748,9 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
     }
 }
 
-/// 451 T87 (review round 2): a write into a git worktree in scratch of a project repository is a guard write, its commits reaching
-/// that repository - the worktree on disk, its `.git` pointer read, and one the command itself makes, which no pointer shows yet, so
-/// a command naming a `worktree add` keeps HEAD's reading by name. Scratch beside it stays scratch.
+// 451 T87 (review round 2): a write into a git worktree in scratch of a project repository is a guard write, its commits reaching
+// that repository - the worktree on disk, its `.git` pointer read, and one the command itself makes, which no pointer shows yet, so
+// a command naming a `worktree add` keeps HEAD's reading by name. Scratch beside it stays scratch.
 #[test]
 fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     let d = world("worktree");
@@ -781,10 +781,10 @@ fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     assert_eq!(beside, "ok");
 }
 
-/// 467 T09 (found by 451 T87, 2026-11-21): a walked write named like a guard file that is none (a `GUARD_NAMES` suffix, not
-/// `named`) clears only the text pattern's hit on its own statement, never one beside it the walk cannot see or cannot place - the
-/// blanket clear let `cp a /tmp/q/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json` through; a hit the walk placed
-/// on such a file stays cleared.
+// 467 T09 (found by 451 T87, 2026-11-21): a walked write named like a guard file that is none (a `GUARD_NAMES` suffix, not
+// `named`) clears only the text pattern's hit on its own statement, never one beside it the walk cannot see or cannot place - the
+// blanket clear let `cp a /tmp/q/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json` through; a hit the walk placed
+// on such a file stays cleared.
 #[test]
 fn a_name_like_a_guard_files_clears_only_its_own_write() {
     let missed: Vec<(&str, &str)> = [
@@ -811,9 +811,9 @@ fn a_name_like_a_guard_files_clears_only_its_own_write() {
     assert_eq!(missed, Vec::<(&str, &str)>::new());
 }
 
-/// 462 T570 (found by T565): a scratch write of a guard file's name whose statement runs past the walk's 120-character segment cut
-/// is still no guard write - the hit pairs with the segment whole, so its last word, the path, is not lost to the cut (the test
-/// above failed for every `TMPDIR` of 49 characters or more, measured 2026-11-28); a long statement into a project tree stays one.
+// 462 T570 (found by T565): a scratch write of a guard file's name whose statement runs past the walk's 120-character segment cut
+// is still no guard write - the hit pairs with the segment whole, so its last word, the path, is not lost to the cut (the test
+// above failed for every `TMPDIR` of 49 characters or more, measured 2026-11-28); a long statement into a project tree stays one.
 #[test]
 fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
     let deep = format!("/tmp/{}", "d".repeat(130));
@@ -833,9 +833,9 @@ fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
     assert_eq!(tree, "guard-write");
 }
 
-/// 451 T306, measured on the code as T295 left it: `cargo` by its path, behind a `\` or behind `command`, `exec`, `sudo` or `builtin`
-/// is a bare cargo run, as T295's census held it was not - `CARGO`'s `(?:\S*/)?` reads the path and `POS` has read the four wrappers
-/// since T295's D2, so the claim is restated and the code stands.
+// 451 T306, measured on the code as T295 left it: `cargo` by its path, behind a `\` or behind `command`, `exec`, `sudo` or `builtin`
+// is a bare cargo run, as T295's census held it was not - `CARGO`'s `(?:\S*/)?` reads the path and `POS` has read the four wrappers
+// since T295's D2, so the claim is restated and the code stands.
 #[test]
 fn cargo_is_read_however_it_is_spelled() {
     for cmd in [
@@ -853,9 +853,9 @@ fn cargo_is_read_however_it_is_spelled() {
     assert_eq!(v("/tmp/mycargo test"), "ok");
 }
 
-/// 467 T11 (451 T131, found by T87 on 2026-11-21): the Python patterns read a program's code, not its string literals - a program that
-/// writes a plan and whose replacement text quotes a probe, `open('Makefile','w')` inside a double-quoted string, names a guard file
-/// without writing one; the same calls as code, a literal that is the path of the write, and a mention beside a real write stay refused.
+// 467 T11 (451 T131, found by T87 on 2026-11-21): the Python patterns read a program's code, not its string literals - a program that
+// writes a plan and whose replacement text quotes a probe, `open('Makefile','w')` inside a double-quoted string, names a guard file
+// without writing one; the same calls as code, a literal that is the path of the write, and a mention beside a real write stay refused.
 #[test]
 fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
     let plan = "p='specs/451-time-retro-and-efficiency/plan.md'\ns=open(p).read()";

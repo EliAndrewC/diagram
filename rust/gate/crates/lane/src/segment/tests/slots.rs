@@ -1,9 +1,9 @@
-//! 470 T150 (the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
-//! builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
-//! the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
-//! "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders active` - the
-//! builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases), a
-//! repair's tree the lane's runner briefed among them.
+// 470 T150 (the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
+// builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
+// the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
+// "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders active` - the
+// builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases), a
+// repair's tree the lane's runner briefed among them.
 
 use std::path::Path;
 
@@ -12,14 +12,14 @@ use serde_json::json;
 
 use crate::lane::tests::ask;
 
-/// The whole line, its head included (the module's `segment` takes it off).
+// The whole line, its head included (the module's `segment` takes it off).
 fn whole(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     said.stdout
 }
 
-/// `active` of `n` builders as the line's head reads them, `L7R_BUILDERS` over `n` where the test's own process names one.
+// `active` of `n` builders as the line's head reads them, `L7R_BUILDERS` over `n` where the test's own process names one.
 fn head(active: usize, n: usize) -> String {
     let n = std::env::var("L7R_BUILDERS")
         .ok()
@@ -28,7 +28,7 @@ fn head(active: usize, n: usize) -> String {
     format!("{active} / {n} builders active{}", super::super::SEP)
 }
 
-/// This process, as the sampler's pid file names a living sampler: its pid and start time.
+// This process, as the sampler's pid file names a living sampler: its pid and start time.
 fn me() -> String {
     let pid = std::process::id();
     let proc_stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
@@ -102,7 +102,7 @@ fn a_repair_s_tree_the_lane_s_runner_holds_is_a_builder_active() {
     assert!(whole(root).starts_with(&head(1, 4)), "{}", whole(root));
 }
 
-/// Now as the event log stamps it, asked of `date`.
+// Now as the event log stamps it, asked of `date`.
 fn stamp_now() -> String {
     let done = std::process::Command::new("date")
         .args(["-u", "+%Y-%m-%dT%H:%M:%S.000Z"])

@@ -1,9 +1,9 @@
-//! What the push's checks cost, each timed as the push runs it (feature 383, SC-001; feature 449 T77, from `push_check_times.py`).
-//!
-//! Feature 383 was asked for on a measurement taken by hand (2026-10-13: the push's checks about 24 s, each timed alone in a clone); its success
-//! criterion is the same measurement repeated. The rows are the Rust push's own table (`push::CHECKS`), so a row the push adds is timed; the
-//! Python's table was its own list of the commands of a shell line since gone (`ask:449-T77-scope`, an FR-002 ruled case). Each command runs N
-//! times (the first warms what a cache keeps, the last is the one reported) and nothing here refuses: a check's exit is printed beside its time.
+// What the push's checks cost, each timed as the push runs it (feature 383, SC-001; feature 449 T77, from `push_check_times.py`).
+//
+// Feature 383 was asked for on a measurement taken by hand (2026-10-13: the push's checks about 24 s, each timed alone in a clone); its success
+// criterion is the same measurement repeated. The rows are the Rust push's own table (`push::CHECKS`), so a row the push adds is timed; the
+// Python's table was its own list of the commands of a shell line since gone (`ask:449-T77-scope`, an FR-002 ruled case). Each command runs N
+// times (the first warms what a cache keeps, the last is the one reported) and nothing here refuses: a check's exit is printed beside its time.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -15,10 +15,10 @@ use serde_json::{json, Value};
 use super::reply;
 use crate::plan::pretty;
 
-/// A row's name and its command; none when the clone does not have what the row needs.
+// A row's name and its command; none when the clone does not have what the row needs.
 pub type Timed = (String, Option<Command>);
 
-/// Each command's last run: its wall time in hundredths of a second, its exit; a row with no command is skipped and named.
+// Each command's last run: its wall time in hundredths of a second, its exit; a row with no command is skipped and named.
 #[must_use]
 pub fn measure(rows: Vec<Timed>, runs: usize) -> Vec<Value> {
     let mut out = Vec::new();
@@ -46,7 +46,7 @@ fn hundredths(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
 }
 
-/// The one-minute load average, from the file every Linux keeps it in.
+// The one-minute load average, from the file every Linux keeps it in.
 #[must_use]
 pub fn load(text: &str) -> f64 {
     text.split_whitespace()
@@ -85,7 +85,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
-/// `l7r-gate measure push-check-times [--root <clone>] [--runs N] [--json <out>]`.
+// `l7r-gate measure push-check-times [--root <clone>] [--runs N] [--json <out>]`.
 pub fn cli(args: &[String], root: &Path, tree: &Path) -> crate::Reply {
     let Ok(at) = std::fs::canonicalize(flag(args, "--root").map_or(root, Path::new)) else {
         return reply(

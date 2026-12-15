@@ -1,5 +1,5 @@
-//! The decider against a temporary tree with its run log and a fake gate wrapper; the verdicts against today's are the
-//! suite's (`tests/hooks/test-measure-hooks.sh`, replayed through the shim).
+// The decider against a temporary tree with its run log and a fake gate wrapper; the verdicts against today's are the
+// suite's (`tests/hooks/test-measure-hooks.sh`, replayed through the shim).
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ use super::{greedy_command, judge, last_gate, parse_utc, tree_of, Seams};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
-/// A tree with a `.git`, its streak file and seams; the clock at 1,000,000 s.
+// A tree with a `.git`, its streak file and seams; the clock at 1,000,000 s.
 fn tree(tag: &str) -> (crate::shared::tempdir::TempDir, Seams) {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
@@ -37,7 +37,7 @@ fn run(e: &Event, s: &Seams) -> Vec<Answer> {
     judge(e, &Session::from_input(&json!({})), s)
 }
 
-/// A run record of `target` ending at `end` with `result`.
+// A run record of `target` ending at `end` with `result`.
 fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, result: &str) {
     let month = crate::shared::records::log_dir(d, "run-log").join("2026-11");
     std::fs::create_dir_all(&month).unwrap();
@@ -151,9 +151,9 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
     assert!(run(&bash("make -n done", &root), &s).is_empty());
 }
 
-/// 467 T03: the gate is a `make done` the command RUNS (`shared::make::invoked`), not the words: of the sessions' transcripts to
-/// 2026-12-01, a comment naming it (`# DISCARD_OK: ... the green make done`) and `make done-precheck` were read as a gate, and
-/// `make --no-print-directory done` in a worktree was not.
+// 467 T03: the gate is a `make done` the command RUNS (`shared::make::invoked`), not the words: of the sessions' transcripts to
+// 2026-12-01, a comment naming it (`# DISCARD_OK: ... the green make done`) and `make done-precheck` were read as a gate, and
+// `make --no-print-directory done` in a worktree was not.
 #[test]
 fn the_gate_is_a_make_done_the_command_runs() {
     // a fresh tree each, since the cadence refuses once a green run
@@ -226,10 +226,10 @@ fn a_red_gate_an_old_one_and_no_record_let_the_gate_run() {
     assert!(run(&bash("make done", &late.tree), &late).is_empty());
 }
 
-/// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a file. Its last
-/// full gate is read from the ONE store under the common directory (`/diagram/.git/l7r-records`, `records::store` by the layout
-/// resolver), and its red preflight from its OWN git directory (`/diagram/.git/worktrees/coordinator`), where the Makefile's
-/// `git rev-parse --absolute-git-dir` writes it - so the main checkout's red marker does not let the coordinator's gate through.
+// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a file. Its last
+// full gate is read from the ONE store under the common directory (`/diagram/.git/l7r-records`, `records::store` by the layout
+// resolver), and its red preflight from its OWN git directory (`/diagram/.git/worktrees/coordinator`), where the Makefile's
+// `git rev-parse --absolute-git-dir` writes it - so the main checkout's red marker does not let the coordinator's gate through.
 #[test]
 fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and_its_own_red_marker(
 ) {
@@ -335,8 +335,8 @@ fn the_command_reads_as_the_shells_sed_and_the_tree_as_git_does() {
     );
 }
 
-/// 451 T500: the median is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
-/// no shebang and no exec bit still answers.
+// 451 T500: the median is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
+// no shebang and no exec bit still answers.
 #[test]
 fn the_median_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let (root, s) = tree("bash");

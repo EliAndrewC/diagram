@@ -1,4 +1,4 @@
-//! A hand-in's Decisions list (461 T171): asked past the builder's review tier, never at `builder` or of a fix-up.
+// A hand-in's Decisions list (461 T171): asked past the builder's review tier, never at `builder` or of a fix-up.
 
 use std::path::Path;
 
@@ -6,8 +6,8 @@ use l7r_shared::tempdir::TempDir;
 
 use super::{listed, refusal, Asked};
 
-/// A tree its own registry names the coordinator's (476 T33: the develop branch layout, whose coordinator's tree holds the switch
-/// record), the record holding `tier` if any.
+// A tree its own registry names the coordinator's (476 T33: the develop branch layout, whose coordinator's tree holds the switch
+// record), the record holding `tier` if any.
 fn tree(tier: Option<&str>) -> TempDir {
     let t = TempDir::new("hand-in-decisions");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
@@ -73,10 +73,10 @@ fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_acc
     );
 }
 
-/// 477 T313, RED FIRST: the Decisions list is asked by the review tier on the task's last brief line of the pool's log (477 T309's
-/// reading, `l7r_gate_task::tick::briefed`), not the tier in force at the hand-in - a task briefed at develop-to-main and handed in
-/// after the switch to builder owes its list, one briefed at builder handed in after a switch back owes none. A line with no tier
-/// reads by its time against 477 T308's brief (2026-12-09T14:48:38Z); a task no brief names is asked as the tier in force says.
+// 477 T313, RED FIRST: the Decisions list is asked by the review tier on the task's last brief line of the pool's log (477 T309's
+// reading, `l7r_gate_task::tick::briefed`), not the tier in force at the hand-in - a task briefed at develop-to-main and handed in
+// after the switch to builder owes its list, one briefed at builder handed in after a switch back owes none. A line with no tier
+// reads by its time against 477 T308's brief (2026-12-09T14:48:38Z); a task no brief names is asked as the tier in force says.
 #[test]
 fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
     let brief = |detail: &str, tier: Option<&str>, utc: &str| {

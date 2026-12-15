@@ -1,18 +1,18 @@
-//! A SUPERSEDED BATCH'S FIX-UP HANDED IN (feature 468 T39; lane-72, repair r112, 2026-12-01): the lane's runner ends a batch awaiting
-//! its fix-up as superseded once `origin/main` holds every change of it (the lane's `runner/run/fixup/stuck.rs`, 464 T158) - its
-//! ref deleted, its entry closed - and its fix-up's builder may still be at work in the tree (held for it since 468 T38). The
-//! entry's step 1 then refused the hand-in ("that entry is no longer open") and left the work uncommitted in a pool tree, where no
-//! hand commit is allowed, so the carry the batch's end names had no commit to carry. Here instead:
-//!
-//! 1. the batch the entry asked for is read ENDED AS SUPERSEDED - a `landed` line of the lane's log for it whose `ended` `why` is
-//!    [`SUPERSEDED`] - else this is no case of it, and the entry's own refusal stands;
-//! 2. the tree's own refusals (`Found::unfit`), each said after what happened to the batch;
-//! 3. the work staged whole and committed as ONE commit on the tree's HEAD (the batch as carried) - NO first pass: the commit goes
-//!    onto no ref the lane reads, and the carry that brings it anywhere asks that landing's own;
-//! 4. kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released - but a
-//!    fix-up the lane FOLDED into a later batch's (468 T58, `crate::land::folded`) is then parked off those done refs at
-//!    `refs/l7r/fixup-ended/<batch>` and named as that fix-up's head start: that builder owes the same reds, so a carry of this
-//!    commit would meet its fix of them in conflict (467 T44, 468 T57, 463 T125, 474 T34).
+// A SUPERSEDED BATCH'S FIX-UP HANDED IN (feature 468 T39; lane-72, repair r112, 2026-12-01): the lane's runner ends a batch awaiting
+// its fix-up as superseded once `origin/main` holds every change of it (the lane's `runner/run/fixup/stuck.rs`, 464 T158) - its
+// ref deleted, its entry closed - and its fix-up's builder may still be at work in the tree (held for it since 468 T38). The
+// entry's step 1 then refused the hand-in ("that entry is no longer open") and left the work uncommitted in a pool tree, where no
+// hand commit is allowed, so the carry the batch's end names had no commit to carry. Here instead:
+//
+// 1. the batch the entry asked for is read ENDED AS SUPERSEDED - a `landed` line of the lane's log for it whose `ended` `why` is
+//    [`SUPERSEDED`] - else this is no case of it, and the entry's own refusal stands;
+// 2. the tree's own refusals (`Found::unfit`), each said after what happened to the batch;
+// 3. the work staged whole and committed as ONE commit on the tree's HEAD (the batch as carried) - NO first pass: the commit goes
+//    onto no ref the lane reads, and the carry that brings it anywhere asks that landing's own;
+// 4. kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released - but a
+//    fix-up the lane FOLDED into a later batch's (468 T58, `crate::land::folded`) is then parked off those done refs at
+//    `refs/l7r/fixup-ended/<batch>` and named as that fix-up's head start: that builder owes the same reds, so a carry of this
+//    commit would meet its fix of them in conflict (467 T44, 468 T57, 463 T125, 474 T34).
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -29,11 +29,11 @@ use super::super::super::unfinished::git;
 use super::super::{lined, must, said, stepped, Hand};
 use super::settle;
 
-/// The `why` of the `ended` object of a batch the lane ended as superseded (a copy of the lane's `stuck::SUPERSEDED`: this crate
-/// cannot build on the lane's).
+// The `why` of the `ended` object of a batch the lane ended as superseded (a copy of the lane's `stuck::SUPERSEDED`: this crate
+// cannot build on the lane's).
 pub(super) const SUPERSEDED: &str = "superseded";
 
-/// A JSON-lines file's objects: none for a missing file, a torn line skipped.
+// A JSON-lines file's objects: none for a missing file, a torn line skipped.
 fn lines(file: &Path) -> Vec<Value> {
     std::fs::read_to_string(file)
         .unwrap_or_default()
@@ -42,8 +42,8 @@ fn lines(file: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// The batch the fix-up entry `id` was filed for under the git common directory `common`, where the lane ended it as superseded
-/// (the module's doc, 1).
+// The batch the fix-up entry `id` was filed for under the git common directory `common`, where the lane ended it as superseded
+// (the module's doc, 1).
 pub(super) fn superseded(common: &Path, id: &str) -> Option<String> {
     let dir = common.join(lane_wake::DIR);
     let entry = lines(&dir.join(repairs::FILE))
@@ -60,7 +60,7 @@ pub(super) fn superseded(common: &Path, id: &str) -> Option<String> {
         .then_some(batch)
 }
 
-/// The fix-up of the superseded `batch` handed in (the module's doc, 2-4), `id` its entry.
+// The fix-up of the superseded `batch` handed in (the module's doc, 2-4), `id` its entry.
 pub(super) fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
     let tree = f.tree();
     let what = format!("hand-in: batch {batch} was ended by the lane as superseded (its changes all on origin/main by another route), so fix-up {id}'s work goes onto no batch");

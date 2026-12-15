@@ -16,8 +16,8 @@ fn agent(dir: &Path, id: &str, first: &str, ago: u64) {
         .unwrap();
 }
 
-/// A briefed agent moved within the bound is live, with its marker and silence; one past it, one with no marker, a meta file and
-/// an unreadable directory are not.
+// A briefed agent moved within the bound is live, with its marker and silence; one past it, one with no marker, a meta file and
+// an unreadable directory are not.
 #[test]
 fn a_briefed_agent_whose_transcript_moved_within_the_bound_is_live() {
     let d = crate::tempdir::TempDir::new("live-builders");

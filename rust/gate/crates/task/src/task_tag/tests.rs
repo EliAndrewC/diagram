@@ -1,5 +1,5 @@
-//! `l7r-gate task-tag` (461 T236): a tag written into an open box, blocking first; an already tagged box left alone; a ticked, missing
-//! or unknown ask refused with nothing written.
+// `l7r-gate task-tag` (461 T236): a tag written into an open box, blocking first; an already tagged box left alone; a ticked, missing
+// or unknown ask refused with nothing written.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -14,8 +14,8 @@ fn ask(root: &std::path::Path, a: &[&str]) -> crate::Reply {
     cli_with(&words(a), root, &env_of(&[]))
 }
 
-/// RED FIRST: the tag goes among the box's leading tags - `[blocking]` right after the id, `[bugfix]` after a leading `[blocking]` -
-/// so the policy's own readers take it; the rest of the line and the file are kept.
+// RED FIRST: the tag goes among the box's leading tags - `[blocking]` right after the id, `[bugfix]` after a leading `[blocking]` -
+// so the policy's own readers take it; the rest of the line and the file are kept.
 #[test]
 fn a_tag_goes_in_after_the_id_blocking_first() {
     let text = "# Tasks\n\n- [ ] T05 [perf] a slow thing\n      research: rendering\n- [ ] T06 plain\n- [ ] T07 [blocking] urgent\n";
@@ -59,7 +59,7 @@ fn a_tag_goes_in_after_the_id_blocking_first() {
     );
 }
 
-/// A ticked box and an id with no box are refused, each naming what to run; an id that only prefixes another's (T0 of T05) is none.
+// A ticked box and an id with no box are refused, each naming what to run; an id that only prefixes another's (T0 of T05) is none.
 #[test]
 fn a_ticked_or_missing_box_is_refused() {
     let text = "- [x] T01 done\n- [ ] T05 open\n- [ ] T050 longer\n";
@@ -71,8 +71,8 @@ fn a_ticked_or_missing_box_is_refused() {
     assert!(out.contains("- [ ] T050 longer\n") && out.contains("- [ ] T05 [bugfix] open\n"));
 }
 
-/// The command over the fixture's feature: written and said, a second ask says nothing written, and every refusal exits 2 with the
-/// file as it was.
+// The command over the fixture's feature: written and said, a second ask says nothing written, and every refusal exits 2 with the
+// file as it was.
 #[test]
 fn the_command_tags_the_box_in_the_features_tasks() {
     let dir = repo("tag");
@@ -129,8 +129,8 @@ fn the_command_tags_the_box_in_the_features_tasks() {
     assert_eq!(crate::cli("task-tag", &[], &root).code, 2);
 }
 
-/// At `hand-in-base` `staged` the tag is filed onto staging so the queue reads it, the command reading the process's own
-/// environment (r93: the staged line and the live `cli` were reached by no test).
+// At `hand-in-base` `staged` the tag is filed onto staging so the queue reads it, the command reading the process's own
+// environment (r93: the staged line and the live `cli` were reached by no test).
 #[test]
 fn at_staged_the_tag_is_filed_onto_staging() {
     let dir = repo("tag-staged");
@@ -146,7 +146,7 @@ fn at_staged_the_tag_is_filed_onto_staging() {
     assert!(out.contains("make file-staged MSG="), "{out}");
 }
 
-/// Another filing holding the feature's lock: refused, nothing written; a tasks.md that is no UTF-8 is raised, as task-add raises it.
+// Another filing holding the feature's lock: refused, nothing written; a tasks.md that is no UTF-8 is raised, as task-add raises it.
 #[test]
 fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let dir = repo("tag-lock");
@@ -174,7 +174,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     );
 }
 
-/// 477 T330: a box a roll-over moved into a `tasks/` part is tagged there, tasks.md left as it stood.
+// 477 T330: a box a roll-over moved into a `tasks/` part is tagged there, tasks.md left as it stood.
 #[test]
 fn a_box_in_a_rolled_over_tasks_part_is_tagged_there() {
     let dir = repo("tag-parts");

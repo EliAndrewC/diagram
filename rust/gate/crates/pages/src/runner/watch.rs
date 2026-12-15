@@ -1,31 +1,31 @@
-//! PROCESS: `HEADLESS_SESSION_RESUMED`
-//!
-//! The watch beside each session (`page_session_runner.py`'s `StallWatch` and the transcript readings it rests on, ported by feature 449
-//! T137).
-//!
-//! A HEADLESS SESSION THAT HAS GONE QUIET IS RESUMED (feature 295 item 3). `claude -p` is never re-invoked by background work - a
-//! backgrounded Bash, a detached make, a background agent (feature 293's measurement) - so a session that ends its turn to wait for its
-//! own check agents sits until somebody kills it: R12's check session idled about two and a half hours on 2026-09-30 after all five of its
-//! re-checks had returned. Killing it and resuming the same session (`--resume`) is what got it moving that day, and the runner already
-//! knows how to resume. So each session runs beside a watch that reads its transcript and every subagent transcript of it; silence past
-//! [`STALL_AFTER`], with the process alive, ends the process, and the loop resumes the session at once.
-//!
-//! `STALL_AFTER` IS 15 MINUTES because the longest silence a WORKING session shows is one foreground tool call, and the Bash tool's own
-//! ceiling is 10 minutes (research R3); 15 is past any legitimate silence and costs at most 16 minutes against the 2.5 hours measured.
-//! [`STALL_RESUMES`] caps the resumes so a session that stalls every time it is resumed does not hold the queue for good: eight resumes is
-//! two hours of quiet at the outside.
-//!
-//! ...AND HANDED WHAT ITS AGENTS RETURNED (feature 317, 2026-10-03). The agents' reports reach a headless session's transcript only as
-//! QUEUED notifications (`queue-operation` / `enqueue`) that its process never takes up, and a resumed session is told by Claude Code that
-//! its "background agents didn't finish before the previous session ended" - so feature 317's R1 check session, whose eight checks had
-//! all returned within two minutes of its turn's end, was resumed fifteen minutes later, dispatched all eight again, ended its turn and
-//! sat again. So the resume names a file holding every report queued since the session last took one up ([`undelivered`]), and a session
-//! whose turn has ended with reports waiting is resumed after [`RETURNED_AFTER`] of quiet rather than `STALL_AFTER`: its agents' writes
-//! count as activity, so five quiet minutes is every agent finished or stuck, and a session still in a tool call (its last turn not
-//! ended) is left alone.
-//!
-//! The transcripts are read line by line as the Python's `_entries` read them (a line that is no JSON object skipped), not through the
-//! guard's event-log reader, which keeps only the fields the measure chain reads.
+// PROCESS: `HEADLESS_SESSION_RESUMED`
+//
+// The watch beside each session (`page_session_runner.py`'s `StallWatch` and the transcript readings it rests on, ported by feature 449
+// T137).
+//
+// A HEADLESS SESSION THAT HAS GONE QUIET IS RESUMED (feature 295 item 3). `claude -p` is never re-invoked by background work - a
+// backgrounded Bash, a detached make, a background agent (feature 293's measurement) - so a session that ends its turn to wait for its
+// own check agents sits until somebody kills it: R12's check session idled about two and a half hours on 2026-09-30 after all five of its
+// re-checks had returned. Killing it and resuming the same session (`--resume`) is what got it moving that day, and the runner already
+// knows how to resume. So each session runs beside a watch that reads its transcript and every subagent transcript of it; silence past
+// [`STALL_AFTER`], with the process alive, ends the process, and the loop resumes the session at once.
+//
+// `STALL_AFTER` IS 15 MINUTES because the longest silence a WORKING session shows is one foreground tool call, and the Bash tool's own
+// ceiling is 10 minutes (research R3); 15 is past any legitimate silence and costs at most 16 minutes against the 2.5 hours measured.
+// [`STALL_RESUMES`] caps the resumes so a session that stalls every time it is resumed does not hold the queue for good: eight resumes is
+// two hours of quiet at the outside.
+//
+// ...AND HANDED WHAT ITS AGENTS RETURNED (feature 317, 2026-10-03). The agents' reports reach a headless session's transcript only as
+// QUEUED notifications (`queue-operation` / `enqueue`) that its process never takes up, and a resumed session is told by Claude Code that
+// its "background agents didn't finish before the previous session ended" - so feature 317's R1 check session, whose eight checks had
+// all returned within two minutes of its turn's end, was resumed fifteen minutes later, dispatched all eight again, ended its turn and
+// sat again. So the resume names a file holding every report queued since the session last took one up ([`undelivered`]), and a session
+// whose turn has ended with reports waiting is resumed after [`RETURNED_AFTER`] of quiet rather than `STALL_AFTER`: its agents' writes
+// count as activity, so five quiet minutes is every agent finished or stuck, and a session still in a tool call (its last turn not
+// ended) is left alone.
+//
+// The transcripts are read line by line as the Python's `_entries` read them (a line that is no JSON object skipped), not through the
+// guard's event-log reader, which keeps only the fields the measure chain reads.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -42,7 +42,7 @@ pub const STALL_CHECK: f64 = 60.0;
 pub const STALL_RESUMES: u32 = 8;
 pub const RETURNED_AFTER: f64 = 5.0 * 60.0;
 
-/// The watch's three intervals and the retry's cap on one sleep, in seconds: the constants in a queue, shorter in a test.
+// The watch's three intervals and the retry's cap on one sleep, in seconds: the constants in a queue, shorter in a test.
 #[derive(Clone, Copy, Debug)]
 pub struct Times {
     pub check: f64,
@@ -52,7 +52,7 @@ pub struct Times {
 }
 
 impl Times {
-    /// A queue's own.
+    // A queue's own.
     #[must_use]
     pub fn standing() -> Self {
         Self {
@@ -64,7 +64,7 @@ impl Times {
     }
 }
 
-/// Seconds since the epoch, as `time.time()`.
+// Seconds since the epoch, as `time.time()`.
 pub(crate) fn now() -> f64 {
     SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -72,7 +72,7 @@ pub(crate) fn now() -> f64 {
         .as_secs_f64()
 }
 
-/// Each line of a transcript that is a JSON object.
+// Each line of a transcript that is a JSON object.
 fn entries(path: &str) -> Vec<serde_json::Map<String, Value>> {
     l7r_shared::speckit::splitlines(&read_lossy(Path::new(path)))
         .iter()
@@ -92,8 +92,8 @@ fn is(row: &serde_json::Map<String, Value>, key: &str, value: &str) -> bool {
     row.get(key).and_then(Value::as_str) == Some(value)
 }
 
-/// The task notifications queued in the session's transcript since it last took one up (each `enqueue` after the last `dequeue`) - the
-/// agents' reports a headless process never read.
+// The task notifications queued in the session's transcript since it last took one up (each `enqueue` after the last `dequeue`) - the
+// agents' reports a headless process never read.
 #[must_use]
 pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
     let rows: Vec<_> = entries(&transcript(projects, sid))
@@ -116,8 +116,8 @@ pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
         .collect()
 }
 
-/// Has the session's last turn ended (its last assistant entry stopped at `end_turn`, not at a tool call it is running)? `None` where
-/// that entry's `message` is a value no `.get` reads, the Python's `AttributeError`, which ended its watch's thread.
+// Has the session's last turn ended (its last assistant entry stopped at `end_turn`, not at a tool call it is running)? `None` where
+// that entry's `message` is a value no `.get` reads, the Python's `AttributeError`, which ended its watch's thread.
 #[must_use]
 pub fn turn_ended(projects: &str, sid: &str) -> Option<bool> {
     let rows = entries(&transcript(projects, sid));
@@ -133,11 +133,11 @@ pub fn turn_ended(projects: &str, sid: &str) -> Option<bool> {
     }
 }
 
-/// Write the reports a resume hands its session to `<log>/returned.md`; None, and nothing written, when there are none.
-///
-/// # Errors
-///
-/// What the write raised.
+// Write the reports a resume hands its session to `<log>/returned.md`; None, and nothing written, when there are none.
+//
+// # Errors
+//
+// What the write raised.
 pub fn returned_file(log: &str, reports: &[String]) -> Result<Option<String>, String> {
     if reports.is_empty() {
         return Ok(None);
@@ -148,7 +148,7 @@ pub fn returned_file(log: &str, reports: &[String]) -> Result<Option<String>, St
     Ok(Some(path))
 }
 
-/// Where Claude Code writes the transcripts of a session started in `root` - as `page-session.sh` computes it.
+// Where Claude Code writes the transcripts of a session started in `root` - as `page-session.sh` computes it.
 #[must_use]
 pub fn projects_dir(root: &str, home: &str) -> String {
     let home = home.trim_end_matches('/');
@@ -168,7 +168,7 @@ fn mtime(path: &Path) -> Option<f64> {
         .map(|d| d.as_secs_f64())
 }
 
-/// The newest write to the session's transcript or any of its subagents' transcripts, or None before the first.
+// The newest write to the session's transcript or any of its subagents' transcripts, or None before the first.
 #[must_use]
 pub fn last_activity(projects: &str, sid: &str) -> Option<f64> {
     let subagents = PathBuf::from(py_join(&py_join(projects, sid), "subagents"));
@@ -182,7 +182,7 @@ pub fn last_activity(projects: &str, sid: &str) -> Option<f64> {
     paths.iter().filter_map(|p| mtime(p)).reduce(f64::max)
 }
 
-/// The live `claude` processes running session `sid` - read from `proc` by argument, never by a pattern search.
+// The live `claude` processes running session `sid` - read from `proc` by argument, never by a pattern search.
 #[must_use]
 pub fn session_pids(sid: &str, proc: &Path) -> Vec<i32> {
     let Ok(found) = std::fs::read_dir(proc) else {
@@ -208,22 +208,22 @@ pub fn session_pids(sid: &str, proc: &Path) -> Vec<i32> {
         .collect()
 }
 
-/// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_shared::signal`:
-/// a pid of 1 or under, negative or 0 included, is sent nothing (468 T190).
+// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_shared::signal`:
+// a pid of 1 or under, negative or 0 included, is sent nothing (468 T190).
 pub(crate) fn terminate(pid: i32) {
     use l7r_shared::signal::{send, Target, SIGTERM};
     send(Target::Process(u32::try_from(pid).unwrap_or(0)), SIGTERM);
 }
 
-/// A watch started beside one session: stopped by [`Watch::stop`], which says whether it stalled and how long it was quiet.
+// A watch started beside one session: stopped by [`Watch::stop`], which says whether it stalled and how long it was quiet.
 pub struct Watch {
     halt: mpsc::Sender<()>,
     thread: std::thread::JoinHandle<(bool, u64)>,
 }
 
 impl Watch {
-    /// Every `times.check` seconds, the silence since the session's last transcript write or since the watch began, whichever is later;
-    /// past `times.after` (or `times.returned`, its turn ended with reports waiting) it ends the session's processes in `proc`.
+    // Every `times.check` seconds, the silence since the session's last transcript write or since the watch began, whichever is later;
+    // past `times.after` (or `times.returned`, its turn ended with reports waiting) it ends the session's processes in `proc`.
     #[must_use]
     pub fn start(projects: String, sid: String, times: Times, proc: PathBuf) -> Self {
         let (halt, wait) = mpsc::channel::<()>();
@@ -235,7 +235,7 @@ impl Watch {
         Self { halt, thread }
     }
 
-    /// The watch halted: (it stalled, the quiet it saw in whole seconds).
+    // The watch halted: (it stalled, the quiet it saw in whole seconds).
     #[must_use]
     pub fn stop(self) -> (bool, u64) {
         let _ = self.halt.send(());
@@ -243,9 +243,9 @@ impl Watch {
     }
 }
 
-/// The watch's loop: `watch_on` waits out one check's interval and says whether to check again - a started watch's waits on its halt,
-/// a test's counts its checks, so each path is taken whatever the host's scheduler does (451 T47: the raised transcript's return went
-/// unreached once in `make static`'s coverage, its one check beaten by the test's halt).
+// The watch's loop: `watch_on` waits out one check's interval and says whether to check again - a started watch's waits on its halt,
+// a test's counts its checks, so each path is taken whatever the host's scheduler does (451 T47: the raised transcript's return went
+// unreached once in `make static`'s coverage, its one check beaten by the test's halt).
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,

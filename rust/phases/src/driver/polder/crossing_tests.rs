@@ -1,12 +1,12 @@
-//! The feeder and the outfall's run drawn no narrower than a dike-pond block's ring canal (449 T431), apart from `tests.rs`,
-//! which stands at the file-size bar.
-//!
-//! Research:
-//!     the crossings' tests - NONE: fixtures and assertions; the rule's claim is at `sluice_channels`
+// The feeder and the outfall's run drawn no narrower than a dike-pond block's ring canal (449 T431), apart from `tests.rs`,
+// which stands at the file-size bar.
+//
+// Research:
+//     the crossings' tests - NONE: fixtures and assertions; the rule's claim is at `sluice_channels`
 
 use crate::driver::{roll, spec::parse};
 
-/// The stroke width the map draws the line through `pts` at, read off the SVG by the line's own path.
+// The stroke width the map draws the line through `pts` at, read off the SVG by the line's own path.
 fn drawn_width(svg: &str, pts: &[(f64, f64)]) -> f64 {
     let f = |v: f64| {
         let s = format!("{v:.1}");
@@ -23,9 +23,9 @@ fn drawn_width(svg: &str, pts: &[(f64, f64)]) -> f64 {
     rest[w..w + rest[w..].find('"').unwrap()].parse().unwrap()
 }
 
-/// NO STEP DOWN UNDER A SLUICE ON A DIKE-POND BLOCK (449 T431): the feeder into the inlet and the outfall's run out of it are
-/// drawn no narrower than the ring canal they join through the sluices, the block's creek width; a rice polder's keep 3 and
-/// 5.5 ft. Red before T431: on Kuwabata the feeder was drawn 3 ft against a 6.2 ft ring and the run 5.5 ft.
+// NO STEP DOWN UNDER A SLUICE ON A DIKE-POND BLOCK (449 T431): the feeder into the inlet and the outfall's run out of it are
+// drawn no narrower than the ring canal they join through the sluices, the block's creek width; a rice polder's keep 3 and
+// 5.5 ft. Red before T431: on Kuwabata the feeder was drawn 3 ft against a 6.2 ft ring and the run 5.5 ft.
 #[test]
 fn a_dike_ponds_feeder_and_outfall_run_are_no_narrower_than_its_ring_canal() {
     let (mut got, mut want) = (Vec::new(), Vec::new());

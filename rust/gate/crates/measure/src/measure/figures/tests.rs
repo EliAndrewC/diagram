@@ -1,4 +1,4 @@
-//! Reports, never records; a moved count fails and a timing does not.
+// Reports, never records; a moved count fails and a timing does not.
 
 use std::path::Path;
 

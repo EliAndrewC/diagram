@@ -1,9 +1,9 @@
-//! Every form a session writes a guard file with from the shell, each over every held guard file (T227); moved out of
-//! `tests.rs` by 477 T86 for file scale.
+// Every form a session writes a guard file with from the shell, each over every held guard file (T227); moved out of
+// `tests.rs` by 477 T86 for file scale.
 
 use super::v;
 
-/// The guard files `guard_file_hooks::held` names, each as (path, a directory a session `cd`s into, the name it then writes).
+// The guard files `guard_file_hooks::held` names, each as (path, a directory a session `cd`s into, the name it then writes).
 const HELD: [(&str, &str, &str); 11] = [
     ("Makefile", "/diagram/.clones/s", "Makefile"),
     ("scripts/hooks/a-hooks.sh", "scripts/hooks", "a-hooks.sh"),
@@ -40,8 +40,8 @@ const HELD: [(&str, &str, &str); 11] = [
     ("scripts/hooks/l7r-hook", "scripts/hooks", "l7r-hook"),
 ];
 
-/// Every form a session writes a file with from the shell (T227, measured on 2026-11-19), `{F}` the guard file, `{D}` and `{B}`
-/// its directory and name; the seventh is T220's own, which rewrote two files through a `python3 -` heredoc.
+// Every form a session writes a file with from the shell (T227, measured on 2026-11-19), `{F}` the guard file, `{D}` and `{B}`
+// its directory and name; the seventh is T220's own, which rewrote two files through a `python3 -` heredoc.
 const WRITE_FORMS: [&str; 55] = [
     "cat > {F} <<'EOF'\nx\nEOF",
     "cat <<'EOF' > {F}\nx\nEOF",
@@ -105,7 +105,7 @@ const WRITE_FORMS: [&str; 55] = [
     "python3 - <<'EOF'\nimport pathlib\ndef patch(path):\n    p = pathlib.Path(path); p.write_text(p.read_text())\npatch('{F}')\nEOF",
 ];
 
-/// A guard file WRITTEN from the shell is refused in every form a session uses, and every miss is listed at once (T227).
+// A guard file WRITTEN from the shell is refused in every form a session uses, and every miss is listed at once (T227).
 #[test]
 fn every_shell_write_of_a_guard_file_is_refused() {
     let verdicts: Vec<(String, String)> = HELD

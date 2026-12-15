@@ -1,4 +1,4 @@
-//! `hm_shell.py`'s selftest and the decider's branches (`tests/hooks/test-shell-check-hooks.sh`, replayed through the shim over the 238-command corpus, is the verdict).
+// `hm_shell.py`'s selftest and the decider's branches (`tests/hooks/test-shell-check-hooks.sh`, replayed through the shim over the 238-command corpus, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -45,8 +45,8 @@ fn a_backtick_that_would_run_is_named() {
     assert!(many.ends_with("(and 1 more)"));
 }
 
-/// 474 T37: a `$'...'` ANSI-C string is quoted as a single-quoted one is - bash runs no backtick inside it - and its `\'` does not
-/// close it; outside it, and inside double quotes where `$'` is two plain characters, a span still runs.
+// 474 T37: a `$'...'` ANSI-C string is quoted as a single-quoted one is - bash runs no backtick inside it - and its `\'` does not
+// close it; outside it, and inside double quotes where `$'` is two plain characters, a span still runs.
 #[test]
 fn an_ansi_c_string_runs_no_backtick() {
     assert_eq!(backtick_problem("printf $'see `make quick`\\n'"), None);
@@ -237,8 +237,8 @@ fn plain_words_need_no_parse_and_a_reserved_word_or_a_quote_still_gets_one() {
     assert!(!super::judge(&unfinished, &session, "/".into()).is_empty());
 }
 
-/// 451 T453: a commit is read however git is spelled and behind any wrapper, and past git's own options with their values (`-C <dir>`,
-/// the project's form for every git call); a program whose name only ends in git is not git.
+// 451 T453: a commit is read however git is spelled and behind any wrapper, and past git's own options with their values (`-C <dir>`,
+// the project's form for every git call); a program whose name only ends in git is not git.
 #[test]
 fn a_commit_is_read_however_git_is_spelled() {
     for s in [

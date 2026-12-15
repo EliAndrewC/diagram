@@ -1,5 +1,5 @@
-//! `l7r-gate task-start` (feature 449 T131, from `task_start.py`): the mark, the feature named, the start logged, a held feature
-//! refused, a phase task's old code held and any other task's hold cleared.
+// `l7r-gate task-start` (feature 449 T131, from `task_start.py`): the mark, the feature named, the start logged, a held feature
+// refused, a phase task's old code held and any other task's hold cleared.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -156,7 +156,7 @@ fn a_task_s_block_runs_to_the_next_box() {
     assert_eq!(task_block(tasks, "T03"), "");
 }
 
-/// The census entries holding `needle`, the guard log these tests write to (`crate::tests::quiet_census`).
+// The census entries holding `needle`, the guard log these tests write to (`crate::tests::quiet_census`).
 fn census_with(needle: &str) -> usize {
     std::fs::read_dir(crate::tests::quiet_census())
         .map(|d| {
@@ -384,9 +384,9 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     assert!(err.contains("parked-resumed.jsonl"), "{err}");
 }
 
-/// 461 T104 (US6, FR-011): `make task-start` asks the scheduling policy's one reader (`l7r_shared::builder_queue::policy::ranked`):
-/// a start whose work ranks below the policy's CLASS pick is refused naming it - a process bugfix (`[bugfix]`) as much as performance
-/// work - and `SCHED_OK="<ground>"` passes it, recorded.
+// 461 T104 (US6, FR-011): `make task-start` asks the scheduling policy's one reader (`l7r_shared::builder_queue::policy::ranked`):
+// a start whose work ranks below the policy's CLASS pick is refused naming it - a process bugfix (`[bugfix]`) as much as performance
+// work - and `SCHED_OK="<ground>"` passes it, recorded.
 #[test]
 fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let dir = repo("start-sched");
@@ -419,8 +419,8 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     assert_eq!(census_with(&why), 1);
 }
 
-/// A tree whose git fails (lane-74's fix-up r118, as 463 T96's test breaks one): where the gate's tree is not given, the start is
-/// raised naming git's words.
+// A tree whose git fails (lane-74's fix-up r118, as 463 T96's test breaks one): where the gate's tree is not given, the start is
+// raised naming git's words.
 #[test]
 fn a_start_where_git_fails_is_raised_naming_it() {
     let dir = repo("start-git-fails");

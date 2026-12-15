@@ -1,9 +1,9 @@
-//! The open ground, per court (derivation T208, "The algorithm"): one sweep over the buildings' x-edges, each slab's free y-intervals,
-//! neighboring slabs' intervals joined - so every large free region can be asked whether it lies on a named ground (no unnamed void,
-//! 0116) and a walk over the free ground can reach the granary's and the stables' doors from a gate (the cart route). A failure refuses
-//! the program; nothing is moved.
-//!
-//! Research: the open ground - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: every rule claimed where it is asked
+// The open ground, per court (derivation T208, "The algorithm"): one sweep over the buildings' x-edges, each slab's free y-intervals,
+// neighboring slabs' intervals joined - so every large free region can be asked whether it lies on a named ground (no unnamed void,
+// 0116) and a walk over the free ground can reach the granary's and the stables' doors from a gate (the cart route). A failure refuses
+// the program; nothing is moved.
+//
+// Research: the open ground - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: every rule claimed where it is asked
 
 use std::collections::VecDeque;
 
@@ -14,41 +14,41 @@ use super::grid::overlaps;
 use super::layout::{Layout, CLEAR, DIVIDER_HALF, WALL_HALF};
 use super::spec::{Bx, Court, Face, Program};
 
-/// The least free region that must lie on a named ground (sq ft).
-///
-/// Research: no unnamed void - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: court centers held open and named; a free region of 1,600 sq ft (a 40 ft court) on no named ground and touching no wall is the unnamed void, the size a GUESS
+// The least free region that must lie on a named ground (sq ft).
+//
+// Research: no unnamed void - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: court centers held open and named; a free region of 1,600 sq ft (a 40 ft court) on no named ground and touching no wall is the unnamed void, the size a GUESS
 pub const VOID_SQFT: f64 = 1600.0;
-/// The least depth of open ground that counts toward a void (feet): a narrower band is an alley or the clear ground along a wall, the
-/// perimeter's slack, never the central void.
-///
-/// Research: no unnamed void - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 20 ft, twice the 6-10 ft service alley the rear strip may narrow to (docs/guidance/maps/buildings.md); a knob
+// The least depth of open ground that counts toward a void (feet): a narrower band is an alley or the clear ground along a wall, the
+// perimeter's slack, never the central void.
+//
+// Research: no unnamed void - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 20 ft, twice the 6-10 ft service alley the rear strip may narrow to (docs/guidance/maps/buildings.md); a knob
 pub const LARGE_FT: f64 = 20.0;
-/// The band along each wall and the divider whose open ground is the perimeter, not the center (feet): the audit's own band for a
-/// building ringing the courts (`perimeter_hugging`, within 25 ft of a wall or the divider).
-///
-/// Research: perimeter gap against the central void - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: central open ground is a named court; a gap against a wall, between edge buildings, is the perimeter's slack to tighten (docs/guidance/maps/buildings.md, Composition) - the band 25 ft, the audit's perimeter (a GUESS there)
+// The band along each wall and the divider whose open ground is the perimeter, not the center (feet): the audit's own band for a
+// building ringing the courts (`perimeter_hugging`, within 25 ft of a wall or the divider).
+//
+// Research: perimeter gap against the central void - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: central open ground is a named court; a gap against a wall, between edge buildings, is the perimeter's slack to tighten (docs/guidance/maps/buildings.md, Composition) - the band 25 ft, the audit's perimeter (a GUESS there)
 pub const PERIMETER_FT: f64 = 25.0;
-/// The width a cart passes (feet).
-///
-/// Research: cart lane - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html#wide-cart-lane: about 6 ft where carts use it
+// The width a cart passes (feet).
+//
+// Research: cart lane - GUESS research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html#wide-cart-lane: about 6 ft where carts use it
 pub const CART_FT: f64 = 6.0;
-/// The buildings whose doors a cart reaches, the granary and the stables (`cart_route`), and whose door on an end along its row opens on
-/// a cart's lane (`layout::CART_LANE`).
-///
-/// Research:
-///     the granary among the cart's kinds - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: a compound that ships or receives bulk goods keeps a cart lane, so the granary's doors get a cart route and a held lane
-///     the stables among the cart's kinds - GUESS: the stables get a cart route and a held lane too (feature 417 T36 pass P4: no source could speak to it)
+// The buildings whose doors a cart reaches, the granary and the stables (`cart_route`), and whose door on an end along its row opens on
+// a cart's lane (`layout::CART_LANE`).
+//
+// Research:
+//     the granary among the cart's kinds - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: a compound that ships or receives bulk goods keeps a cart lane, so the granary's doors get a cart route and a held lane
+//     the stables among the cart's kinds - GUESS: the stables get a cart route and a held lane too (feature 417 T36 pass P4: no source could speak to it)
 pub const CART_KINDS: [&str; 2] = ["granary", "stables"];
 
-/// The free rectangles of one court and their adjacency.
+// The free rectangles of one court and their adjacency.
 pub struct Ground {
-    /// The free rectangles.
+    // The free rectangles.
     pub rects: Vec<Bx>,
-    /// Each rectangle's neighbors.
+    // Each rectangle's neighbors.
     pub next: Vec<Vec<usize>>,
 }
 
-/// The court's open ground: the slabs between the obstacles' x-edges, each slab's free y-intervals, neighbors joined where a cart passes.
+// The court's open ground: the slabs between the obstacles' x-edges, each slab's free y-intervals, neighbors joined where a cart passes.
 #[must_use]
 pub fn sweep(obstacles: &[Bx], court: Bx) -> Ground {
     let mut xs: Vec<f64> = vec![court.0, court.2];
@@ -130,8 +130,8 @@ fn holds(r: Bx, pt: (f64, f64)) -> bool {
     r.0 - 1e-6 <= pt.0 && pt.0 <= r.2 + 1e-6 && r.1 - 1e-6 <= pt.1 && pt.1 <= r.3 + 1e-6
 }
 
-/// The components of the deep free ground (each rectangle at least [`LARGE_FT`] deep, joined where they share that much), as lists of
-/// rectangles.
+// The components of the deep free ground (each rectangle at least [`LARGE_FT`] deep, joined where they share that much), as lists of
+// rectangles.
 fn components(g: &Ground) -> Vec<Vec<usize>> {
     let deep = |i: usize| g.rects[i].3 - g.rects[i].1 >= LARGE_FT;
     let mut seen = vec![false; g.rects.len()];
@@ -159,7 +159,7 @@ fn components(g: &Ground) -> Vec<Vec<usize>> {
     out
 }
 
-/// Whether a walk over the free ground reaches `to` from any of `from`.
+// Whether a walk over the free ground reaches `to` from any of `from`.
 #[must_use]
 pub fn reaches(g: &Ground, from: &[(f64, f64)], to: (f64, f64)) -> bool {
     let mut seen = vec![false; g.rects.len()];
@@ -185,7 +185,7 @@ pub fn reaches(g: &Ground, from: &[(f64, f64)], to: (f64, f64)) -> bool {
     false
 }
 
-/// The court's box inside its walls.
+// The court's box inside its walls.
 #[must_use]
 pub fn court_box(p: &Program, c: Court) -> Bx {
     let (x0, x1) = (WALL_HALF, p.w - WALL_HALF);
@@ -195,17 +195,17 @@ pub fn court_box(p: &Program, c: Court) -> Bx {
     }
 }
 
-/// Every large free region of each court away from its walls lies on a named ground, and the cart route runs from the gates to the granary's and the stables'
-/// doors.
-///
-///
-/// # Errors
-/// An unnamed void, or a granary or stables no cart reaches.
-///
-/// Research:
-///     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open and named
-///     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html, research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.html: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/guidance/maps/building-programs.md, the granary's cart gate)
-///     carts over the open grounds - GUESS: only the buildings and the roofed hearing court block a cart; every other named ground (forecourt, yard, garden) can be driven over
+// Every large free region of each court away from its walls lies on a named ground, and the cart route runs from the gates to the granary's and the stables'
+// doors.
+//
+//
+// # Errors
+// An unnamed void, or a granary or stables no cart reaches.
+//
+// Research:
+//     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open and named
+//     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html, research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.html: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/guidance/maps/building-programs.md, the granary's cart gate)
+//     carts over the open grounds - GUESS: only the buildings and the roofed hearing court block a cart; every other named ground (forecourt, yard, garden) can be driven over
 pub fn open_ground(p: &Program, l: &Layout) -> Result<(), Error> {
     for court in [Court::Inner, Court::Outer] {
         let cb = court_box(p, court);
@@ -262,11 +262,11 @@ pub fn open_ground(p: &Program, l: &Layout) -> Result<(), Error> {
     Ok(())
 }
 
-/// Research:
-///     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: the granary's door reached by cart from a gate
-///     the granary on the offices' side - research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html: Pingyao built its granary north of the official quarters behind the war, justice and works offices, on the office side and not in the residence's court, so a granary seated in the household's court is refused; each building's cart route is walked in its own court, from the gates on that court's side of the divider, never through the middle gate
-///     the seat the refusal names - GUESS research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing.html: on the manor's own map the granary takes one of the office court's flanking columns beside the office hall, at the column's head against the wall between the two courts or just below a building that heads it, never the household's inner court; behind the office hall lies the household's court, so the refusal sends the author to the flanking column (449 T366)
-///     the stables' cart route - GUESS: the stables' door reached by cart too (feature 417 T36 pass P4: no source could speak to it)
+// Research:
+//     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: the granary's door reached by cart from a gate
+//     the granary on the offices' side - research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html: Pingyao built its granary north of the official quarters behind the war, justice and works offices, on the office side and not in the residence's court, so a granary seated in the household's court is refused; each building's cart route is walked in its own court, from the gates on that court's side of the divider, never through the middle gate
+//     the seat the refusal names - GUESS research/questions/0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing.html: on the manor's own map the granary takes one of the office court's flanking columns beside the office hall, at the column's head against the wall between the two courts or just below a building that heads it, never the household's inner court; behind the office hall lies the household's court, so the refusal sends the author to the flanking column (449 T366)
+//     the stables' cart route - GUESS: the stables' door reached by cart too (feature 417 T36 pass P4: no source could speak to it)
 fn cart_route(p: &Program, l: &Layout, court: Court, g: &Ground) -> Result<(), Error> {
     let inset = WALL_HALF + CLEAR;
     let gates: Vec<(f64, f64)> = p

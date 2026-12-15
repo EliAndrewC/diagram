@@ -1,6 +1,6 @@
-//! A reset world is a fresh one (feature 449 T179): after a case that writes, deletes, adds untracked and ignored files, changes modes,
-//! the index and `.git`, commits and stashes, the reset world holds every path a fresh world holds, each with its bytes and mode, the
-//! same index, HEAD, refs, stash and `git status`; and a world is made anew when the repository moved or a reset step fails.
+// A reset world is a fresh one (feature 449 T179): after a case that writes, deletes, adds untracked and ignored files, changes modes,
+// the index and `.git`, commits and stashes, the reset world holds every path a fresh world holds, each with its bytes and mode, the
+// same index, HEAD, refs, stash and `git status`; and a world is made anew when the repository moved or a reset step fails.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt as _;
@@ -32,8 +32,8 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// The empty template directory every git of these tests starts its repositories from: a clone or `init` without git's sample hooks
-/// writes, and the world copies, a dozen files fewer (FR-008's tenth of a second).
+// The empty template directory every git of these tests starts its repositories from: a clone or `init` without git's sample hooks
+// writes, and the world copies, a dozen files fewer (FR-008's tenth of a second).
 fn templates(root: &Path) -> PathBuf {
     let t = root.join("templates");
     std::fs::create_dir_all(&t).unwrap();
@@ -55,8 +55,8 @@ fn sh(dir: &Path, script: &str, templates: &Path) {
     assert!(out.status.success(), "{err}");
 }
 
-/// A repository of each kind of entry - files, an executable, a link, nested directories, an ignore list - committed, its working tree
-/// changed and added to.
+// A repository of each kind of entry - files, an executable, a link, nested directories, an ignore list - committed, its working tree
+// changed and added to.
 fn repo(root: &Path) -> String {
     let repo = root.join("repo");
     std::fs::create_dir_all(&repo).unwrap();
@@ -71,8 +71,8 @@ fn repo(root: &Path) -> String {
     git(&repo, &["rev-parse", "HEAD"]).trim().to_owned()
 }
 
-/// Every path under `world`, its mode and its bytes (a link its target; an index and a reflog by name alone, their bytes holding the
-/// times a world was made); and the checkout's index, HEAD, refs, stash and status as git reads them.
+// Every path under `world`, its mode and its bytes (a link its target; an index and a reflog by name alone, their bytes holding the
+// times a world was made); and the checkout's index, HEAD, refs, stash and status as git reads them.
 fn snapshot(world: &Path) -> Vec<String> {
     let mut out = Vec::new();
     let mut stack = vec![world.to_path_buf()];
@@ -158,7 +158,7 @@ impl World {
         .unwrap();
     }
 
-    /// `name` reset after `case` ran in it, and a fresh world beside it: the two snapshots.
+    // `name` reset after `case` ran in it, and a fresh world beside it: the two snapshots.
     fn reset_and_fresh(&self, case: &str) -> (Vec<String>, Vec<String>) {
         let mut held = None;
         self.ready("reused", &mut held);

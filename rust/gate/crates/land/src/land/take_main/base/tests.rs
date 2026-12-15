@@ -1,5 +1,5 @@
-//! A builder's own base (feature 461 T134, plan D18) on a scratch repository: held where `develop` holds main, merged by the taking's
-//! rules where it does not - no branch moved - and a conflict aborted with nothing filed.
+// A builder's own base (feature 461 T134, plan D18) on a scratch repository: held where `develop` holds main, merged by the taking's
+// rules where it does not - no branch moved - and a conflict aborted with nothing filed.
 
 use std::path::{Path, PathBuf};
 
@@ -14,7 +14,7 @@ use super::{cli, merge_main, Based};
 const MAIN_REF: &str = "refs/remotes/origin/main";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
-/// The clone (`origin/main` and `develop` at its HEAD) and a tool-owned tree detached beside it.
+// The clone (`origin/main` and `develop` at its HEAD) and a tool-owned tree detached beside it.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     git(&root, &["commit", "-q", "--allow-empty", "-m", "the world"]);
@@ -28,7 +28,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
-/// A commit of `files` in `tree` on what it stands at, `to` moved to it: its sha.
+// A commit of `files` in `tree` on what it stands at, `to` moved to it: its sha.
 fn commit_to(tree: &Path, at: &str, files: &[(&str, &str)], to: &str) -> String {
     git(tree, &["checkout", "-q", "--detach", at]);
     for (rel, text) in files {
@@ -185,8 +185,8 @@ fn a_clean_merge_through_the_gate_names_nothing_resolved_and_a_missing_main_or_a
 
 const FEATURE: &str = "specs/461-x";
 
-/// Each task in `ticks` archived by its own tick on the commit `at` names - its tasks-done.md tail folded into a part, as the tick's
-/// archive step folds it ([`l7r_shared::speckit::archive::fold`]) - committed and `to` moved there: its sha.
+// Each task in `ticks` archived by its own tick on the commit `at` names - its tasks-done.md tail folded into a part, as the tick's
+// archive step folds it ([`l7r_shared::speckit::archive::fold`]) - committed and `to` moved there: its sha.
 fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
     git(tree, &["checkout", "-q", "--detach", at]);
     let d = tree.join(FEATURE);
@@ -204,10 +204,10 @@ fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
     git(tree, &["rev-parse", "HEAD"])
 }
 
-/// 464 T133's case: the lane's tick on main archived 461 T240 and T193 as tasks-done parts 093 and 094 while the coordinator's tick of
-/// T92 on staging made its own 093 - the parts' files apart, the index and the note both conflicting - so origin/main would not
-/// merge onto develop and no tree was handed out (2026-11-30; the session's hand resolution 2901fef6cb renumbered T92's part 095).
-/// Here at parts 003 and 004 against 003: main's numbers kept, develop's part renumbered after them, both indexes in one.
+// 464 T133's case: the lane's tick on main archived 461 T240 and T193 as tasks-done parts 093 and 094 while the coordinator's tick of
+// T92 on staging made its own 093 - the parts' files apart, the index and the note both conflicting - so origin/main would not
+// merge onto develop and no tree was handed out (2026-11-30; the session's hand resolution 2901fef6cb renumbered T92's part 095).
+// Here at parts 003 and 004 against 003: main's numbers kept, develop's part renumbered after them, both indexes in one.
 #[test]
 fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered() {
     let (_dir, root, tree) = world("base-archive");

@@ -1,5 +1,5 @@
-//! `make repair-moot` (464 T97) on lane-25's shape: a change handed in, carried onto main, ejected by a revert that main also holds,
-//! then restored by hand with later work over it. Moot once restored, refused while only reverted; every refusal writes nothing.
+// `make repair-moot` (464 T97) on lane-25's shape: a change handed in, carried onto main, ejected by a revert that main also holds,
+// then restored by hand with later work over it. Moot once restored, refused while only reverted; every refusal writes nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -37,7 +37,7 @@ fn lines(entries: &[Value]) -> String {
         .fold(String::new(), |t, l| t + &l.to_string() + "\n")
 }
 
-/// The change handed in as 464 T01 and ejected by a revert, both on main; `restored`: then put back, with a later edit over it.
+// The change handed in as 464 T01 and ejected by a revert, both on main; `restored`: then put back, with a later edit over it.
 fn world(tag: &str, restored: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -84,7 +84,7 @@ impl World {
         std::fs::write(file, text).unwrap();
     }
 
-    /// Refused with `code`, its words holding `says`, nothing written.
+    // Refused with `code`, its words holding `says`, nothing written.
     fn refused(&self, id: &str, reason: &str, code: i32, says: &str) {
         let before = self.pool();
         let r = moot(&self.common, Some(id), Some(reason), NOW);
@@ -230,7 +230,7 @@ fn a_change_of_the_record_alone_needs_its_patch_only() {
     assert_eq!(w.pool().last().unwrap()["on_main"][0]["lines"], "0/0");
 }
 
-/// A held change's entry filed with no change (a `why` `hold` entry is open with an empty `ejected`): refused, nothing to find.
+// A held change's entry filed with no change (a `why` `hold` entry is open with an empty `ejected`): refused, nothing to find.
 #[test]
 fn an_entry_naming_no_change_is_refused() {
     let w = world("moot-none", true);
@@ -244,7 +244,7 @@ fn an_entry_naming_no_change_is_refused() {
     );
 }
 
-/// Two ejected changes of one task: both found, the task said once.
+// Two ejected changes of one task: both found, the task said once.
 #[test]
 fn two_changes_of_one_task_name_it_once() {
     let w = world("moot-two", true);
@@ -287,7 +287,7 @@ fn a_change_this_repository_does_not_hold_is_refused() {
     );
 }
 
-/// A `why` `main` entry's line, filed at `utc`, its batch `batch` and `extra` keys over it.
+// A `why` `main` entry's line, filed at `utc`, its batch `batch` and `extra` keys over it.
 fn main_entry(id: &str, utc: &str, batch: &str, extra: &Value) -> Value {
     let mut e = json!({"utc": utc, "repair": id, "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": batch, "why": "main", "units": [], "attempt": "/m.log"});
     for (k, v) in extra.as_object().unwrap() {
@@ -296,7 +296,7 @@ fn main_entry(id: &str, utc: &str, batch: &str, extra: &Value) -> Value {
     e
 }
 
-/// The correctness tier's full run of `snapshot` at `utc`, green or not.
+// The correctness tier's full run of `snapshot` at `utc`, green or not.
 fn check_run(utc: &str, snapshot: &str, green: bool) -> Value {
     let (code, red) = if green {
         (0, json!([]))
@@ -306,8 +306,8 @@ fn check_run(utc: &str, snapshot: &str, green: bool) -> Value {
     json!({"utc": utc, "event": "run", "tier": "check", "id": "check-9", "snapshot": snapshot, "code": code, "red": red, "minutes": 1.0, "attempt": "/c.log"})
 }
 
-/// 464 T114 (lane-32's f53): the bisection's red merge is on main the moment it is filed (it took main), so main holding it is no
-/// evidence - a green correctness run of a snapshot holding it, after the filing, is; here the merge is main's very tip at filing.
+// 464 T114 (lane-32's f53): the bisection's red merge is on main the moment it is filed (it took main), so main holding it is no
+// evidence - a green correctness run of a snapshot holding it, after the filing, is; here the merge is main's very tip at filing.
 #[test]
 fn a_red_merge_s_entry_is_moot_only_on_a_later_green_run_holding_it() {
     let w = world("moot-main-red", true);
@@ -342,8 +342,8 @@ fn a_red_merge_s_entry_is_moot_only_on_a_later_green_run_holding_it() {
     assert!(!open(&w.common).iter().any(|r| r.id == "r60"));
 }
 
-/// 470 T71 (r152, 2026-12-02): a red merge that has not reached origin/main - develop short of main, the merge on staging alone - is
-/// moot on a later green run of a snapshot holding it, without waiting on main; before that run it is refused naming the run.
+// 470 T71 (r152, 2026-12-02): a red merge that has not reached origin/main - develop short of main, the merge on staging alone - is
+// moot on a later green run of a snapshot holding it, without waiting on main; before that run it is refused naming the run.
 #[test]
 fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
     let w = world("moot-main-red-staging", true);
@@ -372,14 +372,14 @@ fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
     assert!(!open(&w.common).iter().any(|r| r.id == "r152"));
 }
 
-/// A `why` `develop` entry's line (develop's own red, `crate::snapshot::red`'s step 4), filed at `utc` for snapshot run `batch`.
+// A `why` `develop` entry's line (develop's own red, `crate::snapshot::red`'s step 4), filed at `utc` for snapshot run `batch`.
 fn develop_entry(id: &str, utc: &str, batch: &str) -> Value {
     json!({"utc": utc, "repair": id, "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": batch, "why": "develop", "units": ["rust/gate/crates/checks test"], "attempt": "/d.log"})
 }
 
-/// 477 T135 (r335, 2026-12-07): develop's own red, filed for snapshot check-1670 and cured by another task's hand-in (477 T126),
-/// names no change, so every moot was refused "it names no change"; it is moot on a later green correctness run of a snapshot
-/// holding the red one - never on one from before the filing, a red one, or one of a snapshot without the red one.
+// 477 T135 (r335, 2026-12-07): develop's own red, filed for snapshot check-1670 and cured by another task's hand-in (477 T126),
+// names no change, so every moot was refused "it names no change"; it is moot on a later green correctness run of a snapshot
+// holding the red one - never on one from before the filing, a red one, or one of a snapshot without the red one.
 #[test]
 fn a_develop_red_is_moot_on_a_later_green_run_holding_its_snapshot() {
     let w = world("moot-develop-red", true);
@@ -417,7 +417,7 @@ fn a_develop_red_is_moot_on_a_later_green_run_holding_its_snapshot() {
     assert!(!open(&w.common).iter().any(|r| r.id == "r335"));
 }
 
-/// 477 T135: a `develop` entry whose snapshot run the lane's log does not hold has no red snapshot to find a later green run over.
+// 477 T135: a `develop` entry whose snapshot run the lane's log does not hold has no red snapshot to find a later green run over.
 #[test]
 fn a_develop_red_with_no_snapshot_run_is_refused() {
     let w = world("moot-develop-none", true);
@@ -435,7 +435,7 @@ fn a_develop_red_with_no_snapshot_run_is_refused() {
     );
 }
 
-/// 464 T114 (f53): the taking of main names main's own tip, an ancestor of every later main - refused whatever runs say.
+// 464 T114 (f53): the taking of main names main's own tip, an ancestor of every later main - refused whatever runs say.
 #[test]
 fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
     let w = world("moot-main-take", true);
@@ -458,8 +458,8 @@ fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
     );
 }
 
-/// 464 T114 (f53): develop's snapshot that did not merge clean with main is moot once main holds the snapshot - never where the
-/// snapshot end is main's own (or under it), which main held from the filing.
+// 464 T114 (f53): develop's snapshot that did not merge clean with main is moot once main holds the snapshot - never where the
+// snapshot end is main's own (or under it), which main held from the filing.
 #[test]
 fn an_unmerged_entry_is_moot_once_main_holds_a_snapshot_it_lacked() {
     let w = world("moot-main-unmerged", true);
@@ -526,8 +526,8 @@ fn an_unmerged_entry_is_moot_once_main_holds_a_snapshot_it_lacked() {
     w.refused("r62", REASON, 1, "it names no commit");
 }
 
-/// 464 T114 (lane-32's f54): a code change that only deletes adds no line to measure - its patch on main passes every ejected
-/// change, so it is refused naming its files, not passed on its patch.
+// 464 T114 (lane-32's f54): a code change that only deletes adds no line to measure - its patch on main passes every ejected
+// change, so it is refused naming its files, not passed on its patch.
 #[test]
 fn a_deleting_change_reverted_is_refused_naming_its_files() {
     let w = world("moot-delete", true);
@@ -543,7 +543,7 @@ fn a_deleting_change_reverted_is_refused_naming_its_files() {
     w.refused("r68", REASON, 1, "rust/e.rs");
 }
 
-/// 464 T114 (f54): a rename with an edit, reverted: its new file's lines are counted (no rename detection), and are not on main.
+// 464 T114 (f54): a rename with an edit, reverted: its new file's lines are counted (no rename detection), and are not on main.
 #[test]
 fn a_renaming_change_reverted_is_refused_on_its_lines() {
     let w = world("moot-rename", true);
@@ -568,8 +568,8 @@ fn a_renaming_change_reverted_is_refused_on_its_lines() {
     w.refused("r69", REASON, 1, "rust/g.rs (0/6)");
 }
 
-/// 462 T624 (r29, 571f09a451): a change on main that no revert names, three of its five lines reworded by a later landed task - the
-/// reworded lines stand, so it is moot (the old count read 2 of 5 and refused it).
+// 462 T624 (r29, 571f09a451): a change on main that no revert names, three of its five lines reworded by a later landed task - the
+// reworded lines stand, so it is moot (the old count read 2 of 5 and refused it).
 #[test]
 fn a_change_reworded_by_later_work_stands_and_is_moot() {
     let w = world("moot-reworded", true);
@@ -594,7 +594,7 @@ fn a_change_reworded_by_later_work_stands_and_is_moot() {
     assert_eq!(line["on_main"][0]["reworded"], 3);
 }
 
-/// 462 T624: a line its revert took out is not credited, though a later commit put back a reworded line in its place.
+// 462 T624: a line its revert took out is not credited, though a later commit put back a reworded line in its place.
 #[test]
 fn a_reverted_change_put_back_reworded_is_still_refused() {
     let w = world("moot-revert-reworded", false);
@@ -645,8 +645,8 @@ fn the_verb_reads_r_and_reason_from_the_environment() {
     assert_eq!(w.pool().last().unwrap()["event"], "moot");
 }
 
-/// r117's shape (468 T52): an arbiter's repair ruled `continue` - resubmit the change as it stands - whose change a later task put
-/// back on main. Its ruling asks nothing of the process, so it closes moot like any other; a ruling naming a process fault does not.
+// r117's shape (468 T52): an arbiter's repair ruled `continue` - resubmit the change as it stands - whose change a later task put
+// back on main. Its ruling asks nothing of the process, so it closes moot like any other; a ruling naming a process fault does not.
 #[test]
 fn an_arbiter_s_continue_repair_whose_change_stands_on_main_is_moot() {
     let w = world("moot-arbiter-continue", true);
@@ -667,7 +667,7 @@ fn an_arbiter_s_continue_repair_whose_change_stands_on_main_is_moot() {
     assert!(!open(&w.common).iter().any(|r| r.id == "r117"));
 }
 
-/// An arbiter's repair ruled `accept:` asks nothing of the change or the process: it closes moot once its change stands on main.
+// An arbiter's repair ruled `accept:` asks nothing of the change or the process: it closes moot once its change stands on main.
 #[test]
 fn an_arbiter_s_accept_repair_whose_change_stands_on_main_is_moot() {
     let w = world("moot-arbiter-accept", true);
@@ -680,8 +680,8 @@ fn an_arbiter_s_accept_repair_whose_change_stands_on_main_is_moot() {
     assert_eq!(mooted(&w.pool(), "r118"), Some(REASON));
 }
 
-/// 468 T53: a change reverted on main but put back on `staging` alone (re-applied there, develop not yet on main) - moot on
-/// staging's evidence, its line saying where; refused while staging too holds it only reverted.
+// 468 T53: a change reverted on main but put back on `staging` alone (re-applied there, develop not yet on main) - moot on
+// staging's evidence, its line saying where; refused while staging too holds it only reverted.
 #[test]
 fn a_change_restored_on_staging_alone_is_moot_there() {
     let w = world("moot-staging", false);
@@ -713,9 +713,9 @@ fn a_change_restored_on_staging_alone_is_moot_there() {
     assert!(open(&w.common).is_empty());
 }
 
-/// RED FIRST (468 T62, lane-78's r124): a fix-up handed in after the lane ended its batch as superseded kept its done refs, and
-/// `make repair-moot` refused it as "a batch's fix-up" though its batch had ended. Closed now: a moot line, its done refs parked at
-/// `refs/l7r/fixup-ended/<batch>`; a fix-up whose batch still runs is refused as before.
+// RED FIRST (468 T62, lane-78's r124): a fix-up handed in after the lane ended its batch as superseded kept its done refs, and
+// `make repair-moot` refused it as "a batch's fix-up" though its batch had ended. Closed now: a moot line, its done refs parked at
+// `refs/l7r/fixup-ended/<batch>`; a fix-up whose batch still runs is refused as before.
 #[test]
 fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
     let w = world("moot-ended-fixup", true);
@@ -759,7 +759,7 @@ fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
     w.refused("r124", REASON, 1, "r124 is not open");
 }
 
-/// 468 T62: an ended batch's fix-up never handed in parks nothing and says so; an unwritable log writes nothing.
+// 468 T62: an ended batch's fix-up never handed in parks nothing and says so; an unwritable log writes nothing.
 #[test]
 fn an_ended_fix_up_never_handed_in_parks_nothing_and_an_unwritable_log_refuses() {
     use std::os::unix::fs::PermissionsExt;
@@ -785,7 +785,7 @@ fn an_ended_fix_up_never_handed_in_parks_nothing_and_an_unwritable_log_refuses()
     assert_eq!(w.pool().last().unwrap()["parked"], json!([]));
 }
 
-/// The reply's count of where each change was found: main alone, staging alone, or both counted.
+// The reply's count of where each change was found: main alone, staging alone, or both counted.
 #[test]
 fn where_found_counts_each_base() {
     let at = |on: &str| json!({"on": on});
@@ -797,8 +797,8 @@ fn where_found_counts_each_base() {
     );
 }
 
-/// 470 T64: a moot BY CHANGE - refused without a change or a reason, for a sha the repository lacks, a change never ejected
-/// and one already mooted so, nothing written; written once for an ejected change, naming its repair, and read by `change_mooted`.
+// 470 T64: a moot BY CHANGE - refused without a change or a reason, for a sha the repository lacks, a change never ejected
+// and one already mooted so, nothing written; written once for an ejected change, naming its repair, and read by `change_mooted`.
 #[test]
 fn a_moot_by_change_answers_an_ejected_change_once() {
     let w = world("moot-change", false);
@@ -840,7 +840,7 @@ fn a_moot_by_change_answers_an_ejected_change_once() {
     assert_eq!(w.pool(), after);
 }
 
-/// 470 T64: a held change names no repair, and the verb routes `C=` with no `R=` to the moot by change.
+// 470 T64: a held change names no repair, and the verb routes `C=` with no `R=` to the moot by change.
 #[test]
 fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
     let w = world("moot-cli-change", false);
@@ -867,7 +867,7 @@ fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
     assert_eq!(w.pool().last().unwrap()["repair"], "");
 }
 
-/// 470 T64: a moot by change whose pool log cannot be written refuses, naming the log, and writes nothing.
+// 470 T64: a moot by change whose pool log cannot be written refuses, naming the log, and writes nothing.
 #[test]
 fn a_moot_by_change_with_an_unwritable_log_refuses() {
     use std::os::unix::fs::PermissionsExt;
@@ -879,9 +879,9 @@ fn a_moot_by_change_with_an_unwritable_log_refuses() {
     assert!(r.stderr.contains("builder-pool.log"), "{}", r.stderr);
 }
 
-/// RED FIRST (477 T166, r359): the round arbiter's continue on ask:lane-484-T09 asked its route of the change (re-apply it under
-/// 477), 477 T165 carried that out and was handed in, and the lane filed the repair after; `make repair-moot` refused it as a ruling
-/// asking work of the change, with no way to name the hand-in. `BY=<the hand-in's commit>` now closes it on that hand-in.
+// RED FIRST (477 T166, r359): the round arbiter's continue on ask:lane-484-T09 asked its route of the change (re-apply it under
+// 477), 477 T165 carried that out and was handed in, and the lane filed the repair after; `make repair-moot` refused it as a ruling
+// asking work of the change, with no way to name the hand-in. `BY=<the hand-in's commit>` now closes it on that hand-in.
 #[test]
 fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
     let w = world("moot-cli-by", false);

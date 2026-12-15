@@ -1,14 +1,14 @@
-//! THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended): at `start-base` = `develop` (`l7r_shared::tiers`), a
-//! handout's tree, held and out of the registry's turn, first takes main into `staging` (`land --take-main`: the coordinator's
-//! pushed filings and the landing's own commits under `staging` before any hand-in onto it), then stands at `develop`'s tip and,
-//! where `origin/main` holds commits `develop` lacks, merges `origin/main` there as the TREE'S OWN base (`land --merge-main`, the
-//! taking's rules, no branch moved) - kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never
-//! moves here: only the correctness tier moves it (D16). The registry's entry records the start and the base's sha at every
-//! handout (`l7r_shared::builder_pool::Started`), `origin` too, so a hand-in follows its tree's start whatever the knob says later.
-//!
-//! The land crate builds on this one, so its two doors are run as the gate binary's programs (`Env::land`), as the no-commit
-//! carry's is. Read from the clone's refs as they stand, no fetch: D13's refusal, asked first, holds the clone's HEAD equal to
-//! `origin/main`, which the prompt hook's `sync-in` fetches each turn (`settled.rs`'s reading, the easier route).
+// THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended): at `start-base` = `develop` (`l7r_shared::tiers`), a
+// handout's tree, held and out of the registry's turn, first takes main into `staging` (`land --take-main`: the coordinator's
+// pushed filings and the landing's own commits under `staging` before any hand-in onto it), then stands at `develop`'s tip and,
+// where `origin/main` holds commits `develop` lacks, merges `origin/main` there as the TREE'S OWN base (`land --merge-main`, the
+// taking's rules, no branch moved) - kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never
+// moves here: only the correctness tier moves it (D16). The registry's entry records the start and the base's sha at every
+// handout (`l7r_shared::builder_pool::Started`), `origin` too, so a hand-in follows its tree's start whatever the knob says later.
+//
+// The land crate builds on this one, so its two doors are run as the gate binary's programs (`Env::land`), as the no-commit
+// carry's is. Read from the clone's refs as they stand, no fetch: D13's refusal, asked first, holds the clone's HEAD equal to
+// `origin/main`, which the prompt hook's `sync-in` fetches each turn (`settled.rs`'s reading, the easier route).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -21,10 +21,10 @@ use l7r_shared::builder_pool::{self, Started};
 use super::start::{Start, STAGING};
 use super::{git, lock, refused, text, Env, Pool};
 
-/// `develop`'s branch, which the correctness tier alone moves.
+// `develop`'s branch, which the correctness tier alone moves.
 pub(super) const DEVELOP: &str = "refs/heads/develop";
 
-/// The tip of `develop` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]).
+// The tip of `develop` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]).
 pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
     tip_of(
         tip_read(p, DEVELOP),
@@ -34,13 +34,13 @@ pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
     )
 }
 
-/// The tip of `staging` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]). 462 T647: an unread
-/// tip was "", and a handout checked its tree out at "" and kept "" as its base ref.
+// The tip of `staging` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]). 462 T647: an unread
+// tip was "", and a handout checked its tree out at "" and kept "" as its base ref.
 pub(super) fn staging_tip(p: &Pool) -> Result<String, String> {
     tip_of(tip_read(p, STAGING), STAGING, &p.clone, "")
 }
 
-/// `git rev-parse -q --verify <name>^{commit}` in the clone, its start retried.
+// `git rev-parse -q --verify <name>^{commit}` in the clone, its start retried.
 fn tip_read(p: &Pool, name: &str) -> std::io::Result<std::process::Output> {
     crate::git_out(
         &p.clone,
@@ -48,8 +48,8 @@ fn tip_read(p: &Pool, name: &str) -> std::io::Result<std::process::Output> {
     )
 }
 
-/// A branch tip's read answered: the commit `git rev-parse` printed for `name` in `clone`, or the refusal - git did not start (its
-/// tries spent, `l7r_shared::spawn`; before 462 T647 said as no such branch), or `so` and no such branch.
+// A branch tip's read answered: the commit `git rev-parse` printed for `name` in `clone`, or the refusal - git did not start (its
+// tries spent, `l7r_shared::spawn`; before 462 T647 said as no such branch), or `so` and no such branch.
 pub(super) fn tip_of(
     read: std::io::Result<std::process::Output>,
     name: &str,
@@ -64,7 +64,7 @@ pub(super) fn tip_of(
     }
 }
 
-/// One door of the gate binary's `land`, run in `tree`: its exit code, stdout and stderr.
+// One door of the gate binary's `land`, run in `tree`: its exit code, stdout and stderr.
 pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, String) {
     let Some((exe, first)) = env.land.split_first() else {
         return (
@@ -88,10 +88,10 @@ pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, Strin
     }
 }
 
-/// The held tree `tree` brought to its own base at `develop` (the module's doc) - or, where `staging` gives why (468 T49,
-/// `start.rs`), to `staging`'s tip once main is taken in and the clone's HEAD filed: what was said and the base's sha, or why the
-/// handout is refused. A conflict taking main into `staging` is said, not refused: its repair is filed (`take_main`), and the
-/// tree's own base is merged apart.
+// The held tree `tree` brought to its own base at `develop` (the module's doc) - or, where `staging` gives why (468 T49,
+// `start.rs`), to `staging`'s tip once main is taken in and the clone's HEAD filed: what was said and the base's sha, or why the
+// handout is refused. A conflict taking main into `staging` is said, not refused: its repair is filed (`take_main`), and the
+// tree's own base is merged apart.
 pub(super) fn develop(
     p: &Pool,
     tree: &Path,
@@ -176,11 +176,11 @@ pub(super) fn develop(
     Ok((said, base))
 }
 
-/// THE HANDOUT'S MAIN-MERGE REFUSALS, COUNTED (468 T221; the GM 2026-12-05: how often does main conflicting with develop block the
-/// handout, and what does it cost): each handout refused because `origin/main` would not merge onto `develop`'s tip writes one
-/// `base-refused` line on the pool's log (the files the merge stops in, both tips), and the first handout whose merge passes after
-/// one writes one `base-cleared` line - an episode `make tier-counts` reads from its first refusal to that end. Before T221 the
-/// refusal wrote nothing, so a measure-reader found only take-then-release pairs and could count no episode.
+// THE HANDOUT'S MAIN-MERGE REFUSALS, COUNTED (468 T221; the GM 2026-12-05: how often does main conflicting with develop block the
+// handout, and what does it cost): each handout refused because `origin/main` would not merge onto `develop`'s tip writes one
+// `base-refused` line on the pool's log (the files the merge stops in, both tips), and the first handout whose merge passes after
+// one writes one `base-cleared` line - an episode `make tier-counts` reads from its first refusal to that end. Before T221 the
+// refusal wrote nothing, so a measure-reader found only take-then-release pairs and could count no episode.
 pub(super) mod episode {
     use std::path::Path;
 
@@ -189,12 +189,12 @@ pub(super) mod episode {
     use super::super::{log_line, Env, Pool};
     use l7r_shared::base_refused::tips;
 
-    /// The tips as the line names them, empty where one cannot be read.
+    // The tips as the line names them, empty where one cannot be read.
     fn pair(p: &Pool) -> (String, String) {
         tips(&p.common).unwrap_or_default()
     }
 
-    /// The files a refusal's `said` names: the text after "stops in " up to its " - " (the door's "- aborted ..."), trimmed.
+    // The files a refusal's `said` names: the text after "stops in " up to its " - " (the door's "- aborted ..."), trimmed.
     pub(in crate::builder_tree) fn stops(said: &str) -> String {
         let rest = said.split_once("stops in ").map_or("", |(_, r)| r);
         let rest = rest.lines().next().unwrap_or_default();
@@ -204,14 +204,14 @@ pub(super) mod episode {
             .to_owned()
     }
 
-    /// One `base-refused` line for the handout of `holder` in `tree`, the door having said `said`.
+    // One `base-refused` line for the handout of `holder` in `tree`, the door having said `said`.
     pub(super) fn refused(p: &Pool, env: &Env, tree: &Path, holder: &str, said: &str) {
         let (develop, main) = pair(p);
         let line = json!({"utc": env.now, "event": "base-refused", "tree": tree, "detail": holder, "develop": develop, "main": main, "stops": stops(said)});
         log_line(p, &line);
     }
 
-    /// One `base-cleared` line where the pool's log's last `base-` line is a refusal: the episode's end.
+    // One `base-cleared` line where the pool's log's last `base-` line is a refusal: the episode's end.
     pub(super) fn cleared(p: &Pool, env: &Env, tree: &Path, holder: &str) {
         let log = std::fs::read_to_string(p.common.join(super::super::LOG)).unwrap_or_default();
         let last = log
@@ -228,7 +228,7 @@ pub(super) mod episode {
     }
 }
 
-/// The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.
+// The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.
 fn unfiled_head(p: &Pool) -> Option<String> {
     let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", "HEAD^{commit}"]);
     // (one line, so no branch of its own stands unreached: the clone's HEAD always resolves where a tree is handed out)
@@ -237,7 +237,7 @@ fn unfiled_head(p: &Pool) -> Option<String> {
     (code == Some(1)).then_some(head)
 }
 
-/// The start recorded on the held tree's registry entry, in the registry's turn: what went wrong as a line, empty when nothing did.
+// The start recorded on the held tree's registry entry, in the registry's turn: what went wrong as a line, empty when nothing did.
 pub(super) fn record(p: &Pool, env: &Env, tree: &Path, start: &str, base: &str) -> String {
     let _turn = lock(&p.common, env.lock_tries);
     let at = Started {
@@ -250,9 +250,9 @@ pub(super) fn record(p: &Pool, env: &Env, tree: &Path, start: &str, base: &str) 
         .unwrap_or_default()
 }
 
-/// The crates a brief named (`make builder-brief CRATE=`, words split at blanks and commas) kept on its held tree's registry entry,
-/// in the registry's turn, for the overlap rule to read where the tree's task lines name nothing (470 T35): what went wrong as a
-/// line, empty when nothing did.
+// The crates a brief named (`make builder-brief CRATE=`, words split at blanks and commas) kept on its held tree's registry entry,
+// in the registry's turn, for the overlap rule to read where the tree's task lines name nothing (470 T35): what went wrong as a
+// line, empty when nothing did.
 pub(crate) fn record_crates(common: &Path, env: &Env, tree: &Path, crates: &str) -> String {
     let crates: Vec<String> = crates
         .split([' ', ','])
@@ -266,7 +266,7 @@ pub(crate) fn record_crates(common: &Path, env: &Env, tree: &Path, crates: &str)
         .unwrap_or_default()
 }
 
-/// The tree's own base ref dropped at its hold's end (none stands for an `origin` start, and a missing ref is no matter).
+// The tree's own base ref dropped at its hold's end (none stands for an `origin` start, and a missing ref is no matter).
 pub(super) fn unbase(p: &Pool, feature: &str, tasks: &[String]) {
     git(
         &p.clone,
@@ -274,8 +274,8 @@ pub(super) fn unbase(p: &Pool, feature: &str, tasks: &[String]) {
     );
 }
 
-/// The held tree's base made and its start recorded (461 T134, `base.rs`): at `develop` the tree's own base, else the start's own
-/// commit - what was said and the base's sha, or the refusal with the hold released.
+// The held tree's base made and its start recorded (461 T134, `base.rs`): at `develop` the tree's own base, else the start's own
+// commit - what was said and the base's sha, or the refusal with the hold released.
 pub(super) fn based(
     p: &Pool,
     tree: &Path,
@@ -308,7 +308,7 @@ pub(super) fn based(
     Ok((said, sha))
 }
 
-/// A cold handout's new tree brought to its base as a warm one is ([`based`]); a refused one already released.
+// A cold handout's new tree brought to its base as a warm one is ([`based`]); a refused one already released.
 pub(super) fn cold_based(
     p: &Pool,
     mut cold: Reply,

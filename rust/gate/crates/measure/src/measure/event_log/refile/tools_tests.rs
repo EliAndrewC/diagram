@@ -1,6 +1,6 @@
-//! The re-file's TOOLS OWNER rule (feature 470 T81): the develop tools refresh's `tool-build` line named `l7r-tools`, and the
-//! `slot-wait` its own Phase call wrote beside it, moved from the mirror clone's fallback feature to 464 T62 - the shapes of
-//! 2026-12-02: 358's 95 lines, 471's 109, 474's 34, written after 451 T56's writer, which the fallback rule leaves.
+// The re-file's TOOLS OWNER rule (feature 470 T81): the develop tools refresh's `tool-build` line named `l7r-tools`, and the
+// `slot-wait` its own Phase call wrote beside it, moved from the mirror clone's fallback feature to 464 T62 - the shapes of
+// 2026-12-02: 358's 95 lines, 471's 109, 474's 34, written after 451 T56's writer, which the fallback rule leaves.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// Each line as `<step>:<name>:<task>:<fallback>`.
+// Each line as `<step>:<name>:<task>:<fallback>`.
 fn rows(path: &Path) -> Vec<String> {
     std::fs::read_to_string(path)
         .unwrap_or_default()
@@ -31,7 +31,7 @@ fn rows(path: &Path) -> Vec<String> {
         .collect()
 }
 
-/// A Phase line of the mirror clone: `step` from `t0` to `t1`, `name` and `task` where given.
+// A Phase line of the mirror clone: `step` from `t0` to `t1`, `name` and `task` where given.
 fn phase(step: &str, t0: &str, t1: &str, name: &str, clone: &str, task: &str) -> String {
     let name = if name.is_empty() {
         String::new()
@@ -48,7 +48,7 @@ fn phase(step: &str, t0: &str, t1: &str, name: &str, clone: &str, task: &str) ->
     )
 }
 
-/// The other feature's log: what moves and what stays.
+// The other feature's log: what moves and what stays.
 fn elsewhere_log() -> String {
     [
         // moved: a refresh's wait and its build, 2 ms apart; a build with no wait
@@ -144,7 +144,7 @@ fn elsewhere_log() -> String {
     .concat()
 }
 
-/// The owner's own log.
+// The owner's own log.
 fn home_log() -> String {
     [
         // re-tasked in place: the owner's own log, no task

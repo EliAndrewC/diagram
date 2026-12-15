@@ -1,6 +1,6 @@
-//! The carried commit's own entries alone are its side's (461 T147): the two refusals of 2026-11-28 in small, with their real keys -
-//! T101's done commit carried by the lane (8ebe07a70c onto 5a9b463df7, batch 461-16) and T126's hand-in (7d2dff5b3f onto 9e9c7051ff),
-//! each bringing its tree's review of T94's unfilled stub over a main that had filled, landed and archived T94.
+// The carried commit's own entries alone are its side's (461 T147): the two refusals of 2026-11-28 in small, with their real keys -
+// T101's done commit carried by the lane (8ebe07a70c onto 5a9b463df7, batch 461-16) and T126's hand-in (7d2dff5b3f onto 9e9c7051ff),
+// each bringing its tree's review of T94's unfilled stub over a main that had filled, landed and archived T94.
 
 use serde_json::{json, Value};
 
@@ -30,7 +30,7 @@ fn own() -> String {
     filled(OWN_HEAD, "T101", "a batch is every waiting hand-in")
 }
 
-/// The commit's parent: T94's and T101's stubs. The commit: T94's stub as it was, T101 filled.
+// The commit's parent: T94's and T101's stubs. The commit: T94's stub as it was, T101 filled.
 fn sides() -> (String, String) {
     (
         plan(&[stub("T94"), stub("T101")]),
@@ -38,7 +38,7 @@ fn sides() -> (String, String) {
     )
 }
 
-/// Main at the carry: T94 filled, landed and archived out of plan.md (`archived`), or still standing filled.
+// Main at the carry: T94 filled, landed and archived out of plan.md (`archived`), or still standing filled.
 fn main_plan(archived: bool) -> String {
     if archived {
         return plan(&[own()]);
@@ -54,7 +54,7 @@ fn task(sha: &str, verdict: &str) -> Value {
     json!({"section_sha256": sha, "verdict": verdict, "reviewed": "2026-11-28"})
 }
 
-/// Ours: main's verdicts on T94 filled. Theirs: the tree's review, an entry for every block it read - T94's stub among its own.
+// Ours: main's verdicts on T94 filled. Theirs: the tree's review, an entry for every block it read - T94's stub among its own.
 fn records() -> (Value, Value, Value) {
     let (mut ours, mut theirs) = (summary(), summary());
     ours["blocks"][FILLED_HEAD] = entry("t94-filled-head", "CLEAR", "2026-11-28");
@@ -68,7 +68,7 @@ fn records() -> (Value, Value, Value) {
     (summary(), ours, theirs)
 }
 
-/// The three records merged, beside the merged plan alone (the rule before 461 T147) or as a carry that knows `beside`.
+// The three records merged, beside the merged plan alone (the rule before 461 T147) or as a carry that knows `beside`.
 fn merge(records: &(Value, Value, Value), plan: Option<&str>, beside: Option<&Carried>) -> Value {
     let (b, o, t) = records;
     merge_beside(&b.to_string(), &o.to_string(), &t.to_string(), plan, beside).unwrap()
@@ -85,7 +85,7 @@ fn carried(records: &(Value, Value, Value), merged: &str, tasks: &[String]) -> V
     merge(records, None, Some(&beside))
 }
 
-/// What both real cases must come to: main's T94 entries whole, no entry for the stub heading main renamed, the commit's own kept.
+// What both real cases must come to: main's T94 entries whole, no entry for the stub heading main renamed, the commit's own kept.
 fn holds_mains_side(got: &Value, ours: &Value, theirs: &Value) {
     assert!(got["blocks"].get(STUB_HEAD).is_none(), "{got}");
     assert_eq!(got["blocks"][APPROACH], ours["blocks"][APPROACH]);

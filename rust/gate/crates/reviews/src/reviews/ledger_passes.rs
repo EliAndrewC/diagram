@@ -1,48 +1,48 @@
-//! `l7r-gate reviews ledger-owed`: every pass of every check owes its row in the review ledger (feature 371; ported from
-//! `scripts/reviews/ledger_owed.py` by feature 449 T83, `ask:449-T83-scope`).
-//!
-//! WHY (the GM, 2026-10-10: *"a log of when our subagent checks find something that needs to be changed and when they don't, so that we
-//! can see how often they are paying off"*). The log is review ledger's measured table (`docs/records/review-ledger/`, its month files since 484 T04), and nothing made its rows get written:
-//! feature 328 ran 26 glyph checks and wrote none of their rows, rebuilt by hand at a batch's close. So every check's pass is logged when
-//! the agent returns (the guards' `checks::passes`, into `<git common dir>/check-passes.jsonl`, with its cost cells computed as `make
-//! review-cost` computes them), and a pass is ANSWERED by a measured row carrying its check and those same cells - the table copies its
-//! cost from `make review-cost`, never types it, so the cells identify the pass (two same-day rounds of one check on one subject are two
-//! passes with two costs).
-//!
-//! ```text
-//! ledger-owed [--log <jsonl>] [--ledger <md>]          list the unanswered passes, each with the row to add
-//! ledger-owed --write "<where the session recorded what it did>" [--session <sid>]
-//!                                                      append each unanswered pass's row, filled from the agent's own reply
-//!                                                      (the page-session runner, at each session's end)
-//! ledger-owed ... --brief                              the count, the first row and the command for the rest (a commit's notice)
-//! ledger-owed ... --refuse                             exit 1 while any is unanswered (the push)
-//! ledger-owed ... --refuse --landing <feature dir> --tasks "<ids>"
-//!                                                      `make land`'s first pass: an open task's plan review left to its landing
-//!                                                      (451 T147, `left.rs`), as `--refuse` alone leaves it at the push
-//! ledger-owed ... --refuse [--landing ... --tasks ...]  the lane's (`L7R_LANE_BATCH`, its tree, its batch open): only the batch's own
-//!                                                      tasks' passes refuse, the session's left to its own push (461 T122, `left/lane.rs`)
-//! ledger-owed ... --refuse --landing ... --tasks ...   a hand-in's (the ledger in the pool tree the registry holds for those tasks):
-//!                                                      only their passes refuse, the session's left to its own push (461 T124,
-//!                                                      `left/hand_in.rs`)
-//! ... --refuse --landing ... (or the lane's)           a row on `staging`'s tip answers its pass too: a landing writes none onto main,
-//!                                                      an owed one is filed onto `staging` (486 T09, `on_staging.rs`)
-//! ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
-//!                                                      append the row of each owed plan review that recorded its verdict (385 T72),
-//!                                                      but an open task's, its own landing's (451 T231, `left.rs`)
-//! ledger-owed --write specs/<feature dir>/ --landing <feature dir> --tasks "<ids>"
-//!                                                      the hand-in's write (486 T09, `land`'s `hand_in/rows.rs`): its own tasks'
-//!                                                      passes and the feature's traced ones,
-//!                                                      but another open task's, its own landing's (451 T305, `left.rs`)
-//! ledger-owed --write ... --by-hand                    `make ledger-owed WRITE=`: the landing's own rows refused (451 T105, below)
-//! ledger-owed --write ... [--subject <prompt head>] [--agent "<ids>"]
-//!                                                      only the passes named (`SUBJECT=`, `AGENT=`; 464 T87, `pick.rs`), the rest
-//!                                                      left owed for their own writes
-//! ledger-owed --write ... --commit "<message>"         the rows written committed alone onto HEAD's ledger, another cycle's
-//!                                                      uncommitted rows left in the tree (`COMMIT=`; 467 T42, `own_commit.rs`)
-//! ledger-passes                                        the settled passes as JSON (what `measure feature-report` costs, in process)
-//! ```
-//!
-//! Escape at the push: `LEDGER_ROWS_OK="<reason>"` in sync-with-main's environment, recorded in the bypass log.
+// `l7r-gate reviews ledger-owed`: every pass of every check owes its row in the review ledger (feature 371; ported from
+// `scripts/reviews/ledger_owed.py` by feature 449 T83, `ask:449-T83-scope`).
+//
+// WHY (the GM, 2026-10-10: *"a log of when our subagent checks find something that needs to be changed and when they don't, so that we
+// can see how often they are paying off"*). The log is review ledger's measured table (`docs/records/review-ledger/`, its month files since 484 T04), and nothing made its rows get written:
+// feature 328 ran 26 glyph checks and wrote none of their rows, rebuilt by hand at a batch's close. So every check's pass is logged when
+// the agent returns (the guards' `checks::passes`, into `<git common dir>/check-passes.jsonl`, with its cost cells computed as `make
+// review-cost` computes them), and a pass is ANSWERED by a measured row carrying its check and those same cells - the table copies its
+// cost from `make review-cost`, never types it, so the cells identify the pass (two same-day rounds of one check on one subject are two
+// passes with two costs).
+//
+// ```text
+// ledger-owed [--log <jsonl>] [--ledger <md>]          list the unanswered passes, each with the row to add
+// ledger-owed --write "<where the session recorded what it did>" [--session <sid>]
+//                                                      append each unanswered pass's row, filled from the agent's own reply
+//                                                      (the page-session runner, at each session's end)
+// ledger-owed ... --brief                              the count, the first row and the command for the rest (a commit's notice)
+// ledger-owed ... --refuse                             exit 1 while any is unanswered (the push)
+// ledger-owed ... --refuse --landing <feature dir> --tasks "<ids>"
+//                                                      `make land`'s first pass: an open task's plan review left to its landing
+//                                                      (451 T147, `left.rs`), as `--refuse` alone leaves it at the push
+// ledger-owed ... --refuse [--landing ... --tasks ...]  the lane's (`L7R_LANE_BATCH`, its tree, its batch open): only the batch's own
+//                                                      tasks' passes refuse, the session's left to its own push (461 T122, `left/lane.rs`)
+// ledger-owed ... --refuse --landing ... --tasks ...   a hand-in's (the ledger in the pool tree the registry holds for those tasks):
+//                                                      only their passes refuse, the session's left to its own push (461 T124,
+//                                                      `left/hand_in.rs`)
+// ... --refuse --landing ... (or the lane's)           a row on `staging`'s tip answers its pass too: a landing writes none onto main,
+//                                                      an owed one is filed onto `staging` (486 T09, `on_staging.rs`)
+// ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
+//                                                      append the row of each owed plan review that recorded its verdict (385 T72),
+//                                                      but an open task's, its own landing's (451 T231, `left.rs`)
+// ledger-owed --write specs/<feature dir>/ --landing <feature dir> --tasks "<ids>"
+//                                                      the hand-in's write (486 T09, `land`'s `hand_in/rows.rs`): its own tasks'
+//                                                      passes and the feature's traced ones,
+//                                                      but another open task's, its own landing's (451 T305, `left.rs`)
+// ledger-owed --write ... --by-hand                    `make ledger-owed WRITE=`: the landing's own rows refused (451 T105, below)
+// ledger-owed --write ... [--subject <prompt head>] [--agent "<ids>"]
+//                                                      only the passes named (`SUBJECT=`, `AGENT=`; 464 T87, `pick.rs`), the rest
+//                                                      left owed for their own writes
+// ledger-owed --write ... --commit "<message>"         the rows written committed alone onto HEAD's ledger, another cycle's
+//                                                      uncommitted rows left in the tree (`COMMIT=`; 467 T42, `own_commit.rs`)
+// ledger-passes                                        the settled passes as JSON (what `measure feature-report` costs, in process)
+// ```
+//
+// Escape at the push: `LEDGER_ROWS_OK="<reason>"` in sync-with-main's environment, recorded in the bypass log.
 
 mod left;
 mod on_staging;
@@ -66,32 +66,32 @@ use super::reply;
 use crate::record::args::{parse, Spec};
 use crate::Reply;
 
-/// One logged pass: its fields, every value a string (`{k: str(v)}`), in the order the log wrote them.
+// One logged pass: its fields, every value a string (`{k: str(v)}`), in the order the log wrote them.
 pub type Pass = Map<String, Value>;
 
-/// The name the ledger write is recorded under in the usage log (feature 406 T03, D162): landings and `make ledger-owed` write rows
-/// unasked, so each write is an automatic step whose outcome `make tool-yield` reads (the `usage_log` record of `ledger_owed._usage`).
+// The name the ledger write is recorded under in the usage log (feature 406 T03, D162): landings and `make ledger-owed` write rows
+// unasked, so each write is an automatic step whose outcome `make tool-yield` reads (the `usage_log` record of `ledger_owed._usage`).
 const USAGE_LOG_TOOL: &str = "ledger-owed-write";
 const LOG: &str = "check-passes.jsonl";
 
-/// What a run reads of its process, handed in so a test runs in a scratch tree.
+// What a run reads of its process, handed in so a test runs in a scratch tree.
 pub struct Env {
-    /// The working directory: relative paths, and the git directory the log and the kept costs are found by.
+    // The working directory: relative paths, and the git directory the log and the kept costs are found by.
     pub cwd: PathBuf,
-    /// The gate's own tree (`L7R_GATE_TREE`), whose usage log records a write, as the Python recorded into its script's tree.
+    // The gate's own tree (`L7R_GATE_TREE`), whose usage log records a write, as the Python recorded into its script's tree.
     pub tree: PathBuf,
-    /// `$HOME`, for the default transcripts directory.
+    // `$HOME`, for the default transcripts directory.
     pub home: String,
-    /// `L7R_CACHE_OFF` set to anything but `0`: no kept costs read or written.
+    // `L7R_CACHE_OFF` set to anything but `0`: no kept costs read or written.
     pub cache_off: bool,
-    /// `L7R_CLAIMS_SHEET`, unset by default.
+    // `L7R_CLAIMS_SHEET`, unset by default.
     pub claims_sheet: Option<String>,
-    /// The lane's batch, feature and tasks (`L7R_LANE_BATCH`, `SPECIFY_FEATURE`, `L7R_LAND_TICKS`; 461 T122, `left/lane.rs`).
+    // The lane's batch, feature and tasks (`L7R_LANE_BATCH`, `SPECIFY_FEATURE`, `L7R_LAND_TICKS`; 461 T122, `left/lane.rs`).
     pub lane: Lane,
 }
 
 impl Env {
-    /// The process's own.
+    // The process's own.
     #[must_use]
     pub fn of_process() -> Self {
         let cwd = std::env::current_dir().unwrap_or_default();
@@ -105,12 +105,12 @@ impl Env {
         }
     }
 
-    /// A path as the process would open it: a relative one under the working directory.
+    // A path as the process would open it: a relative one under the working directory.
     fn at(&self, path: &str) -> PathBuf {
         self.cwd.join(py_path(path))
     }
 
-    /// `git rev-parse --git-common-dir` in the working directory, stripped; "" where git says nothing.
+    // `git rev-parse --git-common-dir` in the working directory, stripped; "" where git says nothing.
     fn common_dir(&self) -> String {
         Command::new("git")
             .args(["rev-parse", "--git-common-dir"])
@@ -120,13 +120,13 @@ impl Env {
             .unwrap_or_default()
     }
 
-    /// `default_log`: the pass log under the common git directory (`.git` where there is none).
+    // `default_log`: the pass log under the common git directory (`.git` where there is none).
     fn default_log(&self) -> PathBuf {
         let out = self.common_dir();
         resolve(&self.at(if out.is_empty() { ".git" } else { &out })).join(LOG)
     }
 
-    /// `_kept_file`: where the costed passes are kept, none with the cache off or outside a repository.
+    // `_kept_file`: where the costed passes are kept, none with the cache off or outside a repository.
     fn kept_file(&self) -> Option<PathBuf> {
         if self.cache_off {
             return None;
@@ -135,23 +135,23 @@ impl Env {
         (!out.is_empty()).then(|| resolve(&self.at(&out)).join(settle::SETTLED))
     }
 
-    /// `review_cost.DEFAULT_ROOT`.
+    // `review_cost.DEFAULT_ROOT`.
     fn default_root(&self) -> String {
         format!("{}/.claude/projects", self.home)
     }
 }
 
-/// `L7R_CACHE_OFF` set to anything but "" or `0` turns the kept costs off.
+// `L7R_CACHE_OFF` set to anything but "" or `0` turns the kept costs off.
 fn cache_off(value: Option<&str>) -> bool {
     !matches!(value, None | Some("" | "0"))
 }
 
-/// `Path(text)` as pathlib reads it: `.` components dropped, `.` for nothing.
+// `Path(text)` as pathlib reads it: `.` components dropped, `.` for nothing.
 fn py_path(text: &str) -> PathBuf {
     super::py_path(text)
 }
 
-/// `Path.resolve()`: the longest existing prefix's real path, the rest appended, `..` folded.
+// `Path.resolve()`: the longest existing prefix's real path, the rest appended, `..` folded.
 fn resolve(path: &Path) -> PathBuf {
     if let Ok(real) = path.canonicalize() {
         return real;
@@ -166,27 +166,27 @@ fn resolve(path: &Path) -> PathBuf {
     }
 }
 
-/// A pass's field, none where the log wrote none.
+// A pass's field, none where the log wrote none.
 fn field<'a>(p: &'a Pass, key: &str) -> Option<&'a str> {
     p.get(key).and_then(Value::as_str)
 }
 
-/// A pass's field, "" where it has none (`p.get(key, "")`).
+// A pass's field, "" where it has none (`p.get(key, "")`).
 fn text<'a>(p: &'a Pass, key: &str) -> &'a str {
     field(p, key).unwrap_or("")
 }
 
-/// `p[key]`, the Python's `KeyError` where it is missing.
+// `p[key]`, the Python's `KeyError` where it is missing.
 fn required<'a>(p: &'a Pass, key: &str) -> Result<&'a str, String> {
     field(p, key).ok_or_else(|| format!("KeyError: '{key}'"))
 }
 
-/// `re.sub(r"\s+", " ", cell).strip()`.
+// `re.sub(r"\s+", " ", cell).strip()`.
 fn norm(cell: &str) -> String {
     l7r_shared::py_text::collapse(cell)
 }
 
-/// A ledger row of these cells: each normalized, its pipes turned to slashes.
+// A ledger row of these cells: each normalized, its pipes turned to slashes.
 fn row_of(cells: &[String]) -> String {
     let inner: Vec<String> = cells.iter().map(|c| norm(c).replace('|', "/")).collect();
     format!("| {} |", inner.join(" | "))
@@ -200,12 +200,12 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// The ledger write recorded in the gate tree's usage log as an automatic step (`_usage`), by the one writer (feature 449 T129).
+// The ledger write recorded in the gate tree's usage log as an automatic step (`_usage`), by the one writer (feature 449 T129).
 fn record_usage(env: &Env, outcome: &str) {
     l7r_shared::usage::record(&env.tree, USAGE_LOG_TOOL, "step", outcome);
 }
 
-/// The ledger opened to append, created as `open(..., "a")` creates it.
+// The ledger opened to append, created as `open(..., "a")` creates it.
 fn open_append(ledger: &Path) -> Result<std::fs::File, String> {
     std::fs::OpenOptions::new()
         .append(true)
@@ -214,8 +214,8 @@ fn open_append(ledger: &Path) -> Result<std::fs::File, String> {
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
-/// One row appended: to the last file of its month where the ledger is the folder (484 T04, `l7r_shared::ledger::folder`), else to
-/// the file named (a `.md`, as tests and a copy give it). Returns the file written.
+// One row appended: to the last file of its month where the ledger is the folder (484 T04, `l7r_shared::ledger::folder`), else to
+// the file named (a `.md`, as tests and a copy give it). Returns the file written.
 fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
     use std::io::Write as _;
     if ledger.extension().is_some_and(|e| e == "md") {
@@ -228,7 +228,7 @@ fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
-/// `ledger_owed.py`'s command line.
+// `ledger_owed.py`'s command line.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     let specs = [
@@ -276,9 +276,9 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     run(&opts, env).unwrap_or_else(|why| raised(String::new(), "ledger-owed", &why))
 }
 
-/// `ledger-passes`: `settled(distinct(load_passes(default_log())), kept_file=_kept_file())` as JSON - the passes `feature_report.py`
-/// read by this command until feature 449 T119 ported the report, which now asks [`passes`] in process; the command stays, the one
-/// view of the settled passes from the shell.
+// `ledger-passes`: `settled(distinct(load_passes(default_log())), kept_file=_kept_file())` as JSON - the passes `feature_report.py`
+// read by this command until feature 449 T119 ported the report, which now asks [`passes`] in process; the command stays, the one
+// view of the settled passes from the shell.
 #[must_use]
 pub fn passes_cli(args: &[String], env: &Env) -> Reply {
     if !args.is_empty() {
@@ -301,12 +301,12 @@ pub fn passes_cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-/// The settled passes `ledger-passes` prints, which `l7r-gate measure feature-report` costs in process (feature 449 T119, where the
-/// Python ran this command).
-///
-/// # Errors
-///
-/// Where the pass log or a transcript cannot be read, as the command's raise.
+// The settled passes `ledger-passes` prints, which `l7r-gate measure feature-report` costs in process (feature 449 T119, where the
+// Python ran this command).
+//
+// # Errors
+//
+// Where the pass log or a transcript cannot be read, as the command's raise.
 pub fn passes(env: &Env) -> Result<Vec<Pass>, String> {
     settle::load_passes(&env.default_log())
         .map(|ps| settle::distinct(&ps))
@@ -319,7 +319,7 @@ pub fn passes(env: &Env) -> Result<Vec<Pass>, String> {
         })
 }
 
-/// The command line, read.
+// The command line, read.
 struct Opts<'a> {
     log: &'a str,
     ledger: &'a str,
@@ -331,15 +331,15 @@ struct Opts<'a> {
     by_hand: bool,
     landing: &'a str,
     tasks: &'a str,
-    /// how many owed rows the listing shows: every one, or the first under `--brief` (a commit's notice, 451 T170)
+    // how many owed rows the listing shows: every one, or the first under `--brief` (a commit's notice, 451 T170)
     shown: usize,
-    /// the passes a write is filtered to (464 T87)
+    // the passes a write is filtered to (464 T87)
     pick: pick::Pick,
-    /// the message a write's own rows are committed under, alone (467 T42, `own_commit.rs`); "" for no commit
+    // the message a write's own rows are committed under, alone (467 T42, `own_commit.rs`); "" for no commit
     commit: &'a str,
 }
 
-/// `main` after its arguments.
+// `main` after its arguments.
 fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     let ledger = env.at(o.ledger);
     let log = if o.log.is_empty() {
@@ -458,8 +458,8 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     })
 }
 
-/// The owed passes a reader counts and the note of those it leaves (`left.rs`): a refusal that is the lane's (`lane`) or a hand-in's
-/// leaves the session's own passes to the session's own push too (461 T122, T124).
+// The owed passes a reader counts and the note of those it leaves (`left.rs`): a refusal that is the lane's (`lane`) or a hand-in's
+// leaves the session's own passes to the session's own push too (461 T122, T124).
 fn kept_of<'a>(
     o: &Opts,
     env: &Env,
@@ -482,8 +482,8 @@ fn kept_of<'a>(
     (kept, left::note(&whose) + &said)
 }
 
-/// The landing a run asks as: the one `--landing --tasks` name, else, for a refusal that is the lane's (461 T122, `left/lane.rs`) -
-/// the push, which names none - the batch's feature and tasks, as the lane's runner and the landing export them.
+// The landing a run asks as: the one `--landing --tasks` name, else, for a refusal that is the lane's (461 T122, `left/lane.rs`) -
+// the push, which names none - the batch's feature and tasks, as the lane's runner and the landing export them.
 fn landing_of<'a>(o: &Opts<'a>, env: &'a Env, lane: bool) -> left::Landing<'a> {
     if lane && o.landing.is_empty() {
         return left::Landing {
@@ -497,7 +497,7 @@ fn landing_of<'a>(o: &Opts<'a>, env: &'a Env, lane: bool) -> left::Landing<'a> {
     }
 }
 
-/// The usage log's outcome of a write: `unchanged` where it wrote nothing.
+// The usage log's outcome of a write: `unchanged` where it wrote nothing.
 fn outcome(nothing: bool) -> &'static str {
     if nothing {
         "unchanged"
@@ -506,9 +506,9 @@ fn outcome(nothing: bool) -> &'static str {
     }
 }
 
-/// A write by hand's passes sorted (451 T105, 461 T166; `write_owed` says why): those it writes, the recorded plan reviews it refuses,
-/// the open tasks it leaves passes to and how many it leaves. (Split from `write_owed` by lane-111's fix-up r159, clippy's 100-line
-/// bar.)
+// A write by hand's passes sorted (451 T105, 461 T166; `write_owed` says why): those it writes, the recorded plan reviews it refuses,
+// the open tasks it leaves passes to and how many it leaves. (Split from `write_owed` by lane-111's fix-up r159, clippy's 100-line
+// bar.)
 fn by_hand(
     mine: &[Pass],
     repo: &Path,
@@ -534,8 +534,8 @@ fn by_hand(
     Ok((kept, refused, left_to, left_passes))
 }
 
-/// `--write`: each owed pass of the session (or, for a feature's specs directory, each traced to that feature) appended as a row
-/// filled from its agent's reply; `at` is the ledger, its repository and the transcripts' directory.
+// `--write`: each owed pass of the session (or, for a feature's specs directory, each traced to that feature) appended as a row
+// filled from its agent's reply; `at` is the ledger, its repository and the transcripts' directory.
 fn write_owed(
     o: &Opts,
     env: &Env,

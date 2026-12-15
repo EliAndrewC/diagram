@@ -1,10 +1,10 @@
-//! A household's way, leg by leg (feature 444 T30): the tests every leg of a household's way is asked of its own homestead - off
-//! its house by the tread and the wall's setback, off its fixtures and well at the corridor's half-width, its tread off its beds
-//! and outbuildings - where it may start (its dooryard's doors), that it leaves its yard once and is drawn from where it leaves it,
-//! the taut pull, and the access tree the admitted ways are reserved in (`rolling/access.py`, `rolling/route.py` `taut`).
-//!
-//! Research:
-//!     a household's way - NONE: the corridor's machinery; each rule's claim is at its function or constant
+// A household's way, leg by leg (feature 444 T30): the tests every leg of a household's way is asked of its own homestead - off
+// its house by the tread and the wall's setback, off its fixtures and well at the corridor's half-width, its tread off its beds
+// and outbuildings - where it may start (its dooryard's doors), that it leaves its yard once and is drawn from where it leaves it,
+// the taut pull, and the access tree the admitted ways are reserved in (`rolling/access.py`, `rolling/route.py` `taut`).
+//
+// Research:
+//     a household's way - NONE: the corridor's machinery; each rule's claim is at its function or constant
 #![expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -19,49 +19,49 @@ use super::Counts;
 use crate::field::fan::Pt;
 use crate::field::geom::{dist, seg_dist};
 
-/// The corridor's room either side of the way's line (ft).
-///
-/// Research:
-///     corridor room - DEVIATION research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 7 ft either side of the way's line, so a 3 ft tread's edge may pass 5.5 ft off a fence
+// The corridor's room either side of the way's line (ft).
+//
+// Research:
+//     corridor room - DEVIATION research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 7 ft either side of the way's line, so a 3 ft tread's edge may pass 5.5 ft off a fence
 pub const ACCESS_HALF_FT: f64 = 7.0;
 
-/// A footpath's half-tread, a tread's setback off a wall, and the corridor's margin (ft).
-///
-/// Research:
-///     footpath tread - research/questions/0081-village-lanes.html, research/questions/0081-village-lanes.drawing.html: 3 ft wide, the field road's 3 shaku
-///     tread clear of a wall - research/questions/0081-village-lanes.drawing.html: 3 ft, a Japanese village house's setback from a road and within a north Chinese house's drip strip
-///     the corridor's margin - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `PART_MARGIN_FT`, half a foot more
+// A footpath's half-tread, a tread's setback off a wall, and the corridor's margin (ft).
+//
+// Research:
+//     footpath tread - research/questions/0081-village-lanes.html, research/questions/0081-village-lanes.drawing.html: 3 ft wide, the field road's 3 shaku
+//     tread clear of a wall - research/questions/0081-village-lanes.drawing.html: 3 ft, a Japanese village house's setback from a road and within a north Chinese house's drip strip
+//     the corridor's margin - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); `PART_MARGIN_FT`, half a foot more
 pub const TREAD: (f64, f64, f64) = (1.5, 3.0, 0.5);
 
-/// A persimmon's trunk box, the part of it a way keeps off (ft).
-///
-/// Research:
-///     a persimmon by its trunk alone - GUESS: held off by a 4 ft trunk box, the crown free to overhang the path
+// A persimmon's trunk box, the part of it a way keeps off (ft).
+//
+// Research:
+//     a persimmon by its trunk alone - GUESS: held off by a 4 ft trunk box, the crown free to overhang the path
 pub const TRUNK_FT: f64 = 4.0;
 
-/// A turn a corridor never takes (degrees): at this or more it doubles back.
-///
-/// Research:
-///     hairpin turn - research/questions/0081-village-lanes.drawing.html: a turn of more than 140 degrees, which a lane never takes (`doubles_back` refuses 140 itself too)
+// A turn a corridor never takes (degrees): at this or more it doubles back.
+//
+// Research:
+//     hairpin turn - research/questions/0081-village-lanes.drawing.html: a turn of more than 140 degrees, which a lane never takes (`doubles_back` refuses 140 itself too)
 pub const HAIRPIN_DEG: f64 = 140.0;
 
-/// How far past the yard's tread a corridor is drawn from (ft).
-///
-/// Research:
-///     path not drawn on its own yard - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); the drawn path starts where it leaves the threshing yard, a foot past its tread
+// How far past the yard's tread a corridor is drawn from (ft).
+//
+// Research:
+//     path not drawn on its own yard - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); the drawn path starts where it leaves the threshing yard, a foot past its tread
 pub const YARD_EXIT_PAD_FT: f64 = 1.0;
 
-/// The gap a corridor's line keeps off its own house: the half-tread, the wall's setback and the margin.
-///
-/// Research:
-///     a corridor off its own house - research/questions/0081-village-lanes.drawing.html: the line a 3 ft footpath's half-tread and the 3 ft a tread keeps off a farmhouse wall off the wall, 5 ft in all with the margin
+// The gap a corridor's line keeps off its own house: the half-tread, the wall's setback and the margin.
+//
+// Research:
+//     a corridor off its own house - research/questions/0081-village-lanes.drawing.html: the line a 3 ft footpath's half-tread and the 3 ft a tread keeps off a farmhouse wall off the wall, 5 ft in all with the margin
 #[must_use]
 pub fn house_gap() -> f64 {
     TREAD.0 + TREAD.1 + TREAD.2
 }
 
-/// The least distance from the segment a-b to the box `(cx, cy, w, h)`; 0 where they meet (its clip to the box, Liang-Barsky,
-/// leaves a part).
+// The least distance from the segment a-b to the box `(cx, cy, w, h)`; 0 where they meet (its clip to the box, Liang-Barsky,
+// leaves a part).
 #[must_use]
 pub fn seg_box_gap(a: Pt, b: Pt, bx: Rect) -> f64 {
     let (x0, y0, x1, y1) = (
@@ -87,8 +87,8 @@ pub fn seg_box_gap(a: Pt, b: Pt, bx: Rect) -> f64 {
         .fold(ends, f64::min)
 }
 
-/// Is the segment a-b nearer than `t` to the box? The box beyond the segment's own box grown by `t` is not; the center's distance
-/// from the line decides where it can, the exact gap the rest.
+// Is the segment a-b nearer than `t` to the box? The box beyond the segment's own box grown by `t` is not; the center's distance
+// from the line decides where it can, the exact gap the rest.
 #[must_use]
 pub fn seg_box_within(a: Pt, b: Pt, bx: Rect, t: f64, tests: &mut Counts) -> bool {
     tests.add("dist@seg_box_within", 1);
@@ -109,8 +109,8 @@ pub fn seg_box_within(a: Pt, b: Pt, bx: Rect, t: f64, tests: &mut Counts) -> boo
     seg_box_gap(a, b, bx) < t
 }
 
-/// The parts of a homestead a household's way reads, from its bundle: the house's turned box, the yard's, the beds', the annexes'
-/// and each fixture's with its kind.
+// The parts of a homestead a household's way reads, from its bundle: the house's turned box, the yard's, the beds', the annexes'
+// and each fixture's with its kind.
 #[must_use]
 pub fn parts_of(b: &Bundle) -> Parts {
     let mut it = b.boxes.iter().copied();
@@ -134,43 +134,43 @@ pub fn parts_of(b: &Bundle) -> Parts {
     }
 }
 
-/// A homestead's parts as its way reads them.
+// A homestead's parts as its way reads them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Parts {
-    /// The house's turned box.
+    // The house's turned box.
     pub house: Rect,
-    /// The yard's turned box.
+    // The yard's turned box.
     pub yard: Rect,
-    /// The beds' turned boxes.
+    // The beds' turned boxes.
     pub gardens: Vec<Rect>,
-    /// The storehouse annex's and the byre's.
+    // The storehouse annex's and the byre's.
     pub sheds: Vec<Rect>,
-    /// Each fixture's, with its kind.
+    // Each fixture's, with its kind.
     pub fixtures: Vec<(Kind, Rect)>,
-    /// The house and the yard before the turn.
+    // The house and the yard before the turn.
     pub raw: (Rect, Rect),
-    /// The turn (degrees).
+    // The turn (degrees).
     pub turn: f64,
-    /// The well pocket's wellhead, where the household has one (a dispersed farm's, or a nucleated household's own).
+    // The well pocket's wellhead, where the household has one (a dispersed farm's, or a nucleated household's own).
     pub well: Option<Rect>,
 }
 
 impl Parts {
-    /// Does the leg keep the house gap off its own house?
+    // Does the leg keep the house gap off its own house?
     #[must_use]
     pub fn house_clear(&self, a: Pt, b: Pt, tests: &mut Counts) -> bool {
         !seg_box_within(a, b, self.house, house_gap(), tests)
     }
 
-    /// The boxes a way's line keeps off at the corridor's half-width: the well pocket's wellhead, then each fixture's (a persimmon
-    /// by its trunk).
-    ///
-    /// Research:
-    ///     path clear of its own well - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing built on a lane; the wellhead's own box
-    ///
-    /// Research:
-    ///     path clear of its own fixtures - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: routed round its own garden beds and fixtures - the corridor off privy, stack and shed
-    ///     fixtures held off at the corridor's half-width - GUESS research/questions/0081-village-lanes.drawing.html: no page gives how far a household's own way keeps off its own fixtures or well; held off at the corridor's half-width (`ACCESS_HALF_FT`, 7 ft from the line), so a 3 ft tread's edge stands 5.5 ft off
+    // The boxes a way's line keeps off at the corridor's half-width: the well pocket's wellhead, then each fixture's (a persimmon
+    // by its trunk).
+    //
+    // Research:
+    //     path clear of its own well - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: nothing built on a lane; the wellhead's own box
+    //
+    // Research:
+    //     path clear of its own fixtures - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: routed round its own garden beds and fixtures - the corridor off privy, stack and shed
+    //     fixtures held off at the corridor's half-width - GUESS research/questions/0081-village-lanes.drawing.html: no page gives how far a household's own way keeps off its own fixtures or well; held off at the corridor's half-width (`ACCESS_HALF_FT`, 7 ft from the line), so a 3 ft tread's edge stands 5.5 ft off
     #[must_use]
     pub fn fixture_gaps(&self) -> Vec<(Rect, f64)> {
         self.well
@@ -187,11 +187,11 @@ impl Parts {
             .collect()
     }
 
-    /// The boxes a way's tread keeps off: the annexes by the tread and the wall's setback, the beds by the tread.
-    ///
-    /// Research:
-    ///     path off its own beds - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: a lane never crosses row crops and nothing is built on it; the tread's 0.5 ft margin is 0246's half foot spare at each side of the 3 ft footpath, a map drawing convention
-    ///     tread 3 ft off its own kura and byre - research/questions/0081-village-lanes.drawing.html: the maps keep the same 3 ft off a farmstead's other buildings as off its farmhouse wall
+    // The boxes a way's tread keeps off: the annexes by the tread and the wall's setback, the beds by the tread.
+    //
+    // Research:
+    //     path off its own beds - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: a lane never crosses row crops and nothing is built on it; the tread's 0.5 ft margin is 0246's half foot spare at each side of the 3 ft footpath, a map drawing convention
+    //     tread 3 ft off its own kura and byre - research/questions/0081-village-lanes.drawing.html: the maps keep the same 3 ft off a farmstead's other buildings as off its farmhouse wall
     #[must_use]
     pub fn part_gaps(&self) -> Vec<(Rect, f64)> {
         let (gap, wall) = (TREAD.0 + TREAD.2, house_gap());
@@ -202,7 +202,7 @@ impl Parts {
             .collect()
     }
 
-    /// Does the leg clear its own fixtures?
+    // Does the leg clear its own fixtures?
     #[must_use]
     pub fn fixtures_clear(&self, a: Pt, b: Pt, tests: &mut Counts) -> bool {
         !self
@@ -211,7 +211,7 @@ impl Parts {
             .any(|&(r, t)| seg_box_within(a, b, r, t, tests))
     }
 
-    /// Does the leg's tread clear its own beds and outbuildings?
+    // Does the leg's tread clear its own beds and outbuildings?
     #[must_use]
     pub fn parts_clear(&self, a: Pt, b: Pt, tests: &mut Counts) -> bool {
         !self
@@ -220,11 +220,11 @@ impl Parts {
             .any(|&(r, t)| seg_box_within(a, b, r, t, tests))
     }
 
-    /// Where a homestead's way may start, in preference order, in its dooryard: the forecourt, the yard's far edge, then the
-    /// dooryard's two flanks carried out past the gable by `half` and a foot.
-    ///
-    /// Research:
-    ///     path starts in the dooryard - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: forecourt, then the yard's far edge, then the two flanks past the gable; never a back wall
+    // Where a homestead's way may start, in preference order, in its dooryard: the forecourt, the yard's far edge, then the
+    // dooryard's two flanks carried out past the gable by `half` and a foot.
+    //
+    // Research:
+    //     path starts in the dooryard - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: forecourt, then the yard's far edge, then the two flanks past the gable; never a back wall
     #[must_use]
     pub fn doors(&self, half: f64) -> Vec<Pt> {
         let (h, y) = (self.house, self.yard);
@@ -244,7 +244,7 @@ impl Parts {
         ]
     }
 
-    /// The threshing yard as the overlap matrix reads it: its rect turned with its house.
+    // The threshing yard as the overlap matrix reads it: its rect turned with its house.
     #[must_use]
     pub fn yard_quad(&self) -> [Pt; 4] {
         let (x, y, w, h) = self.raw.1;
@@ -258,11 +258,11 @@ impl Parts {
         .map(|(dx, dy)| (x + dx * c - dy * s, y + dx * s + dy * c))
     }
 
-    /// The threshing yard as the least that will be drawn of it - its rect shrunk by the drawing's jitter and turned with its
-    /// house - the record a way's end is judged to reach (`tree.records_of`).
-    ///
-    /// Research:
-    ///     the yard drawn - NONE: the drawing's 0.10 jitter of the yard's corners, which every drawn yard contains
+    // The threshing yard as the least that will be drawn of it - its rect shrunk by the drawing's jitter and turned with its
+    // house - the record a way's end is judged to reach (`tree.records_of`).
+    //
+    // Research:
+    //     the yard drawn - NONE: the drawing's 0.10 jitter of the yard's corners, which every drawn yard contains
     #[must_use]
     pub fn yard_records_quad(&self) -> Vec<Pt> {
         let (x, y, w, h) = self.raw.1;
@@ -279,7 +279,7 @@ impl Parts {
         .collect()
     }
 
-    /// The corridor as the web will draw it: from where its tread leaves the homestead's own yard, else as found.
+    // The corridor as the web will draw it: from where its tread leaves the homestead's own yard, else as found.
     #[must_use]
     pub fn drawn_corridor(&self, corridor: &[Pt]) -> Vec<Pt> {
         past_the_yard(corridor, &self.yard_quad(), TREAD.0)
@@ -288,7 +288,7 @@ impl Parts {
     }
 }
 
-/// `not seg_box_within(q, q, ...)` for every gap - a point's distance to each box, compared squared.
+// `not seg_box_within(q, q, ...)` for every gap - a point's distance to each box, compared squared.
 #[must_use]
 pub fn point_clear(q: Pt, gaps: &[(Rect, f64)]) -> bool {
     gaps.iter().all(|&((cx, cy, w, h), t)| {
@@ -300,10 +300,10 @@ pub fn point_clear(q: Pt, gaps: &[(Rect, f64)]) -> bool {
     })
 }
 
-/// Does the run a-b-c turn at b by a hairpin's turn or more?
-///
-/// Research:
-///     path never doubles back - research/questions/0081-village-lanes.drawing.html: a turn at `HAIRPIN_DEG` or more refuses the corridor
+// Does the run a-b-c turn at b by a hairpin's turn or more?
+//
+// Research:
+//     path never doubles back - research/questions/0081-village-lanes.drawing.html: a turn at `HAIRPIN_DEG` or more refuses the corridor
 #[must_use]
 pub fn doubles_back(a: Pt, b: Pt, c: Pt) -> bool {
     let (u, v) = ((b.0 - a.0, b.1 - a.1), (c.0 - b.0, c.1 - b.1));
@@ -318,10 +318,10 @@ pub fn doubles_back(a: Pt, b: Pt, c: Pt) -> bool {
         >= HAIRPIN_DEG
 }
 
-/// Does a corridor leave its own yard (grown by `gap`) at most once, sampled every 2 ft, never to cross it again?
-///
-/// Research:
-///     path leaves its yard once - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); a corridor that re-enters its own threshing yard is refused
+// Does a corridor leave its own yard (grown by `gap`) at most once, sampled every 2 ft, never to cross it again?
+//
+// Research:
+//     path leaves its yard once - GUESS: searched, the record silent (feature 417 T36 pass P3, 2026-10-25); a corridor that re-enters its own threshing yard is refused
 #[must_use]
 pub fn leaves_its_yard(corridor: &[Pt], yard: Rect, gap: f64) -> bool {
     let inside = |p: Pt| {
@@ -350,7 +350,7 @@ pub fn leaves_its_yard(corridor: &[Pt], yard: Rect, gap: f64) -> bool {
     true
 }
 
-/// The distance from `p` to a convex quad (0 inside it).
+// The distance from `p` to a convex quad (0 inside it).
 fn quad_dist(p: Pt, q: &[Pt; 4]) -> f64 {
     if crate::field::geom::inside(p, q) {
         return 0.0;
@@ -360,8 +360,8 @@ fn quad_dist(p: Pt, q: &[Pt; 4]) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// `run` from where its tread, `half` either side, leaves the yard quad for good: the run past the last point within `half` and
-/// the pad of the yard. None where the run never comes that near the yard, or ends on it.
+// `run` from where its tread, `half` either side, leaves the yard quad for good: the run past the last point within `half` and
+// the pad of the yard. None where the run never comes that near the yard, or ends on it.
 #[must_use]
 pub fn past_the_yard(run: &[Pt], yard: &[Pt; 4], half: f64) -> Option<Vec<Pt>> {
     let r = half + YARD_EXIT_PAD_FT;
@@ -424,11 +424,11 @@ pub fn past_the_yard(run: &[Pt], yard: &[Pt; 4], half: f64) -> Option<Vec<Pt>> {
     Some(out)
 }
 
-/// The polyline through `pts` pulled taut: from each point the farthest later point a leg to which `leg_ok` admits without
-/// turning back on the leg before; None where a point admits no leg onward or more than `most` legs are needed.
-///
-/// Research:
-///     path pulled taut - research/questions/0081-village-lanes.drawing.html: straight from point to point where it can, never doubling back
+// The polyline through `pts` pulled taut: from each point the farthest later point a leg to which `leg_ok` admits without
+// turning back on the leg before; None where a point admits no leg onward or more than `most` legs are needed.
+//
+// Research:
+//     path pulled taut - research/questions/0081-village-lanes.drawing.html: straight from point to point where it can, never doubling back
 pub fn taut(
     pts: &[Pt],
     leg_ok: &mut dyn FnMut(Pt, Pt) -> bool,
@@ -457,24 +457,24 @@ fn cell(v: f64) -> i64 {
     (v / 128.0).floor() as i64
 }
 
-/// The reserved corridors: segments a footpath wide, `half` either side, and the passages' walks kept clear as one, filed by
-/// their widened boxes.
-///
-/// Research:
-///     every house reached by a path - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way laid in the gaps to the track out, no later homestead covering it - but for the few households reached across a neighbor's yard
-///     its salts, guards and sentinels - NONE: they decide nothing about the place - 128 (spatial-index cell)
+// The reserved corridors: segments a footpath wide, `half` either side, and the passages' walks kept clear as one, filed by
+// their widened boxes.
+//
+// Research:
+//     every house reached by a path - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way laid in the gaps to the track out, no later homestead covering it - but for the few households reached across a neighbor's yard
+//     its salts, guards and sentinels - NONE: they decide nothing about the place - 128 (spatial-index cell)
 #[derive(Default)]
 pub struct AccessTree {
-    /// The corridors' segments, in the order reserved.
+    // The corridors' segments, in the order reserved.
     pub segs: Vec<(Pt, Pt)>,
-    /// The corridors' half-width.
+    // The corridors' half-width.
     pub half: f64,
     walks: Vec<(Pt, Pt)>,
     grid: HashMap<(i64, i64), Vec<usize>>,
 }
 
 impl AccessTree {
-    /// An empty tree of corridors `half` either side.
+    // An empty tree of corridors `half` either side.
     #[must_use]
     pub fn new(half: f64) -> Self {
         Self {
@@ -494,21 +494,21 @@ impl AccessTree {
         }
     }
 
-    /// Reserve a corridor's leg.
+    // Reserve a corridor's leg.
     pub fn add(&mut self, a: Pt, b: Pt) {
         self.segs.push((a, b));
         self.file(a, b);
     }
 
-    /// Keep the walk a-b clear of every later homestead as a corridor is, without making it a corridor (a passage, a drawn leg).
-    ///
-    /// Research:
-    ///     a passage walk kept clear - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: on the two households' land, never drawn as a lane
+    // Keep the walk a-b clear of every later homestead as a corridor is, without making it a corridor (a passage, a drawn leg).
+    //
+    // Research:
+    //     a passage walk kept clear - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: on the two households' land, never drawn as a lane
     pub fn bar(&mut self, a: Pt, b: Pt) {
         self.file(a, b);
     }
 
-    /// Does any corridor's strip, or a kept walk, meet the box?
+    // Does any corridor's strip, or a kept walk, meet the box?
     #[must_use]
     pub fn covers_box(&self, bx: Rect, tests: &mut Counts) -> bool {
         let (x0, y0, x1, y1) = (

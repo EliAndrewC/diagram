@@ -1,55 +1,55 @@
-//! THE COORDINATOR'S FILING ONTO `staging` (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"):
-//! `make file-staged MSG="<subject>" [FILES="<new paths>"]` (`l7r-gate land --file-staged`), run in the clone while `hand-in-base`
-//! is `staged`. Under the tiers the coordinating session never pushes to main: its commits - `make task-add`, `make task-withdraw`,
-//! ledger rows, request.md, arbiter rulings - go onto `staging`, the correctness tier promotes them to `develop` with the hand-ins,
-//! and the lane lands `develop`'s snapshot on main.
-//!
-//! The steps, in the clone:
-//! 1. refused, nothing done, unless `hand-in-base` is `staged` (at `origin` and `clone` a filing goes to main by
-//!    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`), on
-//!    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
-//! 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
-//!    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
-//!    the boxes filed: `sections`, 462 T628; a feature's `report.md` and the `report/` parts it links, new or tracked: `report_path`,
-//!    462 T630; a feature's `arbiter.jsonl` whose only change is done rows appended, a held home's landing wrote: `done_rows`, 477 T262),
-//!    the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
-//!    `tasks-done.md`: 464 T81 stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the
-//!    paths `FILES` names, new or tracked, committed on its HEAD as `MSG` (refused with none given); any other changed path - a
-//!    dispatched agent's draft in the same clone - is left as it stands and named in one notice line;
-//! 3. that HEAD - merged first with the clone's place beside its last held filing, where one is kept ([`kept_ref`], 477 T355) -
-//!    brought under `staging` BY REF, in a scratch tree of the clone ([`filed_aside`], 477 T355: every filing, where before 462
-//!    T626's drafts alone sent it there), by the swap (`branches::advance`, the one function that moves it): a fast-forward where
-//!    `staging`'s tip is already on HEAD's first-parent line, a merge of its own keeping the tip first where HEAD holds it only off
-//!    that line (477 T433: a hand `git merge staging` in the clone, whose fast-forward made the clone's line `staging`'s), else HEAD merged onto the tip by the taking of main's rules and verified end
-//!    (`take_main::merge_as`) - so the clone's HEAD is an ancestor of `staging` after, and what is unfiled is
-//!    `staging..HEAD`, which `make builder-tree` reads (`builder_tree/settled.rs`);
-//!    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
-//!      no spec.md, a spec the Affects check names, a closing that owes what closing owes (477 T34: the push's `closing` row,
-//!      which lane-254 met first) - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each such directory
-//!      as its tip had it, and the clone's own commit merged with that new tip ([`held::kept`], 477 T41) is kept as its ref
-//!      ([`kept_ref`], 477 T355: the clone itself never moves), keeping the drafts, until what it owes is paid (the spec-cycle
-//!      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
-//!      468 T10's door) holds the same back and keeps the clone's ref the same way ([`kept_ref::beside`], 477 T44); so while a directory is held,
-//!      `staging..HEAD` keeps every commit since the hold, and the reply's count is of the commits whose change `staging` lacks by
-//!      content ([`l7r_gate_task::lacked`], 477 T215);
-//!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
-//!      commit by a merge ([`super::fast_track`], 468 T192), so its tasks are offered while `staging` stands ahead of `develop`;
-//! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
-//! 5. the clone LEFT AS IT STANDS (477 T355; the GM 2026-12-12: "Should filing just go into the same commit queue the builders
-//!    use?"): no checkout, merge or reset in it, as `make builder-done` lays a hand-in on `staging` off the builder's checkout, so a
-//!    spec-cycle or tier-cycle committing there while the filing runs is never moved off its commit; the clone takes `develop`'s tip
-//!    by its own sync (`scripts/sync-with-main.sh`'s `take_develop`). Its step 2 commit is its one change there, made by `git
-//!    commit` as any writer's is. The pages tree alone is still moved to the tip at its queue's end ([`pages`], [`carried`], 468
-//!    T139), where no session runs.
-//!
-//! Before the swap (step 3) the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip
-//! did not have (`taken_ids`, 464 T131: spec-lint's check 7, which only the landing gate asked under the tiers); one stops the filing,
-//! `staging` unmoved and the clone untouched, naming each id.
-//!
-//! A merge the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand
-//! merge that the next run files with `staging`'s tip as its first parent. Why a merge and not the hand-in's re-commit of the delta on the tip: a merge keeps
-//! the clone's own commit in `staging`'s ancestry, so the clone converges with main once the lane lands, and "what is not yet
-//! filed" stays one ancestry question.
+// THE COORDINATOR'S FILING ONTO `staging` (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"):
+// `make file-staged MSG="<subject>" [FILES="<new paths>"]` (`l7r-gate land --file-staged`), run in the clone while `hand-in-base`
+// is `staged`. Under the tiers the coordinating session never pushes to main: its commits - `make task-add`, `make task-withdraw`,
+// ledger rows, request.md, arbiter rulings - go onto `staging`, the correctness tier promotes them to `develop` with the hand-ins,
+// and the lane lands `develop`'s snapshot on main.
+//
+// The steps, in the clone:
+// 1. refused, nothing done, unless `hand-in-base` is `staged` (at `origin` and `clone` a filing goes to main by
+//    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`), on
+//    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
+// 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
+//    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
+//    the boxes filed: `sections`, 462 T628; a feature's `report.md` and the `report/` parts it links, new or tracked: `report_path`,
+//    462 T630; a feature's `arbiter.jsonl` whose only change is done rows appended, a held home's landing wrote: `done_rows`, 477 T262),
+//    the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
+//    `tasks-done.md`: 464 T81 stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the
+//    paths `FILES` names, new or tracked, committed on its HEAD as `MSG` (refused with none given); any other changed path - a
+//    dispatched agent's draft in the same clone - is left as it stands and named in one notice line;
+// 3. that HEAD - merged first with the clone's place beside its last held filing, where one is kept ([`kept_ref`], 477 T355) -
+//    brought under `staging` BY REF, in a scratch tree of the clone ([`filed_aside`], 477 T355: every filing, where before 462
+//    T626's drafts alone sent it there), by the swap (`branches::advance`, the one function that moves it): a fast-forward where
+//    `staging`'s tip is already on HEAD's first-parent line, a merge of its own keeping the tip first where HEAD holds it only off
+//    that line (477 T433: a hand `git merge staging` in the clone, whose fast-forward made the clone's line `staging`'s), else HEAD merged onto the tip by the taking of main's rules and verified end
+//    (`take_main::merge_as`) - so the clone's HEAD is an ancestor of `staging` after, and what is unfiled is
+//    `staging..HEAD`, which `make builder-tree` reads (`builder_tree/settled.rs`);
+//    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
+//      no spec.md, a spec the Affects check names, a closing that owes what closing owes (477 T34: the push's `closing` row,
+//      which lane-254 met first) - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each such directory
+//      as its tip had it, and the clone's own commit merged with that new tip ([`held::kept`], 477 T41) is kept as its ref
+//      ([`kept_ref`], 477 T355: the clone itself never moves), keeping the drafts, until what it owes is paid (the spec-cycle
+//      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
+//      468 T10's door) holds the same back and keeps the clone's ref the same way ([`kept_ref::beside`], 477 T44); so while a directory is held,
+//      `staging..HEAD` keeps every commit since the hold, and the reply's count is of the commits whose change `staging` lacks by
+//      content ([`l7r_gate_task::lacked`], 477 T215);
+//    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
+//      commit by a merge ([`super::fast_track`], 468 T192), so its tasks are offered while `staging` stands ahead of `develop`;
+// 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
+// 5. the clone LEFT AS IT STANDS (477 T355; the GM 2026-12-12: "Should filing just go into the same commit queue the builders
+//    use?"): no checkout, merge or reset in it, as `make builder-done` lays a hand-in on `staging` off the builder's checkout, so a
+//    spec-cycle or tier-cycle committing there while the filing runs is never moved off its commit; the clone takes `develop`'s tip
+//    by its own sync (`scripts/sync-with-main.sh`'s `take_develop`). Its step 2 commit is its one change there, made by `git
+//    commit` as any writer's is. The pages tree alone is still moved to the tip at its queue's end ([`pages`], [`carried`], 468
+//    T139), where no session runs.
+//
+// Before the swap (step 3) the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip
+// did not have (`taken_ids`, 464 T131: spec-lint's check 7, which only the landing gate asked under the tiers); one stops the filing,
+// `staging` unmoved and the clone untouched, naming each id.
+//
+// A merge the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand
+// merge that the next run files with `staging`'s tip as its first parent. Why a merge and not the hand-in's re-commit of the delta on the tip: a merge keeps
+// the clone's own commit in `staging`'s ancestry, so the clone converges with main once the lane lands, and "what is not yet
+// filed" stays one ancestry question.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -63,26 +63,26 @@ use super::branches::{self, short, Swap, STAGING};
 use super::take_main::{self, common_dir, TAKE_TRIES};
 use super::unfinished::{git, lines, refusals_sparing};
 
-/// What a filing's merge names where its end does not verify (464 T71): the clone's HEAD onto `staging`, never `origin/main`.
+// What a filing's merge names where its end does not verify (464 T71): the clone's HEAD onto `staging`, never `origin/main`.
 const THE_CLONE_S: take_main::Sides = take_main::Sides {
     taken: "the clone's HEAD",
     onto: "staging",
     own: true,
 };
 
-/// Why a filing stopped with `staging` unmoved.
+// Why a filing stopped with `staging` unmoved.
 enum Stop {
-    /// The merge onto `staging`'s tip: the files no rule finishes.
+    // The merge onto `staging`'s tip: the files no rule finishes.
     Merge(Vec<String>),
-    /// What the filing would put on `staging`: a task id on a second task line, each said ([`super::taken_ids`], 464 T131).
+    // What the filing would put on `staging`: a task id on a second task line, each said ([`super::taken_ids`], 464 T131).
     Taken(Vec<String>),
-    /// The process reviewer notes or their ledger as the filing would put them on `staging`: each refusal of `check process-coverage`
-    /// (479 T03, [`coverage`]).
+    // The process reviewer notes or their ledger as the filing would put them on `staging`: each refusal of `check process-coverage`
+    // (479 T03, [`coverage`]).
     Coverage(Vec<String>),
 }
 
 impl Stop {
-    /// What stops, each line: a file the merge cannot finish, or a task id on a second line.
+    // What stops, each line: a file the merge cannot finish, or a task id on a second line.
     fn said(&self) -> &[String] {
         match self {
             Self::Merge(v) | Self::Taken(v) | Self::Coverage(v) => v,
@@ -90,23 +90,23 @@ impl Stop {
     }
 }
 
-/// A filing that moved `staging` or found nothing new: its tip before and after, how it got there, and what it held back
-/// ([`held`], 468 T13) - where that is not empty `staging` took a commit of its own, and the clone its own commit merged with it.
+// A filing that moved `staging` or found nothing new: its tip before and after, how it got there, and what it held back
+// ([`held`], 468 T13) - where that is not empty `staging` took a commit of its own, and the clone its own commit merged with it.
 struct Done {
     from: String,
     to: String,
     how: String,
     held: Vec<held::Held>,
-    /// The fast track onto `develop` (468 T192, [`super::fast_track`]).
+    // The fast track onto `develop` (468 T192, [`super::fast_track`]).
     track: super::fast_track::Track,
-    /// Where the clone moves: `to` where nothing was held, the clone's own commit merged with `to` where something was
-    /// ([`held::kept`], 477 T41), none where `staging` did not move.
+    // Where the clone moves: `to` where nothing was held, the clone's own commit merged with `to` where something was
+    // ([`held::kept`], 477 T41), none where `staging` did not move.
     clone_at: Option<String>,
 }
 
 impl Done {
-    /// The held directories, for the filing's line - empty where nothing was held. (The pending `LANDING=` fixes it re-pointed to the
-    /// commit `staging` took, 477 T173, went with the git directory's entry: 486 T16 reads a fix's pending row in the tree.)
+    // The held directories, for the filing's line - empty where nothing was held. (The pending `LANDING=` fixes it re-pointed to the
+    // commit `staging` took, 477 T173, went with the git directory's entry: 486 T16 reads a fix's pending row in the tree.)
     fn held_said(&self) -> String {
         if self.held.is_empty() {
             return String::new();
@@ -118,10 +118,10 @@ impl Done {
     }
 }
 
-/// A filing's end - or why it stopped.
+// A filing's end - or why it stopped.
 type Filed = Result<Done, Stop>;
 
-/// What a filing came to: the reply's line, or why it stopped.
+// What a filing came to: the reply's line, or why it stopped.
 fn said(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
         stdout,
@@ -138,12 +138,12 @@ fn refused(why: &str) -> Reply {
     )
 }
 
-/// A git call that must succeed, its output where it does.
+// A git call that must succeed, its output where it does.
 fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
     must_raw(tree, args).map(|out| out.trim().to_owned())
 }
 
-/// A git call that must succeed, its output untrimmed.
+// A git call that must succeed, its output untrimmed.
 fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
     let (rc, out) = git(tree, args)?;
     if rc != 0 {
@@ -152,9 +152,9 @@ fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
     Ok(out)
 }
 
-/// Whether a staged `path` is the tick's own archive write (464 T81 stages them; 464 T95): a feature directory's `plan-done.md`,
-/// `tasks-done.md` or anything under its `archive/` ([`l7r_shared::speckit::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
-/// tracked changes are, where any other staged path is a commit somebody began and refuses.
+// Whether a staged `path` is the tick's own archive write (464 T81 stages them; 464 T95): a feature directory's `plan-done.md`,
+// `tasks-done.md` or anything under its `archive/` ([`l7r_shared::speckit::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
+// tracked changes are, where any other staged path is a commit somebody began and refuses.
 fn the_tick_s(path: &str) -> bool {
     let mut parts = path.splitn(3, '/');
     let (Some("specs"), Some(feature), Some(rest)) = (parts.next(), parts.next(), parts.next())
@@ -172,16 +172,16 @@ fn the_tick_s(path: &str) -> bool {
         })
 }
 
-/// Which door a filing came in by: `make file-staged` (the clone, or the coordinator's tree the registry names) or the page-session
-/// queue's end (the pages role's tree alone, [`pages`], 477 T88).
+// Which door a filing came in by: `make file-staged` (the clone, or the coordinator's tree the registry names) or the page-session
+// queue's end (the pages role's tree alone, [`pages`], 477 T88).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Door {
     Clone,
     Pages,
 }
 
-/// Why the clone at `tree` files nothing yet (step 1), none where it may - by `door`: the pages tree files only by its own, and its
-/// own takes no other tree.
+// Why the clone at `tree` files nothing yet (step 1), none where it may - by `door`: the pages tree files only by its own, and its
+// own takes no other tree.
 fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
     match l7r_shared::tiers::hand_in_base(&common) {
@@ -216,9 +216,9 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     Ok(None)
 }
 
-/// Whether the linked tree at `tree` is the coordinator's tree the layout registry names (463 T144, the round arbiter's
-/// `ask:463-coordinator-filing-deadlock`): the cutover's coordinator files from `/diagram/.worktrees/coordinator`, a linked tree of
-/// the main checkout, and before this every filing from it was refused. Any other linked tree - a builder's - is still refused.
+// Whether the linked tree at `tree` is the coordinator's tree the layout registry names (463 T144, the round arbiter's
+// `ask:463-coordinator-filing-deadlock`): the cutover's coordinator files from `/diagram/.worktrees/coordinator`, a linked tree of
+// the main checkout, and before this every filing from it was refused. Any other linked tree - a builder's - is still refused.
 fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
     let layout = l7r_shared::layout::Layout::from_common(common);
     if layout.shape() != l7r_shared::layout::Shape::Layout {
@@ -229,8 +229,8 @@ fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
     Ok(real(&layout.coordinator()).is_some_and(|c| real(Path::new(&top)) == Some(c)))
 }
 
-/// Whether `rel` is a feature's report (462 T630): its `report.md` or a file under its `report/`, which `make feature-report
-/// WRITE=1` writes ([`archive::report`]) and report.md links - the session's own, filed with the report.
+// Whether `rel` is a feature's report (462 T630): its `report.md` or a file under its `report/`, which `make feature-report
+// WRITE=1` writes ([`archive::report`]) and report.md links - the session's own, filed with the report.
 fn report_path(rel: &str) -> bool {
     match rel.split('/').collect::<Vec<_>>().as_slice() {
         ["specs", f, file] => !f.is_empty() && *file == archive::report::REPORT,
@@ -241,7 +241,7 @@ fn report_path(rel: &str) -> bool {
     }
 }
 
-/// Whether `path` is one `files` names, itself or under a directory it names.
+// Whether `path` is one `files` names, itself or under a directory it names.
 fn named(path: &str, files: &[String]) -> bool {
     files.iter().any(|f| {
         let f = f.trim_start_matches("./").trim_end_matches('/');
@@ -249,14 +249,14 @@ fn named(path: &str, files: &[String]) -> bool {
     })
 }
 
-/// What step 2 came to: whether a commit was made, the uncommitted paths it left - not the coordinator's, not named - and the
-/// paths `FILES=` named that were already committed where nothing was (477 T143), and a line for each request.md split on its way
-/// ([`requests_split`], 477 T308).
+// What step 2 came to: whether a commit was made, the uncommitted paths it left - not the coordinator's, not named - and the
+// paths `FILES=` named that were already committed where nothing was (477 T143), and a line for each request.md split on its way
+// ([`requests_split`], 477 T308).
 type Committed = (bool, Vec<String>, Vec<String>, Vec<String>);
 
-/// Of the paths `files` names, those committed already (477 T143): tracked with nothing to add, or - its deletion committed by hand
-/// (477 T149, f367) - in neither the index nor the tree but named by HEAD's history; a path untracked, ignored or never committed
-/// is not one, and its `git add` says why as before.
+// Of the paths `files` names, those committed already (477 T143): tracked with nothing to add, or - its deletion committed by hand
+// (477 T149, f367) - in neither the index nor the tree but named by HEAD's history; a path untracked, ignored or never committed
+// is not one, and its `git add` says why as before.
 fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
     let mut done = Vec::new();
     for f in files {
@@ -278,13 +278,13 @@ fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
     Ok(done)
 }
 
-/// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_shared::coordinator::kept_path`]: a feature's
-/// `tasks.md` and `request.md`, the reviewer notes, the review ledger; and a plan.md whose only change is the sections `make task-add`
-/// wrote, [`sections`], 462 T628), the tick's staged archive writes and the paths `files`
-/// names, committed on HEAD as `msg`; any other changed path left as it stands, named. Before 462 T626 a `git add -u` took every
-/// tracked change, and swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6
-/// (2026-12-01).
-/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`
+// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_shared::coordinator::kept_path`]: a feature's
+// `tasks.md` and `request.md`, the reviewer notes, the review ledger; and a plan.md whose only change is the sections `make task-add`
+// wrote, [`sections`], 462 T628), the tick's staged archive writes and the paths `files`
+// names, committed on HEAD as `msg`; any other changed path left as it stands, named. Before 462 T626 a `git add -u` took every
+// tracked change, and swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6
+// (2026-12-01).
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`
 fn committed(
     tree: &Path,
     msg: &str,
@@ -358,12 +358,12 @@ fn committed(
     Ok(Ok((true, left, Vec::new(), split)))
 }
 
-/// THE REQUEST SPLIT AT ITS FILING (477 T308): of the clone's changed paths `changed` (NUL-separated), each feature's request.md
-/// past the md-size bar ([`archive::MD_BOUND`]) cut into its `request/` parts by `make request-split`'s own step
-/// ([`archive::request::write`], 477 T294, which stages the index and the parts, so step 2's commit takes them); a line each said.
-/// WHY: the session appends the GM's words to request.md most turns he speaks, and the split was run by hand, so a request.md past
-/// the bar reached `staging` whole and stood for the next lane gate's md-size red; every request the session writes reaches
-/// `staging` through this filing.
+// THE REQUEST SPLIT AT ITS FILING (477 T308): of the clone's changed paths `changed` (NUL-separated), each feature's request.md
+// past the md-size bar ([`archive::MD_BOUND`]) cut into its `request/` parts by `make request-split`'s own step
+// ([`archive::request::write`], 477 T294, which stages the index and the parts, so step 2's commit takes them); a line each said.
+// WHY: the session appends the GM's words to request.md most turns he speaks, and the split was run by hand, so a request.md past
+// the bar reached `staging` whole and stood for the next lane gate's md-size red; every request the session writes reaches
+// `staging` through this filing.
 fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
     for p in changed.split('\0').map(str::trim) {
@@ -386,16 +386,16 @@ fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
     Ok(said)
 }
 
-/// Steps 3 and 4, BY REF (477 T355; the GM 2026-12-12: "Should filing just go into the same commit queue the builders use?"): the
-/// swap run in a scratch tree of `tree` at `head`, so a merge's checkout and a stopped merge's `reset --hard` (`take_main::merge_as`)
-/// never reach `tree`, as `make builder-done` lays a hand-in on `staging` off the builder's own checkout. At the clone's door
-/// (`make file-staged`, `COMMITTED=1`) the coordinator's tree is then left exactly as it stands - no checkout, merge or reset there -
-/// so a spec-cycle or tier-cycle committing in it while the filing runs is never moved off its commit; it takes `develop`'s tip by its
-/// own sync (`scripts/sync-with-main.sh`'s `take_develop`). WHY: on 2026-12-10 a hand checkout of `staging` and a filing in that tree
-/// while 483's spec-cycle committed there left 54994cc07d and d910852e54 on no branch. At the pages door (477 T88), where no session
-/// runs at the queue's end, step 5 stands: the tree moved to the tip by a plain checkout, which carries its uncommitted work, the
-/// edits laid onto the tip's text where that checkout would overwrite one ([`carried`], 468 T139), and where they do not lay the tree
-/// left at `head` and the second value says so.
+// Steps 3 and 4, BY REF (477 T355; the GM 2026-12-12: "Should filing just go into the same commit queue the builders use?"): the
+// swap run in a scratch tree of `tree` at `head`, so a merge's checkout and a stopped merge's `reset --hard` (`take_main::merge_as`)
+// never reach `tree`, as `make builder-done` lays a hand-in on `staging` off the builder's own checkout. At the clone's door
+// (`make file-staged`, `COMMITTED=1`) the coordinator's tree is then left exactly as it stands - no checkout, merge or reset there -
+// so a spec-cycle or tier-cycle committing in it while the filing runs is never moved off its commit; it takes `develop`'s tip by its
+// own sync (`scripts/sync-with-main.sh`'s `take_develop`). WHY: on 2026-12-10 a hand checkout of `staging` and a filing in that tree
+// while 483's spec-cycle committed there left 54994cc07d and d910852e54 on no branch. At the pages door (477 T88), where no session
+// runs at the queue's end, step 5 stands: the tree moved to the tip by a plain checkout, which carries its uncommitted work, the
+// edits laid onto the tip's text where that checkout would overwrite one ([`carried`], 468 T139), and where they do not lay the tree
+// left at `head` and the second value says so.
 fn filed_aside(
     tree: &Path,
     head: &str,
@@ -426,13 +426,13 @@ fn filed_aside(
     Ok((done, note))
 }
 
-/// What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
+// What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
 const UNDER: &str = "moved under the filing";
 
-/// HELD COMMITS NEVER CHECKED OUT OVER (477 T105): where the tree's HEAD no longer stands at `from`, the commit the filing left it at,
-/// because another writer committed there while the filing ran, the note that it is left there, else none. WHY: on 2026-12-07 at
-/// 09:52:02 the spec-cycle committed 481's FR-014 (2e9101c03d) on the clone's 9f4534b8a5 while a filing run aside of its draft read
-/// that HEAD, and at 09:52:23 the filing's checkout of its own commit moved the clone off 2e9101c03d; the agent made it again.
+// HELD COMMITS NEVER CHECKED OUT OVER (477 T105): where the tree's HEAD no longer stands at `from`, the commit the filing left it at,
+// because another writer committed there while the filing ran, the note that it is left there, else none. WHY: on 2026-12-07 at
+// 09:52:02 the spec-cycle committed 481's FR-014 (2e9101c03d) on the clone's 9f4534b8a5 while a filing run aside of its draft read
+// that HEAD, and at 09:52:23 the filing's checkout of its own commit moved the clone off 2e9101c03d; the agent made it again.
 fn under(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let now = must(tree, &["rev-parse", "HEAD"])?;
     Ok((now != from).then(|| {
@@ -445,7 +445,7 @@ fn under(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     }))
 }
 
-/// The tree moved from `from` to `to` where [`under`] finds its HEAD still at `from`; else left, the note said.
+// The tree moved from `from` to `to` where [`under`] finds its HEAD still at `from`; else left, the note said.
 pub(super) fn onto(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let note = under(tree, from, to)?;
     if note.is_none() {
@@ -454,11 +454,11 @@ pub(super) fn onto(tree: &Path, from: &str, to: &str) -> Result<Option<String>, 
     Ok(note)
 }
 
-/// THE WAY BACK OVER THE COMMIT'S OWN FILES (477 T211): `tree` checked out at `to`, where the checkout stops only on untracked files
-/// that hold `to`'s own text byte for byte, those removed first and the checkout run again. WHY: on 2026-12-08 at 13:19:41 a
-/// filing's merge stopped and left 482's held drafts on disk untracked, and its checkout of the clone's own commit 27c441fab1 refused
-/// on them, so the clone stood at `staging`'s tip with its commits on no ref. A file in the way that differs is another writer's:
-/// kept, and the checkout's refusal returned as before.
+// THE WAY BACK OVER THE COMMIT'S OWN FILES (477 T211): `tree` checked out at `to`, where the checkout stops only on untracked files
+// that hold `to`'s own text byte for byte, those removed first and the checkout run again. WHY: on 2026-12-08 at 13:19:41 a
+// filing's merge stopped and left 482's held drafts on disk untracked, and its checkout of the clone's own commit 27c441fab1 refused
+// on them, so the clone stood at `staging`'s tip with its commits on no ref. A file in the way that differs is another writer's:
+// kept, and the checkout's refusal returned as before.
 fn over_its_own(tree: &Path, to: &str) -> Result<(), String> {
     let args = ["checkout", "-q", "--detach", to];
     let (rc, out) = git(tree, &args)?;
@@ -480,10 +480,10 @@ fn over_its_own(tree: &Path, to: &str) -> Result<(), String> {
     Err(format!("git {} failed: {}", args.join(" "), out.trim()))
 }
 
-/// The clone at `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work; the session's own edits of
-/// a file `to` changed too laid onto its text ([`carried`], 468 T139). Where they do not lay, the clone is left at `head` and the
-/// note returned names the checkout to run once that work is committed - `kept_back` whether the filing held something back, so
-/// `staging` lacks `head` and the clone's place is `to`, its own merge (477 T41).
+// The clone at `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work; the session's own edits of
+// a file `to` changed too laid onto its text ([`carried`], 468 T139). Where they do not lay, the clone is left at `head` and the
+// note returned names the checkout to run once that work is committed - `kept_back` whether the filing held something back, so
+// `staging` lacks `head` and the clone's place is `to`, its own merge (477 T41).
 fn moved(tree: &Path, head: &str, to: &str, kept_back: bool) -> Result<Option<String>, String> {
     if let Some(note) = under(tree, head, to)? {
         return Ok(Some(note));
@@ -506,8 +506,8 @@ fn moved(tree: &Path, head: &str, to: &str, kept_back: bool) -> Result<Option<St
     )))
 }
 
-/// Whether `tip`, an ancestor of `head`, stands on `head`'s first-parent line (477 T433): `head`'s first parents walked until they
-/// enter `tip`'s ancestry, the last one's first parent `tip` itself - or `head` is `tip`.
+// Whether `tip`, an ancestor of `head`, stands on `head`'s first-parent line (477 T433): `head`'s first parents walked until they
+// enter `tip`'s ancestry, the last one's first parent `tip` itself - or `head` is `tip`.
 fn on_first_parent_line(tree: &Path, head: &str, tip: &str) -> Result<bool, String> {
     let walk = must(
         tree,
@@ -525,8 +525,8 @@ fn on_first_parent_line(tree: &Path, head: &str, tip: &str) -> Result<bool, Stri
         .is_none_or(|l| l.split_whitespace().nth(1) == Some(tip)))
 }
 
-/// `head` brought onto `tip`: itself where `tip` is on its first-parent line (a fast-forward), else their merge, and how; where the merge
-/// stops, its files, the tree put back at `head`.
+// `head` brought onto `tip`: itself where `tip` is on its first-parent line (a fast-forward), else their merge, and how; where the merge
+// stops, its files, the tree put back at `head`.
 fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String), Stop>, String> {
     let subject = format!(
         "file-staged: the clone's {} filed onto staging {}",
@@ -557,10 +557,10 @@ fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String)
     }
 }
 
-/// [`filed`]'s coverage judgment of the commit `kept` that `staging` takes, after the hold-back (477 T415), `[tip, merged, head]`
-/// the tip it files onto, the merged commit and the clone's: a note pointing into a held directory adds that directory to
-/// `held_back` and `kept` is made again without it; any other refusal, or one left once judged again, is returned, the tree put
-/// back onto `head` first.
+// [`filed`]'s coverage judgment of the commit `kept` that `staging` takes, after the hold-back (477 T415), `[tip, merged, head]`
+// the tip it files onto, the merged commit and the clone's: a note pointing into a held directory adds that directory to
+// `held_back` and `kept` is made again without it; any other refusal, or one left once judged again, is returned, the tree put
+// back onto `head` first.
 fn covered(
     tree: &Path,
     [tip, merged, head]: [&str; 3],
@@ -594,8 +594,8 @@ fn covered(
     Ok(Some(again))
 }
 
-/// Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
-/// the commit and the swap. The tip `staging` now holds and how it got there, or the files that stop.
+// Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
+// the commit and the swap. The tip `staging` now holds and how it got there, or the files that stop.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
     let mut tip = branches::tip(tree, STAGING)?.unwrap_or_default();
     let first = tip.clone();
@@ -702,8 +702,8 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
     ))
 }
 
-/// The filing, from the clone at `tree`: `msg` the commit's subject, `files` the new paths to add, `between` the test seam (none
-/// outside the tests).
+// The filing, from the clone at `tree`: `msg` the commit's subject, `files` the new paths to add, `between` the test seam (none
+// outside the tests).
 #[must_use]
 pub fn file(tree: &Path, msg: &str, files: &[String], between: Option<&dyn Fn()>) -> Reply {
     match run(tree, msg, files, between) {
@@ -762,12 +762,12 @@ fn run(
     Ok(reply)
 }
 
-/// THE CLONE'S HEAD FILED, NOTHING COMMITTED (468 T117; `make file-staged COMMITTED=1`): the commits a tool made on the clone's HEAD
-/// alone - the fix-up check's carry (`make tier-review DO=fixed`, the lane crate's `review::own`) and the ledger's rows (`make
-/// ledger-owed COMMIT=`, 467 T42) - brought under `staging` by steps 3 to 5, step 2 skipped: every uncommitted change, the session's own
-/// tasks.md edit too, is left as it stands and named. WHY: the headless `tier-cycle` wrote lane-125's carried task lines and its ledger
-/// row in the coordinator's tree and left them, and the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z);
-/// a plain filing would have swept the session's own uncommitted edits into the tier-cycle's commit.
+// THE CLONE'S HEAD FILED, NOTHING COMMITTED (468 T117; `make file-staged COMMITTED=1`): the commits a tool made on the clone's HEAD
+// alone - the fix-up check's carry (`make tier-review DO=fixed`, the lane crate's `review::own`) and the ledger's rows (`make
+// ledger-owed COMMIT=`, 467 T42) - brought under `staging` by steps 3 to 5, step 2 skipped: every uncommitted change, the session's own
+// tasks.md edit too, is left as it stands and named. WHY: the headless `tier-cycle` wrote lane-125's carried task lines and its ledger
+// row in the coordinator's tree and left them, and the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z);
+// a plain filing would have swept the session's own uncommitted edits into the tier-cycle's commit.
 #[must_use]
 pub fn file_committed(tree: &Path, between: Option<&dyn Fn()>) -> Reply {
     match committed_only(tree, between) {
@@ -805,8 +805,8 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
     Ok(reply)
 }
 
-/// Steps 3 to 5 and their reply, `made` whether step 2 committed; `door` whether the tree
-/// moves after ([`filed_aside`]: the pages tree alone, 477 T355).
+// Steps 3 to 5 and their reply, `made` whether step 2 committed; `door` whether the tree
+// moves after ([`filed_aside`]: the pages tree alone, 477 T355).
 fn filing(
     tree: &Path,
     made: bool,
@@ -902,9 +902,9 @@ fn filing(
     }
 }
 
-/// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) read from
-/// the environment, as
-/// `make builder-done` reads MSG; `verb` `--file-pages`, the pages tree's filing at its queue's end ([`pages`], 477 T88).
+// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) read from
+// the environment, as
+// `make builder-done` reads MSG; `verb` `--file-pages`, the pages tree's filing at its queue's end ([`pages`], 477 T88).
 #[must_use]
 pub fn cli(verb: &str, tree: &Path) -> Reply {
     if verb == "--file-pages" {
@@ -924,7 +924,7 @@ pub fn cli(verb: &str, tree: &Path) -> Reply {
     )
 }
 
-/// The filing `COMMITTED` chooses: a set value files HEAD alone ([`file_committed`]), refused beside a `MSG` or `FILES`.
+// The filing `COMMITTED` chooses: a set value files HEAD alone ([`file_committed`]), refused beside a `MSG` or `FILES`.
 fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
     match (!committed.trim().is_empty(), msg.trim().is_empty() && files.is_empty()) {
         (true, true) => file_committed(tree, None),

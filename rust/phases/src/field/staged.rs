@@ -1,8 +1,8 @@
-//! The polder stage's work (feature 444 T16 D8), apart from its door so the Rust driver asks it too (T42): the block, its dike,
-//! outfall, resting plots, pocket pond and drawn states, and on a dike-pond block its conversion - the records out.
-//!
-//! Research:
-//!     the polder's seam - NONE: the records out; each placement is claimed at the Rust that makes it
+// The polder stage's work (feature 444 T16 D8), apart from its door so the Rust driver asks it too (T42): the block, its dike,
+// outfall, resting plots, pocket pond and drawn states, and on a dike-pond block its conversion - the records out.
+//
+// Research:
+//     the polder's seam - NONE: the records out; each placement is claimed at the Rust that makes it
 
 use super::dike::Dike;
 use super::fan::Pt;
@@ -11,10 +11,10 @@ use super::polder::Polder;
 use super::states::State;
 use crate::counts::Counts;
 
-/// What the polder stage laid.
-///
-/// Research:
-///     the polder stage's record - NONE: the record's type
+// What the polder stage laid.
+//
+// Research:
+//     the polder stage's record - NONE: the record's type
 #[derive(Debug)]
 pub struct PolderStage {
     pub polder: Polder,
@@ -23,19 +23,19 @@ pub struct PolderStage {
     pub resting: Vec<usize>,
     pub pocket: Option<(usize, f64, f64, f64, f64)>,
     pub states: Vec<State>,
-    /// A dike-pond block's parcels, its banks' crops and the ponds' inset (ft).
+    // A dike-pond block's parcels, its banks' crops and the ponds' inset (ft).
     pub converted: Option<(Vec<Parcel>, Crops, f64)>,
     pub counts: Counts,
 }
 
-/// A rice polder's pocket pond: the comb's own roll over the block's low plots of four ring points, a resting plot never its
-/// host, and no pond where none is left (0008; 449 T429) - the host plot's index, the pond's middle and radii.
-///
-/// Research:
-///     the pond's host - NONE: the polder's plots as the comb's basins; the roll and its rules are `features::pocket_pond`'s
-///     only a low plot - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: "Our maps sink each pond wholly inside one low plot" - only the block's low plots are hosts, so where none of them is left the block draws no pond (449 T429: seed 183 at ten households laid every low plot a merged pair, and the pond fell to a top-row plot)
-///     a four-sided host - GUESS research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html#pond-host-four-sided: "On a polder's rice, the pond takes only a four-sided plot", a fallback of the drawing - a plot of four ring points; a merged pair, which carries two mid-side points, is passed over
-///     never a resting plot - GUESS research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html#pond-never-resting-plot: "A plot left to rest never holds the pond", a fallback of the drawing - held already by `polder::rest`, which never rests a low plot (0007), and repeated here
+// A rice polder's pocket pond: the comb's own roll over the block's low plots of four ring points, a resting plot never its
+// host, and no pond where none is left (0008; 449 T429) - the host plot's index, the pond's middle and radii.
+//
+// Research:
+//     the pond's host - NONE: the polder's plots as the comb's basins; the roll and its rules are `features::pocket_pond`'s
+//     only a low plot - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: "Our maps sink each pond wholly inside one low plot" - only the block's low plots are hosts, so where none of them is left the block draws no pond (449 T429: seed 183 at ten households laid every low plot a merged pair, and the pond fell to a top-row plot)
+//     a four-sided host - GUESS research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html#pond-host-four-sided: "On a polder's rice, the pond takes only a four-sided plot", a fallback of the drawing - a plot of four ring points; a merged pair, which carries two mid-side points, is passed over
+//     never a resting plot - GUESS research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html#pond-never-resting-plot: "A plot left to rest never holds the pond", a fallback of the drawing - held already by `polder::rest`, which never rests a low plot (0007), and repeated here
 fn rice_pond(
     plots: &[super::polder::Plot],
     resting: &[usize],
@@ -65,11 +65,11 @@ fn rice_pond(
         .map(|(k, q)| (hosts[k].0, q.x, q.y, q.rx, q.ry))
 }
 
-/// The polder's plots drawn apart (`states::polder_states`), each low plot wet and the rest green on a dike-pond block, whose
-/// parcels `_dikeponds` draws.
-///
-/// Research:
-///     the polder's plots drawn apart - NONE: the rolls are `states::polder_states`'s; a dike-pond block's states set here draw nothing, every parcel of it converted and drawn by its ponds (`field_stage._dikeponds`)
+// The polder's plots drawn apart (`states::polder_states`), each low plot wet and the rest green on a dike-pond block, whose
+// parcels `_dikeponds` draws.
+//
+// Research:
+//     the polder's plots drawn apart - NONE: the rolls are `states::polder_states`'s; a dike-pond block's states set here draw nothing, every parcel of it converted and drawn by its ponds (`field_stage._dikeponds`)
 fn polder_drawn(
     plots: &[super::polder::Plot],
     resting: &[usize],
@@ -90,13 +90,13 @@ fn polder_drawn(
     out
 }
 
-/// The polder (T16 D8): the households' paddy as a rice polder or a dike-pond block - its block, dike, outfall, resting plots and,
-/// on a dike-pond, its conversion.
-///
-/// Research:
-///     a rice polder's pocket pond - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a polder may have a pond on a low plot, a little over half the time; the dike-pond ground has none - the comb's own roll (`features::pocket_pond`) over the block's low plots of four ring points, a resting plot never its host, and no pond where no such plot is left (`rice_pond`)
-///     resting only when unsettled - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: an unsettled settlement rests two to four whole plots (`polder::rest`), a settled one none
-///     no resting plot on a dike-pond block - GUESS: research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html silent on a converted block; its parcels are ponds, their banks and a few in standing rice, and none is rested
+// The polder (T16 D8): the households' paddy as a rice polder or a dike-pond block - its block, dike, outfall, resting plots and,
+// on a dike-pond, its conversion.
+//
+// Research:
+//     a rice polder's pocket pond - research/questions/0008-ponds-rocks-and-graves-in-the-middle-of-the-fields.drawing.html: a polder may have a pond on a low plot, a little over half the time; the dike-pond ground has none - the comb's own roll (`features::pocket_pond`) over the block's low plots of four ring points, a resting plot never its host, and no pond where no such plot is left (`rice_pond`)
+//     resting only when unsettled - research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: an unsettled settlement rests two to four whole plots (`polder::rest`), a settled one none
+//     no resting plot on a dike-pond block - GUESS: research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html silent on a converted block; its parcels are ponds, their banks and a few in standing rice, and none is rested
 #[must_use]
 #[expect(
     clippy::too_many_arguments,
@@ -188,8 +188,8 @@ mod tests {
     use super::{polder_stage, rice_pond};
     use crate::field::polder::Plot;
 
-    /// A plot of the block: its row, span and column, a square ring at `(x, y)` (a merged pair's two mid-side points added when
-    /// `pair`), low when it reaches the last row.
+    // A plot of the block: its row, span and column, a square ring at `(x, y)` (a merged pair's two mid-side points added when
+    // `pair`), low when it reaches the last row.
     fn plot(row: usize, col: usize, pair: bool, low: bool) -> Plot {
         #[expect(clippy::cast_precision_loss, reason = "a small count")]
         let (x, y) = (col as f64 * 100.0, row as f64 * 100.0);

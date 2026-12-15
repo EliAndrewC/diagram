@@ -1,7 +1,7 @@
-//! The tagged marks (feature 449 T170): what a mark belongs to, a path's points, a translate and the refusals.
-//!
-//! Research:
-//!     the tagged marks' tests - NONE: fixtures and assertions, deciding nothing about a building
+// The tagged marks (feature 449 T170): what a mark belongs to, a path's points, a translate and the refusals.
+//
+// Research:
+//     the tagged marks' tests - NONE: fixtures and assertions, deciding nothing about a building
 
 use super::{marks, path_points};
 use crate::py::uncaught;
@@ -45,8 +45,8 @@ fn a_path_visits_its_absolute_points() {
     assert!(path_points("C 1").unwrap().is_empty());
 }
 
-/// T182: a relative command's pairs are offsets from the segment's start (they were skipped), a `Z` returns to the subpath's start, a
-/// repeated curve visits each segment's end, and a number with an exponent or a leading point is one number.
+// T182: a relative command's pairs are offsets from the segment's start (they were skipped), a `Z` returns to the subpath's start, a
+// repeated curve visits each segment's end, and a number with an exponent or a leading point is one number.
 #[test]
 fn a_relative_step_is_read_from_where_the_path_stands() {
     let pts = path_points(
@@ -86,7 +86,7 @@ fn a_relative_step_is_read_from_where_the_path_stands() {
     assert!(top > 1.6 && top < 1.7, "{top}");
 }
 
-/// T195: a Bezier is read by its drawn bow, not its ends - Ubame's raked curves, bowed 1 ft, read 0 ft high in the size table.
+// T195: a Bezier is read by its drawn bow, not its ends - Ubame's raked curves, bowed 1 ft, read 0 ft high in the size table.
 #[test]
 fn a_curve_is_read_by_its_drawn_points() {
     let rake = path_points("M 756 384 q 34 -6 68 0").unwrap();
@@ -103,9 +103,9 @@ fn a_curve_is_read_by_its_drawn_points() {
     assert!(flat.iter().all(|p| p.1 == 0.0), "{flat:?}");
 }
 
-/// T195: an arc is read by its drawn curve, not its end point alone - Hoshigaoka's sacred-tree rope, a ring of 5 px radius drawn in two
-/// arcs, was a 10 by 0 px mark in the size table (3.3 by 0.0 ft, a run of 6.7 ft for its 10.5) and stood no farther than its two ends in
-/// the viewBox crop's ink.
+// T195: an arc is read by its drawn curve, not its end point alone - Hoshigaoka's sacred-tree rope, a ring of 5 px radius drawn in two
+// arcs, was a 10 by 0 px mark in the size table (3.3 by 0.0 ft, a run of 6.7 ft for its 10.5) and stood no farther than its two ends in
+// the viewBox crop's ink.
 #[test]
 fn an_arc_is_read_by_its_drawn_curve() {
     let rope = "M581.0,800.0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0";
@@ -161,8 +161,8 @@ fn a_translate_moves_the_ink_and_a_bad_one_is_refused() {
     );
 }
 
-/// T182: an attribute in single quotes, or spaced about its `=`, is read (it read as absent: a single-quoted `data-kind` untagged, its
-/// box at the origin).
+// T182: an attribute in single quotes, or spaced about its `=`, is read (it read as absent: a single-quoted `data-kind` untagged, its
+// box at the origin).
 #[test]
 fn an_attribute_in_either_quote_is_read() {
     let ms =

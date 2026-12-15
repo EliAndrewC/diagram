@@ -1,5 +1,5 @@
-//! A tree whose git directory goes between the hand-in's ask and its commit, a rest no file can hold, and a superseded batch's fix-up
-//! kept for a carry (lane-74's fix-up r118).
+// A tree whose git directory goes between the hand-in's ask and its commit, a rest no file can hold, and a superseded batch's fix-up
+// kept for a carry (lane-74's fix-up r118).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

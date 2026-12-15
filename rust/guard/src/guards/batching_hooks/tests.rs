@@ -1,4 +1,4 @@
-//! The guard on a clock of its own (`tests/hooks/test-batching-hooks.sh`, replayed through the shim, is the verdict).
+// The guard on a clock of its own (`tests/hooks/test-batching-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::Path;
 
@@ -31,7 +31,7 @@ fn read() -> Value {
     json!({"session_id": "s", "tool_name": "Read", "tool_input": {"file_path": "/a.md"}})
 }
 
-/// A serial turn at `at`: a pre, then a post a moment later.
+// A serial turn at `at`: a pre, then a post a moment later.
 fn turn(d: &Path, input: &Value, at: u64) -> Vec<Answer> {
     let got = fire(d, "PreToolUse", input, at);
     fire(d, "PostToolUse", input, at + 5);
@@ -142,7 +142,7 @@ fn the_state_directory_has_a_default() {
     );
 }
 
-/// The suite's clock (T98): a file of milliseconds, read only beside a fixture's state directory; anything else is the wall clock.
+// The suite's clock (T98): a file of milliseconds, read only beside a fixture's state directory; anything else is the wall clock.
 #[test]
 fn a_fixture_s_clock_file_is_its_time_and_nothing_else_s() {
     let d = dir("clock");

@@ -1,18 +1,18 @@
-//! A HOLD'S WAIT IN AN `origin` BATCH (feature 461 T123): the changes a first-pass hold left waiting (T109) are put off by the batch
-//! step - formed into no batch - while their hold is fresh, and the runner goes on. Until T123 the batch's end stopped the runner,
-//! so a hand-in arriving after it waited for a `make lane-start`, and every start formed the held change again, to be refused again
-//! until the task holding it landed (observed 2026-11-28 by reading `batch::form` against T109's wait).
-//!
-//! THE RULE: the batch's `landed` line carries the `hold` (`rows`, `held`, `commands`, `attempt`, `main` - `origin/main` as the batch
-//! ended - `at`, the runner's clock, and `again`, whether an earlier `landed` line held the same changes on the same rows); a waiting
-//! change the LAST such line holds is put off while `origin/main` stands at its `main` and its recheck is not due
-//! ([`HOLD_RECHECK_S`], the staged setting's knob, 464 T01: the first pass alone reads whether a row still refuses, and it runs before
-//! the gate). A landing moves main - the holding task's, by the lane or by hand - so the held change is asked again after it; a hold
-//! that ends without main moving (the coordinator tree's mark moved) is asked at the recheck. Later hand-ins land past a put-off change: it
-//! cannot land while its hold stands, and cutting the batch at it stood every later hand-in behind it (the incident of 2026-11-28,
-//! T123's line). The hold's coordinator line is written once a hold (`again` false): a recheck held again says nothing new and its
-//! batch's own line is not written where it landed and ejected nothing. Labels: the recheck a GUESS knob (shared); putting the held
-//! change off rather than cutting at it the algorithmically easier route the record leaves open.
+// A HOLD'S WAIT IN AN `origin` BATCH (feature 461 T123): the changes a first-pass hold left waiting (T109) are put off by the batch
+// step - formed into no batch - while their hold is fresh, and the runner goes on. Until T123 the batch's end stopped the runner,
+// so a hand-in arriving after it waited for a `make lane-start`, and every start formed the held change again, to be refused again
+// until the task holding it landed (observed 2026-11-28 by reading `batch::form` against T109's wait).
+//
+// THE RULE: the batch's `landed` line carries the `hold` (`rows`, `held`, `commands`, `attempt`, `main` - `origin/main` as the batch
+// ended - `at`, the runner's clock, and `again`, whether an earlier `landed` line held the same changes on the same rows); a waiting
+// change the LAST such line holds is put off while `origin/main` stands at its `main` and its recheck is not due
+// ([`HOLD_RECHECK_S`], the staged setting's knob, 464 T01: the first pass alone reads whether a row still refuses, and it runs before
+// the gate). A landing moves main - the holding task's, by the lane or by hand - so the held change is asked again after it; a hold
+// that ends without main moving (the coordinator tree's mark moved) is asked at the recheck. Later hand-ins land past a put-off change: it
+// cannot land while its hold stands, and cutting the batch at it stood every later hand-in behind it (the incident of 2026-11-28,
+// T123's line). The hold's coordinator line is written once a hold (`again` false): a recheck held again says nothing new and its
+// batch's own line is not written where it landed and ejected nothing. Labels: the recheck a GUESS knob (shared); putting the held
+// change off rather than cutting at it the algorithmically easier route the record leaves open.
 
 use std::collections::BTreeSet;
 
@@ -22,8 +22,8 @@ use super::snapshot::HOLD_RECHECK_S;
 use super::{git, named, Lane, Run};
 use crate::log::HandIn;
 
-/// `origin/main` read from the coordinator's tree, as the step and a batch's end read it (no fetch: the lane's pushes and the coordinator's
-/// own move it).
+// `origin/main` read from the coordinator's tree, as the step and a batch's end read it (no fetch: the lane's pushes and the coordinator's
+// own move it).
 fn main_of(l: &Lane) -> String {
     git(&l.coordinator_tree(), &["rev-parse", "origin/main"])
         .1
@@ -31,8 +31,8 @@ fn main_of(l: &Lane) -> String {
         .to_owned()
 }
 
-/// The shas the step puts off (the module's doc): those the last `landed` line holding them holds at today's `origin/main`, its recheck
-/// not due.
+// The shas the step puts off (the module's doc): those the last `landed` line holding them holds at today's `origin/main`, its recheck
+// not due.
 pub(super) fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
     let (main, now) = (main_of(l), (l.now)());
     let mut seen = BTreeSet::new();
@@ -59,7 +59,7 @@ pub(super) fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
     out
 }
 
-/// The `hold` a batch's `landed` line carries, where a hold left changes waiting; none where none did.
+// The `hold` a batch's `landed` line carries, where a hold left changes waiting; none where none did.
 pub(super) fn record(l: &Lane, lane: &[Value], b: &Run) -> Option<Value> {
     if b.waited.is_empty() {
         return None;
@@ -76,7 +76,7 @@ pub(super) fn record(l: &Lane, lane: &[Value], b: &Run) -> Option<Value> {
     )
 }
 
-/// The hold's coordinator line, once a hold (the module's doc).
+// The hold's coordinator line, once a hold (the module's doc).
 pub(super) fn say(l: &Lane, id: &str, b: &Run, hold: &Value) -> Result<(), String> {
     if hold["again"] == true {
         return Ok(());

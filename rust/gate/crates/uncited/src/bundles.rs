@@ -1,8 +1,8 @@
-//! THE FILTER (feature 312 FR-008): the `source-filter` agent over BUNDLES of whole pages (plan D5, plan review 2026-10-02: never a front
-//! cut). A bundle closes at about 150,000 characters or 60,000 estimated tokens, whichever comes first - a CJK character is about a token
-//! where a Latin one is about a quarter (research.md R3); a page over that goes alone, in parts of 20,000 estimated tokens, each a file the
-//! agent reads whole. The agent writes `verdicts.jsonl` beside the bundle's `MANIFEST.md`; [`apply`] refuses a bundle whose verdicts miss
-//! an id, carry an unknown reason, or give a NOT-KEPT no reason. The write-ups' drafts (FR-012, plan D9) are bundled the same way.
+// THE FILTER (feature 312 FR-008): the `source-filter` agent over BUNDLES of whole pages (plan D5, plan review 2026-10-02: never a front
+// cut). A bundle closes at about 150,000 characters or 60,000 estimated tokens, whichever comes first - a CJK character is about a token
+// where a Latin one is about a quarter (research.md R3); a page over that goes alone, in parts of 20,000 estimated tokens, each a file the
+// agent reads whole. The agent writes `verdicts.jsonl` beside the bundle's `MANIFEST.md`; [`apply`] refuses a bundle whose verdicts miss
+// an id, carry an unknown reason, or give a NOT-KEPT no reason. The write-ups' drafts (FR-012, plan D9) are bundled the same way.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -23,36 +23,36 @@ use crate::{mkdir, Error, Result, KEPT, REASONS};
 pub const BUNDLE_CHARS: usize = 150_000;
 pub const BUNDLE_TOKENS: usize = 60_000;
 pub const PART_TOKENS: usize = 20_000;
-/// The Read tool returns about 60,000 characters of a file; a part longer was read in part (feature 312, 2026-10-02).
+// The Read tool returns about 60,000 characters of a file; a part longer was read in part (feature 312, 2026-10-02).
 pub const PART_CHARS: usize = 50_000;
-/// A draft bundle's pages, at most.
+// A draft bundle's pages, at most.
 pub const DRAFT_PAGES: usize = 15;
 
-/// Where the bundles' contracts live: the gate's own tree (the Python's `HERE.parents[1]`), not the root it runs on.
+// Where the bundles' contracts live: the gate's own tree (the Python's `HERE.parents[1]`), not the root it runs on.
 pub struct Contracts {
     pub tree: PathBuf,
 }
 
 impl Contracts {
-    /// The `source-filter` contract.
+    // The `source-filter` contract.
     #[must_use]
     pub fn filter(&self) -> PathBuf {
         self.tree.join(".claude/agents/source-filter.md")
     }
 
-    /// The write-up contract.
+    // The write-up contract.
     #[must_use]
     pub fn writeup(&self) -> PathBuf {
         self.tree
             .join("specs/312-uncited-source-catalog/writeup-contract.md")
     }
 
-    /// The `source-filter` contract without its frontmatter, copied into every bundle as `CONTRACT.md`: a session that has not restarted
-    /// since the agent file was added cannot dispatch it by name, and dispatches an ad-hoc Opus agent on the same contract instead
-    /// (research.md R2) - which then reads nothing under the repository.
-    ///
-    /// # Errors
-    /// The file will not read, or its frontmatter does not close (the Python's `IndexError`).
+    // The `source-filter` contract without its frontmatter, copied into every bundle as `CONTRACT.md`: a session that has not restarted
+    // since the agent file was added cannot dispatch it by name, and dispatches an ad-hoc Opus agent on the same contract instead
+    // (research.md R2) - which then reads nothing under the repository.
+    //
+    // # Errors
+    // The file will not read, or its frontmatter does not close (the Python's `IndexError`).
     pub fn body(&self) -> Result<String> {
         let text = read_text(&self.filter())?;
         if !text.starts_with("---\n") {
@@ -67,7 +67,7 @@ impl Contracts {
     }
 }
 
-/// A page's first non-blank line, stripped, its first 120 characters.
+// A page's first non-blank line, stripped, its first 120 characters.
 #[must_use]
 pub fn title_of(text: &str) -> String {
     lines(text)
@@ -77,8 +77,8 @@ pub fn title_of(text: &str) -> String {
         .map_or_else(|| "(no text)".to_owned(), |x| first(x, 120))
 }
 
-/// A long page in parts of about `limit` estimated tokens (0: [`PART_TOKENS`]) and at most [`PART_CHARS`] characters, cut at a line where
-/// one falls.
+// A long page in parts of about `limit` estimated tokens (0: [`PART_TOKENS`]) and at most [`PART_CHARS`] characters, cut at a line where
+// one falls.
 #[must_use]
 pub fn split(text: &str, limit: usize) -> Vec<String> {
     let limit = if limit == 0 { PART_TOKENS } else { limit };
@@ -107,10 +107,10 @@ pub fn split(text: &str, limit: usize) -> Vec<String> {
     parts
 }
 
-/// A page and its text.
+// A page and its text.
 pub type Page = (String, String);
 
-/// Pages into bundles: each closes at [`BUNDLE_CHARS`] or [`BUNDLE_TOKENS`]; a page over either goes alone.
+// Pages into bundles: each closes at [`BUNDLE_CHARS`] or [`BUNDLE_TOKENS`]; a page over either goes alone.
 #[must_use]
 pub fn groups(pages: Vec<Page>) -> Vec<Vec<Page>> {
     let (mut out, mut cur, mut chars_in, mut toks) = (Vec::new(), Vec::new(), 0, 0);
@@ -133,7 +133,7 @@ pub fn groups(pages: Vec<Page>) -> Vec<Vec<Page>> {
     out
 }
 
-/// `f"{n:,}"`.
+// `f"{n:,}"`.
 #[must_use]
 pub fn commas(n: usize) -> String {
     let digits = n.to_string();
@@ -147,7 +147,7 @@ pub fn commas(n: usize) -> String {
     out
 }
 
-/// A filter bundle's manifest head.
+// A filter bundle's manifest head.
 #[must_use]
 pub fn manifest_head(name: &str, n: usize) -> String {
     format!(
@@ -156,7 +156,7 @@ pub fn manifest_head(name: &str, n: usize) -> String {
     )
 }
 
-/// A draft bundle's manifest head.
+// A draft bundle's manifest head.
 #[must_use]
 pub fn draft_head(name: &str, n: usize) -> String {
     format!(
@@ -166,13 +166,13 @@ pub fn draft_head(name: &str, n: usize) -> String {
     )
 }
 
-/// One page of a bundle: its id, URL and text.
+// One page of a bundle: its id, URL and text.
 pub type Item = (String, String, String);
 
-/// A bundle written: each page's text in its own files, the MANIFEST naming them, the contract beside them.
-///
-/// # Errors
-/// The contract, or a write.
+// A bundle written: each page's text in its own files, the MANIFEST naming them, the contract beside them.
+//
+// # Errors
+// The contract, or a write.
 pub fn write_bundle(d: &Path, pages: &[Item], contracts: &Contracts) -> Result<()> {
     mkdir(d)?;
     write_text(&d.join("CONTRACT.md"), &contracts.body()?)?;
@@ -207,17 +207,17 @@ pub fn write_bundle(d: &Path, pages: &[Item], contracts: &Contracts) -> Result<(
     )
 }
 
-/// `urlsplit(url).netloc`, or its `ValueError`.
+// `urlsplit(url).netloc`, or its `ValueError`.
 fn netloc(url: &str) -> Result<String> {
     l7r_gate_research::verbatim::fetch::urlsplit(url)
         .map(|p| p[1].clone())
         .map_err(|e| Error::new("ValueError", e))
 }
 
-/// The set's pages with saved text as filter bundles under `out`, numbered from `start`, the pages by host; returns each bundle's directory.
-///
-/// # Errors
-/// The cache, a URL that will not split, a bundle's write.
+// The set's pages with saved text as filter bundles under `out`, numbered from `start`, the pages by host; returns each bundle's directory.
+//
+// # Errors
+// The cache, a URL that will not split, a bundle's write.
 pub fn bundle(
     root: &Path,
     urls: &[String],
@@ -249,7 +249,7 @@ pub fn bundle(
     Ok(dirs)
 }
 
-/// `f"{k:0{w}d}"`: a number zero-padded to `w` digits, its sign first.
+// `f"{k:0{w}d}"`: a number zero-padded to `w` digits, its sign first.
 #[must_use]
 pub fn padded(k: i64, w: usize) -> String {
     if k < 0 {
@@ -263,7 +263,7 @@ pub fn padded(k: i64, w: usize) -> String {
     }
 }
 
-/// The bundle's verdicts by id, and every problem with them (FR-008's shape).
+// The bundle's verdicts by id, and every problem with them (FR-008's shape).
 pub type Verdicts = (Vec<(String, Value)>, Vec<String>);
 
 fn ids_of(d: &Path) -> Result<Map<String, Value>> {
@@ -279,10 +279,10 @@ fn ids_of(d: &Path) -> Result<Map<String, Value>> {
     }
 }
 
-/// The bundle's verdicts by id (a later line for an id replacing an earlier), and every problem with them (FR-008's shape).
-///
-/// # Errors
-/// The ids, a line that is no mapping, a reason list that is not one.
+// The bundle's verdicts by id (a later line for an id replacing an earlier), and every problem with them (FR-008's shape).
+//
+// # Errors
+// The ids, a line that is no mapping, a reason list that is not one.
 pub fn read_verdicts(d: &Path) -> Result<Verdicts> {
     let ids = ids_of(d)?;
     let path = d.join("verdicts.jsonl");
@@ -350,8 +350,8 @@ pub fn read_verdicts(d: &Path) -> Result<Verdicts> {
     Ok((got, problems))
 }
 
-/// `not v.get("reasons") or any(r not in REASONS for r in v["reasons"])`, inverted: a list (or a text, read a character at a time, as
-/// Python iterates one) of known reasons, at least one.
+// `not v.get("reasons") or any(r not in REASONS for r in v["reasons"])`, inverted: a list (or a text, read a character at a time, as
+// Python iterates one) of known reasons, at least one.
 fn reasons_ok(reasons: Option<&Value>) -> Result<bool> {
     match reasons {
         None | Some(Value::String(_)) => Ok(false),
@@ -381,11 +381,11 @@ fn refused(d: &Path, problems: &[String]) -> Error {
     )
 }
 
-/// A bundle's verdicts written: the not-kept lines and the kept pages; each domain the agent proposes blocking said on `out`, for the GM
-/// (only the GM adds a domain, FR-001). Returns the counts `make uncited DO=apply` prints.
-///
-/// # Errors
-/// A problem with the verdicts (`ValueError`, every one), the ids, the lists.
+// A bundle's verdicts written: the not-kept lines and the kept pages; each domain the agent proposes blocking said on `out`, for the GM
+// (only the GM adds a domain, FR-001). Returns the counts `make uncited DO=apply` prints.
+//
+// # Errors
+// A problem with the verdicts (`ValueError`, every one), the ids, the lists.
 pub fn apply(root: &Path, d: &Path, out: &mut String) -> Result<Value> {
     let (got, problems) = read_verdicts(d)?;
     if !problems.is_empty() {
@@ -436,10 +436,10 @@ pub fn apply(root: &Path, d: &Path, out: &mut String) -> Result<Value> {
     Ok(json!({"kept": keep.len(), "not-kept": nk.len(), "proposed": proposed.len()}))
 }
 
-/// A calibration run against its labels (`answers`: id -> KEEP | NOT-KEPT): per leg, agreed of total.
-///
-/// # Errors
-/// A problem with the verdicts (`ValueError`), a label that is neither, an id with no verdict (`KeyError`).
+// A calibration run against its labels (`answers`: id -> KEEP | NOT-KEPT): per leg, agreed of total.
+//
+// # Errors
+// A problem with the verdicts (`ValueError`), a label that is neither, an id with no verdict (`KeyError`).
 pub fn score(d: &Path, answers: &Value) -> Result<Value> {
     let (got, problems) = read_verdicts(d)?;
     if !problems.is_empty() {
@@ -475,10 +475,10 @@ pub fn score(d: &Path, answers: &Value) -> Result<Value> {
     )
 }
 
-/// Every tag value with its explanation, from the record's own vocabulary (the source-applicability contract's form).
-///
-/// # Errors
-/// The vocabulary will not load.
+// Every tag value with its explanation, from the record's own vocabulary (the source-applicability contract's form).
+//
+// # Errors
+// The vocabulary will not load.
 pub fn vocabulary_block(root: &Path) -> Result<String> {
     let vocab = l7r_gate_research::record::source_tags::load_vocabulary(
         &crate::base(root).join("research"),
@@ -488,11 +488,11 @@ pub fn vocabulary_block(root: &Path) -> Result<String> {
     ))
 }
 
-/// The kept pages with no entry yet as draft bundles under `out`, [`DRAFT_PAGES`] a bundle (within the token budget), each with the
-/// drafting contract and the keys already taken.
-///
-/// # Errors
-/// The lists, the cache, the contracts, the vocabulary, a write.
+// The kept pages with no entry yet as draft bundles under `out`, [`DRAFT_PAGES`] a bundle (within the token budget), each with the
+// drafting contract and the keys already taken.
+//
+// # Errors
+// The lists, the cache, the contracts, the vocabulary, a write.
 pub fn draft_bundles(
     root: &Path,
     out: &Path,

@@ -1,5 +1,5 @@
-//! The archive's housekeeping and lookups (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record), on the research crate's test
-//! record and a local archive.
+// The archive's housekeeping and lookups (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record), on the research crate's test
+// record and a local archive.
 
 use std::path::Path;
 
@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use super::*;
 use crate::testkit::{git, Fake, World, PDF};
 
-/// The world, its one fixture row given the URL every reader of the rows needs.
+// The world, its one fixture row given the URL every reader of the rows needs.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     put(
@@ -171,7 +171,7 @@ fn too_big_names_each_file_over_githubs_limit() {
     assert!(refused_line("folder", &[], &folder).contains("at least 2 parts"));
 }
 
-/// The download list and the access states `entry_keys_of` reads, with entry 3 naming no key.
+// The download list and the access states `entry_keys_of` reads, with entry 3 naming no key.
 fn download_list(w: &World) {
     put(
         w,
@@ -280,8 +280,8 @@ fn the_inbox_archives_confirms_and_removes_what_it_places() {
     assert!(w.gm.join("huge.pdf").exists());
 }
 
-/// Split from the test above (feature 449 T160: the two took 2.5 s, most of it the over-limit copy the sync placed): the inbox's
-/// refusals, on a world of their own whose archive is cloned first, as the placing above left it.
+// Split from the test above (feature 449 T160: the two took 2.5 s, most of it the over-limit copy the sync placed): the inbox's
+// refusals, on a world of their own whose archive is cloned first, as the placing above left it.
 #[test]
 fn a_refused_push_deletes_nothing_and_a_table_entry_that_is_no_mapping_is_refused() {
     let w = world("ops-inbox-refused");
@@ -506,7 +506,7 @@ fn consulted_archives_the_kept_pages_in_lanes() {
     assert!(row_files(&w.root).len() >= 3);
 }
 
-/// Three kept pages, two of one host.
+// Three kept pages, two of one host.
 fn kept_three(w: &World) {
     let kept: String = ["https://k.org/1", "https://k.org/2", "https://j.org/3"]
         .iter()
@@ -515,8 +515,8 @@ fn kept_three(w: &World) {
     l7r_gate_research::fixture::put(&w.root, KEPT, &kept);
 }
 
-/// No limit and no lane count: every kept page in one lane; and a lane whose browser will not start is the run's error. Apart from the
-/// limited run above, on a world of its own - the two runs' pushes together were past FR-008's tenth of a second (feature 449 T167).
+// No limit and no lane count: every kept page in one lane; and a lane whose browser will not start is the run's error. Apart from the
+// limited run above, on a world of its own - the two runs' pushes together were past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fails_it() {
     let w = world("ops-consulted-all");
@@ -547,8 +547,8 @@ fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fa
     );
 }
 
-/// The last push refused: exit 1. Apart from the test above, whose archive it never read, on a world of its own: the two together
-/// pushed past FR-008's tenth of a second (feature 449 T167).
+// The last push refused: exit 1. Apart from the test above, whose archive it never read, on a world of its own: the two together
+// pushed past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn consulted_whose_last_push_is_refused_exits_one() {
     let w = world("ops-consulted-refused");
@@ -894,8 +894,8 @@ fn the_relayout_moves_the_first_captures_and_their_rows() {
     assert_eq!(relayout::relayout(&w.root, &store).unwrap(), 0);
 }
 
-/// A refused push, after the table is written, and a row with no URL: apart from the test above on a world of their own holding the
-/// capture the row names - the three relayouts' pushes together were past FR-008's tenth of a second (feature 449 T167).
+// A refused push, after the table is written, and a row with no URL: apart from the test above on a world of their own holding the
+// capture the row names - the three relayouts' pushes together were past FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn a_relayout_whose_push_is_refused_says_so_and_a_row_with_no_url_is_refused() {
     let w = world("ops-relayout-refused");

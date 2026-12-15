@@ -1,8 +1,8 @@
-//! ONE FEATURE'S ROWS (feature 395's step-back, hour:395@1): `--write specs/395-.../checks.md` from the main session wrote rows for every
-//! owed pass in the clone - 396's and 397's spec reviews among them - each claiming 395's checks file as where it was acted on. A write
-//! that names a feature's specs directory now writes only the passes that feature's work can be traced to: a subject naming the feature,
-//! one of its questions (the claims sheet, its implementation check, its briefs' SECTION= lines), or a `key-<key>` bundle of a source
-//! those questions cite. The rest stay owed for the feature that ran them.
+// ONE FEATURE'S ROWS (feature 395's step-back, hour:395@1): `--write specs/395-.../checks.md` from the main session wrote rows for every
+// owed pass in the clone - 396's and 397's spec reviews among them - each claiming 395's checks file as where it was acted on. A write
+// that names a feature's specs directory now writes only the passes that feature's work can be traced to: a subject naming the feature,
+// one of its questions (the claims sheet, its implementation check, its briefs' SECTION= lines), or a `key-<key>` bundle of a source
+// those questions cite. The rest stay owed for the feature that ran them.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -24,10 +24,10 @@ static FEATURE_DIR: LazyLock<Regex> = LazyLock::new(|| re(r"specs/(\d{3})-"));
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])(\d{4})(?!\d)"));
 static CHECKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- (\d{4}):"));
 static SECTION: LazyLock<Regex> = LazyLock::new(|| re(r"SECTION=(\d{4})"));
-/// A CLAIMS ROUND'S PASS IS THE ACTIVE FEATURE'S (feature 405 T39, D13): its bundle is the clone's own (`make claims-bundle`, `make
-/// claims-triage`) and its prompt names no feature - T14's landing refused once on three impl-drift passes for that. A WORK-BUDGET PASS
-/// IS THE ACTIVE FEATURE'S TOO (feature 444 FR-015): its bundle (`make work-budget-bundle`) is the clone's own and its prompt names only
-/// the bundle - nine greenfield passes stayed owed under a WRITE naming the feature.
+// A CLAIMS ROUND'S PASS IS THE ACTIVE FEATURE'S (feature 405 T39, D13): its bundle is the clone's own (`make claims-bundle`, `make
+// claims-triage`) and its prompt names no feature - T14's landing refused once on three impl-drift passes for that. A WORK-BUDGET PASS
+// IS THE ACTIVE FEATURE'S TOO (feature 444 FR-015): its bundle (`make work-budget-bundle`) is the clone's own and its prompt names only
+// the bundle - nine greenfield passes stayed owed under a WRITE naming the feature.
 static OWN_BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"l7r-check/(?:claims-(?:owed|triage)|work-budget-(?:budget|audit|table)-)")
 });
@@ -37,7 +37,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// Every group-1 match.
+// Every group-1 match.
 fn all(pattern: &Regex, text: &str) -> BTreeSet<String> {
     pattern
         .captures_iter(text)
@@ -46,7 +46,7 @@ fn all(pattern: &Regex, text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The first match's group 1 (`re.search(...).group(1)`).
+// The first match's group 1 (`re.search(...).group(1)`).
 fn first_group(pattern: &Regex, text: &str) -> Option<String> {
     pattern
         .captures(text)
@@ -56,18 +56,18 @@ fn first_group(pattern: &Regex, text: &str) -> Option<String> {
         .map(|m| m.as_str().to_owned())
 }
 
-/// The feature number a `--write` names by its specs directory, if any.
+// The feature number a `--write` names by its specs directory, if any.
 #[must_use]
 pub fn feature_of(write: &str) -> Option<String> {
     first_group(&FEATURE_DIR, write)
 }
 
-/// A file read as `read_text(encoding="utf-8")`: the raise where it is not UTF-8.
+// A file read as `read_text(encoding="utf-8")`: the raise where it is not UTF-8.
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The entries of `dir` whose name `keep` takes (one level of `Path.glob`), in listing order.
+// The entries of `dir` whose name `keep` takes (one level of `Path.glob`), in listing order.
 fn entries(dir: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -78,11 +78,11 @@ fn entries(dir: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The question numbers feature `num` worked: its claims on the sheet and the numbers its own files name (`feature_questions`).
-///
-/// # Errors
-///
-/// Where a file read is not UTF-8 (the Python's raise).
+// The question numbers feature `num` worked: its claims on the sheet and the numbers its own files name (`feature_questions`).
+//
+// # Errors
+//
+// Where a file read is not UTF-8 (the Python's raise).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "fnmatch on Linux is case-sensitive, as the Python's globs of `*.md` and `*.html` were"
@@ -116,7 +116,7 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
     Ok(out)
 }
 
-/// Every `agent-<id>.jsonl` under `dir` and the directories below it, not through a link, as `**` walks.
+// Every `agent-<id>.jsonl` under `dir` and the directories below it, not through a link, as `**` walks.
 fn walk(dir: &Path, name: &str, out: &mut Vec<PathBuf>) {
     for path in std::fs::read_dir(dir)
         .into_iter()
@@ -134,7 +134,7 @@ fn walk(dir: &Path, name: &str, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// The first five lines of a transcript read as JSON, the ones that are not skipped (`_lines_of`).
+// The first five lines of a transcript read as JSON, the ones that are not skipped (`_lines_of`).
 fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
     let Some(path) = path.filter(|p| p.is_file()) else {
         return Ok(Vec::new());
@@ -147,9 +147,9 @@ fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
         .collect())
 }
 
-/// A check-wave unit's own prompt: its logged subject is the workflow's framing ("[Workflow harness - computed task] ..."), so the prompt
-/// naming its bundle is read from the agent's transcript (its first user message) (`_unit_prompt`). A wave's agents are kept under
-/// `subagents/workflows/<run>/`, one level below where `review_cost.transcript` looks.
+// A check-wave unit's own prompt: its logged subject is the workflow's framing ("[Workflow harness - computed task] ..."), so the prompt
+// naming its bundle is read from the agent's transcript (its first user message) (`_unit_prompt`). A wave's agents are kept under
+// `subagents/workflows/<run>/`, one level below where `review_cost.transcript` looks.
 fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
     let agent = text(p, "agent");
     let mut hits = Vec::new();
@@ -196,7 +196,7 @@ fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
     Ok(String::new())
 }
 
-/// The number of the feature `.specify/feature.json` names (this tree's active feature), or "" (`_active_feature`).
+// The number of the feature `.specify/feature.json` names (this tree's active feature), or "" (`_active_feature`).
 fn active_feature(repo: &Path) -> Result<String, String> {
     let Some(rec) = std::fs::read_to_string(repo.join(".specify/feature.json"))
         .ok()
@@ -213,11 +213,11 @@ fn active_feature(repo: &Path) -> Result<String, String> {
     Ok(feature_of(&format!("{fd}-")).unwrap_or_default())
 }
 
-/// Whether feature `num`'s work can be traced to this pass (`belongs`).
-///
-/// # Errors
-///
-/// Where a file read is not UTF-8 or a transcript's first lines made the Python raise.
+// Whether feature `num`'s work can be traced to this pass (`belongs`).
+//
+// # Errors
+//
+// Where a file read is not UTF-8 or a transcript's first lines made the Python raise.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "fnmatch on Linux is case-sensitive, as the Python's globs of `*.md` and `*.html` were"

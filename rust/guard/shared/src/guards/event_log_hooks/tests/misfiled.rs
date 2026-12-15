@@ -1,5 +1,5 @@
-//! Feature 451 T53: the shapes T26's chain still filed wrong, each found in the 449 and 385 logs after T26 landed (observed
-//! 2026-11-21, method: `make events-refile DRY=1`'s 21 moves and 23 lines left, each joined to its subagent's meta file and transcript).
+// Feature 451 T53: the shapes T26's chain still filed wrong, each found in the 449 and 385 logs after T26 landed (observed
+// 2026-11-21, method: `make events-refile DRY=1`'s 21 moves and 23 lines left, each joined to its subagent's meta file and transcript).
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use super::{last_line, none, want, Builders, Filed};
 const SID: &str = "s-t53";
 
 impl Builders {
-    /// The log a payload's line went to at `t`, its task, and whether it is marked `fallback`.
+    // The log a payload's line went to at `t`, its task, and whether it is marked `fallback`.
     fn filed_at(&self, p: &Value, t: &str) -> Filed {
         let log = append(p, t, &self.d, &none).unwrap();
         let row = last_line(&log);
@@ -22,7 +22,7 @@ impl Builders {
         )
     }
 
-    /// The main session's Agent call, `ev` its half; `aid` the agent its launch returned.
+    // The main session's Agent call, `ev` its half; `aid` the agent its launch returned.
     fn dispatch(
         &self,
         id: &str,
@@ -40,15 +40,15 @@ impl Builders {
         p
     }
 
-    /// A subagent's start; `aid` has no meta file on disk, as at every first start (measured 2026-11-21: the meta file is written
-    /// 24-29 ms after the `SubagentStart` hook's line).
+    // A subagent's start; `aid` has no meta file on disk, as at every first start (measured 2026-11-21: the meta file is written
+    // 24-29 ms after the `SubagentStart` hook's line).
     fn start(&self, aid: &str, kind: &str) -> Value {
         json!({"hook_event_name": "SubagentStart", "cwd": self.cwd, "session_id": SID, "transcript_path": self.transcript,
             "agent_id": aid, "agent_type": kind})
     }
 }
 
-/// A subagent's FIRST start fires before its meta file exists: filed by the dispatch it came from, not by feature.json.
+// A subagent's FIRST start fires before its meta file exists: filed by the dispatch it came from, not by feature.json.
 #[test]
 fn a_subagent_start_before_its_meta_file_is_filed_by_its_dispatch() {
     let b = Builders::new("t53-start");
@@ -137,7 +137,7 @@ fn a_subagent_start_before_its_meta_file_is_filed_by_its_dispatch() {
     );
 }
 
-/// A start is filed only by a call that could have started it: of its type, or the review-round twin, inside the window.
+// A start is filed only by a call that could have started it: of its type, or the review-round twin, inside the window.
 #[test]
 fn a_start_is_filed_only_by_a_call_of_its_type_inside_the_window() {
     let b = Builders::new("t53-window");
@@ -196,8 +196,8 @@ fn a_start_is_filed_only_by_a_call_of_its_type_inside_the_window() {
     );
 }
 
-/// A builder's make call naming another feature's `F=` with no `T=` (`make task-add F=449` from a 451 T36 builder) is the builder's
-/// time: filed by its brief, feature and task from one source; a call carrying its own `T=` keeps its `F=`.
+// A builder's make call naming another feature's `F=` with no `T=` (`make task-add F=449` from a 451 T36 builder) is the builder's
+// time: filed by its brief, feature and task from one source; a call carrying its own `T=` keeps its `F=`.
 #[test]
 fn a_builders_f_without_its_own_t_is_filed_by_its_brief() {
     let b = Builders::new("t53-brief");
@@ -219,7 +219,7 @@ fn a_builders_f_without_its_own_t_is_filed_by_its_brief() {
     );
 }
 
-/// A heredoc's body is text written to a file, never the command's own words: an `F=` or `T=` quoted in it names nothing.
+// A heredoc's body is text written to a file, never the command's own words: an `F=` or `T=` quoted in it names nothing.
 #[test]
 fn an_f_or_t_inside_a_heredoc_names_nothing() {
     let b = Builders::new("t53-heredoc");
@@ -246,8 +246,8 @@ fn an_f_or_t_inside_a_heredoc_names_nothing() {
     );
 }
 
-/// A brief naming only a task (`T47 plan review`) is not filed by a start weeks old: 385's T47 of 2026-10-18 took a 451 T47
-/// builder's three spec-fidelity rounds of 2026-11-21 into 385's log.
+// A brief naming only a task (`T47 plan review`) is not filed by a start weeks old: 385's T47 of 2026-10-18 took a 451 T47
+// builder's three spec-fidelity rounds of 2026-11-21 into 385's log.
 #[test]
 fn a_task_only_brief_is_not_filed_by_a_stale_start() {
     let b = Builders::new("t53-stale");
@@ -277,7 +277,7 @@ fn a_task_only_brief_is_not_filed_by_a_stale_start() {
     );
 }
 
-/// The side file: only an Agent call's two halves, with an id and a plain session; read back from its last 64 KiB, at a `now` that parses.
+// The side file: only an Agent call's two halves, with an id and a plain session; read back from its last 64 KiB, at a `now` that parses.
 #[test]
 fn the_side_file_keeps_only_an_agent_calls_halves() {
     use super::super::dispatches::{briefs_at_start, record};

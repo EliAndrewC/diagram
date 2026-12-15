@@ -1,5 +1,5 @@
-//! `l7r-gate own-split` (461 T36): a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's,
-//! from a world, and its command line over a real repository.
+// `l7r-gate own-split` (461 T36): a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's,
+// from a world, and its command line over a real repository.
 
 use std::path::Path;
 

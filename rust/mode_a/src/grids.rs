@@ -1,75 +1,75 @@
-//! The audit's raster measurements (feature 449 T174): `l7r/diagram/tools/pack_audit/grids.py` ported whole - the occupancy grids
-//! ([`grids`]) and what is counted on them: [`coverage`], [`perimeter_hugging_pct`], [`top_vacant_rects`], [`region_density`]. The size
-//! marks read its [`FTPX`]; the audit's core reads the rest next (the plan's step 1).
-//!
-//! Every count and figure is the Python's: a cell index is `int(float // int)` as `CPython` computes a float floor division
-//! ([`crate::py::floordiv`]), a share is the Python's int-by-int division, and an area its `round()`, half to even.
-//!
-//! THE PYTHON IS DELETED: `grids.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by
-//! `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10).
-//!
-//! Research:
-//!     the grid measures - NONE: a sheet's rects counted on a grid of cells, deciding nothing about a building
+// The audit's raster measurements (feature 449 T174): `l7r/diagram/tools/pack_audit/grids.py` ported whole - the occupancy grids
+// ([`grids`]) and what is counted on them: [`coverage`], [`perimeter_hugging_pct`], [`top_vacant_rects`], [`region_density`]. The size
+// marks read its [`FTPX`]; the audit's core reads the rest next (the plan's step 1).
+//
+// Every count and figure is the Python's: a cell index is `int(float // int)` as `CPython` computes a float floor division
+// ([`crate::py::floordiv`]), a share is the Python's int-by-int division, and an area its `round()`, half to even.
+//
+// THE PYTHON IS DELETED: `grids.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by
+// `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10).
+//
+// Research:
+//     the grid measures - NONE: a sheet's rects counted on a grid of cells, deciding nothing about a building
 
 use l7r_gate_research::Error;
 
 use crate::parse::{ParsedPlan, Rect};
 use crate::py::{floordiv, int, round_int};
 
-/// 3 px = 1 ft.
-///
-/// Research:
-///     feet to pixels - NONE: the audit's 3 px to 1 ft scale, a pixel scale.
+// 3 px = 1 ft.
+//
+// Research:
+//     feet to pixels - NONE: the audit's 3 px to 1 ft scale, a pixel scale.
 pub const FTPX: f64 = 3.0;
 
 // THE PYTHON'S DEFAULT ARGUMENTS, as constants (feature 449 T174): Rust has no default arguments, so each figure `grids.py`'s signatures
 // default to lived here - where its claim can stand beside it. A caller passes them as the Python's caller took them.
 
-/// The grid's cell, px (every measure's `cell=2`).
+// The grid's cell, px (every measure's `cell=2`).
 pub const CELL: usize = 2;
 
-/// The perimeter band's depth for [`perimeter_hugging_pct`], ft (its `depth_ft=25.0`).
-///
-/// Research:
-///     its band depth - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - 25 ("one building-depth" from a wall)
+// The perimeter band's depth for [`perimeter_hugging_pct`], ft (its `depth_ft=25.0`).
+//
+// Research:
+//     its band depth - GUESS: searched, the record silent (feature 417 T38, 2026-10-25) - 25 ("one building-depth" from a wall)
 pub const HUG_DEPTH_FT: f64 = 25.0;
 
-/// How many vacant rectangles [`top_vacant_rects`] reports (its `n=3`).
+// How many vacant rectangles [`top_vacant_rects`] reports (its `n=3`).
 pub const VACANT_N: usize = 3;
 
-/// The smallest vacant rectangle [`top_vacant_rects`] reports, sq ft (its `min_area_sqft=150.0`).
-///
-/// Research:
-///     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N13, 2026-10-25) - 150 (smallest vacant rect reported)
+// The smallest vacant rectangle [`top_vacant_rects`] reports, sq ft (its `min_area_sqft=150.0`).
+//
+// Research:
+//     its search steps and tolerances - GUESS: no source could speak to it, a value of ours (feature 417 T38 pass N13, 2026-10-25) - 150 (smallest vacant rect reported)
 pub const VACANT_MIN_SQFT: f64 = 150.0;
 
-/// The perimeter band's depth a vacant rectangle is zoned by, ft (its `perimeter_depth_ft=25.0`).
-///
-/// Research:
-///     its unstated figures - GUESS: searched, the record silent (feature 417 T38 pass N13, 2026-10-25) - 25 (perimeter band depth)
+// The perimeter band's depth a vacant rectangle is zoned by, ft (its `perimeter_depth_ft=25.0`).
+//
+// Research:
+//     its unstated figures - GUESS: searched, the record silent (feature 417 T38 pass N13, 2026-10-25) - 25 (perimeter band depth)
 pub const VACANT_DEPTH_FT: f64 = 25.0;
 
-/// The tiles of [`region_density`], rows by columns (its `rows=3, cols=3`).
+// The tiles of [`region_density`], rows by columns (its `rows=3, cols=3`).
 pub const DENSITY_TILES: (usize, usize) = (3, 3);
 
-/// One flag a cell, rows of columns.
+// One flag a cell, rows of columns.
 pub type Grid = Vec<Vec<bool>>;
 
-/// A maximal empty rectangle, sized in feet with its SVG-pixel top-left.
+// A maximal empty rectangle, sized in feet with its SVG-pixel top-left.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VacantRect {
     pub w_ft: f64,
     pub h_ft: f64,
-    /// the Python's `round()`, an integer
+    // the Python's `round()`, an integer
     pub area_sqft: i64,
     pub x: f64,
     pub y: f64,
-    /// "central" (courtyard) or "perimeter" (gap in the wall ring)
+    // "central" (courtyard) or "perimeter" (gap in the wall ring)
     pub zone: &'static str,
 }
 
 impl VacantRect {
-    /// Its long axis.
+    // Its long axis.
     #[must_use]
     pub fn orient(&self) -> &'static str {
         if self.w_ft >= self.h_ft {
@@ -80,17 +80,17 @@ impl VacantRect {
     }
 }
 
-/// Building coverage within one tile of the interior grid.
+// Building coverage within one tile of the interior grid.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RegionTile {
     pub row: usize,
     pub col: usize,
     pub coverage_pct: f64,
-    /// the Python's `round()`, an integer
+    // the Python's `round()`, an integer
     pub interior_sqft: i64,
 }
 
-/// The plan's four masks on one grid (the Python's `_Grids`): inside the walls, built, occupied, and court dividers.
+// The plan's four masks on one grid (the Python's `_Grids`): inside the walls, built, occupied, and court dividers.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Grids {
     pub inside: Grid,
@@ -104,7 +104,7 @@ pub struct Grids {
     pub cell: usize,
 }
 
-/// `int(v // cell)`.
+// `int(v // cell)`.
 fn cell_of(v: f64, cell: usize) -> Result<i64, Error> {
     int(floordiv(v, as_f(cell))?)
 }
@@ -117,13 +117,13 @@ fn as_f(n: usize) -> f64 {
     n as f64
 }
 
-/// A grid's extent in cells: `max(1, int(span // cell) + 1)`.
+// A grid's extent in cells: `max(1, int(span // cell) + 1)`.
 fn extent(span: f64, cell: usize) -> Result<usize, Error> {
     let n = cell_of(span, cell)?.saturating_add(1).max(1);
     Ok(usize::try_from(n).unwrap_or(usize::MAX))
 }
 
-/// A grid index range `max(0, lo)..min(len, hi)`, empty where it crosses.
+// A grid index range `max(0, lo)..min(len, hi)`, empty where it crosses.
 fn span(lo: i64, hi: i64, len: usize) -> std::ops::Range<usize> {
     let clamp = |v: i64| usize::try_from(v.max(0)).unwrap_or(0).min(len);
     clamp(lo)..clamp(hi).max(clamp(lo))
@@ -149,11 +149,11 @@ fn paint(mask: &mut Grid, r: &Rect, g: (usize, f64, f64, usize, usize)) -> Resul
     Ok(())
 }
 
-/// The plan's masks on a grid of `cell` px: the interior painted inside, the buildings built and occupied, the open features and glyphs
-/// occupied, the dividers apart.
-///
-/// # Errors
-/// The Python's: no interior (`min()` of nothing), a `cell` of 0, a bound that is not a number.
+// The plan's masks on a grid of `cell` px: the interior painted inside, the buildings built and occupied, the open features and glyphs
+// occupied, the dividers apart.
+//
+// # Errors
+// The Python's: no interior (`min()` of nothing), a `cell` of 0, a bound that is not a number.
 pub fn grids(plan: &ParsedPlan, cell: usize) -> Result<Grids, Error> {
     let (left, top, right, bottom) = plan.bounds()?;
     let w = extent(right - left, cell)?;
@@ -191,10 +191,10 @@ pub fn grids(plan: &ParsedPlan, cell: usize) -> Result<Grids, Error> {
     })
 }
 
-/// Building footprint as a fraction (0..1) of the walled interior.
-///
-/// # Errors
-/// [`grids`]'; an interior of no cell, the Python's division by zero.
+// Building footprint as a fraction (0..1) of the walled interior.
+//
+// # Errors
+// [`grids`]'; an interior of no cell, the Python's division by zero.
 pub fn coverage(plan: &ParsedPlan, cell: usize) -> Result<f64, Error> {
     let g = grids(plan, cell)?;
     let (mut inside, mut built) = (0_usize, 0_usize);
@@ -210,10 +210,10 @@ pub fn coverage(plan: &ParsedPlan, cell: usize) -> Result<f64, Error> {
     Ok(as_f(built) / as_f(inside))
 }
 
-/// Inside cells within `depth_cells` of the interior edge (a wall), by cardinal rays: a DISTANCE TRANSFORM, two sweeps an axis giving each
-/// cell its distance to the nearest blocking cell (outside the plan, a divider, or the grid's edge one step out) in each direction, a
-/// cell's own status never counting - what a ray walk from every cell decided, at a fraction of its checks (the Python's reason, the GM
-/// 2026-08-26).
+// Inside cells within `depth_cells` of the interior edge (a wall), by cardinal rays: a DISTANCE TRANSFORM, two sweeps an axis giving each
+// cell its distance to the nearest blocking cell (outside the plan, a divider, or the grid's edge one step out) in each direction, a
+// cell's own status never counting - what a ray walk from every cell decided, at a fraction of its checks (the Python's reason, the GM
+// 2026-08-26).
 #[must_use]
 pub fn perimeter_band(g: &Grids, depth_cells: i64) -> Grid {
     let (w, h) = (g.w, g.h);
@@ -244,19 +244,19 @@ pub fn perimeter_band(g: &Grids, depth_cells: i64) -> Grid {
         .collect()
 }
 
-/// The band's depth in cells: `max(1, int(depth_ft * FTPX / cell))`.
+// The band's depth in cells: `max(1, int(depth_ft * FTPX / cell))`.
 fn depth_cells(depth_ft: f64, cell: usize) -> Result<i64, Error> {
     Ok(int(depth_ft * FTPX / as_f(cell))?.max(1))
 }
 
-/// Fraction of building footprint sitting within `depth_ft` of a wall (high = a good ring); the Python's default depth is
-/// [`HUG_DEPTH_FT`], which carries its claim.
-///
-/// Research:
-///     its band depth - NONE: the share of built cells within the depth its caller passes; the figure is the hugging band's depth constant's
-///
-/// # Errors
-/// [`grids`]'.
+// Fraction of building footprint sitting within `depth_ft` of a wall (high = a good ring); the Python's default depth is
+// [`HUG_DEPTH_FT`], which carries its claim.
+//
+// Research:
+//     its band depth - NONE: the share of built cells within the depth its caller passes; the figure is the hugging band's depth constant's
+//
+// # Errors
+// [`grids`]'.
 pub fn perimeter_hugging_pct(plan: &ParsedPlan, depth_ft: f64, cell: usize) -> Result<f64, Error> {
     let g = grids(plan, cell)?;
     let band = perimeter_band(&g, depth_cells(depth_ft, cell)?);
@@ -275,7 +275,7 @@ pub fn perimeter_hugging_pct(plan: &ParsedPlan, depth_ft: f64, cell: usize) -> R
     })
 }
 
-/// Largest all-true axis-aligned rectangle: (area, left, top, width, height) in cells, the first of equal areas kept.
+// Largest all-true axis-aligned rectangle: (area, left, top, width, height) in cells, the first of equal areas kept.
 fn max_rect(mask: &Grid, w: usize) -> (usize, usize, usize, usize, usize) {
     let mut heights = vec![0_usize; w];
     let mut best = (0, 0, 0, 0, 0);
@@ -307,15 +307,15 @@ fn max_rect(mask: &Grid, w: usize) -> (usize, usize, usize, usize, usize) {
     best
 }
 
-/// The `n` largest non-overlapping empty rectangles, largest first (greedy), each tagged "central" (courtyard - good) or "perimeter" (a
-/// gap in the wall ring - slack) by whether its centroid sits in the perimeter band. The Python's defaults are [`VACANT_N`], [`CELL`],
-/// [`VACANT_MIN_SQFT`] and [`VACANT_DEPTH_FT`], which carry their claims.
-///
-/// Research:
-///     its search steps and tolerances - NONE: the greedy search for the largest empty rectangles over the floor and band depth its caller passes; the figures are the vacant floor's and band depth's constants'
-///
-/// # Errors
-/// [`grids`]'.
+// The `n` largest non-overlapping empty rectangles, largest first (greedy), each tagged "central" (courtyard - good) or "perimeter" (a
+// gap in the wall ring - slack) by whether its centroid sits in the perimeter band. The Python's defaults are [`VACANT_N`], [`CELL`],
+// [`VACANT_MIN_SQFT`] and [`VACANT_DEPTH_FT`], which carry their claims.
+//
+// Research:
+//     its search steps and tolerances - NONE: the greedy search for the largest empty rectangles over the floor and band depth its caller passes; the figures are the vacant floor's and band depth's constants'
+//
+// # Errors
+// [`grids`]'.
 pub fn top_vacant_rects(
     plan: &ParsedPlan,
     n: usize,
@@ -356,7 +356,7 @@ pub fn top_vacant_rects(
     Ok(out)
 }
 
-/// `round()` of a finite count's share, an integer.
+// `round()` of a finite count's share, an integer.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "a count of cells' feet, whole and far inside i64"
@@ -365,10 +365,10 @@ fn whole(v: f64) -> i64 {
     round_int(v).unwrap_or(0.0) as i64
 }
 
-/// Per-tile building coverage over the interior (exposes local sparsity).
-///
-/// # Errors
-/// [`grids`]'.
+// Per-tile building coverage over the interior (exposes local sparsity).
+//
+// # Errors
+// [`grids`]'.
 pub fn region_density(
     plan: &ParsedPlan,
     rows: usize,

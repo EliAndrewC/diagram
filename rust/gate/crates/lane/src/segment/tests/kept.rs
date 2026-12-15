@@ -1,5 +1,5 @@
-//! 470 T162: the status line's redraw shows the line kept and never waits for one made (`segment/kept.rs`) - a fresh line shown with
-//! no refresh, an older one shown with a refresh started, none past `STALE`, and the refresh making the line under its lock.
+// 470 T162: the status line's redraw shows the line kept and never waits for one made (`segment/kept.rs`) - a fresh line shown with
+// no refresh, an older one shown with a refresh started, none past `STALE`, and the refresh making the line under its lock.
 
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
@@ -12,12 +12,12 @@ use crate::segment::kept;
 
 const NO_EXE: &str = "/no/such/l7r-gate";
 
-/// The kept line's file under the fixture's clone.
+// The kept line's file under the fixture's clone.
 fn kept_file(root: &Path) -> std::path::PathBuf {
     kept::file(&root.join(".git"))
 }
 
-/// The line kept as `text`, `age` old.
+// The line kept as `text`, `age` old.
 fn keep(root: &Path, text: &str, age: Duration) {
     put(root, ".git/l7r-lane/segment.txt", text);
     std::fs::File::options()
@@ -28,7 +28,7 @@ fn keep(root: &Path, text: &str, age: Duration) {
         .unwrap();
 }
 
-/// A stand-in for this binary: its refresh writes `line` as the kept line and leaves a mark it ran.
+// A stand-in for this binary: its refresh writes `line` as the kept line and leaves a mark it ran.
 fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     let exe = dir.join("l7r-gate");
     let kept = kept_file(root);
@@ -44,7 +44,7 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     exe
 }
 
-/// A stand-in refresh that runs until [`ended`] stops it, so no test leaves it running.
+// A stand-in refresh that runs until [`ended`] stops it, so no test leaves it running.
 fn slow(dir: &Path) -> std::path::PathBuf {
     let exe = dir.join("slow");
     let d = dir.display();
@@ -55,13 +55,13 @@ fn slow(dir: &Path) -> std::path::PathBuf {
     exe
 }
 
-/// The [`slow`] stand-in under `dir` stopped and gone.
+// The [`slow`] stand-in under `dir` stopped and gone.
 fn ended(dir: &Path) {
     std::fs::write(dir.join("stop"), "").unwrap();
     assert!(appears(&dir.join("gone")));
 }
 
-/// Whether `mark` stands within 20 s.
+// Whether `mark` stands within 20 s.
 fn appears(mark: &Path) -> bool {
     let until = Instant::now() + Duration::from_secs(20);
     while Instant::now() < until {
@@ -174,7 +174,7 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
     assert!(!kept_file(root).exists());
 }
 
-/// The blank log's lines under the fixture's clone, each without its time.
+// The blank log's lines under the fixture's clone, each without its time.
 fn blanks(root: &Path) -> Vec<String> {
     std::fs::read_to_string(kept::blank_log(&kept_file(root)))
         .unwrap_or_default()
@@ -183,8 +183,8 @@ fn blanks(root: &Path) -> Vec<String> {
         .collect()
 }
 
-/// A cause line with the kept line's age read back as the 600 s it was kept at, once that age is at least 600 s and under 660 s: the
-/// age is the wall clock's since `keep`, so a loaded run reads 605 s (477 T500's builder-checks, 2026-12-13; filed as T510).
+// A cause line with the kept line's age read back as the 600 s it was kept at, once that age is at least 600 s and under 660 s: the
+// age is the wall clock's since `keep`, so a loaded run reads 605 s (477 T500's builder-checks, 2026-12-13; filed as T510).
 fn aged(line: &str) -> String {
     let Some(rest) = line.strip_prefix("the line kept is ") else {
         return line.to_owned();

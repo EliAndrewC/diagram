@@ -1,16 +1,16 @@
-//! THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `develop` over a `[blocking]` task's hand-in
-//! fast-forwards main (a fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a
-//! bisection's green prefix alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing; a
-//! non-blocking change main lacks, or main moved ahead (no ancestor), makes it a pick of the blocking change alone (468 T199), one
-//! that does not apply left to the batch; main already holding the tip or the change is nothing, and main gone and a refused push
-//! each leave it to the batch, the line saying why.
+// THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `develop` over a `[blocking]` task's hand-in
+// fast-forwards main (a fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a
+// bisection's green prefix alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing; a
+// non-blocking change main lacks, or main moved ahead (no ancestor), makes it a pick of the blocking change alone (468 T199), one
+// that does not apply left to the batch; main already holding the tip or the change is nothing, and main gone and a refused push
+// each leave it to the batch, the line saying why.
 
 use std::cell::Cell;
 
 use super::super::direct;
 use super::*;
 
-/// The clone with a bare `origin` holding its `main`, fetched into `origin/main`.
+// The clone with a bare `origin` holding its `main`, fetched into `origin/main`.
 pub(super) fn world(tag: &str) -> (World, PathBuf) {
     let w = World::new(tag);
     let origin = w.root.with_file_name("origin.git");
@@ -34,13 +34,13 @@ pub(super) fn world(tag: &str) -> (World, PathBuf) {
     (w, origin)
 }
 
-/// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
-/// pool's log.
+// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
+// pool's log.
 pub(super) fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
     handed_in_to(w, "77-x", task, box_line, extra)
 }
 
-/// [`handed_in`] of the feature whose spec directory is `spec` (`<feature>-<slug>`).
+// [`handed_in`] of the feature whose spec directory is `spec` (`<feature>-<slug>`).
 pub(super) fn handed_in_to(
     w: &World,
     spec: &str,
@@ -91,7 +91,7 @@ pub(super) fn bare_main(origin: &Path) -> String {
     git(origin, &["rev-parse", "refs/heads/main"])
 }
 
-/// One step: `make` each check's exit (and its side effect), `push` the route's push, the mirror's calls counted.
+// One step: `make` each check's exit (and its side effect), `push` the route's push, the mirror's calls counted.
 pub(super) fn stepped(
     w: &World,
     make: &dyn Fn(&Path, &str) -> i32,
@@ -152,9 +152,9 @@ fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mir
     assert!(l["why"].is_null());
 }
 
-/// 468 T199, RED FIRST (2026-12-05, check-1199): a blocking hand-in reaching `develop` behind a non-blocking change `develop` took
-/// in an earlier move (463 T194 there, its develop-to-main batch lane-208 still gating) carried that change to main with it,
-/// ungated and unreviewed. Main now takes a pick of the blocking change alone, and the change ahead is left to the batch.
+// 468 T199, RED FIRST (2026-12-05, check-1199): a blocking hand-in reaching `develop` behind a non-blocking change `develop` took
+// in an earlier move (463 T194 there, its develop-to-main batch lane-208 still gating) carried that change to main with it,
+// ungated and unreviewed. Main now takes a pick of the blocking change alone, and the change ahead is left to the batch.
 #[test]
 fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone() {
     let (w, origin) = world("direct-alone");
@@ -218,7 +218,7 @@ fn a_move_with_no_blocking_hand_in_pushes_nothing_and_writes_no_line() {
     assert!(of(&w, direct::EVENT).is_empty());
 }
 
-/// A clone of `origin` beside the world's, committing as the fixtures do.
+// A clone of `origin` beside the world's, committing as the fixtures do.
 fn other_clone(w: &World, origin: &Path) -> PathBuf {
     let other = w.root.with_file_name("other");
     git(
@@ -235,8 +235,8 @@ fn other_clone(w: &World, origin: &Path) -> PathBuf {
     other
 }
 
-/// 468 T199: main moved since `staging` took it (no ancestor of the tip, so no fast-forward) takes a pick of the blocking change
-/// alone, where until then the route left it to the batch.
+// 468 T199: main moved since `staging` took it (no ancestor of the tip, so no fast-forward) takes a pick of the blocking change
+// alone, where until then the route left it to the batch.
 #[test]
 fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     let (w, origin) = world("direct-moved");
@@ -277,8 +277,8 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     assert!(l["why"].is_null(), "{l}");
 }
 
-/// 468 T199: a blocking change built on the change it would leave does not apply to main alone - nothing pushed, the `why` naming
-/// it, the batch landing both.
+// 468 T199: a blocking change built on the change it would leave does not apply to main alone - nothing pushed, the `why` naming
+// it, the batch landing both.
 #[test]
 fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     let (w, origin) = world("direct-built-on");
@@ -304,7 +304,7 @@ fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     );
 }
 
-/// 468 T199: main already holding the blocking change by a pick (another route's, made while the checks ran) is nothing to do.
+// 468 T199: main already holding the blocking change by a pick (another route's, made while the checks ran) is nothing to do.
 #[test]
 fn a_blocking_change_main_holds_by_a_pick_is_nothing_to_do() {
     let (w, origin) = world("direct-held-pick");
@@ -429,7 +429,7 @@ fn the_production_push_and_mirror_say_their_failures() {
     );
 }
 
-/// A done ref for `task` at `sha`.
+// A done ref for `task` at `sha`.
 fn done_ref(w: &World, task: &str, sha: &str) {
     let name = format!("{}77-{task}", l7r_gate_task::builder_done::REFS);
     git(&w.root, &["update-ref", &name, sha]);
@@ -446,20 +446,20 @@ fn done_refs_left(w: &World) -> String {
     )
 }
 
-/// Every `owed` line of the lane's log: the route owes the session no tick (486 T06).
+// Every `owed` line of the lane's log: the route owes the session no tick (486 T06).
 fn owed_lines(w: &World) -> Vec<Value> {
     of(w, "owed")
 }
 
-/// The route ticks nothing (486 T06): main takes each hand-in's own tick with its work, a fast-forward's or a pick's.
+// The route ticks nothing (486 T06): main takes each hand-in's own tick with its work, a fast-forward's or a pick's.
 mod ticks;
 
-/// A picked hand-in whose box main lacks (468 T278): picked, and ticked by no one but its own hand-in (486 T06).
+// A picked hand-in whose box main lacks (468 T278): picked, and ticked by no one but its own hand-in (486 T06).
 mod carried;
 
-/// THE BLOCKING CHANGES' PICK ONTO MAIN LAYS NO BOX MAIN HOLDS AGAIN (477 T186): main holds T27 mid-file, and a filing (T26 appended)
-/// then the change (T27 appended after it) picked onto it are git's clean merge laying T27 at the end again - `pick` goes through
-/// `land`'s `pick_copy` as the hold-out's does (477 T183), the change's subject kept.
+// THE BLOCKING CHANGES' PICK ONTO MAIN LAYS NO BOX MAIN HOLDS AGAIN (477 T186): main holds T27 mid-file, and a filing (T26 appended)
+// then the change (T27 appended after it) picked onto it are git's clean merge laying T27 at the end again - `pick` goes through
+// `land`'s `pick_copy` as the hold-out's does (477 T183), the change's subject kept.
 #[test]
 fn the_blocking_pick_lays_no_box_main_already_holds_again() {
     let dir = l7r_gate_core::ci::fixtures::repo("direct-pick-box");

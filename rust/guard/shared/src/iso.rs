@@ -1,8 +1,8 @@
-//! An ISO time as Python's `datetime.fromisoformat(...).timestamp()` reads it (`ask:449-T77-bad-since`: which values parse stays the Python's): a date
-//! in any of its forms, any one separator, a time to any precision and a zone in any of its forms; a time with no zone is the machine's local time.
-//! Moved here from the gate's `core` by feature 449 T83 (`ask:449-T83-scope`): the review cost, which the guards compute when they log a
-//! check's pass, reads its transcript's times with it, and the guard crate cannot reach the gate's (`core` re-exports it, so the gate's
-//! callers are unchanged).
+// An ISO time as Python's `datetime.fromisoformat(...).timestamp()` reads it (`ask:449-T77-bad-since`: which values parse stays the Python's): a date
+// in any of its forms, any one separator, a time to any precision and a zone in any of its forms; a time with no zone is the machine's local time.
+// Moved here from the gate's `core` by feature 449 T83 (`ask:449-T83-scope`): the review cost, which the guards compute when they log a
+// check's pass, reads its transcript's times with it, and the guard crate cannot reach the gate's (`core` re-exports it, so the gate's
+// callers are unchanged).
 
 use std::process::Command;
 
@@ -22,7 +22,7 @@ fn days_in(year: i64, month: i64) -> i64 {
     }
 }
 
-/// Days since 1970-01-01 of a proleptic Gregorian date.
+// Days since 1970-01-01 of a proleptic Gregorian date.
 fn epoch_days(year: i64, month: i64, day: i64) -> i64 {
     let (y, m) = if month <= 2 {
         (year - 1, month + 9)
@@ -41,7 +41,7 @@ fn calendar(year: i64, month: i64, day: i64) -> Option<i64> {
     .then(|| epoch_days(year, month, day))
 }
 
-/// An ISO week date's day number: week 1 holds the year's first Thursday.
+// An ISO week date's day number: week 1 holds the year's first Thursday.
 fn week_date(year: i64, week: i64, day: i64) -> Option<i64> {
     if !(1..=9999).contains(&year) || !(1..=7).contains(&day) || week < 1 {
         return None;
@@ -54,7 +54,7 @@ fn week_date(year: i64, week: i64, day: i64) -> Option<i64> {
     (week <= last_week).then_some(start + (week - 1) * 7 + day - 1)
 }
 
-/// Where the date ends, `CPython`'s `_find_isoformat_datetime_separator`: a week date and a hyphen separator are told apart as far as they can be.
+// Where the date ends, `CPython`'s `_find_isoformat_datetime_separator`: a week date and a hyphen separator are told apart as far as they can be.
 fn separator(b: &[u8]) -> Option<usize> {
     let digit = |i: usize| b.get(i).is_some_and(u8::is_ascii_digit);
     if b.len() == 7 {
@@ -86,7 +86,7 @@ fn separator(b: &[u8]) -> Option<usize> {
     }
 }
 
-/// A date of exactly the forms the Python's parser takes, as days since the epoch.
+// A date of exactly the forms the Python's parser takes, as days since the epoch.
 fn date_days(d: &str) -> Option<i64> {
     let at = |r: std::ops::Range<usize>| d.get(r).and_then(digits);
     let year = at(0..4)?;
@@ -112,8 +112,8 @@ fn date_days(d: &str) -> Option<i64> {
     )
 }
 
-/// Hours, minutes, seconds, microseconds, and whether a stray character followed: `CPython`'s `parse_hh_mm_ss_ff`, whose stray character passes only
-/// when a zone comes after it.
+// Hours, minutes, seconds, microseconds, and whether a stray character followed: `CPython`'s `parse_hh_mm_ss_ff`, whose stray character passes only
+// when a zone comes after it.
 struct Clock {
     parts: [i64; 3],
     micros: i64,
@@ -166,7 +166,7 @@ fn clock(b: &[u8], end: usize) -> Option<Clock> {
     })
 }
 
-/// The moment in microseconds from midnight and the zone's offset in microseconds, none for a naive time.
+// The moment in microseconds from midnight and the zone's offset in microseconds, none for a naive time.
 fn time_part(bytes: &[u8]) -> Option<(i64, Option<i64>)> {
     let found = bytes.iter().position(|c| matches!(c, b'Z' | b'+' | b'-'));
     let tz = found.unwrap_or(bytes.len());
@@ -191,8 +191,8 @@ fn time_part(bytes: &[u8]) -> Option<(i64, Option<i64>)> {
     (!zone.stray && size < 86_400 * 1_000_000).then_some((local, Some(sign * size)))
 }
 
-/// The machine's offset from UTC, in seconds, at a moment, `date` started through the retried spawn ([`crate::spawn`]); none where it
-/// did not start ([`offset_of`]).
+// The machine's offset from UTC, in seconds, at a moment, `date` started through the retried spawn ([`crate::spawn`]); none where it
+// did not start ([`offset_of`]).
 fn offset_at(moment: i64) -> Option<i64> {
     offset_of(
         moment,
@@ -200,8 +200,8 @@ fn offset_at(moment: i64) -> Option<i64> {
     )
 }
 
-/// [`offset_at`]'s answer from its `date` run: none where `date` did not start (its tries spent) - 462 T649: it read as offset 0, so
-/// a naive time was taken as UTC, hours off.
+// [`offset_at`]'s answer from its `date` run: none where `date` did not start (its tries spent) - 462 T649: it read as offset 0, so
+// a naive time was taken as UTC, hours off.
 fn offset_of(moment: i64, read: std::io::Result<std::process::Output>) -> Option<i64> {
     let text = String::from_utf8_lossy(&read.ok()?.stdout)
         .trim()
@@ -215,8 +215,8 @@ fn offset_of(moment: i64, read: std::io::Result<std::process::Output>) -> Option
     Some(sign * (cell(1..3) * 3600 + cell(4..6) * 60 + cell(7..9)))
 }
 
-/// The UTC moment of a local time, `CPython`'s `local_to_seconds` at `fold=0`: the earlier of a repeated hour, and past a skipped one;
-/// none where an offset could not be read.
+// The UTC moment of a local time, `CPython`'s `local_to_seconds` at `fold=0`: the earlier of a repeated hour, and past a skipped one;
+// none where an offset could not be read.
 fn local_to_utc(local: i64, offset_at: &dyn Fn(i64) -> Option<i64>) -> Option<i64> {
     let a = offset_at(local)?;
     let u1 = local - a;
@@ -242,9 +242,9 @@ fn local_to_utc(local: i64, offset_at: &dyn Fn(i64) -> Option<i64>) -> Option<i6
 
 const MICROS: i64 = 1_000_000;
 
-/// `datetime.fromisoformat(text)` as two numbers: its wall-clock moment in microseconds from the epoch's midnight, and its zone's offset
-/// in microseconds, none for a naive time; none at all where the parser refuses it. The review cost subtracts two of these as Python
-/// subtracts two datetimes (feature 449 T83): an aware time by its UTC moment, a naive one by its fields, and the two never together.
+// `datetime.fromisoformat(text)` as two numbers: its wall-clock moment in microseconds from the epoch's midnight, and its zone's offset
+// in microseconds, none for a naive time; none at all where the parser refuses it. The review cost subtracts two of these as Python
+// subtracts two datetimes (feature 449 T83): an aware time by its UTC moment, a naive one by its fields, and the two never together.
 #[must_use]
 pub fn moment(text: &str) -> Option<(i64, Option<i64>)> {
     let at = separator(text.as_bytes())?;
@@ -263,8 +263,8 @@ pub fn moment(text: &str) -> Option<(i64, Option<i64>)> {
     Some((day * 86_400 * MICROS + local, zone))
 }
 
-/// The epoch seconds of `text`, none when Python's parser or its `.timestamp()` would refuse it, or where a naive time's local offset
-/// could not be read (`date` did not start, 462 T649).
+// The epoch seconds of `text`, none when Python's parser or its `.timestamp()` would refuse it, or where a naive time's local offset
+// could not be read (`date` did not start, 462 T649).
 #[must_use]
 pub fn parse(text: &str) -> Option<f64> {
     let (moment, zone) = moment(text)?;

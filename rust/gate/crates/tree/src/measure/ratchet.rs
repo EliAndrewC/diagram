@@ -1,11 +1,11 @@
-//! PROCESS: `TARGET_TIME_RATCHETED`
-//!
-//! Runtime ratchets: a target that gets slower fails, instead of getting slower quietly (feature 171; feature 449 T75, from `ratchet.py`).
-//!
-//! WHY (GM 2026-08-30, on `make done`'s median going 35 s -> 148 s in three days): "I could have sworn that we had some code in place that
-//! detected when we had our unit tests start to take longer." The table is `docs/settings/ratchets.json`, one row per target, each pinned baseline with
-//! its written reason. Four properties are load-bearing: the GM's numbers are hard ceilings the mechanism sits under; the baseline is pinned,
-//! not rolling; what is compared differs by target and regime; a new target is a row, not a mechanism.
+// PROCESS: `TARGET_TIME_RATCHETED`
+//
+// Runtime ratchets: a target that gets slower fails, instead of getting slower quietly (feature 171; feature 449 T75, from `ratchet.py`).
+//
+// WHY (GM 2026-08-30, on `make done`'s median going 35 s -> 148 s in three days): "I could have sworn that we had some code in place that
+// detected when we had our unit tests start to take longer." The table is `docs/settings/ratchets.json`, one row per target, each pinned baseline with
+// its written reason. Four properties are load-bearing: the GM's numbers are hard ceilings the mechanism sits under; the baseline is pinned,
+// not rolling; what is compared differs by target and regime; a new target is a row, not a mechanism.
 
 use std::path::Path;
 use std::time::Instant;
@@ -21,7 +21,7 @@ const CALIBRATION_N: u64 = 300_000_000;
 #[cfg(test)]
 const CALIBRATION_N: u64 = 1000;
 
-/// One row of the table.
+// One row of the table.
 #[derive(Clone, Debug, Default)]
 pub struct Ratchet {
     pub baseline: i64,
@@ -54,14 +54,14 @@ fn row(v: &Value) -> Ratchet {
     }
 }
 
-/// The row for `target`, if the table holds one.
+// The row for `target`, if the table holds one.
 pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
     let data: Value =
         serde_json::from_str(&std::fs::read_to_string(root.join(TABLE)).ok()?).ok()?;
     data.get(target).map(row)
 }
 
-/// FR-004: the ceiling for a target with no GM-stated number in force, never above the GM's where one is given.
+// FR-004: the ceiling for a target with no GM-stated number in force, never above the GM's where one is given.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
@@ -73,7 +73,7 @@ pub fn derive_ceiling(baseline: i64, hard: Option<i64>) -> i64 {
     hard.map_or(grown, |h| h.min(grown))
 }
 
-/// The ceiling in force, and what is compared against it: at or below `hard_at_or_below` the GM's number and the run.
+// The ceiling in force, and what is compared against it: at or below `hard_at_or_below` the GM's number and the run.
 #[must_use]
 pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
     if let (Some(ceiling), Some(at)) = (r.hard_ceiling, r.hard_at_or_below) {
@@ -84,7 +84,7 @@ pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
     (derive_ceiling(r.baseline, None), r.compare.clone())
 }
 
-/// One roll-cache class's ceiling: an unknown class takes the stricter warm one.
+// One roll-cache class's ceiling: an unknown class takes the stricter warm one.
 #[must_use]
 pub fn ceiling_for_class(r: &Ratchet, cache: Option<&str>) -> (i64, String) {
     match (cache, r.baseline_cold) {
@@ -103,7 +103,7 @@ fn spin(n: u64) -> f64 {
     began.elapsed().as_secs_f64()
 }
 
-/// The slowest of `workers` loops run at once.
+// The slowest of `workers` loops run at once.
 fn round_of(workers: usize, n: u64) -> f64 {
     std::thread::scope(|s| {
         let running: Vec<_> = (0..workers).map(|_| s.spawn(move || spin(n))).collect();
@@ -114,21 +114,21 @@ fn round_of(workers: usize, n: u64) -> f64 {
     })
 }
 
-/// The best of `rounds` rounds' slowest loop.
+// The best of `rounds` rounds' slowest loop.
 pub fn best_round(workers: usize, rounds: usize, run: &dyn Fn(usize) -> f64) -> f64 {
     (0..rounds)
         .map(|_| run(workers))
         .fold(f64::INFINITY, f64::min)
 }
 
-/// How much slower the host runs now than when the loop was pinned; never below 1, so a run is never held to a tighter bar than the GM's.
+// How much slower the host runs now than when the loop was pinned; never below 1, so a run is never held to a tighter bar than the GM's.
 pub fn slowdown(r: &Ratchet, workers: usize, rounds: usize, run: &dyn Fn(usize) -> f64) -> f64 {
     r.calibration_s.map_or(1.0, |pinned| {
         (best_round(workers, rounds, run) / pinned).max(1.0)
     })
 }
 
-/// Python's `round`: to the nearest integer, a tie to the even one.
+// Python's `round`: to the nearest integer, a tie to the even one.
 #[expect(clippy::cast_possible_truncation, reason = "seconds, far inside i64")]
 #[must_use]
 pub fn round_even(x: f64) -> i64 {
@@ -138,7 +138,7 @@ pub fn round_even(x: f64) -> i64 {
     (if up { down + 1.0 } else { down }) as i64
 }
 
-/// What a verdict is asked about.
+// What a verdict is asked about.
 #[derive(Clone, Copy, Default)]
 pub struct Asked<'a> {
     pub seconds: Option<i64>,
@@ -148,7 +148,7 @@ pub struct Asked<'a> {
     pub class_runs: Option<i64>,
 }
 
-/// The message of a run over its ceiling: what, against what, and the only way the baseline moves.
+// The message of a run over its ceiling: what, against what, and the only way the baseline moves.
 fn over(
     target: &str,
     r: &Ratchet,
@@ -179,7 +179,7 @@ fn over(
     )
 }
 
-/// (ok, message): a target with no row, an unarmed row or nothing measured is silent.
+// (ok, message): a target with no row, an unarmed row or nothing measured is silent.
 #[expect(
     clippy::cast_precision_loss,
     reason = "seconds, far inside f64's exact range"
@@ -231,7 +231,7 @@ fn workers_of(setting: Option<String>) -> usize {
     setting.and_then(|w| w.parse().ok()).unwrap_or(6)
 }
 
-/// `l7r-gate measure ratchet <target> <seconds> [median] [cache] [scope] [class_runs] | --calibrate [workers]`.
+// `l7r-gate measure ratchet <target> <seconds> [median] [cache] [scope] [class_runs] | --calibrate [workers]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let workers = workers_of(std::env::var("XDIST_WORKERS").ok());

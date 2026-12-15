@@ -1,5 +1,5 @@
-//! THE CORRECTNESS TIER'S EJECT OF A CHANGE ALREADY REVERTED (477 T467, `eject_revert`'s `Ejected::Settled`): settled - one `owed`
-//! line marked `info`, naming the revert, `staging` unmoved, nothing ejected or filed - never the error that stopped the lane's runner.
+// THE CORRECTNESS TIER'S EJECT OF A CHANGE ALREADY REVERTED (477 T467, `eject_revert`'s `Ejected::Settled`): settled - one `owed`
+// line marked `info`, naming the revert, `staging` unmoved, nothing ejected or filed - never the error that stopped the lane's runner.
 
 use super::*;
 

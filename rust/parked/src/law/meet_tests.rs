@@ -1,7 +1,7 @@
-//! The meeting half's unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the meeting half's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The meeting half's unit tests (feature 444 T30).
+//
+// Research:
+//     the meeting half's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 #![expect(clippy::many_single_char_names, reason = "the tests' own short names")]
 

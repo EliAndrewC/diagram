@@ -1,9 +1,9 @@
-//! The tokenizer as `fastembed`'s `load_tokenizer` set it up (feature 449 T138; `fastembed/common/preprocessor_utils.py`, 0.9.1):
-//! `tokenizer.json` with truncation at the stricter of `tokenizer_config.json`'s `model_max_length` and `max_length`, the special tokens
-//! of `special_tokens_map.json` added, and padding to the batch's longest with the pad token's id - so a batch's ids and attention mask,
-//! padding included, are the ones the Python fed the model (BGE-M3's 8-bit build quantizes each batch's activations together, so a text's
-//! vector depends on the batch it rides in: alone against batched, up to 0.031 apart, observed 2026-11-16, method: the probes of
-//! `onnxruntime.pin` through `fastembed`).
+// The tokenizer as `fastembed`'s `load_tokenizer` set it up (feature 449 T138; `fastembed/common/preprocessor_utils.py`, 0.9.1):
+// `tokenizer.json` with truncation at the stricter of `tokenizer_config.json`'s `model_max_length` and `max_length`, the special tokens
+// of `special_tokens_map.json` added, and padding to the batch's longest with the pad token's id - so a batch's ids and attention mask,
+// padding included, are the ones the Python fed the model (BGE-M3's 8-bit build quantizes each batch's activations together, so a text's
+// vector depends on the batch it rides in: alone against batched, up to 0.031 apart, observed 2026-11-16, method: the probes of
+// `onnxruntime.pin` through `fastembed`).
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use tokenizers::{
     TruncationParams,
 };
 
-/// The tokenizer's own error, in words.
+// The tokenizer's own error, in words.
 fn said(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
@@ -26,7 +26,7 @@ fn json_file(path: &Path) -> Result<Map<String, Value>, String> {
     }
 }
 
-/// `_valid_context`: an integer limit above 0 (a bool, a float or `1e30` is none).
+// `_valid_context`: an integer limit above 0 (a bool, a float or `1e30` is none).
 fn valid(v: Option<&Value>) -> Option<usize> {
     v.and_then(Value::as_u64)
         .filter(|&n| n > 0 && i64::try_from(n).is_ok())
@@ -37,7 +37,7 @@ fn side(v: Option<&Value>) -> Option<&str> {
     v.and_then(Value::as_str).filter(|s| !s.is_empty())
 }
 
-/// One entry of the special tokens map as `fastembed` adds it: a string as itself, a dict as `AddedToken(**token)`.
+// One entry of the special tokens map as `fastembed` adds it: a string as itself, a dict as `AddedToken(**token)`.
 fn added(token: &Value) -> Option<AddedToken> {
     if let Some(s) = token.as_str() {
         return Some(AddedToken::from(s, true));
@@ -53,10 +53,10 @@ fn added(token: &Value) -> Option<AddedToken> {
     )
 }
 
-/// The tokenizer in `dir`, set up as `fastembed` set it up.
-///
-/// # Errors
-/// A file is missing or unreadable, or no limit or pad token can be found (`fastembed`'s own refusals).
+// The tokenizer in `dir`, set up as `fastembed` set it up.
+//
+// # Errors
+// A file is missing or unreadable, or no limit or pad token can be found (`fastembed`'s own refusals).
 pub fn load(dir: &Path) -> Result<Tokenizer, String> {
     let path = dir.join("tokenizer.json");
     if !path.is_file() {
@@ -127,8 +127,8 @@ pub fn load(dir: &Path) -> Result<Tokenizer, String> {
     Ok(t)
 }
 
-/// Padding to the batch's longest, as `fastembed` set it: the pad token and its id from the tokenizer's own padding, else the configs,
-/// else the vocabulary; the side from `tokenizer_config.json`'s `padding_side`.
+// Padding to the batch's longest, as `fastembed` set it: the pad token and its id from the tokenizer's own padding, else the configs,
+// else the vocabulary; the side from `tokenizer_config.json`'s `padding_side`.
 fn pad(
     t: &mut Tokenizer,
     tc: &Map<String, Value>,
@@ -182,7 +182,7 @@ fn pad(
     Ok(())
 }
 
-/// One batch: its ids and attention mask, row after row, its rows and their length (`onnx_embed`'s `input_ids` and `attention_mask`).
+// One batch: its ids and attention mask, row after row, its rows and their length (`onnx_embed`'s `input_ids` and `attention_mask`).
 pub struct Batch {
     pub ids: Vec<i64>,
     pub mask: Vec<i64>,
@@ -190,10 +190,10 @@ pub struct Batch {
     pub len: usize,
 }
 
-/// `texts` encoded together, special tokens added (`encode_batch`).
-///
-/// # Errors
-/// The tokenizer refused a text.
+// `texts` encoded together, special tokens added (`encode_batch`).
+//
+// # Errors
+// The tokenizer refused a text.
 pub fn encode(t: &Tokenizer, texts: &[String]) -> Result<Batch, String> {
     let enc = t.encode_batch(texts.to_vec(), true).map_err(said)?;
     let len = enc.first().map_or(0, |e| e.get_ids().len());

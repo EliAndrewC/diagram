@@ -1,25 +1,26 @@
-//! A command split at its separators into the pieces the walk reads (`_segments`): segments, subshells and the `$(...)` inside
-//! a word; moved out of `tree.rs` by 451 T83 (file-scale).
+// A command split at its separators into the pieces the walk reads (`_segments`): segments, subshells and the `$(...)` inside
+// a word; moved out of `tree.rs` by 451 T83 (file-scale).
+
 use std::fmt::Write as _;
 
 use super::quoted::{hides, stand_in};
 
-/// One piece of a command split at its separators: a segment, or a subshell's opening or closing (`_segments`).
+// One piece of a command split at its separators: a segment, or a subshell's opening or closing (`_segments`).
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Piece {
-    /// A segment, and whether a pipe feeds it the stdout of the segment before (451 T42: `cat <<'PY' | python3`).
+    // A segment, and whether a pipe feeds it the stdout of the segment before (451 T42: `cat <<'PY' | python3`).
     Seg(String, bool),
     Push,
     Pop,
-    /// A `$(...)` inside a word, walked before its word's command as a subshell, its segments feeding no pipe outside it (451 T79).
+    // A `$(...)` inside a word, walked before its word's command as a subshell, its segments feeding no pipe outside it (451 T79).
     SubPush,
     SubPop,
-    /// A list's separator after a segment (477 T232): `&&`, `||`, or one ending an and-or list (`;`, a lone `&`, a line's end),
-    /// whereby the walk tells a line run after a `cd` that may have failed.
+    // A list's separator after a segment (477 T232): `&&`, `||`, or one ending an and-or list (`;`, a lone `&`, a line's end),
+    // whereby the walk tells a line run after a `cd` that may have failed.
     Sep(Sep),
 }
 
-/// The separators [`Piece::Sep`] tells apart.
+// The separators [`Piece::Sep`] tells apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Sep {
     And,
@@ -27,27 +28,27 @@ pub(super) enum Sep {
     List,
 }
 
-/// Whether a substitution's text is `pwd`: where the shell stands (451 T79).
+// Whether a substitution's text is `pwd`: where the shell stands (451 T79).
 fn is_pwd(inner: &str) -> bool {
     matches!(inner.trim(), "pwd" | "pwd -P" | "pwd -L")
 }
 
-/// The length of a `` `pwd` `` that `rest` opens with and its word goes on past only into a path (`/`), else None (451 T79).
+// The length of a `` `pwd` `` that `rest` opens with and its word goes on past only into a path (`/`), else None (451 T79).
 fn tick_pwd(rest: &[char]) -> Option<usize> {
     let close = rest.iter().skip(1).position(|c| *c == '`')? + 1;
     let inner: String = rest[1..close].iter().collect();
     (is_pwd(&inner) && word_goes_on_as_path(rest, close + 1)).then_some(close + 1)
 }
 
-/// Whether the word ends at `at` or goes on into a path: `$(pwd)/f` and `$(pwd)` name the shell's place, `$(pwd)x` does not.
+// Whether the word ends at `at` or goes on into a path: `$(pwd)/f` and `$(pwd)` name the shell's place, `$(pwd)x` does not.
 fn word_goes_on_as_path(chars: &[char], at: usize) -> bool {
     chars
         .get(at)
         .is_none_or(|c| *c == '/' || c.is_whitespace() || "\"';|&)".contains(*c))
 }
 
-/// Whether a `{` or `}` is a brace group's - a word of its own, a `{` followed by a blank - and not a brace expansion inside a word
-/// (`/tmp/{a,b}`), whose split cut a copy's destination off its command (451 T79: `cp /tmp/{a,b} /diagram/x` from `/tmp` passed).
+// Whether a `{` or `}` is a brace group's - a word of its own, a `{` followed by a blank - and not a brace expansion inside a word
+// (`/tmp/{a,b}`), whose split cut a copy's destination off its command (451 T79: `cp /tmp/{a,b} /diagram/x` from `/tmp` passed).
 fn brace_group(chars: &[char], i: usize, buf: &str) -> bool {
     let own_word = buf.trim().is_empty() || buf.ends_with(char::is_whitespace);
     own_word
@@ -56,10 +57,10 @@ fn brace_group(chars: &[char], i: usize, buf: &str) -> bool {
             .is_none_or(|c| c.is_whitespace() || (chars[i] == '}' && ";|&)".contains(*c)))
 }
 
-/// Where an arithmetic opens at `i`, a `$((` or a `((` where a command stands: the index of its first `(` (451 T83). Read as a
-/// substitution or two subshells, `$((o>200?o-200:1))` was a write of `200?o-200:1` (ux#1441, in the clone) and `(( n > 3 ))` one
-/// of `3`. As bash 5.3 reads it (probed 2026-11-21): one whose inner parenthesis closes before its outer is subshells,
-/// `((cd x && touch a) && touch b)` making both, and any other arithmetic, `((cd x; touch a))` making none.
+// Where an arithmetic opens at `i`, a `$((` or a `((` where a command stands: the index of its first `(` (451 T83). Read as a
+// substitution or two subshells, `$((o>200?o-200:1))` was a write of `200?o-200:1` (ux#1441, in the clone) and `(( n > 3 ))` one
+// of `3`. As bash 5.3 reads it (probed 2026-11-21): one whose inner parenthesis closes before its outer is subshells,
+// `((cd x && touch a) && touch b)` making both, and any other arithmetic, `((cd x; touch a))` making none.
 fn arithmetic(chars: &[char], i: usize, buf: &str) -> Option<usize> {
     let open = match chars.get(i) {
         Some('$') => i + 1,
@@ -73,7 +74,7 @@ fn arithmetic(chars: &[char], i: usize, buf: &str) -> Option<usize> {
     ((open > i || at_command(buf)) && pairs).then_some(open)
 }
 
-/// Whether the segment read so far leaves a command's place open: nothing yet, or only a word a command follows.
+// Whether the segment read so far leaves a command's place open: nothing yet, or only a word a command follows.
 fn at_command(buf: &str) -> bool {
     matches!(
         buf.trim(),
@@ -81,9 +82,9 @@ fn at_command(buf: &str) -> bool {
     )
 }
 
-/// Whether a `[[` opens a test at `i` (467 T14): a word of its own where a command stands. Inside it, up to its `]]`, a `<` or `>`
-/// compares two strings and `&&`, `||` and parentheses are the test's own (bash 5.3.9, probed 2026-12-01: `[[ a > b ]] && echo y`
-/// made no file `b`, which the walk read as a write of it), so the walk holds them as it holds an arithmetic's.
+// Whether a `[[` opens a test at `i` (467 T14): a word of its own where a command stands. Inside it, up to its `]]`, a `<` or `>`
+// compares two strings and `&&`, `||` and parentheses are the test's own (bash 5.3.9, probed 2026-12-01: `[[ a > b ]] && echo y`
+// made no file `b`, which the walk read as a write of it), so the walk holds them as it holds an arithmetic's.
 fn opens_test(chars: &[char], i: usize, buf: &str) -> bool {
     chars.get(i..i + 2) == Some(&['[', '['][..])
         && chars.get(i + 2).is_some_and(|c| c.is_whitespace())
@@ -91,7 +92,7 @@ fn opens_test(chars: &[char], i: usize, buf: &str) -> bool {
         && at_command(buf)
 }
 
-/// Whether a `]]` at `i` closes a test: a word of its own (`[[ $x == a]] ]]` closes at the second).
+// Whether a `]]` at `i` closes a test: a word of its own (`[[ $x == a]] ]]` closes at the second).
 fn closes_test(chars: &[char], i: usize) -> bool {
     chars.get(i..i + 2) == Some(&[']', ']'][..])
         && i.checked_sub(1).is_some_and(|b| chars[b].is_whitespace())
@@ -100,7 +101,7 @@ fn closes_test(chars: &[char], i: usize) -> bool {
             .is_none_or(|c| c.is_whitespace() || ";|&)".contains(*c))
 }
 
-/// The index of the bracket that closes the one at `open` (`(`, `{` or `[`), its nesting counted; the text's length where none does.
+// The index of the bracket that closes the one at `open` (`(`, `{` or `[`), its nesting counted; the text's length where none does.
 fn closing(chars: &[char], open: usize) -> usize {
     let o = chars[open];
     let c = match o {
@@ -118,11 +119,11 @@ fn closing(chars: &[char], open: usize) -> usize {
     chars.len()
 }
 
-/// The command split at its separators. A word stays whole (451 T79, found by T50 2026-11-21): a `${...}` and a brace expansion
-/// keep their braces, which a brace group's `{` and `}` do not, and a `$(...)` inside a word is walked as a subshell before the word's command - its text
-/// the n-th of `subs`, `$__sub_<n>__` standing in its place, a word the walk cannot resolve (a `$(mktemp ...)` aside, which
-/// `mktemp_words` places; a `$(pwd)` or `` `pwd` `` is `.`, where the shell stands) - where before both split the word, its pieces
-/// read as commands of their own (and `` `pwd`/f `` read as a word nothing is known of, 451 T79's probe of 2026-11-21).
+// The command split at its separators. A word stays whole (451 T79, found by T50 2026-11-21): a `${...}` and a brace expansion
+// keep their braces, which a brace group's `{` and `}` do not, and a `$(...)` inside a word is walked as a subshell before the word's command - its text
+// the n-th of `subs`, `$__sub_<n>__` standing in its place, a word the walk cannot resolve (a `$(mktemp ...)` aside, which
+// `mktemp_words` places; a `$(pwd)` or `` `pwd` `` is `.`, where the shell stands) - where before both split the word, its pieces
+// read as commands of their own (and `` `pwd`/f `` read as a word nothing is known of, 451 T79's probe of 2026-11-21).
 pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
     let chars: Vec<char> = text.chars().collect();
     let (mut out, mut buf, mut i, mut piped) = (Vec::new(), String::new(), 0, false);
@@ -228,8 +229,8 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
     out
 }
 
-/// The `$(...)` opening at `i`: its segments pending as a subshell's, its word's stand-in on `buf`, its text the next of `subs`;
-/// the index past its `)` (`segments`; split out for clippy's function length).
+// The `$(...)` opening at `i`: its segments pending as a subshell's, its word's stand-in on `buf`, its text the next of `subs`;
+// the index past its `)` (`segments`; split out for clippy's function length).
 fn substitution(
     chars: &[char],
     i: usize,

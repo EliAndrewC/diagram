@@ -1,20 +1,20 @@
-//! A KNOWN DEFECT, DEFERRED (feature 461 T229): the promise rule's neighbor on the coordinating session's Stop. A final message that
-//! puts off a known open defect of the lane or the tools - `should be fixed soon`, `until <task> lands`, `is still open`, `left to
-//! the queue` - on a line naming an open task of [`FEATURES`] is held until that task is ranked `[blocking]` (461 T228's class,
-//! above every other, its hand-in landed by the direct route), is briefed (a pool tree holds it), or a line of the final message
-//! STARTS `DEFER_OK: <why it is not blocking>`, two words or more, recorded. WHY (the GM 2026-11-30: "why did you need me to remind
-//! you about the escalation/bypass as an option for things you know are crucial and causing issues and need to land on an emergency
-//! basis? Does that reflect a needed hook or subagent check or something which is currently missing?"): that day the session wrote
-//! of 464 T58 (`make lane-stop` stopping the wrong runner) `T58 should be fixed soon` and waited for the queue.
-//!
-//! Read from the FINAL MESSAGE alone, its fences, quotations and `>` lines blanked - a defect put off is put off where the turn
-//! ends. A bare `T<n>` is looked up in each feature of [`FEATURES`]: either one open, unranked and unbriefed holds the Stop. The
-//! boxes are the clone's own `tasks.md`, where `make task-add` files and where a `[blocking]` tag is written first.
-//!
-//! BUILT IS NOT DEFERRED (461 T241): a task whose hand-in commit (its last, the pool log's `done` line, as
-//! [`on_main`] reads it), done ref or task branch (463 T150) is on origin/main or staging is built and waits only on its tick or its landing, and passes as a
-//! briefed one does. Found 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
-//! their ticks, and each was held as a deferred open defect. Read once a Stop, and only where a deferring line names an open task.
+// A KNOWN DEFECT, DEFERRED (feature 461 T229): the promise rule's neighbor on the coordinating session's Stop. A final message that
+// puts off a known open defect of the lane or the tools - `should be fixed soon`, `until <task> lands`, `is still open`, `left to
+// the queue` - on a line naming an open task of [`FEATURES`] is held until that task is ranked `[blocking]` (461 T228's class,
+// above every other, its hand-in landed by the direct route), is briefed (a pool tree holds it), or a line of the final message
+// STARTS `DEFER_OK: <why it is not blocking>`, two words or more, recorded. WHY (the GM 2026-11-30: "why did you need me to remind
+// you about the escalation/bypass as an option for things you know are crucial and causing issues and need to land on an emergency
+// basis? Does that reflect a needed hook or subagent check or something which is currently missing?"): that day the session wrote
+// of 464 T58 (`make lane-stop` stopping the wrong runner) `T58 should be fixed soon` and waited for the queue.
+//
+// Read from the FINAL MESSAGE alone, its fences, quotations and `>` lines blanked - a defect put off is put off where the turn
+// ends. A bare `T<n>` is looked up in each feature of [`FEATURES`]: either one open, unranked and unbriefed holds the Stop. The
+// boxes are the clone's own `tasks.md`, where `make task-add` files and where a `[blocking]` tag is written first.
+//
+// BUILT IS NOT DEFERRED (461 T241): a task whose hand-in commit (its last, the pool log's `done` line, as
+// [`on_main`] reads it), done ref or task branch (463 T150) is on origin/main or staging is built and waits only on its tick or its landing, and passes as a
+// briefed one does. Found 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
+// their ticks, and each was held as a deferred open defect. Read once a Stop, and only where a deferring line names an open task.
 // GUARD_EDIT_OK: feature 461 T229 - the deferred-defect Stop rule beside the promise rule
 // GUARD_EDIT_OK: feature 463 T150 - a task branch read where a done ref is (step 9, unit B2c)
 
@@ -33,26 +33,26 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs (461 the landing lane, 464
-/// the three branches' tiers), as the task line names them.
+// CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs (461 the landing lane, 464
+// the three branches' tiers), as the task line names them.
 pub(crate) const FEATURES: [&str; 2] = ["461", "464"];
 
-/// What puts a defect off. Fitted to the words of 2026-11-30 and the task line's own; `is open` alone is left out (a task is open
-/// while it is built), as is `until the gate finishes` (a wait on work in hand, which the lane-wait rules hold).
+// What puts a defect off. Fitted to the words of 2026-11-30 and the task line's own; `is open` alone is left out (a task is open
+// while it is built), as is `until the gate finishes` (a wait on work in hand, which the lane-wait rules hold).
 static DEFERS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:\d{3}\s+)?T\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
     )
 });
-/// A task named: `464 T58` or a bare `T58`.
+// A task named: `464 T58` or a bare `T58`.
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d{3})\s+)?T(\d+)\b"));
 
-/// Does `text` hold words that put a defect off?
+// Does `text` hold words that put a defect off?
 pub(crate) fn deferred(text: &str) -> bool {
     matches_any(&DEFERS, text)
 }
 
-/// The one `specs/<feature>-*/tasks.md` of the clone.
+// The one `specs/<feature>-*/tasks.md` of the clone.
 fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
     let prefix = format!("{feature}-");
     let mut found: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
@@ -70,20 +70,20 @@ fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
 }
 
 // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-/// The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place (477 T330); "" where none.
+// The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place (477 T330); "" where none.
 fn open_of(path: &Path) -> String {
     path.parent()
         .and_then(|d| crate::shared::speckit::tasks::open_text(d).ok())
         .unwrap_or_default()
 }
 
-/// One task a line defers: `<feature> T<n>` and its tasks.md, shown from the clone.
+// One task a line defers: `<feature> T<n>` and its tasks.md, shown from the clone.
 struct Owed {
     named: String,
     file: String,
 }
 
-/// The open task ids of `feature`'s `tasks.md` in the clone, in its order.
+// The open task ids of `feature`'s `tasks.md` in the clone, in its order.
 fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
     // a feature with no tasks.md reads as an empty one: no open ids
     tasks_of(clone, feature)
@@ -96,7 +96,7 @@ fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
         .collect()
 }
 
-/// Does `rev` exist and hold `commit`?
+// Does `rev` exist and hold `commit`?
 fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
     std::process::Command::new("git")
         .arg("-C")
@@ -106,9 +106,9 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
         .is_ok_and(|o| o.status.success())
 }
 
-/// THE TASKS OF [`FEATURES`] ALREADY BUILT (461 T241), as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on
-/// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) or task branch
-/// (`refs/heads/task/<feature>-T<n>[+...]`, 463 T150) origin/main or staging holds.
+// THE TASKS OF [`FEATURES`] ALREADY BUILT (461 T241), as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on
+// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) or task branch
+// (`refs/heads/task/<feature>-T<n>[+...]`, 463 T150) origin/main or staging holds.
 fn built(clone: &Path) -> BTreeSet<String> {
     // the pool's log in the git common directory the resolver reads, in either layout (463 T017); none outside a repository
     let common = crate::shared::layout::common_dir(clone);
@@ -141,7 +141,7 @@ fn built(clone: &Path) -> BTreeSet<String> {
     out
 }
 
-/// The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
+// The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
 fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
     // the registry in the git common directory the resolver reads, in either layout (463 T017)
     let trees = crate::shared::layout::common_dir(clone)
@@ -188,7 +188,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
     out
 }
 
-/// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and promise rules).
+// The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and promise rules).
 pub(crate) fn rule(
     _: &[Hit],
     _: &Turn,

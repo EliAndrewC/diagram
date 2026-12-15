@@ -1,18 +1,18 @@
-//! A CRATE'S ROW INDEX ROLLED OVER BY TOPIC AT THE HAND-IN (477 T423, RN-190, the left half of 477 T411). Each gate crate's
-//! `rust/gate/crates/<crate>/CLAUDE.md` is its module table, one entry a line (468 T03), grown a row a task; past make quick's md-size
-//! bar its rows were split by hand into `guide/` parts by topic (468 T281, 477 T151, 477 T411), each opening with when to load it and
-//! listed in the index's parts table (`| part | its rows |`), and lane-382 ejected 477 T151 on `lane/CLAUDE.md` past the bar. A roll by
-//! age, as plan.md and tasks.md roll, would scatter a topic's rows across parts no line can name, so this roll keeps topics whole:
-//! - a row's topic is the first path it names in backticks (`hand_in/relocated.rs` - `hand_in/relocated`); a part claims the topics its
-//!   index row names in backticks (`carry/`, `lay.rs`), a row going to the part with the longest topic its own starts with;
-//! - a row the index holds whose topic a part claims moves into that part, where it was written ("a new entry goes in its topic's
-//!   part");
-//! - an index still past the bar moves its largest topic (by its first path component, `widget/x.rs` - `widget`) into a new part
-//!   `guide/<nn>-<topic>-rows.md`, listed in the index (a parts table made where it has none), until it is within the bar;
-//! - a part past the bar moves out its largest topic one component deeper, never all its rows, as a new part the same way.
-//!
-//! A row naming no path (`make plan-split`, `l7r-gate land`) and the crate's own row (its first cell filled) stay where they are; a
-//! file no move brings within the bar is left for md-size's refusal (`super::super::md_size`).
+// A CRATE'S ROW INDEX ROLLED OVER BY TOPIC AT THE HAND-IN (477 T423, RN-190, the left half of 477 T411). Each gate crate's
+// `rust/gate/crates/<crate>/CLAUDE.md` is its module table, one entry a line (468 T03), grown a row a task; past make quick's md-size
+// bar its rows were split by hand into `guide/` parts by topic (468 T281, 477 T151, 477 T411), each opening with when to load it and
+// listed in the index's parts table (`| part | its rows |`), and lane-382 ejected 477 T151 on `lane/CLAUDE.md` past the bar. A roll by
+// age, as plan.md and tasks.md roll, would scatter a topic's rows across parts no line can name, so this roll keeps topics whole:
+// - a row's topic is the first path it names in backticks (`hand_in/relocated.rs` - `hand_in/relocated`); a part claims the topics its
+//   index row names in backticks (`carry/`, `lay.rs`), a row going to the part with the longest topic its own starts with;
+// - a row the index holds whose topic a part claims moves into that part, where it was written ("a new entry goes in its topic's
+//   part");
+// - an index still past the bar moves its largest topic (by its first path component, `widget/x.rs` - `widget`) into a new part
+//   `guide/<nn>-<topic>-rows.md`, listed in the index (a parts table made where it has none), until it is within the bar;
+// - a part past the bar moves out its largest topic one component deeper, never all its rows, as a new part the same way.
+//
+// A row naming no path (`make plan-split`, `l7r-gate land`) and the crate's own row (its first cell filled) stay where they are; a
+// file no move brings within the bar is left for md-size's refusal (`super::super::md_size`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -20,17 +20,17 @@ use std::path::Path;
 
 use l7r_shared::speckit::archive::MD_BOUND;
 
-/// The crates whose row indexes this rolls, `docs/settings/md-rolling.jsonl`'s rows for them (477 T423).
+// The crates whose row indexes this rolls, `docs/settings/md-rolling.jsonl`'s rows for them (477 T423).
 pub(in crate::land) const CRATES: &str = "rust/gate/crates/";
 const INDEX: &str = "CLAUDE.md";
 const GUIDE: &str = "guide/";
 const TABLE: &str = "| crate | look here when | builds on |";
 const PARTS: &str = "| part | its rows |";
-/// The deepest topic a part past the bar is split by: past it every row names one module.
-/// PROCESS: NONE
+// The deepest topic a part past the bar is split by: past it every row names one module.
+// PROCESS: NONE
 const DEEPEST: usize = 6;
 
-/// Each crate directory (`rust/gate/crates/<crate>`) whose index or a part of it one of `paths` names.
+// Each crate directory (`rust/gate/crates/<crate>`) whose index or a part of it one of `paths` names.
 pub(in crate::land) fn crates_of(paths: &[String]) -> Vec<String> {
     let mut out: Vec<String> = paths
         .iter()
@@ -47,7 +47,7 @@ pub(in crate::land) fn crates_of(paths: &[String]) -> Vec<String> {
     out
 }
 
-/// The crate at `dir` rolled over in place: the files written, relative to `dir` (the index first), none where nothing moved.
+// The crate at `dir` rolled over in place: the files written, relative to `dir` (the index first), none where nothing moved.
 pub(in crate::land) fn roll(dir: &Path) -> Result<Vec<String>, String> {
     let read = |rel: &str| {
         std::fs::read_to_string(dir.join(rel))
@@ -86,7 +86,7 @@ pub(in crate::land) fn roll(dir: &Path) -> Result<Vec<String>, String> {
     Ok(written)
 }
 
-/// A crate file (the index or a part) as lines.
+// A crate file (the index or a part) as lines.
 struct Doc {
     lines: Vec<String>,
 }
@@ -108,7 +108,7 @@ impl Doc {
         self.lines.iter().map(|l| l.len() + 1).sum()
     }
 
-    /// The table opening with `head`: its header line's index and the end of its rows.
+    // The table opening with `head`: its header line's index and the end of its rows.
     fn table(&self, head: &str) -> Option<(usize, usize)> {
         let at = self.lines.iter().position(|l| l.trim_end() == head)?;
         let end = (at + 1..self.lines.len())
@@ -117,7 +117,7 @@ impl Doc {
         Some((at, end))
     }
 
-    /// The module table's rows that may move: each one's line index and topic.
+    // The module table's rows that may move: each one's line index and topic.
     fn movable(&self) -> Vec<(usize, String)> {
         let Some((at, end)) = self.table(TABLE) else {
             return Vec::new();
@@ -127,7 +127,7 @@ impl Doc {
             .collect()
     }
 
-    /// `rows` taken out, in order.
+    // `rows` taken out, in order.
     fn take(&mut self, rows: &[usize]) -> Vec<String> {
         let taken = rows.iter().map(|&i| self.lines[i].clone()).collect();
         let mut at = 0;
@@ -138,7 +138,7 @@ impl Doc {
         taken
     }
 
-    /// `rows` appended to the module table's end, the table made at the file's end where it has none.
+    // `rows` appended to the module table's end, the table made at the file's end where it has none.
     fn put(&mut self, rows: Vec<String>) {
         let end = if let Some((_, end)) = self.table(TABLE) {
             end
@@ -154,7 +154,7 @@ impl Doc {
     }
 }
 
-/// The first backticked span of `line` after its first cell, where that cell is empty (a further entry, 468 T03).
+// The first backticked span of `line` after its first cell, where that cell is empty (a further entry, 468 T03).
 fn first_span(line: &str) -> Option<&str> {
     let (first, rest) = line.strip_prefix('|')?.split_once('|')?;
     if !first.trim().is_empty() {
@@ -164,8 +164,8 @@ fn first_span(line: &str) -> Option<&str> {
     Some(after.split_once('`')?.0)
 }
 
-/// A backticked span's topic, where it names a path: `src/` and a trailing `/` or `.rs` dropped (`hand_in/` and `hand_in.rs` are
-/// `hand_in`).
+// A backticked span's topic, where it names a path: `src/` and a trailing `/` or `.rs` dropped (`hand_in/` and `hand_in.rs` are
+// `hand_in`).
 fn key(span: &str) -> Option<String> {
     let path = span.strip_prefix("src/").unwrap_or(span);
     let named = !path.is_empty()
@@ -181,17 +181,17 @@ fn key(span: &str) -> Option<String> {
         .filter(|k| !k.is_empty())
 }
 
-/// A row's topic: the path its first span names.
+// A row's topic: the path its first span names.
 fn topic(line: &str) -> Option<String> {
     key(first_span(line)?)
 }
 
-/// `topic` cut to its first `depth` components.
+// `topic` cut to its first `depth` components.
 fn cut(topic: &str, depth: usize) -> String {
     topic.split('/').take(depth).collect::<Vec<_>>().join("/")
 }
 
-/// Whether `topic` is `claim` or under it.
+// Whether `topic` is `claim` or under it.
 fn under(topic: &str, claim: &str) -> bool {
     topic == claim
         || topic
@@ -199,7 +199,7 @@ fn under(topic: &str, claim: &str) -> bool {
             .is_some_and(|r| r.starts_with('/'))
 }
 
-/// Every part the index lists and the topics its row claims: `(part, topic)`, the index's own (`this file`) as `CLAUDE.md`.
+// Every part the index lists and the topics its row claims: `(part, topic)`, the index's own (`this file`) as `CLAUDE.md`.
 fn claims(index: &Doc) -> Vec<(String, String)> {
     let Some((at, end)) = index.table(PARTS) else {
         return Vec::new();
@@ -219,7 +219,7 @@ fn claims(index: &Doc) -> Vec<(String, String)> {
     out
 }
 
-/// The part claiming `topic` with its longest claim, where one does.
+// The part claiming `topic` with its longest claim, where one does.
 fn owner<'c>(topic: &str, claims: &'c [(String, String)]) -> Option<&'c str> {
     claims
         .iter()
@@ -228,7 +228,7 @@ fn owner<'c>(topic: &str, claims: &'c [(String, String)]) -> Option<&'c str> {
         .map(|(p, _)| p.as_str())
 }
 
-/// The roll-over of a crate's files (`CLAUDE.md` and its `guide/` parts, by path from the crate): every file afterwards.
+// The roll-over of a crate's files (`CLAUDE.md` and its `guide/` parts, by path from the crate): every file afterwards.
 fn rolled(name: &str, files: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     let mut docs: BTreeMap<String, Doc> = files
         .iter()
@@ -288,8 +288,8 @@ fn rolled(name: &str, files: &BTreeMap<String, String>) -> BTreeMap<String, Stri
     docs.into_iter().map(|(r, d)| (r, d.text())).collect()
 }
 
-/// The topic of `doc` (`rel`) to move out and its rows: the largest by bytes, the index's own topics (`this file`) taken last; in the
-/// index by first component, in a part one component deeper each time all its rows share one, never all of a part's rows.
+// The topic of `doc` (`rel`) to move out and its rows: the largest by bytes, the index's own topics (`this file`) taken last; in the
+// index by first component, in a part one component deeper each time all its rows share one, never all of a part's rows.
 fn largest(doc: &Doc, rel: &str, claimed: &[(String, String)]) -> Option<(String, Vec<usize>)> {
     let movable = doc.movable();
     let own = |t: &str| claimed.iter().any(|(p, c)| p == INDEX && under(t, c));
@@ -311,7 +311,7 @@ fn largest(doc: &Doc, rel: &str, claimed: &[(String, String)]) -> Option<(String
     None
 }
 
-/// The next part's path for `topic`: `guide/<nn>-<topic>-rows.md`, `nn` one past the highest the crate holds or its index lists.
+// The next part's path for `topic`: `guide/<nn>-<topic>-rows.md`, `nn` one past the highest the crate holds or its index lists.
 fn next_part(docs: &BTreeMap<String, Doc>, topic: &str) -> String {
     let listed = docs.get(INDEX).map(claims).unwrap_or_default();
     let highest = docs
@@ -333,7 +333,7 @@ fn next_part(docs: &BTreeMap<String, Doc>, topic: &str) -> String {
     )
 }
 
-/// The topic's spans as a parts table names them: `x.rs`, `x/`, or a path with its own extension alone.
+// The topic's spans as a parts table names them: `x.rs`, `x/`, or a path with its own extension alone.
 fn spans(topic: &str) -> String {
     if topic.rsplit('/').next().is_some_and(|l| l.contains('.')) {
         format!("`{topic}`")
@@ -342,7 +342,7 @@ fn spans(topic: &str) -> String {
     }
 }
 
-/// A new part's opening, its rows moved out of `from`.
+// A new part's opening, its rows moved out of `from`.
 fn opening(name: &str, topic: &str, from: &str) -> String {
     let mut out = String::new();
     let _ = writeln!(
@@ -357,7 +357,7 @@ fn opening(name: &str, topic: &str, from: &str) -> String {
     out
 }
 
-/// `part` listed in the index's parts table, the table made before the module table where it has none.
+// `part` listed in the index's parts table, the table made before the module table where it has none.
 fn list(index: &mut Doc, part: &str, topic: &str) {
     let row = format!("| [`{part}`]({part}) | the `{topic}` rows ({}), rolled over at the md-size bar (477 T423) |", spans(topic));
     let at = if let Some((_, end)) = index.table(PARTS) {

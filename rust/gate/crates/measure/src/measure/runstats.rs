@@ -1,8 +1,8 @@
-//! When a gate's failures happened and what the machine was doing around it, for the run log (feature 449 T76, from `runstats.py`).
-//!
-//! WHY (GM 2026-10-03): whether streaming a gate's failures as they occur would let a session start fixing early depends on how long a failed
-//! gate runs after its first failure, which nothing recorded. The host figures come with them so an outlier can be told from a real slowdown.
-//! Every figure is one read of a small `/proc` or `/sys` file, and a figure the host does not expose is left out, never guessed.
+// When a gate's failures happened and what the machine was doing around it, for the run log (feature 449 T76, from `runstats.py`).
+//
+// WHY (GM 2026-10-03): whether streaming a gate's failures as they occur would let a session start fixing early depends on how long a failed
+// gate runs after its first failure, which nothing recorded. The host figures come with them so an outlier can be told from a real slowdown.
+// Every figure is one read of a small `/proc` or `/sys` file, and a figure the host does not expose is left out, never guessed.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -19,17 +19,17 @@ const START: &str = "gate-stats-start.json";
 const FAILURES: &str = "gate-failures";
 const PHASES: &str = "gate-phases";
 const PHASES_PRE: &str = "gate-phases-pre";
-/// Where the gate's selection plugin writes what this run selected.
+// Where the gate's selection plugin writes what this run selected.
 const RESULT: &str = "gate-baseline/result.json";
-/// A run record keeps the first 20 failed test ids: enough to read a gate by, small in the log.
+// A run record keeps the first 20 failed test ids: enough to read a gate by, small in the log.
 const FAILED_NAMES_KEPT: usize = 20;
 const USAGE: &str = "    runstats start <dir>          snapshot the host at the gate's start; clear the failure marks\n    runstats fail <dir> <phase>   mark a phase that failed, at the moment it finished\n    runstats end <dir>            print the run-log fields as JSON (empty object on no start)\n    runstats phase <dir> <name> <seconds> [<root>]      a phase of THIS gate run and how long it took (feature 415, FR-005); with <root>, its Phase line too (451 T153)\n    runstats phase-pre <dir> <name> <seconds>  the same, for a phase run before `start` (the preflight); `start` keeps it\n";
 
-/// Where the host's figures are read from, so a test can give it another host.
+// Where the host's figures are read from, so a test can give it another host.
 struct Host {
     proc: PathBuf,
     sys: PathBuf,
-    /// The environment the Phase line is filed by (451 T153): the process's, a test's own.
+    // The environment the Phase line is filed by (451 T153): the process's, a test's own.
     env: fn(&str) -> Option<String>,
 }
 
@@ -69,7 +69,7 @@ fn mem_avail_mb(proc: &Path) -> Value {
     kib.map_or(Value::Null, |k| Value::from(k / 1024))
 }
 
-/// The `some` total (microseconds) of each pressure-stall file, plus io's `full`.
+// The `some` total (microseconds) of each pressure-stall file, plus io's `full`.
 fn stall_us(proc: &Path) -> Map<String, Value> {
     let mut out = Map::new();
     for kind in ["cpu", "io", "memory"] {
@@ -98,7 +98,7 @@ fn stall_us(proc: &Path) -> Map<String, Value> {
     out
 }
 
-/// One hwmon's temperatures, keyed by label.
+// One hwmon's temperatures, keyed by label.
 fn temperatures(hw: &Path) -> Vec<(String, f64)> {
     let inputs = sorted_children(hw, |n| n.starts_with("temp") && n.ends_with("_input"));
     inputs
@@ -123,7 +123,7 @@ fn temperatures(hw: &Path) -> Vec<(String, f64)> {
         .collect()
 }
 
-/// The coretemp package sensor, or the hottest coretemp sensor when none is labeled package.
+// The coretemp package sensor, or the hottest coretemp sensor when none is labeled package.
 fn cpu_temp_c(sys: &Path) -> Value {
     for hw in sorted_children(&sys.join("class/hwmon"), |n| n.starts_with("hwmon")) {
         if read(&hw.join("name")).unwrap_or_default().trim() != "coretemp" {
@@ -147,7 +147,7 @@ fn cpu_temp_c(sys: &Path) -> Value {
     Value::Null
 }
 
-/// Thermal-throttle time so far: core time summed over CPUs, package time from its busiest CPU.
+// Thermal-throttle time so far: core time summed over CPUs, package time from its busiest CPU.
 fn throttle_ms(sys: &Path) -> Map<String, Value> {
     let (mut core, mut package, mut seen) = (0_i64, 0_i64, false);
     for cpu in sorted_children(&sys.join("devices/system/cpu"), |n| {
@@ -185,12 +185,12 @@ fn snapshot(h: &Host, t: f64) -> Value {
     json!({"t": t, "load": load(&h.proc), "mem_avail_mb": mem_avail_mb(&h.proc), "stall_us": stall_us(&h.proc), "cpu_temp_c": cpu_temp_c(&h.sys), "throttle_ms": throttle_ms(&h.sys)})
 }
 
-/// Python's `round(x, 1)`.
+// Python's `round(x, 1)`.
 fn tenth(x: f64) -> f64 {
     format!("{x:.1}").parse().unwrap_or(x)
 }
 
-/// Python's `format(x, 'g')`.
+// Python's `format(x, 'g')`.
 fn general(x: f64) -> String {
     if x == 0.0 {
         return "0".to_owned();
@@ -236,7 +236,7 @@ fn start(dir: &Path, h: &Host) {
     let _ = std::fs::remove_file(dir.join(FAILURES));
 }
 
-/// Every failure moment, how many tests failed and their ids. A test phase's own end mark is dropped when its tests left marks.
+// Every failure moment, how many tests failed and their ids. A test phase's own end mark is dropped when its tests left marks.
 fn failure_marks(dir: &Path) -> (Vec<f64>, usize, Vec<String>) {
     let (mut tests, mut phases, mut names): (Vec<f64>, Vec<(f64, String)>, Vec<String>) =
         (Vec::new(), Vec::new(), Vec::new());
@@ -318,7 +318,7 @@ fn host_fields(s: &Value, e: &Value) -> Map<String, Value> {
     host
 }
 
-/// The plan's mode and reason and the tests selected and collected, from this run's selection result only.
+// The plan's mode and reason and the tests selected and collected, from this run's selection result only.
 fn this_runs_plan(dir: &Path, since: f64) -> Map<String, Value> {
     let path = dir.join(RESULT);
     let fresh = std::fs::metadata(&path)
@@ -444,12 +444,12 @@ fn run(args: &[String], h: &Host) -> crate::Reply {
     reply(String::new(), String::new(), 0)
 }
 
-/// THE GATE'S PHASES AS PHASE LINES (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
-/// `make done` already timed each phase here - static, format, seeds, the reference, hooks-test, counters-inert and the preflight - into
-/// the run log alone, so its seeds and counters were invisible to `make where-time`. Given the tree (`<root>`, the recipe's `$(CURDIR)`),
-/// each also writes its `Phase` line (`src: gate`, `step` the phase), in process: no process beside the one the recipe already starts.
-/// Its span is `seconds` back from now, the recipe's whole seconds (`date +%s`); its code 1 where this run marked the phase failed.
-/// It feeds the task time breakdown (`make task-time`, 451 T243).
+// THE GATE'S PHASES AS PHASE LINES (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
+// `make done` already timed each phase here - static, format, seeds, the reference, hooks-test, counters-inert and the preflight - into
+// the run log alone, so its seeds and counters were invisible to `make where-time`. Given the tree (`<root>`, the recipe's `$(CURDIR)`),
+// each also writes its `Phase` line (`src: gate`, `step` the phase), in process: no process beside the one the recipe already starts.
+// Its span is `seconds` back from now, the recipe's whole seconds (`date +%s`); its code 1 where this run marked the phase failed.
+// It feeds the task time breakdown (`make task-time`, 451 T243).
 fn phase_line(dir: &Path, root: &Path, name: &str, seconds: f64, h: &Host) {
     let now = SystemTime::now();
     let began = now
@@ -464,7 +464,7 @@ fn phase_line(dir: &Path, root: &Path, name: &str, seconds: f64, h: &Host) {
     let _ = append_row_with(root, None, row, &h.env);
 }
 
-/// `l7r-gate measure runstats ...`.
+// `l7r-gate measure runstats ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> crate::Reply {
     run(

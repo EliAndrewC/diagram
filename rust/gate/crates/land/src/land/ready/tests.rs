@@ -1,5 +1,5 @@
-//! 451 T101: a landing the mark's task holds lands beside it where each of its tasks is started, its plan section CLEAR and its files
-//! its own; the push is told so; each reason it cannot is said.
+// 451 T101: a landing the mark's task holds lands beside it where each of its tasks is started, its plan section CLEAR and its files
+// its own; the push is told so; each reason it cannot is said.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -10,7 +10,7 @@ use l7r_shared::speckit::touch::{edit_lines, last_changes};
 const HELD: &str =
     "T2 two  <- the active task (make task-start), open: hand it in with make builder-done F=449 T=T2\n";
 
-/// A file committed on the delta at a time far ahead, so an edit line of 2099-01-01 is in it and one of 2099-12-01 after it.
+// A file committed on the delta at a time far ahead, so an edit line of 2099-01-01 is in it and one of 2099-12-01 after it.
 fn committed(fx: &Fx, rel: &str) {
     put(&fx.root, rel, "x\n");
     for args in [&["add", "-A"][..], &["commit", "-qm", rel]] {
@@ -25,7 +25,7 @@ fn committed(fx: &Fx, rel: &str) {
     }
 }
 
-/// A line of the feature's event log: `task` wrote `rel` at `t`, by an edit or (`bash`) a shell write.
+// A line of the feature's event log: `task` wrote `rel` at `t`, by an edit or (`bash`) a shell write.
 fn wrote(fx: &Fx, task: &str, rel: &str, t: &str, bash: bool) {
     let path = format!("{}/{rel}", fx.root.display());
     let line = if bash {
@@ -64,8 +64,8 @@ fn land(fx: &Fx) -> Result<i32, String> {
         .land(&fx.root.join("specs/449-x"), &["T1".to_owned()], NOTE)
 }
 
-/// The bug T101 fixes: T1, started, CLEAR and its files its own, was refused "held by" T2, the task started after it; now it lands, and
-/// the push is told the ruling (`L7R_LAND_READY`), since the push asks the mark's hold again.
+// The bug T101 fixes: T1, started, CLEAR and its files its own, was refused "held by" T2, the task started after it; now it lands, and
+// the push is told the ruling (`L7R_LAND_READY`), since the push asks the mark's hold again.
 #[test]
 fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     let fx = fx("ready-beside");
@@ -96,8 +96,8 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     assert!(log.contains(&decided), "{log}");
 }
 
-/// Each reason a task cannot land beside the mark's is said with the hold: never started, its section not CLEAR, a delta file holding
-/// another open task's edit (by an edit or a shell write) - and the push is told nothing where the hold never fired.
+// Each reason a task cannot land beside the mark's is said with the hold: never started, its section not CLEAR, a delta file holding
+// another open task's edit (by an edit or a shell write) - and the push is told nothing where the hold never fired.
 #[test]
 fn a_task_not_ready_stays_held_and_says_why() {
     let fx = fx("ready-not");
@@ -201,7 +201,7 @@ fn a_task_not_ready_stays_held_and_says_why() {
         .any(|(k, _)| k == "L7R_LAND_READY"));
 }
 
-/// A task started while the gate ran moves the mark: the push asks the ruling again where the first pass made none.
+// A task started while the gate ran moves the mark: the push asks the ruling again where the first pass made none.
 #[test]
 fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
     let fx = fx("ready-moved");
@@ -230,8 +230,8 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
         .any(|(k, _)| k == "L7R_LAND_READY"));
 }
 
-/// The readings: the starts of one feature, the open task lines, each file's newest commit, and the event lines a ruling reads -
-/// a fallback line, one with no task, an unreadable time, another feature's log and a line that is no JSON passed over.
+// The readings: the starts of one feature, the open task lines, each file's newest commit, and the event lines a ruling reads -
+// a fallback line, one with no task, an unreadable time, another feature's log and a line that is no JSON passed over.
 #[test]
 fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
     let dir = l7r_gate_core::ci::fixtures::scratch("ready-readings");
@@ -308,10 +308,10 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
     assert!(edit_lines(&dir.join("no-events"), "449-x").is_empty());
 }
 
-/// 468 T02, the incident's shape (449 T244's landing, 2026-11-22): the delta's commit of a file carried only the landing task's hunks,
-/// another started task's hunks of the same file left uncommitted in the clone - refused by path and time alone. An edit line that
-/// names the full lines it added and cut (`adds`, `cuts`) holds the file only where the delta's diff adds or cuts one of them; a line
-/// naming none (an older line, a Write, a shell write) holds it as before.
+// 468 T02, the incident's shape (449 T244's landing, 2026-11-22): the delta's commit of a file carried only the landing task's hunks,
+// another started task's hunks of the same file left uncommitted in the clone - refused by path and time alone. An edit line that
+// names the full lines it added and cut (`adds`, `cuts`) holds the file only where the delta's diff adds or cuts one of them; a line
+// naming none (an older line, a Write, a shell write) holds it as before.
 #[test]
 fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
     let digest = |s: &str| l7r_shared::sha1::hex(s.as_bytes())[..12].to_owned();

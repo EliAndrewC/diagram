@@ -1,5 +1,5 @@
-//! The handout's one decision (470 T157): the memory's line, share and yield, the count, the base, each as `make builder-tree` and
-//! the pool-idle Stop read it.
+// The handout's one decision (470 T157): the memory's line, share and yield, the count, the base, each as `make builder-tree` and
+// the pool-idle Stop read it.
 
 use std::path::Path;
 
@@ -106,7 +106,7 @@ fn each_refusal_is_said_in_the_handout_s_words() {
     assert_eq!(Refusal::Base(base.clone()).said(), base.line());
 }
 
-/// The lane's repair r9 of 451 T9 ejected and open under `common`, holding no tree: the session's to brief.
+// The lane's repair r9 of 451 T9 ejected and open under `common`, holding no tree: the session's to brief.
 fn owe(common: &Path) {
     put(
         &common.join("l7r-lane/repairs.jsonl"),
@@ -172,10 +172,10 @@ fn the_decision_asks_the_memory_then_the_count_then_the_base() {
 }
 
 // GUARD_EDIT_OK: feature 477 T230 - an arbiter tooling fix's handout yields to no owed repair, its own test
-/// RED FIRST (477 T230; 477 T229 on 2026-12-08): the brief of a task whose line names a round-arbiter trigger with its tooling fix
-/// open was refused "the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401) holds no tree yet", the very repairs
-/// that fix answers - the session mooted all twelve to break the deadlock. It yields to none; a line naming a trigger whose fix is
-/// settled, or none, still yields; the line itself still refuses it.
+// RED FIRST (477 T230; 477 T229 on 2026-12-08): the brief of a task whose line names a round-arbiter trigger with its tooling fix
+// open was refused "the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401) holds no tree yet", the very repairs
+// that fix answers - the session mooted all twelve to break the deadlock. It yields to none; a line naming a trigger whose fix is
+// settled, or none, still yields; the line itself still refuses it.
 #[test]
 fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
     let dir = TempDir::new("handout-arbiter-fix");
@@ -222,10 +222,10 @@ fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
 }
 
 // GUARD_EDIT_OK: feature 477 T236 - an ask naming no feature is found in whichever feature's file filed it, its own test
-/// RED FIRST (477 T236, the tier review of lane-334's f407): an ask naming no feature number that is not `ask:lane-`
-/// (`ask:handouts-blocked-stray-test-commits`, filed in 484's `arbiter.jsonl`) was found by `arbiter::asked_feature` alone, which
-/// has no directory for it, so its fix's brief still yielded to the repairs it answers. It is read in every feature's file; one
-/// settled there, or filed nowhere, still passes nothing.
+// RED FIRST (477 T236, the tier review of lane-334's f407): an ask naming no feature number that is not `ask:lane-`
+// (`ask:handouts-blocked-stray-test-commits`, filed in 484's `arbiter.jsonl`) was found by `arbiter::asked_feature` alone, which
+// has no directory for it, so its fix's brief still yielded to the repairs it answers. It is read in every feature's file; one
+// settled there, or filed nowhere, still passes nothing.
 #[test]
 fn an_arbiter_tooling_fix_naming_no_feature_is_found_in_the_file_that_filed_it() {
     let dir = TempDir::new("handout-arbiter-fix-unnumbered");
@@ -252,8 +252,8 @@ fn an_arbiter_tooling_fix_naming_no_feature_is_found_in_the_file_that_filed_it()
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording, SCHED_OK form, reading and cgroup: their own tests
-/// 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
-/// handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.
+// 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
+// handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.
 #[test]
 fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_them() {
     let base = Refusal::Base(Refused {
@@ -284,8 +284,8 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
     );
 }
 
-/// 470 T164: the handout's reading under the git common directory - none unread, the sampler's fresh row with its line, the
-/// runners' reserve walked only from a compile under the line - and the cgroup a test never reads live.
+// 470 T164: the handout's reading under the git common directory - none unread, the sampler's fresh row with its line, the
+// runners' reserve walked only from a compile under the line - and the cgroup a test never reads live.
 #[test]
 fn the_reading_is_the_sampler_s_row_with_its_handout_line() {
     let t = TempDir::new("handout-reading");

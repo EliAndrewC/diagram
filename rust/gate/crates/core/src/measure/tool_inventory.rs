@@ -1,11 +1,11 @@
-//! The project's tools listed from the code (feature 406 D163; feature 449 T120, `tool_yield.py`'s inventory under `ask:449-T83-scope`):
-//! the guards wired in `.claude/settings.json`, the refusing checks, the Makefile's targets and the registered steps. ONE implementation
-//! (FR-003): `l7r-gate check tool-signals` (`checks/tool_signals.rs`, which held its own copy since T068) and `l7r-gate measure
-//! tool-yield` and `fix-yield` (`measure/tool_yield.rs`) all read it, and it lives here because `checks` and `measure` cannot build on
-//! each other and both build on `core`.
-//!
-//! Each reader fails where `tool_yield.py` raised (a missing or broken settings file, Makefile or registry, a gate script that is not
-//! UTF-8), so the commands fail where the Python failed; the error is the text its traceback named.
+// The project's tools listed from the code (feature 406 D163; feature 449 T120, `tool_yield.py`'s inventory under `ask:449-T83-scope`):
+// the guards wired in `.claude/settings.json`, the refusing checks, the Makefile's targets and the registered steps. ONE implementation
+// (FR-003): `l7r-gate check tool-signals` (`checks/tool_signals.rs`, which held its own copy since T068) and `l7r-gate measure
+// tool-yield` and `fix-yield` (`measure/tool_yield.rs`) all read it, and it lives here because `checks` and `measure` cannot build on
+// each other and both build on `core`.
+//
+// Each reader fails where `tool_yield.py` raised (a missing or broken settings file, Makefile or registry, a gate script that is not
+// UTF-8), so the commands fail where the Python failed; the error is the text its traceback named.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -14,9 +14,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-/// The entry targets whose recipes name the checks they run (`tool_yield.ENTRY_TARGETS`).
+// The entry targets whose recipes name the checks they run (`tool_yield.ENTRY_TARGETS`).
 pub const ENTRY_TARGETS: [&str; 3] = ["done", "quick", "tick"];
-/// The entry scripts whose text names the checks they run (`tool_yield.ENTRY_SCRIPTS`).
+// The entry scripts whose text names the checks they run (`tool_yield.ENTRY_SCRIPTS`).
 pub const ENTRY_SCRIPTS: [&str; 3] = [
     "scripts/sync-with-main.sh",
     "rust/gate/crates/cohort/src/push.rs",
@@ -34,16 +34,16 @@ static SUB_MAKE: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"\$\(MAKE\)[^\n;&|]*?\s([a-z][\w-]+)(?=\s|$|;)"));
 static TARGET_WORD: LazyLock<Regex> = LazyLock::new(|| compiled(r"^[a-z][\w-]+$"));
 
-/// Text as Python's text mode reads it: `\r\n` and a lone `\r` both end a line.
+// Text as Python's text mode reads it: `\r\n` and a lone `\r` both end a line.
 fn universal(text: &str) -> String {
     text.replace("\r\n", "\n").replace('\r', "\n")
 }
 
-/// `path.read_text(encoding="utf-8")`.
-///
-/// # Errors
-///
-/// The file cannot be read or is not UTF-8: the Python's `OSError` or `UnicodeDecodeError`.
+// `path.read_text(encoding="utf-8")`.
+//
+// # Errors
+//
+// The file cannot be read or is not UTF-8: the Python's `OSError` or `UnicodeDecodeError`.
 pub fn read_text(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("OSError: {}: {e}", path.display()))?;
     String::from_utf8(bytes)
@@ -51,7 +51,7 @@ pub fn read_text(path: &Path) -> Result<String, String> {
         .map_err(|e| format!("UnicodeDecodeError: {}: {e}", path.display()))
 }
 
-/// `path.read_text(encoding="utf-8", errors="replace")`, "" where it cannot be read.
+// `path.read_text(encoding="utf-8", errors="replace")`, "" where it cannot be read.
 #[must_use]
 pub fn read_lossy(path: &Path) -> String {
     universal(&String::from_utf8_lossy(
@@ -59,11 +59,11 @@ pub fn read_lossy(path: &Path) -> String {
     ))
 }
 
-/// What `for x in value` walks in Python: a list's items, an object's keys, a string's characters; anything else is the `TypeError`.
-///
-/// # Errors
-///
-/// The value is not iterable.
+// What `for x in value` walks in Python: a list's items, an object's keys, a string's characters; anything else is the `TypeError`.
+//
+// # Errors
+//
+// The value is not iterable.
 pub fn py_iter(value: &Value) -> Result<Vec<Value>, String> {
     match value {
         Value::Array(items) => Ok(items.clone()),
@@ -73,11 +73,11 @@ pub fn py_iter(value: &Value) -> Result<Vec<Value>, String> {
     }
 }
 
-/// `value.get(key, default)`: the `AttributeError` where the value is no object.
-///
-/// # Errors
-///
-/// The value is no object.
+// `value.get(key, default)`: the `AttributeError` where the value is no object.
+//
+// # Errors
+//
+// The value is no object.
 pub fn py_get<'a>(value: &'a Value, key: &str, default: &'a Value) -> Result<&'a Value, String> {
     value
         .as_object()
@@ -85,11 +85,11 @@ pub fn py_get<'a>(value: &'a Value, key: &str, default: &'a Value) -> Result<&'a
         .ok_or_else(|| format!("AttributeError: no .get({key:?}) on a value that is no object"))
 }
 
-/// The guard names of the hooks wired in `.claude/settings.json` (`<name>-hooks.sh` -> `<name>`).
-///
-/// # Errors
-///
-/// The settings file is missing, not JSON, or not shaped as the Python walked it.
+// The guard names of the hooks wired in `.claude/settings.json` (`<name>-hooks.sh` -> `<name>`).
+//
+// # Errors
+//
+// The settings file is missing, not JSON, or not shaped as the Python walked it.
 pub fn hook_guards(root: &Path) -> Result<BTreeSet<String>, String> {
     let text = read_text(&root.join(".claude/settings.json"))?;
     let settings: Value =
@@ -119,7 +119,7 @@ pub fn hook_guards(root: &Path) -> Result<BTreeSet<String>, String> {
     Ok(names)
 }
 
-/// Every target a Makefile's text defines.
+// Every target a Makefile's text defines.
 #[must_use]
 pub fn targets_of(make: &str) -> BTreeSet<String> {
     TARGET
@@ -129,16 +129,16 @@ pub fn targets_of(make: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// Every target the Makefile defines.
-///
-/// # Errors
-///
-/// The Makefile cannot be read.
+// Every target the Makefile defines.
+//
+// # Errors
+//
+// The Makefile cannot be read.
 pub fn targets(root: &Path) -> Result<BTreeSet<String>, String> {
     Ok(targets_of(&read_text(&root.join("Makefile"))?))
 }
 
-/// A target's recipe: its rule line and the tab-led or `##` lines after it.
+// A target's recipe: its rule line and the tab-led or `##` lines after it.
 #[must_use]
 pub fn recipe(make: &str, target: &str) -> String {
     compiled(&format!(
@@ -151,7 +151,7 @@ pub fn recipe(make: &str, target: &str) -> String {
     .map_or_else(String::new, |m| m.as_str().to_owned())
 }
 
-/// The entry targets and every target their recipes reach: each prerequisite and each `$(MAKE) <target>` followed to its own recipe.
+// The entry targets and every target their recipes reach: each prerequisite and each `$(MAKE) <target>` followed to its own recipe.
 #[must_use]
 pub fn reached(make: &str) -> BTreeSet<String> {
     let mut seen = BTreeSet::new();
@@ -187,14 +187,14 @@ pub fn reached(make: &str) -> BTreeSet<String> {
     seen
 }
 
-/// `root / rel` as pathlib joins it: `.` and empty components dropped.
+// `root / rel` as pathlib joins it: `.` and empty components dropped.
 #[must_use]
 pub fn py_join(root: &Path, rel: &str) -> PathBuf {
     root.join(Path::new(rel).components().collect::<PathBuf>())
 }
 
-/// The entries of a directory whose names end in `suffix`, as a pathlib glob `*<suffix>` lists them (a dot file too), none where it
-/// cannot be read.
+// The entries of a directory whose names end in `suffix`, as a pathlib glob `*<suffix>` lists them (a dot file too), none where it
+// cannot be read.
 #[must_use]
 pub fn ending(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
@@ -206,11 +206,11 @@ pub fn ending(dir: &Path, suffix: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Every refusing check's file: the commands under `scripts/gates/`, and every `scripts/` script the entry points name.
-///
-/// # Errors
-///
-/// A gate script, the Makefile or an entry script cannot be read.
+// Every refusing check's file: the commands under `scripts/gates/`, and every `scripts/` script the entry points name.
+//
+// # Errors
+//
+// A gate script, the Makefile or an entry script cannot be read.
 pub fn check_paths(root: &Path) -> Result<BTreeSet<PathBuf>, String> {
     let gates = root.join("scripts/gates");
     let mut out = BTreeSet::new();
@@ -239,11 +239,11 @@ pub fn check_paths(root: &Path) -> Result<BTreeSet<PathBuf>, String> {
     Ok(out)
 }
 
-/// `scripts/tool-registry.json`'s `tools`: none where the file is missing.
-///
-/// # Errors
-///
-/// The file cannot be read, is not JSON, or its `tools` is no object.
+// `scripts/tool-registry.json`'s `tools`: none where the file is missing.
+//
+// # Errors
+//
+// The file cannot be read, is not JSON, or its `tools` is no object.
 pub fn registry(root: &Path) -> Result<Map<String, Value>, String> {
     let path = root.join("scripts/tool-registry.json");
     if !path.is_file() {

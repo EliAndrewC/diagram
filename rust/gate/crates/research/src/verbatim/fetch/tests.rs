@@ -1,4 +1,4 @@
-//! Fetching a page (feature 449 T145; each URL's expected parts and quoting `urllib.parse`'s and `quote_verbatim.quoted_url`'s, 2026-11-16).
+// Fetching a page (feature 449 T145; each URL's expected parts and quoting `urllib.parse`'s and `quote_verbatim.quoted_url`'s, 2026-11-16).
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -114,10 +114,10 @@ fn a_pdf_and_a_name_and_a_charset() {
     assert_eq!(Got::fetched("t".into()).state, "FETCHED");
 }
 
-/// One canned answer: the content type and body, or the failure.
+// One canned answer: the content type and body, or the failure.
 type Answer = Result<(String, Vec<u8>), String>;
 
-/// A transport that answers from a list, counting what it was asked.
+// A transport that answers from a list, counting what it was asked.
 struct Canned(Vec<(String, Answer)>, std::rc::Rc<std::cell::Cell<usize>>);
 
 impl Transport for Canned {
@@ -193,7 +193,7 @@ fn each_page_once_and_each_refusing_host_once() {
     assert_eq!(off.get("http://a.org/q.pdf").unwrap().state, "NOT-CHECKED");
 }
 
-/// One response from a listener on the loopback, its request's first line kept.
+// One response from a listener on the loopback, its request's first line kept.
 fn serve_once(reply: &'static [u8]) -> (String, std::thread::JoinHandle<String>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!(
@@ -215,7 +215,7 @@ fn serve_once(reply: &'static [u8]) -> (String, std::thread::JoinHandle<String>)
     (url, handle)
 }
 
-/// FR-008's one end-to-end test (ask:449-T167-realtree): the seam's, `curl` run against a loopback listener, a page and a refusal.
+// FR-008's one end-to-end test (ask:449-T167-realtree): the seam's, `curl` run against a loopback listener, a page and a refusal.
 #[test]
 fn curl_fetches_and_names_a_status() {
     let (url, served) = serve_once(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello");

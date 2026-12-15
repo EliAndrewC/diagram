@@ -1,28 +1,28 @@
-//! THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH end to end (feature 464 T01; 461 plan D22 steps 1 to 3 and its hold rule): under the
-//! staged setting `develop`'s tip frozen as one batch, its candidate gated and pushed, main taken into `staging` after; the hand-ins
-//! made at `origin` landed first as an `origin` batch; a first-pass hold holding out its changes and those built on them (468 T176),
-//! or ending the batch with one `owed` line a hold where it holds them all, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red on a
-//! lone change ejected (464 T02; its other reds in `snapshot/red.rs`).
+// THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH end to end (feature 464 T01; 461 plan D22 steps 1 to 3 and its hold rule): under the
+// staged setting `develop`'s tip frozen as one batch, its candidate gated and pushed, main taken into `staging` after; the hand-ins
+// made at `origin` landed first as an `origin` batch; a first-pass hold holding out its changes and those built on them (468 T176),
+// or ending the batch with one `owed` line a hold where it holds them all, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red on a
+// lone change ejected (464 T02; its other reds in `snapshot/red.rs`).
 
 use super::*;
 use crate::runner::run::snapshot::{HOLD_RECHECK_S, HOLD_WAIT_S, MODE};
 
-/// Batch 461-5 attempt 3's hold row (`tests/hold.rs`'s), its held task `@T@`.
+// Batch 461-5 attempt 3's hold row (`tests/hold.rs`'s), its held task `@T@`.
 const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/@T@.txt in this push: land it with make land F=461 T=T09 - and @T@ cannot land beside it (451 T101): @T@ was never started in this clone (make task-start F=461 T=@T@) - land them together (make land F=461 T=\"@T@ T09\")
 make: *** [Makefile:662: land] Error 2
 ";
 
 impl World {
-    /// The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
-    /// `review-tier` `builder`, so no tier review is asked (464 T09's are `snapshot/review.rs`, [`Self::reviewed`]).
+    // The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
+    // `review-tier` `builder`, so no tier review is asked (464 T09's are `snapshot/review.rs`, [`Self::reviewed`]).
     fn staged(&self) {
         self.switches(
             r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
         );
     }
 
-    /// The staged setting with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review (464 T09).
+    // The staged setting with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review (464 T09).
     pub(super) fn reviewed(&self) {
         self.switches(r#"{"hand-in-base": {"state": "staged"}}"#);
     }
@@ -34,13 +34,13 @@ impl World {
         git(&self.clone, &["update-ref", "refs/heads/develop", &main]);
     }
 
-    /// A staged hand-in of `task` that has passed the correctness tier: committed on `develop`'s tip, `staging` and `develop`
-    /// moved to it, kept under its done ref and on the pool's log with `"base": "staged"`.
+    // A staged hand-in of `task` that has passed the correctness tier: committed on `develop`'s tip, `staging` and `develop`
+    // moved to it, kept under its done ref and on the pool's log with `"base": "staged"`.
     pub(super) fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
         self.on_develop_all(task, &[(file, text)])
     }
 
-    /// [`Self::on_develop`] of a hand-in that writes each of `files` (its path, its text) in its one commit.
+    // [`Self::on_develop`] of a hand-in that writes each of `files` (its path, its text) in its one commit.
     fn on_develop_all(&self, task: &str, files: &[(&str, &str)]) -> String {
         let tree = self.dir.path().join(format!("s-{task}-{}", files[0].0));
         let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
@@ -96,7 +96,7 @@ impl World {
             .collect()
     }
 
-    /// Whether `branch` holds `origin/main` as fetched.
+    // Whether `branch` holds `origin/main` as fetched.
     fn holds_main(&self, branch: &str) -> bool {
         git(&self.clone, &["fetch", "-q", "origin"]);
         let base = git(&self.clone, &["merge-base", "origin/main", branch]);
@@ -205,9 +205,9 @@ fn a_hand_in_made_at_origin_lands_first_as_an_origin_batch_and_the_snapshot_is_m
     assert!(w.holds_main("refs/heads/staging"));
 }
 
-/// A TASK'S HOLD HOLDS OUT ONLY ITS CHANGE AND THOSE BUILT ON IT (468 T176): the rest lands in the same run, the changes after it in
-/// develop's chain too - where until T176 the batch was cut at the held change and every later change waited with it (lane-125 to
-/// lane-127, 2026-12-03, cut at 474 T50's hold); the batch's end says the hold and its command once.
+// A TASK'S HOLD HOLDS OUT ONLY ITS CHANGE AND THOSE BUILT ON IT (468 T176): the rest lands in the same run, the changes after it in
+// develop's chain too - where until T176 the batch was cut at the held change and every later change waited with it (lane-125 to
+// lane-127, 2026-12-03, cut at 474 T50's hold); the batch's end says the hold and its command once.
 #[test]
 fn a_task_s_hold_holds_out_its_change_and_those_built_on_it_and_the_rest_lands() {
     let w = world("lane-snapshot-cut");
@@ -338,9 +338,9 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
     assert_eq!(w.origin_holds("f/T01.txt"), "1 and 2");
 }
 
-/// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red) but the base alone, green (477 T30,
-/// `red::base_red`), and the change is ejected by a
-/// revert on the candidate and on `staging` - the batch ends, nothing landed, the runner going on (464 T02, in place of T01's stop).
+// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red) but the base alone, green (477 T30,
+// `red::base_red`), and the change is ejected by a
+// revert on the candidate and on `staging` - the batch ends, nothing landed, the runner going on (464 T02, in place of T01's stop).
 #[test]
 fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_landed() {
     let w = world("lane-snapshot-red");
@@ -375,8 +375,8 @@ fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_la
     .contains("a.txt"));
 }
 
-/// A runner whose tree's tool moved forms no snapshot batch either (461 T153 under the staged setting): no `batch` line, the move
-/// handed to the loop.
+// A runner whose tree's tool moved forms no snapshot batch either (461 T153 under the staged setting): no `batch` line, the move
+// handed to the loop.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_forms_no_snapshot_batch() {
     let w = super::outrun::stamped(
@@ -403,8 +403,8 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_snapshot_batch() {
     assert!(moved.take().is_some());
 }
 
-/// A snapshot batch red only in `hooks-test`: its suite run again alone, green, filed flaky, and the same snapshot run again and
-/// landed (461 T125's rule under the staged setting).
+// A snapshot batch red only in `hooks-test`: its suite run again alone, green, filed flaky, and the same snapshot run again and
+// landed (461 T125's rule under the staged setting).
 #[test]
 fn a_snapshot_batch_red_only_in_a_flaky_suite_runs_again_and_lands() {
     let w = super::flaky::suites("lane-snapshot-flaky");
@@ -419,8 +419,8 @@ fn a_snapshot_batch_red_only_in_a_flaky_suite_runs_again_and_lands() {
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
-/// The ledger row's refusal before the ticks met by a snapshot batch (461 T117): its candidate formed again on `origin/main` taken
-/// anew and run once more, and landed - nothing ejected.
+// The ledger row's refusal before the ticks met by a snapshot batch (461 T117): its candidate formed again on `origin/main` taken
+// anew and run once more, and landed - nothing ejected.
 #[test]
 fn a_snapshot_batch_refused_once_on_its_ledger_row_before_the_ticks_runs_again_and_lands() {
     let w = world("lane-snapshot-ticks");
@@ -452,8 +452,8 @@ land: refused before the ticks - nothing ticked, nothing pushed: review passes w
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
-/// A world's mirror stand-in (463 T052), committed and on `origin/main` so every tree has it: `scripts/sync-with-main.sh` writing
-/// the tree it ran in to `<common>/mirrored-in`.
+// A world's mirror stand-in (463 T052), committed and on `origin/main` so every tree has it: `scripts/sync-with-main.sh` writing
+// the tree it ran in to `<common>/mirrored-in`.
 fn mirror_recorded(w: &World) {
     put(
         &w.clone,
@@ -471,7 +471,7 @@ fn mirror_recorded(w: &World) {
     git(&w.clone, &["fetch", "-q", "origin"]);
 }
 
-/// The tree the mirror stand-in last ran in.
+// The tree the mirror stand-in last ran in.
 fn mirrored_in(w: &World) -> PathBuf {
     PathBuf::from(
         std::fs::read_to_string(w.common.join("mirrored-in"))
@@ -492,8 +492,8 @@ mod stale;
 mod stalled;
 mod unowned;
 
-/// 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a
-/// linked worktree, as the resolver names it and the staged setting read from its record there - today's behavior.
+// 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a
+// linked worktree, as the resolver names it and the staged setting read from its record there - today's behavior.
 #[test]
 fn develop_is_frozen_and_landed_from_the_coordinator_s_tree() {
     let w = world("lane-snapshot-layout");

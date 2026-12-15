@@ -1,4 +1,4 @@
-//! Where the model and the runtime are (feature 449 T138).
+// Where the model and the runtime are (feature 449 T138).
 
 use std::path::PathBuf;
 

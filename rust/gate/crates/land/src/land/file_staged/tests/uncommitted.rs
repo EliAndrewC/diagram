@@ -1,4 +1,4 @@
-//! The session's uncommitted lines under a filing taken by ref (468 T139, 477 T355).
+// The session's uncommitted lines under a filing taken by ref (468 T139, 477 T355).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -6,10 +6,10 @@ use super::super::super::branches::STAGING;
 use super::TASKS;
 use super::{at_tip, filed_under, with_task, World, PLAN_MD, STAGED, TASKS_MD};
 
-/// 468 T139 (lane-144, 2026-12-03 15:22Z: the tier-cycle's `COMMITTED=1` filing moved `staging` while the session held uncommitted
-/// lines in a tasks.md and a plan.md the tip had also changed), as 477 T355 settles it: the filing takes the clone's HEAD by ref and
-/// never checks the clone out, so the session's uncommitted lines stand exactly as they were, the clone at its own commit under the
-/// tip - nothing to carry (the pages tree, which moves at its queue's end, still carries them: `carried`).
+// 468 T139 (lane-144, 2026-12-03 15:22Z: the tier-cycle's `COMMITTED=1` filing moved `staging` while the session held uncommitted
+// lines in a tasks.md and a plan.md the tip had also changed), as 477 T355 settles it: the filing takes the clone's HEAD by ref and
+// never checks the clone out, so the session's uncommitted lines stand exactly as they were, the clone at its own commit under the
+// tip - nothing to carry (the pages tree, which moves at its queue's end, still carries them: `carried`).
 #[test]
 fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {
     let w = World::new("file-staged-carried-over", STAGED);

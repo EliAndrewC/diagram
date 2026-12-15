@@ -1,6 +1,6 @@
-//! The coverage run (feature 444 T17; feature 449 T92, T100, T105, T108): 100% of a crate's lines by its own tests, `cargo llvm-cov`.
-//! The owed crates' test binaries are built in one cargo call a family, and every crate's tests and report then run side by side,
-//! each in a report directory of its own.
+// The coverage run (feature 444 T17; feature 449 T92, T100, T105, T108): 100% of a crate's lines by its own tests, `cargo llvm-cov`.
+// The owed crates' test binaries are built in one cargo call a family, and every crate's tests and report then run side by side,
+// each in a report directory of its own.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -16,20 +16,20 @@ use super::{
 mod red;
 use red::Step;
 
-/// The flags `show-env` adds to RUSTFLAGS for coverage, every crate built with them. Only the last run's profiles are cleared and only
-/// the tests' binary is built: `llvm-cov clean` rebuilt the crate from scratch on every run (the GM 2026-11-07: "Are we recompiling
-/// EVERYTHING every time?").
+// The flags `show-env` adds to RUSTFLAGS for coverage, every crate built with them. Only the last run's profiles are cleared and only
+// the tests' binary is built: `llvm-cov clean` rebuilt the crate from scratch on every run (the GM 2026-11-07: "Are we recompiling
+// EVERYTHING every time?").
 const COVERAGE_FLAGS: [&str; 3] = [
     "-C instrument-coverage",
     "--cfg=coverage",
     "--cfg=trybuild_no_target",
 ];
 
-/// COVERAGE INSTRUMENTS THE WORKSPACE'S OWN CRATES ONLY (feature 449 T100): `show-env`'s RUSTFLAGS instrumented every crate the build
-/// compiles, `fancy-regex` and `serde` too, though the report counts only the workspace's lines - and the checks crate's tests, which
-/// scan the tree with regexes, took 23 s under coverage against 0.6 s plain (2026-11-11). The coverage flags move out of RUSTFLAGS
-/// into a `RUSTC_WORKSPACE_WRAPPER` that adds them, which cargo calls for the workspace's crates alone, the rest of RUSTFLAGS (rust-lld,
-/// T96) left to every crate. `script` is written each run with the same text, so its path and content never move a build's key.
+// COVERAGE INSTRUMENTS THE WORKSPACE'S OWN CRATES ONLY (feature 449 T100): `show-env`'s RUSTFLAGS instrumented every crate the build
+// compiles, `fancy-regex` and `serde` too, though the report counts only the workspace's lines - and the checks crate's tests, which
+// scan the tree with regexes, took 23 s under coverage against 0.6 s plain (2026-11-11). The coverage flags move out of RUSTFLAGS
+// into a `RUSTC_WORKSPACE_WRAPPER` that adds them, which cargo calls for the workspace's crates alone, the rest of RUSTFLAGS (rust-lld,
+// T96) left to every crate. `script` is written each run with the same text, so its path and content never move a build's key.
 pub(super) fn workspace_only(env: &mut BTreeMap<String, String>, script: &Path) {
     let Some(flags) = env.get("RUSTFLAGS").cloned() else {
         return;
@@ -54,7 +54,7 @@ pub(super) fn workspace_only(env: &mut BTreeMap<String, String>, script: &Path) 
     );
 }
 
-/// A crate's package name, from its manifest.
+// A crate's package name, from its manifest.
 pub(super) fn package_name(manifest: &Path) -> Option<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     re(r#"(?m)^name\s*=\s*"([^"]+)""#)
@@ -64,8 +64,8 @@ pub(super) fn package_name(manifest: &Path) -> Option<String> {
         .map(|c| c[1].to_owned())
 }
 
-/// The environment of a family's coverage build: its build directory, `show-env`'s coverage settings, and the coverage flags moved to
-/// the workspace's own crates (`workspace_only`). Asked once a family: each crate's run adds its own.
+// The environment of a family's coverage build: its build directory, `show-env`'s coverage settings, and the coverage flags moved to
+// the workspace's own crates (`workspace_only`). Asked once a family: each crate's run adds its own.
 fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, String> {
     let manifest_arg = manifest.display().to_string();
     let target = work.join("target");
@@ -104,9 +104,9 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
     env
 }
 
-/// THE COVERAGE BUILD A FIX-UP'S PRE-WARM ASKS (468 T229, `prewarm.rs`): one crate's instrumented test build, its words as [`build`]
-/// asks them - so the coverage run after it finds the build fresh (`--quiet`, `-j` and the JSON move no fingerprint) - at `-j`
-/// [`JOBS`] whatever the group, a pre-warm compiling a crate's whole family cold as a workspace build does.
+// THE COVERAGE BUILD A FIX-UP'S PRE-WARM ASKS (468 T229, `prewarm.rs`): one crate's instrumented test build, its words as [`build`]
+// asks them - so the coverage run after it finds the build fresh (`--quiet`, `-j` and the JSON move no fingerprint) - at `-j`
+// [`JOBS`] whatever the group, a pre-warm compiling a crate's whole family cold as a workspace build does.
 pub(super) fn warm_words(world: &World, manifest: &Path) -> Vec<String> {
     let mut args = own(&["test", "--no-run", "--lib", "--quiet"]);
     let jobs = knob(world, JOBS, JOBS_DEFAULT);
@@ -121,27 +121,27 @@ pub(super) fn warm_words(world: &World, manifest: &Path) -> Vec<String> {
     args
 }
 
-/// The environment of [`warm_words`]' build: its family's coverage build's ([`cover_env`]), in its cover directory, made first.
+// The environment of [`warm_words`]' build: its family's coverage build's ([`cover_env`]), in its cover directory, made first.
 pub(super) fn warm_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
     let work = cover_dir(world, manifest);
     let _ = std::fs::create_dir_all(&work);
     cover_env(world, manifest, &work)
 }
 
-/// THE JOINED FAMILIES (TRIAL, a knob: `L7R_COVER_JOINED`, family names apart by spaces; feature 472 T37, measured by 472 T25,
-/// `docs/records/measurements/2026-12-03/472-t25-cover-family-builds/results.md`): the five families were five cover directories and five
-/// cargo calls, 286.7 s of compile a five-family step at the median since 470 T76 against 31.5 s of slot wait, `l7r_shared` compiled
-/// instrumented in each of the five and four gate crates in both gate's and `mode_a`'s. The families named here share ONE cover
-/// directory (`cover-joined`), so `covered_each` groups their owed crates into one cargo call, one slot take; T25's guess is about
-/// 80 s a step saved. THE GUARD STAYS APART: its dev-dependency names `l7r_shared` with `test-env`, which resolver 2 would unify onto
-/// every joined crate's tests. Empty gives every family its own directory again (the build before T37). The trial's falsifier (the
-/// task line): the joined build's compile not under the four builds' summed median, a crate's coverage verdict or missed lines moving
-/// against separate builds of the same head, or a memory sample past 7.70 GiB with it live.
+// THE JOINED FAMILIES (TRIAL, a knob: `L7R_COVER_JOINED`, family names apart by spaces; feature 472 T37, measured by 472 T25,
+// `docs/records/measurements/2026-12-03/472-t25-cover-family-builds/results.md`): the five families were five cover directories and five
+// cargo calls, 286.7 s of compile a five-family step at the median since 470 T76 against 31.5 s of slot wait, `l7r_shared` compiled
+// instrumented in each of the five and four gate crates in both gate's and `mode_a`'s. The families named here share ONE cover
+// directory (`cover-joined`), so `covered_each` groups their owed crates into one cargo call, one slot take; T25's guess is about
+// 80 s a step saved. THE GUARD STAYS APART: its dev-dependency names `l7r_shared` with `test-env`, which resolver 2 would unify onto
+// every joined crate's tests. Empty gives every family its own directory again (the build before T37). The trial's falsifier (the
+// task line): the joined build's compile not under the four builds' summed median, a crate's coverage verdict or missed lines moving
+// against separate builds of the same head, or a memory sample past 7.70 GiB with it live.
 pub(super) const JOINED: &str = "L7R_COVER_JOINED";
 const JOINED_DEFAULT: &str = "browser embed gate mode_a";
 
-/// The directory a crate's coverage build is kept in (a test shares one over its copies of a fixture): one a family of crates
-/// (`family`), so the gate's crates build their shared dependencies once - one for every family `L7R_COVER_JOINED` names ([`JOINED`]).
+// The directory a crate's coverage build is kept in (a test shares one over its copies of a fixture): one a family of crates
+// (`family`), so the gate's crates build their shared dependencies once - one for every family `L7R_COVER_JOINED` names ([`JOINED`]).
 pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
     let family = family(manifest);
     let name = family.file_name().unwrap_or_default().to_string_lossy();
@@ -158,39 +158,39 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
         .unwrap_or_else(|| world.target.join(format!("cover-{dir}")))
 }
 
-/// THE WORKSPACE COVERAGE BUILD'S WEIGHT (feature 470 T48; measured by 470 T45, 2026-12-01..02, `docs/records/measurements/2026-12-02/
-/// 470-t45-holder-peaks/results.md`): a group of ten or more crates - the lane gate's 29-30, a coverage-repair builder's - is the one
-/// slot holder past a wide slot's 2.0 GiB, adding 3.3-4.7 GiB at the median and 4.85-5.23 at its peak at cargo's default -j 22
-/// (18-20 rustc, 0.24-0.29 GiB each), live in 7 of the 8 samples at or past memguard's 9.3 GiB; every other wide kind's p90 is
-/// 1.18-1.90 GiB and a group of 1-9 crates peaked at 1.86. So such a group runs at `-j` [`JOBS`], and T48 had it hold EVERY wide
-/// slot for its build (`slot::around_every`): priced at the 4.5 GiB base under the bursts + 10 rustc at 0.29 (2.9) + the small lane's
-/// 1.42 = 8.8 GiB. Declined there: both slots at -j 22 (11.2 GiB), -j 6 in one slot (10.3 at maxima). `0` is off for either knob.
-/// 470 T76 measured the -j 10 build as a wide build like the others and gave the second slot back ([`EVERY_SLOT`]).
-///
-/// THE THRESHOLD (GUESS, a knob: `L7R_COVER_WIDE_CRATES`): ten. The measured groups split at it - 1-9 crates under 2.0 GiB, the
-/// workspace's 29-30 over it, nothing between measured; ten is the task's line.
+// THE WORKSPACE COVERAGE BUILD'S WEIGHT (feature 470 T48; measured by 470 T45, 2026-12-01..02, `docs/records/measurements/2026-12-02/
+// 470-t45-holder-peaks/results.md`): a group of ten or more crates - the lane gate's 29-30, a coverage-repair builder's - is the one
+// slot holder past a wide slot's 2.0 GiB, adding 3.3-4.7 GiB at the median and 4.85-5.23 at its peak at cargo's default -j 22
+// (18-20 rustc, 0.24-0.29 GiB each), live in 7 of the 8 samples at or past memguard's 9.3 GiB; every other wide kind's p90 is
+// 1.18-1.90 GiB and a group of 1-9 crates peaked at 1.86. So such a group runs at `-j` [`JOBS`], and T48 had it hold EVERY wide
+// slot for its build (`slot::around_every`): priced at the 4.5 GiB base under the bursts + 10 rustc at 0.29 (2.9) + the small lane's
+// 1.42 = 8.8 GiB. Declined there: both slots at -j 22 (11.2 GiB), -j 6 in one slot (10.3 at maxima). `0` is off for either knob.
+// 470 T76 measured the -j 10 build as a wide build like the others and gave the second slot back ([`EVERY_SLOT`]).
+//
+// THE THRESHOLD (GUESS, a knob: `L7R_COVER_WIDE_CRATES`): ten. The measured groups split at it - 1-9 crates under 2.0 GiB, the
+// workspace's 29-30 over it, nothing between measured; ten is the task's line.
 pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
 const WIDE_CRATES_DEFAULT: usize = 10;
-/// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. Its wall time was
-/// measured by 470 T51 (2026-12-02, `docs/records/measurements/2026-12-02/470-t51-cover-jobs/results.md`) from the l7r-events
-/// `cover-build` Phase lines of 10+ crates compiling 20+. The lane gate's 9 builds at -j 10 had a median of 80.3 s. At -j 22 the
-/// lane's 62 had a median of 92.2 s, and every tree's 89 a median of 78.2 s. So -j 10 costs no wall time the logs can see. Its
-/// memory, with no other wide holder beside it, was at most 1.95 GiB (T45: 4.85-5.23 at -j 22), and no sample reached 8 GiB.
-/// Kept at 10: a raise past 11 prices past memguard's 9.3 GiB, and a cut has nothing to win. `L7R_COVER_JOBS=0` gives cargo's
-/// own -j back.
+// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. Its wall time was
+// measured by 470 T51 (2026-12-02, `docs/records/measurements/2026-12-02/470-t51-cover-jobs/results.md`) from the l7r-events
+// `cover-build` Phase lines of 10+ crates compiling 20+. The lane gate's 9 builds at -j 10 had a median of 80.3 s. At -j 22 the
+// lane's 62 had a median of 92.2 s, and every tree's 89 a median of 78.2 s. So -j 10 costs no wall time the logs can see. Its
+// memory, with no other wide holder beside it, was at most 1.95 GiB (T45: 4.85-5.23 at -j 22), and no sample reached 8 GiB.
+// Kept at 10: a raise past 11 prices past memguard's 9.3 GiB, and a cut has nothing to win. `L7R_COVER_JOBS=0` gives cargo's
+// own -j back.
 pub(super) const JOBS: &str = "L7R_COVER_JOBS";
 const JOBS_DEFAULT: usize = 10;
-/// EVERY WIDE SLOT OR ONE (MEASURED, a knob: `L7R_COVER_EVERY_SLOT`; feature 470 T76, 2026-12-03,
-/// `docs/records/measurements/2026-12-03/470-t76-one-wide-slot/results.md`): `0`, the default, a workspace build takes ONE wide slot as any
-/// build does; `1` gives back T48's hold of every one. At -j 10 it is a wide build like the others - after T48 it added 1.63 GiB
-/// at the median over its base with no other wide holder beside it (3.29 at most, 11 builds) - and a cold build of all 29 gate
-/// crates in one slot beside a `l7r-gate` tool build peaked at 7.70 GiB of the shared 9.3 (67 samples with both live). The second
-/// slot it idled held 177 of the 1,007 minutes of slot waits from 2026-12-02T11:00Z to 2026-12-03T00:12Z, inside 50 minutes of
-/// builds. Set it to 1 if a memguard kill falls with a workspace build and another wide holder live.
+// EVERY WIDE SLOT OR ONE (MEASURED, a knob: `L7R_COVER_EVERY_SLOT`; feature 470 T76, 2026-12-03,
+// `docs/records/measurements/2026-12-03/470-t76-one-wide-slot/results.md`): `0`, the default, a workspace build takes ONE wide slot as any
+// build does; `1` gives back T48's hold of every one. At -j 10 it is a wide build like the others - after T48 it added 1.63 GiB
+// at the median over its base with no other wide holder beside it (3.29 at most, 11 builds) - and a cold build of all 29 gate
+// crates in one slot beside a `l7r-gate` tool build peaked at 7.70 GiB of the shared 9.3 (67 samples with both live). The second
+// slot it idled held 177 of the 1,007 minutes of slot waits from 2026-12-02T11:00Z to 2026-12-03T00:12Z, inside 50 minutes of
+// builds. Set it to 1 if a memguard kill falls with a workspace build and another wide holder live.
 pub(super) const EVERY_SLOT: &str = "L7R_COVER_EVERY_SLOT";
 const EVERY_SLOT_DEFAULT: usize = 0;
 
-/// A count knob of the run's environment: its default where unset or no number.
+// A count knob of the run's environment: its default where unset or no number.
 fn knob(world: &World, name: &str, default: usize) -> usize {
     world
         .root
@@ -199,7 +199,7 @@ fn knob(world: &World, name: &str, default: usize) -> usize {
         .unwrap_or(default)
 }
 
-/// A step's time, on the line the logs read.
+// A step's time, on the line the logs read.
 fn took(step: &str, began: Instant) -> String {
     format!(
         "rust-checks: cover {step} {:.1} s\n",
@@ -211,7 +211,7 @@ fn remove(path: &Path) {
     let _ = std::fs::remove_dir_all(path);
 }
 
-/// The test binary a cargo build's JSON messages name for each package, by its manifest.
+// The test binary a cargo build's JSON messages name for each package, by its manifest.
 fn test_binaries(stdout: &str) -> BTreeMap<PathBuf, PathBuf> {
     stdout
         .lines()
@@ -228,20 +228,20 @@ fn canon(path: &Path) -> PathBuf {
     std::fs::canonicalize(path).unwrap_or_default()
 }
 
-/// A built crate's test binary, or why there is none.
+// A built crate's test binary, or why there is none.
 type Built = Result<PathBuf, Ran>;
 
-/// THE COVERAGE BUILDS TOGETHER (feature 449 T105; the GM 2026-11-11): each crate's coverage run built its instrumented test binary
-/// alone, one crate after another in the family's one build directory, which cargo locks - after a core edit 17 builds and 14.6 s of
-/// `make static`'s 54.0 s (2026-11-11), on a machine of 22 cores. The family's owed crates are built in one cargo call, which compiles
-/// them side by side, and its JSON names each crate's test binary, so no crate's run builds again (T108: those builds were 6.0 s of a
-/// core edit's run after T105). A failed build of several is asked again a crate at a time, so the failure is the crate's that has it.
-///
-/// A LINK ON A MIXED INCREMENTAL SESSION is healed once a family (feature 462 T206; observed 2026-11-23, `make crate-checks` on
-/// `rust/guard/shared` red at its cover step on `rust-lld: undefined hidden symbol` until the `l7r_shared-*` directories under the
-/// family's `target/debug/incremental/` were removed by hand): the test build's heal (`stale.rs`), over the family's build directory,
-/// under the build's slot, inside its `cover-build` line's span. `heal` is false for the crate-by-crate builds after a group's heal
-/// was tried, so a heal that did not link is never tried again a crate at a time.
+// THE COVERAGE BUILDS TOGETHER (feature 449 T105; the GM 2026-11-11): each crate's coverage run built its instrumented test binary
+// alone, one crate after another in the family's one build directory, which cargo locks - after a core edit 17 builds and 14.6 s of
+// `make static`'s 54.0 s (2026-11-11), on a machine of 22 cores. The family's owed crates are built in one cargo call, which compiles
+// them side by side, and its JSON names each crate's test binary, so no crate's run builds again (T108: those builds were 6.0 s of a
+// core edit's run after T105). A failed build of several is asked again a crate at a time, so the failure is the crate's that has it.
+//
+// A LINK ON A MIXED INCREMENTAL SESSION is healed once a family (feature 462 T206; observed 2026-11-23, `make crate-checks` on
+// `rust/guard/shared` red at its cover step on `rust-lld: undefined hidden symbol` until the `l7r_shared-*` directories under the
+// family's `target/debug/incremental/` were removed by hand): the test build's heal (`stale.rs`), over the family's build directory,
+// under the build's slot, inside its `cover-build` line's span. `heal` is false for the crate-by-crate builds after a group's heal
+// was tried, so a heal that did not link is never tried again a crate at a time.
 fn build(
     world: &World,
     env: &BTreeMap<String, String>,
@@ -320,15 +320,15 @@ fn build(
         .collect()
 }
 
-/// THE CRATES' TESTS AND REPORTS SIDE BY SIDE (feature 449 T108; the GM 2026-11-11): one crate's tests and report, in a report
-/// directory of its own (`view`), which holds its test binary alone, linked in, and the profiles its tests write. The report reads
-/// every binary and every profile in its build directory, so in the family's one directory a crate's run moved every other crate's
-/// binary aside and cleared the last run's profiles (T92, T105), and the crates ran one after another - 17.2 s of a core edit's
-/// `make static`, one crate 8.9 s of it (2026-11-11). Each in its own, the runs share nothing. The tests run as `cargo test` runs them,
-/// from the crate's directory with cargo's variables, but directly. (`cargo test` was said to hold the build directory's lock while they
-/// run; two `cargo test`s' tests were seen to overlap, 19.4 s of crates' tests in an 11.1 s run - feature 449 T160, 2026-11-17.)
-///
-/// The run and the step it ended at ([`Step`], 462 T584): the tests where they are red, else the report.
+// THE CRATES' TESTS AND REPORTS SIDE BY SIDE (feature 449 T108; the GM 2026-11-11): one crate's tests and report, in a report
+// directory of its own (`view`), which holds its test binary alone, linked in, and the profiles its tests write. The report reads
+// every binary and every profile in its build directory, so in the family's one directory a crate's run moved every other crate's
+// binary aside and cleared the last run's profiles (T92, T105), and the crates ran one after another - 17.2 s of a core edit's
+// `make static`, one crate 8.9 s of it (2026-11-11). Each in its own, the runs share nothing. The tests run as `cargo test` runs them,
+// from the crate's directory with cargo's variables, but directly. (`cargo test` was said to hold the build directory's lock while they
+// run; two `cargo test`s' tests were seen to overlap, 19.4 s of crates' tests in an 11.1 s run - feature 449 T160, 2026-11-17.)
+//
+// The run and the step it ended at ([`Step`], 462 T584): the tests where they are red, else the report.
 fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
     let dir = job.manifest.parent().unwrap_or(Path::new("."));
     let tag = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -385,10 +385,10 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     (done, Step::Report)
 }
 
-/// One crate's tests and report (`run_once`) - and both once more where every test passed and the report refused a profile cut short
-/// (462 T584, T575's case; why the whole run and not a report over the profiles left: `red.rs`). Inside the one `cover-run` span and
-/// the one leak pin of `run_job`, so the record holds one line for the crate, with the code it ended at: a red line beside a crate
-/// that passed would be a red unit for the landing lane to place.
+// One crate's tests and report (`run_once`) - and both once more where every test passed and the report refused a profile cut short
+// (462 T584, T575's case; why the whole run and not a report over the profiles left: `red.rs`). Inside the one `cover-run` span and
+// the one leak pin of `run_job`, so the record holds one line for the crate, with the code it ended at: a red line beside a crate
+// that passed would be a red unit for the landing lane to place.
 fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
     let (done, step) = run_once(world, job, lcov, tmp, said);
     let cut = red::cut_profiles(&done.stderr);
@@ -399,7 +399,7 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
     run_once(world, job, lcov, tmp, said)
 }
 
-/// A crate whose test binary is built: where, its family's directory and environment.
+// A crate whose test binary is built: where, its family's directory and environment.
 struct Job {
     manifest: PathBuf,
     exe: PathBuf,
@@ -407,10 +407,10 @@ struct Job {
     env: BTreeMap<String, String>,
 }
 
-/// A crate's files with the lines no test reaches.
+// A crate's files with the lines no test reaches.
 pub(super) type Missed = BTreeMap<String, Vec<u32>>;
 
-/// `covered_each` for a caller with no verdict to carry a red run's words in (`uncovered --crate`, the tests): they go to stderr.
+// `covered_each` for a caller with no verdict to carry a red run's words in (`uncovered --crate`, the tests): they go to stderr.
 pub(super) fn uncovered_each(
     world: &World,
     owed: &[&PathBuf],
@@ -424,10 +424,10 @@ pub(super) fn uncovered_each(
     (each, said)
 }
 
-/// Each owed crate's lines no test reaches, by manifest, and the timing lines to print: the binaries built together a family, then
-/// every crate's tests and report side by side (`run_one`). A crate whose run failed answers its directory and line 0, and what its
-/// red run says (`red::said`, 462 T584), empty for a run that passed. Given the run's kept inputs, a crate whose instrumented binary
-/// already passed coverage clean runs nothing and is clean, and a clean run keeps its binary's key ([`Covered`], 462 T574).
+// Each owed crate's lines no test reaches, by manifest, and the timing lines to print: the binaries built together a family, then
+// every crate's tests and report side by side (`run_one`). A crate whose run failed answers its directory and line 0, and what its
+// red run says (`red::said`, 462 T584), empty for a run that passed. Given the run's kept inputs, a crate whose instrumented binary
+// already passed coverage clean runs nothing and is clean, and a clean run keeps its binary's key ([`Covered`], 462 T574).
 pub(super) fn covered_each(
     world: &World,
     owed: &[&PathBuf],
@@ -503,15 +503,15 @@ pub(super) fn covered_each(
     (got, said)
 }
 
-/// HOW MANY AT ONCE (T108): a quarter of the cores, at least one. Every owed crate at once (17 after a core edit) took the load of 22
-/// cores to 31 and failed two crates' timing tests, a crop's 300 ms and a lock's 50 ms (2026-11-11); each crate's tests run on
-/// threads of their own already.
+// HOW MANY AT ONCE (T108): a quarter of the cores, at least one. Every owed crate at once (17 after a core edit) took the load of 22
+// cores to 31 and failed two crates' timing tests, a crop's 300 ms and a lock's 50 ms (2026-11-11); each crate's tests run on
+// threads of their own already.
 pub(super) fn side_by_side(count: usize) -> usize {
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     (cores / 4).clamp(1, count.max(1))
 }
 
-/// The next job of a shared queue.
+// The next job of a shared queue.
 pub(super) fn next<T>(queue: &std::sync::Mutex<impl Iterator<Item = T>>) -> Option<T> {
     queue
         .lock()
@@ -519,7 +519,7 @@ pub(super) fn next<T>(queue: &std::sync::Mutex<impl Iterator<Item = T>>) -> Opti
         .next()
 }
 
-/// A crate's directory name, what its report and its time are kept under.
+// A crate's directory name, what its report and its time are kept under.
 fn tag(manifest: &Path) -> String {
     let dir = manifest
         .parent()
@@ -528,10 +528,10 @@ fn tag(manifest: &Path) -> String {
     dir.to_string_lossy().into_owned()
 }
 
-/// What one crate's run gave: the manifest, its report, how the run went, its timing lines and the step a red one failed at.
+// What one crate's run gave: the manifest, its report, how the run went, its timing lines and the step a red one failed at.
 type Done = (PathBuf, PathBuf, Ran, String, Step);
 
-/// One crate's run, or its failed build.
+// One crate's run, or its failed build.
 fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
     match job {
         Ok(job) => {
@@ -554,9 +554,9 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
     }
 }
 
-/// One crate's lines no test reaches, from its report; a failed run names the crate, not a line, and says which step failed, with
-/// its whole output kept beside the family's reports (`red.rs`, 462 T584). A report that exited 0 and left nothing to read is the
-/// report's failure.
+// One crate's lines no test reaches, from its report; a failed run names the crate, not a line, and says which step failed, with
+// its whole output kept beside the family's reports (`red.rs`, 462 T584). A report that exited 0 and left nothing to read is the
+// report's failure.
 fn missed(
     world: &World,
     manifest: &Path,

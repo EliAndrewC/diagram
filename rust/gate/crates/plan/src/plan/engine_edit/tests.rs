@@ -1,4 +1,4 @@
-//! Is this an engine edit that must wait?
+// Is this an engine edit that must wait?
 
 use std::path::Path;
 
@@ -69,8 +69,8 @@ fn an_edit_that_cannot_be_applied_or_a_file_that_cannot_be_read_waits() {
     );
 }
 
-/// A `.py` engine file's docstring edit waits since feature 449 T247: the semantic id that let it pass (the GM, 2026-10-27) was
-/// `codeid.py`'s, deleted with the last `.py` file (`ask:449-T158-codeid`); a Rust file's comment edit waited before and waits now.
+// A `.py` engine file's docstring edit waits since feature 449 T247: the semantic id that let it pass (the GM, 2026-10-27) was
+// `codeid.py`'s, deleted with the last `.py` file (`ask:449-T158-codeid`); a Rust file's comment edit waited before and waits now.
 #[test]
 fn a_docstring_edit_waits_as_a_code_change_does() {
     let root = clone_with("l7r/diagram/a.py", "\"\"\"Doc.\"\"\"\nX = 1\n");
@@ -89,7 +89,7 @@ fn a_docstring_edit_waits_as_a_code_change_does() {
         &json!({"old_string": "X = 1", "new_string": "X = 2"}),
     );
     assert_eq!(code, 0);
-    let rust = clone_with("rust/phases/src/a.rs", "/// Doc.\npub fn f() {}\n");
+    let rust = clone_with("rust/phases/src/a.rs", "// Doc.\npub fn f() {}\n");
     let comment = ask(
         &rust,
         &rust.join("rust/phases/src/a.rs"),

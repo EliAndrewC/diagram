@@ -1,20 +1,20 @@
-//! A GATE THE TREE'S LOCK REFUSED IS NO RED, end to end (feature 464 T88; `runner/run/gate_lock.rs`): a landing whose `make done` is
-//! refused by the lane's tree's gate lock (`GATE REFUSED: a make done is already running`) while another live gate holds it waits
-//! that gate out and runs the same set again - one push, nothing halved or ejected; with no live holder left, the runner stops with
-//! the batch open. WHY: batch lane-26 attempt 2 (2026-11-30 01:29Z) read such a refusal as a red placed on no change (`red []`) and
-//! bisected on it.
+// A GATE THE TREE'S LOCK REFUSED IS NO RED, end to end (feature 464 T88; `runner/run/gate_lock.rs`): a landing whose `make done` is
+// refused by the lane's tree's gate lock (`GATE REFUSED: a make done is already running`) while another live gate holds it waits
+// that gate out and runs the same set again - one push, nothing halved or ejected; with no live holder left, the runner stops with
+// the batch open. WHY: batch lane-26 attempt 2 (2026-11-30 01:29Z) read such a refusal as a red placed on no change (`red []`) and
+// bisected on it.
 
 use super::*;
 
-/// The gate lock's refusal as a stand-in step: with a counter file `<name>` in the common directory, each run takes one off it, and
-/// the run that finds it at 0 is refused as `l7r_gate_tree::lock` refuses one - first starting a live stand-in gate (`/bin/sh` run
-/// as `<common>/make -c <holder> done`, which the lock reads as a running `make done`), unless a `lock-dead` file says no gate is
-/// left to hold it. The stand-in names ITSELF in the tree's `gate.lock` once it runs as that make, and the refusal waits for the
-/// lock to name it; it lives until the lane's log holds one `again` line (the runner read it live) or `beside` line (the gate
-/// beside a review dropped) more than when it started, or 60 s. WHY (462 T637): it was started in the background, named by `$!` and given `sleep 2` to live, so under load the runner
-/// could read the lock before the forked shell had become the make - read 36 ms after the lock was written and not live, the
-/// test's one red of 16 whole-crate runs at 4 copies at once beside 8 busy loops (observed 2026-12-01) - and a read past 2 s would
-/// have found it gone.
+// The gate lock's refusal as a stand-in step: with a counter file `<name>` in the common directory, each run takes one off it, and
+// the run that finds it at 0 is refused as `l7r_gate_tree::lock` refuses one - first starting a live stand-in gate (`/bin/sh` run
+// as `<common>/make -c <holder> done`, which the lock reads as a running `make done`), unless a `lock-dead` file says no gate is
+// left to hold it. The stand-in names ITSELF in the tree's `gate.lock` once it runs as that make, and the refusal waits for the
+// lock to name it; it lives until the lane's log holds one `again` line (the runner read it live) or `beside` line (the gate
+// beside a review dropped) more than when it started, or 60 s. WHY (462 T637): it was started in the background, named by `$!` and given `sleep 2` to live, so under load the runner
+// could read the lock before the forked shell had become the make - read 36 ms after the lock was written and not live, the
+// test's one red of 16 whole-crate runs at 4 copies at once beside 8 busy loops (observed 2026-12-01) - and a read past 2 s would
+// have found it gone.
 pub(super) fn lock_lines(name: &str) -> String {
     let holder = r#"a=$$(grep -cE "\"event\":\"(again|beside)\"" "$$2"); echo "{\"pid\": $$$$, \"t\": 0}" > "$$1.tmp" && mv "$$1.tmp" "$$1"; i=0; while [ "$$(grep -cE "\"event\":\"(again|beside)\"" "$$2")" = "$$a" ] && [ $$i -lt 600 ]; do sleep 0.1; i=$$((i+1)); done"#;
     let start = r#"g=$$(git rev-parse --absolute-git-dir); rm -f "$$g/gate.lock"; ln -sf /bin/sh "$$c/make"; "$$c/make" -c '@HOLDER@' done "$$g/gate.lock" "$$c/l7r-lane/lane.jsonl" >/dev/null 2>&1 & i=0; until [ -s "$$g/gate.lock" ] || [ $$i -ge 3000 ]; do sleep 0.01; i=$$((i+1)); done"#;
@@ -26,7 +26,7 @@ pub(super) fn lock_lines(name: &str) -> String {
     )
 }
 
-/// A world whose landing reads [`lock_lines`] over the `lock-at` counter.
+// A world whose landing reads [`lock_lines`] over the `lock-at` counter.
 fn lock_world(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();

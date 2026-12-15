@@ -1,6 +1,6 @@
-//! A round's EDIT that changes nothing but a punctuation mark for its own variant (an ideographic comma for a full-width one, a
-//! full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it: it changes no
-//! word a check reads (477 T123: source-reader's three commas on 0359's oishi-1966-tenpo13-bukka-kakiage-2 re-owed four checks).
+// A round's EDIT that changes nothing but a punctuation mark for its own variant (an ideographic comma for a full-width one, a
+// full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it: it changes no
+// word a check reads (477 T123: source-reader's three commas on 0359's oishi-1966-tenpo13-bukka-kakiage-2 re-owed four checks).
 
 use l7r_gate_core::record::testkit::{edit_everything, put, record};
 
@@ -11,7 +11,7 @@ const ORIGINALS: &str = "research/questions/0094-trade.originals.html";
 const COMMA: &str =
     "<ol><li data-orig=\"o1\">\u{300c}\u{57a3}\u{6839}\u{3001}\u{306e}\u{5916}\u{300d}</li></ol>\n";
 
-/// A record whose note `t` quotes an original carrying an ideographic comma, every owed unit answered at its words now.
+// A record whose note `t` quotes an original carrying an ideographic comma, every owed unit answered at its words now.
 fn answered_all(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let root = record(tag);
     edit_everything(&root);

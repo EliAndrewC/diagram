@@ -1,14 +1,14 @@
-//! 468 T214: lane-211's own lines (2026-12-05) read in turn. Its gate ran twice - beside its review (17:54:53-17:56:47Z) and again
-//! after its fix-up (beside n 2, the stamp taken in 0.1 minutes) - and each landing attempt TOOK the gate beside it: attempt 1 read
-//! beside n 1's output (`review::gated`, its 2.2 minutes that gate's 1.9 and its own first pass), attempt 2 ran the push checks alone
-//! on beside n 2's stamp. It read `gate run #2` while its first landing ran and `gate run #4` while its second did.
+// 468 T214: lane-211's own lines (2026-12-05) read in turn. Its gate ran twice - beside its review (17:54:53-17:56:47Z) and again
+// after its fix-up (beside n 2, the stamp taken in 0.1 minutes) - and each landing attempt TOOK the gate beside it: attempt 1 read
+// beside n 1's output (`review::gated`, its 2.2 minutes that gate's 1.9 and its own first pass), attempt 2 ran the push checks alone
+// on beside n 2's stamp. It read `gate run #2` while its first landing ran and `gate run #4` while its second did.
 
 use serde_json::json;
 
 use super::{lines, local, reply, segment, REPLY};
 use l7r_gate_core::ci::fixtures::{put, repo};
 
-/// lane-211's lines in the order written, each with the reading after it - `None` where none is asked.
+// lane-211's lines in the order written, each with the reading after it - `None` where none is asked.
 fn lane_211() -> Vec<(serde_json::Value, Option<&'static str>)> {
     let b = "lane-211";
     let (head, fix) = (
@@ -196,10 +196,10 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
     ));
 }
 
-/// 468 T234 (review f276): a change batch lane-8 ejected, carried again under the same hash into lane-9, whose review files a finding
-/// on it, the gate beside that review green. The runner answers the finding by the ejection anywhere in the lane's log
-/// (`review::unejected`, `lane_log::ejected`) and takes that gate and pushes; the segment read only lane-9's own lines and said
-/// `fix-up`.
+// 468 T234 (review f276): a change batch lane-8 ejected, carried again under the same hash into lane-9, whose review files a finding
+// on it, the gate beside that review green. The runner answers the finding by the ejection anywhere in the lane's log
+// (`review::unejected`, `lane_log::ejected`) and takes that gate and pushes; the segment read only lane-9's own lines and said
+// `fix-up`.
 #[test]
 fn a_finding_on_a_change_another_batch_ejected_owes_no_fix_up_beside_an_unread_gate() {
     let c = "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
@@ -229,10 +229,10 @@ fn a_finding_on_a_change_another_batch_ejected_owes_no_fix_up_beside_an_unread_g
     );
 }
 
-/// 468 T217 (review f264): lane-213's opening lines (2026-12-05) and its review's reply as recorded - one `edge` finding, carried
-/// and deferred to a filed task (468 T165) - with a gate beside it that ended `done` (lane-213's own ended red in a lint, its fix-up
-/// owed for that). The runner reads red by `tier_review::state`, where the deferred finding holds nothing, so it takes that gate and
-/// pushes on a green one (splits on a red one); the segment read `fix-up` from the `FINDINGS` verdict alone.
+// 468 T217 (review f264): lane-213's opening lines (2026-12-05) and its review's reply as recorded - one `edge` finding, carried
+// and deferred to a filed task (468 T165) - with a gate beside it that ended `done` (lane-213's own ended red in a lint, its fix-up
+// owed for that). The runner reads red by `tier_review::state`, where the deferred finding holds nothing, so it takes that gate and
+// pushes on a green one (splits on a red one); the segment read `fix-up` from the `FINDINGS` verdict alone.
 fn lane_213(done: i64) -> Vec<serde_json::Value> {
     let b = "lane-213";
     let (c1, c2) = (
@@ -282,8 +282,8 @@ fn an_edge_only_reply_carried_to_a_task_owes_no_fix_up_beside_an_unread_gate() {
     }
 }
 
-/// 470 T138 (finding f266): a `run` line written since 468 T215 took the gate beside it only where it says `took`; one written before
-/// it is read as before - taken where it follows the unread `beside` of its attempt.
+// 470 T138 (finding f266): a `run` line written since 468 T215 took the gate beside it only where it says `took`; one written before
+// it is read as before - taken where it follows the unread `beside` of its attempt.
 #[test]
 fn a_run_line_since_t215_took_the_beside_only_where_it_says_so() {
     use crate::segment::gate_runs;

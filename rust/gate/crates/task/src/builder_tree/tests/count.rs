@@ -1,11 +1,11 @@
-//! THE STEPPED COUNT BOUNDS THE TREES HELD (470 T66): at the builder count the handout reads, a new tree is refused - a free warm
-//! one too - while a tree the tasks hold is handed back and a repair the lane owes takes one past the count; each refusal a line of
-//! the pool's log.
+// THE STEPPED COUNT BOUNDS THE TREES HELD (470 T66): at the builder count the handout reads, a new tree is refused - a free warm
+// one too - while a tree the tasks hold is handed back and a repair the lane owes takes one past the count; each refusal a line of
+// the pool's log.
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
-/// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files (as `memuse.rs`'s).
+// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files (as `memuse.rs`'s).
 fn owe(root: &std::path::Path, id: &str, task: &str) {
     let lane = common_of(root).join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
@@ -133,7 +133,7 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     assert_eq!(run(&words(&["take", "T04", "9001-x"]), &root, &e).code, 2);
 }
 
-/// The knob `lane-dispatch` at `runner` in `root`.
+// The knob `lane-dispatch` at `runner` in `root`.
 fn runner_knob(root: &std::path::Path) {
     l7r_shared::tiers::set(
         root,
@@ -148,7 +148,7 @@ fn runner_knob(root: &std::path::Path) {
     .unwrap();
 }
 
-/// The runner's `owed` line for repair `id`, moved, its builder started in `tree`.
+// The runner's `owed` line for repair `id`, moved, its builder started in `tree`.
 fn started(root: &std::path::Path, id: &str, tree: &str) {
     let lane = common_of(root).join("l7r-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();

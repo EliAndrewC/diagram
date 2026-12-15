@@ -1,5 +1,5 @@
-//! `l7r-gate task-withdraw` (451 T359): a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event
-//! log; every refusal together and nothing written while one stands.
+// `l7r-gate task-withdraw` (451 T359): a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event
+// log; every refusal together and nothing written while one stands.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::{PERFORMANCE, TEMPLATE};
@@ -19,8 +19,8 @@ fn stub(task: &str, perf: bool) -> String {
 
 const WHY: &str = "a duplicate of T01";
 
-/// RED FIRST: two filed tasks withdrawn at once - each box ticked with its text kept and the withdrawal appended, each unfilled
-/// stub (one with the performance checklist) out of plan.md and the rest of both files as they were, a line a task in the event log.
+// RED FIRST: two filed tasks withdrawn at once - each box ticked with its text kept and the withdrawal appended, each unfilled
+// stub (one with the performance checklist) out of plan.md and the rest of both files as they were, a line a task in the event log.
 #[test]
 fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     let dir = repo("withdraw");
@@ -101,7 +101,7 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         .contains("task-withdraw: changed specs/9001-x/tasks.md - nothing"));
 }
 
-/// RED FIRST: each refusal, all of a run's together, and neither file touched.
+// RED FIRST: each refusal, all of a run's together, and neither file touched.
 #[test]
 fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let dir = repo("withdraw-refused");
@@ -210,8 +210,8 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
 }
 
-/// RED FIRST (451 T366): a task a builder holds a pool tree for, with no start made, is refused with the release named; a tree held
-/// for another feature's task of that id, and a free one, hold nothing; a hold naming no feature is any feature's.
+// RED FIRST (451 T366): a task a builder holds a pool tree for, with no start made, is refused with the release named; a tree held
+// for another feature's task of that id, and a free one, hold nothing; a hold naming no feature is any feature's.
 #[test]
 fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     let dir = repo("withdraw-pooled");
@@ -244,8 +244,8 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     assert!(named);
 }
 
-/// RED FIRST (468 T104): the withdrawal a builder makes of its own task from its own tree (`make builder-done ALREADY_BUILT=`) passes
-/// over the hold and the start that are that tree's - which `make task-withdraw` refuses - and every other refusal stands.
+// RED FIRST (468 T104): the withdrawal a builder makes of its own task from its own tree (`make builder-done ALREADY_BUILT=`) passes
+// over the hold and the start that are that tree's - which `make task-withdraw` refuses - and every other refusal stands.
 #[test]
 fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
@@ -281,7 +281,7 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     assert!(!super::is_own(Some(&elsewhere), &root));
 }
 
-/// The two readings by themselves: a commit subject that names a task as its own, and a plan without a task's stub.
+// The two readings by themselves: a commit subject that names a task as its own, and a plan without a task's stub.
 #[test]
 fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     assert!(names("451 T359: the two ways out", "451", "T359"));
@@ -311,7 +311,7 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     );
 }
 
-/// A tree whose git fails (lane-74's fix-up r118): nothing is recorded in the event log, and that is said with git's words.
+// A tree whose git fails (lane-74's fix-up r118): nothing is recorded in the event log, and that is said with git's words.
 #[test]
 fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
     let dir = repo("withdraw-git-fails");
@@ -329,8 +329,8 @@ fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
     assert!(words, "{said}");
 }
 
-/// RED FIRST (468 T143): whether the tasks named are the feature's last open boxes - which a withdrawal refuses and `make builder-done
-/// ALREADY_BUILT=` ticks in its place; no spec directory is never the last.
+// RED FIRST (468 T143): whether the tasks named are the feature's last open boxes - which a withdrawal refuses and `make builder-done
+// ALREADY_BUILT=` ticks in its place; no spec directory is never the last.
 #[test]
 fn the_last_open_boxes_are_told_from_the_rest() {
     let dir = repo("withdraw-last");
@@ -347,8 +347,8 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     assert!(!super::last_boxes(&root, "9002", &words(&["T01", "T03"])));
 }
 
-/// 477 T329: a plan rolled over into `plan/` parts (477 T238) - an unfilled stub in a part is removed from the part, and a filled
-/// section in a part refuses the withdrawal as one in plan.md does.
+// 477 T329: a plan rolled over into `plan/` parts (477 T238) - an unfilled stub in a part is removed from the part, and a filled
+// section in a part refuses the withdrawal as one in plan.md does.
 #[test]
 fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses() {
     use l7r_shared::speckit::archive::plan_parts::{END, MARK};
@@ -392,8 +392,8 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
     );
 }
 
-/// RED FIRST (477 T330): a task whose box a roll-over moved into a `tasks/` part is withdrawn there, tasks.md left as it stood. Old
-/// code: refused, "T03 is no open task of 9001-x/tasks.md".
+// RED FIRST (477 T330): a task whose box a roll-over moved into a `tasks/` part is withdrawn there, tasks.md left as it stood. Old
+// code: refused, "T03 is no open task of 9001-x/tasks.md".
 #[test]
 fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
     let dir = repo("withdraw-tasks-parts");

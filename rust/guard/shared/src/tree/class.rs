@@ -1,14 +1,14 @@
-//! Where a place lies - the mirror, a tree ("clone"), elsewhere - for the walk (`classify`, `class_under`), split from `tree.rs`
-//! for its file-scale bar when 463 T005 put both layouts' trees' directories here (`TREE_DIRS`).
+// Where a place lies - the mirror, a tree ("clone"), elsewhere - for the walk (`classify`, `class_under`), split from `tree.rs`
+// for its file-scale bar when 463 T005 put both layouts' trees' directories here (`TREE_DIRS`).
 // GUARD_EDIT_OK: feature 463 T005 - the main-tree walk's tree derivations moved onto the layout resolver
 
-/// The mirror's directories that hold its trees, both shapes' at once (463 T005, FR-008; the resolver's `layout::CLONES` and
-/// `layout::WORKTREES`): today's session clones and their `<clone>-<role>` trees under `.clones/`, the develop branch layout's under
-/// `.worktrees/`. Both, whatever the registry says, so a tree step 7 makes before step 8's entry is a tree's, and the walk reads no
-/// file for each target it classes (the algorithmically easier route; a tree's write is never the mirror's in either shape).
+// The mirror's directories that hold its trees, both shapes' at once (463 T005, FR-008; the resolver's `layout::CLONES` and
+// `layout::WORKTREES`): today's session clones and their `<clone>-<role>` trees under `.clones/`, the develop branch layout's under
+// `.worktrees/`. Both, whatever the registry says, so a tree step 7 makes before step 8's entry is a tree's, and the walk reads no
+// file for each target it classes (the algorithmically easier route; a tree's write is never the mirror's in either shape).
 pub(super) const TREE_DIRS: [&str; 2] = [crate::layout::CLONES, crate::layout::WORKTREES];
 
-/// The mirror outside its trees' directories (`TREE_DIRS`), a tree ("clone"), elsewhere, or unknown (`classify`).
+// The mirror outside its trees' directories (`TREE_DIRS`), a tree ("clone"), elsewhere, or unknown (`classify`).
 #[must_use]
 pub fn classify(path: Option<&str>, main: &str) -> &'static str {
     let Some(path) = path else {
@@ -27,8 +27,8 @@ pub fn classify(path: Option<&str>, main: &str) -> &'static str {
     }
 }
 
-/// Where a place the walk knows only the start of lies: the mirror or a clone where it starts in one, elsewhere where it starts
-/// outside the mirror's tree, and None where the mirror could lie under it (`/$X/b`) - nothing known of it after all.
+// Where a place the walk knows only the start of lies: the mirror or a clone where it starts in one, elsewhere where it starts
+// outside the mirror's tree, and None where the mirror could lie under it (`/$X/b`) - nothing known of it after all.
 pub(super) fn class_under(start: &str, main: &str) -> Option<&'static str> {
     if TREE_DIRS
         .iter()

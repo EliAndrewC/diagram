@@ -1,6 +1,6 @@
-//! The references regenerated at landing, only where a change moved them (483 T32; the GM 2026-12-12 settling T09): the changed
-//! paths tell which new-layout idents' `refs.json` to write again - a file under its directory, a file its stored lists name, a file
-//! that names it now, a path its own files name - and only those are written, from one scan of the tree for them.
+// The references regenerated at landing, only where a change moved them (483 T32; the GM 2026-12-12 settling T09): the changed
+// paths tell which new-layout idents' `refs.json` to write again - a file under its directory, a file its stored lists name, a file
+// that names it now, a path its own files name - and only those are written, from one scan of the tree for them.
 
 use super::super::{refresh_refs, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
@@ -19,7 +19,7 @@ fn path(name: &str) -> String {
     format!("{DIR}/{name}/refs.json")
 }
 
-/// The tree-wide greps the calls in `f` asked.
+// The tree-wide greps the calls in `f` asked.
 fn greps(f: impl FnOnce()) -> usize {
     ASKED.with(|a| a.borrow_mut().clear());
     f();
@@ -143,7 +143,7 @@ fn a_refs_json_that_cannot_be_written_is_said() {
     assert!(said.starts_with(&want), "{said}");
 }
 
-/// A file a stored citation or rule reference lists touches its ident when changed, gone or not: here a citer deleted.
+// A file a stored citation or rule reference lists touches its ident when changed, gone or not: here a citer deleted.
 #[test]
 fn a_file_a_stored_citation_lists_touches_its_ident() {
     let root = repo("pi-refresh-cited");
@@ -161,8 +161,8 @@ fn a_file_a_stored_citation_lists_touches_its_ident() {
     assert!(!refs(&root, "NEW_RULE").contains("rust/gone.rs"));
 }
 
-/// 483 T35: the refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
-/// or untracked change would move is held, never written - and one whose references that change leaves alone is written.
+// 483 T35: the refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
+// or untracked change would move is held, never written - and one whose references that change leaves alone is written.
 #[test]
 fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
     let root = repo("pi-refresh-held");

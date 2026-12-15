@@ -1,4 +1,4 @@
-//! The active task, a check's wait, the archive and the push.
+// The active task, a check's wait, the archive and the push.
 
 use std::path::Path;
 
@@ -214,9 +214,9 @@ fn the_archive_moves_ticked_cleared_sections_byte_for_byte() {
     assert_eq!(archive(&dir, None), Vec::<String>::new());
 }
 
-/// 484 T60: 477's plan.md stood at its md-size row (25,108 bytes) with ten markers at its end; T237's section, filed after them,
-/// was archived by its tick and a marker of 92 bytes added beside them - the file 92 bytes past its row, `make static` red. A
-/// marker written beside a run of markers (blank lines aside) takes the run into one line, so a moved section never grows plan.md.
+// 484 T60: 477's plan.md stood at its md-size row (25,108 bytes) with ten markers at its end; T237's section, filed after them,
+// was archived by its tick and a marker of 92 bytes added beside them - the file 92 bytes past its row, `make static` red. A
+// marker written beside a run of markers (blank lines aside) takes the run into one line, so a moved section never grows plan.md.
 #[test]
 fn a_marker_written_beside_a_run_of_markers_takes_them_into_one_line() {
     let mark = |a: &str, b: &str, day: &str| {

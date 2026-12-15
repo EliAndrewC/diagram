@@ -1,34 +1,34 @@
-//! `l7r-gate claim` - the next spec-kit feature number claimed under a host-wide lock: `make claim SLUG=<slug>` (feature 197), and
-//! spec-kit's `create-new-feature.sh`. Ported whole from `scripts/claim-feature.py` by feature 449 T135 (`ask:449-phase3-remainder`).
-//!
-//! WHY (GM 2026-09-07): *"I believe that I have noticed there being times when two different sessions each end up claiming the same
-//! spec kit feature number ... we could have a makefile target that selects the next feature number ... using some file locking or
-//! other kind of multiprocess locking just to make sure that we always grab the next available feature number."* Measured before it
-//! existed (specs/197/research.md R2): fourteen numbers claimed twice, eight renumber commits in a week; a sibling session's claim lived
-//! in `<mirror>/.clones/<other>/specs/` until it pushed, and nothing read that directory.
-//!
-//! WHAT "NEXT AVAILABLE" MEANS. A number is taken when any of these holds it, all read UNDER THE LOCK: the mirror's working tree
-//! `specs/` (main as this container last saw it), the mirror's `origin/main` tree (`git ls-tree`, fetched but not fast-forwarded; no
-//! network), every tree's `specs/` under `<mirror>/.worktrees/` (the other trees' unpushed claims; 463 T041 - the old shape's session
-//! clones under `.clones/` no source since 476 T77), and the ledger of every claim this
-//! tool made. Next is one more than the maximum. THE CLAIM IS THE DIRECTORY: `specs/NNN-slug/` is made in the caller's clone before the
-//! lock is released, so the next caller's scan sees it.
-//!
-//! WHERE THE STATE LIVES, AND WHY IT NEEDS NO REGENERATING. The lock and the ledger sit under the mirror's `.specify/` (the host volume,
-//! gitignored). The ledger is a record and a safety net, never the only source: the other three give the right number in every case but
-//! a number claimed and then abandoned before any push, which only the ledger holds; with the ledger gone it is reused, which is
-//! harmless (a number that never reached main identifies nothing). Nobody should "fix" that with a counter file, which WOULD need
-//! regenerating (spec D1/D2).
-//!
-//! The lock is `flock` on a file (`core`'s [`flock_within`], the one `make download-add` takes too), so a shell holding `flock(1)` on
-//! the same path serializes with it. No fetch happens under it: `sync-in` fetches main at every prompt (spec D4).
-//!
-//! Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace; the refusal names the
-//! trees under `.worktrees/`); a slug that is not
-//! lower-case kebab; a slug already in use anywhere the scan reads; the lock not taken within the timeout (a held lock is a hung
-//! process, not a queue). A number main holds twice is REPORTED on every claim and never renumbered by one (spec D3); `--renumber`
-//! (`make claim RENUMBER=specs/NNN-slug`) is how the GM's call to renumber is carried out, under the same lock - the 195 duplicate's
-//! resolution on 2026-09-07. The messages keep the Python's `claim-feature:` label, which the sessions and spec-kit read.
+// `l7r-gate claim` - the next spec-kit feature number claimed under a host-wide lock: `make claim SLUG=<slug>` (feature 197), and
+// spec-kit's `create-new-feature.sh`. Ported whole from `scripts/claim-feature.py` by feature 449 T135 (`ask:449-phase3-remainder`).
+//
+// WHY (GM 2026-09-07): *"I believe that I have noticed there being times when two different sessions each end up claiming the same
+// spec kit feature number ... we could have a makefile target that selects the next feature number ... using some file locking or
+// other kind of multiprocess locking just to make sure that we always grab the next available feature number."* Measured before it
+// existed (specs/197/research.md R2): fourteen numbers claimed twice, eight renumber commits in a week; a sibling session's claim lived
+// in `<mirror>/.clones/<other>/specs/` until it pushed, and nothing read that directory.
+//
+// WHAT "NEXT AVAILABLE" MEANS. A number is taken when any of these holds it, all read UNDER THE LOCK: the mirror's working tree
+// `specs/` (main as this container last saw it), the mirror's `origin/main` tree (`git ls-tree`, fetched but not fast-forwarded; no
+// network), every tree's `specs/` under `<mirror>/.worktrees/` (the other trees' unpushed claims; 463 T041 - the old shape's session
+// clones under `.clones/` no source since 476 T77), and the ledger of every claim this
+// tool made. Next is one more than the maximum. THE CLAIM IS THE DIRECTORY: `specs/NNN-slug/` is made in the caller's clone before the
+// lock is released, so the next caller's scan sees it.
+//
+// WHERE THE STATE LIVES, AND WHY IT NEEDS NO REGENERATING. The lock and the ledger sit under the mirror's `.specify/` (the host volume,
+// gitignored). The ledger is a record and a safety net, never the only source: the other three give the right number in every case but
+// a number claimed and then abandoned before any push, which only the ledger holds; with the ledger gone it is reused, which is
+// harmless (a number that never reached main identifies nothing). Nobody should "fix" that with a counter file, which WOULD need
+// regenerating (spec D1/D2).
+//
+// The lock is `flock` on a file (`core`'s [`flock_within`], the one `make download-add` takes too), so a shell holding `flock(1)` on
+// the same path serializes with it. No fetch happens under it: `sync-in` fetches main at every prompt (spec D4).
+//
+// Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace; the refusal names the
+// trees under `.worktrees/`); a slug that is not
+// lower-case kebab; a slug already in use anywhere the scan reads; the lock not taken within the timeout (a held lock is a hung
+// process, not a queue). A number main holds twice is REPORTED on every claim and never renumbered by one (spec D3); `--renumber`
+// (`make claim RENUMBER=specs/NNN-slug`) is how the GM's call to renumber is carried out, under the same lock - the 195 duplicate's
+// resolution on 2026-09-07. The messages keep the Python's `claim-feature:` label, which the sessions and spec-kit read.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -62,7 +62,7 @@ const LEDGER_NAME: &str = "feature-numbers.jsonl";
 const LOCK_NAME: &str = "feature-numbers.lock";
 const USAGE: &str = "usage: l7r-gate claim [-h] [--renumber specs/NNN-slug] [--dry-run] [--root ROOT] [--main MAIN] [--lock-timeout LOCK_TIMEOUT] [slug]\n";
 
-/// Why a claim stopped: a refusal (exit 2, nothing written) or what the Python raised (exit 1).
+// Why a claim stopped: a refusal (exit 2, nothing written) or what the Python raised (exit 1).
 enum Stop {
     Refusal(String),
     Raised(String),
@@ -72,13 +72,13 @@ fn raise<E: std::fmt::Display>(e: E) -> Stop {
     Stop::Raised(e.to_string())
 }
 
-/// `(number, name)` of a `NNN-<slug>` name.
+// `(number, name)` of a `NNN-<slug>` name.
 fn numbered(name: &str) -> Option<(i128, String)> {
     let caps = NUMBERED.captures(name).ok()??;
     Some((caps[1].parse().ok()?, name.to_owned()))
 }
 
-/// `(number, name)` for every `NNN-*` directory under `specs`, in name order, or nothing when it does not exist.
+// `(number, name)` for every `NNN-*` directory under `specs`, in name order, or nothing when it does not exist.
 fn numbered_dirs(specs: &Path) -> Vec<(i128, String)> {
     let mut names: Vec<(String, PathBuf)> = std::fs::read_dir(specs)
         .into_iter()
@@ -94,7 +94,7 @@ fn numbered_dirs(specs: &Path) -> Vec<(i128, String)> {
         .collect()
 }
 
-/// `specs/NNN-*` in the mirror's fetched `origin/main`: a packfile read, best effort (a mirror without the ref contributes nothing).
+// `specs/NNN-*` in the mirror's fetched `origin/main`: a packfile read, best effort (a mirror without the ref contributes nothing).
 fn origin_main_dirs(mirror: &Path) -> Vec<(i128, String)> {
     let said = Command::new("git")
         .arg("-C")
@@ -110,7 +110,7 @@ fn origin_main_dirs(mirror: &Path) -> Vec<(i128, String)> {
         .collect()
 }
 
-/// `int(value)` of what `json.loads` made: an integer as it is, a float truncated, a bool one or zero, a string as `int(str)` reads it.
+// `int(value)` of what `json.loads` made: an integer as it is, a float truncated, a bool one or zero, a string as `int(str)` reads it.
 fn py_int(v: &Value) -> Result<i128, String> {
     match v {
         Value::Bool(b) => Ok(i128::from(*b)),
@@ -138,8 +138,8 @@ fn py_int(v: &Value) -> Result<i128, String> {
     }
 }
 
-/// Every ledger row's `(number, name)`, as `ledger_rows` and its reader in `collect` took them: a torn line skipped, `"number" in row`
-/// asked of whatever the row is.
+// Every ledger row's `(number, name)`, as `ledger_rows` and its reader in `collect` took them: a torn line skipped, `"number" in row`
+// asked of whatever the row is.
 fn ledger(path: &Path) -> Result<Vec<(i128, String)>, String> {
     if !path.is_file() {
         return Ok(Vec::new());
@@ -177,7 +177,7 @@ fn ledger(path: &Path) -> Result<Vec<(i128, String)>, String> {
     Ok(out)
 }
 
-/// The Python type name of a JSON value.
+// The Python type name of a JSON value.
 fn kind(v: &Value) -> &'static str {
     match v {
         Value::Null => "NoneType",
@@ -190,10 +190,10 @@ fn kind(v: &Value) -> &'static str {
     }
 }
 
-/// Each source's name and the `(number, name)`s it holds.
+// Each source's name and the `(number, name)`s it holds.
 type Sources = Vec<(&'static str, Vec<(i128, String)>)>;
 
-/// Every source by its name, in the Python's order - read under the lock.
+// Every source by its name, in the Python's order - read under the lock.
 fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
     let mut trees = Vec::new();
     let mut seen = BTreeSet::new();
@@ -224,7 +224,7 @@ fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
     ])
 }
 
-/// What one claim is asked.
+// What one claim is asked.
 struct Ask<'a> {
     slug: String,
     root: &'a Path,
@@ -234,7 +234,7 @@ struct Ask<'a> {
     move_from: Option<PathBuf>,
 }
 
-/// The claim: its directory's name, or why it stopped; `err` holds what it printed on the way, as the Python's stderr did.
+// The claim: its directory's name, or why it stopped; `err` holds what it printed on the way, as the Python's stderr did.
 #[expect(
     clippy::too_many_lines,
     reason = "the Python's `claim`, one function, kept in its order"
@@ -390,7 +390,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     Ok(name)
 }
 
-/// `git rev-parse --show-toplevel` from `cwd`, as `repo_root` ran it with `check=True`.
+// `git rev-parse --show-toplevel` from `cwd`, as `repo_root` ran it with `check=True`.
 fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     let out = Command::new("git")
         .args(["rev-parse", "--show-toplevel"])
@@ -406,7 +406,7 @@ fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(strip(&String::from_utf8_lossy(&out.stdout))))
 }
 
-/// `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/NNN-slug] [--] [slug]` from `cwd`.
+// `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/NNN-slug] [--] [slug]` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     // argparse's `--`: what follows is positional; the parser below takes up to one positional before it

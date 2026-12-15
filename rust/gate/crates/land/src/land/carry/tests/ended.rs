@@ -1,6 +1,6 @@
-//! RED FIRST (468 T62, lane-78's r124): a fix-up handed in after the lane ended its batch, carried from a pool tree (463 T125's
-//! carry of 02c17b77dc as d843609b5f), kept its done refs for a carry into the coordinator's tree that never comes - its batch is gone - so its
-//! tasks read as waiting on a carry for good. The carry of such a commit, from any tree, parks them at `refs/l7r/fixup-ended/<batch>`.
+// RED FIRST (468 T62, lane-78's r124): a fix-up handed in after the lane ended its batch, carried from a pool tree (463 T125's
+// carry of 02c17b77dc as d843609b5f), kept its done refs for a carry into the coordinator's tree that never comes - its batch is gone - so its
+// tasks read as waiting on a carry for good. The carry of such a commit, from any tree, parks them at `refs/l7r/fixup-ended/<batch>`.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
@@ -10,7 +10,7 @@ use super::super::super::tests::has;
 use super::super::cli;
 use super::{done, hold, trees, waiting};
 
-/// The lane's files for fix-up r124 of batch lane-78, answered by the done commit `sha`; `ended`: the batch then ended superseded.
+// The lane's files for fix-up r124 of batch lane-78, answered by the done commit `sha`; `ended`: the batch then ended superseded.
 fn lane(common: &std::path::Path, sha: &str, ended: bool) {
     let entry = json!({"repair": "r124", "kind": "fixup", "batch": "lane-78", "tasks": ["T01"], "why": "fixup"});
     put(common, "l7r-lane/repairs.jsonl", &format!("{entry}\n"));

@@ -30,9 +30,9 @@ fn every_event_outside_a_suite_is_timed() {
     crate::env::unset("L7R_MESSAGE_CORPUS");
 }
 
-/// RED FIRST (477 T284): a guard of any other event keeps its row only at or past `SLOW_SECS` - the commit's 9-14 s were two
-/// `PreToolUse` guards no row named (feature-approval-hooks 4.2-6.9 s, ledger-hooks 0.4-49.9 s, 2026-12-09) - while a Stop keeps every
-/// guard's row, as 477 T258 kept them.
+// RED FIRST (477 T284): a guard of any other event keeps its row only at or past `SLOW_SECS` - the commit's 9-14 s were two
+// `PreToolUse` guards no row named (feature-approval-hooks 4.2-6.9 s, ledger-hooks 0.4-49.9 s, 2026-12-09) - while a Stop keeps every
+// guard's row, as 477 T258 kept them.
 #[test]
 fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
     let timings = [("fast-hooks", SLOW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
@@ -51,7 +51,7 @@ fn no_guard_timed_writes_nothing() {
     assert!(!d.join(FILE).exists());
 }
 
-/// Past its size the file rolls to `stop-timing.1.tsv` (the one before dropped); a directory that cannot be written is said nothing.
+// Past its size the file rolls to `stop-timing.1.tsv` (the one before dropped); a directory that cannot be written is said nothing.
 #[test]
 fn the_file_rolls_past_its_size_and_an_unwritable_one_is_dropped() {
     let d = crate::tempdir::TempDir::new("timing-roll");

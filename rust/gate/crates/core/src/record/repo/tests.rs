@@ -1,4 +1,4 @@
-//! The repository reads and the Python seam.
+// The repository reads and the Python seam.
 
 use std::path::Path;
 
@@ -74,7 +74,7 @@ fn a_scratch_record_is_its_own_tree() {
     assert_eq!(tree, root.to_path_buf());
 }
 
-/// `cmd` run in `dir`, which must succeed.
+// `cmd` run in `dir`, which must succeed.
 fn run_in(dir: &Path, cmd: &[&str]) {
     let done = std::process::Command::new(cmd[0])
         .args(&cmd[1..])

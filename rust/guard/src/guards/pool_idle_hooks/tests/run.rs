@@ -1,5 +1,5 @@
-//! 477 T344, red first: under a run list (`make pool-run`) the Stop over a free tree offers only the list's work - a READY entry off
-//! the list is never named - and once every listed task is ticked or handed in the run's done line is named once, no Stop held.
+// 477 T344, red first: under a run list (`make pool-run`) the Stop over a free tree offers only the list's work - a READY entry off
+// the list is never named - and once every listed task is ticked or handed in the run's done line is named once, no Stop held.
 // GUARD_EDIT_OK: feature 477 T344 - the run list's Stop cases
 
 use serde_json::{json, Value};

@@ -1,8 +1,8 @@
-//! RED FIRST (477 T486, RN-191): `make lane-wait` woke the session for run-list lines that owed it nothing - a report whose `FOR
-//! THE SESSION:` heading stood blank with nothing under it, one written `none`, and a refused brief the runner tries again itself
-//! (2026-12-13: 15 of the trial's 20 lane-wait wakes were run-list lines, 4 of them refusals, `477-t459-run-list-wakes`). And a
-//! blank heading whose items were bulleted under it (477 T477's report, 13:48:49Z) woke with the line `FOR THE SESSION:` and
-//! nothing after it, so the session opened the report to learn what it owed.
+// RED FIRST (477 T486, RN-191): `make lane-wait` woke the session for run-list lines that owed it nothing - a report whose `FOR
+// THE SESSION:` heading stood blank with nothing under it, one written `none`, and a refused brief the runner tries again itself
+// (2026-12-13: 15 of the trial's 20 lane-wait wakes were run-list lines, 4 of them refusals, `477-t459-run-list-wakes`). And a
+// blank heading whose items were bulleted under it (477 T477's report, 13:48:49Z) woke with the line `FOR THE SESSION:` and
+// nothing after it, so the session opened the report to learn what it owed.
 
 use l7r_shared::lane_wake::take_unread_split;
 

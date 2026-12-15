@@ -1,10 +1,10 @@
-//! The seating's door to Python (feature 444 T30 D1): a nucleated cluster grown (`place.rs` `grow`) from what the thin Python
-//! gathered once the seat region stands - the free ground as cells, the way out's anchor, the field, the streams, the margin and
-//! the common bearing, the lots and the fixture forms, and what the rules read past the raster - and every household seated, as
-//! plain Python values for Python to record.
-//!
-//! Research:
-//!     the seating's door - NONE: the extension's own machinery; each record's claims are at the Rust that makes it
+// The seating's door to Python (feature 444 T30 D1): a nucleated cluster grown (`place.rs` `grow`) from what the thin Python
+// gathered once the seat region stands - the free ground as cells, the way out's anchor, the field, the streams, the margin and
+// the common bearing, the lots and the fixture forms, and what the rules read past the raster - and every household seated, as
+// plain Python values for Python to record.
+//
+// Research:
+//     the seating's door - NONE: the extension's own machinery; each record's claims are at the Rust that makes it
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
@@ -27,7 +27,7 @@ use super::rows::Form;
 use super::Counts;
 use crate::field::fan::Pt;
 
-/// A fixture kind by the name Python files it under.
+// A fixture kind by the name Python files it under.
 fn kind_of(name: &str) -> Option<Kind> {
     [
         Kind::Retirement,
@@ -44,7 +44,7 @@ fn kind_of(name: &str) -> Option<Kind> {
     .find(|&k| kind_name(k) == name)
 }
 
-/// A privy's place by the name Python weighs it under.
+// A privy's place by the name Python weighs it under.
 fn place_of(name: &str) -> Option<Place> {
     match name {
         "stable" => Some(Place::Stable),
@@ -55,14 +55,14 @@ fn place_of(name: &str) -> Option<Place> {
     }
 }
 
-/// The walls a bath room may take, each by the name Python records it under (`fixture_seats.bath_room_seats`).
+// The walls a bath room may take, each by the name Python records it under (`fixture_seats.bath_room_seats`).
 const WALLS: [(Wall, &str); 3] = [
     (Wall::MainDoor, "main_door"),
     (Wall::StableEnd, "stable_end"),
     (Wall::FlooredRooms, "floored_rooms"),
 ];
 
-/// The wall a bath room took, by the name Python records it under.
+// The wall a bath room took, by the name Python records it under.
 fn wall_name(w: Wall) -> &'static str {
     WALLS
         .iter()
@@ -70,8 +70,8 @@ fn wall_name(w: Wall) -> &'static str {
         .map_or("main_door", |&(_, n)| n)
 }
 
-/// The hamlet's fixture forms as Python rolled them: the privy's weighted places, the bath room's share beyond the stable wing,
-/// the persimmon's front share, whether the manure is pitted, and the retirement house's size and gaps.
+// The hamlet's fixture forms as Python rolled them: the privy's weighted places, the bath room's share beyond the stable wing,
+// the persimmon's front share, whether the manure is pitted, and the retirement house's size and gaps.
 type PyForms = (Vec<(String, f64)>, f64, f64, bool, (f64, f64), Vec<f64>);
 
 fn forms_of((privy, bath, front, pit, ft, gaps): PyForms) -> PyResult<Forms> {
@@ -94,7 +94,7 @@ fn forms_of((privy, bath, front, pit, ft, gaps): PyForms) -> PyResult<Forms> {
     })
 }
 
-/// What the rules read past the raster, from the gathered dict.
+// What the rules read past the raster, from the gathered dict.
 fn rules_of(d: &Bound<'_, PyDict>) -> PyResult<Rules> {
     Ok(Rules {
         chains: field::<Vec<Vec<Chord>>>(d, "chains")?,
@@ -110,13 +110,13 @@ fn rules_of(d: &Bound<'_, PyDict>) -> PyResult<Rules> {
     })
 }
 
-/// The households of a nucleated cluster seated (`place.rs` `grow`) from Python's gathered state: each household's lot, seat and
-/// homestead - its house, yard, beds, annexes and fixtures, its rake, every part's box as drawn and the box round them - and the
-/// wood seats it reserved; the search's counts and the work counted.
-///
-/// # Errors
-/// `KeyError` naming a field the dict lacks, a `TypeError` where one does not convert, or `ValueError` where the raster's cells are
-/// not one a cell, a fixture kind, privy place or byre form is unknown.
+// The households of a nucleated cluster seated (`place.rs` `grow`) from Python's gathered state: each household's lot, seat and
+// homestead - its house, yard, beds, annexes and fixtures, its rake, every part's box as drawn and the box round them - and the
+// wood seats it reserved; the search's counts and the work counted.
+//
+// # Errors
+// `KeyError` naming a field the dict lacks, a `TypeError` where one does not convert, or `ValueError` where the raster's cells are
+// not one a cell, a fixture kind, privy place or byre form is unknown.
 #[pyfunction]
 pub fn seat_households<'py>(
     py: Python<'py>,
@@ -127,7 +127,7 @@ pub fn seat_households<'py>(
     })
 }
 
-/// The seating's site read from the gathered dict, `run` over it, and every household it seated as plain Python values.
+// The seating's site read from the gathered dict, `run` over it, and every household it seated as plain Python values.
 fn seat_with<'py>(
     py: Python<'py>,
     inp: &Bound<'py, PyDict>,
@@ -227,13 +227,13 @@ fn seat_with<'py>(
     Ok(d)
 }
 
-/// A scattered hamlet's grove farms seated (`grove_rounds.rs` `seat_scattered`) from Python's gathered state - the seating's site, and
-/// the grove its farms carry, the paddies, the other ground and the water, the seat band and its axes, the chains its front row is
-/// offset from, the largest house, the cluster's shape, the lanes' form, the seed, the households wanted, the band's reach and
-/// whether its farms stand in single file: each household seated, as `seat_households` returns them, its bands and well pocket too.
-///
-/// # Errors
-/// As `seat_households`.
+// A scattered hamlet's grove farms seated (`grove_rounds.rs` `seat_scattered`) from Python's gathered state - the seating's site, and
+// the grove its farms carry, the paddies, the other ground and the water, the seat band and its axes, the chains its front row is
+// offset from, the largest house, the cluster's shape, the lanes' form, the seed, the households wanted, the band's reach and
+// whether its farms stand in single file: each household seated, as `seat_households` returns them, its bands and well pocket too.
+//
+// # Errors
+// As `seat_households`.
 #[pyfunction]
 pub fn seat_scattered<'py>(
     py: Python<'py>,
@@ -245,8 +245,8 @@ pub fn seat_scattered<'py>(
     })
 }
 
-/// What a grove farm's site reads from Python beyond the seating's own: the grove, the other ground and the water, the axes, the
-/// paddies, the chains and the cluster's shape.
+// What a grove farm's site reads from Python beyond the seating's own: the grove, the other ground and the water, the axes, the
+// paddies, the chains and the cluster's shape.
 struct GroveIn {
     grove: Grove,
     corridors: Corridors,
@@ -309,8 +309,8 @@ impl GroveIn {
     }
 }
 
-/// What a row village reads beyond its grove farms' site: both sides or one, the line's form, the sheltered form's roll and the
-/// wind's vector, the farms' front face, the sheet, the planned seat's point, and the hard ground's polygons and water strips.
+// What a row village reads beyond its grove farms' site: both sides or one, the line's form, the sheltered form's roll and the
+// wind's vector, the farms' front face, the sheet, the planned seat's point, and the hard ground's polygons and water strips.
 type RowsIn = (
     bool,
     String,
@@ -323,20 +323,20 @@ type RowsIn = (
     Vec<(Pt, Pt, f64)>,
 );
 
-/// What a row village returns beyond its seating: each street with its farms' houses, each holding (its ring, the street's tangent
-/// and normal, its depth, its farm's lot), and each seated farm's sheltered mark.
+// What a row village returns beyond its seating: each street with its farms' houses, each holding (its ring, the street's tangent
+// and normal, its depth, its farm's lot), and each seated farm's sheltered mark.
 type RowsOut = (
     Vec<(Vec<Pt>, Vec<Pt>)>,
     Vec<(Vec<Pt>, Pt, Pt, f64, usize)>,
     Vec<bool>,
 );
 
-/// A row village's grove farms seated along its streets (`row_seat.rs` `seat_rows`) from Python's gathered state - a scattered
-/// hamlet's, and the `rows` its streets are planned from: each household seated as `seat_households` returns them, with the
-/// `streets`, the `holdings` and the `sheltered` marks.
-///
-/// # Errors
-/// As `seat_households`, and where the line's form is neither `street` nor `edge`.
+// A row village's grove farms seated along its streets (`row_seat.rs` `seat_rows`) from Python's gathered state - a scattered
+// hamlet's, and the `rows` its streets are planned from: each household seated as `seat_households` returns them, with the
+// `streets`, the `holdings` and the `sheltered` marks.
+//
+// # Errors
+// As `seat_households`, and where the line's form is neither `street` nor `edge`.
 #[pyfunction]
 pub fn seat_rows<'py>(py: Python<'py>, inp: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyDict>> {
     let extra: std::cell::RefCell<RowsOut> = std::cell::RefCell::default();
@@ -390,5 +390,5 @@ pub fn seat_rows<'py>(py: Python<'py>, inp: &Bound<'py, PyDict>) -> PyResult<Bou
     Ok(d)
 }
 
-/// The other ground and the water as Python gathers them: its exterior rings, its holes, and each water segment with its clearance.
+// The other ground and the water as Python gathers them: its exterior rings, its holes, and each water segment with its clearance.
 type CorridorsIn = (Vec<Vec<Pt>>, Vec<Vec<Pt>>, Vec<(Pt, Pt, f64)>);

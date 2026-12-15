@@ -1,5 +1,5 @@
-//! `l7r-gate task-add` (feature 449 T135, from `task-add.py`): the next id, the box before the GM's, the section before the close, the
-//! template and its performance checklist, and each refusal and raise.
+// `l7r-gate task-add` (feature 449 T135, from `task-add.py`): the next id, the box before the GM's, the section before the close, the
+// template and its performance checklist, and each refusal and raise.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_plan::plan::template::TEMPLATE;
@@ -9,13 +9,13 @@ pub(super) use crate::builder_tree::tests::common_of;
 use crate::builder_tree::tests::layout_world;
 use crate::tests::env_of;
 
-/// [`super::cli`] with an environment of its own that names nothing (451 T143): `QUICK_OK` exported by a session turned three of
-/// these tests red, measured 2026-11-27 (130 passed, 3 failed). A test that wants a variable names it to `cli_with`.
+// [`super::cli`] with an environment of its own that names nothing (451 T143): `QUICK_OK` exported by a session turned three of
+// these tests red, measured 2026-11-27 (130 passed, 3 failed). A test that wants a variable names it to `cli_with`.
 fn cli(words: &[String], cwd: &std::path::Path, title: &str) -> crate::Reply {
     super::cli_with(words, cwd, title, &env_of(&[]))
 }
 
-/// The test's files committed and pushed, so `main` and `origin/main` hold the ids its tree does (451 T255 reads both).
+// The test's files committed and pushed, so `main` and `origin/main` hold the ids its tree does (451 T255 reads both).
 pub(super) fn landed(root: &std::path::Path) {
     crate::git(root, &["add", "-A"]);
     crate::git(root, &["commit", "-qm", "the test's files"]);
@@ -26,12 +26,12 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// `tasks` with the box [`super::add_box`] puts in.
+// `tasks` with the box [`super::add_box`] puts in.
 fn add_box(tasks: &str, tid: &str, title: &str, physical: bool) -> String {
     super::add_box(tasks, tid, title, physical).applied(tasks)
 }
 
-/// `plan` with the section [`super::add_section`] puts in.
+// `plan` with the section [`super::add_section`] puts in.
 fn add_section(plan: &str, tid: &str, section: &str) -> String {
     super::add_section(plan, tid, section).applied(plan)
 }
@@ -104,8 +104,8 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
         .contains("- [ ] T10 rows in: - 06:5 a.rs; - 06:7 b.rs.\n      research: rendering\n"));
 }
 
-/// 474 T23: the id takes the feature's own width - the widest of its zero-padded ids, two digits where it has none - so a feature
-/// numbered T001 on gets T076, never a T76 a reader, a brief and a tick cannot tell from it (463 held both, 2026-12-01).
+// 474 T23: the id takes the feature's own width - the widest of its zero-padded ids, two digits where it has none - so a feature
+// numbered T001 on gets T076, never a T76 a reader, a brief and a tick cannot tell from it (463 held both, 2026-12-01).
 #[test]
 fn the_id_takes_the_feature_s_own_width() {
     let (_dir, root) = quick_repo("task-add-width");
@@ -128,7 +128,7 @@ fn the_id_takes_the_feature_s_own_width() {
     assert_eq!(next_id(&d).unwrap(), "T12");
 }
 
-/// 451 T537: a split archive's ids are read from its index - the tree's, and on `main` and `origin/main` once the tree's is gone.
+// 451 T537: a split archive's ids are read from its index - the tree's, and on `main` and `origin/main` once the tree's is gone.
 #[test]
 fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {
     let (_dir, root) = quick_repo("task-add-split");
@@ -249,10 +249,10 @@ fn each_refusal_and_raise() {
     assert_eq!(crate::cli("task-add", &words(&[]), &root).code, 2);
 }
 
-/// Files past a megabyte (feature 449, found 2026-11-18): `fancy_regex` gives up a word-boundary pattern's search past a million steps,
-/// about one a character on an unanchored search; the id's `.flatten()` over the error it repeats without advancing spun `make task-add`
-/// without end on 449's 1.1 MB of tasks and plans; and a tasks.md or plan.md past a megabyte would put the box after the GM's and the
-/// section after the close, their one search failed. The id is read to the end, bounded here so that the test cannot spin.
+// Files past a megabyte (feature 449, found 2026-11-18): `fancy_regex` gives up a word-boundary pattern's search past a million steps,
+// about one a character on an unanchored search; the id's `.flatten()` over the error it repeats without advancing spun `make task-add`
+// without end on 449's 1.1 MB of tasks and plans; and a tasks.md or plan.md past a megabyte would put the box after the GM's and the
+// section after the close, their one search failed. The id is read to the end, bounded here so that the test cannot spin.
 #[test]
 fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
     let dir = l7r_shared::tempdir::TempDir::new("task-add-past-limit");
@@ -281,8 +281,8 @@ fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
     );
 }
 
-/// Feature 451 FR-013: both of a task's performance marks, as `make task-add` writes them, read as performance work by the one reader
-/// the set-down guard and `make task-start` share - `PERF=1`'s checklist heading and a `[perf]` title - and a plain task not.
+// Feature 451 FR-013: both of a task's performance marks, as `make task-add` writes them, read as performance work by the one reader
+// the set-down guard and `make task-start` share - `PERF=1`'s checklist heading and a `[perf]` title - and a plain task not.
 #[test]
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
     use l7r_shared::guards::set_down_hooks::performance;
@@ -329,8 +329,8 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     assert!(!performance("T04", &title_of("T04"), &plan));
 }
 
-/// 461 T81 (FR-011): BUGFIX=1 tags the box `[bugfix]`, which the scheduling policy's one reader calls a process bugfix; a title that
-/// carries the tag already is not tagged twice, and a plain filing is no bugfix.
+// 461 T81 (FR-011): BUGFIX=1 tags the box `[bugfix]`, which the scheduling policy's one reader calls a process bugfix; a title that
+// carries the tag already is not tagged twice, and a plain filing is no bugfix.
 #[test]
 fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     use l7r_shared::builder_queue::policy::bugfix;
@@ -363,8 +363,8 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     assert!(usage.contains("[BUGFIX=1]"));
 }
 
-/// 461 T228: BLOCKING=1 tags the box `[blocking]`, the blocking class the scheduling policy ranks above every other; beside BUGFIX=1
-/// both tags are written, blocking first; a title that carries the tag already is not tagged twice.
+// 461 T228: BLOCKING=1 tags the box `[blocking]`, the blocking class the scheduling policy ranks above every other; beside BUGFIX=1
+// both tags are written, blocking first; a title that carries the tag already is not tagged twice.
 #[test]
 fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     use l7r_shared::builder_queue::policy::{blocking, bugfix};
@@ -400,17 +400,17 @@ fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     assert!(usage.contains("[BLOCKING=1]"));
 }
 
-/// `make quick` of a fixture (feature 451 T19): an EARLY check, red where `early-red` exists, as a ruff failure reads; a LINT, red on
-/// each `FR-4nn` of the feature's tasks.md, as spec-lint's check 4 reads a bare id another feature defines, its recipe line continued;
-/// a line `make quick` names ruff by, which leaves a file when it runs (a check that reads no specs/ file is run all the same); the
-/// closing `printf` and the stamp, each leaving a file if it runs.
+// `make quick` of a fixture (feature 451 T19): an EARLY check, red where `early-red` exists, as a ruff failure reads; a LINT, red on
+// each `FR-4nn` of the feature's tasks.md, as spec-lint's check 4 reads a bare id another feature defines, its recipe line continued;
+// a line `make quick` names ruff by, which leaves a file when it runs (a check that reads no specs/ file is run all the same); the
+// closing `printf` and the stamp, each leaving a file if it runs.
 pub(super) const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
 const EARLY: &str = "[ -f early-red ] || exit 0\necho 'l7r/a.py:3:1: F401 unused import'\nexit 1\n";
 const LINT: &str = "grep -n 'FR-4[0-9][0-9]' \"$1\" | sed 's/^\\([0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/specs\\/9001-x\\/tasks.md:\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
 
-/// A [`repo`] fixture in the develop branch layout ([`layout_world`], 476 T50: the coordinator's tree `<checkout>/.worktrees/coordinator`
-/// named in the registry) with the quick of [`QUICK_MAKEFILE`]. Answers the coordinator's tree, where a filing is made; a pool tree is
-/// `.worktrees/<role>` beside it ([`tree`]).
+// A [`repo`] fixture in the develop branch layout ([`layout_world`], 476 T50: the coordinator's tree `<checkout>/.worktrees/coordinator`
+// named in the registry) with the quick of [`QUICK_MAKEFILE`]. Answers the coordinator's tree, where a filing is made; a pool tree is
+// `.worktrees/<role>` beside it ([`tree`]).
 pub(super) fn quick_repo(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "Makefile", QUICK_MAKEFILE);
@@ -419,7 +419,7 @@ pub(super) fn quick_repo(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path:
     (dir, root)
 }
 
-/// A tree `<checkout>/.worktrees/<role>` beside [`quick_repo`]'s coordinator `root`, detached at its HEAD.
+// A tree `<checkout>/.worktrees/<role>` beside [`quick_repo`]'s coordinator `root`, detached at its HEAD.
 pub(super) fn tree(root: &std::path::Path, role: &str) -> std::path::PathBuf {
     let at = common_of(root).with_file_name(".worktrees").join(role);
     let (code, _) = crate::git(
@@ -438,8 +438,8 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     )
 }
 
-/// [`bytes`] once the fixture's ticked T09 - its box, and its plan section at the fixture's review tier `builder` - is archived, as a
-/// filing's first step archives it (484 T59), kept on a refusal too: a refused filing leaves the files as they stood after it.
+// [`bytes`] once the fixture's ticked T09 - its box, and its plan section at the fixture's review tier `builder` - is archived, as a
+// filing's first step archives it (484 T59), kept on a refusal too: a refused filing leaves the files as they stood after it.
 fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     let d = root.join("specs/9001-x");
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
@@ -447,11 +447,11 @@ fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     bytes(root)
 }
 
-/// RED FIRST (feature 451 T19, FR-011, FR-012): the motivating case, 449 on 2026-11-19 - a task line citing a bare requirement id
-/// another feature defines passed `make task-add` and failed `make quick` at the landing. Withdrawn and refused, both files as they
-/// were (a plan.md that did not exist does not exist after); a clean line stays; the stamp and the closing line never run, and every
-/// other line does - the ruff line too, though it reads no specs/ file (the lead's ruling, 2026-11-20: no skip list to go stale; the
-/// one exception, the building programs check, is 477 T237's, `tests/programs.rs`).
+// RED FIRST (feature 451 T19, FR-011, FR-012): the motivating case, 449 on 2026-11-19 - a task line citing a bare requirement id
+// another feature defines passed `make task-add` and failed `make quick` at the landing. Withdrawn and refused, both files as they
+// were (a plan.md that did not exist does not exist after); a clean line stays; the stamp and the closing line never run, and every
+// other line does - the ruff line too, though it reads no specs/ file (the lead's ruling, 2026-11-20: no skip list to go stale; the
+// one exception, the building programs check, is 477 T237's, `tests/programs.rs`).
 #[test]
 fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     let (_dir, root) = quick_repo("task-add-quick");
@@ -492,8 +492,8 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     assert!(before.1.is_none());
 }
 
-/// A sequential `make quick` stops at its first red, so a check already red EARLIER (the fixture's ruff) would hide the line's own
-/// failure in a later one: each check runs to its own end, and the refusal names the line's failure alone.
+// A sequential `make quick` stops at its first red, so a check already red EARLIER (the fixture's ruff) would hide the line's own
+// failure in a later one: each check runs to its own end, and the refusal names the line's failure alone.
 #[test]
 fn an_earlier_red_check_does_not_hide_the_line_s_own() {
     let (_dir, root) = quick_repo("task-add-quick-early");
@@ -506,8 +506,8 @@ fn an_earlier_red_check_does_not_hide_the_line_s_own() {
     assert_eq!(bytes(&root), before);
 }
 
-/// A red that was there before the line is not its fault: the finding sits below the box task-add writes, its line number shifted by
-/// the box, and is the same finding once line numbers are masked - the line is kept and the red reported as already there.
+// A red that was there before the line is not its fault: the finding sits below the box task-add writes, its line number shifted by
+// the box, and is the same finding once line numbers are masked - the line is kept and the red reported as already there.
 #[test]
 fn a_red_already_there_keeps_the_line() {
     let (_dir, root) = quick_repo("task-add-quick-already");
@@ -525,7 +525,7 @@ fn a_red_already_there_keeps_the_line() {
         .contains("- [ ] T10 a clean line\n      research: rendering\n- [ ] GM review (FR-401)\n"));
 }
 
-/// A tree whose `make quick` cannot be listed files nothing.
+// A tree whose `make quick` cannot be listed files nothing.
 #[test]
 fn a_quick_that_cannot_be_listed_files_nothing() {
     let (_dir, root) = layout_world("task-add-quick-none");
@@ -540,7 +540,7 @@ fn a_quick_that_cannot_be_listed_files_nothing() {
     assert_eq!(bytes(&root), before);
 }
 
-/// Each filing's own text read back: its box in tasks.md and its section's heading in plan.md, by its id.
+// Each filing's own text read back: its box in tasks.md and its section's heading in plan.md, by its id.
 fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     let d = root.join("specs/9001-x");
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
@@ -551,10 +551,10 @@ fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     )
 }
 
-/// RED FIRST (feature 451 T84): two `make task-add` of one feature at once, its quick red already and slow. Measured 2026-11-21 with
-/// the binary (`/tmp/t84/race.sh red 6 3`): 6 of 6 rounds lost both boxes and both sections, each run printing "filed ... already red
-/// ... so it is kept" - each restored the whole-file copies it took before its quick runs over the other's filing. The second starts a
-/// tenth of a second into the first's run of quick, which takes three tenths: both are kept, the second the next id.
+// RED FIRST (feature 451 T84): two `make task-add` of one feature at once, its quick red already and slow. Measured 2026-11-21 with
+// the binary (`/tmp/t84/race.sh red 6 3`): 6 of 6 rounds lost both boxes and both sections, each run printing "filed ... already red
+// ... so it is kept" - each restored the whole-file copies it took before its quick runs over the other's filing. The second starts a
+// tenth of a second into the first's run of quick, which takes three tenths: both are kept, the second the next id.
 #[test]
 fn two_filings_at_once_keep_both_boxes_and_both_sections() {
     let (_dir, root) = quick_repo("task-add-two-at-once");
@@ -588,13 +588,13 @@ fn two_filings_at_once_keep_both_boxes_and_both_sections() {
     assert_eq!(second_own, (1, 1), "the second filing lost");
 }
 
-/// The other writer of [`a_refused_line_is_withdrawn_and_another_writer_s_lines_stay`] and its red-already twin: each run of quick
-/// appends its own line to tasks.md and to plan.md, numbered by the run, as a session's edit landing while quick runs would.
+// The other writer of [`a_refused_line_is_withdrawn_and_another_writer_s_lines_stay`] and its red-already twin: each run of quick
+// appends its own line to tasks.md and to plan.md, numbered by the run, as a session's edit landing while quick runs would.
 const OTHER: &str = "n=$(( $(cat runs 2>/dev/null || echo 0) + 1 )); echo $n > runs\necho \"- another writer's line $n\" >> specs/9001-x/tasks.md\necho \"## another writer's section $n\" >> specs/9001-x/plan.md\n";
 
-/// RED FIRST (feature 451 T84): a line quick refuses is withdrawn by taking out its own box and section, never by writing back the
-/// files as they were before it - which threw away another writer's lines added while quick ran (measured 2026-11-21,
-/// `/tmp/t84/midedit-refused.sh 3 0.5`: 3 of 3 rounds lost a line appended half a second in).
+// RED FIRST (feature 451 T84): a line quick refuses is withdrawn by taking out its own box and section, never by writing back the
+// files as they were before it - which threw away another writer's lines added while quick ran (measured 2026-11-21,
+// `/tmp/t84/midedit-refused.sh 3 0.5`: 3 of 3 rounds lost a line appended half a second in).
 #[test]
 fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
     let (_dir, root) = quick_repo("task-add-withdrawn-other");
@@ -634,9 +634,9 @@ fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
     );
 }
 
-/// RED FIRST (feature 451 T84): a red already there keeps the line with no copy of the files written back - which threw away another
-/// writer's edit made during the run without the line (measured 2026-11-21, `/tmp/t84/midedit.sh 3 1.5`: 3 of 3 rounds lost it; one
-/// made during the run with the line, 0 of 3).
+// RED FIRST (feature 451 T84): a red already there keeps the line with no copy of the files written back - which threw away another
+// writer's edit made during the run without the line (measured 2026-11-21, `/tmp/t84/midedit.sh 3 1.5`: 3 of 3 rounds lost it; one
+// made during the run with the line, 0 of 3).
 #[test]
 fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
     let (_dir, root) = quick_repo("task-add-already-other");
@@ -663,8 +663,8 @@ fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
     }
 }
 
-/// A withdrawal takes out the copy nearest where the text went - another writer's edit above it moves it - and none when no copy is
-/// left; a text that occurs twice loses only that one.
+// A withdrawal takes out the copy nearest where the text went - another writer's edit above it moves it - and none when no copy is
+// left; a text that occurs twice loses only that one.
 #[test]
 fn a_withdrawal_takes_out_the_copy_nearest_where_it_went() {
     let put_in = Insert {
@@ -681,15 +681,15 @@ fn a_withdrawal_takes_out_the_copy_nearest_where_it_went() {
     assert_eq!(put_in.withdrawn("one\ntwo\n"), None);
 }
 
-/// The lock path of the fixture's feature: `task-add-9001-x.lock` in the git common directory.
+// The lock path of the fixture's feature: `task-add-9001-x.lock` in the git common directory.
 fn lock_of(root: &std::path::Path) -> std::path::PathBuf {
     l7r_gate_core::codeid::common_git_dir(root)
         .unwrap()
         .join("task-add-9001-x.lock")
 }
 
-/// Another filing holding the feature's lock past the wait (`L7R_TASK_ADD_LOCK_WAIT`): refused, nothing written, the lock file named;
-/// a lock file that cannot be opened raises, nothing written either.
+// Another filing holding the feature's lock past the wait (`L7R_TASK_ADD_LOCK_WAIT`): refused, nothing written, the lock file named;
+// a lock file that cannot be opened raises, nothing written either.
 #[test]
 fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     let (_dir, root) = quick_repo("task-add-lock-held");
@@ -722,8 +722,8 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     assert_eq!(bytes(&root), before);
 }
 
-/// A box something else took out, or a plan.md it left unreadable, while quick ran: the withdrawal cannot take its own text out of
-/// it, and raises naming the file, writing nothing over it.
+// A box something else took out, or a plan.md it left unreadable, while quick ran: the withdrawal cannot take its own text out of
+// it, and raises naming the file, writing nothing over it.
 #[test]
 fn a_withdrawal_whose_own_text_is_gone_raises() {
     let (_dir, root) = quick_repo("task-add-own-gone");
@@ -772,7 +772,7 @@ fn a_withdrawal_whose_own_text_is_gone_raises() {
     );
 }
 
-/// A tree git does not know: the lock goes in `<root>/.git`, the filing goes ahead.
+// A tree git does not know: the lock goes in `<root>/.git`, the filing goes ahead.
 #[test]
 fn a_tree_outside_git_locks_in_its_own_git_directory() {
     let dir = l7r_shared::tempdir::TempDir::new("task-add-no-git");
@@ -788,9 +788,9 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     assert_eq!(own_lines(&root, "T02", "a line"), (1, 0));
 }
 
-/// RED FIRST (feature 451 T255; the parallel trials of 2026-11-25, T247 and T248 each filed twice): two trees of one checkout, each
-/// filing a task of one feature with nothing committed between, take two ids - the second tree reads the first's reservation in the
-/// shared git directory, not only its own tasks.md. A withdrawn filing gives its id back; an id only `main` holds is taken too.
+// RED FIRST (feature 451 T255; the parallel trials of 2026-11-25, T247 and T248 each filed twice): two trees of one checkout, each
+// filing a task of one feature with nothing committed between, take two ids - the second tree reads the first's reservation in the
+// shared git directory, not only its own tasks.md. A withdrawn filing gives its id back; an id only `main` holds is taken too.
 #[test]
 fn two_worktrees_never_take_one_id() {
     let (_dir, root) = quick_repo("task-add-two-trees");
@@ -811,9 +811,9 @@ fn two_worktrees_never_take_one_id() {
     assert_eq!(next_id(&other.join("specs/9001-x")).unwrap(), "T11");
 }
 
-/// 463 T065, RED FIRST: a worktree whose git ask fails (its `.git` a FILE, git not answering for it - 462 T640's git that did not
-/// start reads the same) still locks and reserves in the one shared common directory, read by the layout resolver from the files;
-/// the old fallback `<tree>/.git` was a file, so the lock raised, and no id was reserved where the other trees read it.
+// 463 T065, RED FIRST: a worktree whose git ask fails (its `.git` a FILE, git not answering for it - 462 T640's git that did not
+// start reads the same) still locks and reserves in the one shared common directory, read by the layout resolver from the files;
+// the old fallback `<tree>/.git` was a file, so the lock raised, and no id was reserved where the other trees read it.
 #[test]
 fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory() {
     let (_dir, root) = quick_repo("task-add-tree-unanswered");
@@ -832,8 +832,8 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
     assert_eq!(reserved, "9001-x T10\n");
 }
 
-/// The reservation's two edges (451 T255): a tree git does not know keeps none and gives none back, and a reservation file that
-/// cannot be written refuses the filing by its path.
+// The reservation's two edges (451 T255): a tree git does not know keeps none and gives none back, and a reservation file that
+// cannot be written refuses the filing by its path.
 #[test]
 fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() {
     let outside = l7r_gate_core::ci::fixtures::scratch("task-add-no-git");
@@ -845,10 +845,10 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
     assert!(refused.contains(super::RESERVED), "{refused}");
 }
 
-/// THE MEASUREMENT OF 451 T289 (2026-11-26), kept as a test: two trees of one checkout filing AT ONCE - the second starts while the
-/// first holds the filing lock through its slow quick - take two ids, and each writes its box and its section into its own tree only.
-/// Green on the code as T255 left it (the lock and the reservations are both in the git common directory), so T289 changed nothing
-/// here: a builder's `make task-add` from its pool tree already takes an id no other tree of the checkout can.
+// THE MEASUREMENT OF 451 T289 (2026-11-26), kept as a test: two trees of one checkout filing AT ONCE - the second starts while the
+// first holds the filing lock through its slow quick - take two ids, and each writes its box and its section into its own tree only.
+// Green on the code as T255 left it (the lock and the reservations are both in the git common directory), so T289 changed nothing
+// here: a builder's `make task-add` from its pool tree already takes an id no other tree of the checkout can.
 #[test]
 fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
     let (_dir, root) = quick_repo("task-add-two-trees-at-once");
@@ -876,7 +876,7 @@ fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
     assert_eq!(own_lines(&other, "T10", "the first tree's"), (0, 0));
 }
 
-/// The production entry, which reads the process's environment: a call with no feature is refused before anything is written.
+// The production entry, which reads the process's environment: a call with no feature is refused before anything is written.
 #[test]
 fn the_entry_refuses_a_call_with_no_feature() {
     let d = std::env::temp_dir();
@@ -896,8 +896,8 @@ mod regresses;
 mod released;
 mod wrote;
 
-/// 468 T140: a task filed while the pool is paused (`make pool-pause`) is held as it is filed, its line said; none without a pause;
-/// a hold that cannot be written is said, the filing kept.
+// 468 T140: a task filed while the pool is paused (`make pool-pause`) is held as it is filed, its line said; none without a pause;
+// a hold that cannot be written is said, the filing kept.
 #[test]
 fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
     use l7r_shared::pool_hold;
@@ -941,7 +941,7 @@ fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
     );
 }
 
-/// 468 T146: a task filed while `make pool-hold FILINGS=on` stands, the pool NOT paused, is held as it is filed too.
+// 468 T146: a task filed while `make pool-hold FILINGS=on` stands, the pool NOT paused, is held as it is filed too.
 #[test]
 fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
     use l7r_shared::pool_hold;
@@ -965,9 +965,9 @@ fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
     assert!(why.starts_with(pool_hold::FILED_ON), "{why}");
 }
 
-/// 477 T393: since 477 T355 a filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging` - or
-/// one `develop` took before the tree's sync-in - is not in the tree's tasks.md; the next id is past both branches' ids too, never
-/// one the next `make file-staged` stops on as taken.
+// 477 T393: since 477 T355 a filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging` - or
+// one `develop` took before the tree's sync-in - is not in the tree's tasks.md; the next id is past both branches' ids too, never
+// one the next `make file-staged` stops on as taken.
 #[test]
 fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     let (_dir, root) = quick_repo("task-add-staging");

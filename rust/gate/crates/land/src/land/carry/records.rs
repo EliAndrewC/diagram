@@ -1,17 +1,17 @@
-//! A line-per-record file (`.jsonl`) both sides appended to or pruned (451 T399, built with T300's part 2): the skip log
-//! `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent, T298's carry) and the baseline
-//! `docs/settings/gm-attribution-baseline.jsonl` (1bd5b1721d against e3922827ac's parent, T250's batch 8), 2 of the 30 conflicted carries of
-//! 2026-11-26. From its three whole sides: the base's records neither side removed, in the base's order, then the records the
-//! clone appended, then the builder's.
-//!
-//! EACH appended record is kept, an identical line too: the skip log's writer appends one line a skipped triage with its date and
-//! no time (`claims/commands.rs`), so two identical lines are two events - the file held 49 such lines on 2026-11-26 - and nothing
-//! in the file says otherwise. A side that changed a record in place, or added one anywhere but the end, stops: that is no append
-//! and no prune, and where it belongs is a choice.
+// A line-per-record file (`.jsonl`) both sides appended to or pruned (451 T399, built with T300's part 2): the skip log
+// `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent, T298's carry) and the baseline
+// `docs/settings/gm-attribution-baseline.jsonl` (1bd5b1721d against e3922827ac's parent, T250's batch 8), 2 of the 30 conflicted carries of
+// 2026-11-26. From its three whole sides: the base's records neither side removed, in the base's order, then the records the
+// clone appended, then the builder's.
+//
+// EACH appended record is kept, an identical line too: the skip log's writer appends one line a skipped triage with its date and
+// no time (`claims/commands.rs`), so two identical lines are two events - the file held 49 such lines on 2026-11-26 - and nothing
+// in the file says otherwise. A side that changed a record in place, or added one anywhere but the end, stops: that is no append
+// and no prune, and where it belongs is a choice.
 
 use l7r_gate_core::difflib::{opcodes, Tag};
 
-/// What one side did to the base's records: which it removed, and what it appended - or why it is left to a hand.
+// What one side did to the base's records: which it removed, and what it appended - or why it is left to a hand.
 fn side<'t>(base: &[&str], lines: &[&'t str]) -> Result<(Vec<bool>, Vec<&'t str>), String> {
     let mut gone = vec![false; base.len()];
     let mut appended = Vec::new();
@@ -31,7 +31,7 @@ fn side<'t>(base: &[&str], lines: &[&'t str]) -> Result<(Vec<bool>, Vec<&'t str>
     Ok((gone, appended))
 }
 
-/// The three sides merged by record - or why not.
+// The three sides merged by record - or why not.
 pub(super) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let b: Vec<&str> = base.lines().collect();
     let (mine, added) = side(&b, &ours.lines().collect::<Vec<_>>())?;

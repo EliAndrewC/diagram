@@ -1,13 +1,13 @@
-//! A TREE ITS BUILDER STILL WORKS IN IS NOT FREED BY HAND (477 T554): at 05:31Z on 2026-12-15 the coordinator ran `make
-//! builder-tree-release` for 486 T17's tree b4, meaning the stale b1, while T17's runner resume worked in b4; T17's finished, CLEAR
-//! hand-in was then refused (it held no pool tree), re-holding was refused by the memory and builder-count gates though no compile
-//! was owed, and the pool file was restored by hand. So the hand release (`make builder-tree-release`, the `release` subcommand;
-//! never a hand-in's or a landing's own release) is refused while the tree's builder reads as at work by the watchdog's own test
-//! (the lane crate's `watchdog::orphan`, 477 T487, which reads these two functions): a process stands in the tree ([`cwd_in`]), or
-//! an agent the asking session's transcript reads as running names it in its brief ([`named`]). The asker's own process and its
-//! ancestors are never the tree's builder at work but the asker: a builder told by its hand-in to free its own tree frees it.
-//! `RELEASE_OK` with a reason of two words or more is the escape, said. A hand release writes a `hand-release` line of the pool's
-//! log beside its `release` line, its hold's recorded start and base kept on it, which [`super::rehold`] reads.
+// A TREE ITS BUILDER STILL WORKS IN IS NOT FREED BY HAND (477 T554): at 05:31Z on 2026-12-15 the coordinator ran `make
+// builder-tree-release` for 486 T17's tree b4, meaning the stale b1, while T17's runner resume worked in b4; T17's finished, CLEAR
+// hand-in was then refused (it held no pool tree), re-holding was refused by the memory and builder-count gates though no compile
+// was owed, and the pool file was restored by hand. So the hand release (`make builder-tree-release`, the `release` subcommand;
+// never a hand-in's or a landing's own release) is refused while the tree's builder reads as at work by the watchdog's own test
+// (the lane crate's `watchdog::orphan`, 477 T487, which reads these two functions): a process stands in the tree ([`cwd_in`]), or
+// an agent the asking session's transcript reads as running names it in its brief ([`named`]). The asker's own process and its
+// ancestors are never the tree's builder at work but the asker: a builder told by its hand-in to free its own tree frees it.
+// `RELEASE_OK` with a reason of two words or more is the escape, said. A hand release writes a `hand-release` line of the pool's
+// log beside its `release` line, its hold's recorded start and base kept on it, which [`super::rehold`] reads.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ use serde_json::json;
 
 use super::{holds, log_line, refused, Env, Pool};
 
-/// The processes under `proc` (`/proc`) standing in `tree` - their `cwd` the tree or under it - as (pid, name), in pid order.
+// The processes under `proc` (`/proc`) standing in `tree` - their `cwd` the tree or under it - as (pid, name), in pid order.
 #[must_use]
 pub fn standing(proc: &Path, tree: &Path) -> Vec<(u32, String)> {
     let mut found: Vec<(u32, String)> = std::fs::read_dir(proc)
@@ -35,15 +35,15 @@ pub fn standing(proc: &Path, tree: &Path) -> Vec<(u32, String)> {
     found
 }
 
-/// Whether a process under `proc` (`/proc`) stands in `tree`: its `cwd` the tree or under it (moved from the lane crate's
-/// `watchdog::orphan`, 477 T487, so the release reads the same test).
+// Whether a process under `proc` (`/proc`) stands in `tree`: its `cwd` the tree or under it (moved from the lane crate's
+// `watchdog::orphan`, 477 T487, so the release reads the same test).
 #[must_use]
 pub fn cwd_in(proc: &Path, tree: &Path) -> bool {
     !standing(proc, tree).is_empty()
 }
 
-/// Whether one of `briefs` names `tree`: its path, not followed by a character a longer tree's name would go on with (`b1`, not
-/// `b10`).
+// Whether one of `briefs` names `tree`: its path, not followed by a character a longer tree's name would go on with (`b1`, not
+// `b10`).
 #[must_use]
 pub fn named(briefs: &[String], tree: &Path) -> bool {
     let path = tree.display().to_string();
@@ -57,7 +57,7 @@ pub fn named(briefs: &[String], tree: &Path) -> bool {
     })
 }
 
-/// Process `pid`'s name under `proc`, "" where it cannot be read.
+// Process `pid`'s name under `proc`, "" where it cannot be read.
 fn comm(proc: &Path, pid: u32) -> String {
     std::fs::read_to_string(proc.join(pid.to_string()).join("comm"))
         .unwrap_or_default()
@@ -65,15 +65,15 @@ fn comm(proc: &Path, pid: u32) -> String {
         .to_owned()
 }
 
-/// Process `pid`'s parent under `proc` (the field after the name's closing parenthesis and the state in its `stat`), none where
-/// it cannot be read.
+// Process `pid`'s parent under `proc` (the field after the name's closing parenthesis and the state in its `stat`), none where
+// it cannot be read.
 fn parent(proc: &Path, pid: u32) -> Option<u32> {
     let stat = std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).ok()?;
     let (_, rest) = stat.rsplit_once(')')?;
     rest.split_whitespace().nth(1)?.parse().ok()
 }
 
-/// `pid` and its ancestors under `proc`, up to the first it cannot read or has seen (a loop in a fixture ends it).
+// `pid` and its ancestors under `proc`, up to the first it cannot read or has seen (a loop in a fixture ends it).
 fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
     let mut line = vec![pid];
     while let Some(up) = parent(proc, line[line.len() - 1]).filter(|&u| u > 0 && !line.contains(&u))
@@ -83,15 +83,15 @@ fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
     line
 }
 
-/// The briefs of the agents the session `env.session` reads as running (its transcript under `env.config`'s projects), none where
-/// no transcript is found or it cannot be read.
+// The briefs of the agents the session `env.session` reads as running (its transcript under `env.config`'s projects), none where
+// no transcript is found or it cannot be read.
 fn briefs(env: &Env) -> Vec<String> {
     transcript(&env.config, &env.session)
         .and_then(|t| l7r_shared::guards::set_down_hooks::running_briefs(&t).ok())
         .unwrap_or_default()
 }
 
-/// The session `sid`'s transcript, `<config>/projects/<any>/<sid>.jsonl`; none where `sid` is empty or no such file stands.
+// The session `sid`'s transcript, `<config>/projects/<any>/<sid>.jsonl`; none where `sid` is empty or no such file stands.
 fn transcript(config: &Path, sid: &str) -> Option<PathBuf> {
     if sid.is_empty() {
         return None;
@@ -104,8 +104,8 @@ fn transcript(config: &Path, sid: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-/// What says `tree`'s builder is at work, "" where nothing does: the processes standing in it (the asker's own line left out,
-/// and none at all where the asker stands in it), and a running agent's brief naming it.
+// What says `tree`'s builder is at work, "" where nothing does: the processes standing in it (the asker's own line left out,
+// and none at all where the asker stands in it), and a running agent's brief naming it.
 fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
     let own = line_of(&env.proc, std::process::id());
     let all = standing(&env.proc, tree);
@@ -142,9 +142,9 @@ fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
     said
 }
 
-/// The hand release of the trees `tasks` of `feature` hold: refused while one's builder is at work ([`at_work`]) unless
-/// `env.release_ok` gives a reason; else [`super::release`], each freed tree's `hand-release` line written with its hold's recorded
-/// start.
+// The hand release of the trees `tasks` of `feature` hold: refused while one's builder is at work ([`at_work`]) unless
+// `env.release_ok` gives a reason; else [`super::release`], each freed tree's `hand-release` line written with its hold's recorded
+// start.
 pub(super) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     let held: Vec<Tree> = builder_pool::read(&p.common)
         .into_iter()
@@ -196,5 +196,5 @@ pub(super) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
     r
 }
 
-/// The pool log's event a hand release writes beside its `release` line.
+// The pool log's event a hand release writes beside its `release` line.
 pub(crate) const HAND_RELEASE: &str = "hand-release";

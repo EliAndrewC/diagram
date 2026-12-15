@@ -1,4 +1,4 @@
-//! The report's tables over small event lists.
+// The report's tables over small event lists.
 
 use serde_json::{json, Map, Value};
 

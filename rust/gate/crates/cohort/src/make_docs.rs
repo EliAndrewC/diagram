@@ -1,26 +1,26 @@
-//! `l7r-gate make-docs [root] [--write|--check]` - the make-target reference generated from the Makefile itself, so it cannot go stale:
-//! `make docs` writes `docs/generated/make-targets.html`, and `make static`, the push's `make-docs` row and the land's first pass check it (the
-//! last two in process, [`check`] and [`write`]). Ported whole from `scripts/make-docs.py` by feature 449 T135
-//! (`ask:449-phase3-remainder`); it lives in `cohort` because the push and the land, which build on it, ask it in process.
-//!
-//! WHY (GM 2026-09-05): after two rounds of auditing targets by hand - one of which declared everything valid and was then contradicted
-//! the moment the GM asked about specific targets - the durable answer is to stop hand-maintaining the list. *"our makefile can create
-//! its own documentation ... the make targets and the explanation of what they do is pulled from the makefile and its comments
-//! automatically."*
-//!
-//! THERE IS NO PYDOC FOR MAKE. The `##` help convention this Makefile used is the de facto standard ("self-documenting makefile") and
-//! it is a PARSING BASE, not a generator: one flat alphabetical list with no grouping, no arguments column and no HTML. This adds the
-//! three things it lacks, and nothing else.
-//!
-//! THE CATEGORY LIVES ON THE TARGET, DELIBERATELY. Grouping is editorial - it exists nowhere else in the code, so it cannot be derived
-//! (constitution X clause 14) - so it sits where it cannot be forgotten: a `[category]` tag inside the target's own `##` line. `--check`
-//! FAILS on a target with help text and no tag, caught at the gate rather than months later.
-//!
-//! WHAT COUNTS AS A TARGET is derived, not listed: every rule with a recipe and a `##` line. A target with no help text is REPORTED (the
-//! audit that prompted this found thirteen, `quick`, `maps` and `reference` among them, invisible to `make help` for months).
-//!
-//! The page names this command as its generator, where it named the deleted `scripts/make-docs.py` (regenerated in T135's cut, on the
-//! T87 and T91 precedent that a message naming a deleted file names the Rust).
+// `l7r-gate make-docs [root] [--write|--check]` - the make-target reference generated from the Makefile itself, so it cannot go stale:
+// `make docs` writes `docs/generated/make-targets.html`, and `make static`, the push's `make-docs` row and the land's first pass check it (the
+// last two in process, [`check`] and [`write`]). Ported whole from `scripts/make-docs.py` by feature 449 T135
+// (`ask:449-phase3-remainder`); it lives in `cohort` because the push and the land, which build on it, ask it in process.
+//
+// WHY (GM 2026-09-05): after two rounds of auditing targets by hand - one of which declared everything valid and was then contradicted
+// the moment the GM asked about specific targets - the durable answer is to stop hand-maintaining the list. *"our makefile can create
+// its own documentation ... the make targets and the explanation of what they do is pulled from the makefile and its comments
+// automatically."*
+//
+// THERE IS NO PYDOC FOR MAKE. The `##` help convention this Makefile used is the de facto standard ("self-documenting makefile") and
+// it is a PARSING BASE, not a generator: one flat alphabetical list with no grouping, no arguments column and no HTML. This adds the
+// three things it lacks, and nothing else.
+//
+// THE CATEGORY LIVES ON THE TARGET, DELIBERATELY. Grouping is editorial - it exists nowhere else in the code, so it cannot be derived
+// (constitution X clause 14) - so it sits where it cannot be forgotten: a `[category]` tag inside the target's own `##` line. `--check`
+// FAILS on a target with help text and no tag, caught at the gate rather than months later.
+//
+// WHAT COUNTS AS A TARGET is derived, not listed: every rule with a recipe and a `##` line. A target with no help text is REPORTED (the
+// audit that prompted this found thirteen, `quick`, `maps` and `reference` among them, invisible to `make help` for months).
+//
+// The page names this command as its generator, where it named the deleted `scripts/make-docs.py` (regenerated in T135's cut, on the
+// T87 and T91 precedent that a message naming a deleted file names the Rust).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -53,8 +53,8 @@ static WITH_RULE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^([a-z][\w-]*(?:\s+[a-z][\w-]*)*):(?!=)[^\n]*\n(?:\t[^\n]*\n)+"));
 static TRAILING_ARGS: LazyLock<Regex> = LazyLock::new(|| re(r"\s{2,}[A-Z][A-Z0-9_]*=.*$"));
 
-/// The sections' order and prose. A category the Makefile uses that is missing here is an ERROR, not a silent "other" bucket - an
-/// unrecognized tag is almost always a typo.
+// The sections' order and prose. A category the Makefile uses that is missing here is an ERROR, not a silent "other" bucket - an
+// unrecognized tag is almost always a typo.
 const SECTIONS: [(&str, &str, &str); 6] = [
     ("tests", "Tests", "The four tiers, cheapest first. Where a test LIVES decides when it runs, so these differ by scope rather than by filter."),
     ("maps", "Maps", "Generating and checking the pool. `maps` picks its own scope - each tier's reference map alone after a failure, every tier whole after a clean run."),
@@ -64,14 +64,14 @@ const SECTIONS: [(&str, &str, &str); 6] = [
     ("project", "Project state", "Switches, audits and the records that make the tooling's own behavior reviewable."),
 ];
 
-/// One `##  NAME=<what>  description` line under a target.
+// One `##  NAME=<what>  description` line under a target.
 struct ArgDoc {
     name: String,
     takes: String,
     desc: String,
 }
 
-/// One documented target.
+// One documented target.
 struct Row {
     name: String,
     category: String,
@@ -86,7 +86,7 @@ fn group<'t>(caps: &fancy_regex::Captures<'t>, i: usize) -> &'t str {
     caps.get(i).map_or("", |m| m.as_str())
 }
 
-/// Every documented target in name order, and the names that have a recipe but no `##` line.
+// Every documented target in name order, and the names that have a recipe but no `##` line.
 fn parse(text: &str) -> (Vec<Row>, Vec<String>) {
     let mut documented = Vec::new();
     for caps in DOCUMENTED.captures_iter(text).map_while(Result::ok) {
@@ -165,13 +165,13 @@ fn parse(text: &str) -> (Vec<Row>, Vec<String>) {
     (documented, undocumented)
 }
 
-/// `html.escape(text)`: `&`, `<`, `>`, `"` and `'` - the guard's, one implementation (feature 449 T144).
+// `html.escape(text)`: `&`, `<`, `>`, `"` and `'` - the guard's, one implementation (feature 449 T144).
 fn escape(text: &str) -> String {
     l7r_shared::html_text::escape(text, true)
 }
 
-/// The arguments column: each documented argument on its own line with what it DOES. An undocumented argument still shows (its bare
-/// name), so the page never hides one - it just cannot say what it means until somebody writes its `##` line.
+// The arguments column: each documented argument on its own line with what it DOES. An undocumented argument still shows (its bare
+// name), so the page never hides one - it just cannot say what it means until somebody writes its `##` line.
 fn args_cell(r: &Row) -> String {
     if r.argdocs.is_empty() {
         let shown = escape(&r.args);
@@ -238,7 +238,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <main>
 <h1>make targets</h1>";
 
-/// The page.
+// The page.
 fn render(rows: &[Row], undocumented: &[String]) -> String {
     let mut by_cat: BTreeMap<&str, Vec<&Row>> = BTreeMap::new();
     for r in rows {
@@ -308,7 +308,7 @@ fn render(rows: &[Row], undocumented: &[String]) -> String {
     parts.join("\n") + "\n"
 }
 
-/// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal; the error what the Python raised.
+// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal; the error what the Python raised.
 fn read_strict(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     String::from_utf8(bytes)
@@ -324,7 +324,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-/// What the Python raised: its message after a `Traceback` line, exit 1.
+// What the Python raised: its message after a `Traceback` line, exit 1.
 fn raised(why: &str) -> Reply {
     reply(
         String::new(),
@@ -333,7 +333,7 @@ fn raised(why: &str) -> Reply {
     )
 }
 
-/// The Makefile's rows and the page, or the reply that stops before them.
+// The Makefile's rows and the page, or the reply that stops before them.
 fn page(root: &Path) -> Result<(usize, usize, Vec<String>, String), Reply> {
     let mk = root.join("Makefile");
     if !mk.is_file() {
@@ -358,7 +358,7 @@ fn page(root: &Path) -> Result<(usize, usize, Vec<String>, String), Reply> {
     ))
 }
 
-/// `--write`: the page regenerated under `root`.
+// `--write`: the page regenerated under `root`.
 #[must_use]
 pub fn write(root: &Path) -> Reply {
     let (rows, undocumented, _, body) = match page(root) {
@@ -378,7 +378,7 @@ pub fn write(root: &Path) -> Reply {
     }
 }
 
-/// `--check`: exit 1, naming each problem, where the page is stale or missing or a target has no `[category]` tag.
+// `--check`: exit 1, naming each problem, where the page is stale or missing or a target has no `[category]` tag.
 #[must_use]
 pub fn check(root: &Path) -> Reply {
     let (rows, _, untagged, body) = match page(root) {
@@ -422,8 +422,8 @@ pub fn check(root: &Path) -> Reply {
     )
 }
 
-/// `l7r-gate make-docs [root] [--write|--check]` from `cwd`: the root is the first argument when it is no flag, the mode the first flag
-/// (`--write`, anything else a check), as the Python read its argv.
+// `l7r-gate make-docs [root] [--write|--check]` from `cwd`: the root is the first argument when it is no flag, the mode the first flag
+// (`--write`, anything else a check), as the Python read its argv.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let root = args

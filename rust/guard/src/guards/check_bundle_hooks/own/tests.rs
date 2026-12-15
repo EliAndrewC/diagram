@@ -26,13 +26,13 @@ fn write(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// The git common directory of `coordinator_at`'s tree: the checkout's `.git`, which every tree shares.
+// The git common directory of `coordinator_at`'s tree: the checkout's `.git`, which every tree shares.
 fn common(tree: &Path) -> std::path::PathBuf {
     tree.parent().unwrap().parent().unwrap().join(".git")
 }
 
-/// Its own words: the description's first task, else the prompt's first line's; the feature the number before it, else the one whose
-/// start names it, else feature.json's; a later line names nothing.
+// Its own words: the description's first task, else the prompt's first line's; the feature the number before it, else the one whose
+// start names it, else feature.json's; a later line names nothing.
 #[test]
 fn a_check_s_own_words_name_its_task_and_feature() {
     let root = coordinator_at("own-words");
@@ -62,7 +62,7 @@ fn a_check_s_own_words_name_its_task_and_feature() {
     assert_eq!(unknown, None);
 }
 
-/// Its builder: the dispatching agent's brief, a bundle's builder every member; an agent that is no builder names nothing.
+// Its builder: the dispatching agent's brief, a bundle's builder every member; an agent that is no builder names nothing.
 #[test]
 fn a_check_s_builder_names_its_task() {
     let root = coordinator_at("own-builder");
@@ -88,8 +88,8 @@ fn a_check_s_builder_names_its_task() {
     assert_eq!(no_transcript, None);
 }
 
-/// Its page session: the brief its id names in the clone's index - the feature its path's, the task its first line's, else its file
-/// name's; an id the index lacks, or a brief outside `specs/`, names nothing.
+// Its page session: the brief its id names in the clone's index - the feature its path's, the task its first line's, else its file
+// name's; an id the index lacks, or a brief outside `specs/`, names nothing.
 #[test]
 fn a_page_session_s_brief_names_its_task() {
     let root = coordinator_at("own-page");

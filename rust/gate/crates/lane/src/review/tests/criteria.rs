@@ -1,6 +1,6 @@
-//! 479 T11 (spec FR-020, SC-013; plan D17): a change citing a process decision whose `ident.json` names the tier reviewer in a
-//! `reviewer` entry carries that decision's criteria into the batch's bundle and the fix-up check's, under a heading of their own;
-//! a change citing none bundles nothing new. A citation is written through `cite`, never as a literal, so this file holds none.
+// 479 T11 (spec FR-020, SC-013; plan D17): a change citing a process decision whose `ident.json` names the tier reviewer in a
+// `reviewer` entry carries that decision's criteria into the batch's bundle and the fix-up check's, under a heading of their own;
+// a change citing none bundles nothing new. A citation is written through `cite`, never as a literal, so this file holds none.
 
 use std::path::Path;
 
@@ -22,7 +22,7 @@ fn commit(tree: &Path, file: &str, text: &str, message: &str) -> String {
     git(tree, &["rev-parse", "HEAD"]).trim().to_owned()
 }
 
-/// `SOME_RULE`'s directory: one criterion for the tier reviewer, one for another agent.
+// `SOME_RULE`'s directory: one criterion for the tier reviewer, one for another agent.
 fn ident(tree: &Path, criterion: &str) {
     let json = format!(
         r#"{{"label": "CONVENTION", "triggers": [{{"kind": "event", "case": "c"}}], "enforcement": [{{"kind": "reviewer", "what": "No count above the measured", "agent": "{AGENT}"}}, {{"kind": "reviewer", "what": "Another's", "agent": "impl-drift"}}], "self_assessment": {{"none": "n"}}}}"#

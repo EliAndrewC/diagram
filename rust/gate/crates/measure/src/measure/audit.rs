@@ -1,14 +1,14 @@
-//! `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (the run records'
-//! store's `run-log/` and `bypass-log/`, `l7r_shared::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
-//! main's mirror). Ported from the Makefile's inline `python3 -c` recipes by feature 449 T121: `ask:449-T83-scope` places T83's three
-//! `make audit` recipes, the three that do not read `CLASSES`, each with the slice whose module it calls or with T121 when it calls none,
-//! and none calls one. The fourth, the class entries with no research section, reads the registry and stays a phase-4 remainder.
-//!
-//! Each prints what its one-liner printed, ANSI bold and all, and fails where it raised: a record that is no JSON, one missing a field
-//! the line reads, a value Python cannot format - exit 1, what was printed before kept, a `Traceback` line and the reason after.
-//! The bypasses end, since feature 451 T270, with the plan gate's escapes counted by what each record says was held (`held.rs`), which
-//! no recipe printed. The guard firings leave out, since 451 T444, the test fixtures' rows content tells apart (`fixtures.rs`), and
-//! say how many.
+// `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (the run records'
+// store's `run-log/` and `bypass-log/`, `l7r_shared::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
+// main's mirror). Ported from the Makefile's inline `python3 -c` recipes by feature 449 T121: `ask:449-T83-scope` places T83's three
+// `make audit` recipes, the three that do not read `CLASSES`, each with the slice whose module it calls or with T121 when it calls none,
+// and none calls one. The fourth, the class entries with no research section, reads the registry and stays a phase-4 remainder.
+//
+// Each prints what its one-liner printed, ANSI bold and all, and fails where it raised: a record that is no JSON, one missing a field
+// the line reads, a value Python cannot format - exit 1, what was printed before kept, a `Traceback` line and the reason after.
+// The bypasses end, since feature 451 T270, with the plan gate's escapes counted by what each record says was held (`held.rs`), which
+// no recipe printed. The guard firings leave out, since 451 T444, the test fixtures' rows content tells apart (`fixtures.rs`), and
+// say how many.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ use crate::Reply;
 const BOLD: &str = "\x1b[1m";
 const PLAIN: &str = "\x1b[0m";
 
-/// What the section printed before it raised, if it did.
+// What the section printed before it raised, if it did.
 struct Out {
     text: String,
 }
@@ -33,12 +33,12 @@ impl Out {
     }
 }
 
-/// `str()` of a value, as an f-string's `{v}` prints it.
+// `str()` of a value, as an f-string's `{v}` prints it.
 fn s(v: &Value) -> String {
     py_str(v)
 }
 
-/// `format(v, "<width" | ">width")`: a string, an int (a bool as its int) or a float padded; Python's `TypeError` for anything else.
+// `format(v, "<width" | ">width")`: a string, an int (a bool as its int) or a float padded; Python's `TypeError` for anything else.
 fn pad(v: &Value, left: bool, width: usize) -> Result<String, String> {
     let text = match v {
         Value::String(t) => t.clone(),
@@ -72,7 +72,7 @@ fn type_name(v: &Value) -> &'static str {
     }
 }
 
-/// Python's truth of a value.
+// Python's truth of a value.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -84,7 +84,7 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-/// `r[key]` of a record, Python's `KeyError` (or `TypeError` for a record that is no object) where it fails.
+// `r[key]` of a record, Python's `KeyError` (or `TypeError` for a record that is no object) where it fails.
 fn field<'a>(r: &'a Value, key: &str) -> Result<&'a Value, String> {
     match r {
         Value::Object(m) => m.get(key).ok_or_else(|| format!("KeyError: '{key}'")),
@@ -95,7 +95,7 @@ fn field<'a>(r: &'a Value, key: &str) -> Result<&'a Value, String> {
     }
 }
 
-/// `r.get(key, default)`, Python's `AttributeError` for a record that is no object.
+// `r.get(key, default)`, Python's `AttributeError` for a record that is no object.
 fn get<'a>(r: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
     match r {
         Value::Object(m) => Ok(m.get(key)),
@@ -106,7 +106,7 @@ fn get<'a>(r: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
     }
 }
 
-/// `x[a:b]` of a string, Python's `TypeError` for a value that cannot be sliced so.
+// `x[a:b]` of a string, Python's `TypeError` for a value that cannot be sliced so.
 fn slice(v: &Value, from: usize, to: usize) -> Result<String, String> {
     match v {
         Value::String(t) => Ok(t.chars().skip(from).take(to.saturating_sub(from)).collect()),
@@ -117,9 +117,9 @@ fn slice(v: &Value, from: usize, to: usize) -> Result<String, String> {
     }
 }
 
-/// `sorted(items, key=..., reverse=...)` over JSON keys as Python compares them: strings among strings, numbers (a bool its int) among
-/// numbers, stable both ways; a mix, or keys of another type, Python's `TypeError` - and only where a comparison is made, so one item
-/// sorts whatever its key.
+// `sorted(items, key=..., reverse=...)` over JSON keys as Python compares them: strings among strings, numbers (a bool its int) among
+// numbers, stable both ways; a mix, or keys of another type, Python's `TypeError` - and only where a comparison is made, so one item
+// sorts whatever its key.
 fn py_sorted<T>(items: Vec<(Value, T)>, reverse: bool) -> Result<Vec<T>, String> {
     comparable(&items.iter().map(|(k, _)| k).collect::<Vec<_>>())?;
     let mut items = items;
@@ -134,7 +134,7 @@ fn py_sorted<T>(items: Vec<(Value, T)>, reverse: bool) -> Result<Vec<T>, String>
     Ok(items.into_iter().map(|(_, t)| t).collect())
 }
 
-/// Python's `TypeError` where two of `keys` would be compared and cannot be: a mix of strings and numbers, or a type with no order.
+// Python's `TypeError` where two of `keys` would be compared and cannot be: a mix of strings and numbers, or a type with no order.
 fn comparable(keys: &[&Value]) -> Result<(), String> {
     if keys.len() < 2 {
         return Ok(());
@@ -152,7 +152,7 @@ fn comparable(keys: &[&Value]) -> Result<(), String> {
     ))
 }
 
-/// Two keys of one kind compared: strings by code point, numbers by value.
+// Two keys of one kind compared: strings by code point, numbers by value.
 fn py_cmp(a: &Value, b: &Value) -> std::cmp::Ordering {
     let num = |v: &Value| {
         v.as_f64()
@@ -164,7 +164,7 @@ fn py_cmp(a: &Value, b: &Value) -> std::cmp::Ordering {
     }
 }
 
-/// `sorted(records, key=lambda r: r.get('utc', ''))`.
+// `sorted(records, key=lambda r: r.get('utc', ''))`.
 fn by_utc(rows: Vec<Value>) -> Result<Vec<Value>, String> {
     let mut keyed = Vec::new();
     for r in rows {
@@ -176,12 +176,12 @@ fn by_utc(rows: Vec<Value>) -> Result<Vec<Value>, String> {
     py_sorted(keyed, false)
 }
 
-/// What a raise said of a file it could not open.
+// What a raise said of a file it could not open.
 fn io<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
 }
 
-/// `json.load(open(f))` of each file.
+// `json.load(open(f))` of each file.
 fn load(files: &[PathBuf]) -> Result<Vec<Value>, String> {
     files
         .iter()
@@ -194,7 +194,7 @@ fn load(files: &[PathBuf]) -> Result<Vec<Value>, String> {
         .collect()
 }
 
-/// A directory's names as `os.scandir` lists them, the hidden ones dropped as `glob` drops them.
+// A directory's names as `os.scandir` lists them, the hidden ones dropped as `glob` drops them.
 fn names(dir: &Path) -> Vec<(String, PathBuf, bool)> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -215,8 +215,8 @@ fn names(dir: &Path) -> Vec<(String, PathBuf, bool)> {
     clippy::case_sensitive_file_extension_comparisons,
     reason = "glob's `*.json`, case and all"
 )]
-/// `glob.glob('<dir>/**/*.json', recursive=True)`: the directory itself, then each below it in preorder, each one's `*.json` files in
-/// the order the directory lists them.
+// `glob.glob('<dir>/**/*.json', recursive=True)`: the directory itself, then each below it in preorder, each one's `*.json` files in
+// the order the directory lists them.
 fn json_under(dir: &Path) -> Vec<PathBuf> {
     fn dirs(dir: &Path, out: &mut Vec<PathBuf>) {
         out.push(dir.to_path_buf());
@@ -238,7 +238,7 @@ fn json_under(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The gate runs and the bypasses.
+// The gate runs and the bypasses.
 fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
     let rows = by_utc(load(&json_under(&l7r_shared::records::log_dir(
         cwd,
@@ -322,7 +322,7 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
     Ok(())
 }
 
-/// A counter that keeps the order its keys were first counted in (`collections.Counter`).
+// A counter that keeps the order its keys were first counted in (`collections.Counter`).
 #[derive(Default)]
 struct Counter {
     keys: Vec<Value>,
@@ -354,7 +354,7 @@ impl Counter {
             .collect()
     }
 
-    /// `sorted(c.items())`: by key, Python's `TypeError` where the keys cannot be compared.
+    // `sorted(c.items())`: by key, Python's `TypeError` where the keys cannot be compared.
     fn sorted(&self) -> Result<Vec<(Value, usize)>, String> {
         py_sorted(
             self.items()
@@ -365,7 +365,7 @@ impl Counter {
         )
     }
 
-    /// `most_common(n)`: by count, ties in the order first counted.
+    // `most_common(n)`: by count, ties in the order first counted.
     fn most_common(&self, n: usize) -> Vec<(Value, usize)> {
         let mut out = self.items();
         out.sort_by(|a, b| b.1.cmp(&a.1));
@@ -374,7 +374,7 @@ impl Counter {
     }
 }
 
-/// The counter of `key` in a `defaultdict(Counter)`, made on first use.
+// The counter of `key` in a `defaultdict(Counter)`, made on first use.
 fn counter_of(by: &mut Vec<(Value, Counter)>, key: Value) -> &mut Counter {
     let at = by.iter().position(|(k, _)| *k == key).unwrap_or_else(|| {
         by.push((key, Counter::default()));
@@ -383,12 +383,12 @@ fn counter_of(by: &mut Vec<(Value, Counter)>, key: Value) -> &mut Counter {
     &mut by[at].1
 }
 
-/// `f"{x:.0%}"`.
+// `f"{x:.0%}"`.
 fn percent(x: f64) -> String {
     format!("{:.0}%", x * 100.0)
 }
 
-/// `glob('<dir>/*.json')` less the empty files (`if os.path.getsize(f)`).
+// `glob('<dir>/*.json')` less the empty files (`if os.path.getsize(f)`).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "glob's `*.json`, case and all"
@@ -403,8 +403,8 @@ fn guard_files(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// The guard log's rows less the test fixtures' rows content tells apart, which are tallied (451 T444): left out first, so every
-/// count, rate and list of the section is of the rest.
+// The guard log's rows less the test fixtures' rows content tells apart, which are tallied (451 T444): left out first, so every
+// count, rate and list of the section is of the rest.
 fn guard_rows(dir: &Path, cwd: &Path) -> Result<(Vec<Value>, fixtures::LeftOut), String> {
     let mut left = fixtures::LeftOut::new(runs::Runs::read(cwd));
     let specs = cwd.join("specs");
@@ -415,8 +415,8 @@ fn guard_rows(dir: &Path, cwd: &Path) -> Result<(Vec<Value>, fixtures::LeftOut),
     Ok((rows, left))
 }
 
-/// A guard's escape rate as its line prints it: unknown where its rows rest on rows no signal tells apart (451 T468), none where it
-/// neither blocked nor escaped.
+// A guard's escape rate as its line prints it: unknown where its rows rest on rows no signal tells apart (451 T468), none where it
+// neither blocked nor escaped.
 fn rate_of(left: &fixtures::LeftOut, g: &Value, c: &Counter) -> String {
     let (blocked, escaped) = (c.get("blocked"), c.get("escaped"));
     if left.untold(&s(g)) {
@@ -433,7 +433,7 @@ fn rate_of(left: &fixtures::LeftOut, g: &Value, c: &Counter) -> String {
     }
 }
 
-/// The guard firings.
+// The guard firings.
 fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     let (rows, left) = guard_rows(dir, cwd)?;
     out.line(&format!("{BOLD}Guard firings{PLAIN} (~/.claude/guard-log/) - what each guard did: blocked, rewrote, reminded, escaped"));
@@ -529,9 +529,9 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     Ok(())
 }
 
-/// The feature numbers claimed, from main's mirror: the layout resolver's main checkout of the tree holding `cwd` (feature 463 T054) -
-/// the checkout holding the common directory, where a tree's parent is `.worktrees` and no `.clones` (the old `rev-parse
-/// --show-toplevel` and parent test read the tree's own there). Read from the files, no git spawned.
+// The feature numbers claimed, from main's mirror: the layout resolver's main checkout of the tree holding `cwd` (feature 463 T054) -
+// the checkout holding the common directory, where a tree's parent is `.worktrees` and no `.clones` (the old `rev-parse
+// --show-toplevel` and parent test read the tree's own there). Read from the files, no git spawned.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     // outside a repository the Python's `Path("")`, which pathlib reads as `.` and joins to a relative path under `cwd`
     let mirror = l7r_shared::layout::Layout::of(cwd)
@@ -577,8 +577,8 @@ fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     Ok(())
 }
 
-/// `l7r-gate measure audit runs|guards|claims`, from the working directory `cwd`; `guard_dir` the guard log
-/// (`$GUARD_LOG_DIR`, else `~/.claude/guard-log`); the guard section reads `cwd`'s event logs (451 T468).
+// `l7r-gate measure audit runs|guards|claims`, from the working directory `cwd`; `guard_dir` the guard log
+// (`$GUARD_LOG_DIR`, else `~/.claude/guard-log`); the guard section reads `cwd`'s event logs (451 T468).
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, guard_dir: &Path) -> Reply {
     let mut out = Out {
@@ -614,7 +614,7 @@ pub fn cli(args: &[String], cwd: &Path, guard_dir: &Path) -> Reply {
     }
 }
 
-/// `os.path.expanduser(os.environ.get('GUARD_LOG_DIR', '~/.claude/guard-log'))`.
+// `os.path.expanduser(os.environ.get('GUARD_LOG_DIR', '~/.claude/guard-log'))`.
 #[must_use]
 pub fn guard_dir(value: Option<&str>, home: &Path) -> PathBuf {
     // the pattern is the value with `/*.json` appended, so an empty value globs `/`, and `~` expands only as a first component

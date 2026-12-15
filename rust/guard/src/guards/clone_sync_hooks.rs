@@ -1,14 +1,14 @@
-//! PROCESS: `LANE_HOLD_RELEASED`
-//!
-//! `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from `scripts/hooks/clone-sync-hooks.sh`, feature 449 T013): EVERY
-//! SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. On a prompt the session's clone is synced with main (or, mid-task, only the
-//! mirror refreshed); an edit into a clone is refused where the clone is not this session's, is forbidden by name, is another live
-//! session's, or is behind main and could not be fast-forwarded - and a clean clone behind main is fast-forwarded first. A dirty
-//! clone's make run is told it is behind main. The refusals' words are the shell's; the reasons stand in its comments, kept in git
-//! history.
-//!
-//! Plan T013's decisions: (a) git and the tools it asks stay theirs, asked by path; (b) the session's facts are read in-process;
-//! (c) `resolve` stays in the shell script, needing no binary; (d) the prompt's lines are plain stdout, as the shell printed them.
+// PROCESS: `LANE_HOLD_RELEASED`
+//
+// `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from `scripts/hooks/clone-sync-hooks.sh`, feature 449 T013): EVERY
+// SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. On a prompt the session's clone is synced with main (or, mid-task, only the
+// mirror refreshed); an edit into a clone is refused where the clone is not this session's, is forbidden by name, is another live
+// session's, or is behind main and could not be fast-forwarded - and a clean clone behind main is fast-forwarded first. A dirty
+// clone's make run is told it is behind main. The refusals' words are the shell's; the reasons stand in its comments, kept in git
+// history.
+//
+// Plan T013's decisions: (a) git and the tools it asks stay theirs, asked by path; (b) the session's facts are read in-process;
+// (c) `resolve` stays in the shell script, needing no binary; (d) the prompt's lines are plain stdout, as the shell printed them.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -29,10 +29,10 @@ use crate::shared::tool::{ask, ask_gate_built, ask_started, within, Said};
 use claims::GITS;
 use claims::{forbidden, live_claim, misrouted, text};
 
-/// The guard.
-/// The tools it takes: an edit, for the routing and the stale base, and a Bash call, for the behind-main notice. The shell was wired
-/// for the edits alone (`.claude/settings.json` since 2026-08-25), so the notice the GM asked for on 2026-09-05 - and its suite
-/// tests - never reached a session; the Bash call is added here as the defect's fix (constitution XIV, T013).
+// The guard.
+// The tools it takes: an edit, for the routing and the stale base, and a Bash call, for the behind-main notice. The shell was wired
+// for the edits alone (`.claude/settings.json` since 2026-08-25), so the notice the GM asked for on 2026-09-05 - and its suite
+// tests - never reached a session; the Bash call is added here as the defect's fix (constitution XIV, T013).
 pub const GUARD: Guard = Guard {
     name: "clone-sync-hooks",
     // SessionStart: a compaction forgets the mid-task notice said in one line (451 T170, `once::forget`)
@@ -41,11 +41,11 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The name a merge's run is recorded under in the `usage_log` (`scripts/tool-registry.json`).
+// The name a merge's run is recorded under in the `usage_log` (`scripts/tool-registry.json`).
 const USAGE_LOG_TOOL: &str = "clone-sync-merge";
 
-/// The make targets that run tests, whose clone a behind-main notice is for. Each is a target of the Makefile (a test holds it): pytest's
-/// (`test`, `test-file`, `test-full`, `durations`, `soak`) left with it, and the names no target bore any more with them (feature 449 T213).
+// The make targets that run tests, whose clone a behind-main notice is for. Each is a target of the Makefile (a test holds it): pytest's
+// (`test`, `test-file`, `test-full`, `durations`, `soak`) left with it, and the names no target bore any more with them (feature 449 T213).
 const BEHIND_TEST_TARGETS: [&str; 9] = [
     "quick",
     "done",
@@ -64,13 +64,13 @@ static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// What one decision reads: the event, the session, the mirror, the tree's tools and the interpreter they run under.
+// What one decision reads: the event, the session, the mirror, the tree's tools and the interpreter they run under.
 pub(crate) struct Ctx<'a> {
     pub event: &'a Event,
     pub session: &'a Session,
     pub main: PathBuf,
     pub tree: PathBuf,
-    /// `L7R_SOLO`: the hook's own test suite's answer, or the GM's override.
+    // `L7R_SOLO`: the hook's own test suite's answer, or the GM's override.
     pub solo_forced: Option<String>,
 }
 
@@ -112,13 +112,13 @@ impl Ctx<'_> {
         );
     }
 
-    /// A make run, or a running gate's lock, in `clone` (`l7r-gate own-make` and `lock held`).
+    // A make run, or a running gate's lock, in `clone` (`l7r-gate own-make` and `lock held`).
     fn running(&self, clone: &Path) -> bool {
         self.making(clone) || locked(clone)
     }
 
-    /// A make run in `clone` (`l7r-gate own-make`), asked of this tree's launcher through the shared gate asker (451 T500), by the
-    /// binary there is and never a build (477 T180, `ask_gate_built`: a stale gate rebuilt here ran the prompt past its 60 s timeout).
+    // A make run in `clone` (`l7r-gate own-make`), asked of this tree's launcher through the shared gate asker (451 T500), by the
+    // binary there is and never a build (477 T180, `ask_gate_built`: a stale gate rebuilt here ran the prompt past its 60 s timeout).
     // GUARD_EDIT_OK: 477 T180 - fixing a guard: its own-make and lock-held queries build no gate inside the hook, nothing loosened
     fn making(&self, clone: &Path) -> bool {
         let gate = self.tree.join("scripts/gates/l7r-gate.sh");
@@ -126,7 +126,7 @@ impl Ctx<'_> {
     }
 }
 
-/// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the clone's own launcher by the binary there is (477 T180).
+// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the clone's own launcher by the binary there is (477 T180).
 fn locked(clone: &Path) -> bool {
     let lock = clone.join("scripts/gates/l7r-gate.sh");
     lock.is_file() && {
@@ -135,7 +135,7 @@ fn locked(clone: &Path) -> bool {
     }
 }
 
-/// `git -C dir args`.
+// `git -C dir args`.
 fn git(dir: &Path, args: &[&str]) -> Said {
     #[cfg(test)]
     GITS.with(|g| {
@@ -150,7 +150,7 @@ fn git(dir: &Path, args: &[&str]) -> Said {
     ask(Path::new("/"), "git", &all, "")
 }
 
-/// The clone has uncommitted work.
+// The clone has uncommitted work.
 fn dirty(clone: &Path) -> bool {
     let s = git(clone, &["status", "--porcelain"]);
     s.ok() && !s.out.is_empty()
@@ -193,7 +193,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     pretool(cx)
 }
 
-/// One line of context for a dirty clone's test run behind main, or None (`behind_main_notice`).
+// One line of context for a dirty clone's test run behind main, or None (`behind_main_notice`).
 fn behind_main(cx: &Ctx, clone: &Path) -> Option<String> {
     let cmd = cx.tool_input("command");
     // GUARD_EDIT_OK: 477 T452 - fixing a guard: the staged coordinator's tree, whose sync takes no main, is told nothing of main
@@ -292,12 +292,12 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     behind(cx, &clone, base)
 }
 
-/// The tree an edit of `fp` lands in where this guard judges it, and whether the layout's registry named it: the registry's
-/// coordinator tree in the develop branch layout (463 T78, D3), else today's `<main>/.clones/<name>` - None for an edit in neither,
-/// or of a tree's root itself.
-///
-/// WHY (463 T78): the routing matched `<main>/.clones/<name>/` alone, so an edit in the new layout's coordinator tree
-/// (`<main>/.worktrees/coordinator`, its `.git` a file) was passed with no opinion - no claim, and no stale-base fast-forward.
+// The tree an edit of `fp` lands in where this guard judges it, and whether the layout's registry named it: the registry's
+// coordinator tree in the develop branch layout (463 T78, D3), else today's `<main>/.clones/<name>` - None for an edit in neither,
+// or of a tree's root itself.
+//
+// WHY (463 T78): the routing matched `<main>/.clones/<name>/` alone, so an edit in the new layout's coordinator tree
+// (`<main>/.worktrees/coordinator`, its `.git` a file) was passed with no opinion - no claim, and no stale-base fast-forward.
 fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
     let coordinator = Layout::of(&cx.main)
         .filter(|l| l.shape() == Shape::Layout)
@@ -323,11 +323,11 @@ fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
     clone.join(".git").is_dir().then_some((clone, false))
 }
 
-/// The edit refused where the cutover marked its clone parked-pending (463 T121, the plan's unit M3b): the marker
-/// [`crate::shared::layout::PARKED_PENDING`] in the clone's `.git` (463 T118), its JSON naming the coordinator's tree and the time.
-/// Before the dirty test and every other: a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree now,
-/// and the restore (`make layout-restore STEP=cutover`, 463 T119) removes the marker. A marker that does not parse still refuses,
-/// naming the tree by the registry's entry.
+// The edit refused where the cutover marked its clone parked-pending (463 T121, the plan's unit M3b): the marker
+// [`crate::shared::layout::PARKED_PENDING`] in the clone's `.git` (463 T118), its JSON naming the coordinator's tree and the time.
+// Before the dirty test and every other: a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree now,
+// and the restore (`make layout-restore STEP=cutover`, 463 T119) removes the marker. A marker that does not parse still refuses,
+// naming the tree by the registry's entry.
 // GUARD_EDIT_OK: feature 463 T121 - adding an operation: an edit in a clone the cutover marked parked-pending is refused
 fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
     let marker = clone
@@ -358,15 +358,15 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
     )))
 }
 
-/// A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
-/// can be. The base is main's HEAD, and for the registry's coordinator tree (`registry`) `develop`'s tip as well, once it holds main -
-/// under the staged tiers `develop`'s tip alone (477 T452, [`staged`]).
-///
-/// WHY `develop` there (463 T100): in the develop branch layout the coordinator's tree tracks `develop` - the tools build from it,
-/// its builders start there (464 T62) and its filings go onto `staging`, which `develop` is promoted from - so a tree holding main
-/// but not `develop`'s tip edits a stale `tasks.md`, and main alone is almost never ahead of it (measured 2026-12-02: the clone at
-/// `staging`'s tip, `develop` and `origin/main` both its ancestors). Its sync-in takes `develop` there, so the rule refuses only
-/// what the sync could not mend. Today's clone keeps main alone: its sync-in takes main, never `develop`.
+// A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
+// can be. The base is main's HEAD, and for the registry's coordinator tree (`registry`) `develop`'s tip as well, once it holds main -
+// under the staged tiers `develop`'s tip alone (477 T452, [`staged`]).
+//
+// WHY `develop` there (463 T100): in the develop branch layout the coordinator's tree tracks `develop` - the tools build from it,
+// its builders start there (464 T62) and its filings go onto `staging`, which `develop` is promoted from - so a tree holding main
+// but not `develop`'s tip edits a stale `tasks.md`, and main alone is almost never ahead of it (measured 2026-12-02: the clone at
+// `staging`'s tip, `develop` and `origin/main` both its ancestors). Its sync-in takes `develop` there, so the rule refuses only
+// what the sync could not mend. Today's clone keeps main alone: its sync-in takes main, never `develop`.
 fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<Answer> {
     let Some((b, tip)) = base else {
         return Vec::new();
@@ -438,13 +438,13 @@ stale, re-read the file and retry."
     ))]
 }
 
-/// The base `clone` is behind and its tip ([`behind`]'s), or None where it holds them all or main has no HEAD.
-///
-/// WHY ONE WALK FIRST (477 T324): the tips were asked one by one - main's HEAD, its ancestry, `develop`'s tip, its ancestry, four
-/// git calls (0.04-0.29 s a coordinator's Edit at load 30-50, 477 T300's probe) - where a tree almost always holds both. One
-/// `rev-list` of the tips not in HEAD answers that case; only a tree missing one asks which. `--ignore-missing` for the registry's
-/// tree alone, which shares main's objects, so a `develop` not made yet is passed over as before; a clone's own store missing main's
-/// commit must still read as behind.
+// The base `clone` is behind and its tip ([`behind`]'s), or None where it holds them all or main has no HEAD.
+//
+// WHY ONE WALK FIRST (477 T324): the tips were asked one by one - main's HEAD, its ancestry, `develop`'s tip, its ancestry, four
+// git calls (0.04-0.29 s a coordinator's Edit at load 30-50, 477 T300's probe) - where a tree almost always holds both. One
+// `rev-list` of the tips not in HEAD answers that case; only a tree missing one asks which. `--ignore-missing` for the registry's
+// tree alone, which shares main's objects, so a `develop` not made yet is passed over as before; a clone's own store missing main's
+// commit must still read as behind.
 // GUARD_EDIT_OK: 477 T324 - fixing a slow guard: the stale-base check asks one walk where the tree holds its bases, the same verdicts
 fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String)> {
     // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, so the check below never fired
@@ -479,14 +479,14 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
         .map(|d| ("develop", d))
 }
 
-/// Whether the session's tree is the develop branch layout's coordinator tree at the staged tiers (`hand-in-base` `staged`), whose
-/// sync-in takes `develop` and never GitHub main (`scripts/sync-with-main.sh`, `staged_coordinator`).
-///
-/// WHY (477 T452): on 2026-12-13 the prompt's sync-in merged GitHub main into the coordinator's tree (7e997e81f6), giving it an
-/// archive `staging` did not hold: every later `make file-staged` stopped on 477's archive and the runner's handouts were refused for
-/// the tree's unfiled commits, until the session moved the tree back onto `staging`'s tip by hand. Under the tiers the tree files onto
-/// `staging` and takes `develop`; promotion's integrate brings main. A tree judged stale against main would be refused at every edit
-/// once its sync stopped taking main, so the guard and the sync answer the same question.
+// Whether the session's tree is the develop branch layout's coordinator tree at the staged tiers (`hand-in-base` `staged`), whose
+// sync-in takes `develop` and never GitHub main (`scripts/sync-with-main.sh`, `staged_coordinator`).
+//
+// WHY (477 T452): on 2026-12-13 the prompt's sync-in merged GitHub main into the coordinator's tree (7e997e81f6), giving it an
+// archive `staging` did not hold: every later `make file-staged` stopped on 477's archive and the runner's handouts were refused for
+// the tree's unfiled commits, until the session moved the tree back onto `staging`'s tip by hand. Under the tiers the tree files onto
+// `staging` and takes `develop`; promotion's integrate brings main. A tree judged stale against main would be refused at every edit
+// once its sync stopped taking main, so the guard and the sync answer the same question.
 // GUARD_EDIT_OK: 477 T452 - fixing a guard: the staged tiers read for the coordinator's tree, so it is judged as its sync-in moves it
 fn staged(cx: &Ctx) -> bool {
     Layout::of(&cx.main).is_some_and(|l| {
@@ -496,7 +496,7 @@ fn staged(cx: &Ctx) -> bool {
     })
 }
 
-/// A tool's output with the lines `sync-with-main.sh` marks as worth reading kept.
+// A tool's output with the lines `sync-with-main.sh` marks as worth reading kept.
 fn notes(out: &str) -> Vec<String> {
     out.lines()
         .filter(|l| {
@@ -506,14 +506,14 @@ fn notes(out: &str) -> Vec<String> {
         .collect()
 }
 
-/// The last `n` lines of `out`, as `tail -n` gives them.
+// The last `n` lines of `out`, as `tail -n` gives them.
 fn tail(out: &str, n: usize) -> String {
     let lines: Vec<&str> = out.lines().collect();
     lines[lines.len().saturating_sub(n)..].join("\n")
 }
 
-/// The session's tree: the registry's coordinator tree where the main checkout's registry names one (the develop branch layout,
-/// 463 D3), else the clone this session's claim names, or None for a session with neither.
+// The session's tree: the registry's coordinator tree where the main checkout's registry names one (the develop branch layout,
+// 463 D3), else the clone this session's claim names, or None for a session with neither.
 fn claimed(cx: &Ctx) -> Option<PathBuf> {
     let sid = cx.input("session_id");
     if sid.is_empty() {
@@ -527,26 +527,26 @@ fn claimed(cx: &Ctx) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Whether `tree` is a session's own tree: the coordinator's tree of its layout (463 T012, D2) - today's clone, the common
-/// directory's parent, or the registry's coordinator entry - and never a linked pool tree. WHY (451 T441): a pool tree's `.git` is a
-/// file, and it must not be claimed as the session's clone; the test was `.git` as a directory, which the new layout's coordinator
-/// tree, its `.git` a file too, fails. Do not test `.git` as a directory for a session's tree again.
+// Whether `tree` is a session's own tree: the coordinator's tree of its layout (463 T012, D2) - today's clone, the common
+// directory's parent, or the registry's coordinator entry - and never a linked pool tree. WHY (451 T441): a pool tree's `.git` is a
+// file, and it must not be claimed as the session's clone; the test was `.git` as a directory, which the new layout's coordinator
+// tree, its `.git` a file too, fails. Do not test `.git` as a directory for a session's tree again.
 fn home(tree: &Path) -> bool {
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     Layout::of(tree).is_some_and(|l| real(&l.coordinator()) == real(tree))
 }
 
-/// The git common directory of `tree` (the resolver's, never `<tree>/.git`, a file in a worktree); `<tree>/.git` where none resolves.
+// The git common directory of `tree` (the resolver's, never `<tree>/.git`, a file in a worktree); `<tree>/.git` where none resolves.
 fn common(tree: &Path) -> PathBuf {
     Layout::of(tree).map_or_else(|| tree.join(".git"), |l| l.common().to_path_buf())
 }
 
-/// The session's record of what was said once (`shared::once`), in the tree's git common directory beside set-down's.
+// The session's record of what was said once (`shared::once`), in the tree's git common directory beside set-down's.
 fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
     crate::shared::once::file(&common(clone), &cx.event.input)
 }
 
-/// The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, and the sync's outcome.
+// The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, and the sync's outcome.
 fn prompt(cx: &Ctx) -> Vec<String> {
     let sid = cx.input("session_id");
     if sid.is_empty() {
@@ -624,10 +624,10 @@ sessions')",
     lines
 }
 
-/// Whether the clone knows of a main the mirror does not stand at - its `origin/main`, which a push from it moves, other than the
-/// mirror's HEAD. WHY (464 T106): the only session synced nothing at its prompt, on the premise that main moves only when it lands
-/// through `sync-with-main.sh done` (which refreshes the mirror); a push that ran no `mirror_refresh` (a `MAIN_PUSH_OK` hand push)
-/// left the mirror at 3488704400 for about 8 hours on 2026-11-29 while main moved three times. Two `rev-parse`s, no fetch.
+// Whether the clone knows of a main the mirror does not stand at - its `origin/main`, which a push from it moves, other than the
+// mirror's HEAD. WHY (464 T106): the only session synced nothing at its prompt, on the premise that main moves only when it lands
+// through `sync-with-main.sh done` (which refreshes the mirror); a push that ran no `mirror_refresh` (a `MAIN_PUSH_OK` hand push)
+// left the mirror at 3488704400 for about 8 hours on 2026-11-29 while main moved three times. Two `rev-parse`s, no fetch.
 // GUARD_EDIT_OK: feature 464 T106 - adding an operation: the only session's prompt refreshes a mirror behind its clone's origin/main
 fn mirror_behind(main: &Path, clone: &Path) -> bool {
     let (m, o) = (
@@ -640,7 +640,7 @@ fn mirror_behind(main: &Path, clone: &Path) -> bool {
     m.ok() && o.ok() && m.out.trim() != o.out.trim()
 }
 
-/// The notice for a session whose name gives no clone, said once a session.
+// The notice for a session whose name gives no clone, said once a session.
 fn unnamed(cx: &Ctx, sid: &str) -> Vec<String> {
     let notice = cx.mapdir().join(format!("{sid}.name-notice"));
     if notice.exists() {
@@ -664,20 +664,20 @@ work is fine. If you are going to modify this repo, ask the GM to /rename the se
     }
 }
 
-/// The mid-task state of a clone with uncommitted work, whose notices end with the step that finishes it.
+// The mid-task state of a clone with uncommitted work, whose notices end with the step that finishes it.
 const UNCOMMITTED: &str = "has uncommitted work (mid-task)";
 
-/// A merge in progress in `tree` (its `MERGE_HEAD`).
+// A merge in progress in `tree` (its `MERGE_HEAD`).
 fn mid_merge(tree: &Path) -> bool {
     git(tree, &["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok()
 }
 
-/// The merge an automatic sync-in began in `tree` and did not finish, aborted, and the one line that says so - the files that stopped
-/// it and who resolves them, opening `Its merge`; None where the sync-in left no merge of its own (`before`: one stood before it ran).
-///
-/// WHY (468 T245): twice on 2026-12-05 the prompt's sync-in merged main into the coordinator's tree, stopped on the main-vs-develop
-/// conflict promotion's integrate repair was already resolving, and left `MERGE_HEAD` and conflicted files for the coordinator to abort
-/// by hand (`git merge --abort` under `CARRY_HERE_OK`). An automatic step never leaves a half merge: the tree goes back as it was.
+// The merge an automatic sync-in began in `tree` and did not finish, aborted, and the one line that says so - the files that stopped
+// it and who resolves them, opening `Its merge`; None where the sync-in left no merge of its own (`before`: one stood before it ran).
+//
+// WHY (468 T245): twice on 2026-12-05 the prompt's sync-in merged main into the coordinator's tree, stopped on the main-vs-develop
+// conflict promotion's integrate repair was already resolving, and left `MERGE_HEAD` and conflicted files for the coordinator to abort
+// by hand (`git merge --abort` under `CARRY_HERE_OK`). An automatic step never leaves a half merge: the tree goes back as it was.
 // GUARD_EDIT_OK: feature 468 T245 - adding an operation: the hook aborts the merge its own sync-in left unfinished, nothing loosened
 fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
     if before || !mid_merge(tree) {
@@ -701,7 +701,7 @@ fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
     ))
 }
 
-/// The prompt's sync: mid-task only the mirror is refreshed; else the clone is synced with main.
+// The prompt's sync: mid-task only the mirror is refreshed; else the clone is synced with main.
 fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
     let c = clone.display();
     let midtask = if dirty(clone) {
@@ -755,7 +755,7 @@ fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
     lines
 }
 
-/// A tool's stdout and stderr together, as `2>&1` caught them.
+// A tool's stdout and stderr together, as `2>&1` caught them.
 fn both(out: &Said) -> String {
     [out.out.as_str(), out.err.as_str()]
         .iter()
@@ -765,12 +765,12 @@ fn both(out: &Said) -> String {
         .join("\n")
 }
 
-/// The clone's sync script run with `args`: what it said, or for a failure what the notice says after its colon - its last `keep`
-/// lines, or that it could not be STARTED and why.
-///
-/// WHY (451 T268): a script the kernel refuses to run (missing, not executable, "Text file busy" - T263's forced red) said nothing, so
-/// the notice ended `FAILED: ` with no reason, the same words as a script that ran and failed silently. The two are different faults
-/// with different fixes (the file, against what the script does), so the notice names which, with the system's own reason.
+// The clone's sync script run with `args`: what it said, or for a failure what the notice says after its colon - its last `keep`
+// lines, or that it could not be STARTED and why.
+//
+// WHY (451 T268): a script the kernel refuses to run (missing, not executable, "Text file busy" - T263's forced red) said nothing, so
+// the notice ended `FAILED: ` with no reason, the same words as a script that ran and failed silently. The two are different faults
+// with different fixes (the file, against what the script does), so the notice names which, with the system's own reason.
 fn sync_script(clone: &Path, args: &[&str], keep: usize) -> Result<String, String> {
     let script = "scripts/sync-with-main.sh";
     let out = ask_started(clone, script, args, "")
@@ -788,7 +788,7 @@ fn sync_script(clone: &Path, args: &[&str], keep: usize) -> Result<String, Strin
     })
 }
 
-/// Mid-task: the clone is left alone and only the mirror refreshed.
+// Mid-task: the clone is left alone and only the mirror refreshed.
 fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
     let c = clone.display();
     let ran = sync_script(

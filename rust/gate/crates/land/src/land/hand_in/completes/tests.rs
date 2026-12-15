@@ -1,5 +1,5 @@
-//! 464 T69 (3) on 2026-11-29's shapes: 461 T92 and T148 handed in by one measurement, T148 ARISEN and its build owed; 461 T83 alone,
-//! its window NOT LIKE.
+// 464 T69 (3) on 2026-11-29's shapes: 461 T92 and T148 handed in by one measurement, T148 ARISEN and its build owed; 461 T83 alone,
+// its window NOT LIKE.
 
 use super::refusal_of;
 
@@ -65,7 +65,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     assert!(said.contains("accounts for no task of T83"), "{said}");
 }
 
-/// The landing's `ticked` is the shared reading (477 T27; its cases in `l7r_shared`'s `policy/completes/tests.rs`).
+// The landing's `ticked` is the shared reading (477 T27; its cases in `l7r_shared`'s `policy/completes/tests.rs`).
 #[test]
 fn the_landing_ticks_by_the_shared_reading() {
     let both = tasks(&["T92", "T148"]);
@@ -77,7 +77,7 @@ fn the_landing_ticks_by_the_shared_reading() {
     assert_eq!(super::ticked("461", &both, said), tasks(&["T92"]));
 }
 
-/// The hand-in's own reading: the open tasks from the feature's tasks.md in its tree.
+// The hand-in's own reading: the open tasks from the feature's tasks.md in its tree.
 #[test]
 fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
     let t = l7r_shared::tempdir::TempDir::new("completes-tree");
@@ -104,9 +104,9 @@ fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
     assert!(super::refusal(&asked("s\n\nCompletes: T92\nLeaves open: T148 -> T207")).is_some());
 }
 
-/// 477 T217 on 484 T05's shape (d85b193ce5): a fix whose message says its rest was filed as other tasks, with no account, was
-/// taken as completing its task; it is asked the same account a measurement is. One that names only a found defect it filed
-/// answers with a `Completes:` line.
+// 477 T217 on 484 T05's shape (d85b193ce5): a fix whose message says its rest was filed as other tasks, with no account, was
+// taken as completing its task; it is asked the same account a measurement is. One that names only a found defect it filed
+// answers with a `Completes:` line.
 #[test]
 fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
     let open = |t: &str| t == "T32" || t == "T39";
@@ -134,7 +134,7 @@ fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
     }
 }
 
-/// 477 T275: a spanning measurement (462 T5,464:T5) whose `Completes: T5` accounts for its own feature's T5 alone.
+// 477 T275: a spanning measurement (462 T5,464:T5) whose `Completes: T5` accounts for its own feature's T5 alone.
 #[test]
 fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
     // no open task is asked of: the refusal stands on the `Completes:` line alone

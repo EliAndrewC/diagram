@@ -1,7 +1,7 @@
-//! The record's questions, one stem each, in one flat directory (`record/questions.py`, feature 303; ported by feature 449 T144): a
-//! question's research page `NNNN-<slug>.html`, its drawing page `NNNN-<slug>.drawing.html`, and beside each its `.notes.html` and
-//! `.originals.html`. A research page states its tags; a drawing page beside it inherits them; a lone drawing page says which question it is
-//! about, or states its own. Nothing guesses: a file it does not recognize is a refusal naming it, and a load gathers every refusal.
+// The record's questions, one stem each, in one flat directory (`record/questions.py`, feature 303; ported by feature 449 T144): a
+// question's research page `NNNN-<slug>.html`, its drawing page `NNNN-<slug>.drawing.html`, and beside each its `.notes.html` and
+// `.originals.html`. A research page states its tags; a drawing page beside it inherits them; a lone drawing page says which question it is
+// about, or states its own. Nothing guesses: a file it does not recognize is a refusal naming it, and a load gathers every refusal.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -32,7 +32,7 @@ static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static TERMS: LazyLock<Regex> = LazyLock::new(|| re(&format!("[,{SPACE_CLASS}]+")));
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{1,4}\z"));
 
-/// `int()` of a run of Unicode digits.
+// `int()` of a run of Unicode digits.
 #[must_use]
 pub fn digits_value(text: &str) -> u64 {
     text.chars()
@@ -40,7 +40,7 @@ pub fn digits_value(text: &str) -> u64 {
         .fold(0, |n, d| n * 10 + u64::from(d))
 }
 
-/// One page of a question: its research page or its drawing page.
+// One page of a question: its research page or its drawing page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page {
     pub stem: String,
@@ -77,7 +77,7 @@ impl Page {
     }
 }
 
-/// A question: its pages, the stem a lone drawing page is about, its tags and the id of the section it lives in.
+// A question: its pages, the stem a lone drawing page is about, its tags and the id of the section it lives in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Question {
     pub number: u64,
@@ -108,7 +108,7 @@ impl Question {
     }
 }
 
-/// Every question, the vocabulary and the contents, read and checked; a page found by its file or its heading id.
+// Every question, the vocabulary and the contents, read and checked; a page found by its file or its heading id.
 #[derive(Debug, Clone)]
 pub struct Record {
     pub questions: Vec<Question>,
@@ -129,31 +129,31 @@ impl Record {
         }
     }
 
-    /// The page of this file name (`by_file`).
+    // The page of this file name (`by_file`).
     #[must_use]
     pub fn by_file(&self, file: &str) -> Option<&Page> {
         self.files.get(file).and_then(|r| self.at(*r))
     }
 
-    /// The first page with this heading id (`by_id`).
+    // The first page with this heading id (`by_id`).
     #[must_use]
     pub fn by_id(&self, id: &str) -> Option<&Page> {
         self.ids.get(id).and_then(|r| self.at(*r))
     }
 
-    /// The question of this stem (`by_stem`).
+    // The question of this stem (`by_stem`).
     #[must_use]
     pub fn by_stem(&self, stem: &str) -> Option<&Question> {
         self.stems.get(stem).map(|i| &self.questions[*i])
     }
 
-    /// Every file name a page has, in name order.
+    // Every file name a page has, in name order.
     #[must_use]
     pub fn files(&self) -> Vec<&String> {
         self.files.keys().collect()
     }
 
-    /// Every heading id with its page's file, in id order.
+    // Every heading id with its page's file, in id order.
     #[must_use]
     pub fn ids(&self) -> Vec<(&String, &str)> {
         self.ids
@@ -162,7 +162,7 @@ impl Record {
             .collect()
     }
 
-    /// Every page, or every page of one half.
+    // Every page, or every page of one half.
     #[must_use]
     pub fn pages(&self, half: Option<&str>) -> Vec<&Page> {
         self.questions
@@ -172,16 +172,16 @@ impl Record {
             .collect()
     }
 
-    /// The question a page belongs to.
-    ///
-    /// # Panics
-    /// A page of another record (Python's `KeyError`).
+    // The question a page belongs to.
+    //
+    // # Panics
+    // A page of another record (Python's `KeyError`).
     #[must_use]
     pub fn question_of(&self, page: &Page) -> &Question {
         &self.questions[self.stems[&page.stem]]
     }
 
-    /// Pages in presentation order: level, then identity number, then research before drawing (spec FR-011).
+    // Pages in presentation order: level, then identity number, then research before drawing (spec FR-011).
     #[must_use]
     pub fn ordered<'a>(&self, pages: &[&'a Page]) -> Vec<&'a Page> {
         let rank = |p: &Page| {
@@ -201,7 +201,7 @@ impl Record {
         out
     }
 
-    /// The pages of one half whose question lives in exactly this section, in order.
+    // The pages of one half whose question lives in exactly this section, in order.
     #[must_use]
     pub fn in_section(&self, section: &str, half: &str) -> Vec<&Page> {
         let mine: Vec<&Page> = self
@@ -212,15 +212,15 @@ impl Record {
         self.ordered(&mine)
     }
 
-    /// Does this section, or a subsection, home a page of this half? An empty section is omitted (FR-013).
+    // Does this section, or a subsection, home a page of this half? An empty section is omitted (FR-013).
     #[must_use]
     pub fn holds(&self, section: &Section, half: &str) -> bool {
         !self.in_section(&section.id, half).is_empty()
             || section.sections.iter().any(|s| self.holds(s, half))
     }
 
-    /// The pages a tool's `Q=` or `IN=` names (spec 303 FR-019), in presentation order: a stem's number, a page's file name, a section's
-    /// id (its subsections' questions too), or a tag's id in any facet; several terms joined.
+    // The pages a tool's `Q=` or `IN=` names (spec 303 FR-019), in presentation order: a stem's number, a page's file name, a section's
+    // id (its subsections' questions too), or a tag's id in any facet; several terms joined.
     #[must_use]
     pub fn select(&self, term: &str) -> Vec<&Page> {
         let mut out: Vec<&Page> = Vec::new();
@@ -273,13 +273,13 @@ impl Record {
     }
 }
 
-/// A heading's text: the cross-link dropped, tags dropped, whitespace collapsed.
+// A heading's text: the cross-link dropped, tags dropped, whitespace collapsed.
 #[must_use]
 pub fn text_of(markup: &str) -> String {
     collapse(&drop_all(&TAG, &drop_all(&XREF, markup)))
 }
 
-/// (heading id, heading text) of a page, comments ignored; None where it has no `<h2 id=...>`.
+// (heading id, heading text) of a page, comments ignored; None where it has no `<h2 id=...>`.
 #[must_use]
 pub fn heading(text: &str) -> Option<(String, String)> {
     let plain = drop_all(&COMMENT, text);
@@ -295,7 +295,7 @@ fn read(path: &Path) -> Result<String> {
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
 
-/// Every stem in the directory, its pages read; a name that is not a question's file is a refusal.
+// Every stem in the directory, its pages read; a name that is not a question's file is a refusal.
 fn gather(record_dir: &Path, errors: &mut Vec<String>) -> Result<Vec<Question>> {
     let root = record_dir.join(QUESTIONS);
     let mut names: Vec<String> = std::fs::read_dir(&root)
@@ -388,7 +388,7 @@ fn check_slug(q: &Question, errors: &mut Vec<String>) {
     }
 }
 
-/// A question's stated tags and `about:`, with the refusals of spec FR-007.
+// A question's stated tags and `about:`, with the refusals of spec FR-007.
 fn tags(q: &mut Question, vocab: &Vocabulary, errors: &mut Vec<String>) {
     let has_research = q.research.is_some();
     let pages: Vec<Page> = q.pages().into_iter().cloned().collect();
@@ -449,10 +449,10 @@ fn tags(q: &mut Question, vocab: &Vocabulary, errors: &mut Vec<String>) {
     }
 }
 
-/// Every question, tagged and homed, or a `QuestionError` naming every refusal (spec FR-007, FR-010).
-///
-/// # Errors
-/// The vocabulary's or the contents' refusal (`ContentsError`), an unreadable page, or every refusal of the questions gathered.
+// Every question, tagged and homed, or a `QuestionError` naming every refusal (spec FR-007, FR-010).
+//
+// # Errors
+// The vocabulary's or the contents' refusal (`ContentsError`), an unreadable page, or every refusal of the questions gathered.
 pub fn load(record_dir: &Path) -> Result<Record> {
     let vocab = ct::load_vocabulary(record_dir)?;
     let sections = ct::load_contents(record_dir, &vocab)?;

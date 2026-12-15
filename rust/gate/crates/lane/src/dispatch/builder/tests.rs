@@ -1,6 +1,6 @@
-//! The runner's fix-up builder (468 T87): nothing briefed or started at the knob's default; at `runner` the brief's command run,
-//! its marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
-//! gate's end; and a builder that ended with nothing handed in written again unmoved, once. No real `claude` is ever started.
+// The runner's fix-up builder (468 T87): nothing briefed or started at the knob's default; at `runner` the brief's command run,
+// its marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
+// gate's end; and a builder that ended with nothing handed in written again unmoved, once. No real `claude` is ever started.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ const BY: By = By {
     utc: "2026-12-03T12:00:00Z",
 };
 
-/// A git repository at a scratch directory, one commit made: the directory, its common directory and that commit.
+// A git repository at a scratch directory, one commit made: the directory, its common directory and that commit.
 fn repo(tag: &str) -> (TempDir, PathBuf, String) {
     let t = TempDir::new(tag);
     let git = |args: &[&str]| {
@@ -45,7 +45,7 @@ fn repo(tag: &str) -> (TempDir, PathBuf, String) {
     (t, common, base)
 }
 
-/// Whether `done` holds within five seconds, asked every 20 ms.
+// Whether `done` holds within five seconds, asked every 20 ms.
 fn within(done: impl Fn() -> bool) -> bool {
     (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
@@ -53,7 +53,7 @@ fn within(done: impl Fn() -> bool) -> bool {
     })
 }
 
-/// The brief's command a test runs in `make builder-brief`'s place: a block whose marker names `tree`.
+// The brief's command a test runs in `make builder-brief`'s place: a block whose marker names `tree`.
 fn block_of(tree: &Path) -> String {
     format!(
         "printf 'BUILDER-BRIEF 468 T5 KIND=fixup JOBS=1 TREE={}\\nSTOP POINT (fixup): x\\n'",
@@ -224,7 +224,7 @@ fn a_wake_is_held_for_the_gate_s_end_only_at_runner_and_before_the_builder_start
     assert!(!deferred(&common, ("lane-9", "r7")));
 }
 
-/// f169: a deferred line keeps its repair held; any line not deferred - the gate's end written, whatever its outcome - frees it.
+// f169: a deferred line keeps its repair held; any line not deferred - the gate's end written, whatever its outcome - frees it.
 #[test]
 fn only_a_line_not_deferred_ends_the_hold() {
     let (t, common, _) = repo("t87-ended");
@@ -309,8 +309,8 @@ fn a_batch_with_no_fixup_line_has_nothing_arrived_read_as_false() {
     assert!(!super::nothing_arrived(&common, &[], "lane-9"));
 }
 
-/// 468 T92: an appended red's line rides the runner's builder's own only where the repair's last `owed` line is that builder's (moved,
-/// its tree); it then is the line [`stranded`] finds once the builder ends with nothing handed in.
+// 468 T92: an appended red's line rides the runner's builder's own only where the repair's last `owed` line is that builder's (moved,
+// its tree); it then is the line [`stranded`] finds once the builder ends with nothing handed in.
 #[test]
 fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     let (t, common, base) = repo("t92-ride");
@@ -365,9 +365,9 @@ fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     assert!(owed["line"].as_str().unwrap().ends_with("- appended"));
 }
 
-/// 468 T91 (the GM 2026-12-03: "why can't the tooling spawn an agent to do it without filing a task?"): the headless builder's list
-/// of what to mend is the owed line, then each review finding the batch has open - its id, class, change and text, which the
-/// block's RED line names by id alone - so it fixes them in its one commit; an answered finding, another batch's, none.
+// 468 T91 (the GM 2026-12-03: "why can't the tooling spawn an agent to do it without filing a task?"): the headless builder's list
+// of what to mend is the owed line, then each review finding the batch has open - its id, class, change and text, which the
+// block's RED line names by id alone - so it fixes them in its one commit; an answered finding, another batch's, none.
 #[test]
 fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
     let (_t, common, _) = repo("t91-mend");
@@ -395,7 +395,7 @@ fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
     );
 }
 
-/// A process `pid` of a scratch `/proc`: its parent `parent`, its environment `env` and its command line `cmd`.
+// A process `pid` of a scratch `/proc`: its parent `parent`, its environment `env` and its command line `cmd`.
 fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
     let at = proc.join(pid.to_string());
     std::fs::create_dir_all(&at).unwrap();
@@ -404,9 +404,9 @@ fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
     std::fs::write(at.join("cmdline"), cmd.replace(' ', "\0")).unwrap();
 }
 
-/// 468 T100 (f171), T228: reds appended after the runner's builder started restart it where it has ended, and leave it at work
-/// where it lives - but it rides where no builder of the runner's owns the line (unowned), the knob is the session's, the
-/// batch's ref holds its hand-in, or a `builder-done` runs under it.
+// 468 T100 (f171), T228: reds appended after the runner's builder started restart it where it has ended, and leave it at work
+// where it lives - but it rides where no builder of the runner's owns the line (unowned), the knob is the session's, the
+// batch's ref holds its hand-in, or a `builder-done` runs under it.
 #[test]
 fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_its_hand_in() {
     let (t, common, base) = repo("t100-appended");
@@ -471,7 +471,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     assert_eq!(appended(&common, &proc, key), Appended::Rides);
 }
 
-/// The processes under a pid, by their parents: a broken `stat` read as no process.
+// The processes under a pid, by their parents: a broken `stat` read as no process.
 #[test]
 fn the_processes_under_a_builder_are_read_by_their_parents() {
     let t = TempDir::new("t100-under");
@@ -488,7 +488,7 @@ fn the_processes_under_a_builder_are_read_by_their_parents() {
     assert!(descendants(&t.path().join("none"), 10).is_empty());
 }
 
-/// [`stop`] ends a process and its group; nothing named, nothing sent.
+// [`stop`] ends a process and its group; nothing named, nothing sent.
 #[test]
 fn a_stop_ends_the_builder_s_group() {
     stop(&[]);
@@ -502,9 +502,9 @@ fn a_stop_ends_the_builder_s_group() {
     assert!(!status.success());
 }
 
-/// 468 T188: [`stop`] starts no process, so a container at its process limit still stops the builder - the group's member that
-/// is not its leader ended too, and a pid no `i32` holds sends nothing. Red before: the `kill` program it started could not start
-/// (absent from the PATH, as at `pids.max`), and the builder at work ran on.
+// 468 T188: [`stop`] starts no process, so a container at its process limit still stops the builder - the group's member that
+// is not its leader ended too, and a pid no `i32` holds sends nothing. Red before: the `kill` program it started could not start
+// (absent from the PATH, as at `pids.max`), and the builder at work ran on.
 #[test]
 fn a_stop_starts_no_process_and_ends_the_group_s_members() {
     let mut leader = Command::new("sleep")
@@ -523,10 +523,10 @@ fn a_stop_starts_no_process_and_ends_the_group_s_members() {
     assert!(!member.wait().unwrap().success());
 }
 
-/// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
-/// which shouldn't even be its own task"): lane-125's f183 (468 T113, a doc line put above the wrong function), folded by its
-/// fix-up check's carry, is in the next fix-up's list to mend - another batch's - with its text; that builder started, it is
-/// handed to that batch and so in no later batch's list, a restart of that same fix-up's list still naming it.
+// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
+// which shouldn't even be its own task"): lane-125's f183 (468 T113, a doc line put above the wrong function), folded by its
+// fix-up check's carry, is in the next fix-up's list to mend - another batch's - with its text; that builder started, it is
+// handed to that batch and so in no later batch's list, a restart of that same fix-up's list still naming it.
 #[test]
 fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone() {
     use l7r_gate_reviews::reviews::tier_review::{self, fold, Change};
@@ -650,8 +650,8 @@ fn a_test_s_builder_dispatch_names_its_program_or_briefs_and_starts_none() {
     assert!(!marker.exists());
 }
 
-/// 468 T190: no pid list makes the stop's kill(2) reach init, every process or the runner's own group - the targets read through
-/// the guard's `arg`, nothing sent (the old stop sent [-1, 1, 4242] for [1, 4242]).
+// 468 T190: no pid list makes the stop's kill(2) reach init, every process or the runner's own group - the targets read through
+// the guard's `arg`, nothing sent (the old stop sent [-1, 1, 4242] for [1, 4242]).
 #[test]
 fn a_stop_never_targets_init_every_process_or_its_own_group() {
     let sent = |pids: &[u32]| -> Vec<i32> {

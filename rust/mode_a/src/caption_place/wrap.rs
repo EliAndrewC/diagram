@@ -1,17 +1,17 @@
-//! A caption broken across lines (feature 449 T202; research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html,
-//! "A caption breaks across lines only when that is what clears the ground beneath it"): the ways of cutting its words into two or three
-//! lines, and the one each count of lines takes.
-//!
-//! Research: the wrap's cut - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: cut only between words, where the longest line comes out shortest, ties to the most even lengths; never a short word alone on a line while there are more words than lines
+// A caption broken across lines (feature 449 T202; research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html,
+// "A caption breaks across lines only when that is what clears the ground beneath it"): the ways of cutting its words into two or three
+// lines, and the one each count of lines takes.
+//
+// Research: the wrap's cut - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: cut only between words, where the longest line comes out shortest, ties to the most even lengths; never a short word alone on a line while there are more words than lines
 
 use crate::work_counts::count;
 
-/// The longest word a line may not hold alone, in letters ("of", "the").
-///
-/// Research: a short word - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a short word is never left alone on a line - a line holding a single one-, two- or three-letter word is refused while there are more words than lines
+// The longest word a line may not hold alone, in letters ("of", "the").
+//
+// Research: a short word - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a short word is never left alone on a line - a line holding a single one-, two- or three-letter word is refused while there are more words than lines
 pub const SHORT_WORD: usize = 3;
 
-/// Every way of cutting `n` words into `k` non-empty runs, as the indexes where each run after the first starts.
+// Every way of cutting `n` words into `k` non-empty runs, as the indexes where each run after the first starts.
 fn cuts(n: usize, k: usize) -> Vec<Vec<usize>> {
     fn go(start: usize, left: usize, n: usize, at: &mut Vec<usize>, out: &mut Vec<Vec<usize>>) {
         if left == 0 {
@@ -31,8 +31,8 @@ fn cuts(n: usize, k: usize) -> Vec<Vec<usize>> {
     out
 }
 
-/// The text cut into `k` lines as 0242 cuts it, with each line's width at `char_w` px a character, or `None` where it has fewer words
-/// than lines, or every cut strands a short word. `wrap_cut` counts each cut considered.
+// The text cut into `k` lines as 0242 cuts it, with each line's width at `char_w` px a character, or `None` where it has fewer words
+// than lines, or every cut strands a short word. `wrap_cut` counts each cut considered.
 #[must_use]
 pub fn cut(text: &str, k: usize, char_w: f64) -> Option<Vec<String>> {
     let words: Vec<&str> = text.split_whitespace().collect();
@@ -81,7 +81,7 @@ mod tests {
         assert!(cuts(2, 0).is_empty());
     }
 
-    /// 0242's worked example: "Shrine of Benten" never leaves "of" alone on a line.
+    // 0242's worked example: "Shrine of Benten" never leaves "of" alone on a line.
     #[test]
     fn a_short_word_is_never_left_alone_on_a_line() {
         let two = cut("Shrine of Benten", 2, 1.0).unwrap();
@@ -96,7 +96,7 @@ mod tests {
         assert_eq!(cut("one", 2, 1.0), None);
     }
 
-    /// The longest line as short as it can be, ties to the most even.
+    // The longest line as short as it can be, ties to the most even.
     #[test]
     fn the_cut_makes_the_longest_line_shortest() {
         assert_eq!(

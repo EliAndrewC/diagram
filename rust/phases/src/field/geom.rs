@@ -1,24 +1,24 @@
-//! The plane geometry the comb is built with (feature 444 T16): distances, a point inside a ring, and the angle at a corner.
-//!
-//! Research:
-//!     geometry - NONE: plane geometry
+// The plane geometry the comb is built with (feature 444 T16): distances, a point inside a ring, and the angle at a corner.
+//
+// Research:
+//     geometry - NONE: plane geometry
 
 use super::fan::Pt;
 
-/// The distance between two points.
+// The distance between two points.
 #[must_use]
 pub fn dist(a: Pt, b: Pt) -> f64 {
     ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt()
 }
 
-/// The unit vector from one point toward another (zero-safe).
+// The unit vector from one point toward another (zero-safe).
 #[must_use]
 pub fn unit(from: Pt, to: Pt) -> Pt {
     let d = dist(from, to).max(1e-12);
     ((to.0 - from.0) / d, (to.1 - from.1) / d)
 }
 
-/// The distance from a point to a segment.
+// The distance from a point to a segment.
 #[must_use]
 pub fn seg_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     let (vx, vy) = (b.0 - a.0, b.1 - a.1);
@@ -31,7 +31,7 @@ pub fn seg_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     dist(p, (a.0 + vx * t, a.1 + vy * t))
 }
 
-/// A closed ring's area by the shoelace formula, signed (positive when its corners turn clockwise on the map's y-down axes).
+// A closed ring's area by the shoelace formula, signed (positive when its corners turn clockwise on the map's y-down axes).
 #[must_use]
 pub fn signed_area(ring: &[Pt]) -> f64 {
     let n = ring.len();
@@ -44,7 +44,7 @@ pub fn signed_area(ring: &[Pt]) -> f64 {
         / 2.0
 }
 
-/// Whether a point lies inside a closed ring (even-odd).
+// Whether a point lies inside a closed ring (even-odd).
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -64,7 +64,7 @@ pub fn inside(p: Pt, ring: &[Pt]) -> bool {
     odd
 }
 
-/// The interior angle at corner `i` of a ring, in degrees (0 to 360: over 180 at a reflex corner).
+// The interior angle at corner `i` of a ring, in degrees (0 to 360: over 180 at a reflex corner).
 #[expect(
     clippy::many_single_char_names,
     reason = "the plane geometry's own names"
@@ -83,7 +83,7 @@ pub fn corner_deg(ring: &[Pt], i: usize) -> f64 {
     }
 }
 
-/// A ring's convex hull (Andrew's monotone chain), its corners in turn.
+// A ring's convex hull (Andrew's monotone chain), its corners in turn.
 #[must_use]
 pub fn hull(ring: &[Pt]) -> Vec<Pt> {
     let mut pts = ring.to_vec();

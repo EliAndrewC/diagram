@@ -1,9 +1,9 @@
-//! The ways (feature 444 T30): the track out of the frame, its dry exit, and the lane router with the clearance tests every way
-//! asks - shared by the homesteads' track and households' ways and, later, the web and the track stages (T30 D1). Ported behind
-//! the homesteads' Python door, which it replaces when whole; until then nothing calls it but its tests.
-//!
-//! Research:
-//!     the ways - NONE: the ways' machinery; each rule's claim is at the unit that keeps it
+// The ways (feature 444 T30): the track out of the frame, its dry exit, and the lane router with the clearance tests every way
+// asks - shared by the homesteads' track and households' ways and, later, the web and the track stages (T30 D1). Ported behind
+// the homesteads' Python door, which it replaces when whole; until then nothing calls it but its tests.
+//
+// Research:
+//     the ways - NONE: the ways' machinery; each rule's claim is at the unit that keeps it
 #![cfg_attr(
     not(test),
     expect(

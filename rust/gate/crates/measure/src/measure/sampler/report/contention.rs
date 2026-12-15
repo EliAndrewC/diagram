@@ -1,8 +1,8 @@
-//! THE OTHER CONTAINERS IN THE REPORT (feature 461 T230): beneath the table, the host's pressure beside this container's own and
-//! their gap (host well above own is another container's load), then each other container the samples saw through `host-diag` -
-//! its samples, io full avg60 and CPU cores median and max, its peak process memory (anon + kernel, 461 T256; `memory.current`
-//! in a sample before it) - and how many samples could not read the others, with the last reason; the containers' shared memory
-//! cap, its use median and max and its least room (461 T256); and the builder count's steps in the window (461 T231: the lane log's `builders-auto` knob lines).
+// THE OTHER CONTAINERS IN THE REPORT (feature 461 T230): beneath the table, the host's pressure beside this container's own and
+// their gap (host well above own is another container's load), then each other container the samples saw through `host-diag` -
+// its samples, io full avg60 and CPU cores median and max, its peak process memory (anon + kernel, 461 T256; `memory.current`
+// in a sample before it) - and how many samples could not read the others, with the last reason; the containers' shared memory
+// cap, its use median and max and its least room (461 T256); and the builder count's steps in the window (461 T231: the lane log's `builders-auto` knob lines).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use super::{median, Sample, GIB};
 
-/// `[median, max]` of `values`, `-` where there are none.
+// `[median, max]` of `values`, `-` where there are none.
 fn mm(values: &mut [f64], places: usize) -> String {
     if values.is_empty() {
         return "-".to_owned();
@@ -22,7 +22,7 @@ fn mm(values: &mut [f64], places: usize) -> String {
     format!("{:.places$} / {max:.places$}", median(values))
 }
 
-/// The lines beneath the table over `window`; empty where no sample holds a reading of these (a sample before 461 T230).
+// The lines beneath the table over `window`; empty where no sample holds a reading of these (a sample before 461 T230).
 #[must_use]
 pub(super) fn lines(window: &[Sample], common: &Path) -> String {
     if !window.iter().any(|s| s.row.contains_key("host")) {
@@ -34,7 +34,7 @@ pub(super) fn lines(window: &[Sample], common: &Path) -> String {
     out
 }
 
-/// The host's pressure against this container's own, and their gap.
+// The host's pressure against this container's own, and their gap.
 fn pressure(window: &[Sample]) -> String {
     let mut out = String::new();
     let avg =
@@ -69,7 +69,7 @@ fn pressure(window: &[Sample]) -> String {
     out
 }
 
-/// Each other container the samples saw, and the samples that could not read them.
+// Each other container the samples saw, and the samples that could not read them.
 fn others(window: &[Sample]) -> String {
     let mut out = String::new();
     let mut seen: BTreeMap<String, (usize, Vec<f64>, Vec<f64>, f64)> = BTreeMap::new();
@@ -122,7 +122,7 @@ fn others(window: &[Sample]) -> String {
     out
 }
 
-/// The containers' shared memory cap over the window (461 T256): its samples, use median and max, the cap, and the least room.
+// The containers' shared memory cap over the window (461 T256): its samples, use median and max, the cap, and the least room.
 fn shared(window: &[Sample]) -> String {
     let (mut used, mut cap, mut least) = (Vec::new(), 0.0_f64, f64::INFINITY);
     for s in window {
@@ -146,7 +146,7 @@ fn shared(window: &[Sample]) -> String {
     )
 }
 
-/// The builder count's own steps in the window (the lane log's `builders-auto` knob lines).
+// The builder count's own steps in the window (the lane log's `builders-auto` knob lines).
 fn steps(window: &[Sample], common: &Path) -> String {
     let mut out = String::new();
     let (Some(first), Some(last)) = (window.first(), window.last()) else {

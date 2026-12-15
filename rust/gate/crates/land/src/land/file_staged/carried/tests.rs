@@ -1,5 +1,5 @@
-//! The session's uncommitted edits carried onto the tip a filing moved to (468 T139): each ground that leaves the clone where it
-//! stands, its edits as they were.
+// The session's uncommitted edits carried onto the tip a filing moved to (468 T139): each ground that leaves the clone where it
+// stands, its edits as they were.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::carried;
 
 const F: &str = "notes.md";
 
-/// A repository at a commit holding `F`, a second commit `to` beside it that appends a line: (its dir, its top, head, to).
+// A repository at a commit holding `F`, a second commit `to` beside it that appends a line: (its dir, its top, head, to).
 fn world(
     tag: &str,
 ) -> (

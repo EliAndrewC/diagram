@@ -1,31 +1,31 @@
-//! Every drawn thing on a Mode A plan, in feet, for `size-audit` (feature 251, FR-006): `scripts/reviews/size_table.py` ported and
-//! deleted by feature 449 T174, `make size-table PLAN=<svg>` running [`cli::main`].
-//!
-//! WHY. `size-audit` checks whether the things drawn on a compound plan are the size such things actually were. Its first step was to
-//! parse the SVG and convert every rect, gap and stroke from px to feet - arithmetic a model did turn by turn with the whole sheet in
-//! context. This does that step exactly and hands the table over; the agent starts from it, checks it against the sheet, adds what it
-//! missed, and keeps the part that is judgment.
-//!
-//! WHAT IT LISTS.
-//! - every `<rect>` outside `<defs>`/`<pattern>`/`<symbol>`/`<clipPath>`/`<mask>`/`<marker>`, with the `translate(...)` of its ancestors
-//!   applied; any other transform (a rotation, a scale) is NOT applied and the row says so, because a wrong number stated plainly is
-//!   worse than a flagged one;
-//! - every distinct stroke width on a line, path, polyline, polygon or rect (a wall's thickness is a stroke);
-//! - the GAPS between consecutive collinear axis-aligned `<line>` segments of the same stroke - a gate or a door is drawn as the gap
-//!   between two wall segments;
-//! - and (feature 294 B15c) the sized marks a rect table misses ([`crate::size_marks`]).
-//!
-//! Each rect is named by its `data-kind` tag - its own or its nearest tagged ancestor's (feature 262) - never by the nearest caption (a
-//! hand sheet's captions are placed by the render pipeline, feature 286). THE PAIRING IS THE SHEET'S TAGS (feature 286, D7): the kind
-//! comes from [`crate::sheet::element_kinds`], the one rule the audit's band check reads too, keyed by the start tag that
-//! [`crate::hand_sheet::start_tags`] lists at the element's place in the XML tree's document order - an index, as the Python paired them,
-//! so a sheet where the tag pattern and the XML parser count elements differently reads as the Python read it.
-//!
-//! The plan is read as XML ([`crate::etree`], `ET.fromstring`'s reading), the tags by the sheet's tokenizer: two readers, as the Python
-//! had, each refusing what it refused.
-//!
-//! Research:
-//!     the size table - NONE: a plan's drawn sizes converted to feet at the audit's scale, deciding nothing about a building
+// Every drawn thing on a Mode A plan, in feet, for `size-audit` (feature 251, FR-006): `scripts/reviews/size_table.py` ported and
+// deleted by feature 449 T174, `make size-table PLAN=<svg>` running [`cli::main`].
+//
+// WHY. `size-audit` checks whether the things drawn on a compound plan are the size such things actually were. Its first step was to
+// parse the SVG and convert every rect, gap and stroke from px to feet - arithmetic a model did turn by turn with the whole sheet in
+// context. This does that step exactly and hands the table over; the agent starts from it, checks it against the sheet, adds what it
+// missed, and keeps the part that is judgment.
+//
+// WHAT IT LISTS.
+// - every `<rect>` outside `<defs>`/`<pattern>`/`<symbol>`/`<clipPath>`/`<mask>`/`<marker>`, with the `translate(...)` of its ancestors
+//   applied; any other transform (a rotation, a scale) is NOT applied and the row says so, because a wrong number stated plainly is
+//   worse than a flagged one;
+// - every distinct stroke width on a line, path, polyline, polygon or rect (a wall's thickness is a stroke);
+// - the GAPS between consecutive collinear axis-aligned `<line>` segments of the same stroke - a gate or a door is drawn as the gap
+//   between two wall segments;
+// - and (feature 294 B15c) the sized marks a rect table misses ([`crate::size_marks`]).
+//
+// Each rect is named by its `data-kind` tag - its own or its nearest tagged ancestor's (feature 262) - never by the nearest caption (a
+// hand sheet's captions are placed by the render pipeline, feature 286). THE PAIRING IS THE SHEET'S TAGS (feature 286, D7): the kind
+// comes from [`crate::sheet::element_kinds`], the one rule the audit's band check reads too, keyed by the start tag that
+// [`crate::hand_sheet::start_tags`] lists at the element's place in the XML tree's document order - an index, as the Python paired them,
+// so a sheet where the tag pattern and the XML parser count elements differently reads as the Python read it.
+//
+// The plan is read as XML ([`crate::etree`], `ET.fromstring`'s reading), the tags by the sheet's tokenizer: two readers, as the Python
+// had, each refusing what it refused.
+//
+// Research:
+//     the size table - NONE: a plan's drawn sizes converted to feet at the audit's scale, deciding nothing about a building
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -42,39 +42,39 @@ use crate::sheet::element_kinds;
 
 pub mod cli;
 
-/// The Mode A scale (`size-audit.md`, Inputs).
-///
-/// Research:
-///     the size table's scale - NONE: 3 px to 1 ft, the Mode A pixel scale the audit reads
+// The Mode A scale (`size-audit.md`, Inputs).
+//
+// Research:
+//     the size table's scale - NONE: 3 px to 1 ft, the Mode A pixel scale the audit reads
 pub const PX_PER_FT: f64 = 3.0;
-/// Two wall segments share an axis when their fixed coordinate agrees within this, px.
-///
-/// Research:
-///     the segments' alignment - NONE: two wall lines within 1 px of one axis are read as one wall, a drawing tolerance
+// Two wall segments share an axis when their fixed coordinate agrees within this, px.
+//
+// Research:
+//     the segments' alignment - NONE: two wall lines within 1 px of one axis are read as one wall, a drawing tolerance
 pub const ALIGN: f64 = 1.0;
-/// The elements whose content is referenced, not drawn.
+// The elements whose content is referenced, not drawn.
 const SKIP: [&str; 6] = ["defs", "pattern", "symbol", "clipPath", "mask", "marker"];
-/// The elements whose stroke width is counted.
+// The elements whose stroke width is counted.
 const STROKED: [&str; 5] = ["line", "path", "polyline", "polygon", "rect"];
 
 static LEAD: LazyLock<Regex> = LazyLock::new(|| py(r"\s*(-?\d+(?:\.\d+)?)"));
 static CALL: LazyLock<Regex> = LazyLock::new(|| py(r"(\w+)\s*\(([^)]*)\)"));
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| py(r"-?\d+(?:\.\d+)?"));
 
-/// One rect's row.
+// One rect's row.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RectRow {
     pub x_px: f64,
     pub y_px: f64,
     pub w_ft: f64,
     pub h_ft: f64,
-    /// the Python's `round()`, an integer held as the float it equals
+    // the Python's `round()`, an integer held as the float it equals
     pub area_sqft: f64,
     pub kind: String,
     pub note: &'static str,
 }
 
-/// One opening between two collinear wall segments.
+// One opening between two collinear wall segments.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Gap {
     pub axis: &'static str,
@@ -84,7 +84,7 @@ pub struct Gap {
     pub wall_ft: f64,
 }
 
-/// The table: the rects largest first, each stroke width's count by width, the wall gaps.
+// The table: the rects largest first, each stroke width's count by width, the wall gaps.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Table {
     pub rects: Vec<RectRow>,
@@ -92,7 +92,7 @@ pub struct Table {
     pub gaps: Vec<Gap>,
 }
 
-/// An attribute's leading number (`re.match`), or 0.
+// An attribute's leading number (`re.match`), or 0.
 fn num(value: Option<&str>) -> Result<f64, Error> {
     let text = value.unwrap_or("");
     match LEAD.captures(text).ok().flatten() {
@@ -101,8 +101,8 @@ fn num(value: Option<&str>) -> Result<f64, Error> {
     }
 }
 
-/// `(dx, dy, whether something other than translate was present)` for one `transform` attribute; every `translate` in it summed, its
-/// missing second number 0.
+// `(dx, dy, whether something other than translate was present)` for one `transform` attribute; every `translate` in it summed, its
+// missing second number 0.
 fn shift_of(transform: Option<&str>) -> Result<(f64, f64, bool), Error> {
     let text = transform.unwrap_or("");
     let (mut dx, mut dy, mut other) = (0.0, 0.0, false);
@@ -122,8 +122,8 @@ fn shift_of(transform: Option<&str>) -> Result<(f64, f64, bool), Error> {
     Ok((dx, dy, other))
 }
 
-/// One drawn element as the walk reaches it: its place in the tree's document order, its shift, whether another transform was skipped,
-/// and its stroke and width, its own or inherited (SVG inherits both: a wall's thickness is usually set once on its group).
+// One drawn element as the walk reaches it: its place in the tree's document order, its shift, whether another transform was skipped,
+// and its stroke and width, its own or inherited (SVG inherits both: a wall's thickness is usually set once on its group).
 struct Item<'e> {
     el: &'e Element,
     order: usize,
@@ -134,7 +134,7 @@ struct Item<'e> {
     width: String,
 }
 
-/// Every drawn element, definitions skipped (their elements still counted in the document order the kinds are paired by).
+// Every drawn element, definitions skipped (their elements still counted in the document order the kinds are paired by).
 fn walk(root: &Element) -> Result<Vec<Item<'_>>, Error> {
     struct Above<'s> {
         dx: f64,
@@ -196,20 +196,20 @@ fn walk(root: &Element) -> Result<Vec<Item<'_>>, Error> {
     Ok(out)
 }
 
-/// Pixels to feet, to a tenth.
+// Pixels to feet, to a tenth.
 #[must_use]
 pub fn ft(px: f64) -> f64 {
     round_to(px / PX_PER_FT, 1)
 }
 
-/// A stroked line: its ends shifted, its stroke and its width's number.
+// A stroked line: its ends shifted, its stroke and its width's number.
 type Line = (f64, f64, f64, f64, String, f64);
 
-/// The table of `svg_text`.
-///
-/// # Errors
-/// The Python's, in its order: a sheet that is not XML (`ParseError`), one the tokenizer refuses (`ValueError`), a rect's area or a
-/// segment's axis that is no number (`OverflowError`, `ValueError`), a rect the start tags do not reach (`IndexError`).
+// The table of `svg_text`.
+//
+// # Errors
+// The Python's, in its order: a sheet that is not XML (`ParseError`), one the tokenizer refuses (`ValueError`), a rect's area or a
+// segment's axis that is no number (`OverflowError`, `ValueError`), a rect the start tags do not reach (`IndexError`).
 pub fn table(svg_text: &str) -> Result<Table, Error> {
     let root = fromstring(svg_text)?;
     let items = walk(&root)?;
@@ -281,18 +281,18 @@ pub fn table(svg_text: &str) -> Result<Table, Error> {
     })
 }
 
-/// Python's comparison of two floats in a sort: a negative zero equal to zero (a NaN, which no sorted figure here can be, as equal).
+// Python's comparison of two floats in a sort: a negative zero equal to zero (a NaN, which no sorted figure here can be, as equal).
 fn order(a: f64, b: f64) -> std::cmp::Ordering {
     a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal)
 }
 
-/// A run's key: its axis, its fixed coordinate in `ALIGN`s (Python's `round()`, an integer), its stroke and its width.
+// A run's key: its axis, its fixed coordinate in `ALIGN`s (Python's `round()`, an integer), its stroke and its width.
 type RunKey = (&'static str, f64, String, f64);
 
-/// The openings between consecutive collinear axis-aligned segments of one stroke.
-///
-/// # Errors
-/// A fixed coordinate that is no number: Python's `round()` refusal.
+// The openings between consecutive collinear axis-aligned segments of one stroke.
+//
+// # Errors
+// A fixed coordinate that is no number: Python's `round()` refusal.
 pub fn gaps(lines: &[Line]) -> Result<Vec<Gap>, Error> {
     let mut runs: Vec<(RunKey, Vec<(f64, f64)>)> = Vec::new();
     for (x1, y1, x2, y2, stroke, width) in lines {
@@ -343,7 +343,7 @@ pub fn gaps(lines: &[Line]) -> Result<Vec<Gap>, Error> {
     Ok(out)
 }
 
-/// The table as the size-audit reads it.
+// The table as the size-audit reads it.
 #[must_use]
 pub fn render(name: &str, data: &Table) -> String {
     let mut lines = vec![
@@ -403,7 +403,7 @@ pub fn render(name: &str, data: &Table) -> String {
     lines.join("\n")
 }
 
-/// A float as `json.dumps` writes it: `Infinity`, `-Infinity` and `NaN` for what is no finite number.
+// A float as `json.dumps` writes it: `Infinity`, `-Infinity` and `NaN` for what is no finite number.
 fn json_float(v: f64) -> String {
     if v.is_nan() {
         "NaN".to_owned()
@@ -414,7 +414,7 @@ fn json_float(v: f64) -> String {
     }
 }
 
-/// `json.dumps(data, indent=1) + "\n"`: an area, an integer, written whole however large.
+// `json.dumps(data, indent=1) + "\n"`: an area, an integer, written whole however large.
 #[must_use]
 pub fn to_json(data: &Table) -> String {
     let object = |fields: &[(&str, String)], pad: &str| {

@@ -1,5 +1,5 @@
-//! What the core holds for the other gate crates, tested here (feature 449 T92: 100% of a crate's lines by its own tests): the readers
-//! and the kit other crates' tests call, which this crate's own modules never do.
+// What the core holds for the other gate crates, tested here (feature 449 T92: 100% of a crate's lines by its own tests): the readers
+// and the kit other crates' tests call, which this crate's own modules never do.
 
 use std::path::Path;
 

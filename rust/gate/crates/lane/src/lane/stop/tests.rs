@@ -1,5 +1,5 @@
-//! 464 T58: `make lane-stop`'s closing line - printed last, naming both runners - so the line `| tail -1` shows can no longer hide
-//! the lane's runner behind the correctness tier's.
+// 464 T58: `make lane-stop`'s closing line - printed last, naming both runners - so the line `| tail -1` shows can no longer hide
+// the lane's runner behind the correctness tier's.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use super::{last_stop, outcome};
 use crate::lane::tests::ask;
 use crate::{log, runner};
 
-/// A stand-in runner of either tier on `common`, detached in a session of its own: its lock taken, its pid written, then asleep.
+// A stand-in runner of either tier on `common`, detached in a session of its own: its lock taken, its pid written, then asleep.
 fn fake(common: &Path, lock: &str) {
     let script = common.join(format!("fake-{lock}"));
     l7r_gate_core::write_executable(

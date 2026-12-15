@@ -1,13 +1,13 @@
-//! THE VIEWS' KEY HOLDS EVERY FUNCTION THEY CALL (feature 451 T434): the views cache is stamped by the hash of the files `SOURCES`
-//! names, so a view computed by code outside them could stand stale after that code moved. Each file the set names is read here for
-//! everything that could reach outside it - a path through `super`, `crate` or another crate, a `use` of one, a module file, a cfg but
-//! the test module's, a macro std does not give, a function or closure handed in - and each such reach is a finding. A function the
-//! views call that is added outside the set therefore fails `the_views_reach_nothing_outside_their_hashed_sources` until its file is
-//! named in `SOURCES` (and so hashed).
+// THE VIEWS' KEY HOLDS EVERY FUNCTION THEY CALL (feature 451 T434): the views cache is stamped by the hash of the files `SOURCES`
+// names, so a view computed by code outside them could stand stale after that code moved. Each file the set names is read here for
+// everything that could reach outside it - a path through `super`, `crate` or another crate, a `use` of one, a module file, a cfg but
+// the test module's, a macro std does not give, a function or closure handed in - and each such reach is a finding. A function the
+// views call that is added outside the set therefore fails `the_views_reach_nothing_outside_their_hashed_sources` until its file is
+// named in `SOURCES` (and so hashed).
 
 use super::super::{char_end, included, literal_end, raw_start, stamp_of, word_at, View, SOURCES};
 
-/// The macros std gives, which a hashed file may call.
+// The macros std gives, which a hashed file may call.
 const STD_MACROS: [&str; 16] = [
     "format",
     "matches",
@@ -27,7 +27,7 @@ const STD_MACROS: [&str; 16] = [
     "macro_rules",
 ];
 
-/// The derives std gives.
+// The derives std gives.
 const STD_DERIVES: [&str; 9] = [
     "Clone",
     "Copy",
@@ -40,7 +40,7 @@ const STD_DERIVES: [&str; 9] = [
     "Default",
 ];
 
-/// The roots a path may start from without a `use`: std's crates, the prelude's types and the primitive types.
+// The roots a path may start from without a `use`: std's crates, the prelude's types and the primitive types.
 const ROOTS: [&str; 33] = [
     "std", "core", "alloc", "Self", "self", "String", "Vec", "Option", "Result", "Box", "Some",
     "None", "Ok", "Err", "Iterator", "char", "str", "bool", "u8", "u16", "u32", "u64", "u128",
@@ -51,7 +51,7 @@ fn ident(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// The text with its comments (doc comments too) gone and every literal emptied, so only code is read.
+// The text with its comments (doc comments too) gone and every literal emptied, so only code is read.
 fn code_only(text: &str) -> Vec<char> {
     let code: String = super::super::code_text(text)
         .lines()
@@ -76,24 +76,24 @@ fn code_only(text: &str) -> Vec<char> {
     out
 }
 
-/// The word that starts at `at`.
+// The word that starts at `at`.
 fn word(chars: &[char], at: usize) -> String {
     chars[at..].iter().take_while(|&&c| ident(c)).collect()
 }
 
-/// Does a word start at `at` (no identifier character before it)?
+// Does a word start at `at` (no identifier character before it)?
 fn starts_word(chars: &[char], at: usize) -> bool {
     ident(chars[at]) && !at.checked_sub(1).is_some_and(|b| ident(chars[b]))
 }
 
-/// The next character after `at` that is not whitespace, and where.
+// The next character after `at` that is not whitespace, and where.
 fn next_at(chars: &[char], at: usize) -> Option<(usize, char)> {
     (at..chars.len())
         .find(|&i| !chars[i].is_whitespace())
         .map(|i| (i, chars[i]))
 }
 
-/// The text from the file's test module on cut away - a finding where a `cfg(test)` item is anything but that module, last.
+// The text from the file's test module on cut away - a finding where a `cfg(test)` item is anything but that module, last.
 fn cut_tests(chars: &[char], found: &mut Vec<String>) -> Vec<char> {
     let mark: Vec<char> = "#[cfg(test)]".chars().collect();
     let Some(at) = chars.windows(mark.len()).position(|w| w == mark.as_slice()) else {
@@ -117,7 +117,7 @@ fn cut_tests(chars: &[char], found: &mut Vec<String>) -> Vec<char> {
     chars[..at].to_vec()
 }
 
-/// The names a file defines (its items' and its macros') and those its `use`s bring in, each `use` judged.
+// The names a file defines (its items' and its macros') and those its `use`s bring in, each `use` judged.
 fn names(chars: &[char], sources: &[&str], found: &mut Vec<String>) -> Vec<String> {
     let mut known = Vec::new();
     for i in (0..chars.len()).filter(|&i| starts_word(chars, i)) {
@@ -172,8 +172,8 @@ fn names(chars: &[char], sources: &[&str], found: &mut Vec<String>) -> Vec<Strin
     known
 }
 
-/// Is `after` (what follows a `cfg`, its literals emptied by `code_only`) an attribute's test of the target's architecture alone,
-/// or of its negation?
+// Is `after` (what follows a `cfg`, its literals emptied by `code_only`) an attribute's test of the target's architecture alone,
+// or of its negation?
 fn on_arch(after: &[char]) -> bool {
     let arg: String = after
         .iter()
@@ -183,7 +183,7 @@ fn on_arch(after: &[char]) -> bool {
     arg == "(target_arch=\"\")" || arg == "(not(target_arch=\"\"))"
 }
 
-/// Every way the file at `path` reaches outside the files `sources` names.
+// Every way the file at `path` reaches outside the files `sources` names.
 fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
     let mut found: Vec<String> = included(path, text)
         .into_iter()
@@ -268,7 +268,7 @@ fn the_views_reach_nothing_outside_their_hashed_sources() {
     assert!(included(SOURCES[0].0, SOURCES[0].1).contains(&SOURCES[0].0.to_owned()));
 }
 
-/// Each rule fires on a file that breaks it, and on nothing in one that keeps it.
+// Each rule fires on a file that breaks it, and on nothing in one that keeps it.
 #[test]
 fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     let names = ["a/code.rs", "rust/guard/shared/src/sha256.rs"];
@@ -356,7 +356,7 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     .is_empty());
 }
 
-/// The stamp moves with each hashed file's text and with the Unicode version, and stands while they do.
+// The stamp moves with each hashed file's text and with the Unicode version, and stands while they do.
 #[test]
 fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
     let one = [("a.rs", "fn a() {}"), ("b.rs", "fn b() {}")];
@@ -380,7 +380,7 @@ fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
     );
 }
 
-/// A view's kept line reads back as the view it was written from, its compiled-in files or none.
+// A view's kept line reads back as the view it was written from, its compiled-in files or none.
 #[test]
 fn a_kept_line_reads_back_as_its_view() {
     for text in [
@@ -407,7 +407,7 @@ fn a_kept_line_reads_back_as_its_view() {
     );
 }
 
-/// The compiled-in paths read by hand as the pattern before them read them (`\binclude(?:_str|_bytes)?!\s*\(\s*"([^"\n]+)"`).
+// The compiled-in paths read by hand as the pattern before them read them (`\binclude(?:_str|_bytes)?!\s*\(\s*"([^"\n]+)"`).
 #[test]
 fn a_compiled_in_path_is_read_as_the_pattern_read_it() {
     let at = "r/s/t.rs";

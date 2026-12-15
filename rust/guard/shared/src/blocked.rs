@@ -1,7 +1,7 @@
-//! The blocked-domain list (`l7r/diagram/interactive/record/blocked.py`'s domain half, feature 312): ONE reader for the
-//! `blocked-fetch` guard and the record's port (feature 449 T144, phase 4's S1 under `ask:449-phase4-slices`). The guard had its own
-//! loader, host and refusal, restated from the same Python; they live here now (FR-003), the loader returning the Python's own refusal
-//! where it raised, which the guard reads as it always did - a list that cannot be trusted fetches as if there were none.
+// The blocked-domain list (`l7r/diagram/interactive/record/blocked.py`'s domain half, feature 312): ONE reader for the
+// `blocked-fetch` guard and the record's port (feature 449 T144, phase 4's S1 under `ask:449-phase4-slices`). The guard had its own
+// loader, host and refusal, restated from the same Python; they live here now (FR-003), the loader returning the Python's own refusal
+// where it raised, which the guard reads as it always did - a list that cannot be trusted fetches as if there were none.
 
 use std::path::Path;
 
@@ -9,10 +9,10 @@ use serde_json::Value;
 
 use crate::pyjson::{py_str, truthy, value_repr};
 
-/// The list's file, beside the record.
+// The list's file, beside the record.
 pub const DOMAINS: &str = "blocked-domains.json";
 
-/// One entry of either list (`blocked.Rule`): what it matches, why, and the GM's approval as `<date>: <words>`.
+// One entry of either list (`blocked.Rule`): what it matches, why, and the GM's approval as `<date>: <words>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rule {
     pub matches: String,
@@ -20,7 +20,7 @@ pub struct Rule {
     pub approved: String,
 }
 
-/// Why a list could not be read: the Python exception's class name and its message.
+// Why a list could not be read: the Python exception's class name and its message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fault {
     pub kind: &'static str,
@@ -34,7 +34,7 @@ impl Fault {
     }
 }
 
-/// Python's type name of a JSON value, for its own messages.
+// Python's type name of a JSON value, for its own messages.
 #[must_use]
 pub fn type_name(v: &Value) -> &'static str {
     match v {
@@ -48,7 +48,7 @@ pub fn type_name(v: &Value) -> &'static str {
     }
 }
 
-/// `for raw in data.get(field + "s", [])`: what Python iterates of the list's value.
+// `for raw in data.get(field + "s", [])`: what Python iterates of the list's value.
 fn items(data: &Value, list: &str) -> Result<Vec<Value>, Fault> {
     let Value::Object(map) = data else {
         return Err(Fault::new(
@@ -68,11 +68,11 @@ fn items(data: &Value, list: &str) -> Result<Vec<Value>, Fault> {
     }
 }
 
-/// Each entry of a list file as (what it matches, the entry), `where` the file as the messages name it; a missing file is an empty
-/// list, and every entry needs its `field` and its reason before any is used (`blocked._load`).
-///
-/// # Errors
-/// The Python's refusal: a file not JSON (`JSONDecodeError`, the library's words), a shape it cannot iterate, an entry short of a field.
+// Each entry of a list file as (what it matches, the entry), `where` the file as the messages name it; a missing file is an empty
+// list, and every entry needs its `field` and its reason before any is used (`blocked._load`).
+//
+// # Errors
+// The Python's refusal: a file not JSON (`JSONDecodeError`, the library's words), a shape it cannot iterate, an entry short of a field.
 pub fn load(
     record_dir: &Path,
     name: &str,
@@ -106,10 +106,10 @@ pub fn load(
     Ok((place, out))
 }
 
-/// The GM's approval an entry carries, as `<date>: <words>` (`blocked._approval`).
-///
-/// # Errors
-/// An entry with no approval, its date or its words.
+// The GM's approval an entry carries, as `<date>: <words>` (`blocked._approval`).
+//
+// # Errors
+// An entry with no approval, its date or its words.
 pub fn approval(place: &str, raw: &Value) -> Result<String, Fault> {
     let approved = raw.get("approved");
     let ok = approved
@@ -127,10 +127,10 @@ pub fn approval(place: &str, raw: &Value) -> Result<String, Fault> {
     Ok(format!("{}: {}", py_str(&a["date"]), py_str(&a["words"])))
 }
 
-/// `blocked.domains`: every blocked domain, lower-cased and its dots trimmed.
-///
-/// # Errors
-/// The list's refusal ([`load`], [`approval`]), or a domain that is not text (Python's `AttributeError`).
+// `blocked.domains`: every blocked domain, lower-cased and its dots trimmed.
+//
+// # Errors
+// The list's refusal ([`load`], [`approval`]), or a domain that is not text (Python's `AttributeError`).
 pub fn domains(record_dir: &Path) -> Result<Vec<Rule>, Fault> {
     let (place, rows) = load(record_dir, DOMAINS, "domain")?;
     rows.iter()
@@ -150,11 +150,11 @@ pub fn domains(record_dir: &Path) -> Result<Vec<Rule>, Fault> {
         .collect()
 }
 
-/// The URL's host, lower-cased; a URL written without its scheme is read as https (`blocked.host`): `urlsplit`'s, ported whole in
-/// [`super::url_host`] (feature 449 T148).
+// The URL's host, lower-cased; a URL written without its scheme is read as https (`blocked.host`): `urlsplit`'s, ported whole in
+// [`super::url_host`] (feature 449 T148).
 pub use super::url_host::host;
 
-/// The rule a URL falls under: its host is the domain or a subdomain of it, never a name that merely ends with the same letters.
+// The rule a URL falls under: its host is the domain or a subdomain of it, never a name that merely ends with the same letters.
 #[must_use]
 pub fn blocked<'r>(url: &str, rules: &'r [Rule]) -> Option<&'r Rule> {
     let h = host(url);
@@ -163,7 +163,7 @@ pub fn blocked<'r>(url: &str, rules: &'r [Rule]) -> Option<&'r Rule> {
         .find(|r| h == r.matches || h.ends_with(&format!(".{}", r.matches)))
 }
 
-/// The one message every refusal prints: what was refused, the list, and why the entry is on it (`blocked.refusal`).
+// The one message every refusal prints: what was refused, the list, and why the entry is on it (`blocked.refusal`).
 #[must_use]
 pub fn refusal(url: &str, rule: &Rule, what: &str) -> String {
     format!(

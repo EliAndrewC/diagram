@@ -1,10 +1,10 @@
-//! The citation-rule inventory in `docs/guidance/research/research-doctrine.md` (its parts since 484 T37) names tools that exist (feature 312, FR-005, SC-003) - the port of
-//! `tests/test_citation_rule_inventory.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
-//!
-//! The GM, 2026-10-02: *"we should definitely make sure that our citation rules are enforced by tooling and not just remembering to do
-//! the correct thing."* The inventory lists every citation rule with the tool that holds it; a tool renamed or deleted would leave a rule
-//! held by nothing while the table still claimed otherwise. So every file the table names - a script, a hook, an agent contract, a test,
-//! an engine module - is checked to exist, and every row names one or says why it is out of scope.
+// The citation-rule inventory in `docs/guidance/research/research-doctrine.md` (its parts since 484 T37) names tools that exist (feature 312, FR-005, SC-003) - the port of
+// `tests/test_citation_rule_inventory.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
+//
+// The GM, 2026-10-02: *"we should definitely make sure that our citation rules are enforced by tooling and not just remembering to do
+// the correct thing."* The inventory lists every citation rule with the tool that holds it; a tool renamed or deleted would leave a rule
+// held by nothing while the table still claimed otherwise. So every file the table names - a script, a hook, an agent contract, a test,
+// an engine module - is checked to exist, and every row names one or says why it is out of scope.
 
 use std::path::{Path, PathBuf};
 
@@ -13,13 +13,13 @@ use l7r_shared::py_text::strip;
 use super::{dirs_under, re, read, root};
 
 const DOC: &str = "docs/guidance/research/research-doctrine.md";
-/// Where a split left the doctrine's parts (484 T37): `part-1.md`, `part-2.md` and on, read after the head to the first number absent.
+// Where a split left the doctrine's parts (484 T37): `part-1.md`, `part-2.md` and on, read after the head to the first number absent.
 const PARTS: &str = "docs/guidance/research/research-doctrine";
 const HEADING: &str = "## What enforces each citation rule (feature 312, FR-005)";
 const PATH: &str = r"`([A-Za-z0-9_./-]+\.(?:py|sh|md|json|jsonl|rs))(?:::[A-Za-z0-9_]+)?`";
 
-/// Where a bare name in the table may live: the scripts live by purpose since 2026-10-08 (scripts/CLAUDE.md), so every directory under
-/// scripts/ is a root a bare name may name.
+// Where a bare name in the table may live: the scripts live by purpose since 2026-10-08 (scripts/CLAUDE.md), so every directory under
+// scripts/ is a root a bare name may name.
 fn roots(repo: &Path) -> Vec<PathBuf> {
     let mut out = vec![repo.to_path_buf(), repo.join("scripts")];
     let mut under: Vec<PathBuf> = dirs_under(&repo.join("scripts"))
@@ -43,7 +43,7 @@ fn roots(repo: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// A row's cells: split at each `|` that no backslash escapes (a cell may hold `make canon TERMS="a\|b"`).
+// A row's cells: split at each `|` that no backslash escapes (a cell may hold `make canon TERMS="a\|b"`).
 fn cells(line: &str) -> Vec<String> {
     let body = strip(line).trim_matches('|');
     let mut out = Vec::new();
@@ -62,7 +62,7 @@ fn cells(line: &str) -> Vec<String> {
     out
 }
 
-/// The numbered rows of the inventory, or None where its heading is gone.
+// The numbered rows of the inventory, or None where its heading is gone.
 fn rows(doc: &str) -> Option<Vec<Vec<String>>> {
     let start = doc.find(HEADING)?;
     let row = re(r"^\| \d+ \|");
@@ -115,8 +115,8 @@ fn bare(rows: &[Vec<String>]) -> Vec<String> {
     out
 }
 
-/// The doctrine's text: its head, then each part in number order to the first absent (484 T37: the file over the 20,000-byte bar
-/// keeps its path as a head naming its parts, and the inventory's heading and rows sit in them).
+// The doctrine's text: its head, then each part in number order to the first absent (484 T37: the file over the 20,000-byte bar
+// keeps its path as a head naming its parts, and the inventory's heading and rows sit in them).
 fn doctrine(repo: &Path) -> String {
     let mut text = read(&repo.join(DOC));
     for n in 1.. {

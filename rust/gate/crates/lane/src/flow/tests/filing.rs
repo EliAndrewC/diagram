@@ -1,8 +1,8 @@
-//! CASE: THE COORDINATOR'S FILING THEN `make file-staged` (477 T575). `make task-add` in the coordinator's tree at `staged` rolls a
-//! plan.md the stub would carry past the md-size bar over first (`plan_parts::write_room`, which stages plan.md and its parts),
-//! writes its box and stub, and commits them alone (`review::at_once::filed`); the next `make file-staged COMMITTED=1` then files
-//! clean. Red on 9aa2f39060's code: the index kept the rolled plan.md without the stub, staged, and the filing door refused it as
-//! unfinished work in the clone (T569, T59 and T574 on 2026-12-15, each until a `git restore --staged`).
+// CASE: THE COORDINATOR'S FILING THEN `make file-staged` (477 T575). `make task-add` in the coordinator's tree at `staged` rolls a
+// plan.md the stub would carry past the md-size bar over first (`plan_parts::write_room`, which stages plan.md and its parts),
+// writes its box and stub, and commits them alone (`review::at_once::filed`); the next `make file-staged COMMITTED=1` then files
+// clean. Red on 9aa2f39060's code: the index kept the rolled plan.md without the stub, staged, and the filing door refused it as
+// unfinished work in the clone (T569, T59 and T574 on 2026-12-15, each until a `git restore --staged`).
 
 use std::fmt::Write as _;
 

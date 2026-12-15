@@ -1,13 +1,13 @@
-//! THE REAL MAKEFILE'S `ledger-owed` RECIPE (484 T43): 484 T04 moved the ledger to a folder and left no space between its path and
-//! `$(if $(WRITE),--write ...)`, so every `make ledger-owed WRITE=` handed the gate one glued word and failed `unrecognized
-//! arguments`. Run here with a stub gate script that records each call's words, one bracketed word apiece.
+// THE REAL MAKEFILE'S `ledger-owed` RECIPE (484 T43): 484 T04 moved the ledger to a folder and left no space between its path and
+// `$(if $(WRITE),--write ...)`, so every `make ledger-owed WRITE=` handed the gate one glued word and failed `unrecognized
+// arguments`. Run here with a stub gate script that records each call's words, one bracketed word apiece.
 
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::write_executable;
 
-/// `make ledger-owed <vars>` in `root` (the real Makefile, a recording gate stub): its exit and the gate's `reviews` calls.
+// `make ledger-owed <vars>` in `root` (the real Makefile, a recording gate stub): its exit and the gate's `reviews` calls.
 fn ledger_owed(root: &Path, vars: &[&str]) -> (Option<i32>, Vec<String>) {
     let seen = root.join("seen");
     let _ = std::fs::remove_file(&seen);

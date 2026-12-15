@@ -1,13 +1,13 @@
-//! WAS THE WAKE RIGHT? (477 T398: every wake recorded and later judged correct or not - the session's words in T398's brief of
-//! 2026-12-12, relaying additions after RN-188 that 477's request.md does not hold): a wake of the
-//! coordinator watchdog is CORRECT where the session acted within the window after it (`LANE_WATCHDOG_ACT_S`) - an item of the owed
-//! list closed (its `done` stamp in the window), a builder briefed (a `brief` line of the pool's log in the window), a task filed
-//! (a commit on `develop` or `staging` adding an open box to a feature's `tasks.md`, its commit time in the window - a filing is
-//! among the acts that brief listed, "a dispatch, a filing, an owed item closed", the session's words, not the GM's), or the
-//! lane's owed dispatch the wake named made (the clone's event
-//! logs hold it since the wake). A wake whose window has not passed is pending, judged by no rule yet. A filing is read once
-//! committed (`make file-staged`), so one committed after the window counts as none - the share a floor; a tick adds no open box
-//! and is none.
+// WAS THE WAKE RIGHT? (477 T398: every wake recorded and later judged correct or not - the session's words in T398's brief of
+// 2026-12-12, relaying additions after RN-188 that 477's request.md does not hold): a wake of the
+// coordinator watchdog is CORRECT where the session acted within the window after it (`LANE_WATCHDOG_ACT_S`) - an item of the owed
+// list closed (its `done` stamp in the window), a builder briefed (a `brief` line of the pool's log in the window), a task filed
+// (a commit on `develop` or `staging` adding an open box to a feature's `tasks.md`, its commit time in the window - a filing is
+// among the acts that brief listed, "a dispatch, a filing, an owed item closed", the session's words, not the GM's), or the
+// lane's owed dispatch the wake named made (the clone's event
+// logs hold it since the wake). A wake whose window has not passed is pending, judged by no rule yet. A filing is read once
+// committed (`make file-staged`), so one committed after the window counts as none - the share a floor; a tick adds no open box
+// and is none.
 
 use std::path::Path;
 
@@ -15,8 +15,8 @@ use serde_json::Value;
 
 use super::{lines, stamp};
 
-/// The commit times (epoch seconds) of the commits on `develop` and `staging` under `common` from `since` to `until` that add an
-/// open box (`- [ ] T<n>`) to a feature's `tasks.md`: the session's filings. None where git reads none.
+// The commit times (epoch seconds) of the commits on `develop` and `staging` under `common` from `since` to `until` that add an
+// open box (`- [ ] T<n>`) to a feature's `tasks.md`: the session's filings. None where git reads none.
 fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
     let (since, until) = (
         format!("--since=@{since:.0}"),
@@ -52,8 +52,8 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
     found
 }
 
-/// Whether the session acted in `window` (epoch seconds, inclusive) under `common` (the event logs in `events`), `filed` the
-/// filings' times, the wake's dispatch `bundle` (if any).
+// Whether the session acted in `window` (epoch seconds, inclusive) under `common` (the event logs in `events`), `filed` the
+// filings' times, the wake's dispatch `bundle` (if any).
 fn acted(
     common: &Path,
     events: &Path,
@@ -86,10 +86,10 @@ fn acted(
     closed || briefed() || filing() || dispatched()
 }
 
-/// The report over the watchdog's log under `common` at `now` (the event logs in `events`), `act_s` the window: the wakes judged and the share correct, each
-/// kind's count, the wakes pending and the stops recorded.
+// The report over the watchdog's log under `common` at `now` (the event logs in `events`), `act_s` the window: the wakes judged and the share correct, each
+// kind's count, the wakes pending and the stops recorded.
 #[must_use]
-/// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String> {
     let all = lines(common);
     let stops = all.iter().filter(|l| l["event"] == "stop").count();

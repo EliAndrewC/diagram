@@ -1,7 +1,7 @@
-//! The hand-in's apply (461 T07, plan D3 steps 1-3, 5, 6), on scratch clones with a pool tree held as a handout leaves it: the work
-//! applied onto the clone's HEAD and landed there as one commit; a conflict with the base refused naming its files and resumed after
-//! the builder's resolution, the paths a rule resolves resolved at the resume; a first-pass refusal committing nothing, its rules'
-//! list read back at the resume; and each way it refuses with nothing done.
+// The hand-in's apply (461 T07, plan D3 steps 1-3, 5, 6), on scratch clones with a pool tree held as a handout leaves it: the work
+// applied onto the clone's HEAD and landed there as one commit; a conflict with the base refused naming its files and resumed after
+// the builder's resolution, the paths a rule resolves resolved at the resume; a first-pass refusal committing nothing, its rules'
+// list read back at the resume; and each way it refuses with nothing done.
 
 use std::path::{Path, PathBuf};
 
@@ -52,8 +52,8 @@ fn with_line(line: &str) -> String {
     )
 }
 
-/// A checkout and a pool tree beside it, detached at the checkout's HEAD and held by 9001 T01, as a handout leaves it; the registry
-/// names the checkout the coordinator's tree ([`register`]).
+// A checkout and a pool tree beside it, detached at the checkout's HEAD and held by 9001 T01, as a handout leaves it; the registry
+// names the checkout the coordinator's tree ([`register`]).
 pub(super) fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     let tree = dir.join("t01");
@@ -71,14 +71,14 @@ pub(super) fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
-/// The registry of `root`'s repository holding `held` and naming `root` the coordinator's tree (476 T33): the develop branch layout,
-/// whose resolver never reads the old shape's fallback (the common directory's parent), deleted by step 11's R0.
+// The registry of `root`'s repository holding `held` and naming `root` the coordinator's tree (476 T33): the develop branch layout,
+// whose resolver never reads the old shape's fallback (the common directory's parent), deleted by step 11's R0.
 fn register(root: &Path, held: builder_pool::Tree) {
     builder_pool::write(&root.join(".git"), &[held]).unwrap();
     super::super::tests::layout::coordinator(root);
 }
 
-/// A commit of `files` in `tree`.
+// A commit of `files` in `tree`.
 fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
     for (rel, text) in files {
         put(tree, rel, text);
@@ -87,29 +87,29 @@ fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
     git(tree, &["commit", "-qm", subject]);
 }
 
-/// The tree brought to the clone's HEAD, as a handout brings it.
+// The tree brought to the clone's HEAD, as a handout brings it.
 fn handed_out(root: &Path, tree: &Path) {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(tree, &["checkout", "-q", "--detach", &head]);
 }
 
-/// Phase 1's base, the clone's HEAD: these worlds' landings stand in the clone.
+// Phase 1's base, the clone's HEAD: these worlds' landings stand in the clone.
 const CLONE: Result<l7r_shared::builder_pool::Base, String> =
     Ok(l7r_shared::builder_pool::Base::Clone);
 
-/// `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
+// `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
 fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let base = l7r_shared::builder_pool::hand_in_base(Some(knob));
     run(&args, tree, ("9001 T01: the work", "", ""), &base, first)
 }
 
-/// Whether the clone holds `name`.
+// Whether the clone holds `name`.
 fn holds(root: &Path, name: &str) -> bool {
     !git(root, &["for-each-ref", "--format=%(refname)", name]).is_empty()
 }
 
-/// The tree's own hand-in files.
+// The tree's own hand-in files.
 fn files(tree: &Path) -> PathBuf {
     PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-hand-in")
 }
@@ -118,20 +118,20 @@ fn held(root: &Path) -> bool {
     !builder_pool::read(&root.join(".git"))[0].free()
 }
 
-/// The done commit: its parent and the files it changes.
+// The done commit: its parent and the files it changes.
 fn done(root: &Path) -> (String, String) {
     let parent = git(root, &["rev-parse", &format!("{DONE}^")]);
     let names = git(root, &["show", "--name-only", "--format=", DONE]);
     (parent, names)
 }
 
-/// A hand-in that ended with its commit: exit 0, nothing on stderr.
+// A hand-in that ended with its commit: exit 0, nothing on stderr.
 fn landed(said: &Reply) {
     let got = (said.code, said.stderr.as_str());
     assert_eq!(got, (0, ""), "{}", said.stdout);
 }
 
-/// Every refusal with nothing committed: no done ref, the tree still held.
+// Every refusal with nothing committed: no done ref, the tree still held.
 pub(super) fn nothing_done(root: &Path, said: &Reply, code: i32, why: &str) {
     assert_eq!((said.code, said.stdout.as_str()), (code, ""));
     has(&said.stderr, why);
@@ -311,7 +311,7 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
     assert_eq!(done(&root).1, "rust/lib.rs");
 }
 
-/// A hook of the clone's that acts once, while `flag` stands in the common git directory, then removes it.
+// A hook of the clone's that acts once, while `flag` stands in the common git directory, then removes it.
 pub(in crate::land) fn hook(root: &Path, name: &str, flag: &str, act: &str) {
     let body = format!("#!/bin/sh\nf=\"$(git rev-parse --git-common-dir)/{flag}\"\n[ -f \"$f\" ] || exit 0\nrm -f \"$f\"\n{act}\n");
     std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
@@ -422,7 +422,7 @@ fn an_unset_knob_is_phase_two_s_base_origin_main() {
     lands_on_origin_main("hand-in-unset", "");
 }
 
-/// A bare `origin` beside the clone, holding its HEAD as `main`.
+// A bare `origin` beside the clone, holding its HEAD as `main`.
 fn with_origin(dir: &Path, root: &Path) {
     let origin = dir.join("origin.git");
     git(
@@ -435,14 +435,14 @@ fn with_origin(dir: &Path, root: &Path) {
     );
 }
 
-/// A commit of `files` in the clone, landed on `origin/main`: its sha.
+// A commit of `files` in the clone, landed on `origin/main`: its sha.
 fn pushed(root: &Path, subject: &str, files: &[(&str, &str)]) -> String {
     commit(root, subject, files);
     git(root, &["push", "-q", "origin", "HEAD:main"]);
     git(root, &["rev-parse", "HEAD"])
 }
 
-/// A hand-in with the base `knob` over a clone one commit ahead of its `origin/main`: it lands on `origin/main`.
+// A hand-in with the base `knob` over a clone one commit ahead of its `origin/main`: it lands on `origin/main`.
 fn lands_on_origin_main(tag: &str, knob: &str) {
     let (dir, root, tree) = pool(tag);
     with_origin(&dir, &root);
@@ -618,8 +618,8 @@ fn a_file_step_that_fails_is_said_as_its_error() {
     has(&why, "Not a directory");
 }
 
-/// A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the landing
-/// re-rooted at that tree, as [`super::first_pass`] roots it: T06's hand-in mode asked by the hand-in itself, end to end (461 T08).
+// A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the landing
+// re-rooted at that tree, as [`super::first_pass`] roots it: T06's hand-in mode asked by the hand-in itself, end to end (461 T08).
 fn at_hand_in(tag: &str) -> (Fx, PathBuf) {
     let mut fx = fx(tag);
     let tree = fx.dir.join("t1");
@@ -639,7 +639,7 @@ fn at_hand_in(tag: &str) -> (Fx, PathBuf) {
     (fx, tree)
 }
 
-/// `make builder-done T=T1 F=449` with the real first pass over the fixture's landing.
+// `make builder-done T=T1 F=449` with the real first pass over the fixture's landing.
 fn handed_in(fx: &Fx, tree: &Path) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
     run(&args, tree, ("449 T1: the work", "", ""), &CLONE, &|a| {
@@ -647,7 +647,7 @@ fn handed_in(fx: &Fx, tree: &Path) -> Reply {
     })
 }
 
-/// The hand-in refused by its first pass, nothing committed, the tree still held, the reason said with its command.
+// The hand-in refused by its first pass, nothing committed, the tree still held, the reason said with its command.
 fn refused_by_the_first_pass(fx: &Fx, said: &Reply, reason: &str) {
     nothing_done(
         &fx.root,
@@ -768,8 +768,8 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
     );
 }
 
-/// 461 T44: the fixture's hand-in with T1's plan section the unfilled stub (`make task-add`'s), the approach checklist beside it and
-/// the tree's builder briefed as `kind` on the pool's log (none where empty), as `make builder-brief` logs it.
+// 461 T44: the fixture's hand-in with T1's plan section the unfilled stub (`make task-add`'s), the approach checklist beside it and
+// the tree's builder briefed as `kind` on the pool's log (none where empty), as `make builder-brief` logs it.
 fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = at_hand_in(tag);
     let stub = l7r_gate_plan::plan::template::stubs("T1")[1].clone();
@@ -785,16 +785,16 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     (fx, tree)
 }
 
-/// The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` (477 T309) and `utc` as `make
-/// builder-brief` writes them, which the hand-in's tier reads (477 T313).
+// The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` (477 T309) and `utc` as `make
+// builder-brief` writes them, which the hand-in's tier reads (477 T313).
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
     let tier = l7r_shared::tiers::review_tier_at(&fx.root).word();
     let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }
 
-/// The two asks of a stub section (observed 2026-11-27 on 461 T44's own: `l7r-gate tick --land-check 461 <note> T44`, which left
-/// item 12 of the real checklist unanswered; the fixture's checklist asks an item 13 no stub answers).
+// The two asks of a stub section (observed 2026-11-27 on 461 T44's own: `l7r-gate tick --land-check 461 <note> T44`, which left
+// item 12 of the real checklist unanswered; the fixture's checklist asks an item 13 no stub answers).
 const UNREVIEWED: &str = "449-x's plan decisions have no current CLEAR review (feature 243)";
 const NO_APPROACH: &str = "T1's Approach block leaves part A item(s) 13 unanswered";
 
@@ -811,9 +811,9 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
     );
 }
 
-/// 461 T60: a build half's hand-in of the feature's last open box is not asked the feature-close check (`report.md` owed), which its
-/// closing half answers (451 T537's build half refused so at 22:06:03Z on 2026-11-27); a fix's and a measurement's hand-in (no closing
-/// half follows a measurement) and the landing still ask it.
+// 461 T60: a build half's hand-in of the feature's last open box is not asked the feature-close check (`report.md` owed), which its
+// closing half answers (451 T537's build half refused so at 22:06:03Z on 2026-11-27); a fix's and a measurement's hand-in (no closing
+// half follows a measurement) and the landing still ask it.
 #[test]
 fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come() {
     let last = |tag: &str, kind: &str| {
@@ -845,11 +845,11 @@ fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come
     }
 }
 
-/// The feature-close ask's refusal.
+// The feature-close ask's refusal.
 const CLOSE: &str = "this tick would close the feature, and:\n  449-x has no report.md";
 
-/// 461 T75: a measurement owes its section at hand-in as a fix does - its tick at the landing asks it (462 T278's batch stopped
-/// there on 2026-11-28, its section a stub), so the hand-in asks it where the builder that holds the context answers it.
+// 461 T75: a measurement owes its section at hand-in as a fix does - its tick at the landing asks it (462 T278's batch stopped
+// there on 2026-11-28, its section a stub), so the hand-in asks it where the builder that holds the context answers it.
 #[test]
 fn a_fix_a_closing_half_a_measurement_and_an_unbriefed_tree_still_owe_the_section_at_hand_in() {
     for kind in ["fix", "closing-half", "measurement", ""] {
@@ -915,8 +915,8 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
     );
 }
 
-/// 461 T130, plan D19: the base is the CLONE'S switch record's - not the tree's own checkout's copy, and not the environment's,
-/// where a `HAND_IN_BASE=` is refused naming `make tiers`.
+// 461 T130, plan D19: the base is the CLONE'S switch record's - not the tree's own checkout's copy, and not the environment's,
+// where a `HAND_IN_BASE=` is refused naming `make tiers`.
 #[test]
 fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_environment() {
     use l7r_shared::builder_pool::Base;
@@ -955,8 +955,8 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
     assert_eq!(super::base(&tree), Ok(Base::Origin));
 }
 
-/// THE REVIEW TIER AT HAND-IN (461 T171, T173): a fix's hand-in with no plan section reviewed and a Decisions list in its message is
-/// refused at `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
+// THE REVIEW TIER AT HAND-IN (461 T171, T173): a fix's hand-in with no plan section reviewed and a Decisions list in its message is
+// refused at `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
 #[test]
 fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_main() {
     let listed = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";

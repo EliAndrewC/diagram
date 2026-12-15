@@ -1,5 +1,5 @@
-//! A review's gate is its snapshot's (451 T164), on scratch repositories: the verdict, the gate state, the content key and the check of
-//! a unit the review tree snapshotted, judged on that snapshot whatever the clone holds.
+// A review's gate is its snapshot's (451 T164), on scratch repositories: the verdict, the gate state, the content key and the check of
+// a unit the review tree snapshotted, judged on that snapshot whatever the clone holds.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ fn run_in(root: &Path, a: &[&str]) -> Reply {
     cli(&all)
 }
 
-/// The review tree's snapshot of `UNIT` at commit `c1`, key `K1`, its copy whole.
+// The review tree's snapshot of `UNIT` at commit `c1`, key `K1`, its copy whole.
 fn snapped(root: &Path) {
     let dir = format!(".git/review-snapshot/{UNIT}");
     put(
@@ -38,8 +38,8 @@ fn state(root: &Path) -> String {
     run_in(root, &["gate-state", "--unit", UNIT]).stdout
 }
 
-/// RED FIRST (451 T164): the clone's stamp red (another builder's edit), the snapshot's gate green - the verdict was recorded
-/// NOT-REVIEWABLE at the clone's last dispatch key; it is the review's verdict at the snapshot's key now.
+// RED FIRST (451 T164): the clone's stamp red (another builder's edit), the snapshot's gate green - the verdict was recorded
+// NOT-REVIEWABLE at the clone's last dispatch key; it is the review's verdict at the snapshot's key now.
 #[test]
 fn a_verdict_is_judged_by_its_snapshots_gate_not_the_clones() {
     let r = repo("tree-verdict");
@@ -76,7 +76,7 @@ fn a_verdict_is_judged_by_its_snapshots_gate_not_the_clones() {
     assert_eq!(got, want);
 }
 
-/// The snapshot's gate: green only on its own key, running while its runner lives, else red.
+// The snapshot's gate: green only on its own key, running while its runner lives, else red.
 #[test]
 fn the_snapshots_gate_is_green_on_its_key_running_while_alive_else_red() {
     let r = repo("tree-gate");
@@ -94,7 +94,7 @@ fn the_snapshots_gate_is_green_on_its_key_running_while_alive_else_red() {
     assert!(said.stdout.starts_with(&want), "{}", said.stdout);
 }
 
-/// A record with no commit or key, or no unit asked, is no snapshot.
+// A record with no commit or key, or no unit asked, is no snapshot.
 #[test]
 fn a_partial_record_is_no_snapshot() {
     let r = repo("tree-partial");
@@ -108,7 +108,7 @@ fn a_partial_record_is_no_snapshot() {
     assert_eq!(lacking(&r, UNIT), None);
 }
 
-/// A snapshotted unit's check asks nothing of the clone: not whether it is owed there, nor its currency - only that its copy is whole.
+// A snapshotted unit's check asks nothing of the clone: not whether it is owed there, nor its currency - only that its copy is whole.
 #[test]
 fn a_snapshotted_unit_is_checked_on_its_snapshot_alone() {
     let r = repo("tree-check");
@@ -133,9 +133,9 @@ fn a_snapshotted_unit_is_checked_on_its_snapshot_alone() {
     assert!(lacking(&r, UNIT).unwrap().contains("lacks .json .svg .png"));
 }
 
-/// RED FIRST (451 T275): in a linked worktree `.git` is a file, so a snapshot, a gate record and a verdict joined onto `<tree>/.git/`
-/// were never found. They are the clone's, written in its common git directory (the review tree's `--state`, the guard's session
-/// clone), and read there from any tree of it.
+// RED FIRST (451 T275): in a linked worktree `.git` is a file, so a snapshot, a gate record and a verdict joined onto `<tree>/.git/`
+// were never found. They are the clone's, written in its common git directory (the review tree's `--state`, the guard's session
+// clone), and read there from any tree of it.
 #[test]
 fn a_linked_worktree_reads_the_clones_review_state() {
     let r = repo("tree-linked");

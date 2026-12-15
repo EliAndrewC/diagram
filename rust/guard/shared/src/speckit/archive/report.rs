@@ -1,38 +1,38 @@
-//! A feature's `report.md` cut into parts (462 T555): where a feature's report runs past [`MD_BOUND`], the md-size bar, its large
-//! sections move to `report/` beside it, each cut at its table's rows into parts of at most [`MD_BOUND`] bytes, and `report.md`
-//! becomes the index - its title, a note opening "Load this file when:", its small sections inline and, for each moved one, its
-//! heading and its parts. The index stands within the bar too: where its small sections together would pass it, the largest move to
-//! parts until it fits (477 T245). WHY: cut at 64 KiB and only where `archive/` stood, 484's 27,274-byte report.md went out whole
-//! and turned lane-354 red on md-size (2026-12-08, the round arbiter's ruling `ask:report-over-size-bar`).
-//!
-//! WHY (the GM 2026-11-27, 462's request.md, on sessions "naively just opening these very large files and then blowing through their
-//! own context windows"): 451's report.md stood at 1,496,878 bytes after `make archive-split` cut its plan-done.md and tasks-done.md
-//! (observed 2026-11-28, method: `ls -la` of the feature directory), three tables holding 1,448,740 of them - the critical path
-//! 130,450, each task's phases 442,621, each task's decision-log skeleton 875,669 (observed 2026-11-27, method: its `## ` sections
-//! measured). A table is cut between rows, never inside one, each part repeating its section's heading and the table's header so a
-//! part reads alone; a task's rows (the first cell) stay in one part where they fit one.
-//!
-//! WHO READS IT: `make feature-report F= WRITE=1` writes it (through [`write`], split past the bar, 477 T245), the close's
-//! check asks only that `report.md` stands (`reviews/closing.rs`), and the GM and the retro read it. `make archive-split` cuts an
-//! existing report the same way.
+// A feature's `report.md` cut into parts (462 T555): where a feature's report runs past [`MD_BOUND`], the md-size bar, its large
+// sections move to `report/` beside it, each cut at its table's rows into parts of at most [`MD_BOUND`] bytes, and `report.md`
+// becomes the index - its title, a note opening "Load this file when:", its small sections inline and, for each moved one, its
+// heading and its parts. The index stands within the bar too: where its small sections together would pass it, the largest move to
+// parts until it fits (477 T245). WHY: cut at 64 KiB and only where `archive/` stood, 484's 27,274-byte report.md went out whole
+// and turned lane-354 red on md-size (2026-12-08, the round arbiter's ruling `ask:report-over-size-bar`).
+//
+// WHY (the GM 2026-11-27, 462's request.md, on sessions "naively just opening these very large files and then blowing through their
+// own context windows"): 451's report.md stood at 1,496,878 bytes after `make archive-split` cut its plan-done.md and tasks-done.md
+// (observed 2026-11-28, method: `ls -la` of the feature directory), three tables holding 1,448,740 of them - the critical path
+// 130,450, each task's phases 442,621, each task's decision-log skeleton 875,669 (observed 2026-11-27, method: its `## ` sections
+// measured). A table is cut between rows, never inside one, each part repeating its section's heading and the table's header so a
+// part reads alone; a task's rows (the first cell) stay in one part where they fit one.
+//
+// WHO READS IT: `make feature-report F= WRITE=1` writes it (through [`write`], split past the bar, 477 T245), the close's
+// check asks only that `report.md` stands (`reviews/closing.rs`), and the GM and the retro read it. `make archive-split` cuts an
+// existing report the same way.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
 use super::{io, MD_BOUND};
 
-/// The report, feature-relative.
+// The report, feature-relative.
 pub const REPORT: &str = "report.md";
-/// Its parts' directory, feature-relative.
+// Its parts' directory, feature-relative.
 pub const DIR: &str = "report";
-/// A section larger than this moves to parts; a smaller one stays inline in the index. 16 KiB (a GUESS knob, 462 T555): 451's
-/// sections ran 83 to 24,344 bytes but for the three tables.
-/// PROCESS: `FEATURE_CLOSES_WITH_REPORT`
+// A section larger than this moves to parts; a smaller one stays inline in the index. 16 KiB (a GUESS knob, 462 T555): 451's
+// sections ran 83 to 24,344 bytes but for the three tables.
+// PROCESS: `FEATURE_CLOSES_WITH_REPORT`
 pub const INLINE: usize = 16_384;
-/// The line a split report's index carries, so a second split leaves it as it stands.
+// The line a split report's index carries, so a second split leaves it as it stands.
 pub const MARK: &str = "<!-- report split into report/ (462 T555): what is where is below -->";
 
-/// A section's title words, for a part's name: its letters and digits in lower case, words joined by `-`, at most 40 characters.
+// A section's title words, for a part's name: its letters and digits in lower case, words joined by `-`, at most 40 characters.
 pub(super) fn slug(title: &str) -> String {
     let mut out = String::new();
     for w in title
@@ -50,7 +50,7 @@ pub(super) fn slug(title: &str) -> String {
     out
 }
 
-/// A table row's first cell, trimmed (a task id in 451's tables).
+// A table row's first cell, trimmed (a task id in 451's tables).
 fn first_cell(row: &str) -> &str {
     row.trim_start_matches('|')
         .split('|')
@@ -59,17 +59,17 @@ fn first_cell(row: &str) -> &str {
         .trim()
 }
 
-/// One piece of a section: a table row's run of one first cell (`Some(cell)`, under its table's header), or other lines.
+// One piece of a section: a table row's run of one first cell (`Some(cell)`, under its table's header), or other lines.
 struct Unit {
     cell: Option<String>,
     text: String,
     header: Option<String>,
 }
 
-/// `section` (its heading line first) cut at its tables' rows: (the first row's first cell, the last's, the part's text). A part
-/// opens with the section's heading and, where it starts inside a table, that table's header and separator; a section may hold
-/// several tables (451's critical path holds eight). A task's rows stay in one part where they fit half of [`MD_BOUND`]; a longer run
-/// (451's decision-log skeleton held tasks of 120 KB of rows) is cut between rows.
+// `section` (its heading line first) cut at its tables' rows: (the first row's first cell, the last's, the part's text). A part
+// opens with the section's heading and, where it starts inside a table, that table's header and separator; a section may hold
+// several tables (451's critical path holds eight). A task's rows stay in one part where they fit half of [`MD_BOUND`]; a longer run
+// (451's decision-log skeleton held tasks of 120 KB of rows) is cut between rows.
 fn rows_cut(section: &str) -> Vec<(String, String, String)> {
     let lines: Vec<&str> = section.split_inclusive('\n').collect();
     let mut units: Vec<Unit> = Vec::new();
@@ -132,9 +132,9 @@ fn rows_cut(section: &str) -> Vec<(String, String, String)> {
     parts
 }
 
-/// The split of a report's `text`: the index's text and each part's (its path, feature-relative, and its text); None where it is
-/// already split or no larger than [`MD_BOUND`], to be written as it stands. A section past [`INLINE`] moves to parts; where the index
-/// would still pass [`MD_BOUND`], its largest inline section moves too, and so on until it fits or none is left inline (477 T245).
+// The split of a report's `text`: the index's text and each part's (its path, feature-relative, and its text); None where it is
+// already split or no larger than [`MD_BOUND`], to be written as it stands. A section past [`INLINE`] moves to parts; where the index
+// would still pass [`MD_BOUND`], its largest inline section moves too, and so on until it fits or none is left inline (477 T245).
 #[must_use]
 pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>)> {
     if text.len() <= MD_BOUND || text.contains(MARK) {
@@ -156,8 +156,8 @@ pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>
     }
 }
 
-/// The index and parts of a report whose preamble is `head` and whose `## ` sections are `sections`, each kept in the index where
-/// `inline` says so, else cut into parts ([`rows_cut`]).
+// The index and parts of a report whose preamble is `head` and whose `## ` sections are `sections`, each kept in the index where
+// `inline` says so, else cut into parts ([`rows_cut`]).
 fn assemble(
     feature: &str,
     head: &str,
@@ -206,12 +206,12 @@ broadly: grep with `-l` or `-c` first, then read the one part it names.\n\n"
     (index, parts)
 }
 
-/// Write feature directory `d`'s report `text`: split ([`split`]) where it runs past [`MD_BOUND`], whether or not the feature's
-/// records are split under `archive/` (477 T245), else whole; the parts an earlier split left are removed first. The parts written,
-/// feature-relative.
-///
-/// # Errors
-/// A file that cannot be written or removed.
+// Write feature directory `d`'s report `text`: split ([`split`]) where it runs past [`MD_BOUND`], whether or not the feature's
+// records are split under `archive/` (477 T245), else whole; the parts an earlier split left are removed first. The parts written,
+// feature-relative.
+//
+// # Errors
+// A file that cannot be written or removed.
 pub fn write(d: &Path, text: &str) -> Result<Vec<String>, String> {
     let feature = d.file_name().unwrap_or_default().to_string_lossy();
     let split = split(&feature, text);

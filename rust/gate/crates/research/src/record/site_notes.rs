@@ -1,6 +1,6 @@
-//! Footnotes in the record's site (`record/site_notes.py`, feature 301; ported by feature 449 T144). A small page counts its notes from one
-//! and lists only those it cites (the GM, 2026-10-01); the single page keeps one count for everything, a note's key qualified by its page.
-//! A note cited by a later question of the same page is looked up in its page's merged notes, never its own notes file alone (R4).
+// Footnotes in the record's site (`record/site_notes.py`, feature 301; ported by feature 449 T144). A small page counts its notes from one
+// and lists only those it cites (the GM, 2026-10-01); the single page keeps one count for everything, a note's key qualified by its page.
+// A note cited by a later question of the same page is looked up in its page's merged notes, never its own notes file alone (R4).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -10,7 +10,7 @@ use fancy_regex::{Captures, Regex};
 use crate::record::notes::{allocate, number_references, render_note, Notes, Placed, REFERENCE};
 use crate::{caps, re, Error, Result};
 
-/// A source key as a note carries it - linked to the document, or to the registry where it was not read.
+// A source key as a note carries it - linked to the document, or to the registry where it was not read.
 pub static KEY_LINK: LazyLock<Regex> =
     LazyLock::new(|| re(r#"<a href="[^"]*"><code>([a-z0-9][a-z0-9-]*)</code></a>"#));
 
@@ -18,7 +18,7 @@ fn note<'n>(notes: &'n Notes, key: &str) -> Option<&'n String> {
     notes.iter().rev().find(|(k, _)| k == key).map(|(_, b)| b)
 }
 
-/// A note with each source key linking `<prefix><key>` - `#work-` on a small page, `#` on the single page.
+// A note with each source key linking `<prefix><key>` - `#work-` on a small page, `#` on the single page.
 #[must_use]
 pub fn keyed_to(body: &str, prefix: &str) -> String {
     KEY_LINK
@@ -28,10 +28,10 @@ pub fn keyed_to(body: &str, prefix: &str) -> String {
         .into_owned()
 }
 
-/// A question with its references numbered from 1, and its notes in number order: only the notes this question cites are placed.
-///
-/// # Errors
-/// [`allocate`]'s: a malformed key, or a reference no note defines.
+// A question with its references numbered from 1, and its notes in number order: only the notes this question cites are placed.
+//
+// # Errors
+// [`allocate`]'s: a malformed key, or a reference no note defines.
 pub fn small_page(
     question: &str,
     page_notes: &Notes,
@@ -50,7 +50,7 @@ pub fn small_page(
     Ok((number_references(question, &placed, ""), placed))
 }
 
-/// The foot of a small page: its notes, numbered, each with its way back; then the works they cite.
+// The foot of a small page: its notes, numbered, each with its way back; then the works they cite.
 #[must_use]
 pub fn foot(placed: &[Placed], works: &str) -> String {
     if placed.is_empty() {
@@ -71,10 +71,10 @@ pub fn foot(placed: &[Placed], works: &str) -> String {
     )
 }
 
-/// One count through the whole single page: a note placed the first time it is cited, each reference id unique (`fnref-N-2`).
+// One count through the whole single page: a note placed the first time it is cited, each reference id unique (`fnref-N-2`).
 #[derive(Debug, Default)]
 pub struct Numbering {
-    /// (page, the note), in number order.
+    // (page, the note), in number order.
     pub placed: Vec<(String, Placed)>,
     numbers: HashMap<(String, String), usize>,
     used: HashMap<usize, usize>,
@@ -86,10 +86,10 @@ impl Numbering {
         Self::default()
     }
 
-    /// `question` with every reference numbered in the single page's count, placing each note the first time.
-    ///
-    /// # Errors
-    /// A reference no note of its page defines (`NoteError`).
+    // `question` with every reference numbered in the single page's count, placing each note the first time.
+    //
+    // # Errors
+    // A reference no note of its page defines (`NoteError`).
     pub fn number(
         &mut self,
         question: &str,

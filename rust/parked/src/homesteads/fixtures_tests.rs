@@ -1,7 +1,7 @@
-//! The fixtures' unit tests (feature 444 T30).
-//!
-//! Research:
-//!     the fixtures' tests - NONE: fixtures and assertions, deciding nothing about the place
+// The fixtures' unit tests (feature 444 T30).
+//
+// Research:
+//     the fixtures' tests - NONE: fixtures and assertions, deciding nothing about the place
 #![expect(
     clippy::float_cmp,
     clippy::too_many_lines,

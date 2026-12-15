@@ -1,64 +1,64 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
 // PROCESS: `POOL_TREES_KEPT_BUSY.ready_entry`
-//! THE BUILDERS' QUEUE, AS A FILE CODE READS (feature 451 T313, with T395 and the first half of T297; the GM, 2026-11-26: "what you
-//! are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to keep
-//! our tasks in flight"). Measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`): the three warm pool trees stood
-//! idle 336 of 1,440 tree-minutes (23%) with the queue never short - the queue was prose (`queue.md`), so no code could name the
-//! next task. Here: the file's one format ([`parse`]), each entry's state computed and never typed ([`states`]), the overlap of two
-//! entries' files ([`overlap`], T297), the next entry to hand out ([`next`]) and the one rule the Stop guard asks ([`idle`]). The
-//! gate lists and writes it (`rust/gate/crates/task/src/builder_queue.rs`: `make queue`, `make queue-add`, `make builder-next`,
-//! `make builder-done`'s last block); the guard reads it (`rust/guard/src/guards/pool_idle_hooks.rs`).
-//!
-//! THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
-//!
-//! ```text
-//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
-//! ```
-//!
-//! WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK OF `queue.md`: a tab is the hand edit's hazard - it cannot be seen,
-//! an editor may write spaces for it, and a row of nine columns one cell short reads as another row. Here only the two words every
-//! entry has are placed by position (what `make builder-brief` takes as `T=` and `KIND=`); every other field is named, in any order,
-//! split on any whitespace, so a missing or misspelled field is refused by its name and line. A file of its own, because a fence in
-//! prose can be broken by an edit of the prose, and the prose queue went stale beside its own entries (2026-11-26, 20:10 UTC).
-//!
-//! AN ENTRY IS ONE DISPATCH, and READY means `make builder-brief` will take it. Its state, the first that holds:
-//!
-//! 1. `landed` - each of its tasks' boxes is ticked in the clone's `tasks.md` or archived in its `tasks-done.md`;
-//! 2. `built` - a `done` line of the pool's log (`make builder-done`) NAMES this entry or a later one of its tasks (`"entry": k`,
-//!    the entry's ordinal among its first task's lines, which `make builder-next` prints as `ENTRY=k` and `make builder-brief` logs
-//!    beside the take; 451 T313's review, round 1): so two runs for one entry end it once, and a kept tree's one run ends the halves
-//!    through the one it names. A done line naming none (written before this, or a tree briefed without `ENTRY=`) counts, as it
-//!    did: each task's first entry is ended by its first such line, its second by its second. So a line STAYS IN THE FILE UNTIL ITS
-//!    TASK IS LANDED - removing a line renames the entries after it - and a task that needs another builder gets another line;
-//! 3. `waiting` on an earlier entry of one of its tasks that is not yet built (a closing half behind its build half);
-//! 4. `in flight` - a pool tree is held for one of its tasks;
-//! 5. `waiting` on a task its `waits=` names that is neither ticked (its box read on `develop` at `staged`, 486 T04) nor carried, or whose last done commit is not yet on origin/main
-//!    (named with it; 470 T19 - the carry onto `staging` is no landing; at `start-base` `develop` a commit `develop` holds is met,
-//!    being in the tree a builder starts from, 477 T61, and one `staging` holds for an entry whose handout starts at `staging`'s tip,
-//!    [`staging_start`], lane-259 f329), or on the GM (`waits=GM`, ended by editing the
-//!    word out - and only while an open GM question names it, 468 T90, [`gm`]), or on a lane batch not yet landed (`waits=lane:<batch|repair>`,
-//!    468 T94, [`lane`]: ended on its own when the batch, or the repair entry's batch, lands), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
-//!    drain and T140's cutover, plan D7, every pool tree free - never READY to `make builder-next` whatever lands, listed by
-//!    `make queue` as the session's, ended by editing the word out), or on a task its own feature has no box for, named so (470 T37: a bare id is the line's feature's) - never on the carry of a done commit of one of its own tasks: `make builder-tree` applies that commit onto the
-//!    handout uncommitted and the entry's done supersedes its ref (461 T09, T48; 451 T398 made it wait);
-//! 6. `READY`.
-//!
-//! "Carried" is read from the refs alone: a task's done commit waits while `refs/l7r/done/<feature>-<task>` stands, which `make
-//! carry` deletes at its verified end. A carry finished by hand leaves the ref until the next `make builder-done` clears it, so
-//! such an entry waits a little longer than `make builder-trees` says it must - the safe side.
-//!
-//! THE OVERLAP RULE (T297): two entries overlap where a crate or a path of one is a crate or a path of the other, or lies under it
-//! by whole path components (`rust/guard` holds `rust/guard/src/lib.rs`, not `rust/guardian`). An entry with no crates and no files
-//! (a measurement) overlaps nothing. The next entry is, among the READY ones that overlap no entry in flight, an open performance
-//! task's first (FR-013 under SC-006: its `[perf]` tag or its `PERF=1` checklist, [`perf_of`]), then the queue's order; `waits=alone` is
-//! skipped while any pool tree is held, and while an `alone` entry is in flight nothing else is offered. A held tree whose task
-//! the queue does not list is named here (`unchecked`); the ranking checks every piece of work against every held tree by the paths
-//! its entry or box line names (470 T27, [`policy::held`]).
-//!
-//! FIRST OF ALL (451 T313's round-3 ruling, T421): an open performance task of an active feature that no queue line names
-//! ([`unlisted`]) is named before any entry, with the `make queue-add` that writes its line. Across queues the pick is the
-//! scheduling policy's ([`policy::ranked`], 461 T82; `offer`, the rule of its own it replaced, is deleted) - the Stop guard's rule
-//! and every gate command's that hands work out alike.
+// THE BUILDERS' QUEUE, AS A FILE CODE READS (feature 451 T313, with T395 and the first half of T297; the GM, 2026-11-26: "what you
+// are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to keep
+// our tasks in flight"). Measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`): the three warm pool trees stood
+// idle 336 of 1,440 tree-minutes (23%) with the queue never short - the queue was prose (`queue.md`), so no code could name the
+// next task. Here: the file's one format ([`parse`]), each entry's state computed and never typed ([`states`]), the overlap of two
+// entries' files ([`overlap`], T297), the next entry to hand out ([`next`]) and the one rule the Stop guard asks ([`idle`]). The
+// gate lists and writes it (`rust/gate/crates/task/src/builder_queue.rs`: `make queue`, `make queue-add`, `make builder-next`,
+// `make builder-done`'s last block); the guard reads it (`rust/guard/src/guards/pool_idle_hooks.rs`).
+//
+// THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
+//
+// ```text
+// <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+// ```
+//
+// WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK OF `queue.md`: a tab is the hand edit's hazard - it cannot be seen,
+// an editor may write spaces for it, and a row of nine columns one cell short reads as another row. Here only the two words every
+// entry has are placed by position (what `make builder-brief` takes as `T=` and `KIND=`); every other field is named, in any order,
+// split on any whitespace, so a missing or misspelled field is refused by its name and line. A file of its own, because a fence in
+// prose can be broken by an edit of the prose, and the prose queue went stale beside its own entries (2026-11-26, 20:10 UTC).
+//
+// AN ENTRY IS ONE DISPATCH, and READY means `make builder-brief` will take it. Its state, the first that holds:
+//
+// 1. `landed` - each of its tasks' boxes is ticked in the clone's `tasks.md` or archived in its `tasks-done.md`;
+// 2. `built` - a `done` line of the pool's log (`make builder-done`) NAMES this entry or a later one of its tasks (`"entry": k`,
+//    the entry's ordinal among its first task's lines, which `make builder-next` prints as `ENTRY=k` and `make builder-brief` logs
+//    beside the take; 451 T313's review, round 1): so two runs for one entry end it once, and a kept tree's one run ends the halves
+//    through the one it names. A done line naming none (written before this, or a tree briefed without `ENTRY=`) counts, as it
+//    did: each task's first entry is ended by its first such line, its second by its second. So a line STAYS IN THE FILE UNTIL ITS
+//    TASK IS LANDED - removing a line renames the entries after it - and a task that needs another builder gets another line;
+// 3. `waiting` on an earlier entry of one of its tasks that is not yet built (a closing half behind its build half);
+// 4. `in flight` - a pool tree is held for one of its tasks;
+// 5. `waiting` on a task its `waits=` names that is neither ticked (its box read on `develop` at `staged`, 486 T04) nor carried, or whose last done commit is not yet on origin/main
+//    (named with it; 470 T19 - the carry onto `staging` is no landing; at `start-base` `develop` a commit `develop` holds is met,
+//    being in the tree a builder starts from, 477 T61, and one `staging` holds for an entry whose handout starts at `staging`'s tip,
+//    [`staging_start`], lane-259 f329), or on the GM (`waits=GM`, ended by editing the
+//    word out - and only while an open GM question names it, 468 T90, [`gm`]), or on a lane batch not yet landed (`waits=lane:<batch|repair>`,
+//    468 T94, [`lane`]: ended on its own when the batch, or the repair entry's batch, lands), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
+//    drain and T140's cutover, plan D7, every pool tree free - never READY to `make builder-next` whatever lands, listed by
+//    `make queue` as the session's, ended by editing the word out), or on a task its own feature has no box for, named so (470 T37: a bare id is the line's feature's) - never on the carry of a done commit of one of its own tasks: `make builder-tree` applies that commit onto the
+//    handout uncommitted and the entry's done supersedes its ref (461 T09, T48; 451 T398 made it wait);
+// 6. `READY`.
+//
+// "Carried" is read from the refs alone: a task's done commit waits while `refs/l7r/done/<feature>-<task>` stands, which `make
+// carry` deletes at its verified end. A carry finished by hand leaves the ref until the next `make builder-done` clears it, so
+// such an entry waits a little longer than `make builder-trees` says it must - the safe side.
+//
+// THE OVERLAP RULE (T297): two entries overlap where a crate or a path of one is a crate or a path of the other, or lies under it
+// by whole path components (`rust/guard` holds `rust/guard/src/lib.rs`, not `rust/guardian`). An entry with no crates and no files
+// (a measurement) overlaps nothing. The next entry is, among the READY ones that overlap no entry in flight, an open performance
+// task's first (FR-013 under SC-006: its `[perf]` tag or its `PERF=1` checklist, [`perf_of`]), then the queue's order; `waits=alone` is
+// skipped while any pool tree is held, and while an `alone` entry is in flight nothing else is offered. A held tree whose task
+// the queue does not list is named here (`unchecked`); the ranking checks every piece of work against every held tree by the paths
+// its entry or box line names (470 T27, [`policy::held`]).
+//
+// FIRST OF ALL (451 T313's round-3 ruling, T421): an open performance task of an active feature that no queue line names
+// ([`unlisted`]) is named before any entry, with the `make queue-add` that writes its line. Across queues the pick is the
+// scheduling policy's ([`policy::ranked`], 461 T82; `offer`, the rule of its own it replaced, is deleted) - the Stop guard's rule
+// and every gate command's that hands work out alike.
 // GUARD_EDIT_OK: feature 461 T82 - offer deleted, every handout path reads policy::ranked (FR-011)
 // GUARD_EDIT_OK: feature 451 T313 - a new operation, the builders' queue, which the gate lists and the pool-idle guard reads
 
@@ -95,75 +95,75 @@ pub use facts::{facts, filed_in, Reads};
 use facts::{key_of, perf_of};
 pub use flags::{flag, flagged};
 
-/// The queue's file, in a feature's directory.
+// The queue's file, in a feature's directory.
 pub const FILE: &str = "queue.txt";
-/// The pool's log, in the git common directory, where `make builder-done` writes a `done` line.
+// The pool's log, in the git common directory, where `make builder-done` writes a `done` line.
 pub const LOG: &str = "builder-pool.log";
-/// Where a done commit is kept until it is carried: `refs/l7r/done/<feature>-<task>`.
+// Where a done commit is kept until it is carried: `refs/l7r/done/<feature>-<task>`.
 pub const DONE_REFS: &str = "refs/l7r/done/";
-/// The settled count of builders at once, which the pool is kept at unless `L7R_BUILDERS` says otherwise. GUESS, a knob, an interim
-/// 4 (2026-11-28): the four trees the session ran all of 2026-11-27 and 28 by `L7R_BUILDERS=4`, which fit (the night's sampler, 02:00Z
-/// to 15:00Z: memory peak 59% of 10 GiB at four against 31% at three, no OOM, CPU stall 1.04 s a sample against 0.69 s) - a reading of
-/// resources only, not of throughput, which integration bounded that night; 461 T35 measures 3, 4 and 5 through the lane over like
-/// windows and sets it (the GM, 2026-11-27: "do those measurements and then settle on something for now"). Was 3, the warm trees run
-/// by hand on 2026-11-26 (451 T313).
-/// PROCESS: `MEASURED_MAX_BUILDERS`
+// The settled count of builders at once, which the pool is kept at unless `L7R_BUILDERS` says otherwise. GUESS, a knob, an interim
+// 4 (2026-11-28): the four trees the session ran all of 2026-11-27 and 28 by `L7R_BUILDERS=4`, which fit (the night's sampler, 02:00Z
+// to 15:00Z: memory peak 59% of 10 GiB at four against 31% at three, no OOM, CPU stall 1.04 s a sample against 0.69 s) - a reading of
+// resources only, not of throughput, which integration bounded that night; 461 T35 measures 3, 4 and 5 through the lane over like
+// windows and sets it (the GM, 2026-11-27: "do those measurements and then settle on something for now"). Was 3, the warm trees run
+// by hand on 2026-11-26 (451 T313).
+// PROCESS: `MEASURED_MAX_BUILDERS`
 pub const BUILDERS: usize = 4;
-/// A builder's kinds, as `make builder-brief` takes them.
+// A builder's kinds, as `make builder-brief` takes them.
 pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"];
-/// What a `waits=session` entry waits on, as `make queue` lists it (470 T72).
+// What a `waits=session` entry waits on, as `make queue` lists it (470 T72).
 pub const SESSION: &str =
     "the coordinating session (waits=session: it runs this itself, never a builder)";
 
 const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]";
 const EMPTY: &str = "the queue is empty: each entry is landed, built or in flight";
 
-/// One entry: a dispatch of `tasks` as `kind`.
+// One entry: a dispatch of `tasks` as `kind`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "load, gm, alone and session are four independent words of a queue line, each read alone; 470 T72's session made the fourth"
 )]
 pub struct Entry {
-    /// Its line in the file, from 1.
+    // Its line in the file, from 1.
     pub line: usize,
     pub tasks: Vec<String>,
     pub kind: String,
-    /// `JOBS=`, `MEASURES=` and `LOAD=1` of its brief; empty and false where the line names none.
+    // `JOBS=`, `MEASURES=` and `LOAD=1` of its brief; empty and false where the line names none.
     pub jobs: String,
     pub measures: String,
     pub load: bool,
-    /// The crate directories and the files or path prefixes it is expected to change, no trailing slash.
+    // The crate directories and the files or path prefixes it is expected to change, no trailing slash.
     pub crates: Vec<String>,
     pub files: Vec<String>,
-    /// The tasks that must be landed or carried first.
+    // The tasks that must be landed or carried first.
     pub waits: Vec<String>,
-    /// It waits on a decision of the GM's: the open question `gm_row` names (`<feature>#<row>`), or with none one naming its task.
+    // It waits on a decision of the GM's: the open question `gm_row` names (`<feature>#<row>`), or with none one naming its task.
     pub gm: bool,
     pub gm_row: String,
-    /// It waits on the lane (468 T94): each batch or repair id whose batch must land first ([`lane`]).
+    // It waits on the lane (468 T94): each batch or repair id whose batch must land first ([`lane`]).
     pub lane: Vec<String>,
-    /// It runs with no other task in flight.
+    // It runs with no other task in flight.
     pub alone: bool,
-    /// The coordinating session runs it itself, never a builder (470 T72): it waits on [`SESSION`] until the word is edited out.
+    // The coordinating session runs it itself, never a builder (470 T72): it waits on [`SESSION`] until the word is edited out.
     pub session: bool,
     // GUARD_EDIT_OK: feature 485 T02 - the procedure a task's line names, copied onto its entry (plan D1)
-    /// The procedure its task's line names (`[procedure: <name>]`, [`crate::procedure`]), copied by `make queue-add`; empty for the
-    /// default (485 T02).
+    // The procedure its task's line names (`[procedure: <name>]`, [`crate::procedure`]), copied by `make queue-add`; empty for the
+    // default (485 T02).
     #[serde(default)]
     pub procedure: String,
     pub note: String,
-    /// ITS NAME AMONG ITS FIRST TASK'S LINES, from 1 (451 T313's review, round 1): `make builder-brief ENTRY=` records it and
-    /// `make builder-done` writes it on its `done` line, so an entry is built when a done line names it. Stable while lines stay
-    /// until their task lands; a bundle is named by its first task, as `make builder-done`'s `T=` names it first.
+    // ITS NAME AMONG ITS FIRST TASK'S LINES, from 1 (451 T313's review, round 1): `make builder-brief ENTRY=` records it and
+    // `make builder-done` writes it on its `done` line, so an entry is built when a done line names it. Stable while lines stay
+    // until their task lands; a bundle is named by its first task, as `make builder-done`'s `T=` names it first.
     pub ordinal: usize,
 }
 
 // GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box is a task id to every reader
-/// A TASK ID: `T` and digits, one lowercase letter after them allowed - a late note's own box (`T07a`, the task crate's
-/// `tick/late.rs`). The one reading of an id: the queue's entries and boxes, `Built here:` and `Completes:` lines, and `ALSO=`. WHY
-/// (477 T161): each read `T` and digits alone, so 481 T07a was never ranked, `ALSO=T07a` was refused and a `Built here: T07a` line
-/// named nothing.
+// A TASK ID: `T` and digits, one lowercase letter after them allowed - a late note's own box (`T07a`, the task crate's
+// `tick/late.rs`). The one reading of an id: the queue's entries and boxes, `Built here:` and `Completes:` lines, and `ALSO=`. WHY
+// (477 T161): each read `T` and digits alone, so 481 T07a was never ranked, `ALSO=T07a` was refused and a `Built here: T07a` line
+// named nothing.
 #[must_use]
 pub fn is_task(word: &str) -> bool {
     word.strip_prefix('T').is_some_and(|n| {
@@ -174,7 +174,7 @@ pub fn is_task(word: &str) -> bool {
     })
 }
 
-/// A field's comma-separated list, `-` and nothing both none, a path's trailing slash dropped.
+// A field's comma-separated list, `-` and nothing both none, a path's trailing slash dropped.
 fn list(value: &str) -> Vec<String> {
     value
         .split(',')
@@ -193,13 +193,13 @@ fn or_none(items: &[String]) -> String {
 }
 
 impl Entry {
-    /// Its tasks as a command names them: `T313`, a bundle `T313,T395`.
+    // Its tasks as a command names them: `T313`, a bundle `T313,T395`.
     #[must_use]
     pub fn name(&self) -> String {
         self.tasks.join(",")
     }
 
-    /// The entry as its line of the file.
+    // The entry as its line of the file.
     #[must_use]
     pub fn text(&self) -> String {
         let mut out = format!("{} {}", self.name(), self.kind);
@@ -234,7 +234,7 @@ impl Entry {
         out
     }
 
-    /// The command that hands it out, for the feature keyed `key`.
+    // The command that hands it out, for the feature keyed `key`.
     #[must_use]
     pub fn command(&self, key: &str) -> String {
         let mut out = format!(
@@ -262,7 +262,7 @@ impl Entry {
     }
 }
 
-/// One line as an entry, or why it is none.
+// One line as an entry, or why it is none.
 fn entry(line: usize, raw: &str) -> Result<Entry, String> {
     let flat = raw.replace('\t', " ");
     let (head, note) = flat.split_once(" note=").unwrap_or((&flat, ""));
@@ -332,10 +332,10 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
     Ok(e)
 }
 
-/// The queue's entries in order.
-///
-/// # Errors
-/// Every malformed line, one line each: `queue.txt line <n>: <why>: <the line>`.
+// The queue's entries in order.
+//
+// # Errors
+// Every malformed line, one line each: `queue.txt line <n>: <why>: <the line>`.
 pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
     let (mut entries, mut errors) = (Vec::new(), Vec::new());
     for (i, raw) in text.lines().enumerate() {
@@ -362,7 +362,7 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
     }
 }
 
-/// The path two entries share (the module's overlap rule), the shorter of the pair; none where they share none.
+// The path two entries share (the module's overlap rule), the shorter of the pair; none where they share none.
 #[must_use]
 pub fn overlap(a: &Entry, b: &Entry) -> Option<String> {
     let under = |p: &str, q: &str| p == q || q.strip_prefix(p).is_some_and(|r| r.starts_with('/'));
@@ -372,88 +372,88 @@ pub fn overlap(a: &Entry, b: &Entry) -> Option<String> {
     })
 }
 
-/// An entry's state (the module's doc).
+// An entry's state (the module's doc).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum State {
     Landed,
-    /// Its done commit is made; the words say whether the carry or the landing is owed.
+    // Its done commit is made; the words say whether the carry or the landing is owed.
     Built(String),
-    /// The pool tree held for it.
+    // The pool tree held for it.
     InFlight(PathBuf),
-    /// What it waits on.
+    // What it waits on.
     Waiting(String),
     Ready,
 }
 
-/// What the states are computed from, for the feature keyed `key`.
+// What the states are computed from, for the feature keyed `key`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Facts {
     pub key: String,
-    /// The tasks whose boxes are ticked.
+    // The tasks whose boxes are ticked.
     pub ticked: BTreeSet<String>,
     // GUARD_EDIT_OK: feature 486 T04 - a wait's box read on develop (plan D6)
     // PROCESS: TASK_TICK_BRANCH.waits_read_develop
-    /// THE BOXES A WAIT READS (486 T04, plan D6): the tasks ticked on `develop` at `hand-in-base` `staged`, `ticked` elsewhere - a
-    /// `waits=` on a task ticked on `staging` alone (handed in, not promoted) is not met. Filled by [`board`] where an entry waits
-    /// ([`facts::promoted`]).
+    // THE BOXES A WAIT READS (486 T04, plan D6): the tasks ticked on `develop` at `hand-in-base` `staged`, `ticked` elsewhere - a
+    // `waits=` on a task ticked on `staging` alone (handed in, not promoted) is not met. Filled by [`board`] where an entry waits
+    // ([`facts::promoted`]).
     #[serde(default)]
     pub promoted: BTreeSet<String>,
-    /// Every held tree of the clone's pool, whatever feature holds it.
+    // Every held tree of the clone's pool, whatever feature holds it.
     pub held: Vec<Tree>,
-    /// The done lines of the pool's log that name no entry (written before entries were named), counted for each task.
+    // The done lines of the pool's log that name no entry (written before entries were named), counted for each task.
     pub dones: BTreeMap<String, usize>,
     // GUARD_EDIT_OK: feature 477 T538 - a build half's unentried done line ends no closing-half entry
-    /// THE DONE LINES OF A BUILD HALF NAMING NO ENTRY (477 T538), counted for each task, a part of `dones`: a build half run with no
-    /// queue line (the run list's unlisted work) ends only build-half entries ([`through`]), never its closing half's.
+    // THE DONE LINES OF A BUILD HALF NAMING NO ENTRY (477 T538), counted for each task, a part of `dones`: a build half run with no
+    // queue line (the run list's unlisted work) ends only build-half entries ([`through`]), never its closing half's.
     #[serde(default)]
     pub halves: BTreeMap<String, usize>,
-    /// The done lines that name an entry: their tasks, as `make builder-done`'s `T=` named them, and the entry's ordinal.
+    // The done lines that name an entry: their tasks, as `make builder-done`'s `T=` named them, and the entry's ordinal.
     pub named: Vec<(Vec<String>, usize)>,
-    /// The tasks with a done commit not yet carried.
+    // The tasks with a done commit not yet carried.
     pub uncarried: BTreeSet<String>,
-    /// The tasks whose newest hand-in the lane's log reads EJECTED (461 T136, D21 step 3's rule (ii)), with the repair it names:
-    /// never "carried" for a `waits=` on it, whatever its refs say.
+    // The tasks whose newest hand-in the lane's log reads EJECTED (461 T136, D21 step 3's rule (ii)), with the repair it names:
+    // never "carried" for a `waits=` on it, whatever its refs say.
     pub ejected: BTreeMap<String, String>,
-    /// THE BOXES AN EJECTED CHANGE FILED (461 T136, D21 step 3's rule (iii)): each task an ejected hand-in's commit added to
-    /// `tasks.md`, with the ejected task it waits on as if its line said `waits=`, until that task's repair is on `develop`.
+    // THE BOXES AN EJECTED CHANGE FILED (461 T136, D21 step 3's rule (iii)): each task an ejected hand-in's commit added to
+    // `tasks.md`, with the ejected task it waits on as if its line said `waits=`, until that task's repair is on `develop`.
     pub filed: BTreeMap<String, String>,
-    /// Each open box of `tasks.md`: its id and the rest of its line.
+    // Each open box of `tasks.md`: its id and the rest of its line.
     pub open: BTreeMap<String, String>,
-    /// THE WAITED-ON TASKS HANDED IN, NOT LANDED (470 T19): each unticked task some entry's `waits=` names whose last done commit is
-    /// not on origin/main (nor on `develop` at `start-base` `develop`, 477 T61), with that commit - filled by [`board`] before the states ([`facts::unlanded`]).
+    // THE WAITED-ON TASKS HANDED IN, NOT LANDED (470 T19): each unticked task some entry's `waits=` names whose last done commit is
+    // not on origin/main (nor on `develop` at `start-base` `develop`, 477 T61), with that commit - filled by [`board`] before the states ([`facts::unlanded`]).
     pub unlanded: BTreeMap<String, String>,
-    /// A BUILDER'S TREE STARTS AT `develop`'s TIP (`start-base` `develop`, [`facts::develop_start`]; 477 T61): a waited-on hand-in
-    /// `develop` holds meets its wait, and an unmet one is named "not yet on develop or origin/main" - filled by [`board`].
+    // A BUILDER'S TREE STARTS AT `develop`'s TIP (`start-base` `develop`, [`facts::develop_start`]; 477 T61): a waited-on hand-in
+    // `develop` holds meets its wait, and an unmet one is named "not yet on develop or origin/main" - filled by [`board`].
     pub develop: bool,
-    /// THE WAITS MET ON `staging` (477 T61, lane-259 f329): by each entry's line, its waited-on tasks whose unlanded done commit `staging`
-    /// holds, where the entry's handout starts at `staging`'s tip ([`staging_start::staging_start`] gives a reason) - the tree it starts
-    /// from holds them, the test `make builder-brief` applies. Every other entry's staging-only commit still waits (470 T19). Filled
-    /// by [`board`] ([`facts::staging_met`]).
+    // THE WAITS MET ON `staging` (477 T61, lane-259 f329): by each entry's line, its waited-on tasks whose unlanded done commit `staging`
+    // holds, where the entry's handout starts at `staging`'s tip ([`staging_start::staging_start`] gives a reason) - the tree it starts
+    // from holds them, the test `make builder-brief` applies. Every other entry's staging-only commit still waits (470 T19). Filled
+    // by [`board`] ([`facts::staging_met`]).
     pub staged: BTreeMap<usize, BTreeSet<String>>,
-    /// THE WAITED-ON TASKS THE FEATURE LACKS (470 T37): each task some entry's `waits=` names with no box, open or ticked, in the
-    /// feature's `tasks.md` or `tasks-done.md` - waited on, named so, never met: a bare `waits=` id is the line's own feature's.
+    // THE WAITED-ON TASKS THE FEATURE LACKS (470 T37): each task some entry's `waits=` names with no box, open or ticked, in the
+    // feature's `tasks.md` or `tasks-done.md` - waited on, named so, never met: a bare `waits=` id is the line's own feature's.
     pub unboxed: BTreeSet<String>,
-    /// The open tasks of READY entries that are performance work (FR-013), filled by [`board`] before [`next`].
+    // The open tasks of READY entries that are performance work (FR-013), filled by [`board`] before [`next`].
     pub perf: BTreeSet<String>,
-    /// Each GM wait's open question by its entry's line, none where none holds it ([`gm::all`], 468 T90).
+    // Each GM wait's open question by its entry's line, none where none holds it ([`gm::all`], 468 T90).
     pub gm_asked: BTreeMap<usize, Option<String>>,
-    /// Each lane wait's batch and its state by its id, none where the lane's log forms no such batch ([`lane::all`], 468 T94).
+    // Each lane wait's batch and its state by its id, none where the lane's log forms no such batch ([`lane::all`], 468 T94).
     pub lane: BTreeMap<String, lane::Resolved>,
     // GUARD_EDIT_OK: feature 477 T526 - a task line's day-after clause
-    /// EACH ENTRY HELD BY A TASK LINE'S DAY-AFTER CLAUSE STILL WITHIN ITS DAY, by its line ([`lined::days`], 477 T526).
+    // EACH ENTRY HELD BY A TASK LINE'S DAY-AFTER CLAUSE STILL WITHIN ITS DAY, by its line ([`lined::days`], 477 T526).
     #[serde(default)]
     pub days: BTreeMap<usize, Vec<String>>,
 }
 
-/// HOW FAR EACH TASK'S ENTRIES ARE ENDED (451 T313's review, round 1, the T416 case): a done line naming its entry ends that
-/// entry and every earlier entry of its tasks - the entry's ordinal among each task's lines, the larger of that and the count -
-/// so two runs for one entry end it once, and a kept tree's one run ends the halves through the one it names. A done line naming
-/// none, or an entry the queue no longer holds, counts one entry, as before. The larger, not the sum: a successor briefed with no
-/// `ENTRY=` after one that named it ends no further entry, so the queue offers an entry again (seen) rather than skip one (unseen).
-///
-/// A BUILD HALF'S DONE LINE NAMING NONE (477 T538) ends no more of a task's entries than the queue holds build halves of it: found
-/// 2026-12-14, 486 T06's and T12's build halves ran from the run list with no queue line, and each one's done line ended the closing
-/// half queued after it - read `built`, never READY, so the runner never briefed it and T10, T13, T14 and T17 sat behind T06.
+// HOW FAR EACH TASK'S ENTRIES ARE ENDED (451 T313's review, round 1, the T416 case): a done line naming its entry ends that
+// entry and every earlier entry of its tasks - the entry's ordinal among each task's lines, the larger of that and the count -
+// so two runs for one entry end it once, and a kept tree's one run ends the halves through the one it names. A done line naming
+// none, or an entry the queue no longer holds, counts one entry, as before. The larger, not the sum: a successor briefed with no
+// `ENTRY=` after one that named it ends no further entry, so the queue offers an entry again (seen) rather than skip one (unseen).
+//
+// A BUILD HALF'S DONE LINE NAMING NONE (477 T538) ends no more of a task's entries than the queue holds build halves of it: found
+// 2026-12-14, 486 T06's and T12's build halves ran from the run list with no queue line, and each one's done line ended the closing
+// half queued after it - read `built`, never READY, so the runner never briefed it and T10, T13, T14 and T17 sat behind T06.
 fn through(entries: &[Entry], f: &Facts) -> BTreeMap<String, usize> {
     let mut count = f.dones.clone();
     for (t, h) in &f.halves {
@@ -572,7 +572,7 @@ fn state(
     }
 }
 
-/// Each entry's state, in the queue's order.
+// Each entry's state, in the queue's order.
 #[must_use]
 pub fn states(entries: &[Entry], f: &Facts) -> Vec<State> {
     // how many entries so far name a task, and the line of a task's earlier entry that is not yet built
@@ -595,25 +595,25 @@ pub fn states(entries: &[Entry], f: &Facts) -> Vec<State> {
     out
 }
 
-/// The entry to hand out next.
+// The entry to hand out next.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Next {
-    /// The READY entry that overlaps nothing in flight, an open performance task's first (FR-013), by its index.
+    // The READY entry that overlaps nothing in flight, an open performance task's first (FR-013), by its index.
     pub pick: Option<usize>,
-    /// Each READY entry passed over before it, with why.
+    // Each READY entry passed over before it, with why.
     pub skipped: Vec<(usize, String)>,
-    /// The holders of the trees held for a task the queue does not list: their files are unknown, and they hold nothing back.
+    // The holders of the trees held for a task the queue does not list: their files are unknown, and they hold nothing back.
     pub unchecked: Vec<String>,
-    /// Why there is no pick; empty where there is one.
+    // Why there is no pick; empty where there is one.
     pub none: String,
-    /// The pick is an open performance task's entry (FR-013).
+    // The pick is an open performance task's entry (FR-013).
     pub perf: bool,
     // GUARD_EDIT_OK: feature 461 T81 - every READY entry free to hand out, which the policy's reader ranks (FR-011)
-    /// Every READY entry that overlaps nothing in flight (`alone` kept), in the queue's order: what [`policy::ranked`] ranks.
+    // Every READY entry that overlaps nothing in flight (`alone` kept), in the queue's order: what [`policy::ranked`] ranks.
     pub free: Vec<usize>,
 }
 
-/// The next entry of `entries`, whose states are `states` (the module's overlap rule).
+// The next entry of `entries`, whose states are `states` (the module's overlap rule).
 #[must_use]
 pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
     let flying: Vec<&Entry> = entries
@@ -708,7 +708,7 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
     }
 }
 
-/// The feature directories of `clone` that hold a queue, in name order.
+// The feature directories of `clone` that hold a queue, in name order.
 #[must_use]
 pub fn queues(clone: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
@@ -719,7 +719,7 @@ pub fn queues(clone: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-/// A feature's queue as it stands: its entries, each one's state, the facts they were computed from and the next entry.
+// A feature's queue as it stands: its entries, each one's state, the facts they were computed from and the next entry.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Board {
     pub key: String,
@@ -729,18 +729,18 @@ pub struct Board {
     pub next: Next,
 }
 
-/// The queue of the feature at `dir`, read and computed.
-///
-/// # Errors
-/// The file cannot be read, or holds a malformed line ([`parse`]'s error, each line under the file's path).
+// The queue of the feature at `dir`, read and computed.
+//
+// # Errors
+// The file cannot be read, or holds a malformed line ([`parse`]'s error, each line under the file's path).
 pub fn board(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Result<Board, String> {
     board_in(clone, dir, trees, &facts::Reads::of(clone, common))
 }
 
-/// [`board`] over a ranking's shared reads (472 T12, [`facts::Reads`]).
-///
-/// # Errors
-/// [`board`]'s.
+// [`board`] over a ranking's shared reads (472 T12, [`facts::Reads`]).
+//
+// # Errors
+// [`board`]'s.
 pub fn board_in(
     clone: &Path,
     dir: &Path,
@@ -790,25 +790,25 @@ pub fn board_in(
     })
 }
 
-/// AN OPEN PERFORMANCE TASK NO QUEUE LINE NAMES (451 T313's round-3 ruling, `ask:451-T313-plan-round3`; built here as T421): named
-/// FIRST by the Stop block, `make builder-done`'s step 1, `make builder-next` and `make queue`, with the command that writes its line,
-/// rather than a non-performance entry offered silently - an entry needs its crates and files, which only its author can write, so the
-/// tooling names the line owed instead of guessing one.
+// AN OPEN PERFORMANCE TASK NO QUEUE LINE NAMES (451 T313's round-3 ruling, `ask:451-T313-plan-round3`; built here as T421): named
+// FIRST by the Stop block, `make builder-done`'s step 1, `make builder-next` and `make queue`, with the command that writes its line,
+// rather than a non-performance entry offered silently - an entry needs its crates and files, which only its author can write, so the
+// tooling names the line owed instead of guessing one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unlisted {
-    /// The task as a reader names it: `451 T341`.
+    // The task as a reader names it: `451 T341`.
     pub tasks: String,
-    /// The kind its line is written with: `build-half` where [`crate::builder_brief::mechanism`] reads a new command or guard in its
-    /// task line - the test by which `make builder-brief` refuses `KIND=fix` - and `fix` otherwise; the author changes it where the
-    /// line is a measurement.
+    // The kind its line is written with: `build-half` where [`crate::builder_brief::mechanism`] reads a new command or guard in its
+    // task line - the test by which `make builder-brief` refuses `KIND=fix` - and `fix` otherwise; the author changes it where the
+    // line is a measurement.
     pub kind: String,
-    /// `make queue-add F=<key> T=<task> KIND=<kind>`, which runs as printed (crates=- files=-); CRATE=, FILES= and WAITS= are added
-    /// where the task line names them, and a line with `waits=` is what quiets a task that waits.
+    // `make queue-add F=<key> T=<task> KIND=<kind>`, which runs as printed (crates=- files=-); CRATE=, FILES= and WAITS= are added
+    // where the task line names them, and a line with `waits=` is what quiets a task that waits.
     pub command: String,
 }
 
-/// The tasks some line of the queue at `dir` names, any state; none where it holds no file, and `None` where its file cannot be
-/// parsed (another feature's file of that name - a page session's - says nothing of the tasks it lists, so its tasks are not named).
+// The tasks some line of the queue at `dir` names, any state; none where it holds no file, and `None` where its file cannot be
+// parsed (another feature's file of that name - a page session's - says nothing of the tasks it lists, so its tasks are not named).
 fn listed_in(dir: &Path) -> Option<BTreeSet<String>> {
     let Ok(text) = std::fs::read_to_string(dir.join(FILE)) else {
         return Some(BTreeSet::new());
@@ -817,9 +817,9 @@ fn listed_in(dir: &Path) -> Option<BTreeSet<String>> {
     Some(entries.into_iter().flat_map(|e| e.tasks).collect())
 }
 
-/// Every open performance task of every active feature ([`crate::guards::set_down_hooks::open_performance`], FR-013's own test and
-/// walk, the feature keyed `prefer` first) that no line of its feature's queue names. A log that cannot be read names none: the
-/// Stop guard is never held on it.
+// Every open performance task of every active feature ([`crate::guards::set_down_hooks::open_performance`], FR-013's own test and
+// walk, the feature keyed `prefer` first) that no line of its feature's queue names. A log that cannot be read names none: the
+// Stop guard is never held on it.
 #[must_use]
 pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     let specs = clone.join("specs");
@@ -866,9 +866,9 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     out
 }
 
-/// The settled builder count of the clone holding `at`: `L7R_BUILDERS`, else the count recorded there ([`recorded`]), else
-/// [`BUILDERS`] - the recorded one lowered to the count the clone's sampler stepped to while another container is busy
-/// (`crate::builder_auto`, 461 T231), never raised past it; the pool's cap and the sweep's warm trees read [`recorded`] unlowered.
+// The settled builder count of the clone holding `at`: `L7R_BUILDERS`, else the count recorded there ([`recorded`]), else
+// [`BUILDERS`] - the recorded one lowered to the count the clone's sampler stepped to while another container is busy
+// (`crate::builder_auto`, 461 T231), never raised past it; the pool's cap and the sweep's warm trees read [`recorded`] unlowered.
 // GUARD_EDIT_OK: feature 461 T231 - the queue's count lowered to the sampler's stepped count
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
@@ -882,57 +882,57 @@ pub fn builders(at: Option<&Path>) -> usize {
     crate::builder_auto::within(recorded(at, BUILDERS), stepped)
 }
 
-/// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the
-/// environment still over the record - else [`recorded`].
+// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the
+// environment still over the record - else [`recorded`].
 #[must_use]
 pub fn count(var: &str, at: Option<&Path>, default: usize) -> usize {
     var.parse().unwrap_or_else(|_| recorded(at, default))
 }
 
-/// The count recorded in the clone holding `at` (`make builders-set`, `crate::tiers::builders_at`), else `default`: before 461
-/// T161 the count was two environment knobs, which a running session cannot raise for its hooks.
+// The count recorded in the clone holding `at` (`make builders-set`, `crate::tiers::builders_at`), else `default`: before 461
+// T161 the count was two environment knobs, which a running session cannot raise for its hooks.
 #[must_use]
 pub fn recorded(at: Option<&Path>, default: usize) -> usize {
     at.and_then(crate::tiers::builders_at).unwrap_or(default)
 }
 
-/// A pool tree standing idle: the free tree, the entry that would fill it and its command (both empty where no queue has one), and
-/// the open performance tasks no queue line names, which the block names first (451 T313's round 3).
+// A pool tree standing idle: the free tree, the entry that would fill it and its command (both empty where no queue has one), and
+// the open performance tasks no queue line names, which the block names first (451 T313's round 3).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Idle {
     pub tree: PathBuf,
-    /// The entry as a reader names it: `451 T313`.
+    // The entry as a reader names it: `451 T313`.
     pub tasks: String,
     pub command: String,
-    /// [`flagged`]'s lines under the command, two spaces before each: the command is a fix `make builder-brief` refuses (451 T481);
-    /// empty where it is not.
+    // [`flagged`]'s lines under the command, two spaces before each: the command is a fix `make builder-brief` refuses (451 T481);
+    // empty where it is not.
     pub flag: String,
     // GUARD_EDIT_OK: feature 461 T82 - the block names the policy's pick and why it ranks first (FR-011)
-    /// Why the policy ranks the entry where it stands, its feature left to [`Idle::tasks`] ([`policy::Ranked::short`]).
+    // Why the policy ranks the entry where it stands, its feature left to [`Idle::tasks`] ([`policy::Ranked::short`]).
     pub why: String,
-    /// The tasks no queue line names that the policy ranks above every entry, best first, the first the pick itself (461 T178), each
-    /// with the `make builder-brief` that hands it out.
+    // The tasks no queue line names that the policy ranks above every entry, best first, the first the pick itself (461 T178), each
+    // with the `make builder-brief` that hands it out.
     pub unlisted: Vec<Unlisted>,
     // GUARD_EDIT_OK: feature 468 T130 - the next picks, by which pool-idle's standing escape tells a freed tree's decision new or not
-    /// The work the policy ranks after the pick, by name, at most the builder count: what the next free trees would be offered, which
-    /// the pool-idle Stop's standing escape compares (468 T130) - a tree freed over the same pick and the same next is no new decision.
+    // The work the policy ranks after the pick, by name, at most the builder count: what the next free trees would be offered, which
+    // the pool-idle Stop's standing escape compares (468 T130) - a tree freed over the same pick and the same next is no new decision.
     pub next: Vec<String>,
     // GUARD_EDIT_OK: feature 470 T157 - the named pick as the handout reads it, so the pool-idle Stop asks the handout's own refusal
-    /// The pick the Stop names (the first unlisted task, else the entry or repair) as the handout reads it - its feature, tasks, a
-    /// measurement or a lane repair - so the pool-idle Stop asks `crate::handout::refusal` of it (470 T157). Until then a `blocking`
-    /// flag (a repair, or work ranking blocking) stood in for the handout's start, which reads `staging_start` (468 T49).
+    // The pick the Stop names (the first unlisted task, else the entry or repair) as the handout reads it - its feature, tasks, a
+    // measurement or a lane repair - so the pool-idle Stop asks `crate::handout::refusal` of it (470 T157). Until then a `blocking`
+    // flag (a repair, or work ranking blocking) stood in for the handout's start, which reads `staging_start` (468 T49).
     pub pick: crate::handout::Pick,
     // GUARD_EDIT_OK: feature 470 T160 - the picks ranked above the one named, each refused by the handout, with its refusal
-    /// The work the policy ranks above the pick that the handout refuses (470 T160, [`idle_walk_in`]), best first, by name with the
-    /// refusal as its caller says it; empty where the pick is the ranking's first.
+    // The work the policy ranks above the pick that the handout refuses (470 T160, [`idle_walk_in`]), best first, by name with the
+    // refusal as its caller says it; empty where the pick is the ranking's first.
     pub passed: Vec<(String, String)>,
     // GUARD_EDIT_OK: feature 477 T19 - the owed repairs holding no tree, so the held Stop offers the SCHED_OK line naming their ids
-    /// The repairs the lane owes a tree now that the pick is not (`crate::handout::owed`, as `Repair::name` says each: `451 T9 (repair
-    /// r266)`), set by the pool-idle Stop (477 T19) so its block offers the `SCHED_OK` line naming their ids; empty elsewhere.
+    // The repairs the lane owes a tree now that the pick is not (`crate::handout::owed`, as `Repair::name` says each: `451 T9 (repair
+    // r266)`), set by the pool-idle Stop (477 T19) so its block offers the `SCHED_OK` line naming their ids; empty elsewhere.
     pub owed: Vec<String>,
 }
 
-/// What [`idle`] finds.
+// What [`idle`] finds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the verdict's size kept, one made a Stop
 #[expect(
@@ -941,7 +941,7 @@ pub struct Idle {
 )]
 pub enum Verdict {
     Quiet,
-    /// A queue that cannot be read: said, never held.
+    // A queue that cannot be read: said, never held.
     Unread(String),
     Idle(Idle),
 }
@@ -949,10 +949,10 @@ pub enum Verdict {
 // GUARD_EDIT_OK: feature 470 T143 - the idle rule its own module (the file-scale bar)
 // GUARD_EDIT_OK: feature 463 T006 - the queue's common directory read through the layout resolver (FR-008, both shapes)
 // GUARD_EDIT_OK: feature 476 T06 - the doc names the checkout for the clone (step 11 unit R-G4)
-/// THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are (463 T006): the checkout
-/// (`/diagram`) holds it as its own `.git` directory; the coordinator's tree
-/// (`/diagram/.worktrees/coordinator`) holds a `.git` FILE, resolved by [`crate::layout::common_dir`] to `/diagram/.git`. A tree
-/// with no `.git` of its own is never resolved upward (a scratch directory would reach the mirror's, as 463 T004 found): `<clone>/.git`.
+// THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are (463 T006): the checkout
+// (`/diagram`) holds it as its own `.git` directory; the coordinator's tree
+// (`/diagram/.worktrees/coordinator`) holds a `.git` FILE, resolved by [`crate::layout::common_dir`] to `/diagram/.git`. A tree
+// with no `.git` of its own is never resolved upward (a scratch directory would reach the mirror's, as 463 T004 found): `<clone>/.git`.
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     let own = clone.join(".git");
     if own.is_file() {

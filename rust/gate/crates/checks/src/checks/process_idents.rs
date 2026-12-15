@@ -1,24 +1,24 @@
-//! `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --rule "IDENT[.rule] ..."] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
-//! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
-//!
-//! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
-//! cites the name. This check says when a citation is dangling, a directory is incomplete or its `ident.json` malformed, and when a
-//! decision is due to be measured again. The convention whole is `docs/process/process-idents.md`.
-//!
-//! What is read: each directory of `docs/process/` whose name is of D8's form, an ident (`ident.rs`) - one of another name holding an
-//! `ident.json` refused, the rest (the coverage ledger's files at the top, D1) no ident; every citation under `CITED`
-//! (`cite.rs`); each `COVERED` row's `by` idents of the coverage ledger; and what is owed (`owed.rs`): a `date` or `landings`
-//! trigger due and each citer of a retired ident, on every run, and with `--owed` (`make process-owed`) each `figure` trigger's
-//! make target run and read and each `event` trigger named, never due. What is owed is listed, never refused. In `make quick` and
-//! the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
-//! shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
-//! is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
-//! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06, T07,
-//! plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`).
-//! The GM's format standards (483 T14, plan D13), each a named rule of `docs/process/process-format.md`: the checked ones refused
-//! (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
-//! The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
-//! does not name its task, and each bundle carrying the text its history.md's entries name (`capture.rs`).
+// `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --rule "IDENT[.rule] ..."] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+// SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
+//
+// WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
+// cites the name. This check says when a citation is dangling, a directory is incomplete or its `ident.json` malformed, and when a
+// decision is due to be measured again. The convention whole is `docs/process/process-idents.md`.
+//
+// What is read: each directory of `docs/process/` whose name is of D8's form, an ident (`ident.rs`) - one of another name holding an
+// `ident.json` refused, the rest (the coverage ledger's files at the top, D1) no ident; every citation under `CITED`
+// (`cite.rs`); each `COVERED` row's `by` idents of the coverage ledger; and what is owed (`owed.rs`): a `date` or `landings`
+// trigger due and each citer of a retired ident, on every run, and with `--owed` (`make process-owed`) each `figure` trigger's
+// make target run and read and each `event` trigger named, never due. What is owed is listed, never refused. In `make quick` and
+// the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
+// shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
+// is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
+// file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06, T07,
+// plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`).
+// The GM's format standards (483 T14, plan D13), each a named rule of `docs/process/process-format.md`: the checked ones refused
+// (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
+// The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
+// does not name its task, and each bundle carrying the text its history.md's entries name (`capture.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -48,71 +48,71 @@ pub use owed::landed;
 pub use refs::Refreshed;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-process-idents";
-/// Where the idents' directories live, beside the coverage ledger's files (plan D1, D10).
+// Where the idents' directories live, beside the coverage ledger's files (plan D1, D10).
 pub const DIR: &str = "docs/process";
-/// The coverage ledger, whose `COVERED` rows name the idents that cover them (479 T03).
+// The coverage ledger, whose `COVERED` rows name the idents that cover them (479 T03).
 const LEDGER: &str = super::process_coverage::LEDGER;
 
 #[cfg(test)]
 thread_local! {
-    /// The tree-wide git calls a run asked - each `git grep` of the whole tree and each `git log origin/main` - counted for the tests
-    /// that pin how often a run asks them (477 T363): a run's cost was a grep per list per new-layout ident.
+    // The tree-wide git calls a run asked - each `git grep` of the whole tree and each `git log origin/main` - counted for the tests
+    // that pin how often a run asks them (477 T363): a run's cost was a grep per list per new-layout ident.
     static ASKED: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// One tree-wide git call counted (tests alone).
+// One tree-wide git call counted (tests alone).
 #[cfg(test)]
 fn asked(what: &'static str) {
     ASKED.with(|a| a.borrow_mut().push(what));
 }
 
-/// What the check found.
+// What the check found.
 pub struct Verdict {
-    /// Each refusal, its place and its fix.
+    // Each refusal, its place and its fix.
     pub problems: Vec<String>,
-    /// Each thing owed: a trigger due, a retired ident's citer.
+    // Each thing owed: a trigger due, a retired ident's citer.
     pub owed: Vec<String>,
-    /// Each event trigger, named under `--owed` alone: never due by any tool.
+    // Each event trigger, named under `--owed` alone: never due by any tool.
     pub events: Vec<String>,
-    /// The idents', citations' and files' counts.
+    // The idents', citations' and files' counts.
     pub summary: String,
 }
 
-/// A figure trigger's reader: a make target's output, none where it did not run clean.
+// A figure trigger's reader: a make target's output, none where it did not run clean.
 pub type Figure<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-/// `make process-refs IDENT=`'s write, for a tool that adds files to an ident's directory (483 T16's decision quiz): its `refs.json`
-/// lists what the ident's own files name, so it is written again after them; an old-layout ident exits 2 and is left as it stands.
+// `make process-refs IDENT=`'s write, for a tool that adds files to an ident's directory (483 T16's decision quiz): its `refs.json`
+// lists what the ident's own files name, so it is written again after them; an old-layout ident exits 2 and is left as it stands.
 pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
     refs::run(root, name)
 }
 
-/// THE REFERENCES REGENERATED WHERE A CHANGE MOVED THEM (483 T32, the GM's settling of T09 on 2026-12-12): the `refs.json` of each
-/// new-layout ident `changed` (paths from the tree's top) touches written again where it differs, each file written returned - the
-/// lane's landing and `make file-staged` commit them (`land`'s `process_refs`). Which idents, and why no full scan: `refs/refresh.rs`;
-/// an ident whose references the tree's uncommitted or untracked change would move is held, not written (483 T35).
-///
-/// # Errors
-/// A `refs.json` that could not be written.
+// THE REFERENCES REGENERATED WHERE A CHANGE MOVED THEM (483 T32, the GM's settling of T09 on 2026-12-12): the `refs.json` of each
+// new-layout ident `changed` (paths from the tree's top) touches written again where it differs, each file written returned - the
+// lane's landing and `make file-staged` commit them (`land`'s `process_refs`). Which idents, and why no full scan: `refs/refresh.rs`;
+// an ident whose references the tree's uncommitted or untracked change would move is held, not written (483 T35).
+//
+// # Errors
+// A `refs.json` that could not be written.
 pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String> {
     refs::refresh(root, changed)
 }
 
-/// The `refs.json` of each of `names` that is a new-layout ident written again where it differs, from one scan of the tree - for a
-/// merge that met a conflict in one (`land`'s carry rules, 483 T32); each file written returned.
-///
-/// # Errors
-/// A `refs.json` that could not be written.
+// The `refs.json` of each of `names` that is a new-layout ident written again where it differs, from one scan of the tree - for a
+// merge that met a conflict in one (`land`'s carry rules, 483 T32); each file written returned.
+//
+// # Errors
+// A `refs.json` that could not be written.
 pub fn regenerate_refs(root: &Path, names: &[&str]) -> Result<Vec<String>, String> {
     refs::regenerate(root, names)
 }
 
-/// `ident`'s directory, as a problem's text names it.
+// `ident`'s directory, as a problem's text names it.
 fn place(ident: &str) -> String {
     format!("{DIR}/{ident}/")
 }
 
-/// Every `COVERED` row's `by` ident of D8's form with no directory (the form itself is `check process-coverage`'s).
+// Every `COVERED` row's `by` ident of D8's form with no directory (the form itself is `check process-coverage`'s).
 fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut Vec<String>) {
     let text = std::fs::read_to_string(root.join(LEDGER)).unwrap_or_default();
     for (n, line) in text.lines().enumerate() {
@@ -143,7 +143,7 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
     }
 }
 
-/// The check over the tree at `root` on `today` (`YYYY-MM-DD`); `figure` given, each figure trigger read and each event named.
+// The check over the tree at `root` on `today` (`YYYY-MM-DD`); `figure` given, each figure trigger read and each event named.
 #[must_use]
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     let mut problems = Vec::new();
@@ -237,7 +237,7 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     }
 }
 
-/// A figure target run: `make -s <target>` at `root`, its standard output where it exits 0.
+// A figure target run: `make -s <target>` at `root`, its standard output where it exits 0.
 fn run_target(root: &Path, target: &str) -> Option<String> {
     let done = Command::new("make")
         .arg("-s")
@@ -250,8 +250,8 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
     Some(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-/// Whether `problem` names one of `delta`'s files whole, or the ident whose directory `docs/process/<IDENT>/` holds one: an ident's
-/// own problems name it, not its file (`SOME_RULE's summary is empty`).
+// Whether `problem` names one of `delta`'s files whole, or the ident whose directory `docs/process/<IDENT>/` holds one: an ident's
+// own problems name it, not its file (`SOME_RULE's summary is empty`).
 #[must_use]
 pub fn named(problem: &str, delta: &[String]) -> bool {
     // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
@@ -274,11 +274,11 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
     })
 }
 
-/// `--delta [ROOT]` (477 T292, `make builder-checks`): THE CHECK ASKED OF THE BUILDER'S OWN DELTA. A new setting with no `PROCESS:`
-/// citation, a citation without its summary or the stale baseline row a removal leaves first met the lane's gate: on 2026-12-09 it
-/// ejected 477 T241, T249 and T273 and left T283's for T291, each a red batch and a repair brief. The same judge runs, and only the
-/// problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base, and the untracked) or an ident
-/// whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed.
+// `--delta [ROOT]` (477 T292, `make builder-checks`): THE CHECK ASKED OF THE BUILDER'S OWN DELTA. A new setting with no `PROCESS:`
+// citation, a citation without its summary or the stale baseline row a removal leaves first met the lane's gate: on 2026-12-09 it
+// ejected 477 T241, T249 and T273 and left T283's for T291, each a red batch and a repair brief. The same judge runs, and only the
+// problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base, and the untracked) or an ident
+// whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed.
 fn delta(root: &Path) -> Outcome {
     let files = super::file_scale::delta_files(root);
     let verdict = judge(root, &l7r_gate_core::record::bundle::today(), None);
@@ -303,7 +303,7 @@ fn delta(root: &Path) -> Outcome {
     Outcome::refuse(refused.join("\n") + "\n")
 }
 
-/// `check process-idents [--owed | --delta | ...] [ROOT]`.
+// `check process-idents [--owed | --delta | ...] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
         return review::cli(m, &args[1..]);

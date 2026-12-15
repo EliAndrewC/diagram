@@ -1,9 +1,9 @@
-//! A background run listed only while it is live (471 T07): a builder's run whose end is read after the moment is still listed, and
-//! one no stop line of its session names in flight any more - a shell that died with no notice - is not.
+// A background run listed only while it is live (471 T07): a builder's run whose end is read after the moment is still listed, and
+// one no stop line of its session names in flight any more - a shell that died with no notice - is not.
 
 use super::*;
 
-/// Builder `xxxxxxxx1` of T1 with a background `make builder-checks` launched at 20:28; `extra` lines after it.
+// Builder `xxxxxxxx1` of T1 with a background `make builder-checks` launched at 20:28; `extra` lines after it.
 fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let mut lines = vec![

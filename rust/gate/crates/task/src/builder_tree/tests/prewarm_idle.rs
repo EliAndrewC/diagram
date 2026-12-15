@@ -1,8 +1,8 @@
-//! A POOL TREE IS PRE-WARMED AT ITS RELEASE, WHILE IT IS IDLE (468 T240): a handout's pre-warm ends at the builder's first run, and
-//! on 2026-12-05 each of b1, b2, b4, b5 and b6's last handout pre-warms built 0 to 1 of the 34 or 35 crates it was asked before a
-//! run of the checks took the build (their `prewarm.log`), so the release starts one too - from the commit the tree's cache was
-//! last warm for, at the commit it was parked at - while no builder holds it. It keeps a compile's room under the memory line,
-//! takes a build slot only while two are free (the pre-warm's own rule), and yields to the next builder (`rustc/prewarm.rs`).
+// A POOL TREE IS PRE-WARMED AT ITS RELEASE, WHILE IT IS IDLE (468 T240): a handout's pre-warm ends at the builder's first run, and
+// on 2026-12-05 each of b1, b2, b4, b5 and b6's last handout pre-warms built 0 to 1 of the 34 or 35 crates it was asked before a
+// run of the checks took the build (their `prewarm.log`), so the release starts one too - from the commit the tree's cache was
+// last warm for, at the commit it was parked at - while no builder holds it. It keeps a compile's room under the memory line,
+// takes a build slot only while two are free (the pre-warm's own rule), and yields to the next builder (`rustc/prewarm.rs`).
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use crate::builder_tree::run;
 
 const GIB: u64 = 1 << 30;
 
-/// The fixture's gate wrapper's lines for `tree`, waited for until there are `n` (it runs detached).
+// The fixture's gate wrapper's lines for `tree`, waited for until there are `n` (it runs detached).
 fn noted(tree: &Path, n: usize) -> Vec<String> {
     let marker = tree.with_extension("prewarm");
     let began = std::time::Instant::now();
@@ -25,15 +25,15 @@ fn noted(tree: &Path, n: usize) -> Vec<String> {
     said.lines().map(str::to_owned).collect()
 }
 
-/// Every pre-warm the pool log says was started, each one's wrapper line waited for (468 T246): a count of the lines alone raced the
-/// wrappers still to write theirs, and one still writing as the test ended left its directory behind. How many there were.
+// Every pre-warm the pool log says was started, each one's wrapper line waited for (468 T246): a count of the lines alone raced the
+// wrappers still to write theirs, and one still writing as the test ended left its directory behind. How many there were.
 fn settled(root: &Path, tree: &Path) -> usize {
     let started = events(root, "prewarm") + events(root, "prewarm-idle");
     assert_eq!(noted(tree, started).len(), started);
     started
 }
 
-/// The pool log's lines of `event`.
+// The pool log's lines of `event`.
 fn events(root: &Path, event: &str) -> usize {
     let quoted = format!("\"event\":\"{event}\"");
     std::fs::read_to_string(common_of(root).join("builder-pool.log"))
@@ -53,7 +53,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     run(&words(&["take", "T01", "9001"]), &root, &e);
     let first = git(&b1, &["rev-parse", "HEAD"]);
     // others land a crate's edit while T01 works: its release brings the tree to it and pre-warms what moved since its cache was warm
-    commit(&root, "rust/a/src/lib.rs", "//! x\n");
+    commit(&root, "rust/a/src/lib.rs", "// x\n");
     let freed = run(&words(&["release", "T01", "9001"]), &root, &e);
     let log = own.join("prewarm-idle.log");
     assert!(freed.stdout.contains(&format!("builder-tree: pre-warming it while it is idle - the test builds of the crates moved since its cache was last warm ({}); log {}; the next builder's handout or run ends it once its build in flight is done (L7R_PREWARM_IDLE=0 for none)\n", &first[..10], log.display())), "{}", freed.stdout);
@@ -86,7 +86,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     // memory in use under the line but within a compile's room of it: none, the room left to a builder's handout (no runner of
     // the clone found, so both runners' peaks are reserved: the line is 0.7 of the cap less 1.81 GiB, 5.19 GiB)
     run(&words(&["take", "T03", "9001"]), &root, &e);
-    commit(&root, "rust/a/src/lib.rs", "//! y\n");
+    commit(&root, "rust/a/src/lib.rs", "// y\n");
     std::fs::create_dir_all(&e.cgroup).unwrap();
     std::fs::write(
         e.cgroup.join("memory.stat"),
@@ -100,18 +100,18 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     std::fs::remove_file(e.cgroup.join("memory.stat")).unwrap();
     // a tree left holding work that is not in the clone's HEAD is not built under it
     run(&words(&["take", "T04", "9001"]), &root, &e);
-    std::fs::write(b1.join("rust/a/src/lib.rs"), "//! a builder's edit\n").unwrap();
-    commit(&root, "rust/a/src/lib.rs", "//! z\n");
+    std::fs::write(b1.join("rust/a/src/lib.rs"), "// a builder's edit\n").unwrap();
+    commit(&root, "rust/a/src/lib.rs", "// z\n");
     let held = run(&words(&["release", "T04", "9001"]), &root, &e);
     assert!(held.stdout.contains("left as it is"), "{}", held.stdout);
     assert!(!held.stdout.contains("pre-warm"), "{}", held.stdout);
     assert_eq!(events(&root, "prewarm-idle"), 1);
     // off at either knob: none, and nothing said
-    std::fs::write(b1.join("rust/a/src/lib.rs"), "//! z\n").unwrap();
+    std::fs::write(b1.join("rust/a/src/lib.rs"), "// z\n").unwrap();
     for off in [(false, true), (true, false)] {
         (e.prewarm, e.prewarm_idle) = off;
         run(&words(&["take", "T05", "9001"]), &root, &e);
-        commit(&root, "rust/a/src/lib.rs", &format!("//! {off:?}\n"));
+        commit(&root, "rust/a/src/lib.rs", &format!("// {off:?}\n"));
         let quiet = run(&words(&["release", "T05", "9001"]), &root, &e);
         assert!(!quiet.stdout.contains("pre-warm"), "{}", quiet.stdout);
     }
@@ -119,7 +119,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     // no commit kept that its cache was warm for, nor a last handout's: nothing to count from, none started
     (e.prewarm, e.prewarm_idle) = (true, true);
     run(&words(&["take", "T06", "9001"]), &root, &e);
-    commit(&root, "rust/a/src/lib.rs", "//! unknown\n");
+    commit(&root, "rust/a/src/lib.rs", "// unknown\n");
     std::fs::remove_file(own.join("prewarm-built")).unwrap();
     std::fs::remove_file(own.join("prewarm-base")).unwrap();
     let unknown = run(&words(&["release", "T06", "9001"]), &root, &e);
@@ -128,9 +128,9 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     settled(&root, &b1);
 }
 
-/// A PRE-WARM'S LOG IS SET ASIDE, NEVER CUT (468 T241): a handout's `File::create` of `prewarm.log` truncated it while an earlier
-/// pre-warm of the tree still held it open and wrote at its old offset, so the log lost that run's lines and gained a hole of NULs
-/// (b3 2026-12-05 18:37: T237's handout's log 68 bytes, the 18:34 pre-warm's header gone). A release's `prewarm-idle.log` alike.
+// A PRE-WARM'S LOG IS SET ASIDE, NEVER CUT (468 T241): a handout's `File::create` of `prewarm.log` truncated it while an earlier
+// pre-warm of the tree still held it open and wrote at its old offset, so the log lost that run's lines and gained a hole of NULs
+// (b3 2026-12-05 18:37: T237's handout's log 68 bytes, the 18:34 pre-warm's header gone). A release's `prewarm-idle.log` alike.
 #[test]
 fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
     use std::io::Write as _;
@@ -139,7 +139,7 @@ fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
     let b1 = dir.join("repo/.worktrees/b1");
     let own = common_of(&root).join("worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
-    commit(&root, "rust/a/src/lib.rs", "//! x\n");
+    commit(&root, "rust/a/src/lib.rs", "// x\n");
     run(&words(&["release", "T01", "9001"]), &root, &e);
     for (n, (log, last)) in [("prewarm.log", "take"), ("prewarm-idle.log", "release")]
         .into_iter()
@@ -151,7 +151,7 @@ fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
         if last == "release" {
             e.prewarm_idle = true;
             run(&words(&["take", "T03", "9001"]), &root, &e);
-            commit(&root, "rust/a/src/lib.rs", "//! y\n");
+            commit(&root, "rust/a/src/lib.rs", "// y\n");
         }
         let task = if last == "take" { "T02" } else { "T03" };
         let said = run(&words(&[last, task, "9001"]), &root, &e);

@@ -1,10 +1,10 @@
-//! A SNAPSHOT BATCH'S FIX-UP RED ONLY IN ITS OWN FILES (feature 461 T156 item 1): the fix-up dropped, the candidate formed again
-//! without it, and the red that asked it read by the rules before it - its change ejected, the rest landed.
+// A SNAPSHOT BATCH'S FIX-UP RED ONLY IN ITS OWN FILES (feature 461 T156 item 1): the fix-up dropped, the candidate formed again
+// without it, and the red that asked it read by the rules before it - its change ejected, the rest landed.
 
 use super::*;
 
-/// The landing red in `a.txt` while the tree holds it and no `fixed.txt`, and - where the common directory holds `own` - red in
-/// `fixed.txt`, the file the fix-up adds, while the tree holds that.
+// The landing red in `a.txt` while the tree holds it and no `fixed.txt`, and - where the common directory holds `own` - red in
+// `fixed.txt`, the file the fix-up adds, while the tree holds that.
 const OWN: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f a.txt ] && [ ! -f fixed.txt ]; then echo 'a.txt - lines no test reaches: 3'; exit 1; fi; if [ -f \"$$c/own\" ] && [ -f fixed.txt ]; then echo 'fixed.txt - lines no test reaches: 1'; exit 1; fi\n";
 
 #[test]
@@ -51,11 +51,11 @@ fn a_snapshot_fix_up_red_only_in_its_own_files_is_dropped_and_the_candidate_runs
     assert!(!tree_holds(&w, "origin/main", "a.txt"));
 }
 
-/// [`OWN`], its fix-up's own red held back while the common directory's `refuse` file stands (the hold's attempt runs first).
+// [`OWN`], its fix-up's own red held back while the common directory's `refuse` file stands (the hold's attempt runs first).
 const OWN_AFTER_HOLD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f a.txt ] && [ ! -f fixed.txt ]; then echo 'a.txt - lines no test reaches: 3'; exit 1; fi; if [ -f \"$$c/own\" ] && [ ! -f \"$$c/refuse\" ] && [ -f fixed.txt ]; then echo 'fixed.txt - lines no test reaches: 1'; exit 1; fi\n";
 
-/// REVIEW f245: a fix-up's own red after a hold-out forms the candidate again at the snapshot, which holds the held change - so it is
-/// held out again, never landed past its hold.
+// REVIEW f245: a fix-up's own red after a hold-out forms the candidate again at the snapshot, which holds the held change - so it is
+// held out again, never landed past its hold.
 #[test]
 fn a_fix_up_s_own_red_after_a_hold_out_keeps_the_held_change_off_the_candidate() {
     let w = world("lane-snapshot-fixup-own-held");

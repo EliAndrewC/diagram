@@ -1,8 +1,8 @@
-//! A relabel cascades by regeneration and owes no check (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk":
-//! *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*). A pop-up whose
-//! Guesses bullet is a reference to the item (`{NNNN#<id>}`, `l7r_gate_registry::items`) does not repeat the page's words, so the
-//! triage's first filter (`record::triage::change::fires`) clears the relabel with no agent, and the registry fills its Guesses tab from
-//! the tag; the same pop-up with the guess written out in its own words is sent on, as every label change was before.
+// A relabel cascades by regeneration and owes no check (feature 451 T187; the GM 2026-11-23, request.md "the convergence talk":
+// *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*). A pop-up whose
+// Guesses bullet is a reference to the item (`{NNNN#<id>}`, `l7r_gate_registry::items`) does not repeat the page's words, so the
+// triage's first filter (`record::triage::change::fires`) clears the relabel with no agent, and the registry fills its Guesses tab from
+// the tag; the same pop-up with the guess written out in its own words is sent on, as every label change was before.
 
 use std::collections::HashSet;
 

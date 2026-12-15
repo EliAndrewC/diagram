@@ -1,5 +1,5 @@
-//! `l7r-gate lane status` (feature 461 T11) on a real repository: an empty lane, a waiting hand-in, one landed on `origin/main`,
-//! an open batch, the last landed batch and a repair open; outside a repository; a verb not yet built.
+// `l7r-gate lane status` (feature 461 T11) on a real repository: an empty lane, a waiting hand-in, one landed on `origin/main`,
+// an open batch, the last landed batch and a repair open; outside a repository; a verb not yet built.
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 use serde_json::json;
@@ -15,8 +15,8 @@ pub(crate) fn no_env(_: &str) -> Option<String> {
     None
 }
 
-/// The command line from `cwd`, with no binary to start (a test binary run as the runner would run the tests again) and no knobs.
-/// The tiers' tests ask through it too (461 T130): a reader of the environment of their own is one no tiers verb calls.
+// The command line from `cwd`, with no binary to start (a test binary run as the runner would run the tests again) and no knobs.
+// The tiers' tests ask through it too (461 T130): a reader of the environment of their own is one no tiers verb calls.
 pub(crate) fn ask(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
     cli(
         &words(args),
@@ -159,7 +159,7 @@ fn an_empty_lane_is_read_without_writing_anything() {
     assert!(!dir.path().join(".git").join(log::DIR).exists());
 }
 
-/// 461 T116: a hand landing holding the lane's tree is said first, with why no batch forms.
+// 461 T116: a hand landing holding the lane's tree is said first, with why no batch forms.
 #[test]
 fn status_names_a_hand_landing_holding_the_lane_s_tree() {
     let dir = repo("lane-status-tree");
@@ -253,10 +253,10 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
     );
 }
 
-/// A REPAIR SUPERSEDED BY A LATER HAND-IN OF ITS TASK IS CLOSED (461 T65): the status lists the repairs the queue's reader
-/// (`l7r_shared::builder_queue::repairs::open`, 461 T16) keeps open - filed and ejected by the lane's own writers, unanswered, and
-/// no hand-in of its feature sharing a task later than its last `eject` line. r1's T01 is handed in again after its ejection; r2's
-/// T02 only before it; r3's T03 answers it by `repair_of`.
+// A REPAIR SUPERSEDED BY A LATER HAND-IN OF ITS TASK IS CLOSED (461 T65): the status lists the repairs the queue's reader
+// (`l7r_shared::builder_queue::repairs::open`, 461 T16) keeps open - filed and ejected by the lane's own writers, unanswered, and
+// no hand-in of its feature sharing a task later than its last `eject` line. r1's T01 is handed in again after its ejection; r2's
+// T02 only before it; r3's T03 answers it by `repair_of`.
 #[test]
 fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_does() {
     let dir = repo("lane-superseded");
@@ -298,13 +298,13 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
     assert_eq!(last, Some("lane: repairs open: r2"));
 }
 
-/// A BATCH'S OPEN FIX-UP ENTRY IS LISTED WITH ITS BRIEF'S COMMAND (461 T169): a kind-`fixup` entry is never ejected - its batch
-/// waits whole - and the queue's reader keeps it open while no done line answers it, its batch reads `awaiting its fix-up` and the
-/// batch's ref stands at the `fixup` line's base (`l7r_shared::builder_queue::repairs`, 461 T155); the status names it and the one
-/// command that briefs its builder, and drops both once the fix-up's commit moves the ref.
-/// THE LANE'S FLAKY LINES ARE READ (461 T127): `make lane` lists, under the open batch and under the last landed one, each `flaky`
-/// line of that batch - its attempt, the suites that went green alone, whether the set ran again, the kept logs - and a batch
-/// with none lists nothing more.
+// A BATCH'S OPEN FIX-UP ENTRY IS LISTED WITH ITS BRIEF'S COMMAND (461 T169): a kind-`fixup` entry is never ejected - its batch
+// waits whole - and the queue's reader keeps it open while no done line answers it, its batch reads `awaiting its fix-up` and the
+// batch's ref stands at the `fixup` line's base (`l7r_shared::builder_queue::repairs`, 461 T155); the status names it and the one
+// command that briefs its builder, and drops both once the fix-up's commit moves the ref.
+// THE LANE'S FLAKY LINES ARE READ (461 T127): `make lane` lists, under the open batch and under the last landed one, each `flaky`
+// line of that batch - its attempt, the suites that went green alone, whether the set ran again, the kept logs - and a batch
+// with none lists nothing more.
 #[test]
 fn status_lists_the_open_and_the_last_landed_batch_s_flaky_suites_with_their_kept_logs() {
     let lines = [
@@ -459,8 +459,8 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
     assert!(lines.iter().any(|x| x["event"] == "release"), "{lines:?}");
 }
 
-/// 461 T184: `make lane-start` under a standing hold starts the correctness tier's runner alone - the hold does not hold that tier
-/// (`runner::check`'s doc) - and says the lane's runner is not started, exit 0; with no hold it starts both.
+// 461 T184: `make lane-start` under a standing hold starts the correctness tier's runner alone - the hold does not hold that tier
+// (`runner::check`'s doc) - and says the lane's runner is not started, exit 0; with no hold it starts both.
 #[test]
 fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
     let dir = repo("lane-start-held");
@@ -494,8 +494,8 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
     )));
 }
 
-/// 462 T643: a git that never said which clone it is in is an error naming what git last said - no verb run, no landing started -
-/// never "is in no git repository"; git's own word that there is none still is.
+// 462 T643: a git that never said which clone it is in is an error naming what git last said - no verb run, no landing started -
+// never "is in no git repository"; git's own word that there is none still is.
 #[test]
 fn a_git_that_never_answered_is_an_error_never_no_repository() {
     let dir = repo("lane-unanswered");
@@ -559,10 +559,10 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
     assert!(ran.get());
 }
 
-/// AN EJECTED HAND-IN ITS REPAIR LANDED IS NO LONGER LISTED (468 T128): 468 T93's hand-in, ejected as r179 and repaired forward by an
-/// integrate answer (a `done` line with `repair_of`, no `handed_in`) that reached main, stayed `ejected -> repair r179` in
-/// `make lane` for good (14 such lines on 2026-12-03) after T127 ticked its task. T01's repair r1 is answered on origin/main and
-/// drops off; T02's r2 is answered by a commit main does not hold and stays listed.
+// AN EJECTED HAND-IN ITS REPAIR LANDED IS NO LONGER LISTED (468 T128): 468 T93's hand-in, ejected as r179 and repaired forward by an
+// integrate answer (a `done` line with `repair_of`, no `handed_in`) that reached main, stayed `ejected -> repair r179` in
+// `make lane` for good (14 such lines on 2026-12-03) after T127 ticked its task. T01's repair r1 is answered on origin/main and
+// drops off; T02's r2 is answered by a commit main does not hold and stays listed.
 #[test]
 fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     let dir = repo("lane-repaired");
@@ -620,8 +620,8 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     );
 }
 
-/// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, is on the lane
-/// and waiting, as one under a done ref is.
+// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, is on the lane
+// and waiting, as one under a done ref is.
 #[test]
 fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     let dir = repo("lane-status-branch");

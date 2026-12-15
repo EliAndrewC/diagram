@@ -1,6 +1,6 @@
-//! 470 T153: a box filed into a feature its spec's Status closes (Done, Superseded by, Withdrawn) is kept, and the filing says that no
-//! walk of the scheduling policy offers it. On 2026-12-05 467 T60 and T61 (467's Status `Done 2026-12-04`) and 464 T179 and T180
-//! (`Done 2026-12-01`) sat open where `make builder-next` neither offered nor named them.
+// 470 T153: a box filed into a feature its spec's Status closes (Done, Superseded by, Withdrawn) is kept, and the filing says that no
+// walk of the scheduling policy offers it. On 2026-12-05 467 T60 and T61 (467's Status `Done 2026-12-04`) and 464 T179 and T180
+// (`Done 2026-12-01`) sat open where `make builder-next` neither offered nor named them.
 
 use l7r_gate_core::ci::fixtures::put;
 

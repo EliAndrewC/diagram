@@ -1,15 +1,15 @@
-//! The capture rules' two mechanical parts (feature 483 T29; spec US8 scenario 5, FR-032; plan D16): a ticked task line marked
-//! `changes <IDENT>.<rule>` of a new-layout ident is refused unless that ident's history.md names its task (`history_on_change`),
-//! and the `process-format` bundle carries the text each history.md entry names, so a reason is judged against its source
-//! (`reasons_sourced`).
+// The capture rules' two mechanical parts (feature 483 T29; spec US8 scenario 5, FR-032; plan D16): a ticked task line marked
+// `changes <IDENT>.<rule>` of a new-layout ident is refused unless that ident's history.md names its task (`history_on_change`),
+// and the `process-format` bundle carries the text each history.md entry names, so a reason is judged against its source
+// (`reasons_sourced`).
 
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// The history entry `new_ident` writes names `483 T06`; this one names `483 T11, T12` beside it, a bare id after a comma
-/// continuing its feature.
+// The history entry `new_ident` writes names `483 T06`; this one names `483 T11, T12` beside it, a bare id after a comma
+// continuing its feature.
 fn history(root: &std::path::Path) {
     put(
         root,

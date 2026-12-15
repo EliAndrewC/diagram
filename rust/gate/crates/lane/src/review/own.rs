@@ -1,43 +1,43 @@
-//! THE CARRY'S FILINGS COMMITTED ALONE (468 T117; lane-125, 2026-12-03 ~07:40Z and ~08:25Z): the fix-up check's carry
-//! (`make tier-review DO=fixed`, run by the headless `tier-cycle` in the coordinator's tree) filed its task lines there - each
-//! feature's tasks.md and plan.md - and left them uncommitted, so the session filed them by hand (`make file-staged`) twice in one
-//! night. So the carry commits what it wrote, and only that, onto the tree's HEAD - the `tier-cycle`'s `make file-staged COMMITTED=1`
-//! then files that HEAD onto `staging` (or the session's next filing does, where the session ran the record itself).
-//!
-//! WHAT IT WROTE, NOT THE FILE: each filing names the exact text it put into each file (`task_add::cli_wrote`, [`Wrote::add`]), and
-//! that text alone - the file now without it to the file now - is laid onto HEAD's text by `git merge-file` (a three-way merge:
-//! HEAD's, the text now less the carry's, the text now; where that
-//! calls an insertion beside the other writer's a conflict, the inserted lines put beside their line, `land`'s `lay`, 468 T139), so another
-//! writer's uncommitted edit of the same tasks.md stays in the tree, uncommitted, as `make ledger-owed COMMIT=` leaves another
-//! cycle's rows (467 T42, `own_commit.rs`, whose private index and compare-and-swap of HEAD this follows). A merge that does not
-//! apply cleanly commits nothing and says so; the lines stay written.
-//!
-//! AND WHAT ITS ARCHIVE STEP MOVED (484 T62; lane-345's tier review, finding f417): a filing's first step is the tick's archive
-//! (484 T59), which takes ticked boxes out of tasks.md into tasks-done.md and may fold records into `archive/` parts, removing a flat
-//! one. Each record it changed is named with its whole text before and after the step ([`Wrote::moved`]), and laid onto HEAD's text
-//! first the same way (before -> after; a record it removed taken out of the commit), the filings' own texts then laid on that.
+// THE CARRY'S FILINGS COMMITTED ALONE (468 T117; lane-125, 2026-12-03 ~07:40Z and ~08:25Z): the fix-up check's carry
+// (`make tier-review DO=fixed`, run by the headless `tier-cycle` in the coordinator's tree) filed its task lines there - each
+// feature's tasks.md and plan.md - and left them uncommitted, so the session filed them by hand (`make file-staged`) twice in one
+// night. So the carry commits what it wrote, and only that, onto the tree's HEAD - the `tier-cycle`'s `make file-staged COMMITTED=1`
+// then files that HEAD onto `staging` (or the session's next filing does, where the session ran the record itself).
+//
+// WHAT IT WROTE, NOT THE FILE: each filing names the exact text it put into each file (`task_add::cli_wrote`, [`Wrote::add`]), and
+// that text alone - the file now without it to the file now - is laid onto HEAD's text by `git merge-file` (a three-way merge:
+// HEAD's, the text now less the carry's, the text now; where that
+// calls an insertion beside the other writer's a conflict, the inserted lines put beside their line, `land`'s `lay`, 468 T139), so another
+// writer's uncommitted edit of the same tasks.md stays in the tree, uncommitted, as `make ledger-owed COMMIT=` leaves another
+// cycle's rows (467 T42, `own_commit.rs`, whose private index and compare-and-swap of HEAD this follows). A merge that does not
+// apply cleanly commits nothing and says so; the lines stay written.
+//
+// AND WHAT ITS ARCHIVE STEP MOVED (484 T62; lane-345's tier review, finding f417): a filing's first step is the tick's archive
+// (484 T59), which takes ticked boxes out of tasks.md into tasks-done.md and may fold records into `archive/` parts, removing a flat
+// one. Each record it changed is named with its whole text before and after the step ([`Wrote::moved`]), and laid onto HEAD's text
+// first the same way (before -> after; a record it removed taken out of the commit), the filings' own texts then laid on that.
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task::task_add::wrote::Moved;
 use std::process::{Command, Stdio};
 
-/// A record's changes by its archive step, in the order made: each one's text before and after it, None where no file.
+// A record's changes by its archive step, in the order made: each one's text before and after it, None where no file.
 type Changes = Vec<(Option<String>, Option<String>)>;
 
-/// The text the carry's filings wrote, by file: its path from the tree's top and each text a filing put into it; and why a filing's
-/// file could not be placed under the tree's top, which [`commit`] refuses.
+// The text the carry's filings wrote, by file: its path from the tree's top and each text a filing put into it; and why a filing's
+// file could not be placed under the tree's top, which [`commit`] refuses.
 #[derive(Default)]
 pub(super) struct Wrote {
     files: Vec<(String, Vec<String>)>,
-    /// each record an archive step changed, from the tree's top, with each change's text before and after it, in the order made
+    // each record an archive step changed, from the tree's top, with each change's text before and after it, in the order made
     moves: Vec<(String, Changes)>,
     astray: Vec<String>,
 }
 
 impl Wrote {
-    /// `text`, which a filing put into the file at `path` under `tree`; where the tree is in no repository or the path is outside
-    /// its top, why, in place of the file.
+    // `text`, which a filing put into the file at `path` under `tree`; where the tree is in no repository or the path is outside
+    // its top, why, in place of the file.
     pub(super) fn add(&mut self, tree: &Path, path: &Path, text: String) {
         let Some(rel) = self.placed(tree, path) else {
             return;
@@ -48,7 +48,7 @@ impl Wrote {
         }
     }
 
-    /// A record a filing's archive step changed (484 T62), placed under `tree`'s top as [`Wrote::add`] places a text.
+    // A record a filing's archive step changed (484 T62), placed under `tree`'s top as [`Wrote::add`] places a text.
     pub(super) fn moved(&mut self, tree: &Path, m: Moved) {
         let Some(rel) = self.placed(tree, &m.path) else {
             return;
@@ -59,7 +59,7 @@ impl Wrote {
         }
     }
 
-    /// `path` from the top of `tree`'s repository; None where the tree is in none or the path is outside its top, why kept.
+    // `path` from the top of `tree`'s repository; None where the tree is in none or the path is outside its top, why kept.
     fn placed(&mut self, tree: &Path, path: &Path) -> Option<String> {
         // a record the step removed is placed by its directory, which stands (a fold removes the flat file alone)
         let at = |p: &Path| {
@@ -86,8 +86,8 @@ impl Wrote {
         rel
     }
 
-    /// Whether the index's entry `staged` (a blob id, "" for none) at `rel` is a text the filing's own archive or roll-over step
-    /// left there (477 T575): any of its changes' after-texts, a removal standing for no entry.
+    // Whether the index's entry `staged` (a blob id, "" for none) at `rel` is a text the filing's own archive or roll-over step
+    // left there (477 T575): any of its changes' after-texts, a removal standing for no entry.
     fn staged_by_step(&self, top: &Path, rel: &str, staged: &str) -> bool {
         let changes = self.moves.iter().filter(|(r, _)| r == rel);
         changes.flat_map(|(_, c)| c).any(|(_, after)| {
@@ -101,7 +101,7 @@ impl Wrote {
         })
     }
 
-    /// Every path written, moves first, each once.
+    // Every path written, moves first, each once.
     fn paths(&self) -> Vec<&str> {
         let mut paths: Vec<&str> = Vec::new();
         for rel in self
@@ -118,7 +118,7 @@ impl Wrote {
     }
 }
 
-/// `git -C dir args`, `stdin` fed and the index `index` where given: its stdout, or why it failed.
+// `git -C dir args`, `stdin` fed and the index `index` where given: its stdout, or why it failed.
 fn git(dir: &Path, args: &[&str], stdin: &str, index: Option<&Path>) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(dir).args(args);
@@ -145,26 +145,26 @@ fn git(dir: &Path, args: &[&str], stdin: &str, index: Option<&Path>) -> Result<S
     ))
 }
 
-/// The tree's top, where it is a repository's.
+// The tree's top, where it is a repository's.
 fn top(tree: &Path) -> Option<PathBuf> {
     let out = git(tree, &["rev-parse", "--show-toplevel"], "", None).ok()?;
     Some(PathBuf::from(out.trim()))
 }
 
-/// HEAD's `ours` with `base` -> `theirs` laid on it (`land`'s `lay`: a three-way merge, else the carry's inserted lines put beside
-/// their line, 468 T139), its sides written in `scratch`; why not, where neither lays it.
+// HEAD's `ours` with `base` -> `theirs` laid on it (`land`'s `lay`: a three-way merge, else the carry's inserted lines put beside
+// their line, 468 T139), its sides written in `scratch`; why not, where neither lays it.
 fn merged(scratch: &Path, ours: &str, base: &str, theirs: &str) -> Result<String, String> {
     l7r_gate_land::land::lay::lay(scratch, ours, base, theirs)?.ok_or_else(|| {
         "its lines do not lay cleanly onto HEAD's text beside another uncommitted edit".to_owned()
     })
 }
 
-/// The text `wrote` names, committed alone onto HEAD as `message` (the module's doc): the commit's short id, None where it names
-/// none.
-///
-/// # Errors
-///
-/// A file astray ([`Wrote::add`]), no repository, a text no longer in its file as written, a change that does not lay cleanly on HEAD, a git step refused, or HEAD moved under the commit.
+// The text `wrote` names, committed alone onto HEAD as `message` (the module's doc): the commit's short id, None where it names
+// none.
+//
+// # Errors
+//
+// A file astray ([`Wrote::add`]), no repository, a text no longer in its file as written, a change that does not lay cleanly on HEAD, a git step refused, or HEAD moved under the commit.
 pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option<String>, String> {
     if !wrote.astray.is_empty() {
         return Err(wrote.astray.join("; "));
@@ -241,7 +241,7 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     git(&top, &["rev-parse", "--short", made], "", None).map(|s| Some(s.trim().to_owned()))
 }
 
-/// The `git update-index` that puts `blob` at `rel`, or where it is None takes `rel` out (484 T62: a record the archive removed).
+// The `git update-index` that puts `blob` at `rel`, or where it is None takes `rel` out (484 T62: a record the archive removed).
 fn entry(rel: &str, blob: Option<&str>) -> Vec<String> {
     match blob {
         Some(blob) => [
@@ -258,7 +258,7 @@ fn entry(rel: &str, blob: Option<&str>) -> Vec<String> {
     }
 }
 
-/// `now` with each of `texts` taken out once, None where one is not in it.
+// `now` with each of `texts` taken out once, None where one is not in it.
 fn without(now: &str, texts: &[String]) -> Option<String> {
     texts.iter().try_fold(now.to_owned(), |left, t| {
         let at = left.find(t.as_str())?;
@@ -266,8 +266,8 @@ fn without(now: &str, texts: &[String]) -> Option<String> {
     })
 }
 
-/// `blobs` (each path and its blob, None for a path taken out) committed on `head` through a private index, and HEAD moved there from `head` alone (a
-/// compare-and-swap): the commit.
+// `blobs` (each path and its blob, None for a path taken out) committed on `head` through a private index, and HEAD moved there from `head` alone (a
+// compare-and-swap): the commit.
 fn on_head(
     top: &Path,
     gitdir: &Path,

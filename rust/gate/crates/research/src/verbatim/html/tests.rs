@@ -1,4 +1,4 @@
-//! `CPython`'s `HTMLParser` as `_Visible` read a page (feature 449 T145; each expected value `CPython` 3.14.4's on the same markup, 2026-11-16).
+// `CPython`'s `HTMLParser` as `_Visible` read a page (feature 449 T145; each expected value `CPython` 3.14.4's on the same markup, 2026-11-16).
 
 use super::visible;
 

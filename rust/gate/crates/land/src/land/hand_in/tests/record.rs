@@ -1,8 +1,8 @@
-//! 468 T06 (462 T542), RED FIRST: a hand-in stopped on a conflict no rule resolves left the plan review record unmerged holding the
-//! BASE'S side only - the pick fails the record's driver so the merge runs in process, and git keeps ours' text for a failed driver, no
-//! markers - so a builder who resolved the code and `git add`ed the tree dropped its own verdicts without a sign (451 T531/T532's
-//! hand-in, 2026-11-27, merged it by hand with `plan merge-record` on stages 1-3). At the stop the record now holds its rule's
-//! three-way merge in the working tree, left unmerged for the resume to merge again beside the plan as resolved.
+// 468 T06 (462 T542), RED FIRST: a hand-in stopped on a conflict no rule resolves left the plan review record unmerged holding the
+// BASE'S side only - the pick fails the record's driver so the merge runs in process, and git keeps ours' text for a failed driver, no
+// markers - so a builder who resolved the code and `git add`ed the tree dropped its own verdicts without a sign (451 T531/T532's
+// hand-in, 2026-11-27, merged it by hand with `plan merge-record` on stages 1-3). At the stop the record now holds its rule's
+// three-way merge in the working tree, left unmerged for the resume to merge again beside the plan as resolved.
 
 use super::{commit, done, handed, handed_out, landed, pool};
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 const REVIEW: &str = "specs/451-x/plan-review.json";
 
-/// A record holding T00's verdict and `task`'s.
+// A record holding T00's verdict and `task`'s.
 fn record(task: Option<&str>) -> String {
     let mut tasks = json!({"T00": {"verdict": "CLEAR", "reviewed": "2026-11-26"}});
     if let Some(t) = task {
@@ -19,7 +19,7 @@ fn record(task: Option<&str>) -> String {
     serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
-/// The tasks `text`'s record holds a verdict for.
+// The tasks `text`'s record holds a verdict for.
 fn verdicts(text: &str) -> Vec<String> {
     let v: Value = serde_json::from_str(text).unwrap_or_else(|e| panic!("{e}: {text}"));
     let mut got: Vec<String> = v["tasks"].as_object().unwrap().keys().cloned().collect();

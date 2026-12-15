@@ -1,5 +1,5 @@
-//! The check on scratch trees (479 T05's fixtures): an ident directory and its citations, each rule broken once, and what is owed.
-//! A citation is written through [`cite`], never as a literal, so this file holds none of its own for the real tree's run to read.
+// The check on scratch trees (479 T05's fixtures): an ident directory and its citations, each rule broken once, and what is owed.
+// A citation is written through [`cite`], never as a literal, so this file holds none of its own for the real tree's run to read.
 
 use std::path::Path;
 use std::process::Command;
@@ -8,10 +8,10 @@ use super::{cli, judge, landed, DIR};
 use crate::checks::tests::{based, commit, put, repo};
 use crate::checks::Outcome;
 
-/// An ident that passes: a convention, its trigger an event, its enforcement a tool, its self-assessment none with a why.
+// An ident that passes: a convention, its trigger an event, its enforcement a tool, its self-assessment none with a why.
 const GOOD: &str = r#"{"label": "CONVENTION", "triggers": [{"kind": "event", "case": "the first case that arises"}], "enforcement": [{"kind": "tool", "what": "make quick"}], "self_assessment": {"none": "no procedure yet"}}"#;
 
-/// A comment citing `words` in a Rust or shell file's own syntax (`marker` `//` or `#`).
+// A comment citing `words` in a Rust or shell file's own syntax (`marker` `//` or `#`).
 fn cite(marker: &str, words: &str) -> String {
     format!("{marker} {}: {words}\n", "PROCESS")
 }
@@ -30,7 +30,7 @@ fn ident(root: &Path, name: &str, json: &str) {
     put(root, &format!("{DIR}/{name}/ident.json"), json);
 }
 
-/// `GOOD` with `key`'s value replaced by `value` (a JSON text), or dropped where `value` is empty.
+// `GOOD` with `key`'s value replaced by `value` (a JSON text), or dropped where `value` is empty.
 fn with(key: &str, value: &str) -> String {
     let mut v: serde_json::Value = serde_json::from_str(GOOD).unwrap();
     let map = v.as_object_mut().unwrap();
@@ -72,7 +72,7 @@ fn a_well_formed_ident_and_its_citations_in_each_kind_of_file_pass() {
     put(
         &root,
         "rust/guard/b.rs",
-        &format!("    {}", cite("///", "GUESS")),
+        &format!("    {}", cite("//", "GUESS")),
     );
     put(&root, "scripts/c.sh", &cite("#", "NONE"));
     put(&root, "scripts/run", &cite("#", "SOME_RULE"));
@@ -250,7 +250,7 @@ fn the_two_declarations_are_each_required_and_checked_apart() {
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
 
-/// A self-assessment checklist of the form T08 checks, tagged for `SOME_RULE` (its tag built, so this file holds no literal one).
+// A self-assessment checklist of the form T08 checks, tagged for `SOME_RULE` (its tag built, so this file holds no literal one).
 fn checklist() -> String {
     format!("# SOME_RULE: self-assessment\n<!-- {}: SOME_RULE -->\n\n- [ ] The rule held.\n  evidence: a figure\n  origin: CR-1\n\n## What is wrong that no item covers?\n", "PROCESS")
 }
@@ -366,7 +366,7 @@ fn a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none() {
         &format!(
             "{}{}{}",
             cite("//", "NO_SUCH_RULE"),
-            cite("//!", "lower_case"),
+            cite("//", "lower_case"),
             cite("//", "")
         ),
     );
@@ -501,7 +501,7 @@ fn landings_are_counted_from_main_s_tick_commits() {
     assert_eq!(after.owed, vec!["SOME_RULE: 3 task(s) landed on origin/main since 2000-01-01, its trigger 3 - measure it again".to_owned()]);
 }
 
-/// `root`'s HEAD, abbreviated as a measurements.jsonl line's `base` is.
+// `root`'s HEAD, abbreviated as a measurements.jsonl line's `base` is.
 fn head(root: &Path) -> String {
     let out = Command::new("git")
         .arg("-C")
@@ -512,8 +512,8 @@ fn head(root: &Path) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
 
-/// 479 T40: a landings trigger counts from its ident's last measurement's base commit, so a re-measure clears it whatever the
-/// day; with no base this clone holds, it counts from its `since` day.
+// 479 T40: a landings trigger counts from its ident's last measurement's base commit, so a re-measure clears it whatever the
+// day; with no base this clone holds, it counts from its `since` day.
 #[test]
 fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
     let root = repo("pi-landed-base");

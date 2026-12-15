@@ -1,4 +1,4 @@
-//! The pulls' tasks.md driver (461 T240), on its three sides alone.
+// The pulls' tasks.md driver (461 T240), on its three sides alone.
 
 use std::os::unix::fs::PermissionsExt as _;
 
@@ -7,7 +7,7 @@ const OURS: &str = include_str!("../fixtures/t240-tasks/tasks.md.ours");
 const THEIRS: &str = include_str!("../fixtures/t240-tasks/tasks.md.theirs");
 const RESOLVED: &str = include_str!("../fixtures/t240-tasks/tasks.md.resolved");
 
-/// The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
+// The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
 fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_shared::tempdir::TempDir, [String; 3]) {
     let dir = l7r_shared::tempdir::TempDir::new(tag);
     let files = [("base", b), ("ours", o), ("theirs", t)].map(|(name, text)| {
@@ -116,7 +116,7 @@ fn a_withdrawn_box_and_the_other_side_s_open_copy_stand_once_withdrawn() {
     assert_eq!(std::fs::read_to_string(&files[1]).unwrap(), both);
 }
 
-/// A side the driver cannot read (a race once `git merge-file` has read it): said, naming the file.
+// A side the driver cannot read (a race once `git merge-file` has read it): said, naming the file.
 #[test]
 fn a_side_that_cannot_be_read_is_said() {
     let dir = l7r_shared::tempdir::TempDir::new("t240-side");

@@ -1,6 +1,6 @@
-//! 463 T057: the answer store, read through the layout resolver (`l7r_shared::layout`) in the
-//! develop branch layout (476 T42: the session clone shape's world gone with it). The worlds are files alone - a `.git`
-//! directory, or a worktree's `.git` FILE naming its git directory - so no git runs.
+// 463 T057: the answer store, read through the layout resolver (`l7r_shared::layout`) in the
+// develop branch layout (476 T42: the session clone shape's world gone with it). The worlds are files alone - a `.git`
+// directory, or a worktree's `.git` FILE naming its git directory - so no git runs.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ fn dir(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap()
 }
 
-/// A worktree `tree` of the repository whose common directory is `common`: its `.git` is a file, as git writes one.
+// A worktree `tree` of the repository whose common directory is `common`: its `.git` is a file, as git writes one.
 fn worktree(common: &Path, tree: &Path) {
     let name = tree.file_name().unwrap().to_string_lossy().into_owned();
     let gitdir = dir(&common.join("worktrees").join(&name));
@@ -24,8 +24,8 @@ fn worktree(common: &Path, tree: &Path) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gitdir.display())).unwrap();
 }
 
-/// The registry of the repository whose common directory is `common`, naming `coordinator` the coordinator's tree: the develop
-/// branch layout to the resolver.
+// The registry of the repository whose common directory is `common`, naming `coordinator` the coordinator's tree: the develop
+// branch layout to the resolver.
 fn registered(common: &Path, coordinator: &Path) {
     let entry = builder_pool::Tree {
         tree: coordinator.to_path_buf(),
@@ -36,8 +36,8 @@ fn registered(common: &Path, coordinator: &Path) {
     builder_pool::write(common, &[entry]).unwrap();
 }
 
-/// A record committed at `<base>/diagram`, the main checkout of the develop branch layout, for the answer tests' worlds (476 T42:
-/// they stood under a session clone's `.clones`).
+// A record committed at `<base>/diagram`, the main checkout of the develop branch layout, for the answer tests' worlds (476 T42:
+// they stood under a session clone's `.clones`).
 pub(super) fn checkout_at(base: &Path) -> PathBuf {
     let root = record_at(&base.join("diagram"));
     registered(
@@ -47,8 +47,8 @@ pub(super) fn checkout_at(base: &Path) -> PathBuf {
     root
 }
 
-/// The develop branch layout: the main checkout holds the one common directory and the coordinator's tree is the registry's
-/// entry under `.worktrees`; a builder's tree there shares that common directory, so its store is the checkout's.
+// The develop branch layout: the main checkout holds the one common directory and the coordinator's tree is the registry's
+// entry under `.worktrees`; a builder's tree there shares that common directory, so its store is the checkout's.
 #[test]
 fn in_the_new_layout_the_store_is_the_checkout_s() {
     let top = crate::checks::scratch("owed-layout-new");
@@ -67,7 +67,7 @@ fn in_the_new_layout_the_store_is_the_checkout_s() {
     assert_eq!(store_given(&checkout, None), common.join("record-checks"));
 }
 
-/// A repository the registry names no coordinator in (a scratch world) keeps its own store, whatever stands beside it.
+// A repository the registry names no coordinator in (a scratch world) keeps its own store, whatever stands beside it.
 #[test]
 fn a_repository_with_no_coordinator_keeps_its_own_store() {
     let top = crate::checks::scratch("owed-layout-alone");
@@ -78,7 +78,7 @@ fn a_repository_with_no_coordinator_keeps_its_own_store() {
     assert_eq!(store_given(root, None), alone.join("record-checks"));
 }
 
-/// Where no `.git` stands above the root the store is today's `<root>/.git/record-checks`.
+// Where no `.git` stands above the root the store is today's `<root>/.git/record-checks`.
 #[test]
 fn no_repository_keeps_today_s_store() {
     let top = crate::checks::scratch("owed-layout-none");

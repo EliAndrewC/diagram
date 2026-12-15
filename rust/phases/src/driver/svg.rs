@@ -1,20 +1,20 @@
-//! The map's SVG, written as the deleted Python drew the stages through the cut (feature 444 T42; `t42-brief.md` section 4): one
-//! foot a unit, the layers in draw order, the palette the Python held.
-//!
-//! Research:
-//!     the SVG writer - NONE: the document's plumbing, writing each shape in the ink and width it is handed; the palette and each
-//!     drawn figure are claimed where they are chosen
+// The map's SVG, written as the deleted Python drew the stages through the cut (feature 444 T42; `t42-brief.md` section 4): one
+// foot a unit, the layers in draw order, the palette the Python held.
+//
+// Research:
+//     the SVG writer - NONE: the document's plumbing, writing each shape in the ink and width it is handed; the palette and each
+//     drawn figure are claimed where they are chosen
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use crate::field::fan::Pt;
 
-/// The land, the paddy's states, the bunds and the water's inks.
-///
-/// Research:
-///     the palette - CONVENTION: the deleted engine's inks, carried as they stood
-///     the wet paddy's tint - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: the wet paddy tinted blue-green, the tint marking the ground
+// The land, the paddy's states, the bunds and the water's inks.
+//
+// Research:
+//     the palette - CONVENTION: the deleted engine's inks, carried as they stood
+//     the wet paddy's tint - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: the wet paddy tinted blue-green, the tint marking the ground
 pub mod ink {
     pub const LAND: &str = "#EFE3C2";
     pub const RICE_GREEN: &str = "#A6C398";
@@ -39,39 +39,39 @@ pub mod ink {
     pub const REED_TINT: &str = "#C3D0A4";
 }
 
-/// The reed cover's tile: the pale wet green with sparse paired ticks, upright, a tile 48 ft square (`Svg::reeds`).
-///
-/// Research:
-///     the reeds' glyph - CONVENTION: the deleted engine's reed cover, a pale wet green with sparse ticks, its tile redrawn here
-///     (feature 444 T42, the partial map's look: a flat tint read as meadow)
+// The reed cover's tile: the pale wet green with sparse paired ticks, upright, a tile 48 ft square (`Svg::reeds`).
+//
+// Research:
+//     the reeds' glyph - CONVENTION: the deleted engine's reed cover, a pale wet green with sparse ticks, its tile redrawn here
+//     (feature 444 T42, the partial map's look: a flat tint read as meadow)
 const REED_TILE: &str = r##"<pattern id="reed-ticks" patternUnits="userSpaceOnUse" width="48" height="48"><rect width="48" height="48" fill="#C3D0A4"/><g stroke="#7FA040" stroke-width="1.6" stroke-linecap="round"><path d="M8 20 L7 11 M11 20 L12 12 M32 42 L31 33 M35 42 L36 34 M24 8 L23 1 M27 8 L28 2"/></g></pattern>"##;
 
-/// The denser reed tile of a bank band: the same reeds, their ticks four times as thick on the ground and a shade darker
-/// (`Svg::reed_bank`).
-///
-/// Research:
-///     the bank band's glyph - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: a narrow band of denser, slightly darker reeds lines each bank - a map drawing CONVENTION: the plain reed tile (`REED_TILE`) sets 6 ticks on a 48 ft square over #C3D0A4, this one 6 ticks on a 24 ft square, four times as many to the foot, over the darker #AFC283, its ticks the darker #6A8C32 for the plain tile's #7FA040
+// The denser reed tile of a bank band: the same reeds, their ticks four times as thick on the ground and a shade darker
+// (`Svg::reed_bank`).
+//
+// Research:
+//     the bank band's glyph - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: a narrow band of denser, slightly darker reeds lines each bank - a map drawing CONVENTION: the plain reed tile (`REED_TILE`) sets 6 ticks on a 48 ft square over #C3D0A4, this one 6 ticks on a 24 ft square, four times as many to the foot, over the darker #AFC283, its ticks the darker #6A8C32 for the plain tile's #7FA040
 const REED_BANK_TILE: &str = r##"<pattern id="reed-bank" patternUnits="userSpaceOnUse" width="24" height="24"><rect width="24" height="24" fill="#AFC283"/><g stroke="#6A8C32" stroke-width="1.6" stroke-linecap="round"><path d="M4 10 L3.5 5 M6 10 L6.5 6 M16 21 L15.5 16 M18 21 L18.5 17 M12 4 L11.5 0 M14 4 L14.5 1"/></g></pattern>"##;
 
-/// The bund's stroke width (ft): the drawing floor of 1.5.
-///
-/// Research:
-///     the bund's stroke - CONVENTION: the deleted `aze_w`, never under 1.5 ft so a bund reads at the map's scale
+// The bund's stroke width (ft): the drawing floor of 1.5.
+//
+// Research:
+//     the bund's stroke - CONVENTION: the deleted `aze_w`, never under 1.5 ft so a bund reads at the map's scale
 pub const BUND_W: f64 = 1.5;
 
-/// The ridged rows' spacing in a dry plot (ft).
-///
-/// Research:
-///     furrowed rows - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: every dry plot drawn in ridged rows
-///     furrow spacing - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html records 5 ft between rows as a guess (the deleted `_draw_furrows`)
+// The ridged rows' spacing in a dry plot (ft).
+//
+// Research:
+//     furrowed rows - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: every dry plot drawn in ridged rows
+//     furrow spacing - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html records 5 ft between rows as a guess (the deleted `_draw_furrows`)
 pub const ROW_FT: f64 = 5.0;
 
-/// The census's key for a mark drawn with no kind named: a test holds every roll free of it.
+// The census's key for a mark drawn with no kind named: a test holds every roll free of it.
 pub const UNNAMED: &str = "?";
 
-/// An SVG under construction: the elements in draw order, the box of everything drawn (for the crop), and the ink census - each kind
-/// of the registry the marks depict, with how many marks (feature 449 T230: the review owed lookup's legend of a hamlet, which the
-/// deleted Python's manifest held as `ink_classes`).
+// An SVG under construction: the elements in draw order, the box of everything drawn (for the crop), and the ink census - each kind
+// of the registry the marks depict, with how many marks (feature 449 T230: the review owed lookup's legend of a hamlet, which the
+// deleted Python's manifest held as `ink_classes`).
 #[derive(Debug, Default)]
 pub struct Svg {
     body: String,
@@ -104,12 +104,12 @@ fn path(pts: &[Pt], close: bool) -> String {
 }
 
 impl Svg {
-    /// The kind the marks drawn next depict, by the registry's name (`-` for a mark that is no element).
+    // The kind the marks drawn next depict, by the registry's name (`-` for a mark that is no element).
     pub fn kind(&mut self, kind: &str) {
         kind.clone_into(&mut self.kind);
     }
 
-    /// The ink census: each kind drawn and how many marks.
+    // The ink census: each kind drawn and how many marks.
     #[must_use]
     pub fn census(&self) -> &BTreeMap<String, usize> {
         &self.census
@@ -136,7 +136,7 @@ impl Svg {
         }
     }
 
-    /// A filled ring, its stroke optional.
+    // A filled ring, its stroke optional.
     pub fn polygon(&mut self, ring: &[Pt], fill: &str, stroke: Option<(&str, f64)>) {
         if ring.len() < 3 {
             return;
@@ -156,7 +156,7 @@ impl Svg {
         );
     }
 
-    /// A band between two rings, the inner a hole (even-odd), its edges stroked.
+    // A band between two rings, the inner a hole (even-odd), its edges stroked.
     pub fn band(&mut self, outer: &[Pt], inner: &[Pt], fill: &str, edge: (&str, f64)) {
         if outer.len() < 3 {
             return;
@@ -173,7 +173,7 @@ impl Svg {
         );
     }
 
-    /// A stroked line, round-capped.
+    // A stroked line, round-capped.
     pub fn line(&mut self, pts: &[Pt], stroke: &str, w: f64) {
         if pts.len() < 2 {
             return;
@@ -182,8 +182,8 @@ impl Svg {
         self.unframed(pts, stroke, w);
     }
 
-    /// A stroked line that does not frame the crop: a brook runs off the canvas both ways, and the map is framed to the features
-    /// it serves, the crop cutting the rest (the deleted `content_view`).
+    // A stroked line that does not frame the crop: a brook runs off the canvas both ways, and the map is framed to the features
+    // it serves, the crop cutting the rest (the deleted `content_view`).
     pub fn unframed(&mut self, pts: &[Pt], stroke: &str, w: f64) {
         if pts.len() < 2 {
             return;
@@ -197,19 +197,19 @@ impl Svg {
         );
     }
 
-    /// A reed cover: the ring filled with the reed tile, unstroked.
-    ///
-    /// Research:
-    ///     the reed glyph - CONVENTION: the deleted engine's reed tile, a repeated reed mark filling the cover
+    // A reed cover: the ring filled with the reed tile, unstroked.
+    //
+    // Research:
+    //     the reed glyph - CONVENTION: the deleted engine's reed tile, a repeated reed mark filling the cover
     pub fn reeds(&mut self, ring: &[Pt]) {
         self.polygon(ring, "url(#reed-ticks)", None);
     }
 
-    /// A bank band of denser reeds: the line (two points or more, as `bank_bands` cuts them) stroked `w` wide with the denser reed
-    /// tile, butt-ended, framing nothing.
-    ///
-    /// Research:
-    ///     the band's glyph - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: denser, slightly darker reeds along a bank, a CONVENTION (`REED_BANK_TILE`)
+    // A bank band of denser reeds: the line (two points or more, as `bank_bands` cuts them) stroked `w` wide with the denser reed
+    // tile, butt-ended, framing nothing.
+    //
+    // Research:
+    //     the band's glyph - research/questions/0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html: denser, slightly darker reeds along a bank, a CONVENTION (`REED_BANK_TILE`)
     pub fn reed_bank(&mut self, pts: &[Pt], w: f64) {
         self.inked();
         let _ = writeln!(
@@ -220,12 +220,12 @@ impl Svg {
         );
     }
 
-    /// A ground kept for what a later stage draws: its ring dashed, unfilled, and its name at its middle - the partial map's mark
-    /// for the settlement the homesteads will fill (feature 444 amendment 11, the cut before them); it frames the crop, so the
-    /// ground it keeps is on the sheet.
-    ///
-    /// Research:
-    ///     the placeholder - CONVENTION: a dashed outline 4 ft wide (24 on, 16 off) and a serif label 56 ft high at its centroid
+    // A ground kept for what a later stage draws: its ring dashed, unfilled, and its name at its middle - the partial map's mark
+    // for the settlement the homesteads will fill (feature 444 amendment 11, the cut before them); it frames the crop, so the
+    // ground it keeps is on the sheet.
+    //
+    // Research:
+    //     the placeholder - CONVENTION: a dashed outline 4 ft wide (24 on, 16 off) and a serif label 56 ft high at its centroid
     pub fn reserved(&mut self, ring: &[Pt], stroke: &str, name: &str) {
         if ring.len() < 3 {
             return;
@@ -251,11 +251,11 @@ impl Svg {
         );
     }
 
-    /// A channel tapering from `w0` at its head to `w1` at its tail: one piece a segment, each at the width its arc-length middle
-    /// carries (`sqrt(w0^2 + (w1^2 - w0^2) t)`, the deleted `taper_w`), one path where the taper is under 0.2 ft.
-    ///
-    /// Research:
-    ///     a channel's taper - UNRESEARCHED: its width squared growing linearly from head to tail, the deleted `taper_w`
+    // A channel tapering from `w0` at its head to `w1` at its tail: one piece a segment, each at the width its arc-length middle
+    // carries (`sqrt(w0^2 + (w1^2 - w0^2) t)`, the deleted `taper_w`), one path where the taper is under 0.2 ft.
+    //
+    // Research:
+    //     a channel's taper - UNRESEARCHED: its width squared growing linearly from head to tail, the deleted `taper_w`
     pub fn taper(&mut self, pts: &[Pt], stroke: &str, w0: f64, w1: f64) {
         if (w1 - w0).abs() < 0.2 || pts.len() < 3 {
             self.line(pts, stroke, w0.max(w1));
@@ -278,12 +278,12 @@ impl Svg {
         }
     }
 
-    /// A dry plot: its ring in the crop's fill with its edge, and its ridged rows `ROW_FT` apart at `theta` (radians), each cut
-    /// to the plot by a clip path - the deleted `_draw_furrows`.
-    ///
-    /// Research:
-    ///     furrowed rows - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: every dry plot drawn in ridged rows, `ROW_FT` apart (a GUESS there)
-    ///     the furrow's stroke - CONVENTION: a 0.8 ft line at 0.8 opacity, so the rows read under the crop's fill
+    // A dry plot: its ring in the crop's fill with its edge, and its ridged rows `ROW_FT` apart at `theta` (radians), each cut
+    // to the plot by a clip path - the deleted `_draw_furrows`.
+    //
+    // Research:
+    //     furrowed rows - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: every dry plot drawn in ridged rows, `ROW_FT` apart (a GUESS there)
+    //     the furrow's stroke - CONVENTION: a 0.8 ft line at 0.8 opacity, so the rows read under the crop's fill
     pub fn furrowed(
         &mut self,
         ring: &[Pt],
@@ -334,7 +334,7 @@ impl Svg {
         self.body.push_str("</g>\n");
     }
 
-    /// An ellipse.
+    // An ellipse.
     pub fn ellipse(&mut self, c: Pt, rx: f64, ry: f64, fill: &str, stroke: Option<(&str, f64)>) {
         self.grow(&[(c.0 - rx, c.1 - ry), (c.0 + rx, c.1 + ry)], 0.0);
         self.inked();
@@ -351,12 +351,12 @@ impl Svg {
         );
     }
 
-    /// Patches of earth (`patches`: each its middle, its two radii along the sheet and its tone) painted at `opacity` on the ground the
-    /// `rings` bound and clipped to it - a band between two rings, or each ring's own ground where they lie apart (even-odd) - so
-    /// no patch runs past its band's edge: one mark of the kind named, none where there is no patch.
-    ///
-    /// Research:
-    ///     the mottle's drawing - CONVENTION: each patch an ellipse along the sheet's axes under its band's clip, the patches' own strength so those that overlap darken; the deleted village dike's drawing
+    // Patches of earth (`patches`: each its middle, its two radii along the sheet and its tone) painted at `opacity` on the ground the
+    // `rings` bound and clipped to it - a band between two rings, or each ring's own ground where they lie apart (even-odd) - so
+    // no patch runs past its band's edge: one mark of the kind named, none where there is no patch.
+    //
+    // Research:
+    //     the mottle's drawing - CONVENTION: each patch an ellipse along the sheet's axes under its band's clip, the patches' own strength so those that overlap darken; the deleted village dike's drawing
     pub fn mottled(&mut self, rings: &[&[Pt]], patches: &[(Pt, f64, f64, &str)], opacity: f64) {
         if patches.is_empty() {
             return;
@@ -387,26 +387,26 @@ impl Svg {
         self.body.push_str("</g>\n");
     }
 
-    /// A group opened at an opacity; `close` ends it.
+    // A group opened at an opacity; `close` ends it.
     pub fn group(&mut self, opacity: f64) {
         let _ = writeln!(self.body, r#"<g opacity="{opacity}">"#);
     }
 
-    /// The group opened last, closed.
+    // The group opened last, closed.
     pub fn close(&mut self) {
         self.body.push_str("</g>\n");
     }
 
-    /// The box of everything drawn, if anything was.
+    // The box of everything drawn, if anything was.
     #[must_use]
     pub fn bbox(&self) -> Option<[f64; 4]> {
         self.bbox
     }
 
-    /// The document, cropped to what was drawn and `margin` feet round it, inside the canvas `w` by `h`.
-    ///
-    /// Research:
-    ///     the ground's color - CONVENTION: the land drawn in `ink::LAND` beneath everything
+    // The document, cropped to what was drawn and `margin` feet round it, inside the canvas `w` by `h`.
+    //
+    // Research:
+    //     the ground's color - CONVENTION: the land drawn in `ink::LAND` beneath everything
     #[must_use]
     pub fn finish(&self, w: f64, h: f64, margin: f64) -> String {
         let [x0, y0, x1, y1] = self.bbox.unwrap_or([0.0, 0.0, w, h]);
@@ -432,7 +432,7 @@ impl Svg {
 mod tests {
     use super::{ink, Svg, UNNAMED};
 
-    /// A mark drawn before any kind is named is counted unnamed, so a roll's test sees it.
+    // A mark drawn before any kind is named is counted unnamed, so a roll's test sees it.
     #[test]
     fn the_census_counts_each_mark_under_its_kind() {
         let mut s = Svg::default();

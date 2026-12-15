@@ -1,5 +1,5 @@
-//! The glossary as the record reads it (feature 449 T148): its script's bytes are HEAD's `record_glossary_js` on the same terms
-//! (`source/expected.json`, checked in `source/tests.rs`); here, what `glossary.py`'s import refused.
+// The glossary as the record reads it (feature 449 T148): its script's bytes are HEAD's `record_glossary_js` on the same terms
+// (`source/expected.json`, checked in `source/tests.rs`); here, what `glossary.py`'s import refused.
 
 use super::load;
 use crate::fixture::put;

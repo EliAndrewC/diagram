@@ -1,6 +1,6 @@
-//! 486 T06 (plan D3): a hand `make tick` of a task whose hand-in is on `origin/main`, its box open - what `make builder-next` lists
-//! owed its tick - goes. 477 T450 refused it until the lane's `owed-tick` line said the lane could not make it; the lane makes no
-//! tick since 486 T06 (its `owed_tick.rs` went), so that refusal would have held such a task for good (486 T13 ticks them by hand).
+// 486 T06 (plan D3): a hand `make tick` of a task whose hand-in is on `origin/main`, its box open - what `make builder-next` lists
+// owed its tick - goes. 477 T450 refused it until the lane's `owed-tick` line said the lane could not make it; the lane makes no
+// tick since 486 T06 (its `owed_tick.rs` went), so that refusal would have held such a task for good (486 T13 ticks them by hand).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -11,8 +11,8 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// RED FIRST (486 T06): a hand tick of a task whose hand-in main holds, no `owed-tick` line of the lane naming it, goes - before it
-/// was refused, "9001 T02 is owed its tick by the lane".
+// RED FIRST (486 T06): a hand tick of a task whose hand-in main holds, no `owed-tick` line of the lane naming it, goes - before it
+// was refused, "9001 T02 is owed its tick by the lane".
 #[test]
 fn a_hand_tick_of_a_task_owed_its_tick_goes_with_no_lane_line() {
     let dir = repo("owed-by-lane");

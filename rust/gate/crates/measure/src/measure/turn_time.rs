@@ -1,11 +1,11 @@
-//! How long the model takes per turn, against the context it reads (feature 375 amendment 7, FR-034, `research.md` R5; feature 449 T120,
-//! from `turn_time.py`, under `ask:449-T83-scope`). A timing gathered in support of the task time breakdown (`make task-time`, 451 T243).
-//!
-//! A TURN is an assistant reply that follows a tool result: its time is from the tool result to the reply. Each turn's context is the
-//! input tokens it read (cached, cache-written and fresh) and its output tokens are what it wrote. A least-squares fit of time on context
-//! and output says how much of the model time the context's size explains. The step-back bundle's model time is the sum of these turns
-//! (`stepback_bundle.rs`); `l7r-gate measure turn-time` is the Python's own command, kept so no command vanishes unannounced (T119's
-//! precedent).
+// How long the model takes per turn, against the context it reads (feature 375 amendment 7, FR-034, `research.md` R5; feature 449 T120,
+// from `turn_time.py`, under `ask:449-T83-scope`). A timing gathered in support of the task time breakdown (`make task-time`, 451 T243).
+//
+// A TURN is an assistant reply that follows a tool result: its time is from the tool result to the reply. Each turn's context is the
+// input tokens it read (cached, cache-written and fresh) and its output tokens are what it wrote. A least-squares fit of time on context
+// and output says how much of the model time the context's size explains. The step-back bundle's model time is the sum of these turns
+// (`stepback_bundle.rs`); `l7r-gate measure turn-time` is the Python's own command, kept so no command vanishes unannounced (T119's
+// precedent).
 
 use std::path::Path;
 
@@ -18,17 +18,17 @@ use super::events::{cmp_f, py_int, read_text, truthy, ts, Raised};
 use super::reply;
 use crate::Reply;
 
-/// (context tokens, seconds, output tokens).
+// (context tokens, seconds, output tokens).
 pub type Turn = (i128, f64, i128);
 
-/// A gap at or past this is no turn (`turns`' `ceiling`).
+// A gap at or past this is no turn (`turns`' `ceiling`).
 const CEILING: f64 = 1200.0;
 
-/// `_ts(value)`: a time that is no text is the Python's `AttributeError` (`.replace` on it).
-///
-/// # Errors
-///
-/// The value is no text, or no time `fromisoformat` reads.
+// `_ts(value)`: a time that is no text is the Python's `AttributeError` (`.replace` on it).
+//
+// # Errors
+//
+// The value is no text, or no time `fromisoformat` reads.
 pub fn ts_of(value: &Value) -> Result<f64, Raised> {
     match value {
         Value::String(t) => ts(t),
@@ -36,11 +36,11 @@ pub fn ts_of(value: &Value) -> Result<f64, Raised> {
     }
 }
 
-/// `(value or {})` read as a mapping: a truthy value that is no object is the Python's `AttributeError` on `.get`.
-///
-/// # Errors
-///
-/// A truthy value that is no object.
+// `(value or {})` read as a mapping: a truthy value that is no object is the Python's `AttributeError` on `.get`.
+//
+// # Errors
+//
+// A truthy value that is no object.
 pub fn or_map(value: Option<&Value>) -> Result<Option<&Map<String, Value>>, Raised> {
     match value {
         Some(v) if truthy(v) => v
@@ -51,7 +51,7 @@ pub fn or_map(value: Option<&Value>) -> Result<Option<&Map<String, Value>>, Rais
     }
 }
 
-/// `int(value or 0)`.
+// `int(value or 0)`.
 fn py_int_or_zero(value: Option<&Value>) -> Result<i128, Raised> {
     match value {
         Some(v) if truthy(v) => match v {
@@ -79,12 +79,12 @@ fn py_int_or_zero(value: Option<&Value>) -> Result<i128, Raised> {
     }
 }
 
-/// (context tokens, seconds, output tokens) per turn of the main session (no sidechain), one per request.
-///
-/// # Errors
-///
-/// A record that is no object, a time that is not one, a message or usage that is no object, or a token count `int()` refuses: the
-/// Python's raise.
+// (context tokens, seconds, output tokens) per turn of the main session (no sidechain), one per request.
+//
+// # Errors
+//
+// A record that is no object, a time that is not one, a message or usage that is no object, or a token count `int()` refuses: the
+// Python's raise.
 pub fn turns(records: &[Value]) -> Result<Vec<Turn>, Raised> {
     let mut prev: Option<f64> = None;
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -139,7 +139,7 @@ pub fn turns(records: &[Value]) -> Result<Vec<Turn>, Raised> {
     Ok(out)
 }
 
-/// `round(x, n)`: the exact binary value rounded half to even at `n` places, as Python's `round` and Rust's fixed formatting both do.
+// `round(x, n)`: the exact binary value rounded half to even at `n` places, as Python's `round` and Rust's fixed formatting both do.
 #[must_use]
 pub fn py_round(x: f64, n: usize) -> f64 {
     format!("{x:.n$}").parse().unwrap_or(x)
@@ -153,8 +153,8 @@ fn as_f(n: i128) -> f64 {
     n as f64
 }
 
-/// `seconds = a + b * (context / 100k) + c * (output / 1k)`, least squares by the normal equations, Gauss-Jordan with partial pivoting
-/// in the Python's order of operations, so each coefficient is its float.
+// `seconds = a + b * (context / 100k) + c * (output / 1k)`, least squares by the normal equations, Gauss-Jordan with partial pivoting
+// in the Python's order of operations, so each coefficient is its float.
 #[must_use]
 pub fn fit(points: &[Turn]) -> [f64; 3] {
     let rows: Vec<[f64; 4]> = points
@@ -200,7 +200,7 @@ pub fn fit(points: &[Turn]) -> [f64; 3] {
     })
 }
 
-/// `statistics.median`.
+// `statistics.median`.
 fn median(mut values: Vec<f64>) -> f64 {
     values.sort_by(|a, b| cmp_f(*a, *b));
     let n = values.len();
@@ -216,7 +216,7 @@ fn median(mut values: Vec<f64>) -> f64 {
     }
 }
 
-/// The summary `turn_time.summary` printed: its keys in the Python's order.
+// The summary `turn_time.summary` printed: its keys in the Python's order.
 #[must_use]
 pub fn summary(points: &[Turn]) -> Value {
     let [a, b, c] = fit(points);
@@ -244,7 +244,7 @@ pub fn summary(points: &[Turn]) -> Value {
     })
 }
 
-/// `l7r-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]`.
+// `l7r-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let specs = [Spec::value("--record"), Spec::value("--key")];
@@ -276,7 +276,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `main` after its arguments: the summary's text, or a refusal (exit 2).
+// `main` after its arguments: the summary's text, or a refusal (exit 2).
 fn run(transcript: &Path, record: &str, key: &str) -> Result<Result<String, String>, Raised> {
     let text = read_text(transcript)?;
     let lines: Vec<Value> = splitlines(&text)

@@ -1,10 +1,10 @@
-//! A test's scratch worktrees: `<clones>/git-clone`, a repository with one commit on `main`, and its worktrees aged by hand.
+// A test's scratch worktrees: `<clones>/git-clone`, a repository with one commit on `main`, and its worktrees aged by hand.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime};
 
-/// Run git in `dir`; panics where it fails.
+// Run git in `dir`; panics where it fails.
 pub(crate) fn git(dir: &Path, args: &[&str]) {
     let ok = Command::new("git")
         .arg("-C")
@@ -16,7 +16,7 @@ pub(crate) fn git(dir: &Path, args: &[&str]) {
     assert_eq!(ok.status.code(), Some(0), "{args:?}");
 }
 
-/// Set every entry under `path` (and `path`) `days` ago.
+// Set every entry under `path` (and `path`) `days` ago.
 pub(crate) fn age(path: &Path, days: u64) {
     let when = SystemTime::now() - Duration::from_secs(days * 86_400);
     let mut stack = vec![path.to_path_buf()];
@@ -28,13 +28,13 @@ pub(crate) fn age(path: &Path, days: u64) {
     }
 }
 
-/// A detached worktree on `main` of `<clones>/git-clone` (a repository with one commit, made on the first call) at `tree`.
+// A detached worktree on `main` of `<clones>/git-clone` (a repository with one commit, made on the first call) at `tree`.
 pub(crate) fn worktree(clones: &Path, tree: &Path) -> PathBuf {
     worktree_of(&clones.join("git-clone"), tree)
 }
 
-/// A detached worktree on `main` of the repository at `clone` (one commit, made on the first call) at `tree` (463 T023: the mirror's
-/// own, the develop branch layout's one repository).
+// A detached worktree on `main` of the repository at `clone` (one commit, made on the first call) at `tree` (463 T023: the mirror's
+// own, the develop branch layout's one repository).
 pub(crate) fn worktree_of(clone: &Path, tree: &Path) -> PathBuf {
     let clone = clone.to_path_buf();
     if !clone.join(".git").exists() {
@@ -58,7 +58,7 @@ pub(crate) fn worktree_of(clone: &Path, tree: &Path) -> PathBuf {
     tree.to_path_buf()
 }
 
-/// A clean worktree at `tree`, it and the clone's worktree records idle `days`.
+// A clean worktree at `tree`, it and the clone's worktree records idle `days`.
 pub(crate) fn clean(clones: &Path, tree: &Path, days: u64) -> PathBuf {
     worktree(clones, tree);
     age(tree, days);

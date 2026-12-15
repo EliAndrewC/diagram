@@ -1,4 +1,4 @@
-//! Originals stored apart (feature 449 T144; expected values `originals.py`'s on the same text, 2026-11-16).
+// Originals stored apart (feature 449 T144; expected values `originals.py`'s on the same text, 2026-11-16).
 
 use super::{has_placeholder, restore, split, units};
 

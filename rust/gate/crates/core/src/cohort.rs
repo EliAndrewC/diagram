@@ -1,12 +1,12 @@
-//! What the cohort's readers share with the rest of the gate (feature 449 T068, from `cohort.rs`, split out by T92): git's answer, and a
-//! record's value read as the Python read it.
+// What the cohort's readers share with the rest of the gate (feature 449 T068, from `cohort.rs`, split out by T92): git's answer, and a
+// record's value read as the Python read it.
 
 use std::path::Path;
 use std::process::Command;
 
 use serde_json::Value;
 
-/// `git <args>`: whether it succeeded, and its stdout.
+// `git <args>`: whether it succeeded, and its stdout.
 #[must_use]
 pub fn git(root: &Path, args: &[&str]) -> (bool, String) {
     let done = Command::new("git").arg("-C").arg(root).args(args).output();
@@ -18,7 +18,7 @@ pub fn git(root: &Path, args: &[&str]) -> (bool, String) {
     })
 }
 
-/// `int(v)`: a number, or a numeric string, else 0.
+// `int(v)`: a number, or a numeric string, else 0.
 #[must_use]
 pub fn int(v: &Value) -> i64 {
     v.as_i64()
@@ -26,7 +26,7 @@ pub fn int(v: &Value) -> i64 {
         .unwrap_or(0)
 }
 
-/// `str(rec.get(key))`: the record's value as text, `None` when absent, because a record's `utc` is compared as text.
+// `str(rec.get(key))`: the record's value as text, `None` when absent, because a record's `utc` is compared as text.
 #[must_use]
 pub fn text(rec: &Value, key: &str) -> String {
     match rec.get(key) {
@@ -36,7 +36,7 @@ pub fn text(rec: &Value, key: &str) -> String {
     }
 }
 
-/// Python's truth of a JSON value.
+// Python's truth of a JSON value.
 #[must_use]
 pub fn truthy(v: &Value) -> bool {
     match v {
@@ -58,7 +58,7 @@ pub fn percent(part: usize, whole: usize) -> f64 {
     100.0 * part as f64 / whole.max(1) as f64
 }
 
-/// The iteration switches' file, whose `port` entry is the port switch (feature 444 FR-023).
+// The iteration switches' file, whose `port` entry is the port switch (feature 444 FR-023).
 pub const SWITCHES: &str = "docs/settings/switches.json";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 
@@ -75,10 +75,10 @@ fn port_state(text: &str) -> Option<String> {
     PORT_STATES.contains(&got).then(|| got.to_owned())
 }
 
-/// The port switch; a malformed entry closes to the last committed file's state, the state in force. Here, below the cohort and the
-/// reviews, since feature 449 T232: the review owed lookup asks it too (a hamlet review set aside at rust-only is owed once thrown back).
-/// A record MISSING from a tree of this project (477 T179, after T174) is no "never set": it closes as a malformed one does, and says
-/// so on the gate's stderr, whichever command asked.
+// The port switch; a malformed entry closes to the last committed file's state, the state in force. Here, below the cohort and the
+// reviews, since feature 449 T232: the review owed lookup asks it too (a hamlet review set aside at rust-only is owed once thrown back).
+// A record MISSING from a tree of this project (477 T179, after T174) is no "never set": it closes as a malformed one does, and says
+// so on the gate's stderr, whichever command asked.
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
     let now = if let Some(gone) = l7r_shared::settings::missing(root, SWITCHES) {

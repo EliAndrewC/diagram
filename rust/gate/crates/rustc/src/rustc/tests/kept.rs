@@ -1,13 +1,13 @@
-//! A crate's kept result (feature 449 T93, T110): what moves each check's key, and what a run keeps.
+// A crate's kept result (feature 449 T93, T110): what moves each check's key, and what a run keeps.
 
 use std::collections::BTreeSet;
 use std::process::Command;
 
 use super::*;
 
-/// A lint key moves with the lint's own passes (feature 470 T11): the inputs' ids held still, the crate made to name itself in its
-/// `[dev-dependencies]` - so `lint::passes` gives it the third, `--lib` pass - moves its lint key and no other check's. Before T11 a
-/// kept lint green stood over a pass added to `rustc.rs` (found by 451 T325, 2026-11-26).
+// A lint key moves with the lint's own passes (feature 470 T11): the inputs' ids held still, the crate made to name itself in its
+// `[dev-dependencies]` - so `lint::passes` gives it the third, `--lib` pass - moves its lint key and no other check's. Before T11 a
+// kept lint green stood over a pass added to `rustc.rs` (found by 451 T325, 2026-11-26).
 #[test]
 fn a_lint_key_moves_with_the_lint_s_own_passes() {
     let (root, a, b) = two_crates();
@@ -35,7 +35,7 @@ fn a_lint_key_moves_with_the_lint_s_own_passes() {
     assert_eq!(two[1..], three[1..], "format and test run no clippy pass");
 }
 
-/// A file's ids, code ids and interface ids, one version of it (T112, T113).
+// A file's ids, code ids and interface ids, one version of it (T112, T113).
 type Version = (
     BTreeMap<String, String>,
     BTreeMap<String, String>,
@@ -202,7 +202,7 @@ fn an_unchanged_crate_keeps_its_green_result_and_a_failure_is_never_kept() {
     assert_eq!(clippy(&full), before + 3, "a full run runs everything");
 }
 
-/// A format check's green result is kept per crate (T110); `make format`, which rewrites the files its key was read from, keeps nothing.
+// A format check's green result is kept per crate (T110); `make format`, which rewrites the files its key was read from, keeps nothing.
 #[test]
 fn a_format_check_is_kept_and_a_rewrite_is_not() {
     let (root, _, _) = kept_crates();
@@ -233,7 +233,7 @@ fn a_format_check_is_kept_and_a_rewrite_is_not() {
     assert_eq!(checks(&world), 3);
 }
 
-/// Two crates whose tests run from a built binary, `a` declaring what its tests read and `b` with counters.
+// Two crates whose tests run from a built binary, `a` declaring what its tests read and `b` with counters.
 pub(super) fn binary_world() -> (TempDir, Held<World>) {
     let (root, a, b) = kept_crates();
     std::fs::write(&b, "[package]\n[features]\ncounters = []\n").unwrap();
@@ -248,7 +248,7 @@ pub(super) fn binary_world() -> (TempDir, Held<World>) {
     (root, world)
 }
 
-/// The test runs: a crate's `cargo test`, or its built binary run directly (feature 449 T160).
+// The test runs: a crate's `cargo test`, or its built binary run directly (feature 449 T160).
 pub(super) fn test_runs(w: &World) -> usize {
     calls(w)
         .iter()
@@ -303,8 +303,8 @@ fn a_test_run_is_kept_and_an_unchanged_binary_runs_no_test() {
     assert_eq!(test_runs(&world), 2);
 }
 
-/// Split from the test above (feature 449 T167, FR-008's tenth of a second: its seven runs of the checks together took 237 ms): from the
-/// same first run, a binary that moved, a build that fails and a fresh run.
+// Split from the test above (feature 449 T167, FR-008's tenth of a second: its seven runs of the checks together took 237 ms): from the
+// same first run, a binary that moved, a build that fails and a fresh run.
 #[test]
 fn a_moved_binary_or_a_failed_build_runs_and_a_fresh_run_runs_every_crate() {
     let (root, world) = binary_world();
@@ -373,8 +373,8 @@ fn a_named_crate_is_kept_and_its_key_follows_the_crates_it_builds_from() {
         .contains("lint unchanged on tests/fx"));
 }
 
-/// A crate's `cargo test` is its unit tests alone when it has no binary holding a test, integration test, example, bench or doctest
-/// (T111; a binary with no test and a `text` block are none, T57).
+// A crate's `cargo test` is its unit tests alone when it has no binary holding a test, integration test, example, bench or doctest
+// (T111; a binary with no test and a `text` block are none, T57).
 #[test]
 fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
     let (root, a, _) = two_crates();
@@ -422,63 +422,22 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
         assert!(!super::super::unit_tests_only(&a), "{declared}");
     }
     std::fs::write(&a, "[package]\n").unwrap();
-    // a `text` block is never a doctest, an indented line inside it neither; any other fence is one - in `side.rs`'s reading too,
-    // `doctest::found`, which the test run refuses (477 T574). An indented line is no fence (rustdoc's indented block, never run now
-    // that no `cargo test --doc` runs), nor is a run of backticks closed on its own line (```` ```x``` ````, inline code: the guard's
-    // `coordinator_hooks/doc.rs`), nor a fence in a test's string (`"//! ```\n"`, the line not opening with the doc marker)
-    for (text, doctest) in [
-        ("//! ```text\n//! a\n//!     b\n//! ```\n", false),
-        (
-            "/// ```text\n/// a\n/// ```\n///\n///     let x = 1;\npub fn f() {}\n",
-            false,
-        ),
-        (
-            "/// a run (```` ```x``` ````) is inline\npub fn f() {}\n",
-            false,
-        ),
-        ("const A: &str = \"//! ```\\n//! x\\n//! ```\\n\";\n", false),
-        ("//! ```text\n//! ```rust\n//! ```\n", false),
-        ("/// ~~~\n/// x\n/// ~~~\npub fn f() {}\n", true),
-        ("//// ```\n//// x\n//// ```\npub fn f() {}\n", false),
+    // no doctest stands since the one comment form's sweep (477 T580), and no test run asks one (477 T574): a fence or an indented
+    // block in a comment leaves the crate its unit tests alone; code reading the coverage build's own cfg does not
+    for (text, alone) in [
         (
             "/// ```rust\n/// assert!(true);\n/// ```\npub fn f() {}\n",
             true,
         ),
-        ("/// ```ignore\n/// x\n/// ```\npub fn f() {}\n", true),
-        ("/// ```textual\n/// x\n/// ```\npub fn f() {}\n", true),
+        ("// a\n//\n//     let x = 1;\npub fn f() {}\n", true),
+        ("#[cfg(not(coverage))]\nfn f() {}\n", false),
     ] {
         std::fs::write(dir.join("src/lib.rs"), text).unwrap();
-        assert_eq!(super::super::unit_tests_only(&a), !doctest, "{text}");
-        assert_eq!(
-            super::super::doctest::found(&a, &dir).is_some(),
-            doctest,
-            "{text}"
-        );
-    }
-    std::fs::write(
-        dir.join("src/lib.rs"),
-        "/// ```\n/// assert!(true);\n/// ```\npub fn f() {}\n",
-    )
-    .unwrap();
-    assert!(!super::super::unit_tests_only(&a));
-    std::fs::write(dir.join("src/lib.rs"), "//! x\n// ```\n").unwrap();
-    // a plain comment is no doctest
-    assert!(super::super::unit_tests_only(&a));
-    // an indented block is no doctest wherever it stands (477 T574: no doc pass runs, and only a fence is refused)
-    for (text, doctest) in [
-        ("/// a\n///\n///     let x = 1;\npub fn f() {}\n", false),
-        ("fn g() {}\n///     let x = 1;\npub fn f() {}\n", false),
-        ("///     let x = 1;\npub fn f() {}\n", false),
-        ("//! 1. a list item\n//!      continued\n", false),
-        ("#[cfg(not(coverage))]\nfn f() {}\n", true),
-        ("/// counts toward its coverage).\npub fn f() {}\n", false),
-    ] {
-        std::fs::write(dir.join("src/lib.rs"), text).unwrap();
-        assert_eq!(super::super::unit_tests_only(&a), !doctest, "{text}");
+        assert_eq!(super::super::unit_tests_only(&a), alone, "{text}");
     }
 }
 
-/// A coverage pass keeps the crate's tests' green result where its unit tests are its whole `cargo test`, and only there (T111).
+// A coverage pass keeps the crate's tests' green result where its unit tests are its whole `cargo test`, and only there (T111).
 #[test]
 fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
     let (root, _, _) = kept_crates();
@@ -524,11 +483,11 @@ fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
     );
 }
 
-/// THE COVERED RUN ALONE (feature 451 T57): a crate with a binary that holds no test - the guard, the gate's binary, the engines - has
-/// its whole `cargo test` in the coverage run, so a failing test is caught there, by the crate's name, and a green pass answers for
-/// the crate's plain tests: `make rust-test` after it stands on it, building and running nothing. Before T57 such a crate's plain
-/// test binary was built and run again after every coverage pass (the guard's alone: 25 builds, 4.5 min, and 23 runs, 2.1 min, after
-/// a green coverage run with no edit between, measured 2026-11-21 over the event log's Phase lines since 2026-11-20T12:35Z).
+// THE COVERED RUN ALONE (feature 451 T57): a crate with a binary that holds no test - the guard, the gate's binary, the engines - has
+// its whole `cargo test` in the coverage run, so a failing test is caught there, by the crate's name, and a green pass answers for
+// the crate's plain tests: `make rust-test` after it stands on it, building and running nothing. Before T57 such a crate's plain
+// test binary was built and run again after every coverage pass (the guard's alone: 25 builds, 4.5 min, and 23 runs, 2.1 min, after
+// a green coverage run with no edit between, measured 2026-11-21 over the event log's Phase lines since 2026-11-20T12:35Z).
 #[test]
 fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for_the_plain_run() {
     let (root, _, _) = kept_crates();
@@ -582,8 +541,8 @@ fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for
     );
 }
 
-/// A comment-only edit moves no lint, test or coverage key, and moves format's and dead's, which read comments; a file the crate's
-/// tests declare they read keeps its whole text in the key (T112).
+// A comment-only edit moves no lint, test or coverage key, and moves format's and dead's, which read comments; a file the crate's
+// tests declare they read keeps its whole text in the key (T112).
 #[test]
 fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
     let (root, a, b) = two_crates();
@@ -648,7 +607,7 @@ fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
     );
 }
 
-/// A lint that reads plain comments, configured in a manifest, a clippy.toml or an attribute, keeps comments in the lint keys (T112).
+// A lint that reads plain comments, configured in a manifest, a clippy.toml or an attribute, keeps comments in the lint keys (T112).
 #[test]
 fn a_comment_reading_lint_is_found_where_it_is_configured() {
     let (root, _, _) = two_crates();
@@ -682,8 +641,8 @@ fn a_comment_reading_lint_is_found_where_it_is_configured() {
     assert!(found());
 }
 
-/// A dependency's body-only edit moves no lint key of the crate built on it, and moves its test and coverage keys, the dependency's own
-/// lint key and, with a signature edit, the dependent's lint key (T113).
+// A dependency's body-only edit moves no lint key of the crate built on it, and moves its test and coverage keys, the dependency's own
+// lint key and, with a signature edit, the dependent's lint key (T113).
 #[test]
 fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_interface() {
     let (root, g, mid, _low) = nested_crates();
@@ -732,7 +691,7 @@ fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_inter
     );
 }
 
-/// A test or coverage key reads the files the crate's sources compile in, wherever they are; a lint key does not (found under T113).
+// A test or coverage key reads the files the crate's sources compile in, wherever they are; a lint key does not (found under T113).
 #[test]
 fn a_test_key_reads_what_the_crate_s_sources_include() {
     let (root, a, b) = two_crates();
@@ -782,11 +741,11 @@ fn a_test_key_reads_what_the_crate_s_sources_include() {
     );
 }
 
-/// A compiled-in path never spans a line (found by feature 451 T347): `core`'s own reader of `include_str!` lines names the macros in
-/// strings, and the text from one such string's quote to the next quote, lines and all, was read as a path - which the kept views,
-/// a line a file, gave back cut at its first line, so every key that reads the compiled-in files moved once after each rebuild of
-/// the checks, and a test build told alone (`kept/alone.rs`) was not until its second run. Nor is a string that only names a macro
-/// read as compiling anything in (474 T18): it had given the file a compiled-in `, ` with an empty id.
+// A compiled-in path never spans a line (found by feature 451 T347): `core`'s own reader of `include_str!` lines names the macros in
+// strings, and the text from one such string's quote to the next quote, lines and all, was read as a path - which the kept views,
+// a line a file, gave back cut at its first line, so every key that reads the compiled-in files moved once after each rebuild of
+// the checks, and a test build told alone (`kept/alone.rs`) was not until its second run. Nor is a string that only names a macro
+// read as compiling anything in (474 T18): it had given the file a compiled-in `, ` with an empty id.
 #[test]
 fn a_compiled_in_path_never_spans_a_line_so_the_kept_views_read_back_as_they_were_read() {
     let (root, _, _) = two_crates();
@@ -800,8 +759,8 @@ fn a_compiled_in_path_never_spans_a_line_so_the_kept_views_read_back_as_they_wer
     assert!(!fresh.contains_key("rust/a/src/lib.rs"));
 }
 
-/// The code views are kept by each file's path and content (feature 449 T160): a file whose blob id stands is not read again, one that
-/// moved is, and a cache under another stamp is not trusted.
+// The code views are kept by each file's path and content (feature 449 T160): a file whose blob id stands is not read again, one that
+// moved is, and a cache under another stamp is not trusted.
 #[test]
 fn the_code_views_are_kept_by_content_and_read_again_where_it_moved() {
     let (root, _, _) = two_crates();
@@ -835,9 +794,9 @@ fn the_code_views_are_kept_by_content_and_read_again_where_it_moved() {
     assert!(kept.contains("rust/a/src/lib.rs id2\t") && !kept.contains(" id1\t"));
 }
 
-/// The views are kept by the code that computes them (feature 451 T434, restating T341's test, whose last step held a rebuilt binary
-/// to nothing kept): a rebuilt `l7r-rust` whose views code is the same keeps every view, and a cache under another stamp - the views
-/// code moved - is thrown away whole and written again under the new one.
+// The views are kept by the code that computes them (feature 451 T434, restating T341's test, whose last step held a rebuilt binary
+// to nothing kept): a rebuilt `l7r-rust` whose views code is the same keeps every view, and a cache under another stamp - the views
+// code moved - is thrown away whole and written again under the new one.
 #[test]
 fn a_rebuilt_binary_keeps_its_views_and_a_moved_views_code_does_not() {
     let (root, _, _) = two_crates();

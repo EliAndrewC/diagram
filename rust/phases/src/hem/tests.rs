@@ -1,7 +1,7 @@
-//! The hem stage's unit tests (feature 444 T28).
-//!
-//! Research:
-//!     the hem's tests - NONE: fixtures and assertions, deciding nothing about the place
+// The hem stage's unit tests (feature 444 T28).
+//
+// Research:
+//     the hem's tests - NONE: fixtures and assertions, deciding nothing about the place
 
 use super::lay;
 use crate::field::build::HemIn;
@@ -74,9 +74,9 @@ fn a_ground_no_strip_clears_pushes_its_columns_past_its_reach() {
         .all(|p| !p.poly.iter().any(|c| inside(*c, &ground))));
 }
 
-/// THE BANDS BEHIND THE SETTLEMENT STACK UNBROKEN (449 T421, on 444's found row 388): on a straight canal with the settlement's
-/// ground on it and grain enough for several bands, every plot's inner edge stands on the bank, on the outer edge of the plot
-/// before it in its column, or within a strip's depth behind the ground - a band laid after a pushed column leaves no gap in it.
+// THE BANDS BEHIND THE SETTLEMENT STACK UNBROKEN (449 T421, on 444's found row 388): on a straight canal with the settlement's
+// ground on it and grain enough for several bands, every plot's inner edge stands on the bank, on the outer edge of the plot
+// before it in its column, or within a strip's depth behind the ground - a band laid after a pushed column leaves no gap in it.
 #[test]
 fn the_bands_behind_a_pushed_column_stack_with_no_gap() {
     let line: Vec<(f64, f64)> = (0..=24).map(|k| (0.0, 50.0 * f64::from(k))).collect();
